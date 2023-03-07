@@ -70,9 +70,10 @@ public interface PatientTrackerService {
      * </p>
      *
      * @param searchNationalId - national id
+     * @param booleanFalse
      * @return PatientTracker - entity
      */
-    public PatientTracker findByNationalIdIgnoreCase(String searchNationalId);
+    public PatientTracker findByNationalIdIgnoreCaseAndCountryIdAndIsDeleted(String searchNationalId, Long country, boolean booleanFalse);
 
     /**
      * <p>

@@ -289,7 +289,7 @@ public class ScreeningLogServiceImpl implements ScreeningLogService {
         Logger.logInfo("Creating new patient tracker information");
         PatientTracker patientTracker = null;
         PatientTracker existingPatientTracker = patientTrackerService
-            .findByNationalIdIgnoreCase(screeningLog.getBioData().getNationalId());
+            .findByNationalIdIgnoreCaseAndCountryIdAndIsDeleted(screeningLog.getBioData().getNationalId(), screeningLog.getBioData().getCountry(), Constants.BOOLEAN_FALSE);
         if (!Objects.isNull(existingPatientTracker)) {
             if (existingPatientTracker.getPatientStatus().equals(Constants.ENROLLED)) {
                 existingPatientTracker.setTenantId(site.getTenantId());

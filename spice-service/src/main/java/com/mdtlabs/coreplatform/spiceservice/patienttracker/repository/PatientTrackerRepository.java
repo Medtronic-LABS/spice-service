@@ -96,7 +96,7 @@ public interface PatientTrackerRepository extends JpaRepository<PatientTracker, 
      * @param nationalId - national id
      * @return PatientTracker Entity
      */
-    public PatientTracker findByNationalIdIgnoreCase(String nationalId);
+    public PatientTracker findByNationalIdIgnoreCaseAndCountryIdAndIsDeleted(String nationalId, Long country, boolean isDeleted);
     
     /**
      * <p>

@@ -264,7 +264,7 @@ public class PatientServiceImpl extends GenericServiceImpl<Patient> implements P
         Logger.logDebug(("Creating patient details. National Id: ").concat(data.getBioData().getNationalId()));
         PatientTracker existingPatientTracker = (!Objects.isNull(data.getPatientTrackId()))
             ? patientTrackerService.getPatientTrackerById(data.getPatientTrackId())
-            : patientTrackerService.findByNationalIdIgnoreCase(data.getBioData().getNationalId());
+            : patientTrackerService.findByNationalIdIgnoreCaseAndCountryIdAndIsDeleted(data.getBioData().getNationalId(), data.getBioData().getCountry(), Constants.BOOLEAN_FALSE);
         if (!Objects.isNull(existingPatientTracker)
             && existingPatientTracker.getPatientStatus().equals(Constants.ENROLLED)) {
             Logger.logError("Patient already Enrolled.");
