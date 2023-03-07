@@ -41,4 +41,12 @@ public interface StaticDataService {
 	 * @return Meta form Static data
 	 */
 	MetaFormDTO getMetaFormData(String form);
+
+	/**
+	 * <p>
+	 * Clears static data.
+	 * </p>
+	 *
+	 */
+	void clearStaticData();
 }

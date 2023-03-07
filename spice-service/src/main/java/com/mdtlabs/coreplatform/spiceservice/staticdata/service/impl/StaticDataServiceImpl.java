@@ -633,4 +633,32 @@ public class StaticDataServiceImpl implements StaticDataService {
         Constants.CULTURE_VALUES_MAP = cultureValuesMap;
         Constants.JSON_CULTURE_VALUES_MAP = jsonCultureValuesMap; 
     }
+
+	/**
+	 * <p>
+	 * Clears static data.
+	 * </p>
+	 *
+	 */
+	public void clearStaticData() {
+		Constants.COMPLAINTS.clear();
+		Constants.NUTRITION_LIFESTYLES.clear();
+		Constants.PHYSICALEXAMINATIONS.clear();
+		Constants.FREQUENCY_LIST.clear();
+		Constants.LIFESTYLES.clear();
+		Constants.DOSAGE_FORMS.clear();
+		Constants.DIAGNOSIS.clear();
+		Constants.DOSAGE_FREQUENCIES.clear();
+		Constants.MEDICAL_COMPLIANCES.clear();
+		Constants.MODEL_QUESTIONS.clear();
+		Constants.RISK_ALGORITHMS.clear();
+		Constants.REASONS.clear();
+		Constants.SYMPTOMS.clear();
+		Constants.SIDE_MENUS.clear();
+		Constants.COMORBIDITIES.clear();
+		Constants.COMPLICATIONS.clear();
+		Constants.FORM_META_UIS.clear();
+		Constants.CULTURE_VALUES_MAP.clear();
+		Constants.JSON_CULTURE_VALUES_MAP.clear();
+	}
 }
