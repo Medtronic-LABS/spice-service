@@ -366,7 +366,7 @@ public class PrescriptionServiceImpl implements PrescriptionService {
             if (prescriptionRepository
                 .findByPatientTrackIdAndRemainingPrescriptionDaysGreaterThan(patientTrackId, Constants.ZERO)
                 .isEmpty()) {
-                patientTrackerService.updateForFillPrescription(patientTrackId, Constants.BOOLEAN_TRUE,
+                patientTrackerService.updateForFillPrescription(patientTrackId, Constants.BOOLEAN_FALSE,
                     lastAssessmentDate, nextMedicalReviewDate);
             }
         } else {

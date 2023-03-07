@@ -3,6 +3,7 @@ package com.mdtlabs.coreplatform.spiceadminservice.accountcustomization.service;
 import java.util.List;
 import java.util.Map;
 
+import com.mdtlabs.coreplatform.common.model.dto.spice.CommonRequestDTO;
 import com.mdtlabs.coreplatform.common.model.dto.spice.CustomizationRequestDTO;
 import com.mdtlabs.coreplatform.common.model.entity.spice.AccountCustomization;
 
@@ -58,7 +59,7 @@ public interface AccountCustomizationService {
      * @param requestData {@link Map} Requested data map
      * @return boolean True or False
      */
-    public boolean removeCustomization(Map<String, Object> requestData);
+    public boolean removeCustomization(CommonRequestDTO requestData);
 
     /**
      * <p>

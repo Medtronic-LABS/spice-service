@@ -17,6 +17,7 @@ import org.springframework.http.HttpStatus;
 
 import com.mdtlabs.coreplatform.common.Constants;
 import com.mdtlabs.coreplatform.common.model.dto.spice.AccountCustomizationDTO;
+import com.mdtlabs.coreplatform.common.model.dto.spice.CommonRequestDTO;
 import com.mdtlabs.coreplatform.common.model.dto.spice.CustomizationRequestDTO;
 import com.mdtlabs.coreplatform.common.model.entity.spice.AccountCustomization;
 import com.mdtlabs.coreplatform.spiceadminservice.accountcustomization.service.impl.AccountCustomizationServiceImpl;
@@ -98,8 +99,7 @@ public class AccountCustomizationControllerTest {
     @Test
     public void testRemoveCustomization() {
         //given
-        Map<String, Object> requestData = Map.of(Constants.ID, Constants.ONE);
-
+        CommonRequestDTO requestData = TestDataProvider.getCommonRequestDTO(138l, 208l);
         //when
         when(accountCustomizationService.removeCustomization(requestData)).thenReturn(true);
 

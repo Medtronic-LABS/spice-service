@@ -25,6 +25,7 @@ import com.mdtlabs.coreplatform.common.exception.DataNotFoundException;
 import com.mdtlabs.coreplatform.common.model.dto.spice.PatientTransferRequestDTO;
 import com.mdtlabs.coreplatform.common.model.dto.spice.PatientTransferUpdateRequestDTO;
 import com.mdtlabs.coreplatform.common.model.dto.spice.RequestDTO;
+import com.mdtlabs.coreplatform.common.model.entity.Organization;
 import com.mdtlabs.coreplatform.common.model.entity.Site;
 import com.mdtlabs.coreplatform.common.model.entity.User;
 import com.mdtlabs.coreplatform.common.model.entity.spice.BpLog;
@@ -52,6 +53,8 @@ import com.mdtlabs.coreplatform.common.model.entity.spice.Prescription;
 import com.mdtlabs.coreplatform.common.model.entity.spice.PrescriptionHistory;
 import com.mdtlabs.coreplatform.common.model.entity.spice.RedRiskNotification;
 import com.mdtlabs.coreplatform.common.model.enumeration.spice.PatientTransferStatus;
+import com.mdtlabs.coreplatform.common.util.CommonUtil;
+import com.mdtlabs.coreplatform.spiceservice.UserApiInterface;
 import com.mdtlabs.coreplatform.spiceservice.assessment.repository.PatientAssessmentRepository;
 import com.mdtlabs.coreplatform.spiceservice.bplog.repository.BpLogRepository;
 import com.mdtlabs.coreplatform.spiceservice.common.repository.PatientComorbidityRepository;
@@ -156,6 +159,9 @@ public class PatientTransferServiceImpl implements PatientTransferService {
 
     @Autowired
     private PatientTreatmentPlanRepository patientTreatmentPlanRepository;
+    
+    @Autowired
+    private UserApiInterface userApiInterface;
 
     @Autowired
     DataSource dataSource;
@@ -429,9 +435,14 @@ public class PatientTransferServiceImpl implements PatientTransferService {
      */
     private Long incrementVirtualId(PatientTransfer patientTransfer) {
         SimpleJdbcCall jdbcCall = new SimpleJdbcCall(dataSource).withFunctionName(Constants.UPDATE_VIRTUAL_ID);
+        Organization organization = userApiInterface.getOrganizationByFormDataIdAndName(CommonUtil.getAuthToken(),
+                UserSelectedTenantContextHolder.get(), patientTransfer.getPatientTracker().getCountryId(), Constants.COUNTRY).getBody();
+        if (Objects.isNull(organization)) {
+            throw new DataNotFoundException();
+        }
         SqlParameterSource in = new MapSqlParameterSource()
                 .addValue(Constants.INPUT_ID, patientTransfer.getPatientTracker().getPatientId())
-                .addValue(Constants.INPUT_TENANT_ID, patientTransfer.getPatientTracker().getCountryId());
+                .addValue(Constants.INPUT_TENANT_ID, organization.getId());
         return jdbcCall.executeFunction(Long.class, in);
     }
 

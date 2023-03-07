@@ -30,6 +30,7 @@ import com.mdtlabs.coreplatform.common.model.dto.spice.ReviewerDetailsDTO;
 import com.mdtlabs.coreplatform.common.model.entity.BaseEntity;
 import com.mdtlabs.coreplatform.common.model.entity.spice.PatientNutritionLifestyle;
 import com.mdtlabs.coreplatform.spiceservice.UserApiInterface;
+import com.mdtlabs.coreplatform.spiceservice.metadata.service.CultureService;
 import com.mdtlabs.coreplatform.spiceservice.metadata.service.NutritionLifestyleService;
 import com.mdtlabs.coreplatform.spiceservice.patientnutritionlifestyle.repository.PatientNutritionLifestyleRepository;
 import com.mdtlabs.coreplatform.spiceservice.patientnutritionlifestyle.service.PatientNutritionLifestyleService;
@@ -52,9 +53,11 @@ public class PatientNutritionLifestyleServiceImpl implements PatientNutritionLif
     @Autowired
     private PatientNutritionLifestyleRepository patientNutritionLifestyleRepository;
 
-
     @Autowired
     private UserApiInterface userApiInterface;
+    
+    @Autowired
+    private CultureService cultureService;
 
     /**
      * {@inheritDoc}
@@ -131,12 +134,17 @@ public class PatientNutritionLifestyleServiceImpl implements PatientNutritionLif
 	private List<NutritionLifestyleResponseDTO> constructCreateNutritionDTO(List<PatientNutritionLifestyle> patientNutritionLifestyles,
 			Map<Long, UserDTO> userMap) {
 		List<NutritionLifestyleResponseDTO> nutritionLifestyleList = new ArrayList<>();
+		Long cultureId = UserContextHolder.getUserDto().getCultureId();
+		if(null == cultureId) {
+		    cultureId = cultureService.getCultureByName(Constants.DEFAULT_CULTURE_VALUE).getId();
+		}
+		Map<Long, String> cultureMap = Constants.CULTURE_VALUES_MAP.get(cultureId).get(Constants.CULTURE_VALUE_LIFESTYLE_QUESTIONS);
 		for (PatientNutritionLifestyle patientNutritionLifestyle : patientNutritionLifestyles) {
 		    NutritionLifestyleResponseDTO nutritionLifestyleResponse = new NutritionLifestyleResponseDTO();
 		    nutritionLifestyleResponse.setId(patientNutritionLifestyle.getId());
 		    nutritionLifestyleResponse.setLifestyle(patientNutritionLifestyle.getLifestyles().stream()
 		            .map(lifestyle -> Map.of(FieldConstants.NAME, lifestyle.getName(), Constants.CULTURE_VALUE,
-                        lifestyle.getCultureValue())).collect(Collectors.toList()));
+                        cultureMap.get(lifestyle.getId()))).collect(Collectors.toList()));
 		    nutritionLifestyleResponse.setReferredDate(patientNutritionLifestyle.getReferredDate());
 		    nutritionLifestyleResponse.setAssessedDate(patientNutritionLifestyle.getAssessedDate());
 		    nutritionLifestyleResponse.setClinicianNote(patientNutritionLifestyle.getClinicianNote());

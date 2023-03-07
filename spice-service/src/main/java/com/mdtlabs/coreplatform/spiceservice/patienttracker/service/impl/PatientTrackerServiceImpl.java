@@ -381,8 +381,8 @@ public class PatientTrackerServiceImpl implements PatientTrackerService {
     /**
      * {@inheritDoc}
      */
-    public PatientTracker findByNationalIdIgnoreCase(String nationalId) {
-        return patientTrackerRepository.findByNationalIdIgnoreCase(nationalId);
+    public PatientTracker findByNationalIdIgnoreCaseAndCountryIdAndIsDeleted(String nationalId,Long country, boolean booleanFalse ) {
+        return patientTrackerRepository.findByNationalIdIgnoreCaseAndCountryIdAndIsDeleted(nationalId, country, booleanFalse);
     }
 
     /**

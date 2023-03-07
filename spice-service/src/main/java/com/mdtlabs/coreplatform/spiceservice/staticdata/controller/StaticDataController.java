@@ -70,4 +70,15 @@ public class StaticDataController {
 				staticDataService.getMetaFormData(form), HttpStatus.OK);
 	}
 
+	/**
+	 * <p>
+	 * Clears static data.
+	 * </p>
+	 *
+	 */
+	@GetMapping("/clear")
+	public void clearStaticData() {
+		staticDataService.clearStaticData();
+	}
+
 }

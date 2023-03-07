@@ -18,6 +18,7 @@ import com.mdtlabs.coreplatform.common.exception.DataNotAcceptableException;
 import com.mdtlabs.coreplatform.common.exception.DataNotFoundException;
 import com.mdtlabs.coreplatform.common.exception.Validation;
 import com.mdtlabs.coreplatform.common.logger.Logger;
+import com.mdtlabs.coreplatform.common.model.dto.spice.CommonRequestDTO;
 import com.mdtlabs.coreplatform.common.model.dto.spice.CustomizationRequestDTO;
 import com.mdtlabs.coreplatform.common.model.entity.Organization;
 import com.mdtlabs.coreplatform.common.model.entity.spice.AccountCustomization;
@@ -94,24 +95,12 @@ public class AccountCustomizationServiceImpl implements AccountCustomizationServ
     /**
      * {@inheritDoc}
      */
-    public boolean removeCustomization(Map<String, Object> requestData) {
-        Long id = requestData.containsKey(Constants.ID) ? Long.parseLong(requestData.get(Constants.ID).toString())
-            : null;
-        if (Objects.isNull(id)) {
+    public boolean removeCustomization(CommonRequestDTO requestData) {
+        if (Objects.isNull(requestData.getId())) {
             Logger.logError(ErrorConstants.REQUEST_NOT_EMPTY);
             throw new BadRequestException(1003);
         }
-        if (!requestData.containsKey(Constants.TENANT_PARAMETER_NAME)) {
-            throw new Validation(20005);
-        } else {
-            List<Organization> organizationList = organizationRepository.findAll();
-            if (!organizationList.stream()
-                    .anyMatch(org -> (requestData.get(Constants.TENANT_PARAMETER_NAME).equals(org.getId())
-                            && requestData.get(Constants.ID).equals(org.getFormDataId())))) {
-                throw new Validation(20005);
-            }
-        }
-        AccountCustomization accountCustomization = accountCustomizationRepository.findByIdAndIsDeleted(id, false);
+        AccountCustomization accountCustomization = accountCustomizationRepository.findByIdAndIsDeletedAndTenantId(requestData.getId(), false, requestData.getTenantId());
         if (Objects.isNull(accountCustomization)) {
             Logger.logError("No Account Customization forms found for the request.");
             throw new DataNotFoundException(2151);
