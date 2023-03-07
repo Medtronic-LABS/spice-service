@@ -153,6 +153,22 @@ class PatientTrackerServiceTest {
     }
 
     @Test
+    void findByNationalIdIgnoreCase() {
+        //given
+        PatientTracker patientTracker = TestDataProvider.getPatientTracker();
+
+        //when
+        when(patientTrackerRepository.findByNationalIdIgnoreCaseAndCountryIdAndIsDeleted("testNationalId",
+                1l, Constants.BOOLEAN_FALSE)).thenReturn(patientTracker);
+
+        //then
+        PatientTracker patientTrackerResponse = patientTrackerService
+                .findByNationalIdIgnoreCaseAndCountryIdAndIsDeleted("testNationalId",
+                        1l, Constants.BOOLEAN_FALSE);
+        Assertions.assertEquals(patientTracker.getPatientId(), patientTrackerResponse.getPatientId());
+    }
+
+    @Test
     void updateRedRiskPatientStatus() {
         //given
         GlucoseLog glucoseLog = TestDataProvider.getGlucoseLog();

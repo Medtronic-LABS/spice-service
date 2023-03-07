@@ -86,8 +86,8 @@ public class SymptomServiceImplTest {
         //then
         List<Symptom> symptoms = symptomServiceImpl.getSymptoms();
         Assertions.assertNotNull(symptoms);
-        Assertions.assertNotEquals(symptoms.size(), symptomList.size());
-        Assertions.assertEquals(Constants.ONE, symptoms.size());
+        Assertions.assertEquals(symptoms.size(), symptomList.size());
+        Assertions.assertEquals(Constants.TWO, symptoms.size());
     }
 
     @Test
@@ -104,7 +104,7 @@ public class SymptomServiceImplTest {
         //then
         List<Symptom> symptoms = symptomServiceImpl.getSymptoms();
         Assertions.assertNotNull(symptoms);
-        Assertions.assertNotEquals(symptoms.size(), symptomList.size());
-        Assertions.assertEquals(Constants.ONE, symptoms.size());
+        Assertions.assertEquals(symptoms.size(), symptomList.size());
+        Assertions.assertEquals(Constants.TWO, symptoms.size());
     }
 }

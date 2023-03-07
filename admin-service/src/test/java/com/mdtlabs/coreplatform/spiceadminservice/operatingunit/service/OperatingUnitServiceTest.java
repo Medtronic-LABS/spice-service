@@ -1,9 +1,13 @@
 package com.mdtlabs.coreplatform.spiceadminservice.operatingunit.service;
 
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Map;
+import java.util.Set;
+
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
-import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.Mockito.atLeastOnce;
@@ -11,11 +15,7 @@ import static org.mockito.Mockito.doNothing;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
-import java.util.ArrayList;
-import java.util.List;
-import java.util.Map;
-import java.util.Set;
-
+import com.google.common.reflect.TypeToken;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.junit.jupiter.params.ParameterizedTest;
@@ -33,10 +33,10 @@ import org.springframework.data.domain.PageImpl;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.domain.Sort;
+import org.springframework.data.redis.core.RedisTemplate;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 
-import com.google.common.reflect.TypeToken;
 import com.mdtlabs.coreplatform.common.Constants;
 import com.mdtlabs.coreplatform.common.exception.DataConflictException;
 import com.mdtlabs.coreplatform.common.exception.DataNotAcceptableException;
@@ -91,6 +91,10 @@ public class OperatingUnitServiceTest {
 
     @Mock
     private ModelMapper modelMapper;
+
+    @Mock
+    private RedisTemplate<String, List<Organization>> redisTemplate;
+
 
     @ParameterizedTest(name = "#{index} - Run test with args={0}")
     @ValueSource(strings = {"", "a"})
@@ -334,6 +338,7 @@ public class OperatingUnitServiceTest {
         when(operatingUnitRepository
                 .findByNameIgnoreCaseAndIsDeletedFalse(operatingUnit.getName().strip())).thenReturn(null);
         when(operatingUnitRepository.save(operatingUnit)).thenReturn(operatingUnit);
+        when(redisTemplate.delete(Constants.ORGANIZATION_REDIS_KEY)).thenReturn(Boolean.TRUE);
 
         //then
         Operatingunit actualOperatingunit = operatingUnitService.createOperatingUnit(operatingUnit);

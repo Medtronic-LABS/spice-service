@@ -67,6 +67,7 @@ import com.mdtlabs.coreplatform.common.FieldConstants;
 import com.mdtlabs.coreplatform.common.UnitConstants;
 import com.mdtlabs.coreplatform.common.contexts.UserContextHolder;
 import com.mdtlabs.coreplatform.common.contexts.UserSelectedTenantContextHolder;
+import com.mdtlabs.coreplatform.common.contexts.UserTenantsContextHolder;
 import com.mdtlabs.coreplatform.common.model.dto.SmsDTO;
 import com.mdtlabs.coreplatform.common.model.dto.UserDTO;
 import com.mdtlabs.coreplatform.common.model.dto.spice.AssessmentDTO;
@@ -93,7 +94,9 @@ import com.mdtlabs.coreplatform.common.model.dto.spice.LabTestResultDTO;
 import com.mdtlabs.coreplatform.common.model.dto.spice.LabTestResultRangeDTO;
 import com.mdtlabs.coreplatform.common.model.dto.spice.MedicalReviewDTO;
 import com.mdtlabs.coreplatform.common.model.dto.spice.MedicalReviewResponseDTO;
+import com.mdtlabs.coreplatform.common.model.dto.spice.MedicalReviewStaticDataDTO;
 import com.mdtlabs.coreplatform.common.model.dto.spice.MentalHealthDTO;
+import com.mdtlabs.coreplatform.common.model.dto.spice.MetaFormDTO;
 import com.mdtlabs.coreplatform.common.model.dto.spice.NutritionLifestyleResponseDTO;
 import com.mdtlabs.coreplatform.common.model.dto.spice.OldScreeningLogDTO;
 import com.mdtlabs.coreplatform.common.model.dto.spice.PatientBpLogsDTO;
@@ -126,6 +129,7 @@ import com.mdtlabs.coreplatform.common.model.dto.spice.RiskAlgorithmDTO;
 import com.mdtlabs.coreplatform.common.model.dto.spice.ScreeningLogDTO;
 import com.mdtlabs.coreplatform.common.model.dto.spice.ScreeningResponseDTO;
 import com.mdtlabs.coreplatform.common.model.dto.spice.SearchRequestDTO;
+import com.mdtlabs.coreplatform.common.model.dto.spice.StaticDataDTO;
 import com.mdtlabs.coreplatform.common.model.dto.spice.SymptomDTO;
 import com.mdtlabs.coreplatform.common.model.dto.spice.UserResponseDTO;
 import com.mdtlabs.coreplatform.common.model.entity.DeviceDetails;
@@ -199,6 +203,7 @@ public class TestDataProvider {
     private static MockedStatic<CommonUtil> commonUtil;
     private static MockedStatic<UserContextHolder> userContextHolder;
     private static MockedStatic<UserSelectedTenantContextHolder> userSelectedTenantContextHolder;
+    private static MockedStatic<UserTenantsContextHolder> userTenantsContext;
 
     public static AssessmentDTO getAssessmentDto() {
         AssessmentDTO assessmentDTO = new AssessmentDTO();
@@ -1197,6 +1202,7 @@ public class TestDataProvider {
         userContextHolder = mockStatic(UserContextHolder.class);
         userSelectedTenantContextHolder = mockStatic(UserSelectedTenantContextHolder.class);
         commonUtil = mockStatic(CommonUtil.class);
+        userTenantsContext = mockStatic(UserTenantsContextHolder.class);
     }
 
     public static void getStaticMock() {
@@ -1205,12 +1211,14 @@ public class TestDataProvider {
         userContextHolder.when(UserContextHolder::getUserDto).thenReturn(userDTO);
         userSelectedTenantContextHolder.when(UserSelectedTenantContextHolder::get).thenReturn(1L);
         commonUtil.when(CommonUtil::getAuthToken).thenReturn(Constants.AUTH_TOKEN_SUBJECT);
+        userTenantsContext.when(UserTenantsContextHolder::get).thenReturn(List.of(1L));
     }
 
     public static void cleanUp() {
         userSelectedTenantContextHolder.close();
         commonUtil.close();
         userContextHolder.close();
+        userTenantsContext.close();
     }
 
     public static Role getRole() {
@@ -1411,5 +1419,20 @@ public class TestDataProvider {
         result.setMaximumValue(10);
         result.setMinimumValue(1);
         return result;
+    }
+
+    public static StaticDataDTO getStaticDataDTO() {
+        StaticDataDTO staticDataDTO = new StaticDataDTO();
+        return staticDataDTO;
+    }
+
+    public static MedicalReviewStaticDataDTO getMedicalReviewStaticDataDTO() {
+        MedicalReviewStaticDataDTO medicalReviewStaticDataDTO = new MedicalReviewStaticDataDTO();
+        return medicalReviewStaticDataDTO;
+    }
+
+    public static MetaFormDTO getMetaFormDTO() {
+        MetaFormDTO metaFormDTO = new MetaFormDTO();
+        return metaFormDTO;
     }
 }

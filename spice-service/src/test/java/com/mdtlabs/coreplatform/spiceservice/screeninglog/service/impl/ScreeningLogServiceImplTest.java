@@ -23,6 +23,7 @@ import org.modelmapper.ModelMapper;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 
+import static org.mockito.Mockito.doNothing;
 import static org.mockito.Mockito.mockStatic;
 import static org.mockito.Mockito.when;
 
@@ -44,11 +45,13 @@ import com.mdtlabs.coreplatform.common.model.entity.spice.BpLogDetails;
 import com.mdtlabs.coreplatform.common.model.entity.spice.GlucoseLog;
 import com.mdtlabs.coreplatform.common.model.entity.spice.MentalHealth;
 import com.mdtlabs.coreplatform.common.model.entity.spice.MentalHealthDetails;
+import com.mdtlabs.coreplatform.common.model.entity.spice.PatientAssessment;
 import com.mdtlabs.coreplatform.common.model.entity.spice.PatientDiagnosis;
 import com.mdtlabs.coreplatform.common.model.entity.spice.PatientTracker;
 import com.mdtlabs.coreplatform.common.model.entity.spice.ScreeningLog;
 import com.mdtlabs.coreplatform.common.util.CommonUtil;
 import com.mdtlabs.coreplatform.spiceservice.AdminApiInterface;
+import com.mdtlabs.coreplatform.spiceservice.assessment.repository.PatientAssessmentRepository;
 import com.mdtlabs.coreplatform.spiceservice.bplog.service.BpLogService;
 import com.mdtlabs.coreplatform.spiceservice.common.mapper.ScreeningMapper;
 import com.mdtlabs.coreplatform.spiceservice.common.repository.PatientDiagnosisRepository;
@@ -88,6 +91,8 @@ public class ScreeningLogServiceImplTest {
     GlucoseLogService glucoseLogService;
     @Mock
     MentalHealthService mentalHealthService;
+    @Mock
+    PatientAssessmentRepository assessmentRepository;
     @Mock
     PatientTrackerService patientTrackerService;
     @Mock
@@ -143,6 +148,7 @@ public class ScreeningLogServiceImplTest {
         ScreeningLog newScreeningLog = new ScreeningLog();
         PatientTracker patientTracker = TestDataProvider.getPatientTracker();
         Map<String, Object> customizationModule = new HashMap<String, Object>();
+        PatientAssessment assessment = TestDataProvider.getPatientAssessment();
 
         // Test Cases Values
         screeningLogDTO.setCustomizedWorkflows(List.of(customizationModule));
@@ -155,7 +161,12 @@ public class ScreeningLogServiceImplTest {
         commonUtil.when(CommonUtil::getAuthToken).thenReturn("BearerTest");
         userHolder.when(UserSelectedTenantContextHolder::get).thenReturn(1l);
         when(apiInterface.getSiteById("BearerTest", 1l, 1L)).thenReturn(siteDetails);
-        //when(patientTrackerService.findByNationalIdIgnoreCase("123qwe456")).thenReturn(patientTracker);
+        when(patientTrackerService.findByNationalIdIgnoreCaseAndCountryIdAndIsDeleted("123qwe456",
+                1l, Constants.BOOLEAN_FALSE)).thenReturn(patientTracker);
+        when(assessmentRepository.save(new PatientAssessment(1l,
+                null, Constants.SCREENING, 4l, 1l))).thenReturn(assessment);
+        customizedModulesService.createCustomizedModules(screeningLogDTO.getCustomizedWorkflows(),
+                Constants.WORKFLOW_SCREENING, 1l);
         when(screeningMapper.mapScreeningLog(screeningLogDTO, newScreeningLog, site)).thenReturn(screeningLog);
         when(screeningMapper.mapPatientTracker(patientTracker, screeningLogDTO, site)).thenReturn(patientTracker);
         when(screeningLogRepository.save(screeningLogWithOutId)).thenReturn(screeningLogWithId);
@@ -222,7 +233,8 @@ public class ScreeningLogServiceImplTest {
         commonUtil.when(CommonUtil::getAuthToken).thenReturn("BearerTest");
         userHolder.when(UserSelectedTenantContextHolder::get).thenReturn(1l);
         when(apiInterface.getSiteById("BearerTest", 1l, 1L)).thenReturn(siteDetails);
-        //when(patientTrackerService.findByNationalIdIgnoreCase("123qwe456")).thenReturn(null);
+        when(patientTrackerService.findByNationalIdIgnoreCaseAndCountryIdAndIsDeleted("123qwe456",
+                1l, Constants.BOOLEAN_FALSE)).thenReturn(null);
         when(screeningMapper.mapScreeningLog(screeningLogDTO, newScreeningLog, site)).thenReturn(screeningLog);
         when(screeningLogRepository.save(screeningLogWithOutId)).thenReturn(screeningLogWithId);
         when(screeningMapper.mapPatientTracker(new PatientTracker(), screeningLogDTO, site)).thenReturn(patientTracker);
@@ -262,7 +274,9 @@ public class ScreeningLogServiceImplTest {
         commonUtil.when(CommonUtil::getAuthToken).thenReturn("BearerTest");
         userHolder.when(UserSelectedTenantContextHolder::get).thenReturn(1l);
         when(apiInterface.getSiteById("BearerTest", 1l, 1L)).thenReturn(siteDetails);
-        //when(patientTrackerService.findByNationalIdIgnoreCase("1l2l345l")).thenReturn(null);
+
+        when(patientTrackerService.findByNationalIdIgnoreCaseAndCountryIdAndIsDeleted("1l2l345l",
+                1l, Constants.BOOLEAN_FALSE)).thenReturn(null);
         when(screeningMapper.mapScreeningLog(screeningLogDTO, newScreeningLog, site)).thenReturn(screeningLog);
         when(screeningLogRepository.save(screeningLogWithOutId)).thenReturn(screeningLogWithId);
         screeningLogDTO.setPhq4(null);
@@ -299,7 +313,8 @@ public class ScreeningLogServiceImplTest {
         commonUtil.when(CommonUtil::getAuthToken).thenReturn("BearerTest");
         userHolder.when(UserSelectedTenantContextHolder::get).thenReturn(1l);
         when(apiInterface.getSiteById("BearerTest", 1l, 1L)).thenReturn(siteDetails);
-        //when(patientTrackerService.findByNationalIdIgnoreCase("1l2l345l")).thenReturn(null);
+        when(patientTrackerService.findByNationalIdIgnoreCaseAndCountryIdAndIsDeleted("1l2l345l",
+                1l, Constants.BOOLEAN_FALSE)).thenReturn(null);
         when(screeningMapper.mapScreeningLog(screeningLogDTO, newScreeningLog, site)).thenReturn(screeningLog);
         when(screeningLogRepository.save(screeningLogWithOutId)).thenReturn(screeningLogWithId);
 
@@ -344,7 +359,8 @@ public class ScreeningLogServiceImplTest {
         patientTracker.setPatientStatus("Other");
         patientTracker.setScreeningLogId(1l);
         when(apiInterface.getSiteById("BearerTest", 1l, 1L)).thenReturn(siteDetails);
-        //when(patientTrackerService.findByNationalIdIgnoreCase("123qwe456")).thenReturn(patientTracker);
+        when(patientTrackerService.findByNationalIdIgnoreCaseAndCountryIdAndIsDeleted("123qwe456",
+                1l, Constants.BOOLEAN_FALSE)).thenReturn(patientTracker);
         when(screeningMapper.mapScreeningLog(screeningLogDTO, newScreeningLog, site)).thenReturn(screeningLog);
         when(screeningMapper.mapPatientTracker(patientTracker, screeningLogDTO, site)).thenReturn(patientTracker);
         when(screeningLogRepository.findById(1l)).thenReturn(Optional.ofNullable(screeningLog));
@@ -389,7 +405,8 @@ public class ScreeningLogServiceImplTest {
         commonUtil.when(CommonUtil::getAuthToken).thenReturn("BearerTest");
         userHolder.when(UserSelectedTenantContextHolder::get).thenReturn(1l);
         when(apiInterface.getSiteById("BearerTest", 1l, 1L)).thenReturn(siteDetails);
-        //when(patientTrackerService.findByNationalIdIgnoreCase("123qwe456")).thenReturn(patientTracker);
+        when(patientTrackerService.findByNationalIdIgnoreCaseAndCountryIdAndIsDeleted("123qwe456",
+                1l, Constants.BOOLEAN_FALSE)).thenReturn(patientTracker);
         when(screeningMapper.mapScreeningLog(screeningLogDTO, newScreeningLog, site)).thenReturn(screeningLog);
         when(screeningMapper.mapPatientTracker(patientTracker, screeningLogDTO, site)).thenReturn(patientTracker);
         when(screeningLogRepository.save(screeningLogWithOutId)).thenReturn(screeningLogWithId);
@@ -595,7 +612,8 @@ public class ScreeningLogServiceImplTest {
         when(apiInterface.getSiteByRefId("BearerTest", 1l, "ref")).thenReturn(site);
         when(deviceDetailsService.findByRefId("ref")).thenReturn(deviceDetails);
         when(apiInterface.getSiteById("BearerTest", 1l, 1L)).thenReturn(siteDetails);
-        //when(patientTrackerService.findByNationalIdIgnoreCase("123qwe456")).thenReturn(TestDataProvider.getPatientTracker());
+        when(patientTrackerService.findByNationalIdIgnoreCaseAndCountryIdAndIsDeleted("123qwe456", 1l,
+                Constants.BOOLEAN_FALSE)).thenReturn(TestDataProvider.getPatientTracker());
         when(screeningMapper.mapPatientTracker(patientTracker, screeningLogDTO, site)).thenReturn(patientTracker);
         when(screeningLogRepository.save(screeningLogWithOutId)).thenReturn(screeningLog);
 
@@ -658,7 +676,8 @@ public class ScreeningLogServiceImplTest {
         when(apiInterface.getSiteByRefId("BearerTest", 1l, "ref")).thenReturn(site);
         when(deviceDetailsService.findByRefId("ref")).thenReturn(deviceDetails);
         when(apiInterface.getSiteById("BearerTest", 1l, 1L)).thenReturn(siteDetails);
-        //when(patientTrackerService.findByNationalIdIgnoreCase("123qwe456")).thenReturn(TestDataProvider.getPatientTracker());
+        when(patientTrackerService.findByNationalIdIgnoreCaseAndCountryIdAndIsDeleted("123qwe456", 1L,
+                Constants.BOOLEAN_FALSE)).thenReturn(TestDataProvider.getPatientTracker());
         when(screeningMapper.mapPatientTracker(patientTracker, screeningLogDTO, site)).thenReturn(patientTracker);
         when(screeningLogRepository.save(screeningLogWithOutId)).thenReturn(screeningLog);
 
@@ -713,7 +732,8 @@ public class ScreeningLogServiceImplTest {
         when(apiInterface.getSiteByRefId("BearerTest", 1l, "ref")).thenReturn(site);
         when(deviceDetailsService.findByRefId("ref")).thenReturn(deviceDetails);
         when(apiInterface.getSiteById("BearerTest", 1l, 1L)).thenReturn(siteDetails);
-        //when(patientTrackerService.findByNationalIdIgnoreCase("123qwe456")).thenReturn(TestDataProvider.getPatientTracker());
+        when(patientTrackerService.findByNationalIdIgnoreCaseAndCountryIdAndIsDeleted("123qwe456",
+                1L, Constants.BOOLEAN_FALSE)).thenReturn(TestDataProvider.getPatientTracker());
         when(screeningMapper.mapPatientTracker(patientTracker, screeningLogDTO, site)).thenReturn(patientTracker);
         when(screeningLogRepository.save(screeningLogWithOutId)).thenReturn(screeningLog);
         when(apiInterface.getWorkflowByRefId("BearerTest", 1l, "1l")).thenReturn(TestDataProvider.getAccountWorkflow());
@@ -791,7 +811,8 @@ public class ScreeningLogServiceImplTest {
         when(apiInterface.getSiteByRefId("BearerTest", 1l, "ref")).thenReturn(site);
         when(deviceDetailsService.findByRefId("ref")).thenReturn(deviceDetails);
         when(apiInterface.getSiteById("BearerTest", 1l, 1L)).thenReturn(siteDetails);
-        //when(patientTrackerService.findByNationalIdIgnoreCase("123qwe456")).thenReturn(TestDataProvider.getPatientTracker());
+        when(patientTrackerService.findByNationalIdIgnoreCaseAndCountryIdAndIsDeleted("123qwe456",
+                1L, Constants.BOOLEAN_FALSE)).thenReturn(TestDataProvider.getPatientTracker());
         when(screeningLogRepository.save(screeningLogWithOutId)).thenReturn(screeningLog);
         when(screeningMapper.mapPatientTracker(patientTracker, screeningLogDTO, site)).thenReturn(patientTracker);
         when(apiInterface.getWorkflowByRefId("BearerTest", 1l, "1l")).thenReturn(TestDataProvider.getAccountWorkflow());

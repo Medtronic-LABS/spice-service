@@ -239,7 +239,7 @@ public class AccountWorkflowServiceTest {
     public void throwDataConflictException() {
         //given
         AccountWorkflow accountWorkflow = TestDataProvider.getAccountWorkflow();
-        accountWorkflow.setCountryId(1L);
+        accountWorkflow.setCountryId(TestConstants.ONE);
 
         //when
         when(accountWorkflowRepository.existsByNameIgnoreCaseAndCountryIdAndIsDeletedFalseAndTenantId(accountWorkflow.getName(),

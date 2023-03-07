@@ -165,7 +165,7 @@ public class LabTestControllerTest {
     @Test
     public void testGetLabTestResultsById() {
         //given
-        List<LabTestResultDTO> labTestResults = List.of(new ModelMapper().map(TestDataProvider.getLabTestResults(), new TypeToken<Set<LabTestResultDTO>>() {
+        List<LabTestResultDTO> labTestResults = List.copyOf(new ModelMapper().map(TestDataProvider.getLabTestResults(), new TypeToken<Set<LabTestResultDTO>>() {
                             }.getType()));
 
         //when

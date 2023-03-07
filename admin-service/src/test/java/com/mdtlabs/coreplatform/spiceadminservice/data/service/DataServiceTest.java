@@ -29,6 +29,7 @@ import org.springframework.data.domain.PageImpl;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.domain.Sort;
+import org.springframework.data.redis.core.RedisTemplate;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 
@@ -105,6 +106,9 @@ class DataServiceTest {
     @Mock
     private SiteService siteService;
 
+    @Mock
+    private RedisTemplate<String, List<Organization>> redisTemplate;
+
     @Test
     public void testCreateCountry() {
         //given
@@ -116,6 +120,7 @@ class DataServiceTest {
         when(countryRepository.findByCountryCodeOrNameIgnoreCase(country.getCountryCode(), country.getName()))
                 .thenReturn(emptyCountries);
         when(countryRepository.save(country)).thenReturn(country);
+        when(redisTemplate.delete(Constants.ORGANIZATION_REDIS_KEY)).thenReturn(Boolean.TRUE);
 
         //then
         Country actualCountry = dataService.createCountry(country);

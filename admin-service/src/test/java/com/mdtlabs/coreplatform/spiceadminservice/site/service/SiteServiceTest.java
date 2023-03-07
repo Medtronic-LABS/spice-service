@@ -25,6 +25,7 @@ import org.mockito.junit.jupiter.MockitoSettings;
 import org.mockito.quality.Strictness;
 import org.modelmapper.ModelMapper;
 import org.modelmapper.internal.InheritingConfiguration;
+import org.springframework.data.redis.core.RedisTemplate;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 
@@ -82,6 +83,9 @@ public class SiteServiceTest {
     @Mock
     private DataRepository dataRepository;
 
+    @Mock
+    private RedisTemplate<String, List<Organization>> redisTemplate;
+
     @ParameterizedTest
     @NullSource
     @ValueSource(longs = {0, 1})
@@ -94,6 +98,7 @@ public class SiteServiceTest {
         when(siteRepository.existsByNameIgnoreCaseAndIsDeletedFalse(site.getName())).thenReturn(Boolean.FALSE);
         when(siteRepository.existsByNameIgnoreCaseAndIsDeletedFalseAndIdNot(site.getName(), site.getId())).thenReturn(Boolean.FALSE);
         when(siteRepository.save(site)).thenReturn(site);
+        when(redisTemplate.delete(Constants.ORGANIZATION_REDIS_KEY)).thenReturn(Boolean.TRUE);
 
         //then
         Site actualSite = siteService.addSite(site);

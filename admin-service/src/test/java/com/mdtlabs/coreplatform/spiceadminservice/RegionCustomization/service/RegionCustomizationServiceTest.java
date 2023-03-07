@@ -122,6 +122,7 @@ public class RegionCustomizationServiceTest {
         Country country = TestDataProvider.getCountry();
         country.setId(TestConstants.ONE);
         userDto.setCountry(country);
+        userDto.setCultureId(TestConstants.ONE);
         RegionCustomization regionCustomization = TestDataProvider.getRegionCustomization();
         RegionCustomization secondRegionCustomization = TestDataProvider.getRegionCustomization();
         List<RegionCustomization> regionCustomizations = List.of(regionCustomization, secondRegionCustomization);

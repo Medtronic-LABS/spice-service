@@ -145,16 +145,10 @@ public class MedicalReviewServiceImplTest {
     void getMedicalReviewSummaryHistoryWithInvalidVisitId() {
         //given
         RequestDTO requestDTO = TestDataProvider.getRequestDto();
-        requestDTO.setPatientVisitId(null);
-        List<Map<String, Object>> patientVisits = new ArrayList<>();
-        PatientVisit latestPatientVisit = null;
-        MedicalReviewResponseDTO medicalReviewResponse = new MedicalReviewResponseDTO();
-        medicalReviewResponse.setMedicalReviews(new ArrayList<>());
-        //when
+        requestDTO.setPatientTrackId(null);
+
+        //then
         Assertions.assertThrows(DataNotAcceptableException.class,
                 () -> medicalReviewService.getMedicalReviewSummaryHistory(requestDTO));
-        //then
-        Assertions.assertFalse(requestDTO.isLatestRequired());
-        Assertions.assertNull(latestPatientVisit);
     }
 }

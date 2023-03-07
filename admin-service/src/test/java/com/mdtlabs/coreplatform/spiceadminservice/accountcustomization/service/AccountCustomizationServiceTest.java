@@ -17,6 +17,8 @@ import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
+import org.mockito.junit.jupiter.MockitoSettings;
+import org.mockito.quality.Strictness;
 import org.modelmapper.ModelMapper;
 import org.modelmapper.internal.InheritingConfiguration;
 
@@ -25,8 +27,11 @@ import com.mdtlabs.coreplatform.common.exception.BadRequestException;
 import com.mdtlabs.coreplatform.common.exception.DataNotAcceptableException;
 import com.mdtlabs.coreplatform.common.exception.DataNotFoundException;
 import com.mdtlabs.coreplatform.common.model.dto.spice.CommonRequestDTO;
+import com.mdtlabs.coreplatform.common.exception.Validation;
 import com.mdtlabs.coreplatform.common.model.dto.spice.CustomizationRequestDTO;
+import com.mdtlabs.coreplatform.common.model.entity.Organization;
 import com.mdtlabs.coreplatform.common.model.entity.spice.AccountCustomization;
+import com.mdtlabs.coreplatform.common.repository.OrganizationRepository;
 import com.mdtlabs.coreplatform.spiceadminservice.accountcustomization.repository.AccountCustomizationRepository;
 import com.mdtlabs.coreplatform.spiceadminservice.accountcustomization.service.impl.AccountCustomizationServiceImpl;
 import com.mdtlabs.coreplatform.spiceadminservice.util.TestConstants;
@@ -40,6 +45,7 @@ import com.mdtlabs.coreplatform.spiceadminservice.util.TestDataProvider;
  * @author Divya S
  */
 @ExtendWith(MockitoExtension.class)
+@MockitoSettings(strictness = Strictness.LENIENT)
 public class AccountCustomizationServiceTest {
 
     @InjectMocks
@@ -47,6 +53,9 @@ public class AccountCustomizationServiceTest {
 
     @Mock
     private AccountCustomizationRepository accountCustomizationRepository;
+
+    @Mock
+    private OrganizationRepository organizationRepository;
 
     @Mock
     private ModelMapper modelMapper;
@@ -103,8 +112,8 @@ public class AccountCustomizationServiceTest {
         AccountCustomization existingAccountCustomization = TestDataProvider.getAccountCustomization();
 
         //when
-        when(accountCustomizationRepository.findByIdAndIsDeleted(accountCustomization.getId(),
-                Constants.BOOLEAN_FALSE)).thenReturn(existingAccountCustomization);
+        when(accountCustomizationRepository.findByIdAndIsDeletedAndTenantId(accountCustomization.getId(),
+                Constants.BOOLEAN_FALSE, TestConstants.ONE)).thenReturn(existingAccountCustomization);
         when(modelMapper.getConfiguration()).thenReturn(new InheritingConfiguration());
         doNothing().when(modelMapper).map(accountCustomization, existingAccountCustomization);
         when(accountCustomizationRepository.save(existingAccountCustomization)).thenReturn(existingAccountCustomization);
@@ -120,15 +129,23 @@ public class AccountCustomizationServiceTest {
     @Test
     public void testRemoveCustomization() {
         //given
-        CommonRequestDTO requestData = TestDataProvider.getCommonRequestDTO(138l, 208l);
+        CommonRequestDTO commonRequestDTO = TestDataProvider.getCommonRequestDTO(TestConstants.ONE, TestConstants.ONE);
+        Map<String, Object> requestData = Map.of(Constants.ID, TestConstants.ONE, Constants.TENANT_PARAMETER_NAME, TestConstants.ONE);
         AccountCustomization accountCustomization = TestDataProvider.getAccountCustomization();
+        Organization organization = TestDataProvider.getOrganization();
+        organization.setId(TestConstants.ONE);
+        List<Organization> organizationList = List.of(organization);
 
         //when
-        when(accountCustomizationRepository.findByIdAndIsDeletedAndTenantId(requestData.getId(), false, requestData.getTenantId())).thenReturn(accountCustomization);
+        when(accountCustomizationRepository.findByIdAndIsDeletedAndTenantId(commonRequestDTO.getId(), false,
+                commonRequestDTO.getTenantId())).thenReturn(accountCustomization);
+        when(organizationRepository.findAll()).thenReturn(organizationList);
+        when(accountCustomizationRepository.findByIdAndIsDeleted(Long.parseLong(requestData.get(Constants.ID).toString()),
+                false)).thenReturn(accountCustomization);
         when(accountCustomizationRepository.save(accountCustomization)).thenReturn(accountCustomization);
 
         //then
-        boolean isRemoved = accountCustomizationService.removeCustomization(requestData);
+        boolean isRemoved = accountCustomizationService.removeCustomization(commonRequestDTO);
         assertTrue(isRemoved);
     }
 
@@ -161,7 +178,8 @@ public class AccountCustomizationServiceTest {
         //given
         CustomizationRequestDTO customizationRequestDto = TestDataProvider.getCustomizationRequestDTO();
         customizationRequestDto.setCountryId(null);
-        CommonRequestDTO requestData = TestDataProvider.getCommonRequestDTO(138l, 208l);
+        CommonRequestDTO requestData = TestDataProvider.getCommonRequestDTO(TestConstants.ONE, TestConstants.ONE);
+        requestData.setId(null);
 
         //then
         assertThrows(BadRequestException.class, () -> accountCustomizationService.updateCustomization(null));
@@ -173,19 +191,27 @@ public class AccountCustomizationServiceTest {
     @Test
     public void throwDataNotFoundException() {
         //given
+        CommonRequestDTO commonRequestDTO = TestDataProvider.getCommonRequestDTO(TestConstants.ONE, TestConstants.ONE);
         CustomizationRequestDTO customizationRequestDTO = TestDataProvider.getCustomizationRequestDTO();
         customizationRequestDTO.setClinicalWorkflowId(TestConstants.TWO);
+        Map<String, Object> requestData = Map.of(Constants.ID, TestConstants.ONE, Constants.TENANT_PARAMETER_NAME, TestConstants.ONE);
         AccountCustomization accountCustomization = TestDataProvider.getAccountCustomization();
-        CommonRequestDTO requestData = TestDataProvider.getCommonRequestDTO(138l, 208l);
+        Organization organization = TestDataProvider.getOrganization();
+        organization.setId(TestConstants.ONE);
+        List<Organization> organizationList = List.of(organization);
 
         //when
-        when(accountCustomizationRepository.findByIdAndIsDeleted(accountCustomization.getId(), Constants.BOOLEAN_FALSE))
-                .thenReturn(null);
-        when(accountCustomizationRepository.findByIdAndIsDeletedAndTenantId(requestData.getId(), false, requestData.getTenantId())).thenReturn(null);
+        when(organizationRepository.findAll()).thenReturn(organizationList);
+        when(accountCustomizationRepository.findByIdAndIsDeleted(Long.parseLong(requestData.get(Constants.ID).toString()),
+                false)).thenReturn(accountCustomization);
+        when(accountCustomizationRepository.findByIdAndIsDeletedAndTenantId(accountCustomization.getId(),
+                Constants.BOOLEAN_FALSE, TestConstants.ONE)).thenReturn(null);
+        when(accountCustomizationRepository.findByIdAndIsDeleted(Long.parseLong(requestData.get(Constants.ID)
+                        .toString()), false)).thenReturn(null);
 
         //then
         assertThrows(DataNotFoundException.class, () -> accountCustomizationService
                 .updateCustomization(accountCustomization));
-        assertThrows(DataNotFoundException.class, () -> accountCustomizationService.removeCustomization(requestData));
+        assertThrows(DataNotFoundException.class, () -> accountCustomizationService.removeCustomization(commonRequestDTO));
     }
 }

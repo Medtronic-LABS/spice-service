@@ -22,7 +22,7 @@ import org.modelmapper.ModelMapper;
 import org.springframework.http.HttpStatus;
 
 import com.mdtlabs.coreplatform.common.Constants;
-import com.mdtlabs.coreplatform.common.model.dto.spice.AccountWorkflowDTO;
+import com.mdtlabs.coreplatform.common.model.dto.spice.AccountDetailsWorkflowDTO;
 import com.mdtlabs.coreplatform.common.model.dto.spice.CommonRequestDTO;
 import com.mdtlabs.coreplatform.common.model.dto.spice.AccountWorkflowDTO;
 import com.mdtlabs.coreplatform.common.model.dto.spice.SearchRequestDTO;
@@ -51,22 +51,22 @@ public class AccountWorkflowControllerTest {
     @Mock
     private ModelMapper modelMapper;
 
-//    @Test
-//    public void testAddAccountWorkflow() {
-//        //given
-//        AccountWorkflow accountWorkflow = TestDataProvider.getAccountWorkflow();
-//        AccountWorkflowDTO accountWorkflowDTO = TestDataProvider.getAccountworkFlowDto();
-//
-//        //when
-//        when(modelMapper.map(accountWorkflowDTO, AccountWorkflow.class)).thenReturn(accountWorkflow);
-//        when(accountWorkflowService.createAccountWorkflow(accountWorkflow)).thenReturn(accountWorkflow);
-//
-//        //then
-//        SuccessResponse<AccountWorkflow> actualAccountWorkflow = accountWorkflowController
-//                .addAccountWorkflow(accountWorkflowDTO);
-//        assertNotNull(actualAccountWorkflow);
-//        assertEquals(HttpStatus.CREATED, actualAccountWorkflow.getStatusCode());
-//    }
+    @Test
+    public void testAddAccountWorkflow() {
+        //given
+        AccountWorkflow accountWorkflow = TestDataProvider.getAccountWorkflow();
+        AccountDetailsWorkflowDTO accountDetailsWorkflowDTO = TestDataProvider.getAccountDetailsWorkflowDTO();
+
+        //when
+        when(modelMapper.map(accountDetailsWorkflowDTO, AccountWorkflow.class)).thenReturn(accountWorkflow);
+        when(accountWorkflowService.createAccountWorkflow(accountWorkflow)).thenReturn(accountWorkflow);
+
+        //then
+        SuccessResponse<AccountWorkflow> actualAccountWorkflow = accountWorkflowController
+                .addAccountWorkflow(accountDetailsWorkflowDTO);
+        assertNotNull(actualAccountWorkflow);
+        assertEquals(HttpStatus.CREATED, actualAccountWorkflow.getStatusCode());
+    }
 
     @Test
     public void testGetAccountWorkFlowByRefId() {
@@ -83,22 +83,22 @@ public class AccountWorkflowControllerTest {
         assertEquals(accountWorkflow.getName(), actualAccountWorkflow.getName());
     }
 
-//    @Test
-//    public void testUpdateAccountWorkflow() {
-//        //given
-//        AccountWorkflow accountWorkflow = TestDataProvider.getAccountWorkflow();
-//        AccountWorkflowDTO accountWorkflowDTO = TestDataProvider.getAccountworkFlowDto();
-//
-//        //when
-//        when(modelMapper.map(accountWorkflowDTO, AccountWorkflow.class)).thenReturn(accountWorkflow);
-//        when(accountWorkflowService.updateAccountWorkflow(accountWorkflow)).thenReturn(accountWorkflow);
-//
-//        //then
-//        SuccessResponse<AccountWorkflow> actualAccountWorkflow = accountWorkflowController
-//                .updateAccountWorkflow(accountWorkflowDTO);
-//        assertNotNull(actualAccountWorkflow);
-//        assertEquals(HttpStatus.OK, actualAccountWorkflow.getStatusCode());
-//    }
+    @Test
+    public void testUpdateAccountWorkflow() {
+        //given
+        AccountWorkflow accountWorkflow = TestDataProvider.getAccountWorkflow();
+        AccountDetailsWorkflowDTO accountDetailsWorkflowDTO = TestDataProvider.getAccountDetailsWorkflowDTO();
+
+        //when
+        when(modelMapper.map(accountDetailsWorkflowDTO, AccountWorkflow.class)).thenReturn(accountWorkflow);
+        when(accountWorkflowService.updateAccountWorkflow(accountWorkflow)).thenReturn(accountWorkflow);
+
+        //then
+        SuccessResponse<AccountWorkflow> actualAccountWorkflow = accountWorkflowController
+                .updateAccountWorkflow(accountDetailsWorkflowDTO);
+        assertNotNull(actualAccountWorkflow);
+        assertEquals(HttpStatus.OK, actualAccountWorkflow.getStatusCode());
+    }
 
     @Test
     public void testRemoveAccountWorkflowById() {
