@@ -56,6 +56,7 @@ import com.mdtlabs.coreplatform.spiceservice.common.repository.RedRiskNotificati
 import com.mdtlabs.coreplatform.spiceservice.medicalreview.repository.MedicalReviewRepository;
 import com.mdtlabs.coreplatform.spiceservice.medicalreview.service.MedicalReviewService;
 import com.mdtlabs.coreplatform.spiceservice.metadata.service.ComplaintsService;
+import com.mdtlabs.coreplatform.spiceservice.metadata.service.CultureService;
 import com.mdtlabs.coreplatform.spiceservice.metadata.service.PhysicalExaminationService;
 import com.mdtlabs.coreplatform.spiceservice.patient.service.PatientService;
 import com.mdtlabs.coreplatform.spiceservice.patientlabtest.service.PatientLabTestService;
@@ -131,6 +132,9 @@ public class MedicalReviewServiceImpl implements MedicalReviewService {
     
     @Autowired
     private RedRiskNotificationRepository redRiskNotificationRepository;
+    
+    @Autowired
+    private CultureService cultureService;
 
     /**
      * {@inheritDoc}
@@ -594,8 +598,12 @@ public class MedicalReviewServiceImpl implements MedicalReviewService {
         if (!Objects.isNull(patientMedicalReviews)) {
             Set<Map<String, String>> physicalExams;
             Set<Map<String, String>> complaints;
-            Map<Long, String> physicalExamMap = Constants.CULTURE_VALUES_MAP.get(Constants.CULTURE_VALUE_PHYSICAL_EXAMINATION);
-            Map<Long, String> compliantsMap = Constants.CULTURE_VALUES_MAP.get(Constants.CULTURE_VALUE_COMPLIANTS);
+            Long cultureId = UserContextHolder.getUserDto().getCultureId();
+            if(null == cultureId) {
+                cultureId = cultureService.getCultureByName(Constants.DEFAULT_CULTURE_VALUE).getId();
+            }
+            Map<Long, String> physicalExamMap = Constants.CULTURE_VALUES_MAP.get(cultureId).get(Constants.CULTURE_VALUE_PHYSICAL_EXAMINATION);
+            Map<Long, String> compliantsMap = Constants.CULTURE_VALUES_MAP.get(cultureId).get(Constants.CULTURE_VALUE_COMPLIANTS);
             for (PatientMedicalReview patientMedicalReview : patientMedicalReviews) {
                 physicalExams = patientMedicalReview
                         .getPhysicalExams().stream().map(physicalExam -> Map.of(FieldConstants.NAME,

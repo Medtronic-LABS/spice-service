@@ -2,7 +2,6 @@ package com.mdtlabs.coreplatform.spiceservice.metadata.service.impl;
 
 import java.util.List;
 import java.util.Set;
-import java.util.stream.Collectors;
 
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
@@ -40,10 +39,7 @@ public class PhysicalExaminationServiceImpl implements PhysicalExaminationServic
      * {@inheritDoc}
      */
     public Set<PhysicalExamination> getPhysicalExaminationByIds(Set<Long> ids) {
-        if (Constants.PHYSICALEXAMINATIONS.isEmpty()) {
-            Constants.PHYSICALEXAMINATIONS = physicalExaminationRepository.findByIsDeletedFalseAndIsActiveTrue();
-        }
-        return Constants.PHYSICALEXAMINATIONS.stream().filter(pe -> ids.contains(pe.getId())).collect(Collectors.toSet());
+        return physicalExaminationRepository.findByIdInAndIsDeletedFalseAndIsActiveTrue(ids);
     }
 
 }

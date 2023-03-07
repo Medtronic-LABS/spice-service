@@ -260,14 +260,14 @@ public class StaticDataServiceImpl implements StaticDataService {
         Map<String, Map<Long, String>> cultureValuesMap;
         Map<String, Map<Long, Object>> jsonCultureValuesMap;
         if(Constants.CULTURE_VALUES_MAP.isEmpty()) {
-            getCultureValues(cultureId);
+            getCultureValues();
         } 
-        cultureValuesMap = Constants.CULTURE_VALUES_MAP;
-        jsonCultureValuesMap = Constants.JSON_CULTURE_VALUES_MAP;
+        cultureValuesMap = Constants.CULTURE_VALUES_MAP.get(cultureId);
+        jsonCultureValuesMap = Constants.JSON_CULTURE_VALUES_MAP.get(cultureId);
         
         List<SideMenu> sideMenus = sideMenuService.getSideMenus(userRoles);
         jsonCultureMap = jsonCultureValuesMap.get(Constants.CULTURE_VALUE_SIDE_MENU);
-        sideMenus.stream().forEach(sideMenu -> sideMenu.setCultureValues(jsonCultureMap.get(sideMenu.getId())));;
+        sideMenus.stream().forEach(sideMenu -> sideMenu.setCultureValues(jsonCultureMap.get(sideMenu.getId())));
         response.setMenus(sideMenus);
         
         cultureMap = cultureValuesMap.get(Constants.DOSAGE_FORM);
@@ -483,9 +483,9 @@ public class StaticDataServiceImpl implements StaticDataService {
     public List<Map<String, String>> getMentalHealthStaticData(Long countryId, Long cultureId) {
         Map<String, Map<Long, String>> cultureValuesMap = new HashMap<>();
         if(Constants.CULTURE_VALUES_MAP.isEmpty()) {
-            getCultureValues(cultureId);
+            getCultureValues();
         } 
-        cultureValuesMap = Constants.CULTURE_VALUES_MAP;
+        cultureValuesMap = Constants.CULTURE_VALUES_MAP.get(cultureId);
         cultureMap = cultureValuesMap.get(Constants.CULTURE_VALUE_MODEL_QUESTIONS);
         List<ModelQuestions> modelQuestions = modelQuestionsService.getModelQuestions(countryId);
         if (Objects.isNull(modelQuestions) || modelQuestions.isEmpty()) {
@@ -523,10 +523,10 @@ public class StaticDataServiceImpl implements StaticDataService {
         Map<String, Map<Long, Object>> jsonCultureValuesMap = new HashMap<>();
         cultureId = (Objects.isNull(cultureId) || Constants.ZERO == cultureId) ? cultureService.getCultureByName(Constants.DEFAULT_CULTURE_VALUE).getId() : cultureId;
         if(Constants.CULTURE_VALUES_MAP.isEmpty() || Constants.JSON_CULTURE_VALUES_MAP.isEmpty()) {
-            getCultureValues(cultureId);
+            getCultureValues();
         } 
-        cultureValuesMap = Constants.CULTURE_VALUES_MAP;
-        jsonCultureValuesMap = Constants.JSON_CULTURE_VALUES_MAP;
+        cultureValuesMap = Constants.CULTURE_VALUES_MAP.get(cultureId);
+        jsonCultureValuesMap = Constants.JSON_CULTURE_VALUES_MAP.get(cultureId);
         
         cultureMap = cultureValuesMap.get(Constants.CULTURE_VALUE_COMORBIDITIES);
         List<Comorbidity> comorbidities = comorbidityService.getComorbidities();
@@ -595,31 +595,40 @@ public class StaticDataServiceImpl implements StaticDataService {
      * 
      * @param cultureId
      */
-    private void getCultureValues(long cultureId){         
-        List<CultureValues> cultureValues = cultureValuesRepository.findByCultureId(cultureId);
-        Map<String, Map<Long, String>> cultureValuesMap = new HashMap<>();
-        Map<String, Map<Long, Object>> jsonCultureValuesMap = new HashMap<>();
-        cultureValues.forEach(cultureValue -> {
+    private void getCultureValues(){         
+        List<CultureValues> cultureValuesList = cultureValuesRepository.findAll();
+        Map<Long, Map<String, Map<Long, String>>> cultureValuesMap = new HashMap<>();
+        Map<Long, Map<String, Map<Long, Object>>> jsonCultureValuesMap = new HashMap<>();
+        cultureValuesList.forEach(cultureValue -> {
             if (!Objects.isNull(cultureValue.getCultureValue())) {
-                if (cultureValuesMap.containsKey(cultureValue.getFormName())) {
-                    cultureValuesMap.get(cultureValue.getFormName()).put(cultureValue.getFormDataId(),
+                Map<String, Map<Long, String>> cultureValues = new HashMap<>();
+                if(cultureValuesMap.containsKey(cultureValue.getCultureId())) {
+                    cultureValues = cultureValuesMap.get(cultureValue.getCultureId());
+                }
+                if (cultureValues.containsKey(cultureValue.getFormName())) {
+                    cultureValues.get(cultureValue.getFormName()).put(cultureValue.getFormDataId(),
                             cultureValue.getCultureValue());
                 } else {
                     Map<Long, String> cultureMap = new HashMap<>();
                     cultureMap.put(cultureValue.getFormDataId(), cultureValue.getCultureValue());
-                    cultureValuesMap.put(cultureValue.getFormName(), cultureMap);
+                    cultureValues.put(cultureValue.getFormName(), cultureMap);
                 }
+                cultureValuesMap.put(cultureValue.getCultureId(), cultureValues);
             } else if (!Objects.isNull(cultureValue.getJsonCultureValue())) {
-                if (jsonCultureValuesMap.containsKey(cultureValue.getFormName())) {
-                    jsonCultureValuesMap.get(cultureValue.getFormName()).put(cultureValue.getFormDataId(),
+                Map<String, Map<Long, Object>> cultureValues = new HashMap<>();
+                if(jsonCultureValuesMap.containsKey(cultureValue.getCultureId())) {
+                    cultureValues = jsonCultureValuesMap.get(cultureValue.getCultureId());
+                }
+                if (cultureValues.containsKey(cultureValue.getFormName())) {
+                    cultureValues.get(cultureValue.getFormName()).put(cultureValue.getFormDataId(),
                             cultureValue.getJsonCultureValue());
                 } else {
                     Map<Long, Object> cultureMap = new HashMap<>();
                     cultureMap.put(cultureValue.getFormDataId(), cultureValue.getJsonCultureValue());
-                    jsonCultureValuesMap.put(cultureValue.getFormName(), cultureMap);
+                    cultureValues.put(cultureValue.getFormName(), cultureMap);
                 }
+                jsonCultureValuesMap.put(cultureValue.getCultureId(), cultureValues);
             }
-
         });
         Constants.CULTURE_VALUES_MAP = cultureValuesMap;
         Constants.JSON_CULTURE_VALUES_MAP = jsonCultureValuesMap; 
