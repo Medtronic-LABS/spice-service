@@ -424,7 +424,7 @@ public class ScreeningLogServiceImpl implements ScreeningLogService {
         if (!Objects.isNull(latestGlucoseLog)) {
             screeningResponse.setGlucoseLog(modelMapper.map(latestGlucoseLog, new TypeToken<GlucoseLogDTO>() {
             }.getType()));
-            screeningResponse.getGlucoseLog().setGlucoseId(latestGlucoseLog.getId());
+            screeningResponse.getGlucoseLog().setGlucoseLogId(latestGlucoseLog.getId());
         }
     }
 

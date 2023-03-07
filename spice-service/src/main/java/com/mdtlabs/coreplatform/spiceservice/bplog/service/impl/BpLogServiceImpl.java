@@ -141,7 +141,7 @@ public class BpLogServiceImpl implements BpLogService {
         }
         Pageable pagination = Pagination.setPagination(requestData.getSkip(), requestData.getLimit(),
                 Constants.BP_TAKEN_ON, ((!StringUtils.isEmpty(requestData.getSortField())
-                        && Constants.BP_TAKEN_ON.equalsIgnoreCase(requestData.getSortField())) ? true : false));
+                        && Constants.BP_TAKEN_ON.equalsIgnoreCase(requestData.getSortField())) ? false : true));
         
         Page<BpLog> bplogs = bpLogRepository.findByPatientTrackIdAndIsDeletedFalse(
                 requestData.getPatientTrackId(), pagination);
@@ -165,11 +165,11 @@ public class BpLogServiceImpl implements BpLogService {
      */
     private void setSymptomList(RequestDTO requestData, List<BpLog> bplogs, PatientBpLogsDTO bpLogsDto) {
         if (!bplogs.isEmpty() && requestData.isLatestRequired() && requestData.getSkip() == Constants.ZERO) {
-            BpLog latestBpLog = bplogs.get(0);
-            if (!StringUtils.isEmpty(requestData.getSortField())
-                && Constants.BP_TAKEN_ON.equalsIgnoreCase(requestData.getSortField())) {
-                latestBpLog = bplogs.get(bplogs.size() - 1);
-            }
+            BpLog latestBpLog = bpLogRepository.findBypatientTrackIdAndIsLatestTrueAndIsDeletedFalse(requestData.getPatientTrackId());
+//            if (!StringUtils.isEmpty(requestData.getSortField())
+//                && Constants.BP_TAKEN_ON.equalsIgnoreCase(requestData.getSortField())) {
+//                latestBpLog = bplogs.get(bplogs.size() - 1);
+//            }
             bpLogsDto.setTotal(bpLogRepository.totalBpLogCount(requestData.getPatientTrackId()));
             bpLogsDto.setLatestBpLog(
                 new BpLogDTO(latestBpLog.getId(), latestBpLog.getAvgSystolic(), latestBpLog.getAvgDiastolic(),

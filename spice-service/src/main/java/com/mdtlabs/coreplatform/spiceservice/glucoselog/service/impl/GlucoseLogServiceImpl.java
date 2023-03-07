@@ -159,15 +159,18 @@ public class GlucoseLogServiceImpl implements GlucoseLogService {
         }
         Pageable pageable = Pagination.setPagination(requestData.getSkip(), requestData.getLimit(),
                 Constants.BG_TAKEN_ON, ((!StringUtils.isEmpty(requestData.getSortField())
-                        && Constants.BG_TAKEN_ON.equalsIgnoreCase(requestData.getSortField())) ? true : false));
+                        && Constants.BG_TAKEN_ON.equalsIgnoreCase(requestData.getSortField())) ? false : true));
         Page<GlucoseLog> glucoseLogs = glucoseLogRepository.getGlucoseLogs(requestData.getPatientTrackId(), pageable);
         List<GlucoseLog> glucoseLogsList = glucoseLogs.toList();
         setGlucoseLogList(glucoseLogsList, glucoseLogsDto);
         if (!glucoseLogs.isEmpty() && requestData.isLatestRequired() && requestData.getSkip() == 0) {
-            GlucoseLog latestGlucoseLog = glucoseLogsList.get(0);
-            if(!StringUtils.isEmpty(requestData.getSortField()) && Constants.BG_TAKEN_ON.equalsIgnoreCase(requestData.getSortField())) {
-                latestGlucoseLog = glucoseLogsList.get(glucoseLogsList.size() - 1);
-            }
+            GlucoseLog latestGlucoseLog = glucoseLogRepository.findFirstByPatientTrackIdAndIsDeletedOrderByBgTakenOnDesc(requestData.getPatientTrackId(),
+                    Constants.BOOLEAN_FALSE);
+//          GlucoseLog latestGlucoseLog = glucoseLogRepository.findByPatientTrackIdAndIsDeletedAndIsLatest(requestData.getPatientTrackId(), false, true);
+//            GlucoseLog latestGlucoseLog = glucoseLogsList.get(0);
+//            if(!StringUtils.isEmpty(requestData.getSortField()) && Constants.BG_TAKEN_ON.equalsIgnoreCase(requestData.getSortField())) {
+//                latestGlucoseLog = glucoseLogsList.get(glucoseLogsList.size() - 1);
+//            }
             glucoseLogsDto.setTotal(glucoseLogRepository.totalGlucoseLogCount(requestData.getPatientTrackId()));
             glucoseLogsDto.setLatestGlucoseLog(new GlucoseLogDTO(latestGlucoseLog.getId(), latestGlucoseLog.getHba1c(),
                 latestGlucoseLog.getHba1cUnit(), latestGlucoseLog.getGlucoseType(),
