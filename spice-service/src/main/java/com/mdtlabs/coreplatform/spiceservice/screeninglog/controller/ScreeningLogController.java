@@ -42,6 +42,7 @@ public class ScreeningLogController {
      * @param screeningLog - entity
      * @return ScreeningLog Entity.
      */
+    @TenantValidation
     @PostMapping("/create")
     public SuccessResponse<ScreeningLog> addScreeningLog(
         @Validated(ScreeningInfo.class) @RequestBody ScreeningLogDTO screeningLog) {

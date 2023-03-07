@@ -17,6 +17,7 @@ import org.springframework.web.bind.annotation.RestController;
 import com.mdtlabs.coreplatform.common.annotations.UserTenantValidation;
 import com.mdtlabs.coreplatform.common.logger.Logger;
 import com.mdtlabs.coreplatform.common.model.dto.spice.AccountCustomizationDTO;
+import com.mdtlabs.coreplatform.common.model.dto.spice.CommonRequestDTO;
 import com.mdtlabs.coreplatform.common.model.dto.spice.CustomizationRequestDTO;
 import com.mdtlabs.coreplatform.common.model.entity.spice.AccountCustomization;
 import com.mdtlabs.coreplatform.spiceadminservice.accountcustomization.service.AccountCustomizationService;
@@ -105,7 +106,7 @@ public class AccountCustomizationController {
      * @return {@link SuccessResponse} Boolean True or false
      */
     @PutMapping("/remove")
-    public SuccessResponse<String> removeCustomization(@RequestBody Map<String, Object> requestData) {
+    public SuccessResponse<String> removeCustomization(@RequestBody CommonRequestDTO requestData) {
         Logger.logInfo("In AccountCustomization controller, removing an account customization");
         accountCustomizationService.removeCustomization(requestData);
         return new SuccessResponse<>(SuccessCode.ACCOUNT_CUSTOMIZATION_DELETE, HttpStatus.OK);

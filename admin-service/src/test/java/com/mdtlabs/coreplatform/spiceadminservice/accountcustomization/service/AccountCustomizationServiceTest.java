@@ -24,6 +24,7 @@ import com.mdtlabs.coreplatform.common.Constants;
 import com.mdtlabs.coreplatform.common.exception.BadRequestException;
 import com.mdtlabs.coreplatform.common.exception.DataNotAcceptableException;
 import com.mdtlabs.coreplatform.common.exception.DataNotFoundException;
+import com.mdtlabs.coreplatform.common.model.dto.spice.CommonRequestDTO;
 import com.mdtlabs.coreplatform.common.model.dto.spice.CustomizationRequestDTO;
 import com.mdtlabs.coreplatform.common.model.entity.spice.AccountCustomization;
 import com.mdtlabs.coreplatform.spiceadminservice.accountcustomization.repository.AccountCustomizationRepository;
@@ -119,12 +120,11 @@ public class AccountCustomizationServiceTest {
     @Test
     public void testRemoveCustomization() {
         //given
-        Map<String, Object> requestData = Map.of(Constants.ID, Constants.ONE);
+        CommonRequestDTO requestData = TestDataProvider.getCommonRequestDTO(138l, 208l);
         AccountCustomization accountCustomization = TestDataProvider.getAccountCustomization();
 
         //when
-        when(accountCustomizationRepository.findByIdAndIsDeleted(Long.parseLong(requestData.get(Constants.ID).toString()),
-                false)).thenReturn(accountCustomization);
+        when(accountCustomizationRepository.findByIdAndIsDeletedAndTenantId(requestData.getId(), false, requestData.getTenantId())).thenReturn(accountCustomization);
         when(accountCustomizationRepository.save(accountCustomization)).thenReturn(accountCustomization);
 
         //then
@@ -161,7 +161,7 @@ public class AccountCustomizationServiceTest {
         //given
         CustomizationRequestDTO customizationRequestDto = TestDataProvider.getCustomizationRequestDTO();
         customizationRequestDto.setCountryId(null);
-        Map<String, Object> requestData = new HashMap<>();
+        CommonRequestDTO requestData = TestDataProvider.getCommonRequestDTO(138l, 208l);
 
         //then
         assertThrows(BadRequestException.class, () -> accountCustomizationService.updateCustomization(null));
@@ -176,13 +176,12 @@ public class AccountCustomizationServiceTest {
         CustomizationRequestDTO customizationRequestDTO = TestDataProvider.getCustomizationRequestDTO();
         customizationRequestDTO.setClinicalWorkflowId(TestConstants.TWO);
         AccountCustomization accountCustomization = TestDataProvider.getAccountCustomization();
-        Map<String, Object> requestData = Map.of(Constants.ID, Constants.ONE);
+        CommonRequestDTO requestData = TestDataProvider.getCommonRequestDTO(138l, 208l);
 
         //when
         when(accountCustomizationRepository.findByIdAndIsDeleted(accountCustomization.getId(), Constants.BOOLEAN_FALSE))
                 .thenReturn(null);
-        when(accountCustomizationRepository.findByIdAndIsDeleted(Long.parseLong(requestData.get(Constants.ID)
-                        .toString()), false)).thenReturn(null);
+        when(accountCustomizationRepository.findByIdAndIsDeletedAndTenantId(requestData.getId(), false, requestData.getTenantId())).thenReturn(null);
 
         //then
         assertThrows(DataNotFoundException.class, () -> accountCustomizationService

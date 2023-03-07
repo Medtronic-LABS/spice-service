@@ -41,7 +41,7 @@ public interface MedicationRepository extends JpaRepository<Medication, Long> {
 		+ " AND (:classificationId is null or medication.classificationId=:classificationId)"
 		+ " AND (:brandId is null or medication.brandId=:brandId) AND (:dosageFormId is null or "
         + " medication.dosageFormId=:dosageFormId) AND medication.isDeleted=false AND medication.isActive=true"
-        + " AND medication.tenantId=:tenantId";
+        + " AND (:tenantId is null or medication.tenantId=:tenantId)";
 	
     public static final String GET_OTHER_MEDICATION = "select * from medication_country_detail as medication "
         + "where medication.country_id = :countryId AND medication.brand_name = :brandName AND"
