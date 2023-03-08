@@ -115,7 +115,6 @@ public class AccountServiceImpl implements AccountService {
             account.setCustomizedWorkflows(getAccountWorkflows(new ArrayList<>(accountDto.getCustomizedWorkflow())));
         }
         Account createdAccount = accountRepository.save(account);
-        redisTemplate.delete(Constants.ORGANIZATION_REDIS_KEY);
         return createdAccount;
     }
 
@@ -428,10 +427,8 @@ public class AccountServiceImpl implements AccountService {
             Logger.logError("No Account found for this ID");
             throw new DataNotFoundException(2102);
         }
-        if (!Objects.isNull(requestDto.getReason()) && !requestDto.getReason().isBlank()) {
-            account.setReason(requestDto.getStatus());
-            account.setStatus(requestDto.getReason());
-        }
+        account.setReason(requestDto.getReason());
+        account.setStatus(requestDto.getStatus());
         account.setActive(isActive);
         account = accountRepository.save(account);
         List<Long> tenantIds = new ArrayList<>();

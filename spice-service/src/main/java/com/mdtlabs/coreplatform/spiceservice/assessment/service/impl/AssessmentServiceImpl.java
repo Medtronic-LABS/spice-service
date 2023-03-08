@@ -7,7 +7,6 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
-import java.util.Set;
 import java.util.stream.Collectors;
 
 import org.apache.commons.lang3.StringUtils;
@@ -570,15 +569,16 @@ public class AssessmentServiceImpl implements AssessmentService {
             bpLog.getPatientTrackId(), Constants.BOOLEAN_FALSE);
 
         bpLog.setType(Constants.ASSESSMENT);
-        if (!Objects.isNull(bpLog.getBpTakenOn()) && bpLog.getBpTakenOn().before(new Date())) {
+        if (!Objects.isNull(bpLog.getBpTakenOn()) && (Constants.ZERO >= bpLog.getBpTakenOn().compareTo(new Date()))) {
             bpLog.setOldRecord(Constants.BOOLEAN_TRUE);
         }
         if (!Objects.isNull(existingBpLog) && !Objects.isNull(existingBpLog.getBpTakenOn())
-            && !Objects.isNull(bpLog.getBpTakenOn()) && bpLog.getBpTakenOn().before(existingBpLog.getBpTakenOn())) {
+            && !Objects.isNull(bpLog.getBpTakenOn())
+            && (Constants.ZERO >= bpLog.getBpTakenOn().compareTo(existingBpLog.getBpTakenOn()))) {
             bpLog.setLatest(Constants.BOOLEAN_FALSE);
             bpLogService.addBpLog(bpLog, Constants.BOOLEAN_FALSE);
             patientAssessmentRepository.save(new PatientAssessment(bpLog.getId(), null, Constants.MEDICAL_REVIEW,
-                    bpLog.getTenantId(), bpLog.getPatientTrackId()));
+                bpLog.getTenantId(), bpLog.getPatientTrackId()));
         } else {
             PatientTracker patientTracker = patientTrackerService.getPatientTrackerById(bpLog.getPatientTrackId());
             String riskLevel = Constants.EMPTY;
@@ -665,12 +665,13 @@ public class AssessmentServiceImpl implements AssessmentService {
             glucoseLog.getPatientTrackId(), Constants.BOOLEAN_FALSE);
 
         glucoseLog.setType(Constants.ASSESSMENT);
-        if (!Objects.isNull(glucoseLog.getBgTakenOn()) && glucoseLog.getBgTakenOn().before(new Date())) {
+        if (!Objects.isNull(glucoseLog.getBgTakenOn())
+            && (Constants.ZERO >= glucoseLog.getBgTakenOn().compareTo(new Date()))) {
             glucoseLog.setOldRecord(Constants.BOOLEAN_TRUE);
         }
         if (!Objects.isNull(existingGlucoseLog) && !Objects.isNull(glucoseLog.getBgTakenOn())
             && !Objects.isNull(existingGlucoseLog.getBgTakenOn())
-            && glucoseLog.getBgTakenOn().after(existingGlucoseLog.getBgTakenOn())) {
+            && (Constants.ZERO >= glucoseLog.getBgTakenOn().compareTo(existingGlucoseLog.getBgTakenOn()))) {
             glucoseLog.setType(Constants.ASSESSMENT);
             glucoseLog = glucoseLogService.addGlucoseLog(glucoseLog, Constants.BOOLEAN_FALSE);
             patientAssessmentRepository.save(new PatientAssessment(null, glucoseLog.getId(), Constants.MEDICAL_REVIEW,

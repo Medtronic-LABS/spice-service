@@ -82,9 +82,6 @@ public class DataServiceImpl implements DataService {
     @Autowired
     private UserApiInterface userApiInterface;
     
-    @Autowired
-    private RedisTemplate<String, List<Organization>> redisTemplate;
-
     /**
      * {@inheritDoc}
      */
@@ -100,7 +97,6 @@ public class DataServiceImpl implements DataService {
         }
         country.setName(country.getName().strip());
         Country newCountry = countryRepository.save(country);
-        redisTemplate.delete(Constants.ORGANIZATION_REDIS_KEY);
         return newCountry;
     }
 

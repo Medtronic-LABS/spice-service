@@ -239,6 +239,7 @@ public class PrescriptionServiceImpl implements PrescriptionService {
             PrescriptionDTO prescriptionDto = new PrescriptionDTO();
             prescriptionDto.setPrescribedSince(prescribedSince);
             prescriptionDto.setPrescriptionRemainingDays(prescriptionRemainingDays);
+            prescription.setRemainingPrescriptionDays(prescriptionRemainingDays);
             modelMapper.map(prescription, prescriptionDto);
             prescriptionsList.add(prescriptionDto);
         });

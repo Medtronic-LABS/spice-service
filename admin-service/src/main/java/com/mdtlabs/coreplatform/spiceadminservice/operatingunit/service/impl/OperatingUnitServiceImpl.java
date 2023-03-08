@@ -70,9 +70,6 @@ public class OperatingUnitServiceImpl implements OperatingUnitService {
     @Autowired
     private UserApiInterface userApiInterface;
     
-    @Autowired
-    private RedisTemplate<String, List<Organization>> redisTemplate;
-
     /**
      * {@inheritDoc}
      */
@@ -257,7 +254,6 @@ public class OperatingUnitServiceImpl implements OperatingUnitService {
         }
         operatingUnit.setName(operatingUnit.getName().strip());
         Operatingunit savedOperatingUnit = operatingUnitRepository.save(operatingUnit);
-        redisTemplate.delete(Constants.ORGANIZATION_REDIS_KEY);
         return savedOperatingUnit;
     }
 

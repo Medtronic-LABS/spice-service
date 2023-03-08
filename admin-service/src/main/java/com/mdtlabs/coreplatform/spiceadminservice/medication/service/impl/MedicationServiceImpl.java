@@ -95,9 +95,10 @@ public class MedicationServiceImpl implements MedicationService {
         
         if (!Objects.isNull(medicationCountryDetail)
             && !Objects.equals(medication.getId(), medicationCountryDetail.getId())) {
-            throw new DataConflictException(12009);
+            throw new DataConflictException(12009, medication.getMedicationName());
         }
-        return Objects.isNull(medicationCountryDetail) || (Objects.equals(medication.getId(), medicationCountryDetail.getId()));
+        return Objects.isNull(medicationCountryDetail)
+            || (Objects.equals(medication.getId(), medicationCountryDetail.getId()));
     }
 
     /**
