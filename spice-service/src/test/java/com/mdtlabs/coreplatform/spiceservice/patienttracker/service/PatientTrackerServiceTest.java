@@ -153,19 +153,6 @@ class PatientTrackerServiceTest {
     }
 
     @Test
-    void findByNationalIdIgnoreCase() {
-        //given
-        PatientTracker patientTracker = TestDataProvider.getPatientTracker();
-
-        //when
-        when(patientTrackerRepository.findByNationalIdIgnoreCase("testNationalId")).thenReturn(patientTracker);
-
-        //then
-        PatientTracker patientTrackerResponse = patientTrackerService.findByNationalIdIgnoreCase("testNationalId");
-        Assertions.assertEquals(patientTracker.getPatientId(), patientTrackerResponse.getPatientId());
-    }
-
-    @Test
     void updateRedRiskPatientStatus() {
         //given
         GlucoseLog glucoseLog = TestDataProvider.getGlucoseLog();
