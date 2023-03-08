@@ -36,13 +36,16 @@ import com.mdtlabs.coreplatform.common.model.dto.spice.SymptomDTO;
 import com.mdtlabs.coreplatform.common.model.dto.spice.UserResponseDTO;
 import com.mdtlabs.coreplatform.common.model.entity.spice.BpLog;
 import com.mdtlabs.coreplatform.common.model.entity.spice.GlucoseLog;
+import com.mdtlabs.coreplatform.common.model.entity.spice.PatientAssessment;
 import com.mdtlabs.coreplatform.common.model.entity.spice.PatientMedicalCompliance;
 import com.mdtlabs.coreplatform.common.model.entity.spice.PatientSymptom;
 import com.mdtlabs.coreplatform.common.model.entity.spice.PatientTracker;
 import com.mdtlabs.coreplatform.common.model.entity.spice.RedRiskNotification;
 import com.mdtlabs.coreplatform.spiceservice.NotificationApiInterface;
 import com.mdtlabs.coreplatform.spiceservice.UserApiInterface;
+import com.mdtlabs.coreplatform.spiceservice.assessment.repository.PatientAssessmentRepository;
 import com.mdtlabs.coreplatform.spiceservice.assessment.service.impl.AssessmentServiceImpl;
+import com.mdtlabs.coreplatform.spiceservice.bplog.service.BpLogService;
 import com.mdtlabs.coreplatform.spiceservice.common.RiskAlgorithm;
 import com.mdtlabs.coreplatform.spiceservice.common.repository.RedRiskNotificationRepository;
 import com.mdtlabs.coreplatform.spiceservice.glucoselog.service.GlucoseLogService;
@@ -70,9 +73,13 @@ public class AssessmentServiceImplTest {
     @Mock
     private RiskAlgorithm riskAlgorithm;
     @Mock
+    private PatientAssessmentRepository assessmentRepository;
+    @Mock
     private PatientTrackerService patientTrackerService;
     @Mock
     private GlucoseLogService glucoseLogService;
+    @Mock
+    private BpLogService bpLogService;
     @Mock
     private AuthenticationFilter authenticationFilter;
     @Mock
@@ -239,6 +246,7 @@ public class AssessmentServiceImplTest {
         GlucoseLog glucoseLog = TestDataProvider.getGlucoseLog();
         glucoseLog.setType(Constants.ASSESSMENT);
         GlucoseLog exisitingGlucoseLog = glucoseLog;
+        PatientAssessment assessment = TestDataProvider.getPatientAssessment();
         //when
         when(glucoseLogService.findFirstByPatientTrackIdAndIsDeletedOrderByBgTakenOnDesc(glucoseLog.getPatientTrackId(),
                 Constants.BOOLEAN_FALSE)).thenReturn(exisitingGlucoseLog);
@@ -255,6 +263,7 @@ public class AssessmentServiceImplTest {
         //when
         when(glucoseLogService.findFirstByPatientTrackIdAndIsDeletedOrderByBgTakenOnDesc(glucoseLog.getPatientTrackId(),
                 Constants.BOOLEAN_FALSE)).thenReturn(exisitingGlucoseLog);
+        when(assessmentRepository.save(assessment)).thenReturn(assessment);
         when(glucoseLogService.addGlucoseLog(glucoseLog, Constants.BOOLEAN_TRUE)).thenReturn(glucoseLog);
         when(glucoseLogService.addGlucoseLog(glucoseLog, Constants.BOOLEAN_FALSE)).thenReturn(glucoseLog);
         //then
@@ -387,14 +396,4 @@ public class AssessmentServiceImplTest {
         Assertions.assertThrows(DataNotAcceptableException.class,
                 () -> assessmentService.createAssessmentBpLog(bpLog));
     }
-    @Test
-    @DisplayName("CreateAssessmentBpLog Test")
-    void createAssessmentBpLog() {
-
-    }
-
-
-
-
-
 }

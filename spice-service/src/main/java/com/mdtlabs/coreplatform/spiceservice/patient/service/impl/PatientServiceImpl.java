@@ -653,9 +653,9 @@ public class PatientServiceImpl extends GenericServiceImpl<Patient> implements P
      */
     @Transactional
     public PregnancyDetailsDTO createPregnancyDetails(PregnancyDetailsDTO requestData) {
-        Logger.logDebug(("To create pregnancy details for patient tracker id - ")
-            .concat(requestData.getPatientTrackId().toString()));
         isPatientTrackIdExist(requestData.getPatientTrackId());
+        Logger.logDebug(("To create pregnancy details for patient tracker id - ")
+                .concat(requestData.getPatientTrackId().toString()));
         PatientTracker patientTracker = patientTrackerService.getPatientTrackerById(requestData.getPatientTrackId());
         PatientPregnancyDetails pregnancyDetails = mapper.map(requestData, PatientPregnancyDetails.class);
         pregnancyDetails.setPatientTrackId(patientTracker.getId());
@@ -676,9 +676,9 @@ public class PatientServiceImpl extends GenericServiceImpl<Patient> implements P
      * {@inheritDoc}
      */
     public PregnancyDetailsDTO getPregnancyDetails(GetRequestDTO requestData) {
-        Logger.logDebug(
-            ("To get pregnancy details for patient tracker id - ").concat(requestData.getPatientTrackId().toString()));
         isPatientTrackIdExist(requestData.getPatientTrackId());
+        Logger.logDebug(
+                ("To get pregnancy details for patient tracker id - ").concat(requestData.getPatientTrackId().toString()));
         PatientPregnancyDetails pregnancyDetails = Objects.isNull(requestData.getPatientPregnancyId())
             ? pregnancyDetailsRepository.findByPatientTrackIdAndIsDeleted(requestData.getPatientTrackId(),
             Constants.BOOLEAN_FALSE)
@@ -715,9 +715,9 @@ public class PatientServiceImpl extends GenericServiceImpl<Patient> implements P
      */
     @Transactional
     public PatientPregnancyDetails updatePregnancyDetails(PregnancyDetailsDTO requestData) {
-        Logger.logDebug(("To update pregnancy details for patient tracker id - ")
-            .concat(requestData.getPatientTrackId().toString()));
         isPatientTrackIdExist(requestData.getPatientTrackId());
+        Logger.logDebug(("To update pregnancy details for patient tracker id - ")
+                .concat(requestData.getPatientTrackId().toString()));
         if (requestData.getUnitMeasurement().equals(UnitConstants.IMPERIAL)) {
             Logger.logInfo("Convert the values to Metric");
             requestData
@@ -814,7 +814,7 @@ public class PatientServiceImpl extends GenericServiceImpl<Patient> implements P
                 .filter(Constants.DIABETES_CONFIRM_DIAGNOSIS::contains).findFirst().orElse(Constants.EMPTY);
             diagnosisList.add(previousDiabetesDiagnosis);
         }
-        
+
         if (!Objects.isNull(diagnosisDto.getHtnDiagnosis())) {
             diagnosisList.add(diagnosisDto.getHtnDiagnosis());
         } else if (!Objects.isNull(patientTracker.getConfirmDiagnosis())) {
@@ -839,11 +839,11 @@ public class PatientServiceImpl extends GenericServiceImpl<Patient> implements P
      * {@inheritDoc}
      */
     public PatientDetailDTO updatePatientDetails(PatientDetailDTO patient) {
-        Logger.logDebug(("To update patient details for patient tracker id - ").concat(patient.getId().toString()));
         if (Objects.isNull(patient.getId()) || Objects.isNull(patient.getPatientTrackId())) {
             Logger.logError("Patient Tracker Id Should not be Empty.");
             throw new DataNotAcceptableException(1256);
         }
+        Logger.logDebug(("To update patient details for patient tracker id - ").concat(patient.getId().toString()));
         Patient existingPatient = patientRepository.findByIdAndIsDeletedAndTenantId(patient.getId(), false,
             UserSelectedTenantContextHolder.get());
         if (Objects.isNull(existingPatient)) {
@@ -891,9 +891,9 @@ public class PatientServiceImpl extends GenericServiceImpl<Patient> implements P
      * {@inheritDoc}
      */
     public List<LifestyleDTO> getPatientLifeStyleDetails(CommonRequestDTO request) {
-        Logger.logDebug(
-            ("Get patient lifestyle details for patient Track Id - ").concat(request.getPatientTrackId().toString())); 
         isPatientTrackIdExist(request.getPatientTrackId());
+        Logger.logDebug(
+                ("Get patient lifestyle details for patient Track Id - ").concat(request.getPatientTrackId().toString()));
         List<PatientLifestyle> patientLifestyles = patientLifeStyleRepository
             .findByPatientTrackId(request.getPatientTrackId());
         List<LifestyleDTO> lifestyleResponse = new ArrayList<>();

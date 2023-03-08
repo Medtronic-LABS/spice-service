@@ -133,7 +133,8 @@ public class ScreeningLogServiceImplTest {
         });
     }
 
-    //@Test
+    //
+    // @Test
     @DisplayName("addScreeningLog Test Positive Cases")
     void addScreeningLog() {
         // given
@@ -147,7 +148,7 @@ public class ScreeningLogServiceImplTest {
         ScreeningLog screeningLogWithOutId = new ScreeningLog();
         ScreeningLog newScreeningLog = new ScreeningLog();
         PatientTracker patientTracker = TestDataProvider.getPatientTracker();
-        Map<String, Object> customizationModule = new HashMap<String, Object>();
+        Map<String, Object> customizationModule = new HashMap<>();
         PatientAssessment assessment = TestDataProvider.getPatientAssessment();
 
         // Test Cases Values

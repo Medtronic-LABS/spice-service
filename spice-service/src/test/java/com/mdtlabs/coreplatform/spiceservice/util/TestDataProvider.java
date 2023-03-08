@@ -18,12 +18,15 @@ import javax.validation.ValidatorFactory;
 
 import com.mdtlabs.coreplatform.common.contexts.UserContextHolder;
 import com.mdtlabs.coreplatform.common.contexts.UserSelectedTenantContextHolder;
+import com.mdtlabs.coreplatform.common.model.dto.spice.LifestyleDTO;
 import com.mdtlabs.coreplatform.common.model.dto.spice.PatientFilterDTO;
 import com.mdtlabs.coreplatform.common.model.dto.spice.PatientSortDTO;
 import com.mdtlabs.coreplatform.common.model.dto.spice.PatientTransferRequestDTO;
 import com.mdtlabs.coreplatform.common.model.dto.spice.PatientTransferUpdateRequestDTO;
+import com.mdtlabs.coreplatform.common.model.entity.Country;
 import com.mdtlabs.coreplatform.common.model.entity.Culture;
 import com.mdtlabs.coreplatform.common.model.entity.Operatingunit;
+import com.mdtlabs.coreplatform.common.model.entity.Organization;
 import com.mdtlabs.coreplatform.common.model.entity.User;
 import com.mdtlabs.coreplatform.common.model.entity.spice.Comorbidity;
 import com.mdtlabs.coreplatform.common.model.entity.spice.Complaints;
@@ -79,6 +82,8 @@ import com.mdtlabs.coreplatform.common.model.dto.spice.CommonRequestDTO;
 import com.mdtlabs.coreplatform.common.model.dto.spice.ComplianceDTO;
 import com.mdtlabs.coreplatform.common.model.dto.spice.ConfirmDiagnosisDTO;
 import com.mdtlabs.coreplatform.common.model.dto.spice.ContinuousMedicalReviewDTO;
+import com.mdtlabs.coreplatform.common.model.dto.spice.CurrentMedicationDTO;
+import com.mdtlabs.coreplatform.common.model.dto.spice.CurrentMedicationDetailsDTO;
 import com.mdtlabs.coreplatform.common.model.dto.spice.DeviceDetailsDTO;
 import com.mdtlabs.coreplatform.common.model.dto.spice.DiagnosisDTO;
 import com.mdtlabs.coreplatform.common.model.dto.spice.DiagnosisDetailsDTO;
@@ -323,8 +328,9 @@ public class TestDataProvider {
         patientDetailDTO.setSiteId(1l);
         patientDetailDTO.setGender(Constants.GENDER_MALE);
         patientDetailDTO.setAge(32);
+        patientDetailDTO.setCountryId(1l);
         patientDetailDTO.setProgramId(1l);
-        patientDetailDTO.setVirtualId(2l);
+        patientDetailDTO.setVirtualId(1l);
         return patientDetailDTO;
     }
 
@@ -367,8 +373,8 @@ public class TestDataProvider {
         Frequency frequency = new Frequency();
         frequency.setId(1l);
         frequency.setName(Constants.NAME);
-        frequency.setType(Constants.DEFAULT);
-        frequency.setPeriod(Constants.MONTH);
+        frequency.setType(Constants.BP_CHECK_FREQUENCY);
+        frequency.setPeriod("03");
         frequency.setDuration(Constants.TWO);
         frequency.setRiskLevel(Constants.CVD_RISK_MEDIUM);
         frequency.setDisplayOrder(Constants.FOUR);
@@ -423,7 +429,7 @@ public class TestDataProvider {
     public static EnrollmentRequestDTO getEnrollmentRequestDto() {
         EnrollmentRequestDTO enrollmentRequestDTO = new EnrollmentRequestDTO();
         enrollmentRequestDTO.setGender(Constants.GENDER_MALE);
-        enrollmentRequestDTO.setBioData(new BioDataDTO());
+        enrollmentRequestDTO.setBioData(getBioData());
         enrollmentRequestDTO.setAge(23);
         enrollmentRequestDTO.setIsRegularSmoker(Constants.BOOLEAN_TRUE);
         enrollmentRequestDTO.setBpLog(getBpLog());
@@ -447,6 +453,7 @@ public class TestDataProvider {
     public static PregnancyDetailsDTO getPregnancyDetails() {
         PregnancyDetailsDTO pregnancyRequestDTO = new PregnancyDetailsDTO();
         pregnancyRequestDTO.setId(1l);
+        pregnancyRequestDTO.setPatientTrackId(1l);
         pregnancyRequestDTO.setTenantId(4l);
         pregnancyRequestDTO.setTemperature(33.3f);
         pregnancyRequestDTO.setUnitMeasurement(UnitConstants.METRIC);
@@ -474,7 +481,7 @@ public class TestDataProvider {
         patientTrackerDTO.setId(1l);
         patientTrackerDTO.setNationalId("123qwe456");
         patientTrackerDTO.setTenantId(4l);
-
+        patientTrackerDTO.setAge(32);
         return patientTrackerDTO;
     }
 
@@ -742,6 +749,7 @@ public class TestDataProvider {
         patientTracker.setAvgDiastolic(50);
         patientTracker.setWeight(65d);
         patientTracker.setBmi(32.2d);
+        patientTracker.setHeight(5.5d);
         patientTracker.setPatientStatus(Constants.ENROLLED);
         patientTracker.setGender(Constants.GENDER_MALE);
         patientTracker.setCvdRiskLevel(Constants.CVD_RISK_MEDIUM);
@@ -906,7 +914,17 @@ public class TestDataProvider {
         userDTO.setFirstName(Constants.FIRST_NAME);
         userDTO.setTimezone(getTimezone());
         userDTO.setTenantId(4l);
+        userDTO.setCountry(getCountry());
         return userDTO;
+    }
+
+    public static Country getCountry() {
+        Country country = new Country();
+        country.setCountryCode("123456");
+        country.setName(Constants.NAME);
+        country.setId(1l);
+        country.setUnitMeasurement(UnitConstants.METRIC);
+        return country;
     }
 
     public static ResponseListDTO getResponseListDTO() {
@@ -1030,6 +1048,9 @@ public class TestDataProvider {
     public static Lifestyle getLifestyle() {
         Lifestyle lifestyle = new Lifestyle();
         lifestyle.setId(1L);
+        lifestyle.setName(Constants.NAME);
+        lifestyle.setType(Constants.DIABETES);
+        lifestyle.setAnswerDependent(Constants.BOOLEAN_TRUE);
         return lifestyle;
     }
 
@@ -1123,6 +1144,7 @@ public class TestDataProvider {
         customizedModule.setPatientTrackId(1l);
         customizedModule.setTenantId(4l);
         customizedModule.setClinicalworkflowId(1l);
+        customizedModule.setScreenType(Constants.TYPE);
         return customizedModule;
     }
 
@@ -1130,6 +1152,7 @@ public class TestDataProvider {
         PatientLifestyle lifestyle = new PatientLifestyle();
         lifestyle.setPatientTrackId(1l);
         lifestyle.setPatientVisitId(1l);
+        lifestyle.setLifestyleId(1l);
         lifestyle.setId(1l);
         return lifestyle;
     }
@@ -1400,6 +1423,39 @@ public class TestDataProvider {
         diagnosisDTO.setDiabetesYearOfDiagnosis(2020);
         diagnosisDTO.setDiabetesDiagnosis(Constants.DIABETES);
         return diagnosisDTO;
+    }
+
+    public static InitialMedicalReviewDTO getInitialMedicalReviewDTO() {
+        InitialMedicalReviewDTO medicalReviewDTO = new InitialMedicalReviewDTO();
+        medicalReviewDTO.setDiagnosis(getPatientDiagnosis());
+        medicalReviewDTO.setLifestyle(Set.of(getPatientLifestyle()));
+        medicalReviewDTO.setComplications(Set.of(getPatientComplication()));
+        medicalReviewDTO.setComorbidities(Set.of(getPatientComorbidity()));
+        medicalReviewDTO.setCurrentMedications(getMedicationDetailsDTO());
+        return medicalReviewDTO;
+    }
+
+    private static CurrentMedicationDetailsDTO getMedicationDetailsDTO() {
+        CurrentMedicationDetailsDTO data = new CurrentMedicationDetailsDTO();
+        data.setMedications(Set.of(getCurrentMedicationDTO()));
+        return data;
+    }
+
+    private static CurrentMedicationDTO getCurrentMedicationDTO() {
+        return mapper.map(getCurrentMedication(), CurrentMedicationDTO.class);
+    }
+
+    public static Organization getOrganization() {
+        Organization organization = new Organization();
+        organization.setFormDataId(1l);
+        organization.setId(1l);
+        organization.setParentOrganizationId(1l);
+        organization.setName(Constants.NAME);
+        return organization;
+    }
+
+    public static LifestyleDTO getLifestyleDTO() {
+        return mapper.map(getLifestyle(), LifestyleDTO.class);
     }
 
     public static LabTestResultDTO getLabTestResultDTO() {

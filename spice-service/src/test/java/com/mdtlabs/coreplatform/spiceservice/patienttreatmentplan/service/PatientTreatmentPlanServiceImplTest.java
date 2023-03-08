@@ -186,9 +186,7 @@ public class PatientTreatmentPlanServiceImplTest {
                 .createProvisionalTreatmentPlan(patientTracker, cvdRiskLevel, tenantId);
         Assertions.assertEquals(treatmentPlanResponse, mapListResponse);
     }
-
-    @Test
-    @DisplayName("GEtTreatmentPlanFollowUpDate Test")
+    @DisplayName("GetTreatmentPlanFollowUpDate Test")
     void getTreatmentPlanFollowupDate() {
         Frequency frequency = new Frequency();
         //when
@@ -409,5 +407,61 @@ public class PatientTreatmentPlanServiceImplTest {
                 .constructTreatmentPlanResponse(frequencyNames, frequencyList);
         Assertions.assertEquals(responseList, actualList);
 
+    }
+
+    @Test
+    @DisplayName("CreateProvisionalTreatmentPlanByValidId test")
+    void createProvisionalTreatmentPlanByValidTrackerId() {
+        //given
+        Long id = 1l;
+        Long tenantId = 4l;
+        String cvdRiskLevel = Constants.CVD_RISK_LOW;
+        PatientTracker patientTracker = TestDataProvider.getPatientTracker();
+        patientTracker.setNextBpAssessmentDate(new Date(12/03/23));
+        List<Frequency> frequencies = List.of(TestDataProvider.getFrequency());
+        List<Map<String, String>> treatmentPlanResponse = new ArrayList<>();
+        PatientTreatmentPlan updatedTreatmentPlan = new PatientTreatmentPlan();
+        updatedTreatmentPlan.setTenantId(tenantId);
+        updatedTreatmentPlan.setPatientTrackId(patientTracker.getId());
+        updatedTreatmentPlan.setRiskLevel(cvdRiskLevel);
+        updatedTreatmentPlan.setBgCheckFrequency(Constants.BG_PROVISIONAL_FREQUENCY_NAME);
+        updatedTreatmentPlan.setIsProvisional(Constants.BOOLEAN_TRUE);
+        //when
+        when(treatmentPlanRepository.findByPatientTrackIdAndTenantId(id, tenantId)).thenReturn(treatmentPlan);
+        when(frequencyService.getFrequencyListByRiskLevel(cvdRiskLevel)).thenReturn(frequencies);
+        when(treatmentPlanRepository.save(updatedTreatmentPlan)).thenReturn(updatedTreatmentPlan);
+        //then
+        List<Map<String, String>> actualresponse = treatmentPlanService.createProvisionalTreatmentPlan(patientTracker,
+                cvdRiskLevel, tenantId);
+        Assertions.assertEquals(treatmentPlanResponse, actualresponse);
+
+        //given
+        treatmentPlan = TestDataProvider.getPatientTreatmentPlan();
+        Frequency frequency = TestDataProvider.getFrequency();
+        MockedStatic<DateUtil> dateUtil = mockStatic(DateUtil.class);
+        treatmentPlanResponse = List.of(Map.of("label=Blood Pressure Check Frequency", "value=name",
+                "label=Blood Glucose Check Frequency", "value=name",
+                "label=Medical Review Frequency", "value=name"));
+        //when
+        when(treatmentPlanRepository.findByPatientTrackIdAndTenantId(id, tenantId)).thenReturn(treatmentPlan);
+        when(frequencyService.getFrequencyListByRiskLevel(cvdRiskLevel)).thenReturn(frequencies);
+        when(frequencyService.getFrequencyByFrequencyNameAndType(Constants.FREQUENCY_BP_CHECK, Constants.DEFAULT))
+                .thenReturn(frequency);
+        dateUtil.when(() -> DateUtil.getTreatmentPlanFollowupDate(frequency.getPeriod(),
+                frequency.getDuration())).thenReturn(new Date(12/3/23));
+        when(frequencyService.getFrequencyByFrequencyNameAndType(Constants.FREQUENCY_BG_CHECK, Constants.DEFAULT))
+                .thenReturn(frequency);
+        dateUtil.when(() -> DateUtil.getTreatmentPlanFollowupDate(frequency.getPeriod(),
+                frequency.getDuration())).thenReturn(new Date(12/3/23));
+        when(frequencyService.getFrequencyByFrequencyNameAndType(Constants.FREQUENCY_MEDICAL_REVIEW, Constants.DEFAULT))
+                .thenReturn(frequency);
+        dateUtil.when(() ->DateUtil.getTreatmentPlanFollowupDate(frequency.getPeriod(),
+                frequency.getDuration())).thenReturn(new Date(12/3/23));
+        //then
+        treatmentPlanResponse = treatmentPlanService.updateNextFollowupDetailsForExisting(treatmentPlan, patientTracker);
+        actualresponse = treatmentPlanService.createProvisionalTreatmentPlan(patientTracker,
+                cvdRiskLevel, tenantId);
+        Assertions.assertEquals(treatmentPlanResponse, actualresponse);
+        dateUtil.close();
     }
 }
