@@ -598,6 +598,9 @@ public class MedicalReviewServiceImpl implements MedicalReviewService {
         if (!Objects.isNull(patientMedicalReviews)) {
             Set<Map<String, String>> physicalExams;
             Set<Map<String, String>> complaints;
+            if(Constants.CULTURE_VALUES_MAP.isEmpty()) {
+                cultureService.getCultureValues();
+            }
             Long cultureId = UserContextHolder.getUserDto().getCultureId();
             if(null == cultureId) {
                 cultureId = cultureService.getCultureByName(Constants.DEFAULT_CULTURE_VALUE).getId();

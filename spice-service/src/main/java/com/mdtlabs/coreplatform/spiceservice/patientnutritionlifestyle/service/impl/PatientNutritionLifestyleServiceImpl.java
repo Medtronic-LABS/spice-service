@@ -134,6 +134,9 @@ public class PatientNutritionLifestyleServiceImpl implements PatientNutritionLif
 	private List<NutritionLifestyleResponseDTO> constructCreateNutritionDTO(List<PatientNutritionLifestyle> patientNutritionLifestyles,
 			Map<Long, UserDTO> userMap) {
 		List<NutritionLifestyleResponseDTO> nutritionLifestyleList = new ArrayList<>();
+		if(Constants.CULTURE_VALUES_MAP.isEmpty()) {
+            cultureService.getCultureValues();
+        }
 		Long cultureId = UserContextHolder.getUserDto().getCultureId();
 		if(null == cultureId) {
 		    cultureId = cultureService.getCultureByName(Constants.DEFAULT_CULTURE_VALUE).getId();

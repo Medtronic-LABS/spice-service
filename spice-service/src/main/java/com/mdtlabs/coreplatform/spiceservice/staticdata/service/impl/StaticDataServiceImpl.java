@@ -41,7 +41,6 @@ import com.mdtlabs.coreplatform.common.model.entity.spice.AccountWorkflow;
 import com.mdtlabs.coreplatform.common.model.entity.spice.Comorbidity;
 import com.mdtlabs.coreplatform.common.model.entity.spice.Complaints;
 import com.mdtlabs.coreplatform.common.model.entity.spice.Complication;
-import com.mdtlabs.coreplatform.common.model.entity.spice.CultureValues;
 import com.mdtlabs.coreplatform.common.model.entity.spice.CurrentMedication;
 import com.mdtlabs.coreplatform.common.model.entity.spice.Diagnosis;
 import com.mdtlabs.coreplatform.common.model.entity.spice.DosageForm;
@@ -58,7 +57,6 @@ import com.mdtlabs.coreplatform.common.model.entity.spice.SideMenu;
 import com.mdtlabs.coreplatform.common.model.entity.spice.Symptom;
 import com.mdtlabs.coreplatform.common.util.CommonUtil;
 import com.mdtlabs.coreplatform.spiceservice.AdminApiInterface;
-import com.mdtlabs.coreplatform.spiceservice.common.repository.CultureValuesRepository;
 import com.mdtlabs.coreplatform.spiceservice.frequency.service.FrequencyService;
 import com.mdtlabs.coreplatform.spiceservice.metadata.repository.UnitRepository;
 import com.mdtlabs.coreplatform.spiceservice.metadata.service.ComorbidityService;
@@ -106,9 +104,6 @@ public class StaticDataServiceImpl implements StaticDataService {
 	
 	@Autowired
     private CultureService cultureService;
-	
-	@Autowired
-	private CultureValuesRepository cultureValuesRepository;
 	
 	@Autowired
 	private CurrentMedicationService currentMedicationService;
@@ -260,7 +255,7 @@ public class StaticDataServiceImpl implements StaticDataService {
         Map<String, Map<Long, String>> cultureValuesMap;
         Map<String, Map<Long, Object>> jsonCultureValuesMap;
         if(Constants.CULTURE_VALUES_MAP.isEmpty()) {
-            getCultureValues();
+            cultureService.getCultureValues();
         } 
         cultureValuesMap = Constants.CULTURE_VALUES_MAP.get(cultureId);
         jsonCultureValuesMap = Constants.JSON_CULTURE_VALUES_MAP.get(cultureId);
@@ -483,7 +478,7 @@ public class StaticDataServiceImpl implements StaticDataService {
     public List<Map<String, String>> getMentalHealthStaticData(Long countryId, Long cultureId) {
         Map<String, Map<Long, String>> cultureValuesMap = new HashMap<>();
         if(Constants.CULTURE_VALUES_MAP.isEmpty()) {
-            getCultureValues();
+            cultureService.getCultureValues();
         } 
         cultureValuesMap = Constants.CULTURE_VALUES_MAP.get(cultureId);
         cultureMap = cultureValuesMap.get(Constants.CULTURE_VALUE_MODEL_QUESTIONS);
@@ -523,7 +518,7 @@ public class StaticDataServiceImpl implements StaticDataService {
         Map<String, Map<Long, Object>> jsonCultureValuesMap = new HashMap<>();
         cultureId = (Objects.isNull(cultureId) || Constants.ZERO == cultureId) ? cultureService.getCultureByName(Constants.DEFAULT_CULTURE_VALUE).getId() : cultureId;
         if(Constants.CULTURE_VALUES_MAP.isEmpty() || Constants.JSON_CULTURE_VALUES_MAP.isEmpty()) {
-            getCultureValues();
+            cultureService.getCultureValues();
         } 
         cultureValuesMap = Constants.CULTURE_VALUES_MAP.get(cultureId);
         jsonCultureValuesMap = Constants.JSON_CULTURE_VALUES_MAP.get(cultureId);
@@ -588,52 +583,6 @@ public class StaticDataServiceImpl implements StaticDataService {
         		obj.getComponents());
     }
     
-    /**
-     * <p>
-     * To set culture values in constants.
-     * </p>
-     * 
-     * @param cultureId
-     */
-    private void getCultureValues(){         
-        List<CultureValues> cultureValuesList = cultureValuesRepository.findAll();
-        Map<Long, Map<String, Map<Long, String>>> cultureValuesMap = new HashMap<>();
-        Map<Long, Map<String, Map<Long, Object>>> jsonCultureValuesMap = new HashMap<>();
-        cultureValuesList.forEach(cultureValue -> {
-            if (!Objects.isNull(cultureValue.getCultureValue())) {
-                Map<String, Map<Long, String>> cultureValues = new HashMap<>();
-                if(cultureValuesMap.containsKey(cultureValue.getCultureId())) {
-                    cultureValues = cultureValuesMap.get(cultureValue.getCultureId());
-                }
-                if (cultureValues.containsKey(cultureValue.getFormName())) {
-                    cultureValues.get(cultureValue.getFormName()).put(cultureValue.getFormDataId(),
-                            cultureValue.getCultureValue());
-                } else {
-                    Map<Long, String> cultureMap = new HashMap<>();
-                    cultureMap.put(cultureValue.getFormDataId(), cultureValue.getCultureValue());
-                    cultureValues.put(cultureValue.getFormName(), cultureMap);
-                }
-                cultureValuesMap.put(cultureValue.getCultureId(), cultureValues);
-            } else if (!Objects.isNull(cultureValue.getJsonCultureValue())) {
-                Map<String, Map<Long, Object>> cultureValues = new HashMap<>();
-                if(jsonCultureValuesMap.containsKey(cultureValue.getCultureId())) {
-                    cultureValues = jsonCultureValuesMap.get(cultureValue.getCultureId());
-                }
-                if (cultureValues.containsKey(cultureValue.getFormName())) {
-                    cultureValues.get(cultureValue.getFormName()).put(cultureValue.getFormDataId(),
-                            cultureValue.getJsonCultureValue());
-                } else {
-                    Map<Long, Object> cultureMap = new HashMap<>();
-                    cultureMap.put(cultureValue.getFormDataId(), cultureValue.getJsonCultureValue());
-                    cultureValues.put(cultureValue.getFormName(), cultureMap);
-                }
-                jsonCultureValuesMap.put(cultureValue.getCultureId(), cultureValues);
-            }
-        });
-        Constants.CULTURE_VALUES_MAP = cultureValuesMap;
-        Constants.JSON_CULTURE_VALUES_MAP = jsonCultureValuesMap; 
-    }
-
 	/**
 	 * <p>
 	 * Clears static data.
