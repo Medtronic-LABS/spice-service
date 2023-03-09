@@ -913,6 +913,7 @@ public class TestDataProvider {
         userDTO.setGender(Constants.GENDER_MALE);
         userDTO.setFirstName(Constants.FIRST_NAME);
         userDTO.setTimezone(getTimezone());
+        userDTO.setCountry(getCountry());
         userDTO.setTenantId(4l);
         userDTO.setCountry(getCountry());
         return userDTO;
@@ -1207,6 +1208,7 @@ public class TestDataProvider {
         patientSortDTO.setIsLatestAssessment(true);
         patientSortDTO.setIsMedicalReviewDueDate(true);
         patientSortDTO.setIsHighLowBg(true);
+        patientSortDTO.setIsHighLowBp(true);
         patientSortDTO.setIsAssessmentDueDate(true);
         patientSortDTO.setIsCvdRisk(true);
         return patientSortDTO;

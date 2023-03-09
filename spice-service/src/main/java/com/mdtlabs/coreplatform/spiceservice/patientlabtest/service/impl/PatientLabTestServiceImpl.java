@@ -360,7 +360,7 @@ public class PatientLabTestServiceImpl implements PatientLabTestService {
      */
     private List<LabTest> getLabTestsByIds(Set<Long> labTestIds) {
         return adminApiInterface
-                .getLabTestsByIds(Constants.BEARER.concat(UserContextHolder.getUserDto().getAuthorization()),
+                .getLabTestsByIds(CommonUtil.getAuthToken(),
                         UserSelectedTenantContextHolder.get(), labTestIds)
                 .getBody();
     }
