@@ -455,7 +455,9 @@ public class PatientTreatmentPlanServiceImplTest {
         dateUtil.when(() ->DateUtil.getTreatmentPlanFollowupDate(frequency.getPeriod(),
                 frequency.getDuration())).thenReturn(new Date(12/3/23));
         //then
-        treatmentPlanResponse = treatmentPlanService.updateNextFollowupDetailsForExisting(treatmentPlan, patientTracker);
+        Map<Long, String> frequencyMap = new HashMap<>();
+        Map<Long, String> frequencyTypeMap = new HashMap<>();
+        treatmentPlanResponse = treatmentPlanService.updateNextFollowupDetailsForExisting(treatmentPlan, patientTracker, frequencyMap, frequencyTypeMap);
         actualresponse = treatmentPlanService.createProvisionalTreatmentPlan(patientTracker,
                 cvdRiskLevel, tenantId);
         Assertions.assertEquals(treatmentPlanResponse, actualresponse);
