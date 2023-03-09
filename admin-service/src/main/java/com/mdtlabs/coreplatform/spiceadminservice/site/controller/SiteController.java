@@ -89,7 +89,6 @@ public class SiteController {
      *                   etc.,
      * @return List(Map) - List of cities
      */
-    @UserTenantValidation
     @PostMapping("/list-cities")
     public List<Map<String, String>> getCitiesList(@RequestBody RequestDTO requestDto) {
         return siteService.getCitiesList(requestDto);
@@ -104,7 +103,6 @@ public class SiteController {
      *                   etc.,
      * @return Map - location detatils
      */
-    @UserTenantValidation
     @PostMapping("/get-city-coordinates")
     public Map<String, Object> getCityCoordinates(@RequestBody RequestDTO requestDto) {
         return siteService.getCityCoordinates(requestDto);

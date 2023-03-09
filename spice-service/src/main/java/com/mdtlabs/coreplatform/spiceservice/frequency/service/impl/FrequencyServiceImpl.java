@@ -9,6 +9,7 @@ import org.springframework.stereotype.Service;
 
 import com.mdtlabs.coreplatform.common.Constants;
 import com.mdtlabs.coreplatform.common.exception.BadRequestException;
+import com.mdtlabs.coreplatform.common.exception.DataNotFoundException;
 import com.mdtlabs.coreplatform.common.model.entity.spice.Frequency;
 import com.mdtlabs.coreplatform.spiceservice.frequency.repository.FrequencyRepository;
 import com.mdtlabs.coreplatform.spiceservice.frequency.service.FrequencyService;
@@ -78,13 +79,23 @@ public class FrequencyServiceImpl implements FrequencyService {
 	
     /**
      * {@inheritDoc}
-
      */
 	public List<Frequency> getFrequencies() {
         if (Constants.FREQUENCY_LIST.isEmpty()) {
             Constants.FREQUENCY_LIST = findByIsDeletedFalseAndIsActiveTrue();
         } 
         return Constants.FREQUENCY_LIST;
+    }
+	
+	/**
+     * {@inheritDoc}
+     */
+	public Frequency getFrequencyByType(String type) {
+	    if (Constants.FREQUENCY_LIST.isEmpty()) {
+            Constants.FREQUENCY_LIST = findByIsDeletedFalseAndIsActiveTrue();
+        }
+        return Constants.FREQUENCY_LIST.stream().filter(frequency -> frequency.getType().equalsIgnoreCase(type))
+                .findFirst().orElseThrow(() -> new DataNotFoundException(1654));
     }
 
 }

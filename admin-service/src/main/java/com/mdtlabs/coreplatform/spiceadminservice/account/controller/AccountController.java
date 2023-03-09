@@ -62,7 +62,6 @@ public class AccountController {
      * @param accountWorkflowDto {@link AccountWorkflowDTO} Account data to save
      * @return {@link Account} Account entity
      */
-    @UserTenantValidation
     @PostMapping("/create")
     public Account addAccount(@Valid @RequestBody AccountWorkflowDTO accountWorkflowDto) {
         Logger.logInfo("In Account controller, creating an account");
