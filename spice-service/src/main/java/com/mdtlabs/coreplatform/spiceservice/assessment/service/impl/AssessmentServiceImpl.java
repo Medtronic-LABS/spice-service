@@ -568,7 +568,7 @@ public class AssessmentServiceImpl implements AssessmentService {
         }
         if (!Objects.isNull(existingBpLog) && !Objects.isNull(existingBpLog.getBpTakenOn())
             && !Objects.isNull(bpLog.getBpTakenOn())
-            && (Constants.ZERO >= bpLog.getBpTakenOn().compareTo(existingBpLog.getBpTakenOn()))) {
+            && (Constants.ZERO > bpLog.getBpTakenOn().compareTo(existingBpLog.getBpTakenOn()))) {
             bpLog.setLatest(Constants.BOOLEAN_FALSE);
             bpLogService.addBpLog(bpLog, Constants.BOOLEAN_FALSE);
             patientAssessmentRepository.save(new PatientAssessment(bpLog.getId(), null, Constants.MEDICAL_REVIEW,
@@ -576,13 +576,13 @@ public class AssessmentServiceImpl implements AssessmentService {
         } else {
             PatientTracker patientTracker = patientTrackerService.getPatientTrackerById(bpLog.getPatientTrackId());
             String riskLevel = Constants.EMPTY;
+            bpLog.setLatest(Constants.BOOLEAN_TRUE);
             if (Constants.ENROLLED.equals(patientTracker.getPatientStatus()) && patientTracker.isInitialReview()
                 && !patientTracker.isRedRiskPatient()) {
                 AssessmentDTO assessmentDto = new AssessmentDTO();
                 assessmentDto.setPatientTrackId(bpLog.getPatientTrackId());
                 assessmentDto.setBpLog(bpLog);
                 riskLevel = calculateRiskLevel(assessmentDto, patientTracker);
-                bpLog.setLatest(Constants.BOOLEAN_TRUE);
             }
 
             bpLog.setRiskLevel(RED_RISK_LEVEL_LIST.contains(riskLevel) ? Constants.MODERATE : riskLevel);
@@ -665,7 +665,7 @@ public class AssessmentServiceImpl implements AssessmentService {
         }
         if (!Objects.isNull(existingGlucoseLog) && !Objects.isNull(glucoseLog.getBgTakenOn())
             && !Objects.isNull(existingGlucoseLog.getBgTakenOn())
-            && (Constants.ZERO >= glucoseLog.getBgTakenOn().compareTo(existingGlucoseLog.getBgTakenOn()))) {
+            && (Constants.ZERO > glucoseLog.getBgTakenOn().compareTo(existingGlucoseLog.getBgTakenOn()))) {
             glucoseLog.setType(Constants.ASSESSMENT);
             glucoseLog = glucoseLogService.addGlucoseLog(glucoseLog, Constants.BOOLEAN_FALSE);
             patientAssessmentRepository.save(new PatientAssessment(null, glucoseLog.getId(), Constants.MEDICAL_REVIEW,
@@ -673,6 +673,7 @@ public class AssessmentServiceImpl implements AssessmentService {
         } else {
             PatientTracker patientTracker = patientTrackerService.getPatientTrackerById(glucoseLog.getPatientTrackId());
             String riskLevel = Constants.EMPTY;
+            glucoseLog.setLatest(Constants.BOOLEAN_TRUE);
             if (Constants.ENROLLED.equals(patientTracker.getPatientStatus()) && patientTracker.isInitialReview()
                 && !patientTracker.isRedRiskPatient()) {
                 AssessmentDTO assessmentDto = new AssessmentDTO();
