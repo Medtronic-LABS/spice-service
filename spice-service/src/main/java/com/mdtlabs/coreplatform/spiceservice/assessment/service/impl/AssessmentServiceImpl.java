@@ -516,12 +516,6 @@ public class AssessmentServiceImpl implements AssessmentService {
             if (Constants.DIABETES.equals(symptom.getType()) && !Objects.isNull(glucoseLogId)) {
                 patientSymptom.setGlucoseLogId(glucoseLogId);
             }
-            if (Constants.OTHER.equals(symptom.getName())) {
-                patientSymptom.setBpLogId(bpLogId);
-                if (!Objects.isNull(glucoseLogId)) {
-                    patientSymptom.setGlucoseLogId(glucoseLogId);
-                }
-            }
             patientSymptom.setType(symptom.getType());
             patientSymptom.setName(symptom.getName());
             patientSymptom.setSymptomId(symptom.getSymptomId());
