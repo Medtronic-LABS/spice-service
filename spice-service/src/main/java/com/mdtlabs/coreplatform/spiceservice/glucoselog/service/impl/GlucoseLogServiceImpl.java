@@ -159,7 +159,7 @@ public class GlucoseLogServiceImpl implements GlucoseLogService {
         }
         Pageable pageable = Pagination.setPagination(requestData.getSkip(), requestData.getLimit(),
                 Constants.BG_TAKEN_ON, ((!StringUtils.isEmpty(requestData.getSortField())
-                        && Constants.BG_TAKEN_ON.equalsIgnoreCase(requestData.getSortField())) ? false : true));
+                        && Constants.BG_TAKEN_ON.equalsIgnoreCase(requestData.getSortField())) ? true : false));
         Page<GlucoseLog> glucoseLogs = glucoseLogRepository.getGlucoseLogs(requestData.getPatientTrackId(), pageable);
         List<GlucoseLog> glucoseLogsList = glucoseLogs.toList();
         setGlucoseLogList(glucoseLogsList, glucoseLogsDto);
