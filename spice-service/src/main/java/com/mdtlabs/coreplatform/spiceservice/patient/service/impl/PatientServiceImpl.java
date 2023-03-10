@@ -1091,7 +1091,7 @@ public class PatientServiceImpl extends GenericServiceImpl<Patient> implements P
      * @param trackerId
      */
     private void removePrescription(long trackerId) {
-        List<Prescription> prescriptions = prescriptionRepository.findByPatientTrackIdAndIsDeleted(trackerId, false);
+        List<Prescription> prescriptions = prescriptionRepository.findBypatientTrackId(trackerId);
         if (!Objects.isNull(prescriptions)) {
             prescriptions.stream().forEach(prescription -> {
                 prescription.setActive(false);
@@ -1118,8 +1118,7 @@ public class PatientServiceImpl extends GenericServiceImpl<Patient> implements P
      * @param trackerId
      */
     private void removeLabTest(long trackerId) {
-        List<PatientLabTest> patientLabTests = patientLabTestRepository.findByPatientTrackIdAndIsDeleted(trackerId,
-                true);
+        List<PatientLabTest> patientLabTests = patientLabTestRepository.findBypatientTrackId(trackerId);
         if (!Objects.isNull(patientLabTests)) {
             patientLabTests.stream().forEach(labTest -> {
                 labTest.setActive(false);
@@ -1129,7 +1128,7 @@ public class PatientServiceImpl extends GenericServiceImpl<Patient> implements P
         }
 
         List<PatientLabTestResult> labTestResults = patientLabTestResultRepository
-                .findByPatientTrackIdAndIsDeleted(trackerId, true);
+                .findBypatientTrackId(trackerId);
         if (!Objects.isNull(labTestResults)) {
             labTestResults.stream().forEach(labTestResult -> {
                 labTestResult.setActive(false);
@@ -1175,7 +1174,7 @@ public class PatientServiceImpl extends GenericServiceImpl<Patient> implements P
      * @param trackerId
      */
     private void removeMentalHealth(long trackerId) {
-        List<MentalHealth> mentalHealths = mentalHealthRepository.findByPatientTrackIdAndIsDeleted(trackerId, true);
+        List<MentalHealth> mentalHealths = mentalHealthRepository.findBypatientTrackId(trackerId);
         if (!Objects.isNull(mentalHealths)) {
             mentalHealths.stream().forEach(mentalHealth -> {
                 mentalHealth.setActive(false);
@@ -1247,7 +1246,7 @@ public class PatientServiceImpl extends GenericServiceImpl<Patient> implements P
      * @param trackerId
      */
     private void removePatientVisit(long trackerId) {
-        List<PatientVisit> patientVisits = patientVisitRepository.findByPatientTrackIdAndIsDeleted(trackerId, true);
+        List<PatientVisit> patientVisits = patientVisitRepository.findBypatientTrackId(trackerId);
         if (!Objects.isNull(patientVisits)) {
             patientVisits.stream().forEach(patientVisit -> {
                 patientVisit.setActive(false);
@@ -1266,7 +1265,7 @@ public class PatientServiceImpl extends GenericServiceImpl<Patient> implements P
      */
     private void removeComorbidity(long trackerId) {
         List<PatientComorbidity> patientComorbidities = patientComorbidityRepository
-                .findByPatientTrackIdAndIsDeleted(trackerId, true);
+                .findBypatientTrackId(trackerId);
         if (!Objects.isNull(patientComorbidities)) {
             patientComorbidities.stream().forEach(patientComorbidity -> {
                 patientComorbidity.setActive(false);
@@ -1285,7 +1284,7 @@ public class PatientServiceImpl extends GenericServiceImpl<Patient> implements P
      */
     private void removePatientComplication(long trackerId) {
         List<PatientComplication> patientComplications = patientComplicationRepository
-                .findByPatientTrackIdAndIsDeleted(trackerId, true);
+                .findBypatientTrackId(trackerId);
         if (!Objects.isNull(patientComplications)) {
             patientComplications.stream().forEach(patientComplication -> {
                 patientComplication.setActive(false);
@@ -1304,7 +1303,7 @@ public class PatientServiceImpl extends GenericServiceImpl<Patient> implements P
      */
     private void removePatientMedication(long trackerId) {
         List<PatientCurrentMedication> patientCurrentMedications = patientCurrentMedicationRepository
-                .findByPatientTrackIdAndIsDeleted(trackerId, true);
+                .findBypatientTrackId(trackerId);
         if (!Objects.isNull(patientCurrentMedications)) {
             patientCurrentMedications.stream().forEach(patientCurrentMedication -> {
                 patientCurrentMedication.setActive(false);
@@ -1322,8 +1321,7 @@ public class PatientServiceImpl extends GenericServiceImpl<Patient> implements P
      * @param trackerId
      */
     private void removePatientDiagnosis(long trackerId) {
-        List<PatientDiagnosis> patientDiagnosis = patientDiagnosisRepository.findByPatientTrackIdAndIsDeleted(trackerId,
-                true);
+        List<PatientDiagnosis> patientDiagnosis = patientDiagnosisRepository.findBypatientTrackId(trackerId);
         if (!Objects.isNull(patientDiagnosis)) {
             patientDiagnosis.stream().forEach(diagnosis -> {
                 diagnosis.setActive(false);
@@ -1342,7 +1340,7 @@ public class PatientServiceImpl extends GenericServiceImpl<Patient> implements P
      */
     private void removeMedicalCompliance(long trackerId) {
         List<PatientMedicalCompliance> patientMedicalCompliance = patientMedicalComplianceRepository
-                .findByPatientTrackIdAndIsDeleted(trackerId, true);
+                .findBypatientTrackId(trackerId);
         if (!Objects.isNull(patientMedicalCompliance)) {
             patientMedicalCompliance.stream().forEach(compliance -> {
                 compliance.setActive(false);
