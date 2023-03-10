@@ -83,6 +83,6 @@ public interface AccountCustomizationRepository extends JpaRepository<AccountCus
      * @param screenTypes {@link List} List of types
      * @return {@link List} List of AccountCustomization entities
      */
-    public List<AccountCustomization> findByCountryIdAndCategoryInAndTypeIn(Long countryId, List<String> categories,
+    public List<AccountCustomization> findByCountryIdAndCategoryInAndTypeInAndIsDeletedFalse(Long countryId, List<String> categories,
         List<String> screenTypes);
 }

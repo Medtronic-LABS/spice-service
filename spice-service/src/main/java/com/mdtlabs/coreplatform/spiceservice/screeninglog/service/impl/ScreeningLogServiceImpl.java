@@ -21,6 +21,7 @@ import org.springframework.transaction.annotation.Transactional;
 import com.mdtlabs.coreplatform.common.Constants;
 import com.mdtlabs.coreplatform.common.FieldConstants;
 import com.mdtlabs.coreplatform.common.UnitConstants;
+import com.mdtlabs.coreplatform.common.contexts.UserContextHolder;
 import com.mdtlabs.coreplatform.common.contexts.UserSelectedTenantContextHolder;
 import com.mdtlabs.coreplatform.common.exception.BadRequestException;
 import com.mdtlabs.coreplatform.common.exception.DataNotAcceptableException;
@@ -291,7 +292,8 @@ public class ScreeningLogServiceImpl implements ScreeningLogService {
         Logger.logInfo("Creating new patient tracker information");
         PatientTracker patientTracker = null;
         PatientTracker existingPatientTracker = patientTrackerService
-            .findByNationalIdIgnoreCaseAndCountryIdAndIsDeleted(screeningLog.getBioData().getNationalId(), screeningLog.getBioData().getCountry(), Constants.BOOLEAN_FALSE);
+            .findByNationalIdIgnoreCaseAndCountryIdAndIsDeleted(screeningLog.getBioData().getNationalId(),
+                    UserContextHolder.getUserDto().getCountry().getId(), Constants.BOOLEAN_FALSE);
         if (!Objects.isNull(existingPatientTracker)) {
             if (existingPatientTracker.getPatientStatus().equals(Constants.ENROLLED)) {
                 existingPatientTracker.setTenantId(site.getTenantId());

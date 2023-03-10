@@ -378,7 +378,7 @@ public class AccountServiceTest {
         //when
         TestCommonMethods.init();
         TestCommonMethods.getStaticMock();
-        when(userApiInterface.addAdminUser(TestConstants.TEST_TOKEN, TestConstants.ONE, userDetailsDTO))
+        when(userApiInterface.addAdminUser(TestConstants.TEST_TOKEN, TestConstants.ONE, userDetailsDTO, Boolean.FALSE))
                 .thenReturn(userResponseEntity);
 
         //then

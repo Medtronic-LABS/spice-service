@@ -340,7 +340,7 @@ public class AccountServiceImpl implements AccountService {
         role.setName(Constants.ROLE_ACCOUNT_ADMIN);
         user.setRoles(Set.of(role));
         ResponseEntity<User> response = userApiInterface.addAdminUser(CommonUtil.getAuthToken(),
-            UserSelectedTenantContextHolder.get(),user);
+            UserSelectedTenantContextHolder.get(), user, Boolean.FALSE);
         return response.getBody();
     }
 

@@ -12,7 +12,6 @@ import org.modelmapper.convention.MatchingStrategies;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
-import org.springframework.data.redis.core.RedisTemplate;
 import org.springframework.http.ResponseEntity;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -356,7 +355,7 @@ public class DataServiceImpl implements DataService {
         role.setName(Constants.ROLE_REGION_ADMIN);
         user.setRoles(Set.of(role));
         ResponseEntity<User> response = userApiInterface.addAdminUser(CommonUtil.getAuthToken(),
-            UserSelectedTenantContextHolder.get(), modelMapper.map(user, UserDetailsDTO.class));
+            UserSelectedTenantContextHolder.get(), modelMapper.map(user, UserDetailsDTO.class), Boolean.FALSE);
         if (!Objects.isNull(response.getBody())) {
             user = response.getBody();
         }

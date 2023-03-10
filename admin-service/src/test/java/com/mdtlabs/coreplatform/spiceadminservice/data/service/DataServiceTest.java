@@ -512,7 +512,7 @@ class DataServiceTest {
 
         //when
         TestCommonMethods.getStaticMock();
-        when(userApiInterface.addAdminUser(TestConstants.TEST_TOKEN, TestConstants.ONE, userDTO)).thenReturn(response);
+        when(userApiInterface.addAdminUser(TestConstants.TEST_TOKEN, TestConstants.ONE, userDTO, Boolean.FALSE)).thenReturn(response);
         when(modelMapper.map(user, UserDetailsDTO.class)).thenReturn(userDTO);
 
         //then

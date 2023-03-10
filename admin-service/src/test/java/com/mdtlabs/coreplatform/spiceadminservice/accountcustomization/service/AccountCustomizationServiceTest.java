@@ -161,7 +161,7 @@ public class AccountCustomizationServiceTest {
         List<AccountCustomization> accountCustomizationList = TestDataProvider.getAccountCustomizations();
 
         //when
-        when(accountCustomizationRepository.findByCountryIdAndCategoryInAndTypeIn(countryId, categories, screenTypes))
+        when(accountCustomizationRepository.findByCountryIdAndCategoryInAndTypeInAndIsDeletedFalse(countryId, categories, screenTypes))
                 .thenReturn(accountCustomizationList);
 
         //then

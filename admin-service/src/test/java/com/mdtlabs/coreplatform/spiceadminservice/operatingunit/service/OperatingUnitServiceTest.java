@@ -148,7 +148,7 @@ public class OperatingUnitServiceTest {
         //when
         TestCommonMethods.getStaticMock();
         when(modelMapper.map(user, UserDetailsDTO.class)).thenReturn(userDTO);
-        when(userApiInterface.addAdminUser(TestConstants.TEST_TOKEN, TestConstants.ONE, userDTO))
+        when(userApiInterface.addAdminUser(TestConstants.TEST_TOKEN, TestConstants.ONE, userDTO, Boolean.FALSE))
                 .thenReturn(userResponseEntity);
 
         //then

@@ -289,7 +289,7 @@ public class SiteServiceImpl implements SiteService {
             user.getRoles().add(role);
         }
         return userApiInterface.addAdminUser(CommonUtil.getAuthToken(), UserSelectedTenantContextHolder.get(),
-                modelMapper.map(user, UserDetailsDTO.class)).getBody();
+                modelMapper.map(user, UserDetailsDTO.class), userDto.isRedRisk()).getBody();
     }
 
     /**
