@@ -133,7 +133,6 @@ public class ScreeningLogServiceImplTest {
         });
     }
 
-    //
     // @Test
     @DisplayName("addScreeningLog Test Positive Cases")
     void addScreeningLog() {

@@ -279,6 +279,7 @@ public class SiteServiceTest {
         user.getRoles().add(role);
         ResponseEntity<User> response = new ResponseEntity<>(user, HttpStatus.OK);
         UserDetailsDTO userDTO = TestDataProvider.getUserDetailsDTO();
+
         TestCommonMethods.init();
 
         //when
@@ -286,7 +287,7 @@ public class SiteServiceTest {
         when(modelMapper.getConfiguration()).thenReturn(new InheritingConfiguration());
         when(modelMapper.map(siteUserDTO, User.class)).thenReturn(user);
         when(modelMapper.map(user, UserDetailsDTO.class)).thenReturn(userDTO);
-        when(userApiInterface.addAdminUser(TestConstants.TEST_TOKEN, TestConstants.ONE, userDTO, Boolean.FALSE))
+        when(userApiInterface.addAdminUser(TestConstants.TEST_TOKEN, TestConstants.ONE, userDTO, Boolean.TRUE))
                 .thenReturn(response);
 
         //then

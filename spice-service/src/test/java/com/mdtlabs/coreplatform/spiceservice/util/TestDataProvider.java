@@ -16,46 +16,6 @@ import javax.validation.Validation;
 import javax.validation.Validator;
 import javax.validation.ValidatorFactory;
 
-import com.mdtlabs.coreplatform.common.contexts.UserContextHolder;
-import com.mdtlabs.coreplatform.common.contexts.UserSelectedTenantContextHolder;
-import com.mdtlabs.coreplatform.common.model.dto.spice.LifestyleDTO;
-import com.mdtlabs.coreplatform.common.model.dto.spice.PatientFilterDTO;
-import com.mdtlabs.coreplatform.common.model.dto.spice.PatientSortDTO;
-import com.mdtlabs.coreplatform.common.model.dto.spice.PatientTransferRequestDTO;
-import com.mdtlabs.coreplatform.common.model.dto.spice.PatientTransferUpdateRequestDTO;
-import com.mdtlabs.coreplatform.common.model.entity.Country;
-import com.mdtlabs.coreplatform.common.model.entity.Culture;
-import com.mdtlabs.coreplatform.common.model.entity.Operatingunit;
-import com.mdtlabs.coreplatform.common.model.entity.Organization;
-import com.mdtlabs.coreplatform.common.model.entity.User;
-import com.mdtlabs.coreplatform.common.model.entity.spice.Comorbidity;
-import com.mdtlabs.coreplatform.common.model.entity.spice.Complaints;
-import com.mdtlabs.coreplatform.common.model.entity.spice.Complication;
-import com.mdtlabs.coreplatform.common.model.entity.spice.CountryClassification;
-import com.mdtlabs.coreplatform.common.model.entity.spice.CurrentMedication;
-import com.mdtlabs.coreplatform.common.model.entity.spice.CustomizedModule;
-import com.mdtlabs.coreplatform.common.model.entity.spice.Diagnosis;
-import com.mdtlabs.coreplatform.common.model.entity.spice.DosageForm;
-import com.mdtlabs.coreplatform.common.model.entity.spice.FormMetaUi;
-import com.mdtlabs.coreplatform.common.model.entity.spice.Lifestyle;
-import com.mdtlabs.coreplatform.common.model.entity.spice.MedicalCompliance;
-import com.mdtlabs.coreplatform.common.model.entity.spice.ModelQuestions;
-import com.mdtlabs.coreplatform.common.model.entity.spice.PatientAssessment;
-import com.mdtlabs.coreplatform.common.model.entity.spice.PatientComorbidity;
-import com.mdtlabs.coreplatform.common.model.entity.spice.PatientComplication;
-import com.mdtlabs.coreplatform.common.model.entity.spice.PatientCurrentMedication;
-import com.mdtlabs.coreplatform.common.model.entity.spice.PatientDiagnosis;
-import com.mdtlabs.coreplatform.common.model.entity.spice.PatientLifestyle;
-import com.mdtlabs.coreplatform.common.model.entity.spice.PatientMedicalCompliance;
-import com.mdtlabs.coreplatform.common.model.entity.spice.PatientTransfer;
-import com.mdtlabs.coreplatform.common.model.entity.spice.PhysicalExamination;
-import com.mdtlabs.coreplatform.common.model.entity.spice.Reason;
-import com.mdtlabs.coreplatform.common.model.entity.spice.SideMenu;
-import com.mdtlabs.coreplatform.common.model.enumeration.spice.PatientTransferStatus;
-import com.mdtlabs.coreplatform.common.util.CommonUtil;
-import org.junit.jupiter.params.provider.Arguments;
-import org.junit.jupiter.params.provider.MethodSource;
-import org.mockito.MockedStatic;
 import org.json.simple.JSONObject;
 import org.junit.jupiter.params.provider.Arguments;
 import org.junit.jupiter.params.provider.MethodSource;
@@ -82,6 +42,7 @@ import com.mdtlabs.coreplatform.common.model.dto.spice.CommonRequestDTO;
 import com.mdtlabs.coreplatform.common.model.dto.spice.ComplianceDTO;
 import com.mdtlabs.coreplatform.common.model.dto.spice.ConfirmDiagnosisDTO;
 import com.mdtlabs.coreplatform.common.model.dto.spice.ContinuousMedicalReviewDTO;
+import com.mdtlabs.coreplatform.common.model.dto.spice.CultureDTO;
 import com.mdtlabs.coreplatform.common.model.dto.spice.CurrentMedicationDTO;
 import com.mdtlabs.coreplatform.common.model.dto.spice.CurrentMedicationDetailsDTO;
 import com.mdtlabs.coreplatform.common.model.dto.spice.DeviceDetailsDTO;
@@ -97,6 +58,7 @@ import com.mdtlabs.coreplatform.common.model.dto.spice.GlucoseLogDTO;
 import com.mdtlabs.coreplatform.common.model.dto.spice.InitialMedicalReviewDTO;
 import com.mdtlabs.coreplatform.common.model.dto.spice.LabTestResultDTO;
 import com.mdtlabs.coreplatform.common.model.dto.spice.LabTestResultRangeDTO;
+import com.mdtlabs.coreplatform.common.model.dto.spice.LifestyleDTO;
 import com.mdtlabs.coreplatform.common.model.dto.spice.MedicalReviewDTO;
 import com.mdtlabs.coreplatform.common.model.dto.spice.MedicalReviewResponseDTO;
 import com.mdtlabs.coreplatform.common.model.dto.spice.MedicalReviewStaticDataDTO;
@@ -137,8 +99,11 @@ import com.mdtlabs.coreplatform.common.model.dto.spice.SearchRequestDTO;
 import com.mdtlabs.coreplatform.common.model.dto.spice.StaticDataDTO;
 import com.mdtlabs.coreplatform.common.model.dto.spice.SymptomDTO;
 import com.mdtlabs.coreplatform.common.model.dto.spice.UserResponseDTO;
+import com.mdtlabs.coreplatform.common.model.entity.Country;
+import com.mdtlabs.coreplatform.common.model.entity.Culture;
 import com.mdtlabs.coreplatform.common.model.entity.DeviceDetails;
 import com.mdtlabs.coreplatform.common.model.entity.Operatingunit;
+import com.mdtlabs.coreplatform.common.model.entity.Organization;
 import com.mdtlabs.coreplatform.common.model.entity.Role;
 import com.mdtlabs.coreplatform.common.model.entity.Site;
 import com.mdtlabs.coreplatform.common.model.entity.Timezone;
@@ -316,7 +281,7 @@ public class TestDataProvider {
         AssessmentResponseDTO assessmentResponseDTO = new AssessmentResponseDTO();
         assessmentResponseDTO.setPatientDetails(getPatientDetailsDTO());
         assessmentResponseDTO.setBpLog(getBpLogDTO());
-
+        assessmentResponseDTO.setGlucoseLog(getGlucoseLogDTO());
         return assessmentResponseDTO;
     }
 
@@ -909,6 +874,7 @@ public class TestDataProvider {
     public static UserDTO getUserDTO() {
         UserDTO userDTO = new UserDTO();
         userDTO.setId(1l);
+        userDTO.setCultureId(1l);
         userDTO.setAuthorization(Constants.AUTHORIZATION);
         userDTO.setGender(Constants.GENDER_MALE);
         userDTO.setFirstName(Constants.FIRST_NAME);
@@ -1492,5 +1458,20 @@ public class TestDataProvider {
     public static MetaFormDTO getMetaFormDTO() {
         MetaFormDTO metaFormDTO = new MetaFormDTO();
         return metaFormDTO;
+    }
+
+    public static CultureDTO getCultureDTO() {
+        CultureDTO cultureDTO = new CultureDTO();
+        cultureDTO.setId(1l);
+        cultureDTO.setName(Constants.NAME);
+        return cultureDTO;
+    }
+
+    public static Culture getCulture() {
+        Culture culture = new Culture();
+        culture.setId(1l);
+        culture.setName("English - India");
+        culture.setCode("code");
+        return  culture;
     }
 }

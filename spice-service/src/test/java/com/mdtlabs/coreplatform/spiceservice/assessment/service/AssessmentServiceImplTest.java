@@ -13,6 +13,7 @@ import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.CsvSource;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
+import org.mockito.MockedStatic;
 import org.mockito.junit.jupiter.MockitoExtension;
 import org.mockito.junit.jupiter.MockitoSettings;
 import org.mockito.quality.Strictness;
@@ -20,6 +21,7 @@ import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 
 import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.mockito.Mockito.mockStatic;
 import static org.mockito.Mockito.when;
 
 import com.mdtlabs.coreplatform.AuthenticationFilter;
@@ -30,6 +32,7 @@ import com.mdtlabs.coreplatform.common.exception.DataNotAcceptableException;
 import com.mdtlabs.coreplatform.common.exception.DataNotFoundException;
 import com.mdtlabs.coreplatform.common.model.dto.SmsDTO;
 import com.mdtlabs.coreplatform.common.model.dto.spice.AssessmentDTO;
+import com.mdtlabs.coreplatform.common.model.dto.spice.AssessmentResponseDTO;
 import com.mdtlabs.coreplatform.common.model.dto.spice.ComplianceDTO;
 import com.mdtlabs.coreplatform.common.model.dto.spice.RiskAlgorithmDTO;
 import com.mdtlabs.coreplatform.common.model.dto.spice.SymptomDTO;
@@ -41,6 +44,7 @@ import com.mdtlabs.coreplatform.common.model.entity.spice.PatientMedicalComplian
 import com.mdtlabs.coreplatform.common.model.entity.spice.PatientSymptom;
 import com.mdtlabs.coreplatform.common.model.entity.spice.PatientTracker;
 import com.mdtlabs.coreplatform.common.model.entity.spice.RedRiskNotification;
+import com.mdtlabs.coreplatform.common.util.spice.SpiceUtil;
 import com.mdtlabs.coreplatform.spiceservice.NotificationApiInterface;
 import com.mdtlabs.coreplatform.spiceservice.UserApiInterface;
 import com.mdtlabs.coreplatform.spiceservice.assessment.repository.PatientAssessmentRepository;
@@ -396,4 +400,57 @@ public class AssessmentServiceImplTest {
         Assertions.assertThrows(DataNotAcceptableException.class,
                 () -> assessmentService.createAssessmentBpLog(bpLog));
     }
+
+    @Test
+    @DisplayName("CreateAssessmentBpLog Test")
+    void createAssessmentBpLog() {
+        //given
+        BpLog bpLog = TestDataProvider.getBpLog();
+        patientTracker = TestDataProvider.getPatientTracker();
+        patientTracker.setInitialReview(Constants.BOOLEAN_TRUE);
+        patientTracker.setRedRiskPatient(Constants.BOOLEAN_FALSE);
+        //when
+        when(bpLogService.findFirstByPatientTrackIdAndIsDeletedOrderByBpTakenOnDesc(bpLog.getPatientTrackId(),
+                Constants.BOOLEAN_FALSE)).thenReturn(bpLog);
+        when(patientTrackerService.getPatientTrackerById(bpLog.getPatientTrackId())).thenReturn(patientTracker);
+        when(bpLogService.addBpLog(bpLog, Constants.BOOLEAN_TRUE)).thenReturn(bpLog);
+        //then
+        BpLog actualBplog = assessmentService.createAssessmentBpLog(bpLog);
+        Assertions.assertEquals(bpLog, actualBplog);
+        Assertions.assertEquals(bpLog.getPatientTrackId(), actualBplog.getPatientTrackId());
+        //given
+        BpLog existingBpLog = null;
+        patientTracker.setPatientStatus(Constants.ASSESSMENT);
+        patientTracker.setInitialReview(Constants.BOOLEAN_FALSE);
+        patientTracker.setRedRiskPatient(Constants.BOOLEAN_FALSE);
+        //when
+        when(bpLogService.findFirstByPatientTrackIdAndIsDeletedOrderByBpTakenOnDesc(bpLog.getPatientTrackId(),
+                Constants.BOOLEAN_FALSE)).thenReturn(existingBpLog);
+        when(patientTrackerService.getPatientTrackerById(bpLog.getPatientTrackId())).thenReturn(patientTracker);
+        when(bpLogService.addBpLog(bpLog, Constants.BOOLEAN_TRUE)).thenReturn(bpLog);
+        //then
+        actualBplog = assessmentService.createAssessmentBpLog(bpLog);
+        Assertions.assertEquals(bpLog, actualBplog);
+
+    }
+
+    @Test
+    @DisplayName("CreateAssessmentWithPatientTrackNUll Test")
+    void createAssessmentWithPatientTrackNull() {
+        //given
+        BpLog bpLog = TestDataProvider.getBpLog();
+        patientTracker = null;
+        assessmentDTO.setUnitMeasurement(UnitConstants.IMPERIAL);
+        MockedStatic<SpiceUtil> spiceUtil = mockStatic(SpiceUtil.class);
+        //when
+        spiceUtil.when(() -> SpiceUtil.convertBpLogUnits(assessmentDTO.getBpLog(), assessmentDTO.getUnitMeasurement()))
+                .thenReturn(bpLog);
+        when(patientTrackerService.getPatientTrackerById(assessmentDTO.getPatientTrackId())).thenReturn(patientTracker);
+        //then
+        Assertions.assertThrows(DataNotFoundException.class,
+                () -> assessmentService.createAssessment(assessmentDTO));
+        spiceUtil.close();
+
+    }
+    
 }

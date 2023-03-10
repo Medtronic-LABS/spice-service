@@ -142,7 +142,6 @@ public class BpLogServiceImpl implements BpLogService {
         Pageable pagination = Pagination.setPagination(requestData.getSkip(), requestData.getLimit(),
                 Constants.BP_TAKEN_ON, ((!StringUtils.isEmpty(requestData.getSortField())
                         && Constants.BP_TAKEN_ON.equalsIgnoreCase(requestData.getSortField())) ? true : false));
-        
         Page<BpLog> bplogs = bpLogRepository.findByPatientTrackIdAndIsDeletedFalse(
                 requestData.getPatientTrackId(), pagination);
         List<BpLog> bpLogsList = bplogs.toList();

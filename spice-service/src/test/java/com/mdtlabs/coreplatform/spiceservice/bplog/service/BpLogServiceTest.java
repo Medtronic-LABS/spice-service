@@ -212,7 +212,7 @@ public class BpLogServiceTest {
         bpLogsDTO.setBpLogList(List.of(TestDataProvider.getBpLogDTO()));
         RequestDTO requestDTO = TestDataProvider.getRequestDto();
         List<PatientSymptom> patientSymptoms = List.of(TestDataProvider.getPatientSymptom());
-        Pageable pageable = PageRequest.of(0, 10, Sort.by(new String[]{Constants.BP_TAKEN_ON}).ascending());
+        Pageable pageable = PageRequest.of(0, 10, Sort.by(new String[]{Constants.BP_TAKEN_ON}).descending());
 
         //nullCheck
         Assertions.assertThrows(DataNotFoundException.class, () ->{
@@ -220,6 +220,7 @@ public class BpLogServiceTest {
         //when
         when(bpLogRepository.findByPatientTrackIdAndIsDeletedFalse(requestDTO.getPatientTrackId(),
                 pageable)).thenReturn(bpLogs);
+        List<BpLog> bpLogList = bpLogs.toList();
         when(bpLogRepository.totalBpLogCount(requestDTO.getPatientTrackId())).thenReturn(bpLogsDTO.getTotal());
         when(patientSymptomService.getSymptomsByBpLogId(requestDTO.getPatientTrackId(), bpLogId))
                 .thenReturn(patientSymptoms);

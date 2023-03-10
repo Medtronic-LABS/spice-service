@@ -83,21 +83,21 @@ public class PatientTreatmentPlanServiceImpl implements PatientTreatmentPlanServ
         List<Map<String, String>> treatmentPlanResponse;
         if(Constants.CULTURE_VALUES_MAP.isEmpty()) {
             cultureService.getCultureValues();
-         }
-         Long cultureId = UserContextHolder.getUserDto().getCultureId();
-         if(null == cultureId) {
-             cultureId = cultureService.getCultureByName(Constants.DEFAULT_CULTURE_VALUE).getId();
-         }
-         Map<Long, String> frequencyMap = new HashMap<>();
-         Map<Long, String> frequencyTypeMap = new HashMap<>();
-         if(!Objects.isNull(Constants.CULTURE_VALUES_MAP.get(cultureId).get(Constants.CULTURE_VALUE_FREQUENCY))) {
-             frequencyMap = Constants.CULTURE_VALUES_MAP.get(cultureId).get(Constants.CULTURE_VALUE_FREQUENCY);
-         }
-         if(!Objects.isNull(Constants.CULTURE_VALUES_MAP.get(cultureId).get(Constants.CULTURE_VALUE_FREQUENCY_TYPE))) {
-             frequencyTypeMap = Constants.CULTURE_VALUES_MAP.get(cultureId).get(Constants.CULTURE_VALUE_FREQUENCY_TYPE);
-         }
+        }
+        Long cultureId = UserContextHolder.getUserDto().getCultureId();
+        if(null == cultureId) {
+            cultureId = cultureService.getCultureByName(Constants.DEFAULT_CULTURE_VALUE).getId();
+        }
+        Map<Long, String> frequencyMap = new HashMap<>();
+        Map<Long, String> frequencyTypeMap = new HashMap<>();
+        if(!Objects.isNull(Constants.CULTURE_VALUES_MAP.get(cultureId).get(Constants.CULTURE_VALUE_FREQUENCY))) {
+            frequencyMap = Constants.CULTURE_VALUES_MAP.get(cultureId).get(Constants.CULTURE_VALUE_FREQUENCY);
+        }
+        if(!Objects.isNull(Constants.CULTURE_VALUES_MAP.get(cultureId).get(Constants.CULTURE_VALUE_FREQUENCY_TYPE))) {
+            frequencyTypeMap = Constants.CULTURE_VALUES_MAP.get(cultureId).get(Constants.CULTURE_VALUE_FREQUENCY_TYPE);
+        }
          
-         frequencyTypeMap.put(Constants.LONG_ZERO, frequencyTypeMap.get(frequencyService.getFrequencyByType(Constants.FREQUENCY_BG_CHECK).getId()));
+        frequencyTypeMap.put(Constants.LONG_ZERO, frequencyTypeMap.get(frequencyService.getFrequencyByType(Constants.FREQUENCY_BG_CHECK).getId()));
          
         if (Objects.isNull(treatmentPlan)) {
             treatmentPlan = new PatientTreatmentPlan();
