@@ -98,7 +98,6 @@ public class PatientTreatmentPlanServiceImpl implements PatientTreatmentPlanServ
         }
          
         frequencyTypeMap.put(Constants.LONG_ZERO, frequencyTypeMap.get(frequencyService.getFrequencyByType(Constants.FREQUENCY_BG_CHECK).getId()));
-         
         if (Objects.isNull(treatmentPlan)) {
             treatmentPlan = new PatientTreatmentPlan();
             treatmentPlan.setTenantId(tenantId);
@@ -106,7 +105,7 @@ public class PatientTreatmentPlanServiceImpl implements PatientTreatmentPlanServ
             treatmentPlan.setRiskLevel(cvdRiskLevel);
             treatmentPlan.setBgCheckFrequency(Constants.BG_PROVISIONAL_FREQUENCY_NAME);
             treatmentPlan.setIsProvisional(Constants.BOOLEAN_TRUE);
-            setFrequencies(frequencyList, treatmentPlan, frequencyTypeMap);
+            setFrequencies(frequencyList, treatmentPlan);
             treatmentPlan = patientTreatmentPlanRepository.save(treatmentPlan);
             treatmentPlanResponse = updateNextFollowupDetails(treatmentPlan, frequencyList, patientTracker, frequencyMap, frequencyTypeMap);
         } else {
@@ -187,25 +186,25 @@ public class PatientTreatmentPlanServiceImpl implements PatientTreatmentPlanServ
      * @return treatmentPlanDurations A Map of treatment plan frequencies for fields
      *         like medical review, bp check etc.,
      */
-    private Map<String, String> setFrequencies(List<Frequency> frequencyList, PatientTreatmentPlan treatmentPlan, Map<Long, String> frequencyTypeMap) {
+    private Map<String, String> setFrequencies(List<Frequency> frequencyList, PatientTreatmentPlan treatmentPlan) {
         Map<String, String> treatmentPlanDurations = new HashMap<>();
         if (!frequencyList.isEmpty()) {
             for (Frequency frequency : frequencyList) {
                 switch (frequency.getType()) {
                 case Constants.FREQUENCY_BP_CHECK:
                     treatmentPlan.setBpCheckFrequency(frequency.getName());
-                    treatmentPlanDurations.put(frequencyTypeMap.get(frequency.getId()), frequency.getName());
+                    treatmentPlanDurations.put(Constants.BP_CHECK_FREQUENCY, frequency.getName());
                     break;
                 case Constants.FREQUENCY_BG_CHECK:
-                    treatmentPlanDurations.put(frequencyTypeMap.get(frequency.getId()), Constants.BG_PROVISIONAL_FREQUENCY_NAME);
+                    treatmentPlanDurations.put(Constants.BG_CHECK_FREQUENCY, Constants.BG_PROVISIONAL_FREQUENCY_NAME);
                     break;
                 case Constants.FREQUENCY_HBA1C_CHECK:
                     treatmentPlan.setHba1cCheckFrequency(frequency.getName());
-                    treatmentPlanDurations.put(frequencyTypeMap.get(frequency.getId()), frequency.getName());
+                    treatmentPlanDurations.put(Constants.HBA1C_CHECK_FREQUENCY, frequency.getName());
                     break;
                 case Constants.FREQUENCY_MEDICAL_REVIEW:
                     treatmentPlan.setMedicalReviewFrequency(frequency.getName());
-                    treatmentPlanDurations.put(frequencyTypeMap.get(frequency.getId()), frequency.getName());
+                    treatmentPlanDurations.put(Constants.MEDICAL_REVIEW_FREQUENCY, frequency.getName());
                     break;
                 default:
                     break;

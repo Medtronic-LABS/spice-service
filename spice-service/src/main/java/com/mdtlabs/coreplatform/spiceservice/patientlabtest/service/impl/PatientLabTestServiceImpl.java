@@ -324,7 +324,7 @@ public class PatientLabTestServiceImpl implements PatientLabTestService {
     private Long getOtherLabTest() {
         Long labTest = getLabTestbyName(Constants.OTHER, UserContextHolder.getUserDto().getCountry().getId());
         if (Objects.isNull(labTest)) {
-            throw new DataNotFoundException(1305);
+            throw new DataNotFoundException(1310);
         }
         return labTest;
     }

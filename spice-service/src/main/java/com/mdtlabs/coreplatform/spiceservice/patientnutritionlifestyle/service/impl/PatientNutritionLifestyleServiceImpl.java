@@ -141,7 +141,7 @@ public class PatientNutritionLifestyleServiceImpl implements PatientNutritionLif
 		if(null == cultureId) {
 		    cultureId = cultureService.getCultureByName(Constants.DEFAULT_CULTURE_VALUE).getId();
 		}
-		Map<Long, String> cultureMap = Constants.CULTURE_VALUES_MAP.get(cultureId).get(Constants.CULTURE_VALUE_LIFESTYLE_QUESTIONS);
+		Map<Long, String> cultureMap = Constants.CULTURE_VALUES_MAP.get(cultureId).get(Constants.NUTRITION_LIFESTYLE);
 		for (PatientNutritionLifestyle patientNutritionLifestyle : patientNutritionLifestyles) {
 		    NutritionLifestyleResponseDTO nutritionLifestyleResponse = new NutritionLifestyleResponseDTO();
 		    nutritionLifestyleResponse.setId(patientNutritionLifestyle.getId());
