@@ -9,6 +9,7 @@ import java.util.Set;
 import java.util.stream.Collectors;
 
 import org.apache.commons.lang.StringUtils;
+import org.modelmapper.Conditions;
 import org.modelmapper.ModelMapper;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
@@ -244,7 +245,7 @@ public class MedicalReviewServiceImpl implements MedicalReviewService {
                     diabetesPatientType, patientDiagnosis);
             savePatient(medicalReview, patientTracker);
         }
-        createInitialMedicalReview(medicalReview);
+        createInitialMedicalReview(medicalReview, patientTracker);
         patientTracker.setInitialReview(Constants.BOOLEAN_TRUE);
         patientTrackerService.addOrUpdatePatientTracker(patientTracker);
     }
@@ -370,7 +371,7 @@ public class MedicalReviewServiceImpl implements MedicalReviewService {
      *
      * @param medicalReview MedicalReview Request Data
      */
-    private void createInitialMedicalReview(MedicalReviewDTO medicalReview) {
+    private void createInitialMedicalReview(MedicalReviewDTO medicalReview, PatientTracker patientTracker) {
         Logger.logInfo("Creating initial medical review.");
 
         InitialMedicalReviewDTO initialMedicalReview = medicalReview.getInitialMedicalReview();
@@ -398,7 +399,16 @@ public class MedicalReviewServiceImpl implements MedicalReviewService {
             initialMedicalReview.getDiagnosis().setPatientTrackId(medicalReview.getPatientTrackId());
             initialMedicalReview.getDiagnosis().setPatientVisitId(medicalReview.getPatientVisitId());
             initialMedicalReview.getDiagnosis().setTenantId(medicalReview.getTenantId());
-            patientDiagnosisRepository.save(initialMedicalReview.getDiagnosis());
+            PatientDiagnosis existingPatientDiagnosis = patientDiagnosisRepository.findByPatientTrackIdAndIsActiveAndIsDeleted(medicalReview.getPatientTrackId(), Constants.BOOLEAN_TRUE, Constants.BOOLEAN_FALSE);
+            if(Objects.isNull(existingPatientDiagnosis)){
+                patientDiagnosisRepository.save(initialMedicalReview.getDiagnosis());
+            } else {
+                modelMapper.getConfiguration().setPropertyCondition(Conditions.isNotNull());
+                modelMapper.map(initialMedicalReview.getDiagnosis(), existingPatientDiagnosis);
+                patientDiagnosisRepository.save(existingPatientDiagnosis);
+            }
+            patientTracker.setIsHtnDiagnosis(initialMedicalReview.getDiagnosis().getIsHtnDiagnosis());
+            patientTracker.setIsDiabetesDiagnosis(initialMedicalReview.getDiagnosis().getIsDiabetesDiagnosis());
         }
 
         if (!Objects.isNull(initialMedicalReview.getLifestyle()) && !initialMedicalReview.getLifestyle().isEmpty()) {
