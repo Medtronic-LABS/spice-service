@@ -121,7 +121,7 @@ public interface DataService {
 	 * @param countryId - country id
 	 * @return Country entity
 	 */
-	CountryOrganizationDTO getCountryById(long countryId);
+	CountryOrganizationDTO getCountryById(CommonRequestDTO request);
 
 	/**
 	 * <p>

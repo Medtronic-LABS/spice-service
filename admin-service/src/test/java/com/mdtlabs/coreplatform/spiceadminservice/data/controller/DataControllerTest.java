@@ -190,7 +190,7 @@ public class DataControllerTest {
         CountryOrganizationDTO countryOrganizationDTO = TestDataProvider.getCountryOrganizationDTO();
 
         //when
-        when(dataService.getCountryById(TestConstants.ONE)).thenReturn(countryOrganizationDTO);
+        when(dataService.getCountryById(commonRequestDTO)).thenReturn(countryOrganizationDTO);
 
         //then
         SuccessResponse<CountryOrganizationDTO> actualCountryOrganization = dataController

@@ -195,8 +195,8 @@ public class DataServiceImpl implements DataService {
     /**
      * {@inheritDoc}}
      */
-    public CountryOrganizationDTO getCountryById(long countryId) {
-        Country country = countryRepository.findByIdAndIsDeleted(countryId, false);
+    public CountryOrganizationDTO getCountryById(CommonRequestDTO request) {
+        Country country = countryRepository.findByIdAndTenantIdAndIsDeletedFalse(request.getId(), request.getTenantId());
         if (Objects.isNull(country)) {
             throw new DataNotFoundException(19004);
         }

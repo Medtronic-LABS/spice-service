@@ -316,9 +316,7 @@ public class AssessmentServiceImpl implements AssessmentService {
     private Long constructGlucoseLog(AssessmentDTO assessmentDto, AssessmentResponseDTO response) {
         Logger.logInfo("In AssessmentServiceImpl, constrctig glucose log information");
         Long glucoseId = null;
-        if (!Objects.isNull(assessmentDto.getGlucoseLog())
-            && (!Objects.isNull(assessmentDto.getGlucoseLog().getGlucoseValue())
-            || !Objects.isNull(assessmentDto.getGlucoseLog().getHba1c()))) {
+        if (CommonUtil.isGlucoseLogGiven(assessmentDto.getGlucoseLog())) {
             GlucoseLog glucoseLog = constructGlucoseLog(assessmentDto);
             glucoseLog = glucoseLogService.addGlucoseLog(glucoseLog, Constants.BOOLEAN_FALSE);
             response.setGlucoseLog(new GlucoseLogDTO(glucoseLog.getGlucoseType(), glucoseLog.getGlucoseValue(),
@@ -359,7 +357,7 @@ public class AssessmentServiceImpl implements AssessmentService {
         Date nextBPAssessmentDate = patientTreatmentPlanService
             .getTreatmentPlanFollowupDate(patientTreatmentPlan.getBpCheckFrequency(), Constants.DEFAULT);
         patientTracker.setNextBpAssessmentDate(nextBPAssessmentDate);
-        if (!Objects.isNull(assessmentDto.getGlucoseLog())) {
+        if (CommonUtil.isGlucoseLogGiven(assessmentDto.getGlucoseLog())) {
             Date nextBGAssessmentDate = patientTreatmentPlanService
                 .getTreatmentPlanFollowupDate(patientTreatmentPlan.getBgCheckFrequency(), Constants.DEFAULT);
             if (!Objects.isNull(nextBGAssessmentDate)) {
@@ -393,7 +391,7 @@ public class AssessmentServiceImpl implements AssessmentService {
         }
         patientTracker.setCvdRiskScore(assessmentDto.getCvdRiskScore());
         patientTracker.setCvdRiskLevel(assessmentDto.getCvdRiskLevel());
-        if (!Objects.isNull(assessmentDto.getGlucoseLog())) {
+        if (CommonUtil.isGlucoseLogGiven(assessmentDto.getGlucoseLog())) {
             patientTracker.setGlucoseValue(assessmentDto.getGlucoseLog().getGlucoseValue());
             patientTracker.setGlucoseUnit(assessmentDto.getGlucoseLog().getGlucoseUnit());
             patientTracker.setGlucoseType(assessmentDto.getGlucoseLog().getGlucoseType());
@@ -417,7 +415,7 @@ public class AssessmentServiceImpl implements AssessmentService {
         Logger.logInfo("In AssessmentServiceImpl, calculate risk level");
         RiskAlgorithmDTO riskAlgorithmDto = new RiskAlgorithmDTO();
         riskAlgorithmDto.setPatientTrackId(assessment.getPatientTrackId());
-        if (!Objects.isNull(assessment.getGlucoseLog())) {
+        if (CommonUtil.isGlucoseLogGiven(assessment.getGlucoseLog())) {
             riskAlgorithmDto.setGlucoseType(assessment.getGlucoseLog().getGlucoseType());
             riskAlgorithmDto.setGlucoseValue(assessment.getGlucoseLog().getGlucoseValue());
         }

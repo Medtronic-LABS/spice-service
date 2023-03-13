@@ -184,7 +184,7 @@ public class DataController {
     public SuccessResponse<CountryOrganizationDTO> getCountryById(@RequestBody CommonRequestDTO request) {
         Logger.logInfo("Getting a Country details by on ID");
         return new SuccessResponse<>(SuccessCode.GET_COUNTRY,
-                dataService.getCountryById(request.getId()), HttpStatus.OK);
+                dataService.getCountryById(request), HttpStatus.OK);
     }
 
     /**

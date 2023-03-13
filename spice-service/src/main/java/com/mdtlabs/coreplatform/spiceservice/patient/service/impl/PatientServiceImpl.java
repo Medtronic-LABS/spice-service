@@ -269,7 +269,7 @@ public class PatientServiceImpl extends GenericServiceImpl<Patient> implements P
         if (!Objects.isNull(existingPatientTracker)
             && existingPatientTracker.getPatientStatus().equals(Constants.ENROLLED)) {
             Logger.logError("Patient already Enrolled.");
-            throw new DataConflictException(1202); // patient Already Enrolled
+            throw new DataConflictException(1202, existingPatientTracker.getProgramId().toString()); // patient Already Enrolled
         }
         EnrollmentResponseDTO response = new EnrollmentResponseDTO();
         Patient patient = patientMapper.setPatient(data.getBioData(), data);
@@ -420,9 +420,7 @@ public class PatientServiceImpl extends GenericServiceImpl<Patient> implements P
      */
     private GlucoseLog addGlucoseLog(EnrollmentRequestDTO data, PatientTracker patientTracker) {
         GlucoseLog glucoseLog = null;
-        if (!Objects.isNull(data.getGlucoseLog())
-                && (!Objects.isNull(data.getGlucoseLog().getGlucoseValue())
-                || !Objects.isNull(data.getGlucoseLog().getHba1c()))) {
+        if (CommonUtil.isGlucoseLogGiven(data.getGlucoseLog())) {
             glucoseLog = patientMapper.setGlucoseLog(data);
             if (!Objects.isNull(glucoseLog)) {
                 glucoseLog.setPatientTrackId(patientTracker.getId());
@@ -670,7 +668,7 @@ public class PatientServiceImpl extends GenericServiceImpl<Patient> implements P
         PatientPregnancyDetails pregnancyDetails = mapper.map(requestData, PatientPregnancyDetails.class);
         pregnancyDetails.setPatientTrackId(patientTracker.getId());
         pregnancyDetails = pregnancyDetailsRepository.save(pregnancyDetails);
-        Float temperature = requestData.getTemperature();
+        Double temperature = requestData.getTemperature();
         if (requestData.getUnitMeasurement().equals(UnitConstants.IMPERIAL)) {
             Logger.logInfo("Convert the values to Imperial");
             requestData

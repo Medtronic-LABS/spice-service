@@ -24,6 +24,7 @@ import org.springframework.http.HttpStatus;
 import com.mdtlabs.coreplatform.common.Constants;
 import com.mdtlabs.coreplatform.common.model.dto.spice.AccountDetailsWorkflowDTO;
 import com.mdtlabs.coreplatform.common.model.dto.spice.CommonRequestDTO;
+import com.mdtlabs.coreplatform.common.model.dto.spice.ResponseListDTO;
 import com.mdtlabs.coreplatform.common.model.dto.spice.AccountWorkflowDTO;
 import com.mdtlabs.coreplatform.common.model.dto.spice.SearchRequestDTO;
 import com.mdtlabs.coreplatform.common.model.entity.spice.AccountWorkflow;
@@ -119,7 +120,7 @@ public class AccountWorkflowControllerTest {
         //given
         List<AccountWorkflow> accountWorkflows = TestDataProvider.getAccountWorkflows();
         SearchRequestDTO searchRequestDTO = TestDataProvider.getSearchRequestDto(searchTerm, skip, limit);
-        Map<String, Object> workflows = Map.of(Constants.COUNT, Constants.TWO, Constants.DATA, accountWorkflows);
+        ResponseListDTO workflows = new ResponseListDTO(accountWorkflows, 10l);
 
         //when
         when(accountWorkflowService.getAccountWorkflows(searchRequestDTO)).thenReturn(workflows);
@@ -154,7 +155,7 @@ public class AccountWorkflowControllerTest {
         SearchRequestDTO searchRequestDTO = TestDataProvider.getSearchRequestDto(searchTerm, skip, limit);
 
         //when
-        when(accountWorkflowService.getAccountWorkflows(searchRequestDTO)).thenReturn(Collections.EMPTY_MAP);
+        when(accountWorkflowService.getAccountWorkflows(searchRequestDTO)).thenReturn(new ResponseListDTO());
 
         //then
         SuccessResponse<AccountWorkflow> actualAccountWorkflows = accountWorkflowController

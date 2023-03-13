@@ -330,7 +330,7 @@ public class TestDataProvider {
         patientBpLogsDTO.setLatestBpLog(getBpLogDTO());
         patientBpLogsDTO.setSkip(0);
         patientBpLogsDTO.setLimit(0);
-        patientBpLogsDTO.setTotal(10);
+        patientBpLogsDTO.setTotal(10l);
         return patientBpLogsDTO;
     }
 
@@ -420,7 +420,7 @@ public class TestDataProvider {
         pregnancyRequestDTO.setId(1l);
         pregnancyRequestDTO.setPatientTrackId(1l);
         pregnancyRequestDTO.setTenantId(4l);
-        pregnancyRequestDTO.setTemperature(33.3f);
+        pregnancyRequestDTO.setTemperature(33.3);
         pregnancyRequestDTO.setUnitMeasurement(UnitConstants.METRIC);
         pregnancyRequestDTO.setIsOnTreatment(true);
         pregnancyRequestDTO.setPregnancyFetusesNumber(5);
@@ -1440,8 +1440,8 @@ public class TestDataProvider {
         LabTestResultRangeDTO result = new LabTestResultRangeDTO();
         result.setLabTestId(1l);
         result.setId(1l);
-        result.setMaximumValue(10);
-        result.setMinimumValue(1);
+        result.setMaximumValue(10.0);
+        result.setMinimumValue(1.0);
         return result;
     }
 

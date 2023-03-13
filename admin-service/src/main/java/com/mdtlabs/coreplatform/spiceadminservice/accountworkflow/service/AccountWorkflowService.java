@@ -3,6 +3,7 @@ package com.mdtlabs.coreplatform.spiceadminservice.accountworkflow.service;
 import java.util.List;
 import java.util.Map;
 
+import com.mdtlabs.coreplatform.common.model.dto.spice.ResponseListDTO;
 import com.mdtlabs.coreplatform.common.model.dto.spice.SearchRequestDTO;
 import com.mdtlabs.coreplatform.common.model.entity.spice.AccountWorkflow;
 
@@ -34,7 +35,7 @@ public interface AccountWorkflowService {
 	 * @param searchRequestDto {@link SearchRequestDTO} Search request dto
 	 * @return {@link Map} List of AccountWorkflow entity
 	 */
-	public Map<String, Object> getAccountWorkflows(SearchRequestDTO searchRequestDto);
+	public ResponseListDTO getAccountWorkflows(SearchRequestDTO searchRequestDto);
 
 	/**
 	 * <p>

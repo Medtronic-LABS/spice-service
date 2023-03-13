@@ -166,9 +166,7 @@ public class ScreeningLogServiceImpl implements ScreeningLogService {
     private GlucoseLog addGlucoseLog(ScreeningLogDTO screeningLogDto, PatientTracker patientTracker,
             ScreeningLog screeningLogResponse) {
         GlucoseLog glucoseLog = null;
-        if (!Objects.isNull(screeningLogDto.getGlucoseLog())
-                && (!Objects.isNull(screeningLogDto.getGlucoseLog().getGlucoseValue())
-                        || !Objects.isNull(screeningLogDto.getGlucoseLog().getHba1c()))) {
+        if (CommonUtil.isGlucoseLogGiven(screeningLogDto.getGlucoseLog())) {
             glucoseLog = createGlucoseLog(screeningLogDto, patientTracker);
             glucoseLog.setScreeningId(screeningLogResponse.getId());
             glucoseLogService.addGlucoseLog(glucoseLog, Constants.BOOLEAN_FALSE);
@@ -190,7 +188,7 @@ public class ScreeningLogServiceImpl implements ScreeningLogService {
             screeningLogDto.getBioMetrics().setHeight(
                     ConversionUtil.convertHeight(screeningLogDto.getBioMetrics().getHeight(), UnitConstants.METRIC));
             screeningLogDto.getBioMetrics().setWeight(
-                    ConversionUtil.convertHeight(screeningLogDto.getBioMetrics().getWeight(), UnitConstants.METRIC));
+                    ConversionUtil.convertWeight(screeningLogDto.getBioMetrics().getWeight(), UnitConstants.METRIC));
         }
     }
 
@@ -226,7 +224,7 @@ public class ScreeningLogServiceImpl implements ScreeningLogService {
         if (!Objects.isNull(screeningLogDto.getBpLog())) {
             screeningMapper.mapBpLog(screeningLog, screeningLogDto.getBpLog());
         }
-        if (!Objects.isNull(screeningLogDto.getGlucoseLog())) {
+        if (CommonUtil.isGlucoseLogGiven(screeningLogDto.getGlucoseLog())) {
             screeningMapper.mapGlucoseLog(screeningLog, screeningLogDto.getGlucoseLog());
         }
     }
@@ -345,7 +343,7 @@ public class ScreeningLogServiceImpl implements ScreeningLogService {
 
         patientTracker.setCvdRiskScore(screeningLog.getCvdRiskScore());
         patientTracker.setCvdRiskLevel(screeningLog.getCvdRiskLevel());
-        if (!Objects.isNull(screeningLog.getGlucoseLog())) {
+        if (CommonUtil.isGlucoseLogGiven(screeningLog.getGlucoseLog())) {
             patientTracker.setGlucoseValue(screeningLog.getGlucoseLog().getGlucoseValue());
             patientTracker.setGlucoseUnit(screeningLog.getGlucoseLog().getGlucoseUnit());
             patientTracker.setGlucoseType(screeningLog.getGlucoseLog().getGlucoseType());

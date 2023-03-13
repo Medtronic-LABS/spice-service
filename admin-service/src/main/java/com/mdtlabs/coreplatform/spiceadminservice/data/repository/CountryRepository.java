@@ -126,4 +126,15 @@ public interface CountryRepository extends JpaRepository<Country, Long> {
 	 * @return Country - country entity
 	 */
 	Country findByTenantIdAndIsDeletedFalseAndIsActive(Long tenantId, boolean isActive);
+
+	/**
+	* <p>
+	* Finds the country based on country Id and is Deleted.
+	* </p>
+	*
+	* @param countryId - country id
+	* @param isDeleted - true or false
+	* @return Country - entity
+	*/
+	Country findByIdAndTenantIdAndIsDeletedFalse(Long id, Long tenantId);
 }

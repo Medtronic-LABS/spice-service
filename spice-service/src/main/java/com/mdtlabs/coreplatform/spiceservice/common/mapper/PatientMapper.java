@@ -144,16 +144,13 @@ public class PatientMapper {
      */
     public GlucoseLog setGlucoseLog(EnrollmentRequestDTO data) {
         GlucoseLog glucoseLog = data.getGlucoseLog();
-        if (!Objects.isNull(glucoseLog)
-            && (!Objects.isNull(glucoseLog.getGlucoseValue()) || !Objects.isNull(glucoseLog.getHba1c()))) {
-            if (!Objects.isNull(glucoseLog.getGlucoseLogId())) {
-                glucoseLog.setId(glucoseLog.getGlucoseLogId());
-                glucoseLog.setUpdatedFromEnrollment(Constants.BOOLEAN_TRUE);
-            }
-            glucoseLog.setTenantId(data.getTenantId());
-            glucoseLog.setType(Constants.ENROLLMENT);
-            glucoseLog.setLatest(Constants.BOOLEAN_TRUE);
+        if (!Objects.isNull(glucoseLog.getGlucoseLogId())) {
+            glucoseLog.setId(glucoseLog.getGlucoseLogId());
+            glucoseLog.setUpdatedFromEnrollment(Constants.BOOLEAN_TRUE);
         }
+        glucoseLog.setTenantId(data.getTenantId());
+        glucoseLog.setType(Constants.ENROLLMENT);
+        glucoseLog.setLatest(Constants.BOOLEAN_TRUE);
         return glucoseLog;
     }
 

@@ -220,8 +220,8 @@ public class BpLogServiceTest {
         //when
         when(bpLogRepository.findByPatientTrackIdAndIsDeletedFalse(requestDTO.getPatientTrackId(),
                 pageable)).thenReturn(bpLogs);
-        List<BpLog> bpLogList = bpLogs.toList();
-        when(bpLogRepository.totalBpLogCount(requestDTO.getPatientTrackId())).thenReturn(bpLogsDTO.getTotal());
+
+        when(bpLogs.getTotalElements()).thenReturn(bpLogsDTO.getTotal());
         when(patientSymptomService.getSymptomsByBpLogId(requestDTO.getPatientTrackId(), bpLogId))
                 .thenReturn(patientSymptoms);
         //then

@@ -95,9 +95,9 @@ public class AccountWorkflowServiceTest {
         when(accountWorkflowRepository.getAccountWorkflowsWithPagination(1L, searchTerm, pageable)).thenReturn(accountWorkflows);
 
         //then
-        Map<String, Object> actualAccountWorkflows = accountWorkflowService.getAccountWorkflows(searchRequestDTO);
+        ResponseListDTO actualAccountWorkflows = accountWorkflowService.getAccountWorkflows(searchRequestDTO);
         TestCommonMethods.cleanUp();
-        assertEquals(accountWorkflows.getTotalElements(), (int) actualAccountWorkflows.get(Constants.COUNT));
+        assertEquals(accountWorkflows.getTotalElements(), actualAccountWorkflows.getTotalCount());
     }
 
     @Test
@@ -114,11 +114,11 @@ public class AccountWorkflowServiceTest {
         TestCommonMethods.getStaticMockValidationFalse(searchRequestDTO.getSearchTerm());
 
         //then
-        Map<String, Object> actualAccountWorkflows = accountWorkflowService.getAccountWorkflows(searchRequestDTO);
+        ResponseListDTO actualAccountWorkflows = accountWorkflowService.getAccountWorkflows(searchRequestDTO);
         TestCommonMethods.cleanUp();
-        assertEquals(Constants.ZERO, actualAccountWorkflows.get(Constants.COUNT));
+        assertEquals(Constants.ZERO, actualAccountWorkflows.getTotalCount());
         assertNotNull(actualAccountWorkflows);
-        assertEquals(Collections.EMPTY_LIST, actualAccountWorkflows.get(Constants.DATA));
+        assertEquals(Collections.EMPTY_LIST, actualAccountWorkflows.getData());
     }
 
 

@@ -95,8 +95,8 @@ class LabTestResultRangesServiceTest {
         labTestResultRangeEntity.setTenantId(labTestResultRangeRequestDTO.getTenantId());
         labTestResultRangeEntity.setLabTestId(labTestResult.getLabTestId());
         labTestResultRangeEntity.setLabTestResultId(labTestResult.getId());
-        labTestResultRangeEntity.setMinimumValue(Constants.ONE);
-        labTestResultRangeEntity.setMaximumValue(Constants.FOUR);
+        labTestResultRangeEntity.setMinimumValue(1.0);
+        labTestResultRangeEntity.setMaximumValue(4.0);
         labTestResultRangeEntity.setDisplayName(TestConstants.LAB_TEST_NAME);
         labTestResultRangeEntity.setDisplayOrder(Constants.ONE);
         labTestResultRangeEntity.setUnit(Constants.UNIT);
@@ -104,8 +104,8 @@ class LabTestResultRangesServiceTest {
         List<LabTestResultRange> listOfLabTestResultRangesToSave = new ArrayList<>();
         listOfLabTestResultRangesToSave.add(labTestResultRangeEntity);
         LabTestResultRangeDTO labTestResultRangeDTO = TestDataProvider.getLabTestResultRangeDTO();
-        labTestResultRangeDTO.setMinimumValue(Constants.ONE);
-        labTestResultRangeDTO.setMaximumValue(Constants.FOUR);
+        labTestResultRangeDTO.setMinimumValue(1.0);
+        labTestResultRangeDTO.setMaximumValue(4.0);
         labTestResultRangeDTO.setDisplayName(TestConstants.LAB_TEST_NAME);
         labTestResultRangeDTO.setDisplayOrder(Constants.ONE);
         labTestResultRangeDTO.setUnit(Constants.UNIT);

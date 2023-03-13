@@ -20,6 +20,7 @@ import org.springframework.web.bind.annotation.RestController;
 import com.mdtlabs.coreplatform.common.Constants;
 import com.mdtlabs.coreplatform.common.annotations.UserTenantValidation;
 import com.mdtlabs.coreplatform.common.model.dto.spice.CommonRequestDTO;
+import com.mdtlabs.coreplatform.common.model.dto.spice.ResponseListDTO;
 import com.mdtlabs.coreplatform.common.model.dto.spice.AccountDetailsWorkflowDTO;
 import com.mdtlabs.coreplatform.common.model.dto.spice.AccountWorkflowDTO;
 import com.mdtlabs.coreplatform.common.model.dto.spice.SearchRequestDTO;
@@ -68,15 +69,12 @@ public class AccountWorkflowController {
      * @param searchRequestDto {@link SearchRequestDTO} Search request dto
      * @return {@link SuccessResponse AccountWorkflow} Account workflow entity
      */
+    @UserTenantValidation
     @PostMapping("/list")
     public SuccessResponse<AccountWorkflow> getAccountWorkflows(@RequestBody SearchRequestDTO searchRequestDto) {
-        Map<String, Object> accountWorkFlowDetails = accountWorkflowService.getAccountWorkflows(searchRequestDto);
-        List<AccountWorkflow> accountWorkflows = accountWorkFlowDetails.containsKey(Constants.DATA)
-            ? (List<AccountWorkflow>) accountWorkFlowDetails.get(Constants.DATA) : new ArrayList<>();
-        long totalAccountWorkflowCount = accountWorkFlowDetails.containsKey(Constants.COUNT)
-            ? Long.parseLong(accountWorkFlowDetails.get(Constants.COUNT).toString()) : 0;
-        return new SuccessResponse<AccountWorkflow>(SuccessCode.GET_ACCOUNT_WORKFLOW, accountWorkflows, 
-        		totalAccountWorkflowCount, HttpStatus.OK);
+        ResponseListDTO accountWorkFlowDetails = accountWorkflowService.getAccountWorkflows(searchRequestDto);
+        return new SuccessResponse(SuccessCode.GET_ACCOUNT_WORKFLOW, accountWorkFlowDetails.getData(), 
+            accountWorkFlowDetails.getTotalCount(), HttpStatus.OK);
     }
 
     /**
