@@ -980,7 +980,6 @@ public class PatientServiceImplTest {
         patientDetailDTO.setFirstName(null);
         patientDetailDTO.setLastName(null);
         patientDetailDTO.setGender(null);
-        System.out.println("++++++++++++++++++++++++++++" + patientDetailDTO.getFirstName() + "====" + patientDetailDTO.getPhoneNumber());
         TestDataProvider.init();
         //when
         TestDataProvider.getStaticMock();

@@ -1,5 +1,6 @@
 package com.mdtlabs.coreplatform.spiceservice.metadata.service;
 
+import com.mdtlabs.coreplatform.common.Constants;
 import com.mdtlabs.coreplatform.common.model.entity.spice.Complaints;
 import com.mdtlabs.coreplatform.spiceservice.common.repository.ComplaintsRepository;
 import com.mdtlabs.coreplatform.spiceservice.metadata.service.impl.ComplaintsServiceImpl;
@@ -13,6 +14,7 @@ import org.mockito.junit.jupiter.MockitoExtension;
 import org.mockito.junit.jupiter.MockitoSettings;
 import org.mockito.quality.Strictness;
 
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Set;
 
@@ -40,6 +42,7 @@ class ComplaintsServiceTest {
     @Test
     void findByIsDeletedFalseAndIsActiveTrue() {
         //given
+        Constants.COMPLAINTS = new ArrayList<>();
         List<Complaints> complaints = List.of(TestDataProvider.getComplaints());
 
         //when
@@ -48,6 +51,10 @@ class ComplaintsServiceTest {
         //then
         List<Complaints> complaintsList = complaintsService.findByIsDeletedFalseAndIsActiveTrue();
         Assertions.assertNotNull(complaintsList);
+
+        //then
+        complaintsList = complaintsService.findByIsDeletedFalseAndIsActiveTrue();
+        Assertions.assertFalse(Constants.COMPLAINTS.isEmpty());
     }
 
     @Test
@@ -64,4 +71,21 @@ class ComplaintsServiceTest {
         Assertions.assertNotNull(complaintsSet);
     }
 
+    @Test
+    void getCompliants() {
+        //given
+        Constants.COMPLAINTS = new ArrayList<>();
+        List<Complaints> complaints = List.of(TestDataProvider.getComplaints());
+
+        //when
+        when(complaintsRepository.findByIsDeletedFalseAndIsActiveTrue()).thenReturn(complaints);
+
+        //then
+        List<Complaints> complaintsList = complaintsService.getCompliants();
+        Assertions.assertNotNull(complaintsList);
+
+        //then
+        complaintsList = complaintsService.getCompliants();
+        Assertions.assertFalse(Constants.COMPLAINTS.isEmpty());
+    }
 }

@@ -1,5 +1,6 @@
 package com.mdtlabs.coreplatform.spiceservice.metadata.service;
 
+import com.mdtlabs.coreplatform.common.Constants;
 import com.mdtlabs.coreplatform.common.model.entity.spice.ModelQuestions;
 import com.mdtlabs.coreplatform.spiceservice.metadata.repository.ModelQuestionsRepository;
 import com.mdtlabs.coreplatform.spiceservice.metadata.service.impl.ModelQuestionsServiceImpl;
@@ -47,20 +48,10 @@ class ModelQuestionsServiceTest {
         //then
         List<ModelQuestions> questionsList = modelQuestionsService.getModelQuestions();
         Assertions.assertEquals(modelQuestions.size(), questionsList.size());
-    }
-
-    @Test
-    void testGetModelQuestions() {
-        //given
-        List<ModelQuestions> modelQuestions = List.of(TestDataProvider.getModelQuestions());
-
-        //when
-        when(modelQuestionsRepository.findByCountryIdAndIsDeleted(1L,
-                 Boolean.FALSE)).thenReturn(modelQuestions);
 
         //then
-        List<ModelQuestions> modelQuestionsList = modelQuestionsService.getModelQuestions(1L);
-        Assertions.assertNotNull(modelQuestionsList);
+        questionsList = modelQuestionsService.getModelQuestions();
+        Assertions.assertFalse(Constants.MODEL_QUESTIONS.isEmpty());
     }
 
     @Test

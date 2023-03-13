@@ -1,5 +1,6 @@
 package com.mdtlabs.coreplatform.spiceservice.metadata.service;
 
+import com.mdtlabs.coreplatform.common.Constants;
 import com.mdtlabs.coreplatform.common.model.entity.spice.Comorbidity;
 import com.mdtlabs.coreplatform.spiceservice.metadata.repository.ComorbidityRepository;
 import com.mdtlabs.coreplatform.spiceservice.metadata.service.impl.ComorbidityServiceImpl;
@@ -47,6 +48,9 @@ class ComorbidityServiceTest {
         //then
         List<Comorbidity> comorbidityList = comorbidityService.getComorbidities();
         Assertions.assertEquals(comorbidities.size(), comorbidityList.size());
-    }
 
+        //then
+        comorbidityList = comorbidityService.getComorbidities();
+        Assertions.assertFalse(Constants.COMORBIDITIES.isEmpty());
+    }
 }

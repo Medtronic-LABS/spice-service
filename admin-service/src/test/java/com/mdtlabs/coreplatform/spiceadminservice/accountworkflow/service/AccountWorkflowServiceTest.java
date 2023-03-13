@@ -75,29 +75,7 @@ public class AccountWorkflowServiceTest {
         AccountWorkflow actualAccountWorkflow = accountWorkflowService.createAccountWorkflow(accountWorkflow);
         assertEquals(accountWorkflow.getName(), actualAccountWorkflow.getName());
     }
-
-  //  @ParameterizedTest(name = "#{index} - Run test with args={0}")
-    @NullAndEmptySource
-    @ValueSource(strings = {"a"})
-    public void testGetAccountWorkflows(String searchTerm) {
-        //given
-        SearchRequestDTO searchRequestDTO = TestDataProvider.getSearchRequestDto(searchTerm, 0, 10);
-        searchRequestDTO.setCountryId(TestConstants.ONE);
-        Page<AccountWorkflow> accountWorkflows = new PageImpl<>(TestDataProvider.getAccountWorkflows());
-        Pageable pageable = PageRequest.of(Constants.ZERO, TestConstants.TEN, Sort.by(List.of(Sort.Order.asc(Constants.MODULE_TYPE), Sort.Order.desc(Constants.UPDATED_AT))));
-        TestCommonMethods.init();
-
-        //when
-        TestCommonMethods.getStaticMockValidation(searchRequestDTO.getSearchTerm());
-        when(accountWorkflowRepository.getAccountWorkflowsWithPagination(TestConstants.ONE, searchTerm, pageable))
-                .thenReturn(accountWorkflows);
-
-        //then
-        ResponseListDTO actualAccountWorkflows = accountWorkflowService.getAccountWorkflows(searchRequestDTO);
-        TestCommonMethods.cleanUp();
-        assertEquals(accountWorkflows.getTotalElements(), actualAccountWorkflows.getTotalCount());
-    }
-
+    
     @Test
     public void testGetAccountsInvalidSearch() {
         //given

@@ -1,18 +1,33 @@
 package com.mdtlabs.coreplatform.spiceservice.prescription.service;
 
-import java.util.ArrayList;
-import java.util.Date;
-import java.util.List;
-import java.util.Optional;
-
+import com.mdtlabs.coreplatform.common.Constants;
+import com.mdtlabs.coreplatform.common.exception.BadRequestException;
+import com.mdtlabs.coreplatform.common.exception.DataNotAcceptableException;
+import com.mdtlabs.coreplatform.common.model.dto.spice.FillPrescriptionRequestDTO;
+import com.mdtlabs.coreplatform.common.model.dto.spice.FillPrescriptionResponseDTO;
+import com.mdtlabs.coreplatform.common.model.dto.spice.PrescriptionHistoryResponse;
+import com.mdtlabs.coreplatform.common.model.dto.spice.PrescriptionRequestDTO;
+import com.mdtlabs.coreplatform.common.model.dto.spice.RequestDTO;
+import com.mdtlabs.coreplatform.common.model.dto.spice.SearchRequestDTO;
+import com.mdtlabs.coreplatform.common.model.entity.spice.PatientVisit;
+import com.mdtlabs.coreplatform.common.model.entity.spice.Prescription;
+import com.mdtlabs.coreplatform.common.model.entity.spice.PrescriptionHistory;
+import com.mdtlabs.coreplatform.spiceservice.common.mapper.PrescriptionMapper;
+import com.mdtlabs.coreplatform.spiceservice.patienttracker.service.PatientTrackerService;
+import com.mdtlabs.coreplatform.spiceservice.patienttreatmentplan.service.PatientTreatmentPlanService;
+import com.mdtlabs.coreplatform.spiceservice.patientvisit.service.PatientVisitService;
+import com.mdtlabs.coreplatform.spiceservice.prescription.repository.PrescriptionHistoryRepository;
+import com.mdtlabs.coreplatform.spiceservice.prescription.repository.PrescriptionRepository;
+import com.mdtlabs.coreplatform.spiceservice.prescription.service.impl.PrescriptionServiceImpl;
+import com.mdtlabs.coreplatform.spiceservice.util.TestDataProvider;
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.junit.jupiter.params.ParameterizedTest;
-import org.junit.jupiter.params.provider.CsvFileSource;
+import org.junit.jupiter.params.provider.Arguments;
 import org.junit.jupiter.params.provider.CsvSource;
-import org.junit.jupiter.params.provider.ValueSource;
+import org.junit.jupiter.params.provider.MethodSource;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
@@ -22,31 +37,22 @@ import org.modelmapper.ModelMapper;
 import org.modelmapper.TypeToken;
 import org.modelmapper.internal.InheritingConfiguration;
 
-import static org.mockito.Mockito.doNothing;
-import static org.mockito.Mockito.when;
+import java.util.ArrayList;
+import java.util.Date;
+import java.util.List;
+import java.util.Optional;
+import java.util.stream.Stream;
 
-import com.mdtlabs.coreplatform.common.Constants;
-import com.mdtlabs.coreplatform.common.exception.BadRequestException;
-import com.mdtlabs.coreplatform.common.exception.DataNotAcceptableException;
-import com.mdtlabs.coreplatform.common.model.dto.spice.FillPrescriptionRequestDTO;
-import com.mdtlabs.coreplatform.common.model.dto.spice.FillPrescriptionResponseDTO;
-import com.mdtlabs.coreplatform.common.model.dto.spice.PrescriptionRequestDTO;
-import com.mdtlabs.coreplatform.common.model.dto.spice.RequestDTO;
-import com.mdtlabs.coreplatform.common.model.dto.spice.SearchRequestDTO;
-import com.mdtlabs.coreplatform.common.model.entity.spice.Prescription;
-import com.mdtlabs.coreplatform.common.model.entity.spice.PrescriptionHistory;
-import com.mdtlabs.coreplatform.spiceservice.AdminApiInterface;
-import com.mdtlabs.coreplatform.spiceservice.common.mapper.PrescriptionMapper;
-import com.mdtlabs.coreplatform.spiceservice.patienttreatmentplan.service.PatientTreatmentPlanService;
-import com.mdtlabs.coreplatform.spiceservice.prescription.repository.PrescriptionHistoryRepository;
-import com.mdtlabs.coreplatform.spiceservice.prescription.repository.PrescriptionRepository;
-import com.mdtlabs.coreplatform.spiceservice.prescription.service.impl.PrescriptionServiceImpl;
-import com.mdtlabs.coreplatform.spiceservice.util.TestDataProvider;
+import static org.mockito.Mockito.atLeastOnce;
+import static org.mockito.Mockito.doNothing;
+import static org.mockito.Mockito.verify;
+import static org.mockito.Mockito.when;
 
 /**
  * <p>
- *     PrescriptionServiceImplTest class used to test all possible positive
- *     and negative cases for all methods and conditions used in PrescriptionServiceImpl class.
+ * PrescriptionServiceImplTest class used to test all possible positive
+ * and negative cases for all methods and conditions used in
+ * PrescriptionServiceImpl class.
  * </p>
  *
  * @author Jaganathan created on Feb 8, 2023
@@ -64,9 +70,14 @@ public class PrescriptionServiceImplTest {
     @Mock
     private PrescriptionMapper prescriptionMapper;
     @Mock
+    private PatientVisitService patientVisitService;
+    @Mock
+    private PatientTrackerService patientTrackerService;
+    @Mock
     private PatientTreatmentPlanService patientTreatmentPlanService;
     @Mock
     private ModelMapper mapper;
+
     private Prescription prescription;
     private PrescriptionRequestDTO prescriptionRequestDTO;
     private List<Prescription> prescriptions = new ArrayList<>();
@@ -77,18 +88,10 @@ public class PrescriptionServiceImplTest {
     void createOrUpdatePrescription() {
         //given
         prescriptionRequestDTO = null;
-        //when
+
+        //then
         Assertions.assertThrows(BadRequestException.class,
                 () -> prescriptionService.createOrUpdatePrescription(prescriptionRequestDTO));
-    }
-
-    @Test
-    @DisplayName("CreateOrUpdatePrescriptionValid Test")
-    void createOrUpdatePrescriptionValidData() {
-        //given
-        prescriptionRequestDTO = TestDataProvider.getPrescriptionRequestDTO();
-        //when
-
     }
 
     @Test
@@ -96,17 +99,22 @@ public class PrescriptionServiceImplTest {
     void getPrescriptions() {
         //given
         Long patientVisitId = 0l;
+
         //when
         when(historyRepository.getPrescriptions(patientVisitId)).thenReturn(prescriptionHistories);
+
         //then
         List<PrescriptionHistory> actualList = prescriptionService.getPrescriptions(patientVisitId);
         Assertions.assertTrue(prescriptionHistories.isEmpty());
         Assertions.assertEquals(prescriptionHistories, actualList);
+
         //given
         patientVisitId = 1l;
         prescriptionHistories = List.of(TestDataProvider.getPrescriptionHistory());
+
         //when
         when(historyRepository.getPrescriptions(patientVisitId)).thenReturn(prescriptionHistories);
+
         //then
         actualList = prescriptionService.getPrescriptions(patientVisitId);
         Assertions.assertNotNull(prescriptionHistories);
@@ -122,17 +130,23 @@ public class PrescriptionServiceImplTest {
         int count = 0;
         Date endDate = new Date();
         Long patientTrackId = 0l;
+
+        //when
         when(prescriptionRepository.getPrecriptionCount(endDate, patientTrackId)).thenReturn(count);
+
         //then
         int actualCount = prescriptionService.getPrecriptionCount(endDate, patientTrackId);
         Assertions.assertNotNull(count);
         Assertions.assertEquals(count, actualCount);
+
         //given
         count = 10;
         endDate = new Date(12 / 12 / 22);
         patientTrackId = 1l;
+
         //when
         when(prescriptionRepository.getPrecriptionCount(endDate, patientTrackId)).thenReturn(count);
+
         //then
         actualCount = prescriptionService.getPrecriptionCount(endDate, patientTrackId);
         Assertions.assertNotNull(count);
@@ -146,23 +160,29 @@ public class PrescriptionServiceImplTest {
         Long patientTrackId = 0l;
         Long patientVisitId = 0l;
         boolean isDeleted = false;
+
         //when
         when(prescriptionRepository.findByPatientTrackIdAndPatientVisitIdAndIsDeleted(patientTrackId,
                 patientVisitId, isDeleted)).thenReturn(prescriptions);
+
         //then
         List<Prescription> actualPrescriptions = prescriptionService
                 .findByPatientTrackIdAndPatientVisitIdAndIsDeleted(patientTrackId,
                         patientVisitId, isDeleted);
         Assertions.assertTrue(actualPrescriptions.isEmpty());
         Assertions.assertEquals(prescriptions.size(), actualPrescriptions.size());
+
         //given
         prescriptions = List.of(TestDataProvider.getPrescription());
         patientVisitId = 1l;
         patientTrackId = 1l;
         isDeleted = false;
+
         //when
         when(prescriptionRepository.findByPatientTrackIdAndPatientVisitIdAndIsDeleted(patientTrackId,
                 patientVisitId, isDeleted)).thenReturn(prescriptions);
+
+        //then
         actualPrescriptions = prescriptionService.findByPatientTrackIdAndPatientVisitIdAndIsDeleted(patientTrackId,
                 patientVisitId, isDeleted);
         Assertions.assertFalse(actualPrescriptions.isEmpty());
@@ -179,10 +199,14 @@ public class PrescriptionServiceImplTest {
         //given
         prescriptionHistories = List.of(TestDataProvider.getPrescriptionHistory());
         SearchRequestDTO searchRequestDTO = TestDataProvider.getSearchRequestDto();
+
         //when
         when(historyRepository.getFillPrescriptionHistory(searchRequestDTO.getPatientTrackId(),
                 searchRequestDTO.getLastRefillVisitId(), Constants.ZERO)).thenReturn(prescriptionHistories);
-        List<PrescriptionHistory> actualList = prescriptionService.getRefillPrescriptionHistory(searchRequestDTO);
+
+        //then
+        List<PrescriptionHistory> actualList = prescriptionService
+                .getRefillPrescriptionHistory(searchRequestDTO);
         Assertions.assertEquals(prescriptionHistories, actualList);
         Assertions.assertEquals(prescriptionHistories.get(0).getPrescriptionId(),
                 actualList.get(0).getPrescriptionId());
@@ -198,7 +222,8 @@ public class PrescriptionServiceImplTest {
         SearchRequestDTO searchRequestDTO = new SearchRequestDTO();
         searchRequestDTO.setPatientTrackId(patientVisitId);
         searchRequestDTO.setPatientTrackId(patientTrackId);
-        //when
+
+        //then
         Assertions.assertThrows(DataNotAcceptableException.class,
                 () -> prescriptionService.getRefillPrescriptionHistory(searchRequestDTO));
 
@@ -206,13 +231,14 @@ public class PrescriptionServiceImplTest {
 
     @ParameterizedTest
     @DisplayName("UpdateFillPrescription Test")
-    @CsvSource({",","1,",", 1"})
+    @CsvSource({",", "1,", ", 1"})
     void updateFillPrescription(Long patientVisitId, Long patientTrackId) {
         //given
         FillPrescriptionRequestDTO fillPrescriptionRequestDTO = new FillPrescriptionRequestDTO();
         fillPrescriptionRequestDTO.setPatientTrackId(patientTrackId);
         fillPrescriptionRequestDTO.setPatientVisitId(patientVisitId);
-        //when
+
+        //then
         Assertions.assertThrows(DataNotAcceptableException.class,
                 () -> prescriptionService.updateFillPrescription(fillPrescriptionRequestDTO));
     }
@@ -220,9 +246,11 @@ public class PrescriptionServiceImplTest {
     @Test
     @DisplayName("NonNullWithEmptyList Test")
     void testNonNullWithEmptyList() {
-
+        //given
         FillPrescriptionRequestDTO fillPrescriptionRequestDTO = TestDataProvider.getPrescriptionResponseDTO();
         fillPrescriptionRequestDTO.setPrescriptions(new ArrayList<>());
+
+        //then
         Assertions.assertThrows(DataNotAcceptableException.class,
                 () -> prescriptionService.updateFillPrescription(fillPrescriptionRequestDTO));
     }
@@ -230,9 +258,23 @@ public class PrescriptionServiceImplTest {
     @Test
     @DisplayName("NonNullWithNullList Test")
     void testNonNullWithNullList() {
+        //given
+        FillPrescriptionRequestDTO fillPrescriptionRequestDTO = TestDataProvider.getPrescriptionResponseDTO();
+        fillPrescriptionRequestDTO.setPrescriptions(List.of());
 
+        //then
+        Assertions.assertThrows(DataNotAcceptableException.class,
+                () -> prescriptionService.updateFillPrescription(fillPrescriptionRequestDTO));
+    }
+
+    @Test
+    @DisplayName("NonNullWithNullList Test")
+    void testNonNullWithNullLists() {
+        //given
         FillPrescriptionRequestDTO fillPrescriptionRequestDTO = TestDataProvider.getPrescriptionResponseDTO();
         fillPrescriptionRequestDTO.setPrescriptions(null);
+
+        //then
         Assertions.assertThrows(DataNotAcceptableException.class,
                 () -> prescriptionService.updateFillPrescription(fillPrescriptionRequestDTO));
     }
@@ -241,29 +283,110 @@ public class PrescriptionServiceImplTest {
     @DisplayName("UpdateFillPrescriptionWithNonNull Test")
     void updateFillPrescriptionWithNonNull() {
         //given
-        List<Prescription> fillPrescriptions = new ArrayList<>();
         prescription = TestDataProvider.getPrescription();
+        prescription.setRemainingPrescriptionDays(5);
+        prescription.setPrescriptionFilledDays(5);
         FillPrescriptionRequestDTO fillPrescriptionRequestDTO = TestDataProvider.getPrescriptionResponseDTO();
+        PrescriptionHistory prescriptionHistories = TestDataProvider.getPrescriptionHistory();
         prescriptions = List.of(prescription);
         List<Long> prescriptIds = List.of(fillPrescriptionRequestDTO.getId());
+        fillPrescriptionRequestDTO.setPrescriptions(prescriptions);
+
         //when
         when(prescriptionRepository.getActivePrescriptions(prescriptIds, Constants.BOOLEAN_FALSE))
                 .thenReturn(prescriptions);
-        List<Prescription> existingPrescriptions = prescriptionRepository.getActivePrescriptions(prescriptIds, Constants.BOOLEAN_FALSE);
-        Prescription updatedPrescription = existingPrescriptions.get(0);
-        when(prescriptionMapper.setPrescription(updatedPrescription, prescription, fillPrescriptionRequestDTO))
+        when(prescriptionRepository.saveAll(prescriptions)).thenReturn(prescriptions);
+        when(mapper.getConfiguration()).thenReturn(new InheritingConfiguration());
+        when(prescriptionMapper.setPrescription(prescription, prescription, fillPrescriptionRequestDTO))
                 .thenReturn(prescription);
-        fillPrescriptions.add(prescription);
-        //then
-        Assertions.assertNotNull(prescription);
+        when(mapper.map(List.of(prescription), new TypeToken<List<PrescriptionHistory>>() {
+                }.getType())).thenReturn(List.of(prescriptionHistories));
+        when(prescriptionRepository
+                .findByPatientTrackIdAndRemainingPrescriptionDaysGreaterThanAndIsDeletedFalse(fillPrescriptionRequestDTO
+                        .getPatientTrackId(), Constants.ZERO)).thenReturn(new ArrayList<Prescription>());
+        doNothing().when(patientTrackerService).updateForFillPrescription(fillPrescriptionRequestDTO
+                        .getPatientTrackId(), Constants.BOOLEAN_FALSE, null, null);
 
+        //then
+        prescriptionService.updateFillPrescription(fillPrescriptionRequestDTO);
+        Assertions.assertNotNull(prescription);
     }
+
+    @Test
+    @DisplayName("NonNullWithNullList Test")
+    void testNonNullWithoutNullDate() {
+        //given
+        prescription = TestDataProvider.getPrescription();
+        prescription.setRemainingPrescriptionDays(5);
+        FillPrescriptionRequestDTO fillPrescriptionRequestDTO = TestDataProvider.getPrescriptionResponseDTO();
+        PrescriptionHistory prescriptionHistories = TestDataProvider.getPrescriptionHistory();
+        prescription.setPrescriptionFilledDays(11);
+        prescriptions = List.of(prescription);
+        List<Long> prescriptIds = List.of(fillPrescriptionRequestDTO.getId());
+        fillPrescriptionRequestDTO.setPrescriptions(prescriptions);
+
+        //when
+        when(prescriptionRepository.getActivePrescriptions(prescriptIds, Constants.BOOLEAN_FALSE))
+                .thenReturn(prescriptions);
+        when(prescriptionRepository.saveAll(prescriptions)).thenReturn(prescriptions);
+        when(mapper.getConfiguration()).thenReturn(new InheritingConfiguration());
+        when(prescriptionMapper.setPrescription(prescription, prescription, fillPrescriptionRequestDTO))
+                .thenReturn(prescription);
+        when(mapper.map(List.of(prescription), new TypeToken<List<PrescriptionHistory>>() {
+                }.getType())).thenReturn(List.of(prescriptionHistories));
+        when(prescriptionRepository
+                .findByPatientTrackIdAndRemainingPrescriptionDaysGreaterThanAndIsDeletedFalse(fillPrescriptionRequestDTO
+                        .getPatientTrackId(), Constants.ZERO)).thenReturn(new ArrayList<Prescription>());
+        doNothing().when(patientTrackerService).updateForFillPrescription(fillPrescriptionRequestDTO
+                        .getPatientTrackId(), Constants.BOOLEAN_FALSE, null, null);
+
+        //then
+        Assertions.assertThrows(DataNotAcceptableException.class,
+                () -> prescriptionService.updateFillPrescription(fillPrescriptionRequestDTO));
+    }
+
+    @Test
+    @DisplayName("UpdateFillPrescriptionWithNonNull Test")
+    void updateFillPrescriptionWithNonNullEmpty() {
+        //given
+        prescription = TestDataProvider.getPrescription();
+        prescription.setRemainingPrescriptionDays(5);
+        prescription.setPrescriptionFilledDays(5);
+        FillPrescriptionRequestDTO fillPrescriptionRequestDTO = TestDataProvider.getPrescriptionResponseDTO();
+        PrescriptionHistory prescriptionHistories = TestDataProvider.getPrescriptionHistory();
+        prescriptions = List.of(prescription);
+        List<Long> prescriptIds = List.of(fillPrescriptionRequestDTO.getId());
+        fillPrescriptionRequestDTO.setPrescriptions(prescriptions);
+
+        //when
+        when(prescriptionRepository.getActivePrescriptions(prescriptIds, Constants.BOOLEAN_FALSE))
+                .thenReturn(prescriptions);
+        when(prescriptionRepository.saveAll(prescriptions)).thenReturn(prescriptions);
+        when(mapper.getConfiguration()).thenReturn(new InheritingConfiguration());
+        when(prescriptionMapper.setPrescription(prescription, prescription, fillPrescriptionRequestDTO))
+                .thenReturn(prescription);
+        when(mapper.map(List.of(prescription), new TypeToken<List<PrescriptionHistory>>() {
+                }.getType())).thenReturn(List.of(prescriptionHistories));
+        when(prescriptionRepository
+                .findByPatientTrackIdAndRemainingPrescriptionDaysGreaterThanAndIsDeletedFalse(fillPrescriptionRequestDTO
+                        .getPatientTrackId(), Constants.ZERO)).thenReturn(List.of(prescription));
+        doNothing().when(patientTrackerService).updateForFillPrescription(fillPrescriptionRequestDTO
+                        .getPatientTrackId(), Constants.BOOLEAN_FALSE,
+                null, null);
+
+        //then
+        prescriptionService.updateFillPrescription(fillPrescriptionRequestDTO);
+        Assertions.assertNotNull(prescription);
+    }
+
 
     @Test
     @DisplayName("GetFillPrescriptionsWithInvalidId Test")
     void testGetFillPrescriptionsWithInvalidId() {
         //given
         SearchRequestDTO requestDTO = new SearchRequestDTO();
+
+        //then
         Assertions.assertThrows(DataNotAcceptableException.class,
                 () -> prescriptionService.getFillPrescriptions(requestDTO));
     }
@@ -276,14 +399,16 @@ public class PrescriptionServiceImplTest {
         prescription = TestDataProvider.getPrescription();
         FillPrescriptionResponseDTO responseDTO = TestDataProvider.getFillPrescriptionDTO();
         List<FillPrescriptionResponseDTO> responseDTOList = List.of(responseDTO);
-        prescriptions =List.of(prescription);
+        prescriptions = List.of(prescription);
         SearchRequestDTO searchRequestDTO = TestDataProvider.getSearchRequestDto();
+
         //when
         when(prescriptionRepository.getRefillPrescriptions(searchRequestDTO.getPatientTrackId(),
                 Constants.ZERO, Constants.BOOLEAN_FALSE)).thenReturn(prescriptions);
         when(mapper.getConfiguration()).thenReturn(new InheritingConfiguration());
         when(mapper.map(prescriptions, new TypeToken<List<FillPrescriptionResponseDTO>>() {
         }.getType())).thenReturn(responseDTOList);
+
         //then
         actualList = prescriptionService.getFillPrescriptions(searchRequestDTO);
         Assertions.assertEquals(responseDTOList, actualList);
@@ -295,9 +420,10 @@ public class PrescriptionServiceImplTest {
     void removePrescriptionWithNullVisitId() {
         //given
         RequestDTO requestDTO = new RequestDTO();
+
         //then
         Assertions.assertThrows(DataNotAcceptableException.class,
-                ()->prescriptionService.removePrescription(requestDTO));
+                () -> prescriptionService.removePrescription(requestDTO));
     }
 
     @Test
@@ -306,9 +432,10 @@ public class PrescriptionServiceImplTest {
         //given
         RequestDTO requestDTO = new RequestDTO();
         requestDTO.setPatientVisitId(1l);
+
         //then
         Assertions.assertThrows(DataNotAcceptableException.class,
-                ()->prescriptionService.removePrescription(requestDTO));
+                () -> prescriptionService.removePrescription(requestDTO));
     }
 
     @Test
@@ -317,9 +444,9 @@ public class PrescriptionServiceImplTest {
         //given
         RequestDTO requestDTO = TestDataProvider.getRequestDto();
         prescription = TestDataProvider.getPrescription();
-        Date date = new Date(12/12/12);
-        //when
+        Date date = new Date(12 / 12 / 12);
 
+        //when
         when(prescriptionRepository.findById(requestDTO.getId())).thenReturn(Optional.of(prescription));
         when(prescriptionRepository.save(prescription)).thenReturn(prescription);
 
@@ -327,5 +454,80 @@ public class PrescriptionServiceImplTest {
         Assertions.assertNotNull(requestDTO.getPatientVisitId());
         Assertions.assertNotNull(requestDTO.getPatientTrackId());
 
+    }
+
+    @Test
+    void listPrescriptionHistoryDataNullTracker() {
+        //given
+        RequestDTO requestDTO = TestDataProvider.getRequestDto();
+        requestDTO.setPatientTrackId(null);
+
+        //then
+        Assertions.assertThrows(DataNotAcceptableException.class,
+                () -> prescriptionService.listPrescriptionHistoryData(requestDTO));
+    }
+
+    @ParameterizedTest
+    @MethodSource("prescriptionHistoryData")
+    void listPrescriptionHistoryData(Boolean isLatest, List<PatientVisit> patientVisits, Long visitId, int testValue) {
+        //given
+        RequestDTO requestDTO = TestDataProvider.getRequestDto();
+        requestDTO.setLatestRequired(isLatest);
+        requestDTO.setPatientVisitId(visitId);
+
+        //when
+        when(patientVisitService.getPatientVisitDates(requestDTO.getPatientTrackId(), null,
+                null, Constants.BOOLEAN_TRUE)).thenReturn(patientVisits);
+        PrescriptionHistory prescriptionHistories = TestDataProvider.getPrescriptionHistory();
+        when(historyRepository.getPrescriptionHistory(
+                requestDTO.getPrescriptionId(), visitId,
+                requestDTO.getPatientTrackId())).thenReturn(List.of(prescriptionHistories));
+
+        //then
+        PrescriptionHistoryResponse prescriptionHistoryResponse = prescriptionService
+                .listPrescriptionHistoryData(requestDTO);
+        Assertions.assertNotNull(prescriptionHistoryResponse);
+        Assertions.assertEquals(testValue, prescriptionHistoryResponse.getPatientPrescription().size());
+        Assertions.assertEquals(testValue == Constants.ZERO ? Constants.ONE : Constants.ZERO,
+                prescriptionHistoryResponse.getPrescriptionHistoryDates().size());
+    }
+
+    public static Stream<Arguments> prescriptionHistoryData() {
+        PatientVisit patientVisit = TestDataProvider.getPatientVisit();
+        return Stream.of(
+                Arguments.of(Constants.BOOLEAN_TRUE, List.of(patientVisit), null, Constants.ZERO),
+                Arguments.of(Constants.BOOLEAN_TRUE, null, 1l, Constants.ONE),
+                Arguments.of(Constants.BOOLEAN_TRUE, List.of(), null, Constants.ONE),
+                Arguments.of(Constants.BOOLEAN_FALSE, List.of(patientVisit), 1l, Constants.ONE)
+        );
+    }
+
+    @Test
+    void removePrescriptionNull() {
+        //given
+        RequestDTO requestDTO = TestDataProvider.getRequestDto();
+        prescription = TestDataProvider.getPrescription();
+        Prescription prescriptionData = TestDataProvider.getPrescription();
+        prescriptionData.setDeleted(Constants.BOOLEAN_TRUE);
+        prescriptionData.setDiscontinuedOn(new Date());
+        prescriptionData.setDiscontinuedReason(requestDTO.getDiscontinuedReason());
+        prescriptionData.setTenantId(requestDTO.getTenantId());
+        Date date = new Date();
+
+        //when
+        when(prescriptionRepository.findById(requestDTO.getId())).thenReturn(Optional.of(prescription));
+        when(prescriptionRepository.save(prescriptionData)).thenReturn(prescriptionData);
+        when(patientTreatmentPlanService.getNextFollowUpDate(requestDTO.getPatientTrackId(),
+                Constants.MEDICAL_REVIEW_FREQUENCY)).thenReturn(new Date());
+        when(prescriptionRepository.findByPatientTrackIdAndRemainingPrescriptionDaysGreaterThanAndIsDeletedFalse(requestDTO
+                        .getPatientTrackId(), Constants.ZERO)).thenReturn(new ArrayList<Prescription>());
+        doNothing().when(patientTrackerService).updateForFillPrescription(requestDTO.getPatientTrackId(),
+                Constants.BOOLEAN_FALSE, date, date);
+
+        //then
+        prescriptionService.removePrescription(requestDTO);
+        verify(prescriptionRepository, atLeastOnce())
+                .findByPatientTrackIdAndRemainingPrescriptionDaysGreaterThanAndIsDeletedFalse(requestDTO.getPatientTrackId(),
+                        Constants.ZERO);
     }
 }

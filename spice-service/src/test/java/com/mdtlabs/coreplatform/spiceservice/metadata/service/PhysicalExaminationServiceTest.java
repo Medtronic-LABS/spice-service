@@ -1,5 +1,6 @@
 package com.mdtlabs.coreplatform.spiceservice.metadata.service;
 
+import com.mdtlabs.coreplatform.common.Constants;
 import com.mdtlabs.coreplatform.common.model.entity.spice.PhysicalExamination;
 import com.mdtlabs.coreplatform.spiceservice.common.repository.PhysicalExaminationRepository;
 import com.mdtlabs.coreplatform.spiceservice.metadata.service.impl.PhysicalExaminationServiceImpl;
@@ -38,7 +39,7 @@ class PhysicalExaminationServiceTest {
     private PhysicalExaminationRepository physicalExaminationRepository;
 
     @Test
-    void findByIsDeletedFalseAndIsActiveTrue() {
+    void getPhysicalExamination() {
         //given
         List<PhysicalExamination> physicalExaminations = List.of(TestDataProvider.getPhysicalExamination());
 
@@ -48,6 +49,10 @@ class PhysicalExaminationServiceTest {
         //then
         List<PhysicalExamination> physicalExaminationList = physicalExaminationService.getPhysicalExamination();
         Assertions.assertNotNull(physicalExaminationList);
+
+        //then
+        physicalExaminationList = physicalExaminationService.getPhysicalExamination();
+        Assertions.assertFalse(Constants.PHYSICALEXAMINATIONS.isEmpty());
     }
 
     @Test

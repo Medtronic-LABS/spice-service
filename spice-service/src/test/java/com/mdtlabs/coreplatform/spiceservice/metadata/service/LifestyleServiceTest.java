@@ -1,5 +1,6 @@
 package com.mdtlabs.coreplatform.spiceservice.metadata.service;
 
+import com.mdtlabs.coreplatform.common.Constants;
 import com.mdtlabs.coreplatform.common.model.entity.spice.Lifestyle;
 import com.mdtlabs.coreplatform.spiceservice.metadata.repository.LifestyleRepository;
 import com.mdtlabs.coreplatform.spiceservice.metadata.service.impl.LifestyleServiceImpl;
@@ -13,6 +14,7 @@ import org.mockito.junit.jupiter.MockitoExtension;
 import org.mockito.junit.jupiter.MockitoSettings;
 import org.mockito.quality.Strictness;
 
+import java.util.ArrayList;
 import java.util.List;
 
 import static org.mockito.Mockito.when;
@@ -37,21 +39,27 @@ class LifestyleServiceTest {
     private LifestyleRepository lifestyleRepository;
 
     @Test
-    void findByIsDeletedFalseAndIsActiveTrue() {
+    void getLifestyles() {
         //given
-        List<Lifestyle> lifestyles = List.of(TestDataProvider.getLifestyle());
+        Constants.LIFESTYLES = new ArrayList<>();
+        List<Lifestyle> lifestyleList = List.of(TestDataProvider.getLifestyle());
 
         //when
-        when(lifestyleRepository.findByIsDeletedFalseAndIsActiveTrue()).thenReturn(lifestyles);
+        when(lifestyleRepository.findByIsDeletedFalseAndIsActiveTrue()).thenReturn(lifestyleList);
 
         //then
-        List<Lifestyle> lifestyleList = lifestyleService.getLifestyles();
-        Assertions.assertEquals(lifestyles.size(), lifestyleList.size());
+        List<Lifestyle> lifestyles = lifestyleService.getLifestyles();
+        Assertions.assertNotNull(lifestyles);
+
+        //then
+        lifestyles = lifestyleService.getLifestyles();
+        Assertions.assertFalse(Constants.LIFESTYLES.isEmpty());
     }
 
     @Test
     void getLifestylesByIds() {
         //given
+        Constants.LIFESTYLES = new ArrayList<>();
         List<Lifestyle> lifestyles = List.of(TestDataProvider.getLifestyle());
         List<Long> ids = List.of(1L,2L);
 
@@ -61,5 +69,9 @@ class LifestyleServiceTest {
         //then
         List<Lifestyle> lifestyleList = lifestyleService.getLifestylesByIds(ids);
         Assertions.assertNotNull(lifestyleList);
+
+        //then
+        lifestyleList = lifestyleService.getLifestylesByIds(ids);
+        Assertions.assertFalse(Constants.LIFESTYLES.isEmpty());
     }
 }

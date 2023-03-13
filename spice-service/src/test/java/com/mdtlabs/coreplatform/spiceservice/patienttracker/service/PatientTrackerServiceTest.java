@@ -1,6 +1,5 @@
 package com.mdtlabs.coreplatform.spiceservice.patienttracker.service;
 
-import com.ctc.wstx.shaded.msv_core.verifier.jarv.Const;
 import com.mdtlabs.coreplatform.common.Constants;
 import com.mdtlabs.coreplatform.common.exception.BadRequestException;
 import com.mdtlabs.coreplatform.common.exception.DataNotAcceptableException;
@@ -11,9 +10,11 @@ import com.mdtlabs.coreplatform.common.model.dto.spice.PatientFilterDTO;
 import com.mdtlabs.coreplatform.common.model.dto.spice.PatientRequestDTO;
 import com.mdtlabs.coreplatform.common.model.dto.spice.PatientSortDTO;
 import com.mdtlabs.coreplatform.common.model.dto.spice.ResponseListDTO;
+import com.mdtlabs.coreplatform.common.model.dto.spice.SearchPatientListDTO;
 import com.mdtlabs.coreplatform.common.model.entity.spice.BpLog;
 import com.mdtlabs.coreplatform.common.model.entity.spice.GlucoseLog;
 import com.mdtlabs.coreplatform.common.model.entity.spice.PatientTracker;
+import com.mdtlabs.coreplatform.common.util.CommonUtil;
 import com.mdtlabs.coreplatform.common.util.Pagination;
 import com.mdtlabs.coreplatform.spiceservice.common.mapper.PatientTrackerMapper;
 import com.mdtlabs.coreplatform.spiceservice.patienttracker.repository.PatientTrackerRepository;
@@ -22,9 +23,16 @@ import com.mdtlabs.coreplatform.spiceservice.util.TestDataProvider;
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.Arguments;
+import org.junit.jupiter.params.provider.CsvSource;
+import org.junit.jupiter.params.provider.MethodSource;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
+import org.mockito.MockedStatic;
 import org.mockito.junit.jupiter.MockitoExtension;
+import org.mockito.junit.jupiter.MockitoSettings;
+import org.mockito.quality.Strictness;
 import org.modelmapper.ModelMapper;
 import org.modelmapper.TypeToken;
 import org.modelmapper.internal.InheritingConfiguration;
@@ -35,16 +43,18 @@ import org.springframework.data.domain.Pageable;
 import org.springframework.data.domain.Sort;
 
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.Date;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
 import java.util.Optional;
+import java.util.stream.Stream;
 
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.mockito.Mockito.atLeastOnce;
-import static org.mockito.Mockito.doNothing;
+import static org.mockito.Mockito.mockStatic;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
@@ -58,6 +68,7 @@ import static org.mockito.Mockito.when;
  * @author JohnKennedy created on Feb 24, 2023
  */
 @ExtendWith(MockitoExtension.class)
+@MockitoSettings(strictness = Strictness.LENIENT)
 class PatientTrackerServiceTest {
 
     @InjectMocks
@@ -249,15 +260,26 @@ class PatientTrackerServiceTest {
     void listMyPatients() {
         // given
         PatientRequestDTO patientRequestDTO = TestDataProvider.getPatientRequestDTO();
-        Page<PatientTracker> patientTrackerList = null;
+        patientRequestDTO.setPatientSort(TestDataProvider.getPatientSortDTO());
         PatientTracker patientTracker = TestDataProvider.getPatientTracker();
-        Pageable pageable = PageRequest.of(0, 10, Sort.unsorted());
+        List<Sort.Order> sorts = new ArrayList<>();
+        sorts.add(new Sort.Order(Sort.Direction.DESC, Constants.IS_RED_RISK_PATIENT));
+        sorts.add(new Sort.Order(Sort.Direction.DESC, Constants.LAST_ASSESSMENT_DATE));
+        sorts.add(new Sort.Order(Sort.Direction.DESC, Constants.NEXT_MEDICAL_REVIEW_DATE));
+        sorts.add(new Sort.Order(Sort.Direction.DESC, Constants.AVG_SYSTOLIC));
+        sorts.add(new Sort.Order(Sort.Direction.DESC, Constants.GLUCOSE_VALUE));
+        sorts.add(new Sort.Order(Sort.Direction.ASC, Constants.NEXT_BP_ASSESSMENT_DATE));
+        sorts.add(new Sort.Order(Sort.Direction.DESC, Constants.UPDATED_AT));
+        sorts.add(new Sort.Order(Sort.Direction.DESC, Constants.CVD_RISK_SCORE));
+        sorts.add(new Sort.Order(Sort.Direction.DESC, Constants.ID));
+        Pageable pageable = Pagination.setPagination(0, 10,
+                sorts);
         MyPatientListDTO myPatientListDTO = new MyPatientListDTO();
         Map<String, String> filterMap = new HashMap<String, String>();
         Page<PatientTracker> patientTrackerPage = new PageImpl<>(List.of(patientTracker));
 
         // when
-        when(patientTrackerRepository.getPatientsListWithPagination(
+        when(patientTrackerRepository.getPatientsListWithPaginationAndSort(
                 filterMap.get(Constants.MEDICAL_REVIEW_START_DATE), filterMap.get(Constants.MEDICAL_REVIEW_END_DATE),
                 filterMap.get(Constants.ASSESSMENT_START_DATE), filterMap.get(Constants.ASSESSMENT_END_DATE),
                 filterMap.get(Constants.MEDICATION_PRESCRIBED_START_DATE), filterMap.get(Constants.MEDICATION_PRESCRIBED_END_DATE),
@@ -269,7 +291,7 @@ class PatientTrackerServiceTest {
                 (!filterMap.isEmpty() ? patientRequestDTO.getPatientFilter().getScreeningReferral() : null),
                 patientRequestDTO.getIsLabtestReferred(), patientRequestDTO.getIsMedicationPrescribed(),
                 filterMap.get(Constants.PATIENT_STATUS_NOT_SCREENED), filterMap.get(Constants.PATIENT_STATUS_ENROLLED),
-                filterMap.get(Constants.PATIENT_STATUS_NOT_ENROLLED),4L, pageable))
+                filterMap.get(Constants.PATIENT_STATUS_NOT_ENROLLED),4l, pageable))
                 .thenReturn(patientTrackerPage);
         when(modelMapper.getConfiguration()).thenReturn(new InheritingConfiguration());
         when(modelMapper.map(patientTrackerPage.stream().toList(), new TypeToken<List<MyPatientListDTO>>() {
@@ -286,11 +308,15 @@ class PatientTrackerServiceTest {
     void listMyPatientsWithFilter() {
         // given
         PatientRequestDTO patientRequestDTO = TestDataProvider.getPatientRequestDTO();
+        patientRequestDTO.setPatientSort(new PatientSortDTO());
         PatientFilterDTO patientFilterDTO = TestDataProvider.getPatientFilterDTO();
         patientRequestDTO.setPatientFilter(patientFilterDTO);
-        Page<PatientTracker> patientTrackerList = null;
         PatientTracker patientTracker = TestDataProvider.getPatientTracker();
-        Pageable pageable = PageRequest.of(0, 10, Sort.unsorted());
+        List<Sort.Order> sorts = new ArrayList<>();
+        sorts.add(new Sort.Order(Sort.Direction.DESC, Constants.UPDATED_AT));
+        sorts.add(new Sort.Order(Sort.Direction.DESC, Constants.ID));
+        Pageable pageable = Pagination.setPagination(0, 10,
+                sorts);
         MyPatientListDTO myPatientListDTO = new MyPatientListDTO();
         Map<String, String> filterMap = new HashMap<String, String>();
         Page<PatientTracker> patientTrackerPage = new PageImpl<>(List.of(patientTracker));
@@ -320,27 +346,166 @@ class PatientTrackerServiceTest {
         Assertions.assertNotNull(response);
         Assertions.assertEquals(null, response.getTotalCount());
         Assertions.assertEquals(Constants.ONE, response.getData().size());
+    }
 
+   //@Test
+    void listMyPatientsWithFilterAsc() {
+        // given
+        PatientRequestDTO patientRequestDTO = TestDataProvider.getPatientRequestDTO();
+        PatientFilterDTO patientFilterDTO = TestDataProvider.getPatientFilterDTO();
+        patientFilterDTO.setScreeningReferral(true);
+        patientFilterDTO.setPatientStatus(Constants.ENROLLED);
+        patientFilterDTO.setMedicalReviewDate(null);
+        patientFilterDTO.setAssessmentDate(Constants.TOMORROW);
+        patientRequestDTO.setPatientFilter(patientFilterDTO);
+        Page<PatientTracker> patientTrackerList = null;
+        PatientTracker patientTracker = TestDataProvider.getPatientTracker();
+        Pageable pageable = PageRequest.of(0, 10, Sort.unsorted());
+        MyPatientListDTO myPatientListDTO = new MyPatientListDTO();
+        Map<String, String> filterMap = new HashMap<String, String>();
+        Page<PatientTracker> patientTrackerPage = new PageImpl<>(List.of(patientTracker));
+        filterMap.put(Constants.PATIENT_STATUS_ENROLLED, Constants.ENROLLED);
+        filterMap.put(Constants.PATIENT_STATUS_NOT_SCREENED, Constants.SCREENED);
+        Map<String, String> dateMap = patientTrackerService.getTodayAndTomorrowDate();
+        filterMap.put(Constants.ASSESSMENT_START_DATE, dateMap.get(Constants.TOMORROW_START_DATE));
+        filterMap.put(Constants.ASSESSMENT_END_DATE, dateMap.get(Constants.TOMORROW_END_DATE));
+        patientRequestDTO.getPatientFilter().setCvdRiskLevel(Constants.CVD_RISK_LOW);
+
+        // when
+        when(patientTrackerRepository.getPatientsListWithPagination(
+                filterMap.get(Constants.MEDICAL_REVIEW_START_DATE), filterMap.get(Constants.MEDICAL_REVIEW_END_DATE),
+                filterMap.get(Constants.ASSESSMENT_START_DATE), filterMap.get(Constants.ASSESSMENT_END_DATE),
+                filterMap.get(Constants.MEDICATION_PRESCRIBED_START_DATE),
+                filterMap.get(Constants.MEDICATION_PRESCRIBED_END_DATE),
+                filterMap.get(Constants.LABTEST_REFERRED_START_DATE),
+                filterMap.get(Constants.LABTEST_REFERRED_END_DATE),
+                (!filterMap.isEmpty() ? patientRequestDTO.getPatientFilter().getIsRedRiskPatient() : null),
+                (!filterMap.isEmpty() && !Objects.isNull(patientRequestDTO.getPatientFilter().getCvdRiskLevel())
+                        ? Constants.CVD_RISK.get(patientRequestDTO.getPatientFilter().getCvdRiskLevel())
+                        : null),
+                (!filterMap.isEmpty() ? patientRequestDTO.getPatientFilter().getScreeningReferral() : null),
+                patientRequestDTO.getIsLabtestReferred(), patientRequestDTO.getIsMedicationPrescribed(),
+                filterMap.get(Constants.PATIENT_STATUS_NOT_SCREENED), filterMap.get(Constants.PATIENT_STATUS_ENROLLED),
+                filterMap.get(Constants.PATIENT_STATUS_NOT_ENROLLED),4l, pageable))
+                .thenReturn(patientTrackerPage);
+        when(modelMapper.getConfiguration()).thenReturn(new InheritingConfiguration());
+        when(modelMapper.map(patientTrackerPage.stream().toList(), new TypeToken<List<MyPatientListDTO>>() {
+        }.getType())).thenReturn(List.of(myPatientListDTO));
+
+        // then
+        ResponseListDTO response = patientTrackerService.listMyPatients(patientRequestDTO);
+        Assertions.assertNotNull(response);
+        Assertions.assertEquals(null, response.getTotalCount());
+        Assertions.assertEquals(Constants.ONE, response.getData().size());
+    }
+
+    //@Test
+    void listMyPatientsWithFilterAscNull() {
+        // given
+        PatientRequestDTO patientRequestDTO = TestDataProvider.getPatientRequestDTO();
+        patientRequestDTO.setPatientSort(TestDataProvider.getPatientSortDTO());
+        PatientFilterDTO patientFilterDTO = TestDataProvider.getPatientFilterDTO();
+        patientFilterDTO.setScreeningReferral(null);
+        patientFilterDTO.setPatientStatus(null);
+        patientFilterDTO.setMedicalReviewDate(Constants.TOMORROW);
+        patientFilterDTO.setAssessmentDate(Constants.TOMORROW);
+        patientRequestDTO.setPatientFilter(patientFilterDTO);
+        PatientTracker patientTracker = TestDataProvider.getPatientTracker();
+        Pageable pageable = PageRequest.of(0, 10, Sort.unsorted());
+        MyPatientListDTO myPatientListDTO = new MyPatientListDTO();
+        Map<String, String> filterMap = new HashMap<String, String>();
+        Page<PatientTracker> patientTrackerPage = new PageImpl<>(List.of(patientTracker));
+        Map<String, String> dateMap = patientTrackerService.getTodayAndTomorrowDate();
+        filterMap.put(Constants.MEDICAL_REVIEW_START_DATE, dateMap.get(Constants.TOMORROW_START_DATE));
+        filterMap.put(Constants.MEDICAL_REVIEW_END_DATE, dateMap.get(Constants.TOMORROW_END_DATE));
+        filterMap.put(Constants.ASSESSMENT_START_DATE, dateMap.get(Constants.TOMORROW_START_DATE));
+        filterMap.put(Constants.ASSESSMENT_END_DATE, dateMap.get(Constants.TOMORROW_END_DATE));
+
+        // when
+        when(patientTrackerRepository.getPatientsListWithPagination(
+                filterMap.get(Constants.MEDICAL_REVIEW_START_DATE), filterMap.get(Constants.MEDICAL_REVIEW_END_DATE),
+                filterMap.get(Constants.ASSESSMENT_START_DATE), filterMap.get(Constants.ASSESSMENT_END_DATE),
+                filterMap.get(Constants.MEDICATION_PRESCRIBED_START_DATE),
+                filterMap.get(Constants.MEDICATION_PRESCRIBED_END_DATE),
+                filterMap.get(Constants.LABTEST_REFERRED_START_DATE),
+                filterMap.get(Constants.LABTEST_REFERRED_END_DATE),
+                (!filterMap.isEmpty() ? patientRequestDTO.getPatientFilter().getIsRedRiskPatient() : null),
+                (!filterMap.isEmpty() && !Objects.isNull(patientRequestDTO.getPatientFilter().getCvdRiskLevel())
+                        ? Constants.CVD_RISK.get(patientRequestDTO.getPatientFilter().getCvdRiskLevel())
+                        : null),
+                (!filterMap.isEmpty() ? patientRequestDTO.getPatientFilter().getScreeningReferral() : null),
+                patientRequestDTO.getIsLabtestReferred(), patientRequestDTO.getIsMedicationPrescribed(),
+                filterMap.get(Constants.PATIENT_STATUS_NOT_SCREENED), filterMap.get(Constants.PATIENT_STATUS_ENROLLED),
+                filterMap.get(Constants.PATIENT_STATUS_NOT_ENROLLED),4l, pageable))
+                .thenReturn(patientTrackerPage);
+        when(modelMapper.getConfiguration()).thenReturn(new InheritingConfiguration());
+        when(modelMapper.map(patientTrackerPage.stream().toList(), new TypeToken<List<MyPatientListDTO>>() {
+        }.getType())).thenReturn(List.of(myPatientListDTO));
+
+        // then
+        ResponseListDTO response = patientTrackerService.listMyPatients(patientRequestDTO);
+        Assertions.assertNotNull(response);
+        Assertions.assertEquals(null, response.getTotalCount());
+        Assertions.assertEquals(Constants.ONE, response.getData().size());
+    }
+
+   // @Test
+    void listMyPatientsWithFilterAscFalse() {
+        // given
+        PatientRequestDTO patientRequestDTO = TestDataProvider.getPatientRequestDTO();
+        patientRequestDTO.setPatientSort(new PatientSortDTO());
+        PatientFilterDTO patientFilterDTO = TestDataProvider.getPatientFilterDTO();
+        patientFilterDTO.setScreeningReferral(false);
+        patientFilterDTO.setMedicalReviewDate(Constants.TODAY);
+        patientFilterDTO.setAssessmentDate(Constants.TODAY);
+        patientRequestDTO.setPatientFilter(patientFilterDTO);
+        PatientTracker patientTracker = TestDataProvider.getPatientTracker();
+        Pageable pageable = PageRequest.of(0, 10, Sort.unsorted());
+        MyPatientListDTO myPatientListDTO = new MyPatientListDTO();
+        Map<String, String> filterMap = new HashMap<String, String>();
+        Page<PatientTracker> patientTrackerPage = new PageImpl<>(List.of(patientTracker));
+        filterMap.put(Constants.PATIENT_STATUS_NOT_ENROLLED, Constants.ENROLLED);
+        Map<String, String> dateMap = patientTrackerService.getTodayAndTomorrowDate();
+        filterMap.put(Constants.MEDICAL_REVIEW_START_DATE, dateMap.get(Constants.TODAY_START_DATE));
+        filterMap.put(Constants.MEDICAL_REVIEW_END_DATE, dateMap.get(Constants.TODAY_END_DATE));
+        filterMap.put(Constants.ASSESSMENT_START_DATE, dateMap.get(Constants.TODAY_START_DATE));
+        filterMap.put(Constants.ASSESSMENT_END_DATE, dateMap.get(Constants.TODAY_END_DATE));
+
+        // when
+        when(patientTrackerRepository.getPatientsListWithPagination(
+                filterMap.get(Constants.MEDICAL_REVIEW_START_DATE), filterMap.get(Constants.MEDICAL_REVIEW_END_DATE),
+                filterMap.get(Constants.ASSESSMENT_START_DATE), filterMap.get(Constants.ASSESSMENT_END_DATE),
+                filterMap.get(Constants.MEDICATION_PRESCRIBED_START_DATE), filterMap.get(Constants.MEDICATION_PRESCRIBED_END_DATE),
+                filterMap.get(Constants.LABTEST_REFERRED_START_DATE), filterMap.get(Constants.LABTEST_REFERRED_END_DATE),
+                (!filterMap.isEmpty() ? patientRequestDTO.getPatientFilter().getIsRedRiskPatient() : null),
+                (!filterMap.isEmpty() && !Objects.isNull(patientRequestDTO.getPatientFilter().getCvdRiskLevel())
+                        ? Constants.CVD_RISK.get(patientRequestDTO.getPatientFilter().getCvdRiskLevel())
+                        : null),
+                (!filterMap.isEmpty() ? patientRequestDTO.getPatientFilter().getScreeningReferral() : null),
+                patientRequestDTO.getIsLabtestReferred(), patientRequestDTO.getIsMedicationPrescribed(),
+                filterMap.get(Constants.PATIENT_STATUS_NOT_SCREENED), filterMap.get(Constants.PATIENT_STATUS_ENROLLED),
+                filterMap.get(Constants.PATIENT_STATUS_NOT_ENROLLED), 4l, pageable))
+                .thenReturn(patientTrackerPage);
+        when(modelMapper.getConfiguration()).thenReturn(new InheritingConfiguration());
+        when(modelMapper.map(patientTrackerPage.stream().toList(), new TypeToken<List<MyPatientListDTO>>() {
+        }.getType())).thenReturn(List.of(myPatientListDTO));
+
+        // then
+        ResponseListDTO response = patientTrackerService.listMyPatients(patientRequestDTO);
+        Assertions.assertNotNull(response);
+        Assertions.assertEquals(null, response.getTotalCount());
+        Assertions.assertEquals(Constants.ONE, response.getData().size());
     }
 
     @Test
     void listMyPatientswithSort() {
         // given
         PatientRequestDTO patientRequestDTO = TestDataProvider.getPatientRequestDTO();
-        PatientSortDTO patientSortDTO = TestDataProvider.getPatientSortDTO();
+        PatientSortDTO patientSortDTO = new PatientSortDTO();
         MyPatientListDTO myPatientListDTO = new MyPatientListDTO();
-        Page<PatientTracker> patientTrackerList = null;
         List<Sort.Order> sorts = new ArrayList<>();
-        sorts.add(new Sort.Order(Sort.Direction.DESC, Constants.IS_RED_RISK_PATIENT));
-        sorts.add(new Sort.Order(Sort.Direction.DESC, Constants.LAST_ASSESSMENT_DATE));
-        sorts.add(new Sort.Order(Sort.Direction.DESC, Constants.NEXT_MEDICAL_REVIEW_DATE));
-        sorts.add(new Sort.Order(Sort.Direction.DESC, Constants.AVG_SYSTOLIC));
-        sorts.add(new Sort.Order(Sort.Direction.DESC, Constants.GLUCOSE_VALUE));
-        sorts.add(new Sort.Order(Sort.Direction.DESC, Constants.NEXT_BP_ASSESSMENT_DATE));
         sorts.add(new Sort.Order(Sort.Direction.DESC, Constants.UPDATED_AT));
-        sorts.add(new Sort.Order(Sort.Direction.DESC, Constants.CVD_RISK_SCORE));
         sorts.add(new Sort.Order(Sort.Direction.DESC, Constants.ID));
-
         PatientTracker patientTracker = TestDataProvider.getPatientTracker();
         Pageable pageable = Pagination.setPagination(0, 10,
                 sorts);
@@ -375,7 +540,7 @@ class PatientTrackerServiceTest {
     }
 
     @Test
-    void listMyPatientswithSortAsec() {
+    void listMyPatientsWithSortAsec() {
         // given
         PatientRequestDTO patientRequestDTO = TestDataProvider.getPatientRequestDTO();
         PatientSortDTO patientSortDTO = TestDataProvider.getPatientSortDTO();
@@ -385,17 +550,16 @@ class PatientTrackerServiceTest {
         patientSortDTO.setIsLatestAssessment(Constants.BOOLEAN_FALSE);
         patientSortDTO.setIsMedicalReviewDueDate(Constants.BOOLEAN_FALSE);
         patientSortDTO.setIsHighLowBp(Constants.BOOLEAN_FALSE);
-        patientSortDTO.setIsHighLowBg(Constants.BOOLEAN_FALSE);
+        patientSortDTO.setIsHighLowBg(Constants.BOOLEAN_TRUE);
         patientSortDTO.setIsAssessmentDueDate(Constants.BOOLEAN_FALSE);
         patientSortDTO.setIsUpdated(Constants.BOOLEAN_FALSE);
-        Page<PatientTracker> patientTrackerList = null;
         List<Sort.Order> sorts = new ArrayList<>();
         sorts.add(new Sort.Order(Sort.Direction.ASC, Constants.IS_RED_RISK_PATIENT));
         sorts.add(new Sort.Order(Sort.Direction.ASC, Constants.LAST_ASSESSMENT_DATE));
         sorts.add(new Sort.Order(Sort.Direction.ASC, Constants.NEXT_MEDICAL_REVIEW_DATE));
         sorts.add(new Sort.Order(Sort.Direction.ASC, Constants.AVG_SYSTOLIC));
-        sorts.add(new Sort.Order(Sort.Direction.ASC, Constants.GLUCOSE_VALUE));
-        sorts.add(new Sort.Order(Sort.Direction.ASC, Constants.NEXT_BP_ASSESSMENT_DATE));
+        sorts.add(new Sort.Order(Sort.Direction.DESC, Constants.GLUCOSE_VALUE));
+        sorts.add(new Sort.Order(Sort.Direction.DESC, Constants.NEXT_BP_ASSESSMENT_DATE));
         sorts.add(new Sort.Order(Sort.Direction.ASC, Constants.UPDATED_AT));
         sorts.add(new Sort.Order(Sort.Direction.ASC, Constants.CVD_RISK_SCORE));
         sorts.add(new Sort.Order(Sort.Direction.DESC, Constants.ID));
@@ -408,7 +572,7 @@ class PatientTrackerServiceTest {
         patientRequestDTO.setPatientSort(patientSortDTO);
 
         // when
-        when(patientTrackerRepository.getPatientsListWithPagination(
+        when(patientTrackerRepository.getPatientsListWithPaginationAndSort(
                 filterMap.get(Constants.MEDICAL_REVIEW_START_DATE), filterMap.get(Constants.MEDICAL_REVIEW_END_DATE),
                 filterMap.get(Constants.ASSESSMENT_START_DATE), filterMap.get(Constants.ASSESSMENT_END_DATE),
                 filterMap.get(Constants.MEDICATION_PRESCRIBED_START_DATE), filterMap.get(Constants.MEDICATION_PRESCRIBED_END_DATE),
@@ -420,7 +584,7 @@ class PatientTrackerServiceTest {
                 (!filterMap.isEmpty() ? patientRequestDTO.getPatientFilter().getScreeningReferral() : null),
                 patientRequestDTO.getIsLabtestReferred(), patientRequestDTO.getIsMedicationPrescribed(),
                 filterMap.get(Constants.PATIENT_STATUS_NOT_SCREENED), filterMap.get(Constants.PATIENT_STATUS_ENROLLED),
-                filterMap.get(Constants.PATIENT_STATUS_NOT_ENROLLED),4L, pageable))
+                filterMap.get(Constants.PATIENT_STATUS_NOT_ENROLLED), 4l, pageable))
                 .thenReturn(patientTrackerPage);
         when(modelMapper.getConfiguration()).thenReturn(new InheritingConfiguration());
         when(modelMapper.map(patientTrackerPage.stream().toList(), new TypeToken<List<MyPatientListDTO>>() {
@@ -447,12 +611,9 @@ class PatientTrackerServiceTest {
         patientSortDTO.setIsHighLowBg(null);
         patientSortDTO.setIsAssessmentDueDate(null);
         patientSortDTO.setIsUpdated(null);
-        Page<PatientTracker> patientTrackerList = null;
         List<Sort.Order> sorts = new ArrayList<>();
         sorts.add(new Sort.Order(Sort.Direction.DESC, Constants.UPDATED_AT));
-
         sorts.add(new Sort.Order(Sort.Direction.DESC, Constants.ID));
-
         PatientTracker patientTracker = TestDataProvider.getPatientTracker();
         Pageable pageable = Pagination.setPagination(0, 0,
                 sorts);
@@ -488,4 +649,166 @@ class PatientTrackerServiceTest {
         Assertions.assertEquals(Constants.ONE, response.getData().size());
     }
 
+    @Test
+    void searchPatientsIdNullTest() {
+        PatientRequestDTO patientRequestDTO = TestDataProvider.getPatientRequestDTO();
+        patientRequestDTO.setSearchId(null);
+        assertThrows(DataNotAcceptableException.class, () -> {
+            patientTrackerService.searchPatients(patientRequestDTO);
+        });
+    }
+
+    @ParameterizedTest
+    @MethodSource("SortValue")
+    void searchPatientsTest(int sort, String searchId, Long programId, Boolean isOrg, Long tenantId) {
+        //given
+        PatientRequestDTO patientRequestDTO = TestDataProvider.getPatientRequestDTO();
+        patientRequestDTO.setPatientSort(new PatientSortDTO());
+        patientRequestDTO.setIsSearchUserOrgPatient(isOrg);
+        patientRequestDTO.setSearchId(searchId);
+        patientRequestDTO.setSkip(sort);
+        PatientTracker patientTracker = TestDataProvider.getPatientTracker();
+        List<PatientTracker> patientTrackerList = List.of(patientTracker);
+        List<Sort.Order> sorts = new ArrayList<>();
+        sorts.add(new Sort.Order(Sort.Direction.DESC, Constants.UPDATED_AT));
+        sorts.add(new Sort.Order(Sort.Direction.DESC, Constants.ID));
+        Pageable pageable = Pagination.setPagination(0, 0,
+                sorts);
+        //when
+        when(modelMapper.getConfiguration()).thenReturn(new InheritingConfiguration());
+        when(modelMapper.map(patientTrackerList.stream().toList(), new TypeToken<List<SearchPatientListDTO>>() {
+        }.getType())).thenReturn(null);
+        Map<String, String> filterMap = new HashMap<String, String>();
+        Page<PatientTracker> patientTrackerPage = new PageImpl<>(List.of(patientTracker));
+
+        when(patientTrackerRepository.searchPatientsWithPagination(tenantId, patientRequestDTO.getOperatingUnitId(),
+                filterMap.get(Constants.MEDICAL_REVIEW_START_DATE), filterMap.get(Constants.MEDICAL_REVIEW_END_DATE),
+                filterMap.get(Constants.ASSESSMENT_START_DATE), filterMap.get(Constants.ASSESSMENT_END_DATE),
+                filterMap.get(Constants.MEDICATION_PRESCRIBED_START_DATE), filterMap.get(Constants.MEDICATION_PRESCRIBED_END_DATE),
+                filterMap.get(Constants.LABTEST_REFERRED_START_DATE), filterMap.get(Constants.LABTEST_REFERRED_END_DATE),
+                (!filterMap.isEmpty() ? patientRequestDTO.getPatientFilter().getIsRedRiskPatient() : null),
+                (!filterMap.isEmpty() && !Objects.isNull(patientRequestDTO.getPatientFilter().getCvdRiskLevel())
+                        ? Constants.CVD_RISK.get(patientRequestDTO.getPatientFilter().getCvdRiskLevel())
+                        : null),
+                (!filterMap.isEmpty() ? patientRequestDTO.getPatientFilter().getScreeningReferral() : null),
+                patientRequestDTO.getIsLabtestReferred(), patientRequestDTO.getIsMedicationPrescribed(),
+                filterMap.get(Constants.PATIENT_STATUS_NOT_SCREENED), filterMap.get(Constants.PATIENT_STATUS_ENROLLED),
+                filterMap.get(Constants.PATIENT_STATUS_NOT_ENROLLED), "1l", programId, pageable))
+                .thenReturn(patientTrackerPage);
+
+        //then
+        patientTrackerService.searchPatients(patientRequestDTO);
+    }
+
+    //@ParameterizedTest
+    @CsvSource({"null", "LOW"})
+    void searchPatientsTestWithFilter(String cvdValue) {
+        //given
+        PatientRequestDTO patientRequestDTO = TestDataProvider.getPatientRequestDTO();
+        PatientFilterDTO patientFilterDTO = TestDataProvider.getPatientFilterDTO();
+        patientRequestDTO.setPatientFilter(patientFilterDTO);
+        PatientSortDTO patientSortDTO = new PatientSortDTO();
+        patientRequestDTO.setPatientSort(patientSortDTO);
+        PatientTracker patientTracker = TestDataProvider.getPatientTracker();
+        List<PatientTracker> patientTrackerList = List.of(patientTracker);
+        List<Sort.Order> sorts = new ArrayList<>();
+        sorts.add(new Sort.Order(Sort.Direction.DESC, Constants.UPDATED_AT));
+        sorts.add(new Sort.Order(Sort.Direction.DESC, Constants.ID));
+        patientRequestDTO.getPatientFilter().setIsRedRiskPatient(Constants.BOOLEAN_TRUE);
+        patientRequestDTO.getPatientFilter().setCvdRiskLevel(cvdValue);
+        Pageable pageable = Pagination.setPagination(0, 10,
+                sorts);
+
+        //when
+        when(modelMapper.getConfiguration()).thenReturn(new InheritingConfiguration());
+        when(modelMapper.map(patientTrackerList.stream().toList(), new TypeToken<List<SearchPatientListDTO>>() {
+        }.getType())).thenReturn(null);
+        Map<String, String> filterMap = new HashMap<String, String>();
+        Page<PatientTracker> patientTrackerPage = new PageImpl<>(List.of(patientTracker));
+        when(patientTrackerRepository.searchPatientsWithPagination(4l, patientRequestDTO.getOperatingUnitId(),
+                filterMap.get(Constants.MEDICAL_REVIEW_START_DATE), filterMap.get(Constants.MEDICAL_REVIEW_END_DATE),
+                filterMap.get(Constants.ASSESSMENT_START_DATE), filterMap.get(Constants.ASSESSMENT_END_DATE),
+                filterMap.get(Constants.MEDICATION_PRESCRIBED_START_DATE), filterMap.get(Constants.MEDICATION_PRESCRIBED_END_DATE),
+                filterMap.get(Constants.LABTEST_REFERRED_START_DATE), filterMap.get(Constants.LABTEST_REFERRED_END_DATE),
+                (!filterMap.isEmpty() ? patientRequestDTO.getPatientFilter().getIsRedRiskPatient() : null),
+                (!filterMap.isEmpty() && !Objects.isNull(patientRequestDTO.getPatientFilter().getCvdRiskLevel())
+                        ? Constants.CVD_RISK.get(patientRequestDTO.getPatientFilter().getCvdRiskLevel())
+                        : null),
+                (!filterMap.isEmpty() ? patientRequestDTO.getPatientFilter().getScreeningReferral() : null),
+                patientRequestDTO.getIsLabtestReferred(), patientRequestDTO.getIsMedicationPrescribed(),
+                filterMap.get(Constants.PATIENT_STATUS_NOT_SCREENED), filterMap.get(Constants.PATIENT_STATUS_ENROLLED),
+                filterMap.get(Constants.PATIENT_STATUS_NOT_ENROLLED), "1l", 1l, pageable))
+                .thenReturn(patientTrackerPage);
+
+        //then
+        patientTrackerService.searchPatients(patientRequestDTO);
+    }
+
+    public static Stream<Arguments> SortValue() {
+        return Stream.of(
+                Arguments.of(1, "1l", null, null, null));
+//                Arguments.of(1, "1l", 1L, Constants.BOOLEAN_TRUE, 4L),
+//                Arguments.of(1, "1l", 1L, Constants.BOOLEAN_FALSE, null));
+    }
+
+     @Test
+    void patientAdvanceSearchFailedTest() {
+        //given
+        PatientRequestDTO patientRequestDTO = TestDataProvider.getPatientRequestDTO();
+        patientRequestDTO.setFirstName("token");
+        patientRequestDTO.setLastName("token");
+        patientRequestDTO.setPhoneNumber("token");
+        MockedStatic<CommonUtil> commonUtil = mockStatic(CommonUtil.class);
+        //when
+         commonUtil.when(() -> CommonUtil.validatePatientSearchData(Arrays.asList(patientRequestDTO.getFirstName(),
+                 patientRequestDTO.getLastName(), patientRequestDTO.getPhoneNumber())))
+                 .thenReturn(Constants.BOOLEAN_TRUE);
+
+        //then
+        assertThrows(DataNotAcceptableException.class, () -> {
+            patientTrackerService.patientAdvanceSearch(patientRequestDTO);
+        });
+        commonUtil.close();
+    }
+
+    //@Test
+    void patientAdvanceSearch() {
+        //given
+        PatientRequestDTO patientRequestDTO = TestDataProvider.getPatientRequestDTO();
+        patientRequestDTO.setPatientSort(new PatientSortDTO());
+        patientRequestDTO.setFirstName("token");
+        patientRequestDTO.setLastName("token");
+        patientRequestDTO.setPhoneNumber("token");
+        PatientTracker patientTracker = TestDataProvider.getPatientTracker();
+        List<PatientTracker> patientTrackerList = List.of(patientTracker);
+       // List<MyPatientListDTO> myPatientListDTOS = TestDataProvider.getMyPatientListDTOS();
+        Pageable pageable = PageRequest.of(0, 10, Sort.unsorted());
+        TestDataProvider.init();
+        //when
+        TestDataProvider.getStaticMock();
+        when(modelMapper.getConfiguration()).thenReturn(new InheritingConfiguration());
+        when(modelMapper.map(patientTrackerList.stream().toList(), new TypeToken<List<MyPatientListDTO>>() {
+        }.getType())).thenReturn(new ArrayList<>());
+        Map<String, String> filterMap = new HashMap<String, String>();
+        Page<PatientTracker> patientTrackerPage = new PageImpl<>(List.of(patientTracker));
+        when(patientTrackerRepository.getPatientsWithAdvanceSearch(patientRequestDTO.getFirstName(),
+                patientRequestDTO.getLastName(), patientRequestDTO.getPhoneNumber(),
+                filterMap.get(Constants.MEDICAL_REVIEW_START_DATE), filterMap.get(Constants.MEDICAL_REVIEW_END_DATE),
+                filterMap.get(Constants.ASSESSMENT_START_DATE), filterMap.get(Constants.ASSESSMENT_END_DATE),
+                filterMap.get(Constants.MEDICATION_PRESCRIBED_START_DATE), filterMap.get(Constants.MEDICATION_PRESCRIBED_END_DATE),
+                filterMap.get(Constants.LABTEST_REFERRED_START_DATE), filterMap.get(Constants.LABTEST_REFERRED_END_DATE),
+                (!filterMap.isEmpty() ? patientRequestDTO.getPatientFilter().getIsRedRiskPatient() : null),
+                (!filterMap.isEmpty() && !Objects.isNull(patientRequestDTO.getPatientFilter().getCvdRiskLevel())
+                        ? Constants.CVD_RISK.get(patientRequestDTO.getPatientFilter().getCvdRiskLevel())
+                        : null),
+                (!filterMap.isEmpty() ? patientRequestDTO.getPatientFilter().getScreeningReferral() : null),
+                filterMap.get(Constants.PATIENT_STATUS_NOT_SCREENED), filterMap.get(Constants.PATIENT_STATUS_ENROLLED),
+                filterMap.get(Constants.PATIENT_STATUS_NOT_ENROLLED), patientRequestDTO.getIsLabtestReferred(),
+                patientRequestDTO.getIsMedicationPrescribed(), 1l, patientRequestDTO.getOperatingUnitId(),
+                Constants.BOOLEAN_FALSE,4l, pageable)).thenReturn(patientTrackerPage);
+
+        //then
+        patientTrackerService.patientAdvanceSearch(patientRequestDTO);
+        TestDataProvider.cleanUp();
+    }
 }

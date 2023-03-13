@@ -1,5 +1,6 @@
 package com.mdtlabs.coreplatform.spiceservice.metadata.service;
 
+import com.mdtlabs.coreplatform.common.Constants;
 import com.mdtlabs.coreplatform.common.model.entity.spice.RiskAlgorithm;
 import com.mdtlabs.coreplatform.spiceservice.metadata.repository.RiskAlgorithmRepository;
 import com.mdtlabs.coreplatform.spiceservice.metadata.service.impl.RiskAlgorithmServiceImpl;
@@ -13,6 +14,7 @@ import org.mockito.junit.jupiter.MockitoExtension;
 import org.mockito.junit.jupiter.MockitoSettings;
 import org.mockito.quality.Strictness;
 
+import java.util.ArrayList;
 import java.util.List;
 
 import static org.mockito.Mockito.when;
@@ -47,11 +49,16 @@ class RiskAlgorithmServiceTest {
         //then
         List<RiskAlgorithm> riskAlgorithmList = riskAlgorithmService.getRiskAlogorithms();
         Assertions.assertNotNull(riskAlgorithmList);
+
+        //then
+        riskAlgorithmList = riskAlgorithmService.getRiskAlogorithms();
+        Assertions.assertFalse(Constants.RISK_ALGORITHMS.isEmpty());
     }
 
     @Test
     void testGetRiskAlogorithms() {
         //given
+        Constants.RISK_ALGORITHMS = new ArrayList<>();
         List<RiskAlgorithm> riskAlgorithms = List.of(TestDataProvider.getMetaRiskAlgorithm());
 
         //when
@@ -60,5 +67,9 @@ class RiskAlgorithmServiceTest {
         //then
         RiskAlgorithm riskAlgorithm = riskAlgorithmService.getRiskAlogorithms(1L);
         Assertions.assertNotNull(riskAlgorithm);
+
+        //then
+        riskAlgorithm = riskAlgorithmService.getRiskAlogorithms(0L);
+        Assertions.assertFalse(Constants.RISK_ALGORITHMS.isEmpty());
     }
 }

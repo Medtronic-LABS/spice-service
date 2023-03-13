@@ -1,5 +1,6 @@
 package com.mdtlabs.coreplatform.spiceservice.metadata.service;
 
+import com.mdtlabs.coreplatform.common.Constants;
 import com.mdtlabs.coreplatform.common.model.entity.spice.FormMetaUi;
 import com.mdtlabs.coreplatform.spiceservice.metadata.repository.FormMetaRepository;
 import com.mdtlabs.coreplatform.spiceservice.metadata.service.impl.FormMetaServiceImpl;
@@ -13,6 +14,7 @@ import org.mockito.junit.jupiter.MockitoExtension;
 import org.mockito.junit.jupiter.MockitoSettings;
 import org.mockito.quality.Strictness;
 
+import java.util.ArrayList;
 import java.util.List;
 
 import static org.mockito.Mockito.when;
@@ -47,11 +49,16 @@ class FormMetaServiceTest {
         //then
         List<FormMetaUi> metaForms = formMetaService.getMetaForms();
         Assertions.assertEquals(formMetaUis.size(), metaForms.size());
+
+        //then
+        metaForms = formMetaService.getMetaForms();
+        Assertions.assertFalse(Constants.FORM_META_UIS.isEmpty());
     }
 
     @Test
     void testGetMetaForms() {
         //given
+        Constants.FORM_META_UIS = new ArrayList<>();
         List<FormMetaUi> formMetaUis = List.of(TestDataProvider.getFormMetaUi());
 
         //when
@@ -60,5 +67,9 @@ class FormMetaServiceTest {
         //then
         FormMetaUi metaForms = formMetaService.getMetaForms("testFormName");
         Assertions.assertEquals(formMetaUis.get(0).getFormName(), metaForms.getFormName());
+
+        //then
+        metaForms = formMetaService.getMetaForms("testFormName");
+        Assertions.assertFalse(Constants.FORM_META_UIS.isEmpty());
     }
 }

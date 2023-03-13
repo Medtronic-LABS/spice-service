@@ -11,30 +11,9 @@ import com.mdtlabs.coreplatform.common.model.entity.User;
 import com.mdtlabs.coreplatform.common.model.entity.spice.PatientTracker;
 import com.mdtlabs.coreplatform.common.model.entity.spice.PatientTransfer;
 import com.mdtlabs.coreplatform.common.model.enumeration.spice.PatientTransferStatus;
-import com.mdtlabs.coreplatform.spiceservice.bplog.repository.BpLogRepository;
-import com.mdtlabs.coreplatform.spiceservice.common.repository.PatientComorbidityRepository;
-import com.mdtlabs.coreplatform.spiceservice.common.repository.PatientComplicationRepository;
-import com.mdtlabs.coreplatform.spiceservice.common.repository.PatientCurrentMedicationRepository;
-import com.mdtlabs.coreplatform.spiceservice.common.repository.PatientDiagnosisRepository;
-import com.mdtlabs.coreplatform.spiceservice.common.repository.PatientLifestyleRepository;
-import com.mdtlabs.coreplatform.spiceservice.common.repository.RedRiskNotificationRepository;
-import com.mdtlabs.coreplatform.spiceservice.customizedmodules.repository.CustomizedModuleRepository;
-import com.mdtlabs.coreplatform.spiceservice.glucoselog.repository.GlucoseLogRepository;
-import com.mdtlabs.coreplatform.spiceservice.mentalhealth.repository.MentalHealthRepository;
-import com.mdtlabs.coreplatform.spiceservice.patient.repository.PatientPregnancyDetailsRepository;
-import com.mdtlabs.coreplatform.spiceservice.patient.repository.PatientRepository;
-import com.mdtlabs.coreplatform.spiceservice.patientlabtest.repository.PatientLabTestRepository;
-import com.mdtlabs.coreplatform.spiceservice.patientlabtest.repository.PatientLabTestResultRepository;
-import com.mdtlabs.coreplatform.spiceservice.patientmedicalcompliance.repository.PatientMedicalComplianceRepository;
-import com.mdtlabs.coreplatform.spiceservice.patientnutritionlifestyle.repository.PatientNutritionLifestyleRepository;
-import com.mdtlabs.coreplatform.spiceservice.patientsymptom.repository.PatientSymptomRepository;
 import com.mdtlabs.coreplatform.spiceservice.patienttracker.repository.PatientTrackerRepository;
 import com.mdtlabs.coreplatform.spiceservice.patienttransfer.repository.PatientTransferRepository;
 import com.mdtlabs.coreplatform.spiceservice.patienttransfer.service.impl.PatientTransferServiceImpl;
-import com.mdtlabs.coreplatform.spiceservice.patienttreatmentplan.repository.PatientTreatmentPlanRepository;
-import com.mdtlabs.coreplatform.spiceservice.patientvisit.repository.PatientVisitRepository;
-import com.mdtlabs.coreplatform.spiceservice.prescription.repository.PrescriptionHistoryRepository;
-import com.mdtlabs.coreplatform.spiceservice.prescription.repository.PrescriptionRepository;
 import com.mdtlabs.coreplatform.spiceservice.util.TestDataProvider;
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.Test;
@@ -45,7 +24,6 @@ import org.mockito.junit.jupiter.MockitoExtension;
 import org.mockito.junit.jupiter.MockitoSettings;
 import org.mockito.quality.Strictness;
 
-import javax.sql.DataSource;
 import java.util.List;
 import java.util.Map;
 
@@ -75,72 +53,6 @@ class PatientTransferServiceTest {
 
     @Mock
     private PatientTrackerRepository patientTrackerRepository;
-
-    @Mock
-    private PatientRepository patientRepository;
-
-    @Mock
-    private GlucoseLogRepository glucoseLogRepository;
-
-    @Mock
-    private BpLogRepository bpLogRepository;
-
-    @Mock
-    private RedRiskNotificationRepository redRiskNotificationRepository;
-
-    @Mock
-    private CustomizedModuleRepository customizedModuleRepository;
-
-    @Mock
-    private PrescriptionRepository prescriptionRepository;
-
-    @Mock
-    private PrescriptionHistoryRepository prescriptionHistoryRepository;
-
-    @Mock
-    private PatientLabTestRepository patientLabTestRepository;
-
-    @Mock
-    private PatientLabTestResultRepository patientLabTestResultRepository;
-
-    @Mock
-    private PatientLifestyleRepository patientLifestyleRepository;
-
-    @Mock
-    private PatientNutritionLifestyleRepository patientNutritionLifestyleRepository;
-
-    @Mock
-    private MentalHealthRepository mentalHealthRepository;
-
-    @Mock
-    private PatientVisitRepository patientVisitRepository;
-
-    @Mock
-    private PatientComorbidityRepository patientComorbidityRepository;
-
-    @Mock
-    private PatientComplicationRepository patientComplicationRepository;
-
-    @Mock
-    private PatientCurrentMedicationRepository patientCurrentMedicationRepository ;
-
-    @Mock
-    private PatientDiagnosisRepository patientDiagnosisRepository;
-
-    @Mock
-    private PatientMedicalComplianceRepository patientMedicalComplianceRepository;
-
-    @Mock
-    private PatientPregnancyDetailsRepository patientPregnancyDetailsRepository;
-
-    @Mock
-    private PatientSymptomRepository patientSymptomRepository;
-
-    @Mock
-    private PatientTreatmentPlanRepository patientTreatmentPlanRepository;
-
-    @Mock
-    private DataSource dataSource;
 
     @Test
     void createPatientTransfer() {

@@ -12,6 +12,7 @@ import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 
 import java.util.List;
+import java.util.Set;
 
 import static org.mockito.Mockito.when;
 
@@ -46,4 +47,17 @@ class CurrentMedicationServiceTest {
         Assertions.assertEquals(currentMedications.size(), medicationList.size());
     }
 
+    @Test
+    void getCurrentMedicationByIds() {
+        //given
+        Set<Long> ids = Set.of(1L, 2L);
+        List<CurrentMedication> currentMedications = List.of(TestDataProvider.getCurrentMedication());
+
+        //when
+        when(currentMedicationRespository.findByIdInAndIsDeletedFalseAndIsActiveTrue(ids)).thenReturn(currentMedications);
+
+        //then
+        List<CurrentMedication> medicationList = currentMedicationService.getCurrentMedicationByIds(ids);
+        Assertions.assertEquals(currentMedications.size(), medicationList.size());
+    }
 }

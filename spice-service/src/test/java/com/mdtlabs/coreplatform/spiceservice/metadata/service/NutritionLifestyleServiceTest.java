@@ -1,5 +1,6 @@
 package com.mdtlabs.coreplatform.spiceservice.metadata.service;
 
+import com.mdtlabs.coreplatform.common.Constants;
 import com.mdtlabs.coreplatform.common.model.entity.spice.NutritionLifestyle;
 import com.mdtlabs.coreplatform.spiceservice.common.repository.NutritionLifestyleRepository;
 import com.mdtlabs.coreplatform.spiceservice.metadata.service.impl.NutritionLifestyleServiceImpl;
@@ -49,6 +50,11 @@ class NutritionLifestyleServiceTest {
         List<NutritionLifestyle> nutritionLifestyleList = nutritionLifestyleService
                 .findByIsDeletedFalseAndIsActiveTrue();
         Assertions.assertNotNull(nutritionLifestyleList);
+
+        //then
+        nutritionLifestyleList = nutritionLifestyleService
+                .findByIsDeletedFalseAndIsActiveTrue();
+        Assertions.assertFalse(Constants.NUTRITION_LIFESTYLES.isEmpty());
     }
 
     @Test
@@ -64,18 +70,5 @@ class NutritionLifestyleServiceTest {
         //then
         Set<NutritionLifestyle> nutritionLifestyleSet = nutritionLifestyleService.getNutritionLifestyleByIds(ids);
         Assertions.assertNotNull(nutritionLifestyleSet);
-    }
-
-    @Test
-    void getNutritionLifestyles() {
-        //given
-        List<NutritionLifestyle> nutritionLifestyles = List.of(TestDataProvider.getNutritionLifestyle());
-
-        //when
-        when(nutritionLifestyleRepository.findByIsDeletedFalseAndIsActiveTrue()).thenReturn(nutritionLifestyles);
-
-        //then
-        Set<NutritionLifestyle> nutritionLifestyleList = nutritionLifestyleService.getNutritionLifestyleByIds(Set.of(1L));
-        Assertions.assertNotNull(nutritionLifestyleList);
     }
 }

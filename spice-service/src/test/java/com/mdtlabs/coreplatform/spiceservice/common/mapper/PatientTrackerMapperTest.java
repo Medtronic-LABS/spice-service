@@ -4,6 +4,7 @@ import java.util.Date;
 
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.DisplayName;
+import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.CsvSource;
@@ -61,6 +62,17 @@ public class PatientTrackerMapperTest {
                 nextBpAssessmentDate, patientTracker);
         Assertions.assertEquals(patientTracker, actualTracker);
 
+    }
+
+    @Test
+    void toVerifySetPatientTrackerFromBpLog() {
+        //given
+        BpLog bplog = new BpLog();
+        PatientTracker patientTracker = TestDataProvider.getPatientTracker();
+        //then
+        PatientTracker actualTracker = trackerMapper.setPatientTrackerFromBpLog(bplog,
+                null, patientTracker);
+        Assertions.assertEquals(patientTracker, actualTracker);
     }
 
     @ParameterizedTest

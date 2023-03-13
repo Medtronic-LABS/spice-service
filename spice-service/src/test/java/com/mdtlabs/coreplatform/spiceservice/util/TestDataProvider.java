@@ -1,30 +1,5 @@
 package com.mdtlabs.coreplatform.spiceservice.util;
 
-import java.text.DateFormat;
-import java.text.ParseException;
-import java.text.SimpleDateFormat;
-import java.util.ArrayList;
-import java.util.Date;
-import java.util.List;
-import java.util.Map;
-import java.util.Set;
-import java.util.TimeZone;
-import java.util.stream.Stream;
-
-import javax.validation.ConstraintViolation;
-import javax.validation.Validation;
-import javax.validation.Validator;
-import javax.validation.ValidatorFactory;
-
-import org.json.simple.JSONObject;
-import org.junit.jupiter.params.provider.Arguments;
-import org.junit.jupiter.params.provider.MethodSource;
-import org.mockito.MockedStatic;
-import org.modelmapper.ModelMapper;
-
-import static org.assertj.core.api.Assertions.assertThat;
-import static org.mockito.Mockito.mockStatic;
-
 import com.mdtlabs.coreplatform.common.Constants;
 import com.mdtlabs.coreplatform.common.FieldConstants;
 import com.mdtlabs.coreplatform.common.UnitConstants;
@@ -116,10 +91,12 @@ import com.mdtlabs.coreplatform.common.model.entity.spice.Comorbidity;
 import com.mdtlabs.coreplatform.common.model.entity.spice.Complaints;
 import com.mdtlabs.coreplatform.common.model.entity.spice.Complication;
 import com.mdtlabs.coreplatform.common.model.entity.spice.CountryClassification;
+import com.mdtlabs.coreplatform.common.model.entity.spice.CultureValues;
 import com.mdtlabs.coreplatform.common.model.entity.spice.CurrentMedication;
 import com.mdtlabs.coreplatform.common.model.entity.spice.CustomizedModule;
 import com.mdtlabs.coreplatform.common.model.entity.spice.Diagnosis;
 import com.mdtlabs.coreplatform.common.model.entity.spice.DosageForm;
+import com.mdtlabs.coreplatform.common.model.entity.spice.DosageFrequency;
 import com.mdtlabs.coreplatform.common.model.entity.spice.FormMetaUi;
 import com.mdtlabs.coreplatform.common.model.entity.spice.Frequency;
 import com.mdtlabs.coreplatform.common.model.entity.spice.GlucoseLog;
@@ -159,6 +136,30 @@ import com.mdtlabs.coreplatform.common.model.entity.spice.Symptom;
 import com.mdtlabs.coreplatform.common.model.enumeration.spice.PatientTransferStatus;
 import com.mdtlabs.coreplatform.common.util.CommonUtil;
 import com.mdtlabs.coreplatform.spiceservice.common.RiskAlgorithm;
+import org.json.simple.JSONObject;
+import org.junit.jupiter.params.provider.Arguments;
+import org.junit.jupiter.params.provider.MethodSource;
+import org.mockito.MockedStatic;
+import org.modelmapper.ModelMapper;
+
+import javax.validation.ConstraintViolation;
+import javax.validation.Validation;
+import javax.validation.Validator;
+import javax.validation.ValidatorFactory;
+import java.text.DateFormat;
+import java.text.ParseException;
+import java.text.SimpleDateFormat;
+import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.Date;
+import java.util.List;
+import java.util.Map;
+import java.util.Set;
+import java.util.TimeZone;
+import java.util.stream.Stream;
+
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.mockito.Mockito.mockStatic;
 
 public class TestDataProvider {
 
@@ -310,7 +311,6 @@ public class TestDataProvider {
     }
 
     public static RequestDTO getRequestDto() {
-
         RequestDTO requestDTO = new RequestDTO();
         requestDTO.setLatestRequired(Constants.BOOLEAN_FALSE);
         requestDTO.setSkip(0);
@@ -937,6 +937,7 @@ public class TestDataProvider {
         reviewDTO.setComplaints(Set.of(1l,2l));
         reviewDTO.setPhysicalExams(Set.of(1l,2l));
         reviewDTO.setComorbidities(Set.of(getPatientComorbidity()));
+        reviewDTO.setComplications(Set.of(getPatientComplication()));
         return reviewDTO;
     }
 
@@ -1209,6 +1210,8 @@ public class TestDataProvider {
         userContextHolder.when(UserContextHolder::getUserDto).thenReturn(userDTO);
         userSelectedTenantContextHolder.when(UserSelectedTenantContextHolder::get).thenReturn(1L);
         commonUtil.when(CommonUtil::getAuthToken).thenReturn(Constants.AUTH_TOKEN_SUBJECT);
+        commonUtil.when(() -> CommonUtil.validatePatientSearchData(Arrays.asList("", "", "")))
+                .thenReturn(Constants.BOOLEAN_FALSE);
         userTenantsContext.when(UserTenantsContextHolder::get).thenReturn(List.of(1L));
     }
 
@@ -1468,18 +1471,31 @@ public class TestDataProvider {
         return metaFormDTO;
     }
 
-    public static CultureDTO getCultureDTO() {
-        CultureDTO cultureDTO = new CultureDTO();
-        cultureDTO.setId(1l);
-        cultureDTO.setName(Constants.NAME);
-        return cultureDTO;
-    }
-
     public static Culture getCulture() {
         Culture culture = new Culture();
         culture.setId(1l);
         culture.setName("English - India");
         culture.setCode("code");
         return  culture;
+    }
+
+    public static CultureDTO getCultureDTO() {
+        return mapper.map(getCulture(), CultureDTO.class);
+    }
+
+    public static CultureValues getCultureValues() {
+        CultureValues cultureValues = new CultureValues();
+        cultureValues.setFormDataId(1l);
+        cultureValues.setFormName(Constants.FORM_NAME);
+        cultureValues.setCultureId(1l);
+        cultureValues.setCultureValue("testCultureValue");
+        return cultureValues;
+    }
+
+    public static DosageFrequency getDosageFrequency() {
+        DosageFrequency dosageFrequency = new DosageFrequency();
+        dosageFrequency.setId(1l);
+        dosageFrequency.setName("testDosageFrequency");
+        return dosageFrequency;
     }
 }

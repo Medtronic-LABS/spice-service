@@ -1,5 +1,6 @@
 package com.mdtlabs.coreplatform.spiceservice.metadata.service;
 
+import com.mdtlabs.coreplatform.common.Constants;
 import com.mdtlabs.coreplatform.common.model.entity.spice.Complication;
 import com.mdtlabs.coreplatform.spiceservice.metadata.repository.ComplicationRepository;
 import com.mdtlabs.coreplatform.spiceservice.metadata.service.impl.ComplicationServiceImpl;
@@ -47,6 +48,10 @@ class ComplicationServiceTest {
         //then
         List<Complication> complicationList = complicationService.getComplications();
         Assertions.assertEquals(complications.size(), complicationList.size());
+
+        //then
+        complicationList = complicationService.getComplications();
+        Assertions.assertFalse(Constants.COMPLICATIONS.isEmpty());
     }
 
 }

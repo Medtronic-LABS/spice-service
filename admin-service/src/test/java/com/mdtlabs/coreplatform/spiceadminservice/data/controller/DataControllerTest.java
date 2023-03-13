@@ -427,4 +427,11 @@ public class DataControllerTest {
         assertNotNull(actualSubCounties);
         assertEquals(HttpStatus.OK, actualSubCounties.getStatusCode());
     }
+
+    @Test
+    void healthCheck() {
+        //then
+        SuccessResponse<Boolean> result = dataController.healthCheck();
+        assertEquals(HttpStatus.OK, result.getStatusCode());
+    }
 }

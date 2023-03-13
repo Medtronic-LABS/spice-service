@@ -1,11 +1,45 @@
 package com.mdtlabs.coreplatform.spiceservice.medicalreview.service;
 
-import java.util.ArrayList;
-import java.util.Date;
-import java.util.List;
-import java.util.Map;
-import java.util.Set;
-
+import com.mdtlabs.coreplatform.common.Constants;
+import com.mdtlabs.coreplatform.common.exception.BadRequestException;
+import com.mdtlabs.coreplatform.common.exception.DataNotAcceptableException;
+import com.mdtlabs.coreplatform.common.model.dto.spice.ContinuousMedicalReviewDTO;
+import com.mdtlabs.coreplatform.common.model.dto.spice.MedicalReviewDTO;
+import com.mdtlabs.coreplatform.common.model.dto.spice.MedicalReviewResponseDTO;
+import com.mdtlabs.coreplatform.common.model.dto.spice.RedRiskDTO;
+import com.mdtlabs.coreplatform.common.model.dto.spice.RequestDTO;
+import com.mdtlabs.coreplatform.common.model.entity.spice.Complaints;
+import com.mdtlabs.coreplatform.common.model.entity.spice.PatientComorbidity;
+import com.mdtlabs.coreplatform.common.model.entity.spice.PatientComplication;
+import com.mdtlabs.coreplatform.common.model.entity.spice.PatientCurrentMedication;
+import com.mdtlabs.coreplatform.common.model.entity.spice.PatientDiagnosis;
+import com.mdtlabs.coreplatform.common.model.entity.spice.PatientLabTest;
+import com.mdtlabs.coreplatform.common.model.entity.spice.PatientLifestyle;
+import com.mdtlabs.coreplatform.common.model.entity.spice.PatientMedicalReview;
+import com.mdtlabs.coreplatform.common.model.entity.spice.PatientTracker;
+import com.mdtlabs.coreplatform.common.model.entity.spice.PatientTreatmentPlan;
+import com.mdtlabs.coreplatform.common.model.entity.spice.PatientVisit;
+import com.mdtlabs.coreplatform.common.model.entity.spice.PhysicalExamination;
+import com.mdtlabs.coreplatform.common.model.entity.spice.RedRiskNotification;
+import com.mdtlabs.coreplatform.spiceservice.common.RedRiskService;
+import com.mdtlabs.coreplatform.spiceservice.common.mapper.PatientMedicalReviewMapper;
+import com.mdtlabs.coreplatform.spiceservice.common.repository.PatientComorbidityRepository;
+import com.mdtlabs.coreplatform.spiceservice.common.repository.PatientComplicationRepository;
+import com.mdtlabs.coreplatform.spiceservice.common.repository.PatientCurrentMedicationRepository;
+import com.mdtlabs.coreplatform.spiceservice.common.repository.PatientDiagnosisRepository;
+import com.mdtlabs.coreplatform.spiceservice.common.repository.PatientLifestyleRepository;
+import com.mdtlabs.coreplatform.spiceservice.common.repository.RedRiskNotificationRepository;
+import com.mdtlabs.coreplatform.spiceservice.medicalreview.repository.MedicalReviewRepository;
+import com.mdtlabs.coreplatform.spiceservice.medicalreview.service.impl.MedicalReviewServiceImpl;
+import com.mdtlabs.coreplatform.spiceservice.metadata.service.ComplaintsService;
+import com.mdtlabs.coreplatform.spiceservice.metadata.service.PhysicalExaminationService;
+import com.mdtlabs.coreplatform.spiceservice.patientlabtest.service.PatientLabTestService;
+import com.mdtlabs.coreplatform.spiceservice.patientnutritionlifestyle.service.PatientNutritionLifestyleService;
+import com.mdtlabs.coreplatform.spiceservice.patienttracker.service.PatientTrackerService;
+import com.mdtlabs.coreplatform.spiceservice.patienttreatmentplan.service.PatientTreatmentPlanService;
+import com.mdtlabs.coreplatform.spiceservice.patientvisit.service.PatientVisitService;
+import com.mdtlabs.coreplatform.spiceservice.prescription.service.PrescriptionService;
+import com.mdtlabs.coreplatform.spiceservice.util.TestDataProvider;
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
@@ -16,42 +50,15 @@ import org.mockito.junit.jupiter.MockitoExtension;
 import org.mockito.junit.jupiter.MockitoSettings;
 import org.mockito.quality.Strictness;
 
+import java.util.ArrayList;
+import java.util.Date;
+import java.util.List;
+import java.util.Map;
+import java.util.Set;
+
 import static org.mockito.Mockito.atLeastOnce;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
-
-import com.mdtlabs.coreplatform.common.exception.BadRequestException;
-import com.mdtlabs.coreplatform.common.exception.DataNotAcceptableException;
-import com.mdtlabs.coreplatform.common.model.dto.spice.ContinuousMedicalReviewDTO;
-import com.mdtlabs.coreplatform.common.model.dto.spice.MedicalReviewDTO;
-import com.mdtlabs.coreplatform.common.model.dto.spice.MedicalReviewResponseDTO;
-import com.mdtlabs.coreplatform.common.model.dto.spice.RedRiskDTO;
-import com.mdtlabs.coreplatform.common.model.dto.spice.RequestDTO;
-import com.mdtlabs.coreplatform.common.model.entity.spice.PatientComorbidity;
-import com.mdtlabs.coreplatform.common.model.entity.spice.PatientComplication;
-import com.mdtlabs.coreplatform.common.model.entity.spice.PatientCurrentMedication;
-import com.mdtlabs.coreplatform.common.model.entity.spice.PatientDiagnosis;
-import com.mdtlabs.coreplatform.common.model.entity.spice.PatientLifestyle;
-import com.mdtlabs.coreplatform.common.model.entity.spice.PatientMedicalReview;
-import com.mdtlabs.coreplatform.common.model.entity.spice.PatientTracker;
-import com.mdtlabs.coreplatform.common.model.entity.spice.PatientTreatmentPlan;
-import com.mdtlabs.coreplatform.common.model.entity.spice.PatientVisit;
-import com.mdtlabs.coreplatform.spiceservice.common.RedRiskService;
-import com.mdtlabs.coreplatform.spiceservice.common.mapper.PatientMedicalReviewMapper;
-import com.mdtlabs.coreplatform.spiceservice.common.repository.PatientComorbidityRepository;
-import com.mdtlabs.coreplatform.spiceservice.common.repository.PatientComplicationRepository;
-import com.mdtlabs.coreplatform.spiceservice.common.repository.PatientCurrentMedicationRepository;
-import com.mdtlabs.coreplatform.spiceservice.common.repository.PatientDiagnosisRepository;
-import com.mdtlabs.coreplatform.spiceservice.common.repository.PatientLifestyleRepository;
-import com.mdtlabs.coreplatform.spiceservice.medicalreview.repository.MedicalReviewRepository;
-import com.mdtlabs.coreplatform.spiceservice.medicalreview.service.impl.MedicalReviewServiceImpl;
-import com.mdtlabs.coreplatform.spiceservice.patientlabtest.service.PatientLabTestService;
-import com.mdtlabs.coreplatform.spiceservice.patientnutritionlifestyle.service.PatientNutritionLifestyleService;
-import com.mdtlabs.coreplatform.spiceservice.patienttracker.service.PatientTrackerService;
-import com.mdtlabs.coreplatform.spiceservice.patienttreatmentplan.service.PatientTreatmentPlanService;
-import com.mdtlabs.coreplatform.spiceservice.patientvisit.service.PatientVisitService;
-import com.mdtlabs.coreplatform.spiceservice.prescription.service.PrescriptionService;
-import com.mdtlabs.coreplatform.spiceservice.util.TestDataProvider;
 
 /**
  * <p>
@@ -95,6 +102,16 @@ public class MedicalReviewServiceImplTest {
     private PatientVisitService patientVisitService;
     @Mock
     private PatientTreatmentPlanService treatmentPlanService;
+    @Mock
+    private ComplaintsService complaintService;
+    @Mock
+    private PhysicalExaminationService physicalExaminationService;
+    @Mock
+    private PatientComorbidityRepository patientComorbidityRepository;
+    @Mock
+    private PatientComplicationRepository patientComplicationRepository;
+    @Mock
+    private RedRiskNotificationRepository redRiskNotificationRepository;
 
     @Test
     @DisplayName("AddMedicalReviewWithNullCheck Test")
@@ -150,6 +167,7 @@ public class MedicalReviewServiceImplTest {
     void addMedicalReviewWithNull() {
         //given
         PatientTracker patientTracker = TestDataProvider.getPatientTracker();
+        patientTracker.setPatientStatus(Constants.SCREENED);
         MedicalReviewDTO medicalReviewDTO = TestDataProvider.getMedicalReviewDTO();
         medicalReviewDTO.setInitialMedicalReview(TestDataProvider.getInitialMedicalReviewDTO());
         medicalReviewDTO.setContinuousMedicalReview(new ContinuousMedicalReviewDTO());
@@ -167,6 +185,58 @@ public class MedicalReviewServiceImplTest {
         List<PatientLifestyle> lifestyleList = List.of(TestDataProvider.getPatientLifestyle());
         PatientVisit patientVisit = TestDataProvider.getPatientVisit();
         PatientTreatmentPlan treatmentPlan = TestDataProvider.getPatientTreatmentPlan();
+
+        //when
+        when(patientTrackerService.getPatientTrackerById(medicalReviewDTO.getPatientTrackId()))
+                .thenReturn(patientTracker);
+        when(redRiskService.getPatientRiskLevel(patientTracker, patientDiagnosis, new RedRiskDTO(12,
+                "", ""))).thenReturn("");
+        when(medicationRepository.saveAll(currentMedications)).thenReturn(currentMedicationList);
+        when(comorbidityRepository.saveAll(comorbidities)).thenReturn(comorbidityList);
+        when(complicationRepository.saveAll(complications)).thenReturn(complicationList);
+        when(diagnosisRepository.save(patientDiagnosis)).thenReturn(patientDiagnosis);
+        when(lifestyleRepository.saveAll(lifestyles)).thenReturn(lifestyleList);
+        when(patientTrackerService.addOrUpdatePatientTracker(patientTracker)).thenReturn(patientTracker);
+        when(medicalReviewMapper.setMedicalReviewDto(medicalReviewDTO)).thenReturn(medicalReview);
+        when(medicalReviewRepository.save(medicalReview)).thenReturn(medicalReview);
+        when(patientVisitService.getPatientVisit(medicalReviewDTO.getPatientVisitId(),
+                medicalReviewDTO.getTenantId())).thenReturn(patientVisit);
+        when(patientVisitService.updatePatientVisit(patientVisit)).thenReturn(patientVisit);
+        when(treatmentPlanService.getPatientTreatmentPlan(patientTracker.getId())).thenReturn(null);
+        when(patientTrackerService.addOrUpdatePatientTracker(patientTracker)).thenReturn(patientTracker);
+
+        //then
+        medicalReviewService.addMedicalReview(medicalReviewDTO);
+        verify(patientTrackerService, atLeastOnce()).addOrUpdatePatientTracker(patientTracker);
+    }
+
+    @Test
+    @DisplayName("AddMedicalReviewWithNull Test")
+    void testAddMedicalReviewWithNull() {
+        //given
+        Complaints complaints = TestDataProvider.getComplaints();
+        PatientTracker patientTracker = TestDataProvider.getPatientTracker();
+        patientTracker.setRedRiskPatient(Boolean.TRUE);
+        MedicalReviewDTO medicalReviewDTO = TestDataProvider.getMedicalReviewDTO();
+        medicalReviewDTO.setInitialMedicalReview(TestDataProvider.getInitialMedicalReviewDTO());
+        medicalReviewDTO.setContinuousMedicalReview(TestDataProvider.getContinuousMedicalReviewDTO());
+        PatientMedicalReview medicalReview = TestDataProvider.getPatientMedicalReview();
+        PatientDiagnosis patientDiagnosis = TestDataProvider.getPatientDiagnosis();
+        Set<PatientCurrentMedication> currentMedications = Set.of(TestDataProvider.getPatientCurrentMedication());
+        List<PatientCurrentMedication> currentMedicationList = List.of(TestDataProvider.getPatientCurrentMedication());
+        PatientComorbidity comorbidity = TestDataProvider.getPatientComorbidity();
+        Set<PatientComorbidity> comorbidities = Set.of(comorbidity);
+        List<PatientComorbidity> comorbidityList = List.of(comorbidity);
+        PatientComplication patientComplication = TestDataProvider.getPatientComplication();
+        Set<PatientComplication> complications = Set.of(patientComplication);
+        List<PatientComplication> complicationList = List.of(patientComplication);
+        Set<PatientLifestyle> lifestyles = Set.of(TestDataProvider.getPatientLifestyle());
+        List<PatientLifestyle> lifestyleList = List.of(TestDataProvider.getPatientLifestyle());
+        PatientVisit patientVisit = TestDataProvider.getPatientVisit();
+        PatientTreatmentPlan treatmentPlan = TestDataProvider.getPatientTreatmentPlan();
+        PhysicalExamination physicalExamination = TestDataProvider.getPhysicalExamination();
+        List<RedRiskNotification> redRiskNotification = List.of(TestDataProvider.getRedRiskNotification());
+
         //when
         when(patientTrackerService.getPatientTrackerById(medicalReviewDTO.getPatientTrackId()))
                 .thenReturn(patientTracker);
@@ -185,6 +255,17 @@ public class MedicalReviewServiceImplTest {
         when(patientVisitService.updatePatientVisit(patientVisit)).thenReturn(patientVisit);
         when(treatmentPlanService.getPatientTreatmentPlan(patientTracker.getId())).thenReturn(treatmentPlan);
         when(patientTrackerService.addOrUpdatePatientTracker(patientTracker)).thenReturn(patientTracker);
+        when(complaintService.getComplaintsByIds(medicalReviewDTO.getContinuousMedicalReview().getComplaints()))
+                .thenReturn(Set.of(complaints));
+        when(physicalExaminationService.getPhysicalExaminationByIds(medicalReviewDTO.getContinuousMedicalReview()
+                .getPhysicalExams())).thenReturn(Set.of(physicalExamination));
+        when(patientComorbidityRepository.saveAll(comorbidities)).thenReturn(comorbidityList);
+        when(patientComplicationRepository.saveAll(complications)).thenReturn(complicationList);
+        when(redRiskNotificationRepository
+                .findByPatientTrackIdAndIsDeletedFalseAndStatusIgnoreCase(patientTracker.getId(), Constants.NEW))
+                .thenReturn(redRiskNotification);
+        when(redRiskNotificationRepository.saveAll(redRiskNotification)).thenReturn(redRiskNotification);
+
         //then
         medicalReviewService.addMedicalReview(medicalReviewDTO);
         verify(patientTrackerService, atLeastOnce()).addOrUpdatePatientTracker(patientTracker);
@@ -250,5 +331,44 @@ public class MedicalReviewServiceImplTest {
         //then
         responseDTO = medicalReviewService.getMedicalReviewSummaryHistory(requestDTO);
 
+    }
+
+    @Test
+    void testGetMedicalReviewSummaryHistory() {
+        //given
+        TestDataProvider.init();
+        RequestDTO requestDTO = TestDataProvider.getRequestDto();
+        requestDTO.setLatestRequired(Constants.BOOLEAN_TRUE);
+        requestDTO.setMedicalReviewSummary(Constants.BOOLEAN_TRUE);
+        requestDTO.setDetailedSummaryRequired(Constants.BOOLEAN_FALSE);
+        PhysicalExamination physicalExamination = TestDataProvider.getPhysicalExamination();
+        physicalExamination.setName(Constants.NAME);
+        Complaints complaints = TestDataProvider.getComplaints();
+        complaints.setName(Constants.NAME);
+        List<PatientVisit> patientVisits = List.of(TestDataProvider.getPatientVisit());
+        PatientMedicalReview patientMedicalReview = TestDataProvider.getPatientMedicalReview();
+        patientMedicalReview.setPhysicalExams(Set.of(physicalExamination));
+        patientMedicalReview.setComplaints(Set.of(complaints));
+        List<PatientMedicalReview> patientMedicalReviews = List.of(patientMedicalReview);
+        List<PatientLabTest> patientLabTests  = List.of(TestDataProvider.getPatientLabTest());
+        Map<String, Map<Long, String>> cultureMap = Map.of(Constants.CULTURE_VALUE_PHYSICAL_EXAMINATION,
+                Map.of(1L, Constants.CULTURE_VALUE), Constants.CULTURE_VALUE_COMPLIANTS,
+                Map.of(1L, Constants.CULTURE_VALUE));
+        Constants.CULTURE_VALUES_MAP.put(1l, cultureMap);
+
+        //when
+        TestDataProvider.getStaticMock();
+        when(patientVisitService.getPatientVisitDates(1l,null,
+                Constants.BOOLEAN_TRUE, null)).thenReturn(patientVisits);
+        when(medicalReviewRepository.getPatientMedicalReview(
+                requestDTO.getPatientTrackId(), requestDTO.getPatientVisitId())).thenReturn(patientMedicalReviews);
+        when(medicalReviewRepository.getPatientMedicalReview(
+                requestDTO.getPatientTrackId(), requestDTO.getPatientVisitId())).thenReturn(patientMedicalReviews);
+        when(patientLabTestService.getPatientLabTest(requestDTO.getPatientTrackId(), requestDTO.getPatientVisitId()))
+                .thenReturn(patientLabTests);
+
+        //then
+        MedicalReviewResponseDTO responseDTO = medicalReviewService.getMedicalReviewSummaryHistory(requestDTO);
+        TestDataProvider.cleanUp();
     }
 }
