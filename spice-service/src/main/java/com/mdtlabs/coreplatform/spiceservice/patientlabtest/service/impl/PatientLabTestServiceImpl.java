@@ -440,8 +440,8 @@ public class PatientLabTestServiceImpl implements PatientLabTestService {
     private List<PatientLabTestResult> constructPatientLabTestResults(PatientLabTestResultRequestDTO requestData,
             PatientLabTest patientLabTest) {
         List<PatientLabTestResult> results = new ArrayList<>();
-        PatientLabTestResult patientLabTestResult = new PatientLabTestResult();
         for (PatientLabTestResultDTO result : requestData.getPatientLabTestResults()) {
+            PatientLabTestResult patientLabTestResult = new PatientLabTestResult();
             patientLabTestResult = patientLabTestMapper.setPatientLabTestResult(
                     requestData, patientLabTest, result, patientLabTestResult);
             if (!Objects.isNull(result.getIsAbnormal()) && Boolean.TRUE.equals(result.getIsAbnormal())) {

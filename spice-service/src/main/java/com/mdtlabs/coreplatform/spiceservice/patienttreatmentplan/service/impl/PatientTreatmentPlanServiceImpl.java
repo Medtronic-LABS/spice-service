@@ -317,6 +317,7 @@ public class PatientTreatmentPlanServiceImpl implements PatientTreatmentPlanServ
         Logger.logDebug("In PatientTreatmentPlanServiceImpl, update patient treatment plan data");
         PatientTreatmentPlan response;
         if (Objects.isNull(patientTreatmentPlan.getId())) {
+            patientTreatmentPlan.setLatest(Constants.BOOLEAN_TRUE);
             response = patientTreatmentPlanRepository.save(patientTreatmentPlan);
         } else {
             PatientTreatmentPlan existPatientTreatmentPlan = patientTreatmentPlanRepository

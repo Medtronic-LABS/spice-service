@@ -387,27 +387,28 @@ public class StaticDataServiceImpl implements StaticDataService {
 		Map<String, String> screening = new HashMap<>();
 		if (!Objects.isNull(regionCustomizations) && !regionCustomizations.isEmpty()) {
 		    for (RegionCustomization customization : regionCustomizations) {
-		        if (!unselectedWorkflowNames.isEmpty()
-	                && customization.getCategory().equals(Constants.INPUT_FORM)) {
-		            try {
-		                JSONObject json = new JSONObject(customization.getFormInput().toString());
-		                JSONArray formLayoutArray = json.optJSONArray(Constants.FORM_LAYOUT);
-		                JSONArray updatedFormLayoutArray = new JSONArray();
-		                for (int i = 0; i < formLayoutArray.length(); i++) {        // List<Map<String,>>
-
-		                    JSONObject explrObject = formLayoutArray.getJSONObject(i);
-                            if (!(unselectedWorkflowNames.contains(explrObject.optString(Constants.ID, Constants.EMPTY))
-                                || unselectedWorkflowNames
-                                .contains(explrObject.optString(Constants.FAMILY, Constants.EMPTY)))) {
-                                updatedFormLayoutArray.put(explrObject);
-		                    }
-		                }
-		                json.put(Constants.FORM_LAYOUT, updatedFormLayoutArray);
-		                customization.setFormInput(json.toString());
-		            } catch (Exception e) {
-		            	Logger.logError(" Error while contruct JSON object : " + e.getMessage());
-		            	throw new Validation(1001);
-		            }
+		        if (customization.getCategory().equals(Constants.INPUT_FORM)) {
+                    if  (!unselectedWorkflowNames.isEmpty()) {
+                        try {
+                            JSONObject json = new JSONObject(customization.getFormInput().toString());
+                            JSONArray formLayoutArray = json.optJSONArray(Constants.FORM_LAYOUT);
+                            JSONArray updatedFormLayoutArray = new JSONArray();
+                            for (int i = 0; i < formLayoutArray.length(); i++) {        // List<Map<String,>>
+    
+                                JSONObject explrObject = formLayoutArray.getJSONObject(i);
+                                if (!(unselectedWorkflowNames.contains(explrObject.optString(Constants.ID, Constants.EMPTY))
+                                    || unselectedWorkflowNames
+                                    .contains(explrObject.optString(Constants.FAMILY, Constants.EMPTY)))) {
+                                    updatedFormLayoutArray.put(explrObject);
+                                }
+                            }
+                            json.put(Constants.FORM_LAYOUT, updatedFormLayoutArray);
+                            customization.setFormInput(json.toString());
+                        } catch (Exception e) {
+                            Logger.logError(" Error while contruct JSON object : " + e.getMessage());
+                            throw new Validation(1001);
+                        }
+                    }
 		        } else if (accountConsentFormTypes.keySet().contains(customization.getType()))  {
                     customization.setFormInput(
                             accountConsentFormTypes.get(customization.getType())

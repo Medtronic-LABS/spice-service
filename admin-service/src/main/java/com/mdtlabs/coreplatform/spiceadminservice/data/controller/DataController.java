@@ -377,4 +377,10 @@ public class DataController {
         return new SuccessResponse(SuccessCode.GET_COUNTRY, subCounties,
                 subCounties.size(), HttpStatus.OK);
     }
+
+    @GetMapping("/health-check")
+	public SuccessResponse<Boolean> healthCheck() {
+		return new SuccessResponse(SuccessCode.HEALTH_CHEACK, 
+				Boolean.TRUE, HttpStatus.OK);
+	}
 }
