@@ -1,5 +1,6 @@
 package com.mdtlabs.coreplatform.spiceservice.assessment.service.impl;
 
+import java.text.SimpleDateFormat;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Date;
@@ -561,7 +562,8 @@ public class AssessmentServiceImpl implements AssessmentService {
             bpLog.getPatientTrackId(), Constants.BOOLEAN_FALSE);
 
         bpLog.setType(Constants.ASSESSMENT);
-        if (!Objects.isNull(bpLog.getBpTakenOn()) && (Constants.ZERO >= bpLog.getBpTakenOn().compareTo(new Date()))) {
+        SimpleDateFormat formatter = new SimpleDateFormat(Constants.DATE_FORMAT_YYYY_MM_DD);
+        if (!Objects.isNull(bpLog.getBpTakenOn()) && (Constants.ZERO > formatter.format(bpLog.getBpTakenOn()).compareTo(formatter.format(new Date())))) {
             bpLog.setOldRecord(Constants.BOOLEAN_TRUE);
         }
         if (!Objects.isNull(existingBpLog) && !Objects.isNull(existingBpLog.getBpTakenOn())
@@ -657,8 +659,9 @@ public class AssessmentServiceImpl implements AssessmentService {
             glucoseLog.getPatientTrackId(), Constants.BOOLEAN_FALSE);
 
         glucoseLog.setType(Constants.ASSESSMENT);
+        SimpleDateFormat formatter = new SimpleDateFormat(Constants.DATE_FORMAT_YYYY_MM_DD);
         if (!Objects.isNull(glucoseLog.getBgTakenOn())
-            && (Constants.ZERO >= glucoseLog.getBgTakenOn().compareTo(new Date()))) {
+            && (Constants.ZERO > formatter.format(glucoseLog.getBgTakenOn()).compareTo(formatter.format(new Date())))) {
             glucoseLog.setOldRecord(Constants.BOOLEAN_TRUE);
         }
         if (!Objects.isNull(existingGlucoseLog) && !Objects.isNull(glucoseLog.getBgTakenOn())
