@@ -588,7 +588,7 @@ public class PatientServiceImpl extends GenericServiceImpl<Patient> implements P
         }
         addMentalHealthDetails(patientTrackerDto);
         patientTrackerDto.setId(patientTracker.getId());
-        if (requestData.isAssessmentDataRequired()) {
+        if (requestData.isAssessmentRequired()) {
             addAssessmentDetails(requestData, patientTracker, patientTrackerDto);
         }
         if (requestData.isPrescriberRequired()) {

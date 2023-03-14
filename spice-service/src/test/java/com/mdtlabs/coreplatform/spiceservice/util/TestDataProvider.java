@@ -434,7 +434,7 @@ public class TestDataProvider {
     public static PatientGetRequestDTO getPatientGetRequestDTO() {
         PatientGetRequestDTO requestDTO = new PatientGetRequestDTO();
         requestDTO.setId(1l);
-        requestDTO.setAssessmentDataRequired(true);
+        requestDTO.setAssessmentRequired(true);
         requestDTO.setRedRiskPatient(true);
         requestDTO.setPregnant(false);
         return requestDTO;
