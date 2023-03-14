@@ -232,16 +232,18 @@ public class ScreeningLogServiceImpl implements ScreeningLogService {
     /**
      * {@inheritDoc}
      */
-	public BpLog createBpLog(ScreeningLogDTO screeningLogDto, PatientTracker patientTracker) {
-		Logger.logInfo("Creating BP log information");
-		BpLog bpLog = screeningLogDto.getBpLog();
-		modelMapper.getConfiguration().setMatchingStrategy(MatchingStrategies.STRICT);
-		modelMapper.map(screeningLogDto.getBioMetrics(), bpLog);
-		bpLog.setType(Constants.SCREENING);
-		bpLog.setPatientTrackId(patientTracker.getId());
-		bpLog.setLatest(Constants.BOOLEAN_TRUE);
-		return bpLog;
-	}
+    public BpLog createBpLog(ScreeningLogDTO screeningLogDto, PatientTracker patientTracker) {
+        Logger.logInfo("Creating BP log information");
+        BpLog bpLog = screeningLogDto.getBpLog();
+        modelMapper.getConfiguration().setMatchingStrategy(MatchingStrategies.STRICT);
+        modelMapper.map(screeningLogDto.getBioMetrics(), bpLog);
+        bpLog.setType(Constants.SCREENING);
+        bpLog.setCvdRiskScore(screeningLogDto.getCvdRiskScore());
+        bpLog.setCvdRiskLevel(screeningLogDto.getCvdRiskLevel());
+        bpLog.setPatientTrackId(patientTracker.getId());
+        bpLog.setLatest(Constants.BOOLEAN_TRUE);
+        return bpLog;
+    }
 
     /**
      * {@inheritDoc}

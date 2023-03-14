@@ -184,7 +184,8 @@ public class LabTestResultRangesServiceImpl implements LabTestResultRangesServic
             if (Objects.isNull(labTestResultRangeDto.getId()) || Constants.ZERO == labTestResultRangeDto.getId()) {
                 labTestResultRange = modelMapper.map(labTestResultRangeDto, LabTestResultRange.class);
                 labTestResultRange.setLabTestResultId(labTestResultRangeRequestDto.getLabTestResultId());
-                labTestResultRange.setLabTestId( labTestResult.get(0).getLabTestId());
+                labTestResultRange.setLabTestId(labTestResult.get(0).getLabTestId());
+                labTestResultRange.setTenantId(labTestResultRangeRequestDto.getTenantId());
                 labTestResultRangesToUpdate.add(labTestResultRange);
             } else {
                 LabTestResultRange existingLabTestResultRangeEntity = existingLabTestResultRanges.stream().filter(
@@ -193,6 +194,7 @@ public class LabTestResultRangesServiceImpl implements LabTestResultRangesServic
                 modelMapper.map(labTestResultRangeDto, existingLabTestResultRangeEntity);
                 existingLabTestResultRangeEntity.setLabTestId(labTestResult.get(0).getLabTestId());
                 existingLabTestResultRangeEntity.setLabTestResultId(labTestResultRangeRequestDto.getLabTestResultId());
+                existingLabTestResultRangeEntity.setTenantId(labTestResultRangeRequestDto.getTenantId());
                 labTestResultRangesToUpdate.add(existingLabTestResultRangeEntity);
             }
         }
@@ -206,6 +208,7 @@ public class LabTestResultRangesServiceImpl implements LabTestResultRangesServic
         if(!labTestResultRange.isEmpty()) {
             LabTestResultRange resultRange = labTestResultRange.get();
             resultRange.setDeleted(true);
+            resultRange.setActive(false);
             labTestResultRangesRepository.save(resultRange);
         }
         return true;
