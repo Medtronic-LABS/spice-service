@@ -1,8 +1,6 @@
 package com.mdtlabs.coreplatform.spiceadminservice.accountworkflow.controller;
 
-import java.util.Collections;
 import java.util.List;
-import java.util.Map;
 import java.util.stream.Stream;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
@@ -25,7 +23,6 @@ import com.mdtlabs.coreplatform.common.Constants;
 import com.mdtlabs.coreplatform.common.model.dto.spice.AccountDetailsWorkflowDTO;
 import com.mdtlabs.coreplatform.common.model.dto.spice.CommonRequestDTO;
 import com.mdtlabs.coreplatform.common.model.dto.spice.ResponseListDTO;
-import com.mdtlabs.coreplatform.common.model.dto.spice.AccountWorkflowDTO;
 import com.mdtlabs.coreplatform.common.model.dto.spice.SearchRequestDTO;
 import com.mdtlabs.coreplatform.common.model.entity.spice.AccountWorkflow;
 import com.mdtlabs.coreplatform.spiceadminservice.accountworkflow.service.AccountWorkflowService;
@@ -155,7 +152,7 @@ public class AccountWorkflowControllerTest {
         SearchRequestDTO searchRequestDTO = TestDataProvider.getSearchRequestDto(searchTerm, skip, limit);
 
         //when
-        when(accountWorkflowService.getAccountWorkflows(searchRequestDTO)).thenReturn(new ResponseListDTO());
+        when(accountWorkflowService.getAccountWorkflows(searchRequestDTO)).thenReturn(new ResponseListDTO(null, Constants.LONG_ZERO));
 
         //then
         SuccessResponse<AccountWorkflow> actualAccountWorkflows = accountWorkflowController

@@ -39,16 +39,13 @@ import com.mdtlabs.coreplatform.common.exception.BadRequestException;
 import com.mdtlabs.coreplatform.common.exception.DataConflictException;
 import com.mdtlabs.coreplatform.common.exception.DataNotFoundException;
 import com.mdtlabs.coreplatform.common.model.dto.UserDTO;
-import com.mdtlabs.coreplatform.common.model.dto.spice.AccountListDTO;
 import com.mdtlabs.coreplatform.common.model.dto.spice.CommonRequestDTO;
 import com.mdtlabs.coreplatform.common.model.dto.spice.CountryListDTO;
 import com.mdtlabs.coreplatform.common.model.dto.spice.CountryOrganizationDTO;
 import com.mdtlabs.coreplatform.common.model.dto.spice.OrganizationDTO;
 import com.mdtlabs.coreplatform.common.model.dto.spice.RequestDTO;
-import com.mdtlabs.coreplatform.common.model.dto.spice.ResponseListDTO;
 import com.mdtlabs.coreplatform.common.model.dto.spice.UserDetailsDTO;
 import com.mdtlabs.coreplatform.common.model.dto.spice.UserOrganizationDTO;
-import com.mdtlabs.coreplatform.common.model.entity.Account;
 import com.mdtlabs.coreplatform.common.model.entity.BaseEntity;
 import com.mdtlabs.coreplatform.common.model.entity.Country;
 import com.mdtlabs.coreplatform.common.model.entity.County;
@@ -153,7 +150,7 @@ class DataServiceTest {
         subcounty.setCountryId(TestConstants.ONE);
         subcounty.setCountyId(TestConstants.ONE);
         Subcounty emptySubcounty = new Subcounty();
-        Subcounty newSubcounty = new Subcounty();
+        Subcounty newSubcounty = TestDataProvider.getSubCounty();
         newSubcounty.setId(TestConstants.TWO);
         newSubcounty.setCountyId(TestConstants.TWO);
         newSubcounty.setCountryId(TestConstants.TWO);
@@ -207,6 +204,7 @@ class DataServiceTest {
 
         when(countyRepository.findByIdAndIsDeleted(Constants.THREE, Boolean.FALSE)).thenReturn(secondCounty);
         when(countyRepository.findByCountryIdAndName(secondCounty.getCountryId(), secondCounty.getName())).thenReturn(countyDetails);
+
         //then
         assertThrows(DataConflictException.class, () -> dataService.createCountry(country));
         assertThrows(DataConflictException.class, () -> dataService.addCounty(county));
@@ -256,7 +254,6 @@ class DataServiceTest {
         when(subCountyRepository.findByIdAndIsDeleted(TestConstants.ONE, Boolean.FALSE)).thenReturn(null);
         when(countryRepository.findByTenantIdAndIsDeletedFalseAndIsActive(TestConstants.ONE, Boolean.FALSE))
                 .thenReturn(null);;
-
 
         //then
         assertThrows(DataNotFoundException.class, () -> dataService.updateCountry(country));

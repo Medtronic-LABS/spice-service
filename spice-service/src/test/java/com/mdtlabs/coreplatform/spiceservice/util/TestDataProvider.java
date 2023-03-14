@@ -263,6 +263,7 @@ public class TestDataProvider {
 
     public static GlucoseLog getGlucoseLog() {
         GlucoseLog glucoseLog = new GlucoseLog();
+        glucoseLog.setId(1l);
         glucoseLog.setTenantId(4l);
         glucoseLog.setGlucoseLogId(1l);
         glucoseLog.setPatientTrackId(1l);
@@ -420,7 +421,7 @@ public class TestDataProvider {
         pregnancyRequestDTO.setId(1l);
         pregnancyRequestDTO.setPatientTrackId(1l);
         pregnancyRequestDTO.setTenantId(4l);
-        pregnancyRequestDTO.setTemperature(33.3);
+        pregnancyRequestDTO.setTemperature(33.3d);
         pregnancyRequestDTO.setUnitMeasurement(UnitConstants.METRIC);
         pregnancyRequestDTO.setIsOnTreatment(true);
         pregnancyRequestDTO.setPregnancyFetusesNumber(5);
@@ -709,6 +710,7 @@ public class TestDataProvider {
 
     public static PatientTracker getPatientTracker() {
         PatientTracker patientTracker = new PatientTracker();
+        patientTracker.setProgramId(1l);
         patientTracker.setPatientId(1l);
         patientTracker.setAvgSystolic(80);
         patientTracker.setAvgDiastolic(50);

@@ -44,7 +44,6 @@ import com.mdtlabs.coreplatform.common.model.dto.spice.LabTestResultDTO;
 import com.mdtlabs.coreplatform.common.model.dto.spice.LabTestResultRangeDTO;
 import com.mdtlabs.coreplatform.common.model.dto.spice.RequestDTO;
 import com.mdtlabs.coreplatform.common.model.dto.spice.ResponseListDTO;
-import com.mdtlabs.coreplatform.common.model.entity.BaseEntity;
 import com.mdtlabs.coreplatform.common.model.entity.spice.LabTest;
 import com.mdtlabs.coreplatform.common.model.entity.spice.LabTestResult;
 import com.mdtlabs.coreplatform.spiceadminservice.labtest.repository.LabTestRepository;
@@ -128,8 +127,8 @@ public class LabTestServiceTest {
         when(labTestRepository.getAllLabTests("a", requestDTO.getCountryId(),
                 requestDTO.getTenantId(), null)).thenReturn(Page.empty());
         when(modelMapper.map(labTests.stream().toList(), new TypeToken<List<LabTestDTO>>() {
-        }.getType()))
-                .thenReturn(labTestDTOs);
+        }.getType())).thenReturn(labTestDTOs);
+
         //then
         ResponseListDTO actualResponse = labTestService.getAllLabTests(requestDTO);
         ResponseListDTO actualResponseEmpty = labTestService.getAllLabTests(requestDTOEmptyList);

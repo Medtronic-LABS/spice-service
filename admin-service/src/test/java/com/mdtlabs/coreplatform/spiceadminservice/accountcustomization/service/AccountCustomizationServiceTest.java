@@ -1,6 +1,5 @@
 package com.mdtlabs.coreplatform.spiceadminservice.accountcustomization.service;
 
-import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
@@ -27,7 +26,6 @@ import com.mdtlabs.coreplatform.common.exception.BadRequestException;
 import com.mdtlabs.coreplatform.common.exception.DataNotAcceptableException;
 import com.mdtlabs.coreplatform.common.exception.DataNotFoundException;
 import com.mdtlabs.coreplatform.common.model.dto.spice.CommonRequestDTO;
-import com.mdtlabs.coreplatform.common.exception.Validation;
 import com.mdtlabs.coreplatform.common.model.dto.spice.CustomizationRequestDTO;
 import com.mdtlabs.coreplatform.common.model.entity.Organization;
 import com.mdtlabs.coreplatform.common.model.entity.spice.AccountCustomization;
@@ -130,7 +128,8 @@ public class AccountCustomizationServiceTest {
     public void testRemoveCustomization() {
         //given
         CommonRequestDTO commonRequestDTO = TestDataProvider.getCommonRequestDTO(TestConstants.ONE, TestConstants.ONE);
-        Map<String, Object> requestData = Map.of(Constants.ID, TestConstants.ONE, Constants.TENANT_PARAMETER_NAME, TestConstants.ONE);
+        Map<String, Object> requestData = Map.of(Constants.ID, TestConstants.ONE, Constants.TENANT_PARAMETER_NAME,
+                TestConstants.ONE);
         AccountCustomization accountCustomization = TestDataProvider.getAccountCustomization();
         Organization organization = TestDataProvider.getOrganization();
         organization.setId(TestConstants.ONE);
@@ -194,7 +193,8 @@ public class AccountCustomizationServiceTest {
         CommonRequestDTO commonRequestDTO = TestDataProvider.getCommonRequestDTO(TestConstants.ONE, TestConstants.ONE);
         CustomizationRequestDTO customizationRequestDTO = TestDataProvider.getCustomizationRequestDTO();
         customizationRequestDTO.setClinicalWorkflowId(TestConstants.TWO);
-        Map<String, Object> requestData = Map.of(Constants.ID, TestConstants.ONE, Constants.TENANT_PARAMETER_NAME, TestConstants.ONE);
+        Map<String, Object> requestData = Map.of(Constants.ID, TestConstants.ONE, Constants.TENANT_PARAMETER_NAME,
+                TestConstants.ONE);
         AccountCustomization accountCustomization = TestDataProvider.getAccountCustomization();
         Organization organization = TestDataProvider.getOrganization();
         organization.setId(TestConstants.ONE);

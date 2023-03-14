@@ -136,7 +136,7 @@ public class SiteServiceImpl implements SiteService {
      * {@inheritDoc}
      */
     public ResponseListDTO getSites(RequestDTO requestDto) {
-        String searchTerm = requestDto.getSearchTerm();;
+        String searchTerm = requestDto.getSearchTerm();
         Pageable pageable = null;
         ResponseListDTO response = new ResponseListDTO();
         if (!CommonUtil.isValidSearchData(searchTerm, Constants.SEARCH_TERM)) {

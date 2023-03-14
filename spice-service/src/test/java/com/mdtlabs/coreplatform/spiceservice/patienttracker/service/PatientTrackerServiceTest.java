@@ -258,24 +258,18 @@ class PatientTrackerServiceTest {
 
         // when
         when(patientTrackerRepository.getPatientsListWithPagination(
-                filterMap.get(Constants.MEDICAL_REVIEW_START_DATE),
-                filterMap.get(Constants.MEDICAL_REVIEW_END_DATE),
-                filterMap.get(Constants.ASSESSMENT_START_DATE),
-                filterMap.get(Constants.ASSESSMENT_END_DATE),
-                (!filterMap.isEmpty() ? patientRequestDTO.getPatientFilter().getIsRedRiskPatient()
+                filterMap.get(Constants.MEDICAL_REVIEW_START_DATE), filterMap.get(Constants.MEDICAL_REVIEW_END_DATE),
+                filterMap.get(Constants.ASSESSMENT_START_DATE), filterMap.get(Constants.ASSESSMENT_END_DATE),
+                filterMap.get(Constants.MEDICATION_PRESCRIBED_START_DATE), filterMap.get(Constants.MEDICATION_PRESCRIBED_END_DATE),
+                filterMap.get(Constants.LABTEST_REFERRED_START_DATE), filterMap.get(Constants.LABTEST_REFERRED_END_DATE),
+                (!filterMap.isEmpty() ? patientRequestDTO.getPatientFilter().getIsRedRiskPatient() : null),
+                (!filterMap.isEmpty() && !Objects.isNull(patientRequestDTO.getPatientFilter().getCvdRiskLevel())
+                        ? Constants.CVD_RISK.get(patientRequestDTO.getPatientFilter().getCvdRiskLevel())
                         : null),
-                (!filterMap.isEmpty() && !Objects
-                        .isNull(patientRequestDTO.getPatientFilter().getCvdRiskLevel())
-                        ? Constants.CVD_RISK.get(patientRequestDTO
-                        .getPatientFilter().getCvdRiskLevel())
-                        : null),
-                (!filterMap.isEmpty() ? patientRequestDTO.getPatientFilter().getScreeningReferral()
-                        : null),
+                (!filterMap.isEmpty() ? patientRequestDTO.getPatientFilter().getScreeningReferral() : null),
                 patientRequestDTO.getIsLabtestReferred(), patientRequestDTO.getIsMedicationPrescribed(),
-                filterMap.get(Constants.PATIENT_STATUS_NOT_SCREENED),
-                filterMap.get(Constants.PATIENT_STATUS_ENROLLED),
-                filterMap.get(Constants.PATIENT_STATUS_NOT_ENROLLED), patientRequestDTO.getTenantId(),
-                pageable))
+                filterMap.get(Constants.PATIENT_STATUS_NOT_SCREENED), filterMap.get(Constants.PATIENT_STATUS_ENROLLED),
+                filterMap.get(Constants.PATIENT_STATUS_NOT_ENROLLED),4L, pageable))
                 .thenReturn(patientTrackerPage);
         when(modelMapper.getConfiguration()).thenReturn(new InheritingConfiguration());
         when(modelMapper.map(patientTrackerPage.stream().toList(), new TypeToken<List<MyPatientListDTO>>() {
@@ -304,24 +298,18 @@ class PatientTrackerServiceTest {
         filterMap.put(Constants.PATIENT_STATUS_NOT_SCREENED, Constants.SCREENED);
         // when
         when(patientTrackerRepository.getPatientsListWithPagination(
-                filterMap.get(Constants.MEDICAL_REVIEW_START_DATE),
-                filterMap.get(Constants.MEDICAL_REVIEW_END_DATE),
-                filterMap.get(Constants.ASSESSMENT_START_DATE),
-                filterMap.get(Constants.ASSESSMENT_END_DATE),
-                (!filterMap.isEmpty() ? patientRequestDTO.getPatientFilter().getIsRedRiskPatient()
+                filterMap.get(Constants.MEDICAL_REVIEW_START_DATE), filterMap.get(Constants.MEDICAL_REVIEW_END_DATE),
+                filterMap.get(Constants.ASSESSMENT_START_DATE), filterMap.get(Constants.ASSESSMENT_END_DATE),
+                filterMap.get(Constants.MEDICATION_PRESCRIBED_START_DATE), filterMap.get(Constants.MEDICATION_PRESCRIBED_END_DATE),
+                filterMap.get(Constants.LABTEST_REFERRED_START_DATE), filterMap.get(Constants.LABTEST_REFERRED_END_DATE),
+                (!filterMap.isEmpty() ? patientRequestDTO.getPatientFilter().getIsRedRiskPatient() : null),
+                (!filterMap.isEmpty() && !Objects.isNull(patientRequestDTO.getPatientFilter().getCvdRiskLevel())
+                        ? Constants.CVD_RISK.get(patientRequestDTO.getPatientFilter().getCvdRiskLevel())
                         : null),
-                (!filterMap.isEmpty() && !Objects
-                        .isNull(patientRequestDTO.getPatientFilter().getCvdRiskLevel())
-                        ? Constants.CVD_RISK.get(patientRequestDTO
-                        .getPatientFilter().getCvdRiskLevel())
-                        : null),
-                (!filterMap.isEmpty() ? patientRequestDTO.getPatientFilter().getScreeningReferral()
-                        : null),
+                (!filterMap.isEmpty() ? patientRequestDTO.getPatientFilter().getScreeningReferral() : null),
                 patientRequestDTO.getIsLabtestReferred(), patientRequestDTO.getIsMedicationPrescribed(),
-                filterMap.get(Constants.PATIENT_STATUS_NOT_SCREENED),
-                filterMap.get(Constants.PATIENT_STATUS_ENROLLED),
-                filterMap.get(Constants.PATIENT_STATUS_NOT_ENROLLED), patientRequestDTO.getTenantId(),
-                pageable))
+                filterMap.get(Constants.PATIENT_STATUS_NOT_SCREENED), filterMap.get(Constants.PATIENT_STATUS_ENROLLED),
+                filterMap.get(Constants.PATIENT_STATUS_NOT_ENROLLED),4L, pageable))
                 .thenReturn(patientTrackerPage);
         when(modelMapper.getConfiguration()).thenReturn(new InheritingConfiguration());
         when(modelMapper.map(patientTrackerPage.stream().toList(), new TypeToken<List<MyPatientListDTO>>() {
@@ -362,24 +350,18 @@ class PatientTrackerServiceTest {
 
         // when
         when(patientTrackerRepository.getPatientsListWithPagination(
-                filterMap.get(Constants.MEDICAL_REVIEW_START_DATE),
-                filterMap.get(Constants.MEDICAL_REVIEW_END_DATE),
-                filterMap.get(Constants.ASSESSMENT_START_DATE),
-                filterMap.get(Constants.ASSESSMENT_END_DATE),
-                (!filterMap.isEmpty() ? patientRequestDTO.getPatientFilter().getIsRedRiskPatient()
+                filterMap.get(Constants.MEDICAL_REVIEW_START_DATE), filterMap.get(Constants.MEDICAL_REVIEW_END_DATE),
+                filterMap.get(Constants.ASSESSMENT_START_DATE), filterMap.get(Constants.ASSESSMENT_END_DATE),
+                filterMap.get(Constants.MEDICATION_PRESCRIBED_START_DATE), filterMap.get(Constants.MEDICATION_PRESCRIBED_END_DATE),
+                filterMap.get(Constants.LABTEST_REFERRED_START_DATE), filterMap.get(Constants.LABTEST_REFERRED_END_DATE),
+                (!filterMap.isEmpty() ? patientRequestDTO.getPatientFilter().getIsRedRiskPatient() : null),
+                (!filterMap.isEmpty() && !Objects.isNull(patientRequestDTO.getPatientFilter().getCvdRiskLevel())
+                        ? Constants.CVD_RISK.get(patientRequestDTO.getPatientFilter().getCvdRiskLevel())
                         : null),
-                (!filterMap.isEmpty() && !Objects
-                        .isNull(patientRequestDTO.getPatientFilter().getCvdRiskLevel())
-                        ? Constants.CVD_RISK.get(patientRequestDTO
-                        .getPatientFilter().getCvdRiskLevel())
-                        : null),
-                (!filterMap.isEmpty() ? patientRequestDTO.getPatientFilter().getScreeningReferral()
-                        : null),
+                (!filterMap.isEmpty() ? patientRequestDTO.getPatientFilter().getScreeningReferral() : null),
                 patientRequestDTO.getIsLabtestReferred(), patientRequestDTO.getIsMedicationPrescribed(),
-                filterMap.get(Constants.PATIENT_STATUS_NOT_SCREENED),
-                filterMap.get(Constants.PATIENT_STATUS_ENROLLED),
-                filterMap.get(Constants.PATIENT_STATUS_NOT_ENROLLED), patientRequestDTO.getTenantId(),
-                pageable))
+                filterMap.get(Constants.PATIENT_STATUS_NOT_SCREENED), filterMap.get(Constants.PATIENT_STATUS_ENROLLED),
+                filterMap.get(Constants.PATIENT_STATUS_NOT_ENROLLED),4L, pageable))
                 .thenReturn(patientTrackerPage);
         when(modelMapper.getConfiguration()).thenReturn(new InheritingConfiguration());
         when(modelMapper.map(patientTrackerPage.stream().toList(), new TypeToken<List<MyPatientListDTO>>() {
@@ -427,24 +409,18 @@ class PatientTrackerServiceTest {
 
         // when
         when(patientTrackerRepository.getPatientsListWithPagination(
-                filterMap.get(Constants.MEDICAL_REVIEW_START_DATE),
-                filterMap.get(Constants.MEDICAL_REVIEW_END_DATE),
-                filterMap.get(Constants.ASSESSMENT_START_DATE),
-                filterMap.get(Constants.ASSESSMENT_END_DATE),
-                (!filterMap.isEmpty() ? patientRequestDTO.getPatientFilter().getIsRedRiskPatient()
+                filterMap.get(Constants.MEDICAL_REVIEW_START_DATE), filterMap.get(Constants.MEDICAL_REVIEW_END_DATE),
+                filterMap.get(Constants.ASSESSMENT_START_DATE), filterMap.get(Constants.ASSESSMENT_END_DATE),
+                filterMap.get(Constants.MEDICATION_PRESCRIBED_START_DATE), filterMap.get(Constants.MEDICATION_PRESCRIBED_END_DATE),
+                filterMap.get(Constants.LABTEST_REFERRED_START_DATE), filterMap.get(Constants.LABTEST_REFERRED_END_DATE),
+                (!filterMap.isEmpty() ? patientRequestDTO.getPatientFilter().getIsRedRiskPatient() : null),
+                (!filterMap.isEmpty() && !Objects.isNull(patientRequestDTO.getPatientFilter().getCvdRiskLevel())
+                        ? Constants.CVD_RISK.get(patientRequestDTO.getPatientFilter().getCvdRiskLevel())
                         : null),
-                (!filterMap.isEmpty() && !Objects
-                        .isNull(patientRequestDTO.getPatientFilter().getCvdRiskLevel())
-                        ? Constants.CVD_RISK.get(patientRequestDTO
-                        .getPatientFilter().getCvdRiskLevel())
-                        : null),
-                (!filterMap.isEmpty() ? patientRequestDTO.getPatientFilter().getScreeningReferral()
-                        : null),
+                (!filterMap.isEmpty() ? patientRequestDTO.getPatientFilter().getScreeningReferral() : null),
                 patientRequestDTO.getIsLabtestReferred(), patientRequestDTO.getIsMedicationPrescribed(),
-                filterMap.get(Constants.PATIENT_STATUS_NOT_SCREENED),
-                filterMap.get(Constants.PATIENT_STATUS_ENROLLED),
-                filterMap.get(Constants.PATIENT_STATUS_NOT_ENROLLED), patientRequestDTO.getTenantId(),
-                pageable))
+                filterMap.get(Constants.PATIENT_STATUS_NOT_SCREENED), filterMap.get(Constants.PATIENT_STATUS_ENROLLED),
+                filterMap.get(Constants.PATIENT_STATUS_NOT_ENROLLED),4L, pageable))
                 .thenReturn(patientTrackerPage);
         when(modelMapper.getConfiguration()).thenReturn(new InheritingConfiguration());
         when(modelMapper.map(patientTrackerPage.stream().toList(), new TypeToken<List<MyPatientListDTO>>() {
@@ -486,24 +462,18 @@ class PatientTrackerServiceTest {
 
         // when
         when(patientTrackerRepository.getPatientsListWithPagination(
-                filterMap.get(Constants.MEDICAL_REVIEW_START_DATE),
-                filterMap.get(Constants.MEDICAL_REVIEW_END_DATE),
-                filterMap.get(Constants.ASSESSMENT_START_DATE),
-                filterMap.get(Constants.ASSESSMENT_END_DATE),
-                (!filterMap.isEmpty() ? patientRequestDTO.getPatientFilter().getIsRedRiskPatient()
+                filterMap.get(Constants.MEDICAL_REVIEW_START_DATE), filterMap.get(Constants.MEDICAL_REVIEW_END_DATE),
+                filterMap.get(Constants.ASSESSMENT_START_DATE), filterMap.get(Constants.ASSESSMENT_END_DATE),
+                filterMap.get(Constants.MEDICATION_PRESCRIBED_START_DATE), filterMap.get(Constants.MEDICATION_PRESCRIBED_END_DATE),
+                filterMap.get(Constants.LABTEST_REFERRED_START_DATE), filterMap.get(Constants.LABTEST_REFERRED_END_DATE),
+                (!filterMap.isEmpty() ? patientRequestDTO.getPatientFilter().getIsRedRiskPatient() : null),
+                (!filterMap.isEmpty() && !Objects.isNull(patientRequestDTO.getPatientFilter().getCvdRiskLevel())
+                        ? Constants.CVD_RISK.get(patientRequestDTO.getPatientFilter().getCvdRiskLevel())
                         : null),
-                (!filterMap.isEmpty() && !Objects
-                        .isNull(patientRequestDTO.getPatientFilter().getCvdRiskLevel())
-                        ? Constants.CVD_RISK.get(patientRequestDTO
-                        .getPatientFilter().getCvdRiskLevel())
-                        : null),
-                (!filterMap.isEmpty() ? patientRequestDTO.getPatientFilter().getScreeningReferral()
-                        : null),
+                (!filterMap.isEmpty() ? patientRequestDTO.getPatientFilter().getScreeningReferral() : null),
                 patientRequestDTO.getIsLabtestReferred(), patientRequestDTO.getIsMedicationPrescribed(),
-                filterMap.get(Constants.PATIENT_STATUS_NOT_SCREENED),
-                filterMap.get(Constants.PATIENT_STATUS_ENROLLED),
-                filterMap.get(Constants.PATIENT_STATUS_NOT_ENROLLED), patientRequestDTO.getTenantId(),
-                pageable))
+                filterMap.get(Constants.PATIENT_STATUS_NOT_SCREENED), filterMap.get(Constants.PATIENT_STATUS_ENROLLED),
+                filterMap.get(Constants.PATIENT_STATUS_NOT_ENROLLED),4L, pageable))
                 .thenReturn(patientTrackerPage);
 
         // when

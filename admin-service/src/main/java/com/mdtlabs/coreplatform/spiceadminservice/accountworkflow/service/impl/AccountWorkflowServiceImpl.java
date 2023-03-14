@@ -78,7 +78,7 @@ public class AccountWorkflowServiceImpl implements AccountWorkflowService {
             List.of(Order.asc(Constants.MODULE_TYPE), Order.desc(Constants.UPDATED_AT)));
         String searchTerm = searchRequestDto.getSearchTerm();
         if (!CommonUtil.isValidSearchData(searchTerm, Constants.REGEX_SEARCH_PATTERN)) {
-            return new ResponseListDTO();
+            return new ResponseListDTO(null, Constants.LONG_ZERO);
         }
         Page<AccountWorkflow> accountWorkflows = accountWorkflowRepository
             .getAccountWorkflowsWithPagination(searchRequestDto.getCountryId(), searchTerm, pageable);

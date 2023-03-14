@@ -467,15 +467,15 @@ public class PatientTreatmentPlanServiceImplTest {
         TestDataProvider.getStaticMock();
         when(cultureService.getCultureByName(Constants.DEFAULT_CULTURE_VALUE)).thenReturn(culture);
         when(frequencyService.getFrequencyByType(Constants.FREQUENCY_BG_CHECK)).thenReturn(frequency);
-        when(frequencyService.getFrequencyByFrequencyNameAndType(Constants.FREQUENCY_BP_CHECK, Constants.DEFAULT))
+        when(frequencyService.getFrequencyByFrequencyNameAndType(Constants.FREQUENCY_BP_CHECK, Constants.FREQUENCY_BP_CHECK))
                 .thenReturn(frequency);
         dateUtil.when(() -> DateUtil.getTreatmentPlanFollowupDate(frequency.getPeriod(),
                 frequency.getDuration())).thenReturn(new Date(12/3/23));
-        when(frequencyService.getFrequencyByFrequencyNameAndType(Constants.FREQUENCY_BG_CHECK, Constants.DEFAULT))
+        when(frequencyService.getFrequencyByFrequencyNameAndType(Constants.FREQUENCY_BG_CHECK, Constants.FREQUENCY_BG_CHECK))
                 .thenReturn(frequency);
         dateUtil.when(() -> DateUtil.getTreatmentPlanFollowupDate(frequency.getPeriod(),
                 frequency.getDuration())).thenReturn(new Date(12/3/23));
-        when(frequencyService.getFrequencyByFrequencyNameAndType(Constants.FREQUENCY_MEDICAL_REVIEW, Constants.DEFAULT))
+        when(frequencyService.getFrequencyByFrequencyNameAndType(Constants.FREQUENCY_MEDICAL_REVIEW, Constants.FREQUENCY_MEDICAL_REVIEW))
                 .thenReturn(frequency);
         dateUtil.when(() ->DateUtil.getTreatmentPlanFollowupDate(frequency.getPeriod(),
                 frequency.getDuration())).thenReturn(new Date(12/3/23));

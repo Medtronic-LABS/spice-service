@@ -205,30 +205,28 @@ public class BpLogServiceTest {
     @Test
     @DisplayName("GetPatientBpLogWithSymptoms Test")
     void getPatientBpLogWithSymptoms() {
+        //nullCheck
+        Assertions.assertThrows(DataNotFoundException.class, () ->{
+            bpLogService.getPatientBpLogsWithSymptoms(new RequestDTO());});
         //given
         Long bpLogId = 1l;
+        int total = 10;
         Page<BpLog> bpLogs = new PageImpl<>(List.of(TestDataProvider.getBpLog()));
         PatientBpLogsDTO bpLogsDTO = TestDataProvider.getPatientBpLogDTO();
         bpLogsDTO.setBpLogList(List.of(TestDataProvider.getBpLogDTO()));
         RequestDTO requestDTO = TestDataProvider.getRequestDto();
         List<PatientSymptom> patientSymptoms = List.of(TestDataProvider.getPatientSymptom());
-        Pageable pageable = PageRequest.of(0, 10, Sort.by(new String[]{Constants.BP_TAKEN_ON}).descending());
-
-        //nullCheck
-        Assertions.assertThrows(DataNotFoundException.class, () ->{
-            bpLogService.getPatientBpLogsWithSymptoms(new RequestDTO());});
+        Pageable pageable = PageRequest.of(0, total, Sort.by(new String[]{Constants.BP_TAKEN_ON}).ascending());
         //when
         when(bpLogRepository.findByPatientTrackIdAndIsDeletedFalse(requestDTO.getPatientTrackId(),
                 pageable)).thenReturn(bpLogs);
-
-        when(bpLogs.getTotalElements()).thenReturn(bpLogsDTO.getTotal());
         when(patientSymptomService.getSymptomsByBpLogId(requestDTO.getPatientTrackId(), bpLogId))
                 .thenReturn(patientSymptoms);
         //then
         List<PatientSymptom> actualPatientSymptoms = patientSymptomService
                 .getSymptomsByBpLogId(requestDTO.getPatientTrackId(), bpLogId);
         PatientBpLogsDTO actualBpLogsDto = bpLogService.getPatientBpLogsWithSymptoms(requestDTO);
-        int total = bpLogRepository.totalBpLogCount(requestDTO.getPatientTrackId());
+         when(bpLogRepository.totalBpLogCount(requestDTO.getPatientTrackId())).thenReturn(total);
         bpLogsDTO.setLimit(requestDTO.getLimit());
         bpLogsDTO.setSkip(requestDTO.getSkip());
         bpLogsDTO.setBpThreshold(Map.of(Constants.SYSTOLIC, Constants.BP_THRESHOLD_DIASTOLIC, Constants.DIASTOLIC,

@@ -112,6 +112,7 @@ public class PatientMapperTest {
     @DisplayName("SetGlucoseLog Test")
     void setGlucoseLog() {
         EnrollmentRequestDTO enrollmentRequestDTO = TestDataProvider.getEnrollmentRequestDto();
+        enrollmentRequestDTO.setGlucoseLog(TestDataProvider.getGlucoseLog());
         GlucoseLog glucoseLog = enrollmentRequestDTO.getGlucoseLog();
         //then
         GlucoseLog actualGlucoseLog = patientMapper.setGlucoseLog(enrollmentRequestDTO);

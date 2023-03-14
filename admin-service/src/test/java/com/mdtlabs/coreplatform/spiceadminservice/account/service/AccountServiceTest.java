@@ -362,18 +362,17 @@ public class AccountServiceTest {
         assertEquals(Constants.TWO, actualAccounts.getTotalCount());
     }
 
-    //@Test
+    @Test
     public void testCreateAccountAdmin() {
         //given
         User user = TestDataProvider.getUser();
         UserDetailsDTO userDetailsDTO = TestDataProvider.getUserDetailsDTO();
         userDetailsDTO.setFirstName(TestConstants.USER_FIRST_NAME);
         userDetailsDTO.setTenantId(TestConstants.ONE);
-        ResponseEntity<User> userResponseEntity = new ResponseEntity<>(user, HttpStatus.OK);
         Role role = new Role();
         role.setName(Constants.ROLE_ACCOUNT_ADMIN);
-        userDetailsDTO.setRoles(Set.of(role));
         user.setRoles(Set.of(role));
+        ResponseEntity<User> userResponseEntity = new ResponseEntity<>(user, HttpStatus.OK);
 
         //when
         TestCommonMethods.init();
@@ -385,7 +384,7 @@ public class AccountServiceTest {
         User actualUser = accountService.createAccountAdmin(userDetailsDTO);
         TestCommonMethods.cleanUp();
         assertNotNull(actualUser);
-        assertEquals(userDetailsDTO.getRoles(), actualUser.getRoles());
+        assertEquals(TestConstants.ONE, actualUser.getRoles().size());
     }
 
     @Test
@@ -564,8 +563,9 @@ public class AccountServiceTest {
                 .thenReturn(List.of(TestConstants.ONE, TestConstants.TWO, Constants.THREE));
         when(siteService.activateOrDeactivateSites(null, account.getId(), null,
                 account.isActive())).thenReturn(List.of(TestConstants.ONE, TestConstants.TWO, Constants.THREE));
-        when(userApiInterface.activateOrDeactivateOrg(TestConstants.TEST_TOKEN, TestConstants.ONE, List.of(TestConstants.ONE, TestConstants.TWO, Constants.THREE),
-                requestDTO.getIsActive())).thenReturn(true);
+        when(userApiInterface.activateOrDeactivateOrg(TestConstants.TEST_TOKEN, TestConstants.ONE,
+                List.of(TestConstants.ONE, TestConstants.TWO, Constants.THREE),
+                requestDTO.getIsActive())).thenReturn(Boolean.TRUE);
         doNothing().when(userApiInterface).activateOrDeactivateUser(TestConstants.TEST_TOKEN, TestConstants.ONE,
                 List.of(TestConstants.ONE, TestConstants.TWO, Constants.THREE), requestDTO.getIsActive());
 

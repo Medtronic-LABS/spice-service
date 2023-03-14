@@ -7,6 +7,7 @@ import java.util.Set;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.Mockito.doNothing;
@@ -25,6 +26,11 @@ import org.mockito.junit.jupiter.MockitoSettings;
 import org.mockito.quality.Strictness;
 import org.modelmapper.ModelMapper;
 import org.modelmapper.internal.InheritingConfiguration;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageImpl;
+import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Pageable;
+import org.springframework.data.domain.Sort;
 import org.springframework.data.redis.core.RedisTemplate;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
@@ -34,11 +40,13 @@ import com.mdtlabs.coreplatform.common.exception.BadRequestException;
 import com.mdtlabs.coreplatform.common.exception.DataConflictException;
 import com.mdtlabs.coreplatform.common.exception.DataNotAcceptableException;
 import com.mdtlabs.coreplatform.common.exception.DataNotFoundException;
-import com.mdtlabs.coreplatform.common.model.dto.UserDTO;
 import com.mdtlabs.coreplatform.common.model.dto.spice.CommonRequestDTO;
 import com.mdtlabs.coreplatform.common.model.dto.spice.OrganizationDTO;
 import com.mdtlabs.coreplatform.common.model.dto.spice.ParentOrganizationDTO;
+import com.mdtlabs.coreplatform.common.model.dto.spice.RequestDTO;
+import com.mdtlabs.coreplatform.common.model.dto.spice.ResponseListDTO;
 import com.mdtlabs.coreplatform.common.model.dto.spice.SiteDetailsDTO;
+import com.mdtlabs.coreplatform.common.model.dto.spice.SiteListDTO;
 import com.mdtlabs.coreplatform.common.model.dto.spice.SiteUserDTO;
 import com.mdtlabs.coreplatform.common.model.dto.spice.UserDetailsDTO;
 import com.mdtlabs.coreplatform.common.model.entity.Account;
@@ -490,5 +498,54 @@ public class SiteServiceTest {
         //then
         assertThrows(DataNotAcceptableException.class, () -> siteService.getSiteDetails(commonRequestDTO));
         assertThrows(DataNotFoundException.class, () -> siteService.getSiteDetails(requestData));
+    }
+
+    @Test
+    public void testGetSites() {
+        //given
+        RequestDTO requestDTO = TestDataProvider.getRequestDtoForPagination(Constants.EMPTY, Constants.ZERO, TestConstants.TEN);
+        requestDTO.setTenantId(TestConstants.ONE);
+        Organization organization = TestDataProvider.getOrganization();
+        organization.setFormName(Constants.COUNTRY);
+        ResponseEntity<Organization> organizationResponseEntity = new ResponseEntity<>(organization, HttpStatus.OK);
+        List<Site> sites = TestDataProvider.getSiteList();
+        List<SiteListDTO> siteListDTOs = TestDataProvider.getSiteListDTOs();
+        Page<Site> sitePage = new PageImpl<>(sites);
+        Pageable pageable = PageRequest.of(0, 10, Sort.by(new String[]{Constants.UPDATED_AT}).descending());
+        ResponseListDTO response = TestDataProvider.getResponseListDTO();
+        response.setTotalCount(sitePage.getTotalElements());
+        response.setData(siteListDTOs);
+        TestCommonMethods.init();
+
+        //when
+        TestCommonMethods.getStaticMock();
+        TestCommonMethods.getStaticMockValidation(Constants.EMPTY);
+        when(userApiInterface.getOrganizationById("BearerTest", TestConstants.ONE, TestConstants.ONE)).thenReturn(organizationResponseEntity);
+        when(siteRepository.getAllSite(Constants.EMPTY, TestConstants.ONE, null, null, pageable)).thenReturn(sitePage);
+
+        //then
+        ResponseListDTO actualResponse = siteService.getSites(requestDTO);
+        TestCommonMethods.cleanUp();
+        assertNotNull(actualResponse);
+        assertEquals(TestConstants.TWO, actualResponse.getTotalCount());
+        assertEquals(siteListDTOs, actualResponse.getData());
+        assertEquals(siteListDTOs.get(0), actualResponse.getData().get(0));
+    }
+
+    @Test
+    public void getSitesWithInvalidSearchTerm() {
+        //given
+        RequestDTO requestDTO = TestDataProvider.getRequestDtoForPagination(Constants.EMPTY, Constants.ZERO, TestConstants.TEN);
+        TestCommonMethods.init();
+
+        //when
+        TestCommonMethods.getStaticMockValidationFalse(Constants.EMPTY);
+
+        //then
+        ResponseListDTO actualResponse = siteService.getSites(requestDTO);
+        TestCommonMethods.cleanUp();
+        assertNotNull(actualResponse);
+        assertEquals(Constants.ZERO, actualResponse.getTotalCount());
+        assertNull(actualResponse.getData());
     }
 }

@@ -57,6 +57,13 @@ import com.mdtlabs.coreplatform.common.model.entity.spice.LabTestResultRange;
 import com.mdtlabs.coreplatform.common.model.entity.spice.Medication;
 import com.mdtlabs.coreplatform.common.model.entity.spice.RegionCustomization;
 
+/**
+ * <p>
+ *   This class provides the data for the test classes.
+ * </p>
+ *
+ * @author Divya S
+ */
 public class TestDataProvider {
 
     public static Account getAccount() {
@@ -479,7 +486,7 @@ public class TestDataProvider {
         return userDTO;
     }
 
-    public static List<SiteListDTO> getSiteLIstDTOs() {
+    public static List<SiteListDTO> getSiteListDTOs() {
         SiteListDTO siteListDTO = new SiteListDTO();
         siteListDTO.setId(TestConstants.ONE);
         siteListDTO.setName(TestConstants.SITE_NAME);

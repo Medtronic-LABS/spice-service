@@ -35,6 +35,7 @@ import com.mdtlabs.coreplatform.spiceservice.glucoselog.service.GlucoseLogServic
 import com.mdtlabs.coreplatform.spiceservice.medicalreview.repository.MedicalReviewRepository;
 import com.mdtlabs.coreplatform.spiceservice.metadata.service.LifestyleService;
 import com.mdtlabs.coreplatform.spiceservice.patienttransfer.repository.PatientTransferRepository;
+
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
@@ -595,15 +596,17 @@ public class PatientServiceImplTest {
         Assertions.assertThrows(DataNotFoundException.class,
                 () -> patientService.updatePregnancyDetails(requestDTO));
         //given
+        MockedStatic<ConversionUtil> conversionUtil = mockStatic(ConversionUtil.class);
         requestDTO.setUnitMeasurement(UnitConstants.IMPERIAL);
-        requestDTO
-                .setTemperature(ConversionUtil.convertTemperature(requestDTO.getTemperature(), UnitConstants.METRIC));
         //when
         when(pregnancyRepository.findByIdAndIsDeleted(requestDTO.getPatientPregnancyId(),
                 Constants.BOOLEAN_FALSE)).thenReturn(pregnancyDetails);
+        conversionUtil.when(() -> ConversionUtil.convertTemperature(requestDTO.getTemperature(),
+                UnitConstants.METRIC)).thenReturn(requestDTO.getTemperature());
         //then
         Assertions.assertThrows(DataNotFoundException.class,
                 () -> patientService.updatePregnancyDetails(requestDTO));
+        conversionUtil.close();
     }
 
     @Test
@@ -614,14 +617,15 @@ public class PatientServiceImplTest {
         PregnancyDetailsDTO requestDTO = TestDataProvider.getPregnancyDetails();
         PatientPregnancyDetails pregnancyDetails = TestDataProvider.getPatientPregnancyDetails();
         requestDTO.setUnitMeasurement(UnitConstants.IMPERIAL);
-        requestDTO
-                .setTemperature(ConversionUtil.convertTemperature(requestDTO.getTemperature(), UnitConstants.METRIC));
+        MockedStatic<ConversionUtil> conversionUtil = mockStatic(ConversionUtil.class);
         pregnancyDetails.setDiagnosis(List.of(Constants.NONE));
         //when
         when(pregnancyRepository.findByIdAndIsDeleted(requestDTO.getPatientPregnancyId(),
                 Constants.BOOLEAN_FALSE)).thenReturn(pregnancyDetails);
         when(mapper.map(requestDTO, PatientPregnancyDetails.class)).thenReturn(pregnancyDetails);
         when(pregnancyRepository.save(pregnancyDetails)).thenReturn(pregnancyDetails);
+        conversionUtil.when(() -> ConversionUtil.convertTemperature(requestDTO.getTemperature(),
+                UnitConstants.METRIC)).thenReturn(requestDTO.getTemperature());
         when(patientTrackerService.getPatientTrackerById(requestDTO.getPatientTrackId())).thenReturn(patientTracker);
         when(patientTrackerService.addOrUpdatePatientTracker(patientTracker)).thenReturn(patientTracker);
         //then
@@ -640,6 +644,7 @@ public class PatientServiceImplTest {
         when(patientTrackerService.addOrUpdatePatientTracker(patientTracker)).thenReturn(patientTracker);
         //then
         actualDetails = patientService.updatePregnancyDetails(requestDTO);
+        conversionUtil.close();
         Assertions.assertEquals(pregnancyDetails, actualDetails);
         Assertions.assertEquals(pregnancyDetails.getTemperature(), actualDetails.getTemperature());
         Assertions.assertEquals(pregnancyDetails.getDiagnosis(), actualDetails.getDiagnosis());
@@ -671,7 +676,6 @@ public class PatientServiceImplTest {
         //given
         pregnancyDetails = TestDataProvider.getPatientPregnancyDetails();
         TestDataProvider.init();
-        String organizationUnit = UnitConstants.METRIC;
         PregnancyDetailsDTO pregnancyDetailsDTO = TestDataProvider.getPregnancyDetails();
         //when
         when(pregnancyRepository.findByPatientTrackIdAndIsDeleted(requestDTO.getPatientTrackId(),
@@ -686,8 +690,6 @@ public class PatientServiceImplTest {
         TestDataProvider.init();
         UserDTO userDTO = TestDataProvider.getUserDTO();
         userDTO.getCountry().setUnitMeasurement(UnitConstants.IMPERIAL);
-        pregnancyDetails.setTemperature(
-                ConversionUtil.convertTemperature(pregnancyDetails.getTemperature(), UnitConstants.IMPERIAL));
         //when
         when(pregnancyRepository.findByPatientTrackIdAndIsDeleted(requestDTO.getPatientTrackId(),
                 Constants.BOOLEAN_FALSE)).thenReturn(pregnancyDetails);
@@ -763,16 +765,21 @@ public class PatientServiceImplTest {
         Assertions.assertEquals(requestDTO, actualDetails);
         Assertions.assertEquals(requestDTO.getPatientTrackId(), actualDetails.getPatientTrackId());
         Assertions.assertEquals(requestDTO.getPatientPregnancyId(), actualDetails.getPatientPregnancyId());
+
         //given
         requestDTO.setUnitMeasurement(UnitConstants.IMPERIAL);
+        MockedStatic<ConversionUtil> conversionUtil = mockStatic(ConversionUtil.class);
         //when
         when(patientTrackerService.getPatientTrackerById(requestDTO.getPatientTrackId())).thenReturn(patientTracker);
         when(mapper.map(requestDTO, PatientPregnancyDetails.class)).thenReturn(pregnancyDetails);
         when(pregnancyRepository.save(pregnancyDetails)).thenReturn(pregnancyDetails);
+        conversionUtil.when(() -> ConversionUtil.convertTemperature(requestDTO.getTemperature(),
+                UnitConstants.METRIC)).thenReturn(requestDTO.getTemperature());
         when(patientTrackerService.addOrUpdatePatientTracker(patientTracker)).thenReturn(patientTracker);
         doNothing().when(mapper).map(pregnancyDetails, requestDTO);
         //then
         actualDetails = patientService.createPregnancyDetails(requestDTO);
+        conversionUtil.close();
         Assertions.assertEquals(requestDTO, actualDetails);
         Assertions.assertEquals(requestDTO.getPatientTrackId(), actualDetails.getPatientTrackId());
         Assertions.assertEquals(requestDTO.getPatientPregnancyId(), actualDetails.getPatientPregnancyId());
@@ -871,7 +878,7 @@ public class PatientServiceImplTest {
         List<LifestyleDTO> actualResponse = patientService.getPatientLifeStyleDetails(requestDTO);
         Assertions.assertEquals(response, actualResponse);
         //given
-        response = List.of(new LifestyleDTO(null,Constants.NAME, Constants.DIABETES, null));
+        response = List.of(new LifestyleDTO(null, Constants.NAME, Constants.DIABETES, null));
         lifestyles = List.of(patientLifestyle);
         List<Long> ids = List.of(1l);
 
@@ -973,7 +980,7 @@ public class PatientServiceImplTest {
         patientDetailDTO.setFirstName(null);
         patientDetailDTO.setLastName(null);
         patientDetailDTO.setGender(null);
-        System.out.println("++++++++++++++++++++++++++++"+ patientDetailDTO.getFirstName()+"===="+patientDetailDTO.getPhoneNumber());
+        System.out.println("++++++++++++++++++++++++++++" + patientDetailDTO.getFirstName() + "====" + patientDetailDTO.getPhoneNumber());
         TestDataProvider.init();
         //when
         TestDataProvider.getStaticMock();
@@ -1008,7 +1015,7 @@ public class PatientServiceImplTest {
         Assertions.assertEquals(diagnosisList.size(), actualList.size());
         //given
         patientTracker.setConfirmDiagnosis(diagnosisList);
-        overallDiagnosis= List.of("Diabetes", "Hypertension", "Diabetes");
+        overallDiagnosis = List.of("Diabetes", "Hypertension", "Diabetes");
         //then
         actualList = patientService.getConfirmDiagnosisValues(patientTracker, diagnosisDTO);
         Assertions.assertEquals(overallDiagnosis, actualList);

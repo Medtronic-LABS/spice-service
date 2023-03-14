@@ -1,7 +1,9 @@
 package com.mdtlabs.coreplatform.spiceadminservice.labtestresultranges.service;
 
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.Optional;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
@@ -236,11 +238,12 @@ class LabTestResultRangesServiceTest {
         //given
         Optional<LabTestResultRange> labTestResultRange = Optional.of(TestDataProvider.getLabTestResultRange());
         LabTestResultRange resultRange = labTestResultRange.get();
+        resultRange.setTenantId(TestConstants.ONE);
         resultRange.setDeleted(Boolean.TRUE);
 
         //when
-        when(labTestResultRangesRepository.findById(TestConstants.ONE)).thenReturn(labTestResultRange);
-        when(labTestResultRangesRepository.findById(TestConstants.TWO)).thenReturn(Optional.empty());
+        when(labTestResultRangesRepository.findByIdAndTenantId(TestConstants.ONE, TestConstants.ONE)).thenReturn(labTestResultRange);
+        when(labTestResultRangesRepository.findByIdAndTenantId(TestConstants.TWO, TestConstants.ONE)).thenReturn(Optional.empty());
         when(labTestResultRangesRepository.save(resultRange)).thenReturn(resultRange);
 
         //then
@@ -345,5 +348,31 @@ class LabTestResultRangesServiceTest {
 
         //then
         assertThrows(DataNotFoundException.class, () -> labTestResultRangesService.updateLabTestResultRanges(labTestResultRangeRequestDTO));
+    }
+
+    @Test
+    public void testGetLabTestResultRangeMap() {
+        //given
+        List<LabTestResultRange> labTestRanges = TestDataProvider.getLabTestResultRanges();
+        List<Long> labTestResultIds = List.of(TestConstants.ONE, TestConstants.ONE);
+        LabTestResultRange range = labTestRanges.get(1);
+        LabTestResultRangeDTO secondLabTestResultRangeDto = TestDataProvider.getLabTestResultRangeDTO();
+        secondLabTestResultRangeDto.setId(TestConstants.TWO);
+        secondLabTestResultRangeDto.setLabTestId(TestConstants.ONE);
+        Map<Long, List<LabTestResultRangeDTO>> labtestRangesMap = new HashMap<>();
+        LabTestResultRangeDTO labTestResultRangeDTO = TestDataProvider.getLabTestResultRangeDTO();
+        labtestRangesMap.put(TestConstants.ONE, new ArrayList<>());
+        labtestRangesMap.get(TestConstants.ONE).add(labTestResultRangeDTO);
+        labtestRangesMap.get(TestConstants.ONE).add(labTestResultRangeDTO);
+
+        //when
+        when(labTestResultRangesRepository.findByLabTestResultIdInAndIsDeletedOrderByDisplayOrderAsc(labTestResultIds, Boolean.FALSE)).thenReturn(labTestRanges);
+        when(modelMapper.map(range, LabTestResultRangeDTO.class)).thenReturn(labTestResultRangeDTO);
+
+        //then
+        Map<Long, List<LabTestResultRangeDTO>> actualLabtestRangesMap = labTestResultRangesService.getLabTestResultRange(labTestResultIds);
+        assertNotNull(actualLabtestRangesMap);
+        assertEquals(labtestRangesMap, actualLabtestRangesMap);
+        assertEquals(labtestRangesMap.size(), actualLabtestRangesMap.size());
     }
 }
