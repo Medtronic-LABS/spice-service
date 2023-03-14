@@ -75,8 +75,9 @@ public class MentalHealthServiceImpl implements MentalHealthService {
             if (Objects.isNull(existingMentalHealth)) {
                 throw new DataNotFoundException(1701);
             }
+            boolean isLatest = existingMentalHealth.isLatest();
             mapper.map(mentalHealth, existingMentalHealth);
-            existingMentalHealth.setLatest(existingMentalHealth.isLatest());
+            existingMentalHealth.setLatest(isLatest);
             newMentalHealth = mentalHealthRepository.save(existingMentalHealth);
         }
         patientTrackerService
