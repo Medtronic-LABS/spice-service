@@ -1113,7 +1113,7 @@ public class PatientServiceImpl extends GenericServiceImpl<Patient> implements P
             prescriptionRepository.saveAll(prescriptions);
         }
         List<PrescriptionHistory> prescriptionHistories = prescriptionHistoryRepository
-                .findByPatientTrackIdAndIsDeleted(trackerId, true);
+                .findBypatientTrackId(trackerId);
         if (!Objects.isNull(prescriptionHistories)) {
             prescriptionHistories.stream().forEach(prescription -> {
                 prescription.setActive(false);
