@@ -17,6 +17,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import com.mdtlabs.coreplatform.common.Constants;
+import com.mdtlabs.coreplatform.common.contexts.UserContextHolder;
 import com.mdtlabs.coreplatform.common.contexts.UserSelectedTenantContextHolder;
 import com.mdtlabs.coreplatform.common.exception.BadRequestException;
 import com.mdtlabs.coreplatform.common.exception.DataNotAcceptableException;
@@ -32,6 +33,7 @@ import com.mdtlabs.coreplatform.common.util.Pagination;
 import com.mdtlabs.coreplatform.spiceservice.assessment.repository.PatientAssessmentRepository;
 import com.mdtlabs.coreplatform.spiceservice.glucoselog.repository.GlucoseLogRepository;
 import com.mdtlabs.coreplatform.spiceservice.glucoselog.service.GlucoseLogService;
+import com.mdtlabs.coreplatform.spiceservice.metadata.service.CultureService;
 import com.mdtlabs.coreplatform.spiceservice.patientsymptom.service.PatientSymptomService;
 import com.mdtlabs.coreplatform.spiceservice.patienttracker.service.PatientTrackerService;
 import com.mdtlabs.coreplatform.spiceservice.patienttreatmentplan.service.PatientTreatmentPlanService;
@@ -48,6 +50,9 @@ public class GlucoseLogServiceImpl implements GlucoseLogService {
 
     @Autowired
     private GlucoseLogRepository glucoseLogRepository;
+    
+    @Autowired
+    private CultureService cultureService;
 
     @Autowired
     private PatientSymptomService patientSymptomService;
@@ -172,9 +177,16 @@ public class GlucoseLogServiceImpl implements GlucoseLogService {
                     latestGlucoseLog.getGlucoseUnit(), latestGlucoseLog.getCreatedAt()));
                 List<PatientSymptom> patientSymptoms = patientSymptomService
                     .getSymptomsByGlucoseLogId(requestData.getPatientTrackId(), latestGlucoseLog.getId());
-                List<String> names = patientSymptoms.stream()
-                    .map(symptom -> !StringUtils.isEmpty(symptom.getOtherSymptom()) ? symptom.getOtherSymptom()
-                    : symptom.getName()).toList();
+                Long cultureId = UserContextHolder.getUserDto().getCultureId();
+                if(null == cultureId) {
+                    cultureId = cultureService.getCultureByName(Constants.DEFAULT_CULTURE_VALUE).getId();
+                }
+
+                Map<Long, String>  symptomMap = Constants.CULTURE_VALUES_MAP.get(cultureId).get(Constants.CULTURE_VALUE_SYMPTOMS);
+               
+                List<String> names = patientSymptoms.stream().map(
+                        symptom -> StringUtils.isNotBlank(symptom.getOtherSymptom()) ? symptom.getOtherSymptom() : symptomMap.get(symptom.getSymptomId()))
+                        .toList();
                 glucoseLogsDto.getLatestGlucoseLog().setSymptoms(names);
             }
             if (!requestData.isLatestRequired()) {

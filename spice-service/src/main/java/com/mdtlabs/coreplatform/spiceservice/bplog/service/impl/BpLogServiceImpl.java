@@ -17,6 +17,7 @@ import org.springframework.transaction.annotation.Transactional;
 
 import com.mdtlabs.coreplatform.common.Constants;
 import com.mdtlabs.coreplatform.common.UnitConstants;
+import com.mdtlabs.coreplatform.common.contexts.UserContextHolder;
 import com.mdtlabs.coreplatform.common.contexts.UserSelectedTenantContextHolder;
 import com.mdtlabs.coreplatform.common.exception.BadRequestException;
 import com.mdtlabs.coreplatform.common.exception.DataNotFoundException;
@@ -33,6 +34,7 @@ import com.mdtlabs.coreplatform.common.util.spice.SpiceUtil;
 import com.mdtlabs.coreplatform.spiceservice.assessment.repository.PatientAssessmentRepository;
 import com.mdtlabs.coreplatform.spiceservice.bplog.repository.BpLogRepository;
 import com.mdtlabs.coreplatform.spiceservice.bplog.service.BpLogService;
+import com.mdtlabs.coreplatform.spiceservice.metadata.service.CultureService;
 import com.mdtlabs.coreplatform.spiceservice.patientsymptom.service.PatientSymptomService;
 import com.mdtlabs.coreplatform.spiceservice.patienttracker.service.PatientTrackerService;
 import com.mdtlabs.coreplatform.spiceservice.patienttreatmentplan.service.PatientTreatmentPlanService;
@@ -50,6 +52,9 @@ public class BpLogServiceImpl implements BpLogService {
 
     @Autowired
     private BpLogRepository bpLogRepository;
+    
+    @Autowired
+    private CultureService cultureService;
 
     @Autowired
     private PatientSymptomService patientSymptomService;
@@ -174,9 +179,16 @@ public class BpLogServiceImpl implements BpLogService {
                     latestBpLog.getAvgPulse(), latestBpLog.getCreatedAt(), latestBpLog.getBpTakenOn()));
                 List<PatientSymptom> patientSymptoms = patientSymptomService
                     .getSymptomsByBpLogId(requestData.getPatientTrackId(), latestBpLog.getId());
+                Long cultureId = UserContextHolder.getUserDto().getCultureId();
+                if(null == cultureId) {
+                    cultureId = cultureService.getCultureByName(Constants.DEFAULT_CULTURE_VALUE).getId();
+                }
+
+                Map<Long, String>  symptomMap = Constants.CULTURE_VALUES_MAP.get(cultureId).get(Constants.CULTURE_VALUE_SYMPTOMS);
+               
                 List<String> names = patientSymptoms.stream().map(
-                    symptom -> !StringUtils.isEmpty(symptom.getOtherSymptom()) ? symptom.getOtherSymptom() : symptom.getName())
-                    .toList();
+                        symptom -> StringUtils.isNotBlank(symptom.getOtherSymptom()) ? symptom.getOtherSymptom() : symptomMap.get(symptom.getSymptomId()))
+                        .toList();
                     bpLogsDto.getLatestBpLog().setSymptoms(names);
             }
             if (!requestData.isLatestRequired()) {
