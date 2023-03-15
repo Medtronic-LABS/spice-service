@@ -45,7 +45,7 @@ public class RegionCustomizationServiceImpl implements RegionCustomizationServic
     public RegionCustomization getCustomization(CustomizationRequestDTO customizationRequestDto) {
         List<RegionCustomization> regionCustomization = regionCustomizationRepository.findByCountryIdAndCategoryAndTypeAndTenantId(
             customizationRequestDto.getCountryId(), customizationRequestDto.getCategory(),
-            customizationRequestDto.getType(), Constants.BOOLEAN_FALSE, customizationRequestDto.getTenantId());
+            customizationRequestDto.getType(), Constants.BOOLEAN_FALSE, customizationRequestDto.getTenantId(), customizationRequestDto.getCultureId());
         if (Objects.isNull(regionCustomization) || regionCustomization.isEmpty()) {
             throw new DataNotFoundException(2251);
         }
