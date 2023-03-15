@@ -115,7 +115,7 @@ public class PatientMapperTest {
         enrollmentRequestDTO.setGlucoseLog(TestDataProvider.getGlucoseLog());
         GlucoseLog glucoseLog = enrollmentRequestDTO.getGlucoseLog();
         //then
-        GlucoseLog actualGlucoseLog = patientMapper.setGlucoseLog(enrollmentRequestDTO);
+        GlucoseLog actualGlucoseLog = patientMapper.setGlucoseLog(enrollmentRequestDTO, glucoseLog);
         Assertions.assertEquals(glucoseLog, actualGlucoseLog);
         //given
         GlucoseLog otherGlucoseLog = TestDataProvider.getGlucoseLog();
@@ -125,7 +125,7 @@ public class PatientMapperTest {
         otherGlucoseLog.setType(Constants.ENROLLMENT);
         otherGlucoseLog.setLatest(Constants.BOOLEAN_TRUE);
         //then
-        actualGlucoseLog = patientMapper.setGlucoseLog(enrollmentRequestDTO);
+        actualGlucoseLog = patientMapper.setGlucoseLog(enrollmentRequestDTO, glucoseLog);
         Assertions.assertEquals(otherGlucoseLog, actualGlucoseLog);
     }
 

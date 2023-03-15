@@ -26,7 +26,7 @@ public interface RegionCustomizationRepository extends JpaRepository<RegionCusto
         + " AND (:category IS NULL OR regionCustomization.category = :category) "
         + " AND (:type IS NULL OR upper(regionCustomization.type) = upper(:type)) "
         + " AND regionCustomization.isDeleted= :isDeleted AND regionCustomization.tenantId = :tenantId"
-        + " AND regionCustomization.cultureId=:cultureId";
+        + " AND (:cultureId is null or regionCustomization.cultureId=:cultureId)";
 
     /**
      * <p>

@@ -140,16 +140,16 @@ public class PatientMapper {
      * Sets glucoseLog values for the patient enrollment response.
      *
      * @param data - Enrollment request data
+     * @param glucoseLog - GlucoseLog data
      * @return GlucoseLog - GlucoseLog entity
      */
-    public GlucoseLog setGlucoseLog(EnrollmentRequestDTO data) {
-        GlucoseLog glucoseLog = data.getGlucoseLog();
-        if (!Objects.isNull(glucoseLog.getGlucoseLogId())) {
-            glucoseLog.setId(glucoseLog.getGlucoseLogId());
+    public GlucoseLog setGlucoseLog(EnrollmentRequestDTO data, GlucoseLog glucoseLog) {
+        if (!Objects.isNull(glucoseLog.getId())) {
             glucoseLog.setUpdatedFromEnrollment(Constants.BOOLEAN_TRUE);
+        } else {
+            glucoseLog.setType(Constants.ENROLLMENT);
         }
         glucoseLog.setTenantId(data.getTenantId());
-        glucoseLog.setType(Constants.ENROLLMENT);
         glucoseLog.setLatest(Constants.BOOLEAN_TRUE);
         return glucoseLog;
     }

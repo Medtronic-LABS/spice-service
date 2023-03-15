@@ -419,9 +419,16 @@ public class PatientServiceImpl extends GenericServiceImpl<Patient> implements P
      * @param patientTracker - patient tracker details.
      */
     private GlucoseLog addGlucoseLog(EnrollmentRequestDTO data, PatientTracker patientTracker) {
-        GlucoseLog glucoseLog = null;
-        if (CommonUtil.isGlucoseLogGiven(data.getGlucoseLog())) {
-            glucoseLog = patientMapper.setGlucoseLog(data);
+        GlucoseLog glucoseLog = data.getGlucoseLog();
+        GlucoseLog existingGlucoseLog = null;
+        if (CommonUtil.isGlucoseLogGiven(glucoseLog)) {
+            if (!Objects.isNull(glucoseLog.getGlucoseLogId())) {
+                existingGlucoseLog = glucoseLogRepository.findById(glucoseLog.getGlucoseLogId()).get();
+                mapper.getConfiguration().setPropertyCondition(Conditions.isNotNull());
+                mapper.map(glucoseLog, existingGlucoseLog);
+            }
+
+            glucoseLog = patientMapper.setGlucoseLog(data, null != existingGlucoseLog ? existingGlucoseLog : glucoseLog);
             if (!Objects.isNull(glucoseLog)) {
                 glucoseLog.setPatientTrackId(patientTracker.getId());
                 glucoseLog = glucoseLogService.addGlucoseLog(glucoseLog, Constants.BOOLEAN_FALSE);

@@ -92,7 +92,7 @@ public class PatientNutritionLifestyleServiceImpl implements PatientNutritionLif
 			patientNutritionLifestyle.setLifestyleAssessment(request.getLifestyleAssessment());
 			patientNutritionLifestyle.setOtherNote(request.getOtherNote());
 		}
-		if (Constants.ROLE_NUTRITIONIST.equalsIgnoreCase(request.getRoleName())) {
+		if (!Constants.ROLE_NUTRITIONIST.equalsIgnoreCase(request.getRoleName())) {
 			updatePatientTracker(request.getPatientTrackId());
 		}
 		return patientNutritionLifestyleRepository.save(patientNutritionLifestyle);
