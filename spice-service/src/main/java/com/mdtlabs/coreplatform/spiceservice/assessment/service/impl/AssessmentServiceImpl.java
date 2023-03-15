@@ -454,6 +454,7 @@ public class AssessmentServiceImpl implements AssessmentService {
         if (!Objects.isNull(assessmentDTO.getUnitMeasurement())) {
             bpLog.setUnitMeasurement(assessmentDTO.getUnitMeasurement());
         }
+        bpLog.setTenantId(assessmentDTO.getTenantId());
         return bpLog;
     }
 
@@ -469,6 +470,7 @@ public class AssessmentServiceImpl implements AssessmentService {
         glucoseLog.setPatientTrackId(assessmentDto.getPatientTrackId());
         glucoseLog.setType(Constants.ASSESSMENT);
         glucoseLog.setLatest(Constants.BOOLEAN_TRUE);
+        glucoseLog.setTenantId(assessmentDto.getTenantId());
         return glucoseLog;
     }
 

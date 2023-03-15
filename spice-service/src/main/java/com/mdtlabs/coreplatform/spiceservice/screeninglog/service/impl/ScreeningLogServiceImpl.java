@@ -278,6 +278,10 @@ public class ScreeningLogServiceImpl implements ScreeningLogService {
             Logger.logError("Site is invalid");
             throw new DataNotAcceptableException(9006);
         }
+        screeningLog.getBpLog().setTenantId(site.getTenantId());
+        if (CommonUtil.isGlucoseLogGiven(screeningLog.getGlucoseLog())) {
+            screeningLog.getGlucoseLog().setTenantId(site.getTenantId());
+        }
         return site;
 
     }
