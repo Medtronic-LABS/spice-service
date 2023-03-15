@@ -74,8 +74,8 @@ public class PatientMapper {
      */
     public BpLog setBpLog(EnrollmentRequestDTO data) {
         BpLog bpLog = data.getBpLog();
-        if (!Objects.isNull(bpLog.getId())) {
-            bpLog.setId(bpLog.getId());
+        if (!Objects.isNull(bpLog.getBpLogId())) {
+            bpLog.setId(bpLog.getBpLogId());
             bpLog.setUpdatedFromEnrollment(Constants.BOOLEAN_TRUE);
         }
         bpLog.setCvdRiskLevel(data.getCvdRiskLevel());
