@@ -169,8 +169,8 @@ public class PatientTrackerServiceImpl implements PatientTrackerService {
     private void sortByAssessment(List<Sort.Order> sorts, PatientSortDTO patientSortDTO) {
         if (!Objects.isNull(patientSortDTO.getIsAssessmentDueDate())) {
             sorts.add((Objects.equals(Constants.BOOLEAN_TRUE, patientSortDTO.getIsAssessmentDueDate()))
-                ? new Sort.Order(Sort.Direction.DESC, Constants.NEXT_BP_ASSESSMENT_DATE)
-                : new Sort.Order(Sort.Direction.ASC, Constants.NEXT_BP_ASSESSMENT_DATE));
+                ? new Sort.Order(Sort.Direction.ASC, Constants.NEXT_BP_ASSESSMENT_DATE)
+                : new Sort.Order(Sort.Direction.DESC, Constants.NEXT_BP_ASSESSMENT_DATE));
         }
 
         if (!Objects.isNull(patientSortDTO.getIsUpdated())) {
@@ -496,7 +496,9 @@ public class PatientTrackerServiceImpl implements PatientTrackerService {
      */
     private Page<PatientTracker> getPatientsListWithPagination(Map<String, String> filterMap, PatientRequestDTO patientRequestDTO, Pageable pageable){
         Long tenantId = Objects.isNull(patientRequestDTO.getTenantId()) ? UserSelectedTenantContextHolder.get() : patientRequestDTO.getTenantId();
-       return patientTrackerRepository.getPatientsListWithPagination(
+        Boolean isHighLowBg = patientRequestDTO.getPatientSort().getIsHighLowBg();
+        if(null == isHighLowBg || !isHighLowBg) {
+            return patientTrackerRepository.getPatientsListWithPagination(
                 filterMap.get(Constants.MEDICAL_REVIEW_START_DATE), filterMap.get(Constants.MEDICAL_REVIEW_END_DATE),
                 filterMap.get(Constants.ASSESSMENT_START_DATE), filterMap.get(Constants.ASSESSMENT_END_DATE),
                 filterMap.get(Constants.MEDICATION_PRESCRIBED_START_DATE), filterMap.get(Constants.MEDICATION_PRESCRIBED_END_DATE),
@@ -509,6 +511,21 @@ public class PatientTrackerServiceImpl implements PatientTrackerService {
                 patientRequestDTO.getIsLabtestReferred(), patientRequestDTO.getIsMedicationPrescribed(),
                 filterMap.get(Constants.PATIENT_STATUS_NOT_SCREENED), filterMap.get(Constants.PATIENT_STATUS_ENROLLED),
                 filterMap.get(Constants.PATIENT_STATUS_NOT_ENROLLED),tenantId, pageable);
+        } else {
+            return patientTrackerRepository.getPatientsListWithPaginationAndSort(
+                filterMap.get(Constants.MEDICAL_REVIEW_START_DATE), filterMap.get(Constants.MEDICAL_REVIEW_END_DATE),
+                filterMap.get(Constants.ASSESSMENT_START_DATE), filterMap.get(Constants.ASSESSMENT_END_DATE),
+                filterMap.get(Constants.MEDICATION_PRESCRIBED_START_DATE), filterMap.get(Constants.MEDICATION_PRESCRIBED_END_DATE),
+                filterMap.get(Constants.LABTEST_REFERRED_START_DATE), filterMap.get(Constants.LABTEST_REFERRED_END_DATE),
+                (!filterMap.isEmpty() ? patientRequestDTO.getPatientFilter().getIsRedRiskPatient() : null),
+                (!filterMap.isEmpty() && !Objects.isNull(patientRequestDTO.getPatientFilter().getCvdRiskLevel())
+                ? Constants.CVD_RISK.get(patientRequestDTO.getPatientFilter().getCvdRiskLevel())
+                : null),
+                (!filterMap.isEmpty() ? patientRequestDTO.getPatientFilter().getScreeningReferral() : null),
+                patientRequestDTO.getIsLabtestReferred(), patientRequestDTO.getIsMedicationPrescribed(),
+                filterMap.get(Constants.PATIENT_STATUS_NOT_SCREENED), filterMap.get(Constants.PATIENT_STATUS_ENROLLED),
+                filterMap.get(Constants.PATIENT_STATUS_NOT_ENROLLED),tenantId, pageable);
+        }
     }
         
     /**
@@ -527,7 +544,9 @@ public class PatientTrackerServiceImpl implements PatientTrackerService {
     private Page<PatientTracker> searchPatientsWithPagination(Map<String, String> filterMap,
             PatientRequestDTO patientRequestDTO, Long tenantId, String nationalId, Long programId,
             Pageable pageable) {
-        return patientTrackerRepository.searchPatientsWithPagination(tenantId, patientRequestDTO.getOperatingUnitId(),
+        Boolean isHighLowBg = patientRequestDTO.getPatientSort().getIsHighLowBg();
+        if(null == isHighLowBg || !isHighLowBg) {
+            return patientTrackerRepository.searchPatientsWithPagination(tenantId, patientRequestDTO.getOperatingUnitId(),
                 filterMap.get(Constants.MEDICAL_REVIEW_START_DATE), filterMap.get(Constants.MEDICAL_REVIEW_END_DATE),
                 filterMap.get(Constants.ASSESSMENT_START_DATE), filterMap.get(Constants.ASSESSMENT_END_DATE),
                 filterMap.get(Constants.MEDICATION_PRESCRIBED_START_DATE), filterMap.get(Constants.MEDICATION_PRESCRIBED_END_DATE),
@@ -540,6 +559,21 @@ public class PatientTrackerServiceImpl implements PatientTrackerService {
                 patientRequestDTO.getIsLabtestReferred(), patientRequestDTO.getIsMedicationPrescribed(),
                 filterMap.get(Constants.PATIENT_STATUS_NOT_SCREENED), filterMap.get(Constants.PATIENT_STATUS_ENROLLED),
                 filterMap.get(Constants.PATIENT_STATUS_NOT_ENROLLED), nationalId, programId, pageable);
+        } else {
+            return patientTrackerRepository.searchPatientsWithPaginationAndSort(tenantId, patientRequestDTO.getOperatingUnitId(),
+                filterMap.get(Constants.MEDICAL_REVIEW_START_DATE), filterMap.get(Constants.MEDICAL_REVIEW_END_DATE),
+                filterMap.get(Constants.ASSESSMENT_START_DATE), filterMap.get(Constants.ASSESSMENT_END_DATE),
+                filterMap.get(Constants.MEDICATION_PRESCRIBED_START_DATE), filterMap.get(Constants.MEDICATION_PRESCRIBED_END_DATE),
+                filterMap.get(Constants.LABTEST_REFERRED_START_DATE), filterMap.get(Constants.LABTEST_REFERRED_END_DATE),
+                (!filterMap.isEmpty() ? patientRequestDTO.getPatientFilter().getIsRedRiskPatient() : null),
+                (!filterMap.isEmpty() && !Objects.isNull(patientRequestDTO.getPatientFilter().getCvdRiskLevel())
+                        ? Constants.CVD_RISK.get(patientRequestDTO.getPatientFilter().getCvdRiskLevel())
+                        : null),
+                (!filterMap.isEmpty() ? patientRequestDTO.getPatientFilter().getScreeningReferral() : null),
+                patientRequestDTO.getIsLabtestReferred(), patientRequestDTO.getIsMedicationPrescribed(),
+                filterMap.get(Constants.PATIENT_STATUS_NOT_SCREENED), filterMap.get(Constants.PATIENT_STATUS_ENROLLED),
+                filterMap.get(Constants.PATIENT_STATUS_NOT_ENROLLED), nationalId, programId, pageable);
+        }
     }
         
     /**
@@ -555,21 +589,40 @@ public class PatientTrackerServiceImpl implements PatientTrackerService {
      */
     private Page<PatientTracker> getPatientsWithAdvanceSearch(Map<String, String> filterMap,
             PatientRequestDTO patientRequestDTO, Long countryId, Long tenantId, Pageable pageable) {
-        return patientTrackerRepository.getPatientsWithAdvanceSearch(patientRequestDTO.getFirstName(),
-            patientRequestDTO.getLastName(), patientRequestDTO.getPhoneNumber(),
-            filterMap.get(Constants.MEDICAL_REVIEW_START_DATE), filterMap.get(Constants.MEDICAL_REVIEW_END_DATE),
-            filterMap.get(Constants.ASSESSMENT_START_DATE), filterMap.get(Constants.ASSESSMENT_END_DATE),
-            filterMap.get(Constants.MEDICATION_PRESCRIBED_START_DATE), filterMap.get(Constants.MEDICATION_PRESCRIBED_END_DATE),
-            filterMap.get(Constants.LABTEST_REFERRED_START_DATE), filterMap.get(Constants.LABTEST_REFERRED_END_DATE),
-            (!filterMap.isEmpty() ? patientRequestDTO.getPatientFilter().getIsRedRiskPatient() : null),
-            (!filterMap.isEmpty() && !Objects.isNull(patientRequestDTO.getPatientFilter().getCvdRiskLevel())
-                    ? Constants.CVD_RISK.get(patientRequestDTO.getPatientFilter().getCvdRiskLevel())
-                    : null),
-            (!filterMap.isEmpty() ? patientRequestDTO.getPatientFilter().getScreeningReferral() : null),
-            filterMap.get(Constants.PATIENT_STATUS_NOT_SCREENED), filterMap.get(Constants.PATIENT_STATUS_ENROLLED),
-            filterMap.get(Constants.PATIENT_STATUS_NOT_ENROLLED), patientRequestDTO.getIsLabtestReferred(),
-            patientRequestDTO.getIsMedicationPrescribed(), countryId, patientRequestDTO.getOperatingUnitId(),
-            Constants.BOOLEAN_FALSE,tenantId, pageable);
+        Boolean isHighLowBg = patientRequestDTO.getPatientSort().getIsHighLowBg();
+        if(null == isHighLowBg || !isHighLowBg) {
+            return patientTrackerRepository.getPatientsWithAdvanceSearch(patientRequestDTO.getFirstName(),
+                patientRequestDTO.getLastName(), patientRequestDTO.getPhoneNumber(),
+                filterMap.get(Constants.MEDICAL_REVIEW_START_DATE), filterMap.get(Constants.MEDICAL_REVIEW_END_DATE),
+                filterMap.get(Constants.ASSESSMENT_START_DATE), filterMap.get(Constants.ASSESSMENT_END_DATE),
+                filterMap.get(Constants.MEDICATION_PRESCRIBED_START_DATE), filterMap.get(Constants.MEDICATION_PRESCRIBED_END_DATE),
+                filterMap.get(Constants.LABTEST_REFERRED_START_DATE), filterMap.get(Constants.LABTEST_REFERRED_END_DATE),
+                (!filterMap.isEmpty() ? patientRequestDTO.getPatientFilter().getIsRedRiskPatient() : null),
+                (!filterMap.isEmpty() && !Objects.isNull(patientRequestDTO.getPatientFilter().getCvdRiskLevel())
+                        ? Constants.CVD_RISK.get(patientRequestDTO.getPatientFilter().getCvdRiskLevel())
+                        : null),
+                (!filterMap.isEmpty() ? patientRequestDTO.getPatientFilter().getScreeningReferral() : null),
+                filterMap.get(Constants.PATIENT_STATUS_NOT_SCREENED), filterMap.get(Constants.PATIENT_STATUS_ENROLLED),
+                filterMap.get(Constants.PATIENT_STATUS_NOT_ENROLLED), patientRequestDTO.getIsLabtestReferred(),
+                patientRequestDTO.getIsMedicationPrescribed(), countryId, patientRequestDTO.getOperatingUnitId(),
+                Constants.BOOLEAN_FALSE,tenantId, pageable);
+        } else {
+            return patientTrackerRepository.getPatientsWithAdvanceSearchAndSort(patientRequestDTO.getFirstName(),
+                patientRequestDTO.getLastName(), patientRequestDTO.getPhoneNumber(),
+                filterMap.get(Constants.MEDICAL_REVIEW_START_DATE), filterMap.get(Constants.MEDICAL_REVIEW_END_DATE),
+                filterMap.get(Constants.ASSESSMENT_START_DATE), filterMap.get(Constants.ASSESSMENT_END_DATE),
+                filterMap.get(Constants.MEDICATION_PRESCRIBED_START_DATE), filterMap.get(Constants.MEDICATION_PRESCRIBED_END_DATE),
+                filterMap.get(Constants.LABTEST_REFERRED_START_DATE), filterMap.get(Constants.LABTEST_REFERRED_END_DATE),
+                (!filterMap.isEmpty() ? patientRequestDTO.getPatientFilter().getIsRedRiskPatient() : null),
+                (!filterMap.isEmpty() && !Objects.isNull(patientRequestDTO.getPatientFilter().getCvdRiskLevel())
+                        ? Constants.CVD_RISK.get(patientRequestDTO.getPatientFilter().getCvdRiskLevel())
+                        : null),
+                (!filterMap.isEmpty() ? patientRequestDTO.getPatientFilter().getScreeningReferral() : null),
+                filterMap.get(Constants.PATIENT_STATUS_NOT_SCREENED), filterMap.get(Constants.PATIENT_STATUS_ENROLLED),
+                filterMap.get(Constants.PATIENT_STATUS_NOT_ENROLLED), patientRequestDTO.getIsLabtestReferred(),
+                patientRequestDTO.getIsMedicationPrescribed(), countryId, patientRequestDTO.getOperatingUnitId(),
+                Constants.BOOLEAN_FALSE,tenantId, pageable);
+        }
     }
     
     /**
