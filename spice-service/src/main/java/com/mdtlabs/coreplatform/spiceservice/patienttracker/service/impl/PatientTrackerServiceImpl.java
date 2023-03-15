@@ -446,13 +446,13 @@ public class PatientTrackerServiceImpl implements PatientTrackerService {
      * @param id                     PatientTrackId
      * @param isMedicationPrescribed isMedicationPrescribed field
      */
-    public void updateForFillPrescription(Long id, boolean isMedicationPrescribed, Date lastAssessmentDate,
+    public void updateForFillPrescription(Long id, boolean isMedicationPrescribed, Date lastReviewDate,
             Date nextMedicalReviewDate) {
         Logger.logInfo("Updating fill prescription for patient tracker id: " + id);
         PatientTracker patientTracker = findPatientTrackerById(id);
         patientTracker.setMedicationPrescribed(isMedicationPrescribed);
-        if (!Objects.isNull(lastAssessmentDate)) {
-            patientTracker.setLastAssessmentDate(lastAssessmentDate);
+        if (!Objects.isNull(lastReviewDate)) {
+            patientTracker.setLastReviewDate(lastReviewDate);
         }
         if (!Objects.isNull(nextMedicalReviewDate)) {
             patientTracker.setNextMedicalReviewDate(nextMedicalReviewDate);

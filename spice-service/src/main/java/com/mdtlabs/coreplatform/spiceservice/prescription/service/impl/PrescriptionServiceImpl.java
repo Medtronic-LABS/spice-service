@@ -357,21 +357,21 @@ public class PrescriptionServiceImpl implements PrescriptionService {
 
     private void updateMedicationPrescribed(Long patientTrackId, boolean isMedicationPrescribed, boolean updateDate) {
         Date nextMedicalReviewDate = null;
-        Date lastAssessmentDate = null;
+        Date lastReviewDate = null;
         if (updateDate) {
             nextMedicalReviewDate = patientTreatmentPlanService.getNextFollowUpDate(patientTrackId,
                     Constants.MEDICAL_REVIEW_FREQUENCY);
-            lastAssessmentDate = new Date();
+            lastReviewDate = new Date();
         }
         if (!isMedicationPrescribed) {
             if (prescriptionRepository
                 .findByPatientTrackIdAndRemainingPrescriptionDaysGreaterThanAndIsDeletedFalse(patientTrackId, Constants.ZERO)
                 .isEmpty()) {
                 patientTrackerService.updateForFillPrescription(patientTrackId, Constants.BOOLEAN_FALSE,
-                    lastAssessmentDate, nextMedicalReviewDate);
+                    lastReviewDate, nextMedicalReviewDate);
             }
         } else {
-            patientTrackerService.updateForFillPrescription(patientTrackId, Constants.BOOLEAN_TRUE, lastAssessmentDate,
+            patientTrackerService.updateForFillPrescription(patientTrackId, Constants.BOOLEAN_TRUE, lastReviewDate,
                 nextMedicalReviewDate);
         }
     }

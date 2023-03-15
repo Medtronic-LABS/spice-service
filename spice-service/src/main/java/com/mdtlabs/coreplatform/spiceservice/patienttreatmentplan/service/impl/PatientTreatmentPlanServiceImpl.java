@@ -297,6 +297,7 @@ public class PatientTreatmentPlanServiceImpl implements PatientTreatmentPlanServ
         Logger.logDebug("In PatientTreatmentPlanServiceImpl, construct patient treatment plan response");
         List<Map<String, String>> responseList = new ArrayList<>();
         if (frequencyLabels.length == frequencies.size()) {
+            responseList.add(Map.of(Constants.LABEL, frequencyTypeMap.get(frequencyService.getFrequencyByType(Constants.FREQUENCY_HBA1C_CHECK).getId()), Constants.VALUE, Constants.HYPHEN));
             for (Frequency frequency : frequencies) {
                 Map<String, String> responseAsMap = new HashMap<>();
                 switch (frequency.getType()) {
