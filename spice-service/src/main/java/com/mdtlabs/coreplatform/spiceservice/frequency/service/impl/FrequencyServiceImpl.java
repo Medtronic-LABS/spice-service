@@ -55,7 +55,7 @@ public class FrequencyServiceImpl implements FrequencyService {
 	public Frequency getFrequencyByFrequencyNameAndType(String name, String type) {
 			Constants.FREQUENCY_LIST = findByIsDeletedFalseAndIsActiveTrue();
         return Constants.FREQUENCY_LIST.stream().filter(
-                frequency -> frequency.getName().equals(name) && frequency.getType().equals(type)).findFirst().orElse(null);
+                frequency -> frequency.getName().equalsIgnoreCase(name) && frequency.getType().equalsIgnoreCase(type)).findFirst().orElse(null);
 	}
 
 	/**

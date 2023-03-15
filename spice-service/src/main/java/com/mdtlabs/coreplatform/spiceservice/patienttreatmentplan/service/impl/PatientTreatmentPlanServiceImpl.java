@@ -175,6 +175,19 @@ public class PatientTreatmentPlanServiceImpl implements PatientTreatmentPlanServ
             responseAsMap.put(Constants.VALUE, frequency.getName());
             responseList.add(responseAsMap);
         }
+        
+        if (null != treatmentPlan.getHba1cCheckFrequency()) {
+            Map<String, String> responseAsMap = new HashMap<>();
+            Frequency frequency = frequencyService
+                .getFrequencyByFrequencyNameAndType(treatmentPlan.getHba1cCheckFrequency(), Constants.FREQUENCY_HBA1C_CHECK);
+            if (frequencyMap.containsKey(frequency.getId())) {
+                frequency.setName(frequencyMap.get(frequency.getId()));
+            }
+            responseAsMap.put(Constants.LABEL, frequencyTypeMap.get(frequency.getId()));
+            responseAsMap.put(Constants.VALUE, frequency.getName());
+            responseList.add(responseAsMap);
+        }
+    
         return responseList;
     }
     
