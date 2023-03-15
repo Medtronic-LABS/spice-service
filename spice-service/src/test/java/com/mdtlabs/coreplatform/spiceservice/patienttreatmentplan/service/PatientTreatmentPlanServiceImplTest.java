@@ -288,7 +288,8 @@ public class PatientTreatmentPlanServiceImplTest {
         Assertions.assertNotNull(treatmentPlanList.get(0));
         Assertions.assertEquals(1l, treatmentPlanList.get(0).getPatientTrackId());
         Assertions.assertNotNull(frequency);
-        Date actualDate = treatmentPlanService.getNextFollowUpDate(treatmentPlanList.get(0).getPatientTrackId(), freqName);
+        Date actualDate = treatmentPlanService
+                .getNextFollowUpDate(treatmentPlanList.get(0).getPatientTrackId(), freqName);
         Assertions.assertNotNull(actualDate);
 
     }
@@ -314,7 +315,8 @@ public class PatientTreatmentPlanServiceImplTest {
                 .thenReturn(date);
         when(frequencyService.getFrequencyByFrequencyNameAndType(freqName, freqType)).thenReturn(frequency);
         Assertions.assertNotNull(frequency);
-        Date actualDate = treatmentPlanService.getNextFollowUpDate(treatmentPlanList.get(0).getPatientTrackId(), freqName);
+        Date actualDate = treatmentPlanService
+                .getNextFollowUpDate(treatmentPlanList.get(0).getPatientTrackId(), freqName);
         dateUtil.close();
         Assertions.assertEquals(date, actualDate);
 
@@ -482,7 +484,8 @@ public class PatientTreatmentPlanServiceImplTest {
         //then
         Map<Long, String> frequencyMap = new HashMap<>();
         Map<Long, String> frequencyTypeMap = new HashMap<>();
-        treatmentPlanResponse = treatmentPlanService.updateNextFollowupDetailsForExisting(treatmentPlan, patientTracker, frequencyMap, frequencyTypeMap);
+        treatmentPlanResponse = treatmentPlanService.updateNextFollowupDetailsForExisting(treatmentPlan,
+                patientTracker, frequencyMap, frequencyTypeMap);
         actualresponse = treatmentPlanService.createProvisionalTreatmentPlan(patientTracker,
                 cvdRiskLevel, tenantId);
         TestDataProvider.cleanUp();

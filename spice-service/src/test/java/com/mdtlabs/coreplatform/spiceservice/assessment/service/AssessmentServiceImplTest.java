@@ -3,6 +3,7 @@ package com.mdtlabs.coreplatform.spiceservice.assessment.service;
 import java.util.ArrayList;
 import java.util.Date;
 import java.util.List;
+import java.util.Map;
 import java.util.stream.Collectors;
 
 import org.junit.jupiter.api.Assertions;
@@ -17,10 +18,13 @@ import org.mockito.MockedStatic;
 import org.mockito.junit.jupiter.MockitoExtension;
 import org.mockito.junit.jupiter.MockitoSettings;
 import org.mockito.quality.Strictness;
+import org.modelmapper.ModelMapper;
+import org.modelmapper.TypeToken;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 
 import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.mockito.Mockito.doNothing;
 import static org.mockito.Mockito.mockStatic;
 import static org.mockito.Mockito.when;
 
@@ -37,14 +41,18 @@ import com.mdtlabs.coreplatform.common.model.dto.spice.ComplianceDTO;
 import com.mdtlabs.coreplatform.common.model.dto.spice.RiskAlgorithmDTO;
 import com.mdtlabs.coreplatform.common.model.dto.spice.SymptomDTO;
 import com.mdtlabs.coreplatform.common.model.dto.spice.UserResponseDTO;
+import com.mdtlabs.coreplatform.common.model.entity.Site;
 import com.mdtlabs.coreplatform.common.model.entity.spice.BpLog;
 import com.mdtlabs.coreplatform.common.model.entity.spice.GlucoseLog;
+import com.mdtlabs.coreplatform.common.model.entity.spice.MentalHealth;
 import com.mdtlabs.coreplatform.common.model.entity.spice.PatientAssessment;
 import com.mdtlabs.coreplatform.common.model.entity.spice.PatientMedicalCompliance;
 import com.mdtlabs.coreplatform.common.model.entity.spice.PatientSymptom;
 import com.mdtlabs.coreplatform.common.model.entity.spice.PatientTracker;
+import com.mdtlabs.coreplatform.common.model.entity.spice.PatientTreatmentPlan;
 import com.mdtlabs.coreplatform.common.model.entity.spice.RedRiskNotification;
 import com.mdtlabs.coreplatform.common.util.spice.SpiceUtil;
+import com.mdtlabs.coreplatform.spiceservice.AdminApiInterface;
 import com.mdtlabs.coreplatform.spiceservice.NotificationApiInterface;
 import com.mdtlabs.coreplatform.spiceservice.UserApiInterface;
 import com.mdtlabs.coreplatform.spiceservice.assessment.repository.PatientAssessmentRepository;
@@ -52,10 +60,13 @@ import com.mdtlabs.coreplatform.spiceservice.assessment.service.impl.AssessmentS
 import com.mdtlabs.coreplatform.spiceservice.bplog.service.BpLogService;
 import com.mdtlabs.coreplatform.spiceservice.common.RiskAlgorithm;
 import com.mdtlabs.coreplatform.spiceservice.common.repository.RedRiskNotificationRepository;
+import com.mdtlabs.coreplatform.spiceservice.customizedmodules.service.CustomizedModulesService;
 import com.mdtlabs.coreplatform.spiceservice.glucoselog.service.GlucoseLogService;
+import com.mdtlabs.coreplatform.spiceservice.mentalhealth.service.MentalHealthService;
 import com.mdtlabs.coreplatform.spiceservice.patientmedicalcompliance.service.PatientMedicalComplianceService;
 import com.mdtlabs.coreplatform.spiceservice.patientsymptom.service.PatientSymptomService;
 import com.mdtlabs.coreplatform.spiceservice.patienttracker.service.PatientTrackerService;
+import com.mdtlabs.coreplatform.spiceservice.patienttreatmentplan.service.PatientTreatmentPlanService;
 import com.mdtlabs.coreplatform.spiceservice.util.TestDataProvider;
 
 /**
@@ -73,7 +84,7 @@ public class AssessmentServiceImplTest {
     @InjectMocks()
     private AssessmentServiceImpl assessmentService;
     @Mock
-    private AssessmentServiceImpl service;
+    private AdminApiInterface adminApiInterface;
     @Mock
     private RiskAlgorithm riskAlgorithm;
     @Mock
@@ -96,6 +107,14 @@ public class AssessmentServiceImplTest {
     private RedRiskNotificationRepository notificationRepository;
     @Mock
     private UserApiInterface userApiInterface;
+    @Mock
+    private ModelMapper mapper;
+    @Mock
+    private MentalHealthService mentalHealthService;
+    @Mock
+    private PatientTreatmentPlanService treatmentPlanService;
+    @Mock
+    private CustomizedModulesService customizedModulesService;
     private AssessmentDTO assessmentDTO = TestDataProvider.getAssessmentDto();
     private PatientTracker patientTracker = TestDataProvider.getPatientTracker();
 
@@ -157,7 +176,8 @@ public class AssessmentServiceImplTest {
                 .thenReturn(patientMedicalCompliances);
         List<PatientMedicalCompliance> medicalCompliances = patientMedicalComplianceService
                 .addPatientMedicalCompliance(patientMedicalCompliances);
-        List<PatientMedicalCompliance> response = assessmentService.createPatientCompliances(complianceDTOS,1l, 1l, 1l);
+        List<PatientMedicalCompliance> response = assessmentService.createPatientCompliances(complianceDTOS,
+                1l, 1l, 1l);
         Assertions.assertEquals(medicalCompliances.size(), patientMedicalCompliances.size());
         Assertions.assertEquals(response, medicalCompliances);
 
@@ -209,11 +229,11 @@ public class AssessmentServiceImplTest {
         algorithmDTO.setRiskLevel(patientTracker.getRiskLevel());
         Assertions.assertNotNull(assessmentDTO.getSymptoms());
         algorithmDTO.setSymptoms(assessmentDTO.getSymptoms()
-               .stream().map(SymptomDTO::getSymptomId).collect(Collectors.toSet()));
+                .stream().map(SymptomDTO::getSymptomId).collect(Collectors.toSet()));
         when(riskAlgorithm.getRiskLevelInAssessmentDbm(algorithmDTO)).thenReturn(response);
         String riskMessage = assessmentService.calculateRiskLevel(assessmentDTO, patientTracker);
         String actualResponse = riskAlgorithm.getRiskLevelInAssessmentDbm(algorithmDTO);
-        Assertions.assertEquals(riskMessage,actualResponse);
+        Assertions.assertEquals(riskMessage, actualResponse);
 
     }
 
@@ -225,9 +245,9 @@ public class AssessmentServiceImplTest {
         Assertions.assertNull(assessment.getGlucoseLog());
         Assertions.assertNotNull(patientTracker);
         algorithmDTO.setPatientTrackId(assessment.getPatientTrackId());
-        when(riskAlgorithm.getRiskLevelInAssessmentDbm(algorithmDTO)).thenReturn("");
+        when(riskAlgorithm.getRiskLevelInAssessmentDbm(algorithmDTO)).thenReturn(null);
         String response = riskAlgorithm.getRiskLevelInAssessmentDbm(algorithmDTO);
-        Assertions.assertEquals("", response);
+        Assertions.assertEquals(null, response);
 
     }
 
@@ -238,7 +258,7 @@ public class AssessmentServiceImplTest {
         GlucoseLog glucoseLog = null;
         //when
         Assertions.assertThrows(DataNotFoundException.class,
-                ()-> assessmentService.createAssessmentGlucoseLog(glucoseLog));
+                () -> assessmentService.createAssessmentGlucoseLog(glucoseLog));
 
     }
 
@@ -261,7 +281,7 @@ public class AssessmentServiceImplTest {
         Assertions.assertEquals(glucoseLog, actualGlucoseLog);
         Assertions.assertEquals(glucoseLog.getGlucoseLogId(), actualGlucoseLog.getGlucoseLogId());
         //given
-        glucoseLog.setBgTakenOn(new Date(28/02/23));
+        glucoseLog.setBgTakenOn(new Date(28 / 02 / 23));
         exisitingGlucoseLog.setBgTakenOn(new Date());
         glucoseLog.setOldRecord(Constants.BOOLEAN_TRUE);
         //when
@@ -389,7 +409,7 @@ public class AssessmentServiceImplTest {
 
     @ParameterizedTest
     @DisplayName("CreateAssessmentWithBpLogVales Test")
-    @CsvSource({",  ,  ", ",  , false", ",  , true", "1,  ,  ", ", 1, ", "1,  , true",", 1, true", "1, 1, "})
+    @CsvSource({",  ,  ", ",  , false", ",  , true", "1,  ,  ", ", 1, ", "1,  , true", ", 1, true", "1, 1, "})
     void createAssessmentWithBpLogVales(Integer avgDiastolic, Integer avgSystolic, Boolean isRegularSomker) {
         //given
         BpLog bpLog = new BpLog();
@@ -452,5 +472,173 @@ public class AssessmentServiceImplTest {
         spiceUtil.close();
 
     }
-    
+
+    @Test
+    @DisplayName("CreateAssessment Test")
+    void createAssessment() {
+        //given
+        GlucoseLog glucoseLog = TestDataProvider.getGlucoseLog();
+        BpLog bpLog = TestDataProvider.getBpLog();
+        bpLog.setId(1L);
+        PatientTreatmentPlan treatmentPlan = TestDataProvider.getPatientTreatmentPlan();
+        bpLog.setCvdRiskLevel(Constants.CVD_RISK_MEDIUM);
+        bpLog.setCvdRiskScore(Constants.TWO);
+        bpLog.setLatest(Constants.BOOLEAN_TRUE);
+        bpLog.setIsRegularSmoker(Constants.BOOLEAN_FALSE);
+        bpLog.setType(Constants.ASSESSMENT);
+        bpLog.setRiskLevel(Constants.EMPTY);
+        bpLog.setUnitMeasurement(UnitConstants.IMPERIAL);
+        bpLog.setBpTakenOn(new Date());
+        patientTracker = TestDataProvider.getPatientTracker();
+        patientTracker.setRiskLevel(Constants.HIGH);
+        PatientAssessment assessment = TestDataProvider.getPatientAssessment();
+        MentalHealth mentalHealth = TestDataProvider.getMentalHealth();
+        Long assessmentId = 1l;
+        AssessmentResponseDTO responseDTO = TestDataProvider.getAssessmentResponseDto();
+        assessmentDTO.setUnitMeasurement(UnitConstants.IMPERIAL);
+        assessmentDTO.setBpLog(bpLog);
+        assessmentDTO.setGlucoseLog(glucoseLog);
+        assessmentDTO.setPhq4(mentalHealth);
+        Site site = TestDataProvider.getSite();
+        TestDataProvider.init();
+        MockedStatic<SpiceUtil> spiceUtil = mockStatic(SpiceUtil.class);
+        ResponseEntity<Site> siteResponse = new ResponseEntity<>(site, HttpStatus.OK);
+        PatientAssessment patientAssessment = new PatientAssessment(1l, null,
+                Constants.ASSESSMENT, 4L,
+                1L);
+        //when
+        spiceUtil.when(() -> SpiceUtil.convertBpLogUnits(assessmentDTO.getBpLog(), assessmentDTO.getUnitMeasurement()))
+                .thenReturn(bpLog);
+        when(patientTrackerService.getPatientTrackerById(assessmentDTO.getPatientTrackId())).thenReturn(patientTracker);
+        spiceUtil.when(() -> SpiceUtil.convertBpLogUnits(bpLog, UnitConstants.METRIC)).thenReturn(bpLog);
+        BpLog constructBpLog = assessmentService.constructBpLog(assessmentDTO, Constants.CVD_RISK_MEDIUM);
+        when(glucoseLogService.addGlucoseLog(glucoseLog, Constants.BOOLEAN_FALSE)).thenReturn(glucoseLog);
+        when(bpLogService.addBpLog(constructBpLog, Constants.BOOLEAN_FALSE)).thenReturn(constructBpLog);
+        when(assessmentRepository.save(new PatientAssessment(1l, 1l,
+                Constants.ASSESSMENT, assessmentDTO.getTenantId(),
+                assessmentDTO.getPatientTrackId()))).thenReturn(assessment);
+        when(mapper.map(assessmentDTO.getPhq4(), new TypeToken<MentalHealth>() {
+        }.getType())).thenReturn(mentalHealth);
+        doNothing().when(mentalHealthService).setPhq4Score(mentalHealth);
+        when(mentalHealthService.createMentalHealth(mentalHealth, patientTracker,
+                Constants.BOOLEAN_TRUE)).thenReturn(mentalHealth);
+        TestDataProvider.getStaticMock();
+        when(adminApiInterface.getSiteById(Constants.AUTH_TOKEN_SUBJECT, 1l, 1l))
+                .thenReturn(siteResponse);
+        glucoseLog = assessmentService.constructGlucoseLog(assessmentDTO);
+        when(treatmentPlanService.getPatientTreatmentPlan(assessmentDTO.getPatientTrackId())).thenReturn(treatmentPlan);
+
+        when(patientTrackerService.addOrUpdatePatientTracker(patientTracker)).thenReturn(patientTracker);
+        when(assessmentRepository.save(patientAssessment)).thenReturn(patientAssessment);
+        //then
+        AssessmentResponseDTO response = assessmentService.createAssessment(assessmentDTO);
+        spiceUtil.close();
+        TestDataProvider.cleanUp();
+        Assertions.assertEquals(responseDTO.getPatientDetails().getId(), response.getPatientDetails().getId());
+    }
+
+    @Test
+    @DisplayName("CreateAssessmentForRedRiskPatient Test")
+    void createAssessmentForRedRiskPatient() {
+        //given
+        AssessmentResponseDTO responseDTO = TestDataProvider.getAssessmentResponseDto();
+        responseDTO.getPatientDetails().setPatientStatus(Constants.ENROLLED);
+        responseDTO.setRiskMessage("Take your prescribed medication and come back in 3 days for a BP recheck. Your doctor may ask you to come for medical review");
+        patientTracker.setRedRiskPatient(Constants.BOOLEAN_FALSE);
+        patientTracker.setInitialReview(Constants.BOOLEAN_TRUE);
+        GlucoseLog glucoseLog = TestDataProvider.getGlucoseLog();
+        RiskAlgorithmDTO riskAlgorithmDTO = TestDataProvider.getRiskAlgorithmDto();
+        BpLog bpLog = TestDataProvider.getBpLog();
+        MentalHealth mentalHealth = TestDataProvider.getMentalHealth();
+        assessmentDTO.setBpLog(bpLog);
+        assessmentDTO.setGlucoseLog(glucoseLog);
+        assessmentDTO.setPhq4(mentalHealth);
+        assessmentDTO.setProvisionalDiagnosis(List.of(Constants.PROVISIONALDIAGNOSIS));
+        assessmentDTO.setCustomizedWorkflows(List.of(Map.of("CustomizedModule", TestDataProvider.getCustomizedModule())));
+        assessmentDTO.setCompliances(List.of(TestDataProvider.getComplianceDTO()));
+        PatientAssessment assessment = TestDataProvider.getPatientAssessment();
+        Site site = TestDataProvider.getSite();
+        TestDataProvider.init();
+        ResponseEntity<Site> siteResponse = new ResponseEntity<>(site, HttpStatus.OK);
+        //when
+        when(patientTrackerService.getPatientTrackerById(assessmentDTO.getPatientTrackId())).thenReturn(patientTracker);
+        when(riskAlgorithm.getRiskLevelInAssessmentDbm(riskAlgorithmDTO)).thenReturn(Constants.HIGH);
+        BpLog constructBpLog = assessmentService.constructBpLog(assessmentDTO, Constants.CVD_RISK_MEDIUM);
+        when(bpLogService.addBpLog(constructBpLog, Constants.BOOLEAN_FALSE)).thenReturn(bpLog);
+        GlucoseLog constructGlucoseLog = assessmentService.constructGlucoseLog(assessmentDTO);
+        when(glucoseLogService.addGlucoseLog(constructGlucoseLog, Constants.BOOLEAN_FALSE)).thenReturn(glucoseLog);
+        when(assessmentRepository.save(new PatientAssessment(bpLog.getId(), null,
+                Constants.ASSESSMENT, assessmentDTO.getTenantId(),
+                assessmentDTO.getPatientTrackId()))).thenReturn(assessment);
+        when(mapper.map(assessmentDTO.getPhq4(), new TypeToken<MentalHealth>() {
+        }.getType())).thenReturn(mentalHealth);
+        doNothing().when(mentalHealthService).setPhq4Score(mentalHealth);
+        when(mentalHealthService.createMentalHealth(mentalHealth,
+                patientTracker, Constants.BOOLEAN_TRUE)).thenReturn(mentalHealth);
+        TestDataProvider.getStaticMock();
+        when(adminApiInterface.getSiteById(Constants.AUTH_TOKEN_SUBJECT, 1l, 1l))
+                .thenReturn(siteResponse);
+        when(treatmentPlanService.getPatientTreatmentPlan(patientTracker.getId())).thenReturn(null);
+        doNothing().when(customizedModulesService).createCustomizedModules(assessmentDTO.getCustomizedWorkflows(),
+                Constants.WORKFLOW_ASSESSMENT, patientTracker.getId());
+        when(patientTrackerService.addOrUpdatePatientTracker(patientTracker)).thenReturn(patientTracker);
+        responseDTO.setConfirmDiagnosis(patientTracker.getConfirmDiagnosis());
+        //then
+        AssessmentResponseDTO actualResponse = assessmentService.createAssessment(assessmentDTO);
+        TestDataProvider.cleanUp();
+        Assertions.assertEquals(responseDTO.getPatientDetails().getPatientStatus(),
+                actualResponse.getPatientDetails().getPatientStatus());
+        Assertions.assertEquals(responseDTO.getConfirmDiagnosis(), actualResponse.getConfirmDiagnosis());
+        Assertions.assertEquals(responseDTO.getRiskLevel(), actualResponse.getRiskLevel());
+        Assertions.assertEquals(responseDTO.getRiskMessage(), actualResponse.getRiskMessage());
+    }
+
+    @Test
+    @DisplayName("CreateAssessmentWithNeagtive Test")
+    void createAssessmentWithNegative() {
+        //given
+        Long assessmentLogId = 1l;
+        AssessmentResponseDTO responseDTO = TestDataProvider.getAssessmentResponseDto();
+        responseDTO.getPatientDetails().setPatientStatus(Constants.SCREENED);
+        responseDTO.setRiskLevel(Constants.EMPTY);
+        responseDTO.setRiskMessage(Constants.EMPTY);
+        patientTracker.setRedRiskPatient(Constants.BOOLEAN_FALSE);
+        patientTracker.setInitialReview(Constants.BOOLEAN_TRUE);
+        patientTracker.setPatientStatus(Constants.SCREENED);
+        GlucoseLog glucoseLog = TestDataProvider.getGlucoseLog();
+        glucoseLog.setHba1c(12.2d);
+        RiskAlgorithmDTO riskAlgorithmDTO = TestDataProvider.getRiskAlgorithmDto();
+        BpLog bpLog = TestDataProvider.getBpLog();
+        MentalHealth mentalHealth = TestDataProvider.getMentalHealth();
+        PatientAssessment assessment = TestDataProvider.getPatientAssessment();
+        Site site = TestDataProvider.getSite();
+        TestDataProvider.init();
+        ResponseEntity<Site> siteResponse = new ResponseEntity<>(site, HttpStatus.OK);
+        //when
+        when(patientTrackerService.getPatientTrackerById(assessmentDTO.getPatientTrackId())).thenReturn(patientTracker);
+        when(riskAlgorithm.getRiskLevelInAssessmentDbm(riskAlgorithmDTO)).thenReturn(Constants.HIGH);
+        BpLog constructBpLog = assessmentService.constructBpLog(assessmentDTO, Constants.CVD_RISK_MEDIUM);
+        when(bpLogService.addBpLog(constructBpLog, Constants.BOOLEAN_FALSE)).thenReturn(bpLog);
+        GlucoseLog constructGlucoseLog = assessmentService.constructGlucoseLog(assessmentDTO);
+        when(glucoseLogService.addGlucoseLog(constructGlucoseLog, Constants.BOOLEAN_FALSE)).thenReturn(glucoseLog);
+        when(assessmentRepository.save(new PatientAssessment(bpLog.getId(), null,
+                Constants.ASSESSMENT, assessmentDTO.getTenantId(),
+                assessmentDTO.getPatientTrackId()))).thenReturn(assessment);
+        when(mapper.map(assessmentDTO.getPhq4(), new TypeToken<MentalHealth>() {
+        }.getType())).thenReturn(mentalHealth);
+        TestDataProvider.getStaticMock();
+        when(adminApiInterface.getSiteById(Constants.AUTH_TOKEN_SUBJECT, 1l, 1l))
+                .thenReturn(siteResponse);
+        when(treatmentPlanService.getPatientTreatmentPlan(patientTracker.getId())).thenReturn(null);
+        when(patientTrackerService.addOrUpdatePatientTracker(patientTracker)).thenReturn(patientTracker);
+        responseDTO.setConfirmDiagnosis(patientTracker.getConfirmDiagnosis());
+        //then
+        AssessmentResponseDTO actualResponse = assessmentService.createAssessment(assessmentDTO);
+        TestDataProvider.cleanUp();
+        Assertions.assertEquals(responseDTO.getPatientDetails().getPatientStatus(),
+                actualResponse.getPatientDetails().getPatientStatus());
+        Assertions.assertEquals(responseDTO.getConfirmDiagnosis(), actualResponse.getConfirmDiagnosis());
+        Assertions.assertEquals(responseDTO.getRiskLevel(), actualResponse.getRiskLevel());
+        Assertions.assertEquals(responseDTO.getRiskMessage(), actualResponse.getRiskMessage());
+    }
 }

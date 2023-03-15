@@ -77,6 +77,7 @@ public class PatientMapperTest {
         //given
         BpLog bpLog = TestDataProvider.getBpLog();
         EnrollmentRequestDTO enrollmentRequestDTO = TestDataProvider.getEnrollmentRequestDto();
+        enrollmentRequestDTO.getBpLog().setId(null);
         bpLog.setCvdRiskLevel(enrollmentRequestDTO.getCvdRiskLevel());
         bpLog.setCvdRiskScore(enrollmentRequestDTO.getCvdRiskScore());
         bpLog.setIsRegularSmoker(enrollmentRequestDTO.getIsRegularSmoker());
@@ -122,8 +123,9 @@ public class PatientMapperTest {
         otherGlucoseLog.setGlucoseValue(22.0);
         otherGlucoseLog.setGlucoseLogId(1l);
         enrollmentRequestDTO.setGlucoseLog(otherGlucoseLog);
-        otherGlucoseLog.setType(Constants.ENROLLMENT);
+        otherGlucoseLog.setType(Constants.MEDICAL_REVIEW);
         otherGlucoseLog.setLatest(Constants.BOOLEAN_TRUE);
+        otherGlucoseLog.setUpdatedFromEnrollment(Constants.BOOLEAN_TRUE);
         //then
         actualGlucoseLog = patientMapper.setGlucoseLog(enrollmentRequestDTO, glucoseLog);
         Assertions.assertEquals(otherGlucoseLog, actualGlucoseLog);

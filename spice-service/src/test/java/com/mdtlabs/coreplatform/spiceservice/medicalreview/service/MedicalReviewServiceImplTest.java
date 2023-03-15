@@ -224,7 +224,7 @@ public class MedicalReviewServiceImplTest {
     }
 
     @Test
-    @DisplayName("GetMedicalReviewSummaryHistorywithInvalidVisitId Test")
+    @DisplayName("GetMedicalReviewSummaryHistoryWithInvalidVisitId Test")
     void getMedicalReviewSummaryHistoryWithInvalidVisitId() {
         //given
         RequestDTO requestDTO = TestDataProvider.getRequestDto();
@@ -236,5 +236,19 @@ public class MedicalReviewServiceImplTest {
         //when
         Assertions.assertThrows(DataNotAcceptableException.class,
                 () -> medicalReviewService.getMedicalReviewSummaryHistory(requestDTO));
+    }
+
+    //@Test
+    @DisplayName("GetMedicalReviewSummaryHistory Test")
+    void getMedicalReviewSummaryHistory() {
+        //given
+        RequestDTO requestDTO = TestDataProvider.getRequestDto();
+        MedicalReviewResponseDTO responseDTO = TestDataProvider.getMedicalResponseDto();
+        PatientVisit patientVisit = TestDataProvider.getPatientVisit();
+        //when
+        when(patientVisitService.getPatientVisitById(requestDTO.getPatientVisitId())).thenReturn(patientVisit);
+        //then
+        responseDTO = medicalReviewService.getMedicalReviewSummaryHistory(requestDTO);
+
     }
 }

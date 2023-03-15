@@ -97,52 +97,55 @@ public class FrequencyServiceImplTest {
     @DisplayName("GetFrequencyByNameAndType Test")
     void getFrequencyByNameAndType() {
         //given
-        frequencies  = new ArrayList<>();
         List<Frequency> frequencyList = List.of(frequency);
         //when
         when(frequencyRepository.findByIsDeletedFalseAndIsActiveTrueOrderByDisplayOrderAsc()).thenReturn(frequencyList);
         //then
         actualFrequency = frequencyService
                 .getFrequencyByFrequencyNameAndType(frequency.getName(), frequency.getType());
-        Assertions.assertTrue(frequencies.isEmpty());
+        Assertions.assertFalse(frequencyList.isEmpty());
         Assertions.assertEquals(frequency.getName(), actualFrequency.getName());
         Assertions.assertEquals(frequency.getType(), actualFrequency.getType());
         Assertions.assertEquals(frequency.getId(), actualFrequency.getId());
         Assertions.assertEquals(actualFrequency.getName(), frequencyList.get(0).getName());
         //given
-        frequencies  = new ArrayList<>();
+        Constants.FREQUENCY_LIST = List.of(frequency);
         //when
-        when(frequencyRepository.findByIsDeletedFalseAndIsActiveTrueOrderByDisplayOrderAsc()).thenReturn(frequencies);
+        when(frequencyRepository.findByIsDeletedFalseAndIsActiveTrueOrderByDisplayOrderAsc()).thenReturn(frequencyList);
         //then
         actualFrequency = frequencyService.getFrequencyByFrequencyNameAndType(Constants.EMPTY, Constants.EMPTY);
-        Assertions.assertEquals(null, actualFrequency);
+        Assertions.assertNull(actualFrequency);
     }
 
     @Test
     @DisplayName("GetFrequencyByRiskLevel Test")
     void getFrequencyByRiskLevel() {
         //given
-        frequencies  = new ArrayList<>();
         List<Frequency> frequencyList = List.of(frequency);
         //when
         when(frequencyRepository.findByIsDeletedFalseAndIsActiveTrueOrderByDisplayOrderAsc()).thenReturn(frequencyList);
         //then
-        Assertions.assertTrue(frequencies.isEmpty());
         Assertions.assertNotNull(frequencyList);
         actualFrequencies = frequencyService.getFrequencyListByRiskLevel(frequency.getRiskLevel());
         Assertions.assertEquals(frequency.getRiskLevel(), actualFrequencies.get(0).getRiskLevel());
+        //given
+        frequencies = List.of(frequency);
+        //when
+        when(frequencyRepository.findByIsDeletedFalseAndIsActiveTrueOrderByDisplayOrderAsc()).thenReturn(frequencyList);
+        //then
+        actualFrequencies = frequencyService.getFrequencyListByRiskLevel(Constants.HIGH);
+        Assertions.assertEquals(List.of(), actualFrequencies);
+        Assertions.assertTrue(actualFrequencies.isEmpty());
     }
 
     @Test
     @DisplayName("GetActiveFrequencies Test")
     void findByIsDeletedAndIsActiveTrue() {
         //given
-        frequencies = new ArrayList<>();
         List<Frequency> frequencyList = List.of(frequency);
         //when
         when(frequencyRepository.findByIsDeletedFalseAndIsActiveTrueOrderByDisplayOrderAsc()).thenReturn(frequencyList);
         //then
-        Assertions.assertTrue(frequencies.isEmpty());
         actualFrequencies = frequencyService.findByIsDeletedFalseAndIsActiveTrue();
         Assertions.assertEquals(frequencyList.size(), actualFrequencies.size());
         Assertions.assertEquals(frequencyList.get(0), actualFrequencies.get(0));
@@ -158,26 +161,48 @@ public class FrequencyServiceImplTest {
     }
 
     @Test
-    @DisplayName("GetFrequencyByCultureId Test")
-    void testGetFrequencyByCulture() {
+    @DisplayName("GetFrequencies Test")
+    void getfrequencies() {
         //given
-        Long cultureId = 1l;
-        frequencies = new ArrayList<>();
+        Constants.FREQUENCY_LIST = List.of();
         List<Frequency> frequencyList = List.of(frequency);
         //when
         when(frequencyRepository.findByIsDeletedFalseAndIsActiveTrueOrderByDisplayOrderAsc()).thenReturn(frequencyList);
         //then
-        Assertions.assertTrue(frequencies.isEmpty());
+        Assertions.assertTrue(Constants.FREQUENCY_LIST.isEmpty());
         actualFrequencies = frequencyService.getFrequencies();
-        Assertions.assertTrue(frequencies.isEmpty());
-        Assertions.assertEquals(frequencyList.get(0), actualFrequencies.get(0));
+        Assertions.assertEquals(frequencyList, actualFrequencies);
         //given
-        frequencies = List.of(frequency);
-        Assertions.assertFalse(frequencies.isEmpty());
+        Constants.FREQUENCY_LIST = List.of(frequency);
+        //then
+        Assertions.assertFalse(Constants.FREQUENCY_LIST.isEmpty());
         actualFrequencies = frequencyService.getFrequencies();
-        Assertions.assertEquals(frequencies.size(), actualFrequencies.size());
-        Assertions.assertEquals(frequencies.get(0), actualFrequencies.get(0));
+        Assertions.assertEquals(Constants.FREQUENCY_LIST, actualFrequencies);
     }
 
+    @Test
+    @DisplayName("GetFrequencyByType Test")
+    void getFrequencyByType() {
+        //given
+        String type = Constants.TYPE;
+        Constants.FREQUENCY_LIST = new ArrayList<>();
+        List<Frequency> frequencyList = List.of(frequency);
+        //when
+        when(frequencyRepository.findByIsDeletedFalseAndIsActiveTrueOrderByDisplayOrderAsc()).thenReturn(frequencyList);
+        //then
+        Assertions.assertTrue(Constants.FREQUENCY_LIST.isEmpty());
+        Assertions.assertThrows(DataNotFoundException.class, () -> frequencyService.getFrequencyByType(type));
+        //given
+        frequency.setType(type);
+        frequencyList = List.of(frequency);
+        //when
+        when(frequencyRepository.findByIsDeletedFalseAndIsActiveTrueOrderByDisplayOrderAsc()).thenReturn(frequencyList);
+        //then
+        Assertions.assertFalse(Constants.FREQUENCY_LIST.isEmpty());
+        actualFrequency = frequencyService.getFrequencyByType(type);
+        Assertions.assertEquals(frequency, actualFrequency);
+        Assertions.assertEquals(frequency.getType(), actualFrequency.getType());
+        Assertions.assertEquals(frequency.getId(), actualFrequency.getId());
 
+    }
 }

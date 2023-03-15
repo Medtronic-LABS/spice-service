@@ -231,6 +231,7 @@ public class TestDataProvider {
 
     public static BpLog getBpLog() {
         BpLog bpLog = getBpLog(80, 50, List.of(), 0);
+        bpLog.setId(1l);
         bpLog.setPatientTrackId(1l);
         bpLog.setRiskLevel(Constants.CVD_RISK_MEDIUM);
         bpLog.setIsRegularSmoker(Constants.BOOLEAN_TRUE);
@@ -266,6 +267,7 @@ public class TestDataProvider {
         glucoseLog.setId(1l);
         glucoseLog.setTenantId(4l);
         glucoseLog.setGlucoseLogId(1l);
+        glucoseLog.setGlucoseValue(22d);
         glucoseLog.setPatientTrackId(1l);
         glucoseLog.setType(Constants.MEDICAL_REVIEW);
         glucoseLog.setLatest(true);
@@ -282,6 +284,7 @@ public class TestDataProvider {
         AssessmentResponseDTO assessmentResponseDTO = new AssessmentResponseDTO();
         assessmentResponseDTO.setPatientDetails(getPatientDetailsDTO());
         assessmentResponseDTO.setBpLog(getBpLogDTO());
+        assessmentResponseDTO.setPhq4(getMentalHealthDto());
         assessmentResponseDTO.setGlucoseLog(getGlucoseLogDTO());
         return assessmentResponseDTO;
     }
@@ -289,6 +292,8 @@ public class TestDataProvider {
     public static PatientDetailDTO getPatientDetailsDTO() {
         PatientDetailDTO patientDetailDTO = new PatientDetailDTO();
         patientDetailDTO.setId(1l);
+        patientDetailDTO.setFirstName(Constants.NAME);
+        patientDetailDTO.setCountryId(1l);
         patientDetailDTO.setPatientTrackId(1l);
         patientDetailDTO.setNationalId("123qwe456");
         patientDetailDTO.setSiteId(1l);
@@ -721,12 +726,12 @@ public class TestDataProvider {
         patientTracker.setGender(Constants.GENDER_MALE);
         patientTracker.setCvdRiskLevel(Constants.CVD_RISK_MEDIUM);
         patientTracker.setCvdRiskScore(Constants.TWO);
-        patientTracker.setFirstName("Test");
+        patientTracker.setFirstName(Constants.NAME);
         patientTracker.setTenantId(4l);
         patientTracker.setId(1l);
         patientTracker.setSiteId(1l);
         patientTracker.setNationalId("123qwe456");
-        patientTracker.setAge(33);
+        patientTracker.setAge(32);
         patientTracker.setIsRegularSmoker(Constants.BOOLEAN_FALSE);
         return patientTracker;
     }
@@ -1369,6 +1374,7 @@ public class TestDataProvider {
         patientAssessment.setPatientTrackId(1l);
         patientAssessment.setBpLogId(1l);
         patientAssessment.setGlucoseLogId(1l);
+        patientAssessment.setType(Constants.ASSESSMENT);
         patientAssessment.setId(1l);
         patientAssessment.setTenantId(4l);
         return patientAssessment;

@@ -16,8 +16,13 @@ import org.junit.jupiter.params.provider.CsvSource;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
+import org.mockito.junit.jupiter.MockitoSettings;
+import org.mockito.quality.Strictness;
+import org.springframework.http.HttpStatus;
+import org.springframework.http.ResponseEntity;
 
 import static com.mdtlabs.coreplatform.spiceservice.util.TestDataProvider.getUserDTO;
+import static org.mockito.Mockito.doNothing;
 import static org.mockito.Mockito.when;
 
 import com.mdtlabs.coreplatform.common.Constants;
@@ -29,15 +34,21 @@ import com.mdtlabs.coreplatform.common.model.dto.spice.CommonRequestDTO;
 import com.mdtlabs.coreplatform.common.model.dto.spice.NutritionLifestyleResponseDTO;
 import com.mdtlabs.coreplatform.common.model.dto.spice.PatientNutritionLifestyleRequestDTO;
 import com.mdtlabs.coreplatform.common.model.dto.spice.RequestDTO;
+import com.mdtlabs.coreplatform.common.model.entity.Culture;
 import com.mdtlabs.coreplatform.common.model.entity.spice.NutritionLifestyle;
 import com.mdtlabs.coreplatform.common.model.entity.spice.PatientNutritionLifestyle;
+import com.mdtlabs.coreplatform.common.model.entity.spice.PatientTracker;
 import com.mdtlabs.coreplatform.spiceservice.UserApiInterface;
+import com.mdtlabs.coreplatform.spiceservice.metadata.service.CultureService;
 import com.mdtlabs.coreplatform.spiceservice.metadata.service.NutritionLifestyleService;
 import com.mdtlabs.coreplatform.spiceservice.patientnutritionlifestyle.repository.PatientNutritionLifestyleRepository;
 import com.mdtlabs.coreplatform.spiceservice.patientnutritionlifestyle.service.impl.PatientNutritionLifestyleServiceImpl;
+import com.mdtlabs.coreplatform.spiceservice.patienttracker.service.PatientTrackerService;
+import com.mdtlabs.coreplatform.spiceservice.patienttreatmentplan.service.PatientTreatmentPlanService;
 import com.mdtlabs.coreplatform.spiceservice.util.TestDataProvider;
 
 @ExtendWith(MockitoExtension.class)
+@MockitoSettings(strictness = Strictness.LENIENT)
 public class PatientNutritionLifestyleServiceImplTest {
 
     @InjectMocks
@@ -48,6 +59,12 @@ public class PatientNutritionLifestyleServiceImplTest {
     private NutritionLifestyleService nutritionLifestyleService;
     @Mock
     private UserApiInterface userApiInterface;
+    @Mock
+    private CultureService cultureService;
+    @Mock
+    private PatientTreatmentPlanService treatmentPlanService;
+    @Mock
+    private PatientTrackerService patientTrackerService;
     private PatientNutritionLifestyle patientNutritionLifestyle;
 
     @Test
@@ -67,12 +84,17 @@ public class PatientNutritionLifestyleServiceImplTest {
         PatientNutritionLifestyleRequestDTO requestDTO = TestDataProvider.getNutritionLifestyleRequestDto();
         PatientNutritionLifestyle nutritionLifestyle = TestDataProvider.getPatientNutritionLifeStyle();
         nutritionLifestyle.setReferredBy(1l);
+        PatientTracker patientTracker = TestDataProvider.getPatientTracker();
         nutritionLifestyle.setLifestyles(null);
         requestDTO.setNutritionist(Constants.BOOLEAN_FALSE);
         TestDataProvider.init();
         //when
         TestDataProvider.getStaticMock();
         when(lifestyleRepository.save(nutritionLifestyle)).thenReturn(nutritionLifestyle);
+        when(treatmentPlanService.getNextFollowUpDate(1l,
+                Constants.MEDICAL_REVIEW_FREQUENCY)).thenReturn(new Date());
+        when(patientTrackerService.getPatientTrackerById(1l)).thenReturn(patientTracker);
+        when(patientTrackerService.addOrUpdatePatientTracker(patientTracker)).thenReturn(patientTracker);
         //then
         PatientNutritionLifestyle actualResult = patientNutritionLifestyleService
                 .addPatientNutritionLifestyle(requestDTO);
@@ -82,7 +104,7 @@ public class PatientNutritionLifestyleServiceImplTest {
 
     }
 
-    //@Test
+   // @Test
     @DisplayName("AddPatientNutritionLifestyle Test")
     void addPatientNutritionLifestyle() {
         //given
@@ -96,11 +118,12 @@ public class PatientNutritionLifestyleServiceImplTest {
         NutritionLifestyle lifestyle = TestDataProvider.getNutritionLifestyle();
         requestDTO.setLifestyle(Set.of(1l));
         TestDataProvider.init();
+        nutritionLifestyle.setLifestyles(Set.of(lifestyle));
         //when
         TestDataProvider.getStaticMock();
         when(nutritionLifestyleService.getNutritionLifestyleByIds(requestDTO.getLifestyle()))
                 .thenReturn(Set.of(lifestyle));
-        when(lifestyleRepository.save(nutritionLifestyle)).thenReturn(nutritionLifestyle);
+         when(lifestyleRepository.save(nutritionLifestyle)).thenReturn(nutritionLifestyle);
         //then
         PatientNutritionLifestyle actualResult = patientNutritionLifestyleService
                 .addPatientNutritionLifestyle(requestDTO);
@@ -126,9 +149,10 @@ public class PatientNutritionLifestyleServiceImplTest {
     @DisplayName("GetPatientNutritionWithTrackId Test")
     void getPatientNutritionWithTrackId() {
         //given
+        Culture culture = TestDataProvider.getCulture();
         RequestDTO requestDTO = TestDataProvider.getRequestDto();
-       requestDTO.setNutritionist(Constants.BOOLEAN_TRUE);
-//        requestDTO.setNutritionHistoryRequired(Constants.BOOLEAN_TRUE);
+        requestDTO.setNutritionist(Constants.BOOLEAN_TRUE);
+        requestDTO.setNutritionHistoryRequired(Constants.BOOLEAN_TRUE);
         patientNutritionLifestyle = TestDataProvider.getPatientNutritionLifeStyle();
         List<PatientNutritionLifestyle> nutritionLifestyles = List.of(patientNutritionLifestyle);
         NutritionLifestyleResponseDTO lifestyleResponseDTO = TestDataProvider.getNutritionLifestyleResponseDTO();
@@ -136,13 +160,16 @@ public class PatientNutritionLifestyleServiceImplTest {
         TestDataProvider.init();
         Map<Long, UserDTO> userMap = new HashMap<>();
         userMap.put(1l, TestDataProvider.getUserDTO());
+        ResponseEntity<Map<Long, UserDTO>> mapResponse = new ResponseEntity<>(userMap, HttpStatus.OK);
+        Map<Long, String> cultureMap = Map.of(1l, Constants.NUTRITION_LIFESTYLE);
         //when
         when(lifestyleRepository.getPatientNutritionLifestyles(requestDTO.getPatientTrackId(),
-                requestDTO.getTenantId(), null,
-                Constants.BOOLEAN_TRUE, null)).thenReturn(nutritionLifestyles);
+                requestDTO.getTenantId(), Constants.BOOLEAN_TRUE,null,
+                 null)).thenReturn(nutritionLifestyles);
         TestDataProvider.getStaticMock();
-        when(userApiInterface.getUsers(Constants.BEARER+1L,
-                1L, Set.of(1l)).getBody()).thenReturn(userMap);
+        when(userApiInterface.getUsers(Constants.BEARER+Constants.AUTHORIZATION,
+                1L, Set.of())).thenReturn(mapResponse);
+        doNothing().when(cultureService).getCultureValues();
         //then
         List<NutritionLifestyleResponseDTO> actualResponse = patientNutritionLifestyleService
                 .getPatientNutritionLifeStyleList(requestDTO);
@@ -308,9 +335,14 @@ public class PatientNutritionLifestyleServiceImplTest {
         //given
         boolean status = true;
         patientNutritionLifestyle = TestDataProvider.getPatientNutritionLifeStyle();
+        PatientTracker patientTracker = TestDataProvider.getPatientTracker();
         //when
         when(lifestyleRepository.findByIdAndPatientTrackId(patientNutritionLifestyle.getId(),
                 patientNutritionLifestyle.getPatientTrackId())).thenReturn(patientNutritionLifestyle);
+        when(treatmentPlanService.getNextFollowUpDate(1l,
+                Constants.MEDICAL_REVIEW_FREQUENCY)).thenReturn(new Date());
+        when(patientTrackerService.getPatientTrackerById(1l)).thenReturn(patientTracker);
+        when(patientTrackerService.addOrUpdatePatientTracker(patientTracker)).thenReturn(patientTracker);
         when(lifestyleRepository.save(patientNutritionLifestyle)).thenReturn(patientNutritionLifestyle);
         //then
         boolean actualStatus = patientNutritionLifestyleService
