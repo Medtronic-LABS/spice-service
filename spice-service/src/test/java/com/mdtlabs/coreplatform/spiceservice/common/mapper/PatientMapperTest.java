@@ -83,14 +83,14 @@ public class PatientMapperTest {
         bpLog.setType(Constants.ENROLLMENT);
         bpLog.setLatest(Constants.BOOLEAN_TRUE);
         //then
-        BpLog actualBpLog = patientMapper.setBpLog(enrollmentRequestDTO);
+        BpLog actualBpLog = patientMapper.setBpLog(enrollmentRequestDTO, bpLog);
         Assertions.assertEquals(bpLog, actualBpLog);
         //given
         enrollmentRequestDTO.getBpLog().setId(1l);
         bpLog.setId(bpLog.getId());
         bpLog.setUpdatedFromEnrollment(Constants.BOOLEAN_TRUE);
         //then
-        actualBpLog = patientMapper.setBpLog(enrollmentRequestDTO);
+        actualBpLog = patientMapper.setBpLog(enrollmentRequestDTO, bpLog);
         Assertions.assertEquals(bpLog, actualBpLog);
     }
 

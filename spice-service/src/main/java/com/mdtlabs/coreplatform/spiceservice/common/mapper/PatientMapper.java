@@ -70,18 +70,18 @@ public class PatientMapper {
      * Sets the BpLog values from enrollment data.
      *
      * @param data - enrollment request Data
+     * @param bpLog - BPLog data
      * @return BpLog - BpLog entity
      */
-    public BpLog setBpLog(EnrollmentRequestDTO data) {
-        BpLog bpLog = data.getBpLog();
-        if (!Objects.isNull(bpLog.getBpLogId())) {
-            bpLog.setId(bpLog.getBpLogId());
+    public BpLog setBpLog(EnrollmentRequestDTO data, BpLog bpLog) {
+        if (!Objects.isNull(bpLog.getId())) {
             bpLog.setUpdatedFromEnrollment(Constants.BOOLEAN_TRUE);
+        } else {
+            bpLog.setType(Constants.ENROLLMENT);
         }
         bpLog.setCvdRiskLevel(data.getCvdRiskLevel());
         bpLog.setCvdRiskScore(data.getCvdRiskScore());
         bpLog.setIsRegularSmoker(data.getIsRegularSmoker());
-        bpLog.setType(Constants.ENROLLMENT);
         bpLog.setLatest(Constants.BOOLEAN_TRUE);
         return bpLog;
     }

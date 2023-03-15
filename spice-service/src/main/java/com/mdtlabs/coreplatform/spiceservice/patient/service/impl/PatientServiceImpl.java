@@ -440,7 +440,14 @@ public class PatientServiceImpl extends GenericServiceImpl<Patient> implements P
      * @return BpLog - BpLog entity
      */
     private BpLog addBpLog(EnrollmentRequestDTO data, PatientTracker patientTracker) {
-        BpLog bpLog = patientMapper.setBpLog(data);
+        BpLog bpLog = data.getBpLog();
+        BpLog existingBpLog = null;
+        if (!Objects.isNull(bpLog.getBpLogId())) {
+            existingBpLog = bpLogRepository.findById(bpLog.getBpLogId()).get();
+            mapper.getConfiguration().setPropertyCondition(Conditions.isNotNull());
+            mapper.map(bpLog, existingBpLog);
+        }
+        bpLog = patientMapper.setBpLog(data, null != existingBpLog ? existingBpLog : bpLog);
         if (!Objects.isNull(bpLog.getUnitMeasurement()) && bpLog.getUnitMeasurement().equals(UnitConstants.IMPERIAL)) {
             bpLog = SpiceUtil.convertBpLogUnits(bpLog, UnitConstants.METRIC);
         }
