@@ -80,7 +80,8 @@ public class RegionCustomizationServiceTest {
         //when
         when(regionCustomizationRepository.findByCountryIdAndCategoryAndTypeAndTenantId(
                 customizationRequestDto.getCountryId(), customizationRequestDto.getCategory(),
-                customizationRequestDto.getType(), Constants.BOOLEAN_FALSE, customizationRequestDto.getTenantId()))
+                customizationRequestDto.getType(), Constants.BOOLEAN_FALSE, customizationRequestDto.getTenantId(),
+                customizationRequestDto.getCultureId()))
                 .thenReturn(regionCustomizations);
         //then
         RegionCustomization actualRegionCustomization = regionCustomizationService
@@ -154,12 +155,13 @@ public class RegionCustomizationServiceTest {
         //when
         when(regionCustomizationRepository.findByCountryIdAndCategoryAndTypeAndTenantId(
                 customizationRequestDto.getCountryId(), customizationRequestDto.getCategory(),
-                customizationRequestDto.getType(), Constants.BOOLEAN_FALSE, customizationRequestDto.getTenantId()))
+                customizationRequestDto.getType(), Constants.BOOLEAN_FALSE, customizationRequestDto.getTenantId(), 
+                customizationRequestDto.getCultureId()))
                 .thenReturn(null);
         when(regionCustomizationRepository.findByCountryIdAndCategoryAndTypeAndTenantId(
                 secondCustomizationRequestDto.getCountryId(), secondCustomizationRequestDto.getCategory(),
                 secondCustomizationRequestDto.getType(), Constants.BOOLEAN_FALSE,
-                secondCustomizationRequestDto.getTenantId())).thenReturn(new ArrayList<>());
+                secondCustomizationRequestDto.getTenantId(), secondCustomizationRequestDto.getCultureId())).thenReturn(new ArrayList<>());
         when(regionCustomizationRepository.findByIdAndTenantIdAndIsDeletedFalse(regionCustomization.getId(),
                 regionCustomization.getTenantId())).thenReturn(null);
 
