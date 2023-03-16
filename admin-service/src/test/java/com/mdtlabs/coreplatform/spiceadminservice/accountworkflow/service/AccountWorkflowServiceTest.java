@@ -1,9 +1,7 @@
 package com.mdtlabs.coreplatform.spiceadminservice.accountworkflow.service;
 
 import java.util.ArrayList;
-import java.util.Collections;
 import java.util.List;
-import java.util.Map;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
@@ -39,7 +37,6 @@ import com.mdtlabs.coreplatform.common.model.dto.spice.SearchRequestDTO;
 import com.mdtlabs.coreplatform.common.model.entity.Account;
 import com.mdtlabs.coreplatform.common.model.entity.spice.AccountWorkflow;
 import com.mdtlabs.coreplatform.common.repository.DataRepository;
-import com.mdtlabs.coreplatform.common.util.Pagination;
 import com.mdtlabs.coreplatform.spiceadminservice.accountworkflow.repository.AccountWorkflowRepository;
 import com.mdtlabs.coreplatform.spiceadminservice.accountworkflow.service.impl.AccountWorkflowServiceImpl;
 import com.mdtlabs.coreplatform.spiceadminservice.common.TestCommonMethods;

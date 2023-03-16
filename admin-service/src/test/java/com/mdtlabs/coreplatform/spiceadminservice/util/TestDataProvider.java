@@ -231,6 +231,8 @@ public class TestDataProvider {
         AccountWorkflow secondAccountWorkflow = new AccountWorkflow();
         accountWorkflow.setId(TestConstants.ONE);
         secondAccountWorkflow.setId(TestConstants.TWO);
+        accountWorkflow.setModuleType(Constants.MODULE_TYPE);
+        secondAccountWorkflow.setModuleType(Constants.MODULE_TYPE);
         return List.of(accountWorkflow, secondAccountWorkflow);
     }
 

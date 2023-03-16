@@ -1,5 +1,7 @@
 package com.mdtlabs.coreplatform.spiceadminservice.site.service;
 
+import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
@@ -13,6 +15,8 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.Mockito.doNothing;
 import static org.mockito.Mockito.when;
 
+import org.json.JSONArray;
+import org.json.simple.JSONObject;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.junit.jupiter.params.ParameterizedTest;
@@ -32,8 +36,13 @@ import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.domain.Sort;
 import org.springframework.data.redis.core.RedisTemplate;
+import org.springframework.http.HttpEntity;
+import org.springframework.http.HttpHeaders;
+import org.springframework.http.HttpMethod;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.test.util.ReflectionTestUtils;
+import org.springframework.web.client.RestTemplate;
 
 import com.mdtlabs.coreplatform.common.Constants;
 import com.mdtlabs.coreplatform.common.exception.BadRequestException;
@@ -90,6 +99,9 @@ public class SiteServiceTest {
 
     @Mock
     private DataRepository dataRepository;
+
+    @Mock
+    private RestTemplate restTemplate;
 
     @Mock
     private RedisTemplate<String, List<Organization>> redisTemplate;
@@ -547,5 +559,91 @@ public class SiteServiceTest {
         assertNotNull(actualResponse);
         assertEquals(Constants.ZERO, actualResponse.getTotalCount());
         assertNull(actualResponse.getData());
+    }
+
+    @Test
+    public void testGetCitiesList() {
+        //given
+        JSONObject cities = new JSONObject();
+        JSONArray jsonArray = new JSONArray();
+        jsonArray.put(new JSONObject(Map.of("label", "cairo", "matchLevel", "city", "locationId", "NT_oRSHr-MUgW3-zYS5dSI.SD")));
+        jsonArray.put(new JSONObject(Map.of("label", "lagos", "matchLevel", "city", "locationId", "NT_oRSHr-MUgW3-zYS5dSI.SD")));
+        jsonArray.put(new JSONObject(Map.of("label", "luanda", "matchLevel", "state", "locationId", "NT_oRSHr-MUgW3-zYS5dSI.SD")));
+        cities.put(Constants.SUGGESTIONS, jsonArray);
+
+        RequestDTO requestDTO = TestDataProvider.getRequestDto(true, TestConstants.ONE);
+        requestDTO.setSearchTerm(Constants.SEARCH_TERM);
+        ReflectionTestUtils.setField(siteService, "isCloud", "false");
+        ReflectionTestUtils.setField(siteService, "mapApiKey", "mapApiKey");
+        HttpHeaders headers = new HttpHeaders();
+        HttpEntity<String> entity = new HttpEntity<String>(headers);
+        String url = Constants.HERE_MAP_AUTOCOMPLETE_URL + "mapApiKey" + Constants.QUERY
+                + requestDTO.getSearchTerm() + Constants.MAX_RESULT_LIMIT;
+        ResponseEntity<String> responseValue = new ResponseEntity<>(cities.toJSONString(), HttpStatus.OK);
+        List<Map<String, String>> citiesList = new ArrayList<>();
+        citiesList.add(Map.of(Constants.LABEL, "cairo", Constants.VALUE, "NT_oRSHr-MUgW3-zYS5dSI.SD"));
+        citiesList.add(Map.of(Constants.LABEL, "lagos", Constants.VALUE, "NT_oRSHr-MUgW3-zYS5dSI.SD"));
+        citiesList.add(Map.of(Constants.LABEL, "luanda", Constants.VALUE, "NT_oRSHr-MUgW3-zYS5dSI.SD"));
+
+        //when
+        when(restTemplate.exchange(url, HttpMethod.GET, entity, String.class)).thenReturn(responseValue);
+
+        //then
+        List<Map<String, String>> actualCities = siteService.getCitiesList(requestDTO);
+        assertNotNull(actualCities);
+        assertFalse(actualCities.isEmpty());
+        assertEquals(citiesList.size(), actualCities.size());
+        assertEquals(citiesList.get(0), actualCities.get(0));
+    }
+
+    @Test
+    public void testGetCityCoordinates() {
+        //given
+        Map<String, Double> displayPositionMap = new HashMap<>();
+        displayPositionMap.put("Latitude", 8.36429);
+        displayPositionMap.put("Longitude", -70.66757);
+
+        Map<String, String> addressMap = new HashMap<>();
+        addressMap.put("County", "VEN");
+        addressMap.put("State", "Zulia");
+
+        Map<String, Object> locationMap = new HashMap<>();
+        locationMap.put("DisplayPosition", displayPositionMap);
+        locationMap.put("Address", addressMap);
+
+        JSONArray results = new JSONArray();
+        results.put(Map.of("Location", locationMap));
+
+        JSONArray view = new JSONArray();
+        view.put(Map.of("Result", results));
+        JSONObject viewObject = new JSONObject();
+        viewObject.put(Constants.VIEW, view);
+        JSONObject coordinates = new JSONObject();
+        coordinates.put(Constants.RESPONSE, viewObject);
+
+        RequestDTO requestDTO = TestDataProvider.getRequestDto(true, TestConstants.ONE);
+        requestDTO.setSearchTerm(Constants.SEARCH_TERM);
+        requestDTO.setLocationId("NT_oRSHr-MUgW3-zYS5dSI.SD");
+        ReflectionTestUtils.setField(siteService, "isCloud", "false");
+        ReflectionTestUtils.setField(siteService, "mapApiKey", "mapApiKey");
+        HttpHeaders headers = new HttpHeaders();
+        HttpEntity<String> entity = new HttpEntity<String>(headers);
+        ResponseEntity<String> responseValue = new ResponseEntity<>(coordinates.toJSONString(), HttpStatus.OK);
+        Map<String, Number> valuesMap = new HashMap<String, Number>();
+        Map<String, Object> responseMap = new HashMap<String, Object>();
+        valuesMap.put(Constants.LATITUDE,8.36429);
+        valuesMap.put(Constants.LONGITUDE,-70.66757);
+        responseMap.put(Constants.COUNTY.toLowerCase(), "VEN");
+        responseMap.put(Constants.VALUE, valuesMap);
+
+        //when
+        when(restTemplate.exchange(Constants.GEOCODE_URL + "mapApiKey" + Constants.LOCATION_ID_URL + requestDTO.getLocationId(), HttpMethod.GET, entity, String.class)).thenReturn(responseValue);
+
+        //then
+        Map<String, Object> actualCoordinates = siteService.getCityCoordinates(requestDTO);
+        assertNotNull(actualCoordinates);
+        assertFalse(actualCoordinates.isEmpty());
+        assertEquals(responseMap.size(), actualCoordinates.size());
+        assertTrue(actualCoordinates.containsKey(Constants.VALUE));
     }
 }
