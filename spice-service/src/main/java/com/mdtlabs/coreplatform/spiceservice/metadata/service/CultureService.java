@@ -34,5 +34,14 @@ public interface CultureService extends GenericService<Culture> {
      * @return Culture entity.
      */
     public Culture getCultureByName(String name);
+    
+    /**
+     * <p>
+     * To set culture values in constants.
+     * </p>
+     * 
+     * @param cultureId
+     */
+    public void getCultureValues();
 
 }

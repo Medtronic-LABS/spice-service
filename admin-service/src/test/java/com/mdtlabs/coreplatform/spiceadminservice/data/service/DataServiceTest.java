@@ -29,6 +29,7 @@ import org.springframework.data.domain.PageImpl;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.domain.Sort;
+import org.springframework.data.redis.core.RedisTemplate;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 
@@ -38,16 +39,13 @@ import com.mdtlabs.coreplatform.common.exception.BadRequestException;
 import com.mdtlabs.coreplatform.common.exception.DataConflictException;
 import com.mdtlabs.coreplatform.common.exception.DataNotFoundException;
 import com.mdtlabs.coreplatform.common.model.dto.UserDTO;
-import com.mdtlabs.coreplatform.common.model.dto.spice.AccountListDTO;
 import com.mdtlabs.coreplatform.common.model.dto.spice.CommonRequestDTO;
 import com.mdtlabs.coreplatform.common.model.dto.spice.CountryListDTO;
 import com.mdtlabs.coreplatform.common.model.dto.spice.CountryOrganizationDTO;
 import com.mdtlabs.coreplatform.common.model.dto.spice.OrganizationDTO;
 import com.mdtlabs.coreplatform.common.model.dto.spice.RequestDTO;
-import com.mdtlabs.coreplatform.common.model.dto.spice.ResponseListDTO;
 import com.mdtlabs.coreplatform.common.model.dto.spice.UserDetailsDTO;
 import com.mdtlabs.coreplatform.common.model.dto.spice.UserOrganizationDTO;
-import com.mdtlabs.coreplatform.common.model.entity.Account;
 import com.mdtlabs.coreplatform.common.model.entity.BaseEntity;
 import com.mdtlabs.coreplatform.common.model.entity.Country;
 import com.mdtlabs.coreplatform.common.model.entity.County;
@@ -105,6 +103,9 @@ class DataServiceTest {
     @Mock
     private SiteService siteService;
 
+    @Mock
+    private RedisTemplate<String, List<Organization>> redisTemplate;
+
     @Test
     public void testCreateCountry() {
         //given
@@ -116,6 +117,7 @@ class DataServiceTest {
         when(countryRepository.findByCountryCodeOrNameIgnoreCase(country.getCountryCode(), country.getName()))
                 .thenReturn(emptyCountries);
         when(countryRepository.save(country)).thenReturn(country);
+        when(redisTemplate.delete(Constants.ORGANIZATION_REDIS_KEY)).thenReturn(Boolean.TRUE);
 
         //then
         Country actualCountry = dataService.createCountry(country);
@@ -148,7 +150,7 @@ class DataServiceTest {
         subcounty.setCountryId(TestConstants.ONE);
         subcounty.setCountyId(TestConstants.ONE);
         Subcounty emptySubcounty = new Subcounty();
-        Subcounty newSubcounty = new Subcounty();
+        Subcounty newSubcounty = TestDataProvider.getSubCounty();
         newSubcounty.setId(TestConstants.TWO);
         newSubcounty.setCountyId(TestConstants.TWO);
         newSubcounty.setCountryId(TestConstants.TWO);
@@ -202,6 +204,7 @@ class DataServiceTest {
 
         when(countyRepository.findByIdAndIsDeleted(Constants.THREE, Boolean.FALSE)).thenReturn(secondCounty);
         when(countyRepository.findByCountryIdAndName(secondCounty.getCountryId(), secondCounty.getName())).thenReturn(countyDetails);
+
         //then
         assertThrows(DataConflictException.class, () -> dataService.createCountry(country));
         assertThrows(DataConflictException.class, () -> dataService.addCounty(county));
@@ -242,6 +245,7 @@ class DataServiceTest {
     @Test
     public void throwDataNotFoundException() {
         //given
+        CommonRequestDTO commonRequestDTO = TestDataProvider.getCommonRequestDTO(TestConstants.ONE, TestConstants.ONE);
         Country country = TestDataProvider.getCountry();
 
         //when
@@ -251,11 +255,10 @@ class DataServiceTest {
         when(countryRepository.findByTenantIdAndIsDeletedFalseAndIsActive(TestConstants.ONE, Boolean.FALSE))
                 .thenReturn(null);;
 
-
         //then
         assertThrows(DataNotFoundException.class, () -> dataService.updateCountry(country));
-        assertThrows(DataNotFoundException.class, () -> dataService.getCountyById(TestConstants.ONE));
-        assertThrows(DataNotFoundException.class, () -> dataService.getCountryById(TestConstants.ONE));
+        assertThrows(DataNotFoundException.class, () -> dataService.getCountryById(commonRequestDTO));
+        assertThrows(DataNotFoundException.class, () -> dataService.getCountryById(commonRequestDTO));
         assertThrows(DataNotFoundException.class, () -> dataService.getSubCountyById(TestConstants.ONE));
         assertThrows(DataNotFoundException.class, () -> dataService.findCountryById(TestConstants.ONE));
         assertThrows(DataNotFoundException.class, () -> dataService.activateOrDeactiveRegion(TestConstants.ONE,
@@ -354,6 +357,7 @@ class DataServiceTest {
     @Test
     public void testGetCountryById() {
         //given
+        CommonRequestDTO commonRequestDTO = TestDataProvider.getCommonRequestDTO(TestConstants.ONE, TestConstants.ONE);
         Country country = TestDataProvider.getCountry();
         country.setCountryCode(TestConstants.COUNTRY_CODE_VALUE);
         country.setTenantId(TestConstants.ONE);
@@ -363,14 +367,14 @@ class DataServiceTest {
         TestCommonMethods.init();
 
         //when
-        when(countryRepository.findByIdAndIsDeleted(TestConstants.ONE, Boolean.FALSE)).thenReturn(country);
+        when(countryRepository.findByIdAndTenantIdAndIsDeletedFalse(commonRequestDTO.getId(), commonRequestDTO.getTenantId())).thenReturn(country);
         when(modelMapper.getConfiguration()).thenReturn(new InheritingConfiguration());
         when(modelMapper.map(country, CountryOrganizationDTO.class)).thenReturn(countryOrganizationDTO);
         when(userApiInterface.getUsersByTenantIds(TestConstants.TEST_TOKEN, TestConstants.ONE, List.of(country.getTenantId()))).thenReturn(List.of(userOrganizationDTO));
         TestCommonMethods.getStaticMock();
 
         //then
-        CountryOrganizationDTO actualCountryOrganizationDTO = dataService.getCountryById(TestConstants.ONE);
+        CountryOrganizationDTO actualCountryOrganizationDTO = dataService.getCountryById(commonRequestDTO);
         TestCommonMethods.cleanUp();
         assertNotNull(actualCountryOrganizationDTO);
         assertEquals(countryOrganizationDTO, actualCountryOrganizationDTO);
@@ -507,7 +511,7 @@ class DataServiceTest {
 
         //when
         TestCommonMethods.getStaticMock();
-        when(userApiInterface.addAdminUser(TestConstants.TEST_TOKEN, TestConstants.ONE, userDTO)).thenReturn(response);
+        when(userApiInterface.addAdminUser(TestConstants.TEST_TOKEN, TestConstants.ONE, userDTO, Boolean.FALSE)).thenReturn(response);
         when(modelMapper.map(user, UserDetailsDTO.class)).thenReturn(userDTO);
 
         //then

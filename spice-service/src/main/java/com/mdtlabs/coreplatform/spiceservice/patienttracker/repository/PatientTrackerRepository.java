@@ -31,10 +31,14 @@ public interface PatientTrackerRepository extends JpaRepository<PatientTracker, 
     public static final String GET_PATIENT_TRACKER = "from PatientTracker as tracker where tracker.id=:id and tracker.patientStatus=:status and tracker.tenantId=:tenantId and tracker.isDeleted=false";
     
     public static final String GET_MY_PATIENTS_LIST = FROM_PATIENT_TRACKER
-        + "  WHERE (:nextMedicalReviewStartDate IS null OR pTracker.nextMedicalReviewDate >= CAST(:nextMedicalReviewStartDate AS date))"
-        + "  AND (:nextMedicalReviewEndDate IS null OR pTracker.nextMedicalReviewDate <= CAST(:nextMedicalReviewEndDate AS date))"
-        + "  AND (:lastAssessmentStartDate IS null OR pTracker.nextBpAssessmentDate >= CAST(:lastAssessmentStartDate AS date))"
-        + "  AND (:lastAssessmentEndDate IS null OR pTracker.nextBpAssessmentDate <= CAST(:lastAssessmentEndDate AS date))"
+        + "  WHERE (:nextMedicalReviewStartDate IS null OR pTracker.nextMedicalReviewDate >= CAST(:nextMedicalReviewStartDate AS timestamp))"
+        + "  AND (:nextMedicalReviewEndDate IS null OR pTracker.nextMedicalReviewDate <= CAST(:nextMedicalReviewEndDate AS timestamp))"
+        + "  AND (:lastAssessmentStartDate IS null OR pTracker.nextBpAssessmentDate >= CAST(:lastAssessmentStartDate AS timestamp))"
+        + "  AND (:lastAssessmentEndDate IS null OR pTracker.nextBpAssessmentDate <= CAST(:lastAssessmentEndDate AS timestamp))"
+        + "  AND (:medicationPrescribedStartDate IS null OR pTracker.lastMedicationPrescribedDate >= CAST(:medicationPrescribedStartDate AS timestamp))"
+        + "  AND (:medicationPrescribedEndDate IS null OR pTracker.lastMedicationPrescribedDate <= CAST(:medicationPrescribedEndDate AS timestamp))"
+        + "  AND (:labTestReferredStartDate IS null OR pTracker.lastLabtestReferredDate >= CAST(:labTestReferredStartDate AS timestamp))"
+        + "  AND (:labTestReferredEndDate IS null OR pTracker.lastLabtestReferredDate <= CAST(:labTestReferredEndDate AS timestamp))"
         + "  AND (:isRedRiskPatient IS null OR pTracker.isRedRiskPatient = :isRedRiskPatient)"
         + "  AND ((:cvdRiskLevel) IS null OR pTracker.cvdRiskLevel in (:cvdRiskLevel))"
         + "  AND ((:screeningReferral IS null OR pTracker.screeningReferral = :screeningReferral)"
@@ -48,10 +52,14 @@ public interface PatientTrackerRepository extends JpaRepository<PatientTracker, 
     public static final String SEARCH_PATIENTS = FROM_PATIENT_TRACKER
         + " WHERE (:tenantId IS null OR pTracker.tenantId = :tenantId) "
         + " AND (:operatingUnitId IS null OR pTracker.operatingUnitId = :operatingUnitId)"
-        + " AND (:nextMedicalReviewStartDate IS null OR pTracker.nextMedicalReviewDate >= CAST(:nextMedicalReviewStartDate AS date))"
-        + " AND (:nextMedicalReviewEndDate IS null OR pTracker.nextMedicalReviewDate <= CAST(:nextMedicalReviewEndDate AS date))"
-        + " AND (:lastAssessmentStartDate IS null OR pTracker.nextBpAssessmentDate >= CAST(:lastAssessmentStartDate AS date))"
-        + " AND (:lastAssessmentEndDate IS null OR pTracker.nextBpAssessmentDate <= CAST(:lastAssessmentEndDate AS date))"
+        + " AND (:nextMedicalReviewStartDate IS null OR pTracker.nextMedicalReviewDate >= CAST(:nextMedicalReviewStartDate timestamp))"
+        + " AND (:nextMedicalReviewEndDate IS null OR pTracker.nextMedicalReviewDate <= CAST(:nextMedicalReviewEndDate timestamp))"
+        + " AND (:lastAssessmentStartDate IS null OR pTracker.nextBpAssessmentDate >= CAST(:lastAssessmentStartDate timestamp))"
+        + " AND (:lastAssessmentEndDate IS null OR pTracker.nextBpAssessmentDate <= CAST(:lastAssessmentEndDate timestamp))"
+        + " AND (:medicationPrescribedStartDate IS null OR pTracker.lastMedicationPrescribedDate >= CAST(:medicationPrescribedStartDate AS timestamp))"
+        + " AND (:medicationPrescribedEndDate IS null OR pTracker.lastMedicationPrescribedDate <= CAST(:medicationPrescribedEndDate AS timestamp))"
+        + " AND (:labTestReferredStartDate IS null OR pTracker.lastLabtestReferredDate >= CAST(:labTestReferredStartDate AS timestamp))"
+        + " AND (:labTestReferredEndDate IS null OR pTracker.lastLabtestReferredDate <= CAST(:labTestReferredEndDate AS timestamp))"
         + " AND (:isRedRiskPatient IS null OR pTracker.isRedRiskPatient = :isRedRiskPatient)"
         + " AND ((:cvdRiskLevel) IS null OR pTracker.cvdRiskLevel in (:cvdRiskLevel))"
         + " AND ((:screeningReferral IS null OR pTracker.screeningReferral = :screeningReferral)"
@@ -68,13 +76,17 @@ public interface PatientTrackerRepository extends JpaRepository<PatientTracker, 
         + " AND (:lastName IS null OR lower(pTracker.lastName) LIKE CONCAT(lower(:lastName), '%'))"
         + " AND (:phoneNumber IS null OR pTracker.phoneNumber = :phoneNumber)"
         + " AND (:nextMedicalReviewStartDate IS null "
-        + " OR pTracker.nextMedicalReviewDate >= CAST(:nextMedicalReviewStartDate AS date))"
+        + " OR pTracker.nextMedicalReviewDate >= CAST(:nextMedicalReviewStartDate timestamp))"
         + " AND (:nextMedicalReviewEndDate IS null "
-        + " OR pTracker.nextMedicalReviewDate <= CAST(:nextMedicalReviewEndDate AS date))"
+        + " OR pTracker.nextMedicalReviewDate <= CAST(:nextMedicalReviewEndDate timestamp))"
         + " AND (:lastAssessmentStartDate IS null"
-        + " OR pTracker.nextBpAssessmentDate >= CAST(:lastAssessmentStartDate AS date))"
+        + " OR pTracker.nextBpAssessmentDate >= CAST(:lastAssessmentStartDate timestamp))"
         + " AND (:lastAssessmentEndDate IS null "
-        + " OR pTracker.nextBpAssessmentDate <= CAST(:lastAssessmentEndDate AS date))"
+        + " OR pTracker.nextBpAssessmentDate <= CAST(:lastAssessmentEndDate timestamp))"
+        + " AND (:medicationPrescribedStartDate IS null OR pTracker.lastMedicationPrescribedDate >= CAST(:medicationPrescribedStartDate AS timestamp))"
+        + " AND (:medicationPrescribedEndDate IS null OR pTracker.lastMedicationPrescribedDate <= CAST(:medicationPrescribedEndDate AS timestamp))"
+        + " AND (:labTestReferredStartDate IS null OR pTracker.lastLabtestReferredDate >= CAST(:labTestReferredStartDate AS timestamp))"
+        + " AND (:labTestReferredEndDate IS null OR pTracker.lastLabtestReferredDate <= CAST(:labTestReferredEndDate AS timestamp))"
         + " AND (:isRedRiskPatient IS null OR pTracker.isRedRiskPatient = :isRedRiskPatient)"
         + " AND ((:cvdRiskLevel) IS null OR pTracker.cvdRiskLevel in (:cvdRiskLevel))"
         + " AND ((:screeningReferral IS null OR pTracker.screeningReferral = :screeningReferral)"
@@ -132,6 +144,10 @@ public interface PatientTrackerRepository extends JpaRepository<PatientTracker, 
      * @param medicalReviewEndDate
      * @param assessmentStartDate
      * @param assessmentEndDate
+     * @param medicationPrescribedStartDate
+     * @param medicationPrescribedEndDate
+     * @param labTestReferredStartDate
+     * @param labTestReferredEndDate
      * @param isRedRiskPatient
      * @param cvdRiskLevel
      * @param screeningReferral
@@ -149,6 +165,10 @@ public interface PatientTrackerRepository extends JpaRepository<PatientTracker, 
         @Param(Constants.NEXT_MEDICAL_REVIEW_END_DATE) String medicalReviewEndDate,
         @Param(Constants.LAST_ASSESSMENT_START_DATE) String assessmentStartDate,
         @Param(Constants.LAST_ASSESSMENT_END_DATE) String assessmentEndDate,
+        @Param(Constants.MEDICATION_PRESCRIBED_START_DATE) String medicationPrescribedStartDate,
+        @Param(Constants.MEDICATION_PRESCRIBED_END_DATE) String medicationPrescribedEndDate,
+        @Param(Constants.LABTEST_REFERRED_START_DATE) String labTestReferredStartDate,
+        @Param(Constants.LABTEST_REFERRED_END_DATE) String labTestReferredEndDate,
         @Param(Constants.IS_RED_RISK_PATIENT) Boolean isRedRiskPatient,
         @Param(Constants.CVD_RISK_LEVEL) List<String> cvdRiskLevel,
         @Param(Constants.SCREENING_REFERRAL) Boolean screeningReferral,
@@ -170,6 +190,10 @@ public interface PatientTrackerRepository extends JpaRepository<PatientTracker, 
      * @param medicalReviewEndDate
      * @param assessmentStartDate
      * @param assessmentEndDate
+     * @param medicationPrescribedStartDate
+     * @param medicationPrescribedEndDate
+     * @param labTestReferredStartDate
+     * @param labTestReferredEndDate
      * @param isRedRiskPatient
      * @param cvdRiskLevel
      * @param screeningReferral
@@ -190,6 +214,10 @@ public interface PatientTrackerRepository extends JpaRepository<PatientTracker, 
         @Param(Constants.NEXT_MEDICAL_REVIEW_END_DATE) String medicalReviewEndDate,
         @Param(Constants.LAST_ASSESSMENT_START_DATE) String assessmentStartDate,
         @Param(Constants.LAST_ASSESSMENT_END_DATE) String assessmentEndDate,
+        @Param(Constants.MEDICATION_PRESCRIBED_START_DATE) String medicationPrescribedStartDate,
+        @Param(Constants.MEDICATION_PRESCRIBED_END_DATE) String medicationPrescribedEndDate,
+        @Param(Constants.LABTEST_REFERRED_START_DATE) String labTestReferredStartDate,
+        @Param(Constants.LABTEST_REFERRED_END_DATE) String labTestReferredEndDate,
         @Param(Constants.IS_RED_RISK_PATIENT) Boolean isRedRiskPatient,
         @Param(Constants.CVD_RISK_LEVEL) List<String> cvdRiskLevel,
         @Param(Constants.SCREENING_REFERRAL) Boolean screeningReferral,
@@ -212,6 +240,10 @@ public interface PatientTrackerRepository extends JpaRepository<PatientTracker, 
      * @param medicalReviewEndDate
      * @param assessmentStartDate
      * @param assessmentEndDate
+     * @param medicationPrescribedStartDate
+     * @param medicationPrescribedEndDate
+     * @param labTestReferredStartDate
+     * @param labTestReferredEndDate
      * @param isRedRiskPatient
      * @param cvdRiskLevel
      * @param screeningReferral
@@ -233,6 +265,10 @@ public interface PatientTrackerRepository extends JpaRepository<PatientTracker, 
         @Param(Constants.NEXT_MEDICAL_REVIEW_END_DATE) String medicalReviewEndDate,
         @Param(Constants.LAST_ASSESSMENT_START_DATE) String assessmentStartDate,
         @Param(Constants.LAST_ASSESSMENT_END_DATE) String assessmentEndDate,
+        @Param(Constants.MEDICATION_PRESCRIBED_START_DATE) String medicationPrescribedStartDate,
+        @Param(Constants.MEDICATION_PRESCRIBED_END_DATE) String medicationPrescribedEndDate,
+        @Param(Constants.LABTEST_REFERRED_START_DATE) String labTestReferredStartDate,
+        @Param(Constants.LABTEST_REFERRED_END_DATE) String labTestReferredEndDate,
         @Param(Constants.IS_RED_RISK_PATIENT) Boolean isRedRiskPatient,
         @Param(Constants.CVD_RISK_LEVEL) List<String> cvdRiskLevel,
         @Param(Constants.SCREENING_REFERRAL) Boolean screeningReferral,

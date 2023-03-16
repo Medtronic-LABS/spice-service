@@ -27,6 +27,7 @@ public class PrescriptionMapper {
      */
     public Prescription setPrescription(Prescription existingPrescription, Prescription prescription,
             FillPrescriptionRequestDTO requestDto) {
+        existingPrescription.setReason(prescription.getReason());
         existingPrescription.setPrescriptionFilledDays(prescription.getPrescriptionFilledDays());
         existingPrescription.setRemainingPrescriptionDays(
                 existingPrescription.getRemainingPrescriptionDays() - prescription.getPrescriptionFilledDays());

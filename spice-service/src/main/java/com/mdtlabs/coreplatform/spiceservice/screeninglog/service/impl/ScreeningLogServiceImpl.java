@@ -13,6 +13,7 @@ import java.util.TimeZone;
 import org.json.simple.JSONObject;
 import org.modelmapper.ModelMapper;
 import org.modelmapper.TypeToken;
+import org.modelmapper.convention.MatchingStrategies;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -20,6 +21,7 @@ import org.springframework.transaction.annotation.Transactional;
 import com.mdtlabs.coreplatform.common.Constants;
 import com.mdtlabs.coreplatform.common.FieldConstants;
 import com.mdtlabs.coreplatform.common.UnitConstants;
+import com.mdtlabs.coreplatform.common.contexts.UserContextHolder;
 import com.mdtlabs.coreplatform.common.contexts.UserSelectedTenantContextHolder;
 import com.mdtlabs.coreplatform.common.exception.BadRequestException;
 import com.mdtlabs.coreplatform.common.exception.DataNotAcceptableException;
@@ -164,9 +166,7 @@ public class ScreeningLogServiceImpl implements ScreeningLogService {
     private GlucoseLog addGlucoseLog(ScreeningLogDTO screeningLogDto, PatientTracker patientTracker,
             ScreeningLog screeningLogResponse) {
         GlucoseLog glucoseLog = null;
-        if (!Objects.isNull(screeningLogDto.getGlucoseLog())
-                && (!Objects.isNull(screeningLogDto.getGlucoseLog().getGlucoseValue())
-                        || !Objects.isNull(screeningLogDto.getGlucoseLog().getHba1c()))) {
+        if (CommonUtil.isGlucoseLogGiven(screeningLogDto.getGlucoseLog())) {
             glucoseLog = createGlucoseLog(screeningLogDto, patientTracker);
             glucoseLog.setScreeningId(screeningLogResponse.getId());
             glucoseLogService.addGlucoseLog(glucoseLog, Constants.BOOLEAN_FALSE);
@@ -188,7 +188,7 @@ public class ScreeningLogServiceImpl implements ScreeningLogService {
             screeningLogDto.getBioMetrics().setHeight(
                     ConversionUtil.convertHeight(screeningLogDto.getBioMetrics().getHeight(), UnitConstants.METRIC));
             screeningLogDto.getBioMetrics().setWeight(
-                    ConversionUtil.convertHeight(screeningLogDto.getBioMetrics().getWeight(), UnitConstants.METRIC));
+                    ConversionUtil.convertWeight(screeningLogDto.getBioMetrics().getWeight(), UnitConstants.METRIC));
         }
     }
 
@@ -224,7 +224,7 @@ public class ScreeningLogServiceImpl implements ScreeningLogService {
         if (!Objects.isNull(screeningLogDto.getBpLog())) {
             screeningMapper.mapBpLog(screeningLog, screeningLogDto.getBpLog());
         }
-        if (!Objects.isNull(screeningLogDto.getGlucoseLog())) {
+        if (CommonUtil.isGlucoseLogGiven(screeningLogDto.getGlucoseLog())) {
             screeningMapper.mapGlucoseLog(screeningLog, screeningLogDto.getGlucoseLog());
         }
     }
@@ -235,8 +235,11 @@ public class ScreeningLogServiceImpl implements ScreeningLogService {
     public BpLog createBpLog(ScreeningLogDTO screeningLogDto, PatientTracker patientTracker) {
         Logger.logInfo("Creating BP log information");
         BpLog bpLog = screeningLogDto.getBpLog();
+        modelMapper.getConfiguration().setMatchingStrategy(MatchingStrategies.STRICT);
         modelMapper.map(screeningLogDto.getBioMetrics(), bpLog);
         bpLog.setType(Constants.SCREENING);
+        bpLog.setCvdRiskScore(screeningLogDto.getCvdRiskScore());
+        bpLog.setCvdRiskLevel(screeningLogDto.getCvdRiskLevel());
         bpLog.setPatientTrackId(patientTracker.getId());
         bpLog.setLatest(Constants.BOOLEAN_TRUE);
         return bpLog;
@@ -275,6 +278,10 @@ public class ScreeningLogServiceImpl implements ScreeningLogService {
             Logger.logError("Site is invalid");
             throw new DataNotAcceptableException(9006);
         }
+        screeningLog.getBpLog().setTenantId(site.getTenantId());
+        if (CommonUtil.isGlucoseLogGiven(screeningLog.getGlucoseLog())) {
+            screeningLog.getGlucoseLog().setTenantId(site.getTenantId());
+        }
         return site;
 
     }
@@ -289,7 +296,8 @@ public class ScreeningLogServiceImpl implements ScreeningLogService {
         Logger.logInfo("Creating new patient tracker information");
         PatientTracker patientTracker = null;
         PatientTracker existingPatientTracker = patientTrackerService
-            .findByNationalIdIgnoreCaseAndCountryIdAndIsDeleted(screeningLog.getBioData().getNationalId(), screeningLog.getBioData().getCountry(), Constants.BOOLEAN_FALSE);
+            .findByNationalIdIgnoreCaseAndCountryIdAndIsDeleted(screeningLog.getBioData().getNationalId(),
+                    UserContextHolder.getUserDto().getCountry().getId(), Constants.BOOLEAN_FALSE);
         if (!Objects.isNull(existingPatientTracker)) {
             if (existingPatientTracker.getPatientStatus().equals(Constants.ENROLLED)) {
                 existingPatientTracker.setTenantId(site.getTenantId());
@@ -341,7 +349,7 @@ public class ScreeningLogServiceImpl implements ScreeningLogService {
 
         patientTracker.setCvdRiskScore(screeningLog.getCvdRiskScore());
         patientTracker.setCvdRiskLevel(screeningLog.getCvdRiskLevel());
-        if (!Objects.isNull(screeningLog.getGlucoseLog())) {
+        if (CommonUtil.isGlucoseLogGiven(screeningLog.getGlucoseLog())) {
             patientTracker.setGlucoseValue(screeningLog.getGlucoseLog().getGlucoseValue());
             patientTracker.setGlucoseUnit(screeningLog.getGlucoseLog().getGlucoseUnit());
             patientTracker.setGlucoseType(screeningLog.getGlucoseLog().getGlucoseType());

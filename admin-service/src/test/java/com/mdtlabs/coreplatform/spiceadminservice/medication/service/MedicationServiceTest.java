@@ -1,5 +1,6 @@
 package com.mdtlabs.coreplatform.spiceadminservice.medication.service;
 
+import java.util.ArrayList;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
@@ -40,6 +41,7 @@ import com.mdtlabs.coreplatform.common.exception.DataNotFoundException;
 import com.mdtlabs.coreplatform.common.model.dto.UserDTO;
 import com.mdtlabs.coreplatform.common.model.dto.spice.RequestDTO;
 import com.mdtlabs.coreplatform.common.model.entity.spice.Medication;
+import com.mdtlabs.coreplatform.spiceadminservice.common.TestCommonMethods;
 import com.mdtlabs.coreplatform.spiceadminservice.medication.repository.MedicationRepository;
 import com.mdtlabs.coreplatform.spiceadminservice.medication.service.impl.MedicationServiceImpl;
 import com.mdtlabs.coreplatform.spiceadminservice.util.TestConstants;
@@ -148,18 +150,42 @@ public class MedicationServiceTest {
         Page<Medication> medicationPage = new PageImpl<>(medications);
         Pageable pageable = PageRequest.of(Constants.ZERO, TestConstants.TEN,
                 Sort.by(FieldConstants.UPDATED_AT).ascending());
+        TestCommonMethods.init();
 
         //when
+        TestCommonMethods.getStaticMockValidation(requestDTO.getSearchTerm());
         when(medicationRepository.getAllMedications(requestDTO.getSearchTerm(),
                 requestDTO.getCountryId(), requestDTO.getTenantId(), pageable)).thenReturn(medicationPage);
 
         //then
         Map<String, Object> actualMedications = medicationService.getAllMedications(requestDTO);
+        TestCommonMethods.cleanUp();
         assertNotNull(actualMedications);
         assertEquals(Constants.TWO, actualMedications.size());
         assertFalse(actualMedications.isEmpty());
         assertTrue(actualMedications.containsKey(Constants.MEDICATION_LIST));
         assertTrue(actualMedications.containsKey(Constants.TOTAL_COUNT));
+    }
+
+    @Test
+    public void getAllMedicationsInvalidSearch() {
+        //given
+        RequestDTO requestDTO = TestDataProvider.getRequestDtoForPagination(TestConstants.MEDICATION_NAME, Constants.ZERO, TestConstants.TEN);
+        requestDTO.setCountryId(TestConstants.ONE);
+        TestCommonMethods.init();
+
+        //when
+        TestCommonMethods.getStaticMockValidationFalse(requestDTO.getSearchTerm());
+
+        //then
+        Map<String, Object> actualMedications = medicationService.getAllMedications(requestDTO);
+        TestCommonMethods.cleanUp();
+        assertNotNull(actualMedications);
+        assertEquals(Constants.TWO, actualMedications.size());
+        assertFalse(actualMedications.isEmpty());
+        assertTrue(actualMedications.containsKey(Constants.MEDICATION_LIST));
+        assertTrue(actualMedications.containsKey(Constants.TOTAL_COUNT));
+        assertEquals(new ArrayList<>(), actualMedications.get(Constants.MEDICATION_LIST));
     }
 
     @Test
@@ -271,7 +297,9 @@ public class MedicationServiceTest {
         Medication existingSecondMedication = TestDataProvider.getMedication();
         existingSecondMedication.setId(TestConstants.TWO);
         existingSecondMedication.setCountryId(TestConstants.TWO);
-
+        List<Medication> medications = new ArrayList<>();
+        medications.add(medication);
+        medications.add(medication);
         //when
         when(medicationRepository.getMedicationByFieldsAndTenantId(
                 medication.getClassificationId(), medication.getBrandId(), medication.getDosageFormId(),
@@ -288,5 +316,6 @@ public class MedicationServiceTest {
         assertThrows(DataNotAcceptableException.class, () -> medicationService.updateMedication(medication));
         assertThrows(DataNotAcceptableException.class, () -> medicationService.updateMedication(secondMedication));
         assertThrows(DataNotAcceptableException.class, () -> medicationService.updateMedication(medicationValidation));
+        assertThrows(DataNotAcceptableException.class, () -> medicationService.addMedication(medications));
     }
 }

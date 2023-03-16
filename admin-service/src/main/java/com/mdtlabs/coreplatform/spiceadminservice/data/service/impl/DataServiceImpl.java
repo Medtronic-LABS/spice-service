@@ -12,7 +12,6 @@ import org.modelmapper.convention.MatchingStrategies;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
-import org.springframework.data.redis.core.RedisTemplate;
 import org.springframework.http.ResponseEntity;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -82,9 +81,6 @@ public class DataServiceImpl implements DataService {
     @Autowired
     private UserApiInterface userApiInterface;
     
-    @Autowired
-    private RedisTemplate<String, List<Organization>> redisTemplate;
-
     /**
      * {@inheritDoc}
      */
@@ -100,7 +96,6 @@ public class DataServiceImpl implements DataService {
         }
         country.setName(country.getName().strip());
         Country newCountry = countryRepository.save(country);
-        redisTemplate.delete(Constants.ORGANIZATION_REDIS_KEY);
         return newCountry;
     }
 
@@ -200,8 +195,8 @@ public class DataServiceImpl implements DataService {
     /**
      * {@inheritDoc}}
      */
-    public CountryOrganizationDTO getCountryById(long countryId) {
-        Country country = countryRepository.findByIdAndIsDeleted(countryId, false);
+    public CountryOrganizationDTO getCountryById(CommonRequestDTO request) {
+        Country country = countryRepository.findByIdAndTenantIdAndIsDeletedFalse(request.getId(), request.getTenantId());
         if (Objects.isNull(country)) {
             throw new DataNotFoundException(19004);
         }
@@ -360,7 +355,7 @@ public class DataServiceImpl implements DataService {
         role.setName(Constants.ROLE_REGION_ADMIN);
         user.setRoles(Set.of(role));
         ResponseEntity<User> response = userApiInterface.addAdminUser(CommonUtil.getAuthToken(),
-            UserSelectedTenantContextHolder.get(), modelMapper.map(user, UserDetailsDTO.class));
+            UserSelectedTenantContextHolder.get(), modelMapper.map(user, UserDetailsDTO.class), Boolean.FALSE);
         if (!Objects.isNull(response.getBody())) {
             user = response.getBody();
         }

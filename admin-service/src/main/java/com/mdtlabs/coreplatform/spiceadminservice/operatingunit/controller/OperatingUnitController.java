@@ -147,6 +147,7 @@ public class OperatingUnitController {
      * @param user - updated user details
      * @return User - user entity
      */
+    @UserTenantValidation
     @PutMapping("/user-update")
     public SuccessResponse<User> updateOperatingUnitAdmin(@RequestBody @Valid UserDetailsDTO userDto) {
         Logger.logInfo("In Operating unit controller, adding Operating unit admin");

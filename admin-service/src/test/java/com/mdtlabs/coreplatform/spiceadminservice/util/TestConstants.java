@@ -1,5 +1,12 @@
 package com.mdtlabs.coreplatform.spiceadminservice.util;
 
+/**
+ * <p>
+ *   This class has the Constants for test classes.
+ * </p>
+ *
+ * @author Divya S
+ */
 public class TestConstants {
 
     public static final String ACCOUNT_NAME = "Novo Kenya";

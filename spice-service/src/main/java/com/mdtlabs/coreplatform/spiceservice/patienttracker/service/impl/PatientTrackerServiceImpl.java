@@ -242,7 +242,6 @@ public class PatientTrackerServiceImpl implements PatientTrackerService {
         Map<String, String> filter = new HashMap<>();
         if (!Objects.isNull(patientRequestDTO.getPatientFilter())) {
             PatientFilterDTO patientFilterDTO = patientRequestDTO.getPatientFilter();
-
             if (!Objects.isNull(patientFilterDTO.getScreeningReferral())
                 && Objects.equals(Constants.BOOLEAN_TRUE, patientFilterDTO.getScreeningReferral())) {
                 filter.put(Constants.PATIENT_STATUS_NOT_SCREENED, Constants.SCREENED);
@@ -255,7 +254,9 @@ public class PatientTrackerServiceImpl implements PatientTrackerService {
             }
 
             if (!Objects.isNull(patientFilterDTO.getMedicalReviewDate())
-                || !Objects.isNull(patientFilterDTO.getAssessmentDate())) {
+                || !Objects.isNull(patientFilterDTO.getAssessmentDate())
+                || !Objects.isNull(patientFilterDTO.getMedicationPrescribedDate())
+                || !Objects.isNull(patientFilterDTO.getLabTestReferredDate())) {
                 filter.putAll(getDatesFilter(patientFilterDTO, filter));
             }
         }
@@ -291,8 +292,28 @@ public class PatientTrackerServiceImpl implements PatientTrackerService {
                 map.put(Constants.ASSESSMENT_START_DATE, dateMap.get(Constants.TOMORROW_START_DATE));
                 map.put(Constants.ASSESSMENT_END_DATE, dateMap.get(Constants.TOMORROW_END_DATE));
             }
-
         }
+
+        if (!Objects.isNull(patientFilterDTO.getMedicationPrescribedDate())) {
+            if (patientFilterDTO.getMedicationPrescribedDate().equalsIgnoreCase(Constants.YESTERDAY)) {
+                map.put(Constants.MEDICATION_PRESCRIBED_START_DATE, dateMap.get(Constants.YESTERDAY_START_DATE));
+                map.put(Constants.MEDICATION_PRESCRIBED_END_DATE, dateMap.get(Constants.YESTERDAY_END_DATE));
+            } else if (patientFilterDTO.getMedicationPrescribedDate().equalsIgnoreCase(Constants.TODAY)) {
+                map.put(Constants.MEDICATION_PRESCRIBED_START_DATE, dateMap.get(Constants.TODAY_START_DATE));
+                map.put(Constants.MEDICATION_PRESCRIBED_END_DATE, dateMap.get(Constants.TODAY_END_DATE));
+            }
+        }
+
+        if (!Objects.isNull(patientFilterDTO.getLabTestReferredDate())) {
+            if (patientFilterDTO.getLabTestReferredDate().equalsIgnoreCase(Constants.YESTERDAY)) {
+                map.put(Constants.LABTEST_REFERRED_START_DATE, dateMap.get(Constants.YESTERDAY_START_DATE));
+                map.put(Constants.LABTEST_REFERRED_END_DATE, dateMap.get(Constants.YESTERDAY_END_DATE));
+            } else if (patientFilterDTO.getLabTestReferredDate().equalsIgnoreCase(Constants.TODAY)) {
+                map.put(Constants.LABTEST_REFERRED_START_DATE, dateMap.get(Constants.TODAY_START_DATE));
+                map.put(Constants.LABTEST_REFERRED_END_DATE, dateMap.get(Constants.TODAY_END_DATE));
+            }
+        }
+
         return map;
     }
 
@@ -315,6 +336,15 @@ public class PatientTrackerServiceImpl implements PatientTrackerService {
         zonedDateTime = zonedDateTime.plusDays(Constants.ONE).minusSeconds(Constants.ONE);
         zonedDateTimeUTC = zonedDateTime.withZoneSameInstant(ZoneId.of(Constants.TIMEZONE_UTC));
         datesMap.put(Constants.TODAY_END_DATE, zonedDateTimeUTC.format(formatter));
+
+        LocalDate yesterday = today.minusDays(Constants.ONE);
+        zonedDateTime = yesterday.atStartOfDay(ZoneId.systemDefault());
+        zonedDateTimeUTC = zonedDateTime.withZoneSameInstant(ZoneId.of(Constants.TIMEZONE_UTC));
+        datesMap.put(Constants.YESTERDAY_START_DATE, zonedDateTimeUTC.format(formatter));
+
+        zonedDateTime = zonedDateTime.plusDays(Constants.ONE).minusSeconds(Constants.ONE);
+        zonedDateTimeUTC = zonedDateTime.withZoneSameInstant(ZoneId.of(Constants.TIMEZONE_UTC));
+        datesMap.put(Constants.YESTERDAY_END_DATE, zonedDateTimeUTC.format(formatter));
 
         LocalDate tomorrow = today.plusDays(Constants.ONE);
         zonedDateTime = tomorrow.atStartOfDay(ZoneId.systemDefault());
@@ -416,13 +446,13 @@ public class PatientTrackerServiceImpl implements PatientTrackerService {
      * @param id                     PatientTrackId
      * @param isMedicationPrescribed isMedicationPrescribed field
      */
-    public void updateForFillPrescription(Long id, boolean isMedicationPrescribed, Date lastAssessmentDate,
+    public void updateForFillPrescription(Long id, boolean isMedicationPrescribed, Date lastReviewDate,
             Date nextMedicalReviewDate) {
         Logger.logInfo("Updating fill prescription for patient tracker id: " + id);
         PatientTracker patientTracker = findPatientTrackerById(id);
         patientTracker.setMedicationPrescribed(isMedicationPrescribed);
-        if (!Objects.isNull(lastAssessmentDate)) {
-            patientTracker.setLastAssessmentDate(lastAssessmentDate);
+        if (!Objects.isNull(lastReviewDate)) {
+            patientTracker.setLastReviewDate(lastReviewDate);
         }
         if (!Objects.isNull(nextMedicalReviewDate)) {
             patientTracker.setNextMedicalReviewDate(nextMedicalReviewDate);
@@ -469,6 +499,8 @@ public class PatientTrackerServiceImpl implements PatientTrackerService {
        return patientTrackerRepository.getPatientsListWithPagination(
                 filterMap.get(Constants.MEDICAL_REVIEW_START_DATE), filterMap.get(Constants.MEDICAL_REVIEW_END_DATE),
                 filterMap.get(Constants.ASSESSMENT_START_DATE), filterMap.get(Constants.ASSESSMENT_END_DATE),
+                filterMap.get(Constants.MEDICATION_PRESCRIBED_START_DATE), filterMap.get(Constants.MEDICATION_PRESCRIBED_END_DATE),
+                filterMap.get(Constants.LABTEST_REFERRED_START_DATE), filterMap.get(Constants.LABTEST_REFERRED_END_DATE),
                 (!filterMap.isEmpty() ? patientRequestDTO.getPatientFilter().getIsRedRiskPatient() : null),
                 (!filterMap.isEmpty() && !Objects.isNull(patientRequestDTO.getPatientFilter().getCvdRiskLevel())
                         ? Constants.CVD_RISK.get(patientRequestDTO.getPatientFilter().getCvdRiskLevel())
@@ -498,6 +530,8 @@ public class PatientTrackerServiceImpl implements PatientTrackerService {
         return patientTrackerRepository.searchPatientsWithPagination(tenantId, patientRequestDTO.getOperatingUnitId(),
                 filterMap.get(Constants.MEDICAL_REVIEW_START_DATE), filterMap.get(Constants.MEDICAL_REVIEW_END_DATE),
                 filterMap.get(Constants.ASSESSMENT_START_DATE), filterMap.get(Constants.ASSESSMENT_END_DATE),
+                filterMap.get(Constants.MEDICATION_PRESCRIBED_START_DATE), filterMap.get(Constants.MEDICATION_PRESCRIBED_END_DATE),
+                filterMap.get(Constants.LABTEST_REFERRED_START_DATE), filterMap.get(Constants.LABTEST_REFERRED_END_DATE),
                 (!filterMap.isEmpty() ? patientRequestDTO.getPatientFilter().getIsRedRiskPatient() : null),
                 (!filterMap.isEmpty() && !Objects.isNull(patientRequestDTO.getPatientFilter().getCvdRiskLevel())
                         ? Constants.CVD_RISK.get(patientRequestDTO.getPatientFilter().getCvdRiskLevel())
@@ -525,6 +559,8 @@ public class PatientTrackerServiceImpl implements PatientTrackerService {
             patientRequestDTO.getLastName(), patientRequestDTO.getPhoneNumber(),
             filterMap.get(Constants.MEDICAL_REVIEW_START_DATE), filterMap.get(Constants.MEDICAL_REVIEW_END_DATE),
             filterMap.get(Constants.ASSESSMENT_START_DATE), filterMap.get(Constants.ASSESSMENT_END_DATE),
+            filterMap.get(Constants.MEDICATION_PRESCRIBED_START_DATE), filterMap.get(Constants.MEDICATION_PRESCRIBED_END_DATE),
+            filterMap.get(Constants.LABTEST_REFERRED_START_DATE), filterMap.get(Constants.LABTEST_REFERRED_END_DATE),
             (!filterMap.isEmpty() ? patientRequestDTO.getPatientFilter().getIsRedRiskPatient() : null),
             (!filterMap.isEmpty() && !Objects.isNull(patientRequestDTO.getPatientFilter().getCvdRiskLevel())
                     ? Constants.CVD_RISK.get(patientRequestDTO.getPatientFilter().getCvdRiskLevel())

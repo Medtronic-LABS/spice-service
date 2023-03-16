@@ -56,6 +56,6 @@ public interface ModelQuestionsRepository extends GenericRepository<ModelQuestio
      * @param true1
      * @return List of ModelQuestions entities.
      */
-    public List<ModelQuestions> findByCountryIdAndIsDeletedAndIsActive(Long countryId, Boolean false1, Boolean true1);
+    public List<ModelQuestions> findByCountryIdAndIsDeletedAndIsActiveOrderByDisplayOrderAsc(Long countryId, Boolean false1, Boolean true1);
 
 }

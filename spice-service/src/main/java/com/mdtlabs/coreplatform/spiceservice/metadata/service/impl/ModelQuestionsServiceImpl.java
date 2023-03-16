@@ -47,7 +47,7 @@ public class ModelQuestionsServiceImpl extends GenericServiceImpl<ModelQuestions
      * {@inheritDoc}
      */
     public List<ModelQuestions> getModelQuestions(Long countryId){
-        return modelQuestionsRepository.findByCountryIdAndIsDeletedAndIsActive(countryId, Boolean.FALSE, Boolean.TRUE);
+        return modelQuestionsRepository.findByCountryIdAndIsDeletedAndIsActiveOrderByDisplayOrderAsc(countryId, Boolean.FALSE, Boolean.TRUE);
     }
 
 }

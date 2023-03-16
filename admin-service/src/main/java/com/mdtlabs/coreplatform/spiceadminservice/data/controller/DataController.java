@@ -27,7 +27,6 @@ import com.mdtlabs.coreplatform.common.Constants;
 import com.mdtlabs.coreplatform.common.FieldConstants;
 import com.mdtlabs.coreplatform.common.annotations.UserTenantValidation;
 import com.mdtlabs.coreplatform.common.logger.Logger;
-import com.mdtlabs.coreplatform.common.model.dto.UserDTO;
 import com.mdtlabs.coreplatform.common.model.dto.spice.CommonRequestDTO;
 import com.mdtlabs.coreplatform.common.model.dto.spice.CountryDTO;
 import com.mdtlabs.coreplatform.common.model.dto.spice.CountryListDTO;
@@ -185,7 +184,7 @@ public class DataController {
     public SuccessResponse<CountryOrganizationDTO> getCountryById(@RequestBody CommonRequestDTO request) {
         Logger.logInfo("Getting a Country details by on ID");
         return new SuccessResponse<>(SuccessCode.GET_COUNTRY,
-                dataService.getCountryById(request.getId()), HttpStatus.OK);
+                dataService.getCountryById(request), HttpStatus.OK);
     }
 
     /**
@@ -378,4 +377,10 @@ public class DataController {
         return new SuccessResponse(SuccessCode.GET_COUNTRY, subCounties,
                 subCounties.size(), HttpStatus.OK);
     }
+
+    @GetMapping("/health-check")
+	public SuccessResponse<Boolean> healthCheck() {
+		return new SuccessResponse(SuccessCode.HEALTH_CHEACK, 
+				Boolean.TRUE, HttpStatus.OK);
+	}
 }

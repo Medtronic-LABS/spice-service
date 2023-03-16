@@ -1,10 +1,12 @@
 package com.mdtlabs.coreplatform.spiceservice.bplog.service.impl;
 
+import java.util.ArrayList;
 import java.util.Calendar;
 import java.util.Date;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
+import java.util.stream.Collectors;
 
 import org.apache.commons.lang3.StringUtils;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -15,6 +17,7 @@ import org.springframework.transaction.annotation.Transactional;
 
 import com.mdtlabs.coreplatform.common.Constants;
 import com.mdtlabs.coreplatform.common.UnitConstants;
+import com.mdtlabs.coreplatform.common.contexts.UserContextHolder;
 import com.mdtlabs.coreplatform.common.contexts.UserSelectedTenantContextHolder;
 import com.mdtlabs.coreplatform.common.exception.BadRequestException;
 import com.mdtlabs.coreplatform.common.exception.DataNotFoundException;
@@ -31,6 +34,7 @@ import com.mdtlabs.coreplatform.common.util.spice.SpiceUtil;
 import com.mdtlabs.coreplatform.spiceservice.assessment.repository.PatientAssessmentRepository;
 import com.mdtlabs.coreplatform.spiceservice.bplog.repository.BpLogRepository;
 import com.mdtlabs.coreplatform.spiceservice.bplog.service.BpLogService;
+import com.mdtlabs.coreplatform.spiceservice.metadata.service.CultureService;
 import com.mdtlabs.coreplatform.spiceservice.patientsymptom.service.PatientSymptomService;
 import com.mdtlabs.coreplatform.spiceservice.patienttracker.service.PatientTrackerService;
 import com.mdtlabs.coreplatform.spiceservice.patienttreatmentplan.service.PatientTreatmentPlanService;
@@ -48,6 +52,9 @@ public class BpLogServiceImpl implements BpLogService {
 
     @Autowired
     private BpLogRepository bpLogRepository;
+    
+    @Autowired
+    private CultureService cultureService;
 
     @Autowired
     private PatientSymptomService patientSymptomService;
@@ -142,13 +149,12 @@ public class BpLogServiceImpl implements BpLogService {
         Pageable pagination = Pagination.setPagination(requestData.getSkip(), requestData.getLimit(),
                 Constants.BP_TAKEN_ON, ((!StringUtils.isEmpty(requestData.getSortField())
                         && Constants.BP_TAKEN_ON.equalsIgnoreCase(requestData.getSortField())) ? false : true));
-        
         Page<BpLog> bplogs = bpLogRepository.findByPatientTrackIdAndIsDeletedFalse(
                 requestData.getPatientTrackId(), pagination);
-        List<BpLog> bpLogsList = bplogs.toList();
+        // List<BpLog> bpLogsList = bplogs.toList();
         PatientBpLogsDTO bpLogsDTO = new PatientBpLogsDTO();
-        setBpLogDto(bpLogsList, bpLogsDTO);
-        setSymptomList(requestData, bpLogsList, bpLogsDTO);  
+        // setBpLogDto(bpLogsList, bpLogsDTO);
+        setSymptomList(requestData, bplogs, bpLogsDTO);  
         bpLogsDTO.setLimit(requestData.getLimit());
         bpLogsDTO.setSkip(requestData.getSkip());
         bpLogsDTO.setBpThreshold(Map.of(Constants.SYSTOLIC, Constants.BP_THRESHOLD_SYSTOLIC, Constants.DIASTOLIC,
@@ -163,25 +169,38 @@ public class BpLogServiceImpl implements BpLogService {
      * @param bplogs - pageable entity
      * @param bpLogsDto - patient bp logs dto
      */
-    private void setSymptomList(RequestDTO requestData, List<BpLog> bplogs, PatientBpLogsDTO bpLogsDto) {
-        if (!bplogs.isEmpty() && requestData.isLatestRequired() && requestData.getSkip() == Constants.ZERO) {
-            BpLog latestBpLog = bpLogRepository.findBypatientTrackIdAndIsLatestTrueAndIsDeletedFalse(requestData.getPatientTrackId());
-//            if (!StringUtils.isEmpty(requestData.getSortField())
-//                && Constants.BP_TAKEN_ON.equalsIgnoreCase(requestData.getSortField())) {
-//                latestBpLog = bplogs.get(bplogs.size() - 1);
-//            }
-            bpLogsDto.setTotal(bpLogRepository.totalBpLogCount(requestData.getPatientTrackId()));
-            bpLogsDto.setLatestBpLog(
-                new BpLogDTO(latestBpLog.getId(), latestBpLog.getAvgSystolic(), latestBpLog.getAvgDiastolic(),
-                latestBpLog.getAvgPulse(), latestBpLog.getCreatedAt(), latestBpLog.getBpTakenOn()));
-            List<PatientSymptom> patientSymptoms = patientSymptomService
-                .getSymptomsByBpLogId(requestData.getPatientTrackId(), latestBpLog.getId());
-            List<String> names = patientSymptoms.stream().map(
-                symptom -> !Objects.isNull(symptom.getOtherSymptom()) ? symptom.getOtherSymptom() : symptom.getName())
-                .toList();
-            bpLogsDto.getLatestBpLog().setSymptoms(names);
+    private void setSymptomList(RequestDTO requestData, Page<BpLog> bplogs, PatientBpLogsDTO bpLogsDto) {
+        List<BpLog> bplogList = new ArrayList<>();
+        if (!bplogs.isEmpty()) {
+            if (requestData.getSkip() == Constants.ZERO && requestData.isLatestRequired()) {
+                BpLog latestBpLog = bplogs.toList().get(0);
+                bpLogsDto.setLatestBpLog(
+                    new BpLogDTO(latestBpLog.getId(), latestBpLog.getAvgSystolic(), latestBpLog.getAvgDiastolic(),
+                    latestBpLog.getAvgPulse(), latestBpLog.getCreatedAt(), latestBpLog.getBpTakenOn()));
+                List<PatientSymptom> patientSymptoms = patientSymptomService
+                    .getSymptomsByBpLogId(requestData.getPatientTrackId(), latestBpLog.getId());
+                Long cultureId = UserContextHolder.getUserDto().getCultureId();
+                if(null == cultureId) {
+                    cultureId = cultureService.getCultureByName(Constants.DEFAULT_CULTURE_VALUE).getId();
+                }
 
+                Map<Long, String>  symptomMap = Constants.CULTURE_VALUES_MAP.get(cultureId).get(Constants.CULTURE_VALUE_SYMPTOMS);
+               
+                List<String> names = patientSymptoms.stream().map(
+                        symptom -> StringUtils.isNotBlank(symptom.getOtherSymptom()) ? symptom.getOtherSymptom() : symptomMap.get(symptom.getSymptomId()))
+                        .toList();
+                    bpLogsDto.getLatestBpLog().setSymptoms(names);
+            }
+            if (!requestData.isLatestRequired()) {
+                bplogList = bplogs.toList();
+            } else {
+                bplogList = bplogs.stream().sorted(
+                    (bplog1, bplog2) -> bplog1.getBpTakenOn().compareTo(bplog2.getBpTakenOn()))
+                    .collect(Collectors.toList());
+            }
         }
+        bpLogsDto.setTotal(bplogs.getTotalElements());
+        setBpLogDto(bplogList, bpLogsDto);
     }
 
     /**

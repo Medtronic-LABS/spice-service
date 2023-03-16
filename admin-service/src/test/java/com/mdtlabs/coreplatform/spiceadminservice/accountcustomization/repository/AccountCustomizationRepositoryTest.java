@@ -47,10 +47,10 @@ public class AccountCustomizationRepositoryTest {
         List<AccountCustomization> accountCustomizations = TestDataProvider.getAccountCustomizations();
 
         //when
-        when(accountCustomizationRepository.findByCountryIdAndCategoryInAndTypeIn(TestConstants.ONE, List.of(Constants.CONSENT_FORM), List.of(Constants.SCREENING))).thenReturn(accountCustomizations);
+        when(accountCustomizationRepository.findByCountryIdAndCategoryInAndTypeInAndIsDeletedFalse(TestConstants.ONE, List.of(Constants.CONSENT_FORM), List.of(Constants.SCREENING))).thenReturn(accountCustomizations);
 
         //then
-        List<AccountCustomization> actualAccountCustomizations = accountCustomizationRepository.findByCountryIdAndCategoryInAndTypeIn(TestConstants.ONE, List.of(Constants.CONSENT_FORM),  List.of(Constants.SCREENING));
+        List<AccountCustomization> actualAccountCustomizations = accountCustomizationRepository.findByCountryIdAndCategoryInAndTypeInAndIsDeletedFalse(TestConstants.ONE, List.of(Constants.CONSENT_FORM),  List.of(Constants.SCREENING));
         assertEquals(accountCustomizations.size(), actualAccountCustomizations.size());
     }
 

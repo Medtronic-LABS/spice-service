@@ -64,4 +64,14 @@ public interface FrequencyService {
 	 * @return List of Frequency
 	 */
 	public List<Frequency> getFrequencies();
+	
+	/**
+	 * <p>
+	 * Gets frequency by type.
+	 * </p>
+	 *
+	 * @param type
+	 * @return Frequency entity.
+	 */
+	public Frequency getFrequencyByType(String type);
 }

@@ -471,7 +471,7 @@ public class PatientTransferServiceImpl implements PatientTransferService {
         List<GlucoseLog> glucoseLogs = glucoseLogRepository.findBypatientTrackId(patientTrackId);
         if (!Objects.isNull(glucoseLogs)) {
             glucoseLogs.stream().forEach(glucoseLog -> {
-                glucoseLog.setTenantId(7L);
+                glucoseLog.setTenantId(tenantId);
             });
             glucoseLogRepository.saveAll(glucoseLogs);
         }

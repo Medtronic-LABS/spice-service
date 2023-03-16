@@ -1,5 +1,6 @@
 package com.mdtlabs.coreplatform.spiceadminservice.labtest.service;
 
+import java.util.ArrayList;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
@@ -40,13 +41,14 @@ import com.mdtlabs.coreplatform.common.exception.DataNotAcceptableException;
 import com.mdtlabs.coreplatform.common.exception.DataNotFoundException;
 import com.mdtlabs.coreplatform.common.model.dto.spice.LabTestDTO;
 import com.mdtlabs.coreplatform.common.model.dto.spice.LabTestResultDTO;
+import com.mdtlabs.coreplatform.common.model.dto.spice.LabTestResultRangeDTO;
 import com.mdtlabs.coreplatform.common.model.dto.spice.RequestDTO;
 import com.mdtlabs.coreplatform.common.model.dto.spice.ResponseListDTO;
-import com.mdtlabs.coreplatform.common.model.entity.BaseEntity;
 import com.mdtlabs.coreplatform.common.model.entity.spice.LabTest;
 import com.mdtlabs.coreplatform.common.model.entity.spice.LabTestResult;
 import com.mdtlabs.coreplatform.spiceadminservice.labtest.repository.LabTestRepository;
 import com.mdtlabs.coreplatform.spiceadminservice.labtest.service.impl.LabTestServiceImpl;
+import com.mdtlabs.coreplatform.spiceadminservice.labtestresultranges.service.LabTestResultRangesService;
 import com.mdtlabs.coreplatform.spiceadminservice.util.TestConstants;
 import com.mdtlabs.coreplatform.spiceadminservice.util.TestDataProvider;
 
@@ -66,6 +68,9 @@ public class LabTestServiceTest {
 
     @Mock
     LabTestRepository labTestRepository;
+
+    @Mock
+    private LabTestResultRangesService labTestResultRangesService;
 
     @Mock
     ModelMapper modelMapper;
@@ -122,8 +127,8 @@ public class LabTestServiceTest {
         when(labTestRepository.getAllLabTests("a", requestDTO.getCountryId(),
                 requestDTO.getTenantId(), null)).thenReturn(Page.empty());
         when(modelMapper.map(labTests.stream().toList(), new TypeToken<List<LabTestDTO>>() {
-        }.getType()))
-                .thenReturn(labTestDTOs);
+        }.getType())).thenReturn(labTestDTOs);
+
         //then
         ResponseListDTO actualResponse = labTestService.getAllLabTests(requestDTO);
         ResponseListDTO actualResponseEmpty = labTestService.getAllLabTests(requestDTOEmptyList);
@@ -166,7 +171,8 @@ public class LabTestServiceTest {
         labTest.setLabTestResults(TestDataProvider.getLabTestResults());
 
         //when
-        when(labTestRepository.findByIdAndIsDeleted(requestDTO.getId(), Constants.BOOLEAN_FALSE)).thenReturn(labTest);
+        when(labTestRepository.findByIdAndIsDeletedAndTenantId(requestDTO.getId(),
+                Constants.BOOLEAN_FALSE, TestConstants.ONE)).thenReturn(labTest);
         when(labTestRepository.save(labTest)).thenReturn(labTest);
 
         //then
@@ -179,6 +185,7 @@ public class LabTestServiceTest {
         //given
         LabTest labTest = TestDataProvider.getLabTest();
         labTest.setId(TestConstants.ONE);
+        labTest.setTenantId(TestConstants.ONE);
         LabTest existingLabTest = TestDataProvider.getLabTest();
         Set<LabTestResult> labTestResults = new HashSet<>(TestDataProvider.getLabTestResults());
         LabTestResult labTestResult = TestDataProvider.getLabTestResult();
@@ -189,7 +196,8 @@ public class LabTestServiceTest {
         labTest.setLabTestResults(labTestResults);
 
         //when
-        when(labTestRepository.findByIdAndIsDeleted(labTest.getId(), Constants.BOOLEAN_FALSE)).thenReturn(existingLabTest);
+        when(labTestRepository.findByIdAndIsDeletedAndTenantId(labTest.getId(), Constants.BOOLEAN_FALSE,
+                TestConstants.ONE)).thenReturn(existingLabTest);
         when(labTestRepository.save(existingLabTest)).thenReturn(existingLabTest);
 
         //then
@@ -238,18 +246,37 @@ public class LabTestServiceTest {
     @Test
     public void testGetLabTestResultsById() {
         //given
+        ModelMapper mapper = new ModelMapper();
         Set<LabTestResult> labTestResults = TestDataProvider.getLabTestResults();
+        LabTestResult labTestResult = TestDataProvider.getLabTestResult();
+        labTestResult.setId(TestConstants.ONE);
+        labTestResult.setName(TestConstants.LAB_TEST_RESULT_NAME);
+        LabTestResult secondLabTestResult = TestDataProvider.getLabTestResult();
+        secondLabTestResult.setId(TestConstants.TWO);
+        secondLabTestResult.setName(TestConstants.SECOND_LAB_TEST_RESULT_NAME);
         LabTest labTest = TestDataProvider.getLabTest();
         labTest.setLabTestResults(labTestResults);
-        List<LabTestResult> labTestResultList = labTestResults.stream().filter(BaseEntity::isActive).toList();
+        Map<Long, List<LabTestResultRangeDTO>> labTestResultRanges = Map.of(TestConstants.ONE, TestDataProvider
+                .getLabTestResultRangeDTOs(), TestConstants.TWO, TestDataProvider.getLabTestResultRangeDTOs());
+        LabTestResultDTO labTestResultDTO = mapper.map(labTestResult, LabTestResultDTO.class);
+        LabTestResultDTO secondLabTestResultDTO = mapper.map(secondLabTestResult, LabTestResultDTO.class);
+        labTestResultDTO.setLabTestResultRanges(labTestResultRanges.get(TestConstants.ONE));
+        labTestResultDTO.setLabTestResultRanges(labTestResultRanges.get(TestConstants.TWO));
+        List<LabTestResultDTO> labTestResultDTOs = new ArrayList<>();
+        labTestResultDTOs.add(labTestResultDTO);
+        labTestResultDTOs.add(secondLabTestResultDTO);
+
         //when
+        when(labTestResultRangesService.getLabTestResultRange(List.of(TestConstants.ONE, TestConstants.TWO))).thenReturn(labTestResultRanges);
         when(labTestRepository.findByIdAndIsDeleted(TestConstants.ONE, Constants.BOOLEAN_FALSE)).thenReturn(labTest);
+        when(modelMapper.map(labTestResult, LabTestResultDTO.class)).thenReturn(labTestResultDTO);
+        when(modelMapper.map(secondLabTestResult, LabTestResultDTO.class)).thenReturn(secondLabTestResultDTO);
 
         //then
         List<LabTestResultDTO> actualLabTestResults = labTestService.getLabTestResultsById(TestConstants.ONE);
         assertNotNull(actualLabTestResults);
         assertFalse(actualLabTestResults.isEmpty());
-        assertEquals(labTestResultList.get(0).getName(), actualLabTestResults.get(0).getName());
+        assertEquals(labTestResultDTOs.size(), actualLabTestResults.size());
     }
 
     @Test
@@ -331,6 +358,7 @@ public class LabTestServiceTest {
         labTest.setName(TestConstants.SECOND_LAB_TEST_NAME);
 
         LabTest secondLabTest = TestDataProvider.getLabTest();
+        secondLabTest.setTenantId(TestConstants.ONE);
         secondLabTest.setName(null);
         secondLabTest.setId(TestConstants.ONE);
         secondLabTest.setCountryId(TestConstants.TWO);
@@ -339,23 +367,26 @@ public class LabTestServiceTest {
         thirdLabTest.setName(null);
         thirdLabTest.setId(TestConstants.ONE);
         thirdLabTest.setCountryId(TestConstants.TWO);
+        thirdLabTest.setTenantId(TestConstants.ONE);
 
-        LabTest upadtedLabTest = TestDataProvider.getLabTest();
-        upadtedLabTest.setId(TestConstants.ONE);
+        LabTest updatedLabTest = TestDataProvider.getLabTest();
+        updatedLabTest.setId(TestConstants.ONE);
+        updatedLabTest.setTenantId(TestConstants.ONE);
         LabTest existingLabTest = TestDataProvider.getLabTest();
         existingLabTest.setName(TestConstants.SECOND_LAB_TEST_NAME);
         existingLabTest.setLabTestResults(TestDataProvider.getLabTestResults());
-        upadtedLabTest.setLabTestResults(TestDataProvider.getLabTestResults());
+        updatedLabTest.setLabTestResults(TestDataProvider.getLabTestResults());
         labTest.setLabTestResults(TestDataProvider.getLabTestResults());
 
         //when
-        when(labTestRepository.findByIdAndIsDeleted(upadtedLabTest.getId(), Constants.BOOLEAN_FALSE)).thenReturn(existingLabTest);
+        when(labTestRepository.findByIdAndIsDeletedAndTenantId(updatedLabTest.getId(), Constants.BOOLEAN_FALSE,
+                TestConstants.ONE)).thenReturn(existingLabTest);
 
         //then
         assertThrows(BadRequestException.class, () -> labTestService.addLabTest(null));
         assertThrows(DataNotAcceptableException.class, () -> labTestService.searchLabTests(requestDTO));
         assertThrows(DataNotAcceptableException.class, () -> labTestService.updateLabTest(labTest));
-        assertThrows(DataNotAcceptableException.class, () -> labTestService.updateLabTest(upadtedLabTest));
+        assertThrows(DataNotAcceptableException.class, () -> labTestService.updateLabTest(updatedLabTest));
         assertThrows(DataNotAcceptableException.class, () -> labTestService.updateLabTest(labTest));
         assertThrows(DataNotAcceptableException.class, () -> labTestService.updateLabTest(secondLabTest));
         assertThrows(DataNotAcceptableException.class, () -> labTestService.updateLabTest(thirdLabTest));

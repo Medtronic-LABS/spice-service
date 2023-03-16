@@ -10,6 +10,7 @@ import java.util.Objects;
 
 import javax.sql.DataSource;
 
+import org.apache.commons.lang.StringUtils;
 import org.modelmapper.Conditions;
 import org.modelmapper.ModelMapper;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -268,7 +269,7 @@ public class PatientServiceImpl extends GenericServiceImpl<Patient> implements P
         if (!Objects.isNull(existingPatientTracker)
             && existingPatientTracker.getPatientStatus().equals(Constants.ENROLLED)) {
             Logger.logError("Patient already Enrolled.");
-            throw new DataConflictException(1202); // patient Already Enrolled
+            throw new DataConflictException(1202, existingPatientTracker.getProgramId().toString()); // patient Already Enrolled
         }
         EnrollmentResponseDTO response = new EnrollmentResponseDTO();
         Patient patient = patientMapper.setPatient(data.getBioData(), data);
@@ -393,8 +394,9 @@ public class PatientServiceImpl extends GenericServiceImpl<Patient> implements P
             .createProvisionalTreatmentPlan(patientTracker, data.getCvdRiskLevel(), enrolledPatient.getTenantId());
         response.setTreatmentPlan(treatmentPlanDurations);
         if (!Objects.isNull(glucoseLog)) {
-            response.setGlucoseLog(new GlucoseLogDTO(glucoseLog.getGlucoseType(), glucoseLog.getGlucoseValue(),
-                glucoseLog.getGlucoseUnit()));
+            response.setGlucoseLog(new GlucoseLogDTO(glucoseLog.getId(), glucoseLog.getHba1c(),
+                    glucoseLog.getHba1cUnit(), glucoseLog.getGlucoseType(), glucoseLog.getGlucoseValue(),
+                    glucoseLog.getGlucoseDateTime(), glucoseLog.getGlucoseUnit(), glucoseLog.getCreatedAt()));
         }
         BpLog bpLog = addBpLog(data, patientTracker);
         Long glucoseId = Objects.isNull(glucoseLog) ? null : glucoseLog.getId();
@@ -417,11 +419,16 @@ public class PatientServiceImpl extends GenericServiceImpl<Patient> implements P
      * @param patientTracker - patient tracker details.
      */
     private GlucoseLog addGlucoseLog(EnrollmentRequestDTO data, PatientTracker patientTracker) {
-        GlucoseLog glucoseLog = null;
-        if (!Objects.isNull(data.getGlucoseLog())
-                && (!Objects.isNull(data.getGlucoseLog().getGlucoseValue())
-                || !Objects.isNull(data.getGlucoseLog().getHba1c()))) {
-            glucoseLog = patientMapper.setGlucoseLog(data);
+        GlucoseLog glucoseLog = data.getGlucoseLog();
+        GlucoseLog existingGlucoseLog = null;
+        if (CommonUtil.isGlucoseLogGiven(glucoseLog)) {
+            if (!Objects.isNull(glucoseLog.getGlucoseLogId())) {
+                existingGlucoseLog = glucoseLogRepository.findById(glucoseLog.getGlucoseLogId()).get();
+                mapper.getConfiguration().setPropertyCondition(Conditions.isNotNull());
+                mapper.map(glucoseLog, existingGlucoseLog);
+            }
+
+            glucoseLog = patientMapper.setGlucoseLog(data, null != existingGlucoseLog ? existingGlucoseLog : glucoseLog);
             if (!Objects.isNull(glucoseLog)) {
                 glucoseLog.setPatientTrackId(patientTracker.getId());
                 glucoseLog = glucoseLogService.addGlucoseLog(glucoseLog, Constants.BOOLEAN_FALSE);
@@ -440,7 +447,14 @@ public class PatientServiceImpl extends GenericServiceImpl<Patient> implements P
      * @return BpLog - BpLog entity
      */
     private BpLog addBpLog(EnrollmentRequestDTO data, PatientTracker patientTracker) {
-        BpLog bpLog = patientMapper.setBpLog(data);
+        BpLog bpLog = data.getBpLog();
+        BpLog existingBpLog = null;
+        if (!Objects.isNull(bpLog.getBpLogId())) {
+            existingBpLog = bpLogRepository.findById(bpLog.getBpLogId()).get();
+            mapper.getConfiguration().setPropertyCondition(Conditions.isNotNull());
+            mapper.map(bpLog, existingBpLog);
+        }
+        bpLog = patientMapper.setBpLog(data, null != existingBpLog ? existingBpLog : bpLog);
         if (!Objects.isNull(bpLog.getUnitMeasurement()) && bpLog.getUnitMeasurement().equals(UnitConstants.IMPERIAL)) {
             bpLog = SpiceUtil.convertBpLogUnits(bpLog, UnitConstants.METRIC);
         }
@@ -461,6 +475,18 @@ public class PatientServiceImpl extends GenericServiceImpl<Patient> implements P
         PatientDiagnosis patientDiagnosis = new PatientDiagnosis();
         if (!Objects.isNull(data.getPatientStatus())) {
             List<String> diagnosisList = getConfirmDiagnosisValues(patientTracker, data.getPatientStatus());
+            patientDiagnosis = patientMapper.setPatientDiagnosis(data.getPatientStatus());
+            patientDiagnosis.setPatientTrackId(patientTracker.getId());
+            patientDiagnosis.setTenantId(UserSelectedTenantContextHolder.get());
+            PatientDiagnosis existingPatientDiagnosis = patientDiagnosisRepository.findByPatientTrackIdAndIsActiveAndIsDeleted(patientTracker.getId(), Constants.BOOLEAN_TRUE, Constants.BOOLEAN_FALSE);
+            if(Objects.isNull(existingPatientDiagnosis)){
+                patientDiagnosis = patientDiagnosisRepository.save(patientDiagnosis);
+            } else {
+                mapper.getConfiguration().setPropertyCondition(Conditions.isNotNull());
+                mapper.map(patientDiagnosis, existingPatientDiagnosis);
+                patientDiagnosis =  patientDiagnosisRepository.save(existingPatientDiagnosis);
+            }
+
             patientTracker.setIsConfirmDiagnosis(Constants.BOOLEAN_FALSE);
             if (!diagnosisList.isEmpty()) {
                 patientTracker.setIsConfirmDiagnosis(Constants.BOOLEAN_TRUE);
@@ -468,11 +494,7 @@ public class PatientServiceImpl extends GenericServiceImpl<Patient> implements P
             patientTracker.setConfirmDiagnosis(diagnosisList);
             patientTracker.setIsHtnDiagnosis(data.getPatientStatus().getIsHtnDiagnosis());
             patientTracker.setIsDiabetesDiagnosis(data.getPatientStatus().getIsDiabetesDiagnosis());
-            
-            patientDiagnosis = patientMapper.setPatientDiagnosis(data.getPatientStatus());
-            patientDiagnosis.setPatientTrackId(patientTracker.getId());
-            patientDiagnosis.setTenantId(UserSelectedTenantContextHolder.get());
-            patientDiagnosis = patientDiagnosisRepository.save(patientDiagnosis);
+
         }
         return patientDiagnosis;
     }
@@ -580,7 +602,7 @@ public class PatientServiceImpl extends GenericServiceImpl<Patient> implements P
         }
         addMentalHealthDetails(patientTrackerDto);
         patientTrackerDto.setId(patientTracker.getId());
-        if (requestData.isAssessmentDataRequired()) {
+        if (requestData.isAssessmentRequired()) {
             addAssessmentDetails(requestData, patientTracker, patientTrackerDto);
         }
         if (requestData.isPrescriberRequired()) {
@@ -653,14 +675,14 @@ public class PatientServiceImpl extends GenericServiceImpl<Patient> implements P
      */
     @Transactional
     public PregnancyDetailsDTO createPregnancyDetails(PregnancyDetailsDTO requestData) {
-        Logger.logDebug(("To create pregnancy details for patient tracker id - ")
-            .concat(requestData.getPatientTrackId().toString()));
         isPatientTrackIdExist(requestData.getPatientTrackId());
+        Logger.logDebug(("To create pregnancy details for patient tracker id - ")
+                .concat(requestData.getPatientTrackId().toString()));
         PatientTracker patientTracker = patientTrackerService.getPatientTrackerById(requestData.getPatientTrackId());
         PatientPregnancyDetails pregnancyDetails = mapper.map(requestData, PatientPregnancyDetails.class);
         pregnancyDetails.setPatientTrackId(patientTracker.getId());
         pregnancyDetails = pregnancyDetailsRepository.save(pregnancyDetails);
-        Float temperature = requestData.getTemperature();
+        Double temperature = requestData.getTemperature();
         if (requestData.getUnitMeasurement().equals(UnitConstants.IMPERIAL)) {
             Logger.logInfo("Convert the values to Imperial");
             requestData
@@ -676,9 +698,9 @@ public class PatientServiceImpl extends GenericServiceImpl<Patient> implements P
      * {@inheritDoc}
      */
     public PregnancyDetailsDTO getPregnancyDetails(GetRequestDTO requestData) {
-        Logger.logDebug(
-            ("To get pregnancy details for patient tracker id - ").concat(requestData.getPatientTrackId().toString()));
         isPatientTrackIdExist(requestData.getPatientTrackId());
+        Logger.logDebug(
+                ("To get pregnancy details for patient tracker id - ").concat(requestData.getPatientTrackId().toString()));
         PatientPregnancyDetails pregnancyDetails = Objects.isNull(requestData.getPatientPregnancyId())
             ? pregnancyDetailsRepository.findByPatientTrackIdAndIsDeleted(requestData.getPatientTrackId(),
             Constants.BOOLEAN_FALSE)
@@ -715,9 +737,9 @@ public class PatientServiceImpl extends GenericServiceImpl<Patient> implements P
      */
     @Transactional
     public PatientPregnancyDetails updatePregnancyDetails(PregnancyDetailsDTO requestData) {
-        Logger.logDebug(("To update pregnancy details for patient tracker id - ")
-            .concat(requestData.getPatientTrackId().toString()));
         isPatientTrackIdExist(requestData.getPatientTrackId());
+        Logger.logDebug(("To update pregnancy details for patient tracker id - ")
+                .concat(requestData.getPatientTrackId().toString()));
         if (requestData.getUnitMeasurement().equals(UnitConstants.IMPERIAL)) {
             Logger.logInfo("Convert the values to Metric");
             requestData
@@ -812,15 +834,19 @@ public class PatientServiceImpl extends GenericServiceImpl<Patient> implements P
         } else if (!Objects.isNull(patientTracker.getConfirmDiagnosis())) {
             String previousDiabetesDiagnosis = patientTracker.getConfirmDiagnosis().stream()
                 .filter(Constants.DIABETES_CONFIRM_DIAGNOSIS::contains).findFirst().orElse(Constants.EMPTY);
-            diagnosisList.add(previousDiabetesDiagnosis);
+            if(StringUtils.isNotEmpty(previousDiabetesDiagnosis)) {
+                diagnosisList.add(previousDiabetesDiagnosis);
+            }
         }
-        
+
         if (!Objects.isNull(diagnosisDto.getHtnDiagnosis())) {
             diagnosisList.add(diagnosisDto.getHtnDiagnosis());
         } else if (!Objects.isNull(patientTracker.getConfirmDiagnosis())) {
             String previousHtnDiagnosis = patientTracker.getConfirmDiagnosis().stream()
                 .filter(Constants.HTM_CONFIRM_DIAGNOSIS::contains).findFirst().orElse(Constants.EMPTY);
-            diagnosisList.add(previousHtnDiagnosis);
+            if(StringUtils.isNotEmpty(previousHtnDiagnosis)) {
+                diagnosisList.add(previousHtnDiagnosis);
+            }
         }
         diagnosisList.addAll(previousOtherDiagnosis);
         return diagnosisList;
@@ -839,11 +865,11 @@ public class PatientServiceImpl extends GenericServiceImpl<Patient> implements P
      * {@inheritDoc}
      */
     public PatientDetailDTO updatePatientDetails(PatientDetailDTO patient) {
-        Logger.logDebug(("To update patient details for patient tracker id - ").concat(patient.getId().toString()));
         if (Objects.isNull(patient.getId()) || Objects.isNull(patient.getPatientTrackId())) {
             Logger.logError("Patient Tracker Id Should not be Empty.");
             throw new DataNotAcceptableException(1256);
         }
+        Logger.logDebug(("To update patient details for patient tracker id - ").concat(patient.getId().toString()));
         Patient existingPatient = patientRepository.findByIdAndIsDeletedAndTenantId(patient.getId(), false,
             UserSelectedTenantContextHolder.get());
         if (Objects.isNull(existingPatient)) {
@@ -891,9 +917,9 @@ public class PatientServiceImpl extends GenericServiceImpl<Patient> implements P
      * {@inheritDoc}
      */
     public List<LifestyleDTO> getPatientLifeStyleDetails(CommonRequestDTO request) {
-        Logger.logDebug(
-            ("Get patient lifestyle details for patient Track Id - ").concat(request.getPatientTrackId().toString())); 
         isPatientTrackIdExist(request.getPatientTrackId());
+        Logger.logDebug(
+                ("Get patient lifestyle details for patient Track Id - ").concat(request.getPatientTrackId().toString()));
         List<PatientLifestyle> patientLifestyles = patientLifeStyleRepository
             .findByPatientTrackId(request.getPatientTrackId());
         List<LifestyleDTO> lifestyleResponse = new ArrayList<>();
@@ -1090,7 +1116,7 @@ public class PatientServiceImpl extends GenericServiceImpl<Patient> implements P
      * @param trackerId
      */
     private void removePrescription(long trackerId) {
-        List<Prescription> prescriptions = prescriptionRepository.findByPatientTrackIdAndIsDeleted(trackerId, false);
+        List<Prescription> prescriptions = prescriptionRepository.findBypatientTrackId(trackerId);
         if (!Objects.isNull(prescriptions)) {
             prescriptions.stream().forEach(prescription -> {
                 prescription.setActive(false);
@@ -1099,7 +1125,7 @@ public class PatientServiceImpl extends GenericServiceImpl<Patient> implements P
             prescriptionRepository.saveAll(prescriptions);
         }
         List<PrescriptionHistory> prescriptionHistories = prescriptionHistoryRepository
-                .findByPatientTrackIdAndIsDeleted(trackerId, true);
+                .findBypatientTrackId(trackerId);
         if (!Objects.isNull(prescriptionHistories)) {
             prescriptionHistories.stream().forEach(prescription -> {
                 prescription.setActive(false);
@@ -1117,8 +1143,7 @@ public class PatientServiceImpl extends GenericServiceImpl<Patient> implements P
      * @param trackerId
      */
     private void removeLabTest(long trackerId) {
-        List<PatientLabTest> patientLabTests = patientLabTestRepository.findByPatientTrackIdAndIsDeleted(trackerId,
-                true);
+        List<PatientLabTest> patientLabTests = patientLabTestRepository.findBypatientTrackId(trackerId);
         if (!Objects.isNull(patientLabTests)) {
             patientLabTests.stream().forEach(labTest -> {
                 labTest.setActive(false);
@@ -1128,7 +1153,7 @@ public class PatientServiceImpl extends GenericServiceImpl<Patient> implements P
         }
 
         List<PatientLabTestResult> labTestResults = patientLabTestResultRepository
-                .findByPatientTrackIdAndIsDeleted(trackerId, true);
+                .findBypatientTrackId(trackerId);
         if (!Objects.isNull(labTestResults)) {
             labTestResults.stream().forEach(labTestResult -> {
                 labTestResult.setActive(false);
@@ -1174,7 +1199,7 @@ public class PatientServiceImpl extends GenericServiceImpl<Patient> implements P
      * @param trackerId
      */
     private void removeMentalHealth(long trackerId) {
-        List<MentalHealth> mentalHealths = mentalHealthRepository.findByPatientTrackIdAndIsDeleted(trackerId, true);
+        List<MentalHealth> mentalHealths = mentalHealthRepository.findBypatientTrackId(trackerId);
         if (!Objects.isNull(mentalHealths)) {
             mentalHealths.stream().forEach(mentalHealth -> {
                 mentalHealth.setActive(false);
@@ -1246,7 +1271,7 @@ public class PatientServiceImpl extends GenericServiceImpl<Patient> implements P
      * @param trackerId
      */
     private void removePatientVisit(long trackerId) {
-        List<PatientVisit> patientVisits = patientVisitRepository.findByPatientTrackIdAndIsDeleted(trackerId, true);
+        List<PatientVisit> patientVisits = patientVisitRepository.findBypatientTrackId(trackerId);
         if (!Objects.isNull(patientVisits)) {
             patientVisits.stream().forEach(patientVisit -> {
                 patientVisit.setActive(false);
@@ -1265,7 +1290,7 @@ public class PatientServiceImpl extends GenericServiceImpl<Patient> implements P
      */
     private void removeComorbidity(long trackerId) {
         List<PatientComorbidity> patientComorbidities = patientComorbidityRepository
-                .findByPatientTrackIdAndIsDeleted(trackerId, true);
+                .findBypatientTrackId(trackerId);
         if (!Objects.isNull(patientComorbidities)) {
             patientComorbidities.stream().forEach(patientComorbidity -> {
                 patientComorbidity.setActive(false);
@@ -1284,7 +1309,7 @@ public class PatientServiceImpl extends GenericServiceImpl<Patient> implements P
      */
     private void removePatientComplication(long trackerId) {
         List<PatientComplication> patientComplications = patientComplicationRepository
-                .findByPatientTrackIdAndIsDeleted(trackerId, true);
+                .findBypatientTrackId(trackerId);
         if (!Objects.isNull(patientComplications)) {
             patientComplications.stream().forEach(patientComplication -> {
                 patientComplication.setActive(false);
@@ -1303,7 +1328,7 @@ public class PatientServiceImpl extends GenericServiceImpl<Patient> implements P
      */
     private void removePatientMedication(long trackerId) {
         List<PatientCurrentMedication> patientCurrentMedications = patientCurrentMedicationRepository
-                .findByPatientTrackIdAndIsDeleted(trackerId, true);
+                .findBypatientTrackId(trackerId);
         if (!Objects.isNull(patientCurrentMedications)) {
             patientCurrentMedications.stream().forEach(patientCurrentMedication -> {
                 patientCurrentMedication.setActive(false);
@@ -1321,8 +1346,7 @@ public class PatientServiceImpl extends GenericServiceImpl<Patient> implements P
      * @param trackerId
      */
     private void removePatientDiagnosis(long trackerId) {
-        List<PatientDiagnosis> patientDiagnosis = patientDiagnosisRepository.findByPatientTrackIdAndIsDeleted(trackerId,
-                true);
+        List<PatientDiagnosis> patientDiagnosis = patientDiagnosisRepository.findBypatientTrackId(trackerId);
         if (!Objects.isNull(patientDiagnosis)) {
             patientDiagnosis.stream().forEach(diagnosis -> {
                 diagnosis.setActive(false);
@@ -1341,7 +1365,7 @@ public class PatientServiceImpl extends GenericServiceImpl<Patient> implements P
      */
     private void removeMedicalCompliance(long trackerId) {
         List<PatientMedicalCompliance> patientMedicalCompliance = patientMedicalComplianceRepository
-                .findByPatientTrackIdAndIsDeleted(trackerId, true);
+                .findBypatientTrackId(trackerId);
         if (!Objects.isNull(patientMedicalCompliance)) {
             patientMedicalCompliance.stream().forEach(compliance -> {
                 compliance.setActive(false);

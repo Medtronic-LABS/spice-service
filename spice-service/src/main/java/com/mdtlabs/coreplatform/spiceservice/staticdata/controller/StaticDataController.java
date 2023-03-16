@@ -81,4 +81,10 @@ public class StaticDataController {
 		staticDataService.clearStaticData();
 	}
 
+	@GetMapping("/health-check")
+	public SuccessResponse<Boolean> healthCheck() {
+		return new SuccessResponse(SuccessCode.HEALTH_CHEACK, 
+				Boolean.TRUE, HttpStatus.OK);
+	}
+
 }

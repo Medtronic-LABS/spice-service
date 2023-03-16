@@ -29,11 +29,14 @@ import com.mdtlabs.coreplatform.common.model.dto.spice.RequestDTO;
 import com.mdtlabs.coreplatform.common.model.dto.spice.ReviewerDetailsDTO;
 import com.mdtlabs.coreplatform.common.model.entity.BaseEntity;
 import com.mdtlabs.coreplatform.common.model.entity.spice.PatientNutritionLifestyle;
+import com.mdtlabs.coreplatform.common.model.entity.spice.PatientTracker;
 import com.mdtlabs.coreplatform.spiceservice.UserApiInterface;
 import com.mdtlabs.coreplatform.spiceservice.metadata.service.CultureService;
 import com.mdtlabs.coreplatform.spiceservice.metadata.service.NutritionLifestyleService;
 import com.mdtlabs.coreplatform.spiceservice.patientnutritionlifestyle.repository.PatientNutritionLifestyleRepository;
 import com.mdtlabs.coreplatform.spiceservice.patientnutritionlifestyle.service.PatientNutritionLifestyleService;
+import com.mdtlabs.coreplatform.spiceservice.patienttracker.service.PatientTrackerService;
+import com.mdtlabs.coreplatform.spiceservice.patienttreatmentplan.service.PatientTreatmentPlanService;
 
 /**
  * <p>
@@ -59,6 +62,12 @@ public class PatientNutritionLifestyleServiceImpl implements PatientNutritionLif
     @Autowired
     private CultureService cultureService;
 
+	@Autowired
+	private PatientTreatmentPlanService patientTreatmentPlanService;
+
+	@Autowired
+	private PatientTrackerService patientTrackerService;
+
     /**
      * {@inheritDoc}
      */
@@ -82,6 +91,9 @@ public class PatientNutritionLifestyleServiceImpl implements PatientNutritionLif
 			patientNutritionLifestyle.setAssessedDate(new Date());
 			patientNutritionLifestyle.setLifestyleAssessment(request.getLifestyleAssessment());
 			patientNutritionLifestyle.setOtherNote(request.getOtherNote());
+		}
+		if (!Constants.ROLE_NUTRITIONIST.equalsIgnoreCase(request.getRoleName())) {
+			updatePatientTracker(request.getPatientTrackId());
 		}
 		return patientNutritionLifestyleRepository.save(patientNutritionLifestyle);
 	}
@@ -134,11 +146,14 @@ public class PatientNutritionLifestyleServiceImpl implements PatientNutritionLif
 	private List<NutritionLifestyleResponseDTO> constructCreateNutritionDTO(List<PatientNutritionLifestyle> patientNutritionLifestyles,
 			Map<Long, UserDTO> userMap) {
 		List<NutritionLifestyleResponseDTO> nutritionLifestyleList = new ArrayList<>();
+		if(Constants.CULTURE_VALUES_MAP.isEmpty()) {
+            cultureService.getCultureValues();
+        }
 		Long cultureId = UserContextHolder.getUserDto().getCultureId();
 		if(null == cultureId) {
 		    cultureId = cultureService.getCultureByName(Constants.DEFAULT_CULTURE_VALUE).getId();
 		}
-		Map<Long, String> cultureMap = Constants.CULTURE_VALUES_MAP.get(cultureId).get(Constants.CULTURE_VALUE_LIFESTYLE_QUESTIONS);
+		Map<Long, String> cultureMap = Constants.CULTURE_VALUES_MAP.get(cultureId).get(Constants.NUTRITION_LIFESTYLE);
 		for (PatientNutritionLifestyle patientNutritionLifestyle : patientNutritionLifestyles) {
 		    NutritionLifestyleResponseDTO nutritionLifestyleResponse = new NutritionLifestyleResponseDTO();
 		    nutritionLifestyleResponse.setId(patientNutritionLifestyle.getId());
@@ -262,6 +277,7 @@ public class PatientNutritionLifestyleServiceImpl implements PatientNutritionLif
 		existingPatientNutritionLifestyle.setDeleted(Constants.BOOLEAN_TRUE);
 		existingPatientNutritionLifestyle.setPatientVisitId(patientNutritionLifestyle.getPatientVisitId());
 		patientNutritionLifestyleRepository.save(existingPatientNutritionLifestyle);
+		updatePatientTracker(patientNutritionLifestyle.getPatientTrackId());
 		return true;
 	}
 
@@ -271,4 +287,20 @@ public class PatientNutritionLifestyleServiceImpl implements PatientNutritionLif
     public int getNutritionLifestyleReviewedCount(Long patientTrackId) {
         return patientNutritionLifestyleRepository.getNutritionLifestyleReviewedCount(patientTrackId);
     }
+
+	/**
+	 * Updates patientTracker for last and next medical review dates
+	 * 
+	 * @param id
+	 */
+	private void updatePatientTracker(long id) {
+		Date nextMedicalReviewDate = patientTreatmentPlanService.getNextFollowUpDate(id,
+                    Constants.MEDICAL_REVIEW_FREQUENCY);
+		PatientTracker patientTracker = patientTrackerService.getPatientTrackerById(id);
+		patientTracker.setLastReviewDate(new Date());
+		if (!Objects.isNull(nextMedicalReviewDate)) {
+            patientTracker.setNextMedicalReviewDate(nextMedicalReviewDate);
+        }	
+		patientTrackerService.addOrUpdatePatientTracker(patientTracker);
+	}
 }

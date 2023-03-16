@@ -111,6 +111,7 @@ public class PatientNutritionLifestyleServiceImplTest {
         Assertions.assertEquals(nutritionLifestyle.getPatientTrackId(), actualResult.getPatientTrackId());
 
     }
+
     @Test
     @DisplayName("GetNutritionLifestyleListWithInvalidId Test")
     void getNutritionLifestyleListWithInvalidId() {

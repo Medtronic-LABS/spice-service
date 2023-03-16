@@ -10,6 +10,7 @@ import com.mdtlabs.coreplatform.common.Constants;
 import com.mdtlabs.coreplatform.common.model.dto.UserDTO;
 import com.mdtlabs.coreplatform.common.model.dto.spice.AccountCustomizationDTO;
 import com.mdtlabs.coreplatform.common.model.dto.spice.AccountDetailsDTO;
+import com.mdtlabs.coreplatform.common.model.dto.spice.AccountDetailsWorkflowDTO;
 import com.mdtlabs.coreplatform.common.model.dto.spice.AccountListDTO;
 import com.mdtlabs.coreplatform.common.model.dto.spice.AccountWorkflowDTO;
 import com.mdtlabs.coreplatform.common.model.dto.spice.CommonRequestDTO;
@@ -46,6 +47,7 @@ import com.mdtlabs.coreplatform.common.model.entity.Organization;
 import com.mdtlabs.coreplatform.common.model.entity.Program;
 import com.mdtlabs.coreplatform.common.model.entity.Site;
 import com.mdtlabs.coreplatform.common.model.entity.Subcounty;
+import com.mdtlabs.coreplatform.common.model.entity.Timezone;
 import com.mdtlabs.coreplatform.common.model.entity.User;
 import com.mdtlabs.coreplatform.common.model.entity.spice.AccountCustomization;
 import com.mdtlabs.coreplatform.common.model.entity.spice.AccountWorkflow;
@@ -55,6 +57,13 @@ import com.mdtlabs.coreplatform.common.model.entity.spice.LabTestResultRange;
 import com.mdtlabs.coreplatform.common.model.entity.spice.Medication;
 import com.mdtlabs.coreplatform.common.model.entity.spice.RegionCustomization;
 
+/**
+ * <p>
+ *   This class provides the data for the test classes.
+ * </p>
+ *
+ * @author Divya S
+ */
 public class TestDataProvider {
 
     public static Account getAccount() {
@@ -186,6 +195,7 @@ public class TestDataProvider {
     public static AccountCustomization getAccountCustomization() {
         AccountCustomization accountCustomization = new AccountCustomization();
         accountCustomization.setId(TestConstants.ONE);
+        accountCustomization.setTenantId(TestConstants.ONE);
         accountCustomization.setType(Constants.TYPE);
         return accountCustomization;
     }
@@ -336,14 +346,14 @@ public class TestDataProvider {
         LabTestResultRangeRequestDTO labTestResultRangeRequestDTO = new LabTestResultRangeRequestDTO();
         labTestResultRangeRequestDTO.setLabTestResultId(TestConstants.ONE);
         labTestResultRangeRequestDTO.setTenantId(TestConstants.ONE);
-        labTestResultRangeRequestDTO.setLabTestResultRanges(getLabTestResultRangeRequestDTOS());
+        labTestResultRangeRequestDTO.setLabTestResultRanges(getLabTestResultRangeDTOs());
         return labTestResultRangeRequestDTO;
     }
 
-    public static List<LabTestResultRangeDTO> getLabTestResultRangeRequestDTOS() {
-        List<LabTestResultRangeDTO> labTestResultRangeRequestDTOS = new ArrayList<>();
-        labTestResultRangeRequestDTOS.add(getLabTestResultRangeDTO());
-        return labTestResultRangeRequestDTOS;
+    public static List<LabTestResultRangeDTO> getLabTestResultRangeDTOs() {
+        List<LabTestResultRangeDTO> labTestResultRangeDTOS = new ArrayList<>();
+        labTestResultRangeDTOS.add(getLabTestResultRangeDTO());
+        return labTestResultRangeDTOS;
     }
 
     public static LabTestResultRangeDTO getLabTestResultRangeDTO() {
@@ -476,7 +486,7 @@ public class TestDataProvider {
         return userDTO;
     }
 
-    public static List<SiteListDTO> getSiteLIstDTOs() {
+    public static List<SiteListDTO> getSiteListDTOs() {
         SiteListDTO siteListDTO = new SiteListDTO();
         siteListDTO.setId(TestConstants.ONE);
         siteListDTO.setName(TestConstants.SITE_NAME);
@@ -592,7 +602,14 @@ public class TestDataProvider {
     public static UserDetailsDTO getUserDetailsDTO() {
         
         ModelMapper mapper = new ModelMapper();
-        return mapper.map(getUserDTO(), UserDetailsDTO.class);
+        UserDetailsDTO userDetailsDTO = mapper.map(getUser(), UserDetailsDTO.class);
+        userDetailsDTO.setTimezone(new Timezone());
+        return userDetailsDTO;
         
+    }
+
+    public static AccountDetailsWorkflowDTO getAccountDetailsWorkflowDTO() {
+        AccountDetailsWorkflowDTO accountDetailsWorkflowDTO = new AccountDetailsWorkflowDTO();
+        return accountDetailsWorkflowDTO;
     }
 }

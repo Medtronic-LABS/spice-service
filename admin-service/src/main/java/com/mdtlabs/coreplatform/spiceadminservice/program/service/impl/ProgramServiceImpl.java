@@ -120,7 +120,7 @@ public class ProgramServiceImpl implements ProgramService {
                 existingProgram.setSites(sites);
             }
         }
-        if (!Objects.isNull(updatedProgram.getDeletedSites()) && !updatedProgram.getDeletedSites().isEmpty()) {
+        if (!Objects.isNull(updatedProgram.getDeletedSites())) {
             Set<Site> sites = siteService.getSiteByIds(updatedProgram.getDeletedSites());
             if (!Objects.isNull(sites)) {
                 existingProgram.setDeletedSites(sites);

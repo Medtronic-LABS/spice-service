@@ -1,6 +1,7 @@
 package com.mdtlabs.coreplatform.spiceadminservice.accountworkflow.service.impl;
 
 import java.util.ArrayList;
+import java.util.Comparator;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -9,6 +10,7 @@ import java.util.Objects;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
+import org.springframework.data.domain.Sort.Order;
 import org.springframework.stereotype.Service;
 
 import com.mdtlabs.coreplatform.common.Constants;
@@ -17,8 +19,10 @@ import com.mdtlabs.coreplatform.common.exception.BadRequestException;
 import com.mdtlabs.coreplatform.common.exception.DataConflictException;
 import com.mdtlabs.coreplatform.common.exception.DataNotAcceptableException;
 import com.mdtlabs.coreplatform.common.exception.DataNotFoundException;
+import com.mdtlabs.coreplatform.common.model.dto.spice.ResponseListDTO;
 import com.mdtlabs.coreplatform.common.model.dto.spice.SearchRequestDTO;
 import com.mdtlabs.coreplatform.common.model.entity.Account;
+import com.mdtlabs.coreplatform.common.model.entity.BaseEntity;
 import com.mdtlabs.coreplatform.common.model.entity.spice.AccountWorkflow;
 import com.mdtlabs.coreplatform.common.repository.DataRepository;
 import com.mdtlabs.coreplatform.common.util.CommonUtil;
@@ -66,23 +70,22 @@ public class AccountWorkflowServiceImpl implements AccountWorkflowService {
     /**
      * {@inheritDoc}
      */
-    public Map<String, Object> getAccountWorkflows(SearchRequestDTO searchRequestDto) {
+    public ResponseListDTO getAccountWorkflows(SearchRequestDTO searchRequestDto) {
         if (Objects.isNull(searchRequestDto.getCountryId()) || 0 == searchRequestDto.getCountryId()) {
             throw new DataNotAcceptableException(1001);
         }
-        Map<String, Object> responses = new HashMap<>();
         Pageable pageable = Pagination.setPagination(searchRequestDto.getSkip(), searchRequestDto.getLimit(),
-            Constants.IS_DEFAULT, false);
+            List.of(Order.asc(Constants.MODULE_TYPE), Order.desc(Constants.UPDATED_AT)));
         String searchTerm = searchRequestDto.getSearchTerm();
         if (!CommonUtil.isValidSearchData(searchTerm, Constants.REGEX_SEARCH_PATTERN)) {
-            return Map.of(Constants.COUNT, Constants.ZERO, Constants.DATA, new ArrayList<>());
+            return new ResponseListDTO(null, Constants.LONG_ZERO);
         }
         Page<AccountWorkflow> accountWorkflows = accountWorkflowRepository
             .getAccountWorkflowsWithPagination(searchRequestDto.getCountryId(), searchTerm, pageable);
-        int accountWorkflowCount = (int) accountWorkflows.getTotalElements();
-        responses.put(Constants.DATA, accountWorkflows.stream().toList());
-        responses.put(Constants.COUNT, accountWorkflowCount);
-        return responses;
+        ResponseListDTO response = new ResponseListDTO(accountWorkflows.stream().sorted(
+            Comparator.comparing(AccountWorkflow::getModuleType).thenComparing(BaseEntity::getUpdatedAt))
+            .toList(), accountWorkflows.getTotalElements());
+        return response;
     }
 
     /**

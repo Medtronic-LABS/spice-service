@@ -35,6 +35,7 @@ import org.springframework.data.domain.PageImpl;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.domain.Sort;
+import org.springframework.data.redis.core.RedisTemplate;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 
@@ -104,6 +105,9 @@ public class AccountServiceTest {
     @Mock
     private ModelMapper modelMapper;
 
+    @Mock
+    private RedisTemplate<String, List<Organization>> redisTemplate;
+
     @Test
     public void testCreateAccount() {
         //given
@@ -121,7 +125,7 @@ public class AccountServiceTest {
         when(accountRepository.existsByNameIgnoreCaseAndIsDeletedFalse(accountWorkflowDTO.getName().strip()))
                 .thenReturn(false);
         when(accountRepository.save(account)).thenReturn(account);
-
+        when(redisTemplate.delete(Constants.ORGANIZATION_REDIS_KEY)).thenReturn(Boolean.TRUE);
 
         //then
         Account actualAccount = accountService.createAccount(accountWorkflowDTO);
@@ -357,32 +361,31 @@ public class AccountServiceTest {
         TestCommonMethods.cleanUp();
         assertEquals(Constants.TWO, actualAccounts.getTotalCount());
     }
-//
-//    @Test
-//    public void testCreateAccountAdmin() {
-//        //given
-//        User user = TestDataProvider.getUser();
-//        user.setFirstName(TestConstants.USER_FIRST_NAME);
-//        user.setTenantId(TestConstants.ONE);
-//        ResponseEntity<User> userResponseEntity = new ResponseEntity<>(user, HttpStatus.OK);
-//        Role role = new Role();
-//        role.setName(Constants.ROLE_ACCOUNT_ADMIN);
-//        user.setRoles(Set.of(role));
-//        UserDetailsDTO userDTO = TestDataProvider.getUserDetailsDTO();
-//
-//        //when
-//        TestCommonMethods.init();
-//        TestCommonMethods.getStaticMock();
-//        when(modelMapper.map(user, UserDetailsDTO.class)).thenReturn(userDTO);
-//        when(userApiInterface.addAdminUser(TestConstants.TEST_TOKEN, TestConstants.ONE, userDTO))
-//                .thenReturn(userResponseEntity);
-//
-//        //then
-//        User actualUser = accountService.createAccountAdmin(user);
-//        TestCommonMethods.cleanUp();
-//        assertNotNull(actualUser);
-//        assertEquals(user.getRoles(), actualUser.getRoles());
-//    }
+
+    @Test
+    public void testCreateAccountAdmin() {
+        //given
+        User user = TestDataProvider.getUser();
+        UserDetailsDTO userDetailsDTO = TestDataProvider.getUserDetailsDTO();
+        userDetailsDTO.setFirstName(TestConstants.USER_FIRST_NAME);
+        userDetailsDTO.setTenantId(TestConstants.ONE);
+        Role role = new Role();
+        role.setName(Constants.ROLE_ACCOUNT_ADMIN);
+        user.setRoles(Set.of(role));
+        ResponseEntity<User> userResponseEntity = new ResponseEntity<>(user, HttpStatus.OK);
+
+        //when
+        TestCommonMethods.init();
+        TestCommonMethods.getStaticMock();
+        when(userApiInterface.addAdminUser(TestConstants.TEST_TOKEN, TestConstants.ONE, userDetailsDTO, Boolean.FALSE))
+                .thenReturn(userResponseEntity);
+
+        //then
+        User actualUser = accountService.createAccountAdmin(userDetailsDTO);
+        TestCommonMethods.cleanUp();
+        assertNotNull(actualUser);
+        assertEquals(TestConstants.ONE, actualUser.getRoles().size());
+    }
 
     @Test
     public void testUpdateAccountAdmin() {
@@ -513,6 +516,7 @@ public class AccountServiceTest {
         //when
         when(accountRepository.findAccountByCountryIdAndIsActive(countryIds, !isActive)).thenReturn(accounts);
         when(accountRepository.saveAll(accounts)).thenReturn(accounts);
+        when(redisTemplate.delete(Constants.ORGANIZATION_REDIS_KEY)).thenReturn(Boolean.TRUE);
 
         //then
         List<Long> activatedOrDeactivatedAccounts = accountService.activateOrDeactivateAccounts(countryIds, isActive);
@@ -559,8 +563,9 @@ public class AccountServiceTest {
                 .thenReturn(List.of(TestConstants.ONE, TestConstants.TWO, Constants.THREE));
         when(siteService.activateOrDeactivateSites(null, account.getId(), null,
                 account.isActive())).thenReturn(List.of(TestConstants.ONE, TestConstants.TWO, Constants.THREE));
-        when(userApiInterface.activateOrDeactivateOrg(TestConstants.TEST_TOKEN, TestConstants.ONE, List.of(TestConstants.ONE, TestConstants.TWO, Constants.THREE),
-                requestDTO.getIsActive())).thenReturn(true);
+        when(userApiInterface.activateOrDeactivateOrg(TestConstants.TEST_TOKEN, TestConstants.ONE,
+                List.of(TestConstants.ONE, TestConstants.TWO, Constants.THREE),
+                requestDTO.getIsActive())).thenReturn(Boolean.TRUE);
         doNothing().when(userApiInterface).activateOrDeactivateUser(TestConstants.TEST_TOKEN, TestConstants.ONE,
                 List.of(TestConstants.ONE, TestConstants.TWO, Constants.THREE), requestDTO.getIsActive());
 

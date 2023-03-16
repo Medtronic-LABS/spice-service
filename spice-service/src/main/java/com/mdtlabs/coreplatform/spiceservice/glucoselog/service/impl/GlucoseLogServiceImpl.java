@@ -7,6 +7,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Objects;
 import java.util.Optional;
+import java.util.stream.Collectors;
 
 import org.apache.commons.lang3.StringUtils;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -16,6 +17,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import com.mdtlabs.coreplatform.common.Constants;
+import com.mdtlabs.coreplatform.common.contexts.UserContextHolder;
 import com.mdtlabs.coreplatform.common.contexts.UserSelectedTenantContextHolder;
 import com.mdtlabs.coreplatform.common.exception.BadRequestException;
 import com.mdtlabs.coreplatform.common.exception.DataNotAcceptableException;
@@ -31,6 +33,7 @@ import com.mdtlabs.coreplatform.common.util.Pagination;
 import com.mdtlabs.coreplatform.spiceservice.assessment.repository.PatientAssessmentRepository;
 import com.mdtlabs.coreplatform.spiceservice.glucoselog.repository.GlucoseLogRepository;
 import com.mdtlabs.coreplatform.spiceservice.glucoselog.service.GlucoseLogService;
+import com.mdtlabs.coreplatform.spiceservice.metadata.service.CultureService;
 import com.mdtlabs.coreplatform.spiceservice.patientsymptom.service.PatientSymptomService;
 import com.mdtlabs.coreplatform.spiceservice.patienttracker.service.PatientTrackerService;
 import com.mdtlabs.coreplatform.spiceservice.patienttreatmentplan.service.PatientTreatmentPlanService;
@@ -47,6 +50,9 @@ public class GlucoseLogServiceImpl implements GlucoseLogService {
 
     @Autowired
     private GlucoseLogRepository glucoseLogRepository;
+    
+    @Autowired
+    private CultureService cultureService;
 
     @Autowired
     private PatientSymptomService patientSymptomService;
@@ -161,28 +167,38 @@ public class GlucoseLogServiceImpl implements GlucoseLogService {
                 Constants.BG_TAKEN_ON, ((!StringUtils.isEmpty(requestData.getSortField())
                         && Constants.BG_TAKEN_ON.equalsIgnoreCase(requestData.getSortField())) ? false : true));
         Page<GlucoseLog> glucoseLogs = glucoseLogRepository.getGlucoseLogs(requestData.getPatientTrackId(), pageable);
-        List<GlucoseLog> glucoseLogsList = glucoseLogs.toList();
-        setGlucoseLogList(glucoseLogsList, glucoseLogsDto);
-        if (!glucoseLogs.isEmpty() && requestData.isLatestRequired() && requestData.getSkip() == 0) {
-            GlucoseLog latestGlucoseLog = glucoseLogRepository.findFirstByPatientTrackIdAndIsDeletedOrderByBgTakenOnDesc(requestData.getPatientTrackId(),
-                    Constants.BOOLEAN_FALSE);
-//          GlucoseLog latestGlucoseLog = glucoseLogRepository.findByPatientTrackIdAndIsDeletedAndIsLatest(requestData.getPatientTrackId(), false, true);
-//            GlucoseLog latestGlucoseLog = glucoseLogsList.get(0);
-//            if(!StringUtils.isEmpty(requestData.getSortField()) && Constants.BG_TAKEN_ON.equalsIgnoreCase(requestData.getSortField())) {
-//                latestGlucoseLog = glucoseLogsList.get(glucoseLogsList.size() - 1);
-//            }
-            glucoseLogsDto.setTotal(glucoseLogRepository.totalGlucoseLogCount(requestData.getPatientTrackId()));
-            glucoseLogsDto.setLatestGlucoseLog(new GlucoseLogDTO(latestGlucoseLog.getId(), latestGlucoseLog.getHba1c(),
-                latestGlucoseLog.getHba1cUnit(), latestGlucoseLog.getGlucoseType(),
-                latestGlucoseLog.getGlucoseValue(), latestGlucoseLog.getGlucoseDateTime(),
-                latestGlucoseLog.getGlucoseUnit(), latestGlucoseLog.getCreatedAt()));
-            List<PatientSymptom> patientSymptoms = patientSymptomService
-                .getSymptomsByGlucoseLogId(requestData.getPatientTrackId(), latestGlucoseLog.getId());
-            List<String> names = patientSymptoms.stream()
-                .map(symptom -> !Objects.isNull(symptom.getOtherSymptom()) ? symptom.getOtherSymptom()
-                : symptom.getName()).toList();
-            glucoseLogsDto.getLatestGlucoseLog().setSymptoms(names);
+        List<GlucoseLog> glucoseLogsList = new ArrayList<>();
+        if (!glucoseLogs.isEmpty()) {
+            if (requestData.getSkip() == 0 && requestData.isLatestRequired()) {  
+                GlucoseLog latestGlucoseLog = glucoseLogs.toList().get(0);
+                glucoseLogsDto.setLatestGlucoseLog(new GlucoseLogDTO(latestGlucoseLog.getId(), latestGlucoseLog.getHba1c(),
+                    latestGlucoseLog.getHba1cUnit(), latestGlucoseLog.getGlucoseType(),
+                    latestGlucoseLog.getGlucoseValue(), latestGlucoseLog.getGlucoseDateTime(),
+                    latestGlucoseLog.getGlucoseUnit(), latestGlucoseLog.getCreatedAt()));
+                List<PatientSymptom> patientSymptoms = patientSymptomService
+                    .getSymptomsByGlucoseLogId(requestData.getPatientTrackId(), latestGlucoseLog.getId());
+                Long cultureId = UserContextHolder.getUserDto().getCultureId();
+                if(null == cultureId) {
+                    cultureId = cultureService.getCultureByName(Constants.DEFAULT_CULTURE_VALUE).getId();
+                }
+
+                Map<Long, String>  symptomMap = Constants.CULTURE_VALUES_MAP.get(cultureId).get(Constants.CULTURE_VALUE_SYMPTOMS);
+               
+                List<String> names = patientSymptoms.stream().map(
+                        symptom -> StringUtils.isNotBlank(symptom.getOtherSymptom()) ? symptom.getOtherSymptom() : symptomMap.get(symptom.getSymptomId()))
+                        .toList();
+                glucoseLogsDto.getLatestGlucoseLog().setSymptoms(names);
+            }
+            if (!requestData.isLatestRequired()) {
+                glucoseLogsList = glucoseLogs.toList();
+            } else {
+                glucoseLogsList = glucoseLogs.stream().sorted(
+                            (glucoselog1, glucoselog2) -> glucoselog1.getBgTakenOn().compareTo(glucoselog2.getBgTakenOn()))
+                            .collect(Collectors.toList());
+            }
         }
+        setGlucoseLogList(glucoseLogsList, glucoseLogsDto);
+        glucoseLogsDto.setTotal(glucoseLogs.getTotalElements());
         glucoseLogsDto.setLimit(requestData.getLimit());
         glucoseLogsDto.setSkip(requestData.getSkip());
         List<Map<String, Object>> thresholds = new ArrayList<>();

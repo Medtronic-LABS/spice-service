@@ -16,7 +16,6 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
-import org.springframework.data.redis.core.RedisTemplate;
 import org.springframework.http.HttpEntity;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpMethod;
@@ -34,7 +33,6 @@ import com.mdtlabs.coreplatform.common.exception.DataConflictException;
 import com.mdtlabs.coreplatform.common.exception.DataNotAcceptableException;
 import com.mdtlabs.coreplatform.common.exception.DataNotFoundException;
 import com.mdtlabs.coreplatform.common.logger.Logger;
-import com.mdtlabs.coreplatform.common.model.dto.UserDTO;
 import com.mdtlabs.coreplatform.common.model.dto.spice.CommonRequestDTO;
 import com.mdtlabs.coreplatform.common.model.dto.spice.OrganizationDTO;
 import com.mdtlabs.coreplatform.common.model.dto.spice.ParentOrganizationDTO;
@@ -59,7 +57,6 @@ import com.mdtlabs.coreplatform.spiceadminservice.UserApiInterface;
 import com.mdtlabs.coreplatform.spiceadminservice.site.repository.SiteRepository;
 import com.mdtlabs.coreplatform.spiceadminservice.site.service.SiteService;
 
-import software.amazon.awssdk.regions.Region;
 import software.amazon.awssdk.services.ssm.SsmClient;
 import software.amazon.awssdk.services.ssm.model.GetParameterRequest;
 import software.amazon.awssdk.services.ssm.model.GetParameterResponse;
@@ -101,9 +98,6 @@ public class SiteServiceImpl implements SiteService {
     @Autowired
     private SsmClient ssmClient;
     
-    @Autowired
-    private RedisTemplate<String, List<Organization>> redisTemplate;
-
     /**
      * {@inheritDoc}
      */
@@ -111,7 +105,6 @@ public class SiteServiceImpl implements SiteService {
     public Site addSite(Site site) {
         validateSite(site);
         Site newSite = siteRepository.save(site);
-        redisTemplate.delete(Constants.ORGANIZATION_REDIS_KEY);
         return newSite;
     }
 
@@ -143,7 +136,7 @@ public class SiteServiceImpl implements SiteService {
      * {@inheritDoc}
      */
     public ResponseListDTO getSites(RequestDTO requestDto) {
-        String searchTerm = requestDto.getSearchTerm();;
+        String searchTerm = requestDto.getSearchTerm();
         Pageable pageable = null;
         ResponseListDTO response = new ResponseListDTO();
         if (!CommonUtil.isValidSearchData(searchTerm, Constants.SEARCH_TERM)) {
@@ -296,7 +289,7 @@ public class SiteServiceImpl implements SiteService {
             user.getRoles().add(role);
         }
         return userApiInterface.addAdminUser(CommonUtil.getAuthToken(), UserSelectedTenantContextHolder.get(),
-                modelMapper.map(user, UserDetailsDTO.class)).getBody();
+                modelMapper.map(user, UserDetailsDTO.class), userDto.isRedRisk()).getBody();
     }
 
     /**

@@ -16,7 +16,9 @@ import org.mockito.junit.jupiter.MockitoSettings;
 import org.mockito.quality.Strictness;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageImpl;
+import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
+import org.springframework.data.domain.Sort;
 
 import static org.mockito.Mockito.doNothing;
 import static org.mockito.Mockito.when;
@@ -27,9 +29,11 @@ import com.mdtlabs.coreplatform.common.exception.DataNotFoundException;
 import com.mdtlabs.coreplatform.common.model.dto.spice.PatientBpLogsDTO;
 import com.mdtlabs.coreplatform.common.model.dto.spice.RequestDTO;
 import com.mdtlabs.coreplatform.common.model.entity.spice.BpLog;
+import com.mdtlabs.coreplatform.common.model.entity.spice.PatientAssessment;
 import com.mdtlabs.coreplatform.common.model.entity.spice.PatientSymptom;
 import com.mdtlabs.coreplatform.common.model.entity.spice.PatientTreatmentPlan;
 import com.mdtlabs.coreplatform.common.util.Pagination;
+import com.mdtlabs.coreplatform.spiceservice.assessment.repository.PatientAssessmentRepository;
 import com.mdtlabs.coreplatform.spiceservice.bplog.repository.BpLogRepository;
 import com.mdtlabs.coreplatform.spiceservice.bplog.service.impl.BpLogServiceImpl;
 import com.mdtlabs.coreplatform.spiceservice.patientsymptom.service.PatientSymptomService;
@@ -60,6 +64,8 @@ public class BpLogServiceTest {
     @Mock
     private PatientTreatmentPlanService patientTreatmentPlanService;
     @Mock
+    private PatientAssessmentRepository assessmentRepository;
+    @Mock
     private BpLogService bpLogServiceMock;
     private BpLog nullBpLog = new BpLog();;
     private  BpLog actualBpLog;
@@ -79,6 +85,7 @@ public class BpLogServiceTest {
         boolean isPatientUpdate = true;
         PatientTreatmentPlan treatmentPlan = TestDataProvider.getPatientTreatmentPlan();
         Date nextBpDate = new Date(12/12/2023);
+        PatientAssessment assessment = TestDataProvider.getPatientAssessment();
         Assertions.assertNotNull(bpLog);
         when(bpLogRepository.save(bpLog)).thenReturn(bpLog);
         when(bpLogRepository.save(nullBpLog)).thenReturn(null);
@@ -98,6 +105,9 @@ public class BpLogServiceTest {
                 .getBgCheckFrequency(), Constants.DEFAULT);
         doNothing().when(patientTrackerService).updatePatientTrackerForBpLog(bpLog.getPatientTrackId(),
                 bpLog, actualNextBpDate);
+        when(assessmentRepository.save(new PatientAssessment(bpLog.getId(),
+                null, Constants.MEDICAL_REVIEW, bpLog.getTenantId(), bpLog.getPatientTrackId())))
+                .thenReturn(assessment);
         Assertions.assertEquals(nextBpDate, actualNextBpDate);
         Assertions.assertNotNull(nextBpDate);
 
@@ -195,30 +205,28 @@ public class BpLogServiceTest {
     @Test
     @DisplayName("GetPatientBpLogWithSymptoms Test")
     void getPatientBpLogWithSymptoms() {
+        //nullCheck
+        Assertions.assertThrows(DataNotFoundException.class, () ->{
+            bpLogService.getPatientBpLogsWithSymptoms(new RequestDTO());});
         //given
         Long bpLogId = 1l;
+        int total = 10;
         Page<BpLog> bpLogs = new PageImpl<>(List.of(TestDataProvider.getBpLog()));
         PatientBpLogsDTO bpLogsDTO = TestDataProvider.getPatientBpLogDTO();
         bpLogsDTO.setBpLogList(List.of(TestDataProvider.getBpLogDTO()));
         RequestDTO requestDTO = TestDataProvider.getRequestDto();
         List<PatientSymptom> patientSymptoms = List.of(TestDataProvider.getPatientSymptom());
-        Pageable pagination = Pagination.setPagination(requestDTO.getSkip(), requestDTO.getLimit(),
-                Constants.BP_TAKEN_ON, ((!StringUtils.isEmpty(requestDTO.getSortField())
-                        && Constants.BP_TAKEN_ON.equalsIgnoreCase(requestDTO.getSortField())) ? true : false));
-        //nullCheck
-        Assertions.assertThrows(DataNotFoundException.class, () ->{
-            bpLogService.getPatientBpLogsWithSymptoms(new RequestDTO());});
+        Pageable pageable = PageRequest.of(0, total, Sort.by(new String[]{Constants.BP_TAKEN_ON}).ascending());
         //when
         when(bpLogRepository.findByPatientTrackIdAndIsDeletedFalse(requestDTO.getPatientTrackId(),
-                pagination)).thenReturn(bpLogs);
-        when(bpLogRepository.totalBpLogCount(requestDTO.getPatientTrackId())).thenReturn(bpLogsDTO.getTotal());
+                pageable)).thenReturn(bpLogs);
         when(patientSymptomService.getSymptomsByBpLogId(requestDTO.getPatientTrackId(), bpLogId))
                 .thenReturn(patientSymptoms);
         //then
         List<PatientSymptom> actualPatientSymptoms = patientSymptomService
                 .getSymptomsByBpLogId(requestDTO.getPatientTrackId(), bpLogId);
         PatientBpLogsDTO actualBpLogsDto = bpLogService.getPatientBpLogsWithSymptoms(requestDTO);
-        int total = bpLogRepository.totalBpLogCount(requestDTO.getPatientTrackId());
+         when(bpLogRepository.totalBpLogCount(requestDTO.getPatientTrackId())).thenReturn(total);
         bpLogsDTO.setLimit(requestDTO.getLimit());
         bpLogsDTO.setSkip(requestDTO.getSkip());
         bpLogsDTO.setBpThreshold(Map.of(Constants.SYSTOLIC, Constants.BP_THRESHOLD_DIASTOLIC, Constants.DIASTOLIC,

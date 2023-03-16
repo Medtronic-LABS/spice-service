@@ -21,7 +21,6 @@ import org.modelmapper.TypeToken;
 import org.springframework.http.HttpStatus;
 
 import com.mdtlabs.coreplatform.common.Constants;
-import com.mdtlabs.coreplatform.common.model.dto.UserDTO;
 import com.mdtlabs.coreplatform.common.model.dto.spice.CommonRequestDTO;
 import com.mdtlabs.coreplatform.common.model.dto.spice.CountryDTO;
 import com.mdtlabs.coreplatform.common.model.dto.spice.CountryListDTO;
@@ -190,7 +189,7 @@ public class DataControllerTest {
         CountryOrganizationDTO countryOrganizationDTO = TestDataProvider.getCountryOrganizationDTO();
 
         //when
-        when(dataService.getCountryById(TestConstants.ONE)).thenReturn(countryOrganizationDTO);
+        when(dataService.getCountryById(commonRequestDTO)).thenReturn(countryOrganizationDTO);
 
         //then
         SuccessResponse<CountryOrganizationDTO> actualCountryOrganization = dataController

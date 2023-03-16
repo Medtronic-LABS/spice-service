@@ -39,7 +39,8 @@ public interface UserApiInterface {
 
     @PostMapping("/organization/add-admin-user")
     public ResponseEntity<User> addAdminUser(@RequestHeader("Authorization") String token,
-        @RequestHeader(Constants.HEADER_TENANT_ID) Long tenantId, @RequestBody UserDetailsDTO userDto);
+        @RequestHeader(Constants.HEADER_TENANT_ID) Long tenantId, @RequestBody UserDetailsDTO userDto,
+        @RequestParam boolean isRedRisk);
 
     @PutMapping("/organization/update")
     public Organization updateOrganization(@RequestHeader("Authorization") String token,

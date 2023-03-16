@@ -121,7 +121,7 @@ public interface PrescriptionRepository extends JpaRepository<Prescription, Long
 	 * @param remainingPrescriptionDays - remaining prescription days
 	 * @return List - prescription list
 	 */
-	public List<Prescription> findByPatientTrackIdAndRemainingPrescriptionDaysGreaterThan(
+	public List<Prescription> findByPatientTrackIdAndRemainingPrescriptionDaysGreaterThanAndIsDeletedFalse(
 		long patientTrackId, int remainingPrescriptionDays);
 
 	/**

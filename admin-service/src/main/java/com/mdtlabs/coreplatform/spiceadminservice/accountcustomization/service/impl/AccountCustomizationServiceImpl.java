@@ -116,6 +116,6 @@ public class AccountCustomizationServiceImpl implements AccountCustomizationServ
         Long countryId = Long.parseLong(requestData.get(Constants.COUNTRY_ID).toString());
         List<String> screenTypes = (List<String>) requestData.get(Constants.SCREEN_TYPES);
         List<String> categories = (List<String>) requestData.get(FieldConstants.CATEGORY);
-        return accountCustomizationRepository.findByCountryIdAndCategoryInAndTypeIn(countryId, categories, screenTypes);
+        return accountCustomizationRepository.findByCountryIdAndCategoryInAndTypeInAndIsDeletedFalse(countryId, categories, screenTypes);
     }
 }

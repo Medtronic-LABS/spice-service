@@ -12,7 +12,6 @@ import org.modelmapper.convention.MatchingStrategies;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
-import org.springframework.data.redis.core.RedisTemplate;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -35,7 +34,6 @@ import com.mdtlabs.coreplatform.common.model.dto.spice.RequestDTO;
 import com.mdtlabs.coreplatform.common.model.dto.spice.ResponseListDTO;
 import com.mdtlabs.coreplatform.common.model.dto.spice.SearchRequestDTO;
 import com.mdtlabs.coreplatform.common.model.dto.spice.UserDetailsDTO;
-import com.mdtlabs.coreplatform.common.model.dto.spice.UserOrganizationDTO;
 import com.mdtlabs.coreplatform.common.model.entity.BaseEntity;
 import com.mdtlabs.coreplatform.common.model.entity.Operatingunit;
 import com.mdtlabs.coreplatform.common.model.entity.Organization;
@@ -70,9 +68,6 @@ public class OperatingUnitServiceImpl implements OperatingUnitService {
     @Autowired
     private UserApiInterface userApiInterface;
     
-    @Autowired
-    private RedisTemplate<String, List<Organization>> redisTemplate;
-
     /**
      * {@inheritDoc}
      */
@@ -134,7 +129,7 @@ public class OperatingUnitServiceImpl implements OperatingUnitService {
         role.setName(Constants.ROLE_OPERATING_UNIT_ADMIN);
         user.setRoles(Set.of(role));
         return userApiInterface.addAdminUser(CommonUtil.getAuthToken(), UserSelectedTenantContextHolder.get(),
-                modelMapper.map(user, UserDetailsDTO.class)).getBody();
+                modelMapper.map(user, UserDetailsDTO.class), Boolean.FALSE).getBody();
     }
 
     /**
@@ -257,7 +252,6 @@ public class OperatingUnitServiceImpl implements OperatingUnitService {
         }
         operatingUnit.setName(operatingUnit.getName().strip());
         Operatingunit savedOperatingUnit = operatingUnitRepository.save(operatingUnit);
-        redisTemplate.delete(Constants.ORGANIZATION_REDIS_KEY);
         return savedOperatingUnit;
     }
 

@@ -70,18 +70,18 @@ public class PatientMapper {
      * Sets the BpLog values from enrollment data.
      *
      * @param data - enrollment request Data
+     * @param bpLog - BPLog data
      * @return BpLog - BpLog entity
      */
-    public BpLog setBpLog(EnrollmentRequestDTO data) {
-        BpLog bpLog = data.getBpLog();
+    public BpLog setBpLog(EnrollmentRequestDTO data, BpLog bpLog) {
         if (!Objects.isNull(bpLog.getId())) {
-            bpLog.setId(bpLog.getId());
             bpLog.setUpdatedFromEnrollment(Constants.BOOLEAN_TRUE);
+        } else {
+            bpLog.setType(Constants.ENROLLMENT);
         }
         bpLog.setCvdRiskLevel(data.getCvdRiskLevel());
         bpLog.setCvdRiskScore(data.getCvdRiskScore());
         bpLog.setIsRegularSmoker(data.getIsRegularSmoker());
-        bpLog.setType(Constants.ENROLLMENT);
         bpLog.setLatest(Constants.BOOLEAN_TRUE);
         return bpLog;
     }
@@ -140,20 +140,17 @@ public class PatientMapper {
      * Sets glucoseLog values for the patient enrollment response.
      *
      * @param data - Enrollment request data
+     * @param glucoseLog - GlucoseLog data
      * @return GlucoseLog - GlucoseLog entity
      */
-    public GlucoseLog setGlucoseLog(EnrollmentRequestDTO data) {
-        GlucoseLog glucoseLog = data.getGlucoseLog();
-        if (!Objects.isNull(glucoseLog)
-            && (!Objects.isNull(glucoseLog.getGlucoseValue()) || !Objects.isNull(glucoseLog.getHba1c()))) {
-            if (!Objects.isNull(glucoseLog.getGlucoseLogId())) {
-                glucoseLog.setId(glucoseLog.getGlucoseLogId());
-                glucoseLog.setUpdatedFromEnrollment(Constants.BOOLEAN_TRUE);
-            }
-            glucoseLog.setTenantId(data.getTenantId());
+    public GlucoseLog setGlucoseLog(EnrollmentRequestDTO data, GlucoseLog glucoseLog) {
+        if (!Objects.isNull(glucoseLog.getId())) {
+            glucoseLog.setUpdatedFromEnrollment(Constants.BOOLEAN_TRUE);
+        } else {
             glucoseLog.setType(Constants.ENROLLMENT);
-            glucoseLog.setLatest(Constants.BOOLEAN_TRUE);
         }
+        glucoseLog.setTenantId(data.getTenantId());
+        glucoseLog.setLatest(Constants.BOOLEAN_TRUE);
         return glucoseLog;
     }
 

@@ -35,7 +35,6 @@ import org.modelmapper.ModelMapper;
 import org.springframework.http.HttpStatus;
 
 import com.mdtlabs.coreplatform.common.Constants;
-import com.mdtlabs.coreplatform.common.model.dto.UserDTO;
 import com.mdtlabs.coreplatform.common.model.dto.spice.AccountDTO;
 import com.mdtlabs.coreplatform.common.model.dto.spice.AccountDetailsDTO;
 import com.mdtlabs.coreplatform.common.model.dto.spice.AccountListDTO;
@@ -276,21 +275,20 @@ public class AccountControllerTest {
         assertEquals(httpCode, successResponse.getStatusCodeValue());
     }
 
-//    @Test
-//    public void testAddAccountAdmin() {
-//        //given
-//        UserDetailsDTO userDTO = TestDataProvider.getUserDetailsDTO();
-//        UserDetailsDTO user = TestDataProvider.getUserDetailsDTO();
-//
-//        //when
-////        when(modelMapper.map(userDTO, User.class)).thenReturn(user);
-//        when(accountService.createAccountAdmin(user)).thenReturn(user);
-//
-//        //then
-//        SuccessResponse<User> createdUser = accountController.addAccountAdmin(userDTO);
-//        assertNotNull(createdUser);
-//        assertEquals(HttpStatus.CREATED, createdUser.getStatusCode());
-//    }
+    @Test
+    public void testAddAccountAdmin() {
+        //given
+        UserDetailsDTO userDTO = TestDataProvider.getUserDetailsDTO();
+        User user = TestDataProvider.getUser();
+
+        //when
+        when(accountService.createAccountAdmin(userDTO)).thenReturn(user);
+
+        //then
+        SuccessResponse<User> createdUser = accountController.addAccountAdmin(userDTO);
+        assertNotNull(createdUser);
+        assertEquals(HttpStatus.CREATED, createdUser.getStatusCode());
+    }
 
     @Test
     public void testUpdateAccountAdmin() {
