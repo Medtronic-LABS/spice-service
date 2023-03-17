@@ -375,7 +375,8 @@ public class RiskAlgorithm {
     private String setsRiskLevel(int riskFactorsCount, RedRiskDTO redRiskDto) {
         String riskLevel;
         if (riskFactorsCount > 0 || Objects.equals(redRiskDto.getDiabetesDiagControlledType(), Constants.DIABETES_WELL_CONTROLLED)
-                || redRiskDto.getDiabetesDiagControlledType().equals(Constants.PRE_DIABETES)) {
+                || Objects
+                .equals(redRiskDto.getDiabetesDiagControlledType(), Constants.PRE_DIABETES)) {
             riskLevel = Constants.HIGH;
         } else {
             riskLevel = Constants.MODERATE;
@@ -395,7 +396,8 @@ public class RiskAlgorithm {
     private String setRiskLevelOnCount(int riskFactorsCount, RedRiskDTO redRiskDto) {
         String riskLevel;
         if (riskFactorsCount >= 3
-                || redRiskDto.getDiabetesDiagControlledType().equals(Constants.DIABETES_WELL_CONTROLLED)) {
+                || Objects
+                .equals(redRiskDto.getDiabetesDiagControlledType(), Constants.DIABETES_WELL_CONTROLLED)) {
             riskLevel = Constants.MODERATE;
         } else {
             riskLevel = Constants.LOW;
@@ -415,10 +417,12 @@ public class RiskAlgorithm {
     private String setRiskLevel(int riskFactorsCount, RedRiskDTO redRiskDto) {
         String riskLevel;
         if (riskFactorsCount >= 3
-                || redRiskDto.getDiabetesDiagControlledType().equals(Constants.DIABETES_WELL_CONTROLLED)) {
+                || Objects
+                .equals(redRiskDto.getDiabetesDiagControlledType(), Constants.DIABETES_WELL_CONTROLLED)) {
             riskLevel = Constants.HIGH;
         } else if ((riskFactorsCount > 0 && riskFactorsCount <= 2)
-                || redRiskDto.getDiabetesDiagControlledType().equals(Constants.PRE_DIABETES)) {
+                || Objects
+                .equals(redRiskDto.getDiabetesDiagControlledType(), Constants.PRE_DIABETES)) {
             riskLevel = Constants.MODERATE;
         } else {
             riskLevel = Constants.LOW;
