@@ -225,9 +225,6 @@ public class AssessmentServiceImpl implements AssessmentService {
             patientTracker.setProvisionalDiagnosis(assessmentDto.getProvisionalDiagnosis());
         }
         patientTracker.setLastAssessmentDate(new Date());
-        if (!Constants.ENROLLED.equals(patientTracker.getPatientStatus())) {
-            patientTracker.setTenantId(UserSelectedTenantContextHolder.get());
-        }
         PatientTreatmentPlan patientTreatmentPlan = patientTreatmentPlanService
             .getPatientTreatmentPlan(patientTracker.getId());
         if (!Objects.isNull(patientTreatmentPlan)) {
