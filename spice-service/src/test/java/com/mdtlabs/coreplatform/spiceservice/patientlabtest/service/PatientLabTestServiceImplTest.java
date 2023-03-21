@@ -226,7 +226,7 @@ public class PatientLabTestServiceImplTest {
         GetRequestDTO requestDTO = TestDataProvider.getGetRequestDTO();
 
         // then
-        boolean response = patientLabTestService.removePatientLabTest(requestDTO);
+        Boolean response = patientLabTestService.removePatientLabTest(requestDTO);
         Assertions.assertNotNull(response);
         Assertions.assertTrue(response);
     }
@@ -253,7 +253,7 @@ public class PatientLabTestServiceImplTest {
                 .thenReturn(List.of(patientLabTest));
         when(patientVisitService.getPatientVisitById(patientLabTest.getPatientVisitId())).thenReturn(patientVisit);
         // then
-        boolean response = patientLabTestService.removePatientLabTest(requestDTO);
+        Boolean response = patientLabTestService.removePatientLabTest(requestDTO);
         Assertions.assertNotNull(response);
         Assertions.assertTrue(response);
     }
@@ -280,7 +280,7 @@ public class PatientLabTestServiceImplTest {
                 .thenReturn(List.of());
         when(patientVisitService.getPatientVisitById(patientLabTest.getPatientVisitId())).thenReturn(patientVisit);
         // then
-        boolean response = patientLabTestService.removePatientLabTest(requestDTO);
+        Boolean response = patientLabTestService.removePatientLabTest(requestDTO);
         Assertions.assertNotNull(response);
         Assertions.assertTrue(response);
     }

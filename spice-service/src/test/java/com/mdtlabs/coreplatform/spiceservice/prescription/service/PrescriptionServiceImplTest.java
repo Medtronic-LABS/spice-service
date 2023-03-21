@@ -131,7 +131,7 @@ public class PrescriptionServiceImplTest {
     @DisplayName("GetPrescriptionCount Tets")
     void getPrescriptionCount() {
         //given
-        int count = 0;
+        Integer count = 0;
         Date endDate = new Date();
         Long patientTrackId = 0l;
 
@@ -139,7 +139,7 @@ public class PrescriptionServiceImplTest {
         when(prescriptionRepository.getPrecriptionCount(endDate, patientTrackId)).thenReturn(count);
 
         //then
-        int actualCount = prescriptionService.getPrecriptionCount(endDate, patientTrackId);
+        Integer actualCount = prescriptionService.getPrecriptionCount(endDate, patientTrackId);
         Assertions.assertNotNull(count);
         Assertions.assertEquals(count, actualCount);
 

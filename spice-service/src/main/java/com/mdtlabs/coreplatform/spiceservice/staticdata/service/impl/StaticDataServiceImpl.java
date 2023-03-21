@@ -6,6 +6,7 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
+import java.util.Optional;
 import java.util.Set;
 import java.util.stream.Collectors;
 
@@ -28,7 +29,6 @@ import com.mdtlabs.coreplatform.common.exception.Validation;
 import com.mdtlabs.coreplatform.common.logger.Logger;
 import com.mdtlabs.coreplatform.common.model.dto.RoleDTO;
 import com.mdtlabs.coreplatform.common.model.dto.UserDTO;
-import com.mdtlabs.coreplatform.common.model.dto.spice.CustomizationDTO;
 import com.mdtlabs.coreplatform.common.model.dto.spice.MedicalReviewStaticDataDTO;
 import com.mdtlabs.coreplatform.common.model.dto.spice.MetaFormDTO;
 import com.mdtlabs.coreplatform.common.model.dto.spice.SiteResponseDTO;
@@ -191,16 +191,18 @@ public class StaticDataServiceImpl implements StaticDataService {
         response.setAccountId(account.getId());
         response.setOperatingUnitId(sites.get(0).getOperatingUnit().getId());
         response.setSites(constructSiteAndUserRole(sites, userDto, userRoles));
-        Site defaultSite = getDefaultSite(tenantId, sites);
-		response.setDefaultSite(defaultSite);
-		response.setCultures(cultureService.getAllCultures());
-		response.setOperatingSites(
+        response.setCultures(cultureService.getAllCultures());
+        response.setOperatingSites(
             adminApiInterface.getSitesByOperatingUnitId(token, tenantId, sites.get(0).getOperatingUnit().getId()));
-        cultureId = (Objects.isNull(cultureId) || Constants.ZERO == cultureId) ? 
+        cultureId = (Objects.isNull(cultureId) || Constants.ZERO == cultureId) ?
                 cultureService.getCultureByName(Constants.DEFAULT_CULTURE_VALUE).getId() : cultureId;
         setMetaData(response, userDto.getCountry().getId(), token, tenantId, userRoles,
                cultureId);
-        getAccountCustomization(defaultSite, response, token, tenantId, unselectedWorkflowNames, account.getCustomizedWorkflows(), cultureId);
+        Site defaultSite = getDefaultSite(tenantId, sites);
+        if (!Objects.isNull(defaultSite)) {
+            response.setDefaultSite(defaultSite);
+            getAccountCustomization(defaultSite, response, token, tenantId, unselectedWorkflowNames, account.getCustomizedWorkflows(), cultureId);
+        }
         return response;
     }
 
@@ -337,7 +339,10 @@ public class StaticDataServiceImpl implements StaticDataService {
                 for (AccountCustomization form : accountCustomizations) {
                     if (form.getType().equals(Constants.MODULE) && customizdWorkflows.stream().map(BaseEntity::getId).toList().contains(form.getClinicalWorkflowId())) {
                         Map<String, Object> customForm = new HashMap<>();
-                        customForm.put(Constants.VIEW_SCREENS, customizdWorkflows.stream().filter(flow -> flow.getId().equals(form.getClinicalWorkflowId())).findAny().get().getViewScreens());
+                        Optional<AccountWorkflow> optionalAccountWorkflow = customizdWorkflows.stream().filter(flow -> flow.getId().equals(form.getClinicalWorkflowId())).findAny();
+                        if (optionalAccountWorkflow.isPresent()) {
+                            customForm.put(Constants.VIEW_SCREENS, optionalAccountWorkflow.get().getViewScreens());
+                        }
                         customForm.put(Constants.FORM_INPUT, form.getFormInput());
                         customForm.put(Constants.ID, form.getClinicalWorkflowId());
                         customizedModules.add(customForm);
@@ -377,10 +382,6 @@ public class StaticDataServiceImpl implements StaticDataService {
             accountConsentForms.stream().forEach( consentForms ->
                 accountConsentFormTypes.put(consentForms.getType(), consentForms.getFormInput())
             );
-            accountConsentForms.stream().map(data -> {
-                return new CustomizationDTO(data.getType(), data.getCategory(), data.getFormInput(),
-                        data.getCountryId(), data.getTenantId());
-            });
         }
 		Map<String, String> assessment = new HashMap<>();
 		Map<String, String> enrollment = new HashMap<>();
@@ -503,7 +504,7 @@ public class StaticDataServiceImpl implements StaticDataService {
                 response.add(Map.of(Constants.TYPE, question.get(Constants.ZERO).getType(), Constants.QUESTIONS,
             		objectMapper.writeValueAsString(question)));
             } catch (JsonProcessingException e) {
-            	Logger.logError(" Error while contruct JSON object : " + e.getMessage());
+            	Logger.logError(" Error while construct JSON object : " + e.getMessage());
                 throw new Validation(1001);
             }
         }

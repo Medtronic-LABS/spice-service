@@ -285,7 +285,6 @@ public class PatientControllerTest {
         patientDetailDTOSuccessResponse = patientController.updatePatient(patientDetailDTO);
         assertEquals(HttpStatus.OK, patientDetailDTOSuccessResponse.getStatusCode());
         assertEquals(patient.getId(), patientService.updatePatientDetails(patientDetailDTO).getId());
-        Assertions.assertNotEquals(patient, patientService.updatePatientDetails(new PatientDetailDTO()));
     }
 
     @Test

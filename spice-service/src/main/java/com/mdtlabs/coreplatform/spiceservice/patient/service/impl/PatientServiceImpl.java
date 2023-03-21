@@ -7,6 +7,8 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
+import java.util.Optional;
+
 
 import javax.sql.DataSource;
 
@@ -424,11 +426,13 @@ public class PatientServiceImpl extends GenericServiceImpl<Patient> implements P
         GlucoseLog existingGlucoseLog = null;
         if (CommonUtil.isGlucoseLogGiven(glucoseLog)) {
             if (!Objects.isNull(glucoseLog.getGlucoseLogId())) {
-                existingGlucoseLog = glucoseLogRepository.findById(glucoseLog.getGlucoseLogId()).get();
-                mapper.getConfiguration().setPropertyCondition(Conditions.isNotNull());
-                mapper.map(glucoseLog, existingGlucoseLog);
+                Optional<GlucoseLog> optionalGlucoseLog = glucoseLogRepository.findById(glucoseLog.getGlucoseLogId());
+                if (optionalGlucoseLog.isPresent()) {
+                    existingGlucoseLog = optionalGlucoseLog.get();
+                    mapper.getConfiguration().setPropertyCondition(Conditions.isNotNull());
+                    mapper.map(glucoseLog, existingGlucoseLog);
+                }
             }
-
             glucoseLog = patientMapper.setGlucoseLog(data, null != existingGlucoseLog ? existingGlucoseLog : glucoseLog);
             if (!Objects.isNull(glucoseLog)) {
                 glucoseLog.setPatientTrackId(patientTracker.getId());
@@ -451,9 +455,12 @@ public class PatientServiceImpl extends GenericServiceImpl<Patient> implements P
         BpLog bpLog = data.getBpLog();
         BpLog existingBpLog = null;
         if (!Objects.isNull(bpLog.getBpLogId())) {
-            existingBpLog = bpLogRepository.findById(bpLog.getBpLogId()).get();
-            mapper.getConfiguration().setPropertyCondition(Conditions.isNotNull());
-            mapper.map(bpLog, existingBpLog);
+            Optional<BpLog> optionalBpLog = bpLogRepository.findById(bpLog.getBpLogId());
+            if (optionalBpLog.isPresent()) {
+                existingBpLog = optionalBpLog.get();
+                mapper.getConfiguration().setPropertyCondition(Conditions.isNotNull());
+                mapper.map(bpLog, existingBpLog);
+            }
         }
         bpLog = patientMapper.setBpLog(data, null != existingBpLog ? existingBpLog : bpLog);
         if (!Objects.isNull(bpLog.getUnitMeasurement()) && bpLog.getUnitMeasurement().equals(UnitConstants.IMPERIAL)) {
@@ -910,10 +917,9 @@ public class PatientServiceImpl extends GenericServiceImpl<Patient> implements P
         patientTracker.setPhoneNumber(
             !Objects.isNull(patient.getPhoneNumber()) ? patient.getPhoneNumber() : patientTracker.getPhoneNumber());
         patientTracker
-            .setHeight(!Objects.isNull(patient.getHeight()) ? patient.getHeight() : patientTracker.getHeight());
-        patientTracker
-            .setWeight(!Objects.isNull(patient.getWeight()) ? patient.getWeight() : patientTracker.getWeight());
-        patientTracker.setBmi(!Objects.isNull(patient.getBmi()) ? patient.getBmi() : patientTracker.getBmi());
+            .setHeight(!Objects.isNull(patient.getHeight()) ? patient.getHeight().doubleValue() : patientTracker.getHeight());
+        patientTracker.setWeight(!Objects.isNull(patient.getWeight()) ? patient.getWeight().doubleValue() : patientTracker.getWeight());
+        patientTracker.setBmi(!Objects.isNull(patient.getBmi()) ? patient.getBmi().doubleValue() : patientTracker.getBmi());
         patientTracker.setQrCode(!Objects.isNull(patient.getQrCode()) ? patient.getQrCode() : patientTracker.getQrCode());
         patientTrackerService.addOrUpdatePatientTracker(patientTracker);
     }
