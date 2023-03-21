@@ -15,6 +15,8 @@ import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.CsvSource;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.MockedStatic;
@@ -405,20 +407,37 @@ public class PatientTreatmentPlanServiceImplTest {
         Assertions.assertNotNull(actualDate);
     }
 
-    @Test
+    @ParameterizedTest
     @DisplayName("UpdateNextFollowUpDetails Test")
+    @CsvSource({Constants.FREQUENCY_HBA1C_CHECK, Constants.FREQUENCY_BG_CHECK, Constants.BG_CHECK_FREQUENCY, Constants.MEDICAL_REVIEW_FREQUENCY})
     void updateNextFollowUpDetails() {
         //given
+        Frequency frequency = TestDataProvider.getFrequency();
+        frequency.setType(Constants.FREQUENCY_HBA1C_CHECK);
         Map<String, Frequency> frequencyMap = new HashMap<>();
-        List<FrequencyDTO> frequencyList = new ArrayList<>();
-        List<Map<String, String>> responseList = new ArrayList<>();
+        List<Frequency> frequencyList = new ArrayList<>();
+        List<Map<String, String>> responseList = List.of(Map.of(Constants.LABEL,Constants.FREQUENCY_HBA1C_CHECK, Constants.VALUE, Constants.HYPHEN ));
         Assertions.assertTrue(frequencyList.isEmpty());
         String[] frequencyNames = {Constants.FREQUENCY_MEDICAL_REVIEW, Constants.FREQUENCY_BG_CHECK,
                 Constants.FREQUENCY_BP_CHECK };
+        //when
+        when(frequencyService.getFrequencyByType(Constants.FREQUENCY_HBA1C_CHECK)).thenReturn(frequency);
+        for(String frequencyName : frequencyNames) {
+            Frequency actualFrequency = new Frequency();
+            actualFrequency.setId(1l);
+            actualFrequency.setName(Constants.NAME);
+            actualFrequency.setType(frequencyName);
+            actualFrequency.setPeriod("03");
+            actualFrequency.setDuration(Constants.TWO);
+            actualFrequency.setRiskLevel(Constants.CVD_RISK_MEDIUM);
+            actualFrequency.setDisplayOrder(Constants.FOUR);
+            frequencyList.add(actualFrequency);
+        }
         Map<Long, String> frequencyTypeMap = new HashMap<>();
+        frequencyTypeMap.put(1l, Constants.FREQUENCY_HBA1C_CHECK);
         List<Map<String, String>> actualList = treatmentPlanService
                 .constructTreatmentPlanResponse(frequencyNames, frequencyList, frequencyTypeMap);
-        Assertions.assertEquals(responseList, actualList);
+        Assertions.assertEquals(responseList.get(0), actualList.get(0));
 
     }
 
@@ -493,5 +512,5 @@ public class PatientTreatmentPlanServiceImplTest {
         dateUtil.close();
         Assertions.assertEquals(treatmentPlanResponse, actualresponse);
 
-    }
+    }   
 }

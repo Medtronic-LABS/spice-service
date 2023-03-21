@@ -11,6 +11,7 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
+import org.mockito.MockedStatic;
 import org.mockito.junit.jupiter.MockitoExtension;
 import org.mockito.junit.jupiter.MockitoSettings;
 import org.mockito.quality.Strictness;
@@ -21,9 +22,11 @@ import org.springframework.data.domain.Pageable;
 import org.springframework.data.domain.Sort;
 
 import static org.mockito.Mockito.doNothing;
+import static org.mockito.Mockito.mockStatic;
 import static org.mockito.Mockito.when;
 
 import com.mdtlabs.coreplatform.common.Constants;
+import com.mdtlabs.coreplatform.common.contexts.UserSelectedTenantContextHolder;
 import com.mdtlabs.coreplatform.common.exception.BadRequestException;
 import com.mdtlabs.coreplatform.common.exception.DataNotFoundException;
 import com.mdtlabs.coreplatform.common.model.dto.spice.PatientBpLogsDTO;
@@ -211,13 +214,18 @@ public class BpLogServiceTest {
         //given
         Long bpLogId = 1l;
         int total = 10;
+        TestDataProvider.init();
         Page<BpLog> bpLogs = new PageImpl<>(List.of(TestDataProvider.getBpLog()));
         PatientBpLogsDTO bpLogsDTO = TestDataProvider.getPatientBpLogDTO();
         bpLogsDTO.setBpLogList(List.of(TestDataProvider.getBpLogDTO()));
         RequestDTO requestDTO = TestDataProvider.getRequestDto();
+        requestDTO.setSkip(Constants.ZERO);
+        requestDTO.setLatestRequired(true);
         List<PatientSymptom> patientSymptoms = List.of(TestDataProvider.getPatientSymptom());
         Pageable pageable = PageRequest.of(0, total, Sort.by(new String[]{Constants.BP_TAKEN_ON}).ascending());
         //when
+        TestDataProvider.getStaticMock();
+        Constants.CULTURE_VALUES_MAP = Map.of(1l, Map.of("Symptoms", Map.of(1l, Constants.NAME)));
         when(bpLogRepository.findByPatientTrackIdAndIsDeletedFalse(requestDTO.getPatientTrackId(),
                 pageable)).thenReturn(bpLogs);
         when(patientSymptomService.getSymptomsByBpLogId(requestDTO.getPatientTrackId(), bpLogId))
@@ -231,6 +239,7 @@ public class BpLogServiceTest {
         bpLogsDTO.setSkip(requestDTO.getSkip());
         bpLogsDTO.setBpThreshold(Map.of(Constants.SYSTOLIC, Constants.BP_THRESHOLD_DIASTOLIC, Constants.DIASTOLIC,
                 Constants.BP_THRESHOLD_DIASTOLIC));
+        TestDataProvider.cleanUp();
         Assertions.assertNotNull(actualPatientSymptoms);
         Assertions.assertNotNull(actualBpLogsDto);
         Assertions.assertEquals(bpLogsDTO.getTotal(), total);
