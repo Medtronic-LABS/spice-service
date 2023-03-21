@@ -62,9 +62,9 @@ public class FrequencyServiceImpl implements FrequencyService {
      * {@inheritDoc}
      */
 	public List<Frequency> getFrequencyListByRiskLevel(String riskLevel) {
-		List<Frequency> frequencyList =  frequencyRepository.findByIsDeletedFalseAndIsActiveTrueOrderByDisplayOrderAsc();
-		return frequencyList.stream().filter(frequency -> (!Objects.isNull(frequency)
-                && !Objects.isNull(frequency.getRiskLevel()) && frequency.getRiskLevel().equals(riskLevel))).toList();
+		Constants.FREQUENCY_LIST =  findByIsDeletedFalseAndIsActiveTrue();
+        return Constants.FREQUENCY_LIST.stream().filter(frequency -> (!Objects.isNull(frequency)
+			&& !Objects.isNull(frequency.getRiskLevel()) && frequency.getRiskLevel().equals(riskLevel))).toList();
 	}
 
 	/**
