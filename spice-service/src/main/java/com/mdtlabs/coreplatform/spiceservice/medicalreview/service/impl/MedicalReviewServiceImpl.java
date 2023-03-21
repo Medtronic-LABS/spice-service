@@ -200,8 +200,7 @@ public class MedicalReviewServiceImpl implements MedicalReviewService {
         }
 
         patientMedicalReview = medicalReviewRepository.save(patientMedicalReview);
-        PatientVisit patientVisit = patientVisitService.getPatientVisit(medicalReviewDto.getPatientVisitId(),
-                medicalReviewDto.getTenantId());
+        PatientVisit patientVisit = patientVisitService.getPatientVisitById(medicalReviewDto.getPatientVisitId());
         patientVisit.setMedicalReview(Constants.BOOLEAN_TRUE);
         patientVisitService.updatePatientVisit(patientVisit);
 

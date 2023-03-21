@@ -99,8 +99,7 @@ public class PatientLabTestServiceImpl implements PatientLabTestService {
         if (null == labtests || (uniqueLabTestIds.size() != labtests.size())) {
             throw new DataNotFoundException(1301);
         }
-        PatientVisit patientVisit = patientVisitService.getPatientVisit(requestData.getPatientVisitId(),
-                requestData.getTenantId());
+        PatientVisit patientVisit = patientVisitService.getPatientVisitById(requestData.getPatientVisitId());
         patientVisit.setInvestigation(Constants.BOOLEAN_TRUE);
         patientVisitService.updatePatientVisit(patientVisit);
         updatePatientTracker(requestData.getPatientTrackId(), requestData.getTenantId(), Constants.BOOLEAN_TRUE,
@@ -282,8 +281,7 @@ public class PatientLabTestServiceImpl implements PatientLabTestService {
                     .findAllByPatientVisitIdAndIsDeleted(patientLabTest.getPatientVisitId(), Constants.BOOLEAN_FALSE);
 
             if (Constants.ZERO == patientLabTests.size()) {
-                PatientVisit patientVisit = patientVisitService.getPatientVisit(patientLabTest.getPatientVisitId(),
-                        requestData.getTenantId());
+                PatientVisit patientVisit = patientVisitService.getPatientVisitById(patientLabTest.getPatientVisitId());
                 patientVisit.setInvestigation(false);
                 patientVisitService.updatePatientVisit(patientVisit);
 

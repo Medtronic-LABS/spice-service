@@ -251,8 +251,7 @@ public class PatientLabTestServiceImplTest {
                 .findAllByPatientVisitIdAndIsDeleted(patientLabTest.getPatientVisitId(),
                         Constants.BOOLEAN_FALSE))
                 .thenReturn(List.of(patientLabTest));
-        when(patientVisitService.getPatientVisit(patientLabTest.getPatientVisitId(),
-                requestDTO.getTenantId())).thenReturn(patientVisit);
+        when(patientVisitService.getPatientVisitById(patientLabTest.getPatientVisitId())).thenReturn(patientVisit);
         // then
         boolean response = patientLabTestService.removePatientLabTest(requestDTO);
         Assertions.assertNotNull(response);
@@ -279,8 +278,7 @@ public class PatientLabTestServiceImplTest {
                 .findAllByPatientVisitIdAndIsDeleted(patientLabTest.getPatientVisitId(),
                         Constants.BOOLEAN_FALSE))
                 .thenReturn(List.of());
-        when(patientVisitService.getPatientVisit(patientLabTest.getPatientVisitId(),
-                requestDTO.getTenantId())).thenReturn(patientVisit);
+        when(patientVisitService.getPatientVisitById(patientLabTest.getPatientVisitId())).thenReturn(patientVisit);
         // then
         boolean response = patientLabTestService.removePatientLabTest(requestDTO);
         Assertions.assertNotNull(response);
@@ -332,8 +330,7 @@ public class PatientLabTestServiceImplTest {
 
         // when
         when(adminApiInterface.getLabTestsByIds(token, id, Set.of(1L))).thenReturn(labDetails);
-        when(patientVisitService.getPatientVisit(requestDTO.getPatientVisitId(),
-                requestDTO.getTenantId())).thenReturn(patientVisit);
+        when(patientVisitService.getPatientVisitById(requestDTO.getPatientVisitId())).thenReturn(patientVisit);
         when(patientLabTestRepository.saveAll(requestDTO.getLabTest())).thenReturn(List.of(lapTest));
 
         when(patientTrackerService.getPatientTrackerById(1l)).thenReturn(patientTracker);
@@ -379,8 +376,7 @@ public class PatientLabTestServiceImplTest {
 
         // when
         when(adminApiInterface.getLabTestsByIds(token, id, Set.of(1L))).thenReturn(labDetails);
-        when(patientVisitService.getPatientVisit(requestDTO.getPatientVisitId(),
-                requestDTO.getTenantId())).thenReturn(patientVisit);
+        when(patientVisitService.getPatientVisitById(requestDTO.getPatientVisitId())).thenReturn(patientVisit);
         when(patientLabTestRepository.saveAll(requestDTO.getLabTest())).thenReturn(List.of(lapTest));
         when(adminApiInterface
                 .getLabTestByName(Constants.AUTH_TOKEN_SUBJECT, 1l, requestEntity))
@@ -430,8 +426,7 @@ public class PatientLabTestServiceImplTest {
 
         // when
         when(adminApiInterface.getLabTestsByIds(token, id, Set.of(1L))).thenReturn(labDetails);
-        when(patientVisitService.getPatientVisit(requestDTO.getPatientVisitId(),
-                requestDTO.getTenantId())).thenReturn(patientVisit);
+        when(patientVisitService.getPatientVisitById(requestDTO.getPatientVisitId())).thenReturn(patientVisit);
         when(patientLabTestRepository.saveAll(requestDTO.getLabTest())).thenReturn(List.of(lapTest));
         when(adminApiInterface
                 .getLabTestByName(Constants.AUTH_TOKEN_SUBJECT, 1l, requestEntity))
@@ -478,8 +473,7 @@ public class PatientLabTestServiceImplTest {
 
         // when
         when(adminApiInterface.getLabTestsByIds(token, id, Set.of(1L))).thenReturn(labDetails);
-        when(patientVisitService.getPatientVisit(requestDTO.getPatientVisitId(),
-                requestDTO.getTenantId())).thenReturn(patientVisit);
+        when(patientVisitService.getPatientVisitById(requestDTO.getPatientVisitId())).thenReturn(patientVisit);
         when(patientLabTestRepository.saveAll(requestDTO.getLabTest())).thenReturn(List.of(lapTest));
         when(adminApiInterface
                 .getLabTestByName(Constants.AUTH_TOKEN_SUBJECT, 1l, requestEntity))
@@ -526,8 +520,7 @@ public class PatientLabTestServiceImplTest {
 
         // when
         when(adminApiInterface.getLabTestsByIds(token, id, Set.of(1L))).thenReturn(labDetails);
-        when(patientVisitService.getPatientVisit(requestDTO.getPatientVisitId(),
-                requestDTO.getTenantId())).thenReturn(patientVisit);
+        when(patientVisitService.getPatientVisitById(requestDTO.getPatientVisitId())).thenReturn(patientVisit);
         when(patientLabTestRepository.saveAll(requestDTO.getLabTest())).thenReturn(List.of(lapTest));
         when(adminApiInterface
                 .getLabTestByName(Constants.AUTH_TOKEN_SUBJECT, 1l, requestEntity))
@@ -573,8 +566,7 @@ public class PatientLabTestServiceImplTest {
 
         // when
         when(adminApiInterface.getLabTestsByIds(token, id, Set.of(1L))).thenReturn(labDetails);
-        when(patientVisitService.getPatientVisit(requestDTO.getPatientVisitId(),
-                requestDTO.getTenantId())).thenReturn(patientVisit);
+        when(patientVisitService.getPatientVisitById(requestDTO.getPatientVisitId())).thenReturn(patientVisit);
         when(patientLabTestRepository.saveAll(requestDTO.getLabTest())).thenReturn(List.of(lapTest));
         when(adminApiInterface
                 .getLabTestByName(Constants.AUTH_TOKEN_SUBJECT, 1l, requestEntity))

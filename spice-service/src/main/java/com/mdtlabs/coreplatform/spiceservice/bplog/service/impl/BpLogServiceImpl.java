@@ -86,7 +86,7 @@ public class BpLogServiceImpl implements BpLogService {
                         .getTreatmentPlanFollowupDate(patientTreatmentPlan.getBpCheckFrequency(), Constants.DEFAULT);
             }
             patientTrackerService.updatePatientTrackerForBpLog(bpLog.getPatientTrackId(), bpLog, nextBpAssessmentDate);
-            patientAssessmentRepository.save(new PatientAssessment(bpLog.getId(), null, Constants.MEDICAL_REVIEW,
+            patientAssessmentRepository.save(new PatientAssessment(bpLog.getId(), null, bpLog.getType(),
                     bpLog.getTenantId(), bpLog.getPatientTrackId()));
         }
         return bpLogResponce;

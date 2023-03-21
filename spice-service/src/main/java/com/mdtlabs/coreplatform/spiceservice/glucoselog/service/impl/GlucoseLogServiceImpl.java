@@ -100,7 +100,7 @@ public class GlucoseLogServiceImpl implements GlucoseLogService {
             }
             patientTrackerService.updatePatientTrackerForGlucoseLog(glucoseLog.getPatientTrackId(), glucoseLog,
                     nextBgAssessmentDate);
-            patientAssessmentRepository.save(new PatientAssessment(null, glucoseLog.getId(), Constants.MEDICAL_REVIEW,
+            patientAssessmentRepository.save(new PatientAssessment(null, glucoseLog.getId(), glucoseLog.getType(),
                     glucoseLog.getTenantId(), glucoseLog.getPatientTrackId()));
 
 		}

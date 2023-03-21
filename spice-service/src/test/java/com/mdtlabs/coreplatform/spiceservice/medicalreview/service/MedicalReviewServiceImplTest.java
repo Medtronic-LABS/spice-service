@@ -199,8 +199,7 @@ public class MedicalReviewServiceImplTest {
         when(patientTrackerService.addOrUpdatePatientTracker(patientTracker)).thenReturn(patientTracker);
         when(medicalReviewMapper.setMedicalReviewDto(medicalReviewDTO)).thenReturn(medicalReview);
         when(medicalReviewRepository.save(medicalReview)).thenReturn(medicalReview);
-        when(patientVisitService.getPatientVisit(medicalReviewDTO.getPatientVisitId(),
-                medicalReviewDTO.getTenantId())).thenReturn(patientVisit);
+        when(patientVisitService.getPatientVisitById(medicalReviewDTO.getPatientVisitId())).thenReturn(patientVisit);
         when(patientVisitService.updatePatientVisit(patientVisit)).thenReturn(patientVisit);
         when(treatmentPlanService.getPatientTreatmentPlan(patientTracker.getId())).thenReturn(null);
         when(patientTrackerService.addOrUpdatePatientTracker(patientTracker)).thenReturn(patientTracker);
@@ -250,8 +249,7 @@ public class MedicalReviewServiceImplTest {
         when(patientTrackerService.addOrUpdatePatientTracker(patientTracker)).thenReturn(patientTracker);
         when(medicalReviewMapper.setMedicalReviewDto(medicalReviewDTO)).thenReturn(medicalReview);
         when(medicalReviewRepository.save(medicalReview)).thenReturn(medicalReview);
-        when(patientVisitService.getPatientVisit(medicalReviewDTO.getPatientVisitId(),
-                medicalReviewDTO.getTenantId())).thenReturn(patientVisit);
+        when(patientVisitService.getPatientVisitById(medicalReviewDTO.getPatientVisitId())).thenReturn(patientVisit);
         when(patientVisitService.updatePatientVisit(patientVisit)).thenReturn(patientVisit);
         when(treatmentPlanService.getPatientTreatmentPlan(patientTracker.getId())).thenReturn(treatmentPlan);
         when(patientTrackerService.addOrUpdatePatientTracker(patientTracker)).thenReturn(patientTracker);

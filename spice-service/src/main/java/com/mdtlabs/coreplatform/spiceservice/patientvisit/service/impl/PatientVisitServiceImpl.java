@@ -71,13 +71,6 @@ public class PatientVisitServiceImpl implements PatientVisitService {
     /**
      * {@inheritDoc}
      */
-    public PatientVisit getPatientVisit(Long id, Long tenantId) {
-        return patientVisitRepository.findByIdAndTenantId(id, tenantId);
-    }
-
-    /**
-     * {@inheritDoc}
-     */
     public List<PatientVisit> getPatientVisitDates(Long patientTrackId, Boolean isInvestigation,
         Boolean isMedicalReview, Boolean isPrescription) {
         List<PatientVisit> visitDates = patientVisitRepository

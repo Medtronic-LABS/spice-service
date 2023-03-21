@@ -79,6 +79,7 @@ public class PatientMapper {
         } else {
             bpLog.setType(Constants.ENROLLMENT);
         }
+        bpLog.setTenantId(data.getTenantId());
         bpLog.setCvdRiskLevel(data.getCvdRiskLevel());
         bpLog.setCvdRiskScore(data.getCvdRiskScore());
         bpLog.setIsRegularSmoker(data.getIsRegularSmoker());

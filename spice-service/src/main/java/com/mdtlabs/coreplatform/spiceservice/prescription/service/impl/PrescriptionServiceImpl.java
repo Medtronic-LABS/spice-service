@@ -209,8 +209,7 @@ public class PrescriptionServiceImpl implements PrescriptionService {
      * @param prescriptionRequestDto - entity
      */
     public void updatePrescriptionPatientVisit(PrescriptionRequestDTO prescriptionRequestDto) {
-        PatientVisit patientVisit = patientVisitService.getPatientVisit(prescriptionRequestDto.getPatientVisitId(),
-            prescriptionRequestDto.getTenantId());
+        PatientVisit patientVisit = patientVisitService.getPatientVisitById(prescriptionRequestDto.getPatientVisitId());
         patientVisit.setPrescription(Constants.BOOLEAN_TRUE);
         patientVisitService.updatePatientVisit(patientVisit);
     }

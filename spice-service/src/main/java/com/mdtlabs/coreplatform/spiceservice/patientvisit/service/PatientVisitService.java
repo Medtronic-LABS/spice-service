@@ -52,16 +52,6 @@ public interface PatientVisitService {
     public List<PatientVisit> getPatientVisitDates(Long patientTrackId, Boolean isInvestigation,
             Boolean isMedicalReview, Boolean isPrescription);
 
-    /**
-     * <p>
-     * This method is used to get patient visit.
-     * </p>
-     *
-     * @param id       - patient visit id
-     * @param tenantId - tenant id
-     * @return PatientVisit - entity
-     */
-    public PatientVisit getPatientVisit(Long id, Long tenantId);
 
     /**
      * <p>

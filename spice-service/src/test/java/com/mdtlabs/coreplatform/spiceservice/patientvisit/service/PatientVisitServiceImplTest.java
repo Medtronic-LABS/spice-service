@@ -163,7 +163,7 @@ public class PatientVisitServiceImplTest {
         //when
         when(patientVisitRepository.findByIdAndTenantId(id, tenantId)).thenReturn(patientVisit);
         //then
-        PatientVisit actualPatientVisit = patientVisitService.getPatientVisit(id, tenantId);
+        PatientVisit actualPatientVisit = patientVisitService.getPatientVisitById(id);
         Assertions.assertNull(actualPatientVisit);
         Assertions.assertEquals(patientVisit, actualPatientVisit);
     }
@@ -178,7 +178,7 @@ public class PatientVisitServiceImplTest {
         //when
         when(patientVisitRepository.findByIdAndTenantId(id, tenantId)).thenReturn(patientVisit);
         //then
-        PatientVisit actualPatientVisit = patientVisitService.getPatientVisit(id, tenantId);
+        PatientVisit actualPatientVisit = patientVisitService.getPatientVisitById(id);
         assertNotNull(actualPatientVisit);
         Assertions.assertEquals(patientVisit, actualPatientVisit);
         Assertions.assertEquals(patientVisit.getTenantId(), actualPatientVisit.getTenantId());
