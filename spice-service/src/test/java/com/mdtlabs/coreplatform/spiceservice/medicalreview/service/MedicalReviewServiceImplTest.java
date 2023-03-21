@@ -352,7 +352,7 @@ public class MedicalReviewServiceImplTest {
         Map<String, Map<Long, String>> cultureMap = Map.of(Constants.CULTURE_VALUE_PHYSICAL_EXAMINATION,
                 Map.of(1L, Constants.CULTURE_VALUE), Constants.CULTURE_VALUE_COMPLIANTS,
                 Map.of(1L, Constants.CULTURE_VALUE));
-        Constants.CULTURE_VALUES_MAP.put(1l, cultureMap);
+        Constants.CULTURE_VALUES_MAP = Map.of(1l, cultureMap);
 
         //when
         TestDataProvider.getStaticMock();

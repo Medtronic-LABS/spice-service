@@ -13,6 +13,9 @@ import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.CsvSource;
+import org.junit.jupiter.params.provider.ValueSource;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.MockedStatic;
@@ -20,6 +23,7 @@ import org.mockito.junit.jupiter.MockitoExtension;
 import org.mockito.junit.jupiter.MockitoSettings;
 import org.mockito.quality.Strictness;
 import org.modelmapper.ModelMapper;
+import org.modelmapper.internal.InheritingConfiguration;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 
@@ -28,9 +32,12 @@ import static org.mockito.Mockito.mockStatic;
 import static org.mockito.Mockito.when;
 
 import com.mdtlabs.coreplatform.common.Constants;
+import com.mdtlabs.coreplatform.common.contexts.UserContextHolder;
 import com.mdtlabs.coreplatform.common.contexts.UserSelectedTenantContextHolder;
 import com.mdtlabs.coreplatform.common.exception.BadRequestException;
 import com.mdtlabs.coreplatform.common.exception.DataNotAcceptableException;
+import com.mdtlabs.coreplatform.common.model.dto.UserDTO;
+import com.mdtlabs.coreplatform.common.model.dto.spice.DiagnosisDTO;
 import com.mdtlabs.coreplatform.common.model.dto.spice.GlucoseLogDTO;
 import com.mdtlabs.coreplatform.common.model.dto.spice.OldMentalHealthDTO;
 import com.mdtlabs.coreplatform.common.model.dto.spice.OldPhq4DTO;
@@ -40,8 +47,10 @@ import com.mdtlabs.coreplatform.common.model.dto.spice.ScreeningLogDTO;
 import com.mdtlabs.coreplatform.common.model.dto.spice.ScreeningResponseDTO;
 import com.mdtlabs.coreplatform.common.model.entity.DeviceDetails;
 import com.mdtlabs.coreplatform.common.model.entity.Site;
+import com.mdtlabs.coreplatform.common.model.entity.spice.AccountWorkflow;
 import com.mdtlabs.coreplatform.common.model.entity.spice.BpLog;
 import com.mdtlabs.coreplatform.common.model.entity.spice.BpLogDetails;
+import com.mdtlabs.coreplatform.common.model.entity.spice.Diagnosis;
 import com.mdtlabs.coreplatform.common.model.entity.spice.GlucoseLog;
 import com.mdtlabs.coreplatform.common.model.entity.spice.MentalHealth;
 import com.mdtlabs.coreplatform.common.model.entity.spice.MentalHealthDetails;
@@ -133,7 +142,7 @@ public class ScreeningLogServiceImplTest {
         });
     }
 
-    // @Test
+    @Test
     @DisplayName("addScreeningLog Test Positive Cases")
     void addScreeningLog() {
         // given
@@ -156,10 +165,15 @@ public class ScreeningLogServiceImplTest {
         screeningLogWithId.setId(1l);
         screeningLogWithOutId.setIsLatest(true);
         ResponseEntity<Site> siteDetails = new ResponseEntity<>(site, HttpStatus.OK);
+        MockedStatic<UserContextHolder> userContextHolder = mockStatic(UserContextHolder.class);
+        UserDTO userDTO = TestDataProvider.getUserDTO();
+        userDTO.setId(1L);
 
         // when
         commonUtil.when(CommonUtil::getAuthToken).thenReturn("BearerTest");
         userHolder.when(UserSelectedTenantContextHolder::get).thenReturn(1l);
+        userContextHolder.when(UserContextHolder::getUserDto).thenReturn(userDTO);
+        when(modelMapper.getConfiguration()).thenReturn(new InheritingConfiguration());
         when(apiInterface.getSiteById("BearerTest", 1l, 1L)).thenReturn(siteDetails);
         when(patientTrackerService.findByNationalIdIgnoreCaseAndCountryIdAndIsDeleted("123qwe456",
                 1l, Constants.BOOLEAN_FALSE)).thenReturn(patientTracker);
@@ -179,6 +193,7 @@ public class ScreeningLogServiceImplTest {
         Assertions.assertEquals(site.getId(), response.getSiteId());
         Assertions.assertEquals(site.getCountryId(), response.getCountryId());
         commonUtil.close();
+        userContextHolder.close();
         userHolder.close();
     }
 
@@ -228,9 +243,15 @@ public class ScreeningLogServiceImplTest {
         screeningLogWithId.setId(1l);
         screeningLogWithOutId.setIsLatest(true);
         ResponseEntity<Site> siteDetails = new ResponseEntity<>(site, HttpStatus.OK);
+        MockedStatic<UserContextHolder> userContextHolder = mockStatic(UserContextHolder.class);
+        UserDTO userDTO = TestDataProvider.getUserDTO();
+        userDTO.setId(1L);
 
         // when
         commonUtil.when(CommonUtil::getAuthToken).thenReturn("BearerTest");
+        userContextHolder.when(UserContextHolder::getUserDto).thenReturn(userDTO);
+        userContextHolder.when(UserContextHolder::getUserDto).thenReturn(userDTO);
+        when(modelMapper.getConfiguration()).thenReturn(new InheritingConfiguration());
         userHolder.when(UserSelectedTenantContextHolder::get).thenReturn(1l);
         when(apiInterface.getSiteById("BearerTest", 1l, 1L)).thenReturn(siteDetails);
         when(patientTrackerService.findByNationalIdIgnoreCaseAndCountryIdAndIsDeleted("123qwe456",
@@ -247,10 +268,11 @@ public class ScreeningLogServiceImplTest {
         Assertions.assertEquals(site.getId(), response.getSiteId());
         Assertions.assertEquals(site.getCountryId(), response.getCountryId());
         commonUtil.close();
+        userContextHolder.close();
         userHolder.close();
     }
 
-    //@Test
+    @Test
     @DisplayName("addScreeningLogWithNewPatientTracker Test")
     void addScreeningLogWithNewPatientTrackerNullMental() {
         // given
@@ -269,14 +291,18 @@ public class ScreeningLogServiceImplTest {
         screeningLogWithId.setId(1l);
         screeningLogWithOutId.setIsLatest(true);
         ResponseEntity<Site> siteDetails = new ResponseEntity<>(site, HttpStatus.OK);
+        MockedStatic<UserContextHolder> userContextHolder = mockStatic(UserContextHolder.class);
+        UserDTO userDTO = TestDataProvider.getUserDTO();
+        userDTO.setId(1L);
 
         // when
         commonUtil.when(CommonUtil::getAuthToken).thenReturn("BearerTest");
         userHolder.when(UserSelectedTenantContextHolder::get).thenReturn(1l);
+        userContextHolder.when(UserContextHolder::getUserDto).thenReturn(userDTO);
+        when(modelMapper.getConfiguration()).thenReturn(new InheritingConfiguration());
         when(apiInterface.getSiteById("BearerTest", 1l, 1L)).thenReturn(siteDetails);
-
-        when(patientTrackerService.findByNationalIdIgnoreCaseAndCountryIdAndIsDeleted("1l2l345l",
-                1l, Constants.BOOLEAN_FALSE)).thenReturn(null);
+        when(patientTrackerService.findByNationalIdIgnoreCaseAndCountryIdAndIsDeleted("123qwe456",
+                1l, Constants.BOOLEAN_FALSE)).thenReturn(patientTracker);
         when(screeningMapper.mapScreeningLog(screeningLogDTO, newScreeningLog, site)).thenReturn(screeningLog);
         when(screeningLogRepository.save(screeningLogWithOutId)).thenReturn(screeningLogWithId);
         screeningLogDTO.setPhq4(null);
@@ -289,9 +315,10 @@ public class ScreeningLogServiceImplTest {
         Assertions.assertNotNull(response.getId());
         commonUtil.close();
         userHolder.close();
+        userContextHolder.close();
     }
 
-    //@Test
+    @Test
     @DisplayName("addScreeningLogWithNewPatientTracker Test")
     void addScreeningLogWithNewPatientTrackerStatusTest() {
         // given
@@ -308,13 +335,18 @@ public class ScreeningLogServiceImplTest {
         screeningLogWithId.setId(1l);
         screeningLogWithOutId.setIsLatest(true);
         ResponseEntity<Site> siteDetails = new ResponseEntity<>(site, HttpStatus.OK);
+        MockedStatic<UserContextHolder> userContextHolder = mockStatic(UserContextHolder.class);
+        UserDTO userDTO = TestDataProvider.getUserDTO();
+        userDTO.setId(1L);
 
         // when
         commonUtil.when(CommonUtil::getAuthToken).thenReturn("BearerTest");
         userHolder.when(UserSelectedTenantContextHolder::get).thenReturn(1l);
+        when(modelMapper.getConfiguration()).thenReturn(new InheritingConfiguration());
+        userContextHolder.when(UserContextHolder::getUserDto).thenReturn(userDTO);
         when(apiInterface.getSiteById("BearerTest", 1l, 1L)).thenReturn(siteDetails);
-        when(patientTrackerService.findByNationalIdIgnoreCaseAndCountryIdAndIsDeleted("1l2l345l",
-                1l, Constants.BOOLEAN_FALSE)).thenReturn(null);
+        when(patientTrackerService.findByNationalIdIgnoreCaseAndCountryIdAndIsDeleted("123qwe456",
+                1l, Constants.BOOLEAN_FALSE)).thenReturn(patientTracker);
         when(screeningMapper.mapScreeningLog(screeningLogDTO, newScreeningLog, site)).thenReturn(screeningLog);
         when(screeningLogRepository.save(screeningLogWithOutId)).thenReturn(screeningLogWithId);
 
@@ -332,9 +364,10 @@ public class ScreeningLogServiceImplTest {
         Assertions.assertNotNull(response.getId());
         commonUtil.close();
         userHolder.close();
+        userContextHolder.close();
     }
 
-    //@Test
+    @Test
     @DisplayName("addScreeningLog Test Positive Cases")
     void addScreeningLogTest() {
         // given
@@ -352,10 +385,15 @@ public class ScreeningLogServiceImplTest {
         screeningLogWithId.setId(1l);
         screeningLogWithOutId.setIsLatest(true);
         ResponseEntity<Site> siteDetails = new ResponseEntity<>(site, HttpStatus.OK);
+        MockedStatic<UserContextHolder> userContextHolder = mockStatic(UserContextHolder.class);
+        UserDTO userDTO = TestDataProvider.getUserDTO();
+        userDTO.setId(1L);
 
         // when
         commonUtil.when(CommonUtil::getAuthToken).thenReturn("BearerTest");
         userHolder.when(UserSelectedTenantContextHolder::get).thenReturn(1l);
+        when(modelMapper.getConfiguration()).thenReturn(new InheritingConfiguration());
+        userContextHolder.when(UserContextHolder::getUserDto).thenReturn(userDTO);
         patientTracker.setPatientStatus("Other");
         patientTracker.setScreeningLogId(1l);
         when(apiInterface.getSiteById("BearerTest", 1l, 1L)).thenReturn(siteDetails);
@@ -376,10 +414,11 @@ public class ScreeningLogServiceImplTest {
         Assertions.assertEquals(site.getId(), response.getSiteId());
         Assertions.assertEquals(site.getCountryId(), response.getCountryId());
         commonUtil.close();
+        userContextHolder.close();
         userHolder.close();
     }
 
-    //@Test
+    @Test
     @DisplayName("addScreeningLog Test Positive Cases")
     void addScreeningLogNullBioData() {
         // given
@@ -400,10 +439,17 @@ public class ScreeningLogServiceImplTest {
         screeningLogWithId.setId(1l);
         screeningLogWithOutId.setIsLatest(true);
         ResponseEntity<Site> siteDetails = new ResponseEntity<>(site, HttpStatus.OK);
+        // when
+        MockedStatic<UserContextHolder> userContextHolder = mockStatic(UserContextHolder.class);
+        UserDTO userDTO = TestDataProvider.getUserDTO();
+        userDTO.setId(1L);
+
 
         // when
         commonUtil.when(CommonUtil::getAuthToken).thenReturn("BearerTest");
         userHolder.when(UserSelectedTenantContextHolder::get).thenReturn(1l);
+        userContextHolder.when(UserContextHolder::getUserDto).thenReturn(userDTO);
+        when(modelMapper.getConfiguration()).thenReturn(new InheritingConfiguration());
         when(apiInterface.getSiteById("BearerTest", 1l, 1L)).thenReturn(siteDetails);
         when(patientTrackerService.findByNationalIdIgnoreCaseAndCountryIdAndIsDeleted("123qwe456",
                 1l, Constants.BOOLEAN_FALSE)).thenReturn(patientTracker);
@@ -411,16 +457,16 @@ public class ScreeningLogServiceImplTest {
         when(screeningMapper.mapPatientTracker(patientTracker, screeningLogDTO, site)).thenReturn(patientTracker);
         when(screeningLogRepository.save(screeningLogWithOutId)).thenReturn(screeningLogWithId);
 
+        //then
         ScreeningLog response = screeningLogServiceImpl.addScreeningLog(screeningLogDTO);
-
         Assertions.assertNotNull(siteDetails.getBody());
         Assertions.assertNotNull(response);
         Assertions.assertNotNull(response.getId());
         Assertions.assertEquals(site.getId(), response.getSiteId());
         Assertions.assertEquals(site.getCountryId(), response.getCountryId());
-
         commonUtil.close();
         userHolder.close();
+        userContextHolder.close();
     }
 
     @Test
@@ -483,9 +529,10 @@ public class ScreeningLogServiceImplTest {
         });
     }
 
-    @Test
+    @ParameterizedTest
     @DisplayName("getByIdAndIsLatest Test")
-    void getScreeningDetails() {
+    @ValueSource(booleans = {true, false})
+    void getScreeningDetails(boolean trackerExists) {
         // given
         RequestDTO requestDTO = TestDataProvider.getRequestDto();
         requestDTO.setScreeningId(1l);
@@ -496,6 +543,7 @@ public class ScreeningLogServiceImplTest {
         BpLog bpLog = TestDataProvider.getBpLog(80, 70, null, 0);
         ScreeningResponseDTO screeningLogResponseDTO = TestDataProvider.getScreeningResponseDTO();
         screeningLogResponseDTO.setGlucoseLog(glucoseLogDTO);
+        PatientTracker patientTracker = TestDataProvider.getPatientTracker();
         bpLog.setHeight(10.15d);
         bpLog.setIsRegularSmoker(false);
         bpLog.setWeight(150.44d);
@@ -529,6 +577,7 @@ public class ScreeningLogServiceImplTest {
                 1l, Boolean.TRUE, Boolean.FALSE)).thenReturn(patientDiagnosis);
         when(glucoseLogService.getGlucoseLogByPatientTrackId(1l)).thenReturn(glucoseLog);
         when(bpLogService.getPatientTodayBpLog(1l)).thenReturn(bpLog);
+        when(patientTrackerService.getPatientTrackerById(requestDTO.getPatientTrackId())).thenReturn(trackerExists ? patientTracker : null);
 
         // then
         ScreeningResponseDTO response = screeningLogServiceImpl.getScreeningDetails(requestDTO);
@@ -548,20 +597,27 @@ public class ScreeningLogServiceImplTest {
         ScreeningLog screeningLog = TestDataProvider.getScreeningLog();
         screeningLog.setCreatedAt(new Date());
         GlucoseLog glucoseLog = TestDataProvider.getGlucoseLog();
+        DiagnosisDTO diagnosis = TestDataProvider.getDiagnosisDTO();
         GlucoseLogDTO glucoseLogDTO = TestDataProvider.getGlucoseLogDTO();
         ScreeningResponseDTO screeningLogResponseDTO = TestDataProvider.getScreeningResponseDTO();
+        screeningLogResponseDTO.setDiagnosis(diagnosis);
         PatientDiagnosis patientDiagnosis = TestDataProvider.getPatientDiagnosis();
+        PatientTracker patientTracker = TestDataProvider.getPatientTracker();
+
         // when
         when(screeningLogRepository.findByIdAndIsDeletedAndIsLatest(1l, false, true)).thenReturn(screeningLog);
         when(modelMapper.map(screeningLog, ScreeningResponseDTO.class)).thenReturn(screeningLogResponseDTO);
         when(modelMapper.map(screeningLog, new TypeToken<ScreeningResponseDTO>() {
         }.getType())).thenReturn(screeningLogResponseDTO);
         when(patientDiagnosisRepository.findByPatientTrackIdAndIsActiveAndIsDeleted(
-                1l, Boolean.TRUE, Boolean.FALSE)).thenReturn(patientDiagnosis);
+                1l, Boolean.TRUE, Boolean.FALSE)).thenReturn(null);
         when(modelMapper.map(glucoseLog, new TypeToken<GlucoseLogDTO>() {
         }.getType())).thenReturn(glucoseLogDTO);
         when(glucoseLogService.getGlucoseLogByPatientTrackId(1l)).thenReturn(null);
         when(bpLogService.getPatientTodayBpLog(1l)).thenReturn(null);
+        patientTracker.setConfirmDiagnosis(List.of(Constants.PRE_DIABETES, Constants.HYPER_TENSION));
+        when(patientTrackerService.getPatientTrackerById(requestDTO.getPatientTrackId())).thenReturn(patientTracker);
+
 
         // then
         ScreeningResponseDTO response = screeningLogServiceImpl.getScreeningDetails(requestDTO);
@@ -577,7 +633,7 @@ public class ScreeningLogServiceImplTest {
         });
     }
 
-    //@Test
+    @Test
     @DisplayName("addOldScreeningLog Test")
     void addOldScreeningLog() throws java.text.ParseException {
         // given
@@ -595,8 +651,14 @@ public class ScreeningLogServiceImplTest {
         MockedStatic<UserSelectedTenantContextHolder> userHolder = mockStatic(UserSelectedTenantContextHolder.class);
         Site site = TestDataProvider.getSiteObject();
         DeviceDetails deviceDetails = TestDataProvider.getDeviceDetails();
+        PatientTracker updatedPatientTracker = TestDataProvider.getPatientTracker();
+        UserDTO userDTO = TestDataProvider.getUserDTO();
+        userDTO.setId(1L);
+        when(modelMapper.getConfiguration()).thenReturn(new InheritingConfiguration());
+        MockedStatic<UserContextHolder> userContextHolder;
 
-        // Test Values
+        userContextHolder = mockStatic(UserContextHolder.class);
+        userContextHolder.when(UserContextHolder::getUserDto).thenReturn(userDTO);
         ScreeningLog screeningLogWithOutId = new ScreeningLog();
         screeningLogWithOutId.setIsLatest(true);
         oldScreeningLogDTO.setBio_data(bioData);
@@ -608,12 +670,13 @@ public class ScreeningLogServiceImplTest {
 
         // when
         commonUtil.when(CommonUtil::getAuthToken).thenReturn("BearerTest");
+        commonUtil.when(() -> CommonUtil.isGlucoseLogGiven(screeningLogDTO.getGlucoseLog())).thenReturn(true);
         userHolder.when(UserSelectedTenantContextHolder::get).thenReturn(1l);
         when(apiInterface.getSiteByRefId("BearerTest", 1l, "ref")).thenReturn(site);
         when(deviceDetailsService.findByRefId("ref")).thenReturn(deviceDetails);
         when(apiInterface.getSiteById("BearerTest", 1l, 1L)).thenReturn(siteDetails);
         when(patientTrackerService.findByNationalIdIgnoreCaseAndCountryIdAndIsDeleted("123qwe456", 1l,
-                Constants.BOOLEAN_FALSE)).thenReturn(TestDataProvider.getPatientTracker());
+                Constants.BOOLEAN_FALSE)).thenReturn(updatedPatientTracker);
         when(screeningMapper.mapPatientTracker(patientTracker, screeningLogDTO, site)).thenReturn(patientTracker);
         when(screeningLogRepository.save(screeningLogWithOutId)).thenReturn(screeningLog);
 
@@ -621,13 +684,14 @@ public class ScreeningLogServiceImplTest {
         ScreeningLog response = screeningLogServiceImpl.addOldScreeningLog(oldScreeningLogDTO);
         commonUtil.close();
         userHolder.close();
+        userContextHolder.close();
         Assertions.assertNotNull(response);
         Assertions.assertEquals(screeningLogDTO.getCountryId(), response.getCountryId());
         Assertions.assertEquals(patientTracker.getNationalId(), response.getNationalId());
 
     }
 
-    //@Test
+    @Test
     @DisplayName("addOldScreeningLog without optional value Test")
     void addOldScreeningLogWithoutOptional() {
         // given
@@ -669,15 +733,22 @@ public class ScreeningLogServiceImplTest {
         DeviceDetails deviceDetails = TestDataProvider.getDeviceDetails();
         screeningLog.setId(1l);
         ResponseEntity<Site> siteDetails = new ResponseEntity<>(site, HttpStatus.OK);
+        UserDTO userDTO = TestDataProvider.getUserDTO();
+        userDTO.setId(1L);
+        PatientTracker updatedPatientTracker = TestDataProvider.getPatientTracker();
 
         // when
+        when(modelMapper.getConfiguration()).thenReturn(new InheritingConfiguration());
+        MockedStatic<UserContextHolder> userContextHolder;
+        userContextHolder = mockStatic(UserContextHolder.class);
+        userContextHolder.when(UserContextHolder::getUserDto).thenReturn(userDTO);
         commonUtil.when(CommonUtil::getAuthToken).thenReturn("BearerTest");
         userHolder.when(UserSelectedTenantContextHolder::get).thenReturn(1l);
         when(apiInterface.getSiteByRefId("BearerTest", 1l, "ref")).thenReturn(site);
         when(deviceDetailsService.findByRefId("ref")).thenReturn(deviceDetails);
         when(apiInterface.getSiteById("BearerTest", 1l, 1L)).thenReturn(siteDetails);
         when(patientTrackerService.findByNationalIdIgnoreCaseAndCountryIdAndIsDeleted("123qwe456", 1L,
-                Constants.BOOLEAN_FALSE)).thenReturn(TestDataProvider.getPatientTracker());
+                Constants.BOOLEAN_FALSE)).thenReturn(updatedPatientTracker);
         when(screeningMapper.mapPatientTracker(patientTracker, screeningLogDTO, site)).thenReturn(patientTracker);
         when(screeningLogRepository.save(screeningLogWithOutId)).thenReturn(screeningLog);
 
@@ -688,9 +759,10 @@ public class ScreeningLogServiceImplTest {
         Assertions.assertEquals(patientTracker.getNationalId(), response.getNationalId());
         commonUtil.close();
         userHolder.close();
+        userContextHolder.close();
     }
 
-    //@Test
+    @Test
     @DisplayName("addOldScreeningLog without optional value Test")
     void addOldScreeningLogWithCustomizedWFTest() {
         // given
@@ -725,18 +797,26 @@ public class ScreeningLogServiceImplTest {
         DeviceDetails deviceDetails = TestDataProvider.getDeviceDetails();
         screeningLog.setId(1l);
         ResponseEntity<Site> siteDetails = new ResponseEntity<>(site, HttpStatus.OK);
+        PatientTracker updatedPatientTracker = TestDataProvider.getPatientTracker();
+        when(modelMapper.getConfiguration()).thenReturn(new InheritingConfiguration());
+        MockedStatic<UserContextHolder> userContextHolder;
+        AccountWorkflow accountWorkflow = TestDataProvider.getAccountWorkflow();
+        UserDTO userDTO = TestDataProvider.getUserDTO();
+        userDTO.setId(1L);
 
         // when
+        userContextHolder = mockStatic(UserContextHolder.class);
+        userContextHolder.when(UserContextHolder::getUserDto).thenReturn(userDTO);
         commonUtil.when(CommonUtil::getAuthToken).thenReturn("BearerTest");
         userHolder.when(UserSelectedTenantContextHolder::get).thenReturn(1l);
         when(apiInterface.getSiteByRefId("BearerTest", 1l, "ref")).thenReturn(site);
         when(deviceDetailsService.findByRefId("ref")).thenReturn(deviceDetails);
         when(apiInterface.getSiteById("BearerTest", 1l, 1L)).thenReturn(siteDetails);
         when(patientTrackerService.findByNationalIdIgnoreCaseAndCountryIdAndIsDeleted("123qwe456",
-                1L, Constants.BOOLEAN_FALSE)).thenReturn(TestDataProvider.getPatientTracker());
+                1L, Constants.BOOLEAN_FALSE)).thenReturn(updatedPatientTracker);
         when(screeningMapper.mapPatientTracker(patientTracker, screeningLogDTO, site)).thenReturn(patientTracker);
         when(screeningLogRepository.save(screeningLogWithOutId)).thenReturn(screeningLog);
-        when(apiInterface.getWorkflowByRefId("BearerTest", 1l, "1l")).thenReturn(TestDataProvider.getAccountWorkflow());
+        when(apiInterface.getWorkflowByRefId("BearerTest", 1l, "1l")).thenReturn(accountWorkflow);
 
         // then
         ScreeningLog response = screeningLogServiceImpl.addOldScreeningLog(oldScreeningLogDTO);
@@ -745,9 +825,10 @@ public class ScreeningLogServiceImplTest {
         Assertions.assertEquals(patientTracker.getNationalId(), response.getNationalId());
         commonUtil.close();
         userHolder.close();
+        userContextHolder.close();
     }
 
-    //@Test
+    @Test
     @DisplayName("addOldScreeningLog With Mental health")
     void addOldScreeningLogWithMentalHealth() {
         // given
@@ -788,7 +869,6 @@ public class ScreeningLogServiceImplTest {
         List<OldMentalHealthDTO> oldMentalHealthDetails = new ArrayList<OldMentalHealthDTO>();
         oldMentalHealthDetails.add(oldMentalHealthDTO);
         oldPhq4DTO.setPhq4_mental_health(oldMentalHealthDetails);
-
         MentalHealth mentalHealth = new MentalHealth();
         mentalHealth.setPhq4RiskLevel("medium");
         mentalHealth.setPhq4Score(5);
@@ -802,20 +882,28 @@ public class ScreeningLogServiceImplTest {
         screeningLogDTO.setPhq4(mentalHealth);
         Site site = TestDataProvider.getSiteObject();
         DeviceDetails deviceDetails = TestDataProvider.getDeviceDetails();
+        PatientTracker updatedPatientTracker = TestDataProvider.getPatientTracker();
         screeningLog.setId(1l);
         ResponseEntity<Site> siteDetails = new ResponseEntity<>(site, HttpStatus.OK);
+        MockedStatic<UserContextHolder> userContextHolder;
+        UserDTO userDTO = TestDataProvider.getUserDTO();
+        userDTO.setId(1L);
+        AccountWorkflow accountWorkflow = TestDataProvider.getAccountWorkflow();
 
         // when
+        userContextHolder = mockStatic(UserContextHolder.class);
+        userContextHolder.when(UserContextHolder::getUserDto).thenReturn(userDTO);
         commonUtil.when(CommonUtil::getAuthToken).thenReturn("BearerTest");
         userHolder.when(UserSelectedTenantContextHolder::get).thenReturn(1l);
         when(apiInterface.getSiteByRefId("BearerTest", 1l, "ref")).thenReturn(site);
         when(deviceDetailsService.findByRefId("ref")).thenReturn(deviceDetails);
         when(apiInterface.getSiteById("BearerTest", 1l, 1L)).thenReturn(siteDetails);
         when(patientTrackerService.findByNationalIdIgnoreCaseAndCountryIdAndIsDeleted("123qwe456",
-                1L, Constants.BOOLEAN_FALSE)).thenReturn(TestDataProvider.getPatientTracker());
+                1L, Constants.BOOLEAN_FALSE)).thenReturn(updatedPatientTracker);
         when(screeningLogRepository.save(screeningLogWithOutId)).thenReturn(screeningLog);
         when(screeningMapper.mapPatientTracker(patientTracker, screeningLogDTO, site)).thenReturn(patientTracker);
-        when(apiInterface.getWorkflowByRefId("BearerTest", 1l, "1l")).thenReturn(TestDataProvider.getAccountWorkflow());
+        when(apiInterface.getWorkflowByRefId("BearerTest", 1l, "1l")).thenReturn(accountWorkflow);
+        when(modelMapper.getConfiguration()).thenReturn(new InheritingConfiguration());
 
         // then
         ScreeningLog response = screeningLogServiceImpl.addOldScreeningLog(oldScreeningLogDTO);
@@ -824,6 +912,7 @@ public class ScreeningLogServiceImplTest {
         Assertions.assertEquals(patientTracker.getNationalId(), response.getNationalId());
         commonUtil.close();
         userHolder.close();
+        userContextHolder.close();
     }
 
 }
