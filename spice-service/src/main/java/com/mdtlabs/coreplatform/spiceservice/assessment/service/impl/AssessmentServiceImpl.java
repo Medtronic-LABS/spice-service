@@ -177,9 +177,6 @@ public class AssessmentServiceImpl implements AssessmentService {
      */
     private PatientTracker setPatientTracker(AssessmentDTO assessmentDto) {
         Logger.logInfo("In AssessmentServiceImpl, set patient tracker information");
-        if (StringUtils.equals(UnitConstants.IMPERIAL, assessmentDto.getUnitMeasurement())) {
-            SpiceUtil.convertBpLogUnits(assessmentDto.getBpLog(), UnitConstants.METRIC);
-        }
         PatientTracker patientTracker = patientTrackerService.getPatientTrackerById(assessmentDto.getPatientTrackId());
         if (Objects.isNull(patientTracker)) {
             throw new DataNotFoundException(1252);
@@ -315,7 +312,7 @@ public class AssessmentServiceImpl implements AssessmentService {
         Logger.logInfo("In AssessmentServiceImpl, constrctig glucose log information");
         Long glucoseId = null;
         if (CommonUtil.isGlucoseLogGiven(assessmentDto.getGlucoseLog())) {
-            GlucoseLog glucoseLog = constructGlucoseLog(assessmentDto);
+        	  GlucoseLog glucoseLog = constructGlucoseLog(assessmentDto);
             glucoseLog = glucoseLogService.addGlucoseLog(glucoseLog, Constants.BOOLEAN_FALSE);
             response.setGlucoseLog(new GlucoseLogDTO(glucoseLog.getGlucoseType(), glucoseLog.getGlucoseValue(),
                 glucoseLog.getGlucoseUnit()));

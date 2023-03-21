@@ -1,5 +1,7 @@
 package com.mdtlabs.coreplatform.spiceservice.bplog.controller;
 
+import java.util.Objects;
+
 import javax.validation.Valid;
 
 import org.modelmapper.ModelMapper;
@@ -12,12 +14,14 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
 import com.mdtlabs.coreplatform.common.Constants;
+import com.mdtlabs.coreplatform.common.UnitConstants;
 import com.mdtlabs.coreplatform.common.annotations.TenantValidation;
 import com.mdtlabs.coreplatform.common.logger.Logger;
 import com.mdtlabs.coreplatform.common.model.dto.spice.BpLogDTO;
 import com.mdtlabs.coreplatform.common.model.dto.spice.PatientBpLogsDTO;
 import com.mdtlabs.coreplatform.common.model.dto.spice.RequestDTO;
 import com.mdtlabs.coreplatform.common.model.entity.spice.BpLog;
+import com.mdtlabs.coreplatform.common.util.spice.SpiceUtil;
 import com.mdtlabs.coreplatform.spiceservice.bplog.service.BpLogService;
 import com.mdtlabs.coreplatform.spiceservice.message.SuccessCode;
 import com.mdtlabs.coreplatform.spiceservice.message.SuccessResponse;
@@ -51,6 +55,9 @@ public class BpLogController {
     public SuccessResponse<BpLogDTO> addBpLog(@Valid @RequestBody BpLogDTO bpLogDto) {
         Logger.logDebug("In BpLogController, creating bp log information");
         BpLog bpLog = modelMapper.map(bpLogDto, BpLog.class);
+        if (!Objects.isNull(bpLog.getUnitMeasurement()) && bpLog.getUnitMeasurement().equals(UnitConstants.IMPERIAL)) {
+            bpLog = SpiceUtil.convertBpLogUnits(bpLog, UnitConstants.METRIC);
+        }
         bpLog.setLatest(Constants.BOOLEAN_TRUE);
         bpLog.setType(Constants.MEDICAL_REVIEW);
         BpLog bpLogResponse = bpLogService.addBpLog(bpLog, Constants.BOOLEAN_TRUE);

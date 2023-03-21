@@ -109,9 +109,6 @@ public class BpLogServiceImpl implements BpLogService {
                 bpLogRepository.save(existingBpLog);
             }
         }
-        if (!Objects.isNull(bpLog.getUnitMeasurement()) && bpLog.getUnitMeasurement().equals(UnitConstants.IMPERIAL)) {
-            bpLog = SpiceUtil.convertBpLogUnits(bpLog, UnitConstants.METRIC);
-        }
         if (Objects.isNull(bpLog.getBpTakenOn())) {
             bpLog.setBpTakenOn(new Date());
         }
