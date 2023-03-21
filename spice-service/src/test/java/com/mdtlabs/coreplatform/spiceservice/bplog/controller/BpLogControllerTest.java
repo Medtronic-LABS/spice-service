@@ -6,18 +6,22 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
+import org.mockito.MockedStatic;
 import org.mockito.junit.jupiter.MockitoExtension;
 import org.mockito.junit.jupiter.MockitoSettings;
 import org.mockito.quality.Strictness;
 import org.modelmapper.ModelMapper;
 import org.springframework.http.HttpStatus;
 
+import static org.mockito.Mockito.mockStatic;
 import static org.mockito.Mockito.when;
 
+import com.mdtlabs.coreplatform.common.UnitConstants;
 import com.mdtlabs.coreplatform.common.model.dto.spice.BpLogDTO;
 import com.mdtlabs.coreplatform.common.model.dto.spice.PatientBpLogsDTO;
 import com.mdtlabs.coreplatform.common.model.dto.spice.RequestDTO;
 import com.mdtlabs.coreplatform.common.model.entity.spice.BpLog;
+import com.mdtlabs.coreplatform.common.util.spice.SpiceUtil;
 import com.mdtlabs.coreplatform.spiceservice.bplog.service.BpLogService;
 import com.mdtlabs.coreplatform.spiceservice.message.SuccessResponse;
 import com.mdtlabs.coreplatform.spiceservice.util.TestDataProvider;
@@ -57,6 +61,30 @@ public class BpLogControllerTest {
         when(bpLogService.addBpLog(bpLog, true)).thenReturn(bpLog);
         //then
         bpLogDTOSuccessResponse = bpLogController.addBpLog(bpLogDTO);
+        Assertions.assertEquals(bpLogDTOSuccessResponse.getStatusCode(), HttpStatus.CREATED);
+        Assertions.assertEquals( bpLog.getType(),bpLogService.addBpLog(bpLog, true).getType());
+        Assertions.assertEquals(bpLog.getAvgSystolic(),
+                bpLogService.addBpLog(bpLog, true).getAvgSystolic());
+        Assertions.assertEquals(bpLog.getAvgDiastolic(),
+                bpLogService.addBpLog(bpLog, true).getAvgDiastolic());
+    }
+
+    @Test
+    @DisplayName("AddBpLogWithImperial Test")
+    void addBpLogWithImperial() {
+        //given
+        BpLogDTO bpLogDTO = TestDataProvider.getBpLogDTO();
+        bpLogDTO.setType("medicalreview");
+        bpLog.setUnitMeasurement(UnitConstants.IMPERIAL);
+        bpLogDTO.setUnitMeasurement(UnitConstants.IMPERIAL);
+        MockedStatic<SpiceUtil> spiceUtil = mockStatic(SpiceUtil.class);
+        //when
+        when(modelMapper.map(bpLogDTO, BpLog.class)).thenReturn(bpLog);
+        spiceUtil.when(() -> SpiceUtil.convertBpLogUnits(bpLog, UnitConstants.METRIC)).thenReturn(bpLog);
+        when(bpLogService.addBpLog(bpLog, true)).thenReturn(bpLog);
+        //then
+        bpLogDTOSuccessResponse = bpLogController.addBpLog(bpLogDTO);
+        spiceUtil.close();
         Assertions.assertEquals(bpLogDTOSuccessResponse.getStatusCode(), HttpStatus.CREATED);
         Assertions.assertEquals( bpLog.getType(),bpLogService.addBpLog(bpLog, true).getType());
         Assertions.assertEquals(bpLog.getAvgSystolic(),

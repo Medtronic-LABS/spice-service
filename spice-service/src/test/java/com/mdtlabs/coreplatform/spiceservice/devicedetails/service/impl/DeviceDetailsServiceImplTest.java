@@ -58,7 +58,7 @@ public class DeviceDetailsServiceImplTest {
     public void validateDeviceDetails() {
         //given
         DeviceDetails deviceDetails = TestDataProvider.getDeviceDetails();
-        UserDTO userDto = TestDataProvider.getUserDto();
+        UserDTO userDto = TestDataProvider.getUserDTO();
         MockedStatic<UserContextHolder> userHolder = mockStatic(UserContextHolder.class);
         
         //when
@@ -79,7 +79,7 @@ public class DeviceDetailsServiceImplTest {
     public void validateDeviceDetailsNullCheck() {
         //given
         DeviceDetails deviceDetails = TestDataProvider.getDeviceDetails();
-        UserDTO userDto = TestDataProvider.getUserDto();
+        UserDTO userDto = TestDataProvider.getUserDTO();
         MockedStatic<UserContextHolder> userHolder = mockStatic(UserContextHolder.class);
         
         //when

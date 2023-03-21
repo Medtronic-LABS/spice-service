@@ -159,9 +159,8 @@ public class PatientVisitServiceImplTest {
     void getPatientVisitByInvalidTenantId() {
         //given
         Long id = 1l;
-        Long tenantId = 0l;
         //when
-        when(patientVisitRepository.findByIdAndTenantId(id, tenantId)).thenReturn(patientVisit);
+        when(patientVisitRepository.findByIdAndIsDeleted(id, Constants.BOOLEAN_FALSE)).thenReturn(patientVisit);
         //then
         PatientVisit actualPatientVisit = patientVisitService.getPatientVisitById(id);
         Assertions.assertNull(actualPatientVisit);
@@ -176,7 +175,7 @@ public class PatientVisitServiceImplTest {
         Long tenantId = 4l;
         patientVisit = TestDataProvider.getPatientVisit();
         //when
-        when(patientVisitRepository.findByIdAndTenantId(id, tenantId)).thenReturn(patientVisit);
+        when(patientVisitRepository.findByIdAndIsDeleted(id, Constants.BOOLEAN_FALSE)).thenReturn(patientVisit);
         //then
         PatientVisit actualPatientVisit = patientVisitService.getPatientVisitById(id);
         assertNotNull(actualPatientVisit);

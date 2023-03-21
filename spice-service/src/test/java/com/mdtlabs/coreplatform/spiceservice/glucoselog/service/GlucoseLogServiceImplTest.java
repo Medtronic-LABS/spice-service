@@ -289,7 +289,7 @@ public class GlucoseLogServiceImplTest {
     @Test
     void getPatientGlucoseLogsWithSymptoms() {
         //given
-        Constants.CULTURE_VALUES_MAP.put(1l, Map.of("Symptoms", Map.of(1l, Constants.CULTURE_VALUE_SYMPTOMS)));
+        Constants.CULTURE_VALUES_MAP = Map.of(1l, Map.of("Symptoms", Map.of(1l, Constants.CULTURE_VALUE_SYMPTOMS)));
         RequestDTO requestDTO = TestDataProvider.getRequestDto();
         requestDTO.setLatestRequired(Boolean.TRUE);
         requestDTO.setSortField(Constants.BG_TAKEN_ON);

@@ -71,13 +71,14 @@ public class PatientMapperTest {
         Assertions.assertEquals(patientDiagnosis.getIsDiabetesDiagnosis(), actualDiagnosis.getIsDiabetesDiagnosis());
     }
 
-//    @Test
+    @Test
     @DisplayName("SetBpLog Test")
     void setBpLog() {
         //given
         BpLog bpLog = TestDataProvider.getBpLog();
+        bpLog.setId(null);
         EnrollmentRequestDTO enrollmentRequestDTO = TestDataProvider.getEnrollmentRequestDto();
-        enrollmentRequestDTO.getBpLog().setId(null);
+        enrollmentRequestDTO.setBpLog(bpLog);
         bpLog.setCvdRiskLevel(enrollmentRequestDTO.getCvdRiskLevel());
         bpLog.setCvdRiskScore(enrollmentRequestDTO.getCvdRiskScore());
         bpLog.setIsRegularSmoker(enrollmentRequestDTO.getIsRegularSmoker());
@@ -115,20 +116,24 @@ public class PatientMapperTest {
         EnrollmentRequestDTO enrollmentRequestDTO = TestDataProvider.getEnrollmentRequestDto();
         enrollmentRequestDTO.setGlucoseLog(TestDataProvider.getGlucoseLog());
         GlucoseLog glucoseLog = enrollmentRequestDTO.getGlucoseLog();
+        glucoseLog.setUpdatedFromEnrollment(Constants.BOOLEAN_TRUE);
+        glucoseLog.setLatest(Constants.BOOLEAN_TRUE);
         //then
         GlucoseLog actualGlucoseLog = patientMapper.setGlucoseLog(enrollmentRequestDTO, glucoseLog);
         Assertions.assertEquals(glucoseLog, actualGlucoseLog);
+        Assertions.assertTrue(glucoseLog.isLatest());
+        Assertions.assertTrue(glucoseLog.isUpdatedFromEnrollment());
         //given
         GlucoseLog otherGlucoseLog = TestDataProvider.getGlucoseLog();
-        otherGlucoseLog.setGlucoseValue(22.0);
-        otherGlucoseLog.setGlucoseLogId(1l);
+        otherGlucoseLog.setId(null);
+        otherGlucoseLog.setType(Constants.ENROLLMENT);
         enrollmentRequestDTO.setGlucoseLog(otherGlucoseLog);
-        otherGlucoseLog.setType(Constants.MEDICAL_REVIEW);
-        otherGlucoseLog.setLatest(Constants.BOOLEAN_TRUE);
-        otherGlucoseLog.setUpdatedFromEnrollment(Constants.BOOLEAN_TRUE);
+        glucoseLog.setLatest(Constants.BOOLEAN_TRUE);
         //then
-        actualGlucoseLog = patientMapper.setGlucoseLog(enrollmentRequestDTO, glucoseLog);
+        actualGlucoseLog = patientMapper.setGlucoseLog(enrollmentRequestDTO, otherGlucoseLog);
         Assertions.assertEquals(otherGlucoseLog, actualGlucoseLog);
+        Assertions.assertTrue(otherGlucoseLog.isLatest());
+        Assertions.assertFalse(otherGlucoseLog.isUpdatedFromEnrollment());
     }
 
 

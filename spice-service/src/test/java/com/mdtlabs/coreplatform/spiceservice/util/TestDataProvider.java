@@ -73,6 +73,7 @@ import com.mdtlabs.coreplatform.common.model.dto.spice.ScreeningResponseDTO;
 import com.mdtlabs.coreplatform.common.model.dto.spice.SearchRequestDTO;
 import com.mdtlabs.coreplatform.common.model.dto.spice.StaticDataDTO;
 import com.mdtlabs.coreplatform.common.model.dto.spice.SymptomDTO;
+import com.mdtlabs.coreplatform.common.model.dto.spice.UserListDTO;
 import com.mdtlabs.coreplatform.common.model.dto.spice.UserResponseDTO;
 import com.mdtlabs.coreplatform.common.model.entity.Country;
 import com.mdtlabs.coreplatform.common.model.entity.Culture;
@@ -757,6 +758,9 @@ public class TestDataProvider {
 
     public static Prescription getPrescription() {
         Prescription prescription = new Prescription();
+        prescription.setMedicationId(1l);
+        prescription.setDosageFrequencyId(1l);
+        prescription.setDosageUnitId(1l);
         prescription.setPatientTrackId(1l);
         prescription.setPatientVisitId(1l);
         prescription.setTenantId(4l);
@@ -774,6 +778,7 @@ public class TestDataProvider {
         PrescriptionHistory history = new PrescriptionHistory();
         history.setPrescriptionId(1l);
         history.setPatientTrackId(1l);
+        history.setPatientVisitId(1l);
         history.setTenantId(4l);
         history.setSignature("signature");
         return history;
@@ -1238,10 +1243,6 @@ public class TestDataProvider {
         return accountWorkflow;
     }
 
-    public static UserDTO getUserDto() {
-        return mapper.map(getUser(), UserDTO.class);
-    }
-
     public static JSONObject getBioDataJson() {
         JSONObject bioData = new JSONObject();
         bioData.put(Constants.NATIONAL_ID, "123qwe456");
@@ -1497,5 +1498,15 @@ public class TestDataProvider {
         dosageFrequency.setId(1l);
         dosageFrequency.setName("testDosageFrequency");
         return dosageFrequency;
+    }
+
+    public static UserListDTO getUserListDTO() {
+        UserListDTO userListDTO = new UserListDTO();
+        userListDTO.setId(1l);
+        userListDTO.setCountry(getCountry());
+        userListDTO.setCultureId(1l);
+        userListDTO.setTenantId(4l);
+        userListDTO.setDeviceInfoId(1l);
+        return userListDTO;
     }
 }

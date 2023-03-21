@@ -493,7 +493,6 @@ public class AssessmentServiceImplTest {
         patientTracker.setRiskLevel(Constants.HIGH);
         PatientAssessment assessment = TestDataProvider.getPatientAssessment();
         MentalHealth mentalHealth = TestDataProvider.getMentalHealth();
-        Long assessmentId = 1l;
         AssessmentResponseDTO responseDTO = TestDataProvider.getAssessmentResponseDto();
         assessmentDTO.setUnitMeasurement(UnitConstants.IMPERIAL);
         assessmentDTO.setBpLog(bpLog);

@@ -950,21 +950,36 @@ public class PatientLabTestServiceImplTest {
         // Assertions.assertEquals(results, actualResults);
     }
 
-    // @Test
-    @DisplayName("RemovePatientWithInvalidId Test")
-    void removePatientWithInvalidId() {
-        // given
-        GetRequestDTO requestDTO = new GetRequestDTO();
-        Long patientTrackId = 1l;
-        Long tenantId = 4l;
-        boolean isLabTestReferred = Constants.BOOLEAN_TRUE;
-        boolean isLastReview = Constants.BOOLEAN_FALSE;
-        PatientTracker patientTracker = TestDataProvider.getPatientTracker();
-        // when
-        when(patientTrackerService.getPatientTrackerById(patientTrackId)).thenReturn(patientTracker);
-        when(patientTrackerService.addOrUpdatePatientTracker(patientTracker)).thenReturn(patientTracker);
-        // then
+    @Test
+    @DisplayName("CreatePatientLabTestResultWithInvalidId Test")
+    void createPatientLabTestResultWithInvalidId() {
 
+        //given
+        List<LabTestResultDTO> labTestResultDTOS = List.of(TestDataProvider.getLabTestResultDTO());
+        PatientLabTestResultRequestDTO requestDTO = TestDataProvider.getLabTestResultRequestDto();
+        PatientLabTest patientLabTest = TestDataProvider.getPatientLabTest();
+        TestDataProvider.init();
+        //when
+        when(patientLabTestRepository.findByIdAndIsDeleted(requestDTO.getPatientLabTestId(),
+                Constants.BOOLEAN_FALSE)).thenReturn(patientLabTest);
+        TestDataProvider.getStaticMock();
+        when(adminApiInterface.getLabtestResults(Constants.AUTH_TOKEN_SUBJECT,
+                1l, 2l)).thenReturn(labTestResultDTOS);
+        //then
+        Assertions.assertThrows(DataNotAcceptableException.class,
+                () -> patientLabTestService.createPatientLabTestResult(requestDTO));
+        TestDataProvider.cleanUp();
+    }
+
+    @Test
+    @DisplayName("CreatePatientLabTestResultWithResultEmpty Test")
+    void createPatientLabTestResultWithResultEmpty() {
+        //given
+        PatientLabTestResultRequestDTO requestDTO = TestDataProvider.getLabTestResultRequestDto();
+        requestDTO.setPatientLabTestResults(List.of());
+       //then
+        Assertions.assertThrows(BadRequestException.class,
+                () -> patientLabTestService.createPatientLabTestResult(requestDTO));
     }
 
 }
