@@ -37,6 +37,7 @@ import com.mdtlabs.coreplatform.spiceservice.metadata.service.CultureService;
 import com.mdtlabs.coreplatform.spiceservice.patienttreatmentplan.repository.PatientTreatmentPlanRepository;
 import com.mdtlabs.coreplatform.spiceservice.patienttreatmentplan.service.impl.PatientTreatmentPlanServiceImpl;
 import com.mdtlabs.coreplatform.spiceservice.util.TestDataProvider;
+import com.mdtlabs.coreplatform.common.model.dto.spice.FrequencyDTO;
 
 /**
  * <p>
@@ -409,7 +410,7 @@ public class PatientTreatmentPlanServiceImplTest {
     void updateNextFollowUpDetails() {
         //given
         Map<String, Frequency> frequencyMap = new HashMap<>();
-        List<Frequency> frequencyList = new ArrayList<>();
+        List<FrequencyDTO> frequencyList = new ArrayList<>();
         List<Map<String, String>> responseList = new ArrayList<>();
         Assertions.assertTrue(frequencyList.isEmpty());
         String[] frequencyNames = {Constants.FREQUENCY_MEDICAL_REVIEW, Constants.FREQUENCY_BG_CHECK,

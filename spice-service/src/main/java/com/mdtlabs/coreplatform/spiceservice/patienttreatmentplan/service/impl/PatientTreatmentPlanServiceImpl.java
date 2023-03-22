@@ -9,6 +9,9 @@ import java.util.Objects;
 
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
+import org.modelmapper.ModelMapper;
+import com.mdtlabs.coreplatform.common.model.dto.spice.FrequencyDTO;
+
 
 import com.mdtlabs.coreplatform.common.Constants;
 import com.mdtlabs.coreplatform.common.contexts.UserContextHolder;
@@ -269,8 +272,14 @@ public class PatientTreatmentPlanServiceImpl implements PatientTreatmentPlanServ
         patientTracker.setLastAssessmentDate(new Date());
         String[] frequencyNames = { Constants.FREQUENCY_MEDICAL_REVIEW, Constants.FREQUENCY_BP_CHECK,
                 Constants.FREQUENCY_BG_CHECK };
-        frequencyList.stream().forEach(frequency -> frequency.setName(staticFrequencyMap.get(frequency.getId())));
-        return constructTreatmentPlanResponse(frequencyNames, frequencyList, frequencyTypeMap);
+        ModelMapper mapper = new ModelMapper();
+        List<FrequencyDTO> frequencyDTOs = new ArrayList<>();
+        for (Frequency frequency : frequencyList) {
+            FrequencyDTO frequencyDTO = mapper.map(frequency, FrequencyDTO.class);
+            frequencyDTO.setName(staticFrequencyMap.get(frequency.getId()));
+            frequencyDTOs.add(frequencyDTO);
+        }
+        return constructTreatmentPlanResponse(frequencyNames, frequencyDTOs, frequencyTypeMap);
     }
     
     /**
@@ -293,12 +302,12 @@ public class PatientTreatmentPlanServiceImpl implements PatientTreatmentPlanServ
      * @return treatment plan response
      */
     public List<Map<String, String>> constructTreatmentPlanResponse(String[] frequencyLabels,
-        List<Frequency> frequencies, Map<Long, String> frequencyTypeMap) {
+        List<FrequencyDTO> frequencies, Map<Long, String> frequencyTypeMap) {
         Logger.logDebug("In PatientTreatmentPlanServiceImpl, construct patient treatment plan response");
         List<Map<String, String>> responseList = new ArrayList<>();
         if (frequencyLabels.length == frequencies.size()) {
             responseList.add(Map.of(Constants.LABEL, frequencyTypeMap.get(frequencyService.getFrequencyByType(Constants.FREQUENCY_HBA1C_CHECK).getId()), Constants.VALUE, Constants.HYPHEN));
-            for (Frequency frequency : frequencies) {
+            for (FrequencyDTO frequency : frequencies) {
                 Map<String, String> responseAsMap = new HashMap<>();
                 switch (frequency.getType()) {
                     case Constants.FREQUENCY_MEDICAL_REVIEW:

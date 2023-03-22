@@ -630,7 +630,7 @@ public class AssessmentServiceImpl implements AssessmentService {
         List<UserResponseDTO> users = userApiInterface.getUsersByRoleName(CommonUtil.getAuthToken(),
             UserSelectedTenantContextHolder.get(), Constants.ROLE_RED_RISK_USER).getBody();
         List<SmsDTO> smsDtos = new ArrayList<>();
-        if(Objects.nonNull(users) &&  users.isEmpty()) {
+        if(Objects.nonNull(users) && !users.isEmpty()) {
             users.stream().forEach(user->{
                 if(user.getTenantId() == UserSelectedTenantContextHolder.get()) {
                     smsDtos.add(new SmsDTO(user.getCountryCode() + user.getPhoneNumber(), user.getUsername(),

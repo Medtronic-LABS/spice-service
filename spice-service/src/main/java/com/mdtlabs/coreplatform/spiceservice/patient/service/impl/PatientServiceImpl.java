@@ -292,10 +292,10 @@ public class PatientServiceImpl extends GenericServiceImpl<Patient> implements P
             customizedModulesService.createCustomizedModules(data.getCustomizedWorkflows(),
                 Constants.WORKFLOW_ENROLLMENT, patientTracker.getId());
         }
+        constructEnrollmentResponse(data, response, enrolledPatient, virtualId, patientTracker);
         if (sendEnrollmentNotification) {
             sendEnrollmentNotification(enrolledPatient);
         }
-        constructEnrollmentResponse(data, response, enrolledPatient, virtualId, patientTracker);
         return response;
     }
 
