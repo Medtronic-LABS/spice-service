@@ -389,9 +389,20 @@ public class ScreeningLogServiceImpl implements ScreeningLogService {
         ScreeningLog screeningLog = screeningLogRepository
             .findByIdAndIsDeletedAndIsLatest(screeningRequestDto.getScreeningId(), false, true);
         ScreeningResponseDTO screeningResponse = modelMapper.map(screeningLog, ScreeningResponseDTO.class);
+        String organizationUnit = UserContextHolder.getUserDto().getCountry().getUnitMeasurement();
+        BpLog bpLog = bpLogService.getPatientTodayBpLog(screeningRequestDto.getPatientTrackId());
         setBpLogAndGlucoseLog(screeningResponse,
             glucoseLogService.getGlucoseLogByPatientTrackId(screeningRequestDto.getPatientTrackId()),
-            bpLogService.getPatientTodayBpLog(screeningRequestDto.getPatientTrackId()));
+            bpLog, organizationUnit);
+        if(Objects.isNull(bpLog) && UnitConstants.IMPERIAL.equals(organizationUnit)) {
+            Logger.logInfo("Convert the value to Imperial");
+            screeningLog.setHeight(!Objects.isNull(screeningLog.getHeight())
+                ? ConversionUtil.convertHeight(screeningLog.getHeight(), organizationUnit)
+                : screeningLog.getHeight());
+            screeningLog.setWeight(!Objects.isNull(screeningLog.getWeight())
+                ? ConversionUtil.convertWeight(screeningLog.getWeight(), organizationUnit)
+                : screeningLog.getWeight());
+       }
         screeningResponse
                 .setAge(ConversionUtil.calculatePatientAge(screeningLog.getAge(), screeningLog.getCreatedAt()));
         PatientDiagnosis patientDiagnosis = patientDiagnosisRepository.findByPatientTrackIdAndIsActiveAndIsDeleted(
@@ -420,7 +431,7 @@ public class ScreeningLogServiceImpl implements ScreeningLogService {
      * @param latestBpLog       - entity
      */
     private void setBpLogAndGlucoseLog(ScreeningResponseDTO screeningResponse, GlucoseLog latestGlucoseLog,
-        BpLog latestBpLog) {
+        BpLog latestBpLog, String organizationUnit) {
         Logger.logInfo("Constructing bp log and glucose log information");
         if (!Objects.isNull(latestBpLog)) {
             screeningResponse.setHeight(latestBpLog.getHeight());
@@ -428,6 +439,15 @@ public class ScreeningLogServiceImpl implements ScreeningLogService {
             screeningResponse.setWeight(latestBpLog.getWeight());
             screeningResponse.setBpLogDetails(latestBpLog.getBpLogDetails());
             screeningResponse.setBpLogId(latestBpLog.getId());
+            if (UnitConstants.IMPERIAL.equals(organizationUnit)) {
+                Logger.logInfo("Convert the value to Imperial");
+                screeningResponse.setHeight(!Objects.isNull(latestBpLog.getHeight())
+                    ? ConversionUtil.convertHeight(latestBpLog.getHeight(), organizationUnit)
+                    : latestBpLog.getHeight());
+                screeningResponse.setWeight(!Objects.isNull(latestBpLog.getWeight())
+                    ? ConversionUtil.convertWeight(latestBpLog.getWeight(), organizationUnit)
+                    : latestBpLog.getWeight());
+            }    
         }
         if (!Objects.isNull(latestGlucoseLog)) {
             screeningResponse.setGlucoseLog(modelMapper.map(latestGlucoseLog, new TypeToken<GlucoseLogDTO>() {
