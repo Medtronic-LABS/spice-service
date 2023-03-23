@@ -248,4 +248,16 @@ public class SiteController {
         List<Site> response = siteService.getSiteByCountry(requestDto);
 		return new SuccessResponse(SuccessCode.GET_SITE, response, response.size() , HttpStatus.OK);
 	}
+    
+    /**
+     * <p>
+     * Gets all site id and name.
+     * </p>
+     *
+     * @return List - list of sites
+     */
+    @GetMapping("/get-sites")
+    public Map<Long, String> getAllSiteIdAndName(){
+        return siteService.getAllSiteIdAndName();
+    }
 }

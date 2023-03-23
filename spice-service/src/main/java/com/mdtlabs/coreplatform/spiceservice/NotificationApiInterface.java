@@ -1,7 +1,9 @@
 package com.mdtlabs.coreplatform.spiceservice;
 
 import com.mdtlabs.coreplatform.common.model.dto.SmsDTO;
+import com.mdtlabs.coreplatform.common.model.entity.OutBoundSMS;
 import com.mdtlabs.coreplatform.common.model.entity.SMSTemplate;
+
 import org.springframework.cloud.openfeign.FeignClient;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -28,5 +30,11 @@ public interface NotificationApiInterface {
     @GetMapping("/sms/get-sms-template-values/{templateType}")
     public ResponseEntity<SMSTemplate> getSmsTemplateValues(@RequestHeader("Authorization") String token,
             @RequestHeader("TenantId") Long tenantId, @PathVariable String templateType);
+    
+    @GetMapping("/sms/get-sms-template")
+    public List<SMSTemplate> getSMSTemplates(@RequestBody List<String> list);
+    
+    @PostMapping("/sms/save-outboundsms-values")
+    public List<OutBoundSMS> saveOutBoundSMS(@RequestBody List<OutBoundSMS> outBoundSMSList);
 
 }

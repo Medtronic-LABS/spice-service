@@ -227,4 +227,13 @@ public interface SiteService {
      * @return Map - Location Details
      */ 
     public Map<String, Object> getCityCoordinates(RequestDTO requestDto);
+
+    /**
+     * <p>
+     * Gets all site id and name.
+     * </p>
+     *
+     * @return List - list of sites
+     */
+    public Map<Long, String> getAllSiteIdAndName();
 }

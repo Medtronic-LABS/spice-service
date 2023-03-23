@@ -108,4 +108,7 @@ public interface AdminApiInterface {
     @GetMapping(value = "/clinical-workflow/get-by-ref-id/{refId}")
     public AccountWorkflow getWorkflowByRefId(@RequestHeader("Authorization") String token,
         @RequestHeader("TenantId") Long tenantId, @PathVariable("refId") String refId);
+    
+    @GetMapping("/site/get-sites")
+    public Map<Long, String> getAllSiteIdAndName();
 }

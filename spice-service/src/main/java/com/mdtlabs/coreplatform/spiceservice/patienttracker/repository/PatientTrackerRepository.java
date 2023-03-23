@@ -108,6 +108,25 @@ public interface PatientTrackerRepository extends JpaRepository<PatientTracker, 
 
     public static final String ADVANCE_SEARCH_PATIENTS_BG_SORT = ADVANCE_SEARCH_PATIENTS
         + " AND pTracker.glucoseValue is not null";
+    
+    public static final String GET_FOLLOWUP_DATES = FROM_PATIENT_TRACKER
+            + " WHERE ((:nextMedicalReviewDate IS NULL) OR ((:nextBpAssessmentDate IS NOT NULL) AND pTracker.nextMedicalReviewDate >= CAST(:startDate AS timestamp) AND pTracker.nextMedicalReviewDate <= CAST(:endDate AS timestamp)))"
+            + " AND ((:nextBpAssessmentDate IS NULL) OR ((:nextBpAssessmentDate IS NOT NULL) AND pTracker.nextBpAssessmentDate >= CAST(:startDate AS timestamp) AND pTracker.nextBpAssessmentDate <= CAST(:endDate AS timestamp)))"
+            + " AND ((:nextBgAssessmentDate IS NULL) OR ((:nextBgAssessmentDate IS NOT NULL) AND pTracker.nextBgAssessmentDate >= CAST(:startDate AS timestamp) AND pTracker.nextBgAssessmentDate <= CAST(:endDate AS timestamp)))";
+    
+    /**
+     * Gets the list of patient tracker by follow up dates.
+     *
+     * @param isNextMedicalReviewJob - true or false
+     * @param isNextBPJob - true or false
+     * @param nextBGJob - true or false
+     * @param startDate - start date
+     * @param endDate - end date
+     * @return List - list of patient tracker
+     */
+    @Query(value = GET_FOLLOWUP_DATES)
+    public List<PatientTracker> getFollowUpDates(@Param(Constants.NEXT_MEDICAL_REVIEW_DATE) Boolean isNextMedicalReviewJob, @Param(Constants.NEXT_BP_ASSESSMENT_DATE)Boolean isNextBPJob,@Param(Constants.NEXT_BG_ASSESSMENT_DATE) Boolean nextBGJob,
+                                                 @Param(Constants.START_DATE) String startDate, @Param(Constants.END_DATE) String endDate);
 
     /**
      * <p>

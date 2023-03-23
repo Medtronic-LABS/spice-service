@@ -59,6 +59,13 @@ app:
    public-key: public_key.der
    private-key: private_key.der
    send-enrollment-notification: ${SEND_ENROLLMENT_NOTIFICATON:true}
+   is-next-medical-review-job : ${IS_NEXT_MEDICAL_REVIEW_JOB}
+   is-next-bp-job : ${IS_NEXT_BP_JOB}
+   is-next-bg-job : ${IS_NEXT_BG_JOB}
+   shedlock:
+      outbound:
+         start: ${SHEDLOCK_OUTBOUND_START}
+         stop: ${SHEDLOCK_OUTBOUND_STOP}
    
 cloud:
   aws:
@@ -73,6 +80,10 @@ cloud:
 application:
   bucket:
     name: ${BUCKET_NAME}
+    
+scheduler:
+   cron:
+     sms: '0 0 1 * * ?'
     
 spicelog: 
    fileName: './log/SpiceApplicationLog.log'

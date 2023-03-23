@@ -434,4 +434,12 @@ public class SiteServiceImpl implements SiteService {
         return apiKey;
     }
 
+    @Override
+    public Map<Long, String> getAllSiteIdAndName() {
+        List<Site> siteList = siteRepository.findAll();
+        Map<Long, String> siteMap = new HashMap<>();
+        siteList.stream().forEach(site -> siteMap.put(site.getId(), site.getName()));
+        return siteMap;
+    }
+
 }
