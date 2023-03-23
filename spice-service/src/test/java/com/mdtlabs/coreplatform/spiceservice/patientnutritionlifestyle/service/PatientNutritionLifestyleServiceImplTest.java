@@ -26,6 +26,7 @@ import static org.mockito.Mockito.doNothing;
 import static org.mockito.Mockito.when;
 
 import com.mdtlabs.coreplatform.common.Constants;
+import com.mdtlabs.coreplatform.common.FieldConstants;
 import com.mdtlabs.coreplatform.common.exception.DataNotAcceptableException;
 import com.mdtlabs.coreplatform.common.exception.DataNotFoundException;
 import com.mdtlabs.coreplatform.common.exception.SpiceValidation;
@@ -34,6 +35,7 @@ import com.mdtlabs.coreplatform.common.model.dto.spice.CommonRequestDTO;
 import com.mdtlabs.coreplatform.common.model.dto.spice.NutritionLifestyleResponseDTO;
 import com.mdtlabs.coreplatform.common.model.dto.spice.PatientNutritionLifestyleRequestDTO;
 import com.mdtlabs.coreplatform.common.model.dto.spice.RequestDTO;
+import com.mdtlabs.coreplatform.common.model.dto.spice.ReviewerDetailsDTO;
 import com.mdtlabs.coreplatform.common.model.entity.Culture;
 import com.mdtlabs.coreplatform.common.model.entity.spice.NutritionLifestyle;
 import com.mdtlabs.coreplatform.common.model.entity.spice.PatientNutritionLifestyle;
@@ -145,7 +147,7 @@ public class PatientNutritionLifestyleServiceImplTest {
                 ()->patientNutritionLifestyleService.getPatientNutritionLifeStyleList(requestDTO));
     }
 
-    //@Test
+    @Test
     @DisplayName("GetPatientNutritionWithTrackId Test")
     void getPatientNutritionWithTrackId() {
         //given
@@ -153,22 +155,35 @@ public class PatientNutritionLifestyleServiceImplTest {
         RequestDTO requestDTO = TestDataProvider.getRequestDto();
         requestDTO.setNutritionist(Constants.BOOLEAN_TRUE);
         requestDTO.setNutritionHistoryRequired(Constants.BOOLEAN_TRUE);
+        requestDTO.setPatientTrackId(1l);
         patientNutritionLifestyle = TestDataProvider.getPatientNutritionLifeStyle();
+        patientNutritionLifestyle.setReferredBy(1l);
         List<PatientNutritionLifestyle> nutritionLifestyles = List.of(patientNutritionLifestyle);
         NutritionLifestyleResponseDTO lifestyleResponseDTO = TestDataProvider.getNutritionLifestyleResponseDTO();
+        lifestyleResponseDTO.setLifestyle(List.of(Map.of(FieldConstants.NAME, "Stress Management", Constants.CULTURE_VALUE, "NutritionLifestyle")));
+        lifestyleResponseDTO.setId(1l);
+        lifestyleResponseDTO.setClinicianNote("nothing");
+        lifestyleResponseDTO.setLifestyleAssessment("LifestyleAssessment Test");
+        ReviewerDetailsDTO referredByDetails = TestDataProvider.getReviewerDetailsDto();
+        referredByDetails.setFirstName("first_name");
+        referredByDetails.setUserName(null);
+        lifestyleResponseDTO.setReferredBy(referredByDetails);
+        lifestyleResponseDTO.setLifestyleAssessment(null);
+        
         List<NutritionLifestyleResponseDTO> responseDTOS = List.of(lifestyleResponseDTO);
         TestDataProvider.init();
+        Map<Long, String> cultureMap = Map.of(1l, Constants.NUTRITION_LIFESTYLE);
+        Constants.CULTURE_VALUES_MAP = Map.of(1l, Map.of(Constants.NUTRITION_LIFESTYLE,cultureMap));
         Map<Long, UserDTO> userMap = new HashMap<>();
         userMap.put(1l, TestDataProvider.getUserDTO());
         ResponseEntity<Map<Long, UserDTO>> mapResponse = new ResponseEntity<>(userMap, HttpStatus.OK);
-        Map<Long, String> cultureMap = Map.of(1l, Constants.NUTRITION_LIFESTYLE);
         //when
         when(lifestyleRepository.getPatientNutritionLifestyles(requestDTO.getPatientTrackId(),
                 requestDTO.getTenantId(), Constants.BOOLEAN_TRUE,null,
                  null)).thenReturn(nutritionLifestyles);
         TestDataProvider.getStaticMock();
         when(userApiInterface.getUsers(Constants.BEARER+Constants.AUTHORIZATION,
-                1L, Set.of())).thenReturn(mapResponse);
+                1L, Set.of(1L))).thenReturn(mapResponse);
         doNothing().when(cultureService).getCultureValues();
         //then
         List<NutritionLifestyleResponseDTO> actualResponse = patientNutritionLifestyleService

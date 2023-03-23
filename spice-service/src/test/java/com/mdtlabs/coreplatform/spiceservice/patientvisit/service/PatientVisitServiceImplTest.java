@@ -172,7 +172,6 @@ public class PatientVisitServiceImplTest {
     void getPatientVisitByTenantId() {
         //given
         Long id = 1l;
-        Long tenantId = 4l;
         patientVisit = TestDataProvider.getPatientVisit();
         //when
         when(patientVisitRepository.findByIdAndIsDeleted(id, Constants.BOOLEAN_FALSE)).thenReturn(patientVisit);
