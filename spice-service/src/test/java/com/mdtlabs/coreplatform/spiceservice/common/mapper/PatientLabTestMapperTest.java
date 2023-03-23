@@ -4,6 +4,8 @@ import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.ValueSource;
 import org.mockito.InjectMocks;
 import org.mockito.junit.jupiter.MockitoExtension;
 
@@ -39,12 +41,14 @@ public class PatientLabTestMapperTest {
         Assertions.assertEquals(patientLabTestDTO, actualPatientLabTest);
     }
 
-    @Test
-    void setPatientLabTestResult() {
+    @ParameterizedTest
+    @ValueSource(booleans = {true, false})
+    void setPatientLabTestResult(boolean isAbnormal) {
         //given
         PatientLabTestResultRequestDTO patientLabTestResultRequestDTO = TestDataProvider.getLabTestResultRequestDto();
         PatientLabTest patientLabTest = TestDataProvider.getPatientLabTest();
         PatientLabTestResultDTO patientLabTestResultDTO = TestDataProvider.getPatientLabTestResultDto();
+        patientLabTestResultDTO.setIsAbnormal(isAbnormal);
         PatientLabTestResult patientLabTestResult = TestDataProvider.getPatientLabTestResultData();
         //then
         PatientLabTestResult actualPatientLabTestResult = labTestMapper

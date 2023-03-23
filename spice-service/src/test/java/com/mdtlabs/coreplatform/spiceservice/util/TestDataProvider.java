@@ -1220,6 +1220,12 @@ public class TestDataProvider {
         userTenantsContext.when(UserTenantsContextHolder::get).thenReturn(List.of(1L));
     }
 
+    public static void getStaticMockNull() {
+        UserDTO userDTO = new UserDTO();
+        userDTO.setId(1L);
+        userContextHolder.when(UserContextHolder::getUserDto).thenReturn(userDTO);
+    }
+
     public static void cleanUp() {
         userSelectedTenantContextHolder.close();
         commonUtil.close();

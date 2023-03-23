@@ -176,8 +176,8 @@ class PatientTransferServiceTest {
 
         //then
         Map<String, Long> patientTransferCount = patientTransferService.getPatientTransferCount(requestDTO);
-        TestDataProvider.cleanUp();
         Assertions.assertNotNull(patientTransferCount);
+        TestDataProvider.cleanUp();
     }
 
     @Test
@@ -207,8 +207,8 @@ class PatientTransferServiceTest {
 
         //then
         Map<String, Object> patientTransferList = patientTransferService.getPatientTransferList(requestDTO);
-        TestDataProvider.cleanUp();
         Assertions.assertNotNull(patientTransferList);
+        TestDataProvider.cleanUp();
     }
 
     @Test

@@ -415,7 +415,7 @@ public class PatientTreatmentPlanServiceImplTest {
         Frequency frequency = TestDataProvider.getFrequency();
         frequency.setType(Constants.FREQUENCY_HBA1C_CHECK);
         Map<String, Frequency> frequencyMap = new HashMap<>();
-        List<Frequency> frequencyList = new ArrayList<>();
+        List<FrequencyDTO> frequencyList = new ArrayList<>();
         List<Map<String, String>> responseList = List.of(Map.of(Constants.LABEL,Constants.FREQUENCY_HBA1C_CHECK, Constants.VALUE, Constants.HYPHEN ));
         Assertions.assertTrue(frequencyList.isEmpty());
         String[] frequencyNames = {Constants.FREQUENCY_MEDICAL_REVIEW, Constants.FREQUENCY_BG_CHECK,
@@ -423,7 +423,7 @@ public class PatientTreatmentPlanServiceImplTest {
         //when
         when(frequencyService.getFrequencyByType(Constants.FREQUENCY_HBA1C_CHECK)).thenReturn(frequency);
         for(String frequencyName : frequencyNames) {
-            Frequency actualFrequency = new Frequency();
+            FrequencyDTO actualFrequency = new FrequencyDTO();
             actualFrequency.setId(1l);
             actualFrequency.setName(Constants.NAME);
             actualFrequency.setType(frequencyName);

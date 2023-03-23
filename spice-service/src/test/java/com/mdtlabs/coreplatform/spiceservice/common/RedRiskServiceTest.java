@@ -96,4 +96,27 @@ class RedRiskServiceTest {
         Assertions.assertEquals(result, riskLevel);
         Assertions.assertEquals(resultWithNull, riskLevel);
     }
+
+    @Test
+    void getPatientRiskLevel() {
+        //given
+        String riskLevel = Constants.HIGH;
+        PatientTracker patientTracker = TestDataProvider.getPatientTracker();
+        RedRiskDTO redRiskDTO = new RedRiskDTO(1, Constants.DIABETES_UNCONTROLLED_OR_POORLY_CONTROLLED,
+                Constants.PATIENT);
+        PatientComorbidity patientComorbidity = TestDataProvider.getPatientComorbidity();
+        PatientDiagnosis patientDiagnosis = TestDataProvider.getPatientDiagnosis();
+        patientDiagnosis.setDiabetesDiagControlledType(null);
+
+        //when
+        when(patientDiagnosisRepository.findByPatientTrackIdAndIsActiveAndIsDeleted(patientTracker.getId(),
+                true, false)).thenReturn(patientDiagnosis);
+        when(patientComorbidityRepository.getBytrackerId(patientTracker.getId(), Constants.BOOLEAN_TRUE,
+                Constants.BOOLEAN_FALSE)).thenReturn(List.of(patientComorbidity));
+        when(riskAlgorithm.getRiskLevelForNewPatient(patientTracker, redRiskDTO)).thenReturn(riskLevel);
+
+        //then
+        String result = redRiskService.getPatientRiskLevel(patientTracker, patientDiagnosis, redRiskDTO);
+        Assertions.assertEquals(result, riskLevel);
+    }
 }

@@ -534,6 +534,7 @@ public class ScreeningLogServiceImplTest {
     @ValueSource(booleans = {true, false})
     void getScreeningDetails(boolean trackerExists) {
         // given
+        TestDataProvider.init();
         RequestDTO requestDTO = TestDataProvider.getRequestDto();
         requestDTO.setScreeningId(1l);
         ScreeningLog screeningLog = TestDataProvider.getScreeningLog();
@@ -563,6 +564,7 @@ public class ScreeningLogServiceImplTest {
         bpLog.setId(1l);
 
         // when
+        TestDataProvider.getStaticMock();
         when(screeningLogRepository.findByIdAndIsDeletedAndIsLatest(1l, false, true)).thenReturn(screeningLog);
         when(modelMapper.map(screeningLog, new TypeToken<ScreeningResponseDTO>() {
         }.getType())).thenReturn(screeningLogResponseDTO);
@@ -586,12 +588,14 @@ public class ScreeningLogServiceImplTest {
         Assertions.assertEquals(bpLog.getHeight(), response.getHeight());
         Assertions.assertEquals(bpLog.getWeight(), response.getWeight());
         Assertions.assertEquals(bpLog.getBpLogDetails().size(), response.getBpLogDetails().size());
+        TestDataProvider.cleanUp();
     }
 
     @Test
     @DisplayName("getScreeningDetailsNullGlucose Test")
     void getScreeningDetailsNullGlucose() {
         // given
+        TestDataProvider.init();
         RequestDTO requestDTO = TestDataProvider.getRequestDto();
         requestDTO.setScreeningId(1l);
         ScreeningLog screeningLog = TestDataProvider.getScreeningLog();
@@ -605,6 +609,7 @@ public class ScreeningLogServiceImplTest {
         PatientTracker patientTracker = TestDataProvider.getPatientTracker();
 
         // when
+        TestDataProvider.getStaticMock();
         when(screeningLogRepository.findByIdAndIsDeletedAndIsLatest(1l, false, true)).thenReturn(screeningLog);
         when(modelMapper.map(screeningLog, ScreeningResponseDTO.class)).thenReturn(screeningLogResponseDTO);
         when(modelMapper.map(screeningLog, new TypeToken<ScreeningResponseDTO>() {
@@ -623,6 +628,7 @@ public class ScreeningLogServiceImplTest {
         ScreeningResponseDTO response = screeningLogServiceImpl.getScreeningDetails(requestDTO);
         Assertions.assertNotNull(response);
         Assertions.assertEquals(screeningLog.getAge(), response.getAge());
+        TestDataProvider.cleanUp();
     }
 
     @Test

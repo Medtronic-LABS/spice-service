@@ -119,4 +119,21 @@ class CultureServiceImplTest {
         verify(cultureValuesRepository, atLeastOnce()).findAll();
         Assertions.assertNotNull(cultureValues);
     }
+
+    @Test
+    void getCultureValuesWithNull() {
+        //given
+        CultureValues cultureValues = new CultureValues();
+        cultureValues.setId(1L);
+        cultureValues.setJsonCultureValue(null);
+        List<CultureValues> cultureValuesList = new ArrayList<>();
+        cultureValuesList.add(cultureValues);
+
+        //when
+        when(cultureValuesRepository.findAll()).thenReturn(cultureValuesList);
+
+        //then
+        cultureService.getCultureValues();
+        verify(cultureValuesRepository, atLeastOnce()).findAll();
+    }
 }

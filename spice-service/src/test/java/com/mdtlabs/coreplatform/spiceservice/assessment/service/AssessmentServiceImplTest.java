@@ -6,6 +6,11 @@ import java.util.List;
 import java.util.Map;
 import java.util.stream.Collectors;
 
+import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.mockito.Mockito.doNothing;
+import static org.mockito.Mockito.mockStatic;
+import static org.mockito.Mockito.when;
+
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
@@ -23,12 +28,6 @@ import org.modelmapper.TypeToken;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 
-import static org.junit.jupiter.api.Assertions.assertThrows;
-import static org.mockito.Mockito.doNothing;
-import static org.mockito.Mockito.mockStatic;
-import static org.mockito.Mockito.when;
-
-import com.mdtlabs.coreplatform.AuthenticationFilter;
 import com.mdtlabs.coreplatform.common.Constants;
 import com.mdtlabs.coreplatform.common.UnitConstants;
 import com.mdtlabs.coreplatform.common.exception.BadRequestException;
@@ -96,8 +95,6 @@ public class AssessmentServiceImplTest {
     @Mock
     private BpLogService bpLogService;
     @Mock
-    private AuthenticationFilter authenticationFilter;
-    @Mock
     private PatientSymptomService patientSymptomService;
     @Mock
     private PatientMedicalComplianceService patientMedicalComplianceService;
@@ -121,11 +118,7 @@ public class AssessmentServiceImplTest {
     @Test
     @DisplayName("AssessmentDTO NullTest")
     void assessmentDTONullCheck() {
-        AssessmentDTO assessment = null;
         assertThrows(BadRequestException.class, () -> assessmentService.createAssessment(null));
-        Assertions.assertNull(assessment);
-        Assertions.assertNotNull(assessmentDTO);
-
     }
 
     @Test
@@ -180,7 +173,6 @@ public class AssessmentServiceImplTest {
                 1l, 1l, 1l);
         Assertions.assertEquals(medicalCompliances.size(), patientMedicalCompliances.size());
         Assertions.assertEquals(response, medicalCompliances);
-
     }
 
     @Test
@@ -190,7 +182,6 @@ public class AssessmentServiceImplTest {
         GlucoseLog glucoseLog = assessmentDTO.getGlucoseLog();
         GlucoseLog glucoseLogResponse = assessmentService.constructGlucoseLog(assessmentDTO);
         Assertions.assertEquals(glucoseLog, glucoseLogResponse);
-
     }
 
     @Test
@@ -232,9 +223,7 @@ public class AssessmentServiceImplTest {
                 .stream().map(SymptomDTO::getSymptomId).collect(Collectors.toSet()));
         when(riskAlgorithm.getRiskLevelInAssessmentDbm(algorithmDTO)).thenReturn(response);
         String riskMessage = assessmentService.calculateRiskLevel(assessmentDTO, patientTracker);
-        String actualResponse = riskAlgorithm.getRiskLevelInAssessmentDbm(algorithmDTO);
-        Assertions.assertEquals(riskMessage, actualResponse);
-
+        Assertions.assertEquals(response, riskMessage);
     }
 
     @Test
@@ -248,7 +237,6 @@ public class AssessmentServiceImplTest {
         when(riskAlgorithm.getRiskLevelInAssessmentDbm(algorithmDTO)).thenReturn(null);
         String response = riskAlgorithm.getRiskLevelInAssessmentDbm(algorithmDTO);
         Assertions.assertEquals(null, response);
-
     }
 
     @Test
@@ -259,7 +247,6 @@ public class AssessmentServiceImplTest {
         //when
         Assertions.assertThrows(DataNotFoundException.class,
                 () -> assessmentService.createAssessmentGlucoseLog(glucoseLog));
-
     }
 
     @Test
@@ -316,6 +303,7 @@ public class AssessmentServiceImplTest {
                 1l, Constants.ROLE_RED_RISK_USER)).thenReturn(responseEntity);
         when(notificationApiInterface.saveOutBoundSms(Constants.AUTH_TOKEN_SUBJECT,
                 1l, smsDTOS)).thenReturn("");
+        //then
         assessmentService.addRedRiskNotification(patientTracker, bpLogId, glucoseId, assessmentId);
         TestDataProvider.cleanUp();
     }
@@ -359,17 +347,14 @@ public class AssessmentServiceImplTest {
         actualList = assessmentService.createPatientSymptoms(symptomDTOS,
                 bpLogId, glucoseLogId, patientTrackId, assessmentId);
         Assertions.assertEquals(patientSymptomList, actualList);
-
     }
 
     @Test
     @DisplayName("ConstructPatientTracker Test")
     void constructPatientTrackerTest() {
         //given
-        //then
         PatientTracker actualTracker = assessmentService.constructPatientTracker(patientTracker, assessmentDTO);
         Assertions.assertEquals(patientTracker, actualTracker);
-        //given
         assessmentDTO.setPhq4(TestDataProvider.getMentalHealth());
         //then
         actualTracker = assessmentService.constructPatientTracker(patientTracker, assessmentDTO);
@@ -451,7 +436,6 @@ public class AssessmentServiceImplTest {
         //then
         actualBplog = assessmentService.createAssessmentBpLog(bpLog);
         Assertions.assertEquals(bpLog, actualBplog);
-
     }
 
     @Test
@@ -470,7 +454,6 @@ public class AssessmentServiceImplTest {
         Assertions.assertThrows(DataNotFoundException.class,
                 () -> assessmentService.createAssessment(assessmentDTO));
         spiceUtil.close();
-
     }
 
     @Test
