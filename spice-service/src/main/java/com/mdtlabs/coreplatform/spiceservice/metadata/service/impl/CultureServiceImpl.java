@@ -14,7 +14,7 @@ import com.google.common.reflect.TypeToken;
 import com.mdtlabs.coreplatform.common.model.dto.spice.CultureDTO;
 import com.mdtlabs.coreplatform.common.model.entity.Culture;
 import com.mdtlabs.coreplatform.common.model.entity.spice.CultureValues;
-import com.mdtlabs.coreplatform.common.service.Impl.GenericServiceImpl;
+import com.mdtlabs.coreplatform.common.service.impl.GenericServiceImpl;
 import com.mdtlabs.coreplatform.spiceservice.common.repository.CultureValuesRepository;
 import com.mdtlabs.coreplatform.spiceservice.metadata.repository.CultureRepository;
 import com.mdtlabs.coreplatform.spiceservice.metadata.service.CultureService;

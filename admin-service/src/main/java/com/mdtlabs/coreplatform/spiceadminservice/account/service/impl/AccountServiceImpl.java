@@ -318,7 +318,7 @@ public class AccountServiceImpl implements AccountService {
                     account.getTenantId());
                 noOfOperatingUnits.forEach(operatingUnit -> {
                     if (account.getId() == operatingUnit.get(Constants.ACCOUNT_ID)) {
-                        accountListDto.setOUCount(((Long) operatingUnit.get(Constants.COUNT)).intValue());
+                        accountListDto.setOuCount(((Long) operatingUnit.get(Constants.COUNT)).intValue());
                     }
                 });
                 noOfSites.forEach(site -> {

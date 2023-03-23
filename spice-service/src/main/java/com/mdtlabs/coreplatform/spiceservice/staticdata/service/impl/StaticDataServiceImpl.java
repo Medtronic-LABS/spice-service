@@ -298,7 +298,7 @@ public class StaticDataServiceImpl implements StaticDataService {
         reasons.stream().forEach(reason -> reason.setCultureValue(cultureMap.get(reason.getId())));
         response.setReasons(reasons);
 
-        response.setCvdRiskAlgorithms(riskAlgorithmService.getRiskAlogorithms(countryId).getRiskAlgorithm());
+        response.setCvdRiskAlgorithms(riskAlgorithmService.getRiskAlogorithms(countryId).getCvdRiskAlgorithm());
      
         response.setCountries(List.of(adminApiInterface.getCountryById(token, tenantId, countryId)));
         response.setCounties(adminApiInterface.getAllCountyByCountryId(token, tenantId, countryId));

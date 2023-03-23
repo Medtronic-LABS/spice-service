@@ -82,7 +82,7 @@ import com.mdtlabs.coreplatform.common.model.entity.spice.Prescription;
 import com.mdtlabs.coreplatform.common.model.entity.spice.PrescriptionHistory;
 import com.mdtlabs.coreplatform.common.model.entity.spice.RedRiskNotification;
 import com.mdtlabs.coreplatform.common.model.entity.spice.ScreeningLog;
-import com.mdtlabs.coreplatform.common.service.Impl.GenericServiceImpl;
+import com.mdtlabs.coreplatform.common.service.impl.GenericServiceImpl;
 import com.mdtlabs.coreplatform.common.util.CommonUtil;
 import com.mdtlabs.coreplatform.common.util.ConversionUtil;
 import com.mdtlabs.coreplatform.common.util.StringUtil;

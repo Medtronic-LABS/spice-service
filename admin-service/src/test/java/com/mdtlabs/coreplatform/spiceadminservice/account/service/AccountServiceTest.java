@@ -333,12 +333,12 @@ public class AccountServiceTest {
                 Constants.STRING_TWO, Constants.ONE)));
         AccountListDTO accountListDTO = TestDataProvider.getAccountListDTO(TestConstants.ONE,
                 TestConstants.ACCOUNT_NAME, Constants.THREE);
-        accountListDTO.setOUCount(Constants.ONE);
+        accountListDTO.setOuCount(Constants.ONE);
         accountListDTO.setSiteCount(Constants.ONE);
         AccountListDTO secondAccountListDTO = TestDataProvider.getAccountListDTO(TestConstants.TWO,
                 TestConstants.SECOND_ACCOUNT_NAME, TestConstants.FOUR);
         secondAccountListDTO.setSiteCount(Constants.ONE);
-        secondAccountListDTO.setOUCount(Constants.ONE);
+        secondAccountListDTO.setOuCount(Constants.ONE);
         List<AccountListDTO> accountListDTOs = new ArrayList<>();
         accountListDTOs.add(accountListDTO);
         accountListDTOs.add(secondAccountListDTO);

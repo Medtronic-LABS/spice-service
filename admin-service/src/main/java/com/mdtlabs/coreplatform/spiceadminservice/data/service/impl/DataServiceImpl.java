@@ -323,7 +323,7 @@ public class DataServiceImpl implements DataService {
                 });
                 noOfOperatingUnits.forEach(ou -> {
                     if (country.getId() == ou.get(Constants.COUNTRY_ID)) {
-                        countryListDto.setOUCount(((Long) ou.get(Constants.COUNT)).intValue());
+                        countryListDto.setOuCount(((Long) ou.get(Constants.COUNT)).intValue());
                     }
                 });
                 noOfSites.forEach(site -> {

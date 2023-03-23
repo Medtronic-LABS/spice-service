@@ -3,7 +3,7 @@ package com.mdtlabs.coreplatform.spiceservice.metadata.service.impl;
 import org.springframework.stereotype.Service;
 
 import com.mdtlabs.coreplatform.common.model.entity.spice.Unit;
-import com.mdtlabs.coreplatform.common.service.Impl.GenericServiceImpl;
+import com.mdtlabs.coreplatform.common.service.impl.GenericServiceImpl;
 import com.mdtlabs.coreplatform.spiceservice.metadata.service.UnitService;
 
 /**

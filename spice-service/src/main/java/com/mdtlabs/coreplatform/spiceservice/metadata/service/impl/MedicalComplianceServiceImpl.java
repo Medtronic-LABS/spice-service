@@ -8,7 +8,7 @@ import org.springframework.stereotype.Service;
 
 import com.mdtlabs.coreplatform.common.Constants;
 import com.mdtlabs.coreplatform.common.model.entity.spice.MedicalCompliance;
-import com.mdtlabs.coreplatform.common.service.Impl.GenericServiceImpl;
+import com.mdtlabs.coreplatform.common.service.impl.GenericServiceImpl;
 import com.mdtlabs.coreplatform.spiceservice.metadata.repository.MedicalComplianceRepository;
 import com.mdtlabs.coreplatform.spiceservice.metadata.service.MedicalComplianceService;
 

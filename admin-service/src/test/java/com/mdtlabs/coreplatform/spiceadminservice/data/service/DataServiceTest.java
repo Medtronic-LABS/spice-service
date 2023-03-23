@@ -647,14 +647,14 @@ class DataServiceTest {
 
         CountryListDTO countryListDTO = TestDataProvider.getCountryListDTO();
         countryListDTO.setId(TestConstants.ONE);
-        countryListDTO.setOUCount(Constants.ONE);
+        countryListDTO.setOuCount(Constants.ONE);
         countryListDTO.setSiteCount(Constants.ONE);
         countryListDTO.setAccountsCount(Constants.ONE);
         CountryListDTO secondCountryListDto = TestDataProvider.getCountryListDTO();
         secondCountryListDto.setId(TestConstants.TWO);
         secondCountryListDto.setName(TestConstants.SECOND_COUNTRY_NAME);
         secondCountryListDto.setSiteCount(Constants.ONE);
-        secondCountryListDto.setOUCount(Constants.ONE);
+        secondCountryListDto.setOuCount(Constants.ONE);
         secondCountryListDto.setAccountsCount(Constants.ONE);
         List<CountryListDTO> countryListDTOs = new ArrayList<>();
         countryListDTOs.add(countryListDTO);
