@@ -71,6 +71,7 @@ public class PatientTrackerServiceImpl implements PatientTrackerService {
         if (Objects.isNull(patientTracker)) {
             throw new BadRequestException(1000);
         }
+        patientTracker.setNationalId(patientTracker.getNationalId().toUpperCase());
         return patientTrackerRepository.save(patientTracker);
     }
 
@@ -108,12 +109,12 @@ public class PatientTrackerServiceImpl implements PatientTrackerService {
         if (CommonUtil.validatePatientSearchData(Arrays.asList(patientRequestDTO.getSearchId()))) {
             return new ResponseListDTO();
         }
-        String nationalId = patientRequestDTO.getSearchId();
+        String nationalId = patientRequestDTO.getSearchId().toUpperCase();
         Long programId = patientRequestDTO.getSearchId().matches(Constants.NUMBER_REGEX)
                 ? Long.parseLong(patientRequestDTO.getSearchId())
                 : null;
         if (Objects.isNull(programId)) {
-            nationalId = patientRequestDTO.getSearchId().toLowerCase();
+            nationalId = patientRequestDTO.getSearchId().toUpperCase();
         }
         Long tenantId = (!Objects.isNull(patientRequestDTO.getIsSearchUserOrgPatient())
                 && patientRequestDTO.getIsSearchUserOrgPatient()) ? patientRequestDTO.getTenantId() : null;
@@ -387,6 +388,7 @@ public class PatientTrackerServiceImpl implements PatientTrackerService {
         PatientTracker patientTracker = findPatientTrackerById(patientTrackId);
         patientTracker.setTenantId(tenantId);
         patientTracker.setLabtestReferred(isLabTestReferred);
+        patientTracker.setNationalId(patientTracker.getNationalId().toUpperCase());
         patientTrackerRepository.save(patientTracker);
     }
 
@@ -395,6 +397,7 @@ public class PatientTrackerServiceImpl implements PatientTrackerService {
      */
     public void updatePatientTrackerForBpLog(long patientTrackerId, BpLog bpLog, Date nextBpAssessmentDate) {
         PatientTracker patientTracker = findPatientTrackerById(patientTrackerId);
+        patientTracker.setNationalId(patientTracker.getNationalId().toUpperCase());
         patientTrackerRepository
                 .save(patientTrackerMapper.setPatientTrackerFromBpLog(bpLog, nextBpAssessmentDate, patientTracker));
     }
@@ -405,6 +408,7 @@ public class PatientTrackerServiceImpl implements PatientTrackerService {
     public void updatePatientTrackerForGlucoseLog(long patientTrackerId, GlucoseLog glucoseLog,
             Date nextBgAssessmentDate) {
         PatientTracker patientTracker = patientTrackerMapper.setPatientTrackerFromGlucose(glucoseLog, findPatientTrackerById(patientTrackerId), nextBgAssessmentDate);
+        patientTracker.setNationalId(patientTracker.getNationalId().toUpperCase());
         patientTrackerRepository.save(patientTracker);
     }
 
@@ -412,7 +416,7 @@ public class PatientTrackerServiceImpl implements PatientTrackerService {
      * {@inheritDoc}
      */
     public PatientTracker findByNationalIdIgnoreCaseAndCountryIdAndIsDeleted(String nationalId,Long country, boolean booleanFalse ) {
-        return patientTrackerRepository.findByNationalIdIgnoreCaseAndCountryIdAndIsDeleted(nationalId, country, booleanFalse);
+        return patientTrackerRepository.findByNationalIdAndCountryIdAndIsDeleted(nationalId.toUpperCase(), country, booleanFalse);
     }
 
     /**
@@ -421,6 +425,7 @@ public class PatientTrackerServiceImpl implements PatientTrackerService {
     public void updateRedRiskPatientStatus(long patientTrackerId, boolean status) {
         PatientTracker patientTracker = findPatientTrackerById(patientTrackerId);
         patientTracker.setRedRiskPatient(status);
+        patientTracker.setNationalId(patientTracker.getNationalId().toUpperCase());
         patientTrackerRepository.save(patientTracker);
     }
 
@@ -433,6 +438,7 @@ public class PatientTrackerServiceImpl implements PatientTrackerService {
         patientTracker.setDiagnosisComments(confirmDiagnosis.getDiagnosisComments());
         patientTracker.setIsConfirmDiagnosis(Constants.BOOLEAN_TRUE);
         patientTracker.setTenantId(UserSelectedTenantContextHolder.get());
+        patientTracker.setNationalId(patientTracker.getNationalId().toUpperCase());
         patientTrackerRepository.save(patientTracker);
         confirmDiagnosis.setIsConfirmDiagnosis(Constants.BOOLEAN_TRUE);
         return confirmDiagnosis;
@@ -460,6 +466,7 @@ public class PatientTrackerServiceImpl implements PatientTrackerService {
         if (isMedicationPrescribed) {
             patientTracker.setLastMedicationPrescribedDate(new Date());
         }
+        patientTracker.setNationalId(patientTracker.getNationalId().toUpperCase());
         patientTrackerRepository.save(patientTracker);
     }
 
@@ -555,21 +562,22 @@ public class PatientTrackerServiceImpl implements PatientTrackerService {
      */
     private Page<PatientTracker> getPatientsWithAdvanceSearch(Map<String, String> filterMap,
             PatientRequestDTO patientRequestDTO, Long countryId, Long tenantId, Pageable pageable) {
-            return patientTrackerRepository.getPatientsWithAdvanceSearch(patientRequestDTO.getFirstName(),
-                patientRequestDTO.getLastName(), patientRequestDTO.getPhoneNumber(),
-                filterMap.get(Constants.MEDICAL_REVIEW_START_DATE), filterMap.get(Constants.MEDICAL_REVIEW_END_DATE),
-                filterMap.get(Constants.ASSESSMENT_START_DATE), filterMap.get(Constants.ASSESSMENT_END_DATE),
-                filterMap.get(Constants.MEDICATION_PRESCRIBED_START_DATE), filterMap.get(Constants.MEDICATION_PRESCRIBED_END_DATE),
-                filterMap.get(Constants.LABTEST_REFERRED_START_DATE), filterMap.get(Constants.LABTEST_REFERRED_END_DATE),
-                (!filterMap.isEmpty() ? patientRequestDTO.getPatientFilter().getIsRedRiskPatient() : null),
-                (!filterMap.isEmpty() && !Objects.isNull(patientRequestDTO.getPatientFilter().getCvdRiskLevel())
-                        ? Constants.CVD_RISK.get(patientRequestDTO.getPatientFilter().getCvdRiskLevel())
-                        : null),
-                (!filterMap.isEmpty() ? patientRequestDTO.getPatientFilter().getScreeningReferral() : null),
-                filterMap.get(Constants.PATIENT_STATUS_NOT_SCREENED), filterMap.get(Constants.PATIENT_STATUS_ENROLLED),
-                filterMap.get(Constants.PATIENT_STATUS_NOT_ENROLLED), patientRequestDTO.getIsLabtestReferred(),
-                patientRequestDTO.getIsMedicationPrescribed(), countryId, patientRequestDTO.getOperatingUnitId(),
-                Constants.BOOLEAN_FALSE,tenantId, pageable);
+        return patientTrackerRepository.getPatientsWithAdvanceSearch(
+            (null == patientRequestDTO.getFirstName() ? patientRequestDTO.getFirstName() :
+            patientRequestDTO.getFirstName().toUpperCase()),
+            (null == patientRequestDTO.getLastName() ? patientRequestDTO.getLastName() :
+            patientRequestDTO.getLastName().toUpperCase()), patientRequestDTO.getPhoneNumber(),
+            filterMap.get(Constants.MEDICAL_REVIEW_START_DATE), filterMap.get(Constants.MEDICAL_REVIEW_END_DATE),
+            filterMap.get(Constants.ASSESSMENT_START_DATE), filterMap.get(Constants.ASSESSMENT_END_DATE),
+            (!filterMap.isEmpty() ? patientRequestDTO.getPatientFilter().getIsRedRiskPatient() : null),
+            (!filterMap.isEmpty() && !Objects.isNull(patientRequestDTO.getPatientFilter().getCvdRiskLevel())
+                    ? Constants.CVD_RISK.get(patientRequestDTO.getPatientFilter().getCvdRiskLevel())
+                    : null),
+            (!filterMap.isEmpty() ? patientRequestDTO.getPatientFilter().getScreeningReferral() : null),
+            filterMap.get(Constants.PATIENT_STATUS_NOT_SCREENED), filterMap.get(Constants.PATIENT_STATUS_ENROLLED),
+            filterMap.get(Constants.PATIENT_STATUS_NOT_ENROLLED), patientRequestDTO.getIsLabtestReferred(),
+            patientRequestDTO.getIsMedicationPrescribed(), countryId, patientRequestDTO.getOperatingUnitId(),
+            Constants.BOOLEAN_FALSE,tenantId, pageable);
     }
     
     /**

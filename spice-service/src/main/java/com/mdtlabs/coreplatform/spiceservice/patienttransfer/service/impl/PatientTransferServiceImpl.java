@@ -280,8 +280,8 @@ public class PatientTransferServiceImpl implements PatientTransferService {
         Map<String, Object> data = new HashMap<>();
         Map<String, Object> pregnancyData = new HashMap<>();
         data.put(Constants.ID, patientTransfer.getPatientTracker().getId());
-        data.put(Constants.PARAM_FIRST_NAME, patientTransfer.getPatientTracker().getFirstName());
-        data.put(Constants.PARAM_LAST_NAME, patientTransfer.getPatientTracker().getLastName());
+        data.put(Constants.PARAM_FIRST_NAME, patientTransfer.getPatientTracker().getFirstName().toUpperCase());
+        data.put(Constants.PARAM_LAST_NAME, patientTransfer.getPatientTracker().getLastName().toUpperCase());
         data.put(Constants.GENDER, patientTransfer.getPatientTracker().getGender());
         data.put(Constants.AGE, patientTransfer.getPatientTracker().getAge());
         data.put(Constants.PARAM_PHONE_NUMBER, patientTransfer.getPatientTracker().getPhoneNumber());

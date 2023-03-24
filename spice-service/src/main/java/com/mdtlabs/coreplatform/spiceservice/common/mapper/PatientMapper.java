@@ -38,9 +38,10 @@ public class PatientMapper {
         Patient patient = new Patient();
         if (!Objects.isNull(bioData)) {
             patient.setNationalId(bioData.getNationalId());
-            patient.setFirstName(bioData.getFirstName());
-            patient.setMiddleName(bioData.getMiddleName());
-            patient.setLastName(bioData.getLastName());
+            patient.setFirstName(bioData.getFirstName().toUpperCase());
+            patient.setMiddleName(null == bioData.getMiddleName() ?
+            		bioData.getMiddleName() : bioData.getMiddleName().toUpperCase());
+            patient.setLastName(bioData.getLastName().toUpperCase());
             patient.setGender(data.getGender());
             patient.setPhoneNumber(bioData.getPhoneNumber());
             patient.setPhoneNumberCategory(bioData.getPhoneNumberCategory());
@@ -98,8 +99,8 @@ public class PatientMapper {
     public PatientTracker setPatientTracker(Patient enrolledPatient, EnrollmentRequestDTO requestData,
         PatientTracker patientTracker, Site site) {
         patientTracker.setNationalId(enrolledPatient.getNationalId());
-        patientTracker.setFirstName(enrolledPatient.getFirstName());
-        patientTracker.setLastName(enrolledPatient.getLastName());
+        patientTracker.setFirstName(enrolledPatient.getFirstName().toUpperCase());
+        patientTracker.setLastName(enrolledPatient.getLastName().toUpperCase());
         patientTracker.setAge(enrolledPatient.getAge());
         patientTracker.setGender(enrolledPatient.getGender());
         patientTracker.setIsRegularSmoker(enrolledPatient.getIsRegularSmoker());
@@ -164,12 +165,13 @@ public class PatientMapper {
      */
     public PatientDetailDTO setPatientDetailDto(Patient patient, Long virtualId) {
         PatientDetailDTO patientDetailDto = new PatientDetailDTO();
-        patientDetailDto.setFirstName(patient.getFirstName());
-        patientDetailDto.setMiddleName(patient.getMiddleName());
+        patientDetailDto.setFirstName(patient.getFirstName().toUpperCase());
+        patientDetailDto.setMiddleName(null == patient.getMiddleName() ?
+        		patient.getMiddleName() : patient.getMiddleName().toUpperCase());
         patientDetailDto.setId(patient.getId());
         patientDetailDto.setGender(patient.getGender());
         patientDetailDto.setAge(patient.getAge());
-        patientDetailDto.setLastName(patient.getLastName());
+        patientDetailDto.setLastName(patient.getLastName().toUpperCase());
         patientDetailDto.setNationalId(patient.getNationalId());
         patientDetailDto.setEnrollmentDate(patient.getCreatedAt());
         patientDetailDto.setProgramId(patient.getProgramId());

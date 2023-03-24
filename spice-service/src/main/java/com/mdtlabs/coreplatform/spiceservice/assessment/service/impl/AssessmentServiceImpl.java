@@ -248,11 +248,11 @@ public class AssessmentServiceImpl implements AssessmentService {
             String riskLevel, String riskMessage) {
         Logger.logInfo("In AssessmentServiceImpl, construct patient details");
         PatientDetailDTO patientDetails = new PatientDetailDTO();
-        patientDetails.setFirstName(patientTracker.getFirstName());
+        patientDetails.setFirstName(patientTracker.getFirstName().toUpperCase());
         patientDetails.setId(patientTracker.getId());
         patientDetails.setGender(patientTracker.getGender());
         patientDetails.setAge(patientTracker.getAge());
-        patientDetails.setLastName(patientTracker.getLastName());
+        patientDetails.setLastName(patientTracker.getLastName().toUpperCase());
         patientDetails.setNationalId(patientTracker.getNationalId());
         patientDetails.setPatientStatus(patientTracker.getPatientStatus());
         patientDetails.setProgramId(patientTracker.getProgramId());

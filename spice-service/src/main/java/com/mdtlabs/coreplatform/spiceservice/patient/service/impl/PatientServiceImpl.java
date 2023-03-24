@@ -30,6 +30,7 @@ import com.mdtlabs.coreplatform.common.contexts.UserSelectedTenantContextHolder;
 import com.mdtlabs.coreplatform.common.exception.DataConflictException;
 import com.mdtlabs.coreplatform.common.exception.DataNotAcceptableException;
 import com.mdtlabs.coreplatform.common.exception.DataNotFoundException;
+import com.mdtlabs.coreplatform.common.exception.Validation;
 import com.mdtlabs.coreplatform.common.logger.Logger;
 import com.mdtlabs.coreplatform.common.model.dto.SmsDTO;
 import com.mdtlabs.coreplatform.common.model.dto.spice.BpLogDTO;
@@ -265,7 +266,8 @@ public class PatientServiceImpl extends GenericServiceImpl<Patient> implements P
         Logger.logDebug(("Creating patient details. National Id: ").concat(data.getBioData().getNationalId()));
         PatientTracker existingPatientTracker = (!Objects.isNull(data.getPatientTrackId()))
             ? patientTrackerService.getPatientTrackerById(data.getPatientTrackId())
-            : patientTrackerService.findByNationalIdIgnoreCaseAndCountryIdAndIsDeleted(data.getBioData().getNationalId(), data.getBioData().getCountry(), Constants.BOOLEAN_FALSE);
+            : patientTrackerService.findByNationalIdIgnoreCaseAndCountryIdAndIsDeleted(
+            		data.getBioData().getNationalId().toUpperCase(), data.getBioData().getCountry(), Constants.BOOLEAN_FALSE);
         if (!Objects.isNull(existingPatientTracker)
             && existingPatientTracker.getPatientStatus().equals(Constants.ENROLLED)) {
             Logger.logError("Patient already Enrolled.");
@@ -274,8 +276,9 @@ public class PatientServiceImpl extends GenericServiceImpl<Patient> implements P
         EnrollmentResponseDTO response = new EnrollmentResponseDTO();
         Patient patient = patientMapper.setPatient(data.getBioData(), data);
         // operating unit id and account id for patient tracker
+        Long virtualId = updateVirtualId(patient);
+        patient.setVirtualId(virtualId);
         Patient enrolledPatient = patientRepository.save(patient);
-        Long virtualId = updateVirtualId(enrolledPatient);
         Site site = adminApiInterface.getSiteById(CommonUtil.getAuthToken(),
             UserSelectedTenantContextHolder.get(), enrolledPatient.getSiteId()).getBody();
         if (Objects.isNull(site)) {
@@ -313,13 +316,11 @@ public class PatientServiceImpl extends GenericServiceImpl<Patient> implements P
         if (Objects.isNull(organization)) {
             throw new DataNotFoundException();
         }
-        SqlParameterSource in = new MapSqlParameterSource().addValue(Constants.INPUT_ID, enrolledPatient.getId())
-            .addValue(Constants.INPUT_TENANT_ID, organization.getId());
+        SqlParameterSource in = new MapSqlParameterSource().addValue(Constants.INPUT_TENANT_ID, organization.getId());
         Long virtualId = jdbcCall.executeFunction(Long.class, in);
         Logger.logInfo("Virtual Id generated for the patient id " + enrolledPatient.getId() + " is " + virtualId);
         if (Constants.MINUS_ONE == virtualId) {
-            enrolledPatient.setDeleted(Constants.BOOLEAN_TRUE);
-            patientRepository.save(enrolledPatient);
+        	throw new Validation(1205);
         }
         return virtualId;
     }
@@ -519,7 +520,8 @@ public class PatientServiceImpl extends GenericServiceImpl<Patient> implements P
         for (SMSTemplateValues smsTemplateValue : smsTemplateValues) {
             if (FieldConstants.NAME.equals(smsTemplateValue.getKey())) {
                 data.put(FieldConstants.NAME,
-                    enrolledPatient.getFirstName().concat(Constants.SPACE).concat(enrolledPatient.getLastName()));
+                    enrolledPatient.getFirstName().toUpperCase().concat(Constants.SPACE).concat(
+                    		enrolledPatient.getLastName().toUpperCase()));
             }
             if (FieldConstants.COUNTRY.equals(smsTemplateValue.getKey())) {
                 data.put(FieldConstants.COUNTRY, country.getName());
@@ -898,9 +900,11 @@ public class PatientServiceImpl extends GenericServiceImpl<Patient> implements P
             throw new DataNotFoundException(1201);
         }
         patientTracker.setFirstName(
-            !Objects.isNull(patient.getFirstName()) ? patient.getFirstName() : patientTracker.getFirstName());
+            !Objects.isNull(patient.getFirstName()) ? patient.getFirstName().toUpperCase() : 
+            	patientTracker.getFirstName());
         patientTracker
-            .setLastName(!Objects.isNull(patient.getLastName()) ? patient.getLastName() : patientTracker.getLastName());
+            .setLastName(!Objects.isNull(patient.getLastName()) ? patient.getLastName().toUpperCase() : 
+            	patientTracker.getLastName());
         patientTracker
             .setGender(!Objects.isNull(patient.getGender()) ? patient.getGender() : patientTracker.getGender());
         patientTracker.setPhoneNumber(

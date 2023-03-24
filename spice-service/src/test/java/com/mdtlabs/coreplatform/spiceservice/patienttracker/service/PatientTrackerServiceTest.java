@@ -181,9 +181,9 @@ class PatientTrackerServiceTest {
         // given
         PatientTracker patientTracker = TestDataProvider.getPatientTracker();
 
-        // when
-        when(patientTrackerRepository.findByNationalIdIgnoreCaseAndCountryIdAndIsDeleted("testNationalId", 1l,
-                Boolean.FALSE)).thenReturn(patientTracker);
+        //when
+        when(patientTrackerRepository.findByNationalIdAndCountryIdAndIsDeleted("testNationalId".toUpperCase(),
+                1l, Boolean.FALSE)).thenReturn(patientTracker);
 
         // then
         PatientTracker patientTrackerResponse = patientTrackerService

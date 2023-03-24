@@ -537,15 +537,15 @@ public class ScreeningLogServiceImpl implements ScreeningLogService {
         JSONObject bioDataOld = screeningLogDto.getBio_data();
         bioData.setNationalId(bioDataOld.get(Constants.NATIONAL_ID).toString());
         bioData.setPhoneNumberCategory(bioDataOld.get(Constants.PHONE_NUMBER_CATEGORY).toString());
-        bioData.setLastName(bioDataOld.get(Constants.LAST_NAME).toString());
+        bioData.setLastName(bioDataOld.get(Constants.LAST_NAME).toString().toUpperCase());
         bioData.setPhoneNumber(bioDataOld.get(Constants.PHONE_NUMBER).toString());
         if (null != bioDataOld.get(Constants.MIDDLE_NAME)) {
             bioData.setMiddleName(bioDataOld.get(Constants.MIDDLE_NAME).toString());
         }
         if (null != bioDataOld.get(Constants.LANDMARK)) {
-            bioData.setLandmark(bioDataOld.get(Constants.LANDMARK).toString());
+            bioData.setLandmark(bioDataOld.get(Constants.LANDMARK).toString().toUpperCase());
         }
-        bioData.setFirstName(bioDataOld.get(Constants.FIRST_NAME).toString());
+        bioData.setFirstName(bioDataOld.get(Constants.FIRST_NAME).toString().toUpperCase());
     }
 
     /**

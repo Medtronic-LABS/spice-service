@@ -68,12 +68,12 @@ public interface PatientTrackerRepository extends JpaRepository<PatientTracker, 
         + " AND (:isMedicationPrescribed IS null OR pTracker.isMedicationPrescribed = :isMedicationPrescribed)"
         + " AND (:patientStatusEnrolled IS null OR pTracker.patientStatus = :patientStatusEnrolled)"
         + " AND (:patientStatusNotEnrolled IS null OR pTracker.patientStatus != :patientStatusNotEnrolled)  AND pTracker.isDeleted = false"
-        + " AND ((:programId IS null AND lower(pTracker.nationalId) = :nationalId)"
+        + " AND ((:programId IS null AND pTracker.nationalId = :nationalId)"
         + " OR (:programId IS NOT null AND (pTracker.programId = :programId OR pTracker.nationalId = :nationalId)))";
     
     public static final String ADVANCE_SEARCH_PATIENTS = FROM_PATIENT_TRACKER
-        + " WHERE (:firstName IS null OR lower(pTracker.firstName) LIKE CONCAT(lower(:firstName), '%'))"
-        + " AND (:lastName IS null OR lower(pTracker.lastName) LIKE CONCAT(lower(:lastName), '%'))"
+        + " WHERE (:firstName IS null OR pTracker.firstName LIKE CONCAT(:firstName, '%'))"
+        + " AND (:lastName IS null OR pTracker.lastName LIKE CONCAT(:lastName, '%'))"
         + " AND (:phoneNumber IS null OR pTracker.phoneNumber = :phoneNumber)"
         + " AND (:nextMedicalReviewStartDate IS null "
         + " OR pTracker.nextMedicalReviewDate >= CAST(:nextMedicalReviewStartDate timestamp))"
@@ -117,7 +117,7 @@ public interface PatientTrackerRepository extends JpaRepository<PatientTracker, 
      * @param nationalId - national id
      * @return PatientTracker Entity
      */
-    public PatientTracker findByNationalIdIgnoreCaseAndCountryIdAndIsDeleted(String nationalId, Long country, boolean isDeleted);
+    public PatientTracker findByNationalIdAndCountryIdAndIsDeleted(String nationalId, Long country, boolean isDeleted);
     
     /**
      * <p>

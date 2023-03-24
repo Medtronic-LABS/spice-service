@@ -73,11 +73,11 @@ public class ScreeningMapper {
     public ScreeningLog screeningLogMapper(ScreeningLogDTO screeningLogDto, ScreeningLog screeningLog) {
         screeningLog.setNationalId(screeningLogDto.getBioData().getNationalId());
         screeningLog.setPhoneNumber(screeningLogDto.getBioData().getPhoneNumber());
-        screeningLog.setLastName(screeningLogDto.getBioData().getLastName());
+        screeningLog.setLastName(screeningLogDto.getBioData().getLastName().toUpperCase());
         screeningLog.setPhoneNumberCategory(screeningLogDto.getBioData().getPhoneNumberCategory());
-        screeningLog.setMiddleName(screeningLogDto.getBioData().getMiddleName());
-        screeningLog.setMiddleName(screeningLogDto.getBioData().getMiddleName());
-        screeningLog.setFirstName(screeningLogDto.getBioData().getFirstName());
+        screeningLog.setMiddleName(null == screeningLogDto.getBioData().getMiddleName() ?
+        		screeningLogDto.getBioData().getMiddleName() : screeningLogDto.getBioData().getMiddleName().toUpperCase());
+        screeningLog.setFirstName(screeningLogDto.getBioData().getFirstName().toUpperCase());
         screeningLog.setLandmark(screeningLogDto.getBioData().getLandmark());
         screeningLog.setPreferredName(screeningLogDto.getBioData().getPreferredName());
         screeningLog.setIdType(screeningLogDto.getBioData().getIdType());
@@ -96,8 +96,8 @@ public class ScreeningMapper {
     public PatientTracker mapPatientTracker(PatientTracker patientTracker, ScreeningLogDTO screeningLog,
         Site site) {
         patientTracker.setNationalId(screeningLog.getBioData().getNationalId());
-        patientTracker.setFirstName(screeningLog.getBioData().getFirstName());
-        patientTracker.setLastName(screeningLog.getBioData().getLastName());
+        patientTracker.setFirstName(screeningLog.getBioData().getFirstName().toUpperCase());
+        patientTracker.setLastName(screeningLog.getBioData().getLastName().toUpperCase());
         patientTracker.setDateOfBirth(screeningLog.getDateOfBirth());
         patientTracker.setPhoneNumber(screeningLog.getBioData().getPhoneNumber());
         patientTracker.setPatientStatus(Constants.SCREENED);
