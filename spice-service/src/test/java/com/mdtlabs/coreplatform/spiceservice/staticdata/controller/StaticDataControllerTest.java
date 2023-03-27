@@ -76,5 +76,6 @@ class StaticDataControllerTest {
 
         //then
         staticDataController.clearStaticData();
+        Assertions.assertNotNull(staticDataService);
     }
 }

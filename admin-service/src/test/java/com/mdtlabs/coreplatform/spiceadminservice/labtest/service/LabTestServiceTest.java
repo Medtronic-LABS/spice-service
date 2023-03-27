@@ -61,7 +61,7 @@ import com.mdtlabs.coreplatform.spiceadminservice.util.TestDataProvider;
  */
 @ExtendWith(MockitoExtension.class)
 @MockitoSettings(strictness = Strictness.LENIENT)
-public class LabTestServiceTest {
+class LabTestServiceTest {
 
     @InjectMocks
     LabTestServiceImpl labTestService;
@@ -76,7 +76,7 @@ public class LabTestServiceTest {
     ModelMapper modelMapper;
 
     @Test
-    public void testAddLabTest() {
+    void testAddLabTest() {
         //given
         LabTest labTest = TestDataProvider.getLabTest();
         labTest.setTenantId(TestConstants.ONE);
@@ -99,7 +99,7 @@ public class LabTestServiceTest {
 
     @ParameterizedTest
     @ValueSource(booleans = {true, false})
-    public void testGetAllLabTests(boolean isPaginated) {
+    void testGetAllLabTests(boolean isPaginated) {
         //given
         ModelMapper mapper = new ModelMapper();
         RequestDTO requestDTOEmptyList = TestDataProvider.getRequestDtoForPagination("a",
@@ -141,7 +141,7 @@ public class LabTestServiceTest {
     }
 
     @Test
-    public void testSearchLabTests() {
+    void testSearchLabTests() {
         //given
         RequestDTO requestDTO = TestDataProvider.getRequestDto(true, TestConstants.ONE);
         requestDTO.setSearchTerm(TestConstants.LAB_TEST_NAME);
@@ -163,7 +163,7 @@ public class LabTestServiceTest {
     }
 
     @Test
-    public void testRemoveLabTest() {
+    void testRemoveLabTest() {
         //given
         RequestDTO requestDTO = TestDataProvider.getRequestDto(true, TestConstants.ONE);
         requestDTO.setId(TestConstants.ONE);
@@ -181,7 +181,7 @@ public class LabTestServiceTest {
     }
 
     @Test
-    public void testUpdateLabTest() {
+    void testUpdateLabTest() {
         //given
         LabTest labTest = TestDataProvider.getLabTest();
         labTest.setId(TestConstants.ONE);
@@ -207,7 +207,7 @@ public class LabTestServiceTest {
     }
 
     @Test
-    public void testGetLabTestById() {
+    void testGetLabTestById() {
         //given
         RequestDTO requestDTO = TestDataProvider.getRequestDto(Boolean.TRUE, TestConstants.ONE);
         LabTest labTest = TestDataProvider.getLabTest();
@@ -229,7 +229,7 @@ public class LabTestServiceTest {
     }
 
     @Test
-    public void testValidateLabTest() {
+    void testValidateLabTest() {
         //given
         LabTest labTest = TestDataProvider.getLabTest();
 
@@ -244,7 +244,7 @@ public class LabTestServiceTest {
     }
 
     @Test
-    public void testGetLabTestResultsById() {
+    void testGetLabTestResultsById() {
         //given
         ModelMapper mapper = new ModelMapper();
         Set<LabTestResult> labTestResults = TestDataProvider.getLabTestResults();
@@ -280,7 +280,7 @@ public class LabTestServiceTest {
     }
 
     @Test
-    public void testGetLabTestsByName() {
+    void testGetLabTestsByName() {
         //given
         LabTest labTest = TestDataProvider.getLabTest();
 
@@ -295,7 +295,7 @@ public class LabTestServiceTest {
     }
 
     @Test
-    public void testValidateLabTestResults() {
+    void testValidateLabTestResults() {
         //given
         LabTest labTest = TestDataProvider.getLabTest();
         LabTest emptyLabTestResults = TestDataProvider.getLabTest();
@@ -325,7 +325,7 @@ public class LabTestServiceTest {
     }
 
     @Test
-    public void testGetLabTestsById() {
+    void testGetLabTestsById() {
         //given
         Set<Long> labTestIds = Set.of(TestConstants.ONE, TestConstants.TWO);
         Set<Long> labTestIdsNull = Set.of(Constants.THREE, TestConstants.TWO);
@@ -348,7 +348,7 @@ public class LabTestServiceTest {
     @ParameterizedTest
     @NullSource
     @ValueSource(strings = Constants.EMPTY)
-    public void checkNull(String searchTerm) {
+    void checkNull(String searchTerm) {
         //given
         RequestDTO requestDTO = TestDataProvider.getRequestDto(Boolean.TRUE, TestConstants.ONE);
         requestDTO.setSearchTerm(searchTerm);
@@ -393,7 +393,7 @@ public class LabTestServiceTest {
     }
 
     @Test
-    public void throwDataNotFoundException() {
+    void throwDataNotFoundException() {
         //given
         RequestDTO requestDTO = TestDataProvider.getRequestDto(true, TestConstants.ONE);
         requestDTO.setId(TestConstants.ONE);
@@ -414,7 +414,7 @@ public class LabTestServiceTest {
 
     @ParameterizedTest
     @ValueSource(longs = {1, 3})
-    public void throwDataConflictException(Long id) {
+    void throwDataConflictException(Long id) {
         //given
         LabTest labTest = TestDataProvider.getLabTest();
         labTest.setId(id);

@@ -34,7 +34,7 @@ import com.mdtlabs.coreplatform.spiceadminservice.util.TestDataProvider;
  *
  */
 @ExtendWith(MockitoExtension.class)
-public class AccountCustomizationControllerTest {
+class AccountCustomizationControllerTest {
 
     @InjectMocks
     private AccountCustomizationController accountCustomizationController;
@@ -46,7 +46,7 @@ public class AccountCustomizationControllerTest {
     private ModelMapper modelMapper;
 
     @Test
-    public void testAddCustomization() {
+    void testAddCustomization() {
         //given
         AccountCustomization accountCustomization = TestDataProvider.getAccountCustomization();
         AccountCustomizationDTO accountCustomizationDto = TestDataProvider.getAccountCustomizationDto();
@@ -64,7 +64,7 @@ public class AccountCustomizationControllerTest {
     }
 
     @Test
-    public void testGetCustomization() {
+    void testGetCustomization() {
         //given
         AccountCustomization accountCustomization = TestDataProvider.getAccountCustomization();
         CustomizationRequestDTO customizationRequestDTO = TestDataProvider.getCustomizationRequestDTO();
@@ -80,7 +80,7 @@ public class AccountCustomizationControllerTest {
     }
 
     @Test
-    public void testUpdateCustomization() {
+    void testUpdateCustomization() {
         //given
         AccountCustomization accountCustomization = TestDataProvider.getAccountCustomization();
         AccountCustomizationDTO accountCustomizationDto = TestDataProvider.getAccountCustomizationDto();
@@ -97,7 +97,7 @@ public class AccountCustomizationControllerTest {
     }
 
     @Test
-    public void testRemoveCustomization() {
+    void testRemoveCustomization() {
         //given
         CommonRequestDTO requestData = TestDataProvider.getCommonRequestDTO(138l, 208l);
         //when
@@ -111,7 +111,7 @@ public class AccountCustomizationControllerTest {
     }
 
     @Test
-    public void testGetAccountCustomizations() {
+    void testGetAccountCustomizations() {
         //given
         List<AccountCustomization> accountCustomizations = List.of(TestDataProvider.getAccountCustomization());
         Map<String, Object> requestData = Map.of(Constants.COUNTRY_ID, Constants.ONE, TestConstants.SCREEN_TYPES,

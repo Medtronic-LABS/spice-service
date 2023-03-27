@@ -294,7 +294,18 @@ public class PatientTrackerServiceImpl implements PatientTrackerService {
                 map.put(Constants.ASSESSMENT_END_DATE, dateMap.get(Constants.TOMORROW_END_DATE));
             }
         }
+        constructMedicationAndLabTestDateFilter(patientFilterDTO, map, dateMap);
+        return map;
+    }
 
+    /**
+     *  Construct date filter for medication and lab test.
+     *
+     * @param patientFilterDTO Request data for filter.
+     * @param map Constructed map filter for medication and lab test.
+     * @param dateMap Start and end dates for the date filter.
+     */
+    private void constructMedicationAndLabTestDateFilter(PatientFilterDTO patientFilterDTO, Map<String, String> map, Map<String, String> dateMap) {
         if (!Objects.isNull(patientFilterDTO.getMedicationPrescribedDate())) {
             if (patientFilterDTO.getMedicationPrescribedDate().equalsIgnoreCase(Constants.YESTERDAY)) {
                 map.put(Constants.MEDICATION_PRESCRIBED_START_DATE, dateMap.get(Constants.YESTERDAY_START_DATE));
@@ -314,10 +325,7 @@ public class PatientTrackerServiceImpl implements PatientTrackerService {
                 map.put(Constants.LABTEST_REFERRED_END_DATE, dateMap.get(Constants.TODAY_END_DATE));
             }
         }
-
-        return map;
     }
-
     /**
      * <p>
      * Get today and tomorrow date in UTC time zone.

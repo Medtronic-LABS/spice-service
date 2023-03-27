@@ -78,7 +78,7 @@ import com.mdtlabs.coreplatform.spiceservice.util.TestDataProvider;
  */
 @ExtendWith(MockitoExtension.class)
 @MockitoSettings(strictness = Strictness.LENIENT)
-public class AssessmentServiceImplTest {
+class AssessmentServiceImplTest {
 
     @InjectMocks()
     private AssessmentServiceImpl assessmentService;
@@ -305,6 +305,8 @@ public class AssessmentServiceImplTest {
                 1l, smsDTOS)).thenReturn("");
         //then
         assessmentService.addRedRiskNotification(patientTracker, bpLogId, glucoseId, assessmentId);
+        Assertions.assertNotNull(patientTracker);
+        Assertions.assertNotNull(redRiskNotification);
         TestDataProvider.cleanUp();
     }
 

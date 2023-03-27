@@ -51,7 +51,7 @@ import com.mdtlabs.coreplatform.common.model.dto.spice.FrequencyDTO;
  */
 @ExtendWith(MockitoExtension.class)
 @MockitoSettings(strictness = Strictness.LENIENT)
-public class PatientTreatmentPlanServiceImplTest {
+class PatientTreatmentPlanServiceImplTest {
 
     @InjectMocks
     private PatientTreatmentPlanServiceImpl treatmentPlanService;

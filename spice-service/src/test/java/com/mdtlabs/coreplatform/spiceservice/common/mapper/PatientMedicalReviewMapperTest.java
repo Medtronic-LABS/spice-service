@@ -20,7 +20,7 @@ import com.mdtlabs.coreplatform.spiceservice.util.TestDataProvider;
  * @author Jaganathan created on Mar 2, 2023
  */
 @ExtendWith(MockitoExtension.class)
-public class PatientMedicalReviewMapperTest {
+class PatientMedicalReviewMapperTest {
 
     @InjectMocks
     private PatientMedicalReviewMapper medicalReviewMapper;

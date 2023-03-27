@@ -52,7 +52,7 @@ import com.mdtlabs.coreplatform.spiceadminservice.util.TestDataProvider;
  */
 @ExtendWith(MockitoExtension.class)
 @MockitoSettings(strictness = Strictness.LENIENT)
-public class AccountWorkflowServiceTest {
+class AccountWorkflowServiceTest {
 
     @InjectMocks
     AccountWorkflowServiceImpl accountWorkflowService;
@@ -64,7 +64,7 @@ public class AccountWorkflowServiceTest {
     DataRepository dataRepository;
 
     @Test
-    public void testCreateAccountWorkflow() {
+    void testCreateAccountWorkflow() {
         AccountWorkflow accountWorkflow = TestDataProvider.getAccountWorkflow();
         accountWorkflow.setViewScreens(List.of(Constants.SCREENING));
         accountWorkflow.setCountryId(TestConstants.ONE);
@@ -77,7 +77,7 @@ public class AccountWorkflowServiceTest {
     }
     
     @Test
-    public void testGetAccountsInvalidSearch() {
+    void testGetAccountsInvalidSearch() {
         //given
         SearchRequestDTO searchRequestDTO = TestDataProvider.getSearchRequestDto("a)", Constants.ZERO,
                 TestConstants.TEN);
@@ -99,7 +99,7 @@ public class AccountWorkflowServiceTest {
 
 
     @Test
-    public void testUpdateAccountWorkflow() {
+    void testUpdateAccountWorkflow() {
         //given
         AccountWorkflow accountWorkflow = TestDataProvider.getAccountWorkflow();
         accountWorkflow.setId(TestConstants.ONE);
@@ -114,7 +114,7 @@ public class AccountWorkflowServiceTest {
     }
 
     @Test
-    public void testRemoveAccountWorkflowById() {
+    void testRemoveAccountWorkflowById() {
         //given
         long id = TestConstants.ONE;
         AccountWorkflow accountWorkflow = TestDataProvider.getAccountWorkflow();
@@ -131,7 +131,7 @@ public class AccountWorkflowServiceTest {
     }
 
     @Test
-    public void testGetAllAccountWorkFlows() {
+    void testGetAllAccountWorkFlows() {
         //given
         List<AccountWorkflow> accountWorkflows = TestDataProvider.getAccountWorkFlows();
 
@@ -147,7 +147,7 @@ public class AccountWorkflowServiceTest {
     }
 
     @Test
-    public void testGetAccountWorkFlowsByIds() {
+    void testGetAccountWorkFlowsByIds() {
         //given
         List<AccountWorkflow> accountWorkflows = TestDataProvider.getAccountWorkFlows();
         List<Long> workflowIds = List.of(TestConstants.ONE, TestConstants.TWO);
@@ -164,7 +164,7 @@ public class AccountWorkflowServiceTest {
     }
 
     @Test
-    public void testGetAccountWorkFlowByRefId() {
+    void testGetAccountWorkFlowByRefId() {
         //given
         AccountWorkflow accountWorkflow = TestDataProvider.getAccountWorkflow();
 
@@ -182,7 +182,7 @@ public class AccountWorkflowServiceTest {
     @ParameterizedTest
     @NullSource
     @ValueSource(longs = {0})
-    public void throwDataNotAcceptableException(Long countryId) {
+    void throwDataNotAcceptableException(Long countryId) {
         //given
         SearchRequestDTO searchRequestDTO = TestDataProvider.getSearchRequestDto("", 0, 10);
         searchRequestDTO.setCountryId(countryId);
@@ -194,7 +194,7 @@ public class AccountWorkflowServiceTest {
     }
 
     @Test
-    public void checkNull() {
+    void checkNull() {
         //given
         AccountWorkflow accountWorkflow = TestDataProvider.getAccountWorkflow();
         accountWorkflow.setViewScreens(List.of(""));
@@ -213,7 +213,7 @@ public class AccountWorkflowServiceTest {
     }
 
     @Test
-    public void throwDataConflictException() {
+    void throwDataConflictException() {
         //given
         AccountWorkflow accountWorkflow = TestDataProvider.getAccountWorkflow();
         accountWorkflow.setCountryId(TestConstants.ONE);
@@ -227,7 +227,7 @@ public class AccountWorkflowServiceTest {
     }
 
     @Test
-    public void throwDataNotFoundException() {
+    void throwDataNotFoundException() {
         //given
         AccountWorkflow accountWorkflow = TestDataProvider.getAccountWorkflow();
         accountWorkflow.setId(TestConstants.ONE);

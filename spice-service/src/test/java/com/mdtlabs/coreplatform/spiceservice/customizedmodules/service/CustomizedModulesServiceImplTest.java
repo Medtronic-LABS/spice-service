@@ -32,7 +32,7 @@ import com.mdtlabs.coreplatform.spiceservice.util.TestDataProvider;
  * @author Jaganathan created on Mar 3, 2023
  */
 @ExtendWith(MockitoExtension.class)
-public class CustomizedModulesServiceImplTest {
+class CustomizedModulesServiceImplTest {
 
     @InjectMocks
     private CustomizedModulesServiceImpl customizedModulesService;

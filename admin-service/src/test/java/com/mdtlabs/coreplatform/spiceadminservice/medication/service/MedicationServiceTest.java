@@ -57,7 +57,7 @@ import com.mdtlabs.coreplatform.spiceadminservice.util.TestDataProvider;
  */
 @ExtendWith(MockitoExtension.class)
 @MockitoSettings(strictness = Strictness.LENIENT)
-public class MedicationServiceTest {
+class MedicationServiceTest {
 
     @InjectMocks
     MedicationServiceImpl medicationService;
@@ -69,7 +69,7 @@ public class MedicationServiceTest {
     ModelMapper modelMapper;
 
     @Test
-    public void testAddMedication() {
+    void testAddMedication() {
         //given
         List<Medication> medications = TestDataProvider.getMedications();
         Set<Medication> medicationSet = new HashSet<>(medications);
@@ -86,7 +86,7 @@ public class MedicationServiceTest {
     }
 
     @Test
-    public void testUpdateMedication() {
+    void testUpdateMedication() {
         //given
         Medication medication = TestDataProvider.getMedication();
 
@@ -109,7 +109,7 @@ public class MedicationServiceTest {
     }
 
     @Test
-    public void testValidateMedication() {
+    void testValidateMedication() {
         //given
         Medication medication = TestDataProvider.getMedication();
 
@@ -125,7 +125,7 @@ public class MedicationServiceTest {
     }
 
     @Test
-    public void testGetMedicationById() {
+    void testGetMedicationById() {
         //given
         RequestDTO requestDTO = TestDataProvider.getRequestDto(Boolean.TRUE, TestConstants.ONE);
         Medication medication = TestDataProvider.getMedication();
@@ -142,7 +142,7 @@ public class MedicationServiceTest {
     }
 
     @Test
-    public void testGetAllMedications() {
+    void testGetAllMedications() {
         //given
         RequestDTO requestDTO = TestDataProvider.getRequestDtoForPagination(TestConstants.MEDICATION_NAME, Constants.ZERO, TestConstants.TEN);
         requestDTO.setCountryId(TestConstants.ONE);
@@ -169,7 +169,7 @@ public class MedicationServiceTest {
     }
 
     @Test
-    public void getAllMedicationsInvalidSearch() {
+    void getAllMedicationsInvalidSearch() {
         //given
         RequestDTO requestDTO = TestDataProvider.getRequestDtoForPagination(TestConstants.MEDICATION_NAME, Constants.ZERO, TestConstants.TEN);
         requestDTO.setCountryId(TestConstants.ONE);
@@ -190,7 +190,7 @@ public class MedicationServiceTest {
     }
 
     @Test
-    public void testDeleteMedicationById() {
+    void testDeleteMedicationById() {
         //given
         RequestDTO requestDTO = TestDataProvider.getRequestDto(Boolean.TRUE, TestConstants.ONE);
         requestDTO.setId(TestConstants.ONE);
@@ -209,7 +209,7 @@ public class MedicationServiceTest {
     }
 
     @Test
-    public void testSearchMedications() {
+    void testSearchMedications() {
         //given
         RequestDTO requestDTO = TestDataProvider.getRequestDtoForPagination(TestConstants.MEDICATION_NAME, Constants.ZERO, TestConstants.TEN);
         List<Medication> medications = TestDataProvider.getMedications();
@@ -230,7 +230,7 @@ public class MedicationServiceTest {
     }
 
     @Test
-    public void testGetOtherMedication() {
+    void testGetOtherMedication() {
         //given
         Medication medication = TestDataProvider.getMedication();
 
@@ -246,7 +246,7 @@ public class MedicationServiceTest {
     }
 
     @Test
-    public void throwDataNotFoundException() {
+    void throwDataNotFoundException() {
         //given
         Medication medication = TestDataProvider.getMedication();
         RequestDTO requestDTO = TestDataProvider.getRequestDto(Boolean.TRUE, TestConstants.ONE);
@@ -266,7 +266,7 @@ public class MedicationServiceTest {
     }
 
     @Test
-    public void throwDataConflictException() {
+    void throwDataConflictException() {
         //given
         Medication medication = TestDataProvider.getMedication();
         Medication existingMedication = TestDataProvider.getMedication();
@@ -282,7 +282,7 @@ public class MedicationServiceTest {
     }
 
     @Test
-    public void throwDataNotAcceptableException() {
+    void throwDataNotAcceptableException() {
         //given
         Medication medicationValidation = new Medication();
         RequestDTO requestDTO = TestDataProvider.getRequestDtoForPagination(null, Constants.ZERO, TestConstants.TEN);

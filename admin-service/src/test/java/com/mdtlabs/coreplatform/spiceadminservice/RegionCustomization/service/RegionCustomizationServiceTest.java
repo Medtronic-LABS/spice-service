@@ -40,7 +40,7 @@ import com.mdtlabs.coreplatform.spiceadminservice.util.TestDataProvider;
  *
  */
 @ExtendWith(MockitoExtension.class)
-public class RegionCustomizationServiceTest {
+class RegionCustomizationServiceTest {
 
     @InjectMocks
     private RegionCustomizationServiceImpl regionCustomizationService;
@@ -52,7 +52,7 @@ public class RegionCustomizationServiceTest {
     private ModelMapper modelMapper;
 
     @Test
-    public void testCreateCustomization() {
+    void testCreateCustomization() {
         //given
         RegionCustomization regionCustomization = TestDataProvider.getRegionCustomization();
 
@@ -69,7 +69,7 @@ public class RegionCustomizationServiceTest {
     }
     
     @Test
-    public void testGetCustomization() {
+    void testGetCustomization() {
         //given
         CustomizationRequestDTO customizationRequestDto = TestDataProvider.getCustomizationRequestDTO();
         customizationRequestDto.setCategory(TestConstants.CATEGORY);
@@ -93,7 +93,7 @@ public class RegionCustomizationServiceTest {
     }
 
     @Test
-    public void testUpdateCustomization() {
+    void testUpdateCustomization() {
         //given
         RegionCustomization regionCustomization = TestDataProvider.getRegionCustomization();
         regionCustomization.setId(TestConstants.ONE);
@@ -117,7 +117,7 @@ public class RegionCustomizationServiceTest {
     }
 
     @Test
-    public void testGetRegionCustomizations() {
+    void testGetRegionCustomizations() {
         //given
         UserDTO userDto = TestDataProvider.getUserDTO();
         Country country = TestDataProvider.getCountry();
@@ -145,7 +145,7 @@ public class RegionCustomizationServiceTest {
     }
 
     @Test
-    public void throwDataNotFoundException() {
+    void throwDataNotFoundException() {
         //given
         CustomizationRequestDTO customizationRequestDto = TestDataProvider.getCustomizationRequestDTO();
         CustomizationRequestDTO secondCustomizationRequestDto = TestDataProvider.getCustomizationRequestDTO();

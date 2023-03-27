@@ -28,7 +28,7 @@ import com.mdtlabs.coreplatform.spiceservice.util.TestDataProvider;
  * @author Nandhakumar Karthikeyan created on Feb 9, 2023
  */
 @ExtendWith(MockitoExtension.class)
-public class SymptomServiceImplTest {
+class SymptomServiceImplTest {
 
     @InjectMocks
     SymptomServiceImpl symptomServiceImpl;
@@ -71,7 +71,7 @@ public class SymptomServiceImplTest {
 
     @Test
     @DisplayName("getSymptomsByCulture Test")
-    public void getSymptomsByCulture() {
+    void getSymptomsByCulture() {
         //given
         Constants.SYMPTOMS = new ArrayList<Symptom>();
         Symptom symptomOne = TestDataProvider.getSymptomData();
@@ -92,7 +92,7 @@ public class SymptomServiceImplTest {
 
     @Test
     @DisplayName("getSymptomsByCultureEmpty Test")
-    public void getSymptomsByCultureEmptyTest() {
+    void getSymptomsByCultureEmptyTest() {
         //given
         Symptom symptomOne = TestDataProvider.getSymptomData();
         Symptom symptomTwo = TestDataProvider.getSymptomData();

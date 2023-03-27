@@ -6,7 +6,6 @@ import java.util.Date;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
-import java.util.stream.Collectors;
 
 import org.apache.commons.lang3.StringUtils;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -16,7 +15,6 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import com.mdtlabs.coreplatform.common.Constants;
-import com.mdtlabs.coreplatform.common.UnitConstants;
 import com.mdtlabs.coreplatform.common.contexts.UserContextHolder;
 import com.mdtlabs.coreplatform.common.contexts.UserSelectedTenantContextHolder;
 import com.mdtlabs.coreplatform.common.exception.BadRequestException;
@@ -30,7 +28,6 @@ import com.mdtlabs.coreplatform.common.model.entity.spice.PatientAssessment;
 import com.mdtlabs.coreplatform.common.model.entity.spice.PatientSymptom;
 import com.mdtlabs.coreplatform.common.model.entity.spice.PatientTreatmentPlan;
 import com.mdtlabs.coreplatform.common.util.Pagination;
-import com.mdtlabs.coreplatform.common.util.spice.SpiceUtil;
 import com.mdtlabs.coreplatform.spiceservice.assessment.repository.PatientAssessmentRepository;
 import com.mdtlabs.coreplatform.spiceservice.bplog.repository.BpLogRepository;
 import com.mdtlabs.coreplatform.spiceservice.bplog.service.BpLogService;
@@ -74,9 +71,9 @@ public class BpLogServiceImpl implements BpLogService {
     @Transactional
     public BpLog addBpLog(BpLog bpLog, boolean isPatientTrackerUpdate) {
         Logger.logInfo("In BpLogServiceImpl, create new bp log information");
-        bpLog = validationCheck(bpLog);
+        validationCheck(bpLog);
         bpLog.setAssessmentTenantId(UserSelectedTenantContextHolder.get());
-        BpLog bpLogResponce = bpLogRepository.save(bpLog);
+        BpLog bpLogResponse = bpLogRepository.save(bpLog);
         if (isPatientTrackerUpdate) {
             PatientTreatmentPlan patientTreatmentPlan = patientTreatmentPlanService
                     .getPatientTreatmentPlan(bpLog.getPatientTrackId());
@@ -89,7 +86,7 @@ public class BpLogServiceImpl implements BpLogService {
             patientAssessmentRepository.save(new PatientAssessment(bpLog.getId(), null, bpLog.getType(),
                     bpLog.getTenantId(), bpLog.getPatientTrackId()));
         }
-        return bpLogResponce;
+        return bpLogResponse;
     }
 
     /**
@@ -98,7 +95,7 @@ public class BpLogServiceImpl implements BpLogService {
      * @param bpLog - entity
      * @return BpLog - entity
      */
-    private BpLog validationCheck(BpLog bpLog) {
+    private void validationCheck(BpLog bpLog) {
         if (Objects.isNull(bpLog)) {
             throw new BadRequestException(1000);
         }
@@ -112,7 +109,6 @@ public class BpLogServiceImpl implements BpLogService {
         if (Objects.isNull(bpLog.getBpTakenOn())) {
             bpLog.setBpTakenOn(new Date());
         }
-        return bpLog;
     }
 
     /**
@@ -144,8 +140,8 @@ public class BpLogServiceImpl implements BpLogService {
             throw new DataNotFoundException(1252);
         }
         Pageable pagination = Pagination.setPagination(requestData.getSkip(), requestData.getLimit(),
-                Constants.BP_TAKEN_ON, ((!StringUtils.isEmpty(requestData.getSortField())
-                        && Constants.BP_TAKEN_ON.equalsIgnoreCase(requestData.getSortField())) ? false : true));
+                Constants.BP_TAKEN_ON, (!StringUtils.isEmpty(requestData.getSortField())
+                        && Constants.BP_TAKEN_ON.equalsIgnoreCase(requestData.getSortField())));
         Page<BpLog> bplogs = bpLogRepository.findByPatientTrackIdAndIsDeletedFalse(
                 requestData.getPatientTrackId(), pagination);
         // List<BpLog> bpLogsList = bplogs.toList();
@@ -163,14 +159,14 @@ public class BpLogServiceImpl implements BpLogService {
      * Sets patient symptoms list to bp log dto.
      *
      * @param requestData  -request dto
-     * @param bplogs - pageable entity
+     * @param bpLogs - pageable entity
      * @param bpLogsDto - patient bp logs dto
      */
-    private void setSymptomList(RequestDTO requestData, Page<BpLog> bplogs, PatientBpLogsDTO bpLogsDto) {
+    private void setSymptomList(RequestDTO requestData, Page<BpLog> bpLogs, PatientBpLogsDTO bpLogsDto) {
         List<BpLog> bplogList = new ArrayList<>();
-        if (!bplogs.isEmpty()) {
+        if (!bpLogs.isEmpty()) {
             if (requestData.getSkip() == Constants.ZERO && requestData.isLatestRequired()) {
-                BpLog latestBpLog = bplogs.toList().get(0);
+                BpLog latestBpLog = bpLogs.toList().get(0);
                 bpLogsDto.setLatestBpLog(
                     new BpLogDTO(latestBpLog.getId(), latestBpLog.getAvgSystolic(), latestBpLog.getAvgDiastolic(),
                     latestBpLog.getAvgPulse(), latestBpLog.getCreatedAt(), latestBpLog.getBpTakenOn()));
@@ -189,21 +185,20 @@ public class BpLogServiceImpl implements BpLogService {
                     bpLogsDto.getLatestBpLog().setSymptoms(names);
             }
             if (!requestData.isLatestRequired()) {
-                bplogList = bplogs.toList();
+                bplogList = bpLogs.toList();
             } else {
-                bplogList = bplogs.stream().sorted(
+                bplogList = bpLogs.stream().sorted(
                     (bplog1, bplog2) -> bplog1.getBpTakenOn().compareTo(bplog2.getBpTakenOn()))
-                    .collect(Collectors.toList());
+                    .toList();
             }
         }
-        bpLogsDto.setTotal(bplogs.getTotalElements());
+        bpLogsDto.setTotal(bpLogs.getTotalElements());
         setBpLogDto(bplogList, bpLogsDto);
     }
 
     /**
      * Sets bp log dto by sort fields.
      *
-     * @param requestData - request dto
      * @param bplogs - pageable entity
      * @param bpLogsDto - patient bp logs dto
      */

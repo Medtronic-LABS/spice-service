@@ -8,7 +8,6 @@ import java.util.Map;
 import java.util.Objects;
 import java.util.Optional;
 import java.util.Set;
-import java.util.stream.Collectors;
 
 import org.json.JSONArray;
 import org.json.JSONObject;
@@ -167,15 +166,11 @@ public class StaticDataServiceImpl implements StaticDataService {
         Long tenantId = UserSelectedTenantContextHolder.get();
         List<Site> sites = adminApiInterface.getSitesByTenantIds(token, tenantId, UserTenantsContextHolder.get());
         Account account = adminApiInterface.getAccountById(token, tenantId, sites.get(0).getAccountId());
-//        List<Long> customizedWorkflows = account.getCustomizedWorkflows().stream().map(BaseEntity::getId).toList();
         Map<String, Boolean> clinicalWorkflowResponse = new HashMap<>();
         for (AccountWorkflow accountWorkflow : account.getClinicalWorkflows()) {
             clinicalWorkflowResponse.put(accountWorkflow.getWorkflow(), true);
         }
         StaticDataDTO response = new StaticDataDTO();
-        // if (!Objects.isNull(customizedWorkflows) && !customizedWorkflows.isEmpty()) {
-        // 	response.setCustomizedWorkflow(new HashMap<>());
-        // }
         UserDTO userDto = UserContextHolder.getUserDto();
         List<String> userRoles = userDto.getRoles().stream().map(RoleDTO::getName).toList();
         List<AccountWorkflow> workflows = adminApiInterface.getAllAccountWorkFlows(token, tenantId);
@@ -235,7 +230,7 @@ public class StaticDataServiceImpl implements StaticDataService {
 	 * @return List of SiteDTO
 	 */
 	private List<SiteResponseDTO> constructSiteAndUserRole(List<Site> sites, UserDTO userDto, List<String> userRoles) {
-        List<String> roleDisplayNames = userDto.getRoles().stream().map(role -> Constants.ROLES.get(role.getName())).collect(Collectors.toList());
+        List<String> roleDisplayNames = userDto.getRoles().stream().map(role -> Constants.ROLES.get(role.getName())).toList();
         mapper.getConfiguration().setMatchingStrategy(MatchingStrategies.STRICT);
         List<SiteResponseDTO> siteDtoList = mapper.map(sites, new TypeToken<List<SiteResponseDTO>>() {}.getType());
         siteDtoList.stream().forEach(siteDto -> {
@@ -348,17 +343,11 @@ public class StaticDataServiceImpl implements StaticDataService {
                         customizedModules.add(customForm);
                     }
                 }
-                // customizedModules = accountCustomizations.stream()
-                //         .filter(form -> (form.getType().equals(Constants.MODULE)) && customizdWorkflows.contains(form.getClinicalWorkflowId())).toList();
             }
             response.setCustomizedWorkflow(customizedModules);
-            List<String> regionCustomizationTypes = new ArrayList<>(screenTypes);
             List<String> regionConsentFormTypes = screenTypes;
-            Map<String, Object> requestData = Map.of(Constants.REGION_CUSTOMIZATION_TYPES, regionCustomizationTypes,
-                    Constants.REGION_CONSENT_FORM_TYPES, category);
-
             if (!regionConsentFormTypes.isEmpty()) {
-                constructRegionCustomization(token, tenantId, unselectedWorkflowNames, requestData, response, accountConsentForms, cultureId);
+                constructRegionCustomization(token, tenantId, unselectedWorkflowNames, response, accountConsentForms, cultureId);
             }
             return accountCustomizations;
     }
@@ -375,7 +364,7 @@ public class StaticDataServiceImpl implements StaticDataService {
 	 * @param response - static data response
 	 */
 	private void constructRegionCustomization(String token, long tenantId, List<String> unselectedWorkflowNames,
-		Map<String, Object> requestData, StaticDataDTO response, List<AccountCustomization> accountConsentForms, long cultureId) {
+		StaticDataDTO response, List<AccountCustomization> accountConsentForms, long cultureId) {
         List<RegionCustomization> regionCustomizations = adminApiInterface.getRegionCustomizations(token, tenantId, cultureId);
         Map<String, String> accountConsentFormTypes = new HashMap<>();
         if (!accountConsentForms.isEmpty()) {
@@ -389,27 +378,7 @@ public class StaticDataServiceImpl implements StaticDataService {
 		if (!Objects.isNull(regionCustomizations) && !regionCustomizations.isEmpty()) {
 		    for (RegionCustomization customization : regionCustomizations) {
 		        if (customization.getCategory().equals(Constants.INPUT_FORM)) {
-                    if  (!unselectedWorkflowNames.isEmpty()) {
-                        try {
-                            JSONObject json = new JSONObject(customization.getFormInput().toString());
-                            JSONArray formLayoutArray = json.optJSONArray(Constants.FORM_LAYOUT);
-                            JSONArray updatedFormLayoutArray = new JSONArray();
-                            for (int i = 0; i < formLayoutArray.length(); i++) {        // List<Map<String,>>
-    
-                                JSONObject explrObject = formLayoutArray.getJSONObject(i);
-                                if (!(unselectedWorkflowNames.contains(explrObject.optString(Constants.ID, Constants.EMPTY))
-                                    || unselectedWorkflowNames
-                                    .contains(explrObject.optString(Constants.FAMILY, Constants.EMPTY)))) {
-                                    updatedFormLayoutArray.put(explrObject);
-                                }
-                            }
-                            json.put(Constants.FORM_LAYOUT, updatedFormLayoutArray);
-                            customization.setFormInput(json.toString());
-                        } catch (Exception e) {
-                            Logger.logError(" Error while contruct JSON object : " + e.getMessage());
-                            throw new Validation(1001);
-                        }
-                    }
+                    constructInputFormJSON(unselectedWorkflowNames, customization);
 		        } else if (accountConsentFormTypes.keySet().contains(customization.getType()))  {
                     customization.setFormInput(
                             accountConsentFormTypes.get(customization.getType())
@@ -422,6 +391,35 @@ public class StaticDataServiceImpl implements StaticDataService {
         response.setAssessment(assessment);
         response.setScreening(screening);
 	}
+
+    /**
+     * Construct input JSON for the region customization.
+     *
+     * @param unselectedWorkflowNames Unselected workflows.
+     * @param customization Region customizations.
+     */
+    private void constructInputFormJSON(List<String> unselectedWorkflowNames, RegionCustomization customization) {
+        if  (!unselectedWorkflowNames.isEmpty()) {
+            try {
+                JSONObject json = new JSONObject(customization.getFormInput().toString());
+                JSONArray formLayoutArray = json.optJSONArray(Constants.FORM_LAYOUT);
+                JSONArray updatedFormLayoutArray = new JSONArray();
+                for (int i = 0; i < formLayoutArray.length(); i++) {        // List<Map<String,>>
+                    JSONObject explrObject = formLayoutArray.getJSONObject(i);
+                    if (!(unselectedWorkflowNames.contains(explrObject.optString(Constants.ID, Constants.EMPTY))
+                            || unselectedWorkflowNames
+                            .contains(explrObject.optString(Constants.FAMILY, Constants.EMPTY)))) {
+                        updatedFormLayoutArray.put(explrObject);
+                    }
+                }
+                json.put(Constants.FORM_LAYOUT, updatedFormLayoutArray);
+                customization.setFormInput(json.toString());
+            } catch (Exception e) {
+                Logger.logError(" Error while construct JSON object : " + e.getMessage());
+                throw new Validation(1001);
+            }
+        }
+    }
 
     /**
      * <p>
@@ -478,11 +476,10 @@ public class StaticDataServiceImpl implements StaticDataService {
      * @return Collection on mental health meta data.
      */
     public List<Map<String, String>> getMentalHealthStaticData(Long countryId, Long cultureId) {
-        Map<String, Map<Long, String>> cultureValuesMap = new HashMap<>();
         if(Constants.CULTURE_VALUES_MAP.isEmpty()) {
             cultureService.getCultureValues();
-        } 
-        cultureValuesMap = Constants.CULTURE_VALUES_MAP.get(cultureId);
+        }
+        Map<String, Map<Long, String>> cultureValuesMap = Constants.CULTURE_VALUES_MAP.get(cultureId);
         cultureMap = cultureValuesMap.get(Constants.CULTURE_VALUE_MODEL_QUESTIONS);
         List<ModelQuestions> modelQuestions = modelQuestionsService.getModelQuestions(countryId);
         if (Objects.isNull(modelQuestions) || modelQuestions.isEmpty()) {
@@ -516,14 +513,12 @@ public class StaticDataServiceImpl implements StaticDataService {
      */
     public MedicalReviewStaticDataDTO getMedicalReviewStaticData(Long cultureId) {
         MedicalReviewStaticDataDTO response = new MedicalReviewStaticDataDTO();
-        Map<String, Map<Long, String>> cultureValuesMap = new HashMap<>();
-        Map<String, Map<Long, Object>> jsonCultureValuesMap = new HashMap<>();
         cultureId = (Objects.isNull(cultureId) || Constants.ZERO == cultureId) ? cultureService.getCultureByName(Constants.DEFAULT_CULTURE_VALUE).getId() : cultureId;
         if(Constants.CULTURE_VALUES_MAP.isEmpty() || Constants.JSON_CULTURE_VALUES_MAP.isEmpty()) {
             cultureService.getCultureValues();
-        } 
-        cultureValuesMap = Constants.CULTURE_VALUES_MAP.get(cultureId);
-        jsonCultureValuesMap = Constants.JSON_CULTURE_VALUES_MAP.get(cultureId);
+        }
+        Map<String, Map<Long, String>> cultureValuesMap = Constants.CULTURE_VALUES_MAP.get(cultureId);
+        Map<String, Map<Long, Object>> jsonCultureValuesMap = Constants.JSON_CULTURE_VALUES_MAP.get(cultureId);
         
         cultureMap = cultureValuesMap.get(Constants.CULTURE_VALUE_COMORBIDITIES);
         List<Comorbidity> comorbidities = comorbidityService.getComorbidities();
@@ -531,7 +526,7 @@ public class StaticDataServiceImpl implements StaticDataService {
         response.setComorbidity(comorbidities);        
         
         cultureMap = cultureValuesMap.get(Constants.CULTURE_VALUE_COMPLIANTS);   
-        List<Complaints> compliants = complaintsService.getCompliants();
+        List<Complaints> compliants = complaintsService.findByIsDeletedFalseAndIsActiveTrue();
         compliants.stream().forEach(compliant -> compliant.setCultureValue(cultureMap.get(compliant.getId())));
         response.setComplaints(compliants);
         

@@ -44,7 +44,7 @@ import com.mdtlabs.coreplatform.spiceadminservice.util.TestDataProvider;
  */
 @ExtendWith(MockitoExtension.class)
 @MockitoSettings(strictness = Strictness.LENIENT)
-public class AccountCustomizationServiceTest {
+class AccountCustomizationServiceTest {
 
     @InjectMocks
     private AccountCustomizationServiceImpl accountCustomizationService;
@@ -59,7 +59,7 @@ public class AccountCustomizationServiceTest {
     private ModelMapper modelMapper;
 
     @Test
-    public void testCreateAccountCustomization() {
+    void testCreateAccountCustomization() {
         //given
         AccountCustomization accountCustomization = TestDataProvider.getAccountCustomization();
 
@@ -74,7 +74,7 @@ public class AccountCustomizationServiceTest {
     }
 
     @Test
-    public void testGetCustomization() {
+    void testGetCustomization() {
         //given
         CustomizationRequestDTO customizationRequestDTO = TestDataProvider.getCustomizationRequestDTO();
         CustomizationRequestDTO secondCustomizationRequestDTO = TestDataProvider.getCustomizationRequestDTO();
@@ -104,7 +104,7 @@ public class AccountCustomizationServiceTest {
     }
 
     @Test
-    public void testUpdateCustomization() {
+    void testUpdateCustomization() {
         //given
         AccountCustomization accountCustomization = TestDataProvider.getAccountCustomization();
         AccountCustomization existingAccountCustomization = TestDataProvider.getAccountCustomization();
@@ -125,7 +125,7 @@ public class AccountCustomizationServiceTest {
     }
 
     @Test
-    public void testRemoveCustomization() {
+    void testRemoveCustomization() {
         //given
         CommonRequestDTO commonRequestDTO = TestDataProvider.getCommonRequestDTO(TestConstants.ONE, TestConstants.ONE);
         Map<String, Object> requestData = Map.of(Constants.ID, TestConstants.ONE, Constants.TENANT_PARAMETER_NAME,
@@ -149,7 +149,7 @@ public class AccountCustomizationServiceTest {
     }
 
     @Test
-    public void testGetAccountCustomizations() {
+    void testGetAccountCustomizations() {
         //given
         Map<String, Object> requestData = Map.of(Constants.COUNTRY_ID, Constants.ONE, TestConstants.SCREEN_TYPES,
                 List.of(Constants.SCREENING),
@@ -173,7 +173,7 @@ public class AccountCustomizationServiceTest {
     }
 
     @Test
-    public void checkNull() {
+    void checkNull() {
         //given
         CustomizationRequestDTO customizationRequestDto = TestDataProvider.getCustomizationRequestDTO();
         customizationRequestDto.setCountryId(null);
@@ -188,7 +188,7 @@ public class AccountCustomizationServiceTest {
     }
 
     @Test
-    public void throwDataNotFoundException() {
+    void throwDataNotFoundException() {
         //given
         CommonRequestDTO commonRequestDTO = TestDataProvider.getCommonRequestDTO(TestConstants.ONE, TestConstants.ONE);
         CustomizationRequestDTO customizationRequestDTO = TestDataProvider.getCustomizationRequestDTO();

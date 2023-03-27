@@ -26,7 +26,7 @@ import com.mdtlabs.coreplatform.spiceservice.metadata.service.CountryClassificat
  * @author Jaganathan created on Jan 30, 2023
  */
 @ExtendWith(MockitoExtension.class)
-public class CountryClassificationControllerTest {
+class CountryClassificationControllerTest {
     @InjectMocks
     CountryClassificationController countryClassificationController;
     @Mock

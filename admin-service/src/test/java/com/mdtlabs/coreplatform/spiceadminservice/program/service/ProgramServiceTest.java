@@ -55,7 +55,7 @@ import com.mdtlabs.coreplatform.spiceadminservice.util.TestDataProvider;
  */
 @ExtendWith(MockitoExtension.class)
 @MockitoSettings(strictness = Strictness.LENIENT)
-public class ProgramServiceTest {
+class ProgramServiceTest {
 
     @InjectMocks
     ProgramServiceImpl programService;
@@ -70,7 +70,7 @@ public class ProgramServiceTest {
     ModelMapper modelMapper;
 
     @Test
-    public void testCreateProgram() {
+    void testCreateProgram() {
         //given
         ProgramRequestDTO programRequestDTO = TestDataProvider.getProgramRequestDTO();
         Program program = TestDataProvider.getProgram();
@@ -90,7 +90,7 @@ public class ProgramServiceTest {
     }
 
     @Test
-    public void testCreateProgramWithSites() {
+    void testCreateProgramWithSites() {
         //given
         ProgramRequestDTO programRequestDTO = TestDataProvider.getProgramRequestDTO();
         Program program = TestDataProvider.getProgram();
@@ -106,7 +106,7 @@ public class ProgramServiceTest {
     }
 
     @Test
-    public void testGetProgramById() {
+    void testGetProgramById() {
         //given
         Program program = TestDataProvider.getProgram();
         program.setId(TestConstants.ONE);
@@ -123,7 +123,7 @@ public class ProgramServiceTest {
     }
 
     @Test
-    public void testRemoveProgram() {
+    void testRemoveProgram() {
         //given
         Program program = TestDataProvider.getProgram();
         CommonRequestDTO commonRequestDTO = TestDataProvider.getCommonRequestDTO(TestConstants.ONE, TestConstants.ONE);
@@ -139,7 +139,7 @@ public class ProgramServiceTest {
     }
 
     @Test
-    public void testRemoveProgramNull() {
+    void testRemoveProgramNull() {
         //given
         Program program = TestDataProvider.getProgram();
         CommonRequestDTO commonRequestDTO = TestDataProvider.getCommonRequestDTO(TestConstants.ONE, TestConstants.ONE);
@@ -155,7 +155,7 @@ public class ProgramServiceTest {
     }
 
     @Test
-    public void testUpdateProgram() {
+    void testUpdateProgram() {
         //given
         Set<Site> sites =TestDataProvider.getSites();
         ProgramRequestDTO programRequestDTO = TestDataProvider.getProgramRequestDTO();
@@ -184,7 +184,7 @@ public class ProgramServiceTest {
 
     @ParameterizedTest(name = "#{index} - Run test with args={0}")
     @ValueSource(strings = {"", "a"})
-    public void testGetAllPrograms(String searchTerm) {
+    void testGetAllPrograms(String searchTerm) {
         //given
         ModelMapper mapper = new ModelMapper();
         RequestDTO requestDTO = TestDataProvider.getRequestDtoForPagination(searchTerm, Constants.ZERO,
@@ -219,7 +219,7 @@ public class ProgramServiceTest {
     }
 
     @Test
-    public void testGetProgramDetails() {
+    void testGetProgramDetails() {
         //given
         ModelMapper mapper = new ModelMapper();
         Program program = TestDataProvider.getProgram();
@@ -240,7 +240,7 @@ public class ProgramServiceTest {
     }
 
     @Test
-    public void testGetProgramsBySiteIds() {
+    void testGetProgramsBySiteIds() {
         //given
         List<Long> siteIds = List.of(1L, 2L);
         List<Program> programs = TestDataProvider.getPrograms();
@@ -257,12 +257,12 @@ public class ProgramServiceTest {
     }
 
     @Test
-    public void checkNull() {
+    void checkNull() {
         assertThrows(BadRequestException.class, () -> programService.updateProgram(null));
     }
 
     @Test
-    public void throwDataNotFoundException() {
+    void throwDataNotFoundException() {
         //given
         ProgramRequestDTO programRequestDTO = TestDataProvider.getProgramRequestDTO();
         programRequestDTO.setId(TestConstants.ONE);
@@ -280,7 +280,7 @@ public class ProgramServiceTest {
     }
 
     @Test
-    public void throwDataNotAcceptableException() {
+    void throwDataNotAcceptableException() {
         //given
         ProgramRequestDTO programRequestDTO = TestDataProvider.getProgramRequestDTO();
         CommonRequestDTO commonRequestDTO = TestDataProvider.getCommonRequestDTO(TestConstants.ONE, TestConstants.ONE);
@@ -296,7 +296,7 @@ public class ProgramServiceTest {
     }
 
     @Test
-    public void testDataConflictException() {
+    void testDataConflictException() {
         //given
         ProgramRequestDTO programRequestDTO = TestDataProvider.getProgramRequestDTO();
 

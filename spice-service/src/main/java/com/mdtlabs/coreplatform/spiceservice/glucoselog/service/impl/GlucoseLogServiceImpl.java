@@ -7,7 +7,6 @@ import java.util.List;
 import java.util.Map;
 import java.util.Objects;
 import java.util.Optional;
-import java.util.stream.Collectors;
 
 import org.apache.commons.lang3.StringUtils;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -164,37 +163,18 @@ public class GlucoseLogServiceImpl implements GlucoseLogService {
             throw new DataNotAcceptableException(1256);
         }
         Pageable pageable = Pagination.setPagination(requestData.getSkip(), requestData.getLimit(),
-                Constants.BG_TAKEN_ON, ((!StringUtils.isEmpty(requestData.getSortField())
-                        && Constants.BG_TAKEN_ON.equalsIgnoreCase(requestData.getSortField())) ? false : true));
+                Constants.BG_TAKEN_ON, (!StringUtils.isEmpty(requestData.getSortField())
+                        && Constants.BG_TAKEN_ON.equalsIgnoreCase(requestData.getSortField())));
         Page<GlucoseLog> glucoseLogs = glucoseLogRepository.getGlucoseLogs(requestData.getPatientTrackId(), pageable);
         List<GlucoseLog> glucoseLogsList = new ArrayList<>();
         if (!glucoseLogs.isEmpty()) {
-            if (requestData.getSkip() == 0 && requestData.isLatestRequired()) {  
-                GlucoseLog latestGlucoseLog = glucoseLogs.toList().get(0);
-                glucoseLogsDto.setLatestGlucoseLog(new GlucoseLogDTO(latestGlucoseLog.getId(), latestGlucoseLog.getHba1c(),
-                    latestGlucoseLog.getHba1cUnit(), latestGlucoseLog.getGlucoseType(),
-                    latestGlucoseLog.getGlucoseValue(), latestGlucoseLog.getGlucoseDateTime(),
-                    latestGlucoseLog.getGlucoseUnit(), latestGlucoseLog.getCreatedAt()));
-                List<PatientSymptom> patientSymptoms = patientSymptomService
-                    .getSymptomsByGlucoseLogId(requestData.getPatientTrackId(), latestGlucoseLog.getId());
-                Long cultureId = UserContextHolder.getUserDto().getCultureId();
-                if(null == cultureId) {
-                    cultureId = cultureService.getCultureByName(Constants.DEFAULT_CULTURE_VALUE).getId();
-                }
-
-                Map<Long, String>  symptomMap = Constants.CULTURE_VALUES_MAP.get(cultureId).get(Constants.CULTURE_VALUE_SYMPTOMS);
-               
-                List<String> names = patientSymptoms.stream().map(
-                        symptom -> StringUtils.isNotBlank(symptom.getOtherSymptom()) ? symptom.getOtherSymptom() : symptomMap.get(symptom.getSymptomId()))
-                        .toList();
-                glucoseLogsDto.getLatestGlucoseLog().setSymptoms(names);
-            }
+            getLatestGlucoseLogWithSymptoms(requestData, glucoseLogs, glucoseLogsDto);
             if (!requestData.isLatestRequired()) {
                 glucoseLogsList = glucoseLogs.toList();
             } else {
                 glucoseLogsList = glucoseLogs.stream().sorted(
                             (glucoselog1, glucoselog2) -> glucoselog1.getBgTakenOn().compareTo(glucoselog2.getBgTakenOn()))
-                            .collect(Collectors.toList());
+                            .toList();
             }
         }
         setGlucoseLogList(glucoseLogsList, glucoseLogsDto);
@@ -228,5 +208,35 @@ public class GlucoseLogServiceImpl implements GlucoseLogService {
             Boolean booleanFalse) {
         return glucoseLogRepository.findFirstByPatientTrackIdAndIsDeletedOrderByBgTakenOnDesc(patientTrackId,
                 booleanFalse);
+    }
+
+    /**
+     *  Validate the request with is latest required, then get the patient symptoms with the latest
+     * glucose log values in the response.
+     *
+     * @param requestData Request DTO.
+     * @param glucoseLogs List of glucose log for the given patients.
+     * @param glucoseLogsDto PatientGlucoseLog DTO for the response.
+     */
+    private  void getLatestGlucoseLogWithSymptoms(RequestDTO requestData, Page<GlucoseLog> glucoseLogs, PatientGlucoseLogDTO glucoseLogsDto) {
+        if (requestData.getSkip() == 0 && requestData.isLatestRequired()) {
+            GlucoseLog latestGlucoseLog = glucoseLogs.toList().get(0);
+            glucoseLogsDto.setLatestGlucoseLog(new GlucoseLogDTO(latestGlucoseLog.getId(), latestGlucoseLog.getHba1c(),
+                    latestGlucoseLog.getHba1cUnit(), latestGlucoseLog.getGlucoseType(),
+                    latestGlucoseLog.getGlucoseValue(), latestGlucoseLog.getGlucoseDateTime(),
+                    latestGlucoseLog.getGlucoseUnit(), latestGlucoseLog.getCreatedAt()));
+            List<PatientSymptom> patientSymptoms = patientSymptomService
+                    .getSymptomsByGlucoseLogId(requestData.getPatientTrackId(), latestGlucoseLog.getId());
+            Long cultureId = UserContextHolder.getUserDto().getCultureId();
+            if(null == cultureId) {
+                cultureId = cultureService.getCultureByName(Constants.DEFAULT_CULTURE_VALUE).getId();
+            }
+            Map<Long, String>  symptomMap = Constants.CULTURE_VALUES_MAP.get(cultureId).get(Constants.CULTURE_VALUE_SYMPTOMS);
+
+            List<String> names = patientSymptoms.stream().map(
+                            symptom -> StringUtils.isNotBlank(symptom.getOtherSymptom()) ? symptom.getOtherSymptom() : symptomMap.get(symptom.getSymptomId()))
+                    .toList();
+            glucoseLogsDto.getLatestGlucoseLog().setSymptoms(names);
+        }
     }
 }

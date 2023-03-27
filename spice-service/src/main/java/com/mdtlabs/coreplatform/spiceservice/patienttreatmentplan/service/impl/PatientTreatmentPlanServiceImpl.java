@@ -310,12 +310,7 @@ public class PatientTreatmentPlanServiceImpl implements PatientTreatmentPlanServ
             for (FrequencyDTO frequency : frequencies) {
                 Map<String, String> responseAsMap = new HashMap<>();
                 switch (frequency.getType()) {
-                    case Constants.FREQUENCY_MEDICAL_REVIEW:
-                        responseAsMap.put(Constants.LABEL, frequencyTypeMap.get(frequency.getId()));
-                        responseAsMap.put(Constants.VALUE, frequency.getName());
-                        responseList.add(responseAsMap);
-                        break;
-                    case Constants.FREQUENCY_BP_CHECK:
+                    case Constants.FREQUENCY_MEDICAL_REVIEW, Constants.FREQUENCY_BP_CHECK:
                         responseAsMap.put(Constants.LABEL, frequencyTypeMap.get(frequency.getId()));
                         responseAsMap.put(Constants.VALUE, frequency.getName());
                         responseList.add(responseAsMap);

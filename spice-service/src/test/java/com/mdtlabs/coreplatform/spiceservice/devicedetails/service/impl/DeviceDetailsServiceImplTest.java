@@ -29,7 +29,7 @@ import static org.mockito.Mockito.when;
  * @author Nandhakumar Karthikeyan created on Feb 9, 2023
  */
 @ExtendWith(MockitoExtension.class)
-public class DeviceDetailsServiceImplTest {
+class DeviceDetailsServiceImplTest {
 
     @InjectMocks
     private DeviceDetailsServiceImpl deviceDetailsServiceImpl;
@@ -39,7 +39,7 @@ public class DeviceDetailsServiceImplTest {
 
     @Test
     @DisplayName("GetDeviceByRefId Test ")
-    public void getDeviceByRefId() {
+    void getDeviceByRefId() {
         //given
         DeviceDetails deviceDetails = TestDataProvider.getDeviceDetails();
         
@@ -55,7 +55,7 @@ public class DeviceDetailsServiceImplTest {
 
     @Test
     @DisplayName("validate device details Test")
-    public void validateDeviceDetails() {
+    void validateDeviceDetails() {
         //given
         DeviceDetails deviceDetails = TestDataProvider.getDeviceDetails();
         UserDTO userDto = TestDataProvider.getUserDTO();
@@ -76,7 +76,7 @@ public class DeviceDetailsServiceImplTest {
 
     @Test
     @DisplayName("validate device details Test")
-    public void validateDeviceDetailsNullCheck() {
+    void validateDeviceDetailsNullCheck() {
         //given
         DeviceDetails deviceDetails = TestDataProvider.getDeviceDetails();
         UserDTO userDto = TestDataProvider.getUserDTO();
@@ -97,7 +97,7 @@ public class DeviceDetailsServiceImplTest {
 
     @Test
     @DisplayName("GetDeviceByRefId Test ")
-    public void getDeviceDetailsById() {
+    void getDeviceDetailsById() {
         //given
         DeviceDetails deviceDetails = TestDataProvider.getDeviceDetails();
         

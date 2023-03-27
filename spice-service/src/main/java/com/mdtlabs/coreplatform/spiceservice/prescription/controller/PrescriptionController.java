@@ -63,17 +63,16 @@ public class PrescriptionController {
             PrescriptionRequestDTO prescriptionRequestDto = mapper.readValue(prescriptionRequest,
                     PrescriptionRequestDTO.class);
             prescriptionRequestDto.setSignatureFile(signatureFile);
-            try {
-                prescriptionService.createOrUpdatePrescription(prescriptionRequestDto);
-            } catch (IOException iOException) {
-                Logger.logError(iOException);
-                throw new SpiceValidation(1513, iOException.getMessage());
-            }
+            prescriptionService.createOrUpdatePrescription(prescriptionRequestDto);
         } catch (JsonMappingException mappingException) {
             Logger.logError(mappingException);
             throw new SpiceValidation(1513, mappingException.getMessage());
         } catch (JsonProcessingException processingException) {
+            Logger.logError(processingException);
             throw new SpiceValidation(1513, processingException.getMessage());
+        } catch (IOException iOException) {
+            Logger.logError(iOException);
+            throw new SpiceValidation(1513, iOException.getMessage());
         }
         return new SuccessResponse<>(SuccessCode.PRESCRIPTION_SAVE, HttpStatus.CREATED);
     }

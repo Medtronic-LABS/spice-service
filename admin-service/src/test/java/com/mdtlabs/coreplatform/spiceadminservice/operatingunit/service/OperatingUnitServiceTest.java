@@ -75,7 +75,7 @@ import com.mdtlabs.coreplatform.spiceadminservice.util.TestDataProvider;
  */
 @ExtendWith(MockitoExtension.class)
 @MockitoSettings(strictness = Strictness.LENIENT)
-public class OperatingUnitServiceTest {
+class OperatingUnitServiceTest {
 
     @InjectMocks
     private OperatingUnitServiceImpl operatingUnitService;
@@ -98,7 +98,7 @@ public class OperatingUnitServiceTest {
 
     @ParameterizedTest(name = "#{index} - Run test with args={0}")
     @ValueSource(strings = {"", "a"})
-    public void testGetOperatingUnitList(String searchTerm) {
+    void testGetOperatingUnitList(String searchTerm) {
         //given
         RequestDTO requestDTO = TestDataProvider.getRequestDtoForPagination(searchTerm, Constants.ZERO,
                 TestConstants.TEN);
@@ -135,7 +135,7 @@ public class OperatingUnitServiceTest {
     }
 
     @Test
-    public void testAddOperatingUnitAdmin() {
+    void testAddOperatingUnitAdmin() {
         //given
         User user = TestDataProvider.getUser();
         Role role = new Role();
@@ -160,7 +160,7 @@ public class OperatingUnitServiceTest {
     }
 
     @Test
-    public void testUpdateOperatingUnitAdmin() {
+    void testUpdateOperatingUnitAdmin() {
         //given
         User user = TestDataProvider.getUser();
         ResponseEntity<User> userResponseEntity = new ResponseEntity<>(user, HttpStatus.OK);
@@ -182,7 +182,7 @@ public class OperatingUnitServiceTest {
     }
 
     @Test
-    public void testDeleteOperatingUnitAdmin() {
+    void testDeleteOperatingUnitAdmin() {
         //given
         CommonRequestDTO commonRequestDTO = TestDataProvider.getCommonRequestDTO(TestConstants.ONE, TestConstants.ONE);
         ResponseEntity<Boolean> userResponseEntity = new ResponseEntity<>(Boolean.TRUE, HttpStatus.OK);
@@ -202,7 +202,7 @@ public class OperatingUnitServiceTest {
 
     @ParameterizedTest(name = "#{index} - Run test with args={0}")
     @ValueSource(strings = {"", "a"})
-    public void testGetAllOperatingUnits(String searchTerm) {
+    void testGetAllOperatingUnits(String searchTerm) {
         //given
         SearchRequestDTO searchRequestDTO = TestDataProvider.getSearchRequestDto(searchTerm, Constants.ZERO,
                 TestConstants.TEN);
@@ -245,7 +245,7 @@ public class OperatingUnitServiceTest {
     }
 
     @Test
-    public void testActivateOrDeactivateOperatingUnits() {
+    void testActivateOrDeactivateOperatingUnits() {
         //given
         List<Operatingunit> operatingunits = TestDataProvider.getOperatingUnits();
         operatingunits.get(0).setActive(Boolean.TRUE);
@@ -267,7 +267,7 @@ public class OperatingUnitServiceTest {
     }
 
     @Test
-    public void testActivateOrDeactivateOperatingUnit() {
+    void testActivateOrDeactivateOperatingUnit() {
         //given
         Operatingunit operatingUnit = TestDataProvider.getOperatingUnit();
         operatingUnit.setActive(Boolean.TRUE);
@@ -297,7 +297,7 @@ public class OperatingUnitServiceTest {
     }
 
     @Test
-    public void testGetOperatingUnitDetails() {
+    void testGetOperatingUnitDetails() {
         //given
         Operatingunit operatingUnit = TestDataProvider.getOperatingUnit();
         Account account = TestDataProvider.getAccount();
@@ -328,7 +328,7 @@ public class OperatingUnitServiceTest {
     }
 
     @Test
-    public void testCreateOperatingUnit() {
+    void testCreateOperatingUnit() {
         //given
         Operatingunit operatingUnit = TestDataProvider.getOperatingUnit();
         operatingUnit.setId(TestConstants.ONE);
@@ -348,7 +348,7 @@ public class OperatingUnitServiceTest {
     }
 
     @Test
-    public void testUpdateOperatingUnit() {
+    void testUpdateOperatingUnit() {
         //given
         Operatingunit operatingUnit = TestDataProvider.getOperatingUnit();
         operatingUnit.setId(TestConstants.ONE);
@@ -373,7 +373,7 @@ public class OperatingUnitServiceTest {
     }
 
     @Test
-    public void testGetOperatingUnitCountByAccountIds() {
+    void testGetOperatingUnitCountByAccountIds() {
         //given
         List<Long> ids = List.of(TestConstants.ONE);
         List<Map<String, Object>> response = List.of(Map.of("1", Constants.ONE));
@@ -390,7 +390,7 @@ public class OperatingUnitServiceTest {
     }
 
     @Test
-    public void testGetOperatingUnitCountByCountryIds() {
+    void testGetOperatingUnitCountByCountryIds() {
         //given
         List<Long> ids = List.of(TestConstants.ONE);
         List<Map<String, Object>> response = List.of(Map.of("1", Constants.ONE));
@@ -407,7 +407,7 @@ public class OperatingUnitServiceTest {
     }
 
     @Test
-    public void throwDataConflictException() {
+    void throwDataConflictException() {
         //given
         Operatingunit operatingUnit = TestDataProvider.getOperatingUnit();
         operatingUnit.setId(TestConstants.ONE);
@@ -426,7 +426,7 @@ public class OperatingUnitServiceTest {
     }
 
     @Test
-    public void throwDataNotFoundException() {
+    void throwDataNotFoundException() {
         //given
         CommonRequestDTO commonRequestDTO = TestDataProvider.getCommonRequestDTO(TestConstants.ONE, TestConstants.ONE);
         Operatingunit operatingunit = TestDataProvider.getOperatingUnit();
@@ -453,7 +453,7 @@ public class OperatingUnitServiceTest {
 
     @ParameterizedTest
     @CsvSource({"1,", ",1", ","})
-    public void throwDataNotAcceptableException(Long id, Long tenantId) {
+    void throwDataNotAcceptableException(Long id, Long tenantId) {
         //given
         CommonRequestDTO commonRequestDTO = TestDataProvider.getCommonRequestDTO(TestConstants.ONE, TestConstants.ONE);
         commonRequestDTO.setTenantId(tenantId);

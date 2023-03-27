@@ -30,7 +30,7 @@ import com.mdtlabs.coreplatform.spiceservice.util.TestDataProvider;
  */
 @ExtendWith(MockitoExtension.class)
 @MockitoSettings(strictness = Strictness.LENIENT)
-public class PatientTrackerControllerTest {
+class PatientTrackerControllerTest {
 
     @Mock
     private PatientTrackerService patientTrackerService;

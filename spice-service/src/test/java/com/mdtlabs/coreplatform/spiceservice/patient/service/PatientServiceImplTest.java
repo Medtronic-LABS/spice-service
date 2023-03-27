@@ -130,7 +130,7 @@ import com.mdtlabs.coreplatform.spiceservice.util.TestDataProvider;
  */
 @ExtendWith(MockitoExtension.class)
 @MockitoSettings(strictness = Strictness.LENIENT)
-public class PatientServiceImplTest {
+class PatientServiceImplTest {
 
     @InjectMocks
     private PatientServiceImpl patientService;
@@ -1106,6 +1106,8 @@ public class PatientServiceImplTest {
         when(mapper.map(existingPatient, PatientDetailDTO.class)).thenReturn(patientDetailDTO);
         //then
         actualDetail = patientService.updatePatientDetails(patientDetailDTO);
+        Assertions.assertEquals(patientDetailDTO.getId(), actualDetail.getId());
+        Assertions.assertEquals(patientDetailDTO.getNationalId(), actualDetail.getNationalId());
         TestDataProvider.cleanUp();
     }
 

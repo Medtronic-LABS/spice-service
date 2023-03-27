@@ -725,9 +725,7 @@ public class MedicalReviewServiceImpl implements MedicalReviewService {
                 .findByPatientTrackIdAndIsDeletedFalseAndStatusIgnoreCase(patientTracker.getId(), Constants.NEW);
             
             if (!Objects.isNull(redRiskNotification)) {                
-                redRiskNotification.stream().forEach(redRisk -> {
-                    redRisk.setStatus(Constants.MEDICAL_REVIEW_COMPLETED);
-                });
+                redRiskNotification.stream().forEach(redRisk -> redRisk.setStatus(Constants.MEDICAL_REVIEW_COMPLETED));
                 redRiskNotificationRepository.saveAll(redRiskNotification);
             }
             patientTracker.setRedRiskPatient(false);

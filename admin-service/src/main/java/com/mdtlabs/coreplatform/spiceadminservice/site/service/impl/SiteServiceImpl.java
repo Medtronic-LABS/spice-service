@@ -104,8 +104,7 @@ public class SiteServiceImpl implements SiteService {
     @Transactional
     public Site addSite(Site site) {
         validateSite(site);
-        Site newSite = siteRepository.save(site);
-        return newSite;
+        return siteRepository.save(site);
     }
 
     /**
@@ -358,7 +357,7 @@ public class SiteServiceImpl implements SiteService {
     @Override
     public List<Map<String, String>> getCitiesList(RequestDTO requestDto) {
         HttpHeaders headers = new HttpHeaders();
-        HttpEntity<String> entity = new HttpEntity<String>(headers);
+        HttpEntity<String> entity = new HttpEntity<>(headers);
         List<Map<String, String>> citiesList = new ArrayList<>();
         String apiKey = Boolean.parseBoolean(isCloud) ? getApiKey(apiKeyPath) : mapApiKey;
         String url = Constants.HERE_MAP_AUTOCOMPLETE_URL + apiKey + Constants.QUERY
@@ -372,7 +371,7 @@ public class SiteServiceImpl implements SiteService {
                     JSONObject locationObj = cities.getJSONObject(index);
                     if (locationObj.getString(Constants.MATCH_LEVEL).equals(Constants.CITY)
                             || locationObj.getString(Constants.MATCH_LEVEL).equals(Constants.STATE)) {
-                        Map<String, String> city = new HashMap<String, String>();
+                        Map<String, String> city = new HashMap<>();
                         city.put(Constants.LABEL, locationObj.getString(Constants.LABEL));
                         city.put(Constants.VALUE, locationObj.getString(Constants.LOCATION_ID));
                         citiesList.add(city);
@@ -386,9 +385,9 @@ public class SiteServiceImpl implements SiteService {
     @Override
     public Map<String, Object> getCityCoordinates(RequestDTO requestDto) {
         HttpHeaders headers = new HttpHeaders();
-        HttpEntity<String> entity = new HttpEntity<String>(headers);
-        Map<String, Object> responseMap = new HashMap<String, Object>();
-        Map<String, Number> valuesMap = new HashMap<String, Number>();
+        HttpEntity<String> entity = new HttpEntity<>(headers);
+        Map<String, Object> responseMap = new HashMap<>();
+        Map<String, Number> valuesMap = new HashMap<>();
         String apiKey = Boolean.parseBoolean(isCloud) ? getApiKey(apiKeyPath) : mapApiKey;
         ResponseEntity<String> responseValue = restTemplate.exchange(
                 Constants.GEOCODE_URL + apiKey + Constants.LOCATION_ID_URL + requestDto.getLocationId(),
@@ -428,7 +427,7 @@ public class SiteServiceImpl implements SiteService {
             GetParameterResponse parameterResponse = ssmClient.getParameter(parameterRequest);
             apiKey = parameterResponse.parameter().value();
         } catch (Exception e) {
-            e.printStackTrace();
+            Logger.logError("Error while getting param store value using API key : " + e.getMessage());
             throw new BadRequestException(1006);
         }
         return apiKey;

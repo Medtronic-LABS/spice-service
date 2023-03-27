@@ -42,7 +42,7 @@ class RestTemplateResponseErrorHandlerTest {
     }
 
     @Test
-    public void handleError() {
+    void handleError() {
         //given
         ClientHttpResponse conflictResponse = getClientHttpResponse(HttpStatus.CONFLICT);
         ClientHttpResponse notFoundResponse = getClientHttpResponse(HttpStatus.NOT_FOUND);

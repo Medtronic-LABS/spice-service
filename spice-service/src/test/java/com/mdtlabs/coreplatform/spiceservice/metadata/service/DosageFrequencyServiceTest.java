@@ -30,7 +30,7 @@ import static org.mockito.Mockito.when;
  */
 @ExtendWith(MockitoExtension.class)
 @MockitoSettings(strictness = Strictness.LENIENT)
-public class DosageFrequencyServiceTest {
+class DosageFrequencyServiceTest {
 
     @InjectMocks
     private DosageFrequencyServiceImpl dosageFrequencyService;

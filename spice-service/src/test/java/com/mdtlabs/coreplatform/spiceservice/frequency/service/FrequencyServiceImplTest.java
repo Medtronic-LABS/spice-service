@@ -34,7 +34,7 @@ import com.mdtlabs.coreplatform.spiceservice.util.TestDataProvider;
  */
 @ExtendWith(MockitoExtension.class)
 @MockitoSettings(strictness = Strictness.LENIENT)
-public class FrequencyServiceImplTest {
+class FrequencyServiceImplTest {
 
     @InjectMocks
     private FrequencyServiceImpl frequencyService;

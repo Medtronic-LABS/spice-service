@@ -31,7 +31,7 @@ import com.mdtlabs.coreplatform.spiceadminservice.util.TestDataProvider;
  * @author Divya S
  */
 @ExtendWith(MockitoExtension.class)
-public class RegionCustomizationControllerTest {
+class RegionCustomizationControllerTest {
 
     @InjectMocks
     private RegionCustomizationController regionCustomizationController;
@@ -43,7 +43,7 @@ public class RegionCustomizationControllerTest {
     private ModelMapper modelMapper;
 
     @Test
-    public void testAddCustomization() {
+    void testAddCustomization() {
         //given
         RegionCustomization regionCustomization = TestDataProvider.getRegionCustomization();
         RegionCustomizationDTO regionCustomizationDTO = TestDataProvider.getRegionCustomizationDTO();
@@ -60,7 +60,7 @@ public class RegionCustomizationControllerTest {
     }
 
     @Test
-    public void testGetCustomization() {
+    void testGetCustomization() {
         //given
         CustomizationRequestDTO customizationRequestDTO = TestDataProvider.getCustomizationRequestDTO();
         RegionCustomization regionCustomization = TestDataProvider.getRegionCustomization();
@@ -76,7 +76,7 @@ public class RegionCustomizationControllerTest {
     }
 
     @Test
-    public void testUpdateCustomization() {
+    void testUpdateCustomization() {
         //given
         RegionCustomization regionCustomization = TestDataProvider.getRegionCustomization();
         RegionCustomizationDTO regionCustomizationDTO = TestDataProvider.getRegionCustomizationDTO();
@@ -93,7 +93,7 @@ public class RegionCustomizationControllerTest {
     }
 
     @Test
-    public void testGetRegionCustomizations() {
+    void testGetRegionCustomizations() {
         //given
         RegionCustomization regionCustomization = TestDataProvider.getRegionCustomization();
         RegionCustomization secondRegionCustomization = TestDataProvider.getRegionCustomization();

@@ -50,7 +50,7 @@ import com.mdtlabs.coreplatform.spiceadminservice.util.TestDataProvider;
  * @author Divya S
  */
 @ExtendWith(MockitoExtension.class)
-public class ProgramControllerTest {
+class ProgramControllerTest {
 
     @InjectMocks
     private ProgramController programController;
@@ -62,7 +62,7 @@ public class ProgramControllerTest {
 
     @ParameterizedTest
     @MethodSource("getProgramRequestDTO")
-    public void validateAccountWorkflowDTO(String name, Country country, int violationSize) {
+    void validateAccountWorkflowDTO(String name, Country country, int violationSize) {
         validate();
         ProgramRequestDTO programRequestDTO = new ProgramRequestDTO();
         programRequestDTO.setName(name);
@@ -72,7 +72,7 @@ public class ProgramControllerTest {
     }
 
     @Test
-    public void testCreateProgram() {
+    void testCreateProgram() {
         //given
         ProgramRequestDTO programRequestDTO = TestDataProvider.getProgramRequestDTO();
         Program program = TestDataProvider.getProgram();
@@ -87,7 +87,7 @@ public class ProgramControllerTest {
     }
 
     @Test
-    public void testGetProgramById() {
+    void testGetProgramById() {
         //given
         CommonRequestDTO commonRequestDTO = TestDataProvider.getCommonRequestDTO(TestConstants.ONE, TestConstants.TWO);
         Program program = TestDataProvider.getProgram();
@@ -105,7 +105,7 @@ public class ProgramControllerTest {
 
     @ParameterizedTest
     @CsvSource({"count, 2", ",", "count,"})
-    public void testGetPrograms(String key, Object count) {
+    void testGetPrograms(String key, Object count) {
         //given
         RequestDTO requestDTO = TestDataProvider.getRequestDtoForPagination(Constants.EMPTY, Constants.ZERO, TestConstants.TEN);
         Map<String, Object> response = new HashMap<>();
@@ -122,7 +122,7 @@ public class ProgramControllerTest {
     }
 
     @Test
-    public void testGetEmptyPrograms() {
+    void testGetEmptyPrograms() {
         //given
         RequestDTO requestDTO = TestDataProvider.getRequestDtoForPagination(Constants.EMPTY, Constants.ZERO,
                 TestConstants.TEN);
@@ -137,7 +137,7 @@ public class ProgramControllerTest {
     }
 
     @Test
-    public void testRemoveProgram() {
+    void testRemoveProgram() {
         //given
         CommonRequestDTO commonRequestDTO = TestDataProvider.getCommonRequestDTO(TestConstants.ONE, TestConstants.TWO);
 
@@ -151,7 +151,7 @@ public class ProgramControllerTest {
     }
 
     @Test
-    public void testUpdateProgram() {
+    void testUpdateProgram() {
         //given
         ProgramRequestDTO programRequestDTO = TestDataProvider.getProgramRequestDTO();
         Program program = TestDataProvider.getProgram();
@@ -166,7 +166,7 @@ public class ProgramControllerTest {
     }
 
     @Test
-    public void testGetProgramsBySiteIds() {
+    void testGetProgramsBySiteIds() {
         //given
         List<Long> siteIds = List.of(1L, 2L);
         List<Program> programs = TestDataProvider.getPrograms();

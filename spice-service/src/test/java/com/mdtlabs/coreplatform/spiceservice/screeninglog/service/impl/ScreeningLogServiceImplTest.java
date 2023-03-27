@@ -83,7 +83,7 @@ import com.mdtlabs.coreplatform.spiceservice.util.TestDataProvider;
  */
 @ExtendWith(MockitoExtension.class)
 @MockitoSettings(strictness = Strictness.LENIENT)
-public class ScreeningLogServiceImplTest {
+class ScreeningLogServiceImplTest {
 
     @InjectMocks
     ScreeningLogServiceImpl screeningLogServiceImpl;

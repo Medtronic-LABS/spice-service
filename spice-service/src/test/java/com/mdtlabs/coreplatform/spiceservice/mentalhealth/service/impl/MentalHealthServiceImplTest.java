@@ -226,7 +226,7 @@ public class MentalHealthServiceImplTest {
 
     @Test
     @MethodSource("mentalHealthDTOData")
-    public void getMentalHealthDetailsTest() {
+    void getMentalHealthDetailsTest() {
         // given
         MentalHealth mentalHealth = TestDataProvider.getMentalHealth();
         RequestDTO requestData = TestDataProvider.getRequestDto();
@@ -251,7 +251,7 @@ public class MentalHealthServiceImplTest {
 
     @Test
     @MethodSource("getMentalHealthDetailsTest Null Test")
-    public void getMentalHealthDetailsTestNullTest() {
+    void getMentalHealthDetailsTestNullTest() {
         // given
         RequestDTO requestData = TestDataProvider.getRequestDto();
 

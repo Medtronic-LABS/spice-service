@@ -251,8 +251,7 @@ public class OperatingUnitServiceImpl implements OperatingUnitService {
             throw new DataConflictException(29011, operatingUnit.getName());
         }
         operatingUnit.setName(operatingUnit.getName().strip());
-        Operatingunit savedOperatingUnit = operatingUnitRepository.save(operatingUnit);
-        return savedOperatingUnit;
+        return operatingUnitRepository.save(operatingUnit);
     }
 
     /**

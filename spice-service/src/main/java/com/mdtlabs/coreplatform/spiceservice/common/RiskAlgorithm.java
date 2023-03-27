@@ -41,7 +41,6 @@ public class RiskAlgorithm {
         String riskLevel = null;
         if (!Objects.isNull(riskAlgorithmDto.getIsPregnant()) && riskAlgorithmDto.getIsPregnant()) {
             riskLevel = Constants.HIGH;
-
         } else if (!Objects.isNull(riskAlgorithmDto.getRiskLevel())) {
             riskAlgorithmDto.setRiskLevel(calculateRiskLevelFromBpReading(riskAlgorithmDto.getAvgSystolic(),
                 riskAlgorithmDto.getAvgDiastolic(), riskAlgorithmDto.getRiskLevel()));

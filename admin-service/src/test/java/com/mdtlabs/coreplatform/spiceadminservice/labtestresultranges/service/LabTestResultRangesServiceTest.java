@@ -64,7 +64,7 @@ class LabTestResultRangesServiceTest {
     ModelMapper modelMapper;
 
     @Test
-    public void testAddLabTestResultRanges() {
+    void testAddLabTestResultRanges() {
         //given
         LabTestResult labTestResult = TestDataProvider.getLabTestResult();
         LabTestResultRangeRequestDTO labTestResultRangeRequestDTO = TestDataProvider.getLabTestResultRangeRequestDto();
@@ -130,7 +130,7 @@ class LabTestResultRangesServiceTest {
     }
 
     @Test
-    public void testValidateLabTestResultRanges() {
+    void testValidateLabTestResultRanges() {
         //given
         LabTestResultRangeRequestDTO labTestResultRangeRequestDTO = TestDataProvider.getLabTestResultRangeRequestDto();
         List<LabTestResultRange> labTestResultRanges = TestDataProvider.getLabTestResultRanges();
@@ -146,7 +146,7 @@ class LabTestResultRangesServiceTest {
     }
 
     @Test
-    public void toVerifyValidateLabTestResultRanges() {
+    void toVerifyValidateLabTestResultRanges() {
         //given
         LabTestResultRangeRequestDTO labTestResultRangeRequestDTO = TestDataProvider.getLabTestResultRangeRequestDto();
         LabTestResult labTestResult = TestDataProvider.getLabTestResult();
@@ -164,7 +164,7 @@ class LabTestResultRangesServiceTest {
     }
 
     @Test
-    public void testUpdateLabTestResultRanges() {
+    void testUpdateLabTestResultRanges() {
         //given
         LabTestResultRangeRequestDTO labTestResultRangeRequestDTO = TestDataProvider.getLabTestResultRangeRequestDto();
         LabTestResultRangeDTO secondLabTestResultRangeDTO = TestDataProvider.getLabTestResultRangeDTO();
@@ -199,7 +199,7 @@ class LabTestResultRangesServiceTest {
     }
 
     @Test
-    public void toVerifyUpdateLabTestResultRanges() {
+    void toVerifyUpdateLabTestResultRanges() {
         //given
         LabTestResultRangeRequestDTO labTestResultRangeRequestDTO = TestDataProvider.getLabTestResultRangeRequestDto();
         labTestResultRangeRequestDTO.setId(TestConstants.ZERO);
@@ -234,7 +234,7 @@ class LabTestResultRangesServiceTest {
 
     @ParameterizedTest
     @ValueSource(longs = {1, 2})
-    public void testRemoveLabTestResultRange(long id) {
+    void testRemoveLabTestResultRange(long id) {
         //given
         Optional<LabTestResultRange> labTestResultRange = Optional.of(TestDataProvider.getLabTestResultRange());
         LabTestResultRange resultRange = labTestResultRange.get();
@@ -252,7 +252,7 @@ class LabTestResultRangesServiceTest {
     }
 
     @Test
-    public void testGetLabTestResultRange() {
+    void testGetLabTestResultRange() {
         //given
         List<LabTestResultRange> labTestResultRanges = TestDataProvider.getLabTestResultRanges();
 
@@ -291,7 +291,7 @@ class LabTestResultRangesServiceTest {
     }
 
     @Test
-    public void throwDataNotAcceptableException() {
+    void throwDataNotAcceptableException() {
         //given
         LabTestResultRangeRequestDTO labTestResultRangeRequestDTO = TestDataProvider.getLabTestResultRangeRequestDto();
         LabTestResultRange labTestResultRange = TestDataProvider.getLabTestResultRange();
@@ -310,7 +310,7 @@ class LabTestResultRangesServiceTest {
     }
 
     @Test
-    public void updateLabTestResultRangesException() {
+    void updateLabTestResultRangesException() {
         //given
         LabTestResultRangeRequestDTO labTestResultRangeRequestDTO = TestDataProvider.getLabTestResultRangeRequestDto();
         LabTestResultRangeDTO secondLabTestResultRangeDTO = TestDataProvider.getLabTestResultRangeDTO();
@@ -330,7 +330,7 @@ class LabTestResultRangesServiceTest {
     }
 
     @Test
-    public void setLabTestResultRangeException() {
+    void setLabTestResultRangeException() {
         //given
         LabTestResultRangeRequestDTO labTestResultRangeRequestDTO = TestDataProvider.getLabTestResultRangeRequestDto();
         LabTestResultRangeDTO secondLabTestResultRangeDTO = TestDataProvider.getLabTestResultRangeDTO();
@@ -351,7 +351,7 @@ class LabTestResultRangesServiceTest {
     }
 
     @Test
-    public void testGetLabTestResultRangeMap() {
+    void testGetLabTestResultRangeMap() {
         //given
         List<LabTestResultRange> labTestRanges = TestDataProvider.getLabTestResultRanges();
         List<Long> labTestResultIds = List.of(TestConstants.ONE, TestConstants.ONE);

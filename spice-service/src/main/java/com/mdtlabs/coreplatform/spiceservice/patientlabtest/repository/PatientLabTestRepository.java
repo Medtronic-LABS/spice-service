@@ -6,7 +6,6 @@ import org.springframework.data.repository.query.Param;
 import org.springframework.stereotype.Repository;
 
 import com.mdtlabs.coreplatform.common.model.entity.spice.PatientLabTest;
-import com.mdtlabs.coreplatform.common.model.entity.spice.PrescriptionHistory;
 
 import java.util.List;
 

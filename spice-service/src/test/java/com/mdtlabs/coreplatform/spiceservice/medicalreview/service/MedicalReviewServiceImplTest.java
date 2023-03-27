@@ -77,7 +77,7 @@ import static org.mockito.Mockito.when;
  */
 @ExtendWith(MockitoExtension.class)
 @MockitoSettings(strictness = Strictness.LENIENT)
-public class MedicalReviewServiceImplTest {
+class MedicalReviewServiceImplTest {
 
     @InjectMocks
     private MedicalReviewServiceImpl medicalReviewService;

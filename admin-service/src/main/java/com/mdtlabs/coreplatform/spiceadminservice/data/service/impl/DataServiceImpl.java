@@ -95,8 +95,7 @@ public class DataServiceImpl implements DataService {
             throw new DataConflictException(19001);
         }
         country.setName(country.getName().strip());
-        Country newCountry = countryRepository.save(country);
-        return newCountry;
+        return countryRepository.save(country);
     }
 
     /**

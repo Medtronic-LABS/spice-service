@@ -1,10 +1,7 @@
 package com.mdtlabs.coreplatform.spiceadminservice.accountworkflow.service.impl;
 
-import java.util.ArrayList;
 import java.util.Comparator;
-import java.util.HashMap;
 import java.util.List;
-import java.util.Map;
 import java.util.Objects;
 
 import org.springframework.beans.factory.annotation.Autowired;
@@ -82,10 +79,9 @@ public class AccountWorkflowServiceImpl implements AccountWorkflowService {
         }
         Page<AccountWorkflow> accountWorkflows = accountWorkflowRepository
             .getAccountWorkflowsWithPagination(searchRequestDto.getCountryId(), searchTerm, pageable);
-        ResponseListDTO response = new ResponseListDTO(accountWorkflows.stream().sorted(
+        return new ResponseListDTO(accountWorkflows.stream().sorted(
             Comparator.comparing(AccountWorkflow::getModuleType).thenComparing(BaseEntity::getUpdatedAt))
             .toList(), accountWorkflows.getTotalElements());
-        return response;
     }
 
     /**

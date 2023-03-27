@@ -75,7 +75,7 @@ public class AccountControllerTest {
 
     @ParameterizedTest
     @MethodSource("getAccountWorkflowData")
-    public void validateAccountWorkflowDTO(String accountName, Long countryId, List<Long> clinicalWorkflows,
+    void validateAccountWorkflowDTO(String accountName, Long countryId, List<Long> clinicalWorkflows,
                                            int violationSize) {
         validate();
         AccountWorkflowDTO accountWorkflowDTO = new AccountWorkflowDTO();
@@ -87,7 +87,7 @@ public class AccountControllerTest {
     }
 
     @Test
-    public void testCreateAccount() {
+    void testCreateAccount() {
         //given
         Account account = TestDataProvider.getAccount();
         AccountWorkflowDTO accountWorkflowDTO = TestDataProvider.getAccountworkFlowDto();
@@ -103,7 +103,7 @@ public class AccountControllerTest {
     }
 
     @Test
-    public void testUpdateAccount() {
+    void testUpdateAccount() {
         //given
         Account account = TestDataProvider.getAccount();
         AccountWorkflowDTO accountWorkflowDTO = TestDataProvider.getAccountworkFlowDto();
@@ -118,7 +118,7 @@ public class AccountControllerTest {
     }
 
     @Test
-    public void testActivateAccountById() {
+    void testActivateAccountById() {
         //given
         RequestDTO requestDTO = TestDataProvider.getRequestDto(true, 1L);
 
@@ -135,7 +135,7 @@ public class AccountControllerTest {
     }
 
     @Test
-    public void testDeactivateAccountById() {
+    void testDeactivateAccountById() {
         //given
         RequestDTO requestDTO = TestDataProvider.getRequestDto(false, 1L);
 
@@ -151,7 +151,7 @@ public class AccountControllerTest {
 
     @ParameterizedTest
     @MethodSource("provideSearchRequestDTOs")
-    public void testGetDeactivatedAccounts(String searchTerm, int skip, int limit, int httpCode) {
+    void testGetDeactivatedAccounts(String searchTerm, int skip, int limit, int httpCode) {
         //given
         ResponseListDTO responseListDTO = TestDataProvider.getResponseListDTO();
         responseListDTO.setData(TestDataProvider.getAccounts());
@@ -169,7 +169,7 @@ public class AccountControllerTest {
 
     @ParameterizedTest
     @MethodSource("provideSearchRequestDTOs")
-    public void testEmptyAccounts(String searchTerm, int skip, int limit, int httpCode) {
+    void testEmptyAccounts(String searchTerm, int skip, int limit, int httpCode) {
         //given
         SearchRequestDTO searchRequestDTO = TestDataProvider.getSearchRequestDto(searchTerm, skip, limit);
         RequestDTO requestDTO = TestDataProvider.getRequestDtoForPagination(searchTerm, skip, limit);
@@ -195,7 +195,7 @@ public class AccountControllerTest {
     }
 
     @Test
-    public void testGetAccount() {
+    void testGetAccount() {
         //given
         Account account = TestDataProvider.getAccount();
         account.setId(TestConstants.ONE);
@@ -212,7 +212,7 @@ public class AccountControllerTest {
 
     @ParameterizedTest
     @MethodSource("provideSearchRequestDTOs")
-    public void testGetAccountList(String searchTerm, int skip, int limit, int httpCode) {
+    void testGetAccountList(String searchTerm, int skip, int limit, int httpCode) {
         //given
         RequestDTO requestDTO = TestDataProvider.getRequestDtoForPagination(searchTerm, skip, limit);
         ResponseListDTO responseListDTO = TestDataProvider.getResponseListDTO();
@@ -231,7 +231,7 @@ public class AccountControllerTest {
     @ParameterizedTest
     @NullSource
     @ValueSource(longs = {0L})
-    public void testGetAccountsWithTotalCountNull(Long totalCount) {
+    void testGetAccountsWithTotalCountNull(Long totalCount) {
         //given
         RequestDTO requestDTO = TestDataProvider.getRequestDtoForPagination(Constants.EMPTY, Constants.ZERO, TestConstants.TEN);
         SearchRequestDTO searchRequestDTO = TestDataProvider.getSearchRequestDto(Constants.EMPTY, Constants.ZERO, TestConstants.TEN);
@@ -259,7 +259,7 @@ public class AccountControllerTest {
 
     @ParameterizedTest
     @MethodSource("provideSearchRequestDTOs")
-    public void testGetAccounts(String searchTerm, int skip, int limit, int httpCode) {
+    void testGetAccounts(String searchTerm, int skip, int limit, int httpCode) {
         //given
         SearchRequestDTO searchRequestDTO = TestDataProvider.getSearchRequestDto(searchTerm, skip, limit);
         ResponseListDTO responseListDTO = TestDataProvider.getResponseListDTO();
@@ -276,7 +276,7 @@ public class AccountControllerTest {
     }
 
     @Test
-    public void testAddAccountAdmin() {
+    void testAddAccountAdmin() {
         //given
         UserDetailsDTO userDTO = TestDataProvider.getUserDetailsDTO();
         User user = TestDataProvider.getUser();
@@ -291,7 +291,7 @@ public class AccountControllerTest {
     }
 
     @Test
-    public void testUpdateAccountAdmin() {
+    void testUpdateAccountAdmin() {
         //given
         UserDetailsDTO userDTO = TestDataProvider.getUserDetailsDTO();
         User user = TestDataProvider.getUser();
@@ -307,7 +307,7 @@ public class AccountControllerTest {
     }
 
     @Test
-    public void testDeleteAccountAdmin() {
+    void testDeleteAccountAdmin() {
         //given
         CommonRequestDTO commonRequestDTO = TestDataProvider.getCommonRequestDTO(TestConstants.ONE, TestConstants.ONE);
 
@@ -321,7 +321,7 @@ public class AccountControllerTest {
     }
 
     @Test
-    public void testGetAccountDetails() {
+    void testGetAccountDetails() {
         //given
         CommonRequestDTO commonRequestDTO = TestDataProvider.getCommonRequestDTO(TestConstants.ONE, TestConstants.ONE);
         AccountDetailsDTO accountDetailsDTO = TestDataProvider.getAccountDetailsDTO();
@@ -336,7 +336,7 @@ public class AccountControllerTest {
     }
 
     @Test
-    public void testClearApiPermissions() {
+    void testClearApiPermissions() {
         doNothing().when(accountService).clearApiPermissions();
         accountController.clearApiPermissions();
         verify(accountService, atLeastOnce()).clearApiPermissions();

@@ -31,7 +31,7 @@ import com.mdtlabs.coreplatform.spiceservice.util.TestDataProvider;
  */
 @ExtendWith(MockitoExtension.class)
 @MockitoSettings(strictness = Strictness.LENIENT)
-public class MentalHealthControllerTest {
+class MentalHealthControllerTest {
 
     @InjectMocks
     private MentalHealthController mentalHealthController;

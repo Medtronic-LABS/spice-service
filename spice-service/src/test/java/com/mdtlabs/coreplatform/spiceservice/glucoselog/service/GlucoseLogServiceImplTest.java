@@ -50,7 +50,7 @@ import org.springframework.data.domain.Sort;
 
 @ExtendWith(MockitoExtension.class)
 @MockitoSettings(strictness = Strictness.LENIENT)
-public class GlucoseLogServiceImplTest {
+class GlucoseLogServiceImplTest {
 
     @InjectMocks
     private GlucoseLogServiceImpl glucoseLogService;

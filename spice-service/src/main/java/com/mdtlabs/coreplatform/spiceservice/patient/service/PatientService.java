@@ -1,7 +1,6 @@
 package com.mdtlabs.coreplatform.spiceservice.patient.service;
 
 import java.util.List;
-import java.util.Map;
 
 import com.mdtlabs.coreplatform.common.model.dto.spice.CommonRequestDTO;
 import com.mdtlabs.coreplatform.common.model.dto.spice.EnrollmentRequestDTO;

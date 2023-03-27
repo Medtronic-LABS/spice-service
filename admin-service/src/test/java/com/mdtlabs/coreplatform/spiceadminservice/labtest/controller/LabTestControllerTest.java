@@ -43,7 +43,7 @@ import com.mdtlabs.coreplatform.spiceadminservice.util.TestDataProvider;
  * @author Divya S
  */
 @ExtendWith(MockitoExtension.class)
-public class LabTestControllerTest {
+class LabTestControllerTest {
 
     @InjectMocks
     private LabTestController labTestController;
@@ -55,7 +55,7 @@ public class LabTestControllerTest {
     private ModelMapper modelMapper;
 
     @Test
-    public void testAddLabTest() {
+    void testAddLabTest() {
         //given
         LabTest labTest = TestDataProvider.getLabTest();
         LabTestDTO labTestDTO = TestDataProvider.getLabTestDTO();
@@ -73,7 +73,7 @@ public class LabTestControllerTest {
     @ParameterizedTest
     @NullSource
     @ValueSource(longs = {Constants.ONE, Constants.ZERO})
-    public void testGetAllLabTests(Long totalCount) {
+    void testGetAllLabTests(Long totalCount) {
         //given
         RequestDTO requestDTO = TestDataProvider.getRequestDto(Boolean.TRUE, TestConstants.ONE);
         ResponseListDTO responseListDTO = TestDataProvider.getResponseListDTO();
@@ -89,7 +89,7 @@ public class LabTestControllerTest {
     }
 
     @Test
-    public void testSearchLabTests() {
+    void testSearchLabTests() {
         //given
         RequestDTO requestDTO = TestDataProvider.getRequestDto(Boolean.TRUE, TestConstants.ONE);
 
@@ -103,7 +103,7 @@ public class LabTestControllerTest {
     }
 
     @Test
-    public void toVerifySearchLabTests() {
+    void toVerifySearchLabTests() {
         //given
         RequestDTO requestDTO = TestDataProvider.getRequestDto(Boolean.TRUE, TestConstants.TWO);
 
@@ -117,7 +117,7 @@ public class LabTestControllerTest {
     }
 
     @Test
-    public void testRemoveLabTest() {
+    void testRemoveLabTest() {
         //given
         RequestDTO requestDTO = TestDataProvider.getRequestDto(Boolean.TRUE, TestConstants.ONE);
 
@@ -131,7 +131,7 @@ public class LabTestControllerTest {
     }
 
     @Test
-    public void testUpdateLabTest() {
+    void testUpdateLabTest() {
         //given
         LabTest labTest = TestDataProvider.getLabTest();
         LabTestDTO labTestDTO = TestDataProvider.getLabTestDTO();
@@ -148,7 +148,7 @@ public class LabTestControllerTest {
 
 
     @Test
-    public void testGetLabTestById() {
+    void testGetLabTestById() {
         //given
         LabTest labTest = TestDataProvider.getLabTest();
         RequestDTO requestDTO = TestDataProvider.getRequestDto(Boolean.TRUE, TestConstants.ONE);
@@ -163,7 +163,7 @@ public class LabTestControllerTest {
     }
 
     @Test
-    public void testGetLabTestResultsById() {
+    void testGetLabTestResultsById() {
         //given
         List<LabTestResultDTO> labTestResults = List.copyOf(new ModelMapper().map(TestDataProvider.getLabTestResults(), new TypeToken<Set<LabTestResultDTO>>() {
                             }.getType()));
@@ -180,7 +180,7 @@ public class LabTestControllerTest {
     }
 
     @Test
-    public void testValidateLabTest() {
+    void testValidateLabTest() {
         //given
         LabTest labTest = TestDataProvider.getLabTest();
         LabTestDTO labTestDTO = TestDataProvider.getLabTestDTO();
@@ -196,7 +196,7 @@ public class LabTestControllerTest {
     }
 
     @Test
-    public void testGetLabTestByName() {
+    void testGetLabTestByName() {
         //given
         SearchRequestDTO searchRequestDTO = TestDataProvider.getSearchRequestDto(Constants.EMPTY, Constants.ZERO,
                 TestConstants.TEN);
@@ -215,7 +215,7 @@ public class LabTestControllerTest {
     }
 
     @Test
-    public void testGetLabTestsById() {
+    void testGetLabTestsById() {
         //given
         List<LabTest> labTests = TestDataProvider.getLabTests();
         Set<Long> labTestIds = Set.of(TestConstants.ONE, TestConstants.TWO);

@@ -25,7 +25,7 @@ class SpiceServiceApplicationTest {
     ConfigurableApplicationContext context;
 
     @Test
-    public void main() {
+    void main() {
         try (MockedStatic<SpiceServiceApplication> spiceServiceApplicationMock = Mockito.mockStatic(SpiceServiceApplication.class);
              MockedStatic<SpringApplication> springStatic = Mockito.mockStatic(
                      SpringApplication.class)) {

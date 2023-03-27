@@ -19,7 +19,7 @@ import com.mdtlabs.coreplatform.spiceservice.metadata.service.CultureService;
 import com.mdtlabs.coreplatform.spiceservice.util.TestDataProvider;
 
 @ExtendWith(MockitoExtension.class)
-public class CultureControllerTest {
+class CultureControllerTest {
 
     @InjectMocks
     private CultureController cultureController;

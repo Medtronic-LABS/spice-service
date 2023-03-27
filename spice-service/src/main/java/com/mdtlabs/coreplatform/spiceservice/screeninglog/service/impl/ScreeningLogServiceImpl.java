@@ -135,7 +135,7 @@ public class ScreeningLogServiceImpl implements ScreeningLogService {
         Long glucoseId = Objects.isNull(glucoseLog) ? null : glucoseLog.getId();
         patientAssessmentRepository.save(new PatientAssessment(bpLog.getId(), glucoseId, Constants.SCREENING,
             screeningLogData.getTenantId(), patientTracker.getId()));
-        checkScreeningLogDto(screeningLogDto, patientTracker, screeningLogResponse);
+        checkScreeningLogDto(screeningLogDto, patientTracker);
         return screeningLogResponse;
     }
 
@@ -145,10 +145,8 @@ public class ScreeningLogServiceImpl implements ScreeningLogService {
      *
      * @param screeningLogDto      - screening log dto
      * @param patientTracker       - entity
-     * @param screeningLogResponse - entity
      */
-    private void checkScreeningLogDto(ScreeningLogDTO screeningLogDto, PatientTracker patientTracker,
-            ScreeningLog screeningLogResponse) {
+    private void checkScreeningLogDto(ScreeningLogDTO screeningLogDto, PatientTracker patientTracker) {
         if (!Objects.isNull(screeningLogDto.getCustomizedWorkflows())
                 && !screeningLogDto.getCustomizedWorkflows().isEmpty()) {
             customizedModulesService.createCustomizedModules(screeningLogDto.getCustomizedWorkflows(),

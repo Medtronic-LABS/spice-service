@@ -31,12 +31,4 @@ public interface ComplaintsService extends GenericService<Complaints> {
 	 */
 	public Set<Complaints> getComplaintsByIds(Set<Long> ids);
 
-    /**
-     * This service retrieves complaints by Id's.
-     * 
-     * @param ids
-     * @return Complaints List
-     */
-    public List<Complaints> getCompliants();
-
 }

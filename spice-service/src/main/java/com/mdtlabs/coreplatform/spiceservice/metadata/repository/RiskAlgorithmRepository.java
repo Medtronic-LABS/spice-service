@@ -2,11 +2,9 @@ package com.mdtlabs.coreplatform.spiceservice.metadata.repository;
 
 import java.util.List;
 
-import org.springframework.data.domain.Sort;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.stereotype.Repository;
 
-import com.mdtlabs.coreplatform.common.annotations.DisableTenantFilter;
 import com.mdtlabs.coreplatform.common.model.entity.spice.RiskAlgorithm;
 
 /**

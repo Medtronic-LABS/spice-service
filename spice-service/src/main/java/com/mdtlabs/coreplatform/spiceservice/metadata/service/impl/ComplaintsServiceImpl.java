@@ -42,15 +42,4 @@ public class ComplaintsServiceImpl extends GenericServiceImpl<Complaints> implem
 	public Set<Complaints> getComplaintsByIds(Set<Long> ids) {
 		return complaintsRepository.findByIdInAndIsDeletedFalseAndIsActiveTrue(ids);
 	}
-    
-	/**
-	 * {@inheritDoc}
-	 */
-    public List<Complaints> getCompliants(){
-        if (Constants.COMPLAINTS.isEmpty()) {
-            Constants.COMPLAINTS = complaintsRepository.findByIsDeletedFalseAndIsActiveTrue();
-        }
-        return Constants.COMPLAINTS;
- 
-    }
 }

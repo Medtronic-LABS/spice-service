@@ -114,8 +114,7 @@ public class AccountServiceImpl implements AccountService {
         if (!Objects.isNull(accountDto.getCustomizedWorkflow())) {
             account.setCustomizedWorkflows(getAccountWorkflows(new ArrayList<>(accountDto.getCustomizedWorkflow())));
         }
-        Account createdAccount = accountRepository.save(account);
-        return createdAccount;
+        return accountRepository.save(account);
     }
 
     /**

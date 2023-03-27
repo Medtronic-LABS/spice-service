@@ -38,7 +38,7 @@ import com.mdtlabs.coreplatform.spiceservice.util.TestDataProvider;
  */
 @ExtendWith(MockitoExtension.class)
 @MockitoSettings(strictness = Strictness.LENIENT)
-public class AssessmentControllerTest {
+class AssessmentControllerTest {
 
     @InjectMocks()
     private AssessmentController assessmentController;
@@ -60,13 +60,13 @@ public class AssessmentControllerTest {
         Assertions.assertNotNull(assessmentResponseDTOSuccessResponse, "Response Should Not be Null");
         Assertions.assertEquals(assessmentService.createAssessment(assessmentDTO).getPatientDetails().getId(),
                 responseDTO.getPatientDetails().getId(), "Failed unMatches of objects");
-        Assertions.assertEquals(assessmentResponseDTOSuccessResponse.getStatusCode(),
-                HttpStatus.CREATED, "failed UnMatches status Codes");
+        Assertions.assertEquals(HttpStatus.CREATED,
+                assessmentResponseDTOSuccessResponse.getStatusCode(), "failed UnMatches status Codes");
     }
 
     @Test
     @DisplayName("CreateBpLog test")
-    public void createAssessmentBpLog() {
+    void createAssessmentBpLog() {
         //given
         BpLog bpLog = TestDataProvider.getBpLog();
         BpLogDTO bpLogDTO = TestDataProvider.getBpLogDTO();
@@ -95,8 +95,8 @@ public class AssessmentControllerTest {
         //then
         stringSuccessResponse = assessmentController.createGlucoseLogAssessment(glucoseLogDTO);
         GlucoseLog actualGlucoseLog = assessmentService.createAssessmentGlucoseLog(glucoseLog);
-        Assertions.assertEquals(stringSuccessResponse.getStatusCode(),
-                HttpStatus.CREATED, "Failed due to UnMatches of Status Code");
+        Assertions.assertEquals(HttpStatus.CREATED,
+                stringSuccessResponse.getStatusCode(), "Failed due to UnMatches of Status Code");
         Assertions.assertEquals(glucoseLog.getPatientTrackId(), actualGlucoseLog.getPatientTrackId(),
                 "failed UnMatches of PatientTrackerId");
         Assertions.assertEquals(glucoseLog.getGlucoseLogId(), actualGlucoseLog.getGlucoseLogId());

@@ -51,7 +51,7 @@ import com.mdtlabs.coreplatform.spiceservice.util.TestDataProvider;
 
 @ExtendWith(MockitoExtension.class)
 @MockitoSettings(strictness = Strictness.LENIENT)
-public class PatientNutritionLifestyleServiceImplTest {
+class PatientNutritionLifestyleServiceImplTest {
 
     @InjectMocks
     private PatientNutritionLifestyleServiceImpl patientNutritionLifestyleService;

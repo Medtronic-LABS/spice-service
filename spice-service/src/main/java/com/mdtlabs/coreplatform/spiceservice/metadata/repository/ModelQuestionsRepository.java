@@ -1,7 +1,6 @@
 package com.mdtlabs.coreplatform.spiceservice.metadata.repository;
 
 import java.util.List;
-import java.util.Set;
 
 import com.mdtlabs.coreplatform.common.model.entity.spice.ModelQuestions;
 import com.mdtlabs.coreplatform.common.repository.GenericRepository;

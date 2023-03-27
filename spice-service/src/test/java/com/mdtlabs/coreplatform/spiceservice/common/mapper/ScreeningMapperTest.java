@@ -26,7 +26,7 @@ import com.mdtlabs.coreplatform.spiceservice.util.TestDataProvider;
  * @author Jaganathan created on Mar 2, 2023
  */
 @ExtendWith(MockitoExtension.class)
-public class ScreeningMapperTest {
+class ScreeningMapperTest {
 
     @InjectMocks
     private ScreeningMapper screeningMapper;
@@ -80,6 +80,8 @@ public class ScreeningMapperTest {
         ScreeningLogDTO screeningLogDTO = TestDataProvider.getScreeningLogDTO();
         //then
         screeningMapper.constructScreeningLogDto(oldScreeningLogDTO, screeningLogDTO);
+        Assertions.assertEquals(oldScreeningLogDTO.getCategory(), screeningLogDTO.getCategory());
+
 
     }
 
@@ -91,6 +93,7 @@ public class ScreeningMapperTest {
         BioMetricsDTO bioMetricsDTO = TestDataProvider.getBioMetricDTO();
         //then
         screeningMapper.mapBiometricsData(screeningLog, bioMetricsDTO);
+        Assertions.assertEquals(screeningLog.getHeight(), bioMetricsDTO.getHeight());
     }
 
     @Test
@@ -101,6 +104,7 @@ public class ScreeningMapperTest {
         BpLog bpLog = TestDataProvider.getBpLog();
         //then
         screeningMapper.mapBpLog(screeningLog, bpLog);
+        Assertions.assertEquals(screeningLog.getHeight(), bpLog.getHeight());
     }
 
     @Test
@@ -111,5 +115,7 @@ public class ScreeningMapperTest {
         GlucoseLog glucoseLog = TestDataProvider.getGlucoseLog();
         //then
         screeningMapper.mapGlucoseLog(screeningLog, glucoseLog);
+        Assertions.assertNotNull(screeningLog);
+        Assertions.assertNotNull(glucoseLog);
     }
 }

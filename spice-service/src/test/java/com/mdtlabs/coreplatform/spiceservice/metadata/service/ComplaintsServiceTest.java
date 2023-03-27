@@ -81,11 +81,11 @@ class ComplaintsServiceTest {
         when(complaintsRepository.findByIsDeletedFalseAndIsActiveTrue()).thenReturn(complaints);
 
         //then
-        List<Complaints> complaintsList = complaintsService.getCompliants();
+        List<Complaints> complaintsList = complaintsService.findByIsDeletedFalseAndIsActiveTrue();
         Assertions.assertNotNull(complaintsList);
 
         //then
-        complaintsList = complaintsService.getCompliants();
+        complaintsList = complaintsService.findByIsDeletedFalseAndIsActiveTrue();
         Assertions.assertFalse(Constants.COMPLAINTS.isEmpty());
     }
 }

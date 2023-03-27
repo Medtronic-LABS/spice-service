@@ -55,7 +55,7 @@ class OperatingUnitControllerTest {
     @ParameterizedTest
     @NullSource
     @ValueSource(longs = {Constants.ONE, Constants.ZERO})
-    public void testGetOperatingUnitList(Long totalCount) {
+    void testGetOperatingUnitList(Long totalCount) {
         //given
         RequestDTO requestDTO = TestDataProvider.getRequestDto(Boolean.TRUE, TestConstants.ONE);
         requestDTO.setSearchTerm(Constants.SEARCH_TERM);
@@ -75,7 +75,7 @@ class OperatingUnitControllerTest {
     @ParameterizedTest
     @NullSource
     @ValueSource(longs = {Constants.ONE, Constants.ZERO})
-    public void testGetAllOperatingUnits(Long totalCount) {
+    void testGetAllOperatingUnits(Long totalCount) {
         //given
         SearchRequestDTO searchRequestDTO = TestDataProvider.getSearchRequestDto(TestConstants.OU_NAME, Constants.ZERO,
                 TestConstants.TEN);
@@ -93,7 +93,7 @@ class OperatingUnitControllerTest {
     }
 
     @Test
-    public void testGetOperatingUnitDetails() {
+    void testGetOperatingUnitDetails() {
         //given
         OperatingUnitDetailsDTO operatingUnitDetailsDTO = TestDataProvider.getOperatingUnitDetailsDTO();
         CommonRequestDTO commonRequestDTO = TestDataProvider.getCommonRequestDTO(TestConstants.ONE, TestConstants.ONE);
@@ -109,7 +109,7 @@ class OperatingUnitControllerTest {
     }
 
     @Test
-    public void testAddAccountAdmin() {
+    void testAddAccountAdmin() {
         //given
         User user = TestDataProvider.getUser();
         UserDetailsDTO userDTO = TestDataProvider.getUserDetailsDTO();
@@ -125,7 +125,7 @@ class OperatingUnitControllerTest {
     }
 
     @Test
-    public void testUpdateOperatingUnit() {
+    void testUpdateOperatingUnit() {
         //given
         Operatingunit operatingUnit = TestDataProvider.getOperatingUnit();
         OperatingUnitDTO operatingUnitDTO = TestDataProvider.getOperatingUnitDTO();
@@ -142,7 +142,7 @@ class OperatingUnitControllerTest {
     }
 
     @Test
-    public void testUpdateOperatingUnitAdmin() {
+    void testUpdateOperatingUnitAdmin() {
         //given
         User user = TestDataProvider.getUser();
         UserDetailsDTO userDTO = TestDataProvider.getUserDetailsDTO();
@@ -158,7 +158,7 @@ class OperatingUnitControllerTest {
     }
 
     @Test
-    public void testDeleteOperatingUnitAdmin() {
+    void testDeleteOperatingUnitAdmin() {
         //given
         CommonRequestDTO commonRequestDTO = TestDataProvider.getCommonRequestDTO(TestConstants.ONE, TestConstants.ONE);
 
@@ -173,7 +173,7 @@ class OperatingUnitControllerTest {
     }
 
     @Test
-    public void testCreateOperatingUnit() {
+    void testCreateOperatingUnit() {
         //given
         Operatingunit operatingUnit = TestDataProvider.getOperatingUnit();
         operatingUnit.setId(TestConstants.ONE);

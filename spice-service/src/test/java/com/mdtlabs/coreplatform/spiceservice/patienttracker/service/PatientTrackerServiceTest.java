@@ -690,7 +690,8 @@ class PatientTrackerServiceTest {
                 .thenReturn(patientTrackerPage);
 
         //then
-        patientTrackerService.searchPatients(patientRequestDTO);
+        ResponseListDTO responseListDTO = patientTrackerService.searchPatients(patientRequestDTO);
+        Assertions.assertNotNull(responseListDTO);
     }
 
     //@ParameterizedTest

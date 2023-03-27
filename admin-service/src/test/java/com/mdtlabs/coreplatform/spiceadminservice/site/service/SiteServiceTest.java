@@ -83,7 +83,7 @@ import com.mdtlabs.coreplatform.spiceadminservice.util.TestDataProvider;
  */
 @ExtendWith(MockitoExtension.class)
 @MockitoSettings(strictness = Strictness.LENIENT)
-public class SiteServiceTest {
+class SiteServiceTest {
 
     @InjectMocks
     private SiteServiceImpl siteService;
@@ -109,7 +109,7 @@ public class SiteServiceTest {
     @ParameterizedTest
     @NullSource
     @ValueSource(longs = {0, 1})
-    public void testAddSite(Long id) {
+    void testAddSite(Long id) {
         //given
         Site site = TestDataProvider.getSite();
         site.setId(id);
@@ -128,7 +128,7 @@ public class SiteServiceTest {
     }
 
     @Test
-    public void updateSite() {
+    void updateSite() {
         //given
         Site site = TestDataProvider.getSite();
         site.setId(TestConstants.ONE);
@@ -153,7 +153,7 @@ public class SiteServiceTest {
     }
 
     @Test
-    public void testActivateDeactivateSite() {
+    void testActivateDeactivateSite() {
         //given
         Site site = TestDataProvider.getSite();
         site.setActive(Boolean.TRUE);
@@ -172,7 +172,7 @@ public class SiteServiceTest {
     }
 
     @Test
-    public void testGetSitesByTenantIds() {
+    void testGetSitesByTenantIds() {
         //given
         List<Long> tenantIds = List.of(TestConstants.ONE, TestConstants.TWO);
         List<Site> sites = TestDataProvider.getSiteList();
@@ -188,7 +188,7 @@ public class SiteServiceTest {
     }
 
     @Test
-    public void testGetSitesByOperatingUnitId() {
+    void testGetSitesByOperatingUnitId() {
         //given
         Long operatingUnitId = TestConstants.ONE;
         List<Site> sites = TestDataProvider.getSiteList();
@@ -205,7 +205,7 @@ public class SiteServiceTest {
     }
 
     @Test
-    public void testGetSiteById() {
+    void testGetSiteById() {
         //given
         Site site = TestDataProvider.getSite();
         Long siteId = TestConstants.ONE;
@@ -221,7 +221,7 @@ public class SiteServiceTest {
     }
 
     @Test
-    public void testActivateOrDeactivateSites() {
+    void testActivateOrDeactivateSites() {
         //given
         List<Site> sites = TestDataProvider.getSiteList();
         sites.get(0).setActive(true);
@@ -242,7 +242,7 @@ public class SiteServiceTest {
     }
 
     @Test
-    public void testGetSiteDetails() {
+    void testGetSiteDetails() {
         //given
         CommonRequestDTO commonRequestDTO = TestDataProvider.getCommonRequestDTO(TestConstants.ONE, TestConstants.ONE);
         Site site = TestDataProvider.getSite();
@@ -289,7 +289,7 @@ public class SiteServiceTest {
     }
 
     @Test
-    public void testAddSiteAdmin() {
+    void testAddSiteAdmin() {
         //given
         SiteUserDTO siteUserDTO = TestDataProvider.getSiteUserDTO();
         siteUserDTO.setRedRisk(true);
@@ -320,7 +320,7 @@ public class SiteServiceTest {
     }
 
     @Test
-    public void testUpdateSiteAdmin() {
+    void testUpdateSiteAdmin() {
         //given
         SiteUserDTO siteUserDTO = TestDataProvider.getSiteUserDTO();
         User user = TestDataProvider.getUser();
@@ -340,7 +340,7 @@ public class SiteServiceTest {
     }
 
     @Test
-    public void testDeleteSiteAdmin() {
+    void testDeleteSiteAdmin() {
         //given
         CommonRequestDTO commonRequestDTO = TestDataProvider.getCommonRequestDTO(TestConstants.ONE, TestConstants.ONE);
         ResponseEntity<Boolean> response = new ResponseEntity<>(Boolean.TRUE, HttpStatus.OK);
@@ -359,7 +359,7 @@ public class SiteServiceTest {
     }
 
     @Test
-    public void testGetSiteByIds() {
+    void testGetSiteByIds() {
         //given
         Set<Long> ids = Set.of(TestConstants.ONE, TestConstants.TWO);
         Set<Site> sites = TestDataProvider.getSites();
@@ -375,7 +375,7 @@ public class SiteServiceTest {
     }
 
     @Test
-    public void testGetSiteByRefId() {
+    void testGetSiteByRefId() {
         //given
         Site site = TestDataProvider.getSite();
         String refId = Constants.REF_ID;
@@ -391,7 +391,7 @@ public class SiteServiceTest {
     }
 
     @Test
-    public void testGetSiteCountByOperatingUnitIds() {
+    void testGetSiteCountByOperatingUnitIds() {
         //given
         List<Long> ids = List.of(TestConstants.ONE);
         List<Map<String, Object>> response = List.of(Map.of("1", Constants.ONE));
@@ -407,7 +407,7 @@ public class SiteServiceTest {
     }
 
     @Test
-    public void testGetCountByAccountIds() {
+    void testGetCountByAccountIds() {
         //given
         List<Long> ids = List.of(TestConstants.ONE);
         List<Map<String, Object>> response = List.of(Map.of("1", Constants.ONE));
@@ -423,7 +423,7 @@ public class SiteServiceTest {
     }
 
     @Test
-    public void testGetSiteCountByCountryIds() {
+    void testGetSiteCountByCountryIds() {
         //given
         List<Long> ids = List.of(TestConstants.ONE);
         List<Map<String, Object>> response = List.of(Map.of("1", Constants.ONE));
@@ -439,7 +439,7 @@ public class SiteServiceTest {
     }
 
     @Test
-    public void testGetSiteByCountry() {
+    void testGetSiteByCountry() {
         //given
         CommonRequestDTO commonRequestDTO = TestDataProvider.getCommonRequestDTO(TestConstants.ONE, TestConstants.ONE);
         commonRequestDTO.setCountryId(TestConstants.ONE);
@@ -458,7 +458,7 @@ public class SiteServiceTest {
     }
 
     @Test
-    public void testGetSiteByCountryEmpty() {
+    void testGetSiteByCountryEmpty() {
         //given
         CommonRequestDTO commonRequestDTO = TestDataProvider.getCommonRequestDTO(TestConstants.ONE, TestConstants.ONE);
         commonRequestDTO.setCountryId(TestConstants.ONE);
@@ -475,7 +475,7 @@ public class SiteServiceTest {
     }
 
     @Test
-    public void throwBadRequestException() {
+    void throwBadRequestException() {
         //when
         when(siteRepository.findByIdAndIsActive(TestConstants.ONE, Boolean.TRUE)).thenReturn(null);
 
@@ -485,7 +485,7 @@ public class SiteServiceTest {
     }
 
     @Test
-    public void throwDataConflictException() {
+    void throwDataConflictException() {
         //given
         Site site = TestDataProvider.getSite();
         site.setName(TestConstants.SITE_NAME);
@@ -500,7 +500,7 @@ public class SiteServiceTest {
 
     @ParameterizedTest
     @CsvSource({"1,", ",1"})
-    public void getSiteDetailsException(Long id, Long tenantId) {
+    void getSiteDetailsException(Long id, Long tenantId) {
         //given
         CommonRequestDTO commonRequestDTO = TestDataProvider.getCommonRequestDTO(id, tenantId);
         CommonRequestDTO requestData = TestDataProvider.getCommonRequestDTO(TestConstants.ONE, TestConstants.ONE);
@@ -513,7 +513,7 @@ public class SiteServiceTest {
     }
 
     @Test
-    public void testGetSites() {
+    void testGetSites() {
         //given
         RequestDTO requestDTO = TestDataProvider.getRequestDtoForPagination(Constants.EMPTY, Constants.ZERO, TestConstants.TEN);
         requestDTO.setTenantId(TestConstants.ONE);
@@ -545,7 +545,7 @@ public class SiteServiceTest {
     }
 
     @Test
-    public void getSitesWithInvalidSearchTerm() {
+    void getSitesWithInvalidSearchTerm() {
         //given
         RequestDTO requestDTO = TestDataProvider.getRequestDtoForPagination(Constants.EMPTY, Constants.ZERO, TestConstants.TEN);
         TestCommonMethods.init();
@@ -562,7 +562,7 @@ public class SiteServiceTest {
     }
 
     @Test
-    public void testGetCitiesList() {
+    void testGetCitiesList() {
         //given
         JSONObject cities = new JSONObject();
         JSONArray jsonArray = new JSONArray();
@@ -597,7 +597,7 @@ public class SiteServiceTest {
     }
 
     @Test
-    public void testGetCityCoordinates() {
+    void testGetCityCoordinates() {
         //given
         Map<String, Double> displayPositionMap = new HashMap<>();
         displayPositionMap.put("Latitude", 8.36429);

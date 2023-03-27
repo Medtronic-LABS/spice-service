@@ -19,7 +19,7 @@ import com.mdtlabs.coreplatform.spiceservice.patientmedicalcompliance.service.im
 import com.mdtlabs.coreplatform.spiceservice.util.TestDataProvider;
 
 @ExtendWith(MockitoExtension.class)
-public class PatientMedicalComplianceServiceImplTest {
+class PatientMedicalComplianceServiceImplTest {
 
     @InjectMocks
     private PatientMedicalComplianceServiceImpl medicalComplianceService;

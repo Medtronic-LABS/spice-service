@@ -159,7 +159,7 @@ public class PatientNutritionLifestyleServiceImpl implements PatientNutritionLif
 		    nutritionLifestyleResponse.setId(patientNutritionLifestyle.getId());
 		    nutritionLifestyleResponse.setLifestyle(patientNutritionLifestyle.getLifestyles().stream()
 		            .map(lifestyle -> Map.of(FieldConstants.NAME, lifestyle.getName(), Constants.CULTURE_VALUE,
-                        cultureMap.get(lifestyle.getId()))).collect(Collectors.toList()));
+                        cultureMap.get(lifestyle.getId()))).toList());
 		    nutritionLifestyleResponse.setReferredDate(patientNutritionLifestyle.getReferredDate());
 		    nutritionLifestyleResponse.setAssessedDate(patientNutritionLifestyle.getAssessedDate());
 		    nutritionLifestyleResponse.setClinicianNote(patientNutritionLifestyle.getClinicianNote());

@@ -11,9 +11,6 @@ import org.springframework.transaction.annotation.Transactional;
 
 import com.mdtlabs.coreplatform.common.model.entity.spice.MentalHealth;
 
-import java.util.List;
-
-
 /**
  * <p>
  * This repository class is responsible for communication between database and

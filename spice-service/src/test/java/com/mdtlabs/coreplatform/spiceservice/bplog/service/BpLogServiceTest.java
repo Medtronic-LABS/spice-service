@@ -54,7 +54,7 @@ import com.mdtlabs.coreplatform.spiceservice.util.TestDataProvider;
  */
 @ExtendWith(MockitoExtension.class)
 @MockitoSettings(strictness = Strictness.LENIENT)
-public class BpLogServiceTest {
+class BpLogServiceTest {
 
     @InjectMocks
     private BpLogServiceImpl bpLogService;

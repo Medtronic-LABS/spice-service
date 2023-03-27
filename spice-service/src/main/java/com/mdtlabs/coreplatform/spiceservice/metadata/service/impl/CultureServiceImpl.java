@@ -64,37 +64,55 @@ public class CultureServiceImpl extends GenericServiceImpl<Culture> implements C
         Map<Long, Map<String, Map<Long, Object>>> jsonCultureValuesMap = new HashMap<>();
         cultureValuesList.forEach(cultureValue -> {
             if (!Objects.isNull(cultureValue.getCultureValue())) {
-                Map<String, Map<Long, String>> cultureValues = new HashMap<>();
-                if(cultureValuesMap.containsKey(cultureValue.getCultureId())) {
-                    cultureValues = cultureValuesMap.get(cultureValue.getCultureId());
-                }
-                if (cultureValues.containsKey(cultureValue.getFormName())) {
-                    cultureValues.get(cultureValue.getFormName()).put(cultureValue.getFormDataId(),
-                            cultureValue.getCultureValue());
-                } else {
-                    Map<Long, String> cultureMap = new HashMap<>();
-                    cultureMap.put(cultureValue.getFormDataId(), cultureValue.getCultureValue());
-                    cultureValues.put(cultureValue.getFormName(), cultureMap);
-                }
-                cultureValuesMap.put(cultureValue.getCultureId(), cultureValues);
+                mapCultureValuesWithCultureId(cultureValue, cultureValuesMap);
             } else if (!Objects.isNull(cultureValue.getJsonCultureValue())) {
-                Map<String, Map<Long, Object>> cultureValues = new HashMap<>();
-                if(jsonCultureValuesMap.containsKey(cultureValue.getCultureId())) {
-                    cultureValues = jsonCultureValuesMap.get(cultureValue.getCultureId());
-                }
-                if (cultureValues.containsKey(cultureValue.getFormName())) {
-                    cultureValues.get(cultureValue.getFormName()).put(cultureValue.getFormDataId(),
-                            cultureValue.getJsonCultureValue());
-                } else {
-                    Map<Long, Object> cultureMap = new HashMap<>();
-                    cultureMap.put(cultureValue.getFormDataId(), cultureValue.getJsonCultureValue());
-                    cultureValues.put(cultureValue.getFormName(), cultureMap);
-                }
-                jsonCultureValuesMap.put(cultureValue.getCultureId(), cultureValues);
+                mapJSONCultureValuesWithCultureId(cultureValue, jsonCultureValuesMap);
             }
         });
         Constants.CULTURE_VALUES_MAP = cultureValuesMap;
         Constants.JSON_CULTURE_VALUES_MAP = jsonCultureValuesMap; 
+    }
+
+    /**
+     *  Map culture values with the respective culture ID.
+     * @param cultureValue List of culture values.
+     * @param cultureValuesMap Culture values mapped with the culture ID.
+     */
+    private void mapCultureValuesWithCultureId(CultureValues cultureValue, Map<Long, Map<String, Map<Long, String>>> cultureValuesMap) {
+        Map<String, Map<Long, String>> cultureValues = new HashMap<>();
+        if(cultureValuesMap.containsKey(cultureValue.getCultureId())) {
+            cultureValues = cultureValuesMap.get(cultureValue.getCultureId());
+        }
+        if (cultureValues.containsKey(cultureValue.getFormName())) {
+            cultureValues.get(cultureValue.getFormName()).put(cultureValue.getFormDataId(),
+                    cultureValue.getCultureValue());
+        } else {
+            Map<Long, String> cultureMap = new HashMap<>();
+            cultureMap.put(cultureValue.getFormDataId(), cultureValue.getCultureValue());
+            cultureValues.put(cultureValue.getFormName(), cultureMap);
+        }
+        cultureValuesMap.put(cultureValue.getCultureId(), cultureValues);
+    }
+
+    /**
+     *  Map JSON culture values with the respective culture ID.
+     * @param cultureValue List of culture values.
+     * @param jsonCultureValuesMap Culture JSON values mapped with the culture ID.
+     */
+    private void mapJSONCultureValuesWithCultureId(CultureValues cultureValue, Map<Long, Map<String, Map<Long, Object>>> jsonCultureValuesMap) {
+        Map<String, Map<Long, Object>> cultureValues = new HashMap<>();
+        if(jsonCultureValuesMap.containsKey(cultureValue.getCultureId())) {
+            cultureValues = jsonCultureValuesMap.get(cultureValue.getCultureId());
+        }
+        if (cultureValues.containsKey(cultureValue.getFormName())) {
+            cultureValues.get(cultureValue.getFormName()).put(cultureValue.getFormDataId(),
+                    cultureValue.getJsonCultureValue());
+        } else {
+            Map<Long, Object> cultureMap = new HashMap<>();
+            cultureMap.put(cultureValue.getFormDataId(), cultureValue.getJsonCultureValue());
+            cultureValues.put(cultureValue.getFormName(), cultureMap);
+        }
+        jsonCultureValuesMap.put(cultureValue.getCultureId(), cultureValues);
     }
 
 }

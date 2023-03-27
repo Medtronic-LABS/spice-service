@@ -23,7 +23,7 @@ class AwsConfigTest {
     AwsConfig awsConfig;
     
     @Test
-    public void generateSsmClient() {
+    void generateSsmClient() {
         //given
         ReflectionTestUtils.setField(awsConfig, "regionCloud", "us-east-1");
 

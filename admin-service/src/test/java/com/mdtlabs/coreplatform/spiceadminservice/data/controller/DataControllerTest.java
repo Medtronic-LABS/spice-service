@@ -47,7 +47,7 @@ import com.mdtlabs.coreplatform.spiceadminservice.util.TestDataProvider;
  */
 @ExtendWith(MockitoExtension.class)
 @MockitoSettings(strictness = Strictness.LENIENT)
-public class DataControllerTest {
+class DataControllerTest {
 
     @InjectMocks
     private DataController dataController;
@@ -59,7 +59,7 @@ public class DataControllerTest {
     private ModelMapper modelMapper;
 
     @Test
-    public void testGetAllCountries() {
+    void testGetAllCountries() {
         //given
         List<Country> countries = TestDataProvider.getCountries();
         RequestDTO requestDTO = TestDataProvider.getRequestDto(Boolean.TRUE, TestConstants.ONE);
@@ -77,7 +77,7 @@ public class DataControllerTest {
     }
 
     @Test
-    public void testGetAllCountriesEmpty() {
+    void testGetAllCountriesEmpty() {
         //given
         RequestDTO requestDTO = TestDataProvider.getRequestDto(Boolean.TRUE, TestConstants.ONE);
 
@@ -91,7 +91,7 @@ public class DataControllerTest {
     }
 
     @Test
-    public void testAddCounty() {
+    void testAddCounty() {
         //given
         CountyDTO countyDTO = TestDataProvider.getCountyDTO();
         County county = TestDataProvider.getCounty();
@@ -107,7 +107,7 @@ public class DataControllerTest {
     }
 
     @Test
-    public void testGetCountyById() {
+    void testGetCountyById() {
         //given
         County county = TestDataProvider.getCounty();
 
@@ -121,7 +121,7 @@ public class DataControllerTest {
     }
 
     @Test
-    public void testGetAllCountyByCountryId() {
+    void testGetAllCountyByCountryId() {
         //given
         List<County> counties = TestDataProvider.getCounties();
 
@@ -135,7 +135,7 @@ public class DataControllerTest {
     }
 
     @Test
-    public void testCreateCountry() {
+    void testCreateCountry() {
         //given
         Country country = TestDataProvider.getCountry();
         CountryDTO countryDTO = TestDataProvider.getCountryDto();
@@ -151,7 +151,7 @@ public class DataControllerTest {
     }
 
     @Test
-    public void testUpdateCountry() {
+    void testUpdateCountry() {
         //given
         Country country = TestDataProvider.getCountry();
         CountryDTO countryDTO = TestDataProvider.getCountryDto();
@@ -167,7 +167,7 @@ public class DataControllerTest {
     }
 
     @Test
-    public void testCreateSubCounty() {
+    void testCreateSubCounty() {
         //given
         Subcounty subcounty = TestDataProvider.getSubCounty();
         SubCountyDTO subCountyDTO = TestDataProvider.getSubCountyDto();
@@ -183,7 +183,7 @@ public class DataControllerTest {
     }
 
     @Test
-    public void testGetCountryById() {
+    void testGetCountryById() {
         //given
         CommonRequestDTO commonRequestDTO = TestDataProvider.getCommonRequestDTO(TestConstants.ONE, TestConstants.ONE);
         CountryOrganizationDTO countryOrganizationDTO = TestDataProvider.getCountryOrganizationDTO();
@@ -199,7 +199,7 @@ public class DataControllerTest {
     }
 
     @Test
-    public void testUpdateSubCountry() {
+    void testUpdateSubCountry() {
         //given
         Subcounty subcounty = TestDataProvider.getSubCounty();
         SubCountyDTO subCountyDTO = TestDataProvider.getSubCountyDto();
@@ -215,7 +215,7 @@ public class DataControllerTest {
     }
 
     @Test
-    public void testGetSubCountyById() {
+    void testGetSubCountyById() {
         //given
         Subcounty subcounty = TestDataProvider.getSubCounty();
 
@@ -229,7 +229,7 @@ public class DataControllerTest {
     }
 
     @Test
-    public void testGetAllSubCounty() {
+    void testGetAllSubCounty() {
         //given
         List<Subcounty> subCounties = TestDataProvider.getSubCounties();
 
@@ -244,7 +244,7 @@ public class DataControllerTest {
     }
 
     @Test
-    public void testGetAllSubCountyEmpty() {
+    void testGetAllSubCountyEmpty() {
         //given
         List<Subcounty> subCounties = new ArrayList<>();
 
@@ -259,7 +259,7 @@ public class DataControllerTest {
     }
 
     @Test
-    public void testGetCountryList() {
+    void testGetCountryList() {
         //given
         RequestDTO requestDto = TestDataProvider.getRequestDto(Boolean.TRUE, TestConstants.ONE);
         List<Country> countries = TestDataProvider.getCountries();
@@ -277,7 +277,7 @@ public class DataControllerTest {
     }
 
     @Test
-    public void testGetEmptyCountryList() {
+    void testGetEmptyCountryList() {
         //given
         RequestDTO requestDto = TestDataProvider.getRequestDto(Boolean.TRUE, TestConstants.ONE);
         Map<String, Object> response = new HashMap<>();
@@ -292,7 +292,7 @@ public class DataControllerTest {
     }
 
     @Test
-    public void testGetAllSubCountyByCountryId() {
+    void testGetAllSubCountyByCountryId() {
         //given
         List<Subcounty> subcounties = TestDataProvider.getSubCounties();
 
@@ -306,7 +306,7 @@ public class DataControllerTest {
     }
 
     @Test
-    public void testGetCountry() {
+    void testGetCountry() {
         //given
         Country country = TestDataProvider.getCountry();
 
@@ -320,7 +320,7 @@ public class DataControllerTest {
     }
 
     @Test
-    public void testAddRegionAdmin() {
+    void testAddRegionAdmin() {
         //given
         User user = TestDataProvider.getUser();
         UserDetailsDTO userDTO = TestDataProvider.getUserDetailsDTO();
@@ -335,7 +335,7 @@ public class DataControllerTest {
     }
 
     @Test
-    public void testUpdateRegionAdmin() {
+    void testUpdateRegionAdmin() {
         //given
         User user = TestDataProvider.getUser();
         UserDetailsDTO userDTO = TestDataProvider.getUserDetailsDTO();
@@ -350,7 +350,7 @@ public class DataControllerTest {
     }
 
     @Test
-    public void testRemoveRegionAdmin() {
+    void testRemoveRegionAdmin() {
         //given
         CommonRequestDTO commonRequestDTO = TestDataProvider.getCommonRequestDTO(TestConstants.ONE, TestConstants.ONE);
 
@@ -364,7 +364,7 @@ public class DataControllerTest {
     }
 
     @Test
-    public void testGetCountries() {
+    void testGetCountries() {
         //given
         List<Country> countries = TestDataProvider.getCountries();
 
@@ -378,7 +378,7 @@ public class DataControllerTest {
     }
 
     @Test
-    public void testGetEmptyCountries() {
+    void testGetEmptyCountries() {
         //given
         List<Country> countries = new ArrayList<>();
 
@@ -392,7 +392,7 @@ public class DataControllerTest {
     }
 
     @Test
-    public void testDeactivateRegion() {
+    void testDeactivateRegion() {
         //when
         when(dataService.activateOrDeactiveRegion(TestConstants.ONE, Boolean.FALSE)).thenReturn(Boolean.TRUE);
 
@@ -403,7 +403,7 @@ public class DataControllerTest {
     }
 
     @Test
-    public void testGetAllSubCountyByCountyId() {
+    void testGetAllSubCountyByCountyId() {
         //given
         List<Subcounty> subCounties = TestDataProvider.getSubCounties();
 
@@ -417,7 +417,7 @@ public class DataControllerTest {
     }
 
     @Test
-    public void testGetAllSubCountyByCountyIdNull() {
+    void testGetAllSubCountyByCountyIdNull() {
         //when
         when(dataService.getAllSubCountyByCountyId(TestConstants.ONE)).thenReturn(null);
 

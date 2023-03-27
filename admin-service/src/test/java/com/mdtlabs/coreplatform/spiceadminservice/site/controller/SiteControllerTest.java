@@ -41,7 +41,7 @@ import com.mdtlabs.coreplatform.spiceadminservice.util.TestDataProvider;
  * @author Divya S
  */
 @ExtendWith(MockitoExtension.class)
-public class SiteControllerTest {
+class SiteControllerTest {
 
     @InjectMocks
     private SiteController siteController;
@@ -53,7 +53,7 @@ public class SiteControllerTest {
     private ModelMapper modelMapper;
 
     @Test
-    public void testAddSite() {
+    void testAddSite() {
         //given
         Site site = TestDataProvider.getSite();
         SiteDTO siteDTO = TestDataProvider.getSiteDTO();
@@ -69,7 +69,7 @@ public class SiteControllerTest {
     }
 
     @Test
-    public void testUpdateSite() {
+    void testUpdateSite() {
         //given
         Site site = TestDataProvider.getSite();
         site.setId(TestConstants.ONE);
@@ -86,7 +86,7 @@ public class SiteControllerTest {
     }
 
     @Test
-    public void testGetSiteList() {
+    void testGetSiteList() {
         //given
         RequestDTO requestDTO = TestDataProvider.getRequestDto(Boolean.TRUE, TestConstants.ONE);
         ResponseListDTO response = TestDataProvider.getResponseListDTO();
@@ -102,7 +102,7 @@ public class SiteControllerTest {
     }
 
     @Test
-    public void testGetSitesByOperatingUnitId() {
+    void testGetSitesByOperatingUnitId() {
         //given
         List<Site> sites = TestDataProvider.getSiteList();
 
@@ -117,7 +117,7 @@ public class SiteControllerTest {
     }
 
     @Test
-    public void testGetSiteByRefId() {
+    void testGetSiteByRefId() {
         //given
         Site site = TestDataProvider.getSite();
 
@@ -131,7 +131,7 @@ public class SiteControllerTest {
     }
 
     @Test
-    public void testGetSiteDetails() {
+    void testGetSiteDetails() {
         //given
         SiteDetailsDTO siteDetailsDTO = TestDataProvider.getSiteDetailsDTO();
         CommonRequestDTO requestDto = TestDataProvider.getCommonRequestDTO(TestConstants.ONE, TestConstants.ONE);
@@ -146,7 +146,7 @@ public class SiteControllerTest {
     }
 
     @Test
-    public void testAddAccountAdmin() {
+    void testAddAccountAdmin() {
         //given
         SiteUserDTO siteUserDTO = TestDataProvider.getSiteUserDTO();
         User user = TestDataProvider.getUser();
@@ -161,7 +161,7 @@ public class SiteControllerTest {
     }
 
     @Test
-    public void testGetSiteById() {
+    void testGetSiteById() {
         //given
         Site site = TestDataProvider.getSite();
 
@@ -175,7 +175,7 @@ public class SiteControllerTest {
     }
 
     @Test
-    public void testUpdateAccountAdmin() {
+    void testUpdateAccountAdmin() {
         //given
         SiteUserDTO siteUserDTO = TestDataProvider.getSiteUserDTO();
         User user = TestDataProvider.getUser();
@@ -190,7 +190,7 @@ public class SiteControllerTest {
     }
 
     @Test
-    public void testDeleteAccountAdmin() {
+    void testDeleteAccountAdmin() {
         //given
         CommonRequestDTO commonRequestDTO = TestDataProvider.getCommonRequestDTO(TestConstants.ONE, TestConstants.ONE);
 
@@ -204,7 +204,7 @@ public class SiteControllerTest {
     }
 
     @Test
-    public void testGetSitesByTenantIds() {
+    void testGetSitesByTenantIds() {
         //given
         List<Long> tenants = List.of(TestConstants.ONE, TestConstants.TWO);
         List<Site> sites = TestDataProvider.getSiteList();
@@ -219,7 +219,7 @@ public class SiteControllerTest {
     }
 
     @Test
-    public void testGetSiteByCountry() {
+    void testGetSiteByCountry() {
         //given
         CommonRequestDTO commonRequestDTO = TestDataProvider.getCommonRequestDTO(TestConstants.ONE, TestConstants.ONE);
         List<Site> sites = TestDataProvider.getSiteList();
@@ -234,7 +234,7 @@ public class SiteControllerTest {
     }
 
     @Test
-    public void testGetCitiesList() {
+    void testGetCitiesList() {
         //given
         RequestDTO requestDTO = TestDataProvider.getRequestDto(Boolean.TRUE, TestConstants.ONE);
         List<Map<String, String>> cities = List.of(Map.of(TestConstants.CITY_NAME, TestConstants.CITY_NAME));
@@ -251,7 +251,7 @@ public class SiteControllerTest {
     }
 
     @Test
-    public void testGetCityCoordinates() {
+    void testGetCityCoordinates() {
         //given
         RequestDTO requestDTO = TestDataProvider.getRequestDto(Boolean.TRUE, TestConstants.ONE);
         Map<String, Object> cityCoordinates = Map.of(TestConstants.CITY_NAME, TestConstants.CITY_NAME);

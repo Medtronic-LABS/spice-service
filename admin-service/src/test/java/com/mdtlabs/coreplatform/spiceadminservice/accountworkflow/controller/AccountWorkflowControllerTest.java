@@ -50,7 +50,7 @@ public class AccountWorkflowControllerTest {
     private ModelMapper modelMapper;
 
     @Test
-    public void testAddAccountWorkflow() {
+    void testAddAccountWorkflow() {
         //given
         AccountWorkflow accountWorkflow = TestDataProvider.getAccountWorkflow();
         AccountDetailsWorkflowDTO accountDetailsWorkflowDTO = TestDataProvider.getAccountDetailsWorkflowDTO();
@@ -67,7 +67,7 @@ public class AccountWorkflowControllerTest {
     }
 
     @Test
-    public void testGetAccountWorkFlowByRefId() {
+    void testGetAccountWorkFlowByRefId() {
         //given
         AccountWorkflow accountWorkflow = TestDataProvider.getAccountWorkflow();
 
@@ -82,7 +82,7 @@ public class AccountWorkflowControllerTest {
     }
 
     @Test
-    public void testUpdateAccountWorkflow() {
+    void testUpdateAccountWorkflow() {
         //given
         AccountWorkflow accountWorkflow = TestDataProvider.getAccountWorkflow();
         AccountDetailsWorkflowDTO accountDetailsWorkflowDTO = TestDataProvider.getAccountDetailsWorkflowDTO();
@@ -99,7 +99,7 @@ public class AccountWorkflowControllerTest {
     }
 
     @Test
-    public void testRemoveAccountWorkflowById() {
+    void testRemoveAccountWorkflowById() {
         //when
         when(accountWorkflowService.removeAccountWorkflowByIdAndTenantId(TestConstants.ONE, TestConstants.ONE)).thenReturn(Boolean.TRUE);
         CommonRequestDTO request = TestDataProvider.getCommonRequestDTO(TestConstants.ONE, TestConstants.ONE);
@@ -113,7 +113,7 @@ public class AccountWorkflowControllerTest {
 
     @ParameterizedTest
     @MethodSource("provideSearchRequestDTOs")
-    public void testGetAccountWorkflows(String searchTerm, int skip, int limit, HttpStatus httpStatus) {
+    void testGetAccountWorkflows(String searchTerm, int skip, int limit, HttpStatus httpStatus) {
         //given
         List<AccountWorkflow> accountWorkflows = TestDataProvider.getAccountWorkflows();
         SearchRequestDTO searchRequestDTO = TestDataProvider.getSearchRequestDto(searchTerm, skip, limit);
@@ -130,7 +130,7 @@ public class AccountWorkflowControllerTest {
     }
 
     @Test
-    public void testGetAllAccountWorkFlows() {
+    void testGetAllAccountWorkFlows() {
         //given
         List<AccountWorkflow> accountWorkflows = TestDataProvider.getAccountWorkFlows();
 
@@ -147,7 +147,7 @@ public class AccountWorkflowControllerTest {
 
     @ParameterizedTest
     @MethodSource("provideSearchRequestDTOs")
-    public void testEmptyAccountWorkflows(String searchTerm, int skip, int limit, HttpStatus httpStatus) {
+    void testEmptyAccountWorkflows(String searchTerm, int skip, int limit, HttpStatus httpStatus) {
         //given
         SearchRequestDTO searchRequestDTO = TestDataProvider.getSearchRequestDto(searchTerm, skip, limit);
 

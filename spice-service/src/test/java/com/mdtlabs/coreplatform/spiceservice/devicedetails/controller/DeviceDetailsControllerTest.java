@@ -30,7 +30,7 @@ import com.mdtlabs.coreplatform.spiceservice.util.TestDataProvider;
  * @author Jaganathan created on Jan 30, 2023
  */
 @ExtendWith(MockitoExtension.class)
-public class DeviceDetailsControllerTest {
+class DeviceDetailsControllerTest {
 
     @InjectMocks
     private DeviceDetailsController deviceDetailsController;

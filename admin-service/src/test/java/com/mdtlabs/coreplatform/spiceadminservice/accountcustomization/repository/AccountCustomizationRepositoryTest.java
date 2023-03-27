@@ -24,12 +24,12 @@ import com.mdtlabs.coreplatform.spiceadminservice.util.TestDataProvider;
  *
  */
 @ExtendWith(MockitoExtension.class)
-public class AccountCustomizationRepositoryTest {
+class AccountCustomizationRepositoryTest {
     @Mock
     AccountCustomizationRepository accountCustomizationRepository;
 
     @Test
-    public void  testFindByIdAndIsDeleted() {
+    void  testFindByIdAndIsDeleted() {
         //given
         AccountCustomization accountCustomization = TestDataProvider.getAccountCustomization();
 
@@ -42,7 +42,7 @@ public class AccountCustomizationRepositoryTest {
     }
 
     @Test
-    public void testFindByCountryIdAndCategoryInAndTypeIn() {
+    void testFindByCountryIdAndCategoryInAndTypeIn() {
         //given
         List<AccountCustomization> accountCustomizations = TestDataProvider.getAccountCustomizations();
 
@@ -55,7 +55,7 @@ public class AccountCustomizationRepositoryTest {
     }
 
     @Test
-    public void testGetAccountCustomization() {
+    void testGetAccountCustomization() {
         //given
         List<AccountCustomization> accountCustomizations = TestDataProvider.getAccountCustomizations();
 

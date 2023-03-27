@@ -107,7 +107,7 @@ class DataServiceTest {
     private RedisTemplate<String, List<Organization>> redisTemplate;
 
     @Test
-    public void testCreateCountry() {
+    void testCreateCountry() {
         //given
         Country country = TestDataProvider.getCountry();
         country.setCountryCode(TestConstants.COUNTRY_CODE_VALUE);
@@ -128,7 +128,7 @@ class DataServiceTest {
     }
 
     @Test
-    public void throwBadRequestException() {
+    void throwBadRequestException() {
         //then
         assertThrows(BadRequestException.class, () -> dataService.createCountry(null));
         assertThrows(BadRequestException.class, () -> dataService.updateCountry(null));
@@ -137,7 +137,7 @@ class DataServiceTest {
     }
 
     @Test
-    public void throwDataConflictException() {
+    void throwDataConflictException() {
         //given
         Country country = TestDataProvider.getCountry();
         country.setCountryCode(TestConstants.COUNTRY_CODE_VALUE);
@@ -216,7 +216,7 @@ class DataServiceTest {
     }
 
     @Test
-    public void testUpdateCountry() {
+    void testUpdateCountry() {
         //given
         Country country = TestDataProvider.getCountry();
         country.setCountryCode(TestConstants.COUNTRY_CODE_VALUE);
@@ -243,7 +243,7 @@ class DataServiceTest {
     }
 
     @Test
-    public void throwDataNotFoundException() {
+    void throwDataNotFoundException() {
         //given
         CommonRequestDTO commonRequestDTO = TestDataProvider.getCommonRequestDTO(TestConstants.ONE, TestConstants.ONE);
         Country country = TestDataProvider.getCountry();
@@ -267,7 +267,7 @@ class DataServiceTest {
 
     @ParameterizedTest(name = "#{index} - Run test with args={0}")
     @ValueSource(strings = {"", "a"})
-    public void testGetAllCountries(String searchTerm) {
+    void testGetAllCountries(String searchTerm) {
         //given
         RequestDTO requestDTO = TestDataProvider.getRequestDtoForPagination(searchTerm, Constants.ZERO,
                 TestConstants.TEN);
@@ -290,7 +290,7 @@ class DataServiceTest {
     }
 
     @Test
-    public void testGetAllCountries() {
+    void testGetAllCountries() {
         //given
         List<Country> countries = List.of(TestDataProvider.getCountry());
 
@@ -305,7 +305,7 @@ class DataServiceTest {
     }
 
     @Test
-    public void testAddCounty() {
+    void testAddCounty() {
         //given
         County county = TestDataProvider.getCounty();
         county.setCountryId(TestConstants.ONE);
@@ -323,7 +323,7 @@ class DataServiceTest {
     }
 
     @Test
-    public void testGetCountyById() {
+    void testGetCountyById() {
         //given
         County county = TestDataProvider.getCounty();
         county.setCountryId(TestConstants.ONE);
@@ -340,7 +340,7 @@ class DataServiceTest {
     }
 
     @Test
-    public void testGetAllCountyByCountryId() {
+    void testGetAllCountyByCountryId() {
         //given
         List<County> counties = List.of(TestDataProvider.getCounty());
 
@@ -355,7 +355,7 @@ class DataServiceTest {
     }
 
     @Test
-    public void testGetCountryById() {
+    void testGetCountryById() {
         //given
         CommonRequestDTO commonRequestDTO = TestDataProvider.getCommonRequestDTO(TestConstants.ONE, TestConstants.ONE);
         Country country = TestDataProvider.getCountry();
@@ -382,7 +382,7 @@ class DataServiceTest {
     }
 
     @Test
-    public void testUpdateCounty() {
+    void testUpdateCounty() {
         //given
         County county = TestDataProvider.getCounty();
 
@@ -398,7 +398,7 @@ class DataServiceTest {
     }
 
     @Test
-    public void testCreateSubCounty() {
+    void testCreateSubCounty() {
         //given
         Subcounty subcounty = TestDataProvider.getSubCounty();
         subcounty.setName(TestConstants.COUNTRY_NAME);
@@ -416,7 +416,7 @@ class DataServiceTest {
     }
 
     @Test
-    public void testUpdateSubCounty() {
+    void testUpdateSubCounty() {
         //given
         Subcounty subcounty = TestDataProvider.getSubCounty();
         subcounty.setName(TestConstants.COUNTRY_NAME);
@@ -437,7 +437,7 @@ class DataServiceTest {
     }
 
     @Test
-    public void testGetSubCountyById() {
+    void testGetSubCountyById() {
         //given
         Subcounty subcounty = TestDataProvider.getSubCounty();
         subcounty.setName(TestConstants.COUNTRY_NAME);
@@ -453,7 +453,7 @@ class DataServiceTest {
     }
 
     @Test
-    public void testGetAllSubCounty() {
+    void testGetAllSubCounty() {
         //given
         List<Subcounty> subcounties = List.of(TestDataProvider.getSubCounty());
 
@@ -469,7 +469,7 @@ class DataServiceTest {
     }
 
     @Test
-    public void testGetAllSubCountyByCountryId() {
+    void testGetAllSubCountyByCountryId() {
         //given
         List<Subcounty> subcounties = List.of(TestDataProvider.getSubCounty());
 
@@ -486,7 +486,7 @@ class DataServiceTest {
     }
 
     @Test
-    public void testFindCountryById() {
+    void testFindCountryById() {
         //given
         Country country = TestDataProvider.getCountry();
 
@@ -500,7 +500,7 @@ class DataServiceTest {
     }
 
     @Test
-    public void testAddRegionAdmin() {
+    void testAddRegionAdmin() {
         //given
         Role role = new Role();
         role.setName(Constants.ROLE_REGION_ADMIN);
@@ -523,7 +523,7 @@ class DataServiceTest {
     }
 
     @Test
-    public void testUpdateRegionAdmin() {
+    void testUpdateRegionAdmin() {
         //given
         Role role = new Role();
         role.setName(Constants.ROLE_REGION_ADMIN);
@@ -546,7 +546,7 @@ class DataServiceTest {
     }
 
     @Test
-    public void testDeleteRegionAdmin() {
+    void testDeleteRegionAdmin() {
         //given
         CommonRequestDTO commonRequestDTO = TestDataProvider.getCommonRequestDTO(TestConstants.ONE, TestConstants.ONE);
         ResponseEntity<Boolean> response = new ResponseEntity<>(Boolean.TRUE, HttpStatus.OK);
@@ -564,7 +564,7 @@ class DataServiceTest {
     }
 
     @Test
-    public void testGetCountryByTenantId() {
+    void testGetCountryByTenantId() {
         //given
         Country country = TestDataProvider.getCountry();
 
@@ -579,7 +579,7 @@ class DataServiceTest {
     }
 
     @Test
-    public void testActivateOrDeactivateRegion() {
+    void testActivateOrDeactivateRegion() {
         //given
         Country country = TestDataProvider.getCountry();
         List<Long> tenantIds = new ArrayList<>(List.of(TestConstants.ONE, TestConstants.TWO, Constants.THREE));
@@ -609,7 +609,7 @@ class DataServiceTest {
     }
 
     @Test
-    public void testGetAllSubCountyByCountyId() {
+    void testGetAllSubCountyByCountyId() {
         //given
         List<Subcounty> subcounties = List.of(TestDataProvider.getSubCounty());
 
@@ -626,7 +626,7 @@ class DataServiceTest {
     @ParameterizedTest(name = "#{index} - Run test with args={0}")
     @NullSource    // pass a null value
     @ValueSource(strings = {"", "a"})
-    public void testGetCountryList(String searchTerm) {
+    void testGetCountryList(String searchTerm) {
         //given
         RequestDTO requestDTO = TestDataProvider.getRequestDtoForPagination(searchTerm, Constants.ZERO,
                 TestConstants.TEN);

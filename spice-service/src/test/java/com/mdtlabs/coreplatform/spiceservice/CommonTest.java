@@ -35,7 +35,7 @@ import com.mdtlabs.coreplatform.spiceservice.util.TestDataProvider;
  * @author Jaganathan created on Jan 30, 2023
  */
 @ExtendWith(MockitoExtension.class)
-public class CommonTest {
+class CommonTest {
 
     private static Validator validator = Validation.buildDefaultValidatorFactory().getValidator();
 
@@ -46,7 +46,7 @@ public class CommonTest {
 
     @ParameterizedTest
     @MethodSource("enrollmentData")
-    public void getEnrollmentDTOData(String gender,
+    void getEnrollmentDTOData(String gender,
                               Long siteId, Integer age, Boolean isRegularSmoker,
                               BpLog bplog, int violationSize) {
         validate();
@@ -80,7 +80,7 @@ public class CommonTest {
     }
     @ParameterizedTest
     @MethodSource("bpLogData")
-    public void getBpLogObject(Integer avgSystolic,
+    void getBpLogObject(Integer avgSystolic,
                                        Integer avgDiastolic, List<BpLogDetails> bpLogDetails, int violationSize) {
         validate();
         BpLog bpLog = new BpLog();

@@ -50,7 +50,7 @@ class LabTestResultRangesControllerTest {
     ModelMapper modelMapper;
 
     @Test
-    public void testAddLabTestResultRanges() {
+    void testAddLabTestResultRanges() {
         //given
         LabTestResultRangeRequestDTO labTestResultRangeRequestDTO = TestDataProvider.getLabTestResultRangeRequestDto();
         List<LabTestResultRange> labTestResultRanges = TestDataProvider.getLabTestResultRanges();
@@ -67,7 +67,7 @@ class LabTestResultRangesControllerTest {
     }
 
     @Test
-    public void testUpdateLabTestResultRanges() {
+    void testUpdateLabTestResultRanges() {
         //given
         LabTestResultRangeRequestDTO labTestResultRangeRequestDTO = TestDataProvider.getLabTestResultRangeRequestDto();
         List<LabTestResultRange> labTestResultRanges = TestDataProvider.getLabTestResultRanges();
@@ -84,7 +84,7 @@ class LabTestResultRangesControllerTest {
     }
 
     @Test
-    public void testRemoveLabTestResultRanges() {
+    void testRemoveLabTestResultRanges() {
         //given
         CommonRequestDTO commonRequestDTO = TestDataProvider.getCommonRequestDTO(TestConstants.ONE, TestConstants.ONE);
 
@@ -100,7 +100,7 @@ class LabTestResultRangesControllerTest {
 
     @ParameterizedTest
     @ValueSource(longs = {1, 2})
-    public void testGetLabTestResultRanges(long id) {
+    void testGetLabTestResultRanges(long id) {
         //given
         List<LabTestResultRange> labTestResultRanges = TestDataProvider.getLabTestResultRanges();
         List<LabTestResultRangeRequestDTO> labTestResultRangeRequestDTOs = TestDataProvider

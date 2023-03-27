@@ -29,7 +29,7 @@ import static org.mockito.Mockito.when;
  */
 @ExtendWith(MockitoExtension.class)
 @MockitoSettings(strictness = Strictness.LENIENT)
-public class DiagnosisServiceTest {
+class DiagnosisServiceTest {
 
     @InjectMocks
     private DiagnosisServiceImpl diagnosisService;

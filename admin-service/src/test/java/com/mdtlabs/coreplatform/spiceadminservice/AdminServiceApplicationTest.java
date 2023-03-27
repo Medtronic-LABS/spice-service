@@ -25,7 +25,7 @@ class AdminServiceApplicationTest {
     ConfigurableApplicationContext context;
 
     @Test
-    public void main() {
+    void main() {
         try (MockedStatic<AdminServiceApplication> adminServiceApplicationMock = Mockito.mockStatic(AdminServiceApplication.class);
              MockedStatic<SpringApplication> springStatic = Mockito.mockStatic(
                      SpringApplication.class)) {

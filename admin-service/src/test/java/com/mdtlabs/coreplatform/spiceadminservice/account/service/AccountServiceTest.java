@@ -82,7 +82,7 @@ import com.mdtlabs.coreplatform.spiceadminservice.util.TestDataProvider;
  */
 @ExtendWith(MockitoExtension.class)
 @MockitoSettings(strictness = Strictness.LENIENT)
-public class AccountServiceTest {
+class AccountServiceTest {
 
     @InjectMocks
     private AccountServiceImpl accountService;
@@ -109,7 +109,7 @@ public class AccountServiceTest {
     private RedisTemplate<String, List<Organization>> redisTemplate;
 
     @Test
-    public void testCreateAccount() {
+    void testCreateAccount() {
         //given
         List<Long> workflowIds = List.of(TestConstants.ONE, TestConstants.TWO);
         AccountWorkflowDTO accountWorkflowDTO = TestDataProvider.getAccountworkFlowDto();
@@ -134,7 +134,7 @@ public class AccountServiceTest {
     }
 
     @Test
-    public void testCreateAccountWithNullWorkflow() {
+    void testCreateAccountWithNullWorkflow() {
         //given
         List<Long> workflowIds = List.of(TestConstants.ONE, TestConstants.TWO);
         AccountWorkflowDTO accountWorkflowDTO = TestDataProvider.getAccountworkFlowDto();
@@ -158,7 +158,7 @@ public class AccountServiceTest {
     }
 
     @Test
-    public void testUpdateAccount() {
+    void testUpdateAccount() {
         //given
         List<Long> workflowIds = List.of(TestConstants.ONE, TestConstants.TWO);
         AccountWorkflowDTO accountWorkflowDTO = TestDataProvider.getAccountworkFlowDto();
@@ -191,7 +191,7 @@ public class AccountServiceTest {
     }
 
     @Test
-    public void toVerifyUpdateAccount() {
+    void toVerifyUpdateAccount() {
         //given
         List<Long> workflowIds = List.of(TestConstants.ONE, TestConstants.TWO);
         AccountWorkflowDTO accountWorkflowDTO = TestDataProvider.getAccountworkFlowDto();
@@ -227,7 +227,7 @@ public class AccountServiceTest {
     }
 
     @Test
-    public void testGetAccountById() {
+    void testGetAccountById() {
         //given
         Account account = TestDataProvider.getAccount();
         account.setId(TestConstants.ONE);
@@ -242,7 +242,7 @@ public class AccountServiceTest {
     }
 
     @Test
-    public void testGetAccountDetails() {
+    void testGetAccountDetails() {
         //given
         List<User> users = List.of(TestDataProvider.getUser());
         AccountDetailsDTO accountDetailsDTO = TestDataProvider.getAccountDetailsDTO();
@@ -281,7 +281,7 @@ public class AccountServiceTest {
 
     @ParameterizedTest(name = "#{index} - Run test with args={0}")
     @ValueSource(strings = {"", "a"})
-    public void testGetDeactivatedAccounts(String searchTerm) {
+    void testGetDeactivatedAccounts(String searchTerm) {
         //given
         SearchRequestDTO searchRequestDTO = TestDataProvider.getSearchRequestDto(searchTerm, Constants.ZERO, TestConstants.TEN);
         searchRequestDTO.setTenantId(TestConstants.ONE);
@@ -316,7 +316,7 @@ public class AccountServiceTest {
     @ParameterizedTest(name = "#{index} - Run test with args={0}")
     @NullSource    // pass a null value
     @ValueSource(strings = {"", "a"})
-    public void testGetAccountList(String searchTerm) {
+    void testGetAccountList(String searchTerm) {
         //given
         RequestDTO requestDTO = TestDataProvider.getRequestDtoForPagination(searchTerm, Constants.ZERO,
                 TestConstants.TEN);
@@ -363,7 +363,7 @@ public class AccountServiceTest {
     }
 
     @Test
-    public void testCreateAccountAdmin() {
+    void testCreateAccountAdmin() {
         //given
         User user = TestDataProvider.getUser();
         UserDetailsDTO userDetailsDTO = TestDataProvider.getUserDetailsDTO();
@@ -388,7 +388,7 @@ public class AccountServiceTest {
     }
 
     @Test
-    public void testUpdateAccountAdmin() {
+    void testUpdateAccountAdmin() {
         //given
         User user = TestDataProvider.getUser();
         user.setId(TestConstants.ONE);
@@ -412,7 +412,7 @@ public class AccountServiceTest {
     }
 
     @Test
-    public void testDeleteAccountAdmin() {
+    void testDeleteAccountAdmin() {
         //given
         CommonRequestDTO commonRequestDTO = TestDataProvider.getCommonRequestDTO(TestConstants.ONE, TestConstants.ONE);
         ResponseEntity<Boolean> booleanResponseEntity = new ResponseEntity<>(Boolean.TRUE, HttpStatus.OK);
@@ -433,7 +433,7 @@ public class AccountServiceTest {
     @ParameterizedTest(name = "#{index} - Run test with args={0}")
     @NullSource    // pass a null value
     @ValueSource(strings = {"", "a"})
-    public void testGetAccounts(String searchTerm) {
+    void testGetAccounts(String searchTerm) {
         //given
         SearchRequestDTO searchRequestDTO = TestDataProvider.getSearchRequestDto(searchTerm, Constants.ZERO,
                 TestConstants.TEN);
@@ -471,7 +471,7 @@ public class AccountServiceTest {
     }
 
     @Test
-    public void testGetAccountsInvalidSearch() {
+    void testGetAccountsInvalidSearch() {
         //given
         SearchRequestDTO searchRequestDTO = TestDataProvider.getSearchRequestDto("gfda)", Constants.ZERO,
                 TestConstants.TEN);
@@ -491,7 +491,7 @@ public class AccountServiceTest {
     }
 
     @Test
-    public void testGetAccountCountByCountryIds() {
+    void testGetAccountCountByCountryIds() {
         //given
         List<Long> accountIds = List.of(TestConstants.ONE, TestConstants.TWO);
         List<Map<String, Object>> responses = List.of(Map.of(Constants.STRING_TWO, Constants.STRING_TWO));
@@ -508,7 +508,7 @@ public class AccountServiceTest {
 
     @ParameterizedTest
     @ValueSource(booleans = {true, false})
-    public void testActivateOrDeactivateAccounts(boolean isActive) {
+    void testActivateOrDeactivateAccounts(boolean isActive) {
         //given
         List<Long> countryIds = List.of(TestConstants.ONE, TestConstants.TWO);
         List<Account> accounts = TestDataProvider.getAccounts();
@@ -527,7 +527,7 @@ public class AccountServiceTest {
 
     @ParameterizedTest
     @ValueSource(booleans = {true, false})
-    public void toVerifyActivateOrDeactivateAccounts(boolean isActive) {
+    void toVerifyActivateOrDeactivateAccounts(boolean isActive) {
         //given
         List<Long> countryIds = List.of(TestConstants.ONE, TestConstants.TWO);
         List<Account> accounts = new ArrayList<>();
@@ -544,7 +544,7 @@ public class AccountServiceTest {
 
     @ParameterizedTest
     @ValueSource(booleans = {true, false})
-    public void testActivateOrDeactivateAccount(boolean isActive) {
+    void testActivateOrDeactivateAccount(boolean isActive) {
         //given
         Account account = TestDataProvider.getAccount();
         account.setId(TestConstants.ONE);
@@ -578,7 +578,7 @@ public class AccountServiceTest {
 
     @ParameterizedTest
     @CsvSource({"activate, role provider", ","})
-    public void testActivateOrDeactivateAccount(String status, String reason) {
+    void testActivateOrDeactivateAccount(String status, String reason) {
         //given
         Account account = TestDataProvider.getAccount();
         account.setId(TestConstants.ONE);
@@ -610,7 +610,7 @@ public class AccountServiceTest {
     }
 
     @Test
-    public void checkNull() {
+    void checkNull() {
         //given
         AccountWorkflowDTO accountWorkflowDTO = TestDataProvider.getAccountworkFlowDto();
         accountWorkflowDTO.setId(TestConstants.ONE);
@@ -647,7 +647,7 @@ public class AccountServiceTest {
     }
 
     @Test
-    public void throwDataNotFoundException() {
+    void throwDataNotFoundException() {
         //given
         List<Long> countryIds = List.of(TestConstants.ONE, TestConstants.TWO);
         boolean isActive = Boolean.TRUE;
@@ -683,7 +683,7 @@ public class AccountServiceTest {
 
 
     @Test
-    public void throwDataConflictException() {
+    void throwDataConflictException() {
         //given
         List<Long> workflowIds = List.of(TestConstants.ONE, TestConstants.TWO);
         AccountWorkflowDTO accountWorkflowDTO = TestDataProvider.getAccountworkFlowDto();

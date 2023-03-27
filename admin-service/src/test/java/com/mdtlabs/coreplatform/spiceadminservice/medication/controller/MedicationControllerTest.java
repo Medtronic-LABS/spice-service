@@ -112,7 +112,7 @@ class MedicationControllerTest {
     }
 
     @Test
-    public void testGetAllMedications() {
+    void testGetAllMedications() {
         //given
         RequestDTO requestDTO = TestDataProvider.getRequestDto(Boolean.TRUE, TestConstants.ONE);
         List<MedicationDTO> medicationListDTOs = TestDataProvider.getMedicationDTOs();
@@ -146,7 +146,7 @@ class MedicationControllerTest {
     }
 
     @Test
-    public void testSearchMedications() {
+    void testSearchMedications() {
         //given
         RequestDTO requestDTO = TestDataProvider.getRequestDto(Boolean.TRUE, TestConstants.ONE);
         List<Medication> medications = TestDataProvider.getMedications();
@@ -163,7 +163,7 @@ class MedicationControllerTest {
     }
 
     @Test
-    public void testSearchMedicationsEmpty() {
+    void testSearchMedicationsEmpty() {
         //given
         RequestDTO requestDTO = TestDataProvider.getRequestDto(Boolean.TRUE, TestConstants.ONE);
 
@@ -209,7 +209,7 @@ class MedicationControllerTest {
     }
 
     @Test
-    public void testGetOtherMedicationsNull() {
+    void testGetOtherMedicationsNull() {
         //when
         when(medicationService.getOtherMedication(TestConstants.ONE)).thenReturn(null);
 
