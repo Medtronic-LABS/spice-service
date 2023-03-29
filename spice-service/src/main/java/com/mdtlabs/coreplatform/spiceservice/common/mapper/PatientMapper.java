@@ -37,7 +37,7 @@ public class PatientMapper {
     public Patient setPatient(BioDataDTO bioData, EnrollmentRequestDTO data) {
         Patient patient = new Patient();
         if (!Objects.isNull(bioData)) {
-            patient.setNationalId(bioData.getNationalId());
+            patient.setNationalId(bioData.getNationalId().toUpperCase());
             patient.setFirstName(bioData.getFirstName().toUpperCase());
             patient.setMiddleName(null == bioData.getMiddleName() ?
             		bioData.getMiddleName() : bioData.getMiddleName().toUpperCase());
@@ -98,7 +98,7 @@ public class PatientMapper {
      */
     public PatientTracker setPatientTracker(Patient enrolledPatient, EnrollmentRequestDTO requestData,
         PatientTracker patientTracker, Site site) {
-        patientTracker.setNationalId(enrolledPatient.getNationalId());
+        patientTracker.setNationalId(enrolledPatient.getNationalId().toUpperCase());
         patientTracker.setFirstName(enrolledPatient.getFirstName().toUpperCase());
         patientTracker.setLastName(enrolledPatient.getLastName().toUpperCase());
         patientTracker.setAge(enrolledPatient.getAge());
@@ -172,7 +172,7 @@ public class PatientMapper {
         patientDetailDto.setGender(patient.getGender());
         patientDetailDto.setAge(patient.getAge());
         patientDetailDto.setLastName(patient.getLastName().toUpperCase());
-        patientDetailDto.setNationalId(patient.getNationalId());
+        patientDetailDto.setNationalId(patient.getNationalId().toUpperCase());
         patientDetailDto.setEnrollmentDate(patient.getCreatedAt());
         patientDetailDto.setProgramId(patient.getProgramId());
         patientDetailDto.setVirtualId(virtualId);

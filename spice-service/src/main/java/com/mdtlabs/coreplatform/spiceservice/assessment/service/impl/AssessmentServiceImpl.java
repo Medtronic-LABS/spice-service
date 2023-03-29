@@ -253,7 +253,7 @@ public class AssessmentServiceImpl implements AssessmentService {
         patientDetails.setGender(patientTracker.getGender());
         patientDetails.setAge(patientTracker.getAge());
         patientDetails.setLastName(patientTracker.getLastName().toUpperCase());
-        patientDetails.setNationalId(patientTracker.getNationalId());
+        patientDetails.setNationalId(patientTracker.getNationalId().toUpperCase());
         patientDetails.setPatientStatus(patientTracker.getPatientStatus());
         patientDetails.setProgramId(patientTracker.getProgramId());
         patientDetails.setSiteName(siteName);

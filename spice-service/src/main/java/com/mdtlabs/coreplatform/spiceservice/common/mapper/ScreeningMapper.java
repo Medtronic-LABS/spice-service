@@ -71,7 +71,7 @@ public class ScreeningMapper {
      * @return ScreeningLog - entity
      */
     public ScreeningLog screeningLogMapper(ScreeningLogDTO screeningLogDto, ScreeningLog screeningLog) {
-        screeningLog.setNationalId(screeningLogDto.getBioData().getNationalId());
+        screeningLog.setNationalId(screeningLogDto.getBioData().getNationalId().toUpperCase());
         screeningLog.setPhoneNumber(screeningLogDto.getBioData().getPhoneNumber());
         screeningLog.setLastName(screeningLogDto.getBioData().getLastName().toUpperCase());
         screeningLog.setPhoneNumberCategory(screeningLogDto.getBioData().getPhoneNumberCategory());
@@ -95,7 +95,7 @@ public class ScreeningMapper {
      */
     public PatientTracker mapPatientTracker(PatientTracker patientTracker, ScreeningLogDTO screeningLog,
         Site site) {
-        patientTracker.setNationalId(screeningLog.getBioData().getNationalId());
+        patientTracker.setNationalId(screeningLog.getBioData().getNationalId().toUpperCase());
         patientTracker.setFirstName(screeningLog.getBioData().getFirstName().toUpperCase());
         patientTracker.setLastName(screeningLog.getBioData().getLastName().toUpperCase());
         patientTracker.setDateOfBirth(screeningLog.getDateOfBirth());

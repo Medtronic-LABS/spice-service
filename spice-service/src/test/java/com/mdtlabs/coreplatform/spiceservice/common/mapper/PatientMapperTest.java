@@ -54,7 +54,7 @@ public class PatientMapperTest {
         actualPatient = patientMapper.setPatient(bioDataDTO, enrollmentRequestDTO);
         Assertions.assertNotNull(bioDataDTO);
         Assertions.assertEquals(patient.getSiteId(), actualPatient.getSiteId());
-        Assertions.assertEquals(patient.getNationalId(), actualPatient.getNationalId());
+        Assertions.assertEquals(patient.getNationalId().toUpperCase(), actualPatient.getNationalId());
     }
 
     @Test
