@@ -686,7 +686,7 @@ class PatientTrackerServiceTest {
                 (!filterMap.isEmpty() ? patientRequestDTO.getPatientFilter().getScreeningReferral() : null),
                 patientRequestDTO.getIsLabtestReferred(), patientRequestDTO.getIsMedicationPrescribed(),
                 filterMap.get(Constants.PATIENT_STATUS_NOT_SCREENED), filterMap.get(Constants.PATIENT_STATUS_ENROLLED),
-                filterMap.get(Constants.PATIENT_STATUS_NOT_ENROLLED), "1l", programId, pageable))
+                filterMap.get(Constants.PATIENT_STATUS_NOT_ENROLLED), patientRequestDTO.getQrCode(), "1l", programId, pageable))
                 .thenReturn(patientTrackerPage);
 
         //then
@@ -730,7 +730,7 @@ class PatientTrackerServiceTest {
                 (!filterMap.isEmpty() ? patientRequestDTO.getPatientFilter().getScreeningReferral() : null),
                 patientRequestDTO.getIsLabtestReferred(), patientRequestDTO.getIsMedicationPrescribed(),
                 filterMap.get(Constants.PATIENT_STATUS_NOT_SCREENED), filterMap.get(Constants.PATIENT_STATUS_ENROLLED),
-                filterMap.get(Constants.PATIENT_STATUS_NOT_ENROLLED), "1l", 1l, pageable))
+                filterMap.get(Constants.PATIENT_STATUS_NOT_ENROLLED), patientRequestDTO.getQrCode(),"1l", 1l, pageable))
                 .thenReturn(patientTrackerPage);
 
         //then
@@ -798,7 +798,7 @@ class PatientTrackerServiceTest {
                 filterMap.get(Constants.PATIENT_STATUS_NOT_SCREENED), filterMap.get(Constants.PATIENT_STATUS_ENROLLED),
                 filterMap.get(Constants.PATIENT_STATUS_NOT_ENROLLED), patientRequestDTO.getIsLabtestReferred(),
                 patientRequestDTO.getIsMedicationPrescribed(), 1l, patientRequestDTO.getOperatingUnitId(),
-                Constants.BOOLEAN_FALSE,4l, pageable)).thenReturn(patientTrackerPage);
+                Constants.BOOLEAN_FALSE,4l, patientRequestDTO.getQrCode(), pageable)).thenReturn(patientTrackerPage);
 
         //then
         patientTrackerService.patientAdvanceSearch(patientRequestDTO);

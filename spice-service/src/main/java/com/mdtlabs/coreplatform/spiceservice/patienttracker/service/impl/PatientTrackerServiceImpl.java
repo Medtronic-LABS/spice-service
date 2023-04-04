@@ -546,7 +546,7 @@ public class PatientTrackerServiceImpl implements PatientTrackerService {
                 (!filterMap.isEmpty() ? patientRequestDTO.getPatientFilter().getScreeningReferral() : null),
                 patientRequestDTO.getIsLabtestReferred(), patientRequestDTO.getIsMedicationPrescribed(),
                 filterMap.get(Constants.PATIENT_STATUS_NOT_SCREENED), filterMap.get(Constants.PATIENT_STATUS_ENROLLED),
-                filterMap.get(Constants.PATIENT_STATUS_NOT_ENROLLED), nationalId, programId, pageable);
+                filterMap.get(Constants.PATIENT_STATUS_NOT_ENROLLED), patientRequestDTO.getQrCode(), nationalId, programId, pageable);
     }
         
     /**
@@ -579,7 +579,7 @@ public class PatientTrackerServiceImpl implements PatientTrackerService {
             filterMap.get(Constants.PATIENT_STATUS_NOT_SCREENED), filterMap.get(Constants.PATIENT_STATUS_ENROLLED),
             filterMap.get(Constants.PATIENT_STATUS_NOT_ENROLLED), patientRequestDTO.getIsLabtestReferred(),
             patientRequestDTO.getIsMedicationPrescribed(), countryId, patientRequestDTO.getOperatingUnitId(),
-            Constants.BOOLEAN_FALSE,tenantId, pageable);
+            Constants.BOOLEAN_FALSE,tenantId, patientRequestDTO.getQrCode(), pageable);
     }
     
     /**
@@ -592,5 +592,12 @@ public class PatientTrackerServiceImpl implements PatientTrackerService {
      */
     private PatientTracker findPatientTrackerById(Long patientTrackerId) {
         return patientTrackerRepository.findById(patientTrackerId).orElseThrow(() -> new DataNotFoundException(1252));
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    public PatientTracker getPatientTrackerByQrCode(String qrCode) {
+        return patientTrackerRepository.findByQrCode(qrCode);
     }
 }

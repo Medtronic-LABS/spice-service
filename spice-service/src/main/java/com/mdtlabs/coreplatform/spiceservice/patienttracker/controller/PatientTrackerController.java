@@ -83,5 +83,21 @@ public class PatientTrackerController {
         return new SuccessResponse<>(SuccessCode.CONFIRM_DIAGNOSIS_UPDATE,
                 patientTrackerService.updateConfirmDiagnosis(confirmDiagnosis), HttpStatus.OK);
     }
+    
+    /**
+     * <p>
+     * This method is used to retrieve single patient tracker using
+     * qr code.
+     * </p>
+     *
+     * @param qrCode - qr code
+     * @return PatientTracker Entity
+     */
+    @PostMapping("/qr-code")
+    public SuccessResponse<PatientTracker> getPatientTrackerByQrCode(
+        @RequestBody String qrCode) {
+        return new SuccessResponse<>(SuccessCode.GET_PATIENT_TRACKER,
+                patientTrackerService.getPatientTrackerByQrCode(qrCode), HttpStatus.OK);
+    }
 
 }

@@ -335,6 +335,9 @@ public class ScreeningLogServiceImpl implements ScreeningLogService {
             patientTracker.setPhq4RiskLevel(screeningLog.getPhq4().getPhq4RiskLevel());
             patientTracker.setPhq4Score(screeningLog.getPhq4().getPhq4Score());
         }
+        if(Objects.nonNull(screeningLog.getQrCode())) {
+            patientTracker.setQrCode(screeningLog.getQrCode());
+        }
         return patientTracker;
     }
 

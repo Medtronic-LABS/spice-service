@@ -246,6 +246,9 @@ public class MedicalReviewServiceImpl implements MedicalReviewService {
         }
         createInitialMedicalReview(medicalReview, patientTracker);
         patientTracker.setInitialReview(Constants.BOOLEAN_TRUE);
+        if(Objects.nonNull(medicalReview.getQrCode())) {
+            patientTracker.setQrCode(medicalReview.getQrCode());
+        }
         patientTrackerService.addOrUpdatePatientTracker(patientTracker);
     }
 

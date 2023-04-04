@@ -125,6 +125,9 @@ public class PatientMapper {
         patientTracker.setIsScreening(!Objects.isNull(patientTracker.getScreeningLogId()));
         patientTracker.setAccountId(site.getAccountId());
         patientTracker.setOperatingUnitId(site.getOperatingUnit().getId());
+        if (Objects.nonNull(requestData.getQrCode())) {
+            patientTracker.setQrCode(requestData.getQrCode());
+        }
         if (!Objects.isNull(requestData.getGlucoseLog())) {
             patientTracker.setGlucoseValue(requestData.getGlucoseLog().getGlucoseValue());
             patientTracker.setGlucoseUnit(requestData.getGlucoseLog().getGlucoseUnit());

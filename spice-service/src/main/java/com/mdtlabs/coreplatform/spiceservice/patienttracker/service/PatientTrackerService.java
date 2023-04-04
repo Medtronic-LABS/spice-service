@@ -151,4 +151,14 @@ public interface PatientTrackerService {
      * @return PatientTracker - patient tracker entity 
      */
     public PatientTracker getPatientTrackerByIdAndStatus(Long id, Long tenantId, String status);
+
+    /**
+     * <p>
+     * Gets a patient tracker based on qr code.
+     * </p>
+     *
+     * @param qrCode          - qr code
+     * @return PatientTracker - patient tracker entity 
+     */
+    public PatientTracker getPatientTrackerByQrCode(String qrCode);
 }

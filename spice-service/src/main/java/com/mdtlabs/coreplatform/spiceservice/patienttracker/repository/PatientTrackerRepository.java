@@ -67,7 +67,9 @@ public interface PatientTrackerRepository extends JpaRepository<PatientTracker, 
         + " AND (:isLabTestReferred IS null OR pTracker.isLabtestReferred = :isLabTestReferred)"
         + " AND (:isMedicationPrescribed IS null OR pTracker.isMedicationPrescribed = :isMedicationPrescribed)"
         + " AND (:patientStatusEnrolled IS null OR pTracker.patientStatus = :patientStatusEnrolled)"
-        + " AND (:patientStatusNotEnrolled IS null OR pTracker.patientStatus != :patientStatusNotEnrolled)  AND pTracker.isDeleted = false"
+        + " AND (:patientStatusNotEnrolled IS null OR pTracker.patientStatus != :patientStatusNotEnrolled) "
+        + " AND (:qrCode IS null OR pTracker.qrCode != :qrCode) "
+        + " AND pTracker.isDeleted = false"
         + " AND ((:programId IS null AND pTracker.nationalId = :nationalId)"
         + " OR (:programId IS NOT null AND (pTracker.programId = :programId OR pTracker.nationalId = :nationalId)))";
     
@@ -98,6 +100,7 @@ public interface PatientTrackerRepository extends JpaRepository<PatientTracker, 
         + " AND (:countryId IS null OR pTracker.countryId = :countryId)"
         + " AND (:operatingUnitId IS null OR pTracker.operatingUnitId = :operatingUnitId)"
         + " AND (:tenantId IS null OR pTracker.tenantId = :tenantId)"
+        + " AND (:qrCode IS null OR pTracker.qrCode = :qrCode)"
         + " AND pTracker.isDeleted = :isDeleted ";
 
     public static final String GET_MY_PATIENTS_LIST_BG_SORT = GET_MY_PATIENTS_LIST
@@ -254,6 +257,7 @@ public interface PatientTrackerRepository extends JpaRepository<PatientTracker, 
         @Param(Constants.PATIENT_STATUS_NOT_SCREENED) String patientStatusNotScreened,
         @Param(Constants.PATIENT_STATUS_ENROLLED) String patientStatusEnrolled,
         @Param(Constants.PATIENT_STATUS_NOT_ENROLLED) String patientStatusNotEnrolled,
+        @Param(Constants.QR_CODE) String qrCode,
         @Param(Constants.PARAM_NATIONAL_ID) String nationalId, @Param(Constants.PROGRAM_ID) Long programId, Pageable pageable);
     
     /**
@@ -306,6 +310,17 @@ public interface PatientTrackerRepository extends JpaRepository<PatientTracker, 
         @Param(Constants.IS_LAB_TEST_REFERRED) Boolean isLabTestReferred,
         @Param(Constants.IS_MEDICATION_PRESCRIBED) Boolean isMedicationPrescribed,
         @Param(Constants.COUNTRY_ID) Long countryId, @Param(Constants.OPERATING_UNIT_ID) Long operatingUnitId,
-        @Param(Constants.IS_DELETED) boolean isDeleted,@Param(Constants.TENANT_PARAMETER_NAME) Long tenantId, Pageable pageable);
+        @Param(Constants.IS_DELETED) boolean isDeleted,@Param(Constants.TENANT_PARAMETER_NAME) Long tenantId, 
+        @Param(Constants.QR_CODE) String qrCode, Pageable pageable);
+
+    /**
+     * <p>
+     * This method finds a patient tracker entity by qr code.
+     * </p>
+     *
+     * @param qrCode - qr code
+     * @return PatientTracker Entity
+     */
+    public PatientTracker findByQrCode(String qrCode);
 
 }

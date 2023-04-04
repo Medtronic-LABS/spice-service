@@ -914,6 +914,7 @@ public class PatientServiceImpl extends GenericServiceImpl<Patient> implements P
         patientTracker
             .setWeight(!Objects.isNull(patient.getWeight()) ? patient.getWeight() : patientTracker.getWeight());
         patientTracker.setBmi(!Objects.isNull(patient.getBmi()) ? patient.getBmi() : patientTracker.getBmi());
+        patientTracker.setQrCode(!Objects.isNull(patient.getQrCode()) ? patient.getQrCode() : patientTracker.getQrCode());
         patientTrackerService.addOrUpdatePatientTracker(patientTracker);
     }
 

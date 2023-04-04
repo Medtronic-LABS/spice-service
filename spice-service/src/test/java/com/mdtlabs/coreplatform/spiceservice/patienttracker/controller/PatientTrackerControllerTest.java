@@ -92,4 +92,22 @@ public class PatientTrackerControllerTest {
         Assertions.assertEquals(diagnosisDTO.getIsConfirmDiagnosis(),
                 patientTrackerService.updateConfirmDiagnosis(diagnosisDTO).getIsConfirmDiagnosis());
     }
+    
+    @Test
+    @DisplayName("GetPatientTrackerByQrCode Test")
+    void getPatientTrackerByQrCode() {
+        //given
+        String qrCode = "test";
+        //when
+        when(patientTrackerService.getPatientTrackerByQrCode(qrCode)).thenReturn(patientTracker);
+        when(patientTrackerService.getPatientTrackerByQrCode("")).thenReturn(null);
+        //then
+        response = patientTrackerController.getPatientTrackerByQrCode(qrCode);
+        actualPatientTracker = patientTrackerService.getPatientTrackerByQrCode(qrCode);
+        Assertions.assertEquals(null, patientTrackerService.getPatientTrackerByQrCode(""));
+        Assertions.assertEquals(HttpStatus.OK, response.getStatusCode());
+        Assertions.assertEquals(patientTracker, actualPatientTracker);
+        Assertions.assertEquals(patientTracker.getQrCode(), actualPatientTracker.getQrCode());
+
+    }
 }
