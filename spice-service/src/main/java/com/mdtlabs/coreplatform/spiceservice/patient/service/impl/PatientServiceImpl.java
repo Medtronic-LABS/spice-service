@@ -405,7 +405,8 @@ public class PatientServiceImpl extends GenericServiceImpl<Patient> implements P
         if (!Objects.isNull(glucoseLog)) {
             response.setGlucoseLog(new GlucoseLogDTO(glucoseLog.getId(), glucoseLog.getHba1c(),
                     glucoseLog.getHba1cUnit(), glucoseLog.getGlucoseType(), glucoseLog.getGlucoseValue(),
-                    glucoseLog.getGlucoseDateTime(), glucoseLog.getGlucoseUnit(), glucoseLog.getCreatedAt()));
+                    glucoseLog.getGlucoseDateTime(), glucoseLog.getHba1cDateTime(), 
+                    glucoseLog.getGlucoseUnit(), glucoseLog.getCreatedAt()));
         }
         BpLog bpLog = addBpLog(data, patientTracker);
         Long glucoseId = Objects.isNull(glucoseLog) ? null : glucoseLog.getId();

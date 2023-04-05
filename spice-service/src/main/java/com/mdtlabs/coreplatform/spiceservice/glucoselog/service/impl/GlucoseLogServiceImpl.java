@@ -213,7 +213,7 @@ public class GlucoseLogServiceImpl implements GlucoseLogService {
             glucoseLogsDto.setGlucoseLogList(glucoseLogs.stream()
                 .map(glucoselog -> new GlucoseLogDTO(glucoselog.getId(), glucoselog.getHba1c(),
                 glucoselog.getHba1cUnit(), glucoselog.getGlucoseType(), glucoselog.getGlucoseValue(),
-                glucoselog.getGlucoseDateTime(), glucoselog.getGlucoseUnit(), glucoselog.getCreatedAt()))
+                glucoselog.getGlucoseDateTime(), glucoselog.getHba1cDateTime(), glucoselog.getGlucoseUnit(), glucoselog.getCreatedAt()))
                 .toList());
 		return glucoseLogsDto;
     }
@@ -239,7 +239,8 @@ public class GlucoseLogServiceImpl implements GlucoseLogService {
             glucoseLogsDto.setLatestGlucoseLog(new GlucoseLogDTO(latestGlucoseLog.getId(), latestGlucoseLog.getHba1c(),
                     latestGlucoseLog.getHba1cUnit(), latestGlucoseLog.getGlucoseType(),
                     latestGlucoseLog.getGlucoseValue(), latestGlucoseLog.getGlucoseDateTime(),
-                    latestGlucoseLog.getGlucoseUnit(), latestGlucoseLog.getCreatedAt()));
+                    latestGlucoseLog.getHba1cDateTime(), latestGlucoseLog.getGlucoseUnit(),
+                    latestGlucoseLog.getCreatedAt()));
             List<PatientSymptom> patientSymptoms = patientSymptomService
                     .getSymptomsByGlucoseLogId(requestData.getPatientTrackId(), latestGlucoseLog.getId());
             Long cultureId = UserContextHolder.getUserDto().getCultureId();
