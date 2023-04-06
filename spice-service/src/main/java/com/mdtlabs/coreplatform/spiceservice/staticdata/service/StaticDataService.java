@@ -49,4 +49,14 @@ public interface StaticDataService {
 	 *
 	 */
 	void clearStaticData();
+
+    /**
+     * <p>
+     * Validate app version for mobile API
+     * </p>
+     *
+     * @param appVersion - app version from mobile
+     * @return Boolean
+     */
+    boolean checkAppVersion(String appVersion);
 }

@@ -1,8 +1,11 @@
 package com.mdtlabs.coreplatform.spiceservice.staticdata.controller;
 
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestHeader;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
@@ -29,6 +32,9 @@ public class StaticDataController {
 
 	@Autowired
 	private StaticDataService staticDataService;
+
+    @Value("${app.app-version}")
+    private String appVersion;
 
 	/**
 	 * <p>
@@ -86,5 +92,23 @@ public class StaticDataController {
 		return new SuccessResponse(SuccessCode.HEALTH_CHEACK, 
 				Boolean.TRUE, HttpStatus.OK);
 	}
+
+    /**
+     * <p>
+     * Validate app version for mobile API
+     * </p>
+     *
+     * @param appVersion - app version from mobile
+     * @return User - response of the updated user
+     */
+    @PostMapping("/app-version")
+    public SuccessResponse<Boolean> checkAppVersion(@RequestHeader("App-Version") String appVersionReq) {
+        boolean response = staticDataService.checkAppVersion(appVersionReq);
+        if (response) {
+            return new SuccessResponse(SuccessCode.APP_VERSION_UPTODATE, response, HttpStatus.OK);
+        }
+        return new SuccessResponse(SuccessCode.UPDATE_APP_VERSION, response
+                , HttpStatus.OK, appVersion);
+    }
 
 }

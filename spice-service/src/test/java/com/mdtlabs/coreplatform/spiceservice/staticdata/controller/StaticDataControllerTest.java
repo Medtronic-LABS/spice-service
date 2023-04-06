@@ -14,6 +14,7 @@ import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 import org.springframework.http.HttpStatus;
+import org.springframework.test.util.ReflectionTestUtils;
 
 import static org.mockito.Mockito.doNothing;
 import static org.mockito.Mockito.when;
@@ -77,5 +78,43 @@ class StaticDataControllerTest {
         //then
         staticDataController.clearStaticData();
         Assertions.assertNotNull(staticDataService);
+    }
+
+    @Test
+    void testHealthCheck() {
+        //then
+        SuccessResponse<Boolean> actualResponse = staticDataController.healthCheck();
+        Assertions.assertNotNull(actualResponse);
+        Assertions.assertEquals(HttpStatus.OK, actualResponse.getStatusCode());
+    }
+
+    @Test
+    void testCheckAppVersion() {
+        //given
+        String appVersion = "1.0.6";
+
+        //when
+        ReflectionTestUtils.setField(staticDataController, "appVersion", "1.0.5");
+        when(staticDataService.checkAppVersion(appVersion)).thenReturn(false);
+
+        //then
+        SuccessResponse<Boolean> actualResponse = staticDataController.checkAppVersion(appVersion);
+        Assertions.assertNotNull(actualResponse);
+        Assertions.assertEquals(HttpStatus.OK, actualResponse.getStatusCode());
+    }
+
+    @Test
+    void testCheckAppVersionTest() {
+        //given
+        String appVersion = "1.0.5";
+
+        //when
+        ReflectionTestUtils.setField(staticDataController, "appVersion", "1.0.5");
+        when(staticDataService.checkAppVersion(appVersion)).thenReturn(true);
+
+        //then
+        SuccessResponse<Boolean> actualResponse = staticDataController.checkAppVersion(appVersion);
+        Assertions.assertNotNull(actualResponse);
+        Assertions.assertEquals(HttpStatus.OK, actualResponse.getStatusCode());
     }
 }

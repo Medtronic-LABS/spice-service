@@ -62,6 +62,7 @@ app:
    is-next-medical-review-job : ${IS_NEXT_MEDICAL_REVIEW_JOB}
    is-next-bp-job : ${IS_NEXT_BP_JOB}
    is-next-bg-job : ${IS_NEXT_BG_JOB}
+   app-version: ${APP_VERSION}
    shedlock:
       outbound:
          start: ${SHEDLOCK_OUTBOUND_START}

@@ -228,7 +228,9 @@ class BpLogServiceTest {
         requestDTO.setSkip(Constants.ZERO);
         requestDTO.setLatestRequired(true);
         List<PatientSymptom> patientSymptoms = List.of(TestDataProvider.getPatientSymptom());
-        Pageable pageable = PageRequest.of(0, total, Sort.by(new String[]{Constants.BP_TAKEN_ON}).ascending());
+        Pageable pageable = Pagination.setPagination(requestDTO.getSkip(), requestDTO.getLimit(),
+        Constants.BP_TAKEN_ON, !(!StringUtils.isEmpty(requestDTO.getSortField())
+                && Constants.BP_TAKEN_ON.equalsIgnoreCase(requestDTO.getSortField())));
         //when
         TestDataProvider.getStaticMock();
         Constants.CULTURE_VALUES_MAP = Map.of(1l, Map.of("Symptoms", Map.of(1l, Constants.NAME)));

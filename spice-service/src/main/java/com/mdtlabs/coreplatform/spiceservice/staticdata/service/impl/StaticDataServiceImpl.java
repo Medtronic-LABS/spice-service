@@ -16,6 +16,7 @@ import org.modelmapper.TypeToken;
 import org.modelmapper.convention.MatchingStrategies;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.data.domain.Sort;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 
 import com.fasterxml.jackson.core.JsonProcessingException;
@@ -150,6 +151,9 @@ public class StaticDataServiceImpl implements StaticDataService {
 	
 	@Autowired
 	private SymptomService symptomService;
+
+    @Value("${app.app-version}")
+    private String appVersion;
 	
 	@Autowired
 	private UnitRepository unitRepository;
@@ -607,4 +611,11 @@ public class StaticDataServiceImpl implements StaticDataService {
 		Constants.CULTURE_VALUES_MAP.clear();
 		Constants.JSON_CULTURE_VALUES_MAP.clear();
 	}
+
+    /**
+     * {@inheritDoc}
+     */
+    public boolean checkAppVersion(String appVersionReq) {
+        return (null != appVersionReq && appVersion.equals(appVersionReq));
+    }
 }
