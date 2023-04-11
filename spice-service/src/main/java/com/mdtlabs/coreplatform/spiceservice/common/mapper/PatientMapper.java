@@ -3,6 +3,7 @@ package com.mdtlabs.coreplatform.spiceservice.common.mapper;
 import java.util.Date;
 import java.util.Objects;
 
+import org.apache.commons.lang.StringUtils;
 import org.springframework.stereotype.Component;
 
 import com.mdtlabs.coreplatform.common.Constants;
@@ -125,6 +126,9 @@ public class PatientMapper {
         patientTracker.setIsScreening(!Objects.isNull(patientTracker.getScreeningLogId()));
         patientTracker.setAccountId(site.getAccountId());
         patientTracker.setOperatingUnitId(site.getOperatingUnit().getId());
+        if (!StringUtils.isEmpty(requestData.getVillage())) {
+            patientTracker.setVillage(requestData.getVillage());
+        }
         if (Objects.nonNull(requestData.getQrCode())) {
             patientTracker.setQrCode(requestData.getQrCode());
         }

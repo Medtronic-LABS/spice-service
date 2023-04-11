@@ -295,6 +295,7 @@ public class TestDataProvider {
         PatientDetailDTO patientDetailDTO = new PatientDetailDTO();
         patientDetailDTO.setId(1l);
         patientDetailDTO.setFirstName(Constants.NAME);
+        patientDetailDTO.setLastName(Constants.LAST_NAME);
         patientDetailDTO.setCountryId(1l);
         patientDetailDTO.setPatientTrackId(1l);
         patientDetailDTO.setNationalId("123qwe456");
@@ -407,7 +408,7 @@ public class TestDataProvider {
         enrollmentRequestDTO.setBpLog(getBpLog());
         enrollmentRequestDTO.setSiteId(1l);
         enrollmentRequestDTO.setPatientTrackId(1l);
-
+        enrollmentRequestDTO.setVillage(FieldConstants.VILLAGE);
         return enrollmentRequestDTO;
     }
 
@@ -454,6 +455,7 @@ public class TestDataProvider {
         patientTrackerDTO.setNationalId("123qwe456");
         patientTrackerDTO.setTenantId(4l);
         patientTrackerDTO.setAge(32);
+        patientTrackerDTO.setVillage(FieldConstants.VILLAGE);
         return patientTrackerDTO;
     }
 

@@ -371,7 +371,7 @@ public class AssessmentServiceImpl implements AssessmentService {
      */
     public PatientTracker constructPatientTracker(PatientTracker patientTracker, AssessmentDTO assessmentDto) {
         if (!Objects.isNull(assessmentDto.getBpLog())) {
-            Logger.logInfo("In AssessmentServiceImpl, construting patient tracker information");
+            Logger.logInfo("In AssessmentServiceImpl, constructing patient tracker information");
             BpLog bpLog = assessmentDto.getBpLog();
             if (!Objects.isNull(bpLog.getUnitMeasurement())
                 && bpLog.getUnitMeasurement().equals(UnitConstants.IMPERIAL)) {
@@ -395,6 +395,10 @@ public class AssessmentServiceImpl implements AssessmentService {
         if (!Objects.isNull(assessmentDto.getPhq4())) {
             patientTracker.setPhq4Score(assessmentDto.getPhq4().getPhq4Score());
             patientTracker.setPhq4RiskLevel(assessmentDto.getPhq4().getPhq4RiskLevel());
+        }
+
+        if(!StringUtils.isEmpty(assessmentDto.getVillage())) {
+            patientTracker.setVillage(assessmentDto.getVillage());
         }
         return patientTracker;
     }
