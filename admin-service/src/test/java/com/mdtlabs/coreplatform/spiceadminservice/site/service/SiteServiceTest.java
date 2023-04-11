@@ -317,6 +317,7 @@ class SiteServiceTest {
         assertEquals(user.getUsername(), actualUser.getUsername());
         assertFalse(actualUser.getRoles().isEmpty());
         assertEquals(user.getRoles(), actualUser.getRoles());
+        assertEquals(user.getVillage(), actualUser.getVillage());
     }
 
     @Test
@@ -337,6 +338,7 @@ class SiteServiceTest {
         TestCommonMethods.cleanUp();
         assertNotNull(actualUser);
         assertEquals(user.getUsername(), actualUser.getUsername());
+        assertEquals(user.getVillage(), actualUser.getVillage());
     }
 
     @Test

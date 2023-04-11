@@ -115,6 +115,7 @@ public class TestDataProvider {
     public static User getUser() {
         User user = new User();
         user.setUsername(TestConstants.USER_NAME);
+        user.setVillage(TestConstants.VILLAGE);
         return user;
     }
 

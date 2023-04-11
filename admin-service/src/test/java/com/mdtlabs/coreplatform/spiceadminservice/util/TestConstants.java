@@ -42,6 +42,8 @@ public class TestConstants {
     public static final String SIXTY = "60";
     public static final String EIGHTY = "80";
 
+    public static final String VILLAGE = "Shangana";
+
     public static final Long ZERO = 0L;
     public static final Long ONE = 1L;
     public static final Long TWO = 2L;
