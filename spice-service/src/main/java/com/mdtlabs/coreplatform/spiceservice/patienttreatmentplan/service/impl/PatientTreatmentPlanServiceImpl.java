@@ -7,6 +7,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Objects;
 
+import org.apache.commons.lang3.StringUtils;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import org.modelmapper.ModelMapper;
@@ -306,7 +307,9 @@ public class PatientTreatmentPlanServiceImpl implements PatientTreatmentPlanServ
         Logger.logDebug("In PatientTreatmentPlanServiceImpl, construct patient treatment plan response");
         List<Map<String, String>> responseList = new ArrayList<>();
         if (frequencyLabels.length == frequencies.size()) {
-            responseList.add(Map.of(Constants.LABEL, frequencyTypeMap.get(frequencyService.getFrequencyByType(Constants.FREQUENCY_HBA1C_CHECK).getId()), Constants.VALUE, Constants.HYPHEN));
+            if(!StringUtils.isEmpty(frequencyTypeMap.get(frequencyService.getFrequencyByType(Constants.FREQUENCY_HBA1C_CHECK).getId()))) {
+                responseList.add(Map.of(Constants.LABEL, frequencyTypeMap.get(frequencyService.getFrequencyByType(Constants.FREQUENCY_HBA1C_CHECK).getId()), Constants.VALUE, Constants.HYPHEN));
+            }
             for (FrequencyDTO frequency : frequencies) {
                 Map<String, String> responseAsMap = new HashMap<>();
                 switch (frequency.getType()) {
