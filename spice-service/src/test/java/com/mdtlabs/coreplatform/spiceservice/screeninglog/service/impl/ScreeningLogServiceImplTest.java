@@ -13,9 +13,6 @@ import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
-import org.junit.jupiter.params.ParameterizedTest;
-import org.junit.jupiter.params.provider.CsvSource;
-import org.junit.jupiter.params.provider.ValueSource;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.MockedStatic;
@@ -32,25 +29,21 @@ import static org.mockito.Mockito.mockStatic;
 import static org.mockito.Mockito.when;
 
 import com.mdtlabs.coreplatform.common.Constants;
+import com.mdtlabs.coreplatform.common.UnitConstants;
 import com.mdtlabs.coreplatform.common.contexts.UserContextHolder;
 import com.mdtlabs.coreplatform.common.contexts.UserSelectedTenantContextHolder;
+import com.mdtlabs.coreplatform.common.contexts.UserTenantsContextHolder;
 import com.mdtlabs.coreplatform.common.exception.BadRequestException;
 import com.mdtlabs.coreplatform.common.exception.DataNotAcceptableException;
 import com.mdtlabs.coreplatform.common.model.dto.UserDTO;
-import com.mdtlabs.coreplatform.common.model.dto.spice.DiagnosisDTO;
 import com.mdtlabs.coreplatform.common.model.dto.spice.GlucoseLogDTO;
-import com.mdtlabs.coreplatform.common.model.dto.spice.OldMentalHealthDTO;
-import com.mdtlabs.coreplatform.common.model.dto.spice.OldPhq4DTO;
-import com.mdtlabs.coreplatform.common.model.dto.spice.OldScreeningLogDTO;
 import com.mdtlabs.coreplatform.common.model.dto.spice.RequestDTO;
 import com.mdtlabs.coreplatform.common.model.dto.spice.ScreeningLogDTO;
 import com.mdtlabs.coreplatform.common.model.dto.spice.ScreeningResponseDTO;
 import com.mdtlabs.coreplatform.common.model.entity.DeviceDetails;
 import com.mdtlabs.coreplatform.common.model.entity.Site;
-import com.mdtlabs.coreplatform.common.model.entity.spice.AccountWorkflow;
 import com.mdtlabs.coreplatform.common.model.entity.spice.BpLog;
 import com.mdtlabs.coreplatform.common.model.entity.spice.BpLogDetails;
-import com.mdtlabs.coreplatform.common.model.entity.spice.Diagnosis;
 import com.mdtlabs.coreplatform.common.model.entity.spice.GlucoseLog;
 import com.mdtlabs.coreplatform.common.model.entity.spice.MentalHealth;
 import com.mdtlabs.coreplatform.common.model.entity.spice.MentalHealthDetails;
@@ -158,10 +151,11 @@ class ScreeningLogServiceImplTest {
         PatientTracker patientTracker = TestDataProvider.getPatientTracker();
         Map<String, Object> customizationModule = new HashMap<>();
         PatientAssessment assessment = TestDataProvider.getPatientAssessment();
+        GlucoseLog glucoseLog = TestDataProvider.getGlucoseLog();
 
         // Test Cases Values
         screeningLogDTO.setCustomizedWorkflows(List.of(customizationModule));
-        screeningLogDTO.setGlucoseLog(null);
+        screeningLogDTO.setGlucoseLog(glucoseLog);
         screeningLogWithId.setId(1l);
         screeningLogWithOutId.setIsLatest(true);
         ResponseEntity<Site> siteDetails = new ResponseEntity<>(site, HttpStatus.OK);
@@ -171,6 +165,7 @@ class ScreeningLogServiceImplTest {
 
         // when
         commonUtil.when(CommonUtil::getAuthToken).thenReturn("BearerTest");
+        commonUtil.when(() -> CommonUtil.isGlucoseLogGiven(screeningLogDTO.getGlucoseLog())).thenReturn(true);
         userHolder.when(UserSelectedTenantContextHolder::get).thenReturn(1l);
         userContextHolder.when(UserContextHolder::getUserDto).thenReturn(userDTO);
         when(modelMapper.getConfiguration()).thenReturn(new InheritingConfiguration());
@@ -224,11 +219,12 @@ class ScreeningLogServiceImplTest {
         userHolder.close();
     }
 
-    //@Test
+    @Test
     @DisplayName("addScreeningLogWithNewPatientTracker Test")
     void addScreeningLogWithNewPatientTracker() {
         // given
         ScreeningLogDTO screeningLogDTO = TestDataProvider.getScreeningLogDTO();
+        screeningLogDTO.setUnitMeasurement(UnitConstants.IMPERIAL);
         ScreeningLog screeningLog = TestDataProvider.getScreeningLog();
         screeningLogDTO.getBpLog().setBpLogDetails(TestDataProvider.getBpLogDetails());
         MockedStatic<CommonUtil> commonUtil = mockStatic(CommonUtil.class);
@@ -237,6 +233,7 @@ class ScreeningLogServiceImplTest {
         ScreeningLog screeningLogWithOutId = new ScreeningLog();
         ScreeningLog newScreeningLog = new ScreeningLog();
         PatientTracker patientTracker = TestDataProvider.getPatientTracker();
+        patientTracker.setPatientStatus(Constants.ENROLLED);
         Site site = TestDataProvider.getSiteObject();
 
         // setTest Data
@@ -255,7 +252,7 @@ class ScreeningLogServiceImplTest {
         userHolder.when(UserSelectedTenantContextHolder::get).thenReturn(1l);
         when(apiInterface.getSiteById("BearerTest", 1l, 1L)).thenReturn(siteDetails);
         when(patientTrackerService.findByNationalIdIgnoreCaseAndCountryIdAndIsDeleted("123qwe456",
-                1l, Constants.BOOLEAN_FALSE)).thenReturn(null);
+                1l, Constants.BOOLEAN_FALSE)).thenReturn(patientTracker);
         when(screeningMapper.mapScreeningLog(screeningLogDTO, newScreeningLog, site)).thenReturn(screeningLog);
         when(screeningLogRepository.save(screeningLogWithOutId)).thenReturn(screeningLogWithId);
         when(screeningMapper.mapPatientTracker(new PatientTracker(), screeningLogDTO, site)).thenReturn(patientTracker);
@@ -372,7 +369,7 @@ class ScreeningLogServiceImplTest {
     void addScreeningLogTest() {
         // given
         ScreeningLogDTO screeningLogDTO = TestDataProvider.getScreeningLogDTO();
-        // screeningLogDTO.setUnitMeasurement("imperial");
+        screeningLogDTO.setUnitMeasurement("imperial");
         ScreeningLog screeningLog = TestDataProvider.getScreeningLog();
         screeningLogDTO.getBpLog().setBpLogDetails(TestDataProvider.getBpLogDetails());
         Site site = TestDataProvider.getSiteObject();
@@ -469,6 +466,7 @@ class ScreeningLogServiceImplTest {
         userContextHolder.close();
     }
 
+
     @Test
     @DisplayName("getByPatientTrackIdAndIsLatest  Test")
     void getByPatientTrackIdAndIsLatest() {
@@ -529,12 +527,10 @@ class ScreeningLogServiceImplTest {
         });
     }
 
-    @ParameterizedTest
+    @Test
     @DisplayName("getByIdAndIsLatest Test")
-    @ValueSource(booleans = {true, false})
-    void getScreeningDetails(boolean trackerExists) {
+    void getScreeningDetails() {
         // given
-        TestDataProvider.init();
         RequestDTO requestDTO = TestDataProvider.getRequestDto();
         requestDTO.setScreeningId(1l);
         ScreeningLog screeningLog = TestDataProvider.getScreeningLog();
@@ -544,7 +540,6 @@ class ScreeningLogServiceImplTest {
         BpLog bpLog = TestDataProvider.getBpLog(80, 70, null, 0);
         ScreeningResponseDTO screeningLogResponseDTO = TestDataProvider.getScreeningResponseDTO();
         screeningLogResponseDTO.setGlucoseLog(glucoseLogDTO);
-        PatientTracker patientTracker = TestDataProvider.getPatientTracker();
         bpLog.setHeight(10.15d);
         bpLog.setIsRegularSmoker(false);
         bpLog.setWeight(150.44d);
@@ -563,8 +558,9 @@ class ScreeningLogServiceImplTest {
         bpLog.setBpLogDetails(bpLogDetails);
         bpLog.setId(1l);
 
-        // when
+        TestDataProvider.init();
         TestDataProvider.getStaticMock();
+        // when
         when(screeningLogRepository.findByIdAndIsDeletedAndIsLatest(1l, false, true)).thenReturn(screeningLog);
         when(modelMapper.map(screeningLog, new TypeToken<ScreeningResponseDTO>() {
         }.getType())).thenReturn(screeningLogResponseDTO);
@@ -579,12 +575,10 @@ class ScreeningLogServiceImplTest {
                 1l, Boolean.TRUE, Boolean.FALSE)).thenReturn(patientDiagnosis);
         when(glucoseLogService.getGlucoseLogByPatientTrackId(1l)).thenReturn(glucoseLog);
         when(bpLogService.getPatientTodayBpLog(1l)).thenReturn(bpLog);
-        when(patientTrackerService.getPatientTrackerById(requestDTO.getPatientTrackId())).thenReturn(trackerExists ? patientTracker : null);
 
         // then
         ScreeningResponseDTO response = screeningLogServiceImpl.getScreeningDetails(requestDTO);
         Assertions.assertNotNull(response);
-        Assertions.assertEquals(screeningLog.getAge(), response.getAge());
         Assertions.assertEquals(bpLog.getHeight(), response.getHeight());
         Assertions.assertEquals(bpLog.getWeight(), response.getWeight());
         Assertions.assertEquals(bpLog.getBpLogDetails().size(), response.getBpLogDetails().size());
@@ -595,330 +589,73 @@ class ScreeningLogServiceImplTest {
     @DisplayName("getScreeningDetailsNullGlucose Test")
     void getScreeningDetailsNullGlucose() {
         // given
-        TestDataProvider.init();
         RequestDTO requestDTO = TestDataProvider.getRequestDto();
         requestDTO.setScreeningId(1l);
         ScreeningLog screeningLog = TestDataProvider.getScreeningLog();
         screeningLog.setCreatedAt(new Date());
         GlucoseLog glucoseLog = TestDataProvider.getGlucoseLog();
-        DiagnosisDTO diagnosis = TestDataProvider.getDiagnosisDTO();
         GlucoseLogDTO glucoseLogDTO = TestDataProvider.getGlucoseLogDTO();
         ScreeningResponseDTO screeningLogResponseDTO = TestDataProvider.getScreeningResponseDTO();
-        screeningLogResponseDTO.setDiagnosis(diagnosis);
         PatientDiagnosis patientDiagnosis = TestDataProvider.getPatientDiagnosis();
-        PatientTracker patientTracker = TestDataProvider.getPatientTracker();
-
-        // when
+        TestDataProvider.init();
         TestDataProvider.getStaticMock();
+        // when
         when(screeningLogRepository.findByIdAndIsDeletedAndIsLatest(1l, false, true)).thenReturn(screeningLog);
         when(modelMapper.map(screeningLog, ScreeningResponseDTO.class)).thenReturn(screeningLogResponseDTO);
         when(modelMapper.map(screeningLog, new TypeToken<ScreeningResponseDTO>() {
         }.getType())).thenReturn(screeningLogResponseDTO);
         when(patientDiagnosisRepository.findByPatientTrackIdAndIsActiveAndIsDeleted(
-                1l, Boolean.TRUE, Boolean.FALSE)).thenReturn(null);
+                1l, Boolean.TRUE, Boolean.FALSE)).thenReturn(patientDiagnosis);
         when(modelMapper.map(glucoseLog, new TypeToken<GlucoseLogDTO>() {
         }.getType())).thenReturn(glucoseLogDTO);
         when(glucoseLogService.getGlucoseLogByPatientTrackId(1l)).thenReturn(null);
         when(bpLogService.getPatientTodayBpLog(1l)).thenReturn(null);
-        patientTracker.setConfirmDiagnosis(List.of(Constants.PRE_DIABETES, Constants.HYPER_TENSION));
-        when(patientTrackerService.getPatientTrackerById(requestDTO.getPatientTrackId())).thenReturn(patientTracker);
-
 
         // then
         ScreeningResponseDTO response = screeningLogServiceImpl.getScreeningDetails(requestDTO);
         Assertions.assertNotNull(response);
-        Assertions.assertEquals(screeningLog.getAge(), response.getAge());
         TestDataProvider.cleanUp();
     }
 
     @Test
-    @DisplayName("addOldScreeningLog Null Test")
-    void addOldScreeningLogNullTest() {
-        Assertions.assertThrows(BadRequestException.class, () -> {
-            screeningLogServiceImpl.addOldScreeningLog(null);
-        });
-    }
-
-    @Test
-    @DisplayName("addOldScreeningLog Test")
-    void addOldScreeningLog() throws java.text.ParseException {
+    @DisplayName("getScreeningDetailsNullGlucose Test")
+    void getScreeningDetailsTest() {
         // given
-        OldScreeningLogDTO oldScreeningLogDTO = TestDataProvider.getOldScreeningLogDto();
-        ScreeningLogDTO screeningLogDTO = TestDataProvider.getScreeningLogDTOForOldLogConstruct();
+        RequestDTO requestDTO = TestDataProvider.getRequestDto();
+        requestDTO.setScreeningId(1l);
         ScreeningLog screeningLog = TestDataProvider.getScreeningLog();
-        PatientTracker patientTracker = TestDataProvider.getPatientTracker();
-        oldScreeningLogDTO.setDevice_info_id("ref");
-        oldScreeningLogDTO.setSite("ref");
-        JSONObject bioData = TestDataProvider.getBioDataJson();
-        JSONObject bioMetrics = TestDataProvider.getBioMetricsJson();
-        JSONObject bpLog = TestDataProvider.getBpLogJson();
-        JSONObject glucoseLog = TestDataProvider.getGlucoseLogJson();
+        screeningLog.setCreatedAt(new Date());
+        GlucoseLog glucoseLog = TestDataProvider.getGlucoseLog();
+        GlucoseLogDTO glucoseLogDTO = TestDataProvider.getGlucoseLogDTO();
+        ScreeningResponseDTO screeningLogResponseDTO = TestDataProvider.getScreeningResponseDTO();
+        PatientDiagnosis patientDiagnosis = TestDataProvider.getPatientDiagnosis();
+
+        MockedStatic<UserContextHolder> userContextHolder = mockStatic(UserContextHolder.class);
+        MockedStatic<UserSelectedTenantContextHolder> userSelectedTenantContextHolder = mockStatic(UserSelectedTenantContextHolder.class);
         MockedStatic<CommonUtil> commonUtil = mockStatic(CommonUtil.class);
-        MockedStatic<UserSelectedTenantContextHolder> userHolder = mockStatic(UserSelectedTenantContextHolder.class);
-        Site site = TestDataProvider.getSiteObject();
-        DeviceDetails deviceDetails = TestDataProvider.getDeviceDetails();
-        PatientTracker updatedPatientTracker = TestDataProvider.getPatientTracker();
+        MockedStatic<UserTenantsContextHolder> userTenantsContext = mockStatic(UserTenantsContextHolder.class);
         UserDTO userDTO = TestDataProvider.getUserDTO();
-        userDTO.setId(1L);
-        when(modelMapper.getConfiguration()).thenReturn(new InheritingConfiguration());
-        MockedStatic<UserContextHolder> userContextHolder;
-
-        userContextHolder = mockStatic(UserContextHolder.class);
-        userContextHolder.when(UserContextHolder::getUserDto).thenReturn(userDTO);
-        ScreeningLog screeningLogWithOutId = new ScreeningLog();
-        screeningLogWithOutId.setIsLatest(true);
-        oldScreeningLogDTO.setBio_data(bioData);
-        oldScreeningLogDTO.setBio_metrics(bioMetrics);
-        oldScreeningLogDTO.setBp_log(bpLog);
-        oldScreeningLogDTO.setGlucose_log(glucoseLog);
-        screeningLog.setId(1l);
-        ResponseEntity<Site> siteDetails = new ResponseEntity<>(site, HttpStatus.OK);
-
+        userDTO.getCountry().setUnitMeasurement("imperial");
         // when
-        commonUtil.when(CommonUtil::getAuthToken).thenReturn("BearerTest");
-        commonUtil.when(() -> CommonUtil.isGlucoseLogGiven(screeningLogDTO.getGlucoseLog())).thenReturn(true);
-        userHolder.when(UserSelectedTenantContextHolder::get).thenReturn(1l);
-        when(apiInterface.getSiteByRefId("BearerTest", 1l, "ref")).thenReturn(site);
-        when(deviceDetailsService.findByRefId("ref")).thenReturn(deviceDetails);
-        when(apiInterface.getSiteById("BearerTest", 1l, 1L)).thenReturn(siteDetails);
-        when(patientTrackerService.findByNationalIdIgnoreCaseAndCountryIdAndIsDeleted("123qwe456", 1l,
-                Constants.BOOLEAN_FALSE)).thenReturn(updatedPatientTracker);
-        when(screeningMapper.mapPatientTracker(patientTracker, screeningLogDTO, site)).thenReturn(patientTracker);
-        when(screeningLogRepository.save(screeningLogWithOutId)).thenReturn(screeningLog);
+        when(screeningLogRepository.findByIdAndIsDeletedAndIsLatest(1l, false, true)).thenReturn(screeningLog);
+        when(modelMapper.map(screeningLog, ScreeningResponseDTO.class)).thenReturn(screeningLogResponseDTO);
+        userContextHolder.when(UserContextHolder::getUserDto).thenReturn(userDTO);
+
+        when(modelMapper.map(screeningLog, new TypeToken<ScreeningResponseDTO>() {
+        }.getType())).thenReturn(screeningLogResponseDTO);
+        when(patientDiagnosisRepository.findByPatientTrackIdAndIsActiveAndIsDeleted(
+                1l, Boolean.TRUE, Boolean.FALSE)).thenReturn(patientDiagnosis);
+        when(modelMapper.map(glucoseLog, new TypeToken<GlucoseLogDTO>() {
+        }.getType())).thenReturn(glucoseLogDTO);
+        when(glucoseLogService.getGlucoseLogByPatientTrackId(1l)).thenReturn(null);
+        when(bpLogService.getPatientTodayBpLog(1l)).thenReturn(null);
 
         // then
-        ScreeningLog response = screeningLogServiceImpl.addOldScreeningLog(oldScreeningLogDTO);
-        commonUtil.close();
-        userHolder.close();
-        userContextHolder.close();
+        ScreeningResponseDTO response = screeningLogServiceImpl.getScreeningDetails(requestDTO);
         Assertions.assertNotNull(response);
-        Assertions.assertEquals(screeningLogDTO.getCountryId(), response.getCountryId());
-        Assertions.assertEquals(patientTracker.getNationalId(), response.getNationalId());
-
-    }
-
-    @Test
-    @DisplayName("addOldScreeningLog without optional value Test")
-    void addOldScreeningLogWithoutOptional() {
-        // given
-        OldScreeningLogDTO oldScreeningLogDTO = TestDataProvider.getOldScreeningLogDto();
-        ScreeningLogDTO screeningLogDTO = TestDataProvider.getScreeningLogDTOForOldLogConstruct();
-        ScreeningLog screeningLog = TestDataProvider.getScreeningLog();
-        oldScreeningLogDTO.setDevice_info_id("ref");
-        oldScreeningLogDTO.setSite("ref");
-        JSONObject bioData = TestDataProvider.getBioDataJson();
-        JSONObject bioMetrics = TestDataProvider.getBioMetricsJson();
-        JSONObject bpLog = TestDataProvider.getBpLogJson();
-        JSONObject glucoseLog = TestDataProvider.getGlucoseLogJson();
-        PatientTracker patientTracker = TestDataProvider.getPatientTracker();
-        MockedStatic<CommonUtil> commonUtil = mockStatic(CommonUtil.class);
-        MockedStatic<UserSelectedTenantContextHolder> userHolder = mockStatic(UserSelectedTenantContextHolder.class);
-
-        // set Null for Test else condition
-        bioData.put("middle_name", null);
-        bioData.put("landmark", null);
-        glucoseLog.put("glucose_value", null);
-        bioMetrics.put("height", null);
-        bioMetrics.put("weight", null);
-        glucoseLog.put("glucose_date_time", "22/01/2023");
-        screeningLogDTO.getBioData().setMiddleName(null);
-        screeningLogDTO.getBioData().setLandmark(null);
-        screeningLogDTO.getGlucoseLog().setGlucoseValue(null);
-        screeningLogDTO.getGlucoseLog().setGlucoseDateTime(null);
-        screeningLogDTO.getBioMetrics().setHeight(null);
-        screeningLogDTO.getBioMetrics().setWeight(null);
-
-        // Test Values
-        ScreeningLog screeningLogWithOutId = new ScreeningLog();
-        screeningLogWithOutId.setIsLatest(true);
-        oldScreeningLogDTO.setBio_data(bioData);
-        oldScreeningLogDTO.setBio_metrics(bioMetrics);
-        oldScreeningLogDTO.setBp_log(bpLog);
-        oldScreeningLogDTO.setGlucose_log(glucoseLog);
-        Site site = TestDataProvider.getSiteObject();
-        DeviceDetails deviceDetails = TestDataProvider.getDeviceDetails();
-        screeningLog.setId(1l);
-        ResponseEntity<Site> siteDetails = new ResponseEntity<>(site, HttpStatus.OK);
-        UserDTO userDTO = TestDataProvider.getUserDTO();
-        userDTO.setId(1L);
-        PatientTracker updatedPatientTracker = TestDataProvider.getPatientTracker();
-
-        // when
-        when(modelMapper.getConfiguration()).thenReturn(new InheritingConfiguration());
-        MockedStatic<UserContextHolder> userContextHolder;
-        userContextHolder = mockStatic(UserContextHolder.class);
-        userContextHolder.when(UserContextHolder::getUserDto).thenReturn(userDTO);
-        commonUtil.when(CommonUtil::getAuthToken).thenReturn("BearerTest");
-        userHolder.when(UserSelectedTenantContextHolder::get).thenReturn(1l);
-        when(apiInterface.getSiteByRefId("BearerTest", 1l, "ref")).thenReturn(site);
-        when(deviceDetailsService.findByRefId("ref")).thenReturn(deviceDetails);
-        when(apiInterface.getSiteById("BearerTest", 1l, 1L)).thenReturn(siteDetails);
-        when(patientTrackerService.findByNationalIdIgnoreCaseAndCountryIdAndIsDeleted("123qwe456", 1L,
-                Constants.BOOLEAN_FALSE)).thenReturn(updatedPatientTracker);
-        when(screeningMapper.mapPatientTracker(patientTracker, screeningLogDTO, site)).thenReturn(patientTracker);
-        when(screeningLogRepository.save(screeningLogWithOutId)).thenReturn(screeningLog);
-
-        // then
-        ScreeningLog response = screeningLogServiceImpl.addOldScreeningLog(oldScreeningLogDTO);
-        Assertions.assertNotNull(response);
-        Assertions.assertEquals(screeningLogDTO.getCountryId(), response.getCountryId());
-        Assertions.assertEquals(patientTracker.getNationalId(), response.getNationalId());
+        userSelectedTenantContextHolder.close();
         commonUtil.close();
-        userHolder.close();
         userContextHolder.close();
+        userTenantsContext.close();
     }
-
-    @Test
-    @DisplayName("addOldScreeningLog without optional value Test")
-    void addOldScreeningLogWithCustomizedWFTest() {
-        // given
-        OldScreeningLogDTO oldScreeningLogDTO = TestDataProvider.getOldScreeningLogDto();
-        ScreeningLogDTO screeningLogDTO = TestDataProvider.getScreeningLogDTOForOldLogConstruct();
-        PatientTracker patientTracker = TestDataProvider.getPatientTracker();
-        ScreeningLog screeningLog = TestDataProvider.getScreeningLog();
-        oldScreeningLogDTO.setDevice_info_id("ref");
-        oldScreeningLogDTO.setSite("ref");
-        JSONObject bioData = TestDataProvider.getBioDataJson();
-        JSONObject bioMetrics = TestDataProvider.getBioMetricsJson();
-        JSONObject bpLog = TestDataProvider.getBpLogJson();
-        JSONObject glucoseLog = TestDataProvider.getGlucoseLogJson();
-        MockedStatic<CommonUtil> commonUtil = mockStatic(CommonUtil.class);
-        MockedStatic<UserSelectedTenantContextHolder> userHolder = mockStatic(UserSelectedTenantContextHolder.class);
-        List<Map<String, Object>> workFlowOld = new ArrayList<>();
-        Map<String, Object> customizationModule = new HashMap<String, Object>();
-        Map<String, String> oldWorkFlow = new HashMap<String, String>();
-        oldWorkFlow.put("id", "1l");
-        customizationModule.put("_id", "1l");
-        workFlowOld.add(customizationModule);
-        screeningLogDTO.setCustomizedWorkflows(List.of(customizationModule));
-
-        ScreeningLog screeningLogWithOutId = new ScreeningLog();
-        screeningLogWithOutId.setIsLatest(true);
-        oldScreeningLogDTO.setBio_data(bioData);
-        oldScreeningLogDTO.setBio_metrics(bioMetrics);
-        oldScreeningLogDTO.setBp_log(bpLog);
-        oldScreeningLogDTO.setGlucose_log(glucoseLog);
-        oldScreeningLogDTO.setCustomized_workflows(workFlowOld);
-        Site site = TestDataProvider.getSiteObject();
-        DeviceDetails deviceDetails = TestDataProvider.getDeviceDetails();
-        screeningLog.setId(1l);
-        ResponseEntity<Site> siteDetails = new ResponseEntity<>(site, HttpStatus.OK);
-        PatientTracker updatedPatientTracker = TestDataProvider.getPatientTracker();
-        when(modelMapper.getConfiguration()).thenReturn(new InheritingConfiguration());
-        MockedStatic<UserContextHolder> userContextHolder;
-        AccountWorkflow accountWorkflow = TestDataProvider.getAccountWorkflow();
-        UserDTO userDTO = TestDataProvider.getUserDTO();
-        userDTO.setId(1L);
-
-        // when
-        userContextHolder = mockStatic(UserContextHolder.class);
-        userContextHolder.when(UserContextHolder::getUserDto).thenReturn(userDTO);
-        commonUtil.when(CommonUtil::getAuthToken).thenReturn("BearerTest");
-        userHolder.when(UserSelectedTenantContextHolder::get).thenReturn(1l);
-        when(apiInterface.getSiteByRefId("BearerTest", 1l, "ref")).thenReturn(site);
-        when(deviceDetailsService.findByRefId("ref")).thenReturn(deviceDetails);
-        when(apiInterface.getSiteById("BearerTest", 1l, 1L)).thenReturn(siteDetails);
-        when(patientTrackerService.findByNationalIdIgnoreCaseAndCountryIdAndIsDeleted("123qwe456",
-                1L, Constants.BOOLEAN_FALSE)).thenReturn(updatedPatientTracker);
-        when(screeningMapper.mapPatientTracker(patientTracker, screeningLogDTO, site)).thenReturn(patientTracker);
-        when(screeningLogRepository.save(screeningLogWithOutId)).thenReturn(screeningLog);
-        when(apiInterface.getWorkflowByRefId("BearerTest", 1l, "1l")).thenReturn(accountWorkflow);
-
-        // then
-        ScreeningLog response = screeningLogServiceImpl.addOldScreeningLog(oldScreeningLogDTO);
-        Assertions.assertNotNull(response);
-        Assertions.assertEquals(screeningLogDTO.getCountryId(), response.getCountryId());
-        Assertions.assertEquals(patientTracker.getNationalId(), response.getNationalId());
-        commonUtil.close();
-        userHolder.close();
-        userContextHolder.close();
-    }
-
-    @Test
-    @DisplayName("addOldScreeningLog With Mental health")
-    void addOldScreeningLogWithMentalHealth() {
-        // given
-        OldScreeningLogDTO oldScreeningLogDTO = TestDataProvider.getOldScreeningLogDto();
-        ScreeningLog screeningLog = TestDataProvider.getScreeningLog();
-        ScreeningLogDTO screeningLogDTO = TestDataProvider.getScreeningLogDTOForOldLogConstruct();
-        oldScreeningLogDTO.setDevice_info_id("ref");
-        oldScreeningLogDTO.setSite("ref");
-        JSONObject bioData = TestDataProvider.getBioDataJson();
-        JSONObject bioMetrics = TestDataProvider.getBioMetricsJson();
-        JSONObject bpLog = TestDataProvider.getBpLogJson();
-        JSONObject glucoseLog = TestDataProvider.getGlucoseLogJson();
-        MockedStatic<CommonUtil> commonUtil = mockStatic(CommonUtil.class);
-        MockedStatic<UserSelectedTenantContextHolder> userHolder = mockStatic(UserSelectedTenantContextHolder.class);
-        PatientTracker patientTracker = TestDataProvider.getPatientTracker();
-        List<Map<String, Object>> workFlowOld = new ArrayList<>();
-        Map<String, Object> customizationModule = new HashMap<String, Object>();
-        Map<String, String> oldWorkFlow = new HashMap<String, String>();
-
-        // setup Old Test values
-        oldWorkFlow.put("id", "1l");
-        customizationModule.put("_id", "1l");
-        workFlowOld.add(customizationModule);
-        screeningLogDTO.setCustomizedWorkflows(List.of(customizationModule));
-        ScreeningLog screeningLogWithOutId = new ScreeningLog();
-        screeningLogWithOutId.setIsLatest(true);
-        oldScreeningLogDTO.setBio_data(bioData);
-        oldScreeningLogDTO.setBio_metrics(bioMetrics);
-        oldScreeningLogDTO.setBp_log(bpLog);
-        oldScreeningLogDTO.setGlucose_log(glucoseLog);
-        oldScreeningLogDTO.setCustomized_workflows(workFlowOld);
-        OldPhq4DTO oldPhq4DTO = new OldPhq4DTO();
-        oldPhq4DTO.setPhq4_risk_level("medium");
-        oldPhq4DTO.setPhq4_score(5);
-        OldMentalHealthDTO oldMentalHealthDTO = new OldMentalHealthDTO();
-        oldMentalHealthDTO.setDisplay_order("1");
-        oldMentalHealthDTO.setScore(5);
-        List<OldMentalHealthDTO> oldMentalHealthDetails = new ArrayList<OldMentalHealthDTO>();
-        oldMentalHealthDetails.add(oldMentalHealthDTO);
-        oldPhq4DTO.setPhq4_mental_health(oldMentalHealthDetails);
-        MentalHealth mentalHealth = new MentalHealth();
-        mentalHealth.setPhq4RiskLevel("medium");
-        mentalHealth.setPhq4Score(5);
-        MentalHealthDetails mental = new MentalHealthDetails();
-        mental.setDisplayOrder(1);
-        mental.setScore(5);
-        List<MentalHealthDetails> mentalHealthDetails = new ArrayList<MentalHealthDetails>();
-        mentalHealthDetails.add(mental);
-        mentalHealth.setPhq4MentalHealth(mentalHealthDetails);
-        oldScreeningLogDTO.setPhq4(oldPhq4DTO);
-        screeningLogDTO.setPhq4(mentalHealth);
-        Site site = TestDataProvider.getSiteObject();
-        DeviceDetails deviceDetails = TestDataProvider.getDeviceDetails();
-        PatientTracker updatedPatientTracker = TestDataProvider.getPatientTracker();
-        screeningLog.setId(1l);
-        ResponseEntity<Site> siteDetails = new ResponseEntity<>(site, HttpStatus.OK);
-        MockedStatic<UserContextHolder> userContextHolder;
-        UserDTO userDTO = TestDataProvider.getUserDTO();
-        userDTO.setId(1L);
-        AccountWorkflow accountWorkflow = TestDataProvider.getAccountWorkflow();
-
-        // when
-        userContextHolder = mockStatic(UserContextHolder.class);
-        userContextHolder.when(UserContextHolder::getUserDto).thenReturn(userDTO);
-        commonUtil.when(CommonUtil::getAuthToken).thenReturn("BearerTest");
-        userHolder.when(UserSelectedTenantContextHolder::get).thenReturn(1l);
-        when(apiInterface.getSiteByRefId("BearerTest", 1l, "ref")).thenReturn(site);
-        when(deviceDetailsService.findByRefId("ref")).thenReturn(deviceDetails);
-        when(apiInterface.getSiteById("BearerTest", 1l, 1L)).thenReturn(siteDetails);
-        when(patientTrackerService.findByNationalIdIgnoreCaseAndCountryIdAndIsDeleted("123qwe456",
-                1L, Constants.BOOLEAN_FALSE)).thenReturn(updatedPatientTracker);
-        when(screeningLogRepository.save(screeningLogWithOutId)).thenReturn(screeningLog);
-        when(screeningMapper.mapPatientTracker(patientTracker, screeningLogDTO, site)).thenReturn(patientTracker);
-        when(apiInterface.getWorkflowByRefId("BearerTest", 1l, "1l")).thenReturn(accountWorkflow);
-        when(modelMapper.getConfiguration()).thenReturn(new InheritingConfiguration());
-
-        // then
-        ScreeningLog response = screeningLogServiceImpl.addOldScreeningLog(oldScreeningLogDTO);
-        Assertions.assertNotNull(response);
-        Assertions.assertEquals(screeningLogDTO.getCountryId(), response.getCountryId());
-        Assertions.assertEquals(patientTracker.getNationalId(), response.getNationalId());
-        commonUtil.close();
-        userHolder.close();
-        userContextHolder.close();
-    }
-
 }

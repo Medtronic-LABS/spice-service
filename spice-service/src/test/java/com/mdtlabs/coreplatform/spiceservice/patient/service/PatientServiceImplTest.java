@@ -208,7 +208,8 @@ class PatientServiceImplTest {
     void getPatientBasicDetailsWithTrackIdNull() {
         //given
         CommonRequestDTO requestDTO = new CommonRequestDTO();
-        //when
+
+        //then
         Assertions.assertNull(requestDTO.getPatientTrackId());
         Assertions.assertThrows(DataNotAcceptableException.class,
                 () -> patientService.getPatientBasicDetails(requestDTO));
@@ -221,10 +222,12 @@ class PatientServiceImplTest {
         CommonRequestDTO requestDTO = TestDataProvider.getCommonRequestDTO();
         Patient patient = TestDataProvider.getPatient();
         PatientDetailDTO patientDetailDTO = TestDataProvider.getPatientDetailsDTO();
+
         //when
         when(patientRepository.findByIdAndIsDeleted(requestDTO.getId(),
                 Constants.BOOLEAN_FALSE)).thenReturn(patient);
         when(mapper.map(patient, PatientDetailDTO.class)).thenReturn(patientDetailDTO);
+
         //then
         PatientDetailDTO actualDetails = patientService.getPatientBasicDetails(requestDTO);
         Assertions.assertEquals(patientDetailDTO, actualDetails);
@@ -243,6 +246,7 @@ class PatientServiceImplTest {
         //then
         ResponseListDTO actualResponse = patientService.listMyPatients(requestDTO);
         Assertions.assertEquals(responseListDTO, actualResponse);
+
         //given
         requestDTO = TestDataProvider.getPatientRequestDTO();
         responseListDTO = TestDataProvider.getResponseListDTO();
@@ -265,6 +269,7 @@ class PatientServiceImplTest {
         //then
         ResponseListDTO actualResponse = patientService.searchPatients(requestDTO);
         Assertions.assertEquals(responseListDTO, actualResponse);
+
         //given
         requestDTO = TestDataProvider.getPatientRequestDTO();
         responseListDTO = TestDataProvider.getResponseListDTO();
@@ -287,6 +292,7 @@ class PatientServiceImplTest {
         //then
         ResponseListDTO actualResponse = patientService.patientAdvanceSearch(requestDTO);
         Assertions.assertEquals(responseListDTO, actualResponse);
+
         //given
         requestDTO = TestDataProvider.getPatientRequestDTO();
         responseListDTO = TestDataProvider.getResponseListDTO();
@@ -306,7 +312,8 @@ class PatientServiceImplTest {
         PatientRequestDTO requestDTO = new PatientRequestDTO();
         requestDTO.setId(id);
         requestDTO.setPatientTrackId(patientTrackId);
-        //when
+
+        //then
         Assertions.assertThrows(DataNotAcceptableException.class,
                 () -> patientService.removePatientDetails(requestDTO));
     }
@@ -318,9 +325,11 @@ class PatientServiceImplTest {
         PatientRequestDTO requestDTO = TestDataProvider.getPatientRequestDTO();
         Patient patient = null;
         Long tenantId = null;
+
         //when
         when(patientRepository.findByIdAndIsDeletedAndTenantId(requestDTO.getId(),
                 Constants.BOOLEAN_FALSE, tenantId)).thenReturn(patient);
+
         //then
         Assertions.assertThrows(DataNotFoundException.class,
                 () -> patientService.removePatientDetails(requestDTO));
@@ -336,12 +345,14 @@ class PatientServiceImplTest {
         PatientTracker patientTracker = null;
         MockedStatic<UserSelectedTenantContextHolder>
                 userSelectedTenantContextHolder = mockStatic(UserSelectedTenantContextHolder.class);
+
         //when
         userSelectedTenantContextHolder.when(UserSelectedTenantContextHolder::get).thenReturn(tenantId);
         when(patientRepository.findByIdAndIsDeletedAndTenantId(requestDTO.getId(),
                 Constants.BOOLEAN_FALSE, tenantId)).thenReturn(patient);
         when(patientTrackerService.getPatientTrackerByIdAndStatus(requestDTO.getPatientTrackId(),
                 tenantId, Constants.ENROLLED)).thenReturn(patientTracker);
+
         //then
         Assertions.assertThrows(DataNotFoundException.class,
                 () -> patientService.removePatientDetails(requestDTO));
@@ -384,6 +395,7 @@ class PatientServiceImplTest {
         PatientPregnancyDetails pregnancyDetails = TestDataProvider.getPatientPregnancyDetails();
         List<PatientSymptom> patientSymptoms = List.of(TestDataProvider.getPatientSymptom());
         PatientTreatmentPlan treatmentPlan = TestDataProvider.getPatientTreatmentPlan();
+
         //when
         userSelectedTenantContextHolder.when(UserSelectedTenantContextHolder::get).thenReturn(tenantId);
         when(patientRepository.findByIdAndIsDeletedAndTenantId(requestDTO.getId(),
@@ -470,6 +482,7 @@ class PatientServiceImplTest {
 
         when(mapper.getConfiguration()).thenReturn(new InheritingConfiguration());
         when(patientRepository.save(exisitingPatient)).thenReturn(exisitingPatient);
+
         //then
         Patient actualPatient = patientService.removePatientDetails(requestDTO);
         userSelectedTenantContextHolder.close();
@@ -484,14 +497,17 @@ class PatientServiceImplTest {
         EnrollmentRequestDTO requestDTO = TestDataProvider.getEnrollmentRequestDto();
         requestDTO.setPatientTrackId(null);
         patientTracker.setPatientStatus(Constants.ENROLLED);
+
         //when
         when(patientTrackerService.findByNationalIdIgnoreCaseAndCountryIdAndIsDeleted(requestDTO.getBioData()
-                .getNationalId(), requestDTO.getBioData().getCountry(), Constants.BOOLEAN_FALSE)).thenReturn(patientTracker);
+                .getNationalId().toUpperCase(), requestDTO.getBioData().getCountry(), Constants.BOOLEAN_FALSE)).thenReturn(patientTracker);
+
         //then
-        Assertions.assertNull(requestDTO.getPatientTrackId());
         Assertions.assertThrows(DataConflictException.class, () -> patientService.createPatient(requestDTO));
+
         //given
         requestDTO.setPatientTrackId(1l);
+
         //when
         when(patientTrackerService.getPatientTrackerById(requestDTO.getPatientTrackId())).thenReturn(patientTracker);
         Assertions.assertThrows(DataConflictException.class, () -> patientService.createPatient(requestDTO));
@@ -511,6 +527,7 @@ class PatientServiceImplTest {
         TestDataProvider.init();
         Organization organization = null;
         ResponseEntity<Organization> organizationResponse = new ResponseEntity<>(organization, HttpStatus.OK);
+
         //when
         when(patientTrackerService.getPatientTrackerById(requestDTO.getPatientTrackId()))
                 .thenReturn(exisitingPatientTracker);
@@ -520,6 +537,7 @@ class PatientServiceImplTest {
         SimpleJdbcCall jdbcCall = new SimpleJdbcCall(dataSource).withFunctionName(Constants.UPDATE_VIRTUAL_ID);
         when(userApiInterface.getOrganizationByFormDataIdAndName(Constants.AUTH_TOKEN_SUBJECT,
                 1l, enrollPatient.getCountryId(), Constants.COUNTRY)).thenReturn(organizationResponse);
+
         //then
         Assertions.assertThrows(DataNotFoundException.class, () -> patientService.createPatient(requestDTO));
         TestDataProvider.cleanUp();
@@ -538,6 +556,7 @@ class PatientServiceImplTest {
         TestDataProvider.init();
         Organization organization = TestDataProvider.getOrganization();
         ResponseEntity<Organization> organizationResponse = new ResponseEntity<>(organization, HttpStatus.OK);
+
         //when
         when(patientTrackerService.getPatientTrackerById(requestDTO.getPatientTrackId()))
                 .thenReturn(exisitingPatientTracker);
@@ -553,6 +572,7 @@ class PatientServiceImplTest {
 
         when(adminApiInterface.getSiteById(Constants.AUTH_TOKEN_SUBJECT,
                 1l, enrollPatient.getSiteId())).thenReturn(response);
+
         //then
         Assertions.assertThrows(DataNotFoundException.class, () -> patientService.createPatient(requestDTO));
         TestDataProvider.cleanUp();
@@ -564,8 +584,10 @@ class PatientServiceImplTest {
         //given
         PatientGetRequestDTO requestDTO = TestDataProvider.getPatientGetRequestDTO();
         PatientTracker patientTracker = null;
+
         //when
         when(patientTrackerService.getPatientTrackerById(requestDTO.getId())).thenReturn(patientTracker);
+
         //then
         Assertions.assertThrows(DataNotFoundException.class, () -> patientService.getPatientDetails(requestDTO));
 
@@ -577,26 +599,33 @@ class PatientServiceImplTest {
         //given
         PregnancyDetailsDTO requestDTO = TestDataProvider.getPregnancyDetails();
         requestDTO.setPatientTrackId(null);
+
         //then
         Assertions.assertThrows(DataNotAcceptableException.class,
                 () -> patientService.updatePregnancyDetails(requestDTO));
+
         //given
         requestDTO.setPatientTrackId(1l);
         PatientPregnancyDetails pregnancyDetails = null;
+
         //when
         when(pregnancyRepository.findByIdAndIsDeleted(requestDTO.getPatientPregnancyId(),
                 Constants.BOOLEAN_FALSE)).thenReturn(pregnancyDetails);
+
         //then
         Assertions.assertThrows(DataNotFoundException.class,
                 () -> patientService.updatePregnancyDetails(requestDTO));
+
         //given
         MockedStatic<ConversionUtil> conversionUtil = mockStatic(ConversionUtil.class);
         requestDTO.setUnitMeasurement(UnitConstants.IMPERIAL);
+
         //when
         when(pregnancyRepository.findByIdAndIsDeleted(requestDTO.getPatientPregnancyId(),
                 Constants.BOOLEAN_FALSE)).thenReturn(pregnancyDetails);
         conversionUtil.when(() -> ConversionUtil.convertTemperature(requestDTO.getTemperature(),
                 UnitConstants.METRIC)).thenReturn(requestDTO.getTemperature());
+
         //then
         Assertions.assertThrows(DataNotFoundException.class,
                 () -> patientService.updatePregnancyDetails(requestDTO));
@@ -613,6 +642,7 @@ class PatientServiceImplTest {
         requestDTO.setUnitMeasurement(UnitConstants.IMPERIAL);
         MockedStatic<ConversionUtil> conversionUtil = mockStatic(ConversionUtil.class);
         pregnancyDetails.setDiagnosis(List.of(Constants.NONE));
+
         //when
         when(pregnancyRepository.findByIdAndIsDeleted(requestDTO.getPatientPregnancyId(),
                 Constants.BOOLEAN_FALSE)).thenReturn(pregnancyDetails);
@@ -622,13 +652,16 @@ class PatientServiceImplTest {
                 UnitConstants.METRIC)).thenReturn(requestDTO.getTemperature());
         when(patientTrackerService.getPatientTrackerById(requestDTO.getPatientTrackId())).thenReturn(patientTracker);
         when(patientTrackerService.addOrUpdatePatientTracker(patientTracker)).thenReturn(patientTracker);
+
         //then
         PatientPregnancyDetails actualDetails = patientService.updatePregnancyDetails(requestDTO);
         Assertions.assertEquals(pregnancyDetails, actualDetails);
         Assertions.assertEquals(pregnancyDetails.getTemperature(), actualDetails.getTemperature());
         Assertions.assertEquals(pregnancyDetails.getDiagnosis(), actualDetails.getDiagnosis());
+
         //given
         pregnancyDetails.setDiagnosis(List.of(Constants.CULTURE_VALUE_DIAGNOSIS));
+
         //when
         when(pregnancyRepository.findByIdAndIsDeleted(requestDTO.getPatientPregnancyId(),
                 Constants.BOOLEAN_FALSE)).thenReturn(pregnancyDetails);
@@ -636,6 +669,7 @@ class PatientServiceImplTest {
         when(pregnancyRepository.save(pregnancyDetails)).thenReturn(pregnancyDetails);
         when(patientTrackerService.getPatientTrackerById(requestDTO.getPatientTrackId())).thenReturn(patientTracker);
         when(patientTrackerService.addOrUpdatePatientTracker(patientTracker)).thenReturn(patientTracker);
+
         //then
         actualDetails = patientService.updatePregnancyDetails(requestDTO);
         conversionUtil.close();
@@ -649,9 +683,9 @@ class PatientServiceImplTest {
     void getPregnancyDetailsWithNull() {
         //given
         GetRequestDTO requestDTO = new GetRequestDTO();
+
         //then
         Assertions.assertThrows(DataNotAcceptableException.class, () -> patientService.getPregnancyDetails(requestDTO));
-
     }
 
     @Test
@@ -661,34 +695,42 @@ class PatientServiceImplTest {
         GetRequestDTO requestDTO = TestDataProvider.getGetRequestDTO();
         requestDTO.setPatientPregnancyId(null);
         PatientPregnancyDetails pregnancyDetails = null;
+
         //when
         when(pregnancyRepository.findByPatientTrackIdAndIsDeleted(requestDTO.getPatientTrackId(),
                 Constants.BOOLEAN_FALSE)).thenReturn(pregnancyDetails);
+
         //then
         PregnancyDetailsDTO actualDetails = patientService.getPregnancyDetails(requestDTO);
         Assertions.assertEquals(null, actualDetails);
+
         //given
         pregnancyDetails = TestDataProvider.getPatientPregnancyDetails();
         TestDataProvider.init();
         PregnancyDetailsDTO pregnancyDetailsDTO = TestDataProvider.getPregnancyDetails();
+
         //when
         when(pregnancyRepository.findByPatientTrackIdAndIsDeleted(requestDTO.getPatientTrackId(),
                 Constants.BOOLEAN_FALSE)).thenReturn(pregnancyDetails);
         TestDataProvider.getStaticMock();
         when(mapper.map(pregnancyDetails, PregnancyDetailsDTO.class)).thenReturn(pregnancyDetailsDTO);
+
         //then
         actualDetails = patientService.getPregnancyDetails(requestDTO);
         TestDataProvider.cleanUp();
         Assertions.assertEquals(pregnancyDetailsDTO, actualDetails);
+
         //given
         TestDataProvider.init();
         UserDTO userDTO = TestDataProvider.getUserDTO();
         userDTO.getCountry().setUnitMeasurement(UnitConstants.IMPERIAL);
+
         //when
         when(pregnancyRepository.findByPatientTrackIdAndIsDeleted(requestDTO.getPatientTrackId(),
                 Constants.BOOLEAN_FALSE)).thenReturn(pregnancyDetails);
         TestDataProvider.getStaticMock();
         when(mapper.map(pregnancyDetails, PregnancyDetailsDTO.class)).thenReturn(pregnancyDetailsDTO);
+
         //then
         actualDetails = patientService.getPregnancyDetails(requestDTO);
         TestDataProvider.cleanUp();
@@ -709,6 +751,7 @@ class PatientServiceImplTest {
         userDTO.setCountry(country);
         MockedStatic<UserContextHolder> userContextHolder = mockStatic(UserContextHolder.class);
         MockedStatic<ConversionUtil> conversionUtil = mockStatic(ConversionUtil.class);
+
         //when
         when(pregnancyRepository.findByIdAndIsDeleted(requestDTO.getPatientPregnancyId(),
                 Constants.BOOLEAN_FALSE)).thenReturn(pregnancyDetails);
@@ -716,6 +759,7 @@ class PatientServiceImplTest {
         conversionUtil.when(() -> ConversionUtil.convertTemperature(pregnancyDetails.getTemperature(),
                 UnitConstants.IMPERIAL)).thenReturn(pregnancyDetails.getTemperature());
         when(mapper.map(pregnancyDetails, PregnancyDetailsDTO.class)).thenReturn(pregnancyDetailsDTO);
+
         //then
         PregnancyDetailsDTO actualDetails = patientService.getPregnancyDetails(requestDTO);
         userContextHolder.close();
@@ -735,24 +779,29 @@ class PatientServiceImplTest {
         TestDataProvider.init();
         String organizationUnit = UnitConstants.METRIC;
         PregnancyDetailsDTO pregnancyDetailsDTO = TestDataProvider.getPregnancyDetails();
+
         //when
         when(pregnancyRepository.findByIdAndIsDeleted(requestDTO.getPatientPregnancyId(),
                 Constants.BOOLEAN_FALSE)).thenReturn(pregnancyDetails);
         TestDataProvider.getStaticMock();
         when(mapper.map(pregnancyDetails, PregnancyDetailsDTO.class)).thenReturn(pregnancyDetailsDTO);
+
         //then
         PregnancyDetailsDTO actualDetails = patientService.getPregnancyDetails(requestDTO);
         TestDataProvider.cleanUp();
         Assertions.assertEquals(pregnancyDetailsDTO, actualDetails);
+
         //given
         TestDataProvider.init();
         UserDTO userDTO = TestDataProvider.getUserDTO();
         userDTO.getCountry().setUnitMeasurement(UnitConstants.IMPERIAL);
+
         //when
         when(pregnancyRepository.findByIdAndIsDeleted(requestDTO.getPatientPregnancyId(),
                 Constants.BOOLEAN_FALSE)).thenReturn(pregnancyDetails);
         TestDataProvider.getStaticMock();
         when(mapper.map(pregnancyDetails, PregnancyDetailsDTO.class)).thenReturn(pregnancyDetailsDTO);
+
         //then
         actualDetails = patientService.getPregnancyDetails(requestDTO);
         TestDataProvider.cleanUp();
@@ -764,7 +813,8 @@ class PatientServiceImplTest {
     void createPregnancyDetailsWithNull() {
         //given
         PregnancyDetailsDTO pregnancyDetailsDTO = new PregnancyDetailsDTO();
-        //when
+
+        //then
         Assertions.assertThrows(DataNotAcceptableException.class,
                 () -> patientService.createPregnancyDetails(pregnancyDetailsDTO));
     }
@@ -777,12 +827,14 @@ class PatientServiceImplTest {
         requestDTO.setUnitMeasurement(UnitConstants.METRIC);
         PatientTracker patientTracker = TestDataProvider.getPatientTracker();
         PatientPregnancyDetails pregnancyDetails = TestDataProvider.getPatientPregnancyDetails();
+
         //when
         when(patientTrackerService.getPatientTrackerById(requestDTO.getPatientTrackId())).thenReturn(patientTracker);
         when(mapper.map(requestDTO, PatientPregnancyDetails.class)).thenReturn(pregnancyDetails);
         when(pregnancyRepository.save(pregnancyDetails)).thenReturn(pregnancyDetails);
         when(patientTrackerService.addOrUpdatePatientTracker(patientTracker)).thenReturn(patientTracker);
         doNothing().when(mapper).map(pregnancyDetails, requestDTO);
+
         //then
         PregnancyDetailsDTO actualDetails = patientService.createPregnancyDetails(requestDTO);
         Assertions.assertEquals(requestDTO, actualDetails);
@@ -792,6 +844,7 @@ class PatientServiceImplTest {
         //given
         requestDTO.setUnitMeasurement(UnitConstants.IMPERIAL);
         MockedStatic<ConversionUtil> conversionUtil = mockStatic(ConversionUtil.class);
+
         //when
         when(patientTrackerService.getPatientTrackerById(requestDTO.getPatientTrackId())).thenReturn(patientTracker);
         when(mapper.map(requestDTO, PatientPregnancyDetails.class)).thenReturn(pregnancyDetails);
@@ -800,6 +853,7 @@ class PatientServiceImplTest {
                 UnitConstants.METRIC)).thenReturn(requestDTO.getTemperature());
         when(patientTrackerService.addOrUpdatePatientTracker(patientTracker)).thenReturn(patientTracker);
         doNothing().when(mapper).map(pregnancyDetails, requestDTO);
+
         //then
         actualDetails = patientService.createPregnancyDetails(requestDTO);
         conversionUtil.close();
@@ -822,6 +876,7 @@ class PatientServiceImplTest {
         BpLog bpLog = TestDataProvider.getBpLog();
         GlucoseLog glucoseLog = TestDataProvider.getGlucoseLog();
         ScreeningLog screeningLog = TestDataProvider.getScreeningLog();
+
         //when
         when(patientTrackerService.getPatientTrackerById(requestDTO.getId())).thenReturn(patientTracker);
         when(mapper.map(patientTracker, PatientTrackerDTO.class)).thenReturn(patientTrackerDTO);
@@ -831,6 +886,7 @@ class PatientServiceImplTest {
         when(glucoseLogService.getGlucoseLogByPatientTrackIdAndIsLatest(requestDTO.getId(),
                 Constants.BOOLEAN_TRUE)).thenReturn(glucoseLog);
         when(screeningLogService.getByIdAndIsLatest(patientTracker.getScreeningLogId())).thenReturn(screeningLog);
+
         //then
         PatientTrackerDTO actualTrackerDTO = patientService.getPatientDetails(requestDTO);
         TestDataProvider.cleanUp();
@@ -858,6 +914,7 @@ class PatientServiceImplTest {
         BpLog bpLog = TestDataProvider.getBpLog();
         GlucoseLog glucoseLog = TestDataProvider.getGlucoseLog();
         ScreeningLog screeningLog = TestDataProvider.getScreeningLog();
+
         //when
         when(patientTrackerService.getPatientTrackerById(requestDTO.getId())).thenReturn(patientTracker);
         when(mapper.map(patientTracker, PatientTrackerDTO.class)).thenReturn(patientTrackerDTO);
@@ -867,6 +924,7 @@ class PatientServiceImplTest {
         when(glucoseLogService.getGlucoseLogByPatientTrackIdAndIsLatest(requestDTO.getId(),
                 Constants.BOOLEAN_TRUE)).thenReturn(glucoseLog);
         when(screeningLogService.getByIdAndIsLatest(patientTracker.getScreeningLogId())).thenReturn(screeningLog);
+
         //then
         PatientTrackerDTO actualTrackerDTO = patientService.getPatientDetails(requestDTO);
         userContextHolder.close();
@@ -880,7 +938,8 @@ class PatientServiceImplTest {
     void getPatientLifeStyleDetailsWithNull() {
         //given
         CommonRequestDTO requestDTO = new CommonRequestDTO();
-        //when
+
+        //then
         Assertions.assertThrows(DataNotAcceptableException.class,
                 () -> patientService.getPatientLifeStyleDetails(requestDTO));
 
@@ -895,11 +954,14 @@ class PatientServiceImplTest {
         List<PatientLifestyle> lifestyles = null;
         List<Lifestyle> lifestyleList = List.of(TestDataProvider.getLifestyle());
         List<LifestyleDTO> response = new ArrayList<>();
+
         //when
         when(patientLifestyleRepository.findByPatientTrackId(requestDTO.getPatientTrackId())).thenReturn(lifestyles);
+
         //then
         List<LifestyleDTO> actualResponse = patientService.getPatientLifeStyleDetails(requestDTO);
         Assertions.assertEquals(response, actualResponse);
+
         //given
         response = List.of(new LifestyleDTO(null, Constants.NAME, Constants.DIABETES, null));
         lifestyles = List.of(patientLifestyle);
@@ -908,6 +970,7 @@ class PatientServiceImplTest {
         //when
         when(patientLifestyleRepository.findByPatientTrackId(requestDTO.getPatientTrackId())).thenReturn(lifestyles);
         when(lifestyleService.getLifestylesByIds(ids)).thenReturn(lifestyleList);
+
         //then
         actualResponse = patientService.getPatientLifeStyleDetails(requestDTO);
         Assertions.assertEquals(response, actualResponse);
@@ -936,6 +999,7 @@ class PatientServiceImplTest {
         MockedStatic<CommonUtil> commonUtil = mockStatic(CommonUtil.class);
         MockedStatic<UserSelectedTenantContextHolder> userSelectedTenantContextHolder
                 = mockStatic(UserSelectedTenantContextHolder.class);
+
         //when
         when(patientTrackerService.getPatientTrackerById(requestDTO.getId())).thenReturn(patientTracker);
         when(mapper.map(patientTracker, PatientTrackerDTO.class)).thenReturn(patientTrackerDTO);
@@ -951,6 +1015,7 @@ class PatientServiceImplTest {
         when(prescriptionHistoryRepository
                 .findFirstByPatientTrackIdAndPrescriptionFilledDaysGreaterThanOrderByUpdatedAtDesc(1l,
                         Constants.ZERO)).thenReturn(prescriptionHistory);
+
         //then
         PatientTrackerDTO actualPatient = patientService.getPatientDetails(requestDTO);
         userContextHolder.close();
@@ -980,6 +1045,7 @@ class PatientServiceImplTest {
         userDTO.setCountry(country);
         MockedStatic<UserContextHolder> userContextHolder = mockStatic(UserContextHolder.class);
         MockedStatic<ConversionUtil> conversionUtil = mockStatic(ConversionUtil.class);
+
         //when
         when(patientTrackerService.getPatientTrackerById(requestDTO.getId())).thenReturn(patientTracker);
         when(mapper.map(patientTracker, PatientTrackerDTO.class)).thenReturn(patientTrackerDTO);
@@ -993,6 +1059,7 @@ class PatientServiceImplTest {
         when(glucoseLogService.getGlucoseLogByPatientTrackIdAndIsLatest(requestDTO.getId(),
                 Constants.BOOLEAN_TRUE)).thenReturn(null);
         when(screeningLogService.getByIdAndIsLatest(1l)).thenReturn(null);
+
         //then
         PatientTrackerDTO actualPatient = patientService.getPatientDetails(requestDTO);
         userContextHolder.close();
@@ -1010,6 +1077,7 @@ class PatientServiceImplTest {
         PatientDetailDTO patientDetailDTO = new PatientDetailDTO();
         patientDetailDTO.setId(id);
         patientDetailDTO.setPatientTrackId(patientTrackId);
+
         //then
         Assertions.assertThrows(DataNotAcceptableException.class,
                 () -> patientService.updatePatientDetails(patientDetailDTO));
@@ -1022,10 +1090,12 @@ class PatientServiceImplTest {
         PatientDetailDTO patientDetailDTO = TestDataProvider.getPatientDetailsDTO();
         Patient patient = null;
         TestDataProvider.init();
+
         //when
         TestDataProvider.getStaticMock();
         when(patientRepository.findByIdAndIsDeletedAndTenantId(1l,
                 Constants.BOOLEAN_FALSE, 4l)).thenReturn(patient);
+
         //then
         Assertions.assertThrows(DataNotFoundException.class,
                 () -> patientService.updatePatientDetails(patientDetailDTO));
@@ -1041,12 +1111,14 @@ class PatientServiceImplTest {
         Patient patient = TestDataProvider.getPatient();
         PatientTracker patientTracker = null;
         TestDataProvider.init();
+
         //when
         TestDataProvider.getStaticMock();
         when(patientRepository.findByIdAndIsDeletedAndTenantId(1l,
                 Constants.BOOLEAN_FALSE, 1l)).thenReturn(patient);
         when(patientTrackerService.getPatientTrackerByIdAndStatus(patientDetailDTO.getPatientTrackId(),
                 1l, Constants.ENROLLED)).thenReturn(patientTracker);
+
         //then
         Assertions.assertThrows(DataNotFoundException.class,
                 () -> patientService.updatePatientDetails(patientDetailDTO));
@@ -1069,6 +1141,7 @@ class PatientServiceImplTest {
         Patient existingPatient = patient;
         PatientTracker patientTracker = TestDataProvider.getPatientTracker();
         TestDataProvider.init();
+
         //when
         TestDataProvider.getStaticMock();
         when(patientRepository.findByIdAndIsDeletedAndTenantId(1l,
@@ -1080,6 +1153,7 @@ class PatientServiceImplTest {
         doNothing().when(mapper).map(patient, existingPatient);
         when(patientRepository.save(existingPatient)).thenReturn(existingPatient);
         when(mapper.map(existingPatient, PatientDetailDTO.class)).thenReturn(patientDetailDTO);
+
         //then
         PatientDetailDTO actualDetail = patientService.updatePatientDetails(patientDetailDTO);
         TestDataProvider.cleanUp();
@@ -1093,6 +1167,7 @@ class PatientServiceImplTest {
         patientDetailDTO.setLastName(null);
         patientDetailDTO.setGender(null);
         TestDataProvider.init();
+
         //when
         TestDataProvider.getStaticMock();
         when(patientRepository.findByIdAndIsDeletedAndTenantId(1l,
@@ -1104,6 +1179,7 @@ class PatientServiceImplTest {
         doNothing().when(mapper).map(patient, existingPatient);
         when(patientRepository.save(existingPatient)).thenReturn(existingPatient);
         when(mapper.map(existingPatient, PatientDetailDTO.class)).thenReturn(patientDetailDTO);
+
         //then
         actualDetail = patientService.updatePatientDetails(patientDetailDTO);
         Assertions.assertEquals(patientDetailDTO.getId(), actualDetail.getId());
@@ -1122,26 +1198,33 @@ class PatientServiceImplTest {
         diagnosisDTO.setHtnDiagnosis(Constants.HYPERTENSION);
         diagnosisList.add(diagnosisDTO.getDiabetesDiagnosis());
         diagnosisList.add(diagnosisDTO.getHtnDiagnosis());
+
         //then
         List<String> actualList = patientService.getConfirmDiagnosisValues(patientTracker, diagnosisDTO);
         Assertions.assertEquals(diagnosisList, actualList);
         Assertions.assertEquals(diagnosisList.size(), actualList.size());
+
         //given
         patientTracker.setConfirmDiagnosis(diagnosisList);
         overallDiagnosis = List.of("Diabetes", "Hypertension", "Diabetes");
+
         //then
         actualList = patientService.getConfirmDiagnosisValues(patientTracker, diagnosisDTO);
         Assertions.assertEquals(overallDiagnosis, actualList);
         Assertions.assertEquals(overallDiagnosis.size(), actualList.size());
+
         //given
         patientTracker.setConfirmDiagnosis(null);
         diagnosisDTO.setDiabetesDiagnosis(null);
         diagnosisDTO.setHtnDiagnosis(null);
+
         //then
         actualList = patientService.getConfirmDiagnosisValues(patientTracker, diagnosisDTO);
         Assertions.assertTrue(actualList.isEmpty());
+
         //given
         patientTracker.setConfirmDiagnosis(List.of("Diabetes", "Hypertension", "Diabetes"));
+
         //then
         actualList = patientService.getConfirmDiagnosisValues(patientTracker, diagnosisDTO);
         Assertions.assertNotNull(actualList);
@@ -1159,6 +1242,7 @@ class PatientServiceImplTest {
         requestDTO.setDeleteOtherReason(Constants.EMPTY);
         PatientTracker patientTracker = TestDataProvider.getPatientTracker();
         TestDataProvider.init();
+
         //when
         TestDataProvider.getStaticMock();
         when(patientRepository.findByIdAndIsDeletedAndTenantId(patient.getId(),
@@ -1197,6 +1281,7 @@ class PatientServiceImplTest {
                 .thenReturn(List.of());
         when(mapper.getConfiguration()).thenReturn(new InheritingConfiguration());
         when(patientRepository.save(patient)).thenReturn(patient);
+
         //then
         Patient actualPatient = patientService.removePatientDetails(requestDTO);
         TestDataProvider.cleanUp();

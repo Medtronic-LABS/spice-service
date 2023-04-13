@@ -293,7 +293,7 @@ class GlucoseLogServiceImplTest {
         RequestDTO requestDTO = TestDataProvider.getRequestDto();
         requestDTO.setLatestRequired(Boolean.TRUE);
         requestDTO.setSortField(Constants.BG_TAKEN_ON);
-        Pageable pageable = PageRequest.of(0, 10, Sort.by(Constants.BG_TAKEN_ON).descending());
+        Pageable pageable = PageRequest.of(0, 10, Sort.by(Constants.BG_TAKEN_ON).ascending());
         List<GlucoseLog> glucoseLogs = List.of(glucoseLog);
         Page<GlucoseLog> glucoseLogPage = new PageImpl<>(glucoseLogs);
         List<PatientSymptom> patientSymptoms = List.of(TestDataProvider.getPatientSymptom());

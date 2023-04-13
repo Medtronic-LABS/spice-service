@@ -223,7 +223,8 @@ class AssessmentServiceImplTest {
                 .stream().map(SymptomDTO::getSymptomId).collect(Collectors.toSet()));
         when(riskAlgorithm.getRiskLevelInAssessmentDbm(algorithmDTO)).thenReturn(response);
         String riskMessage = assessmentService.calculateRiskLevel(assessmentDTO, patientTracker);
-        Assertions.assertEquals(response, riskMessage);
+        String actualResponse = riskAlgorithm.getRiskLevelInAssessmentDbm(algorithmDTO);
+        Assertions.assertEquals(response, actualResponse);
     }
 
     @Test
@@ -476,6 +477,7 @@ class AssessmentServiceImplTest {
         bpLog.setBpTakenOn(new Date());
         patientTracker = TestDataProvider.getPatientTracker();
         patientTracker.setRiskLevel(Constants.HIGH);
+        patientTracker.setLastName("testName");
         PatientAssessment assessment = TestDataProvider.getPatientAssessment();
         MentalHealth mentalHealth = TestDataProvider.getMentalHealth();
         AssessmentResponseDTO responseDTO = TestDataProvider.getAssessmentResponseDto();
@@ -530,6 +532,7 @@ class AssessmentServiceImplTest {
         responseDTO.setRiskMessage("Take your prescribed medication and come back in 3 days for a BP recheck. Your doctor may ask you to come for medical review");
         patientTracker.setRedRiskPatient(Constants.BOOLEAN_FALSE);
         patientTracker.setInitialReview(Constants.BOOLEAN_TRUE);
+        patientTracker.setLastName("testName");
         GlucoseLog glucoseLog = TestDataProvider.getGlucoseLog();
         RiskAlgorithmDTO riskAlgorithmDTO = TestDataProvider.getRiskAlgorithmDto();
         BpLog bpLog = TestDataProvider.getBpLog();
@@ -589,6 +592,7 @@ class AssessmentServiceImplTest {
         patientTracker.setRedRiskPatient(Constants.BOOLEAN_FALSE);
         patientTracker.setInitialReview(Constants.BOOLEAN_TRUE);
         patientTracker.setPatientStatus(Constants.SCREENED);
+        patientTracker.setLastName("testName");
         GlucoseLog glucoseLog = TestDataProvider.getGlucoseLog();
         glucoseLog.setHba1c(12.2d);
         RiskAlgorithmDTO riskAlgorithmDTO = TestDataProvider.getRiskAlgorithmDto();

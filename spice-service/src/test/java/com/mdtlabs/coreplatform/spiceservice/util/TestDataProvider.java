@@ -295,6 +295,7 @@ public class TestDataProvider {
         PatientDetailDTO patientDetailDTO = new PatientDetailDTO();
         patientDetailDTO.setId(1l);
         patientDetailDTO.setFirstName(Constants.NAME);
+        patientDetailDTO.setMiddleName(Constants.MIDDLE_NAME);
         patientDetailDTO.setLastName(Constants.LAST_NAME);
         patientDetailDTO.setCountryId(1l);
         patientDetailDTO.setPatientTrackId(1l);
@@ -309,7 +310,22 @@ public class TestDataProvider {
     }
 
     public static Patient getPatient() {
-        return mapper.map(getPatientDetailsDTO(), Patient.class);
+
+        Patient patient = new Patient();
+        patient.setId(1l);
+        patient.setFirstName(Constants.FIRST_NAME);
+        patient.setMiddleName(Constants.MIDDLE_NAME);
+        patient.setLastName(Constants.LAST_NAME);
+        patient.setCountryId(1l);
+        patient.setProgramId(1l);
+        patient.setVirtualId(1l);
+        patient.setAge(32);
+        patient.setCountryId(1l);
+        patient.setNationalId("123qwe456");
+        patient.setSiteId(1l);
+        patient.setTenantId(1l);
+        patient.setGender(Constants.GENDER_MALE);
+        return patient;
     }
 
     public static RequestDTO getRequestDto() {
@@ -730,6 +746,7 @@ public class TestDataProvider {
         patientTracker.setCvdRiskLevel(Constants.CVD_RISK_MEDIUM);
         patientTracker.setCvdRiskScore(Constants.TWO);
         patientTracker.setFirstName(Constants.NAME);
+        patientTracker.setLastName(Constants.LAST_NAME);
         patientTracker.setTenantId(4l);
         patientTracker.setId(1l);
         patientTracker.setSiteId(1l);
