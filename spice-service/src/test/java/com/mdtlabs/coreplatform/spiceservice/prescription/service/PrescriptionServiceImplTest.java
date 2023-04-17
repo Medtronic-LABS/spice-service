@@ -206,7 +206,7 @@ public class PrescriptionServiceImplTest {
 
         //when
         when(historyRepository.getFillPrescriptionHistory(searchRequestDTO.getPatientTrackId(),
-                searchRequestDTO.getLastRefillVisitId(), Constants.ZERO)).thenReturn(prescriptionHistories);
+                searchRequestDTO.getLastRefillVisitId())).thenReturn(prescriptionHistories);
 
         //then
         List<PrescriptionHistory> actualList = prescriptionService

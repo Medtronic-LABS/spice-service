@@ -385,7 +385,7 @@ public class PrescriptionServiceImpl implements PrescriptionService {
         }
 
         return prescriptionHistoryRepository.getFillPrescriptionHistory(searchRequestDto.getPatientTrackId(),
-                searchRequestDto.getLastRefillVisitId(), Constants.ZERO);
+                searchRequestDto.getLastRefillVisitId());
     }
 
     /**

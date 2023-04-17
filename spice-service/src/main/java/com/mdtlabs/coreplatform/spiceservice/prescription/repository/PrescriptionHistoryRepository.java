@@ -35,7 +35,6 @@ public interface PrescriptionHistoryRepository extends JpaRepository<Prescriptio
 
     public static final String GET_FILL_PRESCRIPTION_HISTORY = "FROM PrescriptionHistory"
             + " WHERE patientTrackId = :patientTrackId AND patientVisitId = :patientVisitId"
-            + " AND prescriptionFilledDays != :prescriptionFilledDays"
             + " AND lastRefillDate IS NOT null ORDER BY createdAt DESC ";
     
     /**
@@ -45,12 +44,11 @@ public interface PrescriptionHistoryRepository extends JpaRepository<Prescriptio
      *
      * @param patientTrackId
      * @param patientVisitId
-     * @param prescriptionFilledDays
      * @return List of PrescriptionHistory entity
      */
     @Query(value = GET_FILL_PRESCRIPTION_HISTORY)
     public List<PrescriptionHistory> getFillPrescriptionHistory(@Param(Constants.PATIENT_TRACK_ID) Long patientTrackId,
-            @Param(Constants.PATIENT_VISIT_ID) Long patientVisitId, @Param(Constants.PRESCRIPTION_FILLED_DAYS) int prescriptionFilledDays);
+            @Param(Constants.PATIENT_VISIT_ID) Long patientVisitId);
     
     /**
      * <p>
