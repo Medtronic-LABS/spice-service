@@ -22,4 +22,7 @@ public interface ClassificationBrandRepository extends GenericTenantRepository<C
     List<ClassificationBrand> findByCountryIdAndClassificationIdAndIsDeletedFalse(Long countryId,
         Long classificationId);
 
+    ClassificationBrand findByCountryIdAndClassificationIdAndBrandIdAndIsDeletedFalse(Long countryId,
+                                                                                      Long classificationId, Long brandId);
+
 }

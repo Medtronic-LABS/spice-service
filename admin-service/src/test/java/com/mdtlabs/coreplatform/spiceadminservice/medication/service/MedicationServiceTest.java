@@ -219,7 +219,7 @@ class MedicationServiceTest {
         //when
         userContextHolder.when(UserContextHolder::getUserDto).thenReturn(userDTO);
         when(medicationRepository.searchMedications(requestDTO.getSearchTerm(),
-                userDTO.getCountry().getId())).thenReturn(medications);
+                userDTO.getCountry().getId(), null)).thenReturn(medications);
 
         //then
         List<Medication> actualMedications = medicationService.searchMedications(requestDTO);

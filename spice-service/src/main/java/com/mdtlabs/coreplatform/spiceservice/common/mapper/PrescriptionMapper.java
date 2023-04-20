@@ -1,5 +1,6 @@
 package com.mdtlabs.coreplatform.spiceservice.common.mapper;
 
+import com.mdtlabs.coreplatform.common.model.dto.spice.PrescriptionDTO;
 import org.springframework.stereotype.Component;
 
 import com.mdtlabs.coreplatform.common.model.dto.spice.FillPrescriptionRequestDTO;
@@ -25,7 +26,7 @@ public class PrescriptionMapper {
      * @param requestDto
      * @return Prescription entity
      */
-    public Prescription setPrescription(Prescription existingPrescription, Prescription prescription,
+    public Prescription setPrescription(Prescription existingPrescription, PrescriptionDTO prescription,
             FillPrescriptionRequestDTO requestDto) {
         existingPrescription.setReason(prescription.getReason());
         existingPrescription.setPrescriptionFilledDays(prescription.getPrescriptionFilledDays());

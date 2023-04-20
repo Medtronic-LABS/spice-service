@@ -349,6 +349,17 @@ public class DataServiceImpl implements DataService {
     /**
      * {@inheritDoc}
      */
+    public Country findCountryByName(String name) {
+        Country country = countryRepository.findByNameAndIsDeleted(name, false);
+        if (Objects.isNull(country)) {
+            throw new DataNotFoundException(19008);
+        }
+        return country;
+    }
+
+    /**
+     * {@inheritDoc}
+     */
     public User addRegionAdmin(User user) {
         Role role = new Role();
         role.setName(Constants.ROLE_REGION_ADMIN);

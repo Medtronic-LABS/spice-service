@@ -1,7 +1,6 @@
 package com.mdtlabs.coreplatform.spiceservice.metadata.repository;
 
 import java.util.List;
-
 import org.springframework.stereotype.Repository;
 
 import com.mdtlabs.coreplatform.common.model.entity.spice.DosageForm;
@@ -32,5 +31,13 @@ public interface DosageFormRepository extends GenericRepository<DosageForm> {
 	 * @return List of DosageForm entities
 	 */
 	List<DosageForm> findByIsDeletedFalseAndIsActiveTrue();
+
+	/**
+	 * To get Dosage form.
+	 *
+	 * @param name
+	 * @return Dosage Form
+	 */
+	DosageForm findByNameAndIsDeletedFalse(String name);
 
 }

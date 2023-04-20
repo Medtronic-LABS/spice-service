@@ -63,6 +63,9 @@ app:
    apiKeyPath: ${API_KEY_PATH}
    connectionTimeOut: 30000
    readTimeOut: 30000
+   qualipharmUrl: ${QUALIPHARM_URL}
+   qualipharmUsername: ${QUALIPHARM_USERNAME}
+   qualipharmPassword: ${QUALIPHARM_PASSWORD}
 
 cloud:
   aws:

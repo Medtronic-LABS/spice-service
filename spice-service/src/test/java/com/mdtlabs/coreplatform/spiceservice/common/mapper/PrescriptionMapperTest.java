@@ -1,5 +1,6 @@
 package com.mdtlabs.coreplatform.spiceservice.common.mapper;
 
+import com.mdtlabs.coreplatform.common.model.dto.spice.PrescriptionDTO;
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
@@ -29,11 +30,12 @@ class PrescriptionMapperTest {
     @DisplayName("SetPrescription Test")
     void setPrescription() {
         //given
-        Prescription prescription = TestDataProvider.getPrescription();
+        Prescription existingPrescription = TestDataProvider.getPrescription();
+        PrescriptionDTO prescription = TestDataProvider.getPrescriptionDTO();
         prescription.setRemainingPrescriptionDays(2);
         FillPrescriptionRequestDTO requestDTO = TestDataProvider.getPrescriptionResponseDTO();
         //then
-        Prescription actualPrescription = prescriptionMapper.setPrescription(prescription, prescription, requestDTO);
+        Prescription actualPrescription = prescriptionMapper.setPrescription(existingPrescription, prescription, requestDTO);
         Assertions.assertEquals(prescription, actualPrescription);
     }
 }

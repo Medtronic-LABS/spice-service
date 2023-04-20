@@ -49,6 +49,16 @@ public interface MedicationService {
 
 	/**
 	 * <p>
+	 * This method retrieves a single medication's details.
+	 * </p>
+	 *
+	 * @param requestDto - request dto
+	 * @return Medication Entity
+	 */
+	public Medication getMedicationByName(RequestDTO requestDto);
+
+	/**
+	 * <p>
 	 * Retrieves all medication's details.
 	 * </p>
 	 *

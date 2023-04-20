@@ -105,6 +105,7 @@ import com.mdtlabs.coreplatform.common.model.entity.spice.LabTest;
 import com.mdtlabs.coreplatform.common.model.entity.spice.LabTestResult;
 import com.mdtlabs.coreplatform.common.model.entity.spice.Lifestyle;
 import com.mdtlabs.coreplatform.common.model.entity.spice.MedicalCompliance;
+import com.mdtlabs.coreplatform.common.model.entity.spice.Medication;
 import com.mdtlabs.coreplatform.common.model.entity.spice.MentalHealth;
 import com.mdtlabs.coreplatform.common.model.entity.spice.ModelQuestions;
 import com.mdtlabs.coreplatform.common.model.entity.spice.NutritionLifestyle;
@@ -777,7 +778,7 @@ public class TestDataProvider {
 
     public static Prescription getPrescription() {
         Prescription prescription = new Prescription();
-        prescription.setMedicationId(1l);
+        prescription.setMedicationId(new Medication(1L));
         prescription.setDosageFrequencyId(1l);
         prescription.setDosageUnitId(1l);
         prescription.setPatientTrackId(1l);
@@ -815,7 +816,7 @@ public class TestDataProvider {
         requestDTO.setTenantId(4l);
         requestDTO.setPatientVisitId(1l);
         requestDTO.setPatientTrackId(1l);
-        requestDTO.setPrescriptions(List.of(getPrescription()));
+        requestDTO.setPrescriptions(List.of(getPrescriptionDTO()));
         return requestDTO;
     }
 

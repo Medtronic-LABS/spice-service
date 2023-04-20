@@ -63,6 +63,10 @@ app:
    is-next-bp-job : ${IS_NEXT_BP_JOB}
    is-next-bg-job : ${IS_NEXT_BG_JOB}
    app-version: ${APP_VERSION}
+   qualipharmUrl: ${QUALIPHARM_URL}
+   qualipharmUsername: ${QUALIPHARM_USERNAME}
+   qualipharmPassword: ${QUALIPHARM_PASSWORD}
+   cryptoSecretKey: ${CRYPTO_SECRET_KEY}
    shedlock:
       outbound:
          start: ${SHEDLOCK_OUTBOUND_START}

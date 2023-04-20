@@ -60,10 +60,9 @@ public class MedicationController {
      * @return List of medication entities
      */
     @PostMapping("/create")
-    @UserTenantValidation
-    public SuccessResponse<List<MedicationDTO>> addMedication(@Valid @RequestBody List<Medication> medications) {
-        medicationService.addMedication(medications);
-        return new SuccessResponse<>(SuccessCode.MEDICATION_SAVE, HttpStatus.CREATED);
+    public ResponseEntity<List<Medication>> addMedication(@Valid @RequestBody List<Medication> medications) {
+        List<Medication> medication =medicationService.addMedication(medications);
+        return ResponseEntity.ok().body(medication);
     }
 
     /**
@@ -94,6 +93,20 @@ public class MedicationController {
     public SuccessResponse<Medication> getMedicationById(@RequestBody RequestDTO requestDto) {
         return new SuccessResponse<>(SuccessCode.GET_MEDICATION,
                 medicationService.getMedicationById(requestDto), HttpStatus.OK);
+    }
+
+    /**
+     * <p>
+     * This method is used to retrieve single medication's details using
+     * medication name.
+     * </p>
+     *
+     * @param requestDto - request dto
+     * @return Medication Entity
+     */
+    @PostMapping("/getByName")
+    public ResponseEntity<Medication> getMedicationByName(@RequestBody RequestDTO requestDto) {
+        return ResponseEntity.ok().body(medicationService.getMedicationByName(requestDto));
     }
 
     /**
@@ -164,14 +177,13 @@ public class MedicationController {
      * Used to validate a medication.
      * </p>
      *
-     * @param medication - entity
+     * @param medicationDto - entity
      * @return boolean based on validation
      */
-    @UserTenantValidation
     @PostMapping("/validate")
-    public SuccessResponse<Boolean> validateMedication(@RequestBody MedicationDTO medicationDto) {
+    public ResponseEntity<Boolean> validateMedication(@RequestBody MedicationDTO medicationDto) {
         medicationService.validateMedication(modelMapper.map(medicationDto, Medication.class));
-        return new SuccessResponse<>(SuccessCode.VALIDATE_MEDICATION, HttpStatus.OK);
+        return ResponseEntity.ok().body(true);
     }
 
     /**
@@ -186,7 +198,7 @@ public class MedicationController {
     public ResponseEntity<OtherMedicationDTO> getOtherMedications(@PathVariable(Constants.COUNTRY_ID) long countryId) {
         Medication medication = medicationService.getOtherMedication(countryId);
         if(Objects.isNull(medication)) {
-        	throw new DataNotAcceptableException(12008);
+            throw new DataNotAcceptableException(12008);
         }
         OtherMedicationDTO otherMedicationDto = modelMapper.map(medication, OtherMedicationDTO.class);
         return ResponseEntity.ok().body(otherMedicationDto);

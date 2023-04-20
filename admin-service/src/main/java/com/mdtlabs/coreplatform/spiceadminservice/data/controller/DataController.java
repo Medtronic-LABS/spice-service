@@ -286,6 +286,19 @@ public class DataController {
 
     /**
      * <p>
+     * Gets country by Name without users.
+     * </p>
+     *
+     * @param name country name
+     * @return Country entity
+     */
+    @GetMapping("/get-country/name/{name}")
+    public Country getCountry(@PathVariable(value = Constants.NAME) String name) {
+        return dataService.findCountryByName(name);
+    }
+
+    /**
+     * <p>
      * Adds an region admin user.
      * </p>
      *

@@ -33,6 +33,7 @@ public interface MedicationRepository extends JpaRepository<Medication, Long> {
 	public static final String GET_MEDICATION_BY_MEDICATION_NAME = "select medication from Medication "
 		+ "as medication where lower(medication.medicationName) LIKE CONCAT('%',lower(:searchTerm),'%') "
 		+ " AND medication.countryId=:countryId AND medication.isDeleted=false AND medication.isActive=true"
+		+ " AND (:isQualipharmEnabledSite IS null OR medication.productNumber is not null)"
 		+ " ORDER BY medication.medicationName ASC,medication.updatedAt DESC";
 
 	public static final String GET_MEDICATION_BY_MANDATORY_FIELDS = "select medication from Medication "
@@ -92,7 +93,7 @@ public interface MedicationRepository extends JpaRepository<Medication, Long> {
 	 */
 	@Query(value = GET_MEDICATION_BY_MEDICATION_NAME)
     public List<Medication> searchMedications(@Param(Constants.SEARCH_TERM_FIELD) String searchTerm,
-		@Param(Constants.COUNTRY_ID) Long countryId);
+		@Param(Constants.COUNTRY_ID) Long countryId,@Param(Constants.IS_QUALIPHARM_ENABLED_SITE) Boolean isQualipharmEnabledSite);
 
 	/**
 	 * <p>
@@ -133,4 +134,6 @@ public interface MedicationRepository extends JpaRepository<Medication, Long> {
 	 * @return Medication Entity
 	 */
 	public Medication findByIdAndIsDeletedFalseAndTenantId(Long id, Long tenantId);
+
+	public Medication findByMedicationNameAndIsDeletedFalse(String name);
 }

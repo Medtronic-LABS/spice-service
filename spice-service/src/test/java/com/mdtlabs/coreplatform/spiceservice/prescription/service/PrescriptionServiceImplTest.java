@@ -293,15 +293,17 @@ public class PrescriptionServiceImplTest {
         FillPrescriptionRequestDTO fillPrescriptionRequestDTO = TestDataProvider.getPrescriptionResponseDTO();
         PrescriptionHistory prescriptionHistories = TestDataProvider.getPrescriptionHistory();
         prescriptions = List.of(prescription);
+        PrescriptionDTO prescriptionDTO = mapper.map(prescription, PrescriptionDTO.class);
+        List<PrescriptionDTO> prescriptionDTOS = List.of(prescriptionDTO);
         List<Long> prescriptIds = List.of(fillPrescriptionRequestDTO.getId());
-        fillPrescriptionRequestDTO.setPrescriptions(prescriptions);
+        fillPrescriptionRequestDTO.setPrescriptions(prescriptionDTOS);
 
         //when
         when(prescriptionRepository.getActivePrescriptions(prescriptIds, Constants.BOOLEAN_FALSE))
                 .thenReturn(prescriptions);
         when(prescriptionRepository.saveAll(prescriptions)).thenReturn(prescriptions);
         when(mapper.getConfiguration()).thenReturn(new InheritingConfiguration());
-        when(prescriptionMapper.setPrescription(prescription, prescription, fillPrescriptionRequestDTO))
+        when(prescriptionMapper.setPrescription(prescription, prescriptionDTO, fillPrescriptionRequestDTO))
                 .thenReturn(prescription);
         when(mapper.map(List.of(prescription), new TypeToken<List<PrescriptionHistory>>() {
         }.getType())).thenReturn(List.of(prescriptionHistories));
@@ -326,15 +328,17 @@ public class PrescriptionServiceImplTest {
         PrescriptionHistory prescriptionHistories = TestDataProvider.getPrescriptionHistory();
         prescription.setPrescriptionFilledDays(11);
         prescriptions = List.of(prescription);
+        PrescriptionDTO prescriptionDTO = mapper.map(prescription, PrescriptionDTO.class);
+        List<PrescriptionDTO> prescriptionDTOS = List.of(prescriptionDTO);
         List<Long> prescriptIds = List.of(fillPrescriptionRequestDTO.getId());
-        fillPrescriptionRequestDTO.setPrescriptions(prescriptions);
+        fillPrescriptionRequestDTO.setPrescriptions(prescriptionDTOS);
 
         //when
         when(prescriptionRepository.getActivePrescriptions(prescriptIds, Constants.BOOLEAN_FALSE))
                 .thenReturn(prescriptions);
         when(prescriptionRepository.saveAll(prescriptions)).thenReturn(prescriptions);
         when(mapper.getConfiguration()).thenReturn(new InheritingConfiguration());
-        when(prescriptionMapper.setPrescription(prescription, prescription, fillPrescriptionRequestDTO))
+        when(prescriptionMapper.setPrescription(prescription, prescriptionDTO, fillPrescriptionRequestDTO))
                 .thenReturn(prescription);
         when(mapper.map(List.of(prescription), new TypeToken<List<PrescriptionHistory>>() {
         }.getType())).thenReturn(List.of(prescriptionHistories));
@@ -359,15 +363,17 @@ public class PrescriptionServiceImplTest {
         FillPrescriptionRequestDTO fillPrescriptionRequestDTO = TestDataProvider.getPrescriptionResponseDTO();
         PrescriptionHistory prescriptionHistories = TestDataProvider.getPrescriptionHistory();
         prescriptions = List.of(prescription);
+        PrescriptionDTO prescriptionDTO = mapper.map(prescription, PrescriptionDTO.class);
+        List<PrescriptionDTO> prescriptionDTOS = List.of(prescriptionDTO);
         List<Long> prescriptIds = List.of(fillPrescriptionRequestDTO.getId());
-        fillPrescriptionRequestDTO.setPrescriptions(prescriptions);
+        fillPrescriptionRequestDTO.setPrescriptions(prescriptionDTOS);
 
         //when
         when(prescriptionRepository.getActivePrescriptions(prescriptIds, Constants.BOOLEAN_FALSE))
                 .thenReturn(prescriptions);
         when(prescriptionRepository.saveAll(prescriptions)).thenReturn(prescriptions);
         when(mapper.getConfiguration()).thenReturn(new InheritingConfiguration());
-        when(prescriptionMapper.setPrescription(prescription, prescription, fillPrescriptionRequestDTO))
+        when(prescriptionMapper.setPrescription(prescription, prescriptionDTO, fillPrescriptionRequestDTO))
                 .thenReturn(prescription);
         when(mapper.map(List.of(prescription), new TypeToken<List<PrescriptionHistory>>() {
         }.getType())).thenReturn(List.of(prescriptionHistories));

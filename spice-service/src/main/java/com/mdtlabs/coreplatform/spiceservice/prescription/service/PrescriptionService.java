@@ -11,6 +11,7 @@ import com.mdtlabs.coreplatform.common.model.dto.spice.FillPrescriptionResponseD
 import com.mdtlabs.coreplatform.common.model.dto.spice.PrescriptionDTO;
 import com.mdtlabs.coreplatform.common.model.dto.spice.PrescriptionHistoryResponse;
 import com.mdtlabs.coreplatform.common.model.dto.spice.PrescriptionRequestDTO;
+import com.mdtlabs.coreplatform.common.model.dto.spice.QualipharmPrescriptionResponseDTO;
 import com.mdtlabs.coreplatform.common.model.dto.spice.RequestDTO;
 import com.mdtlabs.coreplatform.common.model.dto.spice.SearchRequestDTO;
 import com.mdtlabs.coreplatform.common.model.entity.spice.Prescription;
@@ -82,7 +83,7 @@ public interface PrescriptionService {
      * @param fillPrescriptionRequestDto - entity
      * @return list of fill prescription
      */
-    public List<Prescription> updateFillPrescription(FillPrescriptionRequestDTO fillPrescriptionRequestDto);
+    public List<QualipharmPrescriptionResponseDTO> updateFillPrescription(FillPrescriptionRequestDTO fillPrescriptionRequestDto);
 
     /**
      * <p>

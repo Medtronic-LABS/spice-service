@@ -24,6 +24,7 @@ import com.mdtlabs.coreplatform.common.model.dto.spice.FillPrescriptionResponseD
 import com.mdtlabs.coreplatform.common.model.dto.spice.PrescriptionDTO;
 import com.mdtlabs.coreplatform.common.model.dto.spice.PrescriptionHistoryResponse;
 import com.mdtlabs.coreplatform.common.model.dto.spice.PrescriptionRequestDTO;
+import com.mdtlabs.coreplatform.common.model.dto.spice.QualipharmPrescriptionResponseDTO;
 import com.mdtlabs.coreplatform.common.model.dto.spice.RequestDTO;
 import com.mdtlabs.coreplatform.common.model.dto.spice.SearchRequestDTO;
 import com.mdtlabs.coreplatform.common.model.entity.spice.PrescriptionHistory;
@@ -158,10 +159,10 @@ public class PrescriptionController {
      */
     @PostMapping("/fill-prescription/update")
     @TenantValidation
-    public SuccessResponse<String> updateFillPrescription(
+    public SuccessResponse<QualipharmPrescriptionResponseDTO> updateFillPrescription(
             @RequestBody FillPrescriptionRequestDTO fillPrescriptionRequestDto) {
-        prescriptionService.updateFillPrescription(fillPrescriptionRequestDto);
-        return new SuccessResponse<>(SuccessCode.FILL_PRESCRIPTION_UPDATE, HttpStatus.OK);
+        return new SuccessResponse<>(SuccessCode.FILL_PRESCRIPTION_UPDATE,
+                prescriptionService.updateFillPrescription(fillPrescriptionRequestDto), HttpStatus.OK);
     }
 
     /**

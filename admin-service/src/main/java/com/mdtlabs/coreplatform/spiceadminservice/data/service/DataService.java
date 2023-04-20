@@ -186,6 +186,16 @@ public interface DataService {
 
 	/**
 	 * <p>
+	 * Gets country by name without users.
+	 * </p>
+	 *
+	 * @param name country name
+	 * @return Country entity
+	 */
+	Country findCountryByName(String name);
+
+	/**
+	 * <p>
 	 * To create a region admin.
 	 * </p>
 	 *

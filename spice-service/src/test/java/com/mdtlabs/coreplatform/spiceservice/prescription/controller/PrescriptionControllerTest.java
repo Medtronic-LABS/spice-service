@@ -28,6 +28,7 @@ import com.mdtlabs.coreplatform.common.model.dto.spice.FillPrescriptionResponseD
 import com.mdtlabs.coreplatform.common.model.dto.spice.PrescriptionDTO;
 import com.mdtlabs.coreplatform.common.model.dto.spice.PrescriptionHistoryResponse;
 import com.mdtlabs.coreplatform.common.model.dto.spice.PrescriptionRequestDTO;
+import com.mdtlabs.coreplatform.common.model.dto.spice.QualipharmPrescriptionResponseDTO;
 import com.mdtlabs.coreplatform.common.model.dto.spice.RequestDTO;
 import com.mdtlabs.coreplatform.common.model.dto.spice.SearchRequestDTO;
 import com.mdtlabs.coreplatform.common.model.entity.spice.Prescription;
@@ -66,6 +67,7 @@ class PrescriptionControllerTest {
     private FillPrescriptionRequestDTO fillPrescriptionRequestDTO = TestDataProvider.getPrescriptionResponseDTO();
     private SuccessResponse<List<PrescriptionDTO>> listDtoSuccessResponse;
     private SuccessResponse<String> stringSuccessResponse;
+    private SuccessResponse<QualipharmPrescriptionResponseDTO>  qualipharmPrescriptionResponseDTO;
     private SuccessResponse<PrescriptionHistoryResponse> prescriptionHistoryResponse;
     private SuccessResponse<List<FillPrescriptionResponseDTO>> fillListResponse;
     private SuccessResponse<List<PrescriptionHistory>> prescriptionHistoryResponseList;
@@ -158,11 +160,11 @@ class PrescriptionControllerTest {
     @DisplayName("UpdateFillPrescription Test")
     void updateFillPrescription() {
         //given
-        fillPrescriptionRequestDTO.setPrescriptions(List.of(prescription));
+        fillPrescriptionRequestDTO.setPrescriptions(List.of(prescriptionDTO));
         //when
-        when(prescriptionService.updateFillPrescription(fillPrescriptionRequestDTO)).thenReturn(prescriptions);
+        when(prescriptionService.updateFillPrescription(fillPrescriptionRequestDTO)).thenReturn(null);
         //then
-        stringSuccessResponse = prescriptionController.updateFillPrescription(fillPrescriptionRequestDTO);
+        qualipharmPrescriptionResponseDTO = prescriptionController.updateFillPrescription(fillPrescriptionRequestDTO);
         Assertions.assertEquals(HttpStatus.OK, stringSuccessResponse.getStatusCode());
         Assertions.assertEquals(fillPrescriptionRequestDTO.getPrescriptions().get(0),
                 prescriptionService.updateFillPrescription(fillPrescriptionRequestDTO).get(0));

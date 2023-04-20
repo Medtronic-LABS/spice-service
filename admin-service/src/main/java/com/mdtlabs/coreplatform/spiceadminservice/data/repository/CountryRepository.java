@@ -24,10 +24,10 @@ import com.mdtlabs.coreplatform.common.model.entity.Country;
 public interface CountryRepository extends JpaRepository<Country, Long> {
 
 	public static final String GET_ALL_COUNTRIES = "select country from Country as country "
-		+ "where country.isDeleted=false AND country.isActive = true";
+			+ "where country.isDeleted=false AND country.isActive = true";
 	public static final String GET_COUNTRIES_BY_NAME = "select country from Country as "
-		+ "country where lower(country.name) LIKE CONCAT('%',lower(:searchTerm),'%')"
-		+ " AND country.isDeleted=false AND country.isActive = true order by country.updatedBy";
+			+ "country where lower(country.name) LIKE CONCAT('%',lower(:searchTerm),'%')"
+			+ " AND country.isDeleted=false AND country.isActive = true order by country.updatedBy";
 	public static final String GET_COUNTRIES_COUNT_BY_NAME = "select count(id) from Country "
         + "as country where lower(country.name) LIKE CONCAT('%',lower(:searchTerm),'%') "
         + "AND country.isDeleted=false AND country.isActive = true";
@@ -88,6 +88,17 @@ public interface CountryRepository extends JpaRepository<Country, Long> {
 	Country findByIdAndIsDeleted(long countryId, boolean isDeleted);
 
 	/**
+	 * <p>
+	 * Finds the country based on country name and is Deleted.
+	 * </p>
+	 *
+	 * @param name      - country name
+	 * @param isDeleted - true or false
+	 * @return Country - entity
+	 */
+	Country findByNameAndIsDeleted(String name, boolean isDeleted);
+
+	/**
 	* <p>
 	* To find the number of countries present.
 	* </p> 
@@ -128,13 +139,13 @@ public interface CountryRepository extends JpaRepository<Country, Long> {
 	Country findByTenantIdAndIsDeletedFalseAndIsActive(Long tenantId, boolean isActive);
 
 	/**
-	* <p>
-	* Finds the country based on country Id and is Deleted.
-	* </p>
-	*
-	* @param countryId - country id
-	* @param isDeleted - true or false
-	* @return Country - entity
-	*/
+	 * <p>
+	 * Finds the country based on country Id and is Deleted.
+	 * </p>
+	 *
+	 * @param id - country id
+	 * @param tenantId - true or false
+	 * @return Country - entity
+	 */
 	Country findByIdAndTenantIdAndIsDeletedFalse(Long id, Long tenantId);
 }

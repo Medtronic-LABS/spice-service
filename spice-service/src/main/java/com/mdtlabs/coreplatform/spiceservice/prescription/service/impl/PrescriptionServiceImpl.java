@@ -4,23 +4,45 @@ import java.io.File;
 import java.io.FileOutputStream;
 import java.io.IOException;
 import java.nio.file.Files;
+import java.text.SimpleDateFormat;
 import java.time.Instant;
 import java.time.ZoneId;
 import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
 import java.util.Calendar;
 import java.util.Date;
+import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
 import java.util.Set;
+import java.util.UUID;
 import java.util.stream.Collectors;
 
+import com.mdtlabs.coreplatform.common.model.dto.spice.FillPrescriptionRequestDTO;
+import com.mdtlabs.coreplatform.common.model.dto.spice.FillPrescriptionResponseDTO;
+import com.mdtlabs.coreplatform.common.model.dto.spice.OtherMedicationDTO;
+import com.mdtlabs.coreplatform.common.model.dto.spice.PrescriptionDTO;
+import com.mdtlabs.coreplatform.common.model.dto.spice.PrescriptionHistoryResponse;
+import com.mdtlabs.coreplatform.common.model.dto.spice.PrescriptionRequestDTO;
+import com.mdtlabs.coreplatform.common.model.dto.spice.QualipharmCommodityDTO;
+import com.mdtlabs.coreplatform.common.model.dto.spice.QualipharmPrescriptionDTO;
+import com.mdtlabs.coreplatform.common.model.dto.spice.QualipharmPrescriptionResponseDTO;
+import com.mdtlabs.coreplatform.common.model.dto.spice.RequestDTO;
+import com.mdtlabs.coreplatform.common.model.dto.spice.SearchRequestDTO;
+import com.mdtlabs.coreplatform.common.model.entity.spice.Medication;
+import com.mdtlabs.coreplatform.common.model.entity.spice.PatientTracker;
+import com.mdtlabs.coreplatform.common.model.entity.spice.PatientVisit;
+import com.mdtlabs.coreplatform.common.model.entity.spice.Prescription;
+import com.mdtlabs.coreplatform.common.model.entity.spice.PrescriptionHistory;
+import com.mdtlabs.coreplatform.spiceservice.QualipharmApiInterface;
+import feign.FeignException;
 import org.modelmapper.Conditions;
 import org.modelmapper.ModelMapper;
 import org.modelmapper.TypeToken;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
+import org.springframework.data.redis.core.RedisTemplate;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.validation.annotation.Validated;
@@ -36,17 +58,7 @@ import com.mdtlabs.coreplatform.common.exception.DataNotAcceptableException;
 import com.mdtlabs.coreplatform.common.exception.DataNotFoundException;
 import com.mdtlabs.coreplatform.common.exception.SpiceValidation;
 import com.mdtlabs.coreplatform.common.logger.Logger;
-import com.mdtlabs.coreplatform.common.model.dto.spice.FillPrescriptionRequestDTO;
-import com.mdtlabs.coreplatform.common.model.dto.spice.FillPrescriptionResponseDTO;
-import com.mdtlabs.coreplatform.common.model.dto.spice.OtherMedicationDTO;
-import com.mdtlabs.coreplatform.common.model.dto.spice.PrescriptionDTO;
-import com.mdtlabs.coreplatform.common.model.dto.spice.PrescriptionHistoryResponse;
-import com.mdtlabs.coreplatform.common.model.dto.spice.PrescriptionRequestDTO;
-import com.mdtlabs.coreplatform.common.model.dto.spice.RequestDTO;
-import com.mdtlabs.coreplatform.common.model.dto.spice.SearchRequestDTO;
-import com.mdtlabs.coreplatform.common.model.entity.spice.PatientVisit;
-import com.mdtlabs.coreplatform.common.model.entity.spice.Prescription;
-import com.mdtlabs.coreplatform.common.model.entity.spice.PrescriptionHistory;
+import com.mdtlabs.coreplatform.common.model.entity.Site;
 import com.mdtlabs.coreplatform.common.util.CommonUtil;
 import com.mdtlabs.coreplatform.common.util.DateUtil;
 import com.mdtlabs.coreplatform.spiceservice.AdminApiInterface;
@@ -69,9 +81,18 @@ import com.mdtlabs.coreplatform.spiceservice.prescription.service.PrescriptionSe
 @Service
 @Validated
 public class PrescriptionServiceImpl implements PrescriptionService {
-        
+
     @Value("${application.bucket.name}")
     private String bucketName;
+
+    @Value("${app.qualipharmUrl}")
+    private String qualipharmUrl;
+
+    @Value("${app.qualipharmUsername}")
+    private String qualipharmUsername;
+
+    @Value("${app.qualipharmPassword}")
+    private String qualipharmPassword;
     
     private ModelMapper modelMapper = new ModelMapper();
     
@@ -80,6 +101,12 @@ public class PrescriptionServiceImpl implements PrescriptionService {
     
     @Autowired
     private AmazonS3 s3Client;
+
+    @Autowired
+    private RedisTemplate<String, String> redisTemplate;
+
+    @Autowired
+    private QualipharmApiInterface qualipharmApiInterface;
     
     @Autowired
     private PrescriptionHistoryRepository prescriptionHistoryRepository;
@@ -313,6 +340,7 @@ public class PrescriptionServiceImpl implements PrescriptionService {
         }
         List<Prescription> prescriptions = prescriptionRepository
             .getRefillPrescriptions(searchRequestDto.getPatientTrackId(), Constants.ZERO, Constants.BOOLEAN_FALSE);
+        prescriptions.stream().forEach(prescription -> prescription.setProductNumber(prescription.getMedicationId().getProductNumber()));
         modelMapper.getConfiguration().setPropertyCondition(Conditions.isNotNull())
                 .setFullTypeMatchingRequired(Constants.BOOLEAN_TRUE);
         return modelMapper.map(prescriptions, new TypeToken<List<FillPrescriptionResponseDTO>>() {
@@ -323,35 +351,169 @@ public class PrescriptionServiceImpl implements PrescriptionService {
      * {@inheritDoc}
      */
     @Transactional
-    public List<Prescription> updateFillPrescription(FillPrescriptionRequestDTO fillPrescriptionRequestDto) {
+    public List<QualipharmPrescriptionResponseDTO> updateFillPrescription(FillPrescriptionRequestDTO fillPrescriptionRequestDto) {
         if (Objects.isNull(fillPrescriptionRequestDto.getPatientTrackId())
-            || Objects.isNull(fillPrescriptionRequestDto.getPatientVisitId())) {
+                || Objects.isNull(fillPrescriptionRequestDto.getPatientVisitId())) {
             throw new DataNotAcceptableException(1502);
         }
         if (Objects.isNull(fillPrescriptionRequestDto.getPrescriptions())
-            || fillPrescriptionRequestDto.getPrescriptions().isEmpty()) {
+                || fillPrescriptionRequestDto.getPrescriptions().isEmpty()) {
             throw new DataNotAcceptableException(1512);
         }
-        List<Prescription> prescriptions = fillPrescriptionRequestDto.getPrescriptions();
-        List<Long> prescriptionIds = prescriptions.stream().map(Prescription::getId).toList();
+
+        List<PrescriptionDTO> prescriptions = fillPrescriptionRequestDto.getPrescriptions();
+        List<QualipharmPrescriptionResponseDTO> qualipharmPrescriptionList = new ArrayList<>();
+        List<Long> prescriptionIds = prescriptions.stream().map(prescription -> prescription.getId()).toList();
         List<Prescription> existingPrescriptions = prescriptionRepository.getActivePrescriptions(prescriptionIds,
-            Constants.BOOLEAN_FALSE);
+                Constants.BOOLEAN_FALSE);
         List<Prescription> prescriptionsToUpdate = new ArrayList<>();
-        for (Prescription prescription : prescriptions) {
+        PatientTracker patientTracker = patientTrackerService.getPatientTrackerById(fillPrescriptionRequestDto.getPatientTrackId());
+        Site site = getSiteDetail(patientTracker.getSiteId());
+        Boolean isQualipharmEnabledSite = Objects.isNull(site.getIsQualipharmEnabledSite()) ? false : site.getIsQualipharmEnabledSite();
+        Medication otherMedication = null;
+        if (isQualipharmEnabledSite) {
+            otherMedication = getMedicationByName(Constants.QUALIPHARM_OTHER);
+        }
+        List<QualipharmCommodityDTO> commodities = new ArrayList<QualipharmCommodityDTO>();
+        for (PrescriptionDTO prescription : prescriptions) {
             Prescription existingPrescription = existingPrescriptions.stream()
-                .filter(existing -> Objects.equals(existing.getId(), prescription.getId())).findFirst()
-                .orElseThrow(() -> new DataNotFoundException(1510));
+                    .filter(existing -> Objects.equals(existing.getId(), prescription.getId())).findFirst()
+                    .orElseThrow(() -> new DataNotFoundException(1510));
             if (existingPrescription.getRemainingPrescriptionDays() < prescription.getPrescriptionFilledDays()) {
                 throw new DataNotAcceptableException(1511);
             }
+            if (isQualipharmEnabledSite) {
+                qualipharmPrescriptionList.add(addProductToQualipharm(commodities, prescription, otherMedication));
+            }
             prescriptionsToUpdate.add(
-                prescriptionMapper.setPrescription(existingPrescription, prescription, fillPrescriptionRequestDto));
+                    prescriptionMapper.setPrescription(existingPrescription, prescription, fillPrescriptionRequestDto));
         }
-        prescriptions = prescriptionRepository.saveAll(prescriptionsToUpdate);
-        addPrescriptionHistoryData(prescriptions, Constants.BOOLEAN_TRUE);
+        if (isQualipharmEnabledSite) {
+            createPrescriptionInQualipharm(commodities, patientTracker, site);
+        }
+        List<Prescription> updatedPrescriptions = prescriptionRepository.saveAll(prescriptionsToUpdate);
+        addPrescriptionHistoryData(updatedPrescriptions, Constants.BOOLEAN_TRUE);
         updateMedicationPrescribed(fillPrescriptionRequestDto.getPatientTrackId(), Constants.BOOLEAN_FALSE,
-            Constants.BOOLEAN_FALSE);
-        return prescriptions;
+                Constants.BOOLEAN_FALSE);
+        return qualipharmPrescriptionList;
+    }
+
+    private Site getSiteDetail(Long siteId) {
+        String token = CommonUtil.getAuthToken();
+        Long tenantId = UserSelectedTenantContextHolder.get();
+
+        return adminApiInterface
+                .getSiteById(token, tenantId, siteId)
+                .getBody();
+    }
+
+    private Medication getMedicationByName(String name) {
+        RequestDTO request = new RequestDTO();
+        request.setName(name);
+        String token = CommonUtil.getAuthToken();
+        Long tenantId = UserSelectedTenantContextHolder.get();
+        return adminApiInterface
+                .getMedicationByName(token, tenantId, request)
+                .getBody();
+    }
+
+    private void createPrescriptionInQualipharm(List<QualipharmCommodityDTO> commodityDTOS, PatientTracker patientTracker, Site site) {
+        String accessToken = getQualiPharmAccessToken();
+        QualipharmPrescriptionDTO prescriptionDTO = new QualipharmPrescriptionDTO();
+        SimpleDateFormat dateFormat = new SimpleDateFormat(Constants.DATE_FORMAT_YYYY_MM_DD);
+        prescriptionDTO.setCommodities(commodityDTOS);
+        prescriptionDTO.setNotes("");
+        prescriptionDTO.setId(UUID.randomUUID().toString());
+        Map<String, Object> patient = Map.of(Constants.NAME, patientTracker.getFirstName().concat(patientTracker.getLastName()),
+                Constants.ID, patientTracker.getId().toString(), Constants.AGE, patientTracker.getAge());
+        prescriptionDTO.setPatient(patient);
+        Map<String, Object> facility = Map.of(Constants.NAME, site.getName(), Constants.ID, site.getMflCode());
+        prescriptionDTO.setFacility(facility);
+        prescriptionDTO.setDate(dateFormat.format(new Date()));
+        try {
+            qualipharmApiInterface.createPrescription(Constants.BEARER + accessToken, prescriptionDTO);
+        } catch (FeignException exp) {
+            if (exp.status() == 401) {
+                Logger.logInfo("Qualipharm token expired");
+                redisTemplate.delete(Constants.QUALIPHARM_ACCESS_TOKEN);
+                createPrescriptionInQualipharm(commodityDTOS, patientTracker, site);
+            } else {
+                Logger.logInfo(exp.getMessage());
+                exp.printStackTrace();
+                throw new BadRequestException(20037);
+            }
+        }
+    }
+
+    private QualipharmPrescriptionResponseDTO addProductToQualipharm(List<QualipharmCommodityDTO> commodities, PrescriptionDTO prescription, Medication otherMedication) {
+        try {
+            String accessToken = getQualiPharmAccessToken();
+            if (Objects.isNull((prescription.getProductNumber()))) {
+                prescription.setProductNumber(otherMedication.getProductNumber());
+            }
+            List<Map<String, Object>> products = qualipharmApiInterface.getProduct(Constants.BEARER + accessToken, prescription.getProductNumber());
+            Map<String, Object> product = products.size() > 0 ? products.get(0) : null;
+            QualipharmPrescriptionResponseDTO qualipharmPrescriptionResponse = new QualipharmPrescriptionResponseDTO();
+            QualipharmCommodityDTO commodityDTO = new QualipharmCommodityDTO();
+            if (!Objects.isNull(product) && Integer.parseInt(product.get(Constants.AVAILABLE_STOCK).toString()) > 0) {
+               Integer availableStock = Integer.parseInt(product.get(Constants.AVAILABLE_STOCK).toString());
+                Integer doseFrequencyValue = Constants.DOSE_FREQUENCY.get(prescription.getDosageFrequencyName());
+                int requestedDays = prescription.getPrescriptionFilledDays();
+                int requiredQuantity = doseFrequencyValue * requestedDays;
+                int  dispensedDays = availableStock >= requiredQuantity
+                        ? prescription.getPrescriptionFilledDays()
+                        : (int) Math.floor(availableStock / doseFrequencyValue);
+                int quantity = doseFrequencyValue * dispensedDays;
+                commodityDTO.setQuantity(quantity);
+                commodityDTO.setId(prescription.getProductNumber());
+                commodityDTO.setName(prescription.getMedicationName());
+                commodityDTO.setDose(doseFrequencyValue.toString());
+                commodityDTO.setPrescription_id(prescription.getId().toString());
+                commodityDTO.setNotes(prescription.getInstructionNote());
+                commodities.add(commodityDTO);
+                qualipharmPrescriptionResponse.setMedicationName(prescription.getMedicationName());
+                qualipharmPrescriptionResponse.setRequestedDays(requestedDays);
+                qualipharmPrescriptionResponse.setDispensedDays(dispensedDays);
+                prescription.setPrescriptionFilledDays(dispensedDays);
+            } else {
+                qualipharmPrescriptionResponse.setMedicationName(prescription.getMedicationName());
+                qualipharmPrescriptionResponse.setRequestedDays(prescription.getPrescriptionFilledDays());
+                qualipharmPrescriptionResponse.setDispensedDays(0);
+                prescription.setPrescriptionFilledDays(0);
+            }
+            return qualipharmPrescriptionResponse;
+        } catch (FeignException exp) {
+            if (exp.status() == 401) {
+                Logger.logInfo("Qualipharm token expired");
+                redisTemplate.delete(Constants.QUALIPHARM_ACCESS_TOKEN);
+                return addProductToQualipharm(commodities, prescription, otherMedication);
+            } else {
+                Logger.logInfo(exp.getMessage());
+                exp.printStackTrace();
+                throw new BadRequestException(20037);
+            }
+        }
+    }
+
+
+    private String getQualiPharmAccessToken() {
+        String accessToken = redisTemplate.opsForValue().get(Constants.QUALIPHARM_ACCESS_TOKEN);
+        if (Objects.isNull(accessToken)) {
+            Map<String, String> requestMap = new HashMap<String, String>();
+            requestMap.put(Constants.USERNAME, qualipharmUsername);
+            requestMap.put(Constants.PASSWORD, qualipharmPassword);
+            Map<String, Object> qualipharmResponse = new HashMap<>();
+            try {
+                qualipharmResponse = qualipharmApiInterface.loginQualipharm(requestMap);
+                accessToken = qualipharmResponse.get(Constants.TOKEN).toString();
+                redisTemplate.opsForValue().append(Constants.QUALIPHARM_ACCESS_TOKEN, accessToken);
+            } catch (Exception exp) {
+                Logger.logInfo(exp.getMessage());
+                exp.printStackTrace();
+                throw new BadRequestException(20037);
+            }
+        }
+        return accessToken;
     }
 
     private void updateMedicationPrescribed(Long patientTrackId, boolean isMedicationPrescribed, boolean updateDate) {
@@ -471,7 +633,7 @@ public class PrescriptionServiceImpl implements PrescriptionService {
             prescription.setSignature(signature);
             // prescription.setSignature(Constants.EMPTY);
             if (prescriptionDto.getMedicationId() == Constants.MINUS_ONE) {
-                prescription.setMedicationId(otherMedication.getId());
+                prescription.setMedicationId(new Medication(otherMedication.getId()));
                 prescription.setBrandName(otherMedication.getBrandName());
                 prescription.setClassificationName(otherMedication.getClassificationName());
             }

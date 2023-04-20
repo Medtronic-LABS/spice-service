@@ -60,7 +60,7 @@ class MedicationControllerTest {
         when(medicationService.addMedication(medications)).thenReturn(medications);
 
         //then
-        SuccessResponse<List<MedicationDTO>> actualMedication = medicationController.addMedication(medications);
+        ResponseEntity<List<Medication>> actualMedication = medicationController.addMedication(medications);
         assertNotNull(actualMedication);
         assertEquals(HttpStatus.CREATED, actualMedication.getStatusCode());
     }
@@ -187,7 +187,7 @@ class MedicationControllerTest {
         when(modelMapper.map(medicationDTO, Medication.class)).thenReturn(medication);
 
         //then
-        SuccessResponse<Boolean> validatedMedication = medicationController.validateMedication(medicationDTO);
+        ResponseEntity<Boolean> validatedMedication = medicationController.validateMedication(medicationDTO);
         assertNotNull(validatedMedication);
         assertEquals(HttpStatus.OK, validatedMedication.getStatusCode());
     }
