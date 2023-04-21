@@ -3,6 +3,7 @@ package com.mdtlabs.coreplatform.spiceservice.screeninglog.service.impl;
 import java.text.DateFormat;
 import java.text.ParseException;
 import java.text.SimpleDateFormat;
+import java.time.Duration;
 import java.util.ArrayList;
 import java.util.Date;
 import java.util.List;
@@ -10,6 +11,10 @@ import java.util.Map;
 import java.util.Objects;
 import java.util.TimeZone;
 
+import com.mdtlabs.coreplatform.common.model.dto.spice.PregnancyAncDTO;
+import com.mdtlabs.coreplatform.common.model.dto.spice.PregnancySymptomsDTO;
+import com.mdtlabs.coreplatform.common.model.entity.spice.PatientSymptom;
+import com.mdtlabs.coreplatform.spiceservice.patientsymptom.service.PatientSymptomService;
 import org.json.simple.JSONObject;
 import org.modelmapper.ModelMapper;
 import org.modelmapper.TypeToken;
@@ -110,6 +115,9 @@ public class ScreeningLogServiceImpl implements ScreeningLogService {
     @Autowired
     private PatientAssessmentRepository patientAssessmentRepository;
 
+    @Autowired
+    private PatientSymptomService patientSymptomService;
+
     /**
      * {@inheritDoc}
      */
@@ -133,8 +141,9 @@ public class ScreeningLogServiceImpl implements ScreeningLogService {
         bpLogService.addBpLog(bpLog, Constants.BOOLEAN_FALSE);
         GlucoseLog glucoseLog = addGlucoseLog(screeningLogDto, patientTracker, screeningLogResponse);
         Long glucoseId = Objects.isNull(glucoseLog) ? null : glucoseLog.getId();
-        patientAssessmentRepository.save(new PatientAssessment(bpLog.getId(), glucoseId, Constants.SCREENING,
-            screeningLogData.getTenantId(), patientTracker.getId()));
+        Long assessmentLogId = patientAssessmentRepository.save(new PatientAssessment(bpLog.getId(), glucoseId, Constants.SCREENING,
+                screeningLogData.getTenantId(), patientTracker.getId())).getId();
+        setPregnacySymptoms(screeningLogDto.getPregnancyAnc(), bpLog.getId(), patientTracker.getId(), assessmentLogId);
         checkScreeningLogDto(screeningLogDto, patientTracker);
         return screeningLogResponse;
     }
@@ -336,6 +345,7 @@ public class ScreeningLogServiceImpl implements ScreeningLogService {
         if(Objects.nonNull(screeningLog.getQrCode())) {
             patientTracker.setQrCode(screeningLog.getQrCode());
         }
+        patientTracker = constructPregnancyData(patientTracker, screeningLog);
         return patientTracker;
     }
 
@@ -635,4 +645,63 @@ public class ScreeningLogServiceImpl implements ScreeningLogService {
             constructedScreeningLogDto.setPhq4(phq4Data);
         }
     }
+
+    /**
+     * This method is used to construct pregnancy ANC details.
+     *
+     * @param patientTracker - entity
+     * @param screeningLog   - entity
+     * @return PatientTracker - entity
+     */
+    private PatientTracker constructPregnancyData(PatientTracker patientTracker, ScreeningLogDTO screeningLog) {
+        Logger.logInfo("Constructing pregnancy ANC details");
+        PregnancyAncDTO pregnancyAncDTO = screeningLog.getPregnancyAnc();
+        if (!Objects.isNull(pregnancyAncDTO)) {
+            patientTracker.setIsPregnantAnc(pregnancyAncDTO.getIsPregnantAnc());
+            Integer weeksOfPregnancy = pregnancyAncDTO.getWeeksOfPregnancy();
+            if (!Objects.isNull(weeksOfPregnancy)) {
+                patientTracker.setWeeksOfPregnancy(pregnancyAncDTO.getWeeksOfPregnancy());
+                patientTracker.setLastMenstrualDataAnc(new Date(screeningLog.getScreeningDateTime().getTime()
+                        - Duration.ofDays(pregnancyAncDTO.getWeeksOfPregnancy() * 7).toMillis()));
+            } else {
+                patientTracker.setWeeksOfPregnancy(null);
+                patientTracker.setLastMenstrualDataAnc(null);
+            }
+            patientTracker.setAttendedAncClinic(pregnancyAncDTO.getAttendedAncClinic());
+
+        }
+        return patientTracker;
+    }
+
+    /**
+     * This method is used to create a pregnancy symptoms.
+     *
+     * @param pregnancyAncDTO   - set of pregnancyAncDTO
+     * @param bpLogId          - bpLog id
+     * @param patientTrackerId - patientTracker id
+     * @param assessmentLogId - assessmentLog id
+     */
+    public void setPregnacySymptoms(PregnancyAncDTO pregnancyAncDTO, Long bpLogId, Long patientTrackerId, Long assessmentLogId) {
+        if (!Objects.isNull(pregnancyAncDTO) && !Objects.isNull(pregnancyAncDTO.getPregnancySymptoms())) {
+            List<PatientSymptom> pregnancySymptomList = new ArrayList<>();
+            List<PregnancySymptomsDTO> pregnancySymptomsList = pregnancyAncDTO.getPregnancySymptoms();
+            if(!(pregnancySymptomsList.size() == 1 && pregnancySymptomsList.get(0).getName().equals(Constants.NO_SYMPTOMS))){
+                for (PregnancySymptomsDTO symptom : pregnancySymptomsList) {
+                    PatientSymptom patientSymptom = new PatientSymptom();
+                    patientSymptom.setBpLogId(bpLogId);
+                    patientSymptom.setType(Constants.PREGNANCY_SYMPTOMS);
+                    patientSymptom.setName(symptom.getName());
+                    patientSymptom.setSymptomId(symptom.getId());
+                    patientSymptom.setPatientTrackId(patientTrackerId);
+                    patientSymptom.setAssessmentLogId(assessmentLogId);
+                    if (symptom.getName().equals(Constants.OTHER)) {
+                        patientSymptom.setOtherSymptom(pregnancyAncDTO.getPregnancyOtherSymptoms());
+                    }
+                    pregnancySymptomList.add(patientSymptom);
+                }
+                patientSymptomService.addPatientSymptoms(pregnancySymptomList);
+            }
+        }
+    }
+
 }
