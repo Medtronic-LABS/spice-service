@@ -272,7 +272,7 @@ public class PatientTreatmentPlanServiceImpl implements PatientTreatmentPlanServ
         }
         patientTracker.setLastAssessmentDate(new Date());
         String[] frequencyNames = { Constants.FREQUENCY_MEDICAL_REVIEW, Constants.FREQUENCY_BP_CHECK,
-                Constants.FREQUENCY_BG_CHECK };
+                Constants.FREQUENCY_BG_CHECK, Constants.FREQUENCY_HBA1C_CHECK };
         ModelMapper mapper = new ModelMapper();
         List<FrequencyDTO> frequencyDTOs = new ArrayList<>();
         for (Frequency frequency : frequencyList) {
@@ -313,7 +313,7 @@ public class PatientTreatmentPlanServiceImpl implements PatientTreatmentPlanServ
             for (FrequencyDTO frequency : frequencies) {
                 Map<String, String> responseAsMap = new HashMap<>();
                 switch (frequency.getType()) {
-                    case Constants.FREQUENCY_MEDICAL_REVIEW, Constants.FREQUENCY_BP_CHECK:
+                    case Constants.FREQUENCY_MEDICAL_REVIEW, Constants.FREQUENCY_BP_CHECK, Constants.FREQUENCY_HBA1C_CHECK:
                         responseAsMap.put(Constants.LABEL, frequencyTypeMap.get(frequency.getId()));
                         responseAsMap.put(Constants.VALUE, frequency.getName());
                         responseList.add(responseAsMap);
