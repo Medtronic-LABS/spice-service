@@ -10,6 +10,8 @@ import java.util.Map;
 import java.util.Objects;
 import java.util.stream.Collectors;
 
+import com.mdtlabs.coreplatform.common.model.dto.spice.PregnancyAncDTO;
+import com.mdtlabs.coreplatform.common.model.dto.spice.PregnancySymptomsDTO;
 import org.apache.commons.lang3.StringUtils;
 import org.modelmapper.ModelMapper;
 import org.modelmapper.TypeToken;
@@ -153,10 +155,12 @@ public class AssessmentServiceImpl implements AssessmentService {
         Long glucoseId = constructGlucoseLog(assessmentDto, response);
         Long assessmentLogId = patientAssessmentRepository.save(new PatientAssessment(bpLog.getId(), glucoseId,
                 Constants.ASSESSMENT, assessmentDto.getTenantId(), assessmentDto.getPatientTrackId())).getId();
-        if (Constants.HIGH.equals(riskLevel)) {
+        Boolean pregnancyRedRisk = setPregnancySymptoms(assessmentDto.getPregnancyAnc(), bpLog.getId(), patientTracker.getId(), assessmentLogId);
+        if (pregnancyRedRisk || Constants.HIGH.equals(riskLevel)) {
             addRedRiskNotification(patientTracker, assessmentDto.getBpLog().getId(), glucoseId, assessmentLogId);
         }
         constructPatientResponse(assessmentDto, response, patientTracker, bpLog, glucoseId, assessmentLogId);
+        constructPatientPregnancyResponse(assessmentDto, response, patientTracker);
         Site site = adminApiInterface
             .getSiteById(CommonUtil.getAuthToken(), UserSelectedTenantContextHolder.get(), assessmentDto.getSiteId())
             .getBody();
@@ -240,7 +244,7 @@ public class AssessmentServiceImpl implements AssessmentService {
      *
      * @param response       - AssessmentResponseDto
      * @param patientTracker - entity
-     * @param site           - entity
+     * @param siteName           - entity
      * @param riskLevel      - risk level
      * @param riskMessage    - risk message
      */
@@ -312,7 +316,7 @@ public class AssessmentServiceImpl implements AssessmentService {
         Logger.logInfo("In AssessmentServiceImpl, constrctig glucose log information");
         Long glucoseId = null;
         if (CommonUtil.isGlucoseLogGiven(assessmentDto.getGlucoseLog())) {
-        	  GlucoseLog glucoseLog = constructGlucoseLog(assessmentDto);
+            GlucoseLog glucoseLog = constructGlucoseLog(assessmentDto);
             glucoseLog = glucoseLogService.addGlucoseLog(glucoseLog, Constants.BOOLEAN_FALSE);
             response.setGlucoseLog(new GlucoseLogDTO(glucoseLog.getGlucoseType(), glucoseLog.getGlucoseValue(),
                 glucoseLog.getGlucoseUnit()));
@@ -491,7 +495,6 @@ public class AssessmentServiceImpl implements AssessmentService {
         redRiskNotification.setAssessmentLogId(assessmentLogId);
         redRiskNotification.setStatus(Constants.NEW);
         return redRiskNotificationRepository.save(redRiskNotification);
-
     }
 
     /**
@@ -694,5 +697,60 @@ public class AssessmentServiceImpl implements AssessmentService {
     public void clearApiPermissions() {
         Logger.logInfo("In AssessmentServiceImpl, clearing api permission");
         authenticationFilter.apiPermissionMap.clear();
+    }
+
+    /**
+     * This method is used to create a pregnancy symptoms.
+     *
+     * @param pregnancyAncDTO  - set of pregnancyAncDTO
+     * @param bpLogId          - bpLog id
+     * @param patientTrackerId - patientTracker id
+     * @param assessmentLogId  - assessmentLog id
+     */
+    public Boolean setPregnancySymptoms(PregnancyAncDTO pregnancyAncDTO, Long bpLogId, Long patientTrackerId, Long assessmentLogId) {
+        Boolean redRisk = false;
+        if (!Objects.isNull(pregnancyAncDTO) && !Objects.isNull(pregnancyAncDTO.getPregnancySymptoms()) && pregnancyAncDTO.getPregnancySymptoms().size() > 0) {
+            List<PatientSymptom> pregnancySymptomList = new ArrayList<>();
+            List<PregnancySymptomsDTO> pregnancySymptomsList = pregnancyAncDTO.getPregnancySymptoms();
+            if (!(pregnancySymptomsList.size() == 1 && pregnancySymptomsList.get(0).getName().equals(Constants.NO_SYMPTOMS))) {
+                for (PregnancySymptomsDTO symptom : pregnancySymptomsList) {
+                    PatientSymptom patientSymptom = new PatientSymptom();
+                    patientSymptom.setBpLogId(bpLogId);
+                    patientSymptom.setType(Constants.PREGNANCY_SYMPTOMS);
+                    patientSymptom.setName(symptom.getName());
+                    patientSymptom.setSymptomId(symptom.getId());
+                    patientSymptom.setPatientTrackId(patientTrackerId);
+                    patientSymptom.setAssessmentLogId(assessmentLogId);
+                    if (symptom.getName().equals(Constants.OTHER)) {
+                        patientSymptom.setOtherSymptom(pregnancyAncDTO.getPregnancyOtherSymptoms());
+                    }
+                    pregnancySymptomList.add(patientSymptom);
+                }
+                patientSymptomService.addPatientSymptoms(pregnancySymptomList);
+                redRisk = true;
+            }
+        }
+        return redRisk;
+    }
+
+    /**
+     * Constructs Patient pregnancy response information.
+     *
+     * @param assessmentDto  - assessment dto
+     * @param response       - assessment response dto
+     * @param patientTracker - entity
+     */
+    private void constructPatientPregnancyResponse(AssessmentDTO assessmentDto, AssessmentResponseDTO response, PatientTracker patientTracker) {
+        Logger.logInfo("In AssessmentServiceImpl, constructing patient pregnancy response");
+        if (!Objects.isNull(assessmentDto.getPregnancyAnc())) {
+            PregnancyAncDTO pregnancyAncResponse = assessmentDto.getPregnancyAnc();
+            pregnancyAncResponse.setIsPregnantAnc(patientTracker.getIsPregnantAnc());
+            pregnancyAncResponse.setLastMenstrualDateAnc(patientTracker.getLastMenstrualDateAnc());
+            if (!Objects.isNull(patientTracker.getConfirmDiagnosis())) {
+                pregnancyAncResponse.setIsGestationalDiabetes(patientTracker.getConfirmDiagnosis()
+                        .stream().anyMatch(diagnosis -> Objects.equals(diagnosis, Constants.GESTATIONAL_DIABETES)));
+            }
+            response.setPregnancyAnc(pregnancyAncResponse);
+        }
     }
 }

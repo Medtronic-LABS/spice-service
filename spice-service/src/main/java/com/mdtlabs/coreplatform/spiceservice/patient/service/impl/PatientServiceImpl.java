@@ -625,6 +625,10 @@ public class PatientServiceImpl extends GenericServiceImpl<Patient> implements P
         Date date = !Objects.isNull(patientTrackerDto.getEnrollmentAt()) ? patientTrackerDto.getEnrollmentAt()
             : patientTracker.getCreatedAt();
         patientTrackerDto.setAge(ConversionUtil.calculatePatientAge(patientTrackerDto.getAge(), date));
+        if (!Objects.isNull(patientTracker.getConfirmDiagnosis())) {
+            patientTrackerDto.setIsGestationalDiabetes(patientTracker.getConfirmDiagnosis()
+                    .stream().anyMatch(diagnosis -> Objects.equals(diagnosis, Constants.GESTATIONAL_DIABETES)));
+        }
         return patientTrackerDto;
     }
 

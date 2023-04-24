@@ -11,9 +11,15 @@ import java.util.Map;
 import java.util.Objects;
 import java.util.TimeZone;
 
+import com.mdtlabs.coreplatform.common.model.dto.SmsDTO;
 import com.mdtlabs.coreplatform.common.model.dto.spice.PregnancyAncDTO;
 import com.mdtlabs.coreplatform.common.model.dto.spice.PregnancySymptomsDTO;
+import com.mdtlabs.coreplatform.common.model.dto.spice.UserResponseDTO;
 import com.mdtlabs.coreplatform.common.model.entity.spice.PatientSymptom;
+import com.mdtlabs.coreplatform.common.model.entity.spice.RedRiskNotification;
+import com.mdtlabs.coreplatform.spiceservice.NotificationApiInterface;
+import com.mdtlabs.coreplatform.spiceservice.UserApiInterface;
+import com.mdtlabs.coreplatform.spiceservice.common.repository.RedRiskNotificationRepository;
 import com.mdtlabs.coreplatform.spiceservice.patientsymptom.service.PatientSymptomService;
 import org.json.simple.JSONObject;
 import org.modelmapper.ModelMapper;
@@ -118,6 +124,15 @@ public class ScreeningLogServiceImpl implements ScreeningLogService {
     @Autowired
     private PatientSymptomService patientSymptomService;
 
+    @Autowired
+    private RedRiskNotificationRepository redRiskNotificationRepository;
+
+    @Autowired
+    private UserApiInterface userApiInterface;
+
+    @Autowired
+    private NotificationApiInterface notificationApiInterface;
+
     /**
      * {@inheritDoc}
      */
@@ -143,7 +158,7 @@ public class ScreeningLogServiceImpl implements ScreeningLogService {
         Long glucoseId = Objects.isNull(glucoseLog) ? null : glucoseLog.getId();
         Long assessmentLogId = patientAssessmentRepository.save(new PatientAssessment(bpLog.getId(), glucoseId, Constants.SCREENING,
                 screeningLogData.getTenantId(), patientTracker.getId())).getId();
-        setPregnacySymptoms(screeningLogDto.getPregnancyAnc(), bpLog.getId(), patientTracker.getId(), assessmentLogId);
+        setPregnancySymptoms(screeningLogDto.getPregnancyAnc(), bpLog.getId(), glucoseId, patientTracker, assessmentLogId);
         checkScreeningLogDto(screeningLogDto, patientTracker);
         return screeningLogResponse;
     }
@@ -423,13 +438,16 @@ public class ScreeningLogServiceImpl implements ScreeningLogService {
         }
         PatientTracker patientTracker = patientTrackerService
             .getPatientTrackerById(screeningRequestDto.getPatientTrackId());
-        if (!Objects.isNull(patientTracker) && !Objects.isNull(patientTracker.getConfirmDiagnosis())) {
-            screeningResponse.getDiagnosis().getConfirmDiagnosis()
-                .addAll(patientTracker.getConfirmDiagnosis());
-            screeningResponse.getDiagnosis().setDiagnosisDiabetes(patientTracker.getConfirmDiagnosis().stream()
-                .filter(Constants.COMMON_DIABETES_CONFIRM_DIAGNOSIS::contains).findFirst().orElse(Constants.EMPTY));
-            screeningResponse.getDiagnosis().setDiagnosisHypertension(patientTracker.getConfirmDiagnosis().stream()
-                .filter(Constants.HTM_CONFIRM_DIAGNOSIS::contains).findFirst().orElse(Constants.EMPTY));
+        if (!Objects.isNull(patientTracker)) {
+            if (!Objects.isNull(patientTracker.getConfirmDiagnosis())) {
+                screeningResponse.getDiagnosis().getConfirmDiagnosis()
+                        .addAll(patientTracker.getConfirmDiagnosis());
+                screeningResponse.getDiagnosis().setDiagnosisDiabetes(patientTracker.getConfirmDiagnosis().stream()
+                        .filter(Constants.COMMON_DIABETES_CONFIRM_DIAGNOSIS::contains).findFirst().orElse(Constants.EMPTY));
+                screeningResponse.getDiagnosis().setDiagnosisHypertension(patientTracker.getConfirmDiagnosis().stream()
+                        .filter(Constants.HTM_CONFIRM_DIAGNOSIS::contains).findFirst().orElse(Constants.EMPTY));
+            }
+            screeningResponse.setVillage(patientTracker.getVillage());
         }
         return screeningResponse;
     }
@@ -661,14 +679,19 @@ public class ScreeningLogServiceImpl implements ScreeningLogService {
             Integer weeksOfPregnancy = pregnancyAncDTO.getWeeksOfPregnancy();
             if (!Objects.isNull(weeksOfPregnancy)) {
                 patientTracker.setWeeksOfPregnancy(pregnancyAncDTO.getWeeksOfPregnancy());
-                patientTracker.setLastMenstrualDataAnc(new Date(screeningLog.getScreeningDateTime().getTime()
+                patientTracker.setLastMenstrualDateAnc(new Date(screeningLog.getScreeningDateTime().getTime()
                         - Duration.ofDays(pregnancyAncDTO.getWeeksOfPregnancy() * 7).toMillis()));
             } else {
                 patientTracker.setWeeksOfPregnancy(null);
-                patientTracker.setLastMenstrualDataAnc(null);
+                patientTracker.setLastMenstrualDateAnc(null);
             }
             patientTracker.setAttendedAncClinic(pregnancyAncDTO.getAttendedAncClinic());
-
+            List<PregnancySymptomsDTO> pregnancySymptomsList = pregnancyAncDTO.getPregnancySymptoms();
+            if (!Objects.isNull(pregnancySymptomsList) && pregnancySymptomsList.size() > 0) {
+                if (!(pregnancySymptomsList.size() == 1 && pregnancySymptomsList.get(0).getName().equals(Constants.NO_SYMPTOMS))) {
+                    patientTracker.setRedRiskPatient(Constants.BOOLEAN_TRUE);
+                }
+            }
         }
         return patientTracker;
     }
@@ -676,23 +699,24 @@ public class ScreeningLogServiceImpl implements ScreeningLogService {
     /**
      * This method is used to create a pregnancy symptoms.
      *
-     * @param pregnancyAncDTO   - set of pregnancyAncDTO
-     * @param bpLogId          - bpLog id
-     * @param patientTrackerId - patientTracker id
+     * @param pregnancyAncDTO - set of pregnancyAncDTO
+     * @param bpLogId         - bpLog id
+     * @param glucoseLogId    - glucoseLog id
+     * @param patientTracker  - patientTracker
      * @param assessmentLogId - assessmentLog id
      */
-    public void setPregnacySymptoms(PregnancyAncDTO pregnancyAncDTO, Long bpLogId, Long patientTrackerId, Long assessmentLogId) {
-        if (!Objects.isNull(pregnancyAncDTO) && !Objects.isNull(pregnancyAncDTO.getPregnancySymptoms())) {
+    public void setPregnancySymptoms(PregnancyAncDTO pregnancyAncDTO, Long bpLogId, Long glucoseLogId, PatientTracker patientTracker, Long assessmentLogId) {
+        if (!Objects.isNull(pregnancyAncDTO) && !Objects.isNull(pregnancyAncDTO.getPregnancySymptoms()) && pregnancyAncDTO.getPregnancySymptoms().size() > 0) {
             List<PatientSymptom> pregnancySymptomList = new ArrayList<>();
             List<PregnancySymptomsDTO> pregnancySymptomsList = pregnancyAncDTO.getPregnancySymptoms();
-            if(!(pregnancySymptomsList.size() == 1 && pregnancySymptomsList.get(0).getName().equals(Constants.NO_SYMPTOMS))){
+            if (!(pregnancySymptomsList.size() == 1 && pregnancySymptomsList.get(0).getName().equals(Constants.NO_SYMPTOMS))) {
                 for (PregnancySymptomsDTO symptom : pregnancySymptomsList) {
                     PatientSymptom patientSymptom = new PatientSymptom();
                     patientSymptom.setBpLogId(bpLogId);
                     patientSymptom.setType(Constants.PREGNANCY_SYMPTOMS);
                     patientSymptom.setName(symptom.getName());
                     patientSymptom.setSymptomId(symptom.getId());
-                    patientSymptom.setPatientTrackId(patientTrackerId);
+                    patientSymptom.setPatientTrackId(patientTracker.getId());
                     patientSymptom.setAssessmentLogId(assessmentLogId);
                     if (symptom.getName().equals(Constants.OTHER)) {
                         patientSymptom.setOtherSymptom(pregnancyAncDTO.getPregnancyOtherSymptoms());
@@ -700,8 +724,54 @@ public class ScreeningLogServiceImpl implements ScreeningLogService {
                     pregnancySymptomList.add(patientSymptom);
                 }
                 patientSymptomService.addPatientSymptoms(pregnancySymptomList);
+                RedRiskNotification notification = createRedRiskNotification(patientTracker, bpLogId, glucoseLogId, assessmentLogId);
+                sendRedRiskNotification(patientTracker, notification);
             }
         }
     }
 
+    /**
+     * Creates a red risk notification for a patient.
+     *
+     * @param patientTracker - entity
+     * @param bpLogId        - bpLog id
+     * @param glucoseLogId   - glucoseLog id
+     * @return RedRiskNotification - entity
+     */
+    public RedRiskNotification createRedRiskNotification(PatientTracker patientTracker, Long bpLogId, Long glucoseLogId,
+                                                         Long assessmentLogId) {
+        Logger.logInfo("In screening log, creating red risk notification information");
+        RedRiskNotification redRiskNotification = new RedRiskNotification();
+        redRiskNotification.setPatientTrackId(patientTracker.getId());
+        redRiskNotification.setBpLogId(bpLogId);
+        redRiskNotification.setGlucoseLogId(glucoseLogId);
+        redRiskNotification.setTenantId(patientTracker.getTenantId());
+        redRiskNotification.setAssessmentLogId(assessmentLogId);
+        redRiskNotification.setStatus(Constants.NEW);
+        return redRiskNotificationRepository.save(redRiskNotification);
+    }
+
+
+    /**
+     * Send a red risk notification for a patient.
+     *
+     * @param patientTracker - entity
+     * @param notification   - notification entity
+     */
+    public void sendRedRiskNotification(PatientTracker patientTracker, RedRiskNotification notification) {
+        Logger.logInfo("In screening log, sending red risk notification information");
+        List<UserResponseDTO> users = userApiInterface.getUsersByRoleName(CommonUtil.getAuthToken(),
+                UserSelectedTenantContextHolder.get(), Constants.ROLE_RED_RISK_USER).getBody();
+        List<SmsDTO> smsDtos = new ArrayList<>();
+        if (Objects.nonNull(users) && !users.isEmpty()) {
+            users.stream().forEach(user -> {
+                if (user.getTenantId() == UserSelectedTenantContextHolder.get()) {
+                    smsDtos.add(new SmsDTO(user.getCountryCode() + user.getPhoneNumber(), user.getUsername(),
+                            notification.getTenantId(), patientTracker.getPatientId(), notification.getId()));
+                }
+            });
+        }
+        notificationApiInterface.saveOutBoundSms(CommonUtil.getAuthToken(), UserSelectedTenantContextHolder.get(),
+                smsDtos);
+    }
 }
