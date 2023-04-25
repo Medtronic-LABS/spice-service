@@ -47,172 +47,170 @@ import com.mdtlabs.coreplatform.spiceservice.patienttreatmentplan.service.Patien
 @Service
 public class BpLogServiceImpl implements BpLogService {
 
-    @Autowired
-    private BpLogRepository bpLogRepository;
-    
-    @Autowired
-    private CultureService cultureService;
+	@Autowired
+	private BpLogRepository bpLogRepository;
 
-    @Autowired
-    private PatientSymptomService patientSymptomService;
+	@Autowired
+	private CultureService cultureService;
 
-    @Autowired
-    private PatientTrackerService patientTrackerService;
+	@Autowired
+	private PatientSymptomService patientSymptomService;
 
-    @Autowired
-    private PatientTreatmentPlanService patientTreatmentPlanService;
+	@Autowired
+	private PatientTrackerService patientTrackerService;
 
-    @Autowired
-    private PatientAssessmentRepository patientAssessmentRepository;
+	@Autowired
+	private PatientTreatmentPlanService patientTreatmentPlanService;
 
-    /**
-     * {@inheritDoc}
-     */
-    @Transactional
-    public BpLog addBpLog(BpLog bpLog, boolean isPatientTrackerUpdate) {
-        Logger.logInfo("In BpLogServiceImpl, create new bp log information");
-        validationCheck(bpLog);
-        bpLog.setAssessmentTenantId(UserSelectedTenantContextHolder.get());
-        BpLog bpLogResponse = bpLogRepository.save(bpLog);
-        if (isPatientTrackerUpdate) {
-            PatientTreatmentPlan patientTreatmentPlan = patientTreatmentPlanService
-                    .getPatientTreatmentPlan(bpLog.getPatientTrackId());
-            Date nextBpAssessmentDate = null;
-            if (!Objects.isNull(patientTreatmentPlan)) {
-                nextBpAssessmentDate = patientTreatmentPlanService
-                        .getTreatmentPlanFollowupDate(patientTreatmentPlan.getBpCheckFrequency(), Constants.DEFAULT);
-            }
-            patientTrackerService.updatePatientTrackerForBpLog(bpLog.getPatientTrackId(), bpLog, nextBpAssessmentDate);
-            patientAssessmentRepository.save(new PatientAssessment(bpLog.getId(), null, bpLog.getType(),
-                    bpLog.getTenantId(), bpLog.getPatientTrackId()));
-        }
-        return bpLogResponse;
-    }
+	@Autowired
+	private PatientAssessmentRepository patientAssessmentRepository;
 
-    /**
-     * Validation check on bp log entity.
-     *
-     * @param bpLog - entity
-     * @return BpLog - entity
-     */
-    private void validationCheck(BpLog bpLog) {
-        if (Objects.isNull(bpLog)) {
-            throw new BadRequestException(1000);
-        }
-        if (Objects.isNull(bpLog.getId()) && bpLog.isLatest()) {
-            BpLog existingBpLog = getBpLogByPatientTrackIdAndIsLatest(bpLog.getPatientTrackId(), Constants.BOOLEAN_TRUE);
-            if (!Objects.isNull(existingBpLog)) {
-                existingBpLog.setLatest(Constants.BOOLEAN_FALSE);
-                bpLogRepository.save(existingBpLog);
-            }
-        }
-        if (Objects.isNull(bpLog.getBpTakenOn())) {
-            bpLog.setBpTakenOn(new Date());
-        }
-    }
+	/**
+	 * {@inheritDoc}
+	 */
+	@Transactional
+	public BpLog addBpLog(BpLog bpLog, boolean isPatientTrackerUpdate) {
+		Logger.logInfo("In BpLogServiceImpl, create new bp log information");
+		validationCheck(bpLog);
+		bpLog.setAssessmentTenantId(UserSelectedTenantContextHolder.get());
+		BpLog bpLogResponse = bpLogRepository.save(bpLog);
+		if (isPatientTrackerUpdate) {
+			PatientTreatmentPlan patientTreatmentPlan = patientTreatmentPlanService
+					.getPatientTreatmentPlan(bpLog.getPatientTrackId());
+			Date nextBpAssessmentDate = null;
+			if (!Objects.isNull(patientTreatmentPlan)) {
+				nextBpAssessmentDate = patientTreatmentPlanService
+						.getTreatmentPlanFollowupDate(patientTreatmentPlan.getBpCheckFrequency(), Constants.DEFAULT);
+			}
+			patientTrackerService.updatePatientTrackerForBpLog(bpLog.getPatientTrackId(), bpLog, nextBpAssessmentDate);
+			patientAssessmentRepository.save(new PatientAssessment(bpLog.getId(), null, bpLog.getType(),
+					bpLog.getTenantId(), bpLog.getPatientTrackId()));
+		}
+		return bpLogResponse;
+	}
 
-    /**
-     * {@inheritDoc}
-     */
-    public BpLog getPatientTodayBpLog(long patientTrackId) {
-        Logger.logInfo("In BpLogServiceImpl, get bp log value by patient track id");
-        Calendar calender = Calendar.getInstance();
-        calender.add(Calendar.DATE, Constants.MINUS_ONE);
-        List<BpLog> bpLogs = bpLogRepository.findByPatientTrackIdAndIsCreatedToday(patientTrackId, calender.getTime());
-        return (Objects.isNull(bpLogs) || bpLogs.isEmpty()) ? null : bpLogs.get(Constants.ZERO);
-    }
+	/**
+	 * Validation check on bp log entity.
+	 *
+	 * @param bpLog - entity
+	 * @return BpLog - entity
+	 */
+	private void validationCheck(BpLog bpLog) {
+		if (Objects.isNull(bpLog)) {
+			throw new BadRequestException(1000);
+		}
+		if (Objects.isNull(bpLog.getId()) && bpLog.isLatest()) {
+			BpLog existingBpLog = getBpLogByPatientTrackIdAndIsLatest(bpLog.getPatientTrackId(), Constants.BOOLEAN_TRUE);
+			if (!Objects.isNull(existingBpLog)) {
+				existingBpLog.setLatest(Constants.BOOLEAN_FALSE);
+				bpLogRepository.save(existingBpLog);
+			}
+		}
+		if (Objects.isNull(bpLog.getBpTakenOn())) {
+			bpLog.setBpTakenOn(new Date());
+		}
+	}
 
-    /**
-     * {@inheritDoc}
-     */
-    public BpLog getBpLogByPatientTrackIdAndIsLatest(long patientTrackId, boolean isLatest) {
-        Logger.logInfo("In BpLogServiceImpl, get bp log value by patient track id and isLatest");
-        return bpLogRepository.findByPatientTrackIdAndIsDeletedAndIsLatest(patientTrackId, Constants.BOOLEAN_FALSE,
-                isLatest);
-    }
+	/**
+	 * {@inheritDoc}
+	 */
+	public BpLog getPatientTodayBpLog(long patientTrackId) {
+		Logger.logInfo("In BpLogServiceImpl, get bp log value by patient track id");
+		Calendar calender = Calendar.getInstance();
+		calender.add(Calendar.DATE, Constants.MINUS_ONE);
+		List<BpLog> bpLogs = bpLogRepository.findByPatientTrackIdAndIsCreatedToday(patientTrackId, calender.getTime());
+		return (Objects.isNull(bpLogs) || bpLogs.isEmpty()) ? null : bpLogs.get(Constants.ZERO);
+	}
 
-    /**
-     * {@inheritDoc}
-     */
-    public PatientBpLogsDTO getPatientBpLogsWithSymptoms(RequestDTO requestData) {
-        Logger.logInfo("In BpLogServiceImpl, get patient bp log value with symptoms");
-        if (Objects.isNull(requestData.getPatientTrackId())) {
-            throw new DataNotFoundException(1252);
-        }
-        Pageable pagination = Pagination.setPagination(requestData.getSkip(), requestData.getLimit(),
-                Constants.BP_TAKEN_ON, (!StringUtils.isEmpty(requestData.getSortField())
-                        && Constants.BP_TAKEN_ON.equalsIgnoreCase(requestData.getSortField())));
-        Page<BpLog> bplogs = bpLogRepository.findByPatientTrackIdAndIsDeletedFalse(
-                requestData.getPatientTrackId(), pagination);
-        // List<BpLog> bpLogsList = bplogs.toList();
-        PatientBpLogsDTO bpLogsDTO = new PatientBpLogsDTO();
-        // setBpLogDto(bpLogsList, bpLogsDTO);
-        setSymptomList(requestData, bplogs, bpLogsDTO);  
-        bpLogsDTO.setLimit(requestData.getLimit());
-        bpLogsDTO.setSkip(requestData.getSkip());
-        bpLogsDTO.setBpThreshold(Map.of(Constants.SYSTOLIC, Constants.BP_THRESHOLD_SYSTOLIC, Constants.DIASTOLIC,
-                Constants.BP_THRESHOLD_DIASTOLIC));
-        return bpLogsDTO;
-    }
+	/**
+	 * {@inheritDoc}
+	 */
+	public BpLog getBpLogByPatientTrackIdAndIsLatest(long patientTrackId, boolean isLatest) {
+		Logger.logInfo("In BpLogServiceImpl, get bp log value by patient track id and isLatest");
+		return bpLogRepository.findByPatientTrackIdAndIsDeletedAndIsLatest(patientTrackId, Constants.BOOLEAN_FALSE,
+				isLatest);
+	}
 
-    /**
-     * Sets patient symptoms list to bp log dto.
-     *
-     * @param requestData  -request dto
-     * @param bpLogs - pageable entity
-     * @param bpLogsDto - patient bp logs dto
-     */
-    private void setSymptomList(RequestDTO requestData, Page<BpLog> bpLogs, PatientBpLogsDTO bpLogsDto) {
-        List<BpLog> bplogList = new ArrayList<>();
-        if (!bpLogs.isEmpty()) {
-            if (requestData.getSkip() == Constants.ZERO && requestData.isLatestRequired()) {
-                BpLog latestBpLog = bpLogs.toList().get(0);
-                bpLogsDto.setLatestBpLog(
-                    new BpLogDTO(latestBpLog.getId(), latestBpLog.getAvgSystolic(), latestBpLog.getAvgDiastolic(),
-                    latestBpLog.getAvgPulse(), latestBpLog.getCreatedAt(), latestBpLog.getBpTakenOn()));
-                List<PatientSymptom> patientSymptoms = patientSymptomService
-                    .getSymptomsByBpLogId(requestData.getPatientTrackId(), latestBpLog.getId());
-                Long cultureId = UserContextHolder.getUserDto().getCultureId();
-                if(null == cultureId) {
-                    cultureId = cultureService.getCultureByName(Constants.DEFAULT_CULTURE_VALUE).getId();
-                }
+	/**
+	 * {@inheritDoc}
+	 */
+	public PatientBpLogsDTO getPatientBpLogsWithSymptoms(RequestDTO requestData) {
+		Logger.logInfo("In BpLogServiceImpl, get patient bp log value with symptoms");
+		if (Objects.isNull(requestData.getPatientTrackId())) {
+			throw new DataNotFoundException(1252);
+		}
+		Pageable pagination = Pagination.setPagination(requestData.getSkip(), requestData.getLimit(),
+				Constants.BP_TAKEN_ON, ((!StringUtils.isEmpty(requestData.getSortField())
+						&& Constants.BP_TAKEN_ON.equalsIgnoreCase(requestData.getSortField())) ? false : true));
+		Page<BpLog> bplogs = bpLogRepository.findByPatientTrackIdAndIsDeletedFalse(requestData.getPatientTrackId(),
+				pagination);
+		PatientBpLogsDTO bpLogsDTO = new PatientBpLogsDTO();
+		setSymptomList(requestData, bplogs, bpLogsDTO);
+		bpLogsDTO.setLimit(requestData.getLimit());
+		bpLogsDTO.setSkip(requestData.getSkip());
+		bpLogsDTO.setBpThreshold(Map.of(Constants.SYSTOLIC, Constants.BP_THRESHOLD_SYSTOLIC, Constants.DIASTOLIC,
+				Constants.BP_THRESHOLD_DIASTOLIC));
+		return bpLogsDTO;
+	}
 
-                Map<Long, String>  symptomMap = Constants.CULTURE_VALUES_MAP.get(cultureId).get(Constants.CULTURE_VALUE_SYMPTOMS);
-               
-                List<String> names = patientSymptoms.stream().map(
-                        symptom -> StringUtils.isNotBlank(symptom.getOtherSymptom()) ? symptom.getOtherSymptom() : symptomMap.get(symptom.getSymptomId()))
-                        .toList();
-                    bpLogsDto.getLatestBpLog().setSymptoms(names);
-            }
-            if (!requestData.isLatestRequired()) {
-                bplogList = bpLogs.toList();
-            } else {
-                bplogList = bpLogs.stream().sorted(
+	/**
+	 * Sets patient symptoms list to bp log dto.
+	 *
+	 * @param requestData  -request dto
+	 * @param bpLogs - pageable entity
+	 * @param bpLogsDto - patient bp logs dto
+	 */
+	private void setSymptomList(RequestDTO requestData, Page<BpLog> bpLogs, PatientBpLogsDTO bpLogsDto) {
+		List<BpLog> bplogList = new ArrayList<>();
+		if (!bpLogs.isEmpty()) {
+			if (requestData.getSkip() == Constants.ZERO && requestData.isLatestRequired()) {
+				BpLog latestBpLog = bpLogs.toList().get(0);
+				bpLogsDto.setLatestBpLog(
+						new BpLogDTO(latestBpLog.getId(), latestBpLog.getAvgSystolic(), latestBpLog.getAvgDiastolic(),
+								latestBpLog.getAvgPulse(), latestBpLog.getCreatedAt(), latestBpLog.getBpTakenOn()));
+				List<PatientSymptom> patientSymptoms = patientSymptomService
+						.getSymptomsByBpLogId(requestData.getPatientTrackId(), latestBpLog.getId());
+						Long cultureId = UserContextHolder.getUserDto().getCultureId();
+						if(null == cultureId) {
+							cultureId = cultureService.getCultureByName(Constants.DEFAULT_CULTURE_VALUE).getId();
+						}
+		
+						Map<Long, String>  symptomMap = Constants.CULTURE_VALUES_MAP.get(cultureId).get(Constants.CULTURE_VALUE_SYMPTOMS);
+					   
+						List<String> names = patientSymptoms.stream().map(
+								symptom -> StringUtils.isNotBlank(symptom.getOtherSymptom()) ? symptom.getOtherSymptom() : symptomMap.get(symptom.getSymptomId()))
+								.toList();
+							bpLogsDto.getLatestBpLog().setSymptoms(names);
+			}
+			if (!requestData.isLatestRequired()) {
+				bplogList = bpLogs.toList();
+			} else {
+				bplogList = bpLogs.stream().sorted(
                     (bplog1, bplog2) -> bplog1.getBpTakenOn().compareTo(bplog2.getBpTakenOn()))
                     .toList();
-            }
-        }
-        bpLogsDto.setTotal(bpLogs.getTotalElements());
-        setBpLogDto(bplogList, bpLogsDto);
-    }
+			}
+		}
+		bpLogsDto.setTotal(bpLogs.getTotalElements());
+		setBpLogDto(bplogList, bpLogsDto);
+	}
 
-    /**
-     * Sets bp log dto by sort fields.
-     *
-     * @param bplogs - pageable entity
-     * @param bpLogsDto - patient bp logs dto
-     */
-    private void setBpLogDto(List<BpLog> bplogs, PatientBpLogsDTO bpLogsDto) {
-        bpLogsDto.setBpLogList(bplogs.stream().map(bplog -> new BpLogDTO(bplog.getId(), bplog.getAvgSystolic(),
-            bplog.getAvgDiastolic(), bplog.getAvgPulse(), bplog.getCreatedAt(), bplog.getBpTakenOn())).toList());
+	/**
+	 * Sets bp log dto by sort fields.
+	 *
+	 * @param bplogs - pageable entity
+	 * @param bpLogsDto - patient bp logs dto
+	 */
+	private void setBpLogDto(List<BpLog> bplogs, PatientBpLogsDTO bpLogsDto) {
+		bpLogsDto.setBpLogList(bplogs.stream().map(bplog -> new BpLogDTO(bplog.getId(), bplog.getAvgSystolic(),
+				bplog.getAvgDiastolic(), bplog.getAvgPulse(), bplog.getCreatedAt(), bplog.getBpTakenOn())).toList());
 
-    }
+	}
 
-    /**
-     * {@inheritDoc}
-     */
-    public BpLog findFirstByPatientTrackIdAndIsDeletedOrderByBpTakenOnDesc(Long patientTrackId, Boolean booleanFalse) {
-        Logger.logInfo("In BpLogServiceImpl, get bp log value by patient track id and isDeleted");
-        return bpLogRepository.findFirstByPatientTrackIdAndIsDeletedOrderByBpTakenOnDesc(patientTrackId, booleanFalse);
-    }
+	/**
+	 * {@inheritDoc}
+	 */
+	public BpLog findFirstByPatientTrackIdAndIsDeletedOrderByBpTakenOnDesc(Long patientTrackId, Boolean booleanFalse) {
+		Logger.logInfo("In BpLogServiceImpl, get bp log value by patient track id and isDeleted");
+		return bpLogRepository.findFirstByPatientTrackIdAndIsDeletedOrderByBpTakenOnDesc(patientTrackId, booleanFalse);
+	}
 }
