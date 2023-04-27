@@ -382,13 +382,13 @@ public class PrescriptionServiceImpl implements PrescriptionService {
             if (existingPrescription.getRemainingPrescriptionDays() < prescription.getPrescriptionFilledDays()) {
                 throw new DataNotAcceptableException(1511);
             }
-            if (isQualipharmEnabledSite) {
+            if (isQualipharmEnabledSite && prescription.getPrescriptionFilledDays() > 0) {
                 qualipharmPrescriptionList.add(addProductToQualipharm(commodities, prescription, otherMedication));
             }
             prescriptionsToUpdate.add(
                     prescriptionMapper.setPrescription(existingPrescription, prescription, fillPrescriptionRequestDto));
         }
-        if (isQualipharmEnabledSite) {
+        if (isQualipharmEnabledSite && commodities.size() > 0) {
             createPrescriptionInQualipharm(commodities, patientTracker, site);
         }
         List<Prescription> updatedPrescriptions = prescriptionRepository.saveAll(prescriptionsToUpdate);

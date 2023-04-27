@@ -374,6 +374,12 @@ public class PatientServiceImpl extends GenericServiceImpl<Patient> implements P
             patientTracker.setProgramId(virtualId);
             patientTracker = patientTrackerService.addOrUpdatePatientTracker(patientTracker);
         }
+        if(!patientTracker.getGender().equals(Constants.GENDER_FEMALE)){
+            patientTracker.setIsPregnantAnc(false);
+            patientTracker.setWeeksOfPregnancy(null);
+            patientTracker.setLastMenstrualDateAnc(null);
+            patientTracker.setAttendedAncClinic(false);
+        }
         return patientTracker;
     }
 
