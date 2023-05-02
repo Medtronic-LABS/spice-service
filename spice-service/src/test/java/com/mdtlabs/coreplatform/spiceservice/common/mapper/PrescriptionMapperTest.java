@@ -7,6 +7,7 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.InjectMocks;
 import org.mockito.junit.jupiter.MockitoExtension;
+import org.modelmapper.ModelMapper;
 
 import com.mdtlabs.coreplatform.common.model.dto.spice.FillPrescriptionRequestDTO;
 import com.mdtlabs.coreplatform.common.model.entity.spice.Prescription;
@@ -25,6 +26,8 @@ class PrescriptionMapperTest {
 
     @InjectMocks
     private PrescriptionMapper prescriptionMapper;
+    
+    private static ModelMapper mapper = new ModelMapper();
 
     @Test
     @DisplayName("SetPrescription Test")
@@ -32,10 +35,12 @@ class PrescriptionMapperTest {
         //given
         Prescription existingPrescription = TestDataProvider.getPrescription();
         PrescriptionDTO prescription = TestDataProvider.getPrescriptionDTO();
+        Prescription requestPrescription = new Prescription();
+        mapper.map(prescription, requestPrescription);
         prescription.setRemainingPrescriptionDays(2);
         FillPrescriptionRequestDTO requestDTO = TestDataProvider.getPrescriptionResponseDTO();
         //then
         Prescription actualPrescription = prescriptionMapper.setPrescription(existingPrescription, prescription, requestDTO);
-        Assertions.assertEquals(prescription, actualPrescription);
+        Assertions.assertEquals(requestPrescription, actualPrescription);
     }
 }

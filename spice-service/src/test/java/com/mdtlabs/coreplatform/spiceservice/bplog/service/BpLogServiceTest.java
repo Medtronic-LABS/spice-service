@@ -228,8 +228,10 @@ class BpLogServiceTest {
         requestDTO.setSkip(Constants.ZERO);
         requestDTO.setLatestRequired(true);
         List<PatientSymptom> patientSymptoms = List.of(TestDataProvider.getPatientSymptom());
-        Pageable pageable = PageRequest.of(0, total, Sort.by(new String[]{Constants.BP_TAKEN_ON}).descending());
-
+        
+        Pageable pageable = Pagination.setPagination(requestDTO.getSkip(), requestDTO.getLimit(),
+				Constants.BP_TAKEN_ON, ((!StringUtils.isEmpty(requestDTO.getSortField())
+						&& Constants.BP_TAKEN_ON.equalsIgnoreCase(requestDTO.getSortField())) ? false : true));
         //when
         TestDataProvider.getStaticMock();
         Constants.CULTURE_VALUES_MAP = Map.of(1l, Map.of("Symptoms", Map.of(1l, Constants.NAME)));
@@ -242,7 +244,7 @@ class BpLogServiceTest {
         List<PatientSymptom> actualPatientSymptoms = patientSymptomService
                 .getSymptomsByBpLogId(requestDTO.getPatientTrackId(), bpLogId);
         PatientBpLogsDTO actualBpLogsDto = bpLogService.getPatientBpLogsWithSymptoms(requestDTO);
-         when(bpLogRepository.totalBpLogCount(requestDTO.getPatientTrackId())).thenReturn(total);
+        when(bpLogRepository.totalBpLogCount(requestDTO.getPatientTrackId())).thenReturn(total);
         bpLogsDTO.setLimit(requestDTO.getLimit());
         bpLogsDTO.setSkip(requestDTO.getSkip());
         bpLogsDTO.setBpThreshold(Map.of(Constants.SYSTOLIC, Constants.BP_THRESHOLD_DIASTOLIC, Constants.DIASTOLIC,

@@ -233,7 +233,7 @@ public class GlucoseLogServiceImpl implements GlucoseLogService {
             }
             Map<Long, String>  symptomMap = Constants.CULTURE_VALUES_MAP.get(cultureId).get(Constants.CULTURE_VALUE_SYMPTOMS);
 
-            List<String> names = patientSymptoms.stream().map(
+            List<String> names = patientSymptoms.stream().filter(symptom -> !symptom.getType().equalsIgnoreCase(Constants.PREGNANCY_SYMPTOMS)).map(
                             symptom -> StringUtils.isNotBlank(symptom.getOtherSymptom()) ? symptom.getOtherSymptom() : symptomMap.get(symptom.getSymptomId()))
                     .toList();
             glucoseLogsDto.getLatestGlucoseLog().setSymptoms(names);

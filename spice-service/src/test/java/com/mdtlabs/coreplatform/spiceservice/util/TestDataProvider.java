@@ -785,6 +785,7 @@ public class TestDataProvider {
         prescription.setPatientVisitId(1l);
         prescription.setTenantId(4l);
         prescription.setSignature("signatureFile");
+        prescription.setRemainingPrescriptionDays(2);
         prescription.setId(1l);
         return prescription;
     }

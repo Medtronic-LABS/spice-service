@@ -176,11 +176,10 @@ public class BpLogServiceImpl implements BpLogService {
 						}
 		
 						Map<Long, String>  symptomMap = Constants.CULTURE_VALUES_MAP.get(cultureId).get(Constants.CULTURE_VALUE_SYMPTOMS);
-					   
-						List<String> names = patientSymptoms.stream().map(
-								symptom -> StringUtils.isNotBlank(symptom.getOtherSymptom()) ? symptom.getOtherSymptom() : symptomMap.get(symptom.getSymptomId()))
+						List<String> names = patientSymptoms.stream().filter(symptom -> !symptom.getType().equalsIgnoreCase(Constants.PREGNANCY_SYMPTOMS)).map(
+								symptom -> (StringUtils.isNotBlank(symptom.getOtherSymptom())) ? symptom.getOtherSymptom() : symptomMap.get(symptom.getSymptomId()))
 								.toList();
-							bpLogsDto.getLatestBpLog().setSymptoms(names);
+						bpLogsDto.getLatestBpLog().setSymptoms(names);
 			}
 			if (!requestData.isLatestRequired()) {
 				bplogList = bpLogs.toList();

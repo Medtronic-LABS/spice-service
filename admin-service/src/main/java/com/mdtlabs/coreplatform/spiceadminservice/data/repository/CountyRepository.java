@@ -3,6 +3,7 @@ package com.mdtlabs.coreplatform.spiceadminservice.data.repository;
 import java.util.List;
 
 import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.stereotype.Repository;
 
 import com.mdtlabs.coreplatform.common.model.entity.County;
 
@@ -14,6 +15,7 @@ import com.mdtlabs.coreplatform.common.model.entity.County;
  *
  * @author Niraimathi S created on feb 09, 2023
  */
+@Repository
 public interface CountyRepository extends JpaRepository<County, Long> {
 
 	/**
