@@ -298,7 +298,8 @@ public class ScreeningLogServiceImpl implements ScreeningLogService {
                     UserContextHolder.getUserDto().getCountry().getId(), Constants.BOOLEAN_FALSE);
         if (!Objects.isNull(existingPatientTracker)) {
             if (existingPatientTracker.getPatientStatus().equals(Constants.ENROLLED)) {
-                existingPatientTracker.setTenantId(site.getTenantId());
+//                NOTE: Patient tracker tenant_id should not be updated after the patient enrolled.
+//                existingPatientTracker.setTenantId(site.getTenantId());
                 updateBpAndGlucoseValues(existingPatientTracker, screeningLog);
                 patientTracker = existingPatientTracker;
             } else {
