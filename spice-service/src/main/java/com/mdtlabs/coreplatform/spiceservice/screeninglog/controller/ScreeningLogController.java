@@ -44,11 +44,11 @@ public class ScreeningLogController {
      */
     @TenantValidation
     @PostMapping("/create")
-    public SuccessResponse<ScreeningLog> addScreeningLog(
+    public SuccessResponse<Long> addScreeningLog(
         @Validated(ScreeningInfo.class) @RequestBody ScreeningLogDTO screeningLog) {
         Logger.logInfo("In ScreeningLogController, adding screening information");
-        screeningLogService.addScreeningLog(screeningLog);
-        return new SuccessResponse<>(SuccessCode.SCREENING_LOG_SAVE, HttpStatus.CREATED);
+        ScreeningLog screeningLogResponse = screeningLogService.addScreeningLog(screeningLog);
+        return new SuccessResponse<Long>(SuccessCode.SCREENING_LOG_SAVE, screeningLogResponse.getPatientTrackId(), HttpStatus.CREATED);
     }
 
     /**

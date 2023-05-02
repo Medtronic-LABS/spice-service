@@ -155,6 +155,7 @@ public class ScreeningLogServiceImpl implements ScreeningLogService {
         bpLog.setScreeningId(screeningLogResponse.getId());
         bpLogService.addBpLog(bpLog, Constants.BOOLEAN_FALSE);
         GlucoseLog glucoseLog = addGlucoseLog(screeningLogDto, patientTracker, screeningLogResponse);
+        screeningLogResponse.setPatientTrackId(patientTracker.getId());
         Long glucoseId = Objects.isNull(glucoseLog) ? null : glucoseLog.getId();
         Long assessmentLogId = patientAssessmentRepository.save(new PatientAssessment(bpLog.getId(), glucoseId, Constants.SCREENING,
                 screeningLogData.getTenantId(), patientTracker.getId())).getId();
