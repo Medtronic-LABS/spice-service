@@ -31,12 +31,14 @@ import com.mdtlabs.coreplatform.common.model.dto.spice.FrequencyDTO;
 import com.mdtlabs.coreplatform.common.model.dto.spice.GetRequestDTO;
 import com.mdtlabs.coreplatform.common.model.dto.spice.GlucoseLogDTO;
 import com.mdtlabs.coreplatform.common.model.dto.spice.InitialMedicalReviewDTO;
+import com.mdtlabs.coreplatform.common.model.dto.spice.InventoryDTO;
 import com.mdtlabs.coreplatform.common.model.dto.spice.LabTestResultDTO;
 import com.mdtlabs.coreplatform.common.model.dto.spice.LabTestResultRangeDTO;
 import com.mdtlabs.coreplatform.common.model.dto.spice.LifestyleDTO;
 import com.mdtlabs.coreplatform.common.model.dto.spice.MedicalReviewDTO;
 import com.mdtlabs.coreplatform.common.model.dto.spice.MedicalReviewResponseDTO;
 import com.mdtlabs.coreplatform.common.model.dto.spice.MedicalReviewStaticDataDTO;
+import com.mdtlabs.coreplatform.common.model.dto.spice.MedicationInventoryDTO;
 import com.mdtlabs.coreplatform.common.model.dto.spice.MentalHealthDTO;
 import com.mdtlabs.coreplatform.common.model.dto.spice.MetaFormDTO;
 import com.mdtlabs.coreplatform.common.model.dto.spice.NutritionLifestyleResponseDTO;
@@ -87,6 +89,8 @@ import com.mdtlabs.coreplatform.common.model.entity.User;
 import com.mdtlabs.coreplatform.common.model.entity.spice.AccountWorkflow;
 import com.mdtlabs.coreplatform.common.model.entity.spice.BpLog;
 import com.mdtlabs.coreplatform.common.model.entity.spice.BpLogDetails;
+import com.mdtlabs.coreplatform.common.model.entity.spice.Brand;
+import com.mdtlabs.coreplatform.common.model.entity.spice.Classification;
 import com.mdtlabs.coreplatform.common.model.entity.spice.ClassificationBrand;
 import com.mdtlabs.coreplatform.common.model.entity.spice.Comorbidity;
 import com.mdtlabs.coreplatform.common.model.entity.spice.Complaints;
@@ -1535,5 +1539,44 @@ public class TestDataProvider {
         userListDTO.setTenantId(4l);
         userListDTO.setDeviceInfoId(1l);
         return userListDTO;
+    }
+
+    public static InventoryDTO getInventoryDTO() throws ParseException {
+        InventoryDTO inventoryDTO = new InventoryDTO();
+        DateFormat df = new SimpleDateFormat(Constants.DATE_FORMAT_OLD_SCREENING_LOG);
+        inventoryDTO.setId(1l);
+        inventoryDTO.setDispensed_date(df.parse("2023-12-12T00:00:00.000Z"));
+        inventoryDTO.setDispensed_quantity(25l);
+        inventoryDTO.setMedication_name("lisonopril");
+        inventoryDTO.setInventory_id("e0bafb7a-ffd3-4c48-956b-90c17d568ac6");
+        inventoryDTO.setFill_prescription("628740fedccd815215fe06");
+        inventoryDTO.setProduct_number("PM05ASA003");
+        inventoryDTO.setNotes("inventory notes");
+        return inventoryDTO;
+    }
+
+    public static MedicationInventoryDTO getMedicationInventoryDTO(){
+        MedicationInventoryDTO medicationInventoryDTO = new MedicationInventoryDTO();
+        medicationInventoryDTO.setCountry("Kenya");
+        medicationInventoryDTO.setProduct_number("PM05ASA003");
+        medicationInventoryDTO.setClassification_name("Alpha blocker");
+        medicationInventoryDTO.setBrand("Generic");
+        medicationInventoryDTO.setDosage_form("Tablet");
+        medicationInventoryDTO.setName("Phenoxybenzamine");
+        return medicationInventoryDTO;
+    }
+
+    public static Classification getClassification() {
+        Classification classification = new Classification();
+        classification.setId(1L);
+        classification.setName("Alpha blocker");
+        return classification;
+    }
+
+    public static Brand getBrand() {
+        Brand brand = new Brand();
+        brand.setId(1L);
+        brand.setName("Generic");
+        return brand;
     }
 }

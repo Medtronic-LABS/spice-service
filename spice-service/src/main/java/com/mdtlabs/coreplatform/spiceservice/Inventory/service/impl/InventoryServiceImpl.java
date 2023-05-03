@@ -27,7 +27,6 @@ import com.mdtlabs.coreplatform.spiceservice.classification.repository.Classific
 import com.mdtlabs.coreplatform.spiceservice.metadata.repository.ClassificationBrandRepository;
 import com.mdtlabs.coreplatform.spiceservice.metadata.repository.CountryClassificationRepository;
 import com.mdtlabs.coreplatform.spiceservice.metadata.repository.DosageFormRepository;
-import org.json.JSONObject;
 import org.modelmapper.Conditions;
 import org.modelmapper.ModelMapper;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -181,18 +180,17 @@ public class InventoryServiceImpl implements InventoryService {
         map.add(Constants.PASSWORD, password);
         HttpEntity<LinkedMultiValueMap<String, String>> request = new HttpEntity<LinkedMultiValueMap<String, String>>(
                 map, headers);
-        ResponseEntity<String> response = restTemplate.exchange(url, HttpMethod.POST, request, String.class);
         try {
+            ResponseEntity<String> response = restTemplate.exchange(url, HttpMethod.POST, request, String.class);
             if (!Objects.isNull(response.getHeaders()) && !Objects.isNull(response.getHeaders().get(Constants.AUTHORIZATION))) {
-                JSONObject userDetails = new JSONObject(response.getBody());
-                responseMap.put(Constants.USERNAME, userDetails.getString(Constants.USERNAME));
+                responseMap.put(Constants.USERNAME, username);
                 responseMap.put(Constants.TOKEN, response.getHeaders().get(Constants.AUTHORIZATION_HEADER).get(0).replace(Constants.BEARER, Constants.EMPTY));
             }
         } catch (Exception err) {
             err.printStackTrace();
         }
         if (responseMap.isEmpty()) {
-            throw new BadRequestException(1006);
+            throw new BadRequestException(1008);
         }
         return responseMap;
     }
@@ -272,7 +270,7 @@ public class InventoryServiceImpl implements InventoryService {
         return classificationBrand;
     }
 
-    private String getHashedPassword(String password) {
+    public String getHashedPassword(String password) {
         SecretKeySpec keySpec = new SecretKeySpec(cryptoSecretKey.getBytes(), Constants.SHA_512);
         Mac mac = null;
         try {
