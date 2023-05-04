@@ -1,4 +1,4 @@
-package com.mdtlabs.coreplatform.spiceservice.Inventory.service;
+package com.mdtlabs.coreplatform.spiceservice.inventory.service;
 
 import java.security.InvalidKeyException;
 import java.security.NoSuchAlgorithmException;

@@ -474,6 +474,7 @@ public class TestDataProvider {
         medication.setCountryId(TestConstants.ONE);
         medication.setDosageFormId(TestConstants.ONE);
         medication.setMedicationName(TestConstants.MEDICATION_NAME);
+        medication.setIsQualipharmEnabled(false);
         return medication;
     }
 

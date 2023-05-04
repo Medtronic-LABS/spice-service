@@ -1,4 +1,4 @@
-package com.mdtlabs.coreplatform.spiceservice.Inventory.service.impl;
+package com.mdtlabs.coreplatform.spiceservice.inventory.service.impl;
 
 import java.security.InvalidKeyException;
 import java.security.NoSuchAlgorithmException;
@@ -52,8 +52,8 @@ import com.mdtlabs.coreplatform.common.model.dto.spice.InventoryDTO;
 import com.mdtlabs.coreplatform.common.model.dto.spice.RequestDTO;
 import com.mdtlabs.coreplatform.spiceservice.AdminApiInterface;
 import com.mdtlabs.coreplatform.spiceservice.QualipharmApiInterface;
-import com.mdtlabs.coreplatform.spiceservice.Inventory.repository.InventoryRepositary;
-import com.mdtlabs.coreplatform.spiceservice.Inventory.service.InventoryService;
+import com.mdtlabs.coreplatform.spiceservice.inventory.repository.InventoryRepositary;
+import com.mdtlabs.coreplatform.spiceservice.inventory.service.InventoryService;
 
 import javax.crypto.Mac;
 import javax.crypto.spec.SecretKeySpec;
@@ -61,8 +61,8 @@ import javax.crypto.spec.SecretKeySpec;
 import static org.hibernate.internal.util.StringHelper.isBlank;
 
 /**
- * This class implements the Inventory interface and contains actual
- * business logic to perform operations on Inventory entity.
+ * This class implements the inventory interface and contains actual
+ * business logic to perform operations on inventory entity.
  */
 @Service
 public class InventoryServiceImpl implements InventoryService {

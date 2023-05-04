@@ -1,4 +1,4 @@
-package com.mdtlabs.coreplatform.spiceservice.Inventory.repository;
+package com.mdtlabs.coreplatform.spiceservice.inventory.repository;
 
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.stereotype.Repository;

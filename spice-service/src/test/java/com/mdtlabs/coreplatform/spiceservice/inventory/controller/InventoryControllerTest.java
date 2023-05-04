@@ -4,8 +4,7 @@ import com.mdtlabs.coreplatform.common.Constants;
 import com.mdtlabs.coreplatform.common.model.dto.spice.InventoryDTO;
 import com.mdtlabs.coreplatform.common.model.dto.spice.MedicationInventoryDTO;
 import com.mdtlabs.coreplatform.common.model.dto.spice.RequestDTO;
-import com.mdtlabs.coreplatform.spiceservice.Inventory.controller.InventoryController;
-import com.mdtlabs.coreplatform.spiceservice.Inventory.service.InventoryService;
+import com.mdtlabs.coreplatform.spiceservice.inventory.service.InventoryService;
 import com.mdtlabs.coreplatform.spiceservice.message.SuccessResponse;
 import com.mdtlabs.coreplatform.spiceservice.util.TestConstants;
 import com.mdtlabs.coreplatform.spiceservice.util.TestDataProvider;
@@ -76,7 +75,7 @@ public class InventoryControllerTest {
         //when
         when(inventoryService.loginSpice(requestDTO)).thenReturn(responseMap);
         //then
-        inventoryResponse = inventoryService.loginSpice(requestDTO);
+        inventoryResponse = inventoryController.loginSpice(requestDTO);
         Assertions.assertEquals(inventoryResponse.get(Constants.USERNAME), TestConstants.USER_NAME);
         Assertions.assertEquals(inventoryResponse.get(Constants.TOKEN), TestConstants.TOKEN);
     }

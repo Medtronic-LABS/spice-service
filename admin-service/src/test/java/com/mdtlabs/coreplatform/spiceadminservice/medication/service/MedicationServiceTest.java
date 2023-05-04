@@ -1,10 +1,12 @@
 package com.mdtlabs.coreplatform.spiceadminservice.medication.service;
 
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
+import java.util.UUID;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
@@ -13,10 +15,13 @@ import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.Mockito.doNothing;
+import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.mockStatic;
 import static org.mockito.Mockito.when;
 
-import io.jsonwebtoken.lang.Collections;
+import com.mdtlabs.coreplatform.spiceadminservice.QualipharmApiInterface;
+import feign.FeignException;
+import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.InjectMocks;
@@ -47,6 +52,9 @@ import com.mdtlabs.coreplatform.spiceadminservice.medication.repository.Medicati
 import com.mdtlabs.coreplatform.spiceadminservice.medication.service.impl.MedicationServiceImpl;
 import com.mdtlabs.coreplatform.spiceadminservice.util.TestConstants;
 import com.mdtlabs.coreplatform.spiceadminservice.util.TestDataProvider;
+import org.springframework.data.redis.core.RedisTemplate;
+import org.springframework.data.redis.core.ValueOperations;
+import org.springframework.test.util.ReflectionTestUtils;
 
 /**
  * <p>
@@ -64,25 +72,185 @@ class MedicationServiceTest {
 
     @Mock
     MedicationRepository medicationRepository;
+    @Mock
+    private QualipharmApiInterface qualipharmApiInterface;
+    @Mock
+    private RedisTemplate<String, String> redisTemplate;
+    @Mock
+    private ValueOperations valueOperations;
+
+    private UUID uuid;
 
     @Mock
     ModelMapper modelMapper;
 
     @Test
-    void testAddMedication() {
+    void addDuplicateMedication() {
+        //given
+        List<Medication> medications = TestDataProvider.getMedications();
+        medications.add(TestDataProvider.getMedication());
+        //then
+        Assertions.assertThrows(DataNotAcceptableException.class,
+                () -> medicationService.addMedication(medications));
+    }
+
+    @Test
+    void addMedication() {
         //given
         List<Medication> medications = TestDataProvider.getMedications();
         Set<Medication> medicationSet = new HashSet<>(medications);
-
         //when
         when(medicationRepository.saveAll(medicationSet)).thenReturn(medications);
-
         //then
         List<Medication> actualMedications = medicationService.addMedication(medications);
         assertNotNull(actualMedications);
         assertFalse(actualMedications.isEmpty());
         assertEquals(medications.size(), actualMedications.size());
         assertEquals(medications.get(0), actualMedications.get(0));
+    }
+
+    @Test
+    void addMedicationWithQualipharmEnabled() throws Exception {
+        //given
+        List<Medication> medications = TestDataProvider.getMedications();
+        medications.get(0).setIsQualipharmEnabled(Constants.BOOLEAN_TRUE);
+        medications.stream().forEach(medication -> {
+            medication.setIsQualipharmEnabled(Constants.BOOLEAN_TRUE);
+            medication.setProductNumber(TestConstants.UUID);
+        });
+        Set<Medication> medicationSet = new HashSet<>(medications);
+        //when
+        uuid = mock(UUID.class);
+        MockedStatic<UUID> uuidStatic = mockStatic(UUID.class);
+        when(UUID.randomUUID()).thenReturn(uuid);
+        when(uuid.toString()).thenReturn(TestConstants.UUID);
+        when(redisTemplate.opsForValue()).thenReturn(valueOperations);
+        when(valueOperations.get(Constants.QUALIPHARM_ACCESS_TOKEN)).thenReturn(null);
+        ReflectionTestUtils.setField(medicationService, TestConstants.QUALIPHARM_USER_NAME_KEY, TestConstants.QUALIPHARM_USER_NAME);
+        ReflectionTestUtils.setField(medicationService, TestConstants.QUALIPHARM_PASSWORD_KEY, TestConstants.QUALIPHARM_PLAIN_PASSWORD);
+        Map<String, String> requestMap = new HashMap<String, String>();
+        Map<String, Object> qualipharmResponse = Map.of(Constants.TOKEN, TestConstants.TOKEN);
+        requestMap.put(Constants.USERNAME, TestConstants.QUALIPHARM_USER_NAME);
+        requestMap.put(Constants.PASSWORD, TestConstants.QUALIPHARM_PLAIN_PASSWORD);
+        when(qualipharmApiInterface.loginQualipharm(requestMap)).thenReturn(qualipharmResponse);
+        Map<String, String> productRequestMap = new HashMap<String, String>();
+        productRequestMap.put(Constants.PRODUCT_NAME, medications.get(0).getMedicationName());
+        productRequestMap.put(Constants.PRODUCT_NUMBER, medications.get(0).getProductNumber());
+        productRequestMap.put(Constants.BRAND_NAME, medications.get(0).getBrandName());
+        productRequestMap.put(Constants.DOSAGE_FORM, medications.get(0).getDosageFormName());
+        productRequestMap.put(Constants.CLASSIFICATION, medications.get(0).getClassificationName());
+        when(qualipharmApiInterface.createProduct(Constants.BEARER + TestConstants.TOKEN, productRequestMap)).thenReturn(null);
+        when(medicationRepository.saveAll(medicationSet)).thenReturn(medications);
+        //then
+        List<Medication> actualMedications = medicationService.addMedication(medications);
+        assertNotNull(actualMedications);
+        assertFalse(actualMedications.isEmpty());
+        assertEquals(medications.size(), actualMedications.size());
+        assertEquals(medications.get(0), actualMedications.get(0));
+        uuidStatic.close();
+    }
+
+    @Test
+    void addMedicationWithAccessTokenCached() throws Exception {
+        //given
+        List<Medication> medications = TestDataProvider.getMedications();
+        medications.get(0).setIsQualipharmEnabled(Constants.BOOLEAN_TRUE);
+        medications.stream().forEach(medication -> {
+            medication.setIsQualipharmEnabled(Constants.BOOLEAN_TRUE);
+            medication.setProductNumber(TestConstants.UUID);
+        });
+        Set<Medication> medicationSet = new HashSet<>(medications);
+        //when
+        uuid = mock(UUID.class);
+        MockedStatic<UUID> uuidStatic = mockStatic(UUID.class);
+        when(UUID.randomUUID()).thenReturn(uuid);
+        when(uuid.toString()).thenReturn(TestConstants.UUID);
+        when(redisTemplate.opsForValue()).thenReturn(valueOperations);
+        when(valueOperations.get(Constants.QUALIPHARM_ACCESS_TOKEN)).thenReturn(TestConstants.TOKEN);
+        Map<String, String> productRequestMap = new HashMap<String, String>();
+        productRequestMap.put(Constants.PRODUCT_NAME, medications.get(0).getMedicationName());
+        productRequestMap.put(Constants.PRODUCT_NUMBER, medications.get(0).getProductNumber());
+        productRequestMap.put(Constants.BRAND_NAME, medications.get(0).getBrandName());
+        productRequestMap.put(Constants.DOSAGE_FORM, medications.get(0).getDosageFormName());
+        productRequestMap.put(Constants.CLASSIFICATION, medications.get(0).getClassificationName());
+        when(qualipharmApiInterface.createProduct(Constants.BEARER + TestConstants.TOKEN, productRequestMap)).thenReturn(null);
+        when(medicationRepository.saveAll(medicationSet)).thenReturn(medications);
+        //then
+        List<Medication> actualMedications = medicationService.addMedication(medications);
+        assertNotNull(actualMedications);
+        assertFalse(actualMedications.isEmpty());
+        assertEquals(medications.size(), actualMedications.size());
+        assertEquals(medications.get(0), actualMedications.get(0));
+        uuidStatic.close();
+    }
+
+    @Test
+    void TestExceptionInQualipharmLogin() throws Exception {
+        //given
+        List<Medication> medications = TestDataProvider.getMedications();
+        medications.get(0).setIsQualipharmEnabled(Constants.BOOLEAN_TRUE);
+        medications.stream().forEach(medication -> {
+            medication.setIsQualipharmEnabled(Constants.BOOLEAN_TRUE);
+            medication.setProductNumber(TestConstants.UUID);
+        });
+        //when
+        uuid = mock(UUID.class);
+        MockedStatic<UUID> uuidStatic = mockStatic(UUID.class);
+        when(UUID.randomUUID()).thenReturn(uuid);
+        when(uuid.toString()).thenReturn(TestConstants.UUID);
+        when(redisTemplate.opsForValue()).thenReturn(valueOperations);
+        when(valueOperations.get(Constants.QUALIPHARM_ACCESS_TOKEN)).thenReturn(null);
+        ReflectionTestUtils.setField(medicationService, TestConstants.QUALIPHARM_USER_NAME_KEY, TestConstants.QUALIPHARM_USER_NAME);
+        ReflectionTestUtils.setField(medicationService, TestConstants.QUALIPHARM_PASSWORD_KEY, TestConstants.QUALIPHARM_PLAIN_PASSWORD);
+        Map<String, String> requestMap = new HashMap<String, String>();
+        requestMap.put(Constants.USERNAME, TestConstants.QUALIPHARM_USER_NAME);
+        requestMap.put(Constants.PASSWORD, TestConstants.QUALIPHARM_PLAIN_PASSWORD);
+        when(qualipharmApiInterface.loginQualipharm(requestMap)).thenThrow(FeignException.class);
+        //then
+        Assertions.assertThrows(Exception.class,
+                () -> medicationService.addMedication(medications));
+        uuidStatic.close();
+    }
+
+    @Test
+    void TestExceptionInQualipharmCreateProduct() throws Exception {
+        //given
+        List<Medication> medications = TestDataProvider.getMedications();
+        medications.get(0).setIsQualipharmEnabled(Constants.BOOLEAN_TRUE);
+        medications.stream().forEach(medication -> {
+            medication.setIsQualipharmEnabled(Constants.BOOLEAN_TRUE);
+            medication.setProductNumber(TestConstants.UUID);
+        });
+        Set<Medication> medicationSet = new HashSet<>(medications);
+        //when
+        uuid = mock(UUID.class);
+        MockedStatic<UUID> uuidStatic = mockStatic(UUID.class);
+        when(UUID.randomUUID()).thenReturn(uuid);
+        when(uuid.toString()).thenReturn(TestConstants.UUID);
+        when(redisTemplate.opsForValue()).thenReturn(valueOperations);
+        when(valueOperations.get(Constants.QUALIPHARM_ACCESS_TOKEN)).thenReturn(null);
+        ReflectionTestUtils.setField(medicationService, TestConstants.QUALIPHARM_USER_NAME_KEY, TestConstants.QUALIPHARM_USER_NAME);
+        ReflectionTestUtils.setField(medicationService, TestConstants.QUALIPHARM_PASSWORD_KEY, TestConstants.QUALIPHARM_PLAIN_PASSWORD);
+        Map<String, String> requestMap = new HashMap<String, String>();
+        Map<String, Object> qualipharmResponse = Map.of(Constants.TOKEN, TestConstants.TOKEN);
+        requestMap.put(Constants.USERNAME, TestConstants.QUALIPHARM_USER_NAME);
+        requestMap.put(Constants.PASSWORD, TestConstants.QUALIPHARM_PLAIN_PASSWORD);
+        when(qualipharmApiInterface.loginQualipharm(requestMap)).thenReturn(qualipharmResponse);
+        Map<String, String> productRequestMap = new HashMap<String, String>();
+        productRequestMap.put(Constants.PRODUCT_NAME, medications.get(0).getMedicationName());
+        productRequestMap.put(Constants.PRODUCT_NUMBER, medications.get(0).getProductNumber());
+        productRequestMap.put(Constants.BRAND_NAME, medications.get(0).getBrandName());
+        productRequestMap.put(Constants.DOSAGE_FORM, medications.get(0).getDosageFormName());
+        productRequestMap.put(Constants.CLASSIFICATION, medications.get(0).getClassificationName());
+        when(qualipharmApiInterface.createProduct(Constants.BEARER + TestConstants.TOKEN, productRequestMap)).thenThrow(FeignException.class);
+        when(medicationRepository.saveAll(medicationSet)).thenReturn(medications);
+        //then
+        List<Medication> actualMedications = medicationService.addMedication(medications);
+        assertNotNull(actualMedications);
+        assertFalse(actualMedications.isEmpty());
+        assertEquals(medications.size(), actualMedications.size());
+        assertEquals(medications.get(0), actualMedications.get(0));
+        uuidStatic.close();
     }
 
     @Test

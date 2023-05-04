@@ -51,4 +51,10 @@ public class TestConstants {
     public static final Long FIVE = 5L;
 
     public static final int TEN = 10;
+    public  static final String QUALIPHARM_USER_NAME_KEY = "qualipharmUsername";
+    public  static final String QUALIPHARM_PASSWORD_KEY = "qualipharmPassword";
+    public static final String QUALIPHARM_USER_NAME = "user@spice.mdt";
+    public static final String QUALIPHARM_PLAIN_PASSWORD = "Test123";
+    public static final String TOKEN = "REMOVED";
+    public static final String UUID = "adff-dffg-kkkk-erfc";
 }

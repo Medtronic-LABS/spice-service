@@ -1,4 +1,4 @@
-package com.mdtlabs.coreplatform.spiceservice.Inventory.controller;
+package com.mdtlabs.coreplatform.spiceservice.inventory.controller;
 
 import java.security.InvalidKeyException;
 import java.security.NoSuchAlgorithmException;
@@ -20,7 +20,7 @@ import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RestController;
 import org.springframework.web.bind.annotation.RequestBody;
 
-import com.mdtlabs.coreplatform.spiceservice.Inventory.service.InventoryService;
+import com.mdtlabs.coreplatform.spiceservice.inventory.service.InventoryService;
 
 /**
  * This class is a controller class to perform operation on Inventory entity.
