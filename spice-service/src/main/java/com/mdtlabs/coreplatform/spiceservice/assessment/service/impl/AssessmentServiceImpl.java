@@ -456,6 +456,15 @@ public class AssessmentServiceImpl implements AssessmentService {
         if (!Objects.isNull(assessmentDTO.getUnitMeasurement())) {
             bpLog.setUnitMeasurement(assessmentDTO.getUnitMeasurement());
         }
+        if(!Objects.isNull(assessmentDTO.getAssessmentLocation()) && !assessmentDTO.getAssessmentLocation().isEmpty()){
+        	if (assessmentDTO.getAssessmentLocation().containsKey(Constants.ASSESSMENT_CATEGORY)) {
+                bpLog.setAssessmentCategory(assessmentDTO.getAssessmentLocation().get(Constants.ASSESSMENT_CATEGORY));
+            }
+        	if (assessmentDTO.getAssessmentLocation().containsKey(Constants.ASSESSMENT_TYPE)) {
+                bpLog.setAssessmentType(assessmentDTO.getAssessmentLocation().get(Constants.ASSESSMENT_TYPE));
+            }
+        }
+        
         bpLog.setTenantId(assessmentDTO.getTenantId());
         return bpLog;
     }

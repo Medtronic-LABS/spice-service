@@ -194,6 +194,22 @@ public class ScreeningLogServiceImpl implements ScreeningLogService {
             glucoseLog.setScreeningId(screeningLogResponse.getId());
             glucoseLogService.addGlucoseLog(glucoseLog, Constants.BOOLEAN_FALSE);
         }
+        Long glucoseLogId = Objects.isNull(glucoseLog) ? null : glucoseLog.getId();
+        if(!Objects.isNull(screeningLogDto.getGlucoseLog()) && !Objects.isNull(screeningLogDto.getGlucoseLog().getDiabetes())){
+            List<Map<String, String>> symptomsMap = screeningLogDto.getGlucoseLog().getDiabetes();
+            List<PatientSymptom> patientSymptoms = new ArrayList<>();
+        	for(Map<String, String> symptomMap: symptomsMap) {
+        		PatientSymptom patientSymptom = new PatientSymptom();
+        		patientSymptom.setSymptomId(Long.parseLong(symptomMap.get(Constants.ID)));
+        		patientSymptom.setType(Constants.DIABETES);
+        		patientSymptom.setName(symptomMap.get(Constants.NAME));
+        		patientSymptom.setGlucoseLogId(glucoseLogId);
+        		patientSymptom.setPatientTrackId(patientTracker.getId());
+        		patientSymptoms.add(patientSymptom);
+        	}
+        	patientSymptomService.addPatientSymptoms(patientSymptoms);
+        }
+        
         return glucoseLog;
     }
 
