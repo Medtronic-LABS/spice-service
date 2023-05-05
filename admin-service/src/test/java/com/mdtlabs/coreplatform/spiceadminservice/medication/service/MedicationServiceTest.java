@@ -487,4 +487,30 @@ class MedicationServiceTest {
         assertThrows(DataNotAcceptableException.class, () -> medicationService.updateMedication(medicationValidation));
         assertThrows(DataNotAcceptableException.class, () -> medicationService.addMedication(medications));
     }
+
+    @Test
+    void getMedicationByNameWithoutName() {
+        //given
+        RequestDTO requestDTO = new RequestDTO();
+        requestDTO.setName(TestConstants.MEDICATION_NAME);
+        //when
+        when(medicationRepository.findByMedicationNameAndIsDeletedFalse(TestConstants.MEDICATION_NAME)).thenReturn(null);
+        //then
+        Assertions.assertThrows(DataNotFoundException.class,
+                () -> medicationService.getMedicationByName(requestDTO));
+    }
+
+    @Test
+    void getMedicationByName() {
+        //given
+        RequestDTO requestDTO = new RequestDTO();
+        requestDTO.setName(TestConstants.MEDICATION_NAME);
+        Medication medication = TestDataProvider.getMedication();
+        //when
+        when(medicationRepository.findByMedicationNameAndIsDeletedFalse(TestConstants.MEDICATION_NAME)).thenReturn(medication);
+        //then
+        Medication actualMedication = medicationService.getMedicationByName(requestDTO);
+        assertNotNull(actualMedication);
+        assertEquals(medication, actualMedication);
+    }
 }

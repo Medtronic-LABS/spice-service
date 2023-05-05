@@ -783,6 +783,8 @@ public class TestDataProvider {
     public static Prescription getPrescription() {
         Prescription prescription = new Prescription();
         prescription.setMedicationId(new Medication(1L));
+        prescription.setMedicationName(TestConstants.MEDICATION_NAME);
+        prescription.setDosageFrequencyName(TestConstants.DOSAGE_FREQUENCY_NAME);
         prescription.setDosageFrequencyId(1l);
         prescription.setDosageUnitId(1l);
         prescription.setPatientTrackId(1l);
@@ -1578,5 +1580,17 @@ public class TestDataProvider {
         brand.setId(1L);
         brand.setName("Generic");
         return brand;
+    }
+
+    public static Medication getMedication() {
+        Medication medication = new Medication();
+        medication.setClassificationId(TestConstants.ONE);
+        medication.setTenantId(TestConstants.ONE);
+        medication.setBrandId(TestConstants.ONE);
+        medication.setCountryId(TestConstants.ONE);
+        medication.setDosageFormId(TestConstants.ONE);
+        medication.setMedicationName(TestConstants.MEDICATION_NAME);
+        medication.setIsQualipharmEnabled(false);
+        return medication;
     }
 }

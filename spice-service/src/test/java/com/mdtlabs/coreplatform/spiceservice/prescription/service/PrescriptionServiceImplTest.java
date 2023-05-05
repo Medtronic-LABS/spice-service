@@ -1,6 +1,7 @@
 package com.mdtlabs.coreplatform.spiceservice.prescription.service;
 
 import com.mdtlabs.coreplatform.common.Constants;
+import com.mdtlabs.coreplatform.common.contexts.UserSelectedTenantContextHolder;
 import com.mdtlabs.coreplatform.common.exception.BadRequestException;
 import com.mdtlabs.coreplatform.common.exception.DataNotAcceptableException;
 import com.mdtlabs.coreplatform.common.model.dto.spice.FillPrescriptionRequestDTO;
@@ -8,12 +9,19 @@ import com.mdtlabs.coreplatform.common.model.dto.spice.FillPrescriptionResponseD
 import com.mdtlabs.coreplatform.common.model.dto.spice.PrescriptionDTO;
 import com.mdtlabs.coreplatform.common.model.dto.spice.PrescriptionHistoryResponse;
 import com.mdtlabs.coreplatform.common.model.dto.spice.PrescriptionRequestDTO;
+import com.mdtlabs.coreplatform.common.model.dto.spice.QualipharmPrescriptionResponseDTO;
 import com.mdtlabs.coreplatform.common.model.dto.spice.RequestDTO;
 import com.mdtlabs.coreplatform.common.model.dto.spice.SearchRequestDTO;
+import com.mdtlabs.coreplatform.common.model.entity.Site;
+import com.mdtlabs.coreplatform.common.model.entity.spice.Medication;
+import com.mdtlabs.coreplatform.common.model.entity.spice.PatientTracker;
 import com.mdtlabs.coreplatform.common.model.entity.spice.PatientVisit;
 import com.mdtlabs.coreplatform.common.model.entity.spice.Prescription;
 import com.mdtlabs.coreplatform.common.model.entity.spice.PrescriptionHistory;
+import com.mdtlabs.coreplatform.common.util.CommonUtil;
 import com.mdtlabs.coreplatform.common.util.DateUtil;
+import com.mdtlabs.coreplatform.spiceservice.AdminApiInterface;
+import com.mdtlabs.coreplatform.spiceservice.QualipharmApiInterface;
 import com.mdtlabs.coreplatform.spiceservice.common.mapper.PrescriptionMapper;
 import com.mdtlabs.coreplatform.spiceservice.patienttracker.service.PatientTrackerService;
 import com.mdtlabs.coreplatform.spiceservice.patienttreatmentplan.service.PatientTreatmentPlanService;
@@ -21,7 +29,9 @@ import com.mdtlabs.coreplatform.spiceservice.patientvisit.service.PatientVisitSe
 import com.mdtlabs.coreplatform.spiceservice.prescription.repository.PrescriptionHistoryRepository;
 import com.mdtlabs.coreplatform.spiceservice.prescription.repository.PrescriptionRepository;
 import com.mdtlabs.coreplatform.spiceservice.prescription.service.impl.PrescriptionServiceImpl;
+import com.mdtlabs.coreplatform.spiceservice.util.TestConstants;
 import com.mdtlabs.coreplatform.spiceservice.util.TestDataProvider;
+import feign.FeignException;
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
@@ -39,10 +49,17 @@ import org.mockito.quality.Strictness;
 import org.modelmapper.ModelMapper;
 import org.modelmapper.TypeToken;
 import org.modelmapper.internal.InheritingConfiguration;
+import org.springframework.data.redis.core.RedisTemplate;
+import org.springframework.data.redis.core.ValueOperations;
+import org.springframework.http.HttpStatus;
+import org.springframework.http.ResponseEntity;
+import org.springframework.test.util.ReflectionTestUtils;
 
 import java.util.ArrayList;
 import java.util.Date;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.Optional;
 import java.util.stream.Stream;
 
@@ -81,11 +98,20 @@ public class PrescriptionServiceImplTest {
     private PatientTreatmentPlanService patientTreatmentPlanService;
     @Mock
     private ModelMapper mapper;
-
+    @Mock
+    private AdminApiInterface adminApiInterface;
+    @Mock
+    private QualipharmApiInterface qualipharmApiInterface;
+    @Mock
+    private RedisTemplate<String, String> redisTemplate;
+    @Mock
+    private ValueOperations valueOperations;
     private Prescription prescription;
     private PrescriptionRequestDTO prescriptionRequestDTO;
     private List<Prescription> prescriptions = new ArrayList<>();
     private List<PrescriptionHistory> prescriptionHistories = new ArrayList<>();
+    private static MockedStatic<CommonUtil> commonUtil;
+    private static MockedStatic<UserSelectedTenantContextHolder> userSelectedTenantContextHolder;
 
     @Test
     @DisplayName("createOrUpdatePrescription Test")
@@ -284,25 +310,38 @@ public class PrescriptionServiceImplTest {
     }
 
     @Test
-    @DisplayName("UpdateFillPrescriptionWithNonNull Test")
-    void updateFillPrescriptionWithNonNull() {
+    @DisplayName("updateFillPrescription Test")
+    void updateFillPrescription() {
         //given
         prescription = TestDataProvider.getPrescription();
         prescription.setRemainingPrescriptionDays(5);
         prescription.setPrescriptionFilledDays(5);
+        PrescriptionDTO prescriptionDTO = TestDataProvider.getPrescriptionDTO();
+        prescriptionDTO.setRemainingPrescriptionDays(5);
+        prescriptionDTO.setPrescriptionFilledDays(5);
+        long tenantId = TestConstants.ONE;
+        String token = TestConstants.TOKEN;
+        PatientTracker patientTracker = TestDataProvider.getPatientTracker();
+        Site site = TestDataProvider.getSite();
         FillPrescriptionRequestDTO fillPrescriptionRequestDTO = TestDataProvider.getPrescriptionResponseDTO();
         PrescriptionHistory prescriptionHistories = TestDataProvider.getPrescriptionHistory();
         prescriptions = List.of(prescription);
-        PrescriptionDTO prescriptionDTO = mapper.map(prescription, PrescriptionDTO.class);
         List<PrescriptionDTO> prescriptionDTOS = List.of(prescriptionDTO);
         List<Long> prescriptIds = List.of(fillPrescriptionRequestDTO.getId());
         fillPrescriptionRequestDTO.setPrescriptions(prescriptionDTOS);
 
         //when
+        commonUtil = mockStatic(CommonUtil.class);
+        commonUtil.when(CommonUtil::getAuthToken).thenReturn(token);
+        userSelectedTenantContextHolder = mockStatic(UserSelectedTenantContextHolder.class);
+        userSelectedTenantContextHolder.when(UserSelectedTenantContextHolder::get).thenReturn(tenantId);
+        when(mapper.getConfiguration()).thenReturn(new InheritingConfiguration());
+        when(mapper.map(prescription, PrescriptionDTO.class)).thenReturn(prescriptionDTO);
         when(prescriptionRepository.getActivePrescriptions(prescriptIds, Constants.BOOLEAN_FALSE))
                 .thenReturn(prescriptions);
+        when(patientTrackerService.getPatientTrackerById(fillPrescriptionRequestDTO.getPatientTrackId())).thenReturn(patientTracker);
+        when(adminApiInterface.getSiteById(token, tenantId, patientTracker.getSiteId())).thenReturn(new ResponseEntity<Site>(site, null, HttpStatus.OK));
         when(prescriptionRepository.saveAll(prescriptions)).thenReturn(prescriptions);
-        when(mapper.getConfiguration()).thenReturn(new InheritingConfiguration());
         when(prescriptionMapper.setPrescription(prescription, prescriptionDTO, fillPrescriptionRequestDTO))
                 .thenReturn(prescription);
         when(mapper.map(List.of(prescription), new TypeToken<List<PrescriptionHistory>>() {
@@ -314,30 +353,45 @@ public class PrescriptionServiceImplTest {
                 .getPatientTrackId(), Constants.BOOLEAN_FALSE, null, null);
 
         //then
-        prescriptionService.updateFillPrescription(fillPrescriptionRequestDTO);
-        Assertions.assertNotNull(prescription);
+        List<QualipharmPrescriptionResponseDTO> prescriptionResponse = prescriptionService.updateFillPrescription(fillPrescriptionRequestDTO);
+        Assertions.assertTrue(prescriptionResponse.isEmpty());
+        commonUtil.close();
+        userSelectedTenantContextHolder.close();
     }
 
     @Test
-    @DisplayName("NonNullWithNullList Test")
-    void testNonNullWithoutNullDate() {
+    @DisplayName("updateFillPrescription with incorrect prescribed days Test")
+    void updateFillPrescriptionWithIncorrectPrescribedDays() {
         //given
         prescription = TestDataProvider.getPrescription();
         prescription.setRemainingPrescriptionDays(5);
+        prescription.setPrescriptionFilledDays(11);
+        PrescriptionDTO prescriptionDTO = TestDataProvider.getPrescriptionDTO();
+        prescriptionDTO.setRemainingPrescriptionDays(5);
+        prescriptionDTO.setPrescriptionFilledDays(11);
+        long tenantId = TestConstants.ONE;
+        String token = TestConstants.TOKEN;
+        PatientTracker patientTracker = TestDataProvider.getPatientTracker();
+        Site site = TestDataProvider.getSite();
         FillPrescriptionRequestDTO fillPrescriptionRequestDTO = TestDataProvider.getPrescriptionResponseDTO();
         PrescriptionHistory prescriptionHistories = TestDataProvider.getPrescriptionHistory();
-        prescription.setPrescriptionFilledDays(11);
         prescriptions = List.of(prescription);
-        PrescriptionDTO prescriptionDTO = mapper.map(prescription, PrescriptionDTO.class);
         List<PrescriptionDTO> prescriptionDTOS = List.of(prescriptionDTO);
         List<Long> prescriptIds = List.of(fillPrescriptionRequestDTO.getId());
         fillPrescriptionRequestDTO.setPrescriptions(prescriptionDTOS);
 
         //when
+        commonUtil = mockStatic(CommonUtil.class);
+        commonUtil.when(CommonUtil::getAuthToken).thenReturn(token);
+        userSelectedTenantContextHolder = mockStatic(UserSelectedTenantContextHolder.class);
+        userSelectedTenantContextHolder.when(UserSelectedTenantContextHolder::get).thenReturn(tenantId);
+        when(mapper.getConfiguration()).thenReturn(new InheritingConfiguration());
+        when(mapper.map(prescription, PrescriptionDTO.class)).thenReturn(prescriptionDTO);
         when(prescriptionRepository.getActivePrescriptions(prescriptIds, Constants.BOOLEAN_FALSE))
                 .thenReturn(prescriptions);
+        when(patientTrackerService.getPatientTrackerById(fillPrescriptionRequestDTO.getPatientTrackId())).thenReturn(patientTracker);
+        when(adminApiInterface.getSiteById(token, tenantId, patientTracker.getSiteId())).thenReturn(new ResponseEntity<Site>(site, null, HttpStatus.OK));
         when(prescriptionRepository.saveAll(prescriptions)).thenReturn(prescriptions);
-        when(mapper.getConfiguration()).thenReturn(new InheritingConfiguration());
         when(prescriptionMapper.setPrescription(prescription, prescriptionDTO, fillPrescriptionRequestDTO))
                 .thenReturn(prescription);
         when(mapper.map(List.of(prescription), new TypeToken<List<PrescriptionHistory>>() {
@@ -351,44 +405,312 @@ public class PrescriptionServiceImplTest {
         //then
         Assertions.assertThrows(DataNotAcceptableException.class,
                 () -> prescriptionService.updateFillPrescription(fillPrescriptionRequestDTO));
+        commonUtil.close();
+        userSelectedTenantContextHolder.close();
     }
 
     @Test
-    @DisplayName("UpdateFillPrescriptionWithNonNull Test")
-    void updateFillPrescriptionWithNonNullEmpty() {
+    @DisplayName("updateFillPrescription with Qualipharm enabled Test")
+    void updateFillPrescriptionWithQualipharmEnabled() throws Exception {
         //given
         prescription = TestDataProvider.getPrescription();
         prescription.setRemainingPrescriptionDays(5);
         prescription.setPrescriptionFilledDays(5);
+        PrescriptionDTO prescriptionDTO = TestDataProvider.getPrescriptionDTO();
+        prescriptionDTO.setRemainingPrescriptionDays(5);
+        prescriptionDTO.setPrescriptionFilledDays(5);
+        RequestDTO medicationRequest = new RequestDTO();
+        medicationRequest.setName(Constants.QUALIPHARM_OTHER);
+        long tenantId = TestConstants.ONE;
+        String token = TestConstants.TOKEN;
+        PatientTracker patientTracker = TestDataProvider.getPatientTracker();
+        Medication medication = TestDataProvider.getMedication();
+        medication.setMedicationName(Constants.QUALIPHARM_OTHER);
+        Site site = TestDataProvider.getSite();
+        site.setIsQualipharmEnabledSite(Constants.BOOLEAN_TRUE);
+        site.setMflCode(TestConstants.MFL_CODE);
         FillPrescriptionRequestDTO fillPrescriptionRequestDTO = TestDataProvider.getPrescriptionResponseDTO();
         PrescriptionHistory prescriptionHistories = TestDataProvider.getPrescriptionHistory();
         prescriptions = List.of(prescription);
-        PrescriptionDTO prescriptionDTO = mapper.map(prescription, PrescriptionDTO.class);
         List<PrescriptionDTO> prescriptionDTOS = List.of(prescriptionDTO);
         List<Long> prescriptIds = List.of(fillPrescriptionRequestDTO.getId());
         fillPrescriptionRequestDTO.setPrescriptions(prescriptionDTOS);
-
+        ReflectionTestUtils.setField(prescriptionService, TestConstants.QUALIPHARM_USER_NAME_KEY, TestConstants.QUALIPHARM_USER_NAME);
+        ReflectionTestUtils.setField(prescriptionService, TestConstants.QUALIPHARM_PASSWORD_KEY, TestConstants.QUALIPHARM_PLAIN_PASSWORD);
+        Map<String, String> requestMap = new HashMap<String, String>();
+        Map<String, Object> qualipharmResponse = Map.of(Constants.TOKEN, TestConstants.TOKEN);
+        List<Map<String, Object>> productResponse = List.of(Map.of(Constants.AVAILABLE_STOCK, "100"));
+        requestMap.put(Constants.USERNAME, TestConstants.QUALIPHARM_USER_NAME);
+        requestMap.put(Constants.PASSWORD, TestConstants.QUALIPHARM_PLAIN_PASSWORD);
         //when
+        commonUtil = mockStatic(CommonUtil.class);
+        commonUtil.when(CommonUtil::getAuthToken).thenReturn(token);
+        userSelectedTenantContextHolder = mockStatic(UserSelectedTenantContextHolder.class);
+        userSelectedTenantContextHolder.when(UserSelectedTenantContextHolder::get).thenReturn(tenantId);
+        when(mapper.getConfiguration()).thenReturn(new InheritingConfiguration());
+        when(mapper.map(prescription, PrescriptionDTO.class)).thenReturn(prescriptionDTO);
         when(prescriptionRepository.getActivePrescriptions(prescriptIds, Constants.BOOLEAN_FALSE))
                 .thenReturn(prescriptions);
+        when(patientTrackerService.getPatientTrackerById(fillPrescriptionRequestDTO.getPatientTrackId())).thenReturn(patientTracker);
+        when(adminApiInterface.getSiteById(token, tenantId, patientTracker.getSiteId())).thenReturn(new ResponseEntity<Site>(site, null, HttpStatus.OK));
+        when(adminApiInterface.getMedicationByName(token, tenantId, medicationRequest)).thenReturn(new ResponseEntity<Medication>(medication, null, HttpStatus.OK));
+        when(redisTemplate.opsForValue()).thenReturn(valueOperations);
+        when(valueOperations.get(Constants.QUALIPHARM_ACCESS_TOKEN)).thenReturn(null);
+        when(qualipharmApiInterface.loginQualipharm(requestMap)).thenReturn(qualipharmResponse);
+        when(qualipharmApiInterface.getProduct(Constants.BEARER + TestConstants.TOKEN, prescription.getProductNumber())).thenReturn(productResponse);
         when(prescriptionRepository.saveAll(prescriptions)).thenReturn(prescriptions);
-        when(mapper.getConfiguration()).thenReturn(new InheritingConfiguration());
         when(prescriptionMapper.setPrescription(prescription, prescriptionDTO, fillPrescriptionRequestDTO))
                 .thenReturn(prescription);
         when(mapper.map(List.of(prescription), new TypeToken<List<PrescriptionHistory>>() {
         }.getType())).thenReturn(List.of(prescriptionHistories));
         when(prescriptionRepository
                 .findByPatientTrackIdAndRemainingPrescriptionDaysGreaterThanAndIsDeletedFalse(fillPrescriptionRequestDTO
-                        .getPatientTrackId(), Constants.ZERO)).thenReturn(List.of(prescription));
+                        .getPatientTrackId(), Constants.ZERO)).thenReturn(new ArrayList<Prescription>());
         doNothing().when(patientTrackerService).updateForFillPrescription(fillPrescriptionRequestDTO
-                        .getPatientTrackId(), Constants.BOOLEAN_FALSE,
-                null, null);
+                .getPatientTrackId(), Constants.BOOLEAN_FALSE, null, null);
 
         //then
-        prescriptionService.updateFillPrescription(fillPrescriptionRequestDTO);
-        Assertions.assertNotNull(prescription);
+        List<QualipharmPrescriptionResponseDTO> prescriptionResponse = prescriptionService.updateFillPrescription(fillPrescriptionRequestDTO);
+        Assertions.assertFalse(prescriptionResponse.isEmpty());
+        Assertions.assertEquals(TestConstants.MEDICATION_NAME, prescriptionResponse.get(0).getMedicationName());
+        Assertions.assertEquals(5, prescriptionResponse.get(0).getRequestedDays());
+        Assertions.assertEquals(5, prescriptionResponse.get(0).getDispensedDays());
+        commonUtil.close();
+        userSelectedTenantContextHolder.close();
     }
 
+    @Test
+    @DisplayName("updateFillPrescription with out of stock Test")
+    void updateFillPrescriptionWithOutOfStock() throws Exception {
+        //given
+        prescription = TestDataProvider.getPrescription();
+        prescription.setRemainingPrescriptionDays(5);
+        prescription.setPrescriptionFilledDays(5);
+        PrescriptionDTO prescriptionDTO = TestDataProvider.getPrescriptionDTO();
+        prescriptionDTO.setRemainingPrescriptionDays(5);
+        prescriptionDTO.setPrescriptionFilledDays(5);
+        RequestDTO medicationRequest = new RequestDTO();
+        medicationRequest.setName(Constants.QUALIPHARM_OTHER);
+        long tenantId = TestConstants.ONE;
+        String token = TestConstants.TOKEN;
+        PatientTracker patientTracker = TestDataProvider.getPatientTracker();
+        Medication medication = TestDataProvider.getMedication();
+        medication.setMedicationName(Constants.QUALIPHARM_OTHER);
+        Site site = TestDataProvider.getSite();
+        site.setIsQualipharmEnabledSite(Constants.BOOLEAN_TRUE);
+        site.setMflCode(TestConstants.MFL_CODE);
+        FillPrescriptionRequestDTO fillPrescriptionRequestDTO = TestDataProvider.getPrescriptionResponseDTO();
+        PrescriptionHistory prescriptionHistories = TestDataProvider.getPrescriptionHistory();
+        prescriptions = List.of(prescription);
+        List<PrescriptionDTO> prescriptionDTOS = List.of(prescriptionDTO);
+        List<Long> prescriptIds = List.of(fillPrescriptionRequestDTO.getId());
+        fillPrescriptionRequestDTO.setPrescriptions(prescriptionDTOS);
+        ReflectionTestUtils.setField(prescriptionService, TestConstants.QUALIPHARM_USER_NAME_KEY, TestConstants.QUALIPHARM_USER_NAME);
+        ReflectionTestUtils.setField(prescriptionService, TestConstants.QUALIPHARM_PASSWORD_KEY, TestConstants.QUALIPHARM_PLAIN_PASSWORD);
+        Map<String, String> requestMap = new HashMap<String, String>();
+        Map<String, Object> qualipharmResponse = Map.of(Constants.TOKEN, TestConstants.TOKEN);
+        List<Map<String, Object>> productResponse = List.of(Map.of(Constants.AVAILABLE_STOCK, "0"));
+        requestMap.put(Constants.USERNAME, TestConstants.QUALIPHARM_USER_NAME);
+        requestMap.put(Constants.PASSWORD, TestConstants.QUALIPHARM_PLAIN_PASSWORD);
+        //when
+        commonUtil = mockStatic(CommonUtil.class);
+        commonUtil.when(CommonUtil::getAuthToken).thenReturn(token);
+        userSelectedTenantContextHolder = mockStatic(UserSelectedTenantContextHolder.class);
+        userSelectedTenantContextHolder.when(UserSelectedTenantContextHolder::get).thenReturn(tenantId);
+        when(mapper.getConfiguration()).thenReturn(new InheritingConfiguration());
+        when(mapper.map(prescription, PrescriptionDTO.class)).thenReturn(prescriptionDTO);
+        when(prescriptionRepository.getActivePrescriptions(prescriptIds, Constants.BOOLEAN_FALSE))
+                .thenReturn(prescriptions);
+        when(patientTrackerService.getPatientTrackerById(fillPrescriptionRequestDTO.getPatientTrackId())).thenReturn(patientTracker);
+        when(adminApiInterface.getSiteById(token, tenantId, patientTracker.getSiteId())).thenReturn(new ResponseEntity<Site>(site, null, HttpStatus.OK));
+        when(adminApiInterface.getMedicationByName(token, tenantId, medicationRequest)).thenReturn(new ResponseEntity<Medication>(medication, null, HttpStatus.OK));
+        when(redisTemplate.opsForValue()).thenReturn(valueOperations);
+        when(valueOperations.get(Constants.QUALIPHARM_ACCESS_TOKEN)).thenReturn(null);
+        when(qualipharmApiInterface.loginQualipharm(requestMap)).thenReturn(qualipharmResponse);
+        when(qualipharmApiInterface.getProduct(Constants.BEARER + TestConstants.TOKEN, prescription.getProductNumber())).thenReturn(productResponse);
+        when(prescriptionRepository.saveAll(prescriptions)).thenReturn(prescriptions);
+        when(prescriptionMapper.setPrescription(prescription, prescriptionDTO, fillPrescriptionRequestDTO))
+                .thenReturn(prescription);
+        when(mapper.map(List.of(prescription), new TypeToken<List<PrescriptionHistory>>() {
+        }.getType())).thenReturn(List.of(prescriptionHistories));
+        when(prescriptionRepository
+                .findByPatientTrackIdAndRemainingPrescriptionDaysGreaterThanAndIsDeletedFalse(fillPrescriptionRequestDTO
+                        .getPatientTrackId(), Constants.ZERO)).thenReturn(new ArrayList<Prescription>());
+        doNothing().when(patientTrackerService).updateForFillPrescription(fillPrescriptionRequestDTO
+                .getPatientTrackId(), Constants.BOOLEAN_FALSE, null, null);
+
+        //then
+        List<QualipharmPrescriptionResponseDTO> prescriptionResponse = prescriptionService.updateFillPrescription(fillPrescriptionRequestDTO);
+        Assertions.assertFalse(prescriptionResponse.isEmpty());
+        Assertions.assertEquals(TestConstants.MEDICATION_NAME, prescriptionResponse.get(0).getMedicationName());
+        Assertions.assertEquals(5, prescriptionResponse.get(0).getRequestedDays());
+        Assertions.assertEquals(0, prescriptionResponse.get(0).getDispensedDays());
+        commonUtil.close();
+        userSelectedTenantContextHolder.close();
+    }
+
+    @Test
+    @DisplayName("Test exception in qualipharm login")
+    void TestExceptionInQualipharmLogin() throws Exception {
+        //given
+        prescription = TestDataProvider.getPrescription();
+        prescription.setRemainingPrescriptionDays(5);
+        prescription.setPrescriptionFilledDays(5);
+        PrescriptionDTO prescriptionDTO = TestDataProvider.getPrescriptionDTO();
+        prescriptionDTO.setRemainingPrescriptionDays(5);
+        prescriptionDTO.setPrescriptionFilledDays(5);
+        RequestDTO medicationRequest = new RequestDTO();
+        medicationRequest.setName(Constants.QUALIPHARM_OTHER);
+        long tenantId = TestConstants.ONE;
+        String token = TestConstants.TOKEN;
+        PatientTracker patientTracker = TestDataProvider.getPatientTracker();
+        Medication medication = TestDataProvider.getMedication();
+        medication.setMedicationName(Constants.QUALIPHARM_OTHER);
+        Site site = TestDataProvider.getSite();
+        site.setIsQualipharmEnabledSite(Constants.BOOLEAN_TRUE);
+        site.setMflCode(TestConstants.MFL_CODE);
+        FillPrescriptionRequestDTO fillPrescriptionRequestDTO = TestDataProvider.getPrescriptionResponseDTO();
+        prescriptions = List.of(prescription);
+        List<PrescriptionDTO> prescriptionDTOS = List.of(prescriptionDTO);
+        List<Long> prescriptIds = List.of(fillPrescriptionRequestDTO.getId());
+        fillPrescriptionRequestDTO.setPrescriptions(prescriptionDTOS);
+        ReflectionTestUtils.setField(prescriptionService, TestConstants.QUALIPHARM_USER_NAME_KEY, TestConstants.QUALIPHARM_USER_NAME);
+        ReflectionTestUtils.setField(prescriptionService, TestConstants.QUALIPHARM_PASSWORD_KEY, TestConstants.QUALIPHARM_PLAIN_PASSWORD);
+        Map<String, String> requestMap = new HashMap<String, String>();
+        requestMap.put(Constants.USERNAME, TestConstants.QUALIPHARM_USER_NAME);
+        requestMap.put(Constants.PASSWORD, TestConstants.QUALIPHARM_PLAIN_PASSWORD);
+        //when
+        commonUtil = mockStatic(CommonUtil.class);
+        commonUtil.when(CommonUtil::getAuthToken).thenReturn(token);
+        userSelectedTenantContextHolder = mockStatic(UserSelectedTenantContextHolder.class);
+        userSelectedTenantContextHolder.when(UserSelectedTenantContextHolder::get).thenReturn(tenantId);
+        when(mapper.getConfiguration()).thenReturn(new InheritingConfiguration());
+        when(mapper.map(prescription, PrescriptionDTO.class)).thenReturn(prescriptionDTO);
+        when(prescriptionRepository.getActivePrescriptions(prescriptIds, Constants.BOOLEAN_FALSE))
+                .thenReturn(prescriptions);
+        when(patientTrackerService.getPatientTrackerById(fillPrescriptionRequestDTO.getPatientTrackId())).thenReturn(patientTracker);
+        when(adminApiInterface.getSiteById(token, tenantId, patientTracker.getSiteId())).thenReturn(new ResponseEntity<Site>(site, null, HttpStatus.OK));
+        when(adminApiInterface.getMedicationByName(token, tenantId, medicationRequest)).thenReturn(new ResponseEntity<Medication>(medication, null, HttpStatus.OK));
+        when(redisTemplate.opsForValue()).thenReturn(valueOperations);
+        when(valueOperations.get(Constants.QUALIPHARM_ACCESS_TOKEN)).thenReturn(null);
+        when(qualipharmApiInterface.loginQualipharm(requestMap)).thenThrow(FeignException.class);
+
+        //then
+        Assertions.assertThrows(Exception.class,
+                () -> prescriptionService.updateFillPrescription(fillPrescriptionRequestDTO));
+        commonUtil.close();
+        userSelectedTenantContextHolder.close();
+    }
+
+    @Test
+    @DisplayName("Test exception in qualipharm prescription")
+    void TestExceptionInQualipharmPrescription() throws Exception {
+        //given
+        prescription = TestDataProvider.getPrescription();
+        prescription.setRemainingPrescriptionDays(5);
+        prescription.setPrescriptionFilledDays(5);
+        PrescriptionDTO prescriptionDTO = TestDataProvider.getPrescriptionDTO();
+        prescriptionDTO.setRemainingPrescriptionDays(5);
+        prescriptionDTO.setPrescriptionFilledDays(5);
+        RequestDTO medicationRequest = new RequestDTO();
+        medicationRequest.setName(Constants.QUALIPHARM_OTHER);
+        long tenantId = TestConstants.ONE;
+        String token = TestConstants.TOKEN;
+        PatientTracker patientTracker = TestDataProvider.getPatientTracker();
+        Medication medication = TestDataProvider.getMedication();
+        medication.setMedicationName(Constants.QUALIPHARM_OTHER);
+        Site site = TestDataProvider.getSite();
+        site.setIsQualipharmEnabledSite(Constants.BOOLEAN_TRUE);
+        site.setMflCode(TestConstants.MFL_CODE);
+        FillPrescriptionRequestDTO fillPrescriptionRequestDTO = TestDataProvider.getPrescriptionResponseDTO();
+        prescriptions = List.of(prescription);
+        List<PrescriptionDTO> prescriptionDTOS = List.of(prescriptionDTO);
+        List<Long> prescriptIds = List.of(fillPrescriptionRequestDTO.getId());
+        fillPrescriptionRequestDTO.setPrescriptions(prescriptionDTOS);
+        ReflectionTestUtils.setField(prescriptionService, TestConstants.QUALIPHARM_USER_NAME_KEY, TestConstants.QUALIPHARM_USER_NAME);
+        ReflectionTestUtils.setField(prescriptionService, TestConstants.QUALIPHARM_PASSWORD_KEY, TestConstants.QUALIPHARM_PLAIN_PASSWORD);
+        Map<String, String> requestMap = new HashMap<String, String>();
+        Map<String, Object> qualipharmResponse = Map.of(Constants.TOKEN, TestConstants.TOKEN);
+        List<Map<String, Object>> productResponse = List.of(Map.of(Constants.AVAILABLE_STOCK, "0"));
+        requestMap.put(Constants.USERNAME, TestConstants.QUALIPHARM_USER_NAME);
+        requestMap.put(Constants.PASSWORD, TestConstants.QUALIPHARM_PLAIN_PASSWORD);
+        //when
+        commonUtil = mockStatic(CommonUtil.class);
+        commonUtil.when(CommonUtil::getAuthToken).thenReturn(token);
+        userSelectedTenantContextHolder = mockStatic(UserSelectedTenantContextHolder.class);
+        userSelectedTenantContextHolder.when(UserSelectedTenantContextHolder::get).thenReturn(tenantId);
+        when(mapper.getConfiguration()).thenReturn(new InheritingConfiguration());
+        when(mapper.map(prescription, PrescriptionDTO.class)).thenReturn(prescriptionDTO);
+        when(prescriptionRepository.getActivePrescriptions(prescriptIds, Constants.BOOLEAN_FALSE))
+                .thenReturn(prescriptions);
+        when(patientTrackerService.getPatientTrackerById(fillPrescriptionRequestDTO.getPatientTrackId())).thenReturn(patientTracker);
+        when(adminApiInterface.getSiteById(token, tenantId, patientTracker.getSiteId())).thenReturn(new ResponseEntity<Site>(site, null, HttpStatus.OK));
+        when(adminApiInterface.getMedicationByName(token, tenantId, medicationRequest)).thenReturn(new ResponseEntity<Medication>(medication, null, HttpStatus.OK));
+        when(redisTemplate.opsForValue()).thenReturn(valueOperations);
+        when(valueOperations.get(Constants.QUALIPHARM_ACCESS_TOKEN)).thenReturn(null);
+        when(qualipharmApiInterface.loginQualipharm(requestMap)).thenReturn(qualipharmResponse);
+        when(qualipharmApiInterface.createPrescription(Constants.BEARER + TestConstants.TOKEN, null)).thenThrow(FeignException.class);
+        //then
+        Assertions.assertThrows(Exception.class,
+                () -> prescriptionService.updateFillPrescription(fillPrescriptionRequestDTO));
+        commonUtil.close();
+        userSelectedTenantContextHolder.close();
+    }
+
+    @Test
+    @DisplayName("Test exception in qualipharm product")
+    void TestExceptionInQualipharmProduct() throws Exception {
+        //given
+        prescription = TestDataProvider.getPrescription();
+        prescription.setRemainingPrescriptionDays(5);
+        prescription.setPrescriptionFilledDays(5);
+        PrescriptionDTO prescriptionDTO = TestDataProvider.getPrescriptionDTO();
+        prescriptionDTO.setRemainingPrescriptionDays(5);
+        prescriptionDTO.setPrescriptionFilledDays(5);
+        RequestDTO medicationRequest = new RequestDTO();
+        medicationRequest.setName(Constants.QUALIPHARM_OTHER);
+        long tenantId = TestConstants.ONE;
+        String token = TestConstants.TOKEN;
+        PatientTracker patientTracker = TestDataProvider.getPatientTracker();
+        Medication medication = TestDataProvider.getMedication();
+        medication.setMedicationName(Constants.QUALIPHARM_OTHER);
+        Site site = TestDataProvider.getSite();
+        site.setIsQualipharmEnabledSite(Constants.BOOLEAN_TRUE);
+        site.setMflCode(TestConstants.MFL_CODE);
+        FillPrescriptionRequestDTO fillPrescriptionRequestDTO = TestDataProvider.getPrescriptionResponseDTO();
+        prescriptions = List.of(prescription);
+        List<PrescriptionDTO> prescriptionDTOS = List.of(prescriptionDTO);
+        List<Long> prescriptIds = List.of(fillPrescriptionRequestDTO.getId());
+        fillPrescriptionRequestDTO.setPrescriptions(prescriptionDTOS);
+        ReflectionTestUtils.setField(prescriptionService, TestConstants.QUALIPHARM_USER_NAME_KEY, TestConstants.QUALIPHARM_USER_NAME);
+        ReflectionTestUtils.setField(prescriptionService, TestConstants.QUALIPHARM_PASSWORD_KEY, TestConstants.QUALIPHARM_PLAIN_PASSWORD);
+        Map<String, String> requestMap = new HashMap<String, String>();
+        Map<String, Object> qualipharmResponse = Map.of(Constants.TOKEN, TestConstants.TOKEN);
+        List<Map<String, Object>> productResponse = List.of(Map.of(Constants.AVAILABLE_STOCK, "0"));
+        requestMap.put(Constants.USERNAME, TestConstants.QUALIPHARM_USER_NAME);
+        requestMap.put(Constants.PASSWORD, TestConstants.QUALIPHARM_PLAIN_PASSWORD);
+        //when
+        commonUtil = mockStatic(CommonUtil.class);
+        commonUtil.when(CommonUtil::getAuthToken).thenReturn(token);
+        userSelectedTenantContextHolder = mockStatic(UserSelectedTenantContextHolder.class);
+        userSelectedTenantContextHolder.when(UserSelectedTenantContextHolder::get).thenReturn(tenantId);
+        when(mapper.getConfiguration()).thenReturn(new InheritingConfiguration());
+        when(mapper.map(prescription, PrescriptionDTO.class)).thenReturn(prescriptionDTO);
+        when(prescriptionRepository.getActivePrescriptions(prescriptIds, Constants.BOOLEAN_FALSE))
+                .thenReturn(prescriptions);
+        when(patientTrackerService.getPatientTrackerById(fillPrescriptionRequestDTO.getPatientTrackId())).thenReturn(patientTracker);
+        when(adminApiInterface.getSiteById(token, tenantId, patientTracker.getSiteId())).thenReturn(new ResponseEntity<Site>(site, null, HttpStatus.OK));
+        when(adminApiInterface.getMedicationByName(token, tenantId, medicationRequest)).thenReturn(new ResponseEntity<Medication>(medication, null, HttpStatus.OK));
+        when(redisTemplate.opsForValue()).thenReturn(valueOperations);
+        when(valueOperations.get(Constants.QUALIPHARM_ACCESS_TOKEN)).thenReturn(null);
+        when(qualipharmApiInterface.loginQualipharm(requestMap)).thenReturn(qualipharmResponse);
+        when(qualipharmApiInterface.getProduct(Constants.BEARER + TestConstants.TOKEN, prescription.getProductNumber())).thenThrow(FeignException.class);
+        //then
+        Assertions.assertThrows(Exception.class,
+                () -> prescriptionService.updateFillPrescription(fillPrescriptionRequestDTO));
+        commonUtil.close();
+        userSelectedTenantContextHolder.close();
+    }
 
     @Test
     @DisplayName("GetFillPrescriptionsWithInvalidId Test")

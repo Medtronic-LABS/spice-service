@@ -1,6 +1,5 @@
 package com.mdtlabs.coreplatform.spiceservice.prescription.controller;
 
-import java.util.ArrayList;
 import java.util.List;
 
 import com.fasterxml.jackson.core.JsonProcessingException;
@@ -16,8 +15,6 @@ import org.mockito.junit.jupiter.MockitoExtension;
 import org.mockito.junit.jupiter.MockitoSettings;
 import org.mockito.quality.Strictness;
 import org.springframework.http.HttpStatus;
-import org.springframework.web.multipart.MultipartFile;
-import org.springframework.web.multipart.commons.CommonsMultipartFile;
 
 import static org.mockito.Mockito.doNothing;
 import static org.mockito.Mockito.when;
@@ -161,15 +158,15 @@ class PrescriptionControllerTest {
     void updateFillPrescription() {
         //given
         fillPrescriptionRequestDTO.setPrescriptions(List.of(prescriptionDTO));
+        QualipharmPrescriptionResponseDTO qualipharmResponse = new QualipharmPrescriptionResponseDTO();
+        qualipharmResponse.setMedicationName("abc");
+        qualipharmResponse.setDispensedDays(10);
+        qualipharmResponse.setRequestedDays(10);
         //when
         when(prescriptionService.updateFillPrescription(fillPrescriptionRequestDTO)).thenReturn(null);
         //then
         qualipharmPrescriptionResponseDTO = prescriptionController.updateFillPrescription(fillPrescriptionRequestDTO);
-        Assertions.assertEquals(HttpStatus.OK, stringSuccessResponse.getStatusCode());
-        Assertions.assertEquals(fillPrescriptionRequestDTO.getPrescriptions().get(0),
-                prescriptionService.updateFillPrescription(fillPrescriptionRequestDTO).get(0));
-        Assertions.assertEquals(fillPrescriptionRequestDTO.getPrescriptions().size(),
-                prescriptionService.updateFillPrescription(fillPrescriptionRequestDTO).size());
+        Assertions.assertEquals(HttpStatus.OK, qualipharmPrescriptionResponseDTO.getStatusCode());
     }
 
     @Test

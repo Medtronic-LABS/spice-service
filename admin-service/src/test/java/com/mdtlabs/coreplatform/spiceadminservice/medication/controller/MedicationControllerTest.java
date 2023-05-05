@@ -214,4 +214,17 @@ class MedicationControllerTest {
         //then
         assertThrows(DataNotAcceptableException.class, () -> medicationController.getOtherMedications(TestConstants.ONE));
     }
+
+    @Test
+    void getMedicationByName() {
+        //given
+        Medication medication = TestDataProvider.getMedication();
+        RequestDTO requestDTO = new RequestDTO();
+        //when
+        when(medicationService.getMedicationByName(requestDTO)).thenReturn(medication);
+        //then
+        ResponseEntity<Medication> actualMedication = medicationController.getMedicationByName(requestDTO);
+        assertNotNull(actualMedication);
+        assertEquals(HttpStatus.OK, actualMedication.getStatusCode());
+    }
 }
