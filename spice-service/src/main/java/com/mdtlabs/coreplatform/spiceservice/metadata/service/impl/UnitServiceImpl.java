@@ -1,9 +1,13 @@
 package com.mdtlabs.coreplatform.spiceservice.metadata.service.impl;
 
+import java.util.List;
+
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
 import com.mdtlabs.coreplatform.common.model.entity.spice.Unit;
 import com.mdtlabs.coreplatform.common.service.impl.GenericServiceImpl;
+import com.mdtlabs.coreplatform.spiceservice.metadata.repository.UnitRepository;
 import com.mdtlabs.coreplatform.spiceservice.metadata.service.UnitService;
 
 /**
@@ -16,5 +20,12 @@ import com.mdtlabs.coreplatform.spiceservice.metadata.service.UnitService;
  */
 @Service
 public class UnitServiceImpl extends GenericServiceImpl<Unit> implements UnitService {
+	
+	 @Autowired
+	 UnitRepository unitRepository;
 
+	 @Override
+	 public List<Unit> getUnitsByType(String type) {
+	     return unitRepository.findByType(type);
+	 }
 }

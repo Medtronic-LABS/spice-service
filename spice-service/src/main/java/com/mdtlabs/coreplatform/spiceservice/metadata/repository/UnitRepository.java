@@ -24,5 +24,13 @@ public interface UnitRepository extends GenericRepository<Unit> {
 	 * @return  List      List of Unit entities
 	 */
 	List<Unit> findByNameNotLike(String name);
+	
+	/**
+	 * Gets list of Units using Type.
+	 *
+	 * @param   name  unit name
+	 * @return  List      List of Unit entities
+	 */
+	List<Unit> findByType(String type);
 
 }
