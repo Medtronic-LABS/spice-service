@@ -190,7 +190,7 @@ class PatientTreatmentPlanServiceImplTest {
 		when(frequencyService.getFrequencyByType(Constants.FREQUENCY_BG_CHECK)).thenReturn(frequency);
 		when(treatmentPlanRepository.save(treatmentPlan)).thenReturn(treatmentPlan);
 		Map<Long, String> frequencyMap = new HashMap<>();
-		Map<Long, String> frequencyTypeMap = new HashMap<>();
+		Map<String, String> frequencyTypeMap = new HashMap<>();
 		treatmentPlanResponse = treatmentPlanService.updateNextFollowupDetails(treatmentPlan, frequencies,
 				patientTracker, frequencyMap, frequencyTypeMap);
 		List<Map<String, String>> mapListResponse = treatmentPlanService.createProvisionalTreatmentPlan(patientTracker,
@@ -436,8 +436,8 @@ class PatientTreatmentPlanServiceImplTest {
 			actualFrequency.setDisplayOrder(Constants.FOUR);
 			frequencyList.add(actualFrequency);
 		}
-		Map<Long, String> frequencyTypeMap = new HashMap<>();
-		frequencyTypeMap.put(1l, Constants.FREQUENCY_HBA1C_CHECK);
+		Map<String, String> frequencyTypeMap = new HashMap<>();
+		frequencyTypeMap.put(Constants.FREQUENCY_HBA1C_CHECK, Constants.HBA1C_CHECK_FREQUENCY);
 		List<Map<String, String>> actualList = treatmentPlanService.constructTreatmentPlanResponse(frequencyNames,
 				frequencyList, frequencyTypeMap);
 		Assertions.assertEquals(responseList.get(0), actualList.get(0));
@@ -510,7 +510,7 @@ class PatientTreatmentPlanServiceImplTest {
 				.thenReturn(new Date(12 / 3 / 23));
 		//then
 		Map<Long, String> frequencyMap = new HashMap<>();
-		Map<Long, String> frequencyTypeMap = new HashMap<>();
+		Map<String, String> frequencyTypeMap = new HashMap<>();
 		treatmentPlanResponse = treatmentPlanService.updateNextFollowupDetailsForExisting(treatmentPlan, patientTracker,
 				frequencyMap, frequencyTypeMap);
 		actualresponse = treatmentPlanService.createProvisionalTreatmentPlan(patientTracker, cvdRiskLevel, tenantId);

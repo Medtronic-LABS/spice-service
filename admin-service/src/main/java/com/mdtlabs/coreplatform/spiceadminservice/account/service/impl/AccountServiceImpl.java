@@ -179,17 +179,11 @@ public class AccountServiceImpl implements AccountService {
             Logger.logError(accountWorkflowDto.getName().strip() + " name already exists.");
             throw new DataConflictException(2101, accountWorkflowDto.getName().strip());
         }
-        if (!Objects.isNull(accountWorkflowDto.getClinicalWorkflow())) {
-            if (accountWorkflowDto.getClinicalWorkflow().isEmpty()) {
+        if (Objects.isNull(accountWorkflowDto.getClinicalWorkflow()) 
+                || accountWorkflowDto.getClinicalWorkflow().isEmpty()
+                || accountWorkflowDto.getClinicalWorkflow().stream().anyMatch(Objects::isNull)) {
                 Logger.logError(accountWorkflowDto.getName().concat("'s Clinical workflows should not be empty."));
                 throw new BadRequestException(2103, accountWorkflowDto.getName());
-            }
-            boolean isNullOrEmpty = accountWorkflowDto.getClinicalWorkflow().stream()
-                .anyMatch(workflow -> (Objects.isNull(workflow)));
-            if (isNullOrEmpty) {
-                Logger.logError(accountWorkflowDto.getName().concat("'s Clinical workflows should not be empty."));
-                throw new BadRequestException(2103, accountWorkflowDto.getName());
-            }
         }
         return existingAccount;
     }
