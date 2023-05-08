@@ -486,7 +486,7 @@ class PatientTreatmentPlanServiceImplTest {
 				"label=Blood Glucose Check Frequency", "value=name", "label=Medical Review Frequency", "value=name",
 				"label=Hba1c Check Frequency", "value=name"));
 		//when
-		when(treatmentPlanRepository.findByPatientTrackIdAndTenantId(id, tenantId)).thenReturn(treatmentPlan);
+		when(treatmentPlanRepository.findByPatientTrackId(id)).thenReturn(List.of(treatmentPlan));
 		when(frequencyService.getFrequencyListByRiskLevel(cvdRiskLevel)).thenReturn(frequencies);
 		doNothing().when(cultureService).getCultureValues();
 		TestDataProvider.getStaticMock();

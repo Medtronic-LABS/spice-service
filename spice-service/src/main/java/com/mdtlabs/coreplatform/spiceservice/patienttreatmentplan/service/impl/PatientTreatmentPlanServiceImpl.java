@@ -84,8 +84,7 @@ public class PatientTreatmentPlanServiceImpl implements PatientTreatmentPlanServ
     public List<Map<String, String>> createProvisionalTreatmentPlan(PatientTracker patientTracker, String cvdRiskLevel,
             Long tenantId) {
         Logger.logDebug("In PatientTreatmentPlanServiceImpl, create provisional Treatment plan");
-        PatientTreatmentPlan treatmentPlan = getPatientTreatmentPlanDetails(patientTracker.getId(), cvdRiskLevel,
-                tenantId);
+        PatientTreatmentPlan treatmentPlan = getPatientTreatmentPlanByPatientTracker(patientTracker.getId());
         List<Frequency> frequencyList = frequencyService.getFrequencyListByRiskLevel(cvdRiskLevel);
         List<Map<String, String>> treatmentPlanResponse;
         if(Constants.CULTURE_VALUES_MAP.isEmpty()) {
@@ -380,4 +379,19 @@ public class PatientTreatmentPlanServiceImpl implements PatientTreatmentPlanServ
         }
         return null;
     }
+
+    /**
+     * <p>
+     * This method is used to get patient treatment plan.
+     * </p>
+     *
+     * @param patientTrackId - patient track Id
+     * @return Treatment plan
+     */
+    private PatientTreatmentPlan getPatientTreatmentPlanByPatientTracker(Long patientTrackId) {
+        Logger.logDebug("In PatientTreatmentPlanServiceImpl, gets patient treatment plan with patient track id");
+        List<PatientTreatmentPlan> treatmentPlans = patientTreatmentPlanRepository.findByPatientTrackId(patientTrackId);
+        return treatmentPlans.isEmpty() ? null : treatmentPlans.get(0);
+    }
+
 }
