@@ -21,7 +21,7 @@ public interface BpLogService {
      * @param isPatientTrackerUpdate - true or false
      * @return BpLog - entity
      */
-    public BpLog addBpLog(BpLog bpLog, boolean isPatientTrackerUpdate);
+    public BpLog addBpLog(BpLog bpLog, boolean isPatientTrackerUpdate, boolean updateAssessment);
 
     /**
      * Fetches the bp log value by patient track id.

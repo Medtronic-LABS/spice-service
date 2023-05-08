@@ -263,7 +263,7 @@ class AssessmentServiceImplTest {
         when(glucoseLogService.findFirstByPatientTrackIdAndIsDeletedOrderByBgTakenOnDesc(glucoseLog.getPatientTrackId(),
                 Constants.BOOLEAN_FALSE)).thenReturn(exisitingGlucoseLog);
         when(patientTrackerService.getPatientTrackerById(glucoseLog.getPatientTrackId())).thenReturn(patientTracker);
-        when(glucoseLogService.addGlucoseLog(glucoseLog, Constants.BOOLEAN_TRUE)).thenReturn(glucoseLog);
+        when(glucoseLogService.addGlucoseLog(glucoseLog, Constants.BOOLEAN_TRUE, Constants.BOOLEAN_FALSE)).thenReturn(glucoseLog);
         //then
         GlucoseLog actualGlucoseLog = assessmentService.createAssessmentGlucoseLog(glucoseLog);
         Assertions.assertEquals(glucoseLog, actualGlucoseLog);
@@ -276,8 +276,8 @@ class AssessmentServiceImplTest {
         when(glucoseLogService.findFirstByPatientTrackIdAndIsDeletedOrderByBgTakenOnDesc(glucoseLog.getPatientTrackId(),
                 Constants.BOOLEAN_FALSE)).thenReturn(exisitingGlucoseLog);
         when(assessmentRepository.save(assessment)).thenReturn(assessment);
-        when(glucoseLogService.addGlucoseLog(glucoseLog, Constants.BOOLEAN_TRUE)).thenReturn(glucoseLog);
-        when(glucoseLogService.addGlucoseLog(glucoseLog, Constants.BOOLEAN_FALSE)).thenReturn(glucoseLog);
+        when(glucoseLogService.addGlucoseLog(glucoseLog, Constants.BOOLEAN_TRUE, Constants.BOOLEAN_FALSE)).thenReturn(glucoseLog);
+        when(glucoseLogService.addGlucoseLog(glucoseLog, Constants.BOOLEAN_FALSE, Constants.BOOLEAN_FALSE)).thenReturn(glucoseLog);
         //then
         actualGlucoseLog = assessmentService.createAssessmentGlucoseLog(glucoseLog);
         Assertions.assertEquals(glucoseLog, actualGlucoseLog);
@@ -421,7 +421,7 @@ class AssessmentServiceImplTest {
         when(bpLogService.findFirstByPatientTrackIdAndIsDeletedOrderByBpTakenOnDesc(bpLog.getPatientTrackId(),
                 Constants.BOOLEAN_FALSE)).thenReturn(bpLog);
         when(patientTrackerService.getPatientTrackerById(bpLog.getPatientTrackId())).thenReturn(patientTracker);
-        when(bpLogService.addBpLog(bpLog, Constants.BOOLEAN_TRUE)).thenReturn(bpLog);
+        when(bpLogService.addBpLog(bpLog, Constants.BOOLEAN_TRUE, Constants.BOOLEAN_FALSE)).thenReturn(bpLog);
         //then
         BpLog actualBplog = assessmentService.createAssessmentBpLog(bpLog);
         Assertions.assertEquals(bpLog, actualBplog);
@@ -435,7 +435,7 @@ class AssessmentServiceImplTest {
         when(bpLogService.findFirstByPatientTrackIdAndIsDeletedOrderByBpTakenOnDesc(bpLog.getPatientTrackId(),
                 Constants.BOOLEAN_FALSE)).thenReturn(existingBpLog);
         when(patientTrackerService.getPatientTrackerById(bpLog.getPatientTrackId())).thenReturn(patientTracker);
-        when(bpLogService.addBpLog(bpLog, Constants.BOOLEAN_TRUE)).thenReturn(bpLog);
+        when(bpLogService.addBpLog(bpLog, Constants.BOOLEAN_TRUE, Constants.BOOLEAN_FALSE)).thenReturn(bpLog);
         //then
         actualBplog = assessmentService.createAssessmentBpLog(bpLog);
         Assertions.assertEquals(bpLog, actualBplog);
@@ -498,8 +498,8 @@ class AssessmentServiceImplTest {
         when(patientTrackerService.getPatientTrackerById(assessmentDTO.getPatientTrackId())).thenReturn(patientTracker);
         spiceUtil.when(() -> SpiceUtil.convertBpLogUnits(bpLog, UnitConstants.METRIC)).thenReturn(bpLog);
         BpLog constructBpLog = assessmentService.constructBpLog(assessmentDTO, Constants.CVD_RISK_MEDIUM);
-        when(glucoseLogService.addGlucoseLog(glucoseLog, Constants.BOOLEAN_FALSE)).thenReturn(glucoseLog);
-        when(bpLogService.addBpLog(constructBpLog, Constants.BOOLEAN_FALSE)).thenReturn(constructBpLog);
+        when(glucoseLogService.addGlucoseLog(glucoseLog, Constants.BOOLEAN_FALSE, Constants.BOOLEAN_FALSE)).thenReturn(glucoseLog);
+        when(bpLogService.addBpLog(constructBpLog, Constants.BOOLEAN_FALSE, Constants.BOOLEAN_FALSE)).thenReturn(constructBpLog);
         when(assessmentRepository.save(new PatientAssessment(1l, 1l,
                 Constants.ASSESSMENT, assessmentDTO.getTenantId(),
                 assessmentDTO.getPatientTrackId()))).thenReturn(assessment);
@@ -551,9 +551,9 @@ class AssessmentServiceImplTest {
         when(patientTrackerService.getPatientTrackerById(assessmentDTO.getPatientTrackId())).thenReturn(patientTracker);
         when(riskAlgorithm.getRiskLevelInAssessmentDbm(riskAlgorithmDTO)).thenReturn(Constants.HIGH);
         BpLog constructBpLog = assessmentService.constructBpLog(assessmentDTO, Constants.CVD_RISK_MEDIUM);
-        when(bpLogService.addBpLog(constructBpLog, Constants.BOOLEAN_FALSE)).thenReturn(bpLog);
+        when(bpLogService.addBpLog(constructBpLog, Constants.BOOLEAN_FALSE, Constants.BOOLEAN_FALSE)).thenReturn(bpLog);
         GlucoseLog constructGlucoseLog = assessmentService.constructGlucoseLog(assessmentDTO);
-        when(glucoseLogService.addGlucoseLog(constructGlucoseLog, Constants.BOOLEAN_FALSE)).thenReturn(glucoseLog);
+        when(glucoseLogService.addGlucoseLog(constructGlucoseLog, Constants.BOOLEAN_FALSE, Constants.BOOLEAN_FALSE)).thenReturn(glucoseLog);
         when(assessmentRepository.save(new PatientAssessment(bpLog.getId(), null,
                 Constants.ASSESSMENT, assessmentDTO.getTenantId(),
                 assessmentDTO.getPatientTrackId()))).thenReturn(assessment);
@@ -606,9 +606,9 @@ class AssessmentServiceImplTest {
         when(patientTrackerService.getPatientTrackerById(assessmentDTO.getPatientTrackId())).thenReturn(patientTracker);
         when(riskAlgorithm.getRiskLevelInAssessmentDbm(riskAlgorithmDTO)).thenReturn(Constants.HIGH);
         BpLog constructBpLog = assessmentService.constructBpLog(assessmentDTO, Constants.CVD_RISK_MEDIUM);
-        when(bpLogService.addBpLog(constructBpLog, Constants.BOOLEAN_FALSE)).thenReturn(bpLog);
+        when(bpLogService.addBpLog(constructBpLog, Constants.BOOLEAN_FALSE, Constants.BOOLEAN_FALSE)).thenReturn(bpLog);
         GlucoseLog constructGlucoseLog = assessmentService.constructGlucoseLog(assessmentDTO);
-        when(glucoseLogService.addGlucoseLog(constructGlucoseLog, Constants.BOOLEAN_FALSE)).thenReturn(glucoseLog);
+        when(glucoseLogService.addGlucoseLog(constructGlucoseLog, Constants.BOOLEAN_FALSE, Constants.BOOLEAN_FALSE)).thenReturn(glucoseLog);
         when(assessmentRepository.save(new PatientAssessment(bpLog.getId(), null,
                 Constants.ASSESSMENT, assessmentDTO.getTenantId(),
                 assessmentDTO.getPatientTrackId()))).thenReturn(assessment);

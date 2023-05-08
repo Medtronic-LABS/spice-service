@@ -1,5 +1,6 @@
 package com.mdtlabs.coreplatform.spiceservice.glucoselog.controller;
 
+import com.mdtlabs.coreplatform.common.Constants;
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
@@ -45,12 +46,12 @@ class GlucoseLogControllerTest {
         GlucoseLogDTO glucoseLogDTO = TestDataProvider.getGlucoseLogDTO();
         SuccessResponse<GlucoseLog> glucoseLogSuccessResponse;
         //when
-        when(glucoseLogService.addGlucoseLog(glucoseLog, true)).thenReturn(glucoseLog);
+        when(glucoseLogService.addGlucoseLog(glucoseLog, true, Constants.BOOLEAN_TRUE)).thenReturn(glucoseLog);
         //then
         glucoseLogSuccessResponse = glucoseLogController.addGlucoseLog(glucoseLogDTO);
         Assertions.assertEquals(HttpStatus.CREATED, glucoseLogSuccessResponse.getStatusCode(),
                 "SuccessCode Should be Same");
-        GlucoseLog actualGlucoseLog = glucoseLogService.addGlucoseLog(glucoseLog, true);
+        GlucoseLog actualGlucoseLog = glucoseLogService.addGlucoseLog(glucoseLog, true, Constants.BOOLEAN_TRUE);
         Assertions.assertEquals(glucoseLog.isLatest(), actualGlucoseLog.isLatest(),
                 "GlucoseLog IsLatest Should be Same");
         Assertions.assertEquals(actualGlucoseLog.getType(),

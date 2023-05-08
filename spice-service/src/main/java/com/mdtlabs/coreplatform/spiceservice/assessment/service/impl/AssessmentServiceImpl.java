@@ -317,7 +317,7 @@ public class AssessmentServiceImpl implements AssessmentService {
         Long glucoseId = null;
         if (CommonUtil.isGlucoseLogGiven(assessmentDto.getGlucoseLog())) {
             GlucoseLog glucoseLog = constructGlucoseLog(assessmentDto);
-            glucoseLog = glucoseLogService.addGlucoseLog(glucoseLog, Constants.BOOLEAN_FALSE);
+            glucoseLog = glucoseLogService.addGlucoseLog(glucoseLog, Constants.BOOLEAN_FALSE, Constants.BOOLEAN_FALSE);
             response.setGlucoseLog(new GlucoseLogDTO(glucoseLog.getGlucoseType(), glucoseLog.getGlucoseValue(),
                 glucoseLog.getGlucoseUnit()));
             glucoseId = glucoseLog.getId();
@@ -336,7 +336,7 @@ public class AssessmentServiceImpl implements AssessmentService {
     private BpLog constructBpLog(AssessmentDTO assessmentDto, AssessmentResponseDTO response, String riskLevel) {
         Logger.logInfo("In AssessmentServiceImpl, constructing bp log information");
         BpLog bpLog = constructBpLog(assessmentDto, riskLevel);
-        bpLog = bpLogService.addBpLog(bpLog, Constants.BOOLEAN_FALSE);
+        bpLog = bpLogService.addBpLog(bpLog, Constants.BOOLEAN_FALSE, Constants.BOOLEAN_FALSE);
         response.setBpLog(new BpLogDTO(bpLog.getAvgSystolic(), bpLog.getAvgDiastolic(), bpLog.getBmi(),
             bpLog.getCvdRiskLevel(), bpLog.getCvdRiskScore()));
         return bpLog;
@@ -582,8 +582,8 @@ public class AssessmentServiceImpl implements AssessmentService {
             && !Objects.isNull(bpLog.getBpTakenOn())
             && (Constants.ZERO > bpLog.getBpTakenOn().compareTo(existingBpLog.getBpTakenOn()))) {
             bpLog.setLatest(Constants.BOOLEAN_FALSE);
-            bpLogService.addBpLog(bpLog, Constants.BOOLEAN_FALSE);
-            patientAssessmentRepository.save(new PatientAssessment(bpLog.getId(), null, Constants.MEDICAL_REVIEW,
+            bpLogService.addBpLog(bpLog, Constants.BOOLEAN_FALSE, Constants.BOOLEAN_FALSE);
+            patientAssessmentRepository.save(new PatientAssessment(bpLog.getId(), null, Constants.ASSESSMENT,
                 bpLog.getTenantId(), bpLog.getPatientTrackId()));
         } else {
             PatientTracker patientTracker = patientTrackerService.getPatientTrackerById(bpLog.getPatientTrackId());
@@ -598,7 +598,9 @@ public class AssessmentServiceImpl implements AssessmentService {
             }
 
             bpLog.setRiskLevel(RED_RISK_LEVEL_LIST.contains(riskLevel) ? Constants.MODERATE : riskLevel);
-            bpLog = bpLogService.addBpLog(bpLog, Constants.BOOLEAN_TRUE);
+            bpLog = bpLogService.addBpLog(bpLog, Constants.BOOLEAN_TRUE, Constants.BOOLEAN_FALSE);
+            patientAssessmentRepository.save(new PatientAssessment(bpLog.getId(), null, Constants.ASSESSMENT,
+                    bpLog.getTenantId(), bpLog.getPatientTrackId()));
             if (Constants.HIGH.equals(riskLevel)) {
                 addRedRiskNotification(patientTracker, Objects.nonNull(existingBpLog) ? existingBpLog.getId() : null,
                         null, null);
@@ -680,8 +682,8 @@ public class AssessmentServiceImpl implements AssessmentService {
             && !Objects.isNull(existingGlucoseLog.getBgTakenOn())
             && (Constants.ZERO > glucoseLog.getBgTakenOn().compareTo(existingGlucoseLog.getBgTakenOn()))) {
             glucoseLog.setType(Constants.ASSESSMENT);
-            glucoseLog = glucoseLogService.addGlucoseLog(glucoseLog, Constants.BOOLEAN_FALSE);
-            patientAssessmentRepository.save(new PatientAssessment(null, glucoseLog.getId(), Constants.MEDICAL_REVIEW,
+            glucoseLog = glucoseLogService.addGlucoseLog(glucoseLog, Constants.BOOLEAN_FALSE, Constants.BOOLEAN_FALSE);
+            patientAssessmentRepository.save(new PatientAssessment(null, glucoseLog.getId(), Constants.ASSESSMENT,
                     glucoseLog.getTenantId(), glucoseLog.getPatientTrackId()));
         } else {
             PatientTracker patientTracker = patientTrackerService.getPatientTrackerById(glucoseLog.getPatientTrackId());
@@ -694,7 +696,9 @@ public class AssessmentServiceImpl implements AssessmentService {
                 assessmentDto.setGlucoseLog(glucoseLog);
                 riskLevel = calculateRiskLevel(assessmentDto, patientTracker);
             }
-            glucoseLog = glucoseLogService.addGlucoseLog(glucoseLog, Constants.BOOLEAN_TRUE);
+            glucoseLog = glucoseLogService.addGlucoseLog(glucoseLog, Constants.BOOLEAN_TRUE, Constants.BOOLEAN_FALSE);
+            patientAssessmentRepository.save(new PatientAssessment(null, glucoseLog.getId(), Constants.ASSESSMENT,
+                    glucoseLog.getTenantId(), glucoseLog.getPatientTrackId()));
             if (riskLevel.equals(Constants.HIGH)) {
                 addRedRiskNotification(patientTracker, null, glucoseLog.getId(), null);
             }

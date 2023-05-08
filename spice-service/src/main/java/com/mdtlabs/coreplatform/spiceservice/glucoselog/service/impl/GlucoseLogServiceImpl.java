@@ -69,7 +69,7 @@ public class GlucoseLogServiceImpl implements GlucoseLogService {
      * {@inheritDoc}
      */
     @Transactional
-	public GlucoseLog addGlucoseLog(GlucoseLog glucoseLog, boolean isPatientTrackerUpdate) {
+	public GlucoseLog addGlucoseLog(GlucoseLog glucoseLog, boolean isPatientTrackerUpdate, boolean updateAssessment) {
 
 		if (Objects.isNull(glucoseLog)) {
 			throw new BadRequestException(1000);
@@ -88,21 +88,23 @@ public class GlucoseLogServiceImpl implements GlucoseLogService {
 		glucoseLog.setAssessmentTenantId(UserSelectedTenantContextHolder.get());
 		GlucoseLog glucoseLogResponse = glucoseLogRepository.save(glucoseLog);
 
-		if (isPatientTrackerUpdate) {
-			PatientTreatmentPlan patientTreatmentPlan = patientTreatmentPlanService
-				.getPatientTreatmentPlan(glucoseLog.getPatientTrackId());
-			Date nextBgAssessmentDate = null;
-			if (!Objects.isNull(patientTreatmentPlan)) {
-				nextBgAssessmentDate = patientTreatmentPlanService
-					.getTreatmentPlanFollowupDate(patientTreatmentPlan.getBgCheckFrequency(), 
-				    Constants.DEFAULT);
+        if (isPatientTrackerUpdate) {
+            PatientTreatmentPlan patientTreatmentPlan = patientTreatmentPlanService
+                    .getPatientTreatmentPlan(glucoseLog.getPatientTrackId());
+            Date nextBgAssessmentDate = null;
+            if (!Objects.isNull(patientTreatmentPlan)) {
+                nextBgAssessmentDate = patientTreatmentPlanService
+                        .getTreatmentPlanFollowupDate(patientTreatmentPlan.getBgCheckFrequency(),
+                                Constants.DEFAULT);
             }
             patientTrackerService.updatePatientTrackerForGlucoseLog(glucoseLog.getPatientTrackId(), glucoseLog,
                     nextBgAssessmentDate);
+
+        }
+        if (updateAssessment) {
             patientAssessmentRepository.save(new PatientAssessment(null, glucoseLog.getId(), glucoseLog.getType(),
                     glucoseLog.getTenantId(), glucoseLog.getPatientTrackId()));
-
-		}
+        }
 		return glucoseLogResponse;
 	}
 	

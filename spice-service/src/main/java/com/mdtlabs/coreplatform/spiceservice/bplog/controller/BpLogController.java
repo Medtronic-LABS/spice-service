@@ -60,7 +60,7 @@ public class BpLogController {
         }
         bpLog.setLatest(Constants.BOOLEAN_TRUE);
         bpLog.setType(Constants.MEDICAL_REVIEW);
-        BpLog bpLogResponse = bpLogService.addBpLog(bpLog, Constants.BOOLEAN_TRUE);
+        BpLog bpLogResponse = bpLogService.addBpLog(bpLog, Constants.BOOLEAN_TRUE, Constants.BOOLEAN_TRUE);
         return new SuccessResponse<>(SuccessCode.BP_LOG_SAVE,
                 new BpLogDTO(bpLogResponse.getAvgSystolic(), bpLogResponse.getAvgDiastolic(), bpLogResponse.getBmi()),
                 HttpStatus.CREATED);

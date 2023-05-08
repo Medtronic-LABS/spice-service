@@ -19,7 +19,7 @@ public interface GlucoseLogService {
 	 * @param isPatientTrackerUpdate - true or false
 	 * @return GlucoseLog            - entity
 	 */
-	public GlucoseLog addGlucoseLog(GlucoseLog glucoseLog, boolean isPatientTrackerUpdate);
+	public GlucoseLog addGlucoseLog(GlucoseLog glucoseLog, boolean isPatientTrackerUpdate, boolean updateAssessment);
 
 	/**
 	 * This method fetches a single glucose log.

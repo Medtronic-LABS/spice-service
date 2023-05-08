@@ -173,7 +173,7 @@ class ScreeningLogServiceImplTest {
         when(patientTrackerService.findByNationalIdIgnoreCaseAndCountryIdAndIsDeleted("123qwe456",
                 1l, Constants.BOOLEAN_FALSE)).thenReturn(patientTracker);
         when(assessmentRepository.save(new PatientAssessment(1l,
-                null, Constants.SCREENING, 4l, 1l))).thenReturn(assessment);
+                1l, Constants.SCREENING, null, 1l))).thenReturn(assessment);
         customizedModulesService.createCustomizedModules(screeningLogDTO.getCustomizedWorkflows(),
                 Constants.WORKFLOW_SCREENING, 1l);
         when(screeningMapper.mapScreeningLog(screeningLogDTO, newScreeningLog, site)).thenReturn(screeningLog);
@@ -227,6 +227,7 @@ class ScreeningLogServiceImplTest {
         screeningLogDTO.setUnitMeasurement(UnitConstants.IMPERIAL);
         ScreeningLog screeningLog = TestDataProvider.getScreeningLog();
         screeningLogDTO.getBpLog().setBpLogDetails(TestDataProvider.getBpLogDetails());
+        PatientAssessment patientAssessment = TestDataProvider.getPatientAssessment();
         MockedStatic<CommonUtil> commonUtil = mockStatic(CommonUtil.class);
         MockedStatic<UserSelectedTenantContextHolder> userHolder = mockStatic(UserSelectedTenantContextHolder.class);
         ScreeningLog screeningLogWithId = TestDataProvider.getScreeningLog();
@@ -253,6 +254,8 @@ class ScreeningLogServiceImplTest {
         when(apiInterface.getSiteById("BearerTest", 1l, 1L)).thenReturn(siteDetails);
         when(patientTrackerService.findByNationalIdIgnoreCaseAndCountryIdAndIsDeleted("123qwe456",
                 1l, Constants.BOOLEAN_FALSE)).thenReturn(patientTracker);
+        when(assessmentRepository.save(new PatientAssessment(1l,
+                null, Constants.SCREENING, null, 1l))).thenReturn(patientAssessment);
         when(screeningMapper.mapScreeningLog(screeningLogDTO, newScreeningLog, site)).thenReturn(screeningLog);
         when(screeningLogRepository.save(screeningLogWithOutId)).thenReturn(screeningLogWithId);
         when(screeningMapper.mapPatientTracker(new PatientTracker(), screeningLogDTO, site)).thenReturn(patientTracker);
@@ -275,6 +278,7 @@ class ScreeningLogServiceImplTest {
         // given
         ScreeningLogDTO screeningLogDTO = TestDataProvider.getScreeningLogDTO();
         ScreeningLog screeningLog = TestDataProvider.getScreeningLog();
+        PatientAssessment patientAssessment = TestDataProvider.getPatientAssessment();
         screeningLogDTO.getBpLog().setBpLogDetails(TestDataProvider.getBpLogDetails());
         MockedStatic<CommonUtil> commonUtil = mockStatic(CommonUtil.class);
         MockedStatic<UserSelectedTenantContextHolder> userHolder = mockStatic(UserSelectedTenantContextHolder.class);
@@ -300,6 +304,8 @@ class ScreeningLogServiceImplTest {
         when(apiInterface.getSiteById("BearerTest", 1l, 1L)).thenReturn(siteDetails);
         when(patientTrackerService.findByNationalIdIgnoreCaseAndCountryIdAndIsDeleted("123qwe456",
                 1l, Constants.BOOLEAN_FALSE)).thenReturn(patientTracker);
+        when(assessmentRepository.save(new PatientAssessment(1l,
+                null, Constants.SCREENING, null, 1l))).thenReturn(patientAssessment);
         when(screeningMapper.mapScreeningLog(screeningLogDTO, newScreeningLog, site)).thenReturn(screeningLog);
         when(screeningLogRepository.save(screeningLogWithOutId)).thenReturn(screeningLogWithId);
         screeningLogDTO.setPhq4(null);
@@ -321,6 +327,7 @@ class ScreeningLogServiceImplTest {
         // given
         ScreeningLogDTO screeningLogDTO = TestDataProvider.getScreeningLogDTO();
         ScreeningLog screeningLog = TestDataProvider.getScreeningLog();
+        PatientAssessment patientAssessment = TestDataProvider.getPatientAssessment();
         screeningLogDTO.getBpLog().setBpLogDetails(TestDataProvider.getBpLogDetails());
         MockedStatic<CommonUtil> commonUtil = mockStatic(CommonUtil.class);
         MockedStatic<UserSelectedTenantContextHolder> userHolder = mockStatic(UserSelectedTenantContextHolder.class);
@@ -344,6 +351,8 @@ class ScreeningLogServiceImplTest {
         when(apiInterface.getSiteById("BearerTest", 1l, 1L)).thenReturn(siteDetails);
         when(patientTrackerService.findByNationalIdIgnoreCaseAndCountryIdAndIsDeleted("123qwe456",
                 1l, Constants.BOOLEAN_FALSE)).thenReturn(patientTracker);
+        when(assessmentRepository.save(new PatientAssessment(1l,
+                null, Constants.SCREENING, null, null))).thenReturn(patientAssessment);
         when(screeningMapper.mapScreeningLog(screeningLogDTO, newScreeningLog, site)).thenReturn(screeningLog);
         when(screeningLogRepository.save(screeningLogWithOutId)).thenReturn(screeningLogWithId);
 
@@ -371,6 +380,7 @@ class ScreeningLogServiceImplTest {
         ScreeningLogDTO screeningLogDTO = TestDataProvider.getScreeningLogDTO();
         screeningLogDTO.setUnitMeasurement("imperial");
         ScreeningLog screeningLog = TestDataProvider.getScreeningLog();
+        PatientAssessment patientAssessment = TestDataProvider.getPatientAssessment();
         screeningLogDTO.getBpLog().setBpLogDetails(TestDataProvider.getBpLogDetails());
         Site site = TestDataProvider.getSiteObject();
         MockedStatic<CommonUtil> commonUtil = mockStatic(CommonUtil.class);
@@ -396,6 +406,8 @@ class ScreeningLogServiceImplTest {
         when(apiInterface.getSiteById("BearerTest", 1l, 1L)).thenReturn(siteDetails);
         when(patientTrackerService.findByNationalIdIgnoreCaseAndCountryIdAndIsDeleted("123qwe456",
                 1l, Constants.BOOLEAN_FALSE)).thenReturn(patientTracker);
+        when(assessmentRepository.save(new PatientAssessment(1l,
+                null, Constants.SCREENING, null, 1l))).thenReturn(patientAssessment);
         when(screeningMapper.mapScreeningLog(screeningLogDTO, newScreeningLog, site)).thenReturn(screeningLog);
         when(screeningMapper.mapPatientTracker(patientTracker, screeningLogDTO, site)).thenReturn(patientTracker);
         when(screeningLogRepository.findById(1l)).thenReturn(Optional.ofNullable(screeningLog));
@@ -422,6 +434,7 @@ class ScreeningLogServiceImplTest {
         ScreeningLogDTO screeningLogDTO = TestDataProvider.getScreeningLogDTO();
         screeningLogDTO.setBioMetrics(null);
         ScreeningLog screeningLog = TestDataProvider.getScreeningLog();
+        PatientAssessment patientAssessment = TestDataProvider.getPatientAssessment();
         screeningLogDTO.getBpLog().setBpLogDetails(TestDataProvider.getBpLogDetails());
         Site site = TestDataProvider.getSiteObject();
         MockedStatic<CommonUtil> commonUtil = mockStatic(CommonUtil.class);
@@ -450,6 +463,8 @@ class ScreeningLogServiceImplTest {
         when(apiInterface.getSiteById("BearerTest", 1l, 1L)).thenReturn(siteDetails);
         when(patientTrackerService.findByNationalIdIgnoreCaseAndCountryIdAndIsDeleted("123qwe456",
                 1l, Constants.BOOLEAN_FALSE)).thenReturn(patientTracker);
+        when(assessmentRepository.save(new PatientAssessment(1l,
+                null, Constants.SCREENING, null, 1l))).thenReturn(patientAssessment);
         when(screeningMapper.mapScreeningLog(screeningLogDTO, newScreeningLog, site)).thenReturn(screeningLog);
         when(screeningMapper.mapPatientTracker(patientTracker, screeningLogDTO, site)).thenReturn(patientTracker);
         when(screeningLogRepository.save(screeningLogWithOutId)).thenReturn(screeningLogWithId);

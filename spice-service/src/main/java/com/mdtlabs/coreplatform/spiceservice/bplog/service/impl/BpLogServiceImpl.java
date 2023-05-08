@@ -69,7 +69,7 @@ public class BpLogServiceImpl implements BpLogService {
 	 * {@inheritDoc}
 	 */
 	@Transactional
-	public BpLog addBpLog(BpLog bpLog, boolean isPatientTrackerUpdate) {
+	public BpLog addBpLog(BpLog bpLog, boolean isPatientTrackerUpdate, boolean updateAssessment) {
 		Logger.logInfo("In BpLogServiceImpl, create new bp log information");
 		validationCheck(bpLog);
 		bpLog.setAssessmentTenantId(UserSelectedTenantContextHolder.get());
@@ -83,6 +83,8 @@ public class BpLogServiceImpl implements BpLogService {
 						.getTreatmentPlanFollowupDate(patientTreatmentPlan.getBpCheckFrequency(), Constants.DEFAULT);
 			}
 			patientTrackerService.updatePatientTrackerForBpLog(bpLog.getPatientTrackId(), bpLog, nextBpAssessmentDate);
+		}
+		if(updateAssessment){
 			patientAssessmentRepository.save(new PatientAssessment(bpLog.getId(), null, bpLog.getType(),
 					bpLog.getTenantId(), bpLog.getPatientTrackId()));
 		}

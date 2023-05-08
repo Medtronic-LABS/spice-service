@@ -50,7 +50,7 @@ public class GlucoseLogController {
         GlucoseLog glucoseLog = modelMapper.map(glucoseLogDto, GlucoseLog.class);
     	glucoseLog.setLatest(Constants.BOOLEAN_TRUE);
     	glucoseLog.setType(Constants.MEDICAL_REVIEW);
-        glucoseLogService.addGlucoseLog(glucoseLog, Constants.BOOLEAN_TRUE);
+        glucoseLogService.addGlucoseLog(glucoseLog, Constants.BOOLEAN_TRUE, Constants.BOOLEAN_TRUE);
         return new SuccessResponse<>(SuccessCode.GLUCOSE_LOG_SAVE, HttpStatus.CREATED);
     }
 

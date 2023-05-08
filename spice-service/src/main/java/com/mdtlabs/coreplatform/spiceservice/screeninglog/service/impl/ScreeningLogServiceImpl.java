@@ -155,7 +155,7 @@ public class ScreeningLogServiceImpl implements ScreeningLogService {
         }
         BpLog bpLog = createBpLog(screeningLogDto, patientTracker);
         bpLog.setScreeningId(screeningLogResponse.getId());
-        bpLogService.addBpLog(bpLog, Constants.BOOLEAN_FALSE);
+        bpLogService.addBpLog(bpLog, Constants.BOOLEAN_FALSE, Constants.BOOLEAN_FALSE);
         GlucoseLog glucoseLog = addGlucoseLog(screeningLogDto, patientTracker, screeningLogResponse);
         screeningLogResponse.setPatientTrackId(patientTracker.getId());
         Long glucoseId = Objects.isNull(glucoseLog) ? null : glucoseLog.getId();
@@ -194,7 +194,7 @@ public class ScreeningLogServiceImpl implements ScreeningLogService {
         if (CommonUtil.isGlucoseLogGiven(screeningLogDto.getGlucoseLog())) {
             glucoseLog = createGlucoseLog(screeningLogDto, patientTracker);
             glucoseLog.setScreeningId(screeningLogResponse.getId());
-            glucoseLogService.addGlucoseLog(glucoseLog, Constants.BOOLEAN_FALSE);
+            glucoseLogService.addGlucoseLog(glucoseLog, Constants.BOOLEAN_FALSE, Constants.BOOLEAN_FALSE);
         }
         Long glucoseLogId = Objects.isNull(glucoseLog) ? null : glucoseLog.getId();
         if(!Objects.isNull(screeningLogDto.getGlucoseLog()) && !Objects.isNull(screeningLogDto.getGlucoseLog().getDiabetes())){

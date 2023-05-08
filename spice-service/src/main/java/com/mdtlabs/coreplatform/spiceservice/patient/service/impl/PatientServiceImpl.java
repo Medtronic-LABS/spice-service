@@ -442,7 +442,7 @@ public class PatientServiceImpl extends GenericServiceImpl<Patient> implements P
             glucoseLog = patientMapper.setGlucoseLog(data, null != existingGlucoseLog ? existingGlucoseLog : glucoseLog);
             if (!Objects.isNull(glucoseLog)) {
                 glucoseLog.setPatientTrackId(patientTracker.getId());
-                glucoseLog = glucoseLogService.addGlucoseLog(glucoseLog, Constants.BOOLEAN_FALSE);
+                glucoseLog = glucoseLogService.addGlucoseLog(glucoseLog, Constants.BOOLEAN_FALSE, Constants.BOOLEAN_FALSE);
             }
         }
         return glucoseLog;
@@ -473,7 +473,7 @@ public class PatientServiceImpl extends GenericServiceImpl<Patient> implements P
             bpLog = SpiceUtil.convertBpLogUnits(bpLog, UnitConstants.METRIC);
         }
         bpLog.setPatientTrackId(patientTracker.getId());
-        return bpLogService.addBpLog(bpLog, Constants.BOOLEAN_FALSE);
+        return bpLogService.addBpLog(bpLog, Constants.BOOLEAN_FALSE, Constants.BOOLEAN_FALSE);
     }
 
     /**

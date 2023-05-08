@@ -71,7 +71,7 @@ class GlucoseLogServiceImplTest {
     @DisplayName("NullCheckForGlucoseLog")
     void nullCheck() {
         Assertions.assertThrows(BadRequestException.class, ()->
-        {glucoseLogService.addGlucoseLog(null, false);});
+        {glucoseLogService.addGlucoseLog(null, false, Constants.BOOLEAN_FALSE);});
     }
 
     @Test
@@ -98,7 +98,7 @@ class GlucoseLogServiceImplTest {
                 Constants.MEDICAL_REVIEW, 1l, 1l))).thenReturn(patientAssessment);
 
         //then
-        GlucoseLog result = glucoseLogService.addGlucoseLog(glucoseLog, Boolean.TRUE);
+        GlucoseLog result = glucoseLogService.addGlucoseLog(glucoseLog, Boolean.TRUE, Constants.BOOLEAN_TRUE);
         Assertions.assertEquals(glucoseLog.getGlucoseType(), result.getGlucoseType());
         Assertions.assertNotNull(patientTreatmentPlan);
         Assertions.assertNotNull(glucoseLog);
@@ -340,7 +340,7 @@ class GlucoseLogServiceImplTest {
                 Constants.MEDICAL_REVIEW, 1l, 1l))).thenReturn(patientAssessment);
 
         //then
-        GlucoseLog result = glucoseLogService.addGlucoseLog(actualGlucoseLog, Boolean.TRUE);
+        GlucoseLog result = glucoseLogService.addGlucoseLog(actualGlucoseLog, Boolean.TRUE, Constants.BOOLEAN_TRUE);
         Assertions.assertNull(result);
     }
 }

@@ -77,7 +77,7 @@ class BpLogServiceTest {
     @Test
     @DisplayName("NullBpLogSave Test")
     void addNullBpLog() {
-        Assertions.assertThrows(BadRequestException.class, ()-> {bpLogService.addBpLog(null, true);});
+        Assertions.assertThrows(BadRequestException.class, ()-> {bpLogService.addBpLog(null, true, Constants.BOOLEAN_TRUE);});
     }
 
     @Test
@@ -99,7 +99,7 @@ class BpLogServiceTest {
                 false, true)).thenReturn(bpLog);
         bpLog = bpLogService.getBpLogByPatientTrackIdAndIsLatest(bpLog.getPatientTrackId(),
                  true);
-        actualBpLog = bpLogService.addBpLog(bpLog, isPatientUpdate);
+        actualBpLog = bpLogService.addBpLog(bpLog, isPatientUpdate, Constants.BOOLEAN_TRUE);
         BpLog existingBpLog = bpLogRepository.findBypatientTrackId(bpLog.getPatientTrackId()).get(Constants.ZERO);
         Assertions.assertEquals(bpLog, existingBpLog);
         Assertions.assertTrue(isPatientUpdate);
@@ -127,7 +127,7 @@ class BpLogServiceTest {
     void checkPatientUpdate() {
         boolean isPatientTrackerUpdate = false;
         when(bpLogRepository.save(bpLog)).thenReturn(bpLog);
-        actualBpLog = bpLogService.addBpLog(bpLog, isPatientTrackerUpdate);
+        actualBpLog = bpLogService.addBpLog(bpLog, isPatientTrackerUpdate, Constants.BOOLEAN_FALSE);
         Assertions.assertFalse(isPatientTrackerUpdate);
         Assertions.assertEquals(bpLog, actualBpLog);
     }

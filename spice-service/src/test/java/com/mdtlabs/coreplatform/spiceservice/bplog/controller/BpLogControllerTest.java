@@ -1,5 +1,6 @@
 package com.mdtlabs.coreplatform.spiceservice.bplog.controller;
 
+import com.mdtlabs.coreplatform.common.Constants;
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
@@ -58,15 +59,15 @@ class BpLogControllerTest {
         bpLogDTO.setType("medicalreview");
         //when
         when(modelMapper.map(bpLogDTO, BpLog.class)).thenReturn(bpLog);
-        when(bpLogService.addBpLog(bpLog, true)).thenReturn(bpLog);
+        when(bpLogService.addBpLog(bpLog, true, Constants.BOOLEAN_TRUE)).thenReturn(bpLog);
         //then
         bpLogDTOSuccessResponse = bpLogController.addBpLog(bpLogDTO);
         Assertions.assertEquals(bpLogDTOSuccessResponse.getStatusCode(), HttpStatus.CREATED);
-        Assertions.assertEquals( bpLog.getType(),bpLogService.addBpLog(bpLog, true).getType());
+        Assertions.assertEquals( bpLog.getType(),bpLogService.addBpLog(bpLog, true, Constants.BOOLEAN_TRUE).getType());
         Assertions.assertEquals(bpLog.getAvgSystolic(),
-                bpLogService.addBpLog(bpLog, true).getAvgSystolic());
+                bpLogService.addBpLog(bpLog, true, Constants.BOOLEAN_TRUE).getAvgSystolic());
         Assertions.assertEquals(bpLog.getAvgDiastolic(),
-                bpLogService.addBpLog(bpLog, true).getAvgDiastolic());
+                bpLogService.addBpLog(bpLog, true, Constants.BOOLEAN_TRUE).getAvgDiastolic());
     }
 
     @Test
@@ -81,16 +82,16 @@ class BpLogControllerTest {
         //when
         when(modelMapper.map(bpLogDTO, BpLog.class)).thenReturn(bpLog);
         spiceUtil.when(() -> SpiceUtil.convertBpLogUnits(bpLog, UnitConstants.METRIC)).thenReturn(bpLog);
-        when(bpLogService.addBpLog(bpLog, true)).thenReturn(bpLog);
+        when(bpLogService.addBpLog(bpLog, true, Constants.BOOLEAN_TRUE)).thenReturn(bpLog);
         //then
         bpLogDTOSuccessResponse = bpLogController.addBpLog(bpLogDTO);
         spiceUtil.close();
         Assertions.assertEquals(bpLogDTOSuccessResponse.getStatusCode(), HttpStatus.CREATED);
-        Assertions.assertEquals( bpLog.getType(),bpLogService.addBpLog(bpLog, true).getType());
+        Assertions.assertEquals( bpLog.getType(),bpLogService.addBpLog(bpLog, true, Constants.BOOLEAN_TRUE).getType());
         Assertions.assertEquals(bpLog.getAvgSystolic(),
-                bpLogService.addBpLog(bpLog, true).getAvgSystolic());
+                bpLogService.addBpLog(bpLog, true, Constants.BOOLEAN_TRUE).getAvgSystolic());
         Assertions.assertEquals(bpLog.getAvgDiastolic(),
-                bpLogService.addBpLog(bpLog, true).getAvgDiastolic());
+                bpLogService.addBpLog(bpLog, true, Constants.BOOLEAN_TRUE).getAvgDiastolic());
     }
 
     @Test
