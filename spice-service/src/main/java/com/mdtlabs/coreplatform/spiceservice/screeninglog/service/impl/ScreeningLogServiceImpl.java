@@ -21,6 +21,8 @@ import com.mdtlabs.coreplatform.spiceservice.NotificationApiInterface;
 import com.mdtlabs.coreplatform.spiceservice.UserApiInterface;
 import com.mdtlabs.coreplatform.spiceservice.common.repository.RedRiskNotificationRepository;
 import com.mdtlabs.coreplatform.spiceservice.patientsymptom.service.PatientSymptomService;
+
+import org.apache.commons.lang.StringUtils;
 import org.json.simple.JSONObject;
 import org.modelmapper.ModelMapper;
 import org.modelmapper.TypeToken;
@@ -196,15 +198,18 @@ public class ScreeningLogServiceImpl implements ScreeningLogService {
         }
         Long glucoseLogId = Objects.isNull(glucoseLog) ? null : glucoseLog.getId();
         if(!Objects.isNull(screeningLogDto.getGlucoseLog()) && !Objects.isNull(screeningLogDto.getGlucoseLog().getDiabetes())){
-            List<Map<String, String>> symptomsMap = screeningLogDto.getGlucoseLog().getDiabetes();
+            List<PregnancySymptomsDTO> symptoms = screeningLogDto.getGlucoseLog().getDiabetes();
             List<PatientSymptom> patientSymptoms = new ArrayList<>();
-        	for(Map<String, String> symptomMap: symptomsMap) {
+        	for(PregnancySymptomsDTO symptom: symptoms) {
         		PatientSymptom patientSymptom = new PatientSymptom();
-        		patientSymptom.setSymptomId(Long.parseLong(symptomMap.get(Constants.ID)));
+        		patientSymptom.setSymptomId(symptom.getId());
         		patientSymptom.setType(Constants.DIABETES);
-        		patientSymptom.setName(symptomMap.get(Constants.NAME));
+        		patientSymptom.setName(symptom.getName());
         		patientSymptom.setGlucoseLogId(glucoseLogId);
         		patientSymptom.setPatientTrackId(patientTracker.getId());
+        		if(patientSymptom.getName().equalsIgnoreCase(Constants.OTHER) && !StringUtils.isBlank(screeningLogDto.getGlucoseLog().getDiabetesOtherSymptoms())){
+        			patientSymptom.setOtherSymptom(screeningLogDto.getGlucoseLog().getDiabetesOtherSymptoms());   
+        		}
         		patientSymptoms.add(patientSymptom);
         	}
         	patientSymptomService.addPatientSymptoms(patientSymptoms);
