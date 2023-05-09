@@ -1,5 +1,6 @@
 package com.mdtlabs.coreplatform.spiceservice.glucoselog.service.impl;
 
+import java.text.SimpleDateFormat;
 import java.util.ArrayList;
 import java.util.Calendar;
 import java.util.Date;
@@ -10,6 +11,7 @@ import java.util.Optional;
 
 import org.apache.commons.lang3.StringUtils;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
@@ -21,6 +23,7 @@ import com.mdtlabs.coreplatform.common.contexts.UserSelectedTenantContextHolder;
 import com.mdtlabs.coreplatform.common.exception.BadRequestException;
 import com.mdtlabs.coreplatform.common.exception.DataNotAcceptableException;
 import com.mdtlabs.coreplatform.common.exception.DataNotFoundException;
+import com.mdtlabs.coreplatform.common.exception.SpiceValidation;
 import com.mdtlabs.coreplatform.common.model.dto.spice.GlucoseLogDTO;
 import com.mdtlabs.coreplatform.common.model.dto.spice.PatientGlucoseLogDTO;
 import com.mdtlabs.coreplatform.common.model.dto.spice.RequestDTO;
@@ -86,7 +89,17 @@ public class GlucoseLogServiceImpl implements GlucoseLogService {
 			glucoseLog.setBgTakenOn(new Date());
 		}
 		glucoseLog.setAssessmentTenantId(UserSelectedTenantContextHolder.get());
-		GlucoseLog glucoseLogResponse = glucoseLogRepository.save(glucoseLog);
+		StringBuilder uuid = new StringBuilder().append(glucoseLog.getPatientTrackId()).append(Constants.HYPHEN)
+                .append(glucoseLog.getGlucoseType()).append(Constants.HYPHEN).append(glucoseLog.getGlucoseValue())
+                .append(Constants.HYPHEN).append(glucoseLog.getType()).append(Constants.HYPHEN)
+                .append(new SimpleDateFormat(Constants.CURRENT_TIMESTAMP_DATE_FORMAT_CONSTRAINTS).format(new Date()));
+        glucoseLog.setUuid(uuid.toString());
+        GlucoseLog glucoseLogResponse;
+        try {
+            glucoseLogResponse = glucoseLogRepository.save(glucoseLog);
+        } catch (DataIntegrityViolationException dataViolationException) {
+            throw new SpiceValidation(7006);
+        }
 
         if (isPatientTrackerUpdate) {
             PatientTreatmentPlan patientTreatmentPlan = patientTreatmentPlanService

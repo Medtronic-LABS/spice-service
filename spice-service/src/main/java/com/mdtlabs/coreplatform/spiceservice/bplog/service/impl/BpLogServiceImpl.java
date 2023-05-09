@@ -1,5 +1,6 @@
 package com.mdtlabs.coreplatform.spiceservice.bplog.service.impl;
 
+import java.text.SimpleDateFormat;
 import java.util.ArrayList;
 import java.util.Calendar;
 import java.util.Date;
@@ -9,6 +10,7 @@ import java.util.Objects;
 
 import org.apache.commons.lang3.StringUtils;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
@@ -19,6 +21,7 @@ import com.mdtlabs.coreplatform.common.contexts.UserContextHolder;
 import com.mdtlabs.coreplatform.common.contexts.UserSelectedTenantContextHolder;
 import com.mdtlabs.coreplatform.common.exception.BadRequestException;
 import com.mdtlabs.coreplatform.common.exception.DataNotFoundException;
+import com.mdtlabs.coreplatform.common.exception.SpiceValidation;
 import com.mdtlabs.coreplatform.common.logger.Logger;
 import com.mdtlabs.coreplatform.common.model.dto.spice.BpLogDTO;
 import com.mdtlabs.coreplatform.common.model.dto.spice.PatientBpLogsDTO;
@@ -73,7 +76,17 @@ public class BpLogServiceImpl implements BpLogService {
 		Logger.logInfo("In BpLogServiceImpl, create new bp log information");
 		validationCheck(bpLog);
 		bpLog.setAssessmentTenantId(UserSelectedTenantContextHolder.get());
-		BpLog bpLogResponse = bpLogRepository.save(bpLog);
+		StringBuilder uuid = new StringBuilder().append(bpLog.getPatientTrackId()).append(Constants.HYPHEN)
+                .append(bpLog.getAvgSystolic()).append(Constants.HYPHEN).append(bpLog.getAvgDiastolic())
+                .append(Constants.HYPHEN).append(bpLog.getType()).append(Constants.HYPHEN)
+                .append(new SimpleDateFormat(Constants.CURRENT_TIMESTAMP_DATE_FORMAT_CONSTRAINTS).format(new Date()));
+        bpLog.setUuid(uuid.toString());
+        BpLog bpLogResponse;
+        try {
+        	bpLogResponse = bpLogRepository.save(bpLog);
+        } catch (DataIntegrityViolationException dataViolationException) {
+            throw new SpiceValidation(8003);
+        }
 		if (isPatientTrackerUpdate) {
 			PatientTreatmentPlan patientTreatmentPlan = patientTreatmentPlanService
 					.getPatientTreatmentPlan(bpLog.getPatientTrackId());
