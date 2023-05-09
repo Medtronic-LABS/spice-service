@@ -533,17 +533,17 @@ public class ScreeningLogServiceImpl implements ScreeningLogService {
         setBioDataOld(screeningLogDto, bioData);
         GlucoseLog glucoseLogData = new GlucoseLog();
         JSONObject glucoseLogDataOld = new JSONObject(screeningLogDto.getGlucose_log());
-        if (null != glucoseLogDataOld.get(FieldConstants.GLUCOSE_VALUE)) {
-            glucoseLogData.setGlucoseValue(Double.parseDouble(glucoseLogDataOld.get(FieldConstants.GLUCOSE_VALUE).toString()));
-        }
-        glucoseLogData.setGlucoseType(glucoseLogDataOld.get(Constants.GLUCOSE_TYPE).toString());
-        DateFormat df = new SimpleDateFormat(Constants.DATE_FORMAT_OLD_SCREENING_LOG);
-        Date result;
         try {
-            result = df.parse(glucoseLogDataOld.get(Constants.GLUCOSE_DATE_TIME).toString());
-            SimpleDateFormat sdf = new SimpleDateFormat(Constants.JSON_DATE_FORMAT);
-            sdf.setTimeZone(TimeZone.getTimeZone(Constants.GMT));
-            glucoseLogData.setGlucoseDateTime(result);
+            if (null != glucoseLogDataOld.get(FieldConstants.GLUCOSE_VALUE)) {
+                Logger.logInfo("Constructing the glucose log details");
+                DateFormat df = new SimpleDateFormat(Constants.DATE_FORMAT_OLD_SCREENING_LOG);
+                glucoseLogData.setGlucoseValue(Double.parseDouble(glucoseLogDataOld.get(FieldConstants.GLUCOSE_VALUE).toString()));
+                glucoseLogData.setGlucoseType(glucoseLogDataOld.get(Constants.GLUCOSE_TYPE).toString());
+                Date result = df.parse(glucoseLogDataOld.get(Constants.GLUCOSE_DATE_TIME).toString());
+                SimpleDateFormat sdf = new SimpleDateFormat(Constants.JSON_DATE_FORMAT);
+                sdf.setTimeZone(TimeZone.getTimeZone(Constants.GMT));
+                glucoseLogData.setGlucoseDateTime(result);
+            }
         } catch (ParseException e) {
             Logger.logError(e);
         }
@@ -551,7 +551,7 @@ public class ScreeningLogServiceImpl implements ScreeningLogService {
         ScreeningLogDTO constructedScreeningLogDto = new ScreeningLogDTO();
         constructScreeningLogDto(screeningLogDto, constructedScreeningLogDto, bioData, setBpLogData(screeningLogDto), glucoseLogData);
         Site site = apiInterface.getSiteByRefId(CommonUtil.getAuthToken(), UserSelectedTenantContextHolder.get(),
-                screeningLogDto.getSite());
+                screeningLogDto.getSiteId());
 
         DeviceDetails deviceDetails = deviceDetailsService.findByRefId(screeningLogDto.getDevice_info_id());
         constructedScreeningLogDto.setSiteId(site.getId());
@@ -626,7 +626,15 @@ public class ScreeningLogServiceImpl implements ScreeningLogService {
         if (null != bioMetricsOld.get(Constants.WEIGHT)) {
             bioMetrics.setWeight(Double.parseDouble(bioMetricsOld.get(Constants.WEIGHT).toString()));
         }
-        bioMetrics.setBmi(Double.parseDouble(bioMetricsOld.get(Constants.BMI).toString()));
+        if (null != bioMetricsOld.get(Constants.BMI)) {
+            Logger.logInfo("Get BMI from biometrics");
+            bioMetrics.setBmi(Double.parseDouble(bioMetricsOld.get(Constants.BMI).toString()));
+        }
+        JSONObject bioDataOld = screeningLogDto.getBio_data();
+        if (null != bioDataOld.get(Constants.BMI)) {
+            Logger.logInfo("Get BMI from bio data");
+            bioMetrics.setBmi(Double.parseDouble(bioDataOld.get(Constants.BMI).toString()));
+        }
         constructCustomizedWorkflow(screeningLogDto, constructedScreeningLogDto);
         constructedScreeningLogDto.setBioData(bioData);
         constructedScreeningLogDto.setBpLog(bpLogData);
