@@ -455,7 +455,9 @@ public class PrescriptionServiceImpl implements PrescriptionService {
             Map<String, Object> product = products.size() > 0 ? products.get(0) : null;
             QualipharmPrescriptionResponseDTO qualipharmPrescriptionResponse = new QualipharmPrescriptionResponseDTO();
             QualipharmCommodityDTO commodityDTO = new QualipharmCommodityDTO();
-            if (!Objects.isNull(product) && Integer.parseInt(product.get(Constants.AVAILABLE_STOCK).toString()) > 0) {
+
+            if (!Objects.isNull(product) && !Objects.isNull(product.get(Constants.AVAILABLE_STOCK)) &&
+                    Integer.parseInt(product.get(Constants.AVAILABLE_STOCK).toString()) > 0) {
                Integer availableStock = Integer.parseInt(product.get(Constants.AVAILABLE_STOCK).toString());
                 Integer doseFrequencyValue = Constants.DOSE_FREQUENCY.get(prescription.getDosageFrequencyName());
                 int requestedDays = prescription.getPrescriptionFilledDays();
