@@ -618,13 +618,13 @@ public class MedicalReviewServiceImpl implements MedicalReviewService {
                 cultureId = cultureService.getCultureByName(Constants.DEFAULT_CULTURE_VALUE).getId();
             }
             Map<Long, String> physicalExamMap = Constants.CULTURE_VALUES_MAP.get(cultureId).get(Constants.CULTURE_VALUE_PHYSICAL_EXAMINATION);
-            Map<Long, String> compliantsMap = Constants.CULTURE_VALUES_MAP.get(cultureId).get(Constants.CULTURE_VALUE_COMPLIANTS);
+            Map<Long, String> complaintsMap = Constants.CULTURE_VALUES_MAP.get(cultureId).get(Constants.CULTURE_VALUE_COMPLAINTS);
             for (PatientMedicalReview patientMedicalReview : patientMedicalReviews) {
                 physicalExams = patientMedicalReview
                         .getPhysicalExams().stream().map(physicalExam -> Map.of(FieldConstants.NAME,
                                 physicalExam.getName(), Constants.CULTURE_VALUE, physicalExamMap.get(physicalExam.getId())))
                         .collect(Collectors.toSet());
-                complaints = patientMedicalReview.getComplaints().stream().map(compliants -> Map.of(FieldConstants.NAME, compliants.getName(), Constants.CULTURE_VALUE, compliantsMap.get(compliants.getId())))
+                complaints = patientMedicalReview.getComplaints().stream().map(compliants -> Map.of(FieldConstants.NAME, compliants.getName(), Constants.CULTURE_VALUE, complaintsMap.get(compliants.getId())))
                         .collect(Collectors.toSet());
                 patientMedicalReviewDtos.add(new PatientMedicalReviewDTO(patientMedicalReview.getId(),
                         patientMedicalReview.getPatientVisitId(), physicalExams, complaints,

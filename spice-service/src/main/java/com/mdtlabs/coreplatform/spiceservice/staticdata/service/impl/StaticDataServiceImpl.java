@@ -529,7 +529,7 @@ public class StaticDataServiceImpl implements StaticDataService {
         comorbidities.stream().forEach(comorbidity -> comorbidity.setCultureValue(cultureMap.get(comorbidity.getId())));
         response.setComorbidity(comorbidities);        
         
-        cultureMap = cultureValuesMap.get(Constants.CULTURE_VALUE_COMPLIANTS);   
+        cultureMap = cultureValuesMap.get(Constants.CULTURE_VALUE_COMPLAINTS);   
         List<Complaints> compliants = complaintsService.findByIsDeletedFalseAndIsActiveTrue();
         compliants.stream().forEach(compliant -> compliant.setCultureValue(cultureMap.get(compliant.getId())));
         response.setComplaints(compliants);

@@ -398,7 +398,7 @@ class MedicalReviewServiceImplTest {
         List<PatientMedicalReview> patientMedicalReviews = List.of(patientMedicalReview);
         List<PatientLabTest> patientLabTests  = List.of(TestDataProvider.getPatientLabTest());
         Map<String, Map<Long, String>> cultureMap = Map.of(Constants.CULTURE_VALUE_PHYSICAL_EXAMINATION,
-                Map.of(1L, Constants.CULTURE_VALUE), Constants.CULTURE_VALUE_COMPLIANTS,
+                Map.of(1L, Constants.CULTURE_VALUE), Constants.CULTURE_VALUE_COMPLAINTS,
                 Map.of(1L, Constants.CULTURE_VALUE));
         Constants.CULTURE_VALUES_MAP = Map.of(1l, cultureMap);
 
@@ -445,7 +445,7 @@ class MedicalReviewServiceImplTest {
                 requestDTO.getPatientVisitId())).thenReturn(patientMedicalReviews);
         when(cultureService.getCultureByName(Constants.DEFAULT_CULTURE_VALUE)).thenReturn(culture);
         Map<String, Map<Long, String>> cultureMap = Map.of(Constants.CULTURE_VALUE_PHYSICAL_EXAMINATION,
-                Map.of(1L, Constants.CULTURE_VALUE), Constants.CULTURE_VALUE_COMPLIANTS,
+                Map.of(1L, Constants.CULTURE_VALUE), Constants.CULTURE_VALUE_COMPLAINTS,
                 Map.of(1L, Constants.CULTURE_VALUE));
         Constants.CULTURE_VALUES_MAP = Map.of(1l, cultureMap);
 
