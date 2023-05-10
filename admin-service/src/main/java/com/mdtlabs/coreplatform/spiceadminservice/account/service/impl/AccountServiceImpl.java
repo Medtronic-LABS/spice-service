@@ -249,15 +249,13 @@ public class AccountServiceImpl implements AccountService {
             countryId = !Objects.isNull(organization) ? organization.getFormDataId() : null;
         }
         
-        if (Boolean.TRUE.equals(searchRequestDto.getIsPaginated())) {
-            Pageable pageable = Pagination.setPagination(searchRequestDto.getSkip(), searchRequestDto.getLimit(),
-                Constants.UPDATED_AT, false);
-            Page<Account> accounts = accountRepository.getDeactivatedAccounts(searchTerm, countryId, pageable);
-            if (!Objects.isNull(accounts) && !accounts.isEmpty()) {
-                response.setTotalCount(accounts.getTotalElements());
-                response.setData(modelMapper.map(accounts.stream().toList(), new TypeToken<List<AccountDTO>>() {
-                }.getType()));
-            }
+        Pageable pageable = Pagination.setPagination(searchRequestDto.getSkip(), searchRequestDto.getLimit(),
+            Constants.UPDATED_AT, false);
+        Page<Account> accounts = accountRepository.getDeactivatedAccounts(searchTerm, countryId, pageable);
+        if (!Objects.isNull(accounts) && !accounts.isEmpty()) {
+            response.setTotalCount(accounts.getTotalElements());
+            response.setData(modelMapper.map(accounts.stream().toList(), new TypeToken<List<AccountDTO>>() {
+            }.getType()));
         }
         return response;
     }

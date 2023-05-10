@@ -773,12 +773,6 @@ public class PatientServiceImpl extends GenericServiceImpl<Patient> implements P
         PatientPregnancyDetails pregnancyDetails = null;
         pregnancyDetails = mapper.map(requestData, PatientPregnancyDetails.class);
         pregnancyDetails.setId(requestData.getPatientPregnancyId());
-        boolean isDiagnosis = pregnancyDetails.getDiagnosis().stream()
-            .anyMatch(data -> data.equalsIgnoreCase(Constants.NONE));
-        if (isDiagnosis) {
-            pregnancyDetails.setIsOnTreatment(existingPregnantDetails.getIsOnTreatment());
-            pregnancyDetails.setDiagnosisTime(existingPregnantDetails.getDiagnosisTime());
-        }
         pregnancyDetails = pregnancyDetailsRepository.save(pregnancyDetails);
         PatientTracker patientTracker = patientTrackerService.getPatientTrackerById(requestData.getPatientTrackId());
         updatePatientTrackForPregnancyDetails(patientTracker, requestData);

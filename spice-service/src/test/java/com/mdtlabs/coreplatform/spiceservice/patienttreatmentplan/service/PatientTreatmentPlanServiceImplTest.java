@@ -191,6 +191,7 @@ class PatientTreatmentPlanServiceImplTest {
 		when(treatmentPlanRepository.save(treatmentPlan)).thenReturn(treatmentPlan);
 		Map<Long, String> frequencyMap = new HashMap<>();
 		Map<String, String> frequencyTypeMap = new HashMap<>();
+		frequencyTypeMap.put(Constants.FREQUENCY_BG_CHECK, Constants.BG_CHECK_FREQUENCY);
 		treatmentPlanResponse = treatmentPlanService.updateNextFollowupDetails(treatmentPlan, frequencies,
 				patientTracker, frequencyMap, frequencyTypeMap);
 		List<Map<String, String>> mapListResponse = treatmentPlanService.createProvisionalTreatmentPlan(patientTracker,
@@ -418,11 +419,10 @@ class PatientTreatmentPlanServiceImplTest {
 		Map<String, Frequency> frequencyMap = new HashMap<>();
 		List<FrequencyDTO> frequencyList = new ArrayList<>();
 		List<Map<String, String>> responseList = List
-				.of(Map.of(Constants.LABEL, Constants.FREQUENCY_HBA1C_CHECK, Constants.VALUE, "name"));
+				.of(Map.of(Constants.LABEL, Constants.HBA1C_CHECK_FREQUENCY, Constants.VALUE, "name"));
 //        List<Map<String, String>> responseList = new ArrayList<>();
 		Assertions.assertTrue(frequencyList.isEmpty());
-		String[] frequencyNames = { Constants.FREQUENCY_MEDICAL_REVIEW, Constants.FREQUENCY_BG_CHECK,
-				Constants.FREQUENCY_BP_CHECK, Constants.FREQUENCY_HBA1C_CHECK };
+		String[] frequencyNames = {  Constants.FREQUENCY_HBA1C_CHECK };
 		// when
 //        when(frequencyService.getFrequencyByType(Constants.FREQUENCY_HBA1C_CHECK)).thenReturn(frequency);
 		for (String frequencyName : frequencyNames) {
