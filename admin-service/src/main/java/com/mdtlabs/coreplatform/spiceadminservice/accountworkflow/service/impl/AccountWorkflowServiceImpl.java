@@ -71,8 +71,11 @@ public class AccountWorkflowServiceImpl implements AccountWorkflowService {
         if (Objects.isNull(searchRequestDto.getCountryId()) || 0 == searchRequestDto.getCountryId()) {
             throw new DataNotAcceptableException(1001);
         }
-        Pageable pageable = Pagination.setPagination(searchRequestDto.getSkip(), searchRequestDto.getLimit(),
-            List.of(Order.asc(Constants.MODULE_TYPE), Order.desc(Constants.UPDATED_AT)));
+        Pageable pageable = null;
+        if (searchRequestDto.getLimit() > 0) {
+            pageable = Pagination.setPagination(searchRequestDto.getSkip(), searchRequestDto.getLimit(),
+                    List.of(Order.asc(Constants.MODULE_TYPE), Order.desc(Constants.UPDATED_AT)));
+        }
         String searchTerm = searchRequestDto.getSearchTerm();
         if (!CommonUtil.isValidSearchData(searchTerm, Constants.REGEX_SEARCH_PATTERN)) {
             return new ResponseListDTO(null, Constants.LONG_ZERO);
