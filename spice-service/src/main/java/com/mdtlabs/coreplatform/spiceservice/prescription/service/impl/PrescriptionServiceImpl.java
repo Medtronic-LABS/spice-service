@@ -523,7 +523,7 @@ public class PrescriptionServiceImpl implements PrescriptionService {
         Date lastReviewDate = null;
         if (updateDate) {
             nextMedicalReviewDate = patientTreatmentPlanService.getNextFollowUpDate(patientTrackId,
-                    Constants.MEDICAL_REVIEW_FREQUENCY);
+                    Constants.FREQUENCY_MEDICAL_REVIEW);
             lastReviewDate = new Date();
         }
         if (!isMedicationPrescribed) {

@@ -21,11 +21,11 @@ import com.mdtlabs.coreplatform.spiceservice.metadata.service.UnitService;
 @Service
 public class UnitServiceImpl extends GenericServiceImpl<Unit> implements UnitService {
 	
-	 @Autowired
-	 UnitRepository unitRepository;
+    @Autowired
+    UnitRepository unitRepository;
 
-	 @Override
-	 public List<Unit> getUnitsByType(String type) {
-	     return unitRepository.findByType(type);
-	 }
+    @Override
+    public List<Unit> getUnitsByType(String type) {
+        return unitRepository.findByType(type.toUpperCase());
+    }
 }
