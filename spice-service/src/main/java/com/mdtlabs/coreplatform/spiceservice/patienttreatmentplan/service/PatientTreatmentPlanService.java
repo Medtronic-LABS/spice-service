@@ -57,10 +57,12 @@ public interface PatientTreatmentPlanService {
 	 * @param patientTracker - entity
 	 * @param cvdRiskLevel - cvd risk level
 	 * @param tenantId - tenant id
+	 * @param addHba1c
+	 * @param setBgDefaultFrequency
 	 * @return treatment plan response
 	 */
 	public List<Map<String, String>> createProvisionalTreatmentPlan(PatientTracker patientTracker,
-		String cvdRiskLevel, Long tenantId);
+		String cvdRiskLevel, Long tenantId, boolean addHba1c, boolean setBgDefaultFrequency);
 
 	/**
 	 * <p>

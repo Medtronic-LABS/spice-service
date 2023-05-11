@@ -195,7 +195,7 @@ class PatientTreatmentPlanServiceImplTest {
 		treatmentPlanResponse = treatmentPlanService.updateNextFollowupDetails(treatmentPlan, frequencies,
 				patientTracker, frequencyMap, frequencyTypeMap);
 		List<Map<String, String>> mapListResponse = treatmentPlanService.createProvisionalTreatmentPlan(patientTracker,
-				cvdRiskLevel, tenantId);
+				cvdRiskLevel, tenantId, false, false);
 		TestDataProvider.cleanUp();
 		Assertions.assertEquals(treatmentPlanResponse, mapListResponse);
 	}
@@ -438,8 +438,7 @@ class PatientTreatmentPlanServiceImplTest {
 		}
 		Map<String, String> frequencyTypeMap = new HashMap<>();
 		frequencyTypeMap.put(Constants.FREQUENCY_HBA1C_CHECK, Constants.HBA1C_CHECK_FREQUENCY);
-		List<Map<String, String>> actualList = treatmentPlanService.constructTreatmentPlanResponse(frequencyNames,
-				frequencyList, frequencyTypeMap);
+		List<Map<String, String>> actualList = treatmentPlanService.constructTreatmentPlanResponse(frequencyList, frequencyTypeMap);
 		Assertions.assertEquals(responseList.get(0), actualList.get(0));
 
 	}
@@ -474,7 +473,7 @@ class PatientTreatmentPlanServiceImplTest {
 		when(treatmentPlanRepository.save(updatedTreatmentPlan)).thenReturn(updatedTreatmentPlan);
 		//then
 		List<Map<String, String>> actualresponse = treatmentPlanService.createProvisionalTreatmentPlan(patientTracker,
-				cvdRiskLevel, tenantId);
+				cvdRiskLevel, tenantId, false, false);
 		TestDataProvider.cleanUp();
 		Assertions.assertEquals(treatmentPlanResponse, actualresponse);
 
@@ -513,7 +512,7 @@ class PatientTreatmentPlanServiceImplTest {
 		Map<String, String> frequencyTypeMap = new HashMap<>();
 		treatmentPlanResponse = treatmentPlanService.updateNextFollowupDetailsForExisting(treatmentPlan, patientTracker,
 				frequencyMap, frequencyTypeMap);
-		actualresponse = treatmentPlanService.createProvisionalTreatmentPlan(patientTracker, cvdRiskLevel, tenantId);
+		actualresponse = treatmentPlanService.createProvisionalTreatmentPlan(patientTracker, cvdRiskLevel, tenantId, false, false);
 		TestDataProvider.cleanUp();
 		dateUtil.close();
 		Assertions.assertEquals(treatmentPlanResponse, actualresponse);

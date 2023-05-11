@@ -710,8 +710,9 @@ public class ScreeningLogServiceImpl implements ScreeningLogService {
             Integer weeksOfPregnancy = pregnancyAncDTO.getWeeksOfPregnancy();
             if (!Objects.isNull(weeksOfPregnancy)) {
                 patientTracker.setWeeksOfPregnancy(pregnancyAncDTO.getWeeksOfPregnancy());
-                patientTracker.setLastMenstrualDateAnc(new Date(screeningLog.getScreeningDateTime().getTime()
-                        - Duration.ofDays(pregnancyAncDTO.getWeeksOfPregnancy() * 7).toMillis()));
+//                patientTracker.setLastMenstrualDateAnc(new Date(screeningLog.getScreeningDateTime().getTime()
+//                        - Duration.ofDays(pregnancyAncDTO.getWeeksOfPregnancy() * 7).toMillis()));
+                patientTracker.setLastMenstrualDateAnc(pregnancyAncDTO.getLastMenstrualDateAnc());
             } else {
                 patientTracker.setWeeksOfPregnancy(null);
                 patientTracker.setLastMenstrualDateAnc(null);
@@ -722,6 +723,18 @@ public class ScreeningLogServiceImpl implements ScreeningLogService {
                 if (!(pregnancySymptomsList.size() == 1 && pregnancySymptomsList.get(0).getName().equals(Constants.NO_SYMPTOMS))) {
                     patientTracker.setRedRiskPatient(Constants.BOOLEAN_TRUE);
                 }
+            }
+            if(!Objects.isNull(pregnancyAncDTO.getIsInterestedToEnroll())) {
+            	patientTracker.setIsInterestedToEnroll(pregnancyAncDTO.getIsInterestedToEnroll());
+            }
+            if(!Objects.isNull(pregnancyAncDTO.getIsIptDrugProvided())) {
+            	patientTracker.setIsIptDrugProvided(pregnancyAncDTO.getIsIptDrugProvided());
+            }
+            if(!Objects.isNull(pregnancyAncDTO.getIsIronFolateProvided())) {
+            	patientTracker.setIsIronFolateProvided(pregnancyAncDTO.getIsIronFolateProvided());
+            }
+            if(!Objects.isNull(pregnancyAncDTO.getIsMosquitoNetProvided())) {
+            	patientTracker.setIsMosquitoNetProvided(pregnancyAncDTO.getIsMosquitoNetProvided());
             }
         }
         return patientTracker;

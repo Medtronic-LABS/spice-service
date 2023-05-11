@@ -82,10 +82,13 @@ public class PatientTreatmentPlanServiceImpl implements PatientTreatmentPlanServ
      * {@inheritDoc}
      */
     public List<Map<String, String>> createProvisionalTreatmentPlan(PatientTracker patientTracker, String cvdRiskLevel,
-            Long tenantId) {
+            Long tenantId, boolean addHba1c, boolean setBgDefaultFrequency) {
         Logger.logDebug("In PatientTreatmentPlanServiceImpl, create provisional Treatment plan");
         PatientTreatmentPlan treatmentPlan = getPatientTreatmentPlanByPatientTracker(patientTracker.getId());
         List<Frequency> frequencyList = frequencyService.getFrequencyListByRiskLevel(cvdRiskLevel);
+        if(!addHba1c) {
+        	frequencyList = frequencyList.stream().filter(frequency -> !frequency.getType().equalsIgnoreCase(Constants.FREQUENCY_HBA1C_CHECK)).toList();
+        }
         List<Map<String, String>> treatmentPlanResponse;
         if(Constants.CULTURE_VALUES_MAP.isEmpty()) {
             cultureService.getCultureValues();
@@ -107,11 +110,11 @@ public class PatientTreatmentPlanServiceImpl implements PatientTreatmentPlanServ
             treatmentPlan.setTenantId(tenantId);
             treatmentPlan.setPatientTrackId(patientTracker.getId());
             treatmentPlan.setRiskLevel(cvdRiskLevel);
-            treatmentPlan.setBgCheckFrequency(Constants.BG_PROVISIONAL_FREQUENCY_NAME);
+            treatmentPlan.setBgCheckFrequency(setBgDefaultFrequency ? Constants.BG_DEFAULT_FREQUENCY : Constants.BG_PROVISIONAL_FREQUENCY_NAME);
             treatmentPlan.setIsProvisional(Constants.BOOLEAN_TRUE);
-            setFrequencies(frequencyList, treatmentPlan);
+            setFrequencies(frequencyList, treatmentPlan, setBgDefaultFrequency);
             treatmentPlan = patientTreatmentPlanRepository.save(treatmentPlan);
-            treatmentPlanResponse = updateNextFollowupDetails(treatmentPlan, frequencyList, patientTracker, frequencyMap, frequencyTypeMap);
+            treatmentPlanResponse = updateNextFollowupDetails(treatmentPlan, frequencyList, patientTracker, frequencyMap, frequencyTypeMap, addHba1c, setBgDefaultFrequency);
         } else {
             treatmentPlanResponse = updateNextFollowupDetailsForExisting(treatmentPlan, patientTracker, frequencyMap, frequencyTypeMap);
         }
@@ -205,7 +208,7 @@ public class PatientTreatmentPlanServiceImpl implements PatientTreatmentPlanServ
      * @return treatmentPlanDurations A Map of treatment plan frequencies for fields
      *         like medical review, bp check etc.,
      */
-    private Map<String, String> setFrequencies(List<Frequency> frequencyList, PatientTreatmentPlan treatmentPlan) {
+    private Map<String, String> setFrequencies(List<Frequency> frequencyList, PatientTreatmentPlan treatmentPlan, boolean setBgDefaultFrequency) {
         Map<String, String> treatmentPlanDurations = new HashMap<>();
         if (!frequencyList.isEmpty()) {
             for (Frequency frequency : frequencyList) {
@@ -215,7 +218,7 @@ public class PatientTreatmentPlanServiceImpl implements PatientTreatmentPlanServ
                     treatmentPlanDurations.put(Constants.BP_CHECK_FREQUENCY, frequency.getName());
                     break;
                 case Constants.FREQUENCY_BG_CHECK:
-                    treatmentPlanDurations.put(Constants.BG_CHECK_FREQUENCY, Constants.BG_PROVISIONAL_FREQUENCY_NAME);
+                    treatmentPlanDurations.put(Constants.BG_CHECK_FREQUENCY, (setBgDefaultFrequency ? frequency.getName() : Constants.BG_PROVISIONAL_FREQUENCY_NAME));
                     break;
                 case Constants.FREQUENCY_HBA1C_CHECK:
                     treatmentPlan.setHba1cCheckFrequency(frequency.getName());
@@ -244,7 +247,7 @@ public class PatientTreatmentPlanServiceImpl implements PatientTreatmentPlanServ
      * @return Treatment plan response
      */
     public List<Map<String, String>> updateNextFollowupDetails(PatientTreatmentPlan treatmentPlan,
-        List<Frequency> frequencyList, PatientTracker patientTracker, Map<Long, String> staticFrequencyMap, Map<String, String> frequencyTypeMap) {
+        List<Frequency> frequencyList, PatientTracker patientTracker, Map<Long, String> staticFrequencyMap, Map<String, String> frequencyTypeMap, boolean addHba1c, boolean setBgDefaultFrequency) {
         Logger.logDebug("In PatientTreatmentPlanServiceImpl, updates next follow up details");
         Map<String, Frequency> frequencyMap = new HashMap<>();
         if (!frequencyList.isEmpty()) {
@@ -271,8 +274,8 @@ public class PatientTreatmentPlanServiceImpl implements PatientTreatmentPlanServ
             }
         }
         patientTracker.setLastAssessmentDate(new Date());
-        String[] frequencyNames = { Constants.FREQUENCY_MEDICAL_REVIEW, Constants.FREQUENCY_BP_CHECK,
-                Constants.FREQUENCY_BG_CHECK, Constants.FREQUENCY_HBA1C_CHECK };
+//        String[] frequencyNames = { Constants.FREQUENCY_MEDICAL_REVIEW, Constants.FREQUENCY_BP_CHECK,
+//                Constants.FREQUENCY_BG_CHECK, Constants.FREQUENCY_HBA1C_CHECK };
         ModelMapper mapper = new ModelMapper();
         List<FrequencyDTO> frequencyDTOs = new ArrayList<>();
         for (Frequency frequency : frequencyList) {
@@ -280,7 +283,7 @@ public class PatientTreatmentPlanServiceImpl implements PatientTreatmentPlanServ
             frequencyDTO.setName(staticFrequencyMap.get(frequency.getId()));
             frequencyDTOs.add(frequencyDTO);
         }
-        return constructTreatmentPlanResponse(frequencyNames, frequencyDTOs, frequencyTypeMap);
+        return constructTreatmentPlanResponse(frequencyDTOs, frequencyTypeMap, addHba1c, setBgDefaultFrequency);
     }
     
     /**
@@ -302,11 +305,10 @@ public class PatientTreatmentPlanServiceImpl implements PatientTreatmentPlanServ
      * @param frequencies     - list of frequency entities
      * @return treatment plan response
      */
-    public List<Map<String, String>> constructTreatmentPlanResponse(String[] frequencyLabels,
-        List<FrequencyDTO> frequencies, Map<String, String> frequencyTypeMap) {
+    public List<Map<String, String>> constructTreatmentPlanResponse(List<FrequencyDTO> frequencies, Map<String, String> frequencyTypeMap, boolean addHba1c, boolean setBgDefaultFrequency) {
         Logger.logDebug("In PatientTreatmentPlanServiceImpl, construct patient treatment plan response");
         List<Map<String, String>> responseList = new ArrayList<>();
-        if (frequencyLabels.length == frequencies.size()) {
+//        if (frequencyLabels.length == frequencies.size()) {
             
             for (FrequencyDTO frequency : frequencies) {
                 Map<String, String> responseAsMap = new HashMap<>();
@@ -318,14 +320,19 @@ public class PatientTreatmentPlanServiceImpl implements PatientTreatmentPlanServ
                         break;
                     case Constants.FREQUENCY_BG_CHECK:
                         responseAsMap.put(Constants.LABEL, frequencyTypeMap.get(frequency.getType()));
-                        responseAsMap.put(Constants.VALUE, Constants.BG_PROVISIONAL_FREQUENCY_NAME);
+                        responseAsMap.put(Constants.VALUE, setBgDefaultFrequency ? frequency.getName() : Constants.BG_PROVISIONAL_FREQUENCY_NAME);
                         responseList.add(responseAsMap);
                         break;
                     default:
                         break;
                 }
             }
-        }
+//        }
+          if(!addHba1c) {
+        	  Map<String, String> responseAsMap = new HashMap<>();  
+        	  responseAsMap.put(Constants.LABEL, Constants.FREQUENCY_HBA1C_CHECK);
+              responseAsMap.put(Constants.VALUE, Constants.HYPHEN);
+          }
         return responseList;
     }
 

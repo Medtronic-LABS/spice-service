@@ -30,11 +30,12 @@ public interface PrescriptionHistoryRepository extends JpaRepository<Prescriptio
             + " patient_visit_id ORDER BY created_at DESC) AS row_number FROM prescription_history "
             + " WHERE (:prescriptionId IS null OR prescription_id = :prescriptionId )"
             + " AND (:patientVisitId IS null OR patient_visit_id = :patientVisitId)"
-            + " AND (:patientTrackId IS null OR patient_track_id = :patientTrackId) ) prescriptionhistories"
+            + " AND (:patientTrackId IS null OR patient_track_id = :patientTrackId)"
+            + " AND last_refill_date IS null ) prescriptionhistories"
             + " WHERE row_number = 1 ORDER BY created_at ASC";
 
     public static final String GET_FILL_PRESCRIPTION_HISTORY = "FROM PrescriptionHistory"
-            + " WHERE patientTrackId = :patientTrackId AND patientVisitId = :patientVisitId"
+            + " WHERE patientTrackId = :patientTrackId AND patientVisitIde = :patientVisitId"
             + " AND lastRefillDate IS NOT null ORDER BY createdAt DESC ";
     
     /**
