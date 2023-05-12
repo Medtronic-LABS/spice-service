@@ -155,8 +155,13 @@ public class AssessmentServiceImpl implements AssessmentService {
         Long glucoseId = constructGlucoseLog(assessmentDto, response);
         Long assessmentLogId = patientAssessmentRepository.save(new PatientAssessment(bpLog.getId(), glucoseId,
                 Constants.ASSESSMENT, assessmentDto.getTenantId(), assessmentDto.getPatientTrackId())).getId();
-        Boolean pregnancyRedRisk = setPregnancySymptoms(assessmentDto.getPregnancyAnc(), bpLog.getId(), patientTracker.getId(), assessmentLogId);
-        if (pregnancyRedRisk || Constants.HIGH.equals(riskLevel)) {
+        boolean pregnancyRedRisk = setPregnancySymptoms(assessmentDto.getPregnancyAnc(), bpLog.getId(), patientTracker.getId(), assessmentLogId);
+        if (pregnancyRedRisk) {
+            riskLevel = Constants.HIGH;
+            patientTracker.setRiskLevel(riskLevel);
+            riskMessage = setRiskMessage(riskLevel);
+        }
+        if (Constants.HIGH.equals(riskLevel)) {
             addRedRiskNotification(patientTracker, assessmentDto.getBpLog().getId(), glucoseId, assessmentLogId);
         }
         constructPatientResponse(assessmentDto, response, patientTracker, bpLog, glucoseId, assessmentLogId);
@@ -720,8 +725,8 @@ public class AssessmentServiceImpl implements AssessmentService {
      * @param patientTrackerId - patientTracker id
      * @param assessmentLogId  - assessmentLog id
      */
-    public Boolean setPregnancySymptoms(PregnancyAncDTO pregnancyAncDTO, Long bpLogId, Long patientTrackerId, Long assessmentLogId) {
-        Boolean redRisk = false;
+    public boolean setPregnancySymptoms(PregnancyAncDTO pregnancyAncDTO, Long bpLogId, Long patientTrackerId, Long assessmentLogId) {
+        boolean redRisk = false;
         if (!Objects.isNull(pregnancyAncDTO) && !Objects.isNull(pregnancyAncDTO.getPregnancySymptoms()) && pregnancyAncDTO.getPregnancySymptoms().size() > 0) {
             List<PatientSymptom> pregnancySymptomList = new ArrayList<>();
             List<PregnancySymptomsDTO> pregnancySymptomsList = pregnancyAncDTO.getPregnancySymptoms();
