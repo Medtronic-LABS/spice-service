@@ -35,7 +35,7 @@ public interface PrescriptionHistoryRepository extends JpaRepository<Prescriptio
             + " WHERE row_number = 1 ORDER BY created_at ASC";
 
     public static final String GET_FILL_PRESCRIPTION_HISTORY = "FROM PrescriptionHistory"
-            + " WHERE patientTrackId = :patientTrackId AND patientVisitIde = :patientVisitId"
+            + " WHERE patientTrackId = :patientTrackId AND patientVisitId = :patientVisitId"
             + " AND lastRefillDate IS NOT null ORDER BY createdAt DESC ";
     
     /**
