@@ -379,6 +379,10 @@ public class PatientServiceImpl extends GenericServiceImpl<Patient> implements P
             patientTracker.setWeeksOfPregnancy(null);
             patientTracker.setLastMenstrualDateAnc(null);
             patientTracker.setAttendedAncClinic(false);
+            patientTracker.setIsInterestedToEnroll(false);
+            patientTracker.setIsIptDrugProvided(false);
+            patientTracker.setIsIronFolateProvided(false);
+            patientTracker.setIsMosquitoNetProvided(false);
         }
         return patientTracker;
     }

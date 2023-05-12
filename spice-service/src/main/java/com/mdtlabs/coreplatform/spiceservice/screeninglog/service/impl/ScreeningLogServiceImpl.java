@@ -707,16 +707,7 @@ public class ScreeningLogServiceImpl implements ScreeningLogService {
         PregnancyAncDTO pregnancyAncDTO = screeningLog.getPregnancyAnc();
         if (!Objects.isNull(pregnancyAncDTO)) {
             patientTracker.setIsPregnantAnc(pregnancyAncDTO.getIsPregnantAnc());
-            Integer weeksOfPregnancy = pregnancyAncDTO.getWeeksOfPregnancy();
-            if (!Objects.isNull(weeksOfPregnancy)) {
-                patientTracker.setWeeksOfPregnancy(pregnancyAncDTO.getWeeksOfPregnancy());
-//                patientTracker.setLastMenstrualDateAnc(new Date(screeningLog.getScreeningDateTime().getTime()
-//                        - Duration.ofDays(pregnancyAncDTO.getWeeksOfPregnancy() * 7).toMillis()));
-                patientTracker.setLastMenstrualDateAnc(pregnancyAncDTO.getLastMenstrualDateAnc());
-            } else {
-                patientTracker.setWeeksOfPregnancy(null);
-                patientTracker.setLastMenstrualDateAnc(null);
-            }
+            patientTracker.setLastMenstrualDateAnc(pregnancyAncDTO.getLastMenstrualDateAnc());
             patientTracker.setAttendedAncClinic(pregnancyAncDTO.getAttendedAncClinic());
             List<PregnancySymptomsDTO> pregnancySymptomsList = pregnancyAncDTO.getPregnancySymptoms();
             if (!Objects.isNull(pregnancySymptomsList) && pregnancySymptomsList.size() > 0) {
@@ -724,18 +715,10 @@ public class ScreeningLogServiceImpl implements ScreeningLogService {
                     patientTracker.setRedRiskPatient(Constants.BOOLEAN_TRUE);
                 }
             }
-            if(!Objects.isNull(pregnancyAncDTO.getIsInterestedToEnroll())) {
-            	patientTracker.setIsInterestedToEnroll(pregnancyAncDTO.getIsInterestedToEnroll());
-            }
-            if(!Objects.isNull(pregnancyAncDTO.getIsIptDrugProvided())) {
-            	patientTracker.setIsIptDrugProvided(pregnancyAncDTO.getIsIptDrugProvided());
-            }
-            if(!Objects.isNull(pregnancyAncDTO.getIsIronFolateProvided())) {
-            	patientTracker.setIsIronFolateProvided(pregnancyAncDTO.getIsIronFolateProvided());
-            }
-            if(!Objects.isNull(pregnancyAncDTO.getIsMosquitoNetProvided())) {
-            	patientTracker.setIsMosquitoNetProvided(pregnancyAncDTO.getIsMosquitoNetProvided());
-            }
+            patientTracker.setIsInterestedToEnroll(pregnancyAncDTO.getIsInterestedToEnroll());
+            patientTracker.setIsIptDrugProvided(pregnancyAncDTO.getIsIptDrugProvided());
+            patientTracker.setIsIronFolateProvided(pregnancyAncDTO.getIsIronFolateProvided());
+            patientTracker.setIsMosquitoNetProvided(pregnancyAncDTO.getIsMosquitoNetProvided());
         }
         return patientTracker;
     }
