@@ -180,7 +180,7 @@ public class MedicalReviewServiceImpl implements MedicalReviewService {
         PatientMedicalReview patientMedicalReview = patientMedicalReviewMapper.setMedicalReviewDto(medicalReviewDto);
         if (!Objects.isNull(medicalReviewDto.getContinuousMedicalReview().getComplaints())) {   
             patientMedicalReview.setComplaints(complaintService
-            	.getComplaintsByIds(medicalReviewDto.getContinuousMedicalReview().getComplaints()));
+                    .getComplaintsByIds(medicalReviewDto.getContinuousMedicalReview().getComplaints()));
         }
         if (!Objects.isNull(medicalReviewDto.getContinuousMedicalReview().getPhysicalExams())) {
             patientMedicalReview.setPhysicalExams(physicalExaminationService
@@ -590,6 +590,10 @@ public class MedicalReviewServiceImpl implements MedicalReviewService {
             medicalReviewResponse.setPrescriptions(getPrescriptionHistory(patientVisit).stream()
                     .map(prescription -> modelMapper.map(prescription, PrescriptionResponseDTO.class))
                     .toList());
+        }
+
+        if (!medicalReviewListDto.isDetailedSummaryRequired() && (patientVisit.isPrescription() || patientVisit.isInvestigation())) {
+            medicalReviewResponse.setReviewedAt(patientVisit.getCreatedAt());
         }
 
         medicalReviewResponse.setPatientReviewDates(visits);
