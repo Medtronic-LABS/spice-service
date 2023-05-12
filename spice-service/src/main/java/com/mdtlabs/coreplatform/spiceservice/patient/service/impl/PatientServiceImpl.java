@@ -406,11 +406,13 @@ public class PatientServiceImpl extends GenericServiceImpl<Patient> implements P
         boolean addHba1c = (!Objects.isNull(data.getGlucoseLog())
         		&& !Objects.isNull(data.getGlucoseLog().getHba1c())) ? Boolean.TRUE : Boolean.FALSE;
         boolean setBgDefaultFrequency = false;
-        if(Boolean.TRUE.equals(patientTracker.getIsDiabetesDiagnosis()) || (!CommonUtil.isNull(patientTracker.getProvisionalDiagnosis()) && patientTracker.getProvisionalDiagnosis().contains(Constants.PROVISIONAL_DM))){
+        if (Boolean.TRUE.equals(patientTracker.getIsDiabetesDiagnosis())
+            || (!CommonUtil.isNull(patientTracker.getProvisionalDiagnosis())
+            && patientTracker.getProvisionalDiagnosis().contains(Constants.PROVISIONAL_DM))) {
         	setBgDefaultFrequency = true;
         }
-        List<Map<String, String>> treatmentPlanDurations = patientTreatmentPlanService
-            .createProvisionalTreatmentPlan(patientTracker, data.getCvdRiskLevel(), enrolledPatient.getTenantId(), addHba1c, setBgDefaultFrequency);
+        List<Map<String, String>> treatmentPlanDurations = patientTreatmentPlanService.createProvisionalTreatmentPlan(
+            patientTracker, data.getCvdRiskLevel(), enrolledPatient.getTenantId(), addHba1c, setBgDefaultFrequency);
         response.setTreatmentPlan(treatmentPlanDurations);
         if (!Objects.isNull(glucoseLog)) {
             response.setGlucoseLog(new GlucoseLogDTO(glucoseLog.getId(), glucoseLog.getHba1c(),
