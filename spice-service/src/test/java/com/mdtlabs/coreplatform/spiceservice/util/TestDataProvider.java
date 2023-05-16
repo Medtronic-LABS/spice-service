@@ -104,6 +104,7 @@ import com.mdtlabs.coreplatform.common.model.entity.spice.DosageForm;
 import com.mdtlabs.coreplatform.common.model.entity.spice.DosageFrequency;
 import com.mdtlabs.coreplatform.common.model.entity.spice.FormMetaUi;
 import com.mdtlabs.coreplatform.common.model.entity.spice.Frequency;
+import com.mdtlabs.coreplatform.common.model.entity.spice.FrequencyType;
 import com.mdtlabs.coreplatform.common.model.entity.spice.GlucoseLog;
 import com.mdtlabs.coreplatform.common.model.entity.spice.LabTest;
 import com.mdtlabs.coreplatform.common.model.entity.spice.LabTestResult;
@@ -373,6 +374,14 @@ public class TestDataProvider {
         frequency.setRiskLevel(Constants.CVD_RISK_MEDIUM);
         frequency.setDisplayOrder(Constants.FOUR);
         return frequency;
+    }
+
+    public static FrequencyType getFrequencyType() {
+        FrequencyType frequencyType = new FrequencyType();
+        frequencyType.setType(Constants.FREQUENCY_BP_CHECK);
+        frequencyType.setCultureId(1);
+        frequencyType.setCultureValue(Constants.FREQUENCY_BP_CHECK);
+        return frequencyType;
     }
      public static FrequencyDTO getFrequencyDTO() {
         return mapper.map(getFrequency(), FrequencyDTO.class);

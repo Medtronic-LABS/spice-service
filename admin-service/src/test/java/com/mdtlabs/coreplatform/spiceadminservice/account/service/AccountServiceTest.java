@@ -197,7 +197,7 @@ class AccountServiceTest {
         AccountWorkflowDTO accountWorkflowDTO = TestDataProvider.getAccountworkFlowDto();
         accountWorkflowDTO.setId(TestConstants.ONE);
         accountWorkflowDTO.setTenantId(TestConstants.ONE);
-        accountWorkflowDTO.setClinicalWorkflow(null);
+        accountWorkflowDTO.setClinicalWorkflow(workflowIds);
         accountWorkflowDTO.setCustomizedWorkflow(workflowIds);
         Account account = TestDataProvider.getAccount();
         Organization organization = TestDataProvider.getOrganization();

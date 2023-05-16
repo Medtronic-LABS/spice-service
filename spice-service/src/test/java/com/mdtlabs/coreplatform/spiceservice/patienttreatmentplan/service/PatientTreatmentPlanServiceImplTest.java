@@ -11,6 +11,8 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
+import com.mdtlabs.coreplatform.common.model.entity.spice.FrequencyType;
+import com.mdtlabs.coreplatform.spiceservice.frequencytype.service.FrequencyTypeService;
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
@@ -63,6 +65,9 @@ class PatientTreatmentPlanServiceImplTest {
 	private ModelMapper mapper;
 	@Mock
 	private PatientTreatmentPlanRepository treatmentPlanRepository;
+	@Mock
+	private FrequencyTypeService frequencyTypeService;
+
 	private PatientTreatmentPlan treatmentPlan = null;
 	private PatientTreatmentPlan response;
 
@@ -158,7 +163,7 @@ class PatientTreatmentPlanServiceImplTest {
 	}
 
 	@Test
-	@DisplayName("CreateProvisionalTreatmentPlanByInvalidId test")
+	@DisplayName("CreateProvisionalTreatmentPlanByInalidId test")
 	void createProvisionalTreatmentPlanByInvalidTrackerId() {
 		//given
 		Long id = 1l;
@@ -167,6 +172,7 @@ class PatientTreatmentPlanServiceImplTest {
 		String cvdRiskLevel = Constants.CVD_RISK_LOW;
 		PatientTracker patientTracker = TestDataProvider.getPatientTracker();
 		Frequency frequency = TestDataProvider.getFrequency();
+		FrequencyType frequencyType = TestDataProvider.getFrequencyType();
 		List<Frequency> frequencies = new ArrayList<>();
 		List<Map<String, String>> treatmentPlanResponse = new ArrayList<>();
 		Culture culture = TestDataProvider.getCulture();
@@ -189,6 +195,9 @@ class PatientTreatmentPlanServiceImplTest {
 		when(cultureService.getCultureByName(Constants.DEFAULT_CULTURE_VALUE)).thenReturn(culture);
 		when(frequencyService.getFrequencyByType(Constants.FREQUENCY_BG_CHECK)).thenReturn(frequency);
 		when(treatmentPlanRepository.save(treatmentPlan)).thenReturn(treatmentPlan);
+		when(frequencyTypeService.getFrequencyTypesByCultureId(1)).thenReturn(List.of(frequencyType));
+		when(frequencyService.getFrequencyByFrequencyNameAndType(Constants.BG_DEFAULT_FREQUENCY, Constants.FREQUENCY_BG_CHECK))
+				.thenReturn(frequency);
 		Map<Long, String> frequencyMap = new HashMap<>();
 		Map<String, String> frequencyTypeMap = new HashMap<>();
 		frequencyTypeMap.put(Constants.FREQUENCY_BG_CHECK, Constants.BG_CHECK_FREQUENCY);
@@ -199,6 +208,8 @@ class PatientTreatmentPlanServiceImplTest {
 		TestDataProvider.cleanUp();
 		Assertions.assertEquals(treatmentPlanResponse, mapListResponse);
 	}
+
+	@Test
 	@DisplayName("GetTreatmentPlanFollowUpDate Test")
 	void getTreatmentPlanFollowupDate() {
 		Frequency frequency = new Frequency();
@@ -451,7 +462,7 @@ class PatientTreatmentPlanServiceImplTest {
 		Long tenantId = 4l;
 		Long cultureId = 1l;
 		Frequency frequency = TestDataProvider.getFrequency();
-		Culture culture = TestDataProvider.getCulture();
+		FrequencyType frequencyType = TestDataProvider.getFrequencyType();
 		TestDataProvider.init();
 		Constants.CULTURE_VALUES_MAP = Map.of(cultureId, Map.of("code", Map.of(cultureId, "English-India")));
 		String cvdRiskLevel = Constants.CVD_RISK_LOW;
@@ -470,52 +481,75 @@ class PatientTreatmentPlanServiceImplTest {
 		when(frequencyService.getFrequencyListByRiskLevel(cvdRiskLevel)).thenReturn(frequencies);
 		TestDataProvider.getStaticMock();
 		when(frequencyService.getFrequencyByType(Constants.FREQUENCY_BG_CHECK)).thenReturn(frequency);
+		when(frequencyTypeService.getFrequencyTypesByCultureId(1)).thenReturn(List.of(frequencyType));
+		when(frequencyService.getFrequencyByFrequencyNameAndType(Constants.BG_DEFAULT_FREQUENCY, Constants.FREQUENCY_BG_CHECK))
+				.thenReturn(frequency);
 		when(treatmentPlanRepository.save(updatedTreatmentPlan)).thenReturn(updatedTreatmentPlan);
 		//then
 		List<Map<String, String>> actualresponse = treatmentPlanService.createProvisionalTreatmentPlan(patientTracker,
 				cvdRiskLevel, tenantId, false, false);
 		TestDataProvider.cleanUp();
 		Assertions.assertEquals(treatmentPlanResponse, actualresponse);
+	}
+
+	@Test
+	void createProvisionalTreatmentPlanWithExistingFollowupDate() {
 
 		//given
+		String cvdRiskLevel = Constants.CVD_RISK_LOW;
+		Long id = 1l;
+		Long tenantId = 4l;
+		List<Map<String, String>> treatmentPlanResponse = new ArrayList<>();
+		Frequency frequency = TestDataProvider.getFrequency();
+		frequency.setName(Constants.FREQUENCY_BP_CHECK);
+		List<Frequency> frequencies = List.of(TestDataProvider.getFrequency());
+		PatientTracker patientTracker = TestDataProvider.getPatientTracker();
+		patientTracker.setNextBpAssessmentDate(new Date(12 / 03 / 23));
+		Culture culture = TestDataProvider.getCulture();
+		Frequency bpFrequency = TestDataProvider.getFrequency();
+		bpFrequency.setType(Constants.DEFAULT);
+		bpFrequency.setName(Constants.FREQUENCY_BP_CHECK);
 		TestDataProvider.init();
-		treatmentPlan = TestDataProvider.getPatientTreatmentPlan();
+		PatientTreatmentPlan treatmentPlan = TestDataProvider.getPatientTreatmentPlan();
+		List<PatientTreatmentPlan> patientTreatmentPlans = List.of(treatmentPlan);
 		MockedStatic<DateUtil> dateUtil = mockStatic(DateUtil.class);
-		treatmentPlanResponse = List.of(Map.of("label=Blood Pressure Check Frequency", "value=name",
-				"label=Blood Glucose Check Frequency", "value=name", "label=Medical Review Frequency", "value=name",
-				"label=Hba1c Check Frequency", "value=name"));
+		Constants.CULTURE_VALUES_MAP = Map.of(1l, Map.of(Constants.CULTURE_VALUE_FREQUENCY,
+				Map.of(1l, Constants.FREQUENCY_BP_CHECK
+				)));
+		Frequency frequency1 = TestDataProvider.getFrequency();
+		frequency1.setName(Constants.BG_DEFAULT_FREQUENCY);
+		frequency1.setType(Constants.FREQUENCY_BG_CHECK);
 		//when
-		when(treatmentPlanRepository.findByPatientTrackId(id)).thenReturn(List.of(treatmentPlan));
+		when(treatmentPlanRepository.findByPatientTrackId(id)).thenReturn(patientTreatmentPlans);
 		when(frequencyService.getFrequencyListByRiskLevel(cvdRiskLevel)).thenReturn(frequencies);
 		doNothing().when(cultureService).getCultureValues();
+		when(cultureService.getCultureByName(Constants.DEFAULT_CULTURE_VALUE)).thenReturn(culture);
 		TestDataProvider.getStaticMock();
 		when(cultureService.getCultureByName(Constants.DEFAULT_CULTURE_VALUE)).thenReturn(culture);
 		when(frequencyService.getFrequencyByType(Constants.FREQUENCY_BG_CHECK)).thenReturn(frequency);
-		when(frequencyService.getFrequencyByFrequencyNameAndType(Constants.FREQUENCY_BP_CHECK,
-				Constants.FREQUENCY_BP_CHECK)).thenReturn(frequency);
-		dateUtil.when(() -> DateUtil.getTreatmentPlanFollowupDate(frequency.getPeriod(), frequency.getDuration()))
-				.thenReturn(new Date(12 / 3 / 23));
-		when(frequencyService.getFrequencyByFrequencyNameAndType(Constants.FREQUENCY_BG_CHECK,
-				Constants.FREQUENCY_BG_CHECK)).thenReturn(frequency);
-		dateUtil.when(() -> DateUtil.getTreatmentPlanFollowupDate(frequency.getPeriod(), frequency.getDuration()))
-				.thenReturn(new Date(12 / 3 / 23));
-		when(frequencyService.getFrequencyByFrequencyNameAndType(Constants.FREQUENCY_MEDICAL_REVIEW,
-				Constants.FREQUENCY_MEDICAL_REVIEW)).thenReturn(frequency);
-		dateUtil.when(() -> DateUtil.getTreatmentPlanFollowupDate(frequency.getPeriod(), frequency.getDuration()))
-				.thenReturn(new Date(12 / 3 / 23));
-		when(frequencyService.getFrequencyByFrequencyNameAndType(Constants.FREQUENCY_HBA1C_CHECK,
-				Constants.FREQUENCY_HBA1C_CHECK)).thenReturn(frequency);
-		dateUtil.when(() -> DateUtil.getTreatmentPlanFollowupDate(frequency.getPeriod(), frequency.getDuration()))
-				.thenReturn(new Date(12 / 3 / 23));
+		when(frequencyService.getFrequencyByFrequencyNameAndType(Constants.BG_DEFAULT_FREQUENCY,
+				Constants.FREQUENCY_BG_CHECK)).thenReturn(frequency1);
+		when(frequencyService.getFrequencyByFrequencyNameAndType(Constants.FREQUENCY_BP_CHECK, Constants.DEFAULT))
+				.thenReturn(bpFrequency);
+		dateUtil.when(() -> DateUtil.getTreatmentPlanFollowupDate(frequency.getPeriod(),
+				frequency.getDuration())).thenReturn(new Date(12 / 3 / 23));
+		when(frequencyService.getFrequencyByFrequencyNameAndType(Constants.FREQUENCY_BG_CHECK, Constants.DEFAULT))
+				.thenReturn(frequency);
+		dateUtil.when(() -> DateUtil.getTreatmentPlanFollowupDate(frequency.getPeriod(),
+				frequency.getDuration())).thenReturn(new Date(12 / 3 / 23));
+		when(frequencyService.getFrequencyByFrequencyNameAndType(Constants.FREQUENCY_MEDICAL_REVIEW, Constants.DEFAULT))
+				.thenReturn(frequency);
+		dateUtil.when(() -> DateUtil.getTreatmentPlanFollowupDate(frequency.getPeriod(),
+				frequency.getDuration())).thenReturn(new Date(12 / 3 / 23));
 		//then
 		Map<Long, String> frequencyMap = new HashMap<>();
-		Map<String, String> frequencyTypeMap = new HashMap<>();
-		treatmentPlanResponse = treatmentPlanService.updateNextFollowupDetailsForExisting(treatmentPlan, patientTracker,
-				frequencyMap, frequencyTypeMap);
-		actualresponse = treatmentPlanService.createProvisionalTreatmentPlan(patientTracker, cvdRiskLevel, tenantId, false, false);
+		Map<String, String> frequencyTypeMap = Map.of(Constants.STRING_ZERO, Constants.FREQUENCY_BP_CHECK);
+		treatmentPlanResponse = treatmentPlanService.updateNextFollowupDetailsForExisting(treatmentPlan,
+				patientTracker, frequencyMap, frequencyTypeMap);
+		List<Map<String, String>> actualresponse = treatmentPlanService.createProvisionalTreatmentPlan(patientTracker,
+				cvdRiskLevel, tenantId, false, false);
 		TestDataProvider.cleanUp();
 		dateUtil.close();
 		Assertions.assertEquals(treatmentPlanResponse, actualresponse);
-
 	}
 }
