@@ -27,7 +27,7 @@ import com.mdtlabs.coreplatform.common.model.entity.Organization;
 @FeignClient(name = "user-service")
 public interface UserApiInterface {
 
-    @GetMapping("/user/details/{id}")
+    @GetMapping("/user/user-details/{id}")
     public UserListDTO getPrescriberDetails(@RequestHeader("Authorization") String authToken,
         @RequestHeader(Constants.HEADER_TENANT_ID) Long tenantId, @PathVariable long id);
 
