@@ -138,7 +138,7 @@ public class AssessmentServiceImpl implements AssessmentService {
         }
         PatientTracker patientTracker = setPatientTracker(assessmentDto);
 
-        String riskLevel = Constants.EMPTY;
+        String riskLevel = patientTracker.getRiskLevel();
         String riskMessage = Constants.EMPTY;
 
         if (!Objects.isNull(patientTracker.getPatientStatus())
@@ -148,7 +148,7 @@ public class AssessmentServiceImpl implements AssessmentService {
             riskLevel = calculateRiskLevel(assessmentDto, patientTracker);
             riskLevel = RED_RISK_LEVEL_LIST.contains(riskLevel) ? Constants.MODERATE : riskLevel;
             riskMessage = setRiskMessage(riskLevel);
-        }
+        } 
         patientTracker.setRiskLevel(riskLevel);
         AssessmentResponseDTO response = new AssessmentResponseDTO();
         BpLog bpLog = constructBpLog(assessmentDto, response, riskLevel);
@@ -727,7 +727,7 @@ public class AssessmentServiceImpl implements AssessmentService {
      */
     public boolean setPregnancySymptoms(PregnancyAncDTO pregnancyAncDTO, Long bpLogId, Long patientTrackerId, Long assessmentLogId) {
         boolean redRisk = false;
-        if (!Objects.isNull(pregnancyAncDTO) && !Objects.isNull(pregnancyAncDTO.getPregnancySymptoms()) && pregnancyAncDTO.getPregnancySymptoms().size() > 0) {
+        if (!Objects.isNull(pregnancyAncDTO) && !Objects.isNull(pregnancyAncDTO.getPregnancySymptoms()) && !pregnancyAncDTO.getPregnancySymptoms().isEmpty()) {
             List<PatientSymptom> pregnancySymptomList = new ArrayList<>();
             List<PregnancySymptomsDTO> pregnancySymptomsList = pregnancyAncDTO.getPregnancySymptoms();
             if (!(pregnancySymptomsList.size() == 1 && pregnancySymptomsList.get(0).getName().equals(Constants.NO_SYMPTOMS))) {
