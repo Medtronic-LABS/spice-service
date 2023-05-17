@@ -56,6 +56,7 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.test.util.ReflectionTestUtils;
 
 import java.util.ArrayList;
+import java.util.Calendar;
 import java.util.Date;
 import java.util.HashMap;
 import java.util.List;
@@ -901,11 +902,12 @@ public class PrescriptionServiceImplTest {
         when(mapper.getConfiguration()).thenReturn(new InheritingConfiguration());
         dateUtil.when(() -> DateUtil.subtractDates(prescription.getEndDate(),
                 prescription.getPrescribedDays() - 1)).thenReturn(new Date());
+        dateUtil.when(() -> DateUtil.isSameDate(new Date(), prescription.getEndDate(),  Calendar.DATE)).thenReturn(false);
         doNothing().when(mapper).map(prescription, prescriptionDTO);
         //then
         actualPrescriptions = prescriptionService.getPrescriptions(requestDTO);
         dateUtil.close();
-        Assertions.assertEquals(4,
+        Assertions.assertEquals(0,
                 actualPrescriptions.get(0).getPrescriptionRemainingDays());
     }
 
