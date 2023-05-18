@@ -592,7 +592,7 @@ public class AssessmentServiceImpl implements AssessmentService {
                 bpLog.getTenantId(), bpLog.getPatientTrackId()));
         } else {
             PatientTracker patientTracker = patientTrackerService.getPatientTrackerById(bpLog.getPatientTrackId());
-            String riskLevel = Constants.EMPTY;
+            String riskLevel = patientTracker.getRiskLevel();
             bpLog.setLatest(Constants.BOOLEAN_TRUE);
             if (Constants.ENROLLED.equals(patientTracker.getPatientStatus()) && patientTracker.isInitialReview()
                 && !patientTracker.isRedRiskPatient()) {
@@ -600,8 +600,11 @@ public class AssessmentServiceImpl implements AssessmentService {
                 assessmentDto.setPatientTrackId(bpLog.getPatientTrackId());
                 assessmentDto.setBpLog(bpLog);
                 riskLevel = calculateRiskLevel(assessmentDto, patientTracker);
+                if(Constants.HIGH.equalsIgnoreCase(riskLevel)) {
+                	bpLog.setRedRiskPatient(Boolean.TRUE);               
+                }
             }
-
+ 
             bpLog.setRiskLevel(RED_RISK_LEVEL_LIST.contains(riskLevel) ? Constants.MODERATE : riskLevel);
             bpLog = bpLogService.addBpLog(bpLog, Constants.BOOLEAN_TRUE, Constants.BOOLEAN_FALSE);
             patientAssessmentRepository.save(new PatientAssessment(bpLog.getId(), null, Constants.ASSESSMENT,

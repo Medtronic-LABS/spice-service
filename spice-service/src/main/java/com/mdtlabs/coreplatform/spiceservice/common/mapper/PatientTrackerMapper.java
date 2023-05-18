@@ -63,9 +63,9 @@ public class PatientTrackerMapper {
 
         if (!StringUtils.isBlank(bpLog.getRiskLevel())) {
             patientTracker.setRiskLevel(bpLog.getRiskLevel());
-        }
-        patientTracker.setTenantId(bpLog.getTenantId());
-        patientTracker.setRedRiskPatient(bpLog.isRedRiskPatient());
+            patientTracker.setRedRiskPatient(bpLog.isRedRiskPatient());
+        }   
+        patientTracker.setTenantId(bpLog.getTenantId());       
         patientTracker.setIsRegularSmoker(bpLog.getIsRegularSmoker());
 
         return patientTracker;
