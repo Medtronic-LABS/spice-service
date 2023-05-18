@@ -825,7 +825,7 @@ public class PatientServiceImpl extends GenericServiceImpl<Patient> implements P
             .findFirstByPatientTrackIdAndTenantIdOrderByUpdatedByDesc(patientTrackId, tenantId);
         if (!Objects.isNull(prescription)) {
             UserListDTO userDto = userApiInterface.getPrescriberDetails(CommonUtil.getAuthToken(),
-                UserSelectedTenantContextHolder.get(), prescription.getUpdatedBy());
+                UserSelectedTenantContextHolder.get(), prescription.getCreatedBy());
             PrescriptionHistory presHistory = prescriptionHistoryRepository
                 .findFirstByPatientTrackIdAndPrescriptionFilledDaysGreaterThanOrderByUpdatedAtDesc(patientTrackId,
                 Constants.ZERO);
