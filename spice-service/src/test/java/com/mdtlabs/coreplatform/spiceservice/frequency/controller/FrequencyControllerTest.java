@@ -1,7 +1,8 @@
 package com.mdtlabs.coreplatform.spiceservice.frequency.controller;
 
+import static org.mockito.Mockito.when;
+
 import org.junit.jupiter.api.Assertions;
-import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
@@ -9,8 +10,6 @@ import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 import org.springframework.http.HttpStatus;
-
-import static org.mockito.Mockito.when;
 
 import com.mdtlabs.coreplatform.common.model.dto.spice.FrequencyDTO;
 import com.mdtlabs.coreplatform.common.model.entity.spice.Frequency;

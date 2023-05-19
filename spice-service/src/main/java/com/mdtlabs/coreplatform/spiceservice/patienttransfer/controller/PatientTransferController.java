@@ -1,14 +1,15 @@
 package com.mdtlabs.coreplatform.spiceservice.patienttransfer.controller;
 
 import java.util.Map;
+
 import javax.validation.Valid;
 
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
 import org.springframework.validation.annotation.Validated;
-import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RequestMethod;
+import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
+import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
 import com.mdtlabs.coreplatform.common.annotations.TenantValidation;
@@ -36,11 +37,11 @@ public class PatientTransferController {
      * @param CommonRequestDTO requestDTO
      * @return Success response
      */  
-    @RequestMapping(value = "/create", method = RequestMethod.POST)
+    @PostMapping(value = "/create")
     public SuccessResponse<PatientTransfer> createPatientTransfer(
         @Valid @RequestBody PatientTransferRequestDTO patientTransferDto) {
         patientTransferService.createPatientTransfer(patientTransferDto);
-        return new SuccessResponse<PatientTransfer>(SuccessCode.PATIENT_TRANSFER_SAVE, HttpStatus.CREATED);
+        return new SuccessResponse<>(SuccessCode.PATIENT_TRANSFER_SAVE, HttpStatus.CREATED);
     }
 
     /**
@@ -51,11 +52,11 @@ public class PatientTransferController {
      * @param CommonRequestDTO requestDTO
      * @return Success response
      */
-    @RequestMapping(value = "/validate", method = RequestMethod.POST)
+    @PostMapping(value = "/validate")
     @TenantValidation
     public SuccessResponse<Map<String, String>> validatePatientTransfer(
         @RequestBody RequestDTO requestDTO) {
-        return new SuccessResponse<Map<String, String>>(SuccessCode.PATIENT_TRANSFER_VALIDATE,
+        return new SuccessResponse<>(SuccessCode.PATIENT_TRANSFER_VALIDATE,
             patientTransferService.validatePatientTransfer(requestDTO), HttpStatus.OK);
     }
 
@@ -67,11 +68,11 @@ public class PatientTransferController {
      * @param RequestDTO requestDTO
      * @return patient list
      */
-    @RequestMapping(value = "/list", method = RequestMethod.POST)
+    @PostMapping(value = "/list")
     @TenantValidation
     public SuccessResponse<Map<String, Object>> getPatientTransferList(
         @RequestBody RequestDTO requestDTO) {
-        return new SuccessResponse<Map<String, Object>>(SuccessCode.PATIENT_TRANSFER_LIST,
+        return new SuccessResponse<>(SuccessCode.PATIENT_TRANSFER_LIST,
             patientTransferService.getPatientTransferList(requestDTO), HttpStatus.OK);
     }
 
@@ -83,7 +84,7 @@ public class PatientTransferController {
      * @param PatientTransferUpdateRequestDTO patientTransferDto
      * @return success response
      */
-    @RequestMapping(value = "/update", method = RequestMethod.POST)
+    @PostMapping(value = "/update")
     public SuccessResponse<PatientTransfer> updatePatientTransfer(
         @Valid @RequestBody PatientTransferUpdateRequestDTO patientTransferDto) {
         patientTransferService.updatePatientTransfer(patientTransferDto);
@@ -98,11 +99,11 @@ public class PatientTransferController {
      * @param RequestDTO requestDTO
      * @return success response
      */
-    @RequestMapping(value = "/notification-count", method = RequestMethod.POST)
+    @PostMapping(value = "/notification-count")
     @TenantValidation
     public SuccessResponse<PatientTransfer> getPatientTransferCount(
         @RequestBody RequestDTO requestDTO) {
-        return new SuccessResponse<PatientTransfer>(SuccessCode.PATIENT_TRANSFER_COUNT,
+        return new SuccessResponse<>(SuccessCode.PATIENT_TRANSFER_COUNT,
             patientTransferService.getPatientTransferCount(requestDTO), HttpStatus.OK);
     }
 }

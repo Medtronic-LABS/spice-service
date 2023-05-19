@@ -77,16 +77,16 @@ public class BpLogServiceImpl implements BpLogService {
 		validationCheck(bpLog);
 		bpLog.setAssessmentTenantId(UserSelectedTenantContextHolder.get());
 		StringBuilder uuid = new StringBuilder().append(bpLog.getPatientTrackId()).append(Constants.HYPHEN)
-                .append(bpLog.getAvgSystolic()).append(Constants.HYPHEN).append(bpLog.getAvgDiastolic())
-                .append(Constants.HYPHEN).append(bpLog.getType()).append(Constants.HYPHEN)
-                .append(new SimpleDateFormat(Constants.CURRENT_TIMESTAMP_DATE_FORMAT_CONSTRAINTS).format(new Date()));
-        bpLog.setUuid(uuid.toString());
-        BpLog bpLogResponse;
-        try {
-        	bpLogResponse = bpLogRepository.save(bpLog);
-        } catch (DataIntegrityViolationException dataViolationException) {
-            throw new SpiceValidation(8003);
-        }
+				.append(bpLog.getAvgSystolic()).append(Constants.HYPHEN).append(bpLog.getAvgDiastolic())
+				.append(Constants.HYPHEN).append(bpLog.getType()).append(Constants.HYPHEN)
+				.append(new SimpleDateFormat(Constants.CURRENT_TIMESTAMP_DATE_FORMAT_CONSTRAINTS).format(new Date()));
+		bpLog.setUuid(uuid.toString());
+		BpLog bpLogResponse;
+		try {
+			bpLogResponse = bpLogRepository.save(bpLog);
+		} catch (DataIntegrityViolationException dataViolationException) {
+			throw new SpiceValidation(8003);
+		}
 		if (isPatientTrackerUpdate) {
 			PatientTreatmentPlan patientTreatmentPlan = patientTreatmentPlanService
 					.getPatientTreatmentPlan(bpLog.getPatientTrackId());
@@ -155,8 +155,8 @@ public class BpLogServiceImpl implements BpLogService {
 			throw new DataNotFoundException(1252);
 		}
 		Pageable pagination = Pagination.setPagination(requestData.getSkip(), requestData.getLimit(),
-				Constants.BP_TAKEN_ON, ((!StringUtils.isEmpty(requestData.getSortField())
-						&& Constants.BP_TAKEN_ON.equalsIgnoreCase(requestData.getSortField())) ? false : true));
+				Constants.BP_TAKEN_ON, (!(!StringUtils.isEmpty(requestData.getSortField())
+						&& Constants.BP_TAKEN_ON.equalsIgnoreCase(requestData.getSortField()))));
 		Page<BpLog> bplogs = bpLogRepository.findByPatientTrackIdAndIsDeletedFalse(requestData.getPatientTrackId(),
 				pagination);
 		PatientBpLogsDTO bpLogsDTO = new PatientBpLogsDTO();
@@ -171,9 +171,9 @@ public class BpLogServiceImpl implements BpLogService {
 	/**
 	 * Sets patient symptoms list to bp log dto.
 	 *
-	 * @param requestData  -request dto
-	 * @param bpLogs - pageable entity
-	 * @param bpLogsDto - patient bp logs dto
+	 * @param requestData -request dto
+	 * @param bpLogs      - pageable entity
+	 * @param bpLogsDto   - patient bp logs dto
 	 */
 	private void setSymptomList(RequestDTO requestData, Page<BpLog> bpLogs, PatientBpLogsDTO bpLogsDto) {
 		List<BpLog> bplogList = new ArrayList<>();
@@ -185,23 +185,25 @@ public class BpLogServiceImpl implements BpLogService {
 								latestBpLog.getAvgPulse(), latestBpLog.getCreatedAt(), latestBpLog.getBpTakenOn()));
 				List<PatientSymptom> patientSymptoms = patientSymptomService
 						.getSymptomsByBpLogId(requestData.getPatientTrackId(), latestBpLog.getId());
-						Long cultureId = UserContextHolder.getUserDto().getCultureId();
-						if(null == cultureId) {
-							cultureId = cultureService.getCultureByName(Constants.DEFAULT_CULTURE_VALUE).getId();
-						}
-		
-						Map<Long, String>  symptomMap = Constants.CULTURE_VALUES_MAP.get(cultureId).get(Constants.CULTURE_VALUE_SYMPTOMS);
-						List<String> names = patientSymptoms.stream().filter(symptom -> !symptom.getType().equalsIgnoreCase(Constants.PREGNANCY_SYMPTOMS)).map(
-								symptom -> (StringUtils.isNotBlank(symptom.getOtherSymptom())) ? symptom.getOtherSymptom() : symptomMap.get(symptom.getSymptomId()))
-								.toList();
-						bpLogsDto.getLatestBpLog().setSymptoms(names);
+				Long cultureId = UserContextHolder.getUserDto().getCultureId();
+				if(null == cultureId){
+					cultureId = cultureService.getCultureByName(Constants.DEFAULT_CULTURE_VALUE).getId();
+				}
+
+				Map<Long, String> symptomMap = Constants.CULTURE_VALUES_MAP.get(cultureId)
+						.get(Constants.CULTURE_VALUE_SYMPTOMS);
+				List<String> names = patientSymptoms.stream()
+						.filter(symptom -> !symptom.getType().equalsIgnoreCase(Constants.PREGNANCY_SYMPTOMS))
+						.map(symptom -> (StringUtils.isNotBlank(symptom.getOtherSymptom())) ? symptom.getOtherSymptom()
+								: symptomMap.get(symptom.getSymptomId()))
+						.toList();
+				bpLogsDto.getLatestBpLog().setSymptoms(names);
 			}
 			if (!requestData.isLatestRequired()) {
 				bplogList = bpLogs.toList();
 			} else {
-				bplogList = bpLogs.stream().sorted(
-                    (bplog1, bplog2) -> bplog1.getBpTakenOn().compareTo(bplog2.getBpTakenOn()))
-                    .toList();
+				bplogList = bpLogs.stream()
+						.sorted((bplog1, bplog2) -> bplog1.getBpTakenOn().compareTo(bplog2.getBpTakenOn())).toList();
 			}
 		}
 		bpLogsDto.setTotal(bpLogs.getTotalElements());
@@ -211,7 +213,7 @@ public class BpLogServiceImpl implements BpLogService {
 	/**
 	 * Sets bp log dto by sort fields.
 	 *
-	 * @param bplogs - pageable entity
+	 * @param bplogs    - pageable entity
 	 * @param bpLogsDto - patient bp logs dto
 	 */
 	private void setBpLogDto(List<BpLog> bplogs, PatientBpLogsDTO bpLogsDto) {

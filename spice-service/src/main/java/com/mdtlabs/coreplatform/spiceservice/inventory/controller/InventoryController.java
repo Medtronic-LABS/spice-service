@@ -85,7 +85,7 @@ public class InventoryController {
     @PostMapping("inventory/status")
     public SuccessResponse<InventoryDTO> getInventoryStatus(@RequestBody RequestDTO requestDTO) {
         Logger.logInfo("In inventory controller, getting inventory status");
-        return new SuccessResponse(SuccessCode.INVENTORY_STATUS,
+        return new SuccessResponse<>(SuccessCode.INVENTORY_STATUS,
                 inventoryService.getInventoryStatus(requestDTO), HttpStatus.OK);
     }
 }

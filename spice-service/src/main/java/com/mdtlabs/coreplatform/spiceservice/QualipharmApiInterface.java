@@ -22,7 +22,7 @@ public interface QualipharmApiInterface {
 
     @GetMapping("/products?ProductNumber={product_number}")
     public List<Map<String, Object>> getProduct(@RequestHeader("Authorization") String authToken,
-                                                @PathVariable String product_number) throws FeignException;
+                                                @PathVariable("product_number") String productNumber) throws FeignException;
 
     @PostMapping("/auth/login")
     public Map<String, Object> loginQualipharm(@RequestBody Map<String, String> userDetails) throws Exception;

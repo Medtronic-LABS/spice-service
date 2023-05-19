@@ -421,7 +421,7 @@ public class StaticDataServiceImpl implements StaticDataService {
     private void constructInputFormJSON(List<String> unselectedWorkflowNames, RegionCustomization customization) {
         if  (!unselectedWorkflowNames.isEmpty()) {
             try {
-                JSONObject json = new JSONObject(customization.getFormInput().toString());
+                JSONObject json = new JSONObject(customization.getFormInput());
                 JSONArray formLayoutArray = json.optJSONArray(Constants.FORM_LAYOUT);
                 JSONArray updatedFormLayoutArray = new JSONArray();
                 for (int i = 0; i < formLayoutArray.length(); i++) {        // List<Map<String,>>
@@ -439,29 +439,6 @@ public class StaticDataServiceImpl implements StaticDataService {
                 throw new Validation(1001);
             }
         }
-    }
-
-    /**
-     * <p>
-     * Updates form layout based on json object.
-     * </p>
-     *
-     * @param unselectedWorkflowNames - list of names
-     * @param json - json object
-     * @return JSONArray - json array
-     */
-    private JSONArray updateFormLayout(List<String> unselectedWorkflowNames, JSONObject json) {
-        JSONArray formLayoutArray = json.optJSONArray(Constants.FORM_LAYOUT);
-        JSONArray updatedFormLayoutArray = new JSONArray();
-        for (int i = 0; i < formLayoutArray.length(); i++) {
-            JSONObject explrObject = formLayoutArray.getJSONObject(i);
-            if (!(unselectedWorkflowNames.contains(explrObject.optString(Constants.ID, Constants.EMPTY))
-                || unselectedWorkflowNames
-                .contains(explrObject.optString(Constants.FAMILY, Constants.EMPTY)))) {
-                updatedFormLayoutArray.put(explrObject);
-            }
-        }
-        return updatedFormLayoutArray;
     }
 
     /**

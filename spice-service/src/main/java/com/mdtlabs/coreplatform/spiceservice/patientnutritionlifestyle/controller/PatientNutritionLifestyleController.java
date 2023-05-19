@@ -52,7 +52,7 @@ public class PatientNutritionLifestyleController {
 	@TenantValidation
 	public SuccessResponse<PatientNutritionLifestyle> addPatientNutritionLifestyle(
 			@RequestBody PatientNutritionLifestyleRequestDTO patientNutritionLifestyleRequestDTO) {
-		return new SuccessResponse<PatientNutritionLifestyle>(SuccessCode.PATIENT_NUTRITION_LIFESTYLE_SAVE,
+		return new SuccessResponse<>(SuccessCode.PATIENT_NUTRITION_LIFESTYLE_SAVE,
 				patientNutritionLifestyleService.addPatientNutritionLifestyle(patientNutritionLifestyleRequestDTO),
 				HttpStatus.CREATED);
 	}
@@ -106,7 +106,7 @@ public class PatientNutritionLifestyleController {
 	@TenantValidation
 	public SuccessResponse<PatientNutritionLifestyle> updatePatientNutritionLifestyleView(
 			@RequestBody CommonRequestDTO request) {
-		return new SuccessResponse<PatientNutritionLifestyle>(SuccessCode.PATIENT_NUTRITION_LIFESTYLE_UPDATE_VIEW,
+		return new SuccessResponse<>(SuccessCode.PATIENT_NUTRITION_LIFESTYLE_UPDATE_VIEW,
 				patientNutritionLifestyleService.updatePatientNutritionLifestyleView(request), HttpStatus.OK);
 	}
 
@@ -123,7 +123,7 @@ public class PatientNutritionLifestyleController {
 	@TenantValidation
 	public SuccessResponse<PatientNutritionLifestyle> deletePatientNutritionLifestyle(
             @RequestBody PatientNutritionLifestyleDTO patientNutritionLifestyleDto) {
-        return new SuccessResponse<PatientNutritionLifestyle>(SuccessCode.PATIENT_NUTRITION_LIFESTYLE_DELETE,
+        return new SuccessResponse<>(SuccessCode.PATIENT_NUTRITION_LIFESTYLE_DELETE,
                 patientNutritionLifestyleService.removePatientNutritionLifestyle(
                         modelMapper.map(patientNutritionLifestyleDto, PatientNutritionLifestyle.class)),
                 HttpStatus.OK);

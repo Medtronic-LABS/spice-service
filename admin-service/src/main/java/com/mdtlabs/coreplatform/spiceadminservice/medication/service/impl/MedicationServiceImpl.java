@@ -75,8 +75,7 @@ public class MedicationServiceImpl implements MedicationService {
         if (medications.size() != medicationSet.size()) {
             throw new DataNotAcceptableException(12013);
         }
-        Boolean isQualipharmEnabled = medications.size() > 0 ?  medications.get(0).getIsQualipharmEnabled() : false;
-        List<String> medicationNames = new ArrayList<String>();
+        List<String> medicationNames = new ArrayList<>();
         for (Medication medication : medicationSet) {
             try {
                 validateMedication(medication);
@@ -90,6 +89,7 @@ public class MedicationServiceImpl implements MedicationService {
             String failedMedications = String.join(",", medicationNames);
             throw new DataConflictException(12009, failedMedications);
         }
+        boolean isQualipharmEnabled = !medications.isEmpty() &&  medications.get(0).getIsQualipharmEnabled();
         if(isQualipharmEnabled) {
             medicationSet.stream().forEach(medication -> medication.setProductNumber(UUID.randomUUID().toString()));
             createMedicationInQualipharm(medicationSet);
@@ -206,7 +206,7 @@ public class MedicationServiceImpl implements MedicationService {
      */
     public List<Medication> searchMedications(RequestDTO requestObject) {
         String searchTerm = requestObject.getSearchTerm();
-        Boolean isQualipharmEnabledSite =Objects.isNull(requestObject.getIsQualipharmEnabledSite()) ? false : requestObject.getIsQualipharmEnabledSite();
+        boolean isQualipharmEnabledSite = !Objects.isNull(requestObject.getIsQualipharmEnabledSite()) && requestObject.getIsQualipharmEnabledSite();
         if (Objects.isNull(searchTerm) || 0 == searchTerm.length()) {
             throw new DataNotAcceptableException(18008);
         }
@@ -227,7 +227,7 @@ public class MedicationServiceImpl implements MedicationService {
         try {
             String accessToken = getQualiPharmAccessToken();
             medications.stream().forEach(medication -> {
-                Map<String, String> requestMap = new HashMap<String, String>();
+                Map<String, String> requestMap = new HashMap<>();
                 requestMap.put(Constants.PRODUCT_NAME, medication.getMedicationName());
                 requestMap.put(Constants.PRODUCT_NUMBER, medication.getProductNumber());
                 requestMap.put(Constants.BRAND_NAME, medication.getBrandName());
@@ -242,7 +242,6 @@ public class MedicationServiceImpl implements MedicationService {
                 createMedicationInQualipharm(medications);
             } else {
                 Logger.logInfo(exp.getMessage());
-                exp.printStackTrace();
             }
         }
     }
@@ -250,7 +249,7 @@ public class MedicationServiceImpl implements MedicationService {
     private String getQualiPharmAccessToken() {
         String accessToken = redisTemplate.opsForValue().get(Constants.QUALIPHARM_ACCESS_TOKEN);
         if (Objects.isNull(accessToken)) {
-            Map<String, String> requestMap = new HashMap<String, String>();
+            Map<String, String> requestMap = new HashMap<>();
             requestMap.put(Constants.USERNAME, qualipharmUsername);
             requestMap.put(Constants.PASSWORD, qualipharmPassword);
             Map<String, Object> qualipharmResponse = new HashMap<>();
@@ -260,7 +259,6 @@ public class MedicationServiceImpl implements MedicationService {
                 redisTemplate.opsForValue().append(Constants.QUALIPHARM_ACCESS_TOKEN, accessToken);
             } catch (Exception exp) {
                 Logger.logInfo(exp.getMessage());
-                exp.printStackTrace();
                 throw new BadRequestException(20037);
             }
         }

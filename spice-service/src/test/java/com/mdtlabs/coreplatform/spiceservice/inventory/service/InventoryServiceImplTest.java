@@ -91,7 +91,6 @@ class InventoryServiceImplTest {
     private ModelMapper mapper;
     private Map<String, Boolean> inventoryStatusResponse;
     private ResponseEntity<Boolean> validationReponseEntity;
-    private ResponseEntity<String> loginResponseEntity;
     private ResponseEntity<List<Medication>> medicationReponseEntity;
     private static MockedStatic<CommonUtil> commonUtil;
     private static MockedStatic<UserSelectedTenantContextHolder> userSelectedTenantContextHolder;
@@ -258,7 +257,7 @@ class InventoryServiceImplTest {
         HttpEntity<LinkedMultiValueMap<String, String>> request = new HttpEntity<LinkedMultiValueMap<String, String>>(
                 map, headers);
         HttpHeaders responseHeaders = new HttpHeaders();
-        responseHeaders.add(Constants.AUTHORIZATION, TestConstants.TOKEN);
+        responseHeaders.add(Constants.AUTHORIZATION_HEADER, TestConstants.TOKEN);
         ResponseEntity<String> responseDetails = new ResponseEntity<>(responseHeaders, HttpStatus.OK);
         when(restTemplate.exchange(url, HttpMethod.POST, request, String.class)).thenReturn(responseDetails);
         //then
@@ -266,7 +265,7 @@ class InventoryServiceImplTest {
         Assertions.assertEquals(TestConstants.USER_NAME, inventoryResponse.get(Constants.USERNAME));
         Assertions.assertEquals(TestConstants.TOKEN, inventoryResponse.get(Constants.TOKEN));
     }
-
+    
     @Test
     @DisplayName("Spice login without header body")
     void loginSpiceWithoutResponseBody() {
@@ -289,6 +288,36 @@ class InventoryServiceImplTest {
         HttpEntity<LinkedMultiValueMap<String, String>> request = new HttpEntity<LinkedMultiValueMap<String, String>>(
                 map, headers);
         ResponseEntity<String> responseDetails = new ResponseEntity<>(HttpStatus.OK);
+        when(restTemplate.exchange(url, HttpMethod.POST, request, String.class)).thenReturn(responseDetails);
+        //then
+        Assertions.assertThrows(BadRequestException.class,
+                () -> inventoryService.loginSpice(requestDTO));
+    }
+    
+    @Test
+    @DisplayName("Spice login negative case in service implementation")
+    void loginSpiceNegativeCase() {
+        //given
+        RequestDTO requestDTO = TestDataProvider.getRequestDto();
+        requestDTO.setUsername(TestConstants.USER_NAME);
+        requestDTO.setPassword(TestConstants.PLAIN_PASSWORD);
+        ReflectionTestUtils.setField(inventoryService, TestConstants.CRYPTO_SECRET_KEY, TestConstants.SALT_KEY);
+        String hashedPassword = inventoryService.getHashedPassword(TestConstants.PLAIN_PASSWORD);
+        ServiceInstance serviceInstance = mock(ServiceInstance.class);
+        //when
+        when(serviceInstance.getUri()).thenReturn(URI.create(TestConstants.AUTH_SERVICE_URI));
+        when(discoveryClient.getInstances(Constants.AUTH_SERVICE)).thenReturn(List.of(serviceInstance));
+        String url = TestConstants.AUTH_SERVICE_URI + Constants.SESSION_PATH;
+        HttpHeaders headers = new HttpHeaders();
+        headers.setContentType(MediaType.APPLICATION_FORM_URLENCODED);
+        LinkedMultiValueMap<String, String> map = new LinkedMultiValueMap<String, String>();
+        map.add(Constants.USERNAME, TestConstants.USER_NAME);
+        map.add(Constants.PASSWORD, hashedPassword);
+        HttpEntity<LinkedMultiValueMap<String, String>> request = new HttpEntity<LinkedMultiValueMap<String, String>>(
+                map, headers);
+        HttpHeaders responseHeaders = new HttpHeaders();
+        responseHeaders.add(Constants.AUTHORIZATION_HEADER, null);
+        ResponseEntity<String> responseDetails = new ResponseEntity<>(responseHeaders, HttpStatus.OK);
         when(restTemplate.exchange(url, HttpMethod.POST, request, String.class)).thenReturn(responseDetails);
         //then
         Assertions.assertThrows(BadRequestException.class,

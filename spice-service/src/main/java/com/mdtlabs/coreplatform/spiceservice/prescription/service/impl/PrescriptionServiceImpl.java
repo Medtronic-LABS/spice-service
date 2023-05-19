@@ -367,18 +367,18 @@ public class PrescriptionServiceImpl implements PrescriptionService {
 
         List<PrescriptionDTO> prescriptions = fillPrescriptionRequestDto.getPrescriptions();
         List<QualipharmPrescriptionResponseDTO> qualipharmPrescriptionList = new ArrayList<>();
-        List<Long> prescriptionIds = prescriptions.stream().map(prescription -> prescription.getId()).toList();
+        List<Long> prescriptionIds = prescriptions.stream().map(PrescriptionDTO::getId).toList();
         List<Prescription> existingPrescriptions = prescriptionRepository.getActivePrescriptions(prescriptionIds,
                 Constants.BOOLEAN_FALSE);
         List<Prescription> prescriptionsToUpdate = new ArrayList<>();
         PatientTracker patientTracker = patientTrackerService.getPatientTrackerById(fillPrescriptionRequestDto.getPatientTrackId());
         Site site = getSiteDetail(patientTracker.getSiteId());
-        Boolean isQualipharmEnabledSite = Objects.isNull(site.getIsQualipharmEnabledSite()) ? false : site.getIsQualipharmEnabledSite();
+        boolean isQualipharmEnabledSite = (!Objects.isNull(site) && !Objects.isNull(site.getIsQualipharmEnabledSite())) && site.getIsQualipharmEnabledSite();
         Medication otherMedication = null;
         if (isQualipharmEnabledSite) {
             otherMedication = getMedicationByName(Constants.QUALIPHARM_OTHER);
         }
-        List<QualipharmCommodityDTO> commodities = new ArrayList<QualipharmCommodityDTO>();
+        List<QualipharmCommodityDTO> commodities = new ArrayList<>();
         for (PrescriptionDTO prescription : prescriptions) {
             Prescription existingPrescription = existingPrescriptions.stream()
                     .filter(existing -> Objects.equals(existing.getId(), prescription.getId())).findFirst()
@@ -392,7 +392,7 @@ public class PrescriptionServiceImpl implements PrescriptionService {
             prescriptionsToUpdate.add(
                     prescriptionMapper.setPrescription(existingPrescription, prescription, fillPrescriptionRequestDto));
         }
-        if (isQualipharmEnabledSite && commodities.size() > 0) {
+        if (isQualipharmEnabledSite && !commodities.isEmpty()) {
             createPrescriptionInQualipharm(commodities, patientTracker, site);
         }
         List<Prescription> updatedPrescriptions = prescriptionRepository.saveAll(prescriptionsToUpdate);
@@ -443,7 +443,6 @@ public class PrescriptionServiceImpl implements PrescriptionService {
                 createPrescriptionInQualipharm(commodityDTOS, patientTracker, site);
             } else {
                 Logger.logInfo(exp.getMessage());
-                exp.printStackTrace();
                 throw new BadRequestException(20037);
             }
         }
@@ -452,11 +451,11 @@ public class PrescriptionServiceImpl implements PrescriptionService {
     private QualipharmPrescriptionResponseDTO addProductToQualipharm(List<QualipharmCommodityDTO> commodities, PrescriptionDTO prescription, Medication otherMedication) {
         try {
             String accessToken = getQualiPharmAccessToken();
-            if (Objects.isNull((prescription.getProductNumber()))) {
+            if (Objects.isNull((prescription.getProductNumber())) && !Objects.isNull(otherMedication)) {
                 prescription.setProductNumber(otherMedication.getProductNumber());
             }
             List<Map<String, Object>> products = qualipharmApiInterface.getProduct(Constants.BEARER + accessToken, prescription.getProductNumber());
-            Map<String, Object> product = products.size() > 0 ? products.get(0) : null;
+            Map<String, Object> product = !products.isEmpty() ? products.get(0) : null;
             QualipharmPrescriptionResponseDTO qualipharmPrescriptionResponse = new QualipharmPrescriptionResponseDTO();
             QualipharmCommodityDTO commodityDTO = new QualipharmCommodityDTO();
 
@@ -468,7 +467,7 @@ public class PrescriptionServiceImpl implements PrescriptionService {
                 int requiredQuantity = doseFrequencyValue * requestedDays;
                 int  dispensedDays = availableStock >= requiredQuantity
                         ? prescription.getPrescriptionFilledDays()
-                        : (int) Math.floor(availableStock / doseFrequencyValue);
+                        : (int)(availableStock / doseFrequencyValue);
                 int quantity = doseFrequencyValue * dispensedDays;
                 commodityDTO.setQuantity(quantity);
                 commodityDTO.setId(prescription.getProductNumber());
@@ -495,7 +494,6 @@ public class PrescriptionServiceImpl implements PrescriptionService {
                 return addProductToQualipharm(commodities, prescription, otherMedication);
             } else {
                 Logger.logInfo(exp.getMessage());
-                exp.printStackTrace();
                 throw new BadRequestException(20037);
             }
         }
@@ -505,7 +503,7 @@ public class PrescriptionServiceImpl implements PrescriptionService {
     private String getQualiPharmAccessToken() {
         String accessToken = redisTemplate.opsForValue().get(Constants.QUALIPHARM_ACCESS_TOKEN);
         if (Objects.isNull(accessToken)) {
-            Map<String, String> requestMap = new HashMap<String, String>();
+            Map<String, String> requestMap = new HashMap<>();
             requestMap.put(Constants.USERNAME, qualipharmUsername);
             requestMap.put(Constants.PASSWORD, qualipharmPassword);
             Map<String, Object> qualipharmResponse = new HashMap<>();
@@ -515,7 +513,6 @@ public class PrescriptionServiceImpl implements PrescriptionService {
                 redisTemplate.opsForValue().append(Constants.QUALIPHARM_ACCESS_TOKEN, accessToken);
             } catch (Exception exp) {
                 Logger.logInfo(exp.getMessage());
-                exp.printStackTrace();
                 throw new BadRequestException(20037);
             }
         }
@@ -637,7 +634,6 @@ public class PrescriptionServiceImpl implements PrescriptionService {
             modelMapper.map(prescriptionRequestDto, prescription);
             modelMapper.map(prescriptionDto, prescription);
             prescription.setSignature(signature);
-            // prescription.setSignature(Constants.EMPTY);
             if (prescriptionDto.getMedicationId() == Constants.MINUS_ONE) {
                 prescription.setMedicationId(new Medication(otherMedication.getId()));
                 prescription.setBrandName(otherMedication.getBrandName());

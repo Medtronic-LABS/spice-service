@@ -1,7 +1,6 @@
 package com.mdtlabs.coreplatform.spiceservice.patienttracker.service;
 
 import java.util.Date;
-import java.util.Map;
 
 import com.mdtlabs.coreplatform.common.model.dto.spice.ConfirmDiagnosisDTO;
 import com.mdtlabs.coreplatform.common.model.dto.spice.PatientRequestDTO;

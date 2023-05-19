@@ -3,24 +3,12 @@ package com.mdtlabs.coreplatform.spiceservice.screeninglog.service.impl;
 import java.text.DateFormat;
 import java.text.ParseException;
 import java.text.SimpleDateFormat;
-import java.time.Duration;
 import java.util.ArrayList;
 import java.util.Date;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
 import java.util.TimeZone;
-
-import com.mdtlabs.coreplatform.common.model.dto.SmsDTO;
-import com.mdtlabs.coreplatform.common.model.dto.spice.PregnancyAncDTO;
-import com.mdtlabs.coreplatform.common.model.dto.spice.PregnancySymptomsDTO;
-import com.mdtlabs.coreplatform.common.model.dto.spice.UserResponseDTO;
-import com.mdtlabs.coreplatform.common.model.entity.spice.PatientSymptom;
-import com.mdtlabs.coreplatform.common.model.entity.spice.RedRiskNotification;
-import com.mdtlabs.coreplatform.spiceservice.NotificationApiInterface;
-import com.mdtlabs.coreplatform.spiceservice.UserApiInterface;
-import com.mdtlabs.coreplatform.spiceservice.common.repository.RedRiskNotificationRepository;
-import com.mdtlabs.coreplatform.spiceservice.patientsymptom.service.PatientSymptomService;
 
 import org.apache.commons.lang.StringUtils;
 import org.json.simple.JSONObject;
@@ -40,6 +28,7 @@ import com.mdtlabs.coreplatform.common.exception.BadRequestException;
 import com.mdtlabs.coreplatform.common.exception.DataNotAcceptableException;
 import com.mdtlabs.coreplatform.common.exception.DataNotFoundException;
 import com.mdtlabs.coreplatform.common.logger.Logger;
+import com.mdtlabs.coreplatform.common.model.dto.SmsDTO;
 import com.mdtlabs.coreplatform.common.model.dto.spice.BioDataDTO;
 import com.mdtlabs.coreplatform.common.model.dto.spice.BioMetricsDTO;
 import com.mdtlabs.coreplatform.common.model.dto.spice.DiagnosisDTO;
@@ -47,9 +36,12 @@ import com.mdtlabs.coreplatform.common.model.dto.spice.GlucoseLogDTO;
 import com.mdtlabs.coreplatform.common.model.dto.spice.OldMentalHealthDTO;
 import com.mdtlabs.coreplatform.common.model.dto.spice.OldPhq4DTO;
 import com.mdtlabs.coreplatform.common.model.dto.spice.OldScreeningLogDTO;
+import com.mdtlabs.coreplatform.common.model.dto.spice.PregnancyAncDTO;
+import com.mdtlabs.coreplatform.common.model.dto.spice.PregnancySymptomsDTO;
 import com.mdtlabs.coreplatform.common.model.dto.spice.RequestDTO;
 import com.mdtlabs.coreplatform.common.model.dto.spice.ScreeningLogDTO;
 import com.mdtlabs.coreplatform.common.model.dto.spice.ScreeningResponseDTO;
+import com.mdtlabs.coreplatform.common.model.dto.spice.UserResponseDTO;
 import com.mdtlabs.coreplatform.common.model.entity.DeviceDetails;
 import com.mdtlabs.coreplatform.common.model.entity.Site;
 import com.mdtlabs.coreplatform.common.model.entity.spice.AccountWorkflow;
@@ -60,19 +52,25 @@ import com.mdtlabs.coreplatform.common.model.entity.spice.MentalHealth;
 import com.mdtlabs.coreplatform.common.model.entity.spice.MentalHealthDetails;
 import com.mdtlabs.coreplatform.common.model.entity.spice.PatientAssessment;
 import com.mdtlabs.coreplatform.common.model.entity.spice.PatientDiagnosis;
+import com.mdtlabs.coreplatform.common.model.entity.spice.PatientSymptom;
 import com.mdtlabs.coreplatform.common.model.entity.spice.PatientTracker;
+import com.mdtlabs.coreplatform.common.model.entity.spice.RedRiskNotification;
 import com.mdtlabs.coreplatform.common.model.entity.spice.ScreeningLog;
 import com.mdtlabs.coreplatform.common.util.CommonUtil;
 import com.mdtlabs.coreplatform.common.util.ConversionUtil;
 import com.mdtlabs.coreplatform.spiceservice.AdminApiInterface;
+import com.mdtlabs.coreplatform.spiceservice.NotificationApiInterface;
+import com.mdtlabs.coreplatform.spiceservice.UserApiInterface;
 import com.mdtlabs.coreplatform.spiceservice.assessment.repository.PatientAssessmentRepository;
 import com.mdtlabs.coreplatform.spiceservice.bplog.service.BpLogService;
 import com.mdtlabs.coreplatform.spiceservice.common.mapper.ScreeningMapper;
 import com.mdtlabs.coreplatform.spiceservice.common.repository.PatientDiagnosisRepository;
+import com.mdtlabs.coreplatform.spiceservice.common.repository.RedRiskNotificationRepository;
 import com.mdtlabs.coreplatform.spiceservice.customizedmodules.service.CustomizedModulesService;
 import com.mdtlabs.coreplatform.spiceservice.devicedetails.service.DeviceDetailsService;
 import com.mdtlabs.coreplatform.spiceservice.glucoselog.service.GlucoseLogService;
 import com.mdtlabs.coreplatform.spiceservice.mentalhealth.service.MentalHealthService;
+import com.mdtlabs.coreplatform.spiceservice.patientsymptom.service.PatientSymptomService;
 import com.mdtlabs.coreplatform.spiceservice.patienttracker.service.PatientTrackerService;
 import com.mdtlabs.coreplatform.spiceservice.screeninglog.repository.ScreeningLogRepository;
 import com.mdtlabs.coreplatform.spiceservice.screeninglog.service.ScreeningLogService;
@@ -383,7 +381,7 @@ public class ScreeningLogServiceImpl implements ScreeningLogService {
         if(Objects.nonNull(screeningLog.getQrCode())) {
             patientTracker.setQrCode(screeningLog.getQrCode());
         }
-        patientTracker = constructPregnancyData(patientTracker, screeningLog);
+        constructPregnancyData(patientTracker, screeningLog);
         return patientTracker;
     }
 
@@ -710,10 +708,8 @@ public class ScreeningLogServiceImpl implements ScreeningLogService {
             patientTracker.setLastMenstrualDateAnc(pregnancyAncDTO.getLastMenstrualDateAnc());
             patientTracker.setAttendedAncClinic(pregnancyAncDTO.getAttendedAncClinic());
             List<PregnancySymptomsDTO> pregnancySymptomsList = pregnancyAncDTO.getPregnancySymptoms();
-            if (!Objects.isNull(pregnancySymptomsList) && pregnancySymptomsList.size() > 0) {
-                if (!(pregnancySymptomsList.size() == 1 && pregnancySymptomsList.get(0).getName().equals(Constants.NO_SYMPTOMS))) {
-                    patientTracker.setRedRiskPatient(Constants.BOOLEAN_TRUE);
-                }
+            if (!Objects.isNull(pregnancySymptomsList) && !pregnancySymptomsList.isEmpty() &&  (!(pregnancySymptomsList.size() == 1 && pregnancySymptomsList.get(0).getName().equals(Constants.NO_SYMPTOMS)))) {
+                    patientTracker.setRedRiskPatient(Constants.BOOLEAN_TRUE);    
             }
             patientTracker.setIsInterestedToEnroll(pregnancyAncDTO.getIsInterestedToEnroll());
             patientTracker.setIsIptDrugProvided(pregnancyAncDTO.getIsIptDrugProvided());
@@ -733,7 +729,7 @@ public class ScreeningLogServiceImpl implements ScreeningLogService {
      * @param assessmentLogId - assessmentLog id
      */
     public void setPregnancySymptoms(PregnancyAncDTO pregnancyAncDTO, Long bpLogId, Long glucoseLogId, PatientTracker patientTracker, Long assessmentLogId) {
-        if (!Objects.isNull(pregnancyAncDTO) && !Objects.isNull(pregnancyAncDTO.getPregnancySymptoms()) && pregnancyAncDTO.getPregnancySymptoms().size() > 0) {
+        if (!Objects.isNull(pregnancyAncDTO) && !Objects.isNull(pregnancyAncDTO.getPregnancySymptoms()) && !pregnancyAncDTO.getPregnancySymptoms().isEmpty()) {
             List<PatientSymptom> pregnancySymptomList = new ArrayList<>();
             List<PregnancySymptomsDTO> pregnancySymptomsList = pregnancyAncDTO.getPregnancySymptoms();
             if (!(pregnancySymptomsList.size() == 1 && pregnancySymptomsList.get(0).getName().equals(Constants.NO_SYMPTOMS))) {

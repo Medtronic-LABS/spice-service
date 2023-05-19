@@ -35,6 +35,6 @@ public interface NotificationApiInterface {
     public List<SMSTemplate> getSMSTemplates(@RequestBody List<String> list);
     
     @PostMapping("/sms/save-outboundsms-values")
-    public List<OutBoundSMS> saveOutBoundSMS(@RequestBody List<OutBoundSMS> outBoundSMSList);
+    public List<OutBoundSMS> saveOutBoundSMSValues(@RequestBody List<OutBoundSMS> outBoundSMSList);
 
 }

@@ -19,7 +19,6 @@ import com.mdtlabs.coreplatform.common.logger.Logger;
 import com.mdtlabs.coreplatform.common.model.dto.spice.CommonRequestDTO;
 import com.mdtlabs.coreplatform.common.model.dto.spice.CustomizationRequestDTO;
 import com.mdtlabs.coreplatform.common.model.entity.spice.AccountCustomization;
-import com.mdtlabs.coreplatform.common.repository.OrganizationRepository;
 import com.mdtlabs.coreplatform.spiceadminservice.accountcustomization.repository.AccountCustomizationRepository;
 import com.mdtlabs.coreplatform.spiceadminservice.accountcustomization.service.AccountCustomizationService;
 
@@ -38,9 +37,6 @@ public class AccountCustomizationServiceImpl implements AccountCustomizationServ
 
     private ModelMapper modelMapper = new ModelMapper();
     
-    @Autowired
-    private OrganizationRepository organizationRepository;
-
     /**
      * {@inheritDoc}
      */

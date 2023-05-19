@@ -249,7 +249,7 @@ public class PatientController {
     public SuccessResponse<PatientDetailDTO> removePatient(@RequestBody PatientRequestDTO request) {
         Patient patient = patientService.removePatientDetails(request);
         PatientDetailDTO removedPatient = mapper.map(patient, PatientDetailDTO.class);
-        return new SuccessResponse<PatientDetailDTO>(SuccessCode.PATIENT_REMOVE, removedPatient, HttpStatus.OK);
+        return new SuccessResponse<>(SuccessCode.PATIENT_REMOVE, removedPatient, HttpStatus.OK);
     }
 
 }

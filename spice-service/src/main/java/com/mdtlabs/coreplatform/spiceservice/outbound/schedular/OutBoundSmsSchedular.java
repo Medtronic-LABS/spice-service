@@ -89,7 +89,7 @@ public class OutBoundSmsSchedular {
             String nextBgAssessmentDate = dateFormatter.format(tracker.getNextBgAssessmentDate());
             if (nextMedicalReviewDate.equals(tomorrow.toString())) {
                 OutBoundSMS outBoundSMS = createOutBoundSMS(tracker, smsTemplates, Constants.NEXT_MEDICAL_REVIEW_NOTIFICATION);
-                outBoundSMS.getBody().replace(Constants.OUTBOUND_SITE_NAME, siteMap.get(tracker.getSiteId()));
+                outBoundSMS.setBody(outBoundSMS.getBody().replace(Constants.OUTBOUND_SITE_NAME, siteMap.get(tracker.getSiteId())));
                 outBoundSMSList.add(outBoundSMS);
             }
             if (nextBpAssessmentDate.equals(tomorrow.toString())) {
@@ -101,7 +101,7 @@ public class OutBoundSmsSchedular {
                 outBoundSMSList.add(outBoundSMS);
             }
         });
-        notificationApiInterface.saveOutBoundSMS(outBoundSMSList);
+        notificationApiInterface.saveOutBoundSMSValues(outBoundSMSList);
     }
 
     /**
@@ -122,7 +122,7 @@ public class OutBoundSmsSchedular {
         String body = smsTemplates.stream()
                 .filter(template -> template.getType().equals(bodyType))
                 .toList().get(Constants.ZERO).getBody();
-        body.replace(Constants.OUTBOUND_NAME, outBoundSMS.getUserName());
+        body = body.replace(Constants.OUTBOUND_NAME, outBoundSMS.getUserName());
         outBoundSMS.setBody(body);
         outBoundSMS.setBody(body);
         return outBoundSMS;
