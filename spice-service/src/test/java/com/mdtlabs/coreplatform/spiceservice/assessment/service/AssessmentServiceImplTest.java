@@ -467,12 +467,13 @@ class AssessmentServiceImplTest {
         BpLog bpLog = TestDataProvider.getBpLog();
         bpLog.setId(1L);
         PatientTreatmentPlan treatmentPlan = TestDataProvider.getPatientTreatmentPlan();
+        List<UserResponseDTO> users = List.of(TestDataProvider.getUserResponseDTO());
         bpLog.setCvdRiskLevel(Constants.CVD_RISK_MEDIUM);
         bpLog.setCvdRiskScore(Constants.TWO);
         bpLog.setLatest(Constants.BOOLEAN_TRUE);
         bpLog.setIsRegularSmoker(Constants.BOOLEAN_FALSE);
         bpLog.setType(Constants.ASSESSMENT);
-        bpLog.setRiskLevel(Constants.EMPTY);
+        bpLog.setRiskLevel(Constants.HIGH);
         bpLog.setUnitMeasurement(UnitConstants.IMPERIAL);
         bpLog.setBpTakenOn(new Date());
         patientTracker = TestDataProvider.getPatientTracker();
@@ -489,6 +490,7 @@ class AssessmentServiceImplTest {
         TestDataProvider.init();
         MockedStatic<SpiceUtil> spiceUtil = mockStatic(SpiceUtil.class);
         ResponseEntity<Site> siteResponse = new ResponseEntity<>(site, HttpStatus.OK);
+        ResponseEntity<List<UserResponseDTO>> responseEntity = new ResponseEntity<>(users, HttpStatus.OK);
         PatientAssessment patientAssessment = new PatientAssessment(1l, null,
                 Constants.ASSESSMENT, 4L,
                 1L);
@@ -500,6 +502,8 @@ class AssessmentServiceImplTest {
         BpLog constructBpLog = assessmentService.constructBpLog(assessmentDTO, Constants.CVD_RISK_MEDIUM);
         when(glucoseLogService.addGlucoseLog(glucoseLog, Constants.BOOLEAN_FALSE, Constants.BOOLEAN_FALSE)).thenReturn(glucoseLog);
         when(bpLogService.addBpLog(constructBpLog, Constants.BOOLEAN_FALSE, Constants.BOOLEAN_FALSE)).thenReturn(constructBpLog);
+        when(userApiInterface.getUsersByRoleName(Constants.AUTH_TOKEN_SUBJECT,
+                1l, Constants.ROLE_RED_RISK_USER)).thenReturn(responseEntity);
         when(assessmentRepository.save(new PatientAssessment(1l, 1l,
                 Constants.ASSESSMENT, assessmentDTO.getTenantId(),
                 assessmentDTO.getPatientTrackId()))).thenReturn(assessment);
@@ -587,12 +591,13 @@ class AssessmentServiceImplTest {
         Long assessmentLogId = 1l;
         AssessmentResponseDTO responseDTO = TestDataProvider.getAssessmentResponseDto();
         responseDTO.getPatientDetails().setPatientStatus(Constants.SCREENED);
-        responseDTO.setRiskLevel(Constants.EMPTY);
+        responseDTO.setRiskLevel(Constants.LOW);
         responseDTO.setRiskMessage(Constants.EMPTY);
         patientTracker.setRedRiskPatient(Constants.BOOLEAN_FALSE);
         patientTracker.setInitialReview(Constants.BOOLEAN_TRUE);
         patientTracker.setPatientStatus(Constants.SCREENED);
         patientTracker.setLastName("testName");
+        patientTracker.setRiskLevel(Constants.LOW);
         GlucoseLog glucoseLog = TestDataProvider.getGlucoseLog();
         glucoseLog.setHba1c(12.2d);
         RiskAlgorithmDTO riskAlgorithmDTO = TestDataProvider.getRiskAlgorithmDto();

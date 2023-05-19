@@ -39,7 +39,7 @@ public class RiskAlgorithm {
      */
     public String getRiskLevelInAssessmentDbm(RiskAlgorithmDTO riskAlgorithmDto) {
         String riskLevel = null;
-        if (!Objects.isNull(riskAlgorithmDto.getIsPregnant()) && riskAlgorithmDto.getIsPregnant()) {
+        if (!Objects.isNull(riskAlgorithmDto.getIsPregnant()) && Boolean.TRUE.equals(riskAlgorithmDto.getIsPregnant())) {
             riskLevel = Constants.HIGH;
         } else if (!Objects.isNull(riskAlgorithmDto.getRiskLevel())) {
             riskAlgorithmDto.setRiskLevel(calculateRiskLevelFromBpReading(riskAlgorithmDto.getAvgSystolic(),
@@ -291,7 +291,7 @@ public class RiskAlgorithm {
      */
     public String getRiskLevelForNewPatient(PatientTracker patientTracker, RedRiskDTO redRiskDto) {
         String riskLevel = null;
-        if (!Objects.isNull(patientTracker.getIsPregnant())) {
+        if (!Objects.isNull(patientTracker.getIsPregnant()) && Boolean.TRUE.equals(patientTracker.getIsPregnant())) {
             riskLevel = Constants.HIGH;
         } else if (Constants.ONE <= redRiskDto.getComorbiditiesCount() || Objects
             .equals(redRiskDto.getDiabetesDiagControlledType(), Constants.DIABETES_UNCONTROLLED_OR_POORLY_CONTROLLED)) {

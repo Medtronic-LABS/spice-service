@@ -695,7 +695,7 @@ public class AssessmentServiceImpl implements AssessmentService {
                     glucoseLog.getTenantId(), glucoseLog.getPatientTrackId()));
         } else {
             PatientTracker patientTracker = patientTrackerService.getPatientTrackerById(glucoseLog.getPatientTrackId());
-            String riskLevel = Constants.EMPTY;
+            String riskLevel = patientTracker.getRiskLevel();
             glucoseLog.setLatest(Constants.BOOLEAN_TRUE);
             if (Constants.ENROLLED.equals(patientTracker.getPatientStatus()) && patientTracker.isInitialReview()
                 && !patientTracker.isRedRiskPatient()) {
@@ -704,6 +704,7 @@ public class AssessmentServiceImpl implements AssessmentService {
                 assessmentDto.setGlucoseLog(glucoseLog);
                 riskLevel = calculateRiskLevel(assessmentDto, patientTracker);
             }
+            patientTracker.setRiskLevel(riskLevel);
             glucoseLog = glucoseLogService.addGlucoseLog(glucoseLog, Constants.BOOLEAN_TRUE, Constants.BOOLEAN_FALSE);
             patientAssessmentRepository.save(new PatientAssessment(null, glucoseLog.getId(), Constants.ASSESSMENT,
                     glucoseLog.getTenantId(), glucoseLog.getPatientTrackId()));
