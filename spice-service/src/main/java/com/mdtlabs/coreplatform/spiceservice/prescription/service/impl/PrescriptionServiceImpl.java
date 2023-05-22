@@ -258,13 +258,13 @@ public class PrescriptionServiceImpl implements PrescriptionService {
         List<PrescriptionDTO> prescriptionsList = new ArrayList<>();
         prescriptions.stream().forEach(prescription -> {
             Date prescribedSince = DateUtil.subtractDates(prescription.getEndDate(),
-                (prescription.getPrescribedDays() - 1));
+                (prescription.getPrescribedDays() - Constants.ONE));
             int prescriptionRemainingDays = Constants.ZERO;
             if (DateUtil.isSameDate(new Date(), prescription.getEndDate(), Calendar.DATE)) {
                 prescriptionRemainingDays = Constants.ONE;
-            } else if (0 < prescription.getEndDate().compareTo(new Date())) {
-                prescriptionRemainingDays = DateUtil.getCalendarDiff(new Date(), prescription.getEndDate(),
-                    Calendar.DATE);
+            } else if (prescription.getEndDate().after(new Date())) {
+                prescriptionRemainingDays = DateUtil.getCalendarDiff(new Date(), prescription.getEndDate())
+                    + Constants.TWO;
             }
             PrescriptionDTO prescriptionDto = new PrescriptionDTO();
             prescriptionDto.setPrescribedSince(prescribedSince);
