@@ -178,7 +178,7 @@ public class AssessmentServiceImpl implements AssessmentService {
         return response;
     }
 
-    /**
+	/**
      * Sets patient tracker information with assessment details.
      *
      * @param assessmentDto - assessment dto
@@ -574,9 +574,9 @@ public class AssessmentServiceImpl implements AssessmentService {
     @Transactional
     public BpLog createAssessmentBpLog(BpLog bpLog) {
         Logger.logInfo("In AssessmentServiceImpl, creating assessment bp log information");
-        validateBpLog(bpLog);
+        validateBpLog(bpLog);  
         BpLog existingBpLog = bpLogService.findFirstByPatientTrackIdAndIsDeletedOrderByBpTakenOnDesc(
-            bpLog.getPatientTrackId(), Constants.BOOLEAN_FALSE);
+                bpLog.getPatientTrackId(), Constants.BOOLEAN_FALSE); 
 
         bpLog.setType(Constants.ASSESSMENT);
         SimpleDateFormat formatter = new SimpleDateFormat(Constants.DATE_FORMAT_YYYY_MM_DD);
@@ -703,12 +703,14 @@ public class AssessmentServiceImpl implements AssessmentService {
                 assessmentDto.setPatientTrackId(glucoseLog.getPatientTrackId());
                 assessmentDto.setGlucoseLog(glucoseLog);
                 riskLevel = calculateRiskLevel(assessmentDto, patientTracker);
-            }
+                riskLevel = RED_RISK_LEVEL_LIST.contains(riskLevel) ? Constants.MODERATE : riskLevel;
+            }            
             patientTracker.setRiskLevel(riskLevel);
             glucoseLog = glucoseLogService.addGlucoseLog(glucoseLog, Constants.BOOLEAN_TRUE, Constants.BOOLEAN_FALSE);
             patientAssessmentRepository.save(new PatientAssessment(null, glucoseLog.getId(), Constants.ASSESSMENT,
                     glucoseLog.getTenantId(), glucoseLog.getPatientTrackId()));
-            if (riskLevel.equals(Constants.HIGH)) {
+            
+            if (!Objects.isNull(riskLevel) && riskLevel.equals(Constants.HIGH)) {
                 addRedRiskNotification(patientTracker, null, glucoseLog.getId(), null);
             }
         }
