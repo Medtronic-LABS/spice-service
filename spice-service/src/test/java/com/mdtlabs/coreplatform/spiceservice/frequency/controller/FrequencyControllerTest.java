@@ -46,7 +46,7 @@ class FrequencyControllerTest {
         when(frequencyService.addFrequency(frequency)).thenReturn(frequency);
         //then
         frequencySuccessResponse = frequencyController.addFrequency(frequencyDTO);
-        Assertions.assertEquals(frequencySuccessResponse.getStatusCode(), HttpStatus.CREATED);
+        Assertions.assertEquals(HttpStatus.CREATED, frequencySuccessResponse.getStatusCode());
         Assertions.assertEquals(frequencyService.addFrequency(frequency).getId(), frequency.getId());
         Assertions.assertNull(frequencyService.addFrequency(otherFrequency));
     }
@@ -61,7 +61,7 @@ class FrequencyControllerTest {
         when(frequencyService.getFrequencyById(id)).thenReturn(frequency);
         //then
         frequencySuccessResponse = frequencyController.getFrequency(id);
-        Assertions.assertEquals(frequencySuccessResponse.getStatusCode(),HttpStatus.OK);
+        Assertions.assertEquals(HttpStatus.OK, frequencySuccessResponse.getStatusCode());
         Assertions.assertEquals(frequencyService.getFrequencyById(id).getId(), frequency.getId());
         Assertions.assertEquals(frequencyService.getFrequencyById(0l), otherFrequency);
     }

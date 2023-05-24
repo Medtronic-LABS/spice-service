@@ -65,7 +65,7 @@ import static org.mockito.Mockito.when;
 
 @ExtendWith(MockitoExtension.class)
 @MockitoSettings(strictness = Strictness.LENIENT)
-public class InventoryServiceImplTest {
+class InventoryServiceImplTest {
     @InjectMocks
     private InventoryServiceImpl inventoryService;
     @Mock
@@ -98,7 +98,7 @@ public class InventoryServiceImplTest {
 
     @Test
     @DisplayName("Add new Inventory")
-    public void addNewInventory() throws ParseException {
+    void addNewInventory() throws ParseException {
         //given
         InventoryDTO inventoryDTO = TestDataProvider.getInventoryDTO();
         List<Inventory> inventoryList = new ArrayList<Inventory>();
@@ -116,7 +116,7 @@ public class InventoryServiceImplTest {
         when(inventoryRepositary.saveAll(inventoryList)).thenReturn(inventoryList);
         //then
         inventoryResponse = inventoryService.addNewInventory(inventoryDTOs);
-        Assertions.assertEquals(inventoryResponse.get(Constants.MESSAGE), Constants.QUALIPHARM_INVENTORY_MSG);
+        Assertions.assertEquals(Constants.QUALIPHARM_INVENTORY_MSG, inventoryResponse.get(Constants.MESSAGE));
     }
 
     @Test
@@ -165,7 +165,7 @@ public class InventoryServiceImplTest {
         when(adminApiInterface.addMedication(token, null, List.of(medication))).thenReturn(medicationReponseEntity);
         //then
         inventoryResponse = inventoryService.addNewMedication(medicationInventoryDTO);
-        Assertions.assertEquals(inventoryResponse.get(Constants.MESSAGE), Constants.QUALIPHARM_MEDICATION_MSG);
+        Assertions.assertEquals(Constants.QUALIPHARM_MEDICATION_MSG, inventoryResponse.get(Constants.MESSAGE));
         commonUtil.close();
     }
 
@@ -210,7 +210,7 @@ public class InventoryServiceImplTest {
         when(adminApiInterface.addMedication(token, null, List.of(medication))).thenReturn(medicationReponseEntity);
         //then
         inventoryResponse = inventoryService.addNewMedication(medicationInventoryDTO);
-        Assertions.assertEquals(inventoryResponse.get(Constants.MESSAGE), Constants.QUALIPHARM_MEDICATION_MSG);
+        Assertions.assertEquals(Constants.QUALIPHARM_MEDICATION_MSG, inventoryResponse.get(Constants.MESSAGE));
         commonUtil.close();
     }
 
@@ -263,8 +263,8 @@ public class InventoryServiceImplTest {
         when(restTemplate.exchange(url, HttpMethod.POST, request, String.class)).thenReturn(responseDetails);
         //then
         inventoryResponse = inventoryService.loginSpice(requestDTO);
-        Assertions.assertEquals(inventoryResponse.get(Constants.USERNAME), TestConstants.USER_NAME);
-        Assertions.assertEquals(inventoryResponse.get(Constants.TOKEN), TestConstants.TOKEN);
+        Assertions.assertEquals(TestConstants.USER_NAME, inventoryResponse.get(Constants.USERNAME));
+        Assertions.assertEquals(TestConstants.TOKEN, inventoryResponse.get(Constants.TOKEN));
     }
 
     @Test

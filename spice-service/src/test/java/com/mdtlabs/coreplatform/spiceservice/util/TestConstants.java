@@ -22,4 +22,5 @@ public class TestConstants {
     public static final String QUALIPHARM_PLAIN_PASSWORD = "Test123";
     public static final String DOSAGE_FREQUENCY_NAME = "OD";
     public static final String MFL_CODE = "MA12";
+    public static final String TYPE = "testUnit";
 }

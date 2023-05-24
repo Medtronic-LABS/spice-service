@@ -1,5 +1,24 @@
 package com.mdtlabs.coreplatform.spiceservice.patienttransfer.service;
 
+import java.util.List;
+import java.util.Map;
+
+import javax.sql.DataSource;
+
+import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.mockito.Mockito.atLeastOnce;
+import static org.mockito.Mockito.verify;
+import static org.mockito.Mockito.when;
+
+import org.junit.jupiter.api.Assertions;
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.extension.ExtendWith;
+import org.mockito.InjectMocks;
+import org.mockito.Mock;
+import org.mockito.junit.jupiter.MockitoExtension;
+import org.mockito.junit.jupiter.MockitoSettings;
+import org.mockito.quality.Strictness;
+
 import com.mdtlabs.coreplatform.common.Constants;
 import com.mdtlabs.coreplatform.common.exception.DataNotAcceptableException;
 import com.mdtlabs.coreplatform.common.exception.DataNotFoundException;
@@ -11,26 +30,34 @@ import com.mdtlabs.coreplatform.common.model.entity.User;
 import com.mdtlabs.coreplatform.common.model.entity.spice.PatientTracker;
 import com.mdtlabs.coreplatform.common.model.entity.spice.PatientTransfer;
 import com.mdtlabs.coreplatform.common.model.enumeration.spice.PatientTransferStatus;
+import com.mdtlabs.coreplatform.spiceservice.UserApiInterface;
+import com.mdtlabs.coreplatform.spiceservice.assessment.repository.PatientAssessmentRepository;
+import com.mdtlabs.coreplatform.spiceservice.bplog.repository.BpLogRepository;
+import com.mdtlabs.coreplatform.spiceservice.common.repository.PatientComorbidityRepository;
+import com.mdtlabs.coreplatform.spiceservice.common.repository.PatientComplicationRepository;
+import com.mdtlabs.coreplatform.spiceservice.common.repository.PatientCurrentMedicationRepository;
+import com.mdtlabs.coreplatform.spiceservice.common.repository.PatientDiagnosisRepository;
+import com.mdtlabs.coreplatform.spiceservice.common.repository.PatientLifestyleRepository;
+import com.mdtlabs.coreplatform.spiceservice.common.repository.RedRiskNotificationRepository;
+import com.mdtlabs.coreplatform.spiceservice.customizedmodules.repository.CustomizedModuleRepository;
+import com.mdtlabs.coreplatform.spiceservice.glucoselog.repository.GlucoseLogRepository;
+import com.mdtlabs.coreplatform.spiceservice.medicalreview.repository.MedicalReviewRepository;
+import com.mdtlabs.coreplatform.spiceservice.mentalhealth.repository.MentalHealthRepository;
+import com.mdtlabs.coreplatform.spiceservice.patient.repository.PatientPregnancyDetailsRepository;
+import com.mdtlabs.coreplatform.spiceservice.patient.repository.PatientRepository;
+import com.mdtlabs.coreplatform.spiceservice.patientlabtest.repository.PatientLabTestRepository;
+import com.mdtlabs.coreplatform.spiceservice.patientlabtest.repository.PatientLabTestResultRepository;
+import com.mdtlabs.coreplatform.spiceservice.patientmedicalcompliance.repository.PatientMedicalComplianceRepository;
+import com.mdtlabs.coreplatform.spiceservice.patientnutritionlifestyle.repository.PatientNutritionLifestyleRepository;
+import com.mdtlabs.coreplatform.spiceservice.patientsymptom.repository.PatientSymptomRepository;
 import com.mdtlabs.coreplatform.spiceservice.patienttracker.repository.PatientTrackerRepository;
 import com.mdtlabs.coreplatform.spiceservice.patienttransfer.repository.PatientTransferRepository;
 import com.mdtlabs.coreplatform.spiceservice.patienttransfer.service.impl.PatientTransferServiceImpl;
+import com.mdtlabs.coreplatform.spiceservice.patienttreatmentplan.repository.PatientTreatmentPlanRepository;
+import com.mdtlabs.coreplatform.spiceservice.patientvisit.repository.PatientVisitRepository;
+import com.mdtlabs.coreplatform.spiceservice.prescription.repository.PrescriptionHistoryRepository;
+import com.mdtlabs.coreplatform.spiceservice.prescription.repository.PrescriptionRepository;
 import com.mdtlabs.coreplatform.spiceservice.util.TestDataProvider;
-import org.junit.jupiter.api.Assertions;
-import org.junit.jupiter.api.Test;
-import org.junit.jupiter.api.extension.ExtendWith;
-import org.mockito.InjectMocks;
-import org.mockito.Mock;
-import org.mockito.junit.jupiter.MockitoExtension;
-import org.mockito.junit.jupiter.MockitoSettings;
-import org.mockito.quality.Strictness;
-
-import java.util.List;
-import java.util.Map;
-
-import static org.junit.jupiter.api.Assertions.assertThrows;
-import static org.mockito.Mockito.atLeastOnce;
-import static org.mockito.Mockito.verify;
-import static org.mockito.Mockito.when;
 
 /**
  * <p>
@@ -54,6 +81,8 @@ class PatientTransferServiceTest {
     @Mock
     private PatientTrackerRepository patientTrackerRepository;
 
+    @Mock
+    private DataSource dataSource;
     @Test
     void createPatientTransfer() {
         //given
@@ -241,6 +270,18 @@ class PatientTransferServiceTest {
         verify(patientTransferRepository, atLeastOnce()).findByIdAndIsDeleted(patientTransferDto.getId(),
                 Boolean.FALSE);
         verify(patientTransferRepository, atLeastOnce()).save(patientTransfer);
+
+
+        patientTransferDto.setTransferStatus(PatientTransferStatus.ACCEPTED);
+
+        //when
+        TestDataProvider.getStaticMock();
+        when(patientTransferRepository.findByIdAndIsDeleted(patientTransferDto.getId(), Boolean.FALSE))
+                .thenReturn(patientTransfer);
+        when(patientTransferRepository.save(patientTransfer)).thenReturn(patientTransfer);
+
+        //then
+        assertThrows(DataNotAcceptableException.class, () -> patientTransferService.updatePatientTransfer(patientTransferDto));
         TestDataProvider.cleanUp();
     }
 
@@ -293,11 +334,10 @@ class PatientTransferServiceTest {
     void toVerifyUpdatePatientTransfer() {
         //given
         PatientTransferUpdateRequestDTO patientTransferDto = TestDataProvider.getPatientTransferUpdateRequestDTO();
-        PatientTransfer patientTransfer = null;
 
         //when
         when(patientTransferRepository.findByIdAndIsDeleted(patientTransferDto.getId(), Boolean.FALSE))
-                .thenReturn(patientTransfer);
+                .thenReturn(null);
 
         //then
         assertThrows(DataNotFoundException.class, () -> {

@@ -62,7 +62,9 @@ import com.mdtlabs.coreplatform.common.model.dto.spice.PatientTrackerDTO;
 import com.mdtlabs.coreplatform.common.model.dto.spice.PatientTransferRequestDTO;
 import com.mdtlabs.coreplatform.common.model.dto.spice.PatientTransferUpdateRequestDTO;
 import com.mdtlabs.coreplatform.common.model.dto.spice.PatientTreatmentPlanDTO;
+import com.mdtlabs.coreplatform.common.model.dto.spice.PregnancyAncDTO;
 import com.mdtlabs.coreplatform.common.model.dto.spice.PregnancyDetailsDTO;
+import com.mdtlabs.coreplatform.common.model.dto.spice.PregnancySymptomsDTO;
 import com.mdtlabs.coreplatform.common.model.dto.spice.PrescriptionDTO;
 import com.mdtlabs.coreplatform.common.model.dto.spice.PrescriptionHistoryResponse;
 import com.mdtlabs.coreplatform.common.model.dto.spice.PrescriptionRequestDTO;
@@ -73,17 +75,22 @@ import com.mdtlabs.coreplatform.common.model.dto.spice.RiskAlgorithmDTO;
 import com.mdtlabs.coreplatform.common.model.dto.spice.ScreeningLogDTO;
 import com.mdtlabs.coreplatform.common.model.dto.spice.ScreeningResponseDTO;
 import com.mdtlabs.coreplatform.common.model.dto.spice.SearchRequestDTO;
+import com.mdtlabs.coreplatform.common.model.dto.spice.SiteResponseDTO;
 import com.mdtlabs.coreplatform.common.model.dto.spice.StaticDataDTO;
 import com.mdtlabs.coreplatform.common.model.dto.spice.SymptomDTO;
 import com.mdtlabs.coreplatform.common.model.dto.spice.UserListDTO;
 import com.mdtlabs.coreplatform.common.model.dto.spice.UserResponseDTO;
+import com.mdtlabs.coreplatform.common.model.entity.Account;
 import com.mdtlabs.coreplatform.common.model.entity.Country;
+import com.mdtlabs.coreplatform.common.model.entity.County;
 import com.mdtlabs.coreplatform.common.model.entity.Culture;
 import com.mdtlabs.coreplatform.common.model.entity.DeviceDetails;
 import com.mdtlabs.coreplatform.common.model.entity.Operatingunit;
 import com.mdtlabs.coreplatform.common.model.entity.Organization;
+import com.mdtlabs.coreplatform.common.model.entity.Program;
 import com.mdtlabs.coreplatform.common.model.entity.Role;
 import com.mdtlabs.coreplatform.common.model.entity.Site;
+import com.mdtlabs.coreplatform.common.model.entity.Subcounty;
 import com.mdtlabs.coreplatform.common.model.entity.Timezone;
 import com.mdtlabs.coreplatform.common.model.entity.User;
 import com.mdtlabs.coreplatform.common.model.entity.spice.AccountWorkflow;
@@ -137,9 +144,11 @@ import com.mdtlabs.coreplatform.common.model.entity.spice.Prescription;
 import com.mdtlabs.coreplatform.common.model.entity.spice.PrescriptionHistory;
 import com.mdtlabs.coreplatform.common.model.entity.spice.Reason;
 import com.mdtlabs.coreplatform.common.model.entity.spice.RedRiskNotification;
+import com.mdtlabs.coreplatform.common.model.entity.spice.RegionCustomization;
 import com.mdtlabs.coreplatform.common.model.entity.spice.ScreeningLog;
 import com.mdtlabs.coreplatform.common.model.entity.spice.SideMenu;
 import com.mdtlabs.coreplatform.common.model.entity.spice.Symptom;
+import com.mdtlabs.coreplatform.common.model.entity.spice.Unit;
 import com.mdtlabs.coreplatform.common.model.enumeration.spice.PatientTransferStatus;
 import com.mdtlabs.coreplatform.common.util.CommonUtil;
 import com.mdtlabs.coreplatform.spiceservice.common.RiskAlgorithm;
@@ -147,12 +156,15 @@ import org.json.simple.JSONObject;
 import org.junit.jupiter.params.provider.Arguments;
 import org.junit.jupiter.params.provider.MethodSource;
 import org.mockito.MockedStatic;
+import org.mockito.Mockito;
 import org.modelmapper.ModelMapper;
 
 import javax.validation.ConstraintViolation;
 import javax.validation.Validation;
 import javax.validation.Validator;
 import javax.validation.ValidatorFactory;
+
+import java.lang.reflect.Field;
 import java.text.DateFormat;
 import java.text.ParseException;
 import java.text.SimpleDateFormat;
@@ -767,6 +779,7 @@ public class TestDataProvider {
         patientTracker.setNationalId("123qwe456");
         patientTracker.setAge(32);
         patientTracker.setIsRegularSmoker(Constants.BOOLEAN_FALSE);
+        patientTracker.setCountryId(1L);
         return patientTracker;
     }
 
@@ -1404,7 +1417,7 @@ public class TestDataProvider {
 
         return screeningLogDTO;
     }
-    
+
     public static UserResponseDTO getUserResponseDTO() {
         UserResponseDTO user = new UserResponseDTO();
         user.setId(1l);
@@ -1601,5 +1614,100 @@ public class TestDataProvider {
         medication.setMedicationName(TestConstants.MEDICATION_NAME);
         medication.setIsQualipharmEnabled(false);
         return medication;
+    }
+
+    public static List<AccountWorkflow> getClinicalWorKflows() {
+        AccountWorkflow accountWorkflow = new AccountWorkflow();
+        AccountWorkflow secondAccountWorkflow = new AccountWorkflow();
+        accountWorkflow.setWorkflow(Constants.DIABETES);
+        accountWorkflow.setId(1L);
+        secondAccountWorkflow.setId(2L);
+        secondAccountWorkflow.setWorkflow(Constants.HYPERTENSION);
+        accountWorkflow.setModuleType(Constants.MODULE_TYPE);
+        secondAccountWorkflow.setModuleType(Constants.MODULE_TYPE);
+        return List.of(accountWorkflow, secondAccountWorkflow);
+    }
+
+    public static List<Site> getSites() {
+        return List.of(getSite());
+    }
+
+    public static Account getAccount() {
+        Account account = new Account();
+        account.setId(1L);
+        account.setClinicalWorkflows(getClinicalWorKflows());
+        return account;
+    }
+
+    public static Program getProgram() {
+        Program program = new Program();
+        program.setName("Novo Nordisk");
+        return program;
+    }
+
+    public static List<Program> getPrograms() {
+        Program program = getProgram();
+        program.setSites(Set.of(new Site(1L)));
+        Program secondProgram = getProgram();
+        secondProgram.setName("KMTC Medi Camp");
+        program.setSites(Set.of(new Site(2L)));
+        return List.of(program, secondProgram);
+    }
+
+    public static Unit getUnit() {
+        Unit unit = new Unit();
+        unit.setName(FieldConstants.CC);
+        return unit;
+    }
+
+    public static Subcounty getSubCounty() {
+        Subcounty subcounty = new Subcounty();
+        subcounty.setCountyId(1L);
+        return subcounty;
+    }
+
+    public static County getCounty() {
+        County county = new County();
+        county.setId(1L);
+        county.setCountryId(1L);
+        return county;
+    }
+
+    public static List<SiteResponseDTO> getSiteResponseDTOs() {
+        SiteResponseDTO siteResponseDTO = new SiteResponseDTO();
+        siteResponseDTO.setId(1L);
+        siteResponseDTO.setCulture(getCulture());
+        return List.of(siteResponseDTO);
+    }
+
+    public static ModelMapper setUp(Class<?> injectClass, String map, Object mockedObject) throws NoSuchFieldException, IllegalAccessException {
+        ModelMapper modelMapper = Mockito.mock(ModelMapper.class);
+        Field mapper = injectClass.getDeclaredField(map);
+        mapper.setAccessible(true);
+        mapper.set(mockedObject, modelMapper);
+        return modelMapper;
+    }
+
+    public static RegionCustomization getRegionCustomization() {
+        RegionCustomization regionCustomization = new RegionCustomization();
+        regionCustomization.setCountryId(1L);
+        regionCustomization.setCategory(Constants.INPUT_FORM);
+        regionCustomization.setFormInput("{formLayout:[{view:input}]}");
+        return regionCustomization;
+    }
+
+    public static PregnancySymptomsDTO getPregnancySymptomsDTO() {
+        PregnancySymptomsDTO pregnancySymptomsDTO = new PregnancySymptomsDTO();
+        pregnancySymptomsDTO.setId(TestConstants.ONE);
+        pregnancySymptomsDTO.setName(Constants.NAME);
+        return pregnancySymptomsDTO;
+    }
+
+    public static PregnancyAncDTO getPregnancyAncDTO() {
+        PregnancyAncDTO pregnancyAncDTO = new PregnancyAncDTO();
+        pregnancyAncDTO.setIsPregnantAnc(true);
+        pregnancyAncDTO.setWeeksOfPregnancy(Constants.FOUR);
+        pregnancyAncDTO.setPregnancySymptoms(List.of(getPregnancySymptomsDTO()));
+        return pregnancyAncDTO;
     }
 }

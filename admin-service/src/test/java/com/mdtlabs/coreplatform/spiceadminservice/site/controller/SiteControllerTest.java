@@ -266,4 +266,19 @@ class SiteControllerTest {
         assertEquals(TestConstants.ONE, actualCityCoordinates.size());
         assertEquals(cityCoordinates.size(), actualCityCoordinates.size());
     }
+
+    @Test
+    void testGetAllSiteIdAndName() {
+        //given
+        Map<Long, String> siteNames = Map.of(TestConstants.ONE, TestConstants.SITE_NAME);
+
+        //when
+        when(siteService.getAllSiteIdAndName()).thenReturn(siteNames);
+
+        //then
+        Map<Long, String> response = siteController.getAllSiteIdAndName();
+        Assertions.assertNotNull(response);
+        Assertions.assertFalse(response.isEmpty());
+        assertEquals(TestConstants.ONE, response.size());
+    }
 }

@@ -31,7 +31,7 @@ import static org.mockito.Mockito.when;
 
 @ExtendWith(MockitoExtension.class)
 @MockitoSettings(strictness = Strictness.LENIENT)
-public class InventoryControllerTest {
+class InventoryControllerTest {
     @InjectMocks()
     private InventoryController inventoryController;
     @Mock
@@ -49,7 +49,7 @@ public class InventoryControllerTest {
         when(inventoryService.addNewInventory(inventoryDTOs)).thenReturn(Map.of(Constants.MESSAGE, Constants.QUALIPHARM_INVENTORY_MSG));
         //then
         inventoryResponse  = inventoryController.addNewInventory(inventoryDTOs);
-        Assertions.assertEquals(inventoryResponse.get(Constants.MESSAGE), Constants.QUALIPHARM_INVENTORY_MSG);
+        Assertions.assertEquals(Constants.QUALIPHARM_INVENTORY_MSG, inventoryResponse.get(Constants.MESSAGE));
     }
 
     @Test
@@ -61,7 +61,7 @@ public class InventoryControllerTest {
         when(inventoryService.addNewMedication(medicationInventoryDTO)).thenReturn(Map.of(Constants.MESSAGE, Constants.QUALIPHARM_MEDICATION_MSG));
         //then
         inventoryResponse  = inventoryController.addNewMedication(medicationInventoryDTO);
-        Assertions.assertEquals(inventoryResponse.get(Constants.MESSAGE), Constants.QUALIPHARM_MEDICATION_MSG);
+        Assertions.assertEquals(Constants.QUALIPHARM_MEDICATION_MSG, inventoryResponse.get(Constants.MESSAGE));
     }
 
     @Test
@@ -76,8 +76,8 @@ public class InventoryControllerTest {
         when(inventoryService.loginSpice(requestDTO)).thenReturn(responseMap);
         //then
         inventoryResponse = inventoryController.loginSpice(requestDTO);
-        Assertions.assertEquals(inventoryResponse.get(Constants.USERNAME), TestConstants.USER_NAME);
-        Assertions.assertEquals(inventoryResponse.get(Constants.TOKEN), TestConstants.TOKEN);
+        Assertions.assertEquals(TestConstants.USER_NAME, inventoryResponse.get(Constants.USERNAME));
+        Assertions.assertEquals(TestConstants.TOKEN, inventoryResponse.get(Constants.TOKEN));
     }
 
     @Test
@@ -89,6 +89,6 @@ public class InventoryControllerTest {
         when(inventoryService.getInventoryStatus(requestDTO)).thenReturn(Map.of(Constants.IS_QUALIPHARM_ENABLED, Constants.BOOLEAN_TRUE));
         //then
         inventorySuccessResponse = inventoryController.getInventoryStatus(requestDTO);
-        Assertions.assertEquals(inventorySuccessResponse.getStatusCode(), HttpStatus.OK);
+        Assertions.assertEquals(HttpStatus.OK, inventorySuccessResponse.getStatusCode());
     }
 }

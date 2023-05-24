@@ -62,7 +62,7 @@ class BpLogControllerTest {
         when(bpLogService.addBpLog(bpLog, true, Constants.BOOLEAN_TRUE)).thenReturn(bpLog);
         //then
         bpLogDTOSuccessResponse = bpLogController.addBpLog(bpLogDTO);
-        Assertions.assertEquals(bpLogDTOSuccessResponse.getStatusCode(), HttpStatus.CREATED);
+        Assertions.assertEquals(HttpStatus.CREATED, bpLogDTOSuccessResponse.getStatusCode());
         Assertions.assertEquals( bpLog.getType(),bpLogService.addBpLog(bpLog, true, Constants.BOOLEAN_TRUE).getType());
         Assertions.assertEquals(bpLog.getAvgSystolic(),
                 bpLogService.addBpLog(bpLog, true, Constants.BOOLEAN_TRUE).getAvgSystolic());
@@ -86,7 +86,7 @@ class BpLogControllerTest {
         //then
         bpLogDTOSuccessResponse = bpLogController.addBpLog(bpLogDTO);
         spiceUtil.close();
-        Assertions.assertEquals(bpLogDTOSuccessResponse.getStatusCode(), HttpStatus.CREATED);
+        Assertions.assertEquals(HttpStatus.CREATED, bpLogDTOSuccessResponse.getStatusCode());
         Assertions.assertEquals( bpLog.getType(),bpLogService.addBpLog(bpLog, true, Constants.BOOLEAN_TRUE).getType());
         Assertions.assertEquals(bpLog.getAvgSystolic(),
                 bpLogService.addBpLog(bpLog, true, Constants.BOOLEAN_TRUE).getAvgSystolic());
@@ -101,7 +101,7 @@ class BpLogControllerTest {
         when(bpLogService.getPatientBpLogsWithSymptoms(requestDTO)).thenReturn(patientBpLogsDTO);
         //then
         patientBpLogsDTOSuccessResponse = bpLogController.getBpLogsByPatientTrackId(requestDTO);
-        Assertions.assertEquals(patientBpLogsDTOSuccessResponse.getStatusCode(), HttpStatus.OK);
+        Assertions.assertEquals(HttpStatus.OK, patientBpLogsDTOSuccessResponse.getStatusCode());
         Assertions.assertEquals(patientBpLogsDTO.getLatestBpLog().getPatientTrackId(),
                 bpLogService.getPatientBpLogsWithSymptoms(requestDTO).getLatestBpLog().getPatientTrackId());
         Assertions.assertEquals(patientBpLogsDTO, bpLogService.getPatientBpLogsWithSymptoms(requestDTO));

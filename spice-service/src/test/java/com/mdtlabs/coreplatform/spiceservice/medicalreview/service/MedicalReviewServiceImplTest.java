@@ -485,7 +485,6 @@ class MedicalReviewServiceImplTest {
 
         //then
         MedicalReviewResponseDTO responseDTO = medicalReviewService.getMedicalReviewSummaryHistory(requestDTO);
-        System.out.println(responseDTO);
         Assertions.assertNotNull(responseDTO);
         Assertions.assertNotNull(responseDTO.getReviewerDetails());
         Assertions.assertTrue(responseDTO.getInvestigations().isEmpty());

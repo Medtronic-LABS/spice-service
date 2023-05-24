@@ -26,6 +26,7 @@ import org.springframework.http.ResponseEntity;
 
 import static org.mockito.Mockito.doNothing;
 import static org.mockito.Mockito.mockStatic;
+import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
 import com.mdtlabs.coreplatform.common.Constants;
@@ -35,11 +36,14 @@ import com.mdtlabs.coreplatform.common.contexts.UserSelectedTenantContextHolder;
 import com.mdtlabs.coreplatform.common.contexts.UserTenantsContextHolder;
 import com.mdtlabs.coreplatform.common.exception.BadRequestException;
 import com.mdtlabs.coreplatform.common.exception.DataNotAcceptableException;
+import com.mdtlabs.coreplatform.common.model.dto.SmsDTO;
 import com.mdtlabs.coreplatform.common.model.dto.UserDTO;
 import com.mdtlabs.coreplatform.common.model.dto.spice.GlucoseLogDTO;
+import com.mdtlabs.coreplatform.common.model.dto.spice.PregnancyAncDTO;
 import com.mdtlabs.coreplatform.common.model.dto.spice.RequestDTO;
 import com.mdtlabs.coreplatform.common.model.dto.spice.ScreeningLogDTO;
 import com.mdtlabs.coreplatform.common.model.dto.spice.ScreeningResponseDTO;
+import com.mdtlabs.coreplatform.common.model.dto.spice.UserResponseDTO;
 import com.mdtlabs.coreplatform.common.model.entity.DeviceDetails;
 import com.mdtlabs.coreplatform.common.model.entity.Site;
 import com.mdtlabs.coreplatform.common.model.entity.spice.BpLog;
@@ -49,20 +53,27 @@ import com.mdtlabs.coreplatform.common.model.entity.spice.MentalHealth;
 import com.mdtlabs.coreplatform.common.model.entity.spice.MentalHealthDetails;
 import com.mdtlabs.coreplatform.common.model.entity.spice.PatientAssessment;
 import com.mdtlabs.coreplatform.common.model.entity.spice.PatientDiagnosis;
+import com.mdtlabs.coreplatform.common.model.entity.spice.PatientSymptom;
 import com.mdtlabs.coreplatform.common.model.entity.spice.PatientTracker;
+import com.mdtlabs.coreplatform.common.model.entity.spice.RedRiskNotification;
 import com.mdtlabs.coreplatform.common.model.entity.spice.ScreeningLog;
 import com.mdtlabs.coreplatform.common.util.CommonUtil;
 import com.mdtlabs.coreplatform.spiceservice.AdminApiInterface;
+import com.mdtlabs.coreplatform.spiceservice.NotificationApiInterface;
+import com.mdtlabs.coreplatform.spiceservice.UserApiInterface;
 import com.mdtlabs.coreplatform.spiceservice.assessment.repository.PatientAssessmentRepository;
 import com.mdtlabs.coreplatform.spiceservice.bplog.service.BpLogService;
 import com.mdtlabs.coreplatform.spiceservice.common.mapper.ScreeningMapper;
 import com.mdtlabs.coreplatform.spiceservice.common.repository.PatientDiagnosisRepository;
+import com.mdtlabs.coreplatform.spiceservice.common.repository.RedRiskNotificationRepository;
 import com.mdtlabs.coreplatform.spiceservice.customizedmodules.service.CustomizedModulesService;
 import com.mdtlabs.coreplatform.spiceservice.devicedetails.service.DeviceDetailsService;
 import com.mdtlabs.coreplatform.spiceservice.glucoselog.service.GlucoseLogService;
 import com.mdtlabs.coreplatform.spiceservice.mentalhealth.service.MentalHealthService;
+import com.mdtlabs.coreplatform.spiceservice.patientsymptom.service.PatientSymptomService;
 import com.mdtlabs.coreplatform.spiceservice.patienttracker.service.PatientTrackerService;
 import com.mdtlabs.coreplatform.spiceservice.screeninglog.repository.ScreeningLogRepository;
+import com.mdtlabs.coreplatform.spiceservice.util.TestConstants;
 import com.mdtlabs.coreplatform.spiceservice.util.TestDataProvider;
 
 /**
@@ -105,6 +116,14 @@ class ScreeningLogServiceImplTest {
     PatientDiagnosisRepository patientDiagnosisRepository;
     @Mock
     ModelMapper modelMapper;
+    @Mock
+    private PatientSymptomService patientSymptomService;
+    @Mock
+    private RedRiskNotificationRepository redRiskNotificationRepository;
+    @Mock
+    private UserApiInterface userApiInterface;
+    @Mock
+    private NotificationApiInterface notificationApiInterface;
 
     @Test
     @DisplayName("addScreeningLog screeningLogDTO Data Null Test")
@@ -672,5 +691,45 @@ class ScreeningLogServiceImplTest {
         commonUtil.close();
         userContextHolder.close();
         userTenantsContext.close();
+    }
+
+    @Test
+    void addOldScreeningLogWithNull() {
+        //then
+        Assertions.assertThrows(BadRequestException.class, () -> screeningLogServiceImpl
+                .addOldScreeningLog(null));
+    }
+
+    @Test
+    void setPregnancySymptoms() {
+        //given
+        TestDataProvider.init();
+        PregnancyAncDTO pregnancyAncDTO = TestDataProvider.getPregnancyAncDTO();
+        PatientSymptom patientSymptom = TestDataProvider.getPatientSymptom();
+        patientSymptom.setType(Constants.PREGNANCY_SYMPTOMS);
+        patientSymptom.setBpLogId(1L);
+        patientSymptom.setGlucoseLogId(null);
+        List<PatientSymptom> patientSymptoms = List.of(patientSymptom);
+        PatientTracker patientTracker = TestDataProvider.getPatientTracker();
+        RedRiskNotification redRiskNotification = TestDataProvider.getRedRiskNotification();
+        UserResponseDTO userResponseDTO = TestDataProvider.getUserResponseDTO();
+        ResponseEntity<List<UserResponseDTO>> userResponseList = new ResponseEntity<>(List.of(userResponseDTO),
+                HttpStatus.OK);
+        List<SmsDTO> smsDTOList = List.of(TestDataProvider.getSmsDTO());
+
+        //when
+        TestDataProvider.getStaticMock();
+        when(patientSymptomService.addPatientSymptoms(patientSymptoms)).thenReturn(patientSymptoms);
+        when(redRiskNotificationRepository.save(redRiskNotification)).thenReturn(redRiskNotification);
+        when(userApiInterface.getUsersByRoleName(Constants.AUTH_TOKEN_SUBJECT,
+                1L, Constants.ROLE_RED_RISK_USER)).thenReturn(userResponseList);
+        when(notificationApiInterface.saveOutBoundSms(Constants.AUTH_TOKEN_SUBJECT, 1L, smsDTOList))
+                .thenReturn("success");
+
+        //then
+        screeningLogServiceImpl.setPregnancySymptoms(pregnancyAncDTO, TestConstants.ONE, TestConstants.ONE,
+                patientTracker, TestConstants.ONE);
+        verify(patientSymptomService).addPatientSymptoms(patientSymptoms);
+        TestDataProvider.cleanUp();
     }
 }

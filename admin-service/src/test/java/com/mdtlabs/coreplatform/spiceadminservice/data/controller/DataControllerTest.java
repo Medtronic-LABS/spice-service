@@ -320,6 +320,20 @@ class DataControllerTest {
     }
 
     @Test
+    void testGetCountryByName() {
+        //given
+        Country country = TestDataProvider.getCountry();
+
+        //when
+        when(dataService.findCountryByName(TestConstants.COUNTRY_NAME)).thenReturn(country);
+
+        //then
+        Country actualCountry = dataController.getCountry(TestConstants.COUNTRY_NAME);
+        assertNotNull(actualCountry);
+        assertEquals(country.getName(), actualCountry.getName());
+    }
+
+    @Test
     void testAddRegionAdmin() {
         //given
         User user = TestDataProvider.getUser();
