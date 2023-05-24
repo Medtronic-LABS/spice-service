@@ -112,12 +112,12 @@ public class InventoryServiceImpl implements InventoryService {
         List<Inventory> inventoryList = new ArrayList<Inventory>();
         for (InventoryDTO inventory : inventoryDTO) {
             Inventory inventoryObj = new Inventory();
-            inventoryObj.setDispensedDate(inventory.getDispensed_date());
-            inventoryObj.setDispensedQuantity(inventory.getDispensed_quantity());
-            inventoryObj.setMedicationName(inventory.getMedication_name());
-            inventoryObj.setInventoryId(inventory.getInventory_id());
-            inventoryObj.setFillPrescription(inventory.getFill_prescription());
-            inventoryObj.setProductNumber(inventory.getProduct_number());
+            inventoryObj.setDispensedDate(inventory.getDispensedDate());
+            inventoryObj.setDispensedQuantity(inventory.getDispensedQuantity());
+            inventoryObj.setMedicationName(inventory.getMedicationName());
+            inventoryObj.setInventoryId(inventory.getInventoryId());
+            inventoryObj.setFillPrescription(inventory.getFillPrescription());
+            inventoryObj.setProductNumber(inventory.getProductNumber());
             inventoryObj.setNotes(inventory.getNotes());
             inventoryList.add(inventoryObj);
         }
@@ -134,9 +134,9 @@ public class InventoryServiceImpl implements InventoryService {
         Map<String, String> responseMap = new HashMap<String, String>();
         String token = CommonUtil.getAuthToken();
         Country country = adminApiInterface.getCountryByName(token, null, medicationInventoryDTO.getCountry());
-        Classification classification = findOrCreateClassification(medicationInventoryDTO.getClassification_name());
+        Classification classification = findOrCreateClassification(medicationInventoryDTO.getClassificationName());
         Brand brand = findOrCreateBrand(medicationInventoryDTO.getBrand());
-        DosageForm dosageForm = findOrCreateDosageForm(medicationInventoryDTO.getDosage_form());
+        DosageForm dosageForm = findOrCreateDosageForm(medicationInventoryDTO.getDosageForm());
         findOrCreateCountryClassification(country.getId(), classification);
         findOrCreateCountryClassificationBrand(country.getId(), classification.getId(), brand);
         MedicationDTO medicationDTO = new MedicationDTO();
@@ -154,7 +154,7 @@ public class InventoryServiceImpl implements InventoryService {
         mapper.getConfiguration().setPropertyCondition(Conditions.isNotNull());
         mapper.map(medicationDTO, medication);
         medication.setIsQualipharmEnabled(true);
-        medication.setProductNumber(medicationInventoryDTO.getProduct_number());
+        medication.setProductNumber(medicationInventoryDTO.getProductNumber());
         adminApiInterface.addMedication(token, null, List.of(medication));
         responseMap.put(Constants.MESSAGE, Constants.QUALIPHARM_MEDICATION_MSG);
         return responseMap;

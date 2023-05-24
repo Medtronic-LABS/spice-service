@@ -103,12 +103,12 @@ class InventoryServiceImplTest {
         InventoryDTO inventoryDTO = TestDataProvider.getInventoryDTO();
         List<Inventory> inventoryList = new ArrayList<Inventory>();
         Inventory inventoryObj = new Inventory();
-        inventoryObj.setDispensedDate(inventoryDTO.getDispensed_date());
-        inventoryObj.setDispensedQuantity(inventoryDTO.getDispensed_quantity());
-        inventoryObj.setMedicationName(inventoryDTO.getMedication_name());
-        inventoryObj.setInventoryId(inventoryDTO.getInventory_id());
-        inventoryObj.setFillPrescription(inventoryDTO.getFill_prescription());
-        inventoryObj.setProductNumber(inventoryDTO.getProduct_number());
+        inventoryObj.setDispensedDate(inventoryDTO.getDispensedDate());
+        inventoryObj.setDispensedQuantity(inventoryDTO.getDispensedQuantity());
+        inventoryObj.setMedicationName(inventoryDTO.getMedicationName());
+        inventoryObj.setInventoryId(inventoryDTO.getInventoryId());
+        inventoryObj.setFillPrescription(inventoryDTO.getFillPrescription());
+        inventoryObj.setProductNumber(inventoryDTO.getProductNumber());
         inventoryObj.setNotes(inventoryDTO.getNotes());
         inventoryList.add(inventoryObj);
         List<InventoryDTO> inventoryDTOs = Arrays.asList(inventoryDTO);
@@ -132,14 +132,14 @@ class InventoryServiceImplTest {
         //when
         when(adminApiInterface.getCountryByName(token, null, medicationInventoryDTO.getCountry())).thenReturn(country);
         Classification classification = TestDataProvider.getClassification();
-        when(classificationRepository.findByNameAndIsDeletedFalse(medicationInventoryDTO.getClassification_name())).thenReturn(null);
-        when(classificationRepository.save(new Classification(medicationInventoryDTO.getClassification_name()))).thenReturn(classification);
+        when(classificationRepository.findByNameAndIsDeletedFalse(medicationInventoryDTO.getClassificationName())).thenReturn(null);
+        when(classificationRepository.save(new Classification(medicationInventoryDTO.getClassificationName()))).thenReturn(classification);
         Brand brand = TestDataProvider.getBrand();
         when(brandRepository.findByNameAndIsDeletedFalse(medicationInventoryDTO.getBrand())).thenReturn(null);
         when(brandRepository.save(new Brand(medicationInventoryDTO.getBrand()))).thenReturn(brand);
         DosageForm dosageForm = TestDataProvider.getDosageForm();
-        when(dosageFormRepository.findByNameAndIsDeletedFalse(medicationInventoryDTO.getDosage_form())).thenReturn(null);
-        when(dosageFormRepository.save(new DosageForm(medicationInventoryDTO.getDosage_form()))).thenReturn(dosageForm);
+        when(dosageFormRepository.findByNameAndIsDeletedFalse(medicationInventoryDTO.getDosageForm())).thenReturn(null);
+        when(dosageFormRepository.save(new DosageForm(medicationInventoryDTO.getDosageForm()))).thenReturn(dosageForm);
         CountryClassification countryClassification = TestDataProvider.getCountryClassification();
         when(countryClassificationRepository.findByCountryIdAndClassificationIdAndIsDeletedFalse(country.getId(), classification.getId())).thenReturn(null);
         when(countryClassificationRepository.save(new CountryClassification(country.getId(), classification))).thenReturn(countryClassification);
@@ -161,7 +161,7 @@ class InventoryServiceImplTest {
         when(mapper.getConfiguration()).thenReturn(new InheritingConfiguration());
         when(mapper.map(medicationDTO, Medication.class)).thenReturn(medication);
         medication.setIsQualipharmEnabled(true);
-        medication.setProductNumber(medicationInventoryDTO.getProduct_number());
+        medication.setProductNumber(medicationInventoryDTO.getProductNumber());
         when(adminApiInterface.addMedication(token, null, List.of(medication))).thenReturn(medicationReponseEntity);
         //then
         inventoryResponse = inventoryService.addNewMedication(medicationInventoryDTO);
@@ -182,11 +182,11 @@ class InventoryServiceImplTest {
         //when
         when(adminApiInterface.getCountryByName(token, null, medicationInventoryDTO.getCountry())).thenReturn(country);
         Classification classification = TestDataProvider.getClassification();
-        when(classificationRepository.findByNameAndIsDeletedFalse(medicationInventoryDTO.getClassification_name())).thenReturn(classification);
+        when(classificationRepository.findByNameAndIsDeletedFalse(medicationInventoryDTO.getClassificationName())).thenReturn(classification);
         Brand brand = TestDataProvider.getBrand();
         when(brandRepository.findByNameAndIsDeletedFalse(medicationInventoryDTO.getBrand())).thenReturn(brand);
         DosageForm dosageForm = TestDataProvider.getDosageForm();
-        when(dosageFormRepository.findByNameAndIsDeletedFalse(medicationInventoryDTO.getDosage_form())).thenReturn(dosageForm);
+        when(dosageFormRepository.findByNameAndIsDeletedFalse(medicationInventoryDTO.getDosageForm())).thenReturn(dosageForm);
         CountryClassification countryClassification = TestDataProvider.getCountryClassification();
         when(countryClassificationRepository.findByCountryIdAndClassificationIdAndIsDeletedFalse(country.getId(), classification.getId())).thenReturn(countryClassification);
         ClassificationBrand classificationBrand = TestDataProvider.getClassificationBrand();
@@ -206,7 +206,7 @@ class InventoryServiceImplTest {
         when(mapper.getConfiguration()).thenReturn(new InheritingConfiguration());
         when(mapper.map(medicationDTO, Medication.class)).thenReturn(medication);
         medication.setIsQualipharmEnabled(true);
-        medication.setProductNumber(medicationInventoryDTO.getProduct_number());
+        medication.setProductNumber(medicationInventoryDTO.getProductNumber());
         when(adminApiInterface.addMedication(token, null, List.of(medication))).thenReturn(medicationReponseEntity);
         //then
         inventoryResponse = inventoryService.addNewMedication(medicationInventoryDTO);

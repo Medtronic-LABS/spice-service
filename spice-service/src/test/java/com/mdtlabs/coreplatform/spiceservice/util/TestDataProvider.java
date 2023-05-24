@@ -1569,12 +1569,12 @@ public class TestDataProvider {
         InventoryDTO inventoryDTO = new InventoryDTO();
         DateFormat df = new SimpleDateFormat(Constants.DATE_FORMAT_OLD_SCREENING_LOG);
         inventoryDTO.setId(1l);
-        inventoryDTO.setDispensed_date(df.parse("2023-12-12T00:00:00.000Z"));
-        inventoryDTO.setDispensed_quantity(25l);
-        inventoryDTO.setMedication_name("lisonopril");
-        inventoryDTO.setInventory_id("e0bafb7a-ffd3-4c48-956b-90c17d568ac6");
-        inventoryDTO.setFill_prescription("628740fedccd815215fe06");
-        inventoryDTO.setProduct_number("PM05ASA003");
+        inventoryDTO.setDispensedDate(df.parse("2023-12-12T00:00:00.000Z"));
+        inventoryDTO.setDispensedQuantity(25l);
+        inventoryDTO.setMedicationName("lisonopril");
+        inventoryDTO.setInventoryId("e0bafb7a-ffd3-4c48-956b-90c17d568ac6");
+        inventoryDTO.setFillPrescription("628740fedccd815215fe06");
+        inventoryDTO.setProductNumber("PM05ASA003");
         inventoryDTO.setNotes("inventory notes");
         return inventoryDTO;
     }
@@ -1582,10 +1582,10 @@ public class TestDataProvider {
     public static MedicationInventoryDTO getMedicationInventoryDTO(){
         MedicationInventoryDTO medicationInventoryDTO = new MedicationInventoryDTO();
         medicationInventoryDTO.setCountry("Kenya");
-        medicationInventoryDTO.setProduct_number("PM05ASA003");
-        medicationInventoryDTO.setClassification_name("Alpha blocker");
+        medicationInventoryDTO.setProductNumber("PM05ASA003");
+        medicationInventoryDTO.setClassificationName("Alpha blocker");
         medicationInventoryDTO.setBrand("Generic");
-        medicationInventoryDTO.setDosage_form("Tablet");
+        medicationInventoryDTO.setDosageForm("Tablet");
         medicationInventoryDTO.setName("Phenoxybenzamine");
         return medicationInventoryDTO;
     }
