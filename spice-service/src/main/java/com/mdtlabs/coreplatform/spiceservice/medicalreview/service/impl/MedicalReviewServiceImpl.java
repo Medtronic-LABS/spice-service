@@ -8,6 +8,7 @@ import java.util.Objects;
 import java.util.Set;
 import java.util.stream.Collectors;
 
+import com.mdtlabs.coreplatform.common.exception.DataNotFoundException;
 import org.apache.commons.lang.StringUtils;
 import org.modelmapper.Conditions;
 import org.modelmapper.ModelMapper;
@@ -277,17 +278,18 @@ public class MedicalReviewServiceImpl implements MedicalReviewService {
      * @param patientTracker - entity
      */
     private void savePatient(MedicalReviewDTO medicalReview, PatientTracker patientTracker) {
-        if (!Objects.isNull(medicalReview) && !Objects.isNull(medicalReview.getIsPregent())
-                && (Objects.equals(Constants.BOOLEAN_TRUE, medicalReview.getIsPregent()))) {
-            Patient patient = new Patient();
-            try {
-                patient = patientService.findById(patientTracker.getPatientId());
-                patient = Objects.isNull(patient) ? new Patient() : patient;
-                patient.setIsPregnant(medicalReview.getIsPregent());
+        if (!Objects.isNull(medicalReview.getInitialMedicalReview().getIsPregnant())
+                && (Objects.equals(Constants.BOOLEAN_TRUE, medicalReview.getInitialMedicalReview().getIsPregnant()))) {
+            if (!Objects.isNull(patientTracker.getPatientId())) {
+                Patient patient = patientService.findById(patientTracker.getPatientId());
+                if (Objects.isNull(patient)) {
+                    Logger.logError(("Patient not found!"));
+                    throw new DataNotFoundException(1153);
+                }
+                patient.setIsPregnant(medicalReview.getInitialMedicalReview().getIsPregnant());
                 patientService.save(patient);
-            } catch (Exception e) {
-                throw new SpiceValidation(1153);
             }
+            patientTracker.setIsPregnant(medicalReview.getInitialMedicalReview().getIsPregnant());
         }
     }
 

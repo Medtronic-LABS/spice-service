@@ -389,8 +389,8 @@ public class TestDataProvider {
 
     public static MedicalReviewDTO getMedicalReview() {
         MedicalReviewDTO medicalReviewDTO = new MedicalReviewDTO();
-        medicalReviewDTO.setIsPregent(false);
         medicalReviewDTO.setInitialMedicalReview(new InitialMedicalReviewDTO());
+        medicalReviewDTO.getInitialMedicalReview().setIsPregnant(false);
         medicalReviewDTO.setContinuousMedicalReview(new ContinuousMedicalReviewDTO());
         medicalReviewDTO.setId(1l);
         medicalReviewDTO.setTenantId(4l);
