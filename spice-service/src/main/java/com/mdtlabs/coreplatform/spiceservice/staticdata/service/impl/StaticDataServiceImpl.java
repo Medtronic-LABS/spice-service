@@ -46,6 +46,7 @@ import com.mdtlabs.coreplatform.common.model.entity.spice.Diagnosis;
 import com.mdtlabs.coreplatform.common.model.entity.spice.DosageForm;
 import com.mdtlabs.coreplatform.common.model.entity.spice.FormMetaUi;
 import com.mdtlabs.coreplatform.common.model.entity.spice.Frequency;
+import com.mdtlabs.coreplatform.common.model.entity.spice.FrequencyType;
 import com.mdtlabs.coreplatform.common.model.entity.spice.Lifestyle;
 import com.mdtlabs.coreplatform.common.model.entity.spice.MedicalCompliance;
 import com.mdtlabs.coreplatform.common.model.entity.spice.ModelQuestions;
@@ -58,6 +59,7 @@ import com.mdtlabs.coreplatform.common.model.entity.spice.Symptom;
 import com.mdtlabs.coreplatform.common.util.CommonUtil;
 import com.mdtlabs.coreplatform.spiceservice.AdminApiInterface;
 import com.mdtlabs.coreplatform.spiceservice.frequency.service.FrequencyService;
+import com.mdtlabs.coreplatform.spiceservice.frequencytype.service.FrequencyTypeService;
 import com.mdtlabs.coreplatform.spiceservice.metadata.repository.UnitRepository;
 import com.mdtlabs.coreplatform.spiceservice.metadata.service.ComorbidityService;
 import com.mdtlabs.coreplatform.spiceservice.metadata.service.ComplaintsService;
@@ -122,6 +124,9 @@ public class StaticDataServiceImpl implements StaticDataService {
 	
 	@Autowired
 	private FrequencyService frequencyService;
+
+    @Autowired
+    private FrequencyTypeService frequencyTypeService;
 	
 	@Autowired
 	private LifestyleService lifestyleService;
@@ -572,11 +577,27 @@ public class StaticDataServiceImpl implements StaticDataService {
         cultureMap = cultureValuesMap.get(Constants.CULTURE_VALUE_FREQUENCY);
         List<Frequency> frequencies = frequencyService.getFrequencies();
         frequencies.stream().forEach(frequency -> frequency.setCultureValue(cultureMap.get(frequency.getId())));
-        
-        List<Map<String, String>> forms = Constants.FREQUENCIES.values().stream()
-            .map(frequency -> Map.of(Constants.LABLE_NAME, frequency.get(Constants.LABEL.toUpperCase()),
-            Constants.FREQ_KEY, frequency.get(Constants.FREQ_KEY.toUpperCase()))).toList();
-        
+        List<FrequencyType> frequencyTypes = frequencyTypeService.getFrequencyTypesByCultureId(cultureId);
+        Map<String, Map<String, Object>> frequencyCultureMap = new HashMap<>();
+
+        frequencyTypes.forEach(
+                frequency ->
+                        frequencyCultureMap.put(frequency.getType(), 
+                        Map.of(
+                            Constants.CULTURE_VALUE, frequency.getCultureValue(), 
+                            Constants.DISPLAY_ORDER, frequency.getDisplayOrder())
+                        )
+        );
+        List<Map<String, Object>> forms = new ArrayList<>();
+        Constants.FREQUENCIES.values().stream().forEach(frequency -> {
+            Map<String, Object> freqMap = new HashMap<>();
+            Map<String, Object> freqTypeMap = frequencyCultureMap.get(frequency.get(Constants.TYPE.toUpperCase()));
+            freqMap.put(Constants.LABLE_NAME, frequency.get(Constants.LABEL.toUpperCase()));
+            freqMap.put(Constants.FREQ_KEY, frequency.get(Constants.FREQ_KEY.toUpperCase()));
+            freqMap.put(Constants.CULTURE_VALUE, freqTypeMap.get(Constants.CULTURE_VALUE));
+            freqMap.put(Constants.DISPLAY_ORDER, freqTypeMap.get(Constants.DISPLAY_ORDER));
+            forms.add(freqMap);
+        });
         List<String> options = frequencies.stream().filter(frequency -> frequency.getType().equals(Constants.DEFAULT))
             .map(Frequency::getCultureValue).toList();
         response.setTreatmentPlanFormData(Map.of(Constants.FORMS, forms, Constants.OPTIONS, options));
