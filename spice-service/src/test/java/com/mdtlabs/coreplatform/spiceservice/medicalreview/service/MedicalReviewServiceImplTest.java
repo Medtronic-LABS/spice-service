@@ -171,7 +171,7 @@ class MedicalReviewServiceImplTest {
         MedicalReviewDTO medicalReviewDTO = TestDataProvider.getMedicalReviewDTO();
         medicalReviewDTO.setInitialMedicalReview(initialMedicalReviewDTO);
         medicalReviewDTO.setContinuousMedicalReview(new ContinuousMedicalReviewDTO());
-        medicalReviewDTO.getInitialMedicalReview().setIsPregnant(Constants.BOOLEAN_TRUE);
+        medicalReviewDTO.setIsPregent(Constants.BOOLEAN_TRUE);
         PatientTracker patientTracker = TestDataProvider.getPatientTracker();
         PatientDiagnosis patientDiagnosis = TestDataProvider.getPatientDiagnosis();
         patientDiagnosis.setDiabetesDiagControlledType(Constants.DIABETES_MELLITUS_TYPE_1);
