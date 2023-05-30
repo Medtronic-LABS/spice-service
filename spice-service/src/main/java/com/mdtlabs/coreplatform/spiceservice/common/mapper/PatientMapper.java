@@ -59,12 +59,15 @@ public class PatientMapper {
             patient.setProgramId(bioData.getProgramId());
             patient.setInitial(bioData.getInitial());
         }
+        if (!Objects.isNull(data.getBioMetrics())) {
+            patient.setAge(data.getBioMetrics().getAge());
+            patient.setGender(data.getBioMetrics().getGender());
+            patient.setIsRegularSmoker(data.getBioMetrics().getIsRegularSmoker());
+            patient.setIsPregnant(data.getBioMetrics().getIsPregnant());
+        }
         patient.setSiteId(data.getSiteId());
         patient.setTenantId(data.getTenantId());
-        patient.setIsRegularSmoker(data.getIsRegularSmoker());
         patient.setDateOfBirth(data.getDateOfBirth());
-        patient.setAge(data.getAge());
-        patient.setIsPregnant(data.getIsPregnant());
         return patient;
     }
 
