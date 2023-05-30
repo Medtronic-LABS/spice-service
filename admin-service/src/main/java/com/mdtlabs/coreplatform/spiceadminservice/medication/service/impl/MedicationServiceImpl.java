@@ -76,11 +76,25 @@ public class MedicationServiceImpl implements MedicationService {
             throw new DataNotAcceptableException(12013);
         }
         Boolean isQualipharmEnabled = medications.size() > 0 ?  medications.get(0).getIsQualipharmEnabled() : false;
-        if(isQualipharmEnabled){
+        List<String> medicationNames = new ArrayList<String>();
+        for (Medication medication : medicationSet) {
+            try {
+                validateMedication(medication);
+                medicationRepository.save(medication);
+            } catch (DataNotAcceptableException | DataConflictException e) {
+                medicationNames.add(medication.getMedicationName());
+                Logger.logError(e.getMessage(), e);
+            }
+        }
+        if (Constants.ZERO < medicationNames.size()) {
+            String failedMedications = String.join(",", medicationNames);
+            throw new DataConflictException(12009, failedMedications);
+        }
+        if(isQualipharmEnabled) {
             medicationSet.stream().forEach(medication -> medication.setProductNumber(UUID.randomUUID().toString()));
             createMedicationInQualipharm(medicationSet);
         }
-        return medicationRepository.saveAll(medicationSet);
+        return medications;
     }
 
     /**
