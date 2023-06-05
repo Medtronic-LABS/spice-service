@@ -85,9 +85,10 @@ public class PatientTreatmentPlanServiceImpl implements PatientTreatmentPlanServ
         Long tenantId, boolean addHba1c, boolean setBgDefaultFrequency) {
         Logger.logDebug("In PatientTreatmentPlanServiceImpl, create provisional Treatment plan");
         PatientTreatmentPlan treatmentPlan = getPatientTreatmentPlanByPatientTracker(patientTracker.getId());
-        List<Frequency> frequencyList = frequencyService.getFrequencyListByRiskLevel(cvdRiskLevel);
-        if(!addHba1c) {
-        	frequencyList = frequencyList.stream().filter(frequency -> !frequency.getType().equalsIgnoreCase(Constants.FREQUENCY_HBA1C_CHECK)).toList();
+        List<Frequency> frequencyList =  new ArrayList<>(frequencyService.getFrequencyListByRiskLevel(cvdRiskLevel));
+        if(addHba1c) {
+            frequencyList.add(frequencyService
+                    .getFrequencyByFrequencyNameAndType(Constants.HBA1C_DEFAULT_FREQUENCY, Constants.FREQUENCY_HBA1C_CHECK));
         }
         List<Map<String, String>> treatmentPlanResponse;
         if(Constants.CULTURE_VALUES_MAP.isEmpty()) {
@@ -311,7 +312,6 @@ public class PatientTreatmentPlanServiceImpl implements PatientTreatmentPlanServ
         Map<String, String> frequencyTypeMap, boolean addHba1c, boolean setBgDefaultFrequency) {
         Logger.logDebug("In PatientTreatmentPlanServiceImpl, construct patient treatment plan response");
         List<Map<String, String>> responseList = new ArrayList<>();
-
         for (FrequencyDTO frequency : frequencies) {
             Map<String, String> responseAsMap = new HashMap<>();
             switch (frequency.getType()) {
@@ -329,11 +329,6 @@ public class PatientTreatmentPlanServiceImpl implements PatientTreatmentPlanServ
                 default:
                     break;
                 }
-        }
-        if (!addHba1c) {
-            Map<String, String> responseAsMap = new HashMap<>();
-            responseAsMap.put(Constants.LABEL, Constants.FREQUENCY_HBA1C_CHECK);
-            responseAsMap.put(Constants.VALUE, Constants.HYPHEN);
         }
         return responseList;
     }

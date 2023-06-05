@@ -405,8 +405,8 @@ public class PatientServiceImpl extends GenericServiceImpl<Patient> implements P
     private void constructEnrollmentResponse(EnrollmentRequestDTO data, EnrollmentResponseDTO response,
         Patient enrolledPatient, Long virtualId, PatientTracker patientTracker) {
         GlucoseLog glucoseLog = addGlucoseLog(data, patientTracker);
-        boolean addHba1c = (!Objects.isNull(data.getGlucoseLog())
-        		&& !Objects.isNull(data.getGlucoseLog().getHba1c())) ? Boolean.TRUE : Boolean.FALSE;
+        boolean addHba1c = !Objects.isNull(data.getGlucoseLog()) && (!Objects.isNull(data.getGlucoseLog().getGlucoseValue())
+                || !Objects.isNull(data.getGlucoseLog().getHba1c())) ? Boolean.TRUE : Boolean.FALSE;
         boolean setBgDefaultFrequency = false;
         if (Boolean.TRUE.equals(patientTracker.getIsDiabetesDiagnosis())
             || (!CommonUtil.isNull(patientTracker.getProvisionalDiagnosis())
