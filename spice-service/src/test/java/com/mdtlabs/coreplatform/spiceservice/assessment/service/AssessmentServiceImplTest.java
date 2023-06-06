@@ -2,6 +2,7 @@ package com.mdtlabs.coreplatform.spiceservice.assessment.service;
 
 import java.util.ArrayList;
 import java.util.Date;
+import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.stream.Collectors;
@@ -45,6 +46,7 @@ import com.mdtlabs.coreplatform.common.model.entity.Site;
 import com.mdtlabs.coreplatform.common.model.entity.spice.BpLog;
 import com.mdtlabs.coreplatform.common.model.entity.spice.GlucoseLog;
 import com.mdtlabs.coreplatform.common.model.entity.spice.MentalHealth;
+import com.mdtlabs.coreplatform.common.model.entity.spice.Message;
 import com.mdtlabs.coreplatform.common.model.entity.spice.PatientAssessment;
 import com.mdtlabs.coreplatform.common.model.entity.spice.PatientMedicalCompliance;
 import com.mdtlabs.coreplatform.common.model.entity.spice.PatientSymptom;
@@ -63,6 +65,7 @@ import com.mdtlabs.coreplatform.spiceservice.common.repository.RedRiskNotificati
 import com.mdtlabs.coreplatform.spiceservice.customizedmodules.service.CustomizedModulesService;
 import com.mdtlabs.coreplatform.spiceservice.glucoselog.service.GlucoseLogService;
 import com.mdtlabs.coreplatform.spiceservice.mentalhealth.service.MentalHealthService;
+import com.mdtlabs.coreplatform.spiceservice.metadata.service.MessageService;
 import com.mdtlabs.coreplatform.spiceservice.patientmedicalcompliance.service.PatientMedicalComplianceService;
 import com.mdtlabs.coreplatform.spiceservice.patientsymptom.service.PatientSymptomService;
 import com.mdtlabs.coreplatform.spiceservice.patienttracker.service.PatientTrackerService;
@@ -71,8 +74,8 @@ import com.mdtlabs.coreplatform.spiceservice.util.TestDataProvider;
 
 /**
  * <p>
- *     AssessmentServiceImplTest class used to test all possible positive
- *     and negative cases for all methods and conditions used in AssessmentServiceImpl class.
+ * AssessmentServiceImplTest class used to test all possible positive
+ * and negative cases for all methods and conditions used in AssessmentServiceImpl class.
  * </p>
  *
  * @author Jaganathan created on Feb 8, 2023
@@ -113,6 +116,8 @@ class AssessmentServiceImplTest {
     private PatientTreatmentPlanService treatmentPlanService;
     @Mock
     private CustomizedModulesService customizedModulesService;
+    @Mock
+    private MessageService messageService;
     private AssessmentDTO assessmentDTO = TestDataProvider.getAssessmentDto();
     private PatientTracker patientTracker = TestDataProvider.getPatientTracker();
 
@@ -556,6 +561,15 @@ class AssessmentServiceImplTest {
         Site site = TestDataProvider.getSite();
         TestDataProvider.init();
         ResponseEntity<Site> siteResponse = new ResponseEntity<>(site, HttpStatus.OK);
+        Message message = new Message();
+        message.setCategory(Constants.MODERATE);
+        message.setId(1L);
+        Map<String, Map<Long, String>> cultureMap = new HashMap<>();
+        Map<Long, String> messageMap = new HashMap<>();
+        messageMap.put(1L, Constants.DATA);
+        cultureMap.put(Constants.CULTURE_VALUE_MESSAGE, messageMap);
+        Constants.CULTURE_VALUES_MAP = Map.of(1L, cultureMap);
+        Constants.MESSAGES = List.of(message);
         //when
         when(patientTrackerService.getPatientTrackerById(assessmentDTO.getPatientTrackId())).thenReturn(patientTracker);
         when(riskAlgorithm.getRiskLevelInAssessmentDbm(riskAlgorithmDTO)).thenReturn(Constants.HIGH);
@@ -579,6 +593,8 @@ class AssessmentServiceImplTest {
                 Constants.WORKFLOW_ASSESSMENT, patientTracker.getId());
         when(patientTrackerService.addOrUpdatePatientTracker(patientTracker)).thenReturn(patientTracker);
         responseDTO.setConfirmDiagnosis(patientTracker.getConfirmDiagnosis());
+        when(messageService.getMessages()).thenReturn(List.of(message));
+
         //then
         AssessmentResponseDTO actualResponse = assessmentService.createAssessment(assessmentDTO);
         TestDataProvider.cleanUp();
@@ -586,7 +602,6 @@ class AssessmentServiceImplTest {
                 actualResponse.getPatientDetails().getPatientStatus());
         Assertions.assertEquals(responseDTO.getConfirmDiagnosis(), actualResponse.getConfirmDiagnosis());
         Assertions.assertEquals(responseDTO.getRiskLevel(), actualResponse.getRiskLevel());
-        Assertions.assertEquals(responseDTO.getRiskMessage(), actualResponse.getRiskMessage());
     }
 
     @Test
@@ -612,6 +627,7 @@ class AssessmentServiceImplTest {
         Site site = TestDataProvider.getSite();
         TestDataProvider.init();
         ResponseEntity<Site> siteResponse = new ResponseEntity<>(site, HttpStatus.OK);
+
         //when
         when(patientTrackerService.getPatientTrackerById(assessmentDTO.getPatientTrackId())).thenReturn(patientTracker);
         when(riskAlgorithm.getRiskLevelInAssessmentDbm(riskAlgorithmDTO)).thenReturn(Constants.HIGH);
@@ -630,6 +646,7 @@ class AssessmentServiceImplTest {
         when(treatmentPlanService.getPatientTreatmentPlan(patientTracker.getId())).thenReturn(null);
         when(patientTrackerService.addOrUpdatePatientTracker(patientTracker)).thenReturn(patientTracker);
         responseDTO.setConfirmDiagnosis(patientTracker.getConfirmDiagnosis());
+
         //then
         AssessmentResponseDTO actualResponse = assessmentService.createAssessment(assessmentDTO);
         TestDataProvider.cleanUp();

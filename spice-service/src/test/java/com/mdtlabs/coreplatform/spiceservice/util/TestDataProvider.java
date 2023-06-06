@@ -1732,4 +1732,13 @@ public class TestDataProvider {
         );
         return frequencyTypeList;
     }
+
+    public static FrequencyType getFrequencyType(String type, String cultureValue, int displayOrder) {
+        FrequencyType frequencyType = new FrequencyType();
+        frequencyType.setType(type);
+        frequencyType.setDisplayOrder(displayOrder);
+        frequencyType.setCultureValue(cultureValue);
+        frequencyType.setCultureId(1L);
+        return frequencyType;
+    }
 }

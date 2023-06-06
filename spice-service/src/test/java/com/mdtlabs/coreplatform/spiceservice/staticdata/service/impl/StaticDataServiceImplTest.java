@@ -1,6 +1,7 @@
 package com.mdtlabs.coreplatform.spiceservice.staticdata.service.impl;
 
 import com.mdtlabs.coreplatform.common.Constants;
+import com.mdtlabs.coreplatform.common.model.dto.spice.MedicalReviewStaticDataDTO;
 import com.mdtlabs.coreplatform.common.model.dto.spice.MetaFormDTO;
 import com.mdtlabs.coreplatform.common.model.dto.spice.SiteResponseDTO;
 import com.mdtlabs.coreplatform.common.model.entity.Account;
@@ -22,6 +23,7 @@ import com.mdtlabs.coreplatform.common.model.entity.spice.Frequency;
 import com.mdtlabs.coreplatform.common.model.entity.spice.FrequencyType;
 import com.mdtlabs.coreplatform.common.model.entity.spice.Lifestyle;
 import com.mdtlabs.coreplatform.common.model.entity.spice.MedicalCompliance;
+import com.mdtlabs.coreplatform.common.model.entity.spice.Message;
 import com.mdtlabs.coreplatform.common.model.entity.spice.ModelQuestions;
 import com.mdtlabs.coreplatform.common.model.entity.spice.NutritionLifestyle;
 import com.mdtlabs.coreplatform.common.model.entity.spice.PhysicalExamination;
@@ -62,6 +64,8 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.CsvSource;
+import org.junit.jupiter.params.provider.NullSource;
+import org.junit.jupiter.params.provider.ValueSource;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
@@ -74,11 +78,14 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.test.util.ReflectionTestUtils;
 
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
 
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyLong;
 import static org.mockito.ArgumentMatchers.anyString;
@@ -159,14 +166,12 @@ class StaticDataServiceImplTest {
     @Mock
     private FrequencyTypeService frequencyTypeService;
 
-
     @BeforeEach
     void init() throws NoSuchFieldException, IllegalAccessException {
         modelMapper = TestDataProvider.setUp(StaticDataServiceImpl.class, "mapper", staticDataService);
     }
 
     private void setup() {
-
         Culture culture = TestDataProvider.getCulture();
         Site site = TestDataProvider.getSite();
         site.setAccountId(1L);
@@ -202,12 +207,14 @@ class StaticDataServiceImplTest {
         List<Frequency> frequencies = List.of(TestDataProvider.getFrequency());
         List<Lifestyle> lifestyles = List.of(TestDataProvider.getLifestyle());
         lifestyles.get(0).setId(1L);
+        List<FrequencyType> frequencyTypes = List.of(TestDataProvider.getFrequencyType());
+
 
         Map<String, Map<Long, Object>> jsonCultureValuesMap = new HashMap<>();
         Map<Long, Object> sideMenuMap = new HashMap<>();
         sideMenuMap.put(1L, null);
         jsonCultureValuesMap.put(Constants.CULTURE_VALUE_SIDE_MENU, sideMenuMap);
-        Constants.JSON_CULTURE_VALUES_MAP.put(1L, jsonCultureValuesMap);
+        Constants.JSON_CULTURE_VALUES_MAP = Map.of(1L, jsonCultureValuesMap);
 
         Map<String, Map<Long, String>> cultureValuesMap = new HashMap<>();
         Map<Long, String> cultureMap = new HashMap<>();
@@ -312,7 +319,7 @@ class StaticDataServiceImplTest {
         when(physicalExaminationService.getPhysicalExamination()).thenReturn(physicalExaminations);
         when(frequencyService.getFrequencies()).thenReturn(frequencies);
         when(lifestyleService.getLifestyles()).thenReturn(lifestyles);
-        when(frequencyTypeService.getFrequencyTypesByCultureId(1L)).thenReturn(freTypeList);
+        when(frequencyTypeService.getFrequencyTypesByCultureId(1L)).thenReturn(frequencyTypes);
     }
 
     @Test
@@ -321,18 +328,117 @@ class StaticDataServiceImplTest {
         TestDataProvider.init();
         TestDataProvider.getStaticMock();
         staticDataService.getStaticData(1L);
-        Assertions.assertNotNull(staticDataService.getStaticData(1L));
+        assertNotNull(staticDataService.getStaticData(1L));
         TestDataProvider.cleanUp();
     }
 
-//    @Test
-//    void getMedicalReviewStaticData() {
-//        setup();
-//        TestDataProvider.init();
-//        TestDataProvider.getStaticMock();
-//        Assertions.assertNotNull(staticDataService.getMedicalReviewStaticData(1L));
-//        TestDataProvider.cleanUp();
-//    }
+    @ParameterizedTest
+    @NullSource
+    @ValueSource(longs = {1})
+    void getMedicalReviewStaticData(Long cultureId) {
+        //given
+        MedicalReviewStaticDataDTO medicalReviewStaticDataDTO = TestDataProvider.getMedicalReviewStaticDataDTO();
+        Map<Long, String> comorbitityMap = new HashMap<>();
+        comorbitityMap.put(1L, Constants.CULTURE_VALUE_COMORBIDITIES);
+        Map<Long, String> complaintMap = new HashMap<>();
+        complaintMap.put(1L, Constants.CATEGORY);
+        Map<Long, String> medicationMap = new HashMap<>();
+        medicationMap.put(1L, Constants.MEDICATION_UNIQUE_KEY);
+        Map<Long, String> complicationMap = new HashMap<>();
+        complicationMap.put(1L, Constants.HBA1C_CHECK_FREQUENCY);
+        Map<Long, String> physicalMap = new HashMap<>();
+        physicalMap.put(1L, Constants.BP_CHECK_FREQUENCY);
+        Map<Long, String> lifeStyleMap = new HashMap<>();
+        lifeStyleMap.put(1L, Constants.NUTRITION_LIFESTYLE);
+        Map<Long, String> frequencyMap = new HashMap<>();
+        frequencyMap.put(1L, Constants.FREQUENCY_MEDICAL_REVIEW);
+
+        Map<String,  Map<Long, String>> cultureMap = new HashMap<>();
+        cultureMap.put(Constants.CULTURE_VALUE_COMORBIDITIES, comorbitityMap);
+        cultureMap.put(Constants.CULTURE_VALUE_COMPLAINTS, complaintMap);
+        cultureMap.put(Constants.CULTURE_VALUE_CURRENT_MEDICATION, medicationMap);
+        cultureMap.put(Constants.CULTURE_VALUE_COMPLICATIONS, complicationMap);
+        cultureMap.put(Constants.CULTURE_VALUE_PHYSICAL_EXAMINATION, physicalMap);
+        cultureMap.put(Constants.CULTURE_VALUE_LIFESTYLE_QUESTIONS, lifeStyleMap);
+        cultureMap.put(Constants.CULTURE_VALUE_FREQUENCY, frequencyMap);
+
+        Constants.CULTURE_VALUES_MAP = Map.of(1L, cultureMap);
+
+        Constants.JSON_CULTURE_VALUES_MAP = Map.of(1L, Map.of(Constants.CULTURE_VALUE_LIFESTYLE_ANSWERS, Map.of(1L, Constants.NUTRITION_LIFESTYLE)));
+
+        Comorbidity comorbidity = TestDataProvider.getComorbidity();
+        comorbidity.setCultureValue(Constants.CULTURE_VALUE_COMORBIDITIES);
+        List<Comorbidity> comorbidities = List.of(comorbidity);
+        Complaints complaints = TestDataProvider.getComplaints();
+        complaints.setCultureValue(Constants.CULTURE_VALUE);
+        List<Complaints> complaintsList = List.of(complaints);
+        CurrentMedication currentMedication = TestDataProvider.getCurrentMedication();
+        currentMedication.setCultureValue(Constants.MEDICATION_UNIQUE_KEY);
+        List<CurrentMedication> currentMedications = List.of(currentMedication);
+        Complication complication = TestDataProvider.getComplication();
+        complication.setCultureValue(Constants.HBA1C_CHECK_FREQUENCY);
+        List<Complication> complications = List.of(complication);
+        PhysicalExamination physicalExamination = TestDataProvider.getPhysicalExamination();
+        physicalExamination.setCultureValue(Constants.BP_CHECK_FREQUENCY);
+        List<PhysicalExamination> physicalExaminations = List.of(physicalExamination);
+        Lifestyle lifestyle = TestDataProvider.getLifestyle();
+        lifestyle.setCultureValue(Constants.NUTRITION_LIFESTYLE);
+        lifestyle.setCultureValueAnswers(Constants.NUTRITION_LIFESTYLE);
+        List<Lifestyle> lifestyles = List.of(lifestyle);
+        Frequency frequency = TestDataProvider.getFrequency();
+        frequency.setType(Constants.DEFAULT);
+        frequency.setDisplayOrder(Constants.ONE);
+        frequency.setCultureValue(Constants.FREQUENCY_MEDICAL_REVIEW);
+        List<Frequency> frequencies = List.of(frequency);
+
+        medicalReviewStaticDataDTO.setComorbidity(comorbidities);
+        medicalReviewStaticDataDTO.setComplaints(complaintsList);
+        medicalReviewStaticDataDTO.setCurrentMedication(currentMedications);
+        medicalReviewStaticDataDTO.setComplications(complications);
+        medicalReviewStaticDataDTO.setPhysicalExamination(physicalExaminations);
+        medicalReviewStaticDataDTO.setLifestyle(lifestyles);
+
+        Map<String, String> formLables = new HashMap<>();
+        formLables.put(Constants.LABLE_NAME, "Medical Review Frequency");
+        formLables.put(Constants.FREQ_KEY, "medicalReviewFrequency");
+
+        Map<String,String> bpMap = Map.of(Constants.LABLE_NAME, "Blood Pressure Check Frequency", Constants.FREQ_KEY, "bpCheckFrequency");
+        Map<String,String> bgMap = Map.of(Constants.LABLE_NAME, "Blood Glucose Check Frequency", Constants.FREQ_KEY, "bgCheckFrequency");
+        Map<String,String> hbA1Map = Map.of(Constants.LABLE_NAME, "Hba1c Check Frequency", Constants.FREQ_KEY, "hba1cCheckFrequency");
+
+        List<Map<String, String>> forms = Arrays.asList(hbA1Map, formLables, bpMap, bgMap);
+        Constants.FREQUENCY_LIST = frequencies;
+        List<String> options = List.of(Constants.FREQUENCY_MEDICAL_REVIEW);
+        medicalReviewStaticDataDTO.setTreatmentPlanFormData(Map.of(Constants.FORMS, forms, Constants.OPTIONS, options));
+        FrequencyType frequencyType = TestDataProvider.getFrequencyType("Medical Review", Constants.MEDICAL_REVIEW_FREQUENCY, Constants.ONE);
+        FrequencyType secondFrequencyType = TestDataProvider.getFrequencyType(Constants.FREQUENCY_HBA1C_CHECK, Constants.HBA1C_CHECK_FREQUENCY, Constants.TWO);
+        FrequencyType thirdFrequencyType = TestDataProvider.getFrequencyType(Constants.FREQUENCY_BG_CHECK, Constants.BG_CHECK_FREQUENCY, Constants.TWO);
+        FrequencyType fourthFrequencyType = TestDataProvider.getFrequencyType(Constants.FREQUENCY_BP_CHECK, Constants.BP_CHECK_FREQUENCY, Constants.FOUR);
+        List<FrequencyType> frequencyTypes = new ArrayList<>();
+        frequencyTypes.add(frequencyType);
+        frequencyTypes.add(secondFrequencyType);
+        frequencyTypes.add(thirdFrequencyType);
+        frequencyTypes.add(fourthFrequencyType);
+        Culture defaultCulture = new Culture();
+        defaultCulture.setId(1L);
+
+        //when
+        when(cultureService.getCultureByName(Constants.DEFAULT_CULTURE_VALUE)).thenReturn(defaultCulture);
+        when(comorbidityService.getComorbidities()).thenReturn(comorbidities);
+        when(currentMedicationService.getCurrentMedicationByIds(Set.of(1L))).thenReturn(currentMedications);
+        when(complicationService.getComplications()).thenReturn(complications);
+        when(physicalExaminationService.getPhysicalExamination()).thenReturn(physicalExaminations);
+        when(lifestyleService.getLifestyles()).thenReturn(lifestyles);
+        when(frequencyService.getFrequencies()).thenReturn(frequencies);
+        when(frequencyTypeService.getFrequencyTypesByCultureId(1L)).thenReturn(frequencyTypes);
+
+        //then
+        MedicalReviewStaticDataDTO actualMedicalReviewStaticDataDTO = staticDataService.getMedicalReviewStaticData(cultureId);
+        assertNotNull(actualMedicalReviewStaticDataDTO);
+        assertEquals(medicalReviewStaticDataDTO.getCurrentMedication(), actualMedicalReviewStaticDataDTO.getCurrentMedication());
+        assertEquals(medicalReviewStaticDataDTO.getLifestyle(), actualMedicalReviewStaticDataDTO.getLifestyle());
+        assertEquals(medicalReviewStaticDataDTO.getComorbidity(), actualMedicalReviewStaticDataDTO.getComorbidity());
+    }
 
     @Test
     void getMetaFormData() {
@@ -346,8 +452,8 @@ class StaticDataServiceImplTest {
 
         //then
         MetaFormDTO response = staticDataService.getMetaFormData(Constants.FORM);
-        Assertions.assertEquals(TestConstants.ONE, response.getId());
-        Assertions.assertNotNull(response);
+        assertEquals(TestConstants.ONE, response.getId());
+        assertNotNull(response);
     }
 
     @Test
@@ -401,6 +507,8 @@ class StaticDataServiceImplTest {
         frequencyMap.put(1L, Constants.FREQUENCY_MEDICAL_REVIEW);
         Map<String, Map<Long, String>> cultureMap = new HashMap<>();
         cultureMap.put(Constants.CULTURE_VALUE_FREQUENCY, frequencyMap);
+        List<Message> messages = new ArrayList<>();
+        messages.add(new Message());
 
         Constants.CULTURE_VALUES_MAP = new HashMap<>();
         Constants.CULTURE_VALUES_MAP.put(1L, cultureMap);
@@ -423,6 +531,7 @@ class StaticDataServiceImplTest {
         Constants.COMORBIDITIES = comorbidities;
         Constants.COMPLICATIONS = complications;
         Constants.FORM_META_UIS = formMetaUISs;
+        Constants.MESSAGES = messages;
 
         //then
         staticDataService.clearStaticData();
@@ -437,6 +546,6 @@ class StaticDataServiceImplTest {
 
         //then
         boolean response = staticDataService.checkAppVersion(request);
-        Assertions.assertEquals(expectedValue, response);
+        assertEquals(expectedValue, response);
     }
 }

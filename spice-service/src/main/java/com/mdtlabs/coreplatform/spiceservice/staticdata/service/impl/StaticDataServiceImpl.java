@@ -619,6 +619,7 @@ public class StaticDataServiceImpl implements StaticDataService {
 		Constants.FORM_META_UIS.clear();
 		Constants.CULTURE_VALUES_MAP.clear();
 		Constants.JSON_CULTURE_VALUES_MAP.clear();
+        Constants.MESSAGES.clear();
 	}
 
     /**
