@@ -1,5 +1,8 @@
 package com.mdtlabs.coreplatform.spiceservice.patientlabtest.controller;
 
+import static org.mockito.Mockito.doNothing;
+import static org.mockito.Mockito.when;
+
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
@@ -12,9 +15,6 @@ import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 import org.springframework.http.HttpStatus;
-
-import static org.mockito.Mockito.doNothing;
-import static org.mockito.Mockito.when;
 
 import com.mdtlabs.coreplatform.common.model.dto.spice.GetRequestDTO;
 import com.mdtlabs.coreplatform.common.model.dto.spice.LabTestResultDTO;
@@ -171,7 +171,7 @@ class PatientLabTestControllerTest {
         when(patientLabTestService.getLabtestResults(labTestId)).thenReturn(results);
         //then
         List<LabTestResultDTO> actualResult = patientLabTestService.getLabtestResults(labTestId);
-        SuccessResponse<List<LabTestResultDTO>> successResponse = patientLabTestController
+        SuccessResponse<LabTestResultDTO> successResponse = patientLabTestController
                 .getPatientLabTestResults(labTestId);
         Assertions.assertEquals(HttpStatus.OK, successResponse.getStatusCode());
         Assertions.assertEquals(results, actualResult);

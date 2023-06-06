@@ -67,7 +67,7 @@ public class AccountWorkflowServiceImpl implements AccountWorkflowService {
     /**
      * {@inheritDoc}
      */
-    public ResponseListDTO getAccountWorkflows(SearchRequestDTO searchRequestDto) {
+    public ResponseListDTO<AccountWorkflow> getAccountWorkflows(SearchRequestDTO searchRequestDto) {
         if (Objects.isNull(searchRequestDto.getCountryId()) || 0 == searchRequestDto.getCountryId()) {
             throw new DataNotAcceptableException(1001);
         }
@@ -78,11 +78,11 @@ public class AccountWorkflowServiceImpl implements AccountWorkflowService {
         }
         String searchTerm = searchRequestDto.getSearchTerm();
         if (!CommonUtil.isValidSearchData(searchTerm, Constants.REGEX_SEARCH_PATTERN)) {
-            return new ResponseListDTO(null, Constants.LONG_ZERO);
+            return new ResponseListDTO<>(null, Constants.LONG_ZERO);
         }
         Page<AccountWorkflow> accountWorkflows = accountWorkflowRepository
             .getAccountWorkflowsWithPagination(searchRequestDto.getCountryId(), searchTerm, pageable);
-        return new ResponseListDTO(accountWorkflows.stream().sorted(
+        return new ResponseListDTO<>(accountWorkflows.stream().sorted(
             Comparator.comparing(AccountWorkflow::getModuleType).thenComparing(BaseEntity::getUpdatedAt))
             .toList(), accountWorkflows.getTotalElements());
     }

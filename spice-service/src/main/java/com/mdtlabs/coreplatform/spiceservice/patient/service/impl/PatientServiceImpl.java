@@ -44,6 +44,7 @@ import com.mdtlabs.coreplatform.common.model.dto.spice.GetRequestDTO;
 import com.mdtlabs.coreplatform.common.model.dto.spice.GlucoseLogDTO;
 import com.mdtlabs.coreplatform.common.model.dto.spice.LifestyleDTO;
 import com.mdtlabs.coreplatform.common.model.dto.spice.MentalHealthDTO;
+import com.mdtlabs.coreplatform.common.model.dto.spice.MyPatientListDTO;
 import com.mdtlabs.coreplatform.common.model.dto.spice.PatientDetailDTO;
 import com.mdtlabs.coreplatform.common.model.dto.spice.PatientGetRequestDTO;
 import com.mdtlabs.coreplatform.common.model.dto.spice.PatientRequestDTO;
@@ -52,6 +53,7 @@ import com.mdtlabs.coreplatform.common.model.dto.spice.PregnancyDetailsDTO;
 import com.mdtlabs.coreplatform.common.model.dto.spice.PrescriberDTO;
 import com.mdtlabs.coreplatform.common.model.dto.spice.RedRiskDTO;
 import com.mdtlabs.coreplatform.common.model.dto.spice.ResponseListDTO;
+import com.mdtlabs.coreplatform.common.model.dto.spice.SearchPatientListDTO;
 import com.mdtlabs.coreplatform.common.model.dto.spice.UserListDTO;
 import com.mdtlabs.coreplatform.common.model.entity.Country;
 import com.mdtlabs.coreplatform.common.model.entity.Organization;
@@ -970,21 +972,21 @@ public class PatientServiceImpl extends GenericServiceImpl<Patient> implements P
     /**
      * {@inheritDoc}
      */
-    public ResponseListDTO listMyPatients(PatientRequestDTO patientRequestDto) {
+    public ResponseListDTO<MyPatientListDTO> listMyPatients(PatientRequestDTO patientRequestDto) {
         return patientTrackerService.listMyPatients(patientRequestDto);
     }
     
     /**
      * {@inheritDoc}
      */
-    public ResponseListDTO searchPatients(PatientRequestDTO patientRequestDto) {
+    public ResponseListDTO<SearchPatientListDTO> searchPatients(PatientRequestDTO patientRequestDto) {
         return patientTrackerService.searchPatients(patientRequestDto);
     }
     
     /**
      * {@inheritDoc}
      */
-    public ResponseListDTO patientAdvanceSearch(PatientRequestDTO patientRequestDto) {
+    public ResponseListDTO<MyPatientListDTO> patientAdvanceSearch(PatientRequestDTO patientRequestDto) {
         return patientTrackerService.patientAdvanceSearch(patientRequestDto);
     }
 

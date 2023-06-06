@@ -3,6 +3,7 @@ package com.mdtlabs.coreplatform.spiceadminservice.data.service;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
+import java.util.Objects;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
@@ -44,6 +45,7 @@ import com.mdtlabs.coreplatform.common.model.dto.spice.CountryListDTO;
 import com.mdtlabs.coreplatform.common.model.dto.spice.CountryOrganizationDTO;
 import com.mdtlabs.coreplatform.common.model.dto.spice.OrganizationDTO;
 import com.mdtlabs.coreplatform.common.model.dto.spice.RequestDTO;
+import com.mdtlabs.coreplatform.common.model.dto.spice.ResponseListDTO;
 import com.mdtlabs.coreplatform.common.model.dto.spice.UserDetailsDTO;
 import com.mdtlabs.coreplatform.common.model.dto.spice.UserOrganizationDTO;
 import com.mdtlabs.coreplatform.common.model.entity.BaseEntity;
@@ -674,12 +676,12 @@ class DataServiceTest {
                 countries.stream().map(BaseEntity::getId).toList(), Constants.BOOLEAN_TRUE)).thenReturn(accountsCount);
 
         //then
-        Map<String, Object> actualCountries = dataService.getCountryList(requestDTO);
+        ResponseListDTO<CountryListDTO> actualCountries = dataService.getCountryList(requestDTO);
         assertNotNull(actualCountries);
-        assertFalse(actualCountries.isEmpty());
-        assertTrue(actualCountries.containsKey(Constants.COUNT));
-        assertTrue(actualCountries.containsKey(Constants.DATA));
-        assertEquals(countryListDTOs, actualCountries.get(Constants.DATA));
-        assertEquals(countryIds.size(), actualCountries.get(Constants.COUNT));
+        assertFalse(actualCountries.getData().isEmpty());
+        assertFalse(Objects.isNull(actualCountries.getData()));
+        assertFalse(Objects.isNull(actualCountries.getTotalCount()));
+        assertEquals(countryListDTOs, actualCountries.getData());
+        assertEquals(countryIds.size(), actualCountries.getTotalCount());
     }
 }

@@ -4,6 +4,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Set;
 
+import com.mdtlabs.coreplatform.common.model.dto.spice.LabTestDTO;
 import com.mdtlabs.coreplatform.common.model.dto.spice.LabTestResultDTO;
 import com.mdtlabs.coreplatform.common.model.dto.spice.RequestDTO;
 import com.mdtlabs.coreplatform.common.model.dto.spice.ResponseListDTO;
@@ -37,7 +38,7 @@ public interface LabTestService {
      * @param requestDto - entity
      * @return List of LabTest entities.
      */
-    public ResponseListDTO getAllLabTests(RequestDTO requestDto);
+    public ResponseListDTO<LabTestDTO> getAllLabTests(RequestDTO requestDto);
 
     /**
      * <p>

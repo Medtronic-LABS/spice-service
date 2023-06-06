@@ -231,15 +231,15 @@ public class AccountServiceImpl implements AccountService {
     /**
      * {@inheritDoc}
      */
-    public ResponseListDTO getDeactivatedAccounts(SearchRequestDTO searchRequestDto) {
+    public ResponseListDTO<AccountDTO> getDeactivatedAccounts(SearchRequestDTO searchRequestDto) {
         Logger.logInfo("Get inactive accounts list");
-        ResponseListDTO response = new ResponseListDTO();
+        ResponseListDTO<AccountDTO> response = new ResponseListDTO<>();
         String searchTerm = searchRequestDto.getSearchTerm();
         if (!CommonUtil.isValidSearchData(searchTerm, Constants.SEARCH_TERM)) {
             response.setTotalCount(0L);
             return response;
         }
-        if(StringUtils.isNotBlank(searchTerm)) {
+        if (StringUtils.isNotBlank(searchTerm)) {
             searchTerm = searchTerm.strip();
         }
         Long countryId = null;
@@ -271,7 +271,7 @@ public class AccountServiceImpl implements AccountService {
     /**
      * {@inheritDoc}
      */
-    public ResponseListDTO getAccountList(RequestDTO requestDto) {
+    public ResponseListDTO<AccountListDTO> getAccountList(RequestDTO requestDto) {
         Logger.logInfo("Fetch account details with given data");
         Pageable pageable = Pagination.setPagination(requestDto.getSkip(), requestDto.getLimit());
         String searchTerm = (!Objects.isNull(requestDto.getSearchTerm()))
@@ -279,7 +279,7 @@ public class AccountServiceImpl implements AccountService {
         Organization organization = userApiInterface.getOrganizationById(CommonUtil.getAuthToken(),
             UserSelectedTenantContextHolder.get(), requestDto.getTenantId()).getBody();
         List<AccountListDTO> accountListDtos = new ArrayList<>();
-        ResponseListDTO response = new ResponseListDTO();
+        ResponseListDTO<AccountListDTO> response = new ResponseListDTO<>();
         if (!Objects.isNull(organization)) {
             Page<Account> pagedAccounts = accountRepository.findAccountList(searchTerm, organization.getFormDataId(),
                 pageable);
@@ -358,11 +358,11 @@ public class AccountServiceImpl implements AccountService {
     /**
      * {@inheritDoc}
      */
-    public ResponseListDTO getAccounts(SearchRequestDTO searchRequestDto) {
+    public ResponseListDTO<AccountDTO> getAccounts(SearchRequestDTO searchRequestDto) {
         Logger.logDebug(("Get account list by passing tenant_id - ").concat(searchRequestDto.getTenantId().toString()));
         String searchTerm = searchRequestDto.getSearchTerm();
         Pageable pageable = null;
-        ResponseListDTO response = new ResponseListDTO();
+        ResponseListDTO<AccountDTO> response = new ResponseListDTO<>();
         if (!CommonUtil.isValidSearchData(searchTerm, Constants.SEARCH_TERM)) {
             response.setTotalCount(0L);
             return response;

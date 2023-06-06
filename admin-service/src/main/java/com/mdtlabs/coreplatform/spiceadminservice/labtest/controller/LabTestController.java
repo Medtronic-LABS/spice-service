@@ -78,13 +78,13 @@ public class LabTestController {
      */
     @UserTenantValidation
     @PostMapping("/list")
-    public SuccessResponse<List<LabTestDTO>> getAllLabTests(@RequestBody RequestDTO requestObject) {
+    public SuccessResponse<LabTestDTO> getAllLabTests(@RequestBody RequestDTO requestObject) {
         Logger.logInfo("In Labtest Controller, getting labtest list");
-        ResponseListDTO response = labTestService.getAllLabTests(requestObject);
+        ResponseListDTO<LabTestDTO> response = labTestService.getAllLabTests(requestObject);
         if ((Objects.isNull(response.getTotalCount()) || 0L == response.getTotalCount())) {
-            return new SuccessResponse(SuccessCode.GET_LABTESTS, response.getData(), HttpStatus.OK);
+            return new SuccessResponse<>(SuccessCode.GET_LABTESTS, response.getData(), null, HttpStatus.OK);
         }
-        return new SuccessResponse(SuccessCode.GET_LABTESTS, response.getData(), response.getTotalCount(),
+        return new SuccessResponse<>(SuccessCode.GET_LABTESTS, response.getData(), response.getTotalCount(),
             HttpStatus.OK);
     }
 

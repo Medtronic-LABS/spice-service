@@ -1,6 +1,5 @@
 package com.mdtlabs.coreplatform.spiceservice.patient.controller;
 
-import java.util.List;
 import java.util.Objects;
 
 import org.modelmapper.ModelMapper;
@@ -133,12 +132,13 @@ public class PatientController {
      */
     @PostMapping("/list")
     @TenantValidation
-    public SuccessResponse<List<MyPatientListDTO>> getMyPatientsList(@RequestBody PatientRequestDTO patientRequestDto) {
+    public SuccessResponse<MyPatientListDTO> getMyPatientsList(@RequestBody PatientRequestDTO patientRequestDto) {
         Logger.logInfo("In Patient controller, getting patient list");
-        ResponseListDTO response = patientService.listMyPatients(patientRequestDto);
-        return !Objects.isNull(response.getTotalCount()) 
-            ? new SuccessResponse(SuccessCode.SEARCH_PATIENTS, response.getData(), response.getTotalCount(), HttpStatus.OK)
-            : new SuccessResponse(SuccessCode.SEARCH_PATIENTS, response.getData(), HttpStatus.OK);
+        ResponseListDTO<MyPatientListDTO> response = patientService.listMyPatients(patientRequestDto);
+        return !Objects.isNull(response.getTotalCount())
+                ? new SuccessResponse<>(SuccessCode.SEARCH_PATIENTS, response.getData(), response.getTotalCount(),
+                        HttpStatus.OK)
+                : new SuccessResponse<>(SuccessCode.SEARCH_PATIENTS, response.getData(), null, HttpStatus.OK);
     }
 
     /**
@@ -150,13 +150,13 @@ public class PatientController {
      */
     @PostMapping("/search")
     @TenantValidation
-    public SuccessResponse<List<SearchPatientListDTO>> searchPatients(
+    public SuccessResponse<SearchPatientListDTO> searchPatients(
         @RequestBody PatientRequestDTO patientRequestDto) {
         Logger.logInfo("In Patient controller, searching a patient");
-        ResponseListDTO response = patientService.searchPatients(patientRequestDto);
+        ResponseListDTO<SearchPatientListDTO> response = patientService.searchPatients(patientRequestDto);
         return !Objects.isNull(response.getTotalCount()) 
-            ? new SuccessResponse(SuccessCode.SEARCH_PATIENTS, response.getData(), response.getTotalCount(), HttpStatus.OK)
-            : new SuccessResponse(SuccessCode.SEARCH_PATIENTS, response.getData(), HttpStatus.OK);
+            ? new SuccessResponse<>(SuccessCode.SEARCH_PATIENTS, response.getData(), response.getTotalCount(), HttpStatus.OK)
+            : new SuccessResponse<>(SuccessCode.SEARCH_PATIENTS, response.getData(), null, HttpStatus.OK);
     }
 
     /**
@@ -167,16 +167,18 @@ public class PatientController {
      */
     @PostMapping("/advance-search/country")
     @TenantValidation
-    public SuccessResponse<List<SearchPatientListDTO>> getCountryWisePatientsWithAdvanceSearch(
+    public SuccessResponse<MyPatientListDTO> getCountryWisePatientsWithAdvanceSearch(
         @RequestBody PatientRequestDTO patientRequestDto) {
         Logger.logInfo("In Patient controller, searching patients globally");
         if (Objects.isNull(patientRequestDto.getOperatingUnitId())) {
             patientRequestDto.setGlobally(Constants.BOOLEAN_TRUE);
         }
-        ResponseListDTO response = patientService.patientAdvanceSearch(patientRequestDto);
-        return !Objects.isNull(response.getTotalCount()) 
-            ? new SuccessResponse(SuccessCode.SEARCH_PATIENTS, response.getData(), response.getTotalCount(), HttpStatus.OK)
-            : new SuccessResponse(SuccessCode.SEARCH_PATIENTS, response.getData(), HttpStatus.OK);    }
+        ResponseListDTO<MyPatientListDTO> response = patientService.patientAdvanceSearch(patientRequestDto);
+        return !Objects.isNull(response.getTotalCount())
+                ? new SuccessResponse<>(SuccessCode.SEARCH_PATIENTS, response.getData(), response.getTotalCount(),
+                        HttpStatus.OK)
+                : new SuccessResponse<>(SuccessCode.SEARCH_PATIENTS, response.getData(), null, HttpStatus.OK);
+    }
 
     /**
      * This method is used to get list of patient list.
@@ -186,13 +188,14 @@ public class PatientController {
      */
     @PostMapping("/advance-search/site")
     @TenantValidation
-    public SuccessResponse<List<SearchPatientListDTO>> getPatientsWithAdvanceSearch(
+    public SuccessResponse<MyPatientListDTO> getPatientsWithAdvanceSearch(
         @RequestBody PatientRequestDTO patientRequestDto) {
         Logger.logInfo("In Patient controller, searching patient site wise");
-        ResponseListDTO response = patientService.patientAdvanceSearch(patientRequestDto);
-        return !Objects.isNull(response.getTotalCount()) 
-            ? new SuccessResponse(SuccessCode.SEARCH_PATIENTS, response.getData(), response.getTotalCount(), HttpStatus.OK)
-            : new SuccessResponse(SuccessCode.SEARCH_PATIENTS, response.getData(), HttpStatus.OK);    
+        ResponseListDTO<MyPatientListDTO> response = patientService.patientAdvanceSearch(patientRequestDto);
+        return !Objects.isNull(response.getTotalCount())
+                ? new SuccessResponse<>(SuccessCode.SEARCH_PATIENTS, response.getData(), response.getTotalCount(),
+                        HttpStatus.OK)
+                : new SuccessResponse<>(SuccessCode.SEARCH_PATIENTS, response.getData(), null, HttpStatus.OK);
     }
 
     /**
@@ -230,10 +233,10 @@ public class PatientController {
      */
     @PostMapping("/lifestyle/details")
     @TenantValidation
-    public SuccessResponse<List<LifestyleDTO>> getPatientLifeStyleDetails(@RequestBody CommonRequestDTO request) {
+    public SuccessResponse<LifestyleDTO> getPatientLifeStyleDetails(@RequestBody CommonRequestDTO request) {
         Logger.logInfo("In Patient controller, getting patient lifestyle details");
-        return new SuccessResponse(SuccessCode.PATIENT_LIFESTYLE_DETAILS,
-            patientService.getPatientLifeStyleDetails(request), HttpStatus.OK);
+        return new SuccessResponse<>(SuccessCode.PATIENT_LIFESTYLE_DETAILS,
+            patientService.getPatientLifeStyleDetails(request), null, HttpStatus.OK);
     }
        
     /**

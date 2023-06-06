@@ -71,7 +71,7 @@ public class OperatingUnitServiceImpl implements OperatingUnitService {
     /**
      * {@inheritDoc}
      */
-    public ResponseListDTO getOperatingUnitList(RequestDTO requestDto) {
+    public ResponseListDTO<OperatingUnitListDTO> getOperatingUnitList(RequestDTO requestDto) {
         Logger.logInfo("Fetching Operating unit List");
         String searchTerm = requestDto.getSearchTerm();
         Pageable pageable = Pagination.setPagination(requestDto.getSkip(), requestDto.getLimit());
@@ -80,7 +80,7 @@ public class OperatingUnitServiceImpl implements OperatingUnitService {
         }
         Organization organization = userApiInterface.getOrganizationById(CommonUtil.getAuthToken(),
             UserSelectedTenantContextHolder.get(), requestDto.getTenantId()).getBody();
-        ResponseListDTO response = new ResponseListDTO();
+        ResponseListDTO<OperatingUnitListDTO> response = new ResponseListDTO<>();
         if (!Objects.isNull(organization)) {
             Long countryId = organization.getFormName().equals(Constants.COUNTRY) ? organization.getFormDataId() : null;
             Long accountId = Objects.isNull(countryId) ? organization.getFormDataId() : null;
@@ -105,7 +105,7 @@ public class OperatingUnitServiceImpl implements OperatingUnitService {
      * @param operatingUnits - Operating units
      */
     private void constructOperatingUnitListResponse(List<OperatingUnitListDTO> operatingUnitListDtos,
-        ResponseListDTO response, Page<Operatingunit> operatingUnits) {
+        ResponseListDTO<OperatingUnitListDTO> response, Page<Operatingunit> operatingUnits) {
         List<Map<String, Object>> noOfSites = siteService.getSiteCountByOperatingUnitIds(
             operatingUnits.stream().map(BaseEntity::getId).toList(), Constants.BOOLEAN_TRUE);
         for (Operatingunit operatingunit : operatingUnits) {
@@ -151,9 +151,9 @@ public class OperatingUnitServiceImpl implements OperatingUnitService {
     /**
      * {@inheritDoc}
      */
-    public ResponseListDTO getAllOperatingUnits(SearchRequestDTO requestDto) {
+    public ResponseListDTO<OperatingUnitDTO> getAllOperatingUnits(SearchRequestDTO requestDto) {
         String searchTerm = requestDto.getSearchTerm();
-        ResponseListDTO response = new ResponseListDTO();
+        ResponseListDTO<OperatingUnitDTO> response = new ResponseListDTO<>();
         if (!CommonUtil.isValidSearchData(searchTerm, Constants.SEARCH_TERM)) {
             response.setTotalCount(0L);
             return response;

@@ -1,12 +1,13 @@
 package com.mdtlabs.coreplatform.spiceadminservice.program.service;
 
 import java.util.List;
-import java.util.Map;
 
 import com.mdtlabs.coreplatform.common.model.dto.spice.CommonRequestDTO;
 import com.mdtlabs.coreplatform.common.model.dto.spice.ProgramDetailsDTO;
+import com.mdtlabs.coreplatform.common.model.dto.spice.ProgramListDTO;
 import com.mdtlabs.coreplatform.common.model.dto.spice.ProgramRequestDTO;
 import com.mdtlabs.coreplatform.common.model.dto.spice.RequestDTO;
+import com.mdtlabs.coreplatform.common.model.dto.spice.ResponseListDTO;
 import com.mdtlabs.coreplatform.common.model.entity.Program;
 
 /**
@@ -66,7 +67,7 @@ public interface ProgramService {
      * @param requestObject - request dto
      * @return Map(String, Object) - program list
      */
-    public Map<String, Object> getAllPrograms(RequestDTO requestObject);
+    public ResponseListDTO<ProgramListDTO> getAllPrograms(RequestDTO requestObject);
 
     /**
      * <p>

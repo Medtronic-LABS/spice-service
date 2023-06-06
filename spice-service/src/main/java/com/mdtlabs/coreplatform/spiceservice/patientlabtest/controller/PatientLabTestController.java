@@ -169,9 +169,9 @@ public class PatientLabTestController {
      * @return SuccessResponse - containing success message
      */
     @GetMapping("/result/list/{id}")
-    public SuccessResponse<List<LabTestResultDTO>> getPatientLabTestResults(@PathVariable("id") Long labTestId) {
+    public SuccessResponse<LabTestResultDTO> getPatientLabTestResults(@PathVariable("id") Long labTestId) {
         Logger.logDebug("In PatientLabTestController, get patient lab test by id");
-        return new SuccessResponse(SuccessCode.GOT_PATIENT_LABTEST_RESULTS,
-                patientLabTestService.getLabtestResults(labTestId), HttpStatus.OK);
+        return new SuccessResponse<>(SuccessCode.GOT_PATIENT_LABTEST_RESULTS,
+                patientLabTestService.getLabtestResults(labTestId), null, HttpStatus.OK);
     }
 }

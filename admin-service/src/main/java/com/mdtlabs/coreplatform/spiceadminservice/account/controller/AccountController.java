@@ -1,7 +1,6 @@
 package com.mdtlabs.coreplatform.spiceadminservice.account.controller;
 
 import java.util.ArrayList;
-import java.util.List;
 import java.util.Objects;
 
 import javax.validation.Valid;
@@ -148,13 +147,13 @@ public class AccountController {
      */
     @UserTenantValidation
     @PostMapping("/deactivate-list")
-    public SuccessResponse<List<AccountDTO>> getDeactivatedAccounts(@RequestBody SearchRequestDTO searchRequestDto) {
+    public SuccessResponse<AccountDTO> getDeactivatedAccounts(@RequestBody SearchRequestDTO searchRequestDto) {
         Logger.logInfo("In Account controller, getting deactivated account list");
-        ResponseListDTO response = accountService.getDeactivatedAccounts(searchRequestDto);
+        ResponseListDTO<AccountDTO> response = accountService.getDeactivatedAccounts(searchRequestDto);
         if ((Objects.isNull(response.getTotalCount()) || 0L == response.getTotalCount())) {
-            return new SuccessResponse(SuccessCode.GET_DEACTIVATED_ACCOUNT, new ArrayList<>(), HttpStatus.OK);
+            return new SuccessResponse<>(SuccessCode.GET_DEACTIVATED_ACCOUNT, new ArrayList<>(), null, HttpStatus.OK);
         }
-        return new SuccessResponse(SuccessCode.GET_DEACTIVATED_ACCOUNT, response.getData(),
+        return new SuccessResponse<>(SuccessCode.GET_DEACTIVATED_ACCOUNT, response.getData(),
             response.getTotalCount(), HttpStatus.OK);
     }
 
@@ -194,14 +193,14 @@ public class AccountController {
      */
     @UserTenantValidation
     @PostMapping("/list")
-    public SuccessResponse<List<AccountListDTO>> getAccountList(@RequestBody RequestDTO requestDto) {
+    public SuccessResponse<AccountListDTO> getAccountList(@RequestBody RequestDTO requestDto) {
         Logger.logInfo("In Account controller, getting account list");
-        ResponseListDTO response = accountService.getAccountList(requestDto);
+        ResponseListDTO<AccountListDTO> response = accountService.getAccountList(requestDto);
         if ((Objects.isNull(response.getTotalCount()) || 0L == response.getTotalCount())) {
-            return new SuccessResponse(SuccessCode.GET_ACCOUNTS, response.getData(),
+            return new SuccessResponse<>(SuccessCode.GET_ACCOUNTS, response.getData(), null,
                 HttpStatus.OK);
         }
-        return new SuccessResponse(SuccessCode.GET_ACCOUNTS, response.getData(),
+        return new SuccessResponse<>(SuccessCode.GET_ACCOUNTS, response.getData(),
             response.getTotalCount(), HttpStatus.OK);
     }
 
@@ -215,13 +214,13 @@ public class AccountController {
      */
     @UserTenantValidation
     @PostMapping("/account-list")
-    public SuccessResponse<List<AccountDTO>> getAccounts(@RequestBody SearchRequestDTO searchRequestDto) {
+    public SuccessResponse<AccountDTO> getAccounts(@RequestBody SearchRequestDTO searchRequestDto) {
         Logger.logInfo("In Account controller, getting account list");
-        ResponseListDTO response = accountService.getAccounts(searchRequestDto);
+        ResponseListDTO<AccountDTO> response = accountService.getAccounts(searchRequestDto);
         if ((Objects.isNull(response.getTotalCount()) || 0L == response.getTotalCount())) {
-            return new SuccessResponse(SuccessCode.GET_ACCOUNTS, response.getData(), HttpStatus.OK);
+            return new SuccessResponse<>(SuccessCode.GET_ACCOUNTS, response.getData(), null, HttpStatus.OK);
         }
-        return new SuccessResponse(SuccessCode.GET_ACCOUNTS, response.getData(), response.getTotalCount(),
+        return new SuccessResponse<>(SuccessCode.GET_ACCOUNTS, response.getData(), response.getTotalCount(),
             HttpStatus.OK);
     }
 

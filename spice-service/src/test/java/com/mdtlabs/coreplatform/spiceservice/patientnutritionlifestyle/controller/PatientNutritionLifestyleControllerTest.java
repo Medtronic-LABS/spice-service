@@ -71,7 +71,7 @@ class PatientNutritionLifestyleControllerTest {
         //when
         when(lifestyleService.getPatientNutritionLifeStyleList(request)).thenReturn(responseDTOList);
         //then
-        listSuccessResponse = lifestyleController.getPatientNutritionLifeStyleList(request);
+        SuccessResponse<NutritionLifestyleResponseDTO> listSuccessResponse = lifestyleController.getPatientNutritionLifeStyleList(request);
         Assertions.assertEquals(HttpStatus.OK, listSuccessResponse.getStatusCode());
         Assertions.assertEquals(request.getId(),
                 lifestyleService.getPatientNutritionLifeStyleList(request).get(0).getId());

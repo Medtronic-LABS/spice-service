@@ -3,8 +3,10 @@ package com.mdtlabs.coreplatform.spiceservice.patienttracker.service;
 import java.util.Date;
 
 import com.mdtlabs.coreplatform.common.model.dto.spice.ConfirmDiagnosisDTO;
+import com.mdtlabs.coreplatform.common.model.dto.spice.MyPatientListDTO;
 import com.mdtlabs.coreplatform.common.model.dto.spice.PatientRequestDTO;
 import com.mdtlabs.coreplatform.common.model.dto.spice.ResponseListDTO;
+import com.mdtlabs.coreplatform.common.model.dto.spice.SearchPatientListDTO;
 import com.mdtlabs.coreplatform.common.model.entity.spice.BpLog;
 import com.mdtlabs.coreplatform.common.model.entity.spice.GlucoseLog;
 import com.mdtlabs.coreplatform.common.model.entity.spice.PatientTracker;
@@ -82,7 +84,7 @@ public interface PatientTrackerService {
      * @param patientRequestDto - entity
      * @return Map - patient list map
      */
-    public ResponseListDTO listMyPatients(PatientRequestDTO patientRequestDto);
+    public ResponseListDTO<MyPatientListDTO> listMyPatients(PatientRequestDTO patientRequestDto);
 
     /**
      * <p>
@@ -93,7 +95,7 @@ public interface PatientTrackerService {
      * @param patientRequestDto entity
      * @return Map - patient map
      */
-    public ResponseListDTO searchPatients(PatientRequestDTO patientRequestDto);
+    public ResponseListDTO<SearchPatientListDTO> searchPatients(PatientRequestDTO patientRequestDto);
 
     /**
      * <p>
@@ -103,7 +105,7 @@ public interface PatientTrackerService {
      * @param patientRequestDto - entity
      * @return Map - patient map
      */
-    public ResponseListDTO patientAdvanceSearch(PatientRequestDTO patientRequestDto);
+    public ResponseListDTO<MyPatientListDTO> patientAdvanceSearch(PatientRequestDTO patientRequestDto);
 
     /**
      * <p>

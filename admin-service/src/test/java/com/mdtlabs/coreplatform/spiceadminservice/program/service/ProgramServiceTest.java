@@ -1,9 +1,5 @@
 package com.mdtlabs.coreplatform.spiceadminservice.program.service;
 
-import java.util.List;
-import java.util.Map;
-import java.util.Set;
-
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
@@ -11,7 +7,9 @@ import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.Mockito.when;
 
-import com.google.common.reflect.TypeToken;
+import java.util.List;
+import java.util.Set;
+
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.junit.jupiter.params.ParameterizedTest;
@@ -28,6 +26,7 @@ import org.springframework.data.domain.PageImpl;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
 
+import com.google.common.reflect.TypeToken;
 import com.mdtlabs.coreplatform.common.Constants;
 import com.mdtlabs.coreplatform.common.exception.BadRequestException;
 import com.mdtlabs.coreplatform.common.exception.DataConflictException;
@@ -38,6 +37,7 @@ import com.mdtlabs.coreplatform.common.model.dto.spice.ProgramDetailsDTO;
 import com.mdtlabs.coreplatform.common.model.dto.spice.ProgramListDTO;
 import com.mdtlabs.coreplatform.common.model.dto.spice.ProgramRequestDTO;
 import com.mdtlabs.coreplatform.common.model.dto.spice.RequestDTO;
+import com.mdtlabs.coreplatform.common.model.dto.spice.ResponseListDTO;
 import com.mdtlabs.coreplatform.common.model.entity.Program;
 import com.mdtlabs.coreplatform.common.model.entity.Site;
 import com.mdtlabs.coreplatform.spiceadminservice.program.repository.ProgramRepository;
@@ -210,12 +210,12 @@ class ProgramServiceTest {
                 .thenReturn(Constants.TWO);
 
         //then
-        Map<String, Object> actualResponse = programService.getAllPrograms(requestDTO);
+        ResponseListDTO<ProgramListDTO> actualResponse = programService.getAllPrograms(requestDTO);
         assertNotNull(actualResponse);
-        List<ProgramListDTO> actualPrograms = (List<ProgramListDTO>) actualResponse.get(Constants.DATA);
+        List<ProgramListDTO> actualPrograms = actualResponse.getData();
         assertEquals(programs.getTotalElements(), actualPrograms.size());
-        assertTrue(actualResponse.containsKey(Constants.DATA));
-        assertTrue(actualResponse.containsKey(Constants.COUNT));
+        assertNotNull(actualResponse.getData());
+        assertNotNull(actualResponse.getTotalCount());
     }
 
     @Test

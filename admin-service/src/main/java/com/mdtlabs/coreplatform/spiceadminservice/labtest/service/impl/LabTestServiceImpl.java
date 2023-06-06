@@ -80,9 +80,9 @@ public class LabTestServiceImpl implements LabTestService {
     /**
      * {@inheritDoc}
      */
-    public ResponseListDTO getAllLabTests(RequestDTO requestDto) {
+    public ResponseListDTO<LabTestDTO> getAllLabTests(RequestDTO requestDto) {
         Page<LabTest> labTests;
-        ResponseListDTO response = new ResponseListDTO();
+        ResponseListDTO<LabTestDTO> response = new ResponseListDTO<>();
         String searchTerm = requestDto.getSearchTerm();
         Pageable pageable = null;
         if (!CommonUtil.isValidSearchData(searchTerm, Constants.SEARCH_TERM)) {

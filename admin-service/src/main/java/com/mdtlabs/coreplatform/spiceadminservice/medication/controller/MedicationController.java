@@ -119,7 +119,7 @@ public class MedicationController {
      */
     @UserTenantValidation
     @PostMapping("/list")
-    public SuccessResponse<List<MedicationDTO>> getAllMedications(@RequestBody RequestDTO requestObject) {
+    public SuccessResponse<MedicationDTO> getAllMedications(@RequestBody RequestDTO requestObject) {
         Map<String, Object> medications = medicationService.getAllMedications(requestObject);
         List<Medication> medicationList = medications.containsKey(Constants.MEDICATION_LIST)
             ? (List<Medication>) medications.get(Constants.MEDICATION_LIST)
@@ -133,7 +133,7 @@ public class MedicationController {
             medicationDtos = modelMapper.map(medicationList, new TypeToken<List<MedicationDTO>>() {
             }.getType());
         }
-        return new SuccessResponse(SuccessCode.GET_MEDICATIONS, medicationDtos, totalMedicationCount,
+        return new SuccessResponse<>(SuccessCode.GET_MEDICATIONS, medicationDtos, totalMedicationCount,
                 HttpStatus.OK);
     }
 
@@ -161,15 +161,15 @@ public class MedicationController {
      * @return List of Medication entity
      */
     @PostMapping("/search")
-    public SuccessResponse<List<MedicationDTO>> searchMedications(@RequestBody RequestDTO requestObject) {
+    public SuccessResponse<MedicationDTO> searchMedications(@RequestBody RequestDTO requestObject) {
         List<Medication> medications = medicationService.searchMedications(requestObject);
         if (!medications.isEmpty()) {
             List<MedicationDTO> medicationDtos = modelMapper.map(medications, new TypeToken<List<MedicationDTO>>() {
             }.getType());
-            return new SuccessResponse(SuccessCode.GET_MEDICATIONS, medicationDtos, medicationDtos.size(),
+            return new SuccessResponse<>(SuccessCode.GET_MEDICATIONS, medicationDtos, (long) medicationDtos.size(),
                     HttpStatus.OK);
         }
-        return new SuccessResponse(SuccessCode.GET_MEDICATIONS, Constants.NO_DATA_LIST , 0, HttpStatus.OK);
+        return new SuccessResponse<>(SuccessCode.GET_MEDICATIONS, null, Constants.LONG_ZERO, HttpStatus.OK);
     }
 
     /**

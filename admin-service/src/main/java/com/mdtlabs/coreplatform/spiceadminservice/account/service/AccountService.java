@@ -5,7 +5,9 @@ import java.util.Map;
 
 import javax.validation.Valid;
 
+import com.mdtlabs.coreplatform.common.model.dto.spice.AccountDTO;
 import com.mdtlabs.coreplatform.common.model.dto.spice.AccountDetailsDTO;
+import com.mdtlabs.coreplatform.common.model.dto.spice.AccountListDTO;
 import com.mdtlabs.coreplatform.common.model.dto.spice.AccountWorkflowDTO;
 import com.mdtlabs.coreplatform.common.model.dto.spice.CommonRequestDTO;
 import com.mdtlabs.coreplatform.common.model.dto.spice.RequestDTO;
@@ -82,7 +84,7 @@ public interface AccountService {
      * @param searchRequestDto {@link SearchRequestDTO} Search request dto
      * @return {@link ResponseListDTO} list of account entities
      */
-    public ResponseListDTO getDeactivatedAccounts(SearchRequestDTO searchRequestDto);
+    public ResponseListDTO<AccountDTO> getDeactivatedAccounts(SearchRequestDTO searchRequestDto);
 
     /**
      * <p>
@@ -101,7 +103,7 @@ public interface AccountService {
      *                   etc.,
      * @return {@link ResponseListDTO} Object containing account entities and account count
      */
-    public ResponseListDTO getAccountList(RequestDTO requestDto);
+    public ResponseListDTO<AccountListDTO> getAccountList(RequestDTO requestDto);
 
     /**
      * <p>
@@ -142,7 +144,7 @@ public interface AccountService {
      * @param searchRequestDto {@link searchRequestDto} search request data
      * @return {@link ResponseListDTO} Map of accounts
      */
-    public ResponseListDTO getAccounts(SearchRequestDTO searchRequestDto);
+    public ResponseListDTO<AccountDTO> getAccounts(SearchRequestDTO searchRequestDto);
 
     /**
      * <p>

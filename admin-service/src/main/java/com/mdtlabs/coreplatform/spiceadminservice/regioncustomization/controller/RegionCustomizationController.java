@@ -14,8 +14,9 @@ import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
-import com.mdtlabs.coreplatform.common.annotations.UserTenantValidation;
+
 import com.mdtlabs.coreplatform.common.Constants;
+import com.mdtlabs.coreplatform.common.annotations.UserTenantValidation;
 import com.mdtlabs.coreplatform.common.model.dto.spice.CustomizationRequestDTO;
 import com.mdtlabs.coreplatform.common.model.dto.spice.RegionCustomizationDTO;
 import com.mdtlabs.coreplatform.common.model.entity.spice.RegionCustomization;

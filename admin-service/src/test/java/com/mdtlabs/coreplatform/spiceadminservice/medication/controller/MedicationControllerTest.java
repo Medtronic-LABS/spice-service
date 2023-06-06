@@ -104,7 +104,7 @@ class MedicationControllerTest {
         when(medicationService.getAllMedications(requestDTO)).thenReturn(medications);
 
         //then
-        SuccessResponse<List<MedicationDTO>> actualMedications = medicationController.getAllMedications(requestDTO);
+        SuccessResponse<MedicationDTO> actualMedications = medicationController.getAllMedications(requestDTO);
         assertNotNull(actualMedications);
         assertEquals(HttpStatus.OK, actualMedications.getStatusCode());
     }
@@ -124,7 +124,7 @@ class MedicationControllerTest {
         }.getType())).thenReturn(medicationListDTOs);
 
         //then
-        SuccessResponse<List<MedicationDTO>> actualMedications = medicationController.getAllMedications(requestDTO);
+        SuccessResponse<MedicationDTO> actualMedications = medicationController.getAllMedications(requestDTO);
         assertNotNull(actualMedications);
         assertEquals(HttpStatus.OK, actualMedications.getStatusCode());
     }
@@ -155,7 +155,7 @@ class MedicationControllerTest {
         }.getType())).thenReturn(medications);
 
         //then
-        SuccessResponse<List<MedicationDTO>> actualMedications = medicationController.searchMedications(requestDTO);
+        SuccessResponse<MedicationDTO> actualMedications = medicationController.searchMedications(requestDTO);
         assertNotNull(actualMedications);
         assertEquals(HttpStatus.OK, actualMedications.getStatusCode());
     }
@@ -169,7 +169,7 @@ class MedicationControllerTest {
         when(medicationService.searchMedications(requestDTO)).thenReturn(new ArrayList<>());
 
         //then
-        SuccessResponse<List<MedicationDTO>> actualMedications = medicationController.searchMedications(requestDTO);
+        SuccessResponse<MedicationDTO> actualMedications = medicationController.searchMedications(requestDTO);
         assertNotNull(actualMedications);
         assertEquals(HttpStatus.OK, actualMedications.getStatusCode());
     }

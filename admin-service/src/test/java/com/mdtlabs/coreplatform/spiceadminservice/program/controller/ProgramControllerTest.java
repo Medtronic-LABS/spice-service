@@ -1,8 +1,12 @@
 package com.mdtlabs.coreplatform.spiceadminservice.program.controller;
 
-import java.util.HashMap;
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static org.mockito.Mockito.when;
+
 import java.util.List;
-import java.util.Map;
 import java.util.Set;
 import java.util.stream.Stream;
 
@@ -10,12 +14,6 @@ import javax.validation.ConstraintViolation;
 import javax.validation.Validation;
 import javax.validation.Validator;
 import javax.validation.ValidatorFactory;
-
-import static org.assertj.core.api.Assertions.assertThat;
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertFalse;
-import static org.junit.jupiter.api.Assertions.assertNotNull;
-import static org.mockito.Mockito.when;
 
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
@@ -35,6 +33,7 @@ import com.mdtlabs.coreplatform.common.model.dto.spice.ProgramDetailsDTO;
 import com.mdtlabs.coreplatform.common.model.dto.spice.ProgramListDTO;
 import com.mdtlabs.coreplatform.common.model.dto.spice.ProgramRequestDTO;
 import com.mdtlabs.coreplatform.common.model.dto.spice.RequestDTO;
+import com.mdtlabs.coreplatform.common.model.dto.spice.ResponseListDTO;
 import com.mdtlabs.coreplatform.common.model.entity.Country;
 import com.mdtlabs.coreplatform.common.model.entity.Program;
 import com.mdtlabs.coreplatform.spiceadminservice.message.SuccessResponse;
@@ -108,15 +107,16 @@ class ProgramControllerTest {
     void testGetPrograms(String key, Object count) {
         //given
         RequestDTO requestDTO = TestDataProvider.getRequestDtoForPagination(Constants.EMPTY, Constants.ZERO, TestConstants.TEN);
-        Map<String, Object> response = new HashMap<>();
-        response.put(Constants.DATA, TestDataProvider.getPrograms());
-        response.put(key, count);
+//        Map<String, Object> response = new HashMap<>();
+//        response.put(Constants.DATA, TestDataProvider.getPrograms());
+//        response.put(key, count);
+        ResponseListDTO<ProgramListDTO> response = new ResponseListDTO<>(List.of(new ProgramListDTO()), TestConstants.ONE);
 
         //when
         when(programService.getAllPrograms(requestDTO)).thenReturn(response);
 
         //then
-        SuccessResponse<List<ProgramListDTO>> actualPrograms = programController.getPrograms(requestDTO);
+        SuccessResponse<ProgramListDTO> actualPrograms = programController.getPrograms(requestDTO);
         assertNotNull(actualPrograms);
         assertEquals(HttpStatus.OK, actualPrograms.getStatusCode());
     }
@@ -128,10 +128,10 @@ class ProgramControllerTest {
                 TestConstants.TEN);
 
         //when
-        when(programService.getAllPrograms(requestDTO)).thenReturn(Map.of());
+        when(programService.getAllPrograms(requestDTO)).thenReturn(new ResponseListDTO<ProgramListDTO>());
 
         //then
-        SuccessResponse<List<ProgramListDTO>> actualPrograms = programController.getPrograms(requestDTO);
+        SuccessResponse<ProgramListDTO> actualPrograms = programController.getPrograms(requestDTO);
         assertNotNull(actualPrograms);
         assertEquals(HttpStatus.OK, actualPrograms.getStatusCode());
     }

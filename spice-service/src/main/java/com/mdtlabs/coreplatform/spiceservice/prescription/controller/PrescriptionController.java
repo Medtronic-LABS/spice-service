@@ -1,6 +1,7 @@
 package com.mdtlabs.coreplatform.spiceservice.prescription.controller;
 
 import java.io.IOException;
+import java.util.ArrayList;
 import java.util.List;
 
 import org.springframework.beans.factory.annotation.Autowired;
@@ -89,10 +90,11 @@ public class PrescriptionController {
      */
     @PostMapping("/prescription/list")
     @TenantValidation
-    public SuccessResponse<List<PrescriptionDTO>> listPrescription(@RequestBody RequestDTO prescriptionListRequestDto) {
+    public SuccessResponse<PrescriptionDTO> listPrescription(@RequestBody RequestDTO prescriptionListRequestDto) {
         List<PrescriptionDTO> prescriptionList = prescriptionService.getPrescriptions(prescriptionListRequestDto);
-        return new SuccessResponse(SuccessCode.PRESCRIPTION_GET, prescriptionList, prescriptionList.size(),
+        return new SuccessResponse<>(SuccessCode.PRESCRIPTION_GET, prescriptionList, (long) prescriptionList.size(),
                 HttpStatus.OK);
+        
     }
 
     /**
@@ -138,14 +140,14 @@ public class PrescriptionController {
      */
     @PostMapping("/fill-prescription/list")
     @TenantValidation
-    public SuccessResponse<List<FillPrescriptionResponseDTO>> listFillPrescription(
+    public SuccessResponse<FillPrescriptionResponseDTO> listFillPrescription(
             @RequestBody SearchRequestDTO searchRequestDto) {
         List<FillPrescriptionResponseDTO> prescriptionList = prescriptionService.getFillPrescriptions(searchRequestDto);
         if (!prescriptionList.isEmpty()) {
-            return new SuccessResponse(SuccessCode.FILL_PRESCRIPTION_GET, prescriptionList, prescriptionList.size(),
+            return new SuccessResponse<>(SuccessCode.FILL_PRESCRIPTION_GET, prescriptionList, (long) prescriptionList.size(),
                     HttpStatus.OK);
         }
-        return new SuccessResponse(SuccessCode.FILL_PRESCRIPTION_GET, Constants.NO_DATA_LIST, Constants.ZERO, HttpStatus.OK);
+        return new SuccessResponse<>(SuccessCode.FILL_PRESCRIPTION_GET, new ArrayList<>(), Constants.LONG_ZERO, HttpStatus.OK);
     }
 
     /**
@@ -160,7 +162,7 @@ public class PrescriptionController {
     @PostMapping("/fill-prescription/update")
     @TenantValidation
     public SuccessResponse<QualipharmPrescriptionResponseDTO> updateFillPrescription(
-            @RequestBody FillPrescriptionRequestDTO fillPrescriptionRequestDto) {
+        @RequestBody FillPrescriptionRequestDTO fillPrescriptionRequestDto) {
         return new SuccessResponse<>(SuccessCode.FILL_PRESCRIPTION_UPDATE,
                 prescriptionService.updateFillPrescription(fillPrescriptionRequestDto), HttpStatus.OK);
     }
@@ -175,14 +177,15 @@ public class PrescriptionController {
      */
     @PostMapping(path = "/prescription/refill-history")
     @TenantValidation
-    public SuccessResponse<List<PrescriptionHistory>> getReFillPrescriptionHistory(
-            @RequestBody SearchRequestDTO searchRequestDto) {
+    public SuccessResponse<PrescriptionHistory> getReFillPrescriptionHistory(
+        @RequestBody SearchRequestDTO searchRequestDto) {
         List<PrescriptionHistory> prescriptionList = prescriptionService.getRefillPrescriptionHistory(searchRequestDto);
         if (!prescriptionList.isEmpty()) {
-            return new SuccessResponse(SuccessCode.REFILL_PRESCRIPTION_GET, prescriptionList, prescriptionList.size(),
-                    HttpStatus.OK);
+            return new SuccessResponse<>(SuccessCode.REFILL_PRESCRIPTION_GET, prescriptionList,
+                    (long) prescriptionList.size(), HttpStatus.OK);
         }
-        return new SuccessResponse(SuccessCode.REFILL_PRESCRIPTION_GET, Constants.NO_DATA_LIST, Constants.ZERO, HttpStatus.OK);
+        return new SuccessResponse<>(SuccessCode.REFILL_PRESCRIPTION_GET, new ArrayList<>(), 
+            Constants.LONG_ZERO, HttpStatus.OK);
     }
 
 }

@@ -83,7 +83,7 @@ class LabTestControllerTest {
         when(labTestService.getAllLabTests(requestDTO)).thenReturn(responseListDTO);
 
         //then
-        SuccessResponse<List<LabTestDTO>> actualLabTests = labTestController.getAllLabTests(requestDTO);
+        SuccessResponse<LabTestDTO> actualLabTests = labTestController.getAllLabTests(requestDTO);
         assertNotNull(actualLabTests);
         assertEquals(HttpStatus.OK, actualLabTests.getStatusCode());
     }

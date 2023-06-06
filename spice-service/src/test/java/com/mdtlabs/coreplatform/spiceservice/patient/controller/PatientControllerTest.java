@@ -62,9 +62,9 @@ class PatientControllerTest {
     private SuccessResponse<PregnancyDetailsDTO> pregnancyResponse;
     private SuccessResponse<PatientTrackerDTO> patientTrackerResponse;
     private SuccessResponse<PatientPregnancyDetails> pregnancySuccessResponse;
-    private SuccessResponse<List<MyPatientListDTO>> successResponse;
-    private SuccessResponse<List<SearchPatientListDTO>> searchSuccessResponse;
-    private SuccessResponse<List<LifestyleDTO>> lifeStyleResponse;
+    private SuccessResponse<MyPatientListDTO> successResponse;
+    private SuccessResponse<MyPatientListDTO> searchSuccessResponse;
+    private SuccessResponse<LifestyleDTO> lifeStyleResponse;
     private SuccessResponse<PatientDetailDTO> patientDetailDTOSuccessResponse;
     //Request data
     private ResponseListDTO response = new ResponseListDTO();
@@ -185,6 +185,8 @@ class PatientControllerTest {
     void searchPatients() {
         //given
         response = TestDataProvider.getResponseListDTO();
+        SuccessResponse<SearchPatientListDTO> searchSuccessResponse;
+
         //when
         when(patientService.searchPatients(patientRequestDTO)).thenReturn(response);
         //then

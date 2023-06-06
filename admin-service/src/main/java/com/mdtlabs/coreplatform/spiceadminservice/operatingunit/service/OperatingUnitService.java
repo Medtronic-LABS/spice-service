@@ -6,7 +6,9 @@ import java.util.Map;
 import javax.validation.Valid;
 
 import com.mdtlabs.coreplatform.common.model.dto.spice.CommonRequestDTO;
+import com.mdtlabs.coreplatform.common.model.dto.spice.OperatingUnitDTO;
 import com.mdtlabs.coreplatform.common.model.dto.spice.OperatingUnitDetailsDTO;
+import com.mdtlabs.coreplatform.common.model.dto.spice.OperatingUnitListDTO;
 import com.mdtlabs.coreplatform.common.model.dto.spice.RequestDTO;
 import com.mdtlabs.coreplatform.common.model.dto.spice.ResponseListDTO;
 import com.mdtlabs.coreplatform.common.model.dto.spice.SearchRequestDTO;
@@ -32,7 +34,7 @@ public interface OperatingUnitService {
      * @param requestDto - request data containing search term, skip, limit, etc.
      * @return ResponseListDTO - List of operating units.
      */
-    public ResponseListDTO getOperatingUnitList(RequestDTO requestDto);
+    public ResponseListDTO<OperatingUnitListDTO> getOperatingUnitList(RequestDTO requestDto);
 
     /**
      * <p>
@@ -72,7 +74,7 @@ public interface OperatingUnitService {
      * @param requestDto - request details
      * @return Map(String, Object) - List of Operatingunit entites and its count
      */
-    public ResponseListDTO getAllOperatingUnits(SearchRequestDTO requestDto);
+    public ResponseListDTO<OperatingUnitDTO> getAllOperatingUnits(SearchRequestDTO requestDto);
 
     /**
      * <p>

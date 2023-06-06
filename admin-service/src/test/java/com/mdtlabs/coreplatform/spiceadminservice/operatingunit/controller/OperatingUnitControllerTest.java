@@ -1,7 +1,5 @@
 package com.mdtlabs.coreplatform.spiceadminservice.operatingunit.controller;
 
-import java.util.List;
-
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.mockito.Mockito.when;
@@ -66,7 +64,7 @@ class OperatingUnitControllerTest {
         when(operatingUnitService.getOperatingUnitList(requestDTO)).thenReturn(responseListDTO);
 
         //then
-        SuccessResponse<List<OperatingUnitListDTO>> operatingUnitList = operatingUnitController
+        SuccessResponse<OperatingUnitListDTO> operatingUnitList = operatingUnitController
                 .getOperatingUnitList(requestDTO);
         assertNotNull(operatingUnitList);
         assertEquals(HttpStatus.OK, operatingUnitList.getStatusCode());
@@ -86,7 +84,7 @@ class OperatingUnitControllerTest {
         when(operatingUnitService.getAllOperatingUnits(searchRequestDTO)).thenReturn(responseListDTO);
 
         //then
-        SuccessResponse<List<OperatingUnitDTO>> actualOperatingUnits = operatingUnitController
+        SuccessResponse<OperatingUnitDTO> actualOperatingUnits = operatingUnitController
                 .getAllOperatingUnits(searchRequestDTO);
         assertNotNull(actualOperatingUnits);
         assertEquals(HttpStatus.OK, actualOperatingUnits.getStatusCode());

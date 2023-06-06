@@ -1,7 +1,5 @@
 package com.mdtlabs.coreplatform.spiceservice.metadata.controller;
 
-import java.util.List;
-
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -38,8 +36,8 @@ public class CultureController extends GenericController<Culture> {
      * @return List of culture DTO.
      */
     @GetMapping("/list")
-    public SuccessResponse<List<CultureDTO>> getCultures() {
-        return new SuccessResponse(SuccessCode.GET_STATIC_DATA, cultureService.getAllCultures(),
+    public SuccessResponse<CultureDTO> getCultures() {
+        return new SuccessResponse<>(SuccessCode.GET_STATIC_DATA, cultureService.getAllCultures(), null,
             HttpStatus.OK);
     }
 }

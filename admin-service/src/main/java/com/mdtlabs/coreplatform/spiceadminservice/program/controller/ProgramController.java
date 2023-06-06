@@ -1,8 +1,6 @@
 package com.mdtlabs.coreplatform.spiceadminservice.program.controller;
 
-import java.util.ArrayList;
 import java.util.List;
-import java.util.Map;
 import java.util.Objects;
 
 import javax.validation.Valid;
@@ -17,12 +15,12 @@ import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
-import com.mdtlabs.coreplatform.common.Constants;
 import com.mdtlabs.coreplatform.common.annotations.UserTenantValidation;
 import com.mdtlabs.coreplatform.common.model.dto.spice.CommonRequestDTO;
 import com.mdtlabs.coreplatform.common.model.dto.spice.ProgramListDTO;
 import com.mdtlabs.coreplatform.common.model.dto.spice.ProgramRequestDTO;
 import com.mdtlabs.coreplatform.common.model.dto.spice.RequestDTO;
+import com.mdtlabs.coreplatform.common.model.dto.spice.ResponseListDTO;
 import com.mdtlabs.coreplatform.common.model.entity.Program;
 import com.mdtlabs.coreplatform.spiceadminservice.message.SuccessCode;
 import com.mdtlabs.coreplatform.spiceadminservice.message.SuccessResponse;
@@ -84,13 +82,14 @@ public class ProgramController {
 	 */
 	@UserTenantValidation
 	@PostMapping("/list")
-	public SuccessResponse<List<ProgramListDTO>> getPrograms(@RequestBody RequestDTO request) {
-        Map<String, Object> response = programService.getAllPrograms(request);
-        List<ProgramListDTO> programs = response.containsKey(Constants.DATA)
-            ? (List<ProgramListDTO>) response.get(Constants.DATA) : new ArrayList<>();
-        long totalCount = (response.containsKey(Constants.COUNT) && !Objects.isNull(response.get(Constants.COUNT)))
-            ? Long.parseLong(response.get(Constants.COUNT).toString()) : 0;
-        return new SuccessResponse(SuccessCode.GET_PROGRAM, programs, totalCount, HttpStatus.OK);
+	public SuccessResponse<ProgramListDTO> getPrograms(@RequestBody RequestDTO request) {
+        ResponseListDTO<ProgramListDTO> response = programService.getAllPrograms(request);
+        if (Objects.isNull(response.getTotalCount()) || 0L == response.getTotalCount()) {
+            return new SuccessResponse<>(SuccessCode.GET_PROGRAM, response.getData(), null, HttpStatus.OK);
+        }
+        return new SuccessResponse<>(SuccessCode.GET_PROGRAM, response.getData(), response.getTotalCount(),
+            HttpStatus.OK);
+  
 	}
 
 	/**

@@ -1,12 +1,12 @@
 package com.mdtlabs.coreplatform.spiceadminservice.site.controller;
 
-import java.util.List;
-import java.util.Map;
-
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.mockito.Mockito.when;
+
+import java.util.List;
+import java.util.Map;
 
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.Test;
@@ -96,7 +96,7 @@ class SiteControllerTest {
         when(siteService.getSites(requestDTO)).thenReturn(response);
 
         //then
-        SuccessResponse<List<SiteListDTO>> actualSites = siteController.getSiteList(requestDTO);
+        SuccessResponse<SiteListDTO> actualSites = siteController.getSiteList(requestDTO);
         assertNotNull(actualSites);
         assertEquals(HttpStatus.OK, actualSites.getStatusCode());
     }
@@ -228,7 +228,7 @@ class SiteControllerTest {
         when(siteService.getSiteByCountry(commonRequestDTO)).thenReturn(sites);
 
         //then
-        SuccessResponse<List<Site>> actualSites = siteController.getSiteByCountry(commonRequestDTO);
+        SuccessResponse<Site> actualSites = siteController.getSiteByCountry(commonRequestDTO);
         assertNotNull(actualSites);
         assertEquals(HttpStatus.OK, actualSites.getStatusCode());
     }

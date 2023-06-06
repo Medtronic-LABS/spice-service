@@ -1,13 +1,14 @@
 package com.mdtlabs.coreplatform.spiceadminservice.data.service;
 
 import java.util.List;
-import java.util.Map;
 
 import javax.validation.Valid;
 
 import com.mdtlabs.coreplatform.common.model.dto.spice.CommonRequestDTO;
+import com.mdtlabs.coreplatform.common.model.dto.spice.CountryListDTO;
 import com.mdtlabs.coreplatform.common.model.dto.spice.CountryOrganizationDTO;
 import com.mdtlabs.coreplatform.common.model.dto.spice.RequestDTO;
+import com.mdtlabs.coreplatform.common.model.dto.spice.ResponseListDTO;
 import com.mdtlabs.coreplatform.common.model.entity.Country;
 import com.mdtlabs.coreplatform.common.model.entity.County;
 import com.mdtlabs.coreplatform.common.model.entity.Subcounty;
@@ -164,15 +165,15 @@ public interface DataService {
 	 */
 	List<Subcounty> getAllSubCountyByCountryId(Long countryId);
 
-	/**
-	 * <p>
-	 * To get country list based on country id.
-	 * </p>
-	 *
-	 * @param requestDto - request dto
-	 * @return Map of Country
-	 */
-	Map<String, Object> getCountryList(RequestDTO requestDto);
+    /**
+     * <p>
+     * To get country list based on country id.
+     * </p>
+     *
+     * @param requestDto - request dto
+     * @return Map of Country
+     */
+    ResponseListDTO<CountryListDTO> getCountryList(RequestDTO requestDto);
 
 	/**
 	 * <p>

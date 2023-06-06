@@ -14,6 +14,7 @@ import org.springframework.web.bind.annotation.RestController;
 
 import com.mdtlabs.coreplatform.common.annotations.TenantValidation;
 import com.mdtlabs.coreplatform.common.model.dto.spice.CommonRequestDTO;
+import com.mdtlabs.coreplatform.common.model.dto.spice.NutritionLifestyleResponseDTO;
 import com.mdtlabs.coreplatform.common.model.dto.spice.PatientNutritionLifestyleDTO;
 import com.mdtlabs.coreplatform.common.model.dto.spice.PatientNutritionLifestyleRequestDTO;
 import com.mdtlabs.coreplatform.common.model.dto.spice.RequestDTO;
@@ -67,12 +68,9 @@ public class PatientNutritionLifestyleController {
      */
 	@PostMapping("/list")
 	@TenantValidation
-    public SuccessResponse<List<PatientNutritionLifestyle>> getPatientNutritionLifeStyleList(@RequestBody RequestDTO request) {
-        return new SuccessResponse(
-                SuccessCode.PATIENT_NUTRITION_LIFESTYLE_LIST,
-                patientNutritionLifestyleService.getPatientNutritionLifeStyleList(request),
-                HttpStatus.OK
-        );
+    public SuccessResponse<NutritionLifestyleResponseDTO> getPatientNutritionLifeStyleList(@RequestBody RequestDTO request) {
+        return new SuccessResponse<>(SuccessCode.PATIENT_NUTRITION_LIFESTYLE_LIST,
+                patientNutritionLifestyleService.getPatientNutritionLifeStyleList(request), null, HttpStatus.OK);
     }
 
 

@@ -98,7 +98,7 @@ class StaticDataControllerTest {
         when(staticDataService.checkAppVersion(appVersion)).thenReturn(false);
 
         //then
-        SuccessResponse<Boolean> actualResponse = staticDataController.checkAppVersion(appVersion);
+        SuccessResponse<Object> actualResponse = staticDataController.checkAppVersion(appVersion);
         Assertions.assertNotNull(actualResponse);
         Assertions.assertEquals(HttpStatus.OK, actualResponse.getStatusCode());
     }
@@ -113,7 +113,7 @@ class StaticDataControllerTest {
         when(staticDataService.checkAppVersion(appVersion)).thenReturn(true);
 
         //then
-        SuccessResponse<Boolean> actualResponse = staticDataController.checkAppVersion(appVersion);
+        SuccessResponse<Object> actualResponse = staticDataController.checkAppVersion(appVersion);
         Assertions.assertNotNull(actualResponse);
         Assertions.assertEquals(HttpStatus.OK, actualResponse.getStatusCode());
     }

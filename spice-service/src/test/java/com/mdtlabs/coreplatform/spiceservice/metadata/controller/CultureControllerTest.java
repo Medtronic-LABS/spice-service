@@ -30,7 +30,7 @@ class CultureControllerTest {
     @DisplayName("GetCulture Test")
     void getCulture() {
         //given
-        SuccessResponse<List<CultureDTO>> response;
+        SuccessResponse<CultureDTO> response;
         CultureDTO cultureDTO = TestDataProvider.getCultureDTO();
         List<CultureDTO> cultureDTOList = List.of(cultureDTO);
         //when

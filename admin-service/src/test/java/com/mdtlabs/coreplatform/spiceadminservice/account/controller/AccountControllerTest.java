@@ -183,9 +183,9 @@ public class AccountControllerTest {
         when(accountService.getAccountList(requestDTO)).thenReturn(responseListDTO);
 
         //then
-        SuccessResponse<List<AccountDTO>> actualAccounts = accountController.getDeactivatedAccounts(searchRequestDTO);
-        SuccessResponse<List<AccountDTO>> actualAccountDTOs = accountController.getAccounts(searchRequestDTO);
-        SuccessResponse<List<AccountListDTO>> actualAccountsList = accountController.getAccountList(requestDTO);
+        SuccessResponse<AccountDTO> actualAccounts = accountController.getDeactivatedAccounts(searchRequestDTO);
+        SuccessResponse<AccountDTO> actualAccountDTOs = accountController.getAccounts(searchRequestDTO);
+        SuccessResponse<AccountListDTO> actualAccountsList = accountController.getAccountList(requestDTO);
         assertNotNull(actualAccountDTOs);
         assertNotNull(actualAccounts);
         assertNotNull(actualAccountsList);
@@ -223,7 +223,7 @@ public class AccountControllerTest {
         when(accountService.getAccountList(requestDTO)).thenReturn(responseListDTO);
 
         //then
-        SuccessResponse<List<AccountListDTO>> successResponse = accountController.getAccountList(requestDTO);
+        SuccessResponse<AccountListDTO> successResponse = accountController.getAccountList(requestDTO);
         assertNotNull(successResponse);
         assertEquals(httpCode, successResponse.getStatusCodeValue());
     }
@@ -245,9 +245,9 @@ public class AccountControllerTest {
         when(accountService.getDeactivatedAccounts(searchRequestDTO)).thenReturn(responseListDTO);
 
         //then
-        SuccessResponse<List<AccountListDTO>> accountList = accountController.getAccountList(requestDTO);
-        SuccessResponse<List<AccountDTO>> accounts = accountController.getAccounts(searchRequestDTO);
-        SuccessResponse<List<AccountDTO>> deactivatedAccounts = accountController.getDeactivatedAccounts(searchRequestDTO);
+        SuccessResponse<AccountListDTO> accountList = accountController.getAccountList(requestDTO);
+        SuccessResponse<AccountDTO> accounts = accountController.getAccounts(searchRequestDTO);
+        SuccessResponse<AccountDTO> deactivatedAccounts = accountController.getDeactivatedAccounts(searchRequestDTO);
 
         assertNotNull(deactivatedAccounts);
         assertEquals(HttpStatus.OK, deactivatedAccounts.getStatusCode());
@@ -270,7 +270,7 @@ public class AccountControllerTest {
         when(accountService.getAccounts(searchRequestDTO)).thenReturn(responseListDTO);
 
         //then
-        SuccessResponse<List<AccountDTO>> successResponse = accountController.getAccounts(searchRequestDTO);
+        SuccessResponse<AccountDTO> successResponse = accountController.getAccounts(searchRequestDTO);
         assertNotNull(successResponse);
         assertEquals(httpCode, successResponse.getStatusCodeValue());
     }

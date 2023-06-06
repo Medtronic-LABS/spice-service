@@ -1,6 +1,5 @@
 package com.mdtlabs.coreplatform.spiceadminservice.operatingunit.controller;
 
-import java.util.List;
 import java.util.Objects;
 
 import javax.validation.Valid;
@@ -60,14 +59,14 @@ public class OperatingUnitController {
 	 */
     @UserTenantValidation
 	@PostMapping("/list")
-	public SuccessResponse<List<OperatingUnitListDTO>> getOperatingUnitList(
+	public SuccessResponse<OperatingUnitListDTO> getOperatingUnitList(
 		@RequestBody RequestDTO requestDto) {
 	    Logger.logInfo("In Operating unit controller, getting operating unit list");
-	    ResponseListDTO response = operatingUnitService.getOperatingUnitList(requestDto);
+	    ResponseListDTO<OperatingUnitListDTO> response = operatingUnitService.getOperatingUnitList(requestDto);
         if (Objects.isNull(response.getTotalCount()) || 0L == response.getTotalCount()) {
-            return new SuccessResponse(SuccessCode.GOT_OU, response.getData(), HttpStatus.OK);
+            return new SuccessResponse<>(SuccessCode.GOT_OU, response.getData(), null, HttpStatus.OK);
 		}
-        return new SuccessResponse(SuccessCode.GOT_OU, response.getData(), response.getTotalCount(), HttpStatus.OK);
+        return new SuccessResponse<>(SuccessCode.GOT_OU, response.getData(), response.getTotalCount(), HttpStatus.OK);
 	}
 
     /**
@@ -80,13 +79,13 @@ public class OperatingUnitController {
      */
     @UserTenantValidation
     @PostMapping("/all")
-    public SuccessResponse<List<OperatingUnitDTO>> getAllOperatingUnits(@RequestBody SearchRequestDTO requestDto) {
+    public SuccessResponse<OperatingUnitDTO> getAllOperatingUnits(@RequestBody SearchRequestDTO requestDto) {
         Logger.logInfo("In Operating unit controller, getting operating unit list");
-        ResponseListDTO response = operatingUnitService.getAllOperatingUnits(requestDto);
+        ResponseListDTO<OperatingUnitDTO> response = operatingUnitService.getAllOperatingUnits(requestDto);
         if (Objects.isNull(response.getTotalCount()) || 0L == response.getTotalCount()) {
-            return new SuccessResponse(SuccessCode.GOT_OU, response.getData(), HttpStatus.OK);
+            return new SuccessResponse<>(SuccessCode.GOT_OU, response.getData(), null, HttpStatus.OK);
         }
-        return new SuccessResponse(SuccessCode.GOT_OU, response.getData(), response.getTotalCount(), HttpStatus.OK);
+        return new SuccessResponse<>(SuccessCode.GOT_OU, response.getData(), response.getTotalCount(), HttpStatus.OK);
     }
 
     /**

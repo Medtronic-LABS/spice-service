@@ -8,6 +8,7 @@ import com.mdtlabs.coreplatform.common.model.dto.spice.CommonRequestDTO;
 import com.mdtlabs.coreplatform.common.model.dto.spice.RequestDTO;
 import com.mdtlabs.coreplatform.common.model.dto.spice.ResponseListDTO;
 import com.mdtlabs.coreplatform.common.model.dto.spice.SiteDetailsDTO;
+import com.mdtlabs.coreplatform.common.model.dto.spice.SiteListDTO;
 import com.mdtlabs.coreplatform.common.model.dto.spice.SiteUserDTO;
 import com.mdtlabs.coreplatform.common.model.entity.Site;
 import com.mdtlabs.coreplatform.common.model.entity.User;
@@ -40,7 +41,7 @@ public interface SiteService {
      * @param requestDto - request data containing searchTerm, etc.,
      * @return Map - map of site entities and site count.
      */
-    public ResponseListDTO getSites(RequestDTO requestDto);
+    public ResponseListDTO<SiteListDTO> getSites(RequestDTO requestDto);
 
     /**
      * <p>

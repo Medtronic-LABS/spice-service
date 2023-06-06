@@ -89,7 +89,7 @@ public class StaticDataController {
 
 	@GetMapping("/health-check")
 	public SuccessResponse<Boolean> healthCheck() {
-		return new SuccessResponse(SuccessCode.HEALTH_CHEACK, 
+		return new SuccessResponse<>(SuccessCode.HEALTH_CHEACK, 
 				Boolean.TRUE, HttpStatus.OK);
 	}
 
@@ -102,12 +102,12 @@ public class StaticDataController {
      * @return User - response of the updated user
      */
     @PostMapping("/app-version")
-    public SuccessResponse<Boolean> checkAppVersion(@RequestHeader("App-Version") String appVersionReq) {
+    public SuccessResponse<Object> checkAppVersion(@RequestHeader("App-Version") String appVersionReq) {
         boolean response = staticDataService.checkAppVersion(appVersionReq);
         if (response) {
-            return new SuccessResponse(SuccessCode.APP_VERSION_UPTODATE, response, HttpStatus.OK);
+            return new SuccessResponse<>(SuccessCode.APP_VERSION_UPTODATE, response, HttpStatus.OK);
         }
-        return new SuccessResponse(SuccessCode.UPDATE_APP_VERSION, response
+        return new SuccessResponse<>(SuccessCode.UPDATE_APP_VERSION, response
                 , HttpStatus.OK, appVersion);
     }
 

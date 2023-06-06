@@ -77,7 +77,7 @@ class LabTestResultRangesControllerTest {
                 .thenReturn(labTestResultRanges);
 
         //then
-        SuccessResponse<List<LabTestResultRange>> actualLabTestResultRange = labTestResultRangesController
+        SuccessResponse<LabTestResultRange> actualLabTestResultRange = labTestResultRangesController
                 .updateLabTestResultRanges(labTestResultRangeRequestDTO);
         assertNotNull(actualLabTestResultRange);
         assertEquals(HttpStatus.OK, actualLabTestResultRange.getStatusCode());
@@ -113,7 +113,7 @@ class LabTestResultRangesControllerTest {
         }.getType())).thenReturn(labTestResultRangeRequestDTOs);
 
         //then
-        SuccessResponse<List<LabTestResultRangeDTO>> actualResponse = labTestResultRangesController
+        SuccessResponse<LabTestResultRangeDTO> actualResponse = labTestResultRangesController
                 .getLabTestResultRanges(id);
         assertNotNull(actualResponse);
         assertEquals(HttpStatus.OK, actualResponse.getStatusCode());

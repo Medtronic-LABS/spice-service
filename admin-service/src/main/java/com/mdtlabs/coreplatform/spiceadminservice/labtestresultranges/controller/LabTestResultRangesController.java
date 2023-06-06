@@ -1,5 +1,6 @@
 package com.mdtlabs.coreplatform.spiceadminservice.labtestresultranges.controller;
 
+import java.util.ArrayList;
 import java.util.List;
 
 import javax.validation.Valid;
@@ -72,10 +73,10 @@ public class LabTestResultRangesController {
      */
     @UserTenantValidation
     @PutMapping("/update")
-    public SuccessResponse<List<LabTestResultRange>> updateLabTestResultRanges(
+    public SuccessResponse<LabTestResultRange> updateLabTestResultRanges(
         @Valid @RequestBody LabTestResultRangeRequestDTO labTestResultRangeRequestDto) {
         labTestResultRangesService.updateLabTestResultRanges(labTestResultRangeRequestDto);
-        return new SuccessResponse(SuccessCode.LAB_TEST_RESULT_RANGE_UPDATE, HttpStatus.OK);
+        return new SuccessResponse<>(SuccessCode.LAB_TEST_RESULT_RANGE_UPDATE, null, null, HttpStatus.OK);
     }
 
     /**
@@ -102,17 +103,17 @@ public class LabTestResultRangesController {
      * @return List of LabTestResultRanges
      */
     @GetMapping("/details/{labTestResultId}")
-    public SuccessResponse<List<LabTestResultRangeDTO>> getLabTestResultRanges(@PathVariable long labTestResultId) {
+    public SuccessResponse<LabTestResultRangeDTO> getLabTestResultRanges(@PathVariable long labTestResultId) {
         List<LabTestResultRange> retrievedLabTestResultRanges = labTestResultRangesService
             .getLabTestResultRange(labTestResultId);
         if (!retrievedLabTestResultRanges.isEmpty()) {
             List<LabTestResultRangeDTO> labTestResultRanges = modelMapper.map(retrievedLabTestResultRanges,
                 new TypeToken<List<LabTestResultRangeDTO>>() {
                 }.getType());
-            return new SuccessResponse(SuccessCode.GET_LAB_TEST_RESULT_RANGE, labTestResultRanges,
-                labTestResultRanges.size(), HttpStatus.OK);
+            return new SuccessResponse<>(SuccessCode.GET_LAB_TEST_RESULT_RANGE, labTestResultRanges,
+               (long) labTestResultRanges.size(), HttpStatus.OK);
         }
-        return new SuccessResponse(SuccessCode.GET_LAB_TEST_RESULT_RANGE, retrievedLabTestResultRanges, Constants.ZERO,
+        return new SuccessResponse<>(SuccessCode.GET_LAB_TEST_RESULT_RANGE, new ArrayList<>(), Constants.LONG_ZERO,
             HttpStatus.OK);
     }
 

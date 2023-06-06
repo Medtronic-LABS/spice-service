@@ -119,9 +119,9 @@ public class SiteController {
      */
     @UserTenantValidation
     @PostMapping("/list")
-    public SuccessResponse<List<SiteListDTO>> getSiteList(@RequestBody RequestDTO requestDto) {
-        ResponseListDTO response = siteService.getSites(requestDto);
-        return new SuccessResponse(SuccessCode.GET_SITE, response.getData(), response.getTotalCount(), HttpStatus.OK);
+    public SuccessResponse<SiteListDTO> getSiteList(@RequestBody RequestDTO requestDto) {
+        ResponseListDTO<SiteListDTO> response = siteService.getSites(requestDto);
+        return new SuccessResponse<>(SuccessCode.GET_SITE, response.getData(), response.getTotalCount(), HttpStatus.OK);
     }
 
     /**
@@ -244,9 +244,11 @@ public class SiteController {
      * @return List of Site Entities
      */	    
     @PostMapping("/country/site-list")
-	public SuccessResponse<List<Site>> getSiteByCountry(@RequestBody CommonRequestDTO requestDto) {
+	public SuccessResponse<Site> getSiteByCountry(@RequestBody CommonRequestDTO requestDto) {
         List<Site> response = siteService.getSiteByCountry(requestDto);
-		return new SuccessResponse(SuccessCode.GET_SITE, response, response.size() , HttpStatus.OK);
+        ResponseListDTO<Site> responseListDto = new ResponseListDTO<>(response, (long) response.size());
+        return new SuccessResponse<>(SuccessCode.GET_SITE, responseListDto.getData(), responseListDto.getTotalCount(),
+                HttpStatus.OK);
 	}
     
     /**

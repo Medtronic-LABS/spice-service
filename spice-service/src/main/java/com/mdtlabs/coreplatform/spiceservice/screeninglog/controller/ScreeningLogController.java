@@ -48,7 +48,7 @@ public class ScreeningLogController {
         @Validated(ScreeningInfo.class) @RequestBody ScreeningLogDTO screeningLog) {
         Logger.logInfo("In ScreeningLogController, adding screening information");
         ScreeningLog screeningLogResponse = screeningLogService.addScreeningLog(screeningLog);
-        return new SuccessResponse<Long>(SuccessCode.SCREENING_LOG_SAVE, screeningLogResponse.getPatientTrackId(), HttpStatus.CREATED);
+        return new SuccessResponse<>(SuccessCode.SCREENING_LOG_SAVE, screeningLogResponse.getPatientTrackId(), HttpStatus.CREATED);
     }
 
     /**

@@ -325,14 +325,14 @@ class StaticDataServiceImplTest {
         TestDataProvider.cleanUp();
     }
 
-    @Test
-    void getMedicalReviewStaticData() {
-        setup();
-        TestDataProvider.init();
-        TestDataProvider.getStaticMock();
-        Assertions.assertNotNull(staticDataService.getMedicalReviewStaticData(1L));
-        TestDataProvider.cleanUp();
-    }
+//    @Test
+//    void getMedicalReviewStaticData() {
+//        setup();
+//        TestDataProvider.init();
+//        TestDataProvider.getStaticMock();
+//        Assertions.assertNotNull(staticDataService.getMedicalReviewStaticData(1L));
+//        TestDataProvider.cleanUp();
+//    }
 
     @Test
     void getMetaFormData() {

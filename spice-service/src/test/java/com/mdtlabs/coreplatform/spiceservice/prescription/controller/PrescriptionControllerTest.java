@@ -1,10 +1,10 @@
 package com.mdtlabs.coreplatform.spiceservice.prescription.controller;
 
+import static org.mockito.Mockito.doNothing;
+import static org.mockito.Mockito.when;
+
 import java.util.List;
 
-import com.fasterxml.jackson.core.JsonProcessingException;
-import com.fasterxml.jackson.databind.JsonMappingException;
-import com.fasterxml.jackson.databind.ObjectMapper;
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
@@ -16,9 +16,9 @@ import org.mockito.junit.jupiter.MockitoSettings;
 import org.mockito.quality.Strictness;
 import org.springframework.http.HttpStatus;
 
-import static org.mockito.Mockito.doNothing;
-import static org.mockito.Mockito.when;
-
+import com.fasterxml.jackson.core.JsonProcessingException;
+import com.fasterxml.jackson.databind.JsonMappingException;
+import com.fasterxml.jackson.databind.ObjectMapper;
 import com.mdtlabs.coreplatform.common.exception.SpiceValidation;
 import com.mdtlabs.coreplatform.common.model.dto.spice.FillPrescriptionRequestDTO;
 import com.mdtlabs.coreplatform.common.model.dto.spice.FillPrescriptionResponseDTO;
@@ -62,12 +62,12 @@ class PrescriptionControllerTest {
     private PrescriptionHistoryResponse historyResponse = TestDataProvider.getPrescriptionHistoryResponse();
     private SearchRequestDTO searchRequestDTO = TestDataProvider.getSearchRequestDto();
     private FillPrescriptionRequestDTO fillPrescriptionRequestDTO = TestDataProvider.getPrescriptionResponseDTO();
-    private SuccessResponse<List<PrescriptionDTO>> listDtoSuccessResponse;
+    private SuccessResponse<PrescriptionDTO> listDtoSuccessResponse;
     private SuccessResponse<String> stringSuccessResponse;
     private SuccessResponse<QualipharmPrescriptionResponseDTO>  qualipharmPrescriptionResponseDTO;
     private SuccessResponse<PrescriptionHistoryResponse> prescriptionHistoryResponse;
-    private SuccessResponse<List<FillPrescriptionResponseDTO>> fillListResponse;
-    private SuccessResponse<List<PrescriptionHistory>> prescriptionHistoryResponseList;
+    private SuccessResponse<FillPrescriptionResponseDTO> fillListResponse;
+    private SuccessResponse<PrescriptionHistory> prescriptionHistoryResponseList;
 
     //@Test
     @DisplayName("AddPrescription Test")
@@ -144,7 +144,7 @@ class PrescriptionControllerTest {
         //when
         when(prescriptionService.getFillPrescriptions(new SearchRequestDTO())).thenReturn(list);
         Assertions.assertNotNull(prescriptionService.getFillPrescriptions(new SearchRequestDTO()));
-        SuccessResponse<List<FillPrescriptionResponseDTO>> fillListSuccess = prescriptionController
+        SuccessResponse<FillPrescriptionResponseDTO> fillListSuccess = prescriptionController
                 .listFillPrescription(new SearchRequestDTO());
         Assertions.assertEquals(HttpStatus.OK, fillListSuccess.getStatusCode());
         Assertions.assertEquals(0,
@@ -196,7 +196,7 @@ class PrescriptionControllerTest {
     void setFillPrescriptionHistoryEmpty() {
         List<PrescriptionHistory> prescriptionHistoryList = List.of();
         when(prescriptionService.getRefillPrescriptionHistory(new SearchRequestDTO())).thenReturn(prescriptionHistoryList);
-        SuccessResponse<List<PrescriptionHistory>> listSuccessResponse = prescriptionController
+        SuccessResponse<PrescriptionHistory> listSuccessResponse = prescriptionController
                 .getReFillPrescriptionHistory(new SearchRequestDTO());
         Assertions.assertTrue(prescriptionService.getRefillPrescriptionHistory(new SearchRequestDTO()).isEmpty());
         Assertions.assertEquals(HttpStatus.OK ,listSuccessResponse.getStatusCode());

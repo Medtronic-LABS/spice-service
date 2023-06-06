@@ -1,9 +1,7 @@
 package com.mdtlabs.coreplatform.spiceadminservice.data.controller;
 
 import java.util.ArrayList;
-import java.util.Arrays;
 import java.util.List;
-import java.util.Map;
 import java.util.Objects;
 
 import javax.validation.Valid;
@@ -33,6 +31,7 @@ import com.mdtlabs.coreplatform.common.model.dto.spice.CountryListDTO;
 import com.mdtlabs.coreplatform.common.model.dto.spice.CountryOrganizationDTO;
 import com.mdtlabs.coreplatform.common.model.dto.spice.CountyDTO;
 import com.mdtlabs.coreplatform.common.model.dto.spice.RequestDTO;
+import com.mdtlabs.coreplatform.common.model.dto.spice.ResponseListDTO;
 import com.mdtlabs.coreplatform.common.model.dto.spice.SubCountyDTO;
 import com.mdtlabs.coreplatform.common.model.dto.spice.UserDetailsDTO;
 import com.mdtlabs.coreplatform.common.model.entity.Country;
@@ -61,8 +60,6 @@ public class DataController {
 
     private ModelMapper modelMapper = new ModelMapper();
 
-    private static final List<String> noDataList = Arrays.asList(Constants.NO_DATA_FOUND);
-
     /**
      * <p>
      * Gets all countries by request dto.
@@ -72,16 +69,16 @@ public class DataController {
      * @return List - list of country dto
      */
     @GetMapping("/country-list")
-    public SuccessResponse<List<CountryDTO>> getAllCountries(@RequestBody RequestDTO requestDto) {
+    public SuccessResponse<CountryDTO> getAllCountries(@RequestBody RequestDTO requestDto) {
         Logger.logInfo("Getting All Country Details");
         List<Country> countries = dataService.getAllCountries(requestDto);
         if (!countries.isEmpty()) {
             List<CountryDTO> countryDtos = modelMapper.map(countries, new TypeToken<List<CountryDTO>>() {
             }.getType());
-            return new SuccessResponse(SuccessCode.GET_COUNTRIES, countryDtos, countryDtos.size(),
+            return new SuccessResponse<>(SuccessCode.GET_COUNTRIES, countryDtos, (long) countryDtos.size(),
                     HttpStatus.OK);
         }
-        return new SuccessResponse(SuccessCode.GET_COUNTRIES, noDataList, Constants.ZERO, HttpStatus.OK);
+        return new SuccessResponse<>(SuccessCode.GET_COUNTRIES, null, Constants.LONG_ZERO, HttpStatus.OK);
     }
 
     /**
@@ -226,14 +223,14 @@ public class DataController {
      * @return List of SubCounty entities.
      */
     @GetMapping("/subcounty-list/{countryid}/{countyid}")
-    public SuccessResponse<List<Subcounty>> getAllSubCounty(@PathVariable(value = "countryid") long countryId,
+    public SuccessResponse<Subcounty> getAllSubCounty(@PathVariable(value = "countryid") long countryId,
             @PathVariable(value = "countyid") long countyId) {
         Logger.logInfo("Getting a SubCountry based on CountryId and countyId");
         List<Subcounty> subCounties = dataService.getAllSubCounty(countryId, countyId);
         if (subCounties.isEmpty()) {
-            return new SuccessResponse(SuccessCode.GET_SUBCOUNTIES, noDataList, Constants.ZERO, HttpStatus.OK);
+            return new SuccessResponse<>(SuccessCode.GET_SUBCOUNTIES, null, Constants.LONG_ZERO, HttpStatus.OK);
         }
-        return new SuccessResponse(SuccessCode.GET_SUBCOUNTIES, subCounties, subCounties.size(),
+        return new SuccessResponse<>(SuccessCode.GET_SUBCOUNTIES, subCounties, (long) subCounties.size(),
                 HttpStatus.OK);
     }
 
@@ -246,16 +243,14 @@ public class DataController {
      * @return List of countryListDTO
      */
     @PostMapping("/country/list")
-    public SuccessResponse<List<CountryListDTO>> getCountryList(@RequestBody RequestDTO requestDto) {
-        Map<String, Object> response = dataService.getCountryList(requestDto);
-        Integer totalCount = (Objects.isNull(response.get(Constants.COUNT))) ? Constants.ZERO
-            : Integer.parseInt(response.get(Constants.COUNT).toString());
-        if (Constants.ZERO == totalCount) {
-            return new SuccessResponse(SuccessCode.GET_COUNTRY, (List<CountryListDTO>)response.get(Constants.DATA),
-                    HttpStatus.OK);
+    public SuccessResponse<CountryListDTO> getCountryList(@RequestBody RequestDTO requestDto) {
+        ResponseListDTO<CountryListDTO> response = dataService.getCountryList(requestDto);
+        if ((Objects.isNull(response.getTotalCount()) || 0L == response.getTotalCount())) {
+            return new SuccessResponse<>(SuccessCode.GET_COUNTRY, response.getData(), null,
+                HttpStatus.OK);
         }
-        return new SuccessResponse(SuccessCode.GET_COUNTRY, (List<CountryListDTO>)response.get(Constants.DATA),
-                totalCount, HttpStatus.OK);
+        return new SuccessResponse<>(SuccessCode.GET_COUNTRY, response.getData(),
+            response.getTotalCount(), HttpStatus.OK);
     }
 
     /**
@@ -353,10 +348,10 @@ public class DataController {
      */
     @UserTenantValidation
     @GetMapping("/countries")
-    public SuccessResponse<List<Country>> getCountries(@RequestParam Boolean isActive) {
+    public SuccessResponse<Country> getCountries(@RequestParam Boolean isActive) {
         Logger.logInfo("Getting All Country Details");
         List<Country> countries = dataService.getAllCountries(isActive);
-        return new SuccessResponse(SuccessCode.GET_COUNTRIES, countries, Constants.ZERO, HttpStatus.OK);
+        return new SuccessResponse<>(SuccessCode.GET_COUNTRIES, countries, Constants.LONG_ZERO, HttpStatus.OK);
     }
 
     /**
@@ -382,18 +377,17 @@ public class DataController {
 	 * @return List - List of sub county entities.
 	 */
 	@GetMapping("/subcounty-by-county-id/{id}")
-    public SuccessResponse<List<Subcounty>> getAllSubCountyByCountyId(@PathVariable(FieldConstants.ID) long countyId) {
+    public SuccessResponse<Subcounty> getAllSubCountyByCountyId(@PathVariable(FieldConstants.ID) long countyId) {
 		List<Subcounty> subCounties =  dataService.getAllSubCountyByCountyId(countyId);
         if (Objects.isNull(subCounties)) {
             subCounties = new ArrayList<>();
         }
-        return new SuccessResponse(SuccessCode.GET_COUNTRY, subCounties,
-                subCounties.size(), HttpStatus.OK);
+        return new SuccessResponse<>(SuccessCode.GET_COUNTRY, subCounties, (long) subCounties.size(), HttpStatus.OK);
     }
 
     @GetMapping("/health-check")
 	public SuccessResponse<Boolean> healthCheck() {
-		return new SuccessResponse(SuccessCode.HEALTH_CHEACK, 
+		return new SuccessResponse<>(SuccessCode.HEALTH_CHEACK, 
 				Boolean.TRUE, HttpStatus.OK);
 	}
 }

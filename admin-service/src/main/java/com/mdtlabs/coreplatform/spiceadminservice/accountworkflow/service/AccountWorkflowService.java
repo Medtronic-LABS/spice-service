@@ -35,7 +35,7 @@ public interface AccountWorkflowService {
 	 * @param searchRequestDto {@link SearchRequestDTO} Search request dto
 	 * @return {@link Map} List of AccountWorkflow entity
 	 */
-	public ResponseListDTO getAccountWorkflows(SearchRequestDTO searchRequestDto);
+	public ResponseListDTO<AccountWorkflow> getAccountWorkflows(SearchRequestDTO searchRequestDto);
 
 	/**
 	 * <p>

@@ -28,6 +28,7 @@ import com.mdtlabs.coreplatform.common.model.dto.spice.CountryListDTO;
 import com.mdtlabs.coreplatform.common.model.dto.spice.CountryOrganizationDTO;
 import com.mdtlabs.coreplatform.common.model.dto.spice.OrganizationDTO;
 import com.mdtlabs.coreplatform.common.model.dto.spice.RequestDTO;
+import com.mdtlabs.coreplatform.common.model.dto.spice.ResponseListDTO;
 import com.mdtlabs.coreplatform.common.model.dto.spice.UserDetailsDTO;
 import com.mdtlabs.coreplatform.common.model.entity.BaseEntity;
 import com.mdtlabs.coreplatform.common.model.entity.Country;
@@ -273,25 +274,23 @@ public class DataServiceImpl implements DataService {
     /**
      * {@inheritDoc}
      */
-    public Map<String, Object> getCountryList(RequestDTO requestDto) {
+    public ResponseListDTO<CountryListDTO> getCountryList(RequestDTO requestDto) {
         String searchTerm = requestDto.getSearchTerm();
-        int totalCount = Constants.ZERO;
+        Long totalCount = Constants.LONG_ZERO;
         List<CountryListDTO> countryListDtos = new ArrayList<>();
         if (!CommonUtil.isValidSearchData(searchTerm, Constants.SEARCH_TERM)) {
-            return Map.of(Constants.COUNT, totalCount, Constants.DATA, countryListDtos);
+            return new ResponseListDTO<>(countryListDtos, totalCount);
         }
-        if (Constants.ZERO == requestDto.getSkip()) {
-            totalCount = countryRepository.countByIsDeletedFalse();
-        }
+
         Pageable pageable = Pagination.setPagination(requestDto.getSkip(), requestDto.getLimit(), Constants.CREATED_AT,
             Constants.BOOLEAN_FALSE);
-        List<Country> countries = countryRepository.searchCountries(searchTerm, pageable).stream()
-            .toList();
+        Page<Country> countries = countryRepository.searchCountries(searchTerm, pageable);
+        
         if (Constants.ZERO == requestDto.getSkip()) {
-            totalCount = countryRepository.getCountryCountByName(searchTerm);
+            totalCount = countries.getTotalElements();
         }
-        constructCountryListResponse(countries, countryListDtos);
-        return Map.of(Constants.COUNT, totalCount, Constants.DATA, countryListDtos);
+        constructCountryListResponse(countries.stream().toList(), countryListDtos);
+        return new ResponseListDTO<>(countryListDtos, totalCount);
     }
 
     /**

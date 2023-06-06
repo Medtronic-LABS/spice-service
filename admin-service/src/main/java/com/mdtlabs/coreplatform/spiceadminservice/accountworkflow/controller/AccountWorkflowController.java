@@ -17,9 +17,9 @@ import org.springframework.web.bind.annotation.RestController;
 
 import com.mdtlabs.coreplatform.common.Constants;
 import com.mdtlabs.coreplatform.common.annotations.UserTenantValidation;
+import com.mdtlabs.coreplatform.common.model.dto.spice.AccountDetailsWorkflowDTO;
 import com.mdtlabs.coreplatform.common.model.dto.spice.CommonRequestDTO;
 import com.mdtlabs.coreplatform.common.model.dto.spice.ResponseListDTO;
-import com.mdtlabs.coreplatform.common.model.dto.spice.AccountDetailsWorkflowDTO;
 import com.mdtlabs.coreplatform.common.model.dto.spice.SearchRequestDTO;
 import com.mdtlabs.coreplatform.common.model.entity.spice.AccountWorkflow;
 import com.mdtlabs.coreplatform.spiceadminservice.accountworkflow.service.AccountWorkflowService;
@@ -69,8 +69,9 @@ public class AccountWorkflowController {
     @UserTenantValidation
     @PostMapping("/list")
     public SuccessResponse<AccountWorkflow> getAccountWorkflows(@RequestBody SearchRequestDTO searchRequestDto) {
-        ResponseListDTO accountWorkFlowDetails = accountWorkflowService.getAccountWorkflows(searchRequestDto);
-        return new SuccessResponse(SuccessCode.GET_ACCOUNT_WORKFLOW, accountWorkFlowDetails.getData(), 
+        ResponseListDTO<AccountWorkflow> accountWorkFlowDetails = accountWorkflowService
+            .getAccountWorkflows(searchRequestDto);
+        return new SuccessResponse<>(SuccessCode.GET_ACCOUNT_WORKFLOW, accountWorkFlowDetails.getData(), 
             accountWorkFlowDetails.getTotalCount(), HttpStatus.OK);
     }
 
