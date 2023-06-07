@@ -1216,6 +1216,10 @@ public class TestDataProvider {
         patientDiagnosis.setHtnPatientType(Constants.DIABETES_MELLITUS_TYPE_1);
         patientDiagnosis.setDiabetesYearOfDiagnosis(2020);
         patientDiagnosis.setDiabetesDiagnosis(Constants.DIABETES);
+        patientDiagnosis.setIsMentalHealthDiagnosis(Constants.BOOLEAN_TRUE);
+        patientDiagnosis.setMentalHealthYearOfDiagnosis(2021);
+        patientDiagnosis.setMentalHealthDisorderType(TestConstants.MENTAL_HEALTH_DISORDER_TYPE);
+        patientDiagnosis.setMentalHealthCondition(TestConstants.MENTAL_HEALTH_CONDITION);
         return patientDiagnosis;
     }
 

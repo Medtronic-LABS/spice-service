@@ -23,4 +23,6 @@ public class TestConstants {
     public static final String DOSAGE_FREQUENCY_NAME = "OD";
     public static final String MFL_CODE = "MA12";
     public static final String TYPE = "testUnit";
+    public static final String MENTAL_HEALTH_DISORDER_TYPE = "Known Patient";
+    public static final String MENTAL_HEALTH_CONDITION = "Doing well";
 }
