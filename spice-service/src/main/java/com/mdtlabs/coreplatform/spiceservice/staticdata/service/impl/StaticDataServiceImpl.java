@@ -558,12 +558,12 @@ public class StaticDataServiceImpl implements StaticDataService {
         Map<String, Map<String, Object>> frequencyCultureMap = new HashMap<>();
 
         frequencyTypes.forEach(
-                frequency ->
-                        frequencyCultureMap.put(frequency.getType(), 
-                        Map.of(
-                            Constants.CULTURE_VALUE, frequency.getCultureValue(), 
-                            Constants.DISPLAY_ORDER, frequency.getDisplayOrder())
-                        )
+                frequency -> {
+                        Map<String, Object> freqMap = new HashMap<>();
+                        freqMap.put(Constants.CULTURE_VALUE, frequency.getCultureValue());
+                        freqMap.put(Constants.DISPLAY_ORDER, frequency.getDisplayOrder());
+                        frequencyCultureMap.put(frequency.getType(), freqMap);
+                }
         );
         List<Map<String, Object>> forms = new ArrayList<>();
         Constants.FREQUENCIES.values().stream().forEach(frequency -> {

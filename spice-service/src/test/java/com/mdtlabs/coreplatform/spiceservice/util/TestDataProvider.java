@@ -1710,4 +1710,22 @@ public class TestDataProvider {
         pregnancyAncDTO.setPregnancySymptoms(List.of(getPregnancySymptomsDTO()));
         return pregnancyAncDTO;
     }
+
+    public static FrequencyType getFrequencyType(String type) {
+        FrequencyType frequencyType = new FrequencyType();
+        frequencyType.setCultureValue(Constants.CULTURE_VALUE);
+        frequencyType.setDisplayOrder(Constants.ONE);
+        frequencyType.setType(type);
+        return frequencyType;
+    }
+
+    public static List<FrequencyType> getFrequencyTypeList() {
+        List<FrequencyType> frequencyTypeList = List.of(
+            getFrequencyType(Constants.FREQUENCY_MEDICAL_REVIEW),
+            getFrequencyType(Constants.FREQUENCY_BG_CHECK),
+            getFrequencyType(Constants.FREQUENCY_BP_CHECK),
+            getFrequencyType(Constants.FREQUENCY_HBA1C_CHECK)
+        );
+        return frequencyTypeList;
+    }
 }

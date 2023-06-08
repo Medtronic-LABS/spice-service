@@ -19,6 +19,7 @@ import com.mdtlabs.coreplatform.common.model.entity.spice.DosageForm;
 import com.mdtlabs.coreplatform.common.model.entity.spice.DosageFrequency;
 import com.mdtlabs.coreplatform.common.model.entity.spice.FormMetaUi;
 import com.mdtlabs.coreplatform.common.model.entity.spice.Frequency;
+import com.mdtlabs.coreplatform.common.model.entity.spice.FrequencyType;
 import com.mdtlabs.coreplatform.common.model.entity.spice.Lifestyle;
 import com.mdtlabs.coreplatform.common.model.entity.spice.MedicalCompliance;
 import com.mdtlabs.coreplatform.common.model.entity.spice.ModelQuestions;
@@ -32,6 +33,7 @@ import com.mdtlabs.coreplatform.common.model.entity.spice.Symptom;
 import com.mdtlabs.coreplatform.common.model.entity.spice.Unit;
 import com.mdtlabs.coreplatform.spiceservice.AdminApiInterface;
 import com.mdtlabs.coreplatform.spiceservice.frequency.service.FrequencyService;
+import com.mdtlabs.coreplatform.spiceservice.frequencytype.service.FrequencyTypeService;
 import com.mdtlabs.coreplatform.spiceservice.metadata.repository.UnitRepository;
 import com.mdtlabs.coreplatform.spiceservice.metadata.service.ComorbidityService;
 import com.mdtlabs.coreplatform.spiceservice.metadata.service.ComplaintsService;
@@ -154,6 +156,9 @@ class StaticDataServiceImplTest {
     @Mock
     private FormMetaService formMetaService;
 
+    @Mock
+    private FrequencyTypeService frequencyTypeService;
+
 
     @BeforeEach
     void init() throws NoSuchFieldException, IllegalAccessException {
@@ -165,6 +170,7 @@ class StaticDataServiceImplTest {
         Culture culture = TestDataProvider.getCulture();
         Site site = TestDataProvider.getSite();
         site.setAccountId(1L);
+        List<FrequencyType> freTypeList = TestDataProvider.getFrequencyTypeList();
         List<Site> sites = List.of(site);
         sites.get(0).setTenantId(1L);
         Account account = TestDataProvider.getAccount();
@@ -306,6 +312,7 @@ class StaticDataServiceImplTest {
         when(physicalExaminationService.getPhysicalExamination()).thenReturn(physicalExaminations);
         when(frequencyService.getFrequencies()).thenReturn(frequencies);
         when(lifestyleService.getLifestyles()).thenReturn(lifestyles);
+        when(frequencyTypeService.getFrequencyTypesByCultureId(1L)).thenReturn(freTypeList);
     }
 
     @Test
