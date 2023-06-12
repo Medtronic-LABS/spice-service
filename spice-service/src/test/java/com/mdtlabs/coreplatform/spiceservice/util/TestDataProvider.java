@@ -17,6 +17,7 @@ import com.mdtlabs.coreplatform.common.model.dto.spice.CommonRequestDTO;
 import com.mdtlabs.coreplatform.common.model.dto.spice.ComplianceDTO;
 import com.mdtlabs.coreplatform.common.model.dto.spice.ConfirmDiagnosisDTO;
 import com.mdtlabs.coreplatform.common.model.dto.spice.ContinuousMedicalReviewDTO;
+import com.mdtlabs.coreplatform.common.model.dto.spice.CounselorAssessmentDTO;
 import com.mdtlabs.coreplatform.common.model.dto.spice.CultureDTO;
 import com.mdtlabs.coreplatform.common.model.dto.spice.CurrentMedicationDTO;
 import com.mdtlabs.coreplatform.common.model.dto.spice.CurrentMedicationDetailsDTO;
@@ -56,6 +57,8 @@ import com.mdtlabs.coreplatform.common.model.dto.spice.PatientLabTestResultReque
 import com.mdtlabs.coreplatform.common.model.dto.spice.PatientLabTestResultResponseDTO;
 import com.mdtlabs.coreplatform.common.model.dto.spice.PatientNutritionLifestyleDTO;
 import com.mdtlabs.coreplatform.common.model.dto.spice.PatientNutritionLifestyleRequestDTO;
+import com.mdtlabs.coreplatform.common.model.dto.spice.PatientPsychologyRequestDTO;
+import com.mdtlabs.coreplatform.common.model.dto.spice.PatientPsychologyResponseDTO;
 import com.mdtlabs.coreplatform.common.model.dto.spice.PatientRequestDTO;
 import com.mdtlabs.coreplatform.common.model.dto.spice.PatientSortDTO;
 import com.mdtlabs.coreplatform.common.model.dto.spice.PatientTrackerDTO;
@@ -134,6 +137,7 @@ import com.mdtlabs.coreplatform.common.model.entity.spice.PatientMedicalComplian
 import com.mdtlabs.coreplatform.common.model.entity.spice.PatientMedicalReview;
 import com.mdtlabs.coreplatform.common.model.entity.spice.PatientNutritionLifestyle;
 import com.mdtlabs.coreplatform.common.model.entity.spice.PatientPregnancyDetails;
+import com.mdtlabs.coreplatform.common.model.entity.spice.PatientPsychology;
 import com.mdtlabs.coreplatform.common.model.entity.spice.PatientSymptom;
 import com.mdtlabs.coreplatform.common.model.entity.spice.PatientTracker;
 import com.mdtlabs.coreplatform.common.model.entity.spice.PatientTransfer;
@@ -1740,5 +1744,42 @@ public class TestDataProvider {
         frequencyType.setCultureValue(cultureValue);
         frequencyType.setCultureId(1L);
         return frequencyType;
+    }
+    
+    public static PatientPsychologyRequestDTO getPatientPsychologyRequestDto() {
+    	PatientPsychologyRequestDTO requestDTO = new PatientPsychologyRequestDTO();
+        requestDTO.setPatientTrackId(1l);
+        requestDTO.setPatientVisitId(1l);
+        requestDTO.setTenantId(4l);
+        requestDTO.setCounselorAssessment(Constants.ASSESSMENT);
+        requestDTO.setClinicianNotes(List.of("Diabetes Education"));
+        requestDTO.setCounselorAssessments(List.of(getCounselorAssessmentDTO()));
+        return requestDTO;
+    }
+    
+    public static PatientPsychology getPatientPsychology() {
+    	PatientPsychology patientPsychology = new PatientPsychology();
+    	patientPsychology.setPatientVisitId(1l);
+    	patientPsychology.setPatientTrackId(1l);
+    	patientPsychology.setTenantId(4l);
+    	patientPsychology.setId(1l);
+    	patientPsychology.setClinicianNote("Diabetes Education");
+    	patientPsychology.setReferredBy(1l);
+        return patientPsychology;
+    }
+    
+    public static PatientPsychologyResponseDTO getPatientPsychologyResponseDTO() {
+        PatientPsychologyResponseDTO responseDTO = new PatientPsychologyResponseDTO();
+        responseDTO.setId(1l);
+        responseDTO.setClinicianNote("Diabetes Education");
+        responseDTO.setCounselorAssessment(Constants.ASSESSMENT);
+        return responseDTO;
+    }
+    
+    public static CounselorAssessmentDTO getCounselorAssessmentDTO() {
+    	CounselorAssessmentDTO counselorAssessmentDTO = new CounselorAssessmentDTO();
+    	counselorAssessmentDTO.setId(1L);
+    	counselorAssessmentDTO.setCounselorAssessment("Diabetes Education");
+    	return counselorAssessmentDTO;
     }
 }

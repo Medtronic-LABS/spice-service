@@ -1,0 +1,28 @@
+package com.mdtlabs.coreplatform.spiceservice.patientpsychology.service;
+
+import java.util.List;
+
+import com.mdtlabs.coreplatform.common.model.dto.spice.PatientPsychologyRequestDTO;
+import com.mdtlabs.coreplatform.common.model.entity.spice.PatientPsychology;
+
+/**
+ * This is an interface to perform any actions in Patient Psychology
+ * related entities.
+ *
+ * @author Jeyaharini T A created on June 06, 2023
+ *
+ */
+public interface PatientPsychologyService {
+
+    /**
+     * <p>
+     * Create a new Patient Psychology.
+     * </p>
+     * 
+     * @param PatientPsychologyRequestDTO
+     * @return List of PatientPsychology entity
+     */
+    public List<PatientPsychology> addPatientPsychology(
+    		PatientPsychologyRequestDTO patientPsychologyRequestDTO);
+
+}
