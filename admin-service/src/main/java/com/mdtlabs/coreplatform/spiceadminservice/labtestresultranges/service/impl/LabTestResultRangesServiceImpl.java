@@ -13,9 +13,11 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
 import com.mdtlabs.coreplatform.common.Constants;
+import com.mdtlabs.coreplatform.common.ErrorConstants;
 import com.mdtlabs.coreplatform.common.exception.BadRequestException;
 import com.mdtlabs.coreplatform.common.exception.DataNotAcceptableException;
 import com.mdtlabs.coreplatform.common.exception.DataNotFoundException;
+import com.mdtlabs.coreplatform.common.logger.Logger;
 import com.mdtlabs.coreplatform.common.model.dto.spice.LabTestResultRangeDTO;
 import com.mdtlabs.coreplatform.common.model.dto.spice.LabTestResultRangeRequestDTO;
 import com.mdtlabs.coreplatform.common.model.entity.spice.LabTestResult;
@@ -203,7 +205,15 @@ public class LabTestResultRangesServiceImpl implements LabTestResultRangesServic
     /**
      * {@inheritDoc}
      */
-    public boolean removeLabTestResultRange(long id, Long tenantId) {
+    public boolean removeLabTestResultRange(Long id, Long tenantId) {
+        if (Objects.isNull(id)) {
+            Logger.logError(ErrorConstants.LABTEST_RESULT_RANGE_ID_NOT_NULL);
+            throw new DataNotAcceptableException(28007);
+        }
+        if (Objects.isNull(tenantId)) {
+            Logger.logError(ErrorConstants.TENANT_ID_NOT_NULL);
+            throw new DataNotAcceptableException(1005);
+        }
         Optional<LabTestResultRange> labTestResultRange = labTestResultRangesRepository.findByIdAndTenantId(id, tenantId);
         if(!labTestResultRange.isEmpty()) {
             LabTestResultRange resultRange = labTestResultRange.get();

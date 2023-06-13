@@ -68,6 +68,10 @@ public class LabTestServiceImpl implements LabTestService {
             Logger.logError(ErrorConstants.REQUEST_NOT_EMPTY);
             throw new BadRequestException(1003);
         }
+        if (Objects.isNull(labTest.getTenantId())) {
+            Logger.logError(ErrorConstants.TENANT_ID_NOT_NULL);
+            throw new DataNotAcceptableException(1005);
+        }
         validateLabTest(labTest);
         if (!Objects.isNull(labTest.getLabTestResults()) && !labTest.getLabTestResults().isEmpty()) {
             labTest.setResultTemplate(true);
@@ -206,6 +210,10 @@ public class LabTestServiceImpl implements LabTestService {
             Logger.logError("Invalid or Empty LabTest ID.");
             throw new DataNotAcceptableException(18009);
         }
+        if (Objects.isNull(labTest.getTenantId())) {
+            Logger.logError(ErrorConstants.TENANT_ID_NOT_NULL);
+            throw new DataNotAcceptableException(1005);
+        }
         LabTest existingLabTest = labTestRepository.findByIdAndIsDeletedAndTenantId(labTest.getId(), Constants.BOOLEAN_FALSE, labTest.getTenantId());
         if (Objects.isNull(existingLabTest)) {
             Logger.logError(ErrorConstants.LABTEST_NOT_FOUND + labTest.getId());
@@ -227,6 +235,10 @@ public class LabTestServiceImpl implements LabTestService {
      * {@inheritDoc}
      */
     public LabTest getLabTestById(RequestDTO requestDto) {
+        if (Objects.isNull(requestDto.getId()) || Objects.isNull(requestDto.getTenantId())) {
+            Logger.logError("Invalid or Empty LabTest ID.");
+            throw new DataNotAcceptableException(18009);
+        }
         LabTest labTest = labTestRepository.findByIdAndIsDeletedAndTenantIdOrderByDisplayOrderAsc(requestDto.getId(),
             Constants.BOOLEAN_FALSE, requestDto.getTenantId());
         if (Objects.isNull(labTest)) {

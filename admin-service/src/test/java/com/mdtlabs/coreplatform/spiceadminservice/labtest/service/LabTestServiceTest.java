@@ -54,7 +54,7 @@ import com.mdtlabs.coreplatform.spiceadminservice.util.TestDataProvider;
 
 /**
  * <p>
- *   This class has the test methods for Lab test service implementation.
+ * This class has the test methods for Lab test service implementation.
  * </p>
  *
  * @author Divya S
@@ -87,7 +87,8 @@ class LabTestServiceTest {
 
         //when
         when(labTestRepository.save(labTest)).thenReturn(labTest);
-        when(labTestRepository.findByCountryIdAndNameAndIsDeletedAndTenantId(labTest.getCountryId(), labTest.getName(), false, labTest.getTenantId()))
+        when(labTestRepository.findByCountryIdAndNameAndIsDeletedAndTenantId(labTest.getCountryId(),
+                labTest.getName(), false, labTest.getTenantId()))
                 .thenReturn(labTestCountryDetail);
 
         //then
@@ -210,6 +211,7 @@ class LabTestServiceTest {
     void testGetLabTestById() {
         //given
         RequestDTO requestDTO = TestDataProvider.getRequestDto(Boolean.TRUE, TestConstants.ONE);
+        requestDTO.setId(1L);
         LabTest labTest = TestDataProvider.getLabTest();
         LabTestResult labTestResult = TestDataProvider.getLabTestResult();
         labTestResult.setDeleted(true);
@@ -234,7 +236,8 @@ class LabTestServiceTest {
         LabTest labTest = TestDataProvider.getLabTest();
 
         //when
-        when(labTestRepository.findByCountryIdAndNameAndIsDeletedAndTenantId(labTest.getCountryId(), labTest.getName(), false, labTest.getTenantId()))
+        when(labTestRepository.findByCountryIdAndNameAndIsDeletedAndTenantId(labTest.getCountryId(),
+                labTest.getName(), false, labTest.getTenantId()))
                 .thenReturn(labTest);
 
         //then
@@ -267,7 +270,8 @@ class LabTestServiceTest {
         labTestResultDTOs.add(secondLabTestResultDTO);
 
         //when
-        when(labTestResultRangesService.getLabTestResultRange(List.of(TestConstants.ONE, TestConstants.TWO))).thenReturn(labTestResultRanges);
+        when(labTestResultRangesService.getLabTestResultRange(List.of(TestConstants.ONE, TestConstants.TWO)))
+                .thenReturn(labTestResultRanges);
         when(labTestRepository.findByIdAndIsDeleted(TestConstants.ONE, Constants.BOOLEAN_FALSE)).thenReturn(labTest);
         when(modelMapper.map(labTestResult, LabTestResultDTO.class)).thenReturn(labTestResultDTO);
         when(modelMapper.map(secondLabTestResult, LabTestResultDTO.class)).thenReturn(secondLabTestResultDTO);
@@ -285,7 +289,8 @@ class LabTestServiceTest {
         LabTest labTest = TestDataProvider.getLabTest();
 
         //when
-        when(labTestRepository.findByNameIgnoreCaseAndCountryId(TestConstants.LAB_TEST_NAME, TestConstants.ONE)).thenReturn(labTest);
+        when(labTestRepository.findByNameIgnoreCaseAndCountryId(TestConstants.LAB_TEST_NAME, TestConstants.ONE))
+                .thenReturn(labTest);
 
         //then
         LabTest actualLabTest = labTestService.getLabTestbyName(TestConstants.LAB_TEST_NAME, TestConstants.ONE);
@@ -378,12 +383,16 @@ class LabTestServiceTest {
         updatedLabTest.setLabTestResults(TestDataProvider.getLabTestResults());
         labTest.setLabTestResults(TestDataProvider.getLabTestResults());
 
+        LabTest newLabTest = new LabTest();
+        newLabTest.setId(TestConstants.ONE);
+
         //when
         when(labTestRepository.findByIdAndIsDeletedAndTenantId(updatedLabTest.getId(), Constants.BOOLEAN_FALSE,
                 TestConstants.ONE)).thenReturn(existingLabTest);
 
         //then
         assertThrows(BadRequestException.class, () -> labTestService.addLabTest(null));
+        assertThrows(DataNotAcceptableException.class, () -> labTestService.addLabTest(newLabTest));
         assertThrows(DataNotAcceptableException.class, () -> labTestService.searchLabTests(requestDTO));
         assertThrows(DataNotAcceptableException.class, () -> labTestService.updateLabTest(labTest));
         assertThrows(DataNotAcceptableException.class, () -> labTestService.updateLabTest(updatedLabTest));
@@ -408,8 +417,9 @@ class LabTestServiceTest {
 
         //then
         assertThrows(DataNotFoundException.class, () -> labTestService.removeLabTest(requestDTO, Boolean.TRUE));
+        assertThrows(DataNotAcceptableException.class, () -> labTestService.getLabTestById(new RequestDTO()));
         assertThrows(DataNotFoundException.class, () -> labTestService.getLabTestById(requestDTO));
-        assertThrows(DataNotFoundException.class, () -> labTestService.updateLabTest(labTest));
+        assertThrows(DataNotAcceptableException.class, () -> labTestService.updateLabTest(labTest));
     }
 
     @ParameterizedTest

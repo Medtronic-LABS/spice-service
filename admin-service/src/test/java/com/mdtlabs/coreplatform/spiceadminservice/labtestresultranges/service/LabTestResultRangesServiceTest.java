@@ -42,7 +42,7 @@ import com.mdtlabs.coreplatform.spiceadminservice.util.TestDataProvider;
 
 /**
  * <p>
- *   This class has the test methods for LabTestResultRanges service implementation.
+ * This class has the test methods for LabTestResultRanges service implementation.
  * </p>
  *
  * @author Divya S
@@ -76,12 +76,15 @@ class LabTestResultRangesServiceTest {
         listOfLabTestResultRangesToSave.add(labTestResultRangeEntity);
 
         //when
-        when(labTestResultRepository.findByIdAndIsDeletedAndTenantId(labTestResultRangeRequestDTO.getLabTestResultId(),
+        when(labTestResultRepository.findByIdAndIsDeletedAndTenantId(labTestResultRangeRequestDTO
+                        .getLabTestResultId(),
                 false, labTestResultRangeRequestDTO.getTenantId())).thenReturn(labTestResult);
-        when(labTestResultRangesRepository.saveAll(listOfLabTestResultRangesToSave)).thenReturn(listOfLabTestResultRangesToSave);
+        when(labTestResultRangesRepository.saveAll(listOfLabTestResultRangesToSave))
+                .thenReturn(listOfLabTestResultRangesToSave);
 
         //then
-        List<LabTestResultRange> addLabTestResultRanges = labTestResultRangesService.addLabTestResultRanges(labTestResultRangeRequestDTO);
+        List<LabTestResultRange> addLabTestResultRanges = labTestResultRangesService
+                .addLabTestResultRanges(labTestResultRangeRequestDTO);
         assertFalse(addLabTestResultRanges.isEmpty());
         assertEquals(labTestResultRangeRequestDTO.getTenantId(), addLabTestResultRanges.get(0).getTenantId());
         assertEquals(listOfLabTestResultRangesToSave.size(), addLabTestResultRanges.size());
@@ -136,7 +139,9 @@ class LabTestResultRangesServiceTest {
         List<LabTestResultRange> labTestResultRanges = TestDataProvider.getLabTestResultRanges();
 
         //when
-        when(labTestResultRangesRepository.findByLabTestResultIdAndIsDeletedOrderByDisplayOrderAsc(labTestResultRangeRequestDTO.getLabTestResultId(), false)).thenReturn(labTestResultRanges);
+        when(labTestResultRangesRepository
+                .findByLabTestResultIdAndIsDeletedOrderByDisplayOrderAsc(labTestResultRangeRequestDTO
+                        .getLabTestResultId(), false)).thenReturn(labTestResultRanges);
 
         //then
         List<LabTestResultRange> actualLabTestResults = labTestResultRangesService
@@ -153,7 +158,9 @@ class LabTestResultRangesServiceTest {
         List<LabTestResultRange> labTestResultRanges = TestDataProvider.getLabTestResultRanges();
 
         //when
-        when(labTestResultRangesRepository.findByLabTestResultIdAndIsDeletedOrderByDisplayOrderAsc(labTestResultRangeRequestDTO.getLabTestResultId(),
+        when(labTestResultRangesRepository
+                .findByLabTestResultIdAndIsDeletedOrderByDisplayOrderAsc(labTestResultRangeRequestDTO
+                                .getLabTestResultId(),
                 false)).thenReturn(labTestResultRanges);
 
         //then
@@ -179,16 +186,20 @@ class LabTestResultRangesServiceTest {
         List<LabTestResultRange> labTestResultRanges = TestDataProvider.getLabTestResultRanges();
 
         //when
-        when(labTestResultRangesRepository.findByLabTestResultIdAndIsDeletedOrderByDisplayOrderAsc(labTestResultRangeRequestDTO.getLabTestResultId(),
-                false)).thenReturn(labTestResultRanges);when(modelMapper.getConfiguration()).thenReturn(new InheritingConfiguration());
+        when(labTestResultRangesRepository
+                .findByLabTestResultIdAndIsDeletedOrderByDisplayOrderAsc(labTestResultRangeRequestDTO
+                                .getLabTestResultId(), false)).thenReturn(labTestResultRanges);
+        when(modelMapper.getConfiguration()).thenReturn(new InheritingConfiguration());
         when(labTestResultRangesRepository.findByIdsAndIsDeletedAndTenantId(
-                List.of(TestConstants.ONE, TestConstants.TWO), false, labTestResultRangeRequestDTO.getTenantId()))
+                List.of(TestConstants.ONE, TestConstants.TWO), false, labTestResultRangeRequestDTO
+                        .getTenantId()))
                 .thenReturn(existingLabTestResultRanges);
         when(labTestResultRepository.findByIdAndIsDeletedAndTenantId(labTestResultRangeRequestDTO.getLabTestResultId(),
                 false, labTestResultRangeRequestDTO.getTenantId())).thenReturn(labTestResult);
         when(modelMapper.map(labTestResultRangeDto, LabTestResultRange.class)).thenReturn(labTestResultRange);
         doNothing().when(modelMapper).map(labTestResultRangeDto, existingLabTestResultRangeEntity);
-        when(labTestResultRangesRepository.saveAll(labTestResultRangesToUpdate)).thenReturn(labTestResultRangesToUpdate);
+        when(labTestResultRangesRepository.saveAll(labTestResultRangesToUpdate))
+                .thenReturn(labTestResultRangesToUpdate);
 
         //then
         List<LabTestResultRange> actualLabTestResultRanges = labTestResultRangesService
@@ -212,8 +223,9 @@ class LabTestResultRangesServiceTest {
         List<LabTestResultRange> labTestResultRanges = TestDataProvider.getLabTestResultRanges();
 
         //when
-        when(labTestResultRangesRepository.findByLabTestResultIdAndIsDeletedOrderByDisplayOrderAsc(labTestResultRangeRequestDTO.getLabTestResultId(),
-                false)).thenReturn(labTestResultRanges);
+        when(labTestResultRangesRepository
+                .findByLabTestResultIdAndIsDeletedOrderByDisplayOrderAsc(labTestResultRangeRequestDTO
+                                .getLabTestResultId(), false)).thenReturn(labTestResultRanges);
         when(modelMapper.map(labTestResultRangeRequestDTO, LabTestResultRange.class)).thenReturn(labTestResultRange);
         doNothing().when(modelMapper).map(secondLabTestResultRangeDTO, existingLabTestResultRanges.get(0));
         when(modelMapper.getConfiguration()).thenReturn(new InheritingConfiguration());
@@ -230,7 +242,14 @@ class LabTestResultRangesServiceTest {
         assertTrue(actualLabTestResultRanges.isEmpty());
     }
 
-
+    @Test
+    void removeLabTestResultRangeWithException() {
+        //then
+        assertThrows(DataNotAcceptableException.class, () -> labTestResultRangesService
+                .removeLabTestResultRange(null, TestConstants.ONE));
+        assertThrows(DataNotAcceptableException.class, () -> labTestResultRangesService
+                .removeLabTestResultRange(TestConstants.ONE, null));
+    }
 
     @ParameterizedTest
     @ValueSource(longs = {1, 2})
@@ -242,8 +261,10 @@ class LabTestResultRangesServiceTest {
         resultRange.setDeleted(Boolean.TRUE);
 
         //when
-        when(labTestResultRangesRepository.findByIdAndTenantId(TestConstants.ONE, TestConstants.ONE)).thenReturn(labTestResultRange);
-        when(labTestResultRangesRepository.findByIdAndTenantId(TestConstants.TWO, TestConstants.ONE)).thenReturn(Optional.empty());
+        when(labTestResultRangesRepository.findByIdAndTenantId(TestConstants.ONE, TestConstants.ONE))
+                .thenReturn(labTestResultRange);
+        when(labTestResultRangesRepository.findByIdAndTenantId(TestConstants.TWO, TestConstants.ONE))
+                .thenReturn(Optional.empty());
         when(labTestResultRangesRepository.save(resultRange)).thenReturn(resultRange);
 
         //then
@@ -261,25 +282,28 @@ class LabTestResultRangesServiceTest {
                 false)).thenReturn(labTestResultRanges);
 
         //then
-        List<LabTestResultRange> actualLabTestResultRanges = labTestResultRangesService.getLabTestResultRange(TestConstants.ONE);
+        List<LabTestResultRange> actualLabTestResultRanges = labTestResultRangesService
+                .getLabTestResultRange(TestConstants.ONE);
         assertEquals(labTestResultRanges.size(), actualLabTestResultRanges.size());
         assertNotNull(actualLabTestResultRanges);
         assertFalse(actualLabTestResultRanges.isEmpty());
         assertEquals(labTestResultRanges.get(0), actualLabTestResultRanges.get(0));
     }
 
-
     @Test
     void checkBadRequestException() {
         //given
         LabTestResultRangeRequestDTO labTestResultRangeRequestDTO = new LabTestResultRangeRequestDTO();
-        LabTestResultRangeRequestDTO secondLabTestResultRangeRequestDTO = TestDataProvider.getLabTestResultRangeRequestDto();
+        LabTestResultRangeRequestDTO secondLabTestResultRangeRequestDTO = TestDataProvider
+                .getLabTestResultRangeRequestDto();
         secondLabTestResultRangeRequestDTO.setLabTestResultRanges(new ArrayList<>());
-        LabTestResultRangeRequestDTO thirdLabTestResultRangeRequestDTO = TestDataProvider.getLabTestResultRangeRequestDto();
+        LabTestResultRangeRequestDTO thirdLabTestResultRangeRequestDTO = TestDataProvider
+                .getLabTestResultRangeRequestDto();
         thirdLabTestResultRangeRequestDTO.setLabTestResultId(null);
 
         //then
-        assertThrows(BadRequestException.class, () -> labTestResultRangesService.validateLabTestResultRanges(null));
+        assertThrows(BadRequestException.class, () -> labTestResultRangesService
+                .validateLabTestResultRanges(null));
         assertThrows(BadRequestException.class, () -> labTestResultRangesService
                 .validateLabTestResultRanges(labTestResultRangeRequestDTO));
         assertThrows(BadRequestException.class, () -> labTestResultRangesService
@@ -302,11 +326,15 @@ class LabTestResultRangesServiceTest {
 
         //when
         when(modelMapper.getConfiguration()).thenReturn(new InheritingConfiguration());
-        when(labTestResultRangesRepository.findByLabTestResultIdAndIsDeletedOrderByDisplayOrderAsc(labTestResultRangeRequestDTO.getLabTestResultId(), false)).thenReturn(labTestResultRanges);
+        when(labTestResultRangesRepository
+                .findByLabTestResultIdAndIsDeletedOrderByDisplayOrderAsc(labTestResultRangeRequestDTO
+                        .getLabTestResultId(), false)).thenReturn(labTestResultRanges);
 
         //then
-        assertThrows(DataNotAcceptableException.class, () -> labTestResultRangesService.validateLabTestResultRanges(labTestResultRangeRequestDTO));
-        assertThrows(DataNotAcceptableException.class, () -> labTestResultRangesService.addLabTestResultRanges(labTestResultRangeRequestDTO));
+        assertThrows(DataNotAcceptableException.class, () -> labTestResultRangesService
+                .validateLabTestResultRanges(labTestResultRangeRequestDTO));
+        assertThrows(DataNotAcceptableException.class, () -> labTestResultRangesService
+                .addLabTestResultRanges(labTestResultRangeRequestDTO));
     }
 
     @Test
@@ -319,14 +347,17 @@ class LabTestResultRangesServiceTest {
         List<LabTestResultRange> labTestResultRanges = TestDataProvider.getLabTestResultRanges();
 
         //when
-        when(labTestResultRangesRepository.findByLabTestResultIdAndIsDeletedOrderByDisplayOrderAsc(labTestResultRangeRequestDTO.getLabTestResultId(),
-                false)).thenReturn(labTestResultRanges);
+        when(labTestResultRangesRepository
+                .findByLabTestResultIdAndIsDeletedOrderByDisplayOrderAsc(labTestResultRangeRequestDTO
+                                .getLabTestResultId(), false)).thenReturn(labTestResultRanges);
         when(modelMapper.getConfiguration()).thenReturn(new InheritingConfiguration());
         when(labTestResultRangesRepository
-                .findByIdsAndIsDeletedAndTenantId(List.of(TestConstants.ONE, TestConstants.TWO), false, TestConstants.ONE)).thenReturn(null);
+                .findByIdsAndIsDeletedAndTenantId(List.of(TestConstants.ONE, TestConstants.TWO),
+                        false, TestConstants.ONE)).thenReturn(null);
 
         //then
-        assertThrows(DataNotFoundException.class, () -> labTestResultRangesService.updateLabTestResultRanges(labTestResultRangeRequestDTO));
+        assertThrows(DataNotFoundException.class, () -> labTestResultRangesService
+                .updateLabTestResultRanges(labTestResultRangeRequestDTO));
     }
 
     @Test
@@ -341,13 +372,16 @@ class LabTestResultRangesServiceTest {
         List<LabTestResultRange> labTestResultRanges = TestDataProvider.getLabTestResultRanges();
 
         //when
-        when(labTestResultRangesRepository.findByLabTestResultIdAndIsDeletedOrderByDisplayOrderAsc(labTestResultRangeRequestDTO.getLabTestResultId(),
-                false)).thenReturn(labTestResultRanges);when(modelMapper.getConfiguration()).thenReturn(new InheritingConfiguration());
-        when(labTestResultRangesRepository.findByIdsAndIsDeletedAndTenantId(List.of(TestConstants.ONE, TestConstants.TWO), false, TestConstants.ONE))
-                .thenReturn(existingLabTestResultRanges);
+        when(labTestResultRangesRepository
+                .findByLabTestResultIdAndIsDeletedOrderByDisplayOrderAsc(labTestResultRangeRequestDTO
+                                .getLabTestResultId(), false)).thenReturn(labTestResultRanges);
+        when(modelMapper.getConfiguration()).thenReturn(new InheritingConfiguration());
+        when(labTestResultRangesRepository.findByIdsAndIsDeletedAndTenantId(List.of(TestConstants.ONE,
+                TestConstants.TWO), false, TestConstants.ONE)).thenReturn(existingLabTestResultRanges);
 
         //then
-        assertThrows(DataNotFoundException.class, () -> labTestResultRangesService.updateLabTestResultRanges(labTestResultRangeRequestDTO));
+        assertThrows(DataNotFoundException.class, () -> labTestResultRangesService
+                .updateLabTestResultRanges(labTestResultRangeRequestDTO));
     }
 
     @Test
@@ -366,11 +400,13 @@ class LabTestResultRangesServiceTest {
         labtestRangesMap.get(TestConstants.ONE).add(labTestResultRangeDTO);
 
         //when
-        when(labTestResultRangesRepository.findByLabTestResultIdInAndIsDeletedOrderByDisplayOrderAsc(labTestResultIds, Boolean.FALSE)).thenReturn(labTestRanges);
+        when(labTestResultRangesRepository.findByLabTestResultIdInAndIsDeletedOrderByDisplayOrderAsc(labTestResultIds,
+                Boolean.FALSE)).thenReturn(labTestRanges);
         when(modelMapper.map(range, LabTestResultRangeDTO.class)).thenReturn(labTestResultRangeDTO);
 
         //then
-        Map<Long, List<LabTestResultRangeDTO>> actualLabtestRangesMap = labTestResultRangesService.getLabTestResultRange(labTestResultIds);
+        Map<Long, List<LabTestResultRangeDTO>> actualLabtestRangesMap = labTestResultRangesService
+                .getLabTestResultRange(labTestResultIds);
         assertNotNull(actualLabtestRangesMap);
         assertEquals(labtestRangesMap, actualLabtestRangesMap);
         assertEquals(labtestRangesMap.size(), actualLabtestRangesMap.size());
