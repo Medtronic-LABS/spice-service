@@ -297,6 +297,7 @@ class MedicationServiceTest {
         //given
         RequestDTO requestDTO = TestDataProvider.getRequestDto(Boolean.TRUE, TestConstants.ONE);
         Medication medication = TestDataProvider.getMedication();
+        requestDTO.setId(TestConstants.ONE);
 
         //when
         when(medicationRepository.findByIdAndIsDeletedFalseAndTenantId(requestDTO.getId(),
@@ -314,6 +315,7 @@ class MedicationServiceTest {
         //given
         RequestDTO requestDTO = TestDataProvider.getRequestDtoForPagination(TestConstants.MEDICATION_NAME, Constants.ZERO, TestConstants.TEN);
         requestDTO.setCountryId(TestConstants.ONE);
+        requestDTO.setTenantId(TestConstants.ONE);
         requestDTO.setSortByAsc(true);
         List<Medication> medications = TestDataProvider.getMedications();
         Page<Medication> medicationPage = new PageImpl<>(medications);
@@ -341,6 +343,7 @@ class MedicationServiceTest {
         //given
         RequestDTO requestDTO = TestDataProvider.getRequestDtoForPagination(TestConstants.MEDICATION_NAME, Constants.ZERO, TestConstants.TEN);
         requestDTO.setCountryId(TestConstants.ONE);
+        requestDTO.setTenantId(TestConstants.ONE);
         TestCommonMethods.init();
 
         //when
@@ -418,6 +421,7 @@ class MedicationServiceTest {
         //given
         Medication medication = TestDataProvider.getMedication();
         RequestDTO requestDTO = TestDataProvider.getRequestDto(Boolean.TRUE, TestConstants.ONE);
+        requestDTO.setId(TestConstants.ONE);
 
         //when
         when(medicationRepository.getMedicationByFieldsAndTenantId(

@@ -58,9 +58,9 @@ class MedicationControllerTest {
         //when
         when(medicationService.addMedication(medications)).thenReturn(medications);
         //then
-        ResponseEntity<List<Medication>> actualMedication = medicationController.addMedication(medications);
+        ResponseEntity<Object> actualMedication = medicationController.addMedication(medications);
         assertNotNull(actualMedication);
-        assertEquals(HttpStatus.OK, actualMedication.getStatusCode());
+        assertEquals(HttpStatus.CREATED, actualMedication.getStatusCode());
     }
 
     @Test

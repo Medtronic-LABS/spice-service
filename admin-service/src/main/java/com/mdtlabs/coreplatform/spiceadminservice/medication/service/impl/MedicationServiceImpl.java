@@ -9,11 +9,8 @@ import java.util.Objects;
 import java.util.Set;
 import java.util.UUID;
 
-
-import com.mdtlabs.coreplatform.common.exception.BadRequestException;
-import com.mdtlabs.coreplatform.common.logger.Logger;
-import com.mdtlabs.coreplatform.spiceadminservice.QualipharmApiInterface;
 import feign.FeignException;
+import org.apache.commons.lang.StringUtils;
 import org.modelmapper.Conditions;
 import org.modelmapper.ModelMapper;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -26,13 +23,16 @@ import org.springframework.stereotype.Service;
 import com.mdtlabs.coreplatform.common.Constants;
 import com.mdtlabs.coreplatform.common.FieldConstants;
 import com.mdtlabs.coreplatform.common.contexts.UserContextHolder;
+import com.mdtlabs.coreplatform.common.exception.BadRequestException;
 import com.mdtlabs.coreplatform.common.exception.DataConflictException;
 import com.mdtlabs.coreplatform.common.exception.DataNotAcceptableException;
 import com.mdtlabs.coreplatform.common.exception.DataNotFoundException;
+import com.mdtlabs.coreplatform.common.logger.Logger;
 import com.mdtlabs.coreplatform.common.model.dto.spice.RequestDTO;
 import com.mdtlabs.coreplatform.common.model.entity.spice.Medication;
 import com.mdtlabs.coreplatform.common.util.CommonUtil;
 import com.mdtlabs.coreplatform.common.util.Pagination;
+import com.mdtlabs.coreplatform.spiceadminservice.QualipharmApiInterface;
 import com.mdtlabs.coreplatform.spiceadminservice.medication.repository.MedicationRepository;
 import com.mdtlabs.coreplatform.spiceadminservice.medication.service.MedicationService;
 
@@ -75,22 +75,24 @@ public class MedicationServiceImpl implements MedicationService {
         if (medications.size() != medicationSet.size()) {
             throw new DataNotAcceptableException(12013);
         }
+        if (medicationSet.stream().anyMatch(medication -> Objects.isNull(medication.getTenantId()))) {
+            throw new DataNotAcceptableException(1005);
+        }
         List<String> medicationNames = new ArrayList<>();
-        for (Medication medication : medicationSet) {
+        medicationSet.forEach(medication -> {
             try {
                 validateMedication(medication);
                 medicationRepository.save(medication);
             } catch (DataNotAcceptableException | DataConflictException e) {
                 medicationNames.add(medication.getMedicationName());
                 Logger.logError(e.getMessage(), e);
-            }
-        }
+            }});
         if (Constants.ZERO < medicationNames.size()) {
             String failedMedications = String.join(",", medicationNames);
             throw new DataConflictException(12009, failedMedications);
         }
         boolean isQualipharmEnabled = !medications.isEmpty() &&  medications.get(0).getIsQualipharmEnabled();
-        if(isQualipharmEnabled) {
+        if (isQualipharmEnabled) {
             medicationSet.stream().forEach(medication -> medication.setProductNumber(UUID.randomUUID().toString()));
             createMedicationInQualipharm(medicationSet);
         }
@@ -122,19 +124,21 @@ public class MedicationServiceImpl implements MedicationService {
     }
 
     /**
-     * {@inheritDoc}
+     * {@inheritDoc }
      */
     public Boolean validateMedication(Medication medication) {
+        if (Objects.isNull(medication.getTenantId())) {
+            throw new DataNotAcceptableException(1005);
+        }
         if (Objects.isNull(medication.getClassificationId()) && Objects.isNull(medication.getBrandId())
             && Objects.isNull(medication.getDosageFormId()) && Objects.isNull(medication.getMedicationName())
             && Objects.isNull(medication.getCountryId())) {
             throw new DataNotAcceptableException(12014);
         }
-
         Medication medicationCountryDetail = medicationRepository.getMedicationByFieldsAndTenantId(
             medication.getClassificationId(), medication.getBrandId(), medication.getDosageFormId(),
             medication.getCountryId(), medication.getMedicationName(), medication.getTenantId());
-        
+
         if (!Objects.isNull(medicationCountryDetail)
             && !Objects.equals(medication.getId(), medicationCountryDetail.getId())) {
             throw new DataConflictException(12009, medication.getMedicationName());
@@ -147,10 +151,13 @@ public class MedicationServiceImpl implements MedicationService {
      * {@inheritDoc}
      */
     public Medication getMedicationById(RequestDTO requestDto) {
+        if (Objects.isNull(requestDto.getId()) || Objects.isNull(requestDto.getTenantId())) {
+            throw new DataNotAcceptableException(12012);
+        }
         Medication medication = medicationRepository.findByIdAndIsDeletedFalseAndTenantId(requestDto.getId(),
             requestDto.getTenantId());
         if (Objects.isNull(medication)) {
-            throw new DataNotFoundException();
+            throw new DataNotFoundException(12008);
         }
         return medication;
     }
@@ -159,6 +166,9 @@ public class MedicationServiceImpl implements MedicationService {
      * {@inheritDoc}
      */
     public Medication getMedicationByName(RequestDTO requestDto) {
+        if (StringUtils.isEmpty(requestDto.getName())) {
+            throw new DataNotAcceptableException(12019);
+        }
         Medication medication = medicationRepository.findByMedicationNameAndIsDeletedFalse(requestDto.getName());
         if (Objects.isNull(medication)) {
             throw new DataNotFoundException(12016);
@@ -172,6 +182,9 @@ public class MedicationServiceImpl implements MedicationService {
     public Map<String, Object> getAllMedications(RequestDTO requestObject) {
         if (Objects.isNull(requestObject.getCountryId())) {
             throw new DataNotAcceptableException(1001);
+        }
+        if (Objects.isNull(requestObject.getTenantId())) {
+            throw new DataNotAcceptableException(1005);
         }
         Map<String, Object> responseMap = new HashMap<>();
         String searchTerm = requestObject.getSearchTerm();
@@ -193,9 +206,6 @@ public class MedicationServiceImpl implements MedicationService {
      * {@inheritDoc}
      */
     public Boolean deleteMedicationById(RequestDTO requestDto) {
-        if (Objects.isNull(requestDto.getId()) || Objects.isNull(requestDto.getTenantId())) {
-            throw new DataNotAcceptableException(12012);
-        }
         Medication medication = getMedicationById(requestDto);
         medication.setDeleted(Constants.BOOLEAN_TRUE);
         return (null != medicationRepository.save(medication));

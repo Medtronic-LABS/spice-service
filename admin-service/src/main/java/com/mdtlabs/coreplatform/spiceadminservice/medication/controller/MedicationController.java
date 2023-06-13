@@ -60,9 +60,10 @@ public class MedicationController {
      * @return List of medication entities
      */
     @PostMapping("/create")
-    public ResponseEntity<List<Medication>> addMedication(@Valid @RequestBody List<Medication> medications) {
-        List<Medication> medication =medicationService.addMedication(medications);
-        return ResponseEntity.ok().body(medication);
+    public ResponseEntity<Object> addMedication(@Valid @RequestBody List<Medication> medications) {
+        medicationService.addMedication(medications);
+        return new ResponseEntity<>(new SuccessResponse<>(SuccessCode.MEDICATION_SAVE, HttpStatus.CREATED).getBody(),
+                HttpStatus.CREATED);
     }
 
     /**
@@ -141,7 +142,7 @@ public class MedicationController {
      * <p>
      * Used to soft delete a medication.
      * </p>
-     * 
+     *
      * @param requestDto - request dto
      * @return Boolean - true or false
      */
@@ -190,7 +191,7 @@ public class MedicationController {
      * <p>
      * To get the other medication details.
      * </p>
-     * 
+     *
      * @param countryId - country id
      * @return OtherMedicationDTO - entity
      */
