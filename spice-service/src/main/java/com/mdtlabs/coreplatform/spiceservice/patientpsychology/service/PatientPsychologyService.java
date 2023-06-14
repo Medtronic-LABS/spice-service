@@ -3,6 +3,7 @@ package com.mdtlabs.coreplatform.spiceservice.patientpsychology.service;
 import java.util.List;
 
 import com.mdtlabs.coreplatform.common.model.dto.spice.PatientPsychologyRequestDTO;
+import com.mdtlabs.coreplatform.common.model.dto.spice.PatientPsychologyResponseDTO;
 import com.mdtlabs.coreplatform.common.model.entity.spice.PatientPsychology;
 
 /**
@@ -25,4 +26,14 @@ public interface PatientPsychologyService {
     public List<PatientPsychology> addPatientPsychology(
     		PatientPsychologyRequestDTO patientPsychologyRequestDTO);
 
+    /**
+     * <p>
+     * Get a patient psychology list.
+     * </p>
+     * 
+     * @param request
+     * @return PatientPsychologyResponseDTO
+     */
+    public List<PatientPsychologyResponseDTO> getPatientPsychologyList(PatientPsychologyRequestDTO request);
+    
 }

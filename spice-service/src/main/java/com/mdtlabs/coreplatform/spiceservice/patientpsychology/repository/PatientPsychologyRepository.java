@@ -1,6 +1,10 @@
 package com.mdtlabs.coreplatform.spiceservice.patientpsychology.repository;
 
+import java.util.List;
+
 import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.Query;
+import org.springframework.data.repository.query.Param;
 import org.springframework.stereotype.Repository;
 
 import com.mdtlabs.coreplatform.common.model.entity.spice.PatientPsychology;
@@ -18,5 +22,26 @@ import com.mdtlabs.coreplatform.common.model.entity.spice.PatientPsychology;
  */
 @Repository
 public interface PatientPsychologyRepository extends JpaRepository<PatientPsychology, Long> {
-	
+
+	public static final String GET_PATIENT_PSYCHOLOGY_LIST = "select psychology from PatientPsychology as psychology where psychology.patientTrackId=:patientTrackId AND "
+			+ "(:isPsychologyHistoryRequired is null or psychology.assessedBy is not null) AND (:isPsychologist is null or psychology.assessedBy is null) AND (:isViewed is null or psychology.isViewed=:isViewed) AND psychology.tenantId=:tenantId AND psychology.isDeleted=false order by psychology.updatedBy desc";
+    
+	/**
+	 * <p>
+	 * Gets Patient Psychology by patientTrackId and tenantId
+	 * </p>
+	 * 
+	 * @param patientTrackId
+	 * @param tenantId
+	 * @param isPsychologyHistoryRequired
+	 * @param isPsychologist
+	 * @param isViewed
+	 * @return List of PatientPsychology Entity
+	 */
+	@Query(value = GET_PATIENT_PSYCHOLOGY_LIST)
+	public List<PatientPsychology> getPatientPsychologyList(@Param("patientTrackId") Long patientTrackId,
+			@Param("tenantId") Long tenantId, @Param("isPsychologyHistoryRequired") Boolean isPsychologyHistoryRequired,
+			@Param("isPsychologist") Boolean isPsychologist, @Param("isViewed") Boolean isViewed);
+    
+
 }

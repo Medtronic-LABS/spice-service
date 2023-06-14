@@ -2,16 +2,20 @@ package com.mdtlabs.coreplatform.spiceservice.patientpsychology.controller;
 
 import java.util.List;
 
+import org.modelmapper.ModelMapper;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
 import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
 import com.mdtlabs.coreplatform.common.annotations.TenantValidation;
+import com.mdtlabs.coreplatform.common.model.dto.spice.CommonRequestDTO;
 import com.mdtlabs.coreplatform.common.model.dto.spice.PatientPsychologyRequestDTO;
+import com.mdtlabs.coreplatform.common.model.dto.spice.PatientPsychologyResponseDTO;
 import com.mdtlabs.coreplatform.common.model.entity.spice.PatientPsychology;
 import com.mdtlabs.coreplatform.spiceservice.message.SuccessCode;
 import com.mdtlabs.coreplatform.spiceservice.message.SuccessResponse;
@@ -31,6 +35,8 @@ public class PatientPsychologyController {
 	@Autowired
 	private PatientPsychologyService patientPsychologyService;
 	
+	private ModelMapper modelMapper = new ModelMapper();
+	
 	/**
 	 * <p>
 	 * This method is used to add a new Patient Psychology.
@@ -48,5 +54,23 @@ public class PatientPsychologyController {
 				patientPsychologyService.addPatientPsychology(patientPsychologyRequestDTO),
 				HttpStatus.CREATED);
 	}
+	
+    /**
+     * <p>
+     * This method is used to fetch Patient Psychology using patient tracker id
+     * </p>
+     * 
+     * @param request
+     * @return PatientPsychologyResponseDTO Entity
+     */
+	@PostMapping("/list")
+	@TenantValidation
+    public SuccessResponse<List<PatientPsychologyResponseDTO>> getPatientPsychologyList(@RequestBody PatientPsychologyRequestDTO request) {
+        return new SuccessResponse(
+                SuccessCode.PATIENT_PSYCHOLOGY_LIST,
+                patientPsychologyService.getPatientPsychologyList(request),
+                HttpStatus.OK
+        );
+    }
 
  }
