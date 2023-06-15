@@ -48,4 +48,19 @@ public interface PatientPregnancyDetailsRepository extends JpaRepository<Patient
      */
 
     public List<PatientPregnancyDetails> findBypatientTrackId(long patientTrackId);
+
+    /**
+     * <p>
+     * Find the latest patient pregnancy details.
+     * </p>
+     *
+     * @param patientTrackerId patient tracker id.
+     * @param isLatest latest status to find the details.
+     * @param isDeleted non deleted details.
+     * @return PatientPregnancyDetails Entity.
+     * @author Sharveshkumar Pachamuthu
+     */
+    public PatientPregnancyDetails findByPatientTrackIdAndIsLatestAndIsDeleted(Long patientTrackerId, Boolean isLatest,
+                                                                                 Boolean isDeleted);
 }
+

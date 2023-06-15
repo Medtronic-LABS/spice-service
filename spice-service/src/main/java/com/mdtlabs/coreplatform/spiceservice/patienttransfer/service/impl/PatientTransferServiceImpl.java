@@ -294,11 +294,15 @@ public class PatientTransferServiceImpl implements PatientTransferService {
         data.put(Constants.ISREDRISKPATIENT, patientTransfer.getPatientTracker().isRedRiskPatient());
         data.put(Constants.ENROLLMENTAT, patientTransfer.getPatientTracker().getEnrollmentAt());
         data.put(Constants.BMI, patientTransfer.getPatientTracker().getBmi());
-        pregnancyData.put(Constants.LASTMENSTRUALPERIODDATE,
-            patientTransfer.getPatientTracker().getLastMenstrualPeriodDate());
-        pregnancyData.put(Constants.ESTIMATEDDELIVERYDATE,
-            patientTransfer.getPatientTracker().getEstimatedDeliveryDate());
-        data.put(Constants.PREGNANCYDETAILS, pregnancyData);
+
+        if (Boolean.TRUE.equals(patientTransfer.getPatientTracker().getIsPregnant())) {
+            PatientPregnancyDetails patientPregnancyDetails = patientPregnancyDetailsRepository
+                    .findByPatientTrackIdAndIsLatestAndIsDeleted(patientTransfer.getPatientTracker().getId(),
+                            Boolean.TRUE, Boolean.FALSE);
+            pregnancyData.put(Constants.LASTMENSTRUALPERIODDATE, patientPregnancyDetails.getLastMenstrualPeriodDate());
+            pregnancyData.put(Constants.ESTIMATEDDELIVERYDATE, patientPregnancyDetails.getEstimatedDeliveryDate());
+            data.put(Constants.PREGNANCYDETAILS, pregnancyData);
+        }
         return data;
     }
 

@@ -1722,8 +1722,7 @@ public class TestDataProvider {
 
     public static PregnancyAncDTO getPregnancyAncDTO() {
         PregnancyAncDTO pregnancyAncDTO = new PregnancyAncDTO();
-        pregnancyAncDTO.setIsPregnantAnc(true);
-        pregnancyAncDTO.setWeeksOfPregnancy(Constants.FOUR);
+        pregnancyAncDTO.setIsPregnant(true);
         pregnancyAncDTO.setPregnancySymptoms(List.of(getPregnancySymptomsDTO()));
         return pregnancyAncDTO;
     }

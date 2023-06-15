@@ -24,6 +24,10 @@ import org.modelmapper.internal.InheritingConfiguration;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 
+import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.anyList;
+import static org.mockito.ArgumentMatchers.anyLong;
+import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.Mockito.doNothing;
 import static org.mockito.Mockito.mockStatic;
 import static org.mockito.Mockito.verify;
@@ -46,6 +50,7 @@ import com.mdtlabs.coreplatform.common.model.dto.spice.ScreeningResponseDTO;
 import com.mdtlabs.coreplatform.common.model.dto.spice.UserResponseDTO;
 import com.mdtlabs.coreplatform.common.model.entity.DeviceDetails;
 import com.mdtlabs.coreplatform.common.model.entity.Site;
+import com.mdtlabs.coreplatform.common.model.entity.User;
 import com.mdtlabs.coreplatform.common.model.entity.spice.BpLog;
 import com.mdtlabs.coreplatform.common.model.entity.spice.BpLogDetails;
 import com.mdtlabs.coreplatform.common.model.entity.spice.GlucoseLog;
@@ -53,11 +58,13 @@ import com.mdtlabs.coreplatform.common.model.entity.spice.MentalHealth;
 import com.mdtlabs.coreplatform.common.model.entity.spice.MentalHealthDetails;
 import com.mdtlabs.coreplatform.common.model.entity.spice.PatientAssessment;
 import com.mdtlabs.coreplatform.common.model.entity.spice.PatientDiagnosis;
+import com.mdtlabs.coreplatform.common.model.entity.spice.PatientPregnancyDetails;
 import com.mdtlabs.coreplatform.common.model.entity.spice.PatientSymptom;
 import com.mdtlabs.coreplatform.common.model.entity.spice.PatientTracker;
 import com.mdtlabs.coreplatform.common.model.entity.spice.RedRiskNotification;
 import com.mdtlabs.coreplatform.common.model.entity.spice.ScreeningLog;
 import com.mdtlabs.coreplatform.common.util.CommonUtil;
+import com.mdtlabs.coreplatform.common.util.DateUtil;
 import com.mdtlabs.coreplatform.spiceservice.AdminApiInterface;
 import com.mdtlabs.coreplatform.spiceservice.NotificationApiInterface;
 import com.mdtlabs.coreplatform.spiceservice.UserApiInterface;
@@ -70,6 +77,7 @@ import com.mdtlabs.coreplatform.spiceservice.customizedmodules.service.Customize
 import com.mdtlabs.coreplatform.spiceservice.devicedetails.service.DeviceDetailsService;
 import com.mdtlabs.coreplatform.spiceservice.glucoselog.service.GlucoseLogService;
 import com.mdtlabs.coreplatform.spiceservice.mentalhealth.service.MentalHealthService;
+import com.mdtlabs.coreplatform.spiceservice.patient.repository.PatientPregnancyDetailsRepository;
 import com.mdtlabs.coreplatform.spiceservice.patientsymptom.service.PatientSymptomService;
 import com.mdtlabs.coreplatform.spiceservice.patienttracker.service.PatientTrackerService;
 import com.mdtlabs.coreplatform.spiceservice.screeninglog.repository.ScreeningLogRepository;
@@ -124,6 +132,9 @@ class ScreeningLogServiceImplTest {
     private UserApiInterface userApiInterface;
     @Mock
     private NotificationApiInterface notificationApiInterface;
+
+    @Mock
+    private PatientPregnancyDetailsRepository patientPregnancyDetailsRepository;
 
     @Test
     @DisplayName("addScreeningLog screeningLogDTO Data Null Test")
@@ -416,9 +427,8 @@ class ScreeningLogServiceImplTest {
         ScreeningLog screeningLog = TestDataProvider.getScreeningLog();
         PatientAssessment patientAssessment = TestDataProvider.getPatientAssessment();
         screeningLogDTO.getBpLog().setBpLogDetails(TestDataProvider.getBpLogDetails());
+        screeningLogDTO.setPregnancyAnc(TestDataProvider.getPregnancyAncDTO());
         Site site = TestDataProvider.getSiteObject();
-        MockedStatic<CommonUtil> commonUtil = mockStatic(CommonUtil.class);
-        MockedStatic<UserSelectedTenantContextHolder> userHolder = mockStatic(UserSelectedTenantContextHolder.class);
         ScreeningLog screeningLogWithId = TestDataProvider.getScreeningLog();
         ScreeningLog screeningLogWithOutId = new ScreeningLog();
         ScreeningLog newScreeningLog = new ScreeningLog();
@@ -426,18 +436,26 @@ class ScreeningLogServiceImplTest {
         screeningLogWithId.setId(1l);
         screeningLogWithOutId.setIsLatest(true);
         ResponseEntity<Site> siteDetails = new ResponseEntity<>(site, HttpStatus.OK);
-        MockedStatic<UserContextHolder> userContextHolder = mockStatic(UserContextHolder.class);
         UserDTO userDTO = TestDataProvider.getUserDTO();
         userDTO.setId(1L);
+        PatientPregnancyDetails existingPregnancyDetails = TestDataProvider.getPatientPregnancyDetails();
+        PatientPregnancyDetails pregnancyDetails = TestDataProvider.getPatientPregnancyDetails();
+        pregnancyDetails.setLastMenstrualPeriodDate(new Date());
+        pregnancyDetails.setEstimatedDeliveryDate( DateUtil.addDate(pregnancyDetails.getLastMenstrualPeriodDate(), 280));
+        pregnancyDetails.setLatest(Constants.BOOLEAN_TRUE);
+        pregnancyDetails.setPatientTrackId(patientTracker.getId());
+        UserResponseDTO userResponseDTO = TestDataProvider.getUserResponseDTO();
+        userResponseDTO.setTenantId(TestConstants.ONE);
+        ResponseEntity<List<UserResponseDTO>> users = new ResponseEntity<>(List.of(userResponseDTO), HttpStatus.OK);
+        RedRiskNotification redRiskNotification = TestDataProvider.getRedRiskNotification();
 
         // when
-        commonUtil.when(CommonUtil::getAuthToken).thenReturn("BearerTest");
-        userHolder.when(UserSelectedTenantContextHolder::get).thenReturn(1l);
+        TestDataProvider.init();
+        TestDataProvider.getStaticMock();
         when(modelMapper.getConfiguration()).thenReturn(new InheritingConfiguration());
-        userContextHolder.when(UserContextHolder::getUserDto).thenReturn(userDTO);
         patientTracker.setPatientStatus("Other");
         patientTracker.setScreeningLogId(1l);
-        when(apiInterface.getSiteById("BearerTest", 1l, 1L)).thenReturn(siteDetails);
+        when(apiInterface.getSiteById(Constants.AUTH_TOKEN_SUBJECT, 1l, 1L)).thenReturn(siteDetails);
         when(patientTrackerService.findByNationalIdIgnoreCaseAndCountryIdAndIsDeleted("123qwe456",
                 1l, Constants.BOOLEAN_FALSE)).thenReturn(patientTracker);
         when(assessmentRepository.save(new PatientAssessment(1l,
@@ -445,9 +463,16 @@ class ScreeningLogServiceImplTest {
         when(screeningMapper.mapScreeningLog(screeningLogDTO, newScreeningLog, site)).thenReturn(screeningLog);
         when(screeningMapper.mapPatientTracker(patientTracker, screeningLogDTO, site)).thenReturn(patientTracker);
         when(screeningLogRepository.findById(1l)).thenReturn(Optional.ofNullable(screeningLog));
+        when(patientPregnancyDetailsRepository.findByPatientTrackIdAndIsLatestAndIsDeleted(patientTracker.getId(),
+                Constants.BOOLEAN_TRUE, Constants.BOOLEAN_FALSE)).thenReturn(existingPregnancyDetails);
         when(screeningLogRepository.save(screeningLogWithOutId)).thenReturn(screeningLogWithId);
+        when(modelMapper.map(screeningLogDTO.getPregnancyAnc(), PatientPregnancyDetails.class)).thenReturn(pregnancyDetails);
+        when(patientPregnancyDetailsRepository.save(pregnancyDetails)).thenReturn(pregnancyDetails);
         screeningLogDTO.setCustomizedWorkflows(List.of());
         screeningLogDTO.setGlucoseLog(null);
+        when(userApiInterface.getUsersByRoleName(Constants.AUTH_TOKEN_SUBJECT, 1L, Constants.ROLE_RED_RISK_USER)).thenReturn(users);
+        when(notificationApiInterface.saveOutBoundSms(anyString(), anyLong(), anyList())).thenReturn(Constants.MAIL_SMTP_SSL_TRUST);
+        when(redRiskNotificationRepository.save(any(RedRiskNotification.class))).thenReturn(redRiskNotification);
 
         // then
         ScreeningLog response = screeningLogServiceImpl.addScreeningLog(screeningLogDTO);
@@ -456,9 +481,8 @@ class ScreeningLogServiceImplTest {
         Assertions.assertNotNull(response.getId());
         Assertions.assertEquals(site.getId(), response.getSiteId());
         Assertions.assertEquals(site.getCountryId(), response.getCountryId());
-        commonUtil.close();
-        userContextHolder.close();
-        userHolder.close();
+        Assertions.assertEquals(TestConstants.ONE, response.getPatientTrackId());
+        TestDataProvider.cleanUp();
     }
 
     @Test
@@ -489,7 +513,6 @@ class ScreeningLogServiceImplTest {
         MockedStatic<UserContextHolder> userContextHolder = mockStatic(UserContextHolder.class);
         UserDTO userDTO = TestDataProvider.getUserDTO();
         userDTO.setId(1L);
-
 
         // when
         commonUtil.when(CommonUtil::getAuthToken).thenReturn("BearerTest");
@@ -725,6 +748,7 @@ class ScreeningLogServiceImplTest {
         PatientSymptom patientSymptom = TestDataProvider.getPatientSymptom();
         patientSymptom.setType(Constants.PREGNANCY_SYMPTOMS);
         patientSymptom.setBpLogId(1L);
+        patientSymptom.setPatientPregnancyId(TestConstants.ONE);
         patientSymptom.setGlucoseLogId(null);
         List<PatientSymptom> patientSymptoms = List.of(patientSymptom);
         PatientTracker patientTracker = TestDataProvider.getPatientTracker();
@@ -745,8 +769,54 @@ class ScreeningLogServiceImplTest {
 
         //then
         screeningLogServiceImpl.setPregnancySymptoms(pregnancyAncDTO, TestConstants.ONE, TestConstants.ONE,
-                patientTracker, TestConstants.ONE);
+                patientTracker, TestConstants.ONE, TestConstants.ONE);
         verify(patientSymptomService).addPatientSymptoms(patientSymptoms);
+        TestDataProvider.cleanUp();
+    }
+
+    @Test
+    void addScreeningLogPregnancyFalse() {
+        // given
+        ScreeningLogDTO screeningLogDTO = TestDataProvider.getScreeningLogDTO();
+        screeningLogDTO.setUnitMeasurement("imperial");
+        ScreeningLog screeningLog = TestDataProvider.getScreeningLog();
+        PatientAssessment patientAssessment = TestDataProvider.getPatientAssessment();
+        screeningLogDTO.getBpLog().setBpLogDetails(TestDataProvider.getBpLogDetails());
+        Site site = TestDataProvider.getSiteObject();
+        ScreeningLog screeningLogWithId = TestDataProvider.getScreeningLog();
+        ScreeningLog screeningLogWithOutId = new ScreeningLog();
+        ScreeningLog newScreeningLog = new ScreeningLog();
+        PatientTracker patientTracker = TestDataProvider.getPatientTracker();
+        screeningLogWithId.setId(1l);
+        screeningLogWithOutId.setIsLatest(true);
+        ResponseEntity<Site> siteDetails = new ResponseEntity<>(site, HttpStatus.OK);
+
+        // when
+        TestDataProvider.init();
+        TestDataProvider.getStaticMock();
+        when(modelMapper.getConfiguration()).thenReturn(new InheritingConfiguration());
+        patientTracker.setPatientStatus("Other");
+        patientTracker.setScreeningLogId(1l);
+        when(apiInterface.getSiteById(Constants.AUTH_TOKEN_SUBJECT, 1l, 1L)).thenReturn(siteDetails);
+        when(patientTrackerService.findByNationalIdIgnoreCaseAndCountryIdAndIsDeleted("123qwe456",
+                1l, Constants.BOOLEAN_FALSE)).thenReturn(patientTracker);
+        when(assessmentRepository.save(new PatientAssessment(1l,
+                null, Constants.SCREENING, null, 1l))).thenReturn(patientAssessment);
+        when(screeningMapper.mapScreeningLog(screeningLogDTO, newScreeningLog, site)).thenReturn(screeningLog);
+        when(screeningMapper.mapPatientTracker(patientTracker, screeningLogDTO, site)).thenReturn(patientTracker);
+        when(screeningLogRepository.findById(1l)).thenReturn(Optional.ofNullable(screeningLog));
+        when(screeningLogRepository.save(screeningLogWithOutId)).thenReturn(screeningLogWithId);
+        screeningLogDTO.setCustomizedWorkflows(List.of());
+        screeningLogDTO.setGlucoseLog(null);
+
+        // then
+        ScreeningLog response = screeningLogServiceImpl.addScreeningLog(screeningLogDTO);
+        Assertions.assertNotNull(siteDetails.getBody());
+        Assertions.assertNotNull(response);
+        Assertions.assertNotNull(response.getId());
+        Assertions.assertEquals(site.getId(), response.getSiteId());
+        Assertions.assertEquals(site.getCountryId(), response.getCountryId());
+        Assertions.assertEquals(TestConstants.ONE, response.getPatientTrackId());
         TestDataProvider.cleanUp();
     }
 }

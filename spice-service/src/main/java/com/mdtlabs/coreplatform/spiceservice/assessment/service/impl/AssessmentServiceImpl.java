@@ -779,10 +779,10 @@ public class AssessmentServiceImpl implements AssessmentService {
      */
     private void constructPatientPregnancyResponse(AssessmentDTO assessmentDto, AssessmentResponseDTO response, PatientTracker patientTracker) {
         Logger.logInfo("In AssessmentServiceImpl, constructing patient pregnancy response");
-        if (!Objects.isNull(assessmentDto.getPregnancyAnc())) {
-            PregnancyAncDTO pregnancyAncResponse = assessmentDto.getPregnancyAnc();
-            pregnancyAncResponse.setIsPregnantAnc(patientTracker.getIsPregnantAnc());
-            pregnancyAncResponse.setLastMenstrualDateAnc(patientTracker.getLastMenstrualDateAnc());
+        PregnancyAncDTO pregnancyAncResponse = assessmentDto.getPregnancyAnc();
+        if (!Objects.isNull(pregnancyAncResponse)) {
+            pregnancyAncResponse.setIsPregnant(patientTracker.getIsPregnant());
+            pregnancyAncResponse.setLastMenstrualPeriodDate(pregnancyAncResponse.getLastMenstrualPeriodDate());
             if (!Objects.isNull(patientTracker.getConfirmDiagnosis())) {
                 pregnancyAncResponse.setIsGestationalDiabetes(patientTracker.getConfirmDiagnosis()
                         .stream().anyMatch(diagnosis -> Objects.equals(diagnosis, Constants.GESTATIONAL_DIABETES)));
