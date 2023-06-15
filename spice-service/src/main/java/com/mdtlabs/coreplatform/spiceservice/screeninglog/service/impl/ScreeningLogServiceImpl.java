@@ -148,6 +148,7 @@ public class ScreeningLogServiceImpl implements ScreeningLogService {
         PatientTracker patientTracker = createPatientTracker(screeningLogDto, site);
         ScreeningLog screeningLogResponse = screeningLogRepository.save(screeningLogData);
         patientTracker.setScreeningLogId(screeningLogResponse.getId());
+        addMentalHealth(screeningLogDto, patientTracker);
         if (Objects.isNull(patientTracker.getId()) && !patientTracker.getPatientStatus().equals(Constants.ENROLLED)) {
             patientTracker = patientTrackerService.addOrUpdatePatientTracker(patientTracker);
         }
@@ -214,6 +215,44 @@ public class ScreeningLogServiceImpl implements ScreeningLogService {
         }
         
         return glucoseLog;
+    }
+
+    /**
+     * This method adds the mental health QA for patient.
+     *
+     * @param screeningLogDto - screening log dto
+     * @param patientTracker  - patient tracker entity
+     */
+    private void addMentalHealth(ScreeningLogDTO screeningLogDto, PatientTracker patientTracker) {
+        MentalHealth mentalHealth = new MentalHealth();
+        boolean createMentalHealth = !Objects.isNull(screeningLogDto.getPhq4()) || !Objects.isNull(screeningLogDto.getSuicideScreener()) ||
+                !Objects.isNull(screeningLogDto.getSubstanceAbuse());
+        if (createMentalHealth) {
+            patientTrackerService.resetMentalHealthDetails(patientTracker);
+            mentalHealth.setPatientTrackId(patientTracker.getId());
+        }
+        if (!Objects.isNull(screeningLogDto.getPhq4())) {
+            mentalHealth.setPhq4Score(screeningLogDto.getPhq4().getPhq4Score());
+            mentalHealth.setPhq4RiskLevel(screeningLogDto.getPhq4().getPhq4RiskLevel());
+            mentalHealth.setPhq4MentalHealth(screeningLogDto.getPhq4().getPhq4MentalHealth());
+            mentalHealthService.setPhq4Score(mentalHealth);
+            patientTracker.setPhq4FirstScore(mentalHealth.getPhq4FirstScore());
+            patientTracker.setPhq4SecondScore(mentalHealth.getPhq4SecondScore());
+            patientTracker.setPhq4RiskLevel(mentalHealth.getPhq4RiskLevel());
+            patientTracker.setPhq4Score(mentalHealth.getPhq4Score());
+        }
+        if (!Objects.isNull(screeningLogDto.getSuicideScreener())) {
+            mentalHealth.setSuicideScreener(screeningLogDto.getSuicideScreener());
+            mentalHealth.setSuicidalIdeation(screeningLogDto.getSuicidalIdeation());
+            patientTracker.setSuicidalIdeation(mentalHealth.getSuicidalIdeation());
+        }
+        if (!Objects.isNull(screeningLogDto.getSubstanceAbuse())) {
+            mentalHealth.setSubstanceAbuse(screeningLogDto.getSubstanceAbuse());
+            mentalHealth.setCageAid(screeningLogDto.getCageAid());
+            patientTracker.setCageAid(mentalHealth.getCageAid());
+        }
+        if (createMentalHealth)
+            mentalHealthService.createMentalHealth(mentalHealth, patientTracker, Boolean.TRUE);
     }
 
     /**
@@ -370,14 +409,6 @@ public class ScreeningLogServiceImpl implements ScreeningLogService {
         screeningMapper.mapPatientTracker(patientTracker, screeningLog, site);
         updateBpAndGlucoseValues(patientTracker, screeningLog);
         patientTracker.setScreeningReferral(screeningLog.getIsReferAssessment());
-        if (!Objects.isNull(screeningLog.getPhq4())) {
-            MentalHealth phq4 = screeningLog.getPhq4();
-            mentalHealthService.setPhq4Score(phq4);
-            patientTracker.setPhq4FirstScore(phq4.getPhq4FirstScore());
-            patientTracker.setPhq4SecondScore(phq4.getPhq4SecondScore());
-            patientTracker.setPhq4RiskLevel(screeningLog.getPhq4().getPhq4RiskLevel());
-            patientTracker.setPhq4Score(screeningLog.getPhq4().getPhq4Score());
-        }
         if(Objects.nonNull(screeningLog.getQrCode())) {
             patientTracker.setQrCode(screeningLog.getQrCode());
         }

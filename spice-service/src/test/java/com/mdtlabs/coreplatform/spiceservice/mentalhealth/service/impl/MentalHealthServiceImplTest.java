@@ -15,6 +15,7 @@ import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 
+import static org.mockito.Mockito.doNothing;
 import static org.mockito.Mockito.when;
 
 import com.mdtlabs.coreplatform.common.exception.BadRequestException;
@@ -29,6 +30,8 @@ import com.mdtlabs.coreplatform.spiceservice.common.mapper.MentalHealthMapper;
 import com.mdtlabs.coreplatform.spiceservice.mentalhealth.repository.MentalHealthRepository;
 import com.mdtlabs.coreplatform.spiceservice.patienttracker.service.PatientTrackerService;
 import com.mdtlabs.coreplatform.spiceservice.util.TestDataProvider;
+import org.modelmapper.ModelMapper;
+import org.modelmapper.internal.InheritingConfiguration;
 
 /**
  * <p>
@@ -51,6 +54,8 @@ public class MentalHealthServiceImplTest {
     private MentalHealthRepository mentalHealthRepository;
     @Mock
     private MentalHealthMapper mentalHealthMapper;
+    @Mock
+    private ModelMapper mapper;
 
     @Test
     @DisplayName("MentalHealthCreate BadRequest Test")
@@ -75,6 +80,7 @@ public class MentalHealthServiceImplTest {
         when(patientTrackerService.getPatientTrackerById(mentalHealth.getPatientTrackId()))
                 .thenReturn(TestDataProvider.getPatientTracker());
         when(mentalHealthRepository.findByIdAndIsDeleted(1L, false)).thenReturn(null);
+        when(mapper.getConfiguration()).thenReturn(new InheritingConfiguration());
 
         // then
         Assertions.assertThrows(DataNotFoundException.class, () -> {
@@ -94,6 +100,7 @@ public class MentalHealthServiceImplTest {
                 .thenReturn(TestDataProvider.getPatientTracker());
         when(mentalHealthRepository.findByIdAndIsDeleted(1L, false)).thenReturn(mentalHealth);
         when(mentalHealthRepository.save(mentalHealth)).thenReturn(mentalHealth);
+        when(mapper.getConfiguration()).thenReturn(new InheritingConfiguration());
 
         // then
         MentalHealth mentalHealthResponse = mentalHealthServiceImpl.createOrUpdateMentalHealth(mentalHealth);
@@ -114,6 +121,8 @@ public class MentalHealthServiceImplTest {
                 .thenReturn(TestDataProvider.getPatientTracker());
         when(mentalHealthRepository.findByPatientTrackIdAndIsDeletedAndIsLatest(1L, false, true))
                 .thenReturn(mentalHealth);
+        when(mapper.getConfiguration()).thenReturn(new InheritingConfiguration());
+        doNothing().when(mapper).map(mentalHealth, mentalHealth);
         when(mentalHealthRepository.save(mentalHealth)).thenReturn(mentalHealth);
 
         // then
@@ -135,6 +144,7 @@ public class MentalHealthServiceImplTest {
                 .thenReturn(TestDataProvider.getPatientTracker());
         when(mentalHealthRepository.findByPatientTrackIdAndIsDeletedAndIsLatest(1L, false, true)).thenReturn(null);
         when(mentalHealthRepository.save(mentalHealth)).thenReturn(mentalHealth);
+        when(mapper.getConfiguration()).thenReturn(new InheritingConfiguration());
 
         // then
         MentalHealth mentalHealthResponse = mentalHealthServiceImpl.createOrUpdateMentalHealth(mentalHealth);
@@ -159,6 +169,7 @@ public class MentalHealthServiceImplTest {
                 .thenReturn(TestDataProvider.getPatientTracker());
         when(mentalHealthRepository.findByPatientTrackIdAndIsDeletedAndIsLatest(1L, false, true)).thenReturn(null);
         when(mentalHealthRepository.save(mentalHealth)).thenReturn(mentalHealth);
+        when(mapper.getConfiguration()).thenReturn(new InheritingConfiguration());
         mentalHealth.setPhq4MentalHealth(mentalHealthList);
 
         // then

@@ -1,5 +1,7 @@
 package com.mdtlabs.coreplatform.spiceservice.util;
 
+import java.util.Map;
+
 /**
  * <p>
  *   This class has the Constants for test classes.
@@ -25,4 +27,8 @@ public class TestConstants {
     public static final String TYPE = "testUnit";
     public static final String MENTAL_HEALTH_DISORDER_TYPE = "Known Patient";
     public static final String MENTAL_HEALTH_CONDITION = "Doing well";
+    public static final Map<String, String> SUICIDE_SCREENER = Map.of("If Yes, have you ever attempted or had a plan to go ahead with it?", "Yes");
+    public static final String SUICIDAL_IDEATION = "Yes";
+    public static final Map<String, String> SUBSTANCE_ABUSE = Map.of("Do you take alcohol or any other substance?", "Yes");
+    public static final Integer CageId  = 1;
 }

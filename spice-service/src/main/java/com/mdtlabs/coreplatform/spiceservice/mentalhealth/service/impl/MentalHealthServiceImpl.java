@@ -66,6 +66,7 @@ public class MentalHealthServiceImpl implements MentalHealthService {
                 oldMentalHealth.setLatest(Constants.BOOLEAN_TRUE);
                 newMentalHealth = mentalHealthRepository.save(oldMentalHealth);
             } else {
+                patientTrackerService.resetMentalHealthDetails(patientTracker);
                 newMentalHealth = createMentalHealth(mentalHealth, patientTracker, Constants.BOOLEAN_FALSE);
             }
         } else {
@@ -137,11 +138,6 @@ public class MentalHealthServiceImpl implements MentalHealthService {
         }
         mentalHealth.setLatest(Constants.BOOLEAN_TRUE);
         mentalHealth.setAssessmentTenantId(UserSelectedTenantContextHolder.get());
-        patientTracker.setPhq9Score(null);
-        patientTracker.setPhq9RiskLevel(null);
-        patientTracker.setGad7Score(null);
-        patientTracker.setGad7RiskLevel(null);
         return mentalHealthRepository.save(mentalHealth);
     }
-
 }

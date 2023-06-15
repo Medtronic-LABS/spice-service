@@ -297,6 +297,7 @@ public class AssessmentServiceImpl implements AssessmentService {
                                           PatientTracker patientTracker, BpLog bpLog, Long glucoseId, Long assessmentLogId) {
         Logger.logInfo("In AssessmentServiceImpl, constructing patient response");
         if (!Objects.isNull(assessmentDto.getPhq4())) {
+            patientTrackerService.resetMentalHealthDetails(patientTracker);
             MentalHealth mentalHealth = mapper.map(assessmentDto.getPhq4(), new TypeToken<MentalHealth>() {
             }.getType());
             mentalHealthService.setPhq4Score(mentalHealth);

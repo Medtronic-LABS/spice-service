@@ -162,4 +162,12 @@ public interface PatientTrackerService {
      * @return PatientTracker - patient tracker entity 
      */
     public PatientTracker getPatientTrackerByQrCode(String qrCode);
+
+    /**
+     * Reset Mental health details in Patient Tracker.
+     *
+     * @param patientTracker - entity
+     */
+    public void resetMentalHealthDetails(PatientTracker patientTracker);
+
 }

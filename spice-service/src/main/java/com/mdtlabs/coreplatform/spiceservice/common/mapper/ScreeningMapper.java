@@ -44,11 +44,6 @@ public class ScreeningMapper {
         screeningLog.setDeviceInfoId(screeningLogDto.getDeviceInfoId());
         screeningLog.setCategory(screeningLogDto.getCategory());
         screeningLog.setScreeningDateTime(screeningLogDto.getScreeningDateTime());
-        if (!Objects.isNull(screeningLogDto.getPhq4())) {
-            screeningLog.setPhq4score(screeningLogDto.getPhq4().getPhq4Score());
-            screeningLog.setPhq4RiskLevel(screeningLogDto.getPhq4().getPhq4RiskLevel());
-            screeningLog.setPhq4MentalHealth(screeningLogDto.getPhq4().getPhq4MentalHealth());
-        }
         screeningLog.setSiteId(site.getId());
         screeningLog.setOperatingUnitId(site.getOperatingUnit().getId());
         screeningLog.setCountryId(site.getCountryId());

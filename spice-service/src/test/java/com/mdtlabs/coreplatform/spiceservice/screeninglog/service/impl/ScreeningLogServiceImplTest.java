@@ -162,6 +162,9 @@ class ScreeningLogServiceImplTest {
         ScreeningLog screeningLog = TestDataProvider.getScreeningLog();
         screeningLogDTO.getBpLog().setBpLogDetails(TestDataProvider.getBpLogDetails());
         Site site = TestDataProvider.getSiteObject();
+        MentalHealth mentalHealth = TestDataProvider.getMentalHealth();
+        mentalHealth.setLatest(Boolean.FALSE);
+        mentalHealth.setAssessmentTenantId(null);
         MockedStatic<CommonUtil> commonUtil = mockStatic(CommonUtil.class);
         MockedStatic<UserSelectedTenantContextHolder> userHolder = mockStatic(UserSelectedTenantContextHolder.class);
         ScreeningLog screeningLogWithId = TestDataProvider.getScreeningLog();
@@ -193,6 +196,7 @@ class ScreeningLogServiceImplTest {
                 1l, Constants.BOOLEAN_FALSE)).thenReturn(patientTracker);
         when(assessmentRepository.save(new PatientAssessment(1l,
                 1l, Constants.SCREENING, null, 1l))).thenReturn(assessment);
+        when(mentalHealthService.createMentalHealth(mentalHealth, patientTracker, Boolean.TRUE)).thenReturn(mentalHealth);
         customizedModulesService.createCustomizedModules(screeningLogDTO.getCustomizedWorkflows(),
                 Constants.WORKFLOW_SCREENING, 1l);
         when(screeningMapper.mapScreeningLog(screeningLogDTO, newScreeningLog, site)).thenReturn(screeningLog);
@@ -247,6 +251,9 @@ class ScreeningLogServiceImplTest {
         ScreeningLog screeningLog = TestDataProvider.getScreeningLog();
         screeningLogDTO.getBpLog().setBpLogDetails(TestDataProvider.getBpLogDetails());
         PatientAssessment patientAssessment = TestDataProvider.getPatientAssessment();
+        MentalHealth mentalHealth = TestDataProvider.getMentalHealth();
+        mentalHealth.setLatest(Boolean.FALSE);
+        mentalHealth.setAssessmentTenantId(null);
         MockedStatic<CommonUtil> commonUtil = mockStatic(CommonUtil.class);
         MockedStatic<UserSelectedTenantContextHolder> userHolder = mockStatic(UserSelectedTenantContextHolder.class);
         ScreeningLog screeningLogWithId = TestDataProvider.getScreeningLog();
@@ -275,6 +282,7 @@ class ScreeningLogServiceImplTest {
                 1l, Constants.BOOLEAN_FALSE)).thenReturn(patientTracker);
         when(assessmentRepository.save(new PatientAssessment(1l,
                 null, Constants.SCREENING, null, 1l))).thenReturn(patientAssessment);
+        when(mentalHealthService.createMentalHealth(mentalHealth, patientTracker, Boolean.TRUE)).thenReturn(mentalHealth);
         when(screeningMapper.mapScreeningLog(screeningLogDTO, newScreeningLog, site)).thenReturn(screeningLog);
         when(screeningLogRepository.save(screeningLogWithOutId)).thenReturn(screeningLogWithId);
         when(screeningMapper.mapPatientTracker(new PatientTracker(), screeningLogDTO, site)).thenReturn(patientTracker);
@@ -296,6 +304,9 @@ class ScreeningLogServiceImplTest {
     void addScreeningLogWithNewPatientTrackerNullMental() {
         // given
         ScreeningLogDTO screeningLogDTO = TestDataProvider.getScreeningLogDTO();
+        screeningLogDTO.setSubstanceAbuse(null);
+        screeningLogDTO.setSuicideScreener(null);
+        screeningLogDTO.setPhq4(null);
         ScreeningLog screeningLog = TestDataProvider.getScreeningLog();
         PatientAssessment patientAssessment = TestDataProvider.getPatientAssessment();
         screeningLogDTO.getBpLog().setBpLogDetails(TestDataProvider.getBpLogDetails());
@@ -345,6 +356,8 @@ class ScreeningLogServiceImplTest {
     void addScreeningLogWithNewPatientTrackerStatusTest() {
         // given
         ScreeningLogDTO screeningLogDTO = TestDataProvider.getScreeningLogDTO();
+        screeningLogDTO.setSubstanceAbuse(null);
+        screeningLogDTO.setSuicideScreener(null);
         ScreeningLog screeningLog = TestDataProvider.getScreeningLog();
         PatientAssessment patientAssessment = TestDataProvider.getPatientAssessment();
         screeningLogDTO.getBpLog().setBpLogDetails(TestDataProvider.getBpLogDetails());
@@ -397,6 +410,8 @@ class ScreeningLogServiceImplTest {
     void addScreeningLogTest() {
         // given
         ScreeningLogDTO screeningLogDTO = TestDataProvider.getScreeningLogDTO();
+        screeningLogDTO.setSubstanceAbuse(null);
+        screeningLogDTO.setSuicideScreener(null);
         screeningLogDTO.setUnitMeasurement("imperial");
         ScreeningLog screeningLog = TestDataProvider.getScreeningLog();
         PatientAssessment patientAssessment = TestDataProvider.getPatientAssessment();
@@ -451,6 +466,8 @@ class ScreeningLogServiceImplTest {
     void addScreeningLogNullBioData() {
         // given
         ScreeningLogDTO screeningLogDTO = TestDataProvider.getScreeningLogDTO();
+        screeningLogDTO.setSubstanceAbuse(null);
+        screeningLogDTO.setSuicideScreener(null);
         screeningLogDTO.setBioMetrics(null);
         ScreeningLog screeningLog = TestDataProvider.getScreeningLog();
         PatientAssessment patientAssessment = TestDataProvider.getPatientAssessment();

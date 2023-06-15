@@ -797,4 +797,13 @@ class PatientTrackerServiceTest {
         patientTrackerService.patientAdvanceSearch(patientRequestDTO);
         TestDataProvider.cleanUp();
     }
+
+    @Test
+    void resetMentalHealthDetailsTest() {
+        //given
+        PatientTracker patientTracker = TestDataProvider.getPatientTracker();
+        //then
+        patientTrackerService.resetMentalHealthDetails(patientTracker);
+        Assertions.assertNotNull(patientTracker);
+    }
 }

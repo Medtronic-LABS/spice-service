@@ -438,6 +438,11 @@ public class TestDataProvider {
         mentalHealth.setPatientTrackId(1l);
         mentalHealth.setTenantId(4l);
         mentalHealth.setId(1l);
+        mentalHealth.setLatest(Boolean.TRUE);
+        mentalHealth.setSuicideScreener(TestConstants.SUICIDE_SCREENER);
+        mentalHealth.setSuicidalIdeation(TestConstants.SUICIDAL_IDEATION);
+        mentalHealth.setSubstanceAbuse(TestConstants.SUBSTANCE_ABUSE);
+        mentalHealth.setCageAid(TestConstants.CageId);
         return mentalHealth;
     }
 
@@ -635,6 +640,10 @@ public class TestDataProvider {
         screeningLog.setSiteId(1l);
         screeningLog.setCountryId(3l);
         screeningLog.setDeviceInfoId(1l);
+        screeningLog.setSuicideScreener(TestConstants.SUICIDE_SCREENER);
+        screeningLog.setSuicidalIdeation(TestConstants.SUICIDAL_IDEATION);
+        screeningLog.setSubstanceAbuse(TestConstants.SUBSTANCE_ABUSE);
+        screeningLog.setCageAid(TestConstants.CageId);
         return screeningLog;
     }
 

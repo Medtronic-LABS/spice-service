@@ -523,7 +523,6 @@ public class PatientServiceImpl extends GenericServiceImpl<Patient> implements P
             patientTracker.setConfirmDiagnosis(diagnosisList);
             patientTracker.setIsHtnDiagnosis(data.getPatientStatus().getIsHtnDiagnosis());
             patientTracker.setIsDiabetesDiagnosis(data.getPatientStatus().getIsDiabetesDiagnosis());
-
         }
         return patientDiagnosis;
     }
@@ -577,6 +576,7 @@ public class PatientServiceImpl extends GenericServiceImpl<Patient> implements P
     private void setMentalHealthValues(EnrollmentRequestDTO data, PatientTracker patientTracker,
         EnrollmentResponseDTO response) {
         if (!Objects.isNull(data.getPhq4())) {
+            patientTrackerService.resetMentalHealthDetails(patientTracker);
             MentalHealth mentalHealth = mapper.map(data.getPhq4(), MentalHealth.class);
             mentalHealthService.setPhq4Score(mentalHealth);
             mentalHealth.setPatientTrackId(patientTracker.getId());

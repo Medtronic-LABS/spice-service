@@ -608,4 +608,20 @@ public class PatientTrackerServiceImpl implements PatientTrackerService {
     public PatientTracker getPatientTrackerByQrCode(String qrCode) {
         return patientTrackerRepository.findByQrCode(qrCode);
     }
+
+    /**
+     * {@inheritDoc}
+     */
+    public void resetMentalHealthDetails(PatientTracker patientTracker) {
+        patientTracker.setPhq4RiskLevel(null);
+        patientTracker.setPhq4Score(null);
+        patientTracker.setPhq4FirstScore(null);
+        patientTracker.setPhq4SecondScore(null);
+        patientTracker.setPhq9Score(null);
+        patientTracker.setPhq9RiskLevel(null);
+        patientTracker.setGad7Score(null);
+        patientTracker.setGad7RiskLevel(null);
+        patientTracker.setSuicidalIdeation(null);
+        patientTracker.setCageAid(null);
+    }
 }
