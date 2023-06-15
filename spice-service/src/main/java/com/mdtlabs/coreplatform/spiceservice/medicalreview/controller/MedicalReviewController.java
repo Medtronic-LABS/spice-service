@@ -1,9 +1,13 @@
 package com.mdtlabs.coreplatform.spiceservice.medicalreview.controller;
 
+import java.util.HashMap;
+import java.util.List;
 import java.util.Map;
 
+import com.mdtlabs.coreplatform.common.Constants;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
+import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
@@ -80,5 +84,17 @@ public class MedicalReviewController {
     public SuccessResponse<Map<String, Integer>> getMedicalReviewCount(@RequestBody RequestDTO request) {
         return new SuccessResponse<>(SuccessCode.GET_MEDICAL_REVIEW_COUNT,
                 medicalReviewService.getPrescriptionAndLabtestCount(request), HttpStatus.OK);
+    }
+
+    /**
+     * Used to get instructions
+     * @return SuccessResponse - response
+     */
+    @GetMapping("/get-instructions")
+    @TenantValidation
+    public SuccessResponse<Map<String, List<String>>> getInstruction() {
+        Map<String, List<String>>  instrctions = new HashMap<>();
+        instrctions.put(Constants.INSTRUCTIONS, medicalReviewService.getInstruction());
+        return new SuccessResponse<>(SuccessCode.GET_INSTRUCTION_SUCCESS, instrctions, HttpStatus.OK);
     }
 }

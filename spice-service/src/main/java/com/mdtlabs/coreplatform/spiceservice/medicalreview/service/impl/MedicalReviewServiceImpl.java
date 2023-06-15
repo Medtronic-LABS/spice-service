@@ -8,6 +8,7 @@ import java.util.Objects;
 import java.util.Set;
 import java.util.stream.Collectors;
 
+import com.mdtlabs.coreplatform.common.MessageValidator;
 import org.apache.commons.lang.StringUtils;
 import org.modelmapper.Conditions;
 import org.modelmapper.ModelMapper;
@@ -61,7 +62,7 @@ import com.mdtlabs.coreplatform.spiceservice.metadata.service.CultureService;
 import com.mdtlabs.coreplatform.spiceservice.metadata.service.PhysicalExaminationService;
 import com.mdtlabs.coreplatform.spiceservice.patient.service.PatientService;
 import com.mdtlabs.coreplatform.spiceservice.patientlabtest.service.PatientLabTestService;
-    import com.mdtlabs.coreplatform.spiceservice.patientnutritionlifestyle.service.PatientNutritionLifestyleService;
+import com.mdtlabs.coreplatform.spiceservice.patientnutritionlifestyle.service.PatientNutritionLifestyleService;
 import com.mdtlabs.coreplatform.spiceservice.patienttracker.service.PatientTrackerService;
 import com.mdtlabs.coreplatform.spiceservice.patienttreatmentplan.service.PatientTreatmentPlanService;
 import com.mdtlabs.coreplatform.spiceservice.patientvisit.service.PatientVisitService;
@@ -747,5 +748,12 @@ public class MedicalReviewServiceImpl implements MedicalReviewService {
         }
         patientTracker.setLastReviewDate(patientMedicalReview.getCreatedAt());
         patientTrackerService.addOrUpdatePatientTracker(patientTracker);
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    public List<String> getInstruction() {
+        return MessageValidator.getInstance().getMessage(Constants.INSTRUCTIONS);
     }
 }

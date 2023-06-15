@@ -1,5 +1,6 @@
 package com.mdtlabs.coreplatform.spiceservice.medicalreview.service;
 
+import java.util.List;
 import java.util.Map;
 
 import com.mdtlabs.coreplatform.common.model.dto.spice.MedicalReviewDTO;
@@ -47,4 +48,9 @@ public interface MedicalReviewService {
      */
     public Map<String, Integer> getPrescriptionAndLabtestCount(RequestDTO request);
 
+    /**
+     * Used to get instruction
+     * @return List<String>
+     */
+    List<String> getInstruction();
 }

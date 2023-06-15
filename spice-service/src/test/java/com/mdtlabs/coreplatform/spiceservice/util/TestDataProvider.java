@@ -1792,4 +1792,11 @@ public class TestDataProvider {
     	return counselorAssessmentDTO;
     }
 
+    public static List<String> getInstructions() {
+        List<String> instructions =  new ArrayList<>();
+        instructions.add("High-risk Pregnancy Criteria");
+        instructions.add("1. Bleeding at any time in the pregnancy before labour");
+        instructions.add("2. Young (<18 years) and older (>35 years) mothers in their first pregnancy");
+        return instructions;
+    }
 }

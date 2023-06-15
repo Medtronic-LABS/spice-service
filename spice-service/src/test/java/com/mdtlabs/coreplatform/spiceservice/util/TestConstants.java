@@ -31,4 +31,6 @@ public class TestConstants {
     public static final String SUICIDAL_IDEATION = "Yes";
     public static final Map<String, String> SUBSTANCE_ABUSE = Map.of("Do you take alcohol or any other substance?", "Yes");
     public static final Integer CageId  = 1;
+    public static final String GOT_INSTRUCTIONS = "Got Instructions.";
+
 }

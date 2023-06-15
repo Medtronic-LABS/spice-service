@@ -1,6 +1,8 @@
 package com.mdtlabs.coreplatform.spiceservice.medicalreview.service;
 
 import com.mdtlabs.coreplatform.common.Constants;
+import com.mdtlabs.coreplatform.common.MessageValidator;
+import com.mdtlabs.coreplatform.common.contexts.UserTenantsContextHolder;
 import com.mdtlabs.coreplatform.common.exception.BadRequestException;
 import com.mdtlabs.coreplatform.common.exception.DataNotAcceptableException;
 import com.mdtlabs.coreplatform.common.model.dto.spice.ContinuousMedicalReviewDTO;
@@ -52,6 +54,7 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
+import org.mockito.MockedStatic;
 import org.mockito.junit.jupiter.MockitoExtension;
 import org.mockito.junit.jupiter.MockitoSettings;
 import org.mockito.quality.Strictness;
@@ -65,6 +68,8 @@ import java.util.Set;
 
 import static org.junit.Assert.assertEquals;
 import static org.mockito.Mockito.atLeastOnce;
+import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.mockStatic;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
@@ -128,6 +133,8 @@ class MedicalReviewServiceImplTest {
     private PatientDiagnosisRepository patientDiagnosisRepository;
     @Mock
     private PatientService patientService;
+    @Mock
+    private MessageValidator messageValidator;
 
     @Test
     void BadRequestException() {
@@ -500,5 +507,20 @@ class MedicalReviewServiceImplTest {
         Assertions.assertTrue(responseDTO.getPatientReviewDates().isEmpty());
         Assertions.assertNull(responseDTO.getPatientDetails().getConfirmDiagnosis());
         TestDataProvider.cleanUp();
+    }
+
+    @Test
+    void getInstructions() {
+        //given
+        MessageValidator message = mock(MessageValidator.class);
+        List<String> response = TestDataProvider.getInstructions();
+        //when
+        MockedStatic<MessageValidator> messageValidator = mockStatic(MessageValidator.class);
+        messageValidator.when(MessageValidator::getInstance).thenReturn(message);
+        when(message.getMessage(Constants.INSTRUCTIONS)).thenReturn(response);
+        //then
+        List<String> instructions = medicalReviewService.getInstruction();
+        messageValidator.close();
+        Assertions.assertEquals(instructions, TestDataProvider.getInstructions());
     }
 }
