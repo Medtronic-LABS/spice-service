@@ -118,6 +118,7 @@ import com.mdtlabs.coreplatform.spiceservice.patientvisit.repository.PatientVisi
 import com.mdtlabs.coreplatform.spiceservice.prescription.repository.PrescriptionHistoryRepository;
 import com.mdtlabs.coreplatform.spiceservice.prescription.repository.PrescriptionRepository;
 import com.mdtlabs.coreplatform.spiceservice.screeninglog.service.ScreeningLogService;
+import com.mdtlabs.coreplatform.spiceservice.util.TestConstants;
 import com.mdtlabs.coreplatform.spiceservice.util.TestDataProvider;
 
 /**
@@ -187,7 +188,7 @@ class PatientServiceImplTest {
     @Mock
     private PatientMedicalComplianceRepository medicalComplianceRepository;
     @Mock
-    private PatientPregnancyDetailsRepository pregnancyRepository;
+    private PatientPregnancyDetailsRepository pregnancyDetailsRepository;
     @Mock
     private PatientSymptomRepository symptomRepository;
     @Mock
@@ -470,9 +471,9 @@ class PatientServiceImplTest {
         when(medicalComplianceRepository.findBypatientTrackId(requestDTO.getPatientTrackId())).thenReturn(medicalCompliances);
         when(medicalComplianceRepository.saveAll(medicalCompliances)).thenReturn(medicalCompliances);
 
-        when(pregnancyRepository.findBypatientTrackId(requestDTO.getPatientTrackId())).thenReturn(null);
-        when(pregnancyRepository.findBypatientTrackId(requestDTO.getPatientTrackId())).thenReturn(List.of(pregnancyDetails));
-        when(pregnancyRepository.save(pregnancyDetails)).thenReturn(pregnancyDetails);
+        when(pregnancyDetailsRepository.findBypatientTrackId(requestDTO.getPatientTrackId())).thenReturn(null);
+        when(pregnancyDetailsRepository.findBypatientTrackId(requestDTO.getPatientTrackId())).thenReturn(List.of(pregnancyDetails));
+        when(pregnancyDetailsRepository.save(pregnancyDetails)).thenReturn(pregnancyDetails);
 
         when(symptomRepository.findBypatientTrackId(requestDTO.getPatientTrackId())).thenReturn(patientSymptoms);
         when(symptomRepository.saveAll(patientSymptoms)).thenReturn(patientSymptoms);
@@ -609,7 +610,7 @@ class PatientServiceImplTest {
         PatientPregnancyDetails pregnancyDetails = null;
 
         //when
-        when(pregnancyRepository.findByIdAndIsDeleted(requestDTO.getPatientPregnancyId(),
+        when(pregnancyDetailsRepository.findByIdAndIsDeleted(requestDTO.getPatientPregnancyId(),
                 Constants.BOOLEAN_FALSE)).thenReturn(pregnancyDetails);
 
         //then
@@ -621,7 +622,7 @@ class PatientServiceImplTest {
         requestDTO.setUnitMeasurement(UnitConstants.IMPERIAL);
 
         //when
-        when(pregnancyRepository.findByIdAndIsDeleted(requestDTO.getPatientPregnancyId(),
+        when(pregnancyDetailsRepository.findByIdAndIsDeleted(requestDTO.getPatientPregnancyId(),
                 Constants.BOOLEAN_FALSE)).thenReturn(pregnancyDetails);
         conversionUtil.when(() -> ConversionUtil.convertTemperature(requestDTO.getTemperature(),
                 UnitConstants.METRIC)).thenReturn(requestDTO.getTemperature());
@@ -637,36 +638,42 @@ class PatientServiceImplTest {
     void updatePregnancyDetails() {
         //given
         PatientTracker patientTracker = TestDataProvider.getPatientTracker();
+        patientTracker.setIsPregnant(Constants.BOOLEAN_FALSE);
         PregnancyDetailsDTO requestDTO = TestDataProvider.getPregnancyDetails();
+        requestDTO.setPatientPregnancyId(TestConstants.ONE);
         PatientPregnancyDetails pregnancyDetails = TestDataProvider.getPatientPregnancyDetails();
         requestDTO.setUnitMeasurement(UnitConstants.IMPERIAL);
         MockedStatic<ConversionUtil> conversionUtil = mockStatic(ConversionUtil.class);
         pregnancyDetails.setDiagnosis(List.of(Constants.NONE));
+        pregnancyDetails.setLatest(Boolean.FALSE);
+        requestDTO.setActualDeliveryDate(new Date());
 
         //when
-        when(pregnancyRepository.findByIdAndIsDeleted(requestDTO.getPatientPregnancyId(),
+        when(pregnancyDetailsRepository.findByIdAndIsDeleted(requestDTO.getPatientPregnancyId(),
                 Constants.BOOLEAN_FALSE)).thenReturn(pregnancyDetails);
         when(mapper.map(requestDTO, PatientPregnancyDetails.class)).thenReturn(pregnancyDetails);
-        when(pregnancyRepository.save(pregnancyDetails)).thenReturn(pregnancyDetails);
+        when(pregnancyDetailsRepository.save(pregnancyDetails)).thenReturn(pregnancyDetails);
         conversionUtil.when(() -> ConversionUtil.convertTemperature(requestDTO.getTemperature(),
                 UnitConstants.METRIC)).thenReturn(requestDTO.getTemperature());
         when(patientTrackerService.getPatientTrackerById(requestDTO.getPatientTrackId())).thenReturn(patientTracker);
         when(patientTrackerService.addOrUpdatePatientTracker(patientTracker)).thenReturn(patientTracker);
-
+        when(pregnancyDetailsRepository.findByIdAndIsDeleted(requestDTO.getPatientPregnancyId(), Constants.BOOLEAN_FALSE)).thenReturn(pregnancyDetails);
+        when(pregnancyDetailsRepository.save(pregnancyDetails)).thenReturn(pregnancyDetails);
         //then
         PatientPregnancyDetails actualDetails = patientService.updatePregnancyDetails(requestDTO);
         Assertions.assertEquals(pregnancyDetails, actualDetails);
         Assertions.assertEquals(pregnancyDetails.getTemperature(), actualDetails.getTemperature());
         Assertions.assertEquals(pregnancyDetails.getDiagnosis(), actualDetails.getDiagnosis());
+        Assertions.assertFalse(pregnancyDetails.isLatest());
 
         //given
         pregnancyDetails.setDiagnosis(List.of(Constants.CULTURE_VALUE_DIAGNOSIS));
 
         //when
-        when(pregnancyRepository.findByIdAndIsDeleted(requestDTO.getPatientPregnancyId(),
+        when(pregnancyDetailsRepository.findByIdAndIsDeleted(requestDTO.getPatientPregnancyId(),
                 Constants.BOOLEAN_FALSE)).thenReturn(pregnancyDetails);
         when(mapper.map(requestDTO, PatientPregnancyDetails.class)).thenReturn(pregnancyDetails);
-        when(pregnancyRepository.save(pregnancyDetails)).thenReturn(pregnancyDetails);
+        when(pregnancyDetailsRepository.save(pregnancyDetails)).thenReturn(pregnancyDetails);
         when(patientTrackerService.getPatientTrackerById(requestDTO.getPatientTrackId())).thenReturn(patientTracker);
         when(patientTrackerService.addOrUpdatePatientTracker(patientTracker)).thenReturn(patientTracker);
 
@@ -694,24 +701,23 @@ class PatientServiceImplTest {
         //given
         GetRequestDTO requestDTO = TestDataProvider.getGetRequestDTO();
         requestDTO.setPatientPregnancyId(null);
-        PatientPregnancyDetails pregnancyDetails = null;
 
         //when
-        when(pregnancyRepository.findByPatientTrackIdAndIsDeleted(requestDTO.getPatientTrackId(),
-                Constants.BOOLEAN_FALSE)).thenReturn(pregnancyDetails);
+        when(pregnancyDetailsRepository.findByPatientTrackIdAndIsDeleted(requestDTO.getPatientTrackId(),
+                Constants.BOOLEAN_FALSE)).thenReturn(null);
 
         //then
         PregnancyDetailsDTO actualDetails = patientService.getPregnancyDetails(requestDTO);
         Assertions.assertEquals(null, actualDetails);
 
         //given
-        pregnancyDetails = TestDataProvider.getPatientPregnancyDetails();
+        PatientPregnancyDetails pregnancyDetails = TestDataProvider.getPatientPregnancyDetails();
+        requestDTO.setPatientPregnancyId(1L);
         TestDataProvider.init();
         PregnancyDetailsDTO pregnancyDetailsDTO = TestDataProvider.getPregnancyDetails();
 
         //when
-        when(pregnancyRepository.findByPatientTrackIdAndIsDeleted(requestDTO.getPatientTrackId(),
-                Constants.BOOLEAN_FALSE)).thenReturn(pregnancyDetails);
+        when(pregnancyDetailsRepository.findByIdAndIsDeleted(1L, Constants.BOOLEAN_FALSE)).thenReturn(pregnancyDetails);
         TestDataProvider.getStaticMock();
         when(mapper.map(pregnancyDetails, PregnancyDetailsDTO.class)).thenReturn(pregnancyDetailsDTO);
 
@@ -726,7 +732,7 @@ class PatientServiceImplTest {
         userDTO.getCountry().setUnitMeasurement(UnitConstants.IMPERIAL);
 
         //when
-        when(pregnancyRepository.findByPatientTrackIdAndIsDeleted(requestDTO.getPatientTrackId(),
+        when(pregnancyDetailsRepository.findByPatientTrackIdAndIsDeleted(requestDTO.getPatientTrackId(),
                 Constants.BOOLEAN_FALSE)).thenReturn(pregnancyDetails);
         TestDataProvider.getStaticMock();
         when(mapper.map(pregnancyDetails, PregnancyDetailsDTO.class)).thenReturn(pregnancyDetailsDTO);
@@ -753,7 +759,7 @@ class PatientServiceImplTest {
         MockedStatic<ConversionUtil> conversionUtil = mockStatic(ConversionUtil.class);
 
         //when
-        when(pregnancyRepository.findByIdAndIsDeleted(requestDTO.getPatientPregnancyId(),
+        when(pregnancyDetailsRepository.findByIdAndIsDeleted(requestDTO.getPatientPregnancyId(),
                 Constants.BOOLEAN_FALSE)).thenReturn(pregnancyDetails);
         userContextHolder.when(() -> UserContextHolder.getUserDto()).thenReturn(userDTO);
         conversionUtil.when(() -> ConversionUtil.convertTemperature(pregnancyDetails.getTemperature(),
@@ -777,11 +783,10 @@ class PatientServiceImplTest {
         requestDTO.setPatientPregnancyId(1l);
         PatientPregnancyDetails pregnancyDetails = TestDataProvider.getPatientPregnancyDetails();
         TestDataProvider.init();
-        String organizationUnit = UnitConstants.METRIC;
         PregnancyDetailsDTO pregnancyDetailsDTO = TestDataProvider.getPregnancyDetails();
 
         //when
-        when(pregnancyRepository.findByIdAndIsDeleted(requestDTO.getPatientPregnancyId(),
+        when(pregnancyDetailsRepository.findByIdAndIsDeleted(requestDTO.getPatientPregnancyId(),
                 Constants.BOOLEAN_FALSE)).thenReturn(pregnancyDetails);
         TestDataProvider.getStaticMock();
         when(mapper.map(pregnancyDetails, PregnancyDetailsDTO.class)).thenReturn(pregnancyDetailsDTO);
@@ -797,7 +802,7 @@ class PatientServiceImplTest {
         userDTO.getCountry().setUnitMeasurement(UnitConstants.IMPERIAL);
 
         //when
-        when(pregnancyRepository.findByIdAndIsDeleted(requestDTO.getPatientPregnancyId(),
+        when(pregnancyDetailsRepository.findByIdAndIsDeleted(requestDTO.getPatientPregnancyId(),
                 Constants.BOOLEAN_FALSE)).thenReturn(pregnancyDetails);
         TestDataProvider.getStaticMock();
         when(mapper.map(pregnancyDetails, PregnancyDetailsDTO.class)).thenReturn(pregnancyDetailsDTO);
@@ -831,7 +836,7 @@ class PatientServiceImplTest {
         //when
         when(patientTrackerService.getPatientTrackerById(requestDTO.getPatientTrackId())).thenReturn(patientTracker);
         when(mapper.map(requestDTO, PatientPregnancyDetails.class)).thenReturn(pregnancyDetails);
-        when(pregnancyRepository.save(pregnancyDetails)).thenReturn(pregnancyDetails);
+        when(pregnancyDetailsRepository.save(pregnancyDetails)).thenReturn(pregnancyDetails);
         when(patientTrackerService.addOrUpdatePatientTracker(patientTracker)).thenReturn(patientTracker);
         doNothing().when(mapper).map(pregnancyDetails, requestDTO);
 
@@ -848,7 +853,7 @@ class PatientServiceImplTest {
         //when
         when(patientTrackerService.getPatientTrackerById(requestDTO.getPatientTrackId())).thenReturn(patientTracker);
         when(mapper.map(requestDTO, PatientPregnancyDetails.class)).thenReturn(pregnancyDetails);
-        when(pregnancyRepository.save(pregnancyDetails)).thenReturn(pregnancyDetails);
+        when(pregnancyDetailsRepository.save(pregnancyDetails)).thenReturn(pregnancyDetails);
         conversionUtil.when(() -> ConversionUtil.convertTemperature(requestDTO.getTemperature(),
                 UnitConstants.METRIC)).thenReturn(requestDTO.getTemperature());
         when(patientTrackerService.addOrUpdatePatientTracker(patientTracker)).thenReturn(patientTracker);
@@ -876,6 +881,11 @@ class PatientServiceImplTest {
         BpLog bpLog = TestDataProvider.getBpLog();
         GlucoseLog glucoseLog = TestDataProvider.getGlucoseLog();
         ScreeningLog screeningLog = TestDataProvider.getScreeningLog();
+        patientTracker.setIsPregnant(Constants.BOOLEAN_TRUE);
+        PatientPregnancyDetails pregnancyDetails = TestDataProvider.getPatientPregnancyDetails();
+        Date date = new Date();
+        pregnancyDetails.setLastMenstrualPeriodDate(date);
+        pregnancyDetails.setEstimatedDeliveryDate(date);
 
         //when
         when(patientTrackerService.getPatientTrackerById(requestDTO.getId())).thenReturn(patientTracker);
@@ -886,12 +896,16 @@ class PatientServiceImplTest {
         when(glucoseLogService.getGlucoseLogByPatientTrackIdAndIsLatest(requestDTO.getId(),
                 Constants.BOOLEAN_TRUE)).thenReturn(glucoseLog);
         when(screeningLogService.getByIdAndIsLatest(patientTracker.getScreeningLogId())).thenReturn(screeningLog);
+        when(pregnancyDetailsRepository.findByPatientTrackIdAndIsLatestAndIsDeleted(patientTracker.getId(),
+                Boolean.TRUE, Boolean.FALSE)).thenReturn(pregnancyDetails);
 
         //then
         PatientTrackerDTO actualTrackerDTO = patientService.getPatientDetails(requestDTO);
         TestDataProvider.cleanUp();
         Assertions.assertEquals(patientTrackerDTO, actualTrackerDTO);
         Assertions.assertEquals(patientTrackerDTO.getPatientId(), actualTrackerDTO.getPatientId());
+        Assertions.assertEquals(date, patientTrackerDTO.getEstimatedDeliveryDate());
+        Assertions.assertEquals(date, patientTrackerDTO.getLastMenstrualPeriodDate());
     }
 
     @Test
@@ -1274,8 +1288,8 @@ class PatientServiceImplTest {
         when(medicationRepository.findBypatientTrackId(requestDTO.getPatientTrackId())).thenReturn(null);
         when(diagnosisRepository.findBypatientTrackId(requestDTO.getPatientTrackId())).thenReturn(null);
         when(medicalComplianceRepository.findBypatientTrackId(requestDTO.getPatientTrackId())).thenReturn(null);
-        when(pregnancyRepository.findBypatientTrackId(requestDTO.getPatientTrackId())).thenReturn(null);
-        when(pregnancyRepository.findBypatientTrackId(requestDTO.getPatientTrackId())).thenReturn(null);
+        when(pregnancyDetailsRepository.findBypatientTrackId(requestDTO.getPatientTrackId())).thenReturn(null);
+        when(pregnancyDetailsRepository.findBypatientTrackId(requestDTO.getPatientTrackId())).thenReturn(null);
         when(symptomRepository.findBypatientTrackId(requestDTO.getPatientTrackId())).thenReturn(null);
         when(treatmentPlanRepository.findByPatientTrackId(requestDTO.getPatientTrackId()))
                 .thenReturn(List.of());

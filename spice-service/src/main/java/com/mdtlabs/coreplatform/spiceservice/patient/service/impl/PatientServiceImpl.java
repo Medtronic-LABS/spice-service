@@ -640,6 +640,13 @@ public class PatientServiceImpl extends GenericServiceImpl<Patient> implements P
             patientTrackerDto.setIsGestationalDiabetes(patientTracker.getConfirmDiagnosis()
                     .stream().anyMatch(diagnosis -> Objects.equals(diagnosis, Constants.GESTATIONAL_DIABETES)));
         }
+        if (Boolean.TRUE.equals(patientTracker.getIsPregnant())){
+            PatientPregnancyDetails patientPregnancyDetails = pregnancyDetailsRepository.findByPatientTrackIdAndIsLatestAndIsDeleted(patientTracker.getId(), Boolean.TRUE, Boolean.FALSE);
+            if (Objects.nonNull(patientPregnancyDetails)) {
+                patientTrackerDto.setLastMenstrualPeriodDate(patientPregnancyDetails.getLastMenstrualPeriodDate());
+                patientTrackerDto.setEstimatedDeliveryDate(patientPregnancyDetails.getEstimatedDeliveryDate());
+            }
+        }
         return patientTrackerDto;
     }
 
@@ -705,6 +712,7 @@ public class PatientServiceImpl extends GenericServiceImpl<Patient> implements P
         PatientTracker patientTracker = patientTrackerService.getPatientTrackerById(requestData.getPatientTrackId());
         PatientPregnancyDetails pregnancyDetails = mapper.map(requestData, PatientPregnancyDetails.class);
         pregnancyDetails.setPatientTrackId(patientTracker.getId());
+        pregnancyDetails.setLatest(Constants.BOOLEAN_TRUE);
         pregnancyDetails = pregnancyDetailsRepository.save(pregnancyDetails);
         Double temperature = requestData.getTemperature();
         if (requestData.getUnitMeasurement().equals(UnitConstants.IMPERIAL)) {
@@ -777,14 +785,16 @@ public class PatientServiceImpl extends GenericServiceImpl<Patient> implements P
             Logger.logError("Pregnancy details not found for this patient.");
             throw new DataNotFoundException(1203);
         }
+
         PatientPregnancyDetails pregnancyDetails = null;
         pregnancyDetails = mapper.map(requestData, PatientPregnancyDetails.class);
         pregnancyDetails.setId(requestData.getPatientPregnancyId());
+        pregnancyDetails.setLatest(Constants.BOOLEAN_TRUE);
+        PatientTracker patientTracker = patientTrackerService.getPatientTrackerById(requestData.getPatientTrackId());
+        updatePatientTrackForPregnancyDetails(patientTracker, requestData, pregnancyDetails);
         pregnancyDetails = pregnancyDetailsRepository.save(pregnancyDetails);
         pregnancyDetails.setEstimatedDeliveryDate(requestData.getEstimatedDeliveryDate());
         pregnancyDetails.setLastMenstrualPeriodDate(requestData.getLastMenstrualPeriodDate());
-        PatientTracker patientTracker = patientTrackerService.getPatientTrackerById(requestData.getPatientTrackId());
-        updatePatientTrackForPregnancyDetails(patientTracker, requestData, pregnancyDetails);
         pregnancyDetails.setTemperature(requestData.getTemperature());
         return pregnancyDetails;
     }
@@ -801,6 +811,10 @@ public class PatientServiceImpl extends GenericServiceImpl<Patient> implements P
     private void updatePatientTrackForPregnancyDetails(PatientTracker patientTracker, PregnancyDetailsDTO requestData, PatientPregnancyDetails pregnancyDetails) {
         patientTracker.setIsPregnant(Constants.BOOLEAN_TRUE);
         patientTracker.setTenantId(requestData.getTenantId());
+        if (!Objects.isNull(requestData.getActualDeliveryDate())) {
+            pregnancyDetails.setLatest(Boolean.FALSE);
+            patientTracker.setIsPregnant(Boolean.FALSE);
+        }
         patientTrackerService.addOrUpdatePatientTracker(patientTracker);
     }
 
