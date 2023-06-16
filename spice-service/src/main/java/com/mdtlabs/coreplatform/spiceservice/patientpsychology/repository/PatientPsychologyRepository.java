@@ -22,9 +22,37 @@ import com.mdtlabs.coreplatform.common.model.entity.spice.PatientPsychology;
  */
 @Repository
 public interface PatientPsychologyRepository extends JpaRepository<PatientPsychology, Long> {
-
+	
+	public static final String GET_PATIENT_PSYCHOLOGY_BY_IDS = "select psychology from PatientPsychology as psychology where psychology.id in (:psychologyIds) and psychology.patientTrackId = :patientTrackId and psychology.isDeleted=false";
+    
+	public static final String GET_PATIENT_PSYCHOLOGY_COUNT = "select count(id) from PatientPsychology as psychology where psychology.isDeleted=false and psychology.assessedBy is not null and psychology.isViewed=false and psychology.patientTrackId=:patientTrackId";
+	
 	public static final String GET_PATIENT_PSYCHOLOGY_LIST = "select psychology from PatientPsychology as psychology where psychology.patientTrackId=:patientTrackId AND "
 			+ "(:isPsychologyHistoryRequired is null or psychology.assessedBy is not null) AND (:isPsychologist is null or psychology.assessedBy is null) AND (:isViewed is null or psychology.isViewed=:isViewed) AND psychology.tenantId=:tenantId AND psychology.isDeleted=false order by psychology.updatedBy desc";
+    
+	 /**
+     * <p>
+     * This method used to get Patient Psychology using List of ids.
+     * </p>
+     * 
+     * @param psychologyIds
+     * @return List of PatientPsychology Entity
+     */
+    @Query(value = GET_PATIENT_PSYCHOLOGY_BY_IDS)
+    public List<PatientPsychology> getPatientPsychologyByIds(
+            @Param("psychologyIds") List<Long> psychologyIds,
+            @Param("patientTrackId") Long patientTrackId);
+    
+    /**
+     * <p>
+     * This method used to get Patient Psychology review count .
+     * </p>
+     * 
+     * @param patientTrackId
+     * @return int count
+     */
+    @Query(value = GET_PATIENT_PSYCHOLOGY_COUNT)
+    public int getPatientPsychologyReviewedCount(@Param("patientTrackId") Long patientTrackId);
     
 	/**
 	 * <p>
@@ -43,5 +71,4 @@ public interface PatientPsychologyRepository extends JpaRepository<PatientPsycho
 			@Param("tenantId") Long tenantId, @Param("isPsychologyHistoryRequired") Boolean isPsychologyHistoryRequired,
 			@Param("isPsychologist") Boolean isPsychologist, @Param("isViewed") Boolean isViewed);
     
-
 }

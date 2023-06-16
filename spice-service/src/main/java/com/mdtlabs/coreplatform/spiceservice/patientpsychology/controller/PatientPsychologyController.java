@@ -2,7 +2,6 @@ package com.mdtlabs.coreplatform.spiceservice.patientpsychology.controller;
 
 import java.util.List;
 
-import org.modelmapper.ModelMapper;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
 import org.springframework.validation.annotation.Validated;
@@ -13,7 +12,6 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
 import com.mdtlabs.coreplatform.common.annotations.TenantValidation;
-import com.mdtlabs.coreplatform.common.model.dto.spice.CommonRequestDTO;
 import com.mdtlabs.coreplatform.common.model.dto.spice.PatientPsychologyRequestDTO;
 import com.mdtlabs.coreplatform.common.model.dto.spice.PatientPsychologyResponseDTO;
 import com.mdtlabs.coreplatform.common.model.entity.spice.PatientPsychology;
@@ -34,9 +32,7 @@ public class PatientPsychologyController {
 
 	@Autowired
 	private PatientPsychologyService patientPsychologyService;
-	
-	private ModelMapper modelMapper = new ModelMapper();
-	
+		
 	/**
 	 * <p>
 	 * This method is used to add a new Patient Psychology.
@@ -73,4 +69,22 @@ public class PatientPsychologyController {
         );
     }
 
- }
+
+	/**
+	 * <p>
+	 * This method is used to update Patient Psychology.
+	 * </p>
+	 * 
+	 * @param patientPsychologyRequestDTO
+	 * @return PatientPsychology Entity.
+	 */
+	@PutMapping("/update")
+	@TenantValidation
+	public SuccessResponse<List<PatientPsychology>> updatePatientPsychology(
+			@RequestBody PatientPsychologyRequestDTO patientPsychologyRequestDTO) {
+		patientPsychologyService
+				.updatePatientPsychology(patientPsychologyRequestDTO);
+		return new SuccessResponse<>(SuccessCode.PATIENT_PSYCHOLOGY_UPDATE, HttpStatus.OK);
+	}
+
+}

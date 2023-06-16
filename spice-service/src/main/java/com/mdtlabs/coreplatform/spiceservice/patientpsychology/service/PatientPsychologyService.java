@@ -28,6 +28,17 @@ public interface PatientPsychologyService {
 
     /**
      * <p>
+     * Update the Patient Psychology.
+     * </p>
+     * 
+     * @param patientPsychologyRequestDTO
+     * @return List of PatientPsychology entity
+     */
+    public List<PatientPsychology> updatePatientPsychology(
+    		PatientPsychologyRequestDTO patientPsychologyRequestDTO);
+
+    /**
+     * <p>
      * Get a patient psychology list.
      * </p>
      * 
@@ -35,5 +46,5 @@ public interface PatientPsychologyService {
      * @return PatientPsychologyResponseDTO
      */
     public List<PatientPsychologyResponseDTO> getPatientPsychologyList(PatientPsychologyRequestDTO request);
-    
+
 }

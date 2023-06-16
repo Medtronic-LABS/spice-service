@@ -1763,6 +1763,7 @@ public class TestDataProvider {
         requestDTO.setCounselorAssessment(Constants.ASSESSMENT);
         requestDTO.setClinicianNotes(List.of("Diabetes Education"));
         requestDTO.setCounselorAssessments(List.of(getCounselorAssessmentDTO()));
+        requestDTO.setId(1l);
         return requestDTO;
     }
     

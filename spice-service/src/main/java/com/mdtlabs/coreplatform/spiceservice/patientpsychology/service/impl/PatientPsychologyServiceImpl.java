@@ -3,6 +3,7 @@ package com.mdtlabs.coreplatform.spiceservice.patientpsychology.service.impl;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.Date;
+import java.util.HashMap;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
@@ -12,10 +13,13 @@ import java.util.Set;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
+import com.mdtlabs.coreplatform.common.Constants;
 import com.mdtlabs.coreplatform.common.contexts.UserContextHolder;
 import com.mdtlabs.coreplatform.common.contexts.UserSelectedTenantContextHolder;
 import com.mdtlabs.coreplatform.common.exception.DataNotAcceptableException;
+import com.mdtlabs.coreplatform.common.exception.SpiceValidation;
 import com.mdtlabs.coreplatform.common.model.dto.UserDTO;
+import com.mdtlabs.coreplatform.common.model.dto.spice.CounselorAssessmentDTO;
 import com.mdtlabs.coreplatform.common.model.dto.spice.PatientPsychologyRequestDTO;
 import com.mdtlabs.coreplatform.common.model.dto.spice.PatientPsychologyResponseDTO;
 import com.mdtlabs.coreplatform.common.model.dto.spice.ReviewerDetailsDTO;
@@ -46,25 +50,28 @@ public class PatientPsychologyServiceImpl implements PatientPsychologyService {
 	 * {@inheritDoc}
 	 */
 	public List<PatientPsychology> addPatientPsychology(PatientPsychologyRequestDTO request) {
-		if (Objects.isNull(request.getPatientTrackId())) {
-			throw new DataNotAcceptableException(1256);
+		if (Objects.isNull(request.getPatientTrackId()) || Objects.isNull(request.getPatientVisitId())
+			    || (request.getPatientTrackId() <= Constants.LONG_ZERO || request.getPatientVisitId() <= Constants.LONG_ZERO)) {
+			throw new DataNotAcceptableException(1502);
 		}
 		List<PatientPsychology> patientPsychologyList = new ArrayList<>();
 		PatientPsychology patientPsychology;
-		for (String clinicianNote : request.getClinicianNotes()) {
-			patientPsychology = new PatientPsychology();
-			patientPsychology.setPatientTrackId(request.getPatientTrackId());
-			patientPsychology.setPatientVisitId(request.getPatientVisitId());
-			patientPsychology.setClinicianNote(clinicianNote);
-			patientPsychology.setReferredBy(UserContextHolder.getUserDto().getId());
-			patientPsychology.setReferredDate(request.getReferredDate());
+		if(!Objects.isNull(request.getClinicianNotes())) {
+		    for (String clinicianNote : request.getClinicianNotes()) {
+			    patientPsychology = new PatientPsychology();
+			    patientPsychology.setPatientTrackId(request.getPatientTrackId());
+			    patientPsychology.setPatientVisitId(request.getPatientVisitId());
+			    patientPsychology.setClinicianNote(clinicianNote);
+			    patientPsychology.setReferredBy(UserContextHolder.getUserDto().getId());
+			    patientPsychology.setReferredDate(request.getReferredDate());
 
-			if (request.isCounselor()) {
-				patientPsychology.setAssessedBy(UserContextHolder.getUserDto().getId());
-				patientPsychology.setAssessedDate(new Date());
-				patientPsychology.setCounselorAssessment(request.getCounselorAssessment());
+			    if (request.isCounselor()) {
+			        patientPsychology.setAssessedBy(UserContextHolder.getUserDto().getId());
+			        patientPsychology.setAssessedDate(new Date());
+			        patientPsychology.setCounselorAssessment(request.getCounselorAssessment());
+			        }
+			    patientPsychologyList.add(patientPsychology);
 			}
-			patientPsychologyList.add(patientPsychology);
 		}
 		return patientPsychologyRepository.saveAll(patientPsychologyList);
 	}
@@ -73,8 +80,12 @@ public class PatientPsychologyServiceImpl implements PatientPsychologyService {
 	 * {@inheritDoc}
 	 */
 	public List<PatientPsychologyResponseDTO> getPatientPsychologyList(PatientPsychologyRequestDTO request) {
-		if (Objects.isNull(request.getPatientTrackId())) {
+		if (Objects.isNull(request.getPatientTrackId()) || request.getPatientTrackId() <= Constants.ZERO) {
 			throw new DataNotAcceptableException(1256);
+		}
+		
+		if (Objects.isNull(request.getTenantId()) || request.getTenantId() <= Constants.ZERO) {
+			throw new DataNotAcceptableException(20006);
 		}
 
 		Set<Long> userIds = new HashSet<>();
@@ -134,4 +145,58 @@ public class PatientPsychologyServiceImpl implements PatientPsychologyService {
 		return patientPsychologies;
 	}
 
+	/**
+	 * {@inheritDoc}
+	 */
+	public List<PatientPsychology> updatePatientPsychology(PatientPsychologyRequestDTO patientPsyhcologyRequestDTO) {
+		if (Objects.isNull(patientPsyhcologyRequestDTO)) {
+			throw new SpiceValidation(1454);
+		}
+		if (Objects.isNull(patientPsyhcologyRequestDTO.getPatientTrackId())
+				|| Objects.isNull(patientPsyhcologyRequestDTO.getPatientVisitId())
+				|| patientPsyhcologyRequestDTO.getPatientTrackId() <= Constants.ZERO
+				|| patientPsyhcologyRequestDTO.getPatientVisitId() <= Constants.ZERO) {
+			throw new DataNotAcceptableException(1502);
+		}
+
+		boolean isInvalidPsychologyAssessment = patientPsyhcologyRequestDTO.getCounselorAssessments().stream()
+				.anyMatch(counselorAssessment -> Objects.isNull(counselorAssessment.getCounselorAssessment()));
+		if (isInvalidPsychologyAssessment) {
+			throw new DataNotAcceptableException(1451);
+		}
+		List<PatientPsychology> updatedPatientPsychologyList = constructUpdatePsychologyDTO(
+				patientPsyhcologyRequestDTO);
+		return patientPsychologyRepository.saveAll(updatedPatientPsychologyList);
+	}
+
+	/**
+	 * <p>
+	 * This method to construct update DTO object for patient psychology.
+	 * </p>
+	 * 
+	 * @param PatientPsychologyRequestDTO
+	 * @return List of PatientPsychology
+	 */
+	private List<PatientPsychology> constructUpdatePsychologyDTO(
+			PatientPsychologyRequestDTO patientPsychologyRequestDTO) {
+		List<Long> ids = patientPsychologyRequestDTO.getCounselorAssessments().stream().map(CounselorAssessmentDTO::getId).toList();
+		Map<Long, CounselorAssessmentDTO> updatedRequest = new HashMap<>();
+		for (CounselorAssessmentDTO counselorAssessment : patientPsychologyRequestDTO.getCounselorAssessments()) {
+			updatedRequest.put(counselorAssessment.getId(), counselorAssessment);
+		}
+
+		List<PatientPsychology> patientPsychologyList = patientPsychologyRepository.getPatientPsychologyByIds(ids,
+				patientPsychologyRequestDTO.getPatientTrackId());
+		List<PatientPsychology> updatedPatientPsychologyList = new ArrayList<>();
+		for (PatientPsychology patientPsychology : patientPsychologyList) {
+			CounselorAssessmentDTO counselorAssessmentDTO = updatedRequest.get(patientPsychology.getId());
+			patientPsychology.setPatientVisitId(patientPsychologyRequestDTO.getPatientVisitId());
+			patientPsychology.setAssessedBy(UserContextHolder.getUserDto().getId());
+			patientPsychology.setAssessedDate(new Date());
+			patientPsychology.setCounselorAssessment(counselorAssessmentDTO.getCounselorAssessment());
+			updatedPatientPsychologyList.add(patientPsychology);
+		}
+		return updatedPatientPsychologyList;
+	}
+	
 }
