@@ -68,8 +68,7 @@ public interface PatientTreatmentPlanRepository extends JpaRepository<PatientTre
 	 * @param booleanFalse - is deleted value
 	 * @return PatientTreatmentPlan - entity
 	 */
-    public PatientTreatmentPlan findFirstByPatientTrackIdAndTenantIdAndIsDeletedOrderByUpdatedAtDesc(Long id,
-        Long tenantId, Boolean booleanFalse);
+	public PatientTreatmentPlan findFirstByPatientTrackIdAndIsDeletedOrderByUpdatedAtDesc(Long id, Boolean booleanFalse);
 	
     /**
 	 * <p>

@@ -102,7 +102,7 @@ class PatientTreatmentPlanServiceImplTest {
 		Long id = 0l;
 		MockedStatic<UserSelectedTenantContextHolder> userHolder = mockStatic(UserSelectedTenantContextHolder.class);
 		userHolder.when(UserSelectedTenantContextHolder::get).thenReturn(4l);
-		when(treatmentPlanRepository.findFirstByPatientTrackIdAndTenantIdAndIsDeletedOrderByUpdatedAtDesc(id, 4l,
+		when(treatmentPlanRepository.findFirstByPatientTrackIdAndIsDeletedOrderByUpdatedAtDesc(id,
 				Constants.BOOLEAN_FALSE)).thenReturn(treatmentPlan);
 		response = treatmentPlanService.getPatientTreatmentPlanDetails(id);
 		userHolder.close();
@@ -120,7 +120,7 @@ class PatientTreatmentPlanServiceImplTest {
 		MockedStatic<UserSelectedTenantContextHolder> userHolder = mockStatic(UserSelectedTenantContextHolder.class);
 		//when
 		userHolder.when(UserSelectedTenantContextHolder::get).thenReturn(4l);
-		when(treatmentPlanRepository.findFirstByPatientTrackIdAndTenantIdAndIsDeletedOrderByUpdatedAtDesc(id, 4l,
+		when(treatmentPlanRepository.findFirstByPatientTrackIdAndIsDeletedOrderByUpdatedAtDesc(id,
 				Constants.BOOLEAN_FALSE)).thenReturn(treatmentPlan);
 		response = treatmentPlanService.getPatientTreatmentPlanDetails(id);
 		userHolder.close();

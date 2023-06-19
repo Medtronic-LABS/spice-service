@@ -66,8 +66,7 @@ public class PatientTreatmentPlanServiceImpl implements PatientTreatmentPlanServ
      */
     public PatientTreatmentPlan getPatientTreatmentPlanDetails(Long id) {
         Logger.logDebug("In PatientTreatmentPlanServiceImpl, gets patient treatment plan with id");
-        return patientTreatmentPlanRepository.findFirstByPatientTrackIdAndTenantIdAndIsDeletedOrderByUpdatedAtDesc(id,
-                UserSelectedTenantContextHolder.get(), Constants.BOOLEAN_FALSE);
+        return patientTreatmentPlanRepository.findFirstByPatientTrackIdAndIsDeletedOrderByUpdatedAtDesc(id, Constants.BOOLEAN_FALSE);
     }
 
     /**
