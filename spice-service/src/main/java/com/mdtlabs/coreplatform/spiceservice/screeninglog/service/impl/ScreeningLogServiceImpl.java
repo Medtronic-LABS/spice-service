@@ -155,11 +155,15 @@ public class ScreeningLogServiceImpl implements ScreeningLogService {
         PatientTracker patientTracker = createPatientTracker(screeningLogDto, site);
         ScreeningLog screeningLogResponse = screeningLogRepository.save(screeningLogData);
         patientTracker.setScreeningLogId(screeningLogResponse.getId());
-        addMentalHealth(screeningLogDto, patientTracker);
+        MentalHealth mentalHealth = addMentalHealth(screeningLogDto, patientTracker);
         if (Objects.isNull(patientTracker.getId()) && !patientTracker.getPatientStatus().equals(Constants.ENROLLED)) {
             patientTracker = patientTrackerService.addOrUpdatePatientTracker(patientTracker);
         }
         PatientPregnancyDetails patientPregnancyDetails =  createOrUpdatePregnancyDetail(patientTracker, screeningLogDto);
+        if(!Objects.isNull(mentalHealth)) {
+            mentalHealth.setPatientTrackId(patientTracker.getId());
+            mentalHealthService.createMentalHealth(mentalHealth, patientTracker, Boolean.TRUE);
+        }
         BpLog bpLog = createBpLog(screeningLogDto, patientTracker);
         bpLog.setScreeningId(screeningLogResponse.getId());
         bpLogService.addBpLog(bpLog, Constants.BOOLEAN_FALSE, Constants.BOOLEAN_FALSE);
@@ -234,36 +238,35 @@ public class ScreeningLogServiceImpl implements ScreeningLogService {
      * @param screeningLogDto - screening log dto
      * @param patientTracker  - patient tracker entity
      */
-    private void addMentalHealth(ScreeningLogDTO screeningLogDto, PatientTracker patientTracker) {
-        MentalHealth mentalHealth = new MentalHealth();
+    private MentalHealth addMentalHealth(ScreeningLogDTO screeningLogDto, PatientTracker patientTracker) {
+        MentalHealth mentalHealth = null;
         boolean createMentalHealth = !Objects.isNull(screeningLogDto.getPhq4()) || !Objects.isNull(screeningLogDto.getSuicideScreener()) ||
                 !Objects.isNull(screeningLogDto.getSubstanceAbuse());
         if (createMentalHealth) {
+            mentalHealth = new MentalHealth();
             patientTrackerService.resetMentalHealthDetails(patientTracker);
-            mentalHealth.setPatientTrackId(patientTracker.getId());
+            if (!Objects.isNull(screeningLogDto.getPhq4())) {
+                mentalHealth.setPhq4Score(screeningLogDto.getPhq4().getPhq4Score());
+                mentalHealth.setPhq4RiskLevel(screeningLogDto.getPhq4().getPhq4RiskLevel());
+                mentalHealth.setPhq4MentalHealth(screeningLogDto.getPhq4().getPhq4MentalHealth());
+                mentalHealthService.setPhq4Score(mentalHealth);
+                patientTracker.setPhq4FirstScore(mentalHealth.getPhq4FirstScore());
+                patientTracker.setPhq4SecondScore(mentalHealth.getPhq4SecondScore());
+                patientTracker.setPhq4RiskLevel(mentalHealth.getPhq4RiskLevel());
+                patientTracker.setPhq4Score(mentalHealth.getPhq4Score());
+            }
+            if (!Objects.isNull(screeningLogDto.getSuicideScreener())) {
+                mentalHealth.setSuicideScreener(screeningLogDto.getSuicideScreener());
+                mentalHealth.setSuicidalIdeation(screeningLogDto.getSuicidalIdeation());
+                patientTracker.setSuicidalIdeation(mentalHealth.getSuicidalIdeation());
+            }
+            if (!Objects.isNull(screeningLogDto.getSubstanceAbuse())) {
+                mentalHealth.setSubstanceAbuse(screeningLogDto.getSubstanceAbuse());
+                mentalHealth.setCageAid(screeningLogDto.getCageAid());
+                patientTracker.setCageAid(mentalHealth.getCageAid());
+            }
         }
-        if (!Objects.isNull(screeningLogDto.getPhq4())) {
-            mentalHealth.setPhq4Score(screeningLogDto.getPhq4().getPhq4Score());
-            mentalHealth.setPhq4RiskLevel(screeningLogDto.getPhq4().getPhq4RiskLevel());
-            mentalHealth.setPhq4MentalHealth(screeningLogDto.getPhq4().getPhq4MentalHealth());
-            mentalHealthService.setPhq4Score(mentalHealth);
-            patientTracker.setPhq4FirstScore(mentalHealth.getPhq4FirstScore());
-            patientTracker.setPhq4SecondScore(mentalHealth.getPhq4SecondScore());
-            patientTracker.setPhq4RiskLevel(mentalHealth.getPhq4RiskLevel());
-            patientTracker.setPhq4Score(mentalHealth.getPhq4Score());
-        }
-        if (!Objects.isNull(screeningLogDto.getSuicideScreener())) {
-            mentalHealth.setSuicideScreener(screeningLogDto.getSuicideScreener());
-            mentalHealth.setSuicidalIdeation(screeningLogDto.getSuicidalIdeation());
-            patientTracker.setSuicidalIdeation(mentalHealth.getSuicidalIdeation());
-        }
-        if (!Objects.isNull(screeningLogDto.getSubstanceAbuse())) {
-            mentalHealth.setSubstanceAbuse(screeningLogDto.getSubstanceAbuse());
-            mentalHealth.setCageAid(screeningLogDto.getCageAid());
-            patientTracker.setCageAid(mentalHealth.getCageAid());
-        }
-        if (createMentalHealth)
-            mentalHealthService.createMentalHealth(mentalHealth, patientTracker, Boolean.TRUE);
+        return mentalHealth;
     }
 
     /**

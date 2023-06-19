@@ -368,7 +368,7 @@ class ScreeningLogServiceImplTest {
         // given
         ScreeningLogDTO screeningLogDTO = TestDataProvider.getScreeningLogDTO();
         screeningLogDTO.setSubstanceAbuse(null);
-        screeningLogDTO.setSuicideScreener(null);
+        screeningLogDTO.setPhq4(null);
         ScreeningLog screeningLog = TestDataProvider.getScreeningLog();
         PatientAssessment patientAssessment = TestDataProvider.getPatientAssessment();
         screeningLogDTO.getBpLog().setBpLogDetails(TestDataProvider.getBpLogDetails());
@@ -423,6 +423,7 @@ class ScreeningLogServiceImplTest {
         ScreeningLogDTO screeningLogDTO = TestDataProvider.getScreeningLogDTO();
         screeningLogDTO.setSubstanceAbuse(null);
         screeningLogDTO.setSuicideScreener(null);
+        screeningLogDTO.setPhq4(null);
         screeningLogDTO.setUnitMeasurement("imperial");
         ScreeningLog screeningLog = TestDataProvider.getScreeningLog();
         PatientAssessment patientAssessment = TestDataProvider.getPatientAssessment();
