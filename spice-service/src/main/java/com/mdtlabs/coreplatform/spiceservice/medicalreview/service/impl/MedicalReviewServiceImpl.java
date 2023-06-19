@@ -153,6 +153,10 @@ public class MedicalReviewServiceImpl implements MedicalReviewService {
 
         PatientTracker patientTracker = patientTrackerService
                 .getPatientTrackerById(medicalReviewDto.getPatientTrackId());
+        
+        if(!Objects.isNull(medicalReviewDto.getNextMedicalReviewDate())) {
+        	patientTracker.setNextMedicalReviewDate(medicalReviewDto.getNextMedicalReviewDate());
+        }
 
         if (!Objects.isNull(medicalReviewDto.getInitialMedicalReview())) {
             createPatientInitialEncounter(medicalReviewDto, patientTracker);
@@ -204,7 +208,7 @@ public class MedicalReviewServiceImpl implements MedicalReviewService {
         patientVisit.setMedicalReview(Constants.BOOLEAN_TRUE);
         patientVisitService.updatePatientVisit(patientVisit);
 
-        updatePatientTrackerForMedicalReview(patientTracker, patientMedicalReview);
+        updatePatientTrackerForMedicalReview(patientTracker, patientMedicalReview, medicalReviewDto.getNextMedicalReviewDate());
     }
 
     /**
@@ -720,7 +724,7 @@ public class MedicalReviewServiceImpl implements MedicalReviewService {
      * @param patientMedicalReview - Patient medical review details
      */
     private void updatePatientTrackerForMedicalReview(PatientTracker patientTracker,
-        PatientMedicalReview patientMedicalReview) {
+        PatientMedicalReview patientMedicalReview, Date nextMedicalReviewDate) {
         if (!Constants.ENROLLED.equals(patientTracker.getPatientStatus())) {
             patientTracker.setPatientStatus(Constants.OBSERVATION);
             patientTracker.setIsObservation(Constants.BOOLEAN_TRUE);
@@ -737,7 +741,7 @@ public class MedicalReviewServiceImpl implements MedicalReviewService {
         PatientTreatmentPlan patientTreatmentPlan = patientTreatmentPlanService
             .getPatientTreatmentPlan(patientTracker.getId());
 
-        if (!Objects.isNull(patientTreatmentPlan)) {
+        if (!Objects.isNull(patientTreatmentPlan) && Objects.isNull(nextMedicalReviewDate)) {
             patientTracker.setNextMedicalReviewDate(patientTreatmentPlanService
                 .getTreatmentPlanFollowupDate(patientTreatmentPlan.getMedicalReviewFrequency(), Constants.DEFAULT));
         }
