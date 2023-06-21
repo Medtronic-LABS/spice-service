@@ -1210,8 +1210,12 @@ class PatientServiceImplTest {
         PatientTracker patientTracker = TestDataProvider.getPatientTracker();
         DiagnosisDTO diagnosisDTO = TestDataProvider.getDiagnosisDTO();
         diagnosisDTO.setHtnDiagnosis(Constants.HYPERTENSION);
+        diagnosisDTO.setSubstanceDisorderDiagnosis(Constants.SUBSTANCE_DISORDER_DIAGNOSIS);
+        diagnosisDTO.setMentalHealthDiagnosis(Constants.MENTAL_HEALTH_DIAGNOSIS);
         diagnosisList.add(diagnosisDTO.getDiabetesDiagnosis());
         diagnosisList.add(diagnosisDTO.getHtnDiagnosis());
+        diagnosisList.addAll(diagnosisDTO.getMentalHealthDiagnosis());
+        diagnosisList.addAll(diagnosisDTO.getSubstanceDisorderDiagnosis());
 
         //then
         List<String> actualList = patientService.getConfirmDiagnosisValues(patientTracker, diagnosisDTO);
@@ -1220,7 +1224,8 @@ class PatientServiceImplTest {
 
         //given
         patientTracker.setConfirmDiagnosis(diagnosisList);
-        overallDiagnosis = List.of("Diabetes", "Hypertension", "Diabetes");
+        overallDiagnosis = List.of(Constants.DIABETES, Constants.HYPERTENSION, Constants.ANXIETY,
+                Constants.DEPRESSION, Constants.LIQUOR, Constants.TOBACCO, Constants.DIABETES);
 
         //then
         actualList = patientService.getConfirmDiagnosisValues(patientTracker, diagnosisDTO);
@@ -1231,13 +1236,16 @@ class PatientServiceImplTest {
         patientTracker.setConfirmDiagnosis(null);
         diagnosisDTO.setDiabetesDiagnosis(null);
         diagnosisDTO.setHtnDiagnosis(null);
+        diagnosisDTO.setMentalHealthDiagnosis(null);
+        diagnosisDTO.setSubstanceDisorderDiagnosis(null);
 
         //then
         actualList = patientService.getConfirmDiagnosisValues(patientTracker, diagnosisDTO);
         Assertions.assertTrue(actualList.isEmpty());
 
         //given
-        patientTracker.setConfirmDiagnosis(List.of("Diabetes", "Hypertension", "Diabetes"));
+        patientTracker.setConfirmDiagnosis(List.of(Constants.DIABETES, Constants.HYPERTENSION, Constants.ANXIETY,
+                Constants.DEPRESSION, Constants.LIQUOR, Constants.TOBACCO, Constants.DIABETES));
 
         //then
         actualList = patientService.getConfirmDiagnosisValues(patientTracker, diagnosisDTO);

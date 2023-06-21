@@ -856,31 +856,27 @@ public class PatientServiceImpl extends GenericServiceImpl<Patient> implements P
     public List<String> getConfirmDiagnosisValues(PatientTracker patientTracker, DiagnosisDTO diagnosisDto) {
         List<String> diagnosisList = new ArrayList<>();
         List<String> overallDiagnosis = new ArrayList<>();
-        overallDiagnosis.addAll(Constants.DIABETES_CONFIRM_DIAGNOSIS);
-        overallDiagnosis.addAll(Constants.HTM_CONFIRM_DIAGNOSIS);
+
+        if (!Objects.isNull(diagnosisDto.getDiabetesDiagnosis())) {
+            diagnosisList.add(diagnosisDto.getDiabetesDiagnosis());
+            overallDiagnosis.addAll(Constants.DIABETES_CONFIRM_DIAGNOSIS);
+        }
+        if (!Objects.isNull(diagnosisDto.getHtnDiagnosis())) {
+            diagnosisList.add(diagnosisDto.getHtnDiagnosis());
+            overallDiagnosis.addAll(Constants.HTM_CONFIRM_DIAGNOSIS);
+        }
+        if (!Objects.isNull(diagnosisDto.getMentalHealthDiagnosis())) {
+            diagnosisList.addAll(diagnosisDto.getMentalHealthDiagnosis());
+            overallDiagnosis.addAll(Constants.MENTAL_HEALTH_DIAGNOSIS);
+        }
+        if (!Objects.isNull(diagnosisDto.getSubstanceDisorderDiagnosis())) {
+            diagnosisList.addAll(diagnosisDto.getSubstanceDisorderDiagnosis());
+            overallDiagnosis.addAll(Constants.SUBSTANCE_DISORDER_DIAGNOSIS);
+        }
         List<String> previousOtherDiagnosis = new ArrayList<>();
         if (!Objects.isNull(patientTracker.getConfirmDiagnosis())) {
             previousOtherDiagnosis = patientTracker.getConfirmDiagnosis().stream()
                 .filter(diagnosis -> !overallDiagnosis.contains(diagnosis)).toList();
-        }
-        if (!Objects.isNull(diagnosisDto.getDiabetesDiagnosis())) {
-            diagnosisList.add(diagnosisDto.getDiabetesDiagnosis());
-        } else if (!Objects.isNull(patientTracker.getConfirmDiagnosis())) {
-            String previousDiabetesDiagnosis = patientTracker.getConfirmDiagnosis().stream()
-                .filter(Constants.DIABETES_CONFIRM_DIAGNOSIS::contains).findFirst().orElse(Constants.EMPTY);
-            if(StringUtils.isNotEmpty(previousDiabetesDiagnosis)) {
-                diagnosisList.add(previousDiabetesDiagnosis);
-            }
-        }
-
-        if (!Objects.isNull(diagnosisDto.getHtnDiagnosis())) {
-            diagnosisList.add(diagnosisDto.getHtnDiagnosis());
-        } else if (!Objects.isNull(patientTracker.getConfirmDiagnosis())) {
-            String previousHtnDiagnosis = patientTracker.getConfirmDiagnosis().stream()
-                .filter(Constants.HTM_CONFIRM_DIAGNOSIS::contains).findFirst().orElse(Constants.EMPTY);
-            if(StringUtils.isNotEmpty(previousHtnDiagnosis)) {
-                diagnosisList.add(previousHtnDiagnosis);
-            }
         }
         diagnosisList.addAll(previousOtherDiagnosis);
         return diagnosisList;

@@ -207,6 +207,8 @@ public class PatientMapper {
         patientDiagnosis.setHtnYearOfDiagnosis(diagnosisDto.getHtnYearOfDiagnosis());
         patientDiagnosis.setIsDiabetesDiagnosis(diagnosisDto.getIsDiabetesDiagnosis());
         patientDiagnosis.setIsHtnDiagnosis(diagnosisDto.getIsHtnDiagnosis());
+        patientDiagnosis.setSubstanceDisorderDiagnosis(diagnosisDto.getSubstanceDisorderDiagnosis());
+        patientDiagnosis.setMentalHealthDiagnosis(diagnosisDto.getMentalHealthDiagnosis());
         return patientDiagnosis;
     }
 }
