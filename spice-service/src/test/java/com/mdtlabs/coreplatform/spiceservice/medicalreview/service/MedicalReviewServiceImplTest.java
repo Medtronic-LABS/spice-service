@@ -63,6 +63,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Set;
 
+import static org.junit.Assert.assertEquals;
 import static org.mockito.Mockito.atLeastOnce;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
@@ -172,7 +173,9 @@ class MedicalReviewServiceImplTest {
         medicalReviewDTO.setInitialMedicalReview(initialMedicalReviewDTO);
         medicalReviewDTO.setContinuousMedicalReview(new ContinuousMedicalReviewDTO());
         medicalReviewDTO.setIsPregent(Constants.BOOLEAN_TRUE);
+        medicalReviewDTO.setNextMedicalReviewDate(date);
         PatientTracker patientTracker = TestDataProvider.getPatientTracker();
+        patientTracker.setNextMedicalReviewDate(date);
         PatientDiagnosis patientDiagnosis = TestDataProvider.getPatientDiagnosis();
         patientDiagnosis.setDiabetesDiagControlledType(Constants.DIABETES_MELLITUS_TYPE_1);
         patientDiagnosis.setDiabetesPatientType(Constants.TYPE);
@@ -208,6 +211,7 @@ class MedicalReviewServiceImplTest {
         verify(medicalReviewRepository, atLeastOnce()).save(medicalReview);
         verify(patientVisitService, atLeastOnce()).getPatientVisitById(medicalReviewDTO.getPatientVisitId());
         verify(patientVisitService, atLeastOnce()).updatePatientVisit(patientVisit);
+        assertEquals(patientTracker.getNextMedicalReviewDate(), medicalReviewDTO.getNextMedicalReviewDate());
     }
 
     @Test
@@ -266,12 +270,16 @@ class MedicalReviewServiceImplTest {
     @DisplayName("AddMedicalReviewWithNull Test")
     void testAddMedicalReviewWithNull() {
         //given
+    	LocalDate localDate = LocalDate.of(2023, 3, 8);
+        Date date = java.sql.Date.valueOf(localDate);
         Complaints complaints = TestDataProvider.getComplaints();
         PatientTracker patientTracker = TestDataProvider.getPatientTracker();
         patientTracker.setRedRiskPatient(Boolean.TRUE);
+        patientTracker.setNextMedicalReviewDate(date);
         MedicalReviewDTO medicalReviewDTO = TestDataProvider.getMedicalReviewDTO();
         medicalReviewDTO.setInitialMedicalReview(TestDataProvider.getInitialMedicalReviewDTO());
         medicalReviewDTO.setContinuousMedicalReview(TestDataProvider.getContinuousMedicalReviewDTO());
+        medicalReviewDTO.setNextMedicalReviewDate(date);
         PatientMedicalReview medicalReview = TestDataProvider.getPatientMedicalReview();
         PatientDiagnosis patientDiagnosis = TestDataProvider.getPatientDiagnosis();
         Set<PatientCurrentMedication> currentMedications = Set.of(TestDataProvider.getPatientCurrentMedication());
@@ -326,6 +334,7 @@ class MedicalReviewServiceImplTest {
         verify(medicalReviewRepository, atLeastOnce()).save(medicalReview);
         verify(patientVisitService, atLeastOnce()).getPatientVisitById(medicalReviewDTO.getPatientVisitId());
         verify(patientVisitService, atLeastOnce()).updatePatientVisit(patientVisit);
+        assertEquals(medicalReviewDTO.getNextMedicalReviewDate(), patientTracker.getNextMedicalReviewDate());
     }
 
     @Test
