@@ -1,5 +1,7 @@
 package com.mdtlabs.coreplatform.spiceservice.patientpsychology.controller;
 
+import static org.mockito.Mockito.atLeastOnce;
+import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
 import java.util.List;
@@ -11,6 +13,7 @@ import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
+import org.modelmapper.ModelMapper;
 import org.springframework.http.HttpStatus;
 
 import com.mdtlabs.coreplatform.common.model.dto.spice.PatientPsychologyRequestDTO;
@@ -74,7 +77,7 @@ class PatientPsychologyControllerTest {
     }
 
     @Test
-    @DisplayName("UpdatePatientPsychologys Test")
+    @DisplayName("UpdatePatientPsychology Test")
     void updatePatientPsychology() {
         //when
         when(patientPsychologyService.updatePatientPsychology(requestDTO)).thenReturn(patientPsychologyList);
@@ -85,6 +88,16 @@ class PatientPsychologyControllerTest {
         		patientPsychologyService.updatePatientPsychology(requestDTO).get(0).getCounselorAssessment());
         Assertions.assertNotEquals(patientPsychologyList,
         		patientPsychologyService.updatePatientPsychology(new PatientPsychologyRequestDTO()));
+    }
+    
+    @Test
+    @DisplayName("RemovePatientPsychology Test")
+    void removePatientPsychology() {
+        //given
+        PatientPsychologyRequestDTO patientPsychologyRequestDTO =  TestDataProvider.getPatientPsychologyRequestDto();
+        patientPsychologyController.removePatientPsychology(patientPsychologyRequestDTO);
+        ModelMapper modelMapper = new ModelMapper();
+        verify(patientPsychologyService, atLeastOnce()).removePatientPsychology(modelMapper.map(patientPsychologyRequestDTO, PatientPsychology.class)); 
     }
 
 }

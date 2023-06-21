@@ -47,4 +47,12 @@ public interface PatientPsychologyService {
      */
     public List<PatientPsychologyResponseDTO> getPatientPsychologyList(PatientPsychologyRequestDTO request);
 
+    /**
+     * <p>
+     * Remove the PatientPsychology.
+     * </p>
+     * 
+     * @param patientPsychology
+     */
+    public void removePatientPsychology(PatientPsychology patientPsychology);
 }

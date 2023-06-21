@@ -1,11 +1,14 @@
 package com.mdtlabs.coreplatform.spiceservice.patientpsychology.service;
 
+import static org.mockito.Mockito.atLeastOnce;
+import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Optional;
 import java.util.Set;
 
 import org.junit.jupiter.api.Assertions;
@@ -42,6 +45,7 @@ class PatientPsychologyServiceImplTest {
 	
 	@InjectMocks
     private PatientPsychologyServiceImpl patientPsychologyService;
+	
     @Mock
     private PatientPsychologyRepository patientPsychologyRepository;
 
@@ -246,6 +250,54 @@ class PatientPsychologyServiceImplTest {
                 .updatePatientPsychology(requestDTO);
         TestDataProvider.cleanUp();
         Assertions.assertEquals(patientPsychologies, actualList);
+    }
+    
+    @Test
+    @DisplayName("RemovePatientPsychologyWithInvalidId Test")
+    void removePatientPsychologyWithInvalidId() {
+        //given
+        patientPsychology = new PatientPsychology();
+        //when
+        Assertions.assertThrows(DataNotAcceptableException.class,
+                ()->patientPsychologyService.removePatientPsychology(patientPsychology));
+    }
+
+    @ParameterizedTest
+    @DisplayName("RemovePatientWithInvalidPsychologyId Test")
+    @CsvSource({"0", "-1"})
+    void removePatientWithInvalidPsychologyId(Long id) {
+        //given
+        patientPsychology = new PatientPsychology();
+        patientPsychology.setId(id);
+
+        //when
+        Assertions.assertThrows(DataNotAcceptableException.class,
+                ()->patientPsychologyService.removePatientPsychology(patientPsychology));
+    }
+    
+    @ParameterizedTest
+    @DisplayName("RemovePatientWithInvalidVisitId Test")
+    @CsvSource({"0", "-1"})
+    void removePatientWithInvalidVisitId(Long id) {
+        //given
+        patientPsychology = new PatientPsychology();
+        patientPsychology.setId(1L);
+        patientPsychology.setPatientVisitId(id);
+
+        //when
+        Assertions.assertThrows(DataNotAcceptableException.class,
+                ()->patientPsychologyService.removePatientPsychology(patientPsychology));
+    }
+
+    @Test
+    @DisplayName("RemovePatientPsychology Test")
+    void removePatientPsychology() {
+        //given
+        patientPsychology = TestDataProvider.getPatientPsychology();
+        when(patientPsychologyRepository.findById(1L)).thenReturn(Optional.ofNullable(patientPsychology));
+        patientPsychologyService.removePatientPsychology(patientPsychology);
+        patientPsychology.setDeleted(true);
+        verify(patientPsychologyRepository, atLeastOnce()).save(patientPsychology); 
     }
 
 }

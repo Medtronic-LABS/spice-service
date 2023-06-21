@@ -17,6 +17,7 @@ import com.mdtlabs.coreplatform.common.Constants;
 import com.mdtlabs.coreplatform.common.contexts.UserContextHolder;
 import com.mdtlabs.coreplatform.common.contexts.UserSelectedTenantContextHolder;
 import com.mdtlabs.coreplatform.common.exception.DataNotAcceptableException;
+import com.mdtlabs.coreplatform.common.exception.DataNotFoundException;
 import com.mdtlabs.coreplatform.common.exception.SpiceValidation;
 import com.mdtlabs.coreplatform.common.model.dto.UserDTO;
 import com.mdtlabs.coreplatform.common.model.dto.spice.CounselorAssessmentDTO;
@@ -198,5 +199,22 @@ public class PatientPsychologyServiceImpl implements PatientPsychologyService {
 		}
 		return updatedPatientPsychologyList;
 	}
-	
+
+	/**
+	 * {@inheritDoc}
+	 */
+	public void removePatientPsychology(PatientPsychology patientPsychology) {
+		if (Objects.isNull(patientPsychology.getId()) || patientPsychology.getId() <= Constants.LONG_ZERO) {
+			throw new DataNotAcceptableException(20041);
+		}
+		if (Objects.isNull(patientPsychology.getPatientVisitId()) ||  (patientPsychology.getPatientVisitId() <= Constants.LONG_ZERO)) {
+			throw new DataNotAcceptableException(1508);
+		}
+		PatientPsychology existingPatientPsychology = patientPsychologyRepository.findById(patientPsychology.getId())
+				.orElseThrow(() -> new DataNotFoundException(20040));
+		existingPatientPsychology.setDeleted(Constants.BOOLEAN_TRUE);
+		existingPatientPsychology.setPatientVisitId(patientPsychology.getPatientVisitId());
+		patientPsychologyRepository.save(existingPatientPsychology);
+	}
+
 }

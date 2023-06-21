@@ -2,6 +2,7 @@ package com.mdtlabs.coreplatform.spiceservice.patientpsychology.controller;
 
 import java.util.List;
 
+import org.modelmapper.ModelMapper;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
 import org.springframework.validation.annotation.Validated;
@@ -32,6 +33,8 @@ public class PatientPsychologyController {
 
 	@Autowired
 	private PatientPsychologyService patientPsychologyService;
+	
+	private ModelMapper modelMapper = new ModelMapper();
 		
 	/**
 	 * <p>
@@ -86,5 +89,21 @@ public class PatientPsychologyController {
 				.updatePatientPsychology(patientPsychologyRequestDTO);
 		return new SuccessResponse<>(SuccessCode.PATIENT_PSYCHOLOGY_UPDATE, HttpStatus.OK);
 	}
+	
+	/**
+	 * <p>
+	 * Used to delete a Patient Psychology by its id.
+	 * </p>
+	 * 
+	 * @param patientPsychology
+	 * @return PatientPsychology entity
+	 */
+	@PostMapping("/remove")
+	@TenantValidation
+	public SuccessResponse<PatientPsychology> removePatientPsychology(
+            @RequestBody PatientPsychologyRequestDTO patientPsychologyRequestDTO) {
+		patientPsychologyService.removePatientPsychology(modelMapper.map(patientPsychologyRequestDTO, PatientPsychology.class));
+        return new SuccessResponse<>(SuccessCode.PATIENT_PSYCHOLOGY_DELETE, HttpStatus.OK);
+    }
 
 }
