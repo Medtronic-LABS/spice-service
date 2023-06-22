@@ -511,6 +511,10 @@ public class ScreeningLogServiceImpl implements ScreeningLogService {
                         .filter(Constants.COMMON_DIABETES_CONFIRM_DIAGNOSIS::contains).findFirst().orElse(Constants.EMPTY));
                 screeningResponse.getDiagnosis().setDiagnosisHypertension(patientTracker.getConfirmDiagnosis().stream()
                         .filter(Constants.HTM_CONFIRM_DIAGNOSIS::contains).findFirst().orElse(Constants.EMPTY));
+                screeningResponse.getDiagnosis().setMentalHealthDiagnosis(patientTracker.getConfirmDiagnosis().stream()
+                        .filter(Constants.MENTAL_HEALTH_DIAGNOSIS::contains).toList());
+                screeningResponse.getDiagnosis().setSubstanceDisorderDiagnosis(patientTracker.getConfirmDiagnosis().stream()
+                        .filter(Constants.SUBSTANCE_DISORDER_DIAGNOSIS::contains).toList());
             }
             screeningResponse.setVillage(patientTracker.getVillage());
         }

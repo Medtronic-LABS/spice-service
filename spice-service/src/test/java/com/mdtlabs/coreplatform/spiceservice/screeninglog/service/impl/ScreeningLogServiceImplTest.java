@@ -8,6 +8,7 @@ import java.util.Map;
 import java.util.Optional;
 
 import com.google.common.reflect.TypeToken;
+import com.mdtlabs.coreplatform.common.model.dto.spice.DiagnosisDTO;
 import org.json.simple.JSONObject;
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.DisplayName;
@@ -608,6 +609,7 @@ class ScreeningLogServiceImplTest {
         // given
         RequestDTO requestDTO = TestDataProvider.getRequestDto();
         requestDTO.setScreeningId(1l);
+        requestDTO.setPatientTrackId(1l);
         ScreeningLog screeningLog = TestDataProvider.getScreeningLog();
         screeningLog.setCreatedAt(new Date());
         GlucoseLog glucoseLog = TestDataProvider.getGlucoseLog();
@@ -619,6 +621,9 @@ class ScreeningLogServiceImplTest {
         bpLog.setIsRegularSmoker(false);
         bpLog.setWeight(150.44d);
         PatientDiagnosis patientDiagnosis = TestDataProvider.getPatientDiagnosis();
+        DiagnosisDTO diagnosisDTO = TestDataProvider.getDiagnosisDTO();
+        PatientTracker patientTracker = TestDataProvider.getPatientTracker();
+        patientTracker.setConfirmDiagnosis(List.of(Constants.PRE_DIABETES, Constants.LIQUOR, Constants.DEPRESSION, Constants.HYPERTENSION));
 
         // Test Data
         List<BpLogDetails> bpLogDetails = new ArrayList<BpLogDetails>();
@@ -645,9 +650,11 @@ class ScreeningLogServiceImplTest {
         when(modelMapper.map(screeningLog, new TypeToken<ScreeningResponseDTO>() {
         }.getType())).thenReturn(screeningLogResponseDTO);
         when(modelMapper.map(screeningLog, ScreeningResponseDTO.class)).thenReturn(screeningLogResponseDTO);
+        when(modelMapper.map(patientDiagnosis, DiagnosisDTO.class)).thenReturn(diagnosisDTO);
 
         when(patientDiagnosisRepository.findByPatientTrackIdAndIsActiveAndIsDeleted(
                 1l, Boolean.TRUE, Boolean.FALSE)).thenReturn(patientDiagnosis);
+        when(patientTrackerService.getPatientTrackerById(1l)).thenReturn(patientTracker);
         when(glucoseLogService.getGlucoseLogByPatientTrackId(1l)).thenReturn(glucoseLog);
         when(bpLogService.getPatientTodayBpLog(1l)).thenReturn(bpLog);
 
@@ -657,6 +664,10 @@ class ScreeningLogServiceImplTest {
         Assertions.assertEquals(bpLog.getHeight(), response.getHeight());
         Assertions.assertEquals(bpLog.getWeight(), response.getWeight());
         Assertions.assertEquals(bpLog.getBpLogDetails().size(), response.getBpLogDetails().size());
+        Assertions.assertEquals(Constants.HYPERTENSION, response.getDiagnosis().getDiagnosisHypertension());
+        Assertions.assertEquals(Constants.PRE_DIABETES, response.getDiagnosis().getDiagnosisDiabetes());
+        Assertions.assertEquals(List.of(Constants.LIQUOR), response.getDiagnosis().getSubstanceDisorderDiagnosis());
+        Assertions.assertEquals(List.of(Constants.DEPRESSION), response.getDiagnosis().getMentalHealthDiagnosis());
         TestDataProvider.cleanUp();
     }
 
@@ -672,11 +683,13 @@ class ScreeningLogServiceImplTest {
         GlucoseLogDTO glucoseLogDTO = TestDataProvider.getGlucoseLogDTO();
         ScreeningResponseDTO screeningLogResponseDTO = TestDataProvider.getScreeningResponseDTO();
         PatientDiagnosis patientDiagnosis = TestDataProvider.getPatientDiagnosis();
+        DiagnosisDTO diagnosisDTO = TestDataProvider.getDiagnosisDTO();
         TestDataProvider.init();
         TestDataProvider.getStaticMock();
         // when
         when(screeningLogRepository.findByIdAndIsDeletedAndIsLatest(1l, false, true)).thenReturn(screeningLog);
         when(modelMapper.map(screeningLog, ScreeningResponseDTO.class)).thenReturn(screeningLogResponseDTO);
+        when(modelMapper.map(patientDiagnosis, DiagnosisDTO.class)).thenReturn(diagnosisDTO);
         when(modelMapper.map(screeningLog, new TypeToken<ScreeningResponseDTO>() {
         }.getType())).thenReturn(screeningLogResponseDTO);
         when(patientDiagnosisRepository.findByPatientTrackIdAndIsActiveAndIsDeleted(
