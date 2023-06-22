@@ -1,5 +1,13 @@
 package com.mdtlabs.coreplatform.spiceservice.screeninglog.service.impl;
 
+import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.anyList;
+import static org.mockito.ArgumentMatchers.anyLong;
+import static org.mockito.ArgumentMatchers.anyString;
+import static org.mockito.Mockito.mockStatic;
+import static org.mockito.Mockito.verify;
+import static org.mockito.Mockito.when;
+
 import java.util.ArrayList;
 import java.util.Date;
 import java.util.HashMap;
@@ -7,9 +15,6 @@ import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 
-import com.google.common.reflect.TypeToken;
-import com.mdtlabs.coreplatform.common.model.dto.spice.DiagnosisDTO;
-import org.json.simple.JSONObject;
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
@@ -25,15 +30,7 @@ import org.modelmapper.internal.InheritingConfiguration;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 
-import static org.mockito.ArgumentMatchers.any;
-import static org.mockito.ArgumentMatchers.anyList;
-import static org.mockito.ArgumentMatchers.anyLong;
-import static org.mockito.ArgumentMatchers.anyString;
-import static org.mockito.Mockito.doNothing;
-import static org.mockito.Mockito.mockStatic;
-import static org.mockito.Mockito.verify;
-import static org.mockito.Mockito.when;
-
+import com.google.common.reflect.TypeToken;
 import com.mdtlabs.coreplatform.common.Constants;
 import com.mdtlabs.coreplatform.common.UnitConstants;
 import com.mdtlabs.coreplatform.common.contexts.UserContextHolder;
@@ -43,20 +40,18 @@ import com.mdtlabs.coreplatform.common.exception.BadRequestException;
 import com.mdtlabs.coreplatform.common.exception.DataNotAcceptableException;
 import com.mdtlabs.coreplatform.common.model.dto.SmsDTO;
 import com.mdtlabs.coreplatform.common.model.dto.UserDTO;
+import com.mdtlabs.coreplatform.common.model.dto.spice.DiagnosisDTO;
 import com.mdtlabs.coreplatform.common.model.dto.spice.GlucoseLogDTO;
 import com.mdtlabs.coreplatform.common.model.dto.spice.PregnancyAncDTO;
 import com.mdtlabs.coreplatform.common.model.dto.spice.RequestDTO;
 import com.mdtlabs.coreplatform.common.model.dto.spice.ScreeningLogDTO;
 import com.mdtlabs.coreplatform.common.model.dto.spice.ScreeningResponseDTO;
 import com.mdtlabs.coreplatform.common.model.dto.spice.UserResponseDTO;
-import com.mdtlabs.coreplatform.common.model.entity.DeviceDetails;
 import com.mdtlabs.coreplatform.common.model.entity.Site;
-import com.mdtlabs.coreplatform.common.model.entity.User;
 import com.mdtlabs.coreplatform.common.model.entity.spice.BpLog;
 import com.mdtlabs.coreplatform.common.model.entity.spice.BpLogDetails;
 import com.mdtlabs.coreplatform.common.model.entity.spice.GlucoseLog;
 import com.mdtlabs.coreplatform.common.model.entity.spice.MentalHealth;
-import com.mdtlabs.coreplatform.common.model.entity.spice.MentalHealthDetails;
 import com.mdtlabs.coreplatform.common.model.entity.spice.PatientAssessment;
 import com.mdtlabs.coreplatform.common.model.entity.spice.PatientDiagnosis;
 import com.mdtlabs.coreplatform.common.model.entity.spice.PatientPregnancyDetails;
@@ -617,6 +612,8 @@ class ScreeningLogServiceImplTest {
         BpLog bpLog = TestDataProvider.getBpLog(80, 70, null, 0);
         ScreeningResponseDTO screeningLogResponseDTO = TestDataProvider.getScreeningResponseDTO();
         screeningLogResponseDTO.setGlucoseLog(glucoseLogDTO);
+        screeningLogResponseDTO.setVillage("village");
+        screeningLogResponseDTO.setIsPregnant(true);
         bpLog.setHeight(10.15d);
         bpLog.setIsRegularSmoker(false);
         bpLog.setWeight(150.44d);
@@ -624,7 +621,8 @@ class ScreeningLogServiceImplTest {
         DiagnosisDTO diagnosisDTO = TestDataProvider.getDiagnosisDTO();
         PatientTracker patientTracker = TestDataProvider.getPatientTracker();
         patientTracker.setConfirmDiagnosis(List.of(Constants.PRE_DIABETES, Constants.LIQUOR, Constants.DEPRESSION, Constants.HYPERTENSION));
-
+        patientTracker.setIsPregnant(true);
+        patientTracker.setVillage("village");
         // Test Data
         List<BpLogDetails> bpLogDetails = new ArrayList<BpLogDetails>();
         BpLogDetails bpLogDetailsFirst = new BpLogDetails();
@@ -642,6 +640,7 @@ class ScreeningLogServiceImplTest {
         TestDataProvider.getStaticMock();
         // when
         when(screeningLogRepository.findByIdAndIsDeletedAndIsLatest(1l, false, true)).thenReturn(screeningLog);
+        when(patientTrackerService.getPatientTrackerById(1L)).thenReturn(patientTracker);
         when(modelMapper.map(screeningLog, new TypeToken<ScreeningResponseDTO>() {
         }.getType())).thenReturn(screeningLogResponseDTO);
         when(modelMapper.map(glucoseLog, new TypeToken<GlucoseLogDTO>() {

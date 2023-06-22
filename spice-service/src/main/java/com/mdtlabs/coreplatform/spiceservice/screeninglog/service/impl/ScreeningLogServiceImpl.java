@@ -517,6 +517,7 @@ public class ScreeningLogServiceImpl implements ScreeningLogService {
                         .filter(Constants.SUBSTANCE_DISORDER_DIAGNOSIS::contains).toList());
             }
             screeningResponse.setVillage(patientTracker.getVillage());
+            screeningResponse.setIsPregnant(patientTracker.getIsPregnant());
         }
         return screeningResponse;
     }
