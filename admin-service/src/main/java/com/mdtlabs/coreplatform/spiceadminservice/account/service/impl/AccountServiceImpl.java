@@ -399,7 +399,11 @@ public class AccountServiceImpl implements AccountService {
                 tenantIds.add(account.getTenantId());
             });
             accountRepository.saveAll(accounts);
-            redisTemplate.delete(Constants.ORGANIZATION_REDIS_KEY);
+            try {
+                redisTemplate.delete(Constants.ORGANIZATION_REDIS_KEY);
+            } catch (Exception exception) {
+                Logger.logError(exception.getMessage(), exception);
+            }
         }
         return tenantIds;
     }
@@ -430,7 +434,11 @@ public class AccountServiceImpl implements AccountService {
             tenantIds, isActive);
         userApiInterface.activateOrDeactivateUser(CommonUtil.getAuthToken(), UserSelectedTenantContextHolder.get(),
             tenantIds, isActive);
-        redisTemplate.delete(Constants.ORGANIZATION_REDIS_KEY);
+        try {
+            redisTemplate.delete(Constants.ORGANIZATION_REDIS_KEY);
+        } catch (Exception exception) {
+            Logger.logError(exception.getMessage(), exception);
+        }
         return !Objects.isNull(account);
     }
 

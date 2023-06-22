@@ -248,7 +248,11 @@ public class MedicationServiceImpl implements MedicationService {
         } catch (FeignException exp) {
             if (exp.status() == 401) {
                 Logger.logInfo("Qualipharm token expired");
-                redisTemplate.delete(Constants.QUALIPHARM_ACCESS_TOKEN);
+                try {
+                    redisTemplate.delete(Constants.QUALIPHARM_ACCESS_TOKEN);
+                } catch (Exception exception) {
+                    Logger.logError(exception.getMessage(), exception);
+                }
                 createMedicationInQualipharm(medications);
             } else {
                 Logger.logInfo(exp.getMessage());
@@ -257,20 +261,25 @@ public class MedicationServiceImpl implements MedicationService {
     }
 
     private String getQualiPharmAccessToken() {
-        String accessToken = redisTemplate.opsForValue().get(Constants.QUALIPHARM_ACCESS_TOKEN);
-        if (Objects.isNull(accessToken)) {
-            Map<String, String> requestMap = new HashMap<>();
-            requestMap.put(Constants.USERNAME, qualipharmUsername);
-            requestMap.put(Constants.PASSWORD, qualipharmPassword);
-            Map<String, Object> qualipharmResponse = new HashMap<>();
-            try {
-                qualipharmResponse = qualipharmApiInterface.loginQualipharm(requestMap);
-                accessToken = qualipharmResponse.get(Constants.TOKEN).toString();
-                redisTemplate.opsForValue().append(Constants.QUALIPHARM_ACCESS_TOKEN, accessToken);
-            } catch (Exception exp) {
-                Logger.logInfo(exp.getMessage());
-                throw new BadRequestException(20037);
+        String accessToken = null;
+        try {
+            accessToken = redisTemplate.opsForValue().get(Constants.QUALIPHARM_ACCESS_TOKEN);
+            if (Objects.isNull(accessToken)) {
+                Map<String, String> requestMap = new HashMap<>();
+                requestMap.put(Constants.USERNAME, qualipharmUsername);
+                requestMap.put(Constants.PASSWORD, qualipharmPassword);
+                Map<String, Object> qualipharmResponse = new HashMap<>();
+                try {
+                    qualipharmResponse = qualipharmApiInterface.loginQualipharm(requestMap);
+                    accessToken = qualipharmResponse.get(Constants.TOKEN).toString();
+                    redisTemplate.opsForValue().append(Constants.QUALIPHARM_ACCESS_TOKEN, accessToken);
+                } catch (Exception exp) {
+                    Logger.logInfo(exp.getMessage());
+                    throw new BadRequestException(20037);
+                }
             }
+        } catch (Exception exception) {
+            Logger.logError(exception.getMessage(), exception);
         }
         return accessToken;
     }
