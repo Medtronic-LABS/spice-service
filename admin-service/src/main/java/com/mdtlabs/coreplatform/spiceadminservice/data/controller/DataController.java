@@ -333,9 +333,10 @@ public class DataController {
     @UserTenantValidation
     @DeleteMapping("/country/user-remove")
     public SuccessResponse<User> removeRegionAdmin(@RequestBody CommonRequestDTO requestDto) {
-        dataService.deleteRegionAdmin(requestDto);
-        return new SuccessResponse<>(SuccessCode.REGION_ADMIN_DELETE, HttpStatus.OK);
-
+        Boolean isDeleted = dataService.deleteRegionAdmin(requestDto);
+        return (isDeleted)
+                ? new SuccessResponse<>(SuccessCode.REGION_ADMIN_DELETE, HttpStatus.OK)
+                : new SuccessResponse<>(SuccessCode.ADMIN_DELETE_ERROR, HttpStatus.OK);
     }
 
     /**
