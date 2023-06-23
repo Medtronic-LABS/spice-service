@@ -762,7 +762,7 @@ class ScreeningLogServiceImplTest {
         patientSymptom.setType(Constants.PREGNANCY_SYMPTOMS);
         patientSymptom.setBpLogId(1L);
         patientSymptom.setPatientPregnancyId(TestConstants.ONE);
-        patientSymptom.setGlucoseLogId(null);
+        patientSymptom.setGlucoseLogId(TestConstants.ONE);
         List<PatientSymptom> patientSymptoms = List.of(patientSymptom);
         PatientTracker patientTracker = TestDataProvider.getPatientTracker();
         RedRiskNotification redRiskNotification = TestDataProvider.getRedRiskNotification();
@@ -782,6 +782,40 @@ class ScreeningLogServiceImplTest {
 
         //then
         screeningLogServiceImpl.setPregnancySymptoms(pregnancyAncDTO, TestConstants.ONE, TestConstants.ONE,
+                patientTracker, TestConstants.ONE, TestConstants.ONE);
+        verify(patientSymptomService).addPatientSymptoms(patientSymptoms);
+        TestDataProvider.cleanUp();
+    }
+
+    @Test
+    void setPregnancySymptomsNullTest() {
+        //given
+        TestDataProvider.init();
+        PregnancyAncDTO pregnancyAncDTO = TestDataProvider.getPregnancyAncDTO();
+        PatientSymptom patientSymptom = TestDataProvider.getPatientSymptom();
+        patientSymptom.setType(Constants.PREGNANCY_SYMPTOMS);
+        patientSymptom.setBpLogId(1L);
+        patientSymptom.setPatientPregnancyId(TestConstants.ONE);
+        patientSymptom.setGlucoseLogId(null);
+        List<PatientSymptom> patientSymptoms = List.of(patientSymptom);
+        PatientTracker patientTracker = TestDataProvider.getPatientTracker();
+        RedRiskNotification redRiskNotification = TestDataProvider.getRedRiskNotification();
+        UserResponseDTO userResponseDTO = TestDataProvider.getUserResponseDTO();
+        ResponseEntity<List<UserResponseDTO>> userResponseList = new ResponseEntity<>(List.of(userResponseDTO),
+                HttpStatus.OK);
+        List<SmsDTO> smsDTOList = List.of(TestDataProvider.getSmsDTO());
+
+        //when
+        TestDataProvider.getStaticMock();
+        when(patientSymptomService.addPatientSymptoms(patientSymptoms)).thenReturn(patientSymptoms);
+        when(redRiskNotificationRepository.save(redRiskNotification)).thenReturn(redRiskNotification);
+        when(userApiInterface.getUsersByRoleName(Constants.AUTH_TOKEN_SUBJECT,
+                1L, Constants.ROLE_RED_RISK_USER)).thenReturn(userResponseList);
+        when(notificationApiInterface.saveOutBoundSms(Constants.AUTH_TOKEN_SUBJECT, 1L, smsDTOList))
+                .thenReturn("success");
+
+        //then
+        screeningLogServiceImpl.setPregnancySymptoms(pregnancyAncDTO, TestConstants.ONE, null,
                 patientTracker, TestConstants.ONE, TestConstants.ONE);
         verify(patientSymptomService).addPatientSymptoms(patientSymptoms);
         TestDataProvider.cleanUp();

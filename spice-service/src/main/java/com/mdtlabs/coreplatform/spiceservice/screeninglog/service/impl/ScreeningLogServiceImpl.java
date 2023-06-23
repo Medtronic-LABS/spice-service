@@ -167,7 +167,7 @@ public class ScreeningLogServiceImpl implements ScreeningLogService {
         BpLog bpLog = createBpLog(screeningLogDto, patientTracker);
         bpLog.setScreeningId(screeningLogResponse.getId());
         bpLogService.addBpLog(bpLog, Constants.BOOLEAN_FALSE, Constants.BOOLEAN_FALSE);
-        GlucoseLog glucoseLog = addGlucoseLog(screeningLogDto, patientTracker, screeningLogResponse);
+        GlucoseLog glucoseLog = addGlucoseLog(screeningLogDto, patientTracker, screeningLogResponse, bpLog);
         screeningLogResponse.setPatientTrackId(patientTracker.getId());
         Long glucoseId = Objects.isNull(glucoseLog) ? null : glucoseLog.getId();
         Long assessmentLogId = patientAssessmentRepository.save(new PatientAssessment(bpLog.getId(), glucoseId, Constants.SCREENING,
@@ -203,7 +203,7 @@ public class ScreeningLogServiceImpl implements ScreeningLogService {
      * @param screeningLogResponse - entity
      */
     private GlucoseLog addGlucoseLog(ScreeningLogDTO screeningLogDto, PatientTracker patientTracker,
-            ScreeningLog screeningLogResponse) {
+            ScreeningLog screeningLogResponse, BpLog bpLog) {
         GlucoseLog glucoseLog = null;
         if (CommonUtil.isGlucoseLogGiven(screeningLogDto.getGlucoseLog())) {
             glucoseLog = createGlucoseLog(screeningLogDto, patientTracker);
@@ -211,18 +211,20 @@ public class ScreeningLogServiceImpl implements ScreeningLogService {
             glucoseLogService.addGlucoseLog(glucoseLog, Constants.BOOLEAN_FALSE, Constants.BOOLEAN_FALSE);
         }
         Long glucoseLogId = Objects.isNull(glucoseLog) ? null : glucoseLog.getId();
+        Long bpLogId =  Objects.isNull(bpLog) ? null : bpLog.getId();
         if(!Objects.isNull(screeningLogDto.getGlucoseLog()) && !Objects.isNull(screeningLogDto.getGlucoseLog().getDiabetes())){
             List<PregnancySymptomsDTO> symptoms = screeningLogDto.getGlucoseLog().getDiabetes();
             List<PatientSymptom> patientSymptoms = new ArrayList<>();
         	for(PregnancySymptomsDTO symptom: symptoms) {
         		PatientSymptom patientSymptom = new PatientSymptom();
         		patientSymptom.setSymptomId(symptom.getId());
-        		patientSymptom.setType(Constants.DIABETES);
+                patientSymptom.setBpLogId(bpLogId);
+                patientSymptom.setType(Constants.DIABETES);
         		patientSymptom.setName(symptom.getName());
         		patientSymptom.setGlucoseLogId(glucoseLogId);
         		patientSymptom.setPatientTrackId(patientTracker.getId());
-        		if(patientSymptom.getName().equalsIgnoreCase(Constants.OTHER) && !StringUtils.isBlank(screeningLogDto.getGlucoseLog().getDiabetesOtherSymptoms())){
-        			patientSymptom.setOtherSymptom(screeningLogDto.getGlucoseLog().getDiabetesOtherSymptoms());   
+        		if (patientSymptom.getName().equalsIgnoreCase(Constants.OTHER) && !StringUtils.isBlank(screeningLogDto.getGlucoseLog().getDiabetesOtherSymptoms())){
+        			patientSymptom.setOtherSymptom(screeningLogDto.getGlucoseLog().getDiabetesOtherSymptoms());
         		}
         		patientSymptoms.add(patientSymptom);
         	}
@@ -795,6 +797,7 @@ public class ScreeningLogServiceImpl implements ScreeningLogService {
                 for (PregnancySymptomsDTO symptom : pregnancySymptomsList) {
                     PatientSymptom patientSymptom = new PatientSymptom();
                     patientSymptom.setBpLogId(bpLogId);
+                    patientSymptom.setGlucoseLogId(glucoseLogId);
                     patientSymptom.setType(Constants.PREGNANCY_SYMPTOMS);
                     patientSymptom.setName(symptom.getName());
                     patientSymptom.setSymptomId(symptom.getId());
