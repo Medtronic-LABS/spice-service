@@ -30,6 +30,7 @@ import com.mdtlabs.coreplatform.common.model.dto.spice.InitialMedicalReviewDTO;
 import com.mdtlabs.coreplatform.common.model.dto.spice.MedicalReviewDTO;
 import com.mdtlabs.coreplatform.common.model.dto.spice.MedicalReviewResponseDTO;
 import com.mdtlabs.coreplatform.common.model.dto.spice.PatientMedicalReviewDTO;
+import com.mdtlabs.coreplatform.common.model.dto.spice.PregnancyDetailsDTO;
 import com.mdtlabs.coreplatform.common.model.dto.spice.PrescriptionResponseDTO;
 import com.mdtlabs.coreplatform.common.model.dto.spice.RedRiskDTO;
 import com.mdtlabs.coreplatform.common.model.dto.spice.RequestDTO;
@@ -41,6 +42,7 @@ import com.mdtlabs.coreplatform.common.model.entity.spice.PatientCurrentMedicati
 import com.mdtlabs.coreplatform.common.model.entity.spice.PatientDiagnosis;
 import com.mdtlabs.coreplatform.common.model.entity.spice.PatientLifestyle;
 import com.mdtlabs.coreplatform.common.model.entity.spice.PatientMedicalReview;
+import com.mdtlabs.coreplatform.common.model.entity.spice.PatientPregnancyDetails;
 import com.mdtlabs.coreplatform.common.model.entity.spice.PatientTracker;
 import com.mdtlabs.coreplatform.common.model.entity.spice.PatientTreatmentPlan;
 import com.mdtlabs.coreplatform.common.model.entity.spice.PatientVisit;
@@ -54,6 +56,7 @@ import com.mdtlabs.coreplatform.spiceservice.common.repository.PatientComplicati
 import com.mdtlabs.coreplatform.spiceservice.common.repository.PatientCurrentMedicationRepository;
 import com.mdtlabs.coreplatform.spiceservice.common.repository.PatientDiagnosisRepository;
 import com.mdtlabs.coreplatform.spiceservice.common.repository.PatientLifestyleRepository;
+import com.mdtlabs.coreplatform.spiceservice.patient.repository.PatientPregnancyDetailsRepository;
 import com.mdtlabs.coreplatform.spiceservice.common.repository.RedRiskNotificationRepository;
 import com.mdtlabs.coreplatform.spiceservice.medicalreview.repository.MedicalReviewRepository;
 import com.mdtlabs.coreplatform.spiceservice.medicalreview.service.MedicalReviewService;
@@ -131,6 +134,9 @@ public class MedicalReviewServiceImpl implements MedicalReviewService {
     
     @Autowired
     private RedRiskService redRiskService;
+
+    @Autowired
+    private PatientPregnancyDetailsRepository pregnancyDetailsRepository;
     
     @Autowired
     private RedRiskNotificationRepository redRiskNotificationRepository;
@@ -587,9 +593,13 @@ public class MedicalReviewServiceImpl implements MedicalReviewService {
                         ? (patientLabTestService.getPatientLabTest(medicalReviewListDto.getPatientTrackId(),
                                 patientVisit.getId()))
                         : new ArrayList<>());
+        PatientTracker patientTracker = patientTrackerService
+                .getPatientTrackerById(medicalReviewListDto.getPatientTrackId());
+
         if (medicalReviewListDto.isDetailedSummaryRequired()) {
-            constructDetailedSummaryResponse(patientVisit, medicalReviewListDto, medicalReviewResponse);
+            constructDetailedSummaryResponse(patientVisit, medicalReviewListDto, medicalReviewResponse, patientTracker);
         }
+
 
         if (!medicalReviewListDto.isDetailedSummaryRequired() && patientVisit.isPrescription()) {
             medicalReviewResponse.setPrescriptions(getPrescriptionHistory(patientVisit).stream()
@@ -600,8 +610,18 @@ public class MedicalReviewServiceImpl implements MedicalReviewService {
         if (!medicalReviewListDto.isDetailedSummaryRequired() && (patientVisit.isPrescription() || patientVisit.isInvestigation())) {
             medicalReviewResponse.setReviewedAt(patientVisit.getCreatedAt());
         }
-
         medicalReviewResponse.setPatientReviewDates(visits);
+        if (!Objects.isNull(patientTracker.getIsPregnant()) && patientTracker.getIsPregnant()) {
+            PatientPregnancyDetails patientPregnancyDetails = pregnancyDetailsRepository.findByPatientTrackIdAndIsLatestAndIsDeleted
+                    (medicalReviewListDto.getPatientTrackId(), Boolean.TRUE, Boolean.FALSE);
+            medicalReviewResponse.setIsInitialPregnancyReview(Constants.BOOLEAN_TRUE);
+            if (!Objects.isNull(patientPregnancyDetails)) {
+                medicalReviewResponse.setIsInitialPregnancyReview(patientPregnancyDetails.isInitialReview());
+                medicalReviewResponse.setLastMenstrualPeriodDate(patientPregnancyDetails.getLastMenstrualPeriodDate());
+                medicalReviewResponse.setEstimatedDeliveryDate(patientPregnancyDetails.getEstimatedDeliveryDate());
+                medicalReviewResponse.setIsPregnant(patientTracker.getIsPregnant());
+            }
+        }
 
         return medicalReviewResponse;
     }
@@ -684,7 +704,7 @@ public class MedicalReviewServiceImpl implements MedicalReviewService {
      * @return MedicalReviewResponseDTO
      */
     private MedicalReviewResponseDTO constructDetailedSummaryResponse(PatientVisit patientVisit,
-            RequestDTO medicalReviewListDto, MedicalReviewResponseDTO medicalReviewResponse) {
+            RequestDTO medicalReviewListDto, MedicalReviewResponseDTO medicalReviewResponse, PatientTracker patientTracker) {
         if (patientVisit.isPrescription()) {
             List<Prescription> prescriptions = prescriptionService.findByPatientTrackIdAndPatientVisitIdAndIsDeleted(
                     medicalReviewListDto.getPatientTrackId(), patientVisit.getId(), Constants.BOOLEAN_FALSE);
@@ -693,8 +713,6 @@ public class MedicalReviewServiceImpl implements MedicalReviewService {
                     .toList());
             medicalReviewResponse.setIsSigned(!prescriptions.isEmpty());
         }
-        PatientTracker patientTracker = patientTrackerService
-                .getPatientTrackerById(medicalReviewListDto.getPatientTrackId());
 
         medicalReviewResponse.setPatientDetails(new DiagnosisDetailsDTO(patientTracker.getIsConfirmDiagnosis(),
                 patientTracker.getProvisionalDiagnosis(), patientTracker.getConfirmDiagnosis()));
@@ -712,7 +730,6 @@ public class MedicalReviewServiceImpl implements MedicalReviewService {
             medicalReviewResponse.setReviewerDetails(
                     new ReviewerDetailsDTO(userDTO.getFirstName(), userDTO.getLastName(), userDTO.getUsername()));
         }
-
         return medicalReviewResponse;
     }
 

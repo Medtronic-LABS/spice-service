@@ -21,6 +21,7 @@ import com.mdtlabs.coreplatform.common.model.entity.spice.PatientDiagnosis;
 import com.mdtlabs.coreplatform.common.model.entity.spice.PatientLabTest;
 import com.mdtlabs.coreplatform.common.model.entity.spice.PatientLifestyle;
 import com.mdtlabs.coreplatform.common.model.entity.spice.PatientMedicalReview;
+import com.mdtlabs.coreplatform.common.model.entity.spice.PatientPregnancyDetails;
 import com.mdtlabs.coreplatform.common.model.entity.spice.PatientTracker;
 import com.mdtlabs.coreplatform.common.model.entity.spice.PatientTreatmentPlan;
 import com.mdtlabs.coreplatform.common.model.entity.spice.PatientVisit;
@@ -40,6 +41,7 @@ import com.mdtlabs.coreplatform.spiceservice.medicalreview.service.impl.MedicalR
 import com.mdtlabs.coreplatform.spiceservice.metadata.service.ComplaintsService;
 import com.mdtlabs.coreplatform.spiceservice.metadata.service.CultureService;
 import com.mdtlabs.coreplatform.spiceservice.metadata.service.PhysicalExaminationService;
+import com.mdtlabs.coreplatform.spiceservice.patient.repository.PatientPregnancyDetailsRepository;
 import com.mdtlabs.coreplatform.spiceservice.patient.service.PatientService;
 import com.mdtlabs.coreplatform.spiceservice.patientlabtest.service.PatientLabTestService;
 import com.mdtlabs.coreplatform.spiceservice.patientnutritionlifestyle.service.PatientNutritionLifestyleService;
@@ -133,6 +135,8 @@ class MedicalReviewServiceImplTest {
     private PatientDiagnosisRepository patientDiagnosisRepository;
     @Mock
     private PatientService patientService;
+    @Mock 
+    private PatientPregnancyDetailsRepository pregnancyDetailsRepository;
     @Mock
     private MessageValidator messageValidator;
 
@@ -406,6 +410,8 @@ class MedicalReviewServiceImplTest {
         PhysicalExamination physicalExamination = TestDataProvider.getPhysicalExamination();
         physicalExamination.setName(Constants.NAME);
         Complaints complaints = TestDataProvider.getComplaints();
+        PatientTracker patientTracker = TestDataProvider.getPatientTracker();
+        PatientPregnancyDetails patientPregnancyDetails = TestDataProvider.getPatientPregnancyDetails();
         complaints.setName(Constants.NAME);
         List<PatientVisit> patientVisits = List.of(TestDataProvider.getPatientVisit());
         PatientMedicalReview patientMedicalReview = TestDataProvider.getPatientMedicalReview();
@@ -417,6 +423,7 @@ class MedicalReviewServiceImplTest {
                 Map.of(1L, Constants.CULTURE_VALUE), Constants.CULTURE_VALUE_COMPLAINTS,
                 Map.of(1L, Constants.CULTURE_VALUE));
         Constants.CULTURE_VALUES_MAP = Map.of(1l, cultureMap);
+        patientTracker.setIsPregnant(Constants.BOOLEAN_TRUE);
 
         //when
         TestDataProvider.getStaticMock();
@@ -428,6 +435,8 @@ class MedicalReviewServiceImplTest {
                 requestDTO.getPatientTrackId(), requestDTO.getPatientVisitId())).thenReturn(patientMedicalReviews);
         when(patientLabTestService.getPatientLabTest(requestDTO.getPatientTrackId(), requestDTO.getPatientVisitId()))
                 .thenReturn(patientLabTests);
+        when(patientTrackerService.getPatientTrackerById(requestDTO.getPatientTrackId())).thenReturn(patientTracker);
+        when(pregnancyDetailsRepository.findByPatientTrackIdAndIsLatestAndIsDeleted(requestDTO.getPatientTrackId(), Boolean.TRUE, Boolean.FALSE)).thenReturn(patientPregnancyDetails);
 
         //then
         MedicalReviewResponseDTO responseDTO = medicalReviewService.getMedicalReviewSummaryHistory(requestDTO);
