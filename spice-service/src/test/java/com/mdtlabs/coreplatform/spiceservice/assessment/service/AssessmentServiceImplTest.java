@@ -656,4 +656,309 @@ class AssessmentServiceImplTest {
 //        Assertions.assertEquals(responseDTO.getRiskLevel(), actualResponse.getRiskLevel());
         Assertions.assertEquals(responseDTO.getRiskMessage(), actualResponse.getRiskMessage());
     }
+
+    @Test
+    void createAssessmentWithMentalHealth() {
+        //given
+        BpLog bpLog = TestDataProvider.getBpLog();
+        PatientTreatmentPlan treatmentPlan = TestDataProvider.getPatientTreatmentPlan();
+        patientTracker = TestDataProvider.getPatientTracker();
+        MentalHealth phq4 = TestDataProvider.getPhq4();
+        MentalHealth phq9 = TestDataProvider.getPhq9();
+        MentalHealth gad7 = TestDataProvider.getGad7();
+        patientTracker.setRiskLevel(Constants.MODERATE);
+        PatientAssessment assessment = TestDataProvider.getPatientAssessment();
+        MentalHealth mentalHealth = new MentalHealth();
+        mentalHealth.setPhq4RiskLevel(phq4.getPhq4RiskLevel());
+        mentalHealth.setPhq4Score(phq4.getPhq4Score());
+        mentalHealth.setPhq4MentalHealth(phq4.getPhq4MentalHealth());
+        mentalHealth.setPhq9Score(phq9.getPhq9Score());
+        mentalHealth.setPhq9RiskLevel(phq9.getPhq9RiskLevel());
+        mentalHealth.setPhq9MentalHealth(phq9.getPhq9MentalHealth());
+        mentalHealth.setGad7Score(gad7.getGad7Score());
+        mentalHealth.setGad7RiskLevel(gad7.getGad7RiskLevel());
+        mentalHealth.setGad7MentalHealth(gad7.getGad7MentalHealth());
+        mentalHealth.setPatientTrackId(1l);
+        AssessmentResponseDTO responseDTO = TestDataProvider.getAssessmentResponseDto();
+        assessmentDTO.setUnitMeasurement(UnitConstants.IMPERIAL);
+        assessmentDTO.setBpLog(bpLog);
+        assessmentDTO.setPhq4(phq4);
+        assessmentDTO.setPhq9(phq9);
+        assessmentDTO.setGad7(gad7);
+        Site site = TestDataProvider.getSite();
+        TestDataProvider.init();
+        MockedStatic<SpiceUtil> spiceUtil = mockStatic(SpiceUtil.class);
+        ResponseEntity<Site> siteResponse = new ResponseEntity<>(site, HttpStatus.OK);
+        PatientAssessment patientAssessment = TestDataProvider.getPatientAssessment();
+        //when
+        spiceUtil.when(() -> SpiceUtil.convertBpLogUnits(assessmentDTO.getBpLog(), assessmentDTO.getUnitMeasurement()))
+                .thenReturn(bpLog);
+        when(patientTrackerService.getPatientTrackerById(assessmentDTO.getPatientTrackId())).thenReturn(patientTracker);
+        spiceUtil.when(() -> SpiceUtil.convertBpLogUnits(bpLog, UnitConstants.METRIC)).thenReturn(bpLog);
+        BpLog constructBpLog = assessmentService.constructBpLog(assessmentDTO, Constants.CVD_RISK_MEDIUM);
+        when(bpLogService.addBpLog(constructBpLog, Constants.BOOLEAN_FALSE, Constants.BOOLEAN_FALSE)).thenReturn(constructBpLog);
+        when(assessmentRepository.save(new PatientAssessment(1l, 1l,
+                Constants.ASSESSMENT, assessmentDTO.getTenantId(),
+                assessmentDTO.getPatientTrackId()))).thenReturn(assessment);
+        when(mentalHealthService.createMentalHealth(mentalHealth, patientTracker, Constants.BOOLEAN_TRUE)).thenReturn(mentalHealth);
+        TestDataProvider.getStaticMock();
+        when(adminApiInterface.getSiteById(Constants.AUTH_TOKEN_SUBJECT, 1l, 1l))
+                .thenReturn(siteResponse);
+        when(treatmentPlanService.getPatientTreatmentPlan(assessmentDTO.getPatientTrackId())).thenReturn(treatmentPlan);
+
+        when(patientTrackerService.addOrUpdatePatientTracker(patientTracker)).thenReturn(patientTracker);
+        when(assessmentRepository.save(any(PatientAssessment.class))).thenReturn(patientAssessment);
+        //then
+        AssessmentResponseDTO response = assessmentService.createAssessment(assessmentDTO);
+        spiceUtil.close();
+        TestDataProvider.cleanUp();
+        Assertions.assertEquals(responseDTO.getPatientDetails().getId(), response.getPatientDetails().getId());
+        Assertions.assertEquals(phq4.getPhq4Score(), response.getPhq4().getPhq4Score());
+        Assertions.assertEquals(phq4.getPhq4RiskLevel(), response.getPhq4().getPhq4RiskLevel());
+        Assertions.assertEquals(phq9.getPhq9Score(), response.getPhq9().getPhq9Score());
+        Assertions.assertEquals(phq9.getPhq9RiskLevel(), response.getPhq9().getPhq9RiskLevel());
+        Assertions.assertEquals(gad7.getGad7Score(), response.getGad7().getGad7Score());
+        Assertions.assertEquals(gad7.getGad7RiskLevel(), response.getGad7().getGad7RiskLevel());
+    }
+
+    @Test
+    void createAssessmentWithPhq4MentalHealth() {
+        //given
+        BpLog bpLog = TestDataProvider.getBpLog();
+        PatientTreatmentPlan treatmentPlan = TestDataProvider.getPatientTreatmentPlan();
+        patientTracker = TestDataProvider.getPatientTracker();
+        MentalHealth phq4 = TestDataProvider.getPhq4();
+        patientTracker.setRiskLevel(Constants.MODERATE);
+        PatientAssessment assessment = TestDataProvider.getPatientAssessment();
+        MentalHealth mentalHealth = new MentalHealth();
+        mentalHealth.setPhq4RiskLevel(phq4.getPhq4RiskLevel());
+        mentalHealth.setPhq4Score(phq4.getPhq4Score());
+        mentalHealth.setPhq4MentalHealth(phq4.getPhq4MentalHealth());
+        mentalHealth.setPatientTrackId(1l);
+        AssessmentResponseDTO responseDTO = TestDataProvider.getAssessmentResponseDto();
+        assessmentDTO.setUnitMeasurement(UnitConstants.IMPERIAL);
+        assessmentDTO.setBpLog(bpLog);
+        assessmentDTO.setPhq4(phq4);
+        Site site = TestDataProvider.getSite();
+        TestDataProvider.init();
+        MockedStatic<SpiceUtil> spiceUtil = mockStatic(SpiceUtil.class);
+        ResponseEntity<Site> siteResponse = new ResponseEntity<>(site, HttpStatus.OK);
+        PatientAssessment patientAssessment = TestDataProvider.getPatientAssessment();
+        //when
+        spiceUtil.when(() -> SpiceUtil.convertBpLogUnits(assessmentDTO.getBpLog(), assessmentDTO.getUnitMeasurement()))
+                .thenReturn(bpLog);
+        when(patientTrackerService.getPatientTrackerById(assessmentDTO.getPatientTrackId())).thenReturn(patientTracker);
+        spiceUtil.when(() -> SpiceUtil.convertBpLogUnits(bpLog, UnitConstants.METRIC)).thenReturn(bpLog);
+        BpLog constructBpLog = assessmentService.constructBpLog(assessmentDTO, Constants.CVD_RISK_MEDIUM);
+        when(bpLogService.addBpLog(constructBpLog, Constants.BOOLEAN_FALSE, Constants.BOOLEAN_FALSE)).thenReturn(constructBpLog);
+        when(assessmentRepository.save(new PatientAssessment(1l, 1l,
+                Constants.ASSESSMENT, assessmentDTO.getTenantId(),
+                assessmentDTO.getPatientTrackId()))).thenReturn(assessment);
+        when(mentalHealthService.createMentalHealth(mentalHealth, patientTracker, Constants.BOOLEAN_TRUE)).thenReturn(mentalHealth);
+        TestDataProvider.getStaticMock();
+        when(adminApiInterface.getSiteById(Constants.AUTH_TOKEN_SUBJECT, 1l, 1l))
+                .thenReturn(siteResponse);
+        when(treatmentPlanService.getPatientTreatmentPlan(assessmentDTO.getPatientTrackId())).thenReturn(treatmentPlan);
+
+        when(patientTrackerService.addOrUpdatePatientTracker(patientTracker)).thenReturn(patientTracker);
+        when(assessmentRepository.save(any(PatientAssessment.class))).thenReturn(patientAssessment);
+        //then
+        AssessmentResponseDTO response = assessmentService.createAssessment(assessmentDTO);
+        spiceUtil.close();
+        TestDataProvider.cleanUp();
+        Assertions.assertEquals(responseDTO.getPatientDetails().getId(), response.getPatientDetails().getId());
+        Assertions.assertEquals(phq4.getPhq4Score(), response.getPhq4().getPhq4Score());
+        Assertions.assertEquals(phq4.getPhq4RiskLevel(), response.getPhq4().getPhq4RiskLevel());
+    }
+
+    @Test
+    void createAssessmentWithPhq9MentalHealth() {
+        //given
+        BpLog bpLog = TestDataProvider.getBpLog();
+        PatientTreatmentPlan treatmentPlan = TestDataProvider.getPatientTreatmentPlan();
+        patientTracker = TestDataProvider.getPatientTracker();
+        MentalHealth phq9 = TestDataProvider.getPhq9();
+        patientTracker.setRiskLevel(Constants.MODERATE);
+        PatientAssessment assessment = TestDataProvider.getPatientAssessment();
+        MentalHealth mentalHealth = new MentalHealth();
+        mentalHealth.setPhq9Score(phq9.getPhq9Score());
+        mentalHealth.setPhq9RiskLevel(phq9.getPhq9RiskLevel());
+        mentalHealth.setPhq9MentalHealth(phq9.getPhq9MentalHealth());
+        mentalHealth.setPatientTrackId(1l);
+        AssessmentResponseDTO responseDTO = TestDataProvider.getAssessmentResponseDto();
+        assessmentDTO.setUnitMeasurement(UnitConstants.IMPERIAL);
+        assessmentDTO.setBpLog(bpLog);
+        assessmentDTO.setPhq9(phq9);
+        Site site = TestDataProvider.getSite();
+        TestDataProvider.init();
+        MockedStatic<SpiceUtil> spiceUtil = mockStatic(SpiceUtil.class);
+        ResponseEntity<Site> siteResponse = new ResponseEntity<>(site, HttpStatus.OK);
+        PatientAssessment patientAssessment = TestDataProvider.getPatientAssessment();
+        //when
+        spiceUtil.when(() -> SpiceUtil.convertBpLogUnits(assessmentDTO.getBpLog(), assessmentDTO.getUnitMeasurement()))
+                .thenReturn(bpLog);
+        when(patientTrackerService.getPatientTrackerById(assessmentDTO.getPatientTrackId())).thenReturn(patientTracker);
+        spiceUtil.when(() -> SpiceUtil.convertBpLogUnits(bpLog, UnitConstants.METRIC)).thenReturn(bpLog);
+        BpLog constructBpLog = assessmentService.constructBpLog(assessmentDTO, Constants.CVD_RISK_MEDIUM);
+        when(bpLogService.addBpLog(constructBpLog, Constants.BOOLEAN_FALSE, Constants.BOOLEAN_FALSE)).thenReturn(constructBpLog);
+        when(assessmentRepository.save(new PatientAssessment(1l, 1l,
+                Constants.ASSESSMENT, assessmentDTO.getTenantId(),
+                assessmentDTO.getPatientTrackId()))).thenReturn(assessment);
+        when(mentalHealthService.createMentalHealth(mentalHealth, patientTracker, Constants.BOOLEAN_TRUE)).thenReturn(mentalHealth);
+        TestDataProvider.getStaticMock();
+        when(adminApiInterface.getSiteById(Constants.AUTH_TOKEN_SUBJECT, 1l, 1l))
+                .thenReturn(siteResponse);
+        when(treatmentPlanService.getPatientTreatmentPlan(assessmentDTO.getPatientTrackId())).thenReturn(treatmentPlan);
+
+        when(patientTrackerService.addOrUpdatePatientTracker(patientTracker)).thenReturn(patientTracker);
+        when(assessmentRepository.save(any(PatientAssessment.class))).thenReturn(patientAssessment);
+        //then
+        AssessmentResponseDTO response = assessmentService.createAssessment(assessmentDTO);
+        spiceUtil.close();
+        TestDataProvider.cleanUp();
+        Assertions.assertEquals(responseDTO.getPatientDetails().getId(), response.getPatientDetails().getId());
+        Assertions.assertEquals(phq9.getPhq9Score(), response.getPhq9().getPhq9Score());
+        Assertions.assertEquals(phq9.getPhq9RiskLevel(), response.getPhq9().getPhq9RiskLevel());
+    }
+
+    @Test
+    void createAssessmentWithGad7MentalHealth() {
+        //given
+        BpLog bpLog = TestDataProvider.getBpLog();
+        PatientTreatmentPlan treatmentPlan = TestDataProvider.getPatientTreatmentPlan();
+        patientTracker = TestDataProvider.getPatientTracker();
+        MentalHealth gad7 = TestDataProvider.getGad7();
+        patientTracker.setRiskLevel(Constants.MODERATE);
+        PatientAssessment assessment = TestDataProvider.getPatientAssessment();
+        MentalHealth mentalHealth = new MentalHealth();
+        mentalHealth.setGad7Score(gad7.getGad7Score());
+        mentalHealth.setGad7RiskLevel(gad7.getGad7RiskLevel());
+        mentalHealth.setGad7MentalHealth(gad7.getGad7MentalHealth());
+        mentalHealth.setPatientTrackId(1l);
+        AssessmentResponseDTO responseDTO = TestDataProvider.getAssessmentResponseDto();
+        assessmentDTO.setUnitMeasurement(UnitConstants.IMPERIAL);
+        assessmentDTO.setBpLog(bpLog);
+        assessmentDTO.setGad7(gad7);
+        Site site = TestDataProvider.getSite();
+        TestDataProvider.init();
+        MockedStatic<SpiceUtil> spiceUtil = mockStatic(SpiceUtil.class);
+        ResponseEntity<Site> siteResponse = new ResponseEntity<>(site, HttpStatus.OK);
+        PatientAssessment patientAssessment = TestDataProvider.getPatientAssessment();
+        //when
+        spiceUtil.when(() -> SpiceUtil.convertBpLogUnits(assessmentDTO.getBpLog(), assessmentDTO.getUnitMeasurement()))
+                .thenReturn(bpLog);
+        when(patientTrackerService.getPatientTrackerById(assessmentDTO.getPatientTrackId())).thenReturn(patientTracker);
+        spiceUtil.when(() -> SpiceUtil.convertBpLogUnits(bpLog, UnitConstants.METRIC)).thenReturn(bpLog);
+        BpLog constructBpLog = assessmentService.constructBpLog(assessmentDTO, Constants.CVD_RISK_MEDIUM);
+        when(bpLogService.addBpLog(constructBpLog, Constants.BOOLEAN_FALSE, Constants.BOOLEAN_FALSE)).thenReturn(constructBpLog);
+        when(assessmentRepository.save(new PatientAssessment(1l, 1l,
+                Constants.ASSESSMENT, assessmentDTO.getTenantId(),
+                assessmentDTO.getPatientTrackId()))).thenReturn(assessment);
+        when(mentalHealthService.createMentalHealth(mentalHealth, patientTracker, Constants.BOOLEAN_TRUE)).thenReturn(mentalHealth);
+        TestDataProvider.getStaticMock();
+        when(adminApiInterface.getSiteById(Constants.AUTH_TOKEN_SUBJECT, 1l, 1l))
+                .thenReturn(siteResponse);
+        when(treatmentPlanService.getPatientTreatmentPlan(assessmentDTO.getPatientTrackId())).thenReturn(treatmentPlan);
+
+        when(patientTrackerService.addOrUpdatePatientTracker(patientTracker)).thenReturn(patientTracker);
+        when(assessmentRepository.save(any(PatientAssessment.class))).thenReturn(patientAssessment);
+        //then
+        AssessmentResponseDTO response = assessmentService.createAssessment(assessmentDTO);
+        spiceUtil.close();
+        TestDataProvider.cleanUp();
+        Assertions.assertEquals(responseDTO.getPatientDetails().getId(), response.getPatientDetails().getId());
+        Assertions.assertEquals(gad7.getGad7Score(), response.getGad7().getGad7Score());
+        Assertions.assertEquals(gad7.getGad7RiskLevel(), response.getGad7().getGad7RiskLevel());
+    }
+
+    @Test
+    void createAssessmentWithoutMentalHealth() {
+        //given
+        BpLog bpLog = TestDataProvider.getBpLog();
+        PatientTreatmentPlan treatmentPlan = TestDataProvider.getPatientTreatmentPlan();
+        patientTracker = TestDataProvider.getPatientTracker();
+        patientTracker.setRiskLevel(Constants.MODERATE);
+        PatientAssessment assessment = TestDataProvider.getPatientAssessment();
+        AssessmentResponseDTO responseDTO = TestDataProvider.getAssessmentResponseDto();
+        assessmentDTO.setUnitMeasurement(UnitConstants.IMPERIAL);
+        assessmentDTO.setBpLog(bpLog);
+        assessmentDTO.setPhq4(null);
+        assessmentDTO.setPhq9(null);
+        assessmentDTO.setGad7(null);
+        Site site = TestDataProvider.getSite();
+        TestDataProvider.init();
+        MockedStatic<SpiceUtil> spiceUtil = mockStatic(SpiceUtil.class);
+        ResponseEntity<Site> siteResponse = new ResponseEntity<>(site, HttpStatus.OK);
+        PatientAssessment patientAssessment = TestDataProvider.getPatientAssessment();
+        //when
+        spiceUtil.when(() -> SpiceUtil.convertBpLogUnits(assessmentDTO.getBpLog(), assessmentDTO.getUnitMeasurement()))
+                .thenReturn(bpLog);
+        when(patientTrackerService.getPatientTrackerById(assessmentDTO.getPatientTrackId())).thenReturn(patientTracker);
+        spiceUtil.when(() -> SpiceUtil.convertBpLogUnits(bpLog, UnitConstants.METRIC)).thenReturn(bpLog);
+        BpLog constructBpLog = assessmentService.constructBpLog(assessmentDTO, Constants.CVD_RISK_MEDIUM);
+        when(bpLogService.addBpLog(constructBpLog, Constants.BOOLEAN_FALSE, Constants.BOOLEAN_FALSE)).thenReturn(constructBpLog);
+        when(assessmentRepository.save(new PatientAssessment(1l, 1l,
+                Constants.ASSESSMENT, assessmentDTO.getTenantId(),
+                assessmentDTO.getPatientTrackId()))).thenReturn(assessment);
+        TestDataProvider.getStaticMock();
+        when(adminApiInterface.getSiteById(Constants.AUTH_TOKEN_SUBJECT, 1l, 1l))
+                .thenReturn(siteResponse);
+        when(treatmentPlanService.getPatientTreatmentPlan(assessmentDTO.getPatientTrackId())).thenReturn(treatmentPlan);
+
+        when(patientTrackerService.addOrUpdatePatientTracker(patientTracker)).thenReturn(patientTracker);
+        when(assessmentRepository.save(any(PatientAssessment.class))).thenReturn(patientAssessment);
+        //then
+        AssessmentResponseDTO response = assessmentService.createAssessment(assessmentDTO);
+        spiceUtil.close();
+        TestDataProvider.cleanUp();
+        Assertions.assertEquals(responseDTO.getPatientDetails().getId(), response.getPatientDetails().getId());
+        Assertions.assertEquals(null, response.getPhq4());
+        Assertions.assertEquals(null, response.getPhq9());
+        Assertions.assertEquals(null, response.getGad7());
+    }
+    @Test
+    void createAssessmentWithPartialEmptyMentalHealth() {
+        //given
+        BpLog bpLog = TestDataProvider.getBpLog();
+        PatientTreatmentPlan treatmentPlan = TestDataProvider.getPatientTreatmentPlan();
+        patientTracker = TestDataProvider.getPatientTracker();
+        patientTracker.setRiskLevel(Constants.MODERATE);
+        PatientAssessment assessment = TestDataProvider.getPatientAssessment();
+        AssessmentResponseDTO responseDTO = TestDataProvider.getAssessmentResponseDto();
+        assessmentDTO.setUnitMeasurement(UnitConstants.IMPERIAL);
+        assessmentDTO.setBpLog(bpLog);
+        assessmentDTO.setPhq4(new MentalHealth());
+        assessmentDTO.setPhq9(new MentalHealth());
+        assessmentDTO.setGad7(new MentalHealth());
+        Site site = TestDataProvider.getSite();
+        TestDataProvider.init();
+        MockedStatic<SpiceUtil> spiceUtil = mockStatic(SpiceUtil.class);
+        ResponseEntity<Site> siteResponse = new ResponseEntity<>(site, HttpStatus.OK);
+        PatientAssessment patientAssessment = TestDataProvider.getPatientAssessment();
+        //when
+        spiceUtil.when(() -> SpiceUtil.convertBpLogUnits(assessmentDTO.getBpLog(), assessmentDTO.getUnitMeasurement()))
+                .thenReturn(bpLog);
+        when(patientTrackerService.getPatientTrackerById(assessmentDTO.getPatientTrackId())).thenReturn(patientTracker);
+        spiceUtil.when(() -> SpiceUtil.convertBpLogUnits(bpLog, UnitConstants.METRIC)).thenReturn(bpLog);
+        BpLog constructBpLog = assessmentService.constructBpLog(assessmentDTO, Constants.CVD_RISK_MEDIUM);
+        when(bpLogService.addBpLog(constructBpLog, Constants.BOOLEAN_FALSE, Constants.BOOLEAN_FALSE)).thenReturn(constructBpLog);
+        when(assessmentRepository.save(new PatientAssessment(1l, 1l,
+                Constants.ASSESSMENT, assessmentDTO.getTenantId(),
+                assessmentDTO.getPatientTrackId()))).thenReturn(assessment);
+        TestDataProvider.getStaticMock();
+        when(adminApiInterface.getSiteById(Constants.AUTH_TOKEN_SUBJECT, 1l, 1l))
+                .thenReturn(siteResponse);
+        when(treatmentPlanService.getPatientTreatmentPlan(assessmentDTO.getPatientTrackId())).thenReturn(treatmentPlan);
+
+        when(patientTrackerService.addOrUpdatePatientTracker(patientTracker)).thenReturn(patientTracker);
+        when(assessmentRepository.save(any(PatientAssessment.class))).thenReturn(patientAssessment);
+        //then
+        AssessmentResponseDTO response = assessmentService.createAssessment(assessmentDTO);
+        spiceUtil.close();
+        TestDataProvider.cleanUp();
+        Assertions.assertEquals(responseDTO.getPatientDetails().getId(), response.getPatientDetails().getId());
+        Assertions.assertEquals(null, response.getPhq4());
+        Assertions.assertEquals(null, response.getPhq9());
+        Assertions.assertEquals(null, response.getGad7());
+    }
 }

@@ -122,6 +122,7 @@ import com.mdtlabs.coreplatform.common.model.entity.spice.Lifestyle;
 import com.mdtlabs.coreplatform.common.model.entity.spice.MedicalCompliance;
 import com.mdtlabs.coreplatform.common.model.entity.spice.Medication;
 import com.mdtlabs.coreplatform.common.model.entity.spice.MentalHealth;
+import com.mdtlabs.coreplatform.common.model.entity.spice.MentalHealthDetails;
 import com.mdtlabs.coreplatform.common.model.entity.spice.ModelQuestions;
 import com.mdtlabs.coreplatform.common.model.entity.spice.NutritionLifestyle;
 import com.mdtlabs.coreplatform.common.model.entity.spice.Patient;
@@ -443,6 +444,45 @@ public class TestDataProvider {
         mentalHealth.setSuicidalIdeation(TestConstants.SUICIDAL_IDEATION);
         mentalHealth.setSubstanceAbuse(TestConstants.SUBSTANCE_ABUSE);
         mentalHealth.setCageAid(TestConstants.CageId);
+        return mentalHealth;
+    }
+
+    public static MentalHealth getPhq4() {
+        MentalHealth mentalHealth = new MentalHealth();
+        MentalHealthDetails mentalHealthDetails = new MentalHealthDetails();
+        mentalHealthDetails.setAnswerId(30l);
+        mentalHealthDetails.setScore(1);
+        mentalHealthDetails.setQuestionId(12l);
+        mentalHealthDetails.setDisplayOrder(2);
+        mentalHealth.setPhq4RiskLevel(Constants.HIGH);
+        mentalHealth.setPhq4Score(Constants.TWO);
+        mentalHealth.setPhq4MentalHealth(List.of(mentalHealthDetails));
+        return mentalHealth;
+    }
+
+    public static MentalHealth getPhq9() {
+        MentalHealth mentalHealth = new MentalHealth();
+        MentalHealthDetails mentalHealthDetails = new MentalHealthDetails();
+        mentalHealthDetails.setAnswerId(30l);
+        mentalHealthDetails.setScore(1);
+        mentalHealthDetails.setQuestionId(12l);
+        mentalHealthDetails.setDisplayOrder(2);
+        mentalHealth.setPhq9RiskLevel(Constants.HIGH);
+        mentalHealth.setPhq9Score(Constants.TWO);
+        mentalHealth.setPhq9MentalHealth(List.of(mentalHealthDetails));
+        return mentalHealth;
+    }
+
+    public static MentalHealth getGad7() {
+        MentalHealth mentalHealth = new MentalHealth();
+        MentalHealthDetails mentalHealthDetails = new MentalHealthDetails();
+        mentalHealthDetails.setAnswerId(30l);
+        mentalHealthDetails.setScore(1);
+        mentalHealthDetails.setQuestionId(12l);
+        mentalHealthDetails.setDisplayOrder(2);
+        mentalHealth.setGad7RiskLevel(Constants.HIGH);
+        mentalHealth.setGad7Score(Constants.TWO);
+        mentalHealth.setGad7MentalHealth(List.of(mentalHealthDetails));
         return mentalHealth;
     }
 

@@ -183,6 +183,7 @@ public class AssessmentServiceImpl implements AssessmentService {
         constructPatientDetails(response, patientTracker, Objects.nonNull(site) ? site.getName() : null, riskLevel,
                 riskMessage);
 
+        addMentalHealth(assessmentDto, patientTracker, response);
         setPatientTracker(assessmentDto, patientTracker);
         patientTrackerService.addOrUpdatePatientTracker(patientTracker);
         response.setConfirmDiagnosis(patientTracker.getConfirmDiagnosis());
@@ -296,20 +297,6 @@ public class AssessmentServiceImpl implements AssessmentService {
     private void constructPatientResponse(AssessmentDTO assessmentDto, AssessmentResponseDTO response,
                                           PatientTracker patientTracker, BpLog bpLog, Long glucoseId, Long assessmentLogId) {
         Logger.logInfo("In AssessmentServiceImpl, constructing patient response");
-        if (!Objects.isNull(assessmentDto.getPhq4())) {
-            patientTrackerService.resetMentalHealthDetails(patientTracker);
-            MentalHealth mentalHealth = mapper.map(assessmentDto.getPhq4(), new TypeToken<MentalHealth>() {
-            }.getType());
-            mentalHealthService.setPhq4Score(mentalHealth);
-            mentalHealth.setPatientTrackId(assessmentDto.getPatientTrackId());
-            patientTracker.setPhq4RiskLevel(mentalHealth.getPhq4RiskLevel());
-            patientTracker.setPhq4Score(mentalHealth.getPhq4Score());
-            patientTracker.setPhq4FirstScore(mentalHealth.getPhq4FirstScore());
-            patientTracker.setPhq4SecondScore(mentalHealth.getPhq4SecondScore());
-            mentalHealth = mentalHealthService.createMentalHealth(mentalHealth, patientTracker, Constants.BOOLEAN_TRUE);
-            response.setPhq4(new MentalHealthDTO(mentalHealth.getPhq4RiskLevel(), mentalHealth.getPhq4Score()));
-        }
-
         if (!Objects.isNull(assessmentDto.getSymptoms()) && !assessmentDto.getSymptoms().isEmpty()) {
             List<PatientSymptom> patientSymptoms = createPatientSymptoms(assessmentDto.getSymptoms(), bpLog.getId(),
                     glucoseId, assessmentDto.getPatientTrackId(), assessmentLogId);
@@ -412,11 +399,6 @@ public class AssessmentServiceImpl implements AssessmentService {
             patientTracker.setGlucoseValue(assessmentDto.getGlucoseLog().getGlucoseValue());
             patientTracker.setGlucoseUnit(assessmentDto.getGlucoseLog().getGlucoseUnit());
             patientTracker.setGlucoseType(assessmentDto.getGlucoseLog().getGlucoseType());
-        }
-
-        if (!Objects.isNull(assessmentDto.getPhq4())) {
-            patientTracker.setPhq4Score(assessmentDto.getPhq4().getPhq4Score());
-            patientTracker.setPhq4RiskLevel(assessmentDto.getPhq4().getPhq4RiskLevel());
         }
 
         if (!StringUtils.isEmpty(assessmentDto.getVillage())) {
@@ -788,6 +770,61 @@ public class AssessmentServiceImpl implements AssessmentService {
                         .stream().anyMatch(diagnosis -> Objects.equals(diagnosis, Constants.GESTATIONAL_DIABETES)));
             }
             response.setPregnancyAnc(pregnancyAncResponse);
+        }
+    }
+
+    /**
+     * This method adds the mental health QA for patient.
+     *
+     * @param assessmentDto         - assessment dto
+     * @param patientTracker        - patient tracker entity
+     * @param assessmentResponseDTO - assessment response dto
+     */
+    private void addMentalHealth(AssessmentDTO assessmentDto, PatientTracker patientTracker, AssessmentResponseDTO assessmentResponseDTO) {
+        boolean createMentalHealth = (!Objects.isNull(assessmentDto.getPhq4()) && !Objects.isNull(assessmentDto.getPhq4().getPhq4MentalHealth()))
+                || (!Objects.isNull(assessmentDto.getPhq9()) && !Objects.isNull(assessmentDto.getPhq9().getPhq9MentalHealth()))
+                || (!Objects.isNull(assessmentDto.getGad7()) && !Objects.isNull(assessmentDto.getGad7().getGad7MentalHealth()));
+        if (createMentalHealth) {
+            MentalHealth mentalHealth = new MentalHealth();
+            patientTrackerService.resetMentalHealthDetails(patientTracker);
+            if (!Objects.isNull(assessmentDto.getPhq4()) && !Objects.isNull(assessmentDto.getPhq4().getPhq4MentalHealth())) {
+                mentalHealth.setPhq4Score(assessmentDto.getPhq4().getPhq4Score());
+                mentalHealth.setPhq4RiskLevel(assessmentDto.getPhq4().getPhq4RiskLevel());
+                mentalHealth.setPhq4MentalHealth(assessmentDto.getPhq4().getPhq4MentalHealth());
+                mentalHealthService.setPhq4Score(mentalHealth);
+                patientTracker.setPhq4FirstScore(mentalHealth.getPhq4FirstScore());
+                patientTracker.setPhq4SecondScore(mentalHealth.getPhq4SecondScore());
+                patientTracker.setPhq4RiskLevel(mentalHealth.getPhq4RiskLevel());
+                patientTracker.setPhq4Score(mentalHealth.getPhq4Score());
+                MentalHealthDTO phq4Response = new MentalHealthDTO();
+                phq4Response.setPhq4Score(mentalHealth.getPhq4Score());
+                phq4Response.setPhq4RiskLevel(mentalHealth.getPhq4RiskLevel());
+                assessmentResponseDTO.setPhq4(phq4Response);
+            }
+            if (!Objects.isNull(assessmentDto.getPhq9()) && !Objects.isNull(assessmentDto.getPhq9().getPhq9MentalHealth())) {
+                mentalHealth.setPhq9Score(assessmentDto.getPhq9().getPhq9Score());
+                mentalHealth.setPhq9RiskLevel(assessmentDto.getPhq9().getPhq9RiskLevel());
+                mentalHealth.setPhq9MentalHealth(assessmentDto.getPhq9().getPhq9MentalHealth());
+                patientTracker.setPhq9RiskLevel(mentalHealth.getPhq9RiskLevel());
+                patientTracker.setPhq9Score(mentalHealth.getPhq9Score());
+                MentalHealthDTO phq9Response = new MentalHealthDTO();
+                phq9Response.setPhq9Score(mentalHealth.getPhq9Score());
+                phq9Response.setPhq9RiskLevel(mentalHealth.getPhq9RiskLevel());
+                assessmentResponseDTO.setPhq9(phq9Response);
+            }
+            if (!Objects.isNull(assessmentDto.getGad7()) && !Objects.isNull(assessmentDto.getGad7().getGad7MentalHealth())) {
+                mentalHealth.setGad7Score(assessmentDto.getGad7().getGad7Score());
+                mentalHealth.setGad7RiskLevel(assessmentDto.getGad7().getGad7RiskLevel());
+                mentalHealth.setGad7MentalHealth(assessmentDto.getGad7().getGad7MentalHealth());
+                patientTracker.setGad7RiskLevel(mentalHealth.getGad7RiskLevel());
+                patientTracker.setGad7Score(mentalHealth.getGad7Score());
+                MentalHealthDTO gad7Response = new MentalHealthDTO();
+                gad7Response.setGad7Score(mentalHealth.getGad7Score());
+                gad7Response.setGad7RiskLevel(mentalHealth.getGad7RiskLevel());
+                assessmentResponseDTO.setGad7(gad7Response);
+            }
+            mentalHealth.setPatientTrackId(patientTracker.getId());
+            mentalHealthService.createMentalHealth(mentalHealth, patientTracker, Boolean.TRUE);
         }
     }
 }

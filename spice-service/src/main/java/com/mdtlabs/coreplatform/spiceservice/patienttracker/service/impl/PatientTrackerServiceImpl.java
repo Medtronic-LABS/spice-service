@@ -621,7 +621,5 @@ public class PatientTrackerServiceImpl implements PatientTrackerService {
         patientTracker.setPhq9RiskLevel(null);
         patientTracker.setGad7Score(null);
         patientTracker.setGad7RiskLevel(null);
-        patientTracker.setSuicidalIdeation(null);
-        patientTracker.setCageAid(null);
     }
 }
