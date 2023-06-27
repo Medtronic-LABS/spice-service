@@ -597,7 +597,7 @@ public class PrescriptionServiceImplTest {
         when(qualipharmApiInterface.loginQualipharm(requestMap)).thenThrow(FeignException.class);
 
         //then
-        Assertions.assertThrows(Exception.class,
+        Assertions.assertThrows(BadRequestException.class,
                 () -> prescriptionService.updateFillPrescription(fillPrescriptionRequestDTO));
         commonUtil.close();
         userSelectedTenantContextHolder.close();

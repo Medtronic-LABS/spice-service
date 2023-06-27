@@ -19,6 +19,7 @@ import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.mockStatic;
 import static org.mockito.Mockito.when;
 
+import com.mdtlabs.coreplatform.common.exception.BadRequestException;
 import com.mdtlabs.coreplatform.spiceadminservice.QualipharmApiInterface;
 import feign.FeignException;
 import org.junit.jupiter.api.Assertions;
@@ -207,7 +208,7 @@ class MedicationServiceTest {
         requestMap.put(Constants.PASSWORD, TestConstants.QUALIPHARM_PLAIN_PASSWORD);
         when(qualipharmApiInterface.loginQualipharm(requestMap)).thenThrow(FeignException.class);
         //then
-        Assertions.assertThrows(Exception.class,
+        Assertions.assertThrows(BadRequestException.class,
                 () -> medicationService.addMedication(medications));
         uuidStatic.close();
     }

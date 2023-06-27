@@ -517,17 +517,14 @@ public class PrescriptionServiceImpl implements PrescriptionService {
                 requestMap.put(Constants.USERNAME, qualipharmUsername);
                 requestMap.put(Constants.PASSWORD, qualipharmPassword);
                 Map<String, Object> qualipharmResponse = new HashMap<>();
-                try {
-                    qualipharmResponse = qualipharmApiInterface.loginQualipharm(requestMap);
-                    accessToken = qualipharmResponse.get(Constants.TOKEN).toString();
-                    redisTemplate.opsForValue().append(Constants.QUALIPHARM_ACCESS_TOKEN, accessToken);
-                } catch (Exception exp) {
-                    Logger.logInfo(exp.getMessage());
-                    throw new BadRequestException(20037);
-                }
+                qualipharmResponse = qualipharmApiInterface.loginQualipharm(requestMap);
+                accessToken = qualipharmResponse.get(Constants.TOKEN).toString();
+                redisTemplate.opsForValue().append(Constants.QUALIPHARM_ACCESS_TOKEN, accessToken);
             }
         } catch (Exception exception) {
             Logger.logError(exception.getMessage(), exception);
+            Logger.logInfo(exception.getMessage());
+            throw new BadRequestException(20037);
         }
         return accessToken;
     }

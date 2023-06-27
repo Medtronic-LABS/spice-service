@@ -14,6 +14,7 @@ import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.Mockito.doNothing;
+import static org.mockito.Mockito.doThrow;
 import static org.mockito.Mockito.when;
 
 import com.google.common.reflect.TypeToken;
@@ -525,6 +526,41 @@ class AccountServiceTest {
         assertTrue(activatedOrDeactivatedAccounts.contains(Constants.THREE));
     }
 
+    @Test
+    void testActivateOrDeactivateAccountsException() {
+        //given
+        Account account = TestDataProvider.getAccount();
+        account.setId(TestConstants.ONE);
+        RequestDTO requestDTO = TestDataProvider.getRequestDto(Boolean.TRUE, 1);
+        requestDTO.setStatus(Constants.STATUS);
+        requestDTO.setReason(Constants.CULTURE_VALUE_REASONS);
+
+        //when
+        TestCommonMethods.init();
+        TestCommonMethods.getStaticMock();
+        when(accountRepository.findByTenantIdAndIsDeletedFalseAndIsActive(requestDTO.getTenantId(),
+                !requestDTO.getIsActive())).thenReturn(account);
+        when(accountRepository.save(account)).thenReturn(account);
+        when(operatingUnitService.activateOrDeactivateOperatingUnits(null, account.getId(), account.isActive()))
+                .thenReturn(List.of(TestConstants.ONE, TestConstants.TWO, Constants.THREE));
+        when(siteService.activateOrDeactivateSites(null, account.getId(), null,
+                account.isActive())).thenReturn(List.of(TestConstants.ONE, TestConstants.TWO, Constants.THREE));
+        when(userApiInterface.activateOrDeactivateOrg(TestConstants.TEST_TOKEN, TestConstants.ONE,
+                List.of(TestConstants.ONE, TestConstants.TWO, Constants.THREE),
+                requestDTO.getIsActive())).thenReturn(Boolean.TRUE);
+        doNothing().when(userApiInterface).activateOrDeactivateUser(TestConstants.TEST_TOKEN, TestConstants.ONE,
+                List.of(TestConstants.ONE, TestConstants.TWO, Constants.THREE), requestDTO.getIsActive());
+
+        doThrow(new RuntimeException("Redis error")).when(redisTemplate).delete(Constants.ORGANIZATION_REDIS_KEY);
+
+        //then
+        Boolean isActivatedOrDeactivated = accountService.activateOrDeactivateAccount(requestDTO);
+
+        TestCommonMethods.cleanUp();
+        assertNotNull(isActivatedOrDeactivated);
+        assertTrue(isActivatedOrDeactivated);
+    }
+
     @ParameterizedTest
     @ValueSource(booleans = {true, false})
     void toVerifyActivateOrDeactivateAccounts(boolean isActive) {
@@ -540,6 +576,27 @@ class AccountServiceTest {
         List<Long> activatedOrDeactivatedAccounts = accountService.activateOrDeactivateAccounts(countryIds, isActive);
         assertNotNull(activatedOrDeactivatedAccounts);
         assertTrue(activatedOrDeactivatedAccounts.isEmpty());
+    }
+
+    @Test
+    void testActivateOrDeactivateAccountException() {
+//        given
+        List<Long> countryIds = List.of(TestConstants.ONE, TestConstants.TWO);
+        List<Account> accounts = TestDataProvider.getAccounts();
+        boolean isActive = Boolean.TRUE;
+        List<Long> tenantIds = new ArrayList<>();
+
+        accounts.stream().forEach(account -> {
+            account.setActive(isActive);
+            tenantIds.add(account.getTenantId());
+        });
+//        when
+        when(accountRepository.findAccountByCountryIdAndIsActive(countryIds, !isActive)).thenReturn(accounts);
+        when(accountRepository.saveAll(accounts)).thenReturn(accounts);
+        doThrow(new RuntimeException("Redis error")).when(redisTemplate).delete(Constants.ORGANIZATION_REDIS_KEY);
+
+        //then
+        assertEquals(tenantIds, accountService.activateOrDeactivateAccounts(countryIds, isActive));
     }
 
     @ParameterizedTest

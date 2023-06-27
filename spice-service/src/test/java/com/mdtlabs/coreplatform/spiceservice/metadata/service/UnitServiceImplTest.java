@@ -42,6 +42,5 @@ class UnitServiceImplTest {
         //then
         List<Unit> response = unitService.getUnitsByType(TestConstants.TYPE);
         Assertions.assertNotNull(response);
-        System.out.println(response);
     }
 }
