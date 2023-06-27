@@ -11,22 +11,17 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
-import org.mockito.MockedStatic;
 import org.mockito.junit.jupiter.MockitoExtension;
 import org.mockito.junit.jupiter.MockitoSettings;
 import org.mockito.quality.Strictness;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageImpl;
-import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
-import org.springframework.data.domain.Sort;
 
 import static org.mockito.Mockito.doNothing;
-import static org.mockito.Mockito.mockStatic;
 import static org.mockito.Mockito.when;
 
 import com.mdtlabs.coreplatform.common.Constants;
-import com.mdtlabs.coreplatform.common.contexts.UserSelectedTenantContextHolder;
 import com.mdtlabs.coreplatform.common.exception.BadRequestException;
 import com.mdtlabs.coreplatform.common.exception.DataNotFoundException;
 import com.mdtlabs.coreplatform.common.model.dto.spice.PatientBpLogsDTO;
@@ -70,7 +65,7 @@ class BpLogServiceTest {
     private PatientAssessmentRepository assessmentRepository;
     @Mock
     private BpLogService bpLogServiceMock;
-    private BpLog nullBpLog = new BpLog();;
+    private BpLog nullBpLog = new BpLog();
     private  BpLog actualBpLog;
     private List<BpLog> actualList;
     private BpLog bpLog = TestDataProvider.getBpLog();
@@ -116,7 +111,7 @@ class BpLogServiceTest {
         doNothing().when(patientTrackerService).updatePatientTrackerForBpLog(bpLog.getPatientTrackId(),
                 bpLog, actualNextBpDate);
         when(assessmentRepository.save(new PatientAssessment(bpLog.getId(),
-                null, Constants.MEDICAL_REVIEW, bpLog.getTenantId(), bpLog.getPatientTrackId())))
+                null, Constants.MEDICAL_REVIEW, bpLog.getTenantId(), bpLog.getPatientTrackId(), bpLog.getAssessmentTenantId())))
                 .thenReturn(assessment);
         Assertions.assertEquals(nextBpDate, actualNextBpDate);
         Assertions.assertNotNull(nextBpDate);

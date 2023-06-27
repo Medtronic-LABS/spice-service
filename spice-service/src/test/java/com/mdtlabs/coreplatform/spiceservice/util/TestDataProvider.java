@@ -259,6 +259,7 @@ public class TestDataProvider {
         BpLog bpLog = getBpLog(80, 50, List.of(), 0);
         bpLog.setId(1l);
         bpLog.setPatientTrackId(1l);
+        bpLog.setAssessmentTenantId(1l);
         bpLog.setRiskLevel(Constants.CVD_RISK_MEDIUM);
         bpLog.setIsRegularSmoker(Constants.BOOLEAN_TRUE);
         bpLog.setBmi(32.3d);
@@ -1284,6 +1285,7 @@ public class TestDataProvider {
     medicalCompliance.setTenantId(4l);
     medicalCompliance.setAssessmentLogId(1l);
     medicalCompliance.setId(1l);
+    medicalCompliance.setAssessmentTenantId(1l);
     return medicalCompliance;
     }
 
@@ -1494,6 +1496,7 @@ public class TestDataProvider {
         patientAssessment.setType(Constants.ASSESSMENT);
         patientAssessment.setId(1l);
         patientAssessment.setTenantId(4l);
+        patientAssessment.setAssessmentTenantId(1l);
         return patientAssessment;
     }
 

@@ -118,7 +118,7 @@ public class GlucoseLogServiceImpl implements GlucoseLogService {
         }
         if (updateAssessment) {
             patientAssessmentRepository.save(new PatientAssessment(null, glucoseLog.getId(), glucoseLog.getType(),
-                    glucoseLog.getTenantId(), glucoseLog.getPatientTrackId()));
+                    glucoseLog.getTenantId(), glucoseLog.getPatientTrackId(), glucoseLog.getAssessmentTenantId()));
         }
 		return glucoseLogResponse;
 	}

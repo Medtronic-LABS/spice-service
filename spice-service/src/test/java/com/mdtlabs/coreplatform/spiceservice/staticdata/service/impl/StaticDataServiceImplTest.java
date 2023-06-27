@@ -28,7 +28,6 @@ import com.mdtlabs.coreplatform.common.model.entity.spice.ModelQuestions;
 import com.mdtlabs.coreplatform.common.model.entity.spice.NutritionLifestyle;
 import com.mdtlabs.coreplatform.common.model.entity.spice.PhysicalExamination;
 import com.mdtlabs.coreplatform.common.model.entity.spice.Reason;
-import com.mdtlabs.coreplatform.common.model.entity.spice.RegionCustomization;
 import com.mdtlabs.coreplatform.common.model.entity.spice.RiskAlgorithm;
 import com.mdtlabs.coreplatform.common.model.entity.spice.SideMenu;
 import com.mdtlabs.coreplatform.common.model.entity.spice.Symptom;
@@ -74,7 +73,6 @@ import org.mockito.quality.Strictness;
 import org.modelmapper.ModelMapper;
 import org.modelmapper.TypeToken;
 import org.modelmapper.internal.InheritingConfiguration;
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.test.util.ReflectionTestUtils;
 
 import java.util.ArrayList;

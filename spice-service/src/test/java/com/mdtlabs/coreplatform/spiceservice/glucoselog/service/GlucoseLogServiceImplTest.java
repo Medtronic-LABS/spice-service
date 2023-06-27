@@ -23,7 +23,6 @@ import org.mockito.junit.jupiter.MockitoSettings;
 import org.mockito.quality.Strictness;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageImpl;
-import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
 
 import static org.mockito.Mockito.atLeastOnce;
@@ -46,7 +45,6 @@ import com.mdtlabs.coreplatform.spiceservice.patientsymptom.service.PatientSympt
 import com.mdtlabs.coreplatform.spiceservice.patienttracker.service.PatientTrackerService;
 import com.mdtlabs.coreplatform.spiceservice.patienttreatmentplan.service.PatientTreatmentPlanService;
 import com.mdtlabs.coreplatform.spiceservice.util.TestDataProvider;
-import org.springframework.data.domain.Sort;
 
 @ExtendWith(MockitoExtension.class)
 @MockitoSettings(strictness = Strictness.LENIENT)
@@ -95,7 +93,7 @@ class GlucoseLogServiceImplTest {
         doNothing().when(patientTrackerService).updatePatientTrackerForGlucoseLog(1l, glucoseLog,
                 new Date());
         when(patientAssessmentRepository.save(new PatientAssessment(null, 1l,
-                Constants.MEDICAL_REVIEW, 1l, 1l))).thenReturn(patientAssessment);
+                Constants.MEDICAL_REVIEW, 1l, 1l, 1l))).thenReturn(patientAssessment);
 
         //then
         GlucoseLog result = glucoseLogService.addGlucoseLog(glucoseLog, Boolean.TRUE, Constants.BOOLEAN_TRUE);
@@ -362,7 +360,7 @@ class GlucoseLogServiceImplTest {
         doNothing().when(patientTrackerService).updatePatientTrackerForGlucoseLog(1l, actualGlucoseLog,
                 new Date());
         when(patientAssessmentRepository.save(new PatientAssessment(null, 1l,
-                Constants.MEDICAL_REVIEW, 1l, 1l))).thenReturn(patientAssessment);
+                Constants.MEDICAL_REVIEW, 1l, 1l, 1l))).thenReturn(patientAssessment);
 
         //then
         GlucoseLog result = glucoseLogService.addGlucoseLog(actualGlucoseLog, Boolean.TRUE, Constants.BOOLEAN_TRUE);

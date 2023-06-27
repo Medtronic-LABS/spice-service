@@ -202,7 +202,7 @@ class ScreeningLogServiceImplTest {
         when(patientTrackerService.findByNationalIdIgnoreCaseAndCountryIdAndIsDeleted("123qwe456",
                 1l, Constants.BOOLEAN_FALSE)).thenReturn(patientTracker);
         when(assessmentRepository.save(new PatientAssessment(1l,
-                1l, Constants.SCREENING, null, 1l))).thenReturn(assessment);
+                1l, Constants.SCREENING, null, 1l, 1l))).thenReturn(assessment);
         when(mentalHealthService.createMentalHealth(mentalHealth, patientTracker, Boolean.TRUE)).thenReturn(mentalHealth);
         customizedModulesService.createCustomizedModules(screeningLogDTO.getCustomizedWorkflows(),
                 Constants.WORKFLOW_SCREENING, 1l);
@@ -288,7 +288,7 @@ class ScreeningLogServiceImplTest {
         when(patientTrackerService.findByNationalIdIgnoreCaseAndCountryIdAndIsDeleted("123qwe456",
                 1l, Constants.BOOLEAN_FALSE)).thenReturn(patientTracker);
         when(assessmentRepository.save(new PatientAssessment(1l,
-                null, Constants.SCREENING, null, 1l))).thenReturn(patientAssessment);
+                null, Constants.SCREENING, null, 1l, 1l))).thenReturn(patientAssessment);
         when(mentalHealthService.createMentalHealth(mentalHealth, patientTracker, Boolean.TRUE)).thenReturn(mentalHealth);
         when(screeningMapper.mapScreeningLog(screeningLogDTO, newScreeningLog, site)).thenReturn(screeningLog);
         when(screeningLogRepository.save(screeningLogWithOutId)).thenReturn(screeningLogWithId);
@@ -342,7 +342,7 @@ class ScreeningLogServiceImplTest {
         when(patientTrackerService.findByNationalIdIgnoreCaseAndCountryIdAndIsDeleted("123qwe456",
                 1l, Constants.BOOLEAN_FALSE)).thenReturn(patientTracker);
         when(assessmentRepository.save(new PatientAssessment(1l,
-                null, Constants.SCREENING, null, 1l))).thenReturn(patientAssessment);
+                null, Constants.SCREENING, null, 1l, 1l))).thenReturn(patientAssessment);
         when(screeningMapper.mapScreeningLog(screeningLogDTO, newScreeningLog, site)).thenReturn(screeningLog);
         when(screeningLogRepository.save(screeningLogWithOutId)).thenReturn(screeningLogWithId);
         screeningLogDTO.setPhq4(null);
@@ -391,7 +391,7 @@ class ScreeningLogServiceImplTest {
         when(patientTrackerService.findByNationalIdIgnoreCaseAndCountryIdAndIsDeleted("123qwe456",
                 1l, Constants.BOOLEAN_FALSE)).thenReturn(patientTracker);
         when(assessmentRepository.save(new PatientAssessment(1l,
-                null, Constants.SCREENING, null, null))).thenReturn(patientAssessment);
+                null, Constants.SCREENING, null, null, 1l))).thenReturn(patientAssessment);
         when(screeningMapper.mapScreeningLog(screeningLogDTO, newScreeningLog, site)).thenReturn(screeningLog);
         when(screeningLogRepository.save(screeningLogWithOutId)).thenReturn(screeningLogWithId);
 
@@ -456,7 +456,7 @@ class ScreeningLogServiceImplTest {
         when(patientTrackerService.findByNationalIdIgnoreCaseAndCountryIdAndIsDeleted("123qwe456",
                 1l, Constants.BOOLEAN_FALSE)).thenReturn(patientTracker);
         when(assessmentRepository.save(new PatientAssessment(1l,
-                null, Constants.SCREENING, null, 1l))).thenReturn(patientAssessment);
+                null, Constants.SCREENING, null, 1l, 1l))).thenReturn(patientAssessment);
         when(screeningMapper.mapScreeningLog(screeningLogDTO, newScreeningLog, site)).thenReturn(screeningLog);
         when(screeningMapper.mapPatientTracker(patientTracker, screeningLogDTO, site)).thenReturn(patientTracker);
         when(screeningLogRepository.findById(1l)).thenReturn(Optional.ofNullable(screeningLog));
@@ -587,7 +587,7 @@ class ScreeningLogServiceImplTest {
         when(patientTrackerService.findByNationalIdIgnoreCaseAndCountryIdAndIsDeleted("123qwe456",
                 1l, Constants.BOOLEAN_FALSE)).thenReturn(patientTracker);
         when(assessmentRepository.save(new PatientAssessment(1l,
-                null, Constants.SCREENING, null, 1l))).thenReturn(patientAssessment);
+                null, Constants.SCREENING, null, 1l, 1l))).thenReturn(patientAssessment);
         when(screeningMapper.mapScreeningLog(screeningLogDTO, newScreeningLog, site)).thenReturn(screeningLog);
         when(screeningMapper.mapPatientTracker(patientTracker, screeningLogDTO, site)).thenReturn(patientTracker);
         when(screeningLogRepository.save(screeningLogWithOutId)).thenReturn(screeningLogWithId);
@@ -915,7 +915,7 @@ class ScreeningLogServiceImplTest {
         when(patientTrackerService.findByNationalIdIgnoreCaseAndCountryIdAndIsDeleted("123qwe456",
                 1l, Constants.BOOLEAN_FALSE)).thenReturn(patientTracker);
         when(assessmentRepository.save(new PatientAssessment(1l,
-                null, Constants.SCREENING, null, 1l))).thenReturn(patientAssessment);
+                null, Constants.SCREENING, null, 1l, 1l))).thenReturn(patientAssessment);
         when(screeningMapper.mapScreeningLog(screeningLogDTO, newScreeningLog, site)).thenReturn(screeningLog);
         when(screeningMapper.mapPatientTracker(patientTracker, screeningLogDTO, site)).thenReturn(patientTracker);
         when(screeningLogRepository.findById(1l)).thenReturn(Optional.ofNullable(screeningLog));

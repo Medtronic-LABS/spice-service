@@ -101,7 +101,7 @@ public class BpLogServiceImpl implements BpLogService {
 		}
 		if(updateAssessment){
 			patientAssessmentRepository.save(new PatientAssessment(bpLog.getId(), null, bpLog.getType(),
-					bpLog.getTenantId(), bpLog.getPatientTrackId()));
+					bpLog.getTenantId(), bpLog.getPatientTrackId(), bpLog.getAssessmentTenantId()));
 		}
 		return bpLogResponse;
 	}
@@ -110,7 +110,6 @@ public class BpLogServiceImpl implements BpLogService {
 	 * Validation check on bp log entity.
 	 *
 	 * @param bpLog - entity
-	 * @return BpLog - entity
 	 */
 	private void validationCheck(BpLog bpLog) {
 		if (Objects.isNull(bpLog)) {

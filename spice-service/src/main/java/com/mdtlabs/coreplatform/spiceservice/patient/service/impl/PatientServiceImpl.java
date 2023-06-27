@@ -12,7 +12,6 @@ import java.util.Optional;
 
 import javax.sql.DataSource;
 
-import org.apache.commons.lang.StringUtils;
 import org.modelmapper.Conditions;
 import org.modelmapper.ModelMapper;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -393,8 +392,6 @@ public class PatientServiceImpl extends GenericServiceImpl<Patient> implements P
      * @param enrolledPatient - enrolled patient details
      * @param virtualId - patient virtual Id
      * @param patientTracker - patientTracker details
-     * @param bpLog - BPLog details
-     * @param glucoseLog - GlucoseLog details
      */
     private void constructEnrollmentResponse(EnrollmentRequestDTO data, EnrollmentResponseDTO response,
         Patient enrolledPatient, Long virtualId, PatientTracker patientTracker) {
@@ -419,7 +416,7 @@ public class PatientServiceImpl extends GenericServiceImpl<Patient> implements P
         BpLog bpLog = addBpLog(data, patientTracker);
         Long glucoseId = Objects.isNull(glucoseLog) ? null : glucoseLog.getId();
         patientAssessmentRepository.save(new PatientAssessment(bpLog.getId(),
-            glucoseId, Constants.ENROLLMENT, data.getTenantId(), patientTracker.getId()));
+            glucoseId, Constants.ENROLLMENT, data.getTenantId(), patientTracker.getId(), bpLog.getAssessmentTenantId()));
         response.setBpLog(new BpLogDTO(bpLog.getAvgSystolic(), bpLog.getAvgDiastolic(), bpLog.getBmi(),
             bpLog.getCvdRiskLevel(), bpLog.getCvdRiskScore()));
         response.setConfirmDiagnosis(patientTracker.getConfirmDiagnosis());

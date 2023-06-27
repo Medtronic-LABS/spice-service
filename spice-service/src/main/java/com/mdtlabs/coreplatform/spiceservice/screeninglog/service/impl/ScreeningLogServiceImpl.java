@@ -171,7 +171,7 @@ public class ScreeningLogServiceImpl implements ScreeningLogService {
         screeningLogResponse.setPatientTrackId(patientTracker.getId());
         Long glucoseId = Objects.isNull(glucoseLog) ? null : glucoseLog.getId();
         Long assessmentLogId = patientAssessmentRepository.save(new PatientAssessment(bpLog.getId(), glucoseId, Constants.SCREENING,
-                screeningLogData.getTenantId(), patientTracker.getId())).getId();
+                screeningLogData.getTenantId(), patientTracker.getId(), bpLog.getAssessmentTenantId())).getId();
         if (Objects.nonNull(patientPregnancyDetails)) {
             setPregnancySymptoms(screeningLogDto.getPregnancyAnc(), bpLog.getId(), glucoseId, patientTracker,
                     assessmentLogId, patientPregnancyDetails.getId(), site.getTenantId());

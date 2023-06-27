@@ -176,7 +176,7 @@ class AssessmentServiceImplTest {
         List<PatientMedicalCompliance> medicalCompliances = patientMedicalComplianceService
                 .addPatientMedicalCompliance(patientMedicalCompliances);
         List<PatientMedicalCompliance> response = assessmentService.createPatientCompliances(complianceDTOS,
-                1l, 1l, 1l);
+                1l, 1l, 1l, 1l);
         Assertions.assertEquals(medicalCompliances.size(), patientMedicalCompliances.size());
         Assertions.assertEquals(response, medicalCompliances);
     }
@@ -272,7 +272,7 @@ class AssessmentServiceImplTest {
         when(patientTrackerService.getPatientTrackerById(glucoseLog.getPatientTrackId())).thenReturn(patientTracker);
         when(glucoseLogService.addGlucoseLog(glucoseLog, Constants.BOOLEAN_TRUE, Constants.BOOLEAN_FALSE)).thenReturn(glucoseLog);
         when(assessmentRepository.save(new PatientAssessment(null, glucoseLog.getId(), Constants.ASSESSMENT,
-                glucoseLog.getTenantId(), glucoseLog.getPatientTrackId()))).thenReturn(assessment);
+                glucoseLog.getTenantId(), glucoseLog.getPatientTrackId(), glucoseLog.getAssessmentTenantId()))).thenReturn(assessment);
         //then
         GlucoseLog actualGlucoseLog = assessmentService.createAssessmentGlucoseLog(glucoseLog);
         Assertions.assertEquals(glucoseLog, actualGlucoseLog);
@@ -324,40 +324,45 @@ class AssessmentServiceImplTest {
     @DisplayName("CreatePatientSymptoms Test")
     void createPatientSymptoms() {
         //given
-        List<PatientSymptom> patientSymptomList = List.of(TestDataProvider.getPatientSymptom());
+        PatientSymptom patientSymptom = TestDataProvider.getPatientSymptom();
+        patientSymptom.setAssessmentTenantId(1l);
+        List<PatientSymptom> patientSymptomList = List.of(patientSymptom);
         SymptomDTO symptomDTO = TestDataProvider.getSymptomDTO();
         List<SymptomDTO> symptomDTOS = List.of(symptomDTO);
         Long bpLogId = 1l;
         Long glucoseLogId = 1l;
         Long assessmentId = 1l;
         Long patientTrackId = 1l;
+        Long assessmentTenantId  = 1l;
         //when
         when(patientSymptomService.addPatientSymptoms(patientSymptomList)).thenReturn(patientSymptomList);
         //then
         List<PatientSymptom> actualList = assessmentService.createPatientSymptoms(symptomDTOS,
-                bpLogId, glucoseLogId, patientTrackId, assessmentId);
+                bpLogId, glucoseLogId, patientTrackId, assessmentId, assessmentTenantId);
         Assertions.assertEquals(patientSymptomList, actualList);
         //given
         symptomDTO.setType(Constants.HYPERTENSION);
         patientSymptomList.get(0).setType(Constants.HYPERTENSION);
         patientSymptomList.get(0).setBpLogId(1l);
         patientSymptomList.get(0).setGlucoseLogId(null);
+
         //when
         when(patientSymptomService.addPatientSymptoms(patientSymptomList)).thenReturn(patientSymptomList);
         //then
         actualList = assessmentService.createPatientSymptoms(symptomDTOS,
-                bpLogId, glucoseLogId, patientTrackId, assessmentId);
+                bpLogId, glucoseLogId, patientTrackId, assessmentId, assessmentTenantId);
         Assertions.assertEquals(patientSymptomList, actualList);
         //given
         symptomDTO.setType(Constants.OTHER);
         patientSymptomList.get(0).setType(Constants.OTHER);
         patientSymptomList.get(0).setBpLogId(null);
         patientSymptomList.get(0).setGlucoseLogId(null);
+
         //when
         when(patientSymptomService.addPatientSymptoms(patientSymptomList)).thenReturn(patientSymptomList);
         //then
         actualList = assessmentService.createPatientSymptoms(symptomDTOS,
-                bpLogId, glucoseLogId, patientTrackId, assessmentId);
+                bpLogId, glucoseLogId, patientTrackId, assessmentId, assessmentTenantId);
         Assertions.assertEquals(patientSymptomList, actualList);
     }
 
@@ -515,7 +520,7 @@ class AssessmentServiceImplTest {
                 1l, Constants.ROLE_RED_RISK_USER)).thenReturn(responseEntity);
         when(assessmentRepository.save(new PatientAssessment(1l, 1l,
                 Constants.ASSESSMENT, assessmentDTO.getTenantId(),
-                assessmentDTO.getPatientTrackId()))).thenReturn(assessment);
+                assessmentDTO.getPatientTrackId(), 1l))).thenReturn(assessment);
         when(mapper.map(assessmentDTO.getPhq4(), new TypeToken<MentalHealth>() {
         }.getType())).thenReturn(mentalHealth);
         doNothing().when(mentalHealthService).setPhq4Score(mentalHealth);
@@ -579,7 +584,7 @@ class AssessmentServiceImplTest {
         when(glucoseLogService.addGlucoseLog(constructGlucoseLog, Constants.BOOLEAN_FALSE, Constants.BOOLEAN_FALSE)).thenReturn(glucoseLog);
         when(assessmentRepository.save(new PatientAssessment(bpLog.getId(), null,
                 Constants.ASSESSMENT, assessmentDTO.getTenantId(),
-                assessmentDTO.getPatientTrackId()))).thenReturn(assessment);
+                assessmentDTO.getPatientTrackId(), 1l))).thenReturn(assessment);
         when(mapper.map(assessmentDTO.getPhq4(), new TypeToken<MentalHealth>() {
         }.getType())).thenReturn(mentalHealth);
         doNothing().when(mentalHealthService).setPhq4Score(mentalHealth);
@@ -637,7 +642,7 @@ class AssessmentServiceImplTest {
         when(glucoseLogService.addGlucoseLog(constructGlucoseLog, Constants.BOOLEAN_FALSE, Constants.BOOLEAN_FALSE)).thenReturn(glucoseLog);
         when(assessmentRepository.save(new PatientAssessment(bpLog.getId(), null,
                 Constants.ASSESSMENT, assessmentDTO.getTenantId(),
-                assessmentDTO.getPatientTrackId()))).thenReturn(assessment);
+                assessmentDTO.getPatientTrackId(), 1l))).thenReturn(assessment);
         when(mapper.map(assessmentDTO.getPhq4(), new TypeToken<MentalHealth>() {
         }.getType())).thenReturn(mentalHealth);
         TestDataProvider.getStaticMock();
