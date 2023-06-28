@@ -782,7 +782,7 @@ class ScreeningLogServiceImplTest {
 
         //then
         screeningLogServiceImpl.setPregnancySymptoms(pregnancyAncDTO, TestConstants.ONE, TestConstants.ONE,
-                patientTracker, TestConstants.ONE, TestConstants.ONE);
+                patientTracker, TestConstants.ONE, TestConstants.ONE, TestConstants.ONE);
         verify(patientSymptomService).addPatientSymptoms(patientSymptoms);
         TestDataProvider.cleanUp();
     }
@@ -816,7 +816,7 @@ class ScreeningLogServiceImplTest {
 
         //then
         screeningLogServiceImpl.setPregnancySymptoms(pregnancyAncDTO, TestConstants.ONE, null,
-                patientTracker, TestConstants.ONE, TestConstants.ONE);
+                patientTracker, TestConstants.ONE, TestConstants.ONE, TestConstants.ONE);
         verify(patientSymptomService).addPatientSymptoms(patientSymptoms);
         TestDataProvider.cleanUp();
     }

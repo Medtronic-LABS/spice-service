@@ -86,6 +86,7 @@ class BpLogServiceTest {
         bpLog.setPatientTrackId(1l);
         bpLog.setLatest(true);
         bpLog.setId(null);
+        bpLog.setAssessmentTenantId(1l);
         List<BpLog> bpLogs = List.of(bpLog);
         boolean isPatientUpdate = true;
         PatientTreatmentPlan treatmentPlan = TestDataProvider.getPatientTreatmentPlan();
@@ -120,6 +121,26 @@ class BpLogServiceTest {
         Assertions.assertEquals(nextBpDate, actualNextBpDate);
         Assertions.assertNotNull(nextBpDate);
 
+    }
+
+    @Test
+    void addBpLogWithoutAssessmentTenant() {
+        bpLog.setPatientTrackId(1l);
+        bpLog.setLatest(true);
+        bpLog.setId(null);
+        bpLog.setAssessmentTenantId(null);
+        List<BpLog> bpLogs = List.of(bpLog);
+        boolean isPatientUpdate = true;
+        Assertions.assertNotNull(bpLog);
+        when(bpLogRepository.save(bpLog)).thenReturn(bpLog);
+        when(bpLogRepository.findBypatientTrackId(bpLog.getPatientTrackId())).thenReturn(bpLogs);
+        when(bpLogRepository.findByPatientTrackIdAndIsDeletedAndIsLatest(bpLog.getPatientTrackId(),
+                false, true)).thenReturn(bpLog);
+        bpLog = bpLogService.getBpLogByPatientTrackIdAndIsLatest(bpLog.getPatientTrackId(),
+                true);
+        actualBpLog = bpLogService.addBpLog(bpLog, isPatientUpdate, Constants.BOOLEAN_TRUE);
+        BpLog existingBpLog = bpLogRepository.findBypatientTrackId(bpLog.getPatientTrackId()).get(Constants.ZERO);
+        Assertions.assertEquals(bpLog, existingBpLog);
     }
 
     @Test

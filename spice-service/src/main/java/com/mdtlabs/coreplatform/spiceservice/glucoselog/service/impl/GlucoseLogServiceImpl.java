@@ -88,7 +88,9 @@ public class GlucoseLogServiceImpl implements GlucoseLogService {
 		if (Objects.isNull(glucoseLog.getBgTakenOn())) {
 			glucoseLog.setBgTakenOn(new Date());
 		}
-		glucoseLog.setAssessmentTenantId(UserSelectedTenantContextHolder.get());
+        if(Objects.isNull(glucoseLog.getAssessmentTenantId())) {
+            glucoseLog.setAssessmentTenantId(UserSelectedTenantContextHolder.get());
+        }
 		StringBuilder uuid = new StringBuilder().append(glucoseLog.getPatientTrackId()).append(Constants.HYPHEN)
                 .append(glucoseLog.getGlucoseType()).append(Constants.HYPHEN).append(glucoseLog.getGlucoseValue())
                 .append(Constants.HYPHEN).append(glucoseLog.getType()).append(Constants.HYPHEN)

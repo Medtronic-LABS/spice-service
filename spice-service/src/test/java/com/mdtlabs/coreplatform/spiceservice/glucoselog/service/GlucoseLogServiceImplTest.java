@@ -106,6 +106,31 @@ class GlucoseLogServiceImplTest {
     }
 
     @Test
+    void addGlucoseLogWithoutAssessmentTenantId() {
+        //given
+        PatientAssessment patientAssessment = TestDataProvider.getPatientAssessment();
+        glucoseLog.setGlucoseValue(100.0);
+        glucoseLog.setGlucoseDateTime(new Date());
+        glucoseLog.setGlucoseUnit("testUnit");
+        glucoseLog.setGlucoseType("type1");
+        glucoseLog.setAssessmentTenantId(null);
+        glucoseLog.setLatest(Boolean.FALSE);
+        TestDataProvider.init();
+
+        //when
+        TestDataProvider.getStaticMock();
+        when(glucoseLogRepository.save(glucoseLog)).thenReturn(glucoseLog);
+        when(patientAssessmentRepository.save(new PatientAssessment(null, 1l,
+                Constants.MEDICAL_REVIEW, 1l, 1l))).thenReturn(patientAssessment);
+
+        //then
+        GlucoseLog result = glucoseLogService.addGlucoseLog(glucoseLog, Boolean.TRUE, Constants.BOOLEAN_FALSE);
+        Assertions.assertEquals(glucoseLog.getGlucoseType(), result.getGlucoseType());
+        Assertions.assertNotNull(glucoseLog);
+        TestDataProvider.cleanUp();
+    }
+
+    @Test
     void BadRequestException() {
         //given
         GlucoseLog glucoseValue = new GlucoseLog();

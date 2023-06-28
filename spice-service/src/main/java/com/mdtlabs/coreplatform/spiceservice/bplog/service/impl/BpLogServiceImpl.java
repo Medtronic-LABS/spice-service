@@ -75,7 +75,9 @@ public class BpLogServiceImpl implements BpLogService {
 	public BpLog addBpLog(BpLog bpLog, boolean isPatientTrackerUpdate, boolean updateAssessment) {
 		Logger.logInfo("In BpLogServiceImpl, create new bp log information");
 		validationCheck(bpLog);
-		bpLog.setAssessmentTenantId(UserSelectedTenantContextHolder.get());
+		if(Objects.isNull(bpLog.getAssessmentTenantId())) {
+			bpLog.setAssessmentTenantId(UserSelectedTenantContextHolder.get());
+		}
 		StringBuilder uuid = new StringBuilder().append(bpLog.getPatientTrackId()).append(Constants.HYPHEN)
 				.append(bpLog.getAvgSystolic()).append(Constants.HYPHEN).append(bpLog.getAvgDiastolic())
 				.append(Constants.HYPHEN).append(bpLog.getType()).append(Constants.HYPHEN)

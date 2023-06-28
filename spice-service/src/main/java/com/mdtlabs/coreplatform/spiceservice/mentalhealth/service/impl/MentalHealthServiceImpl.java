@@ -137,7 +137,9 @@ public class MentalHealthServiceImpl implements MentalHealthService {
             }
         }
         mentalHealth.setLatest(Constants.BOOLEAN_TRUE);
-        mentalHealth.setAssessmentTenantId(UserSelectedTenantContextHolder.get());
+        if(Objects.isNull(mentalHealth.getAssessmentTenantId())) {
+            mentalHealth.setAssessmentTenantId(UserSelectedTenantContextHolder.get());
+        }
         return mentalHealthRepository.save(mentalHealth);
     }
 }

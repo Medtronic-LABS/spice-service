@@ -203,6 +203,30 @@ public class MentalHealthServiceImplTest {
     }
 
     @Test
+    void createMentalHealthWithoutAssessmentId() {
+        // given
+        MentalHealth mentalHealth = TestDataProvider.getMentalHealth();
+        mentalHealth.setAssessmentTenantId(null);
+        PatientTracker patientTracker = TestDataProvider.getPatientTracker();
+        List<MentalHealthDetails> mentalHealthList = new ArrayList<MentalHealthDetails>();
+
+        // when
+        when(mentalHealthRepository.findByPatientTrackIdAndIsDeletedAndIsLatest(1L, false, true))
+                .thenReturn(mentalHealth);
+        when(mentalHealthRepository.save(mentalHealth)).thenReturn(mentalHealth);
+        mentalHealth.setPhq4MentalHealth(mentalHealthList);
+        mentalHealth.setPhq9MentalHealth(mentalHealthList);
+        mentalHealth.setGad7MentalHealth(mentalHealthList);
+
+        // then
+        MentalHealth mentalHealthResponse = mentalHealthServiceImpl.createMentalHealth(mentalHealth, patientTracker,
+                true);
+        Assertions.assertNotNull(mentalHealthResponse);
+        Assertions.assertEquals(mentalHealth, mentalHealthResponse);
+        Assertions.assertTrue(mentalHealthResponse.isLatest());
+    }
+
+    @Test
     @DisplayName("createMentalHealth Null Test")
     void createMentalHealthNullTest() {
         // given

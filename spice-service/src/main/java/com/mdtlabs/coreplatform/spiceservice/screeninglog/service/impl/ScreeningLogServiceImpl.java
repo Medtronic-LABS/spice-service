@@ -155,11 +155,11 @@ public class ScreeningLogServiceImpl implements ScreeningLogService {
         PatientTracker patientTracker = createPatientTracker(screeningLogDto, site);
         ScreeningLog screeningLogResponse = screeningLogRepository.save(screeningLogData);
         patientTracker.setScreeningLogId(screeningLogResponse.getId());
-        MentalHealth mentalHealth = addMentalHealth(screeningLogDto, patientTracker);
+        MentalHealth mentalHealth = addMentalHealth(screeningLogDto, patientTracker, site.getTenantId());
         if (Objects.isNull(patientTracker.getId()) && !patientTracker.getPatientStatus().equals(Constants.ENROLLED)) {
             patientTracker = patientTrackerService.addOrUpdatePatientTracker(patientTracker);
         }
-        PatientPregnancyDetails patientPregnancyDetails =  createOrUpdatePregnancyDetail(patientTracker, screeningLogDto);
+        PatientPregnancyDetails patientPregnancyDetails =  createOrUpdatePregnancyDetail(patientTracker, screeningLogDto, site.getTenantId());
         if(!Objects.isNull(mentalHealth)) {
             mentalHealth.setPatientTrackId(patientTracker.getId());
             mentalHealthService.createMentalHealth(mentalHealth, patientTracker, Boolean.TRUE);
@@ -167,14 +167,14 @@ public class ScreeningLogServiceImpl implements ScreeningLogService {
         BpLog bpLog = createBpLog(screeningLogDto, patientTracker);
         bpLog.setScreeningId(screeningLogResponse.getId());
         bpLogService.addBpLog(bpLog, Constants.BOOLEAN_FALSE, Constants.BOOLEAN_FALSE);
-        GlucoseLog glucoseLog = addGlucoseLog(screeningLogDto, patientTracker, screeningLogResponse, bpLog);
+        GlucoseLog glucoseLog = addGlucoseLog(screeningLogDto, patientTracker, screeningLogResponse, bpLog, site.getTenantId());
         screeningLogResponse.setPatientTrackId(patientTracker.getId());
         Long glucoseId = Objects.isNull(glucoseLog) ? null : glucoseLog.getId();
         Long assessmentLogId = patientAssessmentRepository.save(new PatientAssessment(bpLog.getId(), glucoseId, Constants.SCREENING,
                 screeningLogData.getTenantId(), patientTracker.getId())).getId();
         if (Objects.nonNull(patientPregnancyDetails)) {
             setPregnancySymptoms(screeningLogDto.getPregnancyAnc(), bpLog.getId(), glucoseId, patientTracker,
-                    assessmentLogId, patientPregnancyDetails.getId());
+                    assessmentLogId, patientPregnancyDetails.getId(), site.getTenantId());
         }
         checkScreeningLogDto(screeningLogDto, patientTracker);
         return screeningLogResponse;
@@ -201,9 +201,10 @@ public class ScreeningLogServiceImpl implements ScreeningLogService {
      * @param screeningLogDto      - screening log dto
      * @param patientTracker       - entity
      * @param screeningLogResponse - entity
+     * @param siteTenantid         - site tenantId
      */
     private GlucoseLog addGlucoseLog(ScreeningLogDTO screeningLogDto, PatientTracker patientTracker,
-            ScreeningLog screeningLogResponse, BpLog bpLog) {
+            ScreeningLog screeningLogResponse, BpLog bpLog, Long siteTenantid) {
         GlucoseLog glucoseLog = null;
         if (CommonUtil.isGlucoseLogGiven(screeningLogDto.getGlucoseLog())) {
             glucoseLog = createGlucoseLog(screeningLogDto, patientTracker);
@@ -219,6 +220,7 @@ public class ScreeningLogServiceImpl implements ScreeningLogService {
         		PatientSymptom patientSymptom = new PatientSymptom();
         		patientSymptom.setSymptomId(symptom.getId());
                 patientSymptom.setBpLogId(bpLogId);
+                patientSymptom.setTenantId(siteTenantid);
                 patientSymptom.setType(Constants.DIABETES);
         		patientSymptom.setName(symptom.getName());
         		patientSymptom.setGlucoseLogId(glucoseLogId);
@@ -239,13 +241,16 @@ public class ScreeningLogServiceImpl implements ScreeningLogService {
      *
      * @param screeningLogDto - screening log dto
      * @param patientTracker  - patient tracker entity
+     * @param siteTenantId    - site tenantId
      */
-    private MentalHealth addMentalHealth(ScreeningLogDTO screeningLogDto, PatientTracker patientTracker) {
+    private MentalHealth addMentalHealth(ScreeningLogDTO screeningLogDto, PatientTracker patientTracker, Long siteTenantId) {
         MentalHealth mentalHealth = null;
         boolean createMentalHealth = !Objects.isNull(screeningLogDto.getPhq4()) || !Objects.isNull(screeningLogDto.getSuicideScreener()) ||
                 !Objects.isNull(screeningLogDto.getSubstanceAbuse());
         if (createMentalHealth) {
             mentalHealth = new MentalHealth();
+            mentalHealth.setTenantId(siteTenantId);
+            mentalHealth.setAssessmentTenantId(siteTenantId);
             patientTrackerService.resetMentalHealthDetails(patientTracker);
             if (!Objects.isNull(screeningLogDto.getPhq4())) {
                 mentalHealth.setPhq4Score(screeningLogDto.getPhq4().getPhq4Score());
@@ -376,8 +381,10 @@ public class ScreeningLogServiceImpl implements ScreeningLogService {
             throw new DataNotAcceptableException(9006);
         }
         screeningLog.getBpLog().setTenantId(site.getTenantId());
+        screeningLog.getBpLog().setAssessmentTenantId(site.getTenantId());
         if (CommonUtil.isGlucoseLogGiven(screeningLog.getGlucoseLog())) {
             screeningLog.getGlucoseLog().setTenantId(site.getTenantId());
+            screeningLog.getGlucoseLog().setAssessmentTenantId(site.getTenantId());
         }
         return site;
 
@@ -749,9 +756,9 @@ public class ScreeningLogServiceImpl implements ScreeningLogService {
      *
      * @param patientTracker - entity
      * @param screeningLog   - entity
-     * @return PatientTracker - entity
+     * @param siteTenantId   - site tenantId
      */
-    private PatientPregnancyDetails createOrUpdatePregnancyDetail(PatientTracker patientTracker, ScreeningLogDTO screeningLog) {
+    private PatientPregnancyDetails createOrUpdatePregnancyDetail(PatientTracker patientTracker, ScreeningLogDTO screeningLog, Long siteTenantId) {
         Logger.logInfo("Create or Update the patient pregnancy ANC details");
         PatientPregnancyDetails pregnancyDetails = null;
         PregnancyAncDTO pregnancyAncDTO = screeningLog.getPregnancyAnc();
@@ -764,6 +771,7 @@ public class ScreeningLogServiceImpl implements ScreeningLogService {
                 Logger.logError("Patient Pregnancy details already exists.");
                 pregnancyDetails.setId(existingPregnantDetails.getId());
             }
+            pregnancyDetails.setTenantId(siteTenantId);
             pregnancyDetails.setLatest(Constants.BOOLEAN_TRUE);
             pregnancyDetails.setPatientTrackId(patientTracker.getId());
             Date estimatedDeliveryDate = DateUtil.addDate(pregnancyDetails.getLastMenstrualPeriodDate(), 280);
@@ -781,21 +789,23 @@ public class ScreeningLogServiceImpl implements ScreeningLogService {
     /**
      * This method is used to create a pregnancy symptoms.
      *
-     * @param pregnancyAncDTO - set of pregnancyAncDTO
-     * @param bpLogId         - bpLog id
-     * @param glucoseLogId    - glucoseLog id
-     * @param patientTracker  - patientTracker
-     * @param assessmentLogId - assessmentLog id
+     * @param pregnancyAncDTO    - set of pregnancyAncDTO
+     * @param bpLogId            - bpLog id
+     * @param glucoseLogId       - glucoseLog id
+     * @param patientTracker     - patientTracker
+     * @param assessmentLogId    - assessmentLog id
      * @param patientPregnancyId - Patient Pregnancy details id
+     * @param siteTenantId       - site tenantId
      */
     public void setPregnancySymptoms(PregnancyAncDTO pregnancyAncDTO, Long bpLogId, Long glucoseLogId,
-                                     PatientTracker patientTracker, Long assessmentLogId, Long patientPregnancyId) {
+                                     PatientTracker patientTracker, Long assessmentLogId, Long patientPregnancyId, Long siteTenantId) {
         if (!Objects.isNull(pregnancyAncDTO) && !Objects.isNull(pregnancyAncDTO.getPregnancySymptoms()) && !pregnancyAncDTO.getPregnancySymptoms().isEmpty()) {
             List<PatientSymptom> pregnancySymptomList = new ArrayList<>();
             List<PregnancySymptomsDTO> pregnancySymptomsList = pregnancyAncDTO.getPregnancySymptoms();
             if (!(pregnancySymptomsList.size() == 1 && pregnancySymptomsList.get(0).getName().equals(Constants.NO_SYMPTOMS))) {
                 for (PregnancySymptomsDTO symptom : pregnancySymptomsList) {
                     PatientSymptom patientSymptom = new PatientSymptom();
+                    patientSymptom.setTenantId(siteTenantId);
                     patientSymptom.setBpLogId(bpLogId);
                     patientSymptom.setGlucoseLogId(glucoseLogId);
                     patientSymptom.setType(Constants.PREGNANCY_SYMPTOMS);
