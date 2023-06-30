@@ -616,7 +616,7 @@ public class MedicalReviewServiceImpl implements MedicalReviewService {
                     (medicalReviewListDto.getPatientTrackId(), Boolean.TRUE, Boolean.FALSE);
             medicalReviewResponse.setIsInitialPregnancyReview(Constants.BOOLEAN_TRUE);
             if (!Objects.isNull(patientPregnancyDetails)) {
-                medicalReviewResponse.setIsInitialPregnancyReview(patientPregnancyDetails.isInitialReview());
+                medicalReviewResponse.setIsInitialPregnancyReview(Objects.isNull(patientPregnancyDetails.getIsInitialReview()) ? Boolean.FALSE : patientPregnancyDetails.getIsInitialReview());
                 medicalReviewResponse.setLastMenstrualPeriodDate(patientPregnancyDetails.getLastMenstrualPeriodDate());
                 medicalReviewResponse.setEstimatedDeliveryDate(patientPregnancyDetails.getEstimatedDeliveryDate());
                 medicalReviewResponse.setIsPregnant(patientTracker.getIsPregnant());
