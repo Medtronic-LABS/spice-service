@@ -10,6 +10,9 @@ import java.util.Map;
 import java.util.Objects;
 import java.util.Set;
 
+import com.mdtlabs.coreplatform.common.model.entity.spice.PatientTracker;
+import com.mdtlabs.coreplatform.spiceservice.patienttracker.repository.PatientTrackerRepository;
+import com.mdtlabs.coreplatform.spiceservice.patienttracker.service.PatientTrackerService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
@@ -47,12 +50,20 @@ public class PatientPsychologyServiceImpl implements PatientPsychologyService {
 	@Autowired
 	private UserApiInterface userApiInterface;
 
+	@Autowired
+	private PatientTrackerService patientTrackerService;
+
+	@Autowired
+	private PatientTrackerRepository patientTrackerRepository;
+
 	/**
 	 * {@inheritDoc}
 	 */
 	public List<PatientPsychology> addPatientPsychology(PatientPsychologyRequestDTO request) {
-		if (Objects.isNull(request.getPatientTrackId()) || Objects.isNull(request.getPatientVisitId())
-			    || (request.getPatientTrackId() <= Constants.LONG_ZERO || request.getPatientVisitId() <= Constants.LONG_ZERO)) {
+		Long patientTrackId = request.getPatientTrackId();
+		Long patientVisitId = request.getPatientVisitId();
+		if (Objects.isNull(patientTrackId) || Objects.isNull(patientVisitId)
+			    || (patientTrackId <= Constants.LONG_ZERO || patientVisitId <= Constants.LONG_ZERO)) {
 			throw new DataNotAcceptableException(1502);
 		}
 		List<PatientPsychology> patientPsychologyList = new ArrayList<>();
@@ -60,8 +71,8 @@ public class PatientPsychologyServiceImpl implements PatientPsychologyService {
 		if(!Objects.isNull(request.getClinicianNotes())) {
 		    for (String clinicianNote : request.getClinicianNotes()) {
 			    patientPsychology = new PatientPsychology();
-			    patientPsychology.setPatientTrackId(request.getPatientTrackId());
-			    patientPsychology.setPatientVisitId(request.getPatientVisitId());
+			    patientPsychology.setPatientTrackId(patientTrackId);
+			    patientPsychology.setPatientVisitId(patientVisitId);
 			    patientPsychology.setClinicianNote(clinicianNote);
 			    patientPsychology.setReferredBy(UserContextHolder.getUserDto().getId());
 			    patientPsychology.setReferredDate(request.getReferredDate());
@@ -74,7 +85,20 @@ public class PatientPsychologyServiceImpl implements PatientPsychologyService {
 			    patientPsychologyList.add(patientPsychology);
 			}
 		}
-		return patientPsychologyRepository.saveAll(patientPsychologyList);
+		List<PatientPsychology> patientPsychologies = patientPsychologyRepository.saveAll(patientPsychologyList);
+		setPsychologicalAssessment(patientTrackId, Boolean.TRUE);
+		return patientPsychologies;
+	}
+
+	/**
+	 * Used to set PsychologicalAssessment in patient tracker
+	 * @param patientTrackId
+	 * @param isPsychologicalAssessment
+	 */
+	private void setPsychologicalAssessment(Long patientTrackId, boolean isPsychologicalAssessment) {
+		PatientTracker patientTracker = patientTrackerService.getPatientTrackerById(patientTrackId);
+		patientTracker.setPsychologicalAssessment(isPsychologicalAssessment);
+		patientTrackerRepository.save(patientTracker);
 	}
 
 	/**
@@ -153,9 +177,10 @@ public class PatientPsychologyServiceImpl implements PatientPsychologyService {
 		if (Objects.isNull(patientPsyhcologyRequestDTO)) {
 			throw new SpiceValidation(1454);
 		}
-		if (Objects.isNull(patientPsyhcologyRequestDTO.getPatientTrackId())
+		Long patientTrackId = patientPsyhcologyRequestDTO.getPatientTrackId();
+		if (Objects.isNull(patientTrackId)
 				|| Objects.isNull(patientPsyhcologyRequestDTO.getPatientVisitId())
-				|| patientPsyhcologyRequestDTO.getPatientTrackId() <= Constants.ZERO
+				|| patientTrackId <= Constants.ZERO
 				|| patientPsyhcologyRequestDTO.getPatientVisitId() <= Constants.ZERO) {
 			throw new DataNotAcceptableException(1502);
 		}
@@ -167,7 +192,11 @@ public class PatientPsychologyServiceImpl implements PatientPsychologyService {
 		}
 		List<PatientPsychology> updatedPatientPsychologyList = constructUpdatePsychologyDTO(
 				patientPsyhcologyRequestDTO);
-		return patientPsychologyRepository.saveAll(updatedPatientPsychologyList);
+		List<PatientPsychology> patientPsychologies = patientPsychologyRepository.saveAll(updatedPatientPsychologyList);
+		if(Constants.ZERO >= patientPsychologyRepository.getPatientPsychologyUnreviewedCount(patientTrackId)) {
+			setPsychologicalAssessment(patientTrackId, Boolean.FALSE);
+		}
+		return patientPsychologies;
 	}
 
 	/**

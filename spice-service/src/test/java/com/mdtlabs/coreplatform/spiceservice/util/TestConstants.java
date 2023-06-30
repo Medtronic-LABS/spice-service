@@ -11,6 +11,9 @@ import java.util.Map;
  */
 public class TestConstants {
     public static final Long ONE = 1L;
+
+    public static final int INTEGER_ONE = 1;
+    public static final int ZERO = 0;
     public static final String USER_NAME = "user@spice.mdt";
     public static final String PLAIN_PASSWORD = "Test123";
     public static final String TOKEN = "REMOVED";

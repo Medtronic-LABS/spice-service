@@ -521,7 +521,7 @@ public class PatientTrackerServiceImpl implements PatientTrackerService {
                         ? Constants.CVD_RISK.get(patientRequestDTO.getPatientFilter().getCvdRiskLevel())
                         : null),
                 (!filterMap.isEmpty() ? patientRequestDTO.getPatientFilter().getScreeningReferral() : null),
-                patientRequestDTO.getIsLabtestReferred(), patientRequestDTO.getIsMedicationPrescribed(),
+                patientRequestDTO.getIsLabtestReferred(), patientRequestDTO.getIsMedicationPrescribed(), patientRequestDTO.getIsPsychologicalAssessment(),
                 filterMap.get(Constants.PATIENT_STATUS_NOT_SCREENED), filterMap.get(Constants.PATIENT_STATUS_ENROLLED),
                 filterMap.get(Constants.PATIENT_STATUS_NOT_ENROLLED),tenantId, pageable);
     }

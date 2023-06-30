@@ -45,6 +45,7 @@ public interface PatientTrackerRepository extends JpaRepository<PatientTracker, 
         + "  OR (:patientStatusNotScreened IS null OR pTracker.patientStatus != :patientStatusNotScreened) )"
         + "  AND (:isLabTestReferred IS null OR pTracker.isLabtestReferred = :isLabTestReferred)"
         + "  AND (:isMedicationPrescribed IS null OR pTracker.isMedicationPrescribed = :isMedicationPrescribed)"
+        + "  AND (:isPsychologicalAssessment IS null OR pTracker.isPsychologicalAssessment = :isPsychologicalAssessment)"
         + "  AND (:patientStatusEnrolled IS null OR pTracker.patientStatus = :patientStatusEnrolled)"
         + "  AND (:patientStatusNotEnrolled IS null OR pTracker.patientStatus != :patientStatusNotEnrolled)"
         + " AND pTracker.isDeleted=false AND pTracker.tenantId=:tenantId";
@@ -205,6 +206,7 @@ public interface PatientTrackerRepository extends JpaRepository<PatientTracker, 
         @Param(Constants.SCREENING_REFERRAL) Boolean screeningReferral,
         @Param(Constants.IS_LAB_TEST_REFERRED) Boolean isLabTestReferred,
         @Param(Constants.IS_MEDICATION_PRESCRIBED) Boolean isMedicationPrescribed,
+        @Param(Constants.IS_PSYCHOLOGICAL_ASSESSMENT) Boolean isPsychologicalAssessment,
         @Param(Constants.PATIENT_STATUS_NOT_SCREENED) String patientStatusNotScreened,
         @Param(Constants.PATIENT_STATUS_ENROLLED) String patientStatusEnrolled,
         @Param(Constants.PATIENT_STATUS_NOT_ENROLLED) String patientStatusNotEnrolled,

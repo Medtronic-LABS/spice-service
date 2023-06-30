@@ -290,7 +290,7 @@ class PatientTrackerServiceTest {
                         ? Constants.CVD_RISK.get(patientRequestDTO.getPatientFilter().getCvdRiskLevel())
                         : null),
                 (!filterMap.isEmpty() ? patientRequestDTO.getPatientFilter().getScreeningReferral() : null),
-                patientRequestDTO.getIsLabtestReferred(), patientRequestDTO.getIsMedicationPrescribed(),
+                patientRequestDTO.getIsLabtestReferred(), patientRequestDTO.getIsMedicationPrescribed(), patientRequestDTO.getIsPsychologicalAssessment(),
                 filterMap.get(Constants.PATIENT_STATUS_NOT_SCREENED), filterMap.get(Constants.PATIENT_STATUS_ENROLLED),
                 filterMap.get(Constants.PATIENT_STATUS_NOT_ENROLLED),4l, pageable)).thenReturn(patientTrackerPage);
         // then
@@ -329,7 +329,7 @@ class PatientTrackerServiceTest {
                         ? Constants.CVD_RISK.get(patientRequestDTO.getPatientFilter().getCvdRiskLevel())
                         : null),
                 (!filterMap.isEmpty() ? patientRequestDTO.getPatientFilter().getScreeningReferral() : null),
-                patientRequestDTO.getIsLabtestReferred(), patientRequestDTO.getIsMedicationPrescribed(),
+                patientRequestDTO.getIsLabtestReferred(), patientRequestDTO.getIsMedicationPrescribed(), patientRequestDTO.getIsPsychologicalAssessment(),
                 filterMap.get(Constants.PATIENT_STATUS_NOT_SCREENED), filterMap.get(Constants.PATIENT_STATUS_ENROLLED),
                 filterMap.get(Constants.PATIENT_STATUS_NOT_ENROLLED),4L, pageable))
                 .thenReturn(patientTrackerPage);
@@ -380,7 +380,7 @@ class PatientTrackerServiceTest {
                         ? Constants.CVD_RISK.get(patientRequestDTO.getPatientFilter().getCvdRiskLevel())
                         : null),
                 (!filterMap.isEmpty() ? patientRequestDTO.getPatientFilter().getScreeningReferral() : null),
-                patientRequestDTO.getIsLabtestReferred(), patientRequestDTO.getIsMedicationPrescribed(),
+                patientRequestDTO.getIsLabtestReferred(), patientRequestDTO.getIsMedicationPrescribed(), patientRequestDTO.getIsPsychologicalAssessment(),
                 filterMap.get(Constants.PATIENT_STATUS_NOT_SCREENED), filterMap.get(Constants.PATIENT_STATUS_ENROLLED),
                 filterMap.get(Constants.PATIENT_STATUS_NOT_ENROLLED),4l, pageable))
                 .thenReturn(patientTrackerPage);
@@ -430,7 +430,7 @@ class PatientTrackerServiceTest {
                         ? Constants.CVD_RISK.get(patientRequestDTO.getPatientFilter().getCvdRiskLevel())
                         : null),
                 (!filterMap.isEmpty() ? patientRequestDTO.getPatientFilter().getScreeningReferral() : null),
-                patientRequestDTO.getIsLabtestReferred(), patientRequestDTO.getIsMedicationPrescribed(),
+                patientRequestDTO.getIsLabtestReferred(), patientRequestDTO.getIsMedicationPrescribed(), patientRequestDTO.getIsPsychologicalAssessment(),
                 filterMap.get(Constants.PATIENT_STATUS_NOT_SCREENED), filterMap.get(Constants.PATIENT_STATUS_ENROLLED),
                 filterMap.get(Constants.PATIENT_STATUS_NOT_ENROLLED),4l, pageable))
                 .thenReturn(patientTrackerPage);
@@ -478,7 +478,7 @@ class PatientTrackerServiceTest {
                         ? Constants.CVD_RISK.get(patientRequestDTO.getPatientFilter().getCvdRiskLevel())
                         : null),
                 (!filterMap.isEmpty() ? patientRequestDTO.getPatientFilter().getScreeningReferral() : null),
-                patientRequestDTO.getIsLabtestReferred(), patientRequestDTO.getIsMedicationPrescribed(),
+                patientRequestDTO.getIsLabtestReferred(), patientRequestDTO.getIsMedicationPrescribed(), patientRequestDTO.getIsPsychologicalAssessment(),
                 filterMap.get(Constants.PATIENT_STATUS_NOT_SCREENED), filterMap.get(Constants.PATIENT_STATUS_ENROLLED),
                 filterMap.get(Constants.PATIENT_STATUS_NOT_ENROLLED), 4l, pageable))
                 .thenReturn(patientTrackerPage);
@@ -520,7 +520,7 @@ class PatientTrackerServiceTest {
                         ? Constants.CVD_RISK.get(patientRequestDTO.getPatientFilter().getCvdRiskLevel())
                         : null),
                 (!filterMap.isEmpty() ? patientRequestDTO.getPatientFilter().getScreeningReferral() : null),
-                patientRequestDTO.getIsLabtestReferred(), patientRequestDTO.getIsMedicationPrescribed(),
+                patientRequestDTO.getIsLabtestReferred(), patientRequestDTO.getIsMedicationPrescribed(), patientRequestDTO.getIsPsychologicalAssessment(),
                 filterMap.get(Constants.PATIENT_STATUS_NOT_SCREENED), filterMap.get(Constants.PATIENT_STATUS_ENROLLED),
                 filterMap.get(Constants.PATIENT_STATUS_NOT_ENROLLED),4L, pageable))
                 .thenReturn(patientTrackerPage);
@@ -579,7 +579,7 @@ class PatientTrackerServiceTest {
                                 ? Constants.CVD_RISK.get(patientRequestDTO.getPatientFilter().getCvdRiskLevel())
                                 : null),
                         (!filterMap.isEmpty() ? patientRequestDTO.getPatientFilter().getScreeningReferral() : null),
-                        patientRequestDTO.getIsLabtestReferred(), patientRequestDTO.getIsMedicationPrescribed(),
+                        patientRequestDTO.getIsLabtestReferred(), patientRequestDTO.getIsMedicationPrescribed(), patientRequestDTO.getIsPsychologicalAssessment(),
                         filterMap.get(Constants.PATIENT_STATUS_NOT_SCREENED), filterMap.get(Constants.PATIENT_STATUS_ENROLLED),
                         filterMap.get(Constants.PATIENT_STATUS_NOT_ENROLLED),4l, pageable)).thenReturn(patientTrackerPage);
         // then
@@ -625,7 +625,7 @@ class PatientTrackerServiceTest {
                         ? Constants.CVD_RISK.get(patientRequestDTO.getPatientFilter().getCvdRiskLevel())
                         : null),
                 (!filterMap.isEmpty() ? patientRequestDTO.getPatientFilter().getScreeningReferral() : null),
-                patientRequestDTO.getIsLabtestReferred(), patientRequestDTO.getIsMedicationPrescribed(),
+                patientRequestDTO.getIsLabtestReferred(), patientRequestDTO.getIsMedicationPrescribed(), patientRequestDTO.getIsPsychologicalAssessment(),
                 filterMap.get(Constants.PATIENT_STATUS_NOT_SCREENED), filterMap.get(Constants.PATIENT_STATUS_ENROLLED),
                 filterMap.get(Constants.PATIENT_STATUS_NOT_ENROLLED),4L, pageable))
                 .thenReturn(patientTrackerPage);

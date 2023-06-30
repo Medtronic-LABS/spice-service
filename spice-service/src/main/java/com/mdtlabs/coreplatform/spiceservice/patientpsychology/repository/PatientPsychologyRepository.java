@@ -26,7 +26,8 @@ public interface PatientPsychologyRepository extends JpaRepository<PatientPsycho
 	public static final String GET_PATIENT_PSYCHOLOGY_BY_IDS = "select psychology from PatientPsychology as psychology where psychology.id in (:psychologyIds) and psychology.patientTrackId = :patientTrackId and psychology.isDeleted=false";
     
 	public static final String GET_PATIENT_PSYCHOLOGY_COUNT = "select count(id) from PatientPsychology as psychology where psychology.isDeleted=false and psychology.assessedBy is not null and psychology.isViewed=false and psychology.patientTrackId=:patientTrackId";
-	
+	public static final String GET_PATIENT_PSYCHOLOGY_UNREVIEW_COUNT = "select count(id) from PatientPsychology as psychology where psychology.isDeleted=false and psychology.assessedBy is null and psychology.patientTrackId=:patientTrackId";
+
 	public static final String GET_PATIENT_PSYCHOLOGY_LIST = "select psychology from PatientPsychology as psychology where psychology.patientTrackId=:patientTrackId AND "
 			+ "(:isPsychologyHistoryRequired is null or psychology.assessedBy is not null) AND (:isPsychologist is null or psychology.assessedBy is null) AND (:isViewed is null or psychology.isViewed=:isViewed) AND psychology.tenantId=:tenantId AND psychology.isDeleted=false order by psychology.updatedBy desc";
     
@@ -53,7 +54,18 @@ public interface PatientPsychologyRepository extends JpaRepository<PatientPsycho
      */
     @Query(value = GET_PATIENT_PSYCHOLOGY_COUNT)
     public int getPatientPsychologyReviewedCount(@Param("patientTrackId") Long patientTrackId);
-    
+
+	/**
+	 * <p>
+	 * This method used to get Patient Psychology unreview count .
+	 * </p>
+	 *
+	 * @param patientTrackId
+	 * @return int count
+	 */
+	@Query(value = GET_PATIENT_PSYCHOLOGY_UNREVIEW_COUNT)
+	public int getPatientPsychologyUnreviewedCount(@Param("patientTrackId") Long patientTrackId);
+
 	/**
 	 * <p>
 	 * Gets Patient Psychology by patientTrackId and tenantId

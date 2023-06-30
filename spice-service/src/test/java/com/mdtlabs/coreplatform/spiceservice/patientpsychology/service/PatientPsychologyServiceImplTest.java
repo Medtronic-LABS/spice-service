@@ -11,6 +11,10 @@ import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
 
+import com.mdtlabs.coreplatform.common.model.entity.spice.PatientTracker;
+import com.mdtlabs.coreplatform.spiceservice.patienttracker.repository.PatientTrackerRepository;
+import com.mdtlabs.coreplatform.spiceservice.patienttracker.service.PatientTrackerService;
+import com.mdtlabs.coreplatform.spiceservice.util.TestConstants;
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
@@ -52,6 +56,12 @@ class PatientPsychologyServiceImplTest {
     @Mock
     private UserApiInterface userApiInterface;
 
+    @Mock
+    private PatientTrackerService patientTrackerService;
+
+    @Mock
+    private PatientTrackerRepository patientTrackerRepository;
+
     private PatientPsychology patientPsychology;
     
     @ParameterizedTest
@@ -74,10 +84,12 @@ class PatientPsychologyServiceImplTest {
     	PatientPsychologyRequestDTO requestDTO = TestDataProvider.getPatientPsychologyRequestDto();
         List<PatientPsychology> patientPsychology = List.of(TestDataProvider.getPatientPsychology());
         requestDTO.setCounselor(Constants.BOOLEAN_FALSE);
+        PatientTracker expectedPatientTracker = TestDataProvider.getPatientTracker();
         TestDataProvider.init();
         //when
         TestDataProvider.getStaticMock();
         when(patientPsychologyRepository.saveAll(patientPsychology)).thenReturn(patientPsychology);
+        when(patientTrackerService.getPatientTrackerById(requestDTO.getPatientTrackId())).thenReturn(expectedPatientTracker);
         //then
         List<PatientPsychology> actualResult = patientPsychologyService
                 .addPatientPsychology(requestDTO);
@@ -94,10 +106,12 @@ class PatientPsychologyServiceImplTest {
         List patientPsychology = new ArrayList<>();
         requestDTO.setCounselor(Constants.BOOLEAN_FALSE);
         requestDTO.setClinicianNotes(null);
+        PatientTracker expectedPatientTracker = TestDataProvider.getPatientTracker();
         TestDataProvider.init();
         TestDataProvider.getStaticMock();
         //when
         when(patientPsychologyRepository.saveAll(patientPsychology)).thenReturn(patientPsychology);
+        when(patientTrackerService.getPatientTrackerById(requestDTO.getPatientTrackId())).thenReturn(expectedPatientTracker);
         //then
         List actualResult = patientPsychologyService
                 .addPatientPsychology(requestDTO);
@@ -239,11 +253,40 @@ class PatientPsychologyServiceImplTest {
         patientPsychology.setCounselorAssessment(Constants.ASSESSMENT);
         List<PatientPsychology> patientPsychologies = List.of(patientPsychology);
         List<Long> ids = List.of(1l);
+        PatientTracker expectedPatientTracker = TestDataProvider.getPatientTracker();
         TestDataProvider.init();
         //when
         when(patientPsychologyRepository.getPatientPsychologyByIds(ids,
                 requestDTO.getPatientTrackId())).thenReturn(patientPsychologies);
         TestDataProvider.getStaticMock();
+        when(patientTrackerService.getPatientTrackerById(requestDTO.getPatientTrackId())).thenReturn(expectedPatientTracker);
+        when(patientPsychologyRepository.getPatientPsychologyUnreviewedCount(requestDTO.getPatientTrackId())).thenReturn(TestConstants.ZERO);
+        when(patientPsychologyRepository.saveAll(patientPsychologies)).thenReturn(patientPsychologies);
+        //then
+        List<PatientPsychology> actualList = patientPsychologyService
+                .updatePatientPsychology(requestDTO);
+        TestDataProvider.cleanUp();
+        Assertions.assertEquals(patientPsychologies, actualList);
+    }
+
+    @Test
+    @DisplayName("updatePartialPatientPsychology Test")
+    void updatePartialPatientPsychology() {
+        //given
+        patientPsychology = TestDataProvider.getPatientPsychology();
+        PatientPsychologyRequestDTO requestDTO = TestDataProvider.getPatientPsychologyRequestDto();
+        requestDTO.setCounselorAssessment(Constants.ASSESSMENT);
+        patientPsychology.setCounselorAssessment(Constants.ASSESSMENT);
+        List<PatientPsychology> patientPsychologies = List.of(patientPsychology);
+        List<Long> ids = List.of(1l);
+        PatientTracker expectedPatientTracker = TestDataProvider.getPatientTracker();
+        TestDataProvider.init();
+        //when
+        when(patientPsychologyRepository.getPatientPsychologyByIds(ids,
+                requestDTO.getPatientTrackId())).thenReturn(patientPsychologies);
+        TestDataProvider.getStaticMock();
+        when(patientTrackerService.getPatientTrackerById(requestDTO.getPatientTrackId())).thenReturn(expectedPatientTracker);
+        when(patientPsychologyRepository.getPatientPsychologyReviewedCount(requestDTO.getPatientTrackId())).thenReturn(TestConstants.INTEGER_ONE);
         when(patientPsychologyRepository.saveAll(patientPsychologies)).thenReturn(patientPsychologies);
         //then
         List<PatientPsychology> actualList = patientPsychologyService
