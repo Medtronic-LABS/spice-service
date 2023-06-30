@@ -1,6 +1,7 @@
 package com.mdtlabs.coreplatform.spiceservice.patient.service;
 
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.Date;
 import java.util.List;
 
@@ -906,6 +907,116 @@ class PatientServiceImplTest {
         Assertions.assertEquals(patientTrackerDTO.getPatientId(), actualTrackerDTO.getPatientId());
         Assertions.assertEquals(date, patientTrackerDTO.getEstimatedDeliveryDate());
         Assertions.assertEquals(date, patientTrackerDTO.getLastMenstrualPeriodDate());
+    }
+
+    @Test
+    void getPatientDetailsWithMentalHealthDiagnosis() {
+        //given
+        PatientGetRequestDTO requestDTO = TestDataProvider.getPatientGetRequestDTO();
+        requestDTO.setAssessmentRequired(false);
+        requestDTO.setPrescriberRequired(false);
+        requestDTO.setPrescriberRequired(false);
+        PatientTracker patientTracker = TestDataProvider.getPatientTracker();
+        patientTracker.setCreatedAt(new Date());
+        PatientTrackerDTO patientTrackerDTO = TestDataProvider.getPatientTrackerDTO();
+        patientTrackerDTO.setConfirmDiagnosis(Arrays.asList(Constants.ANXIETY, Constants.DEPRESSION, Constants.DIABETES_MELLITUS_TYPE_1));
+        patientTrackerDTO.setEnrollmentAt(null);
+        TestDataProvider.init();
+
+        //when
+        when(patientTrackerService.getPatientTrackerById(requestDTO.getId())).thenReturn(patientTracker);
+        when(mapper.map(patientTracker, PatientTrackerDTO.class)).thenReturn(patientTrackerDTO);
+        TestDataProvider.getStaticMock();
+        //then
+        PatientTrackerDTO actualTrackerDTO = patientService.getPatientDetails(requestDTO);
+        TestDataProvider.cleanUp();
+        Assertions.assertEquals(patientTrackerDTO, actualTrackerDTO);
+        Assertions.assertEquals(patientTrackerDTO.getPatientId(), actualTrackerDTO.getPatientId());
+        Assertions.assertEquals(Constants.BOOLEAN_TRUE, actualTrackerDTO.getIsGad7());
+        Assertions.assertEquals(Constants.BOOLEAN_TRUE, actualTrackerDTO.getIsPhq9());
+    }
+
+    @Test
+    void getPatientDetailsWithPhq4HighScore() {
+        //given
+        PatientGetRequestDTO requestDTO = TestDataProvider.getPatientGetRequestDTO();
+        requestDTO.setAssessmentRequired(false);
+        requestDTO.setPrescriberRequired(false);
+        requestDTO.setPrescriberRequired(false);
+        PatientTracker patientTracker = TestDataProvider.getPatientTracker();
+        patientTracker.setCreatedAt(new Date());
+        PatientTrackerDTO patientTrackerDTO = TestDataProvider.getPatientTrackerDTO();
+        patientTrackerDTO.setPhq4FirstScore(2);
+        patientTrackerDTO.setPhq4SecondScore(3);
+        patientTrackerDTO.setEnrollmentAt(null);
+        TestDataProvider.init();
+
+        //when
+        when(patientTrackerService.getPatientTrackerById(requestDTO.getId())).thenReturn(patientTracker);
+        when(mapper.map(patientTracker, PatientTrackerDTO.class)).thenReturn(patientTrackerDTO);
+        TestDataProvider.getStaticMock();
+        //then
+        PatientTrackerDTO actualTrackerDTO = patientService.getPatientDetails(requestDTO);
+        TestDataProvider.cleanUp();
+        Assertions.assertEquals(patientTrackerDTO, actualTrackerDTO);
+        Assertions.assertEquals(patientTrackerDTO.getPatientId(), actualTrackerDTO.getPatientId());
+        Assertions.assertEquals(Constants.BOOLEAN_TRUE, actualTrackerDTO.getIsGad7());
+        Assertions.assertEquals(Constants.BOOLEAN_TRUE, actualTrackerDTO.getIsPhq9());
+    }
+
+    @Test
+    void getPatientDetailsWithPhq4lowScore() {
+        //given
+        PatientGetRequestDTO requestDTO = TestDataProvider.getPatientGetRequestDTO();
+        requestDTO.setAssessmentRequired(false);
+        requestDTO.setPrescriberRequired(false);
+        requestDTO.setPrescriberRequired(false);
+        PatientTracker patientTracker = TestDataProvider.getPatientTracker();
+        patientTracker.setCreatedAt(new Date());
+        PatientTrackerDTO patientTrackerDTO = TestDataProvider.getPatientTrackerDTO();
+        patientTrackerDTO.setPhq4FirstScore(1);
+        patientTrackerDTO.setPhq4SecondScore(1);
+        patientTrackerDTO.setEnrollmentAt(null);
+        TestDataProvider.init();
+
+        //when
+        when(patientTrackerService.getPatientTrackerById(requestDTO.getId())).thenReturn(patientTracker);
+        when(mapper.map(patientTracker, PatientTrackerDTO.class)).thenReturn(patientTrackerDTO);
+        TestDataProvider.getStaticMock();
+        //then
+        PatientTrackerDTO actualTrackerDTO = patientService.getPatientDetails(requestDTO);
+        TestDataProvider.cleanUp();
+        Assertions.assertEquals(patientTrackerDTO, actualTrackerDTO);
+        Assertions.assertEquals(patientTrackerDTO.getPatientId(), actualTrackerDTO.getPatientId());
+        Assertions.assertEquals(Constants.BOOLEAN_FALSE, actualTrackerDTO.getIsGad7());
+        Assertions.assertEquals(Constants.BOOLEAN_FALSE, actualTrackerDTO.getIsPhq9());
+    }
+
+    @Test
+    void getPatientDetailsWithoutDiagnosis() {
+        //given
+        PatientGetRequestDTO requestDTO = TestDataProvider.getPatientGetRequestDTO();
+        requestDTO.setAssessmentRequired(false);
+        requestDTO.setPrescriberRequired(false);
+        requestDTO.setPrescriberRequired(false);
+        PatientTracker patientTracker = TestDataProvider.getPatientTracker();
+        patientTracker.setCreatedAt(new Date());
+        PatientTrackerDTO patientTrackerDTO = TestDataProvider.getPatientTrackerDTO();
+        patientTrackerDTO.setConfirmDiagnosis(null);
+        patientTrackerDTO.setEnrollmentAt(null);
+        TestDataProvider.init();
+
+        //when
+        when(patientTrackerService.getPatientTrackerById(requestDTO.getId())).thenReturn(patientTracker);
+        when(mapper.map(patientTracker, PatientTrackerDTO.class)).thenReturn(patientTrackerDTO);
+        TestDataProvider.getStaticMock();
+        //then
+        PatientTrackerDTO actualTrackerDTO = patientService.getPatientDetails(requestDTO);
+        TestDataProvider.cleanUp();
+        Assertions.assertEquals(patientTrackerDTO, actualTrackerDTO);
+        Assertions.assertEquals(patientTrackerDTO.getPatientId(), actualTrackerDTO.getPatientId());
+        Assertions.assertEquals(Constants.BOOLEAN_FALSE, actualTrackerDTO.getIsGad7());
+        Assertions.assertEquals(Constants.BOOLEAN_FALSE, actualTrackerDTO.getIsPhq9());
     }
 
     @Test

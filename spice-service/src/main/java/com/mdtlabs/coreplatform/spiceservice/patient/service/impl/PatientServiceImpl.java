@@ -290,7 +290,7 @@ public class PatientServiceImpl extends GenericServiceImpl<Patient> implements P
         }
         PatientTracker patientTracker = setPatientTracker(data, existingPatientTracker, enrolledPatient, 
             virtualId, site);
-        setMentalHealthValues(data, patientTracker, response);
+        addMentalHealth(data, patientTracker, response);
         PatientDiagnosis patientDiagnosis = setPatientDiagnosis(data, patientTracker);
         setRiskLevelForEnrollment(data, patientTracker, patientDiagnosis);
         patientTracker.setProgramId(virtualId);
@@ -553,31 +553,6 @@ public class PatientServiceImpl extends GenericServiceImpl<Patient> implements P
             enrolledPatient.getTenantId(), enrolledPatient.getId());
         notificationApiInterface.saveOutBoundSms(token, UserSelectedTenantContextHolder.get(), Arrays.asList(smsDto));
     }
-
-    /**
-     * <p>
-     * Sets the mental health values in patient tracker and enrollment response.
-     * </p>
-     *
-     * @param data - Enrollment request data
-     * @param patientTracker - patient tracker details
-     * @param response - enrollment response
-     */
-    private void setMentalHealthValues(EnrollmentRequestDTO data, PatientTracker patientTracker,
-        EnrollmentResponseDTO response) {
-        if (!Objects.isNull(data.getPhq4())) {
-            patientTrackerService.resetMentalHealthDetails(patientTracker);
-            MentalHealth mentalHealth = mapper.map(data.getPhq4(), MentalHealth.class);
-            mentalHealthService.setPhq4Score(mentalHealth);
-            mentalHealth.setPatientTrackId(patientTracker.getId());
-            patientTracker.setPhq4RiskLevel(mentalHealth.getPhq4RiskLevel());
-            patientTracker.setPhq4Score(mentalHealth.getPhq4Score());
-            patientTracker.setPhq4FirstScore(mentalHealth.getPhq4FirstScore());
-            patientTracker.setPhq4SecondScore(mentalHealth.getPhq4SecondScore());
-            mentalHealth = mentalHealthService.createMentalHealth(mentalHealth, patientTracker, Constants.BOOLEAN_TRUE);
-            response.setPhq4(new MentalHealthDTO(mentalHealth.getPhq4RiskLevel(), mentalHealth.getPhq4Score()));
-        }
-    }
     
     /**
      * <p>
@@ -682,7 +657,7 @@ public class PatientServiceImpl extends GenericServiceImpl<Patient> implements P
 
     /**
      * <p>
-     * Add mental health details to the patient details. 
+     * Add mental health details to the patient details.
      * </p>
      *
      * @param patientTrackerDto - patientTracker details
@@ -690,13 +665,13 @@ public class PatientServiceImpl extends GenericServiceImpl<Patient> implements P
     private void addMentalHealthDetails(PatientTrackerDTO patientTrackerDto) {
         patientTrackerDto.setIsPhq9(Constants.BOOLEAN_FALSE);
         patientTrackerDto.setIsGad7(Constants.BOOLEAN_FALSE);
-
-        if (!Objects.isNull(patientTrackerDto.getPhq4FirstScore())
-            && Constants.TWO <= patientTrackerDto.getPhq4FirstScore()) {
+        List<String> confirmDiagnosis = Objects.isNull(patientTrackerDto.getConfirmDiagnosis()) ? Arrays.asList() : patientTrackerDto.getConfirmDiagnosis();
+        boolean anxiety = confirmDiagnosis.contains(Constants.ANXIETY);
+        boolean depression = confirmDiagnosis.contains(Constants.DEPRESSION);
+        if (anxiety || (!Objects.isNull(patientTrackerDto.getPhq4FirstScore()) && Constants.TWO <= patientTrackerDto.getPhq4FirstScore())) {
             patientTrackerDto.setIsGad7(Constants.BOOLEAN_TRUE);
         }
-        if (!Objects.isNull(patientTrackerDto.getPhq4SecondScore())
-            && Constants.TWO <= patientTrackerDto.getPhq4SecondScore()) {
+        if (depression || (!Objects.isNull(patientTrackerDto.getPhq4SecondScore()) && Constants.TWO <= patientTrackerDto.getPhq4SecondScore())) {
             patientTrackerDto.setIsPhq9(Constants.BOOLEAN_TRUE);
         }
     }
@@ -1463,4 +1438,58 @@ public class PatientServiceImpl extends GenericServiceImpl<Patient> implements P
         }
     }
 
+    /**
+     * This method adds the mental health QA for patient.
+     *
+     * @param enrollmentRequestDTO  - enrollment dto
+     * @param patientTracker        - patient tracker entity
+     * @param enrollmentResponseDTO - enrollment response dto
+     */
+    private void addMentalHealth(EnrollmentRequestDTO enrollmentRequestDTO, PatientTracker patientTracker, EnrollmentResponseDTO enrollmentResponseDTO) {
+        boolean createMentalHealth = (!Objects.isNull(enrollmentRequestDTO.getPhq4()) && !Objects.isNull(enrollmentRequestDTO.getPhq4().getPhq4MentalHealth()))
+                || (!Objects.isNull(enrollmentRequestDTO.getPhq9()) && !Objects.isNull(enrollmentRequestDTO.getPhq9().getPhq9MentalHealth()))
+                || (!Objects.isNull(enrollmentRequestDTO.getGad7()) && !Objects.isNull(enrollmentRequestDTO.getGad7().getGad7MentalHealth()));
+        if (createMentalHealth) {
+            MentalHealth mentalHealth = new MentalHealth();
+            patientTrackerService.resetMentalHealthDetails(patientTracker);
+            if (!Objects.isNull(enrollmentRequestDTO.getPhq4()) && !Objects.isNull(enrollmentRequestDTO.getPhq4().getPhq4MentalHealth())) {
+                mentalHealth.setPhq4Score(enrollmentRequestDTO.getPhq4().getPhq4Score());
+                mentalHealth.setPhq4RiskLevel(enrollmentRequestDTO.getPhq4().getPhq4RiskLevel());
+                mentalHealth.setPhq4MentalHealth(enrollmentRequestDTO.getPhq4().getPhq4MentalHealth());
+                mentalHealthService.setPhq4Score(mentalHealth);
+                patientTracker.setPhq4FirstScore(mentalHealth.getPhq4FirstScore());
+                patientTracker.setPhq4SecondScore(mentalHealth.getPhq4SecondScore());
+                patientTracker.setPhq4RiskLevel(mentalHealth.getPhq4RiskLevel());
+                patientTracker.setPhq4Score(mentalHealth.getPhq4Score());
+                MentalHealthDTO phq4Response = new MentalHealthDTO();
+                phq4Response.setPhq4Score(mentalHealth.getPhq4Score());
+                phq4Response.setPhq4RiskLevel(mentalHealth.getPhq4RiskLevel());
+                enrollmentResponseDTO.setPhq4(phq4Response);
+            }
+            if (!Objects.isNull(enrollmentRequestDTO.getPhq9()) && !Objects.isNull(enrollmentRequestDTO.getPhq9().getPhq9MentalHealth())) {
+                mentalHealth.setPhq9Score(enrollmentRequestDTO.getPhq9().getPhq9Score());
+                mentalHealth.setPhq9RiskLevel(enrollmentRequestDTO.getPhq9().getPhq9RiskLevel());
+                mentalHealth.setPhq9MentalHealth(enrollmentRequestDTO.getPhq9().getPhq9MentalHealth());
+                patientTracker.setPhq9RiskLevel(mentalHealth.getPhq9RiskLevel());
+                patientTracker.setPhq9Score(mentalHealth.getPhq9Score());
+                MentalHealthDTO phq9Response = new MentalHealthDTO();
+                phq9Response.setPhq9Score(mentalHealth.getPhq9Score());
+                phq9Response.setPhq9RiskLevel(mentalHealth.getPhq9RiskLevel());
+                enrollmentResponseDTO.setPhq9(phq9Response);
+            }
+            if (!Objects.isNull(enrollmentRequestDTO.getGad7()) && !Objects.isNull(enrollmentRequestDTO.getGad7().getGad7MentalHealth())) {
+                mentalHealth.setGad7Score(enrollmentRequestDTO.getGad7().getGad7Score());
+                mentalHealth.setGad7RiskLevel(enrollmentRequestDTO.getGad7().getGad7RiskLevel());
+                mentalHealth.setGad7MentalHealth(enrollmentRequestDTO.getGad7().getGad7MentalHealth());
+                patientTracker.setGad7RiskLevel(mentalHealth.getGad7RiskLevel());
+                patientTracker.setGad7Score(mentalHealth.getGad7Score());
+                MentalHealthDTO gad7Response = new MentalHealthDTO();
+                gad7Response.setGad7Score(mentalHealth.getGad7Score());
+                gad7Response.setGad7RiskLevel(mentalHealth.getGad7RiskLevel());
+                enrollmentResponseDTO.setGad7(gad7Response);
+            }
+            mentalHealth.setPatientTrackId(patientTracker.getId());
+            mentalHealthService.createMentalHealth(mentalHealth, patientTracker, Boolean.TRUE);
+        }
+    }
 }
