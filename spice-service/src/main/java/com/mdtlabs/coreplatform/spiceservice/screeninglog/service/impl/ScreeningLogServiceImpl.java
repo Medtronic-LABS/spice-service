@@ -762,26 +762,28 @@ public class ScreeningLogServiceImpl implements ScreeningLogService {
         Logger.logInfo("Create or Update the patient pregnancy ANC details");
         PatientPregnancyDetails pregnancyDetails = null;
         PregnancyAncDTO pregnancyAncDTO = screeningLog.getPregnancyAnc();
-        if (!Objects.isNull(pregnancyAncDTO) && Boolean.TRUE.equals(pregnancyAncDTO.getIsPregnant())) {
-            PatientPregnancyDetails existingPregnantDetails = pregnancyDetailsRepository
-            .findByPatientTrackIdAndIsLatestAndIsDeleted(patientTracker.getId(),
-                    Constants.BOOLEAN_TRUE, Constants.BOOLEAN_FALSE);
-            pregnancyDetails = modelMapper.map(pregnancyAncDTO, PatientPregnancyDetails.class);
-            if (!Objects.isNull(existingPregnantDetails)) {
-                Logger.logError("Patient Pregnancy details already exists.");
-                pregnancyDetails.setId(existingPregnantDetails.getId());
+        if(!Objects.isNull(pregnancyAncDTO)) {
+            if (Boolean.TRUE.equals(pregnancyAncDTO.getIsPregnant())){
+                PatientPregnancyDetails existingPregnantDetails = pregnancyDetailsRepository
+                        .findByPatientTrackIdAndIsLatestAndIsDeleted(patientTracker.getId(),
+                                Constants.BOOLEAN_TRUE, Constants.BOOLEAN_FALSE);
+                pregnancyDetails = modelMapper.map(pregnancyAncDTO, PatientPregnancyDetails.class);
+                if (!Objects.isNull(existingPregnantDetails)) {
+                    Logger.logError("Patient Pregnancy details already exists.");
+                    pregnancyDetails.setId(existingPregnantDetails.getId());
+                }
+                pregnancyDetails.setTenantId(siteTenantId);
+                pregnancyDetails.setLatest(Constants.BOOLEAN_TRUE);
+                pregnancyDetails.setPatientTrackId(patientTracker.getId());
+                Date estimatedDeliveryDate = DateUtil.addDate(pregnancyDetails.getLastMenstrualPeriodDate(), 280);
+                pregnancyDetails.setEstimatedDeliveryDate(estimatedDeliveryDate);
+                pregnancyDetails = pregnancyDetailsRepository.save(pregnancyDetails);
+                List<PregnancySymptomsDTO> pregnancySymptomsList = pregnancyAncDTO.getPregnancySymptoms();
+                if (!Objects.isNull(pregnancySymptomsList) && !pregnancySymptomsList.isEmpty() && (!(pregnancySymptomsList.size() == 1 && pregnancySymptomsList.get(0).getName().equals(Constants.NO_SYMPTOMS)))) {
+                    patientTracker.setRedRiskPatient(Constants.BOOLEAN_TRUE);
+                }
             }
-            pregnancyDetails.setTenantId(siteTenantId);
-            pregnancyDetails.setLatest(Constants.BOOLEAN_TRUE);
-            pregnancyDetails.setPatientTrackId(patientTracker.getId());
-            Date estimatedDeliveryDate = DateUtil.addDate(pregnancyDetails.getLastMenstrualPeriodDate(), 280);
-            pregnancyDetails.setEstimatedDeliveryDate(estimatedDeliveryDate);
-            pregnancyDetails = pregnancyDetailsRepository.save(pregnancyDetails);
-            List<PregnancySymptomsDTO> pregnancySymptomsList = pregnancyAncDTO.getPregnancySymptoms();
-            if (!Objects.isNull(pregnancySymptomsList) && !pregnancySymptomsList.isEmpty() &&  (!(pregnancySymptomsList.size() == 1 && pregnancySymptomsList.get(0).getName().equals(Constants.NO_SYMPTOMS)))) {
-                    patientTracker.setRedRiskPatient(Constants.BOOLEAN_TRUE);    
-            }
-            patientTracker.setIsPregnant(Constants.BOOLEAN_TRUE);
+            patientTracker.setIsPregnant(pregnancyAncDTO.getIsPregnant());
         }
         return pregnancyDetails;
     }
