@@ -13,8 +13,11 @@ import org.springframework.http.HttpStatus;
 
 import static org.mockito.Mockito.when;
 
+import java.util.List;
+
 import com.mdtlabs.coreplatform.common.model.dto.spice.ConfirmDiagnosisDTO;
 import com.mdtlabs.coreplatform.common.model.dto.spice.PatientTrackerDTO;
+import com.mdtlabs.coreplatform.common.model.dto.spice.ResponseListDTO;
 import com.mdtlabs.coreplatform.common.model.entity.spice.PatientTracker;
 import com.mdtlabs.coreplatform.spiceservice.message.SuccessResponse;
 import com.mdtlabs.coreplatform.spiceservice.patienttracker.service.PatientTrackerService;
@@ -98,16 +101,18 @@ class PatientTrackerControllerTest {
     void getPatientTrackerByQrCode() {
         //given
         String qrCode = "test";
+        ResponseListDTO responseListDTO;
+
+        ResponseListDTO responseValue = TestDataProvider.getResponseListDTO();
+        responseValue.setData(List.of(patientTracker));
         //when
-        when(patientTrackerService.getPatientTrackerByQrCode(qrCode)).thenReturn(patientTracker);
+        when(patientTrackerService.getPatientTrackerByQrCode(qrCode)).thenReturn(responseValue);
         when(patientTrackerService.getPatientTrackerByQrCode("")).thenReturn(null);
         //then
         response = patientTrackerController.getPatientTrackerByQrCode(qrCode);
-        actualPatientTracker = patientTrackerService.getPatientTrackerByQrCode(qrCode);
+        responseListDTO = patientTrackerService.getPatientTrackerByQrCode(qrCode);
         Assertions.assertEquals(null, patientTrackerService.getPatientTrackerByQrCode(""));
         Assertions.assertEquals(HttpStatus.OK, response.getStatusCode());
-        Assertions.assertEquals(patientTracker, actualPatientTracker);
-        Assertions.assertEquals(patientTracker.getQrCode(), actualPatientTracker.getQrCode());
-
+        Assertions.assertNotNull(responseListDTO.getData().get(0));
     }
 }

@@ -122,6 +122,7 @@ import com.mdtlabs.coreplatform.spiceservice.patientlabtest.repository.PatientLa
 import com.mdtlabs.coreplatform.spiceservice.patientmedicalcompliance.repository.PatientMedicalComplianceRepository;
 import com.mdtlabs.coreplatform.spiceservice.patientnutritionlifestyle.repository.PatientNutritionLifestyleRepository;
 import com.mdtlabs.coreplatform.spiceservice.patientsymptom.repository.PatientSymptomRepository;
+import com.mdtlabs.coreplatform.spiceservice.patienttracker.repository.PatientTrackerRepository;
 import com.mdtlabs.coreplatform.spiceservice.patienttracker.service.PatientTrackerService;
 import com.mdtlabs.coreplatform.spiceservice.patienttransfer.repository.PatientTransferRepository;
 import com.mdtlabs.coreplatform.spiceservice.patienttreatmentplan.repository.PatientTreatmentPlanRepository;
@@ -198,6 +199,9 @@ public class PatientServiceImpl extends GenericServiceImpl<Patient> implements P
     
     @Autowired
     private PatientTrackerService patientTrackerService;
+        
+    @Autowired
+    private PatientTrackerRepository patientTrackerRepository;
     
     @Autowired
     private PatientTreatmentPlanService patientTreatmentPlanService;
@@ -916,7 +920,13 @@ public class PatientServiceImpl extends GenericServiceImpl<Patient> implements P
             .setHeight(!Objects.isNull(patient.getHeight()) ? patient.getHeight().doubleValue() : patientTracker.getHeight());
         patientTracker.setWeight(!Objects.isNull(patient.getWeight()) ? patient.getWeight().doubleValue() : patientTracker.getWeight());
         patientTracker.setBmi(!Objects.isNull(patient.getBmi()) ? patient.getBmi().doubleValue() : patientTracker.getBmi());
-        patientTracker.setQrCode(!Objects.isNull(patient.getQrCode()) ? patient.getQrCode() : patientTracker.getQrCode());
+        if (Objects.nonNull(patient.getQrCode())) {
+            List<PatientTracker> patientTrackerWithQR = patientTrackerRepository.findByQrCode(patient.getQrCode());
+            if (!patientTrackerWithQR.isEmpty()) {
+                throw new DataConflictException(1257);
+            }
+            patientTracker.setQrCode(patient.getQrCode());
+        }
         patientTrackerService.addOrUpdatePatientTracker(patientTracker);
     }
 

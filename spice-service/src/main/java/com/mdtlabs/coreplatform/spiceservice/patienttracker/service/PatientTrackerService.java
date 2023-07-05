@@ -161,7 +161,7 @@ public interface PatientTrackerService {
      * @param qrCode          - qr code
      * @return PatientTracker - patient tracker entity 
      */
-    public PatientTracker getPatientTrackerByQrCode(String qrCode);
+    public ResponseListDTO getPatientTrackerByQrCode(String qrCode);
 
     /**
      * Reset Mental health details in Patient Tracker.

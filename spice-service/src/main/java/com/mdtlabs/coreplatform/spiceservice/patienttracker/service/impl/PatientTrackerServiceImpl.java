@@ -605,8 +605,10 @@ public class PatientTrackerServiceImpl implements PatientTrackerService {
     /**
      * {@inheritDoc}
      */
-    public PatientTracker getPatientTrackerByQrCode(String qrCode) {
-        return patientTrackerRepository.findByQrCode(qrCode);
+    public ResponseListDTO getPatientTrackerByQrCode(String qrCode) {
+        List<PatientTracker> patientTracker = patientTrackerRepository.findByQrCode(qrCode);
+        return new ResponseListDTO(modelMapper.map(patientTracker, new TypeToken<List<MyPatientListDTO>>() {
+                }.getType()), Long.valueOf(patientTracker.size()));
     }
 
     /**

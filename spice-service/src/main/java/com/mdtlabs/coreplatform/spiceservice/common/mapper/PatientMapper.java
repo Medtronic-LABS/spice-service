@@ -1,12 +1,15 @@
 package com.mdtlabs.coreplatform.spiceservice.common.mapper;
 
 import java.util.Date;
+import java.util.List;
 import java.util.Objects;
 
+import org.springframework.beans.factory.annotation.Autowired;
 import org.apache.commons.lang.StringUtils;
 import org.springframework.stereotype.Component;
 
 import com.mdtlabs.coreplatform.common.Constants;
+import com.mdtlabs.coreplatform.common.exception.DataConflictException;
 import com.mdtlabs.coreplatform.common.model.dto.spice.BioDataDTO;
 import com.mdtlabs.coreplatform.common.model.dto.spice.DiagnosisDTO;
 import com.mdtlabs.coreplatform.common.model.dto.spice.EnrollmentRequestDTO;
@@ -17,6 +20,7 @@ import com.mdtlabs.coreplatform.common.model.entity.spice.GlucoseLog;
 import com.mdtlabs.coreplatform.common.model.entity.spice.Patient;
 import com.mdtlabs.coreplatform.common.model.entity.spice.PatientDiagnosis;
 import com.mdtlabs.coreplatform.common.model.entity.spice.PatientTracker;
+import com.mdtlabs.coreplatform.spiceservice.patienttracker.repository.PatientTrackerRepository;
 
 /**
  * This class is an mapper to map Entity and POJO used for Patient level
@@ -27,6 +31,9 @@ import com.mdtlabs.coreplatform.common.model.entity.spice.PatientTracker;
  */
 @Component
 public class PatientMapper {
+
+    @Autowired
+    private PatientTrackerRepository patientTrackerRepository;
 
     /**
      * This method constructs Patient object data to enroll a new patient.
@@ -68,6 +75,9 @@ public class PatientMapper {
         patient.setSiteId(data.getSiteId());
         patient.setTenantId(data.getTenantId());
         patient.setDateOfBirth(data.getDateOfBirth());
+        if (Objects.nonNull(data.getQrCode())) {
+        	patient.setQrCode(data.getQrCode());
+        }
         return patient;
     }
 
@@ -133,6 +143,10 @@ public class PatientMapper {
             patientTracker.setVillage(requestData.getVillage());
         }
         if (Objects.nonNull(requestData.getQrCode())) {
+            List<PatientTracker> patientTrackerWithQR = patientTrackerRepository.findByQrCode(requestData.getQrCode());
+            if (!patientTrackerWithQR.isEmpty()) {
+                throw new DataConflictException(1257);
+            }
             patientTracker.setQrCode(requestData.getQrCode());
         }
         if (!Objects.isNull(requestData.getGlucoseLog())) {

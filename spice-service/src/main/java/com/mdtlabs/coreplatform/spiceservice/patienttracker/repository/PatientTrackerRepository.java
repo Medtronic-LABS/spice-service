@@ -323,6 +323,6 @@ public interface PatientTrackerRepository extends JpaRepository<PatientTracker, 
      * @param qrCode - qr code
      * @return PatientTracker Entity
      */
-    public PatientTracker findByQrCode(String qrCode);
+    public List<PatientTracker> findByQrCode(String qrCode);
 
 }

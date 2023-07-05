@@ -806,4 +806,18 @@ class PatientTrackerServiceTest {
         patientTrackerService.resetMentalHealthDetails(patientTracker);
         Assertions.assertNotNull(patientTracker);
     }
+
+    @Test
+    void getPatientTrackerByQrCode() {
+        //given
+        PatientTracker patientTracker = TestDataProvider.getPatientTracker();
+        ResponseListDTO responseValue = TestDataProvider.getResponseListDTO();
+        responseValue.setData(List.of(patientTracker));
+        //when
+        when(patientTrackerRepository.findByQrCode("Test")).thenReturn(List.of(patientTracker));
+        //then
+        ResponseListDTO response = patientTrackerService.getPatientTrackerByQrCode("Test");
+        Assertions.assertNotNull(response);
+        Assertions.assertEquals(Constants.ONE, response.getTotalCount());
+    }
 }
