@@ -691,7 +691,7 @@ public class PatientServiceImpl extends GenericServiceImpl<Patient> implements P
         PatientTracker patientTracker = patientTrackerService.getPatientTrackerById(requestData.getPatientTrackId());
         PatientPregnancyDetails pregnancyDetails = mapper.map(requestData, PatientPregnancyDetails.class);
         pregnancyDetails.setPatientTrackId(patientTracker.getId());
-        pregnancyDetails.setLatest(Constants.BOOLEAN_TRUE);
+        pregnancyDetails.setIsLatest(Constants.BOOLEAN_TRUE);
         pregnancyDetails = pregnancyDetailsRepository.save(pregnancyDetails);
         Double temperature = requestData.getTemperature();
         if (requestData.getUnitMeasurement().equals(UnitConstants.IMPERIAL)) {
@@ -768,7 +768,7 @@ public class PatientServiceImpl extends GenericServiceImpl<Patient> implements P
         PatientPregnancyDetails pregnancyDetails = null;
         pregnancyDetails = mapper.map(requestData, PatientPregnancyDetails.class);
         pregnancyDetails.setId(requestData.getPatientPregnancyId());
-        pregnancyDetails.setLatest(Constants.BOOLEAN_TRUE);
+        pregnancyDetails.setIsLatest(Constants.BOOLEAN_TRUE);
         PatientTracker patientTracker = patientTrackerService.getPatientTrackerById(requestData.getPatientTrackId());
         updatePatientTrackForPregnancyDetails(patientTracker, requestData, pregnancyDetails);
         pregnancyDetails = pregnancyDetailsRepository.save(pregnancyDetails);
@@ -791,7 +791,7 @@ public class PatientServiceImpl extends GenericServiceImpl<Patient> implements P
         patientTracker.setIsPregnant(Constants.BOOLEAN_TRUE);
         patientTracker.setTenantId(requestData.getTenantId());
         if (!Objects.isNull(requestData.getActualDeliveryDate())) {
-            pregnancyDetails.setLatest(Boolean.FALSE);
+            pregnancyDetails.setIsLatest(Boolean.FALSE);
             patientTracker.setIsPregnant(Boolean.FALSE);
         }
         patientTrackerService.addOrUpdatePatientTracker(patientTracker);

@@ -773,7 +773,7 @@ public class ScreeningLogServiceImpl implements ScreeningLogService {
                     pregnancyDetails.setId(existingPregnantDetails.getId());
                 }
                 pregnancyDetails.setTenantId(siteTenantId);
-                pregnancyDetails.setLatest(Constants.BOOLEAN_TRUE);
+                pregnancyDetails.setIsLatest(Constants.BOOLEAN_TRUE);
                 pregnancyDetails.setPatientTrackId(patientTracker.getId());
                 Date estimatedDeliveryDate = DateUtil.addDate(pregnancyDetails.getLastMenstrualPeriodDate(), 280);
                 pregnancyDetails.setEstimatedDeliveryDate(estimatedDeliveryDate);

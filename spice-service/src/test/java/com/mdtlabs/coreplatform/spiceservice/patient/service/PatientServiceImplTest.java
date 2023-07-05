@@ -646,7 +646,7 @@ class PatientServiceImplTest {
         requestDTO.setUnitMeasurement(UnitConstants.IMPERIAL);
         MockedStatic<ConversionUtil> conversionUtil = mockStatic(ConversionUtil.class);
         pregnancyDetails.setDiagnosis(List.of(Constants.NONE));
-        pregnancyDetails.setLatest(Boolean.FALSE);
+        pregnancyDetails.setIsLatest(Boolean.FALSE);
         requestDTO.setActualDeliveryDate(new Date());
 
         //when
@@ -665,7 +665,7 @@ class PatientServiceImplTest {
         Assertions.assertEquals(pregnancyDetails, actualDetails);
         Assertions.assertEquals(pregnancyDetails.getTemperature(), actualDetails.getTemperature());
         Assertions.assertEquals(pregnancyDetails.getDiagnosis(), actualDetails.getDiagnosis());
-        Assertions.assertFalse(pregnancyDetails.isLatest());
+        Assertions.assertFalse(pregnancyDetails.getIsLatest());
 
         //given
         pregnancyDetails.setDiagnosis(List.of(Constants.CULTURE_VALUE_DIAGNOSIS));

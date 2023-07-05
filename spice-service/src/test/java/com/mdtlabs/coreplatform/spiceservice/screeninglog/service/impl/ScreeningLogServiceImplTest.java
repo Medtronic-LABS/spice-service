@@ -439,7 +439,7 @@ class ScreeningLogServiceImplTest {
         PatientPregnancyDetails pregnancyDetails = TestDataProvider.getPatientPregnancyDetails();
         pregnancyDetails.setLastMenstrualPeriodDate(new Date());
         pregnancyDetails.setEstimatedDeliveryDate( DateUtil.addDate(pregnancyDetails.getLastMenstrualPeriodDate(), 280));
-        pregnancyDetails.setLatest(Constants.BOOLEAN_TRUE);
+        pregnancyDetails.setIsLatest(Constants.BOOLEAN_TRUE);
         pregnancyDetails.setPatientTrackId(patientTracker.getId());
         UserResponseDTO userResponseDTO = TestDataProvider.getUserResponseDTO();
         userResponseDTO.setTenantId(TestConstants.ONE);
@@ -510,7 +510,7 @@ class ScreeningLogServiceImplTest {
         PatientPregnancyDetails pregnancyDetails = TestDataProvider.getPatientPregnancyDetails();
         pregnancyDetails.setLastMenstrualPeriodDate(new Date());
         pregnancyDetails.setEstimatedDeliveryDate( DateUtil.addDate(pregnancyDetails.getLastMenstrualPeriodDate(), 280));
-        pregnancyDetails.setLatest(Constants.BOOLEAN_TRUE);
+        pregnancyDetails.setIsLatest(Constants.BOOLEAN_TRUE);
         pregnancyDetails.setPatientTrackId(patientTracker.getId());
         UserResponseDTO userResponseDTO = TestDataProvider.getUserResponseDTO();
         userResponseDTO.setTenantId(TestConstants.ONE);
