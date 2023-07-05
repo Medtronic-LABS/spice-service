@@ -34,6 +34,7 @@ import com.mdtlabs.coreplatform.common.model.dto.spice.ResponseListDTO;
 import com.mdtlabs.coreplatform.common.model.dto.spice.SearchPatientListDTO;
 import com.mdtlabs.coreplatform.common.model.entity.spice.Patient;
 import com.mdtlabs.coreplatform.common.model.entity.spice.PatientPregnancyDetails;
+import com.mdtlabs.coreplatform.common.model.entity.spice.PatientTracker;
 import com.mdtlabs.coreplatform.spiceservice.message.SuccessResponse;
 import com.mdtlabs.coreplatform.spiceservice.patient.service.PatientService;
 import com.mdtlabs.coreplatform.spiceservice.patienttracker.service.PatientTrackerService;
@@ -236,6 +237,42 @@ class PatientControllerTest {
         assertEquals(HttpStatus.OK, searchSuccessResponse.getStatusCode());
         assertEquals(response, actualResponse);
         assertEquals(response.getTotalCount(), actualResponse.getTotalCount());
+    }
+
+    @Test
+    @DisplayName("GetCountryWisePatient Test")
+    void getCountryWisePatientsWithAdvanceQRSearch() {
+        //given
+        patientRequestDTO.setGlobally(Constants.BOOLEAN_TRUE);
+        patientRequestDTO.setSearchQRValue("Test");
+        PatientTracker patientTracker = TestDataProvider.getPatientTracker();
+        ResponseListDTO responseValue = TestDataProvider.getResponseListDTO();
+        responseValue.setData(List.of(patientTracker));
+        //when
+        when(patientTrackerService
+        .getPatientTrackerByQrCode("Test")).thenReturn(responseValue);
+        //then
+        searchSuccessResponse = patientController.getCountryWisePatientsWithAdvanceSearch(patientRequestDTO);
+        assertEquals(HttpStatus.OK, searchSuccessResponse.getStatusCode());
+        assertNotNull(searchSuccessResponse);
+    }
+
+    @Test
+    @DisplayName("GetCountryWisePatient Test")
+    void getSiteWisePatientsWithAdvanceQRSearch() {
+        //given
+        patientRequestDTO.setGlobally(Constants.BOOLEAN_TRUE);
+        patientRequestDTO.setSearchQRValue("Test");
+        PatientTracker patientTracker = TestDataProvider.getPatientTracker();
+        ResponseListDTO responseValue = TestDataProvider.getResponseListDTO();
+        responseValue.setData(List.of(patientTracker));
+        //when
+        when(patientTrackerService
+        .getPatientTrackerByQrCode("Test")).thenReturn(responseValue);
+        //then
+        searchSuccessResponse = patientController.getPatientsWithAdvanceSearch(patientRequestDTO);
+        assertEquals(HttpStatus.OK, searchSuccessResponse.getStatusCode());
+        assertNotNull(searchSuccessResponse);
     }
 
     @Test

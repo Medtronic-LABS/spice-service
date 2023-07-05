@@ -34,6 +34,7 @@ import com.mdtlabs.coreplatform.common.util.spice.EnrollmentInfo;
 import com.mdtlabs.coreplatform.spiceservice.message.SuccessCode;
 import com.mdtlabs.coreplatform.spiceservice.message.SuccessResponse;
 import com.mdtlabs.coreplatform.spiceservice.patient.service.PatientService;
+import com.mdtlabs.coreplatform.spiceservice.patienttracker.service.PatientTrackerService;
 
 /**
  * This is the conntroller class for the patient entity. It maintains the
@@ -47,6 +48,9 @@ public class PatientController {
     
     @Autowired
     private PatientService patientService;
+
+    @Autowired
+    private PatientTrackerService patientTrackerService;
 
     private ModelMapper mapper = new ModelMapper();
 
@@ -173,6 +177,11 @@ public class PatientController {
         if (Objects.isNull(patientRequestDto.getOperatingUnitId())) {
             patientRequestDto.setGlobally(Constants.BOOLEAN_TRUE);
         }
+        if (Objects.nonNull(patientRequestDto.getSearchQRValue())) {
+            ResponseListDTO response = patientTrackerService
+                    .getPatientTrackerByQrCode(patientRequestDto.getSearchQRValue());
+            return new SuccessResponse(SuccessCode.SEARCH_PATIENTS, response.getData(), response.getTotalCount(), HttpStatus.OK);
+        }
         ResponseListDTO<MyPatientListDTO> response = patientService.patientAdvanceSearch(patientRequestDto);
         return !Objects.isNull(response.getTotalCount())
                 ? new SuccessResponse<>(SuccessCode.SEARCH_PATIENTS, response.getData(), response.getTotalCount(),
@@ -192,6 +201,11 @@ public class PatientController {
         @RequestBody PatientRequestDTO patientRequestDto) {
         Logger.logInfo("In Patient controller, searching patient site wise");
         ResponseListDTO<MyPatientListDTO> response = patientService.patientAdvanceSearch(patientRequestDto);
+        if (Objects.nonNull(patientRequestDto.getSearchQRValue())) {
+            ResponseListDTO responseValue = patientTrackerService
+                    .getPatientTrackerByQrCode(patientRequestDto.getSearchQRValue());
+            return new SuccessResponse(SuccessCode.SEARCH_PATIENTS, responseValue.getData(), responseValue.getTotalCount(), HttpStatus.OK);
+        }
         return !Objects.isNull(response.getTotalCount())
                 ? new SuccessResponse<>(SuccessCode.SEARCH_PATIENTS, response.getData(), response.getTotalCount(),
                         HttpStatus.OK)
