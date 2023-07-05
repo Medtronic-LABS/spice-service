@@ -347,6 +347,7 @@ public class PatientTreatmentPlanServiceImpl implements PatientTreatmentPlanServ
             if (Objects.isNull(existPatientTreatmentPlan)) {
                 throw new DataNotFoundException(1351);
             }
+            existPatientTreatmentPlan.setPatientVisitId(patientTreatmentPlan.getPatientVisitId());
             existPatientTreatmentPlan.setBgCheckFrequency(patientTreatmentPlan.getBgCheckFrequency());
             existPatientTreatmentPlan.setBpCheckFrequency(patientTreatmentPlan.getBpCheckFrequency());
             existPatientTreatmentPlan.setHba1cCheckFrequency(patientTreatmentPlan.getHba1cCheckFrequency());
