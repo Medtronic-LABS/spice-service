@@ -142,7 +142,6 @@ class MedicalReviewControllerTest {
         SuccessResponse successResponse = medicalReviewController.updateViewCount(commonRequestDTO);
         Assertions.assertEquals(HttpStatus.OK, successResponse.getStatusCode());
         Assertions.assertTrue(successResponse.hasBody());
-        System.out.println(successResponse);
     }
 }
 

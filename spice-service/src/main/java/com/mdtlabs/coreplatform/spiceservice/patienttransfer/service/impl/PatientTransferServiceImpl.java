@@ -299,8 +299,10 @@ public class PatientTransferServiceImpl implements PatientTransferService {
             PatientPregnancyDetails patientPregnancyDetails = patientPregnancyDetailsRepository
                     .findByPatientTrackIdAndIsLatestAndIsDeleted(patientTransfer.getPatientTracker().getId(),
                             Boolean.TRUE, Boolean.FALSE);
-            pregnancyData.put(Constants.LASTMENSTRUALPERIODDATE, patientPregnancyDetails.getLastMenstrualPeriodDate());
-            pregnancyData.put(Constants.ESTIMATEDDELIVERYDATE, patientPregnancyDetails.getEstimatedDeliveryDate());
+            pregnancyData.put(Constants.LASTMENSTRUALPERIODDATE,
+                    !Objects.isNull(patientPregnancyDetails) ? patientPregnancyDetails.getLastMenstrualPeriodDate() : null);
+            pregnancyData.put(Constants.ESTIMATEDDELIVERYDATE,
+                    !Objects.isNull(patientPregnancyDetails) ? patientPregnancyDetails.getEstimatedDeliveryDate() : null);
             data.put(Constants.PREGNANCYDETAILS, pregnancyData);
         }
         return data;

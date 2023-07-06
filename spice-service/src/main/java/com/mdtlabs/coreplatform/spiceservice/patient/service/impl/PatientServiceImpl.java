@@ -758,24 +758,19 @@ public class PatientServiceImpl extends GenericServiceImpl<Patient> implements P
             requestData
                 .setTemperature(ConversionUtil.convertTemperature(requestData.getTemperature(), UnitConstants.METRIC));
         }
-        PatientPregnancyDetails existingPregnantDetails = pregnancyDetailsRepository
+        PatientPregnancyDetails pregnancyDetails = pregnancyDetailsRepository
             .findByIdAndIsDeleted(requestData.getPatientPregnancyId(), Constants.BOOLEAN_FALSE);
-        if (Objects.isNull(existingPregnantDetails)) {
+        if (Objects.isNull(pregnancyDetails)) {
             Logger.logError("Pregnancy details not found for this patient.");
             throw new DataNotFoundException(1203);
         }
 
-        PatientPregnancyDetails pregnancyDetails = null;
-        pregnancyDetails = mapper.map(requestData, PatientPregnancyDetails.class);
+        mapper.map(requestData, pregnancyDetails);
         pregnancyDetails.setId(requestData.getPatientPregnancyId());
         pregnancyDetails.setIsLatest(Constants.BOOLEAN_TRUE);
         PatientTracker patientTracker = patientTrackerService.getPatientTrackerById(requestData.getPatientTrackId());
         updatePatientTrackForPregnancyDetails(patientTracker, requestData, pregnancyDetails);
-        pregnancyDetails = pregnancyDetailsRepository.save(pregnancyDetails);
-        pregnancyDetails.setEstimatedDeliveryDate(requestData.getEstimatedDeliveryDate());
-        pregnancyDetails.setLastMenstrualPeriodDate(requestData.getLastMenstrualPeriodDate());
-        pregnancyDetails.setTemperature(requestData.getTemperature());
-        return pregnancyDetails;
+        return pregnancyDetailsRepository.save(pregnancyDetails);
     }
     
 
