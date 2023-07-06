@@ -55,4 +55,14 @@ public interface PatientPsychologyService {
      * @param patientPsychology
      */
     public void removePatientPsychology(PatientPsychology patientPsychology);
+
+    /**
+     * <p>
+     * Get the count of reviewed patient psychology
+     * </p>
+     *
+     * @param patientTrackId
+     * @return int - count
+     */
+    public int getPsychologyReviewedCount(Long patientTrackId);
 }

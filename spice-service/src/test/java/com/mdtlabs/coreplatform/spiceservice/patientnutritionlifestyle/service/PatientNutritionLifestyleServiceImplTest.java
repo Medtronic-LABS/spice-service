@@ -269,58 +269,6 @@ class PatientNutritionLifestyleServiceImplTest {
     }
 
     @Test
-    @DisplayName("UpdatePatientLifestyleViewWithNull Test")
-    void updatePatientLifestyleViewWithNull() {
-        //given
-        CommonRequestDTO requestDTO = new CommonRequestDTO();
-        //when
-        Assertions.assertThrows(DataNotAcceptableException.class,
-                ()->patientNutritionLifestyleService.updatePatientNutritionLifestyleView(requestDTO));
-    }
-
-    @Test
-    @DisplayName("UpdatePatientLifestyleView Test")
-    void updatePatientLifestyleView()  {
-        //given
-        CommonRequestDTO requestDTO = TestDataProvider.getCommonRequestDTO();
-        patientNutritionLifestyle = TestDataProvider.getPatientNutritionLifeStyle();
-        List<PatientNutritionLifestyle> patientNutritionLifestyles = List.of(patientNutritionLifestyle);
-        List<PatientNutritionLifestyle> lifestyles = new ArrayList<>();
-        //when
-        when(lifestyleRepository.getPatientNutritionLifestyles(requestDTO.getPatientTrackId(),
-                requestDTO.getTenantId(), Constants.BOOLEAN_TRUE, null,
-                Constants.BOOLEAN_FALSE)).thenReturn(patientNutritionLifestyles);
-        when(lifestyleRepository.saveAll(lifestyles)).thenReturn(lifestyles);
-        //then
-        boolean actualResult = patientNutritionLifestyleService.updatePatientNutritionLifestyleView(requestDTO);
-        Assertions.assertTrue(actualResult);
-    }
-
-    @Test
-    @DisplayName("UpdatePatientLifestyleViewWithAssessmentDate Test")
-    void updatePatientLifestyleViewWithDate()  {
-        //given
-        CommonRequestDTO requestDTO = TestDataProvider.getCommonRequestDTO();
-        patientNutritionLifestyle = TestDataProvider.getPatientNutritionLifeStyle();
-        patientNutritionLifestyle.setAssessedDate(new Date());
-        patientNutritionLifestyle.setViewed(Constants.BOOLEAN_TRUE);
-        List<PatientNutritionLifestyle> patientNutritionLifestyles = List.of(patientNutritionLifestyle);
-        List<PatientNutritionLifestyle> lifestyles = new ArrayList<>();
-        lifestyles.add(patientNutritionLifestyle);
-        TestDataProvider.init();
-        //when
-        when(lifestyleRepository.getPatientNutritionLifestyles(requestDTO.getPatientTrackId(),
-                requestDTO.getTenantId(), Constants.BOOLEAN_TRUE, null,
-                Constants.BOOLEAN_FALSE)).thenReturn(patientNutritionLifestyles);
-        TestDataProvider.getStaticMock();
-        when(lifestyleRepository.saveAll(lifestyles)).thenReturn(lifestyles);
-        //then
-        boolean actualResult = patientNutritionLifestyleService.updatePatientNutritionLifestyleView(requestDTO);
-        TestDataProvider.cleanUp();
-        Assertions.assertTrue(actualResult);
-    }
-
-    @Test
     @DisplayName("RemovePatientNutritionLifestyleWithInvalidId Test")
     void removePatientNutritionLifestyleWithInvalidId() {
         //given

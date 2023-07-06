@@ -5,6 +5,7 @@ import java.util.List;
 import java.util.Map;
 
 import com.mdtlabs.coreplatform.common.Constants;
+import com.mdtlabs.coreplatform.common.model.dto.spice.CommonRequestDTO;
 import com.mdtlabs.coreplatform.common.response.SuccessMessage;
 import com.mdtlabs.coreplatform.spiceservice.util.TestConstants;
 import org.junit.jupiter.api.Assertions;
@@ -127,6 +128,21 @@ class MedicalReviewControllerTest {
         Assertions.assertEquals(HttpStatus.OK, getInstructionResponse.getStatusCode());
         Assertions.assertEquals(TestConstants.GOT_INSTRUCTIONS, responseBody.getMessage());
         Assertions.assertEquals(responseBody.getEntity(), Map.of(Constants.INSTRUCTIONS, TestDataProvider.getInstructions()));
+    }
+
+    @Test
+    void updateViewCount() {
+        //given
+        CommonRequestDTO commonRequestDTO = TestDataProvider.getCommonRequestDTO();
+
+        //when
+        when(medicalReviewService.updateViewCount(commonRequestDTO)).thenReturn(Constants.BOOLEAN_TRUE);
+
+        //then
+        SuccessResponse successResponse = medicalReviewController.updateViewCount(commonRequestDTO);
+        Assertions.assertEquals(HttpStatus.OK, successResponse.getStatusCode());
+        Assertions.assertTrue(successResponse.hasBody());
+        System.out.println(successResponse);
     }
 }
 

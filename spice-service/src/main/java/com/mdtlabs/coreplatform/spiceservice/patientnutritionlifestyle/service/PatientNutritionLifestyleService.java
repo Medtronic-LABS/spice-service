@@ -51,16 +51,6 @@ public interface PatientNutritionLifestyleService {
 
     /**
      * <p>
-     * Updates the PatientNutritionLifestyle view status.
-     * </p>
-     *
-     * @param request
-     * @return boolean
-     */
-    public boolean updatePatientNutritionLifestyleView(CommonRequestDTO request);
-
-    /**
-     * <p>
      * Remove the PatientNutritionLifestyle.
      * </p>
      * 

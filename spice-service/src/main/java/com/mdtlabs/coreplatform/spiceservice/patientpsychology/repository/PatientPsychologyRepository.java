@@ -30,8 +30,10 @@ public interface PatientPsychologyRepository extends JpaRepository<PatientPsycho
 
 	public static final String GET_PATIENT_PSYCHOLOGY_LIST = "select psychology from PatientPsychology as psychology where psychology.patientTrackId=:patientTrackId AND "
 			+ "(:isPsychologyHistoryRequired is null or psychology.assessedBy is not null) AND (:isPsychologist is null or psychology.assessedBy is null) AND (:isViewed is null or psychology.isViewed=:isViewed) AND psychology.tenantId=:tenantId AND psychology.isDeleted=false order by psychology.updatedBy desc";
-    
-	 /**
+
+	public static final String GET_PSYCHOLOGY_COUNT = "select count(id) from PatientPsychology as psychology where psychology.isDeleted=false and psychology.assessedBy is not null and psychology.isViewed=false and psychology.patientTrackId=:patientTrackId";
+
+	/**
      * <p>
      * This method used to get Patient Psychology using List of ids.
      * </p>
@@ -82,5 +84,15 @@ public interface PatientPsychologyRepository extends JpaRepository<PatientPsycho
 	public List<PatientPsychology> getPatientPsychologyList(@Param("patientTrackId") Long patientTrackId,
 			@Param("tenantId") Long tenantId, @Param("isPsychologyHistoryRequired") Boolean isPsychologyHistoryRequired,
 			@Param("isPsychologist") Boolean isPsychologist, @Param("isViewed") Boolean isViewed);
-    
+
+	/**
+	 * <p>
+	 * This method used to get patient psychology review count.
+	 * </p>
+	 *
+	 * @param patientTrackId
+	 * @return int count
+	 */
+	@Query(value = GET_PSYCHOLOGY_COUNT)
+	public int getPsychologyReviewedCount(@Param("patientTrackId") Long patientTrackId);
 }

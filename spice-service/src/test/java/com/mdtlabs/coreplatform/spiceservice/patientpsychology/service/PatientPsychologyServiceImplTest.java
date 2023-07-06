@@ -343,4 +343,14 @@ class PatientPsychologyServiceImplTest {
         verify(patientPsychologyRepository, atLeastOnce()).save(patientPsychology); 
     }
 
+    @Test
+    void getPsychologyReviewedCount() {
+        //when
+        when(patientPsychologyRepository.getPsychologyReviewedCount(TestConstants.ONE)).thenReturn(Constants.ONE);
+
+        //then
+        int response = patientPsychologyService.getPsychologyReviewedCount(TestConstants.ONE);
+        Assertions.assertEquals(Constants.ONE, response);
+        Assertions.assertNotNull(response);
+    }
 }

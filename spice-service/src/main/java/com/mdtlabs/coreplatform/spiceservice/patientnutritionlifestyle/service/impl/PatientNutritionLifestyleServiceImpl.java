@@ -240,28 +240,6 @@ public class PatientNutritionLifestyleServiceImpl implements PatientNutritionLif
     /**
      * {@inheritDoc}
      */
-	public boolean updatePatientNutritionLifestyleView(CommonRequestDTO request) {
-		if (Objects.isNull(request.getPatientTrackId())) {
-			throw new DataNotAcceptableException(1256);
-		}
-		List<PatientNutritionLifestyle> patientNutritionLifestyleList = patientNutritionLifestyleRepository
-				.getPatientNutritionLifestyles(request.getPatientTrackId(), request.getTenantId(),
-						Constants.BOOLEAN_TRUE, null, Constants.BOOLEAN_FALSE);
-		List<PatientNutritionLifestyle> lifestyleToUpdate = new ArrayList<>();
-		for (PatientNutritionLifestyle patientNutritionLifestyle : patientNutritionLifestyleList) {
-			if (!Objects.isNull(patientNutritionLifestyle.getAssessedDate())) {
-				patientNutritionLifestyle.setViewed(Constants.BOOLEAN_TRUE);
-				patientNutritionLifestyle.setTenantId(UserSelectedTenantContextHolder.get());
-				lifestyleToUpdate.add(patientNutritionLifestyle);
-			}
-		}
-		patientNutritionLifestyleRepository.saveAll(lifestyleToUpdate);
-		return true;
-	}
-
-    /**
-     * {@inheritDoc}
-     */
 	public boolean removePatientNutritionLifestyle(PatientNutritionLifestyle patientNutritionLifestyle) {
 		if (Objects.isNull(patientNutritionLifestyle.getId())) {
 			throw new DataNotFoundException(1453);

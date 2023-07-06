@@ -5,6 +5,7 @@ import com.mdtlabs.coreplatform.common.MessageValidator;
 import com.mdtlabs.coreplatform.common.contexts.UserTenantsContextHolder;
 import com.mdtlabs.coreplatform.common.exception.BadRequestException;
 import com.mdtlabs.coreplatform.common.exception.DataNotAcceptableException;
+import com.mdtlabs.coreplatform.common.model.dto.spice.CommonRequestDTO;
 import com.mdtlabs.coreplatform.common.model.dto.spice.ContinuousMedicalReviewDTO;
 import com.mdtlabs.coreplatform.common.model.dto.spice.InitialMedicalReviewDTO;
 import com.mdtlabs.coreplatform.common.model.dto.spice.MedicalReviewDTO;
@@ -21,7 +22,9 @@ import com.mdtlabs.coreplatform.common.model.entity.spice.PatientDiagnosis;
 import com.mdtlabs.coreplatform.common.model.entity.spice.PatientLabTest;
 import com.mdtlabs.coreplatform.common.model.entity.spice.PatientLifestyle;
 import com.mdtlabs.coreplatform.common.model.entity.spice.PatientMedicalReview;
+import com.mdtlabs.coreplatform.common.model.entity.spice.PatientNutritionLifestyle;
 import com.mdtlabs.coreplatform.common.model.entity.spice.PatientPregnancyDetails;
+import com.mdtlabs.coreplatform.common.model.entity.spice.PatientPsychology;
 import com.mdtlabs.coreplatform.common.model.entity.spice.PatientTracker;
 import com.mdtlabs.coreplatform.common.model.entity.spice.PatientTreatmentPlan;
 import com.mdtlabs.coreplatform.common.model.entity.spice.PatientVisit;
@@ -44,7 +47,10 @@ import com.mdtlabs.coreplatform.spiceservice.metadata.service.PhysicalExaminatio
 import com.mdtlabs.coreplatform.spiceservice.patient.repository.PatientPregnancyDetailsRepository;
 import com.mdtlabs.coreplatform.spiceservice.patient.service.PatientService;
 import com.mdtlabs.coreplatform.spiceservice.patientlabtest.service.PatientLabTestService;
+import com.mdtlabs.coreplatform.spiceservice.patientnutritionlifestyle.repository.PatientNutritionLifestyleRepository;
 import com.mdtlabs.coreplatform.spiceservice.patientnutritionlifestyle.service.PatientNutritionLifestyleService;
+import com.mdtlabs.coreplatform.spiceservice.patientpsychology.repository.PatientPsychologyRepository;
+import com.mdtlabs.coreplatform.spiceservice.patientpsychology.service.PatientPsychologyService;
 import com.mdtlabs.coreplatform.spiceservice.patienttracker.service.PatientTrackerService;
 import com.mdtlabs.coreplatform.spiceservice.patienttreatmentplan.service.PatientTreatmentPlanService;
 import com.mdtlabs.coreplatform.spiceservice.patientvisit.service.PatientVisitService;
@@ -139,6 +145,12 @@ class MedicalReviewServiceImplTest {
     private PatientPregnancyDetailsRepository pregnancyDetailsRepository;
     @Mock
     private MessageValidator messageValidator;
+    @Mock
+    private PatientNutritionLifestyleRepository patientNutritionLifestyleRepository;
+    @Mock
+    private PatientPsychologyRepository patientPsychologyRepository;
+    @Mock
+    private PatientPsychologyService patientPsychologyService;
 
     @Test
     void BadRequestException() {
@@ -369,7 +381,8 @@ class MedicalReviewServiceImplTest {
         //given
         RequestDTO requestDTO = TestDataProvider.getRequestDto();
         Map<String, Integer> response = Map.of("nutritionLifestyleReviewedCount",
-                10 , "nonReviewedTestCount", 10, "prescriptionDaysCompletedCount", 0);
+                10 , "nonReviewedTestCount", 10, "prescriptionDaysCompletedCount", 0,
+                "psychologicalCount", 10);
         Date endDate = new Date(12/12/12);
         Long patientTrackId = 1l;
         int count = 10;
@@ -378,6 +391,7 @@ class MedicalReviewServiceImplTest {
         when(prescriptionService.getPrecriptionCount(endDate, patientTrackId)).thenReturn(count);
         when(patientLabTestService.getLabtestCount(patientTrackId)).thenReturn(count);
         when(nutritionLifestyleService.getNutritionLifestyleReviewedCount(patientTrackId)).thenReturn(count);
+        when(patientPsychologyService.getPsychologyReviewedCount(patientTrackId)).thenReturn(count);
 
         //then
         Map<String, Integer> actualResponse = medicalReviewService.getPrescriptionAndLabtestCount(requestDTO);
@@ -531,5 +545,110 @@ class MedicalReviewServiceImplTest {
         List<String> instructions = medicalReviewService.getInstruction();
         messageValidator.close();
         Assertions.assertEquals(instructions, TestDataProvider.getInstructions());
+    }
+
+    @Test
+    void updateViewCountWithException() {
+        //given
+        CommonRequestDTO requestDTO = new CommonRequestDTO();
+        //when
+        Assertions.assertThrows(DataNotAcceptableException.class,
+                ()->medicalReviewService.updateViewCount(requestDTO));
+    }
+
+    @Test
+    @DisplayName("UpdatePatientLifestyleView Test")
+    void updateViewCountForLifestyle()  {
+        //given
+        CommonRequestDTO requestDTO = TestDataProvider.getCommonRequestDTO();
+        requestDTO.setMenuName(Constants.LIFESTYLE_REVIEW_STATUS);
+        PatientNutritionLifestyle patientNutritionLifestyle = TestDataProvider.getPatientNutritionLifeStyle();
+        List<PatientNutritionLifestyle> patientNutritionLifestyles = List.of(patientNutritionLifestyle);
+        List<PatientNutritionLifestyle> lifestyles = new ArrayList<>();
+
+        //when
+        when(patientNutritionLifestyleRepository.getPatientNutritionLifestyles(requestDTO.getPatientTrackId(),
+                requestDTO.getTenantId(), Constants.BOOLEAN_TRUE, null,
+                Constants.BOOLEAN_FALSE)).thenReturn(patientNutritionLifestyles);
+        when(patientNutritionLifestyleRepository.saveAll(lifestyles)).thenReturn(lifestyles);
+
+        //then
+        boolean actualResult = medicalReviewService.updateViewCount(requestDTO);
+        Assertions.assertTrue(actualResult);
+    }
+
+    @Test
+    @DisplayName("UpdatePatientLifestyleViewWithAssessmentDate Test")
+    void updateViewCountForLifestyleWithDate()  {
+        //given
+        CommonRequestDTO requestDTO = TestDataProvider.getCommonRequestDTO();
+        requestDTO.setMenuName(Constants.LIFESTYLE_REVIEW_STATUS);
+        PatientNutritionLifestyle patientNutritionLifestyle = TestDataProvider.getPatientNutritionLifeStyle();
+        patientNutritionLifestyle.setAssessedDate(new Date());
+        patientNutritionLifestyle.setViewed(Constants.BOOLEAN_TRUE);
+        List<PatientNutritionLifestyle> patientNutritionLifestyles = List.of(patientNutritionLifestyle);
+        List<PatientNutritionLifestyle> lifestyles = new ArrayList<>();
+        lifestyles.add(patientNutritionLifestyle);
+        TestDataProvider.init();
+
+        //when
+        TestDataProvider.getStaticMock();
+        when(patientNutritionLifestyleRepository.getPatientNutritionLifestyles(requestDTO.getPatientTrackId(),
+                requestDTO.getTenantId(), Constants.BOOLEAN_TRUE, null,
+                Constants.BOOLEAN_FALSE)).thenReturn(patientNutritionLifestyles);
+        when(patientNutritionLifestyleRepository.saveAll(lifestyles)).thenReturn(lifestyles);
+
+        //then
+        boolean actualResult = medicalReviewService.updateViewCount(requestDTO);
+        TestDataProvider.cleanUp();
+        Assertions.assertTrue(actualResult);
+    }
+
+    @Test
+    @DisplayName("UpdatePatientLifestyleViewWithAssessmentDate Test")
+    void updateViewCountForPsychology()  {
+        //given
+        CommonRequestDTO requestDTO = TestDataProvider.getCommonRequestDTO();
+        requestDTO.setMenuName(Constants.PSYCHOLOGICAL_REVIEW_STATUS);
+        PatientPsychology patientPsychology = TestDataProvider.getPatientPsychology();
+        List<PatientPsychology> PatientPsychologyList = List.of(patientPsychology);
+        List<PatientPsychology> patientPsychologies = new ArrayList<>();
+
+        //when
+        when(patientPsychologyRepository.getPatientPsychologyList(requestDTO.getPatientTrackId(),
+                requestDTO.getTenantId(), Constants.BOOLEAN_TRUE, null,
+                Constants.BOOLEAN_FALSE)).thenReturn(PatientPsychologyList);
+        when(patientPsychologyRepository.saveAll(patientPsychologies)).thenReturn(patientPsychologies);
+
+        //then
+        boolean actualResult = medicalReviewService.updateViewCount(requestDTO);
+        Assertions.assertTrue(actualResult);
+    }
+
+    @Test
+    @DisplayName("UpdatePatientLifestyleViewWithAssessmentDate Test")
+    void updateViewCountForPsychologyWithDate()  {
+        //given
+        CommonRequestDTO requestDTO = TestDataProvider.getCommonRequestDTO();
+        requestDTO.setMenuName(Constants.PSYCHOLOGICAL_REVIEW_STATUS);
+        PatientPsychology patientPsychology = TestDataProvider.getPatientPsychology();
+        patientPsychology.setAssessedDate(new Date());
+        patientPsychology.setViewed(Constants.BOOLEAN_TRUE);
+        List<PatientPsychology> PatientPsychologyList = List.of(patientPsychology);
+        List<PatientPsychology> patientPsychologies = new ArrayList<>();
+        patientPsychologies.add(patientPsychology);
+        TestDataProvider.init();
+
+        //when
+        TestDataProvider.getStaticMock();
+        when(patientPsychologyRepository.getPatientPsychologyList(requestDTO.getPatientTrackId(),
+                requestDTO.getTenantId(), Constants.BOOLEAN_TRUE, null,
+                Constants.BOOLEAN_FALSE)).thenReturn(PatientPsychologyList);
+        when(patientPsychologyRepository.saveAll(patientPsychologies)).thenReturn(patientPsychologies);
+
+        //then
+        boolean actualResult = medicalReviewService.updateViewCount(requestDTO);
+        TestDataProvider.cleanUp();
+        Assertions.assertTrue(actualResult);
     }
 }

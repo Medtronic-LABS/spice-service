@@ -246,4 +246,10 @@ public class PatientPsychologyServiceImpl implements PatientPsychologyService {
 		patientPsychologyRepository.save(existingPatientPsychology);
 	}
 
+	/**
+	 * {@inheritDoc}
+	 */
+	public int getPsychologyReviewedCount(Long patientTrackId) {
+		return patientPsychologyRepository.getPsychologyReviewedCount(patientTrackId);
+	}
 }

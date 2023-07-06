@@ -3,6 +3,7 @@ package com.mdtlabs.coreplatform.spiceservice.medicalreview.service;
 import java.util.List;
 import java.util.Map;
 
+import com.mdtlabs.coreplatform.common.model.dto.spice.CommonRequestDTO;
 import com.mdtlabs.coreplatform.common.model.dto.spice.MedicalReviewDTO;
 import com.mdtlabs.coreplatform.common.model.dto.spice.MedicalReviewResponseDTO;
 import com.mdtlabs.coreplatform.common.model.dto.spice.RequestDTO;
@@ -53,4 +54,14 @@ public interface MedicalReviewService {
      * @return List<String>
      */
     List<String> getInstruction();
+
+    /**
+     * <p>
+     * Updates the PatientNutritionLifestyle view status.
+     * </p>
+     *
+     * @param request
+     * @return boolean
+     */
+    public boolean updateViewCount(CommonRequestDTO request);
 }

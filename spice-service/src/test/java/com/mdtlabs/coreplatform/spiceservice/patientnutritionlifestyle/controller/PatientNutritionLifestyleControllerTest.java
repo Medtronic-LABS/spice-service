@@ -94,19 +94,6 @@ class PatientNutritionLifestyleControllerTest {
     }
 
     @Test
-    @DisplayName("UpdatePatientNutritionLifestyleView Test")
-    void updatePatientNutritionLifestyleView() {
-        //when
-        when(lifestyleService.updatePatientNutritionLifestyleView(commonRequestDTO)).thenReturn(true);
-        when(lifestyleService.updatePatientNutritionLifestyleView(new CommonRequestDTO())).thenReturn(false);
-        //then
-        successResponse = lifestyleController.updatePatientNutritionLifestyleView(commonRequestDTO);
-        Assertions.assertEquals(HttpStatus.OK, successResponse.getStatusCode());
-        Assertions.assertTrue(lifestyleService.updatePatientNutritionLifestyleView(commonRequestDTO));
-        Assertions.assertFalse(lifestyleService.updatePatientNutritionLifestyleView(new CommonRequestDTO()));
-    }
-
-    @Test
     @DisplayName("DeletePatientNutritionLifestyle Test")
     void deletePatientNutritionLifestyle() {
         //given

@@ -93,23 +93,6 @@ public class PatientNutritionLifestyleController {
 
 	/**
 	 * <p>
-	 * Used to Update Patient Nutrition Lifestyle by its Patient Track id and
-	 * Patient Visit id.
-	 * </p>
-	 * 
-	 * @param request
-	 * @return PatientNutritionLifestyle entity
-	 */
-	@PutMapping("/update-view-status")
-	@TenantValidation
-	public SuccessResponse<PatientNutritionLifestyle> updatePatientNutritionLifestyleView(
-			@RequestBody CommonRequestDTO request) {
-		return new SuccessResponse<>(SuccessCode.PATIENT_NUTRITION_LIFESTYLE_UPDATE_VIEW,
-				patientNutritionLifestyleService.updatePatientNutritionLifestyleView(request), HttpStatus.OK);
-	}
-
-	/**
-	 * <p>
 	 * Used to delete a Patient Nutrition Lifestyle by its id.
 	 * </p>
 	 * 

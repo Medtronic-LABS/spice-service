@@ -9,11 +9,13 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
 import com.mdtlabs.coreplatform.common.annotations.TenantValidation;
+import com.mdtlabs.coreplatform.common.model.dto.spice.CommonRequestDTO;
 import com.mdtlabs.coreplatform.common.model.dto.spice.MedicalReviewDTO;
 import com.mdtlabs.coreplatform.common.model.dto.spice.MedicalReviewResponseDTO;
 import com.mdtlabs.coreplatform.common.model.dto.spice.RequestDTO;
@@ -96,5 +98,21 @@ public class MedicalReviewController {
         Map<String, List<String>>  instrctions = new HashMap<>();
         instrctions.put(Constants.INSTRUCTIONS, medicalReviewService.getInstruction());
         return new SuccessResponse<>(SuccessCode.GET_INSTRUCTION_SUCCESS, instrctions, HttpStatus.OK);
+    }
+
+    /**
+     * <p>
+     * Used to Update Patient Nutrition Lifestyle and Patient Psychology by its Patient Track id and
+     * Patient Visit id.
+     * </p>
+     *
+     * @param request
+     * @return PatientNutritionLifestyle entity
+     */
+    @PutMapping("/update-view-status")
+    @TenantValidation
+    public SuccessResponse<Boolean> updateViewCount(@RequestBody CommonRequestDTO request) {
+        return new SuccessResponse<>(SuccessCode.NOTIFICATION_UPDATE_VIEW,
+                medicalReviewService.updateViewCount(request), HttpStatus.OK);
     }
 }

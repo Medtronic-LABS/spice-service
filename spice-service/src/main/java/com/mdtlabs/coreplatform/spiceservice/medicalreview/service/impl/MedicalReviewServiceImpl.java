@@ -19,18 +19,19 @@ import org.springframework.transaction.annotation.Transactional;
 import com.mdtlabs.coreplatform.common.Constants;
 import com.mdtlabs.coreplatform.common.FieldConstants;
 import com.mdtlabs.coreplatform.common.contexts.UserContextHolder;
+import com.mdtlabs.coreplatform.common.contexts.UserSelectedTenantContextHolder;
 import com.mdtlabs.coreplatform.common.exception.BadRequestException;
 import com.mdtlabs.coreplatform.common.exception.DataNotAcceptableException;
 import com.mdtlabs.coreplatform.common.exception.SpiceValidation;
 import com.mdtlabs.coreplatform.common.logger.Logger;
 import com.mdtlabs.coreplatform.common.model.dto.UserDTO;
+import com.mdtlabs.coreplatform.common.model.dto.spice.CommonRequestDTO;
 import com.mdtlabs.coreplatform.common.model.dto.spice.CurrentMedicationDetailsDTO;
 import com.mdtlabs.coreplatform.common.model.dto.spice.DiagnosisDetailsDTO;
 import com.mdtlabs.coreplatform.common.model.dto.spice.InitialMedicalReviewDTO;
 import com.mdtlabs.coreplatform.common.model.dto.spice.MedicalReviewDTO;
 import com.mdtlabs.coreplatform.common.model.dto.spice.MedicalReviewResponseDTO;
 import com.mdtlabs.coreplatform.common.model.dto.spice.PatientMedicalReviewDTO;
-import com.mdtlabs.coreplatform.common.model.dto.spice.PregnancyDetailsDTO;
 import com.mdtlabs.coreplatform.common.model.dto.spice.PrescriptionResponseDTO;
 import com.mdtlabs.coreplatform.common.model.dto.spice.RedRiskDTO;
 import com.mdtlabs.coreplatform.common.model.dto.spice.RequestDTO;
@@ -42,7 +43,9 @@ import com.mdtlabs.coreplatform.common.model.entity.spice.PatientCurrentMedicati
 import com.mdtlabs.coreplatform.common.model.entity.spice.PatientDiagnosis;
 import com.mdtlabs.coreplatform.common.model.entity.spice.PatientLifestyle;
 import com.mdtlabs.coreplatform.common.model.entity.spice.PatientMedicalReview;
+import com.mdtlabs.coreplatform.common.model.entity.spice.PatientNutritionLifestyle;
 import com.mdtlabs.coreplatform.common.model.entity.spice.PatientPregnancyDetails;
+import com.mdtlabs.coreplatform.common.model.entity.spice.PatientPsychology;
 import com.mdtlabs.coreplatform.common.model.entity.spice.PatientTracker;
 import com.mdtlabs.coreplatform.common.model.entity.spice.PatientTreatmentPlan;
 import com.mdtlabs.coreplatform.common.model.entity.spice.PatientVisit;
@@ -65,7 +68,10 @@ import com.mdtlabs.coreplatform.spiceservice.metadata.service.CultureService;
 import com.mdtlabs.coreplatform.spiceservice.metadata.service.PhysicalExaminationService;
 import com.mdtlabs.coreplatform.spiceservice.patient.service.PatientService;
 import com.mdtlabs.coreplatform.spiceservice.patientlabtest.service.PatientLabTestService;
+import com.mdtlabs.coreplatform.spiceservice.patientnutritionlifestyle.repository.PatientNutritionLifestyleRepository;
 import com.mdtlabs.coreplatform.spiceservice.patientnutritionlifestyle.service.PatientNutritionLifestyleService;
+import com.mdtlabs.coreplatform.spiceservice.patientpsychology.repository.PatientPsychologyRepository;
+import com.mdtlabs.coreplatform.spiceservice.patientpsychology.service.PatientPsychologyService;
 import com.mdtlabs.coreplatform.spiceservice.patienttracker.service.PatientTrackerService;
 import com.mdtlabs.coreplatform.spiceservice.patienttreatmentplan.service.PatientTreatmentPlanService;
 import com.mdtlabs.coreplatform.spiceservice.patientvisit.service.PatientVisitService;
@@ -90,7 +96,7 @@ public class MedicalReviewServiceImpl implements MedicalReviewService {
 
     @Autowired
     private PatientComplicationRepository patientComplicationRepository;
-    
+
     @Autowired
     private PatientLifestyleRepository patientLifestyleRepository;
 
@@ -113,6 +119,9 @@ public class MedicalReviewServiceImpl implements MedicalReviewService {
     private PatientNutritionLifestyleService nutritionLifestyleService;
 
     @Autowired
+    private PatientPsychologyService patientPsychologyService;
+
+    @Autowired
     private PatientService patientService;
 
     @Autowired
@@ -131,18 +140,24 @@ public class MedicalReviewServiceImpl implements MedicalReviewService {
     private PhysicalExaminationService physicalExaminationService;
 
     private ModelMapper modelMapper = new ModelMapper();
-    
+
     @Autowired
     private RedRiskService redRiskService;
 
     @Autowired
     private PatientPregnancyDetailsRepository pregnancyDetailsRepository;
-    
+
     @Autowired
     private RedRiskNotificationRepository redRiskNotificationRepository;
-    
+
     @Autowired
     private CultureService cultureService;
+
+    @Autowired
+    private PatientNutritionLifestyleRepository patientNutritionLifestyleRepository;
+
+    @Autowired
+    private PatientPsychologyRepository patientPsychologyRepository;
 
     /**
      * {@inheritDoc}
@@ -160,7 +175,7 @@ public class MedicalReviewServiceImpl implements MedicalReviewService {
 
         PatientTracker patientTracker = patientTrackerService
                 .getPatientTrackerById(medicalReviewDto.getPatientTrackId());
-        
+
         if(!Objects.isNull(medicalReviewDto.getNextMedicalReviewDate())) {
         	patientTracker.setNextMedicalReviewDate(medicalReviewDto.getNextMedicalReviewDate());
         }
@@ -189,7 +204,7 @@ public class MedicalReviewServiceImpl implements MedicalReviewService {
             throw new DataNotAcceptableException(6002);
         }
         PatientMedicalReview patientMedicalReview = patientMedicalReviewMapper.setMedicalReviewDto(medicalReviewDto);
-        if (!Objects.isNull(medicalReviewDto.getContinuousMedicalReview().getComplaints())) {   
+        if (!Objects.isNull(medicalReviewDto.getContinuousMedicalReview().getComplaints())) {
             patientMedicalReview.setComplaints(complaintService
                     .getComplaintsByIds(medicalReviewDto.getContinuousMedicalReview().getComplaints()));
         }
@@ -250,7 +265,7 @@ public class MedicalReviewServiceImpl implements MedicalReviewService {
                     diabetesPatientType = patientDiagnosis.getDiabetesPatientType();
                 }
             }
-            
+
             setRiskLevel(patientTracker, comorbiditiesCount, diabetesDiagControlledType,
                     diabetesPatientType, patientDiagnosis);
             savePatient(medicalReview, patientTracker);
@@ -362,7 +377,7 @@ public class MedicalReviewServiceImpl implements MedicalReviewService {
      * <p>
      * Sets comorbidities count by medical review dto.
      * </p>
-     * 
+     *
      * @param medicalReview - medical review dto
      * @param comorbiditiesCount - comorbidities count
      * @return int - count
@@ -558,7 +573,7 @@ public class MedicalReviewServiceImpl implements MedicalReviewService {
 
             existingPatientVisits.stream().forEach(patientVisit -> patientVisits
                 .add(Map.of(Constants.ID, patientVisit.getId(), Constants.VISIT_DATE, patientVisit.getVisitDate())));
-            if(!existingPatientVisits.isEmpty()) {                
+            if(!existingPatientVisits.isEmpty()) {
                 latestPatientVisit = existingPatientVisits.get(existingPatientVisits.size() - Constants.ONE);
                 medicalReviewListDto.setPatientVisitId(latestPatientVisit.getId());
             }
@@ -688,9 +703,10 @@ public class MedicalReviewServiceImpl implements MedicalReviewService {
         int nonReviewedTestCount = patientLabTestService.getLabtestCount(request.getPatientTrackId());
         int nutritionLifestyleReviewedCount = nutritionLifestyleService
                 .getNutritionLifestyleReviewedCount(request.getPatientTrackId());
+        int psychologyReviewedCount = patientPsychologyService.getPsychologyReviewedCount(request.getPatientTrackId());
         return Map.of(Constants.COUNT_PRESCRIPTION_DAYS_COMPLETED, prescriptionDaysCompletedCount,
                 Constants.COUNT_NON_REVIED_TEST, nonReviewedTestCount, Constants.COUNT_NUTRITION_LIFESTYLE_REVIED,
-                nutritionLifestyleReviewedCount);
+                nutritionLifestyleReviewedCount, Constants.COUNT_PSYCHOLOGY_REVIEWED, psychologyReviewedCount);
     }
 
     /**
@@ -725,7 +741,7 @@ public class MedicalReviewServiceImpl implements MedicalReviewService {
         }
         medicalReviewResponse.setReviewedAt(patientVisit.getCreatedAt());
         UserDTO userDTO = UserContextHolder.getUserDto();
-        
+
         if (!Objects.isNull(userDTO)) {
             medicalReviewResponse.setReviewerDetails(
                     new ReviewerDetailsDTO(userDTO.getFirstName(), userDTO.getLastName(), userDTO.getUsername()));
@@ -749,8 +765,8 @@ public class MedicalReviewServiceImpl implements MedicalReviewService {
         } else if (patientTracker.isRedRiskPatient()) {
             List<RedRiskNotification> redRiskNotification = redRiskNotificationRepository
                 .findByPatientTrackIdAndIsDeletedFalseAndStatusIgnoreCase(patientTracker.getId(), Constants.NEW);
-            
-            if (!Objects.isNull(redRiskNotification)) {                
+
+            if (!Objects.isNull(redRiskNotification)) {
                 redRiskNotification.stream().forEach(redRisk -> redRisk.setStatus(Constants.MEDICAL_REVIEW_COMPLETED));
                 redRiskNotificationRepository.saveAll(redRiskNotification);
             }
@@ -772,5 +788,43 @@ public class MedicalReviewServiceImpl implements MedicalReviewService {
      */
     public List<String> getInstruction() {
         return MessageValidator.getInstance().getMessage(Constants.INSTRUCTIONS);
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    public boolean updateViewCount(CommonRequestDTO request) {
+        if (Objects.isNull(request.getPatientTrackId()) || Objects.isNull(request.getMenuName())) {
+            throw new DataNotAcceptableException(1154);
+        }
+        if (Constants.LIFESTYLE_REVIEW_STATUS.equals(request.getMenuName())) {
+            List<PatientNutritionLifestyle> patientNutritionLifestyleList = patientNutritionLifestyleRepository
+                    .getPatientNutritionLifestyles(request.getPatientTrackId(), request.getTenantId(),
+                            Constants.BOOLEAN_TRUE, null, Constants.BOOLEAN_FALSE);
+            List<PatientNutritionLifestyle> lifestyleToUpdate = new ArrayList<>();
+            for (PatientNutritionLifestyle patientNutritionLifestyle : patientNutritionLifestyleList) {
+                if (!Objects.isNull(patientNutritionLifestyle.getAssessedDate())) {
+                    patientNutritionLifestyle.setViewed(Constants.BOOLEAN_TRUE);
+                    patientNutritionLifestyle.setTenantId(UserSelectedTenantContextHolder.get());
+                    lifestyleToUpdate.add(patientNutritionLifestyle);
+                }
+            }
+            patientNutritionLifestyleRepository.saveAll(lifestyleToUpdate);
+        } else if (Constants.PSYCHOLOGICAL_REVIEW_STATUS.equals(request.getMenuName())) {
+            List<PatientPsychology> patientPsychologyList = patientPsychologyRepository.getPatientPsychologyList(
+                    request.getPatientTrackId(), request.getTenantId(),
+                    Constants.BOOLEAN_TRUE, null, Constants.BOOLEAN_FALSE
+            );
+            List<PatientPsychology> psychologyToUpdate = new ArrayList<>();
+            for (PatientPsychology patientPsychology : patientPsychologyList) {
+                if (!Objects.isNull(patientPsychology.getAssessedDate())) {
+                    patientPsychology.setViewed(Constants.BOOLEAN_TRUE);
+                    patientPsychology.setTenantId(UserSelectedTenantContextHolder.get());
+                    psychologyToUpdate.add(patientPsychology);
+                }
+            }
+            patientPsychologyRepository.saveAll(psychologyToUpdate);
+        }
+        return true;
     }
 }
