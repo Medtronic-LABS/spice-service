@@ -427,6 +427,7 @@ public class PatientTransferServiceImpl implements PatientTransferService {
             patientTrackerRepository.save(patientTracker);
         });
         patientRepository.findById(patientTransfer.getPatientTracker().getPatientId()).ifPresent(patient -> {
+            patient.setVirtualId(virtualId);
             patient.setTenantId(tenantId);
             patient.setSiteId(patientTransfer.getTransferSite().getId());
             patientRepository.save(patient);
