@@ -7,6 +7,7 @@ import java.util.Map;
 import java.util.Objects;
 import java.util.Set;
 
+import com.mdtlabs.coreplatform.spiceservice.metadata.service.RiskAlgorithmService;
 import org.apache.commons.lang3.StringUtils;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
@@ -30,6 +31,9 @@ public class RiskAlgorithm {
 
     @Autowired
     private SymptomService symptomService;
+
+    @Autowired
+    private RiskAlgorithmService riskAlgorithmService;
 
     /**
      * This method is used to get risk level in assessment.
@@ -427,5 +431,111 @@ public class RiskAlgorithm {
             riskLevel = Constants.LOW;
         }
         return riskLevel;
+    }
+
+    /**
+     * <p>
+     * Calculate CVD risk level and risk score
+     * </p>
+     *
+     * @param countryId       - country ID
+     * @param age             - age
+     * @param gender          - gender
+     * @param bmiValue        - bmi value
+     * @param averageSystolic - average systolic value
+     * @param isRegularSmoker - regular smoker
+     * @return Map<String, Object> - risk details
+     */
+    public Map<String, Object> getCVDRiskDetails(long countryId, int age, String gender, double bmiValue, int averageSystolic, boolean isRegularSmoker) {
+        Map<String, Object> cvdRiskDetails = new HashMap<>();
+        cvdRiskDetails.put(Constants.CVD_RISK_LEVEL, null);
+        cvdRiskDetails.put(Constants.CVD_RISK_SCORE, null);
+        com.mdtlabs.coreplatform.common.model.entity.spice.RiskAlgorithm riskAlgorithmData = riskAlgorithmService.getRiskAlogorithms(countryId);
+        List<Map<String, Object>> riskAlgorithm = (List<Map<String, Object>>) riskAlgorithmData.getCvdRiskAlgorithm().get(Constants.NON_LAB);
+        List<Map<String, Object>> filteredRiskAlgorithm = riskAlgorithm.stream().filter(riskDetails -> ((String) riskDetails.get(Constants.GENDER)).equalsIgnoreCase(gender)
+                && this.checkAgeLimit(age, (String) riskDetails.get(Constants.AGE)) && (boolean) riskDetails.get(Constants.IS_SMOKER) == isRegularSmoker).toList();
+        if (!filteredRiskAlgorithm.isEmpty()) {
+            List<Map<String, Object>> riskFactors = (List<Map<String, Object>>) filteredRiskAlgorithm.get(0).get(Constants.RISK_FACTORS);
+            List<Map<String, Object>> filteredRiskFactors = riskFactors.stream().filter(riskFactor -> this.checkBMIRange((String) riskFactor.get(Constants.BMI), bmiValue)
+                    && this.checkSystolicRange((String) riskFactor.get(Constants.SBP), averageSystolic)).toList();
+            if (!filteredRiskFactors.isEmpty()) {
+                Map<String, Object> riskFactor = filteredRiskFactors.get(0);
+                cvdRiskDetails.put(Constants.CVD_RISK_LEVEL, riskFactor.get(Constants.RISK_LEVEL));
+                cvdRiskDetails.put(Constants.CVD_RISK_SCORE, riskFactor.get(Constants.RISK_SCORE));
+            }
+        }
+        return cvdRiskDetails;
+    }
+
+    /**
+     * <p>
+     * Check BMI range
+     * </p>
+     *
+     * @param bmiRange - bmi range
+     * @param bmiValue - bmi value
+     * @return boolean
+     */
+    private boolean checkBMIRange(String bmiRange, Double bmiValue) {
+        if (bmiRange.contains(Constants.GREATER_THAN_OR_EQUAL_TO)) {
+            return bmiValue >= Double.parseDouble(bmiRange.split(Constants.GREATER_THAN_OR_EQUAL_TO)[1]);
+        } else if (bmiRange.contains(Constants.LESSER_THAN_OR_EQUAL_TO)) {
+            return bmiValue <= Double.parseDouble(bmiRange.split(Constants.LESSER_THAN_OR_EQUAL_TO)[1]);
+        } else if (bmiRange.contains(Constants.LESSER_THAN)) {
+            return bmiValue < Double.parseDouble(bmiRange.split(Constants.LESSER_THAN)[1]);
+        } else if (bmiRange.contains(Constants.HYPHEN)) {
+            String[] splitRange = bmiRange.split(Constants.HYPHEN);
+            Double minValue = Double.parseDouble(splitRange[0]);
+            Double maxValue = Double.parseDouble(splitRange[1]);
+            return bmiValue >= minValue && bmiValue <= maxValue;
+        } else if (bmiRange.contains(Constants.GREATER_THAN)) {
+            return bmiValue > Double.parseDouble(bmiRange.split(Constants.GREATER_THAN)[1]);
+        } else {
+            return false;
+        }
+    }
+
+    /**
+     * <p>
+     * Check systolic range
+     * </p>
+     *
+     * @param systolicRange - systolic range
+     * @param systolicValue - systolic value
+     * @return boolean
+     */
+    private boolean checkSystolicRange(String systolicRange, Integer systolicValue) {
+        if (systolicRange.contains(Constants.GREATER_THAN_OR_EQUAL_TO)) {
+            return systolicValue >= Integer.parseInt(systolicRange.split(Constants.GREATER_THAN_OR_EQUAL_TO)[1]);
+        } else if (systolicRange.contains(Constants.LESSER_THAN_OR_EQUAL_TO)) {
+            return systolicValue <= Integer.parseInt(systolicRange.split(Constants.LESSER_THAN_OR_EQUAL_TO)[1]);
+        } else if (systolicRange.contains(Constants.LESSER_THAN)) {
+            return systolicValue < Integer.parseInt(systolicRange.split(Constants.LESSER_THAN)[1]);
+        } else if (systolicRange.contains(Constants.HYPHEN)) {
+            String[] splitRange = systolicRange.split(Constants.HYPHEN);
+            Integer minValue = Integer.parseInt(splitRange[0]);
+            Integer maxValue = Integer.parseInt(splitRange[1]);
+            return systolicValue >= minValue && systolicValue <= maxValue;
+        } else if (systolicRange.contains(Constants.GREATER_THAN)) {
+            return systolicValue > Integer.parseInt(systolicRange.split(Constants.GREATER_THAN)[1]);
+        } else {
+            return false;
+        }
+    }
+
+    /**
+     * <p>
+     * Check age limit
+     * </p>
+     *
+     * @param age   - age
+     * @param limit - age limit
+     * @return boolean
+     */
+    private boolean checkAgeLimit(Integer age, String limit) {
+        String[] splitAge = limit.split(Constants.HYPHEN);
+        Integer minValue = Integer.parseInt(splitAge[0]);
+        Integer maxValue = Integer.parseInt(splitAge[1]);
+        return age >= minValue && age <= maxValue;
     }
 }

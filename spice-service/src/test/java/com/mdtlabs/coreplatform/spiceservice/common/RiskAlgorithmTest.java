@@ -5,11 +5,14 @@ import com.mdtlabs.coreplatform.common.model.dto.spice.RedRiskDTO;
 import com.mdtlabs.coreplatform.common.model.dto.spice.RiskAlgorithmDTO;
 import com.mdtlabs.coreplatform.common.model.entity.spice.PatientTracker;
 import com.mdtlabs.coreplatform.common.model.entity.spice.Symptom;
+import com.mdtlabs.coreplatform.spiceservice.metadata.service.RiskAlgorithmService;
 import com.mdtlabs.coreplatform.spiceservice.symptom.service.SymptomService;
 import com.mdtlabs.coreplatform.spiceservice.util.TestDataProvider;
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.CsvSource;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
@@ -34,6 +37,9 @@ class RiskAlgorithmTest {
 
     @InjectMocks
     private RiskAlgorithm riskAlgorithm;
+
+    @Mock
+    private RiskAlgorithmService riskAlgorithmService;
 
     @Mock
     private SymptomService symptomService;
@@ -434,5 +440,20 @@ class RiskAlgorithmTest {
         //then
         int riskFactorCount = riskAlgorithm.getRiskFactorsCount(patientTracker);
         Assertions.assertEquals(0, riskFactorCount);
+    }
+
+    @ParameterizedTest
+    @CsvSource({"Male,true,20,12,110,Low Risk,24", "Male,true,31,18,130,Medium high risk,25", "Male,true,41,22,145,High risk,26",
+            "Male,true,61,31,175,Higher moderate risk,27", "Male,true,51,27,163,Moderate risk,28", "Male,true,51,20,140,null,0",
+            "Male,true,120,12.5,110,null,0", "Male,true,20,12,130,Medium high risk,25", "Male,true,31,20,145,High risk,26",
+            "Male,true,61,23,170,null,0", "Male,true,51,27,150,null,0", "Male,true,51,20,140,null,0", "Male,true,51,26,161,null,0",
+            "Female,true,20,12,110,null,0", "Male,false,20,12,110,null,0", "Male,true,170,12,110,null,0", "Male,true,61,31,169,Moderate risk,28"})
+    void verifyCvdRiskDetails(String gender, boolean isRegularSmoker, int age, double bmiValue,
+                           int averageSystolic, String expectedRiskLevel, int expectedRiskScore) {
+        com.mdtlabs.coreplatform.common.model.entity.spice.RiskAlgorithm riskAlgorithmData = TestDataProvider.getRiskAlgorithmData();
+        when(riskAlgorithmService.getRiskAlogorithms(riskAlgorithmData.getCountryId())).thenReturn(riskAlgorithmData);
+        Map<String, Object> cvdRiskDetails = riskAlgorithm.getCVDRiskDetails(riskAlgorithmData.getCountryId(), age, gender, bmiValue, averageSystolic, isRegularSmoker);
+        Assertions.assertEquals(cvdRiskDetails.get(Constants.CVDRISKLEVEL), expectedRiskLevel.equals("null") ? null : expectedRiskLevel);
+        Assertions.assertEquals(cvdRiskDetails.get(Constants.CVDRISKSCORE), expectedRiskScore == 0 ? null : expectedRiskScore);
     }
 }

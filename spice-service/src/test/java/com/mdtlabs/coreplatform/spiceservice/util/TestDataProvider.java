@@ -176,6 +176,7 @@ import java.text.SimpleDateFormat;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Date;
+import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
@@ -1838,5 +1839,37 @@ public class TestDataProvider {
         instructions.add("1. Bleeding at any time in the pregnancy before labour");
         instructions.add("2. Young (<18 years) and older (>35 years) mothers in their first pregnancy");
         return instructions;
+    }
+
+    public static com.mdtlabs.coreplatform.common.model.entity.spice.RiskAlgorithm getRiskAlgorithmData(){
+        com.mdtlabs.coreplatform.common.model.entity.spice.RiskAlgorithm riskAlgorithm = new com.mdtlabs.coreplatform.common.model.entity.spice.RiskAlgorithm();
+        riskAlgorithm.setCountryId(1l);
+        riskAlgorithm.setCvdRiskAlgorithm(TestDataProvider.getCvdRiskAlgorithm());
+        riskAlgorithm.setId(1l);
+        riskAlgorithm.setTenantId(1l);
+        return riskAlgorithm;
+    }
+
+    public static Map<String, Object> getCvdRiskAlgorithm(){
+        Map<String,Object> cvdRiskAlgorithm = new HashMap<>();
+        List<Map<String,Object>> nonLab = new ArrayList<>();
+        nonLab.add(Map.of(Constants.AGE, "20-30", Constants.GENDER, "Male",Constants.IS_SMOKER, true,Constants.RISK_FACTORS, TestDataProvider.getRiskFactors() ));
+        nonLab.add(Map.of(Constants.AGE, "30-40", Constants.GENDER, "Male",Constants.IS_SMOKER, true,Constants.RISK_FACTORS, TestDataProvider.getRiskFactors() ));
+        nonLab.add(Map.of(Constants.AGE, "40-50", Constants.GENDER, "Male",Constants.IS_SMOKER, true,Constants.RISK_FACTORS, TestDataProvider.getRiskFactors() ));
+        nonLab.add(Map.of(Constants.AGE, "50-60", Constants.GENDER, "Male",Constants.IS_SMOKER, true,Constants.RISK_FACTORS, TestDataProvider.getRiskFactors() ));
+        nonLab.add(Map.of(Constants.AGE, "60-70", Constants.GENDER, "Male",Constants.IS_SMOKER, true,Constants.RISK_FACTORS, TestDataProvider.getRiskFactors() ));
+        cvdRiskAlgorithm.put(Constants.NON_LAB, nonLab);
+        return cvdRiskAlgorithm;
+    }
+    public static List<Map<String, Object>> getRiskFactors(){
+        List<Map<String, Object>> riskFactors = new ArrayList<>();
+        riskFactors.add(Map.of(Constants.BMI, "<=15", Constants.SBP, "<=120", Constants.RISK_LEVEL, "Low Risk",Constants.RISK_SCORE, 24));
+        riskFactors.add(Map.of(Constants.BMI, "<21", Constants.SBP, "<140", Constants.RISK_LEVEL, "Medium high risk",Constants.RISK_SCORE, 25));
+        riskFactors.add(Map.of(Constants.BMI, "20-25", Constants.SBP, "141-160", Constants.RISK_LEVEL, "High risk",Constants.RISK_SCORE, 26));
+        riskFactors.add(Map.of(Constants.BMI, ">30", Constants.SBP, ">170", Constants.RISK_LEVEL, "Higher moderate risk",Constants.RISK_SCORE, 27));
+        riskFactors.add(Map.of(Constants.BMI, ">=27", Constants.SBP, ">=162", Constants.RISK_LEVEL, "Moderate risk",Constants.RISK_SCORE, 28));
+        riskFactors.add(Map.of(Constants.BMI, "=20", Constants.SBP, "140", Constants.RISK_LEVEL, "No Risk",Constants.RISK_SCORE, 29));
+        riskFactors.add(Map.of(Constants.BMI, "25-26", Constants.SBP, "170", Constants.RISK_LEVEL, "Higher moderate risk",Constants.RISK_SCORE, 27));
+        return riskFactors;
     }
 }
