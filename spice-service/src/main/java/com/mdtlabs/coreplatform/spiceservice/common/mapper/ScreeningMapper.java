@@ -52,6 +52,7 @@ public class ScreeningMapper {
         screeningLog.setSubCountyId(site.getSubCountyId());
         screeningLog.setTenantId(site.getTenantId());
         screeningLog.setIsBeforeDiabetesDiagnosis(screeningLogDto.getGlucoseLog().getIsBeforeDiabetesDiagnosis());
+        screeningLog.setAppVersion(screeningLogDto.getAppVersion());
         return screeningLog;
     }
     
