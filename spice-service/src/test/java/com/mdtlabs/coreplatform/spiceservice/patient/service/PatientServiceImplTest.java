@@ -1420,4 +1420,17 @@ class PatientServiceImplTest {
         TestDataProvider.cleanUp();
         Assertions.assertEquals(patient, actualPatient);
     }
+
+    @Test
+    void getConfirmDiagnosisValuesWithConditions () {
+        //given
+        PatientTracker patientTracker = TestDataProvider.getPatientTracker();
+        DiagnosisDTO diagnosisDTO = new DiagnosisDTO();
+        diagnosisDTO.setMentalHealthDiagnosis(List.of(Constants.NONE));
+        diagnosisDTO.setSubstanceDisorderDiagnosis((List.of(Constants.NONE)));
+
+        //then
+        List<String> response = patientService.getConfirmDiagnosisValues(patientTracker , diagnosisDTO);
+        Assertions.assertNotNull(response);
+    }
 }

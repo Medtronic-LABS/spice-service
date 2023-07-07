@@ -839,11 +839,11 @@ public class PatientServiceImpl extends GenericServiceImpl<Patient> implements P
             diagnosisList.add(diagnosisDto.getHtnDiagnosis());
             overallDiagnosis.addAll(Constants.HTM_CONFIRM_DIAGNOSIS);
         }
-        if (!Objects.isNull(diagnosisDto.getMentalHealthDiagnosis())) {
+        if (!Objects.isNull(diagnosisDto.getMentalHealthDiagnosis()) && !diagnosisDto.getMentalHealthDiagnosis().contains(Constants.NONE)) {
             diagnosisList.addAll(diagnosisDto.getMentalHealthDiagnosis());
             overallDiagnosis.addAll(Constants.MENTAL_HEALTH_DIAGNOSIS);
         }
-        if (!Objects.isNull(diagnosisDto.getSubstanceDisorderDiagnosis())) {
+        if (!Objects.isNull(diagnosisDto.getSubstanceDisorderDiagnosis())&& !diagnosisDto.getSubstanceDisorderDiagnosis().contains(Constants.NONE)) {
             diagnosisList.addAll(diagnosisDto.getSubstanceDisorderDiagnosis());
             overallDiagnosis.addAll(Constants.SUBSTANCE_DISORDER_DIAGNOSIS);
         }
