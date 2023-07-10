@@ -44,6 +44,7 @@ import com.mdtlabs.coreplatform.common.model.entity.spice.PatientMedicalComplian
 import com.mdtlabs.coreplatform.common.model.entity.spice.PatientMedicalReview;
 import com.mdtlabs.coreplatform.common.model.entity.spice.PatientNutritionLifestyle;
 import com.mdtlabs.coreplatform.common.model.entity.spice.PatientPregnancyDetails;
+import com.mdtlabs.coreplatform.common.model.entity.spice.PatientPsychology;
 import com.mdtlabs.coreplatform.common.model.entity.spice.PatientSymptom;
 import com.mdtlabs.coreplatform.common.model.entity.spice.PatientTracker;
 import com.mdtlabs.coreplatform.common.model.entity.spice.PatientTransfer;
@@ -73,6 +74,7 @@ import com.mdtlabs.coreplatform.spiceservice.patientlabtest.repository.PatientLa
 import com.mdtlabs.coreplatform.spiceservice.patientlabtest.repository.PatientLabTestResultRepository;
 import com.mdtlabs.coreplatform.spiceservice.patientmedicalcompliance.repository.PatientMedicalComplianceRepository;
 import com.mdtlabs.coreplatform.spiceservice.patientnutritionlifestyle.repository.PatientNutritionLifestyleRepository;
+import com.mdtlabs.coreplatform.spiceservice.patientpsychology.repository.PatientPsychologyRepository;
 import com.mdtlabs.coreplatform.spiceservice.patientsymptom.repository.PatientSymptomRepository;
 import com.mdtlabs.coreplatform.spiceservice.patienttracker.repository.PatientTrackerRepository;
 import com.mdtlabs.coreplatform.spiceservice.patienttransfer.repository.PatientTransferRepository;
@@ -162,6 +164,9 @@ public class PatientTransferServiceImpl implements PatientTransferService {
     
     @Autowired
     private UserApiInterface userApiInterface;
+
+    @Autowired
+    private PatientPsychologyRepository patientPsychologyRepository;
 
     @Autowired
     DataSource dataSource;
@@ -465,6 +470,7 @@ public class PatientTransferServiceImpl implements PatientTransferService {
         this.updatePatientLifestyleRecords(patientTransfer);
         this.updatePatientMedicalReviewRecords(patientTransfer);
         this.updatePatientOtherMedicalRecords(patientTransfer);
+        this.updatePatientPsychologyRecords(patientTransfer);
     }
 
     /**
@@ -563,6 +569,21 @@ public class PatientTransferServiceImpl implements PatientTransferService {
         if (!Objects.isNull(patientNutritionLifestyles)) {
             patientNutritionLifestyles.stream().forEach(patientNutritionLifestyle -> patientNutritionLifestyle.setTenantId(tenantId));
             patientNutritionLifestyleRepository.saveAll(patientNutritionLifestyles);
+        }
+    }
+
+    /**
+     * This method is used to update patient psychology records.
+     *
+     * @param patientTransfer - patient transfer details
+     */
+    private void updatePatientPsychologyRecords(PatientTransfer patientTransfer) {
+        long patientTrackId = patientTransfer.getPatientTracker().getId();
+        Long tenantId = UserSelectedTenantContextHolder.get();
+        List<PatientPsychology> patientPsychologies = patientPsychologyRepository.findByPatientTrackId(patientTrackId);
+        if (!Objects.isNull(patientPsychologies)) {
+            patientPsychologies.stream().forEach(patientPsychology ->  patientPsychology.setTenantId(tenantId));
+            patientPsychologyRepository.saveAll(patientPsychologies);
         }
     }
 

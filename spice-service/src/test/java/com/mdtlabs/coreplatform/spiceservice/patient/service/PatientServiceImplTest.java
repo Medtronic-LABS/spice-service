@@ -25,6 +25,7 @@ import com.mdtlabs.coreplatform.common.model.entity.Site;
 import com.mdtlabs.coreplatform.common.model.entity.spice.Lifestyle;
 import com.mdtlabs.coreplatform.common.model.entity.spice.PatientAssessment;
 import com.mdtlabs.coreplatform.common.model.entity.spice.PatientMedicalReview;
+import com.mdtlabs.coreplatform.common.model.entity.spice.PatientPsychology;
 import com.mdtlabs.coreplatform.common.model.entity.spice.PatientTransfer;
 import com.mdtlabs.coreplatform.common.model.entity.spice.ScreeningLog;
 import com.mdtlabs.coreplatform.common.util.CommonUtil;
@@ -37,6 +38,7 @@ import com.mdtlabs.coreplatform.spiceservice.common.mapper.PatientMapper;
 import com.mdtlabs.coreplatform.spiceservice.glucoselog.service.GlucoseLogService;
 import com.mdtlabs.coreplatform.spiceservice.medicalreview.repository.MedicalReviewRepository;
 import com.mdtlabs.coreplatform.spiceservice.metadata.service.LifestyleService;
+import com.mdtlabs.coreplatform.spiceservice.patientpsychology.repository.PatientPsychologyRepository;
 import com.mdtlabs.coreplatform.spiceservice.patienttransfer.repository.PatientTransferRepository;
 
 import org.junit.jupiter.api.Assertions;
@@ -202,6 +204,9 @@ class PatientServiceImplTest {
     private DataSource dataSource;
     @Mock
     private ModelMapper mapper;
+    @Mock
+    private PatientPsychologyRepository patientPsychologyRepository;
+
 
     @Test
     @DisplayName("GetPatientBasicDetailsWithIdNUll Test")
@@ -395,6 +400,7 @@ class PatientServiceImplTest {
         PatientPregnancyDetails pregnancyDetails = TestDataProvider.getPatientPregnancyDetails();
         List<PatientSymptom> patientSymptoms = List.of(TestDataProvider.getPatientSymptom());
         PatientTreatmentPlan treatmentPlan = TestDataProvider.getPatientTreatmentPlan();
+        List<PatientPsychology> patientPsychologies = List.of(TestDataProvider.getPatientPsychology());
 
         //when
         userSelectedTenantContextHolder.when(UserSelectedTenantContextHolder::get).thenReturn(tenantId);
@@ -482,6 +488,9 @@ class PatientServiceImplTest {
 
         when(mapper.getConfiguration()).thenReturn(new InheritingConfiguration());
         when(patientRepository.save(exisitingPatient)).thenReturn(exisitingPatient);
+
+        when(patientPsychologyRepository.findByPatientTrackId(TestConstants.ONE)).thenReturn(patientPsychologies);
+        when(patientPsychologyRepository.saveAll(patientPsychologies)).thenReturn(patientPsychologies);
 
         //then
         Patient actualPatient = patientService.removePatientDetails(requestDTO);

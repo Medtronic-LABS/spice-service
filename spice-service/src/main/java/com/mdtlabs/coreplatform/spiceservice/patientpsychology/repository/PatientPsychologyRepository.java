@@ -95,4 +95,14 @@ public interface PatientPsychologyRepository extends JpaRepository<PatientPsycho
 	 */
 	@Query(value = GET_PSYCHOLOGY_COUNT)
 	public int getPsychologyReviewedCount(@Param("patientTrackId") Long patientTrackId);
+
+	/**
+	 * <p>
+	 * Get list of Patient Psychology by patientTracker.
+	 * </p>
+	 *
+	 * @param patientTrackId - patient track id
+	 * @return PatientPsychology entity
+	 */
+	public List<PatientPsychology> findByPatientTrackId(long patientTrackId);
 }

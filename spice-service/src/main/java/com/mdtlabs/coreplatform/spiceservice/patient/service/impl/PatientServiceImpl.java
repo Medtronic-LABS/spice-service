@@ -77,6 +77,7 @@ import com.mdtlabs.coreplatform.common.model.entity.spice.PatientMedicalComplian
 import com.mdtlabs.coreplatform.common.model.entity.spice.PatientMedicalReview;
 import com.mdtlabs.coreplatform.common.model.entity.spice.PatientNutritionLifestyle;
 import com.mdtlabs.coreplatform.common.model.entity.spice.PatientPregnancyDetails;
+import com.mdtlabs.coreplatform.common.model.entity.spice.PatientPsychology;
 import com.mdtlabs.coreplatform.common.model.entity.spice.PatientSymptom;
 import com.mdtlabs.coreplatform.common.model.entity.spice.PatientTracker;
 import com.mdtlabs.coreplatform.common.model.entity.spice.PatientTransfer;
@@ -120,6 +121,7 @@ import com.mdtlabs.coreplatform.spiceservice.patientlabtest.repository.PatientLa
 import com.mdtlabs.coreplatform.spiceservice.patientlabtest.repository.PatientLabTestResultRepository;
 import com.mdtlabs.coreplatform.spiceservice.patientmedicalcompliance.repository.PatientMedicalComplianceRepository;
 import com.mdtlabs.coreplatform.spiceservice.patientnutritionlifestyle.repository.PatientNutritionLifestyleRepository;
+import com.mdtlabs.coreplatform.spiceservice.patientpsychology.repository.PatientPsychologyRepository;
 import com.mdtlabs.coreplatform.spiceservice.patientsymptom.repository.PatientSymptomRepository;
 import com.mdtlabs.coreplatform.spiceservice.patienttracker.repository.PatientTrackerRepository;
 import com.mdtlabs.coreplatform.spiceservice.patienttracker.service.PatientTrackerService;
@@ -258,6 +260,9 @@ public class PatientServiceImpl extends GenericServiceImpl<Patient> implements P
     
     @Autowired
     private UserApiInterface userApiInterface;
+
+    @Autowired
+    private PatientPsychologyRepository patientPsychologyRepository;
 
     private ModelMapper mapper = new ModelMapper();
     
@@ -1043,6 +1048,7 @@ public class PatientServiceImpl extends GenericServiceImpl<Patient> implements P
         removePatientPregnancyDetails(trackerId);
         removePatientSymptom(trackerId);
         removePatientTreatmentPlan(trackerId);
+        removePatientPsychology(trackerId);
     }
 
     /**
@@ -1197,6 +1203,24 @@ public class PatientServiceImpl extends GenericServiceImpl<Patient> implements P
                 lifeStyle.setDeleted(true);
             });
             patientNutritionLifestyleRepository.saveAll(patientNutritionLifeStyles);
+        }
+    }
+
+    /**
+     * <p>
+     * To remove psychology details based on tracker id.
+     * </p>
+     *
+     * @param trackerId
+     */
+    private void removePatientPsychology(long trackerId) {
+        List<PatientPsychology> patientPsychologies = patientPsychologyRepository.findByPatientTrackId(trackerId);
+        if (!Objects.isNull(patientPsychologies)) {
+            patientPsychologies.stream().forEach(psychology -> {
+                psychology.setActive(false);
+                psychology.setDeleted(true);
+            });
+            patientPsychologyRepository.saveAll(patientPsychologies);
         }
     }
 

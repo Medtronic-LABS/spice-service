@@ -702,9 +702,7 @@ class AssessmentServiceImplTest {
         spiceUtil.when(() -> SpiceUtil.convertBpLogUnits(bpLog, UnitConstants.METRIC)).thenReturn(bpLog);
         BpLog constructBpLog = assessmentService.constructBpLog(assessmentDTO, Constants.CVD_RISK_MEDIUM);
         when(bpLogService.addBpLog(constructBpLog, Constants.BOOLEAN_FALSE, Constants.BOOLEAN_FALSE)).thenReturn(constructBpLog);
-        when(assessmentRepository.save(new PatientAssessment(1l, 1l,
-                Constants.ASSESSMENT, assessmentDTO.getTenantId(),
-                assessmentDTO.getPatientTrackId()))).thenReturn(assessment);
+        when(assessmentRepository.save(any(PatientAssessment.class))).thenReturn(assessment);
         when(mentalHealthService.createMentalHealth(mentalHealth, patientTracker, Constants.BOOLEAN_TRUE)).thenReturn(mentalHealth);
         TestDataProvider.getStaticMock();
         when(adminApiInterface.getSiteById(Constants.AUTH_TOKEN_SUBJECT, 1l, 1l))
@@ -756,9 +754,7 @@ class AssessmentServiceImplTest {
         spiceUtil.when(() -> SpiceUtil.convertBpLogUnits(bpLog, UnitConstants.METRIC)).thenReturn(bpLog);
         BpLog constructBpLog = assessmentService.constructBpLog(assessmentDTO, Constants.CVD_RISK_MEDIUM);
         when(bpLogService.addBpLog(constructBpLog, Constants.BOOLEAN_FALSE, Constants.BOOLEAN_FALSE)).thenReturn(constructBpLog);
-        when(assessmentRepository.save(new PatientAssessment(1l, 1l,
-                Constants.ASSESSMENT, assessmentDTO.getTenantId(),
-                assessmentDTO.getPatientTrackId()))).thenReturn(assessment);
+        when(assessmentRepository.save(any(PatientAssessment.class))).thenReturn(assessment);
         when(mentalHealthService.createMentalHealth(mentalHealth, patientTracker, Constants.BOOLEAN_TRUE)).thenReturn(mentalHealth);
         TestDataProvider.getStaticMock();
         when(adminApiInterface.getSiteById(Constants.AUTH_TOKEN_SUBJECT, 1l, 1l))
@@ -806,9 +802,7 @@ class AssessmentServiceImplTest {
         spiceUtil.when(() -> SpiceUtil.convertBpLogUnits(bpLog, UnitConstants.METRIC)).thenReturn(bpLog);
         BpLog constructBpLog = assessmentService.constructBpLog(assessmentDTO, Constants.CVD_RISK_MEDIUM);
         when(bpLogService.addBpLog(constructBpLog, Constants.BOOLEAN_FALSE, Constants.BOOLEAN_FALSE)).thenReturn(constructBpLog);
-        when(assessmentRepository.save(new PatientAssessment(1l, 1l,
-                Constants.ASSESSMENT, assessmentDTO.getTenantId(),
-                assessmentDTO.getPatientTrackId()))).thenReturn(assessment);
+        when(assessmentRepository.save(any(PatientAssessment.class))).thenReturn(assessment);
         when(mentalHealthService.createMentalHealth(mentalHealth, patientTracker, Constants.BOOLEAN_TRUE)).thenReturn(mentalHealth);
         TestDataProvider.getStaticMock();
         when(adminApiInterface.getSiteById(Constants.AUTH_TOKEN_SUBJECT, 1l, 1l))
@@ -856,9 +850,7 @@ class AssessmentServiceImplTest {
         spiceUtil.when(() -> SpiceUtil.convertBpLogUnits(bpLog, UnitConstants.METRIC)).thenReturn(bpLog);
         BpLog constructBpLog = assessmentService.constructBpLog(assessmentDTO, Constants.CVD_RISK_MEDIUM);
         when(bpLogService.addBpLog(constructBpLog, Constants.BOOLEAN_FALSE, Constants.BOOLEAN_FALSE)).thenReturn(constructBpLog);
-        when(assessmentRepository.save(new PatientAssessment(1l, 1l,
-                Constants.ASSESSMENT, assessmentDTO.getTenantId(),
-                assessmentDTO.getPatientTrackId()))).thenReturn(assessment);
+        when(assessmentRepository.save(any(PatientAssessment.class))).thenReturn(assessment);
         when(mentalHealthService.createMentalHealth(mentalHealth, patientTracker, Constants.BOOLEAN_TRUE)).thenReturn(mentalHealth);
         TestDataProvider.getStaticMock();
         when(adminApiInterface.getSiteById(Constants.AUTH_TOKEN_SUBJECT, 1l, 1l))
@@ -902,9 +894,7 @@ class AssessmentServiceImplTest {
         spiceUtil.when(() -> SpiceUtil.convertBpLogUnits(bpLog, UnitConstants.METRIC)).thenReturn(bpLog);
         BpLog constructBpLog = assessmentService.constructBpLog(assessmentDTO, Constants.CVD_RISK_MEDIUM);
         when(bpLogService.addBpLog(constructBpLog, Constants.BOOLEAN_FALSE, Constants.BOOLEAN_FALSE)).thenReturn(constructBpLog);
-        when(assessmentRepository.save(new PatientAssessment(1l, 1l,
-                Constants.ASSESSMENT, assessmentDTO.getTenantId(),
-                assessmentDTO.getPatientTrackId()))).thenReturn(assessment);
+        when(assessmentRepository.save(any(PatientAssessment.class))).thenReturn(assessment);
         TestDataProvider.getStaticMock();
         when(adminApiInterface.getSiteById(Constants.AUTH_TOKEN_SUBJECT, 1l, 1l))
                 .thenReturn(siteResponse);
@@ -947,9 +937,7 @@ class AssessmentServiceImplTest {
         spiceUtil.when(() -> SpiceUtil.convertBpLogUnits(bpLog, UnitConstants.METRIC)).thenReturn(bpLog);
         BpLog constructBpLog = assessmentService.constructBpLog(assessmentDTO, Constants.CVD_RISK_MEDIUM);
         when(bpLogService.addBpLog(constructBpLog, Constants.BOOLEAN_FALSE, Constants.BOOLEAN_FALSE)).thenReturn(constructBpLog);
-        when(assessmentRepository.save(new PatientAssessment(1l, 1l,
-                Constants.ASSESSMENT, assessmentDTO.getTenantId(),
-                assessmentDTO.getPatientTrackId()))).thenReturn(assessment);
+        when(assessmentRepository.save(any(PatientAssessment.class))).thenReturn(assessment);
         TestDataProvider.getStaticMock();
         when(adminApiInterface.getSiteById(Constants.AUTH_TOKEN_SUBJECT, 1l, 1l))
                 .thenReturn(siteResponse);

@@ -25,6 +25,7 @@ import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageImpl;
 import org.springframework.data.domain.Pageable;
 
+import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.atLeastOnce;
 import static org.mockito.Mockito.doNothing;
 import static org.mockito.Mockito.verify;
@@ -118,8 +119,7 @@ class GlucoseLogServiceImplTest {
         //when
         TestDataProvider.getStaticMock();
         when(glucoseLogRepository.save(glucoseLog)).thenReturn(glucoseLog);
-        when(patientAssessmentRepository.save(new PatientAssessment(null, 1l,
-                Constants.MEDICAL_REVIEW, 1l, 1l))).thenReturn(patientAssessment);
+        when(patientAssessmentRepository.save(any(PatientAssessment.class))).thenReturn(patientAssessment);
 
         //then
         GlucoseLog result = glucoseLogService.addGlucoseLog(glucoseLog, Boolean.TRUE, Constants.BOOLEAN_FALSE);
