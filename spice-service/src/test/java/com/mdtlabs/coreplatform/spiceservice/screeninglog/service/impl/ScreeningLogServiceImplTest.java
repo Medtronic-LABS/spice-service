@@ -926,4 +926,77 @@ class ScreeningLogServiceImplTest {
         Assertions.assertEquals(TestConstants.ONE, response.getPatientTrackId());
         TestDataProvider.cleanUp();
     }
+
+    @Test
+    @DisplayName("addScreeningLog Test Positive Cases")
+    void addScreeningLogPregnancyTest() {
+        // given
+        PregnancyAncDTO pregnancyAncDTO = new PregnancyAncDTO();
+        pregnancyAncDTO.setIsPregnant(true);
+        ScreeningLogDTO screeningLogDTO = TestDataProvider.getScreeningLogDTO();
+        screeningLogDTO.setSubstanceAbuse(null);
+        screeningLogDTO.setSuicideScreener(null);
+        screeningLogDTO.setPhq4(null);
+        screeningLogDTO.setUnitMeasurement("imperial");
+        ScreeningLog screeningLog = TestDataProvider.getScreeningLog();
+        PatientAssessment patientAssessment = TestDataProvider.getPatientAssessment();
+        screeningLogDTO.getBpLog().setBpLogDetails(TestDataProvider.getBpLogDetails());
+        screeningLogDTO.setPregnancyAnc(pregnancyAncDTO);
+        Site site = TestDataProvider.getSiteObject();
+        ScreeningLog screeningLogWithId = TestDataProvider.getScreeningLog();
+        ScreeningLog screeningLogWithOutId = new ScreeningLog();
+        ScreeningLog newScreeningLog = new ScreeningLog();
+        PatientTracker patientTracker = TestDataProvider.getPatientTracker();
+        patientTracker.setAge(36);
+        screeningLogWithId.setId(1l);
+        screeningLogWithOutId.setIsLatest(true);
+        ResponseEntity<Site> siteDetails = new ResponseEntity<>(site, HttpStatus.OK);
+        UserDTO userDTO = TestDataProvider.getUserDTO();
+        userDTO.setId(1L);
+        PatientPregnancyDetails existingPregnancyDetails = TestDataProvider.getPatientPregnancyDetails();
+        PatientPregnancyDetails pregnancyDetails = TestDataProvider.getPatientPregnancyDetails();
+        pregnancyDetails.setLastMenstrualPeriodDate(new Date());
+        pregnancyDetails.setEstimatedDeliveryDate( DateUtil.addDate(pregnancyDetails.getLastMenstrualPeriodDate(), 280));
+        pregnancyDetails.setIsLatest(Constants.BOOLEAN_TRUE);
+        pregnancyDetails.setPatientTrackId(patientTracker.getId());
+        UserResponseDTO userResponseDTO = TestDataProvider.getUserResponseDTO();
+        userResponseDTO.setTenantId(TestConstants.ONE);
+        ResponseEntity<List<UserResponseDTO>> users = new ResponseEntity<>(List.of(userResponseDTO), HttpStatus.OK);
+        RedRiskNotification redRiskNotification = TestDataProvider.getRedRiskNotification();
+
+        // when
+        TestDataProvider.init();
+        TestDataProvider.getStaticMock();
+        when(modelMapper.getConfiguration()).thenReturn(new InheritingConfiguration());
+        patientTracker.setPatientStatus("Other");
+        patientTracker.setScreeningLogId(1l);
+        when(apiInterface.getSiteById(Constants.AUTH_TOKEN_SUBJECT, 1l, 1L)).thenReturn(siteDetails);
+        when(patientTrackerService.findByNationalIdIgnoreCaseAndCountryIdAndIsDeleted("123qwe456",
+                1l, Constants.BOOLEAN_FALSE)).thenReturn(patientTracker);
+        when(assessmentRepository.save(new PatientAssessment(1l,
+                null, Constants.SCREENING, null, 1l))).thenReturn(patientAssessment);
+        when(screeningMapper.mapScreeningLog(screeningLogDTO, newScreeningLog, site)).thenReturn(screeningLog);
+        when(screeningMapper.mapPatientTracker(patientTracker, screeningLogDTO, site)).thenReturn(patientTracker);
+        when(screeningLogRepository.findById(1l)).thenReturn(Optional.ofNullable(screeningLog));
+        when(patientPregnancyDetailsRepository.findByPatientTrackIdAndIsLatestAndIsDeleted(patientTracker.getId(),
+                Constants.BOOLEAN_TRUE, Constants.BOOLEAN_FALSE)).thenReturn(existingPregnancyDetails);
+        when(screeningLogRepository.save(screeningLogWithOutId)).thenReturn(screeningLogWithId);
+        when(modelMapper.map(screeningLogDTO.getPregnancyAnc(), PatientPregnancyDetails.class)).thenReturn(pregnancyDetails);
+        when(patientPregnancyDetailsRepository.save(pregnancyDetails)).thenReturn(pregnancyDetails);
+        screeningLogDTO.setCustomizedWorkflows(List.of());
+        screeningLogDTO.setGlucoseLog(null);
+        when(userApiInterface.getUsersByRoleName(Constants.AUTH_TOKEN_SUBJECT, 1L, Constants.ROLE_RED_RISK_USER)).thenReturn(users);
+        when(notificationApiInterface.saveOutBoundSms(anyString(), anyLong(), anyList())).thenReturn(Constants.MAIL_SMTP_SSL_TRUST);
+        when(redRiskNotificationRepository.save(any(RedRiskNotification.class))).thenReturn(redRiskNotification);
+
+        // then
+        ScreeningLog response = screeningLogServiceImpl.addScreeningLog(screeningLogDTO);
+        Assertions.assertNotNull(siteDetails.getBody());
+        Assertions.assertNotNull(response);
+        Assertions.assertNotNull(response.getId());
+        Assertions.assertEquals(site.getId(), response.getSiteId());
+        Assertions.assertEquals(site.getCountryId(), response.getCountryId());
+        Assertions.assertEquals(TestConstants.ONE, response.getPatientTrackId());
+        TestDataProvider.cleanUp();
+    }
 }

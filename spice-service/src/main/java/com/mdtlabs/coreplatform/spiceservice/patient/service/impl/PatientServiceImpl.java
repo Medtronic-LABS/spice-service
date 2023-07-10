@@ -628,6 +628,7 @@ public class PatientServiceImpl extends GenericServiceImpl<Patient> implements P
                 patientTrackerDto.setLastMenstrualPeriodDate(patientPregnancyDetails.getLastMenstrualPeriodDate());
                 patientTrackerDto.setEstimatedDeliveryDate(patientPregnancyDetails.getEstimatedDeliveryDate());
                 patientTrackerDto.setIsDangerSymptom(patientPregnancyDetails.getIsDangerSymptom());
+                patientTrackerDto.setIsPregnancyRisk(patientTracker.getIsPregnancyRisk());
             }
         }
         return patientTrackerDto;
@@ -792,6 +793,7 @@ public class PatientServiceImpl extends GenericServiceImpl<Patient> implements P
         if (!Objects.isNull(requestData.getActualDeliveryDate())) {
             pregnancyDetails.setIsLatest(Boolean.FALSE);
             patientTracker.setIsPregnant(Boolean.FALSE);
+            patientTracker.setIsPregnancyRisk(null);
         }
         patientTrackerService.addOrUpdatePatientTracker(patientTracker);
     }

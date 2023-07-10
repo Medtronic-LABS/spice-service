@@ -15,6 +15,7 @@ import com.mdtlabs.coreplatform.common.Constants;
 import com.mdtlabs.coreplatform.common.annotations.TenantValidation;
 import com.mdtlabs.coreplatform.common.model.dto.spice.ConfirmDiagnosisDTO;
 import com.mdtlabs.coreplatform.common.model.dto.spice.PatientTrackerDTO;
+import com.mdtlabs.coreplatform.common.model.dto.spice.RequestDTO;
 import com.mdtlabs.coreplatform.common.model.entity.spice.PatientTracker;
 import com.mdtlabs.coreplatform.spiceservice.message.SuccessCode;
 import com.mdtlabs.coreplatform.spiceservice.message.SuccessResponse;
@@ -98,6 +99,22 @@ public class PatientTrackerController {
         @RequestBody String qrCode) {
         return new SuccessResponse<>(SuccessCode.GET_PATIENT_TRACKER,
                 patientTrackerService.getPatientTrackerByQrCode(qrCode), HttpStatus.OK);
+    }
+    
+    /**
+     * <p>
+     * This method is used to update pregnancy ANC risk status to the patient.
+     * </p>
+     *
+     * @param requestDto - RequestDTO
+     * @return Boolean - boolean
+     */
+    @PatchMapping("/pregnancy-anc-risk/update")
+    @TenantValidation
+    public SuccessResponse<Boolean> updatePregnancyANCRisk(
+        @RequestBody RequestDTO requestDto) {
+        return new SuccessResponse<>(SuccessCode.PREGNANCY_ANC_RISK_UPDATE,
+                patientTrackerService.updatePregnancyANCRisk(requestDto), HttpStatus.OK);
     }
 
 }

@@ -35,6 +35,7 @@ import com.mdtlabs.coreplatform.common.model.dto.spice.MyPatientListDTO;
 import com.mdtlabs.coreplatform.common.model.dto.spice.PatientFilterDTO;
 import com.mdtlabs.coreplatform.common.model.dto.spice.PatientRequestDTO;
 import com.mdtlabs.coreplatform.common.model.dto.spice.PatientSortDTO;
+import com.mdtlabs.coreplatform.common.model.dto.spice.RequestDTO;
 import com.mdtlabs.coreplatform.common.model.dto.spice.ResponseListDTO;
 import com.mdtlabs.coreplatform.common.model.dto.spice.SearchPatientListDTO;
 import com.mdtlabs.coreplatform.common.model.entity.spice.BpLog;
@@ -625,5 +626,19 @@ public class PatientTrackerServiceImpl implements PatientTrackerService {
         patientTracker.setPhq9RiskLevel(null);
         patientTracker.setGad7Score(null);
         patientTracker.setGad7RiskLevel(null);
+    }
+    
+    /**
+     * {@inheritDoc}
+     */
+    public Boolean updatePregnancyANCRisk(RequestDTO requestDto) {
+    	PatientTracker patientTracker = patientTrackerRepository.findById(
+    			requestDto.getPatientTrackId()).orElseThrow(() -> new DataNotFoundException(1252));
+    	if (null != patientTracker.getIsPregnancyRisk()) {
+    		patientTracker.setIsPregnancyRisk(requestDto.getIsPregnancyRisk());
+    		patientTrackerRepository.save(patientTracker);
+    		return Boolean.TRUE;
+    	}
+    	return Boolean.FALSE;
     }
 }

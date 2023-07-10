@@ -11,8 +11,6 @@ import java.util.stream.Collectors;
 import com.mdtlabs.coreplatform.common.model.entity.spice.PatientPregnancyDetails;
 import com.mdtlabs.coreplatform.spiceservice.patient.repository.PatientPregnancyDetailsRepository;
 import org.apache.commons.lang3.StringUtils;
-import org.modelmapper.ModelMapper;
-import org.modelmapper.TypeToken;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -103,8 +101,6 @@ public class AssessmentServiceImpl implements AssessmentService {
     @Autowired
     private GlucoseLogService glucoseLogService;
 
-    private ModelMapper mapper = new ModelMapper();
-
     @Autowired
     private MentalHealthService mentalHealthService;
 
@@ -175,11 +171,15 @@ public class AssessmentServiceImpl implements AssessmentService {
         Long glucoseId = constructGlucoseLog(assessmentDto, response);
         Long assessmentLogId = patientAssessmentRepository.save(new PatientAssessment(bpLog.getId(), glucoseId,
                 Constants.ASSESSMENT, assessmentDto.getTenantId(), assessmentDto.getPatientTrackId(), bpLog.getAssessmentTenantId())).getId();
-        boolean pregnancyRedRisk = setPregnancySymptoms(assessmentDto.getPregnancyAnc(), bpLog.getId(), patientTracker.getId(), assessmentLogId, bpLog.getAssessmentTenantId(), glucoseId);
-        if (pregnancyRedRisk) {
+        Boolean pregnancyRedRisk = setPregnancySymptoms(assessmentDto.getPregnancyAnc(), bpLog.getId(), patientTracker.getId(), assessmentLogId, bpLog.getAssessmentTenantId(), glucoseId);
+        patientTracker.setIsPregnancyRisk(Constants.BOOLEAN_FALSE);
+        if (Boolean.TRUE.equals(pregnancyRedRisk)) {
             riskLevel = Constants.HIGH;
             patientTracker.setRiskLevel(riskLevel);
+            patientTracker.setIsPregnancyRisk(Constants.BOOLEAN_TRUE);
             riskMessage = setRiskMessage(riskLevel, cultureId);
+        } else if (Boolean.FALSE.equals(pregnancyRedRisk) && (patientTracker.getAge() < 18 || patientTracker.getAge() > 35)) {
+        	patientTracker.setIsPregnancyRisk(Constants.BOOLEAN_TRUE);
         }
         if (Constants.HIGH.equals(riskLevel)) {
             addRedRiskNotification(patientTracker, assessmentDto.getBpLog().getId(), glucoseId, assessmentLogId);
@@ -735,12 +735,12 @@ public class AssessmentServiceImpl implements AssessmentService {
      * @param patientTrackerId - patientTracker id
      * @param assessmentLogId  - assessmentLog id
      */
-    public boolean setPregnancySymptoms(PregnancyAncDTO pregnancyAncDTO, Long bpLogId, Long patientTrackerId, Long assessmentLogId, Long assessmentTenantId, Long glucoseLogId) {
-        boolean redRisk = false;
+    public Boolean setPregnancySymptoms(PregnancyAncDTO pregnancyAncDTO, Long bpLogId, Long patientTrackerId, Long assessmentLogId, Long assessmentTenantId) {
+		Boolean redRisk = null;
         if (!Objects.isNull(pregnancyAncDTO) && !Objects.isNull(pregnancyAncDTO.getPregnancySymptoms()) && !pregnancyAncDTO.getPregnancySymptoms().isEmpty()) {
             List<PatientSymptom> pregnancySymptomList = new ArrayList<>();
             List<PregnancySymptomsDTO> pregnancySymptomsList = pregnancyAncDTO.getPregnancySymptoms();
-            PatientPregnancyDetails pregnancyDetails = pregnancyDetailsRepository.findByPatientTrackIdAndIsLatestAndIsDeleted(patientTrackerId, Constants.BOOLEAN_TRUE, Constants.BOOLEAN_FALSE);
+            redRisk = Boolean.FALSE;
             for (PregnancySymptomsDTO symptom : pregnancySymptomsList) {
                 PatientSymptom patientSymptom = new PatientSymptom();
                 patientSymptom.setBpLogId(bpLogId);
@@ -762,6 +762,7 @@ public class AssessmentServiceImpl implements AssessmentService {
                 pregnancyDetails.setIsDangerSymptom(redRisk);
                 pregnancyDetailsRepository.save(pregnancyDetails);
             }
+            redRisk = Boolean.TRUE;
         }
         return redRisk;
     }

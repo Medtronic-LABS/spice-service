@@ -139,6 +139,12 @@ public class PatientMapper {
         patientTracker.setIsScreening(!Objects.isNull(patientTracker.getScreeningLogId()));
         patientTracker.setAccountId(site.getAccountId());
         patientTracker.setOperatingUnitId(site.getOperatingUnit().getId());
+        if (Boolean.TRUE.equals(enrolledPatient.getIsPregnant()) && null != patientTracker.getIsPregnancyRisk()) {
+        	if (Boolean.FALSE.equals(patientTracker.getIsPregnancyRisk()) && 
+        			(enrolledPatient.getAge() < 18 || enrolledPatient.getAge() > 35)) {
+        		patientTracker.setIsPregnancyRisk(Constants.BOOLEAN_TRUE);
+        	}
+        }
         if (!StringUtils.isEmpty(requestData.getVillage())) {
             patientTracker.setVillage(requestData.getVillage());
         }

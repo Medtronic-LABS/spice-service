@@ -6,6 +6,7 @@ import java.util.List;
 import com.mdtlabs.coreplatform.common.model.dto.spice.ConfirmDiagnosisDTO;
 import com.mdtlabs.coreplatform.common.model.dto.spice.MyPatientListDTO;
 import com.mdtlabs.coreplatform.common.model.dto.spice.PatientRequestDTO;
+import com.mdtlabs.coreplatform.common.model.dto.spice.RequestDTO;
 import com.mdtlabs.coreplatform.common.model.dto.spice.ResponseListDTO;
 import com.mdtlabs.coreplatform.common.model.dto.spice.SearchPatientListDTO;
 import com.mdtlabs.coreplatform.common.model.entity.spice.BpLog;
@@ -170,5 +171,15 @@ public interface PatientTrackerService {
      * @param patientTracker - entity
      */
     public void resetMentalHealthDetails(PatientTracker patientTracker);
+
+    /**
+     * <p>
+     * This method is used to update pregnancy ANC risk status to the patient.
+     * </p>
+     *
+     * @param requestDto - RequestDTO
+     * @return Boolean - boolean
+     */
+	public Boolean updatePregnancyANCRisk(RequestDTO requestDto);
 
 }
