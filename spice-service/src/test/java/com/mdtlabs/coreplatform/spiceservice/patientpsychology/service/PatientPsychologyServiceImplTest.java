@@ -351,6 +351,5 @@ class PatientPsychologyServiceImplTest {
         //then
         int response = patientPsychologyService.getPsychologyReviewedCount(TestConstants.ONE);
         Assertions.assertEquals(Constants.ONE, response);
-        Assertions.assertNotNull(response);
     }
 }

@@ -429,14 +429,14 @@ public class MedicalReviewServiceImpl implements MedicalReviewService {
             initialMedicalReview.getDiagnosis().setTenantId(medicalReview.getTenantId());
             PatientDiagnosis existingPatientDiagnosis = patientDiagnosisRepository.findByPatientTrackIdAndIsActiveAndIsDeleted(medicalReview.getPatientTrackId(), Constants.BOOLEAN_TRUE, Constants.BOOLEAN_FALSE);
             if(Objects.isNull(existingPatientDiagnosis)){
-                patientDiagnosisRepository.save(initialMedicalReview.getDiagnosis());
+                existingPatientDiagnosis = patientDiagnosisRepository.save(initialMedicalReview.getDiagnosis());
             } else {
                 modelMapper.getConfiguration().setPropertyCondition(Conditions.isNotNull());
                 modelMapper.map(initialMedicalReview.getDiagnosis(), existingPatientDiagnosis);
-                patientDiagnosisRepository.save(existingPatientDiagnosis);
+                existingPatientDiagnosis = patientDiagnosisRepository.save(existingPatientDiagnosis);
             }
-            patientTracker.setIsHtnDiagnosis(initialMedicalReview.getDiagnosis().getIsHtnDiagnosis());
-            patientTracker.setIsDiabetesDiagnosis(initialMedicalReview.getDiagnosis().getIsDiabetesDiagnosis());
+            patientTracker.setIsHtnDiagnosis(existingPatientDiagnosis.getIsHtnDiagnosis());
+            patientTracker.setIsDiabetesDiagnosis(existingPatientDiagnosis.getIsDiabetesDiagnosis());
         }
 
         if (!Objects.isNull(initialMedicalReview.getLifestyle()) && !initialMedicalReview.getLifestyle().isEmpty()) {

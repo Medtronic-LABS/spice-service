@@ -259,6 +259,7 @@ class MedicalReviewServiceImplTest {
         Set<PatientLifestyle> lifestyles = Set.of(TestDataProvider.getPatientLifestyle());
         List<PatientLifestyle> lifestyleList = List.of(TestDataProvider.getPatientLifestyle());
         PatientVisit patientVisit = TestDataProvider.getPatientVisit();
+        PatientDiagnosis existingDiagnosis = TestDataProvider.getPatientDiagnosis();
 
         //when
         when(patientTrackerService.getPatientTrackerById(medicalReviewDTO.getPatientTrackId()))
@@ -277,7 +278,7 @@ class MedicalReviewServiceImplTest {
         when(patientVisitService.updatePatientVisit(patientVisit)).thenReturn(patientVisit);
         when(treatmentPlanService.getPatientTreatmentPlan(patientTracker.getId())).thenReturn(null);
         when(patientTrackerService.addOrUpdatePatientTracker(patientTracker)).thenReturn(patientTracker);
-
+        when(patientDiagnosisRepository.save(medicalReviewDTO.getInitialMedicalReview().getDiagnosis())).thenReturn(existingDiagnosis);
         //then
         medicalReviewService.addMedicalReview(medicalReviewDTO);
         verify(patientTrackerService, atLeastOnce()).getPatientTrackerById(medicalReviewDTO.getPatientTrackId());
@@ -319,6 +320,7 @@ class MedicalReviewServiceImplTest {
         PatientTreatmentPlan treatmentPlan = TestDataProvider.getPatientTreatmentPlan();
         PhysicalExamination physicalExamination = TestDataProvider.getPhysicalExamination();
         List<RedRiskNotification> redRiskNotification = List.of(TestDataProvider.getRedRiskNotification());
+        PatientDiagnosis existingDiagnosis = TestDataProvider.getPatientDiagnosis();
 
         //when
         when(patientTrackerService.getPatientTrackerById(medicalReviewDTO.getPatientTrackId()))
@@ -347,6 +349,8 @@ class MedicalReviewServiceImplTest {
                 .findByPatientTrackIdAndIsDeletedFalseAndStatusIgnoreCase(patientTracker.getId(), Constants.NEW))
                 .thenReturn(redRiskNotification);
         when(redRiskNotificationRepository.saveAll(redRiskNotification)).thenReturn(redRiskNotification);
+        when(patientDiagnosisRepository.findByPatientTrackIdAndIsActiveAndIsDeleted(medicalReview.getPatientTrackId(), Constants.BOOLEAN_TRUE, Constants.BOOLEAN_FALSE)).thenReturn(existingDiagnosis);
+        when(patientDiagnosisRepository.save(medicalReviewDTO.getInitialMedicalReview().getDiagnosis())).thenReturn(existingDiagnosis);
 
         //then
         medicalReviewService.addMedicalReview(medicalReviewDTO);
@@ -357,7 +361,7 @@ class MedicalReviewServiceImplTest {
         verify(medicalReviewRepository, atLeastOnce()).save(medicalReview);
         verify(patientVisitService, atLeastOnce()).getPatientVisitById(medicalReviewDTO.getPatientVisitId());
         verify(patientVisitService, atLeastOnce()).updatePatientVisit(patientVisit);
-        assertEquals(medicalReviewDTO.getNextMedicalReviewDate(), patientTracker.getNextMedicalReviewDate());
+        Assertions.assertEquals(medicalReviewDTO.getNextMedicalReviewDate(), patientTracker.getNextMedicalReviewDate());
     }
 
     @Test
