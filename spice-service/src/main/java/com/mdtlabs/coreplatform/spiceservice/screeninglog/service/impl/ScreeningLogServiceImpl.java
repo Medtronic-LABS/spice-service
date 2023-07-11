@@ -167,11 +167,14 @@ public class ScreeningLogServiceImpl implements ScreeningLogService {
         BpLog bpLog = createBpLog(screeningLogDto, patientTracker);
         bpLog.setScreeningId(screeningLogResponse.getId());
         bpLogService.addBpLog(bpLog, Constants.BOOLEAN_FALSE, Constants.BOOLEAN_FALSE);
-        GlucoseLog glucoseLog = addGlucoseLog(screeningLogDto, patientTracker, screeningLogResponse, bpLog, site.getTenantId());
+        GlucoseLog glucoseLog = addGlucoseLog(screeningLogDto, patientTracker, screeningLogResponse);
         screeningLogResponse.setPatientTrackId(patientTracker.getId());
         Long glucoseId = Objects.isNull(glucoseLog) ? null : glucoseLog.getId();
         Long assessmentLogId = patientAssessmentRepository.save(new PatientAssessment(bpLog.getId(), glucoseId, Constants.SCREENING,
                 screeningLogData.getTenantId(), patientTracker.getId(), bpLog.getAssessmentTenantId())).getId();
+        if (!Objects.isNull(screeningLogDto.getGlucoseLog()) && !Objects.isNull(screeningLogDto.getGlucoseLog().getDiabetes())){
+            createGlucoseSymptoms(screeningLogDto, patientTracker, site.getTenantId(), bpLog.getId(), glucoseId, assessmentLogId);
+        }
         if (Objects.nonNull(patientPregnancyDetails)) {
             setPregnancySymptoms(screeningLogDto.getPregnancyAnc(), bpLog.getId(), glucoseId, patientTracker,
                     assessmentLogId, patientPregnancyDetails.getId(), site.getTenantId());
@@ -201,38 +204,15 @@ public class ScreeningLogServiceImpl implements ScreeningLogService {
      * @param screeningLogDto      - screening log dto
      * @param patientTracker       - entity
      * @param screeningLogResponse - entity
-     * @param siteTenantid         - site tenantId
      */
     private GlucoseLog addGlucoseLog(ScreeningLogDTO screeningLogDto, PatientTracker patientTracker,
-            ScreeningLog screeningLogResponse, BpLog bpLog, Long siteTenantid) {
+                                     ScreeningLog screeningLogResponse) {
         GlucoseLog glucoseLog = null;
         if (CommonUtil.isGlucoseLogGiven(screeningLogDto.getGlucoseLog())) {
             glucoseLog = createGlucoseLog(screeningLogDto, patientTracker);
             glucoseLog.setScreeningId(screeningLogResponse.getId());
             glucoseLogService.addGlucoseLog(glucoseLog, Constants.BOOLEAN_FALSE, Constants.BOOLEAN_FALSE);
         }
-        Long glucoseLogId = Objects.isNull(glucoseLog) ? null : glucoseLog.getId();
-        Long bpLogId =  Objects.isNull(bpLog) ? null : bpLog.getId();
-        if(!Objects.isNull(screeningLogDto.getGlucoseLog()) && !Objects.isNull(screeningLogDto.getGlucoseLog().getDiabetes())){
-            List<PregnancySymptomsDTO> symptoms = screeningLogDto.getGlucoseLog().getDiabetes();
-            List<PatientSymptom> patientSymptoms = new ArrayList<>();
-        	for(PregnancySymptomsDTO symptom: symptoms) {
-        		PatientSymptom patientSymptom = new PatientSymptom();
-        		patientSymptom.setSymptomId(symptom.getId());
-                patientSymptom.setBpLogId(bpLogId);
-                patientSymptom.setTenantId(siteTenantid);
-                patientSymptom.setType(Constants.DIABETES);
-        		patientSymptom.setName(symptom.getName());
-        		patientSymptom.setGlucoseLogId(glucoseLogId);
-        		patientSymptom.setPatientTrackId(patientTracker.getId());
-        		if (patientSymptom.getName().equalsIgnoreCase(Constants.OTHER) && !StringUtils.isBlank(screeningLogDto.getGlucoseLog().getDiabetesOtherSymptoms())){
-        			patientSymptom.setOtherSymptom(screeningLogDto.getGlucoseLog().getDiabetesOtherSymptoms());
-        		}
-        		patientSymptoms.add(patientSymptom);
-        	}
-        	patientSymptomService.addPatientSymptoms(patientSymptoms);
-        }
-        
         return glucoseLog;
     }
 
@@ -804,27 +784,25 @@ public class ScreeningLogServiceImpl implements ScreeningLogService {
         if (!Objects.isNull(pregnancyAncDTO) && !Objects.isNull(pregnancyAncDTO.getPregnancySymptoms()) && !pregnancyAncDTO.getPregnancySymptoms().isEmpty()) {
             List<PatientSymptom> pregnancySymptomList = new ArrayList<>();
             List<PregnancySymptomsDTO> pregnancySymptomsList = pregnancyAncDTO.getPregnancySymptoms();
-            if (!(pregnancySymptomsList.size() == 1 && pregnancySymptomsList.get(0).getName().equals(Constants.NO_SYMPTOMS))) {
-                for (PregnancySymptomsDTO symptom : pregnancySymptomsList) {
-                    PatientSymptom patientSymptom = new PatientSymptom();
-                    patientSymptom.setTenantId(siteTenantId);
-                    patientSymptom.setBpLogId(bpLogId);
-                    patientSymptom.setGlucoseLogId(glucoseLogId);
-                    patientSymptom.setType(Constants.PREGNANCY_SYMPTOMS);
-                    patientSymptom.setName(symptom.getName());
-                    patientSymptom.setSymptomId(symptom.getId());
-                    patientSymptom.setPatientTrackId(patientTracker.getId());
-                    patientSymptom.setAssessmentLogId(assessmentLogId);
-                    patientSymptom.setPatientPregnancyId(patientPregnancyId);
-                    if (symptom.getName().equals(Constants.OTHER)) {
-                        patientSymptom.setOtherSymptom(pregnancyAncDTO.getPregnancyOtherSymptoms());
-                    }
-                    pregnancySymptomList.add(patientSymptom);
+            for (PregnancySymptomsDTO symptom : pregnancySymptomsList) {
+                PatientSymptom patientSymptom = new PatientSymptom();
+                patientSymptom.setTenantId(siteTenantId);
+                patientSymptom.setBpLogId(bpLogId);
+                patientSymptom.setGlucoseLogId(glucoseLogId);
+                patientSymptom.setType(Constants.PREGNANCY_SYMPTOMS);
+                patientSymptom.setName(symptom.getName());
+                patientSymptom.setSymptomId(symptom.getId());
+                patientSymptom.setPatientTrackId(patientTracker.getId());
+                patientSymptom.setAssessmentLogId(assessmentLogId);
+                patientSymptom.setPatientPregnancyId(patientPregnancyId);
+                if (symptom.getName().equals(Constants.OTHER)) {
+                    patientSymptom.setOtherSymptom(pregnancyAncDTO.getPregnancyOtherSymptoms());
                 }
-                patientSymptomService.addPatientSymptoms(pregnancySymptomList);
-                RedRiskNotification notification = createRedRiskNotification(patientTracker, bpLogId, glucoseLogId, assessmentLogId);
-                sendRedRiskNotification(patientTracker, notification);
+                pregnancySymptomList.add(patientSymptom);
             }
+            patientSymptomService.addPatientSymptoms(pregnancySymptomList);
+            RedRiskNotification notification = createRedRiskNotification(patientTracker, bpLogId, glucoseLogId, assessmentLogId);
+            sendRedRiskNotification(patientTracker, notification);
         }
     }
 
@@ -871,5 +849,27 @@ public class ScreeningLogServiceImpl implements ScreeningLogService {
         }
         notificationApiInterface.saveOutBoundSms(CommonUtil.getAuthToken(), UserSelectedTenantContextHolder.get(),
                 smsDtos);
+    }
+
+    private void createGlucoseSymptoms(ScreeningLogDTO screeningLogDto, PatientTracker patientTracker,
+                                       Long siteTenantId, Long bpLogId, Long glucoseLogId, Long assessmentId) {
+        List<PregnancySymptomsDTO> symptoms = screeningLogDto.getGlucoseLog().getDiabetes();
+        List<PatientSymptom> patientSymptoms = new ArrayList<>();
+        for(PregnancySymptomsDTO symptom: symptoms) {
+            PatientSymptom patientSymptom = new PatientSymptom();
+            patientSymptom.setSymptomId(symptom.getId());
+            patientSymptom.setBpLogId(bpLogId);
+            patientSymptom.setTenantId(siteTenantId);
+            patientSymptom.setType(Constants.DIABETES);
+            patientSymptom.setName(symptom.getName());
+            patientSymptom.setGlucoseLogId(glucoseLogId);
+            patientSymptom.setPatientTrackId(patientTracker.getId());
+            patientSymptom.setPatientTrackId(assessmentId);
+            if (patientSymptom.getName().equalsIgnoreCase(Constants.OTHER) && !StringUtils.isBlank(screeningLogDto.getGlucoseLog().getDiabetesOtherSymptoms())){
+                patientSymptom.setOtherSymptom(screeningLogDto.getGlucoseLog().getDiabetesOtherSymptoms());
+            }
+            patientSymptoms.add(patientSymptom);
+        }
+        patientSymptomService.addPatientSymptoms(patientSymptoms);
     }
 }

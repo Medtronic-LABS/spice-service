@@ -531,6 +531,7 @@ public class AssessmentServiceImpl implements AssessmentService {
             if (Constants.DIABETES.equals(symptom.getType()) && !Objects.isNull(glucoseLogId)) {
                 patientSymptom.setGlucoseLogId(glucoseLogId);
             }
+            patientSymptom.setBpLogId(bpLogId);
             patientSymptom.setType(symptom.getType());
             patientSymptom.setName(symptom.getName());
             patientSymptom.setSymptomId(symptom.getSymptomId());
@@ -737,24 +738,22 @@ public class AssessmentServiceImpl implements AssessmentService {
         if (!Objects.isNull(pregnancyAncDTO) && !Objects.isNull(pregnancyAncDTO.getPregnancySymptoms()) && !pregnancyAncDTO.getPregnancySymptoms().isEmpty()) {
             List<PatientSymptom> pregnancySymptomList = new ArrayList<>();
             List<PregnancySymptomsDTO> pregnancySymptomsList = pregnancyAncDTO.getPregnancySymptoms();
-            if (!(pregnancySymptomsList.size() == 1 && pregnancySymptomsList.get(0).getName().equals(Constants.NO_SYMPTOMS))) {
-                for (PregnancySymptomsDTO symptom : pregnancySymptomsList) {
-                    PatientSymptom patientSymptom = new PatientSymptom();
-                    patientSymptom.setBpLogId(bpLogId);
-                    patientSymptom.setType(Constants.PREGNANCY_SYMPTOMS);
-                    patientSymptom.setName(symptom.getName());
-                    patientSymptom.setSymptomId(symptom.getId());
-                    patientSymptom.setPatientTrackId(patientTrackerId);
-                    patientSymptom.setAssessmentLogId(assessmentLogId);
-                    patientSymptom.setAssessmentTenantId(assessmentTenantId);
-                    if (symptom.getName().equals(Constants.OTHER)) {
-                        patientSymptom.setOtherSymptom(pregnancyAncDTO.getPregnancyOtherSymptoms());
-                    }
-                    pregnancySymptomList.add(patientSymptom);
+            for (PregnancySymptomsDTO symptom : pregnancySymptomsList) {
+                PatientSymptom patientSymptom = new PatientSymptom();
+                patientSymptom.setBpLogId(bpLogId);
+                patientSymptom.setType(Constants.PREGNANCY_SYMPTOMS);
+                patientSymptom.setName(symptom.getName());
+                patientSymptom.setSymptomId(symptom.getId());
+                patientSymptom.setPatientTrackId(patientTrackerId);
+                patientSymptom.setAssessmentLogId(assessmentLogId);
+                patientSymptom.setAssessmentTenantId(assessmentTenantId);
+                if (symptom.getName().equals(Constants.OTHER)) {
+                    patientSymptom.setOtherSymptom(pregnancyAncDTO.getPregnancyOtherSymptoms());
                 }
-                patientSymptomService.addPatientSymptoms(pregnancySymptomList);
-                redRisk = true;
+                pregnancySymptomList.add(patientSymptom);
             }
+            patientSymptomService.addPatientSymptoms(pregnancySymptomList);
+            redRisk = true;
         }
         return redRisk;
     }

@@ -43,6 +43,7 @@ import com.mdtlabs.coreplatform.common.model.dto.UserDTO;
 import com.mdtlabs.coreplatform.common.model.dto.spice.DiagnosisDTO;
 import com.mdtlabs.coreplatform.common.model.dto.spice.GlucoseLogDTO;
 import com.mdtlabs.coreplatform.common.model.dto.spice.PregnancyAncDTO;
+import com.mdtlabs.coreplatform.common.model.dto.spice.PregnancySymptomsDTO;
 import com.mdtlabs.coreplatform.common.model.dto.spice.RequestDTO;
 import com.mdtlabs.coreplatform.common.model.dto.spice.ScreeningLogDTO;
 import com.mdtlabs.coreplatform.common.model.dto.spice.ScreeningResponseDTO;
@@ -181,6 +182,7 @@ class ScreeningLogServiceImplTest {
         Map<String, Object> customizationModule = new HashMap<>();
         PatientAssessment assessment = TestDataProvider.getPatientAssessment();
         GlucoseLog glucoseLog = TestDataProvider.getGlucoseLog();
+        glucoseLog.setDiabetes(List.of(TestDataProvider.getPregnancySymptomsDTO()));
 
         // Test Cases Values
         screeningLogDTO.setCustomizedWorkflows(List.of(customizationModule));

@@ -326,6 +326,7 @@ class AssessmentServiceImplTest {
         //given
         PatientSymptom patientSymptom = TestDataProvider.getPatientSymptom();
         patientSymptom.setAssessmentTenantId(1l);
+        patientSymptom.setBpLogId(1l);
         List<PatientSymptom> patientSymptomList = List.of(patientSymptom);
         SymptomDTO symptomDTO = TestDataProvider.getSymptomDTO();
         List<SymptomDTO> symptomDTOS = List.of(symptomDTO);
@@ -355,7 +356,7 @@ class AssessmentServiceImplTest {
         //given
         symptomDTO.setType(Constants.OTHER);
         patientSymptomList.get(0).setType(Constants.OTHER);
-        patientSymptomList.get(0).setBpLogId(null);
+        patientSymptomList.get(0).setBpLogId(1l);
         patientSymptomList.get(0).setGlucoseLogId(null);
 
         //when
