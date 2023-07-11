@@ -427,8 +427,8 @@ public class StaticDataServiceImpl implements StaticDataService {
                 for (int i = 0; i < formLayoutArray.length(); i++) {        // List<Map<String,>>
                     JSONObject explrObject = formLayoutArray.getJSONObject(i);
                     if (!(unselectedWorkflowNames.contains(explrObject.optString(Constants.ID, Constants.EMPTY))
-                            || unselectedWorkflowNames
-                            .contains(explrObject.optString(Constants.FAMILY, Constants.EMPTY)))) {
+                            || unselectedWorkflowNames.contains(explrObject.optString(Constants.FAMILY, Constants.EMPTY))
+                            || unselectedWorkflowNames.contains(explrObject.optString(Constants.PARENT_FAMILY, Constants.EMPTY)))) {
                         updatedFormLayoutArray.put(explrObject);
                     }
                 }
