@@ -101,18 +101,14 @@ class PatientTrackerControllerTest {
     void getPatientTrackerByQrCode() {
         //given
         String qrCode = "test";
-        ResponseListDTO responseListDTO;
+        SuccessResponse<PatientTracker> patientTrackers;
 
-        ResponseListDTO responseValue = TestDataProvider.getResponseListDTO();
-        responseValue.setData(List.of(patientTracker));
         //when
-        when(patientTrackerService.getPatientTrackerByQrCode(qrCode)).thenReturn(responseValue);
-        when(patientTrackerService.getPatientTrackerByQrCode("")).thenReturn(null);
+        when(patientTrackerService.getPatientTrackerByQrCode(qrCode)).thenReturn(List.of(patientTracker));
         //then
-        response = patientTrackerController.getPatientTrackerByQrCode(qrCode);
-        responseListDTO = patientTrackerService.getPatientTrackerByQrCode(qrCode);
-        Assertions.assertEquals(null, patientTrackerService.getPatientTrackerByQrCode(""));
-        Assertions.assertEquals(HttpStatus.OK, response.getStatusCode());
-        Assertions.assertNotNull(responseListDTO.getData().get(0));
+        patientTrackers = patientTrackerController.getPatientTrackerByQrCode(qrCode);
+        Assertions.assertNotNull(patientTrackers);
+        Assertions.assertEquals(HttpStatus.OK, patientTrackers.getStatusCode());
+
     }
 }

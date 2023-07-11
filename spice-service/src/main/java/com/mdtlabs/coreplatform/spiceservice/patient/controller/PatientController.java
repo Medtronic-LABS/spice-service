@@ -1,8 +1,10 @@
 package com.mdtlabs.coreplatform.spiceservice.patient.controller;
 
+import java.util.List;
 import java.util.Objects;
 
 import org.modelmapper.ModelMapper;
+import org.modelmapper.TypeToken;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
 import org.springframework.validation.annotation.Validated;
@@ -30,6 +32,7 @@ import com.mdtlabs.coreplatform.common.model.dto.spice.ResponseListDTO;
 import com.mdtlabs.coreplatform.common.model.dto.spice.SearchPatientListDTO;
 import com.mdtlabs.coreplatform.common.model.entity.spice.Patient;
 import com.mdtlabs.coreplatform.common.model.entity.spice.PatientPregnancyDetails;
+import com.mdtlabs.coreplatform.common.model.entity.spice.PatientTracker;
 import com.mdtlabs.coreplatform.common.util.spice.EnrollmentInfo;
 import com.mdtlabs.coreplatform.spiceservice.message.SuccessCode;
 import com.mdtlabs.coreplatform.spiceservice.message.SuccessResponse;
@@ -178,9 +181,10 @@ public class PatientController {
             patientRequestDto.setGlobally(Constants.BOOLEAN_TRUE);
         }
         if (Objects.nonNull(patientRequestDto.getSearchQRValue())) {
-            ResponseListDTO response = patientTrackerService
+            List<PatientTracker> patientTracker = patientTrackerService
                     .getPatientTrackerByQrCode(patientRequestDto.getSearchQRValue());
-            return new SuccessResponse(SuccessCode.SEARCH_PATIENTS, response.getData(), response.getTotalCount(), HttpStatus.OK);
+                    return new SuccessResponse(SuccessCode.SEARCH_PATIENTS, mapper.map(patientTracker, new TypeToken<List<MyPatientListDTO>>() {
+                    }.getType()), Long.valueOf(patientTracker.size()), HttpStatus.OK);
         }
         ResponseListDTO<MyPatientListDTO> response = patientService.patientAdvanceSearch(patientRequestDto);
         return !Objects.isNull(response.getTotalCount())
@@ -202,9 +206,10 @@ public class PatientController {
         Logger.logInfo("In Patient controller, searching patient site wise");
         ResponseListDTO<MyPatientListDTO> response = patientService.patientAdvanceSearch(patientRequestDto);
         if (Objects.nonNull(patientRequestDto.getSearchQRValue())) {
-            ResponseListDTO responseValue = patientTrackerService
+            List<PatientTracker> patientTracker = patientTrackerService
                     .getPatientTrackerByQrCode(patientRequestDto.getSearchQRValue());
-            return new SuccessResponse(SuccessCode.SEARCH_PATIENTS, responseValue.getData(), responseValue.getTotalCount(), HttpStatus.OK);
+            return new SuccessResponse(SuccessCode.SEARCH_PATIENTS, mapper.map(patientTracker, new TypeToken<List<MyPatientListDTO>>() {
+            }.getType()), Long.valueOf(patientTracker.size()), HttpStatus.OK);
         }
         return !Objects.isNull(response.getTotalCount())
                 ? new SuccessResponse<>(SuccessCode.SEARCH_PATIENTS, response.getData(), response.getTotalCount(),

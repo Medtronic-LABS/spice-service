@@ -5,6 +5,8 @@ import com.mdtlabs.coreplatform.common.model.dto.spice.AssessmentResponseDTO;
 import com.mdtlabs.coreplatform.common.model.entity.spice.BpLog;
 import com.mdtlabs.coreplatform.common.model.entity.spice.GlucoseLog;
 
+import javax.validation.Valid;
+
 /**
  * <p>
  * This is an interface to perform any actions in assessment related entities.
@@ -21,7 +23,7 @@ public interface AssessmentService {
 	 * @param assessmentDto Object with patient assessment data.
 	 * @return assessmentDTO - entity
 	 */
-	public AssessmentResponseDTO createAssessment(AssessmentDTO assessmentDto);
+	public AssessmentResponseDTO createAssessment(@Valid AssessmentDTO assessmentDto);
 
 	/**
 	 * Creates a new assessment BP Log.

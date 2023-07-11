@@ -153,6 +153,7 @@ import com.mdtlabs.coreplatform.common.model.entity.spice.RegionCustomization;
 import com.mdtlabs.coreplatform.common.model.entity.spice.ScreeningLog;
 import com.mdtlabs.coreplatform.common.model.entity.spice.SideMenu;
 import com.mdtlabs.coreplatform.common.model.entity.spice.Symptom;
+import com.mdtlabs.coreplatform.common.model.entity.spice.OfflineLog;
 import com.mdtlabs.coreplatform.common.model.entity.spice.Unit;
 import com.mdtlabs.coreplatform.common.model.enumeration.spice.PatientTransferStatus;
 import com.mdtlabs.coreplatform.common.util.CommonUtil;
@@ -1834,6 +1835,17 @@ public class TestDataProvider {
     	counselorAssessmentDTO.setId(1L);
     	counselorAssessmentDTO.setCounselorAssessment("Diabetes Education");
     	return counselorAssessmentDTO;
+    }
+
+    public static OfflineLog getOfflineLog() {
+        OfflineLog offlineLog = new OfflineLog();
+        offlineLog.setMessage("Test");
+        offlineLog.setType(Constants.ASSESSMENT);
+        offlineLog.setStatus(Constants.SUCCESS);
+        AssessmentDTO assessmentDTO = getAssessmentDto();
+        assessmentDTO.setQrCode("Test");
+        offlineLog.setDetails(assessmentDTO);
+        return offlineLog;
     }
 
     public static List<String> getInstructions() {

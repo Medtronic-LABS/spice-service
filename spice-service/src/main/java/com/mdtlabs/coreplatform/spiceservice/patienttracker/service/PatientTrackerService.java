@@ -1,6 +1,7 @@
 package com.mdtlabs.coreplatform.spiceservice.patienttracker.service;
 
 import java.util.Date;
+import java.util.List;
 
 import com.mdtlabs.coreplatform.common.model.dto.spice.ConfirmDiagnosisDTO;
 import com.mdtlabs.coreplatform.common.model.dto.spice.MyPatientListDTO;
@@ -161,7 +162,7 @@ public interface PatientTrackerService {
      * @param qrCode          - qr code
      * @return PatientTracker - patient tracker entity 
      */
-    public ResponseListDTO getPatientTrackerByQrCode(String qrCode);
+    public List<PatientTracker> getPatientTrackerByQrCode(String qrCode);
 
     /**
      * Reset Mental health details in Patient Tracker.

@@ -67,6 +67,9 @@ import com.mdtlabs.coreplatform.spiceservice.patientmedicalcompliance.service.Pa
 import com.mdtlabs.coreplatform.spiceservice.patientsymptom.service.PatientSymptomService;
 import com.mdtlabs.coreplatform.spiceservice.patienttracker.service.PatientTrackerService;
 import com.mdtlabs.coreplatform.spiceservice.patienttreatmentplan.service.PatientTreatmentPlanService;
+import org.springframework.validation.annotation.Validated;
+
+import javax.validation.Valid;
 
 /**
  * <p>
@@ -77,6 +80,7 @@ import com.mdtlabs.coreplatform.spiceservice.patienttreatmentplan.service.Patien
  * @author Karthick Murugesan created on Jun 30, 2022
  */
 @Service
+@Validated
 public class AssessmentServiceImpl implements AssessmentService {
 
     @Autowired
@@ -139,7 +143,7 @@ public class AssessmentServiceImpl implements AssessmentService {
      * {@inheritDoc}
      */
     @Transactional
-    public AssessmentResponseDTO createAssessment(AssessmentDTO assessmentDto) {
+    public AssessmentResponseDTO createAssessment(@Valid AssessmentDTO assessmentDto) {
         Logger.logInfo("In AssessmentServiceImpl, creating assessment information");
         if (Objects.isNull(assessmentDto)) {
             throw new BadRequestException(1000);

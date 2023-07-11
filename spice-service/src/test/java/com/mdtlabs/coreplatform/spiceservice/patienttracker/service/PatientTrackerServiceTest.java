@@ -4,6 +4,7 @@ import com.mdtlabs.coreplatform.common.Constants;
 import com.mdtlabs.coreplatform.common.exception.BadRequestException;
 import com.mdtlabs.coreplatform.common.exception.DataNotAcceptableException;
 import com.mdtlabs.coreplatform.common.exception.DataNotFoundException;
+import com.mdtlabs.coreplatform.common.exception.Validation;
 import com.mdtlabs.coreplatform.common.model.dto.spice.ConfirmDiagnosisDTO;
 import com.mdtlabs.coreplatform.common.model.dto.spice.MyPatientListDTO;
 import com.mdtlabs.coreplatform.common.model.dto.spice.PatientFilterDTO;
@@ -811,13 +812,19 @@ class PatientTrackerServiceTest {
     void getPatientTrackerByQrCode() {
         //given
         PatientTracker patientTracker = TestDataProvider.getPatientTracker();
-        ResponseListDTO responseValue = TestDataProvider.getResponseListDTO();
-        responseValue.setData(List.of(patientTracker));
         //when
         when(patientTrackerRepository.findByQrCode("Test")).thenReturn(List.of(patientTracker));
         //then
-        ResponseListDTO response = patientTrackerService.getPatientTrackerByQrCode("Test");
+        List<PatientTracker> response = patientTrackerService.getPatientTrackerByQrCode("Test");
         Assertions.assertNotNull(response);
-        Assertions.assertEquals(Constants.ONE, response.getTotalCount());
+        Assertions.assertEquals(Constants.ONE, response.size());
+    }
+
+    @Test
+    void ValidationError() {
+        // then
+        assertThrows(Validation.class, () -> {
+                patientTrackerService.getPatientTrackerByQrCode(null);
+        });
     }
 }

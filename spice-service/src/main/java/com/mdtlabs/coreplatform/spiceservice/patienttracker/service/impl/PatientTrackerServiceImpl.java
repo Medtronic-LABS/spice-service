@@ -12,6 +12,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Objects;
 
+import com.mdtlabs.coreplatform.common.exception.Validation;
 import org.apache.commons.lang.StringUtils;
 import org.modelmapper.Conditions;
 import org.modelmapper.ModelMapper;
@@ -605,10 +606,11 @@ public class PatientTrackerServiceImpl implements PatientTrackerService {
     /**
      * {@inheritDoc}
      */
-    public ResponseListDTO getPatientTrackerByQrCode(String qrCode) {
-        List<PatientTracker> patientTracker = patientTrackerRepository.findByQrCode(qrCode);
-        return new ResponseListDTO(modelMapper.map(patientTracker, new TypeToken<List<MyPatientListDTO>>() {
-                }.getType()), Long.valueOf(patientTracker.size()));
+    public List<PatientTracker> getPatientTrackerByQrCode(String qrCode) {
+        if (Objects.isNull(qrCode)) {
+            throw new Validation(1009);
+        }
+        return patientTrackerRepository.findByQrCode(qrCode);
     }
 
     /**

@@ -246,11 +246,9 @@ class PatientControllerTest {
         patientRequestDTO.setGlobally(Constants.BOOLEAN_TRUE);
         patientRequestDTO.setSearchQRValue("Test");
         PatientTracker patientTracker = TestDataProvider.getPatientTracker();
-        ResponseListDTO responseValue = TestDataProvider.getResponseListDTO();
-        responseValue.setData(List.of(patientTracker));
         //when
         when(patientTrackerService
-        .getPatientTrackerByQrCode("Test")).thenReturn(responseValue);
+        .getPatientTrackerByQrCode("Test")).thenReturn(List.of(patientTracker));
         //then
         searchSuccessResponse = patientController.getCountryWisePatientsWithAdvanceSearch(patientRequestDTO);
         assertEquals(HttpStatus.OK, searchSuccessResponse.getStatusCode());
@@ -264,11 +262,9 @@ class PatientControllerTest {
         patientRequestDTO.setGlobally(Constants.BOOLEAN_TRUE);
         patientRequestDTO.setSearchQRValue("Test");
         PatientTracker patientTracker = TestDataProvider.getPatientTracker();
-        ResponseListDTO responseValue = TestDataProvider.getResponseListDTO();
-        responseValue.setData(List.of(patientTracker));
         //when
         when(patientTrackerService
-        .getPatientTrackerByQrCode("Test")).thenReturn(responseValue);
+        .getPatientTrackerByQrCode("Test")).thenReturn(List.of(patientTracker));
         //then
         searchSuccessResponse = patientController.getPatientsWithAdvanceSearch(patientRequestDTO);
         assertEquals(HttpStatus.OK, searchSuccessResponse.getStatusCode());
