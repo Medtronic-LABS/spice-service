@@ -409,8 +409,9 @@ public class PatientServiceImpl extends GenericServiceImpl<Patient> implements P
             && patientTracker.getProvisionalDiagnosis().contains(Constants.PROVISIONAL_DM))) {
         	setBgDefaultFrequency = true;
         }
+        boolean isPregnancyAnc = Objects.isNull(data.getIsPregnancyAnc()) ? Constants.BOOLEAN_FALSE : data.getIsPregnancyAnc();
         List<Map<String, String>> treatmentPlanDurations = patientTreatmentPlanService.createProvisionalTreatmentPlan(
-            patientTracker, data.getCvdRiskLevel(), enrolledPatient.getTenantId(), addHba1c, setBgDefaultFrequency);
+            patientTracker, data.getCvdRiskLevel(), enrolledPatient.getTenantId(), addHba1c, setBgDefaultFrequency, isPregnancyAnc);
         response.setTreatmentPlan(treatmentPlanDurations);
         if (!Objects.isNull(glucoseLog)) {
             response.setGlucoseLog(new GlucoseLogDTO(glucoseLog.getId(), glucoseLog.getHba1c(),
@@ -626,6 +627,7 @@ public class PatientServiceImpl extends GenericServiceImpl<Patient> implements P
             if (Objects.nonNull(patientPregnancyDetails)) {
                 patientTrackerDto.setLastMenstrualPeriodDate(patientPregnancyDetails.getLastMenstrualPeriodDate());
                 patientTrackerDto.setEstimatedDeliveryDate(patientPregnancyDetails.getEstimatedDeliveryDate());
+                patientTrackerDto.setIsDangerSymptom(patientPregnancyDetails.getIsDangerSymptom());
             }
         }
         return patientTrackerDto;

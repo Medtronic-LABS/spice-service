@@ -1887,4 +1887,16 @@ public class TestDataProvider {
         riskFactors.add(Map.of(Constants.BMI, "25-26", Constants.SBP, "170", Constants.RISK_LEVEL, "Higher moderate risk",Constants.RISK_SCORE, 27));
         return riskFactors;
     }
+
+    public static Frequency getDefaultFrequency(String name) {
+        Frequency frequency = new Frequency();
+        frequency.setId(1l);
+        frequency.setName(name);
+        frequency.setType(Constants.DEFAULT);
+        frequency.setPeriod("2");
+        frequency.setDuration(Constants.TWO);
+        frequency.setRiskLevel(Constants.CVD_RISK_MEDIUM);
+        frequency.setDisplayOrder(Constants.ONE);
+        return frequency;
+    }
 }

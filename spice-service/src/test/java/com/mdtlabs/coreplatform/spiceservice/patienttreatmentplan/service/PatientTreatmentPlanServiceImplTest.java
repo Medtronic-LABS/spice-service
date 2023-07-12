@@ -5,6 +5,8 @@ import static org.mockito.Mockito.doNothing;
 import static org.mockito.Mockito.mockStatic;
 import static org.mockito.Mockito.when;
 
+import java.text.ParseException;
+import java.text.SimpleDateFormat;
 import java.util.ArrayList;
 import java.util.Date;
 import java.util.HashMap;
@@ -12,7 +14,9 @@ import java.util.List;
 import java.util.Map;
 
 import com.mdtlabs.coreplatform.common.model.entity.spice.FrequencyType;
+import com.mdtlabs.coreplatform.common.model.entity.spice.PatientPregnancyDetails;
 import com.mdtlabs.coreplatform.spiceservice.frequencytype.service.FrequencyTypeService;
+import com.mdtlabs.coreplatform.spiceservice.patient.repository.PatientPregnancyDetailsRepository;
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
@@ -67,7 +71,8 @@ class PatientTreatmentPlanServiceImplTest {
 	private PatientTreatmentPlanRepository treatmentPlanRepository;
 	@Mock
 	private FrequencyTypeService frequencyTypeService;
-
+	@Mock
+	private PatientPregnancyDetailsRepository pregnancyDetailsRepository;
 	private PatientTreatmentPlan treatmentPlan = null;
 	private PatientTreatmentPlan response;
 
@@ -204,7 +209,7 @@ class PatientTreatmentPlanServiceImplTest {
 		treatmentPlanResponse = treatmentPlanService.updateNextFollowupDetails(treatmentPlan, frequencies,
 				patientTracker, frequencyMap, frequencyTypeMap, false, false);
 		List<Map<String, String>> mapListResponse = treatmentPlanService.createProvisionalTreatmentPlan(patientTracker,
-				cvdRiskLevel, tenantId, false, false);
+				cvdRiskLevel, tenantId, false, false, false);
 		TestDataProvider.cleanUp();
 		Assertions.assertEquals(treatmentPlanResponse, mapListResponse);
 	}
@@ -487,7 +492,7 @@ class PatientTreatmentPlanServiceImplTest {
 		when(treatmentPlanRepository.save(updatedTreatmentPlan)).thenReturn(updatedTreatmentPlan);
 		//then
 		List<Map<String, String>> actualresponse = treatmentPlanService.createProvisionalTreatmentPlan(patientTracker,
-				cvdRiskLevel, tenantId, false, false);
+				cvdRiskLevel, tenantId, false, false, false);
 		TestDataProvider.cleanUp();
 		Assertions.assertEquals(treatmentPlanResponse, actualresponse);
 	}
@@ -547,9 +552,216 @@ class PatientTreatmentPlanServiceImplTest {
 		treatmentPlanResponse = treatmentPlanService.updateNextFollowupDetailsForExisting(treatmentPlan,
 				patientTracker, frequencyMap, frequencyTypeMap);
 		List<Map<String, String>> actualresponse = treatmentPlanService.createProvisionalTreatmentPlan(patientTracker,
-				cvdRiskLevel, tenantId, false, false);
+				cvdRiskLevel, tenantId, false, false, false);
 		TestDataProvider.cleanUp();
 		dateUtil.close();
 		Assertions.assertEquals(treatmentPlanResponse, actualresponse);
+	}
+
+	@Test
+	void provisionalTreatmentPlanWithoutPregnancyDetails() throws ParseException {
+		//given
+		Long tenantId = 4l;
+		Long cultureId = 1l;
+		Frequency frequency = TestDataProvider.getFrequency();
+		FrequencyType frequencyType = TestDataProvider.getFrequencyType();
+		TestDataProvider.init();
+		Constants.CULTURE_VALUES_MAP = Map.of(cultureId, Map.of("code", Map.of(cultureId, "English-India")));
+		String cvdRiskLevel = Constants.CVD_RISK_LOW;
+		PatientTracker patientTracker = TestDataProvider.getPatientTracker();
+		List<Frequency> frequencies = List.of(TestDataProvider.getFrequency());
+		List<Map<String, String>> treatmentPlanResponse = new ArrayList<>();
+		PatientTreatmentPlan updatedTreatmentPlan = new PatientTreatmentPlan();
+		updatedTreatmentPlan.setTenantId(tenantId);
+		updatedTreatmentPlan.setPatientTrackId(patientTracker.getId());
+		updatedTreatmentPlan.setRiskLevel(cvdRiskLevel);
+		updatedTreatmentPlan.setBgCheckFrequency(Constants.BG_PROVISIONAL_FREQUENCY_NAME);
+		updatedTreatmentPlan.setIsProvisional(Constants.BOOLEAN_TRUE);
+		//when
+		when(treatmentPlanRepository.findByPatientTrackIdAndTenantId(1l, tenantId)).thenReturn(treatmentPlan);
+		when(frequencyService.getFrequencyListByRiskLevel(cvdRiskLevel)).thenReturn(frequencies);
+		TestDataProvider.getStaticMock();
+		when(frequencyService.getFrequencyByType(Constants.FREQUENCY_BG_CHECK)).thenReturn(frequency);
+		when(frequencyTypeService.getFrequencyTypesByCultureId(1)).thenReturn(List.of(frequencyType));
+		when(frequencyService.getFrequencyByFrequencyNameAndType(Constants.BG_DEFAULT_FREQUENCY, Constants.FREQUENCY_BG_CHECK))
+				.thenReturn(frequency);
+		when(pregnancyDetailsRepository.findByPatientTrackIdAndIsDeleted(patientTracker.getId(), Constants.BOOLEAN_FALSE)).thenReturn(null);
+		when(treatmentPlanRepository.save(updatedTreatmentPlan)).thenReturn(updatedTreatmentPlan);
+		//then
+		List<Map<String, String>> actualResponse = treatmentPlanService.createProvisionalTreatmentPlan(patientTracker,
+				cvdRiskLevel, tenantId, false, false, true);
+		TestDataProvider.cleanUp();
+		Assertions.assertEquals(treatmentPlanResponse, actualResponse);
+	}
+	@Test
+	void provisionalTreatmentPlanForPregnancyAnc() throws ParseException {
+		//given
+		Long tenantId = 4l;
+		Long cultureId = 1l;
+		Frequency frequency = TestDataProvider.getFrequency();
+		FrequencyType frequencyType = TestDataProvider.getFrequencyType();
+		TestDataProvider.init();
+		Constants.CULTURE_VALUES_MAP = Map.of(cultureId, Map.of("code", Map.of(cultureId, "English-India")));
+		String cvdRiskLevel = Constants.CVD_RISK_LOW;
+		PatientTracker patientTracker = TestDataProvider.getPatientTracker();
+		SimpleDateFormat formatter = new SimpleDateFormat("dd/MM/yyyy");
+		PatientPregnancyDetails pregnancyDetails = TestDataProvider.getPatientPregnancyDetails();
+		pregnancyDetails.setLastMenstrualPeriodDate(formatter.parse("12/03/2023"));
+		pregnancyDetails.setIsDangerSymptom(false);
+		List<Frequency> defaultFrequencies = List.of(TestDataProvider.getDefaultFrequency(Constants.EVERY_ONE_WEEK),
+				TestDataProvider.getDefaultFrequency(Constants.EVERY_TWO_WEEKS), TestDataProvider.getDefaultFrequency(Constants.EVERY_ONE_MONTH));
+		Constants.FREQUENCY_LIST = defaultFrequencies;
+		List<Frequency> frequencies = List.of(TestDataProvider.getFrequency());
+		PatientTreatmentPlan updatedTreatmentPlan = new PatientTreatmentPlan();
+		updatedTreatmentPlan.setTenantId(tenantId);
+		updatedTreatmentPlan.setPatientTrackId(patientTracker.getId());
+		updatedTreatmentPlan.setRiskLevel(cvdRiskLevel);
+		updatedTreatmentPlan.setBgCheckFrequency(Constants.BG_PROVISIONAL_FREQUENCY_NAME);
+		updatedTreatmentPlan.setMedicalReviewFrequency(Constants.EVERY_ONE_WEEK);
+		updatedTreatmentPlan.setIsProvisional(Constants.BOOLEAN_TRUE);
+		//when
+		when(treatmentPlanRepository.findByPatientTrackIdAndTenantId(1l, tenantId)).thenReturn(treatmentPlan);
+		when(frequencyService.getFrequencyListByRiskLevel(cvdRiskLevel)).thenReturn(frequencies);
+		TestDataProvider.getStaticMock();
+		when(frequencyService.getFrequencyByType(Constants.FREQUENCY_BG_CHECK)).thenReturn(frequency);
+		when(frequencyTypeService.getFrequencyTypesByCultureId(1)).thenReturn(List.of(frequencyType));
+		when(frequencyService.getFrequencyByFrequencyNameAndType(Constants.BG_DEFAULT_FREQUENCY, Constants.FREQUENCY_BG_CHECK))
+				.thenReturn(frequency);
+		when(pregnancyDetailsRepository.findByPatientTrackIdAndIsDeleted(patientTracker.getId(), Constants.BOOLEAN_FALSE)).thenReturn(pregnancyDetails);
+		when(frequencyService.getFrequencies()).thenReturn(defaultFrequencies);
+		when(treatmentPlanRepository.save(updatedTreatmentPlan)).thenReturn(updatedTreatmentPlan);
+		//then
+		List<Map<String, String>> actualResponse = treatmentPlanService.createProvisionalTreatmentPlan(patientTracker,
+				cvdRiskLevel, tenantId, false, false, true);
+		TestDataProvider.cleanUp();
+		Assertions.assertNotNull(actualResponse);
+	}
+
+	@Test
+	void provisionalTreatmentPlanForPregnancyAncWithDangerSymptom() throws ParseException {
+		//given
+		Long tenantId = 4l;
+		Long cultureId = 1l;
+		Frequency frequency = TestDataProvider.getFrequency();
+		FrequencyType frequencyType = TestDataProvider.getFrequencyType();
+		TestDataProvider.init();
+		Constants.CULTURE_VALUES_MAP = Map.of(cultureId, Map.of("code", Map.of(cultureId, "English-India")));
+		String cvdRiskLevel = Constants.CVD_RISK_LOW;
+		PatientTracker patientTracker = TestDataProvider.getPatientTracker();
+		SimpleDateFormat formatter = new SimpleDateFormat("dd/MM/yyyy");
+		PatientPregnancyDetails pregnancyDetails = TestDataProvider.getPatientPregnancyDetails();
+		pregnancyDetails.setLastMenstrualPeriodDate(formatter.parse("12/03/2023"));
+		pregnancyDetails.setIsDangerSymptom(true);
+		List<Frequency> defaultFrequencies = List.of(TestDataProvider.getDefaultFrequency(Constants.EVERY_ONE_WEEK),
+				TestDataProvider.getDefaultFrequency(Constants.EVERY_TWO_WEEKS), TestDataProvider.getDefaultFrequency(Constants.EVERY_ONE_MONTH));
+		Constants.FREQUENCY_LIST = defaultFrequencies;
+		List<Frequency> frequencies = List.of(TestDataProvider.getFrequency());
+		PatientTreatmentPlan updatedTreatmentPlan = new PatientTreatmentPlan();
+		updatedTreatmentPlan.setTenantId(tenantId);
+		updatedTreatmentPlan.setPatientTrackId(patientTracker.getId());
+		updatedTreatmentPlan.setRiskLevel(cvdRiskLevel);
+		updatedTreatmentPlan.setBgCheckFrequency(Constants.BG_PROVISIONAL_FREQUENCY_NAME);
+		updatedTreatmentPlan.setMedicalReviewFrequency(Constants.EVERY_TWO_WEEKS);
+		updatedTreatmentPlan.setChoCheckFrequency(Constants.EVERY_ONE_MONTH);
+		updatedTreatmentPlan.setIsProvisional(Constants.BOOLEAN_TRUE);
+		//when
+		when(treatmentPlanRepository.findByPatientTrackIdAndTenantId(1l, tenantId)).thenReturn(treatmentPlan);
+		when(frequencyService.getFrequencyListByRiskLevel(cvdRiskLevel)).thenReturn(frequencies);
+		TestDataProvider.getStaticMock();
+		when(frequencyService.getFrequencyByType(Constants.FREQUENCY_BG_CHECK)).thenReturn(frequency);
+		when(frequencyTypeService.getFrequencyTypesByCultureId(1)).thenReturn(List.of(frequencyType));
+		when(frequencyService.getFrequencyByFrequencyNameAndType(Constants.BG_DEFAULT_FREQUENCY, Constants.FREQUENCY_BG_CHECK))
+				.thenReturn(frequency);
+		when(pregnancyDetailsRepository.findByPatientTrackIdAndIsDeleted(patientTracker.getId(), Constants.BOOLEAN_FALSE)).thenReturn(pregnancyDetails);
+		when(frequencyService.getFrequencies()).thenReturn(defaultFrequencies);
+		when(treatmentPlanRepository.save(updatedTreatmentPlan)).thenReturn(updatedTreatmentPlan);
+		//then
+		List<Map<String, String>> actualResponse = treatmentPlanService.createProvisionalTreatmentPlan(patientTracker,
+				cvdRiskLevel, tenantId, false, false, true);
+		TestDataProvider.cleanUp();
+		Assertions.assertNotNull(actualResponse);
+	}
+
+	@Test
+	void provisionalTreatmentPlanForPregnancyAncWithDangerSymptomNull() throws ParseException {
+		//given
+		Long tenantId = 4l;
+		Long cultureId = 1l;
+		Frequency frequency = TestDataProvider.getFrequency();
+		FrequencyType frequencyType = TestDataProvider.getFrequencyType();
+		TestDataProvider.init();
+		Constants.CULTURE_VALUES_MAP = Map.of(cultureId, Map.of("code", Map.of(cultureId, "English-India")));
+		String cvdRiskLevel = Constants.CVD_RISK_LOW;
+		PatientTracker patientTracker = TestDataProvider.getPatientTracker();
+		SimpleDateFormat formatter = new SimpleDateFormat("dd/MM/yyyy");
+		PatientPregnancyDetails pregnancyDetails = TestDataProvider.getPatientPregnancyDetails();
+		pregnancyDetails.setLastMenstrualPeriodDate(formatter.parse("12/03/2023"));
+		pregnancyDetails.setIsDangerSymptom(null);
+		List<Frequency> defaultFrequencies = List.of(TestDataProvider.getDefaultFrequency(Constants.EVERY_ONE_WEEK),
+				TestDataProvider.getDefaultFrequency(Constants.EVERY_TWO_WEEKS), TestDataProvider.getDefaultFrequency(Constants.EVERY_ONE_MONTH));
+		Constants.FREQUENCY_LIST = defaultFrequencies;
+		List<Frequency> frequencies = List.of(TestDataProvider.getFrequency());
+		PatientTreatmentPlan updatedTreatmentPlan = new PatientTreatmentPlan();
+		updatedTreatmentPlan.setTenantId(tenantId);
+		updatedTreatmentPlan.setPatientTrackId(patientTracker.getId());
+		updatedTreatmentPlan.setRiskLevel(cvdRiskLevel);
+		updatedTreatmentPlan.setBgCheckFrequency(Constants.BG_PROVISIONAL_FREQUENCY_NAME);
+		updatedTreatmentPlan.setMedicalReviewFrequency(Constants.EVERY_ONE_WEEK);
+		updatedTreatmentPlan.setIsProvisional(Constants.BOOLEAN_TRUE);
+		//when
+		when(treatmentPlanRepository.findByPatientTrackIdAndTenantId(1l, tenantId)).thenReturn(treatmentPlan);
+		when(frequencyService.getFrequencyListByRiskLevel(cvdRiskLevel)).thenReturn(frequencies);
+		TestDataProvider.getStaticMock();
+		when(frequencyService.getFrequencyByType(Constants.FREQUENCY_BG_CHECK)).thenReturn(frequency);
+		when(frequencyTypeService.getFrequencyTypesByCultureId(1)).thenReturn(List.of(frequencyType));
+		when(frequencyService.getFrequencyByFrequencyNameAndType(Constants.BG_DEFAULT_FREQUENCY, Constants.FREQUENCY_BG_CHECK))
+				.thenReturn(frequency);
+		when(pregnancyDetailsRepository.findByPatientTrackIdAndIsDeleted(patientTracker.getId(), Constants.BOOLEAN_FALSE)).thenReturn(pregnancyDetails);
+		when(frequencyService.getFrequencies()).thenReturn(defaultFrequencies);
+		when(treatmentPlanRepository.save(updatedTreatmentPlan)).thenReturn(updatedTreatmentPlan);
+		//then
+		List<Map<String, String>> actualResponse = treatmentPlanService.createProvisionalTreatmentPlan(patientTracker,
+				cvdRiskLevel, tenantId, false, false, true);
+		TestDataProvider.cleanUp();
+		Assertions.assertNotNull(actualResponse);
+	}
+
+	@Test
+	void provisionalTreatmentPlanForPregnancyAncWithExceededWeek() throws ParseException {
+		//given
+		Long tenantId = 4l;
+		Long cultureId = 1l;
+		Frequency frequency = TestDataProvider.getFrequency();
+		FrequencyType frequencyType = TestDataProvider.getFrequencyType();
+		TestDataProvider.init();
+		Constants.CULTURE_VALUES_MAP = Map.of(cultureId, Map.of("code", Map.of(cultureId, "English-India")));
+		String cvdRiskLevel = Constants.CVD_RISK_LOW;
+		PatientTracker patientTracker = TestDataProvider.getPatientTracker();
+		SimpleDateFormat formatter = new SimpleDateFormat("dd/MM/yyyy");
+		PatientPregnancyDetails pregnancyDetails = TestDataProvider.getPatientPregnancyDetails();
+		pregnancyDetails.setLastMenstrualPeriodDate(formatter.parse("12/08/2022"));
+		pregnancyDetails.setIsDangerSymptom(true);
+		List<Frequency> frequencies = List.of(TestDataProvider.getFrequency());
+		PatientTreatmentPlan updatedTreatmentPlan = new PatientTreatmentPlan();
+		updatedTreatmentPlan.setTenantId(tenantId);
+		updatedTreatmentPlan.setPatientTrackId(patientTracker.getId());
+		updatedTreatmentPlan.setRiskLevel(cvdRiskLevel);
+		updatedTreatmentPlan.setBgCheckFrequency(Constants.BG_PROVISIONAL_FREQUENCY_NAME);
+		updatedTreatmentPlan.setIsProvisional(Constants.BOOLEAN_TRUE);
+		//when
+		when(treatmentPlanRepository.findByPatientTrackIdAndTenantId(1l, tenantId)).thenReturn(treatmentPlan);
+		when(frequencyService.getFrequencyListByRiskLevel(cvdRiskLevel)).thenReturn(frequencies);
+		TestDataProvider.getStaticMock();
+		when(frequencyService.getFrequencyByType(Constants.FREQUENCY_BG_CHECK)).thenReturn(frequency);
+		when(frequencyTypeService.getFrequencyTypesByCultureId(1)).thenReturn(List.of(frequencyType));
+		when(frequencyService.getFrequencyByFrequencyNameAndType(Constants.BG_DEFAULT_FREQUENCY, Constants.FREQUENCY_BG_CHECK))
+				.thenReturn(frequency);
+		when(pregnancyDetailsRepository.findByPatientTrackIdAndIsDeleted(patientTracker.getId(), Constants.BOOLEAN_FALSE)).thenReturn(pregnancyDetails);
+		when(treatmentPlanRepository.save(updatedTreatmentPlan)).thenReturn(updatedTreatmentPlan);
+		//then
+		List<Map<String, String>> actualResponse = treatmentPlanService.createProvisionalTreatmentPlan(patientTracker,
+				cvdRiskLevel, tenantId, false, false, true);
+		TestDataProvider.cleanUp();
+		Assertions.assertNotNull(actualResponse);
 	}
 }

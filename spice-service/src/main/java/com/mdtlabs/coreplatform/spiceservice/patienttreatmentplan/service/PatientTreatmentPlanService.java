@@ -62,7 +62,7 @@ public interface PatientTreatmentPlanService {
 	 * @return treatment plan response
 	 */
 	public List<Map<String, String>> createProvisionalTreatmentPlan(PatientTracker patientTracker,
-		String cvdRiskLevel, Long tenantId, boolean addHba1c, boolean setBgDefaultFrequency);
+		String cvdRiskLevel, Long tenantId, boolean addHba1c, boolean setBgDefaultFrequency, boolean isPregnancyAnc);
 
 	/**
 	 * <p>

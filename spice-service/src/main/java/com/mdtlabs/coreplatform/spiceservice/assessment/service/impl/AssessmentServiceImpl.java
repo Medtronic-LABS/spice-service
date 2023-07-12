@@ -8,6 +8,8 @@ import java.util.List;
 import java.util.Objects;
 import java.util.stream.Collectors;
 
+import com.mdtlabs.coreplatform.common.model.entity.spice.PatientPregnancyDetails;
+import com.mdtlabs.coreplatform.spiceservice.patient.repository.PatientPregnancyDetailsRepository;
 import org.apache.commons.lang3.StringUtils;
 import org.modelmapper.ModelMapper;
 import org.modelmapper.TypeToken;
@@ -135,6 +137,9 @@ public class AssessmentServiceImpl implements AssessmentService {
 
     @Autowired
     private CultureService cultureService;
+
+    @Autowired
+    private PatientPregnancyDetailsRepository pregnancyDetailsRepository;
 
     private static final List<String> RED_RISK_LEVEL_LIST = Arrays.asList(Constants.HIGHER_MODERATE,
             Constants.BOTH_MODERATE, Constants.GLUCOSE_MODERATE, Constants.BOTH_HIGHER_MODERATE);
@@ -738,6 +743,7 @@ public class AssessmentServiceImpl implements AssessmentService {
         if (!Objects.isNull(pregnancyAncDTO) && !Objects.isNull(pregnancyAncDTO.getPregnancySymptoms()) && !pregnancyAncDTO.getPregnancySymptoms().isEmpty()) {
             List<PatientSymptom> pregnancySymptomList = new ArrayList<>();
             List<PregnancySymptomsDTO> pregnancySymptomsList = pregnancyAncDTO.getPregnancySymptoms();
+            PatientPregnancyDetails pregnancyDetails = pregnancyDetailsRepository.findByPatientTrackIdAndIsLatestAndIsDeleted(patientTrackerId, Constants.BOOLEAN_TRUE, Constants.BOOLEAN_FALSE);
             for (PregnancySymptomsDTO symptom : pregnancySymptomsList) {
                 PatientSymptom patientSymptom = new PatientSymptom();
                 patientSymptom.setBpLogId(bpLogId);
@@ -751,9 +757,13 @@ public class AssessmentServiceImpl implements AssessmentService {
                     patientSymptom.setOtherSymptom(pregnancyAncDTO.getPregnancyOtherSymptoms());
                 }
                 pregnancySymptomList.add(patientSymptom);
+                redRisk = !symptom.getName().equals(Constants.NO_SYMPTOMS);
             }
             patientSymptomService.addPatientSymptoms(pregnancySymptomList);
-            redRisk = true;
+            if (!Objects.isNull(pregnancyDetails)) {
+                pregnancyDetails.setIsDangerSymptom(redRisk);
+                pregnancyDetailsRepository.save(pregnancyDetails);
+            }
         }
         return redRisk;
     }

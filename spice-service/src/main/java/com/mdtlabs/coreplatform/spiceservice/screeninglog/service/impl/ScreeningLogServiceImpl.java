@@ -755,12 +755,14 @@ public class ScreeningLogServiceImpl implements ScreeningLogService {
                 pregnancyDetails.setTenantId(siteTenantId);
                 pregnancyDetails.setIsLatest(Constants.BOOLEAN_TRUE);
                 pregnancyDetails.setPatientTrackId(patientTracker.getId());
+                pregnancyDetails.setIsDangerSymptom(Constants.BOOLEAN_FALSE);
                 Date estimatedDeliveryDate = DateUtil.addDate(pregnancyDetails.getLastMenstrualPeriodDate(), 280);
                 pregnancyDetails.setEstimatedDeliveryDate(estimatedDeliveryDate);
                 pregnancyDetails = pregnancyDetailsRepository.save(pregnancyDetails);
                 List<PregnancySymptomsDTO> pregnancySymptomsList = pregnancyAncDTO.getPregnancySymptoms();
                 if (!Objects.isNull(pregnancySymptomsList) && !pregnancySymptomsList.isEmpty() && (!(pregnancySymptomsList.size() == 1 && pregnancySymptomsList.get(0).getName().equals(Constants.NO_SYMPTOMS)))) {
                     patientTracker.setRedRiskPatient(Constants.BOOLEAN_TRUE);
+                    pregnancyDetails.setIsDangerSymptom(Constants.BOOLEAN_TRUE);
                 }
             }
             patientTracker.setIsPregnant(pregnancyAncDTO.getIsPregnant());

@@ -7,6 +7,8 @@ import java.util.List;
 import java.util.Map;
 import java.util.Objects;
 
+import com.mdtlabs.coreplatform.common.model.entity.spice.PatientPregnancyDetails;
+import com.mdtlabs.coreplatform.spiceservice.patient.repository.PatientPregnancyDetailsRepository;
 import org.modelmapper.ModelMapper;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
@@ -49,6 +51,9 @@ public class PatientTreatmentPlanServiceImpl implements PatientTreatmentPlanServ
     private FrequencyTypeService frequencyTypeService;
 
     @Autowired
+    private PatientPregnancyDetailsRepository pregnancyDetailsRepository;
+
+    @Autowired
     private PatientTreatmentPlanRepository patientTreatmentPlanRepository;
 
     /**
@@ -81,7 +86,7 @@ public class PatientTreatmentPlanServiceImpl implements PatientTreatmentPlanServ
      * {@inheritDoc}
      */
     public List<Map<String, String>> createProvisionalTreatmentPlan(PatientTracker patientTracker, String cvdRiskLevel,
-        Long tenantId, boolean addHba1c, boolean setBgDefaultFrequency) {
+        Long tenantId, boolean addHba1c, boolean setBgDefaultFrequency, boolean isPregnancyAnc) {
         Logger.logDebug("In PatientTreatmentPlanServiceImpl, create provisional Treatment plan");
         PatientTreatmentPlan treatmentPlan = getPatientTreatmentPlanByPatientTracker(patientTracker.getId());
         List<Frequency> frequencyList =  new ArrayList<>(frequencyService.getFrequencyListByRiskLevel(cvdRiskLevel));
@@ -116,6 +121,9 @@ public class PatientTreatmentPlanServiceImpl implements PatientTreatmentPlanServ
             treatmentPlan.setRiskLevel(cvdRiskLevel);
             treatmentPlan.setBgCheckFrequency(setBgDefaultFrequency ? Constants.BG_DEFAULT_FREQUENCY : Constants.BG_PROVISIONAL_FREQUENCY_NAME);
             treatmentPlan.setIsProvisional(Constants.BOOLEAN_TRUE);
+            if(isPregnancyAnc) {
+                setPregnancyTreatmentPlan(patientTracker, frequencyList);
+            }
             setFrequencies(frequencyList, treatmentPlan, setBgDefaultFrequency);
             treatmentPlan = patientTreatmentPlanRepository.save(treatmentPlan);
             treatmentPlanResponse = updateNextFollowupDetails(treatmentPlan, frequencyList, patientTracker, frequencyMap, frequencyTypeMap, addHba1c, setBgDefaultFrequency);
@@ -232,6 +240,10 @@ public class PatientTreatmentPlanServiceImpl implements PatientTreatmentPlanServ
                     treatmentPlan.setMedicalReviewFrequency(frequency.getName());
                     treatmentPlanDurations.put(Constants.MEDICAL_REVIEW_FREQUENCY, frequency.getName());
                     break;
+                    case Constants.FREQUENCY_CHO_CHECK:
+                        treatmentPlan.setChoCheckFrequency(frequency.getName());
+                        treatmentPlanDurations.put(Constants.CHO_CHECK_FREQUENCY, frequency.getName());
+                        break;
                 default:
                     break;
                 }
@@ -314,7 +326,7 @@ public class PatientTreatmentPlanServiceImpl implements PatientTreatmentPlanServ
         for (FrequencyDTO frequency : frequencies) {
             Map<String, String> responseAsMap = new HashMap<>();
             switch (frequency.getType()) {
-                case Constants.FREQUENCY_MEDICAL_REVIEW, Constants.FREQUENCY_BP_CHECK, Constants.FREQUENCY_HBA1C_CHECK:
+                case Constants.FREQUENCY_MEDICAL_REVIEW, Constants.FREQUENCY_BP_CHECK, Constants.FREQUENCY_HBA1C_CHECK, Constants.FREQUENCY_CHO_CHECK:
                     responseAsMap.put(Constants.LABEL, frequencyTypeMap.get(frequency.getType()));
                     responseAsMap.put(Constants.VALUE, frequency.getName());
                     responseList.add(responseAsMap);
@@ -352,6 +364,7 @@ public class PatientTreatmentPlanServiceImpl implements PatientTreatmentPlanServ
             existPatientTreatmentPlan.setBpCheckFrequency(patientTreatmentPlan.getBpCheckFrequency());
             existPatientTreatmentPlan.setHba1cCheckFrequency(patientTreatmentPlan.getHba1cCheckFrequency());
             existPatientTreatmentPlan.setMedicalReviewFrequency(patientTreatmentPlan.getMedicalReviewFrequency());
+            existPatientTreatmentPlan.setChoCheckFrequency(patientTreatmentPlan.getChoCheckFrequency());
             response = patientTreatmentPlanRepository.save(existPatientTreatmentPlan);
         }
 
@@ -398,4 +411,38 @@ public class PatientTreatmentPlanServiceImpl implements PatientTreatmentPlanServ
         return treatmentPlans.isEmpty() ? null : treatmentPlans.get(0);
     }
 
+    /**
+     * <p>
+     * This method is used to prepare provisional treatment plan for pregnancy ANC
+     * </p>
+     *
+     * @param patientTracker - patient tracker entity
+     * @param frequencyList  - list of frequency
+     */
+    public void setPregnancyTreatmentPlan(PatientTracker patientTracker, List<Frequency> frequencyList) {
+        PatientPregnancyDetails pregnancyDetails = pregnancyDetailsRepository.findByPatientTrackIdAndIsDeleted(patientTracker.getId(), Constants.BOOLEAN_FALSE);
+        if (!Objects.isNull(pregnancyDetails)) {
+            Date lastMenstrualDate = pregnancyDetails.getLastMenstrualPeriodDate();
+            int gestationalWeeks = DateUtil.getWeeks(lastMenstrualDate);
+            if (gestationalWeeks >= 4 && gestationalWeeks <= 36) {
+                ModelMapper mapper = new ModelMapper();
+                List<Frequency> frequencies = frequencyService.getFrequencies();
+                List<Frequency> defaultFrequencies = frequencies.stream().filter(frequency -> frequency.getType().equals(Constants.DEFAULT)).toList();
+                boolean isDangerSymptoms = Objects.isNull(pregnancyDetails.getIsDangerSymptom()) ? Constants.BOOLEAN_FALSE : pregnancyDetails.getIsDangerSymptom();
+                List<String> treatmentPlans = Constants.PREGNANCY_TREATMENT_PLANS.entrySet().stream().filter(treatmentPlan -> treatmentPlan.getValue().contains(gestationalWeeks))
+                        .map(Map.Entry::getKey).toList();
+                List<Frequency> medicalReviewFrequencies = defaultFrequencies.stream().filter(frequency -> frequency.getName().equals(isDangerSymptoms ?
+                        Constants.EVERY_TWO_WEEKS : treatmentPlans.get(0))).toList();
+                FrequencyDTO medicalReviewFrequency = mapper.map(medicalReviewFrequencies.get(0), FrequencyDTO.class);
+                medicalReviewFrequency.setType(Constants.FREQUENCY_MEDICAL_REVIEW);
+                frequencyList.add(mapper.map(medicalReviewFrequency, Frequency.class));
+                if (isDangerSymptoms) {
+                    List<Frequency> choFrequencies = defaultFrequencies.stream().filter(frequency -> frequency.getName().equals(Constants.EVERY_ONE_MONTH)).toList();
+                    FrequencyDTO choFrequency = mapper.map(choFrequencies.get(0), FrequencyDTO.class);
+                    choFrequency.setType(Constants.FREQUENCY_CHO_CHECK);
+                    frequencyList.add(mapper.map(choFrequency, Frequency.class));
+                }
+            }
+        }
+    }
 }
