@@ -797,6 +797,7 @@ public class ScreeningLogServiceImpl implements ScreeningLogService {
                 patientSymptom.setPatientTrackId(patientTracker.getId());
                 patientSymptom.setAssessmentLogId(assessmentLogId);
                 patientSymptom.setPatientPregnancyId(patientPregnancyId);
+                patientSymptom.setAssessmentTenantId(siteTenantId);
                 if (symptom.getName().equals(Constants.OTHER)) {
                     patientSymptom.setOtherSymptom(pregnancyAncDTO.getPregnancyOtherSymptoms());
                 }
@@ -854,7 +855,7 @@ public class ScreeningLogServiceImpl implements ScreeningLogService {
     }
 
     private void createGlucoseSymptoms(ScreeningLogDTO screeningLogDto, PatientTracker patientTracker,
-                                       Long siteTenantId, Long bpLogId, Long glucoseLogId, Long assessmentId) {
+                                       Long siteTenantId, Long bpLogId, Long glucoseLogId, Long assessmentLogId) {
         List<PregnancySymptomsDTO> symptoms = screeningLogDto.getGlucoseLog().getDiabetes();
         List<PatientSymptom> patientSymptoms = new ArrayList<>();
         for(PregnancySymptomsDTO symptom: symptoms) {
@@ -866,7 +867,8 @@ public class ScreeningLogServiceImpl implements ScreeningLogService {
             patientSymptom.setName(symptom.getName());
             patientSymptom.setGlucoseLogId(glucoseLogId);
             patientSymptom.setPatientTrackId(patientTracker.getId());
-            patientSymptom.setPatientTrackId(assessmentId);
+            patientSymptom.setAssessmentLogId(assessmentLogId);
+            patientSymptom.setAssessmentTenantId(siteTenantId);
             if (patientSymptom.getName().equalsIgnoreCase(Constants.OTHER) && !StringUtils.isBlank(screeningLogDto.getGlucoseLog().getDiabetesOtherSymptoms())){
                 patientSymptom.setOtherSymptom(screeningLogDto.getGlucoseLog().getDiabetesOtherSymptoms());
             }

@@ -931,6 +931,7 @@ public class TestDataProvider {
         data.setPatientTrackId(1l);
         data.setType(Constants.DIABETES);
         data.setName(Constants.NAME);
+        data.setAssessmentTenantId(1L);
         return data;
     }
 

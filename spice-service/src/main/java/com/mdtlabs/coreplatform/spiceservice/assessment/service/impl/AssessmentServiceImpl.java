@@ -175,7 +175,7 @@ public class AssessmentServiceImpl implements AssessmentService {
         Long glucoseId = constructGlucoseLog(assessmentDto, response);
         Long assessmentLogId = patientAssessmentRepository.save(new PatientAssessment(bpLog.getId(), glucoseId,
                 Constants.ASSESSMENT, assessmentDto.getTenantId(), assessmentDto.getPatientTrackId(), bpLog.getAssessmentTenantId())).getId();
-        boolean pregnancyRedRisk = setPregnancySymptoms(assessmentDto.getPregnancyAnc(), bpLog.getId(), patientTracker.getId(), assessmentLogId, bpLog.getAssessmentTenantId());
+        boolean pregnancyRedRisk = setPregnancySymptoms(assessmentDto.getPregnancyAnc(), bpLog.getId(), patientTracker.getId(), assessmentLogId, bpLog.getAssessmentTenantId(), glucoseId);
         if (pregnancyRedRisk) {
             riskLevel = Constants.HIGH;
             patientTracker.setRiskLevel(riskLevel);
@@ -530,9 +530,6 @@ public class AssessmentServiceImpl implements AssessmentService {
 
         for (SymptomDTO symptom : symptomDtos) {
             PatientSymptom patientSymptom = new PatientSymptom();
-            if (Constants.HYPERTENSION.equals(symptom.getType())) {
-                patientSymptom.setBpLogId(bpLogId);
-            }
             if (Constants.DIABETES.equals(symptom.getType()) && !Objects.isNull(glucoseLogId)) {
                 patientSymptom.setGlucoseLogId(glucoseLogId);
             }
@@ -738,7 +735,7 @@ public class AssessmentServiceImpl implements AssessmentService {
      * @param patientTrackerId - patientTracker id
      * @param assessmentLogId  - assessmentLog id
      */
-    public boolean setPregnancySymptoms(PregnancyAncDTO pregnancyAncDTO, Long bpLogId, Long patientTrackerId, Long assessmentLogId, Long assessmentTenantId) {
+    public boolean setPregnancySymptoms(PregnancyAncDTO pregnancyAncDTO, Long bpLogId, Long patientTrackerId, Long assessmentLogId, Long assessmentTenantId, Long glucoseLogId) {
         boolean redRisk = false;
         if (!Objects.isNull(pregnancyAncDTO) && !Objects.isNull(pregnancyAncDTO.getPregnancySymptoms()) && !pregnancyAncDTO.getPregnancySymptoms().isEmpty()) {
             List<PatientSymptom> pregnancySymptomList = new ArrayList<>();
@@ -753,6 +750,7 @@ public class AssessmentServiceImpl implements AssessmentService {
                 patientSymptom.setPatientTrackId(patientTrackerId);
                 patientSymptom.setAssessmentLogId(assessmentLogId);
                 patientSymptom.setAssessmentTenantId(assessmentTenantId);
+                patientSymptom.setGlucoseLogId(glucoseLogId);
                 if (symptom.getName().equals(Constants.OTHER)) {
                     patientSymptom.setOtherSymptom(pregnancyAncDTO.getPregnancyOtherSymptoms());
                 }
