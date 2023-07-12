@@ -71,6 +71,7 @@ public class OfflineLogServiceImpl implements OfflineLogService {
                 PatientTracker patientTracker = patientTrackers.get(Constants.ZERO);
                 assessmentDTO.setPatientTrackId(patientTracker.getId());
                 assessmentDTO.setIsRegularSmoker(patientTracker.getIsRegularSmoker());
+                offlineLog.setPatientTrackId(patientTracker.getId());
                 Map<String, Object> riskValues = riskAlgorithm.getCVDRiskDetails(offlineLog.getCountryId(), patientTracker.getAge(),
                         patientTracker.getGender(), assessmentDTO.getBpLog().getBmi(),
                         assessmentDTO.getBpLog().getAvgSystolic(), patientTracker.getIsRegularSmoker());
