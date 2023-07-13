@@ -176,7 +176,7 @@ class AssessmentServiceImplTest {
         List<PatientMedicalCompliance> medicalCompliances = patientMedicalComplianceService
                 .addPatientMedicalCompliance(patientMedicalCompliances);
         List<PatientMedicalCompliance> response = assessmentService.createPatientCompliances(complianceDTOS,
-                1l, 1l, 1l, 1l);
+                1l, 1l, 1l, 1l, 1l);
         Assertions.assertEquals(medicalCompliances.size(), patientMedicalCompliances.size());
         Assertions.assertEquals(response, medicalCompliances);
     }
@@ -339,7 +339,7 @@ class AssessmentServiceImplTest {
         when(patientSymptomService.addPatientSymptoms(patientSymptomList)).thenReturn(patientSymptomList);
         //then
         List<PatientSymptom> actualList = assessmentService.createPatientSymptoms(symptomDTOS,
-                bpLogId, glucoseLogId, patientTrackId, assessmentId, assessmentTenantId);
+                bpLogId, glucoseLogId, patientTrackId, assessmentId, assessmentTenantId, assessmentTenantId);
         Assertions.assertEquals(patientSymptomList, actualList);
         //given
         symptomDTO.setType(Constants.HYPERTENSION);
@@ -351,7 +351,7 @@ class AssessmentServiceImplTest {
         when(patientSymptomService.addPatientSymptoms(patientSymptomList)).thenReturn(patientSymptomList);
         //then
         actualList = assessmentService.createPatientSymptoms(symptomDTOS,
-                bpLogId, glucoseLogId, patientTrackId, assessmentId, assessmentTenantId);
+                bpLogId, glucoseLogId, patientTrackId, assessmentId, assessmentTenantId, assessmentTenantId);
         Assertions.assertEquals(patientSymptomList, actualList);
         //given
         symptomDTO.setType(Constants.OTHER);
@@ -363,7 +363,7 @@ class AssessmentServiceImplTest {
         when(patientSymptomService.addPatientSymptoms(patientSymptomList)).thenReturn(patientSymptomList);
         //then
         actualList = assessmentService.createPatientSymptoms(symptomDTOS,
-                bpLogId, glucoseLogId, patientTrackId, assessmentId, assessmentTenantId);
+                bpLogId, glucoseLogId, patientTrackId, assessmentId, assessmentTenantId, assessmentTenantId);
         Assertions.assertEquals(patientSymptomList, actualList);
     }
 

@@ -403,8 +403,9 @@ class StaticDataServiceImplTest {
         Map<String,String> bpMap = Map.of(Constants.LABLE_NAME, "Blood Pressure Check Frequency", Constants.FREQ_KEY, "bpCheckFrequency");
         Map<String,String> bgMap = Map.of(Constants.LABLE_NAME, "Blood Glucose Check Frequency", Constants.FREQ_KEY, "bgCheckFrequency");
         Map<String,String> hbA1Map = Map.of(Constants.LABLE_NAME, "Hba1c Check Frequency", Constants.FREQ_KEY, "hba1cCheckFrequency");
+        Map<String,String> chpMap = Map.of(Constants.LABLE_NAME, Constants.CHO_CHECK_FREQUENCY, Constants.FREQ_KEY, "choCheckFrequency");
 
-        List<Map<String, String>> forms = Arrays.asList(hbA1Map, formLables, bpMap, bgMap);
+        List<Map<String, String>> forms = Arrays.asList(hbA1Map, formLables, bpMap, bgMap, chpMap);
         Constants.FREQUENCY_LIST = frequencies;
         List<String> options = List.of(Constants.FREQUENCY_MEDICAL_REVIEW);
         medicalReviewStaticDataDTO.setTreatmentPlanFormData(Map.of(Constants.FORMS, forms, Constants.OPTIONS, options));
@@ -412,11 +413,14 @@ class StaticDataServiceImplTest {
         FrequencyType secondFrequencyType = TestDataProvider.getFrequencyType(Constants.FREQUENCY_HBA1C_CHECK, Constants.HBA1C_CHECK_FREQUENCY, Constants.TWO);
         FrequencyType thirdFrequencyType = TestDataProvider.getFrequencyType(Constants.FREQUENCY_BG_CHECK, Constants.BG_CHECK_FREQUENCY, Constants.TWO);
         FrequencyType fourthFrequencyType = TestDataProvider.getFrequencyType(Constants.FREQUENCY_BP_CHECK, Constants.BP_CHECK_FREQUENCY, Constants.FOUR);
+        FrequencyType frequencyTypeTestData = TestDataProvider.getFrequencyType(Constants.FREQUENCY_CHO_CHECK, Constants.CHO_CHECK_FREQUENCY, Constants.FOUR);
+
         List<FrequencyType> frequencyTypes = new ArrayList<>();
         frequencyTypes.add(frequencyType);
         frequencyTypes.add(secondFrequencyType);
         frequencyTypes.add(thirdFrequencyType);
         frequencyTypes.add(fourthFrequencyType);
+        frequencyTypes.add(frequencyTypeTestData);
         Culture defaultCulture = new Culture();
         defaultCulture.setId(1L);
 

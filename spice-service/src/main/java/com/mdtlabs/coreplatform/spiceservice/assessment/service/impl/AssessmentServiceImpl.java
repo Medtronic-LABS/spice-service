@@ -171,9 +171,9 @@ public class AssessmentServiceImpl implements AssessmentService {
         Long glucoseId = constructGlucoseLog(assessmentDto, response);
         Long assessmentLogId = patientAssessmentRepository.save(new PatientAssessment(bpLog.getId(), glucoseId,
                 Constants.ASSESSMENT, assessmentDto.getTenantId(), assessmentDto.getPatientTrackId(), bpLog.getAssessmentTenantId())).getId();
-        Boolean pregnancyRedRisk = setPregnancySymptoms(assessmentDto.getPregnancyAnc(), bpLog.getId(), patientTracker.getId(), assessmentLogId, bpLog.getAssessmentTenantId(), glucoseId);
         patientTracker.setIsPregnancyRisk(Constants.BOOLEAN_FALSE);
-        if (Boolean.TRUE.equals(pregnancyRedRisk)) {
+        Boolean pregnancyRedRisk = setPregnancySymptoms(assessmentDto.getPregnancyAnc(), bpLog.getId(), patientTracker.getId(), assessmentLogId, bpLog.getAssessmentTenantId(), glucoseId, bpLog.getTenantId());
+        if (!Objects.isNull(pregnancyRedRisk) && pregnancyRedRisk) {
             riskLevel = Constants.HIGH;
             patientTracker.setRiskLevel(riskLevel);
             patientTracker.setIsPregnancyRisk(Constants.BOOLEAN_TRUE);
@@ -308,13 +308,14 @@ public class AssessmentServiceImpl implements AssessmentService {
         Logger.logInfo("In AssessmentServiceImpl, constructing patient response");
         if (!Objects.isNull(assessmentDto.getSymptoms()) && !assessmentDto.getSymptoms().isEmpty()) {
             List<PatientSymptom> patientSymptoms = createPatientSymptoms(assessmentDto.getSymptoms(), bpLog.getId(),
-                    glucoseId, assessmentDto.getPatientTrackId(), assessmentLogId, bpLog.getAssessmentTenantId());
+                    glucoseId, assessmentDto.getPatientTrackId(), assessmentLogId, bpLog.getAssessmentTenantId(), bpLog.getTenantId());
             response.setSymptoms(patientSymptoms);
 
         }
         if (!Objects.isNull(assessmentDto.getCompliances()) && !assessmentDto.getCompliances().isEmpty()) {
             List<PatientMedicalCompliance> patientMedicalCompliances = createPatientCompliances(
-                    assessmentDto.getCompliances(), bpLog.getId(), assessmentDto.getPatientTrackId(), assessmentLogId, bpLog.getAssessmentTenantId());
+                    assessmentDto.getCompliances(), bpLog.getId(), assessmentDto.getPatientTrackId(), assessmentLogId, bpLog.getAssessmentTenantId(),
+                    bpLog.getTenantId());
             response.setMedicalCompliance(patientMedicalCompliances);
         }
     }
@@ -524,7 +525,7 @@ public class AssessmentServiceImpl implements AssessmentService {
      * @param patientTrackerId - patientTracker id
      */
     public List<PatientSymptom> createPatientSymptoms(List<SymptomDTO> symptomDtos, Long bpLogId, Long glucoseLogId,
-                                                      Long patientTrackerId, Long assessmentLogId, Long assessmentTenantId) {
+                                                      Long patientTrackerId, Long assessmentLogId, Long assessmentTenantId, Long tenantId) {
         Logger.logInfo("In AssessmentServiceImpl, creating patient symptoms information");
         List<PatientSymptom> patientSymptomList = new ArrayList<>();
 
@@ -542,6 +543,7 @@ public class AssessmentServiceImpl implements AssessmentService {
             patientSymptom.setAssessmentLogId(assessmentLogId);
             patientSymptom.setAssessmentTenantId(assessmentTenantId);
             patientSymptomList.add(patientSymptom);
+            patientSymptom.setTenantId(tenantId);
         }
         return patientSymptomService.addPatientSymptoms(patientSymptomList);
     }
@@ -555,7 +557,7 @@ public class AssessmentServiceImpl implements AssessmentService {
      * @param assessmentLogId - assessment log id
      */
     public List<PatientMedicalCompliance> createPatientCompliances(List<ComplianceDTO> compliances, Long bpLogId,
-                                                                   Long patientTrackId, Long assessmentLogId, Long assessmentTennantId) {
+                                                                   Long patientTrackId, Long assessmentLogId, Long assessmentTennantId, Long tenantId) {
         Logger.logInfo("In AssessmentServiceImpl, creating patient complainces information");
         List<PatientMedicalCompliance> patientMedicalCompliances = new ArrayList<>();
         for (ComplianceDTO compliance : compliances) {
@@ -565,6 +567,7 @@ public class AssessmentServiceImpl implements AssessmentService {
             patientMedicalCompliance.setPatientTrackId(patientTrackId);
             patientMedicalCompliance.setName(compliance.getName());
             patientMedicalCompliance.setAssessmentLogId(assessmentLogId);
+            patientMedicalCompliance.setTenantId(tenantId);
             patientMedicalCompliance.setOtherCompliance(compliance.getOtherCompliance());
             patientMedicalCompliance.setAssessmentTenantId(assessmentTennantId);
             patientMedicalCompliances.add(patientMedicalCompliance);
@@ -735,11 +738,13 @@ public class AssessmentServiceImpl implements AssessmentService {
      * @param patientTrackerId - patientTracker id
      * @param assessmentLogId  - assessmentLog id
      */
-    public Boolean setPregnancySymptoms(PregnancyAncDTO pregnancyAncDTO, Long bpLogId, Long patientTrackerId, Long assessmentLogId, Long assessmentTenantId) {
+    public Boolean setPregnancySymptoms(PregnancyAncDTO pregnancyAncDTO, Long bpLogId, Long patientTrackerId, Long assessmentLogId, 
+            Long assessmentTenantId, Long glucoseLogId, Long tenantId) {
 		Boolean redRisk = null;
         if (!Objects.isNull(pregnancyAncDTO) && !Objects.isNull(pregnancyAncDTO.getPregnancySymptoms()) && !pregnancyAncDTO.getPregnancySymptoms().isEmpty()) {
             List<PatientSymptom> pregnancySymptomList = new ArrayList<>();
             List<PregnancySymptomsDTO> pregnancySymptomsList = pregnancyAncDTO.getPregnancySymptoms();
+            PatientPregnancyDetails pregnancyDetails = pregnancyDetailsRepository.findByPatientTrackIdAndIsLatestAndIsDeleted(patientTrackerId, Constants.BOOLEAN_TRUE, Constants.BOOLEAN_FALSE);
             redRisk = Boolean.FALSE;
             for (PregnancySymptomsDTO symptom : pregnancySymptomsList) {
                 PatientSymptom patientSymptom = new PatientSymptom();
@@ -751,6 +756,7 @@ public class AssessmentServiceImpl implements AssessmentService {
                 patientSymptom.setAssessmentLogId(assessmentLogId);
                 patientSymptom.setAssessmentTenantId(assessmentTenantId);
                 patientSymptom.setGlucoseLogId(glucoseLogId);
+                patientSymptom.setTenantId(tenantId);
                 if (symptom.getName().equals(Constants.OTHER)) {
                     patientSymptom.setOtherSymptom(pregnancyAncDTO.getPregnancyOtherSymptoms());
                 }
@@ -839,6 +845,7 @@ public class AssessmentServiceImpl implements AssessmentService {
                 assessmentResponseDTO.setGad7(gad7Response);
             }
             mentalHealth.setPatientTrackId(patientTracker.getId());
+            mentalHealth.setTenantId(assessmentDto.getTenantId());
             mentalHealthService.createMentalHealth(mentalHealth, patientTracker, Boolean.TRUE);
         }
     }

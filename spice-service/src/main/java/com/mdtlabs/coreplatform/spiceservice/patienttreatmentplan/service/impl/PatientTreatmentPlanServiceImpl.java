@@ -365,6 +365,7 @@ public class PatientTreatmentPlanServiceImpl implements PatientTreatmentPlanServ
             existPatientTreatmentPlan.setHba1cCheckFrequency(patientTreatmentPlan.getHba1cCheckFrequency());
             existPatientTreatmentPlan.setMedicalReviewFrequency(patientTreatmentPlan.getMedicalReviewFrequency());
             existPatientTreatmentPlan.setChoCheckFrequency(patientTreatmentPlan.getChoCheckFrequency());
+            existPatientTreatmentPlan.setTenantId(UserSelectedTenantContextHolder.get());
             response = patientTreatmentPlanRepository.save(existPatientTreatmentPlan);
         }
 
