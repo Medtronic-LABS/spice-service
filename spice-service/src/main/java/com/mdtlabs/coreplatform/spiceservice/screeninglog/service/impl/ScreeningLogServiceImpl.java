@@ -166,12 +166,15 @@ public class ScreeningLogServiceImpl implements ScreeningLogService {
         }
         BpLog bpLog = createBpLog(screeningLogDto, patientTracker);
         bpLog.setScreeningId(screeningLogResponse.getId());
+        bpLog.setTenantId(patientTracker.getTenantId());
         bpLogService.addBpLog(bpLog, Constants.BOOLEAN_FALSE, Constants.BOOLEAN_FALSE);
         GlucoseLog glucoseLog = addGlucoseLog(screeningLogDto, patientTracker, screeningLogResponse);
+        glucoseLog.setTenantId(patientTracker.getTenantId());
         screeningLogResponse.setPatientTrackId(patientTracker.getId());
         Long glucoseId = Objects.isNull(glucoseLog) ? null : glucoseLog.getId();
+
         Long assessmentLogId = patientAssessmentRepository.save(new PatientAssessment(bpLog.getId(), glucoseId, Constants.SCREENING,
-                screeningLogData.getTenantId(), patientTracker.getId(), bpLog.getAssessmentTenantId())).getId();
+                patientTracker.getTenantId(), patientTracker.getId(), bpLog.getAssessmentTenantId())).getId();
         if (!Objects.isNull(screeningLogDto.getGlucoseLog()) && !Objects.isNull(screeningLogDto.getGlucoseLog().getDiabetes())){
             createGlucoseSymptoms(screeningLogDto, patientTracker, site.getTenantId(), bpLog.getId(), glucoseId, assessmentLogId);
         }
@@ -801,6 +804,7 @@ public class ScreeningLogServiceImpl implements ScreeningLogService {
                 patientSymptom.setAssessmentLogId(assessmentLogId);
                 patientSymptom.setPatientPregnancyId(patientPregnancyId);
                 patientSymptom.setAssessmentTenantId(siteTenantId);
+                patientSymptom.setTenantId(patientTracker.getTenantId());
                 if (symptom.getName().equals(Constants.OTHER)) {
                     patientSymptom.setOtherSymptom(pregnancyAncDTO.getPregnancyOtherSymptoms());
                 }
@@ -872,6 +876,7 @@ public class ScreeningLogServiceImpl implements ScreeningLogService {
             patientSymptom.setPatientTrackId(patientTracker.getId());
             patientSymptom.setAssessmentLogId(assessmentLogId);
             patientSymptom.setAssessmentTenantId(siteTenantId);
+            patientSymptom.setTenantId(patientTracker.getTenantId());
             if (patientSymptom.getName().equalsIgnoreCase(Constants.OTHER) && !StringUtils.isBlank(screeningLogDto.getGlucoseLog().getDiabetesOtherSymptoms())){
                 patientSymptom.setOtherSymptom(screeningLogDto.getGlucoseLog().getDiabetesOtherSymptoms());
             }
