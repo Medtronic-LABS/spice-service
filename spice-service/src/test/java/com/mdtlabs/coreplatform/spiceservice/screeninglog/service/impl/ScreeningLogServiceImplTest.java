@@ -293,7 +293,7 @@ class ScreeningLogServiceImplTest {
         when(screeningMapper.mapScreeningLog(screeningLogDTO, newScreeningLog, site)).thenReturn(screeningLog);
         when(screeningLogRepository.save(screeningLogWithOutId)).thenReturn(screeningLogWithId);
         when(screeningMapper.mapPatientTracker(new PatientTracker(), screeningLogDTO, site)).thenReturn(patientTracker);
-
+        commonUtil.when(() -> CommonUtil.isGlucoseLogGiven(screeningLogDTO.getGlucoseLog())).thenReturn(true);
         // then
         ScreeningLog response = screeningLogServiceImpl.addScreeningLog(screeningLogDTO);
         Assertions.assertNotNull(siteDetails.getBody());
@@ -345,6 +345,7 @@ class ScreeningLogServiceImplTest {
         when(screeningLogRepository.save(screeningLogWithOutId)).thenReturn(screeningLogWithId);
         screeningLogDTO.setPhq4(null);
         when(screeningMapper.mapPatientTracker(new PatientTracker(), screeningLogDTO, site)).thenReturn(patientTracker);
+        commonUtil.when(() -> CommonUtil.isGlucoseLogGiven(screeningLogDTO.getGlucoseLog())).thenReturn(true);
 
         // then
         ScreeningLog response = screeningLogServiceImpl.addScreeningLog(screeningLogDTO);
@@ -391,6 +392,7 @@ class ScreeningLogServiceImplTest {
         when(assessmentRepository.save( any(PatientAssessment.class))).thenReturn(patientAssessment);
         when(screeningMapper.mapScreeningLog(screeningLogDTO, newScreeningLog, site)).thenReturn(screeningLog);
         when(screeningLogRepository.save(screeningLogWithOutId)).thenReturn(screeningLogWithId);
+        commonUtil.when(() -> CommonUtil.isGlucoseLogGiven(screeningLogDTO.getGlucoseLog())).thenReturn(true);
 
         // test data
         screeningLogDTO.setPhq4(null);
@@ -462,11 +464,11 @@ class ScreeningLogServiceImplTest {
         when(modelMapper.map(screeningLogDTO.getPregnancyAnc(), PatientPregnancyDetails.class)).thenReturn(pregnancyDetails);
         when(patientPregnancyDetailsRepository.save(pregnancyDetails)).thenReturn(pregnancyDetails);
         screeningLogDTO.setCustomizedWorkflows(List.of());
-        screeningLogDTO.setGlucoseLog(null);
+        screeningLogDTO.setGlucoseLog(TestDataProvider.getGlucoseLog());
         when(userApiInterface.getUsersByRoleName(Constants.AUTH_TOKEN_SUBJECT, 1L, Constants.ROLE_RED_RISK_USER)).thenReturn(users);
         when(notificationApiInterface.saveOutBoundSms(anyString(), anyLong(), anyList())).thenReturn(Constants.MAIL_SMTP_SSL_TRUST);
         when(redRiskNotificationRepository.save(any(RedRiskNotification.class))).thenReturn(redRiskNotification);
-
+        when(CommonUtil.isGlucoseLogGiven(screeningLogDTO.getGlucoseLog())).thenReturn(true);
         // then
         ScreeningLog response = screeningLogServiceImpl.addScreeningLog(screeningLogDTO);
         Assertions.assertNotNull(siteDetails.getBody());
@@ -528,11 +530,11 @@ class ScreeningLogServiceImplTest {
         when(screeningLogRepository.findById(1l)).thenReturn(Optional.ofNullable(screeningLog));
         when(screeningLogRepository.save(screeningLogWithOutId)).thenReturn(screeningLogWithId);
         screeningLogDTO.setCustomizedWorkflows(List.of());
-        screeningLogDTO.setGlucoseLog(null);
+        screeningLogDTO.setGlucoseLog(TestDataProvider.getGlucoseLog());
         when(userApiInterface.getUsersByRoleName(Constants.AUTH_TOKEN_SUBJECT, 1L, Constants.ROLE_RED_RISK_USER)).thenReturn(users);
         when(notificationApiInterface.saveOutBoundSms(anyString(), anyLong(), anyList())).thenReturn(Constants.MAIL_SMTP_SSL_TRUST);
         when(redRiskNotificationRepository.save(any(RedRiskNotification.class))).thenReturn(redRiskNotification);
-
+        when(CommonUtil.isGlucoseLogGiven(screeningLogDTO.getGlucoseLog())).thenReturn(true);
         // then
         ScreeningLog response = screeningLogServiceImpl.addScreeningLog(screeningLogDTO);
         Assertions.assertNotNull(siteDetails.getBody());
@@ -564,7 +566,7 @@ class ScreeningLogServiceImplTest {
         PatientTracker patientTracker = TestDataProvider.getPatientTracker();
         Map<String, Object> customizationModule = new HashMap<String, Object>();
         screeningLogDTO.setCustomizedWorkflows(List.of(customizationModule));
-        screeningLogDTO.setGlucoseLog(null);
+        screeningLogDTO.setGlucoseLog(TestDataProvider.getGlucoseLog());
         screeningLogWithId.setId(1l);
         screeningLogWithOutId.setIsLatest(true);
         ResponseEntity<Site> siteDetails = new ResponseEntity<>(site, HttpStatus.OK);
@@ -585,6 +587,7 @@ class ScreeningLogServiceImplTest {
         when(screeningMapper.mapScreeningLog(screeningLogDTO, newScreeningLog, site)).thenReturn(screeningLog);
         when(screeningMapper.mapPatientTracker(patientTracker, screeningLogDTO, site)).thenReturn(patientTracker);
         when(screeningLogRepository.save(screeningLogWithOutId)).thenReturn(screeningLogWithId);
+        commonUtil.when(() -> CommonUtil.isGlucoseLogGiven(screeningLogDTO.getGlucoseLog())).thenReturn(true);
 
         //then
         ScreeningLog response = screeningLogServiceImpl.addScreeningLog(screeningLogDTO);
@@ -914,7 +917,8 @@ class ScreeningLogServiceImplTest {
         when(screeningLogRepository.findById(1l)).thenReturn(Optional.ofNullable(screeningLog));
         when(screeningLogRepository.save(screeningLogWithOutId)).thenReturn(screeningLogWithId);
         screeningLogDTO.setCustomizedWorkflows(List.of());
-        screeningLogDTO.setGlucoseLog(null);
+        screeningLogDTO.setGlucoseLog(TestDataProvider.getGlucoseLog());
+        when(CommonUtil.isGlucoseLogGiven(screeningLogDTO.getGlucoseLog())).thenReturn(true);
 
         // then
         ScreeningLog response = screeningLogServiceImpl.addScreeningLog(screeningLogDTO);
@@ -963,7 +967,7 @@ class ScreeningLogServiceImplTest {
         userResponseDTO.setTenantId(TestConstants.ONE);
         ResponseEntity<List<UserResponseDTO>> users = new ResponseEntity<>(List.of(userResponseDTO), HttpStatus.OK);
         RedRiskNotification redRiskNotification = TestDataProvider.getRedRiskNotification();
-
+//        MockedStatic<CommonUtil> commonUtil = mockStatic(CommonUtil.class);
         // when
         TestDataProvider.init();
         TestDataProvider.getStaticMock();
@@ -973,8 +977,9 @@ class ScreeningLogServiceImplTest {
         when(apiInterface.getSiteById(Constants.AUTH_TOKEN_SUBJECT, 1l, 1L)).thenReturn(siteDetails);
         when(patientTrackerService.findByNationalIdIgnoreCaseAndCountryIdAndIsDeleted("123qwe456",
                 1l, Constants.BOOLEAN_FALSE)).thenReturn(patientTracker);
+
         when(assessmentRepository.save(new PatientAssessment(1l,
-                null, Constants.SCREENING, null, 1l, null))).thenReturn(patientAssessment);
+                1l, Constants.SCREENING, null, 1l, null))).thenReturn(patientAssessment);
         when(screeningMapper.mapScreeningLog(screeningLogDTO, newScreeningLog, site)).thenReturn(screeningLog);
         when(screeningMapper.mapPatientTracker(patientTracker, screeningLogDTO, site)).thenReturn(patientTracker);
         when(screeningLogRepository.findById(1l)).thenReturn(Optional.ofNullable(screeningLog));
@@ -984,10 +989,11 @@ class ScreeningLogServiceImplTest {
         when(modelMapper.map(screeningLogDTO.getPregnancyAnc(), PatientPregnancyDetails.class)).thenReturn(pregnancyDetails);
         when(patientPregnancyDetailsRepository.save(pregnancyDetails)).thenReturn(pregnancyDetails);
         screeningLogDTO.setCustomizedWorkflows(List.of());
-        screeningLogDTO.setGlucoseLog(null);
+        screeningLogDTO.setGlucoseLog(TestDataProvider.getGlucoseLog());
         when(userApiInterface.getUsersByRoleName(Constants.AUTH_TOKEN_SUBJECT, 1L, Constants.ROLE_RED_RISK_USER)).thenReturn(users);
         when(notificationApiInterface.saveOutBoundSms(anyString(), anyLong(), anyList())).thenReturn(Constants.MAIL_SMTP_SSL_TRUST);
         when(redRiskNotificationRepository.save(any(RedRiskNotification.class))).thenReturn(redRiskNotification);
+        when(CommonUtil.isGlucoseLogGiven(screeningLogDTO.getGlucoseLog())).thenReturn(true);
 
         // then
         ScreeningLog response = screeningLogServiceImpl.addScreeningLog(screeningLogDTO);
