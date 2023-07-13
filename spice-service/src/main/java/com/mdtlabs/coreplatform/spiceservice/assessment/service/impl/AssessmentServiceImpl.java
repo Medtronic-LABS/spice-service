@@ -768,7 +768,6 @@ public class AssessmentServiceImpl implements AssessmentService {
                 pregnancyDetails.setIsDangerSymptom(redRisk);
                 pregnancyDetailsRepository.save(pregnancyDetails);
             }
-            redRisk = Boolean.TRUE;
         }
         return redRisk;
     }

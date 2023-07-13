@@ -654,6 +654,8 @@ class PatientServiceImplTest {
         MockedStatic<ConversionUtil> conversionUtil = mockStatic(ConversionUtil.class);
         pregnancyDetails.setDiagnosis(List.of(Constants.NONE));
         pregnancyDetails.setIsLatest(Boolean.FALSE);
+        pregnancyDetails.setConfirmDiagnosis(List.of(Constants.NONE));
+        patientTracker.setIsConfirmDiagnosis(Boolean.FALSE);
         requestDTO.setActualDeliveryDate(new Date());
 
         //when

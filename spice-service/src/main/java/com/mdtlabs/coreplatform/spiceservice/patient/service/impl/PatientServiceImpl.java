@@ -9,7 +9,6 @@ import java.util.Map;
 import java.util.Objects;
 import java.util.Optional;
 
-
 import javax.sql.DataSource;
 
 import org.modelmapper.Conditions;
@@ -61,6 +60,7 @@ import com.mdtlabs.coreplatform.common.model.entity.SMSTemplateValues;
 import com.mdtlabs.coreplatform.common.model.entity.Site;
 import com.mdtlabs.coreplatform.common.model.entity.spice.BpLog;
 import com.mdtlabs.coreplatform.common.model.entity.spice.CustomizedModule;
+import com.mdtlabs.coreplatform.common.model.entity.spice.Diagnosis;
 import com.mdtlabs.coreplatform.common.model.entity.spice.GlucoseLog;
 import com.mdtlabs.coreplatform.common.model.entity.spice.Lifestyle;
 import com.mdtlabs.coreplatform.common.model.entity.spice.MentalHealth;
@@ -113,6 +113,8 @@ import com.mdtlabs.coreplatform.spiceservice.glucoselog.service.GlucoseLogServic
 import com.mdtlabs.coreplatform.spiceservice.medicalreview.repository.MedicalReviewRepository;
 import com.mdtlabs.coreplatform.spiceservice.mentalhealth.repository.MentalHealthRepository;
 import com.mdtlabs.coreplatform.spiceservice.mentalhealth.service.MentalHealthService;
+import com.mdtlabs.coreplatform.spiceservice.metadata.service.CultureService;
+import com.mdtlabs.coreplatform.spiceservice.metadata.service.DiagnosisService;
 import com.mdtlabs.coreplatform.spiceservice.metadata.service.LifestyleService;
 import com.mdtlabs.coreplatform.spiceservice.patient.repository.PatientPregnancyDetailsRepository;
 import com.mdtlabs.coreplatform.spiceservice.patient.repository.PatientRepository;
@@ -154,6 +156,9 @@ public class PatientServiceImpl extends GenericServiceImpl<Patient> implements P
 	private BpLogRepository bpLogRepository;
     
     @Autowired
+    private CultureService cultureService;
+    
+    @Autowired
     private CustomizedModulesService customizedModulesService;
 
     @Autowired
@@ -161,6 +166,9 @@ public class PatientServiceImpl extends GenericServiceImpl<Patient> implements P
 
     @Autowired
     private DataSource dataSource;
+    
+    @Autowired
+    private DiagnosisService diagnosisService;
     
     @Autowired
     private GlucoseLogService glucoseLogService;
@@ -792,8 +800,32 @@ public class PatientServiceImpl extends GenericServiceImpl<Patient> implements P
         patientTracker.setTenantId(requestData.getTenantId());
         if (!Objects.isNull(requestData.getActualDeliveryDate())) {
             pregnancyDetails.setIsLatest(Boolean.FALSE);
+            pregnancyDetails.setConfirmDiagnosis(patientTracker.getConfirmDiagnosis());
             patientTracker.setIsPregnant(Boolean.FALSE);
-            patientTracker.setIsPregnancyRisk(null);
+            patientTracker.setIsPregnancyRisk(Boolean.FALSE);
+            if (!Objects.isNull(patientTracker.getConfirmDiagnosis())
+                    && !patientTracker.getConfirmDiagnosis().isEmpty()) {
+                Long cultureId = UserContextHolder.getUserDto().getCultureId();
+                if (null == cultureId) {
+                    cultureId = cultureService.getCultureByName(Constants.DEFAULT_CULTURE_VALUE).getId();
+                }
+                List<Diagnosis> diagnosisList = Constants.DIAGNOSIS;
+				if (Objects.isNull(diagnosisList) || diagnosisList.isEmpty()) {
+					diagnosisList = diagnosisService.getDiagnosis();
+				}
+                Map<Long, String> diagnosisMap = Constants.CULTURE_VALUES_MAP.get(cultureId)
+                        .get(Constants.CULTURE_VALUE_DIAGNOSIS);
+                List<String> pregnancyDiagnosis = diagnosisList.stream()
+                        .filter(diagnosis -> diagnosis.getType().equalsIgnoreCase(Constants.PREGNANCY_TYPE))
+                        .map(diagnosis -> (diagnosisMap.get(diagnosis.getId()))).toList();
+                List<String> diagnoses = patientTracker.getConfirmDiagnosis().stream()
+                        .filter(diagnosis -> !pregnancyDiagnosis.contains(diagnosis)).toList();
+                patientTracker.setConfirmDiagnosis(diagnoses);
+                if(diagnoses.isEmpty()) {
+                	patientTracker.setIsConfirmDiagnosis(Boolean.FALSE);
+                }
+            }
+            
         }
         patientTrackerService.addOrUpdatePatientTracker(patientTracker);
     }
