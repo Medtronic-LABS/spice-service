@@ -10,9 +10,6 @@ import java.util.Map;
 import java.util.Objects;
 import java.util.Set;
 
-import com.mdtlabs.coreplatform.common.model.entity.spice.PatientTracker;
-import com.mdtlabs.coreplatform.spiceservice.patienttracker.repository.PatientTrackerRepository;
-import com.mdtlabs.coreplatform.spiceservice.patienttracker.service.PatientTrackerService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
@@ -28,10 +25,13 @@ import com.mdtlabs.coreplatform.common.model.dto.spice.PatientPsychologyRequestD
 import com.mdtlabs.coreplatform.common.model.dto.spice.PatientPsychologyResponseDTO;
 import com.mdtlabs.coreplatform.common.model.dto.spice.ReviewerDetailsDTO;
 import com.mdtlabs.coreplatform.common.model.entity.spice.PatientPsychology;
+import com.mdtlabs.coreplatform.common.model.entity.spice.PatientTracker;
 import com.mdtlabs.coreplatform.common.util.CommonUtil;
 import com.mdtlabs.coreplatform.spiceservice.UserApiInterface;
 import com.mdtlabs.coreplatform.spiceservice.patientpsychology.repository.PatientPsychologyRepository;
 import com.mdtlabs.coreplatform.spiceservice.patientpsychology.service.PatientPsychologyService;
+import com.mdtlabs.coreplatform.spiceservice.patienttracker.service.PatientTrackerService;
+import com.mdtlabs.coreplatform.spiceservice.patienttreatmentplan.service.PatientTreatmentPlanService;
 
 /**
  * <p>
@@ -52,9 +52,9 @@ public class PatientPsychologyServiceImpl implements PatientPsychologyService {
 
 	@Autowired
 	private PatientTrackerService patientTrackerService;
-
+	
 	@Autowired
-	private PatientTrackerRepository patientTrackerRepository;
+	private PatientTreatmentPlanService patientTreatmentPlanService;
 
 	/**
 	 * {@inheritDoc}
@@ -86,19 +86,8 @@ public class PatientPsychologyServiceImpl implements PatientPsychologyService {
 			}
 		}
 		List<PatientPsychology> patientPsychologies = patientPsychologyRepository.saveAll(patientPsychologyList);
-		setPsychologicalAssessment(patientTrackId, Boolean.TRUE);
+		updatePatientTracker(patientTrackId, request.getRoleName(), Boolean.TRUE);
 		return patientPsychologies;
-	}
-
-	/**
-	 * Used to set PsychologicalAssessment in patient tracker
-	 * @param patientTrackId
-	 * @param isPsychologicalAssessment
-	 */
-	private void setPsychologicalAssessment(Long patientTrackId, boolean isPsychologicalAssessment) {
-		PatientTracker patientTracker = patientTrackerService.getPatientTrackerById(patientTrackId);
-		patientTracker.setPsychologicalAssessment(isPsychologicalAssessment);
-		patientTrackerRepository.save(patientTracker);
 	}
 
 	/**
@@ -194,7 +183,7 @@ public class PatientPsychologyServiceImpl implements PatientPsychologyService {
 				patientPsyhcologyRequestDTO);
 		List<PatientPsychology> patientPsychologies = patientPsychologyRepository.saveAll(updatedPatientPsychologyList);
 		if(Constants.ZERO >= patientPsychologyRepository.getPatientPsychologyUnreviewedCount(patientTrackId)) {
-			setPsychologicalAssessment(patientTrackId, Boolean.FALSE);
+			updatePatientTracker(patientTrackId, null, Boolean.FALSE);
 		}
 		return patientPsychologies;
 	}
@@ -243,6 +232,7 @@ public class PatientPsychologyServiceImpl implements PatientPsychologyService {
 				.orElseThrow(() -> new DataNotFoundException(20040));
 		existingPatientPsychology.setDeleted(Constants.BOOLEAN_TRUE);
 		existingPatientPsychology.setPatientVisitId(patientPsychology.getPatientVisitId());
+		updatePatientTracker(patientPsychology.getPatientTrackId(), Constants.EMPTY, null);
 		patientPsychologyRepository.save(existingPatientPsychology);
 	}
 
@@ -251,5 +241,28 @@ public class PatientPsychologyServiceImpl implements PatientPsychologyService {
 	 */
 	public int getPsychologyReviewedCount(Long patientTrackId) {
 		return patientPsychologyRepository.getPsychologyReviewedCount(patientTrackId);
+	}
+	
+	/**
+	 * Updates patientTracker for psychological assessment, last and next medical review dates
+	 * 
+	 * @param id
+	 * @param roleName
+	 * @param psychologicalAssessment
+	 */
+	private void updatePatientTracker(long id, String roleName, Boolean psychologicalAssessment) {	
+		PatientTracker patientTracker = patientTrackerService.getPatientTrackerById(id);
+		if(!Objects.isNull(psychologicalAssessment)) {
+		    patientTracker.setPsychologicalAssessment(psychologicalAssessment);
+		}
+		if (!Objects.isNull(roleName) && !Constants.ROLE_COUNSELOR.equalsIgnoreCase(roleName)) {
+		    Date nextMedicalReviewDate = patientTreatmentPlanService.getNextFollowUpDate(id,
+		    	       Constants.FREQUENCY_MEDICAL_REVIEW);
+		    patientTracker.setLastReviewDate(new Date());
+		    if (!Objects.isNull(nextMedicalReviewDate)) {
+		        patientTracker.setNextMedicalReviewDate(nextMedicalReviewDate);
+		    }	
+		}
+		patientTrackerService.addOrUpdatePatientTracker(patientTracker);
 	}
 }

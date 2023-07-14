@@ -145,6 +145,9 @@ public class PatientMapper {
         		patientTracker.setIsPregnancyRisk(Constants.BOOLEAN_TRUE);
         	}
         }
+        if(enrolledPatient.getGender().equalsIgnoreCase(Constants.GENDER_MALE)){
+        	patientTracker.setIsPregnancyRisk(null);
+        }
         if (!StringUtils.isEmpty(requestData.getVillage())) {
             patientTracker.setVillage(requestData.getVillage());
         }

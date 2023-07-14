@@ -21,7 +21,6 @@ import com.mdtlabs.coreplatform.common.exception.DataNotAcceptableException;
 import com.mdtlabs.coreplatform.common.exception.DataNotFoundException;
 import com.mdtlabs.coreplatform.common.exception.SpiceValidation;
 import com.mdtlabs.coreplatform.common.model.dto.UserDTO;
-import com.mdtlabs.coreplatform.common.model.dto.spice.CommonRequestDTO;
 import com.mdtlabs.coreplatform.common.model.dto.spice.NutritionLifestyleResponseDTO;
 import com.mdtlabs.coreplatform.common.model.dto.spice.PatientNutritionLifestyleRequestDTO;
 import com.mdtlabs.coreplatform.common.model.dto.spice.RequestDTO;
@@ -272,7 +271,7 @@ public class PatientNutritionLifestyleServiceImpl implements PatientNutritionLif
 	 */
 	private void updatePatientTracker(long id) {
 		Date nextMedicalReviewDate = patientTreatmentPlanService.getNextFollowUpDate(id,
-                    Constants.MEDICAL_REVIEW_FREQUENCY);
+                    Constants.FREQUENCY_MEDICAL_REVIEW);
 		PatientTracker patientTracker = patientTrackerService.getPatientTrackerById(id);
 		patientTracker.setLastReviewDate(new Date());
 		if (!Objects.isNull(nextMedicalReviewDate)) {
