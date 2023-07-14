@@ -13,6 +13,7 @@ import org.mockito.junit.jupiter.MockitoExtension;
 
 import static org.mockito.Mockito.when;
 
+import com.mdtlabs.coreplatform.common.Constants;
 import com.mdtlabs.coreplatform.common.exception.DataNotAcceptableException;
 import com.mdtlabs.coreplatform.common.model.entity.spice.PatientSymptom;
 import com.mdtlabs.coreplatform.spiceservice.patientsymptom.repository.PatientSymptomRepository;
@@ -46,7 +47,7 @@ class PatientSymptomServiceImplTest {
 
         // when
         when(patientSymptomRepository
-        .findByPatientTrackIdAndBpLogIdOrderByUpdatedAtDesc(1l, 2l)).thenReturn(patientSymptomList);
+        .findByPatientTrackIdAndBpLogIdAndTypeOrderByUpdatedAtDesc(1l, 2l, Constants.HYPERTENSION)).thenReturn(patientSymptomList);
 
         // then
         List<PatientSymptom> patientSymptomListResponse = patientSymptomServiceImpl.getSymptomsByBpLogId(1l, 2l);
@@ -66,7 +67,7 @@ class PatientSymptomServiceImplTest {
 
         // when
         when(patientSymptomRepository
-        .findByPatientTrackIdAndGlucoseLogIdOrderByUpdatedAtDesc(1l, 2l)).thenReturn(patientSymptomList);
+        .findByPatientTrackIdAndGlucoseLogIdAndTypeOrderByUpdatedAtDesc(1l, 2l, Constants.DIABETES)).thenReturn(patientSymptomList);
 
         // then
         List<PatientSymptom> patientSymptomListResponse = patientSymptomServiceImpl.getSymptomsByGlucoseLogId(1l, 2l);

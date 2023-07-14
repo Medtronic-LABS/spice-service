@@ -5,6 +5,7 @@ import java.util.List;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
+import com.mdtlabs.coreplatform.common.Constants;
 import com.mdtlabs.coreplatform.common.exception.DataNotAcceptableException;
 import com.mdtlabs.coreplatform.common.model.entity.spice.PatientSymptom;
 import com.mdtlabs.coreplatform.spiceservice.patientsymptom.repository.PatientSymptomRepository;
@@ -30,7 +31,7 @@ public class PatientSymptomServiceImpl implements PatientSymptomService {
      */
 	public List<PatientSymptom> getSymptomsByBpLogId(long patientTrackerId, long bpLogId) {
         return patientSymptomRepository
-                .findByPatientTrackIdAndBpLogIdOrderByUpdatedAtDesc(patientTrackerId, bpLogId);
+                .findByPatientTrackIdAndBpLogIdAndTypeOrderByUpdatedAtDesc(patientTrackerId, bpLogId, Constants.HYPERTENSION);
     }
 	
     /**
@@ -38,7 +39,7 @@ public class PatientSymptomServiceImpl implements PatientSymptomService {
      */
     public List<PatientSymptom> getSymptomsByGlucoseLogId(long patientTrackerId, long glucoseLogId) {
         return patientSymptomRepository
-            .findByPatientTrackIdAndGlucoseLogIdOrderByUpdatedAtDesc(patientTrackerId, glucoseLogId);
+            .findByPatientTrackIdAndGlucoseLogIdAndTypeOrderByUpdatedAtDesc(patientTrackerId, glucoseLogId, Constants.DIABETES);
     }
     
 	/**

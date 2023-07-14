@@ -746,8 +746,8 @@ public class ScreeningLogServiceImpl implements ScreeningLogService {
         Logger.logInfo("Create or Update the patient pregnancy ANC details");
         PatientPregnancyDetails pregnancyDetails = null;
         PregnancyAncDTO pregnancyAncDTO = screeningLog.getPregnancyAnc();
-        if(!Objects.isNull(pregnancyAncDTO) &&
-        		Boolean.TRUE.equals(pregnancyAncDTO.getIsPregnant())) {
+        if (!Objects.isNull(pregnancyAncDTO)) {
+            if (Boolean.TRUE.equals(pregnancyAncDTO.getIsPregnant())) {
                 PatientPregnancyDetails existingPregnantDetails = pregnancyDetailsRepository
                         .findByPatientTrackIdAndIsLatestAndIsDeleted(patientTracker.getId(),
                                 Constants.BOOLEAN_TRUE, Constants.BOOLEAN_FALSE);
@@ -768,10 +768,12 @@ public class ScreeningLogServiceImpl implements ScreeningLogService {
                     patientTracker.setRedRiskPatient(Constants.BOOLEAN_TRUE);
                     pregnancyDetails.setIsDangerSymptom(Constants.BOOLEAN_TRUE);
                     patientTracker.setIsPregnancyRisk(Constants.BOOLEAN_TRUE);
-                } else if (patientTracker.getAge() < 18 || patientTracker.getAge() > 35 ) {
-                	patientTracker.setIsPregnancyRisk(Constants.BOOLEAN_TRUE);
+                } else if (patientTracker.getAge() < 18 || patientTracker.getAge() > 35) {
+                    patientTracker.setIsPregnancyRisk(Constants.BOOLEAN_TRUE);
                 }
+            }
             patientTracker.setIsPregnant(pregnancyAncDTO.getIsPregnant());
+
         }
         return pregnancyDetails;
     }

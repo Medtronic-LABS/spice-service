@@ -5,6 +5,7 @@ import java.util.List;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.stereotype.Repository;
 
+import com.mdtlabs.coreplatform.common.Constants;
 import com.mdtlabs.coreplatform.common.model.entity.spice.PatientSymptom;
 
 /**
@@ -49,8 +50,8 @@ public interface PatientSymptomRepository extends JpaRepository<PatientSymptom, 
      * @param glucoseLogId - glucoseLog ID
      * @return List of Symptom entity
      */
-    public List<PatientSymptom> findByPatientTrackIdAndGlucoseLogIdOrderByUpdatedAtDesc(long patientTrackerId,
-        long glucoseLogId);
+    public List<PatientSymptom> findByPatientTrackIdAndGlucoseLogIdAndTypeOrderByUpdatedAtDesc(long patientTrackerId,
+        long glucoseLogId, String type);
 
     /**
      * <p>
@@ -61,6 +62,6 @@ public interface PatientSymptomRepository extends JpaRepository<PatientSymptom, 
      * @param bpLogId - BpLog ID
      * @return List of Symptom entity
      */
-    public List<PatientSymptom> findByPatientTrackIdAndBpLogIdOrderByUpdatedAtDesc(long patientTrackerId,
-        long bpLogId);
+    public List<PatientSymptom> findByPatientTrackIdAndBpLogIdAndTypeOrderByUpdatedAtDesc(long patientTrackerId,
+                                                                                          long bpLogId, String type);
 }
