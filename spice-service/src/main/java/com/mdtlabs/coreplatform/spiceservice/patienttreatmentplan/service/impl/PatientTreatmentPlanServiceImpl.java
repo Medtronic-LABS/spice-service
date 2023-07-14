@@ -426,6 +426,7 @@ public class PatientTreatmentPlanServiceImpl implements PatientTreatmentPlanServ
             Date lastMenstrualDate = pregnancyDetails.getLastMenstrualPeriodDate();
             int gestationalWeeks = DateUtil.getWeeks(lastMenstrualDate);
             if (gestationalWeeks >= 4 && gestationalWeeks <= 36) {
+            	frequencyList.removeIf(frequency -> frequency.getType().equalsIgnoreCase(Constants.FREQUENCY_MEDICAL_REVIEW));
                 ModelMapper mapper = new ModelMapper();
                 List<Frequency> frequencies = frequencyService.getFrequencies();
                 List<Frequency> defaultFrequencies = frequencies.stream().filter(frequency -> frequency.getType().equals(Constants.DEFAULT)).toList();

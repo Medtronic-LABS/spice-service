@@ -77,6 +77,8 @@ public class OfflineLogServiceImpl implements OfflineLogService {
                         assessmentDTO.getBpLog().getAvgSystolic(), patientTracker.getIsRegularSmoker());
                 assessmentDTO.setCvdRiskLevel((String) riskValues.get(Constants.CVD_RISK_LEVEL));
                 assessmentDTO.setCvdRiskScore((int) riskValues.get(Constants.CVD_RISK_SCORE));
+                assessmentDTO.setTenantId(patientTracker.getTenantId());
+                offlineLog.setTenantId(patientTracker.getTenantId());
                 assessmentService.createAssessment(assessmentDTO);
                 status = Constants.SUCCESS;
                 message = null;
