@@ -206,6 +206,13 @@ public class PatientTreatmentPlanServiceImpl implements PatientTreatmentPlanServ
             responseAsMap.put(Constants.VALUE, frequency.getName());
             responseList.add(responseAsMap);
         }
+        
+        if (null != treatmentPlan.getChoCheckFrequency()) {
+            Map<String, String> responseAsMap = new HashMap<>();
+            responseAsMap.put(Constants.LABEL, frequencyTypeMap.get(Constants.FREQUENCY_CHO_CHECK));
+            responseAsMap.put(Constants.VALUE, treatmentPlan.getChoCheckFrequency());
+            responseList.add(responseAsMap);
+        }
     
         return responseList;
     }

@@ -802,7 +802,7 @@ public class PatientServiceImpl extends GenericServiceImpl<Patient> implements P
             pregnancyDetails.setIsLatest(Boolean.FALSE);
             pregnancyDetails.setConfirmDiagnosis(patientTracker.getConfirmDiagnosis());
             patientTracker.setIsPregnant(Boolean.FALSE);
-            patientTracker.setIsPregnancyRisk(Boolean.FALSE);
+            patientTracker.setIsPregnancyRisk(null);
             if (!Objects.isNull(patientTracker.getConfirmDiagnosis())
                     && !patientTracker.getConfirmDiagnosis().isEmpty()) {
                 Long cultureId = UserContextHolder.getUserDto().getCultureId();
