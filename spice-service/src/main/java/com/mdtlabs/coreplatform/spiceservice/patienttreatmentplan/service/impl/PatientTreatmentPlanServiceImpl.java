@@ -427,12 +427,12 @@ public class PatientTreatmentPlanServiceImpl implements PatientTreatmentPlanServ
      * @param patientTracker - patient tracker entity
      * @param frequencyList  - list of frequency
      */
-    public void setPregnancyTreatmentPlan(PatientTracker patientTracker, List<Frequency> frequencyList) {
+    private void setPregnancyTreatmentPlan(PatientTracker patientTracker, List<Frequency> frequencyList) {
         PatientPregnancyDetails pregnancyDetails = pregnancyDetailsRepository.findByPatientTrackIdAndIsDeleted(patientTracker.getId(), Constants.BOOLEAN_FALSE);
         if (!Objects.isNull(pregnancyDetails)) {
             Date lastMenstrualDate = pregnancyDetails.getLastMenstrualPeriodDate();
             int gestationalWeeks = DateUtil.getWeeks(lastMenstrualDate);
-            if (gestationalWeeks >= 4 && gestationalWeeks <= 36) {
+            if (gestationalWeeks >= 4 && gestationalWeeks <= 40) {
             	frequencyList.removeIf(frequency -> frequency.getType().equalsIgnoreCase(Constants.FREQUENCY_MEDICAL_REVIEW));
                 ModelMapper mapper = new ModelMapper();
                 List<Frequency> frequencies = frequencyService.getFrequencies();
