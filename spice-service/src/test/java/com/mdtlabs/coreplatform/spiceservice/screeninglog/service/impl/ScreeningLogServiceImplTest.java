@@ -818,6 +818,83 @@ class ScreeningLogServiceImplTest {
     }
 
     @Test
+    @DisplayName("addOldScreeningLog Test positive cases")
+    void addOldScreeningLog() {
+        // given
+        TestDataProvider.init();
+        OldScreeningLogDTO oldScreeningLogDTO = TestDataProvider.constructOldScreeningLogDto();
+        AccountWorkflow accountWorkflow = TestDataProvider.getAccountWorkflow();
+        accountWorkflow.setId(1L);
+        DeviceDetails deviceDetails = TestDataProvider.getDeviceDetails();
+        ScreeningLogDTO screeningLogDTO = TestDataProvider.getScreeningLogDTO();
+        screeningLogDTO.setUnitMeasurement("imperial");
+        ScreeningLog screeningLog = TestDataProvider.getScreeningLog();
+        PatientAssessment patientAssessment = TestDataProvider.getPatientAssessment();
+        screeningLogDTO.getBpLog().setBpLogDetails(TestDataProvider.getBpLogDetails());
+        screeningLogDTO.setPregnancyAnc(TestDataProvider.getPregnancyAncDTO());
+        Site site = TestDataProvider.getSiteObject();
+        ScreeningLog screeningLogWithId = TestDataProvider.getScreeningLog();
+        ScreeningLog screeningLogWithOutId = new ScreeningLog();
+        ScreeningLog newScreeningLog = new ScreeningLog();
+        PatientTracker patientTracker = TestDataProvider.getPatientTracker();
+        screeningLogWithId.setId(1l);
+        screeningLogWithOutId.setIsLatest(true);
+        ResponseEntity<Site> siteDetails = new ResponseEntity<>(site, HttpStatus.OK);
+        UserDTO userDTO = TestDataProvider.getUserDTO();
+        userDTO.setId(1L);
+        PatientPregnancyDetails existingPregnancyDetails = TestDataProvider.getPatientPregnancyDetails();
+        PatientPregnancyDetails pregnancyDetails = TestDataProvider.getPatientPregnancyDetails();
+        pregnancyDetails.setLastMenstrualPeriodDate(new Date());
+        pregnancyDetails.setEstimatedDeliveryDate( DateUtil.addDate(pregnancyDetails.getLastMenstrualPeriodDate(),
+                280));
+        pregnancyDetails.setIsLatest(Constants.BOOLEAN_TRUE);
+        pregnancyDetails.setPatientTrackId(patientTracker.getId());
+        UserResponseDTO userResponseDTO = TestDataProvider.getUserResponseDTO();
+        userResponseDTO.setTenantId(TestConstants.ONE);
+        ResponseEntity<List<UserResponseDTO>> users = new ResponseEntity<>(List.of(userResponseDTO), HttpStatus.OK);
+        RedRiskNotification redRiskNotification = TestDataProvider.getRedRiskNotification();
+
+        // when
+        TestDataProvider.getStaticMock();
+        when(modelMapper.getConfiguration()).thenReturn(new InheritingConfiguration());
+        when(apiInterface.getWorkflowByRefId(Constants.AUTH_TOKEN_SUBJECT, 1L,
+                oldScreeningLogDTO.getCustomized_workflows().get(0).get("_id").toString())).thenReturn(accountWorkflow);
+        doNothing().when(screeningMapper).constructScreeningLogDto(oldScreeningLogDTO, screeningLogDTO);
+        when(apiInterface.getSiteByRefId(Constants.AUTH_TOKEN_SUBJECT, 1L, oldScreeningLogDTO.getSiteId()))
+                .thenReturn(site);
+        when(deviceDetailsService.findByRefId(oldScreeningLogDTO.getDevice_info_id())).thenReturn(deviceDetails);
+        patientTracker.setPatientStatus("Other");
+        patientTracker.setScreeningLogId(1l);
+        when(apiInterface.getSiteById(Constants.AUTH_TOKEN_SUBJECT, 1l, 1L)).thenReturn(siteDetails);
+        when(patientTrackerService.findByNationalIdIgnoreCaseAndCountryIdAndIsDeleted("123qwe456",
+                1l, Constants.BOOLEAN_FALSE)).thenReturn(patientTracker);
+        when(assessmentRepository.save(any(PatientAssessment.class))).thenReturn(patientAssessment);
+        when(screeningMapper.mapScreeningLog(screeningLogDTO, newScreeningLog, site)).thenReturn(screeningLog);
+        when(screeningMapper.mapPatientTracker(patientTracker, screeningLogDTO, site)).thenReturn(patientTracker);
+        when(screeningLogRepository.findById(1l)).thenReturn(Optional.ofNullable(screeningLog));
+        when(patientPregnancyDetailsRepository.findByPatientTrackIdAndIsLatestAndIsDeleted(patientTracker.getId(),
+                Constants.BOOLEAN_TRUE, Constants.BOOLEAN_FALSE)).thenReturn(existingPregnancyDetails);
+        when(screeningLogRepository.save(screeningLogWithOutId)).thenReturn(screeningLogWithId);
+        when(modelMapper.map(screeningLogDTO.getPregnancyAnc(), PatientPregnancyDetails.class))
+                .thenReturn(pregnancyDetails);
+        when(patientPregnancyDetailsRepository.save(pregnancyDetails)).thenReturn(pregnancyDetails);
+        when(userApiInterface.getUsersByRoleName(Constants.AUTH_TOKEN_SUBJECT, 1L,
+                Constants.ROLE_RED_RISK_USER)).thenReturn(users);
+        when(notificationApiInterface.saveOutBoundSms(anyString(), anyLong(), anyList()))
+                .thenReturn(Constants.MAIL_SMTP_SSL_TRUST);
+        when(redRiskNotificationRepository.save(any(RedRiskNotification.class))).thenReturn(redRiskNotification);
+
+        // then
+        ScreeningLog screeningLogResponse = screeningLogServiceImpl.addOldScreeningLog(oldScreeningLogDTO);
+        Assertions.assertNotNull(screeningLogResponse);
+        Assertions.assertNotNull(screeningLogResponse.getId());
+        Assertions.assertEquals(site.getId(), screeningLogResponse.getSiteId());
+        Assertions.assertEquals(site.getCountryId(), screeningLogResponse.getCountryId());
+        Assertions.assertEquals(deviceDetails.getId(), screeningLogResponse.getDeviceInfoId());
+        TestDataProvider.cleanUp();
+    }
+
+    @Test
     void setPregnancySymptoms() {
         //given
         TestDataProvider.init();

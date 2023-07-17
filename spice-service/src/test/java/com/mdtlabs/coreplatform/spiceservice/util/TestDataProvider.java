@@ -43,6 +43,8 @@ import com.mdtlabs.coreplatform.common.model.dto.spice.MedicationInventoryDTO;
 import com.mdtlabs.coreplatform.common.model.dto.spice.MentalHealthDTO;
 import com.mdtlabs.coreplatform.common.model.dto.spice.MetaFormDTO;
 import com.mdtlabs.coreplatform.common.model.dto.spice.NutritionLifestyleResponseDTO;
+import com.mdtlabs.coreplatform.common.model.dto.spice.OldMentalHealthDTO;
+import com.mdtlabs.coreplatform.common.model.dto.spice.OldPhq4DTO;
 import com.mdtlabs.coreplatform.common.model.dto.spice.OldScreeningLogDTO;
 import com.mdtlabs.coreplatform.common.model.dto.spice.PatientBpLogsDTO;
 import com.mdtlabs.coreplatform.common.model.dto.spice.PatientDetailDTO;
@@ -123,8 +125,10 @@ import com.mdtlabs.coreplatform.common.model.entity.spice.MedicalCompliance;
 import com.mdtlabs.coreplatform.common.model.entity.spice.Medication;
 import com.mdtlabs.coreplatform.common.model.entity.spice.MentalHealth;
 import com.mdtlabs.coreplatform.common.model.entity.spice.MentalHealthDetails;
+import com.mdtlabs.coreplatform.common.model.entity.spice.Message;
 import com.mdtlabs.coreplatform.common.model.entity.spice.ModelQuestions;
 import com.mdtlabs.coreplatform.common.model.entity.spice.NutritionLifestyle;
+import com.mdtlabs.coreplatform.common.model.entity.spice.OfflineLog;
 import com.mdtlabs.coreplatform.common.model.entity.spice.Patient;
 import com.mdtlabs.coreplatform.common.model.entity.spice.PatientAssessment;
 import com.mdtlabs.coreplatform.common.model.entity.spice.PatientComorbidity;
@@ -153,7 +157,6 @@ import com.mdtlabs.coreplatform.common.model.entity.spice.RegionCustomization;
 import com.mdtlabs.coreplatform.common.model.entity.spice.ScreeningLog;
 import com.mdtlabs.coreplatform.common.model.entity.spice.SideMenu;
 import com.mdtlabs.coreplatform.common.model.entity.spice.Symptom;
-import com.mdtlabs.coreplatform.common.model.entity.spice.OfflineLog;
 import com.mdtlabs.coreplatform.common.model.entity.spice.Unit;
 import com.mdtlabs.coreplatform.common.model.enumeration.spice.PatientTransferStatus;
 import com.mdtlabs.coreplatform.common.util.CommonUtil;
@@ -169,7 +172,6 @@ import javax.validation.ConstraintViolation;
 import javax.validation.Validation;
 import javax.validation.Validator;
 import javax.validation.ValidatorFactory;
-
 import java.lang.reflect.Field;
 import java.text.DateFormat;
 import java.text.ParseException;
@@ -692,6 +694,53 @@ public class TestDataProvider {
 
     public static OldScreeningLogDTO getOldScreeningLogDto() {
         return mapper.map(getScreeningLogDTO(), OldScreeningLogDTO.class);
+    }
+
+    public static OldScreeningLogDTO constructOldScreeningLogDto() {
+        OldScreeningLogDTO oldScreeningLogDTO = new OldScreeningLogDTO();
+        oldScreeningLogDTO.setBio_data(getBioDataJson());
+        oldScreeningLogDTO.setBio_metrics(getBioMetricsJson());
+        oldScreeningLogDTO.setBp_log(getBpLogJson());
+        oldScreeningLogDTO.setGlucose_log(getGlucoseLogJson());
+        oldScreeningLogDTO.setCategory("Facility");
+        oldScreeningLogDTO.setLongitude("32");
+        oldScreeningLogDTO.setLatitude("0");
+        oldScreeningLogDTO.setUnit_measurement(UnitConstants.METRIC);
+        oldScreeningLogDTO.setDate_of_birth(new Date());
+        oldScreeningLogDTO.setRefer_assessment(Boolean.TRUE);
+        oldScreeningLogDTO.setCvd_risk_level(Constants.CVD_RISK_MEDIUM);
+        oldScreeningLogDTO.setCvd_risk_score(Constants.TWO);
+        oldScreeningLogDTO.setDevice_info_id("1L");
+        oldScreeningLogDTO.setPhq4(getOldPhq4DTO());
+        oldScreeningLogDTO.setCvd_risk_score_display("display");
+        oldScreeningLogDTO.setSiteId("1l");
+        oldScreeningLogDTO.setType(Constants.DIABETES);
+        oldScreeningLogDTO.setScreening_date_time(new Date());
+        oldScreeningLogDTO.setCustomized_workflows(List.of(getCustomWorkFlows()));
+        return oldScreeningLogDTO;
+    }
+
+    public static OldPhq4DTO getOldPhq4DTO() {
+        OldPhq4DTO oldPhq4DTO = new OldPhq4DTO();
+        oldPhq4DTO.setPhq4_mental_health(List.of(getOldMentalHealthDTO()));
+        oldPhq4DTO.setPhq4_score(Constants.TWO);
+        oldPhq4DTO.setPhq4_risk_level(Constants.CVD_RISK_MEDIUM);
+        return oldPhq4DTO;
+    }
+
+    public static OldMentalHealthDTO getOldMentalHealthDTO() {
+        OldMentalHealthDTO oldMentalHealthDTO = new OldMentalHealthDTO();
+        oldMentalHealthDTO.setScore(2);
+        oldMentalHealthDTO.setAnswer_id("20");
+        oldMentalHealthDTO.setDisplay_order("12");
+        oldMentalHealthDTO.setQuestion_id("10");
+        return oldMentalHealthDTO;
+    }
+
+    public static Map<String, Object> getCustomWorkFlows() {
+        Map<String, Object> customWorkFlows = new HashMap<>();
+        customWorkFlows.put("_id", getAccountWorkflow());
+        return customWorkFlows;
     }
 
     public static ScreeningLog getScreeningLog() {
@@ -1355,7 +1404,7 @@ public class TestDataProvider {
 
     public static AccountWorkflow getAccountWorkflow() {
         AccountWorkflow accountWorkflow = new AccountWorkflow();
-        accountWorkflow.setViewScreens(List.of());
+        accountWorkflow.setViewScreens(List.of("testViewScreen"));
         accountWorkflow.setCountryId(1l);
         return accountWorkflow;
     }
