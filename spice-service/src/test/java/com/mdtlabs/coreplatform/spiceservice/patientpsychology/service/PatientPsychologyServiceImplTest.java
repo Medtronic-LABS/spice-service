@@ -5,6 +5,7 @@ import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
 import java.util.ArrayList;
+import java.util.Date;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -14,6 +15,7 @@ import java.util.Set;
 import com.mdtlabs.coreplatform.common.model.entity.spice.PatientTracker;
 import com.mdtlabs.coreplatform.spiceservice.patienttracker.repository.PatientTrackerRepository;
 import com.mdtlabs.coreplatform.spiceservice.patienttracker.service.PatientTrackerService;
+import com.mdtlabs.coreplatform.spiceservice.patienttreatmentplan.service.PatientTreatmentPlanService;
 import com.mdtlabs.coreplatform.spiceservice.util.TestConstants;
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.DisplayName;
@@ -52,6 +54,9 @@ class PatientPsychologyServiceImplTest {
 	
     @Mock
     private PatientPsychologyRepository patientPsychologyRepository;
+
+    @Mock
+    private PatientTreatmentPlanService patientTreatmentPlanService;
 
     @Mock
     private UserApiInterface userApiInterface;
@@ -337,9 +342,19 @@ class PatientPsychologyServiceImplTest {
     void removePatientPsychology() {
         //given
         patientPsychology = TestDataProvider.getPatientPsychology();
-        when(patientPsychologyRepository.findById(1L)).thenReturn(Optional.ofNullable(patientPsychology));
-        patientPsychologyService.removePatientPsychology(patientPsychology);
         patientPsychology.setDeleted(true);
+        PatientTracker patientTracker = TestDataProvider.getPatientTracker();
+        Date nextMedicalReviewDate = new Date();
+    
+        //when
+        when(patientPsychologyRepository.findById(1L)).thenReturn(Optional.ofNullable(patientPsychology));
+        when(patientTrackerService.getPatientTrackerById(1L)).thenReturn(patientTracker);
+        when(patientTreatmentPlanService.getNextFollowUpDate(1L, Constants.FREQUENCY_MEDICAL_REVIEW))
+                .thenReturn(nextMedicalReviewDate);
+        when(patientTrackerService.addOrUpdatePatientTracker(patientTracker)).thenReturn(patientTracker);
+    
+        //then
+        patientPsychologyService.removePatientPsychology(patientPsychology);
         verify(patientPsychologyRepository, atLeastOnce()).save(patientPsychology); 
     }
 

@@ -35,6 +35,7 @@ import com.mdtlabs.coreplatform.common.UnitConstants;
 import com.mdtlabs.coreplatform.common.exception.BadRequestException;
 import com.mdtlabs.coreplatform.common.exception.DataNotAcceptableException;
 import com.mdtlabs.coreplatform.common.exception.DataNotFoundException;
+import com.mdtlabs.coreplatform.common.exception.Validation;
 import com.mdtlabs.coreplatform.common.model.dto.SmsDTO;
 import com.mdtlabs.coreplatform.common.model.dto.spice.AssessmentDTO;
 import com.mdtlabs.coreplatform.common.model.dto.spice.AssessmentResponseDTO;
@@ -125,6 +126,17 @@ class AssessmentServiceImplTest {
     @DisplayName("AssessmentDTO NullTest")
     void assessmentDTONullCheck() {
         assertThrows(BadRequestException.class, () -> assessmentService.createAssessment(null));
+    }
+
+    @Test
+    @DisplayName("AssessmentDTO NullTest")
+    void assessmentDTONullTest() {
+        AssessmentDTO assessment = new AssessmentDTO();
+        PatientTracker tracker = new PatientTracker();
+        assessment.setPatientTrackId(1l);
+        tracker.setOperatingUnitId(1l);
+        when(patientTrackerService.getPatientTrackerById(assessment.getPatientTrackId())).thenReturn(tracker);
+        assertThrows(Validation.class, () -> assessmentService.createAssessment(assessment));
     }
 
     @Test
@@ -501,6 +513,8 @@ class AssessmentServiceImplTest {
         assessmentDTO.setBpLog(bpLog);
         assessmentDTO.setGlucoseLog(glucoseLog);
         assessmentDTO.setPhq4(mentalHealth);
+        patientTracker.setOperatingUnitId(1l);
+        assessmentDTO.setOperatingUnitId(1l);
         Site site = TestDataProvider.getSite();
         TestDataProvider.init();
         MockedStatic<SpiceUtil> spiceUtil = mockStatic(SpiceUtil.class);
@@ -563,6 +577,8 @@ class AssessmentServiceImplTest {
         assessmentDTO.setProvisionalDiagnosis(List.of(Constants.PROVISIONALDIAGNOSIS));
         assessmentDTO.setCustomizedWorkflows(List.of(Map.of("CustomizedModule", TestDataProvider.getCustomizedModule())));
         assessmentDTO.setCompliances(List.of(TestDataProvider.getComplianceDTO()));
+        patientTracker.setOperatingUnitId(1l);
+        assessmentDTO.setOperatingUnitId(1l);
         PatientAssessment assessment = TestDataProvider.getPatientAssessment();
         Site site = TestDataProvider.getSite();
         TestDataProvider.init();
@@ -633,7 +649,8 @@ class AssessmentServiceImplTest {
         Site site = TestDataProvider.getSite();
         TestDataProvider.init();
         ResponseEntity<Site> siteResponse = new ResponseEntity<>(site, HttpStatus.OK);
-
+        patientTracker.setOperatingUnitId(1l);
+        assessmentDTO.setOperatingUnitId(1l);
         //when
         when(patientTrackerService.getPatientTrackerById(assessmentDTO.getPatientTrackId())).thenReturn(patientTracker);
         when(riskAlgorithm.getRiskLevelInAssessmentDbm(riskAlgorithmDTO)).thenReturn(Constants.HIGH);
@@ -691,6 +708,8 @@ class AssessmentServiceImplTest {
         assessmentDTO.setPhq4(phq4);
         assessmentDTO.setPhq9(phq9);
         assessmentDTO.setGad7(gad7);
+        patientTracker.setOperatingUnitId(1l);
+        assessmentDTO.setOperatingUnitId(1l);
         Site site = TestDataProvider.getSite();
         TestDataProvider.init();
         MockedStatic<SpiceUtil> spiceUtil = mockStatic(SpiceUtil.class);
@@ -731,6 +750,7 @@ class AssessmentServiceImplTest {
         BpLog bpLog = TestDataProvider.getBpLog();
         PatientTreatmentPlan treatmentPlan = TestDataProvider.getPatientTreatmentPlan();
         patientTracker = TestDataProvider.getPatientTracker();
+        patientTracker.setOperatingUnitId(1l);
         MentalHealth phq4 = TestDataProvider.getPhq4();
         patientTracker.setRiskLevel(Constants.MODERATE);
         PatientAssessment assessment = TestDataProvider.getPatientAssessment();
@@ -743,6 +763,7 @@ class AssessmentServiceImplTest {
         assessmentDTO.setUnitMeasurement(UnitConstants.IMPERIAL);
         assessmentDTO.setBpLog(bpLog);
         assessmentDTO.setPhq4(phq4);
+        assessmentDTO.setOperatingUnitId(1l);
         Site site = TestDataProvider.getSite();
         TestDataProvider.init();
         MockedStatic<SpiceUtil> spiceUtil = mockStatic(SpiceUtil.class);
@@ -791,6 +812,8 @@ class AssessmentServiceImplTest {
         assessmentDTO.setUnitMeasurement(UnitConstants.IMPERIAL);
         assessmentDTO.setBpLog(bpLog);
         assessmentDTO.setPhq9(phq9);
+        patientTracker.setOperatingUnitId(1l);
+        assessmentDTO.setOperatingUnitId(1l);
         Site site = TestDataProvider.getSite();
         TestDataProvider.init();
         MockedStatic<SpiceUtil> spiceUtil = mockStatic(SpiceUtil.class);
@@ -829,6 +852,7 @@ class AssessmentServiceImplTest {
         patientTracker = TestDataProvider.getPatientTracker();
         MentalHealth gad7 = TestDataProvider.getGad7();
         patientTracker.setRiskLevel(Constants.MODERATE);
+        patientTracker.setOperatingUnitId(1l);
         PatientAssessment assessment = TestDataProvider.getPatientAssessment();
         MentalHealth mentalHealth = new MentalHealth();
         mentalHealth.setGad7Score(gad7.getGad7Score());
@@ -838,6 +862,7 @@ class AssessmentServiceImplTest {
         AssessmentResponseDTO responseDTO = TestDataProvider.getAssessmentResponseDto();
         assessmentDTO.setUnitMeasurement(UnitConstants.IMPERIAL);
         assessmentDTO.setBpLog(bpLog);
+        assessmentDTO.setOperatingUnitId(1l);
         assessmentDTO.setGad7(gad7);
         Site site = TestDataProvider.getSite();
         TestDataProvider.init();
@@ -875,6 +900,7 @@ class AssessmentServiceImplTest {
         BpLog bpLog = TestDataProvider.getBpLog();
         PatientTreatmentPlan treatmentPlan = TestDataProvider.getPatientTreatmentPlan();
         patientTracker = TestDataProvider.getPatientTracker();
+        patientTracker.setOperatingUnitId(1l);
         patientTracker.setRiskLevel(Constants.MODERATE);
         PatientAssessment assessment = TestDataProvider.getPatientAssessment();
         AssessmentResponseDTO responseDTO = TestDataProvider.getAssessmentResponseDto();
@@ -883,6 +909,7 @@ class AssessmentServiceImplTest {
         assessmentDTO.setPhq4(null);
         assessmentDTO.setPhq9(null);
         assessmentDTO.setGad7(null);
+        assessmentDTO.setOperatingUnitId(patientTracker.getOperatingUnitId());
         Site site = TestDataProvider.getSite();
         TestDataProvider.init();
         MockedStatic<SpiceUtil> spiceUtil = mockStatic(SpiceUtil.class);
@@ -919,10 +946,13 @@ class AssessmentServiceImplTest {
         PatientTreatmentPlan treatmentPlan = TestDataProvider.getPatientTreatmentPlan();
         patientTracker = TestDataProvider.getPatientTracker();
         patientTracker.setRiskLevel(Constants.MODERATE);
+        patientTracker.setOperatingUnitId(1l);
         PatientAssessment assessment = TestDataProvider.getPatientAssessment();
         AssessmentResponseDTO responseDTO = TestDataProvider.getAssessmentResponseDto();
         assessmentDTO.setUnitMeasurement(UnitConstants.IMPERIAL);
         assessmentDTO.setBpLog(bpLog);
+        patientTracker.setOperatingUnitId(1l);
+        assessmentDTO.setOperatingUnitId(1l);
         assessmentDTO.setPhq4(new MentalHealth());
         assessmentDTO.setPhq9(new MentalHealth());
         assessmentDTO.setGad7(new MentalHealth());

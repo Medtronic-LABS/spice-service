@@ -8,6 +8,7 @@ import java.util.List;
 import java.util.Objects;
 import java.util.stream.Collectors;
 
+import com.mdtlabs.coreplatform.common.exception.Validation;
 import com.mdtlabs.coreplatform.common.model.entity.spice.PatientPregnancyDetails;
 import com.mdtlabs.coreplatform.spiceservice.patient.repository.PatientPregnancyDetailsRepository;
 import org.apache.commons.lang3.StringUtils;
@@ -150,7 +151,6 @@ public class AssessmentServiceImpl implements AssessmentService {
             throw new BadRequestException(1000);
         }
         PatientTracker patientTracker = setPatientTracker(assessmentDto);
-
         String riskLevel = patientTracker.getRiskLevel();
         String riskMessage = Constants.EMPTY;
         Long cultureId = UserContextHolder.getUserDto().getCultureId();
@@ -210,6 +210,9 @@ public class AssessmentServiceImpl implements AssessmentService {
         PatientTracker patientTracker = patientTrackerService.getPatientTrackerById(assessmentDto.getPatientTrackId());
         if (Objects.isNull(patientTracker)) {
             throw new DataNotFoundException(1252);
+        }
+        if (!patientTracker.getOperatingUnitId().equals(assessmentDto.getOperatingUnitId())) {
+            throw new Validation(20008);
         }
         constructPatientTracker(patientTracker, assessmentDto);
         return patientTracker;
