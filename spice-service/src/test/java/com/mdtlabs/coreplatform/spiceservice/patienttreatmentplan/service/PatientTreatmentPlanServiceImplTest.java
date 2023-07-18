@@ -585,7 +585,7 @@ class PatientTreatmentPlanServiceImplTest {
 		when(frequencyTypeService.getFrequencyTypesByCultureId(1)).thenReturn(List.of(frequencyType));
 		when(frequencyService.getFrequencyByFrequencyNameAndType(Constants.BG_DEFAULT_FREQUENCY, Constants.FREQUENCY_BG_CHECK))
 				.thenReturn(frequency);
-		when(pregnancyDetailsRepository.findByPatientTrackIdAndIsDeleted(patientTracker.getId(), Constants.BOOLEAN_FALSE)).thenReturn(null);
+		when(pregnancyDetailsRepository.findByPatientTrackIdAndIsLatestAndIsDeleted(patientTracker.getId(), Constants.BOOLEAN_TRUE, Constants.BOOLEAN_FALSE)).thenReturn(null);
 		when(treatmentPlanRepository.save(updatedTreatmentPlan)).thenReturn(updatedTreatmentPlan);
 		//then
 		List<Map<String, String>> actualResponse = treatmentPlanService.createProvisionalTreatmentPlan(patientTracker,
@@ -627,7 +627,7 @@ class PatientTreatmentPlanServiceImplTest {
 		when(frequencyTypeService.getFrequencyTypesByCultureId(1)).thenReturn(List.of(frequencyType));
 		when(frequencyService.getFrequencyByFrequencyNameAndType(Constants.BG_DEFAULT_FREQUENCY, Constants.FREQUENCY_BG_CHECK))
 				.thenReturn(frequency);
-		when(pregnancyDetailsRepository.findByPatientTrackIdAndIsDeleted(patientTracker.getId(), Constants.BOOLEAN_FALSE)).thenReturn(pregnancyDetails);
+		when(pregnancyDetailsRepository.findByPatientTrackIdAndIsLatestAndIsDeleted(patientTracker.getId(),Constants.BOOLEAN_TRUE, Constants.BOOLEAN_FALSE)).thenReturn(pregnancyDetails);
 		when(frequencyService.getFrequencies()).thenReturn(defaultFrequencies);
 		when(treatmentPlanRepository.save(updatedTreatmentPlan)).thenReturn(updatedTreatmentPlan);
 		//then
@@ -672,7 +672,7 @@ class PatientTreatmentPlanServiceImplTest {
 		when(frequencyTypeService.getFrequencyTypesByCultureId(1)).thenReturn(List.of(frequencyType));
 		when(frequencyService.getFrequencyByFrequencyNameAndType(Constants.BG_DEFAULT_FREQUENCY, Constants.FREQUENCY_BG_CHECK))
 				.thenReturn(frequency);
-		when(pregnancyDetailsRepository.findByPatientTrackIdAndIsDeleted(patientTracker.getId(), Constants.BOOLEAN_FALSE)).thenReturn(pregnancyDetails);
+		when(pregnancyDetailsRepository.findByPatientTrackIdAndIsLatestAndIsDeleted(patientTracker.getId(), Constants.BOOLEAN_TRUE, Constants.BOOLEAN_FALSE)).thenReturn(pregnancyDetails);
 		when(frequencyService.getFrequencies()).thenReturn(defaultFrequencies);
 		when(treatmentPlanRepository.save(updatedTreatmentPlan)).thenReturn(updatedTreatmentPlan);
 		//then
@@ -716,7 +716,7 @@ class PatientTreatmentPlanServiceImplTest {
 		when(frequencyTypeService.getFrequencyTypesByCultureId(1)).thenReturn(List.of(frequencyType));
 		when(frequencyService.getFrequencyByFrequencyNameAndType(Constants.BG_DEFAULT_FREQUENCY, Constants.FREQUENCY_BG_CHECK))
 				.thenReturn(frequency);
-		when(pregnancyDetailsRepository.findByPatientTrackIdAndIsDeleted(patientTracker.getId(), Constants.BOOLEAN_FALSE)).thenReturn(pregnancyDetails);
+		when(pregnancyDetailsRepository.findByPatientTrackIdAndIsLatestAndIsDeleted(patientTracker.getId(), Constants.BOOLEAN_TRUE, Constants.BOOLEAN_FALSE)).thenReturn(pregnancyDetails);
 		when(frequencyService.getFrequencies()).thenReturn(defaultFrequencies);
 		when(treatmentPlanRepository.save(updatedTreatmentPlan)).thenReturn(updatedTreatmentPlan);
 		//then
@@ -756,7 +756,7 @@ class PatientTreatmentPlanServiceImplTest {
 		when(frequencyTypeService.getFrequencyTypesByCultureId(1)).thenReturn(List.of(frequencyType));
 		when(frequencyService.getFrequencyByFrequencyNameAndType(Constants.BG_DEFAULT_FREQUENCY, Constants.FREQUENCY_BG_CHECK))
 				.thenReturn(frequency);
-		when(pregnancyDetailsRepository.findByPatientTrackIdAndIsDeleted(patientTracker.getId(), Constants.BOOLEAN_FALSE)).thenReturn(pregnancyDetails);
+		when(pregnancyDetailsRepository.findByPatientTrackIdAndIsLatestAndIsDeleted(patientTracker.getId(),Constants.BOOLEAN_TRUE, Constants.BOOLEAN_FALSE)).thenReturn(pregnancyDetails);
 		when(treatmentPlanRepository.save(updatedTreatmentPlan)).thenReturn(updatedTreatmentPlan);
 		//then
 		List<Map<String, String>> actualResponse = treatmentPlanService.createProvisionalTreatmentPlan(patientTracker,

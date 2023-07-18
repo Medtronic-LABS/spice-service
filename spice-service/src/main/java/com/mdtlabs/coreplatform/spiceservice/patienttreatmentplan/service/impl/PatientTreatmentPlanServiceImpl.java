@@ -428,7 +428,7 @@ public class PatientTreatmentPlanServiceImpl implements PatientTreatmentPlanServ
      * @param frequencyList  - list of frequency
      */
     private void setPregnancyTreatmentPlan(PatientTracker patientTracker, List<Frequency> frequencyList) {
-        PatientPregnancyDetails pregnancyDetails = pregnancyDetailsRepository.findByPatientTrackIdAndIsDeleted(patientTracker.getId(), Constants.BOOLEAN_FALSE);
+        PatientPregnancyDetails pregnancyDetails = pregnancyDetailsRepository.findByPatientTrackIdAndIsLatestAndIsDeleted(patientTracker.getId(), Constants.BOOLEAN_TRUE, Constants.BOOLEAN_FALSE);
         if (!Objects.isNull(pregnancyDetails)) {
             Date lastMenstrualDate = pregnancyDetails.getLastMenstrualPeriodDate();
             int gestationalWeeks = DateUtil.getWeeks(lastMenstrualDate);

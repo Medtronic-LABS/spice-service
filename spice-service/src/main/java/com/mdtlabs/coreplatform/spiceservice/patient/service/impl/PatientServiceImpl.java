@@ -728,8 +728,8 @@ public class PatientServiceImpl extends GenericServiceImpl<Patient> implements P
         Logger.logDebug(
                 ("To get pregnancy details for patient tracker id - ").concat(requestData.getPatientTrackId().toString()));
         PatientPregnancyDetails pregnancyDetails = Objects.isNull(requestData.getPatientPregnancyId())
-            ? pregnancyDetailsRepository.findByPatientTrackIdAndIsDeleted(requestData.getPatientTrackId(),
-            Constants.BOOLEAN_FALSE)
+            ? pregnancyDetailsRepository.findByPatientTrackIdAndIsLatestAndIsDeleted(requestData.getPatientTrackId(),
+            Constants.BOOLEAN_TRUE, Constants.BOOLEAN_FALSE)
             : pregnancyDetailsRepository.findByIdAndIsDeleted(requestData.getPatientPregnancyId(),
             Constants.BOOLEAN_FALSE);
 

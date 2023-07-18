@@ -713,8 +713,8 @@ class PatientServiceImplTest {
         requestDTO.setPatientPregnancyId(null);
 
         //when
-        when(pregnancyDetailsRepository.findByPatientTrackIdAndIsDeleted(requestDTO.getPatientTrackId(),
-                Constants.BOOLEAN_FALSE)).thenReturn(null);
+        when(pregnancyDetailsRepository.findByPatientTrackIdAndIsLatestAndIsDeleted(requestDTO.getPatientTrackId(),
+                Constants.BOOLEAN_TRUE, Constants.BOOLEAN_FALSE)).thenReturn(null);
 
         //then
         PregnancyDetailsDTO actualDetails = patientService.getPregnancyDetails(requestDTO);
@@ -742,8 +742,8 @@ class PatientServiceImplTest {
         userDTO.getCountry().setUnitMeasurement(UnitConstants.IMPERIAL);
 
         //when
-        when(pregnancyDetailsRepository.findByPatientTrackIdAndIsDeleted(requestDTO.getPatientTrackId(),
-                Constants.BOOLEAN_FALSE)).thenReturn(pregnancyDetails);
+        when(pregnancyDetailsRepository.findByPatientTrackIdAndIsLatestAndIsDeleted(requestDTO.getPatientTrackId(),
+                Constants.BOOLEAN_TRUE, Constants.BOOLEAN_FALSE)).thenReturn(pregnancyDetails);
         TestDataProvider.getStaticMock();
         when(mapper.map(pregnancyDetails, PregnancyDetailsDTO.class)).thenReturn(pregnancyDetailsDTO);
 
