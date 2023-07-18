@@ -820,6 +820,7 @@ public class PatientServiceImpl extends GenericServiceImpl<Patient> implements P
                         .map(diagnosis -> (diagnosisMap.get(diagnosis.getId()))).toList();
                 List<String> diagnoses = patientTracker.getConfirmDiagnosis().stream()
                         .filter(diagnosis -> !pregnancyDiagnosis.contains(diagnosis)).toList();
+                diagnoses.removeIf(diagnosis -> diagnosis.equalsIgnoreCase(Constants.GESTATIONAL_DIABETES));
                 patientTracker.setConfirmDiagnosis(diagnoses);
                 if(diagnoses.isEmpty()) {
                 	patientTracker.setIsConfirmDiagnosis(Boolean.FALSE);
