@@ -232,7 +232,7 @@ public class ScreeningLogServiceImpl implements ScreeningLogService {
                 !Objects.isNull(screeningLogDto.getSubstanceAbuse());
         if (createMentalHealth) {
             mentalHealth = new MentalHealth();
-            mentalHealth.setTenantId(siteTenantId);
+            mentalHealth.setTenantId(patientTracker.getTenantId());
             mentalHealth.setAssessmentTenantId(siteTenantId);
             patientTrackerService.resetMentalHealthDetails(patientTracker);
             if (!Objects.isNull(screeningLogDto.getPhq4())) {
