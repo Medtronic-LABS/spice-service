@@ -813,8 +813,10 @@ public class ScreeningLogServiceImpl implements ScreeningLogService {
                 pregnancySymptomList.add(patientSymptom);
             }
             patientSymptomService.addPatientSymptoms(pregnancySymptomList);
-            RedRiskNotification notification = createRedRiskNotification(patientTracker, bpLogId, glucoseLogId, assessmentLogId);
-            sendRedRiskNotification(patientTracker, notification);
+            if (!Constants.NO_SYMPTOMS.equals(pregnancyAncDTO.getPregnancySymptoms().get(Constants.ZERO).getName())) {
+                RedRiskNotification notification = createRedRiskNotification(patientTracker, bpLogId, glucoseLogId, assessmentLogId);
+                sendRedRiskNotification(patientTracker, notification);
+            }
         }
     }
 
