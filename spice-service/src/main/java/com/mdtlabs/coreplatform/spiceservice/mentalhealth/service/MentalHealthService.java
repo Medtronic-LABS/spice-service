@@ -45,4 +45,11 @@ public interface MentalHealthService {
      */
     public void setPhq4Score(MentalHealth mentalHealth);
 
+    /**
+     * Used to get mental health by patient tracker id
+     * @param patientTrackerId
+     * @return MentalHealth
+     */
+    public MentalHealth getMentalHealthByPatientTrackerId(Long patientTrackerId);
+
 }

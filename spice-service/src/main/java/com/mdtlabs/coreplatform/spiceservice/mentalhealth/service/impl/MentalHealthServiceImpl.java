@@ -5,6 +5,7 @@ import java.util.Objects;
 import org.modelmapper.Conditions;
 import org.modelmapper.ModelMapper;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.data.domain.PageRequest;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -141,5 +142,12 @@ public class MentalHealthServiceImpl implements MentalHealthService {
             mentalHealth.setAssessmentTenantId(UserSelectedTenantContextHolder.get());
         }
         return mentalHealthRepository.save(mentalHealth);
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    public MentalHealth getMentalHealthByPatientTrackerId(Long patientTrackerId) {
+        return mentalHealthRepository.getMentalHealthByPatientTrackerId(patientTrackerId, PageRequest.of(Constants.ZERO, Constants.ONE)).get(Constants.ZERO);
     }
 }

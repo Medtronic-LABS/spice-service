@@ -471,46 +471,50 @@ public class ScreeningLogServiceImpl implements ScreeningLogService {
         }
         ScreeningLog screeningLog = screeningLogRepository
             .findByIdAndIsDeletedAndIsLatest(screeningRequestDto.getScreeningId(), false, true);
-        ScreeningResponseDTO screeningResponse = modelMapper.map(screeningLog, ScreeningResponseDTO.class);
-        String organizationUnit = UserContextHolder.getUserDto().getCountry().getUnitMeasurement();
-        BpLog bpLog = bpLogService.getPatientTodayBpLog(screeningRequestDto.getPatientTrackId());
-        setBpLogAndGlucoseLog(screeningResponse,
-            glucoseLogService.getGlucoseLogByPatientTrackId(screeningRequestDto.getPatientTrackId()),
-            bpLog, organizationUnit);
-        if(Objects.isNull(bpLog) && UnitConstants.IMPERIAL.equals(organizationUnit)) {
-            Logger.logInfo("Convert the value to Imperial");
-            screeningLog.setHeight(!Objects.isNull(screeningLog.getHeight())
-                ? ConversionUtil.convertHeight(screeningLog.getHeight(), organizationUnit)
-                : screeningLog.getHeight());
-            screeningLog.setWeight(!Objects.isNull(screeningLog.getWeight())
-                ? ConversionUtil.convertWeight(screeningLog.getWeight(), organizationUnit)
-                : screeningLog.getWeight());
-       }
-        screeningResponse
-                .setAge(ConversionUtil.calculatePatientAge(screeningLog.getAge(), screeningLog.getCreatedAt()));
-        PatientDiagnosis patientDiagnosis = patientDiagnosisRepository.findByPatientTrackIdAndIsActiveAndIsDeleted(
-            screeningRequestDto.getPatientTrackId(), Boolean.TRUE, Boolean.FALSE);
-        if (!Objects.isNull(patientDiagnosis)) {
-            screeningResponse.setDiagnosis(modelMapper.map(patientDiagnosis, DiagnosisDTO.class));
-        }
-        PatientTracker patientTracker = patientTrackerService
-            .getPatientTrackerById(screeningRequestDto.getPatientTrackId());
-        if (!Objects.isNull(patientTracker)) {
-            if (!Objects.isNull(patientTracker.getConfirmDiagnosis()) && !Objects.isNull(screeningResponse.getDiagnosis())){
-                screeningResponse.getDiagnosis().getConfirmDiagnosis()
-                        .addAll(patientTracker.getConfirmDiagnosis());
-                screeningResponse.getDiagnosis().setDiagnosisDiabetes(patientTracker.getConfirmDiagnosis().stream()
-                        .filter(Constants.COMMON_DIABETES_CONFIRM_DIAGNOSIS::contains).findFirst().orElse(Constants.EMPTY));
-                screeningResponse.getDiagnosis().setDiagnosisHypertension(patientTracker.getConfirmDiagnosis().stream()
-                        .filter(Constants.HTM_CONFIRM_DIAGNOSIS::contains).findFirst().orElse(Constants.EMPTY));
-                screeningResponse.getDiagnosis().setMentalHealthDiagnosis(patientTracker.getConfirmDiagnosis().stream()
-                        .filter(Constants.MENTAL_HEALTH_DIAGNOSIS::contains).toList());
-                screeningResponse.getDiagnosis().setSubstanceDisorderDiagnosis(patientTracker.getConfirmDiagnosis().stream()
-                        .filter(Constants.SUBSTANCE_DISORDER_DIAGNOSIS::contains).toList());
+        ScreeningResponseDTO screeningResponse = null;
+        if(!Objects.isNull(screeningLog)) {
+            screeningResponse = modelMapper.map(screeningLog, ScreeningResponseDTO.class);
+            addMentalHealthDetails(screeningRequestDto.getPatientTrackId(), screeningResponse);
+            String organizationUnit = UserContextHolder.getUserDto().getCountry().getUnitMeasurement();
+            BpLog bpLog = bpLogService.getPatientTodayBpLog(screeningRequestDto.getPatientTrackId());
+            setBpLogAndGlucoseLog(screeningResponse,
+                    glucoseLogService.getGlucoseLogByPatientTrackId(screeningRequestDto.getPatientTrackId()),
+                    bpLog, organizationUnit);
+            if (Objects.isNull(bpLog) && UnitConstants.IMPERIAL.equals(organizationUnit)) {
+                Logger.logInfo("Convert the value to Imperial");
+                screeningLog.setHeight(!Objects.isNull(screeningLog.getHeight())
+                        ? ConversionUtil.convertHeight(screeningLog.getHeight(), organizationUnit)
+                        : screeningLog.getHeight());
+                screeningLog.setWeight(!Objects.isNull(screeningLog.getWeight())
+                        ? ConversionUtil.convertWeight(screeningLog.getWeight(), organizationUnit)
+                        : screeningLog.getWeight());
             }
-            screeningResponse.setIsPregnancyRisk(patientTracker.getIsPregnancyRisk());
-            screeningResponse.setVillage(patientTracker.getVillage());
-            screeningResponse.setIsPregnant(patientTracker.getIsPregnant());
+            screeningResponse
+                    .setAge(ConversionUtil.calculatePatientAge(screeningLog.getAge(), screeningLog.getCreatedAt()));
+            PatientDiagnosis patientDiagnosis = patientDiagnosisRepository.findByPatientTrackIdAndIsActiveAndIsDeleted(
+                    screeningRequestDto.getPatientTrackId(), Boolean.TRUE, Boolean.FALSE);
+            if (!Objects.isNull(patientDiagnosis)) {
+                screeningResponse.setDiagnosis(modelMapper.map(patientDiagnosis, DiagnosisDTO.class));
+            }
+            PatientTracker patientTracker = patientTrackerService
+                    .getPatientTrackerById(screeningRequestDto.getPatientTrackId());
+            if (!Objects.isNull(patientTracker)) {
+                if (!Objects.isNull(patientTracker.getConfirmDiagnosis()) && !Objects.isNull(screeningResponse.getDiagnosis())) {
+                    screeningResponse.getDiagnosis().getConfirmDiagnosis()
+                            .addAll(patientTracker.getConfirmDiagnosis());
+                    screeningResponse.getDiagnosis().setDiagnosisDiabetes(patientTracker.getConfirmDiagnosis().stream()
+                            .filter(Constants.COMMON_DIABETES_CONFIRM_DIAGNOSIS::contains).findFirst().orElse(Constants.EMPTY));
+                    screeningResponse.getDiagnosis().setDiagnosisHypertension(patientTracker.getConfirmDiagnosis().stream()
+                            .filter(Constants.HTM_CONFIRM_DIAGNOSIS::contains).findFirst().orElse(Constants.EMPTY));
+                    screeningResponse.getDiagnosis().setMentalHealthDiagnosis(patientTracker.getConfirmDiagnosis().stream()
+                            .filter(Constants.MENTAL_HEALTH_DIAGNOSIS::contains).toList());
+                    screeningResponse.getDiagnosis().setSubstanceDisorderDiagnosis(patientTracker.getConfirmDiagnosis().stream()
+                            .filter(Constants.SUBSTANCE_DISORDER_DIAGNOSIS::contains).toList());
+                }
+                screeningResponse.setIsPregnancyRisk(patientTracker.getIsPregnancyRisk());
+                screeningResponse.setVillage(patientTracker.getVillage());
+                screeningResponse.setIsPregnant(patientTracker.getIsPregnant());
+            }
         }
         return screeningResponse;
     }
@@ -887,5 +891,24 @@ public class ScreeningLogServiceImpl implements ScreeningLogService {
             patientSymptoms.add(patientSymptom);
         }
         patientSymptomService.addPatientSymptoms(patientSymptoms);
+    }
+
+    /**
+     * <p>
+     * Add mental health details to the screeningResponseDTO details.
+     * </p>
+     *
+     * @param patientTrackerId - patientTrackerId
+     */
+    private void addMentalHealthDetails(Long patientTrackerId, ScreeningResponseDTO screeningResponseDTO) {
+        MentalHealth mentalHealth = mentalHealthService.getMentalHealthByPatientTrackerId(patientTrackerId);
+        screeningResponseDTO.setIsPhq9(Constants.BOOLEAN_FALSE);
+        screeningResponseDTO.setIsGad7(Constants.BOOLEAN_FALSE);
+        if (!Objects.isNull(mentalHealth.getPhq4SecondScore()) && Constants.TWO <= mentalHealth.getPhq4SecondScore()) {
+            screeningResponseDTO.setIsPhq9(Constants.BOOLEAN_TRUE);
+        }
+        if(!Objects.isNull(mentalHealth.getPhq4FirstScore()) && Constants.TWO <= mentalHealth.getPhq4FirstScore()) {
+            screeningResponseDTO.setIsGad7(Constants.BOOLEAN_TRUE);
+        }
     }
 }

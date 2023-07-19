@@ -8,6 +8,7 @@ import org.springframework.data.jpa.repository.Modifying;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 import org.springframework.transaction.annotation.Transactional;
+import org.springframework.data.domain.Pageable;
 
 import com.mdtlabs.coreplatform.common.model.entity.spice.MentalHealth;
 
@@ -25,7 +26,10 @@ public interface MentalHealthRepository extends JpaRepository<MentalHealth, Long
     public static final String UPDATE_LATEST_STATUS = "Update MentalHealth as mentalhealth "
     	+ "set mentalhealth.isLatest=false "
     	+ "where mentalhealth.patientTrackId=:patientTrackId and mentalhealth.isLatest=true"
-    	+ " and mentalhealth.isDeleted=false"; 
+    	+ " and mentalhealth.isDeleted=false";
+
+    public static final String GET_MENTAL_HEALTH_BY_PATIENT_TRACKER_ID = "select mentalHealth from MentalHealth as mentalHealth where mentalHealth.patientTrackId=:patientTrackerId and mentalHealth.isDeleted=false " +
+            " order by mentalHealth.updatedAt desc";
     
     /**
      * <p>
@@ -85,4 +89,7 @@ public interface MentalHealthRepository extends JpaRepository<MentalHealth, Long
      * @return MentalHealth entity
      */
     public List<MentalHealth> findBypatientTrackId(long patientTrackId);
+
+    @Query(value = GET_MENTAL_HEALTH_BY_PATIENT_TRACKER_ID)
+    public  List<MentalHealth> getMentalHealthByPatientTrackerId(@Param("patientTrackerId")long patientTrackerId, Pageable pageable);
 }

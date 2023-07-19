@@ -703,7 +703,7 @@ class ScreeningLogServiceImplTest {
         bpLogDetails.add(bpLogDetailsFirst);
         bpLog.setBpLogDetails(bpLogDetails);
         bpLog.setId(1l);
-
+        MentalHealth mentalHealth = TestDataProvider.getMentalHealth();
         TestDataProvider.init();
         TestDataProvider.getStaticMock();
         // when
@@ -724,7 +724,7 @@ class ScreeningLogServiceImplTest {
         when(patientTrackerService.getPatientTrackerById(1l)).thenReturn(patientTracker);
         when(glucoseLogService.getGlucoseLogByPatientTrackId(1l)).thenReturn(glucoseLog);
         when(bpLogService.getPatientTodayBpLog(1l)).thenReturn(bpLog);
-
+        when(mentalHealthService.getMentalHealthByPatientTrackerId(1l)).thenReturn(mentalHealth);
         // then
         ScreeningResponseDTO response = screeningLogServiceImpl.getScreeningDetails(requestDTO);
         Assertions.assertNotNull(response);
@@ -751,6 +751,7 @@ class ScreeningLogServiceImplTest {
         ScreeningResponseDTO screeningLogResponseDTO = TestDataProvider.getScreeningResponseDTO();
         PatientDiagnosis patientDiagnosis = TestDataProvider.getPatientDiagnosis();
         DiagnosisDTO diagnosisDTO = TestDataProvider.getDiagnosisDTO();
+        MentalHealth mentalHealth = TestDataProvider.getMentalHealth();
         TestDataProvider.init();
         TestDataProvider.getStaticMock();
         // when
@@ -765,7 +766,7 @@ class ScreeningLogServiceImplTest {
         }.getType())).thenReturn(glucoseLogDTO);
         when(glucoseLogService.getGlucoseLogByPatientTrackId(1l)).thenReturn(null);
         when(bpLogService.getPatientTodayBpLog(1l)).thenReturn(null);
-
+        when(mentalHealthService.getMentalHealthByPatientTrackerId(1l)).thenReturn(mentalHealth);
         // then
         ScreeningResponseDTO response = screeningLogServiceImpl.getScreeningDetails(requestDTO);
         Assertions.assertNotNull(response);
@@ -784,7 +785,7 @@ class ScreeningLogServiceImplTest {
         GlucoseLogDTO glucoseLogDTO = TestDataProvider.getGlucoseLogDTO();
         ScreeningResponseDTO screeningLogResponseDTO = TestDataProvider.getScreeningResponseDTO();
         PatientDiagnosis patientDiagnosis = TestDataProvider.getPatientDiagnosis();
-
+        MentalHealth mentalHealth = TestDataProvider.getMentalHealth();
         MockedStatic<UserContextHolder> userContextHolder = mockStatic(UserContextHolder.class);
         MockedStatic<UserSelectedTenantContextHolder> userSelectedTenantContextHolder = mockStatic(UserSelectedTenantContextHolder.class);
         MockedStatic<CommonUtil> commonUtil = mockStatic(CommonUtil.class);
@@ -804,7 +805,7 @@ class ScreeningLogServiceImplTest {
         }.getType())).thenReturn(glucoseLogDTO);
         when(glucoseLogService.getGlucoseLogByPatientTrackId(1l)).thenReturn(null);
         when(bpLogService.getPatientTodayBpLog(1l)).thenReturn(null);
-
+        when(mentalHealthService.getMentalHealthByPatientTrackerId(1l)).thenReturn(mentalHealth);
         // then
         ScreeningResponseDTO response = screeningLogServiceImpl.getScreeningDetails(requestDTO);
         Assertions.assertNotNull(response);
