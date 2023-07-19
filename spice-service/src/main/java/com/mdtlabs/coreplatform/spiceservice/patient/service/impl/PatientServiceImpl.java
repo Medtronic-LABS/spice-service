@@ -310,6 +310,7 @@ public class PatientServiceImpl extends GenericServiceImpl<Patient> implements P
         PatientDiagnosis patientDiagnosis = setPatientDiagnosis(data, patientTracker);
         setRiskLevelForEnrollment(data, patientTracker, patientDiagnosis);
         patientTracker.setProgramId(virtualId);
+        patientTracker.setIsPregnancyRisk(data.getIsPregnancyAnc()); 
         patientTracker = patientTrackerService.addOrUpdatePatientTracker(patientTracker);
         if (!Objects.isNull(data.getCustomizedWorkflows()) && !data.getCustomizedWorkflows().isEmpty()) {
             customizedModulesService.createCustomizedModules(data.getCustomizedWorkflows(),
@@ -818,9 +819,9 @@ public class PatientServiceImpl extends GenericServiceImpl<Patient> implements P
                 List<String> pregnancyDiagnosis = diagnosisList.stream()
                         .filter(diagnosis -> diagnosis.getType().equalsIgnoreCase(Constants.PREGNANCY_TYPE))
                         .map(diagnosis -> (diagnosisMap.get(diagnosis.getId()))).toList();
+                
                 List<String> diagnoses = patientTracker.getConfirmDiagnosis().stream()
-                        .filter(diagnosis -> !pregnancyDiagnosis.contains(diagnosis)).toList();
-                diagnoses.removeIf(diagnosis -> diagnosis.equalsIgnoreCase(Constants.GESTATIONAL_DIABETES));
+                        .filter(diagnosis -> (!pregnancyDiagnosis.contains(diagnosis) && !diagnosis.equalsIgnoreCase(Constants.GESTATIONAL_DIABETES))).toList();
                 patientTracker.setConfirmDiagnosis(diagnoses);
                 if(diagnoses.isEmpty()) {
                 	patientTracker.setIsConfirmDiagnosis(Boolean.FALSE);

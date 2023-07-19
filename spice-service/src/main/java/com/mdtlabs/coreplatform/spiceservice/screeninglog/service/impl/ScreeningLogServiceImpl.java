@@ -226,7 +226,7 @@ public class ScreeningLogServiceImpl implements ScreeningLogService {
      * @param patientTracker  - patient tracker entity
      * @param siteTenantId    - site tenantId
      */
-    private MentalHealth addMentalHealth(ScreeningLogDTO screeningLogDto, PatientTracker patientTracker, Long siteTenantId) {
+	private MentalHealth addMentalHealth(ScreeningLogDTO screeningLogDto, PatientTracker patientTracker, Long siteTenantId) {
         MentalHealth mentalHealth = null;
         boolean createMentalHealth = !Objects.isNull(screeningLogDto.getPhq4()) || !Objects.isNull(screeningLogDto.getSuicideScreener()) ||
                 !Objects.isNull(screeningLogDto.getSubstanceAbuse());
@@ -429,9 +429,16 @@ public class ScreeningLogServiceImpl implements ScreeningLogService {
         patientTracker.setAvgDiastolic(screeningLog.getBpLog().getAvgDiastolic());
         patientTracker.setAvgSystolic(screeningLog.getBpLog().getAvgSystolic());
         patientTracker.setAvgPulse(screeningLog.getBpLog().getAvgPulse());
-
-        patientTracker.setCvdRiskScore(screeningLog.getCvdRiskScore());
-        patientTracker.setCvdRiskLevel(screeningLog.getCvdRiskLevel());
+        if(!Objects.isNull(screeningLog.getBioMetrics().getIsRegularSmoker())) {
+            patientTracker.setIsRegularSmoker(screeningLog.getBioMetrics().getIsRegularSmoker());
+        }
+        if(!Objects.isNull(screeningLog.getBioMetrics().getBmi())) {
+        	patientTracker.setHeight(screeningLog.getBioMetrics().getHeight());
+        	patientTracker.setWeight(screeningLog.getBioMetrics().getWeight());
+        	patientTracker.setBmi(screeningLog.getBioMetrics().getBmi());
+            patientTracker.setCvdRiskScore(screeningLog.getCvdRiskScore());
+            patientTracker.setCvdRiskLevel(screeningLog.getCvdRiskLevel());
+        }
         if (CommonUtil.isGlucoseLogGiven(screeningLog.getGlucoseLog())) {
             patientTracker.setGlucoseValue(screeningLog.getGlucoseLog().getGlucoseValue());
             patientTracker.setGlucoseUnit(screeningLog.getGlucoseLog().getGlucoseUnit());
