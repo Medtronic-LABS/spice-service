@@ -1,9 +1,12 @@
 package com.mdtlabs.coreplatform.spiceservice.prescription.controller;
 
-import static org.mockito.Mockito.doNothing;
-import static org.mockito.Mockito.when;
-
+import java.io.IOException;
 import java.util.List;
+
+import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.Mockito.doNothing;
+import static org.mockito.Mockito.doThrow;
+import static org.mockito.Mockito.when;
 
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.DisplayName;
@@ -15,10 +18,8 @@ import org.mockito.junit.jupiter.MockitoExtension;
 import org.mockito.junit.jupiter.MockitoSettings;
 import org.mockito.quality.Strictness;
 import org.springframework.http.HttpStatus;
+import org.springframework.mock.web.MockMultipartFile;
 
-import com.fasterxml.jackson.core.JsonProcessingException;
-import com.fasterxml.jackson.databind.JsonMappingException;
-import com.fasterxml.jackson.databind.ObjectMapper;
 import com.mdtlabs.coreplatform.common.exception.SpiceValidation;
 import com.mdtlabs.coreplatform.common.model.dto.spice.FillPrescriptionRequestDTO;
 import com.mdtlabs.coreplatform.common.model.dto.spice.FillPrescriptionResponseDTO;
@@ -28,7 +29,6 @@ import com.mdtlabs.coreplatform.common.model.dto.spice.PrescriptionRequestDTO;
 import com.mdtlabs.coreplatform.common.model.dto.spice.QualipharmPrescriptionResponseDTO;
 import com.mdtlabs.coreplatform.common.model.dto.spice.RequestDTO;
 import com.mdtlabs.coreplatform.common.model.dto.spice.SearchRequestDTO;
-import com.mdtlabs.coreplatform.common.model.entity.spice.Prescription;
 import com.mdtlabs.coreplatform.common.model.entity.spice.PrescriptionHistory;
 import com.mdtlabs.coreplatform.spiceservice.message.SuccessResponse;
 import com.mdtlabs.coreplatform.spiceservice.prescription.service.PrescriptionService;
@@ -50,15 +50,10 @@ class PrescriptionControllerTest {
     private PrescriptionController prescriptionController;
     @Mock
     private PrescriptionService prescriptionService;
-    @Mock
-    private ObjectMapper mapper;
+
     //given
     private RequestDTO requestDTO = TestDataProvider.getRequestDto();
-    private PrescriptionRequestDTO prescriptionRequestDTO = TestDataProvider.getPrescriptionRequestDTO();
-    private Prescription prescription = TestDataProvider.getPrescription();
-    private List<Prescription> prescriptions = List.of(prescription);
     private PrescriptionDTO prescriptionDTO = TestDataProvider.getPrescriptionDTO();
-    private List<PrescriptionDTO> prescriptionRequestDTOList = List.of(prescriptionDTO);
     private PrescriptionHistoryResponse historyResponse = TestDataProvider.getPrescriptionHistoryResponse();
     private SearchRequestDTO searchRequestDTO = TestDataProvider.getSearchRequestDto();
     private FillPrescriptionRequestDTO fillPrescriptionRequestDTO = TestDataProvider.getPrescriptionResponseDTO();
@@ -69,37 +64,84 @@ class PrescriptionControllerTest {
     private SuccessResponse<FillPrescriptionResponseDTO> fillListResponse;
     private SuccessResponse<PrescriptionHistory> prescriptionHistoryResponseList;
 
-    //@Test
-    @DisplayName("AddPrescription Test")
-    void addPrescription() {
-        String request = "addPrescription";
-        //MultipartFile file = new  ("signatureFile");
-        try {
-            when(mapper.readValue(request, PrescriptionRequestDTO.class)).thenReturn(prescriptionRequestDTO);
-            //prescriptionRequestDTO.setSignatureFile(file);
-        }catch (JsonMappingException mappingException) {
-            throw new SpiceValidation(1513, mappingException.getMessage());
-        }catch (JsonProcessingException processingException) {
-            throw new SpiceValidation(1513, processingException.getMessage());
-        }
-        //doNothing().when(prescriptionService).createOrUpdatePrescription(prescriptionRequestDTO);
-        //stringSuccessResponse = prescriptionController.addPrescription("", "");
-        //Assertions.assertEquals(HttpStatus.CREATED, stringSuccessResponse.getStatusCode());
+    @Test
+    @DisplayName("AddPrescription positive test")
+    void addPrescription() throws IOException {
+        // given
+        MockMultipartFile mockMultipartFile = TestDataProvider.getMockMultiFilePart();
+        String prescriptionRequest = "{\"patientTrackId\" : 1234}";
+
+        // when
+        doNothing().when(prescriptionService).createOrUpdatePrescription(any(PrescriptionRequestDTO.class));
+
+        // then
+        SuccessResponse<String> response = prescriptionController.addPrescription(prescriptionRequest,
+                mockMultipartFile);
+        Assertions.assertNotNull(response);
+        Assertions.assertEquals(HttpStatus.CREATED, response.getStatusCode());
+    }
+
+    @Test
+    @DisplayName("AddPrescription with json processing exception")
+    void addPrescriptionWithJsonProcessingException() throws IOException {
+        // given
+        MockMultipartFile mockMultipartFile = TestDataProvider.getMockMultiFilePart();
+        String prescriptionRequest = "patientTrackId : 1234";
+
+        // when
+        doNothing().when(prescriptionService).createOrUpdatePrescription(any(PrescriptionRequestDTO.class));
+
+        // then
+        Assertions.assertThrows(SpiceValidation.class, () -> prescriptionController.addPrescription(prescriptionRequest,
+                mockMultipartFile));
+    }
+
+    @Test
+    @DisplayName("AddPrescription with json mapping exception")
+    void addPrescriptionWithJsonMappingException() throws IOException {
+        // given
+        MockMultipartFile mockMultipartFile = TestDataProvider.getMockMultiFilePart();
+        String prescriptionRequest = "{\"patientTrackId\" : \"test\"}";
+
+        // when
+        doNothing().when(prescriptionService).createOrUpdatePrescription(any(PrescriptionRequestDTO.class));
+
+        // then
+        Assertions.assertThrows(SpiceValidation.class, () -> prescriptionController.addPrescription(prescriptionRequest,
+                mockMultipartFile));
+    }
+
+    @Test
+    @DisplayName("AddPrescription with IOException")
+    void addPrescriptionWithIOException() throws IOException {
+        // given
+        MockMultipartFile mockMultipartFile = TestDataProvider.getMockMultiFilePart();
+        String prescriptionRequest = "{\"patientTrackId\" : 12345}";
+
+        // when
+        doThrow(new IOException("file not found")).when(prescriptionService)
+                .createOrUpdatePrescription(any(PrescriptionRequestDTO.class));
+
+        // then
+        Assertions.assertThrows(SpiceValidation.class, () -> prescriptionController.addPrescription(prescriptionRequest,
+                mockMultipartFile));
     }
 
     @Test
     @DisplayName("ListPrescription Test")
-    void listPrescription() {
+    void listPrescriptionTest() {
         //given
+        List<PrescriptionDTO> prescriptionRequestDTOList = List.of(prescriptionDTO);
         requestDTO.setPrescriptionId(1l);
+
         //when
-        when(prescriptionService.getPrescriptions(requestDTO)).thenReturn(prescriptionRequestDTOList);
+        when(prescriptionService.getPrescriptions(any(RequestDTO.class))).thenReturn(prescriptionRequestDTOList);
+
         //then
         listDtoSuccessResponse = prescriptionController.listPrescription(requestDTO);
         Assertions.assertEquals(HttpStatus.OK, listDtoSuccessResponse.getStatusCode());
         Assertions.assertEquals(requestDTO.getPrescriptionId(),
                 prescriptionService.getPrescriptions(requestDTO).get(0).getId());
-
     }
 
     @Test
@@ -200,8 +242,6 @@ class PrescriptionControllerTest {
                 .getReFillPrescriptionHistory(new SearchRequestDTO());
         Assertions.assertTrue(prescriptionService.getRefillPrescriptionHistory(new SearchRequestDTO()).isEmpty());
         Assertions.assertEquals(HttpStatus.OK ,listSuccessResponse.getStatusCode());
-
-
     }
 
 }
