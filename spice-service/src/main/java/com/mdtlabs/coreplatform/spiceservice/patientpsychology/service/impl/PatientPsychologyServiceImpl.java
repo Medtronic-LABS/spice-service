@@ -67,23 +67,23 @@ public class PatientPsychologyServiceImpl implements PatientPsychologyService {
 			throw new DataNotAcceptableException(1502);
 		}
 		List<PatientPsychology> patientPsychologyList = new ArrayList<>();
-		PatientPsychology patientPsychology;
-		if(!Objects.isNull(request.getClinicianNotes())) {
+		PatientPsychology commonPatientPsychology = new PatientPsychology();
+		commonPatientPsychology.setPatientTrackId(patientTrackId);
+		commonPatientPsychology.setPatientVisitId(patientVisitId);
+		commonPatientPsychology.setReferredBy(UserContextHolder.getUserDto().getId());
+		commonPatientPsychology.setReferredDate(request.getReferredDate());
+		if(!Objects.isNull(request.getClinicianNotes()) && !request.isCounselor()) {
 		    for (String clinicianNote : request.getClinicianNotes()) {
-			    patientPsychology = new PatientPsychology();
-			    patientPsychology.setPatientTrackId(patientTrackId);
-			    patientPsychology.setPatientVisitId(patientVisitId);
+			    PatientPsychology patientPsychology = commonPatientPsychology;
 			    patientPsychology.setClinicianNote(clinicianNote);
-			    patientPsychology.setReferredBy(UserContextHolder.getUserDto().getId());
-			    patientPsychology.setReferredDate(request.getReferredDate());
-
-			    if (request.isCounselor()) {
-			        patientPsychology.setAssessedBy(UserContextHolder.getUserDto().getId());
-			        patientPsychology.setAssessedDate(new Date());
-			        patientPsychology.setCounselorAssessment(request.getCounselorAssessment());
-			        }
 			    patientPsychologyList.add(patientPsychology);
 			}
+		}	
+		if(request.isCounselor()) {
+			commonPatientPsychology.setAssessedBy(UserContextHolder.getUserDto().getId());
+			commonPatientPsychology.setAssessedDate(new Date());
+			commonPatientPsychology.setCounselorAssessment(request.getCounselorAssessment());
+			patientPsychologyList.add(commonPatientPsychology);
 		}
 		List<PatientPsychology> patientPsychologies = patientPsychologyRepository.saveAll(patientPsychologyList);
 		updatePatientTracker(patientTrackId, request.getRoleName(), Boolean.TRUE);
