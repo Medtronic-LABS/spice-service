@@ -1579,6 +1579,7 @@ public class PatientServiceImpl extends GenericServiceImpl<Patient> implements P
                 enrollmentResponseDTO.setGad7(gad7Response);
             }
             mentalHealth.setPatientTrackId(patientTracker.getId());
+            mentalHealth.setLatest(Boolean.TRUE);
             mentalHealthService.createMentalHealth(mentalHealth, patientTracker, Boolean.TRUE);
         }
     }

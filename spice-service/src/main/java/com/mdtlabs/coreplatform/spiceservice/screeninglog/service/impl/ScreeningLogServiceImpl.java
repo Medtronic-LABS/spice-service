@@ -162,6 +162,7 @@ public class ScreeningLogServiceImpl implements ScreeningLogService {
         PatientPregnancyDetails patientPregnancyDetails =  createOrUpdatePregnancyDetail(patientTracker, screeningLogDto, site.getTenantId());
         if(!Objects.isNull(mentalHealth)) {
             mentalHealth.setPatientTrackId(patientTracker.getId());
+            mentalHealth.setLatest(Boolean.TRUE);
             mentalHealthService.createMentalHealth(mentalHealth, patientTracker, Boolean.TRUE);
         }
         BpLog bpLog = createBpLog(screeningLogDto, patientTracker);

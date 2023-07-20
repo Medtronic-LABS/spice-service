@@ -96,4 +96,7 @@ public interface PatientTreatmentPlanService {
 	 */
 	public Date getNextFollowUpDate(long patientTrackId, String frequencyName);
 
+	public Date getTreatmentPlanFollowupDateForAssessment(String frequencyName, String frequencyType, Date assessmentDate);
+
+
 }

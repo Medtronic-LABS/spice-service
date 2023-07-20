@@ -1,5 +1,6 @@
 package com.mdtlabs.coreplatform.spiceservice.offlinelog.service.impl;
 
+import java.util.Date;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
@@ -79,7 +80,14 @@ public class OfflineLogServiceImpl implements OfflineLogService {
                 assessmentDTO.setCvdRiskScore((int) riskValues.get(Constants.CVD_RISK_SCORE));
                 assessmentDTO.setTenantId(patientTracker.getTenantId());
                 offlineLog.setTenantId(patientTracker.getTenantId());
-                assessmentService.createAssessment(assessmentDTO);
+                assessmentDTO.setLastLoggedDate(offlineLog.getLoggedDateTime());
+                boolean isLatestAssesment = Objects.isNull(offlineLog.getLoggedDateTime()) ? Constants.BOOLEAN_TRUE : 
+                checkLatestAssesment(patientTracker.getLastAssessmentDate(), offlineLog.getLoggedDateTime());
+                if (isLatestAssesment) {
+                    assessmentService.createAssessment(assessmentDTO);
+                } else {
+                    assessmentService.createOfflineAssessment(assessmentDTO);
+                }
                 status = Constants.SUCCESS;
                 message = null;
             }
@@ -89,6 +97,12 @@ public class OfflineLogServiceImpl implements OfflineLogService {
         }
         offlineLog.setStatus(status);
         offlineLog.setMessage(message);
+    }
+
+    private boolean checkLatestAssesment(Date lastAssessmentDate, Date currentAssessmentDate) {
+        long lastAssessmentTimeInMilli = lastAssessmentDate.getTime();
+        long currentAssessmentDateInMilli = currentAssessmentDate.getTime();
+        return Objects.isNull(lastAssessmentDate) ? Constants.BOOLEAN_TRUE: currentAssessmentDateInMilli > lastAssessmentTimeInMilli;
     }
 
 }

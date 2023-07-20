@@ -318,6 +318,16 @@ public class PatientTreatmentPlanServiceImpl implements PatientTreatmentPlanServ
     }
 
     /**
+     * {@inheritDoc}
+     */
+    public Date getTreatmentPlanFollowupDateForAssessment(String frequencyName, String frequencyType, Date assessmentDate) {
+        Logger.logDebug("In PatientTreatmentPlanServiceImpl, gets treatment plan follow up date");
+        Frequency frequency = frequencyService.getFrequencyByFrequencyNameAndType(frequencyName, frequencyType);
+        return Objects.isNull(frequency) ? null
+                : DateUtil.getTreatmentPlanFollowupDateForAssessment(frequency.getPeriod(), frequency.getDuration(), assessmentDate);
+    }
+
+    /**
      * <p>
      * Constructs a treatment plan response.
      * </p>

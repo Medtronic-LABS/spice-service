@@ -1,5 +1,6 @@
 package com.mdtlabs.coreplatform.spiceservice.mentalhealth.service.impl;
 
+import java.util.Date;
 import java.util.Objects;
 
 import org.modelmapper.Conditions;
@@ -68,6 +69,8 @@ public class MentalHealthServiceImpl implements MentalHealthService {
                 newMentalHealth = mentalHealthRepository.save(oldMentalHealth);
             } else {
                 patientTrackerService.resetMentalHealthDetails(patientTracker);
+                mentalHealth.setLatest(Boolean.TRUE);
+                mentalHealth.setAssessmentDate(new Date());
                 newMentalHealth = createMentalHealth(mentalHealth, patientTracker, Constants.BOOLEAN_FALSE);
             }
         } else {
@@ -137,7 +140,10 @@ public class MentalHealthServiceImpl implements MentalHealthService {
                 mentalHealthRepository.save(existingMentalHealth);
             }
         }
-        mentalHealth.setLatest(Constants.BOOLEAN_TRUE);
+        if (Objects.isNull(mentalHealth.getAssessmentDate())) {
+            mentalHealth.setAssessmentDate(new Date());
+        }
+
         if(Objects.isNull(mentalHealth.getAssessmentTenantId())) {
             mentalHealth.setAssessmentTenantId(UserSelectedTenantContextHolder.get());
         }
@@ -149,5 +155,12 @@ public class MentalHealthServiceImpl implements MentalHealthService {
      */
     public MentalHealth getMentalHealthByPatientTrackerId(Long patientTrackerId) {
         return mentalHealthRepository.getMentalHealthByPatientTrackerId(patientTrackerId);
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    public MentalHealth findByPatientTrackIdAndIsDeletedAndIsLatest(Long patientTrackId, boolean isDeleted, boolean isLatest) {
+        return mentalHealthRepository.findByPatientTrackIdAndIsDeletedAndIsLatest(patientTrackId, isDeleted, isLatest);
     }
 }

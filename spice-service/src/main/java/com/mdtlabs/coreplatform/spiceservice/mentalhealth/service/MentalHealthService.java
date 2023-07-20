@@ -52,4 +52,12 @@ public interface MentalHealthService {
      */
     public MentalHealth getMentalHealthByPatientTrackerId(Long patientTrackerId);
 
+    /** 
+     * This method is used to get MentalHealth.
+     *
+     * @param mentalHealth entity
+     */
+    public MentalHealth findByPatientTrackIdAndIsDeletedAndIsLatest(Long patientTrackId, boolean isDeleted, boolean isLatest);
+
+
 }

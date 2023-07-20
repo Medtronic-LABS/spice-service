@@ -26,6 +26,15 @@ public interface AssessmentService {
 	public AssessmentResponseDTO createAssessment(@Valid AssessmentDTO assessmentDto);
 
 	/**
+	 * Creates a new assessment based on AssessmentDTO.
+	 *
+	 * @param assessmentDto Object with patient assessment data.
+	 * @return assessmentDTO - entity
+	 */
+	public AssessmentResponseDTO createOfflineAssessment(@Valid AssessmentDTO assessmentDto);
+
+
+	/**
 	 * Creates a new assessment BP Log.
 	 *
 	 * @param bpLog - entity

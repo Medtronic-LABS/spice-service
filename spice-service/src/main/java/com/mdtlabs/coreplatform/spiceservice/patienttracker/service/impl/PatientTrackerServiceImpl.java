@@ -634,7 +634,8 @@ public class PatientTrackerServiceImpl implements PatientTrackerService {
     public Boolean updatePregnancyANCRisk(RequestDTO requestDto) {
     	PatientTracker patientTracker = patientTrackerRepository.findById(
     			requestDto.getPatientTrackId()).orElseThrow(() -> new DataNotFoundException(1252));
-    	if (null != patientTracker.getIsPregnancyRisk()) {
+    	
+            if (null != patientTracker.getIsPregnancyRisk()) {
     		patientTracker.setIsPregnancyRisk(requestDto.getIsPregnancyRisk());
     		patientTrackerRepository.save(patientTracker);
     		return Boolean.TRUE;
