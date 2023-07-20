@@ -310,7 +310,9 @@ public class PatientServiceImpl extends GenericServiceImpl<Patient> implements P
         PatientDiagnosis patientDiagnosis = setPatientDiagnosis(data, patientTracker);
         setRiskLevelForEnrollment(data, patientTracker, patientDiagnosis);
         patientTracker.setProgramId(virtualId);
-        patientTracker.setIsPregnancyRisk(data.getIsPregnancyAnc()); 
+        if(Objects.isNull(data.getIsPregnancyAnc()) || Boolean.FALSE.equals(data.getIsPregnancyAnc()) ){
+            patientTracker.setIsPregnancyRisk(null);
+        }
         patientTracker = patientTrackerService.addOrUpdatePatientTracker(patientTracker);
         if (!Objects.isNull(data.getCustomizedWorkflows()) && !data.getCustomizedWorkflows().isEmpty()) {
             customizedModulesService.createCustomizedModules(data.getCustomizedWorkflows(),
