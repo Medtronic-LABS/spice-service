@@ -911,11 +911,13 @@ public class ScreeningLogServiceImpl implements ScreeningLogService {
         MentalHealth mentalHealth = mentalHealthService.getMentalHealthByPatientTrackerId(patientTrackerId);
         screeningResponseDTO.setIsPhq9(Constants.BOOLEAN_FALSE);
         screeningResponseDTO.setIsGad7(Constants.BOOLEAN_FALSE);
-        if (!Objects.isNull(mentalHealth.getPhq4SecondScore()) && Constants.TWO <= mentalHealth.getPhq4SecondScore()) {
-            screeningResponseDTO.setIsPhq9(Constants.BOOLEAN_TRUE);
-        }
-        if(!Objects.isNull(mentalHealth.getPhq4FirstScore()) && Constants.TWO <= mentalHealth.getPhq4FirstScore()) {
-            screeningResponseDTO.setIsGad7(Constants.BOOLEAN_TRUE);
+        if(!Objects.isNull(mentalHealth)) {
+            if (!Objects.isNull(mentalHealth.getPhq4SecondScore()) && Constants.TWO <= mentalHealth.getPhq4SecondScore()) {
+                 screeningResponseDTO.setIsPhq9(Constants.BOOLEAN_TRUE);
+            }
+            if(!Objects.isNull(mentalHealth.getPhq4FirstScore()) && Constants.TWO <= mentalHealth.getPhq4FirstScore()) {
+                screeningResponseDTO.setIsGad7(Constants.BOOLEAN_TRUE);
+            }
         }
     }
 }

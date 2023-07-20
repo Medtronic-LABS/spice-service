@@ -557,7 +557,6 @@ class ScreeningLogServiceImplTest {
         ScreeningLogDTO screeningLogDTO = TestDataProvider.getScreeningLogDTO();
         screeningLogDTO.setSubstanceAbuse(null);
         screeningLogDTO.setSuicideScreener(null);
-        screeningLogDTO.setBioMetrics(null);
         ScreeningLog screeningLog = TestDataProvider.getScreeningLog();
         PatientAssessment patientAssessment = TestDataProvider.getPatientAssessment();
         screeningLogDTO.getBpLog().setBpLogDetails(TestDataProvider.getBpLogDetails());

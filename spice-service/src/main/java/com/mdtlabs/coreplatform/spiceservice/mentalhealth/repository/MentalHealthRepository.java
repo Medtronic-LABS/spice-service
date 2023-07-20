@@ -28,7 +28,7 @@ public interface MentalHealthRepository extends JpaRepository<MentalHealth, Long
     	+ "where mentalhealth.patientTrackId=:patientTrackId and mentalhealth.isLatest=true"
     	+ " and mentalhealth.isDeleted=false";
 
-    public static final String GET_MENTAL_HEALTH_BY_PATIENT_TRACKER_ID = "select mentalHealth from MentalHealth as mentalHealth where mentalHealth.patientTrackId=:patientTrackerId and mentalHealth.isDeleted=false " +
+    public static final String GET_MENTAL_HEALTH_BY_PATIENT_TRACKER_ID = "select mentalHealth from MentalHealth as mentalHealth where mentalHealth.patientTrackId=:patientTrackerId and mentalHealth.isDeleted=false and mentalHealth.isLatest=true" +
             " order by mentalHealth.updatedAt desc";
     
     /**
@@ -91,5 +91,5 @@ public interface MentalHealthRepository extends JpaRepository<MentalHealth, Long
     public List<MentalHealth> findBypatientTrackId(long patientTrackId);
 
     @Query(value = GET_MENTAL_HEALTH_BY_PATIENT_TRACKER_ID)
-    public  List<MentalHealth> getMentalHealthByPatientTrackerId(@Param("patientTrackerId")long patientTrackerId, Pageable pageable);
+    public  MentalHealth getMentalHealthByPatientTrackerId(@Param("patientTrackerId")long patientTrackerId);
 }

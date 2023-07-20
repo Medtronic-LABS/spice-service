@@ -837,7 +837,15 @@ public class PatientServiceImpl extends GenericServiceImpl<Patient> implements P
                 List<String> pregnancyDiagnosis = diagnosisList.stream()
                         .filter(diagnosis -> diagnosis.getType().equalsIgnoreCase(Constants.PREGNANCY_TYPE))
                         .map(diagnosis -> (diagnosisMap.get(diagnosis.getId()))).toList();
-                
+                if(patientTracker.getConfirmDiagnosis().contains(Constants.GESTATIONAL_DIABETES)) {
+                	PatientDiagnosis patientDiagnosis = patientDiagnosisRepository.findByPatientTrackIdAndIsActiveAndIsDeleted(patientTracker.getId(), Boolean.TRUE, Boolean.FALSE);
+                	if(patientDiagnosis.getDiabetesDiagnosis().equalsIgnoreCase(Constants.GESTATIONAL_DIABETES)){
+                		patientDiagnosis.setActive(Boolean.FALSE);
+                		patientDiagnosis.setDeleted(Boolean.TRUE);
+                	}
+                	patientDiagnosisRepository.save(patientDiagnosis);
+                }
+
                 List<String> diagnoses = patientTracker.getConfirmDiagnosis().stream()
                         .filter(diagnosis -> (!pregnancyDiagnosis.contains(diagnosis) && !diagnosis.equalsIgnoreCase(Constants.GESTATIONAL_DIABETES))).toList();
                 patientTracker.setConfirmDiagnosis(diagnoses);

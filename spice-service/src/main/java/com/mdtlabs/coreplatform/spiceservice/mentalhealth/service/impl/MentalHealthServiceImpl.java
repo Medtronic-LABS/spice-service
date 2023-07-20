@@ -148,6 +148,6 @@ public class MentalHealthServiceImpl implements MentalHealthService {
      * {@inheritDoc}
      */
     public MentalHealth getMentalHealthByPatientTrackerId(Long patientTrackerId) {
-        return mentalHealthRepository.getMentalHealthByPatientTrackerId(patientTrackerId, PageRequest.of(Constants.ZERO, Constants.ONE)).get(Constants.ZERO);
+        return mentalHealthRepository.getMentalHealthByPatientTrackerId(patientTrackerId);
     }
 }
