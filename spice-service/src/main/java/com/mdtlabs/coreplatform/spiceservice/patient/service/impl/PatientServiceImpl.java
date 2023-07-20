@@ -54,10 +54,12 @@ import com.mdtlabs.coreplatform.common.model.dto.spice.ResponseListDTO;
 import com.mdtlabs.coreplatform.common.model.dto.spice.SearchPatientListDTO;
 import com.mdtlabs.coreplatform.common.model.dto.spice.UserListDTO;
 import com.mdtlabs.coreplatform.common.model.entity.Country;
+import com.mdtlabs.coreplatform.common.model.entity.County;
 import com.mdtlabs.coreplatform.common.model.entity.Organization;
 import com.mdtlabs.coreplatform.common.model.entity.SMSTemplate;
 import com.mdtlabs.coreplatform.common.model.entity.SMSTemplateValues;
 import com.mdtlabs.coreplatform.common.model.entity.Site;
+import com.mdtlabs.coreplatform.common.model.entity.Subcounty;
 import com.mdtlabs.coreplatform.common.model.entity.spice.BpLog;
 import com.mdtlabs.coreplatform.common.model.entity.spice.CustomizedModule;
 import com.mdtlabs.coreplatform.common.model.entity.spice.Diagnosis;
@@ -641,6 +643,20 @@ public class PatientServiceImpl extends GenericServiceImpl<Patient> implements P
                 patientTrackerDto.setIsDangerSymptom(patientPregnancyDetails.getIsDangerSymptom());
                 patientTrackerDto.setIsPregnancyRisk(patientTracker.getIsPregnancyRisk());
             }
+        }
+        if (null != patientTracker.getPatientId()) {
+        	Patient patient = patientRepository.findByIdAndIsDeleted(patientTracker.getPatientId(), Boolean.FALSE);
+        	String token = CommonUtil.getAuthToken();
+        	Country country = adminApiInterface.getCountryById(token, UserSelectedTenantContextHolder.get(), 
+        			patient.getCountryId());
+        	County county = adminApiInterface.getCountyById(token, UserSelectedTenantContextHolder.get(), 
+        			patient.getCountyId());
+        	Subcounty subCounty = adminApiInterface.getSubCountyById(token, UserSelectedTenantContextHolder.get(), 
+        			patient.getSubCountyId());
+        	patientTrackerDto.setCountryName(null != country ? country.getName() : null);
+        	patientTrackerDto.setCountyName(null != county ? county.getName() : null); 
+        	patientTrackerDto.setSubCountyName(null != subCounty ? subCounty.getName() : null); 
+        	patientTrackerDto.setLandmark(patient.getLandmark());       
         }
         return patientTrackerDto;
     }

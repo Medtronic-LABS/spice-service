@@ -67,6 +67,14 @@ public interface AdminApiInterface {
     public Country getCountryById(@RequestHeader("Authorization") String token,
         @RequestHeader("TenantId") Long tenantId, @PathVariable(value = "id") long id);
 
+    @GetMapping("/data/county/get/{id}")
+    public County getCountyById(@RequestHeader("Authorization") String token,
+        @RequestHeader("TenantId") Long tenantId, @PathVariable(value = "id") long id);
+    
+    @GetMapping("/data/subcounty/{id}")
+    public Subcounty getSubCountyById(@RequestHeader("Authorization") String token,
+        @RequestHeader("TenantId") Long tenantId, @PathVariable(value = "id") long id);
+    
     @GetMapping("/data/get-country/name/{name}")
     public Country getCountryByName(@RequestHeader("Authorization") String token,
                                     @RequestHeader("TenantId") Long tenantId, @PathVariable(value = "name") String name);
@@ -129,4 +137,16 @@ public interface AdminApiInterface {
     
     @GetMapping("/site/get-sites")
     public Map<Long, String> getAllSiteIdAndName();
+    
+    @PostMapping("/data/get-by-country-ids")
+    public List<Country> getCountries(@RequestHeader("Authorization") String token,
+        @RequestHeader("TenantId") Long tenantId, @RequestBody Set<Long> countryIds);
+    
+    @PostMapping("/data/get-by-county-ids")
+    public List<County> getCounties(@RequestHeader("Authorization") String token,
+        @RequestHeader("TenantId") Long tenantId, @RequestBody Set<Long> countyIds);
+    
+    @PostMapping("/data/get-by-subcounty-ids")
+    public List<Subcounty> getSubcounties(@RequestHeader("Authorization") String token,
+        @RequestHeader("TenantId") Long tenantId, @RequestBody Set<Long> subcountyIds);
 }

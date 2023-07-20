@@ -8,6 +8,7 @@ import java.util.Map;
 import java.util.Objects;
 import java.util.Optional;
 import java.util.Set;
+import java.util.stream.Collectors;
 
 import org.json.JSONArray;
 import org.json.JSONObject;
@@ -35,7 +36,10 @@ import com.mdtlabs.coreplatform.common.model.dto.spice.SiteResponseDTO;
 import com.mdtlabs.coreplatform.common.model.dto.spice.StaticDataDTO;
 import com.mdtlabs.coreplatform.common.model.entity.Account;
 import com.mdtlabs.coreplatform.common.model.entity.BaseEntity;
+import com.mdtlabs.coreplatform.common.model.entity.Country;
+import com.mdtlabs.coreplatform.common.model.entity.County;
 import com.mdtlabs.coreplatform.common.model.entity.Site;
+import com.mdtlabs.coreplatform.common.model.entity.Subcounty;
 import com.mdtlabs.coreplatform.common.model.entity.spice.AccountCustomization;
 import com.mdtlabs.coreplatform.common.model.entity.spice.AccountWorkflow;
 import com.mdtlabs.coreplatform.common.model.entity.spice.Comorbidity;
@@ -244,12 +248,36 @@ public class StaticDataServiceImpl implements StaticDataService {
 	 */
 	private List<SiteResponseDTO> constructSiteAndUserRole(List<Site> sites, UserDTO userDto, List<String> userRoles) {
         List<String> roleDisplayNames = userDto.getRoles().stream().map(role -> Constants.ROLES.get(role.getName())).toList();
+        Set<Long> countryIds = sites.stream().map(Site::getCountryId).collect(Collectors.toSet());
+        Set<Long> countyIds = sites.stream().map(Site::getCountyId).collect(Collectors.toSet());
+        Set<Long> subCountyIds = sites.stream().map(Site::getSubCountyId).collect(Collectors.toSet());
+        String token = CommonUtil.getAuthToken();
+        Long tenantId = UserSelectedTenantContextHolder.get();
+        List<Country> countries = adminApiInterface.getCountries(token, tenantId, countryIds);
+        List<County> counties = adminApiInterface.getCounties(token, tenantId, countyIds);
+        List<Subcounty> subCounties = adminApiInterface.getSubcounties(token, tenantId, subCountyIds);
         mapper.getConfiguration().setMatchingStrategy(MatchingStrategies.STRICT);
         List<SiteResponseDTO> siteDtoList = mapper.map(sites, new TypeToken<List<SiteResponseDTO>>() {}.getType());
         siteDtoList.stream().forEach(siteDto -> {
         	siteDto.setRoleName(userRoles);
             siteDto.setDisplayName(roleDisplayNames);
+            countries.forEach( entry -> {
+            	  if(siteDto.getCountryId().equals(entry.getId())) {
+            		  siteDto.setCountryName(entry.getName());
+            	  }
+            });
+            counties.forEach( entry -> {
+	          	  if(siteDto.getCountyId().equals(entry.getId())) {
+	          		  siteDto.setCountyName(entry.getName());
+	          	  }
+            });
+            subCounties.forEach( entry -> {
+            	  if(siteDto.getSubCountyId().equals(entry.getId())) {
+            		  siteDto.setSubCountyName(entry.getName());
+            	  }
+            });
         });
+        
         return siteDtoList;
     }
 

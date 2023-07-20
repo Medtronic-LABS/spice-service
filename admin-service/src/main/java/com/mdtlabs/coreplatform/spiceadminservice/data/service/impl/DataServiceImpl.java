@@ -433,5 +433,26 @@ public class DataServiceImpl implements DataService {
     public List<Subcounty> getAllSubCountyByCountyId(long countyId) {
         return subCountyRepository.findByCountyIdAndIsDeletedFalse(countyId);
     }
+    
+    /**
+     * {@inheritDoc}
+     */
+    public List<Country> getCountriesByIds(List<Long> countryIds) {
+        return countryRepository.findAllById(countryIds);
+    }
+    
+    /**
+     * {@inheritDoc}
+     */
+    public List<County> getCountiesByIds(List<Long> countyIds) {
+        return countyRepository.findAllById(countyIds);
+    }
+    
+    /**
+     * {@inheritDoc}
+     */
+    public List<Subcounty> getSubCountiesByIds(List<Long> subcountyIds) {
+        return subCountyRepository.findAllById(subcountyIds);
+    }
 
 }

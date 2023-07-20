@@ -245,4 +245,34 @@ public interface DataService {
 	 * @return Boolean - Activation confirmation
 	 */
 	boolean activateOrDeactiveRegion(Long tenantId, Boolean isActive);
+
+	/**
+     * <p>
+     * Gets list of countries using list of Ids.
+     * </p>
+     *
+     * @param countryIds List of countryIds
+     * @return List of Country Entities
+     */
+	List<Country> getCountriesByIds(List<Long> countryIds);
+
+	/**
+     * <p>
+     * Gets list of counties using list of Ids.
+     * </p>
+     *
+     * @param countyIds List of countyIds
+     * @return List of County Entities
+     */
+	List<County> getCountiesByIds(List<Long> countyIds);
+
+	/**
+     * <p>
+     * Gets list of subcounties using list of Ids.
+     * </p>
+     *
+     * @param subcountyIds List of subcountyIds
+     * @return List of Subcounty Entities
+     */
+	List<Subcounty> getSubCountiesByIds(List<Long> subcountyIds);
 }

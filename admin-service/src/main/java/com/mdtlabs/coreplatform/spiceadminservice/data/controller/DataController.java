@@ -105,9 +105,10 @@ public class DataController {
      * @return County - entity
      */
     @GetMapping("/county/get/{id}")
-    public SuccessResponse<County> getCountyById(@PathVariable(value = Constants.ID) long id) {
+    public County getCountyById(@PathVariable(value = Constants.ID) long id) {
         Logger.logInfo("Get a county by ID");
-        return new SuccessResponse<>(SuccessCode.GET_COUNTY, dataService.getCountyById(id), HttpStatus.OK);
+        //return new SuccessResponse<>(SuccessCode.GET_COUNTY, dataService.getCountyById(id), HttpStatus.OK);
+        return dataService.getCountyById(id);
     }
 
     /**
@@ -207,10 +208,11 @@ public class DataController {
      * @return Country Entity
      */
     @GetMapping("/subcounty/{id}")
-    public SuccessResponse<Subcounty> getSubCountyById(@PathVariable(value = Constants.ID) long subCountyId) {
+    public Subcounty getSubCountyById(@PathVariable(value = Constants.ID) long subCountyId) {
         Logger.logInfo("Getting a list of County based on Country");
-        return new SuccessResponse<>(SuccessCode.GET_SUBCOUNTY, dataService.getSubCountyById(subCountyId),
-                HttpStatus.OK);
+        //return new SuccessResponse<>(SuccessCode.GET_SUBCOUNTY, dataService.getSubCountyById(subCountyId),
+                //HttpStatus.OK);
+        return dataService.getSubCountyById(subCountyId);
     }
 
     /**
@@ -386,9 +388,54 @@ public class DataController {
         return new SuccessResponse<>(SuccessCode.GET_COUNTRY, subCounties, (long) subCounties.size(), HttpStatus.OK);
     }
 
+	/**
+	 * <p>
+	 * General health check for spice service.
+	 * </p>
+	 * @return Success 200 
+	 */
     @GetMapping("/health-check")
 	public SuccessResponse<Boolean> healthCheck() {
 		return new SuccessResponse<>(SuccessCode.HEALTH_CHEACK, 
 				Boolean.TRUE, HttpStatus.OK);
 	}
+    
+    /**
+     * <p>
+     * Gets list of countries using list of Ids.
+     * </p>
+     *
+     * @param countryIds List of countryIds
+     * @return List of Country Entities
+     */
+ 	@PostMapping("/get-by-country-ids")
+ 	public List<Country> getCountriesByIds(@RequestBody List<Long> countryIds) {
+ 		return dataService.getCountriesByIds(countryIds);
+ 	}
+ 	
+ 	/**
+     * <p>
+     * Gets list of counties using list of Ids.
+     * </p>
+     *
+     * @param countyIds List of countyIds
+     * @return List of County Entities
+     */
+ 	@PostMapping("/get-by-county-ids")
+ 	public List<County> getCountiesByIds(@RequestBody List<Long> countyIds) {
+ 		return dataService.getCountiesByIds(countyIds);
+ 	}
+ 	
+ 	/**
+     * <p>
+     * Gets list of subcounties using list of Ids.
+     * </p>
+     *
+     * @param subcountyIds List of subcountyIds
+     * @return List of Subcounty Entities
+     */
+ 	@PostMapping("/get-by-subcounty-ids")
+ 	public List<Subcounty> getSubCountiesByIds(@RequestBody List<Long> subcountyIds) {
+ 		return dataService.getSubCountiesByIds(subcountyIds);
+ 	}
 }
