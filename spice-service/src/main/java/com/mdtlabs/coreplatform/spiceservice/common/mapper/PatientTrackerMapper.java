@@ -59,7 +59,8 @@ public class PatientTrackerMapper {
         if (!Objects.isNull(nextBpAssessmentDate)) {
             patientTracker.setNextBpAssessmentDate(nextBpAssessmentDate);
         }
-        patientTracker.setLastAssessmentDate(new Date());
+        
+        patientTracker.setLastAssessmentDate(Objects.isNull(bpLog.getBpTakenOn()) ? new Date() : bpLog.getBpTakenOn());
 
         if (!StringUtils.isBlank(bpLog.getRiskLevel())) {
             patientTracker.setRiskLevel(bpLog.getRiskLevel());
