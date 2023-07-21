@@ -70,11 +70,11 @@ public class PatientPsychologyServiceImpl implements PatientPsychologyService {
 		PatientPsychology commonPatientPsychology = new PatientPsychology();
 		commonPatientPsychology.setPatientTrackId(patientTrackId);
 		commonPatientPsychology.setPatientVisitId(patientVisitId);
-		commonPatientPsychology.setReferredBy(UserContextHolder.getUserDto().getId());
-		commonPatientPsychology.setReferredDate(request.getReferredDate());
 		if(!Objects.isNull(request.getClinicianNotes()) && !request.isCounselor()) {
 		    for (String clinicianNote : request.getClinicianNotes()) {
 			    PatientPsychology patientPsychology = commonPatientPsychology;
+			    patientPsychology.setReferredBy(UserContextHolder.getUserDto().getId());
+			    patientPsychology.setReferredDate(request.getReferredDate());
 			    patientPsychology.setClinicianNote(clinicianNote);
 			    patientPsychologyList.add(patientPsychology);
 			}
@@ -146,14 +146,17 @@ public class PatientPsychologyServiceImpl implements PatientPsychologyService {
 			psychologyResponse.setAssessedDate(patientPsychology.getAssessedDate());
 			psychologyResponse.setClinicianNote(patientPsychology.getClinicianNote());
 			psychologyResponse.setCounselorAssessment(patientPsychology.getCounselorAssessment());
-			UserDTO referredBy = userMap.get(patientPsychology.getReferredBy());
+			
 			if (!Objects.isNull(patientPsychology.getAssessedBy())) {
 				UserDTO assessedBy = userMap.get(patientPsychology.getAssessedBy());
 				psychologyResponse
 						.setAssessedBy(new ReviewerDetailsDTO(assessedBy.getFirstName(), assessedBy.getLastName()));
 			}
-			psychologyResponse
-					.setReferredBy(new ReviewerDetailsDTO(referredBy.getFirstName(), referredBy.getLastName()));
+			if (!Objects.isNull(patientPsychology.getReferredBy())) {
+			    UserDTO referredBy = userMap.get(patientPsychology.getReferredBy());
+			    psychologyResponse
+				    	.setReferredBy(new ReviewerDetailsDTO(referredBy.getFirstName(), referredBy.getLastName()));
+			}
 			patientPsychologies.add(psychologyResponse);
 		}
 		return patientPsychologies;

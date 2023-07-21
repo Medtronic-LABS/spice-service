@@ -841,9 +841,11 @@ public class PatientServiceImpl extends GenericServiceImpl<Patient> implements P
                 	PatientDiagnosis patientDiagnosis = patientDiagnosisRepository.findByPatientTrackIdAndIsActiveAndIsDeleted(patientTracker.getId(), Boolean.TRUE, Boolean.FALSE);
                 	if(Objects.nonNull(patientDiagnosis.getDiabetesDiagnosis()) && patientDiagnosis.getDiabetesDiagnosis().equalsIgnoreCase(Constants.GESTATIONAL_DIABETES)){
                 		patientDiagnosis.setDiabetesDiagnosis(null);
+                		patientDiagnosis.setDiabetesYearOfDiagnosis(null);
+                		patientDiagnosis.setDiabetesPatientType(null);
+                		patientDiagnosis.setIsDiabetesDiagnosis(null);
                 		patientDiagnosisRepository.save(patientDiagnosis);
-                	}
-                	
+                    }
                 }
 
                 List<String> diagnoses = patientTracker.getConfirmDiagnosis().stream()
