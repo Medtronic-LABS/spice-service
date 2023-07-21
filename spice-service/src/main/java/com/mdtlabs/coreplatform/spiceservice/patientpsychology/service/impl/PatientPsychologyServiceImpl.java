@@ -72,7 +72,9 @@ public class PatientPsychologyServiceImpl implements PatientPsychologyService {
 		commonPatientPsychology.setPatientVisitId(patientVisitId);
 		if(!Objects.isNull(request.getClinicianNotes()) && !request.isCounselor()) {
 		    for (String clinicianNote : request.getClinicianNotes()) {
-			    PatientPsychology patientPsychology = commonPatientPsychology;
+			    PatientPsychology patientPsychology = new PatientPsychology();
+				patientPsychology.setPatientTrackId(patientTrackId);
+				patientPsychology.setPatientVisitId(patientVisitId);
 			    patientPsychology.setReferredBy(UserContextHolder.getUserDto().getId());
 			    patientPsychology.setReferredDate(request.getReferredDate());
 			    patientPsychology.setClinicianNote(clinicianNote);
