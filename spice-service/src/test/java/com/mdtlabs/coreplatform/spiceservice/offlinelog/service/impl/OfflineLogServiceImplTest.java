@@ -96,7 +96,7 @@ class OfflineLogServiceImplTest {
         // given    
         OfflineLog offlineLog = TestDataProvider.getOfflineLog();
         offlineLog.setType("ASSESSMENT");
-        offlineLog.setDetails("{'one':'two'}");
+        offlineLog.setDetails(new AssessmentDTO());
         PatientTracker patientTracker = TestDataProvider.getPatientTracker();
 
         //when

@@ -8,14 +8,19 @@ import java.util.Objects;
 
 import com.mdtlabs.coreplatform.common.logger.Logger;
 import com.mdtlabs.coreplatform.spiceservice.common.RiskAlgorithm;
+
+import org.json.JSONObject;
 import org.modelmapper.ModelMapper;
 import org.modelmapper.convention.MatchingStrategies;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
+import com.fasterxml.jackson.databind.ObjectMapper;
+import com.fasterxml.jackson.databind.ObjectWriter;
 import com.mdtlabs.coreplatform.common.Constants;
 import com.mdtlabs.coreplatform.common.exception.BadRequestException;
 import com.mdtlabs.coreplatform.common.model.dto.spice.AssessmentDTO;
+import com.mdtlabs.coreplatform.common.model.entity.spice.BpLog;
 import com.mdtlabs.coreplatform.common.model.entity.spice.OfflineLog;
 import com.mdtlabs.coreplatform.common.model.entity.spice.PatientTracker;
 import com.mdtlabs.coreplatform.spiceservice.assessment.service.AssessmentService;
@@ -61,12 +66,10 @@ public class OfflineLogServiceImpl implements OfflineLogService {
     }
 
     private void createAssessment(OfflineLog offlineLog) {
-        Object offlineDetails = offlineLog.getDetails();
+        AssessmentDTO assessmentDTO = offlineLog.getDetails();
         String status = Constants.OFFLINE_STATUS_FAILED;
         String message = Constants.OFFLINE_ERROR_MESSAGE;
         try {
-            modelMapper.getConfiguration().setMatchingStrategy(MatchingStrategies.STRICT);
-            AssessmentDTO assessmentDTO = modelMapper.map(offlineDetails, AssessmentDTO.class);
             List<PatientTracker> patientTrackers = patientTrackerService.getPatientTrackerByQrCode(assessmentDTO.getQrCode());
             if (!Objects.isNull(patientTrackers) && !patientTrackers.isEmpty() && !Objects.isNull(patientTrackers.get(Constants.ZERO))) {
                 PatientTracker patientTracker = patientTrackers.get(Constants.ZERO);
@@ -93,6 +96,7 @@ public class OfflineLogServiceImpl implements OfflineLogService {
             }
         } catch (Exception exception) {
             message = String.valueOf(exception);
+            exception.printStackTrace();
             Logger.logError(message);
         }
         offlineLog.setStatus(status);
@@ -100,9 +104,8 @@ public class OfflineLogServiceImpl implements OfflineLogService {
     }
 
     private boolean checkLatestAssesment(Date lastAssessmentDate, Date currentAssessmentDate) {
-        long lastAssessmentTimeInMilli = lastAssessmentDate.getTime();
-        long currentAssessmentDateInMilli = currentAssessmentDate.getTime();
-        return Objects.isNull(lastAssessmentDate) ? Constants.BOOLEAN_TRUE: currentAssessmentDateInMilli > lastAssessmentTimeInMilli;
+        return Objects.isNull(lastAssessmentDate) 
+            ? Constants.BOOLEAN_TRUE: (currentAssessmentDate.getTime() > lastAssessmentDate.getTime());
     }
 
 }

@@ -95,7 +95,7 @@ public class BpLogServiceImpl implements BpLogService {
 			Date nextBpAssessmentDate = null;
 			if (!Objects.isNull(patientTreatmentPlan)) {
 				nextBpAssessmentDate = patientTreatmentPlanService
-						.getTreatmentPlanFollowupDate(patientTreatmentPlan.getBpCheckFrequency(), Constants.DEFAULT);
+						.getTreatmentPlanFollowupDateForAssessment(patientTreatmentPlan.getBpCheckFrequency(), Constants.DEFAULT, bpLog.getBpTakenOn());
 			}
 			patientTrackerService.updatePatientTrackerForBpLog(bpLog.getPatientTrackId(), bpLog, nextBpAssessmentDate);
 		}

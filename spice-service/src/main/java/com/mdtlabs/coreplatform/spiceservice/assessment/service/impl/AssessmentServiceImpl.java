@@ -247,9 +247,9 @@ public class AssessmentServiceImpl implements AssessmentService {
     }
 
     private boolean checkLatestAssesment(Date lastAssessmentDate, Date currentAssessmentDate) {
-        long lastAssessmentTimeInMilli = lastAssessmentDate.getTime();
-        long currentAssessmentDateInMilli = currentAssessmentDate.getTime();
-        return currentAssessmentDateInMilli > lastAssessmentTimeInMilli;
+        return Objects.isNull(lastAssessmentDate) 
+            ? Boolean.TRUE 
+            : (currentAssessmentDate.getTime() > lastAssessmentDate.getTime());
     }
 
     private void createMentalHeathForOfflineLog(AssessmentDTO assessmentDto, 
@@ -403,8 +403,7 @@ public class AssessmentServiceImpl implements AssessmentService {
             glucoseLog.setLatest(isLatestAssessment);
             if (!isLatestAssessment) {
                 GlucoseLog oldGlucoseLog = glucoseLogService.getGlucoseLogByPatientTrackIdAndIsLatest(assessmentDto.getPatientTrackId(), Constants.BOOLEAN_TRUE);
-                if (Objects.isNull(oldGlucoseLog) || (!Objects.isNull(oldGlucoseLog) 
-                        && checkLatestAssesment(oldGlucoseLog.getBgTakenOn(), glucoseLog.getBgTakenOn()))) {
+                if (Objects.isNull(oldGlucoseLog) || (checkLatestAssesment(oldGlucoseLog.getBgTakenOn(), glucoseLog.getBgTakenOn()))) {
                     glucoseLog.setLatest(Constants.BOOLEAN_TRUE);
                     patientTracker.setGlucoseValue(assessmentDto.getGlucoseLog().getGlucoseValue());
                     patientTracker.setGlucoseUnit(assessmentDto.getGlucoseLog().getGlucoseUnit());

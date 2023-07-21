@@ -109,8 +109,8 @@ public class GlucoseLogServiceImpl implements GlucoseLogService {
             Date nextBgAssessmentDate = null;
             if (!Objects.isNull(patientTreatmentPlan)) {
                 nextBgAssessmentDate = patientTreatmentPlanService
-                        .getTreatmentPlanFollowupDate(patientTreatmentPlan.getBgCheckFrequency(),
-                                Constants.DEFAULT);
+                        .getTreatmentPlanFollowupDateForAssessment(patientTreatmentPlan.getBgCheckFrequency(),
+                                Constants.DEFAULT, glucoseLog.getBgTakenOn());
             }
             patientTrackerService.updatePatientTrackerForGlucoseLog(glucoseLog.getPatientTrackId(), glucoseLog,
                     nextBgAssessmentDate);
