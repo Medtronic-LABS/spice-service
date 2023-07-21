@@ -840,8 +840,7 @@ public class PatientServiceImpl extends GenericServiceImpl<Patient> implements P
                 if(patientTracker.getConfirmDiagnosis().contains(Constants.GESTATIONAL_DIABETES)) {
                 	PatientDiagnosis patientDiagnosis = patientDiagnosisRepository.findByPatientTrackIdAndIsActiveAndIsDeleted(patientTracker.getId(), Boolean.TRUE, Boolean.FALSE);
                 	if(patientDiagnosis.getDiabetesDiagnosis().equalsIgnoreCase(Constants.GESTATIONAL_DIABETES)){
-                		patientDiagnosis.setActive(Boolean.FALSE);
-                		patientDiagnosis.setDeleted(Boolean.TRUE);
+                		patientDiagnosis.setDiabetesDiagnosis(null);
                 	}
                 	patientDiagnosisRepository.save(patientDiagnosis);
                 }
