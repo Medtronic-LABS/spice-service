@@ -1,10 +1,5 @@
 package com.mdtlabs.coreplatform.spiceservice.patienttreatmentplan.service;
 
-import static org.junit.jupiter.api.Assertions.assertThrows;
-import static org.mockito.Mockito.doNothing;
-import static org.mockito.Mockito.mockStatic;
-import static org.mockito.Mockito.when;
-
 import java.text.ParseException;
 import java.text.SimpleDateFormat;
 import java.util.ArrayList;
@@ -13,10 +8,6 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
-import com.mdtlabs.coreplatform.common.model.entity.spice.FrequencyType;
-import com.mdtlabs.coreplatform.common.model.entity.spice.PatientPregnancyDetails;
-import com.mdtlabs.coreplatform.spiceservice.frequencytype.service.FrequencyTypeService;
-import com.mdtlabs.coreplatform.spiceservice.patient.repository.PatientPregnancyDetailsRepository;
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
@@ -32,20 +23,31 @@ import org.mockito.quality.Strictness;
 import org.modelmapper.ModelMapper;
 import org.modelmapper.internal.InheritingConfiguration;
 
+import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.mockito.ArgumentMatchers.anyLong;
+import static org.mockito.ArgumentMatchers.anyString;
+import static org.mockito.Mockito.doNothing;
+import static org.mockito.Mockito.mockStatic;
+import static org.mockito.Mockito.when;
+
 import com.mdtlabs.coreplatform.common.Constants;
 import com.mdtlabs.coreplatform.common.contexts.UserSelectedTenantContextHolder;
 import com.mdtlabs.coreplatform.common.exception.DataNotFoundException;
+import com.mdtlabs.coreplatform.common.model.dto.spice.FrequencyDTO;
 import com.mdtlabs.coreplatform.common.model.entity.Culture;
 import com.mdtlabs.coreplatform.common.model.entity.spice.Frequency;
+import com.mdtlabs.coreplatform.common.model.entity.spice.FrequencyType;
+import com.mdtlabs.coreplatform.common.model.entity.spice.PatientPregnancyDetails;
 import com.mdtlabs.coreplatform.common.model.entity.spice.PatientTracker;
 import com.mdtlabs.coreplatform.common.model.entity.spice.PatientTreatmentPlan;
 import com.mdtlabs.coreplatform.common.util.DateUtil;
 import com.mdtlabs.coreplatform.spiceservice.frequency.service.FrequencyService;
+import com.mdtlabs.coreplatform.spiceservice.frequencytype.service.FrequencyTypeService;
 import com.mdtlabs.coreplatform.spiceservice.metadata.service.CultureService;
+import com.mdtlabs.coreplatform.spiceservice.patient.repository.PatientPregnancyDetailsRepository;
 import com.mdtlabs.coreplatform.spiceservice.patienttreatmentplan.repository.PatientTreatmentPlanRepository;
 import com.mdtlabs.coreplatform.spiceservice.patienttreatmentplan.service.impl.PatientTreatmentPlanServiceImpl;
 import com.mdtlabs.coreplatform.spiceservice.util.TestDataProvider;
-import com.mdtlabs.coreplatform.common.model.dto.spice.FrequencyDTO;
 
 /**
  * <p>
@@ -619,17 +621,21 @@ class PatientTreatmentPlanServiceImplTest {
 		updatedTreatmentPlan.setBgCheckFrequency(Constants.BG_PROVISIONAL_FREQUENCY_NAME);
 		updatedTreatmentPlan.setMedicalReviewFrequency(Constants.EVERY_ONE_WEEK);
 		updatedTreatmentPlan.setIsProvisional(Constants.BOOLEAN_TRUE);
+		List<PatientTreatmentPlan> patientTreatmentPlans = List.of(updatedTreatmentPlan);
+
 		//when
+		TestDataProvider.getStaticMock();
+		when(treatmentPlanRepository.findByPatientTrackId(anyLong())).thenReturn(patientTreatmentPlans);
 		when(treatmentPlanRepository.findByPatientTrackIdAndTenantId(1l, tenantId)).thenReturn(treatmentPlan);
 		when(frequencyService.getFrequencyListByRiskLevel(cvdRiskLevel)).thenReturn(frequencies);
-		TestDataProvider.getStaticMock();
 		when(frequencyService.getFrequencyByType(Constants.FREQUENCY_BG_CHECK)).thenReturn(frequency);
 		when(frequencyTypeService.getFrequencyTypesByCultureId(1)).thenReturn(List.of(frequencyType));
-		when(frequencyService.getFrequencyByFrequencyNameAndType(Constants.BG_DEFAULT_FREQUENCY, Constants.FREQUENCY_BG_CHECK))
-				.thenReturn(frequency);
-		when(pregnancyDetailsRepository.findByPatientTrackIdAndIsLatestAndIsDeleted(patientTracker.getId(),Constants.BOOLEAN_TRUE, Constants.BOOLEAN_FALSE)).thenReturn(pregnancyDetails);
+		when(frequencyService.getFrequencyByFrequencyNameAndType(anyString(), anyString())).thenReturn(frequency);
+		when(pregnancyDetailsRepository.findByPatientTrackIdAndIsLatestAndIsDeleted(patientTracker.getId(),
+				Constants.BOOLEAN_TRUE, Constants.BOOLEAN_FALSE)).thenReturn(pregnancyDetails);
 		when(frequencyService.getFrequencies()).thenReturn(defaultFrequencies);
 		when(treatmentPlanRepository.save(updatedTreatmentPlan)).thenReturn(updatedTreatmentPlan);
+
 		//then
 		List<Map<String, String>> actualResponse = treatmentPlanService.createProvisionalTreatmentPlan(patientTracker,
 				cvdRiskLevel, tenantId, false, false, true);
@@ -708,17 +714,20 @@ class PatientTreatmentPlanServiceImplTest {
 		updatedTreatmentPlan.setBgCheckFrequency(Constants.BG_PROVISIONAL_FREQUENCY_NAME);
 		updatedTreatmentPlan.setMedicalReviewFrequency(Constants.EVERY_ONE_WEEK);
 		updatedTreatmentPlan.setIsProvisional(Constants.BOOLEAN_TRUE);
+		List<PatientTreatmentPlan> patientTreatmentPlans = List.of(updatedTreatmentPlan);
+
 		//when
+		when(treatmentPlanRepository.findByPatientTrackId(anyLong())).thenReturn(patientTreatmentPlans);
 		when(treatmentPlanRepository.findByPatientTrackIdAndTenantId(1l, tenantId)).thenReturn(treatmentPlan);
 		when(frequencyService.getFrequencyListByRiskLevel(cvdRiskLevel)).thenReturn(frequencies);
 		TestDataProvider.getStaticMock();
 		when(frequencyService.getFrequencyByType(Constants.FREQUENCY_BG_CHECK)).thenReturn(frequency);
 		when(frequencyTypeService.getFrequencyTypesByCultureId(1)).thenReturn(List.of(frequencyType));
-		when(frequencyService.getFrequencyByFrequencyNameAndType(Constants.BG_DEFAULT_FREQUENCY, Constants.FREQUENCY_BG_CHECK))
-				.thenReturn(frequency);
+		when(frequencyService.getFrequencyByFrequencyNameAndType(anyString(), anyString())).thenReturn(frequency);
 		when(pregnancyDetailsRepository.findByPatientTrackIdAndIsLatestAndIsDeleted(patientTracker.getId(), Constants.BOOLEAN_TRUE, Constants.BOOLEAN_FALSE)).thenReturn(pregnancyDetails);
 		when(frequencyService.getFrequencies()).thenReturn(defaultFrequencies);
 		when(treatmentPlanRepository.save(updatedTreatmentPlan)).thenReturn(updatedTreatmentPlan);
+
 		//then
 		List<Map<String, String>> actualResponse = treatmentPlanService.createProvisionalTreatmentPlan(patientTracker,
 				cvdRiskLevel, tenantId, false, false, true);

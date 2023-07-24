@@ -128,6 +128,7 @@ import com.mdtlabs.coreplatform.common.model.entity.Site;
 import com.mdtlabs.coreplatform.common.model.entity.Subcounty;
 import com.mdtlabs.coreplatform.common.model.entity.Timezone;
 import com.mdtlabs.coreplatform.common.model.entity.User;
+import com.mdtlabs.coreplatform.common.model.entity.spice.AccountCustomization;
 import com.mdtlabs.coreplatform.common.model.entity.spice.AccountWorkflow;
 import com.mdtlabs.coreplatform.common.model.entity.spice.BpLog;
 import com.mdtlabs.coreplatform.common.model.entity.spice.BpLogDetails;
@@ -155,7 +156,6 @@ import com.mdtlabs.coreplatform.common.model.entity.spice.MedicalCompliance;
 import com.mdtlabs.coreplatform.common.model.entity.spice.Medication;
 import com.mdtlabs.coreplatform.common.model.entity.spice.MentalHealth;
 import com.mdtlabs.coreplatform.common.model.entity.spice.MentalHealthDetails;
-import com.mdtlabs.coreplatform.common.model.entity.spice.Message;
 import com.mdtlabs.coreplatform.common.model.entity.spice.ModelQuestions;
 import com.mdtlabs.coreplatform.common.model.entity.spice.NutritionLifestyle;
 import com.mdtlabs.coreplatform.common.model.entity.spice.OfflineLog;
@@ -351,7 +351,6 @@ public class TestDataProvider {
         patient.setProgramId(1l);
         patient.setVirtualId(1l);
         patient.setAge(32);
-        patient.setCountryId(1l);
         patient.setNationalId("123qwe456");
         patient.setSiteId(1l);
         patient.setTenantId(1l);
@@ -1957,4 +1956,23 @@ public class TestDataProvider {
         return new MockMultipartFile("test", new byte[0]);
     }
 
+    public static AccountCustomization getAccountCustomization() {
+        AccountCustomization accountCustomization = new AccountCustomization();
+        accountCustomization.setId(1L);
+        accountCustomization.setAccountId(1L);
+        accountCustomization.setCategory("test_consent_form");
+        accountCustomization.setType("test_module");
+        accountCustomization.setClinicalWorkflowId(1L);
+        return accountCustomization;
+    }
+
+    public static Map<String, Object> getRiskValues() {
+        Map<String, Object> riskValues = new HashMap<>();
+        riskValues.put(Constants.AGE, "20-30");
+        riskValues.put(Constants.GENDER, "Male");
+        riskValues.put(Constants.IS_SMOKER, true);
+        riskValues.put(Constants.CVD_RISK_LEVEL, Constants.CVD_RISK_MEDIUM);
+        riskValues.put(Constants.CVD_RISK_SCORE, Constants.TWO);
+        return riskValues;
+    }
 }

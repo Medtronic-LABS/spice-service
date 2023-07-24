@@ -9,6 +9,7 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.mockito.Mockito.when;
 
+import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.InjectMocks;
@@ -118,7 +119,7 @@ class DataControllerTest {
         //then
         County actualCounty = dataController.getCountyById(TestConstants.ONE);
         assertNotNull(actualCounty);
-        assertEquals(HttpStatus.OK, null != actualCounty);
+        assertEquals(county.getId(), actualCounty.getId());
     }
 
     @Test
@@ -226,7 +227,7 @@ class DataControllerTest {
         //then
         Subcounty actualSubCounty = dataController.getSubCountyById(TestConstants.ONE);
         assertNotNull(actualSubCounty);
-        assertEquals(HttpStatus.OK, null != actualSubCounty);
+        Assertions.assertEquals(Constants.ONE, actualSubCounty.getId());
     }
 
     @Test

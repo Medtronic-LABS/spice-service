@@ -14,10 +14,15 @@ import org.junit.jupiter.params.provider.MethodSource;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
+import org.modelmapper.ModelMapper;
+import org.modelmapper.internal.InheritingConfiguration;
 
+import static org.mockito.ArgumentMatchers.anyLong;
+import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.doNothing;
 import static org.mockito.Mockito.when;
 
+import com.mdtlabs.coreplatform.common.Constants;
 import com.mdtlabs.coreplatform.common.exception.BadRequestException;
 import com.mdtlabs.coreplatform.common.exception.DataNotAcceptableException;
 import com.mdtlabs.coreplatform.common.exception.DataNotFoundException;
@@ -30,8 +35,6 @@ import com.mdtlabs.coreplatform.spiceservice.common.mapper.MentalHealthMapper;
 import com.mdtlabs.coreplatform.spiceservice.mentalhealth.repository.MentalHealthRepository;
 import com.mdtlabs.coreplatform.spiceservice.patienttracker.service.PatientTrackerService;
 import com.mdtlabs.coreplatform.spiceservice.util.TestDataProvider;
-import org.modelmapper.ModelMapper;
-import org.modelmapper.internal.InheritingConfiguration;
 
 /**
  * <p>
@@ -142,7 +145,8 @@ public class MentalHealthServiceImplTest {
         // when
         when(patientTrackerService.getPatientTrackerById(mentalHealth.getPatientTrackId()))
                 .thenReturn(TestDataProvider.getPatientTracker());
-        when(mentalHealthRepository.findByPatientTrackIdAndIsDeletedAndIsLatest(1L, false, true)).thenReturn(null);
+        when(mentalHealthRepository.findByPatientTrackIdAndIsDeletedAndIsLatest(1L, false, true))
+                .thenReturn(null);
         when(mentalHealthRepository.save(mentalHealth)).thenReturn(mentalHealth);
         when(mapper.getConfiguration()).thenReturn(new InheritingConfiguration());
 
@@ -167,7 +171,8 @@ public class MentalHealthServiceImplTest {
         // when
         when(patientTrackerService.getPatientTrackerById(mentalHealth.getPatientTrackId()))
                 .thenReturn(TestDataProvider.getPatientTracker());
-        when(mentalHealthRepository.findByPatientTrackIdAndIsDeletedAndIsLatest(1L, false, true)).thenReturn(null);
+        when(mentalHealthRepository.findByPatientTrackIdAndIsDeletedAndIsLatest(1L, false, true))
+                .thenReturn(null);
         when(mentalHealthRepository.save(mentalHealth)).thenReturn(mentalHealth);
         when(mapper.getConfiguration()).thenReturn(new InheritingConfiguration());
         mentalHealth.setPhq4MentalHealth(mentalHealthList);
@@ -183,22 +188,28 @@ public class MentalHealthServiceImplTest {
     void createMentalHealthTest() {
         // given
         MentalHealth mentalHealth = TestDataProvider.getMentalHealth();
-        PatientTracker patientTracker = TestDataProvider.getPatientTracker();
+        mentalHealth.setLatest(true);
+
         List<MentalHealthDetails> mentalHealthList = new ArrayList<MentalHealthDetails>();
+        mentalHealth.setPhq4MentalHealth(mentalHealthList);
+        mentalHealth.setPhq9MentalHealth(mentalHealthList);
+        mentalHealth.setGad7MentalHealth(mentalHealthList);
+
+        MentalHealth newMentalHealth = TestDataProvider.getMentalHealth();
+        newMentalHealth.setLatest(true);
+
+        PatientTracker patientTracker = TestDataProvider.getPatientTracker();
 
         // when
         when(mentalHealthRepository.findByPatientTrackIdAndIsDeletedAndIsLatest(1L, false, true))
                 .thenReturn(mentalHealth);
-        when(mentalHealthRepository.save(mentalHealth)).thenReturn(mentalHealth);
-        mentalHealth.setPhq4MentalHealth(mentalHealthList);
-        mentalHealth.setPhq9MentalHealth(mentalHealthList);
-        mentalHealth.setGad7MentalHealth(mentalHealthList);
+        when(mentalHealthRepository.save(mentalHealth)).thenReturn(newMentalHealth);
 
         // then
         MentalHealth mentalHealthResponse = mentalHealthServiceImpl.createMentalHealth(mentalHealth, patientTracker,
                 true);
         Assertions.assertNotNull(mentalHealthResponse);
-        Assertions.assertEquals(mentalHealth, mentalHealthResponse);
+        Assertions.assertFalse(mentalHealth.isLatest());
         Assertions.assertTrue(mentalHealthResponse.isLatest());
     }
 
@@ -207,22 +218,29 @@ public class MentalHealthServiceImplTest {
         // given
         MentalHealth mentalHealth = TestDataProvider.getMentalHealth();
         mentalHealth.setAssessmentTenantId(null);
+        mentalHealth.setLatest(true);
+
         PatientTracker patientTracker = TestDataProvider.getPatientTracker();
+
         List<MentalHealthDetails> mentalHealthList = new ArrayList<MentalHealthDetails>();
+
+        mentalHealth.setPhq4MentalHealth(mentalHealthList);
+        mentalHealth.setPhq9MentalHealth(mentalHealthList);
+        mentalHealth.setGad7MentalHealth(mentalHealthList);
+
+        MentalHealth newMentalHealth = TestDataProvider.getMentalHealth();
+        newMentalHealth.setLatest(true);
 
         // when
         when(mentalHealthRepository.findByPatientTrackIdAndIsDeletedAndIsLatest(1L, false, true))
                 .thenReturn(mentalHealth);
-        when(mentalHealthRepository.save(mentalHealth)).thenReturn(mentalHealth);
-        mentalHealth.setPhq4MentalHealth(mentalHealthList);
-        mentalHealth.setPhq9MentalHealth(mentalHealthList);
-        mentalHealth.setGad7MentalHealth(mentalHealthList);
+        when(mentalHealthRepository.save(mentalHealth)).thenReturn(newMentalHealth);
 
         // then
         MentalHealth mentalHealthResponse = mentalHealthServiceImpl.createMentalHealth(mentalHealth, patientTracker,
                 true);
         Assertions.assertNotNull(mentalHealthResponse);
-        Assertions.assertEquals(mentalHealth, mentalHealthResponse);
+        Assertions.assertFalse(mentalHealth.isLatest());
         Assertions.assertTrue(mentalHealthResponse.isLatest());
     }
 
@@ -313,5 +331,44 @@ public class MentalHealthServiceImplTest {
         Assertions.assertThrows(DataNotAcceptableException.class, () -> {
             mentalHealthServiceImpl.getMentalHealthDetails(requestData);
         });
+    }
+
+    @Test
+    @DisplayName("Get mental health by patient tracker id test.")
+    void getMentalHealthByPatientTrackerId() {
+        // given
+        Long patientTrackerId = 1L;
+        MentalHealth mentalHealth = TestDataProvider.getMentalHealth();
+
+        // when
+        when(mentalHealthRepository.findByPatientTrackIdAndIsDeletedAndIsLatest(anyLong(), eq(Boolean.FALSE),
+                eq(Boolean.TRUE))).thenReturn(mentalHealth);
+
+        // then
+        MentalHealth mentalHealthResponse =
+                mentalHealthServiceImpl.getMentalHealthByPatientTrackerId(patientTrackerId);
+        Assertions.assertNotNull(mentalHealthResponse);
+        Assertions.assertEquals(patientTrackerId, mentalHealthResponse.getId());
+    }
+
+    @Test
+    @DisplayName("Get mental health by patient tracker id and latest  test.")
+    void findByPatientTrackIdAndIsDeletedAndIsLatest() {
+        // given
+        Long patientTrackerId = 1L;
+        MentalHealth mentalHealth = TestDataProvider.getMentalHealth();
+        mentalHealth.setDeleted(Constants.BOOLEAN_FALSE);
+        mentalHealth.setLatest(Constants.BOOLEAN_TRUE);
+
+        // when
+        when(mentalHealthRepository.findByPatientTrackIdAndIsDeletedAndIsLatest(anyLong(), eq(Constants.BOOLEAN_FALSE),
+                eq(Constants.BOOLEAN_TRUE))).thenReturn(mentalHealth);
+
+        // then
+        MentalHealth mentalHealthResponse = mentalHealthServiceImpl.findByPatientTrackIdAndIsDeletedAndIsLatest
+                (patientTrackerId, Constants.BOOLEAN_FALSE, Constants.BOOLEAN_TRUE);
+        Assertions.assertNotNull(mentalHealthResponse);
+        Assertions.assertEquals(mentalHealth.isDeleted(), mentalHealthResponse.isDeleted());
+        Assertions.assertEquals(mentalHealth.isLatest(), mentalHealthResponse.isLatest());
     }
 }

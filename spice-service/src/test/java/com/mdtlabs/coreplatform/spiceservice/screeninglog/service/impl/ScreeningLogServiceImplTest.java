@@ -1,14 +1,5 @@
 package com.mdtlabs.coreplatform.spiceservice.screeninglog.service.impl;
 
-import static org.mockito.ArgumentMatchers.any;
-import static org.mockito.ArgumentMatchers.anyList;
-import static org.mockito.ArgumentMatchers.anyLong;
-import static org.mockito.ArgumentMatchers.anyString;
-import static org.mockito.Mockito.doNothing;
-import static org.mockito.Mockito.mockStatic;
-import static org.mockito.Mockito.verify;
-import static org.mockito.Mockito.when;
-
 import java.util.ArrayList;
 import java.util.Date;
 import java.util.HashMap;
@@ -16,9 +7,6 @@ import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 
-import com.mdtlabs.coreplatform.common.model.dto.spice.OldScreeningLogDTO;
-import com.mdtlabs.coreplatform.common.model.entity.DeviceDetails;
-import com.mdtlabs.coreplatform.common.model.entity.spice.AccountWorkflow;
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
@@ -34,7 +22,17 @@ import org.modelmapper.internal.InheritingConfiguration;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 
+import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.anyList;
+import static org.mockito.ArgumentMatchers.anyLong;
+import static org.mockito.ArgumentMatchers.anyString;
+import static org.mockito.Mockito.doNothing;
+import static org.mockito.Mockito.mockStatic;
+import static org.mockito.Mockito.verify;
+import static org.mockito.Mockito.when;
+
 import com.google.common.reflect.TypeToken;
+
 import com.mdtlabs.coreplatform.common.Constants;
 import com.mdtlabs.coreplatform.common.UnitConstants;
 import com.mdtlabs.coreplatform.common.contexts.UserContextHolder;
@@ -46,13 +44,15 @@ import com.mdtlabs.coreplatform.common.model.dto.SmsDTO;
 import com.mdtlabs.coreplatform.common.model.dto.UserDTO;
 import com.mdtlabs.coreplatform.common.model.dto.spice.DiagnosisDTO;
 import com.mdtlabs.coreplatform.common.model.dto.spice.GlucoseLogDTO;
+import com.mdtlabs.coreplatform.common.model.dto.spice.OldScreeningLogDTO;
 import com.mdtlabs.coreplatform.common.model.dto.spice.PregnancyAncDTO;
-import com.mdtlabs.coreplatform.common.model.dto.spice.PregnancySymptomsDTO;
 import com.mdtlabs.coreplatform.common.model.dto.spice.RequestDTO;
 import com.mdtlabs.coreplatform.common.model.dto.spice.ScreeningLogDTO;
 import com.mdtlabs.coreplatform.common.model.dto.spice.ScreeningResponseDTO;
 import com.mdtlabs.coreplatform.common.model.dto.spice.UserResponseDTO;
+import com.mdtlabs.coreplatform.common.model.entity.DeviceDetails;
 import com.mdtlabs.coreplatform.common.model.entity.Site;
+import com.mdtlabs.coreplatform.common.model.entity.spice.AccountWorkflow;
 import com.mdtlabs.coreplatform.common.model.entity.spice.BpLog;
 import com.mdtlabs.coreplatform.common.model.entity.spice.BpLogDetails;
 import com.mdtlabs.coreplatform.common.model.entity.spice.GlucoseLog;
@@ -687,9 +687,11 @@ class ScreeningLogServiceImplTest {
         PatientDiagnosis patientDiagnosis = TestDataProvider.getPatientDiagnosis();
         DiagnosisDTO diagnosisDTO = TestDataProvider.getDiagnosisDTO();
         PatientTracker patientTracker = TestDataProvider.getPatientTracker();
-        patientTracker.setConfirmDiagnosis(List.of(Constants.PRE_DIABETES, Constants.LIQUOR, Constants.DEPRESSION, Constants.HYPERTENSION));
+        patientTracker.setConfirmDiagnosis(List.of(Constants.PRE_DIABETES, Constants.LIQUOR, Constants.DEPRESSION,
+                Constants.HYPERTENSION, Constants.SUBSTANCE_DISORDER_ALCOHOL));
         patientTracker.setIsPregnant(true);
         patientTracker.setVillage("village");
+
         // Test Data
         List<BpLogDetails> bpLogDetails = new ArrayList<BpLogDetails>();
         BpLogDetails bpLogDetailsFirst = new BpLogDetails();
@@ -724,6 +726,7 @@ class ScreeningLogServiceImplTest {
         when(glucoseLogService.getGlucoseLogByPatientTrackId(1l)).thenReturn(glucoseLog);
         when(bpLogService.getPatientTodayBpLog(1l)).thenReturn(bpLog);
         when(mentalHealthService.getMentalHealthByPatientTrackerId(1l)).thenReturn(mentalHealth);
+
         // then
         ScreeningResponseDTO response = screeningLogServiceImpl.getScreeningDetails(requestDTO);
         Assertions.assertNotNull(response);
@@ -732,7 +735,8 @@ class ScreeningLogServiceImplTest {
         Assertions.assertEquals(bpLog.getBpLogDetails().size(), response.getBpLogDetails().size());
         Assertions.assertEquals(Constants.HYPERTENSION, response.getDiagnosis().getDiagnosisHypertension());
         Assertions.assertEquals(Constants.PRE_DIABETES, response.getDiagnosis().getDiagnosisDiabetes());
-        Assertions.assertEquals(List.of(Constants.LIQUOR), response.getDiagnosis().getSubstanceDisorderDiagnosis());
+        Assertions.assertEquals(List.of(Constants.SUBSTANCE_DISORDER_ALCOHOL),
+                response.getDiagnosis().getSubstanceDisorderDiagnosis());
         Assertions.assertEquals(List.of(Constants.DEPRESSION), response.getDiagnosis().getMentalHealthDiagnosis());
         TestDataProvider.cleanUp();
     }
@@ -783,6 +787,9 @@ class ScreeningLogServiceImplTest {
         GlucoseLog glucoseLog = TestDataProvider.getGlucoseLog();
         GlucoseLogDTO glucoseLogDTO = TestDataProvider.getGlucoseLogDTO();
         ScreeningResponseDTO screeningLogResponseDTO = TestDataProvider.getScreeningResponseDTO();
+        DiagnosisDTO diagnosticDTO = TestDataProvider.getDiagnosisDTO();
+        diagnosticDTO.setConfirmDiagnosis(List.of(Constants.ANXIETY, Constants.DEPRESSION));
+        screeningLogResponseDTO.setDiagnosis(diagnosticDTO);
         PatientDiagnosis patientDiagnosis = TestDataProvider.getPatientDiagnosis();
         MentalHealth mentalHealth = TestDataProvider.getMentalHealth();
         MockedStatic<UserContextHolder> userContextHolder = mockStatic(UserContextHolder.class);
@@ -792,16 +799,17 @@ class ScreeningLogServiceImplTest {
         UserDTO userDTO = TestDataProvider.getUserDTO();
         userDTO.getCountry().setUnitMeasurement("imperial");
         // when
-        when(screeningLogRepository.findByIdAndIsDeletedAndIsLatest(1l, false, true)).thenReturn(screeningLog);
+        when(screeningLogRepository.findByIdAndIsDeletedAndIsLatest(1l, false, true))
+                .thenReturn(screeningLog);
         when(modelMapper.map(screeningLog, ScreeningResponseDTO.class)).thenReturn(screeningLogResponseDTO);
         userContextHolder.when(UserContextHolder::getUserDto).thenReturn(userDTO);
-
         when(modelMapper.map(screeningLog, new TypeToken<ScreeningResponseDTO>() {
         }.getType())).thenReturn(screeningLogResponseDTO);
         when(patientDiagnosisRepository.findByPatientTrackIdAndIsActiveAndIsDeleted(
                 1l, Boolean.TRUE, Boolean.FALSE)).thenReturn(patientDiagnosis);
         when(modelMapper.map(glucoseLog, new TypeToken<GlucoseLogDTO>() {
         }.getType())).thenReturn(glucoseLogDTO);
+        when(modelMapper.map(patientDiagnosis, DiagnosisDTO.class)).thenReturn(diagnosticDTO);
         when(glucoseLogService.getGlucoseLogByPatientTrackId(1l)).thenReturn(null);
         when(bpLogService.getPatientTodayBpLog(1l)).thenReturn(null);
         when(mentalHealthService.getMentalHealthByPatientTrackerId(1l)).thenReturn(mentalHealth);

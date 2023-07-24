@@ -7,40 +7,6 @@ import java.util.List;
 
 import javax.sql.DataSource;
 
-import com.mdtlabs.coreplatform.common.UnitConstants;
-import com.mdtlabs.coreplatform.common.contexts.UserContextHolder;
-import com.mdtlabs.coreplatform.common.exception.DataConflictException;
-import com.mdtlabs.coreplatform.common.model.dto.UserDTO;
-import com.mdtlabs.coreplatform.common.model.dto.spice.DiagnosisDTO;
-import com.mdtlabs.coreplatform.common.model.dto.spice.EnrollmentRequestDTO;
-import com.mdtlabs.coreplatform.common.model.dto.spice.GetRequestDTO;
-import com.mdtlabs.coreplatform.common.model.dto.spice.LifestyleDTO;
-import com.mdtlabs.coreplatform.common.model.dto.spice.PatientGetRequestDTO;
-import com.mdtlabs.coreplatform.common.model.dto.spice.PatientTrackerDTO;
-import com.mdtlabs.coreplatform.common.model.dto.spice.PregnancyDetailsDTO;
-import com.mdtlabs.coreplatform.common.model.dto.spice.UserListDTO;
-import com.mdtlabs.coreplatform.common.model.entity.Country;
-import com.mdtlabs.coreplatform.common.model.entity.Organization;
-import com.mdtlabs.coreplatform.common.model.entity.Site;
-import com.mdtlabs.coreplatform.common.model.entity.spice.Lifestyle;
-import com.mdtlabs.coreplatform.common.model.entity.spice.PatientAssessment;
-import com.mdtlabs.coreplatform.common.model.entity.spice.PatientMedicalReview;
-import com.mdtlabs.coreplatform.common.model.entity.spice.PatientPsychology;
-import com.mdtlabs.coreplatform.common.model.entity.spice.PatientTransfer;
-import com.mdtlabs.coreplatform.common.model.entity.spice.ScreeningLog;
-import com.mdtlabs.coreplatform.common.util.CommonUtil;
-import com.mdtlabs.coreplatform.common.util.ConversionUtil;
-import com.mdtlabs.coreplatform.spiceservice.AdminApiInterface;
-import com.mdtlabs.coreplatform.spiceservice.UserApiInterface;
-import com.mdtlabs.coreplatform.spiceservice.assessment.repository.PatientAssessmentRepository;
-import com.mdtlabs.coreplatform.spiceservice.bplog.service.BpLogService;
-import com.mdtlabs.coreplatform.spiceservice.common.mapper.PatientMapper;
-import com.mdtlabs.coreplatform.spiceservice.glucoselog.service.GlucoseLogService;
-import com.mdtlabs.coreplatform.spiceservice.medicalreview.repository.MedicalReviewRepository;
-import com.mdtlabs.coreplatform.spiceservice.metadata.service.LifestyleService;
-import com.mdtlabs.coreplatform.spiceservice.patientpsychology.repository.PatientPsychologyRepository;
-import com.mdtlabs.coreplatform.spiceservice.patienttransfer.repository.PatientTransferRepository;
-
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
@@ -61,23 +27,45 @@ import org.springframework.jdbc.core.namedparam.MapSqlParameterSource;
 import org.springframework.jdbc.core.namedparam.SqlParameterSource;
 import org.springframework.jdbc.core.simple.SimpleJdbcCall;
 
+import static org.mockito.ArgumentMatchers.anyLong;
+import static org.mockito.ArgumentMatchers.anyString;
+import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.doNothing;
 import static org.mockito.Mockito.mockStatic;
 import static org.mockito.Mockito.when;
 
 import com.mdtlabs.coreplatform.common.Constants;
+import com.mdtlabs.coreplatform.common.UnitConstants;
+import com.mdtlabs.coreplatform.common.contexts.UserContextHolder;
 import com.mdtlabs.coreplatform.common.contexts.UserSelectedTenantContextHolder;
+import com.mdtlabs.coreplatform.common.exception.DataConflictException;
 import com.mdtlabs.coreplatform.common.exception.DataNotAcceptableException;
 import com.mdtlabs.coreplatform.common.exception.DataNotFoundException;
+import com.mdtlabs.coreplatform.common.model.dto.UserDTO;
 import com.mdtlabs.coreplatform.common.model.dto.spice.CommonRequestDTO;
+import com.mdtlabs.coreplatform.common.model.dto.spice.DiagnosisDTO;
+import com.mdtlabs.coreplatform.common.model.dto.spice.EnrollmentRequestDTO;
+import com.mdtlabs.coreplatform.common.model.dto.spice.GetRequestDTO;
+import com.mdtlabs.coreplatform.common.model.dto.spice.LifestyleDTO;
 import com.mdtlabs.coreplatform.common.model.dto.spice.PatientDetailDTO;
+import com.mdtlabs.coreplatform.common.model.dto.spice.PatientGetRequestDTO;
 import com.mdtlabs.coreplatform.common.model.dto.spice.PatientRequestDTO;
+import com.mdtlabs.coreplatform.common.model.dto.spice.PatientTrackerDTO;
+import com.mdtlabs.coreplatform.common.model.dto.spice.PregnancyDetailsDTO;
 import com.mdtlabs.coreplatform.common.model.dto.spice.ResponseListDTO;
+import com.mdtlabs.coreplatform.common.model.dto.spice.UserListDTO;
+import com.mdtlabs.coreplatform.common.model.entity.Country;
+import com.mdtlabs.coreplatform.common.model.entity.County;
+import com.mdtlabs.coreplatform.common.model.entity.Organization;
+import com.mdtlabs.coreplatform.common.model.entity.Site;
+import com.mdtlabs.coreplatform.common.model.entity.Subcounty;
 import com.mdtlabs.coreplatform.common.model.entity.spice.BpLog;
 import com.mdtlabs.coreplatform.common.model.entity.spice.CustomizedModule;
 import com.mdtlabs.coreplatform.common.model.entity.spice.GlucoseLog;
+import com.mdtlabs.coreplatform.common.model.entity.spice.Lifestyle;
 import com.mdtlabs.coreplatform.common.model.entity.spice.MentalHealth;
 import com.mdtlabs.coreplatform.common.model.entity.spice.Patient;
+import com.mdtlabs.coreplatform.common.model.entity.spice.PatientAssessment;
 import com.mdtlabs.coreplatform.common.model.entity.spice.PatientComorbidity;
 import com.mdtlabs.coreplatform.common.model.entity.spice.PatientComplication;
 import com.mdtlabs.coreplatform.common.model.entity.spice.PatientCurrentMedication;
@@ -86,16 +74,27 @@ import com.mdtlabs.coreplatform.common.model.entity.spice.PatientLabTest;
 import com.mdtlabs.coreplatform.common.model.entity.spice.PatientLabTestResult;
 import com.mdtlabs.coreplatform.common.model.entity.spice.PatientLifestyle;
 import com.mdtlabs.coreplatform.common.model.entity.spice.PatientMedicalCompliance;
+import com.mdtlabs.coreplatform.common.model.entity.spice.PatientMedicalReview;
 import com.mdtlabs.coreplatform.common.model.entity.spice.PatientNutritionLifestyle;
 import com.mdtlabs.coreplatform.common.model.entity.spice.PatientPregnancyDetails;
+import com.mdtlabs.coreplatform.common.model.entity.spice.PatientPsychology;
 import com.mdtlabs.coreplatform.common.model.entity.spice.PatientSymptom;
 import com.mdtlabs.coreplatform.common.model.entity.spice.PatientTracker;
+import com.mdtlabs.coreplatform.common.model.entity.spice.PatientTransfer;
 import com.mdtlabs.coreplatform.common.model.entity.spice.PatientTreatmentPlan;
 import com.mdtlabs.coreplatform.common.model.entity.spice.PatientVisit;
 import com.mdtlabs.coreplatform.common.model.entity.spice.Prescription;
 import com.mdtlabs.coreplatform.common.model.entity.spice.PrescriptionHistory;
 import com.mdtlabs.coreplatform.common.model.entity.spice.RedRiskNotification;
+import com.mdtlabs.coreplatform.common.model.entity.spice.ScreeningLog;
+import com.mdtlabs.coreplatform.common.util.CommonUtil;
+import com.mdtlabs.coreplatform.common.util.ConversionUtil;
+import com.mdtlabs.coreplatform.spiceservice.AdminApiInterface;
+import com.mdtlabs.coreplatform.spiceservice.UserApiInterface;
+import com.mdtlabs.coreplatform.spiceservice.assessment.repository.PatientAssessmentRepository;
 import com.mdtlabs.coreplatform.spiceservice.bplog.repository.BpLogRepository;
+import com.mdtlabs.coreplatform.spiceservice.bplog.service.BpLogService;
+import com.mdtlabs.coreplatform.spiceservice.common.mapper.PatientMapper;
 import com.mdtlabs.coreplatform.spiceservice.common.repository.PatientComorbidityRepository;
 import com.mdtlabs.coreplatform.spiceservice.common.repository.PatientComplicationRepository;
 import com.mdtlabs.coreplatform.spiceservice.common.repository.PatientCurrentMedicationRepository;
@@ -104,7 +103,10 @@ import com.mdtlabs.coreplatform.spiceservice.common.repository.PatientLifestyleR
 import com.mdtlabs.coreplatform.spiceservice.common.repository.RedRiskNotificationRepository;
 import com.mdtlabs.coreplatform.spiceservice.customizedmodules.repository.CustomizedModuleRepository;
 import com.mdtlabs.coreplatform.spiceservice.glucoselog.repository.GlucoseLogRepository;
+import com.mdtlabs.coreplatform.spiceservice.glucoselog.service.GlucoseLogService;
+import com.mdtlabs.coreplatform.spiceservice.medicalreview.repository.MedicalReviewRepository;
 import com.mdtlabs.coreplatform.spiceservice.mentalhealth.repository.MentalHealthRepository;
+import com.mdtlabs.coreplatform.spiceservice.metadata.service.LifestyleService;
 import com.mdtlabs.coreplatform.spiceservice.patient.repository.PatientPregnancyDetailsRepository;
 import com.mdtlabs.coreplatform.spiceservice.patient.repository.PatientRepository;
 import com.mdtlabs.coreplatform.spiceservice.patient.service.impl.PatientServiceImpl;
@@ -112,8 +114,10 @@ import com.mdtlabs.coreplatform.spiceservice.patientlabtest.repository.PatientLa
 import com.mdtlabs.coreplatform.spiceservice.patientlabtest.repository.PatientLabTestResultRepository;
 import com.mdtlabs.coreplatform.spiceservice.patientmedicalcompliance.repository.PatientMedicalComplianceRepository;
 import com.mdtlabs.coreplatform.spiceservice.patientnutritionlifestyle.repository.PatientNutritionLifestyleRepository;
+import com.mdtlabs.coreplatform.spiceservice.patientpsychology.repository.PatientPsychologyRepository;
 import com.mdtlabs.coreplatform.spiceservice.patientsymptom.repository.PatientSymptomRepository;
 import com.mdtlabs.coreplatform.spiceservice.patienttracker.service.PatientTrackerService;
+import com.mdtlabs.coreplatform.spiceservice.patienttransfer.repository.PatientTransferRepository;
 import com.mdtlabs.coreplatform.spiceservice.patienttreatmentplan.repository.PatientTreatmentPlanRepository;
 import com.mdtlabs.coreplatform.spiceservice.patientvisit.repository.PatientVisitRepository;
 import com.mdtlabs.coreplatform.spiceservice.prescription.repository.PrescriptionHistoryRepository;
@@ -207,6 +211,36 @@ class PatientServiceImplTest {
     @Mock
     private PatientPsychologyRepository patientPsychologyRepository;
 
+    private Country setUpPatientCountryDependencies(Patient patient) {
+        // given
+        Country country = TestDataProvider.getCountry();
+        patient.setCountryId(country.getId());
+
+        // when
+        when(adminApiInterface.getCountryById(anyString(), anyLong(), anyLong())).thenReturn(country);
+        return country;
+    }
+
+    private County setUpPatientCountyDependencies(Patient patient) {
+        // given
+        County county = TestDataProvider.getCounty();
+        patient.setCountyId(county.getId());
+
+        // when
+        when(adminApiInterface.getCountyById(anyString(), anyLong(), anyLong())).thenReturn(county);
+        return county;
+    }
+
+    private Subcounty setUpPatientSubCountyDependencies(Patient patient) {
+        // given
+        Subcounty subcounty = TestDataProvider.getSubCounty();
+        subcounty.setId(1L);
+        patient.setSubCountyId(subcounty.getId());
+
+        // when
+        when(adminApiInterface.getSubCountyById(anyString(), anyLong(), anyLong())).thenReturn(subcounty);
+        return subcounty;
+    }
 
     @Test
     @DisplayName("GetPatientBasicDetailsWithIdNUll Test")
@@ -448,13 +482,16 @@ class PatientServiceImplTest {
         when(mentalHealthRepository.findBypatientTrackId(requestDTO.getPatientTrackId())).thenReturn(mentalHealths);
         when(mentalHealthRepository.saveAll(mentalHealths)).thenReturn(mentalHealths);
 
-        when(medicalReviewRepository.findByPatientTrackId(requestDTO.getPatientTrackId())).thenReturn(medicalReviews);
+        when(medicalReviewRepository.findByPatientTrackId(requestDTO.getPatientTrackId()))
+                .thenReturn(medicalReviews);
         when(medicalReviewRepository.saveAll(medicalReviews)).thenReturn(medicalReviews);
 
-        when(patientTransferRepository.findByPatientTrackId(requestDTO.getPatientTrackId())).thenReturn(patientTransfers);
+        when(patientTransferRepository.findByPatientTrackId(requestDTO.getPatientTrackId()))
+                .thenReturn(patientTransfers);
         when(patientTransferRepository.saveAll(patientTransfers)).thenReturn(patientTransfers);
 
-        when(patientAssessmentRepository.findByPatientTrackId(requestDTO.getPatientTrackId())).thenReturn(patientAssessments);
+        when(patientAssessmentRepository.findByPatientTrackId(requestDTO.getPatientTrackId()))
+                .thenReturn(patientAssessments);
         when(patientAssessmentRepository.saveAll(patientAssessments)).thenReturn(patientAssessments);
 
         when(patientVisitRepository.findBypatientTrackId(requestDTO.getPatientTrackId())).thenReturn(patientVisits);
@@ -473,17 +510,20 @@ class PatientServiceImplTest {
         when(diagnosisRepository.findBypatientTrackId(requestDTO.getPatientTrackId())).thenReturn(patientDiagnoses);
         when(diagnosisRepository.saveAll(patientDiagnoses)).thenReturn(patientDiagnoses);
 
-        when(medicalComplianceRepository.findBypatientTrackId(requestDTO.getPatientTrackId())).thenReturn(medicalCompliances);
+        when(medicalComplianceRepository.findBypatientTrackId(requestDTO.getPatientTrackId()))
+                .thenReturn(medicalCompliances);
         when(medicalComplianceRepository.saveAll(medicalCompliances)).thenReturn(medicalCompliances);
 
         when(pregnancyDetailsRepository.findBypatientTrackId(requestDTO.getPatientTrackId())).thenReturn(null);
-        when(pregnancyDetailsRepository.findBypatientTrackId(requestDTO.getPatientTrackId())).thenReturn(List.of(pregnancyDetails));
+        when(pregnancyDetailsRepository.findBypatientTrackId(requestDTO.getPatientTrackId()))
+                .thenReturn(List.of(pregnancyDetails));
         when(pregnancyDetailsRepository.save(pregnancyDetails)).thenReturn(pregnancyDetails);
 
         when(symptomRepository.findBypatientTrackId(requestDTO.getPatientTrackId())).thenReturn(patientSymptoms);
         when(symptomRepository.saveAll(patientSymptoms)).thenReturn(patientSymptoms);
 
-        when(treatmentPlanRepository.findByPatientTrackId(requestDTO.getPatientTrackId())).thenReturn(List.of(treatmentPlan));
+        when(treatmentPlanRepository.findByPatientTrackId(requestDTO.getPatientTrackId()))
+                .thenReturn(List.of(treatmentPlan));
         when(treatmentPlanRepository.save(treatmentPlan)).thenReturn(treatmentPlan);
 
         when(mapper.getConfiguration()).thenReturn(new InheritingConfiguration());
@@ -509,7 +549,8 @@ class PatientServiceImplTest {
 
         //when
         when(patientTrackerService.findByNationalIdIgnoreCaseAndCountryIdAndIsDeleted(requestDTO.getBioData()
-                .getNationalId().toUpperCase(), requestDTO.getBioData().getCountry(), Constants.BOOLEAN_FALSE)).thenReturn(patientTracker);
+                .getNationalId().toUpperCase(), requestDTO.getBioData().getCountry(), Constants.BOOLEAN_FALSE))
+                .thenReturn(patientTracker);
 
         //then
         Assertions.assertThrows(DataConflictException.class, () -> patientService.createPatient(requestDTO));
@@ -885,13 +926,15 @@ class PatientServiceImplTest {
         PatientTracker patientTracker = TestDataProvider.getPatientTracker();
         patientTracker.setScreeningLogId(1l);
         patientTracker.setCreatedAt(new Date());
+        patientTracker.setIsPregnant(Constants.BOOLEAN_TRUE);
+        patientTracker.setCountryId(1L);
+        patientTracker.setPatientId(null);
         PatientTrackerDTO patientTrackerDTO = TestDataProvider.getPatientTrackerDTO();
         patientTrackerDTO.setEnrollmentAt(null);
         TestDataProvider.init();
         BpLog bpLog = TestDataProvider.getBpLog();
         GlucoseLog glucoseLog = TestDataProvider.getGlucoseLog();
         ScreeningLog screeningLog = TestDataProvider.getScreeningLog();
-        patientTracker.setIsPregnant(Constants.BOOLEAN_TRUE);
         PatientPregnancyDetails pregnancyDetails = TestDataProvider.getPatientPregnancyDetails();
         Date date = new Date();
         pregnancyDetails.setLastMenstrualPeriodDate(date);
@@ -919,6 +962,55 @@ class PatientServiceImplTest {
     }
 
     @Test
+    @DisplayName("GetPatientDetails with patient tracker id Test")
+    void getPatientDetailsWithPatientTrackerId() {
+        //given
+        TestDataProvider.init();
+        PatientGetRequestDTO requestDTO = TestDataProvider.getPatientGetRequestDTO();
+        PatientTracker patientTracker = TestDataProvider.getPatientTracker();
+        patientTracker.setScreeningLogId(1l);
+        patientTracker.setCreatedAt(new Date());
+        patientTracker.setIsPregnant(Constants.BOOLEAN_TRUE);
+        patientTracker.setCountryId(1L);
+        PatientTrackerDTO patientTrackerDTO = TestDataProvider.getPatientTrackerDTO();
+        patientTrackerDTO.setEnrollmentAt(null);
+        BpLog bpLog = TestDataProvider.getBpLog();
+        GlucoseLog glucoseLog = TestDataProvider.getGlucoseLog();
+        ScreeningLog screeningLog = TestDataProvider.getScreeningLog();
+        PatientPregnancyDetails pregnancyDetails = TestDataProvider.getPatientPregnancyDetails();
+        Date date = new Date();
+        pregnancyDetails.setLastMenstrualPeriodDate(date);
+        pregnancyDetails.setEstimatedDeliveryDate(date);
+
+        // setup
+        Patient patient = TestDataProvider.getPatient();
+        Country country = setUpPatientCountryDependencies(patient);
+        County county = setUpPatientCountyDependencies(patient);
+        Subcounty subcounty = setUpPatientSubCountyDependencies(patient);
+
+        //when
+        when(patientTrackerService.getPatientTrackerById(requestDTO.getId())).thenReturn(patientTracker);
+        when(mapper.map(patientTracker, PatientTrackerDTO.class)).thenReturn(patientTrackerDTO);
+        TestDataProvider.getStaticMock();
+        when(bpLogService.getBpLogByPatientTrackIdAndIsLatest(requestDTO.getId(),
+                Constants.BOOLEAN_TRUE)).thenReturn(bpLog);
+        when(glucoseLogService.getGlucoseLogByPatientTrackIdAndIsLatest(requestDTO.getId(),
+                Constants.BOOLEAN_TRUE)).thenReturn(glucoseLog);
+        when(screeningLogService.getByIdAndIsLatest(patientTracker.getScreeningLogId())).thenReturn(screeningLog);
+        when(pregnancyDetailsRepository.findByPatientTrackIdAndIsLatestAndIsDeleted(patientTracker.getId(),
+                Boolean.TRUE, Boolean.FALSE)).thenReturn(pregnancyDetails);
+        when(patientRepository.findByIdAndIsDeleted(anyLong(), eq(Boolean.FALSE))).thenReturn(patient);
+
+        //then
+        PatientTrackerDTO actualTrackerDTO = patientService.getPatientDetails(requestDTO);
+        TestDataProvider.cleanUp();
+        Assertions.assertEquals(patientTrackerDTO, actualTrackerDTO);
+        Assertions.assertEquals(patientTrackerDTO.getPatientId(), actualTrackerDTO.getPatientId());
+        Assertions.assertEquals(country.getName(), actualTrackerDTO.getCountryName());
+    }
+
+
+    @Test
     void getPatientDetailsWithMentalHealthDiagnosis() {
         //given
         PatientGetRequestDTO requestDTO = TestDataProvider.getPatientGetRequestDTO();
@@ -927,6 +1019,7 @@ class PatientServiceImplTest {
         requestDTO.setPrescriberRequired(false);
         PatientTracker patientTracker = TestDataProvider.getPatientTracker();
         patientTracker.setCreatedAt(new Date());
+        patientTracker.setPatientId(null);
         PatientTrackerDTO patientTrackerDTO = TestDataProvider.getPatientTrackerDTO();
         patientTrackerDTO.setConfirmDiagnosis(Arrays.asList(Constants.ANXIETY, Constants.DEPRESSION, Constants.DIABETES_MELLITUS_TYPE_1));
         patientTrackerDTO.setEnrollmentAt(null);
@@ -954,6 +1047,7 @@ class PatientServiceImplTest {
         requestDTO.setPrescriberRequired(false);
         PatientTracker patientTracker = TestDataProvider.getPatientTracker();
         patientTracker.setCreatedAt(new Date());
+        patientTracker.setPatientId(null);
         PatientTrackerDTO patientTrackerDTO = TestDataProvider.getPatientTrackerDTO();
         patientTrackerDTO.setPhq4FirstScore(2);
         patientTrackerDTO.setPhq4SecondScore(3);
@@ -964,6 +1058,7 @@ class PatientServiceImplTest {
         when(patientTrackerService.getPatientTrackerById(requestDTO.getId())).thenReturn(patientTracker);
         when(mapper.map(patientTracker, PatientTrackerDTO.class)).thenReturn(patientTrackerDTO);
         TestDataProvider.getStaticMock();
+
         //then
         PatientTrackerDTO actualTrackerDTO = patientService.getPatientDetails(requestDTO);
         TestDataProvider.cleanUp();
@@ -976,17 +1071,18 @@ class PatientServiceImplTest {
     @Test
     void getPatientDetailsWithPhq4lowScore() {
         //given
+        TestDataProvider.init();
         PatientGetRequestDTO requestDTO = TestDataProvider.getPatientGetRequestDTO();
         requestDTO.setAssessmentRequired(false);
         requestDTO.setPrescriberRequired(false);
         requestDTO.setPrescriberRequired(false);
         PatientTracker patientTracker = TestDataProvider.getPatientTracker();
         patientTracker.setCreatedAt(new Date());
+        patientTracker.setPatientId(null);
         PatientTrackerDTO patientTrackerDTO = TestDataProvider.getPatientTrackerDTO();
         patientTrackerDTO.setPhq4FirstScore(1);
         patientTrackerDTO.setPhq4SecondScore(1);
         patientTrackerDTO.setEnrollmentAt(null);
-        TestDataProvider.init();
 
         //when
         when(patientTrackerService.getPatientTrackerById(requestDTO.getId())).thenReturn(patientTracker);
@@ -1010,6 +1106,7 @@ class PatientServiceImplTest {
         requestDTO.setPrescriberRequired(false);
         PatientTracker patientTracker = TestDataProvider.getPatientTracker();
         patientTracker.setCreatedAt(new Date());
+        patientTracker.setPatientId(null);
         PatientTrackerDTO patientTrackerDTO = TestDataProvider.getPatientTrackerDTO();
         patientTrackerDTO.setConfirmDiagnosis(null);
         patientTrackerDTO.setEnrollmentAt(null);
@@ -1037,6 +1134,7 @@ class PatientServiceImplTest {
         patientTracker.setScreeningLogId(1l);
         patientTracker.setEnrollmentAt(new Date());
         patientTracker.setCreatedAt(new Date());
+        patientTracker.setPatientId(null);
         PatientTrackerDTO patientTrackerDTO = TestDataProvider.getPatientTrackerDTO();
         patientTrackerDTO.setEnrollmentAt(new Date());
         patientTrackerDTO.setPhq4FirstScore(Constants.TWO);
@@ -1116,6 +1214,7 @@ class PatientServiceImplTest {
         //given
         PatientTracker patientTracker = TestDataProvider.getPatientTracker();
         patientTracker.setInitialReview(Constants.BOOLEAN_TRUE);
+        patientTracker.setPatientId(null);
         PatientGetRequestDTO requestDTO = TestDataProvider.getPatientGetRequestDTO();
         requestDTO.setAssessmentRequired(Constants.BOOLEAN_FALSE);
         requestDTO.setPrescriberRequired(Constants.BOOLEAN_TRUE);
@@ -1170,6 +1269,7 @@ class PatientServiceImplTest {
         requestDTO.setPrescriberRequired(Constants.BOOLEAN_FALSE);
         PatientTracker patientTracker = TestDataProvider.getPatientTracker();
         patientTracker.setInitialReview(Constants.BOOLEAN_FALSE);
+        patientTracker.setPatientId(null);
         PatientTrackerDTO patientTrackerDTO = TestDataProvider.getPatientTrackerDTO();
         patientTrackerDTO.setHeight(173.6);
         patientTrackerDTO.setWeight(73.5);
@@ -1345,7 +1445,8 @@ class PatientServiceImplTest {
         //given
         patientTracker.setConfirmDiagnosis(diagnosisList);
         overallDiagnosis = List.of(Constants.DIABETES, Constants.HYPERTENSION, Constants.ANXIETY,
-                Constants.DEPRESSION, Constants.LIQUOR, Constants.TOBACCO, Constants.DIABETES);
+                Constants.DEPRESSION, Constants.SUBSTANCE_DISORDER_ALCOHOL, Constants.SUBSTANCE_DISORDER_TOBACCO,
+                Constants.DIABETES);
 
         //then
         actualList = patientService.getConfirmDiagnosisValues(patientTracker, diagnosisDTO);
