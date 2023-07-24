@@ -122,12 +122,15 @@ public class PatientTreatmentPlanServiceImpl implements PatientTreatmentPlanServ
             treatmentPlan.setBgCheckFrequency(setBgDefaultFrequency ? Constants.BG_DEFAULT_FREQUENCY : Constants.BG_PROVISIONAL_FREQUENCY_NAME);
             treatmentPlan.setIsProvisional(Constants.BOOLEAN_TRUE);
             if(isPregnancyAnc) {
-                setPregnancyTreatmentPlan(patientTracker, frequencyList);
+                setPregnancyTreatmentPlan(patientTracker, frequencyList, null);
             }
             setFrequencies(frequencyList, treatmentPlan, setBgDefaultFrequency);
             treatmentPlan = patientTreatmentPlanRepository.save(treatmentPlan);
             treatmentPlanResponse = updateNextFollowupDetails(treatmentPlan, frequencyList, patientTracker, frequencyMap, frequencyTypeMap, addHba1c, setBgDefaultFrequency);
         } else {
+        	 if(isPregnancyAnc && Objects.isNull(treatmentPlan.getChoCheckFrequency())) {
+                 setPregnancyTreatmentPlan(patientTracker, frequencyList, treatmentPlan);
+             }
             treatmentPlanResponse = updateNextFollowupDetailsForExisting(treatmentPlan, patientTracker, frequencyMap, frequencyTypeMap);
         }
         return treatmentPlanResponse;
@@ -206,7 +209,7 @@ public class PatientTreatmentPlanServiceImpl implements PatientTreatmentPlanServ
             responseAsMap.put(Constants.VALUE, frequency.getName());
             responseList.add(responseAsMap);
         }
-        
+
         if (null != treatmentPlan.getChoCheckFrequency() && (Objects.nonNull(patientTracker.getIsPregnancyRisk()) && Boolean.TRUE.equals(patientTracker.getIsPregnancyRisk()))) {
             Map<String, String> responseAsMap = new HashMap<>();
             responseAsMap.put(Constants.LABEL, frequencyTypeMap.get(Constants.FREQUENCY_CHO_CHECK));
@@ -247,10 +250,10 @@ public class PatientTreatmentPlanServiceImpl implements PatientTreatmentPlanServ
                     treatmentPlan.setMedicalReviewFrequency(frequency.getName());
                     treatmentPlanDurations.put(Constants.MEDICAL_REVIEW_FREQUENCY, frequency.getName());
                     break;
-                    case Constants.FREQUENCY_CHO_CHECK:
-                        treatmentPlan.setChoCheckFrequency(frequency.getName());
-                        treatmentPlanDurations.put(Constants.CHO_CHECK_FREQUENCY, frequency.getName());
-                        break;
+                case Constants.FREQUENCY_CHO_CHECK:
+                    treatmentPlan.setChoCheckFrequency(frequency.getName());
+                    treatmentPlanDurations.put(Constants.CHO_CHECK_FREQUENCY, frequency.getName());
+                    break;
                 default:
                     break;
                 }
@@ -437,31 +440,48 @@ public class PatientTreatmentPlanServiceImpl implements PatientTreatmentPlanServ
      * @param patientTracker - patient tracker entity
      * @param frequencyList  - list of frequency
      */
-    private void setPregnancyTreatmentPlan(PatientTracker patientTracker, List<Frequency> frequencyList) {
-        PatientPregnancyDetails pregnancyDetails = pregnancyDetailsRepository.findByPatientTrackIdAndIsLatestAndIsDeleted(patientTracker.getId(), Constants.BOOLEAN_TRUE, Constants.BOOLEAN_FALSE);
+    private void setPregnancyTreatmentPlan(PatientTracker patientTracker, List<Frequency> frequencyList,
+            PatientTreatmentPlan patientTreatmentPlan) {
+        PatientPregnancyDetails pregnancyDetails = pregnancyDetailsRepository
+                .findByPatientTrackIdAndIsLatestAndIsDeleted(patientTracker.getId(), Constants.BOOLEAN_TRUE,
+                        Constants.BOOLEAN_FALSE);
         if (!Objects.isNull(pregnancyDetails)) {
             Date lastMenstrualDate = pregnancyDetails.getLastMenstrualPeriodDate();
             int gestationalWeeks = DateUtil.getWeeks(lastMenstrualDate);
             if (gestationalWeeks >= 4 && gestationalWeeks <= 40) {
-            	frequencyList.removeIf(frequency -> frequency.getType().equalsIgnoreCase(Constants.FREQUENCY_MEDICAL_REVIEW));
-                ModelMapper mapper = new ModelMapper();
                 List<Frequency> frequencies = frequencyService.getFrequencies();
-                List<Frequency> defaultFrequencies = frequencies.stream().filter(frequency -> frequency.getType().equals(Constants.DEFAULT)).toList();
-                boolean isDangerSymptoms = Objects.isNull(pregnancyDetails.getIsDangerSymptom()) ? Constants.BOOLEAN_FALSE : pregnancyDetails.getIsDangerSymptom();
-                List<String> treatmentPlans = Constants.PREGNANCY_TREATMENT_PLANS.entrySet().stream().filter(treatmentPlan -> treatmentPlan.getValue().contains(gestationalWeeks))
+                List<Frequency> defaultFrequencies = frequencies.stream()
+                        .filter(frequency -> frequency.getType().equals(Constants.DEFAULT)).toList();
+                boolean isDangerSymptoms = Objects.isNull(pregnancyDetails.getIsDangerSymptom())
+                        ? Constants.BOOLEAN_FALSE
+                        : pregnancyDetails.getIsDangerSymptom();
+                List<String> treatmentPlans = Constants.PREGNANCY_TREATMENT_PLANS.entrySet().stream()
+                        .filter(treatmentPlan -> treatmentPlan.getValue().contains(gestationalWeeks))
                         .map(Map.Entry::getKey).toList();
-                List<Frequency> medicalReviewFrequencies = defaultFrequencies.stream().filter(frequency -> frequency.getName().equals(isDangerSymptoms ?
-                        Constants.EVERY_TWO_WEEKS : treatmentPlans.get(0))).toList();
-                FrequencyDTO medicalReviewFrequency = mapper.map(medicalReviewFrequencies.get(0), FrequencyDTO.class);
-                medicalReviewFrequency.setType(Constants.FREQUENCY_MEDICAL_REVIEW);
-                frequencyList.add(mapper.map(medicalReviewFrequency, Frequency.class));
+                List<Frequency> medicalReviewFrequencies = defaultFrequencies.stream().filter(frequency -> frequency
+                        .getName().equals(isDangerSymptoms ? Constants.EVERY_TWO_WEEKS : treatmentPlans.get(0)))
+                        .toList();
                 if (isDangerSymptoms) {
-                    List<Frequency> choFrequencies = defaultFrequencies.stream().filter(frequency -> frequency.getName().equals(Constants.EVERY_ONE_MONTH)).toList();
-                    FrequencyDTO choFrequency = mapper.map(choFrequencies.get(0), FrequencyDTO.class);
-                    choFrequency.setType(Constants.FREQUENCY_CHO_CHECK);
-                    frequencyList.add(mapper.map(choFrequency, Frequency.class));
+                    if (Objects.isNull(patientTreatmentPlan)) {
+                        frequencyList.removeIf(
+                                frequency -> frequency.getType().equalsIgnoreCase(Constants.FREQUENCY_MEDICAL_REVIEW));
+                        ModelMapper mapper = new ModelMapper();
+                        FrequencyDTO medicalReviewFrequency = mapper.map(medicalReviewFrequencies.get(0),
+                                FrequencyDTO.class);
+                        medicalReviewFrequency.setType(Constants.FREQUENCY_MEDICAL_REVIEW);
+                        frequencyList.add(mapper.map(medicalReviewFrequency, Frequency.class));
+                        List<Frequency> choFrequencies = defaultFrequencies.stream()
+                                .filter(frequency -> frequency.getName().equals(Constants.EVERY_ONE_MONTH)).toList();
+                        FrequencyDTO choFrequency = mapper.map(choFrequencies.get(0), FrequencyDTO.class);
+                        choFrequency.setType(Constants.FREQUENCY_CHO_CHECK);
+                        frequencyList.add(mapper.map(choFrequency, Frequency.class));
+                    } else {
+                        patientTreatmentPlan.setChoCheckFrequency(medicalReviewFrequencies.get(0).getName());
+                        patientTreatmentPlanRepository.save(patientTreatmentPlan);
+                    }
                 }
             }
         }
     }
+    
 }

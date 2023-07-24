@@ -830,6 +830,7 @@ public class AssessmentServiceImpl implements AssessmentService {
             List<PatientSymptom> pregnancySymptomList = new ArrayList<>();
             List<PregnancySymptomsDTO> pregnancySymptomsList = pregnancyAncDTO.getPregnancySymptoms();
             PatientPregnancyDetails pregnancyDetails = pregnancyDetailsRepository.findByPatientTrackIdAndIsLatestAndIsDeleted(patientTrackerId, Constants.BOOLEAN_TRUE, Constants.BOOLEAN_FALSE);
+            Long  patientPregnancyId = Objects.isNull(pregnancyDetails) ? null : pregnancyDetails.getId();
             redRisk = Boolean.FALSE;
             for (PregnancySymptomsDTO symptom : pregnancySymptomsList) {
                 PatientSymptom patientSymptom = new PatientSymptom();
@@ -842,6 +843,7 @@ public class AssessmentServiceImpl implements AssessmentService {
                 patientSymptom.setAssessmentTenantId(assessmentTenantId);
                 patientSymptom.setGlucoseLogId(glucoseLogId);
                 patientSymptom.setTenantId(tenantId);
+                patientSymptom.setPatientPregnancyId(patientPregnancyId);
                 if (symptom.getName().equals(Constants.OTHER)) {
                     patientSymptom.setOtherSymptom(pregnancyAncDTO.getPregnancyOtherSymptoms());
                 }

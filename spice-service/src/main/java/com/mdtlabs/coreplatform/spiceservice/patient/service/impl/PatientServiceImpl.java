@@ -314,7 +314,7 @@ public class PatientServiceImpl extends GenericServiceImpl<Patient> implements P
         patientTracker.setProgramId(virtualId);
         if(Objects.isNull(data.getIsPregnancyAnc()) || Boolean.FALSE.equals(data.getIsPregnancyAnc()) ){
             patientTracker.setIsPregnancyRisk(null);
-        }
+        } 
         patientTracker = patientTrackerService.addOrUpdatePatientTracker(patientTracker);
         if (!Objects.isNull(data.getCustomizedWorkflows()) && !data.getCustomizedWorkflows().isEmpty()) {
             customizedModulesService.createCustomizedModules(data.getCustomizedWorkflows(),
@@ -841,7 +841,7 @@ public class PatientServiceImpl extends GenericServiceImpl<Patient> implements P
                         .map(diagnosis -> (diagnosisMap.get(diagnosis.getId()))).toList();
                 if(Objects.nonNull(patientTracker.getConfirmDiagnosis()) && patientTracker.getConfirmDiagnosis().contains(Constants.GESTATIONAL_DIABETES)) {
                 	PatientDiagnosis patientDiagnosis = patientDiagnosisRepository.findByPatientTrackIdAndIsActiveAndIsDeleted(patientTracker.getId(), Boolean.TRUE, Boolean.FALSE);
-                	if(Objects.nonNull(patientDiagnosis.getDiabetesDiagnosis()) && patientDiagnosis.getDiabetesDiagnosis().equalsIgnoreCase(Constants.GESTATIONAL_DIABETES)){
+                	if(Objects.nonNull(patientDiagnosis) && Objects.nonNull(patientDiagnosis.getDiabetesDiagnosis()) && patientDiagnosis.getDiabetesDiagnosis().equalsIgnoreCase(Constants.GESTATIONAL_DIABETES)){
                 		patientDiagnosis.setDiabetesDiagnosis(null);
                 		patientDiagnosis.setDiabetesYearOfDiagnosis(null);
                 		patientDiagnosis.setDiabetesPatientType(null);
@@ -849,7 +849,6 @@ public class PatientServiceImpl extends GenericServiceImpl<Patient> implements P
                 		patientDiagnosisRepository.save(patientDiagnosis);
                     }
                 }
-
                 List<String> diagnoses = patientTracker.getConfirmDiagnosis().stream()
                         .filter(diagnosis -> (!pregnancyDiagnosis.contains(diagnosis) && !diagnosis.equalsIgnoreCase(Constants.GESTATIONAL_DIABETES))).toList();
                 patientTracker.setConfirmDiagnosis(diagnoses);
