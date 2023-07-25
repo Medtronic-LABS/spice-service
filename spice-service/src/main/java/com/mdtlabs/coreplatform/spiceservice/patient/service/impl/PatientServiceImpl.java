@@ -820,6 +820,13 @@ public class PatientServiceImpl extends GenericServiceImpl<Patient> implements P
         patientTracker.setIsPregnant(Constants.BOOLEAN_TRUE);
         patientTracker.setTenantId(requestData.getTenantId());
         if (!Objects.isNull(requestData.getActualDeliveryDate())) {
+        	if(Objects.nonNull(patientTracker.getPatientId())){
+            	Patient patient = patientRepository.findByIdAndIsDeleted(patientTracker.getPatientId(), Boolean.FALSE);
+            	if(Objects.nonNull(patient)) {
+                    patient.setIsPregnant(Boolean.FALSE);
+                    patientRepository.save(patient);
+            	}
+            }
             pregnancyDetails.setIsLatest(Boolean.FALSE);
             pregnancyDetails.setConfirmDiagnosis(patientTracker.getConfirmDiagnosis());
             patientTracker.setIsPregnant(Boolean.FALSE);
