@@ -476,7 +476,7 @@ public class PatientTreatmentPlanServiceImpl implements PatientTreatmentPlanServ
                         choFrequency.setType(Constants.FREQUENCY_CHO_CHECK);
                         frequencyList.add(mapper.map(choFrequency, Frequency.class));
                     } else {
-                        patientTreatmentPlan.setChoCheckFrequency(medicalReviewFrequencies.get(0).getName());
+                        patientTreatmentPlan.setChoCheckFrequency(Constants.EVERY_ONE_MONTH);
                         patientTreatmentPlanRepository.save(patientTreatmentPlan);
                     }
                 }
