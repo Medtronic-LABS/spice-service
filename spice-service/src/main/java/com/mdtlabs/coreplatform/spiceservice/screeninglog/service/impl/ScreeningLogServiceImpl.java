@@ -911,7 +911,7 @@ public class ScreeningLogServiceImpl implements ScreeningLogService {
      */
     private void addMentalHealthDetails(Long patientTrackerId, ScreeningResponseDTO screeningResponseDTO) {
         MentalHealth mentalHealth = mentalHealthService.getMentalHealthByPatientTrackerId(patientTrackerId);
-        List<String> confirmDiagnosis = (Objects.isNull(screeningResponseDTO.getDiagnosis()) && Objects.isNull(screeningResponseDTO.getDiagnosis().getConfirmDiagnosis())) ? Arrays.asList() : screeningResponseDTO.getDiagnosis().getConfirmDiagnosis();
+        List<String> confirmDiagnosis = (!Objects.isNull(screeningResponseDTO.getDiagnosis()) && !Objects.isNull(screeningResponseDTO.getDiagnosis().getConfirmDiagnosis())) ? screeningResponseDTO.getDiagnosis().getConfirmDiagnosis() : Arrays.asList() ;
         boolean anxiety = confirmDiagnosis.contains(Constants.ANXIETY);
         boolean depression = confirmDiagnosis.contains(Constants.DEPRESSION);
         if(!Objects.isNull(mentalHealth)) {
