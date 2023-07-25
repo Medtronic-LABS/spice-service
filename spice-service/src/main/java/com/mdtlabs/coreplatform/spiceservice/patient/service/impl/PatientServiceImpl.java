@@ -699,16 +699,18 @@ public class PatientServiceImpl extends GenericServiceImpl<Patient> implements P
      * @param patientTrackerDto - patientTracker details
      */
     private void addMentalHealthDetails(PatientTrackerDTO patientTrackerDto) {
-        patientTrackerDto.setIsPhq9(Constants.BOOLEAN_FALSE);
-        patientTrackerDto.setIsGad7(Constants.BOOLEAN_FALSE);
         List<String> confirmDiagnosis = Objects.isNull(patientTrackerDto.getConfirmDiagnosis()) ? Arrays.asList() : patientTrackerDto.getConfirmDiagnosis();
         boolean anxiety = confirmDiagnosis.contains(Constants.ANXIETY);
         boolean depression = confirmDiagnosis.contains(Constants.DEPRESSION);
-        if (anxiety || (!Objects.isNull(patientTrackerDto.getPhq4FirstScore()) && Constants.TWO <= patientTrackerDto.getPhq4FirstScore())) {
-            patientTrackerDto.setIsGad7(Constants.BOOLEAN_TRUE);
-        }
-        if (depression || (!Objects.isNull(patientTrackerDto.getPhq4SecondScore()) && Constants.TWO <= patientTrackerDto.getPhq4SecondScore())) {
-            patientTrackerDto.setIsPhq9(Constants.BOOLEAN_TRUE);
+        patientTrackerDto.setIsPhq9(depression);
+        patientTrackerDto.setIsGad7(anxiety);
+        if(!anxiety && !depression) {
+            if ((!Objects.isNull(patientTrackerDto.getPhq4FirstScore()) && Constants.TWO <= patientTrackerDto.getPhq4FirstScore())) {
+                patientTrackerDto.setIsGad7(Constants.BOOLEAN_TRUE);
+            }
+            if ((!Objects.isNull(patientTrackerDto.getPhq4SecondScore()) && Constants.TWO <= patientTrackerDto.getPhq4SecondScore())) {
+                patientTrackerDto.setIsPhq9(Constants.BOOLEAN_TRUE);
+            }
         }
     }
 
@@ -1543,7 +1545,6 @@ public class PatientServiceImpl extends GenericServiceImpl<Patient> implements P
                 || (!Objects.isNull(enrollmentRequestDTO.getGad7()) && !Objects.isNull(enrollmentRequestDTO.getGad7().getGad7MentalHealth()));
         if (createMentalHealth) {
             MentalHealth mentalHealth = new MentalHealth();
-            patientTrackerService.resetMentalHealthDetails(patientTracker);
             if (!Objects.isNull(enrollmentRequestDTO.getPhq4()) && !Objects.isNull(enrollmentRequestDTO.getPhq4().getPhq4MentalHealth())) {
                 mentalHealth.setPhq4Score(enrollmentRequestDTO.getPhq4().getPhq4Score());
                 mentalHealth.setPhq4RiskLevel(enrollmentRequestDTO.getPhq4().getPhq4RiskLevel());

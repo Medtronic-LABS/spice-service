@@ -891,7 +891,6 @@ public class AssessmentServiceImpl implements AssessmentService {
                 || (!Objects.isNull(assessmentDto.getGad7()) && !Objects.isNull(assessmentDto.getGad7().getGad7MentalHealth()));
         if (createMentalHealth) {
             MentalHealth mentalHealth = new MentalHealth();
-            patientTrackerService.resetMentalHealthDetails(patientTracker);
             if (!Objects.isNull(assessmentDto.getPhq4()) && !Objects.isNull(assessmentDto.getPhq4().getPhq4MentalHealth())) {
                 mentalHealth.setPhq4Score(assessmentDto.getPhq4().getPhq4Score());
                 mentalHealth.setPhq4RiskLevel(assessmentDto.getPhq4().getPhq4RiskLevel());

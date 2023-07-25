@@ -4,6 +4,7 @@ import java.text.DateFormat;
 import java.text.ParseException;
 import java.text.SimpleDateFormat;
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.Date;
 import java.util.List;
 import java.util.Map;
@@ -482,7 +483,6 @@ public class ScreeningLogServiceImpl implements ScreeningLogService {
         ScreeningResponseDTO screeningResponse = null;
         if(!Objects.isNull(screeningLog)) {
             screeningResponse = modelMapper.map(screeningLog, ScreeningResponseDTO.class);
-            addMentalHealthDetails(screeningRequestDto.getPatientTrackId(), screeningResponse);
             String organizationUnit = UserContextHolder.getUserDto().getCountry().getUnitMeasurement();
             BpLog bpLog = bpLogService.getPatientTodayBpLog(screeningRequestDto.getPatientTrackId());
             setBpLogAndGlucoseLog(screeningResponse,
@@ -510,7 +510,7 @@ public class ScreeningLogServiceImpl implements ScreeningLogService {
                 if (!Objects.isNull(patientTracker.getConfirmDiagnosis()) && !Objects.isNull(screeningResponse.getDiagnosis())) {
                     screeningResponse.getDiagnosis().getConfirmDiagnosis()
                             .addAll(patientTracker.getConfirmDiagnosis());
-                    screeningResponse.getDiagnosis().setDiagnosisDiabetes(patientTracker.getConfirmDiagnosis().stream()
+                   screeningResponse.getDiagnosis().setDiagnosisDiabetes(patientTracker.getConfirmDiagnosis().stream()
                             .filter(Constants.COMMON_DIABETES_CONFIRM_DIAGNOSIS::contains).findFirst().orElse(Constants.EMPTY));
                     screeningResponse.getDiagnosis().setDiagnosisHypertension(patientTracker.getConfirmDiagnosis().stream()
                             .filter(Constants.HTM_CONFIRM_DIAGNOSIS::contains).findFirst().orElse(Constants.EMPTY));
@@ -523,6 +523,7 @@ public class ScreeningLogServiceImpl implements ScreeningLogService {
                 screeningResponse.setVillage(patientTracker.getVillage());
                 screeningResponse.setIsPregnant(patientTracker.getIsPregnant());
             }
+            addMentalHealthDetails(screeningRequestDto.getPatientTrackId(), screeningResponse);
         }
         return screeningResponse;
     }
@@ -910,14 +911,24 @@ public class ScreeningLogServiceImpl implements ScreeningLogService {
      */
     private void addMentalHealthDetails(Long patientTrackerId, ScreeningResponseDTO screeningResponseDTO) {
         MentalHealth mentalHealth = mentalHealthService.getMentalHealthByPatientTrackerId(patientTrackerId);
-        screeningResponseDTO.setIsPhq9(Constants.BOOLEAN_FALSE);
-        screeningResponseDTO.setIsGad7(Constants.BOOLEAN_FALSE);
+        List<String> confirmDiagnosis = (Objects.isNull(screeningResponseDTO.getDiagnosis()) && Objects.isNull(screeningResponseDTO.getDiagnosis().getConfirmDiagnosis())) ? Arrays.asList() : screeningResponseDTO.getDiagnosis().getConfirmDiagnosis();
+        boolean anxiety = confirmDiagnosis.contains(Constants.ANXIETY);
+        boolean depression = confirmDiagnosis.contains(Constants.DEPRESSION);
         if(!Objects.isNull(mentalHealth)) {
-            if (!Objects.isNull(mentalHealth.getPhq4SecondScore()) && Constants.TWO <= mentalHealth.getPhq4SecondScore()) {
-                 screeningResponseDTO.setIsPhq9(Constants.BOOLEAN_TRUE);
-            }
-            if(!Objects.isNull(mentalHealth.getPhq4FirstScore()) && Constants.TWO <= mentalHealth.getPhq4FirstScore()) {
-                screeningResponseDTO.setIsGad7(Constants.BOOLEAN_TRUE);
+            screeningResponseDTO.setIsPhq9(depression);
+            screeningResponseDTO.setIsGad7(anxiety);
+            if (!anxiety && !depression) {
+                if (!Objects.isNull(mentalHealth.getPhq4SecondScore()) && Constants.TWO <= mentalHealth.getPhq4SecondScore()) {
+                    screeningResponseDTO.setIsPhq9(Constants.BOOLEAN_TRUE);
+                } else if (!Objects.isNull(mentalHealth.getPhq9Score())) {
+                    screeningResponseDTO.setIsPhq9(Constants.BOOLEAN_TRUE);
+                }
+
+                if(!Objects.isNull(mentalHealth.getPhq4FirstScore()) && Constants.TWO <= mentalHealth.getPhq4FirstScore()) {
+                    screeningResponseDTO.setIsGad7(Constants.BOOLEAN_TRUE);
+                } else  if (!Objects.isNull(mentalHealth.getGad7Score())) {
+                    screeningResponseDTO.setIsGad7(Constants.BOOLEAN_TRUE);
+                }
             }
         }
     }
