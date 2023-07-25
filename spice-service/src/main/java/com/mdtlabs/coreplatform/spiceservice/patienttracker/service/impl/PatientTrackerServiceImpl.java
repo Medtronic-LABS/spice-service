@@ -449,6 +449,17 @@ public class PatientTrackerServiceImpl implements PatientTrackerService {
         patientTracker.setIsConfirmDiagnosis(Constants.BOOLEAN_TRUE);
         patientTracker.setTenantId(UserSelectedTenantContextHolder.get());
         patientTracker.setNationalId(patientTracker.getNationalId().toUpperCase());
+        if (!Objects.isNull(confirmDiagnosis.getConfirmDiagnosis())) {
+            if (!confirmDiagnosis.getConfirmDiagnosis().contains(Constants.ANXIETY)) {
+                patientTracker.setGad7RiskLevel(null);
+                patientTracker.setGad7Score(null);
+            }
+
+            if (!confirmDiagnosis.getConfirmDiagnosis().contains(Constants.DEPRESSION)) {
+                patientTracker.setPhq9Score(null);
+                patientTracker.setPhq9RiskLevel(null);
+            }
+        }
         patientTrackerRepository.save(patientTracker);
         confirmDiagnosis.setIsConfirmDiagnosis(Constants.BOOLEAN_TRUE);
         return confirmDiagnosis;

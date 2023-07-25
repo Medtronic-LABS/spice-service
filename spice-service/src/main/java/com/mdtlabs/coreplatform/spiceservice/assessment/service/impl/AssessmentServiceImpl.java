@@ -172,7 +172,7 @@ public class AssessmentServiceImpl implements AssessmentService {
         Long glucoseId = constructGlucoseLog(assessmentDto, response, patientTracker, Constants.BOOLEAN_TRUE);
         Long assessmentLogId = patientAssessmentRepository.save(new PatientAssessment(bpLog.getId(), glucoseId,
                 Constants.ASSESSMENT, assessmentDto.getTenantId(), assessmentDto.getPatientTrackId(), bpLog.getAssessmentTenantId())).getId();
-        patientTracker.setIsPregnancyRisk(Constants.BOOLEAN_FALSE);
+        patientTracker.setIsPregnancyRisk(null);
         Boolean pregnancyRedRisk = setPregnancySymptoms(assessmentDto.getPregnancyAnc(), bpLog.getId(), patientTracker.getId(), assessmentLogId, bpLog.getAssessmentTenantId(), glucoseId, bpLog.getTenantId());
         if (!Objects.isNull(pregnancyRedRisk) && pregnancyRedRisk) {
             riskLevel = Constants.HIGH;
