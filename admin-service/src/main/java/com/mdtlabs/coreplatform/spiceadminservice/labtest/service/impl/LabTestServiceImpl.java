@@ -138,9 +138,14 @@ public class LabTestServiceImpl implements LabTestService {
             throw new DataNotFoundException(18013, requestDto.getId().toString());
         }
         labTest.setDeleted(Constants.BOOLEAN_TRUE);
+        labTest.setActive(Constants.BOOLEAN_FALSE);
         if (!labTest.getLabTestResults().isEmpty()) {
-            labTest.getLabTestResults().stream().forEach(result -> result.setDeleted(status));
+            labTest.getLabTestResults().stream().forEach(result -> {
+            	result.setDeleted(status);
+            	result.setActive(Boolean.FALSE);
+            });
         }
+        labTestResultRangesService.removeLabTestResultRangeByLabTestId(requestDto.getId(), requestDto.getTenantId());
         return !Objects.isNull(labTestRepository.save(labTest));
     }
 

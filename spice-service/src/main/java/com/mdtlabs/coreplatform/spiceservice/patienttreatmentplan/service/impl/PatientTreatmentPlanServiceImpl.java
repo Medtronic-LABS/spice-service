@@ -461,15 +461,15 @@ public class PatientTreatmentPlanServiceImpl implements PatientTreatmentPlanServ
                 List<Frequency> medicalReviewFrequencies = defaultFrequencies.stream().filter(frequency -> frequency
                         .getName().equals(isDangerSymptoms ? Constants.EVERY_TWO_WEEKS : treatmentPlans.get(0)))
                         .toList();
+                frequencyList.removeIf(
+                        frequency -> frequency.getType().equalsIgnoreCase(Constants.FREQUENCY_MEDICAL_REVIEW));
+                ModelMapper mapper = new ModelMapper();
+                FrequencyDTO medicalReviewFrequency = mapper.map(medicalReviewFrequencies.get(0),
+                        FrequencyDTO.class);
+                medicalReviewFrequency.setType(Constants.FREQUENCY_MEDICAL_REVIEW);
+                frequencyList.add(mapper.map(medicalReviewFrequency, Frequency.class));
                 if (isDangerSymptoms) {
                     if (Objects.isNull(patientTreatmentPlan)) {
-                        frequencyList.removeIf(
-                                frequency -> frequency.getType().equalsIgnoreCase(Constants.FREQUENCY_MEDICAL_REVIEW));
-                        ModelMapper mapper = new ModelMapper();
-                        FrequencyDTO medicalReviewFrequency = mapper.map(medicalReviewFrequencies.get(0),
-                                FrequencyDTO.class);
-                        medicalReviewFrequency.setType(Constants.FREQUENCY_MEDICAL_REVIEW);
-                        frequencyList.add(mapper.map(medicalReviewFrequency, Frequency.class));
                         List<Frequency> choFrequencies = defaultFrequencies.stream()
                                 .filter(frequency -> frequency.getName().equals(Constants.EVERY_ONE_MONTH)).toList();
                         FrequencyDTO choFrequency = mapper.map(choFrequencies.get(0), FrequencyDTO.class);

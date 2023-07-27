@@ -82,5 +82,16 @@ public interface LabTestResultRangesRepository extends JpaRepository<LabTestResu
      * @return list of lab test result range
      */
     public Optional<LabTestResultRange> findByIdAndTenantId(long id, Long tenantId);
+    
+    /**
+     * <p>
+     * To get the lab test result range based on the lab test id and tenant id.
+     * </p>
+     *
+     * @param id       - lab test result id
+     * @param tenantId - tenant id
+     * @return list of lab test result range
+     */
+	public List<LabTestResultRange> findByLabTestIdAndTenantId(Long labTestId, Long tenantId);
 
 }

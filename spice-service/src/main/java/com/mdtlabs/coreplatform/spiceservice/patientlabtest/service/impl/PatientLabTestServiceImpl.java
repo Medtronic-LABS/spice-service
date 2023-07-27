@@ -275,6 +275,7 @@ public class PatientLabTestServiceImpl implements PatientLabTestService {
                 throw new DataNotAcceptableException(1305);
             }
             patientLabTest.setDeleted(Constants.BOOLEAN_TRUE);
+            patientLabTest.setActive(Boolean.FALSE);
             patientLabTest = patientLabTestRepository.save(patientLabTest);
             List<PatientLabTest> patientLabTests = patientLabTestRepository
                     .findAllByPatientVisitIdAndIsDeleted(patientLabTest.getPatientVisitId(), Constants.BOOLEAN_FALSE);
@@ -287,6 +288,15 @@ public class PatientLabTestServiceImpl implements PatientLabTestService {
             }
             updatePatientTracker(patientLabTest.getPatientTrackId(), requestData.getTenantId(), Constants.BOOLEAN_FALSE,
                     Constants.BOOLEAN_TRUE);
+            
+            List<PatientLabTestResult> labTestResults = patientLabTestResultRepository.findAllByPatientLabTestId(patientLabTest.getId());
+            if(Objects.nonNull(labTestResults) && !labTestResults.isEmpty()) {
+            	labTestResults.stream().forEach(result -> {
+            		result.setActive(Boolean.FALSE);
+            		result.setDeleted(Boolean.TRUE);
+            	});
+            	patientLabTestResultRepository.saveAll(labTestResults);
+            }
         }
         return Constants.BOOLEAN_TRUE;
     }

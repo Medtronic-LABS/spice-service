@@ -67,5 +67,15 @@ public interface LabTestResultRangesService {
 	 * @return Map of LabTestResultRangeDTO
 	 */
 	public Map<Long, List<LabTestResultRangeDTO>> getLabTestResultRange(List<Long> labTestResultIds);
+	
+	/**
+	 * <p>
+	 * To remove the list of lab test result range by lab test id.
+	 * </p>
+	 *
+	 * @param id - lab test id
+	 * @return boolean - removal status
+	 */
+	public boolean removeLabTestResultRangeByLabTestId(Long labTestId, Long tenantId);
 
 }

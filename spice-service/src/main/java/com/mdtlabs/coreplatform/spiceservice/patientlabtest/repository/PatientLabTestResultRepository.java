@@ -48,4 +48,13 @@ public interface PatientLabTestResultRepository extends JpaRepository<PatientLab
      * @return PatientLabTestResult entity
      */
     public List<PatientLabTestResult> findBypatientTrackId(long patientTrackId);
+
+    /**
+     * <p>
+     * Get patient lab test result by patient lab test id.
+     * </p>
+     * @param id
+     * @return PatientLabTestResult entity
+     */
+	public List<PatientLabTestResult> findAllByPatientLabTestId(Long id);
 }

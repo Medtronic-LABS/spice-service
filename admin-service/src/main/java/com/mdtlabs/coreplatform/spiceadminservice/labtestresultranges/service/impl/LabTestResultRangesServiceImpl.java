@@ -245,4 +245,19 @@ public class LabTestResultRangesServiceImpl implements LabTestResultRangesServic
         });
         return labtestRangesMap;
     }
+
+    /**
+     * {@inheritDoc}
+     */
+	public boolean removeLabTestResultRangeByLabTestId(Long labTestId, Long tenantId) {
+		 List<LabTestResultRange> labTestResultRangeList = labTestResultRangesRepository.findByLabTestIdAndTenantId(labTestId, tenantId);
+	     if(Objects.nonNull(labTestResultRangeList) && !labTestResultRangeList.isEmpty()) {
+	         labTestResultRangeList.stream().forEach(resultRange -> {
+	             resultRange.setDeleted(true);
+		         resultRange.setActive(false);
+	         });    
+	         labTestResultRangesRepository.saveAll(labTestResultRangeList);
+	     }
+	     return true;
+	}
 }
