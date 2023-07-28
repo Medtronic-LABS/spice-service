@@ -290,57 +290,14 @@ class RiskAlgorithmTest {
         Assertions.assertEquals(Constants.HIGH, riskLevel);
     }
 
-    @Test
-    void toVerifyGetRiskLevelForNewPatient() {
+    @ParameterizedTest
+    @CsvSource({"180,110", "160,100", "140,90"})
+    void toVerifyGetRiskLevelForNewPatient(int averageSystolic, int averageDiastolic) {
         //given
         PatientTracker patientTracker = new PatientTracker();
         patientTracker.setPatientId(1l);
-        patientTracker.setAvgSystolic(180);
-        patientTracker.setAvgDiastolic(110);
-        patientTracker.setWeight(65d);
-        patientTracker.setBmi(32.2d);
-        patientTracker.setGender(Constants.GENDER_MALE);
-        patientTracker.setTenantId(4l);
-        patientTracker.setAge(55);
-        patientTracker.setIsRegularSmoker(Constants.BOOLEAN_TRUE);
-        patientTracker.setGlucoseType(Constants.FBS);
-        patientTracker.setGlucoseValue(5.7);
-        RedRiskDTO redRiskDTO = new RedRiskDTO(0, null, null);
-
-        //then
-        String riskLevel = riskAlgorithm.getRiskLevelForNewPatient(patientTracker, redRiskDTO);
-        Assertions.assertEquals(Constants.HIGH, riskLevel);
-    }
-
-    @Test
-    void testGetRiskLevelForNewPatient() {
-        //given
-        PatientTracker patientTracker = new PatientTracker();
-        patientTracker.setPatientId(1l);
-        patientTracker.setAvgSystolic(160);
-        patientTracker.setAvgDiastolic(100);
-        patientTracker.setWeight(65d);
-        patientTracker.setBmi(32.2d);
-        patientTracker.setGender(Constants.GENDER_MALE);
-        patientTracker.setTenantId(4l);
-        patientTracker.setAge(55);
-        patientTracker.setIsRegularSmoker(Constants.BOOLEAN_TRUE);
-        patientTracker.setGlucoseType(Constants.FBS);
-        patientTracker.setGlucoseValue(5.7);
-        RedRiskDTO redRiskDTO = new RedRiskDTO(0, null, null);
-
-        //then
-        String riskLevel = riskAlgorithm.getRiskLevelForNewPatient(patientTracker, redRiskDTO);
-        Assertions.assertEquals(Constants.HIGH, riskLevel);
-    }
-
-    @Test
-    void calculateRiskFromBpAndRiskFactors() {
-        //given
-        PatientTracker patientTracker = new PatientTracker();
-        patientTracker.setPatientId(1l);
-        patientTracker.setAvgSystolic(140);
-        patientTracker.setAvgDiastolic(90);
+        patientTracker.setAvgSystolic(averageSystolic);
+        patientTracker.setAvgDiastolic(averageDiastolic);
         patientTracker.setWeight(65d);
         patientTracker.setBmi(32.2d);
         patientTracker.setGender(Constants.GENDER_MALE);

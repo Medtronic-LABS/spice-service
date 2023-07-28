@@ -185,7 +185,7 @@ public class AssessmentServiceImpl implements AssessmentService {
         if (Constants.HIGH.equals(riskLevel)) {
             addRedRiskNotification(patientTracker, assessmentDto.getBpLog().getId(), glucoseId, assessmentLogId);
         }
-        constructPatientResponse(assessmentDto, response, patientTracker, bpLog, glucoseId, assessmentLogId);
+        constructPatientResponse(assessmentDto, response, bpLog, glucoseId, assessmentLogId);
         constructPatientPregnancyResponse(assessmentDto, response, patientTracker);
         Site site = adminApiInterface
                 .getSiteById(CommonUtil.getAuthToken(), UserSelectedTenantContextHolder.get(), assessmentDto.getSiteId())
@@ -221,14 +221,14 @@ public class AssessmentServiceImpl implements AssessmentService {
         BpLog bpLog = assessmentDto.getBpLog();
         if (!Objects.isNull(bpLog.getUnitMeasurement())
                 && bpLog.getUnitMeasurement().equals(UnitConstants.IMPERIAL)) {
-            bpLog = SpiceUtil.convertBpLogUnits(bpLog, UnitConstants.METRIC);
+            SpiceUtil.convertBpLogUnits(bpLog, UnitConstants.METRIC);
         }
         bpLog = constructBpLog(assessmentDto, response, riskLevel, Constants.BOOLEAN_FALSE);
         Long glucoseId = constructGlucoseLog(assessmentDto, response, patientTracker, Constants.BOOLEAN_FALSE);
         Long assessmentLogId = patientAssessmentRepository.save(new PatientAssessment(bpLog.getId(), glucoseId,
                 Constants.ASSESSMENT, assessmentDto.getTenantId(), assessmentDto.getPatientTrackId(), bpLog.getAssessmentTenantId())).getId();
         setPregnancySymptoms(assessmentDto.getPregnancyAnc(), bpLog.getId(), patientTracker.getId(), assessmentLogId, bpLog.getAssessmentTenantId(), glucoseId, bpLog.getTenantId());
-        constructPatientResponse(assessmentDto, response, patientTracker, bpLog, glucoseId, assessmentLogId);
+        constructPatientResponse(assessmentDto, response, bpLog, glucoseId, assessmentLogId);
         constructPatientPregnancyResponse(assessmentDto, response, patientTracker);
         createMentalHeathForOfflineLog(assessmentDto, patientTracker, response);
         PatientTreatmentPlan patientTreatmentPlan = patientTreatmentPlanService.getPatientTreatmentPlan(patientTracker.getId());
@@ -247,8 +247,8 @@ public class AssessmentServiceImpl implements AssessmentService {
     }
 
     private boolean checkLatestAssesment(Date lastAssessmentDate, Date currentAssessmentDate) {
-        return Objects.isNull(lastAssessmentDate) 
-            ? Boolean.TRUE 
+        return Objects.isNull(lastAssessmentDate)
+            ? Boolean.TRUE
             : (currentAssessmentDate.getTime() > lastAssessmentDate.getTime());
     }
 
@@ -366,13 +366,12 @@ public class AssessmentServiceImpl implements AssessmentService {
      *
      * @param assessmentDto   - assessment dto
      * @param response        - assessment response dto
-     * @param patientTracker  - entity
      * @param bpLog           - entity
      * @param glucoseId       - glucose id
      * @param assessmentLogId - assessment log id
      */
     private void constructPatientResponse(AssessmentDTO assessmentDto, AssessmentResponseDTO response,
-                                          PatientTracker patientTracker, BpLog bpLog, Long glucoseId, Long assessmentLogId) {
+                                          BpLog bpLog, Long glucoseId, Long assessmentLogId) {
         Logger.logInfo("In AssessmentServiceImpl, constructing patient response");
         if (!Objects.isNull(assessmentDto.getSymptoms()) && !assessmentDto.getSymptoms().isEmpty()) {
             List<PatientSymptom> patientSymptoms = createPatientSymptoms(assessmentDto.getSymptoms(), bpLog.getId(),
@@ -459,7 +458,7 @@ public class AssessmentServiceImpl implements AssessmentService {
             SimpleDateFormat formatter = new SimpleDateFormat(Constants.DATE_FORMAT_YYYY_MM_DD);
             if (!Objects.isNull(nextBGAssessmentDate) && isLatestRecord) {
                 patientTracker.setNextBgAssessmentDate(nextBGAssessmentDate);
-            } else if (!Objects.isNull(nextBGAssessmentDate) && !Objects.isNull(patientTracker.getNextBgAssessmentDate()) 
+            } else if (!Objects.isNull(nextBGAssessmentDate) && !Objects.isNull(patientTracker.getNextBgAssessmentDate())
                     && !(Constants.ZERO > formatter.format(nextBGAssessmentDate).compareTo(formatter.format(patientTracker.getNextBgAssessmentDate())))) {
                 patientTracker.setNextBgAssessmentDate(nextBGAssessmentDate);
             }
@@ -683,28 +682,39 @@ public class AssessmentServiceImpl implements AssessmentService {
             patientAssessmentRepository.save(new PatientAssessment(bpLog.getId(), null, Constants.ASSESSMENT,
                     bpLog.getTenantId(), bpLog.getPatientTrackId(), bpLog.getAssessmentTenantId()));
         } else {
-            PatientTracker patientTracker = patientTrackerService.getPatientTrackerById(bpLog.getPatientTrackId());
-            String riskLevel = patientTracker.getRiskLevel();
-            bpLog.setLatest(Constants.BOOLEAN_TRUE);
-            if (Constants.ENROLLED.equals(patientTracker.getPatientStatus()) && patientTracker.isInitialReview()
-                    && !patientTracker.isRedRiskPatient()) {
-                AssessmentDTO assessmentDto = new AssessmentDTO();
-                assessmentDto.setPatientTrackId(bpLog.getPatientTrackId());
-                assessmentDto.setBpLog(bpLog);
-                riskLevel = calculateRiskLevel(assessmentDto, patientTracker);
-                if (Constants.HIGH.equalsIgnoreCase(riskLevel)) {
-                    bpLog.setRedRiskPatient(Boolean.TRUE);
-                }
-            }
+            bpLog = getBpLog(bpLog, existingBpLog);
+        }
+        return bpLog;
+    }
 
-            bpLog.setRiskLevel(RED_RISK_LEVEL_LIST.contains(riskLevel) ? Constants.MODERATE : riskLevel);
-            bpLog = bpLogService.addBpLog(bpLog, Constants.BOOLEAN_TRUE, Constants.BOOLEAN_FALSE);
-            patientAssessmentRepository.save(new PatientAssessment(bpLog.getId(), null, Constants.ASSESSMENT,
-                    bpLog.getTenantId(), bpLog.getPatientTrackId(), bpLog.getAssessmentTenantId()));
-            if (Constants.HIGH.equals(riskLevel)) {
-                addRedRiskNotification(patientTracker, Objects.nonNull(existingBpLog) ? existingBpLog.getId() : null,
-                        null, null);
+    /**
+     * Used to construct and got the bplog
+     * @param bpLog
+     * @param existingBpLog
+     * @return BpLog
+     */
+    private BpLog getBpLog(BpLog bpLog, BpLog existingBpLog) {
+        PatientTracker patientTracker = patientTrackerService.getPatientTrackerById(bpLog.getPatientTrackId());
+        String riskLevel = patientTracker.getRiskLevel();
+        bpLog.setLatest(Constants.BOOLEAN_TRUE);
+        if (Constants.ENROLLED.equals(patientTracker.getPatientStatus()) && patientTracker.isInitialReview()
+                && !patientTracker.isRedRiskPatient()) {
+            AssessmentDTO assessmentDto = new AssessmentDTO();
+            assessmentDto.setPatientTrackId(bpLog.getPatientTrackId());
+            assessmentDto.setBpLog(bpLog);
+            riskLevel = calculateRiskLevel(assessmentDto, patientTracker);
+            if (Constants.HIGH.equalsIgnoreCase(riskLevel)) {
+                bpLog.setRedRiskPatient(Boolean.TRUE);
             }
+        }
+
+        bpLog.setRiskLevel(RED_RISK_LEVEL_LIST.contains(riskLevel) ? Constants.MODERATE : riskLevel);
+        bpLog = bpLogService.addBpLog(bpLog, Constants.BOOLEAN_TRUE, Constants.BOOLEAN_FALSE);
+        patientAssessmentRepository.save(new PatientAssessment(bpLog.getId(), null, Constants.ASSESSMENT,
+                bpLog.getTenantId(), bpLog.getPatientTrackId(), bpLog.getAssessmentTenantId()));
+        if (Constants.HIGH.equals(riskLevel)) {
+            addRedRiskNotification(patientTracker, Objects.nonNull(existingBpLog) ? existingBpLog.getId() : null,
+                    null, null);
         }
         return bpLog;
     }

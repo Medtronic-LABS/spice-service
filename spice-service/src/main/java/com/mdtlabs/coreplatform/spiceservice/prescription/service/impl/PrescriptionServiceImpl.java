@@ -516,8 +516,7 @@ public class PrescriptionServiceImpl implements PrescriptionService {
                 Map<String, String> requestMap = new HashMap<>();
                 requestMap.put(Constants.USERNAME, qualipharmUsername);
                 requestMap.put(Constants.PASSWORD, qualipharmPassword);
-                Map<String, Object> qualipharmResponse = new HashMap<>();
-                qualipharmResponse = qualipharmApiInterface.loginQualipharm(requestMap);
+                Map<String, Object> qualipharmResponse = qualipharmApiInterface.loginQualipharm(requestMap);
                 accessToken = qualipharmResponse.get(Constants.TOKEN).toString();
                 redisTemplate.opsForValue().append(Constants.QUALIPHARM_ACCESS_TOKEN, accessToken);
             }

@@ -139,12 +139,10 @@ public class PatientMapper {
         patientTracker.setIsScreening(!Objects.isNull(patientTracker.getScreeningLogId()));
         patientTracker.setAccountId(site.getAccountId());
         patientTracker.setOperatingUnitId(site.getOperatingUnit().getId());
-        if (Boolean.TRUE.equals(enrolledPatient.getIsPregnant()) ) {
-        	if ((Objects.isNull(patientTracker.getIsPregnancyRisk()) || Boolean.FALSE.equals(patientTracker.getIsPregnancyRisk())) && 
-        			(enrolledPatient.getAge() < 18 || enrolledPatient.getAge() > 35)) {
-        		patientTracker.setIsPregnancyRisk(Constants.BOOLEAN_TRUE);
-        	}
-        } 
+        if (Boolean.TRUE.equals(enrolledPatient.getIsPregnant()) &&  (Objects.isNull(patientTracker.getIsPregnancyRisk()) || Boolean.FALSE.equals(patientTracker.getIsPregnancyRisk())) &&
+                (enrolledPatient.getAge() < 18 || enrolledPatient.getAge() > 35)) {
+            patientTracker.setIsPregnancyRisk(Constants.BOOLEAN_TRUE);
+        }
         
         if(enrolledPatient.getGender().equalsIgnoreCase(Constants.GENDER_MALE)){
         	patientTracker.setIsPregnancyRisk(null);

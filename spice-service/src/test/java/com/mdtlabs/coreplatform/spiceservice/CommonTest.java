@@ -54,7 +54,7 @@ class CommonTest {
         enrollmentRequestDTO.setIsRegularSmoker(isRegularSmoker);
         enrollmentRequestDTO.setBpLog(bplog);
         Set<ConstraintViolation<EnrollmentRequestDTO>> violations = validator.validate(enrollmentRequestDTO);
-        AssertionsForClassTypes.assertThat(violations.size()).isEqualTo(violationSize);
+        assertThat(violations).hasSize(violationSize);
     }
 
     private static Stream<Arguments> enrollmentData() {
@@ -85,7 +85,7 @@ class CommonTest {
         bpLog.setAvgDiastolic(avgDiastolic);
         bpLog.setBpLogDetails(bpLogDetails);
         Set<ConstraintViolation<BpLog>> violations = validator.validate(bpLog);
-        assertThat(violations.size()).isEqualTo(violationSize);
+        assertThat(violations).hasSize(violationSize);
 
     }
 

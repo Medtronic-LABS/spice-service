@@ -107,7 +107,6 @@ public class DataController {
     @GetMapping("/county/get/{id}")
     public County getCountyById(@PathVariable(value = Constants.ID) long id) {
         Logger.logInfo("Get a county by ID");
-        //return new SuccessResponse<>(SuccessCode.GET_COUNTY, dataService.getCountyById(id), HttpStatus.OK);
         return dataService.getCountyById(id);
     }
 
@@ -210,8 +209,6 @@ public class DataController {
     @GetMapping("/subcounty/{id}")
     public Subcounty getSubCountyById(@PathVariable(value = Constants.ID) long subCountyId) {
         Logger.logInfo("Getting a list of County based on Country");
-        //return new SuccessResponse<>(SuccessCode.GET_SUBCOUNTY, dataService.getSubCountyById(subCountyId),
-                //HttpStatus.OK);
         return dataService.getSubCountyById(subCountyId);
     }
 
@@ -335,7 +332,7 @@ public class DataController {
     @UserTenantValidation
     @DeleteMapping("/country/user-remove")
     public SuccessResponse<User> removeRegionAdmin(@RequestBody CommonRequestDTO requestDto) {
-        Boolean isDeleted = dataService.deleteRegionAdmin(requestDto);
+        boolean isDeleted = dataService.deleteRegionAdmin(requestDto);
         return (isDeleted)
                 ? new SuccessResponse<>(SuccessCode.REGION_ADMIN_DELETE, HttpStatus.OK)
                 : new SuccessResponse<>(SuccessCode.ADMIN_DELETE_ERROR, HttpStatus.OK);

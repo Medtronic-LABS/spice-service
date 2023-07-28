@@ -268,7 +268,7 @@ public class AccountController {
     @DeleteMapping("/user-remove")
     public SuccessResponse<User> deleteAccountAdmin(@RequestBody CommonRequestDTO commonRequestDto) {
         Logger.logInfo("In Account controller, removing an account admin");
-        Boolean isDeleted = accountService.deleteAccountAdmin(commonRequestDto);
+        boolean isDeleted = accountService.deleteAccountAdmin(commonRequestDto);
         return (isDeleted)
                 ? new SuccessResponse<>(SuccessCode.ACCOUNT_ADMIN_DELETE, HttpStatus.OK)
                 : new SuccessResponse<>(SuccessCode.ADMIN_DELETE_ERROR, HttpStatus.OK);

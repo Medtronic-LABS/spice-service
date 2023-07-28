@@ -183,7 +183,7 @@ public class PatientController {
         if (Objects.nonNull(patientRequestDto.getSearchQRValue())) {
             List<PatientTracker> patientTracker = patientTrackerService
                     .getPatientTrackerByQrCode(patientRequestDto.getSearchQRValue());
-                    return new SuccessResponse(SuccessCode.SEARCH_PATIENTS, mapper.map(patientTracker, new TypeToken<List<MyPatientListDTO>>() {
+                    return new SuccessResponse<>(SuccessCode.SEARCH_PATIENTS, mapper.map(patientTracker, new TypeToken<List<MyPatientListDTO>>() {
                     }.getType()), Long.valueOf(patientTracker.size()), HttpStatus.OK);
         }
         ResponseListDTO<MyPatientListDTO> response = patientService.patientAdvanceSearch(patientRequestDto);
@@ -208,7 +208,7 @@ public class PatientController {
         if (Objects.nonNull(patientRequestDto.getSearchQRValue())) {
             List<PatientTracker> patientTracker = patientTrackerService
                     .getPatientTrackerByQrCode(patientRequestDto.getSearchQRValue());
-            return new SuccessResponse(SuccessCode.SEARCH_PATIENTS, mapper.map(patientTracker, new TypeToken<List<MyPatientListDTO>>() {
+            return new SuccessResponse<>(SuccessCode.SEARCH_PATIENTS, mapper.map(patientTracker, new TypeToken<List<MyPatientListDTO>>() {
             }.getType()), Long.valueOf(patientTracker.size()), HttpStatus.OK);
         }
         return !Objects.isNull(response.getTotalCount())

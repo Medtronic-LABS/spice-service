@@ -209,7 +209,7 @@ class PatientTreatmentPlanServiceImplTest {
 		Map<String, String> frequencyTypeMap = new HashMap<>();
 		frequencyTypeMap.put(Constants.FREQUENCY_BG_CHECK, Constants.BG_CHECK_FREQUENCY);
 		treatmentPlanResponse = treatmentPlanService.updateNextFollowupDetails(treatmentPlan, frequencies,
-				patientTracker, frequencyMap, frequencyTypeMap, false, false);
+				patientTracker, frequencyMap, frequencyTypeMap, false);
 		List<Map<String, String>> mapListResponse = treatmentPlanService.createProvisionalTreatmentPlan(patientTracker,
 				cvdRiskLevel, tenantId, false, false, false);
 		TestDataProvider.cleanUp();
@@ -456,7 +456,7 @@ class PatientTreatmentPlanServiceImplTest {
 		}
 		Map<String, String> frequencyTypeMap = new HashMap<>();
 		frequencyTypeMap.put(Constants.FREQUENCY_HBA1C_CHECK, Constants.HBA1C_CHECK_FREQUENCY);
-		List<Map<String, String>> actualList = treatmentPlanService.constructTreatmentPlanResponse(frequencyList, frequencyTypeMap, false, false);
+		List<Map<String, String>> actualList = treatmentPlanService.constructTreatmentPlanResponse(frequencyList, frequencyTypeMap, false);
 		Assertions.assertEquals(responseList.get(0), actualList.get(0));
 
 	}

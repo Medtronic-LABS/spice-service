@@ -218,7 +218,7 @@ public class SiteController {
     @UserTenantValidation
     @DeleteMapping("/user-remove")
     public SuccessResponse<User> deleteAccountAdmin(@RequestBody CommonRequestDTO requestDto) {
-        Boolean isDeleted = siteService.deleteSiteAdmin(requestDto);
+        boolean isDeleted = siteService.deleteSiteAdmin(requestDto);
         return (isDeleted)
                 ? new SuccessResponse<>(SuccessCode.SITE_ADMIN_REMOVE, HttpStatus.OK)
                 : new SuccessResponse<>(SuccessCode.ADMIN_DELETE_ERROR, HttpStatus.OK);

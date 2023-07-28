@@ -241,7 +241,7 @@ public class TestDataProvider {
         bpLog.setAvgDiastolic(avgDiastolic);
         bpLog.setBpLogDetails(bpLogDetails);
         Set<ConstraintViolation<BpLog>> violations = validator.validate(bpLog);
-        assertThat(violations.size()).isEqualTo(violationSize);
+        assertThat(violations).hasSize(violationSize);
         return bpLog;
 
     }

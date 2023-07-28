@@ -8,19 +8,12 @@ import java.util.Objects;
 
 import com.mdtlabs.coreplatform.common.logger.Logger;
 import com.mdtlabs.coreplatform.spiceservice.common.RiskAlgorithm;
-
-import org.json.JSONObject;
-import org.modelmapper.ModelMapper;
-import org.modelmapper.convention.MatchingStrategies;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
-import com.fasterxml.jackson.databind.ObjectMapper;
-import com.fasterxml.jackson.databind.ObjectWriter;
 import com.mdtlabs.coreplatform.common.Constants;
 import com.mdtlabs.coreplatform.common.exception.BadRequestException;
 import com.mdtlabs.coreplatform.common.model.dto.spice.AssessmentDTO;
-import com.mdtlabs.coreplatform.common.model.entity.spice.BpLog;
 import com.mdtlabs.coreplatform.common.model.entity.spice.OfflineLog;
 import com.mdtlabs.coreplatform.common.model.entity.spice.PatientTracker;
 import com.mdtlabs.coreplatform.spiceservice.assessment.service.AssessmentService;
@@ -49,9 +42,6 @@ public class OfflineLogServiceImpl implements OfflineLogService {
     RiskAlgorithm riskAlgorithm;
     @Autowired
     PatientTrackerService patientTrackerService;
-
-    private ModelMapper modelMapper = new ModelMapper();
-
 
     @Override
     public OfflineLog createOfflineLog(OfflineLog offlineLog) {
@@ -96,7 +86,6 @@ public class OfflineLogServiceImpl implements OfflineLogService {
             }
         } catch (Exception exception) {
             message = String.valueOf(exception);
-            exception.printStackTrace();
             Logger.logError(message);
         }
         offlineLog.setStatus(status);

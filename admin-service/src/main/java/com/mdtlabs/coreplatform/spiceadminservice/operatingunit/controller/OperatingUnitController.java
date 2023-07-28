@@ -165,7 +165,7 @@ public class OperatingUnitController {
     @DeleteMapping("/user-remove")
     public SuccessResponse<User> deleteOperatingUnitAdmin(@RequestBody CommonRequestDTO commonRequestDTO) {
         Logger.logInfo("In Operating unit controller, removing Operating unit admin");
-        Boolean isDeleted = operatingUnitService.deleteOperatingUnitAdmin(commonRequestDTO);
+        boolean isDeleted = operatingUnitService.deleteOperatingUnitAdmin(commonRequestDTO);
         return (isDeleted)
                 ? new SuccessResponse<>(SuccessCode.OU_ADMIN_DELETE, HttpStatus.OK)
                 : new SuccessResponse<>(SuccessCode.ADMIN_DELETE_ERROR, HttpStatus.OK);

@@ -3,6 +3,7 @@ package com.mdtlabs.coreplatform.spiceservice;
 import java.util.List;
 import java.util.Map;
 
+import com.mdtlabs.coreplatform.common.exception.BadRequestException;
 import com.mdtlabs.coreplatform.common.model.dto.spice.QualipharmPrescriptionDTO;
 import feign.FeignException;
 import org.springframework.cloud.openfeign.FeignClient;
@@ -25,7 +26,7 @@ public interface QualipharmApiInterface {
                                                 @PathVariable("product_number") String productNumber) throws FeignException;
 
     @PostMapping("/auth/login")
-    public Map<String, Object> loginQualipharm(@RequestBody Map<String, String> userDetails) throws Exception;
+    public Map<String, Object> loginQualipharm(@RequestBody Map<String, String> userDetails) throws BadRequestException;
 
     @PostMapping("/prescriptions")
     public Map<String, String> createPrescription(@RequestHeader("Authorization") String authToken,

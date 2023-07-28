@@ -156,7 +156,7 @@ public class PatientLabTestController {
     @TenantValidation
     public SuccessResponse<List<Map>> getPatientLabTest(@RequestBody RequestDTO requestData) {
         Logger.logDebug("In PatientLabTestController, search patient lab test");
-        return new SuccessResponse(SuccessCode.GOT_PATIENT_LABTEST_RESULTS,
+        return new SuccessResponse<>(SuccessCode.GOT_PATIENT_LABTEST_RESULTS,
                 patientLabTestService.getLabTest(requestData), HttpStatus.OK);
     }
 

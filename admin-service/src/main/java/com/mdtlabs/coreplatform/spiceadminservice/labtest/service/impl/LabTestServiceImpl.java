@@ -123,7 +123,7 @@ public class LabTestServiceImpl implements LabTestService {
         return labTests
                 .stream().map(labTest -> Map.of(FieldConstants.ID, labTest.getId(), FieldConstants.NAME,
                         labTest.getName(), FieldConstants.COUNTRY, labTest.getCountryId()))
-                .collect(Collectors.toList());
+                .map(Map.class::cast).toList();
     }
 
     /**

@@ -49,7 +49,7 @@ public class PatientPsychologyController {
 	@TenantValidation
 	public SuccessResponse<List<PatientPsychology>> addPatientPsychology(
 			@RequestBody PatientPsychologyRequestDTO patientPsychologyRequestDTO) {
-		return new SuccessResponse(SuccessCode.PATIENT_PSYCHOLOGY_SAVE,
+		return new SuccessResponse<>(SuccessCode.PATIENT_PSYCHOLOGY_SAVE,
 				patientPsychologyService.addPatientPsychology(patientPsychologyRequestDTO),
 				HttpStatus.CREATED);
 	}
@@ -65,7 +65,7 @@ public class PatientPsychologyController {
 	@PostMapping("/list")
 	@TenantValidation
     public SuccessResponse<List<PatientPsychologyResponseDTO>> getPatientPsychologyList(@RequestBody PatientPsychologyRequestDTO request) {
-        return new SuccessResponse(
+        return new SuccessResponse<>(
                 SuccessCode.PATIENT_PSYCHOLOGY_LIST,
                 patientPsychologyService.getPatientPsychologyList(request),
                 HttpStatus.OK

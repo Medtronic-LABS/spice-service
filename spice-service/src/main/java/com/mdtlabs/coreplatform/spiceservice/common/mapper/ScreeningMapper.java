@@ -1,7 +1,5 @@
 package com.mdtlabs.coreplatform.spiceservice.common.mapper;
 
-import java.util.Objects;
-
 import org.springframework.stereotype.Component;
 
 import com.mdtlabs.coreplatform.common.Constants;

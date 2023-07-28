@@ -1,5 +1,6 @@
 package com.mdtlabs.coreplatform.spiceadminservice;
 
+import com.mdtlabs.coreplatform.common.exception.BadRequestException;
 import feign.FeignException;
 import org.springframework.cloud.openfeign.FeignClient;
 import org.springframework.web.bind.annotation.PostMapping;
@@ -21,6 +22,6 @@ public interface QualipharmApiInterface {
                                              @RequestBody Map<String, String> product) throws FeignException;
 
     @PostMapping("/auth/login")
-    public Map<String, Object> loginQualipharm(@RequestBody Map<String, String> userDetails) throws Exception;
+    public Map<String, Object> loginQualipharm(@RequestBody Map<String, String> userDetails) throws BadRequestException;
 
 }
