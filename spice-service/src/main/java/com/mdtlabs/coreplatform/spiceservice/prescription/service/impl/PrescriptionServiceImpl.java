@@ -260,7 +260,7 @@ public class PrescriptionServiceImpl implements PrescriptionService {
             Date prescribedSince = DateUtil.subtractDates(prescription.getEndDate(),
                 (prescription.getPrescribedDays() - Constants.ONE));
             int prescriptionRemainingDays = Constants.ZERO;
-            if (DateUtil.isSameDate(new Date(), prescription.getEndDate(), Calendar.DATE)) {
+            if (DateUtil.isSameDate(new Date(), prescription.getEndDate())) {
                 prescriptionRemainingDays = Constants.ONE;
             } else if (prescription.getEndDate().after(new Date())) {
                 prescriptionRemainingDays = DateUtil.getCalendarDiff(new Date(), prescription.getEndDate())

@@ -902,7 +902,7 @@ public class PrescriptionServiceImplTest {
         when(mapper.getConfiguration()).thenReturn(new InheritingConfiguration());
         dateUtil.when(() -> DateUtil.subtractDates(prescription.getEndDate(),
                 prescription.getPrescribedDays() - 1)).thenReturn(new Date());
-        dateUtil.when(() -> DateUtil.isSameDate(new Date(), prescription.getEndDate(),  Calendar.DATE)).thenReturn(false);
+        dateUtil.when(() -> DateUtil.isSameDate(new Date(), prescription.getEndDate())).thenReturn(false);
         doNothing().when(mapper).map(prescription, prescriptionDTO);
         //then
         actualPrescriptions = prescriptionService.getPrescriptions(requestDTO);
