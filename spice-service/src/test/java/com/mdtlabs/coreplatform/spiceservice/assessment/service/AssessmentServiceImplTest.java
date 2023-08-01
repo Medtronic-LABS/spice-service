@@ -7,12 +7,6 @@ import java.util.List;
 import java.util.Map;
 import java.util.stream.Collectors;
 
-import static org.junit.jupiter.api.Assertions.assertThrows;
-import static org.mockito.ArgumentMatchers.any;
-import static org.mockito.Mockito.doNothing;
-import static org.mockito.Mockito.mockStatic;
-import static org.mockito.Mockito.when;
-
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
@@ -30,6 +24,15 @@ import org.modelmapper.TypeToken;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 
+import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.anyBoolean;
+import static org.mockito.ArgumentMatchers.anyList;
+import static org.mockito.ArgumentMatchers.anyLong;
+import static org.mockito.Mockito.doNothing;
+import static org.mockito.Mockito.mockStatic;
+import static org.mockito.Mockito.when;
+
 import com.mdtlabs.coreplatform.common.Constants;
 import com.mdtlabs.coreplatform.common.UnitConstants;
 import com.mdtlabs.coreplatform.common.exception.BadRequestException;
@@ -40,6 +43,8 @@ import com.mdtlabs.coreplatform.common.model.dto.SmsDTO;
 import com.mdtlabs.coreplatform.common.model.dto.spice.AssessmentDTO;
 import com.mdtlabs.coreplatform.common.model.dto.spice.AssessmentResponseDTO;
 import com.mdtlabs.coreplatform.common.model.dto.spice.ComplianceDTO;
+import com.mdtlabs.coreplatform.common.model.dto.spice.PregnancyAncDTO;
+import com.mdtlabs.coreplatform.common.model.dto.spice.PregnancySymptomsDTO;
 import com.mdtlabs.coreplatform.common.model.dto.spice.RiskAlgorithmDTO;
 import com.mdtlabs.coreplatform.common.model.dto.spice.SymptomDTO;
 import com.mdtlabs.coreplatform.common.model.dto.spice.UserResponseDTO;
@@ -47,13 +52,16 @@ import com.mdtlabs.coreplatform.common.model.entity.Site;
 import com.mdtlabs.coreplatform.common.model.entity.spice.BpLog;
 import com.mdtlabs.coreplatform.common.model.entity.spice.GlucoseLog;
 import com.mdtlabs.coreplatform.common.model.entity.spice.MentalHealth;
+import com.mdtlabs.coreplatform.common.model.entity.spice.MentalHealthDetails;
 import com.mdtlabs.coreplatform.common.model.entity.spice.Message;
 import com.mdtlabs.coreplatform.common.model.entity.spice.PatientAssessment;
 import com.mdtlabs.coreplatform.common.model.entity.spice.PatientMedicalCompliance;
+import com.mdtlabs.coreplatform.common.model.entity.spice.PatientPregnancyDetails;
 import com.mdtlabs.coreplatform.common.model.entity.spice.PatientSymptom;
 import com.mdtlabs.coreplatform.common.model.entity.spice.PatientTracker;
 import com.mdtlabs.coreplatform.common.model.entity.spice.PatientTreatmentPlan;
 import com.mdtlabs.coreplatform.common.model.entity.spice.RedRiskNotification;
+import com.mdtlabs.coreplatform.common.util.CommonUtil;
 import com.mdtlabs.coreplatform.common.util.spice.SpiceUtil;
 import com.mdtlabs.coreplatform.spiceservice.AdminApiInterface;
 import com.mdtlabs.coreplatform.spiceservice.NotificationApiInterface;
@@ -67,10 +75,12 @@ import com.mdtlabs.coreplatform.spiceservice.customizedmodules.service.Customize
 import com.mdtlabs.coreplatform.spiceservice.glucoselog.service.GlucoseLogService;
 import com.mdtlabs.coreplatform.spiceservice.mentalhealth.service.MentalHealthService;
 import com.mdtlabs.coreplatform.spiceservice.metadata.service.MessageService;
+import com.mdtlabs.coreplatform.spiceservice.patient.repository.PatientPregnancyDetailsRepository;
 import com.mdtlabs.coreplatform.spiceservice.patientmedicalcompliance.service.PatientMedicalComplianceService;
 import com.mdtlabs.coreplatform.spiceservice.patientsymptom.service.PatientSymptomService;
 import com.mdtlabs.coreplatform.spiceservice.patienttracker.service.PatientTrackerService;
 import com.mdtlabs.coreplatform.spiceservice.patienttreatmentplan.service.PatientTreatmentPlanService;
+import com.mdtlabs.coreplatform.spiceservice.util.TestConstants;
 import com.mdtlabs.coreplatform.spiceservice.util.TestDataProvider;
 
 /**
@@ -119,6 +129,9 @@ class AssessmentServiceImplTest {
     private CustomizedModulesService customizedModulesService;
     @Mock
     private MessageService messageService;
+    @Mock
+    private PatientPregnancyDetailsRepository pregnancyDetailsRepository;
+
     private AssessmentDTO assessmentDTO = TestDataProvider.getAssessmentDto();
     private PatientTracker patientTracker = TestDataProvider.getPatientTracker();
 
@@ -676,13 +689,13 @@ class AssessmentServiceImplTest {
         Assertions.assertEquals(responseDTO.getPatientDetails().getPatientStatus(),
                 actualResponse.getPatientDetails().getPatientStatus());
         Assertions.assertEquals(responseDTO.getConfirmDiagnosis(), actualResponse.getConfirmDiagnosis());
-//        Assertions.assertEquals(responseDTO.getRiskLevel(), actualResponse.getRiskLevel());
         Assertions.assertEquals(responseDTO.getRiskMessage(), actualResponse.getRiskMessage());
     }
 
     @Test
     void createAssessmentWithMentalHealth() {
         //given
+        TestDataProvider.init();
         BpLog bpLog = TestDataProvider.getBpLog();
         PatientTreatmentPlan treatmentPlan = TestDataProvider.getPatientTreatmentPlan();
         patientTracker = TestDataProvider.getPatientTracker();
@@ -711,7 +724,6 @@ class AssessmentServiceImplTest {
         patientTracker.setOperatingUnitId(1l);
         assessmentDTO.setOperatingUnitId(1l);
         Site site = TestDataProvider.getSite();
-        TestDataProvider.init();
         MockedStatic<SpiceUtil> spiceUtil = mockStatic(SpiceUtil.class);
         ResponseEntity<Site> siteResponse = new ResponseEntity<>(site, HttpStatus.OK);
         PatientAssessment patientAssessment = TestDataProvider.getPatientAssessment();
@@ -747,6 +759,7 @@ class AssessmentServiceImplTest {
     @Test
     void createAssessmentWithPhq4MentalHealth() {
         //given
+        TestDataProvider.init();
         BpLog bpLog = TestDataProvider.getBpLog();
         PatientTreatmentPlan treatmentPlan = TestDataProvider.getPatientTreatmentPlan();
         patientTracker = TestDataProvider.getPatientTracker();
@@ -765,7 +778,6 @@ class AssessmentServiceImplTest {
         assessmentDTO.setPhq4(phq4);
         assessmentDTO.setOperatingUnitId(1l);
         Site site = TestDataProvider.getSite();
-        TestDataProvider.init();
         MockedStatic<SpiceUtil> spiceUtil = mockStatic(SpiceUtil.class);
         ResponseEntity<Site> siteResponse = new ResponseEntity<>(site, HttpStatus.OK);
         PatientAssessment patientAssessment = TestDataProvider.getPatientAssessment();
@@ -797,6 +809,7 @@ class AssessmentServiceImplTest {
     @Test
     void createAssessmentWithPhq9MentalHealth() {
         //given
+        TestDataProvider.init();
         BpLog bpLog = TestDataProvider.getBpLog();
         PatientTreatmentPlan treatmentPlan = TestDataProvider.getPatientTreatmentPlan();
         patientTracker = TestDataProvider.getPatientTracker();
@@ -815,7 +828,6 @@ class AssessmentServiceImplTest {
         patientTracker.setOperatingUnitId(1l);
         assessmentDTO.setOperatingUnitId(1l);
         Site site = TestDataProvider.getSite();
-        TestDataProvider.init();
         MockedStatic<SpiceUtil> spiceUtil = mockStatic(SpiceUtil.class);
         ResponseEntity<Site> siteResponse = new ResponseEntity<>(site, HttpStatus.OK);
         PatientAssessment patientAssessment = TestDataProvider.getPatientAssessment();
@@ -847,6 +859,7 @@ class AssessmentServiceImplTest {
     @Test
     void createAssessmentWithGad7MentalHealth() {
         //given
+        TestDataProvider.init();
         BpLog bpLog = TestDataProvider.getBpLog();
         PatientTreatmentPlan treatmentPlan = TestDataProvider.getPatientTreatmentPlan();
         patientTracker = TestDataProvider.getPatientTracker();
@@ -865,7 +878,6 @@ class AssessmentServiceImplTest {
         assessmentDTO.setOperatingUnitId(1l);
         assessmentDTO.setGad7(gad7);
         Site site = TestDataProvider.getSite();
-        TestDataProvider.init();
         MockedStatic<SpiceUtil> spiceUtil = mockStatic(SpiceUtil.class);
         ResponseEntity<Site> siteResponse = new ResponseEntity<>(site, HttpStatus.OK);
         PatientAssessment patientAssessment = TestDataProvider.getPatientAssessment();
@@ -897,6 +909,7 @@ class AssessmentServiceImplTest {
     @Test
     void createAssessmentWithoutMentalHealth() {
         //given
+        TestDataProvider.init();
         BpLog bpLog = TestDataProvider.getBpLog();
         PatientTreatmentPlan treatmentPlan = TestDataProvider.getPatientTreatmentPlan();
         patientTracker = TestDataProvider.getPatientTracker();
@@ -911,7 +924,6 @@ class AssessmentServiceImplTest {
         assessmentDTO.setGad7(null);
         assessmentDTO.setOperatingUnitId(patientTracker.getOperatingUnitId());
         Site site = TestDataProvider.getSite();
-        TestDataProvider.init();
         MockedStatic<SpiceUtil> spiceUtil = mockStatic(SpiceUtil.class);
         ResponseEntity<Site> siteResponse = new ResponseEntity<>(site, HttpStatus.OK);
         PatientAssessment patientAssessment = TestDataProvider.getPatientAssessment();
@@ -939,6 +951,7 @@ class AssessmentServiceImplTest {
         Assertions.assertEquals(null, response.getPhq9());
         Assertions.assertEquals(null, response.getGad7());
     }
+
     @Test
     void createAssessmentWithPartialEmptyMentalHealth() {
         //given
@@ -984,5 +997,401 @@ class AssessmentServiceImplTest {
         Assertions.assertEquals(null, response.getPhq4());
         Assertions.assertEquals(null, response.getPhq9());
         Assertions.assertEquals(null, response.getGad7());
+    }
+
+    @Test
+    void createOfflineAssessment() {
+        // given
+        TestDataProvider.init();
+        patientTracker.setOperatingUnitId(1l);
+        patientTracker.setPatientStatus(null);
+        patientTracker.setConfirmDiagnosis(List.of(Constants.DIABETES));
+        BpLog bpLog = TestDataProvider.getBpLog();
+        bpLog.setAssessmentCategory(TestConstants.CATEGORY);
+        bpLog.setAssessmentType(TestConstants.TYPE);
+        bpLog.setUnitMeasurement(null);
+        PatientAssessment patientAssessment = TestDataProvider.getPatientAssessment();
+        PatientTreatmentPlan patientTreatmentPlan = TestDataProvider.getPatientTreatmentPlan();
+        assessmentDTO.setOperatingUnitId(1l);
+        assessmentDTO.setUnitMeasurement(null);
+        assessmentDTO.setBpLog(bpLog);
+        assessmentDTO.setGlucoseLog(null);
+        assessmentDTO.setCompliances(null);
+        assessmentDTO.setSymptoms(null);
+        assessmentDTO.setPregnancyAnc(null);
+        assessmentDTO.setCustomizedWorkflows(null);
+
+        // when
+        TestDataProvider.getStaticMock();
+        when(patientTrackerService.getPatientTrackerById(anyLong())).thenReturn(patientTracker);
+        when(patientTrackerService.addOrUpdatePatientTracker(any(PatientTracker.class))).thenReturn(patientTracker);
+        when(riskAlgorithm.getRiskLevelInAssessmentDbm(any())).thenReturn(Constants.MODERATE);
+        when(bpLogService.addBpLog(any(BpLog.class), anyBoolean(), anyBoolean())).thenReturn(bpLog);
+        when(mentalHealthService.findByPatientTrackIdAndIsDeletedAndIsLatest(anyLong(), anyBoolean(), anyBoolean()))
+                .thenReturn(null);
+        when(assessmentRepository.save(any(PatientAssessment.class))).thenReturn(patientAssessment);
+        when(treatmentPlanService.getPatientTreatmentPlan(anyLong())).thenReturn(patientTreatmentPlan);
+
+        // then
+        AssessmentResponseDTO assessmentResponseDTO = assessmentService.createOfflineAssessment(assessmentDTO);
+        TestDataProvider.cleanUp();
+        Assertions.assertNotNull(assessmentResponseDTO);
+        Assertions.assertEquals(patientTracker.getConfirmDiagnosis(), assessmentResponseDTO.getConfirmDiagnosis());
+    }
+
+    @Test
+    void createOfflineAssessmentWithAssessmentNull() {
+        // given
+        TestDataProvider.init();
+
+        // when
+        TestDataProvider.getStaticMock();
+
+        // then
+        Assertions.assertThrows(BadRequestException.class,
+                () -> assessmentService.createOfflineAssessment(null));
+        TestDataProvider.cleanUp();
+    }
+
+    @Test
+    void createOfflineAssessmentWithPatientStatusEnrolled() {
+        // given
+        TestDataProvider.init();
+        patientTracker.setOperatingUnitId(1l);
+        patientTracker.setPatientStatus(Constants.ENROLLED);
+        patientTracker.setInitialReview(true);
+        patientTracker.setRedRiskPatient(false);
+        BpLog bpLog = TestDataProvider.getBpLog();
+        bpLog.setAssessmentCategory(TestConstants.CATEGORY);
+        bpLog.setAssessmentType(TestConstants.TYPE);
+        bpLog.setUnitMeasurement(null);
+        PatientAssessment patientAssessment = TestDataProvider.getPatientAssessment();
+        PatientTreatmentPlan patientTreatmentPlan = TestDataProvider.getPatientTreatmentPlan();
+        assessmentDTO.setOperatingUnitId(1l);
+        assessmentDTO.setUnitMeasurement(null);
+        assessmentDTO.setBpLog(bpLog);
+        assessmentDTO.setGlucoseLog(null);
+        assessmentDTO.setCompliances(null);
+        assessmentDTO.setSymptoms(null);
+        assessmentDTO.setPregnancyAnc(null);
+        assessmentDTO.setCustomizedWorkflows(null);
+
+        // when
+        TestDataProvider.getStaticMock();
+        when(patientTrackerService.getPatientTrackerById(anyLong())).thenReturn(patientTracker);
+        when(riskAlgorithm.getRiskLevelInAssessmentDbm(any())).thenReturn(Constants.MODERATE);
+        when(bpLogService.addBpLog(any(BpLog.class), anyBoolean(), anyBoolean())).thenReturn(bpLog);
+        when(mentalHealthService.findByPatientTrackIdAndIsDeletedAndIsLatest(anyLong(), anyBoolean(), anyBoolean()))
+                .thenReturn(null);
+        when(assessmentRepository.save(any(PatientAssessment.class))).thenReturn(patientAssessment);
+        when(treatmentPlanService.getPatientTreatmentPlan(anyLong())).thenReturn(patientTreatmentPlan);
+
+        // then
+        AssessmentResponseDTO assessmentResponseDTO = assessmentService.createOfflineAssessment(assessmentDTO);
+        TestDataProvider.cleanUp();
+        Assertions.assertNotNull(assessmentResponseDTO);
+        Assertions.assertEquals(patientTracker.getConfirmDiagnosis(), assessmentResponseDTO.getConfirmDiagnosis());
+    }
+
+    @Test
+    void createOfflineAssessmentWithBpLogMeasurement() {
+        // given
+        TestDataProvider.init();
+        patientTracker.setOperatingUnitId(1l);
+        patientTracker.setPatientStatus(null);
+        patientTracker.setConfirmDiagnosis(List.of(Constants.DIABETES));
+        BpLog bpLog = TestDataProvider.getBpLog();
+        bpLog.setAssessmentCategory(TestConstants.CATEGORY);
+        bpLog.setAssessmentType(TestConstants.TYPE);
+        bpLog.setUnitMeasurement(UnitConstants.IMPERIAL);
+        PatientAssessment patientAssessment = TestDataProvider.getPatientAssessment();
+        PatientTreatmentPlan patientTreatmentPlan = TestDataProvider.getPatientTreatmentPlan();
+        Map<String, String> assessmentLocation = new HashMap<String, String>();
+        assessmentLocation.put(Constants.ASSESSMENT_TYPE, TestConstants.TYPE);
+        assessmentLocation.put(Constants.ASSESSMENT_CATEGORY, TestConstants.CATEGORY);
+        assessmentDTO.setOperatingUnitId(1l);
+        assessmentDTO.setUnitMeasurement(null);
+        assessmentDTO.setBpLog(bpLog);
+        assessmentDTO.setGlucoseLog(null);
+        assessmentDTO.setCompliances(null);
+        assessmentDTO.setSymptoms(null);
+        assessmentDTO.setPregnancyAnc(null);
+        assessmentDTO.setCustomizedWorkflows(null);
+        assessmentDTO.setAssessmentLocation(assessmentLocation);
+
+        // when
+        TestDataProvider.getStaticMock();
+        when(patientTrackerService.getPatientTrackerById(anyLong())).thenReturn(patientTracker);
+        when(patientTrackerService.addOrUpdatePatientTracker(any(PatientTracker.class))).thenReturn(patientTracker);
+        when(riskAlgorithm.getRiskLevelInAssessmentDbm(any())).thenReturn(Constants.MODERATE);
+        when(bpLogService.addBpLog(any(BpLog.class), anyBoolean(), anyBoolean())).thenReturn(bpLog);
+        when(mentalHealthService.findByPatientTrackIdAndIsDeletedAndIsLatest(anyLong(), anyBoolean(), anyBoolean()))
+                .thenReturn(null);
+        when(assessmentRepository.save(any(PatientAssessment.class))).thenReturn(patientAssessment);
+        when(treatmentPlanService.getPatientTreatmentPlan(anyLong())).thenReturn(patientTreatmentPlan);
+
+        // then
+        AssessmentResponseDTO assessmentResponseDTO = assessmentService.createOfflineAssessment(assessmentDTO);
+        TestDataProvider.cleanUp();
+        Assertions.assertNotNull(assessmentResponseDTO);
+        Assertions.assertEquals(patientTracker.getConfirmDiagnosis(), assessmentResponseDTO.getConfirmDiagnosis());
+    }
+
+    @Test
+    void createOfflineAssessmentWithPregnancySymptoms() {
+        // given
+        TestDataProvider.init();
+        patientTracker.setOperatingUnitId(1l);
+        patientTracker.setPatientStatus(null);
+        patientTracker.setConfirmDiagnosis(List.of(Constants.DIABETES));
+        BpLog bpLog = TestDataProvider.getBpLog();
+        bpLog.setAssessmentCategory(TestConstants.CATEGORY);
+        bpLog.setAssessmentType(TestConstants.TYPE);
+        bpLog.setUnitMeasurement(null);
+        PregnancyAncDTO pregnancyAncDTO = TestDataProvider.getPregnancyAncDTO();
+        PatientSymptom patientSymptom = TestDataProvider.getPatientSymptom();
+        List<PatientSymptom> patientSymptoms = List.of(patientSymptom);
+        PregnancySymptomsDTO pregnancySymptomsDTO = TestDataProvider.getPregnancySymptomsDTO();
+        pregnancySymptomsDTO.setName(Constants.OTHER);
+        List<PregnancySymptomsDTO> pregnancySymptomsDTOs = List.of(pregnancySymptomsDTO);
+        PatientPregnancyDetails pregnancyDetails = TestDataProvider.getPatientPregnancyDetails();
+        PatientAssessment patientAssessment = TestDataProvider.getPatientAssessment();
+        PatientTreatmentPlan patientTreatmentPlan = TestDataProvider.getPatientTreatmentPlan();
+        pregnancyAncDTO.setPregnancySymptoms(pregnancySymptomsDTOs);
+        assessmentDTO.setOperatingUnitId(1l);
+        assessmentDTO.setUnitMeasurement(null);
+        assessmentDTO.setBpLog(bpLog);
+        assessmentDTO.setGlucoseLog(null);
+        assessmentDTO.setCompliances(null);
+        assessmentDTO.setSymptoms(null);
+        assessmentDTO.setPregnancyAnc(pregnancyAncDTO);
+        assessmentDTO.setCustomizedWorkflows(null);
+
+        // when
+        TestDataProvider.getStaticMock();
+        when(patientTrackerService.getPatientTrackerById(anyLong())).thenReturn(patientTracker);
+        when(patientTrackerService.addOrUpdatePatientTracker(any(PatientTracker.class))).thenReturn(patientTracker);
+        when(riskAlgorithm.getRiskLevelInAssessmentDbm(any())).thenReturn(Constants.MODERATE);
+        when(bpLogService.addBpLog(any(BpLog.class), anyBoolean(), anyBoolean())).thenReturn(bpLog);
+        when(patientSymptomService.addPatientSymptoms(anyList())).thenReturn(patientSymptoms);
+        when(pregnancyDetailsRepository.findByPatientTrackIdAndIsLatestAndIsDeleted(anyLong(), anyBoolean(),
+                anyBoolean())).thenReturn(pregnancyDetails);
+        when(pregnancyDetailsRepository.save(any(PatientPregnancyDetails.class))).thenReturn(pregnancyDetails);
+        when(mentalHealthService.findByPatientTrackIdAndIsDeletedAndIsLatest(anyLong(), anyBoolean(), anyBoolean()))
+                .thenReturn(null);
+        when(assessmentRepository.save(any(PatientAssessment.class))).thenReturn(patientAssessment);
+        when(treatmentPlanService.getPatientTreatmentPlan(anyLong())).thenReturn(patientTreatmentPlan);
+
+        // then
+        AssessmentResponseDTO assessmentResponseDTO = assessmentService.createOfflineAssessment(assessmentDTO);
+        TestDataProvider.cleanUp();
+        Assertions.assertNotNull(assessmentResponseDTO);
+        Assertions.assertEquals(patientTracker.getConfirmDiagnosis(), assessmentResponseDTO.getConfirmDiagnosis());
+    }
+
+    @Test
+    void createOfflineAssessmentWithPhq4() {
+        // given
+        TestDataProvider.init();
+        patientTracker.setOperatingUnitId(1l);
+        patientTracker.setPatientStatus(null);
+        patientTracker.setConfirmDiagnosis(List.of(Constants.DIABETES));
+        BpLog bpLog = TestDataProvider.getBpLog();
+        bpLog.setAssessmentCategory(TestConstants.CATEGORY);
+        bpLog.setAssessmentType(TestConstants.TYPE);
+        bpLog.setUnitMeasurement(null);
+        MentalHealth mentalHealth = TestDataProvider.getMentalHealth();
+        MentalHealthDetails mentalHealthDetails = new MentalHealthDetails();
+        mentalHealthDetails.setAnswerId(1l);
+        mentalHealth.setPhq4MentalHealth(List.of(mentalHealthDetails));
+        mentalHealth.setAssessmentDate(new Date("11/07/2022"));
+        mentalHealth.setPhq4Score(22);
+        PatientAssessment patientAssessment = TestDataProvider.getPatientAssessment();
+        PatientTreatmentPlan patientTreatmentPlan = TestDataProvider.getPatientTreatmentPlan();
+        assessmentDTO.setOperatingUnitId(1l);
+        assessmentDTO.setUnitMeasurement(null);
+        assessmentDTO.setLastLoggedDate(new Date("11/07/2021"));
+        assessmentDTO.setBpLog(bpLog);
+        assessmentDTO.setGlucoseLog(null);
+        assessmentDTO.setCompliances(null);
+        assessmentDTO.setSymptoms(null);
+        assessmentDTO.setPregnancyAnc(null);
+        assessmentDTO.setCustomizedWorkflows(null);
+        assessmentDTO.setPhq4(mentalHealth);
+
+        // when
+        TestDataProvider.getStaticMock();
+        when(patientTrackerService.getPatientTrackerById(anyLong())).thenReturn(patientTracker);
+        when(patientTrackerService.addOrUpdatePatientTracker(any(PatientTracker.class))).thenReturn(patientTracker);
+        when(riskAlgorithm.getRiskLevelInAssessmentDbm(any())).thenReturn(Constants.MODERATE);
+        when(bpLogService.addBpLog(any(BpLog.class), anyBoolean(), anyBoolean())).thenReturn(bpLog);
+        when(mentalHealthService.findByPatientTrackIdAndIsDeletedAndIsLatest(anyLong(), anyBoolean(), anyBoolean()))
+                .thenReturn(mentalHealth);
+        doNothing().when(mentalHealthService).setPhq4Score(any(MentalHealth.class));
+        when(mentalHealthService.createMentalHealth(any(MentalHealth.class), any(PatientTracker.class), anyBoolean()))
+                .thenReturn(mentalHealth);
+        when(assessmentRepository.save(any(PatientAssessment.class))).thenReturn(patientAssessment);
+        when(treatmentPlanService.getPatientTreatmentPlan(anyLong())).thenReturn(patientTreatmentPlan);
+
+        // then
+        AssessmentResponseDTO assessmentResponseDTO = assessmentService.createOfflineAssessment(assessmentDTO);
+        TestDataProvider.cleanUp();
+        Assertions.assertNotNull(assessmentResponseDTO);
+        Assertions.assertEquals(mentalHealth.getPhq4Score(), assessmentResponseDTO.getPhq4().getPhq4Score());
+        Assertions.assertEquals(patientTracker.getConfirmDiagnosis(), assessmentResponseDTO.getConfirmDiagnosis());
+    }
+
+    @Test
+    void createOfflineAssessmentWithPhq9() {
+        // given
+        TestDataProvider.init();
+        patientTracker.setOperatingUnitId(1l);
+        patientTracker.setPatientStatus(null);
+        patientTracker.setConfirmDiagnosis(List.of(Constants.DIABETES));
+        BpLog bpLog = TestDataProvider.getBpLog();
+        bpLog.setAssessmentCategory(TestConstants.CATEGORY);
+        bpLog.setAssessmentType(TestConstants.TYPE);
+        bpLog.setUnitMeasurement(null);
+        MentalHealth mentalHealth = TestDataProvider.getMentalHealth();
+        MentalHealthDetails mentalHealthDetails = new MentalHealthDetails();
+        mentalHealthDetails.setAnswerId(1l);
+        mentalHealth.setPhq9MentalHealth(List.of(mentalHealthDetails));
+        mentalHealth.setAssessmentDate(new Date("11/07/2022"));
+        mentalHealth.setPhq9Score(22);
+        PatientAssessment patientAssessment = TestDataProvider.getPatientAssessment();
+        PatientTreatmentPlan patientTreatmentPlan = TestDataProvider.getPatientTreatmentPlan();
+        assessmentDTO.setOperatingUnitId(1l);
+        assessmentDTO.setUnitMeasurement(null);
+        assessmentDTO.setLastLoggedDate(new Date("11/07/2021"));
+        assessmentDTO.setBpLog(bpLog);
+        assessmentDTO.setGlucoseLog(null);
+        assessmentDTO.setCompliances(null);
+        assessmentDTO.setSymptoms(null);
+        assessmentDTO.setPregnancyAnc(null);
+        assessmentDTO.setCustomizedWorkflows(null);
+        assessmentDTO.setPhq9(mentalHealth);
+
+        // when
+        TestDataProvider.getStaticMock();
+        when(patientTrackerService.getPatientTrackerById(anyLong())).thenReturn(patientTracker);
+        when(patientTrackerService.addOrUpdatePatientTracker(any(PatientTracker.class))).thenReturn(patientTracker);
+        when(riskAlgorithm.getRiskLevelInAssessmentDbm(any())).thenReturn(Constants.MODERATE);
+        when(bpLogService.addBpLog(any(BpLog.class), anyBoolean(), anyBoolean())).thenReturn(bpLog);
+        when(mentalHealthService.findByPatientTrackIdAndIsDeletedAndIsLatest(anyLong(), anyBoolean(), anyBoolean()))
+                .thenReturn(mentalHealth);
+        doNothing().when(mentalHealthService).setPhq4Score(any(MentalHealth.class));
+        when(mentalHealthService.createMentalHealth(any(MentalHealth.class), any(PatientTracker.class), anyBoolean()))
+                .thenReturn(mentalHealth);
+        when(assessmentRepository.save(any(PatientAssessment.class))).thenReturn(patientAssessment);
+        when(treatmentPlanService.getPatientTreatmentPlan(anyLong())).thenReturn(patientTreatmentPlan);
+
+        // then
+        AssessmentResponseDTO assessmentResponseDTO = assessmentService.createOfflineAssessment(assessmentDTO);
+        TestDataProvider.cleanUp();
+        Assertions.assertNotNull(assessmentResponseDTO);
+        Assertions.assertEquals(mentalHealth.getPhq9Score(), assessmentResponseDTO.getPhq9().getPhq9Score());
+        Assertions.assertEquals(patientTracker.getConfirmDiagnosis(), assessmentResponseDTO.getConfirmDiagnosis());
+    }
+
+    @Test
+    void createOfflineAssessmentWithGad7() {
+        // given
+        TestDataProvider.init();
+        patientTracker.setOperatingUnitId(1l);
+        patientTracker.setPatientStatus(null);
+        patientTracker.setConfirmDiagnosis(List.of(Constants.DIABETES));
+        BpLog bpLog = TestDataProvider.getBpLog();
+        bpLog.setAssessmentCategory(TestConstants.CATEGORY);
+        bpLog.setAssessmentType(TestConstants.TYPE);
+        bpLog.setUnitMeasurement(null);
+        MentalHealth mentalHealth = TestDataProvider.getMentalHealth();
+        MentalHealthDetails mentalHealthDetails = new MentalHealthDetails();
+        mentalHealthDetails.setAnswerId(1l);
+        mentalHealth.setGad7MentalHealth(List.of(mentalHealthDetails));
+        mentalHealth.setAssessmentDate(new Date("11/07/2022"));
+        mentalHealth.setGad7Score(22);
+        PatientAssessment patientAssessment = TestDataProvider.getPatientAssessment();
+        PatientTreatmentPlan patientTreatmentPlan = TestDataProvider.getPatientTreatmentPlan();
+        assessmentDTO.setOperatingUnitId(1l);
+        assessmentDTO.setUnitMeasurement(null);
+        assessmentDTO.setLastLoggedDate(new Date("11/07/2021"));
+        assessmentDTO.setBpLog(bpLog);
+        assessmentDTO.setGlucoseLog(null);
+        assessmentDTO.setCompliances(null);
+        assessmentDTO.setSymptoms(null);
+        assessmentDTO.setPregnancyAnc(null);
+        assessmentDTO.setCustomizedWorkflows(null);
+        assessmentDTO.setGad7(mentalHealth);
+
+        // when
+        TestDataProvider.getStaticMock();
+        when(patientTrackerService.getPatientTrackerById(anyLong())).thenReturn(patientTracker);
+        when(patientTrackerService.addOrUpdatePatientTracker(any(PatientTracker.class))).thenReturn(patientTracker);
+        when(riskAlgorithm.getRiskLevelInAssessmentDbm(any())).thenReturn(Constants.MODERATE);
+        when(bpLogService.addBpLog(any(BpLog.class), anyBoolean(), anyBoolean())).thenReturn(bpLog);
+        when(mentalHealthService.findByPatientTrackIdAndIsDeletedAndIsLatest(anyLong(), anyBoolean(), anyBoolean()))
+                .thenReturn(mentalHealth);
+        doNothing().when(mentalHealthService).setPhq4Score(any(MentalHealth.class));
+        when(mentalHealthService.createMentalHealth(any(MentalHealth.class), any(PatientTracker.class), anyBoolean()))
+                .thenReturn(mentalHealth);
+        when(assessmentRepository.save(any(PatientAssessment.class))).thenReturn(patientAssessment);
+        when(treatmentPlanService.getPatientTreatmentPlan(anyLong())).thenReturn(patientTreatmentPlan);
+
+        // then
+        AssessmentResponseDTO assessmentResponseDTO = assessmentService.createOfflineAssessment(assessmentDTO);
+        TestDataProvider.cleanUp();
+        Assertions.assertNotNull(assessmentResponseDTO);
+        Assertions.assertEquals(mentalHealth.getGad7Score(), assessmentResponseDTO.getGad7().getGad7Score());
+        Assertions.assertEquals(patientTracker.getConfirmDiagnosis(), assessmentResponseDTO.getConfirmDiagnosis());
+    }
+
+    @Test
+    void createOfflineAssessmentWithGlucoseLog() {
+        // given
+        TestDataProvider.init();
+        patientTracker.setOperatingUnitId(1l);
+        patientTracker.setPatientStatus(null);
+        patientTracker.setConfirmDiagnosis(List.of(Constants.DIABETES));
+        BpLog bpLog = TestDataProvider.getBpLog();
+        bpLog.setAssessmentCategory(TestConstants.CATEGORY);
+        bpLog.setAssessmentType(TestConstants.TYPE);
+        bpLog.setUnitMeasurement(null);
+        GlucoseLog glucoseLog = TestDataProvider.getGlucoseLog();
+        glucoseLog.setBgTakenOn(new Date("11/07/2022"));
+        GlucoseLog oldGlucoseLog = TestDataProvider.getGlucoseLog();
+        oldGlucoseLog.setBgTakenOn(new Date("11/07/2021"));
+        PatientAssessment patientAssessment = TestDataProvider.getPatientAssessment();
+        PatientTreatmentPlan patientTreatmentPlan = TestDataProvider.getPatientTreatmentPlan();
+        assessmentDTO.setOperatingUnitId(1l);
+        assessmentDTO.setUnitMeasurement(null);
+        assessmentDTO.setBpLog(bpLog);
+        assessmentDTO.setGlucoseLog(glucoseLog);
+        assessmentDTO.setCompliances(null);
+        assessmentDTO.setSymptoms(null);
+        assessmentDTO.setPregnancyAnc(null);
+        assessmentDTO.setCustomizedWorkflows(null);
+
+        // when
+        TestDataProvider.getStaticMock();
+        when(CommonUtil.isGlucoseLogGiven(assessmentDTO.getGlucoseLog())).thenReturn(true);
+        when(patientTrackerService.getPatientTrackerById(anyLong())).thenReturn(patientTracker);
+        when(patientTrackerService.addOrUpdatePatientTracker(any(PatientTracker.class))).thenReturn(patientTracker);
+        when(riskAlgorithm.getRiskLevelInAssessmentDbm(any())).thenReturn(Constants.MODERATE);
+        when(bpLogService.addBpLog(any(BpLog.class), anyBoolean(), anyBoolean())).thenReturn(bpLog);
+        when(glucoseLogService.getGlucoseLogByPatientTrackIdAndIsLatest(anyLong(), anyBoolean()))
+                .thenReturn(oldGlucoseLog);
+        when(glucoseLogService.addGlucoseLog(any(GlucoseLog.class), anyBoolean(), anyBoolean()))
+                .thenReturn(glucoseLog);
+        when(mentalHealthService.findByPatientTrackIdAndIsDeletedAndIsLatest(anyLong(), anyBoolean(), anyBoolean()))
+                .thenReturn(null);
+        when(assessmentRepository.save(any(PatientAssessment.class))).thenReturn(patientAssessment);
+        when(treatmentPlanService.getPatientTreatmentPlan(anyLong())).thenReturn(patientTreatmentPlan);
+
+        // then
+        AssessmentResponseDTO assessmentResponseDTO = assessmentService.createOfflineAssessment(assessmentDTO);
+        TestDataProvider.cleanUp();
+        Assertions.assertNotNull(assessmentResponseDTO);
+        Assertions.assertEquals(glucoseLog.getGlucoseValue(), assessmentResponseDTO.getGlucoseLog().getGlucoseValue());
+        Assertions.assertEquals(patientTracker.getConfirmDiagnosis(), assessmentResponseDTO.getConfirmDiagnosis());
     }
 }
