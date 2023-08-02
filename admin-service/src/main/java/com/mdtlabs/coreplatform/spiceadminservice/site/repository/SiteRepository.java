@@ -36,6 +36,10 @@ public interface SiteRepository extends JpaRepository<Site, Long> {
         + "site.countryId=:countryId) and (:operatingUnitId is null or site.operatingUnit.id=:operatingUnitId) "
         + "and (:accountId is null or site.accountId=:accountId) AND site.isDeleted=false AND site.isActive=true";
 
+    public static String GET_SITE_ADMIN_SITE_LIST = "select site from Site as site where (:searchTerm is null "
+            + "or lower(site.name) LIKE CONCAT('%',lower(:searchTerm),'%'))  AND site.id in (:ids) AND "
+            + "site.isDeleted=false AND site.isActive=true";
+
     public static String GET_SITE_LIST_COUNT = "select count(site.id) from Site as site where (:searchTerm is null "
         + "or lower(site.name) LIKE CONCAT('%',lower(:searchTerm),'%')) and (:countryId is null or "
         + "site.countryId=:countryId) and (:operatingUnitId is null or site.operatingUnit.id=:operatingUnitId) "
@@ -252,4 +256,19 @@ public interface SiteRepository extends JpaRepository<Site, Long> {
      * @return boolean - true or false
      */
     public boolean existsByNameIgnoreCaseAndIsDeletedFalseAndIdNot(String name, Long id);
+
+    /**
+     * <p>
+     * Get site list based on account, OU, country id.
+     * </p>
+     *
+     * @param searchTerm - searchTerm to find sites
+     * @param ids        - Site Ids
+     * @param pageable   - Pageable object with pagination details
+     * @return List Of all sites
+     */
+    @Query(value = GET_SITE_ADMIN_SITE_LIST)
+    public Page<Site> getAllSitesBySiteIds(@Param(Constants.SEARCH_TERM_FIELD) String searchTerm,
+                                         @Param(Constants.IDS) List<Long> ids, Pageable pageable);
+
 }

@@ -7,6 +7,8 @@ import java.util.Map;
 import java.util.Objects;
 import java.util.Set;
 
+import com.mdtlabs.coreplatform.common.contexts.UserContextHolder;
+import com.mdtlabs.coreplatform.common.model.dto.spice.UserListDTO;
 import org.json.JSONArray;
 import org.json.JSONObject;
 import org.modelmapper.Conditions;
@@ -146,19 +148,24 @@ public class SiteServiceImpl implements SiteService {
             pageable = Pagination.setPagination(requestDto.getSkip(), requestDto.getLimit(), Constants.UPDATED_AT,
                     Constants.BOOLEAN_FALSE);
         }
-        Long countryId = null;
-        Long accountId = null;
-        Long operatingUnitId = null;
-        Organization organization = userApiInterface.getOrganizationById(CommonUtil.getAuthToken(),
-                UserSelectedTenantContextHolder.get(), requestDto.getTenantId()).getBody();
         Page<Site> sites = null;
-        if (!Objects.isNull(organization)) {
-            countryId = Constants.COUNTRY.equals(organization.getFormName()) ? organization.getFormDataId() : null;
-            accountId = Constants.ACCOUNT.equals(organization.getFormName()) ? organization.getFormDataId() : null;
-            operatingUnitId = Constants.OPERATING_UNIT.equals(organization.getFormName()) ? organization.getFormDataId()
-                    : null;
-            sites = siteRepository.getAllSite(searchTerm, countryId, accountId, operatingUnitId, pageable);
+        if (Objects.nonNull(requestDto.getType()) && requestDto.getType().equals(Constants.ROLE_SITE_ADMIN)) {
+            Long userId = UserContextHolder.getUserDto().getId();
+            UserListDTO user = userApiInterface.getUserById(CommonUtil.getAuthToken(), UserSelectedTenantContextHolder.get(), userId);
+            List<Long> ids = user.getOrganizations().stream().map(Organization::getFormDataId).toList();
+            sites = siteRepository.getAllSitesBySiteIds(searchTerm, ids, pageable);
             response.setTotalCount(sites.getTotalElements());
+        } else {
+            Organization organization = userApiInterface.getOrganizationById(CommonUtil.getAuthToken(),
+                    UserSelectedTenantContextHolder.get(), requestDto.getTenantId()).getBody();
+            if (!Objects.isNull(organization)) {
+                Long countryId = Constants.COUNTRY.equals(organization.getFormName()) ? organization.getFormDataId() : null;
+                Long accountId  = Constants.ACCOUNT.equals(organization.getFormName()) ? organization.getFormDataId() : null;
+                Long operatingUnitId = Constants.OPERATING_UNIT.equals(organization.getFormName()) ? organization.getFormDataId()
+                        : null;
+                sites = siteRepository.getAllSite(searchTerm, countryId, accountId, operatingUnitId, pageable);
+                response.setTotalCount(sites.getTotalElements());
+            }
         }
         if (!Objects.isNull(sites) && !sites.isEmpty()) {
             response.setData(new ModelMapper().map(sites.stream().toList(), new TypeToken<List<SiteListDTO>>() {

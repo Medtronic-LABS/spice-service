@@ -2,6 +2,7 @@ package com.mdtlabs.coreplatform.spiceadminservice;
 
 import java.util.List;
 
+import com.mdtlabs.coreplatform.common.model.dto.spice.UserListDTO;
 import org.springframework.cloud.openfeign.FeignClient;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.DeleteMapping;
@@ -71,4 +72,9 @@ public interface UserApiInterface {
     @PutMapping("/organization/update-site-user")
     public ResponseEntity<User> updateSiteUser(@RequestHeader("Authorization") String token,
         @RequestHeader(Constants.HEADER_TENANT_ID) Long userTenantId, @RequestBody SiteUserDTO user);
+
+    @GetMapping("/user/details/{id}")
+    public UserListDTO getUserById(@RequestHeader("Authorization") String token,
+                                   @RequestHeader(Constants.HEADER_TENANT_ID) Long userTenantId, @PathVariable(Constants.ID) Long userId);
+
 }

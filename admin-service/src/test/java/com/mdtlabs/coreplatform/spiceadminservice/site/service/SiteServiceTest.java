@@ -13,8 +13,15 @@ import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.Mockito.doNothing;
+import static org.mockito.Mockito.mockStatic;
 import static org.mockito.Mockito.when;
 
+import com.mdtlabs.coreplatform.common.contexts.UserContextHolder;
+import com.mdtlabs.coreplatform.common.contexts.UserSelectedTenantContextHolder;
+import com.mdtlabs.coreplatform.common.model.dto.UserDTO;
+import com.mdtlabs.coreplatform.common.model.dto.spice.UserListDTO;
+import com.mdtlabs.coreplatform.common.model.entity.Timezone;
+import com.mdtlabs.coreplatform.common.util.CommonUtil;
 import org.json.JSONArray;
 import org.json.simple.JSONObject;
 import org.junit.jupiter.api.Test;
@@ -25,6 +32,7 @@ import org.junit.jupiter.params.provider.NullSource;
 import org.junit.jupiter.params.provider.ValueSource;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
+import org.mockito.MockedStatic;
 import org.mockito.junit.jupiter.MockitoExtension;
 import org.mockito.junit.jupiter.MockitoSettings;
 import org.mockito.quality.Strictness;
@@ -105,6 +113,8 @@ class SiteServiceTest {
 
     @Mock
     private RedisTemplate<String, List<Organization>> redisTemplate;
+    private static MockedStatic<CommonUtil> commonUtil;
+    private static MockedStatic<UserSelectedTenantContextHolder> userSelectedTenantContextHolder;
 
     @ParameterizedTest
     @NullSource
@@ -647,5 +657,154 @@ class SiteServiceTest {
         assertFalse(actualCoordinates.isEmpty());
         assertEquals(responseMap.size(), actualCoordinates.size());
         assertTrue(actualCoordinates.containsKey(Constants.VALUE));
+    }
+
+    @Test
+    void testGetSiteAdminSiteListWithInvalidSearchText() {
+        //given
+        RequestDTO requestDTO = TestDataProvider.getRequestDto(Boolean.TRUE, TestConstants.ONE);
+        requestDTO.setLimit(15);
+        requestDTO.setSkip(0);
+        requestDTO.setSearchTerm("&&");
+        requestDTO.setType(Constants.ROLE_SITE_ADMIN);
+
+        //then
+        ResponseListDTO<SiteListDTO> response = siteService.getSites(requestDTO);
+        assertNull(response.getData());
+        assertEquals(0l, response.getTotalCount());
+    }
+
+    @Test
+    void testGetSiteAdminSiteList() {
+        //given
+        RequestDTO requestDTO = TestDataProvider.getRequestDto(Boolean.TRUE, TestConstants.ONE);
+        requestDTO.setLimit(15);
+        requestDTO.setSkip(0);
+        requestDTO.setSearchTerm("");
+        requestDTO.setType(Constants.ROLE_SITE_ADMIN);
+
+        UserDTO userDTO = TestDataProvider.getUserDTO();
+        userDTO.setId(20l);
+
+        User user = TestDataProvider.getUser();
+        user.setId(20l);
+        Organization organization = TestDataProvider.getOrganization();
+        user.setOrganizations(Set.of(organization));
+        user.setTimezone(new Timezone());
+        List<Long> ids = user.getOrganizations().stream().map(org -> org.getFormDataId()).toList();
+        UserListDTO userList = TestDataProvider.getUserListDTO(user);
+        Pageable pageable = PageRequest.of(requestDTO.getSkip(), requestDTO.getLimit(), Sort.by(new String[]{Constants.UPDATED_AT}).descending());
+        List<Site> sites = TestDataProvider.getSiteList();
+        Page<Site> sitePage = new PageImpl<>(sites);
+
+        long tenantId = TestConstants.ONE;
+        String token = TestConstants.TOKEN;
+
+        //when
+        MockedStatic<UserContextHolder> userContextHolder = mockStatic(UserContextHolder.class);
+        userContextHolder.when(UserContextHolder::getUserDto).thenReturn(userDTO);
+        commonUtil = mockStatic(CommonUtil.class);
+        commonUtil.when(CommonUtil::getAuthToken).thenReturn(token);
+        userSelectedTenantContextHolder = mockStatic(UserSelectedTenantContextHolder.class);
+        userSelectedTenantContextHolder.when(UserSelectedTenantContextHolder::get).thenReturn(tenantId);
+        when(CommonUtil.isValidSearchData(requestDTO.getSearchTerm(), Constants.SEARCH_TERM)).thenReturn(true);
+        when(userApiInterface.getUserById(token, tenantId, userDTO.getId())).thenReturn(userList);
+        when(siteRepository.getAllSitesBySiteIds(requestDTO.getSearchTerm(), ids, pageable)).thenReturn(sitePage);
+
+        //then
+        ResponseListDTO<SiteListDTO> response = siteService.getSites(requestDTO);
+        assertNotNull(response.getData());
+        assertEquals(sites.stream().map(site -> site.getName()).toList(), response.getData().stream().map(res -> res.getName()).toList());
+        assertEquals(2l, response.getTotalCount());
+        commonUtil.close();
+        userSelectedTenantContextHolder.close();
+        userContextHolder.close();
+    }
+
+    @Test
+    void testGetSiteAdminSiteListWithNoLimit() {
+        //given
+        RequestDTO requestDTO = TestDataProvider.getRequestDto(Boolean.TRUE, TestConstants.ONE);
+        requestDTO.setSearchTerm("");
+        requestDTO.setType(Constants.ROLE_SITE_ADMIN);
+
+        UserDTO userDTO = TestDataProvider.getUserDTO();
+        userDTO.setId(20l);
+
+        User user = TestDataProvider.getUser();
+        user.setId(20l);
+        Organization organization = TestDataProvider.getOrganization();
+        user.setOrganizations(Set.of(organization));
+        user.setTimezone(new Timezone());
+        List<Long> ids = user.getOrganizations().stream().map(org -> org.getFormDataId()).toList();
+        UserListDTO userList = TestDataProvider.getUserListDTO(user);
+        List<Site> sites = TestDataProvider.getSiteList();
+        Page<Site> sitePage = new PageImpl<>(sites);
+
+        long tenantId = TestConstants.ONE;
+        String token = TestConstants.TOKEN;
+
+        //when
+        MockedStatic<UserContextHolder> userContextHolder = mockStatic(UserContextHolder.class);
+        userContextHolder.when(UserContextHolder::getUserDto).thenReturn(userDTO);
+        commonUtil = mockStatic(CommonUtil.class);
+        commonUtil.when(CommonUtil::getAuthToken).thenReturn(token);
+        userSelectedTenantContextHolder = mockStatic(UserSelectedTenantContextHolder.class);
+        userSelectedTenantContextHolder.when(UserSelectedTenantContextHolder::get).thenReturn(tenantId);
+        when(CommonUtil.isValidSearchData(requestDTO.getSearchTerm(), Constants.SEARCH_TERM)).thenReturn(true);
+        when(userApiInterface.getUserById(token, tenantId, userDTO.getId())).thenReturn(userList);
+        when(siteRepository.getAllSitesBySiteIds(requestDTO.getSearchTerm(), ids, null)).thenReturn(sitePage);
+
+        //then
+        ResponseListDTO<SiteListDTO> response = siteService.getSites(requestDTO);
+        assertNotNull(response.getData());
+        assertEquals(sites.stream().map(site -> site.getName()).toList(), response.getData().stream().map(res -> res.getName()).toList());
+        assertEquals(2l, response.getTotalCount());
+        commonUtil.close();
+        userSelectedTenantContextHolder.close();
+        userContextHolder.close();
+    }
+
+    @Test
+    void testGetSiteAdminSiteListWithNullSite() {
+        //given
+        RequestDTO requestDTO = TestDataProvider.getRequestDto(Boolean.TRUE, TestConstants.ONE);
+        requestDTO.setSearchTerm("");
+        requestDTO.setType(Constants.ROLE_SITE_ADMIN);
+
+        UserDTO userDTO = TestDataProvider.getUserDTO();
+        userDTO.setId(20l);
+
+        User user = TestDataProvider.getUser();
+        user.setId(20l);
+        Organization organization = TestDataProvider.getOrganization();
+        user.setOrganizations(Set.of(organization));
+        user.setTimezone(new Timezone());
+        List<Long> ids = user.getOrganizations().stream().map(org -> org.getFormDataId()).toList();
+        UserListDTO userList = TestDataProvider.getUserListDTO(user);
+        List<Site> sites = new ArrayList<>();
+        Page<Site> sitePage = new PageImpl<>(sites);
+
+        long tenantId = TestConstants.ONE;
+        String token = TestConstants.TOKEN;
+
+        //when
+        MockedStatic<UserContextHolder> userContextHolder = mockStatic(UserContextHolder.class);
+        userContextHolder.when(UserContextHolder::getUserDto).thenReturn(userDTO);
+        commonUtil = mockStatic(CommonUtil.class);
+        commonUtil.when(CommonUtil::getAuthToken).thenReturn(token);
+        userSelectedTenantContextHolder = mockStatic(UserSelectedTenantContextHolder.class);
+        userSelectedTenantContextHolder.when(UserSelectedTenantContextHolder::get).thenReturn(tenantId);
+        when(CommonUtil.isValidSearchData(requestDTO.getSearchTerm(), Constants.SEARCH_TERM)).thenReturn(true);
+        when(userApiInterface.getUserById(token, tenantId, userDTO.getId())).thenReturn(userList);
+        when(siteRepository.getAllSitesBySiteIds(requestDTO.getSearchTerm(), ids, null)).thenReturn(sitePage);
+
+        //then
+        ResponseListDTO<SiteListDTO> response = siteService.getSites(requestDTO);
+        assertNull(response.getData());
+        assertEquals(0l, response.getTotalCount());
+        commonUtil.close();
+        userSelectedTenantContextHolder.close();
+        userContextHolder.close();
     }
 }

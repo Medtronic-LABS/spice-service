@@ -4,6 +4,7 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Set;
 
+import com.mdtlabs.coreplatform.common.model.dto.spice.UserListDTO;
 import org.modelmapper.ModelMapper;
 
 import com.mdtlabs.coreplatform.common.Constants;
@@ -615,5 +616,10 @@ public class TestDataProvider {
     public static AccountDetailsWorkflowDTO getAccountDetailsWorkflowDTO() {
         AccountDetailsWorkflowDTO accountDetailsWorkflowDTO = new AccountDetailsWorkflowDTO();
         return accountDetailsWorkflowDTO;
+    }
+
+    public static UserListDTO getUserListDTO(User user){
+        ModelMapper mapper = new ModelMapper();
+        return mapper.map(user, UserListDTO.class);
     }
 }
