@@ -149,7 +149,7 @@ public class SiteServiceImpl implements SiteService {
                     Constants.BOOLEAN_FALSE);
         }
         Page<Site> sites = null;
-        if (Objects.nonNull(requestDto.getType()) && requestDto.getType().equals(Constants.ROLE_SITE_ADMIN)) {
+        if (Objects.nonNull(requestDto.getRoleType()) && requestDto.getRoleType().equals(Constants.ROLE_SITE_ADMIN)) {
             Long userId = UserContextHolder.getUserDto().getId();
             UserListDTO user = userApiInterface.getUserById(CommonUtil.getAuthToken(), UserSelectedTenantContextHolder.get(), userId);
             List<Long> ids = user.getOrganizations().stream().map(Organization::getFormDataId).toList();

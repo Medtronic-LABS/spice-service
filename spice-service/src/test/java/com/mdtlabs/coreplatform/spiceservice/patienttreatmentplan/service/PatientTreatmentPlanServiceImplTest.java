@@ -8,6 +8,7 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
+import com.mdtlabs.coreplatform.common.util.CommonUtil;
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
@@ -603,6 +604,7 @@ class PatientTreatmentPlanServiceImplTest {
 		Frequency frequency = TestDataProvider.getFrequency();
 		FrequencyType frequencyType = TestDataProvider.getFrequencyType();
 		TestDataProvider.init();
+		MockedStatic<DateUtil> dateUtil = mockStatic(DateUtil.class);
 		Constants.CULTURE_VALUES_MAP = Map.of(cultureId, Map.of("code", Map.of(cultureId, "English-India")));
 		String cvdRiskLevel = Constants.CVD_RISK_LOW;
 		PatientTracker patientTracker = TestDataProvider.getPatientTracker();
@@ -625,6 +627,7 @@ class PatientTreatmentPlanServiceImplTest {
 
 		//when
 		TestDataProvider.getStaticMock();
+		dateUtil.when(() -> DateUtil.getWeeks(pregnancyDetails.getLastMenstrualPeriodDate())).thenReturn(16);
 		when(treatmentPlanRepository.findByPatientTrackId(anyLong())).thenReturn(patientTreatmentPlans);
 		when(treatmentPlanRepository.findByPatientTrackIdAndTenantId(1l, tenantId)).thenReturn(treatmentPlan);
 		when(frequencyService.getFrequencyListByRiskLevel(cvdRiskLevel)).thenReturn(frequencies);
@@ -640,6 +643,7 @@ class PatientTreatmentPlanServiceImplTest {
 		List<Map<String, String>> actualResponse = treatmentPlanService.createProvisionalTreatmentPlan(patientTracker,
 				cvdRiskLevel, tenantId, false, false, true);
 		TestDataProvider.cleanUp();
+		dateUtil.close();
 		Assertions.assertNotNull(actualResponse);
 	}
 
@@ -651,6 +655,7 @@ class PatientTreatmentPlanServiceImplTest {
 		Frequency frequency = TestDataProvider.getFrequency();
 		FrequencyType frequencyType = TestDataProvider.getFrequencyType();
 		TestDataProvider.init();
+		MockedStatic<DateUtil> dateUtil = mockStatic(DateUtil.class);
 		Constants.CULTURE_VALUES_MAP = Map.of(cultureId, Map.of("code", Map.of(cultureId, "English-India")));
 		String cvdRiskLevel = Constants.CVD_RISK_LOW;
 		PatientTracker patientTracker = TestDataProvider.getPatientTracker();
@@ -674,6 +679,7 @@ class PatientTreatmentPlanServiceImplTest {
 		when(treatmentPlanRepository.findByPatientTrackIdAndTenantId(1l, tenantId)).thenReturn(treatmentPlan);
 		when(frequencyService.getFrequencyListByRiskLevel(cvdRiskLevel)).thenReturn(frequencies);
 		TestDataProvider.getStaticMock();
+		dateUtil.when(() -> DateUtil.getWeeks(pregnancyDetails.getLastMenstrualPeriodDate())).thenReturn(21);
 		when(frequencyService.getFrequencyByType(Constants.FREQUENCY_BG_CHECK)).thenReturn(frequency);
 		when(frequencyTypeService.getFrequencyTypesByCultureId(1)).thenReturn(List.of(frequencyType));
 		when(frequencyService.getFrequencyByFrequencyNameAndType(Constants.BG_DEFAULT_FREQUENCY, Constants.FREQUENCY_BG_CHECK))
@@ -685,6 +691,7 @@ class PatientTreatmentPlanServiceImplTest {
 		List<Map<String, String>> actualResponse = treatmentPlanService.createProvisionalTreatmentPlan(patientTracker,
 				cvdRiskLevel, tenantId, false, false, true);
 		TestDataProvider.cleanUp();
+		dateUtil.close();
 		Assertions.assertNotNull(actualResponse);
 	}
 
@@ -696,12 +703,13 @@ class PatientTreatmentPlanServiceImplTest {
 		Frequency frequency = TestDataProvider.getFrequency();
 		FrequencyType frequencyType = TestDataProvider.getFrequencyType();
 		TestDataProvider.init();
+		MockedStatic<DateUtil> dateUtil = mockStatic(DateUtil.class);
 		Constants.CULTURE_VALUES_MAP = Map.of(cultureId, Map.of("code", Map.of(cultureId, "English-India")));
 		String cvdRiskLevel = Constants.CVD_RISK_LOW;
 		PatientTracker patientTracker = TestDataProvider.getPatientTracker();
 		SimpleDateFormat formatter = new SimpleDateFormat("dd/MM/yyyy");
 		PatientPregnancyDetails pregnancyDetails = TestDataProvider.getPatientPregnancyDetails();
-		pregnancyDetails.setLastMenstrualPeriodDate(formatter.parse("12/03/2023"));
+		pregnancyDetails.setLastMenstrualPeriodDate(formatter.parse("12/04/2023"));
 		pregnancyDetails.setIsDangerSymptom(null);
 		List<Frequency> defaultFrequencies = List.of(TestDataProvider.getDefaultFrequency(Constants.EVERY_ONE_WEEK),
 				TestDataProvider.getDefaultFrequency(Constants.EVERY_TWO_WEEKS), TestDataProvider.getDefaultFrequency(Constants.EVERY_ONE_MONTH));
@@ -721,6 +729,7 @@ class PatientTreatmentPlanServiceImplTest {
 		when(treatmentPlanRepository.findByPatientTrackIdAndTenantId(1l, tenantId)).thenReturn(treatmentPlan);
 		when(frequencyService.getFrequencyListByRiskLevel(cvdRiskLevel)).thenReturn(frequencies);
 		TestDataProvider.getStaticMock();
+		dateUtil.when(() -> DateUtil.getWeeks(pregnancyDetails.getLastMenstrualPeriodDate())).thenReturn(16);
 		when(frequencyService.getFrequencyByType(Constants.FREQUENCY_BG_CHECK)).thenReturn(frequency);
 		when(frequencyTypeService.getFrequencyTypesByCultureId(1)).thenReturn(List.of(frequencyType));
 		when(frequencyService.getFrequencyByFrequencyNameAndType(anyString(), anyString())).thenReturn(frequency);
@@ -732,6 +741,7 @@ class PatientTreatmentPlanServiceImplTest {
 		List<Map<String, String>> actualResponse = treatmentPlanService.createProvisionalTreatmentPlan(patientTracker,
 				cvdRiskLevel, tenantId, false, false, true);
 		TestDataProvider.cleanUp();
+		dateUtil.close();
 		Assertions.assertNotNull(actualResponse);
 	}
 
@@ -743,6 +753,7 @@ class PatientTreatmentPlanServiceImplTest {
 		Frequency frequency = TestDataProvider.getFrequency();
 		FrequencyType frequencyType = TestDataProvider.getFrequencyType();
 		TestDataProvider.init();
+		MockedStatic<DateUtil> dateUtil = mockStatic(DateUtil.class);
 		Constants.CULTURE_VALUES_MAP = Map.of(cultureId, Map.of("code", Map.of(cultureId, "English-India")));
 		String cvdRiskLevel = Constants.CVD_RISK_LOW;
 		PatientTracker patientTracker = TestDataProvider.getPatientTracker();
@@ -761,6 +772,7 @@ class PatientTreatmentPlanServiceImplTest {
 		when(treatmentPlanRepository.findByPatientTrackIdAndTenantId(1l, tenantId)).thenReturn(treatmentPlan);
 		when(frequencyService.getFrequencyListByRiskLevel(cvdRiskLevel)).thenReturn(frequencies);
 		TestDataProvider.getStaticMock();
+		dateUtil.when(() -> DateUtil.getWeeks(pregnancyDetails.getLastMenstrualPeriodDate())).thenReturn(51);
 		when(frequencyService.getFrequencyByType(Constants.FREQUENCY_BG_CHECK)).thenReturn(frequency);
 		when(frequencyTypeService.getFrequencyTypesByCultureId(1)).thenReturn(List.of(frequencyType));
 		when(frequencyService.getFrequencyByFrequencyNameAndType(Constants.BG_DEFAULT_FREQUENCY, Constants.FREQUENCY_BG_CHECK))
@@ -771,6 +783,7 @@ class PatientTreatmentPlanServiceImplTest {
 		List<Map<String, String>> actualResponse = treatmentPlanService.createProvisionalTreatmentPlan(patientTracker,
 				cvdRiskLevel, tenantId, false, false, true);
 		TestDataProvider.cleanUp();
+		dateUtil.close();
 		Assertions.assertNotNull(actualResponse);
 	}
 }

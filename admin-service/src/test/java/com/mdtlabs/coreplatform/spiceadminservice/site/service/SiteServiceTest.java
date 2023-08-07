@@ -666,7 +666,7 @@ class SiteServiceTest {
         requestDTO.setLimit(15);
         requestDTO.setSkip(0);
         requestDTO.setSearchTerm("&&");
-        requestDTO.setType(Constants.ROLE_SITE_ADMIN);
+        requestDTO.setRoleType(Constants.ROLE_SITE_ADMIN);
 
         //then
         ResponseListDTO<SiteListDTO> response = siteService.getSites(requestDTO);
@@ -681,7 +681,7 @@ class SiteServiceTest {
         requestDTO.setLimit(15);
         requestDTO.setSkip(0);
         requestDTO.setSearchTerm("");
-        requestDTO.setType(Constants.ROLE_SITE_ADMIN);
+        requestDTO.setRoleType(Constants.ROLE_SITE_ADMIN);
 
         UserDTO userDTO = TestDataProvider.getUserDTO();
         userDTO.setId(20l);
@@ -726,7 +726,7 @@ class SiteServiceTest {
         //given
         RequestDTO requestDTO = TestDataProvider.getRequestDto(Boolean.TRUE, TestConstants.ONE);
         requestDTO.setSearchTerm("");
-        requestDTO.setType(Constants.ROLE_SITE_ADMIN);
+        requestDTO.setRoleType(Constants.ROLE_SITE_ADMIN);
 
         UserDTO userDTO = TestDataProvider.getUserDTO();
         userDTO.setId(20l);
@@ -770,7 +770,7 @@ class SiteServiceTest {
         //given
         RequestDTO requestDTO = TestDataProvider.getRequestDto(Boolean.TRUE, TestConstants.ONE);
         requestDTO.setSearchTerm("");
-        requestDTO.setType(Constants.ROLE_SITE_ADMIN);
+        requestDTO.setRoleType(Constants.ROLE_SITE_ADMIN);
 
         UserDTO userDTO = TestDataProvider.getUserDTO();
         userDTO.setId(20l);
