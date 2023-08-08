@@ -67,6 +67,8 @@ app:
    qualipharmUsername: ${QUALIPHARM_USERNAME}
    qualipharmPassword: ${QUALIPHARM_PASSWORD}
    cryptoSecretKey: ${CRYPTO_SECRET_KEY}
+   workflow: ${WORKFLOW}
+   workflowEnabledSites: ${WORKFLOW_ENABLED_SITES}
    shedlock:
       outbound:
          start: ${SHEDLOCK_OUTBOUND_START}

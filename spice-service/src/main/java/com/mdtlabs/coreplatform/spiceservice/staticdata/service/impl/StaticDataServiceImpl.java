@@ -171,6 +171,13 @@ public class StaticDataServiceImpl implements StaticDataService {
 	
     private Map<Long, String>  cultureMap = new HashMap<>();
 
+    @Value("${app.workflow}")
+    private String workflow;
+
+    @Value("${app.workflowEnabledSites}")
+    private String workflowEnabledSites;
+
+
     /**
      * {@inheritDoc}
      */
@@ -180,22 +187,13 @@ public class StaticDataServiceImpl implements StaticDataService {
         List<Site> sites = adminApiInterface.getSitesByTenantIds(token, tenantId, UserTenantsContextHolder.get());
         Account account = adminApiInterface.getAccountById(token, tenantId, sites.get(0).getAccountId());
         Map<String, Boolean> clinicalWorkflowResponse = new HashMap<>();
-        for (AccountWorkflow accountWorkflow : account.getClinicalWorkflows()) {
-            clinicalWorkflowResponse.put(accountWorkflow.getWorkflow(), true);
-        }
+
+
         StaticDataDTO response = new StaticDataDTO();
         UserDTO userDto = UserContextHolder.getUserDto();
         List<String> userRoles = userDto.getRoles().stream().map(RoleDTO::getName).toList();
-        List<AccountWorkflow> workflows = adminApiInterface.getAllAccountWorkFlows(token, tenantId);
-		List<String> unselectedWorkflowNames = new ArrayList<>();
-		for (AccountWorkflow workflow : workflows) {
-            if (!clinicalWorkflowResponse.keySet().contains(workflow.getWorkflow())) {
-                unselectedWorkflowNames.add(workflow.getWorkflow());
-            }
-        }
         List<Long> siteIds = sites.stream().map(Site::getId).toList();
         response.setPrograms(adminApiInterface.getPrograms(token, tenantId, siteIds));
-        response.setClinicalWorkflow(clinicalWorkflowResponse);
         response.setAccountId(account.getId());
         Optional<Site> optionalSite = sites.stream()
             .filter(site -> Objects.equals(site.getTenantId(), tenantId)).findFirst();
@@ -211,6 +209,24 @@ public class StaticDataServiceImpl implements StaticDataService {
         setMetaData(response, userDto.getCountry().getId(), token, tenantId, userRoles,
                cultureId);
         Site defaultSite = getDefaultSite(tenantId, sites);
+        for (AccountWorkflow accountWorkflow : account.getClinicalWorkflows()) {
+            if(Arrays.asList(workflow.split(Constants.COMMA)).contains(accountWorkflow.getWorkflow())){
+                if(Arrays.asList(workflowEnabledSites.split(Constants.COMMA)).contains(defaultSite.getId().toString())){
+                    clinicalWorkflowResponse.put(accountWorkflow.getWorkflow(), true);
+                }
+            } else {
+                clinicalWorkflowResponse.put(accountWorkflow.getWorkflow(), true);
+
+            }
+        }
+        List<AccountWorkflow> workflows = adminApiInterface.getAllAccountWorkFlows(token, tenantId);
+        List<String> unselectedWorkflowNames = new ArrayList<>();
+        for (AccountWorkflow workflow : workflows) {
+            if (!clinicalWorkflowResponse.keySet().contains(workflow.getWorkflow())) {
+                unselectedWorkflowNames.add(workflow.getWorkflow());
+            }
+        }
+        response.setClinicalWorkflow(clinicalWorkflowResponse);
         if (!Objects.isNull(defaultSite)) {
             response.setDefaultSite(defaultSite);
             getAccountCustomization(defaultSite, response, token, tenantId, unselectedWorkflowNames, account.getCustomizedWorkflows(), cultureId);

@@ -283,6 +283,8 @@ class StaticDataServiceImplTest {
 
     private void setUpAccountWorkFlow() {
         // given
+        ReflectionTestUtils.setField(staticDataService, "workflow", "phq4,suicideScreener,substanceAbuse");
+        ReflectionTestUtils.setField(staticDataService, "workflowEnabledSites", "213,227,211,207");
         List<AccountWorkflow> workflows = TestDataProvider.getClinicalWorKflows();
         workflows.get(0).setWorkflow(null);
         workflows.get(0).setViewScreens(List.of("test_screen"));
