@@ -20,7 +20,7 @@ import java.util.List;
  * @author Niraimathi S
  *
  */
-@FeignClient(name = "notification-service")
+@FeignClient(name = "notification-service", url = "${app.notificationService}")
 public interface NotificationApiInterface {
 
     @PostMapping("/sms/save-outboundsms")

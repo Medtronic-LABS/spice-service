@@ -31,7 +31,7 @@ import com.mdtlabs.coreplatform.common.model.entity.User;
  *
  * @author Niraimathi S
  */
-@FeignClient(name = "user-service")
+@FeignClient(name = "user-service", url = "${app.userService}")
 public interface UserApiInterface {
 
     @PostMapping("/user/get-by-tenants")

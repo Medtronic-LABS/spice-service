@@ -10,7 +10,8 @@ import org.modelmapper.ModelMapper;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
-import com.google.common.reflect.TypeToken;
+import org.modelmapper.TypeToken;
+
 import com.mdtlabs.coreplatform.common.model.dto.spice.CultureDTO;
 import com.mdtlabs.coreplatform.common.model.entity.Culture;
 import com.mdtlabs.coreplatform.common.model.entity.spice.CultureValues;

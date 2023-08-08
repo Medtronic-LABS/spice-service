@@ -4,7 +4,6 @@ import org.springframework.boot.SpringApplication;
 import org.springframework.boot.autoconfigure.SpringBootApplication;
 import org.springframework.boot.autoconfigure.data.redis.RedisRepositoriesAutoConfiguration;
 import org.springframework.boot.autoconfigure.security.servlet.UserDetailsServiceAutoConfiguration;
-import org.springframework.cloud.netflix.eureka.EnableEurekaClient;
 import org.springframework.cloud.openfeign.EnableFeignClients;
 import org.springframework.context.annotation.ComponentScan;
 
@@ -24,7 +23,7 @@ import io.swagger.v3.oas.annotations.servers.Server;
 @SpringBootApplication(exclude = { UserDetailsServiceAutoConfiguration.class,
         RedisRepositoriesAutoConfiguration.class })
 @ComponentScan(value = Constants.PACKAGE_CORE_PLATFORM)
-@EnableEurekaClient
+// @EnableEurekaClient
 @EnableFeignClients
 //@EnableDiscoveryClient
 @OpenAPIDefinition(servers = {@Server(url = "${app.swagger-server-url}") }, 

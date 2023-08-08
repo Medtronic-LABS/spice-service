@@ -5,7 +5,6 @@ import org.springframework.boot.autoconfigure.SpringBootApplication;
 import org.springframework.boot.autoconfigure.data.redis.RedisRepositoriesAutoConfiguration;
 import org.springframework.boot.autoconfigure.security.servlet.UserDetailsServiceAutoConfiguration;
 import org.springframework.cloud.client.discovery.EnableDiscoveryClient;
-import org.springframework.cloud.netflix.eureka.EnableEurekaClient;
 import org.springframework.cloud.openfeign.EnableFeignClients;
 import org.springframework.context.annotation.ComponentScan;
 
@@ -26,9 +25,9 @@ import net.javacrumbs.shedlock.spring.annotation.EnableSchedulerLock;
 @SpringBootApplication(exclude = { UserDetailsServiceAutoConfiguration.class,
         RedisRepositoriesAutoConfiguration.class })
 @ComponentScan(value = Constants.PACKAGE_CORE_PLATFORM)
-@EnableEurekaClient
+// @EnableEurekaClient
 @EnableFeignClients
-@EnableDiscoveryClient
+// @EnableDiscoveryClient
 @OpenAPIDefinition(servers = {@Server(url = "${app.swagger-server-url}")}, info = @Info(title = "Spice API", version = Constants.VERSION,
 	description = Constants.DOCUMENTATION_USER_API))
 @EnableSchedulerLock(defaultLockAtMostFor = "${app.shedlock.outbound.start}")

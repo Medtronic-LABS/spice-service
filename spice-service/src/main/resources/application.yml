@@ -31,11 +31,6 @@ spring:
        hibernate:
          order_by:
            default_null_ordering: last
-
-eureka:
-   client:
-      serviceUrl:
-         defaultZone: http://servicediscovery:8761/eureka/
       
 springdoc:
   packagesToScan: com.mdtlabs.coreplatform.spiceservice
@@ -75,12 +70,12 @@ app:
          start: ${SHEDLOCK_OUTBOUND_START}
          stop: ${SHEDLOCK_OUTBOUND_STOP}
    labTestIntensificationList: ${LAB_TEST_INTENSIFICATION_LIST}
+   userService: ${USER_SERVICE}
+   adminService: ${ADMIN_SERVICE}
+   notificationService: ${NOTIFICATION_SERVICE}
    
 cloud:
   aws:
-    credentials:
-      access-key: ${ACCESS-KEY:REMOVED}
-      secret-key: ${SECRET-KEY:REMOVED}
     region:
       static: ${SERVER_REGION}
     stack:

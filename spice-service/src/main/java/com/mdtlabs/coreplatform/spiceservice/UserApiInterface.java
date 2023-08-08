@@ -24,7 +24,7 @@ import com.mdtlabs.coreplatform.common.model.entity.Organization;
  * @author Niraimathi S
  *
  */
-@FeignClient(name = "user-service")
+@FeignClient(name = "user-service", url = "${app.userService}")
 public interface UserApiInterface {
 
     @GetMapping("/user/user-details/{id}")

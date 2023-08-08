@@ -36,7 +36,7 @@ import io.swagger.v3.oas.annotations.parameters.RequestBody;
  * @author Niraimathi S created on Feb 07, 2023
  *
  */
-@FeignClient(name = "admin-service")
+@FeignClient(name = "admin-service", url = "${app.adminService}")
 public interface AdminApiInterface {
 
     @GetMapping("/medication/other-medication/{countryId}")

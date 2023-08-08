@@ -66,6 +66,9 @@ app:
    qualipharmUrl: ${QUALIPHARM_URL}
    qualipharmUsername: ${QUALIPHARM_USERNAME}
    qualipharmPassword: ${QUALIPHARM_PASSWORD}
+   userService: ${USER_SERVICE}
+   adminService: ${ADMIN_SERVICE}
+   notificationService: ${NOTIFICATION_SERVICE}
 
 cloud:
   aws:

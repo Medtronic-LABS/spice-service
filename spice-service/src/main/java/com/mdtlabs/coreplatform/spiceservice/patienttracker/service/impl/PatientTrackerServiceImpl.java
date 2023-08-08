@@ -13,7 +13,8 @@ import java.util.Map;
 import java.util.Objects;
 
 import com.mdtlabs.coreplatform.common.exception.Validation;
-import org.apache.commons.lang.StringUtils;
+// import org.apache.commons.lang.StringUtils;
+import org.apache.commons.lang3.StringUtils;
 import org.modelmapper.Conditions;
 import org.modelmapper.ModelMapper;
 import org.modelmapper.TypeToken;
