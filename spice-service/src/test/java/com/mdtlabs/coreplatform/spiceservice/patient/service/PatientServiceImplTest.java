@@ -698,6 +698,7 @@ class PatientServiceImplTest {
         pregnancyDetails.setConfirmDiagnosis(List.of(Constants.NONE));
         patientTracker.setIsConfirmDiagnosis(Boolean.FALSE);
         requestDTO.setActualDeliveryDate(new Date());
+        Patient patient = TestDataProvider.getPatient();
 
         //when
         when(pregnancyDetailsRepository.findByIdAndIsDeleted(requestDTO.getPatientPregnancyId(),
@@ -727,6 +728,9 @@ class PatientServiceImplTest {
         when(pregnancyDetailsRepository.save(pregnancyDetails)).thenReturn(pregnancyDetails);
         when(patientTrackerService.getPatientTrackerById(requestDTO.getPatientTrackId())).thenReturn(patientTracker);
         when(patientTrackerService.addOrUpdatePatientTracker(patientTracker)).thenReturn(patientTracker);
+        when(patientRepository.findByIdAndIsDeleted(TestConstants.ONE, Boolean.FALSE))
+                .thenReturn(patient);
+        when(patientRepository.save(patient)).thenReturn(patient);
 
         //then
         actualDetails = patientService.updatePregnancyDetails(requestDTO);

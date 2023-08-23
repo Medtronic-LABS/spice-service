@@ -865,7 +865,23 @@ public class PatientServiceImpl extends GenericServiceImpl<Patient> implements P
             }
             
         }
-        patientTrackerService.addOrUpdatePatientTracker(patientTracker);
+        PatientTracker existingPatientTracker = patientTrackerService.addOrUpdatePatientTracker(patientTracker);
+        updatePatientPregnancyDetails(existingPatientTracker);
+    }
+
+    /**
+     * This method is used to update patient pregnancy status.
+     *
+     * @param patientTracker - patient track details
+     */
+    private void updatePatientPregnancyDetails(PatientTracker patientTracker) {
+        if (!Objects.isNull(patientTracker.getPatientId()) && patientTracker.getPatientStatus().equals(Constants.ENROLLED)) {
+            Patient existingPatient = patientRepository.findByIdAndIsDeleted(patientTracker.getPatientId(), Boolean.FALSE);
+            if (!Objects.isNull(existingPatient)) {
+                existingPatient.setIsPregnant(existingPatient.getIsPregnant());
+                patientRepository.save(existingPatient);
+            }
+        }
     }
 
     /**
