@@ -308,7 +308,7 @@ public class PatientServiceImpl extends GenericServiceImpl<Patient> implements P
         }
         PatientTracker patientTracker = setPatientTracker(data, existingPatientTracker, enrolledPatient, 
             virtualId, site);
-        addMentalHealth(data, patientTracker, response);
+        Long mentalHealthId = addMentalHealth(data, patientTracker, response);
         PatientDiagnosis patientDiagnosis = setPatientDiagnosis(data, patientTracker);
         setRiskLevelForEnrollment(data, patientTracker, patientDiagnosis);
         patientTracker.setProgramId(virtualId);
@@ -320,7 +320,7 @@ public class PatientServiceImpl extends GenericServiceImpl<Patient> implements P
             customizedModulesService.createCustomizedModules(data.getCustomizedWorkflows(),
                 Constants.WORKFLOW_ENROLLMENT, patientTracker.getId());
         }
-        constructEnrollmentResponse(data, response, enrolledPatient, virtualId, patientTracker);
+        constructEnrollmentResponse(data, response, enrolledPatient, virtualId, patientTracker, mentalHealthId);
         if (sendEnrollmentNotification) {
             sendEnrollmentNotification(enrolledPatient);
         }
@@ -412,7 +412,7 @@ public class PatientServiceImpl extends GenericServiceImpl<Patient> implements P
      * @param patientTracker - patientTracker details
      */
     private void constructEnrollmentResponse(EnrollmentRequestDTO data, EnrollmentResponseDTO response,
-        Patient enrolledPatient, Long virtualId, PatientTracker patientTracker) {
+        Patient enrolledPatient, Long virtualId, PatientTracker patientTracker, Long mentalHealthId) {
         GlucoseLog glucoseLog = addGlucoseLog(data, patientTracker);
         boolean addHba1c = !Objects.isNull(data.getGlucoseLog()) && (!Objects.isNull(data.getGlucoseLog().getGlucoseValue())
                 || !Objects.isNull(data.getGlucoseLog().getHba1c())) ? Boolean.TRUE : Boolean.FALSE;
@@ -435,7 +435,7 @@ public class PatientServiceImpl extends GenericServiceImpl<Patient> implements P
         BpLog bpLog = addBpLog(data, patientTracker);
         Long glucoseId = Objects.isNull(glucoseLog) ? null : glucoseLog.getId();
         patientAssessmentRepository.save(new PatientAssessment(bpLog.getId(),
-            glucoseId, Constants.ENROLLMENT, data.getTenantId(), patientTracker.getId(), bpLog.getAssessmentTenantId()));
+            glucoseId, Constants.ENROLLMENT, data.getTenantId(), patientTracker.getId(), bpLog.getAssessmentTenantId(), mentalHealthId));
         response.setBpLog(new BpLogDTO(bpLog.getAvgSystolic(), bpLog.getAvgDiastolic(), bpLog.getBmi(),
             bpLog.getCvdRiskLevel(), bpLog.getCvdRiskScore()));
         response.setConfirmDiagnosis(patientTracker.getConfirmDiagnosis());
@@ -1545,7 +1545,7 @@ public class PatientServiceImpl extends GenericServiceImpl<Patient> implements P
      * @param patientTracker        - patient tracker entity
      * @param enrollmentResponseDTO - enrollment response dto
      */
-    private void addMentalHealth(EnrollmentRequestDTO enrollmentRequestDTO, PatientTracker patientTracker, EnrollmentResponseDTO enrollmentResponseDTO) {
+    private Long addMentalHealth(EnrollmentRequestDTO enrollmentRequestDTO, PatientTracker patientTracker, EnrollmentResponseDTO enrollmentResponseDTO) {
         boolean createMentalHealth = (!Objects.isNull(enrollmentRequestDTO.getPhq4()) && !Objects.isNull(enrollmentRequestDTO.getPhq4().getPhq4MentalHealth()))
                 || (!Objects.isNull(enrollmentRequestDTO.getPhq9()) && !Objects.isNull(enrollmentRequestDTO.getPhq9().getPhq9MentalHealth()))
                 || (!Objects.isNull(enrollmentRequestDTO.getGad7()) && !Objects.isNull(enrollmentRequestDTO.getGad7().getGad7MentalHealth()));
@@ -1589,7 +1589,9 @@ public class PatientServiceImpl extends GenericServiceImpl<Patient> implements P
             }
             mentalHealth.setPatientTrackId(patientTracker.getId());
             mentalHealth.setLatest(Boolean.TRUE);
-            mentalHealthService.createMentalHealth(mentalHealth, patientTracker, Boolean.TRUE);
+            mentalHealth = mentalHealthService.createMentalHealth(mentalHealth, patientTracker, Boolean.TRUE);
+            return mentalHealth.getId();
         }
+        return null;
     }
 }

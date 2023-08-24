@@ -161,10 +161,12 @@ public class ScreeningLogServiceImpl implements ScreeningLogService {
             patientTracker = patientTrackerService.addOrUpdatePatientTracker(patientTracker);
         }
         PatientPregnancyDetails patientPregnancyDetails =  createOrUpdatePregnancyDetail(patientTracker, screeningLogDto, site.getTenantId());
+        Long mentalHealthId = null;
         if(!Objects.isNull(mentalHealth)) {
             mentalHealth.setPatientTrackId(patientTracker.getId());
             mentalHealth.setLatest(Boolean.TRUE);
-            mentalHealthService.createMentalHealth(mentalHealth, patientTracker, Boolean.TRUE);
+            mentalHealth = mentalHealthService.createMentalHealth(mentalHealth, patientTracker, Boolean.TRUE);
+            mentalHealthId = mentalHealth.getId();
         }
         BpLog bpLog = createBpLog(screeningLogDto, patientTracker);
         bpLog.setScreeningId(screeningLogResponse.getId());
@@ -173,9 +175,8 @@ public class ScreeningLogServiceImpl implements ScreeningLogService {
         GlucoseLog glucoseLog = addGlucoseLog(screeningLogDto, patientTracker, screeningLogResponse);
         screeningLogResponse.setPatientTrackId(patientTracker.getId());
         Long glucoseId = Objects.isNull(glucoseLog) ? null : glucoseLog.getId();
-
         Long assessmentLogId = patientAssessmentRepository.save(new PatientAssessment(bpLog.getId(), glucoseId, Constants.SCREENING,
-                patientTracker.getTenantId(), patientTracker.getId(), bpLog.getAssessmentTenantId())).getId();
+                patientTracker.getTenantId(), patientTracker.getId(), bpLog.getAssessmentTenantId(), mentalHealthId)).getId();
         if (!Objects.isNull(screeningLogDto.getGlucoseLog()) && !Objects.isNull(screeningLogDto.getGlucoseLog().getDiabetes())){
             createGlucoseSymptoms(screeningLogDto, patientTracker, site.getTenantId(), bpLog.getId(), glucoseId, assessmentLogId);
         }

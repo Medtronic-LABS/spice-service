@@ -101,7 +101,7 @@ public class BpLogServiceImpl implements BpLogService {
 		}
 		if(updateAssessment){
 			patientAssessmentRepository.save(new PatientAssessment(bpLog.getId(), null, bpLog.getType(),
-					bpLog.getTenantId(), bpLog.getPatientTrackId(), bpLog.getAssessmentTenantId()));
+					bpLog.getTenantId(), bpLog.getPatientTrackId(), bpLog.getAssessmentTenantId(), null));
 		}
 		return bpLogResponse;
 	}

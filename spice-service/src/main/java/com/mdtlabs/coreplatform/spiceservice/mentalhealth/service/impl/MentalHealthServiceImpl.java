@@ -19,7 +19,9 @@ import com.mdtlabs.coreplatform.common.model.dto.spice.MentalHealthDTO;
 import com.mdtlabs.coreplatform.common.model.dto.spice.RequestDTO;
 import com.mdtlabs.coreplatform.common.model.entity.spice.MentalHealth;
 import com.mdtlabs.coreplatform.common.model.entity.spice.MentalHealthDetails;
+import com.mdtlabs.coreplatform.common.model.entity.spice.PatientAssessment;
 import com.mdtlabs.coreplatform.common.model.entity.spice.PatientTracker;
+import com.mdtlabs.coreplatform.spiceservice.assessment.repository.PatientAssessmentRepository;
 import com.mdtlabs.coreplatform.spiceservice.common.mapper.MentalHealthMapper;
 import com.mdtlabs.coreplatform.spiceservice.mentalhealth.repository.MentalHealthRepository;
 import com.mdtlabs.coreplatform.spiceservice.mentalhealth.service.MentalHealthService;
@@ -44,6 +46,9 @@ public class MentalHealthServiceImpl implements MentalHealthService {
 
     @Autowired
     private PatientTrackerService patientTrackerService;
+    
+    @Autowired
+    private PatientAssessmentRepository assessmentRepository;
 
     private ModelMapper mapper = new ModelMapper();
 
@@ -72,6 +77,7 @@ public class MentalHealthServiceImpl implements MentalHealthService {
                 mentalHealth.setAssessmentDate(new Date());
                 newMentalHealth = createMentalHealth(mentalHealth, patientTracker, Constants.BOOLEAN_FALSE);
             }
+            assessmentRepository.save(new PatientAssessment(null, null, Constants.FREQUENCY_MEDICAL_REVIEW, newMentalHealth.getTenantId(), newMentalHealth.getPatientTrackId(), newMentalHealth.getAssessmentTenantId(), newMentalHealth.getId()));
         } else {
             Logger.logInfo("Updating mental health for ID " + mentalHealth.getId());
             MentalHealth existingMentalHealth = mentalHealthRepository.findByIdAndIsDeleted(mentalHealth.getId(),
@@ -136,6 +142,7 @@ public class MentalHealthServiceImpl implements MentalHealthService {
                     mentalHealth.getPatientTrackId(), Constants.BOOLEAN_FALSE, Constants.BOOLEAN_TRUE);
             if(!Objects.isNull(existingMentalHealth)) {
                 existingMentalHealth.setLatest(Constants.BOOLEAN_FALSE);
+                mapExistingMentalHealth(mentalHealth, existingMentalHealth);
                 mentalHealthRepository.save(existingMentalHealth);
             }
         }
@@ -161,5 +168,51 @@ public class MentalHealthServiceImpl implements MentalHealthService {
      */
     public MentalHealth findByPatientTrackIdAndIsDeletedAndIsLatest(Long patientTrackId, boolean isDeleted, boolean isLatest) {
         return mentalHealthRepository.findByPatientTrackIdAndIsDeletedAndIsLatest(patientTrackId, isDeleted, isLatest);
+    }
+    
+    /**
+     * <p>
+     * To map existing mental health values.
+     * </p>
+     *
+     * @param mentalHealth
+     * @param existingMentalHealth
+     * @return MentalHealth - entity
+     */
+    public MentalHealth mapExistingMentalHealth(MentalHealth mentalHealth, MentalHealth existingMentalHealth) {
+        if(Objects.isNull(mentalHealth.getPhq4MentalHealth())) {
+            mentalHealth.setPhq4MentalHealth(existingMentalHealth.getPhq4MentalHealth());
+        }
+        if(Objects.isNull(mentalHealth.getPhq4Score())) {
+            mentalHealth.setPhq4Score(existingMentalHealth.getPhq4Score());
+        }
+        if(Objects.isNull(mentalHealth.getPhq4FirstScore())) {
+            mentalHealth.setPhq4FirstScore(existingMentalHealth.getPhq4FirstScore());
+        }
+        if(Objects.isNull(mentalHealth.getPhq4SecondScore())) {
+            mentalHealth.setPhq4SecondScore(existingMentalHealth.getPhq4SecondScore());
+        }
+        if(Objects.isNull(mentalHealth.getPhq4RiskLevel())) {
+            mentalHealth.setPhq4RiskLevel(existingMentalHealth.getPhq4RiskLevel());
+        }
+        if(Objects.isNull(mentalHealth.getPhq9MentalHealth())) {
+            mentalHealth.setPhq9MentalHealth(existingMentalHealth.getPhq9MentalHealth());
+        }
+        if(Objects.isNull(mentalHealth.getPhq9Score())) {
+            mentalHealth.setPhq9Score(existingMentalHealth.getPhq9Score());
+        }
+        if(Objects.isNull(mentalHealth.getPhq9RiskLevel())) {
+            mentalHealth.setPhq9RiskLevel(existingMentalHealth.getPhq9RiskLevel());
+        }
+        if(Objects.isNull(mentalHealth.getGad7MentalHealth())) {
+            mentalHealth.setGad7MentalHealth(existingMentalHealth.getGad7MentalHealth());
+        }
+        if(Objects.isNull(mentalHealth.getGad7Score())) {
+            mentalHealth.setGad7Score(existingMentalHealth.getGad7Score());
+        }
+        if(Objects.isNull(mentalHealth.getGad7RiskLevel())) {
+            mentalHealth.setGad7RiskLevel(existingMentalHealth.getPhq9RiskLevel());
+        }
+        return mentalHealth;
     }
 }

@@ -170,8 +170,9 @@ public class AssessmentServiceImpl implements AssessmentService {
         AssessmentResponseDTO response = new AssessmentResponseDTO();
         BpLog bpLog = constructBpLog(assessmentDto, response, riskLevel, Constants.BOOLEAN_TRUE);
         Long glucoseId = constructGlucoseLog(assessmentDto, response, patientTracker, Constants.BOOLEAN_TRUE);
+        Long mentalHealthId = addMentalHealth(assessmentDto, patientTracker, response);
         Long assessmentLogId = patientAssessmentRepository.save(new PatientAssessment(bpLog.getId(), glucoseId,
-                Constants.ASSESSMENT, assessmentDto.getTenantId(), assessmentDto.getPatientTrackId(), bpLog.getAssessmentTenantId())).getId();
+                Constants.ASSESSMENT, assessmentDto.getTenantId(), assessmentDto.getPatientTrackId(), bpLog.getAssessmentTenantId(), mentalHealthId)).getId();
         patientTracker.setIsPregnancyRisk(null);
         Boolean pregnancyRedRisk = setPregnancySymptoms(assessmentDto.getPregnancyAnc(), bpLog.getId(), patientTracker.getId(), assessmentLogId, bpLog.getAssessmentTenantId(), glucoseId, bpLog.getTenantId());
         if (!Objects.isNull(pregnancyRedRisk) && pregnancyRedRisk) {
@@ -193,7 +194,6 @@ public class AssessmentServiceImpl implements AssessmentService {
         constructPatientDetails(response, patientTracker, Objects.nonNull(site) ? site.getName() : null, riskLevel,
                 riskMessage);
 
-        addMentalHealth(assessmentDto, patientTracker, response);
         setPatientTracker(assessmentDto, patientTracker);
         patientTrackerService.addOrUpdatePatientTracker(patientTracker);
         response.setConfirmDiagnosis(patientTracker.getConfirmDiagnosis());
@@ -225,12 +225,12 @@ public class AssessmentServiceImpl implements AssessmentService {
         }
         bpLog = constructBpLog(assessmentDto, response, riskLevel, Constants.BOOLEAN_FALSE);
         Long glucoseId = constructGlucoseLog(assessmentDto, response, patientTracker, Constants.BOOLEAN_FALSE);
+        Long mentalHealthId = createMentalHeathForOfflineLog(assessmentDto, patientTracker, response);
         Long assessmentLogId = patientAssessmentRepository.save(new PatientAssessment(bpLog.getId(), glucoseId,
-                Constants.ASSESSMENT, assessmentDto.getTenantId(), assessmentDto.getPatientTrackId(), bpLog.getAssessmentTenantId())).getId();
+                Constants.ASSESSMENT, assessmentDto.getTenantId(), assessmentDto.getPatientTrackId(), bpLog.getAssessmentTenantId(), mentalHealthId)).getId();
         setPregnancySymptoms(assessmentDto.getPregnancyAnc(), bpLog.getId(), patientTracker.getId(), assessmentLogId, bpLog.getAssessmentTenantId(), glucoseId, bpLog.getTenantId());
         constructPatientResponse(assessmentDto, response, bpLog, glucoseId, assessmentLogId);
         constructPatientPregnancyResponse(assessmentDto, response, patientTracker);
-        createMentalHeathForOfflineLog(assessmentDto, patientTracker, response);
         PatientTreatmentPlan patientTreatmentPlan = patientTreatmentPlanService.getPatientTreatmentPlan(patientTracker.getId());
         if (!Objects.isNull(patientTreatmentPlan)) {
             updateTreatmentPlan(patientTracker, assessmentDto, patientTreatmentPlan, Constants.BOOLEAN_FALSE);
@@ -252,14 +252,16 @@ public class AssessmentServiceImpl implements AssessmentService {
             : (currentAssessmentDate.getTime() > lastAssessmentDate.getTime());
     }
 
-    private void createMentalHeathForOfflineLog(AssessmentDTO assessmentDto, 
+    private Long createMentalHeathForOfflineLog(AssessmentDTO assessmentDto, 
             PatientTracker patientTracker, AssessmentResponseDTO assessmentResponseDTO) {
         MentalHealth oldMentalHealth = mentalHealthService.findByPatientTrackIdAndIsDeletedAndIsLatest(patientTracker.getId(), Constants.BOOLEAN_FALSE, Constants.BOOLEAN_TRUE);
+        Long mentalHealthId = null;
         if (Objects.isNull(oldMentalHealth) || (!Objects.isNull(oldMentalHealth) && checkLatestAssesment(oldMentalHealth.getAssessmentDate(), assessmentDto.getLastLoggedDate()))) {
-            addMentalHealth(assessmentDto, patientTracker, assessmentResponseDTO);
+            mentalHealthId = addMentalHealth(assessmentDto, patientTracker, assessmentResponseDTO);
         } else {
-            addMentalHealthOffline(assessmentDto, patientTracker, assessmentResponseDTO, Boolean.FALSE);
+            mentalHealthId = addMentalHealthOffline(assessmentDto, patientTracker, assessmentResponseDTO, Boolean.FALSE);
         }
+        return mentalHealthId;
     }
 
     /**
@@ -680,7 +682,7 @@ public class AssessmentServiceImpl implements AssessmentService {
             bpLog.setLatest(Constants.BOOLEAN_FALSE);
             bpLogService.addBpLog(bpLog, Constants.BOOLEAN_FALSE, Constants.BOOLEAN_FALSE);
             patientAssessmentRepository.save(new PatientAssessment(bpLog.getId(), null, Constants.ASSESSMENT,
-                    bpLog.getTenantId(), bpLog.getPatientTrackId(), bpLog.getAssessmentTenantId()));
+                    bpLog.getTenantId(), bpLog.getPatientTrackId(), bpLog.getAssessmentTenantId(), null));
         } else {
             bpLog = getBpLog(bpLog, existingBpLog);
         }
@@ -707,11 +709,10 @@ public class AssessmentServiceImpl implements AssessmentService {
                 bpLog.setRedRiskPatient(Boolean.TRUE);
             }
         }
-
         bpLog.setRiskLevel(RED_RISK_LEVEL_LIST.contains(riskLevel) ? Constants.MODERATE : riskLevel);
         bpLog = bpLogService.addBpLog(bpLog, Constants.BOOLEAN_TRUE, Constants.BOOLEAN_FALSE);
         patientAssessmentRepository.save(new PatientAssessment(bpLog.getId(), null, Constants.ASSESSMENT,
-                bpLog.getTenantId(), bpLog.getPatientTrackId(), bpLog.getAssessmentTenantId()));
+                bpLog.getTenantId(), bpLog.getPatientTrackId(), bpLog.getAssessmentTenantId(), null));
         if (Constants.HIGH.equals(riskLevel)) {
             addRedRiskNotification(patientTracker, Objects.nonNull(existingBpLog) ? existingBpLog.getId() : null,
                     null, null);
@@ -794,7 +795,7 @@ public class AssessmentServiceImpl implements AssessmentService {
             glucoseLog.setType(Constants.ASSESSMENT);
             glucoseLog = glucoseLogService.addGlucoseLog(glucoseLog, Constants.BOOLEAN_FALSE, Constants.BOOLEAN_FALSE);
             patientAssessmentRepository.save(new PatientAssessment(null, glucoseLog.getId(), Constants.ASSESSMENT,
-                    glucoseLog.getTenantId(), glucoseLog.getPatientTrackId(), glucoseLog.getAssessmentTenantId()));
+                    glucoseLog.getTenantId(), glucoseLog.getPatientTrackId(), glucoseLog.getAssessmentTenantId(), null));
         } else {
             PatientTracker patientTracker = patientTrackerService.getPatientTrackerById(glucoseLog.getPatientTrackId());
             String riskLevel = patientTracker.getRiskLevel();
@@ -810,7 +811,7 @@ public class AssessmentServiceImpl implements AssessmentService {
             patientTracker.setRiskLevel(riskLevel);
             glucoseLog = glucoseLogService.addGlucoseLog(glucoseLog, Constants.BOOLEAN_TRUE, Constants.BOOLEAN_FALSE);
             patientAssessmentRepository.save(new PatientAssessment(null, glucoseLog.getId(), Constants.ASSESSMENT,
-                    glucoseLog.getTenantId(), glucoseLog.getPatientTrackId(), glucoseLog.getAssessmentTenantId()));
+                    glucoseLog.getTenantId(), glucoseLog.getPatientTrackId(), glucoseLog.getAssessmentTenantId(), null));
 
             if (!Objects.isNull(riskLevel) && riskLevel.equals(Constants.HIGH)) {
                 addRedRiskNotification(patientTracker, null, glucoseLog.getId(), null);
@@ -897,7 +898,7 @@ public class AssessmentServiceImpl implements AssessmentService {
      * @param patientTracker        - patient tracker entity
      * @param assessmentResponseDTO - assessment response dto
      */
-    private void addMentalHealth(AssessmentDTO assessmentDto, PatientTracker patientTracker, AssessmentResponseDTO assessmentResponseDTO) {
+    private Long addMentalHealth(AssessmentDTO assessmentDto, PatientTracker patientTracker, AssessmentResponseDTO assessmentResponseDTO) {
         boolean createMentalHealth = (!Objects.isNull(assessmentDto.getPhq4()) && !Objects.isNull(assessmentDto.getPhq4().getPhq4MentalHealth()))
                 || (!Objects.isNull(assessmentDto.getPhq9()) && !Objects.isNull(assessmentDto.getPhq9().getPhq9MentalHealth()))
                 || (!Objects.isNull(assessmentDto.getGad7()) && !Objects.isNull(assessmentDto.getGad7().getGad7MentalHealth()));
@@ -943,8 +944,10 @@ public class AssessmentServiceImpl implements AssessmentService {
             mentalHealth.setTenantId(assessmentDto.getTenantId());
             mentalHealth.setLatest(Constants.BOOLEAN_TRUE);
             mentalHealth.setAssessmentDate(Objects.isNull(assessmentDto.getLastLoggedDate()) ? new Date() : assessmentDto.getLastLoggedDate());
-            mentalHealthService.createMentalHealth(mentalHealth, patientTracker, Constants.BOOLEAN_TRUE);
+            mentalHealth = mentalHealthService.createMentalHealth(mentalHealth, patientTracker, Constants.BOOLEAN_TRUE);
+            return mentalHealth.getId();
         }
+        return null;
     }
 
     /**
@@ -954,7 +957,7 @@ public class AssessmentServiceImpl implements AssessmentService {
      * @param patientTracker        - patient tracker entity
      * @param assessmentResponseDTO - assessment response dto
      */
-    private void addMentalHealthOffline(AssessmentDTO assessmentDto, PatientTracker patientTracker, AssessmentResponseDTO assessmentResponseDTO, boolean isLatest) {
+    private Long addMentalHealthOffline(AssessmentDTO assessmentDto, PatientTracker patientTracker, AssessmentResponseDTO assessmentResponseDTO, boolean isLatest) {
         boolean createMentalHealth = (!Objects.isNull(assessmentDto.getPhq4()) && !Objects.isNull(assessmentDto.getPhq4().getPhq4MentalHealth()))
                 || (!Objects.isNull(assessmentDto.getPhq9()) && !Objects.isNull(assessmentDto.getPhq9().getPhq9MentalHealth()))
                 || (!Objects.isNull(assessmentDto.getGad7()) && !Objects.isNull(assessmentDto.getGad7().getGad7MentalHealth()));
@@ -992,7 +995,9 @@ public class AssessmentServiceImpl implements AssessmentService {
             mentalHealth.setTenantId(assessmentDto.getTenantId());
             mentalHealth.setLatest(isLatest);
             mentalHealth.setAssessmentDate(assessmentDto.getLastLoggedDate());
-            mentalHealthService.createMentalHealth(mentalHealth, patientTracker, Constants.BOOLEAN_FALSE);
+            mentalHealth = mentalHealthService.createMentalHealth(mentalHealth, patientTracker, Constants.BOOLEAN_FALSE);
+            return mentalHealth.getId();
         }
+        return null;
     }
 }

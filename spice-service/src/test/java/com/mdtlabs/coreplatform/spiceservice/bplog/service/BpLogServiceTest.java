@@ -111,7 +111,7 @@ class BpLogServiceTest {
         doNothing().when(patientTrackerService).updatePatientTrackerForBpLog(bpLog.getPatientTrackId(),
                 bpLog, actualNextBpDate);
         when(assessmentRepository.save(new PatientAssessment(bpLog.getId(),
-                null, Constants.MEDICAL_REVIEW, bpLog.getTenantId(), bpLog.getPatientTrackId(), bpLog.getAssessmentTenantId())))
+                null, Constants.MEDICAL_REVIEW, bpLog.getTenantId(), bpLog.getPatientTrackId(), bpLog.getAssessmentTenantId(), null)))
                 .thenReturn(assessment);
         Assertions.assertEquals(nextBpDate, actualNextBpDate);
         Assertions.assertNotNull(nextBpDate);

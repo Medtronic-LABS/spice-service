@@ -94,7 +94,7 @@ class GlucoseLogServiceImplTest {
         doNothing().when(patientTrackerService).updatePatientTrackerForGlucoseLog(1l, glucoseLog,
                 new Date());
         when(patientAssessmentRepository.save(new PatientAssessment(null, 1l,
-                Constants.MEDICAL_REVIEW, 1l, 1l, 1l))).thenReturn(patientAssessment);
+                Constants.MEDICAL_REVIEW, 1l, 1l, 1l, null))).thenReturn(patientAssessment);
 
         //then
         GlucoseLog result = glucoseLogService.addGlucoseLog(glucoseLog, Boolean.TRUE, Constants.BOOLEAN_TRUE);
@@ -360,7 +360,7 @@ class GlucoseLogServiceImplTest {
         doNothing().when(patientTrackerService).updatePatientTrackerForGlucoseLog(1l, actualGlucoseLog,
                 new Date());
         when(patientAssessmentRepository.save(new PatientAssessment(null, 1l,
-                Constants.MEDICAL_REVIEW, 1l, 1l, 1l))).thenReturn(patientAssessment);
+                Constants.MEDICAL_REVIEW, 1l, 1l, 1l, null))).thenReturn(patientAssessment);
 
         //then
         GlucoseLog result = glucoseLogService.addGlucoseLog(actualGlucoseLog, Boolean.TRUE, Constants.BOOLEAN_TRUE);

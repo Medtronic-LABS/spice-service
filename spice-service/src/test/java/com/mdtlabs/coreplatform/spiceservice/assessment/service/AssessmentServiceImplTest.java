@@ -297,7 +297,7 @@ class AssessmentServiceImplTest {
         when(patientTrackerService.getPatientTrackerById(glucoseLog.getPatientTrackId())).thenReturn(patientTracker);
         when(glucoseLogService.addGlucoseLog(glucoseLog, Constants.BOOLEAN_TRUE, Constants.BOOLEAN_FALSE)).thenReturn(glucoseLog);
         when(assessmentRepository.save(new PatientAssessment(null, glucoseLog.getId(), Constants.ASSESSMENT,
-                glucoseLog.getTenantId(), glucoseLog.getPatientTrackId(), glucoseLog.getAssessmentTenantId()))).thenReturn(assessment);
+                glucoseLog.getTenantId(), glucoseLog.getPatientTrackId(), glucoseLog.getAssessmentTenantId(), null))).thenReturn(assessment);
         //then
         GlucoseLog actualGlucoseLog = assessmentService.createAssessmentGlucoseLog(glucoseLog);
         Assertions.assertEquals(glucoseLog, actualGlucoseLog);
@@ -548,7 +548,7 @@ class AssessmentServiceImplTest {
                 1l, Constants.ROLE_RED_RISK_USER)).thenReturn(responseEntity);
         when(assessmentRepository.save(new PatientAssessment(1l, 1l,
                 Constants.ASSESSMENT, assessmentDTO.getTenantId(),
-                assessmentDTO.getPatientTrackId(), 1l))).thenReturn(assessment);
+                assessmentDTO.getPatientTrackId(), 1l, 1l))).thenReturn(assessment);
         when(mapper.map(assessmentDTO.getPhq4(), new TypeToken<MentalHealth>() {
         }.getType())).thenReturn(mentalHealth);
         doNothing().when(mentalHealthService).setPhq4Score(mentalHealth);
@@ -614,7 +614,7 @@ class AssessmentServiceImplTest {
         when(glucoseLogService.addGlucoseLog(constructGlucoseLog, Constants.BOOLEAN_FALSE, Constants.BOOLEAN_FALSE)).thenReturn(glucoseLog);
         when(assessmentRepository.save(new PatientAssessment(bpLog.getId(), null,
                 Constants.ASSESSMENT, assessmentDTO.getTenantId(),
-                assessmentDTO.getPatientTrackId(), 1l))).thenReturn(assessment);
+                assessmentDTO.getPatientTrackId(), 1l, 1l))).thenReturn(assessment);
         when(mapper.map(assessmentDTO.getPhq4(), new TypeToken<MentalHealth>() {
         }.getType())).thenReturn(mentalHealth);
         doNothing().when(mentalHealthService).setPhq4Score(mentalHealth);
@@ -673,7 +673,7 @@ class AssessmentServiceImplTest {
         when(glucoseLogService.addGlucoseLog(constructGlucoseLog, Constants.BOOLEAN_FALSE, Constants.BOOLEAN_FALSE)).thenReturn(glucoseLog);
         when(assessmentRepository.save(new PatientAssessment(bpLog.getId(), null,
                 Constants.ASSESSMENT, assessmentDTO.getTenantId(),
-                assessmentDTO.getPatientTrackId(), 1l))).thenReturn(assessment);
+                assessmentDTO.getPatientTrackId(), 1l, 1l))).thenReturn(assessment);
         when(mapper.map(assessmentDTO.getPhq4(), new TypeToken<MentalHealth>() {
         }.getType())).thenReturn(mentalHealth);
         TestDataProvider.getStaticMock();
@@ -872,6 +872,9 @@ class AssessmentServiceImplTest {
         mentalHealth.setGad7RiskLevel(gad7.getGad7RiskLevel());
         mentalHealth.setGad7MentalHealth(gad7.getGad7MentalHealth());
         mentalHealth.setPatientTrackId(1l);
+        mentalHealth.setLatest(Boolean.TRUE);
+        MentalHealth newMentalHealth = mentalHealth;
+        mentalHealth.setId(null);
         AssessmentResponseDTO responseDTO = TestDataProvider.getAssessmentResponseDto();
         assessmentDTO.setUnitMeasurement(UnitConstants.IMPERIAL);
         assessmentDTO.setBpLog(bpLog);
@@ -889,7 +892,7 @@ class AssessmentServiceImplTest {
         BpLog constructBpLog = assessmentService.constructBpLog(assessmentDTO, Constants.CVD_RISK_MEDIUM);
         when(bpLogService.addBpLog(constructBpLog, Constants.BOOLEAN_FALSE, Constants.BOOLEAN_FALSE)).thenReturn(constructBpLog);
         when(assessmentRepository.save(any(PatientAssessment.class))).thenReturn(assessment);
-        when(mentalHealthService.createMentalHealth(mentalHealth, patientTracker, Constants.BOOLEAN_TRUE)).thenReturn(mentalHealth);
+        when(mentalHealthService.createMentalHealth(mentalHealth, patientTracker, Constants.BOOLEAN_TRUE)).thenReturn(newMentalHealth);
         TestDataProvider.getStaticMock();
         when(adminApiInterface.getSiteById(Constants.AUTH_TOKEN_SUBJECT, 1l, 1l))
                 .thenReturn(siteResponse);
