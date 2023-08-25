@@ -435,6 +435,8 @@ public class PatientTransferServiceImpl implements PatientTransferService {
             patient.setVirtualId(virtualId);
             patient.setTenantId(tenantId);
             patient.setSiteId(patientTransfer.getTransferSite().getId());
+            patient.setCountyId(patientTransfer.getTransferSite().getCountyId());
+            patient.setSubCountyId(patientTransfer.getTransferSite().getSubCountyId());
             patientRepository.save(patient);
         });
         this.updatePatientRelatedRecords(patientTransfer);
