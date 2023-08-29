@@ -192,10 +192,10 @@ class MedicalReviewServiceImplTest {
         InitialMedicalReviewDTO initialMedicalReviewDTO = TestDataProvider.getInitialMedicalReviewDTO();
         initialMedicalReviewDTO.setComorbidities(null);
         initialMedicalReviewDTO.setDiagnosis(null);
-        initialMedicalReviewDTO.setIsPregnant(Constants.BOOLEAN_TRUE);
         MedicalReviewDTO medicalReviewDTO = TestDataProvider.getMedicalReviewDTO();
         medicalReviewDTO.setInitialMedicalReview(initialMedicalReviewDTO);
         medicalReviewDTO.setContinuousMedicalReview(new ContinuousMedicalReviewDTO());
+        medicalReviewDTO.setIsPregent(Constants.BOOLEAN_TRUE);
         medicalReviewDTO.setNextMedicalReviewDate(date);
         PatientTracker patientTracker = TestDataProvider.getPatientTracker();
         patientTracker.setNextMedicalReviewDate(date);

@@ -268,18 +268,14 @@ public class MedicalReviewServiceImpl implements MedicalReviewService {
 
             setRiskLevel(patientTracker, comorbiditiesCount, diabetesDiagControlledType,
                     diabetesPatientType, patientDiagnosis);
+            savePatient(medicalReview, patientTracker);
         }
         createInitialMedicalReview(medicalReview, patientTracker);
         patientTracker.setInitialReview(Constants.BOOLEAN_TRUE);
         if(Objects.nonNull(medicalReview.getQrCode())) {
             patientTracker.setQrCode(medicalReview.getQrCode());
         }
-
-        if (!Objects.isNull(medicalReview.getInitialMedicalReview().getIsPregnant())) {
-            patientTracker.setIsPregnant(medicalReview.getInitialMedicalReview().getIsPregnant());
-        }
         patientTrackerService.addOrUpdatePatientTracker(patientTracker);
-        savePatient(medicalReview, patientTracker);
     }
 
     /**
@@ -307,14 +303,13 @@ public class MedicalReviewServiceImpl implements MedicalReviewService {
      * @param patientTracker - entity
      */
     private void savePatient(MedicalReviewDTO medicalReview, PatientTracker patientTracker) {
-        if (!Objects.isNull(medicalReview) && !Objects.isNull(medicalReview.getInitialMedicalReview().getIsPregnant())) {
+        if (!Objects.isNull(medicalReview) && !Objects.isNull(medicalReview.getIsPregent())
+                && (Objects.equals(Constants.BOOLEAN_TRUE, medicalReview.getIsPregent()))) {
             Patient patient = new Patient();
             try {
                 patient = patientService.findById(patientTracker.getPatientId());
                 patient = Objects.isNull(patient) ? new Patient() : patient;
-                if (!Objects.isNull(medicalReview.getInitialMedicalReview().getIsPregnant())) {
-                    patient.setIsPregnant(medicalReview.getInitialMedicalReview().getIsPregnant());
-                }
+                patient.setIsPregnant(medicalReview.getIsPregent());
                 patientService.save(patient);
             } catch (Exception e) {
                 throw new SpiceValidation(1153);
