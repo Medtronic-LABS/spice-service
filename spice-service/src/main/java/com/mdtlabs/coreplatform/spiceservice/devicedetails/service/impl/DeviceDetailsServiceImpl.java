@@ -37,7 +37,7 @@ public class DeviceDetailsServiceImpl implements DeviceDetailsService {
         mapper.getConfiguration().setPropertyCondition(Conditions.isNotNull());
         UserDTO userDto = UserContextHolder.getUserDto();
         DeviceDetails existingDeviceDetails = deviceDetailsRepository
-        	.findByUserIdAndTenantIdAndDeviceId(userDto.getId(), deviceDetails.getTenantId(),
+        	.findByUserIdAndTenantIdAndDeviceIdAndIsDeletedFalseAndIsActiveTrue(userDto.getId(), deviceDetails.getTenantId(),
         	deviceDetails.getDeviceId());
         if (!Objects.isNull(existingDeviceDetails)) {
             mapper.map(deviceDetails, existingDeviceDetails);
@@ -55,14 +55,14 @@ public class DeviceDetailsServiceImpl implements DeviceDetailsService {
      * {@inheritDoc}
      */
     public DeviceDetails getDeviceByRefId(String refId) {
-        return deviceDetailsRepository.findByRefId(refId);
+        return deviceDetailsRepository.findByRefIdAndIsDeletedFalseAndIsActiveTrue(refId);
     }
 
     /**
      * {@inheritDoc}
      */
     public DeviceDetails findByRefId(String deviceInfoId) {
-        return deviceDetailsRepository.findByRefId(deviceInfoId);
+        return deviceDetailsRepository.findByRefIdAndIsDeletedFalseAndIsActiveTrue(deviceInfoId);
     }
 
 }

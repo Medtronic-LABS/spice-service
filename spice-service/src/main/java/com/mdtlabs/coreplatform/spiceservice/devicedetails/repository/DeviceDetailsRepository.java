@@ -27,7 +27,7 @@ public interface DeviceDetailsRepository extends JpaRepository<DeviceDetails, Lo
      * @param deviceId - device id
      * @return DeviceDetails - entity
      */
-    public DeviceDetails findByUserIdAndTenantIdAndDeviceId(Long userId, Long tenantId, String deviceId); 
+    public DeviceDetails findByUserIdAndTenantIdAndDeviceIdAndIsDeletedFalseAndIsActiveTrue(Long userId, Long tenantId, String deviceId); 
     
     /**
      * Gets device details by ref id.
@@ -35,5 +35,5 @@ public interface DeviceDetailsRepository extends JpaRepository<DeviceDetails, Lo
      * @param refId - ref id
      * @return DeviceDetails - entity
      */
-    public DeviceDetails findByRefId(String refId);
+    public DeviceDetails findByRefIdAndIsDeletedFalseAndIsActiveTrue(String refId);
 }

@@ -44,7 +44,7 @@ class DeviceDetailsServiceImplTest {
         DeviceDetails deviceDetails = TestDataProvider.getDeviceDetails();
         
         //when
-        when(deviceDetailsRepository.findByRefId("refId")).thenReturn(deviceDetails);
+        when(deviceDetailsRepository.findByRefIdAndIsDeletedFalseAndIsActiveTrue("refId")).thenReturn(deviceDetails);
         
         //then
         DeviceDetails deviceDetailsResponse = deviceDetailsServiceImpl.getDeviceByRefId("refId");
@@ -64,7 +64,7 @@ class DeviceDetailsServiceImplTest {
         //when
         userHolder.when(UserContextHolder::getUserDto).thenReturn(userDto);
         when(deviceDetailsRepository
-                .findByUserIdAndTenantIdAndDeviceId(userDto.getId(), deviceDetails.getTenantId(), deviceDetails.getDeviceId())).thenReturn(deviceDetails);
+                .findByUserIdAndTenantIdAndDeviceIdAndIsDeletedFalseAndIsActiveTrue(userDto.getId(), deviceDetails.getTenantId(), deviceDetails.getDeviceId())).thenReturn(deviceDetails);
         when(deviceDetailsRepository.save(deviceDetails)).thenReturn(deviceDetails);
         
         //then
@@ -85,7 +85,7 @@ class DeviceDetailsServiceImplTest {
         //when
         userHolder.when(UserContextHolder::getUserDto).thenReturn(userDto);
         when(deviceDetailsRepository
-                .findByUserIdAndTenantIdAndDeviceId(userDto.getId(), deviceDetails.getTenantId(), deviceDetails.getDeviceId())).thenReturn(null);
+                .findByUserIdAndTenantIdAndDeviceIdAndIsDeletedFalseAndIsActiveTrue(userDto.getId(), deviceDetails.getTenantId(), deviceDetails.getDeviceId())).thenReturn(null);
         when(deviceDetailsRepository.save(deviceDetails)).thenReturn(deviceDetails);
         
         //then
@@ -102,7 +102,7 @@ class DeviceDetailsServiceImplTest {
         DeviceDetails deviceDetails = TestDataProvider.getDeviceDetails();
         
         //when
-        when(deviceDetailsRepository.findByRefId("refId")).thenReturn(deviceDetails);
+        when(deviceDetailsRepository.findByRefIdAndIsDeletedFalseAndIsActiveTrue("refId")).thenReturn(deviceDetails);
         
         //then
         DeviceDetails deviceDetailsResponse = deviceDetailsServiceImpl.findByRefId("refId");
