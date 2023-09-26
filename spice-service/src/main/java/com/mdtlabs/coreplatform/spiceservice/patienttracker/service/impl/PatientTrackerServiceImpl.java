@@ -17,6 +17,7 @@ import org.apache.commons.lang.StringUtils;
 import org.modelmapper.Conditions;
 import org.modelmapper.ModelMapper;
 import org.modelmapper.TypeToken;
+import org.modelmapper.convention.MatchingStrategies;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
@@ -35,15 +36,19 @@ import com.mdtlabs.coreplatform.common.model.dto.spice.MyPatientListDTO;
 import com.mdtlabs.coreplatform.common.model.dto.spice.PatientFilterDTO;
 import com.mdtlabs.coreplatform.common.model.dto.spice.PatientRequestDTO;
 import com.mdtlabs.coreplatform.common.model.dto.spice.PatientSortDTO;
+import com.mdtlabs.coreplatform.common.model.dto.spice.PatientTrackerDTO;
 import com.mdtlabs.coreplatform.common.model.dto.spice.RequestDTO;
 import com.mdtlabs.coreplatform.common.model.dto.spice.ResponseListDTO;
 import com.mdtlabs.coreplatform.common.model.dto.spice.SearchPatientListDTO;
 import com.mdtlabs.coreplatform.common.model.entity.spice.BpLog;
 import com.mdtlabs.coreplatform.common.model.entity.spice.GlucoseLog;
+import com.mdtlabs.coreplatform.common.model.entity.spice.MentalHealth;
 import com.mdtlabs.coreplatform.common.model.entity.spice.PatientTracker;
 import com.mdtlabs.coreplatform.common.util.CommonUtil;
 import com.mdtlabs.coreplatform.common.util.Pagination;
 import com.mdtlabs.coreplatform.spiceservice.common.mapper.PatientTrackerMapper;
+import com.mdtlabs.coreplatform.spiceservice.mentalhealth.repository.MentalHealthRepository;
+import com.mdtlabs.coreplatform.spiceservice.mentalhealth.service.MentalHealthService;
 import com.mdtlabs.coreplatform.spiceservice.patienttracker.repository.PatientTrackerRepository;
 import com.mdtlabs.coreplatform.spiceservice.patienttracker.service.PatientTrackerService;
 
@@ -65,6 +70,9 @@ public class PatientTrackerServiceImpl implements PatientTrackerService {
 
     @Autowired
     private PatientTrackerRepository patientTrackerRepository;
+    
+    @Autowired
+    private MentalHealthRepository mentalHealthRepository;
 
     /**
      * {@inheritDoc}
@@ -449,16 +457,36 @@ public class PatientTrackerServiceImpl implements PatientTrackerService {
         patientTracker.setIsConfirmDiagnosis(Constants.BOOLEAN_TRUE);
         patientTracker.setTenantId(UserSelectedTenantContextHolder.get());
         patientTracker.setNationalId(patientTracker.getNationalId().toUpperCase());
+        
         if (!Objects.isNull(confirmDiagnosis.getConfirmDiagnosis())) {
+        	MentalHealth existingMentalHealth = mentalHealthRepository.findByPatientTrackIdAndIsDeletedAndIsLatest(
+        			patientTracker.getId(), Constants.BOOLEAN_FALSE, Constants.BOOLEAN_TRUE);
+        	MentalHealth mentalHealth = new MentalHealth();
+        	if(!Objects.isNull(existingMentalHealth)) {
+        		existingMentalHealth.setLatest(Constants.BOOLEAN_FALSE);
+                mentalHealthRepository.save(existingMentalHealth);
+                modelMapper.getConfiguration().setMatchingStrategy(MatchingStrategies.STRICT);
+        		modelMapper.map(existingMentalHealth, mentalHealth);
+        		mentalHealth.setId(null);
+        		mentalHealth.setLatest(Constants.BOOLEAN_TRUE);
+        		mentalHealth.setAssessmentDate(new Date());
+        		mentalHealth.setPatientTrackId(confirmDiagnosis.getPatientTrackId());
+        	}
             if (!confirmDiagnosis.getConfirmDiagnosis().contains(Constants.ANXIETY)) {
-                patientTracker.setGad7RiskLevel(null);
+            	mentalHealth.setGad7RiskLevel(Constants.EMPTY);
+            	mentalHealth.setGad7MentalHealth(new ArrayList<>());
+            	mentalHealth.setGad7Score(Constants.ZERO);
+            	patientTracker.setGad7RiskLevel(null);
                 patientTracker.setGad7Score(null);
             }
-
             if (!confirmDiagnosis.getConfirmDiagnosis().contains(Constants.DEPRESSION)) {
-                patientTracker.setPhq9Score(null);
+            	mentalHealth.setPhq9MentalHealth(new ArrayList<>());
+            	mentalHealth.setPhq9RiskLevel(Constants.EMPTY);
+            	mentalHealth.setPhq9Score(Constants.ZERO);
+            	patientTracker.setPhq9Score(null);
                 patientTracker.setPhq9RiskLevel(null);
             }
+            mentalHealthRepository.save(mentalHealth);
         }
         patientTrackerRepository.save(patientTracker);
         confirmDiagnosis.setIsConfirmDiagnosis(Constants.BOOLEAN_TRUE);
@@ -653,4 +681,5 @@ public class PatientTrackerServiceImpl implements PatientTrackerService {
     	}
     	return Boolean.FALSE;
     }
+    
 }
