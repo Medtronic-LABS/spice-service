@@ -682,4 +682,17 @@ public class PatientTrackerServiceImpl implements PatientTrackerService {
     	return Boolean.FALSE;
     }
     
+    /**
+     * {@inheritDoc}
+     */
+    public void updateNextMedicalReviewDate(PatientTrackerDTO patientTrackerDTO) {
+        if(Objects.isNull(patientTrackerDTO.getId())) {
+            throw new DataNotFoundException(1256);
+        }
+        PatientTracker patientTracker = findPatientTrackerById(patientTrackerDTO.getId());
+        if(!Objects.isNull(patientTrackerDTO.getNextMedicalReviewDate())) {
+            patientTracker.setNextMedicalReviewDate(patientTrackerDTO.getNextMedicalReviewDate());
+            patientTrackerRepository.save(patientTracker);
+        }
+    }
 }

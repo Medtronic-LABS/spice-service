@@ -6,6 +6,7 @@ import java.util.List;
 import com.mdtlabs.coreplatform.common.model.dto.spice.ConfirmDiagnosisDTO;
 import com.mdtlabs.coreplatform.common.model.dto.spice.MyPatientListDTO;
 import com.mdtlabs.coreplatform.common.model.dto.spice.PatientRequestDTO;
+import com.mdtlabs.coreplatform.common.model.dto.spice.PatientTrackerDTO;
 import com.mdtlabs.coreplatform.common.model.dto.spice.RequestDTO;
 import com.mdtlabs.coreplatform.common.model.dto.spice.ResponseListDTO;
 import com.mdtlabs.coreplatform.common.model.dto.spice.SearchPatientListDTO;
@@ -181,5 +182,14 @@ public interface PatientTrackerService {
      * @return Boolean - boolean
      */
 	public Boolean updatePregnancyANCRisk(RequestDTO requestDto);
+	
+	/**
+	 * <p>
+	 * This method is used to update next medical review date.
+	 * </p>
+	 *
+	 * @param patientTrackerDTO
+	 */
+	public void updateNextMedicalReviewDate(PatientTrackerDTO patientTrackerDTO);
 
 }

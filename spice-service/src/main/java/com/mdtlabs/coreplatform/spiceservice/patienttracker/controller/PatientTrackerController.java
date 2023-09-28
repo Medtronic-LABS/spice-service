@@ -115,6 +115,12 @@ public class PatientTrackerController {
         @RequestBody RequestDTO requestDto) {
         return new SuccessResponse<>(SuccessCode.PREGNANCY_ANC_RISK_UPDATE,
                 patientTrackerService.updatePregnancyANCRisk(requestDto), HttpStatus.OK);
+    }   
+    
+    @PostMapping("/medical-review-date/update")
+    public SuccessResponse<String> updateNextMedicalReviewDate(
+        @RequestBody PatientTrackerDTO patientTrackerDTO) {
+        patientTrackerService.updateNextMedicalReviewDate(patientTrackerDTO);
+        return new SuccessResponse<>(SuccessCode.MEDICAL_REVIEW_DATE_UPDATE, HttpStatus.OK);
     }
-
 }
