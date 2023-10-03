@@ -137,7 +137,6 @@ public class ScreeningLogServiceImpl implements ScreeningLogService {
     @Autowired
     private NotificationApiInterface notificationApiInterface;
 
-
     @Autowired
     private PatientPregnancyDetailsRepository pregnancyDetailsRepository;
 
@@ -156,6 +155,9 @@ public class ScreeningLogServiceImpl implements ScreeningLogService {
         PatientTracker patientTracker = createPatientTracker(screeningLogDto, site);
         ScreeningLog screeningLogResponse = screeningLogRepository.save(screeningLogData);
         patientTracker.setScreeningLogId(screeningLogResponse.getId());
+        patientTracker.setReferredReasons((Objects.isNull(screeningLogDto.getReferredReasons()) ||
+                (screeningLogDto.getReferredReasons().isEmpty())) ? null
+                : screeningLogDto.getReferredReasons());
         MentalHealth mentalHealth = addMentalHealth(screeningLogDto, patientTracker, site.getTenantId());
         if (Objects.isNull(patientTracker.getId()) && !patientTracker.getPatientStatus().equals(Constants.ENROLLED)) {
             patientTracker = patientTrackerService.addOrUpdatePatientTracker(patientTracker);

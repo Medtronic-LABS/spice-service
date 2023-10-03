@@ -10,6 +10,7 @@ import com.mdtlabs.coreplatform.common.model.dto.spice.MyPatientListDTO;
 import com.mdtlabs.coreplatform.common.model.dto.spice.PatientFilterDTO;
 import com.mdtlabs.coreplatform.common.model.dto.spice.PatientRequestDTO;
 import com.mdtlabs.coreplatform.common.model.dto.spice.PatientSortDTO;
+import com.mdtlabs.coreplatform.common.model.dto.spice.PatientTrackerDTO;
 import com.mdtlabs.coreplatform.common.model.dto.spice.ResponseListDTO;
 import com.mdtlabs.coreplatform.common.model.dto.spice.SearchPatientListDTO;
 import com.mdtlabs.coreplatform.common.model.entity.spice.BpLog;
@@ -24,10 +25,7 @@ import com.mdtlabs.coreplatform.spiceservice.util.TestDataProvider;
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
-import org.junit.jupiter.params.ParameterizedTest;
-import org.junit.jupiter.params.provider.Arguments;
 import org.junit.jupiter.params.provider.CsvSource;
-import org.junit.jupiter.params.provider.MethodSource;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.MockedStatic;
@@ -51,7 +49,6 @@ import java.util.List;
 import java.util.Map;
 import java.util.Objects;
 import java.util.Optional;
-import java.util.stream.Stream;
 
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.mockito.Mockito.atLeastOnce;
@@ -827,4 +824,19 @@ class PatientTrackerServiceTest {
                 patientTrackerService.getPatientTrackerByQrCode(null);
         });
     }
+    
+    @Test
+    void updateNextMedicalReviewDate() {
+        //given
+    	PatientTrackerDTO patientTrackerDTO = TestDataProvider.getPatientTrackerDTO();
+    	patientTrackerDTO.setNextMedicalReviewDate(new Date());
+        Optional<PatientTracker> patientTracker = Optional.of(TestDataProvider.getPatientTracker());
+        //when
+        when(patientTrackerRepository.findById(
+                patientTrackerDTO.getId())).thenReturn(patientTracker);
+        //then
+        patientTrackerService.updateNextMedicalReviewDate(patientTrackerDTO);
+        verify(patientTrackerRepository, atLeastOnce()).save(patientTracker.get());
+    }
+
 }

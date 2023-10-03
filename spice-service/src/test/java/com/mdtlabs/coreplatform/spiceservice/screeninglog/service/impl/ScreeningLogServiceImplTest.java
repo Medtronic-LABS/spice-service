@@ -171,6 +171,7 @@ class ScreeningLogServiceImplTest {
     void addScreeningLog() {
         // given
         ScreeningLogDTO screeningLogDTO = TestDataProvider.getScreeningLogDTO();
+        screeningLogDTO.setReferredReasons(List.of("BP", "BG"));
         ScreeningLog screeningLog = TestDataProvider.getScreeningLog();
         screeningLogDTO.getBpLog().setBpLogDetails(TestDataProvider.getBpLogDetails());
         Site site = TestDataProvider.getSiteObject();
