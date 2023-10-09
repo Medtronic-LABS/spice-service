@@ -937,8 +937,10 @@ public class PatientServiceImpl extends GenericServiceImpl<Patient> implements P
      */
     public PatientDetailDTO getPatientBasicDetails(CommonRequestDTO request) {
         isPatientTrackIdExist(request.getId());
-        return mapper.map(patientRepository.findByIdAndIsDeleted(request.getId(), Constants.BOOLEAN_FALSE),
-            PatientDetailDTO.class);
+        PatientDetailDTO detailsDTO = new PatientDetailDTO();
+        mapper.map(patientRepository.findByIdAndIsDeleted(request.getId(), Constants.BOOLEAN_FALSE), detailsDTO);
+        detailsDTO.setNextMedicalReviewDate(patientTrackerRepository.findByPatientId(request.getId()).getNextMedicalReviewDate());
+        return detailsDTO;
     }
 
     /**

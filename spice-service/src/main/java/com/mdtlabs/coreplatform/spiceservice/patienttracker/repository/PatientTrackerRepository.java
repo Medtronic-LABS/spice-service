@@ -324,5 +324,14 @@ public interface PatientTrackerRepository extends JpaRepository<PatientTracker, 
      * @return PatientTracker Entity
      */
     public List<PatientTracker> findByQrCode(String qrCode);
+    
+    /**
+     * <p>
+     * This method finds a patient tracker by patient id.
+     * </p>
+     * @param id
+     * @return PatientTracker Entity
+     */
+	public PatientTracker findByPatientId(Long id);
 
 }
