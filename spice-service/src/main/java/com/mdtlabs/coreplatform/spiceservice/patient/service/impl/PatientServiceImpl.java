@@ -527,7 +527,7 @@ public class PatientServiceImpl extends GenericServiceImpl<Patient> implements P
             }
 
             patientTracker.setIsConfirmDiagnosis(Constants.BOOLEAN_FALSE);
-            if (!diagnosisList.isEmpty()) {
+            if (!Objects.isNull(diagnosisList) && !diagnosisList.isEmpty()) {
                 patientTracker.setIsConfirmDiagnosis(Constants.BOOLEAN_TRUE);
             }
             patientTracker.setConfirmDiagnosis(diagnosisList);
@@ -903,7 +903,7 @@ public class PatientServiceImpl extends GenericServiceImpl<Patient> implements P
     /**
      * {@inheritDoc}
      */
-    public List<String> getConfirmDiagnosisValues(PatientTracker patientTracker, DiagnosisDTO diagnosisDto) {
+	public List<String> getConfirmDiagnosisValues(PatientTracker patientTracker, DiagnosisDTO diagnosisDto) {
         List<String> diagnosisList = new ArrayList<>();
         List<String> overallDiagnosis = new ArrayList<>();
 
@@ -929,7 +929,7 @@ public class PatientServiceImpl extends GenericServiceImpl<Patient> implements P
                 .filter(diagnosis -> !overallDiagnosis.contains(diagnosis)).toList();
         }
         diagnosisList.addAll(previousOtherDiagnosis);
-        return diagnosisList;
+        return diagnosisList.isEmpty() ? null : diagnosisList;
     }
 
     /**

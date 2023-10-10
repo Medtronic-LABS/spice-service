@@ -1469,7 +1469,7 @@ class PatientServiceImplTest {
 
         //then
         actualList = patientService.getConfirmDiagnosisValues(patientTracker, diagnosisDTO);
-        Assertions.assertTrue(actualList.isEmpty());
+        Assertions.assertNull(actualList);
 
         //given
         patientTracker.setConfirmDiagnosis(List.of(Constants.DIABETES, Constants.HYPERTENSION, Constants.ANXIETY,
