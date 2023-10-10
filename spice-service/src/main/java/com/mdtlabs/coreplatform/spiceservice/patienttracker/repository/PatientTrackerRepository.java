@@ -53,6 +53,7 @@ public interface PatientTrackerRepository extends JpaRepository<PatientTracker, 
     public static final String SEARCH_PATIENTS = FROM_PATIENT_TRACKER
         + " WHERE (:tenantId IS null OR pTracker.tenantId = :tenantId) "
         + " AND (:operatingUnitId IS null OR pTracker.operatingUnitId = :operatingUnitId)"
+        + " AND (:countryId IS null OR pTracker.countryId = :countryId)"
         + " AND (:nextMedicalReviewStartDate IS null OR pTracker.nextMedicalReviewDate >= CAST(:nextMedicalReviewStartDate timestamp))"
         + " AND (:nextMedicalReviewEndDate IS null OR pTracker.nextMedicalReviewDate <= CAST(:nextMedicalReviewEndDate timestamp))"
         + " AND (:lastAssessmentStartDate IS null OR pTracker.nextBpAssessmentDate >= CAST(:lastAssessmentStartDate timestamp))"
@@ -243,6 +244,7 @@ public interface PatientTrackerRepository extends JpaRepository<PatientTracker, 
     @Query(value = SEARCH_PATIENTS)
     public Page<PatientTracker> searchPatientsWithPagination(@Param(Constants.TENANT_PARAMETER_NAME) Long tenantId,
         @Param(Constants.OPERATING_UNIT_ID) Long operatingUnitId,
+        @Param(Constants.COUNTRY_ID) Long countryId,
         @Param(Constants.NEXT_MEDICAL_REVIEW_START_DATE) String medicalReviewStartDate,
         @Param(Constants.NEXT_MEDICAL_REVIEW_END_DATE) String medicalReviewEndDate,
         @Param(Constants.LAST_ASSESSMENT_START_DATE) String assessmentStartDate,
