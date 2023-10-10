@@ -1,6 +1,7 @@
 package com.mdtlabs.coreplatform.spiceservice.prescription.repository;
 
 import java.util.List;
+import java.util.Set;
 
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;
@@ -37,6 +38,9 @@ public interface PrescriptionHistoryRepository extends JpaRepository<Prescriptio
     public static final String GET_FILL_PRESCRIPTION_HISTORY = "FROM PrescriptionHistory"
             + " WHERE patientTrackId = :patientTrackId AND patientVisitId = :patientVisitId"
             + " AND lastRefillDate IS NOT null ORDER BY createdAt DESC ";
+
+
+    public static final String GET_PRESCRIPTION_HISTORY_BY_PRESCRIPTION = "FROM PrescriptionHistory as ph where ph.prescriptionId in (:prescriptionIds) order by ph.prescriptionId, ph.createdAt desc";
     
     /**
      * <p>
@@ -107,4 +111,12 @@ public interface PrescriptionHistoryRepository extends JpaRepository<Prescriptio
      * @return PrescriptionHistory entity
      */
     public List<PrescriptionHistory> findBypatientTrackId(long patientTrackId);
+
+    /**
+     * Gets Prescription history by prescription Ids
+     * @param prescriptionIds
+     * @return
+     */
+    @Query(value = GET_PRESCRIPTION_HISTORY_BY_PRESCRIPTION)
+    public List<PrescriptionHistory> getPrescriptionHistories(List<Long> prescriptionIds);
 }

@@ -257,4 +257,10 @@ public class GlucoseLogServiceImpl implements GlucoseLogService {
             glucoseLogsDto.getLatestGlucoseLog().setSymptoms(names);
         }
     }
+
+    public List<GlucoseLog> getRecentGlucoseLog(Long patientTrackId) {
+        Pageable pageable = Pagination.setPagination(0, 3, Constants.BG_TAKEN_ON, false);
+        Page<GlucoseLog> glucoseLogs = glucoseLogRepository.getGlucoseLogs(patientTrackId, pageable);
+        return glucoseLogs.toList();
+    }
 }

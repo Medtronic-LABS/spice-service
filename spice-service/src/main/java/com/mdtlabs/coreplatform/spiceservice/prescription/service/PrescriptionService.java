@@ -3,6 +3,7 @@ package com.mdtlabs.coreplatform.spiceservice.prescription.service;
 import java.io.IOException;
 import java.util.Date;
 import java.util.List;
+import java.util.Map;
 
 import javax.validation.Valid;
 
@@ -128,4 +129,19 @@ public interface PrescriptionService {
      */
     public List<PrescriptionHistory> getPrescriptions(Long patientVisitId);
 
+    /**
+     * Gets a List of prescription by patientTrackId
+     * 
+     * @param patientTrackId
+     * @return List<Prescription>
+     */
+    public List<Prescription> getPrescriptionsByPatientTrackId(Long patientTrackId);    
+    
+    /**
+     * Gets Prescription history by prescription Ids
+     * 
+     * @param prescriptionIds
+     * @return  Map<Long, List<PrescriptionHistory>>
+     */
+    public Map<Long, List<PrescriptionHistory>> getPrescriptionHistoryByPrescriptions(List<Long> prescriptionIds);
 }

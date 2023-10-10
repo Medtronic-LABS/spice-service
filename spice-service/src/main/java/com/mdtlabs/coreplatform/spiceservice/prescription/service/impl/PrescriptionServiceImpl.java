@@ -686,4 +686,28 @@ public class PrescriptionServiceImpl implements PrescriptionService {
             Constants.BOOLEAN_TRUE);
     }
 
+    /**
+     * {@inheritDoc}
+     */
+    public  List<Prescription> getPrescriptionsByPatientTrackId(Long patientTrackId) {
+        return prescriptionRepository.findByPatientTrackIdAndIsDeleted(patientTrackId, false);
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    public Map<Long, List<PrescriptionHistory>> getPrescriptionHistoryByPrescriptions(List<Long> prescriptionIds) {
+        List<PrescriptionHistory> prescriptionHistories = prescriptionHistoryRepository.getPrescriptionHistories(prescriptionIds);
+        Map<Long, List<PrescriptionHistory>> prescriptionHistoryMap = new HashMap<>();
+        if (!Objects.isNull(prescriptionHistories)) {
+            prescriptionHistories.stream().forEach(prescriptionHistory -> {
+                if (!prescriptionHistoryMap.containsKey(prescriptionHistory.getPrescriptionId())) {
+                    prescriptionHistoryMap.put(prescriptionHistory.getPrescriptionId(), new ArrayList<>());
+                }
+                prescriptionHistoryMap.get(prescriptionHistory.getPrescriptionId()).add(prescriptionHistory);
+            });
+        }
+        return prescriptionHistoryMap;
+    }
+
 }

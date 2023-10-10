@@ -1,5 +1,7 @@
 package com.mdtlabs.coreplatform.spiceservice.glucoselog.service;
 
+import java.util.List;
+
 import com.mdtlabs.coreplatform.common.model.dto.spice.PatientGlucoseLogDTO;
 import com.mdtlabs.coreplatform.common.model.dto.spice.RequestDTO;
 import com.mdtlabs.coreplatform.common.model.entity.spice.GlucoseLog;
@@ -63,5 +65,13 @@ public interface GlucoseLogService {
      */
     public GlucoseLog findFirstByPatientTrackIdAndIsDeletedOrderByBgTakenOnDesc(Long patientTrackId,
             Boolean booleanFalse);
+
+	/**
+	 * Gets Recents glucose logs
+	 * 
+	 * @param patientTrackId
+	 * @return
+	 */
+	public List<GlucoseLog> getRecentGlucoseLog(Long patientTrackId);
 
 }

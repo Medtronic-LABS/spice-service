@@ -20,15 +20,18 @@ import com.mdtlabs.coreplatform.common.Constants;
 import com.mdtlabs.coreplatform.common.annotations.TenantValidation;
 import com.mdtlabs.coreplatform.common.exception.SpiceValidation;
 import com.mdtlabs.coreplatform.common.logger.Logger;
+import com.mdtlabs.coreplatform.common.model.dto.spice.CommonRequestDTO;
 import com.mdtlabs.coreplatform.common.model.dto.spice.FillPrescriptionRequestDTO;
 import com.mdtlabs.coreplatform.common.model.dto.spice.FillPrescriptionResponseDTO;
 import com.mdtlabs.coreplatform.common.model.dto.spice.PrescriptionDTO;
 import com.mdtlabs.coreplatform.common.model.dto.spice.PrescriptionHistoryResponse;
+import com.mdtlabs.coreplatform.common.model.dto.spice.PrescriptionPredictionDTO;
 import com.mdtlabs.coreplatform.common.model.dto.spice.PrescriptionRequestDTO;
 import com.mdtlabs.coreplatform.common.model.dto.spice.QualipharmPrescriptionResponseDTO;
 import com.mdtlabs.coreplatform.common.model.dto.spice.RequestDTO;
 import com.mdtlabs.coreplatform.common.model.dto.spice.SearchRequestDTO;
 import com.mdtlabs.coreplatform.common.model.entity.spice.PrescriptionHistory;
+import com.mdtlabs.coreplatform.spiceservice.common.IntensificationAlgorithm;
 import com.mdtlabs.coreplatform.spiceservice.message.SuccessCode;
 import com.mdtlabs.coreplatform.spiceservice.message.SuccessResponse;
 import com.mdtlabs.coreplatform.spiceservice.prescription.service.PrescriptionService;
@@ -46,6 +49,9 @@ public class PrescriptionController {
 
     @Autowired
     private PrescriptionService prescriptionService;
+
+    @Autowired
+    private IntensificationAlgorithm intensificationAlgorithm;
 
     /**
      * <p>
@@ -186,6 +192,12 @@ public class PrescriptionController {
         }
         return new SuccessResponse<>(SuccessCode.REFILL_PRESCRIPTION_GET, new ArrayList<>(), 
             Constants.LONG_ZERO, HttpStatus.OK);
+    }
+
+    @PostMapping(path = "/prescription/prediction")
+    public SuccessResponse<PrescriptionPredictionDTO> getPrescriptionPrediction(@RequestBody CommonRequestDTO request) {
+        return new SuccessResponse<>(SuccessCode.PRESCRIPTION_PREDICTION,
+                intensificationAlgorithm.getMedicationSuggestion(request.getPatientTrackId()), HttpStatus.OK);
     }
 
 }
