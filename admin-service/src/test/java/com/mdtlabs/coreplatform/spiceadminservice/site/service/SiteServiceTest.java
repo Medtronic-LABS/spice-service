@@ -549,11 +549,34 @@ class SiteServiceTest {
 
         //then
         ResponseListDTO actualResponse = siteService.getSites(requestDTO);
-        TestCommonMethods.cleanUp();
         assertNotNull(actualResponse);
         assertEquals(TestConstants.TWO, actualResponse.getTotalCount());
         assertEquals(siteListDTOs, actualResponse.getData());
         assertEquals(siteListDTOs.get(0), actualResponse.getData().get(0));
+
+        //Negative Scenario
+        //given
+        organization.setFormName(Constants.ACCOUNT);
+
+        //when
+        when(userApiInterface.getOrganizationById("BearerTest", TestConstants.ONE, TestConstants.ONE)).thenReturn(organizationResponseEntity);
+        when(siteRepository.getAllSite(Constants.EMPTY, null, TestConstants.ONE, null, pageable)).thenReturn(sitePage);
+
+        //then
+        actualResponse = siteService.getSites(requestDTO);
+        assertNotNull(actualResponse);
+
+        //given
+        organization.setFormName(Constants.OPERATING_UNIT);
+
+        //when
+        when(userApiInterface.getOrganizationById("BearerTest", TestConstants.ONE, TestConstants.ONE)).thenReturn(organizationResponseEntity);
+        when(siteRepository.getAllSite(Constants.EMPTY, null, null, TestConstants.ONE, pageable)).thenReturn(sitePage);
+
+        //then
+        actualResponse = siteService.getSites(requestDTO);
+        TestCommonMethods.cleanUp();
+        assertNotNull(actualResponse);
     }
 
     @Test

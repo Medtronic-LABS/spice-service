@@ -2002,5 +2002,13 @@ public class TestDataProvider {
         patientLabTest.add(Map.of(Constants.ID, 3L, "labTestId", 1L, "labTestName", "HbA1c", "patientTrackId", 1L, "createdAt", new Date()));
         return patientLabTest;
     }
-    
+
+    public static MentalHealthDetails getMentalHealthDetails() {
+        MentalHealthDetails mentalHealthDetails = new MentalHealthDetails();
+        mentalHealthDetails.setQuestionId(1L);
+        mentalHealthDetails.setAnswerId(1L);
+        mentalHealthDetails.setDisplayOrder(1);
+        mentalHealthDetails.setScore(5);
+        return mentalHealthDetails;
+    }
 }

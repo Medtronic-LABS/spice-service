@@ -57,6 +57,7 @@ import com.mdtlabs.coreplatform.common.model.entity.spice.BpLog;
 import com.mdtlabs.coreplatform.common.model.entity.spice.BpLogDetails;
 import com.mdtlabs.coreplatform.common.model.entity.spice.GlucoseLog;
 import com.mdtlabs.coreplatform.common.model.entity.spice.MentalHealth;
+import com.mdtlabs.coreplatform.common.model.entity.spice.MentalHealthDetails;
 import com.mdtlabs.coreplatform.common.model.entity.spice.PatientAssessment;
 import com.mdtlabs.coreplatform.common.model.entity.spice.PatientDiagnosis;
 import com.mdtlabs.coreplatform.common.model.entity.spice.PatientPregnancyDetails;
@@ -555,13 +556,18 @@ class ScreeningLogServiceImplTest {
     @DisplayName("addScreeningLog Test Positive Cases")
     void addScreeningLogNullBioData() {
         // given
+        List<MentalHealthDetails> mentalHealthDetails = List.of(TestDataProvider.getMentalHealthDetails());
         ScreeningLogDTO screeningLogDTO = TestDataProvider.getScreeningLogDTO();
+        screeningLogDTO.getPhq4().setPhq4Score(7);
+        screeningLogDTO.getPhq4().setPhq4RiskLevel(Constants.RISK_LEVEL);
+        screeningLogDTO.getPhq4().setPhq4MentalHealth(mentalHealthDetails);
         screeningLogDTO.setSubstanceAbuse(null);
         screeningLogDTO.setSuicideScreener(null);
         ScreeningLog screeningLog = TestDataProvider.getScreeningLog();
         PatientAssessment patientAssessment = TestDataProvider.getPatientAssessment();
         screeningLogDTO.getBpLog().setBpLogDetails(TestDataProvider.getBpLogDetails());
-        Site site = TestDataProvider.getSiteObject();
+        Site site = TestDataProvider.getSite();
+        site.setTenantId(1L);
         MockedStatic<CommonUtil> commonUtil = mockStatic(CommonUtil.class);
         MockedStatic<UserSelectedTenantContextHolder> userHolder = mockStatic(UserSelectedTenantContextHolder.class);
         ScreeningLog screeningLogWithId = TestDataProvider.getScreeningLog();
@@ -574,10 +580,18 @@ class ScreeningLogServiceImplTest {
         screeningLogWithId.setId(1l);
         screeningLogWithOutId.setIsLatest(true);
         ResponseEntity<Site> siteDetails = new ResponseEntity<>(site, HttpStatus.OK);
-        // when
         MockedStatic<UserContextHolder> userContextHolder = mockStatic(UserContextHolder.class);
         UserDTO userDTO = TestDataProvider.getUserDTO();
         userDTO.setId(1L);
+        MentalHealth mentalHealth = TestDataProvider.getMentalHealth();
+        mentalHealth.setLatest(Boolean.TRUE);
+        mentalHealth.setTenantId(patientTracker.getTenantId());
+        mentalHealth.setAssessmentTenantId(1L);
+        mentalHealth.setPhq4Score(screeningLogDTO.getPhq4().getPhq4Score());
+        mentalHealth.setPhq4RiskLevel(screeningLogDTO.getPhq4().getPhq4RiskLevel());
+        mentalHealth.setPhq4MentalHealth(screeningLogDTO.getPhq4().getPhq4MentalHealth());
+        MentalHealth newMentalHealth = mentalHealth;
+        newMentalHealth.setId(1L);
 
         // when
         commonUtil.when(CommonUtil::getAuthToken).thenReturn("BearerTest");
@@ -592,6 +606,9 @@ class ScreeningLogServiceImplTest {
         when(screeningMapper.mapPatientTracker(patientTracker, screeningLogDTO, site)).thenReturn(patientTracker);
         when(screeningLogRepository.save(screeningLogWithOutId)).thenReturn(screeningLogWithId);
         commonUtil.when(() -> CommonUtil.isGlucoseLogGiven(screeningLogDTO.getGlucoseLog())).thenReturn(true);
+        when(mentalHealthService.createMentalHealth(mentalHealth, patientTracker, Boolean.TRUE)).thenReturn(newMentalHealth);
+        doNothing().when(patientTrackerService).resetMentalHealthDetails(patientTracker);
+        doNothing().when(mentalHealthService).setPhq4Score(mentalHealth);
 
         //then
         ScreeningLog response = screeningLogServiceImpl.addScreeningLog(screeningLogDTO);

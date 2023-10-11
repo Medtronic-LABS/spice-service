@@ -30,7 +30,9 @@ import com.mdtlabs.coreplatform.common.model.dto.spice.MentalHealthDTO;
 import com.mdtlabs.coreplatform.common.model.dto.spice.RequestDTO;
 import com.mdtlabs.coreplatform.common.model.entity.spice.MentalHealth;
 import com.mdtlabs.coreplatform.common.model.entity.spice.MentalHealthDetails;
+import com.mdtlabs.coreplatform.common.model.entity.spice.PatientAssessment;
 import com.mdtlabs.coreplatform.common.model.entity.spice.PatientTracker;
+import com.mdtlabs.coreplatform.spiceservice.assessment.repository.PatientAssessmentRepository;
 import com.mdtlabs.coreplatform.spiceservice.common.mapper.MentalHealthMapper;
 import com.mdtlabs.coreplatform.spiceservice.mentalhealth.repository.MentalHealthRepository;
 import com.mdtlabs.coreplatform.spiceservice.patienttracker.service.PatientTrackerService;
@@ -59,6 +61,8 @@ public class MentalHealthServiceImplTest {
     private MentalHealthMapper mentalHealthMapper;
     @Mock
     private ModelMapper mapper;
+    @Mock
+    private PatientAssessmentRepository assessmentRepository;
 
     @Test
     @DisplayName("MentalHealthCreate BadRequest Test")
@@ -118,6 +122,7 @@ public class MentalHealthServiceImplTest {
         // given
         MentalHealth mentalHealth = TestDataProvider.getMentalHealth();
         mentalHealth.setId(null);
+        PatientAssessment assessment = TestDataProvider.getPatientAssessment();
 
         // when
         when(patientTrackerService.getPatientTrackerById(mentalHealth.getPatientTrackId()))
@@ -127,6 +132,8 @@ public class MentalHealthServiceImplTest {
         when(mapper.getConfiguration()).thenReturn(new InheritingConfiguration());
         doNothing().when(mapper).map(mentalHealth, mentalHealth);
         when(mentalHealthRepository.save(mentalHealth)).thenReturn(mentalHealth);
+        when(assessmentRepository.save(new PatientAssessment(null, null, Constants.FREQUENCY_MEDICAL_REVIEW, mentalHealth.getTenantId(), mentalHealth.getPatientTrackId(), mentalHealth.getAssessmentTenantId(), mentalHealth.getId())))
+                .thenReturn(assessment);
 
         // then
         MentalHealth mentalHealthResponse = mentalHealthServiceImpl.createOrUpdateMentalHealth(mentalHealth);
@@ -141,6 +148,7 @@ public class MentalHealthServiceImplTest {
         // given
         MentalHealth mentalHealth = TestDataProvider.getMentalHealth();
         mentalHealth.setId(null);
+        PatientAssessment assessment = TestDataProvider.getPatientAssessment();
 
         // when
         when(patientTrackerService.getPatientTrackerById(mentalHealth.getPatientTrackId()))
@@ -149,6 +157,8 @@ public class MentalHealthServiceImplTest {
                 .thenReturn(null);
         when(mentalHealthRepository.save(mentalHealth)).thenReturn(mentalHealth);
         when(mapper.getConfiguration()).thenReturn(new InheritingConfiguration());
+        when(assessmentRepository.save(new PatientAssessment(null, null, Constants.FREQUENCY_MEDICAL_REVIEW, mentalHealth.getTenantId(), mentalHealth.getPatientTrackId(), mentalHealth.getAssessmentTenantId(), mentalHealth.getId())))
+                .thenReturn(assessment);
 
         // then
         MentalHealth mentalHealthResponse = mentalHealthServiceImpl.createOrUpdateMentalHealth(mentalHealth);
@@ -167,6 +177,7 @@ public class MentalHealthServiceImplTest {
         List<MentalHealthDetails> mentalHealthList = new ArrayList<MentalHealthDetails>();
         mentalHealth.setId(null);
         mentalHealthList.add(mentalHealthDetails);
+        PatientAssessment assessment = TestDataProvider.getPatientAssessment();
 
         // when
         when(patientTrackerService.getPatientTrackerById(mentalHealth.getPatientTrackId()))
@@ -176,6 +187,8 @@ public class MentalHealthServiceImplTest {
         when(mentalHealthRepository.save(mentalHealth)).thenReturn(mentalHealth);
         when(mapper.getConfiguration()).thenReturn(new InheritingConfiguration());
         mentalHealth.setPhq4MentalHealth(mentalHealthList);
+        when(assessmentRepository.save(new PatientAssessment(null, null, Constants.FREQUENCY_MEDICAL_REVIEW, mentalHealth.getTenantId(), mentalHealth.getPatientTrackId(), mentalHealth.getAssessmentTenantId(), mentalHealth.getId())))
+                .thenReturn(assessment);
 
         // then
         MentalHealth mental = mentalHealthServiceImpl.createOrUpdateMentalHealth(mentalHealth);
@@ -370,5 +383,29 @@ public class MentalHealthServiceImplTest {
         Assertions.assertNotNull(mentalHealthResponse);
         Assertions.assertEquals(mentalHealth.isDeleted(), mentalHealthResponse.isDeleted());
         Assertions.assertEquals(mentalHealth.isLatest(), mentalHealthResponse.isLatest());
+    }
+
+    @Test
+    void mapExistingMentalHealth() {
+        //given
+        MentalHealth existingMentalHealth = TestDataProvider.getMentalHealth();
+        existingMentalHealth.setPhq4MentalHealth(List.of(TestDataProvider.getMentalHealthDetails()));
+        existingMentalHealth.setPhq9MentalHealth(List.of(TestDataProvider.getMentalHealthDetails()));
+        existingMentalHealth.setGad7MentalHealth(List.of(TestDataProvider.getMentalHealthDetails()));
+        MentalHealth mentalHealth = new MentalHealth();
+        mentalHealth.setPhq4Score(Constants.ONE);
+        mentalHealth.setPhq4FirstScore(Constants.ONE);
+        mentalHealth.setPhq4SecondScore(Constants.ONE);
+        mentalHealth.setPhq4RiskLevel(Constants.RISK_LEVEL);
+        mentalHealth.setPhq9MentalHealth(null);
+        mentalHealth.setPhq9Score(Constants.ONE);
+        mentalHealth.setPhq9RiskLevel(Constants.RISK_LEVEL);
+        mentalHealth.setGad7MentalHealth(null);
+        mentalHealth.setGad7Score(Constants.ONE);
+        mentalHealth.setGad7RiskLevel(Constants.RISK_LEVEL);
+
+        //then
+        MentalHealth response = mentalHealthServiceImpl.mapExistingMentalHealth(mentalHealth, existingMentalHealth);
+        Assertions.assertNotNull(response);
     }
 }

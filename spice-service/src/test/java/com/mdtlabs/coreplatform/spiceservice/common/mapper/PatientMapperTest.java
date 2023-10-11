@@ -156,5 +156,15 @@ class PatientMapperTest {
         actualPatientTracker = patientMapper.setPatientTracker(patient, enrollmentRequestDTO,
                 patientTracker, site);
         Assertions.assertEquals(patientTracker, actualPatientTracker);
+
+        //given
+        patient.setIsPregnant(Boolean.TRUE);
+        patient.setAge(17);
+        patientTracker.setIsPregnancyRisk(Boolean.FALSE);
+
+        //then
+        actualPatientTracker = patientMapper.setPatientTracker(patient, enrollmentRequestDTO,
+                patientTracker, site);
+        Assertions.assertEquals(patientTracker, actualPatientTracker);
     }
 }

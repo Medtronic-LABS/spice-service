@@ -1548,6 +1548,6 @@ class PatientServiceImplTest {
 
         //then
         List<String> response = patientService.getConfirmDiagnosisValues(patientTracker , diagnosisDTO);
-        Assertions.assertNotNull(response);
+        Assertions.assertNull(response);
     }
 }
