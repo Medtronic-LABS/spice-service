@@ -1,15 +1,21 @@
 package com.mdtlabs.coreplatform.spiceservice.patientlabtest.service.impl;
 
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.Collections;
 import java.util.Date;
+import java.util.HashMap;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
 import java.util.Set;
+import java.util.stream.Collectors;
 
+import org.modelmapper.ModelMapper;
+import org.modelmapper.convention.MatchingStrategies;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -40,6 +46,7 @@ import com.mdtlabs.coreplatform.common.model.entity.spice.PatientTracker;
 import com.mdtlabs.coreplatform.common.model.entity.spice.PatientTreatmentPlan;
 import com.mdtlabs.coreplatform.common.model.entity.spice.PatientVisit;
 import com.mdtlabs.coreplatform.common.util.CommonUtil;
+import com.mdtlabs.coreplatform.common.util.DateUtil;
 import com.mdtlabs.coreplatform.spiceservice.AdminApiInterface;
 import com.mdtlabs.coreplatform.spiceservice.UserApiInterface;
 import com.mdtlabs.coreplatform.spiceservice.common.mapper.PatientLabTestMapper;
@@ -84,6 +91,9 @@ public class PatientLabTestServiceImpl implements PatientLabTestService {
 
     @Autowired
     private UserApiInterface userApiInterface;
+    
+    @Value("${app.labTestIntensificationList}")
+    private String labTestIntensificationList;
 
     /**
      * {@inheritDoc}
@@ -586,4 +596,19 @@ public class PatientLabTestServiceImpl implements PatientLabTestService {
         return adminApiInterface.getLabtestResults(CommonUtil.getAuthToken(), UserSelectedTenantContextHolder.get(),
                 labTestId);
     }
+
+    /**
+     * {@inheritDoc}
+     */
+    public List<Map<String, Object>> getPatientLabTestWithRecommendation(Long patientTrackId, List<String> labTestNames, Boolean isDeleted) {
+        return patientLabTestRepository.getPatientLabTestWithRecommendation(patientTrackId, labTestNames, isDeleted);
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    public List<PatientLabTestResult> getPatientLabTests(List<Long> labTestIds, Boolean isDeleted) {
+        return patientLabTestResultRepository.getPatientLabTests(labTestIds, isDeleted);
+    }
+
 }

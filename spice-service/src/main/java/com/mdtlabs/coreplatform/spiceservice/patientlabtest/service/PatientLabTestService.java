@@ -1,9 +1,12 @@
 package com.mdtlabs.coreplatform.spiceservice.patientlabtest.service;
 
 import java.util.List;
+import java.util.Map;
 
+import com.mdtlabs.coreplatform.common.Constants;
 import com.mdtlabs.coreplatform.common.model.dto.spice.GetRequestDTO;
 import com.mdtlabs.coreplatform.common.model.dto.spice.LabTestResultDTO;
+import com.mdtlabs.coreplatform.common.model.dto.spice.PatientLabTestDTO;
 import com.mdtlabs.coreplatform.common.model.dto.spice.PatientLabTestRequestDTO;
 import com.mdtlabs.coreplatform.common.model.dto.spice.PatientLabTestResponseDTO;
 import com.mdtlabs.coreplatform.common.model.dto.spice.PatientLabTestResultRequestDTO;
@@ -122,4 +125,27 @@ public interface PatientLabTestService {
      * @return List - list of lab test result
      */
     public List<LabTestResultDTO> getLabtestResults(Long labTestId);
+
+    /**
+     * <p>
+     * Get Patient Lab test by patientTrackId and labtestnames.
+     * </p>
+     * @param patientTrackId - Holds patientTrackId
+     * @param labTestNames -Holds list of labtest names
+     * @param isDeleted - Holds boolean value isDeleted
+     * @return - Returns list of labtests
+     */
+    public List<Map<String, Object>> getPatientLabTestWithRecommendation(Long patientTrackId, List<String> labTestNames, Boolean isDeleted);
+
+    /**
+     * <p>
+     * Get list of patient lab test list by testIds
+     * </p>
+     * @param labTestIds - Holds lab testIds
+     * @param isDeleted - Holds boolean value isDeleted
+     * @return - Returns list of Labtest results
+     */
+    public List<PatientLabTestResult> getPatientLabTests(List<Long> labTestIds, Boolean isDeleted);
+
+
 }

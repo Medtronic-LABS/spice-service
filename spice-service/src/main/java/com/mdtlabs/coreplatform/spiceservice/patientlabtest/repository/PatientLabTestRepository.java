@@ -8,6 +8,7 @@ import org.springframework.stereotype.Repository;
 import com.mdtlabs.coreplatform.common.model.entity.spice.PatientLabTest;
 
 import java.util.List;
+import java.util.Map;
 
 /**
  * <p>
@@ -34,6 +35,11 @@ public interface PatientLabTestRepository extends JpaRepository<PatientLabTest, 
     public static final String GET_PATIENT_LABTEST_WITHOUT_RESULTS = "SELECT labtests from PatientLabTest as labtests "
             + "where labtests.resultDate is null AND labtests.patientTrackId =:patientTrackId AND labtests.tenantId"
             + "=:tenantId AND labtests.isDeleted = false";
+    
+    public static final String GET_PATIENT_LABTEST_RECOMMENDATION = "SELECT plt.id as id, lt.id as labTestId, lt.name as labTestName, plt.created_at  as createdAt "
+            + "FROM patient_lab_test plt "
+            + "JOIN lab_test lt on lt.id = plt.lab_test_id WHERE plt.patient_track_id = :patientTrackId AND plt.is_deleted = :isDeleted AND lt.is_deleted = :isDeleted "
+            + "AND lt.name IN (:labTestNames) ORDER BY plt.lab_test_id, plt.result_date, plt.created_at DESC";
     
     /**
      * <p>
@@ -143,4 +149,18 @@ public interface PatientLabTestRepository extends JpaRepository<PatientLabTest, 
      * @return PatientLabTest entity
      */
     public List<PatientLabTest> findBypatientTrackId(long patientTrackId);
+
+    /**
+     * <p>
+     * Retrieves list of patient lab test by patientTrackId and labTestNames
+     * </p>
+     * 
+     * @param patientTrackId - Holds patinetTrackId
+     * @param labTestNames - Holds list of labTestNames
+     * @param isDeleted - key holds true or false
+     * @return - Returns list of labtest details.
+     */
+    @Query(value = GET_PATIENT_LABTEST_RECOMMENDATION, nativeQuery = true)
+    List<Map<String, Object>> getPatientLabTestWithRecommendation(@Param("patientTrackId") Long patientTrackId, @Param("labTestNames") List<String> labTestNames,
+                                                                      @Param("isDeleted") Boolean isDeleted);
 }

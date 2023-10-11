@@ -73,6 +73,7 @@ app:
       outbound:
          start: ${SHEDLOCK_OUTBOUND_START}
          stop: ${SHEDLOCK_OUTBOUND_STOP}
+   labTestIntensificationList: ${LAB_TEST_INTENSIFICATION_LIST}
    
 cloud:
   aws:

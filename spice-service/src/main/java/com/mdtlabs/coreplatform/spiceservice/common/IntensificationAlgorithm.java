@@ -1,24 +1,35 @@
 package com.mdtlabs.coreplatform.spiceservice.common;
 
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.Date;
+import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
+import java.util.stream.Collectors;
 
 import org.modelmapper.ModelMapper;
+import org.modelmapper.convention.MatchingStrategies;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 
 import com.mdtlabs.coreplatform.common.Constants;
+import com.mdtlabs.coreplatform.common.exception.DataNotAcceptableException;
+import com.mdtlabs.coreplatform.common.model.dto.spice.PatientLabTestDTO;
+import com.mdtlabs.coreplatform.common.model.dto.spice.PatientLabTestResultDTO;
 import com.mdtlabs.coreplatform.common.model.dto.spice.PrescriptionDTO;
 import com.mdtlabs.coreplatform.common.model.dto.spice.PrescriptionPredictionDTO;
+import com.mdtlabs.coreplatform.common.model.dto.spice.RequestDTO;
 import com.mdtlabs.coreplatform.common.model.entity.BaseEntity;
 import com.mdtlabs.coreplatform.common.model.entity.spice.GlucoseLog;
+import com.mdtlabs.coreplatform.common.model.entity.spice.PatientLabTestResult;
 import com.mdtlabs.coreplatform.common.model.entity.spice.Prescription;
 import com.mdtlabs.coreplatform.common.model.entity.spice.PrescriptionHistory;
 import com.mdtlabs.coreplatform.common.util.DateUtil;
 import com.mdtlabs.coreplatform.spiceservice.glucoselog.service.GlucoseLogService;
+import com.mdtlabs.coreplatform.spiceservice.patientlabtest.service.PatientLabTestService;
 import com.mdtlabs.coreplatform.spiceservice.prescription.service.PrescriptionService;
 
 @Service
@@ -29,6 +40,12 @@ public class IntensificationAlgorithm {
 
     @Autowired
     private PrescriptionService prescriptionService;
+    
+    @Autowired
+    private PatientLabTestService patientLabTestService;
+    
+    @Value("${app.labTestIntensificationList}")
+    private String labTestIntensificationList;
 
     ModelMapper mapper = new ModelMapper();
 
@@ -91,6 +108,77 @@ public class IntensificationAlgorithm {
                         && prescriptionHistoryOne.getDosageUnitValue().equals(prescriptionHistoryTwo.getDosageUnitValue());
         return value;
     }
-     
+
+    /**
+     * <p>
+     * Get lab test details by requestdata
+     * </p>
+     * 
+     * @param requestData - Contains request dto
+     * @return
+     */
+    public Map<String, List<PatientLabTestDTO>> getIntensificationDetails(RequestDTO requestData) {
+        if (Objects.isNull(requestData.getPatientTrackId())) {
+            throw new DataNotAcceptableException(1256);
+        }
+        Map<String, List<PatientLabTestDTO>> intensificationResult = new HashMap<>();
+        List<Long> labTestIds = new ArrayList<>();
+        List<String> labTestNames = Arrays.asList(labTestIntensificationList.split(Constants.COMMA));
+        List<Map<String, Object>> patientLabTests = patientLabTestService.getPatientLabTestWithRecommendation(requestData.getPatientTrackId(), labTestNames,
+                Constants.BOOLEAN_FALSE);
+        patientLabTests.stream().forEach(labTest -> {
+            ModelMapper mapper = new ModelMapper();
+            mapper.getConfiguration().setMatchingStrategy(MatchingStrategies.STANDARD);
+            PatientLabTestDTO patientLabTest = mapper.map(labTest, PatientLabTestDTO.class);
+            validateIntensificationCriteria(patientLabTest, intensificationResult, labTestIds);
+        });
+        Map<Long, List<PatientLabTestResultDTO>> labTestResult = fetchLabTestResult(labTestIds);
+        constructLabTestResult(intensificationResult, labTestResult);
+        return intensificationResult;
+    }
+
+    private void validateIntensificationCriteria(PatientLabTestDTO patientLabTest, Map<String, List<PatientLabTestDTO>> intensificationResult, List<Long> labTestIds) {
+        String labTestName = patientLabTest.getLabTestName();
+        Integer dateDiff = DateUtil.getCalendarDiff(patientLabTest.getCreatedAt(), new Date());
+        switch (labTestName) {
+            case Constants.HBA1C: {
+                if (Objects.isNull(intensificationResult.get(Constants.HBA1C))) {
+                    if (dateDiff > Constants.LAB_TEST_INTENSIFICATION_CRITERIA.get(Constants.HBA1C)) {
+                        intensificationResult.put(Constants.HBA1C, new ArrayList<>(Arrays.asList(patientLabTest)));
+                        labTestIds.add(patientLabTest.getId());
+                    }
+                } else if (intensificationResult.get(Constants.HBA1C).size() < Constants.THREE) {
+                    intensificationResult.get(Constants.HBA1C).add(patientLabTest);
+                    labTestIds.add(patientLabTest.getId());
+                }
+                break;
+            }
+            default:
+                break;
+        }
+    }
+
+    private Map<Long, List<PatientLabTestResultDTO>> fetchLabTestResult(List<Long> labTestIds) {
+        Map<Long, List<PatientLabTestResultDTO>> patientLabTestResultMap = new HashMap<>();
+        List<PatientLabTestResult> patientLabTestResults = patientLabTestService.getPatientLabTests(labTestIds, Constants.BOOLEAN_FALSE);
+        ModelMapper mapper = new ModelMapper();
+        mapper.getConfiguration().setMatchingStrategy(MatchingStrategies.STRICT);
+        patientLabTestResultMap = patientLabTestResults.stream()
+                .map(patientLabTestResult -> mapper.map(patientLabTestResult, PatientLabTestResultDTO.class))
+                .collect(Collectors.toList())
+                .stream()
+                .collect(Collectors.groupingBy(PatientLabTestResultDTO::getPatientLabTestId));
+        return patientLabTestResultMap;
+    }
+
+    private void constructLabTestResult(Map<String, List<PatientLabTestDTO>> intensificationResult, Map<Long, List<PatientLabTestResultDTO>> labTestResult) {
+        for (String intensificationResultKey : intensificationResult.keySet()) {
+            intensificationResult.get(intensificationResultKey).stream().forEach(result -> {
+                if (Objects.nonNull(labTestResult.get(result.getId()))) {
+                    result.setLabTestResult(labTestResult.get(result.getId()));
+                }
+            });
+        }
+    }
 
 }

@@ -19,12 +19,14 @@ import com.mdtlabs.coreplatform.common.annotations.TenantValidation;
 import com.mdtlabs.coreplatform.common.logger.Logger;
 import com.mdtlabs.coreplatform.common.model.dto.spice.GetRequestDTO;
 import com.mdtlabs.coreplatform.common.model.dto.spice.LabTestResultDTO;
+import com.mdtlabs.coreplatform.common.model.dto.spice.PatientLabTestDTO;
 import com.mdtlabs.coreplatform.common.model.dto.spice.PatientLabTestRequestDTO;
 import com.mdtlabs.coreplatform.common.model.dto.spice.PatientLabTestResponseDTO;
 import com.mdtlabs.coreplatform.common.model.dto.spice.PatientLabTestResultRequestDTO;
 import com.mdtlabs.coreplatform.common.model.dto.spice.RequestDTO;
 import com.mdtlabs.coreplatform.common.model.entity.spice.PatientLabTest;
 import com.mdtlabs.coreplatform.common.model.entity.spice.PatientLabTestResult;
+import com.mdtlabs.coreplatform.spiceservice.common.IntensificationAlgorithm;
 import com.mdtlabs.coreplatform.spiceservice.message.SuccessCode;
 import com.mdtlabs.coreplatform.spiceservice.message.SuccessResponse;
 import com.mdtlabs.coreplatform.spiceservice.patientlabtest.service.PatientLabTestService;
@@ -44,6 +46,9 @@ public class PatientLabTestController {
     
     @Autowired
     private PatientLabTestService patientLabTestService;
+    
+    @Autowired
+    private IntensificationAlgorithm intensificationAlgorithm;
 
     /**
      * <p>
@@ -173,5 +178,12 @@ public class PatientLabTestController {
         Logger.logDebug("In PatientLabTestController, get patient lab test by id");
         return new SuccessResponse<>(SuccessCode.GOT_PATIENT_LABTEST_RESULTS,
                 patientLabTestService.getLabtestResults(labTestId), null, HttpStatus.OK);
+    }
+    
+    @PostMapping("/prediction")
+    @TenantValidation
+    public SuccessResponse<Map<String, List<PatientLabTestDTO>>> getIntensificationDetails(@RequestBody RequestDTO requestData) {
+        return new SuccessResponse<>(SuccessCode.GOT_PATIENT_LABTEST_RESULTS,
+                intensificationAlgorithm.getIntensificationDetails(requestData), HttpStatus.OK);
     }
 }
