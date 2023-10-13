@@ -927,4 +927,29 @@ public class PrescriptionServiceImplTest {
         verify(patientVisitService, atLeastOnce()).updatePatientVisit(patientVisit);
 
     }
+
+    @Test
+    void testGetPrescriptionsByPatientTrackId() {
+        List<Prescription> prescriptions = new ArrayList<>();
+        when(prescriptionRepository.findByPatientTrackIdAndIsDeleted(1l, false)).thenReturn(prescriptions);
+        List<Prescription> response = prescriptionService.getPrescriptionsByPatientTrackId(1l);
+
+        Assertions.assertNotNull(response);
+    }
+
+    @Test
+    void testGetPrescriptionHistoryByPrescriptions() {
+        List<PrescriptionHistory> prescriptionHistories = null;
+        Map<Long, List<PrescriptionHistory>> prescriptionHistoryMap = new HashMap<>();
+
+        when(historyRepository.getPrescriptionHistories(List.of(1l))).thenReturn(null);
+        Map<Long, List<PrescriptionHistory>> response = prescriptionService.getPrescriptionHistoryByPrescriptions(List.of(1l));
+        Assertions.assertNotNull(response);
+
+        prescriptionHistories = List.of(new PrescriptionHistory());
+        when(historyRepository.getPrescriptionHistories(List.of(1l))).thenReturn(prescriptionHistories);
+        response = prescriptionService.getPrescriptionHistoryByPrescriptions(List.of(1l));
+        Assertions.assertNotNull(response);
+    }
+    
 }

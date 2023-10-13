@@ -49,21 +49,29 @@ public class IntensificationAlgorithm {
 
     ModelMapper mapper = new ModelMapper();
 
-    // If (RBS>10 mmol/L OR FBS>7 mmol/L OR HbA1c>7%) & (No Prescription change for more than three months)
+    @Value("${app.prescription-prediction-days}")
+    private String predictionDays;
+
+    /**
+     * Gets a medication suggestion for patient
+     * 
+     * @param patientTrackId
+     * @return
+     */
     public PrescriptionPredictionDTO getMedicationSuggestion(Long patientTrackId) {
         PrescriptionPredictionDTO prescriptionPrediction = null;
         List<GlucoseLog> recentBGLogs = glucoseLogService.getRecentGlucoseLog(patientTrackId);
         List<PrescriptionDTO> prescriptionResults = new ArrayList<>();
         if (!recentBGLogs.isEmpty()) {
             GlucoseLog latestGlucoseLog = recentBGLogs.get(0);
-            
             if ((Constants.RBS.equals(latestGlucoseLog.getGlucoseType()) && 10 < latestGlucoseLog.getGlucoseValue()) || (Constants.FBS.equals(latestGlucoseLog.getGlucoseType()) && 7 < latestGlucoseLog.getGlucoseValue())
                         || (!Objects.isNull(latestGlucoseLog.getHba1c()) && latestGlucoseLog.getHba1c() > 7  )) {
+
                 List<Prescription> prescriptions = prescriptionService.getPrescriptionsByPatientTrackId(patientTrackId);
                 if (!Objects.isNull(prescriptions) &&  !prescriptions.isEmpty()) {
                     List<Long> bgPrescriptions = getBGPrescriptions(prescriptions);
                     if (!bgPrescriptions.isEmpty()) {
-                        Map<Long, List<PrescriptionHistory>> prescriptionHistories = prescriptionService.getPrescriptionHistoryByPrescriptions(bgPrescriptions);
+                        Map<Long, List<PrescriptionHistory>> prescriptionHistories = prescriptionService.getPrescriptionHistoryByPrescriptions(bgPrescriptions);                
                         for (Map.Entry<Long, List<PrescriptionHistory>> entry: prescriptionHistories.entrySet()) {
                             PrescriptionHistory result =  prescriptionHistoryCheck(entry.getValue());
                             if (!Objects.isNull(result)) {
@@ -81,26 +89,47 @@ public class IntensificationAlgorithm {
 
     }
 
+    /**
+     * Filters bg category prescriptions
+     * 
+     * @param prescriptions
+     * @return
+     */
     private List<Long> getBGPrescriptions(List<Prescription> prescriptions) {
         return prescriptions.stream().filter(prescription -> Constants.CATEGORY_BG.equals(prescription.getMedicationId().getCategory().getName())).map(BaseEntity::getId).toList();
     }
 
+    /**
+     * Checks a patient have same medication and dosage for long time
+     * 
+     * @param histories
+     * @return PrescriptionHistory
+     */
     private PrescriptionHistory prescriptionHistoryCheck(List<PrescriptionHistory> histories) {
         PrescriptionHistory result = null;
-        PrescriptionHistory temp = histories.get(0);
-        Date prescripionEndDate = temp.getEndDate();
-        for (PrescriptionHistory history : histories) {
-            if (compareMedications(temp, history)) { // check dosages
-                if (90 <= DateUtil.getCalendarDiff(history.getCreatedAt(), prescripionEndDate)) {
-                    result = history;
-                    break;
+        PrescriptionHistory latestHistory = histories.get(0);
+        Date prescripionEndDate = latestHistory.getEndDate();
+        if (new Date().after(prescripionEndDate)) {
+            for (PrescriptionHistory history : histories) {
+                if (compareMedications(latestHistory, history)) { // check dosages
+                    if (Integer.parseInt(predictionDays) <= DateUtil.getCalendarDiff(history.getCreatedAt(), prescripionEndDate)) {
+                        result = history;
+                        break;
+                    }
                 } 
-            } 
-            temp = history;
+                latestHistory = history;
+            }
         }
         return result;
     }
 
+    /**
+     * Compare two medication's dosage values
+     * 
+     * @param prescriptionHistoryOne
+     * @param prescriptionHistoryTwo
+     * @return boolean
+     */
     private boolean compareMedications(PrescriptionHistory prescriptionHistoryOne, PrescriptionHistory prescriptionHistoryTwo) {
         boolean value = prescriptionHistoryOne.getDosageFormName().equals(prescriptionHistoryTwo.getDosageFormName()) 
                         && prescriptionHistoryOne.getDosageFrequencyName().equals(prescriptionHistoryTwo.getDosageFrequencyName())                        

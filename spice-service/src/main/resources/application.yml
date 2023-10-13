@@ -69,6 +69,7 @@ app:
    cryptoSecretKey: ${CRYPTO_SECRET_KEY}
    workflow: ${WORKFLOW}
    workflowEnabledSites: ${WORKFLOW_ENABLED_SITES}
+   prescription-prediction-days: ${PRESCRIPTION_PREDICTION_DAYS}
    shedlock:
       outbound:
          start: ${SHEDLOCK_OUTBOUND_START}

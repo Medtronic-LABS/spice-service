@@ -133,6 +133,7 @@ import com.mdtlabs.coreplatform.common.model.entity.spice.AccountWorkflow;
 import com.mdtlabs.coreplatform.common.model.entity.spice.BpLog;
 import com.mdtlabs.coreplatform.common.model.entity.spice.BpLogDetails;
 import com.mdtlabs.coreplatform.common.model.entity.spice.Brand;
+import com.mdtlabs.coreplatform.common.model.entity.spice.Category;
 import com.mdtlabs.coreplatform.common.model.entity.spice.Classification;
 import com.mdtlabs.coreplatform.common.model.entity.spice.ClassificationBrand;
 import com.mdtlabs.coreplatform.common.model.entity.spice.Comorbidity;
@@ -932,11 +933,18 @@ public class TestDataProvider {
 
     public static PrescriptionHistory getPrescriptionHistory() {
         PrescriptionHistory history = new PrescriptionHistory();
+        history.setMedicationName("Aspirin");
         history.setPrescriptionId(1l);
         history.setPatientTrackId(1l);
         history.setPatientVisitId(1l);
         history.setTenantId(4l);
         history.setSignature("signature");
+        history.setDosageFormName("Tablet");
+        history.setDosageFrequencyName("OD");
+        history.setDosageUnitName("mg");
+        history.setDosageUnitValue("15");
+        history.setEndDate(new Date());
+        history.setCreatedAt(new Date());
         return history;
     }
 
@@ -1974,5 +1982,10 @@ public class TestDataProvider {
         riskValues.put(Constants.CVD_RISK_LEVEL, Constants.CVD_RISK_MEDIUM);
         riskValues.put(Constants.CVD_RISK_SCORE, Constants.TWO);
         return riskValues;
+    }
+
+    public static Category getCategory() {
+        return new Category(Constants.CATEGORY_BG);
+
     }
 }

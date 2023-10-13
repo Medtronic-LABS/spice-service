@@ -258,6 +258,9 @@ public class GlucoseLogServiceImpl implements GlucoseLogService {
         }
     }
 
+    /**
+     * {@inheritDoc}
+     */
     public List<GlucoseLog> getRecentGlucoseLog(Long patientTrackId) {
         Pageable pageable = Pagination.setPagination(0, 3, Constants.BG_TAKEN_ON, false);
         Page<GlucoseLog> glucoseLogs = glucoseLogRepository.getGlucoseLogs(patientTrackId, pageable);
