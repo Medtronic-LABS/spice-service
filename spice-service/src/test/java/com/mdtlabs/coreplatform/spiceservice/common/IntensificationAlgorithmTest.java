@@ -9,6 +9,7 @@ import java.util.Date;
 import java.util.List;
 import java.util.Map;
 
+import org.junit.Assert;
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
@@ -18,13 +19,17 @@ import org.mockito.junit.jupiter.MockitoExtension;
 import org.springframework.test.util.ReflectionTestUtils;
 
 import com.mdtlabs.coreplatform.common.Constants;
+import com.mdtlabs.coreplatform.common.model.dto.spice.PatientLabTestDTO;
 import com.mdtlabs.coreplatform.common.model.dto.spice.PrescriptionDTO;
 import com.mdtlabs.coreplatform.common.model.dto.spice.PrescriptionPredictionDTO;
+import com.mdtlabs.coreplatform.common.model.dto.spice.RequestDTO;
 import com.mdtlabs.coreplatform.common.model.entity.spice.Category;
 import com.mdtlabs.coreplatform.common.model.entity.spice.GlucoseLog;
+import com.mdtlabs.coreplatform.common.model.entity.spice.PatientLabTestResult;
 import com.mdtlabs.coreplatform.common.model.entity.spice.Prescription;
 import com.mdtlabs.coreplatform.common.model.entity.spice.PrescriptionHistory;
 import com.mdtlabs.coreplatform.spiceservice.glucoselog.service.GlucoseLogService;
+import com.mdtlabs.coreplatform.spiceservice.patientlabtest.service.PatientLabTestService;
 import com.mdtlabs.coreplatform.spiceservice.prescription.service.PrescriptionService;
 import com.mdtlabs.coreplatform.spiceservice.util.TestDataProvider;
 
@@ -38,7 +43,10 @@ public class IntensificationAlgorithmTest {
     private GlucoseLogService glucoseLogService;
 
     @InjectMocks
-    private IntensificationAlgorithm intensificationAlgorithm;    
+    private IntensificationAlgorithm intensificationAlgorithm;
+    
+    @Mock
+    private PatientLabTestService patientLabTestService;
 
     @Test
     void getMedicationSuggestionTest() throws ParseException {
@@ -162,5 +170,24 @@ public class IntensificationAlgorithmTest {
         response = intensificationAlgorithm.getMedicationSuggestion(patientTrackId);
         Assertions.assertEquals(actualResponse, response);
 
+    }
+
+    @Test
+    void getIntensificationDetails() {
+        List<Map<String, Object>> patientLabTests =  TestDataProvider.getPatientLabTestList();
+        PatientLabTestResult patientLabTestResult = TestDataProvider.getPatientLabTestResultData();
+        patientLabTestResult.setPatientLabTestId(1L);
+        List<PatientLabTestResult> patientLabTestResults = List.of(patientLabTestResult);
+        RequestDTO request = new RequestDTO();
+        request.setPatientTrackId(1L);
+        ReflectionTestUtils.setField(intensificationAlgorithm, "labTestIntensificationList", "HbA1c");
+        List<Long> ids = List.of(1L, 2L, 3L);
+
+        when(patientLabTestService.getPatientLabTestWithRecommendation(1L, List.of("HbA1c"),
+                Constants.BOOLEAN_FALSE)).thenReturn(patientLabTests);
+        when(patientLabTestService.getPatientLabTests(ids, Constants.BOOLEAN_FALSE)).thenReturn(patientLabTestResults);
+        
+        Map<String, List<PatientLabTestDTO>> result = intensificationAlgorithm.getIntensificationDetails(request);
+        Assert.assertNotEquals(result, null);
     }
 }

@@ -6,6 +6,7 @@ import java.text.ParseException;
 import java.text.SimpleDateFormat;
 import java.util.ArrayList;
 import java.util.Arrays;
+import java.util.Calendar;
 import java.util.Date;
 import java.util.HashMap;
 import java.util.List;
@@ -1985,7 +1986,22 @@ public class TestDataProvider {
     }
 
     public static Category getCategory() {
-        return new Category(Constants.CATEGORY_BG);
-
+        Category category = new Category();
+        category.setId(1L);
+        category.setName(Constants.CATEGORY_BG);
+        return category;
     }
+    
+    public static List<Map<String, Object>> getPatientLabTestList() {
+        List<Map<String, Object>> patientLabTest = new ArrayList<>();
+        Calendar calendar = Calendar.getInstance();
+        calendar.setTime(new Date());
+        calendar.add(Calendar.DAY_OF_YEAR, -100);
+
+        patientLabTest.add(Map.of(Constants.ID, 1L, "labTestId", 1L, "labTestName", "HbA1c", "patientTrackId", 1L, "createdAt", calendar.getTime()));
+        patientLabTest.add(Map.of(Constants.ID, 2L, "labTestId", 1L, "labTestName", "HbA1c", "patientTrackId", 1L, "createdAt", calendar.getTime()));
+        patientLabTest.add(Map.of(Constants.ID, 3L, "labTestId", 1L, "labTestName", "HbA1c", "patientTrackId", 1L, "createdAt", new Date()));
+        return patientLabTest;
+    }
+    
 }

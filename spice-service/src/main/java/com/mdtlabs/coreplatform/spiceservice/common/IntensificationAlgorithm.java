@@ -166,6 +166,12 @@ public class IntensificationAlgorithm {
         return intensificationResult;
     }
 
+    /**
+     * Validate the data by checking labtest date and return 3 records
+     * @param patientLabTest
+     * @param intensificationResult
+     * @param labTestIds
+     */
     private void validateIntensificationCriteria(PatientLabTestDTO patientLabTest, Map<String, List<PatientLabTestDTO>> intensificationResult, List<Long> labTestIds) {
         String labTestName = patientLabTest.getLabTestName();
         Integer dateDiff = DateUtil.getCalendarDiff(patientLabTest.getCreatedAt(), new Date());
@@ -187,6 +193,11 @@ public class IntensificationAlgorithm {
         }
     }
 
+    /**
+     * To fetch lab test result by labtest ids
+     * @param labTestIds
+     * @return
+     */
     private Map<Long, List<PatientLabTestResultDTO>> fetchLabTestResult(List<Long> labTestIds) {
         Map<Long, List<PatientLabTestResultDTO>> patientLabTestResultMap = new HashMap<>();
         List<PatientLabTestResult> patientLabTestResults = patientLabTestService.getPatientLabTests(labTestIds, Constants.BOOLEAN_FALSE);
@@ -200,6 +211,11 @@ public class IntensificationAlgorithm {
         return patientLabTestResultMap;
     }
 
+    /**
+     * Construct lab test result for each lab test.
+     * @param intensificationResult
+     * @param labTestResult
+     */
     private void constructLabTestResult(Map<String, List<PatientLabTestDTO>> intensificationResult, Map<Long, List<PatientLabTestResultDTO>> labTestResult) {
         for (String intensificationResultKey : intensificationResult.keySet()) {
             intensificationResult.get(intensificationResultKey).stream().forEach(result -> {

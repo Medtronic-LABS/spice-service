@@ -179,7 +179,14 @@ public class PatientLabTestController {
         return new SuccessResponse<>(SuccessCode.GOT_PATIENT_LABTEST_RESULTS,
                 patientLabTestService.getLabtestResults(labTestId), null, HttpStatus.OK);
     }
-    
+
+    /**
+     * <p>
+     * Get patient lab test intensification details.
+     * </p>
+     * @param requestData - Contains patient tracker id
+     * @return - Returns patient's lab test history details.
+     */
     @PostMapping("/prediction")
     @TenantValidation
     public SuccessResponse<Map<String, List<PatientLabTestDTO>>> getIntensificationDetails(@RequestBody RequestDTO requestData) {
