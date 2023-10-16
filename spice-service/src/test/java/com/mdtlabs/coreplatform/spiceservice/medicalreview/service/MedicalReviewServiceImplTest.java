@@ -195,7 +195,6 @@ class MedicalReviewServiceImplTest {
         MedicalReviewDTO medicalReviewDTO = TestDataProvider.getMedicalReviewDTO();
         medicalReviewDTO.setInitialMedicalReview(initialMedicalReviewDTO);
         medicalReviewDTO.setContinuousMedicalReview(new ContinuousMedicalReviewDTO());
-        medicalReviewDTO.setIsPregent(Constants.BOOLEAN_TRUE);
         medicalReviewDTO.setNextMedicalReviewDate(date);
         PatientTracker patientTracker = TestDataProvider.getPatientTracker();
         patientTracker.setNextMedicalReviewDate(date);

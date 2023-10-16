@@ -275,6 +275,11 @@ public class MedicalReviewServiceImpl implements MedicalReviewService {
         if(Objects.nonNull(medicalReview.getQrCode())) {
             patientTracker.setQrCode(medicalReview.getQrCode());
         }
+
+        if (!Objects.isNull(medicalReview.getInitialMedicalReview().getIsPregnant())) {
+            patientTracker.setIsPregnant(medicalReview.getInitialMedicalReview().getIsPregnant());
+        }
+        
         patientTrackerService.addOrUpdatePatientTracker(patientTracker);
     }
 
@@ -303,14 +308,15 @@ public class MedicalReviewServiceImpl implements MedicalReviewService {
      * @param patientTracker - entity
      */
     private void savePatient(MedicalReviewDTO medicalReview, PatientTracker patientTracker) {
-        if (!Objects.isNull(medicalReview) && !Objects.isNull(medicalReview.getIsPregent())
-                && (Objects.equals(Constants.BOOLEAN_TRUE, medicalReview.getIsPregent()))) {
+        if (!Objects.isNull(medicalReview) && !Objects.isNull(medicalReview.getInitialMedicalReview()) && !Objects.isNull(medicalReview.getInitialMedicalReview().getIsPregnant())) {
             Patient patient = new Patient();
             try {
                 patient = patientService.findById(patientTracker.getPatientId());
-                patient = Objects.isNull(patient) ? new Patient() : patient;
-                patient.setIsPregnant(medicalReview.getIsPregent());
-                patientService.save(patient);
+                if (Constants.GENDER_FEMALE.equals(patient.getGender())) {
+                    patient = Objects.isNull(patient) ? new Patient() : patient;
+                    patient.setIsPregnant(medicalReview.getInitialMedicalReview().getIsPregnant());
+                    patientService.save(patient);
+                }
             } catch (Exception e) {
                 throw new SpiceValidation(1153);
             }
