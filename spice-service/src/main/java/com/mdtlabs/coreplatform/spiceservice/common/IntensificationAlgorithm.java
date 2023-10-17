@@ -116,7 +116,9 @@ public class IntensificationAlgorithm {
                         result = history;
                         break;
                     }
-                } 
+                } else {
+                    break;
+                }
                 latestHistory = history;
             }
         }
