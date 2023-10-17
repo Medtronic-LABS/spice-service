@@ -18,6 +18,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import com.mdtlabs.coreplatform.common.Constants;
+import com.mdtlabs.coreplatform.common.UnitConstants;
 import com.mdtlabs.coreplatform.common.contexts.UserContextHolder;
 import com.mdtlabs.coreplatform.common.contexts.UserSelectedTenantContextHolder;
 import com.mdtlabs.coreplatform.common.exception.BadRequestException;
@@ -31,6 +32,7 @@ import com.mdtlabs.coreplatform.common.model.entity.spice.GlucoseLog;
 import com.mdtlabs.coreplatform.common.model.entity.spice.PatientAssessment;
 import com.mdtlabs.coreplatform.common.model.entity.spice.PatientSymptom;
 import com.mdtlabs.coreplatform.common.model.entity.spice.PatientTreatmentPlan;
+import com.mdtlabs.coreplatform.common.util.ConversionUtil;
 import com.mdtlabs.coreplatform.common.util.Pagination;
 import com.mdtlabs.coreplatform.spiceservice.assessment.repository.PatientAssessmentRepository;
 import com.mdtlabs.coreplatform.spiceservice.glucoselog.repository.GlucoseLogRepository;
@@ -91,6 +93,7 @@ public class GlucoseLogServiceImpl implements GlucoseLogService {
         if(Objects.isNull(glucoseLog.getAssessmentTenantId())) {
             glucoseLog.setAssessmentTenantId(UserSelectedTenantContextHolder.get());
         }
+        glucoseLogUnitCoversion(glucoseLog);
 		StringBuilder uuid = new StringBuilder().append(glucoseLog.getPatientTrackId()).append(Constants.HYPHEN)
                 .append(glucoseLog.getGlucoseType()).append(Constants.HYPHEN).append(glucoseLog.getGlucoseValue())
                 .append(Constants.HYPHEN).append(glucoseLog.getType()).append(Constants.HYPHEN)
@@ -212,11 +215,23 @@ public class GlucoseLogServiceImpl implements GlucoseLogService {
      */
     private PatientGlucoseLogDTO setGlucoseLogList(List<GlucoseLog> glucoseLogs, 
     	PatientGlucoseLogDTO glucoseLogsDto) {
+            String userUnit = UserContextHolder.getUserDto().getCountry().getUnitMeasurement();
             glucoseLogsDto.setGlucoseLogList(glucoseLogs.stream()
-                .map(glucoselog -> new GlucoseLogDTO(glucoselog.getId(), glucoselog.getHba1c(),
-                glucoselog.getHba1cUnit(), glucoselog.getGlucoseType(), glucoselog.getGlucoseValue(),
-                glucoselog.getGlucoseDateTime(), glucoselog.getHba1cDateTime(), glucoselog.getGlucoseUnit(), glucoselog.getCreatedAt()))
-                .toList());
+                .map(glucoselog -> {
+                    if (UnitConstants.IMPERIAL.equals(userUnit)) {
+                        if (!Objects.isNull(glucoselog.getGlucoseValue())) {
+                            glucoselog.setGlucoseValue(ConversionUtil.convertMmolToMgDl(glucoselog.getGlucoseValue()));
+                            glucoselog.setGlucoseUnit(Constants.MG_DL);
+                        }
+                        if (!Objects.isNull(glucoselog.getHba1c())) {
+                            glucoselog.setHba1c(ConversionUtil.convertMmolToMgDl(glucoselog.getHba1c()));
+                            glucoselog.setHba1cUnit(Constants.MG_DL);
+                        }
+                    }
+                    return new GlucoseLogDTO(glucoselog.getId(), glucoselog.getHba1c(),
+                    glucoselog.getHba1cUnit(), glucoselog.getGlucoseType(), glucoselog.getGlucoseValue(),
+                    glucoselog.getGlucoseDateTime(), glucoselog.getHba1cDateTime(), glucoselog.getGlucoseUnit(), glucoselog.getCreatedAt());
+                }).toList());
 		return glucoseLogsDto;
     }
 
@@ -265,5 +280,23 @@ public class GlucoseLogServiceImpl implements GlucoseLogService {
         Pageable pageable = Pagination.setPagination(0, 3, Constants.BG_TAKEN_ON, false);
         Page<GlucoseLog> glucoseLogs = glucoseLogRepository.getGlucoseLogs(patientTrackId, pageable);
         return glucoseLogs.toList();
+    }
+
+    /**
+     * Coverts glucose value and unit by user's unit
+     * 
+     * @param glucoseLog
+     */
+    private void glucoseLogUnitCoversion(GlucoseLog glucoseLog) {
+        if (UnitConstants.IMPERIAL.equals(UserContextHolder.getUserDto().getCountry().getUnitMeasurement())) {
+            if (!Objects.isNull(glucoseLog.getGlucoseValue())) {
+                glucoseLog.setGlucoseValue(ConversionUtil.convertMgDlToMmol(glucoseLog.getGlucoseValue()));
+                glucoseLog.setGlucoseUnit(Constants.MMOL_L);
+            }
+            if (!Objects.isNull(glucoseLog.getHba1c())) {
+                glucoseLog.setHba1c(ConversionUtil.convertMgDlToMmol(glucoseLog.getHba1c()));
+                glucoseLog.setHba1cUnit(Constants.MMOL_L);
+            }
+        }
     }
 }

@@ -568,6 +568,16 @@ public class ScreeningLogServiceImpl implements ScreeningLogService {
             }    
         }
         if (!Objects.isNull(latestGlucoseLog)) {
+            if (UnitConstants.IMPERIAL.equals(organizationUnit)) {
+                if (!Objects.isNull(latestGlucoseLog.getGlucoseValue())) {
+                    latestGlucoseLog.setGlucoseValue(ConversionUtil.convertMmolToMgDl(latestGlucoseLog.getGlucoseValue()));
+                    latestGlucoseLog.setGlucoseUnit(Constants.MG_DL);
+                }
+                if (!Objects.isNull(latestGlucoseLog.getHba1c())) {
+                    latestGlucoseLog.setHba1c(ConversionUtil.convertMmolToMgDl(latestGlucoseLog.getHba1c()));
+                    latestGlucoseLog.setHba1cUnit(Constants.MG_DL);
+                }
+            }
             screeningResponse.setGlucoseLog(modelMapper.map(latestGlucoseLog, new TypeToken<GlucoseLogDTO>() {
             }.getType()));
             screeningResponse.getGlucoseLog().setGlucoseLogId(latestGlucoseLog.getId());
