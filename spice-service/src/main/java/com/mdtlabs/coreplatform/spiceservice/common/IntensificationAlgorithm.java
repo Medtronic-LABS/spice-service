@@ -157,10 +157,20 @@ public class IntensificationAlgorithm {
         List<String> labTestNames = Arrays.asList(labTestIntensificationList.split(Constants.COMMA));
         List<Map<String, Object>> patientLabTests = patientLabTestService.getPatientLabTestWithRecommendation(requestData.getPatientTrackId(), labTestNames,
                 Constants.BOOLEAN_FALSE);
-        patientLabTests.stream().forEach(labTest -> {
-            ModelMapper mapper = new ModelMapper();
-            mapper.getConfiguration().setMatchingStrategy(MatchingStrategies.STANDARD);
-            PatientLabTestDTO patientLabTest = mapper.map(labTest, PatientLabTestDTO.class);
+        ModelMapper mapper = new ModelMapper();
+        mapper.getConfiguration().setMatchingStrategy(MatchingStrategies.STANDARD);
+        List<PatientLabTestDTO> PatientLabTestDTOs = patientLabTests.stream().map(labTest -> {
+            return mapper.map(labTest, PatientLabTestDTO.class);
+        }).collect(Collectors.toList());
+        
+        long count = PatientLabTestDTOs.stream()
+            .filter(patientLabTest -> DateUtil.getCalendarDiff(patientLabTest.getCreatedAt(), new Date()) < Constants.LAB_TEST_INTENSIFICATION_CRITERIA.get(Constants.HBA1C))
+            .count();
+
+        if(count > 0)
+            return intensificationResult;
+        
+        PatientLabTestDTOs.stream().forEach(patientLabTest -> {
             validateIntensificationCriteria(patientLabTest, intensificationResult, labTestIds);
         });
         Map<Long, List<PatientLabTestResultDTO>> labTestResult = fetchLabTestResult(labTestIds);
