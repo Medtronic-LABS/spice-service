@@ -40,7 +40,7 @@ public interface PrescriptionHistoryRepository extends JpaRepository<Prescriptio
             + " AND lastRefillDate IS NOT null ORDER BY createdAt DESC ";
 
 
-    public static final String GET_PRESCRIPTION_HISTORY_BY_PRESCRIPTION = "FROM PrescriptionHistory as ph where ph.prescriptionId in (:prescriptionIds) order by ph.prescriptionId, ph.createdAt desc";
+    public static final String GET_PRESCRIPTION_HISTORY_BY_PRESCRIPTION = "FROM PrescriptionHistory as ph where ph.prescriptionId in (:prescriptionIds) and ph.lastRefillDate is null order by ph.prescriptionId, ph.createdAt desc";
     
     /**
      * <p>
