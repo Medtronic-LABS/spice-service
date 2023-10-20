@@ -112,7 +112,7 @@ public class IntensificationAlgorithm {
         if (new Date().after(prescripionEndDate)) {
             for (PrescriptionHistory history : histories) {
                 if (compareMedications(latestHistory, history)) { // check dosages
-                    if (Integer.parseInt(predictionDays) <= DateUtil.getCalendarDiff(history.getCreatedAt(), prescripionEndDate)) {
+                    if (Integer.parseInt(predictionDays) <= (DateUtil.getCalendarDiff(history.getCreatedAt(), prescripionEndDate) + 1)) {
                         result = history;
                         break;
                     }
