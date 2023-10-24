@@ -159,18 +159,27 @@ public class IntensificationAlgorithm {
                 Constants.BOOLEAN_FALSE);
         ModelMapper mapper = new ModelMapper();
         mapper.getConfiguration().setMatchingStrategy(MatchingStrategies.STANDARD);
-        List<PatientLabTestDTO> PatientLabTestDTOs = patientLabTests.stream().map(labTest -> {
+        List<PatientLabTestDTO> patientLabTestDTOs = patientLabTests.stream().map(labTest -> {
             return mapper.map(labTest, PatientLabTestDTO.class);
         }).collect(Collectors.toList());
         
-        long count = PatientLabTestDTOs.stream()
+        // Remove HbA1c labtests if any created during last 90 days
+        long hba1cCount = patientLabTestDTOs.stream()
+            .filter(patientLabTest -> patientLabTest.getLabTestName().equals(Constants.HBA1C))
             .filter(patientLabTest -> DateUtil.getCalendarDiff(patientLabTest.getCreatedAt(), new Date()) < Constants.LAB_TEST_INTENSIFICATION_CRITERIA.get(Constants.HBA1C))
             .count();
+        if(hba1cCount > 0)
+            patientLabTestDTOs.removeIf(patientLabTest -> patientLabTest.getLabTestName().equals(Constants.HBA1C));
 
-        if(count > 0)
-            return intensificationResult;
-        
-        PatientLabTestDTOs.stream().forEach(patientLabTest -> {
+        // Remove Lipids labtests if any created during last 365 days
+        long lipidsCount = patientLabTestDTOs.stream()
+            .filter(patientLabTest -> patientLabTest.getLabTestName().equals(Constants.LIPIDS))
+            .filter(patientLabTest -> DateUtil.getCalendarDiff(patientLabTest.getCreatedAt(), new Date()) < Constants.LAB_TEST_INTENSIFICATION_CRITERIA.get(Constants.LIPIDS))
+            .count();
+        if(lipidsCount > 0)
+            patientLabTestDTOs.removeIf(patientLabTest -> patientLabTest.getLabTestName().equals(Constants.LIPIDS));
+
+        patientLabTestDTOs.stream().forEach(patientLabTest -> {
             validateIntensificationCriteria(patientLabTest, intensificationResult, labTestIds);
         });
         Map<Long, List<PatientLabTestResultDTO>> labTestResult = fetchLabTestResult(labTestIds);
@@ -186,22 +195,15 @@ public class IntensificationAlgorithm {
      */
     private void validateIntensificationCriteria(PatientLabTestDTO patientLabTest, Map<String, List<PatientLabTestDTO>> intensificationResult, List<Long> labTestIds) {
         String labTestName = patientLabTest.getLabTestName();
-        Integer dateDiff = DateUtil.getCalendarDiff(patientLabTest.getCreatedAt(), new Date());
-        switch (labTestName) {
-            case Constants.HBA1C: {
-                if (Objects.isNull(intensificationResult.get(Constants.HBA1C))) {
-                    if (dateDiff > Constants.LAB_TEST_INTENSIFICATION_CRITERIA.get(Constants.HBA1C)) {
-                        intensificationResult.put(Constants.HBA1C, new ArrayList<>(Arrays.asList(patientLabTest)));
-                        labTestIds.add(patientLabTest.getId());
-                    }
-                } else if (intensificationResult.get(Constants.HBA1C).size() < Constants.THREE) {
-                    intensificationResult.get(Constants.HBA1C).add(patientLabTest);
-                    labTestIds.add(patientLabTest.getId());
-                }
-                break;
+        Integer dateDiff = DateUtil.getCalendarDiff(patientLabTest.getCreatedAt(), new Date());       
+        if (Objects.isNull(intensificationResult.get(labTestName))) {
+            if (dateDiff > Constants.LAB_TEST_INTENSIFICATION_CRITERIA.get(labTestName)) {
+                intensificationResult.put(labTestName, new ArrayList<>(Arrays.asList(patientLabTest)));
+                labTestIds.add(patientLabTest.getId());
             }
-            default:
-                break;
+        } else if (intensificationResult.get(labTestName).size() < Constants.THREE) {
+            intensificationResult.get(labTestName).add(patientLabTest);
+            labTestIds.add(patientLabTest.getId());
         }
     }
 

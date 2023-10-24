@@ -36,7 +36,7 @@ public interface PatientLabTestRepository extends JpaRepository<PatientLabTest, 
             + "where labtests.resultDate is null AND labtests.patientTrackId =:patientTrackId AND labtests.tenantId"
             + "=:tenantId AND labtests.isDeleted = false";
     
-    public static final String GET_PATIENT_LABTEST_RECOMMENDATION = "SELECT plt.id as id, lt.id as labTestId, lt.name as labTestName, plt.created_at  as createdAt "
+    public static final String GET_PATIENT_LABTEST_RECOMMENDATION = "SELECT plt.id as id, lt.id as labTestId, lt.name as labTestName, plt.created_at  as createdAt, plt.result_date as resultDate "
             + "FROM patient_lab_test plt "
             + "JOIN lab_test lt on lt.id = plt.lab_test_id WHERE plt.patient_track_id = :patientTrackId AND plt.is_deleted = :isDeleted AND lt.is_deleted = :isDeleted "
             + "AND lt.name IN (:labTestNames) ORDER BY plt.lab_test_id, plt.result_date, plt.created_at DESC";
