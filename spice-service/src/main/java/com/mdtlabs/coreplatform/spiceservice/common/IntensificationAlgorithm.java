@@ -162,29 +162,30 @@ public class IntensificationAlgorithm {
         List<PatientLabTestDTO> patientLabTestDTOs = patientLabTests.stream().map(labTest -> {
             return mapper.map(labTest, PatientLabTestDTO.class);
         }).collect(Collectors.toList());
-        
-        // Remove HbA1c labtests if any created during last 90 days
-        long hba1cCount = patientLabTestDTOs.stream()
-            .filter(patientLabTest -> patientLabTest.getLabTestName().equals(Constants.HBA1C))
-            .filter(patientLabTest -> DateUtil.getCalendarDiff(patientLabTest.getCreatedAt(), new Date()) < Constants.LAB_TEST_INTENSIFICATION_CRITERIA.get(Constants.HBA1C))
-            .count();
-        if(hba1cCount > 0)
-            patientLabTestDTOs.removeIf(patientLabTest -> patientLabTest.getLabTestName().equals(Constants.HBA1C));
 
-        // Remove Lipids labtests if any created during last 365 days
-        long lipidsCount = patientLabTestDTOs.stream()
-            .filter(patientLabTest -> patientLabTest.getLabTestName().equals(Constants.LIPIDS))
-            .filter(patientLabTest -> DateUtil.getCalendarDiff(patientLabTest.getCreatedAt(), new Date()) < Constants.LAB_TEST_INTENSIFICATION_CRITERIA.get(Constants.LIPIDS))
-            .count();
-        if(lipidsCount > 0)
-            patientLabTestDTOs.removeIf(patientLabTest -> patientLabTest.getLabTestName().equals(Constants.LIPIDS));
+        validateAndRemoveLabTests(patientLabTestDTOs, Constants.HBA1C);
+        validateAndRemoveLabTests(patientLabTestDTOs, Constants.LIPIDS);
+        validateAndRemoveLabTests(patientLabTestDTOs, Constants.RENAL_FUNCTION_TEST);
 
         patientLabTestDTOs.stream().forEach(patientLabTest -> {
             validateIntensificationCriteria(patientLabTest, intensificationResult, labTestIds);
         });
         Map<Long, List<PatientLabTestResultDTO>> labTestResult = fetchLabTestResult(labTestIds);
-        constructLabTestResult(intensificationResult, labTestResult);
-        return intensificationResult;
+        return constructLabTestResult(intensificationResult, labTestResult);
+    }
+
+    /**
+     * Remove the labTests if criteria does not match
+     * @param patientLabTestDTOs - Contains LabTests
+     * @param labTestName - Name to check the criteria
+     */
+    private void validateAndRemoveLabTests(List<PatientLabTestDTO> patientLabTestDTOs, String labTestName) {
+        long labTestCount = patientLabTestDTOs.stream()
+                .filter(patientLabTest -> patientLabTest.getLabTestName().equals(labTestName))
+                .filter(patientLabTest -> DateUtil.getCalendarDiff(patientLabTest.getCreatedAt(), new Date()) < Constants.LAB_TEST_INTENSIFICATION_CRITERIA.get(labTestName))
+                .count();
+        if(labTestCount > 0)
+            patientLabTestDTOs.removeIf(patientLabTest -> patientLabTest.getLabTestName().equals(labTestName));
     }
 
     /**
@@ -195,7 +196,7 @@ public class IntensificationAlgorithm {
      */
     private void validateIntensificationCriteria(PatientLabTestDTO patientLabTest, Map<String, List<PatientLabTestDTO>> intensificationResult, List<Long> labTestIds) {
         String labTestName = patientLabTest.getLabTestName();
-        Integer dateDiff = DateUtil.getCalendarDiff(patientLabTest.getCreatedAt(), new Date());       
+        Integer dateDiff = DateUtil.getCalendarDiff(patientLabTest.getCreatedAt(), new Date());
         if (Objects.isNull(intensificationResult.get(labTestName))) {
             if (dateDiff > Constants.LAB_TEST_INTENSIFICATION_CRITERIA.get(labTestName)) {
                 intensificationResult.put(labTestName, new ArrayList<>(Arrays.asList(patientLabTest)));
@@ -230,7 +231,8 @@ public class IntensificationAlgorithm {
      * @param intensificationResult
      * @param labTestResult
      */
-    private void constructLabTestResult(Map<String, List<PatientLabTestDTO>> intensificationResult, Map<Long, List<PatientLabTestResultDTO>> labTestResult) {
+    private Map<String, List<PatientLabTestDTO>> constructLabTestResult(Map<String, List<PatientLabTestDTO>> intensificationResult, Map<Long, List<PatientLabTestResultDTO>> labTestResult) {
+        Map<String, List<PatientLabTestDTO>> labTest = new HashMap<String, List<PatientLabTestDTO>>();
         for (String intensificationResultKey : intensificationResult.keySet()) {
             intensificationResult.get(intensificationResultKey).stream().forEach(result -> {
                 if (Objects.nonNull(labTestResult.get(result.getId()))) {
@@ -238,6 +240,13 @@ public class IntensificationAlgorithm {
                 }
             });
         }
+        
+        // Get key without space in between them
+        intensificationResult.entrySet().stream().forEach(result -> {
+            String labTestName = result.getKey().replaceAll(Constants.SPACE, Constants.EMPTY);
+            labTest.put(labTestName, result.getValue());
+        });
+        return labTest;
     }
 
 }
