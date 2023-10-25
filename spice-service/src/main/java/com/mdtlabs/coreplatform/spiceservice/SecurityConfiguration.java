@@ -1,7 +1,5 @@
 package com.mdtlabs.coreplatform.spiceservice;
 
-import java.util.Arrays;
-
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.http.HttpMethod;
@@ -13,7 +11,6 @@ import org.springframework.security.config.http.SessionCreationPolicy;
 import org.springframework.security.web.SecurityFilterChain;
 import org.springframework.security.web.authentication.HttpStatusEntryPoint;
 import org.springframework.security.web.authentication.UsernamePasswordAuthenticationFilter;
-import org.springframework.web.cors.CorsConfiguration;
 
 import com.mdtlabs.coreplatform.AuthenticationFilter;
 import com.mdtlabs.coreplatform.common.Constants;
@@ -46,15 +43,7 @@ public class SecurityConfiguration {
 	 */
 	@Bean
 	public SecurityFilterChain filterChain(HttpSecurity http, AuthenticationFilter authenticationFilter) throws Exception {
-		http.cors().configurationSource(request -> {
-            CorsConfiguration cors = new CorsConfiguration();
-            cors.setAllowedMethods(Arrays.asList(HttpMethod.DELETE.name(), HttpMethod.GET.name(),
-                    HttpMethod.POST.name(), HttpMethod.PUT.name(), HttpMethod.PATCH.name()));
-            cors.applyPermitDefaultValues();
-            cors.addAllowedOrigin(Constants.ASTERISK_SYMBOL);
-            cors.addAllowedOriginPattern(Constants.ASTERISK_SYMBOL);
-            return cors;
-        }).and().authorizeRequests()
+		http.cors().and().authorizeRequests()
 			.antMatchers(HttpMethod.GET, "/swagger-ui.html").permitAll()
 			.antMatchers(HttpMethod.GET, "/swagger-resources/**").permitAll()
 			.antMatchers(HttpMethod.GET, "/v3/api-docs/**").permitAll()
