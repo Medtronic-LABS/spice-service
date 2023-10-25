@@ -138,6 +138,11 @@ public class MedicationServiceImpl implements MedicationService {
         Medication medicationCountryDetail = medicationRepository.getMedicationByFieldsAndTenantId(
             medication.getClassificationId(), medication.getBrandId(), medication.getDosageFormId(),
             medication.getCountryId(), medication.getMedicationName(), medication.getTenantId());
+        
+        if(Objects.isNull(medicationCountryDetail)) {
+            medicationCountryDetail = medicationRepository.getMedicationByNameAndCategory(
+                medication.getMedicationName(), medication.getCategory().getId().toString());
+        }
 
         if (!Objects.isNull(medicationCountryDetail)
             && !Objects.equals(medication.getId(), medicationCountryDetail.getId())) {

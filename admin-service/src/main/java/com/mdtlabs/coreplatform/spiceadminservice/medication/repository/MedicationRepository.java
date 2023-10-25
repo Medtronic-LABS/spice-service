@@ -49,6 +49,10 @@ public interface MedicationRepository extends JpaRepository<Medication, Long> {
         + " medication.medication_name = :medicationName AND medication.classification_name = :classificationName "
         + " AND medication.dosage_form_name = :dosageFormName AND medication.is_deleted=false AND "
         + "medication.is_active=true limit 1";
+    
+    public static final String GET_MEDICATION_BY_NAME_AND_CATEGORY = "select * from medication_country_detail as medication"
+        + " where medication.medication_name = :name AND medication.category != :category"
+        + " AND medication.is_deleted=false AND medication.is_active=true";
 
 	/**
 	 * <p>
@@ -136,4 +140,15 @@ public interface MedicationRepository extends JpaRepository<Medication, Long> {
 	public Medication findByIdAndIsDeletedFalseAndTenantId(Long id, Long tenantId);
 
 	public Medication findByMedicationNameAndIsDeletedFalse(String name);
+
+	/**
+	 * <p>
+	 * Get Medication by medicationName and non match category
+	 * </p>
+	 * @param name - Contains medicationName
+	 * @param categoryId - Contains Category id
+	 * @return - Medication entity
+	 */
+	@Query(value = GET_MEDICATION_BY_NAME_AND_CATEGORY, nativeQuery = true)
+	public Medication getMedicationByNameAndCategory(@Param(Constants.NAME) String name, @Param(Constants.CATEGORY) String categoryId);
 }
