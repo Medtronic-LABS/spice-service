@@ -1,5 +1,7 @@
 package com.mdtlabs.coreplatform.spiceservice.common;
 
+import java.text.ParseException;
+import java.text.SimpleDateFormat;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Date;
@@ -17,6 +19,7 @@ import org.springframework.stereotype.Service;
 
 import com.mdtlabs.coreplatform.common.Constants;
 import com.mdtlabs.coreplatform.common.exception.DataNotAcceptableException;
+import com.mdtlabs.coreplatform.common.logger.Logger;
 import com.mdtlabs.coreplatform.common.model.dto.spice.PatientLabTestDTO;
 import com.mdtlabs.coreplatform.common.model.dto.spice.PatientLabTestResultDTO;
 import com.mdtlabs.coreplatform.common.model.dto.spice.PrescriptionDTO;
@@ -108,19 +111,24 @@ public class IntensificationAlgorithm {
     private PrescriptionHistory prescriptionHistoryCheck(List<PrescriptionHistory> histories) {
         PrescriptionHistory result = null;
         PrescriptionHistory latestHistory = histories.get(0);
-        Date prescripionEndDate = latestHistory.getEndDate();
-        if (new Date().after(prescripionEndDate)) {
-            for (PrescriptionHistory history : histories) {
-                if (compareMedications(latestHistory, history)) { // check dosages
-                    if (Integer.parseInt(predictionDays) <= (DateUtil.getCalendarDiff(history.getCreatedAt(), prescripionEndDate) + 1)) {
-                        result = history;
+        SimpleDateFormat formatter = new SimpleDateFormat("yyyy-MM-dd");
+        try {
+            Date prescripionEndDate = formatter.parse(formatter.format(latestHistory.getEndDate()));
+            if (formatter.parse(formatter.format(new Date())).after(formatter.parse(formatter.format(prescripionEndDate)))) {
+                for (PrescriptionHistory history : histories) {
+                    if (compareMedications(latestHistory, history)) { // check dosages
+                        if (Integer.parseInt(predictionDays) <= (DateUtil.getCalendarDiff(formatter.parse(formatter.format(history.getCreatedAt())), prescripionEndDate) + 1)) {
+                            result = history;
+                            break;
+                        }
+                    } else {
                         break;
                     }
-                } else {
-                    break;
+                    latestHistory = history;
                 }
-                latestHistory = history;
             }
+        } catch (NumberFormatException | ParseException e) {
+           Logger.logError(e);
         }
         return result;
     }
@@ -180,12 +188,21 @@ public class IntensificationAlgorithm {
      * @param labTestName - Name to check the criteria
      */
     private void validateAndRemoveLabTests(List<PatientLabTestDTO> patientLabTestDTOs, String labTestName) {
+        SimpleDateFormat formatter = new SimpleDateFormat("yyyy-MM-dd");
         long labTestCount = patientLabTestDTOs.stream()
-                .filter(patientLabTest -> patientLabTest.getLabTestName().equals(labTestName))
-                .filter(patientLabTest -> DateUtil.getCalendarDiff(patientLabTest.getCreatedAt(), new Date()) < Constants.LAB_TEST_INTENSIFICATION_CRITERIA.get(labTestName))
-                .count();
-        if(labTestCount > 0)
+            .filter(patientLabTest -> patientLabTest.getLabTestName().equals(labTestName))
+            .filter(patientLabTest -> {
+                try {
+                    return DateUtil.getCalendarDiff(formatter.parse(formatter.format(patientLabTest.getCreatedAt())), formatter.parse(formatter.format(new Date()))) + 1 < Constants.LAB_TEST_INTENSIFICATION_CRITERIA.get(labTestName);
+                } catch (ParseException e) {
+                    Logger.logError(e);
+                }
+                return false;
+            })
+            .count();
+        if(labTestCount > 0) {
             patientLabTestDTOs.removeIf(patientLabTest -> patientLabTest.getLabTestName().equals(labTestName));
+        }
     }
 
     /**
@@ -195,16 +212,21 @@ public class IntensificationAlgorithm {
      * @param labTestIds
      */
     private void validateIntensificationCriteria(PatientLabTestDTO patientLabTest, Map<String, List<PatientLabTestDTO>> intensificationResult, List<Long> labTestIds) {
+        SimpleDateFormat formatter = new SimpleDateFormat("yyyy-MM-dd");
         String labTestName = patientLabTest.getLabTestName();
-        Integer dateDiff = DateUtil.getCalendarDiff(patientLabTest.getCreatedAt(), new Date());
-        if (Objects.isNull(intensificationResult.get(labTestName))) {
-            if (dateDiff > Constants.LAB_TEST_INTENSIFICATION_CRITERIA.get(labTestName)) {
-                intensificationResult.put(labTestName, new ArrayList<>(Arrays.asList(patientLabTest)));
+        try {   
+            Integer dateDiff = DateUtil.getCalendarDiff(formatter.parse(formatter.format(patientLabTest.getCreatedAt())), formatter.parse(formatter.format(new Date()))) + 1;
+            if (Objects.isNull(intensificationResult.get(labTestName))) {
+                if (dateDiff >= Constants.LAB_TEST_INTENSIFICATION_CRITERIA.get(labTestName)) {
+                    intensificationResult.put(labTestName, new ArrayList<>(Arrays.asList(patientLabTest)));
+                    labTestIds.add(patientLabTest.getId());
+                }
+            } else if (intensificationResult.get(labTestName).size() < Constants.THREE) {
+                intensificationResult.get(labTestName).add(patientLabTest);
                 labTestIds.add(patientLabTest.getId());
             }
-        } else if (intensificationResult.get(labTestName).size() < Constants.THREE) {
-            intensificationResult.get(labTestName).add(patientLabTest);
-            labTestIds.add(patientLabTest.getId());
+        } catch (ParseException e) {
+           Logger.logError(e);
         }
     }
 
