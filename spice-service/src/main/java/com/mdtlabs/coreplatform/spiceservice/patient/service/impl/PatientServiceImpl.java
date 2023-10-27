@@ -994,10 +994,6 @@ public class PatientServiceImpl extends GenericServiceImpl<Patient> implements P
         patientTracker.setWeight(!Objects.isNull(patient.getWeight()) ? patient.getWeight().doubleValue() : patientTracker.getWeight());
         patientTracker.setBmi(!Objects.isNull(patient.getBmi()) ? patient.getBmi().doubleValue() : patientTracker.getBmi());
         if (Objects.nonNull(patient.getQrCode())) {
-            List<PatientTracker> patientTrackerWithQR = patientTrackerRepository.findByQrCode(patient.getQrCode());
-            if (!patientTrackerWithQR.isEmpty()) {
-                throw new DataConflictException(1257);
-            }
             patientTracker.setQrCode(patient.getQrCode());
         }
         patientTrackerService.addOrUpdatePatientTracker(patientTracker);

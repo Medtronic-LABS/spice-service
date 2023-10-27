@@ -191,5 +191,14 @@ public interface PatientTrackerService {
 	 * @param patientTrackerDTO
 	 */
 	public void updateNextMedicalReviewDate(PatientTrackerDTO patientTrackerDTO);
+	
+	/**
+	 * <p>
+	 * Method to validate the qr code that already exist or not.
+	 * </p>
+	 * @param qrCode
+	 * @return
+	 */
+	public String validateQrCode(String qrCode);
 
 }

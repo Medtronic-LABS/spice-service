@@ -14,6 +14,7 @@ import org.springframework.web.bind.annotation.RestController;
 import com.mdtlabs.coreplatform.common.Constants;
 import com.mdtlabs.coreplatform.common.annotations.TenantValidation;
 import com.mdtlabs.coreplatform.common.model.dto.spice.ConfirmDiagnosisDTO;
+import com.mdtlabs.coreplatform.common.model.dto.spice.PatientRequestDTO;
 import com.mdtlabs.coreplatform.common.model.dto.spice.PatientTrackerDTO;
 import com.mdtlabs.coreplatform.common.model.dto.spice.RequestDTO;
 import com.mdtlabs.coreplatform.common.model.entity.spice.PatientTracker;
@@ -122,5 +123,19 @@ public class PatientTrackerController {
         @RequestBody PatientTrackerDTO patientTrackerDTO) {
         patientTrackerService.updateNextMedicalReviewDate(patientTrackerDTO);
         return new SuccessResponse<>(SuccessCode.MEDICAL_REVIEW_DATE_UPDATE, HttpStatus.OK);
+    }
+    
+    /**
+     * <p>
+     * This method is used to validate the qr code.
+     * </p>
+     *
+     * @param requestDTO - it contains the qr code to validate
+     * @return the validated qr code.
+     */
+    @PostMapping("/validate-qr-code")
+    public SuccessResponse<String> validateQrCode(@RequestBody PatientRequestDTO requestDTO) {
+        return new SuccessResponse<>(SuccessCode.VALID_QR_CODE,
+                patientTrackerService.validateQrCode(requestDTO.getQrCode()), HttpStatus.OK);
     }
 }

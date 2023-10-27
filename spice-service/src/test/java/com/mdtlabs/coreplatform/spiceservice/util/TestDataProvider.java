@@ -1987,7 +1987,7 @@ public class TestDataProvider {
     public static Category getCategory() {
         Category category = new Category();
         category.setId(1L);
-        category.setName(Constants.CATEGORY_BG);
+        category.setName(Constants.CATEGORY_DM);
         return category;
     }
     

@@ -99,7 +99,7 @@ public class IntensificationAlgorithm {
      * @return
      */
     private List<Long> getBGPrescriptions(List<Prescription> prescriptions) {
-        return prescriptions.stream().filter(prescription -> Constants.CATEGORY_BG.equals(prescription.getMedicationId().getCategory().getName())).map(BaseEntity::getId).toList();
+        return prescriptions.stream().filter(prescription -> Constants.CATEGORY_DM.equals(prescription.getMedicationId().getCategory().getName())).map(BaseEntity::getId).toList();
     }
 
     /**
@@ -172,7 +172,7 @@ public class IntensificationAlgorithm {
         }).collect(Collectors.toList());
 
         validateAndRemoveLabTests(patientLabTestDTOs, Constants.HBA1C);
-        validateAndRemoveLabTests(patientLabTestDTOs, Constants.LIPIDS);
+        validateAndRemoveLabTests(patientLabTestDTOs, Constants.LIPID_PROFILE);
         validateAndRemoveLabTests(patientLabTestDTOs, Constants.RENAL_FUNCTION_TEST);
 
         patientLabTestDTOs.stream().forEach(patientLabTest -> {

@@ -151,10 +151,6 @@ public class PatientMapper {
             patientTracker.setVillage(requestData.getVillage());
         }
         if (Objects.nonNull(requestData.getQrCode())) {
-            List<PatientTracker> patientTrackerWithQR = patientTrackerRepository.findByQrCode(requestData.getQrCode());
-            if (!patientTrackerWithQR.isEmpty()) {
-                throw new DataConflictException(1257);
-            }
             patientTracker.setQrCode(requestData.getQrCode());
         }
         if (!Objects.isNull(requestData.getGlucoseLog())) {

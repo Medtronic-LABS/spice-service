@@ -123,7 +123,7 @@ public class IntensificationAlgorithmTest {
         response = intensificationAlgorithm.getMedicationSuggestion(patientTrackId);
         Assertions.assertEquals(null, response);
 
-        prescription.getMedicationId().setCategory(new Category(Constants.CATEGORY_BG));
+        prescription.getMedicationId().setCategory(new Category(Constants.CATEGORY_DM));
         PrescriptionHistory prescriptionHistoryOne = TestDataProvider.getPrescriptionHistory();        
         PrescriptionHistory prescriptionHistoryTwo = new PrescriptionHistory();
 
@@ -185,9 +185,9 @@ public class IntensificationAlgorithmTest {
 
         when(patientLabTestService.getPatientLabTestWithRecommendation(1L, List.of("HbA1c"),
                 Constants.BOOLEAN_FALSE)).thenReturn(patientLabTests);
-        when(patientLabTestService.getPatientLabTests(ids, Constants.BOOLEAN_FALSE)).thenReturn(patientLabTestResults);
+        when(patientLabTestService.getPatientLabTests(new ArrayList<>(), Constants.BOOLEAN_FALSE)).thenReturn(patientLabTestResults);
         
         Map<String, List<PatientLabTestDTO>> result = intensificationAlgorithm.getIntensificationDetails(request);
         Assert.assertNotEquals(result, null);
-    }
+    } 
 }

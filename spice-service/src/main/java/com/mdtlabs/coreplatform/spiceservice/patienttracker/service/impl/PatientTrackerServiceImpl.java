@@ -28,6 +28,7 @@ import com.mdtlabs.coreplatform.common.Constants;
 import com.mdtlabs.coreplatform.common.contexts.UserContextHolder;
 import com.mdtlabs.coreplatform.common.contexts.UserSelectedTenantContextHolder;
 import com.mdtlabs.coreplatform.common.exception.BadRequestException;
+import com.mdtlabs.coreplatform.common.exception.DataConflictException;
 import com.mdtlabs.coreplatform.common.exception.DataNotAcceptableException;
 import com.mdtlabs.coreplatform.common.exception.DataNotFoundException;
 import com.mdtlabs.coreplatform.common.logger.Logger;
@@ -695,5 +696,19 @@ public class PatientTrackerServiceImpl implements PatientTrackerService {
             patientTracker.setNextMedicalReviewDate(patientTrackerDTO.getNextMedicalReviewDate());
             patientTrackerRepository.save(patientTracker);
         }
+    }
+    
+    /**
+     * {@inheritDoc}
+     */
+    @Override
+    public String validateQrCode(String qrCode) {
+        if (StringUtils.isBlank(qrCode)) {
+            throw new BadRequestException(1258);
+        }
+        if (patientTrackerRepository.existsByQrCode(qrCode)) {
+            throw new DataConflictException(1257);
+        }
+        return qrCode;
     }
 }

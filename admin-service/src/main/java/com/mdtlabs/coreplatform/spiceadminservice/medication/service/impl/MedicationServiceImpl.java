@@ -19,6 +19,7 @@ import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.redis.core.RedisTemplate;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 import com.mdtlabs.coreplatform.common.Constants;
 import com.mdtlabs.coreplatform.common.FieldConstants;
@@ -70,6 +71,7 @@ public class MedicationServiceImpl implements MedicationService {
     /**
      * {@inheritDoc}
      */
+    @Transactional
     public List<Medication> addMedication(List<Medication> medications) {
         Set<Medication> medicationSet = new HashSet<>(medications);
         if (medications.size() != medicationSet.size()) {
@@ -139,10 +141,6 @@ public class MedicationServiceImpl implements MedicationService {
             medication.getClassificationId(), medication.getBrandId(), medication.getDosageFormId(),
             medication.getCountryId(), medication.getMedicationName(), medication.getTenantId());
         
-        if(Objects.isNull(medicationCountryDetail)) {
-            medicationCountryDetail = medicationRepository.getMedicationByNameAndCategory(
-                medication.getMedicationName(), medication.getCategory().getId().toString());
-        }
 
         if (!Objects.isNull(medicationCountryDetail)
             && !Objects.equals(medication.getId(), medicationCountryDetail.getId())) {

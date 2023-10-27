@@ -335,5 +335,16 @@ public interface PatientTrackerRepository extends JpaRepository<PatientTracker, 
      * @return PatientTracker Entity
      */
 	public PatientTracker findByPatientId(Long id);
+	
+    /**
+     * <p>
+     * This method will return if the matched qr code is exists in the patient tracker table
+     * then return true otherwise return false.
+     * </p>
+     *
+     * @param qrCode - the qr code to search for patient tracker.
+     * @return true if the data was exists otherwise false.
+     */
+    boolean existsByQrCode(String qrCode);
 
 }
