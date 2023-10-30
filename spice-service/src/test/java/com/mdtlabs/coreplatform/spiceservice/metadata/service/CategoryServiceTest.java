@@ -36,7 +36,7 @@ class CategoryServiceTest {
         List<Category> categoryList = List.of(TestDataProvider.getCategory());
 
         //when
-        when(categoryRepository.findByIsDeletedFalseAndIsActiveTrue()).thenReturn(categoryList);
+        when(categoryRepository.findByIsDeletedFalseAndIsActiveTrueOrderByDisplayOrder()).thenReturn(categoryList);
 
         //then
         List<Category> categories = categoryService.getCategories();
