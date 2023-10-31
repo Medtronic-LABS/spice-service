@@ -3,10 +3,8 @@ package com.mdtlabs.coreplatform.spiceservice.patientlabtest.service;
 import java.util.List;
 import java.util.Map;
 
-import com.mdtlabs.coreplatform.common.Constants;
 import com.mdtlabs.coreplatform.common.model.dto.spice.GetRequestDTO;
 import com.mdtlabs.coreplatform.common.model.dto.spice.LabTestResultDTO;
-import com.mdtlabs.coreplatform.common.model.dto.spice.PatientLabTestDTO;
 import com.mdtlabs.coreplatform.common.model.dto.spice.PatientLabTestRequestDTO;
 import com.mdtlabs.coreplatform.common.model.dto.spice.PatientLabTestResponseDTO;
 import com.mdtlabs.coreplatform.common.model.dto.spice.PatientLabTestResultRequestDTO;

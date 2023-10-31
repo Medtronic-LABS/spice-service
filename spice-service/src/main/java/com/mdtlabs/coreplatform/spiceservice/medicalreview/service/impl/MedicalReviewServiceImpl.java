@@ -311,11 +311,10 @@ public class MedicalReviewServiceImpl implements MedicalReviewService {
      */
     private void savePatient(MedicalReviewDTO medicalReview, PatientTracker patientTracker) {
         if (!Objects.isNull(medicalReview) && !Objects.isNull(medicalReview.getInitialMedicalReview()) && !Objects.isNull(medicalReview.getInitialMedicalReview().getIsPregnant())) {
-            Patient patient = new Patient();
+            Patient patient;
             try {
                 patient = patientService.findById(patientTracker.getPatientId());
-                if (Constants.GENDER_FEMALE.equals(patient.getGender())) {
-                    patient = Objects.isNull(patient) ? new Patient() : patient;
+                if (!Objects.isNull(patient) && Constants.GENDER_FEMALE.equals(patient.getGender())) {
                     patient.setIsPregnant(medicalReview.getInitialMedicalReview().getIsPregnant());
                     patientService.save(patient);
                 }

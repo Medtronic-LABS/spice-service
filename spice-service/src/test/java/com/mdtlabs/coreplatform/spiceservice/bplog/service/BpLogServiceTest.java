@@ -231,8 +231,9 @@ class BpLogServiceTest {
     @DisplayName("GetPatientBpLogWithSymptoms Test")
     void getPatientBpLogWithSymptoms() {
         //nullCheck
+        RequestDTO emptyRequestDTO = new RequestDTO();
         Assertions.assertThrows(DataNotFoundException.class, () ->{
-            bpLogService.getPatientBpLogsWithSymptoms(new RequestDTO());});
+            bpLogService.getPatientBpLogsWithSymptoms(emptyRequestDTO);});
         //given
         Long bpLogId = 1l;
         int total = 10;

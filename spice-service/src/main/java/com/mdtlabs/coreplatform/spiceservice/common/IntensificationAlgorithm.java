@@ -50,8 +50,6 @@ public class IntensificationAlgorithm {
     @Value("${app.labTestIntensificationList}")
     private String labTestIntensificationList;
 
-    ModelMapper mapper = new ModelMapper();
-
     @Value("${app.prescription-prediction-days}")
     private String predictionDays;
 
@@ -111,7 +109,7 @@ public class IntensificationAlgorithm {
     private PrescriptionHistory prescriptionHistoryCheck(List<PrescriptionHistory> histories) {
         PrescriptionHistory result = null;
         PrescriptionHistory latestHistory = histories.get(0);
-        SimpleDateFormat formatter = new SimpleDateFormat("yyyy-MM-dd");
+        SimpleDateFormat formatter = new SimpleDateFormat(Constants.DATE_FORMAT_YYYY_MM_DD);
         try {
             Date prescripionEndDate = formatter.parse(formatter.format(latestHistory.getEndDate()));
             if (formatter.parse(formatter.format(new Date())).after(formatter.parse(formatter.format(prescripionEndDate)))) {
@@ -135,24 +133,24 @@ public class IntensificationAlgorithm {
 
     /**
      * Compare two medication's dosage values
-     * 
+     *
      * @param prescriptionHistoryOne
      * @param prescriptionHistoryTwo
      * @return boolean
      */
-    private boolean compareMedications(PrescriptionHistory prescriptionHistoryOne, PrescriptionHistory prescriptionHistoryTwo) {
-        boolean value = prescriptionHistoryOne.getDosageFormName().equals(prescriptionHistoryTwo.getDosageFormName()) 
-                        && prescriptionHistoryOne.getDosageFrequencyName().equals(prescriptionHistoryTwo.getDosageFrequencyName())                        
-                        && prescriptionHistoryOne.getDosageUnitName().equals(prescriptionHistoryTwo.getDosageUnitName())
-                        && prescriptionHistoryOne.getDosageUnitValue().equals(prescriptionHistoryTwo.getDosageUnitValue());
-        return value;
+    private boolean compareMedications(PrescriptionHistory prescriptionHistoryOne,
+                                       PrescriptionHistory prescriptionHistoryTwo) {
+        return ( prescriptionHistoryOne.getDosageFormName().equals(prescriptionHistoryTwo.getDosageFormName())
+                && prescriptionHistoryOne.getDosageFrequencyName().equals(prescriptionHistoryTwo.getDosageFrequencyName())
+                && prescriptionHistoryOne.getDosageUnitName().equals(prescriptionHistoryTwo.getDosageUnitName())
+                && prescriptionHistoryOne.getDosageUnitValue().equals(prescriptionHistoryTwo.getDosageUnitValue()) );
     }
 
     /**
      * <p>
      * Get lab test details by requestdata
      * </p>
-     * 
+     *
      * @param requestData - Contains request dto
      * @return
      */
@@ -167,17 +165,14 @@ public class IntensificationAlgorithm {
                 Constants.BOOLEAN_FALSE);
         ModelMapper mapper = new ModelMapper();
         mapper.getConfiguration().setMatchingStrategy(MatchingStrategies.STANDARD);
-        List<PatientLabTestDTO> patientLabTestDTOs = patientLabTests.stream().map(labTest -> {
-            return mapper.map(labTest, PatientLabTestDTO.class);
-        }).collect(Collectors.toList());
-
+        List<PatientLabTestDTO> patientLabTestDTOs = patientLabTests.stream()
+                .map(labTest -> mapper.map(labTest, PatientLabTestDTO.class)).collect(Collectors.toList());
         validateAndRemoveLabTests(patientLabTestDTOs, Constants.HBA1C);
         validateAndRemoveLabTests(patientLabTestDTOs, Constants.LIPID_PROFILE);
         validateAndRemoveLabTests(patientLabTestDTOs, Constants.RENAL_FUNCTION_TEST);
 
-        patientLabTestDTOs.stream().forEach(patientLabTest -> {
-            validateIntensificationCriteria(patientLabTest, intensificationResult, labTestIds);
-        });
+        patientLabTestDTOs.stream().forEach(patientLabTest -> validateIntensificationCriteria(patientLabTest,
+                intensificationResult, labTestIds));
         Map<Long, List<PatientLabTestResultDTO>> labTestResult = fetchLabTestResult(labTestIds);
         return constructLabTestResult(intensificationResult, labTestResult);
     }
@@ -188,7 +183,7 @@ public class IntensificationAlgorithm {
      * @param labTestName - Name to check the criteria
      */
     private void validateAndRemoveLabTests(List<PatientLabTestDTO> patientLabTestDTOs, String labTestName) {
-        SimpleDateFormat formatter = new SimpleDateFormat("yyyy-MM-dd");
+        SimpleDateFormat formatter = new SimpleDateFormat(Constants.DATE_FORMAT_YYYY_MM_DD);
         long labTestCount = patientLabTestDTOs.stream()
             .filter(patientLabTest -> patientLabTest.getLabTestName().equals(labTestName))
             .filter(patientLabTest -> {
@@ -212,7 +207,7 @@ public class IntensificationAlgorithm {
      * @param labTestIds
      */
     private void validateIntensificationCriteria(PatientLabTestDTO patientLabTest, Map<String, List<PatientLabTestDTO>> intensificationResult, List<Long> labTestIds) {
-        SimpleDateFormat formatter = new SimpleDateFormat("yyyy-MM-dd");
+        SimpleDateFormat formatter = new SimpleDateFormat(Constants.DATE_FORMAT_YYYY_MM_DD);
         String labTestName = patientLabTest.getLabTestName();
         try {   
             Integer dateDiff = DateUtil.getCalendarDiff(formatter.parse(formatter.format(patientLabTest.getCreatedAt())), formatter.parse(formatter.format(new Date()))) + 1;
@@ -236,16 +231,14 @@ public class IntensificationAlgorithm {
      * @return
      */
     private Map<Long, List<PatientLabTestResultDTO>> fetchLabTestResult(List<Long> labTestIds) {
-        Map<Long, List<PatientLabTestResultDTO>> patientLabTestResultMap = new HashMap<>();
-        List<PatientLabTestResult> patientLabTestResults = patientLabTestService.getPatientLabTests(labTestIds, Constants.BOOLEAN_FALSE);
+        List<PatientLabTestResult> patientLabTestResults = patientLabTestService.getPatientLabTests(labTestIds,
+                Constants.BOOLEAN_FALSE);
         ModelMapper mapper = new ModelMapper();
         mapper.getConfiguration().setMatchingStrategy(MatchingStrategies.STRICT);
-        patientLabTestResultMap = patientLabTestResults.stream()
+        return patientLabTestResults.stream()
                 .map(patientLabTestResult -> mapper.map(patientLabTestResult, PatientLabTestResultDTO.class))
-                .collect(Collectors.toList())
-                .stream()
+                .collect(Collectors.toList()).stream()
                 .collect(Collectors.groupingBy(PatientLabTestResultDTO::getPatientLabTestId));
-        return patientLabTestResultMap;
     }
 
     /**
@@ -254,7 +247,7 @@ public class IntensificationAlgorithm {
      * @param labTestResult
      */
     private Map<String, List<PatientLabTestDTO>> constructLabTestResult(Map<String, List<PatientLabTestDTO>> intensificationResult, Map<Long, List<PatientLabTestResultDTO>> labTestResult) {
-        Map<String, List<PatientLabTestDTO>> labTest = new HashMap<String, List<PatientLabTestDTO>>();
+        Map<String, List<PatientLabTestDTO>> labTest = new HashMap<>();
         for (String intensificationResultKey : intensificationResult.keySet()) {
             intensificationResult.get(intensificationResultKey).stream().forEach(result -> {
                 if (Objects.nonNull(labTestResult.get(result.getId()))) {

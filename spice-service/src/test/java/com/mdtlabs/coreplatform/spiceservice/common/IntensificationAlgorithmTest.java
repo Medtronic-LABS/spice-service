@@ -35,7 +35,7 @@ import com.mdtlabs.coreplatform.spiceservice.prescription.service.PrescriptionSe
 import com.mdtlabs.coreplatform.spiceservice.util.TestDataProvider;
 
 @ExtendWith(MockitoExtension.class)
-public class IntensificationAlgorithmTest {
+class IntensificationAlgorithmTest {
 
     @Mock
     private PrescriptionService prescriptionService;

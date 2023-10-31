@@ -934,6 +934,19 @@ public class ScreeningLogServiceImpl implements ScreeningLogService {
         patientSymptomService.addPatientSymptoms(patientSymptoms);
     }
 
+    private void setMentalHealthQuestionnaireTypes(MentalHealth mentalHealth,
+                                                   ScreeningResponseDTO screeningResponseDTO) {
+        if ((!Objects.isNull(mentalHealth.getPhq4SecondScore()) && Constants.TWO <= mentalHealth.getPhq4SecondScore())
+                || (!Objects.isNull(mentalHealth.getPhq9Score()))) {
+            screeningResponseDTO.setIsPhq9(Constants.BOOLEAN_TRUE);
+        }
+
+        if ((!Objects.isNull(mentalHealth.getPhq4FirstScore()) && Constants.TWO <= mentalHealth.getPhq4FirstScore())
+                || (!Objects.isNull(mentalHealth.getGad7Score()))) {
+            screeningResponseDTO.setIsGad7(Constants.BOOLEAN_TRUE);
+        }
+    }
+
     /**
      * <p>
      * Add mental health details to the screeningResponseDTO details.
@@ -950,17 +963,7 @@ public class ScreeningLogServiceImpl implements ScreeningLogService {
             screeningResponseDTO.setIsPhq9(depression);
             screeningResponseDTO.setIsGad7(anxiety);
             if (!anxiety && !depression) {
-                if (!Objects.isNull(mentalHealth.getPhq4SecondScore()) && Constants.TWO <= mentalHealth.getPhq4SecondScore()) {
-                    screeningResponseDTO.setIsPhq9(Constants.BOOLEAN_TRUE);
-                } else if (!Objects.isNull(mentalHealth.getPhq9Score())) {
-                    screeningResponseDTO.setIsPhq9(Constants.BOOLEAN_TRUE);
-                }
-
-                if(!Objects.isNull(mentalHealth.getPhq4FirstScore()) && Constants.TWO <= mentalHealth.getPhq4FirstScore()) {
-                    screeningResponseDTO.setIsGad7(Constants.BOOLEAN_TRUE);
-                } else  if (!Objects.isNull(mentalHealth.getGad7Score())) {
-                    screeningResponseDTO.setIsGad7(Constants.BOOLEAN_TRUE);
-                }
+                setMentalHealthQuestionnaireTypes(mentalHealth, screeningResponseDTO);
             }
         }
     }

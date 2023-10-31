@@ -210,8 +210,9 @@ public class StaticDataServiceImpl implements StaticDataService {
                cultureId);
         Site defaultSite = getDefaultSite(tenantId, sites);
         for (AccountWorkflow accountWorkflow : account.getClinicalWorkflows()) {
-            if(Arrays.asList(workflow.split(Constants.COMMA)).contains(accountWorkflow.getWorkflow())){
-                if(Arrays.asList(workflowEnabledSites.split(Constants.COMMA)).contains(defaultSite.getId().toString())){
+            if (Arrays.asList(workflow.split(Constants.COMMA)).contains(accountWorkflow.getWorkflow())) {
+                if(!Objects.isNull(defaultSite) &&
+                        Arrays.asList(workflowEnabledSites.split(Constants.COMMA)).contains(defaultSite.getId().toString())){
                     clinicalWorkflowResponse.put(accountWorkflow.getWorkflow(), true);
                 }
             } else {
@@ -221,9 +222,9 @@ public class StaticDataServiceImpl implements StaticDataService {
         }
         List<AccountWorkflow> workflows = adminApiInterface.getAllAccountWorkFlows(token, tenantId);
         List<String> unselectedWorkflowNames = new ArrayList<>();
-        for (AccountWorkflow workflow : workflows) {
-            if (!clinicalWorkflowResponse.keySet().contains(workflow.getWorkflow())) {
-                unselectedWorkflowNames.add(workflow.getWorkflow());
+        for (AccountWorkflow accountWorkflow : workflows) {
+            if (!clinicalWorkflowResponse.keySet().contains(accountWorkflow.getWorkflow())) {
+                unselectedWorkflowNames.add(accountWorkflow.getWorkflow());
             }
         }
         response.setClinicalWorkflow(clinicalWorkflowResponse);
@@ -367,7 +368,6 @@ public class StaticDataServiceImpl implements StaticDataService {
      * To get account or region based workflow.
      * </p>
      *
-     * @param countryId user country ID
      * @param response  object containing meta data.
      * @return List - list of account customization entity
      */
@@ -424,7 +424,6 @@ public class StaticDataServiceImpl implements StaticDataService {
 	 * @param token - Authorization token
 	 * @param tenantId - user tenant ID
 	 * @param unselectedWorkflowNames - unselected workflow names
-	 * @param requestData - Request Data
 	 * @param response - static data response
 	 */
 	private void constructRegionCustomization(String token, long tenantId, List<String> unselectedWorkflowNames,
