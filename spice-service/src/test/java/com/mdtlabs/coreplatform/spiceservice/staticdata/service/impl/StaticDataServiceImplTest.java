@@ -242,7 +242,7 @@ class StaticDataServiceImplTest {
         List<ModelQuestions> modelQuestions = List.of(modelQuestion);
 
         // when
-        when(modelQuestionsService.getModelQuestions(anyLong())).thenReturn(modelQuestions);
+        when(modelQuestionsService.getModelQuestionsByWorkflow(anyLong(), Set.of())).thenReturn(modelQuestions);
     }
 
     private void setUpEmptyModelQuestions() {
@@ -254,7 +254,7 @@ class StaticDataServiceImplTest {
         List<ModelQuestions> newModelQuestions = List.of(modelQuestion);
 
         // when
-        when(modelQuestionsService.getModelQuestions(anyLong())).thenReturn(modelQuestions);
+        when(modelQuestionsService.getModelQuestionsByWorkflow(anyLong(), Set.of())).thenReturn(modelQuestions);
         doAnswer(invocation -> newModelQuestions).when(modelQuestionsService).getModelQuestionsByIsDefault();
     }
 

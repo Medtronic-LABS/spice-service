@@ -104,4 +104,17 @@ public class RegionCustomizationController {
     public List<RegionCustomization> getRegionCustomizations(@PathVariable(Constants.CULTURE_ID) long cultureId) {
         return regionCustomizationService.getRegionCustomizations(cultureId);
     }
+
+    /**
+     * <p>
+     *   Gets list of customizations.
+     * </p>
+     *
+     * @param requestData {@link Map} Request data map
+     * @return {@link List} List of RegionCustomizations
+     */
+    @PostMapping("/static-data/get-list/{cultureId}/{category}")
+    public List<RegionCustomization> getRegionCustomizationsByCategory(@PathVariable(Constants.CULTURE_ID) long cultureId, @PathVariable(Constants.CATEGORY) String category) {
+        return regionCustomizationService.getRegionCustomizationsByCategory(cultureId, category);
+    }
 }

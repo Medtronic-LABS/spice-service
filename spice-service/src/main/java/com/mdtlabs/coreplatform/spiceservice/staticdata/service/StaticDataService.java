@@ -3,6 +3,7 @@ package com.mdtlabs.coreplatform.spiceservice.staticdata.service;
 import com.mdtlabs.coreplatform.common.model.dto.spice.MedicalReviewStaticDataDTO;
 import com.mdtlabs.coreplatform.common.model.dto.spice.MetaFormDTO;
 import com.mdtlabs.coreplatform.common.model.dto.spice.StaticDataDTO;
+import com.mdtlabs.coreplatform.common.model.dto.spice.StaticDataMetaDTO;
 
 /**
  * <p>
@@ -22,6 +23,15 @@ public interface StaticDataService {
 	 * @return StaticDataDTO - entity
 	 */
 	StaticDataDTO getStaticData(Long cultureId);
+
+	/**
+	 * <p>
+	 * To get static data.
+	 * </p>
+	 * 
+	 * @return StaticDataDTO - entity
+	 */
+	StaticDataMetaDTO getStaticMetaData(Long cultureId);
 
 	/**
 	 * <p>

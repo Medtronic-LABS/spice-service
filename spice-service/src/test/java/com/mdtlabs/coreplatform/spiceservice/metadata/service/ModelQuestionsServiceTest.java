@@ -15,6 +15,7 @@ import org.mockito.junit.jupiter.MockitoSettings;
 import org.mockito.quality.Strictness;
 
 import java.util.List;
+import java.util.Set;
 
 import static org.mockito.Mockito.when;
 
@@ -63,7 +64,7 @@ class ModelQuestionsServiceTest {
         when(modelQuestionsRepository.findByIsDeletedFalseAndIsActiveTrue()).thenReturn(modelQuestions);
 
         //then
-        List<ModelQuestions> modelQuestionsList = modelQuestionsService.getModelQuestions(1L);
+        List<ModelQuestions> modelQuestionsList = modelQuestionsService.getModelQuestionsByWorkflow(1L, Set.of());
         Assertions.assertNotNull(modelQuestionsList);
     }
 

@@ -1,7 +1,12 @@
 package com.mdtlabs.coreplatform.spiceservice.metadata.repository;
 
 import java.util.List;
+import java.util.Set;
 
+import org.springframework.data.jpa.repository.Query;
+import org.springframework.data.repository.query.Param;
+
+import com.mdtlabs.coreplatform.common.Constants;
 import com.mdtlabs.coreplatform.common.model.entity.spice.ModelQuestions;
 import com.mdtlabs.coreplatform.common.repository.GenericRepository;
 
@@ -13,6 +18,10 @@ import com.mdtlabs.coreplatform.common.repository.GenericRepository;
  *
  */
 public interface ModelQuestionsRepository extends GenericRepository<ModelQuestions> {
+
+	public static final String GET_MODEL_QUESTIONS_BY_WORKFLOW = "SELECT modelQuestion from ModelQuestions as modelQuestion where "
+	+ "modelQuestion.countryId = :countryId AND ((:workflow) IS null OR modelQuestion.workflow in (:workflow))"
+	+ "AND modelQuestion.isDeleted=false AND modelQuestion.isActive=true order by displayOrder asc" ;
 	
 	/**
 	 * <p>
@@ -51,10 +60,13 @@ public interface ModelQuestionsRepository extends GenericRepository<ModelQuestio
      * </p>
      * 
      * @param countryId
-     * @param false1
-     * @param true1
+     * @param false
+     * @param true
      * @return List of ModelQuestions entities.
      */
-    public List<ModelQuestions> findByCountryIdAndIsDeletedAndIsActiveOrderByDisplayOrderAsc(Long countryId, Boolean false1, Boolean true1);
+	@Query(value = GET_MODEL_QUESTIONS_BY_WORKFLOW)
+    public List<ModelQuestions> getModelQuestionByWorkflow(@Param(Constants.COUNTRY_ID) Long countryId,
+        @Param("workflow") Set<String> workflow
+	);
 
 }

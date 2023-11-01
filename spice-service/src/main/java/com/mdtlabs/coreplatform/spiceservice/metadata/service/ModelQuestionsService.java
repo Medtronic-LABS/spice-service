@@ -1,6 +1,7 @@
 package com.mdtlabs.coreplatform.spiceservice.metadata.service;
 
 import java.util.List;
+import java.util.Set;
 
 import com.mdtlabs.coreplatform.common.model.entity.spice.ModelQuestions;
 import com.mdtlabs.coreplatform.common.service.GenericService;
@@ -43,5 +44,5 @@ public interface ModelQuestionsService extends GenericService<ModelQuestions> {
      * @param ids
      * @return List of Model Questions
      */
-    public List<ModelQuestions> getModelQuestions(Long countryId);
+    public List<ModelQuestions> getModelQuestionsByWorkflow(Long countryId, Set<String> workflows);
 }

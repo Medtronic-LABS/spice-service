@@ -1,6 +1,7 @@
 package com.mdtlabs.coreplatform.spiceservice.metadata.service.impl;
 
 import java.util.List;
+import java.util.Set;
 
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
@@ -45,8 +46,8 @@ public class ModelQuestionsServiceImpl extends GenericServiceImpl<ModelQuestions
     /**
      * {@inheritDoc}
      */
-    public List<ModelQuestions> getModelQuestions(Long countryId){
-        return modelQuestionsRepository.findByCountryIdAndIsDeletedAndIsActiveOrderByDisplayOrderAsc(countryId, Boolean.FALSE, Boolean.TRUE);
+    public List<ModelQuestions> getModelQuestionsByWorkflow(Long countryId, Set<String> workflows) {
+        return modelQuestionsRepository.getModelQuestionByWorkflow(countryId, workflows);
     }
 
 }

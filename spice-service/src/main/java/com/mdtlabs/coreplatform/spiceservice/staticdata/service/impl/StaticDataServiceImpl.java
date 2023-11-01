@@ -34,6 +34,7 @@ import com.mdtlabs.coreplatform.common.model.dto.spice.MedicalReviewStaticDataDT
 import com.mdtlabs.coreplatform.common.model.dto.spice.MetaFormDTO;
 import com.mdtlabs.coreplatform.common.model.dto.spice.SiteResponseDTO;
 import com.mdtlabs.coreplatform.common.model.dto.spice.StaticDataDTO;
+import com.mdtlabs.coreplatform.common.model.dto.spice.StaticDataMetaDTO;
 import com.mdtlabs.coreplatform.common.model.entity.Account;
 import com.mdtlabs.coreplatform.common.model.entity.BaseEntity;
 import com.mdtlabs.coreplatform.common.model.entity.Country;
@@ -188,7 +189,6 @@ public class StaticDataServiceImpl implements StaticDataService {
         Account account = adminApiInterface.getAccountById(token, tenantId, sites.get(0).getAccountId());
         Map<String, Boolean> clinicalWorkflowResponse = new HashMap<>();
 
-
         StaticDataDTO response = new StaticDataDTO();
         UserDTO userDto = UserContextHolder.getUserDto();
         List<String> userRoles = userDto.getRoles().stream().map(RoleDTO::getName).toList();
@@ -210,14 +210,12 @@ public class StaticDataServiceImpl implements StaticDataService {
                cultureId);
         Site defaultSite = getDefaultSite(tenantId, sites);
         for (AccountWorkflow accountWorkflow : account.getClinicalWorkflows()) {
-            if (Arrays.asList(workflow.split(Constants.COMMA)).contains(accountWorkflow.getWorkflow())) {
-                if(!Objects.isNull(defaultSite) &&
-                        Arrays.asList(workflowEnabledSites.split(Constants.COMMA)).contains(defaultSite.getId().toString())){
+            if(Arrays.asList(workflow.split(Constants.COMMA)).contains(accountWorkflow.getWorkflow())) {
+                if (Arrays.asList(workflowEnabledSites.split(Constants.COMMA)).contains(defaultSite.getId().toString())) {
                     clinicalWorkflowResponse.put(accountWorkflow.getWorkflow(), true);
                 }
             } else {
                 clinicalWorkflowResponse.put(accountWorkflow.getWorkflow(), true);
-
             }
         }
         List<AccountWorkflow> workflows = adminApiInterface.getAllAccountWorkFlows(token, tenantId);
@@ -228,6 +226,7 @@ public class StaticDataServiceImpl implements StaticDataService {
             }
         }
         response.setClinicalWorkflow(clinicalWorkflowResponse);
+        response.setMentalHealth(getMentalHealthStaticData(userDto.getCountry().getId(), cultureId, clinicalWorkflowResponse));
         if (!Objects.isNull(defaultSite)) {
             response.setDefaultSite(defaultSite);
             getAccountCustomization(defaultSite, response, token, tenantId, unselectedWorkflowNames, account.getCustomizedWorkflows(), cultureId);
@@ -306,62 +305,84 @@ public class StaticDataServiceImpl implements StaticDataService {
      * @param response  Object containing meta data.
      * @param countryId user country id
      */
-    private void setMetaData(StaticDataDTO response, long countryId, String token, long tenantId, List<String> userRoles, long cultureId) {
+    private void setMetaData(StaticDataDTO response, long countryId, String token, long tenantId,
+            List<String> userRoles, long cultureId) {
         Map<String, Map<Long, String>> cultureValuesMap;
         Map<String, Map<Long, Object>> jsonCultureValuesMap;
-        if(Constants.CULTURE_VALUES_MAP.isEmpty()) {
+        if (Constants.CULTURE_VALUES_MAP.isEmpty()) {
             cultureService.getCultureValues();
-        } 
+        }
         cultureValuesMap = Constants.CULTURE_VALUES_MAP.get(cultureId);
         jsonCultureValuesMap = Constants.JSON_CULTURE_VALUES_MAP.get(cultureId);
-        
         List<SideMenu> sideMenus = sideMenuService.getSideMenus(userRoles);
         jsonCultureMap = jsonCultureValuesMap.get(Constants.CULTURE_VALUE_SIDE_MENU);
         sideMenus.stream().forEach(sideMenu -> sideMenu.setCultureValues(jsonCultureMap.get(sideMenu.getId())));
         response.setMenus(sideMenus);
-        
-        cultureMap = cultureValuesMap.get(Constants.DOSAGE_FORM);
-        List<DosageForm> dosageForms = dosageFormService.getDosageFormNotOther();
-        dosageForms.stream().forEach(form -> form.setCultureValue(cultureMap.get(form.getId())));
-        response.setDosageForm(dosageForms);
-        
-        response.setUnits(unitRepository.findByNameNotLike(Constants.OTHER));
-    
-        cultureMap = cultureValuesMap.get(Constants.NUTRITION_LIFESTYLE);
-        Set<NutritionLifestyle> nutritionLifestyles = nutritionLifestyleService
-                .getNutritionLifestyleByIds(cultureMap.keySet());
-        nutritionLifestyles.stream().forEach(lifestyle -> lifestyle.setCultureValue(cultureMap.get(lifestyle.getId())));
-        response.setNutritionLifestyle(nutritionLifestyles.stream().toList());
+        if (!Objects.isNull(sideMenus.get(Constants.ZERO))) {
+            for (String meta : sideMenus.get(Constants.ZERO).getMeta()) {
+                switch (meta) {
+                    case Constants.DOSAGE_FORM:
+                        cultureMap = cultureValuesMap.get(Constants.DOSAGE_FORM);
+                        List<DosageForm> dosageForms = dosageFormService.getDosageFormNotOther();
+                        dosageForms.stream().forEach(form -> form.setCultureValue(cultureMap.get(form.getId())));
+                        response.setDosageForm(dosageForms);
+                        break;
+                    case Constants.NUTRITION_LIFESTYLE:
+                        cultureMap = cultureValuesMap.get(Constants.NUTRITION_LIFESTYLE);
+                        Set<NutritionLifestyle> nutritionLifestyles = nutritionLifestyleService
+                                .getNutritionLifestyleByIds(cultureMap.keySet());
+                        nutritionLifestyles.stream()
+                                .forEach(lifestyle -> lifestyle.setCultureValue(cultureMap.get(lifestyle.getId())));
+                        response.setNutritionLifestyle(nutritionLifestyles.stream().toList());
+                        break;
+                    case Constants.CULTURE_VALUE_SYMPTOMS:
+                        cultureMap = cultureValuesMap.get(Constants.CULTURE_VALUE_SYMPTOMS);
+                        List<Symptom> symptoms = symptomService.getSymptoms();
+                        symptoms.stream().forEach(symptom -> symptom.setCultureValue(cultureMap.get(symptom.getId())));
+                        response.setSymptoms(symptoms);
+                        break;
+                    case Constants.CULTURE_VALUE_MEDICAL_COMPLIANCES:
+                        cultureMap = cultureValuesMap.get(Constants.CULTURE_VALUE_MEDICAL_COMPLIANCES);
+                        List<MedicalCompliance> medicalCompliances = medicalComplianceService.getMedicalCompliances();
+                        medicalCompliances.stream()
+                                .forEach(compliance -> compliance.setCultureValue(cultureMap.get(compliance.getId())));
+                        response.setMedicalCompliances(medicalCompliances);
+                        break;
+                    case Constants.CULTURE_VALUE_DIAGNOSIS:
+                        cultureMap = cultureValuesMap.get(Constants.CULTURE_VALUE_DIAGNOSIS);
+                        List<Diagnosis> diagnosisList = diagnosisService.getDiagnosis();
+                        diagnosisList.stream()
+                                .forEach(diagnosis -> diagnosis.setCultureValue(cultureMap.get(diagnosis.getId())));
+                        response.setDiagnosis(diagnosisList);
+                        break;
+                    case Constants.CULTURE_VALUE_REASONS:
+                        cultureMap = cultureValuesMap.get(Constants.CULTURE_VALUE_REASONS);
+                        List<Reason> reasons = reasonService.getReasons();
+                        reasons.stream().forEach(reason -> reason.setCultureValue(cultureMap.get(reason.getId())));
+                        response.setReasons(reasons);
+                        break;
+                    case Constants.UNIT:
+                        response.setUnits(unitRepository.findByNameNotLike(Constants.OTHER));
+                        break;
+                    case Constants.DOSAGE_FREQUENCY:
+                        response.setDosageFrequency(
+                                dosageFrequencyService
+                                        .getDosageFrequency(Sort.by(Sort.Direction.ASC, Constants.DISPLAY_ORDER)));
+                        break;
+                    default:
+                        break;
+                }
+            }
 
-        cultureMap = cultureValuesMap.get(Constants.CULTURE_VALUE_SYMPTOMS);
-        List<Symptom> symptoms = symptomService.getSymptoms();
-        symptoms.stream().forEach(symptom -> symptom.setCultureValue(cultureMap.get(symptom.getId())));
-        response.setSymptoms(symptoms);
-        
-        cultureMap = cultureValuesMap.get(Constants.CULTURE_VALUE_MEDICAL_COMPLIANCES);
-        List<MedicalCompliance> medicalCompliances = medicalComplianceService.getMedicalCompliances();
-        medicalCompliances.stream().forEach(compliance -> compliance.setCultureValue(cultureMap.get(compliance.getId())));
-        response.setMedicalCompliances(medicalCompliances);
-        
-        cultureMap = cultureValuesMap.get(Constants.CULTURE_VALUE_DIAGNOSIS);
-        List<Diagnosis> diagnosisList = diagnosisService.getDiagnosis();
-        diagnosisList.stream().forEach(diagnosis -> diagnosis.setCultureValue(cultureMap.get(diagnosis.getId())));
-        response.setDiagnosis(diagnosisList);
-        
-        cultureMap = cultureValuesMap.get(Constants.CULTURE_VALUE_REASONS);
-        List<Reason> reasons = reasonService.getReasons();
-        reasons.stream().forEach(reason -> reason.setCultureValue(cultureMap.get(reason.getId())));
-        response.setReasons(reasons);
+           
 
-        response.setCvdRiskAlgorithms(riskAlgorithmService.getRiskAlogorithms(countryId).getCvdRiskAlgorithm());
-     
-        response.setCountries(List.of(adminApiInterface.getCountryById(token, tenantId, countryId)));
-        response.setCounties(adminApiInterface.getAllCountyByCountryId(token, tenantId, countryId));
-        response.setSubcounties(adminApiInterface.getAllSubCountyByCountryId(token, tenantId, countryId));
-        response.setMentalHealth(getMentalHealthStaticData(countryId, cultureId));
-        response.setDosageFrequency(
-            dosageFrequencyService.getDosageFrequency(Sort.by(Sort.Direction.ASC, Constants.DISPLAY_ORDER)));
+        }
+
     }
+        
+        
+        
+        
 
     /**
      * <p>
@@ -374,24 +395,14 @@ public class StaticDataServiceImpl implements StaticDataService {
     private List<AccountCustomization> getAccountCustomization(Site defaultSite, StaticDataDTO response, String token,
             long tenantId, List<String> unselectedWorkflowNames, List<AccountWorkflow> customizdWorkflows,
             long cultureId) {
-        // Map<Long, List<String>> flows = customizdWorkflows.stream().map(obj ->
-        // obj).collect(Collectors.toMap(BaseEntity::getId,
-        // AccountCustomization::getViewScreens))
         List<String> screenTypes = new ArrayList<>(Arrays.asList(Constants.WORKFLOW_ENROLLMENT,
                 Constants.WORKFLOW_SCREENING, Constants.WORKFLOW_ASSESSMENT, Constants.MODULE));
         List<String> category = List.of(Constants.INPUT_FORM, Constants.CONSENT_FORM);
         List<AccountCustomization> accountCustomizations = adminApiInterface.getAccountCustomization(token, tenantId,
                 Map.of(Constants.SCREEN_TYPES, screenTypes, Constants.CATEGORY, category, Constants.COUNTRY_ID,
                         defaultSite.getCountryId()));
-
-        List<AccountCustomization> accountConsentForms = new ArrayList<>();
         List<Map<String, Object>> customizedModules = new ArrayList<>();
         if (null != accountCustomizations && !accountCustomizations.isEmpty()) {
-            accountConsentForms = accountCustomizations.stream()
-                    .filter(customization -> !Objects.isNull(customization.getAccountId())
-                            && customization.getAccountId().equals(defaultSite.getAccountId())
-                            && customization.getCategory().equals("Consent_form"))
-                    .toList();
             for (AccountCustomization form : accountCustomizations) {
                 if (form.getType().equals(Constants.MODULE) && customizdWorkflows.stream().map(BaseEntity::getId)
                         .toList().contains(form.getClinicalWorkflowId())) {
@@ -410,7 +421,7 @@ public class StaticDataServiceImpl implements StaticDataService {
         response.setCustomizedWorkflow(customizedModules);
         List<String> regionConsentFormTypes = screenTypes;
         if (!regionConsentFormTypes.isEmpty()) {
-            constructRegionCustomization(token, tenantId, unselectedWorkflowNames, response, accountConsentForms,
+            constructRegionCustomization(token, tenantId, unselectedWorkflowNames, response,
                     cultureId);
         }
         return accountCustomizations;
@@ -427,27 +438,15 @@ public class StaticDataServiceImpl implements StaticDataService {
 	 * @param response - static data response
 	 */
 	private void constructRegionCustomization(String token, long tenantId, List<String> unselectedWorkflowNames,
-		StaticDataDTO response, List<AccountCustomization> accountConsentForms, long cultureId) {
-        List<RegionCustomization> regionCustomizations = adminApiInterface.getRegionCustomizations(token, tenantId, cultureId);
-        Map<String, String> accountConsentFormTypes = new HashMap<>();
-        if (!accountConsentForms.isEmpty()) {
-            accountConsentForms.stream().forEach( consentForms ->
-                accountConsentFormTypes.put(consentForms.getType(), consentForms.getFormInput())
-            );
-        }
-		Map<String, String> assessment = new HashMap<>();
+		StaticDataDTO response, long cultureId) {
+        List<RegionCustomization> regionCustomizations = adminApiInterface.getRegionCustomizationsByCategory(token, tenantId, cultureId, Constants.INPUT_FORM);
+        Map<String, String> assessment = new HashMap<>();
 		Map<String, String> enrollment = new HashMap<>();
 		Map<String, String> screening = new HashMap<>();
 		if (!Objects.isNull(regionCustomizations) && !regionCustomizations.isEmpty()) {
 		    for (RegionCustomization customization : regionCustomizations) {
-		        if (customization.getCategory().equals(Constants.INPUT_FORM)) {
-                    constructInputFormJSON(unselectedWorkflowNames, customization);
-		        } else if (accountConsentFormTypes.keySet().contains(customization.getType()))  {
-                    customization.setFormInput(
-                            accountConsentFormTypes.get(customization.getType())
-                    );
-                }
-		        setScreening(assessment, enrollment, screening, customization);
+                constructInputFormJSON(unselectedWorkflowNames, customization);
+                setScreening(assessment, enrollment, screening, customization);
 		    }
 		}
 		response.setEnrollment(enrollment);
@@ -496,6 +495,7 @@ public class StaticDataServiceImpl implements StaticDataService {
      */
     private void setScreening(Map<String, String> assessment, Map<String, String> enrollment,
             Map<String, String> screening, RegionCustomization customization) {
+
         if (customization.getType().equalsIgnoreCase(Constants.SCREENING)) {
             screening.put(customization.getCategory(), customization.getFormInput());
         }
@@ -515,13 +515,13 @@ public class StaticDataServiceImpl implements StaticDataService {
      * @param countryId country ID of the user.
      * @return Collection on mental health meta data.
      */
-    public List<Map<String, String>> getMentalHealthStaticData(Long countryId, Long cultureId) {
+    public List<Map<String, String>> getMentalHealthStaticData(Long countryId, Long cultureId,Map<String, Boolean> clinicalResponse) {
         if(Constants.CULTURE_VALUES_MAP.isEmpty()) {
             cultureService.getCultureValues();
         }
         Map<String, Map<Long, String>> cultureValuesMap = Constants.CULTURE_VALUES_MAP.get(cultureId);
         cultureMap = cultureValuesMap.get(Constants.CULTURE_VALUE_MODEL_QUESTIONS);
-        List<ModelQuestions> modelQuestions = modelQuestionsService.getModelQuestions(countryId);
+        List<ModelQuestions> modelQuestions = modelQuestionsService.getModelQuestionsByWorkflow(countryId, clinicalResponse.keySet());
         if (Objects.isNull(modelQuestions) || modelQuestions.isEmpty()) {
             modelQuestions = modelQuestionsService.getModelQuestionsByIsDefault();
         }
@@ -670,5 +670,60 @@ public class StaticDataServiceImpl implements StaticDataService {
      */
     public boolean checkAppVersion(String appVersionReq) {
         return (null != appVersionReq && appVersion.equals(appVersionReq));
+    }
+
+    @Override
+    public StaticDataMetaDTO getStaticMetaData(Long cultureId) {
+        String token = CommonUtil.getAuthToken();
+        Long tenantId = UserSelectedTenantContextHolder.get();
+        UserDTO userDto = UserContextHolder.getUserDto();
+        StaticDataMetaDTO response = new StaticDataMetaDTO();
+        List<Site> sites = adminApiInterface.getSitesByTenantIds(token, tenantId, UserTenantsContextHolder.get());
+        Site defaultSite = getDefaultSite(tenantId, sites);
+        List<String> screenTypes = new ArrayList<>(Arrays.asList(Constants.WORKFLOW_ENROLLMENT,
+        Constants.WORKFLOW_SCREENING, Constants.WORKFLOW_ASSESSMENT, Constants.MODULE));
+        List<String> category = List.of(Constants.CONSENT_FORM);
+        List<AccountCustomization> accountCustomizations = adminApiInterface.getAccountCustomization(token, tenantId,
+        Map.of(Constants.SCREEN_TYPES, screenTypes, Constants.CATEGORY, category, Constants.COUNTRY_ID,
+        userDto.getCountry().getId()));
+
+        List<AccountCustomization> accountConsentForms = new ArrayList<>();
+        if (null != accountCustomizations && !accountCustomizations.isEmpty()) {
+            accountConsentForms = accountCustomizations.stream()
+                    .filter(customization -> !Objects.isNull(customization.getAccountId())
+                            && customization.getAccountId().equals(defaultSite.getAccountId())
+                            && customization.getCategory().equals("Consent_form"))
+                    .toList();
+        }
+        Map<String, String> accountConsentFormTypes = new HashMap<>();
+
+        if (!accountConsentForms.isEmpty()) {
+            accountConsentForms.stream().forEach( consentForms ->
+                accountConsentFormTypes.put(consentForms.getType(), consentForms.getFormInput())
+            );
+        }
+
+        Map<String, String> assessment = new HashMap<>();
+		Map<String, String> enrollment = new HashMap<>();
+		Map<String, String> screening = new HashMap<>();
+        List<RegionCustomization> regionCustomizations = adminApiInterface.getRegionCustomizationsByCategory(token, tenantId, cultureId, Constants.CONSENT_FORM);
+		if (!Objects.isNull(regionCustomizations) && !regionCustomizations.isEmpty()) {
+		    for (RegionCustomization customization : regionCustomizations) {
+		        if (accountConsentFormTypes.keySet().contains(customization.getType()))  {
+                    customization.setFormInput(
+                            accountConsentFormTypes.get(customization.getType())
+                    );
+                }
+                setScreening(assessment, enrollment, screening, customization);
+		    }
+		}
+        response.setEnrollment(enrollment);
+        response.setAssessment(assessment);
+        response.setScreening(screening);
+        response.setCountries(List.of(adminApiInterface.getCountryById(token, tenantId, userDto.getCountry().getId())));
+        response.setCounties(adminApiInterface.getAllCountyByCountryId(token, tenantId, userDto.getCountry().getId()));
+        response.setSubcounties(adminApiInterface.getAllSubCountyByCountryId(token, tenantId, userDto.getCountry().getId()));
+        response.setCvdRiskAlgorithms(riskAlgorithmService.getRiskAlogorithms(userDto.getCountry().getId()).getCvdRiskAlgorithm());
+        return response;
     }
 }

@@ -55,4 +55,16 @@ public interface RegionCustomizationService {
      * @return {@link List<RegionCustomization>} List of RegionCustomization Entity.
      */
     public List<RegionCustomization> getRegionCustomizations(long cultureId);
+
+    /**
+     * <p>
+     *   To get list of region customized data.
+     * </p>
+     *
+     * @param requestData {@link Map<String, Object>} Request data containing country Id, tenantId, etc.,
+     * @return {@link List<RegionCustomization>} List of RegionCustomization Entity.
+     */
+    public List<RegionCustomization> getRegionCustomizationsByCategory(long cultureId, String category);
+
+
 }

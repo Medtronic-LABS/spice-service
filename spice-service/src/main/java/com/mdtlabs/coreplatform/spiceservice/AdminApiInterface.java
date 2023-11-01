@@ -107,6 +107,10 @@ public interface AdminApiInterface {
     public List<RegionCustomization> getRegionCustomizations(@RequestHeader("Authorization") String token,
         @RequestHeader("TenantId") long tenantId, @PathVariable(Constants.CULTURE_ID) Long cultureId);
 
+    @PostMapping("/region-customization/static-data/get-list/{cultureId}/{category}")
+    public List<RegionCustomization> getRegionCustomizationsByCategory(@RequestHeader("Authorization") String token,
+        @RequestHeader("TenantId") long tenantId, @PathVariable(Constants.CULTURE_ID) Long cultureId, @PathVariable(Constants.CATEGORY) String category);
+
     @GetMapping("/site/get-by-ou-id/{operatingUnitId}")
     public List<Site> getSitesByOperatingUnitId(@RequestHeader("Authorization") String token,
         @RequestHeader("TenantId") Long tenantId, @PathVariable(value = "operatingUnitId") Long operatingUnitId);

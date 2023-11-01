@@ -14,6 +14,7 @@ import com.mdtlabs.coreplatform.common.Constants;
 import com.mdtlabs.coreplatform.common.model.dto.spice.MedicalReviewStaticDataDTO;
 import com.mdtlabs.coreplatform.common.model.dto.spice.MetaFormDTO;
 import com.mdtlabs.coreplatform.common.model.dto.spice.StaticDataDTO;
+import com.mdtlabs.coreplatform.common.model.dto.spice.StaticDataMetaDTO;
 import com.mdtlabs.coreplatform.spiceservice.message.SuccessCode;
 import com.mdtlabs.coreplatform.spiceservice.message.SuccessResponse;
 import com.mdtlabs.coreplatform.spiceservice.staticdata.service.StaticDataService;
@@ -46,6 +47,12 @@ public class StaticDataController {
 	@GetMapping("/details")
 	public SuccessResponse<StaticDataDTO> getStaticData(@RequestParam("cultureId") Long cultureId) {
 		return new SuccessResponse<>(SuccessCode.GET_STATIC_DATA, staticDataService.getStaticData(cultureId),
+			HttpStatus.OK);
+	}
+
+	@GetMapping("/meta-details")
+	public SuccessResponse<StaticDataMetaDTO> getStaticMetaData(@RequestParam("cultureId") Long cultureId) {
+		return new SuccessResponse<>(SuccessCode.GET_STATIC_DATA, staticDataService.getStaticMetaData(cultureId),
 			HttpStatus.OK);
 	}
 
