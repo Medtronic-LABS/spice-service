@@ -658,6 +658,7 @@ class PatientTrackerServiceTest {
         patientRequestDTO.setTenantId(1l);
         patientRequestDTO.setSearchId("1");
         patientRequestDTO.setSkip(1);
+        patientRequestDTO.setPatientFilter(TestDataProvider.getPatientFilterDTO());
         PatientTracker patientTracker = TestDataProvider.getPatientTracker();
         List<PatientTracker> patientTrackerList = List.of(patientTracker);
         List<Sort.Order> sorts = new ArrayList<>();
@@ -669,6 +670,8 @@ class PatientTrackerServiceTest {
         when(modelMapper.map(patientTrackerList.stream().toList(), new TypeToken<List<SearchPatientListDTO>>() {
         }.getType())).thenReturn(null);
         Map<String, String> filterMap = new HashMap<String, String>();
+        filterMap.put("patientStatusNotEnrolled", "ENROLLED");
+        filterMap.put("patientStatusNotScreened", "SCREENED");
         Page<PatientTracker> patientTrackerPage = new PageImpl<>(List.of(patientTracker));
 
         when(patientTrackerRepository.searchPatientsWithPagination(1l, patientRequestDTO.getOperatingUnitId(), null,

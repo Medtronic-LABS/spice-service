@@ -232,12 +232,13 @@ class BpLogServiceTest {
     void getPatientBpLogWithSymptoms() {
         //nullCheck
         RequestDTO emptyRequestDTO = new RequestDTO();
+        TestDataProvider.init();
         Assertions.assertThrows(DataNotFoundException.class, () ->{
             bpLogService.getPatientBpLogsWithSymptoms(emptyRequestDTO);});
         //given
         Long bpLogId = 1l;
         int total = 10;
-        TestDataProvider.init();
+//        TestDataProvider.init();
         Page<BpLog> bpLogs = new PageImpl<>(List.of(TestDataProvider.getBpLog()));
         PatientBpLogsDTO bpLogsDTO = TestDataProvider.getPatientBpLogDTO();
         bpLogsDTO.setBpLogList(List.of(TestDataProvider.getBpLogDTO()));

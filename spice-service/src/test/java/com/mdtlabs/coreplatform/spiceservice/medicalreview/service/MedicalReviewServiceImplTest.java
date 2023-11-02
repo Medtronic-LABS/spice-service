@@ -202,6 +202,7 @@ class MedicalReviewServiceImplTest {
         patientDiagnosis.setDiabetesDiagControlledType(Constants.DIABETES_MELLITUS_TYPE_1);
         patientDiagnosis.setDiabetesPatientType(Constants.TYPE);
         Patient patient = TestDataProvider.getPatient();
+        patient.setGender(Constants.GENDER_FEMALE);
         PatientMedicalReview medicalReview = TestDataProvider.getPatientMedicalReview();
         medicalReview.setCreatedAt(date);
         PatientVisit patientVisit = TestDataProvider.getPatientVisit();
@@ -259,6 +260,7 @@ class MedicalReviewServiceImplTest {
         List<PatientLifestyle> lifestyleList = List.of(TestDataProvider.getPatientLifestyle());
         PatientVisit patientVisit = TestDataProvider.getPatientVisit();
         PatientDiagnosis existingDiagnosis = TestDataProvider.getPatientDiagnosis();
+        Patient patient = TestDataProvider.getPatient();
 
         //when
         when(patientTrackerService.getPatientTrackerById(medicalReviewDTO.getPatientTrackId()))
@@ -278,6 +280,7 @@ class MedicalReviewServiceImplTest {
         when(treatmentPlanService.getPatientTreatmentPlan(patientTracker.getId())).thenReturn(null);
         when(patientTrackerService.addOrUpdatePatientTracker(patientTracker)).thenReturn(patientTracker);
         when(patientDiagnosisRepository.save(medicalReviewDTO.getInitialMedicalReview().getDiagnosis())).thenReturn(existingDiagnosis);
+        when(patientService.findById(patientTracker.getPatientId())).thenReturn(patient);
         //then
         medicalReviewService.addMedicalReview(medicalReviewDTO);
         verify(patientTrackerService, atLeastOnce()).getPatientTrackerById(medicalReviewDTO.getPatientTrackId());
@@ -320,6 +323,8 @@ class MedicalReviewServiceImplTest {
         PhysicalExamination physicalExamination = TestDataProvider.getPhysicalExamination();
         List<RedRiskNotification> redRiskNotification = List.of(TestDataProvider.getRedRiskNotification());
         PatientDiagnosis existingDiagnosis = TestDataProvider.getPatientDiagnosis();
+        Patient patient = TestDataProvider.getPatient();
+        patient.setGender(Constants.GENDER_FEMALE);
 
         //when
         when(patientTrackerService.getPatientTrackerById(medicalReviewDTO.getPatientTrackId()))
@@ -350,6 +355,7 @@ class MedicalReviewServiceImplTest {
         when(redRiskNotificationRepository.saveAll(redRiskNotification)).thenReturn(redRiskNotification);
         when(patientDiagnosisRepository.findByPatientTrackIdAndIsActiveAndIsDeleted(medicalReview.getPatientTrackId(), Constants.BOOLEAN_TRUE, Constants.BOOLEAN_FALSE)).thenReturn(existingDiagnosis);
         when(patientDiagnosisRepository.save(medicalReviewDTO.getInitialMedicalReview().getDiagnosis())).thenReturn(existingDiagnosis);
+        when(patientService.findById(patientTracker.getPatientId())).thenReturn(patient);
 
         //then
         medicalReviewService.addMedicalReview(medicalReviewDTO);

@@ -175,6 +175,7 @@ class IntensificationAlgorithmTest {
 
     @Test
     void getIntensificationDetails() {
+        TestDataProvider.init();
         List<Map<String, Object>> patientLabTests =  TestDataProvider.getPatientLabTestList();
         PatientLabTestResult patientLabTestResult = TestDataProvider.getPatientLabTestResultData();
         patientLabTestResult.setPatientLabTestId(1L);
@@ -182,13 +183,15 @@ class IntensificationAlgorithmTest {
         RequestDTO request = new RequestDTO();
         request.setPatientTrackId(1L);
         ReflectionTestUtils.setField(intensificationAlgorithm, "labTestIntensificationList", "HbA1c");
-        List<Long> ids = new ArrayList<>();
+        List<Long> ids = List.of(1L, 2L, 3L);
 
+        TestDataProvider.getStaticMock();
         when(patientLabTestService.getPatientLabTestWithRecommendation(1L, List.of("HbA1c"),
                 Constants.BOOLEAN_FALSE)).thenReturn(patientLabTests);
-        when(patientLabTestService.getPatientLabTests(new ArrayList<>(), Constants.BOOLEAN_FALSE)).thenReturn(patientLabTestResults);
+        when(patientLabTestService.getPatientLabTests(ids, Constants.BOOLEAN_FALSE)).thenReturn(patientLabTestResults);
         
         Map<String, List<PatientLabTestDTO>> result = intensificationAlgorithm.getIntensificationDetails(request);
         Assert.assertNotEquals(result, null);
+        TestDataProvider.cleanUp();
     } 
 }

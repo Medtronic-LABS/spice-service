@@ -308,6 +308,7 @@ public class TestDataProvider {
         glucoseLog.setLatest(true);
         glucoseLog.setAssessmentTenantId(4l);
         glucoseLog.setIsBeforeDiabetesDiagnosis(false);
+        glucoseLog.setHba1c(10.0);
         return glucoseLog;
     }
 
@@ -763,7 +764,7 @@ public class TestDataProvider {
         screeningLog.setSiteId(1l);
         screeningLog.setTenantId(4l);
         screeningLog.setId(1l);
-        screeningLog.setCountryId(3l);
+        screeningLog.setCountryId(1l);
         return screeningLog;
     }
 
@@ -1475,7 +1476,7 @@ public class TestDataProvider {
     public static Site getSiteObject() {
         Site site = new Site();
         site.setId(1l);
-        site.setCountryId(3l);
+        site.setCountryId(1l);
         return site;
     }
 
@@ -1589,6 +1590,7 @@ public class TestDataProvider {
         medicalReviewDTO.setComplications(Set.of(getPatientComplication()));
         medicalReviewDTO.setComorbidities(Set.of(getPatientComorbidity()));
         medicalReviewDTO.setCurrentMedications(getMedicationDetailsDTO());
+        medicalReviewDTO.setIsPregnant(Boolean.TRUE);
         return medicalReviewDTO;
     }
 
@@ -1999,7 +2001,8 @@ public class TestDataProvider {
 
         patientLabTest.add(Map.of(Constants.ID, 1L, "labTestId", 1L, "labTestName", "HbA1c", "patientTrackId", 1L, "createdAt", calendar.getTime()));
         patientLabTest.add(Map.of(Constants.ID, 2L, "labTestId", 1L, "labTestName", "HbA1c", "patientTrackId", 1L, "createdAt", calendar.getTime()));
-        patientLabTest.add(Map.of(Constants.ID, 3L, "labTestId", 1L, "labTestName", "HbA1c", "patientTrackId", 1L, "createdAt", new Date()));
+        patientLabTest.add(Map.of(Constants.ID, 3L, "labTestId", 1L, "labTestName", "HbA1c", "patientTrackId", 1L, "createdAt", calendar.getTime()));
+        patientLabTest.add(Map.of(Constants.ID, 4L, "labTestId", 1L, "labTestName", Constants.LIPID_PROFILE, "patientTrackId", 1L, "createdAt", new Date()));
         return patientLabTest;
     }
 

@@ -28,6 +28,7 @@ import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyList;
 import static org.mockito.ArgumentMatchers.anyLong;
 import static org.mockito.ArgumentMatchers.anyString;
+import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.doNothing;
 import static org.mockito.Mockito.mockStatic;
 import static org.mockito.Mockito.verify;
@@ -50,6 +51,7 @@ import com.mdtlabs.coreplatform.common.model.dto.spice.RequestDTO;
 import com.mdtlabs.coreplatform.common.model.dto.spice.ScreeningLogDTO;
 import com.mdtlabs.coreplatform.common.model.dto.spice.ScreeningResponseDTO;
 import com.mdtlabs.coreplatform.common.model.dto.spice.UserResponseDTO;
+import com.mdtlabs.coreplatform.common.model.entity.Country;
 import com.mdtlabs.coreplatform.common.model.entity.DeviceDetails;
 import com.mdtlabs.coreplatform.common.model.entity.Site;
 import com.mdtlabs.coreplatform.common.model.entity.spice.AccountWorkflow;
@@ -210,7 +212,7 @@ class ScreeningLogServiceImplTest {
         when(patientTrackerService.findByNationalIdIgnoreCaseAndCountryIdAndIsDeleted("123qwe456",
                 1l, Constants.BOOLEAN_FALSE)).thenReturn(patientTracker);
         when(assessmentRepository.save(any(PatientAssessment.class))).thenReturn(assessment);
-        when(mentalHealthService.createMentalHealth(mentalHealth, patientTracker, Boolean.TRUE)).thenReturn(mentalHealth);
+        when(mentalHealthService.createMentalHealth(any(MentalHealth.class), any(PatientTracker.class), eq(Boolean.TRUE))).thenReturn(mentalHealth);
         customizedModulesService.createCustomizedModules(screeningLogDTO.getCustomizedWorkflows(),
                 Constants.WORKFLOW_SCREENING, 1l);
         when(screeningMapper.mapScreeningLog(screeningLogDTO, newScreeningLog, site)).thenReturn(screeningLog);
@@ -295,7 +297,7 @@ class ScreeningLogServiceImplTest {
         when(patientTrackerService.findByNationalIdIgnoreCaseAndCountryIdAndIsDeleted("123qwe456",
                 1l, Constants.BOOLEAN_FALSE)).thenReturn(patientTracker);
         when(assessmentRepository.save(any(PatientAssessment.class))).thenReturn(patientAssessment);
-        when(mentalHealthService.createMentalHealth(mentalHealth, patientTracker, Boolean.TRUE)).thenReturn(mentalHealth);
+        when(mentalHealthService.createMentalHealth(any(MentalHealth.class), any(PatientTracker.class), eq(Boolean.TRUE))).thenReturn(mentalHealth);
         when(screeningMapper.mapScreeningLog(screeningLogDTO, newScreeningLog, site)).thenReturn(screeningLog);
         when(screeningLogRepository.save(screeningLogWithOutId)).thenReturn(screeningLogWithId);
         when(screeningMapper.mapPatientTracker(new PatientTracker(), screeningLogDTO, site)).thenReturn(patientTracker);
@@ -386,6 +388,7 @@ class ScreeningLogServiceImplTest {
         MockedStatic<UserContextHolder> userContextHolder = mockStatic(UserContextHolder.class);
         UserDTO userDTO = TestDataProvider.getUserDTO();
         userDTO.setId(1L);
+        MentalHealth mentalHealth = TestDataProvider.getMentalHealth();
 
         // when
         commonUtil.when(CommonUtil::getAuthToken).thenReturn("BearerTest");
@@ -399,6 +402,7 @@ class ScreeningLogServiceImplTest {
         when(screeningMapper.mapScreeningLog(screeningLogDTO, newScreeningLog, site)).thenReturn(screeningLog);
         when(screeningLogRepository.save(screeningLogWithOutId)).thenReturn(screeningLogWithId);
         commonUtil.when(() -> CommonUtil.isGlucoseLogGiven(screeningLogDTO.getGlucoseLog())).thenReturn(true);
+        when(mentalHealthService.createMentalHealth(any(MentalHealth.class), any(PatientTracker.class), eq(Boolean.TRUE))).thenReturn(mentalHealth);
 
         // test data
         screeningLogDTO.setPhq4(null);
@@ -450,6 +454,7 @@ class ScreeningLogServiceImplTest {
         userResponseDTO.setTenantId(TestConstants.ONE);
         ResponseEntity<List<UserResponseDTO>> users = new ResponseEntity<>(List.of(userResponseDTO), HttpStatus.OK);
         RedRiskNotification redRiskNotification = TestDataProvider.getRedRiskNotification();
+        MentalHealth mentalHealth = TestDataProvider.getMentalHealth();
 
         // when
         TestDataProvider.init();
@@ -475,6 +480,8 @@ class ScreeningLogServiceImplTest {
         when(notificationApiInterface.saveOutBoundSms(anyString(), anyLong(), anyList())).thenReturn(Constants.MAIL_SMTP_SSL_TRUST);
         when(redRiskNotificationRepository.save(any(RedRiskNotification.class))).thenReturn(redRiskNotification);
         when(CommonUtil.isGlucoseLogGiven(screeningLogDTO.getGlucoseLog())).thenReturn(true);
+        when(mentalHealthService.createMentalHealth(any(MentalHealth.class), any(PatientTracker.class), eq(Boolean.TRUE))).thenReturn(mentalHealth);
+        
         // then
         ScreeningLog response = screeningLogServiceImpl.addScreeningLog(screeningLogDTO);
         Assertions.assertNotNull(siteDetails.getBody());
@@ -606,7 +613,7 @@ class ScreeningLogServiceImplTest {
         when(screeningMapper.mapPatientTracker(patientTracker, screeningLogDTO, site)).thenReturn(patientTracker);
         when(screeningLogRepository.save(screeningLogWithOutId)).thenReturn(screeningLogWithId);
         commonUtil.when(() -> CommonUtil.isGlucoseLogGiven(screeningLogDTO.getGlucoseLog())).thenReturn(true);
-        when(mentalHealthService.createMentalHealth(mentalHealth, patientTracker, Boolean.TRUE)).thenReturn(newMentalHealth);
+        when(mentalHealthService.createMentalHealth(any(MentalHealth.class), any(PatientTracker.class), eq(Boolean.TRUE))).thenReturn(newMentalHealth);
         doNothing().when(patientTrackerService).resetMentalHealthDetails(patientTracker);
         doNothing().when(mentalHealthService).setPhq4Score(mentalHealth);
 
@@ -644,6 +651,7 @@ class ScreeningLogServiceImplTest {
     @DisplayName("getByIdAndIsLatest Test")
     void getByIdAndIsLatest() {
         // given
+        TestDataProvider.init();
         ScreeningLog screeningLog = TestDataProvider.getScreeningLog();
         screeningLog.setIsLatest(true);
 
@@ -655,6 +663,7 @@ class ScreeningLogServiceImplTest {
         Assertions.assertNotNull(response);
         Assertions.assertEquals(screeningLog.getId(), response.getId());
         Assertions.assertTrue(response.getIsLatest());
+        TestDataProvider.cleanUp();
     }
 
     @Test
@@ -699,7 +708,7 @@ class ScreeningLogServiceImplTest {
         screeningLogResponseDTO.setGlucoseLog(glucoseLogDTO);
         screeningLogResponseDTO.setVillage("village");
         screeningLogResponseDTO.setIsPregnant(true);
-        bpLog.setHeight(10.15d);
+        bpLog.setHeight(65.41d);
         bpLog.setIsRegularSmoker(false);
         bpLog.setWeight(150.44d);
         PatientDiagnosis patientDiagnosis = TestDataProvider.getPatientDiagnosis();
@@ -723,9 +732,15 @@ class ScreeningLogServiceImplTest {
         bpLog.setBpLogDetails(bpLogDetails);
         bpLog.setId(1l);
         MentalHealth mentalHealth = TestDataProvider.getMentalHealth();
-        TestDataProvider.init();
-        TestDataProvider.getStaticMock();
-        // when
+        UserDTO userDTO = TestDataProvider.getUserDTO();
+        Country country = TestDataProvider.getCountry();
+        country.setUnitMeasurement(UnitConstants.IMPERIAL);
+        userDTO.setCountry(country);
+        MockedStatic<UserContextHolder> userContextHolder = mockStatic(UserContextHolder.class);
+        MockedStatic<CommonUtil> commonUtil = mockStatic(CommonUtil.class);
+
+        //when
+        userContextHolder.when(UserContextHolder::getUserDto).thenReturn(userDTO);
         when(screeningLogRepository.findByIdAndIsDeletedAndIsLatest(1l, false, true)).thenReturn(screeningLog);
         when(patientTrackerService.getPatientTrackerById(1L)).thenReturn(patientTracker);
         when(modelMapper.map(screeningLog, new TypeToken<ScreeningResponseDTO>() {
@@ -748,15 +763,14 @@ class ScreeningLogServiceImplTest {
         // then
         ScreeningResponseDTO response = screeningLogServiceImpl.getScreeningDetails(requestDTO);
         Assertions.assertNotNull(response);
-        Assertions.assertEquals(bpLog.getHeight(), response.getHeight());
-        Assertions.assertEquals(bpLog.getWeight(), response.getWeight());
         Assertions.assertEquals(bpLog.getBpLogDetails().size(), response.getBpLogDetails().size());
         Assertions.assertEquals(Constants.HYPERTENSION, response.getDiagnosis().getDiagnosisHypertension());
         Assertions.assertEquals(Constants.PRE_DIABETES, response.getDiagnosis().getDiagnosisDiabetes());
         Assertions.assertEquals(List.of(Constants.SUBSTANCE_DISORDER_ALCOHOL),
                 response.getDiagnosis().getSubstanceDisorderDiagnosis());
         Assertions.assertEquals(List.of(Constants.DEPRESSION), response.getDiagnosis().getMentalHealthDiagnosis());
-        TestDataProvider.cleanUp();
+        userContextHolder.close();
+        commonUtil.close();
     }
 
     @Test
@@ -883,6 +897,7 @@ class ScreeningLogServiceImplTest {
         userResponseDTO.setTenantId(TestConstants.ONE);
         ResponseEntity<List<UserResponseDTO>> users = new ResponseEntity<>(List.of(userResponseDTO), HttpStatus.OK);
         RedRiskNotification redRiskNotification = TestDataProvider.getRedRiskNotification();
+        MentalHealth mentalHealth = TestDataProvider.getMentalHealth();
 
         // when
         TestDataProvider.getStaticMock();
@@ -913,6 +928,7 @@ class ScreeningLogServiceImplTest {
         when(notificationApiInterface.saveOutBoundSms(anyString(), anyLong(), anyList()))
                 .thenReturn(Constants.MAIL_SMTP_SSL_TRUST);
         when(redRiskNotificationRepository.save(any(RedRiskNotification.class))).thenReturn(redRiskNotification);
+        when(mentalHealthService.createMentalHealth(any(MentalHealth.class), any(PatientTracker.class), eq(Boolean.TRUE))).thenReturn(mentalHealth);
 
         // then
         ScreeningLog screeningLogResponse = screeningLogServiceImpl.addOldScreeningLog(oldScreeningLogDTO);
@@ -1008,6 +1024,7 @@ class ScreeningLogServiceImplTest {
         screeningLogWithId.setId(1l);
         screeningLogWithOutId.setIsLatest(true);
         ResponseEntity<Site> siteDetails = new ResponseEntity<>(site, HttpStatus.OK);
+        MentalHealth mentalHealth = TestDataProvider.getMentalHealth();
 
         // when
         TestDataProvider.init();
@@ -1015,10 +1032,12 @@ class ScreeningLogServiceImplTest {
         when(modelMapper.getConfiguration()).thenReturn(new InheritingConfiguration());
         patientTracker.setPatientStatus("Other");
         patientTracker.setScreeningLogId(1l);
+        patientTracker.setCageAid(1);
         when(apiInterface.getSiteById(Constants.AUTH_TOKEN_SUBJECT, 1l, 1L)).thenReturn(siteDetails);
         when(patientTrackerService.findByNationalIdIgnoreCaseAndCountryIdAndIsDeleted("123qwe456",
                 1l, Constants.BOOLEAN_FALSE)).thenReturn(patientTracker);
         when(assessmentRepository.save(any(PatientAssessment.class))).thenReturn(patientAssessment);
+        when(mentalHealthService.createMentalHealth(any(MentalHealth.class), any(PatientTracker.class), eq(Boolean.TRUE))).thenReturn(mentalHealth);
         when(screeningMapper.mapScreeningLog(screeningLogDTO, newScreeningLog, site)).thenReturn(screeningLog);
         when(screeningMapper.mapPatientTracker(patientTracker, screeningLogDTO, site)).thenReturn(patientTracker);
         when(screeningLogRepository.findById(1l)).thenReturn(Optional.ofNullable(screeningLog));

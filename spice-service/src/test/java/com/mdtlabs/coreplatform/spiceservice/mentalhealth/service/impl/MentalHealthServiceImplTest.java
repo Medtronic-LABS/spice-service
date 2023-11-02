@@ -82,10 +82,13 @@ public class MentalHealthServiceImplTest {
     void createOrUpdateMentalHealthDataNotFound() {
         // given
         MentalHealth mentalHealth = TestDataProvider.getMentalHealth();
+        PatientTracker patientTracker = TestDataProvider.getPatientTracker();
+        TestDataProvider.init();
 
         // when
+        TestDataProvider.getStaticMock();
         when(patientTrackerService.getPatientTrackerById(mentalHealth.getPatientTrackId()))
-                .thenReturn(TestDataProvider.getPatientTracker());
+                .thenReturn(patientTracker);
         when(mentalHealthRepository.findByIdAndIsDeleted(1L, false)).thenReturn(null);
         when(mapper.getConfiguration()).thenReturn(new InheritingConfiguration());
 
@@ -93,6 +96,7 @@ public class MentalHealthServiceImplTest {
         Assertions.assertThrows(DataNotFoundException.class, () -> {
             mentalHealthServiceImpl.createOrUpdateMentalHealth(mentalHealth);
         });
+        TestDataProvider.cleanUp();
     }
 
     @Test
@@ -101,10 +105,13 @@ public class MentalHealthServiceImplTest {
         // given
         MentalHealth mentalHealth = TestDataProvider.getMentalHealth();
         mentalHealth.setLatest(false);
+        PatientTracker patientTracker = TestDataProvider.getPatientTracker();
+        TestDataProvider.init();
 
         // when
+        TestDataProvider.getStaticMock();
         when(patientTrackerService.getPatientTrackerById(mentalHealth.getPatientTrackId()))
-                .thenReturn(TestDataProvider.getPatientTracker());
+                .thenReturn(patientTracker);
         when(mentalHealthRepository.findByIdAndIsDeleted(1L, false)).thenReturn(mentalHealth);
         when(mentalHealthRepository.save(mentalHealth)).thenReturn(mentalHealth);
         when(mapper.getConfiguration()).thenReturn(new InheritingConfiguration());
@@ -114,6 +121,7 @@ public class MentalHealthServiceImplTest {
         Assertions.assertNotNull(mentalHealthResponse);
         Assertions.assertEquals(mentalHealth, mentalHealthResponse);
         Assertions.assertFalse(mentalHealthResponse.isLatest());
+        TestDataProvider.cleanUp();
     }
 
     @Test
@@ -123,10 +131,13 @@ public class MentalHealthServiceImplTest {
         MentalHealth mentalHealth = TestDataProvider.getMentalHealth();
         mentalHealth.setId(null);
         PatientAssessment assessment = TestDataProvider.getPatientAssessment();
+        PatientTracker patientTracker = TestDataProvider.getPatientTracker();
+        TestDataProvider.init();
 
         // when
+        TestDataProvider.getStaticMock();
         when(patientTrackerService.getPatientTrackerById(mentalHealth.getPatientTrackId()))
-                .thenReturn(TestDataProvider.getPatientTracker());
+                .thenReturn(patientTracker);
         when(mentalHealthRepository.findByPatientTrackIdAndIsDeletedAndIsLatest(1L, false, true))
                 .thenReturn(mentalHealth);
         when(mapper.getConfiguration()).thenReturn(new InheritingConfiguration());
@@ -140,6 +151,7 @@ public class MentalHealthServiceImplTest {
         Assertions.assertNotNull(mentalHealthResponse);
         Assertions.assertEquals(mentalHealth, mentalHealthResponse);
         Assertions.assertTrue(mentalHealthResponse.isLatest());
+        TestDataProvider.cleanUp();
     }
 
     @Test
@@ -149,10 +161,13 @@ public class MentalHealthServiceImplTest {
         MentalHealth mentalHealth = TestDataProvider.getMentalHealth();
         mentalHealth.setId(null);
         PatientAssessment assessment = TestDataProvider.getPatientAssessment();
+        PatientTracker patientTracker = TestDataProvider.getPatientTracker();
+        TestDataProvider.init();
 
         // when
+        TestDataProvider.getStaticMock();
         when(patientTrackerService.getPatientTrackerById(mentalHealth.getPatientTrackId()))
-                .thenReturn(TestDataProvider.getPatientTracker());
+                .thenReturn(patientTracker);
         when(mentalHealthRepository.findByPatientTrackIdAndIsDeletedAndIsLatest(1L, false, true))
                 .thenReturn(null);
         when(mentalHealthRepository.save(mentalHealth)).thenReturn(mentalHealth);
@@ -165,6 +180,7 @@ public class MentalHealthServiceImplTest {
         Assertions.assertNotNull(mentalHealthResponse);
         Assertions.assertEquals(mentalHealth, mentalHealthResponse);
         Assertions.assertTrue(mentalHealthResponse.isLatest());
+        TestDataProvider.cleanUp();
     }
 
     @ParameterizedTest
@@ -178,10 +194,13 @@ public class MentalHealthServiceImplTest {
         mentalHealth.setId(null);
         mentalHealthList.add(mentalHealthDetails);
         PatientAssessment assessment = TestDataProvider.getPatientAssessment();
+        PatientTracker patientTracker = TestDataProvider.getPatientTracker();
+        TestDataProvider.init();
 
         // when
+        TestDataProvider.getStaticMock();
         when(patientTrackerService.getPatientTrackerById(mentalHealth.getPatientTrackId()))
-                .thenReturn(TestDataProvider.getPatientTracker());
+                .thenReturn(patientTracker);
         when(mentalHealthRepository.findByPatientTrackIdAndIsDeletedAndIsLatest(1L, false, true))
                 .thenReturn(null);
         when(mentalHealthRepository.save(mentalHealth)).thenReturn(mentalHealth);
@@ -194,6 +213,7 @@ public class MentalHealthServiceImplTest {
         MentalHealth mental = mentalHealthServiceImpl.createOrUpdateMentalHealth(mentalHealth);
         Assertions.assertNotNull(mental);
         Assertions.assertEquals(mentalHealth, mental);
+        TestDataProvider.cleanUp();
     }
 
     @Test
@@ -212,8 +232,10 @@ public class MentalHealthServiceImplTest {
         newMentalHealth.setLatest(true);
 
         PatientTracker patientTracker = TestDataProvider.getPatientTracker();
+        TestDataProvider.init();
 
         // when
+        TestDataProvider.getStaticMock();
         when(mentalHealthRepository.findByPatientTrackIdAndIsDeletedAndIsLatest(1L, false, true))
                 .thenReturn(mentalHealth);
         when(mentalHealthRepository.save(mentalHealth)).thenReturn(newMentalHealth);
@@ -224,6 +246,7 @@ public class MentalHealthServiceImplTest {
         Assertions.assertNotNull(mentalHealthResponse);
         Assertions.assertFalse(mentalHealth.isLatest());
         Assertions.assertTrue(mentalHealthResponse.isLatest());
+        TestDataProvider.cleanUp();
     }
 
     @Test
@@ -243,8 +266,10 @@ public class MentalHealthServiceImplTest {
 
         MentalHealth newMentalHealth = TestDataProvider.getMentalHealth();
         newMentalHealth.setLatest(true);
+        TestDataProvider.init();
 
         // when
+        TestDataProvider.getStaticMock();
         when(mentalHealthRepository.findByPatientTrackIdAndIsDeletedAndIsLatest(1L, false, true))
                 .thenReturn(mentalHealth);
         when(mentalHealthRepository.save(mentalHealth)).thenReturn(newMentalHealth);
@@ -255,6 +280,7 @@ public class MentalHealthServiceImplTest {
         Assertions.assertNotNull(mentalHealthResponse);
         Assertions.assertFalse(mentalHealth.isLatest());
         Assertions.assertTrue(mentalHealthResponse.isLatest());
+        TestDataProvider.cleanUp();
     }
 
     @Test
@@ -264,8 +290,10 @@ public class MentalHealthServiceImplTest {
         MentalHealth mentalHealth = TestDataProvider.getMentalHealth();
         PatientTracker patientTracker = TestDataProvider.getPatientTracker();
         List<MentalHealthDetails> mentalHealthList = new ArrayList<MentalHealthDetails>();
+        TestDataProvider.init();
 
         // when
+        TestDataProvider.getStaticMock();
         when(mentalHealthRepository.findByPatientTrackIdAndIsDeletedAndIsLatest(1L, false, true))
                 .thenReturn(null);
         when(mentalHealthRepository.save(mentalHealth)).thenReturn(mentalHealth);
@@ -279,6 +307,7 @@ public class MentalHealthServiceImplTest {
         Assertions.assertNotNull(mentalHealthResponse);
         Assertions.assertEquals(mentalHealth, mentalHealthResponse);
         Assertions.assertTrue(mentalHealthResponse.isLatest());
+        TestDataProvider.cleanUp();
     }
 
     public static Stream<Arguments> mentalHealthData() {
