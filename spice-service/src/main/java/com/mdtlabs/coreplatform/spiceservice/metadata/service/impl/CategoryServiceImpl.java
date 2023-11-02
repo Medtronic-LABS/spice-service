@@ -26,7 +26,7 @@ public class CategoryServiceImpl implements CategoryService {
      * {@inheritDoc}
      */
     public List<Category> getCategories() {
-        return categoryRepository.findByIsDeletedFalseAndIsActiveTrue();
+        return categoryRepository.findByIsDeletedFalseAndIsActiveTrueOrderByDisplayOrder();
     }
     
 }

@@ -454,13 +454,9 @@ public class PatientTrackerServiceImpl implements PatientTrackerService {
      */
     public ConfirmDiagnosisDTO updateConfirmDiagnosis(ConfirmDiagnosisDTO confirmDiagnosis) {
         PatientTracker patientTracker = getPatientTrackerById(confirmDiagnosis.getPatientTrackId());
-        patientTracker.setConfirmDiagnosis(confirmDiagnosis.getConfirmDiagnosis());
-        patientTracker.setDiagnosisComments(confirmDiagnosis.getDiagnosisComments());
-        patientTracker.setIsConfirmDiagnosis(Constants.BOOLEAN_TRUE);
-        patientTracker.setTenantId(UserSelectedTenantContextHolder.get());
-        patientTracker.setNationalId(patientTracker.getNationalId().toUpperCase());
-        
-        if (!Objects.isNull(confirmDiagnosis.getConfirmDiagnosis())) {
+        if (!Objects.isNull(confirmDiagnosis.getConfirmDiagnosis()) 
+            && (!Objects.isNull(patientTracker.getPhq9Score()) || !Objects.isNull(patientTracker.getGad7Score()))
+            && (patientTracker.getConfirmDiagnosis().contains(Constants.DEPRESSION) || patientTracker.getConfirmDiagnosis().contains(Constants.ANXIETY))) {
         	MentalHealth existingMentalHealth = mentalHealthRepository.findByPatientTrackIdAndIsDeletedAndIsLatest(
         			patientTracker.getId(), Constants.BOOLEAN_FALSE, Constants.BOOLEAN_TRUE);
         	MentalHealth mentalHealth = new MentalHealth();
@@ -477,19 +473,22 @@ public class PatientTrackerServiceImpl implements PatientTrackerService {
             if (!confirmDiagnosis.getConfirmDiagnosis().contains(Constants.ANXIETY)) {
             	mentalHealth.setGad7RiskLevel(Constants.EMPTY);
             	mentalHealth.setGad7MentalHealth(new ArrayList<>());
-            	mentalHealth.setGad7Score(Constants.ZERO);
+            	mentalHealth.setGad7Score(null);
             	patientTracker.setGad7RiskLevel(null);
                 patientTracker.setGad7Score(null);
             }
             if (!confirmDiagnosis.getConfirmDiagnosis().contains(Constants.DEPRESSION)) {
             	mentalHealth.setPhq9MentalHealth(new ArrayList<>());
             	mentalHealth.setPhq9RiskLevel(Constants.EMPTY);
-            	mentalHealth.setPhq9Score(Constants.ZERO);
+            	mentalHealth.setPhq9Score(null);
             	patientTracker.setPhq9Score(null);
                 patientTracker.setPhq9RiskLevel(null);
             }
             mentalHealthRepository.save(mentalHealth);
         }
+        patientTracker.setConfirmDiagnosis(confirmDiagnosis.getConfirmDiagnosis());
+        patientTracker.setDiagnosisComments(confirmDiagnosis.getDiagnosisComments());
+        patientTracker.setIsConfirmDiagnosis(Constants.BOOLEAN_TRUE);
         patientTrackerRepository.save(patientTracker);
         confirmDiagnosis.setIsConfirmDiagnosis(Constants.BOOLEAN_TRUE);
         return confirmDiagnosis;

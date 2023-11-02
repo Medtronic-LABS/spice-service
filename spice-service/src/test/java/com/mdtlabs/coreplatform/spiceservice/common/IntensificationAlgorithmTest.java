@@ -28,6 +28,7 @@ import com.mdtlabs.coreplatform.common.model.entity.spice.GlucoseLog;
 import com.mdtlabs.coreplatform.common.model.entity.spice.PatientLabTestResult;
 import com.mdtlabs.coreplatform.common.model.entity.spice.Prescription;
 import com.mdtlabs.coreplatform.common.model.entity.spice.PrescriptionHistory;
+import com.mdtlabs.coreplatform.common.util.DateUtil;
 import com.mdtlabs.coreplatform.spiceservice.glucoselog.service.GlucoseLogService;
 import com.mdtlabs.coreplatform.spiceservice.patientlabtest.service.PatientLabTestService;
 import com.mdtlabs.coreplatform.spiceservice.prescription.service.PrescriptionService;
@@ -181,7 +182,7 @@ public class IntensificationAlgorithmTest {
         RequestDTO request = new RequestDTO();
         request.setPatientTrackId(1L);
         ReflectionTestUtils.setField(intensificationAlgorithm, "labTestIntensificationList", "HbA1c");
-        List<Long> ids = List.of(1L, 2L, 3L);
+        List<Long> ids = new ArrayList<>();
 
         when(patientLabTestService.getPatientLabTestWithRecommendation(1L, List.of("HbA1c"),
                 Constants.BOOLEAN_FALSE)).thenReturn(patientLabTests);

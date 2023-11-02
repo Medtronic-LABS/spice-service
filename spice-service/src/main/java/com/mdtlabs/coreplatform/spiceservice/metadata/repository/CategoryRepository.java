@@ -20,5 +20,5 @@ public interface CategoryRepository extends JpaRepository<Category, Long> {
     /**
      * Retrives list of categories with isDeleted false and isActive true
      */
-    List<Category> findByIsDeletedFalseAndIsActiveTrue();
+    List<Category> findByIsDeletedFalseAndIsActiveTrueOrderByDisplayOrder();
 }
