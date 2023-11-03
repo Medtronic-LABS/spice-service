@@ -37,6 +37,7 @@ import static org.mockito.Mockito.when;
 
 import com.mdtlabs.coreplatform.common.Constants;
 import com.mdtlabs.coreplatform.common.UnitConstants;
+import com.mdtlabs.coreplatform.common.contexts.UserSelectedTenantContextHolder;
 import com.mdtlabs.coreplatform.common.exception.BadRequestException;
 import com.mdtlabs.coreplatform.common.exception.DataNotAcceptableException;
 import com.mdtlabs.coreplatform.common.exception.DataNotFoundException;
@@ -50,6 +51,7 @@ import com.mdtlabs.coreplatform.common.model.dto.spice.PregnancySymptomsDTO;
 import com.mdtlabs.coreplatform.common.model.dto.spice.RiskAlgorithmDTO;
 import com.mdtlabs.coreplatform.common.model.dto.spice.SymptomDTO;
 import com.mdtlabs.coreplatform.common.model.dto.spice.UserResponseDTO;
+import com.mdtlabs.coreplatform.common.model.entity.SMSTemplate;
 import com.mdtlabs.coreplatform.common.model.entity.Site;
 import com.mdtlabs.coreplatform.common.model.entity.spice.BpLog;
 import com.mdtlabs.coreplatform.common.model.entity.spice.GlucoseLog;
@@ -326,6 +328,8 @@ class AssessmentServiceImplTest {
         //given
         List<SmsDTO> smsDTOS = List.of(TestDataProvider.getSmsDTO());
         List<UserResponseDTO> users = List.of(TestDataProvider.getUserResponseDTO());
+        SMSTemplate smsTemplate = TestDataProvider.getSmsTemplate();
+        ResponseEntity<SMSTemplate> smsResponseEntity = new ResponseEntity<>(smsTemplate, HttpStatus.OK);
         Long bpLogId = 1l;
         Long assessmentId = 1l;
         Long glucoseId = 1l;
@@ -338,6 +342,7 @@ class AssessmentServiceImplTest {
         TestDataProvider.getStaticMock();
         when(userApiInterface.getUsersByRoleName(Constants.AUTH_TOKEN_SUBJECT,
                 1l, Constants.ROLE_RED_RISK_USER)).thenReturn(responseEntity);
+        when(notificationApiInterface.getSmsTemplateValues(CommonUtil.getAuthToken(), UserSelectedTenantContextHolder.get(), Constants.TEMPLATE_TYPE_RED_RISK)).thenReturn(smsResponseEntity);
         when(notificationApiInterface.saveOutBoundSms(Constants.AUTH_TOKEN_SUBJECT,
                 1l, smsDTOS)).thenReturn("");
         //then

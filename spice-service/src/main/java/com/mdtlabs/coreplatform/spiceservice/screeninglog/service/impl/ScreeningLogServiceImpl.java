@@ -59,6 +59,7 @@ import com.mdtlabs.coreplatform.common.model.dto.spice.ScreeningLogDTO;
 import com.mdtlabs.coreplatform.common.model.dto.spice.ScreeningResponseDTO;
 import com.mdtlabs.coreplatform.common.model.dto.spice.UserResponseDTO;
 import com.mdtlabs.coreplatform.common.model.entity.DeviceDetails;
+import com.mdtlabs.coreplatform.common.model.entity.SMSTemplate;
 import com.mdtlabs.coreplatform.common.model.entity.Site;
 import com.mdtlabs.coreplatform.common.model.entity.spice.AccountWorkflow;
 import com.mdtlabs.coreplatform.common.model.entity.spice.BpLog;
@@ -899,10 +900,13 @@ public class ScreeningLogServiceImpl implements ScreeningLogService {
         List<UserResponseDTO> users = userApiInterface.getUsersByRoleName(CommonUtil.getAuthToken(),
                 UserSelectedTenantContextHolder.get(), Constants.ROLE_RED_RISK_USER).getBody();
         List<SmsDTO> smsDtos = new ArrayList<>();
+        SMSTemplate smsTemplate = notificationApiInterface
+                .getSmsTemplateValues(CommonUtil.getAuthToken(), UserSelectedTenantContextHolder.get(), Constants.TEMPLATE_TYPE_RED_RISK)
+                .getBody();
         if (Objects.nonNull(users) && !users.isEmpty()) {
             users.stream().forEach(user -> {
                 if (user.getTenantId() == UserSelectedTenantContextHolder.get()) {
-                    smsDtos.add(new SmsDTO(user.getCountryCode() + user.getPhoneNumber(), user.getUsername(),
+                    smsDtos.add(new SmsDTO(smsTemplate.getBody(), user.getCountryCode() + user.getPhoneNumber(), user.getUsername(),
                             notification.getTenantId(), patientTracker.getPatientId(), notification.getId()));
                 }
             });

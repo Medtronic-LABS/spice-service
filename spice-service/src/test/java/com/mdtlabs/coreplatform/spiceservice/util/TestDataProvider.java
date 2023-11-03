@@ -125,6 +125,7 @@ import com.mdtlabs.coreplatform.common.model.entity.Operatingunit;
 import com.mdtlabs.coreplatform.common.model.entity.Organization;
 import com.mdtlabs.coreplatform.common.model.entity.Program;
 import com.mdtlabs.coreplatform.common.model.entity.Role;
+import com.mdtlabs.coreplatform.common.model.entity.SMSTemplate;
 import com.mdtlabs.coreplatform.common.model.entity.Site;
 import com.mdtlabs.coreplatform.common.model.entity.Subcounty;
 import com.mdtlabs.coreplatform.common.model.entity.Timezone;
@@ -1569,6 +1570,7 @@ public class TestDataProvider {
         user.setNotificationId(1l);
         user.setFormDataId(1l);
         user.setFormName(Constants.FORM_NAME);
+        user.setBody(Constants.TEMPLATE_TYPE_RED_RISK);
         return user;
     }
 
@@ -2013,5 +2015,13 @@ public class TestDataProvider {
         mentalHealthDetails.setDisplayOrder(1);
         mentalHealthDetails.setScore(5);
         return mentalHealthDetails;
+    }
+    
+    public static SMSTemplate getSmsTemplate() {
+        SMSTemplate smsTemplate = new SMSTemplate();
+        smsTemplate.setId(1);
+        smsTemplate.setBody("testBody");
+        smsTemplate.setType(Constants.TYPE);
+        return smsTemplate;
     }
 }

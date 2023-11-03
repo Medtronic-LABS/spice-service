@@ -554,12 +554,12 @@ public class PatientServiceImpl extends GenericServiceImpl<Patient> implements P
             .getBody();
         String body = smsTemplate.getBody();
         List<SMSTemplateValues> smsTemplateValues = smsTemplate.getSmsTemplateValues();
+        String name = enrolledPatient.getFirstName().toUpperCase().concat(Constants.SPACE).concat(
+                enrolledPatient.getLastName().toUpperCase());
         Map<String, String> data = new HashMap<>();
         for (SMSTemplateValues smsTemplateValue : smsTemplateValues) {
             if (FieldConstants.NAME.equals(smsTemplateValue.getKey())) {
-                data.put(FieldConstants.NAME,
-                    enrolledPatient.getFirstName().toUpperCase().concat(Constants.SPACE).concat(
-                    		enrolledPatient.getLastName().toUpperCase()));
+                data.put(FieldConstants.NAME, name);
             }
             if (FieldConstants.COUNTRY.equals(smsTemplateValue.getKey())) {
                 data.put(FieldConstants.COUNTRY, country.getName());
@@ -570,7 +570,7 @@ public class PatientServiceImpl extends GenericServiceImpl<Patient> implements P
         }
 
         body = StringUtil.parseEmailTemplate(body, data);
-        SmsDTO smsDto = new SmsDTO(body, (country.getCountryCode() + enrolledPatient.getPhoneNumber()),
+        SmsDTO smsDto = new SmsDTO(name, body, (country.getCountryCode() + enrolledPatient.getPhoneNumber()),
             enrolledPatient.getTenantId(), enrolledPatient.getId());
         notificationApiInterface.saveOutBoundSms(token, UserSelectedTenantContextHolder.get(), Arrays.asList(smsDto));
     }
