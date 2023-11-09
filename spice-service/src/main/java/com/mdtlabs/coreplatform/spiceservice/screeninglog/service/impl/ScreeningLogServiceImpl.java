@@ -176,6 +176,7 @@ public class ScreeningLogServiceImpl implements ScreeningLogService {
         if(!Objects.isNull(mentalHealth)) {
             mentalHealth.setPatientTrackId(patientTracker.getId());
             mentalHealth.setLatest(Boolean.TRUE);
+            mentalHealth.setType(Constants.SCREENING);
             mentalHealth = mentalHealthService.createMentalHealth(mentalHealth, patientTracker, Boolean.TRUE);
             mentalHealthId = mentalHealth.getId();
         }

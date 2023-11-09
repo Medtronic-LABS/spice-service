@@ -1588,6 +1588,7 @@ public class PatientServiceImpl extends GenericServiceImpl<Patient> implements P
             }
             mentalHealth.setPatientTrackId(patientTracker.getId());
             mentalHealth.setLatest(Boolean.TRUE);
+            mentalHealth.setType(Constants.ENROLLMENT);
             mentalHealth = mentalHealthService.createMentalHealth(mentalHealth, patientTracker, Boolean.TRUE);
             return mentalHealth.getId();
         }

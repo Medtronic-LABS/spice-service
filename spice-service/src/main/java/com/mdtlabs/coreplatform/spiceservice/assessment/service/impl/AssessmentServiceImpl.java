@@ -944,6 +944,7 @@ public class AssessmentServiceImpl implements AssessmentService {
             mentalHealth.setTenantId(assessmentDto.getTenantId());
             mentalHealth.setLatest(Constants.BOOLEAN_TRUE);
             mentalHealth.setAssessmentDate(Objects.isNull(assessmentDto.getLastLoggedDate()) ? new Date() : assessmentDto.getLastLoggedDate());
+            mentalHealth.setType(Constants.ASSESSMENT);
             mentalHealth = mentalHealthService.createMentalHealth(mentalHealth, patientTracker, Constants.BOOLEAN_TRUE);
             return mentalHealth.getId();
         }
@@ -995,6 +996,7 @@ public class AssessmentServiceImpl implements AssessmentService {
             mentalHealth.setTenantId(assessmentDto.getTenantId());
             mentalHealth.setLatest(isLatest);
             mentalHealth.setAssessmentDate(assessmentDto.getLastLoggedDate());
+            mentalHealth.setType(Constants.ASSESSMENT);
             mentalHealth = mentalHealthService.createMentalHealth(mentalHealth, patientTracker, Constants.BOOLEAN_FALSE);
             return mentalHealth.getId();
         }

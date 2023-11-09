@@ -70,11 +70,13 @@ public class MentalHealthServiceImpl implements MentalHealthService {
             if (!Objects.isNull(oldMentalHealth)) {
                 mapper.map(mentalHealth, oldMentalHealth);
                 oldMentalHealth.setLatest(Constants.BOOLEAN_TRUE);
+                oldMentalHealth.setType(Constants.MEDICAL_REVIEW);
                 newMentalHealth = mentalHealthRepository.save(oldMentalHealth);
             } else {
                 patientTrackerService.resetMentalHealthDetails(patientTracker);
                 mentalHealth.setLatest(Boolean.TRUE);
                 mentalHealth.setAssessmentDate(new Date());
+                mentalHealth.setType(Constants.MEDICAL_REVIEW);
                 newMentalHealth = createMentalHealth(mentalHealth, patientTracker, Constants.BOOLEAN_FALSE);
             }
             assessmentRepository.save(new PatientAssessment(null, null, Constants.FREQUENCY_MEDICAL_REVIEW, newMentalHealth.getTenantId(), newMentalHealth.getPatientTrackId(), newMentalHealth.getAssessmentTenantId(), newMentalHealth.getId()));
@@ -88,6 +90,7 @@ public class MentalHealthServiceImpl implements MentalHealthService {
             boolean isLatest = existingMentalHealth.isLatest();
             mapper.map(mentalHealth, existingMentalHealth);
             existingMentalHealth.setLatest(isLatest);
+            existingMentalHealth.setType(Constants.MEDICAL_REVIEW);
             newMentalHealth = mentalHealthRepository.save(existingMentalHealth);
         }
         patientTrackerService
