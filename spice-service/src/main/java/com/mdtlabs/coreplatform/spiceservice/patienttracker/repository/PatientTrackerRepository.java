@@ -117,10 +117,13 @@ public interface PatientTrackerRepository extends JpaRepository<PatientTracker, 
         + " AND pTracker.glucoseValue is not null";
     
     public static final String GET_FOLLOWUP_DATES = FROM_PATIENT_TRACKER
-            + " WHERE ((:nextMedicalReviewDate IS NULL) OR ((:nextBpAssessmentDate IS NOT NULL) AND pTracker.nextMedicalReviewDate >= CAST(:startDate AS timestamp) AND pTracker.nextMedicalReviewDate <= CAST(:endDate AS timestamp)))"
-            + " AND ((:nextBpAssessmentDate IS NULL) OR ((:nextBpAssessmentDate IS NOT NULL) AND pTracker.nextBpAssessmentDate >= CAST(:startDate AS timestamp) AND pTracker.nextBpAssessmentDate <= CAST(:endDate AS timestamp)))"
-            + " AND ((:nextBgAssessmentDate IS NULL) OR ((:nextBgAssessmentDate IS NOT NULL) AND pTracker.nextBgAssessmentDate >= CAST(:startDate AS timestamp) AND pTracker.nextBgAssessmentDate <= CAST(:endDate AS timestamp)))";
-    
+                +" WHERE " +
+                        "((:nextMedicalReviewDate IS NOT NULL) AND " +
+                        "(pTracker.nextMedicalReviewDate BETWEEN CAST(:startDate AS timestamp) AND CAST(:endDate AS timestamp))) OR " +
+                        "((:nextBpAssessmentDate IS NOT NULL) AND " +
+                        "(pTracker.nextBpAssessmentDate BETWEEN CAST(:startDate AS timestamp) AND CAST(:endDate AS timestamp))) OR " +
+                        "((:nextBgAssessmentDate IS NOT NULL) AND " +
+                        "(pTracker.nextBgAssessmentDate BETWEEN CAST(:startDate AS timestamp) AND CAST(:endDate AS timestamp)))";
     /**
      * Gets the list of patient tracker by follow up dates.
      *

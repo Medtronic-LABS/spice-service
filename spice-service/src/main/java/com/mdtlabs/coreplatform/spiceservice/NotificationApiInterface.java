@@ -31,7 +31,7 @@ public interface NotificationApiInterface {
     public ResponseEntity<SMSTemplate> getSmsTemplateValues(@RequestHeader("Authorization") String token,
             @RequestHeader("TenantId") Long tenantId, @PathVariable String templateType);
     
-    @GetMapping("/sms/get-sms-template")
+    @PostMapping("/sms/get-sms-template")
     public List<SMSTemplate> getSMSTemplates(@RequestBody List<String> list);
     
     @PostMapping("/sms/save-outboundsms-values")

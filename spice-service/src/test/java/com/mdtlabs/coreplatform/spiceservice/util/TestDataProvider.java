@@ -4,6 +4,7 @@ import java.lang.reflect.Field;
 import java.text.DateFormat;
 import java.text.ParseException;
 import java.text.SimpleDateFormat;
+import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Calendar;
@@ -23,6 +24,7 @@ import javax.validation.ValidatorFactory;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.Mockito.mockStatic;
 
+import com.mdtlabs.coreplatform.common.model.entity.*;
 import org.json.simple.JSONObject;
 import org.junit.jupiter.params.provider.Arguments;
 import org.junit.jupiter.params.provider.MethodSource;
@@ -2024,6 +2026,31 @@ public class TestDataProvider {
         smsTemplate.setBody("testBody");
         smsTemplate.setType(Constants.TYPE);
         return smsTemplate;
+    }
+
+    public static OutBoundSMS getOutBoundSms() {
+        OutBoundSMS outBoundSMS = new OutBoundSMS();
+        outBoundSMS.setProcessed(Constants.BOOLEAN_FALSE);
+        outBoundSMS.setPhoneNumber(Constants.PHONE_NUMBER);
+        outBoundSMS.setUserName("name last_name");
+        outBoundSMS.setFormDataId(1L);
+        outBoundSMS.setRetryAttempts(0);
+        outBoundSMS.setTenantId(1L);
+        return outBoundSMS;
+    }
+
+    public static SMSTemplate getGetSmsTemplate() {
+        SMSTemplate smsTemplate = new SMSTemplate();
+        smsTemplate.setId(1);
+        smsTemplate.setCreatedAt(new Date());
+        smsTemplate.setUpdatedAt(new Date());
+        return smsTemplate;
+    }
+
+    public static Map<Long, String> getSiteName() {
+        Map<Long, String> site = new HashMap<>();
+        site.put(1L, "Hospital Asamang");
+        return site;
     }
 }
 
