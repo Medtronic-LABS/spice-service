@@ -11,7 +11,9 @@ import java.util.Optional;
 
 import javax.sql.DataSource;
 
-import org.apache.commons.lang3.StringUtils;
+import com.mdtlabs.coreplatform.common.constants.fhir.FhirConstants;
+import com.mdtlabs.coreplatform.common.model.dto.fhir.FhirEnrollmentRequestDto;
+import com.mdtlabs.coreplatform.spiceservice.common.FhirConfig.FhirSqsConfig;
 import org.modelmapper.Conditions;
 import org.modelmapper.ModelMapper;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -275,6 +277,9 @@ public class PatientServiceImpl extends GenericServiceImpl<Patient> implements P
     @Autowired
     private PatientPsychologyRepository patientPsychologyRepository;
 
+    @Autowired
+    private FhirSqsConfig fhirSqsConfig;
+
     private ModelMapper mapper = new ModelMapper();
     
 
@@ -321,11 +326,33 @@ public class PatientServiceImpl extends GenericServiceImpl<Patient> implements P
             customizedModulesService.createCustomizedModules(data.getCustomizedWorkflows(),
                 Constants.WORKFLOW_ENROLLMENT, patientTracker.getId());
         }
-        constructEnrollmentResponse(data, response, enrolledPatient, virtualId, patientTracker, mentalHealthId);
+        FhirEnrollmentRequestDto fhirEnrollmentRequestDto= new FhirEnrollmentRequestDto();
+        constructEnrollmentResponse(data, response, enrolledPatient, virtualId, patientTracker, mentalHealthId,fhirEnrollmentRequestDto);
         if (sendEnrollmentNotification) {
             sendEnrollmentNotification(enrolledPatient);
         }
+        setAndSendFhirEnrollmentRequest(fhirEnrollmentRequestDto, enrolledPatient, patientTracker);
         return response;
+    }
+
+    /**
+     * <p>
+     *     Sets FhirEnrollmentRequest and sends the same to Fhir Queue
+     * </p>.
+     *
+     * @param fhirEnrollmentRequestDto - Fhir enrollment patient data
+     * @param enrolledPatient - enrolled patient data.
+     * @param patientTracker - patient tracker object
+     */
+
+    private void setAndSendFhirEnrollmentRequest(FhirEnrollmentRequestDto fhirEnrollmentRequestDto, Patient enrolledPatient, PatientTracker patientTracker) {
+        fhirEnrollmentRequestDto.setPatient(enrolledPatient);
+        fhirEnrollmentRequestDto.setVillage(patientTracker.getVillage());
+        fhirEnrollmentRequestDto.setCreatedAt(enrolledPatient.getCreatedAt());
+        fhirEnrollmentRequestDto.setUpdatedAt(enrolledPatient.getUpdatedAt());
+        fhirEnrollmentRequestDto.setType(FhirConstants.ENROLLMENT_DATA);
+        fhirEnrollmentRequestDto.setPatientTrackId(patientTracker.getId());
+        Logger.logInfo(StringUtil.concatString(FhirConstants.FHIR_ENROLLMENT_DATA,fhirEnrollmentRequestDto.toString()) );
     }
 
     /**
@@ -406,14 +433,16 @@ public class PatientServiceImpl extends GenericServiceImpl<Patient> implements P
      * Constructs enrollment response data.
      * </p>
      *
-     * @param data - enrollment request data
-     * @param response - enrollment response data
-     * @param enrolledPatient - enrolled patient details
-     * @param virtualId - patient virtual Id
-     * @param patientTracker - patientTracker details
+     * @param data                     - enrollment request data
+     * @param response                 - enrollment response data
+     * @param enrolledPatient          - enrolled patient details
+     * @param virtualId                - patient virtual Id
+     * @param patientTracker           - patientTracker details
+     * @param fhirEnrollmentRequestDto - Fhirenrollment details
      */
     private void constructEnrollmentResponse(EnrollmentRequestDTO data, EnrollmentResponseDTO response,
-        Patient enrolledPatient, Long virtualId, PatientTracker patientTracker, Long mentalHealthId) {
+                                             Patient enrolledPatient, Long virtualId, PatientTracker patientTracker,
+                                             Long mentalHealthId, FhirEnrollmentRequestDto fhirEnrollmentRequestDto) {
         GlucoseLog glucoseLog = addGlucoseLog(data, patientTracker);
         boolean addHba1c = !Objects.isNull(data.getGlucoseLog()) && (!Objects.isNull(data.getGlucoseLog().getGlucoseValue())
                 || !Objects.isNull(data.getGlucoseLog().getHba1c())) ? Boolean.TRUE : Boolean.FALSE;
@@ -443,6 +472,28 @@ public class PatientServiceImpl extends GenericServiceImpl<Patient> implements P
         response.setIsConfirmDiagnosis(patientTracker.getIsConfirmDiagnosis());
         response.setProvisionalDiagnosis(patientTracker.getProvisionalDiagnosis());
         response.setEnrollment(constructEnrollmentData(enrolledPatient, virtualId));
+        validatingFhirEnrollmentData(fhirEnrollmentRequestDto, glucoseLog, bpLog);
+    }
+
+    /**
+     * <p>
+     * Validates FhirEnrollment data from the request
+     * </p>
+     *
+     * @param fhirEnrollmentRequestDto - enrollment request data
+     * @param glucoseLog - patient bgLog details.
+     * @param bpLog - patient bpLog details
+     */
+
+    private void validatingFhirEnrollmentData(FhirEnrollmentRequestDto fhirEnrollmentRequestDto, GlucoseLog glucoseLog, BpLog bpLog) {
+        if(null!=fhirEnrollmentRequestDto) {
+            fhirEnrollmentRequestDto.setGlucoseLog(glucoseLog);
+            fhirEnrollmentRequestDto.setBpLog(bpLog);
+            if (null!=glucoseLog) {
+                fhirEnrollmentRequestDto.setUpdatedBy(glucoseLog.getUpdatedBy());
+                fhirEnrollmentRequestDto.setCreatedBy(glucoseLog.getCreatedBy());
+            }
+        }
     }
 
     /**
