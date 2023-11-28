@@ -7,7 +7,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.stream.Collectors;
 
-import org.junit.Ignore;
+import com.mdtlabs.coreplatform.common.model.dto.fhir.FhirAssessmentRequestDto;
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
@@ -334,6 +334,7 @@ class AssessmentServiceImplTest {
         Long assessmentId = 1l;
         Long glucoseId = 1l;
         ResponseEntity<List<UserResponseDTO>> responseEntity = new ResponseEntity<>(users, HttpStatus.OK);
+        FhirAssessmentRequestDto fhirAssessmentRequestDto = new FhirAssessmentRequestDto();
         TestDataProvider.init();
         patientTracker.setRedRiskPatient(Constants.BOOLEAN_TRUE);
         RedRiskNotification redRiskNotification = TestDataProvider.getRedRiskNotification();
@@ -346,7 +347,7 @@ class AssessmentServiceImplTest {
         when(notificationApiInterface.saveOutBoundSms(Constants.AUTH_TOKEN_SUBJECT,
                 1l, smsDTOS)).thenReturn("");
         //then
-        assessmentService.addRedRiskNotification(patientTracker, bpLogId, glucoseId, assessmentId);
+        assessmentService.addRedRiskNotification(patientTracker, bpLogId, glucoseId, assessmentId, fhirAssessmentRequestDto);
         Assertions.assertNotNull(patientTracker);
         Assertions.assertNotNull(redRiskNotification);
         TestDataProvider.cleanUp();
