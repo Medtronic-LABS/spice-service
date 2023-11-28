@@ -7,7 +7,6 @@ import java.util.List;
 import java.util.Map;
 import java.util.stream.Collectors;
 
-import com.mdtlabs.coreplatform.common.model.dto.fhir.FhirAssessmentRequestDto;
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
@@ -43,6 +42,7 @@ import com.mdtlabs.coreplatform.common.exception.DataNotAcceptableException;
 import com.mdtlabs.coreplatform.common.exception.DataNotFoundException;
 import com.mdtlabs.coreplatform.common.exception.Validation;
 import com.mdtlabs.coreplatform.common.model.dto.SmsDTO;
+import com.mdtlabs.coreplatform.common.model.dto.fhir.FhirAssessmentRequestDto;
 import com.mdtlabs.coreplatform.common.model.dto.spice.AssessmentDTO;
 import com.mdtlabs.coreplatform.common.model.dto.spice.AssessmentResponseDTO;
 import com.mdtlabs.coreplatform.common.model.dto.spice.ComplianceDTO;
@@ -73,6 +73,7 @@ import com.mdtlabs.coreplatform.spiceservice.UserApiInterface;
 import com.mdtlabs.coreplatform.spiceservice.assessment.repository.PatientAssessmentRepository;
 import com.mdtlabs.coreplatform.spiceservice.assessment.service.impl.AssessmentServiceImpl;
 import com.mdtlabs.coreplatform.spiceservice.bplog.service.BpLogService;
+import com.mdtlabs.coreplatform.spiceservice.common.FhirConfig.FhirSqsConfig;
 import com.mdtlabs.coreplatform.spiceservice.common.RiskAlgorithm;
 import com.mdtlabs.coreplatform.spiceservice.common.repository.RedRiskNotificationRepository;
 import com.mdtlabs.coreplatform.spiceservice.customizedmodules.service.CustomizedModulesService;
@@ -135,6 +136,8 @@ class AssessmentServiceImplTest {
     private MessageService messageService;
     @Mock
     private PatientPregnancyDetailsRepository pregnancyDetailsRepository;
+    @Mock
+    FhirSqsConfig fhirSqsConfig;
 
     private AssessmentDTO assessmentDTO = TestDataProvider.getAssessmentDto();
     private PatientTracker patientTracker = TestDataProvider.getPatientTracker();

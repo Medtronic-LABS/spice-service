@@ -10,21 +10,27 @@ import java.util.stream.Collectors;
 
 import javax.validation.Valid;
 
-import com.mdtlabs.coreplatform.common.exception.Validation;
-import com.mdtlabs.coreplatform.common.model.dto.fhir.FhirAssessmentRequestDto;
-import com.mdtlabs.coreplatform.common.model.entity.spice.PatientPregnancyDetails;
-import com.mdtlabs.coreplatform.spiceservice.patient.repository.PatientPregnancyDetailsRepository;
+import com.fasterxml.jackson.core.JsonProcessingException;
+import com.fasterxml.jackson.databind.ObjectMapper;
+import org.apache.commons.lang3.StringUtils;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+import org.springframework.validation.annotation.Validated;
 
 import com.mdtlabs.coreplatform.AuthenticationFilter;
 import com.mdtlabs.coreplatform.common.Constants;
 import com.mdtlabs.coreplatform.common.UnitConstants;
+import com.mdtlabs.coreplatform.common.constants.fhir.FhirConstants;
 import com.mdtlabs.coreplatform.common.contexts.UserContextHolder;
 import com.mdtlabs.coreplatform.common.contexts.UserSelectedTenantContextHolder;
 import com.mdtlabs.coreplatform.common.exception.BadRequestException;
 import com.mdtlabs.coreplatform.common.exception.DataNotAcceptableException;
 import com.mdtlabs.coreplatform.common.exception.DataNotFoundException;
+import com.mdtlabs.coreplatform.common.exception.Validation;
 import com.mdtlabs.coreplatform.common.logger.Logger;
 import com.mdtlabs.coreplatform.common.model.dto.SmsDTO;
+import com.mdtlabs.coreplatform.common.model.dto.fhir.FhirAssessmentRequestDto;
 import com.mdtlabs.coreplatform.common.model.dto.spice.AssessmentDTO;
 import com.mdtlabs.coreplatform.common.model.dto.spice.AssessmentResponseDTO;
 import com.mdtlabs.coreplatform.common.model.dto.spice.BpLogDTO;
@@ -45,11 +51,13 @@ import com.mdtlabs.coreplatform.common.model.entity.spice.MentalHealth;
 import com.mdtlabs.coreplatform.common.model.entity.spice.Message;
 import com.mdtlabs.coreplatform.common.model.entity.spice.PatientAssessment;
 import com.mdtlabs.coreplatform.common.model.entity.spice.PatientMedicalCompliance;
+import com.mdtlabs.coreplatform.common.model.entity.spice.PatientPregnancyDetails;
 import com.mdtlabs.coreplatform.common.model.entity.spice.PatientSymptom;
 import com.mdtlabs.coreplatform.common.model.entity.spice.PatientTracker;
 import com.mdtlabs.coreplatform.common.model.entity.spice.PatientTreatmentPlan;
 import com.mdtlabs.coreplatform.common.model.entity.spice.RedRiskNotification;
 import com.mdtlabs.coreplatform.common.util.CommonUtil;
+import com.mdtlabs.coreplatform.common.util.StringUtil;
 import com.mdtlabs.coreplatform.common.util.spice.SpiceUtil;
 import com.mdtlabs.coreplatform.spiceservice.AdminApiInterface;
 import com.mdtlabs.coreplatform.spiceservice.NotificationApiInterface;
@@ -57,6 +65,7 @@ import com.mdtlabs.coreplatform.spiceservice.UserApiInterface;
 import com.mdtlabs.coreplatform.spiceservice.assessment.repository.PatientAssessmentRepository;
 import com.mdtlabs.coreplatform.spiceservice.assessment.service.AssessmentService;
 import com.mdtlabs.coreplatform.spiceservice.bplog.service.BpLogService;
+import com.mdtlabs.coreplatform.spiceservice.common.FhirConfig.FhirSqsConfig;
 import com.mdtlabs.coreplatform.spiceservice.common.RiskAlgorithm;
 import com.mdtlabs.coreplatform.spiceservice.common.repository.RedRiskNotificationRepository;
 import com.mdtlabs.coreplatform.spiceservice.customizedmodules.service.CustomizedModulesService;
@@ -64,16 +73,11 @@ import com.mdtlabs.coreplatform.spiceservice.glucoselog.service.GlucoseLogServic
 import com.mdtlabs.coreplatform.spiceservice.mentalhealth.service.MentalHealthService;
 import com.mdtlabs.coreplatform.spiceservice.metadata.service.CultureService;
 import com.mdtlabs.coreplatform.spiceservice.metadata.service.MessageService;
+import com.mdtlabs.coreplatform.spiceservice.patient.repository.PatientPregnancyDetailsRepository;
 import com.mdtlabs.coreplatform.spiceservice.patientmedicalcompliance.service.PatientMedicalComplianceService;
 import com.mdtlabs.coreplatform.spiceservice.patientsymptom.service.PatientSymptomService;
 import com.mdtlabs.coreplatform.spiceservice.patienttracker.service.PatientTrackerService;
 import com.mdtlabs.coreplatform.spiceservice.patienttreatmentplan.service.PatientTreatmentPlanService;
-
-import org.springframework.validation.annotation.Validated;
-import org.apache.commons.lang3.StringUtils;
-import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.stereotype.Service;
-import org.springframework.transaction.annotation.Transactional;
 
 
 
@@ -144,6 +148,9 @@ public class AssessmentServiceImpl implements AssessmentService {
     @Autowired
     private PatientPregnancyDetailsRepository pregnancyDetailsRepository;
 
+    @Autowired
+    private FhirSqsConfig fhirSqsConfig;
+
     private static final List<String> RED_RISK_LEVEL_LIST = Arrays.asList(Constants.HIGHER_MODERATE,
             Constants.BOTH_MODERATE, Constants.GLUCOSE_MODERATE, Constants.BOTH_HIGHER_MODERATE);
 
@@ -203,7 +210,8 @@ public class AssessmentServiceImpl implements AssessmentService {
                 riskMessage);
 
         setPatientTracker(assessmentDto, patientTracker);
-        settingFhirAssessmentRequest(fhirAssessmentRequestDto, glucoseLog, bpLog, assessmentLog, patientTracker);
+        String jsonString = setAndSendFhirAssessmentRequest(fhirAssessmentRequestDto, glucoseLog, bpLog, assessmentLog, patientTracker);
+        Logger.logInfo(StringUtil.concatString(FhirConstants.FHIR_ASSESSMENT_DATA,jsonString));
         patientTrackerService.addOrUpdatePatientTracker(patientTracker);
         response.setConfirmDiagnosis(patientTracker.getConfirmDiagnosis());
         return response;
@@ -221,8 +229,8 @@ public class AssessmentServiceImpl implements AssessmentService {
      * @param patientTracker  - patientTracker object
      */
 
-    private void settingFhirAssessmentRequest(FhirAssessmentRequestDto fhirAssessmentRequestDto, GlucoseLog glucoseLog, BpLog bpLog,
-                                              PatientAssessment assessmentLog, PatientTracker patientTracker) {
+    private String setAndSendFhirAssessmentRequest(FhirAssessmentRequestDto fhirAssessmentRequestDto, GlucoseLog glucoseLog, BpLog bpLog,
+                                                   PatientAssessment assessmentLog, PatientTracker patientTracker) {
         fhirAssessmentRequestDto.setGlucoseLog(glucoseLog);
         fhirAssessmentRequestDto.setBpLog(bpLog);
         if (bpLog.getType().equals("assessment")) {
@@ -235,7 +243,15 @@ public class AssessmentServiceImpl implements AssessmentService {
         fhirAssessmentRequestDto.setUpdatedBy(assessmentLog.getUpdatedBy());
         fhirAssessmentRequestDto.setPatientTrackId(assessmentLog.getPatientTrackId());
         fhirAssessmentRequestDto.setPatientTracker(patientTrackerService.addOrUpdatePatientTracker(patientTracker));
-
+        ObjectMapper objectMapper = new ObjectMapper();
+        String jsonString = null;
+        try {
+            jsonString = objectMapper.writeValueAsString(fhirAssessmentRequestDto);
+        } catch (JsonProcessingException e) {
+            Logger.logInfo(e.getMessage());
+        }
+        fhirSqsConfig.sendingToFhirQueue(jsonString);
+        return jsonString;
     }
 
     /**

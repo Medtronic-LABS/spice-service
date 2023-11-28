@@ -11,9 +11,8 @@ import java.util.Optional;
 
 import javax.sql.DataSource;
 
-import com.mdtlabs.coreplatform.common.constants.fhir.FhirConstants;
-import com.mdtlabs.coreplatform.common.model.dto.fhir.FhirEnrollmentRequestDto;
-import com.mdtlabs.coreplatform.spiceservice.common.FhirConfig.FhirSqsConfig;
+import com.fasterxml.jackson.core.JsonProcessingException;
+import com.fasterxml.jackson.databind.ObjectMapper;
 import org.modelmapper.Conditions;
 import org.modelmapper.ModelMapper;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -28,6 +27,7 @@ import com.mdtlabs.coreplatform.common.Constants;
 import com.mdtlabs.coreplatform.common.ErrorConstants;
 import com.mdtlabs.coreplatform.common.FieldConstants;
 import com.mdtlabs.coreplatform.common.UnitConstants;
+import com.mdtlabs.coreplatform.common.constants.fhir.FhirConstants;
 import com.mdtlabs.coreplatform.common.contexts.UserContextHolder;
 import com.mdtlabs.coreplatform.common.contexts.UserSelectedTenantContextHolder;
 import com.mdtlabs.coreplatform.common.exception.DataConflictException;
@@ -36,6 +36,7 @@ import com.mdtlabs.coreplatform.common.exception.DataNotFoundException;
 import com.mdtlabs.coreplatform.common.exception.Validation;
 import com.mdtlabs.coreplatform.common.logger.Logger;
 import com.mdtlabs.coreplatform.common.model.dto.SmsDTO;
+import com.mdtlabs.coreplatform.common.model.dto.fhir.FhirEnrollmentRequestDto;
 import com.mdtlabs.coreplatform.common.model.dto.spice.BpLogDTO;
 import com.mdtlabs.coreplatform.common.model.dto.spice.CommonRequestDTO;
 import com.mdtlabs.coreplatform.common.model.dto.spice.DiagnosisDTO;
@@ -103,6 +104,7 @@ import com.mdtlabs.coreplatform.spiceservice.UserApiInterface;
 import com.mdtlabs.coreplatform.spiceservice.assessment.repository.PatientAssessmentRepository;
 import com.mdtlabs.coreplatform.spiceservice.bplog.repository.BpLogRepository;
 import com.mdtlabs.coreplatform.spiceservice.bplog.service.BpLogService;
+import com.mdtlabs.coreplatform.spiceservice.common.FhirConfig.FhirSqsConfig;
 import com.mdtlabs.coreplatform.spiceservice.common.RedRiskService;
 import com.mdtlabs.coreplatform.spiceservice.common.mapper.PatientMapper;
 import com.mdtlabs.coreplatform.spiceservice.common.repository.PatientComorbidityRepository;
@@ -352,7 +354,17 @@ public class PatientServiceImpl extends GenericServiceImpl<Patient> implements P
         fhirEnrollmentRequestDto.setUpdatedAt(enrolledPatient.getUpdatedAt());
         fhirEnrollmentRequestDto.setType(FhirConstants.ENROLLMENT_DATA);
         fhirEnrollmentRequestDto.setPatientTrackId(patientTracker.getId());
-        Logger.logInfo(StringUtil.concatString(FhirConstants.FHIR_ENROLLMENT_DATA,fhirEnrollmentRequestDto.toString()) );
+        ObjectMapper objectMapper = new ObjectMapper();
+        String jsonString=null;
+        try {
+            jsonString = objectMapper.writeValueAsString(fhirEnrollmentRequestDto);
+        }
+        catch(JsonProcessingException e){
+            Logger.logInfo(e.getMessage());
+        }
+
+        fhirSqsConfig.sendingToFhirQueue(fhirEnrollmentRequestDto.toString());
+        Logger.logInfo(StringUtil.concatString(FhirConstants.FHIR_ENROLLMENT_DATA,jsonString) );
     }
 
     /**

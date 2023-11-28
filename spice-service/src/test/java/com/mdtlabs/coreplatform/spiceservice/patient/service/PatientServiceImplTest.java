@@ -7,66 +7,6 @@ import java.util.List;
 
 import javax.sql.DataSource;
 
-import com.mdtlabs.coreplatform.common.UnitConstants;
-import com.mdtlabs.coreplatform.common.contexts.UserContextHolder;
-import com.mdtlabs.coreplatform.common.exception.DataConflictException;
-import com.mdtlabs.coreplatform.common.model.dto.UserDTO;
-import com.mdtlabs.coreplatform.common.model.dto.spice.DiagnosisDTO;
-import com.mdtlabs.coreplatform.common.model.dto.spice.EnrollmentRequestDTO;
-import com.mdtlabs.coreplatform.common.model.dto.spice.GetRequestDTO;
-import com.mdtlabs.coreplatform.common.model.dto.spice.LifestyleDTO;
-import com.mdtlabs.coreplatform.common.model.dto.spice.PatientGetRequestDTO;
-import com.mdtlabs.coreplatform.common.model.dto.spice.PatientTrackerDTO;
-import com.mdtlabs.coreplatform.common.model.dto.spice.PregnancyDetailsDTO;
-import com.mdtlabs.coreplatform.common.model.dto.spice.UserListDTO;
-import com.mdtlabs.coreplatform.common.model.entity.Country;
-import com.mdtlabs.coreplatform.common.model.entity.Organization;
-import com.mdtlabs.coreplatform.common.model.entity.Site;
-import com.mdtlabs.coreplatform.common.model.entity.spice.Lifestyle;
-import com.mdtlabs.coreplatform.common.model.entity.spice.PatientAssessment;
-import com.mdtlabs.coreplatform.common.model.entity.spice.PatientMedicalReview;
-import com.mdtlabs.coreplatform.common.model.entity.spice.PatientTransfer;
-import com.mdtlabs.coreplatform.common.model.entity.spice.ScreeningLog;
-import com.mdtlabs.coreplatform.common.util.CommonUtil;
-import com.mdtlabs.coreplatform.common.util.ConversionUtil;
-import com.mdtlabs.coreplatform.spiceservice.AdminApiInterface;
-import com.mdtlabs.coreplatform.spiceservice.UserApiInterface;
-import com.mdtlabs.coreplatform.spiceservice.assessment.repository.PatientAssessmentRepository;
-import com.mdtlabs.coreplatform.spiceservice.bplog.service.BpLogService;
-import com.mdtlabs.coreplatform.spiceservice.common.mapper.PatientMapper;
-import com.mdtlabs.coreplatform.spiceservice.glucoselog.service.GlucoseLogService;
-import com.mdtlabs.coreplatform.spiceservice.medicalreview.repository.MedicalReviewRepository;
-import com.mdtlabs.coreplatform.spiceservice.metadata.service.LifestyleService;
-import com.mdtlabs.coreplatform.spiceservice.patienttransfer.repository.PatientTransferRepository;
-
-import org.junit.jupiter.api.Assertions;
-import org.junit.jupiter.api.DisplayName;
-import org.junit.jupiter.api.Test;
-import org.junit.jupiter.api.extension.ExtendWith;
-import org.junit.jupiter.params.ParameterizedTest;
-import org.junit.jupiter.params.provider.CsvSource;
-import org.mockito.InjectMocks;
-import org.mockito.Mock;
-import org.mockito.MockedStatic;
-import org.mockito.junit.jupiter.MockitoExtension;
-import org.mockito.junit.jupiter.MockitoSettings;
-import org.mockito.quality.Strictness;
-import org.modelmapper.ModelMapper;
-import org.modelmapper.internal.InheritingConfiguration;
-import org.springframework.http.HttpStatus;
-import org.springframework.http.ResponseEntity;
-import org.springframework.jdbc.core.namedparam.MapSqlParameterSource;
-import org.springframework.jdbc.core.namedparam.SqlParameterSource;
-import org.springframework.jdbc.core.simple.SimpleJdbcCall;
-
-import static org.junit.Assert.assertNotNull;
-import static org.mockito.ArgumentMatchers.anyLong;
-import static org.mockito.ArgumentMatchers.anyString;
-import static org.mockito.ArgumentMatchers.eq;
-import static org.mockito.Mockito.doNothing;
-import static org.mockito.Mockito.mockStatic;
-import static org.mockito.Mockito.when;
-
 import com.mdtlabs.coreplatform.common.Constants;
 import com.mdtlabs.coreplatform.common.UnitConstants;
 import com.mdtlabs.coreplatform.common.contexts.UserContextHolder;
@@ -159,6 +99,33 @@ import com.mdtlabs.coreplatform.spiceservice.prescription.repository.Prescriptio
 import com.mdtlabs.coreplatform.spiceservice.screeninglog.service.ScreeningLogService;
 import com.mdtlabs.coreplatform.spiceservice.util.TestConstants;
 import com.mdtlabs.coreplatform.spiceservice.util.TestDataProvider;
+import org.junit.jupiter.api.Assertions;
+import org.junit.jupiter.api.DisplayName;
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.extension.ExtendWith;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.CsvSource;
+import org.mockito.InjectMocks;
+import org.mockito.Mock;
+import org.mockito.MockedStatic;
+import org.mockito.junit.jupiter.MockitoExtension;
+import org.mockito.junit.jupiter.MockitoSettings;
+import org.mockito.quality.Strictness;
+import org.modelmapper.ModelMapper;
+import org.modelmapper.internal.InheritingConfiguration;
+import org.springframework.http.HttpStatus;
+import org.springframework.http.ResponseEntity;
+import org.springframework.jdbc.core.namedparam.MapSqlParameterSource;
+import org.springframework.jdbc.core.namedparam.SqlParameterSource;
+import org.springframework.jdbc.core.simple.SimpleJdbcCall;
+
+import static org.junit.Assert.assertNotNull;
+import static org.mockito.ArgumentMatchers.anyLong;
+import static org.mockito.ArgumentMatchers.anyString;
+import static org.mockito.ArgumentMatchers.eq;
+import static org.mockito.Mockito.doNothing;
+import static org.mockito.Mockito.mockStatic;
+import static org.mockito.Mockito.when;
 
 /**
  * <p>
