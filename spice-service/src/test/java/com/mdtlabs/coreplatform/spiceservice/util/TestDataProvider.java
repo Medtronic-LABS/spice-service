@@ -1229,6 +1229,7 @@ public class TestDataProvider {
         SideMenu sideMenu = new SideMenu();
         sideMenu.setId(1L);
         sideMenu.setRoleName("testUserRole");
+        sideMenu.setMeta(List.of());
         return sideMenu;
     }
 
@@ -2025,3 +2026,4 @@ public class TestDataProvider {
         return smsTemplate;
     }
 }
+

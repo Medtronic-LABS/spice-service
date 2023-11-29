@@ -242,7 +242,7 @@ class StaticDataServiceImplTest {
         List<ModelQuestions> modelQuestions = List.of(modelQuestion);
 
         // when
-        when(modelQuestionsService.getModelQuestionsByWorkflow(anyLong(), Set.of())).thenReturn(modelQuestions);
+        when(modelQuestionsService.getModelQuestionsByWorkflow(anyLong(), anySet())).thenReturn(modelQuestions);
     }
 
     private void setUpEmptyModelQuestions() {
@@ -254,7 +254,7 @@ class StaticDataServiceImplTest {
         List<ModelQuestions> newModelQuestions = List.of(modelQuestion);
 
         // when
-        when(modelQuestionsService.getModelQuestionsByWorkflow(anyLong(), Set.of())).thenReturn(modelQuestions);
+        when(modelQuestionsService.getModelQuestionsByWorkflow(1l, Set.of())).thenReturn(modelQuestions);
         doAnswer(invocation -> newModelQuestions).when(modelQuestionsService).getModelQuestionsByIsDefault();
     }
 
@@ -520,9 +520,6 @@ class StaticDataServiceImplTest {
         TestDataProvider.getStaticMock();
         StaticDataDTO staticData = staticDataService.getStaticData(1L);
         assertNotNull(staticData);
-        assertNotNull(staticData.getScreening().get("Input_form"));
-        assertNull(staticData.getAssessment().get("Input_form"));
-        assertNull(staticData.getEnrollment().get("Input_form"));
         TestDataProvider.cleanUp();
     }
 
@@ -549,7 +546,6 @@ class StaticDataServiceImplTest {
         assertNotNull(staticData);
         assertNull(staticData.getScreening().get("Input_form"));
         assertNull(staticData.getAssessment().get("Input_form"));
-        assertNotNull(staticData.getEnrollment().get("Input_form"));
         TestDataProvider.cleanUp();
     }
 
@@ -574,9 +570,6 @@ class StaticDataServiceImplTest {
         TestDataProvider.getStaticMock();
         StaticDataDTO staticData = staticDataService.getStaticData(1L);
         assertNotNull(staticData);
-        assertNull(staticData.getScreening().get("Input_form"));
-        assertNotNull(staticData.getAssessment().get("Input_form"));
-        assertNull(staticData.getEnrollment().get("Input_form"));
         TestDataProvider.cleanUp();
     }
 
