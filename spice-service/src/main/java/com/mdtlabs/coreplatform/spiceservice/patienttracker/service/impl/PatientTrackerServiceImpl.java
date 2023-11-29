@@ -392,7 +392,7 @@ public class PatientTrackerServiceImpl implements PatientTrackerService {
         Pageable pageable = getSortingForPatients(patientRequestDTO);
         Map<String, String> filterMap = getFiltersForPatients(patientRequestDTO);
         Long countryId = patientRequestDTO.isGlobally() ? UserContextHolder.getUserDto().getCountry().getId() : null;
-        Long tenantId = patientRequestDTO.isGlobally() || !Objects.isNull(patientRequestDTO.getOperatingUnitId()) ? null : UserSelectedTenantContextHolder.get();
+        Long tenantId = patientRequestDTO.isGlobally() || !Objects.isNull(patientRequestDTO.getAccountId()) ? null : UserSelectedTenantContextHolder.get();
         Page<PatientTracker> patientTrackerList = getPatientsWithAdvanceSearch(filterMap, patientRequestDTO, countryId, tenantId, pageable);
         Long totalCount = (Constants.ZERO == patientRequestDTO.getSkip()) ? patientTrackerList.getTotalElements() : null;
 
@@ -628,7 +628,7 @@ public class PatientTrackerServiceImpl implements PatientTrackerService {
             (!filterMap.isEmpty() ? patientRequestDTO.getPatientFilter().getScreeningReferral() : null),
             filterMap.get(Constants.PATIENT_STATUS_NOT_SCREENED), filterMap.get(Constants.PATIENT_STATUS_ENROLLED),
             filterMap.get(Constants.PATIENT_STATUS_NOT_ENROLLED), patientRequestDTO.getIsLabtestReferred(),
-            patientRequestDTO.getIsMedicationPrescribed(), countryId, patientRequestDTO.getOperatingUnitId(),
+            patientRequestDTO.getIsMedicationPrescribed(), countryId, patientRequestDTO.getAccountId(),
             Constants.BOOLEAN_FALSE,tenantId, patientRequestDTO.getQrCode(), pageable);
     }
     

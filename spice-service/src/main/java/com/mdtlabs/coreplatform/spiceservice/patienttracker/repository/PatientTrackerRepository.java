@@ -100,7 +100,7 @@ public interface PatientTrackerRepository extends JpaRepository<PatientTracker, 
         + " AND (:isLabTestReferred IS null OR pTracker.isLabtestReferred = :isLabTestReferred)"
         + " AND (:isMedicationPrescribed IS null OR pTracker.isMedicationPrescribed = :isMedicationPrescribed)"
         + " AND (:countryId IS null OR pTracker.countryId = :countryId)"
-        + " AND (:operatingUnitId IS null OR pTracker.operatingUnitId = :operatingUnitId)"
+        + " AND (:accountId IS null OR pTracker.accountId = :accountId)"
         + " AND (:tenantId IS null OR pTracker.tenantId = :tenantId)"
         + " AND (:qrCode IS null OR pTracker.qrCode = :qrCode)"
         + " AND pTracker.isDeleted = :isDeleted ";
@@ -289,7 +289,7 @@ public interface PatientTrackerRepository extends JpaRepository<PatientTracker, 
      * @param isLabTestReferred
      * @param isMedicationPrescribed
      * @param countryId
-     * @param operatingUnitId
+     * @param accountId
      * @param isDeleted
      * @param pageable
      * @return PatientTracker's with pagination.
@@ -313,7 +313,7 @@ public interface PatientTrackerRepository extends JpaRepository<PatientTracker, 
         @Param(Constants.PATIENT_STATUS_NOT_ENROLLED) String patientStatusNotEnrolled,
         @Param(Constants.IS_LAB_TEST_REFERRED) Boolean isLabTestReferred,
         @Param(Constants.IS_MEDICATION_PRESCRIBED) Boolean isMedicationPrescribed,
-        @Param(Constants.COUNTRY_ID) Long countryId, @Param(Constants.OPERATING_UNIT_ID) Long operatingUnitId,
+        @Param(Constants.COUNTRY_ID) Long countryId, @Param(Constants.ACCOUNT_ID) Long accountId,
         @Param(Constants.IS_DELETED) boolean isDeleted,@Param(Constants.TENANT_PARAMETER_NAME) Long tenantId, 
         @Param(Constants.QR_CODE) String qrCode, Pageable pageable);
 

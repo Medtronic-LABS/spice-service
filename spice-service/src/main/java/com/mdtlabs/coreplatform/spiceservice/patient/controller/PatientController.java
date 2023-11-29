@@ -177,7 +177,7 @@ public class PatientController {
     public SuccessResponse<MyPatientListDTO> getCountryWisePatientsWithAdvanceSearch(
         @RequestBody PatientRequestDTO patientRequestDto) {
         Logger.logInfo("In Patient controller, searching patients globally");
-        if (Objects.isNull(patientRequestDto.getOperatingUnitId())) {
+        if (Objects.isNull(patientRequestDto.getAccountId())) {
             patientRequestDto.setGlobally(Constants.BOOLEAN_TRUE);
         }
         if (Objects.nonNull(patientRequestDto.getSearchQRValue())) {
