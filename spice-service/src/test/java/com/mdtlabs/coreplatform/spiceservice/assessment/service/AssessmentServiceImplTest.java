@@ -7,6 +7,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.stream.Collectors;
 
+import com.mdtlabs.coreplatform.spiceservice.assessment.service.impl.AssessmentServiceImpl;
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
@@ -71,7 +72,6 @@ import com.mdtlabs.coreplatform.spiceservice.AdminApiInterface;
 import com.mdtlabs.coreplatform.spiceservice.NotificationApiInterface;
 import com.mdtlabs.coreplatform.spiceservice.UserApiInterface;
 import com.mdtlabs.coreplatform.spiceservice.assessment.repository.PatientAssessmentRepository;
-import com.mdtlabs.coreplatform.spiceservice.assessment.service.impl.AssessmentServiceImpl;
 import com.mdtlabs.coreplatform.spiceservice.bplog.service.BpLogService;
 import com.mdtlabs.coreplatform.spiceservice.common.FhirConfig.FhirSqsConfig;
 import com.mdtlabs.coreplatform.spiceservice.common.RiskAlgorithm;
@@ -547,6 +547,7 @@ class AssessmentServiceImplTest {
         PatientAssessment patientAssessment = TestDataProvider.getPatientAssessment();
 //        List<UserResponseDTO> users = List.of(TestDataProvider.getUserResponseDTO());
         ResponseEntity<List<UserResponseDTO>> userResponse = new ResponseEntity<>(users, HttpStatus.OK);
+        ResponseEntity<SMSTemplate> smsTemplate = new ResponseEntity<>(TestDataProvider.getSmsTemplate(), HttpStatus.OK);
         //when
         spiceUtil.when(() -> SpiceUtil.convertBpLogUnits(assessmentDTO.getBpLog(), assessmentDTO.getUnitMeasurement()))
                 .thenReturn(bpLog);
@@ -573,6 +574,8 @@ class AssessmentServiceImplTest {
         when(patientTrackerService.addOrUpdatePatientTracker(patientTracker)).thenReturn(patientTracker);
         when(assessmentRepository.save(any(PatientAssessment.class))).thenReturn(patientAssessment);
         when(userApiInterface.getUsersByRoleName(Constants.AUTH_TOKEN_SUBJECT, 1l, Constants.ROLE_RED_RISK_USER)).thenReturn(userResponse);
+        when(notificationApiInterface.getSmsTemplateValues(Constants.AUTH_TOKEN_SUBJECT, TestConstants.ONE,
+                Constants.TEMPLATE_TYPE_RED_RISK)).thenReturn(smsTemplate);
         //then
         AssessmentResponseDTO response = assessmentService.createAssessment(assessmentDTO);
         spiceUtil.close();
@@ -666,6 +669,7 @@ class AssessmentServiceImplTest {
         glucoseLog.setHba1c(12.2d);
         RiskAlgorithmDTO riskAlgorithmDTO = TestDataProvider.getRiskAlgorithmDto();
         BpLog bpLog = TestDataProvider.getBpLog();
+        bpLog.setType(Constants.ASSESSMENT);
         MentalHealth mentalHealth = TestDataProvider.getMentalHealth();
         PatientAssessment assessment = TestDataProvider.getPatientAssessment();
         Site site = TestDataProvider.getSite();

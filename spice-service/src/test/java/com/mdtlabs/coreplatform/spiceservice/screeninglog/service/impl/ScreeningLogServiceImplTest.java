@@ -7,6 +7,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 
+import com.mdtlabs.coreplatform.common.model.entity.SMSTemplate;
 import org.json.simple.JSONObject;
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.DisplayName;
@@ -97,6 +98,7 @@ import com.mdtlabs.coreplatform.spiceservice.util.TestDataProvider;
  *
  * @author Nandhakumar Karthikeyan created on Feb 10, 2023
  */
+
 @ExtendWith(MockitoExtension.class)
 @MockitoSettings(strictness = Strictness.LENIENT)
 class ScreeningLogServiceImplTest {
@@ -455,6 +457,7 @@ class ScreeningLogServiceImplTest {
         ResponseEntity<List<UserResponseDTO>> users = new ResponseEntity<>(List.of(userResponseDTO), HttpStatus.OK);
         RedRiskNotification redRiskNotification = TestDataProvider.getRedRiskNotification();
         MentalHealth mentalHealth = TestDataProvider.getMentalHealth();
+        ResponseEntity<SMSTemplate> smsTemplate = new ResponseEntity<>(TestDataProvider.getSmsTemplate(), HttpStatus.OK);
 
         // when
         TestDataProvider.init();
@@ -481,7 +484,8 @@ class ScreeningLogServiceImplTest {
         when(redRiskNotificationRepository.save(any(RedRiskNotification.class))).thenReturn(redRiskNotification);
         when(CommonUtil.isGlucoseLogGiven(screeningLogDTO.getGlucoseLog())).thenReturn(true);
         when(mentalHealthService.createMentalHealth(any(MentalHealth.class), any(PatientTracker.class), eq(Boolean.TRUE))).thenReturn(mentalHealth);
-        
+        when(notificationApiInterface.getSmsTemplateValues(Constants.AUTH_TOKEN_SUBJECT, TestConstants.ONE,
+                Constants.TEMPLATE_TYPE_RED_RISK)).thenReturn(smsTemplate);
         // then
         ScreeningLog response = screeningLogServiceImpl.addScreeningLog(screeningLogDTO);
         Assertions.assertNotNull(siteDetails.getBody());
@@ -957,6 +961,7 @@ class ScreeningLogServiceImplTest {
         ResponseEntity<List<UserResponseDTO>> userResponseList = new ResponseEntity<>(List.of(userResponseDTO),
                 HttpStatus.OK);
         List<SmsDTO> smsDTOList = List.of(TestDataProvider.getSmsDTO());
+        ResponseEntity<SMSTemplate> smsTemplate = new ResponseEntity<>(TestDataProvider.getSmsTemplate(), HttpStatus.OK);
 
         //when
         TestDataProvider.getStaticMock();
@@ -966,6 +971,8 @@ class ScreeningLogServiceImplTest {
                 1L, Constants.ROLE_RED_RISK_USER)).thenReturn(userResponseList);
         when(notificationApiInterface.saveOutBoundSms(Constants.AUTH_TOKEN_SUBJECT, 1L, smsDTOList))
                 .thenReturn("success");
+        when(notificationApiInterface.getSmsTemplateValues(Constants.AUTH_TOKEN_SUBJECT, TestConstants.ONE,
+                Constants.TEMPLATE_TYPE_RED_RISK)).thenReturn(smsTemplate);
 
         //then
         screeningLogServiceImpl.setPregnancySymptoms(pregnancyAncDTO, TestConstants.ONE, TestConstants.ONE,
@@ -991,6 +998,7 @@ class ScreeningLogServiceImplTest {
         ResponseEntity<List<UserResponseDTO>> userResponseList = new ResponseEntity<>(List.of(userResponseDTO),
                 HttpStatus.OK);
         List<SmsDTO> smsDTOList = List.of(TestDataProvider.getSmsDTO());
+        ResponseEntity<SMSTemplate> smsTemplate = new ResponseEntity<>(TestDataProvider.getSmsTemplate(), HttpStatus.OK);
 
         //when
         TestDataProvider.getStaticMock();
@@ -1000,6 +1008,8 @@ class ScreeningLogServiceImplTest {
                 1L, Constants.ROLE_RED_RISK_USER)).thenReturn(userResponseList);
         when(notificationApiInterface.saveOutBoundSms(Constants.AUTH_TOKEN_SUBJECT, 1L, smsDTOList))
                 .thenReturn("success");
+        when(notificationApiInterface.getSmsTemplateValues(Constants.AUTH_TOKEN_SUBJECT, TestConstants.ONE,
+                Constants.TEMPLATE_TYPE_RED_RISK)).thenReturn(smsTemplate);
 
         //then
         screeningLogServiceImpl.setPregnancySymptoms(pregnancyAncDTO, TestConstants.ONE, null,
