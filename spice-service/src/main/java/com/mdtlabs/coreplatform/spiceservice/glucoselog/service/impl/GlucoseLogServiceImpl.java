@@ -93,7 +93,6 @@ public class GlucoseLogServiceImpl implements GlucoseLogService {
         if(Objects.isNull(glucoseLog.getAssessmentTenantId())) {
             glucoseLog.setAssessmentTenantId(UserSelectedTenantContextHolder.get());
         }
-        glucoseLogUnitCoversion(glucoseLog);
 		StringBuilder uuid = new StringBuilder().append(glucoseLog.getPatientTrackId()).append(Constants.HYPHEN)
                 .append(glucoseLog.getGlucoseType()).append(Constants.HYPHEN).append(glucoseLog.getGlucoseValue())
                 .append(Constants.HYPHEN).append(glucoseLog.getType()).append(Constants.HYPHEN)
@@ -188,6 +187,15 @@ public class GlucoseLogServiceImpl implements GlucoseLogService {
         Page<GlucoseLog> glucoseLogs = glucoseLogRepository.getGlucoseLogs(requestData.getPatientTrackId(), pageable);
         List<GlucoseLog> glucoseLogsList = new ArrayList<>();
         if (!glucoseLogs.isEmpty()) {
+            String userUnit = UserContextHolder.getUserDto().getCountry().getUnitMeasurement();
+            glucoseLogs.stream().forEach(glucoseLog -> {
+                if (UnitConstants.IMPERIAL.equals(userUnit)) {
+                    if(!Objects.isNull(glucoseLog.getGlucoseValue())) {
+                        glucoseLog.setGlucoseValue(ConversionUtil.convertMmolToMgDl(glucoseLog.getGlucoseValue()));
+                    }
+                    glucoseLog.setGlucoseUnit(Constants.MG_DL);
+                }
+            });
             getLatestGlucoseLogWithSymptoms(requestData, glucoseLogs, glucoseLogsDto);
             if (!requestData.isLatestRequired()) {
                 glucoseLogsList = glucoseLogs.toList();
@@ -222,10 +230,6 @@ public class GlucoseLogServiceImpl implements GlucoseLogService {
                         if (!Objects.isNull(glucoselog.getGlucoseValue())) {
                             glucoselog.setGlucoseValue(ConversionUtil.convertMmolToMgDl(glucoselog.getGlucoseValue()));
                             glucoselog.setGlucoseUnit(Constants.MG_DL);
-                        }
-                        if (!Objects.isNull(glucoselog.getHba1c())) {
-                            glucoselog.setHba1c(ConversionUtil.convertMmolToMgDl(glucoselog.getHba1c()));
-                            glucoselog.setHba1cUnit(Constants.MG_DL);
                         }
                     }
                     return new GlucoseLogDTO(glucoselog.getId(), glucoselog.getHba1c(),
@@ -282,21 +286,4 @@ public class GlucoseLogServiceImpl implements GlucoseLogService {
         return glucoseLogs.toList();
     }
 
-    /**
-     * Coverts glucose value and unit by user's unit
-     * 
-     * @param glucoseLog
-     */
-    private void glucoseLogUnitCoversion(GlucoseLog glucoseLog) {
-        if (UnitConstants.IMPERIAL.equals(UserContextHolder.getUserDto().getCountry().getUnitMeasurement())) {
-            if (!Objects.isNull(glucoseLog.getGlucoseValue())) {
-                glucoseLog.setGlucoseValue(ConversionUtil.convertMgDlToMmol(glucoseLog.getGlucoseValue()));
-                glucoseLog.setGlucoseUnit(Constants.MMOL_L);
-            }
-            if (!Objects.isNull(glucoseLog.getHba1c())) {
-                glucoseLog.setHba1c(ConversionUtil.convertMgDlToMmol(glucoseLog.getHba1c()));
-                glucoseLog.setHba1cUnit(Constants.MMOL_L);
-            }
-        }
-    }
 }

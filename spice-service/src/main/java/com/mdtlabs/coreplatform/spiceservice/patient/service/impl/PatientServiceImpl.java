@@ -303,6 +303,7 @@ public class PatientServiceImpl extends GenericServiceImpl<Patient> implements P
             Logger.logError("Patient already Enrolled.");
             throw new DataConflictException(1202, existingPatientTracker.getProgramId().toString()); // patient Already Enrolled
         }
+        convertUnit(data);
         EnrollmentResponseDTO response = new EnrollmentResponseDTO();
         Patient patient = patientMapper.setPatient(data.getBioData(), data);
         // operating unit id and account id for patient tracker
@@ -473,6 +474,10 @@ public class PatientServiceImpl extends GenericServiceImpl<Patient> implements P
                     glucoseLog.getHba1cUnit(), glucoseLog.getGlucoseType(), glucoseLog.getGlucoseValue(),
                     glucoseLog.getGlucoseDateTime(), glucoseLog.getHba1cDateTime(), 
                     glucoseLog.getGlucoseUnit(), glucoseLog.getCreatedAt()));
+            if (UnitConstants.IMPERIAL.equals(data.getUnitMeasurement()) && !Objects.isNull(response.getGlucoseLog().getGlucoseValue())) {
+                response.getGlucoseLog().setGlucoseValue(ConversionUtil.convertMmolToMgDl(response.getGlucoseLog().getGlucoseValue()));
+                response.getGlucoseLog().setGlucoseUnit(Constants.MG_DL);
+            }
         }
         BpLog bpLog = addBpLog(data, patientTracker);
         Long glucoseId = Objects.isNull(glucoseLog) ? null : glucoseLog.getId();
@@ -682,7 +687,7 @@ public class PatientServiceImpl extends GenericServiceImpl<Patient> implements P
         addMentalHealthDetails(patientTrackerDto);
         patientTrackerDto.setId(patientTracker.getId());
         if (requestData.isAssessmentRequired()) {
-            addAssessmentDetails(requestData, patientTracker, patientTrackerDto);
+            addAssessmentDetails(requestData, patientTracker, patientTrackerDto, organizationUnit);
         }
         if (requestData.isPrescriberRequired()) {
             patientTrackerDto.setPrescriberDetails(
@@ -735,7 +740,7 @@ public class PatientServiceImpl extends GenericServiceImpl<Patient> implements P
      * @param patientTrackerDto - response Object containing patient details.
      */
     private void addAssessmentDetails(PatientGetRequestDTO requestData, PatientTracker patientTracker,
-        PatientTrackerDTO patientTrackerDto) {
+        PatientTrackerDTO patientTrackerDto, String organizationUnit) {
         BpLog bpLog = bpLogService.getBpLogByPatientTrackIdAndIsLatest(requestData.getId(), Constants.BOOLEAN_TRUE);
         if (!Objects.isNull(bpLog)) {
             patientTrackerDto.setBpLogDetails(bpLog.getBpLogDetails());
@@ -743,6 +748,10 @@ public class PatientServiceImpl extends GenericServiceImpl<Patient> implements P
         GlucoseLog glucoseLog = glucoseLogService.getGlucoseLogByPatientTrackIdAndIsLatest(requestData.getId(),
             Constants.BOOLEAN_TRUE);
         if (!Objects.isNull(glucoseLog)) {
+            if (UnitConstants.IMPERIAL.equals(organizationUnit) && !Objects.isNull(glucoseLog.getGlucoseValue())) {
+                glucoseLog.setGlucoseValue(ConversionUtil.convertMmolToMgDl(glucoseLog.getGlucoseValue()));
+                glucoseLog.setGlucoseUnit(Constants.MG_DL);
+            }
             patientTrackerDto
                 .setGlucoseLogDetails(new GlucoseLogDTO(glucoseLog.getGlucoseType(), glucoseLog.getGlucoseValue(),
                 glucoseLog.getLastMealTime(), glucoseLog.getGlucoseDateTime(), glucoseLog.getGlucoseUnit()));
@@ -1656,5 +1665,20 @@ public class PatientServiceImpl extends GenericServiceImpl<Patient> implements P
             return mentalHealth.getId();
         }
         return null;
+    }
+
+    /**
+     * Converts the height and weight
+     *
+     * @param request
+     */
+    public void convertUnit(EnrollmentRequestDTO request) {
+        if (UnitConstants.IMPERIAL.equalsIgnoreCase(request.getUnitMeasurement())) {
+            request.getBpLog().setHeight(
+                    ConversionUtil.convertHeight(request.getBpLog().getHeight(), UnitConstants.IMPERIAL));
+            request.getBpLog().setWeight(
+                    ConversionUtil.convertWeight(request.getBpLog().getWeight(), UnitConstants.IMPERIAL));
+        }
+        CommonUtil.convertGlucoseLogUnit(request.getUnitMeasurement(), request.getGlucoseLog());
     }
 }

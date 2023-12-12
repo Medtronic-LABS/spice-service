@@ -293,12 +293,14 @@ class AssessmentServiceImplTest {
     void createAssessmentGlucoseLogTest() {
 
         //given
+        TestDataProvider.init();
         patientTracker.setRiskLevel(Constants.CVD_RISK_LEVEL);
         GlucoseLog glucoseLog = TestDataProvider.getGlucoseLog();
         glucoseLog.setType(Constants.ASSESSMENT);
         GlucoseLog exisitingGlucoseLog = glucoseLog;
         PatientAssessment assessment = TestDataProvider.getPatientAssessment();
         //when
+        TestDataProvider.getStaticMock();
         when(glucoseLogService.findFirstByPatientTrackIdAndIsDeletedOrderByBgTakenOnDesc(glucoseLog.getPatientTrackId(),
                 Constants.BOOLEAN_FALSE)).thenReturn(exisitingGlucoseLog);
         when(patientTrackerService.getPatientTrackerById(glucoseLog.getPatientTrackId())).thenReturn(patientTracker);
@@ -307,13 +309,16 @@ class AssessmentServiceImplTest {
                 glucoseLog.getTenantId(), glucoseLog.getPatientTrackId(), glucoseLog.getAssessmentTenantId(), null))).thenReturn(assessment);
         //then
         GlucoseLog actualGlucoseLog = assessmentService.createAssessmentGlucoseLog(glucoseLog);
+        TestDataProvider.cleanUp();
         Assertions.assertEquals(glucoseLog, actualGlucoseLog);
         Assertions.assertEquals(glucoseLog.getGlucoseLogId(), actualGlucoseLog.getGlucoseLogId());
         //given
+        TestDataProvider.init();
         glucoseLog.setBgTakenOn(new Date(28 / 02 / 23));
         exisitingGlucoseLog.setBgTakenOn(new Date());
         glucoseLog.setOldRecord(Constants.BOOLEAN_TRUE);
         //when
+        TestDataProvider.getStaticMock();
         when(glucoseLogService.findFirstByPatientTrackIdAndIsDeletedOrderByBgTakenOnDesc(glucoseLog.getPatientTrackId(),
                 Constants.BOOLEAN_FALSE)).thenReturn(exisitingGlucoseLog);
         when(assessmentRepository.save(assessment)).thenReturn(assessment);
@@ -321,6 +326,7 @@ class AssessmentServiceImplTest {
         when(glucoseLogService.addGlucoseLog(glucoseLog, Constants.BOOLEAN_FALSE, Constants.BOOLEAN_FALSE)).thenReturn(glucoseLog);
         //then
         actualGlucoseLog = assessmentService.createAssessmentGlucoseLog(glucoseLog);
+        TestDataProvider.cleanUp();
         Assertions.assertEquals(glucoseLog, actualGlucoseLog);
         Assertions.assertEquals(glucoseLog.getGlucoseLogId(), actualGlucoseLog.getGlucoseLogId());
     }

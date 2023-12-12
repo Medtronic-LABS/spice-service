@@ -57,6 +57,7 @@ import com.mdtlabs.coreplatform.common.model.entity.spice.PatientTracker;
 import com.mdtlabs.coreplatform.common.model.entity.spice.PatientTreatmentPlan;
 import com.mdtlabs.coreplatform.common.model.entity.spice.RedRiskNotification;
 import com.mdtlabs.coreplatform.common.util.CommonUtil;
+import com.mdtlabs.coreplatform.common.util.ConversionUtil;
 import com.mdtlabs.coreplatform.common.util.StringUtil;
 import com.mdtlabs.coreplatform.common.util.spice.SpiceUtil;
 import com.mdtlabs.coreplatform.spiceservice.AdminApiInterface;
@@ -163,6 +164,7 @@ public class AssessmentServiceImpl implements AssessmentService {
         if (Objects.isNull(assessmentDto)) {
             throw new BadRequestException(1000);
         }
+        CommonUtil.convertGlucoseLogUnit(assessmentDto.getUnitMeasurement(), assessmentDto.getGlucoseLog());
         PatientTracker patientTracker = setPatientTracker(assessmentDto);
         constructPatientTracker(patientTracker, assessmentDto);
         String riskLevel = patientTracker.getRiskLevel();
@@ -477,6 +479,10 @@ public class AssessmentServiceImpl implements AssessmentService {
             glucoseLog = glucoseLogService.addGlucoseLog(glucoseLog, Constants.BOOLEAN_FALSE, Constants.BOOLEAN_FALSE);
             response.setGlucoseLog(new GlucoseLogDTO(glucoseLog.getGlucoseType(), glucoseLog.getGlucoseValue(),
                     glucoseLog.getGlucoseUnit()));
+            if (UnitConstants.IMPERIAL.equals(assessmentDto.getUnitMeasurement()) && !Objects.isNull(response.getGlucoseLog().getGlucoseValue())) {
+                response.getGlucoseLog().setGlucoseValue(ConversionUtil.convertMmolToMgDl(response.getGlucoseLog().getGlucoseValue()));
+                response.getGlucoseLog().setGlucoseUnit(Constants.MG_DL);
+            }
         }
         return glucoseLog;
     }
@@ -858,6 +864,7 @@ public class AssessmentServiceImpl implements AssessmentService {
                 && (Constants.ZERO > formatter.format(glucoseLog.getBgTakenOn()).compareTo(formatter.format(new Date())))) {
             glucoseLog.setOldRecord(Constants.BOOLEAN_TRUE);
         }
+        CommonUtil.convertGlucoseLogUnit(UserContextHolder.getUserDto().getCountry().getUnitMeasurement(), glucoseLog);
         if (!Objects.isNull(existingGlucoseLog) && !Objects.isNull(glucoseLog.getBgTakenOn())
                 && !Objects.isNull(existingGlucoseLog.getBgTakenOn())
                 && (Constants.ZERO > glucoseLog.getBgTakenOn().compareTo(existingGlucoseLog.getBgTakenOn()))) {

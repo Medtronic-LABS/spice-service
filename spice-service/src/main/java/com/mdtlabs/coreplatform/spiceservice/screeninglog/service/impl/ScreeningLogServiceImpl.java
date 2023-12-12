@@ -287,10 +287,11 @@ public class ScreeningLogServiceImpl implements ScreeningLogService {
         }
         if (UnitConstants.IMPERIAL.equalsIgnoreCase(screeningLogDto.getUnitMeasurement())) {
             screeningLogDto.getBioMetrics().setHeight(
-                    ConversionUtil.convertHeight(screeningLogDto.getBioMetrics().getHeight(), UnitConstants.METRIC));
+                    ConversionUtil.convertHeight(screeningLogDto.getBioMetrics().getHeight(), UnitConstants.IMPERIAL));
             screeningLogDto.getBioMetrics().setWeight(
-                    ConversionUtil.convertWeight(screeningLogDto.getBioMetrics().getWeight(), UnitConstants.METRIC));
+                    ConversionUtil.convertWeight(screeningLogDto.getBioMetrics().getWeight(), UnitConstants.IMPERIAL));
         }
+        CommonUtil.convertGlucoseLogUnit(screeningLogDto.getUnitMeasurement(), screeningLogDto.getGlucoseLog());
     }
 
     /**
@@ -513,7 +514,7 @@ public class ScreeningLogServiceImpl implements ScreeningLogService {
         setBpLogAndGlucoseLog(screeningResponse,
                 glucoseLogService.getGlucoseLogByPatientTrackId(screeningRequestDto.getPatientTrackId()),
                 bpLog, organizationUnit);
-        if (Objects.isNull(bpLog) && UnitConstants.IMPERIAL.equals(organizationUnit)) {
+        if (Objects.isNull(screeningLog) && UnitConstants.IMPERIAL.equals(organizationUnit)) {
             Logger.logInfo("Convert the value to Imperial");
             screeningLog.setHeight(!Objects.isNull(screeningLog.getHeight())
                     ? ConversionUtil.convertHeight(screeningLog.getHeight(), organizationUnit)
@@ -563,9 +564,7 @@ public class ScreeningLogServiceImpl implements ScreeningLogService {
         BpLog latestBpLog, String organizationUnit) {
         Logger.logInfo("Constructing bp log and glucose log information");
         if (!Objects.isNull(latestBpLog)) {
-            screeningResponse.setHeight(latestBpLog.getHeight());
             screeningResponse.setIsRegularSmoker(latestBpLog.getIsRegularSmoker());
-            screeningResponse.setWeight(latestBpLog.getWeight());
             screeningResponse.setBpLogDetails(latestBpLog.getBpLogDetails());
             screeningResponse.setBpLogId(latestBpLog.getId());
             if (UnitConstants.IMPERIAL.equals(organizationUnit)) {
@@ -576,17 +575,16 @@ public class ScreeningLogServiceImpl implements ScreeningLogService {
                 screeningResponse.setWeight(!Objects.isNull(latestBpLog.getWeight())
                     ? ConversionUtil.convertWeight(latestBpLog.getWeight(), organizationUnit)
                     : latestBpLog.getWeight());
-            }    
+            } else {
+                screeningResponse.setHeight(latestBpLog.getHeight());
+                screeningResponse.setWeight(latestBpLog.getWeight());
+            }
         }
         if (!Objects.isNull(latestGlucoseLog)) {
             if (UnitConstants.IMPERIAL.equals(organizationUnit)) {
                 if (!Objects.isNull(latestGlucoseLog.getGlucoseValue())) {
                     latestGlucoseLog.setGlucoseValue(ConversionUtil.convertMmolToMgDl(latestGlucoseLog.getGlucoseValue()));
                     latestGlucoseLog.setGlucoseUnit(Constants.MG_DL);
-                }
-                if (!Objects.isNull(latestGlucoseLog.getHba1c())) {
-                    latestGlucoseLog.setHba1c(ConversionUtil.convertMmolToMgDl(latestGlucoseLog.getHba1c()));
-                    latestGlucoseLog.setHba1cUnit(Constants.MG_DL);
                 }
             }
             screeningResponse.setGlucoseLog(modelMapper.map(latestGlucoseLog, new TypeToken<GlucoseLogDTO>() {
