@@ -26,8 +26,7 @@ class SQSConfigTest {
 
         //given
         ReflectionTestUtils.setField(sQSConfig, "awsRegion", "ap-south-1");
-        ReflectionTestUtils.setField(sQSConfig, "awsSecretKey", "REMOVED");
-        ReflectionTestUtils.setField(sQSConfig, "awsAccessKey", "REMOVED");
+
 
         assertTrue(sQSConfig.amazonSQSClient() instanceof AmazonSQSClient);
     }

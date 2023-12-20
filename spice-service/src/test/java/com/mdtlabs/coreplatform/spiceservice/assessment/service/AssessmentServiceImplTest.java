@@ -9,6 +9,7 @@ import java.util.stream.Collectors;
 
 import com.mdtlabs.coreplatform.spiceservice.assessment.service.impl.AssessmentServiceImpl;
 import org.junit.jupiter.api.Assertions;
+import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
@@ -24,6 +25,7 @@ import org.modelmapper.ModelMapper;
 import org.modelmapper.TypeToken;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.test.util.ReflectionTestUtils;
 
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.mockito.ArgumentMatchers.any;
@@ -73,7 +75,7 @@ import com.mdtlabs.coreplatform.spiceservice.NotificationApiInterface;
 import com.mdtlabs.coreplatform.spiceservice.UserApiInterface;
 import com.mdtlabs.coreplatform.spiceservice.assessment.repository.PatientAssessmentRepository;
 import com.mdtlabs.coreplatform.spiceservice.bplog.service.BpLogService;
-import com.mdtlabs.coreplatform.spiceservice.common.FhirConfig.FhirSqsConfig;
+import com.mdtlabs.coreplatform.spiceservice.common.fhirconfig.FhirSqsConfig;
 import com.mdtlabs.coreplatform.spiceservice.common.RiskAlgorithm;
 import com.mdtlabs.coreplatform.spiceservice.common.repository.RedRiskNotificationRepository;
 import com.mdtlabs.coreplatform.spiceservice.customizedmodules.service.CustomizedModulesService;
@@ -139,8 +141,17 @@ class AssessmentServiceImplTest {
     @Mock
     FhirSqsConfig fhirSqsConfig;
 
+
+
     private AssessmentDTO assessmentDTO = TestDataProvider.getAssessmentDto();
     private PatientTracker patientTracker = TestDataProvider.getPatientTracker();
+
+    @BeforeEach
+    void setUp() {
+        ReflectionTestUtils.setField(fhirSqsConfig, "queueUrl", "https://sqs.ap-south-1.amazonaws.com/881532488544/Spice-Uat-FHIR-Queue.fifo");
+        ReflectionTestUtils.setField(assessmentService, "enableFhir", true);
+
+    }
 
     @Test
     @DisplayName("AssessmentDTO NullTest")

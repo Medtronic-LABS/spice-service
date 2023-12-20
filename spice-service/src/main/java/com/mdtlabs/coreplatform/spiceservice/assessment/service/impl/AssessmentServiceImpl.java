@@ -14,6 +14,7 @@ import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import org.apache.commons.lang3.StringUtils;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.validation.annotation.Validated;
@@ -66,7 +67,7 @@ import com.mdtlabs.coreplatform.spiceservice.UserApiInterface;
 import com.mdtlabs.coreplatform.spiceservice.assessment.repository.PatientAssessmentRepository;
 import com.mdtlabs.coreplatform.spiceservice.assessment.service.AssessmentService;
 import com.mdtlabs.coreplatform.spiceservice.bplog.service.BpLogService;
-import com.mdtlabs.coreplatform.spiceservice.common.FhirConfig.FhirSqsConfig;
+import com.mdtlabs.coreplatform.spiceservice.common.fhirconfig.FhirSqsConfig;
 import com.mdtlabs.coreplatform.spiceservice.common.RiskAlgorithm;
 import com.mdtlabs.coreplatform.spiceservice.common.repository.RedRiskNotificationRepository;
 import com.mdtlabs.coreplatform.spiceservice.customizedmodules.service.CustomizedModulesService;
@@ -152,6 +153,9 @@ public class AssessmentServiceImpl implements AssessmentService {
     @Autowired
     private FhirSqsConfig fhirSqsConfig;
 
+    @Value("${app.enableFhir}")
+    private boolean enableFhir;
+
     private static final List<String> RED_RISK_LEVEL_LIST = Arrays.asList(Constants.HIGHER_MODERATE,
             Constants.BOTH_MODERATE, Constants.GLUCOSE_MODERATE, Constants.BOTH_HIGHER_MODERATE);
 
@@ -212,8 +216,10 @@ public class AssessmentServiceImpl implements AssessmentService {
                 riskMessage);
 
         setPatientTracker(assessmentDto, patientTracker);
-        String jsonString = setAndSendFhirAssessmentRequest(fhirAssessmentRequestDto, glucoseLog, bpLog, assessmentLog, patientTracker);
-        Logger.logInfo(StringUtil.concatString(FhirConstants.FHIR_ASSESSMENT_DATA,jsonString));
+        if(enableFhir) {
+            String jsonString = setAndSendFhirAssessmentRequest(fhirAssessmentRequestDto, glucoseLog, bpLog, assessmentLog, patientTracker);
+            Logger.logInfo(StringUtil.concatString(FhirConstants.FHIR_ASSESSMENT_DATA, jsonString));
+        }
         patientTrackerService.addOrUpdatePatientTracker(patientTracker);
         response.setConfirmDiagnosis(patientTracker.getConfirmDiagnosis());
         return response;

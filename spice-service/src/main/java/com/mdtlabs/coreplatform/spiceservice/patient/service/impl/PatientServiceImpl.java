@@ -104,7 +104,7 @@ import com.mdtlabs.coreplatform.spiceservice.UserApiInterface;
 import com.mdtlabs.coreplatform.spiceservice.assessment.repository.PatientAssessmentRepository;
 import com.mdtlabs.coreplatform.spiceservice.bplog.repository.BpLogRepository;
 import com.mdtlabs.coreplatform.spiceservice.bplog.service.BpLogService;
-import com.mdtlabs.coreplatform.spiceservice.common.FhirConfig.FhirSqsConfig;
+import com.mdtlabs.coreplatform.spiceservice.common.fhirconfig.FhirSqsConfig;
 import com.mdtlabs.coreplatform.spiceservice.common.RedRiskService;
 import com.mdtlabs.coreplatform.spiceservice.common.mapper.PatientMapper;
 import com.mdtlabs.coreplatform.spiceservice.common.repository.PatientComorbidityRepository;
@@ -288,6 +288,9 @@ public class PatientServiceImpl extends GenericServiceImpl<Patient> implements P
     @Value("${app.send-enrollment-notification}")
     private boolean sendEnrollmentNotification;
 
+    @Value("${app.enableFhir}")
+    private boolean enableFhir;
+
     /**
      * {@inheritDoc}
      */
@@ -329,12 +332,15 @@ public class PatientServiceImpl extends GenericServiceImpl<Patient> implements P
             customizedModulesService.createCustomizedModules(data.getCustomizedWorkflows(),
                 Constants.WORKFLOW_ENROLLMENT, patientTracker.getId());
         }
+        System.out.println("EnableFhir="+enableFhir);
         FhirEnrollmentRequestDto fhirEnrollmentRequestDto= new FhirEnrollmentRequestDto();
         constructEnrollmentResponse(data, response, enrolledPatient, virtualId, patientTracker, mentalHealthId,fhirEnrollmentRequestDto);
         if (sendEnrollmentNotification) {
             sendEnrollmentNotification(enrolledPatient);
         }
-        setAndSendFhirEnrollmentRequest(fhirEnrollmentRequestDto, enrolledPatient, patientTracker);
+        if(enableFhir) {
+            setAndSendFhirEnrollmentRequest(fhirEnrollmentRequestDto, enrolledPatient, patientTracker);
+        }
         return response;
     }
 

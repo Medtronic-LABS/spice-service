@@ -81,6 +81,7 @@ app:
    userService: ${USER_SERVICE}
    adminService: ${ADMIN_SERVICE}
    notificationService: ${NOTIFICATION_SERVICE}
+   enableFhir: ${ENABLE_FHIR:false}
    
 cloud:
   aws:

@@ -18,6 +18,8 @@ import com.amazonaws.services.sqs.AmazonSQS;
 import com.amazonaws.services.sqs.model.SendMessageRequest;
 import com.amazonaws.services.sqs.model.SendMessageResult;
 
+import com.mdtlabs.coreplatform.spiceservice.common.fhirconfig.FhirSqsConfig;
+
 
 @ExtendWith(MockitoExtension.class)
 class FhirSqsConfigTest {

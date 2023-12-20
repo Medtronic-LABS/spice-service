@@ -1,4 +1,4 @@
-package com.mdtlabs.coreplatform.spiceservice.common.FhirConfig;
+package com.mdtlabs.coreplatform.spiceservice.common.fhirconfig;
 
 
 import java.util.HashMap;

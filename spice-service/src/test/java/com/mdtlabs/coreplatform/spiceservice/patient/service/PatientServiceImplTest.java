@@ -100,6 +100,7 @@ import com.mdtlabs.coreplatform.spiceservice.screeninglog.service.ScreeningLogSe
 import com.mdtlabs.coreplatform.spiceservice.util.TestConstants;
 import com.mdtlabs.coreplatform.spiceservice.util.TestDataProvider;
 import org.junit.jupiter.api.Assertions;
+import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
@@ -118,6 +119,7 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.jdbc.core.namedparam.MapSqlParameterSource;
 import org.springframework.jdbc.core.namedparam.SqlParameterSource;
 import org.springframework.jdbc.core.simple.SimpleJdbcCall;
+import org.springframework.test.util.ReflectionTestUtils;
 
 import static org.junit.Assert.assertNotNull;
 import static org.mockito.ArgumentMatchers.anyLong;
@@ -213,6 +215,13 @@ class PatientServiceImplTest {
     private PatientPsychologyRepository patientPsychologyRepository;
     @Mock
     private PatientTrackerRepository patientTrackerRepository;
+
+    @BeforeEach
+    void setUp() {
+
+        ReflectionTestUtils.setField(patientService, "enableFhir", true);
+
+    }
 
     private Country setUpPatientCountryDependencies(Patient patient) {
         // given
