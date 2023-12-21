@@ -149,6 +149,7 @@ public class PatientTreatmentPlanServiceImpl implements PatientTreatmentPlanServ
             PatientTracker patientTracker, Map<Long, String> frequencyMap, Map<String, String> frequencyTypeMap) {
         Logger.logDebug("In PatientTreatmentPlanServiceImpl, updates next follow up details");
         List<Map<String, String>> responseList = new ArrayList<>();
+        patientTracker.setLastAssessmentDate(new Date());
         if (null != treatmentPlan.getBpCheckFrequency()) {
             constructBpCheckFrequency(treatmentPlan, patientTracker, frequencyMap, frequencyTypeMap, responseList);
         } else {
@@ -196,7 +197,7 @@ public class PatientTreatmentPlanServiceImpl implements PatientTreatmentPlanServ
             responseAsMap.put(Constants.VALUE, treatmentPlan.getChoCheckFrequency());
             responseList.add(responseAsMap);
         }
-    
+
         return responseList;
     }
 
