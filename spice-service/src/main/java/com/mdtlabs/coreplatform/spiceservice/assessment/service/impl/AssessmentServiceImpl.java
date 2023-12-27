@@ -341,8 +341,8 @@ public class AssessmentServiceImpl implements AssessmentService {
         if (Objects.isNull(patientTracker)) {
             throw new DataNotFoundException(1252);
         }
-        if (!patientTracker.getOperatingUnitId().equals(assessmentDto.getOperatingUnitId())) {
-            throw new Validation(20008);
+        if(!patientTracker.getAccountId().equals(assessmentDto.getAccountId())) {
+            throw new Validation(20009);
         }
         return patientTracker;
     }
