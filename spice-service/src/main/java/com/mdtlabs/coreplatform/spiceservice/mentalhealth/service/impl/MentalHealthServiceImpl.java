@@ -22,6 +22,7 @@ import com.mdtlabs.coreplatform.common.model.entity.spice.MentalHealthDetails;
 import com.mdtlabs.coreplatform.common.model.entity.spice.PatientAssessment;
 import com.mdtlabs.coreplatform.common.model.entity.spice.PatientTracker;
 import com.mdtlabs.coreplatform.spiceservice.assessment.repository.PatientAssessmentRepository;
+import com.mdtlabs.coreplatform.spiceservice.common.RiskLevelAlgorithm;
 import com.mdtlabs.coreplatform.spiceservice.common.mapper.MentalHealthMapper;
 import com.mdtlabs.coreplatform.spiceservice.mentalhealth.repository.MentalHealthRepository;
 import com.mdtlabs.coreplatform.spiceservice.mentalhealth.service.MentalHealthService;
@@ -49,6 +50,9 @@ public class MentalHealthServiceImpl implements MentalHealthService {
     
     @Autowired
     private PatientAssessmentRepository assessmentRepository;
+    
+    @Autowired
+    private RiskLevelAlgorithm riskLevelAlgorithm;
 
     private ModelMapper mapper = new ModelMapper();
 
@@ -62,6 +66,7 @@ public class MentalHealthServiceImpl implements MentalHealthService {
         }
         PatientTracker patientTracker = patientTrackerService.getPatientTrackerById(mentalHealth.getPatientTrackId());
         setPhq4Score(mentalHealth);
+        setPhq9Gad7RiskLevel(mentalHealth);
         mapper.getConfiguration().setPropertyCondition(Conditions.isNotNull());
         MentalHealth newMentalHealth;
         if (Objects.isNull(mentalHealth.getId())) {
@@ -115,6 +120,22 @@ public class MentalHealthServiceImpl implements MentalHealthService {
                 }
             }
         }
+    }
+    
+    /**
+     * <p>
+     * To set phq9 and gad7 risk values.
+     * </p>
+     * 
+     * @param mentalHealth
+     */
+    private void setPhq9Gad7RiskLevel(MentalHealth mentalHealth) {
+       if(!Objects.isNull(mentalHealth.getPhq9Score())) {
+    	   mentalHealth.setPhq9RiskLevel(riskLevelAlgorithm.calculatePhq9RiskLevel(mentalHealth.getPhq9Score()));
+       }
+       if(!Objects.isNull(mentalHealth.getGad7Score())) {
+    	   mentalHealth.setGad7RiskLevel(riskLevelAlgorithm.calculateGad7RiskLevel(mentalHealth.getGad7Score()));
+       }
     }
 
     /**
@@ -214,7 +235,7 @@ public class MentalHealthServiceImpl implements MentalHealthService {
             mentalHealth.setGad7Score(existingMentalHealth.getGad7Score());
         }
         if(Objects.isNull(mentalHealth.getGad7RiskLevel())) {
-            mentalHealth.setGad7RiskLevel(existingMentalHealth.getPhq9RiskLevel());
+            mentalHealth.setGad7RiskLevel(existingMentalHealth.getGad7RiskLevel());
         }
         return mentalHealth;
     }

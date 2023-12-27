@@ -69,6 +69,7 @@ import com.mdtlabs.coreplatform.spiceservice.assessment.service.AssessmentServic
 import com.mdtlabs.coreplatform.spiceservice.bplog.service.BpLogService;
 import com.mdtlabs.coreplatform.spiceservice.common.fhirconfig.FhirSqsConfig;
 import com.mdtlabs.coreplatform.spiceservice.common.RiskAlgorithm;
+import com.mdtlabs.coreplatform.spiceservice.common.RiskLevelAlgorithm;
 import com.mdtlabs.coreplatform.spiceservice.common.repository.RedRiskNotificationRepository;
 import com.mdtlabs.coreplatform.spiceservice.customizedmodules.service.CustomizedModulesService;
 import com.mdtlabs.coreplatform.spiceservice.glucoselog.service.GlucoseLogService;
@@ -149,6 +150,9 @@ public class AssessmentServiceImpl implements AssessmentService {
 
     @Autowired
     private PatientPregnancyDetailsRepository pregnancyDetailsRepository;
+    
+    @Autowired
+    private RiskLevelAlgorithm riskLevelAlgorithm;
 
     @Autowired
     private FhirSqsConfig fhirSqsConfig;
@@ -1010,7 +1014,7 @@ public class AssessmentServiceImpl implements AssessmentService {
             }
             if (!Objects.isNull(assessmentDto.getPhq9()) && !Objects.isNull(assessmentDto.getPhq9().getPhq9MentalHealth())) {
                 mentalHealth.setPhq9Score(assessmentDto.getPhq9().getPhq9Score());
-                mentalHealth.setPhq9RiskLevel(assessmentDto.getPhq9().getPhq9RiskLevel());
+                mentalHealth.setPhq9RiskLevel(riskLevelAlgorithm.calculatePhq9RiskLevel(mentalHealth.getPhq9Score()));
                 mentalHealth.setPhq9MentalHealth(assessmentDto.getPhq9().getPhq9MentalHealth());
                 patientTracker.setPhq9RiskLevel(mentalHealth.getPhq9RiskLevel());
                 patientTracker.setPhq9Score(mentalHealth.getPhq9Score());
@@ -1021,7 +1025,7 @@ public class AssessmentServiceImpl implements AssessmentService {
             }
             if (!Objects.isNull(assessmentDto.getGad7()) && !Objects.isNull(assessmentDto.getGad7().getGad7MentalHealth())) {
                 mentalHealth.setGad7Score(assessmentDto.getGad7().getGad7Score());
-                mentalHealth.setGad7RiskLevel(assessmentDto.getGad7().getGad7RiskLevel());
+                mentalHealth.setGad7RiskLevel(riskLevelAlgorithm.calculateGad7RiskLevel(mentalHealth.getGad7Score()));
                 mentalHealth.setGad7MentalHealth(assessmentDto.getGad7().getGad7MentalHealth());
                 patientTracker.setGad7RiskLevel(mentalHealth.getGad7RiskLevel());
                 patientTracker.setGad7Score(mentalHealth.getGad7Score());
@@ -1066,7 +1070,7 @@ public class AssessmentServiceImpl implements AssessmentService {
             }
             if (!Objects.isNull(assessmentDto.getPhq9()) && !Objects.isNull(assessmentDto.getPhq9().getPhq9MentalHealth())) {
                 mentalHealth.setPhq9Score(assessmentDto.getPhq9().getPhq9Score());
-                mentalHealth.setPhq9RiskLevel(assessmentDto.getPhq9().getPhq9RiskLevel());
+                mentalHealth.setPhq9RiskLevel(riskLevelAlgorithm.calculatePhq9RiskLevel(mentalHealth.getPhq9Score()));
                 mentalHealth.setPhq9MentalHealth(assessmentDto.getPhq9().getPhq9MentalHealth());
                 MentalHealthDTO phq9Response = new MentalHealthDTO();
                 phq9Response.setPhq9Score(mentalHealth.getPhq9Score());
@@ -1075,7 +1079,7 @@ public class AssessmentServiceImpl implements AssessmentService {
             }
             if (!Objects.isNull(assessmentDto.getGad7()) && !Objects.isNull(assessmentDto.getGad7().getGad7MentalHealth())) {
                 mentalHealth.setGad7Score(assessmentDto.getGad7().getGad7Score());
-                mentalHealth.setGad7RiskLevel(assessmentDto.getGad7().getGad7RiskLevel());
+                mentalHealth.setGad7RiskLevel(riskLevelAlgorithm.calculateGad7RiskLevel(mentalHealth.getGad7Score()));
                 mentalHealth.setGad7MentalHealth(assessmentDto.getGad7().getGad7MentalHealth());
                 MentalHealthDTO gad7Response = new MentalHealthDTO();
                 gad7Response.setGad7Score(mentalHealth.getGad7Score());

@@ -455,7 +455,7 @@ public class PatientTrackerServiceImpl implements PatientTrackerService {
         PatientTracker patientTracker = getPatientTrackerById(confirmDiagnosis.getPatientTrackId());
         if (!Objects.isNull(confirmDiagnosis.getConfirmDiagnosis()) 
             && (!Objects.isNull(patientTracker.getPhq9Score()) || !Objects.isNull(patientTracker.getGad7Score()))
-            && (patientTracker.getConfirmDiagnosis().contains(Constants.DEPRESSION) || patientTracker.getConfirmDiagnosis().contains(Constants.ANXIETY))) {
+            && (!Objects.isNull(patientTracker.getConfirmDiagnosis()) && (patientTracker.getConfirmDiagnosis().contains(Constants.DEPRESSION) || patientTracker.getConfirmDiagnosis().contains(Constants.ANXIETY)))) {
         	MentalHealth existingMentalHealth = mentalHealthRepository.findByPatientTrackIdAndIsDeletedAndIsLatest(
         			patientTracker.getId(), Constants.BOOLEAN_FALSE, Constants.BOOLEAN_TRUE);
         	MentalHealth mentalHealth = new MentalHealth();

@@ -106,6 +106,7 @@ import com.mdtlabs.coreplatform.spiceservice.bplog.repository.BpLogRepository;
 import com.mdtlabs.coreplatform.spiceservice.bplog.service.BpLogService;
 import com.mdtlabs.coreplatform.spiceservice.common.fhirconfig.FhirSqsConfig;
 import com.mdtlabs.coreplatform.spiceservice.common.RedRiskService;
+import com.mdtlabs.coreplatform.spiceservice.common.RiskLevelAlgorithm;
 import com.mdtlabs.coreplatform.spiceservice.common.mapper.PatientMapper;
 import com.mdtlabs.coreplatform.spiceservice.common.repository.PatientComorbidityRepository;
 import com.mdtlabs.coreplatform.spiceservice.common.repository.PatientComplicationRepository;
@@ -279,6 +280,9 @@ public class PatientServiceImpl extends GenericServiceImpl<Patient> implements P
 
     @Autowired
     private PatientPsychologyRepository patientPsychologyRepository;
+    
+    @Autowired
+    private RiskLevelAlgorithm riskLevelAlgorithm;
 
     @Autowired
     private FhirSqsConfig fhirSqsConfig;
@@ -1649,7 +1653,7 @@ public class PatientServiceImpl extends GenericServiceImpl<Patient> implements P
             }
             if (!Objects.isNull(enrollmentRequestDTO.getPhq9()) && !Objects.isNull(enrollmentRequestDTO.getPhq9().getPhq9MentalHealth())) {
                 mentalHealth.setPhq9Score(enrollmentRequestDTO.getPhq9().getPhq9Score());
-                mentalHealth.setPhq9RiskLevel(enrollmentRequestDTO.getPhq9().getPhq9RiskLevel());
+                mentalHealth.setPhq9RiskLevel(riskLevelAlgorithm.calculatePhq9RiskLevel(mentalHealth.getPhq9Score()));
                 mentalHealth.setPhq9MentalHealth(enrollmentRequestDTO.getPhq9().getPhq9MentalHealth());
                 patientTracker.setPhq9RiskLevel(mentalHealth.getPhq9RiskLevel());
                 patientTracker.setPhq9Score(mentalHealth.getPhq9Score());
@@ -1660,7 +1664,7 @@ public class PatientServiceImpl extends GenericServiceImpl<Patient> implements P
             }
             if (!Objects.isNull(enrollmentRequestDTO.getGad7()) && !Objects.isNull(enrollmentRequestDTO.getGad7().getGad7MentalHealth())) {
                 mentalHealth.setGad7Score(enrollmentRequestDTO.getGad7().getGad7Score());
-                mentalHealth.setGad7RiskLevel(enrollmentRequestDTO.getGad7().getGad7RiskLevel());
+                mentalHealth.setGad7RiskLevel(riskLevelAlgorithm.calculateGad7RiskLevel(mentalHealth.getGad7Score()));
                 mentalHealth.setGad7MentalHealth(enrollmentRequestDTO.getGad7().getGad7MentalHealth());
                 patientTracker.setGad7RiskLevel(mentalHealth.getGad7RiskLevel());
                 patientTracker.setGad7Score(mentalHealth.getGad7Score());

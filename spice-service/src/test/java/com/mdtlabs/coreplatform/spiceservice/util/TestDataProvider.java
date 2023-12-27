@@ -477,7 +477,7 @@ public class TestDataProvider {
         mentalHealthDetails.setScore(1);
         mentalHealthDetails.setQuestionId(12l);
         mentalHealthDetails.setDisplayOrder(2);
-        mentalHealth.setPhq9RiskLevel(Constants.HIGH);
+        mentalHealth.setPhq9RiskLevel(Constants.MINIMAL);
         mentalHealth.setPhq9Score(Constants.TWO);
         mentalHealth.setPhq9MentalHealth(List.of(mentalHealthDetails));
         return mentalHealth;
@@ -490,7 +490,7 @@ public class TestDataProvider {
         mentalHealthDetails.setScore(1);
         mentalHealthDetails.setQuestionId(12l);
         mentalHealthDetails.setDisplayOrder(2);
-        mentalHealth.setGad7RiskLevel(Constants.HIGH);
+        mentalHealth.setGad7RiskLevel(Constants.NORMAL);
         mentalHealth.setGad7Score(Constants.TWO);
         mentalHealth.setGad7MentalHealth(List.of(mentalHealthDetails));
         return mentalHealth;

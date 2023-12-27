@@ -428,10 +428,10 @@ public class MentalHealthServiceImplTest {
         mentalHealth.setPhq4RiskLevel(Constants.RISK_LEVEL);
         mentalHealth.setPhq9MentalHealth(null);
         mentalHealth.setPhq9Score(Constants.ONE);
-        mentalHealth.setPhq9RiskLevel(Constants.RISK_LEVEL);
+        mentalHealth.setPhq9RiskLevel(Constants.MINIMAL);
         mentalHealth.setGad7MentalHealth(null);
         mentalHealth.setGad7Score(Constants.ONE);
-        mentalHealth.setGad7RiskLevel(Constants.RISK_LEVEL);
+        mentalHealth.setGad7RiskLevel(Constants.NORMAL);
 
         //then
         MentalHealth response = mentalHealthServiceImpl.mapExistingMentalHealth(mentalHealth, existingMentalHealth);
