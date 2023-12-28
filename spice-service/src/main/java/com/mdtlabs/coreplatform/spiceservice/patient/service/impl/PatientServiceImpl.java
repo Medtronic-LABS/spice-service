@@ -120,6 +120,7 @@ import com.mdtlabs.coreplatform.spiceservice.glucoselog.service.GlucoseLogServic
 import com.mdtlabs.coreplatform.spiceservice.medicalreview.repository.MedicalReviewRepository;
 import com.mdtlabs.coreplatform.spiceservice.mentalhealth.repository.MentalHealthRepository;
 import com.mdtlabs.coreplatform.spiceservice.mentalhealth.service.MentalHealthService;
+import com.mdtlabs.coreplatform.spiceservice.metadata.repository.CountryClassificationRepository;
 import com.mdtlabs.coreplatform.spiceservice.metadata.service.CultureService;
 import com.mdtlabs.coreplatform.spiceservice.metadata.service.DiagnosisService;
 import com.mdtlabs.coreplatform.spiceservice.metadata.service.LifestyleService;
@@ -332,14 +333,16 @@ public class PatientServiceImpl extends GenericServiceImpl<Patient> implements P
             customizedModulesService.createCustomizedModules(data.getCustomizedWorkflows(),
                 Constants.WORKFLOW_ENROLLMENT, patientTracker.getId());
         }
-        System.out.println("EnableFhir="+enableFhir);
+
         FhirEnrollmentRequestDto fhirEnrollmentRequestDto= new FhirEnrollmentRequestDto();
         constructEnrollmentResponse(data, response, enrolledPatient, virtualId, patientTracker, mentalHealthId,fhirEnrollmentRequestDto);
         if (sendEnrollmentNotification) {
             sendEnrollmentNotification(enrolledPatient);
         }
-        if(enableFhir) {
-            setAndSendFhirEnrollmentRequest(fhirEnrollmentRequestDto, enrolledPatient, patientTracker);
+        if(enableFhir && enrolledPatient.getCountryId() == 4 ) {
+            Logger.logInfo(FhirConstants.FHIR_QUEUE_ENTERING_MESSAGE);
+            String jsonString=setAndSendFhirEnrollmentRequest(fhirEnrollmentRequestDto, enrolledPatient, patientTracker);
+            Logger.logInfo(StringUtil.concatString(FhirConstants.FHIR_ENROLLMENT_DATA,jsonString) );
         }
         return response;
     }
@@ -354,7 +357,7 @@ public class PatientServiceImpl extends GenericServiceImpl<Patient> implements P
      * @param patientTracker - patient tracker object
      */
 
-    private void setAndSendFhirEnrollmentRequest(FhirEnrollmentRequestDto fhirEnrollmentRequestDto, Patient enrolledPatient, PatientTracker patientTracker) {
+    private String setAndSendFhirEnrollmentRequest(FhirEnrollmentRequestDto fhirEnrollmentRequestDto, Patient enrolledPatient, PatientTracker patientTracker) {
         fhirEnrollmentRequestDto.setPatient(enrolledPatient);
         fhirEnrollmentRequestDto.setVillage(patientTracker.getVillage());
         fhirEnrollmentRequestDto.setCreatedAt(enrolledPatient.getCreatedAt());
@@ -370,8 +373,10 @@ public class PatientServiceImpl extends GenericServiceImpl<Patient> implements P
             Logger.logInfo(e.getMessage());
         }
 
-        fhirSqsConfig.sendingToFhirQueue(fhirEnrollmentRequestDto.toString());
-        Logger.logInfo(StringUtil.concatString(FhirConstants.FHIR_ENROLLMENT_DATA,jsonString) );
+            fhirSqsConfig.sendingToFhirQueue(jsonString);
+
+        return jsonString;
+
     }
 
     /**

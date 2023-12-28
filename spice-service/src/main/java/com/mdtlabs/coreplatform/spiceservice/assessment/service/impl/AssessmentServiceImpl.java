@@ -216,7 +216,8 @@ public class AssessmentServiceImpl implements AssessmentService {
                 riskMessage);
 
         setPatientTracker(assessmentDto, patientTracker);
-        if(enableFhir) {
+        if(enableFhir && patientTracker.getCountryId() == 4) {
+            Logger.logInfo(FhirConstants.FHIR_QUEUE_ENTERING_MESSAGE);
             String jsonString = setAndSendFhirAssessmentRequest(fhirAssessmentRequestDto, glucoseLog, bpLog, assessmentLog, patientTracker);
             Logger.logInfo(StringUtil.concatString(FhirConstants.FHIR_ASSESSMENT_DATA, jsonString));
         }
