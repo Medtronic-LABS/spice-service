@@ -552,7 +552,7 @@ public class PatientTrackerServiceImpl implements PatientTrackerService {
      */
     private Page<PatientTracker> getPatientsListWithPagination(Map<String, String> filterMap, PatientRequestDTO patientRequestDTO, Pageable pageable){
         Long tenantId = Objects.isNull(patientRequestDTO.getTenantId()) ? UserSelectedTenantContextHolder.get() : patientRequestDTO.getTenantId();
-            return patientTrackerRepository.getPatientsListWithPagination(
+            return patientTrackerRepository.getPatientsListWithPagination(patientRequestDTO.getAccountId(),
                 filterMap.get(Constants.MEDICAL_REVIEW_START_DATE), filterMap.get(Constants.MEDICAL_REVIEW_END_DATE),
                 filterMap.get(Constants.ASSESSMENT_START_DATE), filterMap.get(Constants.ASSESSMENT_END_DATE),
                 filterMap.get(Constants.MEDICATION_PRESCRIBED_START_DATE), filterMap.get(Constants.MEDICATION_PRESCRIBED_END_DATE),
@@ -584,7 +584,7 @@ public class PatientTrackerServiceImpl implements PatientTrackerService {
             PatientRequestDTO patientRequestDTO, Long tenantId, String nationalId, Long programId,
             Pageable pageable) {
     	    Long countryId = patientRequestDTO.isGlobally() ? UserContextHolder.getUserDto().getCountry().getId() : null;
-            return patientTrackerRepository.searchPatientsWithPagination(tenantId, patientRequestDTO.getOperatingUnitId(), countryId,
+            return patientTrackerRepository.searchPatientsWithPagination(tenantId, patientRequestDTO.getAccountId(), patientRequestDTO.getOperatingUnitId(), countryId,
                 filterMap.get(Constants.MEDICAL_REVIEW_START_DATE), filterMap.get(Constants.MEDICAL_REVIEW_END_DATE),
                 filterMap.get(Constants.ASSESSMENT_START_DATE), filterMap.get(Constants.ASSESSMENT_END_DATE),
                 filterMap.get(Constants.MEDICATION_PRESCRIBED_START_DATE), filterMap.get(Constants.MEDICATION_PRESCRIBED_END_DATE),

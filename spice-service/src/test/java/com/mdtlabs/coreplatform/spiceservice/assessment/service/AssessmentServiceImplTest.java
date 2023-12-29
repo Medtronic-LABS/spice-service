@@ -165,7 +165,7 @@ class AssessmentServiceImplTest {
         AssessmentDTO assessment = new AssessmentDTO();
         PatientTracker tracker = new PatientTracker();
         assessment.setPatientTrackId(1l);
-        tracker.setOperatingUnitId(1l);
+        tracker.setAccountId(1l);
         when(patientTrackerService.getPatientTrackerById(assessment.getPatientTrackId())).thenReturn(tracker);
         assertThrows(Validation.class, () -> assessmentService.createAssessment(assessment));
     }
@@ -554,8 +554,8 @@ class AssessmentServiceImplTest {
         assessmentDTO.setBpLog(bpLog);
         assessmentDTO.setGlucoseLog(glucoseLog);
         assessmentDTO.setPhq4(mentalHealth);
-        patientTracker.setOperatingUnitId(1l);
-        assessmentDTO.setOperatingUnitId(1l);
+        patientTracker.setAccountId(1l);
+        assessmentDTO.setAccountId(1l);
         Site site = TestDataProvider.getSite();
         TestDataProvider.init();
         MockedStatic<SpiceUtil> spiceUtil = mockStatic(SpiceUtil.class);
@@ -620,8 +620,8 @@ class AssessmentServiceImplTest {
         assessmentDTO.setProvisionalDiagnosis(List.of(Constants.PROVISIONALDIAGNOSIS));
         assessmentDTO.setCustomizedWorkflows(List.of(Map.of("CustomizedModule", TestDataProvider.getCustomizedModule())));
         assessmentDTO.setCompliances(List.of(TestDataProvider.getComplianceDTO()));
-        patientTracker.setOperatingUnitId(1l);
-        assessmentDTO.setOperatingUnitId(1l);
+        patientTracker.setAccountId(1l);
+        assessmentDTO.setAccountId(1l);
         PatientAssessment assessment = TestDataProvider.getPatientAssessment();
         Site site = TestDataProvider.getSite();
         TestDataProvider.init();
@@ -692,8 +692,8 @@ class AssessmentServiceImplTest {
         Site site = TestDataProvider.getSite();
         TestDataProvider.init();
         ResponseEntity<Site> siteResponse = new ResponseEntity<>(site, HttpStatus.OK);
-        patientTracker.setOperatingUnitId(1l);
-        assessmentDTO.setOperatingUnitId(1l);
+        patientTracker.setAccountId(1l);
+        assessmentDTO.setAccountId(1l);
         PatientAssessment patientAssessment = TestDataProvider.getPatientAssessment();
         //when
         when(patientTrackerService.getPatientTrackerById(assessmentDTO.getPatientTrackId())).thenReturn(patientTracker);
@@ -754,8 +754,8 @@ class AssessmentServiceImplTest {
         assessmentDTO.setPhq4(phq4);
         assessmentDTO.setPhq9(phq9);
         assessmentDTO.setGad7(gad7);
-        patientTracker.setOperatingUnitId(1l);
-        assessmentDTO.setOperatingUnitId(1l);
+        patientTracker.setAccountId(1l);
+        assessmentDTO.setAccountId(1l);
         Site site = TestDataProvider.getSite();
         MockedStatic<SpiceUtil> spiceUtil = mockStatic(SpiceUtil.class);
         ResponseEntity<Site> siteResponse = new ResponseEntity<>(site, HttpStatus.OK);
@@ -796,7 +796,7 @@ class AssessmentServiceImplTest {
         BpLog bpLog = TestDataProvider.getBpLog();
         PatientTreatmentPlan treatmentPlan = TestDataProvider.getPatientTreatmentPlan();
         patientTracker = TestDataProvider.getPatientTracker();
-        patientTracker.setOperatingUnitId(1l);
+        patientTracker.setAccountId(1l);
         MentalHealth phq4 = TestDataProvider.getPhq4();
         patientTracker.setRiskLevel(Constants.MODERATE);
         PatientAssessment assessment = TestDataProvider.getPatientAssessment();
@@ -809,7 +809,7 @@ class AssessmentServiceImplTest {
         assessmentDTO.setUnitMeasurement(UnitConstants.IMPERIAL);
         assessmentDTO.setBpLog(bpLog);
         assessmentDTO.setPhq4(phq4);
-        assessmentDTO.setOperatingUnitId(1l);
+        assessmentDTO.setAccountId(1l);
         Site site = TestDataProvider.getSite();
         MockedStatic<SpiceUtil> spiceUtil = mockStatic(SpiceUtil.class);
         ResponseEntity<Site> siteResponse = new ResponseEntity<>(site, HttpStatus.OK);
@@ -858,8 +858,8 @@ class AssessmentServiceImplTest {
         assessmentDTO.setUnitMeasurement(UnitConstants.IMPERIAL);
         assessmentDTO.setBpLog(bpLog);
         assessmentDTO.setPhq9(phq9);
-        patientTracker.setOperatingUnitId(1l);
-        assessmentDTO.setOperatingUnitId(1l);
+        patientTracker.setAccountId(1l);
+        assessmentDTO.setAccountId(1l);
         Site site = TestDataProvider.getSite();
         MockedStatic<SpiceUtil> spiceUtil = mockStatic(SpiceUtil.class);
         ResponseEntity<Site> siteResponse = new ResponseEntity<>(site, HttpStatus.OK);
@@ -898,7 +898,7 @@ class AssessmentServiceImplTest {
         patientTracker = TestDataProvider.getPatientTracker();
         MentalHealth gad7 = TestDataProvider.getGad7();
         patientTracker.setRiskLevel(Constants.MODERATE);
-        patientTracker.setOperatingUnitId(1l);
+        patientTracker.setAccountId(1l);
         PatientAssessment assessment = TestDataProvider.getPatientAssessment();
         MentalHealth mentalHealth = new MentalHealth();
         mentalHealth.setId(1L);
@@ -916,8 +916,9 @@ class AssessmentServiceImplTest {
         AssessmentResponseDTO responseDTO = TestDataProvider.getAssessmentResponseDto();
         assessmentDTO.setUnitMeasurement(UnitConstants.IMPERIAL);
         assessmentDTO.setBpLog(bpLog);
-        assessmentDTO.setOperatingUnitId(1l);
+        assessmentDTO.setAccountId(1l);
         assessmentDTO.setGad7(gad7);
+        assessmentDTO.setAccountId(1L);
         Site site = TestDataProvider.getSite();
         MockedStatic<SpiceUtil> spiceUtil = mockStatic(SpiceUtil.class);
         ResponseEntity<Site> siteResponse = new ResponseEntity<>(site, HttpStatus.OK);
@@ -954,7 +955,7 @@ class AssessmentServiceImplTest {
         BpLog bpLog = TestDataProvider.getBpLog();
         PatientTreatmentPlan treatmentPlan = TestDataProvider.getPatientTreatmentPlan();
         patientTracker = TestDataProvider.getPatientTracker();
-        patientTracker.setOperatingUnitId(1l);
+        patientTracker.setAccountId(1l);
         patientTracker.setRiskLevel(Constants.MODERATE);
         PatientAssessment assessment = TestDataProvider.getPatientAssessment();
         AssessmentResponseDTO responseDTO = TestDataProvider.getAssessmentResponseDto();
@@ -963,7 +964,7 @@ class AssessmentServiceImplTest {
         assessmentDTO.setPhq4(null);
         assessmentDTO.setPhq9(null);
         assessmentDTO.setGad7(null);
-        assessmentDTO.setOperatingUnitId(patientTracker.getOperatingUnitId());
+        assessmentDTO.setAccountId(patientTracker.getAccountId());
         Site site = TestDataProvider.getSite();
         MockedStatic<SpiceUtil> spiceUtil = mockStatic(SpiceUtil.class);
         ResponseEntity<Site> siteResponse = new ResponseEntity<>(site, HttpStatus.OK);
@@ -1005,8 +1006,8 @@ class AssessmentServiceImplTest {
         AssessmentResponseDTO responseDTO = TestDataProvider.getAssessmentResponseDto();
         assessmentDTO.setUnitMeasurement(UnitConstants.IMPERIAL);
         assessmentDTO.setBpLog(bpLog);
-        patientTracker.setOperatingUnitId(1l);
-        assessmentDTO.setOperatingUnitId(1l);
+        patientTracker.setAccountId(1l);
+        assessmentDTO.setAccountId(1l);
         assessmentDTO.setPhq4(new MentalHealth());
         assessmentDTO.setPhq9(new MentalHealth());
         assessmentDTO.setGad7(new MentalHealth());
@@ -1044,7 +1045,7 @@ class AssessmentServiceImplTest {
     void createOfflineAssessment() {
         // given
         TestDataProvider.init();
-        patientTracker.setOperatingUnitId(1l);
+        patientTracker.setAccountId(1l);
         patientTracker.setPatientStatus(null);
         patientTracker.setConfirmDiagnosis(List.of(Constants.DIABETES));
         BpLog bpLog = TestDataProvider.getBpLog();
@@ -1053,7 +1054,7 @@ class AssessmentServiceImplTest {
         bpLog.setUnitMeasurement(null);
         PatientAssessment patientAssessment = TestDataProvider.getPatientAssessment();
         PatientTreatmentPlan patientTreatmentPlan = TestDataProvider.getPatientTreatmentPlan();
-        assessmentDTO.setOperatingUnitId(1l);
+        assessmentDTO.setAccountId(1l);
         assessmentDTO.setUnitMeasurement(null);
         assessmentDTO.setBpLog(bpLog);
         assessmentDTO.setGlucoseLog(null);
@@ -1098,7 +1099,7 @@ class AssessmentServiceImplTest {
     void createOfflineAssessmentWithPatientStatusEnrolled() {
         // given
         TestDataProvider.init();
-        patientTracker.setOperatingUnitId(1l);
+        patientTracker.setAccountId(1l);
         patientTracker.setPatientStatus(Constants.ENROLLED);
         patientTracker.setInitialReview(true);
         patientTracker.setRedRiskPatient(false);
@@ -1108,7 +1109,7 @@ class AssessmentServiceImplTest {
         bpLog.setUnitMeasurement(null);
         PatientAssessment patientAssessment = TestDataProvider.getPatientAssessment();
         PatientTreatmentPlan patientTreatmentPlan = TestDataProvider.getPatientTreatmentPlan();
-        assessmentDTO.setOperatingUnitId(1l);
+        assessmentDTO.setAccountId(1l);
         assessmentDTO.setUnitMeasurement(null);
         assessmentDTO.setBpLog(bpLog);
         assessmentDTO.setGlucoseLog(null);
@@ -1138,7 +1139,7 @@ class AssessmentServiceImplTest {
     void createOfflineAssessmentWithBpLogMeasurement() {
         // given
         TestDataProvider.init();
-        patientTracker.setOperatingUnitId(1l);
+        patientTracker.setAccountId(1l);
         patientTracker.setPatientStatus(null);
         patientTracker.setConfirmDiagnosis(List.of(Constants.DIABETES));
         BpLog bpLog = TestDataProvider.getBpLog();
@@ -1150,7 +1151,7 @@ class AssessmentServiceImplTest {
         Map<String, String> assessmentLocation = new HashMap<String, String>();
         assessmentLocation.put(Constants.ASSESSMENT_TYPE, TestConstants.TYPE);
         assessmentLocation.put(Constants.ASSESSMENT_CATEGORY, TestConstants.CATEGORY);
-        assessmentDTO.setOperatingUnitId(1l);
+        assessmentDTO.setAccountId(1l);
         assessmentDTO.setUnitMeasurement(null);
         assessmentDTO.setBpLog(bpLog);
         assessmentDTO.setGlucoseLog(null);
@@ -1182,7 +1183,7 @@ class AssessmentServiceImplTest {
     void createOfflineAssessmentWithPregnancySymptoms() {
         // given
         TestDataProvider.init();
-        patientTracker.setOperatingUnitId(1l);
+        patientTracker.setAccountId(1l);
         patientTracker.setPatientStatus(null);
         patientTracker.setConfirmDiagnosis(List.of(Constants.DIABETES));
         BpLog bpLog = TestDataProvider.getBpLog();
@@ -1199,7 +1200,7 @@ class AssessmentServiceImplTest {
         PatientAssessment patientAssessment = TestDataProvider.getPatientAssessment();
         PatientTreatmentPlan patientTreatmentPlan = TestDataProvider.getPatientTreatmentPlan();
         pregnancyAncDTO.setPregnancySymptoms(pregnancySymptomsDTOs);
-        assessmentDTO.setOperatingUnitId(1l);
+        assessmentDTO.setAccountId(1l);
         assessmentDTO.setUnitMeasurement(null);
         assessmentDTO.setBpLog(bpLog);
         assessmentDTO.setGlucoseLog(null);
@@ -1234,7 +1235,7 @@ class AssessmentServiceImplTest {
     void createOfflineAssessmentWithPhq4() {
         // given
         TestDataProvider.init();
-        patientTracker.setOperatingUnitId(1l);
+        patientTracker.setAccountId(1l);
         patientTracker.setPatientStatus(null);
         patientTracker.setConfirmDiagnosis(List.of(Constants.DIABETES));
         BpLog bpLog = TestDataProvider.getBpLog();
@@ -1249,7 +1250,7 @@ class AssessmentServiceImplTest {
         mentalHealth.setPhq4Score(22);
         PatientAssessment patientAssessment = TestDataProvider.getPatientAssessment();
         PatientTreatmentPlan patientTreatmentPlan = TestDataProvider.getPatientTreatmentPlan();
-        assessmentDTO.setOperatingUnitId(1l);
+        assessmentDTO.setAccountId(1l);
         assessmentDTO.setUnitMeasurement(null);
         assessmentDTO.setLastLoggedDate(new Date("11/07/2021"));
         assessmentDTO.setBpLog(bpLog);
@@ -1286,7 +1287,7 @@ class AssessmentServiceImplTest {
     void createOfflineAssessmentWithPhq9() {
         // given
         TestDataProvider.init();
-        patientTracker.setOperatingUnitId(1l);
+        patientTracker.setAccountId(1l);
         patientTracker.setPatientStatus(null);
         patientTracker.setConfirmDiagnosis(List.of(Constants.DIABETES));
         BpLog bpLog = TestDataProvider.getBpLog();
@@ -1301,7 +1302,7 @@ class AssessmentServiceImplTest {
         mentalHealth.setPhq9Score(22);
         PatientAssessment patientAssessment = TestDataProvider.getPatientAssessment();
         PatientTreatmentPlan patientTreatmentPlan = TestDataProvider.getPatientTreatmentPlan();
-        assessmentDTO.setOperatingUnitId(1l);
+        assessmentDTO.setAccountId(1l);
         assessmentDTO.setUnitMeasurement(null);
         assessmentDTO.setLastLoggedDate(new Date("11/07/2021"));
         assessmentDTO.setBpLog(bpLog);
@@ -1338,7 +1339,7 @@ class AssessmentServiceImplTest {
     void createOfflineAssessmentWithGad7() {
         // given
         TestDataProvider.init();
-        patientTracker.setOperatingUnitId(1l);
+        patientTracker.setAccountId(1l);
         patientTracker.setPatientStatus(null);
         patientTracker.setConfirmDiagnosis(List.of(Constants.DIABETES));
         BpLog bpLog = TestDataProvider.getBpLog();
@@ -1353,7 +1354,7 @@ class AssessmentServiceImplTest {
         mentalHealth.setGad7Score(22);
         PatientAssessment patientAssessment = TestDataProvider.getPatientAssessment();
         PatientTreatmentPlan patientTreatmentPlan = TestDataProvider.getPatientTreatmentPlan();
-        assessmentDTO.setOperatingUnitId(1l);
+        assessmentDTO.setAccountId(1l);
         assessmentDTO.setUnitMeasurement(null);
         assessmentDTO.setLastLoggedDate(new Date("11/07/2021"));
         assessmentDTO.setBpLog(bpLog);
@@ -1390,7 +1391,7 @@ class AssessmentServiceImplTest {
     void createOfflineAssessmentWithGlucoseLog() {
         // given
         TestDataProvider.init();
-        patientTracker.setOperatingUnitId(1l);
+        patientTracker.setAccountId(1l);
         patientTracker.setPatientStatus(null);
         patientTracker.setConfirmDiagnosis(List.of(Constants.DIABETES));
         BpLog bpLog = TestDataProvider.getBpLog();
@@ -1403,7 +1404,7 @@ class AssessmentServiceImplTest {
         oldGlucoseLog.setBgTakenOn(new Date("11/07/2021"));
         PatientAssessment patientAssessment = TestDataProvider.getPatientAssessment();
         PatientTreatmentPlan patientTreatmentPlan = TestDataProvider.getPatientTreatmentPlan();
-        assessmentDTO.setOperatingUnitId(1l);
+        assessmentDTO.setAccountId(1l);
         assessmentDTO.setUnitMeasurement(null);
         assessmentDTO.setBpLog(bpLog);
         assessmentDTO.setGlucoseLog(glucoseLog);

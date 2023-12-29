@@ -32,6 +32,7 @@ public interface PatientTrackerRepository extends JpaRepository<PatientTracker, 
     
     public static final String GET_MY_PATIENTS_LIST = FROM_PATIENT_TRACKER
         + "  WHERE (:nextMedicalReviewStartDate IS null OR pTracker.nextMedicalReviewDate >= CAST(:nextMedicalReviewStartDate AS timestamp))"
+        + " AND (:accountId IS null OR pTracker.accountId = :accountId)"
         + "  AND (:nextMedicalReviewEndDate IS null OR pTracker.nextMedicalReviewDate <= CAST(:nextMedicalReviewEndDate AS timestamp))"
         + "  AND (:lastAssessmentStartDate IS null OR pTracker.nextBpAssessmentDate >= CAST(:lastAssessmentStartDate AS timestamp))"
         + "  AND (:lastAssessmentEndDate IS null OR pTracker.nextBpAssessmentDate <= CAST(:lastAssessmentEndDate AS timestamp))"
@@ -52,6 +53,7 @@ public interface PatientTrackerRepository extends JpaRepository<PatientTracker, 
        
     public static final String SEARCH_PATIENTS = FROM_PATIENT_TRACKER
         + " WHERE (:tenantId IS null OR pTracker.tenantId = :tenantId) "
+        + " AND (:accountId IS null OR pTracker.accountId = :accountId)"
         + " AND (:operatingUnitId IS null OR pTracker.operatingUnitId = :operatingUnitId)"
         + " AND (:countryId IS null OR pTracker.countryId = :countryId)"
         + " AND (:nextMedicalReviewStartDate IS null OR pTracker.nextMedicalReviewDate >= CAST(:nextMedicalReviewStartDate timestamp))"
@@ -194,6 +196,7 @@ public interface PatientTrackerRepository extends JpaRepository<PatientTracker, 
      */
     @Query(value = GET_MY_PATIENTS_LIST)
     public Page<PatientTracker> getPatientsListWithPagination(
+        @Param(Constants.ACCOUNT_ID) Long accountId,
         @Param(Constants.NEXT_MEDICAL_REVIEW_START_DATE) String medicalReviewStartDate,
         @Param(Constants.NEXT_MEDICAL_REVIEW_END_DATE) String medicalReviewEndDate,
         @Param(Constants.LAST_ASSESSMENT_START_DATE) String assessmentStartDate,
@@ -243,6 +246,7 @@ public interface PatientTrackerRepository extends JpaRepository<PatientTracker, 
      */
     @Query(value = SEARCH_PATIENTS)
     public Page<PatientTracker> searchPatientsWithPagination(@Param(Constants.TENANT_PARAMETER_NAME) Long tenantId,
+        @Param(Constants.ACCOUNT_ID) Long accountId,
         @Param(Constants.OPERATING_UNIT_ID) Long operatingUnitId,
         @Param(Constants.COUNTRY_ID) Long countryId,
         @Param(Constants.NEXT_MEDICAL_REVIEW_START_DATE) String medicalReviewStartDate,

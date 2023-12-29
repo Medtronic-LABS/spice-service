@@ -278,7 +278,7 @@ class PatientTrackerServiceTest {
         when(modelMapper.getConfiguration()).thenReturn(new InheritingConfiguration());
         when(modelMapper.map(patientTrackerPage.stream().toList(), new TypeToken<List<MyPatientListDTO>>() {
         }.getType())).thenReturn(List.of(myPatientListDTO));
-        when(patientTrackerRepository.getPatientsListWithPagination(
+        when(patientTrackerRepository.getPatientsListWithPagination(patientRequestDTO.getAccountId(),
                 filterMap.get(Constants.MEDICAL_REVIEW_START_DATE), filterMap.get(Constants.MEDICAL_REVIEW_END_DATE),
                 filterMap.get(Constants.ASSESSMENT_START_DATE), filterMap.get(Constants.ASSESSMENT_END_DATE),
                 filterMap.get(Constants.MEDICATION_PRESCRIBED_START_DATE), filterMap.get(Constants.MEDICATION_PRESCRIBED_END_DATE),
@@ -317,7 +317,7 @@ class PatientTrackerServiceTest {
         filterMap.put(Constants.PATIENT_STATUS_NOT_ENROLLED, Constants.ENROLLED);
         filterMap.put(Constants.PATIENT_STATUS_NOT_SCREENED, Constants.SCREENED);
         // when
-        when(patientTrackerRepository.getPatientsListWithPagination(
+        when(patientTrackerRepository.getPatientsListWithPagination(patientRequestDTO.getAccountId(),
                 filterMap.get(Constants.MEDICAL_REVIEW_START_DATE), filterMap.get(Constants.MEDICAL_REVIEW_END_DATE),
                 filterMap.get(Constants.ASSESSMENT_START_DATE), filterMap.get(Constants.ASSESSMENT_END_DATE),
                 filterMap.get(Constants.MEDICATION_PRESCRIBED_START_DATE), filterMap.get(Constants.MEDICATION_PRESCRIBED_END_DATE),
@@ -366,7 +366,7 @@ class PatientTrackerServiceTest {
         patientRequestDTO.getPatientFilter().setCvdRiskLevel(Constants.CVD_RISK_LOW);
 
         // when
-        when(patientTrackerRepository.getPatientsListWithPagination(
+        when(patientTrackerRepository.getPatientsListWithPagination(patientRequestDTO.getAccountId(),
                 filterMap.get(Constants.MEDICAL_REVIEW_START_DATE), filterMap.get(Constants.MEDICAL_REVIEW_END_DATE),
                 filterMap.get(Constants.ASSESSMENT_START_DATE), filterMap.get(Constants.ASSESSMENT_END_DATE),
                 filterMap.get(Constants.MEDICATION_PRESCRIBED_START_DATE),
@@ -416,7 +416,7 @@ class PatientTrackerServiceTest {
         filterMap.put(Constants.ASSESSMENT_END_DATE, dateMap.get(Constants.TOMORROW_END_DATE));
 
         // when
-        when(patientTrackerRepository.getPatientsListWithPagination(
+        when(patientTrackerRepository.getPatientsListWithPagination(patientRequestDTO.getAccountId(),
                 filterMap.get(Constants.MEDICAL_REVIEW_START_DATE), filterMap.get(Constants.MEDICAL_REVIEW_END_DATE),
                 filterMap.get(Constants.ASSESSMENT_START_DATE), filterMap.get(Constants.ASSESSMENT_END_DATE),
                 filterMap.get(Constants.MEDICATION_PRESCRIBED_START_DATE),
@@ -466,7 +466,7 @@ class PatientTrackerServiceTest {
         filterMap.put(Constants.ASSESSMENT_END_DATE, dateMap.get(Constants.TODAY_END_DATE));
 
         // when
-        when(patientTrackerRepository.getPatientsListWithPagination(
+        when(patientTrackerRepository.getPatientsListWithPagination(patientRequestDTO.getAccountId(),
                 filterMap.get(Constants.MEDICAL_REVIEW_START_DATE), filterMap.get(Constants.MEDICAL_REVIEW_END_DATE),
                 filterMap.get(Constants.ASSESSMENT_START_DATE), filterMap.get(Constants.ASSESSMENT_END_DATE),
                 filterMap.get(Constants.MEDICATION_PRESCRIBED_START_DATE), filterMap.get(Constants.MEDICATION_PRESCRIBED_END_DATE),
@@ -508,7 +508,7 @@ class PatientTrackerServiceTest {
         patientRequestDTO.setPatientSort(patientSortDTO);
 
         // when
-        when(patientTrackerRepository.getPatientsListWithPagination(
+        when(patientTrackerRepository.getPatientsListWithPagination(patientRequestDTO.getAccountId(),
                 filterMap.get(Constants.MEDICAL_REVIEW_START_DATE), filterMap.get(Constants.MEDICAL_REVIEW_END_DATE),
                 filterMap.get(Constants.ASSESSMENT_START_DATE), filterMap.get(Constants.ASSESSMENT_END_DATE),
                 filterMap.get(Constants.MEDICATION_PRESCRIBED_START_DATE), filterMap.get(Constants.MEDICATION_PRESCRIBED_END_DATE),
@@ -567,7 +567,7 @@ class PatientTrackerServiceTest {
         when(modelMapper.getConfiguration()).thenReturn(new InheritingConfiguration());
         when(modelMapper.map(patientTrackerPage.stream().toList(), new TypeToken<List<MyPatientListDTO>>() {
         }.getType())).thenReturn(List.of(myPatientListDTO));
-        when(patientTrackerRepository.getPatientsListWithPagination(
+        when(patientTrackerRepository.getPatientsListWithPagination(patientRequestDTO.getAccountId(),
                         filterMap.get(Constants.MEDICAL_REVIEW_START_DATE), filterMap.get(Constants.MEDICAL_REVIEW_END_DATE),
                         filterMap.get(Constants.ASSESSMENT_START_DATE), filterMap.get(Constants.ASSESSMENT_END_DATE),
                         filterMap.get(Constants.MEDICATION_PRESCRIBED_START_DATE), filterMap.get(Constants.MEDICATION_PRESCRIBED_END_DATE),
@@ -613,7 +613,7 @@ class PatientTrackerServiceTest {
         patientRequestDTO.setPatientSort(patientSortDTO);
 
         // when
-        when(patientTrackerRepository.getPatientsListWithPagination(
+        when(patientTrackerRepository.getPatientsListWithPagination(patientRequestDTO.getAccountId(),
                 filterMap.get(Constants.MEDICAL_REVIEW_START_DATE), filterMap.get(Constants.MEDICAL_REVIEW_END_DATE),
                 filterMap.get(Constants.ASSESSMENT_START_DATE), filterMap.get(Constants.ASSESSMENT_END_DATE),
                 filterMap.get(Constants.MEDICATION_PRESCRIBED_START_DATE), filterMap.get(Constants.MEDICATION_PRESCRIBED_END_DATE),
@@ -674,7 +674,7 @@ class PatientTrackerServiceTest {
         filterMap.put("patientStatusNotScreened", "SCREENED");
         Page<PatientTracker> patientTrackerPage = new PageImpl<>(List.of(patientTracker));
 
-        when(patientTrackerRepository.searchPatientsWithPagination(1l, patientRequestDTO.getOperatingUnitId(), null,
+        when(patientTrackerRepository.searchPatientsWithPagination(1l, patientRequestDTO.getAccountId(), patientRequestDTO.getOperatingUnitId(), null,
                         filterMap.get(Constants.MEDICAL_REVIEW_START_DATE), filterMap.get(Constants.MEDICAL_REVIEW_END_DATE),
                         filterMap.get(Constants.ASSESSMENT_START_DATE), filterMap.get(Constants.ASSESSMENT_END_DATE),
                         filterMap.get(Constants.MEDICATION_PRESCRIBED_START_DATE), filterMap.get(Constants.MEDICATION_PRESCRIBED_END_DATE),
@@ -719,7 +719,7 @@ class PatientTrackerServiceTest {
         }.getType())).thenReturn(null);
         Map<String, String> filterMap = new HashMap<String, String>();
         Page<PatientTracker> patientTrackerPage = new PageImpl<>(List.of(patientTracker));
-        when(patientTrackerRepository.searchPatientsWithPagination(4l, patientRequestDTO.getOperatingUnitId(), null,
+        when(patientTrackerRepository.searchPatientsWithPagination(4l, patientRequestDTO.getAccountId(), patientRequestDTO.getOperatingUnitId(), null,
                 filterMap.get(Constants.MEDICAL_REVIEW_START_DATE), filterMap.get(Constants.MEDICAL_REVIEW_END_DATE),
                 filterMap.get(Constants.ASSESSMENT_START_DATE), filterMap.get(Constants.ASSESSMENT_END_DATE),
                 filterMap.get(Constants.MEDICATION_PRESCRIBED_START_DATE), filterMap.get(Constants.MEDICATION_PRESCRIBED_END_DATE),
