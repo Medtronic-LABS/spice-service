@@ -220,7 +220,7 @@ public class AssessmentServiceImpl implements AssessmentService {
                 riskMessage);
 
         setPatientTracker(assessmentDto, patientTracker);
-        if(enableFhir && patientTracker.getCountryId() == 4) {
+        if(enableFhir && patientTracker.getCountryId() != FhirConstants.SIERRA_LEONE_COUNTRY_ID) {
             Logger.logInfo(FhirConstants.FHIR_QUEUE_ENTERING_MESSAGE);
             String jsonString = setAndSendFhirAssessmentRequest(fhirAssessmentRequestDto, glucoseLog, bpLog, assessmentLog, patientTracker);
             Logger.logInfo(StringUtil.concatString(FhirConstants.FHIR_ASSESSMENT_DATA, jsonString));

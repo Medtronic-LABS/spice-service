@@ -121,7 +121,6 @@ import com.mdtlabs.coreplatform.spiceservice.glucoselog.service.GlucoseLogServic
 import com.mdtlabs.coreplatform.spiceservice.medicalreview.repository.MedicalReviewRepository;
 import com.mdtlabs.coreplatform.spiceservice.mentalhealth.repository.MentalHealthRepository;
 import com.mdtlabs.coreplatform.spiceservice.mentalhealth.service.MentalHealthService;
-import com.mdtlabs.coreplatform.spiceservice.metadata.repository.CountryClassificationRepository;
 import com.mdtlabs.coreplatform.spiceservice.metadata.service.CultureService;
 import com.mdtlabs.coreplatform.spiceservice.metadata.service.DiagnosisService;
 import com.mdtlabs.coreplatform.spiceservice.metadata.service.LifestyleService;
@@ -343,7 +342,7 @@ public class PatientServiceImpl extends GenericServiceImpl<Patient> implements P
         if (sendEnrollmentNotification) {
             sendEnrollmentNotification(enrolledPatient);
         }
-        if(enableFhir && enrolledPatient.getCountryId() == 4 ) {
+        if(enableFhir && enrolledPatient.getCountryId() != FhirConstants.SIERRA_LEONE_COUNTRY_ID) {
             Logger.logInfo(FhirConstants.FHIR_QUEUE_ENTERING_MESSAGE);
             String jsonString=setAndSendFhirEnrollmentRequest(fhirEnrollmentRequestDto, enrolledPatient, patientTracker);
             Logger.logInfo(StringUtil.concatString(FhirConstants.FHIR_ENROLLMENT_DATA,jsonString) );
