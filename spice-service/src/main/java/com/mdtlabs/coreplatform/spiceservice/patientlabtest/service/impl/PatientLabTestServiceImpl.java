@@ -555,7 +555,6 @@ public class PatientLabTestServiceImpl implements PatientLabTestService {
                 patientTracker.setNextMedicalReviewDate(nextMedicalReviewDate);
             }
         }
-        patientTracker.setTenantId(tenantId);
         patientTrackerService.addOrUpdatePatientTracker(patientTracker);
     }
 

@@ -405,7 +405,6 @@ public class PatientTrackerServiceImpl implements PatientTrackerService {
      */
     public void updatePatientTrackerLabtestReferral(long patientTrackId, Long tenantId, boolean isLabTestReferred) {
         PatientTracker patientTracker = findPatientTrackerById(patientTrackId);
-        patientTracker.setTenantId(tenantId);
         patientTracker.setLabtestReferred(isLabTestReferred);
         patientTracker.setNationalId(patientTracker.getNationalId().toUpperCase());
         patientTrackerRepository.save(patientTracker);

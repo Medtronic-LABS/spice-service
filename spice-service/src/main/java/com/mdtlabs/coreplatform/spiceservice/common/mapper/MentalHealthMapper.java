@@ -26,7 +26,6 @@ public class MentalHealthMapper {
      * @return PatientTracker
      */
     public PatientTracker setPatientTracker(PatientTracker patientTracker, MentalHealth mentalHealth) {
-        patientTracker.setTenantId(mentalHealth.getTenantId());
         if (!Objects.isNull(mentalHealth.getPhq4MentalHealth()) && !mentalHealth.getPhq4MentalHealth().isEmpty()) {
             patientTracker.setPhq4FirstScore(mentalHealth.getPhq4FirstScore());
             patientTracker.setPhq4SecondScore(mentalHealth.getPhq4SecondScore());

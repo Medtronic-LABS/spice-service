@@ -905,7 +905,6 @@ public class PatientServiceImpl extends GenericServiceImpl<Patient> implements P
      */
     private void updatePatientTrackForPregnancyDetails(PatientTracker patientTracker, PregnancyDetailsDTO requestData, PatientPregnancyDetails pregnancyDetails) {
         patientTracker.setIsPregnant(Constants.BOOLEAN_TRUE);
-        patientTracker.setTenantId(requestData.getTenantId());
         if (!Objects.isNull(requestData.getActualDeliveryDate())) {
         	if(Objects.nonNull(patientTracker.getPatientId())){
             	Patient patient = patientRepository.findByIdAndIsDeleted(patientTracker.getPatientId(), Boolean.FALSE);
