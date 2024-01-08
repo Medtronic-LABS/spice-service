@@ -579,6 +579,8 @@ public class ScreeningLogServiceImpl implements ScreeningLogService {
                 screeningResponse.setHeight(latestBpLog.getHeight());
                 screeningResponse.setWeight(latestBpLog.getWeight());
             }
+        } else {
+            screeningResponse.setBpLogDetails(null);
         }
         if (!Objects.isNull(latestGlucoseLog)) {
             if (UnitConstants.IMPERIAL.equals(organizationUnit)) {
@@ -590,6 +592,8 @@ public class ScreeningLogServiceImpl implements ScreeningLogService {
             screeningResponse.setGlucoseLog(modelMapper.map(latestGlucoseLog, new TypeToken<GlucoseLogDTO>() {
             }.getType()));
             screeningResponse.getGlucoseLog().setGlucoseLogId(latestGlucoseLog.getId());
+        } else {
+            screeningResponse.setGlucoseLog(null);
         }
     }
 
