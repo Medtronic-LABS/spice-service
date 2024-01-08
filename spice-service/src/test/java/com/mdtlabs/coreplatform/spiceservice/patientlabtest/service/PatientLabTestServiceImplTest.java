@@ -152,8 +152,7 @@ public class PatientLabTestServiceImplTest {
         GetRequestDTO requestDTO = TestDataProvider.getGetRequestDTO();
 
         // when
-        when(patientLabTestRepository.findByIdAndTenantId(requestDTO.getId(),
-                requestDTO.getTenantId())).thenReturn(null);
+        when(patientLabTestRepository.findByIdAndIsDeleted(requestDTO.getId(), Boolean.TRUE)).thenReturn(null);
         Assertions.assertThrows(DataNotFoundException.class,
                 () -> patientLabTestService.reviewPatientLabTest(requestDTO));
     }
@@ -166,8 +165,7 @@ public class PatientLabTestServiceImplTest {
         PatientLabTest patientLabTest = TestDataProvider.getPatientLabTest();
 
         // when
-        when(patientLabTestRepository.findByIdAndTenantId(requestDTO.getId(),
-                requestDTO.getTenantId())).thenReturn(patientLabTest);
+        when(patientLabTestRepository.findByIdAndIsDeleted(requestDTO.getId(), Boolean.TRUE)).thenReturn(patientLabTest);
         when(patientLabTestRepository.save(patientLabTest)).thenReturn(patientLabTest);
 
         patientLabTestService.reviewPatientLabTest(requestDTO);
@@ -183,8 +181,7 @@ public class PatientLabTestServiceImplTest {
         PatientLabTest patientLabTest = TestDataProvider.getPatientLabTest();
 
         // when
-        when(patientLabTestRepository.findByIdAndTenantId(requestDTO.getId(),
-                requestDTO.getTenantId())).thenReturn(patientLabTest);
+        when(patientLabTestRepository.findByIdAndIsDeleted(requestDTO.getId(), Boolean.TRUE)).thenReturn(patientLabTest);
         when(patientLabTestRepository.save(patientLabTest)).thenReturn(patientLabTest);
 
         patientLabTestService.reviewPatientLabTest(requestDTO);
@@ -382,8 +379,7 @@ public class PatientLabTestServiceImplTest {
                 .getLabTestByName(Constants.AUTH_TOKEN_SUBJECT, 1l, requestEntity))
                 .thenReturn(labTestResponse);
         when(patientTrackerService.getPatientTrackerById(1l)).thenReturn(patientTracker);
-        when(patientLabTestRepository.getPatientLabTestsWithoutResults(1l,
-                1l)).thenReturn(List.of(labTest2));
+        when(patientLabTestRepository.getPatientLabTestsWithoutResults(1l)).thenReturn(List.of(labTest2));
         when(patientTreatmentPlanService
                 .getPatientTreatmentPlan(1l)).thenReturn(null);
 
@@ -767,8 +763,8 @@ public class PatientLabTestServiceImplTest {
         // when
         when(patientLabTestRepository.findByIdAndIsDeleted(patientLabTestId,
                 Constants.BOOLEAN_FALSE)).thenReturn(patientLabTest);
-        when(patientLabTestResultRepository.findAllByPatientLabTestIdAndIsDeletedAndTenantId(patientLabTestId,
-                Constants.BOOLEAN_FALSE, tenantId)).thenReturn(patientLabTestResults);
+        when(patientLabTestResultRepository.findAllByPatientLabTestIdAndIsDeleted(patientLabTestId,
+                Constants.BOOLEAN_FALSE)).thenReturn(patientLabTestResults);
         // then
         actualResponse = patientLabTestService.getPatientLabTestResults(requestDTO);
         Assertions.assertFalse(patientLabTestResults.isEmpty());

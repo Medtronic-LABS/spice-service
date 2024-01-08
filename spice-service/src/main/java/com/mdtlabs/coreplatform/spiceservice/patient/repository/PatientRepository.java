@@ -26,15 +26,4 @@ public interface PatientRepository extends GenericRepository<Patient> {
      * @return Patient Entity
      */
     public Patient findByIdAndIsDeleted(Long id, boolean isDeleted);
-
-    /**
-     * Gets a patient bassed in Id, tenantId and IsDeleted values.
-     *
-     * @param id        - patient Id
-     * @param isDeleted - isDeleted value
-     * @param tenantId  - tenantId
-     * @return Patient Entity
-     */
-    public Patient findByIdAndIsDeletedAndTenantId(Long id, boolean isDeleted, Long tenantId);
-
 }

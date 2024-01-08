@@ -31,7 +31,7 @@ public interface PatientNutritionLifestyleRepository extends JpaRepository<Patie
 
     public static final String GET_PATIENT_NUTRITION_LIFESTYLES = "select lifestyle from PatientNutritionLifestyle as lifestyle where lifestyle.patientTrackId=:patientTrackId AND "
             +
-            "(:isNutritionHistoryRequired is null or lifestyle.assessedBy is not null) AND (:isNutritionist is null or lifestyle.assessedBy is null) AND (:isViewed is null or lifestyle.isViewed=:isViewed) AND lifestyle.tenantId=:tenantId AND lifestyle.isDeleted=false order by lifestyle.updatedBy desc";
+            "(:isNutritionHistoryRequired is null or lifestyle.assessedBy is not null) AND (:isNutritionist is null or lifestyle.assessedBy is null) AND (:isViewed is null or lifestyle.isViewed=:isViewed) AND lifestyle.isDeleted=false order by lifestyle.updatedBy desc";
     
     /**
      * <p>
@@ -69,11 +69,10 @@ public interface PatientNutritionLifestyleRepository extends JpaRepository<Patie
 
     /**
      * <p>
-     * Gets Patient Nutrition Lifestyles by patientTrackId and tenantId
+     * Gets Patient Nutrition Lifestyles by patientTrackId
      * </p>
      * 
      * @param patientTrackId
-     * @param tenantId
      * @param isNutritionHistoryRequired
      * @param isNutritionist
      * @param isViewed
@@ -81,8 +80,8 @@ public interface PatientNutritionLifestyleRepository extends JpaRepository<Patie
      */
     @Query(value = GET_PATIENT_NUTRITION_LIFESTYLES)
     public List<PatientNutritionLifestyle> getPatientNutritionLifestyles(@Param("patientTrackId") Long patientTrackId,
-            @Param("tenantId") Long tenantId, @Param("isNutritionHistoryRequired") Boolean isNutritionHistoryRequired,
-            @Param("isNutritionist") Boolean isNutritionist, @Param("isViewed") Boolean isViewed);
+                                                                         @Param("isNutritionHistoryRequired") Boolean isNutritionHistoryRequired,
+                                                                         @Param("isNutritionist") Boolean isNutritionist, @Param("isViewed") Boolean isViewed);
     
 
     /**

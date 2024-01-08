@@ -147,10 +147,10 @@ class PatientTreatmentPlanServiceImplTest {
 		String cvdRiskLevel = Constants.CVD_RISK_LOW;
 		treatmentPlan = TestDataProvider.getPatientTreatmentPlan();
 		//when
-		when(treatmentPlanRepository.findByPatientTrackIdAndTenantId(id, tenantId)).thenReturn(treatmentPlan);
+		when(treatmentPlanRepository.findByPatientTrackIdAndIsDeleted(id, false)).thenReturn(treatmentPlan);
 		//then
 		response = treatmentPlanService.getPatientTreatmentPlanDetails(id, cvdRiskLevel, tenantId);
-		PatientTreatmentPlan planResult = treatmentPlanRepository.findByPatientTrackIdAndTenantId(id, tenantId);
+		PatientTreatmentPlan planResult = treatmentPlanRepository.findByPatientTrackIdAndIsDeleted(id, false);
 		Assertions.assertEquals(response, planResult);
 		Assertions.assertEquals(response.getPatientTrackId(), planResult.getPatientTrackId());
 		Assertions.assertEquals(response.getTenantId(), planResult.getTenantId());
@@ -164,7 +164,7 @@ class PatientTreatmentPlanServiceImplTest {
 		Long tenantId = 0l;
 		String cvdRiskLevel = Constants.CVD_RISK_LOW;
 		//when
-		when(treatmentPlanRepository.findByPatientTrackIdAndTenantId(id, tenantId)).thenReturn(treatmentPlan);
+		when(treatmentPlanRepository.findByPatientTrackIdAndIsDeleted(id, false)).thenReturn(treatmentPlan);
 		response = treatmentPlanService.getPatientTreatmentPlanDetails(id, cvdRiskLevel, tenantId);
 		Assertions.assertNull(response);
 		Assertions.assertNull(treatmentPlan);
@@ -187,7 +187,7 @@ class PatientTreatmentPlanServiceImplTest {
 		TestDataProvider.init();
 		Constants.CULTURE_VALUES_MAP = Map.of(cultureId, Map.of("code", Map.of(cultureId, "English-India")));
 		//when
-		when(treatmentPlanRepository.findByPatientTrackIdAndTenantId(id, tenantId)).thenReturn(treatmentPlan);
+		when(treatmentPlanRepository.findByPatientTrackIdAndIsDeleted(id, false)).thenReturn(treatmentPlan);
 		treatmentPlan = treatmentPlanService.getPatientTreatmentPlanDetails(id, cvdRiskLevel, tenantId);
 		Assertions.assertNull(treatmentPlan);
 		treatmentPlan = new PatientTreatmentPlan();
@@ -485,7 +485,7 @@ class PatientTreatmentPlanServiceImplTest {
 		updatedTreatmentPlan.setBgCheckFrequency(Constants.BG_PROVISIONAL_FREQUENCY_NAME);
 		updatedTreatmentPlan.setIsProvisional(Constants.BOOLEAN_TRUE);
 		//when
-		when(treatmentPlanRepository.findByPatientTrackIdAndTenantId(id, tenantId)).thenReturn(treatmentPlan);
+		when(treatmentPlanRepository.findByPatientTrackIdAndIsDeleted(id, false)).thenReturn(treatmentPlan);
 		when(frequencyService.getFrequencyListByRiskLevel(cvdRiskLevel)).thenReturn(frequencies);
 		TestDataProvider.getStaticMock();
 		when(frequencyService.getFrequencyByType(Constants.FREQUENCY_BG_CHECK)).thenReturn(frequency);
@@ -581,7 +581,7 @@ class PatientTreatmentPlanServiceImplTest {
 		updatedTreatmentPlan.setBgCheckFrequency(Constants.BG_PROVISIONAL_FREQUENCY_NAME);
 		updatedTreatmentPlan.setIsProvisional(Constants.BOOLEAN_TRUE);
 		//when
-		when(treatmentPlanRepository.findByPatientTrackIdAndTenantId(1l, tenantId)).thenReturn(treatmentPlan);
+		when(treatmentPlanRepository.findByPatientTrackIdAndIsDeleted(1l, false)).thenReturn(treatmentPlan);
 		when(frequencyService.getFrequencyListByRiskLevel(cvdRiskLevel)).thenReturn(frequencies);
 		TestDataProvider.getStaticMock();
 		when(frequencyService.getFrequencyByType(Constants.FREQUENCY_BG_CHECK)).thenReturn(frequency);
@@ -629,7 +629,7 @@ class PatientTreatmentPlanServiceImplTest {
 		TestDataProvider.getStaticMock();
 		dateUtil.when(() -> DateUtil.getWeeks(pregnancyDetails.getLastMenstrualPeriodDate())).thenReturn(16);
 		when(treatmentPlanRepository.findByPatientTrackId(anyLong())).thenReturn(patientTreatmentPlans);
-		when(treatmentPlanRepository.findByPatientTrackIdAndTenantId(1l, tenantId)).thenReturn(treatmentPlan);
+		when(treatmentPlanRepository.findByPatientTrackIdAndIsDeleted(1l, false)).thenReturn(treatmentPlan);
 		when(frequencyService.getFrequencyListByRiskLevel(cvdRiskLevel)).thenReturn(frequencies);
 		when(frequencyService.getFrequencyByType(Constants.FREQUENCY_BG_CHECK)).thenReturn(frequency);
 		when(frequencyTypeService.getFrequencyTypesByCultureId(1)).thenReturn(List.of(frequencyType));
@@ -676,7 +676,7 @@ class PatientTreatmentPlanServiceImplTest {
 		updatedTreatmentPlan.setChoCheckFrequency(Constants.EVERY_ONE_MONTH);
 		updatedTreatmentPlan.setIsProvisional(Constants.BOOLEAN_TRUE);
 		//when
-		when(treatmentPlanRepository.findByPatientTrackIdAndTenantId(1l, tenantId)).thenReturn(treatmentPlan);
+		when(treatmentPlanRepository.findByPatientTrackIdAndIsDeleted(1l, false)).thenReturn(treatmentPlan);
 		when(frequencyService.getFrequencyListByRiskLevel(cvdRiskLevel)).thenReturn(frequencies);
 		TestDataProvider.getStaticMock();
 		dateUtil.when(() -> DateUtil.getWeeks(pregnancyDetails.getLastMenstrualPeriodDate())).thenReturn(21);
@@ -726,7 +726,7 @@ class PatientTreatmentPlanServiceImplTest {
 
 		//when
 		when(treatmentPlanRepository.findByPatientTrackId(anyLong())).thenReturn(patientTreatmentPlans);
-		when(treatmentPlanRepository.findByPatientTrackIdAndTenantId(1l, tenantId)).thenReturn(treatmentPlan);
+		when(treatmentPlanRepository.findByPatientTrackIdAndIsDeleted(1l, false)).thenReturn(treatmentPlan);
 		when(frequencyService.getFrequencyListByRiskLevel(cvdRiskLevel)).thenReturn(frequencies);
 		TestDataProvider.getStaticMock();
 		dateUtil.when(() -> DateUtil.getWeeks(pregnancyDetails.getLastMenstrualPeriodDate())).thenReturn(16);
@@ -769,7 +769,7 @@ class PatientTreatmentPlanServiceImplTest {
 		updatedTreatmentPlan.setBgCheckFrequency(Constants.BG_PROVISIONAL_FREQUENCY_NAME);
 		updatedTreatmentPlan.setIsProvisional(Constants.BOOLEAN_TRUE);
 		//when
-		when(treatmentPlanRepository.findByPatientTrackIdAndTenantId(1l, tenantId)).thenReturn(treatmentPlan);
+		when(treatmentPlanRepository.findByPatientTrackIdAndIsDeleted(1l, false)).thenReturn(treatmentPlan);
 		when(frequencyService.getFrequencyListByRiskLevel(cvdRiskLevel)).thenReturn(frequencies);
 		TestDataProvider.getStaticMock();
 		dateUtil.when(() -> DateUtil.getWeeks(pregnancyDetails.getLastMenstrualPeriodDate())).thenReturn(51);

@@ -313,8 +313,8 @@ public class PatientLabTestServiceImpl implements PatientLabTestService {
         if (Objects.isNull(requestData.getPatientTrackId())) {
             throw new DataNotAcceptableException(1256);
         }
-        PatientLabTest patientLabTest = patientLabTestRepository.findByIdAndTenantId(requestData.getId(),
-                requestData.getTenantId());
+        PatientLabTest patientLabTest = patientLabTestRepository.findByIdAndIsDeleted(requestData.getId(),
+                Boolean.FALSE);
         if (Objects.isNull(patientLabTest)) {
             throw new DataNotFoundException(1303);
         }
@@ -511,8 +511,8 @@ public class PatientLabTestServiceImpl implements PatientLabTestService {
         PatientLabTestResultResponseDTO response = new PatientLabTestResultResponseDTO();
         if (!Objects.isNull(patientLabTest)) {
             List<PatientLabTestResult> results = patientLabTestResultRepository
-                    .findAllByPatientLabTestIdAndIsDeletedAndTenantId(requestData.getPatientLabTestId(),
-                            Constants.BOOLEAN_FALSE, requestData.getTenantId());
+                    .findAllByPatientLabTestIdAndIsDeleted(requestData.getPatientLabTestId(),
+                            Constants.BOOLEAN_FALSE);
             if (!results.isEmpty()) {
                 response.setPatientLabTestResults(results);
                 response.setResultDate(patientLabTest.getResultDate());
@@ -536,8 +536,7 @@ public class PatientLabTestServiceImpl implements PatientLabTestService {
             boolean isLastReview) {
         PatientTracker patientTracker = patientTrackerService.getPatientTrackerById(patientTrackId);
         if (!isLabTestReferred) {
-            List<PatientLabTest> labTests = patientLabTestRepository.getPatientLabTestsWithoutResults(patientTrackId,
-                    tenantId);
+            List<PatientLabTest> labTests = patientLabTestRepository.getPatientLabTestsWithoutResults(patientTrackId);
             if (labTests.isEmpty()) {
                 patientTracker.setLabtestReferred(Constants.BOOLEAN_FALSE);
             }

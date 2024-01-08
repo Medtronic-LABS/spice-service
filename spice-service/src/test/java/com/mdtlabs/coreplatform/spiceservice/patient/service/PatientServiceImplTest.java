@@ -381,8 +381,8 @@ class PatientServiceImplTest {
         Long tenantId = null;
 
         //when
-        when(patientRepository.findByIdAndIsDeletedAndTenantId(requestDTO.getId(),
-                Constants.BOOLEAN_FALSE, tenantId)).thenReturn(patient);
+        when(patientRepository.findByIdAndIsDeleted(requestDTO.getId(),
+                Constants.BOOLEAN_FALSE)).thenReturn(patient);
 
         //then
         Assertions.assertThrows(DataNotFoundException.class,
@@ -402,10 +402,10 @@ class PatientServiceImplTest {
 
         //when
         userSelectedTenantContextHolder.when(UserSelectedTenantContextHolder::get).thenReturn(tenantId);
-        when(patientRepository.findByIdAndIsDeletedAndTenantId(requestDTO.getId(),
-                Constants.BOOLEAN_FALSE, tenantId)).thenReturn(patient);
+        when(patientRepository.findByIdAndIsDeleted(requestDTO.getId(),
+                Constants.BOOLEAN_FALSE)).thenReturn(patient);
         when(patientTrackerService.getPatientTrackerByIdAndStatus(requestDTO.getPatientTrackId(),
-                tenantId, Constants.ENROLLED)).thenReturn(patientTracker);
+                Constants.ENROLLED)).thenReturn(patientTracker);
 
         //then
         Assertions.assertThrows(DataNotFoundException.class,
@@ -453,10 +453,10 @@ class PatientServiceImplTest {
 
         //when
         userSelectedTenantContextHolder.when(UserSelectedTenantContextHolder::get).thenReturn(tenantId);
-        when(patientRepository.findByIdAndIsDeletedAndTenantId(requestDTO.getId(),
-                Constants.BOOLEAN_FALSE, tenantId)).thenReturn(exisitingPatient);
+        when(patientRepository.findByIdAndIsDeleted(requestDTO.getId(),
+                Constants.BOOLEAN_FALSE)).thenReturn(exisitingPatient);
         when(patientTrackerService.getPatientTrackerByIdAndStatus(requestDTO.getPatientTrackId(),
-                tenantId, Constants.ENROLLED)).thenReturn(patientTracker);
+                Constants.ENROLLED)).thenReturn(patientTracker);
         when(patientTrackerService.addOrUpdatePatientTracker(patientTracker)).thenReturn(patientTracker);
 
         when(bpLogRepository.findBypatientTrackId(requestDTO.getPatientTrackId())).thenReturn(bpLogsList);
@@ -1252,8 +1252,7 @@ class PatientServiceImplTest {
         when(patientTrackerService.getPatientTrackerById(requestDTO.getId())).thenReturn(patientTracker);
         when(mapper.map(patientTracker, PatientTrackerDTO.class)).thenReturn(patientTrackerDTO);
         userContextHolder.when(() -> UserContextHolder.getUserDto()).thenReturn(userDTO);
-        when(prescriptionRepository.findFirstByPatientTrackIdAndTenantIdOrderByUpdatedByDesc(1l,
-                4l)).thenReturn(prescription);
+        when(prescriptionRepository.findFirstByPatientTrackIdOrderByUpdatedByDesc(1l)).thenReturn(prescription);
         conversionUtil.when(() -> ConversionUtil.calculatePatientAge(32,
                 patientTracker.getCreatedAt())).thenReturn(patientTrackerDTO.getAge());
         commonUtil.when(() -> CommonUtil.getAuthToken()).thenReturn(Constants.AUTH_TOKEN_SUBJECT);
@@ -1342,8 +1341,8 @@ class PatientServiceImplTest {
 
         //when
         TestDataProvider.getStaticMock();
-        when(patientRepository.findByIdAndIsDeletedAndTenantId(1l,
-                Constants.BOOLEAN_FALSE, 4l)).thenReturn(patient);
+        when(patientRepository.findByIdAndIsDeleted(1l,
+                Constants.BOOLEAN_FALSE)).thenReturn(patient);
 
         //then
         Assertions.assertThrows(DataNotFoundException.class,
@@ -1363,10 +1362,10 @@ class PatientServiceImplTest {
 
         //when
         TestDataProvider.getStaticMock();
-        when(patientRepository.findByIdAndIsDeletedAndTenantId(1l,
-                Constants.BOOLEAN_FALSE, 1l)).thenReturn(patient);
+        when(patientRepository.findByIdAndIsDeleted(1l,
+                Constants.BOOLEAN_FALSE)).thenReturn(patient);
         when(patientTrackerService.getPatientTrackerByIdAndStatus(patientDetailDTO.getPatientTrackId(),
-                1l, Constants.ENROLLED)).thenReturn(patientTracker);
+                Constants.ENROLLED)).thenReturn(patientTracker);
 
         //then
         Assertions.assertThrows(DataNotFoundException.class,
@@ -1393,10 +1392,9 @@ class PatientServiceImplTest {
 
         //when
         TestDataProvider.getStaticMock();
-        when(patientRepository.findByIdAndIsDeletedAndTenantId(1l,
-                Constants.BOOLEAN_FALSE, 1l)).thenReturn(patient);
-        when(patientTrackerService.getPatientTrackerByIdAndStatus(patientDetailDTO.getPatientTrackId(),
-                1l, Constants.ENROLLED)).thenReturn(patientTracker);
+        when(patientRepository.findByIdAndIsDeleted(1l,
+                Constants.BOOLEAN_FALSE)).thenReturn(patient);
+        when(patientTrackerService.getPatientTrackerByIdAndStatus(patientDetailDTO.getPatientTrackId(), Constants.ENROLLED)).thenReturn(patientTracker);
         when(patientTrackerService.addOrUpdatePatientTracker(patientTracker)).thenReturn(patientTracker);
         when(mapper.getConfiguration()).thenReturn(new InheritingConfiguration());
         doNothing().when(mapper).map(patient, existingPatient);
@@ -1419,10 +1417,9 @@ class PatientServiceImplTest {
 
         //when
         TestDataProvider.getStaticMock();
-        when(patientRepository.findByIdAndIsDeletedAndTenantId(1l,
-                Constants.BOOLEAN_FALSE, 1l)).thenReturn(patient);
-        when(patientTrackerService.getPatientTrackerByIdAndStatus(patientDetailDTO.getPatientTrackId(),
-                1l, Constants.ENROLLED)).thenReturn(patientTracker);
+        when(patientRepository.findByIdAndIsDeleted(1l,
+                Constants.BOOLEAN_FALSE)).thenReturn(patient);
+        when(patientTrackerService.getPatientTrackerByIdAndStatus(patientDetailDTO.getPatientTrackId(), Constants.ENROLLED)).thenReturn(patientTracker);
         when(patientTrackerService.addOrUpdatePatientTracker(patientTracker)).thenReturn(patientTracker);
         when(mapper.getConfiguration()).thenReturn(new InheritingConfiguration());
         doNothing().when(mapper).map(patient, existingPatient);
@@ -1503,10 +1500,9 @@ class PatientServiceImplTest {
 
         //when
         TestDataProvider.getStaticMock();
-        when(patientRepository.findByIdAndIsDeletedAndTenantId(patient.getId(),
-                Constants.BOOLEAN_FALSE, 1l)).thenReturn(patient);
-        when(patientTrackerService.getPatientTrackerByIdAndStatus(requestDTO.getPatientTrackId(),
-                1l, Constants.ENROLLED)).thenReturn(patientTracker);
+        when(patientRepository.findByIdAndIsDeleted(patient.getId(),
+                Constants.BOOLEAN_FALSE)).thenReturn(patient);
+        when(patientTrackerService.getPatientTrackerByIdAndStatus(requestDTO.getPatientTrackId(), Constants.ENROLLED)).thenReturn(patientTracker);
         when(patientTrackerService.addOrUpdatePatientTracker(patientTracker)).thenReturn(patientTracker);
 
         when(bpLogRepository.findBypatientTrackId(requestDTO.getPatientTrackId())).thenReturn(null);

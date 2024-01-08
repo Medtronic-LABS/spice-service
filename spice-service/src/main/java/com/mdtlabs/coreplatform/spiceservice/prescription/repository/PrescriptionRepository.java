@@ -128,11 +128,10 @@ public interface PrescriptionRepository extends JpaRepository<Prescription, Long
 	 * </p>
 	 *
 	 * @param patientTrackId - patient track id
-	 * @param tenantId - tenant id
 	 * @return Prescription - entity
 	 */
-	public Prescription findFirstByPatientTrackIdAndTenantIdOrderByUpdatedByDesc(
-		long patientTrackId, Long tenantId);
+	public Prescription findFirstByPatientTrackIdOrderByUpdatedByDesc(
+		long patientTrackId);
 	
     /**
 	 * <p>

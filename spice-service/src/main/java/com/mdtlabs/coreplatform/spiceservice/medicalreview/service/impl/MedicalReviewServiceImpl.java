@@ -806,7 +806,7 @@ public class MedicalReviewServiceImpl implements MedicalReviewService {
         }
         if (Constants.LIFESTYLE_REVIEW_STATUS.equals(request.getMenuName())) {
             List<PatientNutritionLifestyle> patientNutritionLifestyleList = patientNutritionLifestyleRepository
-                    .getPatientNutritionLifestyles(request.getPatientTrackId(), request.getTenantId(),
+                    .getPatientNutritionLifestyles(request.getPatientTrackId(),
                             Constants.BOOLEAN_TRUE, null, Constants.BOOLEAN_FALSE);
             List<PatientNutritionLifestyle> lifestyleToUpdate = new ArrayList<>();
             for (PatientNutritionLifestyle patientNutritionLifestyle : patientNutritionLifestyleList) {
@@ -818,10 +818,8 @@ public class MedicalReviewServiceImpl implements MedicalReviewService {
             }
             patientNutritionLifestyleRepository.saveAll(lifestyleToUpdate);
         } else if (Constants.PSYCHOLOGICAL_REVIEW_STATUS.equals(request.getMenuName())) {
-            List<PatientPsychology> patientPsychologyList = patientPsychologyRepository.getPatientPsychologyList(
-                    request.getPatientTrackId(), request.getTenantId(),
-                    Constants.BOOLEAN_TRUE, null, Constants.BOOLEAN_FALSE
-            );
+            List<PatientPsychology> patientPsychologyList = patientPsychologyRepository
+                    .getPatientPsychologyList(request.getPatientTrackId(), Constants.BOOLEAN_TRUE, null, Constants.BOOLEAN_FALSE);
             List<PatientPsychology> psychologyToUpdate = new ArrayList<>();
             for (PatientPsychology patientPsychology : patientPsychologyList) {
                 if (!Objects.isNull(patientPsychology.getAssessedDate())) {

@@ -79,7 +79,7 @@ public class PatientTreatmentPlanServiceImpl implements PatientTreatmentPlanServ
      */
     public PatientTreatmentPlan getPatientTreatmentPlanDetails(Long id, String cvdRiskLevel, Long tenantId) {
         Logger.logDebug("In PatientTreatmentPlanServiceImpl, gets patient treatment plan with tenant id");
-        return patientTreatmentPlanRepository.findByPatientTrackIdAndTenantId(id, tenantId);
+        return patientTreatmentPlanRepository.findByPatientTrackIdAndIsDeleted(id, Boolean.FALSE);
     }
 
     /**

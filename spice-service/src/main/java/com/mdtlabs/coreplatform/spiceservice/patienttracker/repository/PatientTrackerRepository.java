@@ -28,7 +28,7 @@ public interface PatientTrackerRepository extends JpaRepository<PatientTracker, 
     
     public static final String FROM_PATIENT_TRACKER = "FROM PatientTracker as pTracker";
     
-    public static final String GET_PATIENT_TRACKER = "from PatientTracker as tracker where tracker.id=:id and tracker.patientStatus=:status and tracker.tenantId=:tenantId and tracker.isDeleted=false";
+    public static final String GET_PATIENT_TRACKER = "from PatientTracker as tracker where tracker.id=:id and tracker.patientStatus=:status and tracker.isDeleted=false";
     
     public static final String GET_MY_PATIENTS_LIST = FROM_PATIENT_TRACKER
         + "  WHERE (:nextMedicalReviewStartDate IS null OR pTracker.nextMedicalReviewDate >= CAST(:nextMedicalReviewStartDate AS timestamp))"
@@ -166,12 +166,10 @@ public interface PatientTrackerRepository extends JpaRepository<PatientTracker, 
      *
      * @param id
      * @param status
-     * @param tenantId
      * @return PatientTracker Entity
      */
     @Query(value = GET_PATIENT_TRACKER)
-    public PatientTracker getPatientTracker(@Param(Constants.ID) Long id, @Param(FieldConstants.STATUS) String status,
-        @Param(Constants.TENANT_PARAMETER_NAME) Long tenantId);
+    public PatientTracker getPatientTracker(@Param(Constants.ID) Long id, @Param(FieldConstants.STATUS) String status);
     
     /**
      * <p>
@@ -179,7 +177,7 @@ public interface PatientTrackerRepository extends JpaRepository<PatientTracker, 
      * </p>
      *
      * @param medicalReviewStartDate
-     * @param medicalReviewEndDate
+     * @aaparam medicalReviewEndDate
      * @param assessmentStartDate
      * @param assessmentEndDate
      * @param medicationPrescribedStartDate

@@ -21,16 +21,6 @@ import com.mdtlabs.coreplatform.common.model.entity.spice.PatientLifestyle;
 @Repository
 public interface PatientLifestyleRepository extends JpaRepository<PatientLifestyle, Long> {
 	
-	/**
-     * <p>
-	 * Gets the PatientLifestyle entity by patient track id.
-     * </p>
-	 *
-	 * @param id - patient track id
-	 * @return PatientLifestyle entity
-	 */
-	public PatientLifestyle findFirstByPatientTrackIdOrderByUpdatedAtDesc(Long id);
-	
     /**
      * <p>
      * Get list of PatientLifestyle by patientTracker.

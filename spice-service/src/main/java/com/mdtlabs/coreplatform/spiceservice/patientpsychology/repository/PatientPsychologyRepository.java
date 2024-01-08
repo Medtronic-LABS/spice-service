@@ -29,7 +29,7 @@ public interface PatientPsychologyRepository extends JpaRepository<PatientPsycho
 	public static final String GET_PATIENT_PSYCHOLOGY_UNREVIEW_COUNT = "select count(id) from PatientPsychology as psychology where psychology.isDeleted=false and psychology.assessedBy is null and psychology.patientTrackId=:patientTrackId";
 
 	public static final String GET_PATIENT_PSYCHOLOGY_LIST = "select psychology from PatientPsychology as psychology where psychology.patientTrackId=:patientTrackId AND "
-			+ "(:isPsychologyHistoryRequired is null or psychology.assessedBy is not null) AND (:isPsychologist is null or psychology.assessedBy is null) AND (:isViewed is null or psychology.isViewed=:isViewed) AND psychology.tenantId=:tenantId AND psychology.isDeleted=false order by psychology.updatedBy desc";
+			+ "(:isPsychologyHistoryRequired is null or psychology.assessedBy is not null) AND (:isPsychologist is null or psychology.assessedBy is null) AND (:isViewed is null or psychology.isViewed=:isViewed) AND psychology.isDeleted=false order by psychology.updatedBy desc";
 
 	public static final String GET_PSYCHOLOGY_COUNT = "select count(id) from PatientPsychology as psychology where psychology.isDeleted=false and psychology.assessedBy is not null and psychology.isViewed=false and psychology.patientTrackId=:patientTrackId";
 
@@ -70,19 +70,17 @@ public interface PatientPsychologyRepository extends JpaRepository<PatientPsycho
 
 	/**
 	 * <p>
-	 * Gets Patient Psychology by patientTrackId and tenantId
+	 * Gets Patient Psychology by patientTrackId
 	 * </p>
 	 * 
 	 * @param patientTrackId
-	 * @param tenantId
 	 * @param isPsychologyHistoryRequired
 	 * @param isPsychologist
 	 * @param isViewed
 	 * @return List of PatientPsychology Entity
 	 */
 	@Query(value = GET_PATIENT_PSYCHOLOGY_LIST)
-	public List<PatientPsychology> getPatientPsychologyList(@Param("patientTrackId") Long patientTrackId,
-			@Param("tenantId") Long tenantId, @Param("isPsychologyHistoryRequired") Boolean isPsychologyHistoryRequired,
+	public List<PatientPsychology> getPatientPsychologyList(@Param("patientTrackId") Long patientTrackId, @Param("isPsychologyHistoryRequired") Boolean isPsychologyHistoryRequired,
 			@Param("isPsychologist") Boolean isPsychologist, @Param("isViewed") Boolean isViewed);
 
 	/**

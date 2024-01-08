@@ -38,14 +38,13 @@ public interface PatientTreatmentPlanRepository extends JpaRepository<PatientTre
 
 	/**
 	 * <p>
-	 * This method is used to get patient treatment plan by patient track id and tenant id.
+	 * This method is used to get patient treatment plan by patient track id.
 	 * </p>
 	 *
 	 * @param id - patient track id
-	 * @param tenantId - tenant id
 	 * @return PatientTreatmentPlan entity
 	 */
-	public PatientTreatmentPlan findByPatientTrackIdAndTenantId(Long id, Long tenantId);
+	public PatientTreatmentPlan findByPatientTrackIdAndIsDeleted(Long id, boolean isDeleted);
 
 	/**
 	 * <p>

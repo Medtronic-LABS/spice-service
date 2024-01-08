@@ -200,8 +200,7 @@ class PatientPsychologyServiceImplTest {
         userMap.put(1l, TestDataProvider.getUserDTO());
         ResponseEntity<Map<Long, UserDTO>> mapResponse = new ResponseEntity<>(userMap, HttpStatus.OK);
         //when
-        when(patientPsychologyRepository.getPatientPsychologyList(requestDTO.getPatientTrackId(),
-                requestDTO.getTenantId(), Constants.BOOLEAN_TRUE,null,
+        when(patientPsychologyRepository.getPatientPsychologyList(requestDTO.getPatientTrackId(), Constants.BOOLEAN_TRUE,null,
                  null)).thenReturn(patientPsychologies);
         TestDataProvider.getStaticMock();
         when(userApiInterface.getUsers(CommonUtil.getAuthToken(),

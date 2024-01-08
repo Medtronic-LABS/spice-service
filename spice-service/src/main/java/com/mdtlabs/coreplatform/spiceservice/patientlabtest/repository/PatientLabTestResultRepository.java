@@ -23,16 +23,15 @@ public interface PatientLabTestResultRepository extends JpaRepository<PatientLab
     
     /**
      * <p>
-     * This method is used for finding PatientLabTestResults based on PatientLabTestId, isDeleted and tenantId.
+     * This method is used for finding PatientLabTestResults based on PatientLabTestId, isDeleted.
      * </p>
      *
      * @param patientLabTestId PatientLabTest Id
      * @param isDeleted isDeleted field
-     * @param tenantId tenantId
      * @return List of PatientLabTestResults.
      */
-    List<PatientLabTestResult> findAllByPatientLabTestIdAndIsDeletedAndTenantId(Long patientLabTestId,
-        Boolean isDeleted, Long tenantId);
+    List<PatientLabTestResult> findAllByPatientLabTestIdAndIsDeleted(Long patientLabTestId,
+        Boolean isDeleted);
     
     
     /**

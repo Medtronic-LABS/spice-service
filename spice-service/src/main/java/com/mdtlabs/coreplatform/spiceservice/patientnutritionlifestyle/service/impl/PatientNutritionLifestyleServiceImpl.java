@@ -113,7 +113,7 @@ public class PatientNutritionLifestyleServiceImpl implements PatientNutritionLif
             isNutritionist = true;
         }
         List<PatientNutritionLifestyle> patientNutritionLifestyles = patientNutritionLifestyleRepository
-                .getPatientNutritionLifestyles(request.getPatientTrackId(), request.getTenantId(),
+                .getPatientNutritionLifestyles(request.getPatientTrackId(),
                         isNutritionHistoryRequired, isNutritionist, null);
 
         patientNutritionLifestyles.stream().forEach(nutritionLifestyle -> Collections.addAll(userIds,

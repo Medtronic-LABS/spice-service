@@ -33,8 +33,7 @@ public interface PatientLabTestRepository extends JpaRepository<PatientLabTest, 
     "Select count(labtest.id) from PatientLabTest as labtest where labtest.isReviewed=false and labtest.isDeleted=false and labtest.resultUpdateBy is not null and labtest.patientTrackId=:patientTrackId"; 
 
     public static final String GET_PATIENT_LABTEST_WITHOUT_RESULTS = "SELECT labtests from PatientLabTest as labtests "
-            + "where labtests.resultDate is null AND labtests.patientTrackId =:patientTrackId AND labtests.tenantId"
-            + "=:tenantId AND labtests.isDeleted = false";
+            + "where labtests.resultDate is null AND labtests.patientTrackId =:patientTrackId AND labtests.isDeleted = false";
     
     public static final String GET_PATIENT_LABTEST_RECOMMENDATION = "SELECT plt.id as id, lt.id as labTestId, lt.name as labTestName, plt.created_at  as createdAt, plt.result_date as resultDate "
             + "FROM patient_lab_test plt "
@@ -100,12 +99,10 @@ public interface PatientLabTestRepository extends JpaRepository<PatientLabTest, 
      * </p>
      *
      * @param patientTrackId PatientTrackId
-     * @param tenantId       TenantId
      * @return List of PatientLabTest entities.
      */
     @Query(GET_PATIENT_LABTEST_WITHOUT_RESULTS)
-    List<PatientLabTest> getPatientLabTestsWithoutResults(@Param("patientTrackId") long patientTrackId,
-                                                          @Param("tenantId") Long tenantId);
+    List<PatientLabTest> getPatientLabTestsWithoutResults(@Param("patientTrackId") long patientTrackId);
 
 	/**
 	 * <p>
@@ -117,17 +114,6 @@ public interface PatientLabTestRepository extends JpaRepository<PatientLabTest, 
      */
     @Query(value = GET_PATIENT_LAB_TEST_COUNT)
     public int getLabTestNoReviewedCount(@Param("patientTrackId") Long patientTrackId);
-
-    /**
-     * <p>
-     * Gets patient lab test by id and tenantId
-     * </p>
-     *
-     * @param id id
-     * @param tenantId TenantId
-     * @return PatientLabTest entity.
-     */
-    public PatientLabTest findByIdAndTenantId(Long id, Long tenantId);
     
     /**
      * <p>

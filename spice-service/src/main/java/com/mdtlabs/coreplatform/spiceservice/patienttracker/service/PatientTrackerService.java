@@ -150,11 +150,10 @@ public interface PatientTrackerService {
      * </p>
      *
      * @param id              - patient tracker id
-     * @param tenantId        - tenant id
      * @param status          - patient status
      * @return PatientTracker - patient tracker entity 
      */
-    public PatientTracker getPatientTrackerByIdAndStatus(Long id, Long tenantId, String status);
+    public PatientTracker getPatientTrackerByIdAndStatus(Long id, String status);
 
     /**
      * <p>

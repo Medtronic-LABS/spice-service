@@ -245,12 +245,11 @@ class PatientTrackerServiceTest {
         PatientTracker patientTracker = TestDataProvider.getPatientTracker();
 
         // when
-        when(patientTrackerRepository.getPatientTracker(1L, "testStatus", 1L))
+        when(patientTrackerRepository.getPatientTracker(1L, "testStatus"))
                 .thenReturn(patientTracker);
 
         // then
-        PatientTracker patientTrackerResponse = patientTrackerService.getPatientTrackerByIdAndStatus(1L,
-                1L, "testStatus");
+        PatientTracker patientTrackerResponse = patientTrackerService.getPatientTrackerByIdAndStatus(1L, "testStatus");
         Assertions.assertEquals(patientTracker.getPatientId(), patientTrackerResponse.getPatientId());
     }
 

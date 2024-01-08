@@ -966,7 +966,7 @@ public class PatientServiceImpl extends GenericServiceImpl<Patient> implements P
     private PrescriberDTO getPatientPrescribedDetails(long patientTrackId, long tenantId) {
         PrescriberDTO prescriberDto = new PrescriberDTO();
         Prescription prescription = prescriptionRepository
-            .findFirstByPatientTrackIdAndTenantIdOrderByUpdatedByDesc(patientTrackId, tenantId);
+            .findFirstByPatientTrackIdOrderByUpdatedByDesc(patientTrackId);
         if (!Objects.isNull(prescription)) {
             UserListDTO userDto = userApiInterface.getPrescriberDetails(CommonUtil.getAuthToken(),
                 UserSelectedTenantContextHolder.get(), prescription.getCreatedBy());
@@ -1038,8 +1038,7 @@ public class PatientServiceImpl extends GenericServiceImpl<Patient> implements P
             throw new DataNotAcceptableException(1256);
         }
         Logger.logDebug(("To update patient details for patient tracker id - ").concat(patient.getId().toString()));
-        Patient existingPatient = patientRepository.findByIdAndIsDeletedAndTenantId(patient.getId(), false,
-            UserSelectedTenantContextHolder.get());
+        Patient existingPatient = patientRepository.findByIdAndIsDeleted(patient.getId(), false);
         if (Objects.isNull(existingPatient)) {
             Logger.logError(("Patient not found for this Id - ").concat(patient.getId().toString()));
             throw new DataNotFoundException(1201);
@@ -1060,7 +1059,7 @@ public class PatientServiceImpl extends GenericServiceImpl<Patient> implements P
      */
     private void updatePatientTracker(PatientDetailDTO patient) {
         PatientTracker patientTracker = patientTrackerService.getPatientTrackerByIdAndStatus(
-            patient.getPatientTrackId(), UserSelectedTenantContextHolder.get(), Constants.ENROLLED);
+            patient.getPatientTrackId(), Constants.ENROLLED);
         if (Objects.isNull(patientTracker)) {
             Logger.logError("Patient not found for this Id.");
             throw new DataNotFoundException(1201);
@@ -1140,8 +1139,7 @@ public class PatientServiceImpl extends GenericServiceImpl<Patient> implements P
 		if (Objects.isNull(patient.getId()) || Objects.isNull(patient.getPatientTrackId())) {
 			throw new DataNotAcceptableException(1204);
 		}
-		Patient existingPatient = patientRepository.findByIdAndIsDeletedAndTenantId(patient.getId(), false,
-			UserSelectedTenantContextHolder.get());
+		Patient existingPatient = patientRepository.findByIdAndIsDeleted(patient.getId(), false);
 		if (Objects.isNull(existingPatient)) {
 			throw new DataNotFoundException(1201);
 		}
@@ -1162,7 +1160,7 @@ public class PatientServiceImpl extends GenericServiceImpl<Patient> implements P
 	 */
 	private void removePatientTracker(PatientRequestDTO patient) {
 		PatientTracker patientTracker = patientTrackerService.getPatientTrackerByIdAndStatus(
-			patient.getPatientTrackId(), UserSelectedTenantContextHolder.get(), Constants.ENROLLED);
+			patient.getPatientTrackId(), Constants.ENROLLED);
 		if (Objects.isNull(patientTracker)) {
 			throw new DataNotFoundException(1201);
 		}

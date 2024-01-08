@@ -576,8 +576,7 @@ class MedicalReviewServiceImplTest {
         List<PatientNutritionLifestyle> lifestyles = new ArrayList<>();
 
         //when
-        when(patientNutritionLifestyleRepository.getPatientNutritionLifestyles(requestDTO.getPatientTrackId(),
-                requestDTO.getTenantId(), Constants.BOOLEAN_TRUE, null,
+        when(patientNutritionLifestyleRepository.getPatientNutritionLifestyles(requestDTO.getPatientTrackId(), Constants.BOOLEAN_TRUE, null,
                 Constants.BOOLEAN_FALSE)).thenReturn(patientNutritionLifestyles);
         when(patientNutritionLifestyleRepository.saveAll(lifestyles)).thenReturn(lifestyles);
 
@@ -602,8 +601,7 @@ class MedicalReviewServiceImplTest {
 
         //when
         TestDataProvider.getStaticMock();
-        when(patientNutritionLifestyleRepository.getPatientNutritionLifestyles(requestDTO.getPatientTrackId(),
-                requestDTO.getTenantId(), Constants.BOOLEAN_TRUE, null,
+        when(patientNutritionLifestyleRepository.getPatientNutritionLifestyles(requestDTO.getPatientTrackId(), Constants.BOOLEAN_TRUE, null,
                 Constants.BOOLEAN_FALSE)).thenReturn(patientNutritionLifestyles);
         when(patientNutritionLifestyleRepository.saveAll(lifestyles)).thenReturn(lifestyles);
 
@@ -624,8 +622,7 @@ class MedicalReviewServiceImplTest {
         List<PatientPsychology> patientPsychologies = new ArrayList<>();
 
         //when
-        when(patientPsychologyRepository.getPatientPsychologyList(requestDTO.getPatientTrackId(),
-                requestDTO.getTenantId(), Constants.BOOLEAN_TRUE, null,
+        when(patientPsychologyRepository.getPatientPsychologyList(requestDTO.getPatientTrackId(), Constants.BOOLEAN_TRUE, null,
                 Constants.BOOLEAN_FALSE)).thenReturn(PatientPsychologyList);
         when(patientPsychologyRepository.saveAll(patientPsychologies)).thenReturn(patientPsychologies);
 
@@ -650,8 +647,7 @@ class MedicalReviewServiceImplTest {
 
         //when
         TestDataProvider.getStaticMock();
-        when(patientPsychologyRepository.getPatientPsychologyList(requestDTO.getPatientTrackId(),
-                requestDTO.getTenantId(), Constants.BOOLEAN_TRUE, null,
+        when(patientPsychologyRepository.getPatientPsychologyList(requestDTO.getPatientTrackId(), Constants.BOOLEAN_TRUE, null,
                 Constants.BOOLEAN_FALSE)).thenReturn(PatientPsychologyList);
         when(patientPsychologyRepository.saveAll(patientPsychologies)).thenReturn(patientPsychologies);
 

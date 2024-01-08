@@ -521,8 +521,8 @@ public class PatientTrackerServiceImpl implements PatientTrackerService {
     /**
      * {@inheritDoc}
      */
-    public PatientTracker getPatientTrackerByIdAndStatus(Long id, Long tenantId, String status) {
-        return patientTrackerRepository.getPatientTracker(id, status, tenantId);
+    public PatientTracker getPatientTrackerByIdAndStatus(Long id, String status) {
+        return patientTrackerRepository.getPatientTracker(id, status);
     }
     
     /**

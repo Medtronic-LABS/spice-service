@@ -113,7 +113,7 @@ public class PatientPsychologyServiceImpl implements PatientPsychologyService {
 			isCounselor = true;
 		}
 		List<PatientPsychology> patientPsychologyList = patientPsychologyRepository.getPatientPsychologyList(
-				request.getPatientTrackId(), request.getTenantId(), isPsychologyHistoryRequired, isCounselor, null);
+				request.getPatientTrackId(), isPsychologyHistoryRequired, isCounselor, null);
 
 		patientPsychologyList.stream().forEach(
 				psychology -> Collections.addAll(userIds, psychology.getAssessedBy(), psychology.getReferredBy()));

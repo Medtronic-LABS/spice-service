@@ -178,8 +178,7 @@ class PatientNutritionLifestyleServiceImplTest {
         userMap.put(1l, TestDataProvider.getUserDTO());
         ResponseEntity<Map<Long, UserDTO>> mapResponse = new ResponseEntity<>(userMap, HttpStatus.OK);
         //when
-        when(lifestyleRepository.getPatientNutritionLifestyles(requestDTO.getPatientTrackId(),
-                requestDTO.getTenantId(), Constants.BOOLEAN_TRUE,null,
+        when(lifestyleRepository.getPatientNutritionLifestyles(requestDTO.getPatientTrackId(), Constants.BOOLEAN_TRUE,null,
                  null)).thenReturn(nutritionLifestyles);
         TestDataProvider.getStaticMock();
         when(userApiInterface.getUsers(Constants.BEARER+Constants.AUTHORIZATION,
