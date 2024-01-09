@@ -165,7 +165,7 @@ public class PatientLabTestServiceImplTest {
         PatientLabTest patientLabTest = TestDataProvider.getPatientLabTest();
 
         // when
-        when(patientLabTestRepository.findByIdAndIsDeleted(requestDTO.getId(), Boolean.TRUE)).thenReturn(patientLabTest);
+        when(patientLabTestRepository.findByIdAndIsDeleted(requestDTO.getId(), Boolean.FALSE)).thenReturn(patientLabTest);
         when(patientLabTestRepository.save(patientLabTest)).thenReturn(patientLabTest);
 
         patientLabTestService.reviewPatientLabTest(requestDTO);
@@ -181,7 +181,7 @@ public class PatientLabTestServiceImplTest {
         PatientLabTest patientLabTest = TestDataProvider.getPatientLabTest();
 
         // when
-        when(patientLabTestRepository.findByIdAndIsDeleted(requestDTO.getId(), Boolean.TRUE)).thenReturn(patientLabTest);
+        when(patientLabTestRepository.findByIdAndIsDeleted(requestDTO.getId(), Boolean.FALSE)).thenReturn(patientLabTest);
         when(patientLabTestRepository.save(patientLabTest)).thenReturn(patientLabTest);
 
         patientLabTestService.reviewPatientLabTest(requestDTO);

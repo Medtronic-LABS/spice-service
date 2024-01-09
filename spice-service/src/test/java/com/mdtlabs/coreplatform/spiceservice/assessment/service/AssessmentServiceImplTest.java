@@ -8,6 +8,7 @@ import java.util.Map;
 import java.util.stream.Collectors;
 
 import com.mdtlabs.coreplatform.spiceservice.assessment.service.impl.AssessmentServiceImpl;
+import com.mdtlabs.coreplatform.spiceservice.common.RiskLevelAlgorithm;
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
@@ -130,6 +131,8 @@ class AssessmentServiceImplTest {
     private ModelMapper mapper;
     @Mock
     private MentalHealthService mentalHealthService;
+    @Mock
+    private RiskLevelAlgorithm riskLevelAlgorithm;
     @Mock
     private PatientTreatmentPlanService treatmentPlanService;
     @Mock
@@ -776,6 +779,8 @@ class AssessmentServiceImplTest {
 
         when(patientTrackerService.addOrUpdatePatientTracker(patientTracker)).thenReturn(patientTracker);
         when(assessmentRepository.save(any(PatientAssessment.class))).thenReturn(patientAssessment);
+        when(riskLevelAlgorithm.calculatePhq9RiskLevel(mentalHealth.getPhq9Score())).thenReturn(phq9.getPhq9RiskLevel());
+        when(riskLevelAlgorithm.calculateGad7RiskLevel(mentalHealth.getGad7Score())).thenReturn(gad7.getGad7RiskLevel());
         //then
         AssessmentResponseDTO response = assessmentService.createAssessment(assessmentDTO);
         spiceUtil.close();
@@ -880,6 +885,7 @@ class AssessmentServiceImplTest {
 
         when(patientTrackerService.addOrUpdatePatientTracker(patientTracker)).thenReturn(patientTracker);
         when(assessmentRepository.save(any(PatientAssessment.class))).thenReturn(patientAssessment);
+        when(riskLevelAlgorithm.calculatePhq9RiskLevel(mentalHealth.getPhq9Score())).thenReturn(phq9.getPhq9RiskLevel());
         //then
         AssessmentResponseDTO response = assessmentService.createAssessment(assessmentDTO);
         spiceUtil.close();
@@ -931,6 +937,7 @@ class AssessmentServiceImplTest {
         BpLog constructBpLog = assessmentService.constructBpLog(assessmentDTO, Constants.CVD_RISK_MEDIUM);
         when(bpLogService.addBpLog(constructBpLog, Constants.BOOLEAN_FALSE, Constants.BOOLEAN_FALSE)).thenReturn(constructBpLog);
         when(assessmentRepository.save(any(PatientAssessment.class))).thenReturn(assessment);
+        when(riskLevelAlgorithm.calculateGad7RiskLevel(mentalHealth.getGad7Score())).thenReturn(Constants.NORMAL);
         when(mentalHealthService.createMentalHealth(any(MentalHealth.class), any(PatientTracker.class), eq(Boolean.TRUE))).thenReturn(mentalHealth);
         TestDataProvider.getStaticMock();
         when(adminApiInterface.getSiteById(Constants.AUTH_TOKEN_SUBJECT, 1l, 1l))
