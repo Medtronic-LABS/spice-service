@@ -216,8 +216,6 @@ public class PatientTreatmentPlanServiceImpl implements PatientTreatmentPlanServ
         if (frequencyMap.containsKey(frequency.getId())) {
             frequency.setName(frequencyMap.get(frequency.getId()));
         }
-        patientTracker.setNextBpAssessmentDate(
-            DateUtil.getTreatmentPlanFollowupDate(frequency.getPeriod(), frequency.getDuration()));
         responseAsMap.put(Constants.LABEL, frequencyTypeMap.get(Constants.FREQUENCY_MEDICAL_REVIEW));
         responseAsMap.put(Constants.VALUE, frequency.getName());
         responseList.add(responseAsMap);
