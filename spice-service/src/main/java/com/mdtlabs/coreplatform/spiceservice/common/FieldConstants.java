@@ -1,0 +1,30 @@
+package com.mdtlabs.coreplatform.spiceservice.common;
+
+public class FieldConstants {
+
+    // household
+    public static final String NAME = "name";
+    public static final String VILLAGE_ID = "village_id";
+    public static final String LANDMARK = "landmark";
+    public static final String HEAD_PHONE_NUMBER = "head_phone_number";
+    public static final String NO_OF_PEOPLE = "no_of_people";
+    public static final String OWNS_AN_IMPROVED_LATRINE = "is_owned_an_improved_latrine";
+    public static final String OWNS_HAND_WASHING_FACILITY_WITH_SOAP = "is_owned_hand_washing_facility_with_soap";
+    public static final String OWNS_TREATED_BED_NET = "is_owned_a_treated_bed_net";
+    public static final String BED_NET_COUNT = "bed_net_count";
+    public static final String HOUSEHOLD = "household";
+    public static final String HOUSEHOLD_ID = "household_id";
+
+    // household_members
+    public static final String PHONE_NUMBER = "phone_number";
+    public static final String PHONE_NUMBER_CATEGORY = "phone_number_category";
+    public static final String DATE_OF_BIRTH = "date_of_birth";
+    public static final String NATIONAL_ID = "national_id";
+    public static final String GENDER = "gender";
+    public static final String HOUSEHOLD_RELATIONSHIP = "household_relationship";
+
+    private FieldConstants() {
+        
+    }
+
+}

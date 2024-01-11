@@ -1,0 +1,152 @@
+package com.mdtlabs.coreplatform.adminservice.service.impl;
+
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Objects;
+
+import org.modelmapper.Conditions;
+import org.modelmapper.ModelMapper;
+import org.modelmapper.TypeToken;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
+import org.springframework.stereotype.Service;
+
+import com.mdtlabs.coreplatform.adminservice.apiinterface.UserServiceApiInterface;
+import com.mdtlabs.coreplatform.adminservice.model.dto.HealthFaclilityDTO;
+import com.mdtlabs.coreplatform.adminservice.repository.HealthFacilityRepository;
+import com.mdtlabs.coreplatform.adminservice.repository.VillageRepository;
+import com.mdtlabs.coreplatform.adminservice.service.HealthFacilityService;
+import com.mdtlabs.coreplatform.commonservice.common.CommonUtil;
+import com.mdtlabs.coreplatform.commonservice.common.Constants;
+import com.mdtlabs.coreplatform.commonservice.common.contexts.UserSelectedTenantContextHolder;
+import com.mdtlabs.coreplatform.commonservice.common.contexts.UserTenantsContextHolder;
+import com.mdtlabs.coreplatform.commonservice.common.exception.BadRequestException;
+import com.mdtlabs.coreplatform.commonservice.common.exception.DataNotFoundException;
+import com.mdtlabs.coreplatform.commonservice.common.model.dto.HealthFacilityRequestDTO;
+import com.mdtlabs.coreplatform.commonservice.common.model.dto.ResponseListDTO;
+import com.mdtlabs.coreplatform.commonservice.common.model.dto.SearchRequestDTO;
+import com.mdtlabs.coreplatform.commonservice.common.model.dto.UserRequestDTO;
+import com.mdtlabs.coreplatform.commonservice.common.model.dto.UserResponseDTO;
+import com.mdtlabs.coreplatform.commonservice.common.model.entity.HealthFacility;
+import com.mdtlabs.coreplatform.commonservice.common.model.entity.Village;
+import com.mdtlabs.coreplatform.commonservice.common.util.Pagination;
+
+
+/**
+ * <p>
+ * This service class contain all the business logic for health facility module and
+ * perform all the health facility operation here.
+ * </p>
+ *
+ * @author Karthick M created on Dec 30, 2023
+ */
+@Service
+public class HealthFacilityServiceImpl implements HealthFacilityService {
+
+    @Autowired
+    private VillageRepository villageRepository;
+
+    @Autowired
+    private HealthFacilityRepository healthFacilityRepository;
+
+    @Autowired
+    private UserServiceApiInterface userServiceApiInterface;
+
+    /**
+     * {@inheritDoc}
+     */
+    public HealthFacility createHealthFacility(HealthFacilityRequestDTO request) {
+        ModelMapper mapper = new ModelMapper();
+        HealthFacility healthFacility =  mapper.map(request, HealthFacility.class);
+        List<Village> villages = villageRepository.findByIdInAndIsDeletedAndIsActive(request.getLinkedVillageIds(), false, true);
+        healthFacility.setLinkedVillages(villages);
+        healthFacilityRepository.save(healthFacility);
+        return healthFacility;
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    public UserResponseDTO addHealthFacilityUser(UserRequestDTO request) {
+        if (!Objects.isNull(request.getVillageIds())) {
+            request.setVillages(villageRepository.findByIdInAndIsDeletedAndIsActive(request.getVillageIds(), false, false));
+        }
+        return userServiceApiInterface.addAdmin(CommonUtil.getAuthToken(), UserSelectedTenantContextHolder.get(), request).getBody();
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    public UserResponseDTO updateHealthFacilityUser(UserRequestDTO request) {
+        //village update code yet to write
+        //
+        //
+        if (!Objects.isNull(request.getVillageIds())) {
+            request.setVillages(villageRepository.findByIdInAndIsDeletedAndIsActive(request.getVillageIds(), false, false));
+        }
+        return userServiceApiInterface.updateAdmin(CommonUtil.getAuthToken(), UserSelectedTenantContextHolder.get(), request).getBody();
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    public HealthFaclilityDTO getHealthFacilityDetails(SearchRequestDTO request) {
+        if (Objects.isNull(request.getId()) || Objects.isNull(request.getTenantId())) {
+            throw new BadRequestException(20004);
+        }
+        HealthFacility healthFacility = healthFacilityRepository.findByIdAndTenantIdAndIsDeletedAndIsActive(request.getId(), request.getTenantId(), false, true);
+        if (Objects.isNull(healthFacility)) {
+            throw new DataNotFoundException(27007);
+        }
+        return new ModelMapper().map(healthFacility, HealthFaclilityDTO.class);
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    public HealthFacility updateHealthFacility(HealthFacilityRequestDTO request) {
+        ModelMapper mapper = new ModelMapper();
+        mapper.getConfiguration().setPropertyCondition(Conditions.isNotNull());
+        HealthFacility healthFacility = healthFacilityRepository.findByIdAndIsDeletedFalse(request.getId());
+        if (Objects.isNull(healthFacility)) {
+            throw new DataNotFoundException(27007);
+        }
+        mapper.map(request, healthFacility);
+        return healthFacilityRepository.save(healthFacility);
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    public ResponseListDTO<HealthFaclilityDTO> getHealthFacilities(SearchRequestDTO request) {
+        String searchTerm = request.getSearchTerm();
+        Pageable pageable = null;
+        ResponseListDTO<HealthFaclilityDTO> response = new ResponseListDTO<>();
+        if (!CommonUtil.isValidSearchData(searchTerm, Constants.SEARCH_TERM)) {
+            response.setTotalCount(0L);
+            return response;
+        }
+        if (0 < request.getLimit()) {
+            pageable = Pagination.setPagination(request.getSkip(), request.getLimit(), Constants.UPDATED_AT,
+                    Constants.BOOLEAN_FALSE);
+        }
+        List<Long> tenantIds = request.isUserBased() ? UserTenantsContextHolder.get() : new ArrayList<>();
+        
+        Page<HealthFacility> healthFacilities = healthFacilityRepository.getHealthFacilities(request.getCountryId(), tenantIds, searchTerm, pageable);
+
+        if (!Objects.isNull(healthFacilities) && !healthFacilities.isEmpty()) {
+            response.setData(new ModelMapper().map(healthFacilities.stream().toList(), new TypeToken<List<HealthFaclilityDTO>>() {
+            }.getType()));
+            response.setTotalCount(healthFacilities.getTotalElements());
+        }
+        return response;
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    public UserResponseDTO deleteHealthFacilityAdmin(SearchRequestDTO request) {
+        return userServiceApiInterface.removeAdmin(CommonUtil.getAuthToken(), UserSelectedTenantContextHolder.get(), request).getBody();
+    }
+}

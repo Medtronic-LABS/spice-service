@@ -4,14 +4,6 @@ server:
       contextPath: /
    port: 8087
 
-#fhir-aws
-aws:
-  accessKeyId: ${AWS_ACCESS_KEY_ID}
-  secretAccessKey: ${AWS_SECRET_ACCESS_KEY}
-  region: ${AWS_REGION}
-  spiceMessageQueueUrl: ${AWS_SQS_SPICE_MESSAGE_QUEUE_URL}
-  spiceMessageGroupId: ${AWS_SQS_SPICE_MESSAGE_GROUP_ID}
-
 #DB Config
 spring:
    application:
@@ -46,54 +38,16 @@ springdoc:
 app:
    url: http://localhost
    swagger-server-url: http://localhost:8087/
-   sendgrid-apikey: REMOVED
-   mail-from: notifications@test.com
-   mail-host: ${MAIL_HOST:smtp.sendgrid.net}
-   mail-port: ${MAIL_PORT:587}
-   mail-user: ${MAIL_USER:apikey}
-   mail-password: ${MAIL_PASSWORD:REMOVED}
-   file-path: /home/ideas2it/Desktop
-   mail-send: ${MAIL_SEND:true}
-   page-count: ${PAGE_COUNT:10}
-   time-limit-in-hour: ${TIME_LIMIT_IN_HOUR:1}
-   login-count-limit: ${LOGIN_COUNT_LIMIT:5}
-   reset-password-count-limit: ${RESET_PASSWORD_COUNT_LIMIT:5}
-   forget-password-count-limit: ${FORGET_PASSWORD_COUNT_LIMIT:5}
-   public-key: public_key.der
-   private-key: private_key.der
-   send-enrollment-notification: ${SEND_ENROLLMENT_NOTIFICATON:true}
-   is-next-medical-review-job : ${IS_NEXT_MEDICAL_REVIEW_JOB}
-   is-next-bp-job : ${IS_NEXT_BP_JOB}
-   is-next-bg-job : ${IS_NEXT_BG_JOB}
-   app-version: ${APP_VERSION}
-   qualipharmUrl: ${QUALIPHARM_URL}
-   qualipharmUsername: ${QUALIPHARM_USERNAME}
-   qualipharmPassword: ${QUALIPHARM_PASSWORD}
-   cryptoSecretKey: ${CRYPTO_SECRET_KEY}
-   workflow: ${WORKFLOW}
-   workflowEnabledSites: ${WORKFLOW_ENABLED_SITES}
-   prescription-prediction-days: ${PRESCRIPTION_PREDICTION_DAYS}
    shedlock:
       outbound:
          start: ${SHEDLOCK_OUTBOUND_START}
          stop: ${SHEDLOCK_OUTBOUND_STOP}
-   labTestIntensificationList: ${LAB_TEST_INTENSIFICATION_LIST}
+   public-key: public_key.der
+   private-key: private_key.der
    userService: ${USER_SERVICE}
    adminService: ${ADMIN_SERVICE}
    notificationService: ${NOTIFICATION_SERVICE}
-   enableFhir: ${ENABLE_FHIR}
-
    
-cloud:
-  aws:
-    region:
-      static: ${SERVER_REGION}
-    stack:
-      auto: false
-
-application:
-  bucket:
-    name: ${BUCKET_NAME}
     
 scheduler:
    cron:

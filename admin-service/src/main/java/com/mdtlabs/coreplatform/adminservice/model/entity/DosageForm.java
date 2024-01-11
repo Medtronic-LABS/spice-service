@@ -1,0 +1,36 @@
+package com.mdtlabs.coreplatform.adminservice.model.entity;
+
+import jakarta.persistence.Column;
+import jakarta.persistence.Entity;
+import jakarta.persistence.Table;
+import jakarta.persistence.Transient;
+
+import com.mdtlabs.coreplatform.adminservice.constants.FieldConstants;
+import com.mdtlabs.coreplatform.commonservice.common.model.entity.BaseEntity;
+
+import lombok.Data;
+
+@Data
+@Entity
+@Table(name = FieldConstants.TABLE_DOSAGE_FORM)
+public class DosageForm extends BaseEntity {
+
+	private static final long serialVersionUID = 1L;
+
+	@Column(name = FieldConstants.NAME)
+	private String name;
+
+	@Column(name = FieldConstants.DISPLAY_ORDER)
+	private int displayOrder;
+
+	@Transient
+    private String cultureValue;
+
+	public DosageForm() {
+	}
+
+	public DosageForm(String name) {
+		this.name = name;
+	}
+
+}

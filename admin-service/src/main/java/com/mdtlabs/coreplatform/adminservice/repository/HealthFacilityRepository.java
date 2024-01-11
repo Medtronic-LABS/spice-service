@@ -1,0 +1,38 @@
+package com.mdtlabs.coreplatform.adminservice.repository;
+
+import java.util.List;
+
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
+import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.Query;
+import org.springframework.data.repository.query.Param;
+import org.springframework.stereotype.Repository;
+
+import com.mdtlabs.coreplatform.commonservice.common.model.entity.HealthFacility;
+
+/**
+ * <p>
+ * This is the repository class for communicate link between server side and
+ * database. This class used to perform all the role module action in database.
+ * In query annotation (nativeQuery = true) the below query perform like SQL.
+ * Otherwise its perform like HQL default value for nativeQuery FALSE
+ * </p>
+ *
+ * @since Dec 26, 2023
+ * @author Karthick M
+ */
+@Repository
+public interface HealthFacilityRepository extends JpaRepository<HealthFacility, Long> {
+
+    String GET_HEALTH_FACILITIES = "FROM HealthFacility as hf WHERE hf.country.id=:countryId AND hf.tenantId in (:tenantIds)"
+    + "AND (:searchTerm is null or lower(hf.name) LIKE CONCAT('%',lower(:searchTerm),'%')) AND hf.isDeleted=false AND hf.isActive=true";
+
+    HealthFacility findByIdAndTenantIdAndIsDeletedAndIsActive(Long id, Long tenantId, boolean b, boolean c);
+
+    @Query(value = GET_HEALTH_FACILITIES)
+    Page<HealthFacility> getHealthFacilities(@Param("countryId") Long countryId, @Param("tenantIds") List<Long> tenantIds,
+                         @Param("searchTerm") String searchTerm, Pageable pageable);
+
+    HealthFacility findByIdAndIsDeletedFalse(Long id);
+}

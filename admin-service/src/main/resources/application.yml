@@ -58,22 +58,10 @@ app:
    forget-password-count-limit: ${FORGET_PASSWORD_COUNT_LIMIT:5}
    public-key: public_key.der
    private-key: private_key.der
-   isCloud : ${IS_CLOUD:false}
-   mapApiKey: ${HERE_MAP_API_KEY:""}
-   apiKeyPath: ${API_KEY_PATH}
-   connectionTimeOut: 30000
-   readTimeOut: 30000
-   qualipharmUrl: ${QUALIPHARM_URL}
-   qualipharmUsername: ${QUALIPHARM_USERNAME}
-   qualipharmPassword: ${QUALIPHARM_PASSWORD}
-   userService: ${USER_SERVICE}
-   adminService: ${ADMIN_SERVICE}
-   notificationService: ${NOTIFICATION_SERVICE}
+   user-service: ${USER_SERVICE}
+   
+   
 
-cloud:
-  aws:
-    region:
-      static: ${SERVER_REGION}
    
 spicelog: 
    fileName: './log/SpiceApplicationLog.log'
