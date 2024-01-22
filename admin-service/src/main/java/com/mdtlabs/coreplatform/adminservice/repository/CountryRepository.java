@@ -26,5 +26,6 @@ public interface CountryRepository extends JpaRepository<Country, Long> {
     Country findByIdAndTenantIdAndIsDeletedAndIsActive(Long id, Long tenantId, boolean b, boolean c);
 
     Country findByIdAndIsDeletedFalse(Long id);
-    
+
+    List<Country> findByIsDeletedFalseAndIsActiveTrue();
 }
