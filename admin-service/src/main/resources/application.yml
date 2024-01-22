@@ -30,38 +30,15 @@ spring:
          hibernate:
             dialect: org.hibernate.dialect.PostgreSQLDialect
             enable_lazy_load_no_trans: true
-
-eureka:
-   client:
-      serviceUrl:
-         defaultZone: http://servicediscovery:8761/eureka/
-
      
 springdoc:
   packagesToScan: com.mdtlabs.coreplatform.spiceadminservice
   
 app:
    url: http://localhost
-   swagger-server-url: http://localhost:8086/
-   sendgrid-apikey: REMOVED
-   mail-from: notifications@test.com
-   mail-host: ${MAIL_HOST:smtp.sendgrid.net}
-   mail-port: ${MAIL_PORT:587}
-   mail-user: ${MAIL_USER:apikey}
-   mail-password: ${MAIL_PASSWORD:REMOVED}
-   file-path: /home/ideas2it/Desktop
-   mail-send: ${MAIL_SEND:true}
-   page-count: ${PAGE_COUNT:10}
-   time-limit-in-hour: ${TIME_LIMIT_IN_HOUR:1}
-   login-count-limit: ${LOGIN_COUNT_LIMIT:5}
-   reset-password-count-limit: ${RESET_PASSWORD_COUNT_LIMIT:5}
-   forget-password-count-limit: ${FORGET_PASSWORD_COUNT_LIMIT:5}
-   public-key: public_key.der
-   private-key: private_key.der
+   swagger-server-url: http://localhost:8086/   
    user-service: ${USER_SERVICE}
-   
-   
-
+   auth-service: ${AUTH_SERVICE}
    
 spicelog: 
    fileName: './log/SpiceApplicationLog.log'

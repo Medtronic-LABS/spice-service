@@ -42,11 +42,7 @@ app:
       outbound:
          start: ${SHEDLOCK_OUTBOUND_START}
          stop: ${SHEDLOCK_OUTBOUND_STOP}
-   public-key: public_key.der
-   private-key: private_key.der
-   userService: ${USER_SERVICE}
-   adminService: ${ADMIN_SERVICE}
-   notificationService: ${NOTIFICATION_SERVICE}
+   auth-service: ${AUTH_SERVICE}
    
     
 scheduler:
