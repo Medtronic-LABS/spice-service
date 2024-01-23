@@ -48,4 +48,12 @@ class VillageControllerTest {
         assertNotNull(actualResponse);
         assertEquals(HttpStatus.OK, actualResponse.getStatusCode());
     }
+
+    @Test
+    void downloadFileTest() {
+        //then
+        SuccessResponse<byte[]> actualResponse = villageController.downloadVillage();
+        assertNotNull(actualResponse);
+        assertEquals(HttpStatus.OK, actualResponse.getStatusCode());
+    }
 }

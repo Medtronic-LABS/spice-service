@@ -18,6 +18,7 @@ import org.mockito.quality.Strictness;
 import org.springframework.mock.web.MockMultipartFile;
 import org.springframework.web.multipart.MultipartFile;
 
+import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.mockito.Mockito.atLeastOnce;
 import static org.mockito.Mockito.when;
 
@@ -39,7 +40,7 @@ import com.mdtlabs.coreplatform.commonservice.common.model.entity.Village;
  * The VillageServiceTest class is a JUnit test class that tests the functionality of the
  * VillageService class, specifically the uploadFile method.
  * </p>
- * 
+ *
  * @author Divya S
  */
 @ExtendWith(MockitoExtension.class)
@@ -158,5 +159,22 @@ public class VillageServiceTest {
         //then
         villageService.uploadFile(multipartFile);
         Mockito.verify(countryRepository, atLeastOnce()).findByIsDeletedFalseAndIsActiveTrue();
+    }
+
+    @Test
+    void testDownloadFile() {
+        Village village = TestDataProvider.getVillage();
+        village.setCountry(TestDataProvider.getCountry());
+        village.setDistrict(TestDataProvider.getDistrict());
+        village.setHealthFacility(TestDataProvider.getHealthFacility());
+        village.setChiefdom(TestDataProvider.getChiefdom());
+        List<Village> villages = List.of(village);
+
+        //when
+        when(villageRepository.findByIsDeletedFalseAndIsActiveTrue()).thenReturn(villages);
+
+        //then
+        byte[] actualFile = villageService.downloadFile();
+        assertNotNull(actualFile);
     }
 }

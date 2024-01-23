@@ -1,5 +1,6 @@
 package com.mdtlabs.coreplatform.adminservice.service.impl;
 
+import java.io.ByteArrayOutputStream;
 import java.io.IOException;
 import java.util.HashMap;
 import java.util.List;
@@ -10,6 +11,8 @@ import org.apache.commons.lang3.StringUtils;
 import org.apache.poi.ss.usermodel.Cell;
 import org.apache.poi.ss.usermodel.DataFormatter;
 import org.apache.poi.ss.usermodel.Row;
+import org.apache.poi.ss.usermodel.Sheet;
+import org.apache.poi.ss.usermodel.Workbook;
 import org.apache.poi.xssf.usermodel.XSSFSheet;
 import org.apache.poi.xssf.usermodel.XSSFWorkbook;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -26,6 +29,7 @@ import com.mdtlabs.coreplatform.adminservice.service.VillageService;
 import com.mdtlabs.coreplatform.commonservice.common.ErrorConstants;
 import com.mdtlabs.coreplatform.commonservice.common.exception.DataNotAcceptableException;
 import com.mdtlabs.coreplatform.commonservice.common.exception.DataNotFoundException;
+import com.mdtlabs.coreplatform.commonservice.common.exception.SpiceValidation;
 import com.mdtlabs.coreplatform.commonservice.common.logger.Logger;
 import com.mdtlabs.coreplatform.commonservice.common.model.entity.Chiefdom;
 import com.mdtlabs.coreplatform.commonservice.common.model.entity.Country;
@@ -182,9 +186,7 @@ public class VillageServiceImpl implements VillageService {
         newVillage.setName(villageName);
         newVillage.setCode(villageCode);
         newVillage.setHealthFacility(existingHealthFacility);
-
         setHealthFacility(metaGroup, newVillage, existingCountry, healthFacilityName, existingChiefDom, districtMap, healthFacilityCode, existingDistrict);
-        System.out.println("--" + newVillage);
         Village addedVillage = villageRepository.save(newVillage);
         update(districtMap.get(existingChiefDom.getName().toLowerCase()),
                 addedVillage.getName() + AdminConstants.VILLAGE_REFERENCE, addedVillage.getId(), addedVillage, metaGroup.get(AdminConstants.VILLAGES));
@@ -457,5 +459,53 @@ public class VillageServiceImpl implements VillageService {
         update(castedMeta,
                 existingDistrict.getName(), existingDistrict.getId(), existingDistrict, metaGroup.get(AdminConstants.DISTRICTS));
         return existingDistrict;
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    public byte[] downloadFile() {
+        List<Village> villages = villageRepository.findByIsDeletedFalseAndIsActiveTrue();
+
+        try (Workbook workbook = new XSSFWorkbook();
+             ByteArrayOutputStream byteArrayOutputStream = new ByteArrayOutputStream()) {
+            Sheet sheet = workbook.createSheet(AdminConstants.WORKSHEET);
+
+            // Create header row
+            Row headerRow = sheet.createRow(0);
+            headerRow.createCell(0).setCellValue(AdminConstants.COUNTRY);
+            headerRow.createCell(1).setCellValue(AdminConstants.COUNTRY_CODE);
+            headerRow.createCell(2).setCellValue(AdminConstants.DISTRICT);
+            headerRow.createCell(3).setCellValue(AdminConstants.DISTRICT_CODE);
+            headerRow.createCell(4).setCellValue(AdminConstants.CHIEFDOM);
+            headerRow.createCell(5).setCellValue(AdminConstants.CHIEFDOM_CODE);
+            headerRow.createCell(6).setCellValue(AdminConstants.HEALTH_FACILITY);
+            headerRow.createCell(7).setCellValue(AdminConstants.HEALTH_FACILITY_CODE);
+            headerRow.createCell(8).setCellValue(AdminConstants.VILLAGE);
+            headerRow.createCell(9).setCellValue(AdminConstants.VILLAGE_CODE);
+
+            // Populate data rows
+            int rowNum = 1;
+            for (Village village : villages) {
+                Row row = sheet.createRow(rowNum++);
+                row.createCell(0).setCellValue(village.getCountry().getName());
+                row.createCell(1).setCellValue(village.getCountry().getRegionCode());
+                row.createCell(2).setCellValue(village.getDistrict().getName());
+                row.createCell(3).setCellValue(village.getDistrict().getCode());
+                row.createCell(4).setCellValue(village.getChiefdom().getName());
+                row.createCell(5).setCellValue(village.getChiefdom().getCode());
+                row.createCell(6).setCellValue(village.getHealthFacility().getName());
+                row.createCell(7).setCellValue(village.getHealthFacility().getCode());
+                row.createCell(8).setCellValue(village.getName());
+                row.createCell(9).setCellValue(village.getCode());
+            }
+
+            workbook.write(byteArrayOutputStream);
+            Logger.logInfo("Excel file generated successfully.");
+            return byteArrayOutputStream.toByteArray();
+
+        } catch (IOException e) {
+            throw new SpiceValidation(10004);
+        }
     }
 }

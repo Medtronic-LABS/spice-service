@@ -46,4 +46,18 @@ public class VillageController {
         villageService.uploadFile(multipartFile);
         return new SuccessResponse<>(SuccessCode.FILE_UPLOAD, HttpStatus.OK);
     }
+
+    /**
+     * <p>
+     * The function `downloadVillage` is a POST request handler that downloads a file and returns a success
+     * response with the file bytes.
+     * </p>
+     *
+     * @return The method is returning a SuccessResponse object with a byte array and HttpStatus.OK.
+     */
+    @PostMapping("download-file")
+    public SuccessResponse<byte[]> downloadVillage() {
+        byte[] bytes = villageService.downloadFile();
+        return new SuccessResponse<>(SuccessCode.FILE_DOWNLOAD, bytes, HttpStatus.OK);
+    }
 }

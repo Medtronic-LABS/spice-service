@@ -24,4 +24,13 @@ public interface VillageService {
      *                      uploaded
      */
     void uploadFile(MultipartFile multipartFile);
+
+    /**
+     * <p>
+     * The function "downloadFile" returns a byte array.
+     * </p>
+     *
+     * @return A byte array is being returned.
+     */
+    byte[] downloadFile();
 }

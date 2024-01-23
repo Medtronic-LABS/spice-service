@@ -32,4 +32,5 @@ public class AdminConstants {
 
     public static final String VILLAGE_REFERENCE = "__village__";
     public static final String ID_REFERENCE = "__id__";
+    public static final String WORKSHEET = "Worksheet";
 }
