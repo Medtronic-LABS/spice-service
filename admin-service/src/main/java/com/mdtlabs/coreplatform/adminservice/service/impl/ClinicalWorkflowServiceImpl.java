@@ -1,0 +1,112 @@
+package com.mdtlabs.coreplatform.adminservice.service.impl;
+
+import java.util.List;
+import java.util.Objects;
+
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
+import org.springframework.stereotype.Service;
+
+import com.mdtlabs.coreplatform.adminservice.repository.ClinicalWorkflowRepository;
+import com.mdtlabs.coreplatform.adminservice.service.ClinicalWorkflowService;
+import com.mdtlabs.coreplatform.commonservice.common.CommonUtil;
+import com.mdtlabs.coreplatform.commonservice.common.Constants;
+import com.mdtlabs.coreplatform.commonservice.common.FieldConstants;
+import com.mdtlabs.coreplatform.commonservice.common.exception.BadRequestException;
+import com.mdtlabs.coreplatform.commonservice.common.exception.DataConflictException;
+import com.mdtlabs.coreplatform.commonservice.common.exception.DataNotAcceptableException;
+import com.mdtlabs.coreplatform.commonservice.common.exception.DataNotFoundException;
+import com.mdtlabs.coreplatform.commonservice.common.model.dto.ResponseListDTO;
+import com.mdtlabs.coreplatform.commonservice.common.model.dto.SearchRequestDTO;
+import com.mdtlabs.coreplatform.commonservice.common.model.entity.ClinicalWorkflow;
+import com.mdtlabs.coreplatform.commonservice.common.util.Pagination;
+
+
+@Service
+public class ClinicalWorkflowServiceImpl implements ClinicalWorkflowService {
+
+    @Autowired
+    private ClinicalWorkflowRepository workflowRepository;
+    
+    /**
+     * {@inheritDoc}
+     */
+    public ClinicalWorkflow createWorkflow(ClinicalWorkflow workflow) {
+        if (workflowRepository.existsByNameIgnoreCaseAndCountryIdAndIsDeletedFalse(workflow.getName(),
+            workflow.getCountryId())) {
+            throw new DataConflictException(2201, workflow.getName());
+        }
+        workflow
+            .setWorkflowName(workflow.getName().toLowerCase().replaceAll(Constants.SPACE, Constants.UNDER_SCORE));
+        workflow.setModuleType(FieldConstants.CUSTOMIZED);
+        return workflowRepository.save(workflow);
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    public ResponseListDTO<ClinicalWorkflow> getWorkflows(SearchRequestDTO searchRequestDto) {
+        if (Objects.isNull(searchRequestDto.getCountryId()) || 0 == searchRequestDto.getCountryId()) {
+            throw new DataNotAcceptableException(1001);
+        }
+        Pageable pageable = null;
+        if (searchRequestDto.getLimit() > 0) {
+            pageable = Pagination.setPagination(searchRequestDto.getSkip(), searchRequestDto.getLimit());
+        }
+        String searchTerm = searchRequestDto.getSearchTerm();
+        if (!CommonUtil.isValidSearchData(searchTerm, Constants.REGEX_SEARCH_PATTERN)) {
+            return new ResponseListDTO<>(null, Constants.LONG_ZERO);
+        }
+        Page<ClinicalWorkflow> workflows = workflowRepository
+            .getAccountWorkflows(searchRequestDto.getCountryId(), searchTerm, pageable);
+        return new ResponseListDTO<>(workflows.toList(), workflows.getTotalElements());
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    public ClinicalWorkflow updateWorkflow(ClinicalWorkflow workflow) {
+        if (Objects.isNull(workflow)) {
+            throw new BadRequestException(1003);
+        }
+        ClinicalWorkflow existingWorkflow = workflowRepository
+            .findByIdAndIsDeletedFalse(workflow.getId());
+        if (Objects.isNull(existingWorkflow)) {
+            throw new DataNotFoundException(2203);
+        }
+        workflow = workflowRepository.save(existingWorkflow);
+        return workflow;
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    public boolean removeWorkflowById(long id) {
+        if (Constants.ZERO == id) {
+            throw new DataNotAcceptableException(1003);
+        }
+        
+        ClinicalWorkflow existingWorkflow = workflowRepository.findByIdAndIsDeletedFalse(id);
+        if (Objects.isNull(existingWorkflow)) {
+            throw new DataNotFoundException(2203);
+        }
+        existingWorkflow.setDeleted(true);
+        workflowRepository.save(existingWorkflow);
+        return true;
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    public List<ClinicalWorkflow> getAllWorkflows() {
+        return workflowRepository.findByModuleType(Constants.CLINICAL);
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    public List<ClinicalWorkflow> getWorkflowsByIds(List<Long> workflowIds) {
+        return workflowRepository.findByIdInAndIsDeletedFalse(workflowIds);
+    }
+}

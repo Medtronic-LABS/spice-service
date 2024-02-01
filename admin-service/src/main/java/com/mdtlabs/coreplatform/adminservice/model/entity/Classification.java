@@ -9,6 +9,14 @@ import jakarta.persistence.Entity;
 import jakarta.persistence.Table;
 import lombok.Data;
 
+/**
+ * <p>
+ * This class is an Entity represent Classification fields.
+ * </p>
+ *
+ * @author Karthick M created on Jun 30, 2024
+ *
+ */
 @Data
 @Entity
 @Table(name = FieldConstants.TABLE_CLASSIFICATION)

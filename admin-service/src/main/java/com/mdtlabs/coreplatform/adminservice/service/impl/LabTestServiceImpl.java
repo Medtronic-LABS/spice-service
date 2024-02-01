@@ -66,7 +66,7 @@ public class LabTestServiceImpl implements LabTestService {
     public Boolean validateLabTest(LabTestDTO labTest) {
         LabTest labTestCountryDetail = labTestRepository.findByCountryIdAndNameAndIsDeletedAndTenantId(labTest.getCountryId(),
             labTest.getName(), false, labTest.getTenantId());
-        if (!Objects.isNull(labTestCountryDetail) && !Objects.equals(labTest.getId(), labTestCountryDetail.getId())) {
+        if (!Objects.isNull(labTestCountryDetail) && (Objects.isNull(labTest.getId()) || !Objects.equals(labTest.getId(), labTestCountryDetail.getId()))) {
             Logger.logError(labTest.getName() + " already exist(s) in the regional database.");
             throw new DataConflictException(18000, labTest.getName());
         }

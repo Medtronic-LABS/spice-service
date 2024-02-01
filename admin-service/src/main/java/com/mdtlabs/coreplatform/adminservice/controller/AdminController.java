@@ -11,7 +11,7 @@ import org.springframework.web.bind.annotation.RestController;
 
 import com.mdtlabs.coreplatform.adminservice.message.SuccessCode;
 import com.mdtlabs.coreplatform.adminservice.message.SuccessResponse;
-import com.mdtlabs.coreplatform.adminservice.model.dto.HealthFaclilityDTO;
+import com.mdtlabs.coreplatform.adminservice.model.dto.HealthFacilityDTO;
 import com.mdtlabs.coreplatform.adminservice.service.CountryService;
 import com.mdtlabs.coreplatform.adminservice.service.HealthFacilityService;
 import com.mdtlabs.coreplatform.commonservice.common.logger.Logger;
@@ -25,6 +25,13 @@ import com.mdtlabs.coreplatform.commonservice.common.model.dto.UserResponseDTO;
 import com.mdtlabs.coreplatform.commonservice.common.model.entity.Country;
 import com.mdtlabs.coreplatform.commonservice.common.model.entity.HealthFacility;
 
+/**
+ * <p>
+ * The AdminController class is a REST controller that handles requests related to Admin.
+ * </p>
+ *
+ * @author Karthick M
+ */
 @RestController
 @RequestMapping
 public class AdminController {
@@ -160,8 +167,8 @@ public class AdminController {
      * @return List(HealthFacility) - List of HealthFacility Entities
      */
     @PostMapping("/healthfacility/list")
-    public SuccessResponse<HealthFaclilityDTO> getHealthFacilityList(@RequestBody SearchRequestDTO requestDto) {
-        ResponseListDTO<HealthFaclilityDTO> response = healthFacilityService.getHealthFacilities(requestDto);
+    public SuccessResponse<HealthFacilityDTO> getHealthFacilityList(@RequestBody SearchRequestDTO requestDto) {
+        ResponseListDTO<HealthFacilityDTO> response = healthFacilityService.getHealthFacilities(requestDto);
         return new SuccessResponse<>(SuccessCode.GET_HEALTH_FACILITY, response.getData(), response.getTotalCount(), HttpStatus.OK);
     }
 
@@ -174,7 +181,7 @@ public class AdminController {
      * @return HealthFacilityDetailsDTO - HealthFacility details
      */
     @PostMapping("/healthfacility/details")
-    public SuccessResponse<HealthFaclilityDTO> getHealthFacilityDetails(@RequestBody SearchRequestDTO requestDto) {
+    public SuccessResponse<HealthFacilityDTO> getHealthFacilityDetails(@RequestBody SearchRequestDTO requestDto) {
         return new SuccessResponse<>(SuccessCode.GET_HEALTH_FACILITY, healthFacilityService.getHealthFacilityDetails(requestDto), HttpStatus.OK);
     }
 

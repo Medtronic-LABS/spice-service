@@ -52,7 +52,7 @@ public class MedicationServiceImpl implements MedicationService {
      */
     public List<Medication> createMedication(List<MedicationDTO> request) {
         Set<MedicationDTO> medicationSet = new HashSet<>(request);
-        if (request.size() != medicationSet.size()) {
+                if (request.size() != medicationSet.size()) {
             throw new DataNotAcceptableException(12013);
         }
         if (medicationSet.stream().anyMatch(medication -> Objects.isNull(medication.getTenantId()))) {
@@ -169,7 +169,7 @@ public class MedicationServiceImpl implements MedicationService {
         Page<Medication> medications = medicationRepository.getAllMedications(searchTerm,
             requestObject.getCountryId(), requestObject.getTenantId(), pageable);
         if (!Objects.isNull(medications) && !medications.isEmpty()) {
-            response = new ResponseListDTO<>(mapper.map( medications.stream().toList(), new TypeToken<List<MedicationDTO>>() {}.getType()) , medications.getTotalElements());
+            response = new ResponseListDTO<>(mapper.map(medications.stream().toList(), new TypeToken<List<MedicationDTO>>() {}.getType()) , medications.getTotalElements());
         }
         
         return response;

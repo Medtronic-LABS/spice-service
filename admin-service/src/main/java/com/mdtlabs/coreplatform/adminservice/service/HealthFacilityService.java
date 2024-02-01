@@ -1,6 +1,6 @@
 package com.mdtlabs.coreplatform.adminservice.service;
 
-import com.mdtlabs.coreplatform.adminservice.model.dto.HealthFaclilityDTO;
+import com.mdtlabs.coreplatform.adminservice.model.dto.HealthFacilityDTO;
 import com.mdtlabs.coreplatform.commonservice.common.model.dto.HealthFacilityRequestDTO;
 import com.mdtlabs.coreplatform.commonservice.common.model.dto.ResponseListDTO;
 import com.mdtlabs.coreplatform.commonservice.common.model.dto.SearchRequestDTO;
@@ -48,7 +48,7 @@ public interface HealthFacilityService {
      * @param request
      * @return HealthFaclilityDTO
      */
-    HealthFaclilityDTO getHealthFacilityDetails(SearchRequestDTO request);
+    HealthFacilityDTO getHealthFacilityDetails(SearchRequestDTO request);
 
     /**
      * Gets all health facilities
@@ -56,7 +56,7 @@ public interface HealthFacilityService {
      * @param request
      * @return ResponseListDTO<HealthFaclilityDTO>
      */
-    ResponseListDTO<HealthFaclilityDTO> getHealthFacilities(SearchRequestDTO request);
+    ResponseListDTO<HealthFacilityDTO> getHealthFacilities(SearchRequestDTO request);
 
     /**
      * Updates health facility

@@ -13,9 +13,10 @@ import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 
 import com.mdtlabs.coreplatform.adminservice.apiinterface.UserServiceApiInterface;
-import com.mdtlabs.coreplatform.adminservice.model.dto.HealthFaclilityDTO;
+import com.mdtlabs.coreplatform.adminservice.model.dto.HealthFacilityDTO;
 import com.mdtlabs.coreplatform.adminservice.repository.HealthFacilityRepository;
 import com.mdtlabs.coreplatform.adminservice.repository.VillageRepository;
+import com.mdtlabs.coreplatform.adminservice.service.ClinicalWorkflowService;
 import com.mdtlabs.coreplatform.adminservice.service.HealthFacilityService;
 import com.mdtlabs.coreplatform.commonservice.common.CommonUtil;
 import com.mdtlabs.coreplatform.commonservice.common.Constants;
@@ -28,6 +29,7 @@ import com.mdtlabs.coreplatform.commonservice.common.model.dto.ResponseListDTO;
 import com.mdtlabs.coreplatform.commonservice.common.model.dto.SearchRequestDTO;
 import com.mdtlabs.coreplatform.commonservice.common.model.dto.UserRequestDTO;
 import com.mdtlabs.coreplatform.commonservice.common.model.dto.UserResponseDTO;
+import com.mdtlabs.coreplatform.commonservice.common.model.entity.ClinicalWorkflow;
 import com.mdtlabs.coreplatform.commonservice.common.model.entity.HealthFacility;
 import com.mdtlabs.coreplatform.commonservice.common.model.entity.Village;
 import com.mdtlabs.coreplatform.commonservice.common.util.Pagination;
@@ -53,6 +55,9 @@ public class HealthFacilityServiceImpl implements HealthFacilityService {
     @Autowired
     private UserServiceApiInterface userServiceApiInterface;
 
+    @Autowired
+    private ClinicalWorkflowService clinicalWorkflowService;
+
     /**
      * {@inheritDoc}
      */
@@ -60,8 +65,10 @@ public class HealthFacilityServiceImpl implements HealthFacilityService {
         ModelMapper mapper = new ModelMapper();
         HealthFacility healthFacility =  mapper.map(request, HealthFacility.class);
         List<Village> villages = villageRepository.findByIdInAndIsDeletedAndIsActive(request.getLinkedVillageIds(), false, true);
+        List<ClinicalWorkflow> clinicalWorkflows = clinicalWorkflowService.getWorkflowsByIds(request.getClinicalWorkflowIds());
+        healthFacility.setClinicalWorkflows(clinicalWorkflows);
         healthFacility.setLinkedVillages(villages);
-        healthFacilityRepository.save(healthFacility);
+        healthFacility = healthFacilityRepository.save(healthFacility);
         return healthFacility;
     }
 
@@ -69,9 +76,6 @@ public class HealthFacilityServiceImpl implements HealthFacilityService {
      * {@inheritDoc}
      */
     public UserResponseDTO addHealthFacilityUser(UserRequestDTO request) {
-        if (!Objects.isNull(request.getVillageIds())) {
-            request.setVillages(villageRepository.findByIdInAndIsDeletedAndIsActive(request.getVillageIds(), false, false));
-        }
         return userServiceApiInterface.addAdmin(CommonUtil.getAuthToken(), UserSelectedTenantContextHolder.get(), request).getBody();
     }
 
@@ -79,19 +83,13 @@ public class HealthFacilityServiceImpl implements HealthFacilityService {
      * {@inheritDoc}
      */
     public UserResponseDTO updateHealthFacilityUser(UserRequestDTO request) {
-        //village update code yet to write
-        //
-        //
-        if (!Objects.isNull(request.getVillageIds())) {
-            request.setVillages(villageRepository.findByIdInAndIsDeletedAndIsActive(request.getVillageIds(), false, false));
-        }
         return userServiceApiInterface.updateAdmin(CommonUtil.getAuthToken(), UserSelectedTenantContextHolder.get(), request).getBody();
     }
 
     /**
      * {@inheritDoc}
      */
-    public HealthFaclilityDTO getHealthFacilityDetails(SearchRequestDTO request) {
+    public HealthFacilityDTO getHealthFacilityDetails(SearchRequestDTO request) {
         if (Objects.isNull(request.getId()) || Objects.isNull(request.getTenantId())) {
             throw new BadRequestException(20004);
         }
@@ -99,7 +97,7 @@ public class HealthFacilityServiceImpl implements HealthFacilityService {
         if (Objects.isNull(healthFacility)) {
             throw new DataNotFoundException(27007);
         }
-        return new ModelMapper().map(healthFacility, HealthFaclilityDTO.class);
+        return new ModelMapper().map(healthFacility, HealthFacilityDTO.class);
     }
 
     /**
@@ -108,7 +106,7 @@ public class HealthFacilityServiceImpl implements HealthFacilityService {
     public HealthFacility updateHealthFacility(HealthFacilityRequestDTO request) {
         ModelMapper mapper = new ModelMapper();
         mapper.getConfiguration().setPropertyCondition(Conditions.isNotNull());
-        HealthFacility healthFacility = healthFacilityRepository.findByIdAndIsDeletedFalse(request.getId());
+        HealthFacility healthFacility = healthFacilityRepository.findByIdAndTenantIdAndIsDeletedAndIsActive(request.getId(), request.getTenantId(), false, true);
         if (Objects.isNull(healthFacility)) {
             throw new DataNotFoundException(27007);
         }
@@ -119,10 +117,10 @@ public class HealthFacilityServiceImpl implements HealthFacilityService {
     /**
      * {@inheritDoc}
      */
-    public ResponseListDTO<HealthFaclilityDTO> getHealthFacilities(SearchRequestDTO request) {
+    public ResponseListDTO<HealthFacilityDTO> getHealthFacilities(SearchRequestDTO request) {
         String searchTerm = request.getSearchTerm();
         Pageable pageable = null;
-        ResponseListDTO<HealthFaclilityDTO> response = new ResponseListDTO<>();
+        ResponseListDTO<HealthFacilityDTO> response = new ResponseListDTO<>();
         if (!CommonUtil.isValidSearchData(searchTerm, Constants.SEARCH_TERM)) {
             response.setTotalCount(0L);
             return response;
@@ -136,7 +134,7 @@ public class HealthFacilityServiceImpl implements HealthFacilityService {
         Page<HealthFacility> healthFacilities = healthFacilityRepository.getHealthFacilities(request.getCountryId(), tenantIds, searchTerm, pageable);
 
         if (!Objects.isNull(healthFacilities) && !healthFacilities.isEmpty()) {
-            response.setData(new ModelMapper().map(healthFacilities.stream().toList(), new TypeToken<List<HealthFaclilityDTO>>() {
+            response.setData(new ModelMapper().map(healthFacilities.stream().toList(), new TypeToken<List<HealthFacilityDTO>>() {
             }.getType()));
             response.setTotalCount(healthFacilities.getTotalElements());
         }

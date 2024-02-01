@@ -1,0 +1,296 @@
+package com.mdtlabs.coreplatform.adminservice.service;
+
+import static org.junit.Assert.assertNull;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.mockito.Mockito.doNothing;
+import static org.mockito.Mockito.when;
+
+import java.util.ArrayList;
+import java.util.HashSet;
+import java.util.List;
+import java.util.Set;
+import java.util.UUID;
+
+import org.junit.jupiter.api.Assertions;
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.extension.ExtendWith;
+import org.mockito.InjectMocks;
+import org.mockito.Mock;
+import org.mockito.junit.jupiter.MockitoExtension;
+import org.modelmapper.ModelMapper;
+import org.modelmapper.TypeToken;
+import org.modelmapper.internal.InheritingConfiguration;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageImpl;
+import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Pageable;
+import org.springframework.data.domain.Sort;
+import org.springframework.data.redis.core.RedisTemplate;
+import org.springframework.data.redis.core.ValueOperations;
+
+import com.mdtlabs.coreplatform.adminservice.model.dto.MedicationDTO;
+import com.mdtlabs.coreplatform.adminservice.model.entity.Medication;
+import com.mdtlabs.coreplatform.adminservice.repository.MedicationRepository;
+import com.mdtlabs.coreplatform.adminservice.service.impl.MedicationServiceImpl;
+import com.mdtlabs.coreplatform.adminservice.util.TestConstants;
+import com.mdtlabs.coreplatform.adminservice.util.TestDataProvider;
+import com.mdtlabs.coreplatform.commonservice.common.Constants;
+import com.mdtlabs.coreplatform.commonservice.common.exception.DataConflictException;
+import com.mdtlabs.coreplatform.commonservice.common.exception.DataNotAcceptableException;
+import com.mdtlabs.coreplatform.commonservice.common.exception.DataNotFoundException;
+import com.mdtlabs.coreplatform.commonservice.common.model.dto.ResponseListDTO;
+import com.mdtlabs.coreplatform.commonservice.common.model.dto.SearchRequestDTO;
+
+@ExtendWith(MockitoExtension.class)
+public class MedicationServiceTest {
+    
+    @InjectMocks
+    MedicationServiceImpl medicationService;
+
+    @Mock
+    MedicationRepository medicationRepository;
+
+    @Mock
+    ModelMapper modelMapper;
+
+    @Test
+    void addDuplicateMedication() {
+        //given
+        List<MedicationDTO> medications = TestDataProvider.getMedicationDTOs();
+        medications.add(TestDataProvider.getMedicationDTO());
+        //then
+        Assertions.assertThrows(DataNotAcceptableException.class,
+                () -> medicationService.createMedication(medications));
+    }
+
+    @Test
+    void addMedication() {
+        //given
+        List<MedicationDTO> medications = TestDataProvider.getMedicationDTOs();
+        Set<MedicationDTO> medicationSet = new HashSet<>(medications);
+        List<Medication> medications2 = TestDataProvider.getMedications();
+        new ModelMapper().map(medications, new TypeToken<List<Medication>>() {}.getType());
+        //when
+        when(medicationRepository.saveAll(medications2)).thenReturn(medications2);
+        when(modelMapper.map(medications, new TypeToken<List<Medication>>() {}.getType())).thenReturn(medications2);
+        //then
+        List<Medication> actualMedications = medicationService.createMedication(medications);
+        assertNotNull(actualMedications);
+        assertFalse(actualMedications.isEmpty());
+        assertEquals(medications.size(), actualMedications.size());
+        assertEquals(medications2.get(0), actualMedications.get(0));
+    }
+
+    @Test
+    void testUpdateMedication() {
+        //given
+        MedicationDTO request = TestDataProvider.getMedicationDTO();
+        Medication medication = TestDataProvider.getMedication();
+
+        //when
+        when(medicationRepository.getMedicationByMandatoryFields(
+                medication.getClassificationId(), medication.getBrandId(), medication.getDosageFormId(),
+                medication.getCountryId(), medication.getName(), medication.getTenantId())).thenReturn(medication);
+        when(medicationRepository.findByIdAndIsDeletedFalseAndTenantId(medication.getId(),
+                medication.getTenantId())).thenReturn(medication);
+        when(modelMapper.getConfiguration()).thenReturn(new InheritingConfiguration());
+        doNothing().when(modelMapper).map(request, medication);
+        when(medicationRepository.save(medication)).thenReturn(medication);
+
+        //then
+        Medication actualMedication = medicationService.updateMedication(request);
+        assertNotNull(actualMedication);
+        assertEquals(medication.getName(), actualMedication.getName());
+    }
+
+    @Test
+    void testValidateMedication() {
+        //given
+        MedicationDTO medicationDTO = TestDataProvider.getMedicationDTO();
+        Medication medication = TestDataProvider.getMedication();
+
+        //when
+        when(medicationRepository.getMedicationByMandatoryFields(medication.getClassificationId(), medication.getBrandId(),
+                medication.getDosageFormId(), medication.getCountryId(), medication.getName(), medication.getTenantId()))
+                .thenReturn(medication);
+
+        //then
+        Boolean actualMedication = medicationService.validateMedication(medicationDTO);
+        assertNotNull(actualMedication);
+        assertTrue(actualMedication);
+    }
+
+    @Test
+    void testGetMedicationById() {
+        //given
+        SearchRequestDTO requestDTO = TestDataProvider.getSearchRequestDTO();
+        Medication medication = TestDataProvider.getMedication();
+        requestDTO.setId(TestConstants.ONE);
+
+        //when
+        when(medicationRepository.findByIdAndIsDeletedFalseAndTenantId(requestDTO.getId(),
+                requestDTO.getTenantId())).thenReturn(medication);
+
+        //then
+        Medication actualMedication = medicationService.getMedicationById(requestDTO);
+        assertNotNull(actualMedication);
+        assertEquals(medication.getName(), actualMedication.getName());
+        assertEquals(medication, actualMedication);
+    }
+
+    @Test
+    void testGetAllMedications() {
+        //given
+        SearchRequestDTO requestDTO = TestDataProvider.getSearchRequestDTO();
+        requestDTO.setSearchTerm("par");
+        requestDTO.setCountryId(TestConstants.ONE);
+        requestDTO.setTenantId(TestConstants.ONE);
+        List<Medication> medications = TestDataProvider.getMedications();
+        Page<Medication> medicationPage = new PageImpl<>(medications);
+        Pageable pageable = PageRequest.of(Constants.ZERO, TestConstants.TEN,
+                Sort.by("updated_at").descending());
+        List<MedicationDTO> medicationDTOs = TestDataProvider.getMedicationDTOs();
+        
+        when(medicationRepository.getAllMedications(requestDTO.getSearchTerm(),
+                requestDTO.getCountryId(), requestDTO.getTenantId(), pageable)).thenReturn(medicationPage);
+        when(modelMapper.map(medicationPage.stream().toList(), new TypeToken<List<MedicationDTO>>() {}.getType())).thenReturn(medicationDTOs);
+
+        //then
+        ResponseListDTO<MedicationDTO> actualMedications = medicationService.getAllMedications(requestDTO);
+        assertNotNull(actualMedications);
+    }
+
+    @Test
+    void getAllMedicationsInvalidSearch() {
+        //given
+        SearchRequestDTO requestDTO = TestDataProvider.getSearchRequestDTO();
+        requestDTO.setCountryId(TestConstants.ONE);
+        requestDTO.setTenantId(TestConstants.ONE);
+        
+        //then
+        ResponseListDTO<MedicationDTO> actualMedications = medicationService.getAllMedications(requestDTO);
+        assertNotNull(actualMedications);
+         
+        assertEquals(null, actualMedications.getData());
+    }
+
+    @Test
+    void testDeleteMedicationById() {
+        //given
+        SearchRequestDTO requestDTO = TestDataProvider.getSearchRequestDTO();
+        requestDTO.setId(TestConstants.ONE);
+        Medication medication = TestDataProvider.getMedication();
+        medication.setDeleted(true);
+
+        //when
+        when(medicationRepository.findByIdAndIsDeletedFalseAndTenantId(requestDTO.getId(),
+                requestDTO.getTenantId())).thenReturn(medication);
+        when(medicationRepository.save(medication)).thenReturn(medication);
+
+        //then
+        Boolean actualMedication = medicationService.deleteMedicationById(requestDTO);
+        assertNotNull(actualMedication);
+        assertTrue(actualMedication);
+    }
+
+
+    @Test
+    void testGetOtherMedication() {
+        //given
+        Medication medication = TestDataProvider.getMedication();
+
+        //when
+        when(medicationRepository.getOtherMedication(TestConstants.ONE, Constants.OTHER,
+                Constants.OTHER, Constants.OTHER, Constants.OTHER)).thenReturn(medication);
+
+        //then
+        Medication actualMedication = medicationService.getOtherMedication(TestConstants.ONE);
+        assertNotNull(actualMedication);
+        assertEquals(medication.getName(), actualMedication.getName());
+        assertEquals(medication, actualMedication);
+    }
+
+    @Test
+    void throwDataNotFoundException() {
+        //given
+        MedicationDTO medicationDTO = TestDataProvider.getMedicationDTO();
+        SearchRequestDTO requestDTO = TestDataProvider.getSearchRequestDTO();
+        Medication medication = TestDataProvider.getMedication();
+        requestDTO.setId(TestConstants.ONE);
+
+        //when
+        when(medicationRepository.getMedicationByMandatoryFields(
+                medication.getClassificationId(), medication.getBrandId(), medication.getDosageFormId(),
+                medication.getCountryId(), medication.getName(), medication.getTenantId())).thenReturn(medication);
+        when(medicationRepository
+                .findByIdAndIsDeletedFalseAndTenantId(medication.getId(), medication.getTenantId())).thenReturn(null);
+        when(medicationRepository.findByIdAndIsDeletedFalseAndTenantId(requestDTO.getId(),
+                requestDTO.getTenantId())).thenReturn(null);
+
+        //then
+        assertThrows(DataNotFoundException.class, () -> medicationService.updateMedication(medicationDTO));
+        assertThrows(DataNotFoundException.class, () -> medicationService.getMedicationById(requestDTO));
+    }
+
+    @Test
+    void throwDataConflictException() {
+        //given
+        MedicationDTO medicationDTO = TestDataProvider.getMedicationDTO();
+        Medication medication = TestDataProvider.getMedication();
+        Medication existingMedication = TestDataProvider.getMedication();
+        existingMedication.setId(2l);
+
+        //when
+        when(medicationRepository.getMedicationByMandatoryFields(
+                medication.getClassificationId(), medication.getBrandId(), medication.getDosageFormId(),
+                medication.getCountryId(), medication.getName(), medication.getTenantId())).thenReturn(existingMedication);
+
+        //then
+        assertThrows(DataConflictException.class, () -> medicationService.updateMedication(medicationDTO));
+    }
+
+    // @Test
+    // void throwDataNotAcceptableException() {
+    //     //given
+    //     MedicationDTO medicationDTO = TestDataProvider.getMedicationDTO();
+    //     MedicationDTO medicationValidation = new MedicationDTO();
+    //     SearchRequestDTO requestDTO = TestDataProvider.getSearchRequestDTO();
+    //     Medication medication = TestDataProvider.getMedication();
+    //     medication.setId(TestConstants.ONE);
+    //     medication.setCountryId(TestConstants.TWO);
+
+    //     Medication existingMedication = TestDataProvider.getMedication();
+    //     existingMedication.setName("Dolo");
+
+    //     // Medication secondMedication = TestDataProvider.getMedication();
+    //     MedicationDTO secondMedication = TestDataProvider.getMedicationDTO();
+
+    //     secondMedication.setId(TestConstants.TWO);
+    //     Medication existingSecondMedication = TestDataProvider.getMedication();
+    //     existingSecondMedication.setId(TestConstants.TWO);
+    //     existingSecondMedication.setCountryId(TestConstants.TWO);
+    //     List<MedicationDTO> medications = new ArrayList<>();
+    //     medications.add(medicationDTO);
+    //     medications.add(medicationDTO);
+    //     //when
+    //     when(medicationRepository.getMedicationByMandatoryFields(
+    //             medication.getClassificationId(), medication.getBrandId(), medication.getDosageFormId(),
+    //             medication.getCountryId(), medication.getName(), medication.getTenantId())).thenReturn(medication);
+    //     when(medicationRepository
+    //             .findByIdAndIsDeletedFalseAndTenantId(TestConstants.ONE, medication.getTenantId())).thenReturn(existingMedication);
+    //     when(medicationRepository
+    //             .findByIdAndIsDeletedFalseAndTenantId(TestConstants.TWO, medication.getTenantId())).thenReturn(existingSecondMedication);
+
+    //     //then
+    //     assertThrows(DataNotAcceptableException.class, () -> medicationService.getAllMedications(requestDTO));
+    //     // assertThrows(DataNotAcceptableException.class, () -> medicationService.deleteMedicationById(requestDTO));
+    //     assertThrows(DataNotAcceptableException.class, () -> medicationService.updateMedication(medicationDTO));
+    //     assertThrows(DataNotAcceptableException.class, () -> medicationService.updateMedication(secondMedication));
+    //     assertThrows(DataNotAcceptableException.class, () -> medicationService.updateMedication(medicationValidation));
+    //     assertThrows(DataNotAcceptableException.class, () -> medicationService.createMedication(medications));
+    // }
+}

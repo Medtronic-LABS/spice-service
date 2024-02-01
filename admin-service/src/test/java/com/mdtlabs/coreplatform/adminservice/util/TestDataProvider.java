@@ -1,0 +1,279 @@
+package com.mdtlabs.coreplatform.adminservice.util;
+
+import static org.mockito.Mockito.mockStatic;
+
+import java.text.MessageFormat;
+import java.util.ArrayList;
+import java.util.Date;
+import java.util.HashSet;
+import java.util.List;
+import java.util.Set;
+
+import org.mockito.MockedStatic;
+import org.modelmapper.ModelMapper;
+
+import com.mdtlabs.coreplatform.adminservice.model.dto.ChiefdomDTO;
+import com.mdtlabs.coreplatform.adminservice.model.dto.DistrictDTO;
+import com.mdtlabs.coreplatform.adminservice.model.dto.HealthFacilityDTO;
+import com.mdtlabs.coreplatform.adminservice.model.dto.LabTestDTO;
+import com.mdtlabs.coreplatform.adminservice.model.dto.MedicationDTO;
+import com.mdtlabs.coreplatform.adminservice.model.entity.LabTest;
+import com.mdtlabs.coreplatform.adminservice.model.entity.Medication;
+import com.mdtlabs.coreplatform.commonservice.common.CommonUtil;
+import com.mdtlabs.coreplatform.commonservice.common.Constants;
+import com.mdtlabs.coreplatform.commonservice.common.contexts.UserContextHolder;
+import com.mdtlabs.coreplatform.commonservice.common.contexts.UserSelectedTenantContextHolder;
+import com.mdtlabs.coreplatform.commonservice.common.contexts.UserTenantsContextHolder;
+import com.mdtlabs.coreplatform.commonservice.common.model.dto.HealthFacilityRequestDTO;
+import com.mdtlabs.coreplatform.commonservice.common.model.dto.SearchRequestDTO;
+import com.mdtlabs.coreplatform.commonservice.common.model.dto.UserDTO;
+import com.mdtlabs.coreplatform.commonservice.common.model.dto.UserRequestDTO;
+import com.mdtlabs.coreplatform.commonservice.common.model.entity.Chiefdom;
+import com.mdtlabs.coreplatform.commonservice.common.model.entity.ClinicalWorkflow;
+import com.mdtlabs.coreplatform.commonservice.common.model.entity.Country;
+import com.mdtlabs.coreplatform.commonservice.common.model.entity.District;
+import com.mdtlabs.coreplatform.commonservice.common.model.entity.HealthFacility;
+import com.mdtlabs.coreplatform.commonservice.common.model.entity.Organization;
+import com.mdtlabs.coreplatform.commonservice.common.model.entity.Role;
+import com.mdtlabs.coreplatform.commonservice.common.model.entity.Timezone;
+import com.mdtlabs.coreplatform.commonservice.common.model.entity.User;
+import com.mdtlabs.coreplatform.commonservice.common.model.entity.Village;
+
+public class TestDataProvider {
+
+    public static ModelMapper modelMapper = new ModelMapper();
+    private static MockedStatic<CommonUtil> commonUtil;
+    private static MockedStatic<UserSelectedTenantContextHolder> userSelectedTenantContextHolder;
+    private static MockedStatic<UserTenantsContextHolder> userTenantsContextHolder;
+    private static MockedStatic<UserContextHolder> userContextHolder;
+    private static MockedStatic<MessageFormat> messageFormat;
+
+    public static void init() {
+        commonUtil = mockStatic(CommonUtil.class);
+        userSelectedTenantContextHolder = mockStatic(UserSelectedTenantContextHolder.class);
+        userTenantsContextHolder = mockStatic(UserTenantsContextHolder.class);
+        userContextHolder = mockStatic(UserContextHolder.class);
+        messageFormat = mockStatic(MessageFormat.class);
+    }
+
+    public static void getStaticMock() {
+        UserDTO userDTO = TestDataProvider.getUserDTO();
+        userDTO.setId(TestConstants.ONE);
+        userDTO.setIsSuperUser(Boolean.FALSE);
+        userDTO.setTenantId(TestConstants.ONE);
+        commonUtil.when(CommonUtil::getAuthToken).thenReturn("BearerTest");
+        userSelectedTenantContextHolder.when(UserSelectedTenantContextHolder::get).thenReturn(1L);
+        userTenantsContextHolder.when(UserTenantsContextHolder::get).thenReturn(List.of(1L));
+        userContextHolder.when(UserContextHolder::getUserDto).thenReturn(userDTO);
+    }
+
+    public static void getUserDtoMock(boolean isSuperUser) {
+        UserDTO userDTO = TestDataProvider.getUserDTO();
+        userDTO.setId(TestConstants.ONE);
+        userDTO.setIsSuperUser(isSuperUser);
+        userContextHolder.when(UserContextHolder::getUserDto).thenReturn(userDTO);
+    }
+
+    public static void getMessageValidatorMock() {
+        messageFormat.when(() -> MessageFormat.format("Invalid token.", TestConstants.ARGUMENT, TestConstants.MESSAGE)).thenReturn("message");
+        messageFormat.when(() -> MessageFormat.format("Invalid token.", TestConstants.ARGUMENT)).thenReturn("message");
+    }
+    
+    public static void cleanUp() {
+        commonUtil.close();
+        userSelectedTenantContextHolder.close();
+        userTenantsContextHolder.close();
+        userContextHolder.close();
+        messageFormat.close();
+    }
+
+    public static UserDTO getUserDTO() {
+        UserDTO userDTO = modelMapper.map(getUser(), UserDTO.class);
+        return userDTO;
+    }
+
+    public static User getUser() {
+        User user = new User();
+        user.setId(TestConstants.ONE);
+        user.setFirstName(TestConstants.FIRST_NAME);
+        user.setLastName(TestConstants.LAST_NAME);
+        user.setPhoneNumber(TestConstants.PHONE_NUMBER);
+        user.setUsername(TestConstants.USER_NAME);
+        user.setForgetPasswordTime(new Date());
+        user.setTenantId(TestConstants.ONE);
+        user.setCountryCode(TestConstants.COUNTRY_CODE);
+        user.getRoles().add(getRole());
+        user.setOrganizations(getSetOrganizations());
+        user.getSuiteAccess().add("Admin");
+        user.setTimezone(getTimezone());
+        return user;
+    }
+
+    public static Role getRole() {
+        Role role = new Role();
+        role.setId(TestConstants.ONE);
+        role.setName(Constants.ROLE_SUPER_ADMIN);
+        role.setLevel(1000l);
+        role.setSuiteAccessName("Admin");
+        return role;
+    }
+
+    public static Set<Organization> getSetOrganizations() {
+        Set<Organization> setOrganizations = new HashSet<>();
+        setOrganizations.add(getOrganization());
+        return setOrganizations;
+    }
+
+    public static Organization getOrganization() {
+        Organization organization = new Organization();
+        organization.setId(TestConstants.ONE);
+        organization.setFormName(TestConstants.FORM_NAME);
+        organization.setFormDataId(TestConstants.ONE);
+        organization.setName(TestConstants.ORGANIZATION_NAME);
+        organization.setFormDataId(TestConstants.ONE);
+        organization.setActive(Boolean.TRUE);
+        return organization;
+    }
+
+    public static Timezone getTimezone() {
+        Timezone timeZone = new Timezone();
+        timeZone.setAbbreviation(TestConstants.ABBREVIATION);
+        timeZone.setDescription(TestConstants.DESCRIPTION);
+        timeZone.setOffset(TestConstants.OFFSET);
+        return timeZone;
+    }
+
+    public static LabTest getLabTest() {
+        LabTest labTest = new LabTest();
+        labTest.setName(TestConstants.LAB_TEST_NAME);
+        labTest.setTenantId(1l);
+        labTest.setCountryId(1l);
+        return labTest;
+    }
+
+    public static LabTestDTO getLabTestDTO() {
+        LabTestDTO labTest = new LabTestDTO();
+        labTest.setName(TestConstants.LAB_TEST_NAME);
+        labTest.setTenantId(1l);
+        labTest.setCountryId(1l);
+        return labTest;
+    }
+
+    public static SearchRequestDTO getSearchRequestDTO() {
+        SearchRequestDTO requestDTO = new SearchRequestDTO();
+        requestDTO.setId(5L);
+        requestDTO.setTenantId(15L);
+        return requestDTO;
+    }
+
+    public static List<Medication> getMedications() {
+        List<Medication> medications = new ArrayList<>();
+        medications.add(getMedication());
+        return medications;
+    }
+
+    public static Medication getMedication() {
+        Medication medication = new Medication();
+        medication.setClassificationId(TestConstants.ONE);
+        medication.setTenantId(TestConstants.ONE);
+        medication.setBrandId(TestConstants.ONE);
+        medication.setCountryId(TestConstants.ONE);
+        medication.setDosageFormId(TestConstants.ONE);
+        medication.setName(TestConstants.MEDICATION_NAME);
+        return medication;
+    }
+
+    public static List<MedicationDTO> getMedicationDTOs() {
+        List<MedicationDTO> medications = new ArrayList<>();
+        medications.add(getMedicationDTO());
+        return medications;
+    }
+
+    public static MedicationDTO getMedicationDTO() {
+        MedicationDTO medication = new MedicationDTO();
+        medication.setClassificationId(TestConstants.ONE);
+        medication.setTenantId(TestConstants.ONE);
+        medication.setBrandId(TestConstants.ONE);
+        medication.setCountryId(TestConstants.ONE);
+        medication.setDosageFormId(TestConstants.ONE);
+        medication.setName(TestConstants.MEDICATION_NAME);
+        return medication;
+    }
+
+    public static HealthFacilityRequestDTO getHealthFacilityRequestDTO() {
+        HealthFacilityRequestDTO requestDTO = new HealthFacilityRequestDTO();
+        requestDTO.setName("ABC");
+        requestDTO.setChiefdom(getChiefdom());
+        requestDTO.setTenantId(TestConstants.ONE);
+        requestDTO.setDistrict(getDistrict());
+        requestDTO.setCountry(getCountry());
+        requestDTO.setUsers(List.of(getUserRequestDTO()));
+        return requestDTO;
+    }
+    
+    public static UserRequestDTO getUserRequestDTO() {
+        UserRequestDTO user = new UserRequestDTO();
+        user.setFirstName(TestConstants.FIRST_NAME);
+        user.setLastName(TestConstants.LAST_NAME);
+        user.setPhoneNumber(TestConstants.PHONE_NUMBER);
+        user.setUsername(TestConstants.USER_NAME);
+        user.setTenantId(TestConstants.ONE);
+        user.setCountryCode(TestConstants.COUNTRY_CODE);
+        user.setRoleIds(List.of(1l));
+        user.setCountry(getCountry());
+        return user;
+    }
+
+    public static Country getCountry() {
+        Country country = new Country();
+        country.setName("SL");
+        country.setUnitMeasurement("+23");
+        return country;
+    }
+
+    public static HealthFacility getHealthFacility() {
+        HealthFacility healthFacility = new HealthFacility();
+        healthFacility.setName("ABC");
+        healthFacility.setChiefdom(getChiefdom());
+        healthFacility.setTenantId(TestConstants.ONE);
+        healthFacility.setDistrict(getDistrict());
+        healthFacility.setCountry(getCountry());
+        healthFacility.setLinkedVillages(List.of(getVillage()));
+        return healthFacility;
+    }
+
+    public static Village getVillage() {
+        Village village = new Village();
+        village.setId(1l);
+        village.setName("village 1");
+        return village;
+    }
+
+    public static HealthFacilityDTO getHealthFacilityDTO() {
+        HealthFacilityDTO healthFacility = new HealthFacilityDTO();
+        healthFacility.setName("ABC");
+        healthFacility.setChiefdom(new ChiefdomDTO());
+        healthFacility.setTenantId(TestConstants.ONE);
+        healthFacility.setDistrict(new DistrictDTO());
+        healthFacility.setLinkedVillages(List.of(getVillage()));
+        return healthFacility;
+    }
+
+    public static Chiefdom getChiefdom() {
+        Chiefdom chiefdom = new Chiefdom();
+        chiefdom.setName("Chiefdom");
+        return chiefdom;
+    }
+
+    public static District getDistrict() {
+        District district = new District();
+        district.setName("District");
+        return district;
+    }
+
+    public static ClinicalWorkflow getClinicalWorkflow() {
+        ClinicalWorkflow clinicalWorkflow = new ClinicalWorkflow();
+        clinicalWorkflow.setName("TB");
+        return clinicalWorkflow;
+    }
+}

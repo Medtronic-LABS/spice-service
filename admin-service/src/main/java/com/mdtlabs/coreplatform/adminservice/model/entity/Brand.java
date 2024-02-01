@@ -9,6 +9,14 @@ import com.mdtlabs.coreplatform.commonservice.common.model.entity.BaseEntity;
 
 import lombok.Data;
 
+/**
+ * <p>
+ * This class is an Entity represent Brand fields.
+ * </p>
+ *
+ * @author Karthick M created on Jun 30, 2024
+ *
+ */
 @Data
 @Entity
 @Table(name = FieldConstants.TABLE_BRAND)

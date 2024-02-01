@@ -1,6 +1,10 @@
 package com.mdtlabs.coreplatform.adminservice.repository;
 
+import java.util.List;
+
 import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.Query;
+import org.springframework.data.repository.query.Param;
 import org.springframework.stereotype.Repository;
 
 import com.mdtlabs.coreplatform.commonservice.common.model.entity.District;
@@ -17,4 +21,10 @@ import com.mdtlabs.coreplatform.commonservice.common.model.entity.District;
  */
 @Repository
 public interface DistrictRepository extends JpaRepository<District, Long> {
+
+    String GET_DISTRICT = "FROM Chiefdom as chiefdom WHERE (:countryId is null OR chiefdom.country.id=:countryId)"
+    + " AND chiefdom.isDeleted=false AND chiefdom.isActive=true";
+
+    @Query(value = GET_DISTRICT)
+    List<District> getDistricts(@Param("countryId") Long countryId);
 }

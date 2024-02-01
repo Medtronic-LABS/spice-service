@@ -24,7 +24,7 @@ import com.mdtlabs.coreplatform.commonservice.common.model.entity.Village;
  * @author Divya S
  */
 @RestController
-@RequestMapping("village")
+@RequestMapping()
 public class VillageController {
 
     @Autowired
@@ -41,7 +41,7 @@ public class VillageController {
      *                      parameter and should be obtained from the request's multipart form data.
      * @return The method is returning a SuccessResponse object with a list of Village objects.
      */
-    @PostMapping("/upload-file")
+    @PostMapping("/region/upload-file")
     public SuccessResponse<List<Village>> uploadVillage(@RequestParam("villages") MultipartFile multipartFile) {
         villageService.uploadFile(multipartFile);
         return new SuccessResponse<>(SuccessCode.FILE_UPLOAD, HttpStatus.OK);
@@ -55,7 +55,7 @@ public class VillageController {
      *
      * @return The method is returning a SuccessResponse object with a byte array and HttpStatus.OK.
      */
-    @PostMapping("download-file")
+    @PostMapping("/region/download-file")
     public SuccessResponse<byte[]> downloadVillage() {
         byte[] bytes = villageService.downloadFile();
         return new SuccessResponse<>(SuccessCode.FILE_DOWNLOAD, bytes, HttpStatus.OK);

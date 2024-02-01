@@ -21,7 +21,7 @@ import com.mdtlabs.coreplatform.commonservice.common.model.entity.Country;
 @Repository
 public interface CountryRepository extends JpaRepository<Country, Long> {
 
-    List<Country> findByCountryCodeOrNameIgnoreCase(String countryCode, String strip);
+    List<Country> findByPhoneNumberCodeOrNameIgnoreCase(String countryCode, String strip);
 
     Country findByIdAndTenantIdAndIsDeletedAndIsActive(Long id, Long tenantId, boolean b, boolean c);
 

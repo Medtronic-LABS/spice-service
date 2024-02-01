@@ -21,6 +21,13 @@ import com.mdtlabs.coreplatform.adminservice.service.MedicationService;
 import com.mdtlabs.coreplatform.commonservice.common.model.dto.ResponseListDTO;
 import com.mdtlabs.coreplatform.commonservice.common.model.dto.SearchRequestDTO;
 
+/**
+ * <p>
+ * The MedicationController class is a REST controller that handles requests related to Medication.
+ * </p>
+ *
+ * @author Karthick M
+ */
 @RestController
 @RequestMapping("/medication")
 public class MedicationController {

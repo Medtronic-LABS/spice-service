@@ -19,6 +19,13 @@ import com.mdtlabs.coreplatform.commonservice.common.logger.Logger;
 import com.mdtlabs.coreplatform.commonservice.common.model.dto.ResponseListDTO;
 import com.mdtlabs.coreplatform.commonservice.common.model.dto.SearchRequestDTO;
 
+/**
+ * <p>
+ * The LabTestController class is a REST controller that handles requests related to LabTest.
+ * </p>
+ *
+ * @author Karthick M
+ */
 @RestController
 @RequestMapping("/labtest")
 public class LabTestController {

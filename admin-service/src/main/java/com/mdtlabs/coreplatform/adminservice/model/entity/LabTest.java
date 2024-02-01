@@ -8,6 +8,14 @@ import jakarta.persistence.Entity;
 import jakarta.persistence.Table;
 import lombok.Data;
 
+/**
+ * <p>
+ * This class is an Entity represent LabTest fields.
+ * </p>
+ *
+ * @author VigneshKumar created on Jun 30, 2022
+ *
+ */
 @Data
 @Entity
 @Table(name = FieldConstants.TABLE_LAB_TEST)

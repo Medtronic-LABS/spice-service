@@ -2,13 +2,17 @@ package com.mdtlabs.coreplatform.adminservice.model.dto;
 
 import java.util.List;
 
-import com.mdtlabs.coreplatform.commonservice.common.model.dto.UserResponseDTO;
 import com.mdtlabs.coreplatform.commonservice.common.model.entity.Village;
 
 import lombok.Data;
 
+/**
+ * This is a DTO class for request handling.
+ * 
+ * @author Karthick M Created on 30 Jun 2024
+ */
 @Data
-public class HealthFaclilityDTO {
+public class HealthFacilityDTO {
 
     private Long id;
     
@@ -22,9 +26,9 @@ public class HealthFaclilityDTO {
 
     private String address;
 
-    private Long districtId;
+    private DistrictDTO district;
 
-    private Long chiefdomId;
+    private ChiefdomDTO chiefdom;
 
     private Long cityId;
 

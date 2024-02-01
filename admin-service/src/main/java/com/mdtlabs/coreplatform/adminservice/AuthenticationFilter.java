@@ -38,6 +38,7 @@ import com.mdtlabs.coreplatform.commonservice.common.model.dto.RoleDTO;
 import com.mdtlabs.coreplatform.commonservice.common.model.dto.UserDTO;
 import com.mdtlabs.coreplatform.commonservice.common.repository.ApiRolePermissionRepository;
 
+import feign.FeignException;
 import jakarta.servlet.FilterChain;
 import jakarta.servlet.ServletException;
 import jakarta.servlet.http.HttpServletRequest;
@@ -79,10 +80,11 @@ public class AuthenticationFilter extends OncePerRequestFilter {
 			filterChain.doFilter(request, response);
 		} else {
 			String token = request.getHeader(HttpHeaders.AUTHORIZATION);
+			String client = request.getHeader(Constants.HEADER_CLIENT);
 			if (StringUtils.isNotBlank(token) && token.startsWith(Constants.BEARER)) {
 				String tenantId = request.getHeader(Constants.HEADER_TENANT_ID);
 				try {
-					ContextsDTO userContexts = authServiceApiInterface.validateToken(token.substring(Constants.BEARER.length()));
+					ContextsDTO userContexts = authServiceApiInterface.validateToken(token.substring(Constants.BEARER.length()), client);
 					setAuthenticationInSecurityContext(userContexts, tenantId);
 					setApiRolesAgainstMethod();
 					boolean isExist = isValidRoleExist(userContexts.getUserDetail(), request);
@@ -91,7 +93,7 @@ public class AuthenticationFilter extends OncePerRequestFilter {
 					} else {
 						throw new Validation(20001);
 					}
-				} catch (Exception e) {
+				} catch (FeignException e) {
 					Logger.logError(e);
 					throw new Validation(20001);
 				}
@@ -289,15 +291,15 @@ public class AuthenticationFilter extends OncePerRequestFilter {
 	 */
 	private void setApiRolesAgainstMethod() {
 		if (apiPermissionMap.isEmpty()) {
-			apiRolePermissionRepository.findAll().stream().forEach(api -> {
-				if (StringUtils.isNotBlank(api.getRoles())) {
+			apiRolePermissionRepository.findByServiceName("adminservice").stream().forEach(api -> {
+				if (!api.getRoles().isEmpty()) {
 					Map<String, List<String>> apiRoleMap = new HashMap<>();
 					if (apiPermissionMap.get(api.getMethod()) == null) {
 						apiRoleMap = new HashMap<>();
 					} else {
 						apiRoleMap = apiPermissionMap.get(api.getMethod());
 					}
-					apiRoleMap.put(api.getApi(), Arrays.asList(api.getRoles().split("\\s*,\\s*")));
+					apiRoleMap.put(api.getApi(), api.getRoles());
 					apiPermissionMap.put(api.getMethod(), apiRoleMap);
 				}
 			});
@@ -341,21 +343,8 @@ public class AuthenticationFilter extends OncePerRequestFilter {
 	 * @return
 	 */
 	private boolean isOpenUri(HttpServletRequest request) {
-		return request.getRequestURI().contains("/user/forgot-password")
-				|| request.getRequestURI().contains("/user/update-password")
-				|| request.getRequestURI().contains("/webjars/swagger-ui")
+		return request.getRequestURI().contains("/webjars/swagger-ui")
 				|| request.getRequestURI().contains("/v3/api-docs")
-				|| request.getRequestURI().contains("/email/create")
-				|| request.getRequestURI().contains("/email/email-type")
-				|| request.getRequestURI().contains("/sms/save-outboundsms")
-				|| request.getRequestURI().contains("/sms/get-sms-template-values")
-				|| request.getRequestURI().contains("/user/verify-set-password")
-				|| request.getRequestURI().contains("/user/set-password")
-				|| request.getRequestURI().contains("/user/reset-password")
-				|| request.getRequestURI().contains("/static-data/health-check")
-				|| request.getRequestURI().contains("/data/health-check")
-				|| request.getRequestURI().contains("/email/health-check")
-				// || request.getRequestURI().contains("/user/test")
 				|| request.getRequestURI().contains("/health-check");
 	}
 
