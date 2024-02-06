@@ -9,15 +9,59 @@ import com.mdtlabs.coreplatform.adminservice.model.dto.RegionDataDTO;
 import com.mdtlabs.coreplatform.adminservice.model.dto.VillageDTO;
 import com.mdtlabs.coreplatform.commonservice.common.model.dto.ResponseListDTO;
 import com.mdtlabs.coreplatform.commonservice.common.model.dto.SearchRequestDTO;
+import com.mdtlabs.coreplatform.commonservice.common.model.entity.ApiRolePermission;
 
 public interface DataService {
 
+    /**
+     * <p>
+     * This method is used to get list of villages.
+     * </p>
+     *
+     * @param requestObject - request dto
+     * @return List of VillageDTO Entities.
+     */
     List<VillageDTO> getVillages(DataRequestDTO request);
 
+    /**
+     * <p>
+     * This method is used to get list of chiefdoms.
+     * </p>
+     *
+     * @param requestObject - request dto
+     * @return List of ChiefdomDTO Entities.
+     */
     List<ChiefdomDTO> getChiefDoms(DataRequestDTO request);
 
+
+    /**
+     * <p>
+     * This method is used to get list of districts.
+     * </p>
+     *
+     * @param requestObject - request dto
+     * @return List of DistrictDTO Entities.
+     */
     List<DistrictDTO> getDistricts(DataRequestDTO request);
 
+
+    /**
+     * <p>
+     * This method is used to get list of districts.
+     * </p>
+     *
+     * @param requestObject - request dto
+     * @return List of RegionDataDTO Entities.
+     */
     ResponseListDTO<RegionDataDTO> getRegionDetails(SearchRequestDTO request);
+
+    /**
+     * <p>
+     * To Get API Role permissions based on serviceName
+     * </p>
+     *
+     * @return List of ApiRolePermissions
+     */
+    List<ApiRolePermission> getApiRolePermissionsByServiceName(String serviceName);
     
 }

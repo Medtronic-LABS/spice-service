@@ -2,8 +2,11 @@ package com.mdtlabs.coreplatform.adminservice.controller;
 
 import java.util.List;
 
+import com.mdtlabs.coreplatform.commonservice.common.Constants;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
@@ -20,6 +23,7 @@ import com.mdtlabs.coreplatform.adminservice.service.DataService;
 import com.mdtlabs.coreplatform.commonservice.common.logger.Logger;
 import com.mdtlabs.coreplatform.commonservice.common.model.dto.ResponseListDTO;
 import com.mdtlabs.coreplatform.commonservice.common.model.dto.SearchRequestDTO;
+import com.mdtlabs.coreplatform.commonservice.common.model.entity.ApiRolePermission;
 
 /**
  * <p>
@@ -89,11 +93,11 @@ public class DataContoller {
 
     /**
      * <p>
-     * This method is used to get list of districts.
+     * This method is used to get list of Reginons.
      * </p>
      *
      * @param requestObject - request dto
-     * @return List of DistrictDTO Entities.
+     * @return List of Region Entities.
      */
     @PostMapping("/region-details")
     public SuccessResponse<RegionDataDTO> getRegionDetails(@RequestBody SearchRequestDTO request) {
@@ -104,6 +108,16 @@ public class DataContoller {
             HttpStatus.OK);
     }
 
-
+    /**
+     * <p>
+     * To Get API Role permissions based on serviceName
+     * </p>
+     *
+     * @return List of ApiRolePermissions
+     */
+    @GetMapping("/api-role-permissions/{serviceName}")
+    public List<ApiRolePermission> getApiRolePermissions(@PathVariable(value = Constants.SERVICE_NAME) String serviceName) {
+        return dataService.getApiRolePermissionsByServiceName(serviceName);
+    }
     
 }
