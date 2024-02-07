@@ -2,6 +2,8 @@ package com.mdtlabs.coreplatform.spiceservice.common;
 
 public class FieldConstants {
 
+    private FieldConstants() {}
+
     // household
     public static final String NAME = "name";
     public static final String VILLAGE_ID = "village_id";
@@ -23,8 +25,8 @@ public class FieldConstants {
     public static final String GENDER = "gender";
     public static final String HOUSEHOLD_RELATIONSHIP = "household_relationship";
 
-    private FieldConstants() {
-        
-    }
-
+    // form meta fields
+    public static final String FORM_INPUT = "form_input";
+    public static final String CLINICAL_WORKFLOW_ID = "clinical_workflow_id";
+    public static final String FORM_TYPE = "form_type";
 }

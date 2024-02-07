@@ -1,10 +1,11 @@
 package com.mdtlabs.coreplatform.spiceservice.common;
 
 public class TableConstants {
-    
+
+    private TableConstants() {}
+
     public static final String HOUSEHOLD = "house_hold";
     public static final String HOUSEHOLD_MEMBER = "household_member";
+    public static final String FORM_META = "form_meta";
 
-    private TableConstants() {
-    }
 }
