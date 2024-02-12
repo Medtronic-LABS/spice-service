@@ -12,7 +12,7 @@ package com.mdtlabs.coreplatform.spiceservice.message;
 public enum SuccessCode {
 
     // Household
-    HOUSEHOLD_SAVE(1001);
+    HOUSEHOLD_SAVE(1001), HOUSEHOLD_MEMBER_SAVE(1002), HOUSEHOLD_UPDATE(1003), HOUSEHOLD_MEMBER_UPDATE(1004), GOT_HOUSEHOLD(1005);
 
  
     private int key;

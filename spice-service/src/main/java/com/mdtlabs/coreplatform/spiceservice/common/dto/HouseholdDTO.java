@@ -15,10 +15,12 @@ public class HouseholdDTO {
     private String landmark;
     private String headPhoneNumber;
     private Integer noOfPeople;
+    private Long householdNo;
     private boolean ownedHandWashingFacilityWithSoap;
     private boolean ownedTreatedBedNet;
     private Boolean ownedAnImprovedLatrine;
     private Integer bedNetCount;
-    private List<HouseholdMember> householdMembers;
+    private List<HouseholdMemberDTO> householdMembers;
+    private boolean isValidHousehold = true;
 
 }

@@ -1,14 +1,12 @@
 package com.mdtlabs.coreplatform.spiceservice.household.service.impl;
 
-import org.modelmapper.ModelMapper;
+import com.mdtlabs.coreplatform.commonservice.common.CommonUtil;
+import com.mdtlabs.coreplatform.spiceservice.apiinterface.FhirServiceApiInterface;
+import com.mdtlabs.coreplatform.spiceservice.common.dto.HouseholdMemberDTO;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
 import com.mdtlabs.coreplatform.spiceservice.common.dto.HouseholdDTO;
-import com.mdtlabs.coreplatform.spiceservice.common.model.Household;
-import com.mdtlabs.coreplatform.spiceservice.common.model.HouseholdMember;
-import com.mdtlabs.coreplatform.spiceservice.household.repository.HouseholdMemberRepository;
-import com.mdtlabs.coreplatform.spiceservice.household.repository.HouseholdRepository;
 import com.mdtlabs.coreplatform.spiceservice.household.service.HouseholdService;
 
 /**
@@ -18,29 +16,36 @@ import com.mdtlabs.coreplatform.spiceservice.household.service.HouseholdService;
  * </p>
  *
  * @author Nandhakumar karthikeyan created on Jan 04, 2024
- * 
  */
 @Service
-public class HouseholdServiceImpl implements HouseholdService  {
-    
-    @Autowired
-    private HouseholdRepository householdRepository;
+public class HouseholdServiceImpl implements HouseholdService {
 
     @Autowired
-    private HouseholdMemberRepository householdMemberRepository;
-
-    private ModelMapper modelMapper = new ModelMapper();
+    private FhirServiceApiInterface fhirServiceApiInterface;
 
     @Override
-    public Household createHousehold(HouseholdDTO householdDTO) {
-        Household household = modelMapper.map(householdDTO, Household.class);
-        householdRepository.save(household);
-        return household;
+    public HouseholdDTO createHousehold(HouseholdDTO householdDTO) {
+        return fhirServiceApiInterface.createHouseHold(CommonUtil.getAuthToken(), CommonUtil.getClient(), householdDTO);
     }
 
     @Override
-    public HouseholdMember createHouseholdMember(HouseholdMember householdMember) {
-        return householdMemberRepository.save(householdMember);
+    public HouseholdDTO updateHousehold(HouseholdDTO householdDTO) {
+        return fhirServiceApiInterface.updateHouseHold(CommonUtil.getAuthToken(), CommonUtil.getClient(), householdDTO);
     }
-    
+
+    @Override
+    public HouseholdDTO getHousehold(String householdId) {
+        return fhirServiceApiInterface.getHouseHold(CommonUtil.getAuthToken(), CommonUtil.getClient(), householdId);
+    }
+
+    @Override
+    public HouseholdMemberDTO createHouseholdMember(HouseholdMemberDTO householdMemberDTO) {
+        return fhirServiceApiInterface.createHouseHoldMember(CommonUtil.getAuthToken(), CommonUtil.getClient(), householdMemberDTO);
+    }
+
+    @Override
+    public HouseholdMemberDTO updateHouseholdMember(HouseholdMemberDTO householdMemberDTO) {
+        return fhirServiceApiInterface.updateHouseHoldMember(CommonUtil.getAuthToken(), CommonUtil.getClient(), householdMemberDTO);
+    }
+
 }

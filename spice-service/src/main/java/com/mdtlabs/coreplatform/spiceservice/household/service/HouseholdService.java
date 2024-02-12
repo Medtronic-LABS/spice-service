@@ -2,6 +2,7 @@ package com.mdtlabs.coreplatform.spiceservice.household.service;
 
 
 import com.mdtlabs.coreplatform.spiceservice.common.dto.HouseholdDTO;
+import com.mdtlabs.coreplatform.spiceservice.common.dto.HouseholdMemberDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.model.Household;
 import com.mdtlabs.coreplatform.spiceservice.common.model.HouseholdMember;
 
@@ -12,24 +13,49 @@ import com.mdtlabs.coreplatform.spiceservice.common.model.HouseholdMember;
  * </p>
  *
  * @author Nandhakumar karthikeyan created on Jan 04, 2024
- * 
  */
 public interface HouseholdService {
 
     /**
-	 * Creates a new Household based on householdDTO.
-	 *
-	 * @param householdDTO Object with household details.
-	 * @return householdDTO - entity
-	 */
-    public Household createHousehold(HouseholdDTO householdDTO);
+     * The function creates a household using a list of household DTOs and returns a ResponseEntity with a
+     * string.
+     *
+     * @param householdDTO A list of HouseholdDTO objects.
+     * @return The method is returning a ResponseEntity object with a generic type of String.
+     */
+    HouseholdDTO createHousehold(HouseholdDTO householdDTO);
 
-	/**
-	 * Creates a new householdMember based on householdMember.
-	 *
-	 * @param householdMember Object with householdMember details.
-	 * @return householdMember - entity
-	 */
-    public HouseholdMember createHouseholdMember(HouseholdMember householdMember);
-    
+    /**
+     * The function updates a household using a list of household DTOs and returns a ResponseEntity with a
+     * string.
+     *
+     * @param householdDTO A list of HouseholdDTO objects.
+     * @return The method is returning a ResponseEntity object with a generic type of String.
+     */
+    HouseholdDTO updateHousehold(HouseholdDTO householdDTO);
+
+    /**
+     * To get household details
+     *
+     * @param householdId A HouseholdDTO objects.
+     * @return The method is returning a HouseholdDTO object.
+     */
+    HouseholdDTO getHousehold(String householdDTO);
+
+    /**
+     * To create household member
+     *
+     * @param HouseholdMemberDTO A HouseholdDTO Member.
+     * @return The method is returning a HouseholdMemberDTO object.
+     */
+    HouseholdMemberDTO createHouseholdMember(HouseholdMemberDTO householdMemberDTO);
+
+    /**
+     * To create household member
+     *
+     * @param HouseholdMemberDTO A HouseholdDTO Member.
+     * @return The method is returning a HouseholdMemberDTO object.
+     */
+    HouseholdMemberDTO updateHouseholdMember(HouseholdMemberDTO householdMemberDTO);
+
 }

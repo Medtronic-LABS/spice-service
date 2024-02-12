@@ -37,6 +37,7 @@ springdoc:
   
 app:
    url: http://localhost
+   fhir-service: ${FHIR_SERVICE}
    swagger-server-url: http://localhost:8087/
    shedlock:
       outbound:
