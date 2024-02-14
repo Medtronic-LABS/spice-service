@@ -32,6 +32,7 @@ import com.mdtlabs.coreplatform.adminservice.util.TestConstants;
 import com.mdtlabs.coreplatform.adminservice.util.TestDataProvider;
 import com.mdtlabs.coreplatform.commonservice.common.CommonUtil;
 import com.mdtlabs.coreplatform.commonservice.common.Constants;
+import com.mdtlabs.coreplatform.commonservice.common.contexts.UserContextHolder;
 import com.mdtlabs.coreplatform.commonservice.common.contexts.UserSelectedTenantContextHolder;
 import com.mdtlabs.coreplatform.commonservice.common.exception.BadRequestException;
 import com.mdtlabs.coreplatform.commonservice.common.exception.DataNotFoundException;
@@ -165,7 +166,7 @@ public class HealthFacilityServiceTest {
         TestDataProvider.init();
         TestDataProvider.getStaticMock();
 
-        when(userServiceApiInterface.addAdmin(CommonUtil.getAuthToken(), UserSelectedTenantContextHolder.get(), requestDTO)).thenReturn(responseEntity);
+        when(userServiceApiInterface.addAdmin(CommonUtil.getAuthToken(), UserContextHolder.getUserDto().getClient(), requestDTO)).thenReturn(responseEntity);
 
         UserResponseDTO responseDTO =healthFacilityService.addHealthFacilityUser(requestDTO);
         assertNotNull(responseDTO);
@@ -179,7 +180,7 @@ public class HealthFacilityServiceTest {
         TestDataProvider.init();
         TestDataProvider.getStaticMock();
 
-        when(userServiceApiInterface.updateAdmin(CommonUtil.getAuthToken(), UserSelectedTenantContextHolder.get(), requestDTO)).thenReturn(responseEntity);
+        when(userServiceApiInterface.updateAdmin(CommonUtil.getAuthToken(), UserContextHolder.getUserDto().getClient(), requestDTO)).thenReturn(responseEntity);
 
         UserResponseDTO responseDTO =healthFacilityService.updateHealthFacilityUser(requestDTO);
         assertNotNull(responseDTO);
@@ -194,32 +195,11 @@ public class HealthFacilityServiceTest {
         TestDataProvider.init();
         TestDataProvider.getStaticMock();
 
-        when(userServiceApiInterface.removeAdmin(CommonUtil.getAuthToken(), UserSelectedTenantContextHolder.get(), requestDTO)).thenReturn(responseEntity);
+        when(userServiceApiInterface.removeAdmin(CommonUtil.getAuthToken(), UserContextHolder.getUserDto().getClient(), requestDTO)).thenReturn(responseEntity);
 
         UserResponseDTO responseDTO =healthFacilityService.deleteHealthFacilityAdmin(requestDTO);
         assertNotNull(responseDTO);
         TestDataProvider.cleanUp();
-    }
-
-    @Test
-    void test() {
-        Village v = new Village();
-        v.setId(2l);
-        v.setName("Village");
-        District d = new District();
-        d.setName("district");
-        d.setId(1l);
-        v.setDistrict(d);
-        Country c = new Country();
-        c.setName("country");
-        c.setId(1l);
-        v.setCountry(c);
-        Chiefdom cd = new Chiefdom();
-        cd.setName("chiefdom");
-        cd.setId(1l);
-        v.setChiefdom(cd);
-
-        System.out.println(new ModelMapper().map(v, RegionDataDTO.class));
     }
 
 }

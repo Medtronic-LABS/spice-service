@@ -1,6 +1,10 @@
 package com.mdtlabs.coreplatform.spiceservice.staticdata.service;
 
+import java.util.List;
+
 import com.mdtlabs.coreplatform.spiceservice.common.dto.FormMetaDTO;
+import com.mdtlabs.coreplatform.spiceservice.common.dto.MetaDTO;
+import com.mdtlabs.coreplatform.spiceservice.common.dto.StaticUserDataResponseDTO;
 
 /**
  * <p>
@@ -28,5 +32,28 @@ public interface StaticDataService {
      * @return FormMetaDTO object.
      */
     FormMetaDTO getFormDataByFormTypeAndWorkflow(String workflowName, String formType);
+
+    /**
+     * Gets a user data like villages and healthfacility and user profile.
+     * 
+     * @return StaticUserDataResponseDTO
+     */
+    StaticUserDataResponseDTO getUserStaticData();
+
+    /**
+     * Gets form datas based on workflows.
+     * 
+     * @param workflowIds
+     * @return List<FormMetaDTO>
+     */
+    List<FormMetaDTO> getWorkflowFormDataForStaticData(List<Long> workflowIds);
+
+    /**
+     * Gets a meta data based in names.
+     * 
+     * @param metaNames
+     * @return MetaDTO
+     */
+    MetaDTO getMetadata(List<String> metaNames);
 
 }

@@ -10,18 +10,15 @@ import lombok.Data;
 @Data
 public class RegionDataDTO {
     
-    private Long id;
-
-    private String name;
-
-    private String type;
+    private Long villageId;
+    private String villageName;
+    private String villageType;
 
     private Long countryId;
     private String countryName;
 
     private String districtName;
     private Long districtId;
-
 
     private String chiefdomName;
     private Long chiefdomId;

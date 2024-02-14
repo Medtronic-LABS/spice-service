@@ -1,5 +1,7 @@
 package com.mdtlabs.coreplatform.adminservice;
 
+import java.util.Date;
+
 import lombok.NoArgsConstructor;
 
 /**
@@ -23,6 +25,8 @@ public class AdminConstants {
     public static final String CHIEFDOM_CODE = "cd_code";
     public static final String HEALTH_FACILITY_CODE = "hf_code";
     public static final String VILLAGE_CODE = "v_code";
+    public static final String VILLAGE_TYPE = "v_type";
+
 
     public static final String COUNTRIES = "countries";
     public static final String DISTRICTS = "districts";
@@ -33,4 +37,24 @@ public class AdminConstants {
     public static final String VILLAGE_REFERENCE = "__village__";
     public static final String ID_REFERENCE = "__id__";
     public static final String WORKSHEET = "Worksheet";
+
+    public static final String KEY_COUNTRY_CODE = "countryCode";
+    public static final String KEY_DISTRICT_CODE = "districtCode";
+    public static final String KEY_CHIEFDOM_CODE = "chiefdomCode";
+    public static final String KEY_VILLAGE_CODE = "villageCode";
+
+    public static final String KEY_COUNTRY_ID = "countryId";
+    public static final String KEY_DISTRICT_ID = "districtId";
+    public static final String KEY_CHIEFDOM_ID = "chiefdomId";
+    public static final String KEY_VILLAGE_ID = "villageId";
+
+    public static final String KEY_COUNTRY_NAME = "countryName";
+    public static final String KEY_DISTRICT_NAME = "districtName";
+    public static final String KEY_CHIEFDOM_NAME = "chiefdomName";
+    public static final String KEY_VILLAGE_NAME = "villageName";
+    public static final String KEY_VILLAGE_TYPE = "villageType";
+    public static final String KEY_COUNTRY_TENANT_ID = "countryTenantId";
+    public static final String KEY_DISTRICT_TENANT_ID = "districtTenantId";
+    public static final String KEY_CHIEFDOM_TENANT_ID = "chiefdomTenantId";
+    public static final String KEY_PARENT_TENANT_ID = "parentTenantId";
 }

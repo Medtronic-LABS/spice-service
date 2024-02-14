@@ -32,5 +32,5 @@ public interface VillageService {
      *
      * @return A byte array is being returned.
      */
-    byte[] downloadFile();
+    byte[] downloadFile(Long countryId);
 }

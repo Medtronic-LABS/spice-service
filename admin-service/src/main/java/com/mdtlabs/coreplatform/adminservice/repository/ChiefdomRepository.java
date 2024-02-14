@@ -25,11 +25,13 @@ public interface ChiefdomRepository extends JpaRepository<Chiefdom, Long> {
 
     String GET_CHIEFDOM_BY_DISTRICT = "FROM Chiefdom as chiefdom WHERE chiefdom.district.id=:id AND chiefdom.isDeleted=false AND chiefdom.isActive=true";
 
-    String GET_CHIEFDOM_BY_COUNTRY = "FROM Chiefdom as chiefdom WHERE (:countryId is null OR chiefdom.country.id=:countryId)"
-    + " AND (:districtId is null OR chiefdom.district.id=:districtId)"
-    + " AND chiefdom.isDeleted=false AND chiefdom.isActive=true";
-
-    @Query(value = GET_CHIEFDOM_BY_COUNTRY)
-    List<Chiefdom> getChiefdoms(@Param("countryId") Long countryId, @Param("districtId") Long districtId);
+    /**
+     * Fins chiefdom by counry and district
+     * 
+     * @param countryId
+     * @param districtId
+     * @return List<Chiefdom>
+     */
+    List<Chiefdom> findByCountryIdAndDistrictIdAndIsDeletedFalse(Long countryId, Long districtId);
 
 }

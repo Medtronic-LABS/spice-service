@@ -1,6 +1,7 @@
 package com.mdtlabs.coreplatform.adminservice.repository;
 
 import java.util.List;
+import java.util.Map;
 
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
@@ -26,23 +27,97 @@ import com.mdtlabs.coreplatform.commonservice.common.model.entity.Village;
 @Repository
 public interface VillageRepository extends JpaRepository<Village, Long> {
 
-    String GET_VILLAGES = "FROM Village as village WHERE (:countryId is null OR village.country.id=:countryId)"
-    + " AND (:districtId is null OR village.district.id=:districtId) AND (:chiefdomId is null OR village.chiefdom.id=:chiefdomId)"
-    + " AND (:healthFacilityId is null OR village.healthFacility.id=:healthFacilityId)"
+    String GET_VILLAGES = "FROM Village as village WHERE (:countryId is null OR village.countryId=:countryId)"
+    + " AND (:districtId is null OR village.districtId=:districtId) AND (:chiefdomId is null OR village.chiefdomId=:chiefdomId)"
     + " AND village.isDeleted=false AND village.isActive=true";
 
-    String GET_VILLAGES_BY_COUNTRY = "FROM Village as village WHERE (:countryId is null OR village.country.id=:countryId)"
+    String GET_VILLAGES_BY_COUNTRY = "FROM Village as village WHERE (:countryId is null OR village.countryId=:countryId)"
     + " AND village.isDeleted=false AND village.isActive=true";
 
-    List<Village> findByIdInAndIsDeletedAndIsActive(List<Long> linkedVillageIds, boolean b, boolean c);
+    String GET_REGION_DETAILS = "SELECT country.id AS countryId, country.name AS countryName, " 
+    + "chiefdom.id AS chiefdomId, chiefdom.name AS chiefdomName, "
+    + "district.id AS districtId, district.name AS districtName, "
+    + "village.id AS villageId, village.name AS villageName, village.TYPE AS villageType, "
+    + "country.region_code as countryCode, district.code AS districtCode, chiefdom.code AS chiefdomCode , village.code AS villageCode, "
+    + "country.tenant_id AS countryTenantId, district.tenant_id AS districtTenantId, chiefdom.tenant_id AS chiefdomTenantId "
+    + "FROM country AS country "
+    + "JOIN district AS district ON country.id = district.country_id "
+    + "JOIN chiefdom AS chiefdom ON district.id = chiefdom.district_id "
+    + "JOIN village AS village ON chiefdom.id = village.chiefdom_id ";
 
+    String GEGET_REGION_DETAILS_BY_COUNTRY = GET_REGION_DETAILS + "WHERE country.id=:countryId";
+
+    String GET_REGION_DETAILS_BY_SEARCH = GEGET_REGION_DETAILS_BY_COUNTRY 
+    + " AND (:searchTerm is null OR (lower(country.name) LIKE CONCAT('%',lower(:searchTerm),'%') OR "+ 
+    " lower(chiefdom.name) LIKE CONCAT('%',lower(:searchTerm),'%') OR " 
+    + "lower(district.name) LIKE CONCAT('%',lower(:searchTerm),'%') OR "
+    + "lower(village.name) LIKE CONCAT('%',lower(:searchTerm),'%')))";
+
+    /**
+     * Finds village by list of ids and isDeleted and isActive.
+     * 
+     * @param linkedVillageIds
+     * @param isDeleted
+     * @param isActive
+     * @return List<Village>
+     */
+    List<Village> findByIdInAndIsDeletedAndIsActive(List<Long> linkedVillageIds, boolean isDeleted, boolean isActive);
+
+    /**
+     * Gets Villages based on countryId and districtId and chiefomId
+     * 
+     * @param countryId
+     * @param districtId
+     * @param chiefdomId
+     * @return List<Village>
+     */
+    @Query(value = GET_VILLAGES)
+    List<Village> getVillages(@Param("countryId") Long countryId, @Param("districtId") Long districtId, @Param("chiefdomId") Long chiefdomId);
+    /**
+     * Finds village isDeleted and isActive.
+     * 
+     * @param isDeleted
+     * @param isActive
+     * @return List<Village>
+     */
     List<Village> findByIsDeletedFalseAndIsActiveTrue();
 
+    /**
+     * Finds village by id and isDeleted and isActive.
+     * 
+     * @param id
+     * @return Village
+     */
     Village findByIdAndIsDeletedFalseAndIsActiveTrue(Long id);
 
-    @Query(value = GET_VILLAGES)
-    List<Village> getVillages(@Param("countryId") Long countryId, @Param("districtId") Long districtId, @Param("chiefdomId") Long chiefdomId, @Param("healthFacilityId") Long healthFacilityId);
+    /**
+     * Finds village by countryId.
+     * 
+     * @param countryId
+     * @param pageable
+     * @return List<Map<String, Object>>
+     */
+    @Query(value = GET_REGION_DETAILS_BY_SEARCH, nativeQuery = true)
+    Page<Map<String, Object>> getRegionDetailsByCountry(@Param("countryId") Long countryId, @Param("searchTerm") String searchTerm, Pageable pageable);
 
-    @Query(value = GET_VILLAGES_BY_COUNTRY)
-    Page<Village> getVillagesByCountry(@Param("countryId") Long countryId, Pageable pageable);
+    /**
+     * Finds village by countryId.
+     * 
+     * @param countryId
+     * @param pageable
+     * @return List<Map<String, Object>>
+     */
+    @Query(value = GET_REGION_DETAILS, nativeQuery = true)
+    List<Map<String, Object>> getRegionDetails();
+
+    /**
+     * Finds village by countryId.
+     * 
+     * @param countryId
+     * @param pageable
+     * @return List<Map<String, Object>>
+     */
+    @Query(value = GEGET_REGION_DETAILS_BY_COUNTRY, nativeQuery = true)
+    List<Map<String, Object>> getRegionDetails(@Param("countryId") Long countryId);    
+
 }

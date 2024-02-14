@@ -1,15 +1,16 @@
 package com.mdtlabs.coreplatform.adminservice.service;
 
 import java.util.List;
+import java.util.Map;
 
 import com.mdtlabs.coreplatform.adminservice.model.dto.ChiefdomDTO;
 import com.mdtlabs.coreplatform.adminservice.model.dto.DataRequestDTO;
 import com.mdtlabs.coreplatform.adminservice.model.dto.DistrictDTO;
 import com.mdtlabs.coreplatform.adminservice.model.dto.RegionDataDTO;
-import com.mdtlabs.coreplatform.adminservice.model.dto.VillageDTO;
 import com.mdtlabs.coreplatform.commonservice.common.model.dto.ResponseListDTO;
 import com.mdtlabs.coreplatform.commonservice.common.model.dto.SearchRequestDTO;
 import com.mdtlabs.coreplatform.commonservice.common.model.entity.ApiRolePermission;
+import com.mdtlabs.coreplatform.commonservice.common.model.dto.VillageDTO;
 
 public interface DataService {
 
@@ -53,7 +54,7 @@ public interface DataService {
      * @param requestObject - request dto
      * @return List of RegionDataDTO Entities.
      */
-    ResponseListDTO<RegionDataDTO> getRegionDetails(SearchRequestDTO request);
+    ResponseListDTO<Map<String, Object>> getRegionDetails(SearchRequestDTO request);
 
     /**
      * <p>

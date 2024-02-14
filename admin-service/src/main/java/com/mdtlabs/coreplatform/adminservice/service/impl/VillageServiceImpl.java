@@ -26,6 +26,7 @@ import com.mdtlabs.coreplatform.adminservice.repository.DistrictRepository;
 import com.mdtlabs.coreplatform.adminservice.repository.HealthFacilityRepository;
 import com.mdtlabs.coreplatform.adminservice.repository.VillageRepository;
 import com.mdtlabs.coreplatform.adminservice.service.VillageService;
+import com.mdtlabs.coreplatform.commonservice.common.Constants;
 import com.mdtlabs.coreplatform.commonservice.common.ErrorConstants;
 import com.mdtlabs.coreplatform.commonservice.common.exception.DataNotAcceptableException;
 import com.mdtlabs.coreplatform.commonservice.common.exception.DataNotFoundException;
@@ -35,7 +36,9 @@ import com.mdtlabs.coreplatform.commonservice.common.model.entity.Chiefdom;
 import com.mdtlabs.coreplatform.commonservice.common.model.entity.Country;
 import com.mdtlabs.coreplatform.commonservice.common.model.entity.District;
 import com.mdtlabs.coreplatform.commonservice.common.model.entity.HealthFacility;
+import com.mdtlabs.coreplatform.commonservice.common.model.entity.Organization;
 import com.mdtlabs.coreplatform.commonservice.common.model.entity.Village;
+import com.mdtlabs.coreplatform.commonservice.common.repository.OrganizationRepository;
 import com.mdtlabs.coreplatform.commonservice.common.util.StringUtil;
 
 /**
@@ -63,6 +66,58 @@ public class VillageServiceImpl implements VillageService {
     @Autowired
     private VillageRepository villageRepository;
 
+    @Autowired
+    private OrganizationRepository organizationRepository;
+
+
+    /**
+     * Sets a region details.
+     * 
+     * @param country
+     * @param countryDistrict
+     * @param districtChiefdom
+     * @param chiefdomVillage
+     */
+    private void setMetaData(Map<String, Long> country, 
+                Map<String, Map<String, Long>> countryDistrict,
+                Map<String, Map<String, Long>> districtChiefdom, 
+                Map<String, Map<String, Long>> chiefdomVillage) {
+        
+        List<Map<String, Object>> regionDetails = villageRepository.getRegionDetails();
+        if (!regionDetails.isEmpty()) {
+            regionDetails.forEach(details -> { 
+                if (!countryDistrict.containsKey(details.get(AdminConstants.KEY_COUNTRY_NAME))) {
+                    countryDistrict.put(String.valueOf(details.get(AdminConstants.KEY_COUNTRY_NAME)), new HashMap<>());
+
+                } 
+                if (!districtChiefdom.containsKey(details.get(AdminConstants.KEY_DISTRICT_NAME))) {
+                    districtChiefdom.put(String.valueOf(details.get(AdminConstants.KEY_DISTRICT_NAME)), new HashMap<>());
+                } 
+                if (!chiefdomVillage.containsKey(details.get(AdminConstants.KEY_CHIEFDOM_NAME))) {
+                    chiefdomVillage.put(String.valueOf(details.get(AdminConstants.KEY_CHIEFDOM_NAME)), new HashMap<>());
+                } 
+                countryDistrict.get(details.get(AdminConstants.KEY_COUNTRY_NAME))
+                    .put(String.valueOf(details.get(AdminConstants.KEY_DISTRICT_NAME)), Long.valueOf(details.get(AdminConstants.KEY_DISTRICT_ID).toString()));
+                districtChiefdom.get(details.get(AdminConstants.KEY_DISTRICT_NAME))
+                    .put(String.valueOf(details.get(AdminConstants.KEY_CHIEFDOM_NAME)), Long.valueOf(details.get(AdminConstants.KEY_CHIEFDOM_ID).toString()));
+                chiefdomVillage.get(details.get(AdminConstants.KEY_CHIEFDOM_NAME))
+                    .put(String.valueOf(details.get(AdminConstants.KEY_VILLAGE_NAME)), Long.valueOf(details.get(AdminConstants.KEY_VILLAGE_ID).toString()));
+
+                country.put(String.valueOf(details.get(AdminConstants.KEY_COUNTRY_NAME)), Long.valueOf(details.get(AdminConstants.KEY_COUNTRY_ID).toString()));
+
+                countryDistrict.get(details.get(AdminConstants.KEY_COUNTRY_NAME))
+                    .put(AdminConstants.KEY_PARENT_TENANT_ID, Long.valueOf(details.get(AdminConstants.KEY_COUNTRY_TENANT_ID).toString()));
+                districtChiefdom.get(details.get(AdminConstants.KEY_DISTRICT_NAME))
+                    .put(AdminConstants.KEY_PARENT_TENANT_ID, Long.valueOf(details.get(AdminConstants.KEY_DISTRICT_TENANT_ID).toString()));
+                chiefdomVillage.get(details.get(AdminConstants.KEY_CHIEFDOM_NAME))
+                    .put(AdminConstants.KEY_PARENT_TENANT_ID, Long.valueOf(details.get(AdminConstants.KEY_CHIEFDOM_TENANT_ID).toString()));
+
+                country.put(AdminConstants.KEY_PARENT_TENANT_ID, Long.valueOf(details.get(AdminConstants.KEY_COUNTRY_TENANT_ID).toString()));
+
+            });
+        }
+    }
+
     /**
      * {@inheritDoc}
      */
@@ -70,35 +125,71 @@ public class VillageServiceImpl implements VillageService {
         try {
             XSSFWorkbook book = new XSSFWorkbook(file.getInputStream());
             XSSFSheet sheet = book.getSheetAt(0);
-            Map<String, Object> meta = new HashMap<>();
-            Map<String, Map<Long, Object>> metaGroup = createMetaGroup();
-            addRegions(meta, metaGroup);
-            String countryName;
             DataFormatter formatter = new DataFormatter();
-            getVillages(meta, metaGroup);
+            Map<String, Long> country = new HashMap<>();
+            Map<String, Map<String, Long>> countryDistrict = new HashMap<>();
+            Map<String, Map<String, Long>> districtChiefdom = new HashMap<>();
+            Map<String, Map<String, Long>> chiefdomVillage = new HashMap<>();
+            setMetaData(country, countryDistrict, districtChiefdom, chiefdomVillage);
 
             for (Row row : sheet) {
                 Map<String, String> rowMap = new HashMap<>();
-                Village newVillage = new Village();
-                Country existingCountry;
                 try {
-                    if (row.getRowNum() > 0) {
+                    if (row.getRowNum() > 0 && row.getLastCellNum() != -1) {
                         for (Cell cell : row) {
                             String cellValue = formatter.formatCellValue(cell);
                             rowMap.put(getHeader(cell, formatter), cellValue);
                         }
+                        Long countryId = null;
+                        Long districtId = null;
+                        Long chiefdomId = null;
+                        Long villageId = null;
+
+                        String countryName = rowMap.get(AdminConstants.COUNTRY);
+                        String districtName = rowMap.get(AdminConstants.DISTRICT);
+                        String chiefdomName = rowMap.get(AdminConstants.CHIEFDOM);
+                        String villageName = rowMap.get(AdminConstants.VILLAGE);
+                        
                         if (rowMap.containsValue(StringUtils.EMPTY)) {
                             throw new DataNotFoundException(10001);
                         }
-                        countryName = rowMap.get(AdminConstants.COUNTRY);
-                        if (meta.containsKey(countryName.toLowerCase())) {
-                            Map<?, ?> map = (Map<?, ?>) meta.get(countryName.toLowerCase());
-                            newVillage.setCountry((Country) metaGroup.get(AdminConstants.COUNTRIES).get(map.get(AdminConstants.ID_REFERENCE)));
-                            existingCountry = newVillage.getCountry();
+                        
+                        if (country.containsKey(countryName)) {
+                            countryId = country.get(countryName);
                         } else {
-                            throw new DataNotAcceptableException(10002);
+                            throw new DataNotFoundException(10001);
                         }
-                        saveVillage(rowMap, meta, metaGroup, newVillage, existingCountry);
+                        Organization organization = null;
+                        Map<String, Long> districts = countryDistrict.get(countryName);
+                        if (districts.containsKey(districtName)) {
+                            districtId = districts.get(districtName);
+                        } else {
+                            organization = createTenant("district", districts.get(AdminConstants.KEY_PARENT_TENANT_ID) , districtName);
+                            districtId = districtRepository.save(new District(districtName, rowMap.get(AdminConstants.DISTRICT_CODE), countryId, organization.getId())).getId();
+                            updateOrganization(organization, districtId);
+                            updateMap(districts, districtName, districtId);
+                            createMap(districtChiefdom, districtName, organization.getId());
+                        }
+
+                        Map<String, Long> chiefdoms = districtChiefdom.get(districtName);
+                        if (chiefdoms.containsKey(chiefdomName)) {
+                            chiefdomId = chiefdoms.get(chiefdomName);
+                        } else {
+                            organization = createTenant("chiefdom", districts.get(AdminConstants.KEY_PARENT_TENANT_ID) , chiefdomName);
+                            chiefdomId = chiefdomRepository.save(new Chiefdom(chiefdomName, rowMap.get(AdminConstants.CHIEFDOM_CODE), countryId, districtId, organization.getId())).getId();
+                            updateOrganization(organization, chiefdomId);
+                            updateMap(chiefdoms, chiefdomName, chiefdomId);
+                            createMap(chiefdomVillage, chiefdomName, organization.getId()); 
+                        }
+                        
+                        Map<String, Long> villages = chiefdomVillage.get(chiefdomName);
+                        if (villages.containsKey(villageName)) {
+                            villageId = villages.get(villageName);
+                        } else {
+                            villageId = villageRepository.save(new Village(villageName, rowMap.get(AdminConstants.VILLAGE_CODE), rowMap.get(AdminConstants.VILLAGE_TYPE), 
+                                    countryId, districtId, chiefdomId)).getId();
+                            updateMap(villages, villageName, villageId);
+                        }
                         rowMap.clear();
                     }
                 } catch (DataNotFoundException | DataNotAcceptableException exception) {
@@ -112,23 +203,54 @@ public class VillageServiceImpl implements VillageService {
     }
 
     /**
-     * <p>
-     * The function retrieves existing villages from a repository and updates their metadata using the
-     * provided maps.
-     * </p>
-     *
-     * @param meta      A map containing metadata information.
-     * @param metaGroup The `metaGroup` parameter is a map that contains a mapping of strings to maps of
-     *                  longs to objects.
+     * Creates a organization.
+     * 
+     * @param formName
+     * @param parantTenantId
+     * @param name
+     * @return Organization
      */
-    private void getVillages(Map<String, Object> meta, Map<String, Map<Long, Object>> metaGroup) {
-        List<Village> existingVillages = villageRepository.findByIsDeletedFalseAndIsActiveTrue();
-        if (!existingVillages.isEmpty()) {
-            existingVillages.forEach(village ->
-                    updateMetaData(village, meta, metaGroup)
-            );
-        }
+    private Organization createTenant(String formName, Long parantTenantId, String name) {
+        Organization organization = new Organization(formName, name, parantTenantId);
+        organization = organizationRepository.save(organization);
+        return organization;
     }
+
+    /**
+     * Updates organization formdata id.
+     * 
+     * @param organization
+     * @param formDataId
+     * @return Organization
+     */
+    private Organization updateOrganization(Organization organization, Long formDataId) {
+        organization.setFormDataId(formDataId);
+        return organizationRepository.save(organization);
+    }
+
+    /**
+     * Updates data map.
+     * 
+     * @param dataMap
+     * @param name
+     * @param id
+     */
+    private void updateMap(Map<String, Long> dataMap, String name, Long id) {
+        dataMap.put(name, id);
+    }
+
+    /**
+     * Creates a map.
+     * 
+     * @param dataMap
+     * @param name
+     * @param tenantId
+     */
+    private void createMap(Map<String, Map<String, Long>> dataMap, String name, Long tenantId) {
+        dataMap.put(name, new HashMap<>());
+        updateMap(dataMap.get(name), AdminConstants.KEY_PARENT_TENANT_ID, tenantId);
+    }
+
 
     /**
      * <p>
@@ -182,11 +304,8 @@ public class VillageServiceImpl implements VillageService {
         existingDistrict = getExistingDistrict(metaGroup, newVillage, existingCountry, castedMeta, districtName, districtCode);
         Map<?, ?> districtMap = (Map<?, ?>) castedMeta.get(existingDistrict.getName().toLowerCase());
         existingChiefDom = getExistingChiefDom(metaGroup, newVillage, existingCountry, existingDistrict, castedMeta, chiefDomName, chiefDomCode);
-        existingHealthFacility = getExistingHealthFacility(metaGroup, newVillage, existingChiefDom, districtMap, villageName, existingHealthFacility);
         newVillage.setName(villageName);
         newVillage.setCode(villageCode);
-        newVillage.setHealthFacility(existingHealthFacility);
-        setHealthFacility(metaGroup, newVillage, existingCountry, healthFacilityName, existingChiefDom, districtMap, healthFacilityCode, existingDistrict);
         Village addedVillage = villageRepository.save(newVillage);
         update(districtMap.get(existingChiefDom.getName().toLowerCase()),
                 addedVillage.getName() + AdminConstants.VILLAGE_REFERENCE, addedVillage.getId(), addedVillage, metaGroup.get(AdminConstants.VILLAGES));
@@ -211,10 +330,8 @@ public class VillageServiceImpl implements VillageService {
     public void update(Object object, String name, Long id, Object value, Map<Long, Object> metaGroup) {
         Map<String, Object> meta = (Map<String, Object>) object;
         if (!meta.containsKey(name.toLowerCase())) {
-            metaGroup.put(id, value);
             Map<String, Object> data = new HashMap<>();
-            data.put(AdminConstants.ID_REFERENCE, id);
-            meta.put(name.toLowerCase(), data);
+            meta.put(name.toLowerCase(), Map.of("id", id, "val", 1));
         }
     }
 
@@ -277,39 +394,6 @@ public class VillageServiceImpl implements VillageService {
         );
     }
 
-    /**
-     * <p>
-     * The function `updateMetaData` updates metadata for a village, including country, district,
-     * chiefdom, health facility, and village information.
-     * </p>
-     *
-     * @param village   The village object contains information about a specific village, such as its
-     *                  name and ID.
-     * @param meta      The `meta` parameter is a `Map` that contains metadata information. It is a mapping
-     *                  of `String` keys to `Object` values.
-     * @param metaGroup The `metaGroup` parameter is a `Map` that contains different types of metadata
-     *                  grouped by their respective categories. The keys of the `metaGroup` map represent the
-     *                  categories, and the values are nested maps that contain the actual metadata.
-     */
-    private void updateMetaData(Village village, Map<String, Object> meta, Map<String, Map<Long, Object>> metaGroup) {
-        Country country = village.getCountry();
-        District district = village.getDistrict();
-        Chiefdom chiefdom = village.getChiefdom();
-        HealthFacility healthFacility = village.getHealthFacility();
-        Map<?, ?> castedMeta = (Map<?, ?>) meta.get(country.getName().toLowerCase());
-        update(meta, country.getName(), country.getId(), country, metaGroup.get(AdminConstants.COUNTRIES));
-        update(castedMeta,
-                district.getName(), district.getId(), district, metaGroup.get(AdminConstants.DISTRICTS));
-        Map<?, ?> districtMap = (Map<?, ?>) castedMeta.get(district.getName().toLowerCase());
-        update(districtMap,
-                chiefdom.getName(), chiefdom.getId(), chiefdom, metaGroup.get(AdminConstants.CHIEFDOMS));
-        update(districtMap.get(chiefdom.getName().toLowerCase()),
-                village.getName() + AdminConstants.VILLAGE_REFERENCE, village.getId(), village, metaGroup.get(AdminConstants.VILLAGES));
-        if (!Objects.isNull(healthFacility)) {
-            update(districtMap.get(chiefdom.getName().toLowerCase()),
-                    healthFacility.getName(), healthFacility.getId(), healthFacility, metaGroup.get(AdminConstants.HEALTH_FACILITIES));
-        }
-    }
 
     /**
      * <p>
@@ -351,7 +435,7 @@ public class VillageServiceImpl implements VillageService {
         existingVillage = Objects.nonNull(existingChiefDom.getId()) ? (Village) getData(districtMap.get(existingChiefDom.getName().toLowerCase()), villageName + AdminConstants.VILLAGE_REFERENCE, metaGroup.get(AdminConstants.VILLAGES)) : null;
         if (!Objects.isNull(existingVillage)) {
             newVillage.setId(existingVillage.getId());
-            existingHealthFacility = villageRepository.findByIdAndIsDeletedFalseAndIsActiveTrue(existingVillage.getId()).getHealthFacility();
+            // existingHealthFacility = villageRepository.findByIdAndIsDeletedFalseAndIsActiveTrue(existingVillage.getId()).getHealthFacility();
         }
         return existingHealthFacility;
     }
@@ -385,7 +469,7 @@ public class VillageServiceImpl implements VillageService {
                 HealthFacility newHeathFacility = new HealthFacility(healthFacilityName, healthFacilityCode, existingCountry, existingDistrict, existingChiefDom);
                 existingHealthFacility = healthFacilityRepository.save(newHeathFacility);
             }
-            newVillage.setHealthFacility(existingHealthFacility);
+            // newVillage.setHealthFacility(existingHealthFacility);
             update(districtMap.get(existingChiefDom.getName().toLowerCase()),
                     existingHealthFacility.getName(), existingHealthFacility.getId(), existingHealthFacility, metaGroup.get(AdminConstants.HEALTH_FACILITIES));
         }
@@ -418,10 +502,13 @@ public class VillageServiceImpl implements VillageService {
         Chiefdom existingChiefDom;
         existingChiefDom = Objects.nonNull(existingDistrict.getId()) ? (Chiefdom) getData(castedMeta.get(existingDistrict.getName().toLowerCase()), chiefDomName, metaGroup.get(AdminConstants.CHIEFDOMS)) : null;
         if (Objects.isNull(existingChiefDom)) {
-            Chiefdom newChiefdom = new Chiefdom(chiefDomName, chiefDomCode, existingCountry, existingDistrict);
+            Organization organization = organizationRepository.save(new Organization("chiefdom", chiefDomName, existingDistrict.getTenantId()));
+            Chiefdom newChiefdom = new Chiefdom(chiefDomName, chiefDomCode, existingCountry.getId(), existingDistrict.getId(), organization.getId());
             existingChiefDom = chiefdomRepository.save(newChiefdom);
+            organization.setFormDataId(existingChiefDom.getId());
+            organizationRepository.save(organization);
         }
-        newVillage.setChiefdom(existingChiefDom);
+        newVillage.setChiefdomId(existingChiefDom.getId());
         update(castedMeta.get(existingDistrict.getName().toLowerCase()),
                 existingChiefDom.getName(), existingChiefDom.getId(), existingChiefDom, metaGroup.get(AdminConstants.CHIEFDOMS));
         return existingChiefDom;
@@ -452,10 +539,14 @@ public class VillageServiceImpl implements VillageService {
                 ? (District) getData(castedMeta, districtName, metaGroup.get(AdminConstants.DISTRICTS)) : null;
 
         if (Objects.isNull(existingDistrict)) {
-            District newDistrict = new District(districtName, districtCode, existingCountry);
+
+            Organization organization = organizationRepository.save(new Organization("district", districtName, existingCountry.getTenantId()));
+            District newDistrict = new District(districtName, districtCode, existingCountry.getId(), organization.getId());
             existingDistrict = districtRepository.save(newDistrict);
+            organization.setFormDataId(existingDistrict.getId());
+            organizationRepository.save(organization);
         }
-        newVillage.setDistrict(existingDistrict);
+        newVillage.setDistrictId(existingDistrict.getId());
         update(castedMeta,
                 existingDistrict.getName(), existingDistrict.getId(), existingDistrict, metaGroup.get(AdminConstants.DISTRICTS));
         return existingDistrict;
@@ -464,11 +555,11 @@ public class VillageServiceImpl implements VillageService {
     /**
      * {@inheritDoc}
      */
-    public byte[] downloadFile() {
-        List<Village> villages = villageRepository.findByIsDeletedFalseAndIsActiveTrue();
+    public byte[] downloadFile(Long countryId) {
+        List<Map<String, Object>> regionDetails = villageRepository.getRegionDetails(countryId);
 
         try (Workbook workbook = new XSSFWorkbook();
-             ByteArrayOutputStream byteArrayOutputStream = new ByteArrayOutputStream()) {
+            ByteArrayOutputStream byteArrayOutputStream = new ByteArrayOutputStream()) {
             Sheet sheet = workbook.createSheet(AdminConstants.WORKSHEET);
 
             // Create header row
@@ -479,25 +570,24 @@ public class VillageServiceImpl implements VillageService {
             headerRow.createCell(3).setCellValue(AdminConstants.DISTRICT_CODE);
             headerRow.createCell(4).setCellValue(AdminConstants.CHIEFDOM);
             headerRow.createCell(5).setCellValue(AdminConstants.CHIEFDOM_CODE);
-            headerRow.createCell(6).setCellValue(AdminConstants.HEALTH_FACILITY);
-            headerRow.createCell(7).setCellValue(AdminConstants.HEALTH_FACILITY_CODE);
-            headerRow.createCell(8).setCellValue(AdminConstants.VILLAGE);
-            headerRow.createCell(9).setCellValue(AdminConstants.VILLAGE_CODE);
-
+            headerRow.createCell(6).setCellValue(AdminConstants.VILLAGE);
+            headerRow.createCell(7).setCellValue(AdminConstants.VILLAGE_CODE);
+            headerRow.createCell(8).setCellValue(AdminConstants.VILLAGE_TYPE);
+            
             // Populate data rows
             int rowNum = 1;
-            for (Village village : villages) {
+
+            for (Map<String, Object> details : regionDetails) {
                 Row row = sheet.createRow(rowNum++);
-                row.createCell(0).setCellValue(village.getCountry().getName());
-                row.createCell(1).setCellValue(village.getCountry().getRegionCode());
-                row.createCell(2).setCellValue(village.getDistrict().getName());
-                row.createCell(3).setCellValue(village.getDistrict().getCode());
-                row.createCell(4).setCellValue(village.getChiefdom().getName());
-                row.createCell(5).setCellValue(village.getChiefdom().getCode());
-                row.createCell(6).setCellValue(village.getHealthFacility().getName());
-                row.createCell(7).setCellValue(village.getHealthFacility().getCode());
-                row.createCell(8).setCellValue(village.getName());
-                row.createCell(9).setCellValue(village.getCode());
+                row.createCell(0).setCellValue(String.valueOf(details.get(AdminConstants.KEY_COUNTRY_NAME)));
+                row.createCell(1).setCellValue(String.valueOf(details.get(AdminConstants.KEY_COUNTRY_CODE)));
+                row.createCell(2).setCellValue(String.valueOf(details.get(AdminConstants.KEY_DISTRICT_NAME)));
+                row.createCell(3).setCellValue(String.valueOf(details.get(AdminConstants.KEY_DISTRICT_CODE)));
+                row.createCell(4).setCellValue(String.valueOf(details.get(AdminConstants.KEY_CHIEFDOM_NAME)));
+                row.createCell(5).setCellValue(String.valueOf(details.get(AdminConstants.CHIEFDOM_CODE)));
+                row.createCell(6).setCellValue(String.valueOf(details.get(AdminConstants.KEY_VILLAGE_NAME)));
+                row.createCell(7).setCellValue(String.valueOf(details.get(AdminConstants.KEY_VILLAGE_CODE)));
+                row.createCell(8).setCellValue(String.valueOf(details.get(AdminConstants.KEY_VILLAGE_TYPE)));
             }
 
             workbook.write(byteArrayOutputStream);

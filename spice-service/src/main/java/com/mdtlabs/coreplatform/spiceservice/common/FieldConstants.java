@@ -24,9 +24,17 @@ public class FieldConstants {
     public static final String NATIONAL_ID = "national_id";
     public static final String GENDER = "gender";
     public static final String HOUSEHOLD_RELATIONSHIP = "household_relationship";
+    public static final String CLINICAL_WORFKLOW_ID = "clinical_workflow_id";
+    public static final String ROLE_NAME = "role_name";
+    public static final String DISPLAY_ORDER = "display_order";
+    public static final String MENU = "menu";
+    public static final String META = "meta";
+    public static final String META_FORMS = "meta_forms";
 
     // form meta fields
     public static final String FORM_INPUT = "form_input";
     public static final String CLINICAL_WORKFLOW_ID = "clinical_workflow_id";
     public static final String FORM_TYPE = "form_type";
-}
+    public static final String ID = "id";
+    public static final String TYPE = "type";
+    }

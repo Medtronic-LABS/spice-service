@@ -4,7 +4,9 @@ import java.io.File;
 import java.io.FileInputStream;
 import java.io.IOException;
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 
 import org.apache.commons.compress.utils.IOUtils;
 import org.junit.jupiter.api.Test;
@@ -19,9 +21,11 @@ import org.springframework.mock.web.MockMultipartFile;
 import org.springframework.web.multipart.MultipartFile;
 
 import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.atLeastOnce;
 import static org.mockito.Mockito.when;
 
+import com.mdtlabs.coreplatform.adminservice.AdminConstants;
 import com.mdtlabs.coreplatform.adminservice.common.TestDataProvider;
 import com.mdtlabs.coreplatform.adminservice.repository.ChiefdomRepository;
 import com.mdtlabs.coreplatform.adminservice.repository.CountryRepository;
@@ -33,7 +37,9 @@ import com.mdtlabs.coreplatform.commonservice.common.model.entity.Chiefdom;
 import com.mdtlabs.coreplatform.commonservice.common.model.entity.Country;
 import com.mdtlabs.coreplatform.commonservice.common.model.entity.District;
 import com.mdtlabs.coreplatform.commonservice.common.model.entity.HealthFacility;
+import com.mdtlabs.coreplatform.commonservice.common.model.entity.Organization;
 import com.mdtlabs.coreplatform.commonservice.common.model.entity.Village;
+import com.mdtlabs.coreplatform.commonservice.common.repository.OrganizationRepository;
 
 /**
  * <p>
@@ -65,6 +71,9 @@ public class VillageServiceTest {
     @Mock
     private CountryRepository countryRepository;
 
+    @Mock
+    private OrganizationRepository organizationRepository;
+
     @Test
     void testUploadVillage() throws IOException {
         //given
@@ -72,44 +81,50 @@ public class VillageServiceTest {
         FileInputStream input = new FileInputStream(file);
         MultipartFile multipartFile = new MockMultipartFile("file",
                 file.getName(), "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet", IOUtils.toByteArray(input));
-        List<Country> countries = TestDataProvider.getCountries();
-        Country country = countries.getFirst();
+
+        Map<String, Object> map = new HashMap<>();
+        map.put(AdminConstants.KEY_COUNTRY_ID, 1L);
+        map.put(AdminConstants.KEY_DISTRICT_ID, 1L);
+        map.put(AdminConstants.KEY_CHIEFDOM_ID, 1L);
+        map.put(AdminConstants.KEY_VILLAGE_ID, 1L);
+        map.put(AdminConstants.KEY_COUNTRY_TENANT_ID, 1L);
+        map.put(AdminConstants.KEY_CHIEFDOM_TENANT_ID, 3L);
+        map.put(AdminConstants.KEY_DISTRICT_TENANT_ID, 2L);
+        map.put(AdminConstants.KEY_COUNTRY_NAME, "Sierra Leone");
+        map.put(AdminConstants.KEY_DISTRICT_NAME, "Northern Region");
+        map.put(AdminConstants.KEY_CHIEFDOM_NAME, "Bombali");
+        map.put(AdminConstants.KEY_VILLAGE_NAME, "Bolgatanga Regional Hospital");
+        List<Map<String, Object>> regionDetails = List.of(map);
+
+        when(villageRepository.getRegionDetails()).thenReturn(regionDetails);
+
+        Country country = new Country("Seirra leone");
         District savedDistrict = TestDataProvider.getDistrict();
-        District newDistrict = new District("Northern Region", "2", country);
-        savedDistrict.setCountry(country);
-        Chiefdom newChiefdom = new Chiefdom("Bombali", "2", country, savedDistrict);
+        savedDistrict.setCountryId(country.getId());
         Chiefdom savedChiefdom = TestDataProvider.getChiefdom();
-        savedChiefdom.setCountry(country);
-        savedChiefdom.setDistrict(savedDistrict);
-        HealthFacility savedHealthFacility = TestDataProvider.getHealthFacility();
-        savedHealthFacility.setCountry(country);
-        savedHealthFacility.setDistrict(savedDistrict);
-        savedHealthFacility.setChiefdom(savedChiefdom);
-        HealthFacility newHeathFacility = new HealthFacility("Afya Kijijini", "2", country, savedDistrict, savedChiefdom);
+        savedChiefdom.setCountryId(country.getId());
+        savedChiefdom.setDistrictId(savedDistrict.getId());
+        
         Village savedVillage = TestDataProvider.getVillage();
-        savedVillage.setCountry(country);
-        savedVillage.setDistrict(savedDistrict);
-        savedVillage.setChiefdom(savedChiefdom);
-        savedVillage.setHealthFacility(savedHealthFacility);
+        savedVillage.setCountryId(country.getId());
+        savedVillage.setDistrictId(savedDistrict.getId());
+        savedVillage.setChiefdomId(savedChiefdom.getId());
         Village village = new Village();
         village.setName("Bolgatanga Regional Hospital");
         village.setCode("2");
-        village.setCountry(country);
-        village.setDistrict(savedDistrict);
-        village.setChiefdom(savedChiefdom);
-        village.setHealthFacility(savedHealthFacility);
-
+        village.setCountryId(country.getId());
+        village.setDistrictId(savedDistrict.getId());
+        village.setChiefdomId(savedChiefdom.getId());
+        Organization organization = new Organization( "district","Northern Region", 1l);
+        
         //when
-        when(countryRepository.findByIsDeletedFalseAndIsActiveTrue()).thenReturn(countries);
-        when(districtRepository.save(newDistrict)).thenReturn(savedDistrict);
-        when(chiefdomRepository.save(newChiefdom)).thenReturn(savedChiefdom);
-        when(healthFacilityRepository.save(newHeathFacility)).thenReturn(savedHealthFacility);
-        when(villageRepository.save(village)).thenReturn(village);
-        when(villageRepository.findByIsDeletedFalseAndIsActiveTrue()).thenReturn(new ArrayList<>());
+        when(organizationRepository.save(any(Organization.class))).thenReturn(organization);
+        when(districtRepository.save(any(District.class))).thenReturn(savedDistrict);
+        when(chiefdomRepository.save(any(Chiefdom.class))).thenReturn(savedChiefdom);
+        when(villageRepository.save(any(Village.class))).thenReturn(village);
 
         //then
         villageService.uploadFile(multipartFile);
-        Mockito.verify(countryRepository, atLeastOnce()).findByIsDeletedFalseAndIsActiveTrue();
     }
 
     @Test
@@ -119,62 +134,80 @@ public class VillageServiceTest {
         FileInputStream input = new FileInputStream(file);
         MultipartFile multipartFile = new MockMultipartFile("file",
                 file.getName(), "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet", IOUtils.toByteArray(input));
-        List<Country> countries = TestDataProvider.getCountries();
-        Country region = countries.getFirst();
+
+        Map<String, Object> map = new HashMap<>();
+        map.put(AdminConstants.KEY_COUNTRY_ID, 1L);
+        map.put(AdminConstants.KEY_DISTRICT_ID, 1L);
+        map.put(AdminConstants.KEY_CHIEFDOM_ID, 1L);
+        map.put(AdminConstants.KEY_VILLAGE_ID, 1L);
+        map.put(AdminConstants.KEY_COUNTRY_TENANT_ID, 1L);
+        map.put(AdminConstants.KEY_CHIEFDOM_TENANT_ID, 3L);
+        map.put(AdminConstants.KEY_DISTRICT_TENANT_ID, 2L);
+        map.put(AdminConstants.KEY_COUNTRY_NAME, "Sierra Leone");
+        map.put(AdminConstants.KEY_DISTRICT_NAME, "Northern Region");
+        map.put(AdminConstants.KEY_CHIEFDOM_NAME, "Bombali");
+        map.put(AdminConstants.KEY_VILLAGE_NAME, "Bolgatanga Regional Hospital");
+        List<Map<String, Object>> regionDetails = List.of(map);
+
+        when(villageRepository.getRegionDetails()).thenReturn(regionDetails);
+
+        Country country = new Country("Seirra leone");
         District savedDistrict = TestDataProvider.getDistrict();
-        District newDistrict = new District("Northern Region", "2", region);
-        savedDistrict.setCountry(region);
-        Chiefdom newChiefdom = new Chiefdom("Bombali", "2", region, savedDistrict);
+        savedDistrict.setCountryId(country.getId());
         Chiefdom savedChiefdom = TestDataProvider.getChiefdom();
-        savedChiefdom.setCountry(region);
-        savedChiefdom.setDistrict(savedDistrict);
-        HealthFacility savedHealthFacility = TestDataProvider.getHealthFacility();
-        savedHealthFacility.setCountry(region);
-        savedHealthFacility.setDistrict(savedDistrict);
-        savedHealthFacility.setChiefdom(savedChiefdom);
-        HealthFacility newHeathFacility = new HealthFacility("Afya Kijijini", "2", region, savedDistrict, savedChiefdom);
+        savedChiefdom.setCountryId(country.getId());
+        savedChiefdom.setDistrictId(savedDistrict.getId());
+        
         Village savedVillage = TestDataProvider.getVillage();
-        savedVillage.setCountry(region);
-        savedVillage.setDistrict(savedDistrict);
-        savedVillage.setChiefdom(savedChiefdom);
-        savedVillage.setHealthFacility(savedHealthFacility);
+        savedVillage.setCountryId(country.getId());
+        savedVillage.setDistrictId(savedDistrict.getId());
+        savedVillage.setChiefdomId(savedChiefdom.getId());
         Village village = new Village();
         village.setName("Bolgatanga Regional Hospital");
         village.setCode("2");
-        village.setCountry(region);
-        village.setDistrict(savedDistrict);
-        village.setChiefdom(savedChiefdom);
-        village.setHealthFacility(savedHealthFacility);
+        village.setCountryId(country.getId());
+        village.setDistrictId(savedDistrict.getId());
+        village.setChiefdomId(savedChiefdom.getId());
+        // village.setHealthFacility(savedHealthFacility);
         village.setId(1L);
+        Organization organization = new Organization( "district","Northern Region", 1l);
+
 
         //when
-        when(countryRepository.findAll()).thenReturn(countries);
-        when(districtRepository.save(newDistrict)).thenReturn(savedDistrict);
-        when(chiefdomRepository.save(newChiefdom)).thenReturn(savedChiefdom);
-        when(healthFacilityRepository.save(newHeathFacility)).thenReturn(savedHealthFacility);
-        when(villageRepository.save(village)).thenReturn(village);
-        when(villageRepository.findByIdAndIsDeletedFalseAndIsActiveTrue(1L)).thenReturn(savedVillage);
-        when(villageRepository.findAll()).thenReturn(List.of(savedVillage));
+        when(organizationRepository.save(any(Organization.class))).thenReturn(organization);
+        when(districtRepository.save(any(District.class))).thenReturn(savedDistrict);
+        when(chiefdomRepository.save(any(Chiefdom.class))).thenReturn(savedChiefdom);
+        when(villageRepository.save(any(Village.class))).thenReturn(village);
+
 
         //then
         villageService.uploadFile(multipartFile);
-        Mockito.verify(countryRepository, atLeastOnce()).findByIsDeletedFalseAndIsActiveTrue();
+        // Mockito.verify(countryRepository, atLeastOnce()).findByIsDeletedFalseAndIsActiveTrue();
     }
 
     @Test
     void testDownloadFile() {
-        Village village = TestDataProvider.getVillage();
-        village.setCountry(TestDataProvider.getCountry());
-        village.setDistrict(TestDataProvider.getDistrict());
-        village.setHealthFacility(TestDataProvider.getHealthFacility());
-        village.setChiefdom(TestDataProvider.getChiefdom());
-        List<Village> villages = List.of(village);
+        Long countryId = 1l;
+
+        Map<String, Object> map = new HashMap<>();
+        map.put(AdminConstants.KEY_COUNTRY_ID, 1L);
+        map.put(AdminConstants.KEY_DISTRICT_ID, 1L);
+        map.put(AdminConstants.KEY_CHIEFDOM_ID, 1L);
+        map.put(AdminConstants.KEY_VILLAGE_ID, 1L);
+        map.put(AdminConstants.KEY_COUNTRY_TENANT_ID, 1L);
+        map.put(AdminConstants.KEY_CHIEFDOM_TENANT_ID, 3L);
+        map.put(AdminConstants.KEY_DISTRICT_TENANT_ID, 2L);
+        map.put(AdminConstants.KEY_COUNTRY_NAME, "Sierra Leone");
+        map.put(AdminConstants.KEY_DISTRICT_NAME, "Northern Region");
+        map.put(AdminConstants.KEY_CHIEFDOM_NAME, "Bombali");
+        map.put(AdminConstants.KEY_VILLAGE_NAME, "Bolgatanga Regional Hospital");
+        List<Map<String, Object>> regionDetails = List.of(map);
 
         //when
-        when(villageRepository.findByIsDeletedFalseAndIsActiveTrue()).thenReturn(villages);
+        when(villageRepository.getRegionDetails(countryId)).thenReturn(regionDetails);
 
         //then
-        byte[] actualFile = villageService.downloadFile();
+        byte[] actualFile = villageService.downloadFile(countryId);
         assertNotNull(actualFile);
     }
 }

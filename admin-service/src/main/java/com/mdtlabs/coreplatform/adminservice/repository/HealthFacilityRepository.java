@@ -28,11 +28,51 @@ public interface HealthFacilityRepository extends JpaRepository<HealthFacility, 
     String GET_HEALTH_FACILITIES = "FROM HealthFacility as hf WHERE hf.country.id=:countryId AND hf.tenantId in (:tenantIds)"
     + "AND (:searchTerm is null or lower(hf.name) LIKE CONCAT('%',lower(:searchTerm),'%')) AND hf.isDeleted=false AND hf.isActive=true";
 
-    HealthFacility findByIdAndTenantIdAndIsDeletedAndIsActive(Long id, Long tenantId, boolean b, boolean c);
+    /**
+     * Finds health facility id and tenantId and isDeleted and isActive
+     * 
+     * @param id
+     * @param tenantId
+     * @param isDeleted
+     * @param isActive
+     * @return HealthFacility
+     */
+    HealthFacility findByIdAndTenantIdAndIsDeletedAndIsActive(Long id, Long tenantId, boolean isDeleted, boolean isActive);
 
     @Query(value = GET_HEALTH_FACILITIES)
     Page<HealthFacility> getHealthFacilities(@Param("countryId") Long countryId, @Param("tenantIds") List<Long> tenantIds,
                          @Param("searchTerm") String searchTerm, Pageable pageable);
 
+    /**
+     * Finds health facility by id and isDeleted.
+     * @param id
+     * @return
+     */
     HealthFacility findByIdAndIsDeletedFalse(Long id);
+
+    /**
+     * Finds health facility countryId and isDeleted.
+     * @param countryId
+     * @param isDeleted
+     * @return List<HealthFacility>
+     */
+    List<HealthFacility> findByCountryIdAndIsDeleted(Long countryId, boolean isDeleted);
+
+    /**
+     * Finds healthfacility by tenants
+     * 
+     * @param tenantIds
+     * @param isDeleted
+     * @return List<HealthFacility>
+     */
+    List<HealthFacility> findByTenantIdInAndIsDeleted(List<Long> tenantIds, boolean isDeleted);
+
+    /**
+     * Finds healthfacility by chiefdomId and isDeleted.
+     * 
+     * @param chiefdomId
+     * @param isDeleted
+     * @return List<HealthFacility>
+     */
+    List<HealthFacility> findByChiefdom_IdAndIsDeleted(Long chiefdomId, boolean isDeleted);
 }

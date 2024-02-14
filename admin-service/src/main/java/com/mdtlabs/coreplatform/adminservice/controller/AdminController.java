@@ -1,8 +1,11 @@
 package com.mdtlabs.coreplatform.adminservice.controller;
 
+import java.util.List;
+
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.DeleteMapping;
+import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestBody;
@@ -228,5 +231,49 @@ public class AdminController {
         return new SuccessResponse<>(SuccessCode.HEALTH_FACILITY_ADMIN_REMOVE, HttpStatus.OK);
     }
 
+    /**
+     * <p>
+     * Get HealthFacility list based on country id.
+     * </p>
+     *
+     * @param countryId
+     * @return List(HealthFacility) - List of HealthFacility Entities
+     */
+    @PostMapping("/healthfacility/country-list/{countryId}")
+    public List<HealthFacilityDTO> getHealthFacilitiesByCountry(@PathVariable("countryId") Long countryId) {
+        List<HealthFacilityDTO> response = healthFacilityService.getHealthFacilitiesByCountryId(countryId);
+        return response;
+    }
+
+
+    /**
+     * <p>
+     * Get HealthFacility list based on chiefdom id.
+     * </p>
+     *
+     * @param chiefdomId 
+     * @return List(HealthFacility) - List of HealthFacility Entities
+     */
+    @PostMapping("/healthfacility/chiefdom-list/{chiefdomId}")
+    public List<HealthFacilityDTO> getHealthFacilitiesByChiefdom(@PathVariable("chiefdomId") Long chiefdomId) {
+        List<HealthFacilityDTO> response = healthFacilityService.getHealthFacilitiesByChiefdomId(chiefdomId);
+        return response;
+    }
+
+    /**
+     * <p>
+     * Get HealthFacility list based on organization id.
+     * </p>
+     *
+     * @param requestDto - request data containing search term, pagination details,
+     *                   etc.,
+     * @return List(HealthFacility) - List of HealthFacility Entities
+     */
+    @PostMapping("/healthfacility/tenants-list")
+    public List<HealthFacilityDTO> getHealthFacilitiesByTenants(@RequestBody List<Long> tenantIds) {
+        List<HealthFacilityDTO> response = healthFacilityService.getHealthFacilitiesByTenants(tenantIds);
+        return response;
+    }
+    
 
 }

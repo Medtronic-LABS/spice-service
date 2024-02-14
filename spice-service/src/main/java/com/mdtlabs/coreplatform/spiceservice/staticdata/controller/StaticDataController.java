@@ -1,13 +1,21 @@
 package com.mdtlabs.coreplatform.spiceservice.staticdata.controller;
 
+import java.util.List;
+
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.http.HttpStatus;
 import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
+import com.mdtlabs.coreplatform.commonservice.common.model.dto.SearchRequestDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.Constants;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.FormMetaDTO;
+import com.mdtlabs.coreplatform.spiceservice.common.dto.StaticUserDataResponseDTO;
+import com.mdtlabs.coreplatform.spiceservice.message.SuccessCode;
+import com.mdtlabs.coreplatform.spiceservice.message.SuccessResponse;
 import com.mdtlabs.coreplatform.spiceservice.staticdata.service.StaticDataService;
 
 /**
@@ -30,9 +38,9 @@ public class StaticDataController {
      *
      * @return FormMetaDTO Response of the end point.
      */
-    @PostMapping("/form_data/workflow/cbs")
+    @PostMapping("/cbs-formdata")
     public FormMetaDTO getCBSFormData() {
-        return staticDataService.getFormDataByFormTypeAndWorkflow(Constants.CBS, Constants.HOUSEHOLD_VISIT);
+        return staticDataService.getFormDataByFormTypeAndWorkflow(Constants.CBS, Constants.HOUSEHOLD_MEMBER_REGISTER);
     }
 
     /**
@@ -41,9 +49,9 @@ public class StaticDataController {
      *
      * @return FormMetaDTO Response of the end point.
      */
-    @PostMapping("/form_data/workflow/iccm")
+    @PostMapping("/iccm-formdata")
     public FormMetaDTO getICCMFormData() {
-        return staticDataService.getFormDataByFormTypeAndWorkflow(Constants.ICCM, Constants.HOUSEHOLD_VISIT);
+        return staticDataService.getFormDataByFormTypeAndWorkflow(Constants.ICCM, Constants.HOUSEHOLD_MEMBER_REGISTER);
     }
 
     /**
@@ -52,9 +60,9 @@ public class StaticDataController {
      *
      * @return FormMetaDTO Response of the end point.
      */
-    @PostMapping("/form_data/workflow/ncd")
+    @PostMapping("/ncd-formdata")
     public FormMetaDTO getNCDFormData() {
-        return staticDataService.getFormDataByFormTypeAndWorkflow(Constants.NCD, Constants.HOUSEHOLD_VISIT);
+        return staticDataService.getFormDataByFormTypeAndWorkflow(Constants.NCD, Constants.HOUSEHOLD_MEMBER_REGISTER);
     }
 
     /**
@@ -63,9 +71,9 @@ public class StaticDataController {
      *
      * @return FormMetaDTO Response of the end point.
      */
-    @PostMapping("/form_data/workflow/rmnch")
+    @PostMapping("/rmnch-formdata")
     public FormMetaDTO getRMNCHFormData() {
-        return staticDataService.getFormDataByFormTypeAndWorkflow(Constants.RMNCH, Constants.HOUSEHOLD_VISIT);
+        return staticDataService.getFormDataByFormTypeAndWorkflow(Constants.RMNCH, Constants.HOUSEHOLD_MEMBER_REGISTER);
     }
 
     /**
@@ -74,9 +82,9 @@ public class StaticDataController {
      *
      * @return FormMetaDTO Response of the end point.
      */
-    @PostMapping("/form_data/workflow/tb")
+    @PostMapping("/tb-formdata")
     public FormMetaDTO getTBFormData() {
-        return staticDataService.getFormDataByFormTypeAndWorkflow(Constants.TB, Constants.HOUSEHOLD_VISIT);
+        return staticDataService.getFormDataByFormTypeAndWorkflow(Constants.TB, Constants.HOUSEHOLD_MEMBER_REGISTER);
     }
 
     /**
@@ -85,7 +93,7 @@ public class StaticDataController {
      *
      * @return FormMetaDTO Response of the end point.
      */
-    @PostMapping("/form_data/type/household_register")
+    @PostMapping("/household-formdata")
     public FormMetaDTO getHouseholdRegisterFormData() {
         return staticDataService.getFormDataByFormType(Constants.HOUSEHOLD_REGISTER);
     }
@@ -96,8 +104,40 @@ public class StaticDataController {
      *
      * @return FormMetaDTO Response of the end point.
      */
-    @PostMapping("/form_data/type/general_screening")
+    @PostMapping("/general-screening-formdata")
     public FormMetaDTO getGeneralScreeningFormData() {
         return staticDataService.getFormDataByFormType(Constants.GENERAL_SCREENING);
     }
+
+    /**
+     * Gets a user static data
+     *
+     * @return SuccessResponse<StaticUserDataResponseDTO> 
+     */
+    @PostMapping("/user-data")
+    public SuccessResponse<StaticUserDataResponseDTO> getUserStatiCData() {
+        
+        return new SuccessResponse<>(SuccessCode.GET_USER_STATIC_DATA, staticDataService.getUserStaticData(), HttpStatus.OK);
+    }
+
+    /**
+     * It provides end point to get the form data of workflow.
+     *
+     * @return SuccessResponse<List<FormMetaDTO>> Response of the end point.
+     */
+    @PostMapping("/form-data")
+    public SuccessResponse<List<FormMetaDTO>> getFormData(@RequestBody SearchRequestDTO request) {
+        return new SuccessResponse<>(SuccessCode.GET_USER_STATIC_DATA, staticDataService.getWorkflowFormDataForStaticData(request.getIds()), HttpStatus.OK);
+    }
+
+    /**
+     * It provides end point to get the meta data of workflow.
+     *
+     * @return SuccessResponse<List<FormMetaDTO>> Response of the end point.
+     */
+    @PostMapping("/meta-data")
+    public SuccessResponse<List<FormMetaDTO>> getMetaData(@RequestBody SearchRequestDTO request) {
+        return new SuccessResponse<>(SuccessCode.GET_USER_STATIC_DATA, staticDataService.getMetadata(request.getMetaNames()), HttpStatus.OK);
+    }
+
 }

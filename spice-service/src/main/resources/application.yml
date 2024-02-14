@@ -44,7 +44,8 @@ app:
          start: ${SHEDLOCK_OUTBOUND_START}
          stop: ${SHEDLOCK_OUTBOUND_STOP}
    auth-service: ${AUTH_SERVICE}
-   
+   admin-service: ${ADMIN_SERVICE}
+   user-service: ${USER_SERVICE}
     
 scheduler:
    cron:

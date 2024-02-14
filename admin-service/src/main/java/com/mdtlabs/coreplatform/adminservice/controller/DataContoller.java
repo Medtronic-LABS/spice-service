@@ -1,6 +1,7 @@
 package com.mdtlabs.coreplatform.adminservice.controller;
 
 import java.util.List;
+import java.util.Map;
 
 import com.mdtlabs.coreplatform.commonservice.common.Constants;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -18,12 +19,12 @@ import com.mdtlabs.coreplatform.adminservice.model.dto.ChiefdomDTO;
 import com.mdtlabs.coreplatform.adminservice.model.dto.DataRequestDTO;
 import com.mdtlabs.coreplatform.adminservice.model.dto.DistrictDTO;
 import com.mdtlabs.coreplatform.adminservice.model.dto.RegionDataDTO;
-import com.mdtlabs.coreplatform.adminservice.model.dto.VillageDTO;
 import com.mdtlabs.coreplatform.adminservice.service.DataService;
 import com.mdtlabs.coreplatform.commonservice.common.logger.Logger;
 import com.mdtlabs.coreplatform.commonservice.common.model.dto.ResponseListDTO;
 import com.mdtlabs.coreplatform.commonservice.common.model.dto.SearchRequestDTO;
 import com.mdtlabs.coreplatform.commonservice.common.model.entity.ApiRolePermission;
+import com.mdtlabs.coreplatform.commonservice.common.model.dto.VillageDTO;
 
 /**
  * <p>
@@ -100,9 +101,9 @@ public class DataContoller {
      * @return List of Region Entities.
      */
     @PostMapping("/region-details")
-    public SuccessResponse<RegionDataDTO> getRegionDetails(@RequestBody SearchRequestDTO request) {
+    public SuccessResponse<Map<String, Object>> getRegionDetails(@RequestBody SearchRequestDTO request) {
         Logger.logInfo("In Data Controller, getting villages list");
-        ResponseListDTO<RegionDataDTO> response = dataService.getRegionDetails(request);
+        ResponseListDTO<Map<String, Object>> response = dataService.getRegionDetails(request);
         
         return new SuccessResponse<>(SuccessCode.GET_VILLAGE_LIST, response.getData(), response.getTotalCount(),
             HttpStatus.OK);

@@ -28,6 +28,7 @@ import com.mdtlabs.coreplatform.commonservice.common.model.dto.HealthFacilityReq
 import com.mdtlabs.coreplatform.commonservice.common.model.dto.SearchRequestDTO;
 import com.mdtlabs.coreplatform.commonservice.common.model.dto.UserDTO;
 import com.mdtlabs.coreplatform.commonservice.common.model.dto.UserRequestDTO;
+import com.mdtlabs.coreplatform.commonservice.common.model.dto.VillageDTO;
 import com.mdtlabs.coreplatform.commonservice.common.model.entity.Chiefdom;
 import com.mdtlabs.coreplatform.commonservice.common.model.entity.ClinicalWorkflow;
 import com.mdtlabs.coreplatform.commonservice.common.model.entity.Country;
@@ -252,10 +253,10 @@ public class TestDataProvider {
     public static HealthFacilityDTO getHealthFacilityDTO() {
         HealthFacilityDTO healthFacility = new HealthFacilityDTO();
         healthFacility.setName("ABC");
-        healthFacility.setChiefdom(new ChiefdomDTO());
+        healthFacility.setChiefdomId(1l);
         healthFacility.setTenantId(TestConstants.ONE);
-        healthFacility.setDistrict(new DistrictDTO());
-        healthFacility.setLinkedVillages(List.of(getVillage()));
+        healthFacility.setDistrictId(1l);
+        healthFacility.setLinkedVillages(List.of(new VillageDTO()));
         return healthFacility;
     }
 

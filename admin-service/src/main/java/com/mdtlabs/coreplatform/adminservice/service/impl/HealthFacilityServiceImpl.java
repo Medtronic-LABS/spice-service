@@ -20,7 +20,7 @@ import com.mdtlabs.coreplatform.adminservice.service.ClinicalWorkflowService;
 import com.mdtlabs.coreplatform.adminservice.service.HealthFacilityService;
 import com.mdtlabs.coreplatform.commonservice.common.CommonUtil;
 import com.mdtlabs.coreplatform.commonservice.common.Constants;
-import com.mdtlabs.coreplatform.commonservice.common.contexts.UserSelectedTenantContextHolder;
+import com.mdtlabs.coreplatform.commonservice.common.contexts.UserContextHolder;
 import com.mdtlabs.coreplatform.commonservice.common.contexts.UserTenantsContextHolder;
 import com.mdtlabs.coreplatform.commonservice.common.exception.BadRequestException;
 import com.mdtlabs.coreplatform.commonservice.common.exception.DataNotFoundException;
@@ -76,14 +76,14 @@ public class HealthFacilityServiceImpl implements HealthFacilityService {
      * {@inheritDoc}
      */
     public UserResponseDTO addHealthFacilityUser(UserRequestDTO request) {
-        return userServiceApiInterface.addAdmin(CommonUtil.getAuthToken(), UserSelectedTenantContextHolder.get(), request).getBody();
+        return userServiceApiInterface.addAdmin(CommonUtil.getAuthToken(), UserContextHolder.getUserDto().getClient(), request).getBody();
     }
 
     /**
      * {@inheritDoc}
      */
     public UserResponseDTO updateHealthFacilityUser(UserRequestDTO request) {
-        return userServiceApiInterface.updateAdmin(CommonUtil.getAuthToken(), UserSelectedTenantContextHolder.get(), request).getBody();
+        return userServiceApiInterface.updateAdmin(CommonUtil.getAuthToken(), UserContextHolder.getUserDto().getClient(), request).getBody();
     }
 
     /**
@@ -145,6 +145,34 @@ public class HealthFacilityServiceImpl implements HealthFacilityService {
      * {@inheritDoc}
      */
     public UserResponseDTO deleteHealthFacilityAdmin(SearchRequestDTO request) {
-        return userServiceApiInterface.removeAdmin(CommonUtil.getAuthToken(), UserSelectedTenantContextHolder.get(), request).getBody();
+        return userServiceApiInterface.removeAdmin(CommonUtil.getAuthToken(), UserContextHolder.getUserDto().getClient(), request).getBody();
     }
+
+    /**
+     * {@inheritDoc}
+     */
+    public List<HealthFacilityDTO> getHealthFacilitiesByCountryId(Long countryId) {
+        List<HealthFacility> healthFacilities = healthFacilityRepository.findByCountryIdAndIsDeleted(countryId, false);
+        return new ModelMapper().map(healthFacilities, new TypeToken<List<HealthFacilityDTO>>() {
+            }.getType()); 
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    public List<HealthFacilityDTO> getHealthFacilitiesByTenants(List<Long> tenantIds) {
+        List<HealthFacility> healthFacilities = healthFacilityRepository.findByTenantIdInAndIsDeleted(tenantIds, false);
+        return new ModelMapper().map(healthFacilities, new TypeToken<List<HealthFacilityDTO>>() {
+            }.getType());
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    public List<HealthFacilityDTO> getHealthFacilitiesByChiefdomId(Long chiefdomId) {
+        List<HealthFacility> healthFacilities = healthFacilityRepository.findByChiefdom_IdAndIsDeleted(chiefdomId, false);
+        return new ModelMapper().map(healthFacilities, new TypeToken<List<HealthFacilityDTO>>() {
+            }.getType());
+    }
+
 }

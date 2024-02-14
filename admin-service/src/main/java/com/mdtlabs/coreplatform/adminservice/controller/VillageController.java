@@ -1,10 +1,14 @@
 package com.mdtlabs.coreplatform.adminservice.controller;
 
 import java.util.List;
+import java.util.Map;
+import java.util.Set;
 
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
+import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
@@ -13,7 +17,10 @@ import org.springframework.web.multipart.MultipartFile;
 import com.mdtlabs.coreplatform.adminservice.message.SuccessCode;
 import com.mdtlabs.coreplatform.adminservice.message.SuccessResponse;
 import com.mdtlabs.coreplatform.adminservice.service.VillageService;
+import com.mdtlabs.coreplatform.commonservice.common.model.dto.SearchRequestDTO;
 import com.mdtlabs.coreplatform.commonservice.common.model.entity.Village;
+
+import jakarta.servlet.http.HttpServletResponse;
 
 /**
  * <p>
@@ -42,7 +49,7 @@ public class VillageController {
      * @return The method is returning a SuccessResponse object with a list of Village objects.
      */
     @PostMapping("/region/upload-file")
-    public SuccessResponse<List<Village>> uploadVillage(@RequestParam("villages") MultipartFile multipartFile) {
+    public SuccessResponse<List<Village>> uploadVillage(@RequestParam("file") MultipartFile multipartFile) {
         villageService.uploadFile(multipartFile);
         return new SuccessResponse<>(SuccessCode.FILE_UPLOAD, HttpStatus.OK);
     }
@@ -56,8 +63,12 @@ public class VillageController {
      * @return The method is returning a SuccessResponse object with a byte array and HttpStatus.OK.
      */
     @PostMapping("/region/download-file")
-    public SuccessResponse<byte[]> downloadVillage() {
-        byte[] bytes = villageService.downloadFile();
-        return new SuccessResponse<>(SuccessCode.FILE_DOWNLOAD, bytes, HttpStatus.OK);
+    public byte[] downloadVillage(HttpServletResponse response, @RequestBody SearchRequestDTO request) {
+        byte[] bytes = villageService.downloadFile(request.getCountryId());
+        response.setContentType("applicatioapplication/vnd.openxmlformats-officedocument.spreadsheetml.sheet");
+        response.setHeader("Content-disposition", "attachment;filename=" + "region.xlsx");
+        response.setHeader("charset", "iso-8859-1");
+        response.setContentLength(bytes.length);
+        return bytes;
     }
 }

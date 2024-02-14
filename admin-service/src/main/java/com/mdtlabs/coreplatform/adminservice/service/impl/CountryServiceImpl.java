@@ -12,6 +12,7 @@ import com.mdtlabs.coreplatform.adminservice.apiinterface.UserServiceApiInterfac
 import com.mdtlabs.coreplatform.adminservice.repository.CountryRepository;
 import com.mdtlabs.coreplatform.adminservice.service.CountryService;
 import com.mdtlabs.coreplatform.commonservice.common.CommonUtil;
+import com.mdtlabs.coreplatform.commonservice.common.contexts.UserContextHolder;
 import com.mdtlabs.coreplatform.commonservice.common.contexts.UserSelectedTenantContextHolder;
 import com.mdtlabs.coreplatform.commonservice.common.exception.BadRequestException;
 import com.mdtlabs.coreplatform.commonservice.common.exception.DataConflictException;
@@ -59,21 +60,21 @@ public class CountryServiceImpl implements CountryService {
      * {@inheritDoc}
      */
     public UserResponseDTO addRegionAdmin(UserRequestDTO request) {
-        return userServiceApiInterface.addAdmin(CommonUtil.getAuthToken(), UserSelectedTenantContextHolder.get(), request).getBody();
+        return userServiceApiInterface.addAdmin(CommonUtil.getAuthToken(), UserContextHolder.getUserDto().getClient(), request).getBody();
     }
 
     /**
      * {@inheritDoc}
      */
     public UserResponseDTO updateRegionAdmin(UserRequestDTO request) {
-        return userServiceApiInterface.updateAdmin(CommonUtil.getAuthToken(), UserSelectedTenantContextHolder.get(), request).getBody();
+        return userServiceApiInterface.updateAdmin(CommonUtil.getAuthToken(), UserContextHolder.getUserDto().getClient(), request).getBody();
     }
 
     /**
      * {@inheritDoc}
      */
     public UserResponseDTO removeAdmin(SearchRequestDTO request) {
-        return userServiceApiInterface.removeAdmin(CommonUtil.getAuthToken(), UserSelectedTenantContextHolder.get(), request).getBody();
+        return userServiceApiInterface.removeAdmin(CommonUtil.getAuthToken(), UserContextHolder.getUserDto().getClient(), request).getBody();
     }
 
     /**

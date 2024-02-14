@@ -1,0 +1,30 @@
+package com.mdtlabs.coreplatform.spiceservice.apiinterface;
+
+import java.util.List;
+
+import org.springframework.cloud.openfeign.FeignClient;
+import org.springframework.web.bind.annotation.PathVariable;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestBody;
+import org.springframework.web.bind.annotation.RequestHeader;
+
+import com.mdtlabs.coreplatform.spiceservice.common.dto.HealthFacilityDTO;
+
+/**
+ * This interface class for admin-service api calls.
+ * 
+ */
+@FeignClient(name = "admin-service", url = "${app.admin-service}")
+public interface AdminServiceApiInterface {
+
+    @PostMapping("/healthfacility/country-list/{countryId}")
+    List<HealthFacilityDTO> getHealthFacilitiesByCountry(@RequestHeader("Authorization") String token, @RequestHeader("client") String client, @PathVariable("countryId") Long countryId);
+    
+    @PostMapping("/healthfacility/chiefdom-list/{chiefdomId}")
+    List<HealthFacilityDTO> getHealthFacilitiesByChiefdom(@RequestHeader("Authorization") String token, @RequestHeader("client") String client, @PathVariable("chiefdomId") Long chiefdomId);
+
+    @PostMapping("/healthfacility/tenants-list")
+    List<HealthFacilityDTO> getHealthFacilitiesByTenants(@RequestHeader("Authorization") String token, @RequestHeader("client") String client, @RequestBody List<Long> ids);
+
+
+}

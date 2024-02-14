@@ -22,9 +22,12 @@ import com.mdtlabs.coreplatform.commonservice.common.model.entity.District;
 @Repository
 public interface DistrictRepository extends JpaRepository<District, Long> {
 
-    String GET_DISTRICT = "FROM Chiefdom as chiefdom WHERE (:countryId is null OR chiefdom.country.id=:countryId)"
-    + " AND chiefdom.isDeleted=false AND chiefdom.isActive=true";
+    /**
+     * Finds district by country.
+     * 
+     * @param countryId
+     * @return List<District>
+     */
+	List<District> findByCountryIdAndIsDeletedFalse(Long countryId);
 
-    @Query(value = GET_DISTRICT)
-    List<District> getDistricts(@Param("countryId") Long countryId);
-}
+   }
