@@ -1,5 +1,6 @@
 package com.mdtlabs.coreplatform.spiceservice.apiinterface;
 
+import com.mdtlabs.coreplatform.spiceservice.common.dto.AssessmentDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.HouseholdDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.HouseholdMemberDTO;
 import org.springframework.cloud.openfeign.FeignClient;
@@ -73,5 +74,16 @@ public interface FhirServiceApiInterface {
      */
     @GetMapping("/household/${householdId}")
     public HouseholdDTO getHouseHold(@RequestHeader("Authorization") String token, @RequestHeader("client") String client, @PathVariable(value = "householdId") String householdId) throws FeignException;
+    
+    /**
+     * To create tb workflow.
+     * @param authToken
+     * @param client
+     * @param assessmentDTO
+     * @return
+     * @throws FeignException
+     */
+    @PostMapping("/assessment/tb/create")
+	public AssessmentDTO createTB(@RequestHeader("Authorization") String authToken,@RequestHeader("client") String client,@RequestBody AssessmentDTO assessmentDTO) throws FeignException;
 
 }
