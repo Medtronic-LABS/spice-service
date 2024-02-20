@@ -3,6 +3,7 @@ package com.mdtlabs.coreplatform.spiceservice.household.controller;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.HouseholdMemberDTO;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
+import org.springframework.http.ResponseEntity;
 import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PostMapping;
@@ -39,9 +40,9 @@ public class HouseholdController {
      * @return householdDto Entity
      */
     @PostMapping("/create")
-    public SuccessResponse<HouseholdDTO> createHousehold(@RequestBody HouseholdDTO householdDTO) {
-        return new SuccessResponse<>(SuccessCode.HOUSEHOLD_SAVE, householdService.createHousehold(householdDTO), HttpStatus.OK);
-    }
+    public ResponseEntity<HouseholdDTO> createHousehold(@RequestBody HouseholdDTO householdDTO) {
+        return ResponseEntity.ok().body(householdService.createHousehold(householdDTO));
+   }
 
     /**
      * Get a household form FHIR DB.
@@ -61,8 +62,8 @@ public class HouseholdController {
      * @return HouseholdMember Entity
      */
     @PostMapping("/create-member")
-    public SuccessResponse<HouseholdMemberDTO> createHouseholdMember(@RequestBody HouseholdMemberDTO householdMember) {
-        return new SuccessResponse<>(SuccessCode.HOUSEHOLD_MEMBER_SAVE, householdService.createHouseholdMember(householdMember), HttpStatus.OK);
+    public ResponseEntity<HouseholdMemberDTO> createHouseholdMember(@RequestBody HouseholdMemberDTO householdMember) {
+        return ResponseEntity.ok().body(householdService.createHouseholdMember(householdMember));
     }
 
     /**
@@ -72,8 +73,8 @@ public class HouseholdController {
      * @return HouseholdDTO Entity
      */
     @PostMapping("/update")
-    public SuccessResponse<HouseholdDTO> updateHousehold(@RequestBody HouseholdDTO householdDTO) {
-        return new SuccessResponse<>(SuccessCode.HOUSEHOLD_UPDATE, householdService.updateHousehold(householdDTO), HttpStatus.OK);
+    public ResponseEntity<HouseholdDTO> updateHousehold(@RequestBody HouseholdDTO householdDTO) {
+        return ResponseEntity.ok().body(householdService.updateHousehold(householdDTO));
     }
 
     /**
@@ -83,7 +84,7 @@ public class HouseholdController {
      * @return HouseholdMember Entity
      */
     @PostMapping("/update-member")
-    public SuccessResponse<HouseholdMemberDTO> updateHouseholdMember(@RequestBody HouseholdMemberDTO householdMember) {
-        return new SuccessResponse<>(SuccessCode.HOUSEHOLD_MEMBER_UPDATE, householdService.updateHouseholdMember(householdMember), HttpStatus.OK);
+    public ResponseEntity<HouseholdMemberDTO> updateHouseholdMember(@RequestBody HouseholdMemberDTO householdMember) {
+        return ResponseEntity.ok().body(householdService.updateHouseholdMember(householdMember));
     }
 }
