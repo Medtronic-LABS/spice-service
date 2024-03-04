@@ -1,6 +1,5 @@
 package com.mdtlabs.coreplatform.adminservice;
 
-
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.http.HttpMethod;
@@ -15,6 +14,9 @@ import org.springframework.security.web.authentication.UsernamePasswordAuthentic
 import org.springframework.web.cors.CorsConfiguration;
 import org.springframework.web.cors.CorsConfigurationSource;
 import org.springframework.web.cors.UrlBasedCorsConfigurationSource;
+
+import com.mdtlabs.coreplatform.commonservice.AuthenticationFilter;
+import com.mdtlabs.coreplatform.commonservice.common.Constants;
 
 @Configuration
 @EnableWebSecurity
@@ -52,23 +54,20 @@ public class SecurityConfiguration {
 	 * @throws Exception - exception
 	 */
 	@Bean
-    public SecurityFilterChain filterChain(HttpSecurity http, AuthenticationFilter authenticationFilter
+	public SecurityFilterChain filterChain(HttpSecurity http, AuthenticationFilter authenticationFilter
 	) throws Exception {
-
-        http.cors(Customizer.withDefaults())
-		.authorizeHttpRequests((requests) -> requests.anyRequest().authenticated())
-		.addFilterBefore(authenticationFilter, UsernamePasswordAuthenticationFilter.class)
-		.exceptionHandling((exception) -> exception
-        .authenticationEntryPoint(new HttpStatusEntryPoint(HttpStatus.UNAUTHORIZED))).sessionManagement((session) -> {
-            session.sessionCreationPolicy(SessionCreationPolicy.STATELESS);
-        }
-        ).csrf((csrf) -> {
-            csrf.disable();
-        }).httpBasic(Customizer.withDefaults());
-        
-        
-        
-        return http.build();
-    }
+		authenticationFilter.setServiceName(Constants.ADMIN_SERVICE);
+		http.cors(Customizer.withDefaults())
+				.authorizeHttpRequests((requests) -> requests.anyRequest().authenticated())
+				.addFilterBefore(authenticationFilter, UsernamePasswordAuthenticationFilter.class)
+				.exceptionHandling((exception) -> exception
+						.authenticationEntryPoint(new HttpStatusEntryPoint(HttpStatus.UNAUTHORIZED))).sessionManagement((session) -> {
+							session.sessionCreationPolicy(SessionCreationPolicy.STATELESS);
+						}
+				).csrf((csrf) -> {
+					csrf.disable();
+				}).httpBasic(Customizer.withDefaults());
+		return http.build();
+	}
     
 }
