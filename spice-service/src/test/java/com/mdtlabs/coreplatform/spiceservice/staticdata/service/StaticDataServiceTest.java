@@ -25,6 +25,7 @@ import com.mdtlabs.coreplatform.spiceservice.common.Constants;
 import com.mdtlabs.coreplatform.spiceservice.common.TestDataProvider;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.FormMetaDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.HealthFacilityDTO;
+import com.mdtlabs.coreplatform.spiceservice.common.dto.MetaDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.StaticUserDataResponseDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.model.FormMeta;
 import com.mdtlabs.coreplatform.spiceservice.common.model.Menu;
@@ -71,11 +72,11 @@ public class StaticDataServiceTest {
     @Test
     void testGetWorkflowFormDataForStaticData() {
         List<FormMeta> formMetas = null;
-        List<Long> ids = List.of(1l);
+        List<String> ids = List.of("iccm");
         List<FormMetaDTO> formMetaDTOs = List.of(new FormMetaDTO());
 
         when(formMetaRepository.getFormMetaByClinicalWorkflowIds(ids, Constants.DEFAULT_FORMS)).thenReturn(formMetas);
-        List<FormMetaDTO> response = staticDataService.getWorkflowFormDataForStaticData(ids);
+        MetaDTO response = staticDataService.getWorkflowFormDataForStaticData(ids);
         assertNotNull(response);
         assertEquals(new ArrayList<>(), response);
 

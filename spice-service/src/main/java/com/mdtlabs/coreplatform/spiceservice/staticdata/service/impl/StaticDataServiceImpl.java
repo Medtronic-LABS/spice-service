@@ -1,8 +1,10 @@
 package com.mdtlabs.coreplatform.spiceservice.staticdata.service.impl;
 
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.HashSet;
 import java.util.List;
+import java.util.Map;
 import java.util.Objects;
 import java.util.Set;
 
@@ -15,8 +17,10 @@ import com.mdtlabs.coreplatform.commonservice.common.CommonUtil;
 import com.mdtlabs.coreplatform.commonservice.common.contexts.UserContextHolder;
 import com.mdtlabs.coreplatform.commonservice.common.contexts.UserTenantsContextHolder;
 import com.mdtlabs.coreplatform.commonservice.common.model.dto.OrganizationDTO;
+import com.mdtlabs.coreplatform.commonservice.common.model.dto.SearchRequestDTO;
 import com.mdtlabs.coreplatform.commonservice.common.model.dto.UserDTO;
 import com.mdtlabs.coreplatform.commonservice.common.model.dto.UserResponseDTO;
+import com.mdtlabs.coreplatform.commonservice.common.model.entity.BaseEntity;
 import com.mdtlabs.coreplatform.commonservice.common.model.entity.ClinicalWorkflow;
 import com.mdtlabs.coreplatform.commonservice.common.model.entity.Organization;
 import com.mdtlabs.coreplatform.spiceservice.apiinterface.AdminServiceApiInterface;
@@ -28,10 +32,12 @@ import com.mdtlabs.coreplatform.spiceservice.common.dto.MetaDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.StaticUserDataResponseDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.model.FormMeta;
 import com.mdtlabs.coreplatform.spiceservice.common.model.Menu;
+import com.mdtlabs.coreplatform.spiceservice.common.model.MetaCodeDetails;
 import com.mdtlabs.coreplatform.spiceservice.common.model.Symptom;
 import com.mdtlabs.coreplatform.spiceservice.metadata.repository.FormMetaRepository;
 import com.mdtlabs.coreplatform.spiceservice.metadata.repository.SymptomRepository;
 import com.mdtlabs.coreplatform.spiceservice.staticdata.repository.MenuRepository;
+import com.mdtlabs.coreplatform.spiceservice.staticdata.repository.MetaCodeDetailsRepository;
 import com.mdtlabs.coreplatform.spiceservice.staticdata.service.StaticDataService;
 
 /**
@@ -62,6 +68,9 @@ public class StaticDataServiceImpl implements StaticDataService {
     @Autowired
     private SymptomRepository symptomRepository;
 
+    @Autowired
+    private MetaCodeDetailsRepository metaCodeDetailsRepository;
+
     /**
      * {@inheritDoc}
      */
@@ -71,17 +80,17 @@ public class StaticDataServiceImpl implements StaticDataService {
         UserDTO userDTO = UserContextHolder.getUserDto();
         Long tenantId = userDTO.getTenantId();
         List<HealthFacilityDTO> tenantHealthFacilities = adminServiceApiInterface.getHealthFacilitiesByTenants(CommonUtil.getAuthToken(), userDTO.getClient(), 
-            UserTenantsContextHolder.get());
+            UserContextHolder.getUserDto().getOrganizations().stream().map(BaseEntity::getId).toList());
 
-        Set<ClinicalWorkflow> clinicalIds = new HashSet<>();
+        Set<String> clinicalNames = new HashSet<>();
+
         tenantHealthFacilities.forEach(healthFacility -> {
-            clinicalIds.addAll(healthFacility.getClinicalWorkflows());
-
+            clinicalNames.addAll(healthFacility.getClinicalWorkflows().stream().map(ClinicalWorkflow::getWorkflowName).toList());
             if (tenantId.equals(healthFacility.getTenantId())) {
                 response.setDefaultHealthFacility(healthFacility);
             }
         });
-        response.setClinicalWorkflows(clinicalIds);
+        response.setClinicalNames(clinicalNames);
         List<HealthFacilityDTO> healthFacilities = adminServiceApiInterface.getHealthFacilitiesByChiefdom(CommonUtil.getAuthToken(), userDTO.getClient(), response.getDefaultHealthFacility().getChiefdomId());
         response.setNearestHealthFacilities(healthFacilities);
         response.setVillages(userServiceApiInterface.getUserVillages(CommonUtil.getAuthToken(), userDTO.getClient(), userDTO.getId()).getBody());
@@ -117,15 +126,19 @@ public class StaticDataServiceImpl implements StaticDataService {
     /**
      * {@inheritDoc}
      */
-    public List<FormMetaDTO> getWorkflowFormDataForStaticData(List<Long> workflowIds) {
-        List<FormMeta> formMetas = formMetaRepository.getFormMetaByClinicalWorkflowIds(workflowIds, Constants.DEFAULT_FORMS);
-        List<FormMetaDTO> response = new ArrayList<>();
+    public MetaDTO getWorkflowFormDataForStaticData(List<String> workflowNames) {
+        List<FormMeta> formMetas = formMetaRepository.getFormMetaByClinicalWorkflowIds(workflowNames, Constants.DEFAULT_FORMS);
+        List<FormMetaDTO> responseForms = new ArrayList<>();
+        Set<ClinicalWorkflow> tools = new HashSet<>();
         if (!Objects.isNull(formMetas) && !formMetas.isEmpty()) {
             formMetas.stream().forEach(formMeta -> {
-                response.add(new FormMetaDTO(formMeta.getFormInput(), formMeta.getFormType(), Objects.isNull(formMeta.getClinicalWorkflow()) ? null : formMeta.getClinicalWorkflow().getWorkflowName()));
+                responseForms.add(new FormMetaDTO(formMeta.getFormInput(), Objects.isNull(formMeta.getClinicalWorkflow()) ? formMeta.getFormType() : formMeta.getClinicalWorkflow().getName()));
+                if (!Objects.isNull(formMeta.getClinicalWorkflow())) {
+                    tools.add(formMeta.getClinicalWorkflow());
+                }
             });
         } 
-        return response;
+        return new MetaDTO(responseForms, tools);
 
     }
 
@@ -147,5 +160,18 @@ public class StaticDataServiceImpl implements StaticDataService {
         return metaData;
     }
 
-    
+    /**
+     * {@inheritDoc}
+     */
+    public Map<String, List<MetaCodeDetails>> getFhirCodes() {
+        List<MetaCodeDetails> codes = metaCodeDetailsRepository.findAll();
+        Map<String, List<MetaCodeDetails>> codesMap = new HashMap<>();
+        for (MetaCodeDetails codeDetails : codes) {
+            if (!codesMap.containsKey(codeDetails.getName())) {
+                codesMap.put(codeDetails.getName(), new ArrayList<>());
+            }
+            codesMap.get(codeDetails.getName()).add(codeDetails);
+        }
+        return codesMap;   
+    }   
 }

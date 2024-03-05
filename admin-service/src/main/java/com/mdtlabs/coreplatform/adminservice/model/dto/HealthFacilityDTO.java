@@ -2,6 +2,7 @@ package com.mdtlabs.coreplatform.adminservice.model.dto;
 
 import java.util.List;
 
+import com.mdtlabs.coreplatform.commonservice.common.model.dto.UserResponseDTO;
 import com.mdtlabs.coreplatform.commonservice.common.model.dto.VillageDTO;
 import com.mdtlabs.coreplatform.commonservice.common.model.entity.ClinicalWorkflow;
 import com.mdtlabs.coreplatform.commonservice.common.model.entity.Village;
@@ -32,11 +33,15 @@ public class HealthFacilityDTO {
 
     private Long chiefdomId;
 
-    private Long cityId;
+    private String chiefdomName;
+
+    private String districtName;
+
+    private String cityName;
 
     private String latitude;
 
-    private String longitide;
+    private String longitude;
 
     private String postalCode;
 
@@ -48,6 +53,6 @@ public class HealthFacilityDTO {
 
     private List<ClinicalWorkflow> clinicalWorkflows;
 
-    // private List<UserResponseDTO> users;
+    private List<UserResponseDTO> peerSupervisors;
 
 }

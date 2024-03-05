@@ -142,14 +142,14 @@ public class HealthFacilityServiceTest {
 
         List<Long> tenantIds = new ArrayList<>();
         when(CommonUtil.isValidSearchData(requestDTO.getSearchTerm(), Constants.SEARCH_TERM)).thenReturn(true);
-        when(healthFacilityRepository.getHealthFacilities(requestDTO.getCountryId(), tenantIds, requestDTO.getSearchTerm() , pageable)).thenReturn(hfPage);
+        when(healthFacilityRepository.getHealthFacilities(requestDTO.getSearchTerm() , requestDTO.getCountryId(), tenantIds,  pageable)).thenReturn(hfPage);
 
         ResponseListDTO<HealthFacilityDTO> responseListDTO = healthFacilityService.getHealthFacilities(requestDTO);
         assertNotNull(responseListDTO);
 
         requestDTO.setLimit(0);
         pageable = null;
-        when(healthFacilityRepository.getHealthFacilities(requestDTO.getCountryId(), tenantIds, requestDTO.getSearchTerm() , pageable)).thenReturn(hfPage);
+        when(healthFacilityRepository.getHealthFacilities(requestDTO.getSearchTerm() ,requestDTO.getCountryId(), tenantIds,  pageable)).thenReturn(hfPage);
         responseListDTO = healthFacilityService.getHealthFacilities(requestDTO);
         assertNotNull(responseListDTO);
 

@@ -36,8 +36,8 @@ public interface MedicationRepository extends JpaRepository<Medication, Long> {
         + " AS medication where (:countryId is null or medication.countryId=:countryId)"
         + " AND medication.isDeleted=false AND medication.isActive=true"
         + " AND (:tenantId is null or medication.tenantId=:tenantId)"
-        + " AND (:searchTerm is null or lower(medication.name) LIKE"
-        + " CONCAT('%',lower(:searchTerm),'%'))";
+        + " AND (COALESCE(:searchTerm) is null or lower(medication.name) LIKE"
+        + " CONCAT('%',lower(CAST(:searchTerm AS text)),'%'))";
 
     
     public static final String GET_OTHER_MEDICATION = "FROM Medication AS medication"

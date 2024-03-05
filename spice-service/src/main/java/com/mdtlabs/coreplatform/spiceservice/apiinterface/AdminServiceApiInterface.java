@@ -3,11 +3,13 @@ package com.mdtlabs.coreplatform.spiceservice.apiinterface;
 import java.util.List;
 
 import org.springframework.cloud.openfeign.FeignClient;
+import org.springframework.http.MediaType;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestHeader;
 
+import com.mdtlabs.coreplatform.commonservice.common.model.dto.SearchRequestDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.HealthFacilityDTO;
 
 /**
@@ -26,5 +28,5 @@ public interface AdminServiceApiInterface {
     @PostMapping("/healthfacility/tenants-list")
     List<HealthFacilityDTO> getHealthFacilitiesByTenants(@RequestHeader("Authorization") String token, @RequestHeader("client") String client, @RequestBody List<Long> ids);
 
-
+    
 }

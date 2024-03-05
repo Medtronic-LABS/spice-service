@@ -1,6 +1,7 @@
 package com.mdtlabs.coreplatform.spiceservice.staticdata.controller;
 
 import java.util.List;
+import java.util.Map;
 
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
@@ -13,7 +14,9 @@ import org.springframework.web.bind.annotation.RestController;
 import com.mdtlabs.coreplatform.commonservice.common.model.dto.SearchRequestDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.Constants;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.FormMetaDTO;
+import com.mdtlabs.coreplatform.spiceservice.common.dto.MetaDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.StaticUserDataResponseDTO;
+import com.mdtlabs.coreplatform.spiceservice.common.model.MetaCodeDetails;
 import com.mdtlabs.coreplatform.spiceservice.message.SuccessCode;
 import com.mdtlabs.coreplatform.spiceservice.message.SuccessResponse;
 import com.mdtlabs.coreplatform.spiceservice.staticdata.service.StaticDataService;
@@ -127,7 +130,7 @@ public class StaticDataController {
      */
     @PostMapping("/form-data")
     public SuccessResponse<List<FormMetaDTO>> getFormData(@RequestBody SearchRequestDTO request) {
-        return new SuccessResponse<>(SuccessCode.GET_USER_STATIC_DATA, staticDataService.getWorkflowFormDataForStaticData(request.getIds()), HttpStatus.OK);
+        return new SuccessResponse<>(SuccessCode.GET_USER_STATIC_DATA, staticDataService.getWorkflowFormDataForStaticData(request.getWorkflowNames()), HttpStatus.OK);
     }
 
     /**
@@ -136,8 +139,18 @@ public class StaticDataController {
      * @return SuccessResponse<List<FormMetaDTO>> Response of the end point.
      */
     @PostMapping("/meta-data")
-    public SuccessResponse<List<FormMetaDTO>> getMetaData(@RequestBody SearchRequestDTO request) {
+    public SuccessResponse<MetaDTO> getMetaData(@RequestBody SearchRequestDTO request) {
         return new SuccessResponse<>(SuccessCode.GET_USER_STATIC_DATA, staticDataService.getMetadata(request.getMetaNames()), HttpStatus.OK);
+    }
+
+    /**
+     * It provides end point to get the meta data of workflow.
+     *
+     * @return SuccessResponse<List<FormMetaDTO>> Response of the end point.
+     */
+    @PostMapping("/meta-code-data")
+    public Map<String, List<MetaCodeDetails>> getMetaCodeData() {
+        return staticDataService.getFhirCodes();
     }
 
 }

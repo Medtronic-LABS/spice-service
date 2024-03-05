@@ -16,6 +16,7 @@ import org.apache.poi.ss.usermodel.Workbook;
 import org.apache.poi.xssf.usermodel.XSSFSheet;
 import org.apache.poi.xssf.usermodel.XSSFWorkbook;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.data.redis.core.RedisTemplate;
 import org.springframework.stereotype.Service;
 import org.springframework.web.multipart.MultipartFile;
 
@@ -68,6 +69,9 @@ public class VillageServiceImpl implements VillageService {
 
     @Autowired
     private OrganizationRepository organizationRepository;
+
+    @Autowired
+    private RedisTemplate<String, Map<Long, List<Long>>> redisTemplate;
 
 
     /**
@@ -196,6 +200,7 @@ public class VillageServiceImpl implements VillageService {
                     Logger.logError(StringUtil.constructString(ErrorConstants.INVALID_DATA));
                 }
             }
+            redisTemplate.delete(Constants.ORGANIZATION_REDIS_KEY);
         } catch (IOException ioException) {
             Logger.logError(StringUtil.constructString(ErrorConstants.INVALID_FILE));
             throw new DataNotFoundException(10004);

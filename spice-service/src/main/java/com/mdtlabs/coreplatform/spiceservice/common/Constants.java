@@ -10,8 +10,8 @@ public class Constants {
     private Constants() {}
 
     // form types.
-    public static final String GENERAL_SCREENING = "GENERAL_SCREENING";
-    public static final String HOUSEHOLD_REGISTER = "hosuehold_registration";
+    public static final String GENERAL_SCREENING = "general_screening";
+    public static final String HOUSEHOLD_REGISTER = "household_registration";
     public static final String HOUSEHOLD_MEMBER_REGISTER = "household_member_registration";
 
     // clinical workflow types.

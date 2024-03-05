@@ -25,8 +25,12 @@ import com.mdtlabs.coreplatform.commonservice.common.model.entity.HealthFacility
 @Repository
 public interface HealthFacilityRepository extends JpaRepository<HealthFacility, Long> {
 
-    String GET_HEALTH_FACILITIES = "FROM HealthFacility as hf WHERE hf.country.id=:countryId AND hf.tenantId in (:tenantIds)"
-    + "AND (:searchTerm is null or lower(hf.name) LIKE CONCAT('%',lower(:searchTerm),'%')) AND hf.isDeleted=false AND hf.isActive=true";
+    String GET_HEALTH_FACILITIES = "SELECT hf FROM HealthFacility hf " +
+    "WHERE hf.country.id = :countryId " +
+    "AND (COALESCE(:tenantIds) is null OR (hf.tenantId IN (:tenantIds))) " +
+    "AND (COALESCE(:searchTerm) IS NULL OR (LOWER(hf.name) LIKE CONCAT('%', LOWER(CAST(:searchTerm AS text)), '%'))) " +
+    "AND hf.isDeleted = false " +
+    "AND hf.isActive = true";
 
     /**
      * Finds health facility id and tenantId and isDeleted and isActive
@@ -40,8 +44,9 @@ public interface HealthFacilityRepository extends JpaRepository<HealthFacility, 
     HealthFacility findByIdAndTenantIdAndIsDeletedAndIsActive(Long id, Long tenantId, boolean isDeleted, boolean isActive);
 
     @Query(value = GET_HEALTH_FACILITIES)
-    Page<HealthFacility> getHealthFacilities(@Param("countryId") Long countryId, @Param("tenantIds") List<Long> tenantIds,
-                         @Param("searchTerm") String searchTerm, Pageable pageable);
+    Page<HealthFacility> getHealthFacilities(@Param("searchTerm") String searchTerm, @Param("countryId") Long countryId, 
+                @Param("tenantIds") List<Long> tenantIds,
+                                    Pageable pageable);
 
     /**
      * Finds health facility by id and isDeleted.

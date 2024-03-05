@@ -16,10 +16,9 @@ public class FormMetaDTO {
     private String formType;
     private String workflowName;
     
-    public FormMetaDTO(String formInput, String formType, String workflowName) {
+    public FormMetaDTO(String formInput, String formType) {
         this.formInput = formInput;
         this.formType = formType;
-        this.workflowName = workflowName;
     }
 
     public FormMetaDTO() {

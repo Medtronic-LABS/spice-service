@@ -25,8 +25,8 @@ public interface LabTestRepository extends JpaRepository<LabTest, Long>{
 
     String GET_ALL_LABTESTS = "select labtest from LabTest as labtest where "
         + "(:countryId is null or labtest.countryId=:countryId) AND labtest.isDeleted=false"
-        + " and labtest.tenantId=:tenantId and (:searchTerm is null or "
-        + "lower(labtest.name) LIKE CONCAT('%',lower(:searchTerm),'%')) ORDER BY labtest.updatedAt desc ";
+        + " and labtest.tenantId=:tenantId and (COALESCE(:searchTerm) is null or "
+        + "lower(labtest.name) LIKE CONCAT('%',lower(CAST(:searchTerm AS text)),'%')) ORDER BY labtest.updatedAt desc ";
 
 
     LabTest findByCountryIdAndNameAndIsDeletedAndTenantId(Long countryId, String name, boolean b, Long tenantId);

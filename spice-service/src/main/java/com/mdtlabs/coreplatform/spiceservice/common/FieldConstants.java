@@ -37,4 +37,7 @@ public class FieldConstants {
     public static final String FORM_TYPE = "form_type";
     public static final String ID = "id";
     public static final String TYPE = "type";
+    public static final String DISPLAY = "display";
+    public static final String SYSTEM = "system";
+    public static final String CODE = "code";
     }

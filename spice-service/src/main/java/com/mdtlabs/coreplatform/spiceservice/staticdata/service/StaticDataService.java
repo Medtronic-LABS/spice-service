@@ -1,10 +1,12 @@
 package com.mdtlabs.coreplatform.spiceservice.staticdata.service;
 
 import java.util.List;
+import java.util.Map;
 
 import com.mdtlabs.coreplatform.spiceservice.common.dto.FormMetaDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.MetaDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.StaticUserDataResponseDTO;
+import com.mdtlabs.coreplatform.spiceservice.common.model.MetaCodeDetails;
 
 /**
  * <p>
@@ -46,7 +48,7 @@ public interface StaticDataService {
      * @param workflowIds
      * @return List<FormMetaDTO>
      */
-    List<FormMetaDTO> getWorkflowFormDataForStaticData(List<Long> workflowIds);
+    MetaDTO getWorkflowFormDataForStaticData(List<String> workflowNames);
 
     /**
      * Gets a meta data based in names.
@@ -55,5 +57,12 @@ public interface StaticDataService {
      * @return MetaDTO
      */
     MetaDTO getMetadata(List<String> metaNames);
+
+    /**
+     * Gets a Fhir codes.
+     * 
+     * @return Map<String, List<MetaCodeDetails>>
+     */
+    Map<String, List<MetaCodeDetails>> getFhirCodes();
 
 }

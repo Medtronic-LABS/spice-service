@@ -28,4 +28,6 @@ public class StaticUserDataResponseDTO {
 
     private Set<ClinicalWorkflow> clinicalWorkflows;
 
+    private Set<String> clinicalNames;
+
 }

@@ -1,5 +1,7 @@
 package com.mdtlabs.coreplatform.adminservice.apiinterface;
 
+import java.util.List;
+
 import org.springframework.cloud.openfeign.FeignClient;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.PostMapping;
@@ -17,15 +19,19 @@ public interface UserServiceApiInterface {
 
     @PostMapping("/organization/add-user")
     public ResponseEntity<UserResponseDTO> addAdmin(@RequestHeader(Constants.AUTHORIZATION) String authorization, 
-       @RequestHeader("client") String client, @RequestBody UserRequestDTO request);
+       @RequestHeader(Constants.CLIENT) String client, @RequestBody UserRequestDTO request);
 
     @PostMapping("/organization/update-user")
     public ResponseEntity<UserResponseDTO> updateAdmin(@RequestHeader(Constants.AUTHORIZATION) String authorization, 
-        @RequestHeader("client") String client, @RequestBody UserRequestDTO request);
+        @RequestHeader(Constants.CLIENT) String client, @RequestBody UserRequestDTO request);
 
     @PostMapping("/organization/remove-user")
     public ResponseEntity<UserResponseDTO> removeAdmin(@RequestHeader(Constants.AUTHORIZATION) String authorization, 
-        @RequestHeader("client") String client, @RequestBody SearchRequestDTO request);
+        @RequestHeader(Constants.CLIENT) String client, @RequestBody SearchRequestDTO request);
+
+    @PostMapping("/user/tenant-peer-supervisors")
+    public ResponseEntity<List<UserResponseDTO>> getPeerSupervisors(@RequestHeader(Constants.AUTHORIZATION) String authorization, 
+        @RequestHeader(Constants.CLIENT) String client, @RequestBody SearchRequestDTO request);
 
 
     

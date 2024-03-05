@@ -1,6 +1,5 @@
 package com.mdtlabs.coreplatform.adminservice.service.impl;
 
-import java.util.ArrayList;
 import java.util.List;
 import java.util.Objects;
 
@@ -21,7 +20,6 @@ import com.mdtlabs.coreplatform.adminservice.service.HealthFacilityService;
 import com.mdtlabs.coreplatform.commonservice.common.CommonUtil;
 import com.mdtlabs.coreplatform.commonservice.common.Constants;
 import com.mdtlabs.coreplatform.commonservice.common.contexts.UserContextHolder;
-import com.mdtlabs.coreplatform.commonservice.common.contexts.UserTenantsContextHolder;
 import com.mdtlabs.coreplatform.commonservice.common.exception.BadRequestException;
 import com.mdtlabs.coreplatform.commonservice.common.exception.DataNotFoundException;
 import com.mdtlabs.coreplatform.commonservice.common.model.dto.HealthFacilityRequestDTO;
@@ -97,7 +95,12 @@ public class HealthFacilityServiceImpl implements HealthFacilityService {
         if (Objects.isNull(healthFacility)) {
             throw new DataNotFoundException(27007);
         }
-        return new ModelMapper().map(healthFacility, HealthFacilityDTO.class);
+        SearchRequestDTO requestDTO = new SearchRequestDTO();
+        requestDTO.setTenantIds(List.of(request.getTenantId()));
+        List<UserResponseDTO> linkedPeerUsers = userServiceApiInterface.getPeerSupervisors(CommonUtil.getAuthToken(), UserContextHolder.getUserDto().getClient(), requestDTO).getBody();
+        HealthFacilityDTO healthFacilityDTO = new ModelMapper().map(healthFacility, HealthFacilityDTO.class);
+        healthFacilityDTO.setPeerSupervisors(linkedPeerUsers);
+        return healthFacilityDTO;
     }
 
     /**
@@ -111,6 +114,8 @@ public class HealthFacilityServiceImpl implements HealthFacilityService {
             throw new DataNotFoundException(27007);
         }
         mapper.map(request, healthFacility);
+        List<Village> villages = villageRepository.findByIdInAndIsDeletedAndIsActive(request.getLinkedVillageIds(), false, true);
+        healthFacility.setLinkedVillages(villages);
         return healthFacilityRepository.save(healthFacility);
     }
 
@@ -129,9 +134,9 @@ public class HealthFacilityServiceImpl implements HealthFacilityService {
             pageable = Pagination.setPagination(request.getSkip(), request.getLimit(), Constants.UPDATED_AT,
                     Constants.BOOLEAN_FALSE);
         }
-        List<Long> tenantIds = request.isUserBased() ? UserTenantsContextHolder.get() : new ArrayList<>();
+        List<Long> tenantIds = request.isUserBased() ? List.of(4l, 13l) : null;
         
-        Page<HealthFacility> healthFacilities = healthFacilityRepository.getHealthFacilities(request.getCountryId(), tenantIds, searchTerm, pageable);
+        Page<HealthFacility> healthFacilities = healthFacilityRepository.getHealthFacilities(searchTerm, request.getCountryId(), tenantIds, pageable);
 
         if (!Objects.isNull(healthFacilities) && !healthFacilities.isEmpty()) {
             response.setData(new ModelMapper().map(healthFacilities.stream().toList(), new TypeToken<List<HealthFacilityDTO>>() {

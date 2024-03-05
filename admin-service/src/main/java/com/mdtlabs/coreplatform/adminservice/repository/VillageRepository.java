@@ -48,8 +48,8 @@ public interface VillageRepository extends JpaRepository<Village, Long> {
     String GEGET_REGION_DETAILS_BY_COUNTRY = GET_REGION_DETAILS + "WHERE country.id=:countryId";
 
     String GET_REGION_DETAILS_BY_SEARCH = GEGET_REGION_DETAILS_BY_COUNTRY 
-    + " AND (:searchTerm is null OR (lower(country.name) LIKE CONCAT('%',lower(:searchTerm),'%') OR "+ 
-    " lower(chiefdom.name) LIKE CONCAT('%',lower(:searchTerm),'%') OR " 
+    + " AND (:searchTerm is null OR (lower(country.name) LIKE CONCAT('%',lower(:searchTerm),'%') OR "
+    + " lower(chiefdom.name) LIKE CONCAT('%',lower(:searchTerm),'%') OR " 
     + "lower(district.name) LIKE CONCAT('%',lower(:searchTerm),'%') OR "
     + "lower(village.name) LIKE CONCAT('%',lower(:searchTerm),'%')))";
 
