@@ -34,11 +34,14 @@ spring:
       
 springdoc:
   packagesToScan: com.mdtlabs.coreplatform.spiceservice
+  swagger-ui:
+    enabled: ${SWAGGER_ENABLED:false}
+  api-docs:
+    enabled: ${SWAGGER_ENABLED:false}
   
 app:
    url: http://localhost
    fhir-service: ${FHIR_SERVICE}
-   swagger-server-url: http://localhost:8087/
    shedlock:
       outbound:
          start: ${SHEDLOCK_OUTBOUND_START}
