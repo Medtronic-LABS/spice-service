@@ -6,6 +6,9 @@ import com.mdtlabs.coreplatform.spiceservice.common.dto.HouseholdDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.HouseholdMemberDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.PatientDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.PatientRequestDTO;
+import com.mdtlabs.coreplatform.spiceservice.common.dto.ReferralTicketDTO;
+import com.mdtlabs.coreplatform.spiceservice.common.dto.RequestDTO;
+
 import org.springframework.cloud.openfeign.FeignClient;
 
 import feign.FeignException;
@@ -38,7 +41,7 @@ public interface FhirServiceApiInterface {
      * Create new Household Member in FHIR DB
      * @param token  auth token
      * @param client auth client
-     * @param HouseholdMemberDTO Request DTO
+     * @param householdMemberDTO Request DTO
      * @return HouseholdMemberDTO Object
      * @throws FeignException
      */
@@ -49,7 +52,7 @@ public interface FhirServiceApiInterface {
      * Update  Household in FHIR DB
      * @param token  auth token
      * @param client auth client
-     * @param HouseholdDTO Request DTO
+     * @param householdDTO Request DTO
      * @return HouseholdDTO Object
      * @throws FeignException
      */
@@ -60,7 +63,7 @@ public interface FhirServiceApiInterface {
      * Update  Household Member in FHIR DB
      * @param token  auth token
      * @param client auth client
-     * @param HouseholdMemberDTO Request DTO
+     * @param householdMemberDTO Request DTO
      * @return HouseholdMemberDTO Object
      * @throws FeignException
      */
@@ -79,23 +82,21 @@ public interface FhirServiceApiInterface {
     public HouseholdDTO getHouseHold(@RequestHeader("Authorization") String token, @RequestHeader("client") String client, @PathVariable(value = "householdId") String householdId) throws FeignException;
     
     /**
-     * To create tb workflow.
-     * @param authToken
-     * @param client
-     * @param assessmentDTO
-     * @return
-     * @throws FeignException
+     * To create Assessment
+     * @param authToken auth token
+     * @param client auth client
+     * @param assessmentDTO assessment Details
+     * @return Assessment Details
      */
-    @PostMapping("/assessment/tb/create")
-	public AssessmentDTO createTB(@RequestHeader("Authorization") String authToken,@RequestHeader("client") String client,@RequestBody AssessmentDTO assessmentDTO) throws FeignException;
+    @PostMapping("/assessment/create")
+	public AssessmentDTO assessmentCreate(@RequestHeader("Authorization") String authToken,@RequestHeader("client") String client,@RequestBody AssessmentDTO assessmentDTO) throws FeignException;
 
     /**
      * Search  Patient in FHIR DB
      * @param token  auth token
      * @param client auth client
-     * @param PatientRequestDTO Request DTO
+     * @param patientRequestDTO Request DTO
      * @return PatientDTO Object
-     * @throws FeignException
      */
     @PostMapping("/patient/search")
     public List<PatientDTO> searchPatient(@RequestHeader("Authorization") String token, @RequestHeader("client") String client, @RequestBody PatientRequestDTO patientRequestDTO) throws FeignException;
@@ -110,4 +111,14 @@ public interface FhirServiceApiInterface {
      */
     @PostMapping("/patient/list")
     public PatientDTO getPatientList(@RequestHeader("Authorization") String token, @RequestHeader("client") String client, @RequestBody PatientRequestDTO patientRequestDTO) throws FeignException;
+
+    /**
+     * To Get referral Tickets
+     * @param authToken auth token
+     * @param client auth client
+     * @param requestDTO assessment Details
+     * @return Ticket Details
+     */
+    @PostMapping("/assessment/referral-tickets")
+    public List<ReferralTicketDTO> getReferralTickets(@RequestHeader("Authorization") String authToken, @RequestHeader("client") String client, @RequestBody RequestDTO requestDTO) throws FeignException;
 }

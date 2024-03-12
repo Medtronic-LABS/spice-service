@@ -1,5 +1,7 @@
 package com.mdtlabs.coreplatform.spiceservice.assessment.controller;
 
+import java.util.List;
+
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
 import org.springframework.validation.annotation.Validated;
@@ -10,6 +12,8 @@ import org.springframework.web.bind.annotation.RestController;
 
 import com.mdtlabs.coreplatform.spiceservice.assessment.service.AssessmentService;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.AssessmentDTO;
+import com.mdtlabs.coreplatform.spiceservice.common.dto.ReferralTicketDTO;
+import com.mdtlabs.coreplatform.spiceservice.common.dto.RequestDTO;
 import com.mdtlabs.coreplatform.spiceservice.message.SuccessCode;
 import com.mdtlabs.coreplatform.spiceservice.message.SuccessResponse;
 
@@ -30,15 +34,25 @@ public class AssessmentController {
 	
 	/**
 	 * <p>
-	 * To save TB workflow.
+	 * Create Assessment for patient.
 	 * </p>
 	 *
-	 * @param assessmentDTO
+	 * @param assessmentDTO Assessment Details
 	 * @return SuccessResponse
 	 */
-    @PostMapping("/tb/create")
-    public SuccessResponse<AssessmentDTO> createHousehold(@RequestBody AssessmentDTO assessmentDTO) {
-        return new SuccessResponse<>(SuccessCode.ASSESSMENT_TB_SAVE, assessmentService.createTB(assessmentDTO), HttpStatus.OK);
+    @PostMapping("/create")
+    public SuccessResponse<AssessmentDTO> createAssessment(@RequestBody AssessmentDTO assessmentDTO) {
+        return new SuccessResponse<>(SuccessCode.ASSESSMENT_SAVE, assessmentService.createAssessment(assessmentDTO), HttpStatus.OK);
     }
+
+	/**
+	 * Get Patient Referral Ticket by PatientId
+	 * @param requestDTO patient Id
+	 * @return List of Tickets
+	 */
+	@PostMapping("/referral-tickets")
+	public List<ReferralTicketDTO> getReferralTicket(@RequestBody RequestDTO requestDTO) {
+		return assessmentService.getReferralTickets(requestDTO);
+	}
 
 }

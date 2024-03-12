@@ -1,6 +1,10 @@
 package com.mdtlabs.coreplatform.spiceservice.assessment.service;
 
+import java.util.List;
+
 import com.mdtlabs.coreplatform.spiceservice.common.dto.AssessmentDTO;
+import com.mdtlabs.coreplatform.spiceservice.common.dto.ReferralTicketDTO;
+import com.mdtlabs.coreplatform.spiceservice.common.dto.RequestDTO;
 
 /**
  * <p>
@@ -17,8 +21,15 @@ public interface AssessmentService {
 	 * To create TB workflow
 	 * </p>
 	 *
-	 * @param assessmentDto
+	 * @param assessmentDTO Assessment Details
 	 * @return AssessmentDTO
 	 */
-	AssessmentDTO createTB(AssessmentDTO assessmentDTO);
+	AssessmentDTO createAssessment(AssessmentDTO assessmentDTO);
+
+	/**
+	 * Get Patient Referral Ticket by PatientId
+	 * @param requestDTO patient Id
+	 * @return List of Tickets
+	 */
+	List<ReferralTicketDTO> getReferralTickets(RequestDTO requestDTO);
 }

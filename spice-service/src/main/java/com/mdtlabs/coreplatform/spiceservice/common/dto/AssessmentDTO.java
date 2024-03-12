@@ -1,22 +1,45 @@
 package com.mdtlabs.coreplatform.spiceservice.common.dto;
 
-import java.util.Date;
-
 import lombok.Data;
 
+import java.util.Date;
+
+/**
+ * <p>
+ * This is a DTO class for AssessmentDTO entity.
+ * </p>
+ *
+ * @author Nandhakumar karthikeyan Created on Feb 05, 2024.
+ */
 @Data
 public class AssessmentDTO {
 
-	private String id;
-	private boolean isIccmAssessment;
-	private String householdId;
-	private String assessmentType;
-	private ICCMDTO iccm;
-	private PatientDTO patient;
-	private Date startTime;
-	private Date endTime;
-	private String tenantId;
-	private boolean referred;
-	private TbDTO tb;
+    private String id;
+
+    private String householdId;
+
+    private String assessmentType;
+
+    private String patientStatus;
+
+    private AssessmentDetailsDTO assessmentDetails;
+
+    private String patientId;
+
+    private String patientReference;
+
+    private String memberId;
+
+    private Date startTime;
+
+    private Date endTime;
+
+    private boolean referred;
+
+    private String referredSiteId;
+
+    private String referredReasons;
+
+    private ProvenanceDTO provenance;
 
 }

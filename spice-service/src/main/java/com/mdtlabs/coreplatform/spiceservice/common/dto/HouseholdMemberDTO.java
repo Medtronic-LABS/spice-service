@@ -15,15 +15,29 @@ import lombok.Data;
 public class HouseholdMemberDTO {
 
     private String id;
-    private String referenceId;
-    private String name;
-    private String householdId;
-    private String phoneNumber;
-    private String phoneNumberCategory;
-    private String patientId;
-    private String gender;
-    private String householdRelationship;
-    private Date dateOfBirth;
-    private ProvenanceDTO provenance;
 
+    private String referenceId;
+
+    private String name;
+
+    private String householdId;
+
+    private String phoneNumber;
+
+    private String phoneNumberCategory;
+
+    private String patientId;
+
+    private String patientReference;
+
+    private String gender;
+
+    private String village;
+
+    private String householdRelationship;
+
+    private Date dateOfBirth;
+
+    private ProvenanceDTO provenance;
+    
 }
