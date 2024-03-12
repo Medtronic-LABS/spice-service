@@ -32,12 +32,10 @@ import com.mdtlabs.coreplatform.spiceservice.common.dto.MetaDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.StaticUserDataResponseDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.model.FormMeta;
 import com.mdtlabs.coreplatform.spiceservice.common.model.Menu;
-import com.mdtlabs.coreplatform.spiceservice.common.model.MetaCodeDetails;
 import com.mdtlabs.coreplatform.spiceservice.common.model.Symptom;
 import com.mdtlabs.coreplatform.spiceservice.metadata.repository.FormMetaRepository;
 import com.mdtlabs.coreplatform.spiceservice.metadata.repository.SymptomRepository;
 import com.mdtlabs.coreplatform.spiceservice.staticdata.repository.MenuRepository;
-import com.mdtlabs.coreplatform.spiceservice.staticdata.repository.MetaCodeDetailsRepository;
 import com.mdtlabs.coreplatform.spiceservice.staticdata.service.StaticDataService;
 
 /**
@@ -67,9 +65,6 @@ public class StaticDataServiceImpl implements StaticDataService {
 
     @Autowired
     private SymptomRepository symptomRepository;
-
-    @Autowired
-    private MetaCodeDetailsRepository metaCodeDetailsRepository;
 
     /**
      * {@inheritDoc}
@@ -158,20 +153,5 @@ public class StaticDataServiceImpl implements StaticDataService {
             }
         }
         return metaData;
-    }
-
-    /**
-     * {@inheritDoc}
-     */
-    public Map<String, List<MetaCodeDetails>> getFhirCodes() {
-        List<MetaCodeDetails> codes = metaCodeDetailsRepository.findAll();
-        Map<String, List<MetaCodeDetails>> codesMap = new HashMap<>();
-        for (MetaCodeDetails codeDetails : codes) {
-            if (!codesMap.containsKey(codeDetails.getName())) {
-                codesMap.put(codeDetails.getName(), new ArrayList<>());
-            }
-            codesMap.get(codeDetails.getName()).add(codeDetails);
-        }
-        return codesMap;   
-    }   
+    } 
 }

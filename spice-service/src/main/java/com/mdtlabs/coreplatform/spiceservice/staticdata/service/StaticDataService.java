@@ -6,7 +6,6 @@ import java.util.Map;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.FormMetaDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.MetaDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.StaticUserDataResponseDTO;
-import com.mdtlabs.coreplatform.spiceservice.common.model.MetaCodeDetails;
 
 /**
  * <p>
@@ -58,11 +57,5 @@ public interface StaticDataService {
      */
     MetaDTO getMetadata(List<String> metaNames);
 
-    /**
-     * Gets a Fhir codes.
-     * 
-     * @return Map<String, List<MetaCodeDetails>>
-     */
-    Map<String, List<MetaCodeDetails>> getFhirCodes();
 
 }

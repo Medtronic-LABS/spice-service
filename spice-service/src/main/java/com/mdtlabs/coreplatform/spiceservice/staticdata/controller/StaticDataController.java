@@ -16,7 +16,6 @@ import com.mdtlabs.coreplatform.spiceservice.common.Constants;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.FormMetaDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.MetaDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.StaticUserDataResponseDTO;
-import com.mdtlabs.coreplatform.spiceservice.common.model.MetaCodeDetails;
 import com.mdtlabs.coreplatform.spiceservice.message.SuccessCode;
 import com.mdtlabs.coreplatform.spiceservice.message.SuccessResponse;
 import com.mdtlabs.coreplatform.spiceservice.staticdata.service.StaticDataService;
@@ -142,15 +141,4 @@ public class StaticDataController {
     public SuccessResponse<MetaDTO> getMetaData(@RequestBody SearchRequestDTO request) {
         return new SuccessResponse<>(SuccessCode.GET_USER_STATIC_DATA, staticDataService.getMetadata(request.getMetaNames()), HttpStatus.OK);
     }
-
-    /**
-     * It provides end point to get the meta data of workflow.
-     *
-     * @return SuccessResponse<List<FormMetaDTO>> Response of the end point.
-     */
-    @PostMapping("/meta-code-data")
-    public Map<String, List<MetaCodeDetails>> getMetaCodeData() {
-        return staticDataService.getFhirCodes();
-    }
-
 }
