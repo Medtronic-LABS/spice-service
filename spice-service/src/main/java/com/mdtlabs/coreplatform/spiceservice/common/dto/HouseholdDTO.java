@@ -8,9 +8,10 @@ import lombok.Data;
 public class HouseholdDTO {
 
     private String id;
+    private String referenceId;
     private Long householdNo;
     private String name;
-    private Long villageId;
+    private String village;
     private String landmark;
     private String headPhoneNumber;
     private int noOfPeople;
@@ -20,4 +21,8 @@ public class HouseholdDTO {
     private Integer bedNetCount;
     private List<HouseholdMemberDTO> householdMembers;
     private String houseHoldUUID;
+    private ProvenanceDTO provenance;
+    private Double latitude;
+    private Double longitude;
+    
 }
