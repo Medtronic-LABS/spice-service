@@ -1,8 +1,10 @@
 package com.mdtlabs.coreplatform.spiceservice.apiinterface;
 
+import java.util.List;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.AssessmentDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.HouseholdDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.HouseholdMemberDTO;
+import com.mdtlabs.coreplatform.spiceservice.common.dto.PatientDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.PatientRequestDTO;
 import org.springframework.cloud.openfeign.FeignClient;
 
@@ -95,7 +97,17 @@ public interface FhirServiceApiInterface {
      * @return PatientDTO Object
      * @throws FeignException
      */
-    @PostMapping("/searchPatient")
-    public PatientRequestDTO searchPatient(@RequestHeader("Authorization") String token, @RequestHeader("client") String client, @RequestBody PatientRequestDTO patientRequestDTO) throws FeignException;
+    @PostMapping("/patient/search")
+    public List<PatientDTO> searchPatient(@RequestHeader("Authorization") String token, @RequestHeader("client") String client, @RequestBody PatientRequestDTO patientRequestDTO) throws FeignException;
 
+    /**
+     * Get Patient in FHIR DB
+     * @param token  auth token
+     * @param client auth client
+     * @param patientRequestDTO Request DTO
+     * @return PatientDTO Object
+     * @throws FeignException
+     */
+    @PostMapping("/patient/list")
+    public PatientDTO getPatientList(@RequestHeader("Authorization") String token, @RequestHeader("client") String client, @RequestBody PatientRequestDTO patientRequestDTO) throws FeignException;
 }

@@ -31,11 +31,22 @@ public class PatientController {
     /**
      * Search patient
      *
-     * @param PatientRequestDTO - PatientRequest Entity
+     * @param patientRequestDTO - PatientRequest Entity
      * @return PatientRequest Entity
      */
-    @PostMapping("/searchPatient")
-    public SuccessResponse<PatientRequestDTO> getPatient(@RequestBody PatientRequestDTO patientRequestDTO) {
+    @PostMapping("/search")
+    public SuccessResponse<PatientRequestDTO> searchPatient(@RequestBody PatientRequestDTO patientRequestDTO) {
         return new SuccessResponse<>(SuccessCode.PATIENT_SEARCH, patientService.searchPatient(patientRequestDTO), HttpStatus.OK);
+    }
+
+    /**
+     * Get patient list
+     *
+     * @param patientRequestDTO - PatientRequest Entity
+     * @return PatientRequest Entity
+     */
+    @PostMapping("/list")
+    public SuccessResponse<PatientRequestDTO> getPatient(@RequestBody PatientRequestDTO patientRequestDTO) {
+        return new SuccessResponse<>(SuccessCode.PATIENT_SEARCH, patientService.getPatientList(patientRequestDTO), HttpStatus.OK);
     }
 }

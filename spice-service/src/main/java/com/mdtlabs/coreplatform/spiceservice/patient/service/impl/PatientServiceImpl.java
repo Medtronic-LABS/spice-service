@@ -1,7 +1,9 @@
 package com.mdtlabs.coreplatform.spiceservice.patient.service.impl;
 
+import java.util.List;
 import com.mdtlabs.coreplatform.commonservice.common.CommonUtil;
 import com.mdtlabs.coreplatform.spiceservice.apiinterface.FhirServiceApiInterface;
+import com.mdtlabs.coreplatform.spiceservice.common.dto.PatientDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.PatientRequestDTO;
 import com.mdtlabs.coreplatform.spiceservice.patient.service.PatientService;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -22,7 +24,18 @@ public class PatientServiceImpl implements PatientService {
     private FhirServiceApiInterface fhirServiceApiInterface;
 
     @Override
-    public PatientRequestDTO searchPatient(PatientRequestDTO patientRequestDTO) {
+    public List<PatientDTO> searchPatient(PatientRequestDTO patientRequestDTO) {
         return fhirServiceApiInterface.searchPatient(CommonUtil.getAuthToken(), CommonUtil.getClient(), patientRequestDTO);
+    }
+
+    /**
+     * Get a patientRequestDTO form FHIR DB.
+     *
+     * @param patientRequestDTO - patientRequestDTO dto
+     * @return patientRequestDTO Entity
+     */
+    @Override
+    public PatientDTO getPatientList(PatientRequestDTO patientRequestDTO) {
+        return fhirServiceApiInterface.getPatientList(CommonUtil.getAuthToken(), CommonUtil.getClient(), patientRequestDTO);
     }
 }

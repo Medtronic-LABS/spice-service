@@ -1,5 +1,7 @@
 package com.mdtlabs.coreplatform.spiceservice.common.dto;
 
+import java.util.List;
+
 import lombok.Data;
 
 /**
@@ -11,14 +13,29 @@ import lombok.Data;
  */
 @Data
 public class PatientRequestDTO {
+
     private String name;
+
     private String phoneNumber;
-    private String idSystem;
-    private String idCode;
+
+    private String id;
+
     private String siteId;
+
     private String status;
+
     private String villageId;
-    private String page;
-    private String offset;
+
+    private int page;
+
+    private int count;
+
+    private List<String> villageNames;
+
+    private String idSystem;
+
+    private String idCode;
+
+    private String searchText;
 }
 
