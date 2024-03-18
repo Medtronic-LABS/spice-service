@@ -7,7 +7,14 @@ import com.mdtlabs.coreplatform.spiceservice.common.dto.PatientDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.PatientRequestDTO;
 import com.mdtlabs.coreplatform.spiceservice.patient.service.PatientService;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestBody;
+
+import java.util.List;
+
+import java.util.List;
 
 /**
  * <p>
@@ -23,9 +30,26 @@ public class PatientServiceImpl implements PatientService {
     @Autowired
     private FhirServiceApiInterface fhirServiceApiInterface;
 
+    /**
+     * search a patientRequestDTO form FHIR DB.
+     *
+     * @param patientRequestDTO - patientRequestDTO dto
+     * @return success response of patientDTO Entity
+     */
     @Override
     public List<PatientDTO> searchPatient(PatientRequestDTO patientRequestDTO) {
         return fhirServiceApiInterface.searchPatient(CommonUtil.getAuthToken(), CommonUtil.getClient(), patientRequestDTO);
+    }
+
+    /**
+     * Get Patient details
+     *
+     * @param patientDTO
+     * @return PatientRequest Object
+     */
+    @Override
+    public PatientDTO getPatientDetails(PatientDTO patientDTO) {
+        return fhirServiceApiInterface.getPatientDetails(CommonUtil.getAuthToken(), CommonUtil.getClient(), patientDTO);
     }
 
     /**
@@ -35,7 +59,7 @@ public class PatientServiceImpl implements PatientService {
      * @return patientRequestDTO Entity
      */
     @Override
-    public PatientDTO getPatientList(PatientRequestDTO patientRequestDTO) {
+    public List<PatientDTO> getPatientList(PatientRequestDTO patientRequestDTO) {
         return fhirServiceApiInterface.getPatientList(CommonUtil.getAuthToken(), CommonUtil.getClient(), patientRequestDTO);
     }
 }

@@ -1,6 +1,7 @@
 package com.mdtlabs.coreplatform.spiceservice.apiinterface;
 
 import java.util.List;
+
 import com.mdtlabs.coreplatform.spiceservice.common.dto.AssessmentDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.HouseholdDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.HouseholdMemberDTO;
@@ -17,6 +18,8 @@ import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestHeader;
+
+import java.util.List;
 
 /**
  * This API interface used to interact with FHIR mapper
@@ -102,17 +105,6 @@ public interface FhirServiceApiInterface {
     public List<PatientDTO> searchPatient(@RequestHeader("Authorization") String token, @RequestHeader("client") String client, @RequestBody PatientRequestDTO patientRequestDTO) throws FeignException;
 
     /**
-     * Get Patient in FHIR DB
-     * @param token  auth token
-     * @param client auth client
-     * @param patientRequestDTO Request DTO
-     * @return PatientDTO Object
-     * @throws FeignException
-     */
-    @PostMapping("/patient/list")
-    public PatientDTO getPatientList(@RequestHeader("Authorization") String token, @RequestHeader("client") String client, @RequestBody PatientRequestDTO patientRequestDTO) throws FeignException;
-
-    /**
      * To Get referral Tickets
      * @param authToken auth token
      * @param client auth client
@@ -121,4 +113,27 @@ public interface FhirServiceApiInterface {
      */
     @PostMapping("/assessment/referral-tickets")
     public List<ReferralTicketDTO> getReferralTickets(@RequestHeader("Authorization") String authToken, @RequestHeader("client") String client, @RequestBody RequestDTO requestDTO) throws FeignException;
+
+    /**
+     * Search  Patient in FHIR DB
+     * @param token  auth token
+     * @param client auth client
+     * @param patientDTO Request DTO
+     * @return PatientDTO Object
+     * @throws FeignException
+     */
+    @PostMapping("/patient/patientDetails")
+    public PatientDTO getPatientDetails(@RequestHeader("Authorization") String token, @RequestHeader("client") String client, @RequestBody PatientDTO patientDTO) throws FeignException;
+
+    /**
+     * To Get list of patients
+     * @param token auth token
+     * @param client auth client
+     * @param patientRequestDTO Request DTO
+     * @return PatientDTO Object
+     * @throws FeignException
+     */
+    @PostMapping("/patient/list")
+    public List<PatientDTO> getPatientList(@RequestHeader("Authorization") String token, @RequestHeader("client") String client, @RequestBody PatientRequestDTO patientRequestDTO) throws FeignException;
+
 }

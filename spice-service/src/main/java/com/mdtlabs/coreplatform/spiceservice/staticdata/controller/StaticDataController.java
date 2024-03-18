@@ -1,7 +1,6 @@
 package com.mdtlabs.coreplatform.spiceservice.staticdata.controller;
 
 import java.util.List;
-import java.util.Map;
 
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
@@ -141,4 +140,5 @@ public class StaticDataController {
     public SuccessResponse<MetaDTO> getMetaData(@RequestBody SearchRequestDTO request) {
         return new SuccessResponse<>(SuccessCode.GET_USER_STATIC_DATA, staticDataService.getMetadata(request.getMetaNames()), HttpStatus.OK);
     }
+
 }

@@ -1,8 +1,11 @@
 package com.mdtlabs.coreplatform.spiceservice.patient.service;
 
 import java.util.List;
+
 import com.mdtlabs.coreplatform.spiceservice.common.dto.PatientDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.PatientRequestDTO;
+
+import java.util.List;
 
 /**
  * <p>
@@ -23,10 +26,19 @@ public interface PatientService {
     List<PatientDTO> searchPatient(PatientRequestDTO patientRequestDTO);
 
     /**
+     * To get patient details
+     *
+     * @param patientDTO A PatientDTO objects.
+     * @return The method is returning a PatientDTO object.
+     */
+    PatientDTO getPatientDetails(PatientDTO patientDTO);
+
+    /**
      * To get patient list
      *
      * @param patientRequestDTO A PatientDTO objects.
      * @return The method is returning a PatientRequestDTO object.
      */
-    PatientDTO getPatientList(PatientRequestDTO patientRequestDTO);
+    List<PatientDTO> getPatientList(PatientRequestDTO patientRequestDTO);
+
 }

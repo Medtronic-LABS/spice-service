@@ -1,5 +1,6 @@
 package com.mdtlabs.coreplatform.spiceservice.patient.controller;
 
+import com.mdtlabs.coreplatform.spiceservice.common.dto.PatientDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.PatientRequestDTO;
 import com.mdtlabs.coreplatform.spiceservice.message.SuccessCode;
 import com.mdtlabs.coreplatform.spiceservice.message.SuccessResponse;
@@ -11,6 +12,8 @@ import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
+
+import java.util.List;
 
 
 /**
@@ -29,6 +32,19 @@ public class PatientController {
     private PatientService patientService;
 
     /**
+     * Get patient list
+     *
+     * @param patientRequestDTO - PatientRequest Entity
+     * @return PatientRequest Entity
+     */
+
+    @PostMapping("/list")
+    public SuccessResponse<PatientDTO> getPatient(@RequestBody PatientRequestDTO patientRequestDTO) {
+        List<PatientDTO> patient = patientService.getPatientList(patientRequestDTO);
+        return new SuccessResponse<>(SuccessCode.PATIENT_SEARCH, patient, HttpStatus.OK);
+    }
+
+    /**
      * Search patient
      *
      * @param patientRequestDTO - PatientRequest Entity
@@ -40,13 +56,13 @@ public class PatientController {
     }
 
     /**
-     * Get patient list
+     * Get a patientDTO form FHIR DB.
      *
-     * @param patientRequestDTO - PatientRequest Entity
-     * @return PatientRequest Entity
+     * @param patientDTO - patientDTO dto
+     * @return patientDTO Entity
      */
-    @PostMapping("/list")
-    public SuccessResponse<PatientRequestDTO> getPatient(@RequestBody PatientRequestDTO patientRequestDTO) {
-        return new SuccessResponse<>(SuccessCode.PATIENT_SEARCH, patientService.getPatientList(patientRequestDTO), HttpStatus.OK);
+    @PostMapping("/patientDetails")
+    public SuccessResponse<PatientDTO> getPatientDetails(@RequestBody PatientDTO patientDTO) {
+        return new SuccessResponse<>(SuccessCode.GOT_PATIENT, patientService.getPatientDetails(patientDTO), HttpStatus.OK);
     }
 }

@@ -6,16 +6,31 @@ import lombok.Data;
 
 @Data
 public class PatientDTO {
-	
-	private String id;
+
+    private String id;
+
     private String name;
+
     private Date birthDate;
+
     private String patientId;
+
     private String gender;
+
     private String village;
+
+    private String phoneNumber;
+
     private Long age;
+
     private String Performer;
+
     private String memberId;
+
     private String fhirUrl;
+
+    private String chw;
+
+    private String HHId;
 
 }
