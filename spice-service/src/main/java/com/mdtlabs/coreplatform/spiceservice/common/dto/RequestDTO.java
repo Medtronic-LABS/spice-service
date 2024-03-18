@@ -15,6 +15,12 @@ public class RequestDTO {
 
     private String patientId;
 
+    private String patientStatus;
+
+    private String assessmentType;
+
     private String ticketId;
+
+    private ProvenanceDTO provenance;
 
 }

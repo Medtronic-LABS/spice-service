@@ -1,9 +1,11 @@
 package com.mdtlabs.coreplatform.spiceservice.patient.service;
 
 import java.util.List;
+import java.util.Map;
 
 import com.mdtlabs.coreplatform.spiceservice.common.dto.PatientDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.PatientRequestDTO;
+import com.mdtlabs.coreplatform.spiceservice.common.dto.RequestDTO;
 
 import java.util.List;
 
@@ -41,4 +43,17 @@ public interface PatientService {
      */
     List<PatientDTO> getPatientList(PatientRequestDTO patientRequestDTO);
 
+    /**
+     * Get Patient status by PatientId
+     * @param requestDTO patient Id
+     * @return List of Status
+     */
+    List<Map<String, Object>> getPatientStatus(RequestDTO requestDTO);
+
+    /**
+     * Update Patient Status by PatientId
+     * @param requestDTO patient id and Details
+     * @return FHIR response object
+     */
+    Boolean updateStatusOfServiceRequest(RequestDTO requestDTO);
 }

@@ -1,7 +1,11 @@
 package com.mdtlabs.coreplatform.spiceservice.patient.controller;
 
-import com.mdtlabs.coreplatform.spiceservice.common.dto.PatientDTO;
+import java.util.List;
+import java.util.Map;
+
 import com.mdtlabs.coreplatform.spiceservice.common.dto.PatientRequestDTO;
+import com.mdtlabs.coreplatform.spiceservice.common.dto.PatientDTO;
+import com.mdtlabs.coreplatform.spiceservice.common.dto.RequestDTO;
 import com.mdtlabs.coreplatform.spiceservice.message.SuccessCode;
 import com.mdtlabs.coreplatform.spiceservice.message.SuccessResponse;
 import com.mdtlabs.coreplatform.spiceservice.patient.service.PatientService;
@@ -13,7 +17,6 @@ import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
-import java.util.List;
 
 
 /**
@@ -64,5 +67,26 @@ public class PatientController {
     @PostMapping("/patientDetails")
     public SuccessResponse<PatientDTO> getPatientDetails(@RequestBody PatientDTO patientDTO) {
         return new SuccessResponse<>(SuccessCode.GOT_PATIENT, patientService.getPatientDetails(patientDTO), HttpStatus.OK);
+    }
+
+    /**
+     * Get Patient Status by PatientId
+     * @param requestDTO patient Id
+     * @return List of Patient Status
+     */
+    @PostMapping("/patient-status-list")
+    public SuccessResponse<List<Map<String, Object>>> getPatientStatus(@RequestBody RequestDTO requestDTO) {
+        return new SuccessResponse<>(SuccessCode.GOT_PATIENT_STATUS, patientService.getPatientStatus(requestDTO), HttpStatus.OK);
+    }
+
+    /**
+     * Update Patient Status by PatientId
+     * @param requestDTO patient id and Details
+     * @return FHIR response object
+     */
+    @PostMapping("/update-patient-status")
+    public SuccessResponse<Boolean> updatePatientStatus(@RequestBody RequestDTO requestDTO) {
+        return new SuccessResponse<>(SuccessCode.UPDATED_PATIENT_STATUS,
+                patientService.updateStatusOfServiceRequest(requestDTO), HttpStatus.OK);
     }
 }

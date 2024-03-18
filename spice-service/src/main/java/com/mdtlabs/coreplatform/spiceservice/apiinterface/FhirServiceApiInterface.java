@@ -1,6 +1,7 @@
 package com.mdtlabs.coreplatform.spiceservice.apiinterface;
 
 import java.util.List;
+import java.util.Map;
 
 import com.mdtlabs.coreplatform.spiceservice.common.dto.AssessmentDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.HouseholdDTO;
@@ -13,6 +14,7 @@ import com.mdtlabs.coreplatform.spiceservice.common.dto.RequestDTO;
 import org.springframework.cloud.openfeign.FeignClient;
 
 import feign.FeignException;
+import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.PathVariable;
@@ -135,5 +137,25 @@ public interface FhirServiceApiInterface {
      */
     @PostMapping("/patient/list")
     public List<PatientDTO> getPatientList(@RequestHeader("Authorization") String token, @RequestHeader("client") String client, @RequestBody PatientRequestDTO patientRequestDTO) throws FeignException;
+
+    /**
+     * To Get patient status
+     * @param authToken auth token
+     * @param client auth client
+     * @param requestDTO request Details
+     * @return Ticket Details
+     */
+    @PostMapping("/patient/patient-status-list")
+    public List<Map<String, Object>> getPatientStatus(@RequestHeader("Authorization") String authToken, @RequestHeader("client") String client, @RequestBody RequestDTO requestDTO) throws FeignException;
+
+    /**
+     * To update patient status
+     * @param authToken auth token
+     * @param client auth client
+     * @param requestDTO request Details
+     * @return Ticket Details
+     */
+    @PostMapping("/patient/update-patient-status")
+    public ResponseEntity updatePatientStatus(@RequestHeader("Authorization") String authToken, @RequestHeader("client") String client, @RequestBody RequestDTO requestDTO) throws FeignException;
 
 }
