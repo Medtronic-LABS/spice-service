@@ -30,6 +30,7 @@ public class FieldConstants {
     public static final String MENU = "menu";
     public static final String META = "meta";
     public static final String META_FORMS = "meta_forms";
+    public static final String TOOLS = "tools";
 
     // form meta fields
     public static final String FORM_INPUT = "form_input";
@@ -40,4 +41,12 @@ public class FieldConstants {
     public static final String DISPLAY = "display";
     public static final String SYSTEM = "system";
     public static final String CODE = "code";
+    
+    public static final String AGE_CONDITION = "age_condition";
+    public static final String DISEASE_ID = "disease_id";
+    public static final String EXAMINATION_ID = "examination_id";
+    public static final String QUESTION = "question";
+    public static final String ANSWER = "answer";
+    public static final String ANSWER_DISPLAY_ORDER = "answer_display_order";
+
     }

@@ -6,6 +6,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
 import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
@@ -14,6 +15,7 @@ import com.mdtlabs.coreplatform.commonservice.common.model.dto.SearchRequestDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.Constants;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.FormMetaDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.MetaDTO;
+import com.mdtlabs.coreplatform.spiceservice.common.dto.StaticMetaDataResponseDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.StaticUserDataResponseDTO;
 import com.mdtlabs.coreplatform.spiceservice.message.SuccessCode;
 import com.mdtlabs.coreplatform.spiceservice.message.SuccessResponse;
@@ -140,5 +142,14 @@ public class StaticDataController {
     public SuccessResponse<MetaDTO> getMetaData(@RequestBody SearchRequestDTO request) {
         return new SuccessResponse<>(SuccessCode.GET_USER_STATIC_DATA, staticDataService.getMetadata(request.getMetaNames()), HttpStatus.OK);
     }
-
+    
+    /**
+     * It provides end point to get the static meta data for both above and under 5Y patients.
+     *
+     * @return SuccessResponse<List<StaticMetaDataResponseDTO>> Response of the end point.
+     */
+    @GetMapping("/static-meta-data")
+    public SuccessResponse<StaticMetaDataResponseDTO> getStaticMetaData() {
+        return new SuccessResponse<>(SuccessCode.GET_USER_STATIC_DATA, staticDataService.getStaticMetaData(), HttpStatus.OK);
+    }
 }

@@ -22,5 +22,17 @@ public class Constants {
     public static final String TB = "TB";
     public static final List<String> DEFAULT_FORMS = List.of(GENERAL_SCREENING, HOUSEHOLD_REGISTER, HOUSEHOLD_MEMBER_REGISTER);
     public static final String SYMPTOMS = "symptom";
+    public static final String FEVER = "Fever";
+    public static final String DIARRHOEA = "Diarrhoea";
+    public static final String COUGH = "Cough";
+    public static final String HH_VISIT = "HH Visit";
+    
+    public static final String SUCCESSFUL = "SUCCESSFUL";
+    public static final String UN_SUCCESSFUL = "UN_SUCCESSFUL";
+    
+    public static final Boolean BOOLEAN_TRUE = Boolean.TRUE;
+    public static final Boolean BOOLEAN_FALSE = Boolean.FALSE;
+    
+    public static final int ONE = 1;
 
 }

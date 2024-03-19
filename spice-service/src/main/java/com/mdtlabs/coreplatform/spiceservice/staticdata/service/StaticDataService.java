@@ -5,6 +5,7 @@ import java.util.Map;
 
 import com.mdtlabs.coreplatform.spiceservice.common.dto.FormMetaDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.MetaDTO;
+import com.mdtlabs.coreplatform.spiceservice.common.dto.StaticMetaDataResponseDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.StaticUserDataResponseDTO;
 
 /**
@@ -56,6 +57,13 @@ public interface StaticDataService {
      * @return MetaDTO
      */
     MetaDTO getMetadata(List<String> metaNames);
+    
+    /**
+     * Gets static meta data for both above and below 5Y patients.
+     * 
+     * @return StaticMetaDataResponseDTO
+     */
+    public StaticMetaDataResponseDTO getStaticMetaData();
 
 
 }

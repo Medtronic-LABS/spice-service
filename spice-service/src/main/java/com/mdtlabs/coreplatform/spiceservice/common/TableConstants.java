@@ -10,5 +10,15 @@ public class TableConstants {
     public static final String TABLE_MENU = "menu";
     public static final String TABLE_SYMPTOMS = "symptom";
     public static final String META_CODE_DETAILS = "meta_code_details";
+    public static final String DISEASE_CATEGORY = "disease_category";
+    public static final String DISEASE_CONDITION = "disease_condition";
+    public static final String PRESENTING_COMPLAINTS = "presenting_compliants";
+    public static final String SYSTEMIC_EXAMINATIONS = "systemic_examinations";
+    public static final String PATIENT_STATUS = "patient_status";
+    public static final String MEDICAL_SUPPLIES = "medical_supplies";
+    public static final String EXAMINATION = "examination";
+    public static final String EXAMINATION_QA = "examination_qa";
+    public static final String COUNSELLED_ON = "counselled_on";
+
 
 }
