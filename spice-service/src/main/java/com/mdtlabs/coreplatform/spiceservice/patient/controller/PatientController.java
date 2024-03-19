@@ -2,7 +2,9 @@ package com.mdtlabs.coreplatform.spiceservice.patient.controller;
 
 import java.util.List;
 import java.util.Map;
+import java.util.Objects;
 
+import com.mdtlabs.coreplatform.spiceservice.common.Constants;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.PatientRequestDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.PatientDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.RequestDTO;
@@ -40,11 +42,14 @@ public class PatientController {
      * @param patientRequestDTO - PatientRequest Entity
      * @return PatientRequest Entity
      */
-
     @PostMapping("/list")
     public SuccessResponse<PatientDTO> getPatient(@RequestBody PatientRequestDTO patientRequestDTO) {
-        List<PatientDTO> patient = patientService.getPatientList(patientRequestDTO);
-        return new SuccessResponse<>(SuccessCode.PATIENT_SEARCH, patient, HttpStatus.OK);
+        Map<String, Object> patient = patientService.getPatientList(patientRequestDTO);
+        return new SuccessResponse<>(SuccessCode.PATIENT_SEARCH,
+                (List<PatientDTO>) patient.get(Constants.PATIENT_LIST),
+                !Objects.isNull(patient.get(Constants.TOTAL_COUNT))
+                        ? (long) (int) patient.get(Constants.TOTAL_COUNT)
+                        : null , HttpStatus.OK);
     }
 
     /**

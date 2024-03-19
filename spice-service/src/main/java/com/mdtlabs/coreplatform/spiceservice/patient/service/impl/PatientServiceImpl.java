@@ -62,7 +62,7 @@ public class PatientServiceImpl implements PatientService {
      * @return patientRequestDTO Entity
      */
     @Override
-    public List<PatientDTO> getPatientList(PatientRequestDTO patientRequestDTO) {
+    public Map<String, Object> getPatientList(PatientRequestDTO patientRequestDTO) {
         return fhirServiceApiInterface.getPatientList(CommonUtil.getAuthToken(), CommonUtil.getClient(), patientRequestDTO);
     }
 

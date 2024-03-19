@@ -136,7 +136,7 @@ public interface FhirServiceApiInterface {
      * @throws FeignException
      */
     @PostMapping("/patient/list")
-    public List<PatientDTO> getPatientList(@RequestHeader("Authorization") String token, @RequestHeader("client") String client, @RequestBody PatientRequestDTO patientRequestDTO) throws FeignException;
+    public Map<String, Object> getPatientList(@RequestHeader("Authorization") String token, @RequestHeader("client") String client, @RequestBody PatientRequestDTO patientRequestDTO) throws FeignException;
 
     /**
      * To Get patient status

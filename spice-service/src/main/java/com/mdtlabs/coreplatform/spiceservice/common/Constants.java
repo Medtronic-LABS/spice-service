@@ -17,6 +17,8 @@ public class Constants {
     // clinical workflow types.
     public static final String CBS = "CBS";
     public static final String ICCM = "ICCM";
+    public static final String TOTAL_COUNT = "totalCount";
+    public static final String PATIENT_LIST = "patientList";
     public static final String NCD = "NCD";
     public static final String RMNCH = "RMNCH";
     public static final String TB = "TB";
