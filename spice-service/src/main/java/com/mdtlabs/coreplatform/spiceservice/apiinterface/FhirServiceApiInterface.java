@@ -158,4 +158,16 @@ public interface FhirServiceApiInterface {
     @PostMapping("/patient/update-patient-status")
     public ResponseEntity updatePatientStatus(@RequestHeader("Authorization") String authToken, @RequestHeader("client") String client, @RequestBody RequestDTO requestDTO) throws FeignException;
 
+    /**
+     * Retrieve household list from FHIR DB
+     * @param token  auth token
+     * @param client auth client
+     * @param requestDTO Request DTO
+     * @return Household List
+     * @throws FeignException
+     */
+    @PostMapping("/household/list")
+    public List<HouseholdDTO> getHouseholdList(@RequestHeader("Authorization") String token, @RequestHeader("client") String client, @RequestBody RequestDTO requestDTO) throws FeignException;
+
+
 }

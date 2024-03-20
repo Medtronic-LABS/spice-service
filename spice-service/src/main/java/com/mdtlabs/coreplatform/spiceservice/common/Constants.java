@@ -36,5 +36,7 @@ public class Constants {
     public static final Boolean BOOLEAN_FALSE = Boolean.FALSE;
     
     public static final int ONE = 1;
+    public static final int HOUSEHOLD_LIST_SKIP = 0;
+    public static final int HOUSEHOLD_LIST_LIMIT = 30;
 
 }

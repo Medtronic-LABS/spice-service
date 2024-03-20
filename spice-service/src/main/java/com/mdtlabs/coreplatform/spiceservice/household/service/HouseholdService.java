@@ -3,8 +3,9 @@ package com.mdtlabs.coreplatform.spiceservice.household.service;
 
 import com.mdtlabs.coreplatform.spiceservice.common.dto.HouseholdDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.HouseholdMemberDTO;
-import com.mdtlabs.coreplatform.spiceservice.common.model.Household;
-import com.mdtlabs.coreplatform.spiceservice.common.model.HouseholdMember;
+import com.mdtlabs.coreplatform.spiceservice.common.dto.RequestDTO;
+
+import java.util.List;
 
 /**
  * <p>
@@ -57,5 +58,13 @@ public interface HouseholdService {
      * @return The method is returning a HouseholdMemberDTO object.
      */
     HouseholdMemberDTO updateHouseholdMember(HouseholdMemberDTO householdMemberDTO);
+
+    /**
+     * Retrieve household list.
+     *
+     * @param request - RequestDTO Entity
+     * @return HouseholdDTO List
+     */
+    List<HouseholdDTO> getHouseholdList(RequestDTO request);
 
 }

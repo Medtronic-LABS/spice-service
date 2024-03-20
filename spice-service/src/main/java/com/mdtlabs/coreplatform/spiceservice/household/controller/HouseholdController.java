@@ -1,6 +1,7 @@
 package com.mdtlabs.coreplatform.spiceservice.household.controller;
 
 import com.mdtlabs.coreplatform.spiceservice.common.dto.HouseholdMemberDTO;
+import com.mdtlabs.coreplatform.spiceservice.common.dto.RequestDTO;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
@@ -16,6 +17,8 @@ import com.mdtlabs.coreplatform.spiceservice.common.dto.HouseholdDTO;
 import com.mdtlabs.coreplatform.spiceservice.household.service.HouseholdService;
 import com.mdtlabs.coreplatform.spiceservice.message.SuccessCode;
 import com.mdtlabs.coreplatform.spiceservice.message.SuccessResponse;
+
+import java.util.List;
 
 /**
  * <p>
@@ -86,5 +89,17 @@ public class HouseholdController {
     @PostMapping("/update-member")
     public ResponseEntity<HouseholdMemberDTO> updateHouseholdMember(@RequestBody HouseholdMemberDTO householdMember) {
         return ResponseEntity.ok().body(householdService.updateHouseholdMember(householdMember));
+    }
+
+    /**
+     * Retrieve household list.
+     *
+     * @param request - RequestDTO Entity
+     * @return HouseholdDTO List
+     */
+    @PostMapping("/list")
+    public SuccessResponse<HouseholdDTO> getHouseholdList(@RequestBody RequestDTO request) {
+        List<HouseholdDTO> householdList = householdService.getHouseholdList(request);
+        return new SuccessResponse<>(SuccessCode.HOUSEHOLD_LIST,  householdList, Long.valueOf(householdList.size()), HttpStatus.OK);
     }
 }
