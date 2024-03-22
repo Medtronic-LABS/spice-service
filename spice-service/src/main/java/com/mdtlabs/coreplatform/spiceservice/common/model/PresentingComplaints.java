@@ -11,7 +11,7 @@ import lombok.Data;
 
 /**
  * <p>
- * This is a entity class for Presenting Compliants.
+ * This is a entity class for Presenting Complaints.
  * </p>
  *
  * @author Jeyaharini Ananthakrishnan Created on Mar 13, 2024.
@@ -19,7 +19,7 @@ import lombok.Data;
 @Entity
 @Data
 @Table(name = TableConstants.PRESENTING_COMPLAINTS)
-public class PresentingCompliants extends BaseEntity{
+public class PresentingComplaints extends BaseEntity{
 	
 
 	@Column(name = FieldConstants.NAME)

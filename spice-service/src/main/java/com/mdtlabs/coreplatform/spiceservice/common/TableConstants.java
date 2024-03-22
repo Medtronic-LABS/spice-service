@@ -12,13 +12,15 @@ public class TableConstants {
     public static final String META_CODE_DETAILS = "meta_code_details";
     public static final String DISEASE_CATEGORY = "disease_category";
     public static final String DISEASE_CONDITION = "disease_condition";
-    public static final String PRESENTING_COMPLAINTS = "presenting_compliants";
+    public static final String PRESENTING_COMPLAINTS = "presenting_complaints";
+    public static final String PRESENTING_COMPLAINTS_ANC = "presenting_complaints_anc";
     public static final String SYSTEMIC_EXAMINATIONS = "systemic_examinations";
     public static final String PATIENT_STATUS = "patient_status";
     public static final String MEDICAL_SUPPLIES = "medical_supplies";
     public static final String EXAMINATION = "examination";
     public static final String EXAMINATION_QA = "examination_qa";
     public static final String COUNSELLED_ON = "counselled_on";
-
+    public static final String PREGNANCY_HISTORY = "pregnancy_history";
+    public static final String OBSTETRIC_EXAMINATION = "obstetric_examination";
 
 }

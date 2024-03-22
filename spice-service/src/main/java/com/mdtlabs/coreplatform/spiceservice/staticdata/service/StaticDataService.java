@@ -3,10 +3,7 @@ package com.mdtlabs.coreplatform.spiceservice.staticdata.service;
 import java.util.List;
 import java.util.Map;
 
-import com.mdtlabs.coreplatform.spiceservice.common.dto.FormMetaDTO;
-import com.mdtlabs.coreplatform.spiceservice.common.dto.MetaDTO;
-import com.mdtlabs.coreplatform.spiceservice.common.dto.StaticMetaDataResponseDTO;
-import com.mdtlabs.coreplatform.spiceservice.common.dto.StaticUserDataResponseDTO;
+import com.mdtlabs.coreplatform.spiceservice.common.dto.*;
 
 /**
  * <p>
@@ -57,4 +54,12 @@ public interface StaticDataService {
      * @return StaticMetaDataResponseDTO
      */
     StaticMetaDataResponseDTO getMetadata(List<String> metaNames);
+
+    /**
+     * Gets static meta data for ANC
+     *
+     * @return StaticANCMetaDataResponseDTO
+     */
+    public StaticANCMetaDataResponseDTO getStaticANCMetaData();
+
 }

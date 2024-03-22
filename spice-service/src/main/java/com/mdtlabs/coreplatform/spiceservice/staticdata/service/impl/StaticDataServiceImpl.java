@@ -1,13 +1,21 @@
 package com.mdtlabs.coreplatform.spiceservice.staticdata.service.impl;
 
 import java.util.ArrayList;
-import java.util.HashMap;
 import java.util.HashSet;
 import java.util.List;
-import java.util.Map;
 import java.util.Objects;
 import java.util.Set;
 
+import com.mdtlabs.coreplatform.spiceservice.staticdata.repository.CounselledOnRepository;
+import com.mdtlabs.coreplatform.spiceservice.staticdata.repository.DiseaseCategoryRepository;
+import com.mdtlabs.coreplatform.spiceservice.staticdata.repository.ExaminationRepository;
+import com.mdtlabs.coreplatform.spiceservice.staticdata.repository.MedicalSuppliesRepository;
+import com.mdtlabs.coreplatform.spiceservice.staticdata.repository.MenuRepository;
+import com.mdtlabs.coreplatform.spiceservice.staticdata.repository.ObstetricExaminationRepository;
+import com.mdtlabs.coreplatform.spiceservice.staticdata.repository.PregnancyHistoryRepository;
+import com.mdtlabs.coreplatform.spiceservice.staticdata.repository.PresentingComplaintsRepository;
+import com.mdtlabs.coreplatform.spiceservice.staticdata.repository.PresentingComplaintsANCRepository;
+import com.mdtlabs.coreplatform.spiceservice.staticdata.repository.SystemicExaminationRepository;
 import org.modelmapper.ModelMapper;
 import org.modelmapper.TypeToken;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -22,40 +30,35 @@ import com.mdtlabs.coreplatform.commonservice.common.model.entity.ClinicalWorkfl
 import com.mdtlabs.coreplatform.spiceservice.apiinterface.AdminServiceApiInterface;
 import com.mdtlabs.coreplatform.spiceservice.apiinterface.UserServiceApiInterface;
 import com.mdtlabs.coreplatform.spiceservice.common.Constants;
+
 import com.mdtlabs.coreplatform.spiceservice.common.dto.CounselledOnDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.DiseaseCategoryDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.FormMetaDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.HealthFacilityDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.MedicalSuppliesDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.MetaDTO;
-import com.mdtlabs.coreplatform.spiceservice.common.dto.PatientStatusDTO;
-import com.mdtlabs.coreplatform.spiceservice.common.dto.PresentingCompliaintsDTO;
+import com.mdtlabs.coreplatform.spiceservice.common.dto.ObstetricExaminationDTO;
+import com.mdtlabs.coreplatform.spiceservice.common.dto.PregnancyHistoryDTO;
+import com.mdtlabs.coreplatform.spiceservice.common.dto.PresentingComplaintsDTO;
+import com.mdtlabs.coreplatform.spiceservice.common.dto.PresentingComplaintANCDTO;
+import com.mdtlabs.coreplatform.spiceservice.common.dto.StaticANCMetaDataResponseDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.StaticMetaDataResponseDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.StaticUserDataResponseDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.SystemicExaminationDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.model.CounselledOn;
 import com.mdtlabs.coreplatform.spiceservice.common.model.DiseaseCategory;
-import com.mdtlabs.coreplatform.spiceservice.common.model.DiseaseCondition;
 import com.mdtlabs.coreplatform.spiceservice.common.model.Examination;
 import com.mdtlabs.coreplatform.spiceservice.common.model.FormMeta;
 import com.mdtlabs.coreplatform.spiceservice.common.model.MedicalSupplies;
 import com.mdtlabs.coreplatform.spiceservice.common.model.Menu;
-import com.mdtlabs.coreplatform.spiceservice.common.model.PatientStatus;
-import com.mdtlabs.coreplatform.spiceservice.common.model.PresentingCompliants;
+import com.mdtlabs.coreplatform.spiceservice.common.model.ObstetricExamination;
+import com.mdtlabs.coreplatform.spiceservice.common.model.PregnancyHistory;
+import com.mdtlabs.coreplatform.spiceservice.common.model.PresentingComplaints;
+import com.mdtlabs.coreplatform.spiceservice.common.model.PresentingComplaintsANC;
 import com.mdtlabs.coreplatform.spiceservice.common.model.Symptom;
 import com.mdtlabs.coreplatform.spiceservice.common.model.SystemicExaminations;
 import com.mdtlabs.coreplatform.spiceservice.metadata.repository.FormMetaRepository;
 import com.mdtlabs.coreplatform.spiceservice.metadata.repository.SymptomRepository;
-import com.mdtlabs.coreplatform.spiceservice.staticdata.repository.CounselledOnRepository;
-import com.mdtlabs.coreplatform.spiceservice.staticdata.repository.DiseaseCategoryRepository;
-import com.mdtlabs.coreplatform.spiceservice.staticdata.repository.DiseaseConditionRepository;
-import com.mdtlabs.coreplatform.spiceservice.staticdata.repository.ExaminationQARepository;
-import com.mdtlabs.coreplatform.spiceservice.staticdata.repository.ExaminationRepository;
-import com.mdtlabs.coreplatform.spiceservice.staticdata.repository.MedicalSuppliesRepository;
-import com.mdtlabs.coreplatform.spiceservice.staticdata.repository.MenuRepository;
-import com.mdtlabs.coreplatform.spiceservice.staticdata.repository.PatientStatusRepository;
-import com.mdtlabs.coreplatform.spiceservice.staticdata.repository.PresentingComplaintsRepository;
-import com.mdtlabs.coreplatform.spiceservice.staticdata.repository.SystemicExaminationRepository;
 import com.mdtlabs.coreplatform.spiceservice.staticdata.service.StaticDataService;
 
 /**
@@ -104,6 +107,14 @@ public class StaticDataServiceImpl implements StaticDataService {
     @Autowired
     private ExaminationRepository examinationRepository;
 
+    @Autowired
+    private ObstetricExaminationRepository obstetricExaminationRepository;
+
+    @Autowired
+    private PregnancyHistoryRepository pregnancyHistoryRepository;
+
+    @Autowired
+    private PresentingComplaintsANCRepository presentingComplaintsANCRepository;
     /**
      * {@inheritDoc}
      */
@@ -189,10 +200,10 @@ public class StaticDataServiceImpl implements StaticDataService {
                     staticData.setSymptoms(symptoms);
                     break;
                 case Constants.PRESENTING_COMPLAINTS_ICCM:
-                    List<PresentingCompliants> presentingCompliants = presentingComplaintsRepository
+                    List<PresentingComplaints> presentingCompliants = presentingComplaintsRepository
                     .findAllByIsActiveTrueAndIsDeletedFalse();
                         staticData.setPresentingComplaints(
-                    modelMapper.map(presentingCompliants, new TypeToken<List<PresentingCompliaintsDTO>>() {
+                    modelMapper.map(presentingCompliants, new TypeToken<List<PresentingComplaintsDTO>>() {
                     }.getType()));
                     break;
                 case Constants.SYSTEMIC_EXAMINATION_ABOVE_5Y:
@@ -237,7 +248,29 @@ public class StaticDataServiceImpl implements StaticDataService {
             }
         }
         return staticData;
-    } 
-    
-    
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    public StaticANCMetaDataResponseDTO getStaticANCMetaData() {
+        StaticANCMetaDataResponseDTO staticData = new StaticANCMetaDataResponseDTO();
+        List<PregnancyHistory> pregnancyHistories = pregnancyHistoryRepository
+                .findAllByIsActiveTrueAndIsDeletedFalse();
+        staticData.setPregnancyHistories(
+                modelMapper.map(pregnancyHistories, new TypeToken<List<PregnancyHistoryDTO>>() {
+                }.getType()));
+        List<PresentingComplaintsANC> presentingComplaintsANC = presentingComplaintsANCRepository
+                .findAllByIsActiveTrueAndIsDeletedFalse();
+        staticData.setPresentingComplaintsANC(
+                modelMapper.map(presentingComplaintsANC, new TypeToken<List<PresentingComplaintANCDTO>>() {
+                }.getType()));
+        List<ObstetricExamination> obstetricExamination = obstetricExaminationRepository
+                .findAllByIsActiveTrueAndIsDeletedFalse();
+        staticData.setObstetricExamination(
+                modelMapper.map(obstetricExamination, new TypeToken<List<ObstetricExaminationDTO>>() {
+                }.getType()));
+        return staticData;
+    }
+
 }

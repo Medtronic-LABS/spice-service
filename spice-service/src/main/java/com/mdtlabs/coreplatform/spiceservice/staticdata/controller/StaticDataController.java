@@ -3,6 +3,7 @@ package com.mdtlabs.coreplatform.spiceservice.staticdata.controller;
 import java.util.ArrayList;
 import java.util.List;
 
+import com.mdtlabs.coreplatform.spiceservice.common.dto.*;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
 import org.springframework.validation.annotation.Validated;
@@ -14,10 +15,6 @@ import org.springframework.web.bind.annotation.RestController;
 
 import com.mdtlabs.coreplatform.commonservice.common.model.dto.SearchRequestDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.Constants;
-import com.mdtlabs.coreplatform.spiceservice.common.dto.FormMetaDTO;
-import com.mdtlabs.coreplatform.spiceservice.common.dto.MetaDTO;
-import com.mdtlabs.coreplatform.spiceservice.common.dto.StaticMetaDataResponseDTO;
-import com.mdtlabs.coreplatform.spiceservice.common.dto.StaticUserDataResponseDTO;
 import com.mdtlabs.coreplatform.spiceservice.message.SuccessCode;
 import com.mdtlabs.coreplatform.spiceservice.message.SuccessResponse;
 import com.mdtlabs.coreplatform.spiceservice.staticdata.service.StaticDataService;
@@ -175,5 +172,15 @@ public class StaticDataController {
     public SuccessResponse<StaticMetaDataResponseDTO> getStaticMetaDataForICCMUnderFiveYears() {
         List<String> metaNames = List.of(Constants.EXAMINATION_UNDER_5Y, Constants.SYSTEMIC_EXAMINATION_ABOVE_5Y);
         return new SuccessResponse<>(SuccessCode.GET_USER_STATIC_DATA, staticDataService.getMetadata(metaNames), HttpStatus.OK);
+    }
+
+    /**
+     * It provides end point to get the static meta data for anc.
+     *
+     * @return SuccessResponse<List < StaticMetaDataResponseDTO>> Response of the end point.
+     */
+    @GetMapping("/static-anc-meta-data")
+    public SuccessResponse<StaticANCMetaDataResponseDTO> getStaticANCMetaData() {
+        return new SuccessResponse<>(SuccessCode.GET_USER_STATIC_DATA, staticDataService.getStaticANCMetaData(), HttpStatus.OK);
     }
 }

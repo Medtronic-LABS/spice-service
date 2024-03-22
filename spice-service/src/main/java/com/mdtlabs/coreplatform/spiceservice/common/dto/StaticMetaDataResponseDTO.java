@@ -27,7 +27,7 @@ public class StaticMetaDataResponseDTO {
 	
 	private List<SystemicExaminationDTO> systemicExaminations;
 	
-	private List<PresentingCompliaintsDTO> presentingComplaints;
+	private List<PresentingComplaintsDTO> presentingComplaints;
 	
 	private List<DiseaseCategoryDTO> diseaseCategories;
 	
