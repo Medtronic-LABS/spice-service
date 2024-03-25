@@ -16,7 +16,7 @@ public interface ClinicalWorkflowRepository extends JpaRepository<ClinicalWorkfl
 
     String WORKFLOW_LIST = "FROM ClinicalWorkflow"
     + " AS workflow WHERE workflow.countryId = :countryId"
-    + " AND workflow.isDeleted=false AND workflow.isActive=true "
+    + " AND workflow.isDeleted=false AND workflow.isActive=true AND workflow.moduleType is not null "
     + " AND (COALESCE(:searchTerm) IS NULL OR lower(workflow.name) "
     + " LIKE CONCAT('%',lower(CAST(:searchTerm AS text)),'%')) order by updatedAt";
 

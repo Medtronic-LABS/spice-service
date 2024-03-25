@@ -1,5 +1,7 @@
 package com.mdtlabs.coreplatform.spiceservice.metadata.repository;
 
+import java.util.List;
+
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.stereotype.Repository;
 
@@ -16,5 +18,13 @@ import com.mdtlabs.coreplatform.spiceservice.common.model.Symptom;
  */
 @Repository
 public interface SymptomRepository extends JpaRepository<Symptom, Long> {
+
+    /**
+     * Finds a symotom by category.
+     * 
+     * @param category
+     * @return List<Symptom>
+     */
+    List<Symptom> findByCategory(String category);
     
 }

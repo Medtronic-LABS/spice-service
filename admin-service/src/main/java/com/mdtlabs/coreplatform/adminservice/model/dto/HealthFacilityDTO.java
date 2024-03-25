@@ -29,13 +29,9 @@ public class HealthFacilityDTO {
 
     private String address;
 
-    private Long districtId;
+    private ChiefdomDTO chiefdom;
 
-    private Long chiefdomId;
-
-    private String chiefdomName;
-
-    private String districtName;
+    private DistrictDTO district;
 
     private String cityName;
 

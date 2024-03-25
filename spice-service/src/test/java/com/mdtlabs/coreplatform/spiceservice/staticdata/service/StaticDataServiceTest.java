@@ -61,7 +61,7 @@ public class StaticDataServiceTest {
         ResponseEntity<UserResponseDTO> userResponse = new ResponseEntity<UserResponseDTO>(TestDataProvider.getUserResponseDTO(), HttpStatus.OK);
         Menu menu = TestDataProvider.getMenu();
 
-        when(adminServiceApiInterface.getHealthFacilitiesByChiefdom(CommonUtil.getAuthToken(), UserContextHolder.getUserDto().getClient(), mockResponse.getDefaultHealthFacility().getChiefdomId())).thenReturn(healthFacilityDTOs);
+        when(adminServiceApiInterface.getHealthFacilitiesByChiefdom(CommonUtil.getAuthToken(), UserContextHolder.getUserDto().getClient(), mockResponse.getDefaultHealthFacility().getChiefdom().getId())).thenReturn(healthFacilityDTOs);
         when(adminServiceApiInterface.getHealthFacilitiesByTenants(CommonUtil.getAuthToken(), UserContextHolder.getUserDto().getClient(), UserTenantsContextHolder.get())).thenReturn(healthFacilityDTOs);
         when(userServiceApiInterface.getUserVillages(CommonUtil.getAuthToken(), UserContextHolder.getUserDto().getClient(), UserContextHolder.getUserDto().getId())).thenReturn(userResponse);
         when(menuRepository.findByRoleName(UserContextHolder.getUserDto().getRoles().get(0).getName())).thenReturn(menu);

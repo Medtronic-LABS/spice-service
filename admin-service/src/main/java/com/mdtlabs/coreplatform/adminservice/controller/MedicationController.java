@@ -117,7 +117,7 @@ public class MedicationController {
      * @param requestDto - request dto
      * @return Boolean - true or false
      */
-    @DeleteMapping("/remove")
+    @PostMapping("/remove")
     public SuccessResponse<Boolean> deleteMedicationById(@RequestBody SearchRequestDTO requestDto) {
         medicationService.deleteMedicationById(requestDto);
         return new SuccessResponse<>(SuccessCode.MEDICATION_STATUS_UPDATE, HttpStatus.OK);

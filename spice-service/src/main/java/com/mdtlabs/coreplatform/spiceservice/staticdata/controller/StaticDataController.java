@@ -1,5 +1,6 @@
 package com.mdtlabs.coreplatform.spiceservice.staticdata.controller;
 
+import java.util.ArrayList;
 import java.util.List;
 
 import org.springframework.beans.factory.annotation.Autowired;
@@ -139,7 +140,7 @@ public class StaticDataController {
      * @return SuccessResponse<List<FormMetaDTO>> Response of the end point.
      */
     @PostMapping("/meta-data")
-    public SuccessResponse<MetaDTO> getMetaData(@RequestBody SearchRequestDTO request) {
+    public SuccessResponse<StaticMetaDataResponseDTO> getMetaData(@RequestBody SearchRequestDTO request) {
         return new SuccessResponse<>(SuccessCode.GET_USER_STATIC_DATA, staticDataService.getMetadata(request.getMetaNames()), HttpStatus.OK);
     }
     
@@ -148,8 +149,31 @@ public class StaticDataController {
      *
      * @return SuccessResponse<List<StaticMetaDataResponseDTO>> Response of the end point.
      */
-    @GetMapping("/static-meta-data")
+    @PostMapping("/meta-data/iccm-abovefive")
     public SuccessResponse<StaticMetaDataResponseDTO> getStaticMetaData() {
-        return new SuccessResponse<>(SuccessCode.GET_USER_STATIC_DATA, staticDataService.getStaticMetaData(), HttpStatus.OK);
+        List<String> metaNames = List.of(Constants.SYSTEMIC_EXAMINATION_ABOVE_5Y, Constants.DIAGNOSIS, Constants.PRESENTING_COMPLAINTS_ICCM);
+        return new SuccessResponse<>(SuccessCode.GET_USER_STATIC_DATA, staticDataService.getMetadata(metaNames), HttpStatus.OK);
+    }
+
+    /**
+     * It provides end point to get the static meta data for both above and under 5Y patients.
+     *
+     * @return SuccessResponse<List<StaticMetaDataResponseDTO>> Response of the end point.
+     */
+    @PostMapping("/meta-data/iccm-under-two-months")
+    public SuccessResponse<StaticMetaDataResponseDTO> getStaticMetaDataForICCMUnderTwoMonths() {
+        List<String> metaNames = List.of(Constants.EXAMINATION_UNDER_2M, Constants.DIAGNOSIS);
+        return new SuccessResponse<>(SuccessCode.GET_USER_STATIC_DATA, staticDataService.getMetadata(metaNames), HttpStatus.OK);
+    }
+
+    /**
+     * It provides end point to get the static meta data for both above and under 5Y patients.
+     *
+     * @return SuccessResponse<List<StaticMetaDataResponseDTO>> Response of the end point.
+     */
+    @PostMapping("/meta-data/iccm-under-five-years")
+    public SuccessResponse<StaticMetaDataResponseDTO> getStaticMetaDataForICCMUnderFiveYears() {
+        List<String> metaNames = List.of(Constants.EXAMINATION_UNDER_5Y, Constants.SYSTEMIC_EXAMINATION_ABOVE_5Y);
+        return new SuccessResponse<>(SuccessCode.GET_USER_STATIC_DATA, staticDataService.getMetadata(metaNames), HttpStatus.OK);
     }
 }

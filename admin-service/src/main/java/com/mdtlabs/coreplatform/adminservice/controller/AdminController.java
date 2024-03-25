@@ -25,6 +25,7 @@ import com.mdtlabs.coreplatform.commonservice.common.model.dto.ResponseListDTO;
 import com.mdtlabs.coreplatform.commonservice.common.model.dto.SearchRequestDTO;
 import com.mdtlabs.coreplatform.commonservice.common.model.dto.UserRequestDTO;
 import com.mdtlabs.coreplatform.commonservice.common.model.dto.UserResponseDTO;
+import com.mdtlabs.coreplatform.commonservice.common.model.dto.VillageDTO;
 import com.mdtlabs.coreplatform.commonservice.common.model.entity.Country;
 import com.mdtlabs.coreplatform.commonservice.common.model.entity.HealthFacility;
 
@@ -273,6 +274,21 @@ public class AdminController {
     public List<HealthFacilityDTO> getHealthFacilitiesByTenants(@RequestBody List<Long> tenantIds) {
         List<HealthFacilityDTO> response = healthFacilityService.getHealthFacilitiesByTenants(tenantIds);
         return response;
+    }
+
+    /**
+     * <p>
+     * Get HealthFacility list based on organization id.
+     * </p>
+     *
+     * @param requestDto - request data containing search term, pagination details,
+     *                   etc.,
+     * @return List(HealthFacility) - List of HealthFacility Entities
+     */
+    @PostMapping("/healthfacility/villages-list")
+    public SuccessResponse<VillageDTO> getVillagesByTenants(@RequestBody SearchRequestDTO request) {
+        List<VillageDTO> response = healthFacilityService.getVillagesByFacility(request.getTenantIds());
+        return new SuccessResponse<>(SuccessCode.GET_VILLAGE_LIST, response, HttpStatus.OK);
     }
     
 

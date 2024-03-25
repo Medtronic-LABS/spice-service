@@ -8,6 +8,7 @@ import com.mdtlabs.coreplatform.commonservice.common.model.dto.ResponseListDTO;
 import com.mdtlabs.coreplatform.commonservice.common.model.dto.SearchRequestDTO;
 import com.mdtlabs.coreplatform.commonservice.common.model.dto.UserRequestDTO;
 import com.mdtlabs.coreplatform.commonservice.common.model.dto.UserResponseDTO;
+import com.mdtlabs.coreplatform.commonservice.common.model.dto.VillageDTO;
 import com.mdtlabs.coreplatform.commonservice.common.model.entity.HealthFacility;
 
 /**
@@ -99,6 +100,14 @@ public interface HealthFacilityService {
      * @return List<HealthFacilityDTO>
      */
     List<HealthFacilityDTO> getHealthFacilitiesByChiefdomId(Long chiefdomId);
+
+    /**
+     * Gets a villages by facility.
+     * 
+     * @param tenantIds
+     * @return List<VillageDTO>
+     */
+    List<VillageDTO> getVillagesByFacility(List<Long> tenantIds);
 
     
 }

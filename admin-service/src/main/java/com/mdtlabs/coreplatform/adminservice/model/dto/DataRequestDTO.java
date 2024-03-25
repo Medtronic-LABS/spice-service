@@ -17,4 +17,6 @@ public class DataRequestDTO {
     private Long healthFacilityId;
 
     private Long chiefdomId;
+
+    private String searchTerm;
 }

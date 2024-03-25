@@ -50,4 +50,9 @@ public final class FieldConstants {
     public static final String MAX_VALUE = "max_value";
 
     public static final String CODE = "code";
+    public static final String TABLE_HEALTH_FACILITY_TYPE = "health_facility_type";
+    public static final String ID = "id";
+    public static final String IS_ACTIVE = "is_active";
+    public static final String IS_DELETED = "is_deleted";
+
 }

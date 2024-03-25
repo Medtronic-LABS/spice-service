@@ -29,7 +29,8 @@ public interface VillageRepository extends JpaRepository<Village, Long> {
 
     String GET_VILLAGES = "FROM Village as village WHERE (:countryId is null OR village.countryId=:countryId)"
     + " AND (:districtId is null OR village.districtId=:districtId) AND (:chiefdomId is null OR village.chiefdomId=:chiefdomId)"
-    + " AND village.isDeleted=false AND village.isActive=true";
+    + " AND village.isDeleted=false AND village.isActive=true"
+    + " AND (COALESCE(:searchTerm) IS NULL OR (LOWER(village.name) LIKE CONCAT('%', LOWER(CAST(:searchTerm AS text)), '%'))) " ;
 
     String GET_VILLAGES_BY_COUNTRY = "FROM Village as village WHERE (:countryId is null OR village.countryId=:countryId)"
     + " AND village.isDeleted=false AND village.isActive=true";
@@ -72,7 +73,7 @@ public interface VillageRepository extends JpaRepository<Village, Long> {
      * @return List<Village>
      */
     @Query(value = GET_VILLAGES)
-    List<Village> getVillages(@Param("countryId") Long countryId, @Param("districtId") Long districtId, @Param("chiefdomId") Long chiefdomId);
+    List<Village> getVillages(@Param("countryId") Long countryId, @Param("districtId") Long districtId, @Param("chiefdomId") Long chiefdomId, @Param("searchTerm") String searchTerm);
     /**
      * Finds village isDeleted and isActive.
      * 

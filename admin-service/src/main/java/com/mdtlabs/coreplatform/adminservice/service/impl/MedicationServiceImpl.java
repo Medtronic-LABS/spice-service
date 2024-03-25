@@ -100,9 +100,6 @@ public class MedicationServiceImpl implements MedicationService {
      * {@inheritDoc }
      */
     public Boolean validateMedication(MedicationDTO medication) {
-        if (Objects.isNull(medication.getTenantId())) {
-            throw new DataNotAcceptableException(1005);
-        }
         if (Objects.isNull(medication.getClassificationId()) && Objects.isNull(medication.getBrandId())
             && Objects.isNull(medication.getDosageFormId()) && Objects.isNull(medication.getName())
             && Objects.isNull(medication.getCountryId())) {
@@ -156,9 +153,6 @@ public class MedicationServiceImpl implements MedicationService {
         ResponseListDTO<MedicationDTO> response = new ResponseListDTO<>();
         if (Objects.isNull(requestObject.getCountryId())) {
             throw new DataNotAcceptableException(1001);
-        }
-        if (Objects.isNull(requestObject.getTenantId())) {
-            throw new DataNotAcceptableException(1005);
         }
         String searchTerm = requestObject.getSearchTerm();
         if (!CommonUtil.isValidSearchData(searchTerm, Constants.REGEX_SEARCH_PATTERN)) {

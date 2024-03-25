@@ -54,16 +54,7 @@ public interface StaticDataService {
      * Gets a meta data based in names.
      * 
      * @param metaNames
-     * @return MetaDTO
-     */
-    MetaDTO getMetadata(List<String> metaNames);
-    
-    /**
-     * Gets static meta data for both above and below 5Y patients.
-     * 
      * @return StaticMetaDataResponseDTO
      */
-    public StaticMetaDataResponseDTO getStaticMetaData();
-
-
+    StaticMetaDataResponseDTO getMetadata(List<String> metaNames);
 }

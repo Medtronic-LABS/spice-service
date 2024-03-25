@@ -2,6 +2,8 @@ package com.mdtlabs.coreplatform.spiceservice.common.dto;
 
 import java.util.List;
 
+import org.bouncycastle.jcajce.provider.asymmetric.dsa.DSASigner.stdDSA;
+
 import com.mdtlabs.coreplatform.commonservice.common.model.dto.VillageDTO;
 import com.mdtlabs.coreplatform.commonservice.common.model.entity.ClinicalWorkflow;
 
@@ -19,9 +21,9 @@ public class HealthFacilityDTO {
 
     private String type;
 
-    private Long districtId;
+    private ChiefdomDTO chiefdom;
 
-    private Long chiefdomId;
+    private DistrictDTO district;
 
     private String latitude;
 
@@ -38,4 +40,24 @@ public class HealthFacilityDTO {
     private List<ClinicalWorkflow> clinicalWorkflows;
 
     private List<VillageDTO> linkedVillages;
+
+    @Data
+    public static class ChiefdomDTO {
+        private Long id;
+    
+        private String name;
+
+        private String code;
+
+    }
+
+    @Data
+    public static class DistrictDTO {
+        private Long id;
+    
+        private String name;
+
+        private String code;
+
+    }
 }

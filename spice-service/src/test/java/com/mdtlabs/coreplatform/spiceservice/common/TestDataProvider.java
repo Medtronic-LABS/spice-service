@@ -28,6 +28,7 @@ import com.mdtlabs.coreplatform.commonservice.common.model.entity.Timezone;
 import com.mdtlabs.coreplatform.commonservice.common.model.entity.User;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.HealthFacilityDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.StaticUserDataResponseDTO;
+import com.mdtlabs.coreplatform.spiceservice.common.dto.HealthFacilityDTO.ChiefdomDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.model.Menu;
 
 public class TestDataProvider {
@@ -181,7 +182,8 @@ public class TestDataProvider {
         HealthFacilityDTO healthFacility = new HealthFacilityDTO();
         healthFacility.setName("ABC");
         healthFacility.setTenantId(TestConstants.ONE);
-        healthFacility.setChiefdomId(1L);
+        ChiefdomDTO chiefdomDTO = new ChiefdomDTO();
+        healthFacility.setChiefdom(chiefdomDTO);
         ClinicalWorkflow workflow = new ClinicalWorkflow();
         workflow.setWorkflowName("iccm");
         healthFacility.setClinicalWorkflows(List.of(workflow));

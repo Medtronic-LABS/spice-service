@@ -7,7 +7,6 @@ import java.util.List;
 import java.util.Map;
 import java.util.Objects;
 import java.util.Set;
-import java.util.stream.Collectors;
 
 import org.modelmapper.ModelMapper;
 import org.modelmapper.TypeToken;
@@ -16,22 +15,15 @@ import org.springframework.stereotype.Service;
 
 import com.mdtlabs.coreplatform.commonservice.common.CommonUtil;
 import com.mdtlabs.coreplatform.commonservice.common.contexts.UserContextHolder;
-import com.mdtlabs.coreplatform.commonservice.common.contexts.UserTenantsContextHolder;
-import com.mdtlabs.coreplatform.commonservice.common.model.dto.OrganizationDTO;
-import com.mdtlabs.coreplatform.commonservice.common.model.dto.SearchRequestDTO;
 import com.mdtlabs.coreplatform.commonservice.common.model.dto.UserDTO;
 import com.mdtlabs.coreplatform.commonservice.common.model.dto.UserResponseDTO;
 import com.mdtlabs.coreplatform.commonservice.common.model.entity.BaseEntity;
 import com.mdtlabs.coreplatform.commonservice.common.model.entity.ClinicalWorkflow;
-import com.mdtlabs.coreplatform.commonservice.common.model.entity.Organization;
 import com.mdtlabs.coreplatform.spiceservice.apiinterface.AdminServiceApiInterface;
 import com.mdtlabs.coreplatform.spiceservice.apiinterface.UserServiceApiInterface;
 import com.mdtlabs.coreplatform.spiceservice.common.Constants;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.CounselledOnDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.DiseaseCategoryDTO;
-import com.mdtlabs.coreplatform.spiceservice.common.dto.DiseaseConditionDTO;
-import com.mdtlabs.coreplatform.spiceservice.common.dto.ExaminationDTO;
-import com.mdtlabs.coreplatform.spiceservice.common.dto.ExaminationQADTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.FormMetaDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.HealthFacilityDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.MedicalSuppliesDTO;
@@ -45,7 +37,6 @@ import com.mdtlabs.coreplatform.spiceservice.common.model.CounselledOn;
 import com.mdtlabs.coreplatform.spiceservice.common.model.DiseaseCategory;
 import com.mdtlabs.coreplatform.spiceservice.common.model.DiseaseCondition;
 import com.mdtlabs.coreplatform.spiceservice.common.model.Examination;
-import com.mdtlabs.coreplatform.spiceservice.common.model.ExaminationQA;
 import com.mdtlabs.coreplatform.spiceservice.common.model.FormMeta;
 import com.mdtlabs.coreplatform.spiceservice.common.model.MedicalSupplies;
 import com.mdtlabs.coreplatform.spiceservice.common.model.Menu;
@@ -105,12 +96,6 @@ public class StaticDataServiceImpl implements StaticDataService {
     private DiseaseCategoryRepository diseaseCategoryRepository;
     
     @Autowired
-    private DiseaseConditionRepository diseaseConditionRepository;
-    
-    @Autowired
-    private PatientStatusRepository patientStatusRepository;
-    
-    @Autowired
     private MedicalSuppliesRepository medicalSuppliesRepository;
     
     @Autowired
@@ -118,9 +103,6 @@ public class StaticDataServiceImpl implements StaticDataService {
     
     @Autowired
     private ExaminationRepository examinationRepository;
-    
-    @Autowired
-    private ExaminationQARepository examinationQARepository;
 
     /**
      * {@inheritDoc}
@@ -128,7 +110,7 @@ public class StaticDataServiceImpl implements StaticDataService {
     public StaticUserDataResponseDTO getUserStaticData() {
         ModelMapper mapper = new ModelMapper();
         StaticUserDataResponseDTO response = new StaticUserDataResponseDTO();
-        UserDTO userDTO = UserContextHolder.getUserDto();
+        UserDTO userDTO = UserContextHolder.getUserDto(); 
         Long tenantId = userDTO.getTenantId();
         List<HealthFacilityDTO> tenantHealthFacilities = adminServiceApiInterface.getHealthFacilitiesByTenants(CommonUtil.getAuthToken(), userDTO.getClient(), 
             UserContextHolder.getUserDto().getOrganizations().stream().map(BaseEntity::getId).toList());
@@ -142,7 +124,7 @@ public class StaticDataServiceImpl implements StaticDataService {
             }
         });
         response.setClinicalNames(clinicalNames);
-        List<HealthFacilityDTO> healthFacilities = adminServiceApiInterface.getHealthFacilitiesByChiefdom(CommonUtil.getAuthToken(), userDTO.getClient(), response.getDefaultHealthFacility().getChiefdomId());
+        List<HealthFacilityDTO> healthFacilities = adminServiceApiInterface.getHealthFacilitiesByChiefdom(CommonUtil.getAuthToken(), userDTO.getClient(), response.getDefaultHealthFacility().getChiefdom().getId());
         response.setNearestHealthFacilities(healthFacilities);
         UserResponseDTO userResponse = userServiceApiInterface.getUserVillages(CommonUtil.getAuthToken(), userDTO.getClient(),
                 userDTO.getId()).getBody();
@@ -198,74 +180,64 @@ public class StaticDataServiceImpl implements StaticDataService {
     /**
      * {@inheritDoc}
      */
-    public MetaDTO getMetadata(List<String> metaNames) {
-        MetaDTO metaData = new MetaDTO();
+    public StaticMetaDataResponseDTO getMetadata(List<String> metaNames) {
+        StaticMetaDataResponseDTO staticData = new StaticMetaDataResponseDTO();
         for (String meta : metaNames) {
             switch (meta) {
                 case Constants.SYMPTOMS:
                     List<Symptom> symptoms = symptomRepository.findAll();
-                    metaData.setSymptoms(symptoms);
+                    staticData.setSymptoms(symptoms);
+                    break;
+                case Constants.PRESENTING_COMPLAINTS_ICCM:
+                    List<PresentingCompliants> presentingCompliants = presentingComplaintsRepository
+                    .findAllByIsActiveTrueAndIsDeletedFalse();
+                        staticData.setPresentingComplaints(
+                    modelMapper.map(presentingCompliants, new TypeToken<List<PresentingCompliaintsDTO>>() {
+                    }.getType()));
+                    break;
+                case Constants.SYSTEMIC_EXAMINATION_ABOVE_5Y:
+                    List<SystemicExaminations> systemicExaminationAboveFive = systemicExaminationRepository
+                    .findByAgeCondition(Constants.AGE_ABOVE_5Y);
+                    staticData.setSystemicExaminations(modelMapper.map(systemicExaminationAboveFive, new TypeToken<List<SystemicExaminationDTO>>() {
+                    }.getType()));
+                    break;
+                case Constants.SYSTEMIC_EXAMINATION_UNDER_5Y:
+                    List<SystemicExaminations> systemicExaminationUnderFive = systemicExaminationRepository
+                    .findByAgeCondition(Constants.AGE_UNDER_2Y);
+                    staticData.setSystemicExaminations(modelMapper.map(systemicExaminationUnderFive, new TypeToken<List<SystemicExaminationDTO>>() {
+                    }.getType()));
+                    break;
+                case Constants.DIAGNOSIS:
+                    List<DiseaseCategory> diseaseCategory = diseaseCategoryRepository.findAllByIsActiveTrueAndIsDeletedFalse();
+                    staticData.setDiseaseCategories(modelMapper.map(diseaseCategory, new TypeToken<List<DiseaseCategoryDTO>>() {
+                    }.getType())); 
+                    break;
+                case Constants.MEDICAL_SUPPLIES:
+                    List<MedicalSupplies> medicalSupplies = medicalSuppliesRepository.findAllByIsActiveTrueAndIsDeletedFalse();
+                    staticData.setMedicalSupplies(modelMapper.map(medicalSupplies, new TypeToken<List<MedicalSuppliesDTO>>() {
+                    }.getType()));
+                    break;
+                case Constants.COUNSELLED_ON:
+                    List<CounselledOn> counselledOn = counselledOnRepository.findAllByIsActiveTrueAndIsDeletedFalse();
+                    staticData.setCounselledOn(modelMapper.map(counselledOn, new TypeToken<List<CounselledOnDTO>>() {
+                    }.getType()));
+                    break;
+                case Constants.EXAMINATION_UNDER_2M:
+                    List<Examination> examinationsUnder2M = examinationRepository.findByAgeCondition(Constants.AGE_UNDER_2M);
+                    staticData.setExaminations(examinationsUnder2M);
+                    break;
+                case Constants.EXAMINATION_UNDER_5Y:
+                    List<Examination> examinationsUnder5Y = examinationRepository.findByAgeCondition(Constants.AGE_UNDER_2Y);
+                    staticData.setExaminations(examinationsUnder5Y);
+                    List<Symptom> examinationSymptoms =  symptomRepository.findByCategory("medicalreview");
+                    staticData.setSymptoms(examinationSymptoms);
                     break;
                 default:
                     break;
             }
         }
-        return metaData;
-    } 
-
-    /**
-     * {@inheritDoc}
-     */
-    public StaticMetaDataResponseDTO getStaticMetaData() {
-        StaticMetaDataResponseDTO staticData = new StaticMetaDataResponseDTO();
-        List<PatientStatus> patientStatus = patientStatusRepository.findAllByIsActiveTrueAndIsDeletedFalse();
-        staticData.setPatientStatus(modelMapper.map(patientStatus, new TypeToken<List<PatientStatusDTO>>() {
-        }.getType()));
-        List<PresentingCompliants> presentingCompliants = presentingComplaintsRepository
-                .findAllByIsActiveTrueAndIsDeletedFalse();
-        staticData.setPresentingComplaints(
-                modelMapper.map(presentingCompliants, new TypeToken<List<PresentingCompliaintsDTO>>() {
-                }.getType()));
-        List<SystemicExaminations> systemicExaminations = systemicExaminationRepository
-                .findAllByIsActiveTrueAndIsDeletedFalse();
-        Map<String, List<SystemicExaminationDTO>> systemicMap = new HashMap<>();
-
-        systemicExaminations.stream().forEach(exam -> {
-            systemicMap.computeIfAbsent(exam.getAgeCondition(), k -> new ArrayList<>())
-                    .add(modelMapper.map(exam, SystemicExaminationDTO.class));
-        });
-        staticData.setSystemicExaminations(systemicMap);
-
-        List<MedicalSupplies> medicalSupplies = medicalSuppliesRepository.findAllByIsActiveTrueAndIsDeletedFalse();
-        staticData.setMedicalSupplies(modelMapper.map(medicalSupplies, new TypeToken<List<MedicalSuppliesDTO>>() {
-        }.getType()));
-        List<DiseaseCategory> diseaseCategory = diseaseCategoryRepository.findAllByIsActiveTrueAndIsDeletedFalse();
-        List<DiseaseCondition> diseaseConditions = diseaseConditionRepository.findAllByIsActiveTrueAndIsDeletedFalse();
-        Map<Long, DiseaseCategoryDTO> diseaseMap = new HashMap<>();
-        diseaseCategory.stream().forEach(
-                disease -> diseaseMap.put(disease.getId(), modelMapper.map(disease, DiseaseCategoryDTO.class)));
-        diseaseConditions.stream().forEach(condition -> diseaseMap.get(condition.getDiseaseId()).getDiseaseConditions()
-                .add(modelMapper.map(condition, DiseaseConditionDTO.class)));
-        staticData.setDiseaseCategories(diseaseMap);
-        List<CounselledOn> counselledOn = counselledOnRepository.findAllByIsActiveTrueAndIsDeletedFalse();
-        staticData.setCounselledOn(modelMapper.map(counselledOn, new TypeToken<List<CounselledOnDTO>>() {
-        }.getType()));
-        List<Examination> examinations = examinationRepository.findAllByIsActiveTrueAndIsDeletedFalse();
-        List<ExaminationQA> examinationQA = examinationQARepository.findAllByIsActiveTrueAndIsDeletedFalse();
-        Map<String, List<Map<Long, ExaminationDTO>>> examinationConditionMap = new HashMap<>();
-        Map<Long, ExaminationDTO> examinationMap = new HashMap<>();
-        examinations.stream().forEach(examination -> examinationMap.put(examination.getId(),
-                modelMapper.map(examination, ExaminationDTO.class)));
-        examinationQA.stream().forEach(qa -> examinationMap.get(qa.getExaminationId()).getExaminationQA()
-                .add(modelMapper.map(qa, ExaminationQADTO.class)));
-        examinationMap.entrySet().forEach(entry -> {
-            ExaminationDTO examination = entry.getValue();
-            examinationConditionMap.computeIfAbsent(examination.getAgeCondition(), k -> new ArrayList<>())
-                    .add(Map.of(entry.getKey(), entry.getValue()));
-        });
-        staticData.setExaminations(examinationConditionMap);
         return staticData;
-    }
+    } 
     
     
 }

@@ -20,6 +20,6 @@ public class DiseaseCategoryDTO {
     
     private Integer displayOrder;
     
-    private List<DiseaseConditionDTO> diseaseConditions = new ArrayList<>();
+    private List<DiseaseConditionDTO> diseaseCondition = new ArrayList<>();
 
 }

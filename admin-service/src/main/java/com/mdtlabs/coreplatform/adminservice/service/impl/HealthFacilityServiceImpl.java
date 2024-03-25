@@ -1,7 +1,9 @@
 package com.mdtlabs.coreplatform.adminservice.service.impl;
 
+import java.util.HashSet;
 import java.util.List;
 import java.util.Objects;
+import java.util.Set;
 
 import org.modelmapper.Conditions;
 import org.modelmapper.ModelMapper;
@@ -27,6 +29,7 @@ import com.mdtlabs.coreplatform.commonservice.common.model.dto.ResponseListDTO;
 import com.mdtlabs.coreplatform.commonservice.common.model.dto.SearchRequestDTO;
 import com.mdtlabs.coreplatform.commonservice.common.model.dto.UserRequestDTO;
 import com.mdtlabs.coreplatform.commonservice.common.model.dto.UserResponseDTO;
+import com.mdtlabs.coreplatform.commonservice.common.model.dto.VillageDTO;
 import com.mdtlabs.coreplatform.commonservice.common.model.entity.ClinicalWorkflow;
 import com.mdtlabs.coreplatform.commonservice.common.model.entity.HealthFacility;
 import com.mdtlabs.coreplatform.commonservice.common.model.entity.Village;
@@ -134,7 +137,7 @@ public class HealthFacilityServiceImpl implements HealthFacilityService {
             pageable = Pagination.setPagination(request.getSkip(), request.getLimit(), Constants.UPDATED_AT,
                     Constants.BOOLEAN_FALSE);
         }
-        List<Long> tenantIds = request.isUserBased() ? List.of(4l, 13l) : null;
+        List<Long> tenantIds = request.isUserBased() ? request.getTenantIds() : null;
         
         Page<HealthFacility> healthFacilities = healthFacilityRepository.getHealthFacilities(searchTerm, request.getCountryId(), tenantIds, pageable);
 
@@ -177,6 +180,21 @@ public class HealthFacilityServiceImpl implements HealthFacilityService {
     public List<HealthFacilityDTO> getHealthFacilitiesByChiefdomId(Long chiefdomId) {
         List<HealthFacility> healthFacilities = healthFacilityRepository.findByChiefdom_IdAndIsDeleted(chiefdomId, false);
         return new ModelMapper().map(healthFacilities, new TypeToken<List<HealthFacilityDTO>>() {
+            }.getType());
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    public List<VillageDTO> getVillagesByFacility(List<Long> tenantIds) {
+        List<HealthFacility> healthFacilities = healthFacilityRepository.findByTenantIdInAndIsDeleted(tenantIds, false);
+        Set<Village> villages = new HashSet<>();
+        if (!Objects.isNull(healthFacilities)) {
+            healthFacilities.stream().forEach(healthFacilitity -> {
+                villages.addAll(healthFacilitity.getLinkedVillages());
+            });
+        }   
+        return new ModelMapper().map(villages, new TypeToken<List<VillageDTO>>() {
             }.getType());
     }
 

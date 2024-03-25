@@ -27,6 +27,9 @@ public class Examination extends BaseEntity {
 	@Column(name = FieldConstants.AGE_CONDITION)
 	private String ageCondition;
 
+	@Column(name = FieldConstants.FORM_INPUT)
+    private String formInput;
+
 	@Column(name = FieldConstants.DISPLAY_ORDER)
 	private Integer displayOrder;
 

@@ -17,6 +17,8 @@ public class PresentingCompliaintsDTO {
     private String name;
     
     private Integer displayOrder;
+    
+    private String ageCondition;
 	
 
 }

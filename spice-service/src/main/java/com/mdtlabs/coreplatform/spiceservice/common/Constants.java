@@ -39,4 +39,17 @@ public class Constants {
     public static final int HOUSEHOLD_LIST_SKIP = 0;
     public static final int HOUSEHOLD_LIST_LIMIT = 30;
 
+    public static final String PRESENTING_COMPLAINTS_ICCM = "presenting_complaints_iccm";
+    public static final String SYSTEMIC_EXAMINATION_ABOVE_5Y = "systemic_examination_above5Y";
+    public static final String SYSTEMIC_EXAMINATION_UNDER_5Y = "systemic_examination_under5Y";
+    public static final String DIAGNOSIS = "diagnosis";
+    public static final String MEDICAL_SUPPLIES = "medical_supplies";
+    public static final String COUNSELLED_ON = "counselled_on";
+    public static final String EXAMINATION_UNDER_2M  = "examination_under_2M";
+    public static final String EXAMINATION_UNDER_5Y = "examination_under_5Y";
+    public static final String AGE_UNDER_2M = "<2M";
+    public static final String AGE_UNDER_2Y = "2M < 5Y";
+    public static final String AGE_ABOVE_5Y = ">5Y";
+
+
 }

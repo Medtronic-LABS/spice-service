@@ -48,5 +48,6 @@ public class FieldConstants {
     public static final String QUESTION = "question";
     public static final String ANSWER = "answer";
     public static final String ANSWER_DISPLAY_ORDER = "answer_display_order";
+    public static final String CATEGORY = "category";
 
     }

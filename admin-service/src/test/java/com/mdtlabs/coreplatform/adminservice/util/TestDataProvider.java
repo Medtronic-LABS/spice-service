@@ -253,9 +253,9 @@ public class TestDataProvider {
     public static HealthFacilityDTO getHealthFacilityDTO() {
         HealthFacilityDTO healthFacility = new HealthFacilityDTO();
         healthFacility.setName("ABC");
-        healthFacility.setChiefdomId(1l);
+        healthFacility.setChiefdom(new ChiefdomDTO());
         healthFacility.setTenantId(TestConstants.ONE);
-        healthFacility.setDistrictId(1l);
+        healthFacility.setDistrict(new DistrictDTO());
         healthFacility.setLinkedVillages(List.of(new VillageDTO()));
         return healthFacility;
     }

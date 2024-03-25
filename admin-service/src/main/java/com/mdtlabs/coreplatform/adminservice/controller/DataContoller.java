@@ -19,6 +19,7 @@ import com.mdtlabs.coreplatform.adminservice.model.dto.ChiefdomDTO;
 import com.mdtlabs.coreplatform.adminservice.model.dto.DataRequestDTO;
 import com.mdtlabs.coreplatform.adminservice.model.dto.DistrictDTO;
 import com.mdtlabs.coreplatform.adminservice.model.dto.RegionDataDTO;
+import com.mdtlabs.coreplatform.adminservice.model.entity.HealthFacilityTypes;
 import com.mdtlabs.coreplatform.adminservice.service.DataService;
 import com.mdtlabs.coreplatform.commonservice.common.logger.Logger;
 import com.mdtlabs.coreplatform.commonservice.common.model.dto.ResponseListDTO;
@@ -119,6 +120,22 @@ public class DataContoller {
     @GetMapping("/api-role-permissions/{serviceName}")
     public List<ApiRolePermission> getApiRolePermissions(@PathVariable(value = Constants.SERVICE_NAME) String serviceName) {
         return dataService.getApiRolePermissionsByServiceName(serviceName);
+    }
+
+    /**
+     * <p>
+     * This method is used to get list of Reginons.
+     * </p>
+     *
+     * @param requestObject - request dto
+     * @return List of Region Entities.
+     */
+    @PostMapping("/healthfacility-types")
+    public SuccessResponse<HealthFacilityTypes> getHealthFacilityTypes() {
+        Logger.logInfo("In Data Controller, getting health facility type list");
+        List<HealthFacilityTypes> response = dataService.getHealthFacilityTypes();
+        
+        return new SuccessResponse<>(SuccessCode.GET_VILLAGE_LIST, response,HttpStatus.OK);
     }
     
 }

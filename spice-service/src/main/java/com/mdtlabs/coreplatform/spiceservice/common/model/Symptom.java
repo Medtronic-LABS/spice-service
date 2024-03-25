@@ -33,5 +33,8 @@ public class Symptom {
 
     @Column(name = FieldConstants.DISPLAY_ORDER)
     private Long displayOrder;
+
+    @Column(name = FieldConstants.CATEGORY)
+    private String category;
     
 }

@@ -26,5 +26,13 @@ public interface ExaminationRepository extends JpaRepository<Examination, Long>{
 	 * @return List
 	 */
 	List<Examination> findAllByIsActiveTrueAndIsDeletedFalse();
+
+	/**
+	 * finds examination age condition.
+	 * 
+	 * @param ageCondition
+	 * @return List<Examination>
+	 */
+	List<Examination> findByAgeCondition(String ageCondition);
 	
 }

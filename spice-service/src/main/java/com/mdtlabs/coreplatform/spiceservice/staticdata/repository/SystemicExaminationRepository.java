@@ -27,4 +27,12 @@ public interface SystemicExaminationRepository extends JpaRepository<SystemicExa
 	 */
 	List<SystemicExaminations> findAllByIsActiveTrueAndIsDeletedFalse();
 
+	/**
+	 * finds SystemicExaminations age condition.
+	 * 
+	 * @param ageCondition
+	 * @return List<SystemicExaminations>
+	 */
+	List<SystemicExaminations> findByAgeCondition(String ageCondition);
+
 }
