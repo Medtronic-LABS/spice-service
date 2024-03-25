@@ -18,6 +18,7 @@ import org.springframework.http.ResponseEntity;
 import com.mdtlabs.coreplatform.commonservice.common.CommonUtil;
 import com.mdtlabs.coreplatform.commonservice.common.contexts.UserContextHolder;
 import com.mdtlabs.coreplatform.commonservice.common.contexts.UserTenantsContextHolder;
+import com.mdtlabs.coreplatform.commonservice.common.model.dto.UserResponseDTO;
 import com.mdtlabs.coreplatform.commonservice.common.model.dto.VillageDTO;
 import com.mdtlabs.coreplatform.spiceservice.apiinterface.AdminServiceApiInterface;
 import com.mdtlabs.coreplatform.spiceservice.apiinterface.UserServiceApiInterface;
@@ -57,12 +58,12 @@ public class StaticDataServiceTest {
         TestDataProvider.getStaticMock();
         StaticUserDataResponseDTO mockResponse = TestDataProvider.getStaticUserDataResponseDTO();
         List<HealthFacilityDTO> healthFacilityDTOs = List.of(TestDataProvider.getHealthFacilityDTO());
-        ResponseEntity<List<VillageDTO>> villages = new ResponseEntity<List<VillageDTO>>(List.of(TestDataProvider.getVillage()), HttpStatus.OK);
+        ResponseEntity<UserResponseDTO> userResponse = new ResponseEntity<UserResponseDTO>(TestDataProvider.getUserResponseDTO(), HttpStatus.OK);
         Menu menu = TestDataProvider.getMenu();
 
         when(adminServiceApiInterface.getHealthFacilitiesByChiefdom(CommonUtil.getAuthToken(), UserContextHolder.getUserDto().getClient(), mockResponse.getDefaultHealthFacility().getChiefdomId())).thenReturn(healthFacilityDTOs);
         when(adminServiceApiInterface.getHealthFacilitiesByTenants(CommonUtil.getAuthToken(), UserContextHolder.getUserDto().getClient(), UserTenantsContextHolder.get())).thenReturn(healthFacilityDTOs);
-        when(userServiceApiInterface.getUserVillages(CommonUtil.getAuthToken(), UserContextHolder.getUserDto().getClient(), UserContextHolder.getUserDto().getId())).thenReturn(villages);
+        when(userServiceApiInterface.getUserVillages(CommonUtil.getAuthToken(), UserContextHolder.getUserDto().getClient(), UserContextHolder.getUserDto().getId())).thenReturn(userResponse);
         when(menuRepository.findByRoleName(UserContextHolder.getUserDto().getRoles().get(0).getName())).thenReturn(menu);
 
         StaticUserDataResponseDTO actualResponse = staticDataService.getUserStaticData();

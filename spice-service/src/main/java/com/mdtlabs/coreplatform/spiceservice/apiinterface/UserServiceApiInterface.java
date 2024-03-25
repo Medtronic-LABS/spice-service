@@ -9,6 +9,7 @@ import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestHeader;
 
 import com.mdtlabs.coreplatform.commonservice.common.Constants;
+import com.mdtlabs.coreplatform.commonservice.common.model.dto.UserResponseDTO;
 import com.mdtlabs.coreplatform.commonservice.common.model.dto.VillageDTO;
 
 
@@ -28,6 +29,6 @@ public interface UserServiceApiInterface {
      * @return ResponseEntity<List<VillageDTO>>
      */ 
     @PostMapping("/user/user-villages/{userId}")
-    public ResponseEntity<List<VillageDTO>> getUserVillages(@RequestHeader(Constants.AUTHORIZATION) String authorization, 
-        @RequestHeader(Constants.HEADER_CLIENT) String client, @PathVariable("userId") Long userId);    
+    public ResponseEntity<UserResponseDTO> getUserVillages(@RequestHeader(Constants.AUTHORIZATION) String authorization,
+                                                           @RequestHeader(Constants.HEADER_CLIENT) String client, @PathVariable("userId") Long userId);
 }

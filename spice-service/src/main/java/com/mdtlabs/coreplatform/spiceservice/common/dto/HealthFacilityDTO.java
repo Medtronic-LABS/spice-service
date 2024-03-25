@@ -33,6 +33,8 @@ public class HealthFacilityDTO {
 
     private Long tenantId;
 
+    private String fhirId;
+
     private List<ClinicalWorkflow> clinicalWorkflows;
 
     private List<VillageDTO> linkedVillages;

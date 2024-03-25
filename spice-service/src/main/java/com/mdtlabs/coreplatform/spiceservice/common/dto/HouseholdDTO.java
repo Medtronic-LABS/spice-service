@@ -34,13 +34,11 @@ public class HouseholdDTO {
 
     private boolean ownedTreatedBedNet;
 
-    private Boolean ownedAnImprovedLatrine;
+    private boolean ownedAnImprovedLatrine;
 
     private Integer bedNetCount;
 
     private List<HouseholdMemberDTO> householdMembers;
-
-    private String houseHoldUUID;
 
     private ProvenanceDTO provenance;
 

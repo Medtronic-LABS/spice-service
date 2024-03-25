@@ -144,10 +144,12 @@ public class StaticDataServiceImpl implements StaticDataService {
         response.setClinicalNames(clinicalNames);
         List<HealthFacilityDTO> healthFacilities = adminServiceApiInterface.getHealthFacilitiesByChiefdom(CommonUtil.getAuthToken(), userDTO.getClient(), response.getDefaultHealthFacility().getChiefdomId());
         response.setNearestHealthFacilities(healthFacilities);
-        response.setVillages(userServiceApiInterface.getUserVillages(CommonUtil.getAuthToken(), userDTO.getClient(), userDTO.getId()).getBody());
+        UserResponseDTO userResponse = userServiceApiInterface.getUserVillages(CommonUtil.getAuthToken(), userDTO.getClient(),
+                userDTO.getId()).getBody();
+        response.setVillages(userResponse.getVillages());
         Menu menu = menuRepository.findByRoleName(userDTO.getRoles().get(0).getName());
         response.setMenu(menu);
-        response.setUserProfile(mapper.map(userDTO, UserResponseDTO.class));
+        response.setUserProfile(userResponse);
         return response;
     }
 
