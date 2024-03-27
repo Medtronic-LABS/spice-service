@@ -94,7 +94,7 @@ public interface FhirServiceApiInterface {
      * @return Assessment Details
      */
     @PostMapping("/assessment/create")
-	public AssessmentDTO assessmentCreate(@RequestHeader("Authorization") String authToken,@RequestHeader("client") String client,@RequestBody AssessmentDTO assessmentDTO) throws FeignException;
+	public AssessmentDTO assessmentCreate(@RequestHeader("Authorization") String authToken, @RequestHeader("client") String client, @RequestBody AssessmentDTO assessmentDTO) throws FeignException;
 
     /**
      * Search  Patient in FHIR DB
