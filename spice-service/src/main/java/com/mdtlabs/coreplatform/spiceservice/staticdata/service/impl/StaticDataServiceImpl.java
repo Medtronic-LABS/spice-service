@@ -167,7 +167,7 @@ public class StaticDataServiceImpl implements StaticDataService {
         Set<ClinicalWorkflow> tools = new HashSet<>();
         if (!Objects.isNull(formMetas) && !formMetas.isEmpty()) {
             formMetas.stream().forEach(formMeta -> {
-                responseForms.add(new FormMetaDTO(formMeta.getFormInput(), Objects.isNull(formMeta.getClinicalWorkflow()) ? formMeta.getFormType() : formMeta.getClinicalWorkflow().getName()));
+                responseForms.add(new FormMetaDTO(formMeta.getFormInput(), Objects.isNull(formMeta.getClinicalWorkflow()) ? formMeta.getFormType() : formMeta.getClinicalWorkflow().getWorkflowName()));
                 if (!Objects.isNull(formMeta.getClinicalWorkflow())) {
                     tools.add(formMeta.getClinicalWorkflow());
                 }

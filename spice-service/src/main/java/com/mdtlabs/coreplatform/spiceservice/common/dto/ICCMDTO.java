@@ -1,10 +1,8 @@
 package com.mdtlabs.coreplatform.spiceservice.common.dto;
 
-import lombok.Data;
-
-import java.util.Date;
 import java.util.List;
-import java.util.Map;
+
+import lombok.Data;
 
 /**
  * <p>
@@ -16,7 +14,7 @@ import java.util.Map;
 @Data
 public class ICCMDTO {
 
-    private Map<String, List<String>> symptoms;
+    private List<String> symptoms;
 
     private String type;
 
@@ -29,7 +27,5 @@ public class ICCMDTO {
     private FeverDTO fever;
 
     private CoughDTO cough;
-
-    private IccmOtherDetails iccmOtherDetails;
 
 }

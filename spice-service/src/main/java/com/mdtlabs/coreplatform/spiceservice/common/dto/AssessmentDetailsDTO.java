@@ -2,7 +2,6 @@ package com.mdtlabs.coreplatform.spiceservice.common.dto;
 
 import lombok.Data;
 
-
 /**
  * <p>
  * This is a DTO class for AssessmentDTO Details entity.
@@ -13,8 +12,16 @@ import lombok.Data;
 @Data
 public class AssessmentDetailsDTO {
 
-    ICCMDTO iccm;
+    private ICCMDTO iccm;
 
-    TbDTO tb;
+    private TbDTO tb;
+
+    private AncDTO anc;
+
+    private PncMotherDTO pncMother;
+
+    private PncNeonatalDTO pncNeonatal;
+
+    private PncChildDTO pncChild;
 
 }

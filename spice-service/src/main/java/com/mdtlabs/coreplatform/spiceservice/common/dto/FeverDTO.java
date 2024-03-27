@@ -22,5 +22,4 @@ public class FeverDTO {
 
     private Long temperature;
 
-    private IccmOtherDetails otherDetails;
 }

@@ -12,7 +12,7 @@ import lombok.Data;
  * @author Nandhakumar karthikeyan Created on Feb 05, 2024.
  */
 @Data
-public class IccmOtherDetails {
+public class SummaryDTO {
 
     private String notes;
 

@@ -3,6 +3,8 @@ package com.mdtlabs.coreplatform.spiceservice.common.dto;
 import lombok.Data;
 
 import java.util.Date;
+import java.util.List;
+import java.util.Map;
 
 /**
  * <p>
@@ -36,10 +38,14 @@ public class AssessmentDTO {
 
     private boolean referred;
 
-    private String referredSiteId;
-
     private String referredReasons;
 
     private ProvenanceDTO provenance;
+
+    private Double latitude;
+
+    private Double longitude;
+
+    private SummaryDTO summary;
 
 }
