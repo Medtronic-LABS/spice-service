@@ -26,5 +26,12 @@ public interface PresentingComplaintsRepository extends JpaRepository<Presenting
 	 * @return List
 	 */
 	List<PresentingComplaints> findAllByIsActiveTrueAndIsDeletedFalse();
-
+	
+	/**
+	 * finds PresentingCompliants by age condition.
+	 * 
+	 * @param ageCondition
+	 * @return List<PresentingCompliants>
+	 */
+	List<PresentingComplaints> findByAgeCondition(String ageCondition);
 }

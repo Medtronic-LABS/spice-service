@@ -40,8 +40,15 @@ public class Constants {
     public static final int HOUSEHOLD_LIST_LIMIT = 30;
 
     public static final String PRESENTING_COMPLAINTS_ICCM = "presenting_complaints_iccm";
+    public static final String PRESENTING_COMPLAINTS_PNC_MOTHER = "presenting_complaints_pnc_mother";
+    public static final String PRESENTING_COMPLAINTS_PNC_BABY = "presenting_complaints_pnc_baby";
+    public static final String PRESENTING_COMPLAINTS_ANC = "presenting_complaints_anc";
     public static final String SYSTEMIC_EXAMINATION_ABOVE_5Y = "systemic_examination_above5Y";
     public static final String SYSTEMIC_EXAMINATION_UNDER_5Y = "systemic_examination_under5Y";
+    public static final String SYSTEMIC_EXAMINATION_PNC_MOTHER = "systemic_examination_pnc_mother";
+    public static final String SYSTEMIC_EXAMINATION_PNC_BABY = "systemic_examination_pnc_baby";
+    public static final String OBSTETRIC_EXAMINATION_ANC = "obstetric_examination_anc";
+    public static final String PREGNANCY_HISTORY = "pregnancy_history";
     public static final String DIAGNOSIS = "diagnosis";
     public static final String MEDICAL_SUPPLIES = "medical_supplies";
     public static final String COUNSELLED_ON = "counselled_on";
@@ -50,6 +57,11 @@ public class Constants {
     public static final String AGE_UNDER_2M = "<2M";
     public static final String AGE_UNDER_2Y = "2M < 5Y";
     public static final String AGE_ABOVE_5Y = ">5Y";
+    public static final String PNC_MOTHER = "PNC-Mother";
+    public static final String PNC_BABY = "PNC-Baby";
+    public static final String ANC = "ANC";
+    
+    
 
 
 }

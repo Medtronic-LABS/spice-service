@@ -173,14 +173,38 @@ public class StaticDataController {
         List<String> metaNames = List.of(Constants.EXAMINATION_UNDER_5Y, Constants.SYSTEMIC_EXAMINATION_ABOVE_5Y);
         return new SuccessResponse<>(SuccessCode.GET_USER_STATIC_DATA, staticDataService.getMetadata(metaNames), HttpStatus.OK);
     }
-
+    
     /**
-     * It provides end point to get the static meta data for anc.
+     * It provides end point to get the static meta data for mother and neonate ANC .
      *
-     * @return SuccessResponse<List < StaticMetaDataResponseDTO>> Response of the end point.
+     * @return SuccessResponse<List<StaticMetaDataResponseDTO>> Response of the end point.
      */
-    @GetMapping("/static-anc-meta-data")
-    public SuccessResponse<StaticANCMetaDataResponseDTO> getStaticANCMetaData() {
-        return new SuccessResponse<>(SuccessCode.GET_USER_STATIC_DATA, staticDataService.getStaticANCMetaData(), HttpStatus.OK);
+    @PostMapping("/meta-data/mother-neonate-anc")
+    public SuccessResponse<StaticMetaDataResponseDTO> getStaticMetaDataForMotherNeonateANC() {
+        List<String> metaNames = List.of(Constants.PRESENTING_COMPLAINTS_ANC, Constants.OBSTETRIC_EXAMINATION_ANC, Constants.PREGNANCY_HISTORY);
+        return new SuccessResponse<>(SuccessCode.GET_USER_STATIC_DATA, staticDataService.getMetadata(metaNames), HttpStatus.OK);
     }
+    
+    /**
+     * It provides end point to get the static meta data for mother and neonate PNC Mother.
+     *
+     * @return SuccessResponse<List<StaticMetaDataResponseDTO>> Response of the end point.
+     */
+    @PostMapping("/meta-data/mother-neonate-pnc-mother")
+    public SuccessResponse<StaticMetaDataResponseDTO> getStaticMetaDataForMotherNeonatePNCMother() {
+        List<String> metaNames = List.of(Constants.PRESENTING_COMPLAINTS_PNC_MOTHER, Constants.SYSTEMIC_EXAMINATION_PNC_MOTHER);
+        return new SuccessResponse<>(SuccessCode.GET_USER_STATIC_DATA, staticDataService.getMetadata(metaNames), HttpStatus.OK);
+    }
+    
+    /**
+     * It provides end point to get the static meta data for mother and neonate PNC Baby.
+     *
+     * @return SuccessResponse<List<StaticMetaDataResponseDTO>> Response of the end point.
+     */
+    @PostMapping("/meta-data/mother-neonate-pnc-baby")
+    public SuccessResponse<StaticMetaDataResponseDTO> getStaticMetaDataForMotherNeonatePNCBaby() {
+        List<String> metaNames = List.of(Constants.PRESENTING_COMPLAINTS_PNC_BABY, Constants.SYSTEMIC_EXAMINATION_PNC_BABY);
+        return new SuccessResponse<>(SuccessCode.GET_USER_STATIC_DATA, staticDataService.getMetadata(metaNames), HttpStatus.OK);
+    }
+    
 }

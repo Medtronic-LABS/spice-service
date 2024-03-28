@@ -37,5 +37,8 @@ public class StaticMetaDataResponseDTO {
 
 	private List<Symptom> symptoms;
 
+	private List<ObstetricExaminationDTO> obstetricExaminations;
+	
+	private List<PregnancyHistoryDTO> pregnancyHistories;
 
 }

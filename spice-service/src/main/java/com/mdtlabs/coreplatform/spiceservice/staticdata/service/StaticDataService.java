@@ -55,11 +55,4 @@ public interface StaticDataService {
      */
     StaticMetaDataResponseDTO getMetadata(List<String> metaNames);
 
-    /**
-     * Gets static meta data for ANC
-     *
-     * @return StaticANCMetaDataResponseDTO
-     */
-    public StaticANCMetaDataResponseDTO getStaticANCMetaData();
-
 }
