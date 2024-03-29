@@ -24,6 +24,8 @@ public class HouseholdDTO {
 
     private String village;
 
+    private String villageId;
+
     private String landmark;
 
     private String headPhoneNumber;

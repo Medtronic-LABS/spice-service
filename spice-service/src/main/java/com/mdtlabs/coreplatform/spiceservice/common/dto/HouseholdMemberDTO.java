@@ -34,10 +34,16 @@ public class HouseholdMemberDTO {
 
     private String village;
 
+    private String villageId;
+
     private String householdHeadRelationship;
 
     private Date dateOfBirth;
 
     private ProvenanceDTO provenance;
-    
+
+    private boolean isChild;
+
+    private String motherPatientId;
+
 }
