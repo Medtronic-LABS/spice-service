@@ -19,7 +19,7 @@ public class DiarrhoeaDTO {
 
     private Boolean isBloodyDiarrhoea;
 
-    private List<String> signs;
+    private List<String> diarrhoeaSigns;
 
     private String zincDispensedStatus;
 
