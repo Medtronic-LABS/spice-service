@@ -20,4 +20,6 @@ public class SystemicExaminationDTO {
     
     private Integer displayOrder;
 
+	private String value;
+
 }

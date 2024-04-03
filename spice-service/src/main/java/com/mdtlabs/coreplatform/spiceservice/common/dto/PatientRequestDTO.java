@@ -41,5 +41,9 @@ public class PatientRequestDTO {
     private int skip;
 
     private int limit;
+
+    private List<Long> villageIds;
+
+    private Long districtId;
 }
 

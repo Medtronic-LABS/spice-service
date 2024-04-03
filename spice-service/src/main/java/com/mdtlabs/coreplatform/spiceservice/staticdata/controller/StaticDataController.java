@@ -148,7 +148,7 @@ public class StaticDataController {
      */
     @PostMapping("/meta-data/iccm-abovefive")
     public SuccessResponse<StaticMetaDataResponseDTO> getStaticMetaData() {
-        List<String> metaNames = List.of(Constants.SYSTEMIC_EXAMINATION_ABOVE_5Y, Constants.DIAGNOSIS, Constants.PRESENTING_COMPLAINTS_ICCM);
+        List<String> metaNames = List.of(Constants.SYSTEMIC_EXAMINATION_ABOVE_5Y, Constants.DIAGNOSIS, Constants.PRESENTING_COMPLAINTS_ICCM, Constants.MEDICAL_SUPPLIES);
         return new SuccessResponse<>(SuccessCode.GET_USER_STATIC_DATA, staticDataService.getMetadata(metaNames), HttpStatus.OK);
     }
 

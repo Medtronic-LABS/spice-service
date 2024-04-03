@@ -29,4 +29,7 @@ public class SystemicExaminations extends BaseEntity {
 
 	@Column(name = FieldConstants.DISPLAY_ORDER)
 	private Integer displayOrder;
+
+	@Column(name = FieldConstants.VALUE)
+	private String value;
 }

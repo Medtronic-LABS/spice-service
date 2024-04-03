@@ -2,22 +2,21 @@ package com.mdtlabs.coreplatform.spiceservice.patient.service.impl;
 
 import java.util.List;
 import java.util.Map;
+import java.util.Objects;
 
 import com.mdtlabs.coreplatform.commonservice.common.CommonUtil;
+import com.mdtlabs.coreplatform.commonservice.common.exception.SpiceValidation;
+import com.mdtlabs.coreplatform.commonservice.common.model.dto.VillageDTO;
+import com.mdtlabs.coreplatform.spiceservice.apiinterface.AdminServiceApiInterface;
 import com.mdtlabs.coreplatform.spiceservice.apiinterface.FhirServiceApiInterface;
+import com.mdtlabs.coreplatform.spiceservice.common.Constants;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.PatientDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.PatientRequestDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.RequestDTO;
 import com.mdtlabs.coreplatform.spiceservice.patient.service.PatientService;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
-import org.springframework.web.bind.annotation.PostMapping;
-import org.springframework.web.bind.annotation.RequestBody;
 
-import java.util.List;
-
-import java.util.List;
 
 /**
  * <p>
@@ -33,6 +32,9 @@ public class PatientServiceImpl implements PatientService {
     @Autowired
     private FhirServiceApiInterface fhirServiceApiInterface;
 
+    @Autowired
+    private AdminServiceApiInterface adminServiceApiInterface;
+
     /**
      * search a patientRequestDTO form FHIR DB.
      *
@@ -41,6 +43,12 @@ public class PatientServiceImpl implements PatientService {
      */
     @Override
     public List<PatientDTO> searchPatient(PatientRequestDTO patientRequestDTO) {
+        if(Objects.isNull(patientRequestDTO.getDistrictId())) {
+            throw new SpiceValidation(1006);
+        }
+        List<VillageDTO> villages = adminServiceApiInterface.getVillageByHealthFacility(CommonUtil.getAuthToken(), CommonUtil.getClient(), 
+                Map.of(Constants.DISTRICT_ID, patientRequestDTO.getDistrictId()));
+        patientRequestDTO.setVillageIds(villages.stream().map(VillageDTO::getId).toList());
         return fhirServiceApiInterface.searchPatient(CommonUtil.getAuthToken(), CommonUtil.getClient(), patientRequestDTO);
     }
 
@@ -63,6 +71,9 @@ public class PatientServiceImpl implements PatientService {
      */
     @Override
     public Map<String, Object> getPatientList(PatientRequestDTO patientRequestDTO) {
+        if (Objects.isNull(patientRequestDTO.getVillageIds())) {
+            throw new SpiceValidation(1008);
+        }
         return fhirServiceApiInterface.getPatientList(CommonUtil.getAuthToken(), CommonUtil.getClient(), patientRequestDTO);
     }
 

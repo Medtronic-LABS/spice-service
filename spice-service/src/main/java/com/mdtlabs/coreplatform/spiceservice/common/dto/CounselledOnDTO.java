@@ -17,4 +17,6 @@ public class CounselledOnDTO {
     private String name;
     
     private Integer displayOrder;
+
+	private String value;
 }

@@ -38,7 +38,7 @@ public class Constants {
     public static final int ONE = 1;
     public static final int HOUSEHOLD_LIST_SKIP = 0;
     public static final int HOUSEHOLD_LIST_LIMIT = 30;
-
+    
     public static final String PRESENTING_COMPLAINTS_ICCM = "presenting_complaints_iccm";
     public static final String PRESENTING_COMPLAINTS_PNC_MOTHER = "presenting_complaints_pnc_mother";
     public static final String PRESENTING_COMPLAINTS_PNC_BABY = "presenting_complaints_pnc_baby";
@@ -60,6 +60,7 @@ public class Constants {
     public static final String PNC_MOTHER = "PNC-Mother";
     public static final String PNC_BABY = "PNC-Baby";
     public static final String ANC = "ANC";
+    public static final String DISTRICT_ID = "districtId";
     
     
 

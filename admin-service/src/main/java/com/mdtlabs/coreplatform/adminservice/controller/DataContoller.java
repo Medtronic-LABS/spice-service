@@ -6,6 +6,7 @@ import java.util.Map;
 import com.mdtlabs.coreplatform.commonservice.common.Constants;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
+import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
@@ -136,6 +137,22 @@ public class DataContoller {
         List<HealthFacilityTypes> response = dataService.getHealthFacilityTypes();
         
         return new SuccessResponse<>(SuccessCode.GET_VILLAGE_LIST, response,HttpStatus.OK);
+    }
+
+    /**
+     * <p>
+     * This method is used to get list of villages.
+     * </p>
+     *
+     * @param requestObject - request dto
+     * @return List of VillageDTO Entities.
+     */
+    @PostMapping("/district/villages-list")
+    public List<VillageDTO> getVillagesByDistrict(@RequestBody DataRequestDTO request) {
+        Logger.logInfo("In Data Controller, getting villages list");
+        List<VillageDTO> villages = dataService.getVillages(request);
+        
+        return villages;
     }
     
 }

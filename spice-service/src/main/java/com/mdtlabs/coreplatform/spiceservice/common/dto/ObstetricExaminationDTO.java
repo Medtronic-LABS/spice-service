@@ -19,4 +19,6 @@ public class ObstetricExaminationDTO {
     private Integer displayOrder;
 
     private String type;
+
+	private String value;
 }
