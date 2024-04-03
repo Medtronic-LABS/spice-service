@@ -24,10 +24,12 @@ import com.mdtlabs.coreplatform.commonservice.common.Constants;
 import com.mdtlabs.coreplatform.commonservice.common.contexts.UserContextHolder;
 import com.mdtlabs.coreplatform.commonservice.common.contexts.UserSelectedTenantContextHolder;
 import com.mdtlabs.coreplatform.commonservice.common.contexts.UserTenantsContextHolder;
+import com.mdtlabs.coreplatform.commonservice.common.model.dto.CountryRequestDTO;
 import com.mdtlabs.coreplatform.commonservice.common.model.dto.HealthFacilityRequestDTO;
 import com.mdtlabs.coreplatform.commonservice.common.model.dto.SearchRequestDTO;
 import com.mdtlabs.coreplatform.commonservice.common.model.dto.UserDTO;
 import com.mdtlabs.coreplatform.commonservice.common.model.dto.UserRequestDTO;
+import com.mdtlabs.coreplatform.commonservice.common.model.dto.UserResponseDTO;
 import com.mdtlabs.coreplatform.commonservice.common.model.dto.VillageDTO;
 import com.mdtlabs.coreplatform.commonservice.common.model.entity.Chiefdom;
 import com.mdtlabs.coreplatform.commonservice.common.model.entity.ClinicalWorkflow;
@@ -127,10 +129,11 @@ public class TestDataProvider {
 
     public static Organization getOrganization() {
         Organization organization = new Organization();
-        organization.setId(TestConstants.ONE);
+        organization.setId(2l);
         organization.setFormName(TestConstants.FORM_NAME);
         organization.setFormDataId(TestConstants.ONE);
         organization.setName(TestConstants.ORGANIZATION_NAME);
+        organization.setParentOrganizationId(1l);
         organization.setFormDataId(TestConstants.ONE);
         organization.setActive(Boolean.TRUE);
         return organization;
@@ -176,7 +179,6 @@ public class TestDataProvider {
     public static Medication getMedication() {
         Medication medication = new Medication();
         medication.setClassificationId(TestConstants.ONE);
-        medication.setTenantId(TestConstants.ONE);
         medication.setBrandId(TestConstants.ONE);
         medication.setCountryId(TestConstants.ONE);
         medication.setDosageFormId(TestConstants.ONE);
@@ -209,6 +211,7 @@ public class TestDataProvider {
         requestDTO.setDistrict(getDistrict());
         requestDTO.setCountry(getCountry());
         requestDTO.setUsers(List.of(getUserRequestDTO()));
+        requestDTO.setParentTenantId(3l);
         return requestDTO;
     }
     
@@ -277,4 +280,17 @@ public class TestDataProvider {
         clinicalWorkflow.setName("TB");
         return clinicalWorkflow;
     }
+
+    public static UserResponseDTO getUserResponseDTO() {
+        UserResponseDTO userResponseDTO = new ModelMapper().map(getUserDTO(), UserResponseDTO.class);
+        return userResponseDTO;
+    }
+
+    public static CountryRequestDTO getCountryRequestDTO() {
+        CountryRequestDTO request = new CountryRequestDTO();
+        request.setName("SL");
+        request.setUnitMeasurement("+23");
+        request.setUsers(List.of(getUserRequestDTO()));
+        return request;
+    }   
 }

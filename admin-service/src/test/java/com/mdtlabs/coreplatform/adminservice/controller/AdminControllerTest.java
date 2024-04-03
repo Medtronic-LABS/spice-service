@@ -1,0 +1,244 @@
+package com.mdtlabs.coreplatform.adminservice.controller;
+
+import static org.junit.Assert.assertEquals;
+import static org.junit.Assert.assertNotNull;
+import static org.mockito.Mockito.doNothing;
+import static org.mockito.Mockito.when;
+
+import java.util.ArrayList;
+import java.util.List;
+
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.extension.ExtendWith;
+import org.mockito.InjectMocks;
+import org.mockito.Mock;
+import org.mockito.junit.jupiter.MockitoExtension;
+import org.springframework.http.HttpStatus;
+
+import com.mdtlabs.coreplatform.adminservice.message.SuccessResponse;
+import com.mdtlabs.coreplatform.adminservice.model.dto.HealthFacilityDTO;
+import com.mdtlabs.coreplatform.adminservice.service.CountryService;
+import com.mdtlabs.coreplatform.adminservice.service.HealthFacilityService;
+import com.mdtlabs.coreplatform.adminservice.util.TestDataProvider;
+import com.mdtlabs.coreplatform.commonservice.common.model.dto.CountryDTO;
+import com.mdtlabs.coreplatform.commonservice.common.model.dto.CountryRequestDTO;
+import com.mdtlabs.coreplatform.commonservice.common.model.dto.HealthFacilityRequestDTO;
+import com.mdtlabs.coreplatform.commonservice.common.model.dto.ResponseListDTO;
+import com.mdtlabs.coreplatform.commonservice.common.model.dto.SearchRequestDTO;
+import com.mdtlabs.coreplatform.commonservice.common.model.dto.UserRequestDTO;
+import com.mdtlabs.coreplatform.commonservice.common.model.dto.UserResponseDTO;
+import com.mdtlabs.coreplatform.commonservice.common.model.dto.VillageDTO;
+import com.mdtlabs.coreplatform.commonservice.common.model.entity.Country;
+import com.mdtlabs.coreplatform.commonservice.common.model.entity.HealthFacility;
+
+@ExtendWith(MockitoExtension.class)
+public class AdminControllerTest {
+    
+    @InjectMocks
+    AdminController adminController;
+
+    @Mock
+    private HealthFacilityService healthFacilityService;
+
+    @Mock
+    private CountryService countryService;
+
+    @Test
+    void createCountry() {
+        CountryRequestDTO request = new CountryRequestDTO();
+        Country country = TestDataProvider.getCountry();
+
+        when(countryService.createCountry(request)).thenReturn(country);
+
+        Country response = adminController.createCountry(request);
+        assertNotNull(response);
+    }
+
+    @Test
+    void updateCountry() {
+        CountryRequestDTO request = new CountryRequestDTO();
+        Country country = TestDataProvider.getCountry();
+
+        when(countryService.updateCountry(request)).thenReturn(country);
+
+        SuccessResponse<Country> response = adminController.updateCountry(request);
+        assertNotNull(response);
+        assertEquals(HttpStatus.OK, response.getStatusCode());
+
+    }
+
+    @Test
+    void getCountryById() {
+        SearchRequestDTO request = new SearchRequestDTO();
+        CountryDTO countryDTO = new CountryDTO();
+
+        when(countryService.getCountryDetails(request)).thenReturn(countryDTO);
+
+        SuccessResponse<CountryDTO> response = adminController.getCountryById(request);
+        assertNotNull(response);
+        assertEquals(HttpStatus.OK, response.getStatusCode());
+    }
+
+    @Test
+    void addRegionAdmin() {
+        UserRequestDTO userRequest = new UserRequestDTO();
+        UserResponseDTO userResponse = new UserResponseDTO();
+
+        when(countryService.addRegionAdmin(userRequest)).thenReturn(userResponse);
+        SuccessResponse<UserResponseDTO> response = adminController.addRegionAdmin(userRequest);
+        assertNotNull(response);
+        assertEquals(HttpStatus.CREATED, response.getStatusCode());
+    }
+
+    @Test
+    void updateRegionAdmin() {
+        UserRequestDTO userRequest = new UserRequestDTO();
+        UserResponseDTO userResponse = new UserResponseDTO();
+
+        when(countryService.updateRegionAdmin(userRequest)).thenReturn(userResponse);
+        SuccessResponse<UserResponseDTO> response = adminController.updateRegionAdmin(userRequest);
+        assertNotNull(response);
+        assertEquals(HttpStatus.OK, response.getStatusCode());
+    }
+
+    @Test
+    void removeRegionAdmin() {
+        SearchRequestDTO request = new SearchRequestDTO();
+        UserResponseDTO userResponse = new UserResponseDTO();
+
+        when(countryService.removeAdmin(request)).thenReturn(userResponse);
+        SuccessResponse<UserResponseDTO> response = adminController.removeRegionAdmin(request);
+        assertNotNull(response);
+        assertEquals(HttpStatus.OK, response.getStatusCode());
+    }
+
+    @Test
+    void addHealthFacility() {
+        HealthFacilityRequestDTO request = new HealthFacilityRequestDTO();
+        HealthFacility healthFacility = new HealthFacility();
+
+        when(healthFacilityService.createHealthFacility(request)).thenReturn(healthFacility);
+
+        HealthFacility response = adminController.addHealthFacility(request);
+        assertNotNull(response);
+    }
+
+    @Test
+    void updateHealthFacility() {
+        HealthFacilityRequestDTO request = new HealthFacilityRequestDTO();
+        HealthFacility healthFacility = new HealthFacility();
+
+        when(healthFacilityService.updateHealthFacility(request)).thenReturn(healthFacility);
+
+        SuccessResponse<HealthFacility> response = adminController.updateHealthFacility(request);
+        assertNotNull(response);
+        assertEquals(HttpStatus.OK, response.getStatusCode());
+    }
+
+    @Test
+    void getHealthFacilityList() {
+        SearchRequestDTO request = new SearchRequestDTO();
+        ResponseListDTO<HealthFacilityDTO> healthFacility = new ResponseListDTO<>();
+
+        when(healthFacilityService.getHealthFacilities(request)).thenReturn(healthFacility);
+
+        SuccessResponse<HealthFacilityDTO> response = adminController.getHealthFacilityList(request);
+        assertNotNull(response);
+        assertEquals(HttpStatus.OK, response.getStatusCode());
+    }
+
+    @Test
+    void getHealthFacilityDetails() {
+        SearchRequestDTO request = new SearchRequestDTO();
+        HealthFacilityDTO healthFacility = new HealthFacilityDTO();
+
+        when(healthFacilityService.getHealthFacilityDetails(request)).thenReturn(healthFacility);
+
+        SuccessResponse<HealthFacilityDTO> response = adminController.getHealthFacilityDetails(request);
+        assertNotNull(response);
+        assertEquals(HttpStatus.OK, response.getStatusCode());
+
+    }
+
+
+    @Test
+    void addHealthFacilityUser() {
+        UserRequestDTO request = new UserRequestDTO();
+        UserResponseDTO userResponse = new UserResponseDTO();
+
+        when(healthFacilityService.addHealthFacilityUser(request)).thenReturn(userResponse);
+
+        SuccessResponse<UserResponseDTO> response = adminController.addHealthFacilityUser(request);
+        assertNotNull(response);
+        assertEquals(HttpStatus.CREATED, response.getStatusCode());
+    }
+
+    @Test
+    void updateHealthfacilityAdmin() {
+        UserRequestDTO request = new UserRequestDTO();
+        UserResponseDTO userResponse = new UserResponseDTO();
+
+        when(healthFacilityService.updateHealthFacilityUser(request)).thenReturn(userResponse);
+
+        SuccessResponse<UserResponseDTO> response = adminController.updateHealthfacilityAdmin(request);
+        assertNotNull(response);
+        assertEquals(HttpStatus.OK, response.getStatusCode());
+    }
+
+    @Test
+    void deleteHealthFacilityAdmin() {
+        SearchRequestDTO request = new SearchRequestDTO();
+        UserResponseDTO userResponse = new UserResponseDTO();
+
+        when(healthFacilityService.deleteHealthFacilityAdmin(request)).thenReturn(userResponse);
+
+        SuccessResponse<UserResponseDTO> response = adminController.deleteHealthFacilityAdmin(request);
+        assertNotNull(response);
+        assertEquals(HttpStatus.OK, response.getStatusCode());
+    }
+
+    @Test
+    void getHealthFacilitiesByCountry() {
+        Long id = 1l;
+        List<HealthFacilityDTO> healthFacilityDTOs = new ArrayList<>();
+
+        when(healthFacilityService.getHealthFacilitiesByCountryId(id)).thenReturn(healthFacilityDTOs);
+
+        List<HealthFacilityDTO> response = adminController.getHealthFacilitiesByCountry(id);
+        assertNotNull(response);
+    }
+
+    @Test
+    void getHealthFacilitiesByChiefdom() {
+        Long id = 1l;
+        List<HealthFacilityDTO> healthFacilityDTOs = new ArrayList<>();
+
+        when(healthFacilityService.getHealthFacilitiesByChiefdomId(id)).thenReturn(healthFacilityDTOs);
+
+        List<HealthFacilityDTO> response = adminController.getHealthFacilitiesByChiefdom(id);
+        assertNotNull(response);
+    }
+
+    @Test
+    void getHealthFacilitiesByTenants() {
+        List<Long> ids = List.of(1l);
+        List<HealthFacilityDTO> healthFacilityDTOs = new ArrayList<>();
+
+        when(healthFacilityService.getHealthFacilitiesByTenants(ids)).thenReturn(healthFacilityDTOs);
+
+        List<HealthFacilityDTO> response = adminController.getHealthFacilitiesByTenants(ids);
+        assertNotNull(response);
+    }
+
+    @Test
+    void getVillagesByTenants() {
+        SearchRequestDTO request = new SearchRequestDTO();
+        List<VillageDTO> villageDTOs = new ArrayList<>();
+
+        when(healthFacilityService.getVillagesByFacility(request.getTenantIds())).thenReturn(villageDTOs);
+
+        SuccessResponse<VillageDTO> response = adminController.getVillagesByTenants(request);
+        assertNotNull(response);
+        assertEquals(HttpStatus.OK, response.getStatusCode());
+    }
+}

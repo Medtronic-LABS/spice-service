@@ -6,6 +6,7 @@ import jakarta.persistence.Table;
 import jakarta.persistence.Transient;
 
 import com.mdtlabs.coreplatform.adminservice.constants.FieldConstants;
+import com.mdtlabs.coreplatform.adminservice.constants.TableConstants;
 import com.mdtlabs.coreplatform.commonservice.common.model.entity.BaseEntity;
 
 import lombok.Data;
@@ -20,7 +21,7 @@ import lombok.Data;
  */
 @Data
 @Entity
-@Table(name = FieldConstants.TABLE_DOSAGE_FORM)
+@Table(name = TableConstants.TABLE_DOSAGE_FORM)
 public class DosageForm extends BaseEntity {
 
 	private static final long serialVersionUID = 1L;
@@ -30,9 +31,6 @@ public class DosageForm extends BaseEntity {
 
 	@Column(name = FieldConstants.DISPLAY_ORDER)
 	private int displayOrder;
-
-	@Transient
-    private String cultureValue;
 
 	public DosageForm() {
 	}

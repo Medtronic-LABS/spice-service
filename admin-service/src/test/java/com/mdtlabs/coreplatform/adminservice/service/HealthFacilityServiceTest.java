@@ -7,6 +7,8 @@ import static org.mockito.Mockito.when;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Optional;
+import java.util.Set;
 
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
@@ -41,12 +43,15 @@ import com.mdtlabs.coreplatform.commonservice.common.model.dto.ResponseListDTO;
 import com.mdtlabs.coreplatform.commonservice.common.model.dto.SearchRequestDTO;
 import com.mdtlabs.coreplatform.commonservice.common.model.dto.UserRequestDTO;
 import com.mdtlabs.coreplatform.commonservice.common.model.dto.UserResponseDTO;
+import com.mdtlabs.coreplatform.commonservice.common.model.dto.VillageDTO;
 import com.mdtlabs.coreplatform.commonservice.common.model.entity.Chiefdom;
 import com.mdtlabs.coreplatform.commonservice.common.model.entity.ClinicalWorkflow;
 import com.mdtlabs.coreplatform.commonservice.common.model.entity.Country;
 import com.mdtlabs.coreplatform.commonservice.common.model.entity.District;
 import com.mdtlabs.coreplatform.commonservice.common.model.entity.HealthFacility;
+import com.mdtlabs.coreplatform.commonservice.common.model.entity.Organization;
 import com.mdtlabs.coreplatform.commonservice.common.model.entity.Village;
+import com.mdtlabs.coreplatform.commonservice.common.repository.OrganizationRepository;
 
 @ExtendWith(MockitoExtension.class)
 public class HealthFacilityServiceTest {
@@ -69,13 +74,15 @@ public class HealthFacilityServiceTest {
     @Mock
     ClinicalWorkflowService clinicalWorkflowService;
 
+    @Mock
+    OrganizationRepository organizationRepository;
+
     @Test
     void testcreateHealthFacility() {
         HealthFacilityRequestDTO requestDTO = TestDataProvider.getHealthFacilityRequestDTO();
         List<Long> workflowids = List.of(1l);
         requestDTO.setClinicalWorkflowIds(workflowids);
         List<ClinicalWorkflow> clinicalWorkflows = List.of(TestDataProvider.getClinicalWorkflow());
-
 
         HealthFacility healthFacility = TestDataProvider.getHealthFacility();
         healthFacility.setClinicalWorkflows(clinicalWorkflows);
@@ -92,7 +99,13 @@ public class HealthFacilityServiceTest {
     @Test
     void testgetHealthFacilityDetails () {
         SearchRequestDTO requestDTO = TestDataProvider.getSearchRequestDTO();
+        TestDataProvider.init();
+        TestDataProvider.getStaticMock();
+        ResponseEntity<List<UserResponseDTO>> userResponse = new ResponseEntity<>(List.of(TestDataProvider.getUserResponseDTO()), HttpStatus.OK);
+        SearchRequestDTO request2 = new SearchRequestDTO();
+        request2.setTenantIds(List.of(requestDTO.getTenantId()));
 
+        when(userServiceApiInterface.getPeerSupervisors(CommonUtil.getAuthToken(), UserContextHolder.getUserDto().getClient(), request2)).thenReturn(userResponse);
         when(healthFacilityRepository.findByIdAndTenantIdAndIsDeletedAndIsActive(requestDTO.getId(), requestDTO.getTenantId(), false, true)).thenReturn(null);
         assertThrows(DataNotFoundException.class, () -> healthFacilityService.getHealthFacilityDetails(requestDTO));
 
@@ -108,23 +121,36 @@ public class HealthFacilityServiceTest {
         requestDTO.setId(1l);
         requestDTO.setTenantId(null);
         assertThrows(BadRequestException.class, () -> healthFacilityService.getHealthFacilityDetails(requestDTO));
-
+        TestDataProvider.cleanUp();
 
     }
 
     @Test
     void testupdateHealthFacility() {
         HealthFacilityRequestDTO requestDTO = TestDataProvider.getHealthFacilityRequestDTO();
-
+        Optional<Organization> organization = Optional.of(TestDataProvider.getOrganization());
         when(healthFacilityRepository.findByIdAndTenantIdAndIsDeletedAndIsActive(requestDTO.getId(), requestDTO.getTenantId(), false, true)).thenReturn(null);
         assertThrows(DataNotFoundException.class, () -> healthFacilityService.updateHealthFacility(requestDTO));
 
         HealthFacility healthFacility = TestDataProvider.getHealthFacility();
         when(healthFacilityRepository.findByIdAndTenantIdAndIsDeletedAndIsActive(requestDTO.getId(), requestDTO.getTenantId(), false, true)).thenReturn(healthFacility);
         when(healthFacilityRepository.save(healthFacility)).thenReturn(healthFacility);
+        when(organizationRepository.findById(requestDTO.getTenantId())).thenReturn(organization);      
+        when(organizationRepository.save(organization.get())).thenReturn(organization.get());    
 
         HealthFacility response = healthFacilityService.updateHealthFacility(requestDTO);
         assertNotNull(response);
+
+        requestDTO.setName(null);
+        requestDTO.setParentTenantId(null);
+        response = healthFacilityService.updateHealthFacility(requestDTO);
+        assertNotNull(response);
+
+        requestDTO.setName("abcd");
+        requestDTO.setParentTenantId(3l);
+        response = healthFacilityService.updateHealthFacility(requestDTO);
+        assertNotNull(response);
+
     }
 
     @Test
@@ -132,6 +158,7 @@ public class HealthFacilityServiceTest {
         SearchRequestDTO requestDTO = TestDataProvider.getSearchRequestDTO();
         requestDTO.setSearchTerm("abc");
         requestDTO.setLimit(10);
+        requestDTO.setUserBased(true);
         Pageable pageable = PageRequest.of(Constants.ZERO, TestConstants.TEN,
         Sort.by("updatedAt").descending());
         TestDataProvider.init();
@@ -139,16 +166,31 @@ public class HealthFacilityServiceTest {
 
         List<HealthFacility> healthFacilities = List.of(TestDataProvider.getHealthFacility());
         Page<HealthFacility> hfPage = new PageImpl<>(healthFacilities);
-
-        List<Long> tenantIds = new ArrayList<>();
+        List<Long> tenantIds = List.of(1l);
         when(CommonUtil.isValidSearchData(requestDTO.getSearchTerm(), Constants.SEARCH_TERM)).thenReturn(true);
         when(healthFacilityRepository.getHealthFacilities(requestDTO.getSearchTerm() , requestDTO.getCountryId(), tenantIds,  pageable)).thenReturn(hfPage);
 
         ResponseListDTO<HealthFacilityDTO> responseListDTO = healthFacilityService.getHealthFacilities(requestDTO);
         assertNotNull(responseListDTO);
 
+        requestDTO.setUserBased(false);
+        responseListDTO = healthFacilityService.getHealthFacilities(requestDTO);
+        assertNotNull(responseListDTO);
+
+        requestDTO.setUserBased(true);
         requestDTO.setLimit(0);
         pageable = null;
+        when(healthFacilityRepository.getHealthFacilities(requestDTO.getSearchTerm() ,requestDTO.getCountryId(), tenantIds,  pageable)).thenReturn(hfPage);
+        responseListDTO = healthFacilityService.getHealthFacilities(requestDTO);
+        assertNotNull(responseListDTO);
+
+        hfPage = null;
+        when(healthFacilityRepository.getHealthFacilities(requestDTO.getSearchTerm() ,requestDTO.getCountryId(), tenantIds,  pageable)).thenReturn(hfPage);
+        responseListDTO = healthFacilityService.getHealthFacilities(requestDTO);
+        assertNotNull(responseListDTO);
+
+        healthFacilities = new ArrayList<>();
+        hfPage = new PageImpl<>(healthFacilities);
         when(healthFacilityRepository.getHealthFacilities(requestDTO.getSearchTerm() ,requestDTO.getCountryId(), tenantIds,  pageable)).thenReturn(hfPage);
         responseListDTO = healthFacilityService.getHealthFacilities(requestDTO);
         assertNotNull(responseListDTO);
@@ -202,4 +244,49 @@ public class HealthFacilityServiceTest {
         TestDataProvider.cleanUp();
     }
 
+    @Test
+    void getHealthFacilitiesByCountryId() {
+        Long countryId = 1l;
+        List<HealthFacility> healthFacilities = List.of(TestDataProvider.getHealthFacility());
+
+        when(healthFacilityRepository.findByCountryIdAndIsDeleted(countryId, false)).thenReturn(healthFacilities);
+
+        List<HealthFacilityDTO> response = healthFacilityService.getHealthFacilitiesByCountryId(countryId);
+        assertNotNull(response);
+    }
+
+    @Test
+    void getHealthFacilitiesByTenants() {
+        List<Long> tenantIds = List.of(4l);
+        List<HealthFacility> healthFacilities = List.of(TestDataProvider.getHealthFacility());
+
+        when(healthFacilityRepository.findByTenantIdInAndIsDeleted(tenantIds, false)).thenReturn(healthFacilities);
+        List<HealthFacilityDTO> response = healthFacilityService.getHealthFacilitiesByTenants(tenantIds);
+        assertNotNull(response);
+    }
+
+    @Test
+    void getHealthFacilitiesByChiefdomId() {
+        Long chiefdomId = 1l;
+        List<HealthFacility> healthFacilities = List.of(TestDataProvider.getHealthFacility());
+
+        when(healthFacilityRepository.findByChiefdom_IdAndIsDeleted(chiefdomId, false)).thenReturn(healthFacilities);
+        List<HealthFacilityDTO> response = healthFacilityService.getHealthFacilitiesByChiefdomId(chiefdomId);
+        assertNotNull(response);
+    }
+
+    @Test
+    void getVillagesByFacility() {
+        List<Long> tenantIds = List.of(4l);
+        List<HealthFacility> healthFacilities = List.of(TestDataProvider.getHealthFacility());
+
+        when(healthFacilityRepository.findByTenantIdInAndIsDeleted(tenantIds, false)).thenReturn(healthFacilities);
+        List<VillageDTO> response = healthFacilityService.getVillagesByFacility(tenantIds);
+        assertNotNull(response);
+
+        when(healthFacilityRepository.findByTenantIdInAndIsDeleted(tenantIds, false)).thenReturn(null);
+        response = healthFacilityService.getVillagesByFacility(tenantIds);
+        assertNotNull(response);
+
+    }
 }

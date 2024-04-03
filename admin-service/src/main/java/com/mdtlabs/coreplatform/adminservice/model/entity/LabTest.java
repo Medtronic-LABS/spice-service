@@ -1,6 +1,7 @@
 package com.mdtlabs.coreplatform.adminservice.model.entity;
 
 import com.mdtlabs.coreplatform.adminservice.constants.FieldConstants;
+import com.mdtlabs.coreplatform.adminservice.constants.TableConstants;
 import com.mdtlabs.coreplatform.commonservice.common.model.entity.TenantBaseEntity;
 
 import jakarta.persistence.Column;
@@ -18,7 +19,7 @@ import lombok.Data;
  */
 @Data
 @Entity
-@Table(name = FieldConstants.TABLE_LAB_TEST)
+@Table(name = TableConstants.TABLE_LAB_TEST)
 public class LabTest  extends TenantBaseEntity {
 
     @Column(name = FieldConstants.NAME)

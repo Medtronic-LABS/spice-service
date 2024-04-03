@@ -94,9 +94,8 @@ public class MedicationServiceTest {
         //when
         when(medicationRepository.getMedicationByMandatoryFields(
                 medication.getClassificationId(), medication.getBrandId(), medication.getDosageFormId(),
-                medication.getCountryId(), medication.getName(), medication.getTenantId())).thenReturn(medication);
-        when(medicationRepository.findByIdAndIsDeletedFalseAndTenantId(medication.getId(),
-                medication.getTenantId())).thenReturn(medication);
+                medication.getCountryId(), medication.getName())).thenReturn(medication);
+        when(medicationRepository.findByIdAndIsDeletedFalse(medication.getId())).thenReturn(medication);
         when(modelMapper.getConfiguration()).thenReturn(new InheritingConfiguration());
         doNothing().when(modelMapper).map(request, medication);
         when(medicationRepository.save(medication)).thenReturn(medication);
@@ -115,9 +114,10 @@ public class MedicationServiceTest {
 
         //when
         when(medicationRepository.getMedicationByMandatoryFields(medication.getClassificationId(), medication.getBrandId(),
-                medication.getDosageFormId(), medication.getCountryId(), medication.getName(), medication.getTenantId()))
+                medication.getDosageFormId(), medication.getCountryId(), medication.getName()))
                 .thenReturn(medication);
 
+                
         //then
         Boolean actualMedication = medicationService.validateMedication(medicationDTO);
         assertNotNull(actualMedication);
@@ -132,8 +132,7 @@ public class MedicationServiceTest {
         requestDTO.setId(TestConstants.ONE);
 
         //when
-        when(medicationRepository.findByIdAndIsDeletedFalseAndTenantId(requestDTO.getId(),
-                requestDTO.getTenantId())).thenReturn(medication);
+        when(medicationRepository.findByIdAndIsDeletedFalse(requestDTO.getId())).thenReturn(medication);
 
         //then
         Medication actualMedication = medicationService.getMedicationById(requestDTO);
@@ -152,11 +151,11 @@ public class MedicationServiceTest {
         List<Medication> medications = TestDataProvider.getMedications();
         Page<Medication> medicationPage = new PageImpl<>(medications);
         Pageable pageable = PageRequest.of(Constants.ZERO, TestConstants.TEN,
-                Sort.by("updated_at").descending());
+                Sort.by("updatedAt").descending());
         List<MedicationDTO> medicationDTOs = TestDataProvider.getMedicationDTOs();
         
         when(medicationRepository.getAllMedications(requestDTO.getSearchTerm(),
-                requestDTO.getCountryId(), requestDTO.getTenantId(), pageable)).thenReturn(medicationPage);
+                requestDTO.getCountryId(), pageable)).thenReturn(medicationPage);
         when(modelMapper.map(medicationPage.stream().toList(), new TypeToken<List<MedicationDTO>>() {}.getType())).thenReturn(medicationDTOs);
 
         //then
@@ -187,8 +186,7 @@ public class MedicationServiceTest {
         medication.setDeleted(true);
 
         //when
-        when(medicationRepository.findByIdAndIsDeletedFalseAndTenantId(requestDTO.getId(),
-                requestDTO.getTenantId())).thenReturn(medication);
+        when(medicationRepository.findByIdAndIsDeletedFalse(requestDTO.getId())).thenReturn(medication);
         when(medicationRepository.save(medication)).thenReturn(medication);
 
         //then
@@ -225,11 +223,10 @@ public class MedicationServiceTest {
         //when
         when(medicationRepository.getMedicationByMandatoryFields(
                 medication.getClassificationId(), medication.getBrandId(), medication.getDosageFormId(),
-                medication.getCountryId(), medication.getName(), medication.getTenantId())).thenReturn(medication);
+                medication.getCountryId(), medication.getName())).thenReturn(medication);
         when(medicationRepository
-                .findByIdAndIsDeletedFalseAndTenantId(medication.getId(), medication.getTenantId())).thenReturn(null);
-        when(medicationRepository.findByIdAndIsDeletedFalseAndTenantId(requestDTO.getId(),
-                requestDTO.getTenantId())).thenReturn(null);
+                .findByIdAndIsDeletedFalse(medication.getId())).thenReturn(null);
+        when(medicationRepository.findByIdAndIsDeletedFalse(requestDTO.getId())).thenReturn(null);
 
         //then
         assertThrows(DataNotFoundException.class, () -> medicationService.updateMedication(medicationDTO));
@@ -247,7 +244,7 @@ public class MedicationServiceTest {
         //when
         when(medicationRepository.getMedicationByMandatoryFields(
                 medication.getClassificationId(), medication.getBrandId(), medication.getDosageFormId(),
-                medication.getCountryId(), medication.getName(), medication.getTenantId())).thenReturn(existingMedication);
+                medication.getCountryId(), medication.getName())).thenReturn(existingMedication);
 
         //then
         assertThrows(DataConflictException.class, () -> medicationService.updateMedication(medicationDTO));
@@ -293,4 +290,21 @@ public class MedicationServiceTest {
     //     assertThrows(DataNotAcceptableException.class, () -> medicationService.updateMedication(medicationValidation));
     //     assertThrows(DataNotAcceptableException.class, () -> medicationService.createMedication(medications));
     // }
+
+    @Test
+    void getMedicationByName() {
+        SearchRequestDTO requestDTO = TestDataProvider.getSearchRequestDTO();
+
+        assertThrows(DataNotAcceptableException.class, () -> medicationService.getMedicationByName(requestDTO));
+        requestDTO.setName("ABC");
+        Medication medication = null;
+        when(medicationRepository.findByNameAndIsDeletedFalse(requestDTO.getName())).thenReturn(medication);
+        assertThrows(DataNotFoundException.class, () -> medicationService.getMedicationByName(requestDTO));
+
+
+        medication = TestDataProvider.getMedication();
+        when(medicationRepository.findByNameAndIsDeletedFalse(requestDTO.getName())).thenReturn(medication);
+        Medication response = medicationService.getMedicationByName(requestDTO);
+        assertNotNull(response);
+    }
 }

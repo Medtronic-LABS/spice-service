@@ -4,6 +4,8 @@ import java.util.List;
 import java.util.Map;
 
 import com.mdtlabs.coreplatform.adminservice.model.dto.MedicationDTO;
+import com.mdtlabs.coreplatform.adminservice.model.entity.Classification;
+import com.mdtlabs.coreplatform.adminservice.model.entity.DosageForm;
 import com.mdtlabs.coreplatform.adminservice.model.entity.Medication;
 import com.mdtlabs.coreplatform.commonservice.common.model.dto.ResponseListDTO;
 import com.mdtlabs.coreplatform.commonservice.common.model.dto.SearchRequestDTO;
@@ -98,5 +100,20 @@ public interface MedicationService {
 	 * @return Medication entity
 	 */
 	public Medication getOtherMedication(long countryId);
+
+	/**
+	 * Gets a list of classifications.
+	 * 
+	 * @param countryId
+	 * @return List<Classification>
+	 */
+	public List<Classification> getClassifications(Long countryId);
+
+	/**
+	 * Gets a list of dosage forms.
+	 * 
+	 * @return List<DosageForm>
+	 */
+	public List<DosageForm> getDosageForms();
     
 }

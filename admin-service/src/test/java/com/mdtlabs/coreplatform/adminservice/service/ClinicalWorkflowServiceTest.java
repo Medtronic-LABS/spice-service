@@ -25,7 +25,9 @@ import com.mdtlabs.coreplatform.adminservice.util.TestConstants;
 import com.mdtlabs.coreplatform.adminservice.util.TestDataProvider;
 import com.mdtlabs.coreplatform.commonservice.common.Constants;
 import com.mdtlabs.coreplatform.commonservice.common.exception.BadRequestException;
+import com.mdtlabs.coreplatform.commonservice.common.exception.DataConflictException;
 import com.mdtlabs.coreplatform.commonservice.common.exception.DataNotAcceptableException;
+import com.mdtlabs.coreplatform.commonservice.common.exception.DataNotFoundException;
 import com.mdtlabs.coreplatform.commonservice.common.model.dto.ResponseListDTO;
 import com.mdtlabs.coreplatform.commonservice.common.model.dto.SearchRequestDTO;
 import com.mdtlabs.coreplatform.commonservice.common.model.entity.ClinicalWorkflow;
@@ -41,14 +43,19 @@ public class ClinicalWorkflowServiceTest {
 
     @Test
     void testCreateClinicalWorkflow() {
-        ClinicalWorkflow ClinicalWorkflow = TestDataProvider.getClinicalWorkflow();
-        ClinicalWorkflow.setCountryId(TestConstants.ONE);
+        ClinicalWorkflow clinicalWorkflow = TestDataProvider.getClinicalWorkflow();
+        clinicalWorkflow.setCountryId(TestConstants.ONE);
         when(clinicalWorkflowRepository
-                .existsByNameIgnoreCaseAndCountryIdAndIsDeletedFalse(ClinicalWorkflow.getName(),
-                ClinicalWorkflow.getCountryId())).thenReturn(Boolean.FALSE);
-        when(clinicalWorkflowRepository.save(ClinicalWorkflow)).thenReturn(ClinicalWorkflow);
-        ClinicalWorkflow actualClinicalWorkflow = clinicalWorkflowService.createWorkflow(ClinicalWorkflow);
-        assertEquals(ClinicalWorkflow.getName(), actualClinicalWorkflow.getName());
+                .existsByNameIgnoreCaseAndCountryIdAndIsDeletedFalse(clinicalWorkflow.getName(),
+                clinicalWorkflow.getCountryId())).thenReturn(Boolean.FALSE);
+        when(clinicalWorkflowRepository.save(clinicalWorkflow)).thenReturn(clinicalWorkflow);
+        ClinicalWorkflow actualClinicalWorkflow = clinicalWorkflowService.createWorkflow(clinicalWorkflow);
+        assertEquals(clinicalWorkflow.getName(), actualClinicalWorkflow.getName());
+
+        when(clinicalWorkflowRepository
+                .existsByNameIgnoreCaseAndCountryIdAndIsDeletedFalse(clinicalWorkflow.getName(),
+                clinicalWorkflow.getCountryId())).thenReturn(true);
+        assertThrows(DataConflictException.class, () -> clinicalWorkflowService.createWorkflow(clinicalWorkflow));
     }
 
     @Test
@@ -91,6 +98,9 @@ public class ClinicalWorkflowServiceTest {
         long id = TestConstants.ONE;
         ClinicalWorkflow accountWorkflow = TestDataProvider.getClinicalWorkflow();
 
+        when(clinicalWorkflowRepository.findByIdAndIsDeletedFalse(id)).thenReturn(null);
+        assertThrows(DataNotFoundException.class, () -> clinicalWorkflowService.removeWorkflowById(id));
+
         //when
         when(clinicalWorkflowRepository.findByIdAndIsDeletedFalse(id)).thenReturn(accountWorkflow);
         when(clinicalWorkflowRepository.save(accountWorkflow)).thenReturn(accountWorkflow);
@@ -98,6 +108,7 @@ public class ClinicalWorkflowServiceTest {
         //then
         boolean isRemoved = clinicalWorkflowService.removeWorkflowById(id);
         assertTrue(isRemoved);
+
     }
 
     @Test
@@ -128,5 +139,16 @@ public class ClinicalWorkflowServiceTest {
         assertThrows(DataNotAcceptableException.class, () -> clinicalWorkflowService.removeWorkflowById(id));
         assertThrows(DataNotAcceptableException.class, () -> clinicalWorkflowService.getWorkflows(searchRequestDTO));
     }
+
+    @Test
+    void getWorkflowsByIds() {
+        List<Long> workflowIds = List.of(1l);
+        List<ClinicalWorkflow> clinicalWorkflows = List.of(TestDataProvider.getClinicalWorkflow());
+
+        when(clinicalWorkflowRepository.findByIdInAndIsDeletedFalse(workflowIds)).thenReturn(clinicalWorkflows);
+
+        List<ClinicalWorkflow> response = clinicalWorkflowService.getWorkflowsByIds(workflowIds);
+        assertNotNull(response);
+     }
     
 }

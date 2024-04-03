@@ -213,7 +213,7 @@ public class AdminController {
      * @return User - user entity
      */
     @PutMapping("/healthfacility/user-update")
-    public SuccessResponse<UserResponseDTO> updateAccountAdmin(@RequestBody UserRequestDTO user) {
+    public SuccessResponse<UserResponseDTO> updateHealthfacilityAdmin(@RequestBody UserRequestDTO user) {
         healthFacilityService.updateHealthFacilityUser(user);
         return new SuccessResponse<>(SuccessCode.HEALTH_FACILITY_ADMIN_UPDATE, HttpStatus.OK);
     }
@@ -227,7 +227,7 @@ public class AdminController {
      * @return Boolean
      */
     @PostMapping("/healthfacility/user-remove")
-    public SuccessResponse<UserResponseDTO> deleteAccountAdmin(@RequestBody SearchRequestDTO request) {
+    public SuccessResponse<UserResponseDTO> deleteHealthFacilityAdmin(@RequestBody SearchRequestDTO request) {
         healthFacilityService.deleteHealthFacilityAdmin(request);
         return new SuccessResponse<>(SuccessCode.HEALTH_FACILITY_ADMIN_REMOVE, HttpStatus.OK);
     }

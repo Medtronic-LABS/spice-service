@@ -16,6 +16,8 @@ import org.springframework.web.bind.annotation.RestController;
 import com.mdtlabs.coreplatform.adminservice.message.SuccessCode;
 import com.mdtlabs.coreplatform.adminservice.message.SuccessResponse;
 import com.mdtlabs.coreplatform.adminservice.model.dto.MedicationDTO;
+import com.mdtlabs.coreplatform.adminservice.model.entity.Classification;
+import com.mdtlabs.coreplatform.adminservice.model.entity.DosageForm;
 import com.mdtlabs.coreplatform.adminservice.model.entity.Medication;
 import com.mdtlabs.coreplatform.adminservice.service.MedicationService;
 import com.mdtlabs.coreplatform.commonservice.common.model.dto.ResponseListDTO;
@@ -45,7 +47,7 @@ public class MedicationController {
      * @return List of medication entities
      */
     @PostMapping("/create")
-    public SuccessResponse<Object> addMedication(@RequestBody List<MedicationDTO> medications) {
+    public SuccessResponse<Medication> addMedication(@RequestBody List<MedicationDTO> medications) {
         medicationService.createMedication(medications);
         return new SuccessResponse<>(SuccessCode.MEDICATION_SAVE, HttpStatus.CREATED);
     }
@@ -135,5 +137,35 @@ public class MedicationController {
     public ResponseEntity<Boolean> validateMedication(@RequestBody MedicationDTO medicationDto) {
         medicationService.validateMedication(medicationDto);
         return ResponseEntity.ok().body(true);
+    }
+
+    /**
+     * <p>
+     * Used to soft delete a medication.
+     * </p>
+     *
+     * @param requestDto - request dto
+     * @return Boolean - true or false
+     */
+    @PostMapping("/classification-list")
+    public SuccessResponse<Classification> getClassifications(@RequestBody SearchRequestDTO requestDto) {
+        List<Classification> classifications = medicationService.getClassifications(requestDto.getCountryId());
+        return new SuccessResponse<>(SuccessCode.GET_MEDICATIONS, classifications, Long.valueOf(classifications.size()),
+            HttpStatus.OK);
+    }
+
+    /**
+     * <p>
+     * Used to soft delete a medication.
+     * </p>
+     *
+     * @param requestDto - request dto
+     * @return Boolean - true or false
+     */
+    @PostMapping("/dosageform-list")
+    public SuccessResponse<DosageForm> getDosageForms() {
+        List<DosageForm> dosageForms = medicationService.getDosageForms();
+        return new SuccessResponse<>(SuccessCode.GET_MEDICATIONS, dosageForms, Long.valueOf(dosageForms.size()),
+            HttpStatus.OK);
     }
 }

@@ -5,6 +5,7 @@ import jakarta.persistence.Entity;
 import jakarta.persistence.Table;
 
 import com.mdtlabs.coreplatform.adminservice.constants.FieldConstants;
+import com.mdtlabs.coreplatform.adminservice.constants.TableConstants;
 import com.mdtlabs.coreplatform.commonservice.common.model.entity.BaseEntity;
 
 import lombok.Data;
@@ -19,7 +20,7 @@ import lombok.Data;
  */
 @Data
 @Entity
-@Table(name = FieldConstants.TABLE_BRAND)
+@Table(name = TableConstants.TABLE_BRAND)
 public class Brand extends BaseEntity {
 
     @Column(name = FieldConstants.NAME)

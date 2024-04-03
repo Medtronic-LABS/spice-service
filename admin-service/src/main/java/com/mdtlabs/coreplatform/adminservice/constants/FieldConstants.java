@@ -26,14 +26,8 @@ public final class FieldConstants {
     public static final String HEALTH_FACILITY_ID = "health_facility_id";
     public static final String VILLAGE_ID = "village_id";
     public static final String CITY_ID = "city_id";
-    public static final String TABLE_LAB_TEST = "lab_test";
-    public static final String TABLE_MEDICATION = "medication";
-
-    public static final String TABLE_BRAND = "brand"; // brand table
-    public static final String TABLE_CLASSIFICATION = "classification";// classification table
-    public static final String TABLE_DOSAGE_FORM = "dosage_form";
-
-    public static final String DISPLAY_ORDER = "diplay_order";
+    
+    public static final String DISPLAY_ORDER = "display_order";
 
     public static final String CLASSIFICATION_ID = "classification_id";
     public static final String BRAND_ID = "brand_id";

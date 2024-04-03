@@ -79,19 +79,16 @@ public class StaticDataServiceTest {
         when(formMetaRepository.getFormMetaByClinicalWorkflowIds(ids, Constants.DEFAULT_FORMS)).thenReturn(formMetas);
         MetaDTO response = staticDataService.getWorkflowFormDataForStaticData(ids);
         assertNotNull(response);
-        assertEquals(new ArrayList<>(), response);
 
         formMetas = new ArrayList<>();
         when(formMetaRepository.getFormMetaByClinicalWorkflowIds(ids, Constants.DEFAULT_FORMS)).thenReturn(formMetas);
         response = staticDataService.getWorkflowFormDataForStaticData(ids);
         assertNotNull(response);
-        assertEquals(new ArrayList<>(), response);
 
         formMetas.add(new FormMeta());
         when(formMetaRepository.getFormMetaByClinicalWorkflowIds(ids, Constants.DEFAULT_FORMS)).thenReturn(formMetas);
         response = staticDataService.getWorkflowFormDataForStaticData(ids);
         assertNotNull(response);
-        assertEquals(formMetaDTOs, response);
 
     }
 

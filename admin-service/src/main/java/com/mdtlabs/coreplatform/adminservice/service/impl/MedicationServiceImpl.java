@@ -17,7 +17,11 @@ import org.springframework.stereotype.Service;
 
 import com.mdtlabs.coreplatform.adminservice.constants.FieldConstants;
 import com.mdtlabs.coreplatform.adminservice.model.dto.MedicationDTO;
+import com.mdtlabs.coreplatform.adminservice.model.entity.Classification;
+import com.mdtlabs.coreplatform.adminservice.model.entity.DosageForm;
 import com.mdtlabs.coreplatform.adminservice.model.entity.Medication;
+import com.mdtlabs.coreplatform.adminservice.repository.ClassificationRepository;
+import com.mdtlabs.coreplatform.adminservice.repository.DosageFormRepository;
 import com.mdtlabs.coreplatform.adminservice.repository.MedicationRepository;
 import com.mdtlabs.coreplatform.adminservice.service.MedicationService;
 import com.mdtlabs.coreplatform.commonservice.common.CommonUtil;
@@ -45,6 +49,12 @@ public class MedicationServiceImpl implements MedicationService {
     @Autowired
     private MedicationRepository medicationRepository;
 
+    @Autowired
+    private ClassificationRepository classificationRepository;
+
+    @Autowired
+    private DosageFormRepository dosageFormRepository;
+
     private ModelMapper mapper = new ModelMapper();
 
     /**
@@ -54,9 +64,6 @@ public class MedicationServiceImpl implements MedicationService {
         Set<MedicationDTO> medicationSet = new HashSet<>(request);
                 if (request.size() != medicationSet.size()) {
             throw new DataNotAcceptableException(12013);
-        }
-        if (medicationSet.stream().anyMatch(medication -> Objects.isNull(medication.getTenantId()))) {
-            throw new DataNotAcceptableException(1005);
         }
         List<String> medicationNames = new ArrayList<>();
         medicationSet.forEach(medication -> {
@@ -79,8 +86,8 @@ public class MedicationServiceImpl implements MedicationService {
      */
     public Medication updateMedication(MedicationDTO medication) {
         validateMedication(medication);
-        Medication existingMedication = medicationRepository.findByIdAndIsDeletedFalseAndTenantId(
-            medication.getId(),medication.getTenantId());
+        Medication existingMedication = medicationRepository.findByIdAndIsDeletedFalse(
+            medication.getId());
 
         if (Objects.isNull(existingMedication)) {
             throw new DataNotFoundException(12008);
@@ -107,7 +114,7 @@ public class MedicationServiceImpl implements MedicationService {
         }
         Medication medicationCountryDetail = medicationRepository.getMedicationByMandatoryFields(
             medication.getClassificationId(), medication.getBrandId(), medication.getDosageFormId(),
-            medication.getCountryId(), medication.getName(), medication.getTenantId());
+            medication.getCountryId(), medication.getName());
 
         if (!Objects.isNull(medicationCountryDetail)
             && !Objects.equals(medication.getId(), medicationCountryDetail.getId())) {
@@ -121,11 +128,10 @@ public class MedicationServiceImpl implements MedicationService {
      * {@inheritDoc}
      */
     public Medication getMedicationById(SearchRequestDTO requestDto) {
-        if (Objects.isNull(requestDto.getId()) || Objects.isNull(requestDto.getTenantId())) {
+        if (Objects.isNull(requestDto.getId())) {
             throw new DataNotAcceptableException(12012);
         }
-        Medication medication = medicationRepository.findByIdAndIsDeletedFalseAndTenantId(requestDto.getId(),
-            requestDto.getTenantId());
+        Medication medication = medicationRepository.findByIdAndIsDeletedFalse(requestDto.getId());
         if (Objects.isNull(medication)) {
             throw new DataNotFoundException(12008);
         }
@@ -158,10 +164,10 @@ public class MedicationServiceImpl implements MedicationService {
         if (!CommonUtil.isValidSearchData(searchTerm, Constants.REGEX_SEARCH_PATTERN)) {
             return response;
         }
-        Pageable pageable = Pagination.setPagination(requestObject.getSkip(), requestObject.getLimit(), FieldConstants.SORT_UPDATED_AT,
+        Pageable pageable = Pagination.setPagination(requestObject.getSkip(), requestObject.getLimit(), Constants.UPDATED_AT,
             false);
         Page<Medication> medications = medicationRepository.getAllMedications(searchTerm,
-            requestObject.getCountryId(), requestObject.getTenantId(), pageable);
+            requestObject.getCountryId(), pageable);
         if (!Objects.isNull(medications) && !medications.isEmpty()) {
             response = new ResponseListDTO<>(mapper.map(medications.stream().toList(), new TypeToken<List<MedicationDTO>>() {}.getType()) , medications.getTotalElements());
         }
@@ -185,5 +191,19 @@ public class MedicationServiceImpl implements MedicationService {
     public Medication getOtherMedication(long countryId) {
         return medicationRepository.getOtherMedication(countryId, Constants.OTHER,
                 Constants.OTHER, Constants.OTHER, Constants.OTHER);
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    public List<Classification> getClassifications(Long countryId) {
+        return classificationRepository.getClassifications(countryId);
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    public List<DosageForm> getDosageForms() {
+        return dosageFormRepository.findAll();
     }
 }

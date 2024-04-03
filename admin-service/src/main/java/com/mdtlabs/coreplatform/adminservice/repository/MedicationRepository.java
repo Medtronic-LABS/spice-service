@@ -25,17 +25,15 @@ public interface MedicationRepository extends JpaRepository<Medication, Long> {
 
     String MEDICATION_BY_MANDATORY_FIELDS = "select medication from Medication "
     + "as medication where (:countryId is null or medication.countryId=:countryId)"
-    + " AND (:name is null or medication.name=:medicationName) "
+    + " AND (:name is null or medication.name=:name) "
     + " AND (:classificationId is null or medication.classificationId=:classificationId)"
     + " AND (:brandId is null or medication.brandId=:brandId) AND (:dosageFormId is null or "
-    + " medication.dosageFormId=:dosageFormId) AND medication.isDeleted=false AND medication.isActive=true"
-    + " AND (:tenantId is null or medication.tenantId=:tenantId)";
+    + " medication.dosageFormId=:dosageFormId) AND medication.isDeleted=false AND medication.isActive=true";
 
 
     String MEDICATION_BY_COUNTRY = "select medication from Medication"
         + " AS medication where (:countryId is null or medication.countryId=:countryId)"
         + " AND medication.isDeleted=false AND medication.isActive=true"
-        + " AND (:tenantId is null or medication.tenantId=:tenantId)"
         + " AND (COALESCE(:searchTerm) is null or lower(medication.name) LIKE"
         + " CONCAT('%',lower(CAST(:searchTerm AS text)),'%'))";
 
@@ -50,14 +48,14 @@ public interface MedicationRepository extends JpaRepository<Medication, Long> {
     Medication getMedicationByMandatoryFields(@Param("classificationId") long classification,
                     @Param("brandId") long brand, @Param("dosageFormId") long dosageForm, 
                     @Param("countryId") long country,
-                    @Param("medicationName") String name, @Param("tenantId") Long tenantId);
+                    @Param("name") String name);
 
-    Medication findByIdAndIsDeletedFalseAndTenantId(Long id, Long tenantId);
+    Medication findByIdAndIsDeletedFalse(Long id);
 
     Medication findByNameAndIsDeletedFalse(String name);
 
     @Query(value = MEDICATION_BY_COUNTRY)
-    Page<Medication> getAllMedications(@Param("searchTerm") String searchTerm, @Param("countryId") Long countryId, @Param("tenantId") Long tenantId, Pageable pageable);
+    Page<Medication> getAllMedications(@Param("searchTerm") String searchTerm, @Param("countryId") Long countryId, Pageable pageable);
 
     @Query(value = GET_OTHER_MEDICATION)
     Medication getOtherMedication(@Param("countryId") long countryId,

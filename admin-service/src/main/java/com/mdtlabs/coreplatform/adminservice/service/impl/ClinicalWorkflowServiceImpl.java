@@ -89,10 +89,11 @@ public class ClinicalWorkflowServiceImpl implements ClinicalWorkflowService {
         
         ClinicalWorkflow existingWorkflow = workflowRepository.findByIdAndIsDeletedFalse(id);
         if (Objects.isNull(existingWorkflow)) {
-            throw new DataNotFoundException(2203);
+            throw new DataNotFoundException(1003);
         }
         existingWorkflow.setDeleted(true);
         workflowRepository.save(existingWorkflow);
+
         return true;
     }
 

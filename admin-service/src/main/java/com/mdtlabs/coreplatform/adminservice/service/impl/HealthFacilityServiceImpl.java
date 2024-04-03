@@ -22,6 +22,7 @@ import com.mdtlabs.coreplatform.adminservice.service.HealthFacilityService;
 import com.mdtlabs.coreplatform.commonservice.common.CommonUtil;
 import com.mdtlabs.coreplatform.commonservice.common.Constants;
 import com.mdtlabs.coreplatform.commonservice.common.contexts.UserContextHolder;
+import com.mdtlabs.coreplatform.commonservice.common.contexts.UserTenantsContextHolder;
 import com.mdtlabs.coreplatform.commonservice.common.exception.BadRequestException;
 import com.mdtlabs.coreplatform.commonservice.common.exception.DataNotFoundException;
 import com.mdtlabs.coreplatform.commonservice.common.model.dto.HealthFacilityRequestDTO;
@@ -32,7 +33,9 @@ import com.mdtlabs.coreplatform.commonservice.common.model.dto.UserResponseDTO;
 import com.mdtlabs.coreplatform.commonservice.common.model.dto.VillageDTO;
 import com.mdtlabs.coreplatform.commonservice.common.model.entity.ClinicalWorkflow;
 import com.mdtlabs.coreplatform.commonservice.common.model.entity.HealthFacility;
+import com.mdtlabs.coreplatform.commonservice.common.model.entity.Organization;
 import com.mdtlabs.coreplatform.commonservice.common.model.entity.Village;
+import com.mdtlabs.coreplatform.commonservice.common.repository.OrganizationRepository;
 import com.mdtlabs.coreplatform.commonservice.common.util.Pagination;
 
 
@@ -58,6 +61,9 @@ public class HealthFacilityServiceImpl implements HealthFacilityService {
 
     @Autowired
     private ClinicalWorkflowService clinicalWorkflowService;
+
+    @Autowired
+    private OrganizationRepository organizationRepository;
 
     /**
      * {@inheritDoc}
@@ -119,6 +125,15 @@ public class HealthFacilityServiceImpl implements HealthFacilityService {
         mapper.map(request, healthFacility);
         List<Village> villages = villageRepository.findByIdInAndIsDeletedAndIsActive(request.getLinkedVillageIds(), false, true);
         healthFacility.setLinkedVillages(villages);
+        Organization organization = organizationRepository.findById(request.getTenantId()).get();
+        if ((!Objects.isNull(request.getName()) && !healthFacility.getName().equals(request.getName()))) {
+            organization.setName(request.getName());
+        }
+        if (!Objects.isNull(request.getParentTenantId()) && !request.getParentTenantId().equals(organization.getParentOrganizationId())) {
+            organization.setParentOrganizationId(request.getParentTenantId());
+        }
+        organizationRepository.save(organization);
+
         return healthFacilityRepository.save(healthFacility);
     }
 
@@ -137,7 +152,7 @@ public class HealthFacilityServiceImpl implements HealthFacilityService {
             pageable = Pagination.setPagination(request.getSkip(), request.getLimit(), Constants.UPDATED_AT,
                     Constants.BOOLEAN_FALSE);
         }
-        List<Long> tenantIds = request.isUserBased() ? request.getTenantIds() : null;
+        List<Long> tenantIds = request.isUserBased() ? UserTenantsContextHolder.get() : null;
         
         Page<HealthFacility> healthFacilities = healthFacilityRepository.getHealthFacilities(searchTerm, request.getCountryId(), tenantIds, pageable);
 

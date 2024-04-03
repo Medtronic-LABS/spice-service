@@ -1,6 +1,8 @@
 package com.mdtlabs.coreplatform.adminservice.model.entity;
 
 import com.mdtlabs.coreplatform.adminservice.constants.FieldConstants;
+import com.mdtlabs.coreplatform.adminservice.constants.TableConstants;
+import com.mdtlabs.coreplatform.commonservice.common.model.entity.BaseEntity;
 import com.mdtlabs.coreplatform.commonservice.common.model.entity.TenantBaseEntity;
 
 import jakarta.persistence.Column;
@@ -19,14 +21,11 @@ import lombok.Data;
  */
 @Data
 @Entity
-@Table(name = FieldConstants.TABLE_MEDICATION)
-public class Medication extends TenantBaseEntity {
+@Table(name = TableConstants.TABLE_MEDICATION)
+public class Medication extends BaseEntity {
 
     @Column(name = FieldConstants.NAME)
     private String name;
-
-    @JoinColumn(name = FieldConstants.CLASSIFICATION_ID)
-    private Classification classification;
 
     @Column(name = FieldConstants.CLASSIFICATION_NAME)
 	private String classificationName;
