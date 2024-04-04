@@ -14,6 +14,8 @@ public class AssessmentDetailsDTO {
 
     private ICCMDTO iccm;
 
+    private OtherSymptomsDTO otherSymptoms;
+
     private TbDTO tb;
 
     private AncDTO anc;

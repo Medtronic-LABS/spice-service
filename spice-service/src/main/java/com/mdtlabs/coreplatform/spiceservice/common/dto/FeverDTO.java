@@ -20,6 +20,6 @@ public class FeverDTO {
 
     private Long noOfDaysOfFever;
 
-    private Long temperature;
+    private Double temperature;
 
 }

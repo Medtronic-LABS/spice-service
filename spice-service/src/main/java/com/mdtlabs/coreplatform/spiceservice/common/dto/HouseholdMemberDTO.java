@@ -42,7 +42,7 @@ public class HouseholdMemberDTO {
 
     private ProvenanceDTO provenance;
 
-    private boolean isChild;
+    private Boolean isChild;
 
     private String motherPatientId;
 

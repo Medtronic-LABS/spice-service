@@ -22,6 +22,6 @@ public class SummaryDTO {
 
     private String referredSiteId;
 
-    private Boolean isAbleToGoClinic;
+    private Boolean isTakenToClinic;
 
 }

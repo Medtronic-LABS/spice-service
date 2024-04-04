@@ -14,10 +14,6 @@ import lombok.Data;
 @Data
 public class ICCMDTO {
 
-    private List<String> symptoms;
-
-    private String type;
-
     private GeneralDangerSignsDTO generalDangerSigns;
 
     private NutritionalStatusDTO nutritionalStatusDetails;
