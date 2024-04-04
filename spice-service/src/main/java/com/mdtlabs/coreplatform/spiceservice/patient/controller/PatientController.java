@@ -5,6 +5,7 @@ import java.util.Map;
 import java.util.Objects;
 
 import com.mdtlabs.coreplatform.spiceservice.common.Constants;
+import com.mdtlabs.coreplatform.spiceservice.common.dto.PatientDetailsDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.PatientRequestDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.PatientDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.RequestDTO;
@@ -70,7 +71,7 @@ public class PatientController {
      * @return patientDTO Entity
      */
     @PostMapping("/patientDetails")
-    public SuccessResponse<PatientDTO> getPatientDetails(@RequestBody PatientDTO patientDTO) {
+    public SuccessResponse<PatientDetailsDTO> getPatientDetails(@RequestBody PatientDTO patientDTO) {
         return new SuccessResponse<>(SuccessCode.GOT_PATIENT, patientService.getPatientDetails(patientDTO), HttpStatus.OK);
     }
 

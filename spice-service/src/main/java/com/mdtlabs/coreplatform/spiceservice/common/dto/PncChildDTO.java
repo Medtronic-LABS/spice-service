@@ -18,6 +18,8 @@ public class PncChildDTO {
 
     private String muac;
 
+    private Boolean sleepsUnderBedNet;
+
     private Boolean takingMinimumMealsPerDay;
 
     private Boolean fedFrom4FoodGroups;

@@ -23,4 +23,21 @@ public class TestConstants {
     public static final String ABBREVIATION = "testAbbreviation";
     public static final String DESCRIPTION = "testDescription";
     public static final String OFFSET = "testOffset";
+    public static final String SYMPTOMS = "symptom";
+    public static final String PRESENTING_COMPLAINTS_ICCM = "presenting_complaints_iccm";
+    public static final String PRESENTING_COMPLAINTS_PNC_MOTHER = "presenting_complaints_pnc_mother";
+    public static final String PRESENTING_COMPLAINTS_PNC_BABY = "presenting_complaints_pnc_baby";
+    public static final String PRESENTING_COMPLAINTS_ANC = "presenting_complaints_anc";
+    public static final String SYSTEMIC_EXAMINATION_ABOVE_5Y = "systemic_examination_above5Y";
+    public static final String SYSTEMIC_EXAMINATION_UNDER_5Y = "systemic_examination_under5Y";
+    public static final String SYSTEMIC_EXAMINATION_PNC_MOTHER = "systemic_examination_pnc_mother";
+    public static final String SYSTEMIC_EXAMINATION_PNC_BABY = "systemic_examination_pnc_baby";
+    public static final String OBSTETRIC_EXAMINATION_ANC = "obstetric_examination_anc";
+    public static final String PREGNANCY_HISTORY = "pregnancy_history";
+    public static final String DIAGNOSIS = "diagnosis";
+    public static final String MEDICAL_SUPPLIES = "medical_supplies";
+    public static final String COUNSELLED_ON = "counselled_on";
+    public static final String EXAMINATION_UNDER_2M  = "examination_under_2M";
+    public static final String EXAMINATION_UNDER_5Y = "examination_under_5Y";
+
 }

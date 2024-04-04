@@ -11,6 +11,7 @@ import com.mdtlabs.coreplatform.spiceservice.apiinterface.AdminServiceApiInterfa
 import com.mdtlabs.coreplatform.spiceservice.apiinterface.FhirServiceApiInterface;
 import com.mdtlabs.coreplatform.spiceservice.common.Constants;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.PatientDTO;
+import com.mdtlabs.coreplatform.spiceservice.common.dto.PatientDetailsDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.PatientRequestDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.RequestDTO;
 import com.mdtlabs.coreplatform.spiceservice.patient.service.PatientService;
@@ -59,7 +60,7 @@ public class PatientServiceImpl implements PatientService {
      * @return PatientRequest Object
      */
     @Override
-    public PatientDTO getPatientDetails(PatientDTO patientDTO) {
+    public PatientDetailsDTO getPatientDetails(PatientDTO patientDTO) {
         return fhirServiceApiInterface.getPatientDetails(CommonUtil.getAuthToken(), CommonUtil.getClient(), patientDTO);
     }
 

@@ -7,6 +7,7 @@ import com.mdtlabs.coreplatform.spiceservice.common.dto.AssessmentDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.HouseholdDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.HouseholdMemberDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.PatientDTO;
+import com.mdtlabs.coreplatform.spiceservice.common.dto.PatientDetailsDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.PatientRequestDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.ReferralTicketDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.RequestDTO;
@@ -125,7 +126,7 @@ public interface FhirServiceApiInterface {
      * @throws FeignException
      */
     @PostMapping("/patient/patientDetails")
-    public PatientDTO getPatientDetails(@RequestHeader("Authorization") String token, @RequestHeader("client") String client, @RequestBody PatientDTO patientDTO) throws FeignException;
+    public PatientDetailsDTO getPatientDetails(@RequestHeader("Authorization") String token, @RequestHeader("client") String client, @RequestBody PatientDTO patientDTO) throws FeignException;
 
     /**
      * To Get list of patients
