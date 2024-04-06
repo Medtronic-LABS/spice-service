@@ -30,9 +30,9 @@ public interface SystemicExaminationRepository extends JpaRepository<SystemicExa
 	/**
 	 * finds SystemicExaminations age condition.
 	 * 
-	 * @param ageCondition
+	 * @param type Type of the meta
 	 * @return List<SystemicExaminations>
 	 */
-	List<SystemicExaminations> findByAgeCondition(String ageCondition);
+	List<SystemicExaminations> findByType(String type);
 
 }

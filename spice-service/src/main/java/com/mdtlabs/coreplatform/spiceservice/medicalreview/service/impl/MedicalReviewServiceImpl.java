@@ -1,0 +1,44 @@
+package com.mdtlabs.coreplatform.spiceservice.medicalreview.service.impl;
+
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.stereotype.Service;
+
+import com.mdtlabs.coreplatform.commonservice.common.CommonUtil;
+import com.mdtlabs.coreplatform.spiceservice.apiinterface.FhirServiceApiInterface;
+import com.mdtlabs.coreplatform.spiceservice.common.dto.GeneralMedicalReviewDTO;
+import com.mdtlabs.coreplatform.spiceservice.common.dto.GeneralMedicalReviewSummaryDetailsDTO;
+import com.mdtlabs.coreplatform.spiceservice.common.dto.RequestDTO;
+import com.mdtlabs.coreplatform.spiceservice.medicalreview.service.MedicalReviewService;
+
+/**
+ * <p>
+ * This class is a service class to perform operation on MedicalReviewService
+ * operations.
+ * </p>
+ *
+ * @author Nandhakumar created on Mar 28, 2024
+ */
+@Service
+public class MedicalReviewServiceImpl implements MedicalReviewService {
+
+    @Autowired
+    private FhirServiceApiInterface fhirServiceApiInterface;
+
+    /**
+     * {@inheritDoc}
+     */
+    @Override
+    public GeneralMedicalReviewDTO createGeneralMedicalReview(GeneralMedicalReviewDTO generalMedicalReviewDTO) {
+        return fhirServiceApiInterface.createIccmGeneralMedialReview(CommonUtil.getAuthToken(), CommonUtil.getClient(),
+                generalMedicalReviewDTO);
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    @Override
+    public GeneralMedicalReviewSummaryDetailsDTO getGeneralMedicalReviewDetails(RequestDTO requestDTO) {
+        return fhirServiceApiInterface.getIccmGeneralMedialReview(CommonUtil.getAuthToken(), CommonUtil.getClient(),
+                requestDTO);
+    }
+}

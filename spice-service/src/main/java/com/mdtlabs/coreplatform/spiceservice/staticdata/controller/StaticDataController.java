@@ -1,6 +1,5 @@
 package com.mdtlabs.coreplatform.spiceservice.staticdata.controller;
 
-import java.util.ArrayList;
 import java.util.List;
 
 import com.mdtlabs.coreplatform.spiceservice.common.dto.*;
@@ -8,7 +7,6 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
 import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.PostMapping;
-import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
@@ -138,7 +136,8 @@ public class StaticDataController {
      */
     @PostMapping("/meta-data")
     public SuccessResponse<StaticMetaDataResponseDTO> getMetaData(@RequestBody SearchRequestDTO request) {
-        return new SuccessResponse<>(SuccessCode.GET_USER_STATIC_DATA, staticDataService.getMetadata(request.getMetaNames()), HttpStatus.OK);
+        return new SuccessResponse<>(SuccessCode.GET_USER_STATIC_DATA,
+                staticDataService.getMetadata(request.getMetaNames(), null), HttpStatus.OK);
     }
     
     /**
@@ -148,8 +147,11 @@ public class StaticDataController {
      */
     @PostMapping("/meta-data/iccm-abovefive")
     public SuccessResponse<StaticMetaDataResponseDTO> getStaticMetaData() {
-        List<String> metaNames = List.of(Constants.SYSTEMIC_EXAMINATION_ABOVE_5Y, Constants.DIAGNOSIS, Constants.PRESENTING_COMPLAINTS_ICCM, Constants.MEDICAL_SUPPLIES);
-        return new SuccessResponse<>(SuccessCode.GET_USER_STATIC_DATA, staticDataService.getMetadata(metaNames), HttpStatus.OK);
+        List<String> metaNames = List.of(Constants.SYSTEMIC_EXAMINATION, Constants.DIAGNOSIS, Constants.PRESENTING_COMPLAINTS,
+                Constants.MEDICAL_SUPPLIES, Constants.COST, Constants.PATIENT_STATUS);
+        return new SuccessResponse<>(SuccessCode.GET_USER_STATIC_DATA, staticDataService.getMetadata(metaNames,
+                Constants.AGE_ABOVE_5Y),
+                HttpStatus.OK);
     }
 
     /**
@@ -159,8 +161,10 @@ public class StaticDataController {
      */
     @PostMapping("/meta-data/iccm-under-two-months")
     public SuccessResponse<StaticMetaDataResponseDTO> getStaticMetaDataForICCMUnderTwoMonths() {
-        List<String> metaNames = List.of(Constants.EXAMINATION_UNDER_2M, Constants.DIAGNOSIS);
-        return new SuccessResponse<>(SuccessCode.GET_USER_STATIC_DATA, staticDataService.getMetadata(metaNames), HttpStatus.OK);
+        List<String> metaNames = List.of(Constants.EXAMINATION_UNDER_2M, Constants.DIAGNOSIS, Constants.PATIENT_STATUS, Constants.COUNSELLED_ON);
+        return new SuccessResponse<>(SuccessCode.GET_USER_STATIC_DATA, staticDataService.getMetadata(metaNames,
+                Constants.AGE_UNDER_2M),
+                HttpStatus.OK);
     }
 
     /**
@@ -170,8 +174,10 @@ public class StaticDataController {
      */
     @PostMapping("/meta-data/iccm-under-five-years")
     public SuccessResponse<StaticMetaDataResponseDTO> getStaticMetaDataForICCMUnderFiveYears() {
-        List<String> metaNames = List.of(Constants.EXAMINATION_UNDER_5Y, Constants.SYSTEMIC_EXAMINATION_ABOVE_5Y);
-        return new SuccessResponse<>(SuccessCode.GET_USER_STATIC_DATA, staticDataService.getMetadata(metaNames), HttpStatus.OK);
+        List<String> metaNames = List.of(Constants.EXAMINATION_UNDER_5Y, Constants.SYSTEMIC_EXAMINATION);
+        return new SuccessResponse<>(SuccessCode.GET_USER_STATIC_DATA, staticDataService.getMetadata(metaNames,
+                Constants.AGE_UNDER_5Y),
+                HttpStatus.OK);
     }
     
     /**
@@ -181,8 +187,11 @@ public class StaticDataController {
      */
     @PostMapping("/meta-data/mother-neonate-anc")
     public SuccessResponse<StaticMetaDataResponseDTO> getStaticMetaDataForMotherNeonateANC() {
-        List<String> metaNames = List.of(Constants.PRESENTING_COMPLAINTS_ANC, Constants.OBSTETRIC_EXAMINATION_ANC, Constants.PREGNANCY_HISTORY);
-        return new SuccessResponse<>(SuccessCode.GET_USER_STATIC_DATA, staticDataService.getMetadata(metaNames), HttpStatus.OK);
+        List<String> metaNames = List.of(Constants.PRESENTING_COMPLAINTS, Constants.OBSTETRIC_EXAMINATION_ANC,
+                Constants.PREGNANCY_HISTORY, Constants.PATIENT_STATUS, Constants.BLOOD_GROUP);
+        return new SuccessResponse<>(SuccessCode.GET_USER_STATIC_DATA, staticDataService.getMetadata(metaNames,
+                Constants.ANC),
+                HttpStatus.OK);
     }
     
     /**
@@ -192,8 +201,10 @@ public class StaticDataController {
      */
     @PostMapping("/meta-data/mother-neonate-pnc-mother")
     public SuccessResponse<StaticMetaDataResponseDTO> getStaticMetaDataForMotherNeonatePNCMother() {
-        List<String> metaNames = List.of(Constants.PRESENTING_COMPLAINTS_PNC_MOTHER, Constants.SYSTEMIC_EXAMINATION_PNC_MOTHER);
-        return new SuccessResponse<>(SuccessCode.GET_USER_STATIC_DATA, staticDataService.getMetadata(metaNames), HttpStatus.OK);
+        List<String> metaNames = List.of(Constants.PRESENTING_COMPLAINTS, Constants.SYSTEMIC_EXAMINATION);
+        return new SuccessResponse<>(SuccessCode.GET_USER_STATIC_DATA, staticDataService.getMetadata(metaNames,
+                Constants.PNC_MOTHER),
+                HttpStatus.OK);
     }
     
     /**
@@ -203,8 +214,10 @@ public class StaticDataController {
      */
     @PostMapping("/meta-data/mother-neonate-pnc-baby")
     public SuccessResponse<StaticMetaDataResponseDTO> getStaticMetaDataForMotherNeonatePNCBaby() {
-        List<String> metaNames = List.of(Constants.PRESENTING_COMPLAINTS_PNC_BABY, Constants.SYSTEMIC_EXAMINATION_PNC_BABY);
-        return new SuccessResponse<>(SuccessCode.GET_USER_STATIC_DATA, staticDataService.getMetadata(metaNames), HttpStatus.OK);
+        List<String> metaNames = List.of(Constants.PRESENTING_COMPLAINTS, Constants.SYSTEMIC_EXAMINATION);
+        return new SuccessResponse<>(SuccessCode.GET_USER_STATIC_DATA, staticDataService.getMetadata(metaNames,
+                Constants.PNC_BABY),
+                HttpStatus.OK);
     }
     
 }

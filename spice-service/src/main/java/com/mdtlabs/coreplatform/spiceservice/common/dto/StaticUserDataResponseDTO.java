@@ -1,6 +1,7 @@
 package com.mdtlabs.coreplatform.spiceservice.common.dto;
 
 import java.util.List;
+import java.util.Objects;
 import java.util.Set;
 
 import com.mdtlabs.coreplatform.commonservice.common.model.dto.UserResponseDTO;
@@ -29,5 +30,12 @@ public class StaticUserDataResponseDTO {
     private Set<ClinicalWorkflow> clinicalWorkflows;
 
     private Set<String> clinicalNames;
+
+    public List<VillageDTO> getVillages() {
+        if (Objects.isNull(this.villages) || this.villages.isEmpty()) {
+            return this.defaultHealthFacility.getLinkedVillages();
+        }
+        return this.villages;
+    }
 
 }

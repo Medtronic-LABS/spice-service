@@ -30,8 +30,8 @@ public interface PresentingComplaintsRepository extends JpaRepository<Presenting
 	/**
 	 * finds PresentingCompliants by age condition.
 	 * 
-	 * @param ageCondition
+	 * @param type Type of meta
 	 * @return List<PresentingCompliants>
 	 */
-	List<PresentingComplaints> findByAgeCondition(String ageCondition);
+	List<PresentingComplaints> findByType(String type);
 }

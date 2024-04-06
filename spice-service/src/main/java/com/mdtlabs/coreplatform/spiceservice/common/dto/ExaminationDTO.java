@@ -17,7 +17,7 @@ public class ExaminationDTO {
 	
     private Long id;
     
-    private String ageCondition;
+    private String type;
     
     private String name;
     

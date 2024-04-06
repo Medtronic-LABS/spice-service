@@ -20,38 +20,32 @@ import com.mdtlabs.coreplatform.commonservice.common.model.entity.ClinicalWorkfl
 import com.mdtlabs.coreplatform.spiceservice.apiinterface.AdminServiceApiInterface;
 import com.mdtlabs.coreplatform.spiceservice.apiinterface.UserServiceApiInterface;
 import com.mdtlabs.coreplatform.spiceservice.common.Constants;
-import com.mdtlabs.coreplatform.spiceservice.common.dto.CounselledOnDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.DiseaseCategoryDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.FormMetaDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.HealthFacilityDTO;
-import com.mdtlabs.coreplatform.spiceservice.common.dto.MedicalSuppliesDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.MetaDTO;
+import com.mdtlabs.coreplatform.spiceservice.common.dto.MetaDataDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.ObstetricExaminationDTO;
-import com.mdtlabs.coreplatform.spiceservice.common.dto.PregnancyHistoryDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.PresentingComplaintsDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.StaticMetaDataResponseDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.StaticUserDataResponseDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.SystemicExaminationDTO;
-import com.mdtlabs.coreplatform.spiceservice.common.model.CounselledOn;
 import com.mdtlabs.coreplatform.spiceservice.common.model.DiseaseCategory;
 import com.mdtlabs.coreplatform.spiceservice.common.model.Examination;
 import com.mdtlabs.coreplatform.spiceservice.common.model.FormMeta;
-import com.mdtlabs.coreplatform.spiceservice.common.model.MedicalSupplies;
 import com.mdtlabs.coreplatform.spiceservice.common.model.Menu;
+import com.mdtlabs.coreplatform.spiceservice.common.model.Meta;
 import com.mdtlabs.coreplatform.spiceservice.common.model.ObstetricExamination;
-import com.mdtlabs.coreplatform.spiceservice.common.model.PregnancyHistory;
 import com.mdtlabs.coreplatform.spiceservice.common.model.PresentingComplaints;
 import com.mdtlabs.coreplatform.spiceservice.common.model.Symptom;
 import com.mdtlabs.coreplatform.spiceservice.common.model.SystemicExaminations;
 import com.mdtlabs.coreplatform.spiceservice.metadata.repository.FormMetaRepository;
 import com.mdtlabs.coreplatform.spiceservice.metadata.repository.SymptomRepository;
-import com.mdtlabs.coreplatform.spiceservice.staticdata.repository.CounselledOnRepository;
 import com.mdtlabs.coreplatform.spiceservice.staticdata.repository.DiseaseCategoryRepository;
 import com.mdtlabs.coreplatform.spiceservice.staticdata.repository.ExaminationRepository;
-import com.mdtlabs.coreplatform.spiceservice.staticdata.repository.MedicalSuppliesRepository;
 import com.mdtlabs.coreplatform.spiceservice.staticdata.repository.MenuRepository;
+import com.mdtlabs.coreplatform.spiceservice.staticdata.repository.MetaRepository;
 import com.mdtlabs.coreplatform.spiceservice.staticdata.repository.ObstetricExaminationRepository;
-import com.mdtlabs.coreplatform.spiceservice.staticdata.repository.PregnancyHistoryRepository;
 import com.mdtlabs.coreplatform.spiceservice.staticdata.repository.PresentingComplaintsRepository;
 import com.mdtlabs.coreplatform.spiceservice.staticdata.repository.SystemicExaminationRepository;
 import com.mdtlabs.coreplatform.spiceservice.staticdata.service.StaticDataService;
@@ -82,6 +76,9 @@ public class StaticDataServiceImpl implements StaticDataService {
     private MenuRepository menuRepository;
 
     @Autowired
+    private MetaRepository metaRepository;
+
+    @Autowired
     private SymptomRepository symptomRepository;
     
     @Autowired
@@ -92,21 +89,12 @@ public class StaticDataServiceImpl implements StaticDataService {
     
     @Autowired
     private DiseaseCategoryRepository diseaseCategoryRepository;
-    
-    @Autowired
-    private MedicalSuppliesRepository medicalSuppliesRepository;
-    
-    @Autowired
-    private CounselledOnRepository counselledOnRepository;
-    
+
     @Autowired
     private ExaminationRepository examinationRepository;
     
     @Autowired
     private ObstetricExaminationRepository obstetricExaminationRepository;
-
-    @Autowired
-    private PregnancyHistoryRepository pregnancyHistoryRepository;
 
     /**
      * {@inheritDoc}
@@ -184,7 +172,7 @@ public class StaticDataServiceImpl implements StaticDataService {
     /**
      * {@inheritDoc}
      */
-    public StaticMetaDataResponseDTO getMetadata(List<String> metaNames) {
+    public StaticMetaDataResponseDTO getMetadata(List<String> metaNames, String type) {
         StaticMetaDataResponseDTO staticData = new StaticMetaDataResponseDTO();
         for (String meta : metaNames) {
             switch (meta) {
@@ -192,101 +180,118 @@ public class StaticDataServiceImpl implements StaticDataService {
                     List<Symptom> symptoms = symptomRepository.findAll();
                     staticData.setSymptoms(symptoms);
                     break;
-                case Constants.PRESENTING_COMPLAINTS_ICCM:
-                    List<PresentingComplaints> presentingComplaints = presentingComplaintsRepository
-                    .findByAgeCondition(Constants.AGE_ABOVE_5Y);
-                    staticData.setPresentingComplaints(
-                    modelMapper.map(presentingComplaints, new TypeToken<List<PresentingComplaintsDTO>>() {
-                    }.getType()));
+                case Constants.PRESENTING_COMPLAINTS:
+                    setPresentingComplaints(staticData, type);
                     break;
-                case Constants.SYSTEMIC_EXAMINATION_ABOVE_5Y:
-                    List<SystemicExaminations> systemicExaminationAboveFive = systemicExaminationRepository
-                    .findByAgeCondition(Constants.AGE_ABOVE_5Y);
-                    staticData.setSystemicExaminations(modelMapper.map(systemicExaminationAboveFive, new TypeToken<List<SystemicExaminationDTO>>() {
-                    }.getType()));
-                    break;
-                case Constants.SYSTEMIC_EXAMINATION_UNDER_5Y:
-                    List<SystemicExaminations> systemicExaminationUnderFive = systemicExaminationRepository
-                    .findByAgeCondition(Constants.AGE_UNDER_2Y);
-                    staticData.setSystemicExaminations(modelMapper.map(systemicExaminationUnderFive, new TypeToken<List<SystemicExaminationDTO>>() {
-                    }.getType()));
+                case Constants.SYSTEMIC_EXAMINATION:
+                    setSystemicExaminations(staticData, type);
                     break;
                 case Constants.DIAGNOSIS:
                     List<DiseaseCategory> diseaseCategory = diseaseCategoryRepository.findAllByIsActiveTrueAndIsDeletedFalse();
-                    staticData.setDiseaseCategories(modelMapper.map(diseaseCategory, new TypeToken<List<DiseaseCategoryDTO>>() {
-                    }.getType())); 
+                    staticData.setDiseaseCategories(
+                            modelMapper.map(diseaseCategory, new TypeToken<List<DiseaseCategoryDTO>>() {
+                            }.getType()));
                     break;
                 case Constants.MEDICAL_SUPPLIES:
-                    List<MedicalSupplies> medicalSupplies = medicalSuppliesRepository.findAllByIsActiveTrueAndIsDeletedFalse();
-                    staticData.setMedicalSupplies(modelMapper.map(medicalSupplies, new TypeToken<List<MedicalSuppliesDTO>>() {
-                    }.getType()));
+                    staticData.setMedicalSupplies(modelMapper.map(getOtherMetaDetails(Constants.MEDICAL_SUPPLIES),
+                            new TypeToken<List<MetaDataDTO>>() {
+                            }.getType()));
                     break;
                 case Constants.COUNSELLED_ON:
-                    List<CounselledOn> counselledOn = counselledOnRepository.findAllByIsActiveTrueAndIsDeletedFalse();
-                    staticData.setCounselledOn(modelMapper.map(counselledOn, new TypeToken<List<CounselledOnDTO>>() {
-                    }.getType()));
+                    staticData.setCounselledOn(modelMapper.map(getOtherMetaDetails(Constants.COUNSELLED_ON),
+                            new TypeToken<List<MetaDataDTO>>() {
+                            }.getType()));
                     break;
                 case Constants.EXAMINATION_UNDER_2M:
-                    List<Examination> examinationsUnder2M = examinationRepository.findByAgeCondition(Constants.AGE_UNDER_2M);
+                    setExamination(staticData, Constants.AGE_UNDER_2M);
+                    List<Examination> examinationsUnder2M = examinationRepository.findByType(Constants.AGE_UNDER_2M);
                     staticData.setExaminations(examinationsUnder2M);
                     break;
                 case Constants.EXAMINATION_UNDER_5Y:
-                    List<Examination> examinationsUnder5Y = examinationRepository.findByAgeCondition(Constants.AGE_UNDER_2Y);
+                    List<Examination> examinationsUnder5Y = examinationRepository.findByType(Constants.AGE_UNDER_5Y);
                     staticData.setExaminations(examinationsUnder5Y);
-                    List<Symptom> examinationSymptoms =  symptomRepository.findByCategory("medicalreview");
+                    List<Symptom> examinationSymptoms = symptomRepository.findByCategory("medicalreview");
                     staticData.setSymptoms(examinationSymptoms);
                     break;
-                case Constants.SYSTEMIC_EXAMINATION_PNC_MOTHER:
-                    List<SystemicExaminations> systemicExaminationPNCMother = systemicExaminationRepository
-                    .findByAgeCondition(Constants.PNC_MOTHER);
-                    staticData.setSystemicExaminations(modelMapper.map(systemicExaminationPNCMother, new TypeToken<List<SystemicExaminationDTO>>() {
-                    }.getType()));
-                    break;
-                case Constants.SYSTEMIC_EXAMINATION_PNC_BABY:
-                    List<SystemicExaminations> systemicExaminationPNCBaby = systemicExaminationRepository
-                    .findByAgeCondition(Constants.PNC_BABY);
-                    staticData.setSystemicExaminations(modelMapper.map(systemicExaminationPNCBaby, new TypeToken<List<SystemicExaminationDTO>>() {
-                    }.getType()));
-                    break;
-                case Constants.PRESENTING_COMPLAINTS_PNC_MOTHER:
-                    List<PresentingComplaints> presentingCompliantsMother = presentingComplaintsRepository
-                    .findByAgeCondition(Constants.PNC_MOTHER);
-                    staticData.setPresentingComplaints(
-                    modelMapper.map(presentingCompliantsMother, new TypeToken<List<PresentingComplaintsDTO>>() {
-                    }.getType()));
-                    break;
-                case Constants.PRESENTING_COMPLAINTS_PNC_BABY:
-                    List<PresentingComplaints> presentingCompliantsBaby = presentingComplaintsRepository
-                    .findByAgeCondition(Constants.PNC_BABY);
-                    staticData.setPresentingComplaints(
-                    modelMapper.map(presentingCompliantsBaby, new TypeToken<List<PresentingComplaintsDTO>>() {
-                    }.getType()));
-                    break;
-                case Constants.PRESENTING_COMPLAINTS_ANC:
-                    List<PresentingComplaints> presentingCompliantsAnc = presentingComplaintsRepository
-                    .findByAgeCondition(Constants.ANC);
-                    staticData.setPresentingComplaints(
-                    modelMapper.map(presentingCompliantsAnc, new TypeToken<List<PresentingComplaintsDTO>>() {
-                    }.getType()));
-                    break;
                 case Constants.OBSTETRIC_EXAMINATION_ANC:
-                    List<ObstetricExamination> obstetricExaminations = obstetricExaminationRepository
-                    .findAllByIsActiveTrueAndIsDeletedFalse();
-                     staticData.setObstetricExaminations(
-                    modelMapper.map(obstetricExaminations, new TypeToken<List<ObstetricExaminationDTO>>() {
-                    }.getType()));
+                    List<ObstetricExamination> obstetricExaminations = obstetricExaminationRepository.findAllByIsActiveTrueAndIsDeletedFalse();
+                    staticData.setObstetricExaminations(
+                            modelMapper.map(obstetricExaminations, new TypeToken<List<ObstetricExaminationDTO>>() {
+                            }.getType()));
                     break;
                 case Constants.PREGNANCY_HISTORY:
-                	List<PregnancyHistory> pregnancyHistories = pregnancyHistoryRepository
-                    .findAllByIsActiveTrueAndIsDeletedFalse();
-                    staticData.setPregnancyHistories(
-                    modelMapper.map(pregnancyHistories, new TypeToken<List<PregnancyHistoryDTO>>() {
-                    }.getType()));
+                    staticData.setPregnancyHistories(modelMapper.map(getOtherMetaDetails(Constants.PREGNANCY_HISTORY),
+                            new TypeToken<List<MetaDataDTO>>() {
+                            }.getType()));
+                    break;
+                case Constants.COST:
+                    staticData.setCost(
+                            modelMapper.map(getOtherMetaDetails(Constants.COST), new TypeToken<List<MetaDataDTO>>() {
+                            }.getType()));
+                    break;
+                case Constants.BLOOD_GROUP:
+                    staticData.setBloodGroup(modelMapper.map(getOtherMetaDetails(Constants.BLOOD_GROUP),
+                            new TypeToken<List<MetaDataDTO>>() {
+                            }.getType()));
+                    break;
+                case Constants.PATIENT_STATUS:
+                    staticData.setPatientStatus(modelMapper.map(getOtherMetaDetails(Constants.PATIENT_STATUS),
+                            new TypeToken<List<MetaDataDTO>>() {
+                            }.getType()));
+                    break;
                 default:
                     break;
             }
         }
         return staticData;
     }
+
+    /**
+     * Set Presenting Complaints in StaticResponse
+     * @param staticData StaticData Object
+     * @param type Type
+     */
+    private void setPresentingComplaints(StaticMetaDataResponseDTO staticData, String type) {
+        List<PresentingComplaints> presentingCompliantsAnc = presentingComplaintsRepository
+                .findByType(type);
+        staticData.setPresentingComplaints(
+                modelMapper.map(presentingCompliantsAnc, new TypeToken<List<PresentingComplaintsDTO>>() {
+                }.getType()));
+    }
+
+    /**
+     * Set Presenting Complaints in StaticResponse
+     * @param staticData StaticData Object
+     * @param type Type
+     */
+    private void setExamination(StaticMetaDataResponseDTO staticData, String type) {
+        List<PresentingComplaints> presentingCompliantsAnc = presentingComplaintsRepository
+                .findByType(type);
+        staticData.setPresentingComplaints(
+                modelMapper.map(presentingCompliantsAnc, new TypeToken<List<PresentingComplaintsDTO>>() {
+                }.getType()));
+    }
+
+    /**
+     * Set SystemicExaminations in StaticResponse
+     * @param staticData StaticData Object
+     * @param type Type
+     */
+    private void setSystemicExaminations(StaticMetaDataResponseDTO staticData, String type) {
+        List<SystemicExaminations> systemicExaminationPNCBaby = systemicExaminationRepository
+                .findByType(type);
+        staticData.setSystemicExaminations(modelMapper.map(systemicExaminationPNCBaby, new TypeToken<List<SystemicExaminationDTO>>() {
+        }.getType()));
+    }
+
+    /**
+     * Get Meta Details Based on Category
+     * @param category Category
+     * @return List of Meta
+     */
+    private List<Meta> getOtherMetaDetails(String category) {
+        return metaRepository.findByCategory(category);
+    }
+
 
 }

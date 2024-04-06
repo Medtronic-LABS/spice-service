@@ -1,22 +1,26 @@
 package com.mdtlabs.coreplatform.spiceservice.common.dto;
 
+
 import lombok.Data;
 
 /**
  * <p>
- * This is a DTO class for Pregnancy History Details.
+ * This is a DTO class for MetaData DTO.
  * </p>
  *
- * @author Nanthinee sugumar Created on Mar 20, 2024.
+ * @author Nandhakumar Created on Apr 05, 2024.
  */
 @Data
-public class PregnancyHistoryDTO {
+public class MetaDataDTO {
 
     private Long id;
 
     private String name;
 
+    private String type;
+
+    private String category;
+
     private Integer displayOrder;
 
-    private String type;
 }

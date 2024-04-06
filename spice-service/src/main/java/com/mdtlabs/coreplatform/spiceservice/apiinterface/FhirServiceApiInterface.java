@@ -4,6 +4,8 @@ import java.util.List;
 import java.util.Map;
 
 import com.mdtlabs.coreplatform.spiceservice.common.dto.AssessmentDTO;
+import com.mdtlabs.coreplatform.spiceservice.common.dto.GeneralMedicalReviewDTO;
+import com.mdtlabs.coreplatform.spiceservice.common.dto.GeneralMedicalReviewSummaryDetailsDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.HouseholdDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.HouseholdMemberDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.PatientDTO;
@@ -170,5 +172,26 @@ public interface FhirServiceApiInterface {
     @PostMapping("/household/list")
     public List<HouseholdDTO> getHouseholdList(@RequestHeader("Authorization") String token, @RequestHeader("client") String client, @RequestBody RequestDTO requestDTO) throws FeignException;
 
+    /**
+     * Create Medical Review ICCM general
+     * @param token auth Token
+     * @param client auth Client
+     * @param requestDTO Medical Review Details
+     * @return GeneralMedicalReviewDTO
+     * @throws FeignException
+     */
+    @PostMapping("/medical-review/iccm-general/create")
+    public GeneralMedicalReviewDTO createIccmGeneralMedialReview(@RequestHeader("Authorization") String token, @RequestHeader("client") String client, @RequestBody GeneralMedicalReviewDTO requestDTO) throws FeignException;
+
+    /**
+     * Get Medical Review ICCM general
+     * @param token auth Token
+     * @param client auth Client
+     * @param requestDTO Medical Review Id
+     * @return GeneralMedicalReviewSummaryDetailsDTO
+     * @throws FeignException
+     */
+    @PostMapping("/medical-review/iccm-general/details")
+    public GeneralMedicalReviewSummaryDetailsDTO getIccmGeneralMedialReview(@RequestHeader("Authorization") String token, @RequestHeader("client") String client, @RequestBody RequestDTO requestDTO) throws FeignException;
 
 }

@@ -25,8 +25,8 @@ public class PresentingComplaints extends BaseEntity{
 	@Column(name = FieldConstants.NAME)
 	private String name;
 	
-	@Column(name = FieldConstants.AGE_CONDITION)
-	private String ageCondition;
+	@Column(name = FieldConstants.TYPE)
+	private String type;
 
 	@Column(name = FieldConstants.DISPLAY_ORDER)
 	private Integer displayOrder;

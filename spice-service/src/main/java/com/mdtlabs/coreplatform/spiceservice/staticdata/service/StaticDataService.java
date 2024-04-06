@@ -50,9 +50,10 @@ public interface StaticDataService {
     /**
      * Gets a meta data based in names.
      * 
-     * @param metaNames
+     * @param metaNames meta names
+     * @param type type of the review
      * @return StaticMetaDataResponseDTO
      */
-    StaticMetaDataResponseDTO getMetadata(List<String> metaNames);
+    StaticMetaDataResponseDTO getMetadata(List<String> metaNames, String type);
 
 }

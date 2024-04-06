@@ -16,7 +16,7 @@ public class SystemicExaminationDTO {
     
     private String name;
     
-    private String ageCondition;
+    private String type;
     
     private Integer displayOrder;
 

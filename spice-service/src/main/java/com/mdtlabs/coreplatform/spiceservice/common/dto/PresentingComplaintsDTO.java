@@ -18,7 +18,7 @@ public class PresentingComplaintsDTO {
     
     private Integer displayOrder;
 
-    private String ageCondition;
+    private String type;
 
 	private String value;
 }

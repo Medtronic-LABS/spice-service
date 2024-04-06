@@ -29,39 +29,30 @@ import com.mdtlabs.coreplatform.spiceservice.apiinterface.UserServiceApiInterfac
 import com.mdtlabs.coreplatform.spiceservice.common.Constants;
 import com.mdtlabs.coreplatform.spiceservice.common.TestConstants;
 import com.mdtlabs.coreplatform.spiceservice.common.TestDataProvider;
-import com.mdtlabs.coreplatform.spiceservice.common.dto.CounselledOnDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.DiseaseCategoryDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.ExaminationDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.FormMetaDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.HealthFacilityDTO;
-import com.mdtlabs.coreplatform.spiceservice.common.dto.MedicalSuppliesDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.MetaDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.ObstetricExaminationDTO;
-import com.mdtlabs.coreplatform.spiceservice.common.dto.PregnancyHistoryDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.PresentingComplaintsDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.StaticMetaDataResponseDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.StaticUserDataResponseDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.SystemicExaminationDTO;
-import com.mdtlabs.coreplatform.spiceservice.common.model.CounselledOn;
 import com.mdtlabs.coreplatform.spiceservice.common.model.DiseaseCategory;
 import com.mdtlabs.coreplatform.spiceservice.common.model.Examination;
 import com.mdtlabs.coreplatform.spiceservice.common.model.FormMeta;
-import com.mdtlabs.coreplatform.spiceservice.common.model.MedicalSupplies;
 import com.mdtlabs.coreplatform.spiceservice.common.model.Menu;
 import com.mdtlabs.coreplatform.spiceservice.common.model.ObstetricExamination;
-import com.mdtlabs.coreplatform.spiceservice.common.model.PregnancyHistory;
 import com.mdtlabs.coreplatform.spiceservice.common.model.PresentingComplaints;
 import com.mdtlabs.coreplatform.spiceservice.common.model.Symptom;
 import com.mdtlabs.coreplatform.spiceservice.common.model.SystemicExaminations;
 import com.mdtlabs.coreplatform.spiceservice.metadata.repository.FormMetaRepository;
 import com.mdtlabs.coreplatform.spiceservice.metadata.repository.SymptomRepository;
-import com.mdtlabs.coreplatform.spiceservice.staticdata.repository.CounselledOnRepository;
 import com.mdtlabs.coreplatform.spiceservice.staticdata.repository.DiseaseCategoryRepository;
 import com.mdtlabs.coreplatform.spiceservice.staticdata.repository.ExaminationRepository;
-import com.mdtlabs.coreplatform.spiceservice.staticdata.repository.MedicalSuppliesRepository;
 import com.mdtlabs.coreplatform.spiceservice.staticdata.repository.MenuRepository;
 import com.mdtlabs.coreplatform.spiceservice.staticdata.repository.ObstetricExaminationRepository;
-import com.mdtlabs.coreplatform.spiceservice.staticdata.repository.PregnancyHistoryRepository;
 import com.mdtlabs.coreplatform.spiceservice.staticdata.repository.PresentingComplaintsRepository;
 import com.mdtlabs.coreplatform.spiceservice.staticdata.repository.SystemicExaminationRepository;
 import com.mdtlabs.coreplatform.spiceservice.staticdata.service.impl.StaticDataServiceImpl;
@@ -101,19 +92,10 @@ public class StaticDataServiceTest {
     private DiseaseCategoryRepository diseaseCategoryRepository;
 
     @Mock
-    private MedicalSuppliesRepository medicalSuppliesRepository;
-
-    @Mock
-    private CounselledOnRepository counselledOnRepository;
-
-    @Mock
     private ExaminationRepository examinationRepository;
 
     @Mock
     private ObstetricExaminationRepository obstetricExaminationRepository;
-
-    @Mock
-    private PregnancyHistoryRepository pregnancyHistoryRepository;
 
     @Test
     void getUserStaticData() {
@@ -187,20 +169,14 @@ public class StaticDataServiceTest {
         List<PresentingComplaints> presentingComplaints = List.of(new PresentingComplaints());
         List<SystemicExaminations> systemicExaminations = List.of(new SystemicExaminations());
         List<DiseaseCategory> diseaseCategories = List.of(new DiseaseCategory());
-        List<CounselledOn> counselledOns = List.of(new CounselledOn());
         List<ObstetricExamination> obstetricExaminations = List.of(new ObstetricExamination());
         List<Examination> examinations = List.of(new Examination());
-        List<MedicalSupplies> medicalSupplies = List.of(new MedicalSupplies());
-        List<PregnancyHistory> pregnancyHistories = List.of(new PregnancyHistory());
         when(symptomRepository.findAll()).thenReturn(symptoms);
-        when(presentingComplaintsRepository.findByAgeCondition(any())).thenReturn(presentingComplaints);
-        when(systemicExaminationRepository.findByAgeCondition(any())).thenReturn(systemicExaminations);
+        when(presentingComplaintsRepository.findByType(any())).thenReturn(presentingComplaints);
+        when(systemicExaminationRepository.findByType(any())).thenReturn(systemicExaminations);
         when(diseaseCategoryRepository.findAllByIsActiveTrueAndIsDeletedFalse()).thenReturn(diseaseCategories);
-        when(medicalSuppliesRepository.findAllByIsActiveTrueAndIsDeletedFalse()).thenReturn(medicalSupplies);
-        when(counselledOnRepository.findAllByIsActiveTrueAndIsDeletedFalse()).thenReturn(counselledOns);
         when(obstetricExaminationRepository.findAllByIsActiveTrueAndIsDeletedFalse()).thenReturn(obstetricExaminations);
-        when(pregnancyHistoryRepository.findAllByIsActiveTrueAndIsDeletedFalse()).thenReturn(pregnancyHistories);
-        when(examinationRepository.findByAgeCondition(any())).thenReturn(examinations);
+        when(examinationRepository.findByType(any())).thenReturn(examinations);
         when(symptomRepository.findByCategory(any())).thenReturn(symptoms);
         when(modelMapper.map(presentingComplaints, new TypeToken<List<PresentingComplaintsDTO>>() {}.getType()))
                 .thenReturn(List.of(new PresentingComplaintsDTO()));
@@ -208,16 +184,10 @@ public class StaticDataServiceTest {
                 .thenReturn(List.of(new DiseaseCategoryDTO()));
         when(modelMapper.map(systemicExaminations, new TypeToken<List<PresentingComplaintsDTO>>() {}.getType()))
                 .thenReturn(List.of(new SystemicExaminationDTO()));
-        when(modelMapper.map(medicalSupplies, new TypeToken<List<PresentingComplaintsDTO>>() {}.getType()))
-                .thenReturn(List.of(new MedicalSuppliesDTO()));
-        when(modelMapper.map(counselledOns, new TypeToken<List<PresentingComplaintsDTO>>() {}.getType()))
-                .thenReturn(List.of(new CounselledOnDTO()));
         when(modelMapper.map(examinations, new TypeToken<List<PresentingComplaintsDTO>>() {}.getType()))
                 .thenReturn(List.of(new ExaminationDTO()));
         when(modelMapper.map(obstetricExaminations, new TypeToken<List<PresentingComplaintsDTO>>() {}.getType()))
                 .thenReturn(List.of(new ObstetricExaminationDTO()));
-        when(modelMapper.map(pregnancyHistories, new TypeToken<List<PresentingComplaintsDTO>>() {}.getType()))
-                .thenReturn(List.of(new PregnancyHistoryDTO()));
         StaticMetaDataResponseDTO staticMetaDataResponseDTO = staticDataService.getMetadata(List.of(TestConstants.SYMPTOMS,
                 TestConstants.PRESENTING_COMPLAINTS_ICCM,
                 TestConstants.SYSTEMIC_EXAMINATION_ABOVE_5Y,
@@ -233,7 +203,7 @@ public class StaticDataServiceTest {
                 TestConstants.PRESENTING_COMPLAINTS_PNC_BABY,
                 TestConstants.PRESENTING_COMPLAINTS_PNC_MOTHER,
                 TestConstants.OBSTETRIC_EXAMINATION_ANC,
-                TestConstants.PREGNANCY_HISTORY));
+                TestConstants.PREGNANCY_HISTORY), Constants.ANC);
         Assertions.assertNotNull(staticMetaDataResponseDTO);
     }
 
