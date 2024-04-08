@@ -16,6 +16,6 @@ public class OtherSymptomsDTO {
 
     private FeverDTO fever;
 
-    private List<String> symptoms;
+    private SignsAndSymptomsDTO signsAndSymptoms;
 
 }
