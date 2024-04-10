@@ -23,4 +23,6 @@ public class MetaDataDTO {
 
     private Integer displayOrder;
 
+    private String value;
+
 }

@@ -161,7 +161,8 @@ public class StaticDataController {
      */
     @PostMapping("/meta-data/iccm-under-two-months")
     public SuccessResponse<StaticMetaDataResponseDTO> getStaticMetaDataForICCMUnderTwoMonths() {
-        List<String> metaNames = List.of(Constants.EXAMINATION_UNDER_2M, Constants.DIAGNOSIS, Constants.PATIENT_STATUS, Constants.COUNSELLED_ON);
+        List<String> metaNames = List.of(Constants.EXAMINATION, Constants.DIAGNOSIS, Constants.PATIENT_STATUS,
+                Constants.COUNSELLED_ON);
         return new SuccessResponse<>(SuccessCode.GET_USER_STATIC_DATA, staticDataService.getMetadata(metaNames,
                 Constants.AGE_UNDER_2M),
                 HttpStatus.OK);
@@ -174,7 +175,7 @@ public class StaticDataController {
      */
     @PostMapping("/meta-data/iccm-under-five-years")
     public SuccessResponse<StaticMetaDataResponseDTO> getStaticMetaDataForICCMUnderFiveYears() {
-        List<String> metaNames = List.of(Constants.EXAMINATION_UNDER_5Y, Constants.SYSTEMIC_EXAMINATION);
+        List<String> metaNames = List.of(Constants.EXAMINATION, Constants.SYSTEMIC_EXAMINATION, Constants.SYMPTOMS_BY_CATEGORY);
         return new SuccessResponse<>(SuccessCode.GET_USER_STATIC_DATA, staticDataService.getMetadata(metaNames,
                 Constants.AGE_UNDER_5Y),
                 HttpStatus.OK);
@@ -187,7 +188,7 @@ public class StaticDataController {
      */
     @PostMapping("/meta-data/mother-neonate-anc")
     public SuccessResponse<StaticMetaDataResponseDTO> getStaticMetaDataForMotherNeonateANC() {
-        List<String> metaNames = List.of(Constants.PRESENTING_COMPLAINTS, Constants.OBSTETRIC_EXAMINATION_ANC,
+        List<String> metaNames = List.of(Constants.PRESENTING_COMPLAINTS, Constants.OBSTETRIC_EXAMINATION,
                 Constants.PREGNANCY_HISTORY, Constants.PATIENT_STATUS, Constants.BLOOD_GROUP);
         return new SuccessResponse<>(SuccessCode.GET_USER_STATIC_DATA, staticDataService.getMetadata(metaNames,
                 Constants.ANC),
@@ -217,6 +218,22 @@ public class StaticDataController {
         List<String> metaNames = List.of(Constants.PRESENTING_COMPLAINTS, Constants.SYSTEMIC_EXAMINATION);
         return new SuccessResponse<>(SuccessCode.GET_USER_STATIC_DATA, staticDataService.getMetadata(metaNames,
                 Constants.PNC_BABY),
+                HttpStatus.OK);
+    }
+
+    /**
+     * It provides end point to get the static metadata for mother delivery.
+     *
+     * @return SuccessResponse<List<StaticMetaDataResponseDTO>> Response of the end point.
+     */
+    @PostMapping("/meta-data/mother-delivery")
+    public SuccessResponse<StaticMetaDataResponseDTO> getStaticMetaDataForMotherDelivery() {
+        List<String> metaNames = List.of(Constants.DELIVERY_AT, Constants.DELIVERY_BY, Constants.DELIVERY_TYPE,
+                Constants.DELIVERY_STATUS, Constants.NEONATE_OUTCOME, Constants.RISK_FACTORS,
+                Constants.CONDITION_OF_MOTHER, Constants.NEONATE_OUTCOME, Constants.MOTHER_DELIVERY_STATUS,
+                Constants.SYMPTOMS_BY_CATEGORY, Constants.SYMPTOMS_BY_CATEGORY);
+        return new SuccessResponse<>(SuccessCode.GET_USER_STATIC_DATA, staticDataService.getMetadata(metaNames,
+                Constants.LABOUR_DELIVERY),
                 HttpStatus.OK);
     }
     

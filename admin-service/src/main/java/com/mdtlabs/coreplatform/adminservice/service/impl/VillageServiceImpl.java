@@ -173,7 +173,7 @@ public class VillageServiceImpl implements VillageService {
                         if (chiefdoms.containsKey(chiefdomName)) {
                             chiefdomId = chiefdoms.get(chiefdomName);
                         } else {
-                            organization = createTenant("chiefdom", districts.get(AdminConstants.KEY_PARENT_TENANT_ID) , chiefdomName);
+                            organization = createTenant("chiefdom", chiefdoms.get(AdminConstants.KEY_PARENT_TENANT_ID) , chiefdomName);
                             chiefdomId = chiefdomRepository.save(new Chiefdom(chiefdomName, rowMap.get(AdminConstants.CHIEFDOM_CODE), countryId, districtId, organization.getId())).getId();
                             updateOrganization(organization, chiefdomId);
                             updateMap(chiefdoms, chiefdomName, chiefdomId);

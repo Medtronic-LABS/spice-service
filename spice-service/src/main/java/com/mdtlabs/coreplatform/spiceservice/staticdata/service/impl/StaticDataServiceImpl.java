@@ -1,14 +1,18 @@
 package com.mdtlabs.coreplatform.spiceservice.staticdata.service.impl;
 
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.HashSet;
 import java.util.List;
+import java.util.Map;
 import java.util.Objects;
 import java.util.Set;
+import java.util.stream.Collectors;
 
 import org.modelmapper.ModelMapper;
 import org.modelmapper.TypeToken;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.data.redis.core.RedisTemplate;
 import org.springframework.stereotype.Service;
 
 import com.mdtlabs.coreplatform.commonservice.common.CommonUtil;
@@ -24,7 +28,7 @@ import com.mdtlabs.coreplatform.spiceservice.common.dto.DiseaseCategoryDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.FormMetaDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.HealthFacilityDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.MetaDTO;
-import com.mdtlabs.coreplatform.spiceservice.common.dto.MetaDataDTO;
+import com.mdtlabs.coreplatform.commonservice.common.model.dto.MetaDataDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.ObstetricExaminationDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.PresentingComplaintsDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.StaticMetaDataResponseDTO;
@@ -92,6 +96,9 @@ public class StaticDataServiceImpl implements StaticDataService {
 
     @Autowired
     private ExaminationRepository examinationRepository;
+
+    @Autowired
+    private RedisTemplate<String, Map<String, List<MetaDataDTO>>> redisTemplate;
     
     @Autowired
     private ObstetricExaminationRepository obstetricExaminationRepository;
@@ -174,72 +181,44 @@ public class StaticDataServiceImpl implements StaticDataService {
      */
     public StaticMetaDataResponseDTO getMetadata(List<String> metaNames, String type) {
         StaticMetaDataResponseDTO staticData = new StaticMetaDataResponseDTO();
+        Map<String, List<MetaDataDTO>> metaDatas = getMetaData();
         for (String meta : metaNames) {
             switch (meta) {
                 case Constants.SYMPTOMS:
-                    List<Symptom> symptoms = symptomRepository.findAll();
-                    staticData.setSymptoms(symptoms);
+                    staticData.setSymptomsAll(
+                            modelMapper.map(metaDatas.get(Constants.SYMPTOMS), new TypeToken<List<Symptom>>() {
+                            }.getType()));
+                    break;
+                case Constants.SYMPTOMS_BY_CATEGORY:
+                    List<MetaDataDTO> symptomsByCategory = metaDatas.get(Constants.SYMPTOMS).stream()
+                            .filter(metaData -> type.equals(metaData.getCategory())).collect(Collectors.toList());
+                    staticData.setSymptomsAll(modelMapper.map(symptomsByCategory, new TypeToken<List<Symptom>>() {
+                    }.getType()));
                     break;
                 case Constants.PRESENTING_COMPLAINTS:
-                    setPresentingComplaints(staticData, type);
+                    setPresentingComplaints(staticData, type, metaDatas);
                     break;
                 case Constants.SYSTEMIC_EXAMINATION:
-                    setSystemicExaminations(staticData, type);
+                    setSystemicExaminations(staticData, type, metaDatas);
                     break;
                 case Constants.DIAGNOSIS:
-                    List<DiseaseCategory> diseaseCategory = diseaseCategoryRepository.findAllByIsActiveTrueAndIsDeletedFalse();
-                    staticData.setDiseaseCategories(
-                            modelMapper.map(diseaseCategory, new TypeToken<List<DiseaseCategoryDTO>>() {
+                    staticData.setDiseaseCategories(modelMapper.map(metaDatas.get(Constants.DIAGNOSIS),
+                            new TypeToken<List<DiseaseCategoryDTO>>() {
                             }.getType()));
                     break;
-                case Constants.MEDICAL_SUPPLIES:
-                    staticData.setMedicalSupplies(modelMapper.map(getOtherMetaDetails(Constants.MEDICAL_SUPPLIES),
-                            new TypeToken<List<MetaDataDTO>>() {
-                            }.getType()));
+                case Constants.EXAMINATION:
+                    List<MetaDataDTO> examinationMeta = metaDatas.get(Constants.EXAMINATION).stream()
+                            .filter(metaData -> type.equals(metaData.getType())).collect(Collectors.toList());
+                    staticData.setExaminations(modelMapper.map(examinationMeta, new TypeToken<List<Examination>>() {
+                    }.getType()));
                     break;
-                case Constants.COUNSELLED_ON:
-                    staticData.setCounselledOn(modelMapper.map(getOtherMetaDetails(Constants.COUNSELLED_ON),
-                            new TypeToken<List<MetaDataDTO>>() {
-                            }.getType()));
-                    break;
-                case Constants.EXAMINATION_UNDER_2M:
-                    setExamination(staticData, Constants.AGE_UNDER_2M);
-                    List<Examination> examinationsUnder2M = examinationRepository.findByType(Constants.AGE_UNDER_2M);
-                    staticData.setExaminations(examinationsUnder2M);
-                    break;
-                case Constants.EXAMINATION_UNDER_5Y:
-                    List<Examination> examinationsUnder5Y = examinationRepository.findByType(Constants.AGE_UNDER_5Y);
-                    staticData.setExaminations(examinationsUnder5Y);
-                    List<Symptom> examinationSymptoms = symptomRepository.findByCategory("medicalreview");
-                    staticData.setSymptoms(examinationSymptoms);
-                    break;
-                case Constants.OBSTETRIC_EXAMINATION_ANC:
-                    List<ObstetricExamination> obstetricExaminations = obstetricExaminationRepository.findAllByIsActiveTrueAndIsDeletedFalse();
-                    staticData.setObstetricExaminations(
-                            modelMapper.map(obstetricExaminations, new TypeToken<List<ObstetricExaminationDTO>>() {
-                            }.getType()));
-                    break;
-                case Constants.PREGNANCY_HISTORY:
-                    staticData.setPregnancyHistories(modelMapper.map(getOtherMetaDetails(Constants.PREGNANCY_HISTORY),
-                            new TypeToken<List<MetaDataDTO>>() {
-                            }.getType()));
-                    break;
-                case Constants.COST:
-                    staticData.setCost(
-                            modelMapper.map(getOtherMetaDetails(Constants.COST), new TypeToken<List<MetaDataDTO>>() {
-                            }.getType()));
-                    break;
-                case Constants.BLOOD_GROUP:
-                    staticData.setBloodGroup(modelMapper.map(getOtherMetaDetails(Constants.BLOOD_GROUP),
-                            new TypeToken<List<MetaDataDTO>>() {
-                            }.getType()));
-                    break;
-                case Constants.PATIENT_STATUS:
-                    staticData.setPatientStatus(modelMapper.map(getOtherMetaDetails(Constants.PATIENT_STATUS),
-                            new TypeToken<List<MetaDataDTO>>() {
+                case Constants.OBSTETRIC_EXAMINATION:
+                    staticData.setObstetricExaminations(modelMapper.map(metaDatas.get(Constants.OBSTETRIC_EXAMINATION),
+                            new TypeToken<List<ObstetricExaminationDTO>>() {
                             }.getType()));
                     break;
                 default:
+                    setOtherMetas(staticData, meta, metaDatas);
                     break;
             }
         }
@@ -247,51 +226,151 @@ public class StaticDataServiceImpl implements StaticDataService {
     }
 
     /**
-     * Set Presenting Complaints in StaticResponse
-     * @param staticData StaticData Object
-     * @param type Type
+     * Set Other Meta values
+     *
+     * @param staticData StaticMetaDataResponseDTO
+     * @param meta       Name of the meta
      */
-    private void setPresentingComplaints(StaticMetaDataResponseDTO staticData, String type) {
-        List<PresentingComplaints> presentingCompliantsAnc = presentingComplaintsRepository
-                .findByType(type);
-        staticData.setPresentingComplaints(
-                modelMapper.map(presentingCompliantsAnc, new TypeToken<List<PresentingComplaintsDTO>>() {
-                }.getType()));
+    void setOtherMetas(StaticMetaDataResponseDTO staticData, String meta, Map<String, List<MetaDataDTO>> metaDatas) {
+        switch (meta) {
+            case Constants.MEDICAL_SUPPLIES:
+                staticData.setMedicalSupplies(getOtherMetaDetails(Constants.MEDICAL_SUPPLIES, metaDatas));
+                break;
+            case Constants.COUNSELLED_ON:
+                staticData.setCounselledOn(getOtherMetaDetails(Constants.COUNSELLED_ON, metaDatas));
+                break;
+            case Constants.PREGNANCY_HISTORY:
+                staticData.setPregnancyHistories(getOtherMetaDetails(Constants.PREGNANCY_HISTORY, metaDatas));
+                break;
+            case Constants.COST:
+                staticData.setCost(getOtherMetaDetails(Constants.COST, metaDatas));
+                break;
+            case Constants.BLOOD_GROUP:
+                staticData.setBloodGroup(getOtherMetaDetails(Constants.BLOOD_GROUP, metaDatas));
+                break;
+            case Constants.PATIENT_STATUS:
+                staticData.setPatientStatus(getOtherMetaDetails(Constants.PATIENT_STATUS, metaDatas));
+                break;
+            case Constants.DELIVERY_AT:
+                staticData.setDeliveryAt(getOtherMetaDetails(Constants.DELIVERY_AT, metaDatas));
+                break;
+            case Constants.DELIVERY_BY:
+                staticData.setDeliveryBy(getOtherMetaDetails(Constants.DELIVERY_BY, metaDatas));
+                break;
+            case Constants.DELIVERY_STATUS:
+                staticData.setDeliveryStatus(getOtherMetaDetails(Constants.DELIVERY_STATUS, metaDatas));
+                break;
+            case Constants.DELIVERY_TYPE:
+                staticData.setDeliveryType(getOtherMetaDetails(Constants.DELIVERY_TYPE, metaDatas));
+                break;
+            case Constants.MOTHER_DELIVERY_STATUS:
+                staticData.setMotherDeliveryStatus(getOtherMetaDetails(Constants.MOTHER_DELIVERY_STATUS, metaDatas));
+                break;
+            case Constants.RISK_FACTORS:
+                staticData.setRiskFactors(getOtherMetaDetails(Constants.RISK_FACTORS, metaDatas));
+                break;
+            case Constants.CONDITION_OF_MOTHER:
+                staticData.setConditionOfMother(getOtherMetaDetails(Constants.CONDITION_OF_MOTHER, metaDatas));
+                break;
+            case Constants.NEONATE_OUTCOME:
+                staticData.setNeonateOutcome(getOtherMetaDetails(Constants.NEONATE_OUTCOME, metaDatas));
+                break;
+            default:
+                break;
+        }
     }
 
     /**
      * Set Presenting Complaints in StaticResponse
+     *
      * @param staticData StaticData Object
-     * @param type Type
+     * @param type       Type
      */
-    private void setExamination(StaticMetaDataResponseDTO staticData, String type) {
-        List<PresentingComplaints> presentingCompliantsAnc = presentingComplaintsRepository
-                .findByType(type);
+    private void setPresentingComplaints(StaticMetaDataResponseDTO staticData, String type,
+                                         Map<String, List<MetaDataDTO>> metaDatas) {
+        List<MetaDataDTO> presentingComplaintsByCategory = metaDatas.get(Constants.PRESENTING_COMPLAINTS).stream()
+                .filter(metaData -> type.equals(metaData.getType())).collect(Collectors.toList());
         staticData.setPresentingComplaints(
-                modelMapper.map(presentingCompliantsAnc, new TypeToken<List<PresentingComplaintsDTO>>() {
+                modelMapper.map(presentingComplaintsByCategory, new TypeToken<List<PresentingComplaintsDTO>>() {
                 }.getType()));
     }
 
     /**
      * Set SystemicExaminations in StaticResponse
+     *
      * @param staticData StaticData Object
-     * @param type Type
+     * @param type       Type
      */
-    private void setSystemicExaminations(StaticMetaDataResponseDTO staticData, String type) {
-        List<SystemicExaminations> systemicExaminationPNCBaby = systemicExaminationRepository
-                .findByType(type);
-        staticData.setSystemicExaminations(modelMapper.map(systemicExaminationPNCBaby, new TypeToken<List<SystemicExaminationDTO>>() {
-        }.getType()));
+    private void setSystemicExaminations(StaticMetaDataResponseDTO staticData, String type,
+                                         Map<String, List<MetaDataDTO>> metaDatas) {
+        List<MetaDataDTO> systemicExaminationByCategory = metaDatas.get(Constants.SYSTEMIC_EXAMINATION).stream()
+                .filter(metaData -> type.equals(metaData.getType())).collect(Collectors.toList());
+        staticData.setSystemicExaminations(
+                modelMapper.map(systemicExaminationByCategory, new TypeToken<List<SystemicExaminationDTO>>() {
+                }.getType()));
     }
 
     /**
      * Get Meta Details Based on Category
+     *
      * @param category Category
      * @return List of Meta
      */
-    private List<Meta> getOtherMetaDetails(String category) {
-        return metaRepository.findByCategory(category);
+    private List<MetaDataDTO> getOtherMetaDetails(String category, Map<String, List<MetaDataDTO>> metaDatas) {
+        return metaDatas.get(Constants.META).stream().filter(metaData -> category.equals(metaData.getCategory()))
+                .collect(Collectors.toList());
     }
 
+    /**
+     * Set Meta Data in Redis
+     *
+     * @return List of meta data
+     */
+    private Map<String, List<MetaDataDTO>> getMetaData() {
+        Map<String, List<MetaDataDTO>> valuesMap = redisTemplate.opsForValue().get(Constants.META);
+        if (Objects.isNull(valuesMap)) {
+            valuesMap = new HashMap<>();
+
+            //set Symptoms
+            List<Symptom> symptoms = symptomRepository.findAll();
+            valuesMap.put(Constants.SYMPTOMS, modelMapper.map(symptoms, new TypeToken<List<MetaDataDTO>>() {
+            }.getType()));
+
+            //set PresentingComplaints
+            List<PresentingComplaints> presentingCompliants = presentingComplaintsRepository.findAll();
+            valuesMap.put(Constants.PRESENTING_COMPLAINTS,
+                    modelMapper.map(presentingCompliants, new TypeToken<List<MetaDataDTO>>() {
+                    }.getType()));
+
+            //set SystemicExaminations
+            List<SystemicExaminations> systemicExamination = systemicExaminationRepository.findAll();
+            valuesMap.put(Constants.SYSTEMIC_EXAMINATION,
+                    modelMapper.map(systemicExamination, new TypeToken<List<MetaDataDTO>>() {
+                    }.getType()));
+
+            //set DiseaseCategory
+            List<DiseaseCategory> diseaseCategory = diseaseCategoryRepository.findAllByIsActiveTrueAndIsDeletedFalse();
+            valuesMap.put(Constants.DIAGNOSIS, modelMapper.map(diseaseCategory, new TypeToken<List<MetaDataDTO>>() {
+            }.getType()));
+
+            //set Examination
+            List<Examination> examination = examinationRepository.findAll();
+            valuesMap.put(Constants.EXAMINATION, modelMapper.map(examination, new TypeToken<List<MetaDataDTO>>() {
+            }.getType()));
+
+            //set obstetricExaminations
+            List<ObstetricExamination> obstetricExaminations = obstetricExaminationRepository.findAllByIsActiveTrueAndIsDeletedFalse();
+            valuesMap.put(Constants.OBSTETRIC_EXAMINATION,
+                    modelMapper.map(obstetricExaminations, new TypeToken<List<MetaDataDTO>>() {
+                    }.getType()));
+
+            //set otherMetas
+            List<Meta> metaList = metaRepository.findAll();
+            valuesMap.put(Constants.META, modelMapper.map(metaList, new TypeToken<List<MetaDataDTO>>() {
+            }.getType()));
+            redisTemplate.opsForValue().set(Constants.META, valuesMap);
+        }
+        return valuesMap;
+    }
 
 }

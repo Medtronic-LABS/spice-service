@@ -25,6 +25,7 @@ public class Constants {
     public static final String TB = "TB";
     public static final List<String> DEFAULT_FORMS = List.of(GENERAL_SCREENING, HOUSEHOLD_REGISTER, HOUSEHOLD_MEMBER_REGISTER);
     public static final String SYMPTOMS = "symptom";
+    public static final String SYMPTOMS_BY_CATEGORY = "symptomByCategory";
     public static final String FEVER = "Fever";
     public static final String DIARRHOEA = "Diarrhoea";
     public static final String COUGH = "Cough";
@@ -50,6 +51,7 @@ public class Constants {
     public static final String SYSTEMIC_EXAMINATION_PNC_MOTHER = "systemic_examination_pnc_mother";
     public static final String SYSTEMIC_EXAMINATION_PNC_BABY = "systemic_examination_pnc_baby";
     public static final String OBSTETRIC_EXAMINATION_ANC = "obstetric_examination_anc";
+    public static final String OBSTETRIC_EXAMINATION = "obstetric_examination";
     public static final String PREGNANCY_HISTORY = "pregnancy_history";
     public static final String COST = "cost";
     public static final String BLOOD_GROUP = "blood_group";
@@ -57,16 +59,24 @@ public class Constants {
     public static final String MEDICAL_SUPPLIES = "medical_supplies";
     public static final String COUNSELLED_ON = "counselled_on";
     public static final String EXAMINATION_UNDER_2M  = "examination_under_2M";
+    public static final String EXAMINATION = "examination";
     public static final String EXAMINATION_UNDER_5Y = "examination_under_5Y";
     public static final String AGE_UNDER_2M = "UnderTwoMonths";
     public static final String AGE_UNDER_5Y = "UnderFiveYears";
     public static final String AGE_ABOVE_5Y = "AboveFiveYears";
     public static final String PNC_MOTHER = "PNC-Mother";
     public static final String PNC_BABY = "PNC-Baby";
+    public static final String LABOUR_DELIVERY = "LabourDelivery";
     public static final String ANC = "ANC";
     public static final String DISTRICT_ID = "districtId";
-    
-    
-
+    public static final String DELIVERY_TYPE = "delivery_type";
+    public static final String DELIVERY_BY = "delivery_by";
+    public static final String DELIVERY_AT = "delivery_at";
+    public static final String DELIVERY_STATUS = "delivery_status";
+    public static final String CONDITION_OF_MOTHER = "condition_of_mother";
+    public static final String RISK_FACTORS = "risk_factors";
+    public static final String META = "meta";
+    public static final String MOTHER_DELIVERY_STATUS = "mother_delivery_status";
+    public static final String NEONATE_OUTCOME = "neonate_outcome";
 
 }

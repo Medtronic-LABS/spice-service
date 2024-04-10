@@ -3,8 +3,11 @@ package com.mdtlabs.coreplatform.spiceservice.common.dto;
 import java.util.List;
 
 import com.fasterxml.jackson.annotation.JsonInclude;
+
+import com.mdtlabs.coreplatform.spiceservice.common.Constants;
 import com.mdtlabs.coreplatform.spiceservice.common.model.Examination;
 import com.mdtlabs.coreplatform.spiceservice.common.model.Symptom;
+import com.mdtlabs.coreplatform.commonservice.common.model.dto.MetaDataDTO;
 
 import lombok.Data;
 
@@ -42,5 +45,24 @@ public class StaticMetaDataResponseDTO {
 	private List<MetaDataDTO> cost;
 
 	private List<MetaDataDTO> bloodGroup;
+
+	private List<MetaDataDTO> deliveryAt;
+
+	private List<MetaDataDTO> deliveryBy;
+
+	private List<MetaDataDTO> deliveryType;
+
+	private List<MetaDataDTO> deliveryStatus;
+
+	private List<MetaDataDTO> neonateOutcome;
+
+	private List<MetaDataDTO> riskFactors;
+
+	private List<MetaDataDTO> conditionOfMother;
+
+	private List<MetaDataDTO> motherDeliveryStatus;
+
+	private List<Symptom> symptomsAll;
+
 
 }
