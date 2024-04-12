@@ -98,8 +98,18 @@ public class HouseholdController {
      * @return HouseholdDTO List
      */
     @PostMapping("/list")
-    public SuccessResponse<HouseholdDTO> getHouseholdList(@RequestBody RequestDTO request) {
-        List<HouseholdDTO> householdList = householdService.getHouseholdList(request);
-        return new SuccessResponse<>(SuccessCode.HOUSEHOLD_LIST,  householdList, Long.valueOf(householdList.size()), HttpStatus.OK);
+    public List<HouseholdDTO> getHouseholdList(@RequestBody RequestDTO request) {
+        return  householdService.getHouseholdList(request);
+    }
+
+    /**
+     * Retrieve household member list.
+     *
+     * @param request - RequestDTO Entity
+     * @return HouseholdDTO List
+     */
+    @PostMapping("/member/list")
+    public List<HouseholdMemberDTO> getHouseholdMemberList(@RequestBody RequestDTO request) {
+        return  householdService.getHouseholdMemberList(request);
     }
 }

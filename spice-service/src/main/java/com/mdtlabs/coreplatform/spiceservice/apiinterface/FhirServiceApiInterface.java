@@ -163,14 +163,27 @@ public interface FhirServiceApiInterface {
 
     /**
      * Retrieve household list from FHIR DB
-     * @param token  auth token
-     * @param client auth client
+     *
+     * @param token      auth token
+     * @param client     auth client
      * @param requestDTO Request DTO
      * @return Household List
      * @throws FeignException
      */
     @PostMapping("/household/list")
     public List<HouseholdDTO> getHouseholdList(@RequestHeader("Authorization") String token, @RequestHeader("client") String client, @RequestBody RequestDTO requestDTO) throws FeignException;
+
+    /**
+     * Retrieve household member list from FHIR DB
+     *
+     * @param token      auth token
+     * @param client     auth client
+     * @param requestDTO Request DTO
+     * @return Household member List
+     * @throws FeignException
+     */
+    @PostMapping("/household/member/list")
+    public List<HouseholdMemberDTO> getHouseholdMemberList(@RequestHeader("Authorization") String token, @RequestHeader("client") String client, @RequestBody RequestDTO requestDTO) throws FeignException;
 
     /**
      * Create Medical Review ICCM general

@@ -91,4 +91,22 @@ public class HouseholdServiceImpl implements HouseholdService {
         return householdList;
     }
 
+    /**
+     * {@inheritDoc}
+     */
+    public List<HouseholdMemberDTO> getHouseholdMemberList(RequestDTO request) {
+        List<HouseholdMemberDTO> householdMemberList = new ArrayList<>();
+        List<HouseholdMemberDTO> householdMemberResponseList;
+        int skip = Constants.HOUSEHOLD_LIST_SKIP;
+        int limit = Constants.HOUSEHOLD_LIST_LIMIT;
+        do {
+            request.setSkip(skip);
+            request.setLimit(limit);
+            householdMemberResponseList = fhirServiceApiInterface.getHouseholdMemberList(CommonUtil.getAuthToken(), CommonUtil.getClient(), request);
+            householdMemberList.addAll(householdMemberResponseList);
+            skip += limit;
+        } while (!householdMemberResponseList.isEmpty());
+        return householdMemberList;
+    }
+
 }

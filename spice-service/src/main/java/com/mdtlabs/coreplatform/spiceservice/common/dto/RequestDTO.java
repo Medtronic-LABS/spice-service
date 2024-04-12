@@ -2,6 +2,7 @@ package com.mdtlabs.coreplatform.spiceservice.common.dto;
 
 import lombok.Data;
 
+import java.util.Date;
 import java.util.List;
 
 /**
@@ -25,10 +26,16 @@ public class RequestDTO {
 
     private String ticketId;
 
+    private Long tenantId;
+
     private int skip;
 
     private int limit;
 
     private ProvenanceDTO provenance;
+
+    private Date lastSyncedTime;
+
+    private String lastSyncedUserId;
 
 }
