@@ -155,4 +155,19 @@ public class DataContoller {
         return villages;
     }
     
+
+    /**
+     * <p>
+     * This method is used to get list of villages.
+     * </p>
+     *
+     * @param ids - List of ids.
+     * @return List of VillageDTO Entities.
+     */
+    @PostMapping("/villages-by-ids")
+    public List<VillageDTO> getVillagesByIds(@RequestBody List<Long> ids) {
+        Logger.logInfo("In Data Controller, getting villages list");
+        List<VillageDTO> villages = dataService.getVillagesByIds(ids);    
+        return villages;
+    }
 }

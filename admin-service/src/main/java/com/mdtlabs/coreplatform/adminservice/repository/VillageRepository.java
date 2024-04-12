@@ -35,20 +35,31 @@ public interface VillageRepository extends JpaRepository<Village, Long> {
     String GET_VILLAGES_BY_COUNTRY = "FROM Village as village WHERE (:countryId is null OR village.countryId=:countryId)"
     + " AND village.isDeleted=false AND village.isActive=true";
 
-    String GET_REGION_DETAILS = "SELECT country.id AS countryId, country.name AS countryName, " 
+    String SELECTION_PARAMS = "SELECT country.id AS countryId, country.name AS countryName, " 
     + "chiefdom.id AS chiefdomId, chiefdom.name AS chiefdomName, "
     + "district.id AS districtId, district.name AS districtName, "
     + "village.id AS villageId, village.name AS villageName, village.TYPE AS villageType, "
     + "country.region_code as countryCode, district.code AS districtCode, chiefdom.code AS chiefdomCode , village.code AS villageCode, "
-    + "country.tenant_id AS countryTenantId, district.tenant_id AS districtTenantId, chiefdom.tenant_id AS chiefdomTenantId "
-    + "FROM country AS country "
+    + "country.tenant_id AS countryTenantId, district.tenant_id AS districtTenantId, chiefdom.tenant_id AS chiefdomTenantId";
+
+    String SELECTION_PARAMS_FOR_VILLAGE = "SELECT country.id AS countryId, country.name AS countryName, " 
+    + "chiefdom.id AS chiefdomId, chiefdom.name AS chiefdomName, "
+    + "district.id AS districtId, district.name AS districtName, "
+    + "village.id AS id, village.name AS name, village.TYPE AS villageType, "
+    + "country.region_code as countryCode, district.code AS districtCode, chiefdom.code AS chiefdomCode , village.code AS villageCode ";
+
+    String GET_REGION_DETAILS_QUERY = " FROM country AS country "
     + "JOIN district AS district ON country.id = district.country_id "
     + "JOIN chiefdom AS chiefdom ON district.id = chiefdom.district_id "
     + "JOIN village AS village ON chiefdom.id = village.chiefdom_id ";
 
-    String GEGET_REGION_DETAILS_BY_COUNTRY = GET_REGION_DETAILS + "WHERE country.id=:countryId";
+    String GET_REGION_DETAILS = SELECTION_PARAMS + GET_REGION_DETAILS_QUERY; 
 
-    String GET_REGION_DETAILS_BY_SEARCH = GEGET_REGION_DETAILS_BY_COUNTRY 
+    String GET_REGION_DETAILS_BY_COUNTRY = SELECTION_PARAMS +  GET_REGION_DETAILS_QUERY + "WHERE country.id=:countryId";
+
+    String GET_VILLAGES_BY_IDS = SELECTION_PARAMS_FOR_VILLAGE + GET_REGION_DETAILS_QUERY + "WHERE village.id in (:ids)";
+
+    String GET_REGION_DETAILS_BY_SEARCH = GET_REGION_DETAILS_BY_COUNTRY 
     + " AND (:searchTerm is null OR (lower(country.name) LIKE CONCAT('%',lower(:searchTerm),'%') OR "
     + " lower(chiefdom.name) LIKE CONCAT('%',lower(:searchTerm),'%') OR " 
     + "lower(district.name) LIKE CONCAT('%',lower(:searchTerm),'%') OR "
@@ -118,7 +129,17 @@ public interface VillageRepository extends JpaRepository<Village, Long> {
      * @param pageable
      * @return List<Map<String, Object>>
      */
-    @Query(value = GEGET_REGION_DETAILS_BY_COUNTRY, nativeQuery = true)
-    List<Map<String, Object>> getRegionDetails(@Param("countryId") Long countryId);    
+    @Query(value = GET_REGION_DETAILS_BY_COUNTRY, nativeQuery = true)
+    List<Map<String, Object>> getRegionDetails(@Param("countryId") Long countryId);
+
+    /**
+     * Finds village by ids.
+     * 
+     * @param countryId
+     * @return List<Map<String, Object>>
+     */
+    @Query(value = GET_VILLAGES_BY_IDS, nativeQuery = true)
+    List<Map<String, Object>> getVillagesByIds(@Param("ids") List<Long> countryId);
+    
 
 }

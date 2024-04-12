@@ -47,7 +47,7 @@ public class PatientServiceImpl implements PatientService {
         if(Objects.isNull(patientRequestDTO.getDistrictId())) {
             throw new SpiceValidation(1006);
         }
-        List<VillageDTO> villages = adminServiceApiInterface.getVillageByHealthFacility(CommonUtil.getAuthToken(), CommonUtil.getClient(), 
+        List<VillageDTO> villages = adminServiceApiInterface.getVillageByDistrict(CommonUtil.getAuthToken(), CommonUtil.getClient(), 
                 Map.of(Constants.DISTRICT_ID, patientRequestDTO.getDistrictId()));
         patientRequestDTO.setVillageIds(villages.stream().map(VillageDTO::getId).toList());
         return fhirServiceApiInterface.searchPatient(CommonUtil.getAuthToken(), CommonUtil.getClient(), patientRequestDTO);

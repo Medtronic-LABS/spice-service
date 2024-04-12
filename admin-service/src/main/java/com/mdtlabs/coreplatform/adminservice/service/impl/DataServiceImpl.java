@@ -125,4 +125,13 @@ public class DataServiceImpl implements DataService {
         return healthFacilityTypeRepository.findAll();
     }
 
+    /**
+     * {@inheritDoc}
+     */
+    public List<VillageDTO> getVillagesByIds(List<Long> ids) {
+        List<Map<String, Object>> villages = villageRepository.getVillagesByIds(ids);
+        List<VillageDTO> villageDTOs = new ModelMapper().map(villages, new TypeToken<List<VillageDTO>>() {}.getType());
+        return villageDTOs;
+    } 
+
 }

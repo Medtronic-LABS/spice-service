@@ -17,8 +17,10 @@ import org.springframework.stereotype.Service;
 
 import com.mdtlabs.coreplatform.commonservice.common.CommonUtil;
 import com.mdtlabs.coreplatform.commonservice.common.contexts.UserContextHolder;
+import com.mdtlabs.coreplatform.commonservice.common.exception.SpiceValidation;
 import com.mdtlabs.coreplatform.commonservice.common.model.dto.UserDTO;
 import com.mdtlabs.coreplatform.commonservice.common.model.dto.UserResponseDTO;
+import com.mdtlabs.coreplatform.commonservice.common.model.dto.VillageDTO;
 import com.mdtlabs.coreplatform.commonservice.common.model.entity.BaseEntity;
 import com.mdtlabs.coreplatform.commonservice.common.model.entity.ClinicalWorkflow;
 import com.mdtlabs.coreplatform.spiceservice.apiinterface.AdminServiceApiInterface;
@@ -115,19 +117,25 @@ public class StaticDataServiceImpl implements StaticDataService {
             UserContextHolder.getUserDto().getOrganizations().stream().map(BaseEntity::getId).toList());
 
         Set<String> clinicalNames = new HashSet<>();
-
         tenantHealthFacilities.forEach(healthFacility -> {
             clinicalNames.addAll(healthFacility.getClinicalWorkflows().stream().map(ClinicalWorkflow::getWorkflowName).toList());
             if (tenantId.equals(healthFacility.getTenantId())) {
                 response.setDefaultHealthFacility(healthFacility);
             }
         });
+        if (Objects.isNull(response.getDefaultHealthFacility())) {
+            throw new SpiceValidation(1009);
+        }
         response.setClinicalNames(clinicalNames);
+        response.setUserHealthFacilities(tenantHealthFacilities);
         List<HealthFacilityDTO> healthFacilities = adminServiceApiInterface.getHealthFacilitiesByChiefdom(CommonUtil.getAuthToken(), userDTO.getClient(), response.getDefaultHealthFacility().getChiefdom().getId());
         response.setNearestHealthFacilities(healthFacilities);
         UserResponseDTO userResponse = userServiceApiInterface.getUserVillages(CommonUtil.getAuthToken(), userDTO.getClient(),
                 userDTO.getId()).getBody();
-        response.setVillages(userResponse.getVillages());
+        List<Long> villageIds = userResponse.getVillages().isEmpty() 
+            ? response.getDefaultHealthFacility().getLinkedVillages().stream().map(VillageDTO::getId).toList() 
+            : userResponse.getVillages().stream().map(VillageDTO::getId).toList();
+        response.setVillages(adminServiceApiInterface.getVillageByIds(CommonUtil.getAuthToken(), userDTO.getClient(), villageIds));
         Menu menu = menuRepository.findByRoleName(userDTO.getRoles().get(0).getName());
         response.setMenu(menu);
         response.setUserProfile(userResponse);

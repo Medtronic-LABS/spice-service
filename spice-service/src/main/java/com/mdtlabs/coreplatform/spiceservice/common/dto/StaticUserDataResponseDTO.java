@@ -31,11 +31,6 @@ public class StaticUserDataResponseDTO {
 
     private Set<String> clinicalNames;
 
-    public List<VillageDTO> getVillages() {
-        if (Objects.isNull(this.villages) || this.villages.isEmpty()) {
-            return this.defaultHealthFacility.getLinkedVillages();
-        }
-        return this.villages;
-    }
+    private List<HealthFacilityDTO> userHealthFacilities;
 
 }

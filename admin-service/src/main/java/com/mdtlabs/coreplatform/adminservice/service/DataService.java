@@ -72,5 +72,13 @@ public interface DataService {
      * @return List<HealthFacilityTypes>
      */
     List<HealthFacilityTypes> getHealthFacilityTypes();
+
+    /**
+     * Gets a village by ids.
+     * 
+     * @param ids
+     * @return
+     */
+    List<VillageDTO> getVillagesByIds(List<Long> ids);
     
 }

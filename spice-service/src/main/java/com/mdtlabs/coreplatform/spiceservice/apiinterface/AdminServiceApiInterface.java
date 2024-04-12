@@ -31,8 +31,10 @@ public interface AdminServiceApiInterface {
     List<HealthFacilityDTO> getHealthFacilitiesByTenants(@RequestHeader("Authorization") String token, @RequestHeader("client") String client, @RequestBody List<Long> ids);
 
     @PostMapping("/district/villages-list")
-    List<VillageDTO> getVillageByHealthFacility(@RequestHeader("Authorization") String token, @RequestHeader("client") String client, @RequestBody Map<String, Long> request);
+    List<VillageDTO> getVillageByDistrict(@RequestHeader("Authorization") String token, @RequestHeader("client") String client, @RequestBody Map<String, Long> request);
 
+    @PostMapping("/villages-by-ids")
+    List<VillageDTO> getVillageByIds(@RequestHeader("Authorization") String token, @RequestHeader("client") String client, @RequestBody List<Long> request);
 
     
 }

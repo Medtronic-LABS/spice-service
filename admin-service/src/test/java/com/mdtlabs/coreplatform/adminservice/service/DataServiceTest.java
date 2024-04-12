@@ -14,6 +14,8 @@ import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
+import org.modelmapper.ModelMapper;
+import org.modelmapper.TypeToken;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageImpl;
 import org.springframework.data.domain.PageRequest;
@@ -173,5 +175,15 @@ public class DataServiceTest {
         List<HealthFacilityTypes> response = dataService.getHealthFacilityTypes();
         assertNotNull(response);
     }
-    
+
+    @Test
+    void getVillagesByIds() {
+        List<Long> ids = List.of(1l);
+        List<Map<String, Object>> villages = List.of(new HashMap<>());
+
+        when(villageRepository.getVillagesByIds(ids)).thenReturn(villages);
+        List<VillageDTO> response = dataService.getVillagesByIds(ids);
+        assertNotNull(response);
+
+    }    
 }
