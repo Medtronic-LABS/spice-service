@@ -1,5 +1,6 @@
 package com.mdtlabs.coreplatform.spiceservice.common.dto;
 
+import java.util.Date;
 import java.util.List;
 
 import lombok.Data;
@@ -12,7 +13,13 @@ import lombok.Data;
 @Data
 public class PncMotherDTO {
     
-    private List<String> dangerSigns;
+    private List<String> pncMotherSigns;
+
+    private String otherSigns;
+
+    private Date dateOfDelivery;
+
+    private String noOfNeonates;
 
     private Boolean fatherPresent;
 

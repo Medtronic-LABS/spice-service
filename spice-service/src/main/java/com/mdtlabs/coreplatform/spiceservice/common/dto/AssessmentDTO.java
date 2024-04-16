@@ -1,10 +1,8 @@
 package com.mdtlabs.coreplatform.spiceservice.common.dto;
 
-import lombok.Data;
-
 import java.util.Date;
-import java.util.List;
-import java.util.Map;
+
+import lombok.Data;
 
 /**
  * <p>
@@ -39,6 +37,8 @@ public class AssessmentDTO {
     private boolean referred;
 
     private String referredReasons;
+
+    private String visitCount;
 
     private ProvenanceDTO provenance;
 

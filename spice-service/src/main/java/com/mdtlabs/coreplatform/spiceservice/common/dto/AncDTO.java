@@ -33,7 +33,9 @@ public class AncDTO {
 
     private String placeOfDelivery;
 
-    private List<String> dangerSigns;
+    private List<String> ancSigns;
+
+    private String otherSigns;
 
     private String gestationalAge;
 

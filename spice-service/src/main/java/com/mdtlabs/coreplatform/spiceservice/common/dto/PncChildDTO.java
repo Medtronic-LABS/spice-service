@@ -28,6 +28,8 @@ public class PncChildDTO {
 
     private Boolean deathOfBaby;
 
-    private List<String> dangerSigns;
+    private List<String> pncChildSigns;
+
+    private String otherSigns;
 
 }
