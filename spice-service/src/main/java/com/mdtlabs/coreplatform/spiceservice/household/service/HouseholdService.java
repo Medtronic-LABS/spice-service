@@ -3,6 +3,8 @@ package com.mdtlabs.coreplatform.spiceservice.household.service;
 
 import com.mdtlabs.coreplatform.spiceservice.common.dto.HouseholdDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.HouseholdMemberDTO;
+import com.mdtlabs.coreplatform.spiceservice.common.dto.HouseholdMemberSequenceDTO;
+import com.mdtlabs.coreplatform.spiceservice.common.dto.HouseholdSequenceDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.RequestDTO;
 
 import java.util.List;
@@ -74,5 +76,21 @@ public interface HouseholdService {
      * @return HouseholdMemberDTO List
      */
     List<HouseholdMemberDTO> getHouseholdMemberList(RequestDTO request);
+
+    /**
+     * Get Household sequence by villages
+     *
+     * @param request - RequestDTO Entity
+     * @return HouseholdSequenceDTO
+     */
+    List<HouseholdSequenceDTO> getHouseholdSequenceByVillages(RequestDTO request);
+
+    /**
+     * Get Household member sequence by villages
+     *
+     * @param request - RequestDTO Entity
+     * @return HouseholdMemberSequenceDTO List
+     */
+    List<HouseholdMemberSequenceDTO> getHouseholdMemberSequenceByVillages(RequestDTO request);
 
 }

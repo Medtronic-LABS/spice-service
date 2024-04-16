@@ -5,6 +5,8 @@ import com.mdtlabs.coreplatform.commonservice.common.CommonUtil;
 import com.mdtlabs.coreplatform.spiceservice.apiinterface.FhirServiceApiInterface;
 import com.mdtlabs.coreplatform.spiceservice.common.Constants;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.HouseholdMemberDTO;
+import com.mdtlabs.coreplatform.spiceservice.common.dto.HouseholdMemberSequenceDTO;
+import com.mdtlabs.coreplatform.spiceservice.common.dto.HouseholdSequenceDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.RequestDTO;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
@@ -107,6 +109,34 @@ public class HouseholdServiceImpl implements HouseholdService {
             skip += limit;
         } while (!householdMemberResponseList.isEmpty());
         return householdMemberList;
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    public List<HouseholdSequenceDTO> getHouseholdSequenceByVillages(RequestDTO request) {
+        List<HouseholdSequenceDTO> sequenceList = new ArrayList<>();
+        request.getVillageIds().forEach(villageId -> {
+            RequestDTO fhirRequest = new RequestDTO();
+            fhirRequest.setVillageId(villageId);
+            sequenceList.add(fhirServiceApiInterface.getHouseholdSequenceByVillage(CommonUtil.getAuthToken(),
+                    CommonUtil.getClient(), fhirRequest));
+        });
+        return sequenceList;
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    public List<HouseholdMemberSequenceDTO> getHouseholdMemberSequenceByVillages(RequestDTO request) {
+        List<HouseholdMemberSequenceDTO> sequenceList = new ArrayList<>();
+        request.getVillageIds().forEach(villageId -> {
+            RequestDTO fhirRequest = new RequestDTO();
+            fhirRequest.setVillageId(villageId);
+            sequenceList.addAll(fhirServiceApiInterface.getHouseholdMemberSequenceByVillage(CommonUtil.getAuthToken(),
+                    CommonUtil.getClient(), fhirRequest));
+        });
+        return sequenceList;
     }
 
 }

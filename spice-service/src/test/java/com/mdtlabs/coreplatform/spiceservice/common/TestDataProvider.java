@@ -174,7 +174,7 @@ public class TestDataProvider {
         village.setDistrictId(1l);
         village.setId(1l);
         village.setName("village1");
-        village.setCode("012");
+        village.setVillagecode("012");
         return village;
     }
 

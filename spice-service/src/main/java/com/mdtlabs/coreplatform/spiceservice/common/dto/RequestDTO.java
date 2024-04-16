@@ -16,7 +16,9 @@ public class RequestDTO {
 
     private String id;
 
-    private List<String> villages;
+    private List<String> villageIds;
+
+    private String villageId;
 
     private String patientId;
 

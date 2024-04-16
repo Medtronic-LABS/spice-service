@@ -1,6 +1,8 @@
 package com.mdtlabs.coreplatform.spiceservice.household.controller;
 
 import com.mdtlabs.coreplatform.spiceservice.common.dto.HouseholdMemberDTO;
+import com.mdtlabs.coreplatform.spiceservice.common.dto.HouseholdMemberSequenceDTO;
+import com.mdtlabs.coreplatform.spiceservice.common.dto.HouseholdSequenceDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.RequestDTO;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
@@ -111,5 +113,27 @@ public class HouseholdController {
     @PostMapping("/member/list")
     public List<HouseholdMemberDTO> getHouseholdMemberList(@RequestBody RequestDTO request) {
         return  householdService.getHouseholdMemberList(request);
+    }
+
+    /**
+     * Get Household sequence by villages
+     *
+     * @param request - RequestDTO Entity
+     * @return HouseholdSequenceDTO
+     */
+    @PostMapping("/sequence")
+    public List<HouseholdSequenceDTO> getHouseholdSequenceByVillages(@RequestBody RequestDTO request) {
+        return householdService.getHouseholdSequenceByVillages(request);
+    }
+
+    /**
+     * Get Household member sequence by villages
+     *
+     * @param request - RequestDTO Entity
+     * @return HouseholdMemberSequenceDTO
+     */
+    @PostMapping("/member/sequence")
+    public List<HouseholdMemberSequenceDTO> getHouseholdMemberSequenceByVillages(@RequestBody RequestDTO request) {
+        return householdService.getHouseholdMemberSequenceByVillages(request);
     }
 }
