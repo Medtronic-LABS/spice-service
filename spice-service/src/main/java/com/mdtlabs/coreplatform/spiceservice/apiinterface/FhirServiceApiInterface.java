@@ -11,12 +11,14 @@ import com.mdtlabs.coreplatform.spiceservice.common.dto.HouseholdDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.HouseholdMemberDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.HouseholdMemberSequenceDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.HouseholdSequenceDTO;
+import com.mdtlabs.coreplatform.spiceservice.common.dto.MedicalReviewRequestDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.PatientDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.PatientDetailsDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.PatientRequestDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.ReferralDetailsDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.ReferralTicketDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.RequestDTO;
+import com.mdtlabs.coreplatform.spiceservice.common.dto.UnderFiveIccmDTO;
 
 import org.springframework.cloud.openfeign.FeignClient;
 
@@ -260,5 +262,39 @@ public interface FhirServiceApiInterface {
     public GeneralMedicalReviewSummaryDTO createMedicalReviewSummary(@RequestHeader("Authorization") String token, @RequestHeader("client") String client, @RequestBody
     GeneralMedicalReviewSummaryDTO requestDTO) throws FeignException;
 
+    /**
+     * Creates iccm medical review for under two months
+     * 
+     * @param iccmdto
+     * @return Map<String, String> response 
+     */
+    @PostMapping("/iccm-under-2months/create")
+    public Map<String, String> createICCMUnder2months(@RequestHeader("Authorization") String token, @RequestHeader("client") String client, @RequestBody UnderFiveIccmDTO iccmdto) throws FeignException;
 
+    /**
+     * Gets a medical review details of under two months.
+     * 
+     * @param requestDTO
+     * @return Map<String, Object>
+     */
+    @PostMapping("/iccm-under-2months/details")
+    public Map<String, Object> getIccmUnder2MSummary(@RequestHeader("Authorization") String token, @RequestHeader("client") String client, @RequestBody MedicalReviewRequestDTO request) throws FeignException;
+
+    /**
+     * Creates iccm medical review for two months to five years.
+     * 
+     * @param iccmdto
+     * @return Map<String, String> response 
+     */
+    @PostMapping("/iccm-under-5years/create")
+    public Map<String, String> createICCMUnder5Years(@RequestHeader("Authorization") String token, @RequestHeader("client") String client, @RequestBody UnderFiveIccmDTO iccmdto) throws FeignException;
+
+    /**
+     * Gets a medical review details of two months to five years.
+     * 
+     * @param requestDTO
+     * @return Map<String, Object>
+     */
+    @PostMapping("/iccm-under-5years/details")
+    public Map<String, Object> getIccmUnder2YSummary(@RequestHeader("Authorization") String token, @RequestHeader("client") String client, @RequestBody MedicalReviewRequestDTO request) throws FeignException;
 }

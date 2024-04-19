@@ -5,7 +5,6 @@ import java.io.IOException;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
-import java.util.Objects;
 
 import org.apache.commons.lang3.StringUtils;
 import org.apache.poi.ss.usermodel.Cell;
@@ -22,9 +21,7 @@ import org.springframework.web.multipart.MultipartFile;
 
 import com.mdtlabs.coreplatform.adminservice.AdminConstants;
 import com.mdtlabs.coreplatform.adminservice.repository.ChiefdomRepository;
-import com.mdtlabs.coreplatform.adminservice.repository.CountryRepository;
 import com.mdtlabs.coreplatform.adminservice.repository.DistrictRepository;
-import com.mdtlabs.coreplatform.adminservice.repository.HealthFacilityRepository;
 import com.mdtlabs.coreplatform.adminservice.repository.VillageRepository;
 import com.mdtlabs.coreplatform.adminservice.service.VillageService;
 import com.mdtlabs.coreplatform.commonservice.common.Constants;
@@ -136,7 +133,7 @@ public class VillageServiceImpl implements VillageService {
                     if (row.getRowNum() > 0 && row.getLastCellNum() != -1) {
                         for (Cell cell : row) {
                             String cellValue = formatter.formatCellValue(cell);
-                            rowMap.put(getHeader(cell, formatter), cellValue);
+                                                        rowMap.put(getHeader(cell, formatter), cellValue);
                         }
                         Long countryId = null;
                         Long districtId = null;
@@ -147,6 +144,11 @@ public class VillageServiceImpl implements VillageService {
                         String districtName = rowMap.get(AdminConstants.DISTRICT);
                         String chiefdomName = rowMap.get(AdminConstants.CHIEFDOM);
                         String villageName = rowMap.get(AdminConstants.VILLAGE);
+
+                        if (StringUtils.isEmpty(countryName) || StringUtils.isEmpty(districtName)
+                            || StringUtils.isEmpty(chiefdomName) || StringUtils.isEmpty(villageName)) {
+                                throw new DataNotFoundException(10001); 
+                        }
                         
                         if (rowMap.containsValue(StringUtils.EMPTY)) {
                             throw new DataNotFoundException(10001);
@@ -181,17 +183,17 @@ public class VillageServiceImpl implements VillageService {
                         }
                         
                         Map<String, Long> villages = chiefdomVillage.get(chiefdomName);
-                        if (villages.containsKey(villageName)) {
+                                                if (villages.containsKey(villageName)) {
                             villageId = villages.get(villageName);
                         } else {
-                            villageId = villageRepository.save(new Village(villageName, rowMap.get(AdminConstants.VILLAGE_CODE), rowMap.get(AdminConstants.VILLAGE_TYPE), 
+                                                        villageId = villageRepository.save(new Village(villageName, rowMap.get(AdminConstants.VILLAGE_CODE), rowMap.get(AdminConstants.VILLAGE_TYPE), 
                                     countryId, districtId, chiefdomId)).getId();
                             updateMap(villages, villageName, villageId);
                         }
                         rowMap.clear();
                     }
                 } catch (DataNotFoundException | DataNotAcceptableException exception) {
-                    Logger.logError(StringUtil.constructString(ErrorConstants.INVALID_DATA));
+                                        Logger.logError(StringUtil.constructString(ErrorConstants.INVALID_DATA));
                 }
             }
             redisTemplate.delete(Constants.ORGANIZATION_REDIS_KEY);

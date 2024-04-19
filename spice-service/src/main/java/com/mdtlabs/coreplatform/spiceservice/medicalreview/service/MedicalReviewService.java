@@ -1,9 +1,13 @@
 package com.mdtlabs.coreplatform.spiceservice.medicalreview.service;
 
+import java.util.Map;
+
 import com.mdtlabs.coreplatform.spiceservice.common.dto.GeneralMedicalReviewDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.GeneralMedicalReviewSummaryDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.GeneralMedicalReviewSummaryDetailsDTO;
+import com.mdtlabs.coreplatform.spiceservice.common.dto.MedicalReviewRequestDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.RequestDTO;
+import com.mdtlabs.coreplatform.spiceservice.common.dto.UnderFiveIccmDTO;
 
 /**
  * <p>
@@ -36,4 +40,35 @@ public interface MedicalReviewService {
      */
     GeneralMedicalReviewSummaryDTO saveSummaryDetails(GeneralMedicalReviewSummaryDTO summaryDTO);
 
+    /**
+     * Creates iccm medical review for under two months
+     * 
+     * @param iccmdto
+     * @return Map<String, String> response 
+     */
+    Map<String, String> createICCMUnder2months(UnderFiveIccmDTO iccmdto);
+
+    /**
+     * Gets a medical review details of under two months.
+     * 
+     * @param requestDTO
+     * @return Map<String, Object>
+     */    
+    Map<String, Object> getIccmUnder2MSummary(MedicalReviewRequestDTO requestDTO);
+
+    /**
+     * Creates iccm medical review for two months to five years.
+     * 
+     * @param iccmdto
+     * @return Map<String, String> response 
+     */
+    Map<String, String> createICCMUnder5Years(UnderFiveIccmDTO iccmdto);
+
+    /**
+     * Gets a medical review details of two months to five years.
+     * 
+     * @param requestDTO
+     * @return Map<String, Object>
+     */ 
+    Map<String, Object> getIccmUnder5YSummary(MedicalReviewRequestDTO requestDTO);
 }

@@ -3,10 +3,14 @@ package com.mdtlabs.coreplatform.spiceservice.medicalreview.controller;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.GeneralMedicalReviewDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.GeneralMedicalReviewSummaryDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.GeneralMedicalReviewSummaryDetailsDTO;
+import com.mdtlabs.coreplatform.spiceservice.common.dto.MedicalReviewRequestDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.RequestDTO;
+import com.mdtlabs.coreplatform.spiceservice.common.dto.UnderFiveIccmDTO;
 import com.mdtlabs.coreplatform.spiceservice.medicalreview.service.MedicalReviewService;
 import com.mdtlabs.coreplatform.spiceservice.message.SuccessCode;
 import com.mdtlabs.coreplatform.spiceservice.message.SuccessResponse;
+
+import java.util.Map;
 
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
@@ -57,15 +61,61 @@ public class MedicalReviewController {
     }
 
     /**
-     * Get medical Review Details
-     *
-     * @param requestDTO patient id and Details
-     * @return MedicalReview Details
+     * Saves medical review summay details.
+     * 
+     * @param requestDTO
+     * @return
      */
     @PostMapping("/summary-create")
     public SuccessResponse<GeneralMedicalReviewSummaryDTO> createSummaryDetails(@RequestBody GeneralMedicalReviewSummaryDTO requestDTO) {
         return new SuccessResponse<>(SuccessCode.MEDICAL_REVIEW_CREATED,
                 medicalReviewService.saveSummaryDetails(requestDTO) , HttpStatus.OK);
+    }
+           
+
+    /**
+     * create medical Review
+     * 
+     * @param requestDTO patient id and Details
+     * @return MedicalReviewId
+     */
+    @PostMapping("/iccm-under-2months/create")
+    public SuccessResponse<Map<String, String>> createICCMUnder2months(@RequestBody UnderFiveIccmDTO iccmdto) {
+        return new SuccessResponse<>(SuccessCode.MEDICAL_REVIEW_CREATED,
+            medicalReviewService.createICCMUnder2months(iccmdto), HttpStatus.OK);
+    }
+
+    /**
+     * Get medical Review Details
+     *
+     * @param requestDTO patient id and Details
+     * @return MedicalReview Details
+     */     
+    @PostMapping("/iccm-under-2months/details")
+    public SuccessResponse<Map<String, Object>> getIccmUnder2MSummary(@RequestBody MedicalReviewRequestDTO request) {
+        return new SuccessResponse<Map<String, Object>>(SuccessCode.GOT_MEDICAL_REVIEW_DETAILS, medicalReviewService.getIccmUnder2MSummary(request), HttpStatus.OK);
+    }
+
+    /**
+     * create medical Review
+     * 
+     * @param requestDTO patient id and Details
+     * @return MedicalReviewId
+     */
+    @PostMapping("/iccm-under-5years/create")
+    public SuccessResponse<Map<String, String>> createICCMUnder5Years(@RequestBody UnderFiveIccmDTO iccmdto) {
+        return new SuccessResponse<>(SuccessCode.MEDICAL_REVIEW_CREATED,
+            medicalReviewService.createICCMUnder5Years(iccmdto), HttpStatus.OK);    }
+
+    /**
+     * Get medical Review Details
+     *
+     * @param requestDTO patient id and Details
+     * @return MedicalReview Details
+     */
+    @PostMapping("/iccm-under-5years/details")
+    public SuccessResponse<Map<String, Object>> getIccmUnder2YSummary(@RequestBody MedicalReviewRequestDTO request) {
+        return new SuccessResponse<Map<String, Object>>(SuccessCode.GOT_MEDICAL_REVIEW_DETAILS, medicalReviewService.getIccmUnder5YSummary(request), HttpStatus.OK);
     }
 }
 

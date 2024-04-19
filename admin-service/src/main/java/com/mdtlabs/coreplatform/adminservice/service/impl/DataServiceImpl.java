@@ -7,6 +7,8 @@ import java.util.Objects;
 
 import com.mdtlabs.coreplatform.commonservice.common.model.entity.ApiRolePermission;
 import com.mdtlabs.coreplatform.commonservice.common.repository.ApiRolePermissionRepository;
+
+import org.apache.commons.lang3.StringUtils;
 import org.modelmapper.ModelMapper;
 import org.modelmapper.TypeToken;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -106,7 +108,7 @@ public class DataServiceImpl implements DataService {
             pageable = Pagination.setPagination(request.getSkip(), request.getLimit(), orders);
         }
         Page<Map<String, Object>> villages = villageRepository.getRegionDetailsByCountry(request.getCountryId(), searchTerm, pageable);
-        response.setData(villages.toList());
+        response.setData((!StringUtils.isEmpty(searchTerm) && villages.isEmpty()) ? null : villages.toList());
         response.setTotalCount(villages.getTotalElements());
         return response;
     }

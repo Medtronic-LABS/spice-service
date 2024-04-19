@@ -1,5 +1,7 @@
 package com.mdtlabs.coreplatform.spiceservice.medicalreview.service.impl;
 
+import java.util.Map;
+
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
@@ -8,7 +10,9 @@ import com.mdtlabs.coreplatform.spiceservice.apiinterface.FhirServiceApiInterfac
 import com.mdtlabs.coreplatform.spiceservice.common.dto.GeneralMedicalReviewDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.GeneralMedicalReviewSummaryDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.GeneralMedicalReviewSummaryDetailsDTO;
+import com.mdtlabs.coreplatform.spiceservice.common.dto.MedicalReviewRequestDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.RequestDTO;
+import com.mdtlabs.coreplatform.spiceservice.common.dto.UnderFiveIccmDTO;
 import com.mdtlabs.coreplatform.spiceservice.medicalreview.service.MedicalReviewService;
 
 /**
@@ -52,4 +56,40 @@ public class MedicalReviewServiceImpl implements MedicalReviewService {
                 summaryDTO);
     }
 
+
+    /**
+     * {@inheritDoc}
+     */
+    @Override
+    public Map<String, String> createICCMUnder2months(UnderFiveIccmDTO iccmdto) {
+        return fhirServiceApiInterface.createICCMUnder2months(CommonUtil.getAuthToken(), CommonUtil.getClient(),
+                iccmdto);
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    @Override
+    public Map<String, Object> getIccmUnder2MSummary(MedicalReviewRequestDTO requestDTO) {
+        return fhirServiceApiInterface.getIccmUnder2MSummary(CommonUtil.getAuthToken(), CommonUtil.getClient(),
+                requestDTO);
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    @Override
+    public Map<String, String> createICCMUnder5Years(UnderFiveIccmDTO iccmdto) {
+        return fhirServiceApiInterface.createICCMUnder5Years(CommonUtil.getAuthToken(), CommonUtil.getClient(),
+                iccmdto);
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    @Override
+    public Map<String, Object> getIccmUnder5YSummary(MedicalReviewRequestDTO requestDTO) {
+        return fhirServiceApiInterface.getIccmUnder2YSummary(CommonUtil.getAuthToken(), CommonUtil.getClient(),
+                requestDTO);
+    }
 }
