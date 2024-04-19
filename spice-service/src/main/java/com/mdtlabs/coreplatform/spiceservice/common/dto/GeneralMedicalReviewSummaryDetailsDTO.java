@@ -20,6 +20,8 @@ public class GeneralMedicalReviewSummaryDetailsDTO {
 
     private String presentingComplaintsNotes;
 
+    private String patientStatus;
+
     private List<String> systemicExaminations;
 
     private String systemicExaminationsNotes;

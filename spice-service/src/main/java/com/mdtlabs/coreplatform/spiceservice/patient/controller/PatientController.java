@@ -4,10 +4,13 @@ import java.util.List;
 import java.util.Map;
 import java.util.Objects;
 
+import com.mdtlabs.coreplatform.commonservice.common.exception.Validation;
 import com.mdtlabs.coreplatform.spiceservice.common.Constants;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.PatientDetailsDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.PatientRequestDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.PatientDTO;
+import com.mdtlabs.coreplatform.spiceservice.common.dto.ReferralDetailsDTO;
+import com.mdtlabs.coreplatform.spiceservice.common.dto.ReferralTicketDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.RequestDTO;
 import com.mdtlabs.coreplatform.spiceservice.message.SuccessCode;
 import com.mdtlabs.coreplatform.spiceservice.message.SuccessResponse;
@@ -94,5 +97,31 @@ public class PatientController {
     public SuccessResponse<Boolean> updatePatientStatus(@RequestBody RequestDTO requestDTO) {
         return new SuccessResponse<>(SuccessCode.UPDATED_PATIENT_STATUS,
                 patientService.updateStatusOfServiceRequest(requestDTO), HttpStatus.OK);
+    }
+
+    /**
+     * Get Patient Referral Ticket by PatientId
+     * @param requestDTO patient Id
+     * @return List of Tickets
+     */
+    @PostMapping("/referral-tickets")
+    public SuccessResponse<ReferralTicketDTO> getReferralTicket(@RequestBody RequestDTO requestDTO) {
+        List<ReferralTicketDTO> referralTicketDTOS = patientService.getReferralTickets(requestDTO);
+        if (referralTicketDTOS.isEmpty()) {
+            throw new Validation(1001);
+        }
+        return new SuccessResponse<>(SuccessCode.GOT_PATIENT_TICKETS, referralTicketDTOS.getFirst(), HttpStatus.OK);
+    }
+
+    /**
+     * Create Patient Referral Ticket by PatientId
+     *
+     * @param referralTicketDTO patient Id
+     * @return List of Tickets
+     */
+    @PostMapping("/referral-tickets/create")
+    public SuccessResponse<ReferralDetailsDTO> createReferralTicket(@RequestBody ReferralDetailsDTO referralTicketDTO) {
+        return new SuccessResponse<>(SuccessCode.REFERRAL_TICKET_SAVE, patientService.createReferralTicket(referralTicketDTO)
+        , HttpStatus.OK);
     }
 }

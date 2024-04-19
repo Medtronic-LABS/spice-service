@@ -193,14 +193,14 @@ public class StaticDataServiceImpl implements StaticDataService {
         for (String meta : metaNames) {
             switch (meta) {
                 case Constants.SYMPTOMS:
-                    staticData.setSymptomsAll(
+                    staticData.setSymptoms(
                             modelMapper.map(metaDatas.get(Constants.SYMPTOMS), new TypeToken<List<Symptom>>() {
                             }.getType()));
                     break;
                 case Constants.SYMPTOMS_BY_CATEGORY:
                     List<MetaDataDTO> symptomsByCategory = metaDatas.get(Constants.SYMPTOMS).stream()
                             .filter(metaData -> type.equals(metaData.getCategory())).collect(Collectors.toList());
-                    staticData.setSymptomsAll(modelMapper.map(symptomsByCategory, new TypeToken<List<Symptom>>() {
+                    staticData.setSymptoms(modelMapper.map(symptomsByCategory, new TypeToken<List<Symptom>>() {
                     }.getType()));
                     break;
                 case Constants.PRESENTING_COMPLAINTS:

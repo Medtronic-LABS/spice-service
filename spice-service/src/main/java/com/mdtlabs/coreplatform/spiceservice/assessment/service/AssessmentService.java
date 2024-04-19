@@ -26,10 +26,4 @@ public interface AssessmentService {
 	 */
 	AssessmentDTO createAssessment(AssessmentDTO assessmentDTO);
 
-	/**
-	 * Get Patient Referral Ticket by PatientId
-	 * @param requestDTO patient Id
-	 * @return List of Tickets
-	 */
-	List<ReferralTicketDTO> getReferralTickets(RequestDTO requestDTO);
 }

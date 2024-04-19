@@ -1,6 +1,7 @@
 package com.mdtlabs.coreplatform.spiceservice.common.dto;
 
 import java.util.Date;
+import java.util.List;
 
 import lombok.Data;
 
@@ -14,7 +15,11 @@ import lombok.Data;
 @Data
 public class GeneralMedicalReviewSummaryDTO {
 
-    private String medicalSupplies;
+    private String id;
+
+    private List<String> medicalSupplies;
+
+    private String memberId;
 
     private String cost;
 
@@ -22,6 +27,10 @@ public class GeneralMedicalReviewSummaryDTO {
 
     private String patientStatus;
 
-    private ProvenanceDTO provenanceDTO;
+    private String patientReference;
+
+    private List<String> assessmentType;
+
+    private ProvenanceDTO provenance;
 
 }

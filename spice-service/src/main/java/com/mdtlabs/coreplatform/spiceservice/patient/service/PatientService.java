@@ -6,9 +6,9 @@ import java.util.Map;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.PatientDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.PatientDetailsDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.PatientRequestDTO;
+import com.mdtlabs.coreplatform.spiceservice.common.dto.ReferralDetailsDTO;
+import com.mdtlabs.coreplatform.spiceservice.common.dto.ReferralTicketDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.RequestDTO;
-
-import java.util.List;
 
 /**
  * <p>
@@ -57,4 +57,21 @@ public interface PatientService {
      * @return FHIR response object
      */
     Boolean updateStatusOfServiceRequest(RequestDTO requestDTO);
+
+    /**
+     * Get Patient Referral Ticket by PatientId
+     * @param requestDTO patient Id
+     * @return List of Tickets
+     */
+    List<ReferralTicketDTO> getReferralTickets(RequestDTO requestDTO);
+
+
+    /**
+     * Create Patient Referral Ticket by PatientId
+     *
+     * @param referralTicketDTO patient Id
+     * @return List of Tickets
+     */
+    ReferralDetailsDTO createReferralTicket(ReferralDetailsDTO referralTicketDTO);
+
 }

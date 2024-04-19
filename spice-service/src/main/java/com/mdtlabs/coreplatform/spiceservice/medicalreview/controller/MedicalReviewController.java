@@ -1,6 +1,7 @@
 package com.mdtlabs.coreplatform.spiceservice.medicalreview.controller;
 
 import com.mdtlabs.coreplatform.spiceservice.common.dto.GeneralMedicalReviewDTO;
+import com.mdtlabs.coreplatform.spiceservice.common.dto.GeneralMedicalReviewSummaryDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.GeneralMedicalReviewSummaryDetailsDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.RequestDTO;
 import com.mdtlabs.coreplatform.spiceservice.medicalreview.service.MedicalReviewService;
@@ -53,6 +54,18 @@ public class MedicalReviewController {
     public SuccessResponse<GeneralMedicalReviewSummaryDetailsDTO> getMedicalReviewDetails(@RequestBody RequestDTO requestDTO) {
         return new SuccessResponse<>(SuccessCode.GOT_MEDICAL_REVIEW_DETAILS,
                 medicalReviewService.getGeneralMedicalReviewDetails(requestDTO) , HttpStatus.OK);
+    }
+
+    /**
+     * Get medical Review Details
+     *
+     * @param requestDTO patient id and Details
+     * @return MedicalReview Details
+     */
+    @PostMapping("/summary-create")
+    public SuccessResponse<GeneralMedicalReviewSummaryDTO> createSummaryDetails(@RequestBody GeneralMedicalReviewSummaryDTO requestDTO) {
+        return new SuccessResponse<>(SuccessCode.MEDICAL_REVIEW_CREATED,
+                medicalReviewService.saveSummaryDetails(requestDTO) , HttpStatus.OK);
     }
 }
 

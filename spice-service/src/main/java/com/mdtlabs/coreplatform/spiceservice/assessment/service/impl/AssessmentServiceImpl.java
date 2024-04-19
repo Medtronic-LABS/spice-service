@@ -26,12 +26,4 @@ public class AssessmentServiceImpl implements AssessmentService {
 		return fhirServiceApiInterface.assessmentCreate(CommonUtil.getAuthToken(), CommonUtil.getClient(), assessmentDTO);
 	}
 
-	/**
-	 * {@inheritDoc}
-	 */
-	@Override
-	public List<ReferralTicketDTO> getReferralTickets(RequestDTO requestDTO) {
-		return fhirServiceApiInterface.getReferralTickets(CommonUtil.getAuthToken(), CommonUtil.getClient(), requestDTO);
-	}
-
 }

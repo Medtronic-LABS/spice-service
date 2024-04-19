@@ -62,7 +62,4 @@ public class StaticMetaDataResponseDTO {
 
 	private List<MetaDataDTO> motherDeliveryStatus;
 
-	private List<Symptom> symptomsAll;
-
-
 }

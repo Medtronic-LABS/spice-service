@@ -47,18 +47,4 @@ public class AssessmentController {
 		return ResponseEntity.ok().body(assessmentService.createAssessment(assessmentDTO));
     }
 
-	/**
-	 * Get Patient Referral Ticket by PatientId
-	 * @param requestDTO patient Id
-	 * @return List of Tickets
-	 */
-	@PostMapping("/referral-tickets")
-	public SuccessResponse<ReferralTicketDTO> getReferralTicket(@RequestBody RequestDTO requestDTO) {
-		List<ReferralTicketDTO> referralTicketDTOS = assessmentService.getReferralTickets(requestDTO);
-		if (referralTicketDTOS.isEmpty()) {
-			throw new Validation(1001);
-		}
-		return new SuccessResponse<>(SuccessCode.GOT_PATIENT_TICKETS, referralTicketDTOS.getFirst(), HttpStatus.OK);
-	}
-
 }
