@@ -133,6 +133,7 @@ public interface FhirServiceApiInterface {
      *
      * @param authToken  auth token
      * @param client     auth client
+<<<<<<< HEAD
      * @param requestDTO assessment Details
      * @return Ticket Details
      */
@@ -143,6 +144,8 @@ public interface FhirServiceApiInterface {
      * To Get referral Tickets
      * @param authToken auth token
      * @param client auth client
+=======
+>>>>>>> 65df33f0 (Feature: Add BP/BG and Height/Weight details)
      * @param requestDTO assessment Details
      * @return Ticket Details
      */
@@ -271,6 +274,7 @@ public interface FhirServiceApiInterface {
     public GeneralMedicalReviewSummaryDetailsDTO getIccmGeneralMedialReview(@RequestHeader("Authorization") String token, @RequestHeader("client") String client, @RequestBody RequestDTO requestDTO) throws FeignException;
 
     /**
+<<<<<<< HEAD
      * Create Medical Review ICCM general Summary
      * @param token auth Token
      * @param client auth Client
@@ -291,6 +295,8 @@ public interface FhirServiceApiInterface {
     public Map<String, String> createICCMUnder2months(@RequestHeader("Authorization") String token, @RequestHeader("client") String client, @RequestBody UnderFiveIccmDTO iccmdto) throws FeignException;
 
     /**
+=======
+>>>>>>> 65df33f0 (Feature: Add BP/BG and Height/Weight details)
      * Endpoint for creating a value observation related to ANC pregnancy, specifically for weight and blood pressure.
      *
      * @param token      The authorization token provided in the request header.
@@ -325,8 +331,8 @@ public interface FhirServiceApiInterface {
      * @throws FeignException in case of errors during communication with the backend service.
      */
     @PostMapping("/medical-review/anc-pregnancy/details")
-    public MedicalReviewPregnancySummaryDetailsDTO getMedicalReviewDetails(@RequestHeader("Authorization") String token, @RequestHeader("client") String client, @RequestBody RequestDTO requestDTO) throws FeignException;
-
+    public MedicalReviewPregnancySummaryDetailsDTO getPregnancyMedicalReviewDetails(@RequestHeader("Authorization") String token, @RequestHeader("client") String client, @RequestBody RequestDTO requestDTO) throws FeignException;
+    
     /**
      * Gets a medical review details of under two months.
      * 
@@ -373,4 +379,5 @@ public interface FhirServiceApiInterface {
      */
     @PostMapping("/prescription-request/list")
     public PrescriptionRequestDTO getPrescriptionRequest(@RequestHeader("Authorization") String token, @RequestHeader("client") String client,@RequestBody RequestDTO requestDTO) throws FeignException;
+
 }

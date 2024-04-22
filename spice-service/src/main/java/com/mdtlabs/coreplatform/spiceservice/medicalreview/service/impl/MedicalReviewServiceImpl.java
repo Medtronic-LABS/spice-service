@@ -10,17 +10,16 @@ import com.mdtlabs.coreplatform.spiceservice.common.dto.GeneralMedicalReviewSumm
 import com.mdtlabs.coreplatform.spiceservice.common.dto.MedicalReviewPregnancySummaryDetailsDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.ObservationDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.RequestDTO;
+
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.ResponseEntity;
 import org.springframework.stereotype.Service;
 
 import com.mdtlabs.coreplatform.commonservice.common.CommonUtil;
 import com.mdtlabs.coreplatform.spiceservice.apiinterface.FhirServiceApiInterface;
-import com.mdtlabs.coreplatform.spiceservice.common.dto.GeneralMedicalReviewDTO;
-import com.mdtlabs.coreplatform.spiceservice.common.dto.GeneralMedicalReviewSummaryDTO;
-import com.mdtlabs.coreplatform.spiceservice.common.dto.GeneralMedicalReviewSummaryDetailsDTO;
+
 import com.mdtlabs.coreplatform.spiceservice.common.dto.MedicalReviewRequestDTO;
-import com.mdtlabs.coreplatform.spiceservice.common.dto.RequestDTO;
+
 import com.mdtlabs.coreplatform.spiceservice.common.dto.UnderFiveIccmDTO;
 import com.mdtlabs.coreplatform.spiceservice.medicalreview.service.MedicalReviewService;
 
@@ -123,7 +122,7 @@ public class MedicalReviewServiceImpl implements MedicalReviewService {
      */
     @Override
     public MedicalReviewPregnancySummaryDetailsDTO getPregnancyMedicalReviewDetails(RequestDTO requestDTO) {
-        return fhirServiceApiInterface.getMedicalReviewDetails(CommonUtil.getAuthToken(), CommonUtil.getClient(),
+        return fhirServiceApiInterface.getPregnancyMedicalReviewDetails(CommonUtil.getAuthToken(), CommonUtil.getClient(),
                 requestDTO);
     }
 }

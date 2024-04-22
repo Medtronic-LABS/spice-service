@@ -17,6 +17,7 @@ import java.util.Map;
 
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
+import org.springframework.http.ResponseEntity;
 import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
@@ -122,6 +123,18 @@ public class MedicalReviewController {
     }
 
     /**
+     * Endpoint for retrieving details of a medical review related to ANC pregnancy.
+     *
+     * @param requestDTO The RequestDTO containing necessary information for fetching pregnancy medical review details.
+     * @return A SuccessResponse containing the details of the pregnancy medical review and a success code.
+     */
+    @PostMapping("/anc-pregnancy/details")
+    public SuccessResponse<MedicalReviewPregnancySummaryDetailsDTO> getPregnancyMedicalReviewDetails(@RequestBody RequestDTO requestDTO) {
+        return new SuccessResponse<>(SuccessCode.GOT_MEDICAL_REVIEW_DETAILS,
+                medicalReviewService.getPregnancyMedicalReviewDetails(requestDTO), HttpStatus.OK);
+    }
+
+    /**
      * Endpoint for creating a general medical review related to ANC pregnancy.
      *
      * @param requestDTO The MedicalReviewDTO containing information for the medical review to be created.
@@ -161,17 +174,5 @@ public class MedicalReviewController {
                 medicalReviewService.createValueObservation(observationDTO), HttpStatus.OK);
     }
 
-    /**
-     * Endpoint for retrieving details of a medical review related to ANC pregnancy.
-     *
-     * @param requestDTO The RequestDTO containing necessary information for fetching pregnancy medical review details.
-     * @return A SuccessResponse containing the details of the pregnancy medical review and a success code.
-     */
-    @PostMapping("/anc-pregnancy/details")
-    public SuccessResponse<MedicalReviewPregnancySummaryDetailsDTO> getPregnancyMedicalReviewDetails(@RequestBody RequestDTO requestDTO) {
-        return new SuccessResponse<>(SuccessCode.GOT_MEDICAL_REVIEW_DETAILS,
-                medicalReviewService.getPregnancyMedicalReviewDetails(requestDTO), HttpStatus.OK);
-
-    }
 }
 
