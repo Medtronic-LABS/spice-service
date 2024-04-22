@@ -115,5 +115,11 @@ public interface MedicationService {
 	 * @return List<DosageForm>
 	 */
 	public List<DosageForm> getDosageForms();
-    
+
+	/**
+	 * Gets a list of Medication.
+	 *
+	 * @return List<MedicationDTO>
+	 */
+	ResponseListDTO<MedicationDTO> searchMedicationByName(SearchRequestDTO requestDTO);
 }

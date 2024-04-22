@@ -168,4 +168,20 @@ public class MedicationController {
         return new SuccessResponse<>(SuccessCode.GET_MEDICATIONS, dosageForms, Long.valueOf(dosageForms.size()),
             HttpStatus.OK);
     }
+
+    /**
+     * <p>
+     * This method is used to retrieve single medication's details using
+     * medication name.
+     * </p>
+     *
+     * @param requestDto - request dto
+     * @return Medication Entity
+     */
+    @PostMapping("/search")
+    public SuccessResponse<MedicationDTO> searchMedicationByName(@RequestBody SearchRequestDTO requestDto) {
+        ResponseListDTO<MedicationDTO> medications = medicationService.searchMedicationByName(requestDto);
+        return new SuccessResponse<>(SuccessCode.GET_MEDICATIONS, medications.getData(), medications.getTotalCount(),
+                HttpStatus.OK);
+    }
 }

@@ -5,6 +5,7 @@ import java.util.HashSet;
 import java.util.List;
 import java.util.Objects;
 import java.util.Set;
+import java.util.stream.Collectors;
 
 import org.apache.commons.lang3.StringUtils;
 import org.modelmapper.Conditions;
@@ -206,4 +207,24 @@ public class MedicationServiceImpl implements MedicationService {
     public List<DosageForm> getDosageForms() {
         return dosageFormRepository.findAll();
     }
+
+    /**
+     * {@inheritDoc }
+     */
+    @Override
+    public ResponseListDTO<MedicationDTO> searchMedicationByName(SearchRequestDTO requestDTO) {
+
+        Pageable pageable = Pagination.setPagination(requestDTO.getSkip(), requestDTO.getLimit(), Constants.UPDATED_AT,
+                true);
+        Page<Medication> medicationList=medicationRepository.findByNameStartsWith(requestDTO.getSearchTerm(),pageable);
+        if (Objects.isNull(medicationList)) {
+            throw new DataNotFoundException(12008);
+        }
+
+        List<MedicationDTO> medicationDTOList = medicationList.getContent().stream()
+                .map(medication -> mapper.map(medication, MedicationDTO.class))
+                .collect(Collectors.toList());
+        return new ResponseListDTO<>(medicationDTOList, medicationList.getTotalElements());
+    }
+
 }
