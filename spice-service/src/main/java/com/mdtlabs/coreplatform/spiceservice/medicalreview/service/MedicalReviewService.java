@@ -8,6 +8,14 @@ import com.mdtlabs.coreplatform.spiceservice.common.dto.GeneralMedicalReviewSumm
 import com.mdtlabs.coreplatform.spiceservice.common.dto.MedicalReviewRequestDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.RequestDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.UnderFiveIccmDTO;
+import com.mdtlabs.coreplatform.spiceservice.common.dto.FhirResponseDTO;
+import com.mdtlabs.coreplatform.spiceservice.common.dto.MedicalReviewDTO;
+import com.mdtlabs.coreplatform.spiceservice.common.dto.MedicalReviewPregnancySummaryDetailsDTO;
+import com.mdtlabs.coreplatform.spiceservice.common.dto.ObservationDTO;
+import com.mdtlabs.coreplatform.spiceservice.common.dto.RequestDTO;
+import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.annotation.RequestBody;
+
 
 /**
  * <p>
@@ -21,6 +29,7 @@ public interface MedicalReviewService {
 
     /**
      * Create General Medical Review
+     *
      * @param generalMedicalReviewDTO Medical Review Details
      * @return GeneralMedicalReviewDTO
      */
@@ -28,6 +37,7 @@ public interface MedicalReviewService {
 
     /**
      * Get Medical Review Summary
+     *
      * @param requestDTO EncounterId
      * @return Summary Details
      */
@@ -71,4 +81,36 @@ public interface MedicalReviewService {
      * @return Map<String, Object>
      */ 
     Map<String, Object> getIccmUnder5YSummary(MedicalReviewRequestDTO requestDTO);
+
+    /**
+     * Creates a new value observation in the FHIR database.
+     * This method constructs an observation resource with the provided observation DTO
+     * and saves it to the FHIR server using a bundle transaction.
+     *
+     * @param observationDTO The observation DTO containing details of the observation to be created.
+     * @return ResponseEntity containing the response DTO indicating the result of the operation.
+     */
+    ResponseEntity<FhirResponseDTO> createValueObservation(@RequestBody ObservationDTO observationDTO);
+
+    /**
+     * Sets medical observations based on medical review data.
+     * This method constructs observation resources for various medical review data
+     * and saves them to the FHIR server using a bundle transaction.
+     *
+     * @param medicalReviewDTO The medical review DTO containing the data for setting observations.
+     * @return ResponseEntity containing the response DTO indicating the result of the operation.
+     */
+    MedicalReviewDTO createMedicalReview(@RequestBody MedicalReviewDTO medicalReviewDTO);
+
+    /**
+     * Retrieves pregnancy summary details for a medical review based on the given identifier.
+     * <p>
+     * This method fetches and returns pregnancy summary details related to a specific medical review.
+     * It takes an identifier as input to locate the desired medical review.
+     *
+     * @param requestDTO The unique identifier of the medical review.
+     * @return MedicalReviewPregnancySummaryDetailsDTO containing pregnancy summary details.
+     */
+    MedicalReviewPregnancySummaryDetailsDTO getPregnancyMedicalReviewDetails(RequestDTO requestDTO);
+
 }

@@ -7,11 +7,15 @@ import com.mdtlabs.coreplatform.spiceservice.common.dto.AssessmentDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.GeneralMedicalReviewDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.GeneralMedicalReviewSummaryDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.GeneralMedicalReviewSummaryDetailsDTO;
+import com.mdtlabs.coreplatform.spiceservice.common.dto.FhirResponseDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.HouseholdDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.HouseholdMemberDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.HouseholdMemberSequenceDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.HouseholdSequenceDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.MedicalReviewRequestDTO;
+import com.mdtlabs.coreplatform.spiceservice.common.dto.MedicalReviewDTO;
+import com.mdtlabs.coreplatform.spiceservice.common.dto.MedicalReviewPregnancySummaryDetailsDTO;
+import com.mdtlabs.coreplatform.spiceservice.common.dto.ObservationDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.PatientDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.PatientDetailsDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.PatientRequestDTO;
@@ -42,8 +46,9 @@ public interface FhirServiceApiInterface {
 
     /**
      * Create new Household in FHIR DB
-     * @param token  auth token
-     * @param client auth client
+     *
+     * @param token        auth token
+     * @param client       auth client
      * @param householdDTO Request DTO
      * @return Household Object
      * @throws FeignException
@@ -53,8 +58,9 @@ public interface FhirServiceApiInterface {
 
     /**
      * Create new Household Member in FHIR DB
-     * @param token  auth token
-     * @param client auth client
+     *
+     * @param token              auth token
+     * @param client             auth client
      * @param householdMemberDTO Request DTO
      * @return HouseholdMemberDTO Object
      * @throws FeignException
@@ -64,8 +70,9 @@ public interface FhirServiceApiInterface {
 
     /**
      * Update  Household in FHIR DB
-     * @param token  auth token
-     * @param client auth client
+     *
+     * @param token        auth token
+     * @param client       auth client
      * @param householdDTO Request DTO
      * @return HouseholdDTO Object
      * @throws FeignException
@@ -75,8 +82,9 @@ public interface FhirServiceApiInterface {
 
     /**
      * Update  Household Member in FHIR DB
-     * @param token  auth token
-     * @param client auth client
+     *
+     * @param token              auth token
+     * @param client             auth client
      * @param householdMemberDTO Request DTO
      * @return HouseholdMemberDTO Object
      * @throws FeignException
@@ -86,29 +94,32 @@ public interface FhirServiceApiInterface {
 
     /**
      * Get household from FHIR Db
-     * @param token  auth tokeb
-     * @param client auth client
+     *
+     * @param token       auth tokeb
+     * @param client      auth client
      * @param householdId id
      * @return HouseholdDTO object
      * @throws FeignException
      */
     @GetMapping("/household/${householdId}")
     public HouseholdDTO getHouseHold(@RequestHeader("Authorization") String token, @RequestHeader("client") String client, @PathVariable(value = "householdId") String householdId) throws FeignException;
-    
+
     /**
      * To create Assessment
-     * @param authToken auth token
-     * @param client auth client
+     *
+     * @param authToken     auth token
+     * @param client        auth client
      * @param assessmentDTO assessment Details
      * @return Assessment Details
      */
     @PostMapping("/assessment/create")
-	public AssessmentDTO assessmentCreate(@RequestHeader("Authorization") String authToken, @RequestHeader("client") String client, @RequestBody AssessmentDTO assessmentDTO) throws FeignException;
+    public AssessmentDTO assessmentCreate(@RequestHeader("Authorization") String authToken, @RequestHeader("client") String client, @RequestBody AssessmentDTO assessmentDTO) throws FeignException;
 
     /**
      * Search  Patient in FHIR DB
-     * @param token  auth token
-     * @param client auth client
+     *
+     * @param token             auth token
+     * @param client            auth client
      * @param patientRequestDTO Request DTO
      * @return PatientDTO Object
      */
@@ -117,8 +128,9 @@ public interface FhirServiceApiInterface {
 
     /**
      * To Get referral Tickets
-     * @param authToken auth token
-     * @param client auth client
+     *
+     * @param authToken  auth token
+     * @param client     auth client
      * @param requestDTO assessment Details
      * @return Ticket Details
      */
@@ -139,8 +151,9 @@ public interface FhirServiceApiInterface {
 
     /**
      * Search  Patient in FHIR DB
-     * @param token  auth token
-     * @param client auth client
+     *
+     * @param token      auth token
+     * @param client     auth client
      * @param patientDTO Request DTO
      * @return PatientDTO Object
      * @throws FeignException
@@ -150,8 +163,9 @@ public interface FhirServiceApiInterface {
 
     /**
      * To Get list of patients
-     * @param token auth token
-     * @param client auth client
+     *
+     * @param token             auth token
+     * @param client            auth client
      * @param patientRequestDTO Request DTO
      * @return PatientDTO Object
      * @throws FeignException
@@ -161,8 +175,9 @@ public interface FhirServiceApiInterface {
 
     /**
      * To Get patient status
-     * @param authToken auth token
-     * @param client auth client
+     *
+     * @param authToken  auth token
+     * @param client     auth client
      * @param requestDTO request Details
      * @return Ticket Details
      */
@@ -171,8 +186,9 @@ public interface FhirServiceApiInterface {
 
     /**
      * To update patient status
-     * @param authToken auth token
-     * @param client auth client
+     *
+     * @param authToken  auth token
+     * @param client     auth client
      * @param requestDTO request Details
      * @return Ticket Details
      */
@@ -230,8 +246,9 @@ public interface FhirServiceApiInterface {
 
     /**
      * Create Medical Review ICCM general
-     * @param token auth Token
-     * @param client auth Client
+     *
+     * @param token      auth Token
+     * @param client     auth Client
      * @param requestDTO Medical Review Details
      * @return GeneralMedicalReviewDTO
      * @throws FeignException
@@ -241,8 +258,9 @@ public interface FhirServiceApiInterface {
 
     /**
      * Get Medical Review ICCM general
-     * @param token auth Token
-     * @param client auth Client
+     *
+     * @param token      auth Token
+     * @param client     auth Client
      * @param requestDTO Medical Review Id
      * @return GeneralMedicalReviewSummaryDetailsDTO
      * @throws FeignException
@@ -259,8 +277,7 @@ public interface FhirServiceApiInterface {
      * @throws FeignException
      */
     @PostMapping("/medical-review/summary-create")
-    public GeneralMedicalReviewSummaryDTO createMedicalReviewSummary(@RequestHeader("Authorization") String token, @RequestHeader("client") String client, @RequestBody
-    GeneralMedicalReviewSummaryDTO requestDTO) throws FeignException;
+    public GeneralMedicalReviewSummaryDTO createMedicalReviewSummary(@RequestHeader("Authorization") String token, @RequestHeader("client") String client, @RequestBody GeneralMedicalReviewSummaryDTO requestDTO) throws FeignException;
 
     /**
      * Creates iccm medical review for under two months
@@ -272,9 +289,46 @@ public interface FhirServiceApiInterface {
     public Map<String, String> createICCMUnder2months(@RequestHeader("Authorization") String token, @RequestHeader("client") String client, @RequestBody UnderFiveIccmDTO iccmdto) throws FeignException;
 
     /**
+     * Endpoint for creating a value observation related to ANC pregnancy, specifically for weight and blood pressure.
+     *
+     * @param token      The authorization token provided in the request header.
+     * @param client     The client identifier provided in the request header.
+     * @param requestDTO The ObservationDTO containing information for the value observation to be created.
+     * @return A ResponseEntity containing a FhirResponseDTO with the result of the operation.
+     * @throws FeignException in case of errors during communication with the backend service.
+     */
+    @PostMapping("/medical-review/anc-pregnancy/create-weight-bp")
+    public ResponseEntity<FhirResponseDTO> createValueObservation(@RequestHeader("Authorization") String token, @RequestHeader("client") String client, @RequestBody ObservationDTO requestDTO) throws FeignException;
+
+    /**
+     * Endpoint for creating a general medical review related to ANC pregnancy.
+     *
+     * @param token      The authorization token provided in the request header.
+     * @param client     The client identifier provided in the request header.
+     * @param requestDTO The MedicalReviewDTO containing information for the medical review to be created.
+     * @return The created MedicalReviewDTO.
+     * @throws FeignException in case of errors during communication with the backend service.
+     */
+    @PostMapping("/medical-review/anc-pregnancy/create")
+    public MedicalReviewDTO createGeneralMedicalReview(@RequestHeader("Authorization") String token, @RequestHeader("client") String client, @RequestBody MedicalReviewDTO requestDTO) throws FeignException;
+
+
+    /**
+     * Endpoint for retrieving details of a medical review related to ANC pregnancy.
+     *
+     * @param token      The authorization token provided in the request header.
+     * @param client     The client identifier provided in the request header.
+     * @param requestDTO The RequestDTO containing necessary information for fetching pregnancy medical review details.
+     * @return The details of the pregnancy medical review.
+     * @throws FeignException in case of errors during communication with the backend service.
+     */
+    @PostMapping("/medical-review/anc-pregnancy/details")
+    public MedicalReviewPregnancySummaryDetailsDTO getMedicalReviewDetails(@RequestHeader("Authorization") String token, @RequestHeader("client") String client, @RequestBody RequestDTO requestDTO) throws FeignException;
+
+    /**
      * Gets a medical review details of under two months.
      * 
-     * @param requestDTO
+     * @param request
      * @return Map<String, Object>
      */
     @PostMapping("/iccm-under-2months/details")
@@ -292,7 +346,7 @@ public interface FhirServiceApiInterface {
     /**
      * Gets a medical review details of two months to five years.
      * 
-     * @param requestDTO
+     * @param request
      * @return Map<String, Object>
      */
     @PostMapping("/iccm-under-5years/details")

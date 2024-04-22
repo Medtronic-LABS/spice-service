@@ -2,7 +2,16 @@ package com.mdtlabs.coreplatform.spiceservice.medicalreview.service.impl;
 
 import java.util.Map;
 
+import com.mdtlabs.coreplatform.spiceservice.common.dto.GeneralMedicalReviewDTO;
+import com.mdtlabs.coreplatform.spiceservice.common.dto.GeneralMedicalReviewSummaryDetailsDTO;
+import com.mdtlabs.coreplatform.spiceservice.common.dto.FhirResponseDTO;
+import com.mdtlabs.coreplatform.spiceservice.common.dto.MedicalReviewDTO;
+import com.mdtlabs.coreplatform.spiceservice.common.dto.GeneralMedicalReviewSummaryDTO;
+import com.mdtlabs.coreplatform.spiceservice.common.dto.MedicalReviewPregnancySummaryDetailsDTO;
+import com.mdtlabs.coreplatform.spiceservice.common.dto.ObservationDTO;
+import com.mdtlabs.coreplatform.spiceservice.common.dto.RequestDTO;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.http.ResponseEntity;
 import org.springframework.stereotype.Service;
 
 import com.mdtlabs.coreplatform.commonservice.common.CommonUtil;
@@ -60,10 +69,26 @@ public class MedicalReviewServiceImpl implements MedicalReviewService {
     /**
      * {@inheritDoc}
      */
+    public MedicalReviewDTO createMedicalReview(MedicalReviewDTO medicalReviewDTO) {
+        return fhirServiceApiInterface.createGeneralMedicalReview(CommonUtil.getAuthToken(), CommonUtil.getClient(),
+                medicalReviewDTO);
+    }
+
+    /**
+     * {@inheritDoc}
+     */
     @Override
     public Map<String, String> createICCMUnder2months(UnderFiveIccmDTO iccmdto) {
         return fhirServiceApiInterface.createICCMUnder2months(CommonUtil.getAuthToken(), CommonUtil.getClient(),
                 iccmdto);
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    public ResponseEntity<FhirResponseDTO> createValueObservation(ObservationDTO observationDto) {
+        return fhirServiceApiInterface.createValueObservation(CommonUtil.getAuthToken(), CommonUtil.getClient(),
+                observationDto);
     }
 
     /**
@@ -90,6 +115,15 @@ public class MedicalReviewServiceImpl implements MedicalReviewService {
     @Override
     public Map<String, Object> getIccmUnder5YSummary(MedicalReviewRequestDTO requestDTO) {
         return fhirServiceApiInterface.getIccmUnder2YSummary(CommonUtil.getAuthToken(), CommonUtil.getClient(),
+                requestDTO);
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    @Override
+    public MedicalReviewPregnancySummaryDetailsDTO getPregnancyMedicalReviewDetails(RequestDTO requestDTO) {
+        return fhirServiceApiInterface.getMedicalReviewDetails(CommonUtil.getAuthToken(), CommonUtil.getClient(),
                 requestDTO);
     }
 }

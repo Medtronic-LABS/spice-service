@@ -4,6 +4,9 @@ import com.mdtlabs.coreplatform.spiceservice.common.dto.GeneralMedicalReviewDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.GeneralMedicalReviewSummaryDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.GeneralMedicalReviewSummaryDetailsDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.MedicalReviewRequestDTO;
+import com.mdtlabs.coreplatform.spiceservice.common.dto.MedicalReviewDTO;
+import com.mdtlabs.coreplatform.spiceservice.common.dto.MedicalReviewPregnancySummaryDetailsDTO;
+import com.mdtlabs.coreplatform.spiceservice.common.dto.ObservationDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.RequestDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.UnderFiveIccmDTO;
 import com.mdtlabs.coreplatform.spiceservice.medicalreview.service.MedicalReviewService;
@@ -39,13 +42,14 @@ public class MedicalReviewController {
 
     /**
      * create medical Review
+     *
      * @param requestDTO patient id and Details
      * @return MedicalReviewId
      */
     @PostMapping("/iccm-general/create")
     public SuccessResponse<GeneralMedicalReviewDTO> createGeneralMedicalReview(@RequestBody GeneralMedicalReviewDTO requestDTO) {
         return new SuccessResponse<>(SuccessCode.MEDICAL_REVIEW_CREATED,
-                medicalReviewService.createGeneralMedicalReview(requestDTO) , HttpStatus.OK);
+                medicalReviewService.createGeneralMedicalReview(requestDTO), HttpStatus.OK);
     }
 
     /**
@@ -57,7 +61,7 @@ public class MedicalReviewController {
     @PostMapping("/iccm-general/details")
     public SuccessResponse<GeneralMedicalReviewSummaryDetailsDTO> getMedicalReviewDetails(@RequestBody RequestDTO requestDTO) {
         return new SuccessResponse<>(SuccessCode.GOT_MEDICAL_REVIEW_DETAILS,
-                medicalReviewService.getGeneralMedicalReviewDetails(requestDTO) , HttpStatus.OK);
+                medicalReviewService.getGeneralMedicalReviewDetails(requestDTO), HttpStatus.OK);
     }
 
     /**
@@ -71,12 +75,11 @@ public class MedicalReviewController {
         return new SuccessResponse<>(SuccessCode.MEDICAL_REVIEW_CREATED,
                 medicalReviewService.saveSummaryDetails(requestDTO) , HttpStatus.OK);
     }
-           
 
     /**
      * create medical Review
      * 
-     * @param requestDTO patient id and Details
+     * @param iccmdto patient id and Details
      * @return MedicalReviewId
      */
     @PostMapping("/iccm-under-2months/create")
@@ -88,7 +91,7 @@ public class MedicalReviewController {
     /**
      * Get medical Review Details
      *
-     * @param requestDTO patient id and Details
+     * @param request patient id and Details
      * @return MedicalReview Details
      */     
     @PostMapping("/iccm-under-2months/details")
@@ -99,7 +102,7 @@ public class MedicalReviewController {
     /**
      * create medical Review
      * 
-     * @param requestDTO patient id and Details
+     * @param iccmdto patient id and Details
      * @return MedicalReviewId
      */
     @PostMapping("/iccm-under-5years/create")
@@ -110,12 +113,65 @@ public class MedicalReviewController {
     /**
      * Get medical Review Details
      *
-     * @param requestDTO patient id and Details
+     * @param request patient id and Details
      * @return MedicalReview Details
      */
     @PostMapping("/iccm-under-5years/details")
     public SuccessResponse<Map<String, Object>> getIccmUnder2YSummary(@RequestBody MedicalReviewRequestDTO request) {
         return new SuccessResponse<Map<String, Object>>(SuccessCode.GOT_MEDICAL_REVIEW_DETAILS, medicalReviewService.getIccmUnder5YSummary(request), HttpStatus.OK);
+    }
+
+    /**
+     * Endpoint for creating a general medical review related to ANC pregnancy.
+     *
+     * @param requestDTO The MedicalReviewDTO containing information for the medical review to be created.
+     * @return A SuccessResponse containing the newly created MedicalReviewDTO and a success code.
+     */
+    @PostMapping("/anc-pregnancy/create")
+    public SuccessResponse<MedicalReviewDTO> createGeneralMedicalReview(@RequestBody MedicalReviewDTO requestDTO) {
+        return new SuccessResponse<>(SuccessCode.MEDICAL_REVIEW_CREATED,
+                medicalReviewService.createMedicalReview(requestDTO), HttpStatus.OK);
+    }
+
+    /**
+     * Endpoint for saving weight observations.
+     * This method handles HTTP POST requests to save weight observations.
+     * It receives an observation DTO containing weight data in the request body.
+     *
+     * @param observationDTO The observation DTO containing weight data to be saved.
+     * @return ResponseEntity containing the response DTO indicating the result of the operation.
+     */
+    @PostMapping("/anc-pregnancy/create-weight")
+    public SuccessResponse<ObservationDTO> createWeight(@RequestBody ObservationDTO observationDTO) {
+        return new SuccessResponse<>(SuccessCode.MEDICAL_REVIEW_CREATED,
+                medicalReviewService.createValueObservation(observationDTO), HttpStatus.OK);
+    }
+
+    /**
+     * Endpoint for saving blood pressure observations.
+     * This method handles HTTP POST requests to save blood pressure observations.
+     * It receives an observation DTO containing blood pressure data in the request body.
+     *
+     * @param observationDTO The observation DTO containing blood pressure data to be saved.
+     * @return ResponseEntity containing the response DTO indicating the result of the operation.
+     */
+    @PostMapping("/anc-pregnancy/create-bp")
+    public SuccessResponse<ObservationDTO> createBP(@RequestBody ObservationDTO observationDTO) {
+        return new SuccessResponse<>(SuccessCode.MEDICAL_REVIEW_CREATED,
+                medicalReviewService.createValueObservation(observationDTO), HttpStatus.OK);
+    }
+
+    /**
+     * Endpoint for retrieving details of a medical review related to ANC pregnancy.
+     *
+     * @param requestDTO The RequestDTO containing necessary information for fetching pregnancy medical review details.
+     * @return A SuccessResponse containing the details of the pregnancy medical review and a success code.
+     */
+    @PostMapping("/anc-pregnancy/details")
+    public SuccessResponse<MedicalReviewPregnancySummaryDetailsDTO> getPregnancyMedicalReviewDetails(@RequestBody RequestDTO requestDTO) {
+        return new SuccessResponse<>(SuccessCode.GOT_MEDICAL_REVIEW_DETAILS,
+                medicalReviewService.getPregnancyMedicalReviewDetails(requestDTO), HttpStatus.OK);
+
     }
 }
 
