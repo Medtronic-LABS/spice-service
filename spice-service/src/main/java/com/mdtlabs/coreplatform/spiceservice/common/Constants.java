@@ -78,5 +78,5 @@ public class Constants {
     public static final String META = "meta";
     public static final String MOTHER_DELIVERY_STATUS = "mother_delivery_status";
     public static final String NEONATE_OUTCOME = "neonate_outcome";
-
+    public static final String PRESCRIPTION_STATUS = "Prescription Created SuccessFully";
 }

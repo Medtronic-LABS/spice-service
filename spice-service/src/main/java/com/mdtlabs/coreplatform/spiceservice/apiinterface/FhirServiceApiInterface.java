@@ -4,6 +4,7 @@ import java.util.List;
 import java.util.Map;
 
 import com.mdtlabs.coreplatform.spiceservice.common.dto.AssessmentDTO;
+import com.mdtlabs.coreplatform.spiceservice.common.dto.FhirResponseDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.GeneralMedicalReviewDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.GeneralMedicalReviewSummaryDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.GeneralMedicalReviewSummaryDetailsDTO;
@@ -19,6 +20,7 @@ import com.mdtlabs.coreplatform.spiceservice.common.dto.ObservationDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.PatientDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.PatientDetailsDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.PatientRequestDTO;
+import com.mdtlabs.coreplatform.spiceservice.common.dto.PrescriptionRequestDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.ReferralDetailsDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.ReferralTicketDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.RequestDTO;
@@ -351,4 +353,24 @@ public interface FhirServiceApiInterface {
      */
     @PostMapping("/iccm-under-5years/details")
     public Map<String, Object> getIccmUnder2YSummary(@RequestHeader("Authorization") String token, @RequestHeader("client") String client, @RequestBody MedicalReviewRequestDTO request) throws FeignException;
+
+    /**
+     * Endpoint for creating Medication request
+     * This method handles HTTP POST requests to Create MedicationRequest.
+     *
+     * @param prescriptionRequestDTO The list of prescription DTO containing Prescription details to be saved.
+     * @return ResponseEntity containing the response DTO indicating the result of the operation.
+     */
+    @PostMapping("/prescription-request/save")
+    public ResponseEntity<FhirResponseDTO> createPrescriptionRequest(@RequestHeader("Authorization") String token, @RequestHeader("client") String client,@RequestBody PrescriptionRequestDTO prescriptionRequestDTO) throws FeignException;
+
+    /**
+     * Endpoint for creating Medication request
+     * This method handles HTTP POST requests to Create MedicationRequest.
+     *
+     * @param requestDTO The list of prescription DTO containing Prescription details to be saved.
+     * @return ResponseEntity containing the response DTO indicating the result of the operation.
+     */
+    @PostMapping("/prescription-request/list")
+    public PrescriptionRequestDTO getPrescriptionRequest(@RequestHeader("Authorization") String token, @RequestHeader("client") String client,@RequestBody RequestDTO requestDTO) throws FeignException;
 }
