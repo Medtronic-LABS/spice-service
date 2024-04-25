@@ -5,13 +5,17 @@ import java.util.Map;
 
 import org.springframework.cloud.openfeign.FeignClient;
 import org.springframework.http.MediaType;
+import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestHeader;
 
+import com.mdtlabs.coreplatform.commonservice.common.Constants;
 import com.mdtlabs.coreplatform.commonservice.common.model.dto.SearchRequestDTO;
+import com.mdtlabs.coreplatform.commonservice.common.model.dto.UserResponseDTO;
 import com.mdtlabs.coreplatform.commonservice.common.model.dto.VillageDTO;
+import com.mdtlabs.coreplatform.commonservice.common.model.entity.HealthFacility;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.HealthFacilityDTO;
 
 /**
@@ -36,5 +40,8 @@ public interface AdminServiceApiInterface {
     @PostMapping("/villages-by-ids")
     List<VillageDTO> getVillageByIds(@RequestHeader("Authorization") String token, @RequestHeader("client") String client, @RequestBody List<Long> request);
 
-    
+    @PostMapping("/healthfacility/all")
+    List<HealthFacilityDTO> getAllHealthFacilities(@RequestHeader(Constants.AUTHORIZATION) String authorization,
+                                                                @RequestHeader(Constants.CLIENT) String client);
+
 }

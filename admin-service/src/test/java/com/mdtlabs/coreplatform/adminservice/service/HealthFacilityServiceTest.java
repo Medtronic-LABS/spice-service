@@ -2,6 +2,10 @@ package com.mdtlabs.coreplatform.adminservice.service;
 
 import static org.junit.Assert.assertNotNull;
 import static org.junit.Assert.assertThrows;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.mockito.Mockito.times;
+import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.verifyNoMoreInteractions;
 import static org.mockito.Mockito.when;
 
@@ -10,6 +14,7 @@ import java.util.List;
 import java.util.Optional;
 import java.util.Set;
 
+import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.InjectMocks;
@@ -288,5 +293,33 @@ public class HealthFacilityServiceTest {
         response = healthFacilityService.getVillagesByFacility(tenantIds);
         assertNotNull(response);
 
+    }
+
+    @Test
+    void shouldReturnAllHealthFacilitiesWhenExist() {
+        List<HealthFacility> mockFacilities = new ArrayList<>();
+        HealthFacility mockFacility = new HealthFacility();
+        mockFacilities.add(mockFacility);
+
+        when(healthFacilityRepository.findAllByIsDeletedFalseAndIsActiveTrue()).thenReturn(mockFacilities);
+
+        List<HealthFacilityDTO> response = healthFacilityService.getAllHealthFacilities();
+
+        verify(healthFacilityRepository, times(1)).findAllByIsDeletedFalseAndIsActiveTrue();
+        Assertions.assertNotNull(response);
+        assertEquals(1, response.size());
+    }
+
+    @Test
+    void shouldReturnEmptyListWhenNoHealthFacilitiesExist() {
+        List<HealthFacility> mockFacilities = new ArrayList<>();
+
+        when(healthFacilityRepository.findAllByIsDeletedFalseAndIsActiveTrue()).thenReturn(mockFacilities);
+
+        List<HealthFacilityDTO> response = healthFacilityService.getAllHealthFacilities();
+
+        verify(healthFacilityRepository, times(1)).findAllByIsDeletedFalseAndIsActiveTrue();
+        Assertions.assertNotNull(response);
+        assertTrue(response.isEmpty());
     }
 }

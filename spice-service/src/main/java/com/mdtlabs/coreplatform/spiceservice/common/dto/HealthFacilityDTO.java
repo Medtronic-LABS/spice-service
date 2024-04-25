@@ -2,17 +2,17 @@ package com.mdtlabs.coreplatform.spiceservice.common.dto;
 
 import java.util.List;
 
-import org.bouncycastle.jcajce.provider.asymmetric.dsa.DSASigner.stdDSA;
+import com.fasterxml.jackson.annotation.JsonInclude;
+import lombok.Data;
 
 import com.mdtlabs.coreplatform.commonservice.common.model.dto.VillageDTO;
 import com.mdtlabs.coreplatform.commonservice.common.model.entity.ClinicalWorkflow;
-
-import lombok.Data;
 
 /**
  * This DTO class for healthfacility entity.
  */
 @Data
+@JsonInclude(JsonInclude.Include.NON_NULL)
 public class HealthFacilityDTO {
     
     private Long id;

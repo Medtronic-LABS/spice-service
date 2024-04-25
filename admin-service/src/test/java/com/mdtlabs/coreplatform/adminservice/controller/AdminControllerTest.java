@@ -2,12 +2,16 @@ package com.mdtlabs.coreplatform.adminservice.controller;
 
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertNotNull;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.Mockito.doNothing;
+import static org.mockito.Mockito.times;
+import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
 import java.util.ArrayList;
 import java.util.List;
 
+import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.InjectMocks;
@@ -240,5 +244,33 @@ public class AdminControllerTest {
         SuccessResponse<VillageDTO> response = adminController.getVillagesByTenants(request);
         assertNotNull(response);
         assertEquals(HttpStatus.OK, response.getStatusCode());
+    }
+
+    @Test
+    void shouldReturnAllHealthFacilitiesWhenExist() {
+        List<HealthFacilityDTO> mockFacilities = new ArrayList<>();
+        HealthFacilityDTO mockFacility = new HealthFacilityDTO();
+        mockFacilities.add(mockFacility);
+
+        when(healthFacilityService.getAllHealthFacilities()).thenReturn(mockFacilities);
+
+        List<HealthFacilityDTO> response = adminController.getAllHealthFacilities();
+
+        verify(healthFacilityService, times(1)).getAllHealthFacilities();
+        Assertions.assertNotNull(response);
+        Assertions.assertEquals(1, response.size());
+    }
+
+    @Test
+    void shouldReturnEmptyListWhenNoHealthFacilitiesExist() {
+        List<HealthFacilityDTO> mockFacilities = new ArrayList<>();
+
+        when(healthFacilityService.getAllHealthFacilities()).thenReturn(mockFacilities);
+
+        List<HealthFacilityDTO> response = adminController.getAllHealthFacilities();
+
+        verify(healthFacilityService, times(1)).getAllHealthFacilities();
+        Assertions.assertNotNull(response);
+        assertTrue(response.isEmpty());
     }
 }

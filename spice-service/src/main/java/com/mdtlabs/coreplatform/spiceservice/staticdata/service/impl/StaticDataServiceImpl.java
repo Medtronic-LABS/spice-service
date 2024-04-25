@@ -381,4 +381,17 @@ public class StaticDataServiceImpl implements StaticDataService {
         return valuesMap;
     }
 
+    /**
+     * {@inheritDoc}
+     */
+    public StaticUserDataResponseDTO getMobileUsersAndFacilities() {
+        StaticUserDataResponseDTO response = new StaticUserDataResponseDTO();
+        UserDTO userDTO = UserContextHolder.getUserDto();
+        List<UserResponseDTO> mobileUsers = userServiceApiInterface.getAllMobileUsers(CommonUtil.getAuthToken(), userDTO.getClient());
+        List<HealthFacilityDTO> healthFacilities = adminServiceApiInterface.getAllHealthFacilities(CommonUtil.getAuthToken(),
+                userDTO.getClient());
+        response.setMobileUsers(mobileUsers);
+        response.setHealthFacilities(healthFacilities);
+        return response;
+    }
 }

@@ -32,83 +32,6 @@ public class StaticDataController {
     private StaticDataService staticDataService;
 
     /**
-     * It provides end point to get the form data of the cbs clinical workflow by interacting with
-     * StaticDataService.
-     *
-     * @return FormMetaDTO Response of the end point.
-     */
-    @PostMapping("/cbs-formdata")
-    public FormMetaDTO getCBSFormData() {
-        return staticDataService.getFormDataByFormTypeAndWorkflow(Constants.CBS, Constants.HOUSEHOLD_MEMBER_REGISTER);
-    }
-
-    /**
-     * It provides end point to get the form data of the iccm clinical workflow by interacting with
-     * StaticDataService.
-     *
-     * @return FormMetaDTO Response of the end point.
-     */
-    @PostMapping("/iccm-formdata")
-    public FormMetaDTO getICCMFormData() {
-        return staticDataService.getFormDataByFormTypeAndWorkflow(Constants.ICCM, Constants.HOUSEHOLD_MEMBER_REGISTER);
-    }
-
-    /**
-     * It provides end point to get the form data of the ncd clinical workflow by interacting with
-     * StaticDataService.
-     *
-     * @return FormMetaDTO Response of the end point.
-     */
-    @PostMapping("/ncd-formdata")
-    public FormMetaDTO getNCDFormData() {
-        return staticDataService.getFormDataByFormTypeAndWorkflow(Constants.NCD, Constants.HOUSEHOLD_MEMBER_REGISTER);
-    }
-
-    /**
-     * It provides end point to get the form data of the rmnch clinical workflow by interacting with
-     * StaticDataService.
-     *
-     * @return FormMetaDTO Response of the end point.
-     */
-    @PostMapping("/rmnch-formdata")
-    public FormMetaDTO getRMNCHFormData() {
-        return staticDataService.getFormDataByFormTypeAndWorkflow(Constants.RMNCH, Constants.HOUSEHOLD_MEMBER_REGISTER);
-    }
-
-    /**
-     * It provides end point to get the form data of the tb clinical workflow by interacting with
-     * StaticDataService.
-     *
-     * @return FormMetaDTO Response of the end point.
-     */
-    @PostMapping("/tb-formdata")
-    public FormMetaDTO getTBFormData() {
-        return staticDataService.getFormDataByFormTypeAndWorkflow(Constants.TB, Constants.HOUSEHOLD_MEMBER_REGISTER);
-    }
-
-    /**
-     * It provides end point to get the form data of the household register's form type by interacting with
-     * StaticDataService.
-     *
-     * @return FormMetaDTO Response of the end point.
-     */
-    @PostMapping("/household-formdata")
-    public FormMetaDTO getHouseholdRegisterFormData() {
-        return staticDataService.getFormDataByFormType(Constants.HOUSEHOLD_REGISTER);
-    }
-
-    /**
-     * It provides end point to get the form data of the general screening's form type by interacting with
-     * StaticDataService.
-     *
-     * @return FormMetaDTO Response of the end point.
-     */
-    @PostMapping("/general-screening-formdata")
-    public FormMetaDTO getGeneralScreeningFormData() {
-        return staticDataService.getFormDataByFormType(Constants.GENERAL_SCREENING);
-    }
-
-    /**
      * Gets a user static data
      *
      * @return SuccessResponse<StaticUserDataResponseDTO> 
@@ -236,5 +159,15 @@ public class StaticDataController {
                 Constants.LABOUR_DELIVERY),
                 HttpStatus.OK);
     }
-    
+
+    /**
+     * Fetches mobile users and facilities data.
+     *
+     * @return SuccessResponse<StaticUserDataResponseDTO> - The response object containing the status code,
+     * the data (mobile users and facilities), and the HTTP status.
+     */
+    @PostMapping("/meta-data/users-and-facilities")
+    public SuccessResponse<StaticUserDataResponseDTO> getMobileUsersAndFacilities() {
+        return new SuccessResponse<>(SuccessCode.GET_USER_STATIC_DATA, staticDataService.getMobileUsersAndFacilities(), HttpStatus.OK);
+    }
 }

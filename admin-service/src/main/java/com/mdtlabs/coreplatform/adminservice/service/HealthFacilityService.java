@@ -109,5 +109,11 @@ public interface HealthFacilityService {
      */
     List<VillageDTO> getVillagesByFacility(List<Long> tenantIds);
 
-    
+    /**
+     * Fetches all health facilities from the database that are not deleted and are active.
+     * Then maps the HealthFacility entity to HealthFacilityDTO and returns a list of HealthFacilityDTO.
+     *
+     * @return List<HealthFacilityDTO> - Returns a list of HealthFacilityDTO representing all active and non-deleted health facilities.
+     */
+    List<HealthFacilityDTO> getAllHealthFacilities();
 }

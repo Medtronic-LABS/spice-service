@@ -1,5 +1,6 @@
 package com.mdtlabs.coreplatform.adminservice.service.impl;
 
+import java.util.ArrayList;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Objects;
@@ -213,4 +214,20 @@ public class HealthFacilityServiceImpl implements HealthFacilityService {
             }.getType());
     }
 
+    /**
+     * {@inheritDoc}
+     */
+    public List<HealthFacilityDTO> getAllHealthFacilities() {
+        List<HealthFacility> healthFacilities = healthFacilityRepository.findAllByIsDeletedFalseAndIsActiveTrue();
+        List<HealthFacilityDTO> healthFacilityDTOS = new ArrayList<>();
+        for (HealthFacility healthFacility : healthFacilities) {
+            HealthFacilityDTO healthFacilityDTO = new HealthFacilityDTO();
+            healthFacilityDTO.setId(healthFacility.getId());
+            healthFacilityDTO.setName(healthFacility.getName());
+            healthFacilityDTO.setTenantId(healthFacility.getTenantId());
+            healthFacilityDTO.setFhirId(healthFacility.getFhirId());
+            healthFacilityDTOS.add(healthFacilityDTO);
+        }
+        return healthFacilityDTOS;
+    }
 }

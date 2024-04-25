@@ -9,12 +9,14 @@ import com.mdtlabs.coreplatform.commonservice.common.model.dto.VillageDTO;
 import com.mdtlabs.coreplatform.commonservice.common.model.entity.ClinicalWorkflow;
 import com.mdtlabs.coreplatform.spiceservice.common.model.Menu;
 
+import com.fasterxml.jackson.annotation.JsonInclude;
 import lombok.Data;
 
 /**
  * This a DTO class for user static data.
  */
 @Data
+@JsonInclude(JsonInclude.Include.NON_NULL)
 public class StaticUserDataResponseDTO {
     
     private List<HealthFacilityDTO> nearestHealthFacilities;
@@ -32,5 +34,9 @@ public class StaticUserDataResponseDTO {
     private Set<String> clinicalNames;
 
     private List<HealthFacilityDTO> userHealthFacilities;
+
+    private List<UserResponseDTO> mobileUsers;
+
+    private List<HealthFacilityDTO> healthFacilities;
 
 }

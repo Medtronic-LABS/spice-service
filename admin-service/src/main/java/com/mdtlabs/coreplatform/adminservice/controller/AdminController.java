@@ -177,6 +177,16 @@ public class AdminController {
     }
 
     /**
+     * Fetches all health facilities.
+     *
+     * @return List<HealthFacilityDTO> - Returns a list of HealthFacilityDTO representing all health facilities.
+     */
+    @PostMapping("/healthfacility/all")
+    public List<HealthFacilityDTO> getAllHealthFacilities() {
+        return healthFacilityService.getAllHealthFacilities();
+    }
+
+    /**
      * <p>
      * Get a HealthFacility details based on its id and TenantId.
      * </p>

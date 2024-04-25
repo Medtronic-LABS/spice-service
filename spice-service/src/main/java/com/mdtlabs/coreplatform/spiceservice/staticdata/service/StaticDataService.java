@@ -56,4 +56,11 @@ public interface StaticDataService {
      */
     StaticMetaDataResponseDTO getMetadata(List<String> metaNames, String type);
 
+    /**
+     * Fetches all mobile users and health facilities.
+     *
+     * @return StaticUserDataResponseDTO - This return object contains the list of all mobile users and health facilities.
+     */
+    StaticUserDataResponseDTO getMobileUsersAndFacilities();
+
 }

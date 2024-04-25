@@ -80,4 +80,6 @@ public interface HealthFacilityRepository extends JpaRepository<HealthFacility, 
      * @return List<HealthFacility>
      */
     List<HealthFacility> findByChiefdom_IdAndIsDeleted(Long chiefdomId, boolean isDeleted);
+
+    List<HealthFacility> findAllByIsDeletedFalseAndIsActiveTrue();
 }

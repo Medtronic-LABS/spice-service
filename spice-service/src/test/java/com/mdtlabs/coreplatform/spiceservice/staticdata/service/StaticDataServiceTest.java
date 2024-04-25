@@ -1,6 +1,7 @@
 package com.mdtlabs.coreplatform.spiceservice.staticdata.service;
 
 import java.util.ArrayList;
+import java.util.Collections;
 import java.util.List;
 
 import org.junit.jupiter.api.Assertions;
@@ -17,12 +18,14 @@ import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 
 import static org.junit.Assert.assertNotNull;
+import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.when;
 
 import com.mdtlabs.coreplatform.commonservice.common.CommonUtil;
 import com.mdtlabs.coreplatform.commonservice.common.contexts.UserContextHolder;
 import com.mdtlabs.coreplatform.commonservice.common.contexts.UserTenantsContextHolder;
+import com.mdtlabs.coreplatform.commonservice.common.model.dto.UserDTO;
 import com.mdtlabs.coreplatform.commonservice.common.model.dto.UserResponseDTO;
 import com.mdtlabs.coreplatform.spiceservice.apiinterface.AdminServiceApiInterface;
 import com.mdtlabs.coreplatform.spiceservice.apiinterface.UserServiceApiInterface;
@@ -207,4 +210,41 @@ public class StaticDataServiceTest {
         Assertions.assertNotNull(staticMetaDataResponseDTO);
     }
 
+    @Test
+    void shouldReturnMobileUsersAndFacilities() {
+        // Given
+        UserDTO userDTO = new UserDTO();
+        UserContextHolder.setUserDto(userDTO);
+        List<UserResponseDTO> mobileUsers = Collections.singletonList(new UserResponseDTO());
+        List<HealthFacilityDTO> healthFacilities = Collections.singletonList(new HealthFacilityDTO());
+
+        when(userServiceApiInterface.getAllMobileUsers(any(), any())).thenReturn(mobileUsers);
+        when(adminServiceApiInterface.getAllHealthFacilities(any(), any())).thenReturn(healthFacilities);
+
+        // When
+        StaticUserDataResponseDTO result = staticDataService.getMobileUsersAndFacilities();
+
+        // Then
+        Assertions.assertNotNull(result);
+        assertEquals(mobileUsers, result.getMobileUsers());
+        assertEquals(healthFacilities, result.getHealthFacilities());
+    }
+
+    @Test
+    void shouldReturnEmptyListsWhenNoMobileUsersAndFacilities() {
+        // Given
+        UserDTO userDTO = new UserDTO();
+        UserContextHolder.setUserDto(userDTO);
+
+        when(userServiceApiInterface.getAllMobileUsers(any(), any())).thenReturn(Collections.emptyList());
+        when(adminServiceApiInterface.getAllHealthFacilities(any(), any())).thenReturn(Collections.emptyList());
+
+        // When
+        StaticUserDataResponseDTO result = staticDataService.getMobileUsersAndFacilities();
+
+        // Then
+        Assertions.assertNotNull(result);
+        assertEquals(Collections.emptyList(), result.getMobileUsers());
+        assertEquals(Collections.emptyList(), result.getHealthFacilities());
+    }
 }

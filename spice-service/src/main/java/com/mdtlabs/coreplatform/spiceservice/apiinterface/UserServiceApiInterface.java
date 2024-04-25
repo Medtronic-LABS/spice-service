@@ -31,4 +31,9 @@ public interface UserServiceApiInterface {
     @PostMapping("/user/user-villages/{userId}")
     public ResponseEntity<UserResponseDTO> getUserVillages(@RequestHeader(Constants.AUTHORIZATION) String authorization,
                                                            @RequestHeader(Constants.HEADER_CLIENT) String client, @PathVariable("userId") Long userId);
+
+    @PostMapping("/user/mobile-users")
+    List<UserResponseDTO> getAllMobileUsers(@RequestHeader(Constants.AUTHORIZATION) String authorization,
+                                            @RequestHeader(Constants.CLIENT) String client);
+
 }
