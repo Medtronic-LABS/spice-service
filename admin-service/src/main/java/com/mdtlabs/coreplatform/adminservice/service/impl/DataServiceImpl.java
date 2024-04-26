@@ -20,8 +20,11 @@ import org.springframework.stereotype.Service;
 import com.mdtlabs.coreplatform.adminservice.model.dto.ChiefdomDTO;
 import com.mdtlabs.coreplatform.adminservice.model.dto.DataRequestDTO;
 import com.mdtlabs.coreplatform.adminservice.model.dto.DistrictDTO;
+import com.mdtlabs.coreplatform.adminservice.model.entity.Culture;
 import com.mdtlabs.coreplatform.adminservice.model.entity.HealthFacilityTypes;
 import com.mdtlabs.coreplatform.adminservice.repository.ChiefdomRepository;
+import com.mdtlabs.coreplatform.adminservice.repository.CountryRepository;
+import com.mdtlabs.coreplatform.adminservice.repository.CultureRespository;
 import com.mdtlabs.coreplatform.adminservice.repository.DistrictRepository;
 import com.mdtlabs.coreplatform.adminservice.repository.HealthFacilityTypeRepository;
 import com.mdtlabs.coreplatform.adminservice.repository.VillageRepository;
@@ -32,6 +35,7 @@ import com.mdtlabs.coreplatform.commonservice.common.model.dto.ResponseListDTO;
 import com.mdtlabs.coreplatform.commonservice.common.model.dto.SearchRequestDTO;
 import com.mdtlabs.coreplatform.commonservice.common.model.dto.VillageDTO;
 import com.mdtlabs.coreplatform.commonservice.common.model.entity.Chiefdom;
+import com.mdtlabs.coreplatform.commonservice.common.model.entity.Country;
 import com.mdtlabs.coreplatform.commonservice.common.model.entity.District;
 import com.mdtlabs.coreplatform.commonservice.common.model.entity.Village;
 import com.mdtlabs.coreplatform.commonservice.common.util.Pagination;
@@ -53,6 +57,12 @@ public class DataServiceImpl implements DataService {
 
     @Autowired
     private HealthFacilityTypeRepository healthFacilityTypeRepository;
+
+    @Autowired
+    private CountryRepository countryRepository;
+
+    @Autowired
+    private CultureRespository cultureRespository;
 
     private ModelMapper mapper = new ModelMapper();
 
@@ -134,6 +144,21 @@ public class DataServiceImpl implements DataService {
         List<Map<String, Object>> villages = villageRepository.getVillagesByIds(ids);
         List<VillageDTO> villageDTOs = new ModelMapper().map(villages, new TypeToken<List<VillageDTO>>() {}.getType());
         return villageDTOs;
-    } 
+    }
+    
+    /**
+     * {@inheritDoc}
+     */
+    public List<String> getCountriesPhoneCodes() {
+        List<Country> countries = countryRepository.findByIsDeletedFalseAndIsActiveTrue();
+        return countries.stream().map(Country::getPhoneNumberCode).toList();
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    public List<Culture> getCultures() {
+        return cultureRespository.findAll();
+    }
 
 }

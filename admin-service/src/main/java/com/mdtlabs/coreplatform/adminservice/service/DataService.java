@@ -7,7 +7,9 @@ import com.mdtlabs.coreplatform.adminservice.model.dto.ChiefdomDTO;
 import com.mdtlabs.coreplatform.adminservice.model.dto.DataRequestDTO;
 import com.mdtlabs.coreplatform.adminservice.model.dto.DistrictDTO;
 import com.mdtlabs.coreplatform.adminservice.model.dto.RegionDataDTO;
+import com.mdtlabs.coreplatform.adminservice.model.entity.Culture;
 import com.mdtlabs.coreplatform.adminservice.model.entity.HealthFacilityTypes;
+import com.mdtlabs.coreplatform.commonservice.common.model.dto.CountryDTO;
 import com.mdtlabs.coreplatform.commonservice.common.model.dto.ResponseListDTO;
 import com.mdtlabs.coreplatform.commonservice.common.model.dto.SearchRequestDTO;
 import com.mdtlabs.coreplatform.commonservice.common.model.entity.ApiRolePermission;
@@ -80,5 +82,19 @@ public interface DataService {
      * @return
      */
     List<VillageDTO> getVillagesByIds(List<Long> ids);
+
+    /**
+     * Gets countries.
+     * 
+     * @return List<HealthFacilityTypes>
+     */
+    List<String> getCountriesPhoneCodes();
+
+    /**
+     * Gets countries.
+     * 
+     * @return List<HealthFacilityTypes>
+     */
+    List<Culture> getCultures();
     
 }

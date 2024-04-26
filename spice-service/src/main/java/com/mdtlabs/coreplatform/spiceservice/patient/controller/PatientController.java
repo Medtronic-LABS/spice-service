@@ -8,6 +8,8 @@ import com.mdtlabs.coreplatform.commonservice.common.exception.Validation;
 import com.mdtlabs.coreplatform.spiceservice.common.Constants;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.PatientDetailsDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.PatientRequestDTO;
+import com.mdtlabs.coreplatform.spiceservice.common.dto.DiagnosisDTO;
+import com.mdtlabs.coreplatform.spiceservice.common.dto.DiagnosisDTO.DiseaseDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.PatientDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.ReferralDetailsDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.ReferralTicketDTO;
@@ -17,6 +19,7 @@ import com.mdtlabs.coreplatform.spiceservice.message.SuccessResponse;
 import com.mdtlabs.coreplatform.spiceservice.patient.service.PatientService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
+import org.springframework.http.ResponseEntity;
 import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
@@ -123,5 +126,28 @@ public class PatientController {
     public SuccessResponse<ReferralDetailsDTO> createReferralTicket(@RequestBody ReferralDetailsDTO referralTicketDTO) {
         return new SuccessResponse<>(SuccessCode.REFERRAL_TICKET_SAVE, patientService.createReferralTicket(referralTicketDTO)
         , HttpStatus.OK);
+    }
+
+    /**
+     * Creates patient Diagnosis.
+     * 
+     * @param diagnosis
+     * @return SuccessResponse<Boolean>
+     */
+    @PostMapping("/confirm-diagnosis")
+    public SuccessResponse<Boolean> updatePatientDiagnosis(@RequestBody DiagnosisDTO diagnosis) {
+        patientService.createDiagnosis(diagnosis);
+        return new SuccessResponse<>(SuccessCode.PATIENT_DIAGNOSIS, HttpStatus.OK);
+    }
+
+    /**
+     * Gets patient Diagnosis.
+     * 
+     * @param request
+     * @return SuccessResponse<Boolean>
+     */
+    @PostMapping("/diagnosis-details")
+    public SuccessResponse<DiseaseDTO> getPatientDiagnosis(@RequestBody RequestDTO request) {
+        return new SuccessResponse<>(SuccessCode.PATIENT_DIAGNOSIS, patientService.getPatientDiagnosis(request), HttpStatus.OK);
     }
 }

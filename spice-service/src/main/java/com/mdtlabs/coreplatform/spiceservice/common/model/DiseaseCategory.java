@@ -31,6 +31,9 @@ public class DiseaseCategory extends BaseEntity {
 	@Column(name = FieldConstants.DISPLAY_ORDER)
 	private Integer displayOrder;
 
+	@Column(name = FieldConstants.VALUE)
+	private String value;
+
 	@OneToMany
 	@JoinColumn(name = FieldConstants.DISEASE_ID)
 	private List<DiseaseCondition> diseaseCondition;

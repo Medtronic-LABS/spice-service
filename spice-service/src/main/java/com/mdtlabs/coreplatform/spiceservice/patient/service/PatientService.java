@@ -3,12 +3,14 @@ package com.mdtlabs.coreplatform.spiceservice.patient.service;
 import java.util.List;
 import java.util.Map;
 
+import com.mdtlabs.coreplatform.spiceservice.common.dto.DiagnosisDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.PatientDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.PatientDetailsDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.PatientRequestDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.ReferralDetailsDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.ReferralTicketDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.RequestDTO;
+import com.mdtlabs.coreplatform.spiceservice.common.dto.DiagnosisDTO.DiseaseDTO;
 
 /**
  * <p>
@@ -73,5 +75,21 @@ public interface PatientService {
      * @return List of Tickets
      */
     ReferralDetailsDTO createReferralTicket(ReferralDetailsDTO referralTicketDTO);
+
+    /**
+     * Creates patient diagnosis.
+     * 
+     * @param diagnosis
+     */
+    void createDiagnosis(DiagnosisDTO diagnosis);
+
+    /**
+     * Gets a patient diagnosis.
+     * 
+     * @param request
+     * @return
+     */
+    List<DiseaseDTO> getPatientDiagnosis(RequestDTO request);
+
 
 }

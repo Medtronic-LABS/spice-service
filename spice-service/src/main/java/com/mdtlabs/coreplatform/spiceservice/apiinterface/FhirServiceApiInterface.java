@@ -5,6 +5,8 @@ import java.util.Map;
 
 import com.mdtlabs.coreplatform.spiceservice.common.dto.AssessmentDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.FhirResponseDTO;
+import com.mdtlabs.coreplatform.spiceservice.common.dto.DiagnosisDTO;
+import com.mdtlabs.coreplatform.spiceservice.common.dto.DiagnosisDTO.DiseaseDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.GeneralMedicalReviewDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.GeneralMedicalReviewSummaryDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.GeneralMedicalReviewSummaryDetailsDTO;
@@ -287,7 +289,7 @@ public interface FhirServiceApiInterface {
      * @param iccmdto
      * @return Map<String, String> response 
      */
-    @PostMapping("/iccm-under-2months/create")
+    @PostMapping("/medical-review/iccm-under-2months/create")
     public Map<String, String> createICCMUnder2months(@RequestHeader("Authorization") String token, @RequestHeader("client") String client, @RequestBody UnderFiveIccmDTO iccmdto) throws FeignException;
 
     /**
@@ -333,7 +335,7 @@ public interface FhirServiceApiInterface {
      * @param request
      * @return Map<String, Object>
      */
-    @PostMapping("/iccm-under-2months/details")
+    @PostMapping("/medical-review/iccm-under-2months/details")
     public Map<String, Object> getIccmUnder2MSummary(@RequestHeader("Authorization") String token, @RequestHeader("client") String client, @RequestBody MedicalReviewRequestDTO request) throws FeignException;
 
     /**
@@ -342,7 +344,7 @@ public interface FhirServiceApiInterface {
      * @param iccmdto
      * @return Map<String, String> response 
      */
-    @PostMapping("/iccm-under-5years/create")
+    @PostMapping("/medical-review/iccm-under-5years/create")
     public Map<String, String> createICCMUnder5Years(@RequestHeader("Authorization") String token, @RequestHeader("client") String client, @RequestBody UnderFiveIccmDTO iccmdto) throws FeignException;
 
     /**
@@ -351,7 +353,7 @@ public interface FhirServiceApiInterface {
      * @param request
      * @return Map<String, Object>
      */
-    @PostMapping("/iccm-under-5years/details")
+    @PostMapping("/medical-review/iccm-under-5years/details")
     public Map<String, Object> getIccmUnder2YSummary(@RequestHeader("Authorization") String token, @RequestHeader("client") String client, @RequestBody MedicalReviewRequestDTO request) throws FeignException;
 
     /**
@@ -373,7 +375,6 @@ public interface FhirServiceApiInterface {
      */
     @PostMapping("/prescription-request/list")
     public PrescriptionRequestDTO getPrescriptionRequest(@RequestHeader("Authorization") String token, @RequestHeader("client") String client,@RequestBody RequestDTO requestDTO) throws FeignException;
-
     
     /**
      * Create Medical Review PNC
@@ -402,4 +403,22 @@ public interface FhirServiceApiInterface {
     PncMedicalReviewDTO getPncDetails(@RequestHeader("Authorization") String token,
                                       @RequestHeader("client") String client,
                                       @RequestBody RequestDTO requestDTO) throws FeignException;
+
+    /* * 
+     * Creates patient Diagnosis.   
+     * 
+     * @param diagnosis
+     * @return
+     */
+    @PostMapping("/patient/confirm-diagnosis")
+    public void updatePatientDiagnosis(@RequestHeader("Authorization") String token, @RequestHeader("client") String client, @RequestBody DiagnosisDTO diagnosis);
+
+    /**
+     * Gets patient Diagnosis.
+     * 
+     * @param request
+     * @return List<DiseaseDTO>
+     */
+    @PostMapping("/patient/diagnosis-details")
+    public List<DiseaseDTO> getPatientDiagnosis(@RequestHeader("Authorization") String token, @RequestHeader("client") String client, @RequestBody RequestDTO request);
 }

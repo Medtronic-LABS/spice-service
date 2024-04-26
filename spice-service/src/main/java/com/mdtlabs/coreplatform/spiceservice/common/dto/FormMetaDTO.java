@@ -15,6 +15,7 @@ public class FormMetaDTO {
     private String formInput;
     private String formType;
     private String workflowName;
+    private Long clinicalWorkflowId;
     
     public FormMetaDTO(String formInput, String formType) {
         this.formInput = formInput;

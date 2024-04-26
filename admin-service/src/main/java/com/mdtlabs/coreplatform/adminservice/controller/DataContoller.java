@@ -20,6 +20,7 @@ import com.mdtlabs.coreplatform.adminservice.model.dto.ChiefdomDTO;
 import com.mdtlabs.coreplatform.adminservice.model.dto.DataRequestDTO;
 import com.mdtlabs.coreplatform.adminservice.model.dto.DistrictDTO;
 import com.mdtlabs.coreplatform.adminservice.model.dto.RegionDataDTO;
+import com.mdtlabs.coreplatform.adminservice.model.entity.Culture;
 import com.mdtlabs.coreplatform.adminservice.model.entity.HealthFacilityTypes;
 import com.mdtlabs.coreplatform.adminservice.service.DataService;
 import com.mdtlabs.coreplatform.commonservice.common.logger.Logger;
@@ -169,5 +170,37 @@ public class DataContoller {
         Logger.logInfo("In Data Controller, getting villages list");
         List<VillageDTO> villages = dataService.getVillagesByIds(ids);    
         return villages;
+    }
+
+    /**
+     * <p>
+     * This method is used to get list of Reginons.
+     * </p>
+     *
+     * @param requestObject - request dto
+     * @return List of Region Entities.
+     */
+    @PostMapping("/country-codes")
+    public SuccessResponse<String> getCountries() {
+        Logger.logInfo("In Data Controller, getting country code list");
+        List<String> response = dataService.getCountriesPhoneCodes();
+        
+        return new SuccessResponse<>(SuccessCode.GET_VILLAGE_LIST, response, HttpStatus.OK);
+    }
+
+    /**
+     * <p>
+     * This method is used to get list of Reginons.
+     * </p>
+     *
+     * @param requestObject - request dto
+     * @return List of Region Entities.
+     */
+    @PostMapping("/cultures")
+    public SuccessResponse<Culture> getCultures() {
+        Logger.logInfo("In Data Controller, getting culture list");
+        List<Culture> response = dataService.getCultures();
+        
+        return new SuccessResponse<>(SuccessCode.GET_VILLAGE_LIST, response, HttpStatus.OK);
     }
 }

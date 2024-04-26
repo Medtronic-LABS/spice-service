@@ -10,6 +10,8 @@ import com.mdtlabs.coreplatform.commonservice.common.model.dto.VillageDTO;
 import com.mdtlabs.coreplatform.spiceservice.apiinterface.AdminServiceApiInterface;
 import com.mdtlabs.coreplatform.spiceservice.apiinterface.FhirServiceApiInterface;
 import com.mdtlabs.coreplatform.spiceservice.common.Constants;
+import com.mdtlabs.coreplatform.spiceservice.common.dto.DiagnosisDTO;
+import com.mdtlabs.coreplatform.spiceservice.common.dto.DiagnosisDTO.DiseaseDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.PatientDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.PatientDetailsDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.PatientRequestDTO;
@@ -111,6 +113,22 @@ public class PatientServiceImpl implements PatientService {
     @Override
     public ReferralDetailsDTO createReferralTicket(ReferralDetailsDTO referralTicketDTO) {
         return fhirServiceApiInterface.createReferralTicket(CommonUtil.getAuthToken(), CommonUtil.getClient(), referralTicketDTO);
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    @Override
+    public void createDiagnosis(DiagnosisDTO diagnosis) {
+        fhirServiceApiInterface.updatePatientDiagnosis(CommonUtil.getAuthToken(), CommonUtil.getClient(), diagnosis);
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    @Override
+    public List<DiseaseDTO> getPatientDiagnosis(RequestDTO request) {
+        return fhirServiceApiInterface.getPatientDiagnosis(CommonUtil.getAuthToken(), CommonUtil.getClient(), request);
     }
 
 }
