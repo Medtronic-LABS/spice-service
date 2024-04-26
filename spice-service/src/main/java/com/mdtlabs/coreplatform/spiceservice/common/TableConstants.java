@@ -23,5 +23,7 @@ public class TableConstants {
     public static final String COUNSELLED_ON = "counselled_on";
     public static final String PREGNANCY_HISTORY = "pregnancy_history";
     public static final String OBSTETRIC_EXAMINATION = "obstetric_examination";
-
+    public static final String CALL_REGISTER = "call_register";
+    public static final String FOLLOW_UP = "follow_up";
+    public static final String CALL_REGISTER_DETAILS = "call_register_details";
 }

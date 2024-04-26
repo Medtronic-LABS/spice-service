@@ -1,10 +1,7 @@
 package com.mdtlabs.coreplatform.spiceservice.assessment.service;
 
-import java.util.List;
-
 import com.mdtlabs.coreplatform.spiceservice.common.dto.AssessmentDTO;
-import com.mdtlabs.coreplatform.spiceservice.common.dto.ReferralTicketDTO;
-import com.mdtlabs.coreplatform.spiceservice.common.dto.RequestDTO;
+import com.mdtlabs.coreplatform.spiceservice.common.enumeration.AppointmentType;
 
 /**
  * <p>
@@ -26,4 +23,12 @@ public interface AssessmentService {
 	 */
 	AssessmentDTO createAssessment(AssessmentDTO assessmentDTO);
 
+	/**
+	 * Get follow up Patient from assessmentDTO
+	 *
+	 * @param type - Enum Appointment type
+	 * @param assessmentDTO  -assessmentDTO String
+	 * @param patientAssessmentDTO -assessmentDTO
+	 */
+	void createFollowUpDetails(AssessmentDTO assessmentDTO, AppointmentType type, AssessmentDTO patientAssessmentDTO);
 }

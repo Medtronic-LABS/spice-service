@@ -48,4 +48,5 @@ public class AssessmentDTO {
 
     private SummaryDTO summary;
 
+    private Long villageId;
 }

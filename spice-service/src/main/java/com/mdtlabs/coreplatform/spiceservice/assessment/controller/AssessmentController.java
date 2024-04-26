@@ -1,9 +1,8 @@
 package com.mdtlabs.coreplatform.spiceservice.assessment.controller;
 
-import java.util.List;
+import java.util.Objects;
 
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.PostMapping;
@@ -11,13 +10,9 @@ import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
-import com.mdtlabs.coreplatform.commonservice.common.exception.Validation;
 import com.mdtlabs.coreplatform.spiceservice.assessment.service.AssessmentService;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.AssessmentDTO;
-import com.mdtlabs.coreplatform.spiceservice.common.dto.ReferralTicketDTO;
-import com.mdtlabs.coreplatform.spiceservice.common.dto.RequestDTO;
-import com.mdtlabs.coreplatform.spiceservice.message.SuccessCode;
-import com.mdtlabs.coreplatform.spiceservice.message.SuccessResponse;
+import com.mdtlabs.coreplatform.spiceservice.common.enumeration.AppointmentType;
 
 /**
  * <p>
@@ -42,9 +37,12 @@ public class AssessmentController {
 	 * @param assessmentDTO Assessment Details
 	 * @return SuccessResponse
 	 */
-    @PostMapping("/create")
-    public ResponseEntity<AssessmentDTO> createAssessment(@RequestBody AssessmentDTO assessmentDTO) {
-		return ResponseEntity.ok().body(assessmentService.createAssessment(assessmentDTO));
-    }
+	@PostMapping("/create")
+	public ResponseEntity<AssessmentDTO> createAssessment(@RequestBody AssessmentDTO assessmentDTO) {
+		AssessmentDTO patientAssessmentDTO = assessmentService.createAssessment(assessmentDTO);
+			assessmentService.createFollowUpDetails(assessmentDTO,
+					assessmentDTO.isReferred() ? AppointmentType.REFERRED : AppointmentType.HH_VISIT, patientAssessmentDTO);
+		return ResponseEntity.ok().body(patientAssessmentDTO);
+	}
 
 }

@@ -51,4 +51,30 @@ public class FieldConstants {
     public static final String CATEGORY = "category";
     public static final String VALUE = "value";
 
+    public static final String PATIENT_ID="patient_id";
+    public static final String TOTAL_CALLS = "total_calls";
+    public static final String REMAINING_CALLS = "remaining_calls";
+    public static final String ATTEMPT = "attempt";
+    public static final String LAST_CALL_DATE = "last_call_date";
+    public static final String LAST_CALL_STATUS = "last_call_status";
+    public static final String NEXT_CALL_DATE = "next_call_date";
+    public static final String CALL_REGISTER_DETAILS = "call_register_details_id";
+    public static final String PATIENT_STATUS = "patient_status";
+    public static final String UNSUCCESSFUL_REASON = "unsuccessful_reason";
+    public static final String SUCCESSFUL_REASON = "successful_reason";
+    public static final String MEMBER_ID = "member_id";
+    public static final String NEXT_VISIT_DATE = "next_visit_date";
+    public static final String REFERRED_SITE_ID = "referred_site_id";
+    public static final String CALL_DATE = "call_date";
+    public static final String CALL_DURATION = "call_duration";
+    public static final String CALL_RESULT = "call_result";
+    public static final String START_TIME = "start_time";
+    public static final String END_TIME = "end_time";
+    public static final String CALL_REGISTER = "callRegister";
+    public static final String FOLLOW_UP_ID = "follow_up_id";
+    public static final String CALL_REGISTER_ID = "call_register_id";
+    public static final String ASSESSMENT_ID ="assessment_id" ;
+    public static final String LATITUDE = "latitude";
+    public static final String LONGITUDE = "longitude";
+    public static final String REASON = "reason";
     }
