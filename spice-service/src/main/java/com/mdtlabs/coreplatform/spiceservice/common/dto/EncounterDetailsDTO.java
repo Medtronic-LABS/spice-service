@@ -1,15 +1,15 @@
 package com.mdtlabs.coreplatform.spiceservice.common.dto;
 
-import lombok.Data;
-
 import java.util.Date;
+
+import lombok.Data;
 
 /**
  * <p>
  * This is a DTO class for Encounter Details entity.
  * </p>
  *
- * @author Nanthinee sugumar Created on Mar 27, 2024.
+ * @author Nandhakumar karthikeyan Created on Feb 05, 2024.
  */
 @Data
 public class EncounterDetailsDTO {
@@ -19,6 +19,10 @@ public class EncounterDetailsDTO {
     private String patientReference;
 
     private boolean referred;
+
+    private String patientId;
+
+    private String patientStatus;
 
     private String memberId;
 
@@ -34,6 +38,6 @@ public class EncounterDetailsDTO {
 
     private Double longitude;
 
-    private String visitCount;
+    private Long visitNumber;
 
 }

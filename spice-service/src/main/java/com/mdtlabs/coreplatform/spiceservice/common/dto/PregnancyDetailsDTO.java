@@ -18,17 +18,17 @@ public class PregnancyDetailsDTO {
 
     private Date lastMenstrualPeriod;
 
-    private int ancVisitAssessment;
+    private Long ancVisitAssessment;
 
-    private int pncVisitAssessment;
+    private Long pncVisitAssessment;
 
-    private int childHoodVisitAssessment;
+    private Long childHoodVisitAssessment;
 
-    private int ancVisitMedicalReview;
+    private Long ancVisitMedicalReview;
 
-    private int pncVisitMedicalReview;
+    private Long pncVisitMedicalReview;
 
-    private int childHoodVisitMedicalReview;
+    private Long childHoodVisitMedicalReview;
 
     private String patientStatus;
 

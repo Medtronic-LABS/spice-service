@@ -33,6 +33,8 @@ public class PatientDetailsDTO {
     private String memberId;
 
     private String chwName;
+    
+    private String childPatientId;
 
     private String chwPhoneNumber;
 

@@ -17,9 +17,8 @@ import org.springframework.stereotype.Service;
 
 import com.mdtlabs.coreplatform.commonservice.common.CommonUtil;
 import com.mdtlabs.coreplatform.spiceservice.apiinterface.FhirServiceApiInterface;
-
 import com.mdtlabs.coreplatform.spiceservice.common.dto.MedicalReviewRequestDTO;
-
+import com.mdtlabs.coreplatform.spiceservice.common.dto.PncMedicalReviewDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.UnderFiveIccmDTO;
 import com.mdtlabs.coreplatform.spiceservice.medicalreview.service.MedicalReviewService;
 
@@ -107,6 +106,14 @@ public class MedicalReviewServiceImpl implements MedicalReviewService {
         return fhirServiceApiInterface.createICCMUnder5Years(CommonUtil.getAuthToken(), CommonUtil.getClient(),
                 iccmdto);
     }
+    
+    /**
+     * {@inheritDoc}
+     */
+    @Override
+    public PncMedicalReviewDTO savePncMedicalReview(PncMedicalReviewDTO pncMedicalReviewDTO) {
+        return fhirServiceApiInterface.createPncMedicalReview(CommonUtil.getAuthToken(), CommonUtil.getClient(), pncMedicalReviewDTO);
+    }
 
     /**
      * {@inheritDoc}
@@ -125,4 +132,13 @@ public class MedicalReviewServiceImpl implements MedicalReviewService {
         return fhirServiceApiInterface.getPregnancyMedicalReviewDetails(CommonUtil.getAuthToken(), CommonUtil.getClient(),
                 requestDTO);
     }
+
+    /**
+     * {@inheritDoc}
+     */
+    @Override
+    public PncMedicalReviewDTO getPNCMedicalReviewDetails(RequestDTO requestDTO) {
+        return fhirServiceApiInterface.getPncDetails(CommonUtil.getAuthToken(), CommonUtil.getClient(), requestDTO);
+    }
+
 }

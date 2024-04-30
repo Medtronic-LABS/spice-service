@@ -19,6 +19,7 @@ import com.mdtlabs.coreplatform.spiceservice.common.dto.ObservationDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.PatientDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.PatientDetailsDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.PatientRequestDTO;
+import com.mdtlabs.coreplatform.spiceservice.common.dto.PncMedicalReviewDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.PrescriptionRequestDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.ReferralDetailsDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.ReferralTicketDTO;
@@ -373,4 +374,32 @@ public interface FhirServiceApiInterface {
     @PostMapping("/prescription-request/list")
     public PrescriptionRequestDTO getPrescriptionRequest(@RequestHeader("Authorization") String token, @RequestHeader("client") String client,@RequestBody RequestDTO requestDTO) throws FeignException;
 
+    
+    /**
+     * Create Medical Review PNC
+     *
+     * @param token      auth Token
+     * @param client     auth Client
+     * @param requestDTO Pnc MedicalReviewDetails
+     * @return PncMedicalReviewDTO
+     * @throws FeignException
+     */
+    @PostMapping("/medical-review/pnc/create")
+    PncMedicalReviewDTO createPncMedicalReview(@RequestHeader("Authorization") String token,
+                                               @RequestHeader("client") String client,
+                                               @RequestBody PncMedicalReviewDTO requestDTO) throws FeignException;
+
+    /**
+     * Get PNC Medical Review Details
+     *
+     * @param token      auth Token
+     * @param client     auth Client
+     * @param requestDTO Medical Review Id
+     * @return GeneralMedicalReviewSummaryDetailsDTO
+     * @throws FeignException
+     */
+    @PostMapping("/medical-review/pnc/details")
+    PncMedicalReviewDTO getPncDetails(@RequestHeader("Authorization") String token,
+                                      @RequestHeader("client") String client,
+                                      @RequestBody RequestDTO requestDTO) throws FeignException;
 }

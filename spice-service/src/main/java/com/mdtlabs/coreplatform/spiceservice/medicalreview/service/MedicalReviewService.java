@@ -12,6 +12,7 @@ import com.mdtlabs.coreplatform.spiceservice.common.dto.FhirResponseDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.MedicalReviewPregnancyDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.MedicalReviewPregnancySummaryDetailsDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.ObservationDTO;
+import com.mdtlabs.coreplatform.spiceservice.common.dto.PncMedicalReviewDTO;
 
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.RequestBody;
@@ -111,5 +112,19 @@ public interface MedicalReviewService {
      * @return MedicalReviewPregnancySummaryDetailsDTO containing pregnancy summary details.
      */
     MedicalReviewPregnancySummaryDetailsDTO getPregnancyMedicalReviewDetails(RequestDTO requestDTO);
+
+    /**
+     * Save Pnc Medical Review Details
+     * @param pncMedicalReviewDTO Pnc Medical Review Details
+     * @return Dto
+     */
+    PncMedicalReviewDTO savePncMedicalReview(PncMedicalReviewDTO pncMedicalReviewDTO);
+
+    /**
+     * Get Medical Review Details
+     * @param requestDTO MotherId
+     * @return PncMedicalReviewDTO
+     */
+    PncMedicalReviewDTO getPNCMedicalReviewDetails(RequestDTO requestDTO);
 
 }

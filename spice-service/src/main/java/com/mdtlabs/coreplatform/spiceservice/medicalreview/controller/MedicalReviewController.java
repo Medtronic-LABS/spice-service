@@ -7,6 +7,7 @@ import com.mdtlabs.coreplatform.spiceservice.common.dto.MedicalReviewRequestDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.MedicalReviewPregnancyDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.MedicalReviewPregnancySummaryDetailsDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.ObservationDTO;
+import com.mdtlabs.coreplatform.spiceservice.common.dto.PncMedicalReviewDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.RequestDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.UnderFiveIccmDTO;
 import com.mdtlabs.coreplatform.spiceservice.medicalreview.service.MedicalReviewService;
@@ -109,7 +110,20 @@ public class MedicalReviewController {
     @PostMapping("/iccm-under-5years/create")
     public SuccessResponse<Map<String, String>> createICCMUnder5Years(@RequestBody UnderFiveIccmDTO iccmdto) {
         return new SuccessResponse<>(SuccessCode.MEDICAL_REVIEW_CREATED,
-            medicalReviewService.createICCMUnder5Years(iccmdto), HttpStatus.OK);    }
+            medicalReviewService.createICCMUnder5Years(iccmdto), HttpStatus.OK);    
+    }
+
+    /** 
+     * Get medical Review Details
+     *
+     * @param requestDTO patient id and Details
+     * @return MedicalReview Details
+     */
+    @PostMapping("/pnc/create")
+    public SuccessResponse<PncMedicalReviewDTO> createPnc(@RequestBody PncMedicalReviewDTO requestDTO) {
+        return new SuccessResponse<>(SuccessCode.MEDICAL_REVIEW_CREATED,
+                medicalReviewService.savePncMedicalReview(requestDTO) , HttpStatus.OK);
+    }
 
     /**
      * Get medical Review Details
@@ -174,5 +188,14 @@ public class MedicalReviewController {
                 medicalReviewService.createValueObservation(observationDTO), HttpStatus.OK);
     }
 
+    /** 
+     * @param requestDTO patient id and Details
+     * @return MedicalReview Details
+     */
+    @PostMapping("/pnc/details")
+    public SuccessResponse<PncMedicalReviewDTO> getPncDetails(@RequestBody RequestDTO requestDTO) {
+        return new SuccessResponse<>(SuccessCode.GOT_MEDICAL_REVIEW_DETAILS,
+                medicalReviewService.getPNCMedicalReviewDetails(requestDTO) , HttpStatus.OK);
+    }
 }
 

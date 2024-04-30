@@ -40,7 +40,7 @@ public class AssessmentDTO {
 
     private Date referredDate;
 
-    private String visitCount;
+    private Long visitNumber;
 
     private ProvenanceDTO provenance;
 

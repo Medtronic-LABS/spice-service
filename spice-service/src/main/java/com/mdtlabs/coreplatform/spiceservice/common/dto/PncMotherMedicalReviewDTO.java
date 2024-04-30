@@ -1,0 +1,45 @@
+package com.mdtlabs.coreplatform.spiceservice.common.dto;
+
+import java.util.List;
+
+import lombok.Data;
+
+/**
+ * This DTO class for PNC mother observation.
+ *
+ * @author Nandhakumar K created on Apr 22, 2024
+ */
+@Data
+public class PncMotherMedicalReviewDTO {
+
+    private String id;
+
+    private Long visitNumber;
+
+    private String patientReference;
+
+    private String patientStatus;
+
+    private Boolean isMotherAlive;
+
+    private String breastCondition;
+
+    private String breastConditionNotes;
+
+    private String involutionsOfTheUterus;
+
+    private String involutionsOfTheUterusNotes;
+
+    private List<String> presentingComplaints;
+
+    private String presentingComplaintsNotes;
+
+    private List<String> systemicExaminations;
+
+    private String systemicExaminationsNotes;
+
+    private String clinicalNotes;
+
+    private EncounterDetailsDTO encounter;
+
+}
