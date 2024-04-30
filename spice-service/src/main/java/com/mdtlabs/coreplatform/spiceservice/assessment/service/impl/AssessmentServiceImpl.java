@@ -1,68 +1,65 @@
 package com.mdtlabs.coreplatform.spiceservice.assessment.service.impl;
 
+import com.mdtlabs.coreplatform.spiceservice.common.dto.FollowUpDTO;
+import com.mdtlabs.coreplatform.spiceservice.followup.service.FollowUpService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
 import com.mdtlabs.coreplatform.commonservice.common.CommonUtil;
 import com.mdtlabs.coreplatform.spiceservice.apiinterface.FhirServiceApiInterface;
 import com.mdtlabs.coreplatform.spiceservice.assessment.service.AssessmentService;
-import com.mdtlabs.coreplatform.spiceservice.callregister.repository.CallRegisterRepository;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.AssessmentDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.enumeration.AppointmentType;
-import com.mdtlabs.coreplatform.spiceservice.common.model.CallRegister;
+
+import java.util.Objects;
 
 @Service
 public class AssessmentServiceImpl implements AssessmentService {
 
-	@Autowired
-	private FhirServiceApiInterface fhirServiceApiInterface;
+    @Autowired
+    private FhirServiceApiInterface fhirServiceApiInterface;
 
-	@Autowired
-	private CallRegisterRepository callRegisterRepository;
+    @Autowired
+    private FollowUpService followUpService;
 
-	/**
-	 * {@inheritDoc}
-	 */
-	@Override
-	public AssessmentDTO createAssessment(AssessmentDTO assessmentDTO) {
-		return fhirServiceApiInterface.assessmentCreate(CommonUtil.getAuthToken(), CommonUtil.getClient(), assessmentDTO);
-	}
+    /**
+     * {@inheritDoc}
+     */
+    @Override
+    public AssessmentDTO createAssessment(AssessmentDTO assessmentDTO) {
+        AssessmentDTO patientAssessmentDTO = fhirServiceApiInterface.assessmentCreate(CommonUtil.getAuthToken(), CommonUtil.getClient(), assessmentDTO);
+        if (assessmentDTO.isReferred() || Objects.nonNull(assessmentDTO.getSummary().getNextVisitDate())) {
+            FollowUpDTO followUpDTO = constructFollowUpDetails(patientAssessmentDTO.getId(), assessmentDTO,
+                    assessmentDTO.isReferred() ? AppointmentType.REFERRED : AppointmentType.HH_VISIT);
+            followUpService.createFollowUp(followUpDTO);
+        }
+        return patientAssessmentDTO;
+    }
 
-	/**
-	 * saving Followup
-	 *
-	 * @param assessmentDTO        - assessment DTO
-	 * @param type                 - type of followup
-	 * @param patientAssessmentDTO - Assessment DTO
-	 */
-	@Override
-	public void createFollowUpDetails(AssessmentDTO assessmentDTO, AppointmentType type, AssessmentDTO patientAssessmentDTO) {
-		CallRegister callRegister = setCallRegisterDetails(assessmentDTO, type,patientAssessmentDTO);
-		callRegisterRepository.save(callRegister);
-	}
-
-	/**
-	 * set Followup of Assessment
-	 *
-	 * @param assessmentDTO        - assessment object
-	 * @param appointmentType      - Enum appointment type
-	 * @param patientAssessmentDTO - AssessmentDTO
-	 * @return Followup object
-	 */
-	private static CallRegister setCallRegisterDetails(AssessmentDTO assessmentDTO, AppointmentType appointmentType, AssessmentDTO patientAssessmentDTO) {
-		CallRegister callRegister = new CallRegister();
-		callRegister.setPatientId(assessmentDTO.getPatientId());
-		callRegister.setReason(assessmentDTO.getReferredReasons());
-		callRegister.setPatientStatus(assessmentDTO.getPatientStatus());
-		callRegister.setHouseholdId(assessmentDTO.getHouseholdId());
-		callRegister.setNextVisitDate(assessmentDTO.getSummary().getNextVisitDate());
-		callRegister.setReferredSiteId(assessmentDTO.getSummary().getReferredSiteId());
-		callRegister.setMemberId(assessmentDTO.getMemberId());
-		callRegister.setType(appointmentType);
-		callRegister.setAssessmentId(patientAssessmentDTO.getId());
-		callRegister.setVillageId(patientAssessmentDTO.getVillageId());
-		return callRegister;
-	}
-
+    /**
+     * Set Assessment followup details
+     *
+     * @param assessmentId    - assessment id
+     * @param assessmentDTO   - assessment object
+     * @param appointmentType - Enum appointment type
+     * @return FollowUpDTO
+     */
+    private FollowUpDTO constructFollowUpDetails(String assessmentId, AssessmentDTO assessmentDTO,
+                                                 AppointmentType appointmentType) {
+        FollowUpDTO followUpDTO = new FollowUpDTO();
+        followUpDTO.setPatientId(assessmentDTO.getPatientId());
+        followUpDTO.setEncounterType(assessmentDTO.getAssessmentType());
+        followUpDTO.setReason(assessmentDTO.getReferredReasons());
+        followUpDTO.setPatientStatus(assessmentDTO.getPatientStatus());
+        followUpDTO.setHouseholdId(assessmentDTO.getHouseholdId());
+        followUpDTO.setNextVisitDate(assessmentDTO.getSummary().getNextVisitDate());
+        followUpDTO.setReferredSiteId(assessmentDTO.getSummary().getReferredSiteId());
+        followUpDTO.setReferredDate(assessmentDTO.getReferredDate());
+        followUpDTO.setMemberId(assessmentDTO.getMemberId());
+        followUpDTO.setType(appointmentType);
+        followUpDTO.setAssessmentId(assessmentId);
+        followUpDTO.setVillageId(assessmentDTO.getVillageId());
+        return followUpDTO;
+    }
 
 }

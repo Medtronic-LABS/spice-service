@@ -23,12 +23,4 @@ public interface AssessmentService {
 	 */
 	AssessmentDTO createAssessment(AssessmentDTO assessmentDTO);
 
-	/**
-	 * Get follow up Patient from assessmentDTO
-	 *
-	 * @param type - Enum Appointment type
-	 * @param assessmentDTO  -assessmentDTO String
-	 * @param patientAssessmentDTO -assessmentDTO
-	 */
-	void createFollowUpDetails(AssessmentDTO assessmentDTO, AppointmentType type, AssessmentDTO patientAssessmentDTO);
 }

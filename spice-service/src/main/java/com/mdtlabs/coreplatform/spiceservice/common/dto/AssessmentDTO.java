@@ -38,6 +38,8 @@ public class AssessmentDTO {
 
     private String referredReasons;
 
+    private Date referredDate;
+
     private String visitCount;
 
     private ProvenanceDTO provenance;
@@ -48,5 +50,5 @@ public class AssessmentDTO {
 
     private SummaryDTO summary;
 
-    private Long villageId;
+    private String villageId;
 }

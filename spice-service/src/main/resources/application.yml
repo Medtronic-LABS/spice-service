@@ -49,6 +49,8 @@ app:
    auth-service: ${AUTH_SERVICE}
    admin-service: ${ADMIN_SERVICE}
    user-service: ${USER_SERVICE}
+   followup-call-attempts: ${FOLLOWUP_CALL_ATTEMPTS:5}
+   referred-followup-days: ${REFERRED_FOLLOWUP_DAYS:5}
     
 scheduler:
    cron:

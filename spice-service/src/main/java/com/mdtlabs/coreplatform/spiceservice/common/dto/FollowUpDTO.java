@@ -1,0 +1,51 @@
+package com.mdtlabs.coreplatform.spiceservice.common.dto;
+
+import com.mdtlabs.coreplatform.spiceservice.common.enumeration.AppointmentType;
+import lombok.Data;
+
+import java.util.Date;
+import java.util.List;
+
+/**
+ * <p>
+ * This is a DTO class for follow up information.
+ * </p>
+ *
+ * @author Maria Antony Created on April 29, 2024.
+ */
+@Data
+public class FollowUpDTO {
+
+    private Long id;
+
+    private String householdId;
+
+    private String memberId;
+
+    private String patientId;
+
+    private String assessmentId;
+
+    private String encounterType;
+
+    private String patientStatus;
+
+    private String reason;
+
+    private int retryAttempts;
+
+    private List<FollowUpDetailsDTO> followUpDetailsList;
+
+    private AppointmentType type;
+
+    private Date nextVisitDate;
+
+    private Date referredDate;
+
+    private String referredSiteId;
+
+    private String villageId;
+
+    private ProvenanceDTO provenance;
+
+}

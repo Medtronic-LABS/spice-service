@@ -39,10 +39,7 @@ public class AssessmentController {
 	 */
 	@PostMapping("/create")
 	public ResponseEntity<AssessmentDTO> createAssessment(@RequestBody AssessmentDTO assessmentDTO) {
-		AssessmentDTO patientAssessmentDTO = assessmentService.createAssessment(assessmentDTO);
-			assessmentService.createFollowUpDetails(assessmentDTO,
-					assessmentDTO.isReferred() ? AppointmentType.REFERRED : AppointmentType.HH_VISIT, patientAssessmentDTO);
-		return ResponseEntity.ok().body(patientAssessmentDTO);
+		return ResponseEntity.ok().body(assessmentService.createAssessment(assessmentDTO));
 	}
 
 }

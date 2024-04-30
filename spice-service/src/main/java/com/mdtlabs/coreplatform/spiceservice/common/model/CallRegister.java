@@ -41,6 +41,9 @@ public class CallRegister extends BaseEntity {
     @Column(name = FieldConstants.MEMBER_ID)
     private String memberId;
 
+    @Column(name = FieldConstants.ENCOUNTER_TYPE)
+    private String encounterType;
+
     @Column(name = FieldConstants.NEXT_VISIT_DATE)
     private Date nextVisitDate;
 
@@ -51,34 +54,22 @@ public class CallRegister extends BaseEntity {
     @Column(name = FieldConstants.REFERRED_SITE_ID)
     private String referredSiteId;
 
+    @Column(name = FieldConstants.REFERRED_DATE)
+    private Date referredDate;
+
     @Column(name = FieldConstants.ASSESSMENT_ID)
     private String assessmentId;
 
     @Column(name = FieldConstants.PATIENT_ID)
     private String patientId;
 
-    @Column(name = FieldConstants.TOTAL_CALLS)
-    private int totalCalls = 3;
+    @Column(name = FieldConstants.RETRY_ATTEMPTS)
+    private long retryAttempts;
 
-    @Column(name = FieldConstants.REMAINING_CALLS)
-    private int remainingCalls = 0;
-
-    @Column(name = FieldConstants.ATTEMPT)
-    private int attempt = 0;
-
-    @Column(name = FieldConstants.LAST_CALL_DATE)
-    private Date lastCallDate;
-
-    @Column(name = FieldConstants.LAST_CALL_STATUS)
-    private String lastCallStatus;
-
-    @Column(name = FieldConstants.NEXT_CALL_DATE)
-    private Date nextCallDate;
+    @Column(name = FieldConstants.IS_COMPLETED)
+    private Boolean isCompleted;
 
     @Column(name = FieldConstants.VILLAGE_ID)
-    private Long villageId;
-
-    @OneToMany(mappedBy = FieldConstants.CALL_REGISTER, cascade = CascadeType.ALL)
-    private List<CallRegisterDetails> callRegisterDetails;
+    private String villageId;
 
 }

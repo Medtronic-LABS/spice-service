@@ -2,11 +2,11 @@ package com.mdtlabs.coreplatform.spiceservice.common.enumeration;
 
 /**
  * <p>
- * This is a Enumeration for CallResult Type.
+ * This is a Enumeration for Call Reason.
  * </p>
  *
  * @author Yogeshwaran Mohan Created on Mar 26, 2024.
  */
-public enum CallResult {
-    SUCCESSFUL, UNSUCCESSFUL
+public enum CallReason {
+    UNREACHABLE, WRONG_NUMBER
 }

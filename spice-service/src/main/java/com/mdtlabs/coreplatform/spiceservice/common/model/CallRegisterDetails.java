@@ -2,22 +2,20 @@ package com.mdtlabs.coreplatform.spiceservice.common.model;
 
 import java.util.Date;
 
-import jakarta.persistence.CascadeType;
+import com.mdtlabs.coreplatform.spiceservice.common.enumeration.CallReason;
+import com.mdtlabs.coreplatform.spiceservice.common.enumeration.CallStatus;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.EnumType;
 import jakarta.persistence.Enumerated;
 import jakarta.persistence.JoinColumn;
-import jakarta.persistence.OneToOne;
+import jakarta.persistence.ManyToOne;
 import jakarta.persistence.Table;
 import lombok.Data;
 
 import com.mdtlabs.coreplatform.commonservice.common.model.entity.BaseEntity;
 import com.mdtlabs.coreplatform.spiceservice.common.FieldConstants;
 import com.mdtlabs.coreplatform.spiceservice.common.TableConstants;
-import com.mdtlabs.coreplatform.spiceservice.common.enumeration.CallResult;
-import com.mdtlabs.coreplatform.spiceservice.common.enumeration.SuccessFulReason;
-import com.mdtlabs.coreplatform.spiceservice.common.enumeration.UnSuccessFulReason;
 
 /**
  * <p>
@@ -34,28 +32,24 @@ public class CallRegisterDetails  extends BaseEntity {
     @Column(name= FieldConstants.CALL_DATE)
     private Date callDate;
 
-    @Column(name = FieldConstants.CALL_DURATION)
-    private int callDuration;
+    @Column(name = FieldConstants.DURATION)
+    private Double duration;
 
     @Enumerated(EnumType.STRING)
-    @Column(name = FieldConstants.CALL_RESULT)
-    private CallResult callResult;
+    @Column(name = FieldConstants.STATUS)
+    private CallStatus status;
 
     @Enumerated(EnumType.STRING)
-    @Column(name = FieldConstants.UNSUCCESSFUL_REASON)
-    private UnSuccessFulReason unSuccessFulReason;
+    @Column(name = FieldConstants.REASON)
+    private CallReason reason;
 
-    @Enumerated(EnumType.STRING)
-    @Column(name = FieldConstants.SUCCESSFUL_REASON)
-    private SuccessFulReason successFulReason;
+    @Column(name = FieldConstants.PATIENT_STATUS)
+    private String patientStatus;
 
-    @Column(name = FieldConstants.START_TIME)
-    private Date startTime;
+    @Column(name = FieldConstants.ATTEMPTS)
+    private Long attempts;
 
-    @Column(name = FieldConstants.END_TIME)
-    private Date endTime;
-
-    @OneToOne(cascade = CascadeType.ALL)
+    @ManyToOne
     @JoinColumn(name = FieldConstants.CALL_REGISTER_ID)
     private CallRegister callRegister;
 
@@ -64,6 +58,5 @@ public class CallRegisterDetails  extends BaseEntity {
 
     @Column(name = FieldConstants.LONGITUDE)
     private String longitude;
-
 
 }
