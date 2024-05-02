@@ -5,8 +5,8 @@ import java.util.Map;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.GeneralMedicalReviewDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.GeneralMedicalReviewSummaryDetailsDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.FhirResponseDTO;
-import com.mdtlabs.coreplatform.spiceservice.common.dto.MedicalReviewDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.GeneralMedicalReviewSummaryDTO;
+import com.mdtlabs.coreplatform.spiceservice.common.dto.MedicalReviewPregnancyDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.MedicalReviewPregnancySummaryDetailsDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.ObservationDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.RequestDTO;
@@ -68,8 +68,8 @@ public class MedicalReviewServiceImpl implements MedicalReviewService {
     /**
      * {@inheritDoc}
      */
-    public MedicalReviewDTO createMedicalReview(MedicalReviewDTO medicalReviewDTO) {
-        return fhirServiceApiInterface.createGeneralMedicalReview(CommonUtil.getAuthToken(), CommonUtil.getClient(),
+    public MedicalReviewPregnancyDTO createMedicalReview(MedicalReviewPregnancyDTO medicalReviewDTO) {
+        return fhirServiceApiInterface.createMedicalReview(CommonUtil.getAuthToken(), CommonUtil.getClient(),
                 medicalReviewDTO);
     }
 

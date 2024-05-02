@@ -4,7 +4,7 @@ import com.mdtlabs.coreplatform.spiceservice.common.dto.GeneralMedicalReviewDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.GeneralMedicalReviewSummaryDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.GeneralMedicalReviewSummaryDetailsDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.MedicalReviewRequestDTO;
-import com.mdtlabs.coreplatform.spiceservice.common.dto.MedicalReviewDTO;
+import com.mdtlabs.coreplatform.spiceservice.common.dto.MedicalReviewPregnancyDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.MedicalReviewPregnancySummaryDetailsDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.ObservationDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.RequestDTO;
@@ -141,7 +141,7 @@ public class MedicalReviewController {
      * @return A SuccessResponse containing the newly created MedicalReviewDTO and a success code.
      */
     @PostMapping("/anc-pregnancy/create")
-    public SuccessResponse<MedicalReviewDTO> createGeneralMedicalReview(@RequestBody MedicalReviewDTO requestDTO) {
+    public SuccessResponse<MedicalReviewPregnancyDTO> createGeneralMedicalReview(@RequestBody MedicalReviewPregnancyDTO requestDTO) {
         return new SuccessResponse<>(SuccessCode.MEDICAL_REVIEW_CREATED,
                 medicalReviewService.createMedicalReview(requestDTO), HttpStatus.OK);
     }

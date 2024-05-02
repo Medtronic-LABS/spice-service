@@ -9,7 +9,7 @@ import com.mdtlabs.coreplatform.spiceservice.common.dto.MedicalReviewRequestDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.RequestDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.UnderFiveIccmDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.FhirResponseDTO;
-import com.mdtlabs.coreplatform.spiceservice.common.dto.MedicalReviewDTO;
+import com.mdtlabs.coreplatform.spiceservice.common.dto.MedicalReviewPregnancyDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.MedicalReviewPregnancySummaryDetailsDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.ObservationDTO;
 
@@ -99,7 +99,7 @@ public interface MedicalReviewService {
      * @param medicalReviewDTO The medical review DTO containing the data for setting observations.
      * @return ResponseEntity containing the response DTO indicating the result of the operation.
      */
-    MedicalReviewDTO createMedicalReview(@RequestBody MedicalReviewDTO medicalReviewDTO);
+    MedicalReviewPregnancyDTO createMedicalReview(@RequestBody MedicalReviewPregnancyDTO medicalReviewDTO);
 
     /**
      * Retrieves pregnancy summary details for a medical review based on the given identifier.

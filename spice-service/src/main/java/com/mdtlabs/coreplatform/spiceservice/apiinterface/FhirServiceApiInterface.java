@@ -8,13 +8,12 @@ import com.mdtlabs.coreplatform.spiceservice.common.dto.FhirResponseDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.GeneralMedicalReviewDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.GeneralMedicalReviewSummaryDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.GeneralMedicalReviewSummaryDetailsDTO;
-import com.mdtlabs.coreplatform.spiceservice.common.dto.FhirResponseDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.HouseholdDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.HouseholdMemberDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.HouseholdMemberSequenceDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.HouseholdSequenceDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.MedicalReviewRequestDTO;
-import com.mdtlabs.coreplatform.spiceservice.common.dto.MedicalReviewDTO;
+import com.mdtlabs.coreplatform.spiceservice.common.dto.MedicalReviewPregnancyDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.MedicalReviewPregnancySummaryDetailsDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.ObservationDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.PatientDTO;
@@ -133,7 +132,6 @@ public interface FhirServiceApiInterface {
      *
      * @param authToken  auth token
      * @param client     auth client
-<<<<<<< HEAD
      * @param requestDTO assessment Details
      * @return Ticket Details
      */
@@ -144,8 +142,6 @@ public interface FhirServiceApiInterface {
      * To Get referral Tickets
      * @param authToken auth token
      * @param client auth client
-=======
->>>>>>> 65df33f0 (Feature: Add BP/BG and Height/Weight details)
      * @param requestDTO assessment Details
      * @return Ticket Details
      */
@@ -274,7 +270,6 @@ public interface FhirServiceApiInterface {
     public GeneralMedicalReviewSummaryDetailsDTO getIccmGeneralMedialReview(@RequestHeader("Authorization") String token, @RequestHeader("client") String client, @RequestBody RequestDTO requestDTO) throws FeignException;
 
     /**
-<<<<<<< HEAD
      * Create Medical Review ICCM general Summary
      * @param token auth Token
      * @param client auth Client
@@ -295,8 +290,6 @@ public interface FhirServiceApiInterface {
     public Map<String, String> createICCMUnder2months(@RequestHeader("Authorization") String token, @RequestHeader("client") String client, @RequestBody UnderFiveIccmDTO iccmdto) throws FeignException;
 
     /**
-=======
->>>>>>> 65df33f0 (Feature: Add BP/BG and Height/Weight details)
      * Endpoint for creating a value observation related to ANC pregnancy, specifically for weight and blood pressure.
      *
      * @param token      The authorization token provided in the request header.
@@ -318,7 +311,7 @@ public interface FhirServiceApiInterface {
      * @throws FeignException in case of errors during communication with the backend service.
      */
     @PostMapping("/medical-review/anc-pregnancy/create")
-    public MedicalReviewDTO createGeneralMedicalReview(@RequestHeader("Authorization") String token, @RequestHeader("client") String client, @RequestBody MedicalReviewDTO requestDTO) throws FeignException;
+    public MedicalReviewPregnancyDTO createMedicalReview(@RequestHeader("Authorization") String token, @RequestHeader("client") String client, @RequestBody MedicalReviewPregnancyDTO requestDTO) throws FeignException;
 
 
     /**
