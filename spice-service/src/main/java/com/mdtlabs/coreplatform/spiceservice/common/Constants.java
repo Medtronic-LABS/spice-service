@@ -20,6 +20,12 @@ public class Constants {
     public static final String TOTAL_COUNT = "totalCount";
     public static final String PATIENT_LIST = "patientList";
     public static final String PATIENT_STATUS = "patient_status";
+    public static final String WEIGHT = "Weight";
+    public static final String VITAL_INFORMATION = "VitalInformation";
+    public static final String SYSTOLIC = "systolic";
+    public static final String DIASTOLIC = "diastolic";
+    public static final String PULSE = "pulse";
+    public static final String BP = "Bp";
     public static final String NCD = "NCD";
     public static final String RMNCH = "RMNCH";
     public static final String TB = "TB";

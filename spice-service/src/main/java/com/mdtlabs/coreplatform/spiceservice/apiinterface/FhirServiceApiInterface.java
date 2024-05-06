@@ -184,8 +184,8 @@ public interface FhirServiceApiInterface {
      * @param requestDTO request Details
      * @return Ticket Details
      */
-    @PostMapping("/patient/patient-status-list")
-    public List<Map<String, Object>> getPatientStatus(@RequestHeader("Authorization") String authToken, @RequestHeader("client") String client, @RequestBody RequestDTO requestDTO) throws FeignException;
+    @PostMapping("/patient/patient-status")
+    public Map<String, Object> getPatientStatus(@RequestHeader("Authorization") String authToken, @RequestHeader("client") String client, @RequestBody RequestDTO requestDTO) throws FeignException;
 
     /**
      * To update patient status
@@ -300,8 +300,22 @@ public interface FhirServiceApiInterface {
      * @return A ResponseEntity containing a FhirResponseDTO with the result of the operation.
      * @throws FeignException in case of errors during communication with the backend service.
      */
-    @PostMapping("/medical-review/anc-pregnancy/create-weight-bp")
-    public ResponseEntity<FhirResponseDTO> createValueObservation(@RequestHeader("Authorization") String token, @RequestHeader("client") String client, @RequestBody ObservationDTO requestDTO) throws FeignException;
+    @PostMapping("/medical-review/bp/create")
+    public ObservationDTO createBp(@RequestHeader("Authorization") String token,
+                                    @RequestHeader("client") String client, @RequestBody ObservationDTO requestDTO) throws FeignException;
+
+    /**
+     * Endpoint for creating a value observation related to ANC pregnancy, specifically for weight and blood pressure.
+     *
+     * @param token      The authorization token provided in the request header.
+     * @param client     The client identifier provided in the request header.
+     * @param requestDTO The ObservationDTO containing information for the value observation to be created.
+     * @return A ResponseEntity containing a FhirResponseDTO with the result of the operation.
+     * @throws FeignException in case of errors during communication with the backend service.
+     */
+    @PostMapping("/medical-review/weight/create")
+    public ObservationDTO createWeight(@RequestHeader("Authorization") String token,
+                                                 @RequestHeader("client") String client, @RequestBody ObservationDTO requestDTO) throws FeignException;
 
     /**
      * Endpoint for creating a general medical review related to ANC pregnancy.
@@ -391,6 +405,32 @@ public interface FhirServiceApiInterface {
     PncMedicalReviewDTO getPncDetails(@RequestHeader("Authorization") String token,
                                       @RequestHeader("client") String client,
                                       @RequestBody RequestDTO requestDTO) throws FeignException;
+
+    /**
+     * Get weight from Medical Review Details
+     *
+     * @param token      auth Token
+     * @param client     auth Client
+     * @param requestDTO Medical Review Id
+     * @return GeneralMedicalReviewSummaryDetailsDTO
+     * @throws FeignException
+     */
+    @PostMapping("/medical-review/weight")
+    Map<String, Double> getWeight(@RequestHeader("Authorization") String token, @RequestHeader("client") String client,
+                                  @RequestBody RequestDTO requestDTO) throws FeignException;
+
+    /**
+     * Get Bp value from Medical Review Details
+     *
+     * @param token      auth Token
+     * @param client     auth Client
+     * @param requestDTO Medical Review Id
+     * @return GeneralMedicalReviewSummaryDetailsDTO
+     * @throws FeignException
+     */
+    @PostMapping("/medical-review/bp")
+    Map<String, Double> getBp(@RequestHeader("Authorization") String token, @RequestHeader("client") String client,
+                              @RequestBody RequestDTO requestDTO) throws FeignException;
 
     /* * 
      * Creates patient Diagnosis.   

@@ -84,8 +84,16 @@ public class MedicalReviewServiceImpl implements MedicalReviewService {
     /**
      * {@inheritDoc}
      */
-    public ResponseEntity<FhirResponseDTO> createValueObservation(ObservationDTO observationDto) {
-        return fhirServiceApiInterface.createValueObservation(CommonUtil.getAuthToken(), CommonUtil.getClient(),
+    public ObservationDTO createWeight(ObservationDTO observationDto) {
+        return fhirServiceApiInterface.createWeight(CommonUtil.getAuthToken(), CommonUtil.getClient(),
+                observationDto);
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    public ObservationDTO createBp(ObservationDTO observationDto) {
+        return fhirServiceApiInterface.createBp(CommonUtil.getAuthToken(), CommonUtil.getClient(),
                 observationDto);
     }
 
@@ -139,6 +147,22 @@ public class MedicalReviewServiceImpl implements MedicalReviewService {
     @Override
     public PncMedicalReviewDTO getPNCMedicalReviewDetails(RequestDTO requestDTO) {
         return fhirServiceApiInterface.getPncDetails(CommonUtil.getAuthToken(), CommonUtil.getClient(), requestDTO);
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    @Override
+    public Map<String, Double> getPatientWeight(RequestDTO requestDTO) {
+        return fhirServiceApiInterface.getWeight(CommonUtil.getAuthToken(), CommonUtil.getClient(), requestDTO);
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    @Override
+    public Map<String, Double> getPatientBp(RequestDTO requestDTO) {
+        return fhirServiceApiInterface.getBp(CommonUtil.getAuthToken(), CommonUtil.getClient(), requestDTO);
     }
 
 }

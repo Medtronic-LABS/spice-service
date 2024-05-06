@@ -15,6 +15,8 @@ public class AncDTO {
     
     private Date lastMenstrualPeriod;
 
+    private Date estimatedDeliveryDate;
+
     private Boolean isMalePartnerPresent;
 
     private Boolean sleepsUnderBedNet;

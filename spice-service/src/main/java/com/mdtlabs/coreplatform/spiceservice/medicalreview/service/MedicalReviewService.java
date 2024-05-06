@@ -90,7 +90,7 @@ public interface MedicalReviewService {
      * @param observationDTO The observation DTO containing details of the observation to be created.
      * @return ResponseEntity containing the response DTO indicating the result of the operation.
      */
-    ResponseEntity<FhirResponseDTO> createValueObservation(@RequestBody ObservationDTO observationDTO);
+    ObservationDTO createBp(@RequestBody ObservationDTO observationDTO);
 
     /**
      * Sets medical observations based on medical review data.
@@ -126,5 +126,29 @@ public interface MedicalReviewService {
      * @return PncMedicalReviewDTO
      */
     PncMedicalReviewDTO getPNCMedicalReviewDetails(RequestDTO requestDTO);
+
+    /**
+     * get Patient Latest Weight
+     * @param requestDTO Request Details
+     * @return weight
+     */
+    Map<String, Double> getPatientWeight(RequestDTO requestDTO);
+
+    /**
+     * get Patient Latest Bp values
+     * @param requestDTO Request Details
+     * @return Bp values
+     */
+    Map<String, Double> getPatientBp(RequestDTO requestDTO);
+
+    /**
+     * Creates a new value observation in the FHIR database.
+     * This method constructs an observation resource with the provided observation DTO
+     * and saves it to the FHIR server using a bundle transaction.
+     *
+     * @param observationDTO The observation DTO containing details of the observation to be created.
+     * @return ResponseEntity containing the response DTO indicating the result of the operation.
+     */
+    ObservationDTO createWeight(@RequestBody ObservationDTO observationDTO);
 
 }

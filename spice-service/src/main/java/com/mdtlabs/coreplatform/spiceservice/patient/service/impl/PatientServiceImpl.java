@@ -86,7 +86,7 @@ public class PatientServiceImpl implements PatientService {
      * {@inheritDoc}
      */
     @Override
-    public List<Map<String, Object>> getPatientStatus(RequestDTO requestDTO) {
+    public Map<String, Object> getPatientStatus(RequestDTO requestDTO) {
         return fhirServiceApiInterface.getPatientStatus(CommonUtil.getAuthToken(), CommonUtil.getClient(), requestDTO);
     }
 

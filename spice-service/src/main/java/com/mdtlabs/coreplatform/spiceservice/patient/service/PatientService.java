@@ -49,9 +49,9 @@ public interface PatientService {
     /**
      * Get Patient status by PatientId
      * @param requestDTO patient Id
-     * @return List of Status
+     * @return Status
      */
-    List<Map<String, Object>> getPatientStatus(RequestDTO requestDTO);
+    Map<String, Object> getPatientStatus(RequestDTO requestDTO);
 
     /**
      * Update Patient Status by PatientId

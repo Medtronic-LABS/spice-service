@@ -1,5 +1,7 @@
 package com.mdtlabs.coreplatform.spiceservice.common.dto;
 
+import java.util.Date;
+
 import lombok.Data;
 
 /**
@@ -12,8 +14,6 @@ import lombok.Data;
 @Data
 public class ObservationDTO {
 
-    private String encounterReference;
-
     private String patientReference;
 
     private Double weight;
@@ -22,7 +22,15 @@ public class ObservationDTO {
 
     private Double systolic;
 
+    private int numberValue;
+
+    private Date dateValue;
+
+    private Double pulse;
+
     private Double diastolic;
+
+    EncounterDetailsDTO encounter;
 
 }
 

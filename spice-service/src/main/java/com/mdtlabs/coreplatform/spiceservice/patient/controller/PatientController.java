@@ -86,8 +86,8 @@ public class PatientController {
      * @param requestDTO patient Id
      * @return List of Patient Status
      */
-    @PostMapping("/patient-status-list")
-    public SuccessResponse<List<Map<String, Object>>> getPatientStatus(@RequestBody RequestDTO requestDTO) {
+    @PostMapping("/patient-status")
+    public SuccessResponse<Map<String, Object>> getPatientStatus(@RequestBody RequestDTO requestDTO) {
         return new SuccessResponse<>(SuccessCode.GOT_PATIENT_STATUS, patientService.getPatientStatus(requestDTO), HttpStatus.OK);
     }
 

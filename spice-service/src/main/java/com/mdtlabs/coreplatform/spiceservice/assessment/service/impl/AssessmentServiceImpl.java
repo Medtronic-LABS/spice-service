@@ -28,9 +28,9 @@ public class AssessmentServiceImpl implements AssessmentService {
     @Override
     public AssessmentDTO createAssessment(AssessmentDTO assessmentDTO) {
         AssessmentDTO patientAssessmentDTO = fhirServiceApiInterface.assessmentCreate(CommonUtil.getAuthToken(), CommonUtil.getClient(), assessmentDTO);
-        if (assessmentDTO.isReferred() || Objects.nonNull(assessmentDTO.getSummary().getNextVisitDate())) {
+        if (assessmentDTO.getEncounter().isReferred() || Objects.nonNull(assessmentDTO.getSummary().getNextVisitDate())) {
             FollowUpDTO followUpDTO = constructFollowUpDetails(patientAssessmentDTO.getId(), assessmentDTO,
-                    assessmentDTO.isReferred() ? AppointmentType.REFERRED : AppointmentType.HH_VISIT);
+                    assessmentDTO.getEncounter().isReferred() ? AppointmentType.REFERRED : AppointmentType.HH_VISIT);
             followUpService.createFollowUp(followUpDTO);
         }
         return patientAssessmentDTO;
@@ -51,11 +51,11 @@ public class AssessmentServiceImpl implements AssessmentService {
         followUpDTO.setEncounterType(assessmentDTO.getAssessmentType());
         followUpDTO.setReason(assessmentDTO.getReferredReasons());
         followUpDTO.setPatientStatus(assessmentDTO.getPatientStatus());
-        followUpDTO.setHouseholdId(assessmentDTO.getHouseholdId());
+        followUpDTO.setHouseholdId(assessmentDTO.getEncounter().getHouseholdId());
         followUpDTO.setNextVisitDate(assessmentDTO.getSummary().getNextVisitDate());
         followUpDTO.setReferredSiteId(assessmentDTO.getSummary().getReferredSiteId());
         followUpDTO.setReferredDate(assessmentDTO.getReferredDate());
-        followUpDTO.setMemberId(assessmentDTO.getMemberId());
+        followUpDTO.setMemberId(assessmentDTO.getEncounter().getMemberId());
         followUpDTO.setType(appointmentType);
         followUpDTO.setAssessmentId(assessmentId);
         followUpDTO.setVillageId(assessmentDTO.getVillageId());

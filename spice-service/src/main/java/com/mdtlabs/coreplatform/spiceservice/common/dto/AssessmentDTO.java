@@ -16,8 +16,6 @@ public class AssessmentDTO {
 
     private String id;
 
-    private String householdId;
-
     private String assessmentType;
 
     private String patientStatus;
@@ -28,27 +26,13 @@ public class AssessmentDTO {
 
     private String patientReference;
 
-    private String memberId;
-
-    private Date startTime;
-
-    private Date endTime;
-
-    private boolean referred;
-
     private String referredReasons;
 
     private Date referredDate;
 
-    private Long visitNumber;
-
-    private ProvenanceDTO provenance;
-
-    private Double latitude;
-
-    private Double longitude;
-
     private SummaryDTO summary;
+
+    private EncounterDetailsDTO encounter;
 
     private String villageId;
 }

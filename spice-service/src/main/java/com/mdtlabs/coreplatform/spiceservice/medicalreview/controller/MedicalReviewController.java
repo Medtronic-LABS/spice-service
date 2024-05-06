@@ -18,7 +18,6 @@ import java.util.Map;
 
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
-import org.springframework.http.ResponseEntity;
 import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
@@ -160,34 +159,6 @@ public class MedicalReviewController {
                 medicalReviewService.createMedicalReview(requestDTO), HttpStatus.OK);
     }
 
-    /**
-     * Endpoint for saving weight observations.
-     * This method handles HTTP POST requests to save weight observations.
-     * It receives an observation DTO containing weight data in the request body.
-     *
-     * @param observationDTO The observation DTO containing weight data to be saved.
-     * @return ResponseEntity containing the response DTO indicating the result of the operation.
-     */
-    @PostMapping("/anc-pregnancy/create-weight")
-    public SuccessResponse<ObservationDTO> createWeight(@RequestBody ObservationDTO observationDTO) {
-        return new SuccessResponse<>(SuccessCode.MEDICAL_REVIEW_CREATED,
-                medicalReviewService.createValueObservation(observationDTO), HttpStatus.OK);
-    }
-
-    /**
-     * Endpoint for saving blood pressure observations.
-     * This method handles HTTP POST requests to save blood pressure observations.
-     * It receives an observation DTO containing blood pressure data in the request body.
-     *
-     * @param observationDTO The observation DTO containing blood pressure data to be saved.
-     * @return ResponseEntity containing the response DTO indicating the result of the operation.
-     */
-    @PostMapping("/anc-pregnancy/create-bp")
-    public SuccessResponse<ObservationDTO> createBP(@RequestBody ObservationDTO observationDTO) {
-        return new SuccessResponse<>(SuccessCode.MEDICAL_REVIEW_CREATED,
-                medicalReviewService.createValueObservation(observationDTO), HttpStatus.OK);
-    }
-
     /** 
      * @param requestDTO patient id and Details
      * @return MedicalReview Details
@@ -196,6 +167,54 @@ public class MedicalReviewController {
     public SuccessResponse<PncMedicalReviewDTO> getPncDetails(@RequestBody RequestDTO requestDTO) {
         return new SuccessResponse<>(SuccessCode.GOT_MEDICAL_REVIEW_DETAILS,
                 medicalReviewService.getPNCMedicalReviewDetails(requestDTO) , HttpStatus.OK);
+    }
+
+    /**
+     * Get medical Review Details
+     *
+     * @param requestDTO patient id and Details
+     * @return MedicalReview Details
+     */
+    @PostMapping("/bp/create")
+    public SuccessResponse<ObservationDTO> createBp(@RequestBody ObservationDTO requestDTO) {
+        return new SuccessResponse<>(SuccessCode.CREATE_PATIENT_DETAILS, medicalReviewService.createBp(requestDTO),
+                HttpStatus.OK);
+    }
+
+    /**
+     * Get medical Review Details
+     *
+     * @param requestDTO patient id and Details
+     * @return MedicalReview Details
+     */
+    @PostMapping("/weight/create")
+    public SuccessResponse<ObservationDTO> createWeight(@RequestBody ObservationDTO requestDTO) {
+        return new SuccessResponse<>(SuccessCode.CREATE_PATIENT_DETAILS,
+                medicalReviewService.createWeight(requestDTO), HttpStatus.OK);
+    }
+
+    /**
+     * Get medical Review Details
+     *
+     * @param requestDTO patient id and Details
+     * @return MedicalReview Details
+     */
+    @PostMapping("/weight")
+    public SuccessResponse<Map<String, Double>> getWeight(@RequestBody RequestDTO requestDTO) {
+        return new SuccessResponse<>(SuccessCode.GOT_PATIENT_DETAILS,
+                medicalReviewService.getPatientWeight(requestDTO), HttpStatus.OK);
+    }
+
+    /**
+     * Get medical Review Details
+     *
+     * @param requestDTO patient id and Details
+     * @return MedicalReview Details
+     */
+    @PostMapping("/bp")
+    public SuccessResponse<Map<String, Double>> getBp(@RequestBody RequestDTO requestDTO) {
+        return new SuccessResponse<>(SuccessCode.GOT_PATIENT_DETAILS,
+                medicalReviewService.getPatientBp(requestDTO), HttpStatus.OK);
     }
 }
 

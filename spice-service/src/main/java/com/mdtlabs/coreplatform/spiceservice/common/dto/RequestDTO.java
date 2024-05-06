@@ -21,6 +21,12 @@ public class RequestDTO {
 
     private String villageId;
 
+    private String gender;
+
+    private Date deliveryDate;
+
+    private Boolean isPregnant;
+
     private String patientStatus;
 
     private List<String> assessmentType;
@@ -30,8 +36,6 @@ public class RequestDTO {
     private String patientId;
 
     private String ticketId;
-
-    private Long tenantId;
 
     private int skip;
 

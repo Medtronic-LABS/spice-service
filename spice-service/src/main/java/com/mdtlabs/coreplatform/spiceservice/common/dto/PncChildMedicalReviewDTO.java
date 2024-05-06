@@ -14,7 +14,7 @@ public class PncChildMedicalReviewDTO {
 
     private String id;
 
-    private Long visitNumber;
+    private int visitNumber;
 
     private String patientReference;
 
