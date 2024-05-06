@@ -33,18 +33,6 @@ public class PrescriptionController {
 
     @Autowired
     PrescriptionService prescriptionRequestService;
-    /**
-     * Endpoint for creating Medication request
-     * This method handles HTTP POST requests to Create MedicationRequest.
-     *
-     * @param prescriptionRequestDTO The list of prescription DTO containing Prescription details to be saved.
-     * @return ResponseEntity containing the response DTO indicating the result of the operation.
-     */
-    @PostMapping("/save")
-    public SuccessResponse<FhirResponseDTO> createPrescriptionRequest(@RequestBody PrescriptionRequestDTO prescriptionRequestDTO) {
-        prescriptionRequestService.createMedicationRequest(prescriptionRequestDTO);
-        return new SuccessResponse<>(SuccessCode.PRESCRIPTION_STATUS, HttpStatus.OK);
-    }
 
     /**
      * Endpoint for creating Medication request
@@ -56,5 +44,18 @@ public class PrescriptionController {
     @PostMapping("/list")
     public SuccessResponse<PrescriptionRequestDTO> getPrescriptionRequest(@RequestBody RequestDTO requestDTO){
         return new SuccessResponse<>(SuccessCode.PRESCRIPTION_STATUS, prescriptionRequestService.getPrescriptionRequest(requestDTO) ,HttpStatus.OK);
+    }
+
+    /**
+     * Endpoint for creating Medication request
+     * This method handles HTTP POST requests to Create MedicationRequest.
+     *
+     * @param prescriptionRequestDTO The list of prescription DTO containing Prescription details to be saved.
+     * @return ResponseEntity containing the response DTO indicating the result of the operation.
+     */
+    @PostMapping("/update")
+    public SuccessResponse<String> updatePrescriptionRequest(@RequestBody PrescriptionRequestDTO prescriptionRequestDTO){
+        prescriptionRequestService.updateMedicationRequest(prescriptionRequestDTO);
+        return new SuccessResponse<>(SuccessCode.PRESCRIPTION_STATUS, HttpStatus.OK);
     }
 }

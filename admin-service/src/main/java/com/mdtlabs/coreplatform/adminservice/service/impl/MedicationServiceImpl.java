@@ -216,7 +216,7 @@ public class MedicationServiceImpl implements MedicationService {
 
         Pageable pageable = Pagination.setPagination(requestDTO.getSkip(), requestDTO.getLimit(), Constants.UPDATED_AT,
                 true);
-        Page<Medication> medicationList=medicationRepository.findByNameStartsWith(requestDTO.getSearchTerm(),pageable);
+        Page<Medication> medicationList=medicationRepository.findByNameStartsWithIgnoreCase(requestDTO.getSearchTerm(),pageable);
         if (Objects.isNull(medicationList)) {
             throw new DataNotFoundException(12008);
         }

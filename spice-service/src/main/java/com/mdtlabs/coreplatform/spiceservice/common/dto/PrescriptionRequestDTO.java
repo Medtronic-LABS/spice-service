@@ -17,7 +17,7 @@ public class PrescriptionRequestDTO {
     String patientId;
     String patientReference;
     String memberId;
-    private ProvenanceDTO provenance;
+    private EncounterDetailsDTO encounter;
     private List<PrescriptionDTO> prescription;
 
 }

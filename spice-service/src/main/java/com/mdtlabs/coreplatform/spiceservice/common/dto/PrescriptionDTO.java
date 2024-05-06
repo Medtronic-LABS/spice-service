@@ -17,4 +17,5 @@ public class PrescriptionDTO {
     int frequency;
     String instructionToTake;
     private Date prescribedSince;
+    boolean isHistory;
 }

@@ -62,5 +62,5 @@ public interface MedicationRepository extends JpaRepository<Medication, Long> {
     @Param("name") String medicationName, @Param("brandName") String brandName,
     @Param("classificationName") String classificationName, @Param("dosageFormName") String dosageFormName);
 
-    Page<Medication> findByNameStartsWith(String searchText, Pageable pageable);
+    Page<Medication> findByNameStartsWithIgnoreCase(String searchText, Pageable pageable);
 }
