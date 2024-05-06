@@ -15,6 +15,7 @@ import java.util.Optional;
 import java.util.Set;
 
 import org.junit.jupiter.api.Assertions;
+import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.InjectMocks;
@@ -321,5 +322,28 @@ public class HealthFacilityServiceTest {
         verify(healthFacilityRepository, times(1)).findAllByIsDeletedFalseAndIsActiveTrue();
         Assertions.assertNotNull(response);
         assertTrue(response.isEmpty());
+    }
+
+    @Test
+    @DisplayName("Should return all health facilities by district id when exist")
+    public void shouldReturnAllHealthFacilitiesByDistrictIdWhenExist() {
+        SearchRequestDTO requestDTO = new SearchRequestDTO();
+        requestDTO.setDistrictId(1L);
+        List<HealthFacility> mockFacilities = List.of(new HealthFacility());
+
+        when(healthFacilityRepository.findAllByDistrictIdAndIsDeletedFalseAndIsActiveTrue(requestDTO.getDistrictId())).thenReturn(mockFacilities);
+
+        List<HealthFacilityDTO> response = healthFacilityService.getAllHealthFacilitiesByDistrictId(requestDTO);
+
+        assertEquals(1, response.size());
+    }
+
+    @Test
+    @DisplayName("Should throw DataNotFoundException when district id is null")
+    public void shouldThrowDataNotFoundExceptionWhenDistrictIdIsNull() {
+        SearchRequestDTO requestDTO = new SearchRequestDTO();
+        requestDTO.setDistrictId(null);
+
+        Assertions.assertThrows(DataNotFoundException.class, () -> healthFacilityService.getAllHealthFacilitiesByDistrictId(requestDTO));
     }
 }

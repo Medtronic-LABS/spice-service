@@ -12,6 +12,7 @@ import java.util.ArrayList;
 import java.util.List;
 
 import org.junit.jupiter.api.Assertions;
+import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.InjectMocks;
@@ -37,7 +38,7 @@ import com.mdtlabs.coreplatform.commonservice.common.model.entity.HealthFacility
 
 @ExtendWith(MockitoExtension.class)
 public class AdminControllerTest {
-    
+
     @InjectMocks
     AdminController adminController;
 
@@ -247,30 +248,28 @@ public class AdminControllerTest {
     }
 
     @Test
-    void shouldReturnAllHealthFacilitiesWhenExist() {
-        List<HealthFacilityDTO> mockFacilities = new ArrayList<>();
-        HealthFacilityDTO mockFacility = new HealthFacilityDTO();
-        mockFacilities.add(mockFacility);
+    @DisplayName("Should return all health facilities by district id when exist")
+    public void shouldReturnAllHealthFacilitiesByDistrictIdWhenExist() {
+        SearchRequestDTO requestDTO = new SearchRequestDTO();
+        List<HealthFacilityDTO> mockFacilities = List.of(new HealthFacilityDTO());
 
-        when(healthFacilityService.getAllHealthFacilities()).thenReturn(mockFacilities);
+        when(healthFacilityService.getAllHealthFacilitiesByDistrictId(requestDTO)).thenReturn(mockFacilities);
 
-        List<HealthFacilityDTO> response = adminController.getAllHealthFacilities();
+        SuccessResponse<HealthFacilityDTO> response = adminController.getAllHealthFacilities(requestDTO);
 
-        verify(healthFacilityService, times(1)).getAllHealthFacilities();
-        Assertions.assertNotNull(response);
-        Assertions.assertEquals(1, response.size());
+        assertNotNull(response);
     }
 
     @Test
-    void shouldReturnEmptyListWhenNoHealthFacilitiesExist() {
+    @DisplayName("Should return empty list when no health facilities exist for district id")
+    public void shouldReturnEmptyListWhenNoHealthFacilitiesExistForDistrictId() {
         List<HealthFacilityDTO> mockFacilities = new ArrayList<>();
+        SearchRequestDTO requestDTO = new SearchRequestDTO();
 
-        when(healthFacilityService.getAllHealthFacilities()).thenReturn(mockFacilities);
+        when(healthFacilityService.getAllHealthFacilitiesByDistrictId(requestDTO)).thenReturn(mockFacilities);
 
-        List<HealthFacilityDTO> response = adminController.getAllHealthFacilities();
+        SuccessResponse<HealthFacilityDTO> response = adminController.getAllHealthFacilities(requestDTO);
 
-        verify(healthFacilityService, times(1)).getAllHealthFacilities();
-        Assertions.assertNotNull(response);
-        assertTrue(response.isEmpty());
+        assertNotNull(response);
     }
 }

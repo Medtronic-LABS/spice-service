@@ -116,4 +116,12 @@ public interface HealthFacilityService {
      * @return List<HealthFacilityDTO> - Returns a list of HealthFacilityDTO representing all active and non-deleted health facilities.
      */
     List<HealthFacilityDTO> getAllHealthFacilities();
+
+    /**
+     * Fetches all health facilities by district id from the database that are not deleted and are active.
+     * Then maps the HealthFacility entity to HealthFacilityDTO and returns a list of HealthFacilityDTO.
+     *
+     * @return List<HealthFacilityDTO> - Returns a list of HealthFacilityDTO representing all active and non-deleted health facilities.
+     */
+    List<HealthFacilityDTO> getAllHealthFacilitiesByDistrictId(SearchRequestDTO requestDTO);
 }

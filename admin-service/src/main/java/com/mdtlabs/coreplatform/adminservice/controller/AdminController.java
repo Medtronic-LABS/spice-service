@@ -181,9 +181,12 @@ public class AdminController {
      *
      * @return List<HealthFacilityDTO> - Returns a list of HealthFacilityDTO representing all health facilities.
      */
-    @PostMapping("/healthfacility/all")
-    public List<HealthFacilityDTO> getAllHealthFacilities() {
-        return healthFacilityService.getAllHealthFacilities();
+    @PostMapping("/healthfacilities-by-district-id")
+    public SuccessResponse<HealthFacilityDTO> getAllHealthFacilities(@RequestBody SearchRequestDTO requestDto) {
+        return new SuccessResponse<>(SuccessCode.GET_HEALTH_FACILITY,
+                healthFacilityService.getAllHealthFacilitiesByDistrictId(requestDto),
+                Long.valueOf(healthFacilityService.getAllHealthFacilities().size()),
+                HttpStatus.OK);
     }
 
     /**

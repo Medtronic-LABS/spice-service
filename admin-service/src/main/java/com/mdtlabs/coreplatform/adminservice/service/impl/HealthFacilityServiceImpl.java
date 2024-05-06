@@ -218,7 +218,29 @@ public class HealthFacilityServiceImpl implements HealthFacilityService {
      * {@inheritDoc}
      */
     public List<HealthFacilityDTO> getAllHealthFacilities() {
-        List<HealthFacility> healthFacilities = healthFacilityRepository.findAllByIsDeletedFalseAndIsActiveTrue();
+        return mapHealthFacilityToDTO(healthFacilityRepository.findAllByIsDeletedFalseAndIsActiveTrue());
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    public List<HealthFacilityDTO> getAllHealthFacilitiesByDistrictId(SearchRequestDTO requestDTO) {
+        if (Objects.isNull(requestDTO.getDistrictId())) {
+            throw new DataNotFoundException(1010);
+        }
+        return mapHealthFacilityToDTO(healthFacilityRepository.findAllByDistrictIdAndIsDeletedFalseAndIsActiveTrue(
+                requestDTO.getDistrictId()));
+    }
+
+    /**
+     * Map a list of HealthFacility entities to a list of HealthFacilityDTOs.
+     * It iterates over each HealthFacility in the list, creates a new HealthFacilityDTO, sets the corresponding fields,
+     * and then adds the HealthFacilityDTO to the list of HealthFacilityDTOs.
+     *
+     * @param healthFacilities A list of HealthFacility entities that need to be converted to HealthFacilityDTOs.
+     * @return A list of HealthFacilityDTOs corresponding to the input list of HealthFacilities.
+     */
+    private List<HealthFacilityDTO> mapHealthFacilityToDTO(List<HealthFacility> healthFacilities) {
         List<HealthFacilityDTO> healthFacilityDTOS = new ArrayList<>();
         for (HealthFacility healthFacility : healthFacilities) {
             HealthFacilityDTO healthFacilityDTO = new HealthFacilityDTO();
