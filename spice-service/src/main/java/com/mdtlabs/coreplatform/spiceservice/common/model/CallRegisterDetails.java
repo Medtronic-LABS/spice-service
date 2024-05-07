@@ -2,14 +2,12 @@ package com.mdtlabs.coreplatform.spiceservice.common.model;
 
 import java.util.Date;
 
-import com.mdtlabs.coreplatform.spiceservice.common.enumeration.CallReason;
+import com.mdtlabs.coreplatform.spiceservice.common.enumeration.UnsuccessfulCallReason;
 import com.mdtlabs.coreplatform.spiceservice.common.enumeration.CallStatus;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.EnumType;
 import jakarta.persistence.Enumerated;
-import jakarta.persistence.JoinColumn;
-import jakarta.persistence.ManyToOne;
 import jakarta.persistence.Table;
 import lombok.Data;
 
@@ -41,7 +39,7 @@ public class CallRegisterDetails  extends BaseEntity {
 
     @Enumerated(EnumType.STRING)
     @Column(name = FieldConstants.REASON)
-    private CallReason reason;
+    private UnsuccessfulCallReason reason;
 
     @Column(name = FieldConstants.PATIENT_STATUS)
     private String patientStatus;
@@ -49,9 +47,8 @@ public class CallRegisterDetails  extends BaseEntity {
     @Column(name = FieldConstants.ATTEMPTS)
     private Long attempts;
 
-    @ManyToOne
-    @JoinColumn(name = FieldConstants.CALL_REGISTER_ID)
-    private CallRegister callRegister;
+    @Column(name = FieldConstants.CALL_REGISTER_ID)
+    private Long callRegisterId;
 
     @Column(name = FieldConstants.LATITUDE)
     private String latitude;

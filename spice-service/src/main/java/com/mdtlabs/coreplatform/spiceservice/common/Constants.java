@@ -47,6 +47,7 @@ public class Constants {
     public static final int ONE = 1;
     public static final int OFFLINE_RESOURCE_LIST_SKIP = 0;
     public static final int OFFLINE_RESOURCE_LIST_LIMIT = 30;
+    public static final String COMMA = ",";
     
     public static final String PRESENTING_COMPLAINTS_ICCM = "presenting_complaints_iccm";
     public static final String PRESENTING_COMPLAINTS = "presenting_complaints";
@@ -75,6 +76,13 @@ public class Constants {
     public static final String PNC_BABY = "PNC-Baby";
     public static final String LABOUR_DELIVERY = "LabourDelivery";
     public static final String ANC = "ANC";
+    public static final String PNC = "PNC";
+    public static final String RECOVERED = "Recovered";
+    public static final String REFERRED = "Referred";
+    public static final String ON_TREATMENT = "OnTreatment";
+    public static final String MEDICAL_REVIEW = "medicalReview";
+    public static final String ASSESSMENT = "assessment";
+    public static final String CHILDHOOD_VISIT = "CHILDHOOD_VISIT";
     public static final String DISTRICT_ID = "districtId";
     public static final String DELIVERY_TYPE = "delivery_type";
     public static final String DELIVERY_BY = "delivery_by";

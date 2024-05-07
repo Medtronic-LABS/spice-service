@@ -153,6 +153,16 @@ public interface FhirServiceApiInterface {
     public ReferralDetailsDTO createReferralTicket(@RequestHeader("Authorization") String authToken, @RequestHeader("client") String client, @RequestBody
     ReferralDetailsDTO requestDTO) throws FeignException;
 
+    /**
+     * Update referral ticket by assessment id
+     *
+     * @param authToken  auth token
+     * @param client     auth client
+     * @param requestDTO assessment Details
+     */
+    @PostMapping("/patient/referral-tickets/update")
+    public void updateReferralTicketByAssessmentId(@RequestHeader("Authorization") String authToken, @RequestHeader("client") String client, @RequestBody
+    RequestDTO requestDTO) throws FeignException;
 
     /**
      * Search  Patient in FHIR DB

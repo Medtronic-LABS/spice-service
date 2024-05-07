@@ -1,5 +1,6 @@
 package com.mdtlabs.coreplatform.spiceservice.followup.service;
 
+import com.mdtlabs.coreplatform.spiceservice.common.dto.FollowUpCriteria;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.RequestDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.FollowUpDTO;
 import org.springframework.web.bind.annotation.PostMapping;
@@ -41,5 +42,13 @@ public interface FollowUpService {
      * @return FollowUpDTO List
      */
     List<FollowUpDTO> getFollowUpList(RequestDTO request);
+
+    /**
+     * Get followup criteria.
+     *
+     * @param request - RequestDTO Entity
+     * @return FollowUpCriteria
+     */
+    FollowUpCriteria getFollowUpCriteria(RequestDTO request);
 
 }

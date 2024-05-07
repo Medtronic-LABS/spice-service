@@ -2,9 +2,9 @@ package com.mdtlabs.coreplatform.spiceservice.medicalreview.service.impl;
 
 import java.util.Map;
 
+import com.mdtlabs.coreplatform.spiceservice.common.dto.FollowUpDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.GeneralMedicalReviewDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.GeneralMedicalReviewSummaryDetailsDTO;
-import com.mdtlabs.coreplatform.spiceservice.common.dto.FhirResponseDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.GeneralMedicalReviewSummaryDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.MedicalReviewHistoryDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.MedicalReviewPregnancyDTO;
@@ -12,8 +12,9 @@ import com.mdtlabs.coreplatform.spiceservice.common.dto.MedicalReviewPregnancySu
 import com.mdtlabs.coreplatform.spiceservice.common.dto.ObservationDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.RequestDTO;
 
+import com.mdtlabs.coreplatform.spiceservice.common.enumeration.AppointmentType;
+import com.mdtlabs.coreplatform.spiceservice.followup.service.FollowUpService;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.http.ResponseEntity;
 import org.springframework.stereotype.Service;
 
 import com.mdtlabs.coreplatform.commonservice.common.CommonUtil;
@@ -36,6 +37,9 @@ public class MedicalReviewServiceImpl implements MedicalReviewService {
 
     @Autowired
     private FhirServiceApiInterface fhirServiceApiInterface;
+
+    @Autowired
+    private FollowUpService followUpService;
 
     /**
      * {@inheritDoc}
@@ -60,8 +64,11 @@ public class MedicalReviewServiceImpl implements MedicalReviewService {
      */
     @Override
     public GeneralMedicalReviewSummaryDTO saveSummaryDetails(GeneralMedicalReviewSummaryDTO summaryDTO) {
-        return fhirServiceApiInterface.createMedicalReviewSummary(CommonUtil.getAuthToken(), CommonUtil.getClient(),
+        GeneralMedicalReviewSummaryDTO medicalReviewSummary = fhirServiceApiInterface.createMedicalReviewSummary(CommonUtil.getAuthToken(), CommonUtil.getClient(),
                 summaryDTO);
+        FollowUpDTO followUpDTO = constructMedicalReviewFollowUpDetails(summaryDTO);
+        followUpService.createFollowUp(followUpDTO);
+        return medicalReviewSummary;
     }
 
 
@@ -173,6 +180,27 @@ public class MedicalReviewServiceImpl implements MedicalReviewService {
     @Override
     public Map<String, Double> getPatientBp(RequestDTO requestDTO) {
         return fhirServiceApiInterface.getBp(CommonUtil.getAuthToken(), CommonUtil.getClient(), requestDTO);
+    }
+
+    /**
+     * Construct Medical review followup details
+     *
+     * @param summaryDTO - summary object
+     * @return FollowUpDTO
+     */
+    private FollowUpDTO constructMedicalReviewFollowUpDetails(GeneralMedicalReviewSummaryDTO summaryDTO) {
+        FollowUpDTO followUpDTO = new FollowUpDTO();
+        followUpDTO.setPatientId(summaryDTO.getPatientId());
+        followUpDTO.setEncounterType(summaryDTO.getAssessmentName());
+        followUpDTO.setPatientStatus(summaryDTO.getPatientStatus());
+        followUpDTO.setHouseholdId(summaryDTO.getHouseholdId());
+        followUpDTO.setNextVisitDate(summaryDTO.getNextVisitDate());
+        followUpDTO.setEncounterDate(summaryDTO.getProvenance().getCreatedAt());
+        followUpDTO.setMemberId(summaryDTO.getMemberId());
+        followUpDTO.setType(AppointmentType.MEDICAL_REVIEW);
+        followUpDTO.setEncounterId(summaryDTO.getId());
+        followUpDTO.setVillageId(summaryDTO.getVillageId());
+        return followUpDTO;
     }
 
 }

@@ -8,6 +8,7 @@ import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.EnumType;
 import jakarta.persistence.Enumerated;
+import jakarta.persistence.JoinColumn;
 import jakarta.persistence.OneToMany;
 import jakarta.persistence.Table;
 import lombok.Data;
@@ -57,19 +58,23 @@ public class CallRegister extends BaseEntity {
     @Column(name = FieldConstants.ENCOUNTER_DATE)
     private Date encounterDate;
 
-    @Column(name = FieldConstants.ASSESSMENT_ID)
-    private String assessmentId;
+    @Column(name = FieldConstants.ENCOUNTER_ID)
+    private String encounterId;
 
     @Column(name = FieldConstants.PATIENT_ID)
     private String patientId;
 
-    @Column(name = FieldConstants.RETRY_ATTEMPTS)
-    private long retryAttempts;
+    @Column(name = FieldConstants.ATTEMPTS)
+    private long attempts;
 
     @Column(name = FieldConstants.IS_COMPLETED)
     private Boolean isCompleted;
 
     @Column(name = FieldConstants.VILLAGE_ID)
     private String villageId;
+
+    @OneToMany
+    @JoinColumn(name = FieldConstants.CALL_REGISTER_ID)
+    private List<CallRegisterDetails> callRegisterDetails;
 
 }

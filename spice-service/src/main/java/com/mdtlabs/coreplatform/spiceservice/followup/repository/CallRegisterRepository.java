@@ -2,6 +2,7 @@ package com.mdtlabs.coreplatform.spiceservice.followup.repository;
 
 import java.util.List;
 
+import com.mdtlabs.coreplatform.spiceservice.common.enumeration.AppointmentType;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.stereotype.Repository;
 
@@ -33,4 +34,16 @@ public interface CallRegisterRepository extends JpaRepository<CallRegister, Long
      * @return List<CallRegister>
      */
     List<CallRegister> findByVillageIdInAndIsCompletedAndIsDeletedFalse(List<String> villageIds, Boolean isCompleted);
+
+    /**
+     * Find a List of CallRegister by Encounter type
+     *
+     * @param encounterType - Encounter type
+     * @param type - Appointment type
+     * @param isCompleted   - Is completed
+     * @return List<CallRegister>
+     */
+    List<CallRegister> findByEncounterTypeAndTypeAndIsCompletedAndIsDeletedFalse(String encounterType, AppointmentType type, Boolean isCompleted);
+
+
 }

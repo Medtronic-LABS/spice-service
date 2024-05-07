@@ -21,6 +21,14 @@ public class GeneralMedicalReviewSummaryDTO {
 
     private String memberId;
 
+    private String householdId;
+
+    private String patientId;
+
+    private String villageId;
+
+    private String assessmentName;
+
     private String cost;
 
     private Date nextVisitDate;

@@ -24,7 +24,7 @@ public class FollowUpDTO {
 
     private String patientId;
 
-    private String assessmentId;
+    private String encounterId;
 
     private String encounterType;
 
@@ -32,7 +32,13 @@ public class FollowUpDTO {
 
     private String reason;
 
-    private int retryAttempts;
+    private long attempts;
+
+    private long successfulAttempts;
+
+    private long unsuccessfulAttempts;
+
+    private String currentPatientStatus;
 
     private List<FollowUpDetailsDTO> followUpDetailsList;
 
