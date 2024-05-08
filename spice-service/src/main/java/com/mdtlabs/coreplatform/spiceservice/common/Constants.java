@@ -87,4 +87,5 @@ public class Constants {
     public static final String NEONATE_OUTCOME = "neonate_outcome";
     public static final String PRESCRIPTION_STATUS = "Prescription Created SuccessFully";
     public static final String SIGNATURE_FILE_NAME = "prescsign.jpeg";
+    public static final String DOSAGE_FREQUENCY = "dosage_frequency";
 }

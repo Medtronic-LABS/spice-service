@@ -18,11 +18,13 @@ import org.springframework.stereotype.Service;
 import com.mdtlabs.coreplatform.commonservice.common.CommonUtil;
 import com.mdtlabs.coreplatform.commonservice.common.contexts.UserContextHolder;
 import com.mdtlabs.coreplatform.commonservice.common.exception.SpiceValidation;
+import com.mdtlabs.coreplatform.commonservice.common.model.dto.DosageFrequencyDTO;
 import com.mdtlabs.coreplatform.commonservice.common.model.dto.UserDTO;
 import com.mdtlabs.coreplatform.commonservice.common.model.dto.UserResponseDTO;
 import com.mdtlabs.coreplatform.commonservice.common.model.dto.VillageDTO;
 import com.mdtlabs.coreplatform.commonservice.common.model.entity.BaseEntity;
 import com.mdtlabs.coreplatform.commonservice.common.model.entity.ClinicalWorkflow;
+import com.mdtlabs.coreplatform.commonservice.common.model.entity.DosageFrequency;
 import com.mdtlabs.coreplatform.spiceservice.apiinterface.AdminServiceApiInterface;
 import com.mdtlabs.coreplatform.spiceservice.apiinterface.UserServiceApiInterface;
 import com.mdtlabs.coreplatform.spiceservice.common.Constants;
@@ -48,6 +50,7 @@ import com.mdtlabs.coreplatform.spiceservice.common.model.SystemicExaminations;
 import com.mdtlabs.coreplatform.spiceservice.metadata.repository.FormMetaRepository;
 import com.mdtlabs.coreplatform.spiceservice.metadata.repository.SymptomRepository;
 import com.mdtlabs.coreplatform.spiceservice.staticdata.repository.DiseaseCategoryRepository;
+import com.mdtlabs.coreplatform.spiceservice.staticdata.repository.DosageFrequencyRepository;
 import com.mdtlabs.coreplatform.spiceservice.staticdata.repository.ExaminationRepository;
 import com.mdtlabs.coreplatform.spiceservice.staticdata.repository.MenuRepository;
 import com.mdtlabs.coreplatform.spiceservice.staticdata.repository.MetaRepository;
@@ -104,6 +107,9 @@ public class StaticDataServiceImpl implements StaticDataService {
     
     @Autowired
     private ObstetricExaminationRepository obstetricExaminationRepository;
+
+    @Autowired
+    private DosageFrequencyRepository dosageFrequencyRepository;
 
     /**
      * {@inheritDoc}
@@ -223,6 +229,11 @@ public class StaticDataServiceImpl implements StaticDataService {
                 case Constants.OBSTETRIC_EXAMINATION:
                     staticData.setObstetricExaminations(modelMapper.map(metaDatas.get(Constants.OBSTETRIC_EXAMINATION),
                             new TypeToken<List<ObstetricExaminationDTO>>() {
+                            }.getType()));
+                    break;
+                case Constants.DOSAGE_FREQUENCY:
+                    staticData.setDosageFrequencies(modelMapper.map(metaDatas.get(Constants.DOSAGE_FREQUENCY),
+                            new TypeToken<List<DosageFrequencyDTO>>(){
                             }.getType()));
                     break;
                 default:
@@ -375,6 +386,11 @@ public class StaticDataServiceImpl implements StaticDataService {
             //set otherMetas
             List<Meta> metaList = metaRepository.findAll();
             valuesMap.put(Constants.META, modelMapper.map(metaList, new TypeToken<List<MetaDataDTO>>() {
+            }.getType()));
+
+            //set dosage frequencies
+            List<DosageFrequency> dosageFrequencyList = dosageFrequencyRepository.findAll();
+            valuesMap.put(Constants.DOSAGE_FREQUENCY, modelMapper.map(dosageFrequencyList, new TypeToken<List<MetaDataDTO>>() {
             }.getType()));
             redisTemplate.opsForValue().set(Constants.META, valuesMap);
         }
