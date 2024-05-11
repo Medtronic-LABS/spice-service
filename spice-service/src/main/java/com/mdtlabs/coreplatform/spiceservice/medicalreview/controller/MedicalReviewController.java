@@ -3,6 +3,7 @@ package com.mdtlabs.coreplatform.spiceservice.medicalreview.controller;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.GeneralMedicalReviewDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.GeneralMedicalReviewSummaryDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.GeneralMedicalReviewSummaryDetailsDTO;
+import com.mdtlabs.coreplatform.spiceservice.common.dto.MedicalReviewHistoryDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.MedicalReviewRequestDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.MedicalReviewPregnancyDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.MedicalReviewPregnancySummaryDetailsDTO;
@@ -110,6 +111,17 @@ public class MedicalReviewController {
     public SuccessResponse<Map<String, String>> createICCMUnder5Years(@RequestBody UnderFiveIccmDTO iccmdto) {
         return new SuccessResponse<>(SuccessCode.MEDICAL_REVIEW_CREATED,
             medicalReviewService.createICCMUnder5Years(iccmdto), HttpStatus.OK);    
+    }
+
+    /**
+     * Get History of Medical Review
+     *
+     * @param medicalReviewRequestDTO patient id and Details
+     * @return MedicalReview Details
+     */
+    @PostMapping("/history")
+    public MedicalReviewHistoryDTO getMedicalReviewHistory(@RequestBody MedicalReviewRequestDTO medicalReviewRequestDTO) {
+        return medicalReviewService.getHistory(medicalReviewRequestDTO);
     }
 
     /** 

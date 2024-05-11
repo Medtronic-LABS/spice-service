@@ -6,6 +6,7 @@ import com.mdtlabs.coreplatform.spiceservice.common.dto.GeneralMedicalReviewDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.GeneralMedicalReviewSummaryDetailsDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.FhirResponseDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.GeneralMedicalReviewSummaryDTO;
+import com.mdtlabs.coreplatform.spiceservice.common.dto.MedicalReviewHistoryDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.MedicalReviewPregnancyDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.MedicalReviewPregnancySummaryDetailsDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.ObservationDTO;
@@ -87,6 +88,15 @@ public class MedicalReviewServiceImpl implements MedicalReviewService {
     public ObservationDTO createWeight(ObservationDTO observationDto) {
         return fhirServiceApiInterface.createWeight(CommonUtil.getAuthToken(), CommonUtil.getClient(),
                 observationDto);
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    @Override
+    public MedicalReviewHistoryDTO getHistory(MedicalReviewRequestDTO requestDTO) {
+        return fhirServiceApiInterface.getMedicalReviewHistory(CommonUtil.getAuthToken(), CommonUtil.getClient(),
+                requestDTO);
     }
 
     /**

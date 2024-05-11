@@ -5,6 +5,7 @@ import java.util.Map;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.GeneralMedicalReviewDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.GeneralMedicalReviewSummaryDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.GeneralMedicalReviewSummaryDetailsDTO;
+import com.mdtlabs.coreplatform.spiceservice.common.dto.MedicalReviewHistoryDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.MedicalReviewRequestDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.RequestDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.UnderFiveIccmDTO;
@@ -150,5 +151,14 @@ public interface MedicalReviewService {
      * @return ResponseEntity containing the response DTO indicating the result of the operation.
      */
     ObservationDTO createWeight(@RequestBody ObservationDTO observationDTO);
+
+    /**
+     * Retrieves the medical review history for a given patient or encounter.
+     * Implementing classes should provide the logic to retrieve the medical review history based on the provided request.
+     *
+     * @param requestDTO The request data transfer object containing the patientId and/or encounterId.
+     * @return A MedicalReviewHistoryDTO object containing the medical review history of the patient or encounter.
+     */
+    MedicalReviewHistoryDTO getHistory(MedicalReviewRequestDTO requestDTO);
 
 }

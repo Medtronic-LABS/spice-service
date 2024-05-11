@@ -3,8 +3,16 @@ package com.mdtlabs.coreplatform.spiceservice.apiinterface;
 import java.util.List;
 import java.util.Map;
 
+import feign.FeignException;
+import org.springframework.cloud.openfeign.FeignClient;
+import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PathVariable;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestBody;
+import org.springframework.web.bind.annotation.RequestHeader;
+
 import com.mdtlabs.coreplatform.spiceservice.common.dto.AssessmentDTO;
-import com.mdtlabs.coreplatform.spiceservice.common.dto.FhirResponseDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.DiagnosisDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.DiagnosisDTO.DiseaseDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.GeneralMedicalReviewDTO;
@@ -14,9 +22,10 @@ import com.mdtlabs.coreplatform.spiceservice.common.dto.HouseholdDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.HouseholdMemberDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.HouseholdMemberSequenceDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.HouseholdSequenceDTO;
-import com.mdtlabs.coreplatform.spiceservice.common.dto.MedicalReviewRequestDTO;
+import com.mdtlabs.coreplatform.spiceservice.common.dto.MedicalReviewHistoryDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.MedicalReviewPregnancyDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.MedicalReviewPregnancySummaryDetailsDTO;
+import com.mdtlabs.coreplatform.spiceservice.common.dto.MedicalReviewRequestDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.ObservationDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.PatientDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.PatientDetailsDTO;
@@ -27,17 +36,6 @@ import com.mdtlabs.coreplatform.spiceservice.common.dto.ReferralDetailsDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.ReferralTicketDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.RequestDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.UnderFiveIccmDTO;
-import com.mdtlabs.coreplatform.spiceservice.message.SuccessResponse;
-
-import org.springframework.cloud.openfeign.FeignClient;
-
-import feign.FeignException;
-import org.springframework.http.ResponseEntity;
-import org.springframework.web.bind.annotation.GetMapping;
-import org.springframework.web.bind.annotation.PostMapping;
-import org.springframework.web.bind.annotation.PathVariable;
-import org.springframework.web.bind.annotation.RequestBody;
-import org.springframework.web.bind.annotation.RequestHeader;
 
 /**
  * This API interface used to interact with FHIR mapper
@@ -283,10 +281,22 @@ public interface FhirServiceApiInterface {
     public GeneralMedicalReviewSummaryDTO createMedicalReviewSummary(@RequestHeader("Authorization") String token, @RequestHeader("client") String client, @RequestBody GeneralMedicalReviewSummaryDTO requestDTO) throws FeignException;
 
     /**
+     * Get Medical Review ICCM general Summary
+     *
+     * @param token auth Token
+     * @param client auth Client
+     * @param requestDTO MedicalReviewRequestDTO
+     * @return MedicalReviewHistoryDTO
+     * @throws FeignException
+     */
+    @PostMapping("/medical-review/history")
+    MedicalReviewHistoryDTO getMedicalReviewHistory(@RequestHeader("Authorization") String token, @RequestHeader("client") String client, @RequestBody MedicalReviewRequestDTO requestDTO) throws FeignException;
+
+    /**
      * Creates iccm medical review for under two months
-     * 
+     *
      * @param iccmdto
-     * @return Map<String, String> response 
+     * @return Map<String, String> response
      */
     @PostMapping("/medical-review/iccm-under-2months/create")
     public Map<String, String> createICCMUnder2months(@RequestHeader("Authorization") String token, @RequestHeader("client") String client, @RequestBody UnderFiveIccmDTO iccmdto) throws FeignException;
@@ -341,10 +351,10 @@ public interface FhirServiceApiInterface {
      */
     @PostMapping("/medical-review/anc-pregnancy/details")
     public MedicalReviewPregnancySummaryDetailsDTO getPregnancyMedicalReviewDetails(@RequestHeader("Authorization") String token, @RequestHeader("client") String client, @RequestBody RequestDTO requestDTO) throws FeignException;
-    
+
     /**
      * Gets a medical review details of under two months.
-     * 
+     *
      * @param request
      * @return Map<String, Object>
      */
@@ -353,16 +363,16 @@ public interface FhirServiceApiInterface {
 
     /**
      * Creates iccm medical review for two months to five years.
-     * 
+     *
      * @param iccmdto
-     * @return Map<String, String> response 
+     * @return Map<String, String> response
      */
     @PostMapping("/medical-review/iccm-under-5years/create")
     public Map<String, String> createICCMUnder5Years(@RequestHeader("Authorization") String token, @RequestHeader("client") String client, @RequestBody UnderFiveIccmDTO iccmdto) throws FeignException;
 
     /**
      * Gets a medical review details of two months to five years.
-     * 
+     *
      * @param request
      * @return Map<String, Object>
      */
@@ -377,7 +387,7 @@ public interface FhirServiceApiInterface {
      */
     @PostMapping("/prescription-request/list")
     public PrescriptionRequestDTO getPrescriptionRequest(@RequestHeader("Authorization") String token, @RequestHeader("client") String client,@RequestBody RequestDTO requestDTO) throws FeignException;
-    
+
     /**
      * Create Medical Review PNC
      *
@@ -432,9 +442,9 @@ public interface FhirServiceApiInterface {
     Map<String, Double> getBp(@RequestHeader("Authorization") String token, @RequestHeader("client") String client,
                               @RequestBody RequestDTO requestDTO) throws FeignException;
 
-    /* * 
-     * Creates patient Diagnosis.   
-     * 
+    /* *
+     * Creates patient Diagnosis.
+     *
      * @param diagnosis
      * @return
      */
@@ -443,7 +453,7 @@ public interface FhirServiceApiInterface {
 
     /**
      * Gets patient Diagnosis.
-     * 
+     *
      * @param request
      * @return List<DiseaseDTO>
      */
