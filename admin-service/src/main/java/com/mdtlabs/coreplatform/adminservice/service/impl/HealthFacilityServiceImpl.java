@@ -14,6 +14,7 @@ import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 
+import com.mdtlabs.coreplatform.adminservice.apiinterface.FhirServiceApiInterface;
 import com.mdtlabs.coreplatform.adminservice.apiinterface.UserServiceApiInterface;
 import com.mdtlabs.coreplatform.adminservice.model.dto.HealthFacilityDTO;
 import com.mdtlabs.coreplatform.adminservice.repository.HealthFacilityRepository;
@@ -66,6 +67,9 @@ public class HealthFacilityServiceImpl implements HealthFacilityService {
     @Autowired
     private OrganizationRepository organizationRepository;
 
+    @Autowired
+    private FhirServiceApiInterface fhirServiceApiInterface;
+
     /**
      * {@inheritDoc}
      */
@@ -77,6 +81,11 @@ public class HealthFacilityServiceImpl implements HealthFacilityService {
         healthFacility.setClinicalWorkflows(clinicalWorkflows);
         healthFacility.setLinkedVillages(villages);
         healthFacility = healthFacilityRepository.save(healthFacility);
+        HealthFacilityRequestDTO healthFacilityFhirDTO =
+                fhirServiceApiInterface.createOrganization(CommonUtil.getAuthToken(),
+                UserContextHolder.getUserDto().getClient(), request);
+        healthFacility.setFhirId(healthFacilityFhirDTO.getFhirId());
+        healthFacilityRepository.save(healthFacility);
         return healthFacility;
     }
 
@@ -134,7 +143,9 @@ public class HealthFacilityServiceImpl implements HealthFacilityService {
             organization.setParentOrganizationId(request.getParentTenantId());
         }
         organizationRepository.save(organization);
-
+        request.setFhirId(healthFacility.getFhirId());
+        fhirServiceApiInterface.updateOrganization(CommonUtil.getAuthToken(),
+                UserContextHolder.getUserDto().getClient(), request);
         return healthFacilityRepository.save(healthFacility);
     }
 
