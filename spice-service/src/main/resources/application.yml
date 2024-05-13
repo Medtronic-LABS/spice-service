@@ -42,6 +42,8 @@ springdoc:
 app:
    url: http://localhost
    fhir-service: ${FHIR_SERVICE}
+   connectionTimeOut: 300000
+   readTimeOut: 300000
    shedlock:
       outbound:
          start: ${SHEDLOCK_OUTBOUND_START}

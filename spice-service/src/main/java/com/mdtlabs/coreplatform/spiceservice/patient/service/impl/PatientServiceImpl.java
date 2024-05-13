@@ -1,5 +1,6 @@
 package com.mdtlabs.coreplatform.spiceservice.patient.service.impl;
 
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
@@ -15,6 +16,7 @@ import com.mdtlabs.coreplatform.spiceservice.common.dto.DiagnosisDTO.DiseaseDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.PatientDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.PatientDetailsDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.PatientRequestDTO;
+import com.mdtlabs.coreplatform.spiceservice.common.dto.PregnancyInfo;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.ReferralDetailsDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.ReferralTicketDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.RequestDTO;
@@ -129,6 +131,25 @@ public class PatientServiceImpl implements PatientService {
     @Override
     public List<DiseaseDTO> getPatientDiagnosis(RequestDTO request) {
         return fhirServiceApiInterface.getPatientDiagnosis(CommonUtil.getAuthToken(), CommonUtil.getClient(), request);
+    }
+
+
+    /**
+     * {@inheritDoc}
+     */
+    public List<PregnancyInfo> getPregnancyInfoByVillages(RequestDTO request) {
+        List<PregnancyInfo> pregnancyInfoList = new ArrayList<>();
+        List<PregnancyInfo> pregnancyInfoResponseList;
+        int skip = Constants.OFFLINE_RESOURCE_LIST_SKIP;
+        int limit = Constants.OFFLINE_RESOURCE_LIST_LIMIT;
+        do {
+            request.setSkip(skip);
+            request.setLimit(limit);
+            pregnancyInfoResponseList = fhirServiceApiInterface.getPregnancyInfoByVillages(CommonUtil.getAuthToken(), CommonUtil.getClient(), request);
+            pregnancyInfoList.addAll(pregnancyInfoResponseList);
+            skip += limit;
+        } while (!pregnancyInfoResponseList.isEmpty());
+        return pregnancyInfoList;
     }
 
 }

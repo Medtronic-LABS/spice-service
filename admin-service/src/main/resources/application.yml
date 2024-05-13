@@ -40,6 +40,8 @@ springdoc:
   
 app:
    url: http://localhost
+   connectionTimeOut: 300000
+   readTimeOut: 300000
    user-service: ${USER_SERVICE}
    auth-service: ${AUTH_SERVICE}
    

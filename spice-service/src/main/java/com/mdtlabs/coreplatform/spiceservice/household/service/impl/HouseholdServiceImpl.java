@@ -81,8 +81,8 @@ public class HouseholdServiceImpl implements HouseholdService {
     public List<HouseholdDTO> getHouseholdList(RequestDTO request) {
         List<HouseholdDTO> householdList = new ArrayList<>();
         List<HouseholdDTO> householdResponseList;
-        int skip = Constants.HOUSEHOLD_LIST_SKIP;
-        int limit = Constants.HOUSEHOLD_LIST_LIMIT;
+        int skip = Constants.OFFLINE_RESOURCE_LIST_SKIP;
+        int limit = Constants.OFFLINE_RESOURCE_LIST_LIMIT;
         do {
             request.setSkip(skip);
             request.setLimit(limit);
@@ -99,8 +99,8 @@ public class HouseholdServiceImpl implements HouseholdService {
     public List<HouseholdMemberDTO> getHouseholdMemberList(RequestDTO request) {
         List<HouseholdMemberDTO> householdMemberList = new ArrayList<>();
         List<HouseholdMemberDTO> householdMemberResponseList;
-        int skip = Constants.HOUSEHOLD_LIST_SKIP;
-        int limit = Constants.HOUSEHOLD_LIST_LIMIT;
+        int skip = Constants.OFFLINE_RESOURCE_LIST_SKIP;
+        int limit = Constants.OFFLINE_RESOURCE_LIST_LIMIT;
         do {
             request.setSkip(skip);
             request.setLimit(limit);

@@ -12,6 +12,7 @@ import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestHeader;
 
+import com.mdtlabs.coreplatform.spiceservice.FeignConfig;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.AssessmentDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.DiagnosisDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.DiagnosisDTO.DiseaseDTO;
@@ -31,6 +32,7 @@ import com.mdtlabs.coreplatform.spiceservice.common.dto.PatientDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.PatientDetailsDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.PatientRequestDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.PncMedicalReviewDTO;
+import com.mdtlabs.coreplatform.spiceservice.common.dto.PregnancyInfo;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.PrescriptionRequestDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.ReferralDetailsDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.ReferralTicketDTO;
@@ -42,7 +44,7 @@ import com.mdtlabs.coreplatform.spiceservice.common.dto.UnderFiveIccmDTO;
  *
  * @author Nandhakumar
  */
-@FeignClient(name = "fhir-service", url = "${app.fhir-service}")
+@FeignClient(name = "fhir-service", url = "${app.fhir-service}", configuration = FeignConfig.class)
 public interface FhirServiceApiInterface {
 
     /**
@@ -467,4 +469,17 @@ public interface FhirServiceApiInterface {
      */
     @PostMapping("/prescription-request/update")
     void updatePrescriptionRequest(@RequestHeader("Authorization") String token, @RequestHeader("client") String client, @RequestBody PrescriptionRequestDTO prescriptionRequestDTO) throws FeignException;
+
+    /**
+     * Get patient pregnancy information by villages
+     *
+     * @param token      auth token
+     * @param client     auth client
+     * @param requestDTO Request DTO
+     * @return PregnancyInfo List
+     * @throws FeignException
+     */
+    @PostMapping("/patient/pregnancy/info")
+    public List<PregnancyInfo> getPregnancyInfoByVillages(@RequestHeader("Authorization") String token, @RequestHeader("client") String client, @RequestBody RequestDTO requestDTO) throws FeignException;
+
 }

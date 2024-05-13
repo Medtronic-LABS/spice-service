@@ -18,5 +18,5 @@ public class ProvenanceDTO {
 
     private String organizationId;
 
-    private Date createdDataTime;
+    private Date createdAt;
 }

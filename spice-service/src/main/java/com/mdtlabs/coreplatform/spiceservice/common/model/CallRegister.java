@@ -54,8 +54,8 @@ public class CallRegister extends BaseEntity {
     @Column(name = FieldConstants.REFERRED_SITE_ID)
     private String referredSiteId;
 
-    @Column(name = FieldConstants.REFERRED_DATE)
-    private Date referredDate;
+    @Column(name = FieldConstants.ENCOUNTER_DATE)
+    private Date encounterDate;
 
     @Column(name = FieldConstants.ASSESSMENT_ID)
     private String assessmentId;

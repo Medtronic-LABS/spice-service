@@ -7,6 +7,7 @@ import com.mdtlabs.coreplatform.spiceservice.common.dto.DiagnosisDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.PatientDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.PatientDetailsDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.PatientRequestDTO;
+import com.mdtlabs.coreplatform.spiceservice.common.dto.PregnancyInfo;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.ReferralDetailsDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.ReferralTicketDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.RequestDTO;
@@ -91,5 +92,12 @@ public interface PatientService {
      */
     List<DiseaseDTO> getPatientDiagnosis(RequestDTO request);
 
+    /**
+     * Get patient pregnancy information by villages
+     *
+     * @param request - RequestDTO Entity
+     * @return PregnancyInfo list
+     */
+    public List<PregnancyInfo> getPregnancyInfoByVillages(RequestDTO request);
 
 }

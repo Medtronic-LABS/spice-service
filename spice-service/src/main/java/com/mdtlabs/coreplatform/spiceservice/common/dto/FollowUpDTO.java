@@ -40,7 +40,7 @@ public class FollowUpDTO {
 
     private Date nextVisitDate;
 
-    private Date referredDate;
+    private Date encounterDate;
 
     private String referredSiteId;
 

@@ -11,6 +11,7 @@ import com.mdtlabs.coreplatform.spiceservice.common.dto.PatientRequestDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.DiagnosisDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.DiagnosisDTO.DiseaseDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.PatientDTO;
+import com.mdtlabs.coreplatform.spiceservice.common.dto.PregnancyInfo;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.ReferralDetailsDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.ReferralTicketDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.RequestDTO;
@@ -149,5 +150,16 @@ public class PatientController {
     @PostMapping("/diagnosis-details")
     public SuccessResponse<DiseaseDTO> getPatientDiagnosis(@RequestBody RequestDTO request) {
         return new SuccessResponse<>(SuccessCode.PATIENT_DIAGNOSIS, patientService.getPatientDiagnosis(request), HttpStatus.OK);
+    }
+
+    /**
+     * Get patient pregnancy information by villages
+     *
+     * @param request - RequestDTO Entity
+     * @return PregnancyInfo list
+     */
+    @PostMapping("/pregnancy/info")
+    public List<PregnancyInfo> getPregnancyInfoByVillages(@RequestBody RequestDTO request) {
+        return patientService.getPregnancyInfoByVillages(request);
     }
 }

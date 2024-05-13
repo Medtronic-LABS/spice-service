@@ -54,7 +54,7 @@ public class AssessmentServiceImpl implements AssessmentService {
         followUpDTO.setHouseholdId(assessmentDTO.getEncounter().getHouseholdId());
         followUpDTO.setNextVisitDate(assessmentDTO.getSummary().getNextVisitDate());
         followUpDTO.setReferredSiteId(assessmentDTO.getSummary().getReferredSiteId());
-        followUpDTO.setReferredDate(assessmentDTO.getReferredDate());
+        followUpDTO.setEncounterDate(assessmentDTO.getEncounter().getProvenance().getCreatedAt());
         followUpDTO.setMemberId(assessmentDTO.getEncounter().getMemberId());
         followUpDTO.setType(appointmentType);
         followUpDTO.setAssessmentId(assessmentId);
