@@ -44,6 +44,7 @@ app:
    readTimeOut: 300000
    user-service: ${USER_SERVICE}
    auth-service: ${AUTH_SERVICE}
+   fhir-service: ${FHIR_SERVICE}
    
 spicelog:
   fileName: './log/SpiceApplicationLog.log'

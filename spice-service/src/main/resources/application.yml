@@ -53,7 +53,18 @@ app:
    user-service: ${USER_SERVICE}
    followup-call-attempts: ${FOLLOWUP_CALL_ATTEMPTS:5}
    referred-followup-days: ${REFERRED_FOLLOWUP_DAYS:5}
-    
+
+cloud:
+  aws:
+    region:
+      static: ${SERVER_REGION}
+    stack:
+      auto: false
+
+application:
+  bucket:
+    name: ${BUCKET_NAME}
+
 scheduler:
    cron:
      sms: '0 0 1 * * ?'
