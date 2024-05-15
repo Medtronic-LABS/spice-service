@@ -36,4 +36,10 @@ public class ClinicalSummaryAndSignsDTO {
 
     private Boolean albendazole;
 
+    private Boolean breastFeeding;
+
+    private Boolean exclusiveBreastFeeding;
+
+    private String muac;
+
 }

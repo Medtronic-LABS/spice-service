@@ -55,4 +55,6 @@ public class RequestDTO {
 
     private String childId;
 
+    private boolean isPreviousHistory;
+
 }

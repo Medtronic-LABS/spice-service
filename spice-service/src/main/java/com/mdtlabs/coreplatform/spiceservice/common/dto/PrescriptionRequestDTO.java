@@ -2,6 +2,8 @@ package com.mdtlabs.coreplatform.spiceservice.common.dto;
 
 import java.util.List;
 
+import org.springframework.web.multipart.MultipartFile;
+
 import lombok.Data;
 
 /**
@@ -19,5 +21,6 @@ public class PrescriptionRequestDTO {
     String memberId;
     private EncounterDetailsDTO encounter;
     private List<PrescriptionDTO> prescription;
-
+    private String signature;
+	private MultipartFile signatureFile;
 }

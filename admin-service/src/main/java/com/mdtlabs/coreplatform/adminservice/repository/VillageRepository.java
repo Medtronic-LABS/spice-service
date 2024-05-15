@@ -49,9 +49,9 @@ public interface VillageRepository extends JpaRepository<Village, Long> {
     + "country.region_code as countryCode, district.code AS districtCode, chiefdom.code AS chiefdomCode , village.code AS villageCode ";
 
     String GET_REGION_DETAILS_QUERY = " FROM country AS country "
-    + "JOIN district AS district ON country.id = district.country_id "
-    + "JOIN chiefdom AS chiefdom ON district.id = chiefdom.district_id "
-    + "JOIN village AS village ON chiefdom.id = village.chiefdom_id ";
+    + " LEFT JOIN district AS district ON country.id = district.country_id "
+    + "LEFT JOIN chiefdom AS chiefdom ON district.id = chiefdom.district_id "
+    + "LEFT JOIN village AS village ON chiefdom.id = village.chiefdom_id ";
 
     String GET_REGION_DETAILS = SELECTION_PARAMS + GET_REGION_DETAILS_QUERY; 
 

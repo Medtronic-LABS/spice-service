@@ -1,12 +1,33 @@
 package com.mdtlabs.coreplatform.spiceservice.prescription.service.impl;
 
+import java.io.File;
+import java.io.FileOutputStream;
+import java.io.IOException;
+import java.nio.file.Files;
+import java.time.Instant;
+import java.time.ZoneId;
+import java.time.format.DateTimeFormatter;
+import java.util.List;
+import java.util.Map;
+
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.ResponseEntity;
 import org.springframework.stereotype.Service;
+import org.springframework.web.multipart.MultipartFile;
 
+import com.amazonaws.services.s3.AmazonS3;
+import com.amazonaws.services.s3.model.PutObjectRequest;
 import com.mdtlabs.coreplatform.commonservice.common.CommonUtil;
+import com.mdtlabs.coreplatform.commonservice.common.exception.SpiceValidation;
+import com.mdtlabs.coreplatform.commonservice.common.logger.Logger;
+import com.mdtlabs.coreplatform.commonservice.common.util.StringUtil;
 import com.mdtlabs.coreplatform.spiceservice.apiinterface.FhirServiceApiInterface;
+import com.mdtlabs.coreplatform.spiceservice.common.Constants;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.FhirResponseDTO;
+import com.mdtlabs.coreplatform.spiceservice.common.dto.MedicalReviewRequestDTO;
+import com.mdtlabs.coreplatform.spiceservice.common.dto.PrescriptionDTO;
+import com.mdtlabs.coreplatform.spiceservice.common.dto.PrescriptionHistoryDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.PrescriptionRequestDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.RequestDTO;
 import com.mdtlabs.coreplatform.spiceservice.message.SuccessResponse;
@@ -24,27 +45,87 @@ public class PrescriptionServiceImpl implements PrescriptionService {
     @Autowired
     private FhirServiceApiInterface fhirServiceApiInterface;
 
+    @Autowired
+    private AmazonS3 s3Client;
+
+    @Value("${application.bucket.name}")
+    private String bucketName;
+
+
     /**
      * Endpoint for creating Medication request
      * This method handles HTTP POST requests to Create MedicationRequest.
      *
      * @param requestDTO The list of prescription DTO containing Prescription details to be saved.
      * @return ResponseEntity containing the response DTO indicating the result of the operation.
+     * @throws IOException 
      */
     @Override
-    public PrescriptionRequestDTO getPrescriptionRequest(RequestDTO requestDTO) {
-        return fhirServiceApiInterface.getPrescriptionRequest(CommonUtil.getAuthToken(), CommonUtil.getClient(),requestDTO);
+    public Map<String, String> createMedicationRequest(PrescriptionRequestDTO prescriptionRequestDTO) throws IOException {
+        String signature = uploadSignature(prescriptionRequestDTO.getSignatureFile(), prescriptionRequestDTO.getPatientId());
+        prescriptionRequestDTO.setSignature(signature);
+        return fhirServiceApiInterface.updatePrescriptionRequest(CommonUtil.getAuthToken(), CommonUtil.getClient(), prescriptionRequestDTO);
     }
 
     /**
-     * Updates prescriptionDTO in medicationRequest resource
-     * This method constructs an resource based on prescription
-     *
-     * @param prescriptionRequestDTO The prescription review DTO containing the data for adding medication-request reference.
-     * @return ResponseEntity containing the response DTO indicating the result of the operation.
+     * {@inheritDoc}
+     * @throws IOException 
      */
-    @Override
-    public void updateMedicationRequest(PrescriptionRequestDTO prescriptionRequestDTO) {
-        fhirServiceApiInterface.updatePrescriptionRequest(CommonUtil.getAuthToken(), CommonUtil.getClient(),prescriptionRequestDTO);
+    public String uploadSignature(MultipartFile file, String patientId) throws IOException {
+        File fileObj = convertMultipartFileToFile(file);
+        Instant instant = Instant.now();
+        DateTimeFormatter formatter = DateTimeFormatter.ofPattern("yyyyMMddHHmmssSSS")
+            .withZone(ZoneId.of(com.mdtlabs.coreplatform.commonservice.common.Constants.TIMEZONE_UTC));
+        String timestamp = formatter.format(instant);
+        String fileName = StringUtil.concatString(patientId, com.mdtlabs.coreplatform.commonservice.common.Constants.UNDER_SCORE, 
+                timestamp, com.mdtlabs.coreplatform.commonservice.common.Constants.UNDER_SCORE,
+                Constants.SIGNATURE_FILE_NAME);
+        s3Client.putObject(new PutObjectRequest(bucketName, fileName, fileObj));
+        String url = s3Client.getUrl(bucketName, fileName).toString();
+        Files.delete(fileObj.toPath());
+        return url;
     }
+
+    /**
+     * <p>
+     * To convert the multipart file to file object.
+     * </p>
+     *
+     * @param file - multipart file
+     * @return File - file
+     */
+    private File convertMultipartFileToFile(MultipartFile file) {
+        File convertedFile = new File(file.getOriginalFilename());
+        try (FileOutputStream fos = new FileOutputStream(convertedFile)) {
+            fos.write(file.getBytes());
+        } catch (IOException e) {
+            Logger.logError(e);
+            throw new SpiceValidation(1514, e.getMessage());
+        }
+        return convertedFile;
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+	@Override
+	public List<PrescriptionDTO> getPrescriptionHistory(RequestDTO request) {
+		return fhirServiceApiInterface.getPrescriptionHistoryList(CommonUtil.getAuthToken(), CommonUtil.getClient(), request);
+	}
+
+    /**
+     * {@inheritDoc}
+     */
+	@Override
+	public PrescriptionHistoryDTO getPrescribedDates(MedicalReviewRequestDTO request) {
+		return fhirServiceApiInterface.getPrescribedDates(CommonUtil.getAuthToken(), CommonUtil.getClient(), request);
+	}
+
+    /**
+     * {@inheritDoc}
+     */
+	@Override
+	public PrescriptionRequestDTO getPrescriptionRequest(RequestDTO requestDTO) {
+        return fhirServiceApiInterface.getPrescriptionRequest(CommonUtil.getAuthToken(), CommonUtil.getClient(), requestDTO);
+	}
 }

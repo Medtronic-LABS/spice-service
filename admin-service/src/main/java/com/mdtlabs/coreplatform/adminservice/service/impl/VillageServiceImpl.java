@@ -5,6 +5,7 @@ import java.io.IOException;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Objects;
 
 import org.apache.commons.lang3.StringUtils;
 import org.apache.poi.ss.usermodel.Cell;
@@ -81,34 +82,36 @@ public class VillageServiceImpl implements VillageService {
         List<Map<String, Object>> regionDetails = villageRepository.getRegionDetails();
         if (!regionDetails.isEmpty()) {
             regionDetails.forEach(details -> { 
-                if (!countryDistrict.containsKey(details.get(AdminConstants.KEY_COUNTRY_NAME))) {
+                if (!Objects.isNull(details.get(AdminConstants.KEY_COUNTRY_NAME)) && !countryDistrict.containsKey(details.get(AdminConstants.KEY_COUNTRY_NAME))) {
                     countryDistrict.put(String.valueOf(details.get(AdminConstants.KEY_COUNTRY_NAME)), new HashMap<>());
-
+                    country.put(String.valueOf(details.get(AdminConstants.KEY_COUNTRY_NAME)), Long.valueOf(details.get(AdminConstants.KEY_COUNTRY_ID).toString()));
+                    countryDistrict.get(details.get(AdminConstants.KEY_COUNTRY_NAME))
+                        .put(AdminConstants.KEY_PARENT_TENANT_ID, Long.valueOf(details.get(AdminConstants.KEY_COUNTRY_TENANT_ID).toString()));
                 } 
-                if (!districtChiefdom.containsKey(details.get(AdminConstants.KEY_DISTRICT_NAME))) {
+                if (!Objects.isNull(details.get(AdminConstants.KEY_DISTRICT_NAME)) && !districtChiefdom.containsKey(details.get(AdminConstants.KEY_DISTRICT_NAME))) {
                     districtChiefdom.put(String.valueOf(details.get(AdminConstants.KEY_DISTRICT_NAME)), new HashMap<>());
                 } 
-                if (!chiefdomVillage.containsKey(details.get(AdminConstants.KEY_CHIEFDOM_NAME))) {
+                if (!Objects.isNull(details.get(AdminConstants.KEY_CHIEFDOM_NAME)) && !chiefdomVillage.containsKey(details.get(AdminConstants.KEY_CHIEFDOM_NAME))) {
                     chiefdomVillage.put(String.valueOf(details.get(AdminConstants.KEY_CHIEFDOM_NAME)), new HashMap<>());
                 } 
-                countryDistrict.get(details.get(AdminConstants.KEY_COUNTRY_NAME))
-                    .put(String.valueOf(details.get(AdminConstants.KEY_DISTRICT_NAME)), Long.valueOf(details.get(AdminConstants.KEY_DISTRICT_ID).toString()));
-                districtChiefdom.get(details.get(AdminConstants.KEY_DISTRICT_NAME))
-                    .put(String.valueOf(details.get(AdminConstants.KEY_CHIEFDOM_NAME)), Long.valueOf(details.get(AdminConstants.KEY_CHIEFDOM_ID).toString()));
-                chiefdomVillage.get(details.get(AdminConstants.KEY_CHIEFDOM_NAME))
-                    .put(String.valueOf(details.get(AdminConstants.KEY_VILLAGE_NAME)), Long.valueOf(details.get(AdminConstants.KEY_VILLAGE_ID).toString()));
+                if (!Objects.isNull(details.get(AdminConstants.KEY_DISTRICT_NAME))) {
+                    countryDistrict.get(details.get(AdminConstants.KEY_COUNTRY_NAME))
+                        .put(String.valueOf(details.get(AdminConstants.KEY_DISTRICT_NAME)), Long.valueOf(details.get(AdminConstants.KEY_DISTRICT_ID).toString()));
+                }
 
-                country.put(String.valueOf(details.get(AdminConstants.KEY_COUNTRY_NAME)), Long.valueOf(details.get(AdminConstants.KEY_COUNTRY_ID).toString()));
+                if (!Objects.isNull(details.get(AdminConstants.KEY_CHIEFDOM_NAME))) {
+                    districtChiefdom.get(details.get(AdminConstants.KEY_DISTRICT_NAME))
+                        .put(String.valueOf(details.get(AdminConstants.KEY_CHIEFDOM_NAME)), Long.valueOf(details.get(AdminConstants.KEY_CHIEFDOM_ID).toString()));
+                    districtChiefdom.get(details.get(AdminConstants.KEY_DISTRICT_NAME))
+                        .put(AdminConstants.KEY_PARENT_TENANT_ID, Long.valueOf(details.get(AdminConstants.KEY_DISTRICT_TENANT_ID).toString()));
+                }
 
-                countryDistrict.get(details.get(AdminConstants.KEY_COUNTRY_NAME))
-                    .put(AdminConstants.KEY_PARENT_TENANT_ID, Long.valueOf(details.get(AdminConstants.KEY_COUNTRY_TENANT_ID).toString()));
-                districtChiefdom.get(details.get(AdminConstants.KEY_DISTRICT_NAME))
-                    .put(AdminConstants.KEY_PARENT_TENANT_ID, Long.valueOf(details.get(AdminConstants.KEY_DISTRICT_TENANT_ID).toString()));
-                chiefdomVillage.get(details.get(AdminConstants.KEY_CHIEFDOM_NAME))
-                    .put(AdminConstants.KEY_PARENT_TENANT_ID, Long.valueOf(details.get(AdminConstants.KEY_CHIEFDOM_TENANT_ID).toString()));
-
-                country.put(AdminConstants.KEY_PARENT_TENANT_ID, Long.valueOf(details.get(AdminConstants.KEY_COUNTRY_TENANT_ID).toString()));
-
+                if (!Objects.isNull(details.get(AdminConstants.KEY_VILLAGE_NAME))) {
+                    chiefdomVillage.get(details.get(AdminConstants.KEY_CHIEFDOM_NAME))
+                        .put(String.valueOf(details.get(AdminConstants.KEY_VILLAGE_NAME)), Long.valueOf(details.get(AdminConstants.KEY_VILLAGE_ID).toString()));
+                    chiefdomVillage.get(details.get(AdminConstants.KEY_CHIEFDOM_NAME))
+                        .put(AdminConstants.KEY_PARENT_TENANT_ID, Long.valueOf(details.get(AdminConstants.KEY_CHIEFDOM_TENANT_ID).toString()));
+                }
             });
         }
     }
@@ -126,7 +129,7 @@ public class VillageServiceImpl implements VillageService {
             Map<String, Map<String, Long>> districtChiefdom = new HashMap<>();
             Map<String, Map<String, Long>> chiefdomVillage = new HashMap<>();
             setMetaData(country, countryDistrict, districtChiefdom, chiefdomVillage);
-
+            
             for (Row row : sheet) {
                 Map<String, String> rowMap = new HashMap<>();
                 try {
@@ -305,7 +308,7 @@ public class VillageServiceImpl implements VillageService {
                 row.createCell(2).setCellValue(String.valueOf(details.get(AdminConstants.KEY_DISTRICT_NAME)));
                 row.createCell(3).setCellValue(String.valueOf(details.get(AdminConstants.KEY_DISTRICT_CODE)));
                 row.createCell(4).setCellValue(String.valueOf(details.get(AdminConstants.KEY_CHIEFDOM_NAME)));
-                row.createCell(5).setCellValue(String.valueOf(details.get(AdminConstants.CHIEFDOM_CODE)));
+                row.createCell(5).setCellValue(String.valueOf(details.get(AdminConstants.KEY_CHIEFDOM_CODE)));
                 row.createCell(6).setCellValue(String.valueOf(details.get(AdminConstants.KEY_VILLAGE_NAME)));
                 row.createCell(7).setCellValue(String.valueOf(details.get(AdminConstants.KEY_VILLAGE_CODE)));
                 row.createCell(8).setCellValue(String.valueOf(details.get(AdminConstants.KEY_VILLAGE_TYPE)));

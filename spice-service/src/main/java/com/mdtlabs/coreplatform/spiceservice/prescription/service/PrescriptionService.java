@@ -1,8 +1,15 @@
 package com.mdtlabs.coreplatform.spiceservice.prescription.service;
 
+import java.io.IOException;
+import java.util.List;
+import java.util.Map;
+
 import org.springframework.http.ResponseEntity;
 
 import com.mdtlabs.coreplatform.spiceservice.common.dto.FhirResponseDTO;
+import com.mdtlabs.coreplatform.spiceservice.common.dto.MedicalReviewRequestDTO;
+import com.mdtlabs.coreplatform.spiceservice.common.dto.PrescriptionDTO;
+import com.mdtlabs.coreplatform.spiceservice.common.dto.PrescriptionHistoryDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.PrescriptionRequestDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.RequestDTO;
 import com.mdtlabs.coreplatform.spiceservice.message.SuccessResponse;
@@ -16,6 +23,16 @@ import com.mdtlabs.coreplatform.spiceservice.message.SuccessResponse;
 public interface PrescriptionService {
 
     /**
+
+     * Adds list of prescriptionDTO in medicationRequest resource
+     * This method constructs an resource based on prescription
+     *
+     * @param prescriptionRequestDTO The prescription request DTO containing the data for adding medication-request reference.
+     * @return ResponseEntity containing the response DTO indicating the result of the operation.
+     */
+    Map<String, String> createMedicationRequest(PrescriptionRequestDTO prescriptionRequestDTO) throws IOException ;
+
+    /**
      * Gets prescriptionDTO in medicationRequest resource
      * This method constructs an resource based on prescription
      *
@@ -24,5 +41,18 @@ public interface PrescriptionService {
      */
     PrescriptionRequestDTO getPrescriptionRequest(RequestDTO requestDTO);
 
-    void updateMedicationRequest(PrescriptionRequestDTO prescriptionRequestDTO);
+    /**
+     * Gets prescription history by prescriptionId.
+     * 
+     * @param request
+     * @return List<PrescriptionDTO> list of PrescriptionDTO
+     */
+    List<PrescriptionDTO> getPrescriptionHistory(RequestDTO request);
+
+    /**
+     * Gets Patient's previous prescription history 
+     * @param request
+     * @return
+     */
+    PrescriptionHistoryDTO getPrescribedDates(MedicalReviewRequestDTO request);
 }
