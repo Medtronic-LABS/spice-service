@@ -124,4 +124,13 @@ public interface HealthFacilityService {
      * @return List<HealthFacilityDTO> - Returns a list of HealthFacilityDTO representing all active and non-deleted health facilities.
      */
     List<HealthFacilityDTO> getAllHealthFacilitiesByDistrictId(SearchRequestDTO requestDTO);
+    
+    /**
+     * Deletes a health facility.
+     * 
+     * @param request
+     * @return
+     */
+    String deleteHealthFacility(SearchRequestDTO request);
+
 }

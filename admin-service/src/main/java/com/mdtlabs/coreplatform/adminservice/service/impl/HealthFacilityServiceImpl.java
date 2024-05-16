@@ -266,4 +266,16 @@ public class HealthFacilityServiceImpl implements HealthFacilityService {
         }
         return healthFacilityDTOS;
     }
+
+    /**
+     * {@inheritDoc}
+     */
+    @Override
+    public String deleteHealthFacility(SearchRequestDTO request) {
+        HealthFacility healthFacility = healthFacilityRepository.findByIdAndTenantIdAndIsDeletedAndIsActive(request.getId(), request.getTenantId(), false, true);
+        healthFacility.setActive(false);
+        healthFacility.setDeleted(true);
+        healthFacilityRepository.save(healthFacility);
+        return healthFacility.getFhirId();
+    }
 }

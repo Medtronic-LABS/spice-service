@@ -4,6 +4,7 @@ import java.util.List;
 
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
+import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
@@ -303,6 +304,19 @@ public class AdminController {
     public SuccessResponse<VillageDTO> getVillagesByTenants(@RequestBody SearchRequestDTO request) {
         List<VillageDTO> response = healthFacilityService.getVillagesByFacility(request.getTenantIds());
         return new SuccessResponse<>(SuccessCode.GET_VILLAGE_LIST, response, HttpStatus.OK);
+    }
+
+    /**
+     * <p>
+     * To add a new HealthFacility.
+     * </p>
+     *
+     * @param HealthFacility - eHealthFacility ntity
+     * @return HealthFacility entity
+     */
+    @PostMapping("/healthfacility/delete")
+    public ResponseEntity<String> deleteHealthFacility(@RequestBody SearchRequestDTO request) {
+        return new ResponseEntity<>(healthFacilityService.deleteHealthFacility(request), HttpStatus.OK);
     }
     
 
