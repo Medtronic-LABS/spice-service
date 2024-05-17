@@ -129,7 +129,7 @@ public interface FhirServiceApiInterface {
      * @return PatientDTO Object
      */
     @PostMapping("/patient/search")
-    public List<PatientDTO> searchPatient(@RequestHeader("Authorization") String token, @RequestHeader("client") String client, @RequestBody PatientRequestDTO patientRequestDTO) throws FeignException;
+    public Map<String, Object> searchPatient(@RequestHeader("Authorization") String token, @RequestHeader("client") String client, @RequestBody PatientRequestDTO patientRequestDTO) throws FeignException;
 
     /**
      * To Get referral Tickets

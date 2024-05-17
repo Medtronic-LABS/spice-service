@@ -29,7 +29,7 @@ public class GeneralMedicalReviewSummaryDTO {
 
     private String patientReference;
 
-    private List<String> assessmentType;
+    private String referralTicketType;
 
     private ProvenanceDTO provenance;
 

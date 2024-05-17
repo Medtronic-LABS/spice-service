@@ -49,7 +49,7 @@ public class PatientServiceImpl implements PatientService {
      * @return success response of patientDTO Entity
      */
     @Override
-    public List<PatientDTO> searchPatient(PatientRequestDTO patientRequestDTO) {
+    public Map<String, Object> searchPatient(PatientRequestDTO patientRequestDTO) {
         if(Objects.isNull(patientRequestDTO.getDistrictId())) {
             throw new SpiceValidation(1006);
         }

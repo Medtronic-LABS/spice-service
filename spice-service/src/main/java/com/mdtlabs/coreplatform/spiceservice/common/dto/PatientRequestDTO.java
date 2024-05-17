@@ -45,5 +45,10 @@ public class PatientRequestDTO {
     private List<Long> villageIds;
 
     private Long districtId;
+
+    private String referencePatientId;
+
+    private PatientFilterDTO filter;
+
 }
 

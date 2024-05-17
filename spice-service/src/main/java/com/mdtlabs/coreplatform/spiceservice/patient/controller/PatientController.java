@@ -51,13 +51,9 @@ public class PatientController {
      * @return PatientRequest Entity
      */
     @PostMapping("/list")
-    public SuccessResponse<PatientDTO> getPatient(@RequestBody PatientRequestDTO patientRequestDTO) {
-        Map<String, Object> patient = patientService.getPatientList(patientRequestDTO);
+    public SuccessResponse<Map<String, Object>> getPatient(@RequestBody PatientRequestDTO patientRequestDTO) {
         return new SuccessResponse<>(SuccessCode.PATIENT_SEARCH,
-                (List<PatientDTO>) patient.get(Constants.PATIENT_LIST),
-                !Objects.isNull(patient.get(Constants.TOTAL_COUNT))
-                        ? (long) (int) patient.get(Constants.TOTAL_COUNT)
-                        : null , HttpStatus.OK);
+                patientService.getPatientList(patientRequestDTO), HttpStatus.OK);
     }
 
     /**
@@ -67,7 +63,7 @@ public class PatientController {
      * @return PatientRequest Entity
      */
     @PostMapping("/search")
-    public SuccessResponse<PatientRequestDTO> searchPatient(@RequestBody PatientRequestDTO patientRequestDTO) {
+    public SuccessResponse<Map<String, Object>> searchPatient(@RequestBody PatientRequestDTO patientRequestDTO) {
         return new SuccessResponse<>(SuccessCode.PATIENT_SEARCH, patientService.searchPatient(patientRequestDTO), HttpStatus.OK);
     }
 

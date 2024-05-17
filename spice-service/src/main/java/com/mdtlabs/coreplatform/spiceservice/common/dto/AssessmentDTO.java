@@ -30,6 +30,8 @@ public class AssessmentDTO {
 
     private Date referredDate;
 
+    private String referralTicketType;
+
     private SummaryDTO summary;
 
     private EncounterDetailsDTO encounter;
