@@ -49,7 +49,7 @@ public class CountryServiceImpl implements CountryService {
         List<Country> existingCountryByCodeOrName = countryRepository
                 .findByPhoneNumberCodeOrNameIgnoreCase(request.getCountryCode(), request.getName().strip());
         if (!existingCountryByCodeOrName.isEmpty()) {
-            throw new DataConflictException(19001);
+            throw new DataConflictException(19001, request.getName());
         }
         Country country =  mapper.map(request, Country.class);
         countryRepository.save(country);

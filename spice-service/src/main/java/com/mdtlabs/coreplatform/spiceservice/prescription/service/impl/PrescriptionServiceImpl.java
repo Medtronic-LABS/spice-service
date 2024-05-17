@@ -51,6 +51,8 @@ public class PrescriptionServiceImpl implements PrescriptionService {
     @Value("${application.bucket.name}")
     private String bucketName;
 
+    @Value("${application.bucket.signature-folder}")
+    private String signatureBucket;
 
     /**
      * Endpoint for creating Medication request
@@ -80,7 +82,7 @@ public class PrescriptionServiceImpl implements PrescriptionService {
         String fileName = StringUtil.concatString(patientId, com.mdtlabs.coreplatform.commonservice.common.Constants.UNDER_SCORE, 
                 timestamp, com.mdtlabs.coreplatform.commonservice.common.Constants.UNDER_SCORE,
                 Constants.SIGNATURE_FILE_NAME);
-        s3Client.putObject(new PutObjectRequest(bucketName, fileName, fileObj));
+        s3Client.putObject(new PutObjectRequest(bucketName, signatureBucket.concat(fileName), fileObj));
         String url = s3Client.getUrl(bucketName, fileName).toString();
         Files.delete(fileObj.toPath());
         return url;

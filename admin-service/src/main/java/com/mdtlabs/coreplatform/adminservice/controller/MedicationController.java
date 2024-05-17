@@ -150,7 +150,7 @@ public class MedicationController {
     @PostMapping("/classification-list")
     public SuccessResponse<Classification> getClassifications(@RequestBody SearchRequestDTO requestDto) {
         List<Classification> classifications = medicationService.getClassifications(requestDto.getCountryId());
-        return new SuccessResponse<>(SuccessCode.GET_MEDICATIONS, classifications, Long.valueOf(classifications.size()),
+        return new SuccessResponse<>(SuccessCode.GET_MEDICATION_CLASSIFICATION, classifications, Long.valueOf(classifications.size()),
             HttpStatus.OK);
     }
 
@@ -165,7 +165,7 @@ public class MedicationController {
     @PostMapping("/dosageform-list")
     public SuccessResponse<DosageForm> getDosageForms() {
         List<DosageForm> dosageForms = medicationService.getDosageForms();
-        return new SuccessResponse<>(SuccessCode.GET_MEDICATIONS, dosageForms, Long.valueOf(dosageForms.size()),
+        return new SuccessResponse<>(SuccessCode.GET_DOSAGE_FORMS, dosageForms, Long.valueOf(dosageForms.size()),
             HttpStatus.OK);
     }
 

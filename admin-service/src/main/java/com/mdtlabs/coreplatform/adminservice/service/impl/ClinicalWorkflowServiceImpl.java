@@ -73,7 +73,7 @@ public class ClinicalWorkflowServiceImpl implements ClinicalWorkflowService {
         ClinicalWorkflow existingWorkflow = workflowRepository
             .findByIdAndIsDeletedFalse(workflow.getId());
         if (Objects.isNull(existingWorkflow)) {
-            throw new DataNotFoundException(2203);
+            throw new DataNotFoundException(2203, String.valueOf(workflow.getId()));
         }
         workflow = workflowRepository.save(existingWorkflow);
         return workflow;
@@ -89,7 +89,7 @@ public class ClinicalWorkflowServiceImpl implements ClinicalWorkflowService {
         
         ClinicalWorkflow existingWorkflow = workflowRepository.findByIdAndIsDeletedFalse(id);
         if (Objects.isNull(existingWorkflow)) {
-            throw new DataNotFoundException(1003);
+            throw new DataNotFoundException(2203, String.valueOf(id));
         }
         existingWorkflow.setDeleted(true);
         workflowRepository.save(existingWorkflow);

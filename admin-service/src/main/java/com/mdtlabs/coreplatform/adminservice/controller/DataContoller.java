@@ -73,7 +73,7 @@ public class DataContoller {
         Logger.logInfo("In Data Controller, getting villages list");
         List<ChiefdomDTO> chiefdoms = dataService.getChiefDoms(request);
 
-        return new SuccessResponse<>(SuccessCode.GET_VILLAGE_LIST, chiefdoms,
+        return new SuccessResponse<>(SuccessCode.GET_CHIEFDOM_LIST, chiefdoms,
             HttpStatus.OK);
     }
 
@@ -91,7 +91,7 @@ public class DataContoller {
         Logger.logInfo("In Data Controller, getting villages list");
         List<DistrictDTO> districts = dataService.getDistricts(request);
         
-        return new SuccessResponse<>(SuccessCode.GET_VILLAGE_LIST, districts,
+        return new SuccessResponse<>(SuccessCode.GET_DISTRICT_LIST, districts,
             HttpStatus.OK);
     }
 
@@ -108,7 +108,7 @@ public class DataContoller {
         Logger.logInfo("In Data Controller, getting villages list");
         ResponseListDTO<Map<String, Object>> response = dataService.getRegionDetails(request);
         
-        return new SuccessResponse<>(SuccessCode.GET_VILLAGE_LIST, response.getData(), response.getTotalCount(),
+        return new SuccessResponse<>(SuccessCode.GET_COUNTRY, response.getData(), response.getTotalCount(),
             HttpStatus.OK);
     }
 
@@ -137,7 +137,7 @@ public class DataContoller {
         Logger.logInfo("In Data Controller, getting health facility type list");
         List<HealthFacilityTypes> response = dataService.getHealthFacilityTypes();
         
-        return new SuccessResponse<>(SuccessCode.GET_VILLAGE_LIST, response,HttpStatus.OK);
+        return new SuccessResponse<>(SuccessCode.GET_HEALTH_FACILITY_TYPES, response,HttpStatus.OK);
     }
 
     /**
@@ -185,7 +185,7 @@ public class DataContoller {
         Logger.logInfo("In Data Controller, getting country code list");
         List<String> response = dataService.getCountriesPhoneCodes();
         
-        return new SuccessResponse<>(SuccessCode.GET_VILLAGE_LIST, response, HttpStatus.OK);
+        return new SuccessResponse<>(SuccessCode.GET_COUNTRY_CODES, response, HttpStatus.OK);
     }
 
     /**
@@ -201,6 +201,6 @@ public class DataContoller {
         Logger.logInfo("In Data Controller, getting culture list");
         List<Culture> response = dataService.getCultures();
         
-        return new SuccessResponse<>(SuccessCode.GET_VILLAGE_LIST, response, HttpStatus.OK);
+        return new SuccessResponse<>(SuccessCode.GET_CULTURES, response, HttpStatus.OK);
     }
 }

@@ -27,6 +27,7 @@ import com.mdtlabs.coreplatform.commonservice.common.contexts.UserContextHolder;
 import com.mdtlabs.coreplatform.commonservice.common.contexts.UserTenantsContextHolder;
 import com.mdtlabs.coreplatform.commonservice.common.exception.BadRequestException;
 import com.mdtlabs.coreplatform.commonservice.common.exception.DataNotFoundException;
+import com.mdtlabs.coreplatform.commonservice.common.exception.SpiceValidation;
 import com.mdtlabs.coreplatform.commonservice.common.model.dto.HealthFacilityRequestDTO;
 import com.mdtlabs.coreplatform.commonservice.common.model.dto.ResponseListDTO;
 import com.mdtlabs.coreplatform.commonservice.common.model.dto.SearchRequestDTO;
@@ -80,10 +81,12 @@ public class HealthFacilityServiceImpl implements HealthFacilityService {
         List<ClinicalWorkflow> clinicalWorkflows = clinicalWorkflowService.getWorkflowsByIds(request.getClinicalWorkflowIds());
         healthFacility.setClinicalWorkflows(clinicalWorkflows);
         healthFacility.setLinkedVillages(villages);
-        healthFacility = healthFacilityRepository.save(healthFacility);
         HealthFacilityRequestDTO healthFacilityFhirDTO =
                 fhirServiceApiInterface.createOrganization(CommonUtil.getAuthToken(),
                 UserContextHolder.getUserDto().getClient(), request);
+        if(Objects.isNull(healthFacilityFhirDTO) || Objects.isNull(healthFacilityFhirDTO.getFhirId())) {
+            throw new SpiceValidation(27008, request.getName());
+        }
         healthFacility.setFhirId(healthFacilityFhirDTO.getFhirId());
         healthFacilityRepository.save(healthFacility);
         return healthFacility;

@@ -64,6 +64,8 @@ cloud:
 application:
   bucket:
     name: ${BUCKET_NAME}
+    signature-folder: ${SIGNATURE_BUCKET_FOLDER}
+    in-app-analytics-folder: ${IN_APP_ANALYTICS_BUCKET_FOLDER}
 
 scheduler:
    cron:

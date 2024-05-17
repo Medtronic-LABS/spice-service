@@ -183,9 +183,10 @@ public class AdminController {
      */
     @PostMapping("/healthfacilities-by-district-id")
     public SuccessResponse<HealthFacilityDTO> getAllHealthFacilities(@RequestBody SearchRequestDTO requestDto) {
-        return new SuccessResponse<>(SuccessCode.GET_HEALTH_FACILITY,
-                healthFacilityService.getAllHealthFacilitiesByDistrictId(requestDto),
-                Long.valueOf(healthFacilityService.getAllHealthFacilities().size()),
+        List<HealthFacilityDTO> healthFacilityDTOS = healthFacilityService.getAllHealthFacilitiesByDistrictId(requestDto);
+        return new SuccessResponse<>(SuccessCode.GET_HEALTH_FACILITIES_BY_DISTRICT_ID,
+                healthFacilityDTOS,
+                Long.valueOf(healthFacilityDTOS.size()),
                 HttpStatus.OK);
     }
 

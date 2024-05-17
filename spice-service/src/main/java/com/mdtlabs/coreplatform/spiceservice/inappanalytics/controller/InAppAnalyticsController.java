@@ -1,13 +1,17 @@
 package com.mdtlabs.coreplatform.spiceservice.inappanalytics.controller;
 
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 import org.springframework.web.multipart.MultipartFile;
 
 import com.mdtlabs.coreplatform.spiceservice.inappanalytics.service.InAppAnalyticsService;
+import com.mdtlabs.coreplatform.spiceservice.message.SuccessCode;
+import com.mdtlabs.coreplatform.spiceservice.message.SuccessResponse;
 
 /**
  * <p>
@@ -35,7 +39,8 @@ public class InAppAnalyticsController {
      * @return The URL of the uploaded file in the S3 bucket.
      */
     @PostMapping("/upload-file")
-    public String uploadFileInS3(@RequestBody MultipartFile multipartFile) {
-        return inAppAnalyticsService.uploadFileInS3(multipartFile);
+    public SuccessResponse uploadFileInS3(@RequestParam("file") MultipartFile multipartFile) {
+        inAppAnalyticsService.uploadFileInS3(multipartFile);
+        return new SuccessResponse(SuccessCode.UPLOAD_FILE, HttpStatus.CREATED);
     }
 }
