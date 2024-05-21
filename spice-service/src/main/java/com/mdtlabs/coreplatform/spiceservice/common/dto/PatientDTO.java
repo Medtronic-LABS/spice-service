@@ -33,4 +33,6 @@ public class PatientDTO {
 
     private String HHId;
 
+    private Boolean isPregnant;
+
 }

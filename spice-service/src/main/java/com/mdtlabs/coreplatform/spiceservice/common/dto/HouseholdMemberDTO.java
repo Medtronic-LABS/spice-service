@@ -46,4 +46,6 @@ public class HouseholdMemberDTO {
 
     private String motherPatientId;
 
+    private Boolean isPregnant;
+
 }
