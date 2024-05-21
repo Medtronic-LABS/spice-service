@@ -13,9 +13,12 @@ import com.mdtlabs.coreplatform.spiceservice.common.dto.IccmResponseDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.GeneralMedicalReviewSummaryDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.MedicalReviewHistoryDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.MedicalReviewPregnancyDTO;
+import com.mdtlabs.coreplatform.spiceservice.common.dto.MedicalReviewRequestDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.MedicalReviewPregnancySummaryDetailsDTO;
+import com.mdtlabs.coreplatform.spiceservice.common.dto.MotherNeonateDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.ObservationDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.RequestDTO;
+import com.mdtlabs.coreplatform.spiceservice.common.dto.UnderFiveIccmDTO;
 
 import com.mdtlabs.coreplatform.spiceservice.common.enumeration.AppointmentType;
 import com.mdtlabs.coreplatform.spiceservice.common.model.CallRegister;
@@ -26,9 +29,8 @@ import org.springframework.stereotype.Service;
 
 import com.mdtlabs.coreplatform.commonservice.common.CommonUtil;
 import com.mdtlabs.coreplatform.spiceservice.apiinterface.FhirServiceApiInterface;
-import com.mdtlabs.coreplatform.spiceservice.common.dto.MedicalReviewRequestDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.PncMedicalReviewDTO;
-import com.mdtlabs.coreplatform.spiceservice.common.dto.UnderFiveIccmDTO;
+
 import com.mdtlabs.coreplatform.spiceservice.medicalreview.service.MedicalReviewService;
 
 /**
@@ -88,6 +90,15 @@ public class MedicalReviewServiceImpl implements MedicalReviewService {
         return fhirServiceApiInterface.createMedicalReview(CommonUtil.getAuthToken(), CommonUtil.getClient(),
                 medicalReviewDTO);
     }
+
+    /**
+     * {@inheritDoc}
+     */
+    public MotherNeonateDTO createLabourMotherAndNeonate(MotherNeonateDTO requestDTO) {
+        return fhirServiceApiInterface.createLabourMotherAndNeonateMedicalReview(CommonUtil.getAuthToken(), CommonUtil.getClient(),
+                requestDTO);
+    }
+
 
     /**
      * {@inheritDoc}
@@ -152,7 +163,7 @@ public class MedicalReviewServiceImpl implements MedicalReviewService {
         return fhirServiceApiInterface.createICCMUnder5Years(CommonUtil.getAuthToken(), CommonUtil.getClient(),
                 iccmdto);
     }
-    
+
     /**
      * {@inheritDoc}
      */
@@ -264,6 +275,14 @@ public class MedicalReviewServiceImpl implements MedicalReviewService {
         followUpDTO.setEncounterId(summaryDTO.getId());
         followUpDTO.setVillageId(summaryDTO.getVillageId());
         return followUpDTO;
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    public MotherNeonateDTO getLabourMotherAndNeonateDetails(RequestDTO requestDTO) {
+        return fhirServiceApiInterface.getLabourMotherAndNeonateDetails(CommonUtil.getAuthToken(), CommonUtil.getClient(),
+                requestDTO);
     }
 
 }

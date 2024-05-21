@@ -9,6 +9,7 @@ import com.mdtlabs.coreplatform.spiceservice.common.dto.GeneralMedicalReviewSumm
 import com.mdtlabs.coreplatform.spiceservice.common.dto.IccmResponseDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.MedicalReviewHistoryDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.MedicalReviewRequestDTO;
+import com.mdtlabs.coreplatform.spiceservice.common.dto.MotherNeonateDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.RequestDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.UnderFiveIccmDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.FhirResponseDTO;
@@ -171,4 +172,21 @@ public interface MedicalReviewService {
      * @return BirthHistoryDTO Details
      */
     BirthHistoryDTO getBirthHistory(String encounterId);
+    
+    /**
+     * Creates a new record for labor, mother, and neonate based on the provided data.
+     *
+     * @param requestDTO The data containing information about labor, mother, and neonate.
+     * @return A MotherNeonateDTO representing the created record.
+     */
+    MotherNeonateDTO createLabourMotherAndNeonate(@RequestBody MotherNeonateDTO requestDTO);
+
+    /**
+     * Retrieves details of labor, mother, and neonate based on the provided request data.
+     *
+     * @param requestDTO The data containing necessary information to retrieve the details.
+     * @return A MotherNeonateDTO containing the details of labor, mother, and neonate.
+     */
+    MotherNeonateDTO getLabourMotherAndNeonateDetails(RequestDTO requestDTO);
+    
 }

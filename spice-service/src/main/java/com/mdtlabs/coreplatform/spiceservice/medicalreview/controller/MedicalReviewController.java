@@ -9,6 +9,8 @@ import com.mdtlabs.coreplatform.spiceservice.common.dto.MedicalReviewHistoryDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.MedicalReviewRequestDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.MedicalReviewPregnancyDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.MedicalReviewPregnancySummaryDetailsDTO;
+import com.mdtlabs.coreplatform.spiceservice.common.dto.MotherDTO;
+import com.mdtlabs.coreplatform.spiceservice.common.dto.MotherNeonateDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.ObservationDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.PncMedicalReviewDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.RequestDTO;
@@ -174,9 +176,40 @@ public class MedicalReviewController {
                 medicalReviewService.createMedicalReview(requestDTO), HttpStatus.OK);
     }
 
-    /** 
+    /**
      * @param requestDTO patient id and Details
      * @return MedicalReview Details
+    /**
+     * Endpoint for creating a medical review for labor, mother, and neonate.
+     *
+     * @param requestDTO The request data containing information about labor, mother, and neonate.
+     * @return A SuccessResponse containing the created medical review for labor, mother, and neonate.
+     */
+    @PostMapping("/labour-mother-neonate/create")
+    public SuccessResponse<MotherNeonateDTO> createLabourMotherAndNeonateMedicalReview(@RequestBody MotherNeonateDTO requestDTO) {
+        return new SuccessResponse<>(SuccessCode.MEDICAL_REVIEW_CREATED,
+                medicalReviewService.createLabourMotherAndNeonate(requestDTO), HttpStatus.OK);
+    }
+
+    /**
+     * Endpoint for retrieving details of labor, mother, and neonate.
+     *
+     * @param requestDTO The request data containing necessary information.
+     * @return A SuccessResponse containing the details of labor, mother, and neonate.
+     */
+    @PostMapping("/labour-mother-neonate/details")
+    public SuccessResponse<MotherDTO> getLabourMotherAndNeonateDetails(@RequestBody RequestDTO requestDTO) {
+        return new SuccessResponse<>(SuccessCode.GOT_MEDICAL_REVIEW_DETAILS,
+                medicalReviewService.getLabourMotherAndNeonateDetails(requestDTO), HttpStatus.OK);
+    }
+
+    /**
+     * Endpoint for saving weight observations.
+     * This method handles HTTP POST requests to save weight observations.
+     * It receives an observation DTO containing weight data in the request body.
+     *
+     * @param requestDTO The observation DTO containing weight data to be saved.
+     * @return ResponseEntity containing the response DTO indicating the result of the operation.
      */
     @PostMapping("/pnc/details")
     public SuccessResponse<PncMedicalReviewDTO> getPncDetails(@RequestBody RequestDTO requestDTO) {

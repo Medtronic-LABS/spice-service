@@ -1,6 +1,7 @@
 package com.mdtlabs.coreplatform.spiceservice.common.dto;
 
 import com.mdtlabs.coreplatform.commonservice.common.model.dto.UserDTO;
+
 import lombok.Data;
 
 import java.util.Date;
@@ -62,5 +63,13 @@ public class RequestDTO {
     private String childId;
 
     private boolean isPreviousHistory;
+
+    private String memberId;
+
+    private String neonateId;
+
+    private String labourId;
+
+    private String motherId;
 
 }

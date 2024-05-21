@@ -29,6 +29,7 @@ import com.mdtlabs.coreplatform.spiceservice.common.dto.MedicalReviewHistoryDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.MedicalReviewPregnancyDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.MedicalReviewPregnancySummaryDetailsDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.MedicalReviewRequestDTO;
+import com.mdtlabs.coreplatform.spiceservice.common.dto.MotherNeonateDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.ObservationDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.PatientDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.PatientDetailsDTO;
@@ -355,6 +356,17 @@ public interface FhirServiceApiInterface {
     @PostMapping("/medical-review/anc-pregnancy/create")
     public Map<String, String> createMedicalReview(@RequestHeader("Authorization") String token, @RequestHeader("client") String client, @RequestBody MedicalReviewPregnancyDTO requestDTO) throws FeignException;
 
+    /**
+     * Endpoint for creating a medical review for labor, mother, and neonate based on the provided data.
+     *
+     * @param token      The authorization token for authentication.
+     * @param client     The client identifier for the request.
+     * @param requestDTO The data containing information about labor, mother, and neonate.
+     * @return A MotherNeonateDTO representing the created medical review.
+     * @throws FeignException if an error occurs during communication with the service.
+     */
+    @PostMapping("/medical-review/labour-mother-neonate/create")
+    public MotherNeonateDTO createLabourMotherAndNeonateMedicalReview(@RequestHeader("Authorization") String token, @RequestHeader("client") String client, @RequestBody MotherNeonateDTO requestDTO) throws FeignException;
 
     /**
      * Endpoint for retrieving details of a medical review related to ANC pregnancy.
@@ -367,6 +379,18 @@ public interface FhirServiceApiInterface {
      */
     @PostMapping("/medical-review/anc-pregnancy/details")
     public MedicalReviewPregnancySummaryDetailsDTO getPregnancyMedicalReviewDetails(@RequestHeader("Authorization") String token, @RequestHeader("client") String client, @RequestBody RequestDTO requestDTO) throws FeignException;
+
+    /**
+     * Endpoint for retrieving details of labor, mother, and neonate based on the provided request data.
+     *
+     * @param token      The authorization token for authentication.
+     * @param client     The client identifier for the request.
+     * @param requestDTO The data containing necessary information to retrieve the details.
+     * @return A MotherNeonateDTO containing the details of labor, mother, and neonate.
+     * @throws FeignException if an error occurs during communication with the service.
+     */
+    @PostMapping("/medical-review/labour-mother-neonate/details")
+    public MotherNeonateDTO getLabourMotherAndNeonateDetails(@RequestHeader("Authorization") String token, @RequestHeader("client") String client, @RequestBody RequestDTO requestDTO) throws FeignException;
 
     /**
      * Gets a medical review details of under two months.
