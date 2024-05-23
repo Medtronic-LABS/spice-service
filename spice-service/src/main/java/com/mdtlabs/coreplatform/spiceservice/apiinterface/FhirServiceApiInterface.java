@@ -14,6 +14,7 @@ import org.springframework.web.bind.annotation.RequestHeader;
 
 import com.mdtlabs.coreplatform.spiceservice.FeignConfig;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.AssessmentDTO;
+import com.mdtlabs.coreplatform.spiceservice.common.dto.BirthHistoryDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.DiagnosisDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.DiagnosisDTO.DiseaseDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.GeneralMedicalReviewDTO;
@@ -520,5 +521,12 @@ public interface FhirServiceApiInterface {
     @PostMapping("/prescription-request/history-list")
     public List<PrescriptionDTO> getPrescriptionHistoryList(@RequestHeader("Authorization") String token, @RequestHeader("client") String client,@RequestBody RequestDTO requestDTO) throws FeignException;
 
-
+    /**
+     * Get Birth-History Details
+     *
+     * @param encounterId encounter id
+     * @return BirthHistoryDTO Details
+     */
+    @PostMapping("/medical-review/birth-history/{encounterId}")
+    BirthHistoryDTO getBirthHistory(@RequestHeader("Authorization") String token, @RequestHeader("client") String client, @PathVariable("encounterId") String encounterId);
 }

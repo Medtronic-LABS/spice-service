@@ -3,6 +3,7 @@ package com.mdtlabs.coreplatform.spiceservice.medicalreview.service.impl;
 import java.util.Map;
 
 import com.mdtlabs.coreplatform.spiceservice.common.dto.FollowUpDTO;
+import com.mdtlabs.coreplatform.spiceservice.common.dto.BirthHistoryDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.GeneralMedicalReviewDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.GeneralMedicalReviewSummaryDetailsDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.IccmResponseDTO;
@@ -105,6 +106,18 @@ public class MedicalReviewServiceImpl implements MedicalReviewService {
     public MedicalReviewHistoryDTO getHistory(MedicalReviewRequestDTO requestDTO) {
         return fhirServiceApiInterface.getMedicalReviewHistory(CommonUtil.getAuthToken(), CommonUtil.getClient(),
                 requestDTO);
+    }
+
+    /**
+     * Get Birth-History Details
+     *
+     * @param encounterId encounter id
+     * @return BirthHistoryDTO Details
+     */
+    @Override
+    public BirthHistoryDTO getBirthHistory(String encounterId) {
+        return fhirServiceApiInterface.getBirthHistory(CommonUtil.getAuthToken(), CommonUtil.getClient(),
+                encounterId);
     }
 
     /**

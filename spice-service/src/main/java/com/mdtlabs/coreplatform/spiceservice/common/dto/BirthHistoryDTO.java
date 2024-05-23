@@ -1,0 +1,20 @@
+package com.mdtlabs.coreplatform.spiceservice.common.dto;
+
+import java.util.List;
+
+import lombok.Data;
+
+/**
+ * This DTO class for BirthHistoryDTO.
+ *
+ * @author Yogeshwran M created on May 23, 2024
+ */
+@Data
+public class BirthHistoryDTO {
+
+    private String birthWeight;
+
+    private Integer gestationalAge;
+
+    private List<String> BreathingProblem;
+}

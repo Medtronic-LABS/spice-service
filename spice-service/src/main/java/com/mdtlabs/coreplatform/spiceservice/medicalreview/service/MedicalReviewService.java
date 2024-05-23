@@ -2,6 +2,7 @@ package com.mdtlabs.coreplatform.spiceservice.medicalreview.service;
 
 import java.util.Map;
 
+import com.mdtlabs.coreplatform.spiceservice.common.dto.BirthHistoryDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.GeneralMedicalReviewDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.GeneralMedicalReviewSummaryDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.GeneralMedicalReviewSummaryDetailsDTO;
@@ -16,6 +17,7 @@ import com.mdtlabs.coreplatform.spiceservice.common.dto.MedicalReviewPregnancySu
 import com.mdtlabs.coreplatform.spiceservice.common.dto.ObservationDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.PncMedicalReviewDTO;
 
+import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.RequestBody;
 
@@ -162,4 +164,11 @@ public interface MedicalReviewService {
      */
     MedicalReviewHistoryDTO getHistory(MedicalReviewRequestDTO requestDTO);
 
+    /**
+     * Get Birth-History Details
+     *
+     * @param encounterId encounter id
+     * @return BirthHistoryDTO Details
+     */
+    BirthHistoryDTO getBirthHistory(String encounterId);
 }
