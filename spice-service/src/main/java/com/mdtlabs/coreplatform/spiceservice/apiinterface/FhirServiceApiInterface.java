@@ -23,6 +23,7 @@ import com.mdtlabs.coreplatform.spiceservice.common.dto.HouseholdDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.HouseholdMemberDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.HouseholdMemberSequenceDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.HouseholdSequenceDTO;
+import com.mdtlabs.coreplatform.spiceservice.common.dto.IccmResponseDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.MedicalReviewHistoryDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.MedicalReviewPregnancyDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.MedicalReviewPregnancySummaryDetailsDTO;
@@ -373,7 +374,7 @@ public interface FhirServiceApiInterface {
      * @return Map<String, Object>
      */
     @PostMapping("/medical-review/iccm-under-2months/details")
-    public Map<String, Object> getIccmUnder2MSummary(@RequestHeader("Authorization") String token, @RequestHeader("client") String client, @RequestBody MedicalReviewRequestDTO request) throws FeignException;
+    public IccmResponseDTO getIccmUnder2MSummary(@RequestHeader("Authorization") String token, @RequestHeader("client") String client, @RequestBody MedicalReviewRequestDTO request) throws FeignException;
 
     /**
      * Creates iccm medical review for two months to five years.
@@ -388,10 +389,10 @@ public interface FhirServiceApiInterface {
      * Gets a medical review details of two months to five years.
      *
      * @param request
-     * @return Map<String, Object>
+     * @return IccmResponseDTO
      */
     @PostMapping("/medical-review/iccm-under-5years/details")
-    public Map<String, Object> getIccmUnder2YSummary(@RequestHeader("Authorization") String token, @RequestHeader("client") String client, @RequestBody MedicalReviewRequestDTO request) throws FeignException;
+    public IccmResponseDTO getIccmUnder5YSummary(@RequestHeader("Authorization") String token, @RequestHeader("client") String client, @RequestBody MedicalReviewRequestDTO request) throws FeignException;
 
     /**
      * Endpoint for listing Medication request

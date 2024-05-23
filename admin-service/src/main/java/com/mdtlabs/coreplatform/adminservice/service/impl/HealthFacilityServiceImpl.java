@@ -138,17 +138,13 @@ public class HealthFacilityServiceImpl implements HealthFacilityService {
         mapper.map(request, healthFacility);
         List<Village> villages = villageRepository.findByIdInAndIsDeletedAndIsActive(request.getLinkedVillageIds(), false, true);
         healthFacility.setLinkedVillages(villages);
-        Organization organization = organizationRepository.findById(request.getTenantId()).get();
-        if ((!Objects.isNull(request.getName()) && !healthFacility.getName().equals(request.getName()))) {
-            organization.setName(request.getName());
-        }
-        if (!Objects.isNull(request.getParentTenantId()) && !request.getParentTenantId().equals(organization.getParentOrganizationId())) {
-            organization.setParentOrganizationId(request.getParentTenantId());
-        }
-        organizationRepository.save(organization);
+        List<ClinicalWorkflow> clinicalWorkflows = clinicalWorkflowService.getWorkflowsByIds(request.getClinicalWorkflowIds());
+        healthFacility.setClinicalWorkflows(clinicalWorkflows);
+        userServiceApiInterface.udpateHealthFacilityOrganization(CommonUtil.getAuthToken(), CommonUtil.getClient(), request);
         request.setFhirId(healthFacility.getFhirId());
         fhirServiceApiInterface.updateOrganization(CommonUtil.getAuthToken(),
                 UserContextHolder.getUserDto().getClient(), request);
+        
         return healthFacilityRepository.save(healthFacility);
     }
 

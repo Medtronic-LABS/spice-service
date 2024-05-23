@@ -5,6 +5,7 @@ import java.util.Map;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.GeneralMedicalReviewDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.GeneralMedicalReviewSummaryDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.GeneralMedicalReviewSummaryDetailsDTO;
+import com.mdtlabs.coreplatform.spiceservice.common.dto.IccmResponseDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.MedicalReviewHistoryDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.MedicalReviewRequestDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.RequestDTO;
@@ -63,9 +64,9 @@ public interface MedicalReviewService {
      * Gets a medical review details of under two months.
      * 
      * @param requestDTO
-     * @return Map<String, Object>
+     * @return IccmResponseDTO
      */    
-    Map<String, Object> getIccmUnder2MSummary(MedicalReviewRequestDTO requestDTO);
+    IccmResponseDTO getIccmUnder2MSummary(MedicalReviewRequestDTO requestDTO);
 
     /**
      * Creates iccm medical review for two months to five years.
@@ -79,9 +80,9 @@ public interface MedicalReviewService {
      * Gets a medical review details of two months to five years.
      * 
      * @param requestDTO
-     * @return Map<String, Object>
+     * @return IccmResponseDTO
      */ 
-    Map<String, Object> getIccmUnder5YSummary(MedicalReviewRequestDTO requestDTO);
+    IccmResponseDTO getIccmUnder5YSummary(MedicalReviewRequestDTO requestDTO);
 
     /**
      * Creates a new value observation in the FHIR database.

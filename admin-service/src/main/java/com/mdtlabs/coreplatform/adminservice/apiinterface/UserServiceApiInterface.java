@@ -9,6 +9,7 @@ import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestHeader;
 
 import com.mdtlabs.coreplatform.commonservice.common.Constants;
+import com.mdtlabs.coreplatform.commonservice.common.model.dto.HealthFacilityRequestDTO;
 import com.mdtlabs.coreplatform.commonservice.common.model.dto.SearchRequestDTO;
 import com.mdtlabs.coreplatform.commonservice.common.model.dto.UserRequestDTO;
 import com.mdtlabs.coreplatform.commonservice.common.model.dto.UserResponseDTO;
@@ -32,6 +33,10 @@ public interface UserServiceApiInterface {
     @PostMapping("/user/tenant-peer-supervisors")
     public ResponseEntity<List<UserResponseDTO>> getPeerSupervisors(@RequestHeader(Constants.AUTHORIZATION) String authorization, 
         @RequestHeader(Constants.CLIENT) String client, @RequestBody SearchRequestDTO request);
+
+    @PostMapping("/organization/update-healthfacility")
+    public ResponseEntity<Boolean> udpateHealthFacilityOrganization(@RequestHeader(Constants.AUTHORIZATION) String authorization, 
+        @RequestHeader(Constants.CLIENT) String client, @RequestBody HealthFacilityRequestDTO request);
 
 
     

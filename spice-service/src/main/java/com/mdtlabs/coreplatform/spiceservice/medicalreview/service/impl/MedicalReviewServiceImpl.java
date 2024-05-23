@@ -5,6 +5,7 @@ import java.util.Map;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.FollowUpDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.GeneralMedicalReviewDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.GeneralMedicalReviewSummaryDetailsDTO;
+import com.mdtlabs.coreplatform.spiceservice.common.dto.IccmResponseDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.GeneralMedicalReviewSummaryDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.MedicalReviewHistoryDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.MedicalReviewPregnancyDTO;
@@ -118,7 +119,7 @@ public class MedicalReviewServiceImpl implements MedicalReviewService {
      * {@inheritDoc}
      */
     @Override
-    public Map<String, Object> getIccmUnder2MSummary(MedicalReviewRequestDTO requestDTO) {
+    public IccmResponseDTO getIccmUnder2MSummary(MedicalReviewRequestDTO requestDTO) {
         return fhirServiceApiInterface.getIccmUnder2MSummary(CommonUtil.getAuthToken(), CommonUtil.getClient(),
                 requestDTO);
     }
@@ -144,8 +145,8 @@ public class MedicalReviewServiceImpl implements MedicalReviewService {
      * {@inheritDoc}
      */
     @Override
-    public Map<String, Object> getIccmUnder5YSummary(MedicalReviewRequestDTO requestDTO) {
-        return fhirServiceApiInterface.getIccmUnder2YSummary(CommonUtil.getAuthToken(), CommonUtil.getClient(),
+    public IccmResponseDTO getIccmUnder5YSummary(MedicalReviewRequestDTO requestDTO) {
+        return fhirServiceApiInterface.getIccmUnder5YSummary(CommonUtil.getAuthToken(), CommonUtil.getClient(),
                 requestDTO);
     }
 

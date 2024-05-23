@@ -3,6 +3,7 @@ package com.mdtlabs.coreplatform.spiceservice.medicalreview.controller;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.GeneralMedicalReviewDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.GeneralMedicalReviewSummaryDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.GeneralMedicalReviewSummaryDetailsDTO;
+import com.mdtlabs.coreplatform.spiceservice.common.dto.IccmResponseDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.MedicalReviewHistoryDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.MedicalReviewRequestDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.MedicalReviewPregnancyDTO;
@@ -97,8 +98,8 @@ public class MedicalReviewController {
      * @return MedicalReview Details
      */     
     @PostMapping("/iccm-under-2months/details")
-    public SuccessResponse<Map<String, Object>> getIccmUnder2MSummary(@RequestBody MedicalReviewRequestDTO request) {
-        return new SuccessResponse<Map<String, Object>>(SuccessCode.GOT_MEDICAL_REVIEW_DETAILS, medicalReviewService.getIccmUnder2MSummary(request), HttpStatus.OK);
+    public SuccessResponse<IccmResponseDTO> getIccmUnder2MSummary(@RequestBody MedicalReviewRequestDTO request) {
+        return new SuccessResponse<IccmResponseDTO>(SuccessCode.GOT_MEDICAL_REVIEW_DETAILS, medicalReviewService.getIccmUnder2MSummary(request), HttpStatus.OK);
     }
 
     /**
@@ -143,8 +144,8 @@ public class MedicalReviewController {
      * @return MedicalReview Details
      */
     @PostMapping("/iccm-under-5years/details")
-    public SuccessResponse<Map<String, Object>> getIccmUnder2YSummary(@RequestBody MedicalReviewRequestDTO request) {
-        return new SuccessResponse<Map<String, Object>>(SuccessCode.GOT_MEDICAL_REVIEW_DETAILS, medicalReviewService.getIccmUnder5YSummary(request), HttpStatus.OK);
+    public SuccessResponse<IccmResponseDTO> getIccmUnder2YSummary(@RequestBody MedicalReviewRequestDTO request) {
+        return new SuccessResponse<IccmResponseDTO>(SuccessCode.GOT_MEDICAL_REVIEW_DETAILS, medicalReviewService.getIccmUnder5YSummary(request), HttpStatus.OK);
     }
 
     /**

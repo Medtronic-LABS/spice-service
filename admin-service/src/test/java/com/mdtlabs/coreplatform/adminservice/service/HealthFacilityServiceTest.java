@@ -30,6 +30,7 @@ import org.springframework.data.domain.Sort;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 
+import com.mdtlabs.coreplatform.adminservice.apiinterface.FhirServiceApiInterface;
 import com.mdtlabs.coreplatform.adminservice.apiinterface.UserServiceApiInterface;
 import com.mdtlabs.coreplatform.adminservice.model.dto.HealthFacilityDTO;
 import com.mdtlabs.coreplatform.adminservice.model.dto.RegionDataDTO;
@@ -83,6 +84,9 @@ public class HealthFacilityServiceTest {
     @Mock
     OrganizationRepository organizationRepository;
 
+    @Mock
+    FhirServiceApiInterface fhirServiceApiInterface;
+
     @Test
     void testcreateHealthFacility() {
         HealthFacilityRequestDTO requestDTO = TestDataProvider.getHealthFacilityRequestDTO();
@@ -133,6 +137,7 @@ public class HealthFacilityServiceTest {
 
     @Test
     void testupdateHealthFacility() {
+        ResponseEntity<Boolean> responseEntity = new ResponseEntity<>(Boolean.TRUE, HttpStatus.CREATED);
         HealthFacilityRequestDTO requestDTO = TestDataProvider.getHealthFacilityRequestDTO();
         Optional<Organization> organization = Optional.of(TestDataProvider.getOrganization());
         when(healthFacilityRepository.findByIdAndTenantIdAndIsDeletedAndIsActive(requestDTO.getId(), requestDTO.getTenantId(), false, true)).thenReturn(null);
@@ -142,7 +147,11 @@ public class HealthFacilityServiceTest {
         when(healthFacilityRepository.findByIdAndTenantIdAndIsDeletedAndIsActive(requestDTO.getId(), requestDTO.getTenantId(), false, true)).thenReturn(healthFacility);
         when(healthFacilityRepository.save(healthFacility)).thenReturn(healthFacility);
         when(organizationRepository.findById(requestDTO.getTenantId())).thenReturn(organization);      
-        when(organizationRepository.save(organization.get())).thenReturn(organization.get());    
+        when(organizationRepository.save(organization.get())).thenReturn(organization.get());   
+        when(userServiceApiInterface.udpateHealthFacilityOrganization(CommonUtil.getAuthToken(), CommonUtil.getClient(), requestDTO)).thenReturn(responseEntity);
+        when(userServiceApiInterface.udpateHealthFacilityOrganization(CommonUtil.getAuthToken(), CommonUtil.getClient(), requestDTO)).thenReturn(responseEntity); 
+        when(fhirServiceApiInterface.updateOrganization(CommonUtil.getAuthToken(),
+        UserContextHolder.getUserDto().getClient(), requestDTO)).thenReturn(requestDTO);
 
         HealthFacility response = healthFacilityService.updateHealthFacility(requestDTO);
         assertNotNull(response);
