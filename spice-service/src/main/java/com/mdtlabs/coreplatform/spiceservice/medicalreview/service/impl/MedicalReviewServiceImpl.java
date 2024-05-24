@@ -55,7 +55,7 @@ public class MedicalReviewServiceImpl implements MedicalReviewService {
      * {@inheritDoc}
      */
     @Override
-    public GeneralMedicalReviewDTO createGeneralMedicalReview(GeneralMedicalReviewDTO generalMedicalReviewDTO) {
+    public Map<String, String> createGeneralMedicalReview(GeneralMedicalReviewDTO generalMedicalReviewDTO) {
         return fhirServiceApiInterface.createIccmGeneralMedialReview(CommonUtil.getAuthToken(), CommonUtil.getClient(),
                 generalMedicalReviewDTO);
     }
@@ -84,7 +84,7 @@ public class MedicalReviewServiceImpl implements MedicalReviewService {
     /**
      * {@inheritDoc}
      */
-    public MedicalReviewPregnancyDTO createMedicalReview(MedicalReviewPregnancyDTO medicalReviewDTO) {
+    public Map<String, String> createMedicalReview(MedicalReviewPregnancyDTO medicalReviewDTO) {
         return fhirServiceApiInterface.createMedicalReview(CommonUtil.getAuthToken(), CommonUtil.getClient(),
                 medicalReviewDTO);
     }
@@ -157,7 +157,7 @@ public class MedicalReviewServiceImpl implements MedicalReviewService {
      * {@inheritDoc}
      */
     @Override
-    public PncMedicalReviewDTO savePncMedicalReview(PncMedicalReviewDTO pncMedicalReviewDTO) {
+    public Map<String, String> savePncMedicalReview(PncMedicalReviewDTO pncMedicalReviewDTO) {
         return fhirServiceApiInterface.createPncMedicalReview(CommonUtil.getAuthToken(), CommonUtil.getClient(), pncMedicalReviewDTO);
     }
 

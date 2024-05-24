@@ -52,7 +52,7 @@ public class MedicalReviewController {
      * @return MedicalReviewId
      */
     @PostMapping("/iccm-general/create")
-    public SuccessResponse<GeneralMedicalReviewDTO> createGeneralMedicalReview(@RequestBody GeneralMedicalReviewDTO requestDTO) {
+    public SuccessResponse<Map<String, String>> createGeneralMedicalReview(@RequestBody GeneralMedicalReviewDTO requestDTO) {
         return new SuccessResponse<>(SuccessCode.MEDICAL_REVIEW_CREATED,
                 medicalReviewService.createGeneralMedicalReview(requestDTO), HttpStatus.OK);
     }
@@ -134,7 +134,7 @@ public class MedicalReviewController {
      * @return MedicalReview Details
      */
     @PostMapping("/pnc/create")
-    public SuccessResponse<PncMedicalReviewDTO> createPnc(@RequestBody PncMedicalReviewDTO requestDTO) {
+    public SuccessResponse<Map<String, String>> createPnc(@RequestBody PncMedicalReviewDTO requestDTO) {
         return new SuccessResponse<>(SuccessCode.MEDICAL_REVIEW_CREATED,
                 medicalReviewService.savePncMedicalReview(requestDTO) , HttpStatus.OK);
     }
@@ -169,7 +169,7 @@ public class MedicalReviewController {
      * @return A SuccessResponse containing the newly created MedicalReviewDTO and a success code.
      */
     @PostMapping("/anc-pregnancy/create")
-    public SuccessResponse<MedicalReviewPregnancyDTO> createGeneralMedicalReview(@RequestBody MedicalReviewPregnancyDTO requestDTO) {
+    public SuccessResponse<Map<String, String>> createGeneralMedicalReview(@RequestBody MedicalReviewPregnancyDTO requestDTO) {
         return new SuccessResponse<>(SuccessCode.MEDICAL_REVIEW_CREATED,
                 medicalReviewService.createMedicalReview(requestDTO), HttpStatus.OK);
     }

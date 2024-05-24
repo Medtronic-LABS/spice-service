@@ -37,7 +37,7 @@ public interface MedicalReviewService {
      * @param generalMedicalReviewDTO Medical Review Details
      * @return GeneralMedicalReviewDTO
      */
-    GeneralMedicalReviewDTO createGeneralMedicalReview(GeneralMedicalReviewDTO generalMedicalReviewDTO);
+    Map<String, String> createGeneralMedicalReview(GeneralMedicalReviewDTO generalMedicalReviewDTO);
 
     /**
      * Get Medical Review Summary
@@ -104,7 +104,7 @@ public interface MedicalReviewService {
      * @param medicalReviewDTO The medical review DTO containing the data for setting observations.
      * @return ResponseEntity containing the response DTO indicating the result of the operation.
      */
-    MedicalReviewPregnancyDTO createMedicalReview(@RequestBody MedicalReviewPregnancyDTO medicalReviewDTO);
+    Map<String, String> createMedicalReview(@RequestBody MedicalReviewPregnancyDTO medicalReviewDTO);
 
     /**
      * Retrieves pregnancy summary details for a medical review based on the given identifier.
@@ -122,7 +122,7 @@ public interface MedicalReviewService {
      * @param pncMedicalReviewDTO Pnc Medical Review Details
      * @return Dto
      */
-    PncMedicalReviewDTO savePncMedicalReview(PncMedicalReviewDTO pncMedicalReviewDTO);
+    Map<String, String> savePncMedicalReview(PncMedicalReviewDTO pncMedicalReviewDTO);
 
     /**
      * Get Medical Review Details

@@ -271,7 +271,7 @@ public interface FhirServiceApiInterface {
      * @throws FeignException
      */
     @PostMapping("/medical-review/iccm-general/create")
-    public GeneralMedicalReviewDTO createIccmGeneralMedialReview(@RequestHeader("Authorization") String token, @RequestHeader("client") String client, @RequestBody GeneralMedicalReviewDTO requestDTO) throws FeignException;
+    public Map<String, String> createIccmGeneralMedialReview(@RequestHeader("Authorization") String token, @RequestHeader("client") String client, @RequestBody GeneralMedicalReviewDTO requestDTO) throws FeignException;
 
     /**
      * Get Medical Review ICCM general
@@ -353,7 +353,7 @@ public interface FhirServiceApiInterface {
      * @throws FeignException in case of errors during communication with the backend service.
      */
     @PostMapping("/medical-review/anc-pregnancy/create")
-    public MedicalReviewPregnancyDTO createMedicalReview(@RequestHeader("Authorization") String token, @RequestHeader("client") String client, @RequestBody MedicalReviewPregnancyDTO requestDTO) throws FeignException;
+    public Map<String, String> createMedicalReview(@RequestHeader("Authorization") String token, @RequestHeader("client") String client, @RequestBody MedicalReviewPregnancyDTO requestDTO) throws FeignException;
 
 
     /**
@@ -414,7 +414,7 @@ public interface FhirServiceApiInterface {
      * @throws FeignException
      */
     @PostMapping("/medical-review/pnc/create")
-    PncMedicalReviewDTO createPncMedicalReview(@RequestHeader("Authorization") String token,
+    Map<String, String> createPncMedicalReview(@RequestHeader("Authorization") String token,
                                                @RequestHeader("client") String client,
                                                @RequestBody PncMedicalReviewDTO requestDTO) throws FeignException;
 
