@@ -3,7 +3,7 @@ package com.mdtlabs.coreplatform.spiceservice.followup.repository;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.stereotype.Repository;
 
-import com.mdtlabs.coreplatform.spiceservice.common.model.CallRegisterDetails;
+import com.mdtlabs.coreplatform.spiceservice.common.model.CallRegisterDetail;
 
 /**
  * <p>
@@ -13,5 +13,5 @@ import com.mdtlabs.coreplatform.spiceservice.common.model.CallRegisterDetails;
  * @author Yogeshwaran Mohan created on Mar 26, 2024
  */
 @Repository
-public interface CallRegisterDetailsRepository extends JpaRepository<CallRegisterDetails,Long> {
+public interface CallRegisterDetailRepository extends JpaRepository<CallRegisterDetail,Long> {
 }

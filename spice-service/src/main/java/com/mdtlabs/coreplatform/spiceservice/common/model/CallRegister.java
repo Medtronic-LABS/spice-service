@@ -3,7 +3,6 @@ package com.mdtlabs.coreplatform.spiceservice.common.model;
 import java.util.Date;
 import java.util.List;
 
-import jakarta.persistence.CascadeType;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.EnumType;
@@ -61,6 +60,9 @@ public class CallRegister extends BaseEntity {
     @Column(name = FieldConstants.ENCOUNTER_ID)
     private String encounterId;
 
+    @Column(name = FieldConstants.ENCOUNTER_NAME)
+    private String encounterName;
+
     @Column(name = FieldConstants.PATIENT_ID)
     private String patientId;
 
@@ -75,6 +77,6 @@ public class CallRegister extends BaseEntity {
 
     @OneToMany
     @JoinColumn(name = FieldConstants.CALL_REGISTER_ID)
-    private List<CallRegisterDetails> callRegisterDetails;
+    private List<CallRegisterDetail> callRegisterDetail;
 
 }

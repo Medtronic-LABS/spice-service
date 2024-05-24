@@ -26,6 +26,8 @@ public class FollowUpDTO {
 
     private String encounterId;
 
+    private String encounterName;
+
     private String encounterType;
 
     private String patientStatus;
@@ -40,7 +42,9 @@ public class FollowUpDTO {
 
     private String currentPatientStatus;
 
-    private List<FollowUpDetailsDTO> followUpDetailsList;
+    private List<FollowUpDetailDTO> followUpDetails;
+
+    private Boolean isCompleted;
 
     private AppointmentType type;
 

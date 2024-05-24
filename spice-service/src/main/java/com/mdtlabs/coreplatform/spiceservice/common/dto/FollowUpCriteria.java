@@ -18,6 +18,12 @@ public class FollowUpCriteria {
 
     private int diarrhea;
 
+    private int muac;
+
+    private int escalation;
+
+    private int referral;
+
     private int ancVisit;
 
     private int pncVisit;

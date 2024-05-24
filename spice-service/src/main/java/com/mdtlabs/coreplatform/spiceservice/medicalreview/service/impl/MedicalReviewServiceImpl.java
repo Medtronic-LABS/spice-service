@@ -1,7 +1,10 @@
 package com.mdtlabs.coreplatform.spiceservice.medicalreview.service.impl;
 
+import java.util.List;
 import java.util.Map;
+import java.util.Objects;
 
+import com.mdtlabs.coreplatform.spiceservice.common.Constants;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.FollowUpDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.BirthHistoryDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.GeneralMedicalReviewDTO;
@@ -15,6 +18,8 @@ import com.mdtlabs.coreplatform.spiceservice.common.dto.ObservationDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.RequestDTO;
 
 import com.mdtlabs.coreplatform.spiceservice.common.enumeration.AppointmentType;
+import com.mdtlabs.coreplatform.spiceservice.common.model.CallRegister;
+import com.mdtlabs.coreplatform.spiceservice.followup.repository.CallRegisterRepository;
 import com.mdtlabs.coreplatform.spiceservice.followup.service.FollowUpService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
@@ -43,6 +48,9 @@ public class MedicalReviewServiceImpl implements MedicalReviewService {
     @Autowired
     private FollowUpService followUpService;
 
+    @Autowired
+    private CallRegisterRepository callRegisterRepository;
+
     /**
      * {@inheritDoc}
      */
@@ -68,8 +76,7 @@ public class MedicalReviewServiceImpl implements MedicalReviewService {
     public GeneralMedicalReviewSummaryDTO saveSummaryDetails(GeneralMedicalReviewSummaryDTO summaryDTO) {
         GeneralMedicalReviewSummaryDTO medicalReviewSummary = fhirServiceApiInterface.createMedicalReviewSummary(CommonUtil.getAuthToken(), CommonUtil.getClient(),
                 summaryDTO);
-        FollowUpDTO followUpDTO = constructMedicalReviewFollowUpDetails(summaryDTO);
-        followUpService.createFollowUp(followUpDTO);
+        createMedicalReviewFollowUp(summaryDTO);
         return medicalReviewSummary;
     }
 
@@ -197,6 +204,47 @@ public class MedicalReviewServiceImpl implements MedicalReviewService {
     }
 
     /**
+     * Create Medical Review followup
+     *
+     * @param summaryDTO - summary object
+     */
+    private void createMedicalReviewFollowUp(GeneralMedicalReviewSummaryDTO summaryDTO) {
+        boolean isRecovered = Constants.RECOVERED.equals(summaryDTO.getPatientStatus());
+        boolean hasNextVisitDate = Objects.nonNull(summaryDTO.getNextVisitDate());
+        if (hasNextVisitDate) {
+            createFollowUp(summaryDTO);
+        }
+        if (isRecovered) {
+            closePreviousFollowUps(summaryDTO);
+        }
+    }
+
+    /**
+     * Create followup
+     *
+     * @param summaryDTO - summary object
+     */
+    private void createFollowUp(GeneralMedicalReviewSummaryDTO summaryDTO) {
+        FollowUpDTO followUpDTO = constructMedicalReviewFollowUpDetails(summaryDTO);
+        followUpService.createFollowUp(followUpDTO);
+    }
+
+    /**
+     * Close previous followup that happened before provided encounter date
+     *
+     * @param summaryDTO - summary object
+     */
+    private void closePreviousFollowUps(GeneralMedicalReviewSummaryDTO summaryDTO) {
+        List<CallRegister> callRegisters = callRegisterRepository.findByEncounterTypeAndTypeInAndIsCompletedAndIsDeletedFalse(
+                summaryDTO.getReferralTicketType(), List.of(AppointmentType.REFERRED, AppointmentType.MEDICAL_REVIEW), Boolean.FALSE);
+        callRegisters.stream()
+                .forEach(callRegister -> {
+                    callRegister.setIsCompleted(Boolean.TRUE);
+                    callRegisterRepository.save(callRegister);
+                });
+    }
+
+    /**
      * Construct Medical review followup details
      *
      * @param summaryDTO - summary object
@@ -205,7 +253,8 @@ public class MedicalReviewServiceImpl implements MedicalReviewService {
     private FollowUpDTO constructMedicalReviewFollowUpDetails(GeneralMedicalReviewSummaryDTO summaryDTO) {
         FollowUpDTO followUpDTO = new FollowUpDTO();
         followUpDTO.setPatientId(summaryDTO.getPatientId());
-        followUpDTO.setEncounterType(summaryDTO.getAssessmentName());
+        followUpDTO.setEncounterType(summaryDTO.getReferralTicketType());
+        followUpDTO.setEncounterName(summaryDTO.getAssessmentName());
         followUpDTO.setPatientStatus(summaryDTO.getPatientStatus());
         followUpDTO.setHouseholdId(summaryDTO.getHouseholdId());
         followUpDTO.setNextVisitDate(summaryDTO.getNextVisitDate());

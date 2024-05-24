@@ -59,6 +59,9 @@ app:
    followup-malaria-in-days: ${FOLLOWUP_MALARIA_IN_DAYS:3}
    followup-pneumonia-in-days: ${FOLLOWUP_PNEUMONIA_IN_DAYS:5}
    followup-diarrhea-in-days: ${FOLLOWUP_DIARRHEA_IN_DAYS:3}
+   followup-muac-in-days: ${FOLLOWUP_MUAC_IN_DAYS:7}
+   followup-escalation-limit-in-days: ${FOLLOWUP_ESCALATION_LIMIT_IN_DAYS:7}
+   followup-referral-in-days: ${FOLLOWUP_REFERRAL_IN_DAYS:2}
    followup-anc-visit-in-days: ${FOLLOWUP_ANC_VISIT_IN_DAYS:2}
    followup-pnc-visit-in-days: ${FOLLOWUP_PNC_VISIT_IN_DAYS:2}
    followup-child-visit-in-days: ${FOLLOWUP_CHILD_VISIT_IN_DAYS:2}

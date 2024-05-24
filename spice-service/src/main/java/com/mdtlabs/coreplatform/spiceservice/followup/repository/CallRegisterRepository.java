@@ -36,14 +36,14 @@ public interface CallRegisterRepository extends JpaRepository<CallRegister, Long
     List<CallRegister> findByVillageIdInAndIsCompletedAndIsDeletedFalse(List<String> villageIds, Boolean isCompleted);
 
     /**
-     * Find a List of CallRegister by Encounter type
+     * Find a List of CallRegister by Encounter types
      *
      * @param encounterType - Encounter type
-     * @param type - Appointment type
+     * @param type          - List of Appointment type
      * @param isCompleted   - Is completed
      * @return List<CallRegister>
      */
-    List<CallRegister> findByEncounterTypeAndTypeAndIsCompletedAndIsDeletedFalse(String encounterType, AppointmentType type, Boolean isCompleted);
-
+    List<CallRegister> findByEncounterTypeAndTypeInAndIsCompletedAndIsDeletedFalse(String encounterType,
+                                                                                   List<AppointmentType> type, Boolean isCompleted);
 
 }

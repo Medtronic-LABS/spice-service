@@ -8,8 +8,8 @@ import com.mdtlabs.coreplatform.spiceservice.common.Constants;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.FollowUpCriteria;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.ReferralDetailsDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.enumeration.CallStatus;
-import com.mdtlabs.coreplatform.spiceservice.common.model.CallRegisterDetails;
-import com.mdtlabs.coreplatform.spiceservice.followup.repository.CallRegisterDetailsRepository;
+import com.mdtlabs.coreplatform.spiceservice.common.model.CallRegisterDetail;
+import com.mdtlabs.coreplatform.spiceservice.followup.repository.CallRegisterDetailRepository;
 import com.mdtlabs.coreplatform.spiceservice.followup.repository.CallRegisterRepository;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.RequestDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.model.CallRegister;
@@ -43,30 +43,39 @@ public class FollowUpServiceImpl implements FollowUpService {
     private CallRegisterRepository callRegisterRepository;
 
     @Autowired
-    private CallRegisterDetailsRepository callRegisterDetailsRepository;
+    private CallRegisterDetailRepository callRegisterDetailRepository;
 
-    @Value("${app.successful-call-attempts:3}")
+    @Value("${app.successful-call-attempts}")
     private int successfulCallAttempts;
 
-    @Value("${app.unsuccessful-call-attempts:5}")
+    @Value("${app.unsuccessful-call-attempts}")
     private int unsuccessfulCallAttempts;
 
-    @Value("${app.followup-malaria-in-days:3}")
+    @Value("${app.followup-malaria-in-days}")
     private int malariaCriteria;
 
-    @Value("${app.followup-pneumonia-in-days:5}")
+    @Value("${app.followup-pneumonia-in-days}")
     private int pneumoniaCriteria;
 
-    @Value("${app.followup-diarrhea-in-days:3}")
+    @Value("${app.followup-diarrhea-in-days}")
     private int diarrheaCriteria;
 
-    @Value("${app.followup-anc-visit-in-days:3}")
+    @Value("${app.followup-escalation-limit-in-days}")
+    private int escalationCriteria;
+
+    @Value("${app.followup-referral-in-days}")
+    private int referralCriteria;
+
+    @Value("${app.followup-muac-in-days}")
+    private int muacCriteria;
+
+    @Value("${app.followup-anc-visit-in-days}")
     private int ancVisitCriteria;
 
-    @Value("${app.followup-pnc-visit-in-days:3}")
+    @Value("${app.followup-pnc-visit-in-days}")
     private int pncVisitCriteria;
 
-    @Value("${app.followup-child-visit-in-days:3}")
+    @Value("${app.followup-child-visit-in-days}")
     private int childVisitCriteria;
 
     /**
@@ -96,12 +105,12 @@ public class FollowUpServiceImpl implements FollowUpService {
         mapper.getConfiguration().setPropertyCondition(Conditions.isNotNull());
         mapper.map(followUp, callRegister);
         callRegister = callRegisterRepository.save(callRegister);
-        if (Objects.nonNull(followUp.getFollowUpDetailsList())) {
+        if (Objects.nonNull(followUp.getFollowUpDetails())) {
             CallRegister finalCallRegister = callRegister;
-            followUp.getFollowUpDetailsList().forEach(followUpDetails -> {
-                CallRegisterDetails callRegisterDetails = mapper.map(followUpDetails, CallRegisterDetails.class);
-                callRegisterDetails.setCallRegisterId(finalCallRegister.getId());
-                callRegisterDetailsRepository.save(callRegisterDetails);
+            followUp.getFollowUpDetails().forEach(followUpDetail -> {
+                CallRegisterDetail callRegisterDetail = mapper.map(followUpDetail, CallRegisterDetail.class);
+                callRegisterDetail.setCallRegisterId(finalCallRegister.getId());
+                callRegisterDetailRepository.save(callRegisterDetail);
             });
         }
         processFollowUpData(followUp, callRegister);
@@ -118,10 +127,10 @@ public class FollowUpServiceImpl implements FollowUpService {
                 Boolean.FALSE);
         callRegisters.forEach(callRegister -> {
             FollowUpDTO followUp = mapper.map(callRegister, FollowUpDTO.class);
-            followUp.setSuccessfulAttempts(callRegister.getCallRegisterDetails().stream()
-                    .filter(callRegisterDetails -> callRegisterDetails.getStatus().equals(CallStatus.SUCCESSFUL)).count());
-            followUp.setUnsuccessfulAttempts(callRegister.getCallRegisterDetails().stream()
-                    .filter(callRegisterDetails -> callRegisterDetails.getStatus().equals(CallStatus.UNSUCCESSFUL)).count());
+            followUp.setSuccessfulAttempts(callRegister.getCallRegisterDetail().stream()
+                    .filter(callRegisterDetail -> callRegisterDetail.getStatus().equals(CallStatus.SUCCESSFUL)).count());
+            followUp.setUnsuccessfulAttempts(callRegister.getCallRegisterDetail().stream()
+                    .filter(callRegisterDetail -> callRegisterDetail.getStatus().equals(CallStatus.UNSUCCESSFUL)).count());
             followUpList.add(followUp);
         });
         return followUpList;
@@ -134,7 +143,9 @@ public class FollowUpServiceImpl implements FollowUpService {
      * @param callRegister callRegister Details
      */
     private void processFollowUpData(FollowUpDTO followUp, CallRegister callRegister) {
-        switch (followUp.getCurrentPatientStatus()) {
+        String currentPatientStatus = Objects.isNull(followUp.getCurrentPatientStatus()) ? Constants.EMPTY_STRING
+                : followUp.getCurrentPatientStatus();
+        switch (currentPatientStatus) {
             case Constants.RECOVERED:
                 closeReferralTicket(followUp, callRegister);
                 break;
@@ -223,6 +234,9 @@ public class FollowUpServiceImpl implements FollowUpService {
         followUpCriteria.setMalaria(malariaCriteria);
         followUpCriteria.setDiarrhea(diarrheaCriteria);
         followUpCriteria.setPneumonia(pneumoniaCriteria);
+        followUpCriteria.setMuac(muacCriteria);
+        followUpCriteria.setEscalation(escalationCriteria);
+        followUpCriteria.setReferral(referralCriteria);
         followUpCriteria.setAncVisit(ancVisitCriteria);
         followUpCriteria.setPncVisit(pncVisitCriteria);
         followUpCriteria.setChildVisit(childVisitCriteria);

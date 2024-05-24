@@ -24,14 +24,14 @@ import com.mdtlabs.coreplatform.spiceservice.common.TableConstants;
  */
 @Data
 @Entity
-@Table(name = TableConstants.CALL_REGISTER_DETAILS)
-public class CallRegisterDetails  extends BaseEntity {
+@Table(name = TableConstants.CALL_REGISTER_DETAIL)
+public class CallRegisterDetail extends BaseEntity {
 
     @Column(name= FieldConstants.CALL_DATE)
     private Date callDate;
 
     @Column(name = FieldConstants.DURATION)
-    private Double duration;
+    private Integer duration;
 
     @Enumerated(EnumType.STRING)
     @Column(name = FieldConstants.STATUS)

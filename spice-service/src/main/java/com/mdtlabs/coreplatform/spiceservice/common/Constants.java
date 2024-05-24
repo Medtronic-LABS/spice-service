@@ -48,6 +48,7 @@ public class Constants {
     public static final int OFFLINE_RESOURCE_LIST_SKIP = 0;
     public static final int OFFLINE_RESOURCE_LIST_LIMIT = 30;
     public static final String COMMA = ",";
+    public static final String EMPTY_STRING = "";
     
     public static final String PRESENTING_COMPLAINTS_ICCM = "presenting_complaints_iccm";
     public static final String PRESENTING_COMPLAINTS = "presenting_complaints";

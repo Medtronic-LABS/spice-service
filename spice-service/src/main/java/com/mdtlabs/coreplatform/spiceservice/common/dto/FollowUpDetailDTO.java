@@ -14,11 +14,11 @@ import java.util.Date;
  * @author Maria Antony Created on April 29, 2024.
  */
 @Data
-public class FollowUpDetailsDTO {
+public class FollowUpDetailDTO {
 
     private Date callDate;
 
-    private Double duration;
+    private Integer duration;
 
     private CallStatus status;
 
