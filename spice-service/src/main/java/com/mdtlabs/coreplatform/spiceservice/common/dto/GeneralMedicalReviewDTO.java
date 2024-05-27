@@ -29,22 +29,6 @@ public class GeneralMedicalReviewDTO {
 
     private String patientReference;
 
-    private String patientId;
-
-    private boolean referred;
-
-    private String memberId;
-
-    private Date startTime;
-
-    private Date endTime;
-
-    private String householdId;
-
-    private ProvenanceDTO provenance;
-
-    private Double latitude;
-
-    private Double longitude;
+    private EncounterDetailsDTO encounter;
 
 }

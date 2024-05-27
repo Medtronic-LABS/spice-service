@@ -15,6 +15,7 @@ import com.mdtlabs.coreplatform.commonservice.common.Constants;
 import com.mdtlabs.coreplatform.commonservice.common.model.dto.SearchRequestDTO;
 import com.mdtlabs.coreplatform.commonservice.common.model.dto.UserResponseDTO;
 import com.mdtlabs.coreplatform.commonservice.common.model.dto.VillageDTO;
+import com.mdtlabs.coreplatform.commonservice.common.model.entity.ClinicalWorkflow;
 import com.mdtlabs.coreplatform.commonservice.common.model.entity.HealthFacility;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.HealthFacilityDTO;
 
@@ -44,4 +45,7 @@ public interface AdminServiceApiInterface {
     List<HealthFacilityDTO> getAllHealthFacilities(@RequestHeader(Constants.AUTHORIZATION) String authorization,
                                                                 @RequestHeader(Constants.CLIENT) String client);
 
+    @PostMapping("/clinical-workflow/get-workflows")
+    List<ClinicalWorkflow> getClinicalWorkflows(@RequestHeader("Authorization") String token, @RequestHeader("client") String client, @RequestBody List<Long> ids);
+                                                            
 }

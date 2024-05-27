@@ -121,27 +121,27 @@ public class StaticDataServiceImpl implements StaticDataService {
         Long tenantId = userDTO.getTenantId();
         List<HealthFacilityDTO> tenantHealthFacilities = adminServiceApiInterface.getHealthFacilitiesByTenants(CommonUtil.getAuthToken(), userDTO.getClient(), 
             UserContextHolder.getUserDto().getOrganizations().stream().map(BaseEntity::getId).toList());
+        Set<VillageDTO> villages = new HashSet<>();
+        Set<Long> clinicalIds = new HashSet<>();
 
-        Set<String> clinicalNames = new HashSet<>();
         tenantHealthFacilities.forEach(healthFacility -> {
-            clinicalNames.addAll(healthFacility.getClinicalWorkflows().stream().map(ClinicalWorkflow::getWorkflowName).toList());
+            clinicalIds.addAll(healthFacility.getClinicalWorkflows().stream().map(BaseEntity::getId).toList());
             if (tenantId.equals(healthFacility.getTenantId())) {
                 response.setDefaultHealthFacility(healthFacility);
             }
+            villages.addAll(healthFacility.getLinkedVillages());
         });
         if (Objects.isNull(response.getDefaultHealthFacility())) {
             throw new SpiceValidation(1009);
         }
-        response.setClinicalNames(clinicalNames);
+        response.setClinicalIds(clinicalIds);
         response.setUserHealthFacilities(tenantHealthFacilities);
         List<HealthFacilityDTO> healthFacilities = adminServiceApiInterface.getHealthFacilitiesByChiefdom(CommonUtil.getAuthToken(), userDTO.getClient(), response.getDefaultHealthFacility().getChiefdom().getId());
         response.setNearestHealthFacilities(healthFacilities);
         UserResponseDTO userResponse = userServiceApiInterface.getUserVillages(CommonUtil.getAuthToken(), userDTO.getClient(),
                 userDTO.getId()).getBody();
-        List<Long> villageIds = userResponse.getVillages().isEmpty() 
-            ? response.getDefaultHealthFacility().getLinkedVillages().stream().map(VillageDTO::getId).toList() 
-            : userResponse.getVillages().stream().map(VillageDTO::getId).toList();
-        response.setVillages(adminServiceApiInterface.getVillageByIds(CommonUtil.getAuthToken(), userDTO.getClient(), villageIds));
+        response.setVillages(userResponse.getVillages().isEmpty() 
+            ? new ArrayList<>(villages) : userResponse.getVillages());  
         Menu menu = menuRepository.findByRoleName(userDTO.getRoles().get(0).getName());
         response.setMenu(menu);
         response.setUserProfile(userResponse);
@@ -174,18 +174,16 @@ public class StaticDataServiceImpl implements StaticDataService {
     /**
      * {@inheritDoc}
      */
-    public MetaDTO getWorkflowFormDataForStaticData(List<String> workflowNames) {
-        List<FormMeta> formMetas = formMetaRepository.getFormMetaByClinicalWorkflowIds(workflowNames, Constants.DEFAULT_FORMS);
+    public MetaDTO getWorkflowFormDataForStaticData(List<Long> workflowIds) {
+        ModelMapper mapper = new ModelMapper();
+        List<FormMeta> formMetas = formMetaRepository.getFormMetaByClinicalWorkflowIds(workflowIds, Constants.DEFAULT_FORMS);
         List<FormMetaDTO> responseForms = new ArrayList<>();
-        Set<ClinicalWorkflow> tools = new HashSet<>();
         if (!Objects.isNull(formMetas) && !formMetas.isEmpty()) {
             formMetas.stream().forEach(formMeta -> {
-                responseForms.add(new FormMetaDTO(formMeta.getFormInput(), Objects.isNull(formMeta.getClinicalWorkflow()) ? formMeta.getFormType() : formMeta.getClinicalWorkflow().getWorkflowName()));
-                if (!Objects.isNull(formMeta.getClinicalWorkflow())) {
-                    tools.add(formMeta.getClinicalWorkflow());
-                }
+                responseForms.add(mapper.map(formMeta, FormMetaDTO.class));
             });
         } 
+        List<ClinicalWorkflow> tools = adminServiceApiInterface.getClinicalWorkflows(CommonUtil.getAuthToken(), CommonUtil.getClient(), workflowIds);
         return new MetaDTO(responseForms, tools);
 
     }

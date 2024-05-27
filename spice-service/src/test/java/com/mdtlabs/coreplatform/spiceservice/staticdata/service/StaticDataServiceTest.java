@@ -121,7 +121,7 @@ public class StaticDataServiceTest {
     @Test
     void testGetWorkflowFormDataForStaticData() {
         List<FormMeta> formMetas = null;
-        List<String> ids = List.of("iccm");
+        List<Long> ids = List.of(1l);
         List<FormMetaDTO> formMetaDTOs = List.of(new FormMetaDTO());
 
         when(formMetaRepository.getFormMetaByClinicalWorkflowIds(ids, Constants.DEFAULT_FORMS)).thenReturn(formMetas);

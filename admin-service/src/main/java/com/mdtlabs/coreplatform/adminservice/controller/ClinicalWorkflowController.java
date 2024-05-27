@@ -100,4 +100,16 @@ public class ClinicalWorkflowController {
     public List<ClinicalWorkflow> getAllWorkFlows() {
         return workflowService.getAllWorkflows();
     }
+
+    /**
+     * <p>
+     *   Gets all workflows.
+     * </p>
+     *
+     * @return {@link List} List of Workflows
+     */
+    @PostMapping("/get-workflows")
+    public List<ClinicalWorkflow> getAllWorkFlowsByIds(@RequestBody List<Long> ids) {
+        return workflowService.getWorkflowsByIds(ids);
+    }
 }

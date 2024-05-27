@@ -27,7 +27,7 @@ public interface FormMetaRepository extends JpaRepository<FormMeta, Long> {
 
 	// Get query for form meta based on form type and clinical workflow
 	static final String GET_QUERY_FOR_FORM_META_BY_CLINICAL_WORKFLOW = GET_QUERY_FOR_FORM_META_BY_TYPE
-			+ " AND workflow.workflowName in (:workflowNames) OR form.formType in (:formTypes)";
+			+ " AND workflow.id in (:workflowIds) OR form.formType in (:formTypes)";
 
 
 	/**
@@ -57,6 +57,6 @@ public interface FormMetaRepository extends JpaRepository<FormMeta, Long> {
 	 * @return List<FormMeta>
 	 */
 	@Query(value = GET_QUERY_FOR_FORM_META_BY_CLINICAL_WORKFLOW)
-	List<FormMeta> getFormMetaByClinicalWorkflowIds(@Param("workflowNames") List<String> workflowNames, @Param("formTypes") List<String> formTypes);
+	List<FormMeta> getFormMetaByClinicalWorkflowIds(@Param("workflowIds") List<Long> workflowNames, @Param("formTypes") List<String> formTypes);
 
 }

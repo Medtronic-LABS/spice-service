@@ -45,7 +45,7 @@ public interface StaticDataService {
      * @param workflowIds
      * @return List<FormMetaDTO>
      */
-    MetaDTO getWorkflowFormDataForStaticData(List<String> workflowNames);
+    MetaDTO getWorkflowFormDataForStaticData(List<Long> workflowIds);
 
     /**
      * Gets a meta data based in names.

@@ -49,7 +49,7 @@ public class StaticDataController {
      */
     @PostMapping("/form-data")
     public SuccessResponse<List<FormMetaDTO>> getFormData(@RequestBody SearchRequestDTO request) {
-        return new SuccessResponse<>(SuccessCode.GET_USER_STATIC_DATA, staticDataService.getWorkflowFormDataForStaticData(request.getWorkflowNames()), HttpStatus.OK);
+        return new SuccessResponse<>(SuccessCode.GET_USER_STATIC_DATA, staticDataService.getWorkflowFormDataForStaticData(request.getWorkflowIds()), HttpStatus.OK);
     }
 
     /**

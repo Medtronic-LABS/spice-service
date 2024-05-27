@@ -18,11 +18,11 @@ public class MetaDTO {
     
     private List<FormMetaDTO> formData;
 
-    private Set<ClinicalWorkflow> clinicalTools;
+    private List<ClinicalWorkflow> clinicalTools;
 
     private List<Symptom> symptoms;
 
-    public MetaDTO(List<FormMetaDTO> formData, Set<ClinicalWorkflow> clinicalTools) {
+    public MetaDTO(List<FormMetaDTO> formData, List<ClinicalWorkflow> clinicalTools) {
         this.formData = formData;
         this.clinicalTools = clinicalTools;
     }

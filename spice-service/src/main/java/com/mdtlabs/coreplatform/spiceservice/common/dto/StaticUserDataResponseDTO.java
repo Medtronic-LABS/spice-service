@@ -31,7 +31,7 @@ public class StaticUserDataResponseDTO {
 
     private Set<ClinicalWorkflow> clinicalWorkflows;
 
-    private Set<String> clinicalNames;
+    private Set<Long> clinicalIds;
 
     private List<HealthFacilityDTO> userHealthFacilities;
 
