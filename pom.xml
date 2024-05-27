@@ -21,6 +21,7 @@
     <modules>
 		<module>admin-service</module>
 		<module>spice-service</module>
+		<module>cql-service</module>
 	</modules>
 
 </project>
