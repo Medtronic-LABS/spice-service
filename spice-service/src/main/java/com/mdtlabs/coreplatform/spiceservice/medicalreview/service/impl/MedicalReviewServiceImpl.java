@@ -246,8 +246,8 @@ public class MedicalReviewServiceImpl implements MedicalReviewService {
      * @param summaryDTO - summary object
      */
     private void closePreviousFollowUps(GeneralMedicalReviewSummaryDTO summaryDTO) {
-        List<CallRegister> callRegisters = callRegisterRepository.findByEncounterTypeAndTypeInAndIsCompletedAndIsDeletedFalse(
-                summaryDTO.getReferralTicketType(), List.of(AppointmentType.REFERRED, AppointmentType.MEDICAL_REVIEW), Boolean.FALSE);
+        List<CallRegister> callRegisters = callRegisterRepository.findByMemberIdAndEncounterTypeAndTypeInAndIsCompletedAndIsDeletedFalse(
+                summaryDTO.getMemberId(), summaryDTO.getReferralTicketType(), List.of(AppointmentType.REFERRED, AppointmentType.MEDICAL_REVIEW), Boolean.FALSE);
         callRegisters.stream()
                 .forEach(callRegister -> {
                     callRegister.setIsCompleted(Boolean.TRUE);
@@ -266,7 +266,7 @@ public class MedicalReviewServiceImpl implements MedicalReviewService {
         followUpDTO.setPatientId(summaryDTO.getPatientId());
         followUpDTO.setEncounterType(summaryDTO.getReferralTicketType());
         followUpDTO.setEncounterName(summaryDTO.getAssessmentName());
-        followUpDTO.setPatientStatus(summaryDTO.getPatientStatus());
+        followUpDTO.setPatientStatus(Constants.ON_TREATMENT);
         followUpDTO.setHouseholdId(summaryDTO.getHouseholdId());
         followUpDTO.setNextVisitDate(summaryDTO.getNextVisitDate());
         followUpDTO.setEncounterDate(summaryDTO.getProvenance().getCreatedAt());

@@ -22,11 +22,17 @@ public class ReferralDetailsDTO {
 
     private String referredReason;
 
+    private String assessmentName;
+
     private String referredSiteId;
 
     private String referredClinicianId;
 
     private String patientReference;
+
+    private String patientId;
+
+    private String householdId;
 
     private String memberId;
 
@@ -39,5 +45,7 @@ public class ReferralDetailsDTO {
     private String patientStatus;
 
     private String currentPatientStatus;
+
+    private String villageId;
 
 }

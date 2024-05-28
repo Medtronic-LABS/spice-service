@@ -13,6 +13,7 @@ import com.mdtlabs.coreplatform.spiceservice.apiinterface.FhirServiceApiInterfac
 import com.mdtlabs.coreplatform.spiceservice.common.Constants;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.DiagnosisDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.DiagnosisDTO.DiseaseDTO;
+import com.mdtlabs.coreplatform.spiceservice.common.dto.FollowUpDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.PatientDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.PatientDetailsDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.PatientRequestDTO;
@@ -20,6 +21,8 @@ import com.mdtlabs.coreplatform.spiceservice.common.dto.PregnancyInfo;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.ReferralDetailsDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.ReferralTicketDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.RequestDTO;
+import com.mdtlabs.coreplatform.spiceservice.common.enumeration.AppointmentType;
+import com.mdtlabs.coreplatform.spiceservice.followup.service.FollowUpService;
 import com.mdtlabs.coreplatform.spiceservice.patient.service.PatientService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
@@ -41,6 +44,9 @@ public class PatientServiceImpl implements PatientService {
 
     @Autowired
     private AdminServiceApiInterface adminServiceApiInterface;
+
+    @Autowired
+    private FollowUpService followUpService;
 
     /**
      * search a patientRequestDTO form FHIR DB.
@@ -114,7 +120,10 @@ public class PatientServiceImpl implements PatientService {
      */
     @Override
     public ReferralDetailsDTO createReferralTicket(ReferralDetailsDTO referralTicketDTO) {
-        return fhirServiceApiInterface.createReferralTicket(CommonUtil.getAuthToken(), CommonUtil.getClient(), referralTicketDTO);
+        ReferralDetailsDTO referralResponse = fhirServiceApiInterface.createReferralTicket(CommonUtil.getAuthToken(),
+                CommonUtil.getClient(), referralTicketDTO);
+        createReferralFollowUp(referralTicketDTO);
+        return referralResponse;
     }
 
     /**
@@ -150,6 +159,50 @@ public class PatientServiceImpl implements PatientService {
             skip += limit;
         } while (!pregnancyInfoResponseList.isEmpty());
         return pregnancyInfoList;
+    }
+
+    /**
+     * Create Referral followup
+     *
+     * @param referralDetailsDTO - Referral details object
+     */
+    private void createReferralFollowUp(ReferralDetailsDTO referralDetailsDTO) {
+        if (referralDetailsDTO.isReferred()) {
+            createFollowUp(referralDetailsDTO);
+        }
+    }
+
+    /**
+     * Create followup
+     *
+     * @param referralDetailsDTO - Referral details object
+     */
+    private void createFollowUp(ReferralDetailsDTO referralDetailsDTO) {
+        FollowUpDTO followUpDTO = constructReferralFollowUpDetails(referralDetailsDTO);
+        followUpService.createFollowUp(followUpDTO);
+    }
+
+    /**
+     * Construct Referral followup details
+     *
+     * @param referralDetailsDTO - Referral details object
+     * @return FollowUpDTO
+     */
+    private FollowUpDTO constructReferralFollowUpDetails(ReferralDetailsDTO referralDetailsDTO) {
+        FollowUpDTO followUpDTO = new FollowUpDTO();
+        followUpDTO.setPatientId(referralDetailsDTO.getPatientId());
+        followUpDTO.setEncounterType(referralDetailsDTO.getCategory());
+        followUpDTO.setReason(referralDetailsDTO.getReferredReason());
+        followUpDTO.setReferredSiteId(referralDetailsDTO.getReferredSiteId());
+        followUpDTO.setEncounterName(referralDetailsDTO.getAssessmentName());
+        followUpDTO.setPatientStatus(Constants.REFERRED);
+        followUpDTO.setHouseholdId(referralDetailsDTO.getHouseholdId());
+        followUpDTO.setEncounterDate(referralDetailsDTO.getProvenance().getCreatedAt());
+        followUpDTO.setMemberId(referralDetailsDTO.getMemberId());
+        followUpDTO.setType(AppointmentType.REFERRED);
+        followUpDTO.setEncounterId(referralDetailsDTO.getEncounterId());
+        followUpDTO.setVillageId(referralDetailsDTO.getVillageId());
+        return followUpDTO;
     }
 
 }

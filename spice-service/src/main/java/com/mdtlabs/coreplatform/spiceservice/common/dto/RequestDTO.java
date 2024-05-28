@@ -44,6 +44,10 @@ public class RequestDTO {
 
     private String ticketType;
 
+    private String category;
+
+    private String reason;
+
     private int skip;
 
     private int limit;

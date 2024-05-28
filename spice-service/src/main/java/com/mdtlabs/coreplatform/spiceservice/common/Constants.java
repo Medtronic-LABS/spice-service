@@ -49,6 +49,7 @@ public class Constants {
     public static final int OFFLINE_RESOURCE_LIST_LIMIT = 30;
     public static final String COMMA = ",";
     public static final String EMPTY_STRING = "";
+    public static final String HYPHEN = "-";
     
     public static final String PRESENTING_COMPLAINTS_ICCM = "presenting_complaints_iccm";
     public static final String PRESENTING_COMPLAINTS = "presenting_complaints";
@@ -97,4 +98,8 @@ public class Constants {
     public static final String PRESCRIPTION_STATUS = "Prescription Created SuccessFully";
     public static final String SIGNATURE_FILE_NAME = "prescsign.jpeg";
     public static final String DOSAGE_FREQUENCY = "dosage_frequency";
+    public static final String MUAC = "MUAC";
+    public static final String MUAC_RED = "Red";
+    public static final String MUAC_YELLOW = "Yellow";
+    public static final String MUAC_GREEN = "Green";
 }

@@ -38,12 +38,13 @@ public interface CallRegisterRepository extends JpaRepository<CallRegister, Long
     /**
      * Find a List of CallRegister by Encounter types
      *
+     * @param memberId      - Member Id
      * @param encounterType - Encounter type
      * @param type          - List of Appointment type
      * @param isCompleted   - Is completed
      * @return List<CallRegister>
      */
-    List<CallRegister> findByEncounterTypeAndTypeInAndIsCompletedAndIsDeletedFalse(String encounterType,
-                                                                                   List<AppointmentType> type, Boolean isCompleted);
+    List<CallRegister> findByMemberIdAndEncounterTypeAndTypeInAndIsCompletedAndIsDeletedFalse(String memberId, String encounterType,
+                                                                                              List<AppointmentType> type, Boolean isCompleted);
 
 }
