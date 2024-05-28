@@ -36,4 +36,11 @@ public class NeonateDTO {
 
     private String patientStatus;
 
+    private List<APGARScoreDTO> apgarScoreOneMinuteDTO;
+
+    private List<APGARScoreDTO> apgarScoreFiveMinuteDTO;
+
+    private List<APGARScoreDTO> apgarScoreTenMinuteDTO;
+
+    private int total;
 }
