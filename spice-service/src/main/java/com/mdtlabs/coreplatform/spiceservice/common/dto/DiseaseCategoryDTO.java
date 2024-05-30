@@ -19,6 +19,8 @@ public class DiseaseCategoryDTO {
     private String name;
     
     private Integer displayOrder;
+
+    private String value;
     
     private List<DiseaseConditionDTO> diseaseCondition = new ArrayList<>();
 

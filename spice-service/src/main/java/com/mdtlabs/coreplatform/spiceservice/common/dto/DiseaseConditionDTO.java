@@ -20,4 +20,6 @@ public class DiseaseConditionDTO {
     
     private Integer displayOrder;
 
+    private String value;
+
 }

@@ -136,10 +136,14 @@ public class HealthFacilityServiceImpl implements HealthFacilityService {
             throw new DataNotFoundException(27007);
         }
         mapper.map(request, healthFacility);
-        List<Village> villages = villageRepository.findByIdInAndIsDeletedAndIsActive(request.getLinkedVillageIds(), false, true);
-        healthFacility.setLinkedVillages(villages);
-        List<ClinicalWorkflow> clinicalWorkflows = clinicalWorkflowService.getWorkflowsByIds(request.getClinicalWorkflowIds());
-        healthFacility.setClinicalWorkflows(clinicalWorkflows);
+        if (Objects.isNull(request.getLinkedVillageIds()) && !request.getLinkedVillageIds().isEmpty()) {
+            List<Village> villages = villageRepository.findByIdInAndIsDeletedAndIsActive(request.getLinkedVillageIds(), false, true);
+            healthFacility.setLinkedVillages(villages);
+        }
+        if (Objects.isNull(request.getClinicalWorkflowIds()) && !request.getClinicalWorkflowIds().isEmpty()) {
+            List<ClinicalWorkflow> clinicalWorkflows = clinicalWorkflowService.getWorkflowsByIds(request.getClinicalWorkflowIds());
+            healthFacility.setClinicalWorkflows(clinicalWorkflows);
+        }
         userServiceApiInterface.udpateHealthFacilityOrganization(CommonUtil.getAuthToken(), CommonUtil.getClient(), request);
         request.setFhirId(healthFacility.getFhirId());
         fhirServiceApiInterface.updateOrganization(CommonUtil.getAuthToken(),
