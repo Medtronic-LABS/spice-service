@@ -30,7 +30,7 @@ public class ReferralTicketDTO {
 
     private Date dateOfOnset;
 
-    private Date referreddate;
+    private Date referredDate;
 
     private List<Map<String, Object>> referredDates;
 

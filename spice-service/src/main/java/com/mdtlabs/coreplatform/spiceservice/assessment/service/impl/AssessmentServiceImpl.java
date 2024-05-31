@@ -53,21 +53,19 @@ public class AssessmentServiceImpl implements AssessmentService {
      */
     private void createAssessmentFollowUp(AssessmentDTO assessmentDTO) {
         boolean isReferred = assessmentDTO.getEncounter().isReferred();
-        boolean hasNextVisitDate =
-                !Objects.isNull(assessmentDTO.getSummary()) &&  Objects.nonNull(assessmentDTO.getSummary().getNextVisitDate());
+        boolean hasNextVisitDate = Objects.nonNull(assessmentDTO.getSummary()) && Objects.nonNull(assessmentDTO.getSummary().getNextVisitDate());
         String assessmentType = assessmentDTO.getAssessmentType();
         if (assessmentType.equals(Constants.ANC) || assessmentType.equals(Constants.PNC)
                 || assessmentType.equals(Constants.CHILDHOOD_VISIT)) {
             createRMNCHFollowUp(assessmentDTO);
         } else {
-            if (assessmentType.equals(Constants.ICCM)) {
-                createMUACFollowUp(assessmentDTO);
-            }
             if (isReferred || hasNextVisitDate) {
                 createFollowUp(assessmentDTO,
                         assessmentDTO.getEncounter().isReferred() ? AppointmentType.REFERRED : AppointmentType.HH_VISIT, null);
             } else {
-                closePreviousFollowUps(assessmentDTO, assessmentDTO.getReferredReasons());
+                closeFollowUps(assessmentDTO, null, assessmentDTO.getReferredReasons());
+                closeReferralTicket(assessmentDTO.getEncounter().getMemberId(), assessmentDTO.getReferralTicketType(),
+                        assessmentDTO.getReferredReasons(), assessmentDTO.getEncounter().getProvenance());
             }
         }
     }
@@ -80,9 +78,9 @@ public class AssessmentServiceImpl implements AssessmentService {
     private void createRMNCHFollowUp(AssessmentDTO assessmentDTO) {
         String assessmentType = assessmentDTO.getAssessmentType();
         boolean isReferred = assessmentDTO.getEncounter().isReferred();
-        boolean hasNextVisitDate =
-                !Objects.isNull(assessmentDTO.getSummary()) && Objects.nonNull(assessmentDTO.getSummary().getNextVisitDate());
-        closePreviousFollowUps(assessmentDTO, null);
+        boolean hasNextVisitDate = Objects.nonNull(assessmentDTO.getSummary()) && Objects.nonNull(assessmentDTO.getSummary().getNextVisitDate());
+        Date assessmentDate = assessmentDTO.getEncounter().getProvenance().getCreatedAt();
+        closeFollowUps(assessmentDTO, assessmentDate, null);
         if (isReferred) {
             createFollowUp(assessmentDTO, AppointmentType.REFERRED, null);
         }
@@ -94,27 +92,13 @@ public class AssessmentServiceImpl implements AssessmentService {
     }
 
     /**
-     * Create MUAC Assessment followup
+     * Close followups
      *
      * @param assessmentDTO - assessment object
-     */
-    private void createMUACFollowUp(AssessmentDTO assessmentDTO) {
-        String muacCode = assessmentDTO.getAssessmentDetails().getIccm().getNutritionalStatusDetails().getMuacCode();
-        if (Constants.MUAC_RED.equals(muacCode) || Constants.MUAC_YELLOW.equals(muacCode)) {
-            createFollowUp(assessmentDTO, AppointmentType.HH_VISIT, Constants.MUAC);
-        } else if (Constants.MUAC_GREEN.equals(muacCode)) {
-            closePreviousFollowUps(assessmentDTO, Constants.MUAC);
-        }
-    }
-
-    /**
-     * Close previous followup that happened before provided assessment date
-     *
-     * @param assessmentDTO - assessment object
+     * @param encounterDate - encounter Date
      * @param reason        - reason
      */
-    private void closePreviousFollowUps(AssessmentDTO assessmentDTO, String reason) {
-        Date assessmentDate = assessmentDTO.getEncounter().getProvenance().getCreatedAt();
+    private void closeFollowUps(AssessmentDTO assessmentDTO, Date encounterDate, String reason) {
         List<CallRegister> callRegisters = callRegisterRepository.findByMemberIdAndEncounterTypeAndTypeInAndIsCompletedAndIsDeletedFalse(
                 assessmentDTO.getEncounter().getMemberId(), assessmentDTO.getReferralTicketType(), List.of(AppointmentType.HH_VISIT), Boolean.FALSE);
         if (Objects.nonNull(reason)) {
@@ -124,10 +108,13 @@ public class AssessmentServiceImpl implements AssessmentService {
                     .filter(callRegister -> reasons.equals(Arrays.stream(callRegister.getReason().split(Constants.COMMA))
                             .map(callRegisterReason -> callRegisterReason.trim()).sorted().toList())).toList();
         }
+        if (Objects.nonNull(encounterDate)) {
+            callRegisters = callRegisters.stream()
+                    .filter(callRegister -> encounterDate.after(callRegister.getEncounterDate()))
+                    .toList();
+        }
         callRegisters.stream()
-                .filter(callRegister -> assessmentDate.after(callRegister.getEncounterDate()))
                 .forEach(callRegister -> {
-                    closeReferralTicket(callRegister.getMemberId(), callRegister.getEncounterType(), reason, assessmentDTO.getEncounter().getProvenance());
                     callRegister.setIsCompleted(Boolean.TRUE);
                     callRegisterRepository.save(callRegister);
                 });
@@ -161,10 +148,11 @@ public class AssessmentServiceImpl implements AssessmentService {
         followUpDTO.setPatientStatus(AppointmentType.REFERRED.equals(appointmentType) ? Constants.REFERRED :
                 Constants.ON_TREATMENT);
         followUpDTO.setHouseholdId(assessmentDTO.getEncounter().getHouseholdId());
-        if (!Objects.isNull(assessmentDTO.getSummary())) {
+        if (Objects.nonNull(assessmentDTO.getSummary())) {
             followUpDTO.setNextVisitDate(assessmentDTO.getSummary().getNextVisitDate());
             followUpDTO.setReferredSiteId(assessmentDTO.getSummary().getReferredSiteId());
         }
+        followUpDTO.setEncounterName(assessmentDTO.getAssessmentType());
         followUpDTO.setEncounterDate(assessmentDTO.getEncounter().getProvenance().getCreatedAt());
         followUpDTO.setMemberId(assessmentDTO.getEncounter().getMemberId());
         followUpDTO.setType(appointmentType);

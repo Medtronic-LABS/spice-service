@@ -18,6 +18,8 @@ public class FollowUpDetailDTO {
 
     private Date callDate;
 
+    private Long calledAt;
+
     private Integer duration;
 
     private CallStatus status;

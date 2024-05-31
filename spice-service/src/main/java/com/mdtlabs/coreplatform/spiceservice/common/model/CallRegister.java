@@ -75,6 +75,9 @@ public class CallRegister extends BaseEntity {
     @Column(name = FieldConstants.VILLAGE_ID)
     private String villageId;
 
+    @Column(name = FieldConstants.CALLED_AT)
+    private Long calledAt;
+
     @OneToMany
     @JoinColumn(name = FieldConstants.CALL_REGISTER_ID)
     private List<CallRegisterDetail> callRegisterDetail;

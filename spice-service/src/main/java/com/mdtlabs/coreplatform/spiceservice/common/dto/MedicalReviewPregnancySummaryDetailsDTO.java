@@ -43,6 +43,8 @@ public class MedicalReviewPregnancySummaryDetailsDTO {
     private Double fetalHeartRate;
 
     private Date dateOfReview;
+
+    private List<PrescriptionDTO> prescriptions;
 }
 
 

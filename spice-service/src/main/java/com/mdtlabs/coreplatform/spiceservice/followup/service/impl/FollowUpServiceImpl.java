@@ -16,6 +16,7 @@ import com.mdtlabs.coreplatform.spiceservice.common.dto.RequestDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.model.CallRegister;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.FollowUpDTO;
 import com.mdtlabs.coreplatform.spiceservice.followup.service.FollowUpService;
+import com.mdtlabs.coreplatform.commonservice.common.util.DateUtil;
 import org.modelmapper.Conditions;
 import org.modelmapper.ModelMapper;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -23,6 +24,8 @@ import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 
 import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.Date;
 import java.util.List;
 import java.util.Objects;
 
@@ -87,6 +90,7 @@ public class FollowUpServiceImpl implements FollowUpService {
         CallRegister callRegister = mapper.map(followUp, CallRegister.class);
         callRegister.setIsCompleted(Boolean.FALSE);
         callRegister.setAttempts(Constants.ZERO);
+        processFollowUpData(followUp, callRegister);
         callRegister = callRegisterRepository.save(callRegister);
         if (Objects.nonNull(followUp.getFollowUpDetails())) {
             CallRegister finalCallRegister = callRegister;
@@ -96,7 +100,6 @@ public class FollowUpServiceImpl implements FollowUpService {
                 callRegisterDetailRepository.save(callRegisterDetail);
             });
         }
-        processFollowUpData(followUp, callRegister);
         return mapper.map(callRegister, FollowUpDTO.class);
     }
 
@@ -114,6 +117,7 @@ public class FollowUpServiceImpl implements FollowUpService {
         ModelMapper mapper = new ModelMapper();
         mapper.getConfiguration().setPropertyCondition(Conditions.isNotNull());
         mapper.map(followUp, callRegister);
+        processFollowUpData(followUp, callRegister);
         callRegister = callRegisterRepository.save(callRegister);
         if (Objects.nonNull(followUp.getFollowUpDetails())) {
             CallRegister finalCallRegister = callRegister;
@@ -123,7 +127,6 @@ public class FollowUpServiceImpl implements FollowUpService {
                 callRegisterDetailRepository.save(callRegisterDetail);
             });
         }
-        processFollowUpData(followUp, callRegister);
         return mapper.map(callRegister, FollowUpDTO.class);
     }
 
@@ -133,8 +136,11 @@ public class FollowUpServiceImpl implements FollowUpService {
     public List<FollowUpDTO> getFollowUpList(RequestDTO request) {
         ModelMapper mapper = new ModelMapper();
         List<FollowUpDTO> followUpList = new ArrayList<>();
-        List<CallRegister> callRegisters = callRegisterRepository.findByVillageIdInAndIsCompletedAndIsDeletedFalse(request.getVillageIds(),
-                Boolean.FALSE);
+        Date householdVisitDate = DateUtil.addDaysToCurrentDate(Constants.SEVEN);
+        Date referralDate = DateUtil.addDaysToCurrentDate(Constants.TWO);
+        Date medicalReviewDate = DateUtil.addDaysToCurrentDate(Constants.TWO);
+        List<CallRegister> callRegisters = callRegisterRepository.findByVillageIds(request.getVillageIds(),
+                householdVisitDate, referralDate, medicalReviewDate, Boolean.FALSE);
         callRegisters.forEach(callRegister -> {
             FollowUpDTO followUp = mapper.map(callRegister, FollowUpDTO.class);
             followUp.setSuccessfulAttempts(callRegister.getCallRegisterDetail().stream()
@@ -178,9 +184,12 @@ public class FollowUpServiceImpl implements FollowUpService {
      */
     private void processHouseholdVisitFollowUpData(FollowUpDTO followUp, CallRegister callRegister) {
         if (Constants.RECOVERED.equals(followUp.getCurrentPatientStatus())) {
-            closeReferralTicket(followUp, callRegister, callRegister.getReason());
+            closeFollowUps(callRegister, List.of(AppointmentType.HH_VISIT), callRegister.getReason());
+            closeReferralTicket(followUp, callRegister, Constants.RECOVERED, callRegister.getReason());
         } else if (Constants.REFERRED.equals(followUp.getCurrentPatientStatus())) {
-            createReferralTicket(followUp, callRegister, Constants.REFERRED, callRegister.getReason());
+            closeFollowUps(callRegister, List.of(AppointmentType.HH_VISIT), callRegister.getReason());
+            closeReferralTicket(followUp, callRegister, Constants.REFERRED, callRegister.getReason());
+            createReferralTicket(followUp, callRegister, Constants.REFERRED);
         }
     }
 
@@ -192,9 +201,8 @@ public class FollowUpServiceImpl implements FollowUpService {
      */
     private void processReferralFollowUpData(FollowUpDTO followUp, CallRegister callRegister) {
         if (Constants.RECOVERED.equals(followUp.getCurrentPatientStatus())) {
-            closeReferralTicket(followUp, callRegister, null);
-        } else if (Constants.ON_TREATMENT.equals(followUp.getCurrentPatientStatus())) {
-            createReferralTicket(followUp, callRegister, Constants.ON_TREATMENT, null);
+            closeFollowUps(callRegister, List.of(AppointmentType.REFERRED, AppointmentType.MEDICAL_REVIEW), null);
+            closeReferralTicket(followUp, callRegister, Constants.RECOVERED, null);
         }
     }
 
@@ -206,20 +214,25 @@ public class FollowUpServiceImpl implements FollowUpService {
      */
     private void processMedicalReviewFollowUpData(FollowUpDTO followUp, CallRegister callRegister) {
         if (Constants.RECOVERED.equals(followUp.getCurrentPatientStatus())) {
-            closeReferralTicket(followUp, callRegister, null);
+            closeFollowUps(callRegister, List.of(AppointmentType.REFERRED, AppointmentType.MEDICAL_REVIEW), null);
+            closeReferralTicket(followUp, callRegister, Constants.RECOVERED, null);
         } else if (Constants.REFERRED.equals(followUp.getCurrentPatientStatus())) {
-            createReferralTicket(followUp, callRegister, Constants.REFERRED, null);
+            closeFollowUps(callRegister, List.of(AppointmentType.REFERRED, AppointmentType.MEDICAL_REVIEW), null);
+            closeReferralTicket(followUp, callRegister, Constants.REFERRED, null);
+            createReferralTicket(followUp, callRegister, Constants.REFERRED);
         }
     }
 
     /**
      * This method is used to close referral ticket
      *
-     * @param followUp     followup Details
-     * @param callRegister callRegister Details
+     * @param followUp      followup Details
+     * @param callRegister  callRegister Details
+     * @param patientStatus patient status
+     * @param reason        reason
      */
-    private void closeReferralTicket(FollowUpDTO followUp, CallRegister callRegister, String reason) {
-        RequestDTO requestDTO = getReferralRequestDTO(followUp, callRegister, Constants.RECOVERED, reason);
+    private void closeReferralTicket(FollowUpDTO followUp, CallRegister callRegister, String patientStatus, String reason) {
+        RequestDTO requestDTO = getReferralRequestDTO(followUp, callRegister, patientStatus, reason);
         fhirServiceApiInterface.updateReferralTicketByMemberId(CommonUtil.getAuthToken(),
                 CommonUtil.getClient(), requestDTO);
     }
@@ -227,13 +240,11 @@ public class FollowUpServiceImpl implements FollowUpService {
     /**
      * This method is used to create referral ticket
      *
-     * @param followUp     followup Details
-     * @param callRegister callRegister Details
+     * @param followUp             followup Details
+     * @param callRegister         callRegister Details
+     * @param currentPatientStatus current patient status
      */
-    private void createReferralTicket(FollowUpDTO followUp, CallRegister callRegister, String currentPatientStatus, String reason) {
-        RequestDTO requestDTO = getReferralRequestDTO(followUp, callRegister, currentPatientStatus, reason);
-        fhirServiceApiInterface.updateReferralTicketByMemberId(CommonUtil.getAuthToken(),
-                CommonUtil.getClient(), requestDTO);
+    private void createReferralTicket(FollowUpDTO followUp, CallRegister callRegister, String currentPatientStatus) {
         ReferralDetailsDTO referralDetailsDTO = getReferralDetailsDTO(followUp, callRegister, currentPatientStatus);
         fhirServiceApiInterface.createReferralTicket(CommonUtil.getAuthToken(),
                 CommonUtil.getClient(), referralDetailsDTO);
@@ -302,6 +313,30 @@ public class FollowUpServiceImpl implements FollowUpService {
         followUpCriteria.setSuccessfulAttempts(successfulCallAttempts);
         followUpCriteria.setUnsuccessfulAttempts(unsuccessfulCallAttempts);
         return followUpCriteria;
+    }
+
+    /**
+     * Close followups
+     *
+     * @param callRegisterEntity callRegister Details
+     * @param appointmentTypes   - list of appointment types
+     * @param reason             - reason
+     */
+    private void closeFollowUps(CallRegister callRegisterEntity, List<AppointmentType> appointmentTypes, String reason) {
+        List<CallRegister> callRegisters = callRegisterRepository.findByMemberIdAndEncounterTypeAndTypeInAndIsCompletedAndIsDeletedFalse(
+                callRegisterEntity.getMemberId(), callRegisterEntity.getEncounterType(), appointmentTypes, Boolean.FALSE);
+        if (Objects.nonNull(reason)) {
+            List<String> reasons = Arrays.stream(reason.split(Constants.COMMA))
+                    .map(referredReason -> referredReason.trim()).sorted().toList();
+            callRegisters = callRegisters.stream().filter(callRegister -> Objects.nonNull(callRegister.getReason()))
+                    .filter(callRegister -> reasons.equals(Arrays.stream(callRegister.getReason().split(Constants.COMMA))
+                            .map(callRegisterReason -> callRegisterReason.trim()).sorted().toList())).toList();
+        }
+        callRegisters.stream()
+                .forEach(callRegister -> {
+                    callRegister.setIsCompleted(Boolean.TRUE);
+                    callRegisterRepository.save(callRegister);
+                });
     }
 
 }

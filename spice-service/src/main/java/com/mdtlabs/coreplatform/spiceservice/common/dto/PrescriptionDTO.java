@@ -28,6 +28,8 @@ public class PrescriptionDTO {
 
     private String prescriptionId;
 
+    private String encounterId;
+
     private Boolean isActive;
 
 }

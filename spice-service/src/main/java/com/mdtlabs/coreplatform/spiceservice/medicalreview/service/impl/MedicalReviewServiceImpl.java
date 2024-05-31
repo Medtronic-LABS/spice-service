@@ -218,13 +218,11 @@ public class MedicalReviewServiceImpl implements MedicalReviewService {
      * @param summaryDTO - summary object
      */
     private void createMedicalReviewFollowUp(GeneralMedicalReviewSummaryDTO summaryDTO) {
-        boolean isRecovered = Constants.RECOVERED.equals(summaryDTO.getPatientStatus());
         boolean hasNextVisitDate = Objects.nonNull(summaryDTO.getNextVisitDate());
         if (hasNextVisitDate) {
             createFollowUp(summaryDTO);
-        }
-        if (isRecovered) {
-            closePreviousFollowUps(summaryDTO);
+        } else {
+            closeFollowUps(summaryDTO);
         }
     }
 
@@ -239,11 +237,11 @@ public class MedicalReviewServiceImpl implements MedicalReviewService {
     }
 
     /**
-     * Close previous followup that happened before provided encounter date
+     * Close followups
      *
      * @param summaryDTO - summary object
      */
-    private void closePreviousFollowUps(GeneralMedicalReviewSummaryDTO summaryDTO) {
+    private void closeFollowUps(GeneralMedicalReviewSummaryDTO summaryDTO) {
         List<CallRegister> callRegisters = callRegisterRepository.findByMemberIdAndEncounterTypeAndTypeInAndIsCompletedAndIsDeletedFalse(
                 summaryDTO.getMemberId(), summaryDTO.getReferralTicketType(), List.of(AppointmentType.REFERRED, AppointmentType.MEDICAL_REVIEW), Boolean.FALSE);
         callRegisters.stream()

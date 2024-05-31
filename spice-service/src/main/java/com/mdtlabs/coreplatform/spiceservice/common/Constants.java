@@ -45,6 +45,8 @@ public class Constants {
     
     public static final int ZERO = 0;
     public static final int ONE = 1;
+    public static final int TWO = 2;
+    public static final int SEVEN = 7;
     public static final int OFFLINE_RESOURCE_LIST_SKIP = 0;
     public static final int OFFLINE_RESOURCE_LIST_LIMIT = 30;
     public static final String COMMA = ",";
@@ -104,4 +106,9 @@ public class Constants {
     public static final String MUAC_GREEN = "Green";
     public static final String SIGNATURE = "signature";
     public static final String PRESCRIPTION_REQUEST = "prescriptionRequest";
+    public static final String VILLAGE_IDS = "villageIds";
+    public static final String IS_COMPLETED = "isCompleted";
+    public static final String HOUSEHOLD_VISIT_DATE = "householdVisitDate";
+    public static final String REFERRAL_DATE = "referralDate";
+    public static final String MEDICAL_REVIEW_DATE = "medicalReviewDate";
 }

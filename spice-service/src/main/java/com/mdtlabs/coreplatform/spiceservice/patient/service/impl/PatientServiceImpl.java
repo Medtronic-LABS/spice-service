@@ -22,6 +22,8 @@ import com.mdtlabs.coreplatform.spiceservice.common.dto.ReferralDetailsDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.ReferralTicketDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.RequestDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.enumeration.AppointmentType;
+import com.mdtlabs.coreplatform.spiceservice.common.model.CallRegister;
+import com.mdtlabs.coreplatform.spiceservice.followup.repository.CallRegisterRepository;
 import com.mdtlabs.coreplatform.spiceservice.followup.service.FollowUpService;
 import com.mdtlabs.coreplatform.spiceservice.patient.service.PatientService;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -47,6 +49,9 @@ public class PatientServiceImpl implements PatientService {
 
     @Autowired
     private FollowUpService followUpService;
+
+    @Autowired
+    private CallRegisterRepository callRegisterRepository;
 
     /**
      * search a patientRequestDTO form FHIR DB.
@@ -168,8 +173,24 @@ public class PatientServiceImpl implements PatientService {
      */
     private void createReferralFollowUp(ReferralDetailsDTO referralDetailsDTO) {
         if (referralDetailsDTO.isReferred()) {
+            closeFollowUps(referralDetailsDTO);
             createFollowUp(referralDetailsDTO);
         }
+    }
+
+    /**
+     * Close followups
+     *
+     * @param referralDetailsDTO - referralDetailsDTO object
+     */
+    private void closeFollowUps(ReferralDetailsDTO referralDetailsDTO) {
+        List<CallRegister> callRegisters = callRegisterRepository.findByMemberIdAndEncounterTypeAndTypeInAndIsCompletedAndIsDeletedFalse(
+                referralDetailsDTO.getMemberId(), referralDetailsDTO.getCategory(), List.of(AppointmentType.REFERRED, AppointmentType.MEDICAL_REVIEW), Boolean.FALSE);
+        callRegisters.stream()
+                .forEach(callRegister -> {
+                    callRegister.setIsCompleted(Boolean.TRUE);
+                    callRegisterRepository.save(callRegister);
+                });
     }
 
     /**
