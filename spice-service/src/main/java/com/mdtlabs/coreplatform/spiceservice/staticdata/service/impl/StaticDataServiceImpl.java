@@ -12,6 +12,7 @@ import java.util.stream.Collectors;
 import org.modelmapper.ModelMapper;
 import org.modelmapper.TypeToken;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.data.redis.core.RedisTemplate;
 import org.springframework.stereotype.Service;
 
@@ -111,6 +112,9 @@ public class StaticDataServiceImpl implements StaticDataService {
     @Autowired
     private DosageFrequencyRepository dosageFrequencyRepository;
 
+    @Value("${app.smart-anc}")
+    private Boolean isSmartAnc;
+
     /**
      * {@inheritDoc}
      */
@@ -147,6 +151,7 @@ public class StaticDataServiceImpl implements StaticDataService {
         Menu menu = menuRepository.findByRoleName(userDTO.getRoles().get(0).getName());
         response.setMenu(menu);
         response.setUserProfile(userResponse);
+        response.setSmartAncEnabled(isSmartAnc);
         return response;
     }
 

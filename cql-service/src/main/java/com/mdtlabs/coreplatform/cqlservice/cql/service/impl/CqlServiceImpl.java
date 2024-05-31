@@ -13,6 +13,7 @@ import ca.uhn.fhir.context.FhirContext;
 import ca.uhn.fhir.parser.IParser;
 import ca.uhn.fhir.rest.client.api.IGenericClient;
 import ca.uhn.fhir.util.BundleUtil;
+import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import org.cqframework.cql.elm.execution.VersionedIdentifier;
 import org.hl7.fhir.r4.model.Bundle;
@@ -43,11 +44,13 @@ import com.mdtlabs.coreplatform.commonservice.common.CommonUtil;
 import com.mdtlabs.coreplatform.commonservice.common.Constants;
 import com.mdtlabs.coreplatform.commonservice.common.exception.BadRequestException;
 import com.mdtlabs.coreplatform.commonservice.common.exception.DataNotFoundException;
+import com.mdtlabs.coreplatform.commonservice.common.exception.ServicesException;
 import com.mdtlabs.coreplatform.commonservice.common.logger.Logger;
 import com.mdtlabs.coreplatform.commonservice.common.util.StringUtil;
 import com.mdtlabs.coreplatform.cqlservice.constants.CqlConstants;
 import com.mdtlabs.coreplatform.cqlservice.cql.repository.CqlResultRepository;
 import com.mdtlabs.coreplatform.cqlservice.cql.service.CqlService;
+import com.mdtlabs.coreplatform.cqlservice.model.dto.AncResultDTO;
 import com.mdtlabs.coreplatform.cqlservice.model.dto.CqlRequestDTO;
 import com.mdtlabs.coreplatform.cqlservice.model.entity.CqlResult;
 import com.mdtlabs.coreplatform.cqlservice.util.CqlUtils;
@@ -137,6 +140,19 @@ public class CqlServiceImpl implements CqlService {
             return Collections.emptyMap();
         }
         return mapAncContactResults(cqlResult.getResults());
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    @Override
+    public List<AncResultDTO> getAncResultByVillageIdsAndCreatedAtDate(CqlRequestDTO cqlRequestDTO) {
+        Logger.logInfo("Retrieving anc result for the Villages");
+        List<CqlResult> cqlResults = Objects.isNull(cqlRequestDTO.getLastSyncedTime())
+                ? cqlResultRepository.findByVillageIdInAndIsLatestTrue(cqlRequestDTO.getVillageIds())
+                : cqlResultRepository.findByVillageIdInAndCreatedAtGreaterThanAndIsLatestTrue(
+                        cqlRequestDTO.getVillageIds(), cqlRequestDTO.getLastSyncedTime());
+        return mapListAncContactResults(cqlResults);
     }
 
     /**
@@ -466,4 +482,33 @@ public class CqlServiceImpl implements CqlService {
         return smartAncContactDetails;
     }
 
+    /**
+     * <p>
+     * This method maps the results of CQL evaluation to a list of AncResultDTO objects,
+     * each containing the patient ID, member ID, and the ANC contact details in JSON format.
+     * </p>
+     *
+     * @param cqlResults The list of CqlResult objects containing the evaluation results.
+     * @return A list of AncResultDTO objects.
+     * @throws ServicesException If there is an error while converting the ANC contact details to JSON.
+     */
+    private List<AncResultDTO> mapListAncContactResults(List<CqlResult> cqlResults) {
+        List<AncResultDTO> ancResultDTOS = new ArrayList<>();
+        if (Objects.nonNull(cqlResults)) {
+            for (CqlResult result : cqlResults) {
+                AncResultDTO ancResultDTO = new AncResultDTO();
+                try {
+                    ancResultDTO.setSmartAncContactDetails(
+                            Objects.nonNull(result.getResults()) ? new ObjectMapper().writeValueAsString(
+                                    mapAncContactResults(result.getResults())) : null);
+                } catch (JsonProcessingException exception) {
+                    throw new ServicesException(1005);
+                }
+                ancResultDTO.setPatientId(result.getPatientId());
+                ancResultDTO.setMemberId(result.getMemberId());
+                ancResultDTOS.add(ancResultDTO);
+            }
+        }
+        return ancResultDTOS;
+    }
 }

@@ -1,7 +1,6 @@
 package com.mdtlabs.coreplatform.spiceservice.common.dto;
 
 import java.util.List;
-import java.util.Objects;
 import java.util.Set;
 
 import com.mdtlabs.coreplatform.commonservice.common.model.dto.UserResponseDTO;
@@ -39,4 +38,5 @@ public class StaticUserDataResponseDTO {
 
     private List<HealthFacilityDTO> healthFacilities;
 
+    private Boolean smartAncEnabled;
 }

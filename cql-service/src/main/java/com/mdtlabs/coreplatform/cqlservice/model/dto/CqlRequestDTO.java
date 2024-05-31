@@ -1,5 +1,7 @@
 package com.mdtlabs.coreplatform.cqlservice.model.dto;
 
+import java.util.Date;
+import java.util.List;
 import java.util.Set;
 
 import lombok.Data;
@@ -19,4 +21,8 @@ public class CqlRequestDTO {
     private Set<String> libraries;
 
     private Set<String> expressions;
+
+    private List<String> villageIds;
+
+    private Date lastSyncedTime;
 }

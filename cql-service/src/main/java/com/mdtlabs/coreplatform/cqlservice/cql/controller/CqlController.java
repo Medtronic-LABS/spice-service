@@ -1,5 +1,6 @@
 package com.mdtlabs.coreplatform.cqlservice.cql.controller;
 
+import java.util.List;
 import java.util.Map;
 
 import org.springframework.http.HttpStatus;
@@ -12,8 +13,9 @@ import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
 import com.mdtlabs.coreplatform.commonservice.common.Constants;
-import com.mdtlabs.coreplatform.cqlservice.model.dto.CqlRequestDTO;
 import com.mdtlabs.coreplatform.cqlservice.cql.service.CqlService;
+import com.mdtlabs.coreplatform.cqlservice.model.dto.AncResultDTO;
+import com.mdtlabs.coreplatform.cqlservice.model.dto.CqlRequestDTO;
 
 /**
  * <p>
@@ -113,6 +115,19 @@ public class CqlController {
     public ResponseEntity<Map<String, Object>> getAncResultByPatientId(
             @RequestParam(name = Constants.ID) String patientId) {
         return new ResponseEntity<>(cqlService.getAncResultByPatientId(patientId), HttpStatus.OK);
+    }
+
+    /**
+     * <p>
+     * This endpoint is used to retrieve the ANC results for patients based on given village IDs and a creation date.
+     * </p>
+     *
+     * @param requestDTO The request body containing the village IDs and the creation date.
+     * @return A ResponseEntity containing a list of ANC results for the specified conditions.
+     */
+    @PostMapping("/anc-result/list")
+    public ResponseEntity<List<AncResultDTO>> getAncResultByVillages(@RequestBody CqlRequestDTO requestDTO) {
+        return new ResponseEntity<>(cqlService.getAncResultByVillageIdsAndCreatedAtDate(requestDTO), HttpStatus.OK);
     }
 
     /**
