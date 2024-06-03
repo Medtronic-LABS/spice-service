@@ -1,6 +1,7 @@
 package com.mdtlabs.coreplatform.cqlservice.cql.service.impl;
 
 import java.util.ArrayList;
+import java.util.Collections;
 import java.util.HashMap;
 import java.util.LinkedHashMap;
 import java.util.List;
@@ -121,7 +122,7 @@ public class CqlServiceImpl implements CqlService {
     @Override
     public Map<String, Object> getResultByPatientId(String patientId) {
         Logger.logInfo(StringUtil.concatString("Retrieving result for the Patient id: ", patientId));
-        CqlResult cqlResult = cqlResultRepository.findByResourceIdAndIsLatestTrue(patientId);
+        CqlResult cqlResult = cqlResultRepository.findByPatientIdAndIsLatestTrue(patientId);
         if (Objects.isNull(cqlResult)) {
             throw new DataNotFoundException(1011);
         }
@@ -131,9 +132,9 @@ public class CqlServiceImpl implements CqlService {
     @Override
     public Map<String, Object> getAncResultByPatientId(String patientId) {
         Logger.logInfo(StringUtil.concatString("Retrieving anc result for the Patient id: ", patientId));
-        CqlResult cqlResult = cqlResultRepository.findByResourceIdAndIsLatestTrue(patientId);
+        CqlResult cqlResult = cqlResultRepository.findByPatientIdAndIsLatestTrue(patientId);
         if (Objects.isNull(cqlResult)) {
-            throw new DataNotFoundException(1011);
+            return Collections.emptyMap();
         }
         return mapAncContactResults(cqlResult.getResults());
     }
@@ -391,9 +392,6 @@ public class CqlServiceImpl implements CqlService {
      * @param resourceBundle the resource bundle to validate.
      */
     private void validateBundle(Bundle resourceBundle) {
-        if (Objects.isNull(resourceBundle)) {
-            throw new BadRequestException(1001);
-        }
         if (resourceBundle.getEntry().isEmpty()) {
             throw new BadRequestException(1002);
         }
@@ -446,6 +444,8 @@ public class CqlServiceImpl implements CqlService {
                     results.get(CqlConstants.ESTIMATED_DATE_OF_CONCEPTION));
             smartAncContactDetails.put(CqlConstants.ANC_GESTATIONAL_AGE_GA,
                     results.get(CqlConstants.GESTATIONAL_AGE));
+            smartAncContactDetails.put(CqlConstants.ANC_ESTIMATED_DELIVERY_DATE,
+                    results.get(CqlConstants.ESTIMATED_DUE_DATE));
             smartAncContactDetails.put(CqlConstants.ANC_FIRST_VISIT_DATE,
                     results.get(CqlConstants.ANC_FIRST_CONTACT_DATE));
             smartAncContactDetails.put(CqlConstants.ANC_SECOND_VISIT_DATE,
@@ -462,8 +462,6 @@ public class CqlServiceImpl implements CqlService {
                     results.get(CqlConstants.ANC_SEVENTH_CONTACT_DATE));
             smartAncContactDetails.put(CqlConstants.ANC_EIGHTH_VISIT_DATE,
                     results.get(CqlConstants.ANC_EIGHTH_CONTACT_DATE));
-            smartAncContactDetails.put(CqlConstants.ANC_ESTIMATED_DELIVERY_DATE,
-                    results.get(CqlConstants.ESTIMATED_DUE_DATE));
         }
         return smartAncContactDetails;
     }

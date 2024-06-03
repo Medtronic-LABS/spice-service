@@ -20,11 +20,21 @@ public interface CqlResultRepository extends JpaRepository<CqlResult, Long> {
 
     /**
      * <p>
+     * This method retrieves the CqlResult for the specified patient's resource id.
+     * </p>
+     *
+     * @param patientId the resource id of the patient.
+     * @return the CqlResult for the specified patient.
+     */
+    CqlResult findByResourceIdAndIsLatestTrue(String patientId);
+
+    /**
+     * <p>
      * This method retrieves the CqlResult for the specified patient id.
      * </p>
      *
      * @param patientId the id of the patient.
      * @return the CqlResult for the specified patient.
      */
-    CqlResult findByResourceIdAndIsLatestTrue(String patientId);
+    CqlResult findByPatientIdAndIsLatestTrue(String patientId);
 }
