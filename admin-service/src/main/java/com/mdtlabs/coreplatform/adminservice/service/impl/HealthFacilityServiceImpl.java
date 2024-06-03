@@ -136,11 +136,11 @@ public class HealthFacilityServiceImpl implements HealthFacilityService {
             throw new DataNotFoundException(27007);
         }
         mapper.map(request, healthFacility);
-        if (Objects.isNull(request.getLinkedVillageIds()) && !request.getLinkedVillageIds().isEmpty()) {
+        if (!Objects.isNull(request.getLinkedVillageIds()) && !request.getLinkedVillageIds().isEmpty()) {
             List<Village> villages = villageRepository.findByIdInAndIsDeletedAndIsActive(request.getLinkedVillageIds(), false, true);
             healthFacility.setLinkedVillages(villages);
         }
-        if (Objects.isNull(request.getClinicalWorkflowIds()) && !request.getClinicalWorkflowIds().isEmpty()) {
+        if (!Objects.isNull(request.getClinicalWorkflowIds()) && !request.getClinicalWorkflowIds().isEmpty()) {
             List<ClinicalWorkflow> clinicalWorkflows = clinicalWorkflowService.getWorkflowsByIds(request.getClinicalWorkflowIds());
             healthFacility.setClinicalWorkflows(clinicalWorkflows);
         }

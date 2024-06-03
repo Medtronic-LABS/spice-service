@@ -182,6 +182,7 @@ public class MedicationServiceImpl implements MedicationService {
     public Boolean deleteMedicationById(SearchRequestDTO requestDto) {
         Medication medication = getMedicationById(requestDto);
         medication.setDeleted(Constants.BOOLEAN_TRUE);
+        medication.setActive(Constants.BOOLEAN_FALSE);
         return (null != medicationRepository.save(medication));
     }
 
