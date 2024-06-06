@@ -53,7 +53,8 @@ public class AssessmentServiceImpl implements AssessmentService {
      */
     private void createAssessmentFollowUp(AssessmentDTO assessmentDTO) {
         boolean isReferred = assessmentDTO.getEncounter().isReferred();
-        boolean hasNextVisitDate = Objects.nonNull(assessmentDTO.getSummary().getNextVisitDate());
+        boolean hasNextVisitDate =
+                !Objects.isNull(assessmentDTO.getSummary()) &&  Objects.nonNull(assessmentDTO.getSummary().getNextVisitDate());
         String assessmentType = assessmentDTO.getAssessmentType();
         if (assessmentType.equals(Constants.ANC) || assessmentType.equals(Constants.PNC)
                 || assessmentType.equals(Constants.CHILDHOOD_VISIT)) {
@@ -79,7 +80,8 @@ public class AssessmentServiceImpl implements AssessmentService {
     private void createRMNCHFollowUp(AssessmentDTO assessmentDTO) {
         String assessmentType = assessmentDTO.getAssessmentType();
         boolean isReferred = assessmentDTO.getEncounter().isReferred();
-        boolean hasNextVisitDate = Objects.nonNull(assessmentDTO.getSummary().getNextVisitDate());
+        boolean hasNextVisitDate =
+                !Objects.isNull(assessmentDTO.getSummary()) && Objects.nonNull(assessmentDTO.getSummary().getNextVisitDate());
         closePreviousFollowUps(assessmentDTO, null);
         if (isReferred) {
             createFollowUp(assessmentDTO, AppointmentType.REFERRED, null);
@@ -159,8 +161,10 @@ public class AssessmentServiceImpl implements AssessmentService {
         followUpDTO.setPatientStatus(AppointmentType.REFERRED.equals(appointmentType) ? Constants.REFERRED :
                 Constants.ON_TREATMENT);
         followUpDTO.setHouseholdId(assessmentDTO.getEncounter().getHouseholdId());
-        followUpDTO.setNextVisitDate(assessmentDTO.getSummary().getNextVisitDate());
-        followUpDTO.setReferredSiteId(assessmentDTO.getSummary().getReferredSiteId());
+        if (!Objects.isNull(assessmentDTO.getSummary())) {
+            followUpDTO.setNextVisitDate(assessmentDTO.getSummary().getNextVisitDate());
+            followUpDTO.setReferredSiteId(assessmentDTO.getSummary().getReferredSiteId());
+        }
         followUpDTO.setEncounterDate(assessmentDTO.getEncounter().getProvenance().getCreatedAt());
         followUpDTO.setMemberId(assessmentDTO.getEncounter().getMemberId());
         followUpDTO.setType(appointmentType);
