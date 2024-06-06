@@ -64,7 +64,7 @@ public enum SuccessCode {
     GET_CULTURES(19006),
     GET_VILLAGE_LIST(1300),
     GET_CHIEFDOM_LIST(1301),
-    GET_DISTRICT_LIST(1302);
+    GET_DISTRICT_LIST(1302), SUPER_ADMIN_SAVE(27011);
 
 	private int key;
 

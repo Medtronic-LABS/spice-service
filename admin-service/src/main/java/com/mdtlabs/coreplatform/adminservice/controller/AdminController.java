@@ -1,6 +1,7 @@
 package com.mdtlabs.coreplatform.adminservice.controller;
 
 import java.util.List;
+import java.util.Objects;
 
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
@@ -216,7 +217,8 @@ public class AdminController {
     @PostMapping("/healthfacility/user-add")
     public SuccessResponse<UserResponseDTO> addHealthFacilityUser(@RequestBody UserRequestDTO user) {
         healthFacilityService.addHealthFacilityUser(user);
-        return new SuccessResponse<>(SuccessCode.HEALTH_FACILITY_ADMIN_SAVE, HttpStatus.CREATED);
+        return new SuccessResponse<>(Objects.isNull(user.getTenantId()) ? SuccessCode.SUPER_ADMIN_SAVE : SuccessCode.HEALTH_FACILITY_ADMIN_SAVE,
+                HttpStatus.CREATED);
     }
 
     /**
