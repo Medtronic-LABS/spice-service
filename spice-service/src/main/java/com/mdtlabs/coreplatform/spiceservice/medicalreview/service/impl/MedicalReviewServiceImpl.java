@@ -82,7 +82,6 @@ public class MedicalReviewServiceImpl implements MedicalReviewService {
         return medicalReviewSummary;
     }
 
-
     /**
      * {@inheritDoc}
      */
@@ -94,11 +93,10 @@ public class MedicalReviewServiceImpl implements MedicalReviewService {
     /**
      * {@inheritDoc}
      */
-    public MotherNeonateDTO createLabourMotherAndNeonate(MotherNeonateDTO requestDTO) {
+    public Map<String, String> createLabourMotherAndNeonate(MotherNeonateDTO requestDTO) {
         return fhirServiceApiInterface.createLabourMotherAndNeonateMedicalReview(CommonUtil.getAuthToken(), CommonUtil.getClient(),
                 requestDTO);
     }
-
 
     /**
      * {@inheritDoc}

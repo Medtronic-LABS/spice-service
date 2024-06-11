@@ -14,7 +14,7 @@ public class MotherNeonateDTO {
 
     private MotherDTO motherDTO;
 
-    private LabourDTO labourDTO;
+    private HouseholdMemberDTO child;
 
     private NeonateDTO neonateDTO;
 

@@ -2,15 +2,9 @@ package com.mdtlabs.coreplatform.spiceservice.common.dto;
 
 import lombok.Data;
 
+import java.util.Date;
 import java.util.List;
 
-/**
- * <p>
- * This is a DTO class for MedicalReviewPregnancySummary Details.
- * </p>
- *
- * @author Nanthinee sugumar Created on Mar 27, 2024.
- */
 @Data
 public class MedicalReviewPregnancySummaryDetailsDTO {
 
@@ -23,14 +17,30 @@ public class MedicalReviewPregnancySummaryDetailsDTO {
     private List<String> obstetricExaminations;
 
     private String obstetricExaminationNotes;
+    
+    private int visitNumber;
+
+    private String patientStatus;
+
+    private String memberId;
 
     private String clinicalNotes;
+
+    private Double weight;
+
+    private Double pulse;
+
+    private Double diastolic;
+
+    private Double systolic;
 
     private Double bmi;
 
     private Double fundalHeight;
 
     private Double fetalHeartRate;
+
+    private Date dateOfReview;
 }
 
 

@@ -20,7 +20,7 @@ public class NeonateDTO {
 
     private String gender;
 
-    private String birthWeight;
+    private Double birthWeight;
 
     private String stateOfBaby;
 
@@ -36,11 +36,11 @@ public class NeonateDTO {
 
     private String patientStatus;
 
-    private List<APGARScoreDTO> apgarScoreOneMinuteDTO;
+    private APGARScoreDTO apgarScoreOneMinuteDTO;
 
-    private List<APGARScoreDTO> apgarScoreFiveMinuteDTO;
+    private APGARScoreDTO apgarScoreFiveMinuteDTO;
 
-    private List<APGARScoreDTO> apgarScoreTenMinuteDTO;
+    private APGARScoreDTO apgarScoreTenMinuteDTO;
 
     private int total;
 }

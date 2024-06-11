@@ -366,7 +366,7 @@ public interface FhirServiceApiInterface {
      * @throws FeignException if an error occurs during communication with the service.
      */
     @PostMapping("/medical-review/labour-mother-neonate/create")
-    public MotherNeonateDTO createLabourMotherAndNeonateMedicalReview(@RequestHeader("Authorization") String token, @RequestHeader("client") String client, @RequestBody MotherNeonateDTO requestDTO) throws FeignException;
+    public Map<String, String> createLabourMotherAndNeonateMedicalReview(@RequestHeader("Authorization") String token, @RequestHeader("client") String client, @RequestBody MotherNeonateDTO requestDTO) throws FeignException;
 
     /**
      * Endpoint for retrieving details of a medical review related to ANC pregnancy.

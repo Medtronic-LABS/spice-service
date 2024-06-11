@@ -42,6 +42,8 @@ public class PatientDetailsDTO {
 
     private String houseHoldId;
 
+    private String relationship;
+
     private Long houseHoldNumber;
 
     private PregnancyDetailsDTO pregnancyDetails;

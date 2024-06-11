@@ -14,8 +14,6 @@ import java.util.Date;
 @Data
 public class LabourDTO {
 
-    private String id;
-
     private Date dateAndTimeOfDelivery;
 
     private Date dateAndTimeOfLabourOnset;
@@ -29,13 +27,5 @@ public class LabourDTO {
     private String deliveryStatus;
 
     private Integer noOfNeoNates;
-
-    private EncounterDetailsDTO encounter;
-
-    private int visitNumber;
-
-    private String patientReference;
-
-    private String patientStatus;
 
 }

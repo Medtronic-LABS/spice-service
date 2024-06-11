@@ -186,7 +186,7 @@ public class MedicalReviewController {
      * @return A SuccessResponse containing the created medical review for labor, mother, and neonate.
      */
     @PostMapping("/labour-mother-neonate/create")
-    public SuccessResponse<MotherNeonateDTO> createLabourMotherAndNeonateMedicalReview(@RequestBody MotherNeonateDTO requestDTO) {
+    public SuccessResponse<Map<String, String>> createLabourMotherAndNeonateMedicalReview(@RequestBody MotherNeonateDTO requestDTO) {
         return new SuccessResponse<>(SuccessCode.MEDICAL_REVIEW_CREATED,
                 medicalReviewService.createLabourMotherAndNeonate(requestDTO), HttpStatus.OK);
     }

@@ -179,7 +179,7 @@ public interface MedicalReviewService {
      * @param requestDTO The data containing information about labor, mother, and neonate.
      * @return A MotherNeonateDTO representing the created record.
      */
-    MotherNeonateDTO createLabourMotherAndNeonate(@RequestBody MotherNeonateDTO requestDTO);
+    Map<String, String> createLabourMotherAndNeonate(@RequestBody MotherNeonateDTO requestDTO);
 
     /**
      * Retrieves details of labor, mother, and neonate based on the provided request data.
