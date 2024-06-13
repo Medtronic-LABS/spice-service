@@ -63,4 +63,10 @@ public interface StaticDataService {
      */
     StaticUserDataResponseDTO getMobileUsersAndFacilities();
 
+    /**
+     * to get all diagnosis information.
+     *
+     * @return list
+     */
+    List<DiseaseCategoryDTO> getAllDiagnosis();
 }

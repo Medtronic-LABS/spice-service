@@ -221,7 +221,9 @@ public class StaticDataServiceImpl implements StaticDataService {
                     setSystemicExaminations(staticData, type, metaDatas);
                     break;
                 case Constants.DIAGNOSIS:
-                    staticData.setDiseaseCategories(modelMapper.map(metaDatas.get(Constants.DIAGNOSIS),
+                    List<MetaDataDTO> diseaseCategories = metaDatas.get(Constants.DIAGNOSIS).stream()
+                            .filter(metaData -> type.equals(metaData.getType())).collect(Collectors.toList());
+                    staticData.setDiseaseCategories(modelMapper.map(diseaseCategories,
                             new TypeToken<List<DiseaseCategoryDTO>>() {
                             }.getType()));
                     break;
@@ -376,7 +378,6 @@ public class StaticDataServiceImpl implements StaticDataService {
             List<DiseaseCategory> diseaseCategory = diseaseCategoryRepository.findAllByIsActiveTrueAndIsDeletedFalse();
             valuesMap.put(Constants.DIAGNOSIS, modelMapper.map(diseaseCategory, new TypeToken<List<MetaDataDTO>>() {
             }.getType()));
-
             //set Examination
             List<Examination> examination = examinationRepository.findAll();
             valuesMap.put(Constants.EXAMINATION, modelMapper.map(examination, new TypeToken<List<MetaDataDTO>>() {
@@ -414,5 +415,15 @@ public class StaticDataServiceImpl implements StaticDataService {
         response.setMobileUsers(mobileUsers);
         response.setHealthFacilities(healthFacilities);
         return response;
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    public List<DiseaseCategoryDTO> getAllDiagnosis() {
+        List<DiseaseCategory> diseaseCategories = diseaseCategoryRepository.findAllByIsActiveTrueAndIsDeletedFalse();
+        return Objects.nonNull(diseaseCategories)
+                ? modelMapper.map(diseaseCategories, new TypeToken<List<DiseaseCategoryDTO>>() {}.getType())
+                : new ArrayList<>();
     }
 }

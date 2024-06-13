@@ -38,4 +38,7 @@ public class DiseaseCategory extends BaseEntity {
 	@JoinColumn(name = FieldConstants.DISEASE_ID)
 	private List<DiseaseCondition> diseaseCondition;
 
+	@Column(name = FieldConstants.TYPE)
+	private String type;
+
 }

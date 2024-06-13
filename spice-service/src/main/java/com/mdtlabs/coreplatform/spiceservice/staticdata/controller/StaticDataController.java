@@ -98,7 +98,8 @@ public class StaticDataController {
      */
     @PostMapping("/meta-data/iccm-under-five-years")
     public SuccessResponse<StaticMetaDataResponseDTO> getStaticMetaDataForICCMUnderFiveYears() {
-        List<String> metaNames = List.of(Constants.EXAMINATION, Constants.SYSTEMIC_EXAMINATION, Constants.SYMPTOMS_BY_CATEGORY, Constants.DOSAGE_FREQUENCY);
+        List<String> metaNames = List.of(Constants.EXAMINATION, Constants.SYSTEMIC_EXAMINATION,
+                Constants.SYMPTOMS_BY_CATEGORY, Constants.DOSAGE_FREQUENCY, Constants.DIAGNOSIS);
         return new SuccessResponse<>(SuccessCode.GET_USER_STATIC_DATA, staticDataService.getMetadata(metaNames,
                 Constants.AGE_UNDER_5Y),
                 HttpStatus.OK);
@@ -112,7 +113,8 @@ public class StaticDataController {
     @PostMapping("/meta-data/mother-neonate-anc")
     public SuccessResponse<StaticMetaDataResponseDTO> getStaticMetaDataForMotherNeonateANC() {
         List<String> metaNames = List.of(Constants.PRESENTING_COMPLAINTS, Constants.OBSTETRIC_EXAMINATION,
-                Constants.PREGNANCY_HISTORY, Constants.PATIENT_STATUS, Constants.BLOOD_GROUP, Constants.DOSAGE_FREQUENCY);
+                Constants.PREGNANCY_HISTORY, Constants.PATIENT_STATUS, Constants.BLOOD_GROUP,
+                Constants.DOSAGE_FREQUENCY, Constants.DIAGNOSIS);
         return new SuccessResponse<>(SuccessCode.GET_USER_STATIC_DATA, staticDataService.getMetadata(metaNames,
                 Constants.ANC),
                 HttpStatus.OK);
@@ -125,7 +127,8 @@ public class StaticDataController {
      */
     @PostMapping("/meta-data/mother-neonate-pnc-mother")
     public SuccessResponse<StaticMetaDataResponseDTO> getStaticMetaDataForMotherNeonatePNCMother() {
-        List<String> metaNames = List.of(Constants.PRESENTING_COMPLAINTS, Constants.SYSTEMIC_EXAMINATION, Constants.DOSAGE_FREQUENCY);
+        List<String> metaNames = List.of(Constants.PRESENTING_COMPLAINTS, Constants.SYSTEMIC_EXAMINATION,
+                Constants.DOSAGE_FREQUENCY, Constants.DIAGNOSIS);
         return new SuccessResponse<>(SuccessCode.GET_USER_STATIC_DATA, staticDataService.getMetadata(metaNames,
                 Constants.PNC_MOTHER),
                 HttpStatus.OK);
@@ -169,5 +172,15 @@ public class StaticDataController {
     @PostMapping("/meta-data/users-and-facilities")
     public SuccessResponse<StaticUserDataResponseDTO> getMobileUsersAndFacilities() {
         return new SuccessResponse<>(SuccessCode.GET_USER_STATIC_DATA, staticDataService.getMobileUsersAndFacilities(), HttpStatus.OK);
+    }
+
+    /**
+     * To get All diagnosis without any specific Type.
+     *
+     * @return list
+     */
+    @PostMapping("/patient/diagnosis")
+    public SuccessResponse<List<DiseaseCategoryDTO>> getAllDiagnosis() {
+        return new SuccessResponse<>(SuccessCode.GET_USER_STATIC_DATA, staticDataService.getAllDiagnosis(), HttpStatus.OK);
     }
 }
