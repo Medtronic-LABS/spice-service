@@ -16,11 +16,11 @@ import lombok.Data;
 @Data
 public class PrescriptionRequestDTO {
 
-    String patientId;
-    String patientReference;
-    String memberId;
     private EncounterDetailsDTO encounter;
-    private List<PrescriptionDTO> prescription;
+
+    private List<PrescriptionDTO> prescriptions;
+
     private String signature;
+
 	private MultipartFile signatureFile;
 }

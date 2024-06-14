@@ -4,18 +4,30 @@ import java.util.Date;
 
 import lombok.Data;
 
+/**
+ * <p>
+ * This is a DTO class for Prescription Details.
+ * </p>
+ *
+ * @author Yogeshwaran Mohan Created on Mar 27, 2024.
+ */
 @Data
 public class PrescriptionDTO {
 
-    String type;
-    Long prescribedDays;
-    String medicationName;
-    String medicationId;
-    Long dosage;
-    String unit;
-    String form;
-    int frequency;
-    String instructionToTake;
+    private Long prescribedDays;
+
+    private String medicationName;
+
+    private String medicationId;
+
+    private int frequency;
+
     private Date prescribedSince;
-    boolean isHistory;
+
+    private Date endDate;
+
+    private String prescriptionId;
+
+    private Boolean isActive;
+
 }

@@ -7,6 +7,7 @@ import java.util.Objects;
 import java.util.Set;
 import java.util.stream.Collectors;
 
+import com.mdtlabs.coreplatform.commonservice.common.contexts.UserContextHolder;
 import org.apache.commons.lang3.StringUtils;
 import org.modelmapper.Conditions;
 import org.modelmapper.ModelMapper;
@@ -16,7 +17,6 @@ import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 
-import com.mdtlabs.coreplatform.adminservice.constants.FieldConstants;
 import com.mdtlabs.coreplatform.adminservice.model.dto.MedicationDTO;
 import com.mdtlabs.coreplatform.adminservice.model.entity.Classification;
 import com.mdtlabs.coreplatform.adminservice.model.entity.DosageForm;
@@ -214,18 +214,15 @@ public class MedicationServiceImpl implements MedicationService {
      */
     @Override
     public ResponseListDTO<MedicationDTO> searchMedicationByName(SearchRequestDTO requestDTO) {
-
-        Pageable pageable = Pagination.setPagination(requestDTO.getSkip(), requestDTO.getLimit(), Constants.UPDATED_AT,
-                true);
-        Page<Medication> medicationList=medicationRepository.findByNameStartsWithIgnoreCase(requestDTO.getSearchTerm(),pageable);
-        if (Objects.isNull(medicationList)) {
-            throw new DataNotFoundException(12008);
+        String searchTerm = requestDTO.getSearchTerm();
+        if (Objects.isNull(searchTerm) || 0 == searchTerm.length()) {
+            throw new DataNotAcceptableException(18008);
         }
-
-        List<MedicationDTO> medicationDTOList = medicationList.getContent().stream()
+        List<Medication> medications = medicationRepository.searchMedications(searchTerm, UserContextHolder.getUserDto().getCountry().getId());
+        List<MedicationDTO> medicationDTOList = medications.stream()
                 .map(medication -> mapper.map(medication, MedicationDTO.class))
                 .collect(Collectors.toList());
-        return new ResponseListDTO<>(medicationDTOList, medicationList.getTotalElements());
+        return new ResponseListDTO<>(medicationDTOList, Long.valueOf(medicationDTOList.size()));
     }
 
 }

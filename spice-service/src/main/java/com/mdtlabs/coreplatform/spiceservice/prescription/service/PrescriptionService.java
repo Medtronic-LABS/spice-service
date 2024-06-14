@@ -33,13 +33,20 @@ public interface PrescriptionService {
     Map<String, String> createMedicationRequest(PrescriptionRequestDTO prescriptionRequestDTO) throws IOException ;
 
     /**
-     * Gets prescriptionDTO in medicationRequest resource
+     * Remove prescription by id
+     *
+     * @param requestDTO - RequestDTO
+     */
+    void removePrescription(RequestDTO requestDTO);
+
+    /**
+     * Gets list of prescriptionDTO in medicationRequest resource
      * This method constructs an resource based on prescription
      *
      * @param requestDTO The prescription review DTO containing the data for adding medication-request reference.
-     * @return Prescription containing result of the operation.
+     * @return List of Prescription containing result of the operation.
      */
-    PrescriptionRequestDTO getPrescriptionRequest(RequestDTO requestDTO);
+    List<PrescriptionDTO> getPrescriptions(RequestDTO requestDTO);
 
     /**
      * Gets prescription history by prescriptionId.
@@ -50,9 +57,10 @@ public interface PrescriptionService {
     List<PrescriptionDTO> getPrescriptionHistory(RequestDTO request);
 
     /**
-     * Gets Patient's previous prescription history 
+     * Get Patient's prescription data
+     *
      * @param request
-     * @return
+     * @return PrescriptionRequestDTO
      */
-    PrescriptionHistoryDTO getPrescribedDates(MedicalReviewRequestDTO request);
+    PrescriptionHistoryDTO getPrescribedDetails(RequestDTO request);
 }

@@ -420,13 +420,24 @@ public interface FhirServiceApiInterface {
     public IccmResponseDTO getIccmUnder5YSummary(@RequestHeader("Authorization") String token, @RequestHeader("client") String client, @RequestBody MedicalReviewRequestDTO request) throws FeignException;
 
     /**
-     * Endpoint for listing Medication request
+     * Endpoint for listing prescription
      * This method handles HTTP POST requests to listing MedicationRequest.
      *
      * @param requestDTO The Request DTO containing Prescription details to be updated.
      */
     @PostMapping("/prescription-request/list")
-    public PrescriptionRequestDTO getPrescriptionRequest(@RequestHeader("Authorization") String token, @RequestHeader("client") String client,@RequestBody RequestDTO requestDTO) throws FeignException;
+    public List<PrescriptionDTO> getPrescriptions(@RequestHeader("Authorization") String token, @RequestHeader("client") String client,@RequestBody RequestDTO requestDTO) throws FeignException;
+
+    /**
+     * Create Medical Review PNC
+     *
+     * @param token      auth Token
+     * @param client     auth Client
+     * @param requestDTO requestDTO
+     * @throws FeignException
+     */
+    @PostMapping("/prescription-request/remove")
+    public void removePrescription(@RequestHeader("Authorization") String token, @RequestHeader("client") String client,@RequestBody RequestDTO requestDTO) throws FeignException;
 
     /**
      * Create Medical Review PNC
@@ -522,7 +533,7 @@ public interface FhirServiceApiInterface {
     public List<PregnancyInfo> getPregnancyInfoByVillages(@RequestHeader("Authorization") String token, @RequestHeader("client") String client, @RequestBody RequestDTO requestDTO) throws FeignException;
 
     /**
-     * Gets prescription history.
+     * Gets prescription Details.
      * 
      * @param token
      * @param client
@@ -530,11 +541,11 @@ public interface FhirServiceApiInterface {
      * @return
      * @throws FeignException
      */
-    @PostMapping("/prescription-request/history-details")
-    public PrescriptionHistoryDTO getPrescribedDates(@RequestHeader("Authorization") String token, @RequestHeader("client") String client,@RequestBody MedicalReviewRequestDTO requestDTO) throws FeignException;
+    @PostMapping("/prescription-request/prescribed-details")
+    public PrescriptionHistoryDTO getPrescribedDetails(@RequestHeader("Authorization") String token, @RequestHeader("client") String client,@RequestBody RequestDTO requestDTO) throws FeignException;
 
     /**
-     * Gets prescription history list.
+     * Get prescription history list.
      * 
      * @param token
      * @param client

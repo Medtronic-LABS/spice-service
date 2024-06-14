@@ -27,8 +27,6 @@ public class GeneralMedicalReviewDTO {
 
     private String clinicalNotes;
 
-    private String patientReference;
-
     private EncounterDetailsDTO encounter;
 
 }

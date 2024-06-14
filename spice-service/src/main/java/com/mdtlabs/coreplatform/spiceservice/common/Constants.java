@@ -102,4 +102,6 @@ public class Constants {
     public static final String MUAC_RED = "Red";
     public static final String MUAC_YELLOW = "Yellow";
     public static final String MUAC_GREEN = "Green";
+    public static final String SIGNATURE = "signature";
+    public static final String PRESCRIPTION_REQUEST = "prescriptionRequest";
 }

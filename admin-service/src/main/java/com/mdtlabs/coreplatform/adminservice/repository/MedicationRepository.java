@@ -1,5 +1,6 @@
 package com.mdtlabs.coreplatform.adminservice.repository;
 
+import com.mdtlabs.coreplatform.commonservice.common.Constants;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.repository.JpaRepository;
@@ -8,6 +9,8 @@ import org.springframework.data.repository.query.Param;
 import org.springframework.stereotype.Repository;
 
 import com.mdtlabs.coreplatform.adminservice.model.entity.Medication;
+
+import java.util.List;
 
 /**
  * <p>
@@ -22,6 +25,13 @@ import com.mdtlabs.coreplatform.adminservice.model.entity.Medication;
  */
 @Repository
 public interface MedicationRepository extends JpaRepository<Medication, Long> {
+
+    String  GET_MEDICATION_BY_MEDICATION_NAME = "select medication from Medication as medication"
+            + " WHERE (COALESCE(:searchTerm) is null or lower(medication.name) LIKE"
+            + " CONCAT('%',lower(CAST(:searchTerm AS text)),'%'))"
+            + " AND medication.countryId=:countryId AND medication.isDeleted=false AND medication.isActive=true"
+            + " ORDER BY medication.name ASC,medication.updatedAt DESC";
+
 
     String MEDICATION_BY_MANDATORY_FIELDS = "select medication from Medication "
     + "as medication where (:countryId is null or medication.countryId=:countryId)"
@@ -62,5 +72,16 @@ public interface MedicationRepository extends JpaRepository<Medication, Long> {
     @Param("name") String medicationName, @Param("brandName") String brandName,
     @Param("classificationName") String classificationName, @Param("dosageFormName") String dosageFormName);
 
-    Page<Medication> findByNameStartsWithIgnoreCase(String searchText, Pageable pageable);
+    /**
+     * <p>
+     * Search a medication based on the search term
+     * </p>
+     *
+     * @param searchTerm - search term
+     * @param countryId  - country id
+     * @return List of medication entities
+     */
+    @Query(value = GET_MEDICATION_BY_MEDICATION_NAME)
+    public List<Medication> searchMedications(@Param(Constants.SEARCH_TERM_FIELD) String searchTerm,
+                                              @Param(Constants.COUNTRY_ID) Long countryId);
 }

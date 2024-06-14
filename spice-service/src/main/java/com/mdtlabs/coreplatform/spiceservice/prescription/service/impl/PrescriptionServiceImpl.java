@@ -12,7 +12,6 @@ import java.util.Map;
 
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
-import org.springframework.http.ResponseEntity;
 import org.springframework.stereotype.Service;
 import org.springframework.web.multipart.MultipartFile;
 
@@ -24,13 +23,10 @@ import com.mdtlabs.coreplatform.commonservice.common.logger.Logger;
 import com.mdtlabs.coreplatform.commonservice.common.util.StringUtil;
 import com.mdtlabs.coreplatform.spiceservice.apiinterface.FhirServiceApiInterface;
 import com.mdtlabs.coreplatform.spiceservice.common.Constants;
-import com.mdtlabs.coreplatform.spiceservice.common.dto.FhirResponseDTO;
-import com.mdtlabs.coreplatform.spiceservice.common.dto.MedicalReviewRequestDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.PrescriptionDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.PrescriptionHistoryDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.PrescriptionRequestDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.RequestDTO;
-import com.mdtlabs.coreplatform.spiceservice.message.SuccessResponse;
 import com.mdtlabs.coreplatform.spiceservice.prescription.service.PrescriptionService;
 
 /**
@@ -58,14 +54,15 @@ public class PrescriptionServiceImpl implements PrescriptionService {
      * Endpoint for creating Medication request
      * This method handles HTTP POST requests to Create MedicationRequest.
      *
-     * @param requestDTO The list of prescription DTO containing Prescription details to be saved.
+     * @param prescriptionRequestDTO The list of prescription DTO containing Prescription details to be saved.
      * @return ResponseEntity containing the response DTO indicating the result of the operation.
      * @throws IOException 
      */
     @Override
     public Map<String, String> createMedicationRequest(PrescriptionRequestDTO prescriptionRequestDTO) throws IOException {
-        String signature = uploadSignature(prescriptionRequestDTO.getSignatureFile(), prescriptionRequestDTO.getPatientId());
+        String signature = uploadSignature(prescriptionRequestDTO.getSignatureFile(), prescriptionRequestDTO.getEncounter().getPatientId());
         prescriptionRequestDTO.setSignature(signature);
+        prescriptionRequestDTO.setSignatureFile(null);
         return fhirServiceApiInterface.updatePrescriptionRequest(CommonUtil.getAuthToken(), CommonUtil.getClient(), prescriptionRequestDTO);
     }
 
@@ -119,15 +116,23 @@ public class PrescriptionServiceImpl implements PrescriptionService {
      * {@inheritDoc}
      */
 	@Override
-	public PrescriptionHistoryDTO getPrescribedDates(MedicalReviewRequestDTO request) {
-		return fhirServiceApiInterface.getPrescribedDates(CommonUtil.getAuthToken(), CommonUtil.getClient(), request);
+	public PrescriptionHistoryDTO getPrescribedDetails(RequestDTO request) {
+		return fhirServiceApiInterface.getPrescribedDetails(CommonUtil.getAuthToken(), CommonUtil.getClient(), request);
 	}
 
     /**
      * {@inheritDoc}
      */
 	@Override
-	public PrescriptionRequestDTO getPrescriptionRequest(RequestDTO requestDTO) {
-        return fhirServiceApiInterface.getPrescriptionRequest(CommonUtil.getAuthToken(), CommonUtil.getClient(), requestDTO);
+	public List<PrescriptionDTO> getPrescriptions(RequestDTO requestDTO) {
+        return fhirServiceApiInterface.getPrescriptions(CommonUtil.getAuthToken(), CommonUtil.getClient(), requestDTO);
 	}
+
+    /**
+     * {@inheritDoc}
+     */
+    @Override
+    public void removePrescription(RequestDTO requestDTO) {
+        fhirServiceApiInterface.removePrescription(CommonUtil.getAuthToken(), CommonUtil.getClient(), requestDTO);
+    }
 }

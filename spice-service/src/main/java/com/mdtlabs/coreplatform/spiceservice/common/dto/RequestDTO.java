@@ -60,9 +60,11 @@ public class RequestDTO {
 
     private String type;
 
-    private Boolean isHistory;
+    private Boolean isActive = true;
 
     private String patientReference;
+
+    private String encounterId;
 
     private String childId;
 
@@ -75,5 +77,7 @@ public class RequestDTO {
     private String labourId;
 
     private String motherId;
+
+    private String prescriptionId;
 
 }

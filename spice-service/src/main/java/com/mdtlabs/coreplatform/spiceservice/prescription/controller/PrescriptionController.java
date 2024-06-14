@@ -1,11 +1,11 @@
 package com.mdtlabs.coreplatform.spiceservice.prescription.controller;
 
 import java.io.IOException;
+import java.util.List;
 import java.util.Map;
 
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
-import org.springframework.http.ResponseEntity;
 import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
@@ -20,8 +20,6 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 import com.mdtlabs.coreplatform.commonservice.common.exception.SpiceValidation;
 import com.mdtlabs.coreplatform.commonservice.common.logger.Logger;
 import com.mdtlabs.coreplatform.spiceservice.common.Constants;
-import com.mdtlabs.coreplatform.spiceservice.common.dto.FhirResponseDTO;
-import com.mdtlabs.coreplatform.spiceservice.common.dto.MedicalReviewRequestDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.PrescriptionDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.PrescriptionHistoryDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.PrescriptionRequestDTO;
@@ -48,33 +46,32 @@ public class PrescriptionController {
     PrescriptionService prescriptionRequestService;
 
     /**
-     * Endpoint for creating Medication request
+     * Endpoint for listing prescriptions
      * This method handles HTTP POST requests to Create MedicationRequest.
      *
      * @param requestDTO The list of prescription DTO containing Prescription details to be saved.
      * @return ResponseEntity containing the response DTO indicating the result of the operation.
      */
     @PostMapping("/list")
-    public SuccessResponse<PrescriptionRequestDTO> getPrescriptionRequest(@RequestBody RequestDTO requestDTO){
-        return new SuccessResponse<>(SuccessCode.PRESCRIPTION_STATUS, prescriptionRequestService.getPrescriptionRequest(requestDTO) ,HttpStatus.OK);
+    public SuccessResponse<List<PrescriptionDTO>> getPrescriptions(@RequestBody RequestDTO requestDTO){
+        return new SuccessResponse<>(SuccessCode.PRESCRIPTION_LIST, prescriptionRequestService.getPrescriptions(requestDTO) ,HttpStatus.OK);
     }
 
     /**
      * Creates prescription with signature. 
-     * 
+     *
      * @param prescriptionRequest
      * @param signatureFile
-     * @return SuccessResponse<Map<String, String>>
+     * @return SuccessResponse<Map < String, String>>
      */
     @PostMapping("/create")
-    public SuccessResponse<Map<String, String>> createPrescriptionRequest(@RequestParam("requestbody") String prescriptionRequest,
-                                            @RequestParam("signature") MultipartFile signatureFile) {
+    public SuccessResponse<Map<String, String>> createPrescriptionRequest(@RequestParam(Constants.PRESCRIPTION_REQUEST) String prescriptionRequest,
+                                                                          @RequestParam(Constants.SIGNATURE) MultipartFile signatureFile) {
         try {
             ObjectMapper mapper = new ObjectMapper();
-            PrescriptionRequestDTO prescriptionRequestDto = mapper.readValue(prescriptionRequest,
-                    PrescriptionRequestDTO.class);
+            PrescriptionRequestDTO prescriptionRequestDto = mapper.readValue(prescriptionRequest, PrescriptionRequestDTO.class);
             prescriptionRequestDto.setSignatureFile(signatureFile);
-            return new SuccessResponse<>(SuccessCode.PRESCRIPTION_STATUS, prescriptionRequestService.createMedicationRequest(prescriptionRequestDto), HttpStatus.OK);
+            return new SuccessResponse<>(SuccessCode.PRESCRIPTION_CREATE_STATUS, prescriptionRequestService.createMedicationRequest(prescriptionRequestDto), HttpStatus.OK);
         } catch (JsonMappingException mappingException) {
             Logger.logError(mappingException);
             throw new SpiceValidation(1514, mappingException.getMessage());
@@ -88,24 +85,35 @@ public class PrescriptionController {
     }
 
     /**
-     * Gets prescription history.
+     * Remove prescription by id
+     *
+     * @param requestDTO - RequestDTO
+     */
+    @PostMapping("/remove")
+    public SuccessResponse<Object> removePrescription(@RequestBody RequestDTO requestDTO) {
+        prescriptionRequestService.removePrescription(requestDTO);
+        return new SuccessResponse<>(SuccessCode.PRESCRIPTION_REMOVE_STATUS, HttpStatus.OK);
+    }
+
+    /**
+     * Get Patient's prescription data
      * 
      * @param requestDTO
      * @return PrescriptionRequestDTO 
      */
-    @PostMapping("/history-details")
-    public SuccessResponse<PrescriptionHistoryDTO> getPrescriptionHistory(@RequestBody MedicalReviewRequestDTO requestDTO) {
-        return new SuccessResponse<>(SuccessCode.PRESCRIPTION_STATUS, prescriptionRequestService.getPrescribedDates(requestDTO), HttpStatus.OK);
+    @PostMapping("/prescribed-details")
+    public SuccessResponse<PrescriptionHistoryDTO> getPrescribedDetails(@RequestBody RequestDTO requestDTO) {
+        return new SuccessResponse<>(SuccessCode.PRESCRIPTION_HISTORY_DETAILS, prescriptionRequestService.getPrescribedDetails(requestDTO), HttpStatus.OK);
     }   
     
     /**
-     * Gets prescription history list.
+     * Get prescription history list.
      * 
      * @param requestDTO
      * @return List<PrescriptionDTO>
      */
     @PostMapping("/history-list")
     public SuccessResponse<PrescriptionDTO> getPrescriptionHistoryList(@RequestBody RequestDTO requestDTO) {
-        return new SuccessResponse<>(SuccessCode.PRESCRIPTION_STATUS, prescriptionRequestService.getPrescriptionHistory(requestDTO), HttpStatus.OK);
+        return new SuccessResponse<>(SuccessCode.PRESCRIPTION_HISTORY_LIST, prescriptionRequestService.getPrescriptionHistory(requestDTO), HttpStatus.OK);
     }
 }
