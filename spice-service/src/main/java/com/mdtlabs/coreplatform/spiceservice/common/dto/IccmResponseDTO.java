@@ -21,6 +21,8 @@ public class IccmResponseDTO {
 
     private String systemicExaminationNotes;
 
+    private List<DiagnosisDTO.DiseaseDTO> diagnosis;
+
     private Map<String, Object> examination;
 
     private Map<String, Object> signs;

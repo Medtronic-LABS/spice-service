@@ -29,6 +29,8 @@ public class GeneralMedicalReviewSummaryDTO {
 
     private String assessmentName;
 
+    private List<DiagnosisDTO.DiseaseDTO> diagnosis;
+
     private String cost;
 
     private Date nextVisitDate;

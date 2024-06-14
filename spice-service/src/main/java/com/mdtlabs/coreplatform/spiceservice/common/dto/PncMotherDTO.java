@@ -25,6 +25,8 @@ public class PncMotherDTO {
 
     private Boolean exclusivelyBreastfeeding;
 
+    private List<DiagnosisDTO.DiseaseDTO> diagnosis;
+
     private Boolean sleepsUnderBedNet;
 
     private Boolean chlorhexidine;

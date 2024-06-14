@@ -22,6 +22,8 @@ public class MedicalReviewPregnancySummaryDetailsDTO {
 
     private String patientStatus;
 
+    private List<DiagnosisDTO.DiseaseDTO> diagnosis;
+    
     private String memberId;
 
     private String clinicalNotes;
