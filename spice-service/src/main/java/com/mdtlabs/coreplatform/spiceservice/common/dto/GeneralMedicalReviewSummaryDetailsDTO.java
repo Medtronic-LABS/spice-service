@@ -21,6 +21,8 @@ public class GeneralMedicalReviewSummaryDetailsDTO {
     private String presentingComplaintsNotes;
 
     private String patientStatus;
+    
+    private List<DiagnosisDTO.DiseaseDTO> diagnosis;
 
     private List<String> systemicExaminations;
 

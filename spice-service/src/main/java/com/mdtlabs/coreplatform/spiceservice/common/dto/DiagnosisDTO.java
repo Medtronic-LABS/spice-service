@@ -14,12 +14,13 @@ public class DiagnosisDTO {
 
     private String patientId;
 
-    private String patientReferance;
+    private String patientReference;
     
     private List<DiseaseDTO> diseases;
 
     private ProvenanceDTO provenance;
 
+    private String type;
     @Data
     public static class DiseaseDTO {
 
@@ -32,6 +33,8 @@ public class DiagnosisDTO {
         private String notes;
     
         private String diseaseCondition;
+
+        private String type;
 
     }
 }
