@@ -125,6 +125,15 @@ public class MedicalReviewServiceImpl implements MedicalReviewService {
     }
 
     /**
+     * {@inheritDoc}
+     */
+    @Override
+    public MedicalReviewHistoryDTO getPncHistory(MedicalReviewRequestDTO requestDTO) {
+        return fhirServiceApiInterface.getPncMedicalReviewHistory(CommonUtil.getAuthToken(), CommonUtil.getClient(),
+                requestDTO);
+    }
+
+    /**
      * Get Birth-History Details
      *
      * @param encounterId encounter id

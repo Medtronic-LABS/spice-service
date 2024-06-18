@@ -125,11 +125,26 @@ public class MedicalReviewController {
      * @return MedicalReview Details
      */
     @PostMapping("/history")
-    public MedicalReviewHistoryDTO getMedicalReviewHistory(@RequestBody MedicalReviewRequestDTO medicalReviewRequestDTO) {
-        return medicalReviewService.getHistory(medicalReviewRequestDTO);
+    public SuccessResponse<MedicalReviewHistoryDTO> getMedicalReviewHistory(@RequestBody MedicalReviewRequestDTO medicalReviewRequestDTO) {
+        return new SuccessResponse<>(SuccessCode.GOT_MEDICAL_REVIEW_DETAILS,
+                medicalReviewService.getHistory(medicalReviewRequestDTO),
+                HttpStatus.OK);
     }
 
-    /** 
+    /**
+     * Get PNC History of Medical Review
+     *
+     * @param medicalReviewRequestDTO patient id and Details
+     * @return MedicalReview Details
+     */
+    @PostMapping("/pnc-history")
+    public SuccessResponse<MedicalReviewHistoryDTO> getPncMedicalReviewHistory(@RequestBody MedicalReviewRequestDTO medicalReviewRequestDTO) {
+        return new SuccessResponse<>(SuccessCode.GOT_MEDICAL_REVIEW_DETAILS,
+                medicalReviewService.getPncHistory(medicalReviewRequestDTO),
+                HttpStatus.OK);
+    }
+
+    /**
      * Get medical Review Details
      *
      * @param requestDTO patient id and Details

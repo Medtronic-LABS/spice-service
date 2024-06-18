@@ -300,14 +300,30 @@ public interface FhirServiceApiInterface {
     /**
      * Get Medical Review ICCM general Summary
      *
-     * @param token auth Token
-     * @param client auth Client
+     * @param token      auth Token
+     * @param client     auth Client
      * @param requestDTO MedicalReviewRequestDTO
      * @return MedicalReviewHistoryDTO
      * @throws FeignException
      */
     @PostMapping("/medical-review/history")
-    MedicalReviewHistoryDTO getMedicalReviewHistory(@RequestHeader("Authorization") String token, @RequestHeader("client") String client, @RequestBody MedicalReviewRequestDTO requestDTO) throws FeignException;
+    MedicalReviewHistoryDTO getMedicalReviewHistory(@RequestHeader("Authorization") String token,
+                                                    @RequestHeader("client") String client,
+                                                    @RequestBody MedicalReviewRequestDTO requestDTO) throws FeignException;
+
+    /**
+     * Get All PNC Medical Review of Child
+     *
+     * @param token      auth Token
+     * @param client     auth Client
+     * @param requestDTO MedicalReviewRequestDTO
+     * @return MedicalReviewHistoryDTO
+     * @throws FeignException
+     */
+    @PostMapping("/medical-review/pnc-history")
+    MedicalReviewHistoryDTO getPncMedicalReviewHistory(@RequestHeader("Authorization") String token,
+                                                       @RequestHeader("client") String client,
+                                                       @RequestBody MedicalReviewRequestDTO requestDTO) throws FeignException;
 
     /**
      * Creates iccm medical review for under two months

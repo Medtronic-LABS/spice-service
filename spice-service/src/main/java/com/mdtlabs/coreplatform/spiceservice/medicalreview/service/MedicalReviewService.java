@@ -166,6 +166,15 @@ public interface MedicalReviewService {
     MedicalReviewHistoryDTO getHistory(MedicalReviewRequestDTO requestDTO);
 
     /**
+     * Retrieves the PNC medical review history for a given patient or encounter.
+     * Implementing classes should provide the logic to retrieve the PNC medical review history based on the provided request.
+     *
+     * @param requestDTO The request data transfer object containing the patientId and/or encounterId.
+     * @return A MedicalReviewHistoryDTO object containing the PNC medical review history of the patient or encounter.
+     */
+    MedicalReviewHistoryDTO getPncHistory(MedicalReviewRequestDTO requestDTO);
+
+    /**
      * Get Birth-History Details
      *
      * @param encounterId encounter id

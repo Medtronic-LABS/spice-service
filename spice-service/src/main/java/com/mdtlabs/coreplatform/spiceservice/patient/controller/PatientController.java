@@ -107,10 +107,8 @@ public class PatientController {
     @PostMapping("/referral-tickets")
     public SuccessResponse<ReferralTicketDTO> getReferralTicket(@RequestBody RequestDTO requestDTO) {
         List<ReferralTicketDTO> referralTicketDTOS = patientService.getReferralTickets(requestDTO);
-        if (referralTicketDTOS.isEmpty()) {
-            throw new Validation(1001);
-        }
-        return new SuccessResponse<>(SuccessCode.GOT_PATIENT_TICKETS, referralTicketDTOS.getFirst(), HttpStatus.OK);
+        return new SuccessResponse<>(SuccessCode.GOT_PATIENT_TICKETS, !referralTicketDTOS.isEmpty() ?
+                referralTicketDTOS.getFirst() : null, HttpStatus.OK);
     }
 
     /**

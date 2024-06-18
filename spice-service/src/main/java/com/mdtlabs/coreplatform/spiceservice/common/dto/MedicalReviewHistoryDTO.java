@@ -17,10 +17,9 @@ import lombok.Data;
  */
 
 @Data
-@JsonInclude(JsonInclude.Include.NON_NULL)
 public class MedicalReviewHistoryDTO {
 
-    private String encounterId;
+    private String id;
 
     private String patientId;
 
@@ -30,13 +29,7 @@ public class MedicalReviewHistoryDTO {
 
     private Date dateOfReview;
 
-    private GeneralMedicalReviewSummaryDetailsDTO generalMedicalReviewSummaryDetails;
-
-    private Map<String, Object> iccmSummary;
-
-    private MedicalReviewPregnancySummaryDetailsDTO pregnancySummaryDetails;
-
-    private PncMedicalReviewDTO pncMedicalReviewDTO;
+    private Object reviewDetails;
 
     private List<Map<String, Object>> history;
 
