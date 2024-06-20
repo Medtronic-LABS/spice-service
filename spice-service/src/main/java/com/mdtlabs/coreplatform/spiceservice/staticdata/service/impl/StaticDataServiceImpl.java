@@ -234,7 +234,9 @@ public class StaticDataServiceImpl implements StaticDataService {
                     }.getType()));
                     break;
                 case Constants.OBSTETRIC_EXAMINATION:
-                    staticData.setObstetricExaminations(modelMapper.map(metaDatas.get(Constants.OBSTETRIC_EXAMINATION),
+                    List<MetaDataDTO> physicalExaminations = metaDatas.get(Constants.OBSTETRIC_EXAMINATION).stream()
+                            .filter(metaData -> type.equals(metaData.getType())).collect(Collectors.toList());
+                    staticData.setObstetricExaminations(modelMapper.map(physicalExaminations,
                             new TypeToken<List<ObstetricExaminationDTO>>() {
                             }.getType()));
                     break;

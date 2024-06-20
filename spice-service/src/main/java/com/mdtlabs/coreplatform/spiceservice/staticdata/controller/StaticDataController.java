@@ -99,7 +99,8 @@ public class StaticDataController {
     @PostMapping("/meta-data/iccm-under-five-years")
     public SuccessResponse<StaticMetaDataResponseDTO> getStaticMetaDataForICCMUnderFiveYears() {
         List<String> metaNames = List.of(Constants.EXAMINATION, Constants.SYSTEMIC_EXAMINATION,
-                Constants.SYMPTOMS_BY_CATEGORY, Constants.DOSAGE_FREQUENCY, Constants.DIAGNOSIS);
+                Constants.SYMPTOMS_BY_CATEGORY, Constants.DOSAGE_FREQUENCY, Constants.DIAGNOSIS,
+                Constants.PATIENT_STATUS);
         return new SuccessResponse<>(SuccessCode.GET_USER_STATIC_DATA, staticDataService.getMetadata(metaNames,
                 Constants.AGE_UNDER_5Y),
                 HttpStatus.OK);
@@ -128,7 +129,7 @@ public class StaticDataController {
     @PostMapping("/meta-data/mother-neonate-pnc-mother")
     public SuccessResponse<StaticMetaDataResponseDTO> getStaticMetaDataForMotherNeonatePNCMother() {
         List<String> metaNames = List.of(Constants.PRESENTING_COMPLAINTS, Constants.SYSTEMIC_EXAMINATION,
-                Constants.DOSAGE_FREQUENCY, Constants.DIAGNOSIS);
+                Constants.DOSAGE_FREQUENCY, Constants.DIAGNOSIS, Constants.PATIENT_STATUS);
         return new SuccessResponse<>(SuccessCode.GET_USER_STATIC_DATA, staticDataService.getMetadata(metaNames,
                 Constants.PNC_MOTHER),
                 HttpStatus.OK);
@@ -141,7 +142,8 @@ public class StaticDataController {
      */
     @PostMapping("/meta-data/mother-neonate-pnc-baby")
     public SuccessResponse<StaticMetaDataResponseDTO> getStaticMetaDataForMotherNeonatePNCBaby() {
-        List<String> metaNames = List.of(Constants.PRESENTING_COMPLAINTS, Constants.SYSTEMIC_EXAMINATION, Constants.DOSAGE_FREQUENCY);
+        List<String> metaNames = List.of(Constants.PRESENTING_COMPLAINTS, Constants.OBSTETRIC_EXAMINATION,
+                Constants.PATIENT_STATUS, Constants.DOSAGE_FREQUENCY);
         return new SuccessResponse<>(SuccessCode.GET_USER_STATIC_DATA, staticDataService.getMetadata(metaNames,
                 Constants.PNC_BABY),
                 HttpStatus.OK);

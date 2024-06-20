@@ -23,8 +23,16 @@ public class IccmResponseDTO {
 
     private List<DiagnosisDTO.DiseaseDTO> diagnosis;
 
-    private Map<String, Object> examination;
+    private Map<String, List<ExaminationQA>> examination;
 
     private Map<String, Object> signs;
+
+    @Data
+    public static class ExaminationQA {
+
+        private String title;
+
+        private Object value;
+    }
     
 }
