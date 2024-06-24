@@ -45,6 +45,17 @@ public class PatientController {
     private PatientService patientService;
 
     /**
+     * Creates a Patient resource in a FHIR Bundle by using patient id.
+     *
+     * @param request The RequestDTO object containing the Patient data.
+     * @return The ID of the created Patient resource.
+     */
+    @PostMapping("/create")
+    public ResponseEntity<String> createPatientByPatientId(@RequestBody RequestDTO request) {
+        return ResponseEntity.ok().body(patientService.createPatientByPatientId(request));
+    }
+
+    /**
      * Get patient list
      *
      * @param patientRequestDTO - PatientRequest Entity

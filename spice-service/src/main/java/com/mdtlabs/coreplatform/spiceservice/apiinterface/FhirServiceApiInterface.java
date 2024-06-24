@@ -135,6 +135,17 @@ public interface FhirServiceApiInterface {
     public Map<String, Object> searchPatient(@RequestHeader("Authorization") String token, @RequestHeader("client") String client, @RequestBody PatientRequestDTO patientRequestDTO) throws FeignException;
 
     /**
+     * Creates a Patient resource in a FHIR Bundle by using patient id.
+     *
+     * @param token   auth token
+     * @param client  auth client
+     * @param request Request DTO
+     * @return The ID of the created Patient resource.
+     */
+    @PostMapping("/patient/create")
+    public String createPatientByPatientId(@RequestHeader("Authorization") String token, @RequestHeader("client") String client, @RequestBody RequestDTO request) throws FeignException;
+
+    /**
      * To Get referral Tickets
      *
      * @param authToken  auth token

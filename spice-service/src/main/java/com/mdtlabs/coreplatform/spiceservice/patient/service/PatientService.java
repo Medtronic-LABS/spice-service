@@ -78,6 +78,14 @@ public interface PatientService {
     ReferralDetailsDTO createReferralTicket(ReferralDetailsDTO referralTicketDTO);
 
     /**
+     * Creates a Patient resource in a FHIR Bundle by using patient id.
+     *
+     * @param request The RequestDTO object containing the Patient data.
+     * @return The ID of the created Patient resource.
+     */
+    String createPatientByPatientId(RequestDTO request);
+
+    /**
      * Creates patient diagnosis.
      * 
      * @param diagnosis

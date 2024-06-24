@@ -135,6 +135,14 @@ public class PatientServiceImpl implements PatientService {
      * {@inheritDoc}
      */
     @Override
+    public String createPatientByPatientId(RequestDTO request) {
+        return fhirServiceApiInterface.createPatientByPatientId(CommonUtil.getAuthToken(), CommonUtil.getClient(), request);
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    @Override
     public void createDiagnosis(DiagnosisDTO diagnosis) {
         fhirServiceApiInterface.updatePatientDiagnosis(CommonUtil.getAuthToken(), CommonUtil.getClient(), diagnosis);
     }
