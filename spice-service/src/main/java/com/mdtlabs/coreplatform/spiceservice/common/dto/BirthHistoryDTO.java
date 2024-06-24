@@ -1,5 +1,6 @@
 package com.mdtlabs.coreplatform.spiceservice.common.dto;
 
+import java.util.Date;
 import java.util.List;
 
 import lombok.Data;
@@ -12,9 +13,11 @@ import lombok.Data;
 @Data
 public class BirthHistoryDTO {
 
-    private String birthWeight;
+    private Double birthWeight;
 
-    private Integer gestationalAge;
+    private Date lastMenstrualPeriod;
+
+    private Date dateOfDelivery;
 
     private List<String> BreathingProblem;
 }
