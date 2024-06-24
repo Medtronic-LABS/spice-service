@@ -48,5 +48,5 @@ public final class FieldConstants {
     public static final String ID = "id";
     public static final String IS_ACTIVE = "is_active";
     public static final String IS_DELETED = "is_deleted";
-
+    public static final String CODES = "codes";
 }

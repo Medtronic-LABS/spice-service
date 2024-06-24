@@ -10,6 +10,7 @@ import com.mdtlabs.coreplatform.spiceservice.common.dto.examinationdto.EarProble
 import com.mdtlabs.coreplatform.spiceservice.common.dto.examinationdto.FeverDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.examinationdto.GeneralDangerSigns;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.examinationdto.HIVInfectionDTO;
+import com.mdtlabs.coreplatform.spiceservice.common.dto.examinationdto.HivRdtTestDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.examinationdto.JaundiceDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.examinationdto.NonBreastfeedingProblemDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.examinationdto.VerySevereDiseaseDTO;
@@ -29,7 +30,7 @@ public class UnderFiveIccmDTO {
     private ClinicalSummaryAndSignsDTO clinicalSummaryAndSigns;
 
     private Examination examination;
-    
+
     private String clinicalNotes;
 
     private String presentingcomplaints;
@@ -40,15 +41,15 @@ public class UnderFiveIccmDTO {
 
     private String patientId;
 
-    private EncounterDetailsDTO encounter;
-
     private String assessmentName;
+
+    private EncounterDetailsDTO encounter;
 
     @Data
     public static class Examination {
 
         private VerySevereDiseaseDTO verySevereDisease;
-    
+
         private JaundiceDTO jaundice;
 
         private DiarrhoeaDTO diarrhoea;
@@ -68,6 +69,8 @@ public class UnderFiveIccmDTO {
         private EarProblemDTO earProblem;
 
         private AnaemiaDTO anaemia;
+
+        private HivRdtTestDTO hivRDT;
         
     }
 }

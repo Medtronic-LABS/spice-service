@@ -30,4 +30,14 @@ public class MedicationDTO {
 
     private Long tenantId;
 
+	private Code codeDetails;
+
+	@Data
+	public static class Code {
+
+		private String code;
+
+		private String url;
+	}
+
 }

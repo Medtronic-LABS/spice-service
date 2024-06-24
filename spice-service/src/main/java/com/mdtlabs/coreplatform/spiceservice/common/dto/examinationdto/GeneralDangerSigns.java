@@ -10,7 +10,7 @@ import lombok.Data;
 @Data
 public class GeneralDangerSigns {
 
-    private Boolean unableToDringOrBreastfeed;
+    private Boolean unableToDrinkOrBreastfeed;
 
     private Boolean vomitingEverything;
 

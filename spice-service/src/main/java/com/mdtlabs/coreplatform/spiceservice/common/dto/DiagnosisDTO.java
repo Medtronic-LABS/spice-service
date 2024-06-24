@@ -21,6 +21,9 @@ public class DiagnosisDTO {
     private ProvenanceDTO provenance;
 
     private String type;
+
+    private String otherNotes;
+
     @Data
     public static class DiseaseDTO {
 
