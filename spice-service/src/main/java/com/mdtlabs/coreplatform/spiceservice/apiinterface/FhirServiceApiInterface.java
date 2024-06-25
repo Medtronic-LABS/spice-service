@@ -458,13 +458,13 @@ public interface FhirServiceApiInterface {
     /**
      * Create Medical Review PNC
      *
-     * @param token      auth Token
-     * @param client     auth Client
-     * @param requestDTO requestDTO
+     * @param token                  auth Token
+     * @param client                 auth Client
+     * @param prescriptionRequestDTO PrescriptionRequestDTO
      * @throws FeignException
      */
     @PostMapping("/prescription-request/remove")
-    public void removePrescription(@RequestHeader("Authorization") String token, @RequestHeader("client") String client,@RequestBody RequestDTO requestDTO) throws FeignException;
+    public void removePrescription(@RequestHeader("Authorization") String token, @RequestHeader("client") String client, @RequestBody PrescriptionRequestDTO prescriptionRequestDTO) throws FeignException;
 
     /**
      * Create Medical Review PNC

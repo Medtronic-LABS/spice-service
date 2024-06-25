@@ -132,7 +132,7 @@ public class PrescriptionServiceImpl implements PrescriptionService {
      * {@inheritDoc}
      */
     @Override
-    public void removePrescription(RequestDTO requestDTO) {
-        fhirServiceApiInterface.removePrescription(CommonUtil.getAuthToken(), CommonUtil.getClient(), requestDTO);
+    public void removePrescription(PrescriptionRequestDTO prescriptionRequestDTO) {
+        fhirServiceApiInterface.removePrescription(CommonUtil.getAuthToken(), CommonUtil.getClient(), prescriptionRequestDTO);
     }
 }

@@ -35,9 +35,9 @@ public interface PrescriptionService {
     /**
      * Remove prescription by id
      *
-     * @param requestDTO - RequestDTO
+     * @param prescriptionRequestDTO - PrescriptionRequestDTO
      */
-    void removePrescription(RequestDTO requestDTO);
+    void removePrescription(PrescriptionRequestDTO prescriptionRequestDTO);
 
     /**
      * Gets list of prescriptionDTO in medicationRequest resource

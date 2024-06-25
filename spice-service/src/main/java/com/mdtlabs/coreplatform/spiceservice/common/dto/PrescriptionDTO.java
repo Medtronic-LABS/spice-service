@@ -28,6 +28,10 @@ public class PrescriptionDTO {
 
     private String prescriptionId;
 
+    private String discontinuedReason;
+
+    private Date discontinuedDate;
+
     private String encounterId;
 
     private Boolean isActive;

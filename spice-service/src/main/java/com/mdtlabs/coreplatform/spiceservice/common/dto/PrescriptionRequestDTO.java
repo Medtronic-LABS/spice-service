@@ -23,4 +23,11 @@ public class PrescriptionRequestDTO {
     private String signature;
 
 	private MultipartFile signatureFile;
+
+    private String prescriptionId;
+
+    private String discontinuedReason;
+
+    private ProvenanceDTO provenance;
+
 }

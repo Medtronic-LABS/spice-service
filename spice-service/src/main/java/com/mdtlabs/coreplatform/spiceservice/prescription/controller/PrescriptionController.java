@@ -87,11 +87,11 @@ public class PrescriptionController {
     /**
      * Remove prescription by id
      *
-     * @param requestDTO - RequestDTO
+     * @param prescriptionRequestDTO - PrescriptionRequestDTO
      */
     @PostMapping("/remove")
-    public SuccessResponse<Object> removePrescription(@RequestBody RequestDTO requestDTO) {
-        prescriptionRequestService.removePrescription(requestDTO);
+    public SuccessResponse<Object> removePrescription(@RequestBody PrescriptionRequestDTO prescriptionRequestDTO) {
+        prescriptionRequestService.removePrescription(prescriptionRequestDTO);
         return new SuccessResponse<>(SuccessCode.PRESCRIPTION_REMOVE_STATUS, HttpStatus.OK);
     }
 
