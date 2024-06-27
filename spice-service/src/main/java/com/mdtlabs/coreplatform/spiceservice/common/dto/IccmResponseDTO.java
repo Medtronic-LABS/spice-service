@@ -27,6 +27,8 @@ public class IccmResponseDTO {
 
     private Map<String, Object> signs;
 
+    private String patientStatus;
+
     @Data
     public static class ExaminationQA {
 

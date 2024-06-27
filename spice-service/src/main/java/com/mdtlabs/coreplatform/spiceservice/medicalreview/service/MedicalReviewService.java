@@ -180,7 +180,7 @@ public interface MedicalReviewService {
      * @param encounterId encounter id
      * @return BirthHistoryDTO Details
      */
-    BirthHistoryDTO getBirthHistory(String encounterId);
+    BirthHistoryDTO getBirthHistory(RequestDTO requestDTO);
     
     /**
      * Creates a new record for labor, mother, and neonate based on the provided data.

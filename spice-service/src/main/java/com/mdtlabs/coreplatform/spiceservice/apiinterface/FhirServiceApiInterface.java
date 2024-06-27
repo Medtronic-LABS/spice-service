@@ -586,9 +586,9 @@ public interface FhirServiceApiInterface {
     /**
      * Get Birth-History Details
      *
-     * @param encounterId encounter id
+     * @param requestDTO the requestDTO
      * @return BirthHistoryDTO Details
      */
-    @PostMapping("/medical-review/birth-history/{encounterId}")
-    BirthHistoryDTO getBirthHistory(@RequestHeader("Authorization") String token, @RequestHeader("client") String client, @PathVariable("encounterId") String encounterId);
+    @PostMapping("/medical-review/birth-history")
+    BirthHistoryDTO getBirthHistory(@RequestHeader("Authorization") String token, @RequestHeader("client") String client, @RequestBody RequestDTO requestDTO);
 }

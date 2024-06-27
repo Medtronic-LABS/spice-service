@@ -136,13 +136,13 @@ public class MedicalReviewServiceImpl implements MedicalReviewService {
     /**
      * Get Birth-History Details
      *
-     * @param encounterId encounter id
+     * @param requestDTO the requestDTO
      * @return BirthHistoryDTO Details
      */
     @Override
-    public BirthHistoryDTO getBirthHistory(String encounterId) {
+    public BirthHistoryDTO getBirthHistory(RequestDTO requestDTO) {
         return fhirServiceApiInterface.getBirthHistory(CommonUtil.getAuthToken(), CommonUtil.getClient(),
-                encounterId);
+                requestDTO);
     }
 
     /**

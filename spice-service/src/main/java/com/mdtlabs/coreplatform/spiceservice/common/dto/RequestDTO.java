@@ -80,4 +80,6 @@ public class RequestDTO {
 
     private String prescriptionId;
 
+    private String motherPatientId;
+
 }

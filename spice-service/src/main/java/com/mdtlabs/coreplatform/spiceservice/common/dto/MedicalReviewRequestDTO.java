@@ -19,4 +19,10 @@ public class MedicalReviewRequestDTO {
     private String encounterId;
 
     private String assessmentName;
+
+    private String type;
+
+    private String childId;
+
+    private String motherId;
 }
