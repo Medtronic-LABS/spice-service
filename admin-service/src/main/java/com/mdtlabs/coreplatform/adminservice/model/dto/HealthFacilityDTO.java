@@ -5,7 +5,6 @@ import java.util.List;
 import com.mdtlabs.coreplatform.commonservice.common.model.dto.UserResponseDTO;
 import com.mdtlabs.coreplatform.commonservice.common.model.dto.VillageDTO;
 import com.mdtlabs.coreplatform.commonservice.common.model.entity.ClinicalWorkflow;
-import com.mdtlabs.coreplatform.commonservice.common.model.entity.Village;
 
 import lombok.Data;
 
@@ -29,9 +28,9 @@ public class HealthFacilityDTO {
 
     private String address;
 
-    private ChiefdomDTO chiefdom;
+    private SubCountyDTO subCountyDTO;
 
-    private DistrictDTO district;
+    private CountyDTO county;
 
     private String cityName;
 

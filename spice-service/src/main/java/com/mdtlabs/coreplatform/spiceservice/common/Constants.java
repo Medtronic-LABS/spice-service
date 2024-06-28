@@ -107,7 +107,7 @@ public class Constants {
     public static final String MEDICAL_REVIEW = "medicalReview";
     public static final String ASSESSMENT = "assessment";
     public static final String CHILDHOOD_VISIT = "CHILDHOOD_VISIT";
-    public static final String DISTRICT_ID = "districtId";
+    public static final String COUNTY_ID = "countyId";
     public static final String DELIVERY_TYPE = "delivery_type";
     public static final String DELIVERY_BY = "delivery_by";
     public static final String DELIVERY_AT = "delivery_at";

@@ -4,7 +4,9 @@ import static org.junit.Assert.assertNotNull;
 import static org.junit.Assert.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
-import static org.mockito.Mockito.*;
+import static org.mockito.Mockito.times;
+import static org.mockito.Mockito.verify;
+import static org.mockito.Mockito.when;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -292,12 +294,12 @@ class HealthFacilityServiceTest {
     }
 
     @Test
-    void getHealthFacilitiesByChiefdomId() {
-        Long chiefdomId = 1l;
+    void getHealthFacilitiesBySubCountyId() {
+        Long subCountyId = 1l;
         List<HealthFacility> healthFacilities = List.of(TestDataProvider.getHealthFacility());
 
-        when(healthFacilityRepository.findByChiefdom_IdAndIsDeleted(chiefdomId, false)).thenReturn(healthFacilities);
-        List<HealthFacilityDTO> response = healthFacilityService.getHealthFacilitiesByChiefdomId(chiefdomId);
+        when(healthFacilityRepository.findBySubCounty_IdAndIsDeleted(subCountyId, false)).thenReturn(healthFacilities);
+        List<HealthFacilityDTO> response = healthFacilityService.getHealthFacilitiesBySubCountyId(subCountyId);
         assertNotNull(response);
     }
 
@@ -345,26 +347,26 @@ class HealthFacilityServiceTest {
     }
 
     @Test
-    @DisplayName("Should return all health facilities by district id when exist")
-    public void shouldReturnAllHealthFacilitiesByDistrictIdWhenExist() {
+    @DisplayName("Should return all health facilities by county id when exist")
+    public void shouldReturnAllHealthFacilitiesByCountyIdWhenExist() {
         SearchRequestDTO requestDTO = new SearchRequestDTO();
-        requestDTO.setDistrictId(1L);
+        requestDTO.setCountyId(1L);
         List<HealthFacility> mockFacilities = List.of(new HealthFacility());
 
-        when(healthFacilityRepository.findAllByDistrictIdAndIsDeletedFalseAndIsActiveTrue(requestDTO.getDistrictId())).thenReturn(mockFacilities);
+        when(healthFacilityRepository.findAllByCountyIdAndIsDeletedFalseAndIsActiveTrue(requestDTO.getCountyId())).thenReturn(mockFacilities);
 
-        List<HealthFacilityDTO> response = healthFacilityService.getAllHealthFacilitiesByDistrictId(requestDTO);
+        List<HealthFacilityDTO> response = healthFacilityService.getAllHealthFacilitiesByCountyId(requestDTO);
 
         assertEquals(1, response.size());
     }
 
     @Test
-    @DisplayName("Should throw DataNotFoundException when district id is null")
-    public void shouldThrowDataNotFoundExceptionWhenDistrictIdIsNull() {
+    @DisplayName("Should throw DataNotFoundException when county id is null")
+    public void shouldThrowDataNotFoundExceptionWhenCountyIdIsNull() {
         SearchRequestDTO requestDTO = new SearchRequestDTO();
-        requestDTO.setDistrictId(null);
+        requestDTO.setCountyId(null);
 
-        Assertions.assertThrows(DataNotFoundException.class, () -> healthFacilityService.getAllHealthFacilitiesByDistrictId(requestDTO));
+        Assertions.assertThrows(DataNotFoundException.class, () -> healthFacilityService.getAllHealthFacilitiesByCountyId(requestDTO));
     }
 
     @Test

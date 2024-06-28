@@ -5,7 +5,13 @@ import java.util.List;
 import java.util.Map;
 import java.util.Objects;
 
+import com.mdtlabs.coreplatform.adminservice.model.dto.CountyDTO;
+import com.mdtlabs.coreplatform.adminservice.model.dto.SubCountyDTO;
+import com.mdtlabs.coreplatform.adminservice.repository.CountyRepository;
+import com.mdtlabs.coreplatform.adminservice.repository.SubCountyRepository;
 import com.mdtlabs.coreplatform.commonservice.common.model.entity.ApiRolePermission;
+import com.mdtlabs.coreplatform.commonservice.common.model.entity.County;
+import com.mdtlabs.coreplatform.commonservice.common.model.entity.SubCounty;
 import com.mdtlabs.coreplatform.commonservice.common.repository.ApiRolePermissionRepository;
 
 import org.apache.commons.lang3.StringUtils;
@@ -17,15 +23,11 @@ import org.springframework.data.domain.Pageable;
 import org.springframework.data.domain.Sort.Order;
 import org.springframework.stereotype.Service;
 
-import com.mdtlabs.coreplatform.adminservice.model.dto.ChiefdomDTO;
 import com.mdtlabs.coreplatform.adminservice.model.dto.DataRequestDTO;
-import com.mdtlabs.coreplatform.adminservice.model.dto.DistrictDTO;
 import com.mdtlabs.coreplatform.adminservice.model.entity.Culture;
 import com.mdtlabs.coreplatform.adminservice.model.entity.HealthFacilityTypes;
-import com.mdtlabs.coreplatform.adminservice.repository.ChiefdomRepository;
 import com.mdtlabs.coreplatform.adminservice.repository.CountryRepository;
 import com.mdtlabs.coreplatform.adminservice.repository.CultureRespository;
-import com.mdtlabs.coreplatform.adminservice.repository.DistrictRepository;
 import com.mdtlabs.coreplatform.adminservice.repository.HealthFacilityTypeRepository;
 import com.mdtlabs.coreplatform.adminservice.repository.VillageRepository;
 import com.mdtlabs.coreplatform.adminservice.service.DataService;
@@ -34,9 +36,7 @@ import com.mdtlabs.coreplatform.commonservice.common.Constants;
 import com.mdtlabs.coreplatform.commonservice.common.model.dto.ResponseListDTO;
 import com.mdtlabs.coreplatform.commonservice.common.model.dto.SearchRequestDTO;
 import com.mdtlabs.coreplatform.commonservice.common.model.dto.VillageDTO;
-import com.mdtlabs.coreplatform.commonservice.common.model.entity.Chiefdom;
 import com.mdtlabs.coreplatform.commonservice.common.model.entity.Country;
-import com.mdtlabs.coreplatform.commonservice.common.model.entity.District;
 import com.mdtlabs.coreplatform.commonservice.common.model.entity.Village;
 import com.mdtlabs.coreplatform.commonservice.common.util.Pagination;
 
@@ -51,10 +51,10 @@ import com.mdtlabs.coreplatform.commonservice.common.util.Pagination;
 public class DataServiceImpl implements DataService {
 
     @Autowired
-    private DistrictRepository districtRepository;
+    private CountyRepository countyRepository;
 
     @Autowired
-    private ChiefdomRepository chiefdomRepository;
+    private SubCountyRepository subCountyRepository;
 
     @Autowired
     private VillageRepository villageRepository;
@@ -77,7 +77,7 @@ public class DataServiceImpl implements DataService {
      * {@inheritDoc}
      */
     public List<VillageDTO> getVillages(DataRequestDTO request) {
-        List<Village> villages = villageRepository.getVillages(request.getCountryId(), request.getDistrictId(), request.getChiefdomId(), request.getSearchTerm());
+        List<Village> villages = villageRepository.getVillages(request.getCountryId(), request.getCountyId(), request.getSubCountyId(), request.getSearchTerm());
         List<VillageDTO> villageResponse = new ArrayList<>();
         if (!Objects.isNull(villages) && !villages.isEmpty()) {
             villageResponse = mapper.map(villages, new TypeToken<List<VillageDTO>>() {
@@ -96,7 +96,7 @@ public class DataServiceImpl implements DataService {
             chiefdomResponse = mapper.map(chiefdoms, new TypeToken<List<ChiefdomDTO>>() {
             }.getType());
         }
-        return chiefdomResponse;
+        return subCountyResponse;
     }
 
     /**
@@ -109,7 +109,7 @@ public class DataServiceImpl implements DataService {
             districtResponse = mapper.map(districts, new TypeToken<List<DistrictDTO>>() {
             }.getType());
         }
-        return districtResponse;
+        return countyResponse;
     }
 
     /**
@@ -124,7 +124,7 @@ public class DataServiceImpl implements DataService {
             return response;
         }
         if (0 < request.getLimit()) {
-            List<Order> orders = List.of(Order.by("districtName"), Order.by("chiefdomName"), Order.by("villageName"));
+            List<Order> orders = List.of(Order.by("countyName"), Order.by("subCountyName"), Order.by("villageName"));
             pageable = Pagination.setPagination(request.getSkip(), request.getLimit(), orders);
         }
         Page<Map<String, Object>> villages = villageRepository.getRegionDetailsByCountry(request.getCountryId(), searchTerm, pageable);

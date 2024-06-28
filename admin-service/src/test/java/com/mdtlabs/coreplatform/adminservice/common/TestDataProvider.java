@@ -2,10 +2,10 @@ package com.mdtlabs.coreplatform.adminservice.common;
 
 import java.util.List;
 
-import com.mdtlabs.coreplatform.commonservice.common.model.entity.Chiefdom;
 import com.mdtlabs.coreplatform.commonservice.common.model.entity.Country;
-import com.mdtlabs.coreplatform.commonservice.common.model.entity.District;
+import com.mdtlabs.coreplatform.commonservice.common.model.entity.County;
 import com.mdtlabs.coreplatform.commonservice.common.model.entity.HealthFacility;
+import com.mdtlabs.coreplatform.commonservice.common.model.entity.SubCounty;
 import com.mdtlabs.coreplatform.commonservice.common.model.entity.Village;
 
 public class TestDataProvider {
@@ -21,20 +21,20 @@ public class TestDataProvider {
         return List.of(getCountry());
     }
 
-    public static District getDistrict() {
-        District district = new District();
-        district.setId(1L);
-        district.setName("northern region");
-        district.setCode("1");
-        return district;
+    public static County getCounty() {
+        County county = new County();
+        county.setId(1L);
+        county.setName("northern region");
+        county.setCode("1");
+        return county;
     }
 
-    public static Chiefdom getChiefdom() {
-        Chiefdom chiefdom = new Chiefdom();
-        chiefdom.setId(1L);
-        chiefdom.setName("bombali");
-        chiefdom.setCode("1");
-        return chiefdom;
+    public static SubCounty getSubCounty() {
+        SubCounty subCounty = new SubCounty();
+        subCounty.setId(1L);
+        subCounty.setName("bombali");
+        subCounty.setCode("1");
+        return subCounty;
     }
 
     public static HealthFacility getHealthFacility() {

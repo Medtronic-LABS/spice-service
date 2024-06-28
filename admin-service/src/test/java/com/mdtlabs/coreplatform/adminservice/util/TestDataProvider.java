@@ -37,13 +37,13 @@ import com.mdtlabs.coreplatform.commonservice.common.model.dto.UserDTO;
 import com.mdtlabs.coreplatform.commonservice.common.model.dto.UserRequestDTO;
 import com.mdtlabs.coreplatform.commonservice.common.model.dto.UserResponseDTO;
 import com.mdtlabs.coreplatform.commonservice.common.model.dto.VillageDTO;
-import com.mdtlabs.coreplatform.commonservice.common.model.entity.Chiefdom;
 import com.mdtlabs.coreplatform.commonservice.common.model.entity.ClinicalWorkflow;
 import com.mdtlabs.coreplatform.commonservice.common.model.entity.Country;
-import com.mdtlabs.coreplatform.commonservice.common.model.entity.District;
+import com.mdtlabs.coreplatform.commonservice.common.model.entity.County;
 import com.mdtlabs.coreplatform.commonservice.common.model.entity.HealthFacility;
 import com.mdtlabs.coreplatform.commonservice.common.model.entity.Organization;
 import com.mdtlabs.coreplatform.commonservice.common.model.entity.Role;
+import com.mdtlabs.coreplatform.commonservice.common.model.entity.SubCounty;
 import com.mdtlabs.coreplatform.commonservice.common.model.entity.Timezone;
 import com.mdtlabs.coreplatform.commonservice.common.model.entity.User;
 import com.mdtlabs.coreplatform.commonservice.common.model.entity.Village;
@@ -235,9 +235,9 @@ public class TestDataProvider {
     public static HealthFacilityRequestDTO getHealthFacilityRequestDTO() {
         HealthFacilityRequestDTO requestDTO = new HealthFacilityRequestDTO();
         requestDTO.setName("ABC");
-        requestDTO.setChiefdom(getChiefdom());
+        requestDTO.setSubCounty(getSubCounty());
         requestDTO.setTenantId(TestConstants.ONE);
-        requestDTO.setDistrict(getDistrict());
+        requestDTO.setCounty(getCounty());
         requestDTO.setCountry(getCountry());
         requestDTO.setUsers(List.of(getUserRequestDTO()));
         requestDTO.setParentTenantId(3l);
@@ -274,9 +274,9 @@ public class TestDataProvider {
     public static HealthFacility getHealthFacility() {
         HealthFacility healthFacility = new HealthFacility();
         healthFacility.setName("ABC");
-        healthFacility.setChiefdom(getChiefdom());
+        healthFacility.setSubCounty(getSubCounty());
         healthFacility.setTenantId(TestConstants.ONE);
-        healthFacility.setDistrict(getDistrict());
+        healthFacility.setCounty(getCounty());
         healthFacility.setCountry(getCountry());
         healthFacility.setLinkedVillages(List.of(getVillage()));
         return healthFacility;
@@ -292,23 +292,23 @@ public class TestDataProvider {
     public static HealthFacilityDTO getHealthFacilityDTO() {
         HealthFacilityDTO healthFacility = new HealthFacilityDTO();
         healthFacility.setName("ABC");
-        healthFacility.setChiefdom(new ChiefdomDTO());
+        healthFacility.setSubCountyDTO(new SubCountyDTO());
         healthFacility.setTenantId(TestConstants.ONE);
-        healthFacility.setDistrict(new DistrictDTO());
+        healthFacility.setCounty(new CountyDTO());
         healthFacility.setLinkedVillages(List.of(new VillageDTO()));
         return healthFacility;
     }
 
-    public static Chiefdom getChiefdom() {
-        Chiefdom chiefdom = new Chiefdom();
-        chiefdom.setName("Chiefdom");
-        return chiefdom;
+    public static SubCounty getSubCounty() {
+        SubCounty subCounty = new SubCounty();
+        subCounty.setName("SubCounty");
+        return subCounty;
     }
 
-    public static District getDistrict() {
-        District district = new District();
-        district.setName("District");
-        return district;
+    public static County getCounty() {
+        County county = new County();
+        county.setName("County");
+        return county;
     }
 
     public static ClinicalWorkflow getClinicalWorkflow() {

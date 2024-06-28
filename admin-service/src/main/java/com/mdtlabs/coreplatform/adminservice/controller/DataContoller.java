@@ -3,6 +3,9 @@ package com.mdtlabs.coreplatform.adminservice.controller;
 import java.util.List;
 import java.util.Map;
 
+import com.mdtlabs.coreplatform.adminservice.model.dto.CountyDTO;
+import com.mdtlabs.coreplatform.adminservice.model.dto.SubCountyDTO;
+import com.mdtlabs.coreplatform.commonservice.common.Constants;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -14,7 +17,6 @@ import org.springframework.web.bind.annotation.RestController;
 
 import com.mdtlabs.coreplatform.adminservice.message.SuccessCode;
 import com.mdtlabs.coreplatform.adminservice.message.SuccessResponse;
-import com.mdtlabs.coreplatform.adminservice.model.dto.ChiefdomDTO;
 import com.mdtlabs.coreplatform.adminservice.model.dto.DataRequestDTO;
 import com.mdtlabs.coreplatform.adminservice.model.dto.DistrictDTO;
 import com.mdtlabs.coreplatform.adminservice.model.entity.Culture;
@@ -31,7 +33,7 @@ import com.mdtlabs.coreplatform.commonservice.common.model.entity.ApiRolePermiss
 
 /**
  * <p>
- * The DataContoller class is a REST controller that handles requests related to chiefdom, district.
+ * The DataContoller class is a REST controller that handles requests related to subCounty, county.
  * </p>
  *
  * @author Karthick M
@@ -77,11 +79,10 @@ public class DataContoller {
      * @param request The {@link DataRequestDTO} containing the search criteria for chiefdoms.
      * @return A {@link SuccessResponse<ChiefdomDTO>} containing the list of chiefdoms matching the criteria.
      */
-    @PostMapping("/chiefdom-list")
-    public SuccessResponse<ChiefdomDTO> getChiefdoms(@RequestBody DataRequestDTO request) {
+    @PostMapping("/subCounty-list")
+    public SuccessResponse<SubCountyDTO> getSubCounties(@RequestBody DataRequestDTO request) {
         Logger.logInfo("In Data Controller, getting villages list");
-        List<ChiefdomDTO> chiefdoms = dataService.getChiefDoms(request);
-
+        List<SubCountyDTO> subCounties = dataService.getSubCounties(request);
         return new SuccessResponse<>(SuccessCode.GET_CHIEFDOM_LIST, chiefdoms,
                 HttpStatus.OK);
     }
@@ -98,8 +99,8 @@ public class DataContoller {
      * @param request The {@link DataRequestDTO} containing the search criteria for districts.
      * @return A {@link SuccessResponse<DistrictDTO>} containing the list of districts matching the criteria.
      */
-    @PostMapping("/district-list")
-    public SuccessResponse<DistrictDTO> getDistricts(@RequestBody DataRequestDTO request) {
+    @PostMapping("/county-list")
+    public SuccessResponse<CountyDTO> getCounties(@RequestBody DataRequestDTO request) {
         Logger.logInfo("In Data Controller, getting villages list");
         List<DistrictDTO> districts = dataService.getDistricts(request);
 
@@ -173,8 +174,8 @@ public class DataContoller {
      * @param request The {@link DataRequestDTO} containing the search criteria for the district.
      * @return A {@link List<VillageDTO>} containing the villages within the specified district.
      */
-    @PostMapping("/district/villages-list")
-    public List<VillageDTO> getVillagesByDistrict(@RequestBody DataRequestDTO request) {
+    @PostMapping("/county/villages-list")
+    public List<VillageDTO> getVillagesByCounty(@RequestBody DataRequestDTO request) {
         Logger.logInfo("In Data Controller, getting villages list");
         List<VillageDTO> villages = dataService.getVillages(request);
 

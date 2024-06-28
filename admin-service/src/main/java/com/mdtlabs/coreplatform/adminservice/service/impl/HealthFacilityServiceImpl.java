@@ -220,8 +220,8 @@ public class HealthFacilityServiceImpl implements HealthFacilityService {
     /**
      * {@inheritDoc}
      */
-    public List<HealthFacilityDTO> getHealthFacilitiesByChiefdomId(Long chiefdomId) {
-        List<HealthFacility> healthFacilities = healthFacilityRepository.findByChiefdom_IdAndIsDeleted(chiefdomId, false);
+    public List<HealthFacilityDTO> getHealthFacilitiesBySubCountyId(Long subCountyId) {
+        List<HealthFacility> healthFacilities = healthFacilityRepository.findBySubCounty_IdAndIsDeleted(subCountyId, false);
         return new ModelMapper().map(healthFacilities, new TypeToken<List<HealthFacilityDTO>>() {
         }.getType());
     }
@@ -262,12 +262,12 @@ public class HealthFacilityServiceImpl implements HealthFacilityService {
     /**
      * {@inheritDoc}
      */
-    public List<HealthFacilityDTO> getAllHealthFacilitiesByDistrictId(SearchRequestDTO requestDTO) {
-        if (Objects.isNull(requestDTO.getDistrictId())) {
+    public List<HealthFacilityDTO> getAllHealthFacilitiesByCountyId(SearchRequestDTO requestDTO) {
+        if (Objects.isNull(requestDTO.getCountyId())) {
             throw new DataNotFoundException(1010);
         }
-        return mapHealthFacilityToDTO(healthFacilityRepository.findAllByDistrictIdAndIsDeletedFalseAndIsActiveTrue(
-                requestDTO.getDistrictId()));
+        return mapHealthFacilityToDTO(healthFacilityRepository.findAllByCountyIdAndIsDeletedFalseAndIsActiveTrue(
+                requestDTO.getCountyId()));
     }
 
     /**

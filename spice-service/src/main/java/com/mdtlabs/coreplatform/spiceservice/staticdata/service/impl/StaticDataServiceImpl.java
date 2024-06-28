@@ -143,7 +143,7 @@ public class StaticDataServiceImpl implements StaticDataService {
         response.setConsentForm(getConsentForm());
         response.setClinicalIds(clinicalIds);
         response.setUserHealthFacilities(tenantHealthFacilities);
-        List<HealthFacilityDTO> healthFacilities = adminServiceApiInterface.getHealthFacilitiesByChiefdom(CommonUtil.getAuthToken(), userDTO.getClient(), response.getDefaultHealthFacility().getChiefdom().getId());
+        List<HealthFacilityDTO> healthFacilities = adminServiceApiInterface.getHealthFacilitiesBySubCounty(CommonUtil.getAuthToken(), userDTO.getClient(), response.getDefaultHealthFacility().getSubCountyDTO().getId());
         response.setNearestHealthFacilities(healthFacilities);
         UserResponseDTO userResponse = userServiceApiInterface.getUserVillages(CommonUtil.getAuthToken(), userDTO.getClient(),
                 userDTO.getId()).getBody();

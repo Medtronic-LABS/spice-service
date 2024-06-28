@@ -3,11 +3,9 @@ package com.mdtlabs.coreplatform.adminservice.repository;
 import java.util.List;
 
 import org.springframework.data.jpa.repository.JpaRepository;
-import org.springframework.data.jpa.repository.Query;
-import org.springframework.data.repository.query.Param;
 import org.springframework.stereotype.Repository;
 
-import com.mdtlabs.coreplatform.commonservice.common.model.entity.District;
+import com.mdtlabs.coreplatform.commonservice.common.model.entity.County;
 
 /**
  * <p>
@@ -20,7 +18,7 @@ import com.mdtlabs.coreplatform.commonservice.common.model.entity.District;
  * @author Divya S
  */
 @Repository
-public interface DistrictRepository extends JpaRepository<District, Long> {
+public interface CountyRepository extends JpaRepository<County, Long> {
 
     /**
      * Finds districts by country ID, excluding those marked as deleted.

@@ -17,10 +17,10 @@ public class RegionDataDTO {
     private Long countryId;
     private String countryName;
 
-    private String districtName;
-    private Long districtId;
+    private String countyName;
+    private Long countyId;
 
-    private String chiefdomName;
-    private Long chiefdomId;
+    private String subCountyName;
+    private Long subCountyId;
 
 }

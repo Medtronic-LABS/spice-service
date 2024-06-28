@@ -12,11 +12,11 @@ public class DataRequestDTO {
 
     private Long countryId;
 
-    private Long districtId;
+    private Long countyId;
 
     private Long healthFacilityId;
 
-    private Long chiefdomId;
+    private Long subCountyId;
 
     private String searchTerm;
 }

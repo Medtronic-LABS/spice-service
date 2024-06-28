@@ -3,7 +3,7 @@ package com.mdtlabs.coreplatform.adminservice.service;
 import java.util.List;
 import java.util.Map;
 
-import com.mdtlabs.coreplatform.adminservice.model.dto.ChiefdomDTO;
+import com.mdtlabs.coreplatform.adminservice.model.dto.CountyDTO;
 import com.mdtlabs.coreplatform.adminservice.model.dto.DataRequestDTO;
 import com.mdtlabs.coreplatform.adminservice.model.dto.DistrictDTO;
 import com.mdtlabs.coreplatform.adminservice.model.entity.Culture;
@@ -47,7 +47,7 @@ public interface DataService {
      * @param request The {@link DataRequestDTO} containing the filtering criteria for chiefdoms.
      * @return A list of {@link ChiefdomDTO} objects that match the filtering criteria.
      */
-    List<ChiefdomDTO> getChiefDoms(DataRequestDTO request);
+    List<SubCountyDTO> getSubCounties(DataRequestDTO request);
 
     /**
      * Retrieves a list of districts based on the criteria specified in the {@link DataRequestDTO}.
@@ -60,7 +60,7 @@ public interface DataService {
      * @param request The {@link DataRequestDTO} containing the filtering criteria for districts.
      * @return A list of {@link DistrictDTO} objects that match the criteria.
      */
-    List<DistrictDTO> getDistricts(DataRequestDTO request);
+    List<CountyDTO> getCounties(DataRequestDTO request);
 
     /**
      * Retrieves detailed region data based on the criteria specified in the {@link SearchRequestDTO}.

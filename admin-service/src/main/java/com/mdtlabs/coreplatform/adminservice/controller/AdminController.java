@@ -228,10 +228,10 @@ public class AdminController {
      * @param requestDto The search criteria containing the district ID.
      * @return A {@link SuccessResponse<HealthFacilityDTO>} containing the list of health facilities within the specified district and the total count.
      */
-    @PostMapping("/healthfacilities-by-district-id")
+    @PostMapping("/healthfacilities-by-county-id")
     public SuccessResponse<HealthFacilityDTO> getAllHealthFacilities(@RequestBody SearchRequestDTO requestDto) {
-        List<HealthFacilityDTO> healthFacilityDTOS = healthFacilityService.getAllHealthFacilitiesByDistrictId(requestDto);
-        return new SuccessResponse<>(SuccessCode.GET_HEALTH_FACILITIES_BY_DISTRICT_ID,
+        List<HealthFacilityDTO> healthFacilityDTOS = healthFacilityService.getAllHealthFacilitiesByCountyId(requestDto);
+        return new SuccessResponse<>(SuccessCode.GET_HEALTH_FACILITIES_BY_COUNTY_ID,
                 healthFacilityDTOS,
                 Long.valueOf(healthFacilityDTOS.size()),
                 HttpStatus.OK);
@@ -347,9 +347,9 @@ public class AdminController {
      * @param chiefdomId The ID of the chiefdom for which health facilities are to be retrieved.
      * @return A list of {@link HealthFacilityDTO} objects representing the health facilities within the specified chiefdom.
      */
-    @PostMapping("/healthfacility/chiefdom-list/{chiefdomId}")
-    public List<HealthFacilityDTO> getHealthFacilitiesByChiefdom(@PathVariable("chiefdomId") Long chiefdomId) {
-        List<HealthFacilityDTO> response = healthFacilityService.getHealthFacilitiesByChiefdomId(chiefdomId);
+    @PostMapping("/healthfacility/subCounty-list/{subCountyId}")
+    public List<HealthFacilityDTO> getHealthFacilitiesBySubCounty(@PathVariable("subCountyId") Long subCountyId) {
+        List<HealthFacilityDTO> response = healthFacilityService.getHealthFacilitiesBySubCountyId(subCountyId);
         return response;
     }
 

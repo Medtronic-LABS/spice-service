@@ -227,9 +227,9 @@ public class TestDataProvider {
     public static VillageDTO getVillage() {
         VillageDTO village = new VillageDTO();
 
-        village.setChiefdomId(1l);
+        village.setSubCountyId(1l);
         village.setCountryId(1l);
-        village.setDistrictId(1l);
+        village.setCountyId(1l);
         village.setId(1l);
         village.setName("village1");
 //        village.setVillagecode("012");
@@ -240,8 +240,8 @@ public class TestDataProvider {
         HealthFacilityDTO healthFacility = new HealthFacilityDTO();
         healthFacility.setName("ABC");
         healthFacility.setTenantId(TestConstants.ONE);
-        ChiefdomDTO chiefdomDTO = new ChiefdomDTO();
-        healthFacility.setChiefdom(chiefdomDTO);
+        SubCountyDTO subCountyDTO = new SubCountyDTO();
+        healthFacility.setSubCountyDTO(subCountyDTO);
         ClinicalWorkflow workflow = new ClinicalWorkflow();
         workflow.setWorkflowName("iccm");
         healthFacility.setClinicalWorkflows(List.of(workflow));

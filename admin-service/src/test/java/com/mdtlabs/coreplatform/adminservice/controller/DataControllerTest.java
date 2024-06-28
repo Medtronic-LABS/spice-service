@@ -18,7 +18,7 @@ import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.PathVariable;
 
 import com.mdtlabs.coreplatform.adminservice.message.SuccessResponse;
-import com.mdtlabs.coreplatform.adminservice.model.dto.ChiefdomDTO;
+import com.mdtlabs.coreplatform.adminservice.model.dto.CountyDTO;
 import com.mdtlabs.coreplatform.adminservice.model.dto.DataRequestDTO;
 import com.mdtlabs.coreplatform.adminservice.model.dto.DistrictDTO;
 import com.mdtlabs.coreplatform.adminservice.model.entity.Culture;
@@ -51,22 +51,22 @@ public class DataControllerTest {
     }
 
     @Test
-    void getChiefdoms() {
+    void getSubCounties() {
         DataRequestDTO request = new DataRequestDTO();
-        List<ChiefdomDTO> chiefdoms = List.of(new ChiefdomDTO());
-        when(dataService.getChiefDoms(request)).thenReturn(chiefdoms);
+        List<SubCountyDTO> subCounties = List.of(new SubCountyDTO());
+        when(dataService.getSubCounties(request)).thenReturn(subCounties);
 
-        SuccessResponse<ChiefdomDTO> response = dataContoller.getChiefdoms(request);
+        SuccessResponse<SubCountyDTO> response = dataContoller.getSubCounties(request);
         assertNotNull(response);    
     }
 
     @Test
-    void getDistricts() {
+    void getCounties() {
         DataRequestDTO request = new DataRequestDTO();
-        List<DistrictDTO> districts = List.of(new DistrictDTO());
-        when(dataService.getDistricts(request)).thenReturn(districts);
+        List<CountyDTO> counties = List.of(new CountyDTO());
+        when(dataService.getCounties(request)).thenReturn(counties);
 
-        SuccessResponse<DistrictDTO> response = dataContoller.getDistricts(request);
+        SuccessResponse<CountyDTO> response = dataContoller.getCounties(request);
         assertNotNull(response);    
     }
 
@@ -92,12 +92,12 @@ public class DataControllerTest {
     } 
 
     @Test
-    void getVillagesByDistrict() {
+    void getVillagesByCounty() {
         DataRequestDTO request = new DataRequestDTO();
         List<VillageDTO> villages = List.of(new VillageDTO());
         when(dataService.getVillages(request)).thenReturn(villages);
 
-        List<VillageDTO> response = dataContoller.getVillagesByDistrict(request);
+        List<VillageDTO> response = dataContoller.getVillagesByCounty(request);
         assertNotNull(response);    
     }
 

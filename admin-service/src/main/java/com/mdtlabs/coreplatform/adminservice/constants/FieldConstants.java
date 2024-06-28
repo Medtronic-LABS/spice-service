@@ -15,8 +15,8 @@ public final class FieldConstants {
     //health facility params
     public static final String PHU_FOCAL_PERSON_NAME = "phu_focal_person_name";
     public static final String PHU_FOCAL_PERSON_NUMBER = "phu_focal_person_number";
-    public static final String DISTRICT_ID = "district_id";
-    public static final String CHIEFDOM_ID = "chiefdom_id";
+    public static final String COUNTY_ID = "county_id";
+    public static final String SUB_COUNTY_ID = "sub_county_id";
     public static final String LATITUDE = "latitude";
     public static final String LONGITUDE = "longitude";
     public static final String POSTAL_CODE = "postalCode";

@@ -3,13 +3,14 @@ package com.mdtlabs.coreplatform.adminservice.controller;
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertNotNull;
 import static org.mockito.Mockito.doNothing;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
 
-import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
@@ -231,13 +232,13 @@ public class AdminControllerTest {
     }
 
     @Test
-    void getHealthFacilitiesByChiefdom() {
+    void getHealthFacilitiesBySubCounty() {
         Long id = 1l;
         List<HealthFacilityDTO> healthFacilityDTOs = new ArrayList<>();
 
-        when(healthFacilityService.getHealthFacilitiesByChiefdomId(id)).thenReturn(healthFacilityDTOs);
+        when(healthFacilityService.getHealthFacilitiesBySubCountyId(id)).thenReturn(healthFacilityDTOs);
 
-        List<HealthFacilityDTO> response = adminController.getHealthFacilitiesByChiefdom(id);
+        List<HealthFacilityDTO> response = adminController.getHealthFacilitiesBySubCounty(id);
         assertNotNull(response);
     }
 
@@ -265,12 +266,12 @@ public class AdminControllerTest {
     }
 
     @Test
-    @DisplayName("Should return all health facilities by district id when exist")
-    public void shouldReturnAllHealthFacilitiesByDistrictIdWhenExist() {
+    @DisplayName("Should return all health facilities by county id when exist")
+    public void shouldReturnAllHealthFacilitiesByCountyIdWhenExist() {
         SearchRequestDTO requestDTO = new SearchRequestDTO();
         List<HealthFacilityDTO> mockFacilities = List.of(new HealthFacilityDTO());
 
-        when(healthFacilityService.getAllHealthFacilitiesByDistrictId(requestDTO)).thenReturn(mockFacilities);
+        when(healthFacilityService.getAllHealthFacilitiesByCountyId(requestDTO)).thenReturn(mockFacilities);
 
         SuccessResponse<HealthFacilityDTO> response = adminController.getAllHealthFacilities(requestDTO);
 
@@ -278,12 +279,12 @@ public class AdminControllerTest {
     }
 
     @Test
-    @DisplayName("Should return empty list when no health facilities exist for district id")
-    public void shouldReturnEmptyListWhenNoHealthFacilitiesExistForDistrictId() {
+    @DisplayName("Should return empty list when no health facilities exist for county id")
+    public void shouldReturnEmptyListWhenNoHealthFacilitiesExistForCountyId() {
         List<HealthFacilityDTO> mockFacilities = new ArrayList<>();
         SearchRequestDTO requestDTO = new SearchRequestDTO();
 
-        when(healthFacilityService.getAllHealthFacilitiesByDistrictId(requestDTO)).thenReturn(mockFacilities);
+        when(healthFacilityService.getAllHealthFacilitiesByCountyId(requestDTO)).thenReturn(mockFacilities);
 
         SuccessResponse<HealthFacilityDTO> response = adminController.getAllHealthFacilities(requestDTO);
 

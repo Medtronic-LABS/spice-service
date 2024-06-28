@@ -156,7 +156,7 @@ public class TestConstants {
             "\"type\":[{\"coding\":[{\"system\":\"http://loinc.org\",\"code\":\"Clinic\"}]}]," +
             "\"name\":\"General Health Facility\",\"telecom\":[{\"system\":\"phone\"," +
             "\"value\":\"8798798798\"}],\"address\":[{\"use\":\"work\",\"type\":\"both\",\"text\":\"21/3,West" +
-            " Park Avenue\",\"district\":\"MADRAS\",\"postalCode\":\"600019\"}]}," +
+            " Park Avenue\",\"county\":\"MADRAS\",\"postalCode\":\"600019\"}]}," +
             "\"search\":{\"mode\":\"match\"}},{\"fullUrl\":\"http://192.168.21.73/fhir/Practitioner/9606\"," +
             "\"resource\":{\"resourceType\":\"Practitioner\",\"id\":\"9606\",\"meta\":{\"versionId\":\"17\"," +
             "\"lastUpdated\":\"2024-05-29T06:48:44.141+00:00\",\"source\":\"#HmBjK3plgXy0FyrF\"}," +
@@ -264,7 +264,7 @@ public class TestConstants {
             "\"type\":[{\"coding\":[{\"system\":\"http://loinc.org\",\"code\":\"Clinic\"}]}],\"name\":\"Nzeveni " +
             "health centre\",\"telecom\":[{\"system\":\"phone\",\"value\":\"725489844\"}]," +
             "\"address\":[{\"use\":\"work\",\"type\":\"physical\",\"text\":\"At Nzeveni Market, About 15 km from " +
-            "Kambu Town.\",\"line\":[\"-2.482\",\"37.891\"],\"city\":\"Kenya, Makueni\",\"district\":\"Makueni\"," +
+            "Kambu Town.\",\"line\":[\"-2.482\",\"37.891\"],\"city\":\"Kenya, Makueni\",\"county\":\"Makueni\"," +
             "\"state\":\"Kibwezi East\",\"postalCode\":\"12692\",\"country\":\"Kenya\"}]}," +
             "\"search\":{\"mode\":\"match\"}},{\"fullUrl\":\"http://13.233.192.11:8090/fhir/Practitioner/2\"," +
             "\"resource\":{\"resourceType\":\"Practitioner\",\"id\":\"2\",\"meta\":{\"versionId\":\"1\"," +

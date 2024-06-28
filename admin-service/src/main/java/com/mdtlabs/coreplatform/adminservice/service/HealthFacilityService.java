@@ -144,7 +144,7 @@ public interface HealthFacilityService {
      * @param chiefdomId The ID of the chiefdom for which to retrieve health facilities.
      * @return A list of {@link HealthFacilityDTO} objects representing the health facilities located in the specified chiefdom.
      */
-    List<HealthFacilityDTO> getHealthFacilitiesByChiefdomId(Long chiefdomId);
+    List<HealthFacilityDTO> getHealthFacilitiesBySubCountyId(Long subCountyId);
 
     /**
      * Retrieves a list of villages associated with a specific health facility.

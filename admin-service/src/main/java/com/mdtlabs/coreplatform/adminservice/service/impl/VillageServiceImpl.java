@@ -25,8 +25,8 @@ import org.springframework.stereotype.Service;
 import org.springframework.web.multipart.MultipartFile;
 
 import com.mdtlabs.coreplatform.adminservice.AdminConstants;
-import com.mdtlabs.coreplatform.adminservice.repository.ChiefdomRepository;
-import com.mdtlabs.coreplatform.adminservice.repository.DistrictRepository;
+import com.mdtlabs.coreplatform.adminservice.repository.CountyRepository;
+import com.mdtlabs.coreplatform.adminservice.repository.SubCountyRepository;
 import com.mdtlabs.coreplatform.adminservice.repository.VillageRepository;
 import com.mdtlabs.coreplatform.adminservice.service.VillageService;
 import com.mdtlabs.coreplatform.commonservice.common.Constants;
@@ -35,11 +35,9 @@ import com.mdtlabs.coreplatform.commonservice.common.exception.DataNotAcceptable
 import com.mdtlabs.coreplatform.commonservice.common.exception.DataNotFoundException;
 import com.mdtlabs.coreplatform.commonservice.common.exception.SpiceValidation;
 import com.mdtlabs.coreplatform.commonservice.common.logger.Logger;
-import com.mdtlabs.coreplatform.commonservice.common.model.entity.Chiefdom;
-import com.mdtlabs.coreplatform.commonservice.common.model.entity.Country;
-import com.mdtlabs.coreplatform.commonservice.common.model.entity.District;
-import com.mdtlabs.coreplatform.commonservice.common.model.entity.HealthFacility;
+import com.mdtlabs.coreplatform.commonservice.common.model.entity.County;
 import com.mdtlabs.coreplatform.commonservice.common.model.entity.Organization;
+import com.mdtlabs.coreplatform.commonservice.common.model.entity.SubCounty;
 import com.mdtlabs.coreplatform.commonservice.common.model.entity.Village;
 import com.mdtlabs.coreplatform.commonservice.common.repository.OrganizationRepository;
 import com.mdtlabs.coreplatform.commonservice.common.util.StringUtil;
@@ -55,10 +53,10 @@ import com.mdtlabs.coreplatform.commonservice.common.util.StringUtil;
 public class VillageServiceImpl implements VillageService {
 
     @Autowired
-    private ChiefdomRepository chiefdomRepository;
+    private SubCountyRepository subCountyRepository;
 
     @Autowired
-    private DistrictRepository districtRepository;
+    private CountyRepository countyRepository;
 
     @Autowired
     private VillageRepository villageRepository;
@@ -167,13 +165,13 @@ public class VillageServiceImpl implements VillageService {
                             rowMap.put(getHeader(cell, formatter), cellValue);
                         }
                         Long countryId = null;
-                        Long districtId = null;
-                        Long chiefdomId = null;
+                        Long countyId = null;
+                        Long subCountyId = null;
                         Long villageId = null;
 
                         String countryName = rowMap.get(AdminConstants.COUNTRY);
-                        String districtName = rowMap.get(AdminConstants.DISTRICT);
-                        String chiefdomName = rowMap.get(AdminConstants.CHIEFDOM);
+                        String countyName = rowMap.get(AdminConstants.COUNTY);
+                        String subCountyName = rowMap.get(AdminConstants.SUB_COUNTY);
                         String villageName = rowMap.get(AdminConstants.VILLAGE);
 
                         if (StringUtils.isEmpty(countryName) || StringUtils.isEmpty(districtName)
@@ -327,10 +325,10 @@ public class VillageServiceImpl implements VillageService {
             Row headerRow = sheet.createRow(0);
             headerRow.createCell(0).setCellValue(AdminConstants.COUNTRY);
             headerRow.createCell(1).setCellValue(AdminConstants.COUNTRY_CODE);
-            headerRow.createCell(2).setCellValue(AdminConstants.DISTRICT);
-            headerRow.createCell(3).setCellValue(AdminConstants.DISTRICT_CODE);
-            headerRow.createCell(4).setCellValue(AdminConstants.CHIEFDOM);
-            headerRow.createCell(5).setCellValue(AdminConstants.CHIEFDOM_CODE);
+            headerRow.createCell(2).setCellValue(AdminConstants.COUNTY);
+            headerRow.createCell(3).setCellValue(AdminConstants.COUNTY_CODE);
+            headerRow.createCell(4).setCellValue(AdminConstants.SUB_COUNTY);
+            headerRow.createCell(5).setCellValue(AdminConstants.SUB_COUNTY_CODE);
             headerRow.createCell(6).setCellValue(AdminConstants.VILLAGE);
             headerRow.createCell(7).setCellValue(AdminConstants.VILLAGE_CODE);
             headerRow.createCell(8).setCellValue(AdminConstants.VILLAGE_TYPE);
@@ -342,10 +340,10 @@ public class VillageServiceImpl implements VillageService {
                 Row row = sheet.createRow(rowNum++);
                 row.createCell(0).setCellValue(String.valueOf(details.get(AdminConstants.KEY_COUNTRY_NAME)));
                 row.createCell(1).setCellValue(String.valueOf(details.get(AdminConstants.KEY_COUNTRY_CODE)));
-                row.createCell(2).setCellValue(String.valueOf(details.get(AdminConstants.KEY_DISTRICT_NAME)));
-                row.createCell(3).setCellValue(String.valueOf(details.get(AdminConstants.KEY_DISTRICT_CODE)));
-                row.createCell(4).setCellValue(String.valueOf(details.get(AdminConstants.KEY_CHIEFDOM_NAME)));
-                row.createCell(5).setCellValue(String.valueOf(details.get(AdminConstants.KEY_CHIEFDOM_CODE)));
+                row.createCell(2).setCellValue(String.valueOf(details.get(AdminConstants.KEY_COUNTY_NAME)));
+                row.createCell(3).setCellValue(String.valueOf(details.get(AdminConstants.KEY_COUNTY_CODE)));
+                row.createCell(4).setCellValue(String.valueOf(details.get(AdminConstants.KEY_SUB_COUNTY_NAME)));
+                row.createCell(5).setCellValue(String.valueOf(details.get(AdminConstants.KEY_SUB_COUNTY_CODE)));
                 row.createCell(6).setCellValue(String.valueOf(details.get(AdminConstants.KEY_VILLAGE_NAME)));
                 row.createCell(7).setCellValue(String.valueOf(details.get(AdminConstants.KEY_VILLAGE_CODE)));
                 row.createCell(8).setCellValue(String.valueOf(details.get(AdminConstants.KEY_VILLAGE_TYPE)));

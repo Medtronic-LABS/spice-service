@@ -3,12 +3,9 @@ package com.mdtlabs.coreplatform.adminservice.repository;
 import java.util.List;
 
 import org.springframework.data.jpa.repository.JpaRepository;
-import org.springframework.data.jpa.repository.Query;
-import org.springframework.data.repository.query.Param;
 import org.springframework.stereotype.Repository;
 
-import com.mdtlabs.coreplatform.commonservice.common.model.entity.Chiefdom;
-import com.mdtlabs.coreplatform.commonservice.common.model.entity.Country;
+import com.mdtlabs.coreplatform.commonservice.common.model.entity.SubCounty;
 
 /**
  * <p>
@@ -21,9 +18,9 @@ import com.mdtlabs.coreplatform.commonservice.common.model.entity.Country;
  * @author Karthick Murugesan Created on Jan 22, 2024
  */
 @Repository
-public interface ChiefdomRepository extends JpaRepository<Chiefdom, Long> {
+public interface SubCountyRepository extends JpaRepository<SubCounty, Long> {
 
-    String GET_CHIEFDOM_BY_DISTRICT = "FROM Chiefdom as chiefdom WHERE chiefdom.district.id=:id AND chiefdom.isDeleted=false AND chiefdom.isActive=true";
+    String GET_SUB_COUNTY_BY_COUNTY = "FROM SubCounty as subCounty WHERE subCounty.county.id=:id AND subCounty.isDeleted=false AND subCounty.isActive=true";
 
     /**
      * Finds chiefdoms by country and district without including deleted entities.
@@ -37,6 +34,6 @@ public interface ChiefdomRepository extends JpaRepository<Chiefdom, Long> {
      * @param districtId The ID of the district within the specified country.
      * @return A list of {@link Chiefdom} entities that match the given country and district IDs and are not marked as deleted.
      */
-    List<Chiefdom> findByCountryIdAndDistrictIdAndIsDeletedFalse(Long countryId, Long districtId);
+    List<SubCounty> findByCountryIdAndCountyIdAndIsDeletedFalse(Long countryId, Long countyId);
 
 }

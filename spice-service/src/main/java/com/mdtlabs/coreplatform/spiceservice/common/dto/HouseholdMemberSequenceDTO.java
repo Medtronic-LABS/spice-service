@@ -12,7 +12,7 @@ import lombok.Data;
 @Data
 public class HouseholdMemberSequenceDTO {
 
-    private String chiefdomCode;
+    private String subCountyCode;
     private String villageCode;
     private String userId;
     private Long sequence;
