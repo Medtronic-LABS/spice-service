@@ -24,4 +24,11 @@ public class SummaryDTO {
 
     private Boolean isTakenToClinic;
 
+    private String malnutritionCondition;
+
+    private String coughCondition;
+
+    private String feverCondition;
+
+    private String diarrheaCondition;
 }

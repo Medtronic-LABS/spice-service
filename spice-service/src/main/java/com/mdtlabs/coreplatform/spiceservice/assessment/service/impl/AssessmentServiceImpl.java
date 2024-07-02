@@ -55,8 +55,8 @@ public class AssessmentServiceImpl implements AssessmentService {
         boolean isReferred = assessmentDTO.getEncounter().isReferred();
         boolean hasNextVisitDate = Objects.nonNull(assessmentDTO.getSummary()) && Objects.nonNull(assessmentDTO.getSummary().getNextVisitDate());
         String assessmentType = assessmentDTO.getAssessmentType();
-        if (assessmentType.equals(Constants.ANC) || assessmentType.equals(Constants.PNC)
-                || assessmentType.equals(Constants.CHILDHOOD_VISIT)) {
+        if (assessmentType.equals(Constants.ANC) || assessmentType.equals(Constants.PNC_MOTHER) ||
+                assessmentType.equals(Constants.PNC_NEONATE) || assessmentType.equals(Constants.CHILDHOOD_VISIT)) {
             createRMNCHFollowUp(assessmentDTO);
         } else {
             if (isReferred || hasNextVisitDate) {

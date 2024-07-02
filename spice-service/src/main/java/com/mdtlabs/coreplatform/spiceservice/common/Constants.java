@@ -48,7 +48,7 @@ public class Constants {
     public static final int TWO = 2;
     public static final int SEVEN = 7;
     public static final int OFFLINE_RESOURCE_LIST_SKIP = 0;
-    public static final int OFFLINE_RESOURCE_LIST_LIMIT = 30;
+    public static final int OFFLINE_RESOURCE_LIST_LIMIT = 100;
     public static final String COMMA = ",";
     public static final String EMPTY_STRING = "";
     public static final String HYPHEN = "-";
@@ -76,11 +76,13 @@ public class Constants {
     public static final String AGE_UNDER_2M = "UnderTwoMonths";
     public static final String AGE_UNDER_5Y = "UnderFiveYears";
     public static final String AGE_ABOVE_5Y = "AboveFiveYears";
-    public static final String PNC_MOTHER = "PNC-Mother";
+    public static final String PNC_MOTHER_TYPE = "PNC-Mother";
     public static final String PNC_BABY = "PNC-Baby";
     public static final String LABOUR_DELIVERY = "LabourDelivery";
     public static final String ANC = "ANC";
     public static final String PNC = "PNC";
+    public static final String PNC_MOTHER = "PNC_MOTHER";
+    public static final String PNC_NEONATE = "PNC_NEONATE";
     public static final String RECOVERED = "Recovered";
     public static final String REFERRED = "Referred";
     public static final String ON_TREATMENT = "OnTreatment";

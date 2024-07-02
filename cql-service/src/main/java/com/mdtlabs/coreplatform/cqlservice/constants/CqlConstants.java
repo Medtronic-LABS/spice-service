@@ -12,6 +12,8 @@ import java.util.Set;
  */
 public class CqlConstants {
 
+    public static final String PATIENT_VITALS = "PatientVitals";
+
     private CqlConstants() {
     }
 

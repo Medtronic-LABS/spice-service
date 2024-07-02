@@ -204,10 +204,9 @@ public class StaticDataServiceImpl implements StaticDataService {
         for (String meta : metaNames) {
             switch (meta) {
                 case Constants.SYMPTOMS:
-                    List<MetaDataDTO> symptoms = metaDatas.get(Constants.SYMPTOMS).stream()
-                            .filter(symptom -> type.equals(symptom.getType())).collect(Collectors.toList());
-                    staticData.setSymptoms(modelMapper.map(symptoms, new TypeToken<List<Symptom>>() {
-                    }.getType()));
+                    staticData.setSymptoms(Objects.isNull(type) ? modelMapper.map(metaDatas.get(Constants.SYMPTOMS),
+                            new TypeToken<List<Symptom>>() {
+                            }.getType()) : setSymptomMetaData(metaDatas, type));
                     break;
                 case Constants.SYMPTOMS_BY_CATEGORY:
                     List<MetaDataDTO> symptomsByCategory = metaDatas.get(Constants.SYMPTOMS).stream()
@@ -252,6 +251,22 @@ public class StaticDataServiceImpl implements StaticDataService {
             }
         }
         return staticData;
+    }
+
+    /**
+     * <p>
+     * This method sets the symptom meta data based on the given type.
+     * </p>
+     *
+     * @param metaDatas A map containing all the meta data.
+     * @param type The type of symptoms to filter.
+     * @return A list of Symptom objects that match the given type.
+     */
+    private List<Symptom> setSymptomMetaData(Map<String, List<MetaDataDTO>> metaDatas, String type) {
+        List<MetaDataDTO> symptoms = metaDatas.get(Constants.SYMPTOMS).stream()
+                .filter(symptom -> type.equals(symptom.getType())).toList();
+        return modelMapper.map(symptoms, new TypeToken<List<Symptom>>() {
+        }.getType());
     }
 
     /**

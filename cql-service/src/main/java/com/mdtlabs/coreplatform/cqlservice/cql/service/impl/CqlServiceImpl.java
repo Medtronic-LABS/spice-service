@@ -433,6 +433,9 @@ public class CqlServiceImpl implements CqlService {
      */
     private void createObservation(Bundle bundle, Observation observation) {
         observation.setStatus(Observation.ObservationStatus.FINAL);
+        if (CqlConstants.PATIENT_VITALS.equals(observation.getIdentifierFirstRep().getValue())) {
+            return;
+        }
         if (CqlConstants.SIGNS.equals(observation.getCode().getText()) && observation.hasComponent()) {
             for (Observation.ObservationComponentComponent component : observation.getComponent()) {
                 Observation newObservation = observation.copy();
