@@ -30,4 +30,10 @@ public class PregnancyInfo {
 
     private Integer childVisitNo;
 
+    private Integer ancMedicalReviewVisitNo;
+
+    private Integer pncMotherMedicalReviewVisitNo;
+
+    private Integer pncChildMedicalReviewVisitNo;
+
 }

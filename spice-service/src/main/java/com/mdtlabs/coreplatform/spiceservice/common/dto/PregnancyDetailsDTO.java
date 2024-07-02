@@ -24,11 +24,11 @@ public class PregnancyDetailsDTO {
 
     private Long childHoodVisitAssessment;
 
-    private Long ancVisitMedicalReview;
+    private Integer ancVisitMedicalReview;
 
-    private Long pncVisitMedicalReview;
+    private Integer pncVisitMedicalReview;
 
-    private Long childHoodVisitMedicalReview;
+    private Integer childHoodVisitMedicalReview;
 
     private String patientStatus;
 
