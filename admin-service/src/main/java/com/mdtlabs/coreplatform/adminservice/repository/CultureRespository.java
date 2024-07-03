@@ -8,7 +8,7 @@ import com.mdtlabs.coreplatform.adminservice.model.entity.Culture;
 /**
  * <p>
  * This is the repository class for communicate link between server side and
- * database. This class used to perform all the role module action in database.
+ * database. This class used to perform all the Culture module action in database.
  * In query annotation (nativeQuery = true) the below query perform like SQL.
  * Otherwise its perform like HQL default value for nativeQuery FALSE
  * </p>
@@ -17,5 +17,5 @@ import com.mdtlabs.coreplatform.adminservice.model.entity.Culture;
  */
 @Repository
 public interface CultureRespository extends JpaRepository<Culture, Long> {
-    
+
 }

@@ -11,14 +11,14 @@ import lombok.Data;
  */
 @Data
 public class PresentingComplaintsDTO {
-	
+
     private Long id;
-    
+
     private String name;
-    
+
     private Integer displayOrder;
 
     private String type;
 
-	private String value;
+    private String value;
 }

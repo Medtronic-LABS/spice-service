@@ -13,7 +13,6 @@ import com.mdtlabs.coreplatform.spiceservice.common.model.Meta;
  * In query annotation (nativeQuery = true) the below query perform like SQL.
  * Otherwise its perform like HQL default value for nativeQuery FALSE
  * </p>
- *
  */
 public interface MetaRepository extends JpaRepository<Meta, Long> {
 

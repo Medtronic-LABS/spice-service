@@ -15,8 +15,10 @@ import com.mdtlabs.coreplatform.spiceservice.common.dto.AssessmentDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.enumeration.AppointmentType;
 
 /**
+ * Controller for handling assessment-related operations.
  * <p>
- * This class is a controller class to perform operation on Assessment.
+ * This controller provides endpoints for creating and managing assessments within the application.
+ * It leverages the {@link AssessmentService} to perform the business logic associated with each operation.
  * </p>
  *
  * @author Jeyaharini T A created on Feb 10, 2024
@@ -25,21 +27,24 @@ import com.mdtlabs.coreplatform.spiceservice.common.enumeration.AppointmentType;
 @RequestMapping(value = "/assessment")
 @Validated
 public class AssessmentController {
-	
-	@Autowired
-	AssessmentService assessmentService;
-	
-	/**
-	 * <p>
-	 * Create Assessment for patient.
-	 * </p>
-	 *
-	 * @param assessmentDTO Assessment Details
-	 * @return SuccessResponse
-	 */
-	@PostMapping("/create")
-	public ResponseEntity<AssessmentDTO> createAssessment(@RequestBody AssessmentDTO assessmentDTO) {
-		return ResponseEntity.ok().body(assessmentService.createAssessment(assessmentDTO));
-	}
+
+    @Autowired
+    AssessmentService assessmentService;
+
+    /**
+     * Endpoint for creating a new assessment.
+     * <p>
+     * This method accepts an {@link AssessmentDTO} object as input, representing the details of the assessment
+     * to be created. It uses the {@link AssessmentService} to create the assessment and returns the created
+     * assessment details as a {@link ResponseEntity}.
+     * </p>
+     *
+     * @param assessmentDTO The assessment details to be created.
+     * @return A {@link ResponseEntity} containing the created {@link AssessmentDTO}.
+     */
+    @PostMapping("/create")
+    public ResponseEntity<AssessmentDTO> createAssessment(@RequestBody AssessmentDTO assessmentDTO) {
+        return ResponseEntity.ok().body(assessmentService.createAssessment(assessmentDTO));
+    }
 
 }

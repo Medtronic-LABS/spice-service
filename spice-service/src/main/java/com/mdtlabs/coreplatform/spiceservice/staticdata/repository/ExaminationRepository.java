@@ -18,21 +18,21 @@ import com.mdtlabs.coreplatform.spiceservice.common.model.Examination;
  * @author Jeyaharini Ananthakrishnan Created on Mar 13, 2024.
  */
 @Repository
-public interface ExaminationRepository extends JpaRepository<Examination, Long>{
-	
-	/**
-	 * API to get all active records.
-	 * 
-	 * @return List
-	 */
-	List<Examination> findAllByIsActiveTrueAndIsDeletedFalse();
+public interface ExaminationRepository extends JpaRepository<Examination, Long> {
 
-	/**
-	 * finds examination age condition.
-	 * 
-	 * @param ageCondition
-	 * @return List<Examination>
-	 */
-	List<Examination> findByType(String ageCondition);
-	
+    /**
+     * API to get all active records.
+     *
+     * @return List
+     */
+    List<Examination> findAllByIsActiveTrueAndIsDeletedFalse();
+
+    /**
+     * finds examination age condition.
+     *
+     * @param ageCondition
+     * @return List<Examination>
+     */
+    List<Examination> findByType(String ageCondition);
+
 }

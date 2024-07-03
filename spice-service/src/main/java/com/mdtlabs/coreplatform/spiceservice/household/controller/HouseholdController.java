@@ -23,12 +23,14 @@ import com.mdtlabs.coreplatform.spiceservice.message.SuccessResponse;
 import java.util.List;
 
 /**
+ * Controller for managing households and their members.
  * <p>
- * This class is a controller class to perform operation on Household
- * operations.
+ * Provides REST endpoints for creating, updating, and retrieving households and household members.
+ * It interacts with the {@link HouseholdService} to perform these operations.
  * </p>
  *
- * @author Nandhakumar karthikeyan created on Jan 04, 2024
+ * @author Nandhakumar Karthikeyan
+ * Created on Jan 04, 2024.
  */
 @RestController
 @RequestMapping(value = "/household")
@@ -39,21 +41,27 @@ public class HouseholdController {
     private HouseholdService householdService;
 
     /**
-     * Creates new household.
+     * Creates a new household.
+     * <p>
+     * Accepts a {@link HouseholdDTO} object as input and returns the created household.
+     * </p>
      *
-     * @param householdDto - householdDto dto
-     * @return householdDto Entity
+     * @param householdDTO The household details.
+     * @return ResponseEntity containing the created {@link HouseholdDTO}.
      */
     @PostMapping("/create")
     public ResponseEntity<HouseholdDTO> createHousehold(@RequestBody HouseholdDTO householdDTO) {
         return ResponseEntity.ok().body(householdService.createHousehold(householdDTO));
-   }
+    }
 
     /**
-     * Get a household form FHIR DB.
+     * Retrieves a household by its ID.
+     * <p>
+     * Fetches a household from the database based on the provided ID.
+     * </p>
      *
-     * @param householdDto - householdDto dto
-     * @return householdDto Entity
+     * @param householdId The ID of the household to retrieve.
+     * @return SuccessResponse containing the retrieved {@link HouseholdDTO}.
      */
     @GetMapping("/{householdId}")
     public SuccessResponse<HouseholdDTO> getHouseHold(@PathVariable(value = "householdId") String householdId) {
@@ -61,10 +69,13 @@ public class HouseholdController {
     }
 
     /**
-     * Creates new household Member.
+     * Creates a new household member.
+     * <p>
+     * Accepts a {@link HouseholdMemberDTO} object as input and returns the created household member.
+     * </p>
      *
-     * @param HouseholdMemberDTO - HouseholdMember Entity
-     * @return HouseholdMember Entity
+     * @param householdMember The household member details.
+     * @return ResponseEntity containing the created {@link HouseholdMemberDTO}.
      */
     @PostMapping("/create-member")
     public ResponseEntity<HouseholdMemberDTO> createHouseholdMember(@RequestBody HouseholdMemberDTO householdMember) {
@@ -72,10 +83,13 @@ public class HouseholdController {
     }
 
     /**
-     * Update Household Details
+     * Updates an existing household.
+     * <p>
+     * Accepts a {@link HouseholdDTO} object as input and returns the updated household.
+     * </p>
      *
-     * @param HouseHoldDTO - Household Entity
-     * @return HouseholdDTO Entity
+     * @param householdDTO The updated household details.
+     * @return ResponseEntity containing the updated {@link HouseholdDTO}.
      */
     @PostMapping("/update")
     public ResponseEntity<HouseholdDTO> updateHousehold(@RequestBody HouseholdDTO householdDTO) {
@@ -83,10 +97,14 @@ public class HouseholdController {
     }
 
     /**
-     * Update household Member.
+     * Updates an existing household member.
+     * <p>
+     * This endpoint accepts a {@link HouseholdMemberDTO} object as input and updates the corresponding household member's details in the database.
+     * It returns a {@link ResponseEntity} containing the updated {@link HouseholdMemberDTO}.
+     * </p>
      *
-     * @param HouseholdMemberDTO - HouseholdMember Entity
-     * @return HouseholdMember Entity
+     * @param householdMember The household member details to be updated.
+     * @return ResponseEntity containing the updated {@link HouseholdMemberDTO}.
      */
     @PostMapping("/update-member")
     public ResponseEntity<HouseholdMemberDTO> updateHouseholdMember(@RequestBody HouseholdMemberDTO householdMember) {
@@ -94,32 +112,41 @@ public class HouseholdController {
     }
 
     /**
-     * Retrieve household list.
+     * Retrieves a list of all households.
+     * <p>
+     * This endpoint accepts a {@link RequestDTO} object containing criteria for filtering the households and returns a list of {@link HouseholdDTO} objects that match the criteria.
+     * </p>
      *
-     * @param request - RequestDTO Entity
-     * @return HouseholdDTO List
+     * @param request The criteria for retrieving households.
+     * @return A list of {@link HouseholdDTO} objects.
      */
     @PostMapping("/list")
     public List<HouseholdDTO> getHouseholdList(@RequestBody RequestDTO request) {
-        return  householdService.getHouseholdList(request);
+        return householdService.getHouseholdList(request);
     }
 
     /**
-     * Retrieve household member list.
+     * Retrieves a list of household members.
+     * <p>
+     * This endpoint accepts a {@link RequestDTO} object containing criteria for filtering household members and returns a list of {@link HouseholdMemberDTO} objects that match the criteria.
+     * </p>
      *
-     * @param request - RequestDTO Entity
-     * @return HouseholdDTO List
+     * @param request The criteria for retrieving household members.
+     * @return A list of {@link HouseholdMemberDTO} objects.
      */
     @PostMapping("/member/list")
     public List<HouseholdMemberDTO> getHouseholdMemberList(@RequestBody RequestDTO request) {
-        return  householdService.getHouseholdMemberList(request);
+        return householdService.getHouseholdMemberList(request);
     }
 
     /**
-     * Get Household sequence by villages
+     * Retrieves a sequence of households by villages.
+     * <p>
+     * This endpoint accepts a {@link RequestDTO} object containing criteria for filtering households by villages and returns a list of {@link HouseholdSequenceDTO} objects representing the sequence of households.
+     * </p>
      *
-     * @param request - RequestDTO Entity
-     * @return HouseholdSequenceDTO
+     * @param request The criteria for retrieving household sequences by villages.
+     * @return A list of {@link HouseholdSequenceDTO} objects.
      */
     @PostMapping("/sequence")
     public List<HouseholdSequenceDTO> getHouseholdSequenceByVillages(@RequestBody RequestDTO request) {
@@ -127,10 +154,13 @@ public class HouseholdController {
     }
 
     /**
-     * Get Household member sequence by villages
+     * Retrieves a sequence of household members by villages.
+     * <p>
+     * This endpoint accepts a {@link RequestDTO} object containing criteria for filtering household members by villages and returns a list of {@link HouseholdMemberSequenceDTO} objects representing the sequence of household members.
+     * </p>
      *
-     * @param request - RequestDTO Entity
-     * @return HouseholdMemberSequenceDTO
+     * @param request The criteria for retrieving household member sequences by villages.
+     * @return A list of {@link HouseholdMemberSequenceDTO} objects.
      */
     @PostMapping("/member/sequence")
     public List<HouseholdMemberSequenceDTO> getHouseholdMemberSequenceByVillages(@RequestBody RequestDTO request) {

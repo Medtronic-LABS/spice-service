@@ -20,5 +20,5 @@ public class ObstetricExaminationDTO {
 
     private String type;
 
-	private String value;
+    private String value;
 }

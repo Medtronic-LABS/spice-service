@@ -27,15 +27,13 @@ import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
-
-
 /**
+ * Controller for managing patient-related operations.
  * <p>
- * This class is a controller class to perform operation on Patient
- * operations.
+ * This controller handles various patient-related operations such as creating and searching for patients,
+ * retrieving patient details, managing patient status and referrals, and handling patient diagnoses.
+ * It interacts with the {@link PatientService} to perform these operations.
  * </p>
- *
- * @author Nanthinee sugumar created on Feb 27, 2024
  */
 @RestController
 @RequestMapping(value = "/patient")
@@ -45,10 +43,14 @@ public class PatientController {
     private PatientService patientService;
 
     /**
-     * Creates a Patient resource in a FHIR Bundle by using patient id.
+     * Creates a new patient record.
+     * <p>
+     * This endpoint accepts a {@link RequestDTO} containing patient data and uses the {@link PatientService}
+     * to create a new patient record. It returns the ID of the newly created patient resource.
+     * </p>
      *
-     * @param request The RequestDTO object containing the Patient data.
-     * @return The ID of the created Patient resource.
+     * @param request The {@link RequestDTO} object containing the patient data.
+     * @return A {@link ResponseEntity} containing the ID of the created patient resource.
      */
     @PostMapping("/create")
     public ResponseEntity<String> createPatientByPatientId(@RequestBody RequestDTO request) {
@@ -56,10 +58,14 @@ public class PatientController {
     }
 
     /**
-     * Get patient list
+     * Retrieves a list of patients based on the provided criteria.
+     * <p>
+     * This endpoint accepts a {@link PatientRequestDTO} as criteria for searching and returns a list of patients
+     * matching the criteria.
+     * </p>
      *
-     * @param patientRequestDTO - PatientRequest Entity
-     * @return PatientRequest Entity
+     * @param patientRequestDTO The criteria for searching patients.
+     * @return A {@link SuccessResponse} containing a list of patients matching the criteria.
      */
     @PostMapping("/list")
     public SuccessResponse<Map<String, Object>> getPatient(@RequestBody PatientRequestDTO patientRequestDTO) {
@@ -68,10 +74,13 @@ public class PatientController {
     }
 
     /**
-     * Search patient
+     * Searches for patients based on the provided criteria.
+     * <p>
+     * Similar to the list endpoint, but may implement different search logic or return format.
+     * </p>
      *
-     * @param patientRequestDTO - PatientRequest Entity
-     * @return PatientRequest Entity
+     * @param patientRequestDTO The criteria for searching patients.
+     * @return A {@link SuccessResponse} containing the search results.
      */
     @PostMapping("/search")
     public SuccessResponse<Map<String, Object>> searchPatient(@RequestBody PatientRequestDTO patientRequestDTO) {
@@ -79,10 +88,13 @@ public class PatientController {
     }
 
     /**
-     * Get a patientDTO form FHIR DB.
+     * Retrieves detailed information for a specific patient.
+     * <p>
+     * This endpoint accepts a {@link PatientDTO} identifying the patient and returns detailed information about the patient.
+     * </p>
      *
-     * @param patientDTO - patientDTO dto
-     * @return patientDTO Entity
+     * @param patientDTO The identifier for the patient.
+     * @return A {@link SuccessResponse} containing detailed patient information.
      */
     @PostMapping("/patientDetails")
     public SuccessResponse<PatientDetailsDTO> getPatientDetails(@RequestBody PatientDTO patientDTO) {
@@ -90,9 +102,14 @@ public class PatientController {
     }
 
     /**
-     * Get Patient Status by PatientId
-     * @param requestDTO patient Id
-     * @return List of Patient Status
+     * Retrieves the current status of a patient by their ID.
+     * <p>
+     * This endpoint accepts a {@link RequestDTO} containing the patient ID and returns the current status
+     * of the patient as a map of status attributes.
+     * </p>
+     *
+     * @param requestDTO The {@link RequestDTO} containing the patient ID.
+     * @return A {@link SuccessResponse} containing the patient's status as a map.
      */
     @PostMapping("/patient-status")
     public SuccessResponse<Map<String, Object>> getPatientStatus(@RequestBody RequestDTO requestDTO) {
@@ -100,9 +117,14 @@ public class PatientController {
     }
 
     /**
-     * Update Patient Status by PatientId
-     * @param requestDTO patient id and Details
-     * @return FHIR response object
+     * Updates the status of a patient by their ID.
+     * <p>
+     * This endpoint accepts a {@link RequestDTO} containing the patient ID and the new status details,
+     * and updates the patient's status accordingly.
+     * </p>
+     *
+     * @param requestDTO The {@link RequestDTO} containing the patient ID and new status details.
+     * @return A {@link SuccessResponse} indicating the success of the update operation.
      */
     @PostMapping("/update-patient-status")
     public SuccessResponse<Boolean> updatePatientStatus(@RequestBody RequestDTO requestDTO) {
@@ -111,9 +133,14 @@ public class PatientController {
     }
 
     /**
-     * Get Patient Referral Ticket by PatientId
-     * @param requestDTO patient Id
-     * @return List of Tickets
+     * Retrieves referral tickets for a patient by their ID.
+     * <p>
+     * This endpoint accepts a {@link RequestDTO} containing the patient ID and returns a list of referral
+     * tickets associated with the patient.
+     * </p>
+     *
+     * @param requestDTO The {@link RequestDTO} containing the patient ID.
+     * @return A {@link SuccessResponse} containing a list of referral tickets.
      */
     @PostMapping("/referral-tickets")
     public SuccessResponse<ReferralTicketDTO> getReferralTicket(@RequestBody RequestDTO requestDTO) {
@@ -123,22 +150,30 @@ public class PatientController {
     }
 
     /**
-     * Create Patient Referral Ticket by PatientId
+     * Creates a new referral ticket for a patient by their ID.
+     * <p>
+     * This endpoint accepts a {@link ReferralDetailsDTO} containing the patient ID and referral details,
+     * and creates a new referral ticket for the patient.
+     * </p>
      *
-     * @param referralTicketDTO patient Id
-     * @return List of Tickets
+     * @param referralTicketDTO The {@link ReferralDetailsDTO} containing the patient ID and referral details.
+     * @return A {@link SuccessResponse} indicating the success of the referral ticket creation.
      */
     @PostMapping("/referral-tickets/create")
     public SuccessResponse<ReferralDetailsDTO> createReferralTicket(@RequestBody ReferralDetailsDTO referralTicketDTO) {
         return new SuccessResponse<>(SuccessCode.REFERRAL_TICKET_SAVE, patientService.createReferralTicket(referralTicketDTO)
-        , HttpStatus.OK);
+                , HttpStatus.OK);
     }
 
     /**
-     * Creates patient Diagnosis.
-     * 
-     * @param diagnosis
-     * @return SuccessResponse<Boolean>
+     * Confirms and records a diagnosis for a patient.
+     * <p>
+     * This endpoint accepts a {@link DiagnosisDTO} containing the diagnosis details and records the diagnosis
+     * for the patient.
+     * </p>
+     *
+     * @param diagnosis The {@link DiagnosisDTO} containing the diagnosis details.
+     * @return A {@link SuccessResponse} indicating the success of the diagnosis recording.
      */
     @PostMapping("/confirm-diagnosis")
     public SuccessResponse<Boolean> updatePatientDiagnosis(@RequestBody DiagnosisDTO diagnosis) {
@@ -147,10 +182,14 @@ public class PatientController {
     }
 
     /**
-     * Gets patient Diagnosis.
-     * 
-     * @param request
-     * @return SuccessResponse<Boolean>
+     * Retrieves diagnosis details for a patient.
+     * <p>
+     * This endpoint accepts a {@link RequestDTO} identifying the patient and returns detailed information
+     * about the patient's diagnosis.
+     * </p>
+     *
+     * @param request The {@link RequestDTO} identifying the patient.
+     * @return A {@link SuccessResponse} containing detailed diagnosis information.
      */
     @PostMapping("/diagnosis-details")
     public SuccessResponse<DiseaseDTO> getPatientDiagnosis(@RequestBody RequestDTO request) {
@@ -158,10 +197,16 @@ public class PatientController {
     }
 
     /**
-     * Get patient pregnancy information by villages
+     * Retrieves pregnancy information for patients by villages.
+     * <p>
+     * This endpoint is responsible for fetching pregnancy information for patients based on the villages they reside in.
+     * It accepts a {@link RequestDTO} which contains criteria such as village names or IDs, and returns a list of
+     * {@link PregnancyInfo} objects that match the criteria. This can be useful for health monitoring and planning
+     * purposes in rural healthcare settings.
+     * </p>
      *
-     * @param request - RequestDTO Entity
-     * @return PregnancyInfo list
+     * @param request The {@link RequestDTO} containing the search criteria, typically village identifiers.
+     * @return A list of {@link PregnancyInfo} objects containing pregnancy details of patients from specified villages.
      */
     @PostMapping("/pregnancy/info")
     public List<PregnancyInfo> getPregnancyInfoByVillages(@RequestBody RequestDTO request) {

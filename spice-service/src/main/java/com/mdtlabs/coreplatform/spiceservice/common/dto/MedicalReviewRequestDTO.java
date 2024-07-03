@@ -3,13 +3,13 @@ package com.mdtlabs.coreplatform.spiceservice.common.dto;
 import lombok.Data;
 
 /**
- * This is DTO class for medical review.
- * 
+ * This is DTO class for medical review Request.
+ *
  * @author Karthick M created on Mar 15, 2024
  */
 @Data
 public class MedicalReviewRequestDTO {
-    
+
     private boolean isLatestRequired;
 
     private String patientId;

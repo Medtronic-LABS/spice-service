@@ -6,7 +6,7 @@ import lombok.Data;
 
 /**
  * <p>
- *  DTO class for LabTestCustomization.
+ * DTO class for LabTestCustomization.
  * </p>
  *
  * @author Ragul Venkatesan

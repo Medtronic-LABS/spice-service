@@ -11,7 +11,7 @@ import com.mdtlabs.coreplatform.cqlservice.model.entity.CqlResult;
 /**
  * <p>
  * This is the repository class for communicate link between server side and
- * database. This class used to perform all the role module action in database.
+ * database. This class used to perform all the CqlResult module action in database.
  * In query annotation (nativeQuery = true) the below query perform like SQL.
  * Otherwise its perform like HQL default value for nativeQuery FALSE
  * </p>
@@ -46,7 +46,7 @@ public interface CqlResultRepository extends JpaRepository<CqlResult, Long> {
      * given date and isLatest is true.
      *
      * @param villageIds the list of village ids.
-     * @param createdAt the date to compare with the created at date.
+     * @param createdAt  the date to compare with the created at date.
      * @return the list of CqlResult for the specified conditions.
      */
     List<CqlResult> findByVillageIdInAndCreatedAtGreaterThanAndIsLatestTrue(List<String> villageIds, Date createdAt);

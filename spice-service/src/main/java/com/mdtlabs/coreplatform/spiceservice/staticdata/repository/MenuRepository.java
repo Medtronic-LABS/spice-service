@@ -11,16 +11,15 @@ import com.mdtlabs.coreplatform.spiceservice.common.model.Menu;
  * In query annotation (nativeQuery = true) the below query perform like SQL.
  * Otherwise its perform like HQL default value for nativeQuery FALSE
  * </p>
- *
  */
 public interface MenuRepository extends JpaRepository<Menu, Long> {
 
     /**
      * Finds menu by roleName.
-     * 
+     *
      * @param name
      * @return
      */
     Menu findByRoleName(String name);
-    
+
 }

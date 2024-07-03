@@ -39,7 +39,7 @@ import com.mdtlabs.coreplatform.commonservice.common.model.entity.HealthFacility
  * The AdminController class is a REST controller that handles requests related to Admin.
  * </p>
  *
- * @author Karthick M
+ * @author Karthick M Created on 11 Jan 2024
  */
 @RestController
 @RequestMapping
@@ -51,14 +51,16 @@ public class AdminController {
     @Autowired
     private CountryService countryService;
 
-    
     /**
+     * Add a new country.
      * <p>
-     * This method is used to add a new Country.
+     * This endpoint handles the creation of a new country entity based on the provided country details.
+     * The {@link CountryRequestDTO} contains all necessary information.
+     * Upon successful creation, the newly created {@link Country} entity is returned.
      * </p>
      *
-     * @param country - country dto
-     * @return Country Entity.
+     * @param request The country details encapsulated within a {@link CountryRequestDTO}.
+     * @return The created {@link Country} entity.
      */
     @PostMapping("/country/create")
     public Country createCountry(@RequestBody CountryRequestDTO request) {
@@ -66,12 +68,14 @@ public class AdminController {
     }
 
     /**
+     * Updates the details of an existing country.
      * <p>
-     * Used to update a country detail like name, etc.
+     * This method handles the HTTP PUT request to update the details of a country specified by the {@link CountryRequestDTO}.
+     * It logs the operation, updates the country details through the {@code countryService}, and returns a success response.
      * </p>
      *
-     * @param country - country entity
-     * @return country - Entity
+     * @param request The country details to update, encapsulated within a {@link CountryRequestDTO}.
+     * @return A {@link SuccessResponse} containing the status of the update operation.
      */
     @PutMapping("/country/update")
     public SuccessResponse<Country> updateCountry(@RequestBody CountryRequestDTO request) {
@@ -81,12 +85,15 @@ public class AdminController {
     }
 
     /**
+     * Retrieves the details of a single country by its ID.
      * <p>
-     * This method is used to retrieve single country details using country Id.
+     * This method handles the HTTP POST request to fetch details of a country using its ID.
+     * It logs the operation, retrieves the country details by ID through the {@code countryService}, and returns a success response.
+     * The country ID is extracted from the {@link SearchRequestDTO} provided in the request body.
      * </p>
      *
-     * @param countryId - country id
-     * @return Country Entity
+     * @param request The search criteria encapsulated within a {@link SearchRequestDTO}, containing the country ID.
+     * @return A {@link SuccessResponse} containing the {@link CountryDTO} of the requested country.
      */
     @PostMapping("/country/details")
     public SuccessResponse<CountryDTO> getCountryById(@RequestBody SearchRequestDTO request) {
@@ -96,12 +103,15 @@ public class AdminController {
     }
 
     /**
+     * Adds a new region administrator user.
      * <p>
-     * Adds an region admin user.
+     * This endpoint is responsible for creating a new region administrator user. It accepts user details encapsulated
+     * within a {@link UserRequestDTO} object. Upon successful creation, it returns a {@link SuccessResponse} object with a CREATED
+     * status, indicating that the region admin user has been successfully added.
      * </p>
      *
-     * @param user - user details
-     * @return User - user entity.
+     * @param request The {@link UserRequestDTO} containing the details of the region admin user to be added.
+     * @return A {@link SuccessResponse<UserResponseDTO>} indicating the successful creation of the region admin user.
      */
     @PostMapping("/country/user-add")
     public SuccessResponse<UserResponseDTO> addRegionAdmin(@RequestBody UserRequestDTO request) {
@@ -110,12 +120,15 @@ public class AdminController {
     }
 
     /**
+     * Updates an existing region administrator user.
      * <p>
-     * Updates an region admin user.
+     * This method handles the update of an existing region administrator user's details. It takes a {@link UserRequestDTO} object
+     * containing the updated user details. Upon successful update, it returns a {@link SuccessResponse} object with an OK status,
+     * indicating that the region admin user's details have been successfully updated.
      * </p>
      *
-     * @param user - updated user details
-     * @return User - User entity
+     * @param request The {@link UserRequestDTO} containing the updated details of the region admin user.
+     * @return A {@link SuccessResponse<UserResponseDTO>} indicating the successful update of the region admin user.
      */
     @PutMapping("/country/user-update")
     public SuccessResponse<UserResponseDTO> updateRegionAdmin(@RequestBody UserRequestDTO request) {
@@ -124,27 +137,30 @@ public class AdminController {
     }
 
     /**
+     * Removes a region administrator user.
      * <p>
-     * To remove an region admin user.
+     * This endpoint handles the deletion of a region administrator user based on the provided search criteria encapsulated within a {@link SearchRequestDTO}.
+     * Upon successful deletion, it returns a {@link SuccessResponse} object with an OK status, indicating that the region admin user has been successfully removed.
      * </p>
      *
-     * @param requestDto - request data containing user Id and tenantId.
-     * @return User - user entity
+     * @param request The {@link SearchRequestDTO} containing the search criteria to identify the region admin user to be removed.
+     * @return A {@link SuccessResponse<UserResponseDTO>} indicating the successful deletion of the region admin user.
      */
     @DeleteMapping("/country/user-remove")
     public SuccessResponse<UserResponseDTO> removeRegionAdmin(@RequestBody SearchRequestDTO request) {
         countryService.removeAdmin(request);
-        return  new SuccessResponse<>(SuccessCode.REGION_ADMIN_DELETE, HttpStatus.OK);
+        return new SuccessResponse<>(SuccessCode.REGION_ADMIN_DELETE, HttpStatus.OK);
     }
 
-
     /**
+     * Adds a new health facility.
      * <p>
-     * To add a new HealthFacility.
+     * This endpoint is responsible for creating a new health facility. It accepts health facility details encapsulated
+     * within a {@link HealthFacilityRequestDTO} object. Upon successful creation, the newly created {@link HealthFacility} entity is returned.
      * </p>
      *
-     * @param HealthFacility - eHealthFacility ntity
-     * @return HealthFacility entity
+     * @param request The {@link HealthFacilityRequestDTO} containing the details of the health facility to be added.
+     * @return The created {@link HealthFacility} entity.
      */
     @PostMapping("/healthfacility/create")
     public HealthFacility addHealthFacility(@RequestBody HealthFacilityRequestDTO request) {
@@ -153,12 +169,15 @@ public class AdminController {
 
 
     /**
+     * Updates an existing health facility.
      * <p>
-     * To update a HealthFacility details.
+     * This method handles the update of an existing health facility's details. It takes a {@link HealthFacilityRequestDTO} object
+     * containing the updated health facility details. Upon successful update, it returns a {@link SuccessResponse} object with an OK status,
+     * indicating that the health facility's details have been successfully updated.
      * </p>
      *
-     * @param HealthFacility entity
-     * @return HealthFacility entity
+     * @param request The {@link HealthFacilityRequestDTO} containing the updated details of the health facility.
+     * @return A {@link SuccessResponse<HealthFacility>} indicating the successful update of the health facility.
      */
     @PutMapping("/healthfacility/update")
     public SuccessResponse<HealthFacility> updateHealthFacility(@RequestBody HealthFacilityRequestDTO request) {
@@ -167,13 +186,15 @@ public class AdminController {
     }
 
     /**
+     * Retrieves a list of health facilities based on the provided search criteria.
      * <p>
-     * Get HealthFacility list based on organization id.
+     * This method handles a POST request to fetch a list of health facilities. The search criteria, encapsulated within a {@link SearchRequestDTO}.
+     * The response includes a list of {@link HealthFacilityDTO} objects along with
+     * the total count of matching health facilities, encapsulated within a {@link SuccessResponse}.
      * </p>
      *
-     * @param requestDto - request data containing search term, pagination details,
-     *                   etc.,
-     * @return List(HealthFacility) - List of HealthFacility Entities
+     * @param requestDto The search criteria for fetching health facilities.
+     * @return A {@link SuccessResponse<HealthFacilityDTO>} containing the list of health facilities and the total count.
      */
     @PostMapping("/healthfacility/list")
     public SuccessResponse<HealthFacilityDTO> getHealthFacilityList(@RequestBody SearchRequestDTO requestDto) {
@@ -196,9 +217,15 @@ public class AdminController {
     }
 
     /**
-     * Fetches all health facilities.
+     * Fetches all health facilities within a specific district.
+     * <p>
+     * This method handles a POST request to retrieve all health facilities located within a specified district. The district ID is provided
+     * within the {@link SearchRequestDTO}. The method returns a list of {@link HealthFacilityDTO} objects representing each health facility
+     * within the district. The total number of facilities is also included in the response.
+     * </p>
      *
-     * @return List<HealthFacilityDTO> - Returns a list of HealthFacilityDTO representing all health facilities.
+     * @param requestDto The search criteria containing the district ID.
+     * @return A {@link SuccessResponse<HealthFacilityDTO>} containing the list of health facilities within the specified district and the total count.
      */
     @PostMapping("/healthfacilities-by-district-id")
     public SuccessResponse<HealthFacilityDTO> getAllHealthFacilities(@RequestBody SearchRequestDTO requestDto) {
@@ -210,12 +237,15 @@ public class AdminController {
     }
 
     /**
+     * Retrieves the details of a health facility based on the provided search criteria.
      * <p>
-     * Get a HealthFacility details based on its id and TenantId.
+     * This method handles a POST request to fetch detailed information of a health facility. The search criteria, encapsulated within a {@link SearchRequestDTO},
+     * may include identifiers such as health facility ID or tenant ID. The response includes detailed information of the health facility,
+     * encapsulated within a {@link SuccessResponse}.
      * </p>
      *
-     * @param requestDto - rquest data containing id and tenantID
-     * @return HealthFacilityDetailsDTO - HealthFacility details
+     * @param requestDto The search criteria for fetching health facility details.
+     * @return A {@link SuccessResponse<HealthFacilityDTO>} containing the detailed information of the health facility.
      */
     @PostMapping("/healthfacility/details")
     public SuccessResponse<HealthFacilityDTO> getHealthFacilityDetails(@RequestBody SearchRequestDTO requestDto) {
@@ -235,12 +265,15 @@ public class AdminController {
     }
 
     /**
+     * Adds a new health facility administrator user.
      * <p>
-     * To add HealthFacility admin user.
+     * This endpoint is responsible for creating a new administrator user for a health facility. It accepts user details encapsulated
+     * within a {@link UserRequestDTO} object. Depending on whether the tenant ID is provided, it assigns either a super admin or a health facility admin role
+     * to the user. Upon successful creation, it returns a {@link SuccessResponse} object with a CREATED status, indicating that the admin user has been successfully added.
      * </p>
      *
-     * @param user - account admin user details
-     * @return User - User entity
+     * @param user The {@link UserRequestDTO} containing the details of the admin user to be added.
+     * @return A {@link SuccessResponse<UserResponseDTO>} indicating the successful creation of the health facility admin user.
      */
     @PostMapping("/healthfacility/user-add")
     public SuccessResponse<UserResponseDTO> addHealthFacilityUser(@RequestBody UserRequestDTO user) {
@@ -250,12 +283,16 @@ public class AdminController {
     }
 
     /**
+     * Updates an existing health facility administrator user.
      * <p>
-     * To update HealthFacility admin user.
+     * This method handles the HTTP PUT request to update the details of an existing health facility administrator user.
+     * It accepts a {@link UserRequestDTO} object containing the updated user details. Upon successful update, it returns
+     * a {@link SuccessResponse} object with an OK status, indicating that the health facility administrator user's details
+     * have been successfully updated.
      * </p>
      *
-     * @param user - updated user details
-     * @return User - user entity
+     * @param user The {@link UserRequestDTO} containing the updated details of the health facility administrator user.
+     * @return A {@link SuccessResponse<UserResponseDTO>} indicating the successful update of the health facility administrator user.
      */
     @PutMapping("/healthfacility/user-update")
     public SuccessResponse<UserResponseDTO> updateHealthfacilityAdmin(@RequestBody UserRequestDTO user) {
@@ -264,12 +301,16 @@ public class AdminController {
     }
 
     /**
+     * Deletes an existing health facility administrator user.
      * <p>
-     * To delete HealthFacility admin user.
+     * This method handles the HTTP POST request to delete a health facility administrator user based on the provided
+     * search criteria encapsulated within a {@link SearchRequestDTO}. The search criteria include user ID and tenant ID.
+     * Upon successful deletion, it returns a {@link SuccessResponse} object with an OK status, indicating that the health
+     * facility administrator user has been successfully removed.
      * </p>
      *
-     * @param requestDto - request data containing user id and tenantId.
-     * @return Boolean
+     * @param request The {@link SearchRequestDTO} containing the search criteria to identify the health facility administrator user to be removed.
+     * @return A {@link SuccessResponse<UserResponseDTO>} indicating the successful deletion of the health facility administrator user.
      */
     @PostMapping("/healthfacility/user-remove")
     public SuccessResponse<UserResponseDTO> deleteHealthFacilityAdmin(@RequestBody SearchRequestDTO request) {
@@ -278,12 +319,15 @@ public class AdminController {
     }
 
     /**
+     * Retrieves a list of health facilities based on the provided country ID.
      * <p>
-     * Get HealthFacility list based on country id.
+     * This method handles a POST request to fetch a list of health facilities located within a specified country.
+     * The country ID is provided as a path variable. It returns a list of {@link HealthFacilityDTO} objects representing
+     * each health facility within the specified country.
      * </p>
      *
-     * @param countryId
-     * @return List(HealthFacility) - List of HealthFacility Entities
+     * @param countryId The ID of the country for which health facilities are to be retrieved.
+     * @return A list of {@link HealthFacilityDTO} objects representing the health facilities within the specified country.
      */
     @PostMapping("/healthfacility/country-list/{countryId}")
     public List<HealthFacilityDTO> getHealthFacilitiesByCountry(@PathVariable("countryId") Long countryId) {
@@ -291,14 +335,16 @@ public class AdminController {
         return response;
     }
 
-
     /**
+     * Retrieves a list of health facilities based on the provided chiefdom ID.
      * <p>
-     * Get HealthFacility list based on chiefdom id.
+     * This method handles a POST request to fetch a list of health facilities located within a specified chiefdom.
+     * The chiefdom ID is provided as a path variable. It returns a list of {@link HealthFacilityDTO} objects representing
+     * each health facility within the specified chiefdom.
      * </p>
      *
-     * @param chiefdomId 
-     * @return List(HealthFacility) - List of HealthFacility Entities
+     * @param chiefdomId The ID of the chiefdom for which health facilities are to be retrieved.
+     * @return A list of {@link HealthFacilityDTO} objects representing the health facilities within the specified chiefdom.
      */
     @PostMapping("/healthfacility/chiefdom-list/{chiefdomId}")
     public List<HealthFacilityDTO> getHealthFacilitiesByChiefdom(@PathVariable("chiefdomId") Long chiefdomId) {
@@ -307,13 +353,15 @@ public class AdminController {
     }
 
     /**
+     * Retrieves a list of health facilities based on the provided tenant IDs.
      * <p>
-     * Get HealthFacility list based on organization id.
+     * This endpoint handles a POST request to fetch a list of health facilities associated with the given tenant IDs.
+     * The tenant IDs are provided in the request body as a list. It returns a list of {@link HealthFacilityDTO} objects
+     * representing each health facility associated with the specified tenant IDs.
      * </p>
      *
-     * @param requestDto - request data containing search term, pagination details,
-     *                   etc.,
-     * @return List(HealthFacility) - List of HealthFacility Entities
+     * @param tenantIds The list of tenant IDs for which health facilities are to be retrieved.
+     * @return A list of {@link HealthFacilityDTO} objects representing the health facilities associated with the specified tenant IDs.
      */
     @PostMapping("/healthfacility/tenants-list")
     public List<HealthFacilityDTO> getHealthFacilitiesByTenants(@RequestBody List<Long> tenantIds) {
@@ -322,13 +370,15 @@ public class AdminController {
     }
 
     /**
+     * Retrieves a list of villages based on the provided tenant IDs.
      * <p>
-     * Get HealthFacility list based on organization id.
+     * This endpoint handles a POST request to fetch a list of villages associated with the health facilities of the given tenant IDs.
+     * The tenant IDs are provided within a {@link SearchRequestDTO} in the request body. It returns a {@link SuccessResponse} object
+     * containing a list of {@link VillageDTO} objects representing each village associated with the specified tenant IDs.
      * </p>
      *
-     * @param requestDto - request data containing search term, pagination details,
-     *                   etc.,
-     * @return List(HealthFacility) - List of HealthFacility Entities
+     * @param request The {@link SearchRequestDTO} containing the tenant IDs for which villages are to be retrieved.
+     * @return A {@link SuccessResponse<VillageDTO>} containing the list of villages associated with the specified tenant IDs.
      */
     @PostMapping("/healthfacility/villages-list")
     public SuccessResponse<VillageDTO> getVillagesByTenants(@RequestBody SearchRequestDTO request) {
@@ -337,17 +387,20 @@ public class AdminController {
     }
 
     /**
+     * Deletes a health facility based on the provided search criteria.
      * <p>
-     * To add a new HealthFacility.
+     * This endpoint handles a POST request to delete a specific health facility. The deletion criteria, encapsulated within a {@link SearchRequestDTO},
+     * may include identifiers such as health facility ID or tenant ID. Upon successful deletion, it returns a {@link ResponseEntity} with an OK status,
+     * indicating that the health facility has been successfully removed from the system.
      * </p>
      *
-     * @param HealthFacility - eHealthFacility ntity
-     * @return HealthFacility entity
+     * @param request The {@link SearchRequestDTO} containing the deletion criteria for the health facility.
+     * @return A {@link ResponseEntity<String>} indicating the result of the deletion operation.
      */
     @PostMapping("/healthfacility/delete")
     public ResponseEntity<String> deleteHealthFacility(@RequestBody SearchRequestDTO request) {
         return new ResponseEntity<>(healthFacilityService.deleteHealthFacility(request), HttpStatus.OK);
     }
-    
+
 
 }

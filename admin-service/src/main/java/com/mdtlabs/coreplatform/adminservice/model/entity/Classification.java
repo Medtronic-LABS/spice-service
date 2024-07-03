@@ -23,7 +23,6 @@ import lombok.Data;
  * </p>
  *
  * @author Karthick M created on Jun 30, 2024
- *
  */
 @Data
 @Entity
@@ -40,19 +39,19 @@ public class Classification extends BaseEntity {
 
     @OneToMany
     @JoinTable(name = TableConstants.MERGE_TABLE_CLASSIFICATION_BRAND, joinColumns = {
-        @JoinColumn(name = FieldConstants.CLASSIFICATION_ID)}, inverseJoinColumns = {
+            @JoinColumn(name = FieldConstants.CLASSIFICATION_ID)}, inverseJoinColumns = {
             @JoinColumn(name = FieldConstants.BRAND_ID)
-        }
+    }
     )
-    private List<Brand> brands; 
+    private List<Brand> brands;
 
     @ManyToOne
     @JoinTable(name = TableConstants.MERGE_TABLE_COUNTRY_CLASSIFICATION, joinColumns = {
-        @JoinColumn(name = FieldConstants.CLASSIFICATION_ID)}, inverseJoinColumns = {
+            @JoinColumn(name = FieldConstants.CLASSIFICATION_ID)}, inverseJoinColumns = {
             @JoinColumn(name = FieldConstants.COUNTRY_ID)
-        }
+    }
     )
-    private Country country; 
+    private Country country;
 
 
     public Classification() {

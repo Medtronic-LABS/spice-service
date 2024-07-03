@@ -30,8 +30,8 @@ public interface LabTestCustomizationRepository extends JpaRepository<LabTestCus
      * Get the list of LabTestCustomization based on the search term and country id.
      *
      * @param searchTerm The search term used to filter LabTestCustomization by name. It can be null.
-     * @param countryId The id of the country for which LabTestCustomization are to be retrieved.
-     * @param pageable The pagination information (page number, size, sort order).
+     * @param countryId  The id of the country for which LabTestCustomization are to be retrieved.
+     * @param pageable   The pagination information (page number, size, sort order).
      * @return A page of LabTestCustomization that match the search term and country id.
      */
     @Query(value = GET_LAB_TEST_CUSTOMIZATION)

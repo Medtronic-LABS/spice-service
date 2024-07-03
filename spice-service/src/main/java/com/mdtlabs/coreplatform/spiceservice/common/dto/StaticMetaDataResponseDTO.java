@@ -21,51 +21,51 @@ import lombok.Data;
 @Data
 @JsonInclude(JsonInclude.Include.NON_NULL)
 public class StaticMetaDataResponseDTO {
-	
-	private List<MetaDataDTO> medicalSupplies;
-	
-	private List<MetaDataDTO> patientStatus;
-	
-	private List<SystemicExaminationDTO> systemicExaminations;
-	
-	private List<PresentingComplaintsDTO> presentingComplaints;
-	
-	private List<DiseaseCategoryDTO> diseaseCategories;
-	
-	private List<MetaDataDTO> counselledOn;
-	
-	private List<Examination> examinations;
 
-	private List<Symptom> symptoms;
+    private List<MetaDataDTO> medicalSupplies;
 
-	private List<ObstetricExaminationDTO> obstetricExaminations;
-	
-	private List<MetaDataDTO> pregnancyHistories;
+    private List<MetaDataDTO> patientStatus;
 
-	private List<MetaDataDTO> cost;
+    private List<SystemicExaminationDTO> systemicExaminations;
 
-	private List<MetaDataDTO> bloodGroup;
+    private List<PresentingComplaintsDTO> presentingComplaints;
 
-	private List<MetaDataDTO> deliveryAt;
+    private List<DiseaseCategoryDTO> diseaseCategories;
 
-	private List<MetaDataDTO> deliveryBy;
+    private List<MetaDataDTO> counselledOn;
 
-	private List<MetaDataDTO> deliveryType;
+    private List<Examination> examinations;
 
-	private List<MetaDataDTO> deliveryStatus;
+    private List<Symptom> symptoms;
 
-	private List<MetaDataDTO> neonateOutcome;
+    private List<ObstetricExaminationDTO> obstetricExaminations;
 
-	private List<MetaDataDTO> riskFactors;
+    private List<MetaDataDTO> pregnancyHistories;
 
-	private List<MetaDataDTO> conditionOfMother;
+    private List<MetaDataDTO> cost;
 
-	private List<MetaDataDTO> motherDeliveryStatus;
+    private List<MetaDataDTO> bloodGroup;
 
-	private List<MetaDataDTO> dosageFrequencies;
+    private List<MetaDataDTO> deliveryAt;
 
-	private List<MetaDataDTO> immunisationStatus;
+    private List<MetaDataDTO> deliveryBy;
 
-	private List<MetaDataDTO> muac;
+    private List<MetaDataDTO> deliveryType;
+
+    private List<MetaDataDTO> deliveryStatus;
+
+    private List<MetaDataDTO> neonateOutcome;
+
+    private List<MetaDataDTO> riskFactors;
+
+    private List<MetaDataDTO> conditionOfMother;
+
+    private List<MetaDataDTO> motherDeliveryStatus;
+
+    private List<MetaDataDTO> dosageFrequencies;
+
+    private List<MetaDataDTO> immunisationStatus;
+
+    private List<MetaDataDTO> muac;
 
 }

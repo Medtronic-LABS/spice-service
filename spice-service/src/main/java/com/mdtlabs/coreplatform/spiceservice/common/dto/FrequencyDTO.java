@@ -3,7 +3,7 @@ package com.mdtlabs.coreplatform.spiceservice.common.dto;
 import lombok.Data;
 
 /**
- *  This is a frequencyDTO to get meta-data for medication frequency.
+ * This is a frequencyDTO to get meta-data for medication frequency.
  */
 @Data
 public class FrequencyDTO {

@@ -40,6 +40,13 @@ import com.mdtlabs.coreplatform.commonservice.common.model.entity.District;
 import com.mdtlabs.coreplatform.commonservice.common.model.entity.Village;
 import com.mdtlabs.coreplatform.commonservice.common.util.Pagination;
 
+/**
+ * <p>
+ * This service class contain all the business logic for DataService
+ * </p>
+ *
+ * @author Karthick Murugesan created on Feb 01, 2024
+ */
 @Service
 public class DataServiceImpl implements DataService {
 
@@ -73,7 +80,8 @@ public class DataServiceImpl implements DataService {
         List<Village> villages = villageRepository.getVillages(request.getCountryId(), request.getDistrictId(), request.getChiefdomId(), request.getSearchTerm());
         List<VillageDTO> villageResponse = new ArrayList<>();
         if (!Objects.isNull(villages) && !villages.isEmpty()) {
-            villageResponse = mapper.map(villages, new TypeToken<List<VillageDTO>>() {}.getType());
+            villageResponse = mapper.map(villages, new TypeToken<List<VillageDTO>>() {
+            }.getType());
         }
         return villageResponse;
     }
@@ -85,7 +93,8 @@ public class DataServiceImpl implements DataService {
         List<Chiefdom> chiefdoms = chiefdomRepository.findByCountryIdAndDistrictIdAndIsDeletedFalse(request.getCountryId(), request.getDistrictId());
         List<ChiefdomDTO> chiefdomResponse = new ArrayList<>();
         if (!Objects.isNull(chiefdoms) && !chiefdoms.isEmpty()) {
-            chiefdomResponse = mapper.map(chiefdoms, new TypeToken<List<ChiefdomDTO>>() {}.getType());
+            chiefdomResponse = mapper.map(chiefdoms, new TypeToken<List<ChiefdomDTO>>() {
+            }.getType());
         }
         return chiefdomResponse;
     }
@@ -97,7 +106,8 @@ public class DataServiceImpl implements DataService {
         List<District> districts = districtRepository.findByCountryIdAndIsDeletedFalse(request.getCountryId());
         List<DistrictDTO> districtResponse = new ArrayList<>();
         if (!Objects.isNull(districts) && !districts.isEmpty()) {
-            districtResponse = mapper.map(districts, new TypeToken<List<DistrictDTO>>() {}.getType());
+            districtResponse = mapper.map(districts, new TypeToken<List<DistrictDTO>>() {
+            }.getType());
         }
         return districtResponse;
     }
@@ -143,10 +153,11 @@ public class DataServiceImpl implements DataService {
      */
     public List<VillageDTO> getVillagesByIds(List<Long> ids) {
         List<Map<String, Object>> villages = villageRepository.getVillagesByIds(ids);
-        List<VillageDTO> villageDTOs = new ModelMapper().map(villages, new TypeToken<List<VillageDTO>>() {}.getType());
+        List<VillageDTO> villageDTOs = new ModelMapper().map(villages, new TypeToken<List<VillageDTO>>() {
+        }.getType());
         return villageDTOs;
     }
-    
+
     /**
      * {@inheritDoc}
      */

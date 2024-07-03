@@ -6,7 +6,7 @@ import lombok.Data;
 
 /**
  * This DTO class for PNC Neonatal observation.
- * 
+ *
  * @author Karthick M created on Mar 11, 2024
  */
 @Data

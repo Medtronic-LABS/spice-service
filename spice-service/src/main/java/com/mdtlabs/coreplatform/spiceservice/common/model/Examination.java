@@ -21,16 +21,16 @@ import lombok.Data;
 @Table(name = TableConstants.EXAMINATION)
 public class Examination extends BaseEntity {
 
-	@Column(name = FieldConstants.NAME)
-	private String name;
+    @Column(name = FieldConstants.NAME)
+    private String name;
 
-	@Column(name = FieldConstants.TYPE)
-	private String type;
+    @Column(name = FieldConstants.TYPE)
+    private String type;
 
-	@Column(name = FieldConstants.FORM_INPUT)
+    @Column(name = FieldConstants.FORM_INPUT)
     private String formInput;
 
-	@Column(name = FieldConstants.DISPLAY_ORDER)
-	private Integer displayOrder;
+    @Column(name = FieldConstants.DISPLAY_ORDER)
+    private Integer displayOrder;
 
 }

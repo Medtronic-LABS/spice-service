@@ -45,8 +45,7 @@ import com.mdtlabs.coreplatform.commonservice.common.util.Pagination;
  */
 @Service
 public class MedicationServiceImpl implements MedicationService {
-    
-   
+
     @Autowired
     private MedicationRepository medicationRepository;
 
@@ -63,7 +62,7 @@ public class MedicationServiceImpl implements MedicationService {
      */
     public List<Medication> createMedication(List<MedicationDTO> request) {
         Set<MedicationDTO> medicationSet = new HashSet<>(request);
-                if (request.size() != medicationSet.size()) {
+        if (request.size() != medicationSet.size()) {
             throw new DataNotAcceptableException(12013);
         }
         List<String> medicationNames = new ArrayList<>();
@@ -73,7 +72,8 @@ public class MedicationServiceImpl implements MedicationService {
             } catch (DataNotAcceptableException | DataConflictException e) {
                 medicationNames.add(medication.getName());
                 Logger.logError(e.getMessage(), e);
-            }});
+            }
+        });
         if (Constants.ZERO < medicationNames.size()) {
             String failedMedications = String.join(",", medicationNames);
             throw new DataConflictException(12009, failedMedications);
@@ -88,7 +88,7 @@ public class MedicationServiceImpl implements MedicationService {
     public Medication updateMedication(MedicationDTO medication) {
         validateMedication(medication);
         Medication existingMedication = medicationRepository.findByIdAndIsDeletedFalse(
-            medication.getId());
+                medication.getId());
 
         if (Objects.isNull(existingMedication)) {
             throw new DataNotFoundException(12008);
@@ -109,20 +109,20 @@ public class MedicationServiceImpl implements MedicationService {
      */
     public Boolean validateMedication(MedicationDTO medication) {
         if (Objects.isNull(medication.getClassificationId()) && Objects.isNull(medication.getBrandId())
-            && Objects.isNull(medication.getDosageFormId()) && Objects.isNull(medication.getName())
-            && Objects.isNull(medication.getCountryId()) && Objects.isNull(medication.getCodeDetails())) {
+                && Objects.isNull(medication.getDosageFormId()) && Objects.isNull(medication.getName())
+                && Objects.isNull(medication.getCountryId()) && Objects.isNull(medication.getCodeDetails())) {
             throw new DataNotAcceptableException(12014);
         }
         Medication medicationCountryDetail = medicationRepository.getMedicationByMandatoryFields(
-            medication.getClassificationId(), medication.getBrandId(), medication.getDosageFormId(),
-            medication.getCountryId(), medication.getName());
+                medication.getClassificationId(), medication.getBrandId(), medication.getDosageFormId(),
+                medication.getCountryId(), medication.getName());
 
         if (!Objects.isNull(medicationCountryDetail)
-            && !Objects.equals(medication.getId(), medicationCountryDetail.getId())) {
+                && !Objects.equals(medication.getId(), medicationCountryDetail.getId())) {
             throw new DataConflictException(12009, medication.getName());
         }
         return Objects.isNull(medicationCountryDetail)
-            || (Objects.equals(medication.getId(), medicationCountryDetail.getId()));
+                || (Objects.equals(medication.getId(), medicationCountryDetail.getId()));
     }
 
     /**
@@ -166,13 +166,13 @@ public class MedicationServiceImpl implements MedicationService {
             return response;
         }
         Pageable pageable = Pagination.setPagination(requestObject.getSkip(), requestObject.getLimit(), Constants.UPDATED_AT,
-            false);
+                false);
         Page<Medication> medications = medicationRepository.getAllMedications(searchTerm,
-            requestObject.getCountryId(), pageable);
+                requestObject.getCountryId(), pageable);
         if (!Objects.isNull(medications) && !medications.isEmpty()) {
             response = new ResponseListDTO<>(convertMedicationToMedicationDTO(medications.stream().toList()), medications.getTotalElements());
         }
-        
+
         return response;
     }
 
@@ -224,11 +224,15 @@ public class MedicationServiceImpl implements MedicationService {
     }
 
     /**
-     * method to convert medicationDTO to medication object
+     * Converts a list of {@link MedicationDTO} objects into a list of {@link Medication} entities.
+     * <p>
+     * This method iterates over each {@link MedicationDTO} in the provided list, converting each one into a
+     * {@link Medication} entity by calling the {@code convertMedication} method. The converted {@link Medication}
+     * entities are then collected into a list that is returned.
+     * </p>
      *
-     * @param medicationDTOs List of medicationDTO
-     * @return medication
-     *
+     * @param medicationDTOs A list of {@link MedicationDTO} objects to be converted.
+     * @return A list of {@link Medication} entities corresponding to the input list of {@link MedicationDTO} objects.
      */
     private List<Medication> convertMedicationDTOToMedication(List<MedicationDTO> medicationDTOs) {
         List<Medication> medications = new ArrayList<>();
@@ -239,11 +243,15 @@ public class MedicationServiceImpl implements MedicationService {
     }
 
     /**
+     * Converts a single {@link MedicationDTO} object into a {@link Medication} entity.
+     * <p>
+     * This method maps the properties of a {@link MedicationDTO} object to a new {@link Medication} entity.
+     * It includes direct mappings for simple properties and also handles the conversion of complex properties
+     * such as {@code codes}, which is converted by calling the {@code setCodes} method.
+     * </p>
      *
-     * Convert MedicationDTO object to Medication object.
-     *
-     * @param medicationDTO medicationDTO
-     * @return Medication 
+     * @param medicationDTO The {@link MedicationDTO} object to be converted.
+     * @return A {@link Medication} entity with properties populated from the provided {@link MedicationDTO} object.
      */
     private Medication convertMedication(MedicationDTO medicationDTO) {
         Medication medication = new Medication();
@@ -261,12 +269,17 @@ public class MedicationServiceImpl implements MedicationService {
     }
 
     /**
+     * Splits a given code detail's code string into individual codes, creates a list of {@link Medication.Code} objects,
+     * and sets the system URL and display name for each code.
+     * <p>
+     * This method takes a {@link MedicationDTO.Code} object, which contains a comma-separated string of codes and a URL,
+     * and a medication name. It splits the string into individual codes, then for each code, it creates a new
+     * {@link Medication.Code} object, sets the code, system URL, and display name, and adds it to a list.
+     * </p>
      *
-     * set the codes details in respective object.
-     *
-     * @param codeDetails codes object.
-     * @param name name of the Medication.
-     * @return Medication.Code List of MedicationCodes.
+     * @param codeDetails The {@link MedicationDTO.Code} object containing the comma-separated codes and the system URL.
+     * @param name        The name of the medication to set as the display name for each code.
+     * @return A list of {@link Medication.Code} objects with the code, system URL, and display name set.
      */
     private List<Medication.Code> setCodes(MedicationDTO.Code codeDetails, String name) {
         List<Medication.Code> codeList = new ArrayList<>();
@@ -282,14 +295,21 @@ public class MedicationServiceImpl implements MedicationService {
     }
 
     /**
-     * convert the medication object to the corresponding MedicationDTO object.
-     * @param medications List of Medication
-     * @return medicationDTOs List of MedicationDTOs
+     * Converts a list of {@link Medication} entities into a list of {@link MedicationDTO} objects.
+     * <p>
+     * This method iterates over each {@link Medication} entity in the provided list, creating a new {@link MedicationDTO}
+     * object for each, and populating it with the corresponding properties from the {@link Medication} entity. It also
+     * converts the {@link Medication.Code} objects associated with each {@link Medication} into a {@link MedicationDTO.Code}
+     * object and sets it in the {@link MedicationDTO}. The resulting list of {@link MedicationDTO}s is then returned.
+     * </p>
+     *
+     * @param medications A list of {@link Medication} entities to be converted.
+     * @return A list of {@link MedicationDTO}s corresponding to the input list of {@link Medication} entities.
      */
     private List<MedicationDTO> convertMedicationToMedicationDTO(List<Medication> medications) {
         List<MedicationDTO> medicationDTOs = new ArrayList<>();
         medications.stream().forEach(medication -> {
-            MedicationDTO medicationDTO =new MedicationDTO();
+            MedicationDTO medicationDTO = new MedicationDTO();
             medicationDTO.setId(medication.getId());
             medicationDTO.setBrandId(medication.getBrandId());
             medicationDTO.setClassificationId(medication.getClassificationId());
@@ -300,16 +320,22 @@ public class MedicationServiceImpl implements MedicationService {
             medicationDTO.setBrandName(medication.getBrandName());
             medicationDTO.setClassificationName(medication.getClassificationName());
             medicationDTO.setCodeDetails(Objects.nonNull(medication.getCodes())
-                    ? setMedicationCodeDetails(medication.getCodes()): null);
+                    ? setMedicationCodeDetails(medication.getCodes()) : null);
             medicationDTOs.add(medicationDTO);
         });
         return medicationDTOs;
     }
 
     /**
-     * Set Medication CodeDetails for the specific codes in single object.
-     * @param codes
-     * @return codeDetails
+     * Sets the medication code details for a given list of medication codes.
+     * <p>
+     * This method aggregates all codes from a list of {@link Medication.Code} objects into a single {@link MedicationDTO.Code} object.
+     * It concatenates all codes into a comma-separated string and sets the system URL from the first code in the list, assuming all codes
+     * share the same system URL. This method is useful for preparing medication code information in a format suitable for data transfer objects.
+     * </p>
+     *
+     * @param codes A list of {@link Medication.Code} objects representing the codes to be aggregated.
+     * @return A {@link MedicationDTO.Code} object containing the aggregated code details.
      */
     private MedicationDTO.Code setMedicationCodeDetails(List<Medication.Code> codes) {
         MedicationDTO.Code codeDetails = new MedicationDTO.Code();

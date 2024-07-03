@@ -10,7 +10,6 @@ import com.mdtlabs.coreplatform.spiceservice.common.dto.*;
  * This an interface class for static data module you can implemented this class in any
  * class.
  * </p>
- *
  */
 public interface StaticDataService {
 
@@ -27,21 +26,21 @@ public interface StaticDataService {
      * Getting form data based on the workflow and form type, after getting form meta performing business logics.
      *
      * @param workflowName workflow name as a string used to identify the form meta.
-     * @param formType form type as a string used to identify the form meta.
+     * @param formType     form type as a string used to identify the form meta.
      * @return FormMetaDTO object.
      */
     FormMetaDTO getFormDataByFormTypeAndWorkflow(String workflowName, String formType);
 
     /**
      * Gets a user data like villages and healthfacility and user profile.
-     * 
+     *
      * @return StaticUserDataResponseDTO
      */
     StaticUserDataResponseDTO getUserStaticData();
 
     /**
      * Gets form datas based on workflows.
-     * 
+     *
      * @param workflowIds
      * @return List<FormMetaDTO>
      */
@@ -49,9 +48,9 @@ public interface StaticDataService {
 
     /**
      * Gets a meta data based in names.
-     * 
+     *
      * @param metaNames meta names
-     * @param type type of the review
+     * @param type      type of the review
      * @return StaticMetaDataResponseDTO
      */
     StaticMetaDataResponseDTO getMetadata(List<String> metaNames, String type);

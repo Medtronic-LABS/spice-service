@@ -14,9 +14,9 @@ import com.mdtlabs.coreplatform.commonservice.common.model.entity.ClinicalWorkfl
 @Data
 @JsonInclude(JsonInclude.Include.NON_NULL)
 public class HealthFacilityDTO {
-    
+
     private Long id;
-    
+
     private String name;
 
     private String type;
@@ -44,7 +44,7 @@ public class HealthFacilityDTO {
     @Data
     public static class ChiefdomDTO {
         private Long id;
-    
+
         private String name;
 
         private String code;
@@ -54,7 +54,7 @@ public class HealthFacilityDTO {
     @Data
     public static class DistrictDTO {
         private Long id;
-    
+
         private String name;
 
         private String code;

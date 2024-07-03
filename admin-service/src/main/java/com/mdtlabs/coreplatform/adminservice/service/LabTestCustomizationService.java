@@ -13,7 +13,7 @@ import com.mdtlabs.coreplatform.commonservice.common.model.dto.SearchRequestDTO;
 
 /**
  * <p>
- *  * This interface defines the operations that can be performed on LabTestCustomization.
+ * * This interface defines the operations that can be performed on LabTestCustomization.
  * </p>
  *
  * @author Ragul Venkatesan
@@ -75,5 +75,5 @@ public interface LabTestCustomizationService {
      * @param resource the name of the FHIR resource for which keys are to be fetched.
      * @return a list of keys for the specified FHIR resource.
      */
-    List<Map<String,String>> getKeysForFhirResource(String resource);
+    List<Map<String, String>> getKeysForFhirResource(String resource);
 }

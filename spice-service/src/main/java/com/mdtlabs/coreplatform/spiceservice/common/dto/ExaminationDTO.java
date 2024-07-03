@@ -14,14 +14,14 @@ import lombok.Data;
  */
 @Data
 public class ExaminationDTO {
-	
+
     private Long id;
-    
+
     private String type;
-    
+
     private String name;
-    
+
     private Integer displayOrder;
-    
+
     private List<ExaminationQADTO> examinationQA = new ArrayList<>();
 }

@@ -30,5 +30,5 @@ public class ObstetricExamination extends BaseEntity {
     private Integer displayOrder;
 
     @Column(name = FieldConstants.VALUE)
-	private String value;
+    private String value;
 }

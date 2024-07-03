@@ -17,7 +17,7 @@ import com.mdtlabs.coreplatform.spiceservice.common.model.Menu;
 @Data
 @JsonInclude(JsonInclude.Include.NON_NULL)
 public class StaticUserDataResponseDTO {
-    
+
     private List<HealthFacilityDTO> nearestHealthFacilities;
 
     private List<VillageDTO> villages;

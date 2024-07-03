@@ -14,85 +14,138 @@ import com.mdtlabs.coreplatform.commonservice.common.model.entity.HealthFacility
 /**
  * <p>
  * This is the repository class for communicate link between server side and
- * database. This class used to perform all the role module action in database.
+ * database. This class used to perform all the HealthFacility module action in database.
  * In query annotation (nativeQuery = true) the below query perform like SQL.
  * Otherwise its perform like HQL default value for nativeQuery FALSE
  * </p>
  *
- * @since Dec 26, 2023
  * @author Karthick M
+ * @since Dec 26, 2023
  */
 @Repository
 public interface HealthFacilityRepository extends JpaRepository<HealthFacility, Long> {
 
     String GET_HEALTH_FACILITIES = "SELECT hf FROM HealthFacility hf " +
-    "WHERE hf.country.id = :countryId " +
-    "AND (COALESCE(:tenantIds) is null OR (hf.tenantId IN (:tenantIds))) " +
-    "AND (COALESCE(:searchTerm) IS NULL OR (LOWER(hf.name) LIKE CONCAT('%', LOWER(CAST(:searchTerm AS text)), '%'))) " +
-    "AND hf.isDeleted = false " +
-    "AND hf.isActive = true";
+            "WHERE hf.country.id = :countryId " +
+            "AND (COALESCE(:tenantIds) is null OR (hf.tenantId IN (:tenantIds))) " +
+            "AND (COALESCE(:searchTerm) IS NULL OR (LOWER(hf.name) LIKE CONCAT('%', LOWER(CAST(:searchTerm AS text)), '%'))) " +
+            "AND hf.isDeleted = false " +
+            "AND hf.isActive = true";
 
     /**
-     * Finds health facility id and tenantId and isDeleted and isActive
-     * 
-     * @param id
-     * @param tenantId
-     * @param isDeleted
-     * @param isActive
-     * @return HealthFacility
+     * Finds a specific HealthFacility entity based on its ID, tenant ID, deletion, and activation status.
+     * <p>
+     * This method is designed to retrieve a HealthFacility entity that matches a unique identifier and tenant ID,
+     * while also considering its deletion and activation status. It is particularly useful in multi-tenant applications
+     * where health facilities need to be queried based on their operational status and association with a specific tenant.
+     * </p>
+     *
+     * @param id        The unique identifier of the HealthFacility entity.
+     * @param tenantId  The tenant ID associated with the HealthFacility entity.
+     * @param isDeleted The deletion status of the HealthFacility entity (true if deleted).
+     * @param isActive  The activation status of the HealthFacility entity (true if active).
+     * @return The HealthFacility entity if found, null otherwise.
      */
     HealthFacility findByIdAndTenantIdAndIsDeletedAndIsActive(Long id, Long tenantId, boolean isDeleted, boolean isActive);
 
+    /**
+     * Retrieves a paginated list of HealthFacility entities based on search criteria, country ID, and tenant IDs.
+     * <p>
+     * This method fetches HealthFacility entities that match the given search term (if any), belong to a specified country,
+     * and are associated with any of the provided tenant IDs. The results are paginated to support large datasets efficiently.
+     * This method is particularly useful for applications that need to filter health facilities by multiple criteria,
+     * including geographical location and tenant association, while also supporting search functionality.
+     * </p>
+     *
+     * @param searchTerm An optional search term for filtering the HealthFacility entities by name.
+     * @param countryId  The ID of the country associated with the HealthFacility entities to retrieve.
+     * @param tenantIds  A list of tenant IDs to further filter the HealthFacility entities.
+     * @param pageable   A {@link Pageable} object to determine the pagination parameters.
+     * @return A {@link Page} of HealthFacility entities matching the criteria.
+     */
     @Query(value = GET_HEALTH_FACILITIES)
-    Page<HealthFacility> getHealthFacilities(@Param("searchTerm") String searchTerm, @Param("countryId") Long countryId, 
-                @Param("tenantIds") List<Long> tenantIds,
-                                    Pageable pageable);
+    Page<HealthFacility> getHealthFacilities(@Param("searchTerm") String searchTerm, @Param("countryId") Long countryId,
+                                             @Param("tenantIds") List<Long> tenantIds,
+                                             Pageable pageable);
 
     /**
-     * Finds health facility by id and isDeleted.
-     * @param id
-     * @return
+     * Retrieves a HealthFacility entity by its ID, ensuring it has not been marked as deleted.
+     * <p>
+     * This method is used to fetch a single HealthFacility entity based on its unique identifier,
+     * provided that the entity has not been marked as deleted. It is particularly useful for operations
+     * that require fetching active health facility records.
+     * </p>
+     *
+     * @param id The unique identifier of the HealthFacility entity to retrieve.
+     * @return The HealthFacility entity if found and not deleted, null otherwise.
      */
     HealthFacility findByIdAndIsDeletedFalse(Long id);
 
     /**
-     * Finds health facility countryId and isDeleted.
-     * @param countryId
-     * @param isDeleted
-     * @return List<HealthFacility>
+     * Retrieves a list of HealthFacility entities based on the country ID, filtered by deletion status.
+     * <p>
+     * This method fetches all HealthFacility entities associated with a specific country, allowing
+     * for the inclusion or exclusion of entities based on their deletion status. It enables targeted
+     * retrieval of health facilities within a country, considering their operational status.
+     * </p>
+     *
+     * @param countryId The ID of the country associated with the HealthFacility entities to retrieve.
+     * @param isDeleted The deletion status to filter the HealthFacility entities by (true for deleted).
+     * @return A list of HealthFacility entities that match the specified country ID and deletion status.
      */
     List<HealthFacility> findByCountryIdAndIsDeleted(Long countryId, boolean isDeleted);
 
     /**
-     * Finds healthfacility by tenants
-     * 
-     * @param tenantIds
-     * @param isDeleted
-     * @return List<HealthFacility>
+     * Retrieves a list of HealthFacility entities based on tenant IDs and deletion status.
+     * <p>
+     * This method fetches HealthFacility entities that are associated with any of the provided tenant IDs
+     * and matches the specified deletion status. It is useful for filtering health facilities by tenant
+     * ownership and whether they have been marked as deleted or not.
+     * </p>
+     *
+     * @param tenantIds A list of tenant IDs to filter the HealthFacility entities by.
+     * @param isDeleted The deletion status to filter the HealthFacility entities by (true for deleted).
+     * @return A list of HealthFacility entities that match the specified tenant IDs and deletion status.
      */
     List<HealthFacility> findByTenantIdInAndIsDeleted(List<Long> tenantIds, boolean isDeleted);
 
     /**
-     * Finds healthfacility by chiefdomId and isDeleted.
-     * 
-     * @param chiefdomId
-     * @param isDeleted
-     * @return List<HealthFacility>
+     * Retrieves a list of HealthFacility entities based on chiefdom ID and deletion status.
+     * <p>
+     * This method is designed to fetch HealthFacility entities associated with a specific chiefdom,
+     * filtered by their deletion status. It enables targeted retrieval of health facilities within
+     * a chiefdom, considering their operational status.
+     * </p>
+     *
+     * @param chiefdomId The ID of the chiefdom associated with the HealthFacility entities to retrieve.
+     * @param isDeleted  The deletion status to filter the HealthFacility entities by (true for deleted).
+     * @return A list of HealthFacility entities that match the specified chiefdom ID and deletion status.
      */
     List<HealthFacility> findByChiefdom_IdAndIsDeleted(Long chiefdomId, boolean isDeleted);
 
     /**
-     * Finds all health facility by isDeleted and isActive.
+     * Retrieves all HealthFacility entities that are active and not marked as deleted.
+     * <p>
+     * This method is used to fetch all HealthFacility entities that are currently active (isActive = true)
+     * and have not been marked as deleted (isDeleted = false). It is particularly useful for operations
+     * that require a comprehensive list of operational health facilities without the deleted records.
+     * </p>
      *
-     * @return List<HealthFacility>
+     * @return A list of HealthFacility entities that are active and not deleted.
      */
     List<HealthFacility> findAllByIsDeletedFalseAndIsActiveTrue();
 
     /**
-     * Finds all health facility by districtId and isDeleted and isActive.
+     * Retrieves all HealthFacility entities by district ID, filtered by active and non-deleted status.
+     * <p>
+     * This method fetches all HealthFacility entities associated with a specific district, ensuring
+     * that only those which are active (isActive = true) and not marked as deleted (isDeleted = false)
+     * are included. It enables targeted retrieval of health facilities within a district, considering
+     * their operational status.
+     * </p>
      *
-     * @param districtId
-     * @return List<HealthFacility>
+     * @param districtId The ID of the district associated with the HealthFacility entities to retrieve.
+     * @return A list of HealthFacility entities that match the specified district ID and are active and not deleted.
      */
     List<HealthFacility> findAllByDistrictIdAndIsDeletedFalseAndIsActiveTrue(Long districtId);
 

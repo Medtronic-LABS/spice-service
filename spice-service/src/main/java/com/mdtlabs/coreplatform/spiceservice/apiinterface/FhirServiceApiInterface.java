@@ -159,8 +159,9 @@ public interface FhirServiceApiInterface {
 
     /**
      * To Get referral Tickets
-     * @param authToken auth token
-     * @param client auth client
+     *
+     * @param authToken  auth token
+     * @param client     auth client
      * @param requestDTO assessment Details
      * @return Ticket Details
      */
@@ -300,8 +301,9 @@ public interface FhirServiceApiInterface {
 
     /**
      * Create Medical Review ICCM general Summary
-     * @param token auth Token
-     * @param client auth Client
+     *
+     * @param token      auth Token
+     * @param client     auth Client
      * @param requestDTO Medical Review Id
      * @return GeneralMedicalReviewSummaryDetailsDTO
      * @throws FeignException
@@ -311,8 +313,9 @@ public interface FhirServiceApiInterface {
 
     /**
      * create Medical Review ICCM general Summary for mother and Neonate.
-     * @param token auth Token
-     * @param client auth Client
+     *
+     * @param token      auth Token
+     * @param client     auth Client
      * @param requestDTO List of Medical Review Details
      * @return List of MedicalReviewSummaryDTO
      * @throws FeignException
@@ -370,7 +373,7 @@ public interface FhirServiceApiInterface {
      */
     @PostMapping("/medical-review/bp/create")
     public ObservationDTO createBp(@RequestHeader("Authorization") String token,
-                                    @RequestHeader("client") String client, @RequestBody ObservationDTO requestDTO) throws FeignException;
+                                   @RequestHeader("client") String client, @RequestBody ObservationDTO requestDTO) throws FeignException;
 
     /**
      * Endpoint for creating a value observation related to ANC pregnancy, specifically for weight and blood pressure.
@@ -383,7 +386,7 @@ public interface FhirServiceApiInterface {
      */
     @PostMapping("/medical-review/weight/create")
     public ObservationDTO createWeight(@RequestHeader("Authorization") String token,
-                                                 @RequestHeader("client") String client, @RequestBody ObservationDTO requestDTO) throws FeignException;
+                                       @RequestHeader("client") String client, @RequestBody ObservationDTO requestDTO) throws FeignException;
 
     /**
      * Endpoint for creating a general medical review related to ANC pregnancy.
@@ -467,7 +470,7 @@ public interface FhirServiceApiInterface {
      * @param requestDTO The Request DTO containing Prescription details to be updated.
      */
     @PostMapping("/prescription-request/list")
-    public List<PrescriptionDTO> getPrescriptions(@RequestHeader("Authorization") String token, @RequestHeader("client") String client,@RequestBody RequestDTO requestDTO) throws FeignException;
+    public List<PrescriptionDTO> getPrescriptions(@RequestHeader("Authorization") String token, @RequestHeader("client") String client, @RequestBody RequestDTO requestDTO) throws FeignException;
 
     /**
      * Create Medical Review PNC
@@ -551,7 +554,7 @@ public interface FhirServiceApiInterface {
      */
     @PostMapping("/patient/diagnosis-details")
     public List<DiseaseDTO> getPatientDiagnosis(@RequestHeader("Authorization") String token, @RequestHeader("client") String client, @RequestBody RequestDTO request);
-    
+
     /**
      * Endpoint for listing Medication request
      * This method handles HTTP POST requests to listing MedicationRequest.
@@ -575,7 +578,7 @@ public interface FhirServiceApiInterface {
 
     /**
      * Gets prescription Details.
-     * 
+     *
      * @param token
      * @param client
      * @param requestDTO
@@ -583,11 +586,11 @@ public interface FhirServiceApiInterface {
      * @throws FeignException
      */
     @PostMapping("/prescription-request/prescribed-details")
-    public PrescriptionHistoryDTO getPrescribedDetails(@RequestHeader("Authorization") String token, @RequestHeader("client") String client,@RequestBody RequestDTO requestDTO) throws FeignException;
+    public PrescriptionHistoryDTO getPrescribedDetails(@RequestHeader("Authorization") String token, @RequestHeader("client") String client, @RequestBody RequestDTO requestDTO) throws FeignException;
 
     /**
      * Get prescription history list.
-     * 
+     *
      * @param token
      * @param client
      * @param requestDTO
@@ -595,7 +598,7 @@ public interface FhirServiceApiInterface {
      * @throws FeignException
      */
     @PostMapping("/prescription-request/history-list")
-    public List<PrescriptionDTO> getPrescriptionHistoryList(@RequestHeader("Authorization") String token, @RequestHeader("client") String client,@RequestBody RequestDTO requestDTO) throws FeignException;
+    public List<PrescriptionDTO> getPrescriptionHistoryList(@RequestHeader("Authorization") String token, @RequestHeader("client") String client, @RequestBody RequestDTO requestDTO) throws FeignException;
 
     /**
      * Get Birth-History Details

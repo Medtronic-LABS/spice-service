@@ -20,32 +20,116 @@ import com.mdtlabs.coreplatform.commonservice.common.model.entity.HealthFacility
 import com.mdtlabs.coreplatform.spiceservice.common.dto.HealthFacilityDTO;
 
 /**
- * This interface class for admin-service api calls.
- * 
+ * Feign client interface for making API calls to the admin-service.
+ * <p>
+ * This interface defines methods for interacting with various endpoints of the admin-service,
+ * facilitating operations such as fetching health facilities by geographical divisions and
+ * retrieving clinical workflows.
+ * </p>
  */
 @FeignClient(name = "admin-service", url = "${app.admin-service}")
 public interface AdminServiceApiInterface {
 
+    /**
+     * Fetches a list of health facilities by country ID.
+     * <p>
+     * This method communicates with the admin-service to retrieve health facilities
+     * located within a specified country, identified by its unique country ID.
+     * </p>
+     *
+     * @param token     The authorization token.
+     * @param client    The client information.
+     * @param countryId The unique identifier of the country.
+     * @return A list of {@link HealthFacilityDTO} representing the health facilities in the specified country.
+     */
     @PostMapping("/healthfacility/country-list/{countryId}")
     List<HealthFacilityDTO> getHealthFacilitiesByCountry(@RequestHeader("Authorization") String token, @RequestHeader("client") String client, @PathVariable("countryId") Long countryId);
-    
+
+    /**
+     * Fetches a list of health facilities by chiefdom ID.
+     * <p>
+     * This method communicates with the admin-service to retrieve health facilities
+     * located within a specified chiefdom, identified by its unique chiefdom ID.
+     * </p>
+     *
+     * @param token      The authorization token.
+     * @param client     The client information.
+     * @param chiefdomId The unique identifier of the chiefdom.
+     * @return A list of {@link HealthFacilityDTO} representing the health facilities in the specified chiefdom.
+     */
     @PostMapping("/healthfacility/chiefdom-list/{chiefdomId}")
     List<HealthFacilityDTO> getHealthFacilitiesByChiefdom(@RequestHeader("Authorization") String token, @RequestHeader("client") String client, @PathVariable("chiefdomId") Long chiefdomId);
 
+    /**
+     * Fetches a list of health facilities by tenant IDs.
+     * <p>
+     * This method communicates with the admin-service to retrieve health facilities
+     * associated with specified tenant IDs.
+     * </p>
+     *
+     * @param token  The authorization token.
+     * @param client The client information.
+     * @param ids    The list of tenant IDs.
+     * @return A list of {@link HealthFacilityDTO} representing the health facilities associated with the specified tenants.
+     */
     @PostMapping("/healthfacility/tenants-list")
     List<HealthFacilityDTO> getHealthFacilitiesByTenants(@RequestHeader("Authorization") String token, @RequestHeader("client") String client, @RequestBody List<Long> ids);
 
+    /**
+     * Retrieves a list of villages by district.
+     * <p>
+     * This endpoint communicates with the admin-service to retrieve villages located within a specified district.
+     * The district is identified by its unique ID provided in the request body.
+     * </p>
+     *
+     * @param token   The authorization token provided in the "Authorization" header.
+     * @param client  The client information provided in the "client" header.
+     * @param request A map containing the district ID with the key as "districtId".
+     * @return A list of {@link VillageDTO} representing the villages in the specified district.
+     */
     @PostMapping("/district/villages-list")
     List<VillageDTO> getVillageByDistrict(@RequestHeader("Authorization") String token, @RequestHeader("client") String client, @RequestBody Map<String, Long> request);
 
+    /**
+     * Retrieves a list of villages by their IDs.
+     * <p>
+     * This endpoint communicates with the admin-service to retrieve villages based on a list of village IDs provided in the request body.
+     * </p>
+     *
+     * @param token   The authorization token provided in the "Authorization" header.
+     * @param client  The client information provided in the "client" header.
+     * @param request A list of village IDs for which the details are to be retrieved.
+     * @return A list of {@link VillageDTO} representing the details of the specified villages.
+     */
     @PostMapping("/villages-by-ids")
     List<VillageDTO> getVillageByIds(@RequestHeader("Authorization") String token, @RequestHeader("client") String client, @RequestBody List<Long> request);
 
+    /**
+     * Retrieves a list of all health facilities.
+     * <p>
+     * This endpoint communicates with the admin-service to retrieve all health facilities without any filtering criteria.
+     * </p>
+     *
+     * @param authorization The authorization token provided in the "Authorization" header.
+     * @param client        The client information provided in the "client" header.
+     * @return A list of {@link HealthFacilityDTO} representing all health facilities.
+     */
     @PostMapping("/healthfacility/all")
     List<HealthFacilityDTO> getAllHealthFacilities(@RequestHeader(Constants.AUTHORIZATION) String authorization,
-                                                                @RequestHeader(Constants.CLIENT) String client);
+                                                   @RequestHeader(Constants.CLIENT) String client);
 
+    /**
+     * Retrieves a list of clinical workflows by their IDs.
+     * <p>
+     * This endpoint communicates with the admin-service to retrieve clinical workflows based on a list of workflow IDs provided in the request body.
+     * </p>
+     *
+     * @param token  The authorization token provided in the "Authorization" header.
+     * @param client The client information provided in the "client" header.
+     * @param ids    A list of clinical workflow IDs for which the details are to be retrieved.
+     * @return A list of {@link ClinicalWorkflow} representing the details of the specified clinical workflows.
+     */
     @PostMapping("/clinical-workflow/get-workflows")
     List<ClinicalWorkflow> getClinicalWorkflows(@RequestHeader("Authorization") String token, @RequestHeader("client") String client, @RequestBody List<Long> ids);
-                                                            
+
 }

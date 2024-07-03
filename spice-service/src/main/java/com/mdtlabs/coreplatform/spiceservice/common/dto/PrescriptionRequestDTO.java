@@ -22,7 +22,7 @@ public class PrescriptionRequestDTO {
 
     private String signature;
 
-	private MultipartFile signatureFile;
+    private MultipartFile signatureFile;
 
     private String prescriptionId;
 

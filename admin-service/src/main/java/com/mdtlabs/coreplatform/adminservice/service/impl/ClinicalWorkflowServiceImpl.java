@@ -22,23 +22,30 @@ import com.mdtlabs.coreplatform.commonservice.common.model.dto.SearchRequestDTO;
 import com.mdtlabs.coreplatform.commonservice.common.model.entity.ClinicalWorkflow;
 import com.mdtlabs.coreplatform.commonservice.common.util.Pagination;
 
-
+/**
+ * <p>
+ * This service class contain all the business logic for ClinicalWorkflowService and
+ * perform all the Clinical workflow operation here.
+ * </p>
+ *
+ * @author Karthick Murugesan created on Feb 01, 2024
+ */
 @Service
 public class ClinicalWorkflowServiceImpl implements ClinicalWorkflowService {
 
     @Autowired
     private ClinicalWorkflowRepository workflowRepository;
-    
+
     /**
      * {@inheritDoc}
      */
     public ClinicalWorkflow createWorkflow(ClinicalWorkflow workflow) {
         if (workflowRepository.existsByNameIgnoreCaseAndCountryIdAndIsDeletedFalse(workflow.getName(),
-            workflow.getCountryId())) {
+                workflow.getCountryId())) {
             throw new DataConflictException(2201, workflow.getName());
         }
         workflow
-            .setWorkflowName(workflow.getName().toLowerCase().replaceAll(Constants.SPACE, Constants.UNDER_SCORE));
+                .setWorkflowName(workflow.getName().toLowerCase().replaceAll(Constants.SPACE, Constants.UNDER_SCORE));
         workflow.setModuleType(FieldConstants.CUSTOMIZED);
         return workflowRepository.save(workflow);
     }
@@ -59,7 +66,7 @@ public class ClinicalWorkflowServiceImpl implements ClinicalWorkflowService {
             return new ResponseListDTO<>(null, Constants.LONG_ZERO);
         }
         Page<ClinicalWorkflow> workflows = workflowRepository
-            .getAccountWorkflows(searchRequestDto.getCountryId(), searchTerm, pageable);
+                .getAccountWorkflows(searchRequestDto.getCountryId(), searchTerm, pageable);
         return new ResponseListDTO<>(workflows.toList(), workflows.getTotalElements());
     }
 
@@ -71,7 +78,7 @@ public class ClinicalWorkflowServiceImpl implements ClinicalWorkflowService {
             throw new BadRequestException(1003);
         }
         ClinicalWorkflow existingWorkflow = workflowRepository
-            .findByIdAndIsDeletedFalse(workflow.getId());
+                .findByIdAndIsDeletedFalse(workflow.getId());
         if (Objects.isNull(existingWorkflow)) {
             throw new DataNotFoundException(2203, String.valueOf(workflow.getId()));
         }
@@ -86,7 +93,7 @@ public class ClinicalWorkflowServiceImpl implements ClinicalWorkflowService {
         if (Constants.ZERO == id) {
             throw new DataNotAcceptableException(1003);
         }
-        
+
         ClinicalWorkflow existingWorkflow = workflowRepository.findByIdAndIsDeletedFalse(id);
         if (Objects.isNull(existingWorkflow)) {
             throw new DataNotFoundException(2203, String.valueOf(id));

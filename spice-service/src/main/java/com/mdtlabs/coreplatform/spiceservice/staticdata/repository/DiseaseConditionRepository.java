@@ -19,12 +19,12 @@ import com.mdtlabs.coreplatform.spiceservice.common.model.DiseaseCondition;
  */
 @Repository
 public interface DiseaseConditionRepository extends JpaRepository<DiseaseCondition, Long> {
-	
-	/**
-	 * API to get all active records.
-	 * 
-	 * @return List
-	 */
-	List<DiseaseCondition> findAllByIsActiveTrueAndIsDeletedFalse();
+
+    /**
+     * API to get all active records.
+     *
+     * @return List
+     */
+    List<DiseaseCondition> findAllByIsActiveTrueAndIsDeletedFalse();
 
 }

@@ -15,18 +15,18 @@ import com.mdtlabs.coreplatform.commonservice.common.Constants;
 @ComponentScan(Constants.PACKAGE_CORE_PLATFORM)
 public class SpiceServiceApplication {
 
-	public static void main(String[] args) {
-		SpringApplication.run(SpiceServiceApplication.class, args);
-	}
+    public static void main(String[] args) {
+        SpringApplication.run(SpiceServiceApplication.class, args);
+    }
 
-	/**
-	 * It used to create the ModelMapper object when it was autowired by any other class.
-	 *
-	 * @return ModelMapper object.
-	 */
-	@Bean
-	public ModelMapper modelMapper() {
-		return new ModelMapper();
-	}
+    /**
+     * It used to create the ModelMapper object when it was autowired by any other class.
+     *
+     * @return ModelMapper object.
+     */
+    @Bean
+    public ModelMapper modelMapper() {
+        return new ModelMapper();
+    }
 
 }

@@ -1,5 +1,10 @@
 package com.mdtlabs.coreplatform.adminservice.constants;
 
+/**
+ * <p>
+ * This has all the TableConstants
+ * </p>
+ */
 public final class TableConstants {
 
     private TableConstants() {
@@ -15,5 +20,5 @@ public final class TableConstants {
     public static final String MERGE_TABLE_CLASSIFICATION_BRAND = "classification_brand";
     public static final String MERGE_TABLE_COUNTRY_CLASSIFICATION = "country_classification";
     public static final String TABLE_CULTURE = "culture";
-    
+
 }

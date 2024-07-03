@@ -19,18 +19,18 @@ import lombok.Data;
 @Entity
 @Data
 @Table(name = TableConstants.PRESENTING_COMPLAINTS)
-public class PresentingComplaints extends BaseEntity{
-	
+public class PresentingComplaints extends BaseEntity {
 
-	@Column(name = FieldConstants.NAME)
-	private String name;
-	
-	@Column(name = FieldConstants.TYPE)
-	private String type;
 
-	@Column(name = FieldConstants.DISPLAY_ORDER)
-	private Integer displayOrder;
+    @Column(name = FieldConstants.NAME)
+    private String name;
 
-	@Column(name = FieldConstants.VALUE)
-	private String value;
+    @Column(name = FieldConstants.TYPE)
+    private String type;
+
+    @Column(name = FieldConstants.DISPLAY_ORDER)
+    private Integer displayOrder;
+
+    @Column(name = FieldConstants.VALUE)
+    private String value;
 }

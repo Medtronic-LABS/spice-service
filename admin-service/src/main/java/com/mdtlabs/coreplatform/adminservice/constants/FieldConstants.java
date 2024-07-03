@@ -1,12 +1,13 @@
 package com.mdtlabs.coreplatform.adminservice.constants;
 
 import lombok.NoArgsConstructor;
+
 /**
  * <p>
  * The FieldConstants class contains constants for various field names used in a Java application.
  * </p>
  *
- * @author Karthick
+ * @author Karthick Created on Jan 11, 2024
  */
 @NoArgsConstructor
 public final class FieldConstants {
@@ -26,7 +27,7 @@ public final class FieldConstants {
     public static final String HEALTH_FACILITY_ID = "health_facility_id";
     public static final String VILLAGE_ID = "village_id";
     public static final String CITY_ID = "city_id";
-    
+
     public static final String DISPLAY_ORDER = "display_order";
 
     public static final String CLASSIFICATION_ID = "classification_id";

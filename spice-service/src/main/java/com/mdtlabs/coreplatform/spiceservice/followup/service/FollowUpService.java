@@ -8,46 +8,64 @@ import org.springframework.web.bind.annotation.PostMapping;
 import java.util.List;
 
 /**
+ * Interface for follow-up service operations.
  * <p>
- * This class is a service class to perform operation on follow up
- * operations.
+ * Defines the contract for services handling follow-up operations for household members. It includes creating and updating follow-up records,
+ * retrieving a list of follow-ups based on criteria, and fetching follow-up criteria based on a request.
  * </p>
  *
- * @author Maria Antony Created on April 29, 2024.
+ * @author Maria Antony
+ * Created on April 29, 2024.
  */
 public interface FollowUpService {
 
     /**
-     * Create followup for household members
+     * Creates a follow-up record for a household member.
+     * <p>
+     * This method is responsible for creating a new follow-up record based on the provided {@link FollowUpDTO} details.
+     * It returns the created follow-up record.
+     * </p>
      *
-     * @param followUp - FollowUpDTO Entity
-     * @return FollowUpDTO
+     * @param followUp The follow-up details as a {@link FollowUpDTO} object.
+     * @return The created {@link FollowUpDTO} object.
      */
     @PostMapping("/create")
     FollowUpDTO createFollowUp(FollowUpDTO followUp);
 
     /**
-     * Update followup  for household members
+     * Updates an existing follow-up record for a household member.
+     * <p>
+     * This method updates an existing follow-up record with the details provided in the {@link FollowUpDTO} object.
+     * It returns the updated follow-up record.
+     * </p>
      *
-     * @param followUp - FollowUpDTO Entity
-     * @return FollowUpDTO
+     * @param followUp The follow-up details to be updated as a {@link FollowUpDTO} object.
+     * @return The updated {@link FollowUpDTO} object.
      */
     @PostMapping("/update")
     FollowUpDTO updateFollowUp(FollowUpDTO followUp);
 
     /**
-     * Retrieve follow-up list.
+     * Retrieves a list of follow-up records based on the provided criteria.
+     * <p>
+     * This method fetches a list of follow-up records that match the criteria specified in the {@link RequestDTO} object.
+     * It returns a list of {@link FollowUpDTO} objects that match the criteria.
+     * </p>
      *
-     * @param request - RequestDTO Entity
-     * @return FollowUpDTO List
+     * @param request The criteria for retrieving follow-up records as a {@link RequestDTO} object.
+     * @return A list of {@link FollowUpDTO} objects.
      */
     List<FollowUpDTO> getFollowUpList(RequestDTO request);
 
     /**
-     * Get followup criteria.
+     * Retrieves the follow-up criteria based on the provided request.
+     * <p>
+     * This method fetches the follow-up criteria based on the details specified in the {@link RequestDTO} object.
+     * It returns a {@link FollowUpCriteria} object containing the criteria for follow-up operations.
+     * </p>
      *
-     * @param request - RequestDTO Entity
-     * @return FollowUpCriteria
+     * @param request The request details as a {@link RequestDTO} object.
+     * @return The {@link FollowUpCriteria} object.
      */
     FollowUpCriteria getFollowUpCriteria(RequestDTO request);
 

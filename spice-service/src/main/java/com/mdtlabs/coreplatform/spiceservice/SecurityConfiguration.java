@@ -1,6 +1,5 @@
 package com.mdtlabs.coreplatform.spiceservice;
 
-
 import io.swagger.v3.oas.models.Components;
 import io.swagger.v3.oas.models.OpenAPI;
 import io.swagger.v3.oas.models.info.Info;
@@ -24,57 +23,65 @@ import org.springframework.web.cors.CorsConfiguration;
 import com.mdtlabs.coreplatform.commonservice.AuthenticationFilter;
 import com.mdtlabs.coreplatform.commonservice.common.Constants;
 
+/**
+ * Security configuration for the Spice Service application.
+ * <p>
+ * This configuration class sets up security filters and rules for the application, including CORS configuration,
+ * session management, CSRF protection, and basic authentication. It also configures Swagger API documentation
+ * security settings.
+ * </p>
+ */
 @Configuration
 @EnableWebSecurity
 public class SecurityConfiguration {
 
     /**
-	 * This method is used  to filter request.
-	 *
-	 * @param http - http request
-	 * @return SecurityFilterChain - security filter chain
-	 * @throws Exception - exception
-	 */
-	@Bean
-	public SecurityFilterChain filterChain(HttpSecurity http, AuthenticationFilter authenticationFilter
-	) throws Exception {
-		authenticationFilter.setServiceName(Constants.SPICE_SERVICE);
-		http.cors(cors -> cors.configurationSource(r -> {
-			CorsConfiguration configuration = new CorsConfiguration();
-			configuration.setAllowedOrigins(Arrays.asList("*"));
-			configuration.setAllowedMethods(Arrays.asList("*"));
-			configuration.setAllowedHeaders(Arrays.asList("*"));
-			return configuration;
-		}))
-				.authorizeHttpRequests((requests) -> requests.anyRequest().authenticated())
-				.addFilterBefore(authenticationFilter, UsernamePasswordAuthenticationFilter.class)
-				.exceptionHandling((exception) -> exception
-						.authenticationEntryPoint(new HttpStatusEntryPoint(HttpStatus.UNAUTHORIZED))).sessionManagement((session) -> {
-							session.sessionCreationPolicy(SessionCreationPolicy.STATELESS);
-						}
-				).csrf((csrf) -> {
-					csrf.disable();
-				}).httpBasic(Customizer.withDefaults());
-		return http.build();
+     * This method is used  to filter request.
+     *
+     * @param http - http request
+     * @return SecurityFilterChain - security filter chain
+     * @throws Exception - exception
+     */
+    @Bean
+    public SecurityFilterChain filterChain(HttpSecurity http, AuthenticationFilter authenticationFilter
+    ) throws Exception {
+        authenticationFilter.setServiceName(Constants.SPICE_SERVICE);
+        http.cors(cors -> cors.configurationSource(r -> {
+                    CorsConfiguration configuration = new CorsConfiguration();
+                    configuration.setAllowedOrigins(Arrays.asList("*"));
+                    configuration.setAllowedMethods(Arrays.asList("*"));
+                    configuration.setAllowedHeaders(Arrays.asList("*"));
+                    return configuration;
+                }))
+                .authorizeHttpRequests((requests) -> requests.anyRequest().authenticated())
+                .addFilterBefore(authenticationFilter, UsernamePasswordAuthenticationFilter.class)
+                .exceptionHandling((exception) -> exception
+                        .authenticationEntryPoint(new HttpStatusEntryPoint(HttpStatus.UNAUTHORIZED))).sessionManagement((session) -> {
+                            session.sessionCreationPolicy(SessionCreationPolicy.STATELESS);
+                        }
+                ).csrf((csrf) -> {
+                    csrf.disable();
+                }).httpBasic(Customizer.withDefaults());
+        return http.build();
     }
 
-	/**
-	 * This method is used to define custom definition for api Swagger.
-	 *
-	 * @return OpenApi configuration
-	 */
-	@Bean
-	public OpenAPI customOpenAPI() {
-		return new OpenAPI().info(new Info().title(Constants.SPICE_SERVICE_OPENAPI_TITLE).version(Constants.OPEN_API_VERSION))
-				.components(new Components()
-						.addSecuritySchemes(Constants.TENANT_COLUMN_NAME,
-								new SecurityScheme().type(SecurityScheme.Type.APIKEY).in(SecurityScheme.In.HEADER)
-										.name(Constants.HEADER_TENANT_ID))
-						.addSecuritySchemes(Constants.AUTHORIZATION_HEADER,
-								new SecurityScheme().type(SecurityScheme.Type.APIKEY).in(SecurityScheme.In.HEADER)
-										.name(Constants.AUTHORIZATION)))
-				.addSecurityItem(new SecurityRequirement().addList(Constants.AUTHORIZATION_HEADER,
-						Constants.TENANT_COLUMN_NAME));
-	}
-    
+    /**
+     * This method is used to define custom definition for api Swagger.
+     *
+     * @return OpenApi configuration
+     */
+    @Bean
+    public OpenAPI customOpenAPI() {
+        return new OpenAPI().info(new Info().title(Constants.SPICE_SERVICE_OPENAPI_TITLE).version(Constants.OPEN_API_VERSION))
+                .components(new Components()
+                        .addSecuritySchemes(Constants.TENANT_COLUMN_NAME,
+                                new SecurityScheme().type(SecurityScheme.Type.APIKEY).in(SecurityScheme.In.HEADER)
+                                        .name(Constants.HEADER_TENANT_ID))
+                        .addSecuritySchemes(Constants.AUTHORIZATION_HEADER,
+                                new SecurityScheme().type(SecurityScheme.Type.APIKEY).in(SecurityScheme.In.HEADER)
+                                        .name(Constants.AUTHORIZATION)))
+                .addSecurityItem(new SecurityRequirement().addList(Constants.AUTHORIZATION_HEADER,
+                        Constants.TENANT_COLUMN_NAME));
+    }
+
 }

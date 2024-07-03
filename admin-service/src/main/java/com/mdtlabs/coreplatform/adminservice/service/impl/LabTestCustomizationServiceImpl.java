@@ -164,7 +164,7 @@ public class LabTestCustomizationServiceImpl implements LabTestCustomizationServ
     /**
      * {@inheritDoc}
      */
-    public List<Map<String,String>> getKeysForFhirResource(String resource) {
+    public List<Map<String, String>> getKeysForFhirResource(String resource) {
         return fhirServiceApiInterface.getKeysForFhirResource(CommonUtil.getAuthToken(), UserContextHolder.getUserDto().getClient(), resource);
     }
 

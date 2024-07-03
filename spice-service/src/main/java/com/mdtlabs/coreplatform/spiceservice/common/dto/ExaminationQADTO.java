@@ -11,17 +11,17 @@ import lombok.Data;
  */
 @Data
 public class ExaminationQADTO {
-	
-	 private Long id;
-	 
-	 private Long examinationId;
-	 
-	 private String question;
-	 
-	 private String answer;
-	 
-	 private Integer displayOrder;
-	 
-	 private Integer answerDisplayOrder;
+
+    private Long id;
+
+    private Long examinationId;
+
+    private String question;
+
+    private String answer;
+
+    private Integer displayOrder;
+
+    private Integer answerDisplayOrder;
 
 }

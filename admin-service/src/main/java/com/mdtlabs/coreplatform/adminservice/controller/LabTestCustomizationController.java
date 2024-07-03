@@ -20,7 +20,7 @@ import com.mdtlabs.coreplatform.commonservice.common.model.dto.SearchRequestDTO;
 
 /**
  * <p>
- *  Controller class for LabTestCustomization.
+ * Controller class for LabTestCustomization.
  * </p>
  *
  * @author Ragul Venkatesan
@@ -125,7 +125,7 @@ public class LabTestCustomizationController {
      * @throws ClassNotFoundException if the specified FHIR resource is not found.
      */
     @PostMapping("/fhir-resources/{resource}")
-    public List<Map<String,String>> getKeysForFhirResource(@PathVariable String resource) throws ClassNotFoundException {
+    public List<Map<String, String>> getKeysForFhirResource(@PathVariable String resource) throws ClassNotFoundException {
         return labTestCustomizationService.getKeysForFhirResource(resource);
     }
 }

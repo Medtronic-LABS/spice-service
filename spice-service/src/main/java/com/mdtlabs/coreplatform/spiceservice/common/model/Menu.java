@@ -18,7 +18,6 @@ import lombok.Data;
 
 /**
  * This entity class for Menu.
- * 
  */
 @Data
 @Entity
@@ -26,17 +25,17 @@ import lombok.Data;
 public class Menu extends BaseEntity {
 
     @Column(name = FieldConstants.ROLE_NAME)
-	private String roleName;
-	
+    private String roleName;
+
     @Type(value = JsonBinaryType.class)
-	@Column(name = FieldConstants.MENU, columnDefinition = "jsonb")
-	private List<Map<String, Object>> menus;
+    @Column(name = FieldConstants.MENU, columnDefinition = "jsonb")
+    private List<Map<String, Object>> menus;
 
     @Type(value = ListArrayType.class)
     @Column(name = FieldConstants.META, columnDefinition = "varchar[]")
-	private List<String> meta;
+    private List<String> meta;
 
     @Column(name = FieldConstants.META_FORMS, columnDefinition = "varchar[]")
     private List<String> metaForms;
-    
+
 }

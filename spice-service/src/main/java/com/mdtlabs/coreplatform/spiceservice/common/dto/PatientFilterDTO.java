@@ -1,6 +1,9 @@
 package com.mdtlabs.coreplatform.spiceservice.common.dto;
+
 import java.util.List;
+
 import lombok.Data;
+
 /**
  * <p>
  * This is a DTO class for Patient Filter Details.

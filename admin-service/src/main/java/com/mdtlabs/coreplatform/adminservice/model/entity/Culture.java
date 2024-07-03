@@ -11,14 +11,14 @@ import lombok.Data;
 
 /**
  * This is a entity class for culture.
- * 
+ *
  * @author Karthick M created at Apr 25
  */
 @Data
 @Entity
 @Table(name = TableConstants.TABLE_CULTURE)
 public class Culture extends BaseEntity {
-    
+
     @Column(name = FieldConstants.NAME)
     private String name;
 

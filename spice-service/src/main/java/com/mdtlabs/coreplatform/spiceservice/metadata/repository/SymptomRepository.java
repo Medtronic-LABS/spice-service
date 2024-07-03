@@ -8,23 +8,28 @@ import org.springframework.stereotype.Repository;
 import com.mdtlabs.coreplatform.spiceservice.common.model.Symptom;
 
 /**
+ * Repository interface for {@link Symptom} entities.
  * <p>
- * This is the repository class for communicate link between server side and
- * database. This class used to perform all the role module action in database.
- * In query annotation (nativeQuery = true) the below query perform like SQL.
- * Otherwise its perform like HQL default value for nativeQuery FALSE
+ * This interface extends {@link JpaRepository} to provide CRUD operations and additional query methods
+ * for {@link Symptom} entities. It facilitates communication between the application and the database
+ * for operations related to symptoms. Custom query methods can be defined here for specific symptom-related
+ * queries.
  * </p>
- *
  */
 @Repository
 public interface SymptomRepository extends JpaRepository<Symptom, Long> {
 
     /**
-     * Finds a symotom by category.
-     * 
-     * @param category
-     * @return List<Symptom>
+     * Finds a list of {@link Symptom} entities by their category.
+     * <p>
+     * This method queries the database for symptoms that match the specified category. It returns a list
+     * of symptoms that belong to the given category. This can be useful for filtering symptoms based on
+     * their categorization.
+     * </p>
+     *
+     * @param category The category of symptoms to search for.
+     * @return A list of {@link Symptom} entities that belong to the specified category.
      */
     List<Symptom> findByCategory(String category);
-    
+
 }

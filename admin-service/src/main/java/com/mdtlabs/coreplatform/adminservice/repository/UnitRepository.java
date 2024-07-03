@@ -9,7 +9,7 @@ import com.mdtlabs.coreplatform.adminservice.model.entity.Unit;
 
 /**
  * <p>
- *     UnitRepository provides methods to interact with Unit entity.
+ * UnitRepository provides methods to interact with Unit entity.
  * </p>
  *
  * @author Ragul Venkatesan

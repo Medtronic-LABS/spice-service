@@ -41,7 +41,6 @@ import com.mdtlabs.coreplatform.commonservice.common.model.entity.Village;
 import com.mdtlabs.coreplatform.commonservice.common.repository.OrganizationRepository;
 import com.mdtlabs.coreplatform.commonservice.common.util.Pagination;
 
-
 /**
  * <p>
  * This service class contain all the business logic for health facility module and
@@ -76,15 +75,15 @@ public class HealthFacilityServiceImpl implements HealthFacilityService {
      */
     public HealthFacility createHealthFacility(HealthFacilityRequestDTO request) {
         ModelMapper mapper = new ModelMapper();
-        HealthFacility healthFacility =  mapper.map(request, HealthFacility.class);
+        HealthFacility healthFacility = mapper.map(request, HealthFacility.class);
         List<Village> villages = villageRepository.findByIdInAndIsDeletedAndIsActive(request.getLinkedVillageIds(), false, true);
         List<ClinicalWorkflow> clinicalWorkflows = clinicalWorkflowService.getWorkflowsByIds(request.getClinicalWorkflowIds());
         healthFacility.setClinicalWorkflows(clinicalWorkflows);
         healthFacility.setLinkedVillages(villages);
         HealthFacilityRequestDTO healthFacilityFhirDTO =
                 fhirServiceApiInterface.createOrganization(CommonUtil.getAuthToken(),
-                UserContextHolder.getUserDto().getClient(), request);
-        if(Objects.isNull(healthFacilityFhirDTO) || Objects.isNull(healthFacilityFhirDTO.getFhirId())) {
+                        UserContextHolder.getUserDto().getClient(), request);
+        if (Objects.isNull(healthFacilityFhirDTO) || Objects.isNull(healthFacilityFhirDTO.getFhirId())) {
             throw new SpiceValidation(27008, request.getName());
         }
         healthFacility.setFhirId(healthFacilityFhirDTO.getFhirId());
@@ -148,7 +147,7 @@ public class HealthFacilityServiceImpl implements HealthFacilityService {
         request.setFhirId(healthFacility.getFhirId());
         fhirServiceApiInterface.updateOrganization(CommonUtil.getAuthToken(),
                 UserContextHolder.getUserDto().getClient(), request);
-        
+
         return healthFacilityRepository.save(healthFacility);
     }
 
@@ -168,7 +167,7 @@ public class HealthFacilityServiceImpl implements HealthFacilityService {
                     Constants.BOOLEAN_FALSE);
         }
         List<Long> tenantIds = request.isUserBased() ? UserTenantsContextHolder.get() : null;
-        
+
         Page<HealthFacility> healthFacilities = healthFacilityRepository.getHealthFacilities(searchTerm, request.getCountryId(), tenantIds, pageable);
 
         if (!Objects.isNull(healthFacilities) && !healthFacilities.isEmpty()) {
@@ -192,7 +191,7 @@ public class HealthFacilityServiceImpl implements HealthFacilityService {
     public List<HealthFacilityDTO> getHealthFacilitiesByCountryId(Long countryId) {
         List<HealthFacility> healthFacilities = healthFacilityRepository.findByCountryIdAndIsDeleted(countryId, false);
         return new ModelMapper().map(healthFacilities, new TypeToken<List<HealthFacilityDTO>>() {
-            }.getType()); 
+        }.getType());
     }
 
     /**
@@ -201,7 +200,7 @@ public class HealthFacilityServiceImpl implements HealthFacilityService {
     public List<HealthFacilityDTO> getHealthFacilitiesByTenants(List<Long> tenantIds) {
         List<HealthFacility> healthFacilities = healthFacilityRepository.findByTenantIdInAndIsDeleted(tenantIds, false);
         return new ModelMapper().map(healthFacilities, new TypeToken<List<HealthFacilityDTO>>() {
-            }.getType());
+        }.getType());
     }
 
     /**
@@ -210,7 +209,7 @@ public class HealthFacilityServiceImpl implements HealthFacilityService {
     public List<HealthFacilityDTO> getHealthFacilitiesByChiefdomId(Long chiefdomId) {
         List<HealthFacility> healthFacilities = healthFacilityRepository.findByChiefdom_IdAndIsDeleted(chiefdomId, false);
         return new ModelMapper().map(healthFacilities, new TypeToken<List<HealthFacilityDTO>>() {
-            }.getType());
+        }.getType());
     }
 
     /**
@@ -223,9 +222,9 @@ public class HealthFacilityServiceImpl implements HealthFacilityService {
             healthFacilities.stream().forEach(healthFacilitity -> {
                 villages.addAll(healthFacilitity.getLinkedVillages());
             });
-        }   
+        }
         return new ModelMapper().map(villages, new TypeToken<List<VillageDTO>>() {
-            }.getType());
+        }.getType());
     }
 
     /**
@@ -258,12 +257,16 @@ public class HealthFacilityServiceImpl implements HealthFacilityService {
     }
 
     /**
-     * Map a list of HealthFacility entities to a list of HealthFacilityDTOs.
-     * It iterates over each HealthFacility in the list, creates a new HealthFacilityDTO, sets the corresponding fields,
-     * and then adds the HealthFacilityDTO to the list of HealthFacilityDTOs.
+     * Converts a list of {@link HealthFacility} entities into a list of {@link HealthFacilityDTO} objects.
+     * <p>
+     * This method iterates over each {@link HealthFacility} in the provided list, creating a new {@link HealthFacilityDTO}
+     * for each, and populating it with the corresponding properties from the {@link HealthFacility} entity. The resulting
+     * list of {@link HealthFacilityDTO}s is then returned. This is useful for converting database entities into a form
+     * that can be easily transferred over the network or processed by the front-end.
+     * </p>
      *
-     * @param healthFacilities A list of HealthFacility entities that need to be converted to HealthFacilityDTOs.
-     * @return A list of HealthFacilityDTOs corresponding to the input list of HealthFacilities.
+     * @param healthFacilities A list of {@link HealthFacility} entities to be converted.
+     * @return A list of {@link HealthFacilityDTO}s corresponding to the input list of {@link HealthFacility} entities.
      */
     private List<HealthFacilityDTO> mapHealthFacilityToDTO(List<HealthFacility> healthFacilities) {
         List<HealthFacilityDTO> healthFacilityDTOS = new ArrayList<>();

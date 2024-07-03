@@ -17,26 +17,25 @@ import lombok.Data;
  * </p>
  *
  * @author Karthick M created on Jun 30, 2024
- *
  */
 @Data
 @Entity
 @Table(name = TableConstants.TABLE_DOSAGE_FORM)
 public class DosageForm extends BaseEntity {
 
-	private static final long serialVersionUID = 1L;
+    private static final long serialVersionUID = 1L;
 
-	@Column(name = FieldConstants.NAME)
-	private String name;
+    @Column(name = FieldConstants.NAME)
+    private String name;
 
-	@Column(name = FieldConstants.DISPLAY_ORDER)
-	private int displayOrder;
+    @Column(name = FieldConstants.DISPLAY_ORDER)
+    private int displayOrder;
 
-	public DosageForm() {
-	}
+    public DosageForm() {
+    }
 
-	public DosageForm(String name) {
-		this.name = name;
-	}
+    public DosageForm(String name) {
+        this.name = name;
+    }
 
 }

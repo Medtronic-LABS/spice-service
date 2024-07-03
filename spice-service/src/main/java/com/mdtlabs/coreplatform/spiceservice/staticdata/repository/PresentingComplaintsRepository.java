@@ -18,20 +18,20 @@ import com.mdtlabs.coreplatform.spiceservice.common.model.PresentingComplaints;
  * @author Jeyaharini Ananthakrishnan Created on Mar 13, 2024.
  */
 @Repository
-public interface PresentingComplaintsRepository extends JpaRepository<PresentingComplaints, Long>{
-	
-	/**
-	 * API to get all active records.
-	 * 
-	 * @return List
-	 */
-	List<PresentingComplaints> findAllByIsActiveTrueAndIsDeletedFalse();
-	
-	/**
-	 * finds PresentingCompliants by age condition.
-	 * 
-	 * @param type Type of meta
-	 * @return List<PresentingCompliants>
-	 */
-	List<PresentingComplaints> findByType(String type);
+public interface PresentingComplaintsRepository extends JpaRepository<PresentingComplaints, Long> {
+
+    /**
+     * API to get all active records.
+     *
+     * @return List
+     */
+    List<PresentingComplaints> findAllByIsActiveTrueAndIsDeletedFalse();
+
+    /**
+     * finds PresentingCompliants by age condition.
+     *
+     * @param type Type of meta
+     * @return List<PresentingCompliants>
+     */
+    List<PresentingComplaints> findByType(String type);
 }

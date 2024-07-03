@@ -12,7 +12,7 @@ import com.mdtlabs.coreplatform.commonservice.common.model.entity.District;
 /**
  * <p>
  * This is the repository class for communicate link between server side and
- * database. This class used to perform all the role module action in database.
+ * database. This class used to perform all the District module action in database.
  * In query annotation (nativeQuery = true) the below query perform like SQL.
  * Otherwise its perform like HQL default value for nativeQuery FALSE
  * </p>
@@ -23,11 +23,16 @@ import com.mdtlabs.coreplatform.commonservice.common.model.entity.District;
 public interface DistrictRepository extends JpaRepository<District, Long> {
 
     /**
-     * Finds district by country.
-     * 
-     * @param countryId
-     * @return List<District>
+     * Finds districts by country ID, excluding those marked as deleted.
+     * <p>
+     * This method retrieves a list of District entities based on the provided country ID,
+     * ensuring that only those not marked as deleted are included. It is particularly useful
+     * for operations requiring the retrieval of active districts within a specific country.
+     * </p>
+     *
+     * @param countryId The ID of the country for which districts are to be retrieved.
+     * @return A list of District entities that belong to the specified country and are not marked as deleted.
      */
-	List<District> findByCountryIdAndIsDeletedFalse(Long countryId);
+    List<District> findByCountryIdAndIsDeletedFalse(Long countryId);
 
-   }
+}

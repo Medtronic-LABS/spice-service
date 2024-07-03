@@ -52,6 +52,7 @@ public interface MedicalReviewService {
 
     /**
      * Create General Medical Review summary
+     *
      * @param summaryDTO Medical Review Details
      * @return GeneralMedicalReviewDTO
      */
@@ -59,7 +60,7 @@ public interface MedicalReviewService {
 
     /**
      * Create General Medical Review summary for both mother and Neonate.
-     * 
+     *
      * @param summaryDTO List of Medical Review Details
      * @return GeneralMedicalReviewDTO
      */
@@ -67,34 +68,34 @@ public interface MedicalReviewService {
 
     /**
      * Creates iccm medical review for under two months
-     * 
+     *
      * @param iccmdto
-     * @return Map<String, String> response 
+     * @return Map<String, String> response
      */
     Map<String, String> createICCMUnder2months(UnderFiveIccmDTO iccmdto);
 
     /**
      * Gets a medical review details of under two months.
-     * 
+     *
      * @param requestDTO
      * @return IccmResponseDTO
-     */    
+     */
     IccmResponseDTO getIccmUnder2MSummary(MedicalReviewRequestDTO requestDTO);
 
     /**
      * Creates iccm medical review for two months to five years.
-     * 
+     *
      * @param iccmdto
-     * @return Map<String, String> response 
+     * @return Map<String, String> response
      */
     Map<String, String> createICCMUnder5Years(UnderFiveIccmDTO iccmdto);
 
     /**
      * Gets a medical review details of two months to five years.
-     * 
+     *
      * @param requestDTO
      * @return IccmResponseDTO
-     */ 
+     */
     IccmResponseDTO getIccmUnder5YSummary(MedicalReviewRequestDTO requestDTO);
 
     /**
@@ -130,6 +131,7 @@ public interface MedicalReviewService {
 
     /**
      * Save Pnc Medical Review Details
+     *
      * @param pncMedicalReviewDTO Pnc Medical Review Details
      * @return Dto
      */
@@ -137,6 +139,7 @@ public interface MedicalReviewService {
 
     /**
      * Get Medical Review Details
+     *
      * @param requestDTO MotherId
      * @return PncMedicalReviewDTO
      */
@@ -144,6 +147,7 @@ public interface MedicalReviewService {
 
     /**
      * get Patient Latest Weight
+     *
      * @param requestDTO Request Details
      * @return weight
      */
@@ -151,6 +155,7 @@ public interface MedicalReviewService {
 
     /**
      * get Patient Latest Bp values
+     *
      * @param requestDTO Request Details
      * @return Bp values
      */
@@ -187,11 +192,11 @@ public interface MedicalReviewService {
     /**
      * Get Birth-History Details
      *
-     * @param encounterId encounter id
+     * @param requestDTO RequestDTO
      * @return BirthHistoryDTO Details
      */
     BirthHistoryDTO getBirthHistory(RequestDTO requestDTO);
-    
+
     /**
      * Creates a new record for labor, mother, and neonate based on the provided data.
      *
@@ -207,5 +212,5 @@ public interface MedicalReviewService {
      * @return A MotherNeonateDTO containing the details of labor, mother, and neonate.
      */
     MotherNeonateDTO getLabourMotherAndNeonateDetails(RequestDTO requestDTO);
-    
+
 }

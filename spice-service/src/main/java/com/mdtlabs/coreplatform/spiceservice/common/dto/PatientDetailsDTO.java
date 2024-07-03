@@ -7,7 +7,7 @@ import lombok.Data;
 
 /**
  * <p>
- * This is a DTO class for Patient Entity.
+ * This is a DTO class for Patient Details.
  * </p>
  *
  * @author Nandhakumar karthikeyan Created on Apr 01, 2024.
@@ -36,7 +36,7 @@ public class PatientDetailsDTO {
     private String memberId;
 
     private String chwName;
-    
+
     private String childPatientId;
 
     private String chwPhoneNumber;

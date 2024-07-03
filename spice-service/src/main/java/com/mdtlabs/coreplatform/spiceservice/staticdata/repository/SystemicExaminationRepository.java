@@ -19,20 +19,20 @@ import com.mdtlabs.coreplatform.spiceservice.common.model.SystemicExaminations;
  */
 @Repository
 public interface SystemicExaminationRepository extends JpaRepository<SystemicExaminations, Long> {
-	
-	/**
-	 * API to get all active records.
-	 * 
-	 * @return List
-	 */
-	List<SystemicExaminations> findAllByIsActiveTrueAndIsDeletedFalse();
 
-	/**
-	 * finds SystemicExaminations age condition.
-	 * 
-	 * @param type Type of the meta
-	 * @return List<SystemicExaminations>
-	 */
-	List<SystemicExaminations> findByType(String type);
+    /**
+     * API to get all active records.
+     *
+     * @return List
+     */
+    List<SystemicExaminations> findAllByIsActiveTrueAndIsDeletedFalse();
+
+    /**
+     * finds SystemicExaminations age condition.
+     *
+     * @param type Type of the meta
+     * @return List<SystemicExaminations>
+     */
+    List<SystemicExaminations> findByType(String type);
 
 }

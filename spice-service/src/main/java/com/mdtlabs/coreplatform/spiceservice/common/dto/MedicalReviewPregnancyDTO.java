@@ -7,7 +7,7 @@ import java.util.List;
 
 /**
  * <p>
- * This is a DTO class for Medical Details.
+ * This is a DTO class for Medical Review Pregnancy.
  * </p>
  *
  * @author Nanthinee sugumar Created on Mar 27, 2024.

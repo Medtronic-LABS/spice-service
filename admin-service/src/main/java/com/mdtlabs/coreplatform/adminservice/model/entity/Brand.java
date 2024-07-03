@@ -16,7 +16,6 @@ import lombok.Data;
  * </p>
  *
  * @author Karthick M created on Jun 30, 2024
- *
  */
 @Data
 @Entity

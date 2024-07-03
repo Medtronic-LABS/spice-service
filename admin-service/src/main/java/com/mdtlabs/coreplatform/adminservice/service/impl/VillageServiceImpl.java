@@ -65,52 +65,63 @@ public class VillageServiceImpl implements VillageService {
     @Autowired
     private RedisTemplate<String, Map<Long, List<Long>>> redisTemplate;
 
-
     /**
-     * Sets a region details.
-     * 
-     * @param country
-     * @param countryDistrict
-     * @param districtChiefdom
-     * @param chiefdomVillage
+     * Populates metadata maps with region details.
+     * <p>
+     * This method retrieves region details from the repository and populates four maps with hierarchical geographical data:
+     * countries, districts within countries, chiefdoms within districts, and villages within chiefdoms. It ensures that each
+     * map contains unique entries and establishes parent-child relationships between different administrative levels by setting
+     * parent tenant IDs where applicable.
+     * </p>
+     * <p>
+     * The method iterates over each region detail, checking and inserting data into the respective maps. For countries, it checks
+     * if the country already exists in the countryDistrict map; if not, it adds the country. Similar checks and insertions are done
+     * for districts, chiefdoms, and villages. Additionally, it sets the parent tenant ID for districts, chiefdoms, and villages to
+     * maintain the hierarchy.
+     * </p>
+     *
+     * @param country          A map to hold country names and their corresponding IDs.
+     * @param countryDistrict  A map to hold country names as keys and another map as value, which contains district names and their IDs.
+     * @param districtChiefdom A map to hold district names as keys and another map as value, which contains chiefdom names and their IDs.
+     * @param chiefdomVillage  A map to hold chiefdom names as keys and another map as value, which contains village names and their IDs.
      */
-    private void setMetaData(Map<String, Long> country, 
-                Map<String, Map<String, Long>> countryDistrict,
-                Map<String, Map<String, Long>> districtChiefdom, 
-                Map<String, Map<String, Long>> chiefdomVillage) {
-        
+    private void setMetaData(Map<String, Long> country,
+                             Map<String, Map<String, Long>> countryDistrict,
+                             Map<String, Map<String, Long>> districtChiefdom,
+                             Map<String, Map<String, Long>> chiefdomVillage) {
+
         List<Map<String, Object>> regionDetails = villageRepository.getRegionDetails();
         if (!regionDetails.isEmpty()) {
-            regionDetails.forEach(details -> { 
+            regionDetails.forEach(details -> {
                 if (!Objects.isNull(details.get(AdminConstants.KEY_COUNTRY_NAME)) && !countryDistrict.containsKey(details.get(AdminConstants.KEY_COUNTRY_NAME))) {
                     countryDistrict.put(String.valueOf(details.get(AdminConstants.KEY_COUNTRY_NAME)), new HashMap<>());
                     country.put(String.valueOf(details.get(AdminConstants.KEY_COUNTRY_NAME)), Long.valueOf(details.get(AdminConstants.KEY_COUNTRY_ID).toString()));
                     countryDistrict.get(details.get(AdminConstants.KEY_COUNTRY_NAME))
-                        .put(AdminConstants.KEY_PARENT_TENANT_ID, Long.valueOf(details.get(AdminConstants.KEY_COUNTRY_TENANT_ID).toString()));
-                } 
+                            .put(AdminConstants.KEY_PARENT_TENANT_ID, Long.valueOf(details.get(AdminConstants.KEY_COUNTRY_TENANT_ID).toString()));
+                }
                 if (!Objects.isNull(details.get(AdminConstants.KEY_DISTRICT_NAME)) && !districtChiefdom.containsKey(details.get(AdminConstants.KEY_DISTRICT_NAME))) {
                     districtChiefdom.put(String.valueOf(details.get(AdminConstants.KEY_DISTRICT_NAME)), new HashMap<>());
-                } 
+                }
                 if (!Objects.isNull(details.get(AdminConstants.KEY_CHIEFDOM_NAME)) && !chiefdomVillage.containsKey(details.get(AdminConstants.KEY_CHIEFDOM_NAME))) {
                     chiefdomVillage.put(String.valueOf(details.get(AdminConstants.KEY_CHIEFDOM_NAME)), new HashMap<>());
-                } 
+                }
                 if (!Objects.isNull(details.get(AdminConstants.KEY_DISTRICT_NAME))) {
                     countryDistrict.get(details.get(AdminConstants.KEY_COUNTRY_NAME))
-                        .put(String.valueOf(details.get(AdminConstants.KEY_DISTRICT_NAME)), Long.valueOf(details.get(AdminConstants.KEY_DISTRICT_ID).toString()));
+                            .put(String.valueOf(details.get(AdminConstants.KEY_DISTRICT_NAME)), Long.valueOf(details.get(AdminConstants.KEY_DISTRICT_ID).toString()));
                 }
 
                 if (!Objects.isNull(details.get(AdminConstants.KEY_CHIEFDOM_NAME))) {
                     districtChiefdom.get(details.get(AdminConstants.KEY_DISTRICT_NAME))
-                        .put(String.valueOf(details.get(AdminConstants.KEY_CHIEFDOM_NAME)), Long.valueOf(details.get(AdminConstants.KEY_CHIEFDOM_ID).toString()));
+                            .put(String.valueOf(details.get(AdminConstants.KEY_CHIEFDOM_NAME)), Long.valueOf(details.get(AdminConstants.KEY_CHIEFDOM_ID).toString()));
                     districtChiefdom.get(details.get(AdminConstants.KEY_DISTRICT_NAME))
-                        .put(AdminConstants.KEY_PARENT_TENANT_ID, Long.valueOf(details.get(AdminConstants.KEY_DISTRICT_TENANT_ID).toString()));
+                            .put(AdminConstants.KEY_PARENT_TENANT_ID, Long.valueOf(details.get(AdminConstants.KEY_DISTRICT_TENANT_ID).toString()));
                 }
 
                 if (!Objects.isNull(details.get(AdminConstants.KEY_VILLAGE_NAME))) {
                     chiefdomVillage.get(details.get(AdminConstants.KEY_CHIEFDOM_NAME))
-                        .put(String.valueOf(details.get(AdminConstants.KEY_VILLAGE_NAME)), Long.valueOf(details.get(AdminConstants.KEY_VILLAGE_ID).toString()));
+                            .put(String.valueOf(details.get(AdminConstants.KEY_VILLAGE_NAME)), Long.valueOf(details.get(AdminConstants.KEY_VILLAGE_ID).toString()));
                     chiefdomVillage.get(details.get(AdminConstants.KEY_CHIEFDOM_NAME))
-                        .put(AdminConstants.KEY_PARENT_TENANT_ID, Long.valueOf(details.get(AdminConstants.KEY_CHIEFDOM_TENANT_ID).toString()));
+                            .put(AdminConstants.KEY_PARENT_TENANT_ID, Long.valueOf(details.get(AdminConstants.KEY_CHIEFDOM_TENANT_ID).toString()));
                 }
             });
         }
@@ -129,14 +140,14 @@ public class VillageServiceImpl implements VillageService {
             Map<String, Map<String, Long>> districtChiefdom = new HashMap<>();
             Map<String, Map<String, Long>> chiefdomVillage = new HashMap<>();
             setMetaData(country, countryDistrict, districtChiefdom, chiefdomVillage);
-            
+
             for (Row row : sheet) {
                 Map<String, String> rowMap = new HashMap<>();
                 try {
                     if (row.getRowNum() > 0 && row.getLastCellNum() != -1) {
                         for (Cell cell : row) {
                             String cellValue = formatter.formatCellValue(cell);
-                                                        rowMap.put(getHeader(cell, formatter), cellValue);
+                            rowMap.put(getHeader(cell, formatter), cellValue);
                         }
                         Long countryId = null;
                         Long districtId = null;
@@ -149,14 +160,14 @@ public class VillageServiceImpl implements VillageService {
                         String villageName = rowMap.get(AdminConstants.VILLAGE);
 
                         if (StringUtils.isEmpty(countryName) || StringUtils.isEmpty(districtName)
-                            || StringUtils.isEmpty(chiefdomName) || StringUtils.isEmpty(villageName)) {
-                                throw new DataNotFoundException(10001); 
+                                || StringUtils.isEmpty(chiefdomName) || StringUtils.isEmpty(villageName)) {
+                            throw new DataNotFoundException(10001);
                         }
-                        
+
                         if (rowMap.containsValue(StringUtils.EMPTY)) {
                             throw new DataNotFoundException(10001);
                         }
-                        
+
                         if (country.containsKey(countryName)) {
                             countryId = country.get(countryName);
                         } else {
@@ -167,7 +178,7 @@ public class VillageServiceImpl implements VillageService {
                         if (districts.containsKey(districtName)) {
                             districtId = districts.get(districtName);
                         } else {
-                            organization = createTenant("district", districts.get(AdminConstants.KEY_PARENT_TENANT_ID) , districtName);
+                            organization = createTenant("district", districts.get(AdminConstants.KEY_PARENT_TENANT_ID), districtName);
                             districtId = districtRepository.save(new District(districtName, rowMap.get(AdminConstants.DISTRICT_CODE), countryId, organization.getId())).getId();
                             updateOrganization(organization, districtId);
                             updateMap(districts, districtName, districtId);
@@ -178,25 +189,25 @@ public class VillageServiceImpl implements VillageService {
                         if (chiefdoms.containsKey(chiefdomName)) {
                             chiefdomId = chiefdoms.get(chiefdomName);
                         } else {
-                            organization = createTenant("chiefdom", chiefdoms.get(AdminConstants.KEY_PARENT_TENANT_ID) , chiefdomName);
+                            organization = createTenant("chiefdom", chiefdoms.get(AdminConstants.KEY_PARENT_TENANT_ID), chiefdomName);
                             chiefdomId = chiefdomRepository.save(new Chiefdom(chiefdomName, rowMap.get(AdminConstants.CHIEFDOM_CODE), countryId, districtId, organization.getId())).getId();
                             updateOrganization(organization, chiefdomId);
                             updateMap(chiefdoms, chiefdomName, chiefdomId);
-                            createMap(chiefdomVillage, chiefdomName, organization.getId()); 
+                            createMap(chiefdomVillage, chiefdomName, organization.getId());
                         }
-                        
+
                         Map<String, Long> villages = chiefdomVillage.get(chiefdomName);
-                                                if (villages.containsKey(villageName)) {
+                        if (villages.containsKey(villageName)) {
                             villageId = villages.get(villageName);
                         } else {
-                                                        villageId = villageRepository.save(new Village(villageName, rowMap.get(AdminConstants.VILLAGE_CODE), rowMap.get(AdminConstants.VILLAGE_TYPE), 
+                            villageId = villageRepository.save(new Village(villageName, rowMap.get(AdminConstants.VILLAGE_CODE), rowMap.get(AdminConstants.VILLAGE_TYPE),
                                     countryId, districtId, chiefdomId)).getId();
                             updateMap(villages, villageName, villageId);
                         }
                         rowMap.clear();
                     }
                 } catch (DataNotFoundException | DataNotAcceptableException exception) {
-                                        Logger.logError(StringUtil.constructString(ErrorConstants.INVALID_DATA));
+                    Logger.logError(StringUtil.constructString(ErrorConstants.INVALID_DATA));
                 }
             }
             redisTemplate.delete(Constants.ORGANIZATION_REDIS_KEY);
@@ -208,7 +219,7 @@ public class VillageServiceImpl implements VillageService {
 
     /**
      * Creates a organization.
-     * 
+     *
      * @param formName
      * @param parantTenantId
      * @param name
@@ -221,11 +232,16 @@ public class VillageServiceImpl implements VillageService {
     }
 
     /**
-     * Updates organization formdata id.
-     * 
-     * @param organization
-     * @param formDataId
-     * @return Organization
+     * Updates the organization's form data ID and persists the changes.
+     * <p>
+     * This method sets the provided form data ID to the specified organization entity and saves the updated entity
+     * to the repository. It is primarily used to link an organization with a specific form data, such as a district,
+     * chiefdom, or village, by updating the organization's form data ID to the ID of the newly created or updated entity.
+     * </p>
+     *
+     * @param organization The organization entity to be updated.
+     * @param formDataId   The ID of the form data to be associated with the organization.
+     * @return The updated organization entity after saving it to the repository.
      */
     private Organization updateOrganization(Organization organization, Long formDataId) {
         organization.setFormDataId(formDataId);
@@ -233,11 +249,15 @@ public class VillageServiceImpl implements VillageService {
     }
 
     /**
-     * Updates data map.
-     * 
-     * @param dataMap
-     * @param name
-     * @param id
+     * Updates the specified map by associating the given name with the specified ID.
+     * <p>
+     * This method is used to update a map that holds a collection of names and their corresponding IDs.
+     * It inserts a new entry into the map or updates the existing entry for the given name with the new ID.
+     * </p>
+     *
+     * @param dataMap The map to be updated.
+     * @param name    The name to be added or updated in the map.
+     * @param id      The ID to be associated with the given name.
      */
     private void updateMap(Map<String, Long> dataMap, String name, Long id) {
         dataMap.put(name, id);
@@ -245,7 +265,7 @@ public class VillageServiceImpl implements VillageService {
 
     /**
      * Creates a map.
-     * 
+     *
      * @param dataMap
      * @param name
      * @param tenantId
@@ -255,8 +275,6 @@ public class VillageServiceImpl implements VillageService {
         updateMap(dataMap.get(name), AdminConstants.KEY_PARENT_TENANT_ID, tenantId);
     }
 
-
-    
     /**
      * <p>
      * The function "getHeader" returns the lowercase formatted value of the cell in the first row and
@@ -275,7 +293,6 @@ public class VillageServiceImpl implements VillageService {
                 formatter.formatCellValue(cell.getSheet().getRow(0).getCell(cell.getColumnIndex())).toLowerCase();
     }
 
-
     /**
      * {@inheritDoc}
      */
@@ -283,7 +300,7 @@ public class VillageServiceImpl implements VillageService {
         List<Map<String, Object>> regionDetails = villageRepository.getRegionDetails(countryId);
 
         try (Workbook workbook = new XSSFWorkbook();
-            ByteArrayOutputStream byteArrayOutputStream = new ByteArrayOutputStream()) {
+             ByteArrayOutputStream byteArrayOutputStream = new ByteArrayOutputStream()) {
             Sheet sheet = workbook.createSheet(AdminConstants.WORKSHEET);
 
             // Create header row
@@ -297,7 +314,7 @@ public class VillageServiceImpl implements VillageService {
             headerRow.createCell(6).setCellValue(AdminConstants.VILLAGE);
             headerRow.createCell(7).setCellValue(AdminConstants.VILLAGE_CODE);
             headerRow.createCell(8).setCellValue(AdminConstants.VILLAGE_TYPE);
-            
+
             // Populate data rows
             int rowNum = 1;
 

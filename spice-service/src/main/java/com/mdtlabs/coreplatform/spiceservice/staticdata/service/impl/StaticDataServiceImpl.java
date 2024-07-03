@@ -66,7 +66,6 @@ import com.mdtlabs.coreplatform.spiceservice.staticdata.service.StaticDataServic
  * This service implements the static data service and is responsible for
  * implementing business logic needed to get meta data related to the service.
  * </p>
- *
  */
 @Service
 public class StaticDataServiceImpl implements StaticDataService {
@@ -91,13 +90,13 @@ public class StaticDataServiceImpl implements StaticDataService {
 
     @Autowired
     private SymptomRepository symptomRepository;
-    
+
     @Autowired
     private PresentingComplaintsRepository presentingComplaintsRepository;
-    
+
     @Autowired
     private SystemicExaminationRepository systemicExaminationRepository;
-    
+
     @Autowired
     private DiseaseCategoryRepository diseaseCategoryRepository;
 
@@ -106,7 +105,7 @@ public class StaticDataServiceImpl implements StaticDataService {
 
     @Autowired
     private RedisTemplate<String, Map<String, List<MetaDataDTO>>> redisTemplate;
-    
+
     @Autowired
     private ObstetricExaminationRepository obstetricExaminationRepository;
 
@@ -122,10 +121,10 @@ public class StaticDataServiceImpl implements StaticDataService {
     public StaticUserDataResponseDTO getUserStaticData() {
         ModelMapper mapper = new ModelMapper();
         StaticUserDataResponseDTO response = new StaticUserDataResponseDTO();
-        UserDTO userDTO = UserContextHolder.getUserDto(); 
+        UserDTO userDTO = UserContextHolder.getUserDto();
         Long tenantId = userDTO.getTenantId();
-        List<HealthFacilityDTO> tenantHealthFacilities = adminServiceApiInterface.getHealthFacilitiesByTenants(CommonUtil.getAuthToken(), userDTO.getClient(), 
-            UserContextHolder.getUserDto().getOrganizations().stream().map(BaseEntity::getId).toList());
+        List<HealthFacilityDTO> tenantHealthFacilities = adminServiceApiInterface.getHealthFacilitiesByTenants(CommonUtil.getAuthToken(), userDTO.getClient(),
+                UserContextHolder.getUserDto().getOrganizations().stream().map(BaseEntity::getId).toList());
         Set<VillageDTO> villages = new HashSet<>();
         Set<Long> clinicalIds = new HashSet<>();
 
@@ -145,12 +144,13 @@ public class StaticDataServiceImpl implements StaticDataService {
         response.setNearestHealthFacilities(healthFacilities);
         UserResponseDTO userResponse = userServiceApiInterface.getUserVillages(CommonUtil.getAuthToken(), userDTO.getClient(),
                 userDTO.getId()).getBody();
-        List<Long> villageIds = userResponse.getVillages().isEmpty() 
-                ? villages.stream().map(VillageDTO::getId).toList() 
+        List<Long> villageIds = userResponse.getVillages().isEmpty()
+                ? villages.stream().map(VillageDTO::getId).toList()
                 : userResponse.getVillages().stream().map(VillageDTO::getId).toList();
         response.setVillages(adminServiceApiInterface.getVillageByIds(CommonUtil.getAuthToken(), userDTO.getClient(), villageIds));
         Menu menu = menuRepository.findByRoleName(userDTO.getRoles().get(0).getName());
-        response.setFrequency(mapper.map(metaRepository.findByCategory(Constants.MEDICATION_FREQUENCY), new TypeToken<List<FrequencyDTO>>() {}.getType()));
+        response.setFrequency(mapper.map(metaRepository.findByCategory(Constants.MEDICATION_FREQUENCY), new TypeToken<List<FrequencyDTO>>() {
+        }.getType()));
         response.setMenu(menu);
         response.setUserProfile(userResponse);
         response.setSmartAncEnabled(isSmartAnc);
@@ -191,7 +191,7 @@ public class StaticDataServiceImpl implements StaticDataService {
             formMetas.stream().forEach(formMeta -> {
                 responseForms.add(mapper.map(formMeta, FormMetaDTO.class));
             });
-        } 
+        }
         List<ClinicalWorkflow> tools = adminServiceApiInterface.getClinicalWorkflows(CommonUtil.getAuthToken(), CommonUtil.getClient(), workflowIds);
         return new MetaDTO(responseForms, tools);
 
@@ -244,7 +244,7 @@ public class StaticDataServiceImpl implements StaticDataService {
                     break;
                 case Constants.DOSAGE_FREQUENCY:
                     staticData.setDosageFrequencies(modelMapper.map(metaDatas.get(Constants.DOSAGE_FREQUENCY),
-                            new TypeToken<List<DosageFrequencyDTO>>(){
+                            new TypeToken<List<DosageFrequencyDTO>>() {
                             }.getType()));
                     break;
                 default:
@@ -261,7 +261,7 @@ public class StaticDataServiceImpl implements StaticDataService {
      * </p>
      *
      * @param metaDatas A map containing all the meta data.
-     * @param type The type of symptoms to filter.
+     * @param type      The type of symptoms to filter.
      * @return A list of Symptom objects that match the given type.
      */
     private List<Symptom> setSymptomMetaData(Map<String, List<MetaDataDTO>> metaDatas, String type) {
@@ -449,7 +449,8 @@ public class StaticDataServiceImpl implements StaticDataService {
     public List<DiseaseCategoryDTO> getAllDiagnosis() {
         List<DiseaseCategory> diseaseCategories = diseaseCategoryRepository.findAllByIsActiveTrueAndIsDeletedFalse();
         return Objects.nonNull(diseaseCategories)
-                ? modelMapper.map(diseaseCategories, new TypeToken<List<DiseaseCategoryDTO>>() {}.getType())
+                ? modelMapper.map(diseaseCategories, new TypeToken<List<DiseaseCategoryDTO>>() {
+        }.getType())
                 : new ArrayList<>();
     }
 }

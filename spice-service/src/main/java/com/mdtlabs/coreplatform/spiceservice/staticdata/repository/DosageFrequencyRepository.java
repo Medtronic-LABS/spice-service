@@ -16,6 +16,6 @@ import com.mdtlabs.coreplatform.commonservice.common.model.entity.DosageFrequenc
  * @author Yogeshwaran Mohan Created on May 8, 2024.
  */
 @Repository
-public interface DosageFrequencyRepository extends JpaRepository<DosageFrequency,Long> {
+public interface DosageFrequencyRepository extends JpaRepository<DosageFrequency, Long> {
 
 }

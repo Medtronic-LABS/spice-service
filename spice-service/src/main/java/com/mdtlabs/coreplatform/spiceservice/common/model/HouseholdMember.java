@@ -2,6 +2,7 @@ package com.mdtlabs.coreplatform.spiceservice.common.model;
 
 
 import java.util.Date;
+
 import lombok.Data;
 import com.mdtlabs.coreplatform.commonservice.common.model.entity.TenantBaseEntity;
 import com.mdtlabs.coreplatform.spiceservice.common.FieldConstants;
@@ -38,5 +39,5 @@ public class HouseholdMember extends TenantBaseEntity {
     private String householdRelationship;
 
     @Column(name = FieldConstants.HOUSEHOLD_ID)
-    private Long householdId;   
+    private Long householdId;
 }

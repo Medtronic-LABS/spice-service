@@ -2,7 +2,8 @@ package com.mdtlabs.coreplatform.spiceservice.common;
 
 public class FieldConstants {
 
-    private FieldConstants() {}
+    private FieldConstants() {
+    }
 
     // household
     public static final String NAME = "name";
@@ -41,7 +42,7 @@ public class FieldConstants {
     public static final String DISPLAY = "display";
     public static final String SYSTEM = "system";
     public static final String CODE = "code";
-    
+
     public static final String AGE_CONDITION = "age_condition";
     public static final String DISEASE_ID = "disease_id";
     public static final String EXAMINATION_ID = "examination_id";
@@ -52,7 +53,7 @@ public class FieldConstants {
     public static final String DISEASE_TYPE = "diseaseType";
     public static final String VALUE = "value";
 
-    public static final String PATIENT_ID="patient_id";
+    public static final String PATIENT_ID = "patient_id";
     public static final String RETRY_ATTEMPTS = "retry_attempts";
     public static final String IS_COMPLETED = "is_completed";
     public static final String IS_WRONG_NUMBER = "is_wrong_number";
@@ -76,4 +77,4 @@ public class FieldConstants {
     public static final String FIRST_INTERACTION_MODE = "first_interaction_mode";
     public static final String LAST_INTERACTION_MODE = "last_interaction_mode";
     public static final String DESCRIPTION = "description";
-    }
+}

@@ -56,7 +56,7 @@ public class PrescriptionServiceImpl implements PrescriptionService {
      *
      * @param prescriptionRequestDTO The list of prescription DTO containing Prescription details to be saved.
      * @return ResponseEntity containing the response DTO indicating the result of the operation.
-     * @throws IOException 
+     * @throws IOException
      */
     @Override
     public Map<String, String> createMedicationRequest(PrescriptionRequestDTO prescriptionRequestDTO) throws IOException {
@@ -68,15 +68,16 @@ public class PrescriptionServiceImpl implements PrescriptionService {
 
     /**
      * {@inheritDoc}
-     * @throws IOException 
+     *
+     * @throws IOException
      */
     public String uploadSignature(MultipartFile file, String patientId) throws IOException {
         File fileObj = convertMultipartFileToFile(file);
         Instant instant = Instant.now();
         DateTimeFormatter formatter = DateTimeFormatter.ofPattern("yyyyMMddHHmmssSSS")
-            .withZone(ZoneId.of(com.mdtlabs.coreplatform.commonservice.common.Constants.TIMEZONE_UTC));
+                .withZone(ZoneId.of(com.mdtlabs.coreplatform.commonservice.common.Constants.TIMEZONE_UTC));
         String timestamp = formatter.format(instant);
-        String fileName = StringUtil.concatString(patientId, com.mdtlabs.coreplatform.commonservice.common.Constants.UNDER_SCORE, 
+        String fileName = StringUtil.concatString(patientId, com.mdtlabs.coreplatform.commonservice.common.Constants.UNDER_SCORE,
                 timestamp, com.mdtlabs.coreplatform.commonservice.common.Constants.UNDER_SCORE,
                 Constants.SIGNATURE_FILE_NAME);
         s3Client.putObject(new PutObjectRequest(bucketName, signatureBucket.concat(fileName), fileObj));
@@ -107,26 +108,26 @@ public class PrescriptionServiceImpl implements PrescriptionService {
     /**
      * {@inheritDoc}
      */
-	@Override
-	public List<PrescriptionDTO> getPrescriptionHistory(RequestDTO request) {
-		return fhirServiceApiInterface.getPrescriptionHistoryList(CommonUtil.getAuthToken(), CommonUtil.getClient(), request);
-	}
+    @Override
+    public List<PrescriptionDTO> getPrescriptionHistory(RequestDTO request) {
+        return fhirServiceApiInterface.getPrescriptionHistoryList(CommonUtil.getAuthToken(), CommonUtil.getClient(), request);
+    }
 
     /**
      * {@inheritDoc}
      */
-	@Override
-	public PrescriptionHistoryDTO getPrescribedDetails(RequestDTO request) {
-		return fhirServiceApiInterface.getPrescribedDetails(CommonUtil.getAuthToken(), CommonUtil.getClient(), request);
-	}
+    @Override
+    public PrescriptionHistoryDTO getPrescribedDetails(RequestDTO request) {
+        return fhirServiceApiInterface.getPrescribedDetails(CommonUtil.getAuthToken(), CommonUtil.getClient(), request);
+    }
 
     /**
      * {@inheritDoc}
      */
-	@Override
-	public List<PrescriptionDTO> getPrescriptions(RequestDTO requestDTO) {
+    @Override
+    public List<PrescriptionDTO> getPrescriptions(RequestDTO requestDTO) {
         return fhirServiceApiInterface.getPrescriptions(CommonUtil.getAuthToken(), CommonUtil.getClient(), requestDTO);
-	}
+    }
 
     /**
      * {@inheritDoc}

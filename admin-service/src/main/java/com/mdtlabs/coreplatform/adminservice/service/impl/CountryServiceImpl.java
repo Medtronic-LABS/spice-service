@@ -40,7 +40,7 @@ public class CountryServiceImpl implements CountryService {
 
     @Autowired
     private UserServiceApiInterface userServiceApiInterface;
-    
+
     /**
      * {@inheritDoc}
      */
@@ -51,7 +51,7 @@ public class CountryServiceImpl implements CountryService {
         if (!existingCountryByCodeOrName.isEmpty()) {
             throw new DataConflictException(19001, request.getName());
         }
-        Country country =  mapper.map(request, Country.class);
+        Country country = mapper.map(request, Country.class);
         countryRepository.save(country);
         return country;
     }
@@ -105,5 +105,5 @@ public class CountryServiceImpl implements CountryService {
         return countryRepository.save(country);
     }
 
-    
+
 }

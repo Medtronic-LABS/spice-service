@@ -20,20 +20,20 @@ import lombok.Data;
 @Data
 @Table(name = TableConstants.EXAMINATION_QA)
 public class ExaminationQA extends BaseEntity {
-	
-	@Column(name = FieldConstants.EXAMINATION_ID)
-	private Long examinationId;
 
-	@Column(name = FieldConstants.QUESTION)
-	private String question;
-	
-	@Column(name = FieldConstants.ANSWER)
-	private String answer;
+    @Column(name = FieldConstants.EXAMINATION_ID)
+    private Long examinationId;
 
-	@Column(name = FieldConstants.DISPLAY_ORDER)
-	private Integer displayOrder;
-	
-	@Column(name = FieldConstants.ANSWER_DISPLAY_ORDER)
-	private Integer answerDisplayOrder;
+    @Column(name = FieldConstants.QUESTION)
+    private String question;
+
+    @Column(name = FieldConstants.ANSWER)
+    private String answer;
+
+    @Column(name = FieldConstants.DISPLAY_ORDER)
+    private Integer displayOrder;
+
+    @Column(name = FieldConstants.ANSWER_DISPLAY_ORDER)
+    private Integer answerDisplayOrder;
 
 }

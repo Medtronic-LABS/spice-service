@@ -16,13 +16,13 @@ public class FormMetaDTO {
     private String formType;
     private String workflowName;
     private Long clinicalWorkflowId;
-    
+
     public FormMetaDTO(String formInput, String formType) {
         this.formInput = formInput;
         this.formType = formType;
     }
 
     public FormMetaDTO() {
-    }   
+    }
 
 }

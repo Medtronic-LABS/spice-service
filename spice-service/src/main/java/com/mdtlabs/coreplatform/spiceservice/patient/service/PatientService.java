@@ -49,6 +49,7 @@ public interface PatientService {
 
     /**
      * Get Patient status by PatientId
+     *
      * @param requestDTO patient Id
      * @return Status
      */
@@ -56,6 +57,7 @@ public interface PatientService {
 
     /**
      * Update Patient Status by PatientId
+     *
      * @param requestDTO patient id and Details
      * @return FHIR response object
      */
@@ -63,6 +65,7 @@ public interface PatientService {
 
     /**
      * Get Patient Referral Ticket by PatientId
+     *
      * @param requestDTO patient Id
      * @return List of Tickets
      */
@@ -87,14 +90,14 @@ public interface PatientService {
 
     /**
      * Creates patient diagnosis.
-     * 
+     *
      * @param diagnosis
      */
     void createDiagnosis(DiagnosisDTO diagnosis);
 
     /**
      * Gets a patient diagnosis.
-     * 
+     *
      * @param request
      * @return
      */

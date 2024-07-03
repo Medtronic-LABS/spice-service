@@ -15,12 +15,14 @@ import org.springframework.web.bind.annotation.RestController;
 import java.util.List;
 
 /**
+ * Controller for handling follow-up operations.
  * <p>
- * This class is a controller class to perform operation on follow up
- * operations.
+ * This controller provides endpoints for creating, updating, and retrieving follow-up records
+ * for household members. It interacts with the {@link FollowUpService} to perform these operations.
  * </p>
  *
- * @author Maria Antony Created on April 29, 2024.
+ * @author Maria Antony
+ * Created on April 29, 2024.
  */
 @RestController
 @RequestMapping(value = "/follow-up")
@@ -31,10 +33,14 @@ public class FollowUpController {
     private FollowUpService followUpService;
 
     /**
-     * Create followup for household members
+     * Creates a follow-up record for a household member.
+     * <p>
+     * This endpoint accepts a {@link FollowUpDTO} object as input, sets the first interaction mode to FOLLOW_UP,
+     * and calls the follow-up service to create a new follow-up record.
+     * </p>
      *
-     * @param followUp - FollowUpDTO Entity
-     * @return FollowUpDTO
+     * @param followUp The follow-up details as a {@link FollowUpDTO} object.
+     * @return The created {@link FollowUpDTO} object.
      */
     @PostMapping("/create")
     public FollowUpDTO createFollowUp(@RequestBody FollowUpDTO followUp) {
@@ -43,10 +49,14 @@ public class FollowUpController {
     }
 
     /**
-     * Update followup for household members
+     * Updates an existing follow-up record for a household member.
+     * <p>
+     * This endpoint accepts a {@link FollowUpDTO} object as input, sets the last interaction mode to FOLLOW_UP,
+     * and calls the follow-up service to update the follow-up record.
+     * </p>
      *
-     * @param followUp - FollowUpDTO Entity
-     * @return FollowUpDTO
+     * @param followUp The follow-up details to be updated as a {@link FollowUpDTO} object.
+     * @return The updated {@link FollowUpDTO} object.
      */
     @PostMapping("/update")
     public FollowUpDTO updateFollowUp(@RequestBody FollowUpDTO followUp) {
@@ -55,10 +65,14 @@ public class FollowUpController {
     }
 
     /**
-     * Retrieve followup list.
+     * Retrieves a list of follow-up records based on the provided criteria.
+     * <p>
+     * This endpoint accepts a {@link RequestDTO} object containing the criteria for retrieving follow-up records,
+     * and returns a list of {@link FollowUpDTO} objects that match the criteria.
+     * </p>
      *
-     * @param request - RequestDTO Entity
-     * @return FollowUpDTO List
+     * @param request The criteria for retrieving follow-up records as a {@link RequestDTO} object.
+     * @return A list of {@link FollowUpDTO} objects.
      */
     @PostMapping("/list")
     public List<FollowUpDTO> getFollowUpList(@RequestBody RequestDTO request) {
@@ -66,10 +80,14 @@ public class FollowUpController {
     }
 
     /**
-     * Get followup criteria.
+     * Retrieves the follow-up criteria based on the provided request.
+     * <p>
+     * This endpoint accepts a {@link RequestDTO} object and returns the {@link FollowUpCriteria} object
+     * that contains the criteria for follow-up operations.
+     * </p>
      *
-     * @param request - RequestDTO Entity
-     * @return FollowUpCriteria
+     * @param request The request details as a {@link RequestDTO} object.
+     * @return The {@link FollowUpCriteria} object.
      */
     @PostMapping("/criteria")
     public FollowUpCriteria getFollowUpCriteria(@RequestBody RequestDTO request) {

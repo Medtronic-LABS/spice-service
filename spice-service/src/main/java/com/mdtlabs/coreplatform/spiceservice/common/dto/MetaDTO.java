@@ -15,7 +15,7 @@ import lombok.Data;
 @Data
 @JsonInclude(JsonInclude.Include.NON_NULL)
 public class MetaDTO {
-    
+
     private List<FormMetaDTO> formData;
 
     private List<ClinicalWorkflow> clinicalTools;
@@ -30,5 +30,5 @@ public class MetaDTO {
     public MetaDTO() {
     }
 
-    
+
 }

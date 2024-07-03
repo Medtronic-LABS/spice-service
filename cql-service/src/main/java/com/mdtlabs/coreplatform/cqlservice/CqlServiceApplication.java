@@ -8,9 +8,18 @@ import org.springframework.data.jpa.repository.config.EnableJpaRepositories;
 
 import com.mdtlabs.coreplatform.commonservice.common.Constants;
 
+/**
+ * <p>
+ * This is the main class for an Cql Service application in Java, which enables various
+ * features such as JPA repositories, Feign Clients, and more.
+ * </p>
+ *
+ * @author vishwa-i2it
+ * @since May 27, 2024
+ */
 @EnableFeignClients
 @SpringBootApplication
-@ComponentScan(value =  Constants.PACKAGE_CORE_PLATFORM)
+@ComponentScan(value = Constants.PACKAGE_CORE_PLATFORM)
 @EnableJpaRepositories(value = Constants.PACKAGE_CORE_PLATFORM)
 public class CqlServiceApplication {
 

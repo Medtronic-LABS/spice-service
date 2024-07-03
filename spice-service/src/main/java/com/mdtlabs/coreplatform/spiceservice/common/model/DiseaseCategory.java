@@ -25,20 +25,20 @@ import lombok.Data;
 @Table(name = TableConstants.DISEASE_CATEGORY)
 public class DiseaseCategory extends BaseEntity {
 
-	@Column(name = FieldConstants.NAME)
-	private String name;
+    @Column(name = FieldConstants.NAME)
+    private String name;
 
-	@Column(name = FieldConstants.DISPLAY_ORDER)
-	private Integer displayOrder;
+    @Column(name = FieldConstants.DISPLAY_ORDER)
+    private Integer displayOrder;
 
-	@Column(name = FieldConstants.VALUE)
-	private String value;
+    @Column(name = FieldConstants.VALUE)
+    private String value;
 
-	@OneToMany
-	@JoinColumn(name = FieldConstants.DISEASE_ID)
-	private List<DiseaseCondition> diseaseCondition;
+    @OneToMany
+    @JoinColumn(name = FieldConstants.DISEASE_ID)
+    private List<DiseaseCondition> diseaseCondition;
 
-	@Column(name = FieldConstants.TYPE)
-	private String type;
+    @Column(name = FieldConstants.TYPE)
+    private String type;
 
 }

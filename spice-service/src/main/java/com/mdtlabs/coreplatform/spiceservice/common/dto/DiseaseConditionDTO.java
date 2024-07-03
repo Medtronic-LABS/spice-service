@@ -11,13 +11,13 @@ import lombok.Data;
  */
 @Data
 public class DiseaseConditionDTO {
-	
+
     private Long id;
-    
+
     private Long diseaseId;
-    
+
     private String name;
-    
+
     private Integer displayOrder;
 
     private String value;

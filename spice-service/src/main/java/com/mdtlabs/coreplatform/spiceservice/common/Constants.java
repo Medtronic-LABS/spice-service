@@ -8,7 +8,8 @@ import java.util.Map;
  */
 public class Constants {
 
-    private Constants() {}
+    private Constants() {
+    }
 
     // form types.
     public static final String GENERAL_SCREENING = "general_screening";
@@ -38,13 +39,13 @@ public class Constants {
     public static final String DIARRHOEA = "Diarrhoea";
     public static final String COUGH = "Cough";
     public static final String HH_VISIT = "HH Visit";
-    
+
     public static final String SUCCESSFUL = "SUCCESSFUL";
     public static final String UN_SUCCESSFUL = "UN_SUCCESSFUL";
-    
+
     public static final Boolean BOOLEAN_TRUE = Boolean.TRUE;
     public static final Boolean BOOLEAN_FALSE = Boolean.FALSE;
-    
+
     public static final int ZERO = 0;
     public static final int ONE = 1;
     public static final int TWO = 2;
@@ -54,7 +55,7 @@ public class Constants {
     public static final String COMMA = ",";
     public static final String EMPTY_STRING = "";
     public static final String HYPHEN = "-";
-    
+
     public static final String PRESENTING_COMPLAINTS_ICCM = "presenting_complaints_iccm";
     public static final String PRESENTING_COMPLAINTS = "presenting_complaints";
     public static final String PRESENTING_COMPLAINTS_PNC_MOTHER = "presenting_complaints_pnc_mother";
@@ -72,7 +73,7 @@ public class Constants {
     public static final String DIAGNOSIS = "diagnosis";
     public static final String MEDICAL_SUPPLIES = "medical_supplies";
     public static final String COUNSELLED_ON = "counselled_on";
-    public static final String EXAMINATION_UNDER_2M  = "examination_under_2M";
+    public static final String EXAMINATION_UNDER_2M = "examination_under_2M";
     public static final String EXAMINATION = "examination";
     public static final String EXAMINATION_UNDER_5Y = "examination_under_5Y";
     public static final String AGE_UNDER_2M = "UnderTwoMonths";

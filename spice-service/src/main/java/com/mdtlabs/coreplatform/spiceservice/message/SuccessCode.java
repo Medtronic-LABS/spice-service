@@ -7,7 +7,6 @@ package com.mdtlabs.coreplatform.spiceservice.message;
  * </p>
  *
  * @author Nandhakumar created on Jan 04, 2024
- *
  */
 public enum SuccessCode {
 

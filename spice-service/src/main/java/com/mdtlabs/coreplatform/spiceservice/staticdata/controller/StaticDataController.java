@@ -21,7 +21,6 @@ import com.mdtlabs.coreplatform.spiceservice.staticdata.service.StaticDataServic
  * StaticDataController provides endpoints for getting static data like forms, etc.
  * It interacts with the service layer to perform necessary business logic and
  * returns appropriate responses to the client
- *
  */
 @RestController
 @RequestMapping(value = "/static-data")
@@ -34,18 +33,18 @@ public class StaticDataController {
     /**
      * Gets a user static data
      *
-     * @return SuccessResponse<StaticUserDataResponseDTO> 
+     * @return SuccessResponse<StaticUserDataResponseDTO>
      */
     @PostMapping("/user-data")
     public SuccessResponse<StaticUserDataResponseDTO> getUserStatiCData() {
-        
+
         return new SuccessResponse<>(SuccessCode.GET_USER_STATIC_DATA, staticDataService.getUserStaticData(), HttpStatus.OK);
     }
 
     /**
      * It provides end point to get the form data of workflow.
      *
-     * @return SuccessResponse<List<FormMetaDTO>> Response of the end point.
+     * @return SuccessResponse<List < FormMetaDTO>> Response of the end point.
      */
     @PostMapping("/form-data")
     public SuccessResponse<List<FormMetaDTO>> getFormData(@RequestBody SearchRequestDTO request) {
@@ -55,18 +54,18 @@ public class StaticDataController {
     /**
      * It provides end point to get the meta data of workflow.
      *
-     * @return SuccessResponse<List<FormMetaDTO>> Response of the end point.
+     * @return SuccessResponse<List < FormMetaDTO>> Response of the end point.
      */
     @PostMapping("/meta-data")
     public SuccessResponse<StaticMetaDataResponseDTO> getMetaData(@RequestBody SearchRequestDTO request) {
         return new SuccessResponse<>(SuccessCode.GET_USER_STATIC_DATA,
                 staticDataService.getMetadata(request.getMetaNames(), null), HttpStatus.OK);
     }
-    
+
     /**
      * It provides end point to get the static meta data for both above and under 5Y patients.
      *
-     * @return SuccessResponse<List<StaticMetaDataResponseDTO>> Response of the end point.
+     * @return SuccessResponse<List < StaticMetaDataResponseDTO>> Response of the end point.
      */
     @PostMapping("/meta-data/iccm-abovefive")
     public SuccessResponse<StaticMetaDataResponseDTO> getStaticMetaData() {
@@ -80,7 +79,7 @@ public class StaticDataController {
     /**
      * It provides end point to get the static meta data for both above and under 5Y patients.
      *
-     * @return SuccessResponse<List<StaticMetaDataResponseDTO>> Response of the end point.
+     * @return SuccessResponse<List < StaticMetaDataResponseDTO>> Response of the end point.
      */
     @PostMapping("/meta-data/iccm-under-two-months")
     public SuccessResponse<StaticMetaDataResponseDTO> getStaticMetaDataForICCMUnderTwoMonths() {
@@ -94,7 +93,7 @@ public class StaticDataController {
     /**
      * It provides end point to get the static meta data for both above and under 5Y patients.
      *
-     * @return SuccessResponse<List<StaticMetaDataResponseDTO>> Response of the end point.
+     * @return SuccessResponse<List < StaticMetaDataResponseDTO>> Response of the end point.
      */
     @PostMapping("/meta-data/iccm-under-five-years")
     public SuccessResponse<StaticMetaDataResponseDTO> getStaticMetaDataForICCMUnderFiveYears() {
@@ -105,11 +104,11 @@ public class StaticDataController {
                 Constants.AGE_UNDER_5Y),
                 HttpStatus.OK);
     }
-    
+
     /**
      * It provides end point to get the static meta data for mother and neonate ANC .
      *
-     * @return SuccessResponse<List<StaticMetaDataResponseDTO>> Response of the end point.
+     * @return SuccessResponse<List < StaticMetaDataResponseDTO>> Response of the end point.
      */
     @PostMapping("/meta-data/mother-neonate-anc")
     public SuccessResponse<StaticMetaDataResponseDTO> getStaticMetaDataForMotherNeonateANC() {
@@ -120,11 +119,11 @@ public class StaticDataController {
                 Constants.ANC),
                 HttpStatus.OK);
     }
-    
+
     /**
      * It provides end point to get the static meta data for mother and neonate PNC Mother.
      *
-     * @return SuccessResponse<List<StaticMetaDataResponseDTO>> Response of the end point.
+     * @return SuccessResponse<List < StaticMetaDataResponseDTO>> Response of the end point.
      */
     @PostMapping("/meta-data/mother-neonate-pnc-mother")
     public SuccessResponse<StaticMetaDataResponseDTO> getStaticMetaDataForMotherNeonatePNCMother() {
@@ -134,11 +133,11 @@ public class StaticDataController {
                 Constants.PNC_MOTHER_TYPE),
                 HttpStatus.OK);
     }
-    
+
     /**
      * It provides end point to get the static meta data for mother and neonate PNC Baby.
      *
-     * @return SuccessResponse<List<StaticMetaDataResponseDTO>> Response of the end point.
+     * @return SuccessResponse<List < StaticMetaDataResponseDTO>> Response of the end point.
      */
     @PostMapping("/meta-data/mother-neonate-pnc-baby")
     public SuccessResponse<StaticMetaDataResponseDTO> getStaticMetaDataForMotherNeonatePNCBaby() {
@@ -152,7 +151,7 @@ public class StaticDataController {
     /**
      * It provides end point to get the static metadata for mother delivery.
      *
-     * @return SuccessResponse<List<StaticMetaDataResponseDTO>> Response of the end point.
+     * @return SuccessResponse<List < StaticMetaDataResponseDTO>> Response of the end point.
      */
     @PostMapping("/meta-data/mother-delivery")
     public SuccessResponse<StaticMetaDataResponseDTO> getStaticMetaDataForMotherDelivery() {

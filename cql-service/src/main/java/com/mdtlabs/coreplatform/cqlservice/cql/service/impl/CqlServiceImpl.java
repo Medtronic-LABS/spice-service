@@ -132,6 +132,9 @@ public class CqlServiceImpl implements CqlService {
         return cqlResult.getResults();
     }
 
+    /**
+     * {@inheritDoc}
+     */
     @Override
     public Map<String, Object> getAncResultByPatientId(String patientId) {
         Logger.logInfo(StringUtil.concatString("Retrieving anc result for the Patient id: ", patientId));
@@ -151,7 +154,7 @@ public class CqlServiceImpl implements CqlService {
         List<CqlResult> cqlResults = Objects.isNull(cqlRequestDTO.getLastSyncTime())
                 ? cqlResultRepository.findByVillageIdInAndIsLatestTrue(cqlRequestDTO.getVillageIds())
                 : cqlResultRepository.findByVillageIdInAndCreatedAtGreaterThanAndIsLatestTrue(
-                        cqlRequestDTO.getVillageIds(), cqlRequestDTO.getLastSyncTime());
+                cqlRequestDTO.getVillageIds(), cqlRequestDTO.getLastSyncTime());
         return mapListAncContactResults(cqlResults);
     }
 
@@ -190,8 +193,8 @@ public class CqlServiceImpl implements CqlService {
      * </p>
      *
      * @param resourceBundle the resource bundle which is being evaluated.
-     * @param libraryIds the list of libraries.
-     * @param expressions the list of expressions.
+     * @param libraryIds     the list of libraries.
+     * @param expressions    the list of expressions.
      * @return the evaluated result for the given resource.
      */
     private Map<String, Object> evaluate(Bundle resourceBundle, Set<String> libraryIds, Set<String> expressions) {
@@ -273,6 +276,19 @@ public class CqlServiceImpl implements CqlService {
         }
     }
 
+    /**
+     * Extracts parameters from a FHIR Bundle.
+     * <p>
+     * This method iterates through the entries in a FHIR Bundle to extract and construct a map of parameters
+     * relevant for CQL evaluation. It specifically looks for Patient and Encounter resources within the bundle.
+     * For Patient resources, it extracts the FHIR ID, patient identifier, village identifier, and member identifier
+     * (if the patient is linked to a related person). For Encounter resources, it extracts the encounter ID.
+     * </p>
+     *
+     * @param bundle The FHIR Bundle containing resources to extract parameters from.
+     * @return A map of extracted parameters, including patient FHIR ID, patient identifier, village identifier,
+     * member identifier, and encounter ID.
+     */
     private Map<String, Object> getParameters(Bundle bundle) {
         Map<String, Object> parameters = new HashMap<>();
         bundle.getEntry().forEach(entry -> {
@@ -310,7 +326,7 @@ public class CqlServiceImpl implements CqlService {
      * This method builds the CqlEvaluator with given fhir context and resource bundle.
      * </p>
      *
-     * @param fhirContext the fhir context to build the CqlEvaluator.
+     * @param fhirContext    the fhir context to build the CqlEvaluator.
      * @param resourceBundle the resource bundle to build the CqlEvaluator.
      * @return the CqlEvaluator.
      */
@@ -428,7 +444,7 @@ public class CqlServiceImpl implements CqlService {
      * and add it to a separate Observations for the patient.
      * </p>
      *
-     * @param bundle the bundle to add the observations.
+     * @param bundle      the bundle to add the observations.
      * @param observation the observation to extract the components.
      */
     private void createObservation(Bundle bundle, Observation observation) {
@@ -456,6 +472,20 @@ public class CqlServiceImpl implements CqlService {
         }
     }
 
+    /**
+     * Maps ANC (Antenatal Care) contact results to a structured format.
+     * <p>
+     * This method takes a map of raw ANC contact results and transforms it into a structured map
+     * where each key represents a specific ANC contact detail (e.g., estimated date of conception,
+     * gestational age, estimated delivery date, dates of ANC visits) and the corresponding value from
+     * the input results. This structured format facilitates easier access and manipulation of ANC contact
+     * details in subsequent processes.
+     * </p>
+     *
+     * @param results The raw results map containing ANC contact details, where each key is a specific detail
+     *                identifier and the value is the detail's value.
+     * @return A structured map of ANC contact details, with predefined keys for easier access.
+     */
     private Map<String, Object> mapAncContactResults(Map<String, Object> results) {
         Map<String, Object> smartAncContactDetails = new LinkedHashMap<>();
         if (Objects.nonNull(results) && !results.isEmpty()) {

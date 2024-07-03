@@ -30,7 +30,6 @@ import com.mdtlabs.coreplatform.spiceservice.patient.service.PatientService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
-
 /**
  * <p>
  * This class is a service class to perform operation on Patient
@@ -62,10 +61,10 @@ public class PatientServiceImpl implements PatientService {
      */
     @Override
     public Map<String, Object> searchPatient(PatientRequestDTO patientRequestDTO) {
-        if(Objects.isNull(patientRequestDTO.getDistrictId())) {
+        if (Objects.isNull(patientRequestDTO.getDistrictId())) {
             throw new SpiceValidation(1007);
         }
-        List<VillageDTO> villages = adminServiceApiInterface.getVillageByDistrict(CommonUtil.getAuthToken(), CommonUtil.getClient(), 
+        List<VillageDTO> villages = adminServiceApiInterface.getVillageByDistrict(CommonUtil.getAuthToken(), CommonUtil.getClient(),
                 Map.of(Constants.DISTRICT_ID, patientRequestDTO.getDistrictId()));
         patientRequestDTO.setVillageIds(villages.stream().map(VillageDTO::getId).toList());
         return fhirServiceApiInterface.searchPatient(CommonUtil.getAuthToken(), CommonUtil.getClient(), patientRequestDTO);
@@ -198,10 +197,10 @@ public class PatientServiceImpl implements PatientService {
         List<CallRegister> callRegisters = callRegisterRepository.findByMemberIdAndEncounterTypeAndTypeInAndIsCompletedAndIsDeletedFalse(
                 referralDetailsDTO.getMemberId(), referralTicketType, appointmentTypes, Boolean.FALSE);
         callRegisters.forEach(callRegister -> {
-                    callRegister.setIsCompleted(Boolean.TRUE);
-                    callRegister.setLastInteractionMode(InteractionMode.MEDICAL_REVIEW);
-                    callRegisterRepository.save(callRegister);
-                });
+            callRegister.setIsCompleted(Boolean.TRUE);
+            callRegister.setLastInteractionMode(InteractionMode.MEDICAL_REVIEW);
+            callRegisterRepository.save(callRegister);
+        });
     }
 
     /**

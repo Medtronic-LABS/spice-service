@@ -4,6 +4,13 @@ import java.util.Date;
 
 import lombok.Data;
 
+/**
+ * <p>
+ * This is a DTO class for Patient Entity.
+ * </p>
+ *
+ * @author Nandhakumar karthikeyan Created on Apr 01, 2024.
+ */
 @Data
 public class PatientDTO {
 

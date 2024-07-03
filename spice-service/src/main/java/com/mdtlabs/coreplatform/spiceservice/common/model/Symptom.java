@@ -41,6 +41,6 @@ public class Symptom {
     private String diseaseType;
 
     @Column(name = FieldConstants.VALUE)
-	private String value;
-    
+    private String value;
+
 }

@@ -12,26 +12,44 @@ import com.mdtlabs.coreplatform.commonservice.common.Constants;
 import com.mdtlabs.coreplatform.commonservice.common.model.dto.UserResponseDTO;
 import com.mdtlabs.coreplatform.commonservice.common.model.dto.VillageDTO;
 
-
 /**
- * This interface class for user-service api calls.
- * 
+ * Feign client interface for interacting with the user-service.
+ * <p>
+ * This interface defines the API calls that can be made to the user-service. It uses Feign, a declarative web service client,
+ * to simplify calling RESTful web services. The {@code @FeignClient} annotation specifies the name of the microservice
+ * and the base URL for the service calls. Methods within this interface are mapped to specific service endpoints.
+ * </p>
  */
 @FeignClient(name = "user-service", url = "${app.user-service}")
 public interface UserServiceApiInterface {
 
     /**
-     * Gets villages for user.
-     * 
-     * @param authorization
-     * @param client
-     * @param userId
-     * @return ResponseEntity<List<VillageDTO>>
-     */ 
+     * Retrieves the villages associated with a given user.
+     * <p>
+     * This method sends a POST request to the user-service to fetch the villages associated with the specified user ID.
+     * The authorization token and client information are passed in the request headers.
+     * </p>
+     *
+     * @param authorization The authorization token to be included in the request header.
+     * @param client        The client information to be included in the request header.
+     * @param userId        The ID of the user whose villages are to be retrieved.
+     * @return A {@link ResponseEntity} containing a {@link UserResponseDTO} with the user's village information.
+     */
     @PostMapping("/user/user-villages/{userId}")
     public ResponseEntity<UserResponseDTO> getUserVillages(@RequestHeader(Constants.AUTHORIZATION) String authorization,
                                                            @RequestHeader(Constants.HEADER_CLIENT) String client, @PathVariable("userId") Long userId);
 
+    /**
+     * Retrieves all mobile users.
+     * <p>
+     * This method sends a POST request to the user-service to fetch all users marked as mobile users.
+     * The authorization token and client information are passed in the request headers.
+     * </p>
+     *
+     * @param authorization The authorization token to be included in the request header.
+     * @param client        The client information to be included in the request header.
+     * @return A list of {@link UserResponseDTO} objects, each representing a mobile user.
+     */
     @PostMapping("/user/mobile-users")
     List<UserResponseDTO> getAllMobileUsers(@RequestHeader(Constants.AUTHORIZATION) String authorization,
                                             @RequestHeader(Constants.CLIENT) String client);

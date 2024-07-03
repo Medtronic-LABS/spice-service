@@ -4,7 +4,7 @@ import lombok.Data;
 
 /**
  * This is a Request DTO class for nonBreastfeedingProblem ICCM.
- * 
+ *
  * @author Karthick M created on Mar 15, 2024
  */
 @Data
@@ -25,5 +25,5 @@ public class NonBreastfeedingProblemDTO {
     private Boolean lowWeightForAge;
 
     private String thrush;
-  
+
 }

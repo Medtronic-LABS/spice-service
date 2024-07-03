@@ -20,9 +20,14 @@ public class FeignConfig {
     private Integer readTimeOut;
 
     /**
-     * Provides custom configuration for Feign client request options.
+     * Configures the request options for Feign clients.
+     * <p>
+     * This method sets up custom request options for Feign clients, specifically the connection timeout and read timeout values.
+     * These timeouts are configured through application properties and are applied to all Feign clients in the application,
+     * ensuring consistent behavior across external service calls.
+     * </p>
      *
-     * @return Request.Options object
+     * @return A configured {@link Request.Options} instance with specified connection and read timeout values.
      */
     @Bean
     public Request.Options requestOptions() {

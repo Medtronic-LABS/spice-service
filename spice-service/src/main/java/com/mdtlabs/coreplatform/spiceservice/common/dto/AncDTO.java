@@ -7,12 +7,12 @@ import lombok.Data;
 
 /**
  * This DTO class for ANC observation.
- * 
+ *
  * @author Karthick M created on Mar 11, 2024
  */
 @Data
 public class AncDTO {
-    
+
     private Date lastMenstrualPeriod;
 
     private Date estimatedDeliveryDate;

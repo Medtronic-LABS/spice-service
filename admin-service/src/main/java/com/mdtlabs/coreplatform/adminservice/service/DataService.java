@@ -15,86 +15,123 @@ import com.mdtlabs.coreplatform.commonservice.common.model.dto.SearchRequestDTO;
 import com.mdtlabs.coreplatform.commonservice.common.model.entity.ApiRolePermission;
 import com.mdtlabs.coreplatform.commonservice.common.model.dto.VillageDTO;
 
+/**
+ * <p>
+ * This an interface class for Data module you can implemented this class in any
+ * class.
+ * </p>
+ *
+ * @author Karthick M created on Dec 30, 2023
+ */
 public interface DataService {
 
     /**
+     * Retrieves a list of villages based on the criteria specified in the {@link DataRequestDTO}.
      * <p>
-     * This method is used to get list of villages.
+     * This method fetches village data, filtering based on the criteria provided in the DataRequestDTO,
+     * such as location, population size, or other relevant filters. The result is a list of {@link VillageDTO}
+     * objects that match the criteria.
      * </p>
      *
-     * @param requestObject - request dto
-     * @return List of VillageDTO Entities.
+     * @param request The {@link DataRequestDTO} containing the filtering criteria for villages.
+     * @return A list of {@link VillageDTO} objects that match the criteria.
      */
     List<VillageDTO> getVillages(DataRequestDTO request);
 
     /**
+     * Retrieves a list of chiefdoms based on the criteria specified in the {@link DataRequestDTO}.
      * <p>
-     * This method is used to get list of chiefdoms.
+     * This method fetches chiefdom data, applying filters based on the criteria provided in the DataRequestDTO,
+     * which could include geographic, demographic, or other relevant filters. The resulting list of {@link ChiefdomDTO}
+     * objects represents the chiefdoms that meet these criteria.
      * </p>
      *
-     * @param requestObject - request dto
-     * @return List of ChiefdomDTO Entities.
+     * @param request The {@link DataRequestDTO} containing the filtering criteria for chiefdoms.
+     * @return A list of {@link ChiefdomDTO} objects that match the filtering criteria.
      */
     List<ChiefdomDTO> getChiefDoms(DataRequestDTO request);
 
-
     /**
+     * Retrieves a list of districts based on the criteria specified in the {@link DataRequestDTO}.
      * <p>
-     * This method is used to get list of districts.
+     * This method fetches district data, filtering based on the criteria provided in the DataRequestDTO,
+     * such as geographic, demographic, or other relevant filters. The result is a list of {@link DistrictDTO}
+     * objects that match the criteria.
      * </p>
      *
-     * @param requestObject - request dto
-     * @return List of DistrictDTO Entities.
+     * @param request The {@link DataRequestDTO} containing the filtering criteria for districts.
+     * @return A list of {@link DistrictDTO} objects that match the criteria.
      */
     List<DistrictDTO> getDistricts(DataRequestDTO request);
 
-
     /**
+     * Retrieves detailed region data based on the criteria specified in the {@link SearchRequestDTO}.
      * <p>
-     * This method is used to get list of districts.
+     * This method fetches detailed information about regions, applying filters based on the criteria provided in the SearchRequestDTO.
+     * The resulting {@link ResponseListDTO} contains a map with string keys and object values representing the detailed data of regions
+     * that meet these criteria.
      * </p>
      *
-     * @param requestObject - request dto
-     * @return List of RegionDataDTO Entities.
+     * @param request The {@link SearchRequestDTO} containing the filtering criteria for region details.
+     * @return A {@link ResponseListDTO} of maps with string keys and object values representing the detailed data of regions.
      */
     ResponseListDTO<Map<String, Object>> getRegionDetails(SearchRequestDTO request);
 
     /**
+     * Retrieves API role permissions based on the specified service name.
      * <p>
-     * To Get API Role permissions based on serviceName
+     * This method fetches a list of {@link ApiRolePermission} entities that are associated with the specified service name.
+     * It is useful for determining the permissions that are available or required for accessing various API services.
      * </p>
      *
-     * @return List of ApiRolePermissions
+     * @param serviceName The name of the service for which to retrieve API role permissions.
+     * @return A list of {@link ApiRolePermission} entities associated with the specified service name.
      */
     List<ApiRolePermission> getApiRolePermissionsByServiceName(String serviceName);
 
     /**
-     * Gets health facilty types.
-     * 
-     * @return List<HealthFacilityTypes>
+     * Retrieves a list of all health facility types.
+     * <p>
+     * This method is responsible for fetching a comprehensive list of health facility types from the database.
+     * Health facility types categorize the various types of health facilities available, such as hospitals, clinics, etc.
+     * </p>
+     *
+     * @return A list of {@link HealthFacilityTypes} representing all health facility types.
      */
     List<HealthFacilityTypes> getHealthFacilityTypes();
 
     /**
-     * Gets a village by ids.
-     * 
-     * @param ids
-     * @return
+     * Retrieves a list of villages by their IDs.
+     * <p>
+     * Given a list of village IDs, this method fetches the corresponding villages from the database.
+     * This is useful for retrieving specific village details when their IDs are known.
+     * </p>
+     *
+     * @param ids The list of village IDs for which to retrieve the village details.
+     * @return A list of {@link VillageDTO} objects representing the villages with the specified IDs.
      */
     List<VillageDTO> getVillagesByIds(List<Long> ids);
 
     /**
-     * Gets countries.
-     * 
-     * @return List<HealthFacilityTypes>
+     * Retrieves a list of country phone codes.
+     * <p>
+     * This method fetches a list of phone codes for all countries. Phone codes are essential for international
+     * communication and data processing related to phone numbers.
+     * </p>
+     *
+     * @return A list of Strings representing the phone codes of countries.
      */
     List<String> getCountriesPhoneCodes();
 
     /**
-     * Gets countries.
-     * 
-     * @return List<HealthFacilityTypes>
+     * Retrieves a list of cultures.
+     * <p>
+     * This method fetches a list of all cultures. Cultures represent various societal identifiers, including language,
+     * traditions, and customs, which can be associated with different regions or countries.
+     * </p>
+     *
+     * @return A list of {@link Culture} representing different cultures.
      */
     List<Culture> getCultures();
-    
+
 }

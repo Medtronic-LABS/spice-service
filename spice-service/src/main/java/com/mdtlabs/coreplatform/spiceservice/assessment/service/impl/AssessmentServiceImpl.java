@@ -21,6 +21,13 @@ import java.util.Arrays;
 import java.util.List;
 import java.util.Objects;
 
+/**
+ * Implementation of the AssessmentService interface.
+ * <p>
+ * This class provides the business logic for assessment operations, including creating assessments
+ * and managing follow-up actions based on the assessment outcomes.
+ * </p>
+ */
 @Service
 public class AssessmentServiceImpl implements AssessmentService {
 
@@ -51,9 +58,9 @@ public class AssessmentServiceImpl implements AssessmentService {
     }
 
     /**
-     * This method is used to set referral ticket type
+     * Sets the referral ticket type for the assessment based on the assessment type.
      *
-     * @param assessmentDTO - assessment object
+     * @param assessmentDTO The assessment DTO to update with the referral ticket type.
      */
     private void setReferralTicketType(AssessmentDTO assessmentDTO) {
         String assessmentType = assessmentDTO.getAssessmentType();
@@ -66,9 +73,9 @@ public class AssessmentServiceImpl implements AssessmentService {
     }
 
     /**
-     * Pre Assessment followup
+     * Performs pre-assessment follow-up actions, such as closing follow-ups based on certain conditions.
      *
-     * @param assessmentDTO - assessment object
+     * @param assessmentDTO The assessment DTO to use for pre-assessment follow-up actions.
      */
     private void preAssessmentFollowUp(AssessmentDTO assessmentDTO) {
         boolean hasNextVisitDate = Objects.nonNull(assessmentDTO.getSummary()) && Objects.nonNull(assessmentDTO.getSummary().getNextVisitDate());
@@ -90,11 +97,16 @@ public class AssessmentServiceImpl implements AssessmentService {
         }
     }
 
-
     /**
-     * Post Assessment followup
+     * Executes post-assessment follow-up actions based on the referral ticket type.
+     * <p>
+     * This method determines the type of follow-up required after an assessment has been completed,
+     * based on the referral ticket type specified in the assessment DTO. It supports follow-up actions
+     * for both ICCM and RMNCH referral ticket types.
+     * </p>
      *
-     * @param assessmentDTO - assessment object
+     * @param assessmentDTO The assessment DTO containing information about the completed assessment,
+     *                      including the referral ticket type.
      */
     private void postAssessmentFollowUp(AssessmentDTO assessmentDTO) {
         String referralTicketType = assessmentDTO.getReferralTicketType();
@@ -106,9 +118,16 @@ public class AssessmentServiceImpl implements AssessmentService {
     }
 
     /**
-     * Create ICCM Assessment followup
+     * Creates follow-up actions specific to ICCM assessments.
+     * <p>
+     * This method handles the creation of follow-up actions for assessments categorized under ICCM.
+     * It checks if the patient is referred, has a next visit date, or if there's an existing follow-up
+     * that matches the referral ticket type. Based on these conditions, it either closes existing follow-ups
+     * or creates new follow-up actions.
+     * </p>
      *
-     * @param assessmentDTO - assessment object
+     * @param assessmentDTO The assessment DTO containing details about the patient, encounter, and assessment
+     *                      outcomes that dictate the follow-up actions.
      */
     private void createICCMFollowUp(AssessmentDTO assessmentDTO) {
         boolean isReferred = assessmentDTO.getEncounter().isReferred();
@@ -127,9 +146,14 @@ public class AssessmentServiceImpl implements AssessmentService {
     }
 
     /**
-     * Create RMNCH Assessment followup
+     * Creates follow-up actions specific to RMNCH assessments.
+     * <p>
+     * This method orchestrates the creation of follow-up actions for assessments categorized under RMNCH (Reproductive, Maternal, Neonatal, and Child Health).
+     * It evaluates various conditions such as whether the patient is referred, has a next visit date, experienced a miscarriage, or is at their first visit for ANC/PNC.
+     * Based on these conditions, it appropriately closes existing follow-ups and creates new follow-up actions as needed.
+     * </p>
      *
-     * @param assessmentDTO - assessment object
+     * @param assessmentDTO The assessment DTO containing details about the patient, encounter, and assessment outcomes that dictate the follow-up actions.
      */
     private void createRMNCHFollowUp(AssessmentDTO assessmentDTO) {
         String assessmentType = assessmentDTO.getAssessmentType();
@@ -156,12 +180,16 @@ public class AssessmentServiceImpl implements AssessmentService {
     }
 
     /**
-     * Close followups
+     * Closes existing follow-ups based on the referral ticket type and specific appointment types.
+     * <p>
+     * This method identifies and closes existing follow-ups for a given patient based on the referral ticket type and a list of appointment types.
+     * It filters existing follow-ups that match the given criteria and marks them as completed. This is a preparatory step before creating new follow-up actions.
+     * </p>
      *
-     * @param assessmentDTO      - assessment object
-     * @param referralTicketType - referral ticket type
-     * @param appointmentTypes   - appointment types
-     * @param reason             - reason
+     * @param assessmentDTO      The assessment DTO containing patient and encounter information.
+     * @param referralTicketType The referral ticket type used to filter follow-ups.
+     * @param appointmentTypes   A list of appointment types used to filter follow-ups.
+     * @param reason             An optional reason for closing the follow-ups, used for further filtering.
      */
     private void closeFollowUps(AssessmentDTO assessmentDTO, String referralTicketType, List<AppointmentType> appointmentTypes, String reason) {
         List<CallRegister> callRegisters = callRegisterRepository.findByMemberIdAndEncounterTypeAndTypeInAndIsCompletedAndIsDeletedFalse(
@@ -174,18 +202,24 @@ public class AssessmentServiceImpl implements AssessmentService {
                             .map(String::trim).sorted().toList())).toList();
         }
         callRegisters.forEach(callRegister -> {
-                    callRegister.setIsCompleted(Boolean.TRUE);
-                    callRegister.setLastInteractionMode(InteractionMode.ASSESSMENT);
-                    callRegister.setUpdatedBy(assessmentDTO.getEncounter().getProvenance().getSpiceUserId());
-                    callRegisterRepository.save(callRegister);
-                });
+            callRegister.setIsCompleted(Boolean.TRUE);
+            callRegister.setLastInteractionMode(InteractionMode.ASSESSMENT);
+            callRegister.setUpdatedBy(assessmentDTO.getEncounter().getProvenance().getSpiceUserId());
+            callRegisterRepository.save(callRegister);
+        });
     }
 
     /**
-     * Create followup
+     * Creates a new follow-up action based on the assessment outcomes.
+     * <p>
+     * This method constructs and creates a new follow-up action for a patient based on the outcomes of their assessment.
+     * It determines the type of follow-up required (e.g., home visit, medical referral) and the reasons for the follow-up.
+     * The new follow-up action is then persisted through the follow-up service.
+     * </p>
      *
-     * @param assessmentDTO   - assessment object
-     * @param appointmentType - Enum appointment type
+     * @param assessmentDTO   The assessment DTO containing patient and encounter information, and the basis for the follow-up action.
+     * @param appointmentType The type of follow-up appointment to create.
+     * @param reason          The reason for the follow-up, which may include referral reasons or visit reasons.
      */
     private void createFollowUp(AssessmentDTO assessmentDTO,
                                 AppointmentType appointmentType, String reason) {
@@ -194,11 +228,19 @@ public class AssessmentServiceImpl implements AssessmentService {
     }
 
     /**
-     * Construct Assessment followup details
+     * Constructs the details for a follow-up based on the assessment outcomes.
+     * <p>
+     * This method prepares a {@link FollowUpDTO} object with details derived from the assessment,
+     * the type of follow-up appointment needed, and the reason for the follow-up. It sets various
+     * properties on the {@link FollowUpDTO} such as patient ID, encounter type, and reason for the follow-up.
+     * Additionally, it determines the patient status based on whether the appointment type is a referral or not,
+     * and sets other relevant information like household ID, next visit date, and referred site ID if available.
+     * </p>
      *
-     * @param assessmentDTO   - assessment object
-     * @param appointmentType - Enum appointment type
-     * @return FollowUpDTO
+     * @param assessmentDTO   The {@link AssessmentDTO} containing information from the completed assessment.
+     * @param appointmentType The type of follow-up appointment required, as an {@link AppointmentType} enum.
+     * @param reason          The reason for the follow-up, which could include referral reasons or visit reasons.
+     * @return A fully constructed {@link FollowUpDTO} object ready for use in creating a follow-up action.
      */
     private FollowUpDTO constructAssessmentFollowUpDetails(AssessmentDTO assessmentDTO,
                                                            AppointmentType appointmentType, String reason) {

@@ -47,29 +47,35 @@ public class DataContoller {
     private UnitService unitService;
 
     /**
+     * Handles the request to retrieve a list of villages based on the criteria specified in {@link DataRequestDTO}.
      * <p>
-     * This method is used to get list of villages.
+     * This endpoint processes POST requests to fetch villages. The request body should contain the search criteria
+     * encapsulated in a {@link DataRequestDTO} object. The method logs the action, retrieves the list of villages
+     * matching the criteria using the {@link DataService}, and returns them wrapped in a {@link SuccessResponse}.
      * </p>
      *
-     * @param requestObject - request dto
-     * @return List of VillageDTO Entities.
+     * @param request The {@link DataRequestDTO} containing the search criteria for villages.
+     * @return A {@link SuccessResponse<VillageDTO>} containing the list of villages matching the criteria.
      */
     @PostMapping("/villages-list")
     public SuccessResponse<VillageDTO> getVillages(@RequestBody DataRequestDTO request) {
         Logger.logInfo("In Data Controller, getting villages list");
         List<VillageDTO> villages = dataService.getVillages(request);
-        
+
         return new SuccessResponse<>(SuccessCode.GET_VILLAGE_LIST, villages,
-            HttpStatus.OK);
+                HttpStatus.OK);
     }
 
     /**
+     * Handles the request to retrieve a list of chiefdoms based on the criteria specified in {@link DataRequestDTO}.
      * <p>
-     * This method is used to get list of chiefdoms.
+     * This endpoint processes POST requests to fetch chiefdoms. The request body should contain the search criteria
+     * encapsulated in a {@link DataRequestDTO} object. The method logs the action, retrieves the list of chiefdoms
+     * matching the criteria using the {@link DataService}, and returns them wrapped in a {@link SuccessResponse}.
      * </p>
      *
-     * @param requestObject - request dto
-     * @return List of ChiefdomDTO Entities.
+     * @param request The {@link DataRequestDTO} containing the search criteria for chiefdoms.
+     * @return A {@link SuccessResponse<ChiefdomDTO>} containing the list of chiefdoms matching the criteria.
      */
     @PostMapping("/chiefdom-list")
     public SuccessResponse<ChiefdomDTO> getChiefdoms(@RequestBody DataRequestDTO request) {
@@ -77,50 +83,61 @@ public class DataContoller {
         List<ChiefdomDTO> chiefdoms = dataService.getChiefDoms(request);
 
         return new SuccessResponse<>(SuccessCode.GET_CHIEFDOM_LIST, chiefdoms,
-            HttpStatus.OK);
+                HttpStatus.OK);
     }
 
 
     /**
+     * Handles the request to retrieve a list of districts based on the criteria specified in {@link DataRequestDTO}.
      * <p>
-     * This method is used to get list of districts.
+     * This endpoint processes POST requests to fetch districts. The request body should contain the search criteria
+     * encapsulated in a {@link DataRequestDTO} object. The method logs the action, retrieves the list of districts
+     * matching the criteria using the {@link DataService}, and returns them wrapped in a {@link SuccessResponse}.
      * </p>
      *
-     * @param requestObject - request dto
-     * @return List of DistrictDTO Entities.
+     * @param request The {@link DataRequestDTO} containing the search criteria for districts.
+     * @return A {@link SuccessResponse<DistrictDTO>} containing the list of districts matching the criteria.
      */
     @PostMapping("/district-list")
     public SuccessResponse<DistrictDTO> getDistricts(@RequestBody DataRequestDTO request) {
         Logger.logInfo("In Data Controller, getting villages list");
         List<DistrictDTO> districts = dataService.getDistricts(request);
-        
+
         return new SuccessResponse<>(SuccessCode.GET_DISTRICT_LIST, districts,
-            HttpStatus.OK);
+                HttpStatus.OK);
     }
 
     /**
+     * Retrieves region details based on the criteria specified in {@link SearchRequestDTO}.
      * <p>
-     * This method is used to get list of Reginons.
+     * This endpoint processes POST requests to fetch region details. The request body should contain the search criteria
+     * encapsulated in a {@link SearchRequestDTO} object. The method logs the action, retrieves the region details
+     * using the {@link DataService#getRegionDetails(SearchRequestDTO)} method, and returns them wrapped in a {@link SuccessResponse}.
+     * The response includes a map of region details and the total count of regions matching the criteria.
      * </p>
      *
-     * @param requestObject - request dto
-     * @return List of Region Entities.
+     * @param request The {@link SearchRequestDTO} containing the search criteria for regions.
+     * @return A {@link SuccessResponse<Map<String, Object>>} containing the map of region details and the total count.
      */
     @PostMapping("/region-details")
     public SuccessResponse<Map<String, Object>> getRegionDetails(@RequestBody SearchRequestDTO request) {
         Logger.logInfo("In Data Controller, getting villages list");
         ResponseListDTO<Map<String, Object>> response = dataService.getRegionDetails(request);
-        
+
         return new SuccessResponse<>(SuccessCode.GET_COUNTRY, response.getData(), response.getTotalCount(),
-            HttpStatus.OK);
+                HttpStatus.OK);
     }
 
     /**
+     * Retrieves API role permissions based on the specified service name.
      * <p>
-     * To Get API Role permissions based on serviceName
+     * This method handles a GET request to fetch API role permissions associated with a given service name.
+     * The service name is passed as a path variable. It utilizes the {@link DataService#getApiRolePermissionsByServiceName(String)}
+     * method to fetch the permissions. The response is a list of {@link ApiRolePermission} entities that match the provided service name.
      * </p>
      *
-     * @return List of ApiRolePermissions
+     * @param serviceName The name of the service for which API role permissions are to be retrieved.
+     * @return A list of {@link ApiRolePermission} entities associated with the specified service name.
      */
     @GetMapping("/api-role-permissions/{serviceName}")
     public List<ApiRolePermission> getApiRolePermissions(@PathVariable(value = Constants.SERVICE_NAME) String serviceName) {
@@ -128,82 +145,93 @@ public class DataContoller {
     }
 
     /**
+     * Retrieves a list of health facility types.
      * <p>
-     * This method is used to get list of Reginons.
+     * This method handles a POST request to fetch all available health facility types. It logs the action and
+     * uses the {@link DataService#getHealthFacilityTypes()} method to retrieve the list of health facility types.
+     * The response is wrapped in a {@link SuccessResponse} with the status OK, indicating successful retrieval.
      * </p>
      *
-     * @param requestObject - request dto
-     * @return List of Region Entities.
+     * @return A {@link SuccessResponse<HealthFacilityTypes>} containing the list of all health facility types.
      */
     @PostMapping("/healthfacility-types")
     public SuccessResponse<HealthFacilityTypes> getHealthFacilityTypes() {
         Logger.logInfo("In Data Controller, getting health facility type list");
         List<HealthFacilityTypes> response = dataService.getHealthFacilityTypes();
-        
-        return new SuccessResponse<>(SuccessCode.GET_HEALTH_FACILITY_TYPES, response,HttpStatus.OK);
+
+        return new SuccessResponse<>(SuccessCode.GET_HEALTH_FACILITY_TYPES, response, HttpStatus.OK);
     }
 
     /**
+     * Retrieves a list of villages within a specific district.
      * <p>
-     * This method is used to get list of villages.
+     * This method processes a POST request to fetch villages based on the district criteria specified in the {@link DataRequestDTO}.
+     * The request body must contain the district criteria. The method logs the action and retrieves the list of villages
+     * matching the criteria using the {@link DataService#getVillages(DataRequestDTO)} method.
      * </p>
      *
-     * @param requestObject - request dto
-     * @return List of VillageDTO Entities.
+     * @param request The {@link DataRequestDTO} containing the search criteria for the district.
+     * @return A {@link List<VillageDTO>} containing the villages within the specified district.
      */
     @PostMapping("/district/villages-list")
     public List<VillageDTO> getVillagesByDistrict(@RequestBody DataRequestDTO request) {
         Logger.logInfo("In Data Controller, getting villages list");
         List<VillageDTO> villages = dataService.getVillages(request);
-        
+
         return villages;
     }
-    
 
     /**
+     * Retrieves a list of villages by their IDs.
      * <p>
-     * This method is used to get list of villages.
+     * This method processes a POST request to fetch villages based on a list of provided village IDs.
+     * The IDs are provided in the request body. It utilizes the {@link DataService#getVillagesByIds(List<Long>)} method
+     * to fetch the specified villages. The method logs the action and returns the list of villages that match the provided IDs.
      * </p>
      *
-     * @param ids - List of ids.
-     * @return List of VillageDTO Entities.
+     * @param ids The list of IDs for which villages are to be retrieved.
+     * @return A {@link List<VillageDTO>} containing the villages that match the provided IDs.
      */
     @PostMapping("/villages-by-ids")
     public List<VillageDTO> getVillagesByIds(@RequestBody List<Long> ids) {
         Logger.logInfo("In Data Controller, getting villages list");
-        List<VillageDTO> villages = dataService.getVillagesByIds(ids);    
+        List<VillageDTO> villages = dataService.getVillagesByIds(ids);
         return villages;
     }
 
     /**
+     * Retrieves a list of country codes.
      * <p>
-     * This method is used to get list of Reginons.
+     * This method handles a POST request to fetch a list of country phone codes. It logs the action and
+     * uses the {@link DataService#getCountriesPhoneCodes()} method to retrieve the list of country codes.
+     * The response is wrapped in a {@link SuccessResponse} with the status OK, indicating successful retrieval.
      * </p>
      *
-     * @param requestObject - request dto
-     * @return List of Region Entities.
+     * @return A {@link SuccessResponse<String>} containing the list of all country phone codes.
      */
     @PostMapping("/country-codes")
     public SuccessResponse<String> getCountries() {
         Logger.logInfo("In Data Controller, getting country code list");
         List<String> response = dataService.getCountriesPhoneCodes();
-        
+
         return new SuccessResponse<>(SuccessCode.GET_COUNTRY_CODES, response, HttpStatus.OK);
     }
 
     /**
+     * Retrieves a list of cultures.
      * <p>
-     * This method is used to get list of Reginons.
+     * This method handles a POST request to fetch a list of cultures. It logs the action and
+     * uses the {@link DataService#getCultures()} method to retrieve the list of cultures.
+     * The response is wrapped in a {@link SuccessResponse} with the status OK, indicating successful retrieval.
      * </p>
      *
-     * @param requestObject - request dto
-     * @return List of Region Entities.
+     * @return A {@link SuccessResponse<Culture>} containing the list of all cultures.
      */
     @PostMapping("/cultures")
     public SuccessResponse<Culture> getCultures() {
         Logger.logInfo("In Data Controller, getting culture list");
         List<Culture> response = dataService.getCultures();
-        
+
         return new SuccessResponse<>(SuccessCode.GET_CULTURES, response, HttpStatus.OK);
     }
 

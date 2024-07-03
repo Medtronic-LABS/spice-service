@@ -17,7 +17,7 @@ import lombok.Data;
 @Entity
 @Table(name = FieldConstants.TABLE_HEALTH_FACILITY_TYPE)
 public class HealthFacilityTypes {
-    
+
     private static final long serialVersionUID = 4174505913611242103L;
 
     @Id

@@ -1,6 +1,5 @@
 package com.mdtlabs.coreplatform.cqlservice.util;
 
-
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
@@ -69,9 +68,9 @@ public class CqlUtils {
      * This method is used to create a new FHIR client instance.
      * </p>
      *
-     * @param url The URL to connect to the Fhir server.
+     * @param url         The URL to connect to the Fhir server.
      * @param clientValue The client value for the header.
-     * @param token The token to use for authentication.
+     * @param token       The token to use for authentication.
      * @return the new FHIR client instance.
      */
     public static IGenericClient getFhirClient(String url, String clientValue, String token) {

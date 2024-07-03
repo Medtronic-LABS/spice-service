@@ -4,12 +4,12 @@ import lombok.Data;
 
 /**
  * This is a DTO class for Response handling.
- * 
+ *
  * @author Karthick M Created on 30 Jun 2024
  */
 @Data
 public class RegionDataDTO {
-    
+
     private Long villageId;
     private String villageName;
     private String villageType;

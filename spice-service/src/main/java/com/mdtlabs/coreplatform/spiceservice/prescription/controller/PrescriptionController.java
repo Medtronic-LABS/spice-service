@@ -28,14 +28,13 @@ import com.mdtlabs.coreplatform.spiceservice.message.SuccessCode;
 import com.mdtlabs.coreplatform.spiceservice.message.SuccessResponse;
 import com.mdtlabs.coreplatform.spiceservice.prescription.service.PrescriptionService;
 
-
 /**
+ * Controller for handling prescription-related requests.
  * <p>
- * Controller class for managing medication request.
- * This controller is responsible for handling HTTP requests related to medication request.
+ * This controller provides endpoints for managing prescriptions, including listing, creating, removing,
+ * and retrieving prescription details and history. It leverages the {@link PrescriptionService} for
+ * the business logic associated with each operation.
  * </p>
- *
- * @author Yogeshwaran Mohan created on Apr 17, 2024
  */
 @RestController
 @RequestMapping(value = "/prescription-request")
@@ -46,23 +45,30 @@ public class PrescriptionController {
     PrescriptionService prescriptionRequestService;
 
     /**
-     * Endpoint for listing prescriptions
-     * This method handles HTTP POST requests to Create MedicationRequest.
+     * Lists all prescriptions based on the provided criteria.
+     * <p>
+     * This endpoint accepts a POST request with a {@link RequestDTO} body containing the criteria for filtering
+     * prescriptions. It returns a list of {@link PrescriptionDTO} objects that match the criteria.
+     * </p>
      *
-     * @param requestDTO The list of prescription DTO containing Prescription details to be saved.
-     * @return ResponseEntity containing the response DTO indicating the result of the operation.
+     * @param requestDTO The criteria for filtering prescriptions.
+     * @return A {@link SuccessResponse} containing the list of matching {@link PrescriptionDTO} objects and the HTTP status.
      */
     @PostMapping("/list")
-    public SuccessResponse<List<PrescriptionDTO>> getPrescriptions(@RequestBody RequestDTO requestDTO){
-        return new SuccessResponse<>(SuccessCode.PRESCRIPTION_LIST, prescriptionRequestService.getPrescriptions(requestDTO) ,HttpStatus.OK);
+    public SuccessResponse<List<PrescriptionDTO>> getPrescriptions(@RequestBody RequestDTO requestDTO) {
+        return new SuccessResponse<>(SuccessCode.PRESCRIPTION_LIST, prescriptionRequestService.getPrescriptions(requestDTO), HttpStatus.OK);
     }
 
     /**
-     * Creates prescription with signature. 
+     * Creates a new prescription with an optional signature.
+     * <p>
+     * This endpoint accepts a POST request with prescription details and an optional signature file. It processes
+     * the request to create a new prescription entry and returns a map containing the status of the creation operation.
+     * </p>
      *
-     * @param prescriptionRequest
-     * @param signatureFile
-     * @return SuccessResponse<Map < String, String>>
+     * @param prescriptionRequest The prescription details as a JSON string.
+     * @param signatureFile       The optional signature file.
+     * @return A {@link SuccessResponse} containing the creation status and the HTTP status.
      */
     @PostMapping("/create")
     public SuccessResponse<Map<String, String>> createPrescriptionRequest(@RequestParam(Constants.PRESCRIPTION_REQUEST) String prescriptionRequest,
@@ -85,9 +91,15 @@ public class PrescriptionController {
     }
 
     /**
-     * Remove prescription by id
+     * Removes a prescription by its ID.
+     * <p>
+     * This endpoint accepts a POST request with a {@link PrescriptionRequestDTO} body containing the prescription ID.
+     * It invokes the service layer to remove the specified prescription from the system. A success response is returned
+     * indicating the operation's outcome.
+     * </p>
      *
-     * @param prescriptionRequestDTO - PrescriptionRequestDTO
+     * @param prescriptionRequestDTO The prescription request DTO containing the ID of the prescription to be removed.
+     * @return A {@link SuccessResponse} indicating the status of the removal operation.
      */
     @PostMapping("/remove")
     public SuccessResponse<Object> removePrescription(@RequestBody PrescriptionRequestDTO prescriptionRequestDTO) {
@@ -96,21 +108,31 @@ public class PrescriptionController {
     }
 
     /**
-     * Get Patient's prescription data
-     * 
-     * @param requestDTO
-     * @return PrescriptionRequestDTO 
+     * Retrieves prescribed details for a patient.
+     * <p>
+     * This endpoint accepts a POST request with a {@link RequestDTO} body containing criteria to filter prescriptions.
+     * It returns detailed prescription information for a patient, including medication names, dosages, and administration
+     * instructions. This can be particularly useful for reviewing a patient's medication regimen.
+     * </p>
+     *
+     * @param requestDTO The criteria for filtering prescribed details.
+     * @return A {@link SuccessResponse} containing detailed prescription information.
      */
     @PostMapping("/prescribed-details")
     public SuccessResponse<PrescriptionHistoryDTO> getPrescribedDetails(@RequestBody RequestDTO requestDTO) {
         return new SuccessResponse<>(SuccessCode.PRESCRIPTION_HISTORY_DETAILS, prescriptionRequestService.getPrescribedDetails(requestDTO), HttpStatus.OK);
-    }   
-    
+    }
+
     /**
-     * Get prescription history list.
-     * 
-     * @param requestDTO
-     * @return List<PrescriptionDTO>
+     * Retrieves a list of prescription history for a patient.
+     * <p>
+     * This endpoint accepts a POST request with a {@link RequestDTO} body containing criteria to filter prescription history.
+     * It returns a list of prescriptions that match the criteria, providing a historical view of a patient's prescriptions.
+     * This can aid in tracking medication changes over time.
+     * </p>
+     *
+     * @param requestDTO The criteria for filtering prescription history.
+     * @return A {@link SuccessResponse} containing a list of prescription history records.
      */
     @PostMapping("/history-list")
     public SuccessResponse<PrescriptionDTO> getPrescriptionHistoryList(@RequestBody RequestDTO requestDTO) {

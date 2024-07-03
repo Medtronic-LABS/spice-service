@@ -14,10 +14,10 @@ import com.mdtlabs.coreplatform.spiceservice.message.SuccessCode;
 import com.mdtlabs.coreplatform.spiceservice.message.SuccessResponse;
 
 /**
+ * Controller for in-app analytics related operations.
  * <p>
- * Provides an endpoint to upload a file to Amazon S3.
- * The file to be uploaded is received as a MultipartFile in the request body.
- * The URL of the uploaded file in the S3 bucket is returned as a string.
+ * This controller provides functionality for uploading files to Amazon S3 as part of in-app analytics.
+ * It leverages the {@link InAppAnalyticsService} for the actual upload process.
  * </p>
  *
  * @author Ragul Venkatesan
@@ -31,12 +31,15 @@ public class InAppAnalyticsController {
     private InAppAnalyticsService inAppAnalyticsService;
 
     /**
-     * Provides an endpoint to upload a file to Amazon S3.
-     * It receives a MultipartFile in the request body and uses the EnapAnalyticsService to upload the file to S3.
-     * The URL of the uploaded file in the S3 bucket is returned as a string.
+     * Endpoint for uploading a file to Amazon S3.
+     * <p>
+     * This method accepts a file as a {@link MultipartFile} via a POST request and uploads it to Amazon S3.
+     * It delegates the upload process to {@link InAppAnalyticsService}. Upon successful upload, it returns
+     * a {@link SuccessResponse} containing the URL of the uploaded file in the S3 bucket.
+     * </p>
      *
-     * @param multipartFile The MultipartFile to be uploaded to Amazon S3.
-     * @return The URL of the uploaded file in the S3 bucket.
+     * @param multipartFile The file to be uploaded to Amazon S3.
+     * @return A {@link SuccessResponse} with the URL of the uploaded file in the S3 bucket.
      */
     @PostMapping("/upload-file")
     public SuccessResponse uploadFileInS3(@RequestParam("file") MultipartFile multipartFile) {

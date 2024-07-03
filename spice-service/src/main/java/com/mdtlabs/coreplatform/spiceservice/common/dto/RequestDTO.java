@@ -11,7 +11,6 @@ import java.util.List;
  * <p>
  * This is a DTO class for Request entity.
  * </p>
- *
  */
 @Data
 public class RequestDTO {

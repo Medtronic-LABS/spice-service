@@ -2,12 +2,11 @@ package com.mdtlabs.coreplatform.adminservice.message;
 
 /**
  * <p>
- *   Success code to fetch message from property. Property
- *   file(application.property) present in resource folder.
+ * Success code to fetch message from property. Property
+ * file(application.property) present in resource folder.
  * </p>
  *
- * @author Vigneshkumar created on Jun 30, 2022
- *
+ * @author Karthick Murugesan created on Jan 22, 2024
  */
 public enum SuccessCode {
 
@@ -57,22 +56,22 @@ public enum SuccessCode {
     HEALTH_FACILITY_ADMIN_UPDATE(27006),
     HEALTH_FACILITY_ADMIN_REMOVE(27007),
     GET_HEALTH_FACILITY_TYPES(27010),
-	REGION_ADMIN_SAVE(19011),
-	REGION_ADMIN_UPDATE(19012),
-	REGION_ADMIN_DELETE(19013),
+    REGION_ADMIN_SAVE(19011),
+    REGION_ADMIN_UPDATE(19012),
+    REGION_ADMIN_DELETE(19013),
     GET_COUNTRY_CODES(19005),
     GET_CULTURES(19006),
     GET_VILLAGE_LIST(1300),
     GET_CHIEFDOM_LIST(1301),
     GET_DISTRICT_LIST(1302), SUPER_ADMIN_SAVE(27011);
 
-	private int key;
+    private int key;
 
-	SuccessCode(int key) {
-		this.key = key;
-	}
+    SuccessCode(int key) {
+        this.key = key;
+    }
 
-	public int getKey() {
-		return this.key;
-	}
+    public int getKey() {
+        return this.key;
+    }
 }

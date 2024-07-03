@@ -20,16 +20,16 @@ import lombok.Data;
 @Data
 @Table(name = TableConstants.SYSTEMIC_EXAMINATIONS)
 public class SystemicExaminations extends BaseEntity {
-	
-	@Column(name = FieldConstants.NAME)
-	private String name;
-	
-	@Column(name = FieldConstants.TYPE)
-	private String type;
 
-	@Column(name = FieldConstants.DISPLAY_ORDER)
-	private Integer displayOrder;
+    @Column(name = FieldConstants.NAME)
+    private String name;
 
-	@Column(name = FieldConstants.VALUE)
-	private String value;
+    @Column(name = FieldConstants.TYPE)
+    private String type;
+
+    @Column(name = FieldConstants.DISPLAY_ORDER)
+    private Integer displayOrder;
+
+    @Column(name = FieldConstants.VALUE)
+    private String value;
 }

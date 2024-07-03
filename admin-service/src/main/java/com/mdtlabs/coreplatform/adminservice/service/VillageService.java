@@ -4,13 +4,13 @@ import org.springframework.web.multipart.MultipartFile;
 
 /**
  * <p>
- * The VillageServiceImpl class is a service implementation that handles the uploading and downloading of a file.
+ * This an interface class for Village module you can implemented this class in any
+ * class.
  * </p>
  *
- * @author Divya S
+ * @author Karthick M created on Dec 30, 2023
  */
 public interface VillageService {
-
 
     /**
      * <p>
@@ -26,11 +26,17 @@ public interface VillageService {
     void uploadFile(MultipartFile multipartFile);
 
     /**
+     * Downloads data as a file.
      * <p>
-     * The function "downloadFile" returns a byte array.
+     * This method facilitates the downloading of data by generating a byte array that represents the file content.
+     * The content could be dynamically generated based on the provided countryId, which acts as a filter or identifier
+     * for the data to be included in the file. The byte array can then be sent to the client, allowing them to download
+     * the file.
      * </p>
      *
-     * @return A byte array is being returned.
+     * @param countryId The identifier for the country, which is used to filter or determine the data to be included in the
+     *                  downloaded file.
+     * @return A byte array representing the content of the file to be downloaded.
      */
     byte[] downloadFile(Long countryId);
 }

@@ -47,7 +47,6 @@ public class MedicalReviewController {
     @Autowired
     private MedicalReviewService medicalReviewService;
 
-
     /**
      * create medical Review
      *
@@ -74,14 +73,14 @@ public class MedicalReviewController {
 
     /**
      * Saves medical review summay details.
-     * 
+     *
      * @param requestDTO
      * @return
      */
     @PostMapping("/summary-create")
     public SuccessResponse<GeneralMedicalReviewSummaryDTO> createSummaryDetails(@RequestBody GeneralMedicalReviewSummaryDTO requestDTO) {
         return new SuccessResponse<>(SuccessCode.MEDICAL_REVIEW_CREATED,
-                medicalReviewService.saveSummaryDetails(requestDTO) , HttpStatus.OK);
+                medicalReviewService.saveSummaryDetails(requestDTO), HttpStatus.OK);
     }
 
     /**
@@ -93,19 +92,19 @@ public class MedicalReviewController {
     @PostMapping("/mother-neonate/summary-create")
     public SuccessResponse<MotherAndNeonateSumaryDTO> createMotherAndNeonateSummaryDetails(@RequestBody MotherAndNeonateSumaryDTO requestDTO) {
         return new SuccessResponse<>(SuccessCode.MEDICAL_REVIEW_CREATED,
-                medicalReviewService.saveMotherNeonateSummaryDetails(requestDTO) , HttpStatus.OK);
+                medicalReviewService.saveMotherNeonateSummaryDetails(requestDTO), HttpStatus.OK);
     }
 
     /**
      * create medical Review
-     * 
+     *
      * @param iccmdto patient id and Details
      * @return MedicalReviewId
      */
     @PostMapping("/iccm-under-2months/create")
     public SuccessResponse<Map<String, String>> createICCMUnder2months(@RequestBody UnderFiveIccmDTO iccmdto) {
         return new SuccessResponse<>(SuccessCode.MEDICAL_REVIEW_CREATED,
-            medicalReviewService.createICCMUnder2months(iccmdto), HttpStatus.OK);
+                medicalReviewService.createICCMUnder2months(iccmdto), HttpStatus.OK);
     }
 
     /**
@@ -113,7 +112,7 @@ public class MedicalReviewController {
      *
      * @param request patient id and Details
      * @return MedicalReview Details
-     */     
+     */
     @PostMapping("/iccm-under-2months/details")
     public SuccessResponse<IccmResponseDTO> getIccmUnder2MSummary(@RequestBody MedicalReviewRequestDTO request) {
         return new SuccessResponse<IccmResponseDTO>(SuccessCode.GOT_MEDICAL_REVIEW_DETAILS, medicalReviewService.getIccmUnder2MSummary(request), HttpStatus.OK);
@@ -121,14 +120,14 @@ public class MedicalReviewController {
 
     /**
      * create medical Review
-     * 
+     *
      * @param iccmdto patient id and Details
      * @return MedicalReviewId
      */
     @PostMapping("/iccm-under-5years/create")
     public SuccessResponse<Map<String, String>> createICCMUnder5Years(@RequestBody UnderFiveIccmDTO iccmdto) {
         return new SuccessResponse<>(SuccessCode.MEDICAL_REVIEW_CREATED,
-            medicalReviewService.createICCMUnder5Years(iccmdto), HttpStatus.OK);    
+                medicalReviewService.createICCMUnder5Years(iccmdto), HttpStatus.OK);
     }
 
     /**
@@ -166,7 +165,7 @@ public class MedicalReviewController {
     @PostMapping("/pnc/create")
     public SuccessResponse<Map<String, String>> createPnc(@RequestBody PncMedicalReviewDTO requestDTO) {
         return new SuccessResponse<>(SuccessCode.MEDICAL_REVIEW_CREATED,
-                medicalReviewService.savePncMedicalReview(requestDTO) , HttpStatus.OK);
+                medicalReviewService.savePncMedicalReview(requestDTO), HttpStatus.OK);
     }
 
     /**
@@ -206,11 +205,10 @@ public class MedicalReviewController {
 
     /**
      * @param requestDTO patient id and Details
-     * @return MedicalReview Details
-    /**
-     * Endpoint for creating a medical review for labor, mother, and neonate.
-     *
      * @param requestDTO The request data containing information about labor, mother, and neonate.
+     * @return MedicalReview Details
+     * /**
+     * Endpoint for creating a medical review for labor, mother, and neonate.
      * @return A SuccessResponse containing the created medical review for labor, mother, and neonate.
      */
     @PostMapping("/labour-mother-neonate/create")
@@ -242,7 +240,7 @@ public class MedicalReviewController {
     @PostMapping("/pnc/details")
     public SuccessResponse<PncMedicalReviewDTO> getPncDetails(@RequestBody RequestDTO requestDTO) {
         return new SuccessResponse<>(SuccessCode.GOT_MEDICAL_REVIEW_DETAILS,
-                medicalReviewService.getPNCMedicalReviewDetails(requestDTO) , HttpStatus.OK);
+                medicalReviewService.getPNCMedicalReviewDetails(requestDTO), HttpStatus.OK);
     }
 
     /**

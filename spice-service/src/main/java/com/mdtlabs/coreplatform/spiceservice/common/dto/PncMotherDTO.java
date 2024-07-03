@@ -7,12 +7,12 @@ import lombok.Data;
 
 /**
  * This DTO class for PNC mother observation.
- * 
+ *
  * @author Karthick M created on Mar 11, 2024
  */
 @Data
 public class PncMotherDTO {
-    
+
     private List<String> pncMotherSigns;
 
     private String otherSigns;

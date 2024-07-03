@@ -1,6 +1,5 @@
 package com.mdtlabs.coreplatform.cqlservice;
 
-
 import io.swagger.v3.oas.models.Components;
 import io.swagger.v3.oas.models.OpenAPI;
 import io.swagger.v3.oas.models.info.Info;
@@ -25,6 +24,15 @@ import com.mdtlabs.coreplatform.commonservice.AuthenticationFilter;
 import com.mdtlabs.coreplatform.commonservice.common.Constants;
 import com.mdtlabs.coreplatform.commonservice.common.util.StringUtil;
 
+/**
+ * <p>
+ * SecurityConfiguration class that configures security settings for an application, including
+ * authentication and authorization mechanisms, and creates a custom OpenAPI specification
+ * for a Cql service API with security schemes and requirements.
+ * </p>
+ *
+ * @author vishwa-i2it Created on 27 May 2024
+ */
 @Configuration
 @EnableWebSecurity
 public class SecurityConfiguration {
@@ -52,13 +60,24 @@ public class SecurityConfiguration {
         return source;
     }
 
-
     /**
-     * This method is used  to filter request.
+     * <p>
+     * This method is used to configure the security filter chain for HTTP requests, allowing certain methods
+     * and endpoints to be accessed without authentication while requiring authentication for all
+     * other requests.
+     * </p>
      *
-     * @param http - http request
-     * @return SecurityFilterChain - security filter chain
-     * @throws Exception - exception
+     * @param http                 {@link HttpSecurity} It is used to configure security settings for the application.
+     *                             It allows you to specify which requests should be authenticated,
+     *                             which authentication mechanisms to use, and how to handle exceptions
+     *                             related to authentication and authorization
+     * @param authenticationFilter {@link SecurityFilterChain} The authenticationFilter is a custom filter
+     *                             that handles authentication for incoming requests.
+     *                             It is added to the filter chain before the
+     *                             UsernamePasswordAuthenticationFilter, which is
+     *                             the default filter for handling basic authentication
+     * @return {@link SecurityFilterChain} A SecurityFilterChain object is being returned
+     * @throws Exception The exception in cors is thrown
      */
     @Bean
     public SecurityFilterChain filterChain(HttpSecurity http, AuthenticationFilter authenticationFilter
@@ -79,9 +98,12 @@ public class SecurityConfiguration {
     }
 
     /**
-     * This method is used to define custom definition for api Swagger.
+     * <p>
+     * This method is used to create a custom OpenAPI specification for a user service API with
+     * security schemes and requirements.
+     * </p>
      *
-     * @return OpenApi configuration
+     * @return {@link OpenAPI} A custom OpenAPI object is being returned
      */
     @Bean
     public OpenAPI customOpenAPI() {

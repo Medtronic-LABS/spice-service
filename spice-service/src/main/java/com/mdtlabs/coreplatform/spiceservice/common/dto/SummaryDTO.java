@@ -6,7 +6,7 @@ import lombok.Data;
 
 /**
  * <p>
- * This is a DTO class for IccmOtherDetails.
+ * This is a DTO class for Summary DTO.
  * </p>
  *
  * @author Nandhakumar karthikeyan Created on Feb 05, 2024.

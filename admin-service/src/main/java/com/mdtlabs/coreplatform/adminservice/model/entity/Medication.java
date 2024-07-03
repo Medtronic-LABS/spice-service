@@ -20,7 +20,6 @@ import com.mdtlabs.coreplatform.commonservice.common.model.entity.BaseEntity;
  * </p>
  *
  * @author Karthick M created on Jun 30, 2024
- *
  */
 @Data
 @Entity
@@ -31,37 +30,37 @@ public class Medication extends BaseEntity {
     private String name;
 
     @Column(name = FieldConstants.CLASSIFICATION_NAME)
-	private String classificationName;
+    private String classificationName;
 
-	@Column(name = FieldConstants.BRAND_NAME)
-	private String brandName;
+    @Column(name = FieldConstants.BRAND_NAME)
+    private String brandName;
 
-	@Column(name = FieldConstants.DOSAGE_FORM_NAME)
-	private String dosageFormName;
+    @Column(name = FieldConstants.DOSAGE_FORM_NAME)
+    private String dosageFormName;
 
-	@Column(name = FieldConstants.CLASSIFICATION_ID)
-	private Long classificationId;
+    @Column(name = FieldConstants.CLASSIFICATION_ID)
+    private Long classificationId;
 
-	@Column(name = FieldConstants.DOSAGE_FORM_ID)
-	private Long dosageFormId;
+    @Column(name = FieldConstants.DOSAGE_FORM_ID)
+    private Long dosageFormId;
 
-	@Column(name = FieldConstants.BRAND_ID)
-	private Long brandId;
+    @Column(name = FieldConstants.BRAND_ID)
+    private Long brandId;
 
     @Column(name = FieldConstants.COUNTRY_ID)
-	private Long countryId;
+    private Long countryId;
 
-	@Type(value = JsonBinaryType.class)
-	@Column(name = FieldConstants.CODES, columnDefinition = "jsonb")
-	private List<Medication.Code> codes;
+    @Type(value = JsonBinaryType.class)
+    @Column(name = FieldConstants.CODES, columnDefinition = "jsonb")
+    private List<Medication.Code> codes;
 
-	@Data
-	public static class Code implements Serializable {
+    @Data
+    public static class Code implements Serializable {
 
-		private String code;
+        private String code;
 
-		private String system;
+        private String system;
 
-		private String display;
-	}
+        private String display;
+    }
 }

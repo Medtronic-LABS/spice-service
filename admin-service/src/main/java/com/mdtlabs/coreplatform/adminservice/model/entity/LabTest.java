@@ -15,12 +15,11 @@ import lombok.Data;
  * </p>
  *
  * @author VigneshKumar created on Jun 30, 2022
- *
  */
 @Data
 @Entity
 @Table(name = TableConstants.TABLE_LAB_TEST)
-public class LabTest  extends TenantBaseEntity {
+public class LabTest extends TenantBaseEntity {
 
     @Column(name = FieldConstants.NAME)
     private String name;
@@ -39,5 +38,5 @@ public class LabTest  extends TenantBaseEntity {
 
     @Column(name = FieldConstants.COUNTRY_ID)
     private Long countryId;
-    
+
 }

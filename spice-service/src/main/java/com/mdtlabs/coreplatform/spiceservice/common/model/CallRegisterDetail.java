@@ -27,7 +27,7 @@ import com.mdtlabs.coreplatform.spiceservice.common.TableConstants;
 @Table(name = TableConstants.CALL_REGISTER_DETAIL)
 public class CallRegisterDetail extends BaseEntity {
 
-    @Column(name= FieldConstants.CALL_DATE)
+    @Column(name = FieldConstants.CALL_DATE)
     private Date callDate;
 
     @Column(name = FieldConstants.DURATION)
