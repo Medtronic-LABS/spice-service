@@ -45,6 +45,8 @@ public class MedicalReviewPregnancySummaryDetailsDTO {
     private Date dateOfReview;
 
     private List<PrescriptionDTO> prescriptions;
+
+    private Double height;
 }
 
 
