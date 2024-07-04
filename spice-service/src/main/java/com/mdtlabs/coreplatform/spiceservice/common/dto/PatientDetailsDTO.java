@@ -46,6 +46,8 @@ public class PatientDetailsDTO {
 
     private Long houseHoldNumber;
 
+    private Boolean isPregnant;
+
     private PregnancyDetailsDTO pregnancyDetails;
 
 }
