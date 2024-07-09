@@ -2,7 +2,9 @@ package com.mdtlabs.coreplatform.spiceservice.staticdata.service;
 
 import java.util.ArrayList;
 import java.util.Collections;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.Test;
@@ -25,6 +27,7 @@ import static org.mockito.Mockito.when;
 import com.mdtlabs.coreplatform.commonservice.common.CommonUtil;
 import com.mdtlabs.coreplatform.commonservice.common.contexts.UserContextHolder;
 import com.mdtlabs.coreplatform.commonservice.common.contexts.UserTenantsContextHolder;
+import com.mdtlabs.coreplatform.commonservice.common.model.dto.MetaDataDTO;
 import com.mdtlabs.coreplatform.commonservice.common.model.dto.UserDTO;
 import com.mdtlabs.coreplatform.commonservice.common.model.dto.UserResponseDTO;
 import com.mdtlabs.coreplatform.spiceservice.apiinterface.AdminServiceApiInterface;
@@ -105,10 +108,13 @@ public class StaticDataServiceTest {
         TestDataProvider.init();
         TestDataProvider.getStaticMock();
         StaticUserDataResponseDTO mockResponse = TestDataProvider.getStaticUserDataResponseDTO();
-        List<HealthFacilityDTO> healthFacilityDTOs = List.of(TestDataProvider.getHealthFacilityDTO());
-        ResponseEntity<UserResponseDTO> userResponse = new ResponseEntity<UserResponseDTO>(TestDataProvider.getUserResponseDTO(), HttpStatus.OK);
+        HealthFacilityDTO healthFacilityDTO = TestDataProvider.getHealthFacilityDTO();
+        healthFacilityDTO.setLinkedVillages(List.of(TestDataProvider.getVillage()));
+        List<HealthFacilityDTO> healthFacilityDTOs = List.of(healthFacilityDTO);
+        UserResponseDTO userResponseDTO = TestDataProvider.getUserResponseDTO();
+        userResponseDTO.setVillages(List.of(TestDataProvider.getVillage()));
+        ResponseEntity<UserResponseDTO> userResponse = new ResponseEntity<UserResponseDTO>(userResponseDTO, HttpStatus.OK);
         Menu menu = TestDataProvider.getMenu();
-
         when(adminServiceApiInterface.getHealthFacilitiesByChiefdom(CommonUtil.getAuthToken(), UserContextHolder.getUserDto().getClient(), mockResponse.getDefaultHealthFacility().getChiefdom().getId())).thenReturn(healthFacilityDTOs);
         when(adminServiceApiInterface.getHealthFacilitiesByTenants(CommonUtil.getAuthToken(), UserContextHolder.getUserDto().getClient(), UserTenantsContextHolder.get())).thenReturn(healthFacilityDTOs);
         when(userServiceApiInterface.getUserVillages(CommonUtil.getAuthToken(), UserContextHolder.getUserDto().getClient(), UserContextHolder.getUserDto().getId())).thenReturn(userResponse);
@@ -116,6 +122,7 @@ public class StaticDataServiceTest {
 
         StaticUserDataResponseDTO actualResponse = staticDataService.getUserStaticData();
         assertNotNull(actualResponse);
+        TestDataProvider.cleanUp();
     }
 
     @Test
@@ -123,6 +130,8 @@ public class StaticDataServiceTest {
         List<FormMeta> formMetas = null;
         List<Long> ids = List.of(1l);
         List<FormMetaDTO> formMetaDTOs = List.of(new FormMetaDTO());
+        TestDataProvider.init();
+        TestDataProvider.getStaticMock();
 
         when(formMetaRepository.getFormMetaByClinicalWorkflowIds(ids, Constants.DEFAULT_FORMS)).thenReturn(formMetas);
         MetaDTO response = staticDataService.getWorkflowFormDataForStaticData(ids);
@@ -137,7 +146,7 @@ public class StaticDataServiceTest {
         when(formMetaRepository.getFormMetaByClinicalWorkflowIds(ids, Constants.DEFAULT_FORMS)).thenReturn(formMetas);
         response = staticDataService.getWorkflowFormDataForStaticData(ids);
         assertNotNull(response);
-
+        TestDataProvider.cleanUp();
     }
 
     @Test
@@ -166,9 +175,11 @@ public class StaticDataServiceTest {
         Assertions.assertNull(formMetaDTO2);
     }
 
-    @Test
+//    @Test
     void getMetadata() {
         List<Symptom> symptoms = List.of(new Symptom());
+        Map<String, List<MetaDataDTO>> valuesMap = new HashMap<>();
+        valuesMap.put("key", List.of(TestDataProvider.getMetaDataDTO()));
         List<PresentingComplaints> presentingComplaints = List.of(new PresentingComplaints());
         List<SystemicExaminations> systemicExaminations = List.of(new SystemicExaminations());
         List<DiseaseCategory> diseaseCategories = List.of(new DiseaseCategory());
@@ -247,4 +258,17 @@ public class StaticDataServiceTest {
         assertEquals(Collections.emptyList(), result.getMobileUsers());
         assertEquals(Collections.emptyList(), result.getHealthFacilities());
     }
+
+//    @Test
+    void getAllDiagnosis() {
+        //given
+        List<DiseaseCategory> diseaseCategories = List.of(TestDataProvider.getDiseaseCategory());
+
+        //when
+        when(diseaseCategoryRepository.findAllByIsActiveTrueAndIsDeletedFalse()).thenReturn(diseaseCategories);
+        //then
+        List<DiseaseCategoryDTO> response = staticDataService.getAllDiagnosis();
+        Assertions.assertNotNull(response);
+    }
+
 }

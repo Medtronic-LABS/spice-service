@@ -1,5 +1,6 @@
 package com.mdtlabs.coreplatform.cqlservice.cql.controller;
 
+import java.util.List;
 import java.util.Map;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
@@ -8,16 +9,20 @@ import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.mockito.Mockito.doNothing;
 import static org.mockito.Mockito.when;
 
+import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
+import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.annotation.RequestBody;
 
 import com.mdtlabs.coreplatform.commonservice.common.Constants;
 import com.mdtlabs.coreplatform.cqlservice.constants.CqlConstants;
 import com.mdtlabs.coreplatform.cqlservice.cql.service.CqlService;
+import com.mdtlabs.coreplatform.cqlservice.model.dto.AncResultDTO;
 import com.mdtlabs.coreplatform.cqlservice.model.dto.CqlRequestDTO;
 import com.mdtlabs.coreplatform.cqlservice.util.TestConstants;
 import com.mdtlabs.coreplatform.cqlservice.util.TestDataProvider;
@@ -143,5 +148,18 @@ class CqlControllerTest {
                 cqlController.clearCqlAndTerminology();
         assertEquals(actual.getBody(), result);
         assertNotNull(actual.getBody());
+    }
+
+    @Test
+    void getAncResultByVillages() {
+        //given
+        CqlRequestDTO requestDTO = new CqlRequestDTO();
+
+        //when
+        when(cqlService.getAncResultByVillageIdsAndCreatedAtDate(requestDTO)).thenReturn(List.of(new AncResultDTO()));
+
+        //then
+        ResponseEntity<List<AncResultDTO>> response = cqlController.getAncResultByVillages(requestDTO);
+        Assertions.assertNotNull(response);
     }
 }

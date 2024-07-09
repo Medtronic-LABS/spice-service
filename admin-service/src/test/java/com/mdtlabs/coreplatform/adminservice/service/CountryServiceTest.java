@@ -18,6 +18,7 @@ import org.springframework.http.ResponseEntity;
 import com.mdtlabs.coreplatform.adminservice.apiinterface.UserServiceApiInterface;
 import com.mdtlabs.coreplatform.adminservice.repository.CountryRepository;
 import com.mdtlabs.coreplatform.adminservice.service.impl.CountryServiceImpl;
+import com.mdtlabs.coreplatform.adminservice.util.TestConstants;
 import com.mdtlabs.coreplatform.adminservice.util.TestDataProvider;
 import com.mdtlabs.coreplatform.commonservice.common.CommonUtil;
 import com.mdtlabs.coreplatform.commonservice.common.contexts.UserContextHolder;
@@ -113,6 +114,7 @@ public class CountryServiceTest {
 
         requestDTO.setId(null);
         assertThrows(BadRequestException.class, () -> countryService.getCountryDetails(requestDTO));
+        requestDTO.setId(TestConstants.ONE);
         requestDTO.setTenantId(null);
         assertThrows(BadRequestException.class, () -> countryService.getCountryDetails(requestDTO));
     }

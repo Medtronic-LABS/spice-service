@@ -10,6 +10,8 @@ public class TestConstants {
     public static final String LAB_TEST_NAME = "Lipids";
     public static final String SECOND_LAB_TEST_NAME = "HbA1c";
     public static final Long ONE = 1l;
+    public static final Long ZERO = 0l;
+    public static final String STRING_ONE = "1";
     public static final String MEDICATION_NAME = "Paracetamol";
     public static final int TEN = 10;
     public static final Long TWO = 2l;
@@ -39,5 +41,36 @@ public class TestConstants {
     public static final String COUNSELLED_ON = "counselled_on";
     public static final String EXAMINATION_UNDER_2M  = "examination_under_2M";
     public static final String EXAMINATION_UNDER_5Y = "examination_under_5Y";
-
+    public static final String CATEGORY = "category";
+    public static final String TYPE = "type";
+    public static final String REFERRED = "Referred";
+    public static final String MALARIA = "Malaria";
+    public static final String ON_TREATMENT = "OnTreatment";
+    public static final String ICCM = "ICCM";
+    public static final int INT_ONE = 1;
+    public static final double DOUBLE_ONE = 1d;
+    public static final int INT_ZERO = 0;
+    public static final String MEDICAL_REVIEW = "medicalReview";
+    public static final String RECOVERED = "Recovered";
+    public static final String MALARIA_CRITERIA = "malariaCriteria";
+    public static final String DIARRHEA__CRITERIA = "diarrheaCriteria";
+    public static final String PNEUMONIA_CRITERIA = "pneumoniaCriteria";
+    public static final String MUAC_CRITERIA = "muacCriteria";
+    public static final String ESCALATION_CRITERIA = "escalationCriteria";
+    public static final String REFERRAL_CRITERIA = "referralCriteria";
+    public static final String ANC_VISIT_CRITERIA = "ancVisitCriteria";
+    public static final String PNC_VISIT_CRITERIA = "pncVisitCriteria";
+    public static final String CHILD_VISIT_CRITERIA = "childVisitCriteria";
+    public static final String SUCCESSFUL_CALL_ATTEMPTS = "successfulCallAttempts";
+    public static final String UNSUCCESSFUL_CALL_ATTEMPTS = "unsuccessfulCallAttempts";
+    public static final String NAME = "Name";
+    public static final String GENDER = "male";
+    public static final String HOUSEHOLD_ID = "121";
+    public static final String MEMBER_ID = "122";
+    public static final String PATIENT_ID = "123";
+    public static final String ROLE_PROVIDER = "PROVIDER";
+    public static final String TEST = "test";
+    public static final String NOTES = "notes";
+    public static final String READ_TIME_OUT =  "readTimeOut";
+    public static final String CONNECTION_TIME_OUT =  "connectionTimeOut";
 }

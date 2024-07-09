@@ -100,7 +100,8 @@ public class MedicationServiceImpl implements MedicationService {
             throw new DataNotAcceptableException(12010);
         }
         mapper.getConfiguration().setPropertyCondition(Conditions.isNotNull());
-        return medicationRepository.save(convertMedication(medication));
+        Medication s = medicationRepository.save(convertMedication(medication));
+        return s;
     }
 
     /**

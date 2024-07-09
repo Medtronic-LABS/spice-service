@@ -2,6 +2,7 @@ package com.mdtlabs.coreplatform.cqlservice.cql.service;
 
 import java.util.ArrayList;
 import java.util.HashMap;
+import java.util.List;
 import java.util.Map;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
@@ -23,6 +24,7 @@ import ca.uhn.fhir.rest.gclient.IQuery;
 import ca.uhn.fhir.rest.gclient.IUntypedQuery;
 import org.cqframework.cql.elm.execution.VersionedIdentifier;
 import org.hl7.fhir.r4.model.Bundle;
+import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.InjectMocks;
@@ -46,6 +48,7 @@ import com.mdtlabs.coreplatform.commonservice.common.util.StringUtil;
 import com.mdtlabs.coreplatform.cqlservice.constants.CqlConstants;
 import com.mdtlabs.coreplatform.cqlservice.cql.repository.CqlResultRepository;
 import com.mdtlabs.coreplatform.cqlservice.cql.service.impl.CqlServiceImpl;
+import com.mdtlabs.coreplatform.cqlservice.model.dto.AncResultDTO;
 import com.mdtlabs.coreplatform.cqlservice.model.dto.CqlRequestDTO;
 import com.mdtlabs.coreplatform.cqlservice.model.entity.CqlResult;
 import com.mdtlabs.coreplatform.cqlservice.util.CqlUtils;
@@ -223,5 +226,23 @@ class CqlServiceTest {
         assertEquals(expectedResponse, actualResponse);
         TestDataProvider.cleanUp();
         cqlUtilsMockedStatic.close();
+    }
+
+    @Test
+    void getAncResultByVillageIdsAndCreatedAtDate() {
+        CqlRequestDTO cqlRequestDTO = TestDataProvider.getCqlRequestDTO();
+        cqlRequestDTO.setVillageIds(List.of(TestConstants.ONE));
+        cqlRequestDTO.setLastSyncedTime(TestDataProvider.getDate());
+
+        //when
+        when(cqlResultRepository.findByVillageIdInAndIsLatestTrue(cqlRequestDTO.getVillageIds())).thenReturn(List.of(TestDataProvider.getCqlResult()));
+        when(cqlResultRepository.findByVillageIdInAndCreatedAtGreaterThanAndIsLatestTrue(cqlRequestDTO.getVillageIds(), cqlRequestDTO.getLastSyncedTime())).thenReturn(List.of(TestDataProvider.getCqlResult()));
+
+        //then
+        List<AncResultDTO> response = cqlService.getAncResultByVillageIdsAndCreatedAtDate(cqlRequestDTO);
+        Assertions.assertNotNull(response);
+        cqlRequestDTO.setLastSyncedTime(null);
+        response = cqlService.getAncResultByVillageIdsAndCreatedAtDate(cqlRequestDTO);
+        Assertions.assertNotNull(response);
     }
 }

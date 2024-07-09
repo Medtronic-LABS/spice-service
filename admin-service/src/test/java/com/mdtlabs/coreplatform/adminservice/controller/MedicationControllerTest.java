@@ -7,6 +7,7 @@ import static org.mockito.Mockito.when;
 import java.util.ArrayList;
 import java.util.List;
 
+import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.InjectMocks;
@@ -15,14 +16,20 @@ import org.mockito.junit.jupiter.MockitoExtension;
 import org.modelmapper.ModelMapper;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.annotation.RequestBody;
 
+import com.mdtlabs.coreplatform.adminservice.message.SuccessCode;
 import com.mdtlabs.coreplatform.adminservice.message.SuccessResponse;
 import com.mdtlabs.coreplatform.adminservice.model.dto.MedicationDTO;
+import com.mdtlabs.coreplatform.adminservice.model.entity.Classification;
+import com.mdtlabs.coreplatform.adminservice.model.entity.DosageForm;
 import com.mdtlabs.coreplatform.adminservice.model.entity.Medication;
 import com.mdtlabs.coreplatform.adminservice.service.impl.MedicationServiceImpl;
+import com.mdtlabs.coreplatform.adminservice.util.TestConstants;
 import com.mdtlabs.coreplatform.adminservice.util.TestDataProvider;
 import com.mdtlabs.coreplatform.commonservice.common.model.dto.ResponseListDTO;
 import com.mdtlabs.coreplatform.commonservice.common.model.dto.SearchRequestDTO;
+import com.mdtlabs.coreplatform.commonservice.common.model.entity.ClinicalWorkflow;
 
 @ExtendWith(MockitoExtension.class)
 public class MedicationControllerTest {
@@ -123,5 +130,55 @@ public class MedicationControllerTest {
         assertNotNull(validatedMedication);
         assertEquals(HttpStatus.OK, validatedMedication.getStatusCode());
     }
-    
+
+    @Test
+    void getMedicationByName() {
+        //given
+        SearchRequestDTO requestDTO = new SearchRequestDTO();
+
+        //when
+        when(medicationService.getMedicationByName(requestDTO)).thenReturn(new Medication());
+
+        //then
+        ResponseEntity<Medication> response = medicationController.getMedicationByName(requestDTO);
+        Assertions.assertNotNull(response);
+    }
+
+    @Test
+    void getClassifications() {
+        //given
+        SearchRequestDTO requestDTO = new SearchRequestDTO();
+        requestDTO.setCountryId(TestConstants.ONE);
+
+        //when
+        when(medicationService.getClassifications(requestDTO.getCountryId())).thenReturn(List.of(new Classification()));;
+
+        //then
+        SuccessResponse<Classification> response = medicationController.getClassifications(requestDTO);
+        Assertions.assertNotNull(response);
+    }
+
+    @Test
+    void getDosageForms() {
+        //when
+        when(medicationService.getDosageForms()).thenReturn(List.of(new DosageForm()));;
+
+        //then
+        SuccessResponse<DosageForm> response = medicationController.getDosageForms();
+        Assertions.assertNotNull(response);
+    }
+
+    @Test
+    void searchMedicationByName() {
+        //given
+        SearchRequestDTO requestDTO = new SearchRequestDTO();
+        requestDTO.setCountryId(TestConstants.ONE);
+
+        //when
+        when(medicationService.searchMedicationByName(requestDTO)).thenReturn(new ResponseListDTO<MedicationDTO>());;
+
+        //then
+        SuccessResponse<MedicationDTO> response = medicationController.searchMedicationByName(requestDTO);
+        Assertions.assertNotNull(response);
+    }
 }

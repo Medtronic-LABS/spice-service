@@ -3,6 +3,8 @@ package com.mdtlabs.coreplatform.spiceservice.common;
 import static org.mockito.Mockito.mockStatic;
 
 import java.text.MessageFormat;
+import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.Date;
 import java.util.HashSet;
 import java.util.List;
@@ -13,10 +15,10 @@ import org.mockito.MockedStatic;
 import org.modelmapper.ModelMapper;
 
 import com.mdtlabs.coreplatform.commonservice.common.CommonUtil;
-import com.mdtlabs.coreplatform.commonservice.common.Constants;
 import com.mdtlabs.coreplatform.commonservice.common.contexts.UserContextHolder;
 import com.mdtlabs.coreplatform.commonservice.common.contexts.UserSelectedTenantContextHolder;
 import com.mdtlabs.coreplatform.commonservice.common.contexts.UserTenantsContextHolder;
+import com.mdtlabs.coreplatform.commonservice.common.model.dto.MetaDataDTO;
 import com.mdtlabs.coreplatform.commonservice.common.model.dto.UserDTO;
 import com.mdtlabs.coreplatform.commonservice.common.model.dto.UserResponseDTO;
 import com.mdtlabs.coreplatform.commonservice.common.model.dto.VillageDTO;
@@ -26,10 +28,65 @@ import com.mdtlabs.coreplatform.commonservice.common.model.entity.Organization;
 import com.mdtlabs.coreplatform.commonservice.common.model.entity.Role;
 import com.mdtlabs.coreplatform.commonservice.common.model.entity.Timezone;
 import com.mdtlabs.coreplatform.commonservice.common.model.entity.User;
+import com.mdtlabs.coreplatform.spiceservice.common.dto.AncDTO;
+import com.mdtlabs.coreplatform.spiceservice.common.dto.AssessmentDTO;
+import com.mdtlabs.coreplatform.spiceservice.common.dto.AssessmentDetailsDTO;
+import com.mdtlabs.coreplatform.spiceservice.common.dto.ClinicalSummaryAndSignsDTO;
+import com.mdtlabs.coreplatform.spiceservice.common.dto.CoughDTO;
+import com.mdtlabs.coreplatform.spiceservice.common.dto.DiarrhoeaDTO;
+import com.mdtlabs.coreplatform.spiceservice.common.dto.DiseaseCategoryDTO;
+import com.mdtlabs.coreplatform.spiceservice.common.dto.EncounterDetailsDTO;
+import com.mdtlabs.coreplatform.spiceservice.common.dto.FeverDTO;
+import com.mdtlabs.coreplatform.spiceservice.common.dto.FollowUpDTO;
+import com.mdtlabs.coreplatform.spiceservice.common.dto.FollowUpCriteria;
+import com.mdtlabs.coreplatform.spiceservice.common.dto.FollowUpDetailDTO;
+import com.mdtlabs.coreplatform.spiceservice.common.dto.FormMetaDTO;
+import com.mdtlabs.coreplatform.spiceservice.common.dto.GeneralDangerSignsDTO;
+import com.mdtlabs.coreplatform.spiceservice.common.dto.GeneralMedicalReviewDTO;
+import com.mdtlabs.coreplatform.spiceservice.common.dto.GeneralMedicalReviewSummaryDTO;
+import com.mdtlabs.coreplatform.spiceservice.common.dto.GeneralMedicalReviewSummaryDetailsDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.HealthFacilityDTO;
+import com.mdtlabs.coreplatform.spiceservice.common.dto.HouseholdDTO;
+import com.mdtlabs.coreplatform.spiceservice.common.dto.HouseholdMemberDTO;
+import com.mdtlabs.coreplatform.spiceservice.common.dto.HouseholdMemberSequenceDTO;
+import com.mdtlabs.coreplatform.spiceservice.common.dto.HouseholdSequenceDTO;
+import com.mdtlabs.coreplatform.spiceservice.common.dto.ICCMDTO;
+import com.mdtlabs.coreplatform.spiceservice.common.dto.MedicalReviewHistoryDTO;
+import com.mdtlabs.coreplatform.spiceservice.common.dto.MedicalReviewPregnancyDTO;
+import com.mdtlabs.coreplatform.spiceservice.common.dto.MedicalReviewRequestDTO;
+import com.mdtlabs.coreplatform.spiceservice.common.dto.MetaDTO;
+import com.mdtlabs.coreplatform.spiceservice.common.dto.MotherDTO;
+import com.mdtlabs.coreplatform.spiceservice.common.dto.MotherNeonateDTO;
+import com.mdtlabs.coreplatform.spiceservice.common.dto.NeonateDTO;
+import com.mdtlabs.coreplatform.spiceservice.common.dto.NutritionalStatusDTO;
+import com.mdtlabs.coreplatform.spiceservice.common.dto.ObservationDTO;
+import com.mdtlabs.coreplatform.spiceservice.common.dto.OtherSymptomsDTO;
+import com.mdtlabs.coreplatform.spiceservice.common.dto.PncChildDTO;
+import com.mdtlabs.coreplatform.spiceservice.common.dto.PncChildMedicalReviewDTO;
+import com.mdtlabs.coreplatform.spiceservice.common.dto.PncMedicalReviewDTO;
+import com.mdtlabs.coreplatform.spiceservice.common.dto.PncMotherDTO;
+import com.mdtlabs.coreplatform.spiceservice.common.dto.PncMotherMedicalReviewDTO;
+import com.mdtlabs.coreplatform.spiceservice.common.dto.PncNeonatalDTO;
+import com.mdtlabs.coreplatform.spiceservice.common.dto.PrescriptionDTO;
+import com.mdtlabs.coreplatform.spiceservice.common.dto.PrescriptionRequestDTO;
+import com.mdtlabs.coreplatform.spiceservice.common.dto.ProvenanceDTO;
+import com.mdtlabs.coreplatform.spiceservice.common.dto.ReferralDetailsDTO;
+import com.mdtlabs.coreplatform.spiceservice.common.dto.RequestDTO;
+import com.mdtlabs.coreplatform.spiceservice.common.dto.SignsAndSymptomsDTO;
+import com.mdtlabs.coreplatform.spiceservice.common.dto.StaticMetaDataResponseDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.StaticUserDataResponseDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.HealthFacilityDTO.ChiefdomDTO;
+import com.mdtlabs.coreplatform.spiceservice.common.dto.SummaryDTO;
+import com.mdtlabs.coreplatform.spiceservice.common.dto.UnderFiveIccmDTO;
+import com.mdtlabs.coreplatform.spiceservice.common.enumeration.AppointmentType;
+import com.mdtlabs.coreplatform.spiceservice.common.enumeration.CallStatus;
+import com.mdtlabs.coreplatform.spiceservice.common.enumeration.UnsuccessfulCallReason;
+import com.mdtlabs.coreplatform.spiceservice.common.model.CallRegister;
+import com.mdtlabs.coreplatform.spiceservice.common.model.CallRegisterDetail;
+import com.mdtlabs.coreplatform.spiceservice.common.model.DiseaseCategory;
+import com.mdtlabs.coreplatform.spiceservice.common.model.DiseaseCondition;
 import com.mdtlabs.coreplatform.spiceservice.common.model.Menu;
+import com.mdtlabs.coreplatform.spiceservice.common.model.Symptom;
 
 public class TestDataProvider {
     public static ModelMapper modelMapper = new ModelMapper();
@@ -38,10 +95,11 @@ public class TestDataProvider {
     private static MockedStatic<UserTenantsContextHolder> userTenantsContextHolder;
     private static MockedStatic<UserContextHolder> userContextHolder;
     private static MockedStatic<MessageFormat> messageFormat;
+    private static final Date date = new Date();
 
     public static void init() {
-        commonUtil = mockStatic(CommonUtil.class);
         userSelectedTenantContextHolder = mockStatic(UserSelectedTenantContextHolder.class);
+        commonUtil = mockStatic(CommonUtil.class);
         userTenantsContextHolder = mockStatic(UserTenantsContextHolder.class);
         userContextHolder = mockStatic(UserContextHolder.class);
         messageFormat = mockStatic(MessageFormat.class);
@@ -98,7 +156,7 @@ public class TestDataProvider {
         user.setLastName(TestConstants.LAST_NAME);
         user.setPhoneNumber(TestConstants.PHONE_NUMBER);
         user.setUsername(TestConstants.USER_NAME);
-        user.setForgetPasswordTime(new Date());
+        user.setForgetPasswordTime(date);
         user.setTenantId(TestConstants.ONE);
         user.setCountryCode(TestConstants.COUNTRY_CODE);
         user.getRoles().add(getRole());
@@ -111,7 +169,7 @@ public class TestDataProvider {
     public static Role getRole() {
         Role role = new Role();
         role.setId(TestConstants.ONE);
-        role.setName(Constants.ROLE_PROVIDER);
+        role.setName(TestConstants.ROLE_PROVIDER);
         role.setLevel(1000l);
         role.setSuiteAccessName("mobile");
         return role;
@@ -197,4 +255,685 @@ public class TestDataProvider {
         return menu;
     }
 
+    public static MetaDataDTO getMetaDataDTO() {
+        MetaDataDTO metaDataDTO = new MetaDataDTO();
+        metaDataDTO.setId(TestConstants.ONE);
+        metaDataDTO.setCategory(TestConstants.CATEGORY);
+        metaDataDTO.setType(TestConstants.TYPE);
+        metaDataDTO.setName(TestConstants.TYPE);
+        metaDataDTO.setDisplayOrder(TestConstants.TEN);
+        metaDataDTO.setDiseaseCondition(List.of(getDiseaseConditionDTO()));
+        return metaDataDTO;
+    }
+
+    /**
+     * Used to get DiseaseConditionDTO
+     * @return DiseaseConditionDTO data
+     */
+    public static com.mdtlabs.coreplatform.commonservice.common.model.dto.DiseaseConditionDTO getDiseaseConditionDTO() {
+        com.mdtlabs.coreplatform.commonservice.common.model.dto.DiseaseConditionDTO diseaseConditionDTO = new com.mdtlabs.coreplatform.commonservice.common.model.dto.DiseaseConditionDTO();
+        diseaseConditionDTO.setId(TestConstants.ONE);
+        diseaseConditionDTO.setName(TestConstants.TYPE);
+        diseaseConditionDTO.setValue(TestConstants.TYPE);
+        diseaseConditionDTO.setDiseaseId(TestConstants.ONE);
+        diseaseConditionDTO.setDisplayOrder(TestConstants.TEN);
+        return diseaseConditionDTO;
+    }
+
+    /**
+     * Get FollowUpDTO for TestData
+     *
+     * @return FollowUpDTO data
+     */
+    public static FollowUpDTO getFollowUp() {
+        FollowUpDTO followUpDTO = new FollowUpDTO();
+        followUpDTO.setAttempts(TestConstants.INT_ZERO);
+        followUpDTO.setCurrentPatientStatus(TestConstants.REFERRED);
+        followUpDTO.setFollowUpDetails(getFollowUpDetailDTO());
+        followUpDTO.setEncounterDate(date);
+        followUpDTO.setEncounterId(TestConstants.STRING_ONE);
+        followUpDTO.setEncounterType(TestConstants.ICCM);
+        followUpDTO.setHouseholdId(TestConstants.STRING_ONE);
+        followUpDTO.setId(TestConstants.ONE);
+        followUpDTO.setIsCompleted(Boolean.FALSE);
+        followUpDTO.setMemberId(TestConstants.STRING_ONE);
+        followUpDTO.setNextVisitDate(date);
+        followUpDTO.setPatientId(TestConstants.STRING_ONE);
+        followUpDTO.setProvenance(getProvenance());
+        followUpDTO.setPatientStatus(TestConstants.ON_TREATMENT);
+        followUpDTO.setReason(TestConstants.MALARIA);
+        followUpDTO.setReferredSiteId(TestConstants.STRING_ONE);
+        followUpDTO.setSuccessfulAttempts(TestConstants.TEN);
+        followUpDTO.setType(AppointmentType.HH_VISIT);
+        followUpDTO.setVillageId(TestConstants.STRING_ONE);
+        return followUpDTO;
+    }
+
+    /**
+     * Get FollowUpDetailDTO List  for TestData
+     *
+     * @return FollowUpDetailDTO list data
+     */
+    public static List<FollowUpDetailDTO> getFollowUpDetailDTO() {
+        List<FollowUpDetailDTO> followUpDetailDTOS = new ArrayList<>();
+        FollowUpDetailDTO followUpDetailDTO = new FollowUpDetailDTO();
+        followUpDetailDTO.setAttempts(TestConstants.ONE);
+        followUpDetailDTO.setCallDate(date);
+        followUpDetailDTO.setPatientStatus(TestConstants.REFERRED);
+        followUpDetailDTO.setStatus(CallStatus.SUCCESSFUL);
+        followUpDetailDTOS.add(followUpDetailDTO);
+        return followUpDetailDTOS;
+    }
+
+    /**
+     * Get ProvenanceDTO for TestData
+     *
+     * @return ProvenanceDTO data
+     */
+    public static ProvenanceDTO getProvenance() {
+        ProvenanceDTO provenanceDTO = new ProvenanceDTO();
+        provenanceDTO.setCreatedAt(date);
+        provenanceDTO.setUserId(TestConstants.STRING_ONE);
+        provenanceDTO.setOrganizationId(TestConstants.STRING_ONE);
+        return provenanceDTO;
+    }
+
+    /**
+     * Used to get RequestDO
+     * @return RequestDTO Data
+     */
+    public static RequestDTO getRequestDTO() {
+        RequestDTO requestDTO = new RequestDTO();
+        requestDTO.setVillageIds(List.of(TestConstants.STRING_ONE));
+        requestDTO.setPatientStatus(TestConstants.REFERRED);
+        requestDTO.setTicketType(TestConstants.MEDICAL_REVIEW);
+        requestDTO.setCategory(TestConstants.CATEGORY);
+        requestDTO.setReason(TestConstants.MALARIA);
+        requestDTO.setMemberId(TestConstants.STRING_ONE);
+        requestDTO.setCloseReferralTicket(Boolean.TRUE);
+        requestDTO.setProvenance(getProvenance());
+        return requestDTO;
+    }
+
+    /**
+     * Get FollowUpCriteria for TestData
+     *
+     * @return FollowUpCriteria data
+     */
+    public static FollowUpCriteria getFollowUpCriteria() {
+        FollowUpCriteria followUpCriteria = new FollowUpCriteria();
+        followUpCriteria.setMalaria(TestConstants.INT_ONE);
+        followUpCriteria.setPneumonia(TestConstants.INT_ONE);
+        followUpCriteria.setDiarrhea(TestConstants.INT_ONE);
+        followUpCriteria.setMuac(TestConstants.INT_ONE);
+        followUpCriteria.setEscalation(TestConstants.INT_ONE);
+        followUpCriteria.setAncVisit(TestConstants.INT_ONE);
+        followUpCriteria.setReferral(TestConstants.INT_ONE);
+        followUpCriteria.setPncVisit(TestConstants.INT_ONE);
+        followUpCriteria.setChildVisit(TestConstants.INT_ONE);
+        followUpCriteria.setSuccessfulAttempts(TestConstants.INT_ONE);
+        followUpCriteria.setUnsuccessfulAttempts(TestConstants.INT_ZERO);
+        return followUpCriteria;
+    }
+
+    /**
+     * Used to get CallRegister
+     * @return CallRegister data
+     */
+    public static CallRegister getCallRegister() {
+        CallRegister callRegister = new CallRegister();
+        callRegister.setAttempts(TestConstants.INT_ZERO);
+        callRegister.setEncounterDate(date);
+        callRegister.setEncounterId(TestConstants.STRING_ONE);
+        callRegister.setEncounterType(TestConstants.ICCM);
+        callRegister.setHouseholdId(TestConstants.STRING_ONE);
+        callRegister.setId(TestConstants.ONE);
+        callRegister.setIsCompleted(Boolean.FALSE);
+        callRegister.setMemberId(TestConstants.STRING_ONE);
+        callRegister.setNextVisitDate(date);
+        callRegister.setPatientId(TestConstants.STRING_ONE);
+        callRegister.setPatientStatus(TestConstants.ON_TREATMENT);
+        callRegister.setReason(TestConstants.MALARIA);
+        callRegister.setReferredSiteId(TestConstants.STRING_ONE);
+        callRegister.setType(AppointmentType.HH_VISIT);
+        callRegister.setVillageId(TestConstants.STRING_ONE);
+        callRegister.setCallRegisterDetail(List.of(getCallRegisterDetail()));
+        return callRegister;
+    }
+
+    /**
+     * Used to get CallRegisterDetail
+     * @return CallRegisterDetail data
+     */
+    public static CallRegisterDetail getCallRegisterDetail() {
+        CallRegisterDetail callRegisterDetail = new CallRegisterDetail();
+        callRegisterDetail.setId(TestConstants.ONE);
+        callRegisterDetail.setCallRegisterId(TestConstants.ONE);
+        callRegisterDetail.setStatus(CallStatus.SUCCESSFUL);
+        callRegisterDetail.setCallDate(date);
+        callRegisterDetail.setDuration(TestConstants.INT_ONE);
+        callRegisterDetail.setAttempts(TestConstants.ZERO);
+        callRegisterDetail.setReason(UnsuccessfulCallReason.WRONG_NUMBER);
+        return callRegisterDetail;
+    }
+
+    /**
+     * Used to get ReferralDetailsDTO
+     * @return ReferralDetailsDTO data
+     */
+    public static ReferralDetailsDTO getReferralDetailsDTO() {
+        ReferralDetailsDTO referralDetailsDTO = new ReferralDetailsDTO();
+        referralDetailsDTO.setPatientStatus(TestConstants.REFERRED);
+        referralDetailsDTO.setReferredReason(TestConstants.MALARIA);
+        referralDetailsDTO.setMemberId(TestConstants.STRING_ONE);
+        referralDetailsDTO.setEncounterId(TestConstants.STRING_ONE);
+        referralDetailsDTO.setCurrentPatientStatus(TestConstants.REFERRED);
+        referralDetailsDTO.setProvenance(getProvenance());
+        referralDetailsDTO.setCategory(TestConstants.TYPE);
+        referralDetailsDTO.setNextVisitDate(date);
+        referralDetailsDTO.setPatientId(TestConstants.STRING_ONE);
+        referralDetailsDTO.setReferred(Boolean.TRUE);
+        referralDetailsDTO.setReferredSiteId(TestConstants.STRING_ONE);
+        referralDetailsDTO.setType(TestConstants.MEDICAL_REVIEW);
+        return referralDetailsDTO;
+    }
+
+    /**
+     * Get Household Object For Test Data
+     *
+     * @return HouseholdDTO Object
+     */
+    public static HouseholdDTO getHouseholdData() {
+        HouseholdDTO householdDTO = new HouseholdDTO();
+        householdDTO.setHouseholdNo(TestConstants.ONE);
+        householdDTO.setName(TestConstants.NAME);
+        householdDTO.setReferenceId(TestConstants.ONE.toString());
+        householdDTO.setHeadPhoneNumber(TestConstants.PHONE_NUMBER);
+        householdDTO.setHouseholdMembers(List.of(getHouseHoldMember()));
+        return householdDTO;
+    }
+
+    /**
+     * Get Household Member for TestData
+     *
+     * @return HouseholdMember data
+     */
+    public static HouseholdMemberDTO getHouseHoldMember() {
+        HouseholdMemberDTO householdMemberDTO = new HouseholdMemberDTO();
+        householdMemberDTO.setGender(TestConstants.GENDER);
+        householdMemberDTO.setName(TestConstants.NAME);
+        householdMemberDTO.setReferenceId(TestConstants.ONE.toString());
+        householdMemberDTO.setHouseholdHeadRelationship(TestConstants.NAME);
+        householdMemberDTO.setPhoneNumber(TestConstants.PHONE_NUMBER);
+        return householdMemberDTO;
+    }
+
+    /**
+     * Used to get HouseholdSequenceDTO
+     * @return HouseholdSequenceDTO data
+     */
+    public static HouseholdSequenceDTO getHouseholdSequenceDTO() {
+        HouseholdSequenceDTO householdSequenceDTO = new HouseholdSequenceDTO();
+        householdSequenceDTO.setSequence(TestConstants.ONE);
+        householdSequenceDTO.setVillageId(TestConstants.STRING_ONE);
+        return householdSequenceDTO;
+    }
+
+    /**
+     * Used to get HouseholdMemberSequenceDTO
+     * @return HouseholdMemberSequenceDTO data
+     */
+    public static HouseholdMemberSequenceDTO getHouseholdMemberSequenceDTO() {
+        HouseholdMemberSequenceDTO householdMemberSequenceDTO = new HouseholdMemberSequenceDTO();
+        householdMemberSequenceDTO.setSequence(TestConstants.ONE);
+        householdMemberSequenceDTO.setUserId(TestConstants.STRING_ONE);
+        householdMemberSequenceDTO.setChiefdomCode(TestConstants.STRING_ONE);
+        householdMemberSequenceDTO.setVillageCode(TestConstants.STRING_ONE);
+        return householdMemberSequenceDTO;
+    }
+
+    /**
+     * Used to get FormMetaDTO
+     * @return FormMetaDTO data
+     */
+    public static FormMetaDTO getFormMetaDTO() {
+        FormMetaDTO formMetaDTO = new FormMetaDTO();
+        formMetaDTO.setFormType(TestConstants.TYPE);
+        formMetaDTO.setFormInput(TestConstants.TYPE);
+        formMetaDTO.setWorkflowName(TestConstants.NAME);
+        formMetaDTO.setClinicalWorkflowId(TestConstants.ONE);
+        return formMetaDTO;
+    }
+
+    /**
+     * Used to get MetaDTO
+     * @return MetaDTO data
+     */
+    public static MetaDTO getMetaDTO() {
+        MetaDTO metaDTO = new MetaDTO();
+        metaDTO.setSymptoms(List.of(getSymptom()));
+        metaDTO.setClinicalTools(List.of(getClinicalWorkflow()));
+        metaDTO.setFormData(List.of(getFormMetaDTO()));
+        return metaDTO;
+    }
+
+    /**
+     * Used to get Symptom
+     * @return Symptom data
+     */
+    public static Symptom getSymptom() {
+        Symptom symptom = new Symptom();
+        symptom.setId(TestConstants.ONE);
+        symptom.setName(TestConstants.NAME);
+        symptom.setValue(TestConstants.NAME);
+        symptom.setCategory(TestConstants.CATEGORY);
+        symptom.setDisplayOrder(TestConstants.ONE);
+        return symptom;
+    }
+
+    /**
+     * Used to get ClinicalWorkflow
+     * @return ClinicalWorkflow data
+     */
+    public static ClinicalWorkflow getClinicalWorkflow() {
+        ClinicalWorkflow clinicalWorkflow = new ClinicalWorkflow();
+        clinicalWorkflow.setName(TestConstants.NAME);
+        clinicalWorkflow.setModuleType(TestConstants.TYPE);
+        clinicalWorkflow.setWorkflowName(TestConstants.NAME);
+        clinicalWorkflow.setCountryId(TestConstants.ONE);
+        clinicalWorkflow.setDisplayOrder(TestConstants.ONE);
+        return clinicalWorkflow;
+    }
+
+    /**
+     * Used to get StaticMetaDataResponseDTO
+     * @return StaticMetaDataResponseDTO data
+     */
+    public static StaticMetaDataResponseDTO getStaticMetaDataResponseDTO() {
+        StaticMetaDataResponseDTO staticMetaDataResponseDTO = new StaticMetaDataResponseDTO();
+        staticMetaDataResponseDTO.setSymptoms(List.of(getSymptom()));
+        staticMetaDataResponseDTO.setCost(List.of(getMetaDataDTO()));
+        staticMetaDataResponseDTO.setMedicalSupplies(List.of(getMetaDataDTO()));
+        staticMetaDataResponseDTO.setPatientStatus(List.of(getMetaDataDTO()));
+        staticMetaDataResponseDTO.setCounselledOn(List.of(getMetaDataDTO()));
+        staticMetaDataResponseDTO.setBloodGroup(List.of(getMetaDataDTO()));
+        staticMetaDataResponseDTO.setDeliveryAt(List.of(getMetaDataDTO()));
+        return staticMetaDataResponseDTO;
+    }
+
+    /**
+     * Used to get DiseaseConditionDTO
+     * @return DiseaseConditionDTO data
+     */
+    public static com.mdtlabs.coreplatform.spiceservice.common.dto.DiseaseConditionDTO getSpiceDiseaseCondition() {
+        com.mdtlabs.coreplatform.spiceservice.common.dto.DiseaseConditionDTO diseaseConditionDTO = new com.mdtlabs.coreplatform.spiceservice.common.dto.DiseaseConditionDTO();
+        diseaseConditionDTO.setId(TestConstants.ONE);
+        diseaseConditionDTO.setName(TestConstants.TYPE);
+        diseaseConditionDTO.setValue(TestConstants.TYPE);
+        diseaseConditionDTO.setDiseaseId(TestConstants.ONE);
+        diseaseConditionDTO.setDisplayOrder(TestConstants.TEN);
+        return diseaseConditionDTO;
+    }
+
+    /**
+     * Get EncounterDetailsDTO for TestData
+     *
+     * @return EncounterDetailsDTO data
+     */
+    public static EncounterDetailsDTO getEncounterDetailsDTO() {
+        EncounterDetailsDTO encounterDetailsDTO = new EncounterDetailsDTO();
+        encounterDetailsDTO.setHouseholdId(TestConstants.HOUSEHOLD_ID);
+        encounterDetailsDTO.setMemberId(TestConstants.MEMBER_ID);
+        encounterDetailsDTO.setPatientId(TestConstants.PATIENT_ID);
+        encounterDetailsDTO.setProvenance(getProvenance());
+        encounterDetailsDTO.setReferred(Boolean.TRUE);
+        return encounterDetailsDTO;
+    }
+
+    /**
+     * Get Assessment Object For Test Data
+     *
+     * @return AssessmentDTO Object
+     */
+    public static AssessmentDTO getAssessmentData() {
+        AssessmentDTO assessmentDTO = new AssessmentDTO();
+        assessmentDTO.setEncounter(getEncounterDetailsDTO());
+        assessmentDTO.getEncounter().setHouseholdId(TestConstants.HOUSEHOLD_ID);
+        assessmentDTO.getEncounter().setMemberId(TestConstants.MEMBER_ID);
+        assessmentDTO.getEncounter().setPatientId(TestConstants.PATIENT_ID);
+        assessmentDTO.setAssessmentType(TestConstants.ICCM);
+        assessmentDTO.setAssessmentDetails(getAssessmentDetailsDTO(TestConstants.ICCM));
+        assessmentDTO.setSummary(getSummary());
+        assessmentDTO.setReferredReasons(TestConstants.MALARIA);
+        return assessmentDTO;
+    }
+
+    public static SummaryDTO getSummary() {
+        SummaryDTO summaryDTO = new SummaryDTO();
+        summaryDTO.setReferredSiteId(TestConstants.STRING_ONE);
+        summaryDTO.setReferredSite(TestConstants.NAME);
+        summaryDTO.setNextVisitDate(date);
+        return summaryDTO;
+    }
+
+    public static AssessmentDetailsDTO getAssessmentDetailsDTO(String type){
+        AssessmentDetailsDTO assessmentDetailsDTO = new AssessmentDetailsDTO();
+        switch (type) {
+            case TestConstants.ICCM:
+                assessmentDetailsDTO.setIccm(getICCMDTODetails());
+            case Constants.ANC:
+                assessmentDetailsDTO.setAnc(getAncDTODetails());
+            case Constants.PNC_MOTHER:
+                assessmentDetailsDTO.setPncMother(getPncMotherDTODetails());
+            case Constants.CHILDHOOD_VISIT:
+                assessmentDetailsDTO.setPncChild(getPncChildDTODetails());
+            case Constants.PNC_BABY:
+                assessmentDetailsDTO.setPncNeonatal(getPncNeonatalDTODetails());
+        }
+        return assessmentDetailsDTO;
+    }
+
+    public static DiseaseCategoryDTO getDiseaseCategoryDTO() {
+        DiseaseCategoryDTO diseaseCategoryDTO = new DiseaseCategoryDTO();
+        diseaseCategoryDTO.setDiseaseCondition(List.of(getSpiceDiseaseCondition()));
+        diseaseCategoryDTO.setId(TestConstants.ONE);
+        diseaseCategoryDTO.setValue(TestConstants.NAME);
+        diseaseCategoryDTO.setName(TestConstants.NAME);
+        diseaseCategoryDTO.setType(TestConstants.TYPE);
+        diseaseCategoryDTO.setDisplayOrder(TestConstants.INT_ONE);
+        return diseaseCategoryDTO;
+    }
+
+    public static DiseaseCondition getDiseaseCondition() {
+        DiseaseCondition diseaseCondition = new DiseaseCondition();
+        diseaseCondition.setId(TestConstants.ONE);
+        diseaseCondition.setName(TestConstants.NAME);
+        diseaseCondition.setDiseaseId(TestConstants.ONE);
+        diseaseCondition.setValue(TestConstants.TYPE);
+        diseaseCondition.setDisplayOrder(TestConstants.INT_ONE);
+        return diseaseCondition;
+    }
+    public static DiseaseCategory getDiseaseCategory() {
+        DiseaseCategory diseaseCategory = new DiseaseCategory();
+        diseaseCategory.setId(TestConstants.ONE);
+        diseaseCategory.setName(TestConstants.NAME);
+        diseaseCategory.setValue(TestConstants.TYPE);
+        diseaseCategory.setValue(TestConstants.TYPE);
+        diseaseCategory.setDiseaseCondition(List.of(getDiseaseCondition()));
+        return diseaseCategory;
+    }
+
+    public static GeneralMedicalReviewDTO getGeneralMedicalReviewDTO() {
+        GeneralMedicalReviewDTO generalMedicalReviewDTO = new GeneralMedicalReviewDTO();
+        generalMedicalReviewDTO.setId(TestConstants.STRING_ONE);
+        generalMedicalReviewDTO.setEncounter(getEncounterDetailsDTO());
+        generalMedicalReviewDTO.setClinicalNotes(TestConstants.NAME);
+        generalMedicalReviewDTO.setSystemicExaminationsNotes(TestConstants.TYPE);
+        generalMedicalReviewDTO.setPresentingComplaintsNotes(TestConstants.TYPE);
+        generalMedicalReviewDTO.setSystemicExaminations(List.of(TestConstants.TYPE));
+        generalMedicalReviewDTO.setPresentingComplaints(List.of(TestConstants.TYPE));
+        return generalMedicalReviewDTO;
+    }
+
+    public static PncMotherDTO getPncMotherDTODetails() {
+        PncMotherDTO pncMotherDTO = new PncMotherDTO();
+        pncMotherDTO.setFatherPresent(Boolean.TRUE);
+        pncMotherDTO.setExclusivelyBreastfeeding(Boolean.TRUE);
+        pncMotherDTO.setChlorhexidine(Boolean.TRUE);
+        pncMotherDTO.setVisitNo(1);
+        pncMotherDTO.setNoOfNeonates("1");
+        pncMotherDTO.setPncMotherSigns(Arrays.asList("Headache"));
+        pncMotherDTO.setDateOfDelivery(date);
+        pncMotherDTO.setSleepsUnderBedNet(Boolean.TRUE);
+        return pncMotherDTO;
+    }
+
+    public static PncNeonatalDTO getPncNeonatalDTODetails() {
+        PncNeonatalDTO pncNeonatalDTO = new PncNeonatalDTO();
+        pncNeonatalDTO.setDeathOfNewborn(Boolean.FALSE);
+        pncNeonatalDTO.setLowBirthWeight(Boolean.TRUE);
+        pncNeonatalDTO.setNewbornReferredToSBCU(Boolean.TRUE);
+        pncNeonatalDTO.setPncNeonatalSigns(Arrays.asList("Headache"));
+        return pncNeonatalDTO;
+    }
+
+    public static AncDTO getAncDTODetails() {
+        AncDTO ancDTO = new AncDTO();
+        ancDTO.setLastMenstrualPeriod(date);
+        ancDTO.setEstimatedDeliveryDate(date);
+        ancDTO.setIsMalePartnerPresent(Boolean.TRUE);
+        ancDTO.setSleepsUnderBedNet(Boolean.TRUE);
+        ancDTO.setEatsMoreThanBefore(Boolean.TRUE);
+        ancDTO.setTakesFancidarTablets(Boolean.TRUE);
+        ancDTO.setTakesIronFloatTablets(Boolean.TRUE);
+        ancDTO.setPriorityPregnancy(Boolean.TRUE);
+        ancDTO.setBirthPlanMade(Boolean.TRUE);
+        ancDTO.setMiscarriage(Boolean.FALSE);
+        ancDTO.setPlaceOfDelivery("Unity Care");
+        ancDTO.setGestationalAge("2 Weeks");
+        ancDTO.setEats4GroupIronVitARichFoods(Boolean.TRUE);
+        ancDTO.setNextVisitDate(date);
+        ancDTO.setAncSigns(Arrays.asList("Headache"));
+        return ancDTO;
+    }
+
+    public static ICCMDTO getICCMDTODetails() {
+        ICCMDTO iccmdto = new ICCMDTO();
+        iccmdto.setGeneralDangerSigns(getGeneralDangerSignsDTODetails());
+        iccmdto.setCough(getCoughDTODetails());
+        iccmdto.setDiarrhoea(getDiarrhoeaDTODetails());
+        iccmdto.setFever(getFeverDetails());
+        iccmdto.setNutritionalStatusDetails(getNutritionalStatusDetails());
+        return iccmdto;
+    }
+
+    public static OtherSymptomsDTO getOtherSymptomsDTODetails() {
+        OtherSymptomsDTO otherSymptomsDTO = new OtherSymptomsDTO();
+        otherSymptomsDTO.setFever(getFeverDetails());
+        otherSymptomsDTO.setSignsAndSymptoms(getSignsAndSymptomsDetails());
+        return otherSymptomsDTO;
+    }
+
+    public static PncChildDTO getPncChildDTODetails() {
+        PncChildDTO pncChildDTO = new PncChildDTO();
+        pncChildDTO.setPncChildSigns(Arrays.asList("Headache"));
+        pncChildDTO.setExclusivelyBreastfeeding(Boolean.TRUE);
+        pncChildDTO.setFatherPresent(Boolean.TRUE);
+        pncChildDTO.setTakingMinimumMealsPerDay(Boolean.TRUE);
+        pncChildDTO.setFedFrom4FoodGroups(Boolean.TRUE);
+        pncChildDTO.setDeathOfBaby(Boolean.FALSE);
+        pncChildDTO.setMotherOrPartnerUsingFamilyPlanning(Boolean.TRUE);
+        pncChildDTO.setMuac("Red");
+        return pncChildDTO;
+    }
+
+    public static FeverDTO getFeverDetails() {
+        FeverDTO feverDTO = new FeverDTO();
+        feverDTO.setRdtTest("+Ve");
+        feverDTO.setAct("Dispensed");
+        feverDTO.setHasFever(Boolean.TRUE);
+        feverDTO.setTemperature(33.0);
+        feverDTO.setNoOfDaysOfFever(33L);
+        return feverDTO;
+    }
+
+    public static SignsAndSymptomsDTO getSignsAndSymptomsDetails() {
+        SignsAndSymptomsDTO signsAndSymptomsDTO = new SignsAndSymptomsDTO();
+        signsAndSymptomsDTO.setSymptoms(Arrays.asList("No Symptoms"));
+//        signsAndSymptomsDTO.setSymptoms(Arrays.asList("Chest Pain"));
+        return signsAndSymptomsDTO;
+    }
+
+    public static GeneralDangerSignsDTO getGeneralDangerSignsDTODetails() {
+        GeneralDangerSignsDTO generalDangerSignsDTO = new GeneralDangerSignsDTO();
+        generalDangerSignsDTO.setIsBreastfeed(Boolean.TRUE);
+        generalDangerSignsDTO.setIsUnusualSleepy(Boolean.TRUE);
+        generalDangerSignsDTO.setIsConvulsionPastFewDays(Boolean.TRUE);
+        generalDangerSignsDTO.setIsVomiting(Boolean.TRUE);
+        return generalDangerSignsDTO;
+    }
+
+    public static CoughDTO getCoughDTODetails() {
+        CoughDTO coughDTO = new CoughDTO();
+        coughDTO.setHasCough(Boolean.TRUE);
+        coughDTO.setChestInDrawing(Boolean.TRUE);
+        coughDTO.setNoOfDaysOfCough(33L);
+        coughDTO.setBreathPerMinute(33L);
+        coughDTO.setAmoxicillin("NA");
+        return coughDTO;
+    }
+
+    public static DiarrhoeaDTO getDiarrhoeaDTODetails() {
+        DiarrhoeaDTO diarrhoeaDTO = new DiarrhoeaDTO();
+        diarrhoeaDTO.setHasDiarrhoea(Boolean.TRUE);
+        diarrhoeaDTO.setIsBloodyDiarrhoea(Boolean.TRUE);
+        diarrhoeaDTO.setNumberOfDaysDiarrhoea(30L);
+        diarrhoeaDTO.setOrsDispensedStatus("NA");
+        diarrhoeaDTO.setZincDispensedStatus("NA");
+        diarrhoeaDTO.setDiarrhoeaSigns(Arrays.asList("Unable to or drinking poorly"));
+        return diarrhoeaDTO;
+    }
+
+    public static NutritionalStatusDTO getNutritionalStatusDetails() {
+        NutritionalStatusDTO nutritionalStatusDTO = new NutritionalStatusDTO();
+        nutritionalStatusDTO.setMuacCode("Green");
+        nutritionalStatusDTO.setHasOedemaOfBothFeet(Boolean.TRUE);
+        return nutritionalStatusDTO;
+    }
+
+    public static PrescriptionRequestDTO getPrescriptionRequestDTO() {
+        PrescriptionRequestDTO prescriptionRequestDTO = new PrescriptionRequestDTO();
+        prescriptionRequestDTO.setEncounter(getEncounterDetailsDTO());;
+        prescriptionRequestDTO.setPrescriptions(List.of(getPrescriptionDTO()));
+        prescriptionRequestDTO.setPrescriptionId(TestConstants.STRING_ONE);
+        prescriptionRequestDTO.setDiscontinuedReason(TestConstants.MALARIA);
+        prescriptionRequestDTO.setProvenance(getProvenance());
+        return prescriptionRequestDTO;
+    }
+    public static PrescriptionDTO getPrescriptionDTO() {
+        PrescriptionDTO prescriptionDTO = new PrescriptionDTO();
+        prescriptionDTO.setPrescriptionId(TestConstants.STRING_ONE);
+        prescriptionDTO.setPrescribedDays(TestConstants.ONE);
+        prescriptionDTO.setMedicationName(TestConstants.NAME);
+        prescriptionDTO.setMedicationId(TestConstants.STRING_ONE);
+        prescriptionDTO.setFrequency(2);
+        prescriptionDTO.setPrescribedSince(date);
+        prescriptionDTO.setEndDate(date); // 30 days later
+        prescriptionDTO.setDiscontinuedReason(TestConstants.MALARIA);
+        prescriptionDTO.setDiscontinuedDate(date);
+        prescriptionDTO.setEncounterId(TestConstants.STRING_ONE);
+        prescriptionDTO.setIsActive(Boolean.TRUE);
+        return prescriptionDTO;
+    }
+
+    public static GeneralMedicalReviewSummaryDetailsDTO getGeneralMedicalReviewSummaryDetailsDTO() {
+        GeneralMedicalReviewSummaryDetailsDTO generalMedicalReviewSummaryDetailsDTO = new GeneralMedicalReviewSummaryDetailsDTO();
+        generalMedicalReviewSummaryDetailsDTO.setId(TestConstants.STRING_ONE);
+        generalMedicalReviewSummaryDetailsDTO.setPrescriptions(List.of(getPrescriptionDTO()));
+        generalMedicalReviewSummaryDetailsDTO.setPresentingComplaints(List.of(TestConstants.TYPE));
+        generalMedicalReviewSummaryDetailsDTO.setPatientStatus(TestConstants.REFERRED);
+        generalMedicalReviewSummaryDetailsDTO.setPresentingComplaintsNotes(TestConstants.TYPE);
+        generalMedicalReviewSummaryDetailsDTO.setSystemicExaminations(List.of(TestConstants.TYPE));
+        return generalMedicalReviewSummaryDetailsDTO;
+    }
+
+    public static GeneralMedicalReviewSummaryDTO getGeneralMedicalReviewSummaryDTO() {
+        GeneralMedicalReviewSummaryDTO generalMedicalReviewSummaryDTO = new GeneralMedicalReviewSummaryDTO();
+        generalMedicalReviewSummaryDTO.setMedicalSupplies(List.of(TestConstants.NAME));
+        generalMedicalReviewSummaryDTO.setMemberId(TestConstants.MEMBER_ID);
+        generalMedicalReviewSummaryDTO.setHouseholdId(TestConstants.HOUSEHOLD_ID);
+        generalMedicalReviewSummaryDTO.setPatientId(TestConstants.PATIENT_ID);
+        generalMedicalReviewSummaryDTO.setVillageId(TestConstants.STRING_ONE);
+        generalMedicalReviewSummaryDTO.setAssessmentName(TestConstants.NAME);
+        generalMedicalReviewSummaryDTO.setProvenance(getProvenance());
+        generalMedicalReviewSummaryDTO.setCost(TestConstants.TEST);
+        generalMedicalReviewSummaryDTO.setNextVisitDate(date);
+        generalMedicalReviewSummaryDTO.setPatientStatus(TestConstants.REFERRED);
+        generalMedicalReviewSummaryDTO.setPatientReference(TestConstants.REFERRED);
+        generalMedicalReviewSummaryDTO.setReferralTicketType(TestConstants.TYPE);
+        return generalMedicalReviewSummaryDTO;
+    }
+
+    public static MedicalReviewPregnancyDTO getMedicalReviewPregnancyDTO() {
+        MedicalReviewPregnancyDTO medicalReviewPregnancyDTO = new MedicalReviewPregnancyDTO();
+        medicalReviewPregnancyDTO.setPresentingComplaints(List.of(TestConstants.TYPE));
+        medicalReviewPregnancyDTO.setPresentingComplaintsNotes(TestConstants.NOTES);
+        medicalReviewPregnancyDTO.setObstetricExaminations(List.of(TestConstants.TYPE));
+        medicalReviewPregnancyDTO.setObstetricExaminationNotes(TestConstants.NOTES);
+        medicalReviewPregnancyDTO.setClinicalNotes(TestConstants.NOTES);
+        medicalReviewPregnancyDTO.setPatientReference(TestConstants.TEST);
+        medicalReviewPregnancyDTO.setPatientId(TestConstants.PATIENT_ID);
+        medicalReviewPregnancyDTO.setFundalHeight(TestConstants.DOUBLE_ONE);
+        medicalReviewPregnancyDTO.setFetalHeartRate(TestConstants.DOUBLE_ONE);
+        medicalReviewPregnancyDTO.setVisitNumber(TestConstants.ONE);
+        medicalReviewPregnancyDTO.setPregnancyHistory(List.of(TestConstants.TEST));
+        medicalReviewPregnancyDTO.setEncounter(getEncounterDetailsDTO());
+        return medicalReviewPregnancyDTO;
+    }
+
+    public static MotherNeonateDTO getMotherNeonateDTO() {
+        MotherNeonateDTO motherNeonateDTO = new MotherNeonateDTO();
+        motherNeonateDTO.setNeonateDTO(new NeonateDTO());
+        motherNeonateDTO.setMotherDTO(new MotherDTO());
+        motherNeonateDTO.setChild(new HouseholdMemberDTO());
+        return motherNeonateDTO;
+    }
+
+    public static UnderFiveIccmDTO getUnderFiveIccmDTO() {
+        UnderFiveIccmDTO underFiveIccmDTO = new UnderFiveIccmDTO();
+        underFiveIccmDTO.setId(TestConstants.STRING_ONE);
+        underFiveIccmDTO.setClinicalNotes(TestConstants.NOTES);
+        underFiveIccmDTO.setClinicalSummaryAndSigns(new ClinicalSummaryAndSignsDTO());
+        underFiveIccmDTO.setExamination(new UnderFiveIccmDTO.Examination());
+        underFiveIccmDTO.setPatientId(TestConstants.PATIENT_ID);
+        underFiveIccmDTO.setSystemicExamination(List.of(TestConstants.TYPE));
+        return underFiveIccmDTO;
+    }
+
+    public static ObservationDTO getObservationDTO() {
+        ObservationDTO observationDTO = new ObservationDTO();
+        observationDTO.setEncounter(getEncounterDetailsDTO());
+        observationDTO.setPatientReference(TestConstants.REFERRED);
+        observationDTO.setWeight(TestConstants.DOUBLE_ONE);
+        observationDTO.setSystolic(TestConstants.DOUBLE_ONE);
+        observationDTO.setPulse(TestConstants.DOUBLE_ONE);
+        observationDTO.setDiastolic(TestConstants.DOUBLE_ONE);
+        observationDTO.setType(TestConstants.TYPE);
+        observationDTO.setNumberValue(TestConstants.INT_ONE);
+        observationDTO.setDateValue(date);
+        return observationDTO;
+    }
+
+    public static MedicalReviewHistoryDTO getMedicalReviewHistoryDTO() {
+        MedicalReviewHistoryDTO medicalReviewHistoryDTO = new MedicalReviewHistoryDTO();
+        medicalReviewHistoryDTO.setId(TestConstants.STRING_ONE);
+        medicalReviewHistoryDTO.setPatientId(TestConstants.PATIENT_ID);
+        medicalReviewHistoryDTO.setPatientReference(TestConstants.REFERRED);
+        medicalReviewHistoryDTO.setPatientStatus(TestConstants.REFERRED);
+        medicalReviewHistoryDTO.setDateOfReview(date);
+        medicalReviewHistoryDTO.setNextVisitDate(date);
+        medicalReviewHistoryDTO.setType(TestConstants.TYPE);
+        medicalReviewHistoryDTO.setVisitNumber(TestConstants.STRING_ONE);
+        return medicalReviewHistoryDTO;
+    }
+
+    public static MedicalReviewRequestDTO getMedicalReviewRequestDTO() {
+        MedicalReviewRequestDTO medicalReviewRequestDTO = new MedicalReviewRequestDTO();
+        medicalReviewRequestDTO.setLatestRequired(Boolean.TRUE);
+        medicalReviewRequestDTO.setPatientReference(TestConstants.TEST);
+        medicalReviewRequestDTO.setPatientId(TestConstants.PATIENT_ID);
+        medicalReviewRequestDTO.setType(TestConstants.TYPE);
+        medicalReviewRequestDTO.setAssessmentName(TestConstants.NAME);
+        medicalReviewRequestDTO.setChildId(TestConstants.STRING_ONE);
+        medicalReviewRequestDTO.setMotherId(TestConstants.STRING_ONE);
+        medicalReviewRequestDTO.setEncounterId(TestConstants.STRING_ONE);
+        return medicalReviewRequestDTO;
+    }
+
+    public static PncMedicalReviewDTO getPncMedicalReviewDTO() {
+        PncMedicalReviewDTO pncMedicalReviewDTO = new PncMedicalReviewDTO();
+        pncMedicalReviewDTO.setPncChild(new PncChildMedicalReviewDTO());
+        pncMedicalReviewDTO.setPncMother(new PncMotherMedicalReviewDTO());
+        return pncMedicalReviewDTO;
+    }
 }

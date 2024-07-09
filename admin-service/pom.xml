@@ -23,7 +23,7 @@
 		<sonar.language>java</sonar.language>
 		<sonar.coverage.exclusions>**/model/*/*/*.java,**/model/*/*.java,
 			**/exception/*.java,**/contexts/*.java,**/logger/*.java,**/*Constants.java,**/domain/*.java,
-			**/telecounselor/*.java,**/response/*.java,**/SecurityConfiguration.java
+			**/telecounselor/*.java,**/response/*.java
 		</sonar.coverage.exclusions>
 	</properties>
 	<dependencies>

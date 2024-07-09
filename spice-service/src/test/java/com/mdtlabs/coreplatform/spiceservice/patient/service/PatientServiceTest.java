@@ -1,0 +1,241 @@
+package com.mdtlabs.coreplatform.spiceservice.patient.service;
+
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
+
+import org.junit.jupiter.api.Assertions;
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.extension.ExtendWith;
+import org.mockito.InjectMocks;
+import org.mockito.Mock;
+import org.mockito.junit.jupiter.MockitoExtension;
+import org.mockito.junit.jupiter.MockitoSettings;
+import org.mockito.quality.Strictness;
+
+import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.Mockito.atLeastOnce;
+import static org.mockito.Mockito.verify;
+import static org.mockito.Mockito.when;
+
+import com.mdtlabs.coreplatform.commonservice.common.CommonUtil;
+import com.mdtlabs.coreplatform.commonservice.common.exception.SpiceValidation;
+import com.mdtlabs.coreplatform.spiceservice.apiinterface.AdminServiceApiInterface;
+import com.mdtlabs.coreplatform.spiceservice.apiinterface.FhirServiceApiInterface;
+import com.mdtlabs.coreplatform.spiceservice.common.Constants;
+import com.mdtlabs.coreplatform.spiceservice.common.TestConstants;
+import com.mdtlabs.coreplatform.spiceservice.common.TestDataProvider;
+import com.mdtlabs.coreplatform.spiceservice.common.dto.DiagnosisDTO;
+import com.mdtlabs.coreplatform.spiceservice.common.dto.PatientDTO;
+import com.mdtlabs.coreplatform.spiceservice.common.dto.PatientDetailsDTO;
+import com.mdtlabs.coreplatform.spiceservice.common.dto.PatientRequestDTO;
+import com.mdtlabs.coreplatform.spiceservice.common.dto.PregnancyInfo;
+import com.mdtlabs.coreplatform.spiceservice.common.dto.ReferralDetailsDTO;
+import com.mdtlabs.coreplatform.spiceservice.common.dto.ReferralTicketDTO;
+import com.mdtlabs.coreplatform.spiceservice.common.dto.RequestDTO;
+import com.mdtlabs.coreplatform.spiceservice.common.enumeration.AppointmentType;
+import com.mdtlabs.coreplatform.spiceservice.followup.repository.CallRegisterRepository;
+import com.mdtlabs.coreplatform.spiceservice.followup.service.FollowUpService;
+import com.mdtlabs.coreplatform.spiceservice.patient.service.impl.PatientServiceImpl;
+
+/**
+ * <p>
+ * HouseholdServiceTest class used to test all possible positive
+ * and negative cases for all methods and conditions used in HouseholdService class.
+ * </p>
+ *
+ * @author Tamilarasi Shanmugasundaram created on july 03 2024
+ */
+@ExtendWith(MockitoExtension.class)
+@MockitoSettings(strictness = Strictness.LENIENT)
+public class PatientServiceTest {
+
+    @InjectMocks
+    PatientServiceImpl patientService;
+
+    @Mock
+    private FhirServiceApiInterface fhirServiceApiInterface;
+
+    @Mock
+    private AdminServiceApiInterface adminServiceApiInterface;
+
+    @Mock
+    private FollowUpService followUpService;
+
+    @Mock
+    private CallRegisterRepository callRegisterRepository;
+
+    @Test
+    void searchPatient() {
+        //given
+        PatientRequestDTO patientRequestDTO = new PatientRequestDTO();
+        patientRequestDTO.setDistrictId(TestConstants.ONE);
+        TestDataProvider.init();
+        TestDataProvider.getStaticMock();
+
+        //when
+        when(adminServiceApiInterface.getVillageByDistrict(CommonUtil.getAuthToken(), CommonUtil.getClient(),
+                Map.of(Constants.DISTRICT_ID, patientRequestDTO.getDistrictId()))).thenReturn(List.of(TestDataProvider.getVillage()));
+        when(fhirServiceApiInterface.searchPatient(CommonUtil.getAuthToken(), CommonUtil.getClient(), patientRequestDTO)).thenReturn(new HashMap<String, Object>());
+
+        //then
+        Map<String, Object> response = patientService.searchPatient(patientRequestDTO);
+        Assertions.assertNotNull(response);
+        patientRequestDTO.setDistrictId(null);
+        Assertions.assertThrows(SpiceValidation.class, () -> patientService.searchPatient(patientRequestDTO));
+        TestDataProvider.cleanUp();
+    }
+
+    @Test
+    void getPatientDetails() {
+        //given
+        PatientDTO patientDTO = new PatientDTO();
+        TestDataProvider.init();
+        TestDataProvider.getStaticMock();
+
+        //when
+        when(fhirServiceApiInterface.getPatientDetails(CommonUtil.getAuthToken(), CommonUtil.getClient(), patientDTO)).thenReturn(new PatientDetailsDTO());
+
+        //then
+        PatientDetailsDTO response = patientService.getPatientDetails(patientDTO);
+        Assertions.assertNotNull(response);
+        TestDataProvider.cleanUp();
+    }
+
+    @Test
+    void getPatientList() {
+        //given
+        PatientRequestDTO patientRequestDTO = new PatientRequestDTO();
+        patientRequestDTO.setVillageIds(List.of(TestConstants.ONE));
+        TestDataProvider.init();
+        TestDataProvider.getStaticMock();
+
+        //when
+        when(fhirServiceApiInterface.getPatientDetails(CommonUtil.getAuthToken(), CommonUtil.getClient(), new PatientDTO())).thenReturn(new PatientDetailsDTO());
+
+        //then
+        Map<String, Object> response = patientService.getPatientList(patientRequestDTO);
+        Assertions.assertNotNull(response);
+        patientRequestDTO.setVillageIds(null);
+        Assertions.assertThrows(SpiceValidation.class, () -> patientService.getPatientList(patientRequestDTO));
+        TestDataProvider.cleanUp();
+    }
+
+    @Test
+    void getPatientStatus() {
+        //given
+        RequestDTO patientRequestDTO = new RequestDTO();
+        TestDataProvider.init();
+        TestDataProvider.getStaticMock();
+
+        //when
+        when(fhirServiceApiInterface.getPatientStatus(CommonUtil.getAuthToken(), CommonUtil.getClient(), patientRequestDTO)).thenReturn(new HashMap<String, Object>());
+
+        //then
+        Map<String, Object> response = patientService.getPatientStatus(patientRequestDTO);
+        Assertions.assertNotNull(response);
+        TestDataProvider.cleanUp();
+    }
+
+    @Test
+    void updateStatusOfServiceRequest() {
+        //given
+        RequestDTO patientRequestDTO = new RequestDTO();
+        TestDataProvider.init();
+        TestDataProvider.getStaticMock();
+
+        //then
+        Boolean response = patientService.updateStatusOfServiceRequest(patientRequestDTO);
+        Assertions.assertNotNull(response);
+        TestDataProvider.cleanUp();
+    }
+
+    @Test
+    void getReferralTickets() {
+        //given
+        RequestDTO patientRequestDTO = new RequestDTO();
+        TestDataProvider.init();
+        TestDataProvider.getStaticMock();
+
+        //then
+        List<ReferralTicketDTO> response = patientService.getReferralTickets(patientRequestDTO);
+        Assertions.assertNotNull(response);
+        TestDataProvider.cleanUp();
+    }
+
+    @Test
+    void createReferralTicket() {
+        //given
+        ReferralDetailsDTO referralDetailsDTO = TestDataProvider.getReferralDetailsDTO();
+        referralDetailsDTO.setReferred(Boolean.TRUE);
+        TestDataProvider.init();
+        TestDataProvider.getStaticMock();
+
+        //when
+        when(fhirServiceApiInterface.createReferralTicket(CommonUtil.getAuthToken(), CommonUtil.getClient(), referralDetailsDTO)).thenReturn(referralDetailsDTO);
+//        when(callRegisterRepository.findByMemberIdAndEncounterTypeAndTypeInAndIsCompletedAndIsDeletedFalse(
+//                referralDetailsDTO.getMemberId(), referralDetailsDTO.getCategory(), List.of(AppointmentType.REFERRED, AppointmentType.MEDICAL_REVIEW), Boolean.FALSE
+//        )).thenReturn(List.of(TestDataProvider.getCallRegister()));
+
+        //then
+        ReferralDetailsDTO response = patientService.createReferralTicket(referralDetailsDTO);
+        Assertions.assertNotNull(response);
+        TestDataProvider.cleanUp();
+    }
+
+    @Test
+    void createPatientByPatientId() {
+        //given
+        RequestDTO patientRequestDTO = new RequestDTO();
+        TestDataProvider.init();
+        TestDataProvider.getStaticMock();
+
+        //when
+        when(fhirServiceApiInterface.createPatientByPatientId(CommonUtil.getAuthToken(), CommonUtil.getClient(), patientRequestDTO)).thenReturn(TestConstants.STRING_ONE);
+
+        //then
+        String response = patientService.createPatientByPatientId(patientRequestDTO);
+        Assertions.assertNotNull(response);
+        TestDataProvider.cleanUp();
+    }
+
+    @Test
+    void createDiagnosis() {
+        //given
+        DiagnosisDTO patientRequestDTO = new DiagnosisDTO();
+        TestDataProvider.init();
+        TestDataProvider.getStaticMock();
+
+        //then
+        patientService.createDiagnosis(patientRequestDTO);
+        verify(fhirServiceApiInterface, atLeastOnce()).updatePatientDiagnosis(any(), any(), any());
+        TestDataProvider.cleanUp();
+    }
+
+    @Test
+    void getPatientDiagnosis() {
+        //given
+        RequestDTO patientRequestDTO = new RequestDTO();
+        TestDataProvider.init();
+        TestDataProvider.getStaticMock();
+
+        //then
+        List<DiagnosisDTO.DiseaseDTO> response = patientService.getPatientDiagnosis(patientRequestDTO);
+        Assertions.assertNotNull(response);
+        TestDataProvider.cleanUp();
+    }
+
+    @Test
+    void getPregnancyInfoByVillages() {
+        //given
+        RequestDTO patientRequestDTO = new RequestDTO();
+        TestDataProvider.init();
+        TestDataProvider.getStaticMock();
+
+        //then
+        List<PregnancyInfo> response = patientService.getPregnancyInfoByVillages(patientRequestDTO);
+        Assertions.assertNotNull(response);
+        TestDataProvider.cleanUp();
+    }
+
+}

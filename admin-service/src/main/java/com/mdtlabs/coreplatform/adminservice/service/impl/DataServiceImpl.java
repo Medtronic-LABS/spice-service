@@ -118,6 +118,7 @@ public class DataServiceImpl implements DataService {
             pageable = Pagination.setPagination(request.getSkip(), request.getLimit(), orders);
         }
         Page<Map<String, Object>> villages = villageRepository.getRegionDetailsByCountry(request.getCountryId(), searchTerm, pageable);
+
         response.setData((!StringUtils.isEmpty(searchTerm) && villages.isEmpty()) ? null : villages.toList());
         response.setTotalCount(villages.getTotalElements());
         return response;

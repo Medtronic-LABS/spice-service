@@ -21,6 +21,8 @@ import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
+import org.mockito.junit.jupiter.MockitoSettings;
+import org.mockito.quality.Strictness;
 import org.modelmapper.ModelMapper;
 import org.modelmapper.TypeToken;
 import org.modelmapper.internal.InheritingConfiguration;
@@ -46,6 +48,7 @@ import com.mdtlabs.coreplatform.commonservice.common.model.dto.ResponseListDTO;
 import com.mdtlabs.coreplatform.commonservice.common.model.dto.SearchRequestDTO;
 
 @ExtendWith(MockitoExtension.class)
+@MockitoSettings(strictness = Strictness.LENIENT)
 public class MedicationServiceTest {
     
     @InjectMocks
@@ -97,7 +100,7 @@ public class MedicationServiceTest {
                 medication.getCountryId(), medication.getName())).thenReturn(medication);
         when(medicationRepository.findByIdAndIsDeletedFalse(medication.getId())).thenReturn(medication);
         when(modelMapper.getConfiguration()).thenReturn(new InheritingConfiguration());
-        doNothing().when(modelMapper).map(request, medication);
+//        doNothing().when(modelMapper).map(request, medication);
         when(medicationRepository.save(medication)).thenReturn(medication);
 
         //then

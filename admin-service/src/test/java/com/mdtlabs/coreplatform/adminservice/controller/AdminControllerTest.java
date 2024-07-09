@@ -2,10 +2,6 @@ package com.mdtlabs.coreplatform.adminservice.controller;
 
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertNotNull;
-import static org.junit.jupiter.api.Assertions.assertTrue;
-import static org.mockito.Mockito.doNothing;
-import static org.mockito.Mockito.times;
-import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
 import java.util.ArrayList;
@@ -19,11 +15,13 @@ import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 import org.springframework.http.HttpStatus;
+import org.springframework.http.ResponseEntity;
 
 import com.mdtlabs.coreplatform.adminservice.message.SuccessResponse;
 import com.mdtlabs.coreplatform.adminservice.model.dto.HealthFacilityDTO;
 import com.mdtlabs.coreplatform.adminservice.service.CountryService;
 import com.mdtlabs.coreplatform.adminservice.service.HealthFacilityService;
+import com.mdtlabs.coreplatform.adminservice.util.TestConstants;
 import com.mdtlabs.coreplatform.adminservice.util.TestDataProvider;
 import com.mdtlabs.coreplatform.commonservice.common.model.dto.CountryDTO;
 import com.mdtlabs.coreplatform.commonservice.common.model.dto.CountryRequestDTO;
@@ -176,6 +174,10 @@ public class AdminControllerTest {
         SuccessResponse<UserResponseDTO> response = adminController.addHealthFacilityUser(request);
         assertNotNull(response);
         assertEquals(HttpStatus.CREATED, response.getStatusCode());
+        request.setTenantId(TestConstants.ONE);
+        response = adminController.addHealthFacilityUser(request);
+        assertNotNull(response);
+        assertEquals(HttpStatus.CREATED, response.getStatusCode());
     }
 
     @Test
@@ -271,5 +273,18 @@ public class AdminControllerTest {
         SuccessResponse<HealthFacilityDTO> response = adminController.getAllHealthFacilities(requestDTO);
 
         assertNotNull(response);
+    }
+
+    @Test
+    void deleteHealthFacility() {
+        //given
+        SearchRequestDTO requestDTO = new SearchRequestDTO();
+
+        //when
+        when(healthFacilityService.deleteHealthFacility(requestDTO)).thenReturn(TestConstants.STRING_ONE);
+
+        //then
+        ResponseEntity<String> response = adminController.deleteHealthFacility(requestDTO);
+        Assertions.assertNotNull(response);
     }
 }

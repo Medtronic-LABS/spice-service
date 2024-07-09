@@ -1,5 +1,6 @@
 package com.mdtlabs.coreplatform.cqlservice.util;
 
+import java.util.Date;
 import java.util.HashMap;
 import java.util.Set;
 
@@ -16,7 +17,7 @@ import com.mdtlabs.coreplatform.cqlservice.model.entity.CqlResult;
 public class TestDataProvider {
 
     private static MockedStatic<CommonUtil> commonUtil;
-
+    private static final Date date = new Date();
     public static CqlRequestDTO getCqlRequestDTO() {
         CqlRequestDTO cqlRequestDTO = new CqlRequestDTO();
         cqlRequestDTO.setResourceBundle(TestConstants.TEST_BUNDLE);
@@ -32,6 +33,10 @@ public class TestDataProvider {
         cqlResult.setResourceId(TestConstants.ONE);
         cqlResult.setResults(new HashMap<>());
         return cqlResult;
+    }
+
+    public static Date getDate() {
+        return date;
     }
 
     public static Bundle getBundle() {

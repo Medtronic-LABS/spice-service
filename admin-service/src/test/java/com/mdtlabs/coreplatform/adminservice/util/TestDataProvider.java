@@ -17,6 +17,7 @@ import com.mdtlabs.coreplatform.adminservice.model.dto.DistrictDTO;
 import com.mdtlabs.coreplatform.adminservice.model.dto.HealthFacilityDTO;
 import com.mdtlabs.coreplatform.adminservice.model.dto.LabTestDTO;
 import com.mdtlabs.coreplatform.adminservice.model.dto.MedicationDTO;
+import com.mdtlabs.coreplatform.adminservice.model.entity.Culture;
 import com.mdtlabs.coreplatform.adminservice.model.entity.LabTest;
 import com.mdtlabs.coreplatform.adminservice.model.entity.Medication;
 import com.mdtlabs.coreplatform.commonservice.common.CommonUtil;
@@ -178,11 +179,24 @@ public class TestDataProvider {
 
     public static Medication getMedication() {
         Medication medication = new Medication();
-        medication.setClassificationId(TestConstants.ONE);
-        medication.setBrandId(TestConstants.ONE);
-        medication.setCountryId(TestConstants.ONE);
-        medication.setDosageFormId(TestConstants.ONE);
-        medication.setName(TestConstants.MEDICATION_NAME);
+        MedicationDTO medicationDTO = getMedicationDTO();
+
+
+
+        medication.setId(medicationDTO.getId());
+        medication.setBrandId(medicationDTO.getBrandId());
+        medication.setClassificationId(medicationDTO.getClassificationId());
+        medication.setName(medicationDTO.getName());
+        medication.setDosageFormId(medicationDTO.getDosageFormId());
+        medication.setCountryId(medicationDTO.getCountryId());
+        medication.setDosageFormName(medicationDTO.getDosageFormName());
+        medication.setBrandName(medicationDTO.getBrandName());
+        medication.setClassificationName(medicationDTO.getClassificationName());
+        Medication.Code code = new Medication.Code();
+        code.setCode(TestConstants.STRING_ONE);
+        code.setSystem(TestConstants.STRING_ONE);
+        code.setDisplay("Paracetamol");
+        medication.setCodes(List.of(code));
         return medication;
     }
 
@@ -199,8 +213,16 @@ public class TestDataProvider {
         medication.setBrandId(TestConstants.ONE);
         medication.setCountryId(TestConstants.ONE);
         medication.setDosageFormId(TestConstants.ONE);
+        medication.setCodeDetails(getCode());
         medication.setName(TestConstants.MEDICATION_NAME);
         return medication;
+    }
+
+    public static MedicationDTO.Code getCode() {
+        MedicationDTO.Code code = new MedicationDTO.Code();
+        code.setCode(TestConstants.STRING_ONE);
+        code.setUrl(TestConstants.STRING_ONE);
+        return code;
     }
 
     public static HealthFacilityRequestDTO getHealthFacilityRequestDTO() {
@@ -233,6 +255,13 @@ public class TestDataProvider {
         country.setName("SL");
         country.setUnitMeasurement("+23");
         return country;
+    }
+
+    public static Culture getCulture() {
+        Culture culture = new Culture();
+        culture.setName(TestConstants.FIRST_NAME);
+        culture.setCode(TestConstants.STRING_ONE);
+        return culture;
     }
 
     public static HealthFacility getHealthFacility() {

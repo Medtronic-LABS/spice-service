@@ -43,4 +43,5 @@ public class InAppAnalyticsController {
         inAppAnalyticsService.uploadFileInS3(multipartFile);
         return new SuccessResponse(SuccessCode.UPLOAD_FILE, HttpStatus.CREATED);
     }
+
 }

@@ -1,0 +1,349 @@
+package com.mdtlabs.coreplatform.spiceservice.medicalreview.service;
+
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
+
+import org.junit.jupiter.api.AfterEach;
+import org.junit.jupiter.api.Assertions;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.extension.ExtendWith;
+import org.mockito.InjectMocks;
+import org.mockito.Mock;
+import org.mockito.junit.jupiter.MockitoExtension;
+import org.mockito.junit.jupiter.MockitoSettings;
+import org.mockito.quality.Strictness;
+
+import static org.mockito.Mockito.when;
+
+import com.mdtlabs.coreplatform.commonservice.common.CommonUtil;
+import com.mdtlabs.coreplatform.spiceservice.apiinterface.FhirServiceApiInterface;
+import com.mdtlabs.coreplatform.spiceservice.common.TestDataProvider;
+import com.mdtlabs.coreplatform.spiceservice.common.dto.BirthHistoryDTO;
+import com.mdtlabs.coreplatform.spiceservice.common.dto.GeneralMedicalReviewDTO;
+import com.mdtlabs.coreplatform.spiceservice.common.dto.GeneralMedicalReviewSummaryDTO;
+import com.mdtlabs.coreplatform.spiceservice.common.dto.GeneralMedicalReviewSummaryDetailsDTO;
+import com.mdtlabs.coreplatform.spiceservice.common.dto.IccmResponseDTO;
+import com.mdtlabs.coreplatform.spiceservice.common.dto.MedicalReviewHistoryDTO;
+import com.mdtlabs.coreplatform.spiceservice.common.dto.MedicalReviewPregnancyDTO;
+import com.mdtlabs.coreplatform.spiceservice.common.dto.MedicalReviewPregnancySummaryDetailsDTO;
+import com.mdtlabs.coreplatform.spiceservice.common.dto.MedicalReviewRequestDTO;
+import com.mdtlabs.coreplatform.spiceservice.common.dto.MotherNeonateDTO;
+import com.mdtlabs.coreplatform.spiceservice.common.dto.ObservationDTO;
+import com.mdtlabs.coreplatform.spiceservice.common.dto.PncMedicalReviewDTO;
+import com.mdtlabs.coreplatform.spiceservice.common.dto.RequestDTO;
+import com.mdtlabs.coreplatform.spiceservice.common.dto.UnderFiveIccmDTO;
+import com.mdtlabs.coreplatform.spiceservice.common.enumeration.AppointmentType;
+import com.mdtlabs.coreplatform.spiceservice.common.model.CallRegister;
+import com.mdtlabs.coreplatform.spiceservice.followup.repository.CallRegisterRepository;
+import com.mdtlabs.coreplatform.spiceservice.followup.service.FollowUpService;
+import com.mdtlabs.coreplatform.spiceservice.medicalreview.service.impl.MedicalReviewServiceImpl;
+
+/**
+ * <p>
+ * HouseholdServiceTest class used to test all possible positive
+ * and negative cases for all methods and conditions used in HouseholdService class.
+ * </p>
+ *
+ * @author Tamilarasi Shanmugasundaram created on july 03 2024
+ */
+@ExtendWith(MockitoExtension.class)
+@MockitoSettings(strictness = Strictness.LENIENT)
+public class MedicationServiceTest {
+    
+    @InjectMocks
+    MedicalReviewServiceImpl medicalReviewService;
+
+    @Mock
+    private FhirServiceApiInterface fhirServiceApiInterface;
+
+    @Mock
+    private FollowUpService followUpService;
+
+    @Mock
+    private CallRegisterRepository callRegisterRepository;
+
+    @Test
+    void createGeneralMedicalReview() {
+        //given
+        GeneralMedicalReviewDTO generalMedicalReviewDTO = TestDataProvider.getGeneralMedicalReviewDTO();
+
+        //when
+        when(fhirServiceApiInterface.createIccmGeneralMedialReview(CommonUtil.getAuthToken(), CommonUtil.getClient(), generalMedicalReviewDTO)).thenReturn(new HashMap<String, String>());
+
+        //then
+        Map<String, String> response = medicalReviewService.createGeneralMedicalReview(generalMedicalReviewDTO);
+        Assertions.assertNotNull(response);
+        
+    }
+
+    @Test
+    void getGeneralMedicalReviewDetails() {
+        //given
+        GeneralMedicalReviewSummaryDetailsDTO generalMedicalReviewDTO = TestDataProvider.getGeneralMedicalReviewSummaryDetailsDTO();
+        RequestDTO requestDTO = new RequestDTO();
+
+        //when
+        when(fhirServiceApiInterface.getIccmGeneralMedialReview(CommonUtil.getAuthToken(), CommonUtil.getClient(), requestDTO)).thenReturn(generalMedicalReviewDTO);
+
+        //then
+        GeneralMedicalReviewSummaryDetailsDTO response = medicalReviewService.getGeneralMedicalReviewDetails(requestDTO);
+        Assertions.assertNotNull(response);
+    }
+
+    @Test
+    void saveSummaryDetails() {
+        //given
+        GeneralMedicalReviewSummaryDTO generalMedicalReviewDTO = TestDataProvider.getGeneralMedicalReviewSummaryDTO();
+        List<CallRegister> callRegisters = List.of(TestDataProvider.getCallRegister());
+        //when
+        when(fhirServiceApiInterface.createMedicalReviewSummary(CommonUtil.getAuthToken(), CommonUtil.getClient(), generalMedicalReviewDTO)).thenReturn(generalMedicalReviewDTO);
+        when(callRegisterRepository.findByMemberIdAndEncounterTypeAndTypeInAndIsCompletedAndIsDeletedFalse(
+                generalMedicalReviewDTO.getMemberId(), generalMedicalReviewDTO.getReferralTicketType(), List.of(AppointmentType.REFERRED, AppointmentType.MEDICAL_REVIEW), Boolean.FALSE
+        )).thenReturn(callRegisters);
+
+        //then
+        GeneralMedicalReviewSummaryDTO response = medicalReviewService.saveSummaryDetails(generalMedicalReviewDTO);
+        Assertions.assertNotNull(response);
+        generalMedicalReviewDTO.setNextVisitDate(null);
+        response = medicalReviewService.saveSummaryDetails(generalMedicalReviewDTO);
+        Assertions.assertNotNull(response);
+
+    }
+
+    @Test
+    void createMedicalReview() {
+        //given
+        MedicalReviewPregnancyDTO requestDTO = TestDataProvider.getMedicalReviewPregnancyDTO();
+
+        //when
+        when(fhirServiceApiInterface.createMedicalReview(CommonUtil.getAuthToken(), CommonUtil.getClient(), requestDTO)).thenReturn(new HashMap<String, String>());
+
+        //then
+        Map<String, String> response = medicalReviewService.createMedicalReview(requestDTO);
+        Assertions.assertNotNull(response);
+        
+    }
+
+    @Test
+    void createLabourMotherAndNeonate() {
+        //given
+        MotherNeonateDTO requestDTO = TestDataProvider.getMotherNeonateDTO();
+
+        //when
+        when(fhirServiceApiInterface.createLabourMotherAndNeonateMedicalReview(CommonUtil.getAuthToken(), CommonUtil.getClient(), requestDTO)).thenReturn(new HashMap<String, String>());
+
+        //then
+        Map<String, String> response = medicalReviewService.createLabourMotherAndNeonate(requestDTO);
+        Assertions.assertNotNull(response);
+        
+    }
+
+    @Test
+    void createICCMUnder2months() {
+        //given
+        UnderFiveIccmDTO requestDTO = TestDataProvider.getUnderFiveIccmDTO();
+
+        //when
+        when(fhirServiceApiInterface.createICCMUnder2months(CommonUtil.getAuthToken(), CommonUtil.getClient(), requestDTO)).thenReturn(new HashMap<String, String>());
+
+        //then
+        Map<String, String> response = medicalReviewService.createICCMUnder2months(requestDTO);
+        Assertions.assertNotNull(response);
+        
+    }
+
+    @Test
+    void createWeight() {
+        //given
+        ObservationDTO requestDTO = TestDataProvider.getObservationDTO();
+
+        //when
+        when(fhirServiceApiInterface.createWeight(CommonUtil.getAuthToken(), CommonUtil.getClient(), requestDTO)).thenReturn(requestDTO);
+
+        //then
+        ObservationDTO response = medicalReviewService.createWeight(requestDTO);
+        Assertions.assertNotNull(response);
+        
+    }
+
+    @Test
+    void getHistory() {
+        //given
+        MedicalReviewRequestDTO requestDTO = TestDataProvider.getMedicalReviewRequestDTO();
+        MedicalReviewHistoryDTO medicalReviewHistoryDTO = TestDataProvider.getMedicalReviewHistoryDTO();
+        //when
+        when(fhirServiceApiInterface.getMedicalReviewHistory(CommonUtil.getAuthToken(), CommonUtil.getClient(), requestDTO)).thenReturn(medicalReviewHistoryDTO);
+
+        //then
+        MedicalReviewHistoryDTO response = medicalReviewService.getHistory(requestDTO);
+        Assertions.assertNotNull(response);
+        
+    }
+
+    @Test
+    void getPncHistory() {
+        //given
+        MedicalReviewRequestDTO requestDTO = TestDataProvider.getMedicalReviewRequestDTO();
+        MedicalReviewHistoryDTO medicalReviewHistoryDTO = TestDataProvider.getMedicalReviewHistoryDTO();
+
+        //when
+        when(fhirServiceApiInterface.getPncMedicalReviewHistory(CommonUtil.getAuthToken(), CommonUtil.getClient(), requestDTO)).thenReturn(medicalReviewHistoryDTO);
+        //then
+        MedicalReviewHistoryDTO response = medicalReviewService.getPncHistory(requestDTO);
+        Assertions.assertNotNull(response);
+        
+    }
+
+    @BeforeEach
+    void init() {
+        TestDataProvider.init();
+        TestDataProvider.getStaticMock();
+    }
+
+    @AfterEach
+    void cleanup() {
+        TestDataProvider.cleanUp();
+    }
+
+    @Test
+    void getBirthHistory() {
+        //given
+        RequestDTO requestDTO = TestDataProvider.getRequestDTO();
+        BirthHistoryDTO birthHistoryDTO = new BirthHistoryDTO();
+
+        //when
+        when(fhirServiceApiInterface.getBirthHistory(CommonUtil.getAuthToken(), CommonUtil.getClient(), requestDTO)).thenReturn(birthHistoryDTO);
+        //then
+        BirthHistoryDTO response = medicalReviewService.getBirthHistory(requestDTO);
+        Assertions.assertNotNull(response);
+
+    }
+
+    @Test
+    void createBp() {
+        //given
+        ObservationDTO requestDTO = TestDataProvider.getObservationDTO();
+
+        //when
+        when(fhirServiceApiInterface.createBp(CommonUtil.getAuthToken(), CommonUtil.getClient(), requestDTO)).thenReturn(requestDTO);
+        //then
+        ObservationDTO response = medicalReviewService.createBp(requestDTO);
+        Assertions.assertNotNull(response);
+
+    }
+
+    @Test
+    void getIccmUnder2MSummary() {
+        //given
+        MedicalReviewRequestDTO requestDTO = TestDataProvider.getMedicalReviewRequestDTO();
+
+        //when
+        when(fhirServiceApiInterface.getIccmUnder2MSummary(CommonUtil.getAuthToken(), CommonUtil.getClient(), requestDTO)).thenReturn(new IccmResponseDTO());
+
+        //then
+        IccmResponseDTO response = medicalReviewService.getIccmUnder2MSummary(requestDTO);
+        Assertions.assertNotNull(response);
+
+    }
+
+    @Test
+    void createICCMUnder5Years() {
+        //given
+        UnderFiveIccmDTO requestDTO = TestDataProvider.getUnderFiveIccmDTO();
+
+        //when
+        when(fhirServiceApiInterface.createICCMUnder5Years(CommonUtil.getAuthToken(), CommonUtil.getClient(), requestDTO)).thenReturn(new HashMap<String, String>());
+        //then
+        Map<String, String> response = medicalReviewService.createICCMUnder5Years(requestDTO);
+        Assertions.assertNotNull(response);
+
+    }
+
+    @Test
+    void savePncMedicalReview() {
+        //given
+        PncMedicalReviewDTO requestDTO = TestDataProvider.getPncMedicalReviewDTO();
+
+        //when
+        when(fhirServiceApiInterface.createPncMedicalReview(CommonUtil.getAuthToken(), CommonUtil.getClient(), requestDTO)).thenReturn(new HashMap<String, String>());
+        //then
+        Map<String, String> response = medicalReviewService.savePncMedicalReview(requestDTO);
+        Assertions.assertNotNull(response);
+
+    }
+
+    @Test
+    void getIccmUnder5YSummary() {
+        //given
+        MedicalReviewRequestDTO requestDTO = TestDataProvider.getMedicalReviewRequestDTO();
+
+        //when
+        when(fhirServiceApiInterface.getIccmUnder5YSummary(CommonUtil.getAuthToken(), CommonUtil.getClient(), requestDTO)).thenReturn(new IccmResponseDTO());
+        //then
+        IccmResponseDTO response = medicalReviewService.getIccmUnder5YSummary(requestDTO);
+        Assertions.assertNotNull(response);
+    }
+
+    @Test
+    void getPregnancyMedicalReviewDetails() {
+        //given
+        RequestDTO requestDTO = TestDataProvider.getRequestDTO();
+
+        //when
+        when(fhirServiceApiInterface.getPregnancyMedicalReviewDetails(CommonUtil.getAuthToken(), CommonUtil.getClient(), requestDTO)).thenReturn(new MedicalReviewPregnancySummaryDetailsDTO());
+        //then
+        MedicalReviewPregnancySummaryDetailsDTO response = medicalReviewService.getPregnancyMedicalReviewDetails(requestDTO);
+        Assertions.assertNotNull(response);
+    }
+
+    @Test
+    void getPNCMedicalReviewDetails() {
+        //given
+        RequestDTO requestDTO = TestDataProvider.getRequestDTO();
+
+        //when
+        when(fhirServiceApiInterface.getPncDetails(CommonUtil.getAuthToken(), CommonUtil.getClient(), requestDTO)).thenReturn(new PncMedicalReviewDTO());
+        //then
+        PncMedicalReviewDTO response = medicalReviewService.getPNCMedicalReviewDetails(requestDTO);
+        Assertions.assertNotNull(response);
+    }
+
+    @Test
+    void getPatientWeight() {
+        //given
+        RequestDTO requestDTO = TestDataProvider.getRequestDTO();
+
+        //when
+        when(fhirServiceApiInterface.getWeight(CommonUtil.getAuthToken(), CommonUtil.getClient(), requestDTO)).thenReturn(new HashMap<String, Double>());
+        //then
+        Map<String, Double> response = medicalReviewService.getPatientWeight(requestDTO);
+        Assertions.assertNotNull(response);
+    }
+
+    @Test
+    void getPatientBp() {
+        //given
+        RequestDTO requestDTO = TestDataProvider.getRequestDTO();
+
+        //when
+        when(fhirServiceApiInterface.getBp(CommonUtil.getAuthToken(), CommonUtil.getClient(), requestDTO)).thenReturn(new HashMap<String, Double>());
+        //then
+        Map<String, Double>  response = medicalReviewService.getPatientBp(requestDTO);
+        Assertions.assertNotNull(response);
+    }
+
+    @Test
+    void getLabourMotherAndNeonateDetails() {
+        //given
+        RequestDTO requestDTO = TestDataProvider.getRequestDTO();
+
+        //when
+        when(fhirServiceApiInterface.getLabourMotherAndNeonateDetails(CommonUtil.getAuthToken(), CommonUtil.getClient(), requestDTO)).thenReturn(new MotherNeonateDTO());
+        //then
+        MotherNeonateDTO response = medicalReviewService.getLabourMotherAndNeonateDetails(requestDTO);
+        Assertions.assertNotNull(response);
+    }
+
+}

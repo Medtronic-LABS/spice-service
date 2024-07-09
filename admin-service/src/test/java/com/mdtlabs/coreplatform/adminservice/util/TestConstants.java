@@ -10,6 +10,7 @@ public class TestConstants {
     public static final String LAB_TEST_NAME = "Lipids";
     public static final String SECOND_LAB_TEST_NAME = "HbA1c";
     public static final Long ONE = 1l;
+    public static final String STRING_ONE = "1";
     public static final String MEDICATION_NAME = "Paracetamol";
     public static final int TEN = 10;
     public static final Long TWO = 2l;
@@ -23,7 +24,7 @@ public class TestConstants {
     public static final String ABBREVIATION = "testAbbreviation";
     public static final String DESCRIPTION = "testDescription";
     public static final String OFFSET = "testOffset";
-
-
-    
+    public static final String READ_TIME_OUT =  "readTimeOut";
+    public static final String CONNECTION_TIME_OUT =  "connectionTimeOut";
+    public static final int INT_ONE = 1;
 }

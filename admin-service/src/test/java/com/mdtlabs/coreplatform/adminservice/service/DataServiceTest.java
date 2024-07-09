@@ -14,21 +14,21 @@ import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
-import org.modelmapper.ModelMapper;
-import org.modelmapper.TypeToken;
+import org.mockito.junit.jupiter.MockitoSettings;
+import org.mockito.quality.Strictness;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageImpl;
-import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
-import org.springframework.data.domain.Sort;
-import org.springframework.data.domain.Sort.Direction;
 import org.springframework.data.domain.Sort.Order;
 
 import com.mdtlabs.coreplatform.adminservice.model.dto.ChiefdomDTO;
 import com.mdtlabs.coreplatform.adminservice.model.dto.DataRequestDTO;
 import com.mdtlabs.coreplatform.adminservice.model.dto.DistrictDTO;
+import com.mdtlabs.coreplatform.adminservice.model.entity.Culture;
 import com.mdtlabs.coreplatform.adminservice.model.entity.HealthFacilityTypes;
 import com.mdtlabs.coreplatform.adminservice.repository.ChiefdomRepository;
+import com.mdtlabs.coreplatform.adminservice.repository.CountryRepository;
+import com.mdtlabs.coreplatform.adminservice.repository.CultureRespository;
 import com.mdtlabs.coreplatform.adminservice.repository.DistrictRepository;
 import com.mdtlabs.coreplatform.adminservice.repository.HealthFacilityTypeRepository;
 import com.mdtlabs.coreplatform.adminservice.repository.VillageRepository;
@@ -40,14 +40,17 @@ import com.mdtlabs.coreplatform.commonservice.common.Constants;
 import com.mdtlabs.coreplatform.commonservice.common.model.dto.ResponseListDTO;
 import com.mdtlabs.coreplatform.commonservice.common.model.dto.SearchRequestDTO;
 import com.mdtlabs.coreplatform.commonservice.common.model.dto.VillageDTO;
+import com.mdtlabs.coreplatform.commonservice.common.model.entity.ApiRolePermission;
 import com.mdtlabs.coreplatform.commonservice.common.model.entity.Chiefdom;
+import com.mdtlabs.coreplatform.commonservice.common.model.entity.Country;
 import com.mdtlabs.coreplatform.commonservice.common.model.entity.District;
-import com.mdtlabs.coreplatform.commonservice.common.model.entity.HealthFacility;
 import com.mdtlabs.coreplatform.commonservice.common.model.entity.Village;
+import com.mdtlabs.coreplatform.commonservice.common.repository.ApiRolePermissionRepository;
 import com.mdtlabs.coreplatform.commonservice.common.util.Pagination;
 
 @ExtendWith(MockitoExtension.class)
-public class DataServiceTest {
+@MockitoSettings(strictness = Strictness.LENIENT)
+class DataServiceTest {
 
     @InjectMocks
     private DataServiceImpl dataService;
@@ -59,10 +62,19 @@ public class DataServiceTest {
     private ChiefdomRepository ChiefdomRepository;
 
     @Mock
+    ApiRolePermissionRepository apiRolePermissionRepository;
+
+    @Mock
     private DistrictRepository districtRepository;
 
     @Mock
+    CultureRespository cultureRespository;
+
+    @Mock
     private HealthFacilityTypeRepository healthFacilityTypeRepository;
+
+    @Mock
+    CountryRepository countryRepository;
 
     @Test
     void getVillages() {
@@ -150,20 +162,39 @@ public class DataServiceTest {
         requestDTO.setUserBased(true);
         List<Order> orders = List.of(Order.by("districtName"), Order.by("chiefdomName"), Order.by("villageName"));
         Pageable pageable = Pagination.setPagination(0, 10, orders);
-        
+        TestDataProvider.init();
+        TestDataProvider.getStaticMock();
+
         List<Map<String, Object>> regionDetails = List.of(new HashMap<>());
         Page<Map<String, Object>> regionDetailsPage = new PageImpl<>(regionDetails);
-        // when(CommonUtil.isValidSearchData(requestDTO.getSearchTerm(), Constants.SEARCH_TERM)).thenReturn(true);
+        when(CommonUtil.isValidSearchData(requestDTO.getSearchTerm(), Constants.SEARCH_TERM)).thenReturn(false);
+        ResponseListDTO<Map<String, Object>> response = dataService.getRegionDetails(requestDTO);
+        assertNotNull(response);
+        requestDTO.setSearchTerm("ab");
+        when(CommonUtil.isValidSearchData(requestDTO.getSearchTerm(), Constants.SEARCH_TERM)).thenReturn(true);
 
         when(villageRepository.getRegionDetailsByCountry(requestDTO.getCountryId(), requestDTO.getSearchTerm(), pageable)).thenReturn(regionDetailsPage);
-
-        ResponseListDTO<Map<String, Object>> response = dataService.getRegionDetails(requestDTO);
+        response = dataService.getRegionDetails(requestDTO);
         assertNotNull(response);
 
         pageable = null;
         requestDTO.setLimit(0);
         when(villageRepository.getRegionDetailsByCountry(requestDTO.getCountryId(), requestDTO.getSearchTerm(), pageable)).thenReturn(regionDetailsPage);
         response = dataService.getRegionDetails(requestDTO);
+        assertNotNull(response);
+
+        TestDataProvider.cleanUp();
+    }
+
+    @Test
+    void getApiRolePermissionsByServiceName() {
+        //given
+        List<ApiRolePermission> apiRolePermissions = new ArrayList<>();
+        //when
+        when(apiRolePermissionRepository.findByServiceName(TestConstants.FIRST_NAME)).thenReturn(apiRolePermissions);
+
+        //then
+        List<ApiRolePermission> response = dataService.getApiRolePermissionsByServiceName(TestConstants.FIRST_NAME);
         assertNotNull(response);
     }
 
@@ -185,5 +216,31 @@ public class DataServiceTest {
         List<VillageDTO> response = dataService.getVillagesByIds(ids);
         assertNotNull(response);
 
-    }    
+    }
+
+    @Test
+    void getCountriesPhoneCodes() {
+        //given
+        List<Country> countries = List.of(TestDataProvider.getCountry());
+
+        //when
+        when(countryRepository.findByIsDeletedFalseAndIsActiveTrue()).thenReturn(countries);
+
+        //then
+        List<String> response = dataService.getCountriesPhoneCodes();
+        assertNotNull(response);
+    }
+
+    @Test
+    void getCultures() {
+        //given
+        List<Culture> cultures = List.of(TestDataProvider.getCulture());
+
+        //when
+        when(cultureRespository.findAll()).thenReturn(cultures);
+
+        //then
+        List<Culture> response = dataService.getCultures();
+        assertNotNull(response);
+    }
 }
