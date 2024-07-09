@@ -36,4 +36,14 @@ public class PrescriptionDTO {
 
     private Boolean isActive;
 
+    private Code codeDetails;
+
+    @Data
+    public static class Code {
+
+        private String code;
+
+        private String url;
+    }
+
 }

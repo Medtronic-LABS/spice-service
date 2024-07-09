@@ -64,4 +64,6 @@ public class StaticMetaDataResponseDTO {
 
 	private List<MetaDataDTO> dosageFrequencies;
 
+	private List<MetaDataDTO> immunisationStatus;
+
 }

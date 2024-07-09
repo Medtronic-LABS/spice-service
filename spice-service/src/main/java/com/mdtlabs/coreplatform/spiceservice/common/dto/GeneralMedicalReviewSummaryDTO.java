@@ -43,4 +43,6 @@ public class GeneralMedicalReviewSummaryDTO {
 
     private ProvenanceDTO provenance;
 
+    private ReferralDetailsDTO referralDetails;
+
 }

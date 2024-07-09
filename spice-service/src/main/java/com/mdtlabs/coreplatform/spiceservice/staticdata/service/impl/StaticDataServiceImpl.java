@@ -319,6 +319,9 @@ public class StaticDataServiceImpl implements StaticDataService {
             case Constants.NEONATE_OUTCOME:
                 staticData.setNeonateOutcome(getOtherMetaDetails(Constants.NEONATE_OUTCOME, metaDatas));
                 break;
+            case Constants.IMMUNISATION_STATUS:
+                staticData.setImmunisationStatus(getOtherMetaDetails(Constants.IMMUNISATION_STATUS, metaDatas));
+                break;
             default:
                 break;
         }
