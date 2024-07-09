@@ -37,6 +37,9 @@ public class Symptom {
     @Column(name = FieldConstants.CATEGORY)
     private String category;
 
+    @Column(name = FieldConstants.DISEASE_TYPE)
+    private String diseaseType;
+
     @Column(name = FieldConstants.VALUE)
 	private String value;
     

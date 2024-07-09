@@ -24,6 +24,8 @@ public class ObservationDTO {
 
     private int numberValue;
 
+    private BirthHistoryDTO birthHistoryDTO;
+
     private Date dateValue;
 
     private Double pulse;

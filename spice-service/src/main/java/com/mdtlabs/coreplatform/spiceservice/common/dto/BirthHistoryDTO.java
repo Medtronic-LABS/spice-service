@@ -15,9 +15,7 @@ public class BirthHistoryDTO {
 
     private Double birthWeight;
 
-    private Date lastMenstrualPeriod;
+    private Integer gestationalAge;
 
-    private Date dateOfDelivery;
-
-    private List<String> BreathingProblem;
+    private Boolean haveBreathingProblem;
 }

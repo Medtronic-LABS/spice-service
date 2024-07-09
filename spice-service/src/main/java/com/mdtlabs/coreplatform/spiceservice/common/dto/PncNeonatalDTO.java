@@ -18,6 +18,8 @@ public class PncNeonatalDTO {
 
     private Boolean newbornReferredToSBCU;
 
+    private Integer gestationalAge;
+
     private List<String> pncNeonatalSigns;
 
     private String otherSigns;
