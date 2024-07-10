@@ -322,6 +322,9 @@ public class StaticDataServiceImpl implements StaticDataService {
             case Constants.IMMUNISATION_STATUS:
                 staticData.setImmunisationStatus(getOtherMetaDetails(Constants.IMMUNISATION_STATUS, metaDatas));
                 break;
+            case Constants.MUAC:
+                staticData.setMuac(getOtherMetaDetails(Constants.MUAC, metaDatas));
+                break;
             default:
                 break;
         }

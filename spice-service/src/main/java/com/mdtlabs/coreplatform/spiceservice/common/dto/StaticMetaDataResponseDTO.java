@@ -66,4 +66,6 @@ public class StaticMetaDataResponseDTO {
 
 	private List<MetaDataDTO> immunisationStatus;
 
+	private List<MetaDataDTO> muac;
+
 }

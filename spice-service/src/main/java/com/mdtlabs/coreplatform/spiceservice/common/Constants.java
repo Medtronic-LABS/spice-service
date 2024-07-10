@@ -102,7 +102,7 @@ public class Constants {
     public static final String PRESCRIPTION_STATUS = "Prescription Created SuccessFully";
     public static final String SIGNATURE_FILE_NAME = "prescsign.jpeg";
     public static final String DOSAGE_FREQUENCY = "dosage_frequency";
-    public static final String MUAC = "MUAC";
+    public static final String MUAC = "muac";
     public static final String MUAC_RED = "Red";
     public static final String MUAC_YELLOW = "Yellow";
     public static final String MUAC_GREEN = "Green";

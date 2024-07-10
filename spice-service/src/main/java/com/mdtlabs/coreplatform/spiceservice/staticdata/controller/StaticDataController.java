@@ -100,7 +100,7 @@ public class StaticDataController {
     public SuccessResponse<StaticMetaDataResponseDTO> getStaticMetaDataForICCMUnderFiveYears() {
         List<String> metaNames = List.of(Constants.EXAMINATION, Constants.SYSTEMIC_EXAMINATION,
                 Constants.SYMPTOMS_BY_CATEGORY, Constants.DOSAGE_FREQUENCY, Constants.DIAGNOSIS,
-                Constants.PATIENT_STATUS, Constants.IMMUNISATION_STATUS);
+                Constants.PATIENT_STATUS, Constants.IMMUNISATION_STATUS, Constants.MUAC);
         return new SuccessResponse<>(SuccessCode.GET_USER_STATIC_DATA, staticDataService.getMetadata(metaNames,
                 Constants.AGE_UNDER_5Y),
                 HttpStatus.OK);
