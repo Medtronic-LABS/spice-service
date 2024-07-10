@@ -3,6 +3,7 @@ package com.mdtlabs.coreplatform.spiceservice.common.model;
 import java.util.Date;
 import java.util.List;
 
+import com.mdtlabs.coreplatform.spiceservice.common.enumeration.InteractionMode;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.EnumType;
@@ -74,6 +75,14 @@ public class CallRegister extends BaseEntity {
 
     @Column(name = FieldConstants.VILLAGE_ID)
     private String villageId;
+
+    @Enumerated(EnumType.STRING)
+    @Column(name = FieldConstants.FIRST_INTERACTION_MODE)
+    private InteractionMode firstInteractionMode;
+
+    @Enumerated(EnumType.STRING)
+    @Column(name = FieldConstants.LAST_INTERACTION_MODE)
+    private InteractionMode lastInteractionMode;
 
     @Column(name = FieldConstants.CALLED_AT)
     private Long calledAt;

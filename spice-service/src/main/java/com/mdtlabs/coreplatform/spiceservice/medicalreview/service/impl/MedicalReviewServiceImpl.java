@@ -21,6 +21,7 @@ import com.mdtlabs.coreplatform.spiceservice.common.dto.RequestDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.UnderFiveIccmDTO;
 
 import com.mdtlabs.coreplatform.spiceservice.common.enumeration.AppointmentType;
+import com.mdtlabs.coreplatform.spiceservice.common.enumeration.InteractionMode;
 import com.mdtlabs.coreplatform.spiceservice.common.model.CallRegister;
 import com.mdtlabs.coreplatform.spiceservice.followup.repository.CallRegisterRepository;
 import com.mdtlabs.coreplatform.spiceservice.followup.service.FollowUpService;
@@ -229,9 +230,10 @@ public class MedicalReviewServiceImpl implements MedicalReviewService {
     private void createMedicalReviewFollowUp(GeneralMedicalReviewSummaryDTO summaryDTO) {
         boolean hasNextVisitDate = Objects.nonNull(summaryDTO.getNextVisitDate());
         if (hasNextVisitDate) {
+            closeFollowUps(summaryDTO, summaryDTO.getReferralTicketType(), List.of(AppointmentType.REFERRED));
             createFollowUp(summaryDTO);
         } else {
-            closeFollowUps(summaryDTO);
+            closeFollowUps(summaryDTO, summaryDTO.getReferralTicketType(), List.of(AppointmentType.REFERRED, AppointmentType.MEDICAL_REVIEW));
         }
     }
 
@@ -248,14 +250,17 @@ public class MedicalReviewServiceImpl implements MedicalReviewService {
     /**
      * Close followups
      *
-     * @param summaryDTO - summary object
+     * @param summaryDTO         - summary object
+     * @param referralTicketType - referral ticket type
+     * @param appointmentTypes   - appointment types
      */
-    private void closeFollowUps(GeneralMedicalReviewSummaryDTO summaryDTO) {
+    private void closeFollowUps(GeneralMedicalReviewSummaryDTO summaryDTO, String referralTicketType, List<AppointmentType> appointmentTypes) {
         List<CallRegister> callRegisters = callRegisterRepository.findByMemberIdAndEncounterTypeAndTypeInAndIsCompletedAndIsDeletedFalse(
-                summaryDTO.getMemberId(), summaryDTO.getReferralTicketType(), List.of(AppointmentType.REFERRED, AppointmentType.MEDICAL_REVIEW), Boolean.FALSE);
+                summaryDTO.getMemberId(), referralTicketType, appointmentTypes, Boolean.FALSE);
         callRegisters.stream()
                 .forEach(callRegister -> {
                     callRegister.setIsCompleted(Boolean.TRUE);
+                    callRegister.setLastInteractionMode(InteractionMode.MEDICAL_REVIEW);
                     callRegisterRepository.save(callRegister);
                 });
     }
@@ -274,11 +279,13 @@ public class MedicalReviewServiceImpl implements MedicalReviewService {
         followUpDTO.setPatientStatus(Constants.ON_TREATMENT);
         followUpDTO.setHouseholdId(summaryDTO.getHouseholdId());
         followUpDTO.setNextVisitDate(summaryDTO.getNextVisitDate());
-        followUpDTO.setEncounterDate(summaryDTO.getProvenance().getCreatedAt());
+        followUpDTO.setEncounterDate(summaryDTO.getProvenance().getModifiedDate());
         followUpDTO.setMemberId(summaryDTO.getMemberId());
         followUpDTO.setType(AppointmentType.MEDICAL_REVIEW);
         followUpDTO.setEncounterId(summaryDTO.getId());
         followUpDTO.setVillageId(summaryDTO.getVillageId());
+        followUpDTO.setFirstInteractionMode(InteractionMode.MEDICAL_REVIEW);
+        followUpDTO.setProvenance(summaryDTO.getProvenance());
         return followUpDTO;
     }
 

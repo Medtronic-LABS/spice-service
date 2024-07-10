@@ -90,6 +90,8 @@ public class FollowUpServiceImpl implements FollowUpService {
         CallRegister callRegister = mapper.map(followUp, CallRegister.class);
         callRegister.setIsCompleted(Boolean.FALSE);
         callRegister.setAttempts(Constants.ZERO);
+        callRegister.setCreatedBy(followUp.getProvenance().getSpiceUserId());
+        callRegister.setUpdatedBy(followUp.getProvenance().getSpiceUserId());
         processFollowUpData(followUp, callRegister);
         callRegister = callRegisterRepository.save(callRegister);
         if (Objects.nonNull(followUp.getFollowUpDetails())) {
@@ -97,6 +99,8 @@ public class FollowUpServiceImpl implements FollowUpService {
             followUp.getFollowUpDetails().forEach(followUpDetail -> {
                 CallRegisterDetail callRegisterDetail = mapper.map(followUpDetail, CallRegisterDetail.class);
                 callRegisterDetail.setCallRegisterId(finalCallRegister.getId());
+                callRegisterDetail.setCreatedBy(followUp.getProvenance().getSpiceUserId());
+                callRegisterDetail.setUpdatedBy(followUp.getProvenance().getSpiceUserId());
                 callRegisterDetailRepository.save(callRegisterDetail);
             });
         }
@@ -118,12 +122,17 @@ public class FollowUpServiceImpl implements FollowUpService {
         mapper.getConfiguration().setPropertyCondition(Conditions.isNotNull());
         mapper.map(followUp, callRegister);
         processFollowUpData(followUp, callRegister);
+        callRegister.setUpdatedBy(followUp.getProvenance().getSpiceUserId());
         callRegister = callRegisterRepository.save(callRegister);
         if (Objects.nonNull(followUp.getFollowUpDetails())) {
             CallRegister finalCallRegister = callRegister;
             followUp.getFollowUpDetails().forEach(followUpDetail -> {
                 CallRegisterDetail callRegisterDetail = mapper.map(followUpDetail, CallRegisterDetail.class);
                 callRegisterDetail.setCallRegisterId(finalCallRegister.getId());
+                if (Objects.isNull(callRegisterDetail.getId())) {
+                    callRegisterDetail.setCreatedBy(followUp.getProvenance().getSpiceUserId());
+                }
+                callRegisterDetail.setUpdatedBy(followUp.getProvenance().getSpiceUserId());
                 callRegisterDetailRepository.save(callRegisterDetail);
             });
         }

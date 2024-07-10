@@ -22,6 +22,7 @@ import com.mdtlabs.coreplatform.spiceservice.common.dto.ReferralDetailsDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.ReferralTicketDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.RequestDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.enumeration.AppointmentType;
+import com.mdtlabs.coreplatform.spiceservice.common.enumeration.InteractionMode;
 import com.mdtlabs.coreplatform.spiceservice.common.model.CallRegister;
 import com.mdtlabs.coreplatform.spiceservice.followup.repository.CallRegisterRepository;
 import com.mdtlabs.coreplatform.spiceservice.followup.service.FollowUpService;
@@ -181,7 +182,7 @@ public class PatientServiceImpl implements PatientService {
      */
     private void createReferralFollowUp(ReferralDetailsDTO referralDetailsDTO) {
         if (referralDetailsDTO.isReferred()) {
-            closeFollowUps(referralDetailsDTO);
+            closeFollowUps(referralDetailsDTO, referralDetailsDTO.getCategory(), List.of(AppointmentType.REFERRED, AppointmentType.MEDICAL_REVIEW));
             createFollowUp(referralDetailsDTO);
         }
     }
@@ -190,13 +191,16 @@ public class PatientServiceImpl implements PatientService {
      * Close followups
      *
      * @param referralDetailsDTO - referralDetailsDTO object
+     * @param referralTicketType - referral ticket type
+     * @param appointmentTypes   - appointment types
      */
-    private void closeFollowUps(ReferralDetailsDTO referralDetailsDTO) {
+    private void closeFollowUps(ReferralDetailsDTO referralDetailsDTO, String referralTicketType, List<AppointmentType> appointmentTypes) {
         List<CallRegister> callRegisters = callRegisterRepository.findByMemberIdAndEncounterTypeAndTypeInAndIsCompletedAndIsDeletedFalse(
-                referralDetailsDTO.getMemberId(), referralDetailsDTO.getCategory(), List.of(AppointmentType.REFERRED, AppointmentType.MEDICAL_REVIEW), Boolean.FALSE);
+                referralDetailsDTO.getMemberId(), referralTicketType, appointmentTypes, Boolean.FALSE);
         callRegisters.stream()
                 .forEach(callRegister -> {
                     callRegister.setIsCompleted(Boolean.TRUE);
+                    callRegister.setLastInteractionMode(InteractionMode.MEDICAL_REVIEW);
                     callRegisterRepository.save(callRegister);
                 });
     }
@@ -226,11 +230,13 @@ public class PatientServiceImpl implements PatientService {
         followUpDTO.setEncounterName(referralDetailsDTO.getAssessmentName());
         followUpDTO.setPatientStatus(Constants.REFERRED);
         followUpDTO.setHouseholdId(referralDetailsDTO.getHouseholdId());
-        followUpDTO.setEncounterDate(referralDetailsDTO.getProvenance().getCreatedAt());
+        followUpDTO.setEncounterDate(referralDetailsDTO.getProvenance().getModifiedDate());
         followUpDTO.setMemberId(referralDetailsDTO.getMemberId());
         followUpDTO.setType(AppointmentType.REFERRED);
         followUpDTO.setEncounterId(referralDetailsDTO.getEncounterId());
         followUpDTO.setVillageId(referralDetailsDTO.getVillageId());
+        followUpDTO.setFirstInteractionMode(InteractionMode.MEDICAL_REVIEW);
+        followUpDTO.setProvenance(referralDetailsDTO.getProvenance());
         return followUpDTO;
     }
 

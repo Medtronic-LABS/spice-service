@@ -66,6 +66,7 @@ app:
    followup-pnc-visit-in-days: ${FOLLOWUP_PNC_VISIT_IN_DAYS:2}
    followup-child-visit-in-days: ${FOLLOWUP_CHILD_VISIT_IN_DAYS:2}
    smart-anc: ${SMART_ANC_ENABLED}
+   jobUserName: ${JOB_USER_NAME}
 
 cloud:
   aws:

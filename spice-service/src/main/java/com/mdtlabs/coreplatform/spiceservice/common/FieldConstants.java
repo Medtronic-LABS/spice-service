@@ -72,4 +72,6 @@ public class FieldConstants {
     public static final String LATITUDE = "latitude";
     public static final String LONGITUDE = "longitude";
     public static final String REASON = "reason";
+    public static final String FIRST_INTERACTION_MODE = "first_interaction_mode";
+    public static final String LAST_INTERACTION_MODE = "last_interaction_mode";
     }

@@ -1,6 +1,7 @@
 package com.mdtlabs.coreplatform.spiceservice.common.dto;
 
 import com.mdtlabs.coreplatform.spiceservice.common.enumeration.AppointmentType;
+import com.mdtlabs.coreplatform.spiceservice.common.enumeration.InteractionMode;
 import lombok.Data;
 
 import java.util.Date;
@@ -55,6 +56,10 @@ public class FollowUpDTO {
     private String referredSiteId;
 
     private String villageId;
+
+    private InteractionMode firstInteractionMode;
+
+    private InteractionMode lastInteractionMode;
 
     private ProvenanceDTO provenance;
 

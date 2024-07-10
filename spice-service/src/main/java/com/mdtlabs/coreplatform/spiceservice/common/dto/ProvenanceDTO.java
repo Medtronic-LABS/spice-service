@@ -16,7 +16,9 @@ public class ProvenanceDTO {
 
     private String userId;
 
+    private Long spiceUserId;
+
     private String organizationId;
 
-    private Date createdAt;
+    private Date modifiedDate;
 }

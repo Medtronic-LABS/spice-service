@@ -3,6 +3,7 @@ package com.mdtlabs.coreplatform.spiceservice.followup.controller;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.FollowUpCriteria;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.RequestDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.FollowUpDTO;
+import com.mdtlabs.coreplatform.spiceservice.common.enumeration.InteractionMode;
 import com.mdtlabs.coreplatform.spiceservice.followup.service.FollowUpService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.validation.annotation.Validated;
@@ -37,6 +38,7 @@ public class FollowUpController {
      */
     @PostMapping("/create")
     public FollowUpDTO createFollowUp(@RequestBody FollowUpDTO followUp) {
+        followUp.setFirstInteractionMode(InteractionMode.FOLLOW_UP);
         return followUpService.createFollowUp(followUp);
     }
 
@@ -48,6 +50,7 @@ public class FollowUpController {
      */
     @PostMapping("/update")
     public FollowUpDTO updateFollowUp(@RequestBody FollowUpDTO followUp) {
+        followUp.setLastInteractionMode(InteractionMode.FOLLOW_UP);
         return followUpService.updateFollowUp(followUp);
     }
 
