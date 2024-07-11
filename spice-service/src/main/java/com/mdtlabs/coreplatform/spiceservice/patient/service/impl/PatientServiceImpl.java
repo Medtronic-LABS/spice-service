@@ -197,8 +197,7 @@ public class PatientServiceImpl implements PatientService {
     private void closeFollowUps(ReferralDetailsDTO referralDetailsDTO, String referralTicketType, List<AppointmentType> appointmentTypes) {
         List<CallRegister> callRegisters = callRegisterRepository.findByMemberIdAndEncounterTypeAndTypeInAndIsCompletedAndIsDeletedFalse(
                 referralDetailsDTO.getMemberId(), referralTicketType, appointmentTypes, Boolean.FALSE);
-        callRegisters.stream()
-                .forEach(callRegister -> {
+        callRegisters.forEach(callRegister -> {
                     callRegister.setIsCompleted(Boolean.TRUE);
                     callRegister.setLastInteractionMode(InteractionMode.MEDICAL_REVIEW);
                     callRegisterRepository.save(callRegister);

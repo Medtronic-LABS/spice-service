@@ -8,6 +8,7 @@ import com.mdtlabs.coreplatform.spiceservice.common.model.CallRegister;
 import com.mdtlabs.coreplatform.spiceservice.followup.repository.CallRegisterRepository;
 import com.mdtlabs.coreplatform.spiceservice.followup.service.FollowUpService;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 
 import com.mdtlabs.coreplatform.commonservice.common.CommonUtil;
@@ -32,33 +33,70 @@ public class AssessmentServiceImpl implements AssessmentService {
     @Autowired
     private CallRegisterRepository callRegisterRepository;
 
+    @Value("${app.successful-call-attempts}")
+    private int successfulCallAttempts;
+
     /**
      * {@inheritDoc}
      */
     @Override
     public AssessmentDTO createAssessment(AssessmentDTO assessmentDTO) {
+        setReferralTicketType(assessmentDTO);
+        preAssessmentFollowUp(assessmentDTO);
         AssessmentDTO patientAssessmentDTO = fhirServiceApiInterface.assessmentCreate(CommonUtil.getAuthToken(), CommonUtil.getClient(), assessmentDTO);
         assessmentDTO.setId(patientAssessmentDTO.getId());
         assessmentDTO.setReferralTicketType(patientAssessmentDTO.getReferralTicketType());
-        createAssessmentFollowUp(assessmentDTO);
+        postAssessmentFollowUp(assessmentDTO);
         return assessmentDTO;
     }
 
     /**
-     * Create Assessment followup
+     * This method is used to set referral ticket type
      *
      * @param assessmentDTO - assessment object
      */
-    private void createAssessmentFollowUp(AssessmentDTO assessmentDTO) {
-        switch (assessmentDTO.getReferralTicketType()) {
-            case Constants.ICCM:
-                createICCMFollowUp(assessmentDTO);
-                break;
-            case Constants.RMNCH:
-                createRMNCHFollowUp(assessmentDTO);
-                break;
-            default:
-                break;
+    private void setReferralTicketType(AssessmentDTO assessmentDTO) {
+        String assessmentType = assessmentDTO.getAssessmentType();
+        if (Constants.ICCM.equals(assessmentType) || Constants.OTHER_SYMPTOMS.equals(assessmentType)) {
+            assessmentDTO.setReferralTicketType(Constants.ICCM);
+        } else if (Constants.ANC.equals(assessmentType) || Constants.PNC_MOTHER.equals(assessmentType) ||
+                Constants.PNC_NEONATE.equals(assessmentType) || Constants.CHILDHOOD_VISIT.equals(assessmentType)) {
+            assessmentDTO.setReferralTicketType(Constants.RMNCH);
+        }
+    }
+
+    /**
+     * Pre Assessment followup
+     *
+     * @param assessmentDTO - assessment object
+     */
+    private void preAssessmentFollowUp(AssessmentDTO assessmentDTO) {
+        boolean hasNextVisitDate = Objects.nonNull(assessmentDTO.getSummary()) && Objects.nonNull(assessmentDTO.getSummary().getNextVisitDate());
+        if (hasNextVisitDate) {
+            List<CallRegister> callRegisters = callRegisterRepository.findByMemberIdAndEncounterTypeAndTypeInAndIsCompletedAndIsDeletedFalse(
+                    assessmentDTO.getEncounter().getMemberId(), assessmentDTO.getReferralTicketType(), List.of(AppointmentType.HH_VISIT), Boolean.FALSE);
+            if (callRegisters.size() >= successfulCallAttempts) {
+                closeFollowUps(assessmentDTO, assessmentDTO.getReferralTicketType(), List.of(AppointmentType.HH_VISIT), assessmentDTO.getReferredReasons());
+                assessmentDTO.setPatientStatus(Constants.REFERRED);
+                assessmentDTO.getEncounter().setReferred(Boolean.TRUE);
+                assessmentDTO.getSummary().setReferredSiteId(assessmentDTO.getEncounter().getProvenance().getOrganizationId());
+                assessmentDTO.getSummary().setNextVisitDate(null);
+            }
+        }
+    }
+
+
+    /**
+     * Post Assessment followup
+     *
+     * @param assessmentDTO - assessment object
+     */
+    private void postAssessmentFollowUp(AssessmentDTO assessmentDTO) {
+        String referralTicketType = assessmentDTO.getReferralTicketType();
+        if (Constants.ICCM.equals(referralTicketType)) {
+            createICCMFollowUp(assessmentDTO);
+        } else if (Constants.RMNCH.equals(referralTicketType)) {
+            createRMNCHFollowUp(assessmentDTO);
         }
     }
 
@@ -129,10 +167,10 @@ public class AssessmentServiceImpl implements AssessmentService {
                     .filter(callRegister -> reasons.equals(Arrays.stream(callRegister.getReason().split(Constants.COMMA))
                             .map(String::trim).sorted().toList())).toList();
         }
-        callRegisters.stream()
-                .forEach(callRegister -> {
+        callRegisters.forEach(callRegister -> {
                     callRegister.setIsCompleted(Boolean.TRUE);
                     callRegister.setLastInteractionMode(InteractionMode.ASSESSMENT);
+                    callRegister.setUpdatedBy(assessmentDTO.getEncounter().getProvenance().getSpiceUserId());
                     callRegisterRepository.save(callRegister);
                 });
     }
