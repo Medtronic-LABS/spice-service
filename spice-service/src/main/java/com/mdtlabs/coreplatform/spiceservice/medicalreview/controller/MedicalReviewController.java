@@ -1,5 +1,6 @@
 package com.mdtlabs.coreplatform.spiceservice.medicalreview.controller;
 
+import java.util.List;
 import java.util.Map;
 
 import org.springframework.beans.factory.annotation.Autowired;
@@ -19,6 +20,7 @@ import com.mdtlabs.coreplatform.spiceservice.common.dto.MedicalReviewHistoryDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.MedicalReviewPregnancyDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.MedicalReviewPregnancySummaryDetailsDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.MedicalReviewRequestDTO;
+import com.mdtlabs.coreplatform.spiceservice.common.dto.MotherAndNeonateSumaryDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.MotherDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.MotherNeonateDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.ObservationDTO;
@@ -80,6 +82,18 @@ public class MedicalReviewController {
     public SuccessResponse<GeneralMedicalReviewSummaryDTO> createSummaryDetails(@RequestBody GeneralMedicalReviewSummaryDTO requestDTO) {
         return new SuccessResponse<>(SuccessCode.MEDICAL_REVIEW_CREATED,
                 medicalReviewService.saveSummaryDetails(requestDTO) , HttpStatus.OK);
+    }
+
+    /**
+     * Saves medical review summay details.
+     *
+     * @param requestDTO
+     * @return
+     */
+    @PostMapping("/mother-neonate/summary-create")
+    public SuccessResponse<MotherAndNeonateSumaryDTO> createMotherAndNeonateSummaryDetails(@RequestBody MotherAndNeonateSumaryDTO requestDTO) {
+        return new SuccessResponse<>(SuccessCode.MEDICAL_REVIEW_CREATED,
+                medicalReviewService.saveMotherNeonateSummaryDetails(requestDTO) , HttpStatus.OK);
     }
 
     /**

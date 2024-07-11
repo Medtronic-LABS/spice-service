@@ -31,6 +31,7 @@ import com.mdtlabs.coreplatform.spiceservice.apiinterface.UserServiceApiInterfac
 import com.mdtlabs.coreplatform.spiceservice.common.Constants;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.DiseaseCategoryDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.FormMetaDTO;
+import com.mdtlabs.coreplatform.spiceservice.common.dto.FrequencyDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.HealthFacilityDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.MetaDTO;
 import com.mdtlabs.coreplatform.commonservice.common.model.dto.MetaDataDTO;
@@ -149,6 +150,7 @@ public class StaticDataServiceImpl implements StaticDataService {
                 : userResponse.getVillages().stream().map(VillageDTO::getId).toList();
         response.setVillages(adminServiceApiInterface.getVillageByIds(CommonUtil.getAuthToken(), userDTO.getClient(), villageIds));
         Menu menu = menuRepository.findByRoleName(userDTO.getRoles().get(0).getName());
+        response.setFrequency(mapper.map(metaRepository.findByCategory(Constants.MEDICATION_FREQUENCY), new TypeToken<List<FrequencyDTO>>() {}.getType()));
         response.setMenu(menu);
         response.setUserProfile(userResponse);
         response.setSmartAncEnabled(isSmartAnc);

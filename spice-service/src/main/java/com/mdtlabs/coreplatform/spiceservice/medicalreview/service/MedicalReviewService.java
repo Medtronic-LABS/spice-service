@@ -1,5 +1,6 @@
 package com.mdtlabs.coreplatform.spiceservice.medicalreview.service;
 
+import java.util.List;
 import java.util.Map;
 
 import com.mdtlabs.coreplatform.spiceservice.common.dto.BirthHistoryDTO;
@@ -9,6 +10,7 @@ import com.mdtlabs.coreplatform.spiceservice.common.dto.GeneralMedicalReviewSumm
 import com.mdtlabs.coreplatform.spiceservice.common.dto.IccmResponseDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.MedicalReviewHistoryDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.MedicalReviewRequestDTO;
+import com.mdtlabs.coreplatform.spiceservice.common.dto.MotherAndNeonateSumaryDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.MotherNeonateDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.RequestDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.UnderFiveIccmDTO;
@@ -54,6 +56,14 @@ public interface MedicalReviewService {
      * @return GeneralMedicalReviewDTO
      */
     GeneralMedicalReviewSummaryDTO saveSummaryDetails(GeneralMedicalReviewSummaryDTO summaryDTO);
+
+    /**
+     * Create General Medical Review summary for both mother and Neonate.
+     * 
+     * @param summaryDTO List of Medical Review Details
+     * @return GeneralMedicalReviewDTO
+     */
+    MotherAndNeonateSumaryDTO saveMotherNeonateSummaryDetails(MotherAndNeonateSumaryDTO summaryDTO);
 
     /**
      * Creates iccm medical review for under two months

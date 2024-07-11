@@ -3,13 +3,13 @@ package com.mdtlabs.coreplatform.spiceservice.common.dto;
 import java.util.List;
 import java.util.Set;
 
+import com.fasterxml.jackson.annotation.JsonInclude;
+import lombok.Data;
+
 import com.mdtlabs.coreplatform.commonservice.common.model.dto.UserResponseDTO;
 import com.mdtlabs.coreplatform.commonservice.common.model.dto.VillageDTO;
 import com.mdtlabs.coreplatform.commonservice.common.model.entity.ClinicalWorkflow;
 import com.mdtlabs.coreplatform.spiceservice.common.model.Menu;
-
-import com.fasterxml.jackson.annotation.JsonInclude;
-import lombok.Data;
 
 /**
  * This a DTO class for user static data.
@@ -39,4 +39,6 @@ public class StaticUserDataResponseDTO {
     private List<HealthFacilityDTO> healthFacilities;
 
     private Boolean smartAncEnabled;
+
+    private List<FrequencyDTO> frequency;
 }

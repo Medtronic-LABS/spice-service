@@ -51,4 +51,7 @@ public class Meta {
     @Column(name = FieldConstants.CATEGORY)
     private String category;
 
+    @Column(name = FieldConstants.DESCRIPTION)
+    private String description;
+
 }

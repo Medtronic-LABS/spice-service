@@ -15,6 +15,7 @@ import com.mdtlabs.coreplatform.spiceservice.common.dto.MedicalReviewHistoryDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.MedicalReviewPregnancyDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.MedicalReviewRequestDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.MedicalReviewPregnancySummaryDetailsDTO;
+import com.mdtlabs.coreplatform.spiceservice.common.dto.MotherAndNeonateSumaryDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.MotherNeonateDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.ObservationDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.RequestDTO;
@@ -81,6 +82,16 @@ public class MedicalReviewServiceImpl implements MedicalReviewService {
                 summaryDTO);
         createMedicalReviewFollowUp(summaryDTO);
         return medicalReviewSummary;
+    }
+
+    /**
+     *  {@inheritDoc}
+     */
+    @Override
+    public MotherAndNeonateSumaryDTO saveMotherNeonateSummaryDetails(
+            MotherAndNeonateSumaryDTO summaryDTO) {
+        return fhirServiceApiInterface.createMotherAndNeonateMedicalReviewSummary(
+                CommonUtil.getAuthToken(), CommonUtil.getClient(), summaryDTO);
     }
 
     /**

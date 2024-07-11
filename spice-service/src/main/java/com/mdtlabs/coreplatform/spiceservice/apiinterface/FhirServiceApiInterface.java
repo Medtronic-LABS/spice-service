@@ -29,6 +29,7 @@ import com.mdtlabs.coreplatform.spiceservice.common.dto.MedicalReviewHistoryDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.MedicalReviewPregnancyDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.MedicalReviewPregnancySummaryDetailsDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.MedicalReviewRequestDTO;
+import com.mdtlabs.coreplatform.spiceservice.common.dto.MotherAndNeonateSumaryDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.MotherNeonateDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.ObservationDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.PatientDTO;
@@ -307,6 +308,19 @@ public interface FhirServiceApiInterface {
      */
     @PostMapping("/medical-review/summary-create")
     public GeneralMedicalReviewSummaryDTO createMedicalReviewSummary(@RequestHeader("Authorization") String token, @RequestHeader("client") String client, @RequestBody GeneralMedicalReviewSummaryDTO requestDTO) throws FeignException;
+
+    /**
+     * create Medical Review ICCM general Summary for mother and Neonate.
+     * @param token auth Token
+     * @param client auth Client
+     * @param requestDTO List of Medical Review Details
+     * @return List of MedicalReviewSummaryDTO
+     * @throws FeignException
+     */
+    @PostMapping("/medical-review/mother-neonate/summary-create")
+    public MotherAndNeonateSumaryDTO createMotherAndNeonateMedicalReviewSummary(
+            @RequestHeader("Authorization") String token, @RequestHeader("client") String client,
+            @RequestBody MotherAndNeonateSumaryDTO requestDTO) throws FeignException;
 
     /**
      * Get Medical Review ICCM general Summary

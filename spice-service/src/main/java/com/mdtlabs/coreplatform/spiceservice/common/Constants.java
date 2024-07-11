@@ -115,4 +115,5 @@ public class Constants {
     public static final String REFERRAL_DATE = "referralDate";
     public static final String MEDICAL_REVIEW_DATE = "medicalReviewDate";
     public static final String IMMUNISATION_STATUS = "immunisation_status";
+    public static final String MEDICATION_FREQUENCY = "medication_frequency";
 }

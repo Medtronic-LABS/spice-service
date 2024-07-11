@@ -74,4 +74,5 @@ public class FieldConstants {
     public static final String REASON = "reason";
     public static final String FIRST_INTERACTION_MODE = "first_interaction_mode";
     public static final String LAST_INTERACTION_MODE = "last_interaction_mode";
+    public static final String DESCRIPTION = "description";
     }

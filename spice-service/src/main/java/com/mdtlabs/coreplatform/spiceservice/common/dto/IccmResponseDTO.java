@@ -15,7 +15,7 @@ public class IccmResponseDTO {
     
     private String clinicalNotes;
 
-    private String presentingcomplaints;
+    private String presentingComplaints;
 
     private List<String> systemicExamination;
 
@@ -25,9 +25,9 @@ public class IccmResponseDTO {
 
     private Map<String, List<ExaminationQA>> examination;
 
-    private Map<String, Object> signs;
-
     private String patientStatus;
+
+    private List<PrescriptionDTO> prescriptions;
 
     @Data
     public static class ExaminationQA {
