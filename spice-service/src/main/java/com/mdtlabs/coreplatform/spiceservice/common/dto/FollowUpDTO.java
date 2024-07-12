@@ -61,6 +61,8 @@ public class FollowUpDTO {
 
     private InteractionMode lastInteractionMode;
 
+    private Long calledAt;
+
     private ProvenanceDTO provenance;
 
 }

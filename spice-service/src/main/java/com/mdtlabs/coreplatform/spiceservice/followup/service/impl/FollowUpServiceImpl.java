@@ -148,7 +148,7 @@ public class FollowUpServiceImpl implements FollowUpService {
         List<FollowUpDTO> followUpList = new ArrayList<>();
         Date householdVisitDate = DateUtil.addDaysToCurrentDate(Constants.SEVEN);
         Date referralDate = DateUtil.addDaysToCurrentDate(Constants.TWO);
-        Date medicalReviewDate = DateUtil.addDaysToCurrentDate(Constants.TWO);
+        Date medicalReviewDate = DateUtil.addDaysToCurrentDate(Constants.SEVEN);
         List<CallRegister> callRegisters = callRegisterRepository.findByVillageIds(request.getVillageIds(),
                 householdVisitDate, referralDate, medicalReviewDate, Boolean.FALSE);
         callRegisters.forEach(callRegister -> {
