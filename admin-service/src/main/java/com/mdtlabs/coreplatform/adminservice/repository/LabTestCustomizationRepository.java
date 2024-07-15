@@ -1,0 +1,52 @@
+package com.mdtlabs.coreplatform.adminservice.repository;
+
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
+import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.Query;
+import org.springframework.data.repository.query.Param;
+import org.springframework.stereotype.Repository;
+
+import com.mdtlabs.coreplatform.adminservice.model.entity.LabTestCustomization;
+
+/**
+ * <p>
+ * This is the repository class of LabTestCustomization for communicate link between server side and database.
+ * </p>
+ *
+ * @author Ragul Venkatesan
+ * @since Jun 20, 2024
+ */
+@Repository
+public interface LabTestCustomizationRepository extends JpaRepository<LabTestCustomization, Long> {
+    String GET_LAB_TEST_CUSTOMIZATION = "FROM LabTestCustomization as labTestCustomization" +
+            " where (COALESCE(:searchTerm) is null OR (lower(labTestCustomization.testName)" +
+            " LIKE CONCAT('%',lower(cast(:searchTerm as text)),'%')))" +
+            " and labTestCustomization.countryId = (:countryId)" +
+            " and labTestCustomization.isDeleted=false" +
+            " and labTestCustomization.isActive=true";
+
+    /**
+     * Get the list of LabTestCustomization based on the search term and country id.
+     *
+     * @param searchTerm The search term used to filter LabTestCustomization by name. It can be null.
+     * @param countryId The id of the country for which LabTestCustomization are to be retrieved.
+     * @param pageable The pagination information (page number, size, sort order).
+     * @return A page of LabTestCustomization that match the search term and country id.
+     */
+    @Query(value = GET_LAB_TEST_CUSTOMIZATION)
+    Page<LabTestCustomization> findAllByName(@Param("searchTerm") String searchTerm,
+                                             @Param("countryId") Long countryId,
+                                             Pageable pageable);
+
+    /**
+     * Find a LabTestCustomization by its id, only if it is active and not deleted.
+     *
+     * @param id The id of the LabTestCustomization to be retrieved.
+     * @return The LabTestCustomization if found, null otherwise.
+     */
+    LabTestCustomization findByIdAndIsDeletedFalseAndIsActiveTrue(Long id);
+
+    LabTestCustomization findByUniqueNameAndCountryIdAndIsDeletedFalseAndIsActiveTrue(String uniqueName, Long countryId);
+
+}

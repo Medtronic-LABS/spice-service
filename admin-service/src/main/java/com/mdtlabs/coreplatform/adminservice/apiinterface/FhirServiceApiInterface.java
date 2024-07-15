@@ -1,7 +1,11 @@
 package com.mdtlabs.coreplatform.adminservice.apiinterface;
 
+import java.util.List;
+import java.util.Map;
+
 import feign.FeignException;
 import org.springframework.cloud.openfeign.FeignClient;
+import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestHeader;
@@ -36,5 +40,15 @@ public interface FhirServiceApiInterface {
     HealthFacilityRequestDTO deleteOrganization(@RequestHeader(Constants.AUTHORIZATION) String token,
                                                 @RequestHeader(Constants.CLIENT) String client,
                                                 @RequestBody String healthFacilityId) throws FeignException;
+
+    @PostMapping("/fhir-resources")
+    List<String> getAllFhirResources(@RequestHeader(Constants.AUTHORIZATION) String token,
+                                     @RequestHeader(Constants.CLIENT) String client) throws FeignException;
+
+    @PostMapping("/fhir-resources/{resource}")
+    List<Map<String, String>> getKeysForFhirResource(@RequestHeader(Constants.AUTHORIZATION) String token,
+                                                     @RequestHeader(Constants.CLIENT) String client,
+                                                     @PathVariable String resource) throws FeignException;
+
 
 }

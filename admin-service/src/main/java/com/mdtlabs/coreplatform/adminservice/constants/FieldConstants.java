@@ -49,4 +49,9 @@ public final class FieldConstants {
     public static final String IS_ACTIVE = "is_active";
     public static final String IS_DELETED = "is_deleted";
     public static final String CODES = "codes";
+
+    public static final String UNIQUE_NAME = "unique_name";
+    public static final String TEST_NAME = "test_name";
+    public static final String FORM_INPUT = "form_input";
+    public static final String DESCRIPTION = "description";
 }

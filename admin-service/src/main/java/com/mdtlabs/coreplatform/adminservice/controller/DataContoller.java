@@ -3,10 +3,8 @@ package com.mdtlabs.coreplatform.adminservice.controller;
 import java.util.List;
 import java.util.Map;
 
-import com.mdtlabs.coreplatform.commonservice.common.Constants;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
-import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
@@ -19,15 +17,17 @@ import com.mdtlabs.coreplatform.adminservice.message.SuccessResponse;
 import com.mdtlabs.coreplatform.adminservice.model.dto.ChiefdomDTO;
 import com.mdtlabs.coreplatform.adminservice.model.dto.DataRequestDTO;
 import com.mdtlabs.coreplatform.adminservice.model.dto.DistrictDTO;
-import com.mdtlabs.coreplatform.adminservice.model.dto.RegionDataDTO;
 import com.mdtlabs.coreplatform.adminservice.model.entity.Culture;
 import com.mdtlabs.coreplatform.adminservice.model.entity.HealthFacilityTypes;
+import com.mdtlabs.coreplatform.adminservice.model.entity.Unit;
 import com.mdtlabs.coreplatform.adminservice.service.DataService;
+import com.mdtlabs.coreplatform.adminservice.service.UnitService;
+import com.mdtlabs.coreplatform.commonservice.common.Constants;
 import com.mdtlabs.coreplatform.commonservice.common.logger.Logger;
 import com.mdtlabs.coreplatform.commonservice.common.model.dto.ResponseListDTO;
 import com.mdtlabs.coreplatform.commonservice.common.model.dto.SearchRequestDTO;
-import com.mdtlabs.coreplatform.commonservice.common.model.entity.ApiRolePermission;
 import com.mdtlabs.coreplatform.commonservice.common.model.dto.VillageDTO;
+import com.mdtlabs.coreplatform.commonservice.common.model.entity.ApiRolePermission;
 
 /**
  * <p>
@@ -42,6 +42,9 @@ public class DataContoller {
 
     @Autowired
     private DataService dataService;
+
+    @Autowired
+    private UnitService unitService;
 
     /**
      * <p>
@@ -202,5 +205,16 @@ public class DataContoller {
         List<Culture> response = dataService.getCultures();
         
         return new SuccessResponse<>(SuccessCode.GET_CULTURES, response, HttpStatus.OK);
+    }
+
+    /**
+     * This method get Units By Type.
+     *
+     * @param type - Unit type.
+     * @return List of Unit details
+     */
+    @GetMapping("/unit/list/{type}")
+    public List<Unit> getUnitsByType(@PathVariable("type") String type) {
+        return unitService.getUnitsByType(type);
     }
 }
