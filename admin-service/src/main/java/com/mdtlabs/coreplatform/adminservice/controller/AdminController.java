@@ -179,6 +179,20 @@ public class AdminController {
     }
 
     /**
+     * <p>
+     * Get HealthFacility list based on organization id.
+     * </p>
+     *
+     * @param requestDto - request data containing search term, pagination details, etc.,
+     * @return List(HealthFacility) - List of HealthFacility Entities
+     */
+    @PostMapping("/health-facility/cfr-list")
+    public ResponseEntity<ResponseListDTO<HealthFacilityDTO>> getHealthFacilityListForCfr(@RequestBody SearchRequestDTO requestDto) {
+        ResponseListDTO<HealthFacilityDTO> response = healthFacilityService.getHealthFacilities(requestDto);
+        return new ResponseEntity<>(response, HttpStatus.OK);
+    }
+
+    /**
      * Fetches all health facilities.
      *
      * @return List<HealthFacilityDTO> - Returns a list of HealthFacilityDTO representing all health facilities.
