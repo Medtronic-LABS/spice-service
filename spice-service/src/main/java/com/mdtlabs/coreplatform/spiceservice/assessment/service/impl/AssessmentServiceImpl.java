@@ -144,8 +144,8 @@ public class AssessmentServiceImpl implements AssessmentService {
         }
         if (hasNextVisitDate) {
             createFollowUp(assessmentDTO, AppointmentType.HH_VISIT,
-                    StringUtil.concatString(assessmentType, Constants.HYPHEN,
-                            String.valueOf(assessmentDTO.getEncounter().getVisitNumber())));
+                    String.format(Constants.RMNCH_VISIT_REASON, Constants.RMNCH_VISIT_MAPPING.get(assessmentType),
+                            assessmentDTO.getEncounter().getVisitNumber()));
         }
     }
 

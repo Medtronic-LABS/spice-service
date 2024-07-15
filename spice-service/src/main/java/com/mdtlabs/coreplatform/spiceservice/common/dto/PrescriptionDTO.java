@@ -22,6 +22,8 @@ public class PrescriptionDTO {
 
     private int frequency;
 
+    private String frequencyName;
+
     private Date prescribedSince;
 
     private Date endDate;

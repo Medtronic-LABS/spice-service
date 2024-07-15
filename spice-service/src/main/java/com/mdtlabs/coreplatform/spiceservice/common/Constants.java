@@ -1,6 +1,7 @@
 package com.mdtlabs.coreplatform.spiceservice.common;
 
 import java.util.List;
+import java.util.Map;
 
 /**
  * It contains constants which are related to the spice service.
@@ -84,6 +85,7 @@ public class Constants {
     public static final String PNC = "PNC";
     public static final String PNC_MOTHER = "PNC_MOTHER";
     public static final String PNC_NEONATE = "PNC_NEONATE";
+    public static final String CHILDHOOD = "Childhood";
     public static final String RECOVERED = "Recovered";
     public static final String REFERRED = "Referred";
     public static final String ON_TREATMENT = "OnTreatment";
@@ -116,4 +118,7 @@ public class Constants {
     public static final String MEDICAL_REVIEW_DATE = "medicalReviewDate";
     public static final String IMMUNISATION_STATUS = "immunisation_status";
     public static final String MEDICATION_FREQUENCY = "medication_frequency";
+    public static final String RMNCH_VISIT_REASON = "%s Visit %s";
+    public static final Map<String, String> RMNCH_VISIT_MAPPING = Map.of(ANC, ANC, PNC_MOTHER, PNC,
+            PNC_NEONATE, PNC, CHILDHOOD_VISIT, CHILDHOOD);
 }
