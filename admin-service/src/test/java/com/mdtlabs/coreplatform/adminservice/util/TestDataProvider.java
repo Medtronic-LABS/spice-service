@@ -9,6 +9,8 @@ import java.util.Set;
 
 import static org.mockito.Mockito.mockStatic;
 
+import com.mdtlabs.coreplatform.adminservice.model.dto.CountyListDTO;
+import com.mdtlabs.coreplatform.commonservice.common.model.dto.CountyRequestDTO;
 import org.mockito.MockedStatic;
 import org.modelmapper.ModelMapper;
 import org.slf4j.Logger;
@@ -279,6 +281,7 @@ public class TestDataProvider {
         healthFacility.setCounty(getCounty());
         healthFacility.setCountry(getCountry());
         healthFacility.setLinkedVillages(List.of(getVillage()));
+        healthFacility.setFhirId("1");
         return healthFacility;
     }
 
@@ -347,4 +350,37 @@ public class TestDataProvider {
         labTestCustomization.setFormInput("");
         return labTestCustomization;
     }
+    public static CountyRequestDTO getCountyRequestDTO() {
+        CountyRequestDTO countyRequestDTO = new CountyRequestDTO();
+        countyRequestDTO.setName("test");
+        countyRequestDTO.setTenantId(1L);
+        countyRequestDTO.setCountryId(1L);
+        return countyRequestDTO;
+    }
+
+    public static SearchRequestDTO getSearchRequestDto(String searchTerm, int skip, int limit) {
+        SearchRequestDTO searchRequestDTO = new SearchRequestDTO();
+        searchRequestDTO.setSearchTerm(searchTerm);
+        searchRequestDTO.setSkip(skip);
+        searchRequestDTO.setLimit(limit);
+        return searchRequestDTO;
+    }
+
+    public static List<County> getCounties() {
+        County county = getCounty();
+        county.setId(TestConstants.ONE);
+        county.setTenantId(Constants.THREE);
+        county.setCountryId(TestConstants.ONE);
+        County secondCounty = getCounty();
+        secondCounty.setId(TestConstants.TWO);
+        secondCounty.setTenantId(TestConstants.ONE);
+        secondCounty.setCountryId(TestConstants.ONE);
+        return List.of(county, secondCounty);
+    }
+
+    public static CountyListDTO getCountyListDTO(long id, String name, long tenantId) {
+        CountyListDTO countyListDTO = new CountyListDTO(id, name, tenantId);
+        return countyListDTO;
+    }
+
 }

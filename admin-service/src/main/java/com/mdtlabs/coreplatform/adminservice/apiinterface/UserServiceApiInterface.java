@@ -4,15 +4,22 @@ import java.util.List;
 
 import org.springframework.cloud.openfeign.FeignClient;
 import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestHeader;
 
+
 import com.mdtlabs.coreplatform.commonservice.common.Constants;
+import com.mdtlabs.coreplatform.commonservice.common.model.dto.OrganizationDTO;
+import com.mdtlabs.coreplatform.commonservice.common.model.entity.Organization;
 import com.mdtlabs.coreplatform.commonservice.common.model.dto.HealthFacilityRequestDTO;
 import com.mdtlabs.coreplatform.commonservice.common.model.dto.SearchRequestDTO;
 import com.mdtlabs.coreplatform.commonservice.common.model.dto.UserRequestDTO;
 import com.mdtlabs.coreplatform.commonservice.common.model.dto.UserResponseDTO;
+import org.springframework.web.bind.annotation.RequestParam;
 
 /**
  * <p>
@@ -118,6 +125,92 @@ public interface UserServiceApiInterface {
                                                                     @RequestHeader(value = Constants.COOKIE_HEADER, required = false) String cookie,
                                                                     @RequestHeader(Constants.CLIENT) String client, @RequestBody HealthFacilityRequestDTO request);
 
+    /**
+     * <p>
+     * This method is used to retrieve details of an organization by its ID, using authorization and tenant ID headers.
+     * </p>
+     *
+     * @param authorization        {@link String} The "Authorization" header in the HTTP request, which is typically used
+     *                     to send a token or credentials for authentication purposes is given
+     * @param userTenantId {@link Long} The ID of the tenant to which the user associated is given
+     * @param id           {@link Long} The ID of the organization which need to searched is given
+     * @return {@link ResponseEntity<Organization>} The organization for the given id is returned with status
+     */
+    @GetMapping("/organization/details/{id}")
+    public ResponseEntity<Organization> getOrganizationById(@RequestHeader("Authorization") String authorization,
+        @RequestHeader(Constants.HEADER_TENANT_ID) Long userTenantId, @PathVariable("id") Long id, @RequestHeader(Constants.CLIENT) String client);
+
+    /**
+     * <p>
+     * This method is used to retrieve a list of user organization DTOs based on a list of tenant IDs and the
+     * user's own tenant ID.
+     * </p>
+     *
+     * @param authorization        {@link String} The "Authorization" header in the HTTP request, which is typically used
+     *                     to send a token or credentials for authentication purposes is given
+     * @param request {@link SearchRequestDTO} The search request contains necessary information
+     *                   to get the list of user information
+     * @return {@link List<UserResponseDTO>} A list of user organization DTOs for given details is retrieved
+     * and returned.
+     */
+    @PostMapping("/user/get-by-tenants")
+    public List<UserResponseDTO> getUsersByTenantIds(@RequestHeader(Constants.AUTHORIZATION) String authorization,
+                                                     @RequestHeader(Constants.CLIENT) String client, @RequestBody SearchRequestDTO request);
+
+    /**
+     * <p>
+     * This method is used to update an organization with the provided organization DTO, using the authorization
+     * token and user tenant ID from the request headers.
+     * </p>
+     *
+     * @param token           {@link String} The "Authorization" header in the HTTP request, which is typically used to
+     *                        send a token or credentials for authentication purposes is given
+     * @param userTenantId    {@link Long} The ID of the tenant to which the user associated is given
+     * @param organizationDto {@link OrganizationDTO} The updated information for an organization is given
+     */
+    @PutMapping("/organization/update")
+    public void updateOrganization(@RequestHeader("Authorization") String token,
+                                           @RequestHeader(Constants.HEADER_TENANT_ID) Long userTenantId,
+                                           @RequestBody OrganizationDTO organizationDto, @RequestHeader(Constants.CLIENT) String client);
+
+    /**
+     * <p>
+     * This method is used to activate or deactivate a list of organizations based on a boolean value.
+     * </p>
+     *
+     * @param token        {@link String} The "Authorization" header in the HTTP request, which is typically used
+     *                     to send a token or credentials for authentication purposes is given
+     * @param userTenantId {@link Long} The ID of the tenant to which the user associated is given
+     * @param tenantIds    {@link List<Long>} The IDs of the tenants for which the organization's active status
+     *                     needs to be updated is given
+     * @param isActive     {@link Boolean} A boolean value that is used to specify whether the organization
+     *                     should be activated or deactivated is given
+     */
+    @PostMapping("/organization/activate-deactivate")
+    public void activateOrDeactivateOrg(@RequestHeader("Authorization") String token,
+                                           @RequestHeader(Constants.HEADER_TENANT_ID) Long userTenantId,
+                                            @RequestBody List<Long> tenantIds,
+                                        @RequestParam Boolean isActive,
+                                           @RequestParam List<String> fhirIds
+                                           , @RequestHeader(Constants.CLIENT) String client);
+
+    /**
+     * <p>
+     * This method is used to update the active status of a user for a list of tenant IDs.
+     * </p>
+     *
+     * @param token        {@link String} The "Authorization" header in the HTTP request, which is typically used to
+     *                     send a token or credentials for authentication purposes is given
+     * @param userTenantId {@link Long} The ID of the tenant to which the user associated is given
+     * @param tenantIds    {@link List<Long>} The IDs of the tenants for which the user's active status
+     *                     needs to be updated is given
+     * @param isActive     A boolean value that is used to specify whether the user should be activated or
+     *                     deactivated is given
+     */
+    @PostMapping("/user/update-active-status")
+    public void activateOrDeactivateUser(@RequestHeader("Authorization") String token,
+                                         @RequestHeader(Constants.HEADER_TENANT_ID) Long userTenantId, @RequestBody List<Long> tenantIds,
+                                         @RequestParam("isActive") boolean isActive, @RequestHeader(Constants.CLIENT) String client);
 
     @PostMapping("/user/validate-peer-supervisors")
     public ResponseEntity<Boolean> validatePeerSupervisors(@RequestHeader(Constants.AUTHORIZATION) String authorization,

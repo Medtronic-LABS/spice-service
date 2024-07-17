@@ -1,6 +1,7 @@
 package com.mdtlabs.coreplatform.adminservice.repository;
 
 import java.util.List;
+import java.util.Map;
 
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
@@ -9,6 +10,7 @@ import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 import org.springframework.stereotype.Repository;
 
+import com.mdtlabs.coreplatform.commonservice.common.Constants;
 import com.mdtlabs.coreplatform.commonservice.common.model.entity.HealthFacility;
 
 /**
@@ -31,6 +33,14 @@ public interface HealthFacilityRepository extends JpaRepository<HealthFacility, 
             "AND (COALESCE(:searchTerm) IS NULL OR (LOWER(hf.name) LIKE CONCAT('%', LOWER(CAST(:searchTerm AS text)), '%'))) " +
             "AND hf.isDeleted = false " +
             "AND hf.isActive = true";
+
+    public static String COUNT_BY_COUNTY_IDS = "select healthFacility.county.id as countyId, count(healthFacility.id) "
+            + "as count from HealthFacility as healthFacility where healthFacility.county.id in (:countyIds) "
+            + " AND healthFacility.isDeleted=false AND healthFacility.isActive=true group by healthFacility.county.id";
+
+    public static String GET_HEALTH_FACILITY = "select healthFacility from HealthFacility as healthFacility where (:countryId is null or "
+            + "healthFacility.country.id=:countryId) AND (:countyId is null or healthFacility.county.id=:countyId) AND (:subCountyId "
+            + "is null or healthFacility.subCounty.id =:subCountyId) AND healthFacility.isDeleted=false AND healthFacility.isActive=:isActive";
 
     /**
      * Finds a specific HealthFacility entity based on its ID, tenant ID, deletion, and activation status.
@@ -169,4 +179,39 @@ public interface HealthFacilityRepository extends JpaRepository<HealthFacility, 
      * @return {@link HealthFacility} The HealthFacility entity if found and not deleted, null otherwise.
      */
     HealthFacility findByTenantIdAndIsDeletedFalse(Long tenantId);
+
+    /**
+     * <p>
+     * This method is used to get a list of map containing operating unit IDs with corresponding count of sites that
+     * is searched using the given county IDs.
+     * </p>
+     *
+     * @param countyIds {@link List<Long>} The list of county IDs associated with the sites that need to counted
+     *                   is given
+     * @return {@link List<Map>} A list of map containing key as county IDs and value as count of sites
+     * for the corresponding county IDs provided is retrieved and returned from the database
+     */
+    @Query(value = COUNT_BY_COUNTY_IDS)
+    public List<Map<String, Object>> getCountByCountyIds(@Param(Constants.COUNTY_IDS) List<Long> countyIds);
+
+    /**
+     * <p>
+     * This method is used to get active health facilities for the given search criteria.
+     * </p>
+     *
+     * @param countyId     {@link Long} The county ID for which the site is being searched is given
+     * @param subCountyId {@link Long} The operating unit ID for which the site is being searched is given
+     * @param countryId     {@link Long} The ID of the country associated with the sites that
+     *                      are being searched is given
+     * @param isActive      The boolean value that is used to filter the results of the query based
+     *                      on whether the sites have been marked as active or not is given
+     * @return {@link List} The list of sites those are not deleted is returned for the
+     * given search criteria like country ID, county ID, operating unit ID and active status
+     */
+    @Query(value = GET_HEALTH_FACILITY)
+    public List<HealthFacility> findHealthFacilityCounty(@Param(Constants.COUNTRY_ID) Long countryId, 
+                                                         @Param(Constants.COUNTY_ID) Long countyId,
+                                                         @Param("subCountyId") Long subCountyId, 
+                                                         @Param(Constants.IS_ACTIVE) boolean isActive);
+
 }

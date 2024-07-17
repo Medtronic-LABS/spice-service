@@ -29,4 +29,8 @@ public class TestConstants {
     public static final int INT_ONE = 1;
     public static final String NAME = "Name";
     public static final int ZERO = 0;
+    public static final String TEST_TOKEN = "BearerTest";
+    public static final String CLIENT = "TestAdmin";
+    public static final String STRING_ONE = "1";
+
 }

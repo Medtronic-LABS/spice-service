@@ -3,6 +3,7 @@ package com.mdtlabs.coreplatform.adminservice.service.impl;
 import java.util.ArrayList;
 import java.util.HashSet;
 import java.util.List;
+import java.util.Map;
 import java.util.Objects;
 import java.util.Set;
 import java.util.stream.Collectors;
@@ -329,6 +330,13 @@ public class HealthFacilityServiceImpl implements HealthFacilityService {
     /**
      * {@inheritDoc}
      */
+    public List<Map<String, Object>> getCountByCountyIds(List<Long> countyIds) {
+        return healthFacilityRepository.getCountByCountyIds(countyIds);
+    }
+
+    /**
+     * {@inheritDoc}
+     */
     public List<Long> getFacilityVillageIdsByTenantId() {
         HealthFacility healthFacility = healthFacilityRepository.findByTenantIdAndIsDeletedFalse(UserSelectedTenantContextHolder.get());
         if (Objects.isNull(healthFacility)) {
@@ -337,4 +345,21 @@ public class HealthFacilityServiceImpl implements HealthFacilityService {
         return Objects.isNull(healthFacility.getLinkedVillages()) || healthFacility.getLinkedVillages().isEmpty() ? new ArrayList<>() :
             healthFacility.getLinkedVillages().stream().map(BaseEntity::getId).toList();
     }
+
+    /**
+     * {@inheritDoc}
+     */
+    public List<HealthFacility> activateOrDeactivateHealthFacility(Long countryId, Long countyId, Long subCountyId,
+                                                boolean isActive) {
+        List<HealthFacility> healthFacilities = healthFacilityRepository.findHealthFacilityCounty(countryId, countyId, subCountyId, !isActive);
+        if (!healthFacilities.isEmpty()) {
+            healthFacilities.stream().forEach(healthFacility -> {
+                healthFacility.setActive(isActive);
+            });
+            healthFacilityRepository.saveAll(healthFacilities);
+        }
+        return healthFacilities;
+    }
+
+
 }

@@ -1,6 +1,7 @@
 package com.mdtlabs.coreplatform.adminservice.service;
 
 import java.util.List;
+import java.util.Map;
 
 import com.mdtlabs.coreplatform.adminservice.model.dto.HealthFacilityDTO;
 import com.mdtlabs.coreplatform.adminservice.model.dto.RequestDTO;
@@ -223,4 +224,32 @@ public interface HealthFacilityService {
      * @return A list of {@link Long}  representing the Village ID located in the specified Health Facility.
      */
     List<Long> getFacilityVillageIdsByTenantId();
+    /**
+     * <p>
+     * This method is used to get a list of map containing operating unit IDs with corresponding count of sites that
+     * is searched using the given county IDs.
+     * </p>
+     *
+     * @param countyIds {@link List<Long>} The list of county IDs associated with the sites that need to counted
+     *                   is given
+     * @return {@link List<Map>} A list of map containing key as county IDs and value as count of sites
+     * for the corresponding county IDs provided is returned
+     */
+    List<Map<String, Object>> getCountByCountyIds(List<Long> countyIds);
+
+    /**
+     * <p>
+     * To activate or deactivate list of sites based on its tenantIds.
+     * </p>
+     *
+     * @param countyId       {@link Long} The county ID for which the site is being searched is given
+     * @param subCountyId {@link Long} The operating unit ID for which the site is being searched is given
+     * @param countryId       {@link Long} The ID of the country associated with the sites that
+     *                        are being searched is given
+     * @param isActive        The boolean value that is used to filter the results of the query based
+     *                        on whether the sites have been marked as active or not is given
+     * @return The list of activated or deactivated sites for given search criteria is returned.
+     */
+    List<HealthFacility> activateOrDeactivateHealthFacility(Long countryId, Long countyId, Long subCountyId, boolean isActive);
+
 }

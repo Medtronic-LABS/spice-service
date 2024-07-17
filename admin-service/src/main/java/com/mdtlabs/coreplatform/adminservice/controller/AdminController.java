@@ -3,6 +3,7 @@ package com.mdtlabs.coreplatform.adminservice.controller;
 import java.util.List;
 import java.util.Objects;
 
+import jakarta.validation.Valid;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
@@ -15,14 +16,18 @@ import org.springframework.web.bind.annotation.RequestHeader;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
+import com.mdtlabs.coreplatform.adminservice.model.dto.CountyListDTO;
+import com.mdtlabs.coreplatform.commonservice.common.model.entity.County;
 import com.mdtlabs.coreplatform.adminservice.message.SuccessCode;
 import com.mdtlabs.coreplatform.adminservice.message.SuccessResponse;
 import com.mdtlabs.coreplatform.adminservice.model.dto.HealthFacilityDTO;
 import com.mdtlabs.coreplatform.adminservice.model.dto.RequestDTO;
 import com.mdtlabs.coreplatform.adminservice.service.CountryService;
+import com.mdtlabs.coreplatform.adminservice.service.CountyService;
 import com.mdtlabs.coreplatform.adminservice.service.HealthFacilityService;
 import com.mdtlabs.coreplatform.commonservice.common.Constants;
 import com.mdtlabs.coreplatform.commonservice.common.contexts.UserSelectedTenantContextHolder;
+import com.mdtlabs.coreplatform.adminservice.model.dto.CountyDTO;
 import com.mdtlabs.coreplatform.commonservice.common.logger.Logger;
 import com.mdtlabs.coreplatform.commonservice.common.model.dto.CountryDTO;
 import com.mdtlabs.coreplatform.commonservice.common.model.dto.CountryRequestDTO;
@@ -34,6 +39,8 @@ import com.mdtlabs.coreplatform.commonservice.common.model.dto.UserResponseDTO;
 import com.mdtlabs.coreplatform.commonservice.common.model.dto.VillageDTO;
 import com.mdtlabs.coreplatform.commonservice.common.model.entity.Country;
 import com.mdtlabs.coreplatform.commonservice.common.model.entity.HealthFacility;
+import com.mdtlabs.coreplatform.commonservice.common.annotations.UserTenantValidation;
+import com.mdtlabs.coreplatform.commonservice.common.model.dto.CountyRequestDTO;
 
 /**
  * <p>
@@ -51,6 +58,13 @@ public class AdminController {
 
     @Autowired
     private CountryService countryService;
+
+    private final CountyService countyService;
+
+    public AdminController(CountyService countyService) {
+        this.countyService = countyService;
+    }
+
 
     /**
      * Add a new country.
@@ -402,6 +416,161 @@ public class AdminController {
     public ResponseEntity<String> deleteHealthFacility(@RequestBody SearchRequestDTO request) {
         return new ResponseEntity<>(healthFacilityService.deleteHealthFacility(request), HttpStatus.OK);
     }
+    /**
+     * <p>
+     * This method is used to retrieve a list of counties based on a search request.
+     * </p>
+     *
+     * @param searchRequestDto {@link SearchRequestDTO} The search request contains necessary information
+     *                         to get the list of counties is given
+     * @return {@link SuccessResponse} Returns a success message and status with the retrieved
+     * list of counties and total count
+     */
+    @UserTenantValidation
+    @PostMapping("county/county-list")
+    public SuccessResponse<CountyDTO> getCounties(@RequestBody SearchRequestDTO searchRequestDto) {
+        Logger.logInfo("In admin controller, getting county list");
+        ResponseListDTO<CountyDTO> response = countyService.getCounties(searchRequestDto);
+        if ((Objects.isNull(response.getTotalCount()) || 0L == response.getTotalCount())) {
+            return new SuccessResponse<>(SuccessCode.GET_COUNTIES, response.getData(), null, HttpStatus.OK);
+        }
+        return new SuccessResponse<>(SuccessCode.GET_COUNTIES, response.getData(), response.getTotalCount(),
+                HttpStatus.OK);
+    }
+
+    /**
+     * <p>
+     * This method is used to get list of counties details with child organization counts.
+     * </p>
+     *
+     * @param searchRequestDto {@link SearchRequestDTO} The search request contains necessary information
+     *                   to get the list of counties is given
+     * @return {@link SuccessResponse<CountyListDTO>} Returns a success message and status with the retrieved
+     * list of counties and total count
+     */
+    @UserTenantValidation
+    @PostMapping("county/list")
+    public SuccessResponse<CountyListDTO> getCountyList(@RequestBody SearchRequestDTO searchRequestDto) {
+        Logger.logInfo("In Admin controller, getting county list");
+        ResponseListDTO<CountyListDTO> response = countyService.getCountyList(searchRequestDto);
+        if ((Objects.isNull(response.getTotalCount()) || 0L == response.getTotalCount())) {
+            return new SuccessResponse<>(SuccessCode.GET_COUNTIES, response.getData(), null,
+                    HttpStatus.OK);
+        }
+        return new SuccessResponse<>(SuccessCode.GET_COUNTIES, response.getData(),
+                response.getTotalCount(), HttpStatus.OK);
+    }
+
+    /**
+     * <p>
+     * This method is used to get list of county details based on given request
+     * </p>
+     *
+     * @param searchRequestDto {@link SearchRequestDTO} The search request contains necessary information
+     *                   to get the list of county details is given
+     * @return {@link SuccessResponse<CountyDTO>} Returns a success message and status with the retrieved
+     * list of county details
+     */
+    @UserTenantValidation
+    @PostMapping("county/details")
+    public SuccessResponse<CountyDTO> getCountyDetails(@RequestBody SearchRequestDTO searchRequestDto) {
+        Logger.logInfo("In admin controller, getting an county details");
+        return new SuccessResponse<>(SuccessCode.GET_COUNTY,
+                countyService.getCountyDetails(searchRequestDto), HttpStatus.OK);
+    }
+
+    /**
+     * <p>
+     * This method is used to create a new county using the countyRequestDTO data.
+     * </p>
+     *
+     * @param countyRequestDTO {@link CountyRequestDTO} The county workflow dto that contains
+     *                           necessary information to create county is given
+     * @return {@link County} The county which is created for given county details is returned
+     */
+    @PostMapping("county/create")
+    public County addCounty(@Valid @RequestBody CountyRequestDTO countyRequestDTO) {
+        Logger.logInfo("In Admin controller, creating an county");
+        return countyService.createCounty(countyRequestDTO);
+    }
+
+    /**
+     * <p>
+     * This method is used to update a existing county using the accountWorkflowDto data.
+     * </p>
+     *
+     * @param countyRequestDTO {@link CountyRequestDTO} The county workflow dto that contains
+     *                           necessary information to update county is given
+     * @return {@link SuccessResponse<County>} Returns a success message and status with the updated county
+     */
+    @PostMapping("county/update")
+    public SuccessResponse<County> updateCounty(@Valid @RequestBody CountyRequestDTO countyRequestDTO) {
+        Logger.logInfo("In Admin controller, updating county details");
+        return new SuccessResponse<>(SuccessCode.UPDATE_COUNTY, HttpStatus.OK,
+                countyService.updateCounty(countyRequestDTO).getName());
+    }
+
+    /**
+     * <p>
+     * This method is used to deactivate an county based on the provided request DTO.
+     * </p>
+     *
+     * @param countyRequestDTO {@link CountyRequestDTO} The request contains necessary information
+     *                   to deactivate the list of counties is given
+     * @return {@link SuccessResponse} Returns a success message and status
+     * after deactivating the county for the given id
+     */
+    @PostMapping("county/deactivate")
+    public SuccessResponse<String> deactivateCounty(@RequestBody CountyRequestDTO countyRequestDTO) {
+        Logger.logInfo("In Admin controller, deactivating county details");
+        countyRequestDTO.setIsActive(false);
+        countyRequestDTO.setTenantId(countyRequestDTO.getTenantId());
+        countyService.activateOrDeactivateCounty(countyRequestDTO);
+        return new SuccessResponse<>(SuccessCode.COUNTY_DEACTIVATE, HttpStatus.OK);
+    }
+
+    /**
+     * <p>
+     * This method is used to activate an county based on the provided request DTO.
+     * </p>
+     *
+     * @param countyRequestDTO {@link CountyRequestDTO} The request contains necessary information
+     *                   to activate the list of counties is given
+     * @return {@link SuccessResponse} Returns a success message and status
+     * after activating the county for the given id
+     */
+    @PutMapping("county/activate")
+    public SuccessResponse<String> activateCountyById(@RequestBody CountyRequestDTO countyRequestDTO) {
+        Logger.logInfo("In Admin controller, activating an county organization");
+        countyRequestDTO.setIsActive(true);
+        countyRequestDTO.setTenantId(countyRequestDTO.getTenantId());
+        countyService.activateOrDeactivateCounty(countyRequestDTO);
+        return new SuccessResponse<>(SuccessCode.COUNTY_ACTIVATE, HttpStatus.OK);
+    }
+
+    /**
+     * <p>
+     * This method is used to retrieve a list of deactivated counties based on a search request.
+     * </p>
+     *
+     * @param searchRequestDto {@link SearchRequestDTO} The search request contains necessary information
+     *                         to get the list of counties is given
+     * @return {@link SuccessResponse} Returns a success message and status with the retrieved
+     * list of counties and total count
+     */
+    @UserTenantValidation
+    @PostMapping("county/deactivate-list")
+    public SuccessResponse<CountyDTO> getDeactivatedCounties(@RequestBody SearchRequestDTO searchRequestDto) {
+        Logger.logInfo("In admin controller, getting deactivated county list");
+        ResponseListDTO<CountyDTO> response = countyService.getDeactivatedCounties(searchRequestDto);
+        if ((Objects.isNull(response.getTotalCount()) || 0L == response.getTotalCount())) {
+            return new SuccessResponse<>(SuccessCode.GET_COUNTIES, response.getData(), null, HttpStatus.OK);
+        }
+        return new SuccessResponse<>(SuccessCode.GET_COUNTIES, response.getData(), response.getTotalCount(),
+                HttpStatus.OK);
+    }
+
+
 
     /**
      * <p>

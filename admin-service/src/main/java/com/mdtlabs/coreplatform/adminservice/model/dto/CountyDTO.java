@@ -1,8 +1,11 @@
 package com.mdtlabs.coreplatform.adminservice.model.dto;
 
-import com.mdtlabs.coreplatform.commonservice.common.model.dto.CountryDTO;
 
+import com.mdtlabs.coreplatform.commonservice.common.model.dto.UserResponseDTO;
 import lombok.Data;
+
+import java.util.Date;
+import java.util.List;
 
 /**
  * This is a DTO class for District entity.
@@ -20,5 +23,9 @@ public class CountyDTO {
 
     private Long tenantId;
 
-    private CountryDTO country;
+    private List<UserResponseDTO> users;
+
+    private Date UpdatedAt;
+
+    private String reason;
 }

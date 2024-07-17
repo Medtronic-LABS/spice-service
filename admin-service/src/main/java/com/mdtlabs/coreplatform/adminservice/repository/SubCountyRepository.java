@@ -1,11 +1,16 @@
 package com.mdtlabs.coreplatform.adminservice.repository;
 
 import java.util.List;
+import java.util.Map;
 
 import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.Query;
+import org.springframework.data.repository.query.Param;
 import org.springframework.stereotype.Repository;
 
+import com.mdtlabs.coreplatform.commonservice.common.Constants;
 import com.mdtlabs.coreplatform.commonservice.common.model.entity.SubCounty;
+
 
 /**
  * <p>
@@ -22,6 +27,16 @@ public interface SubCountyRepository extends JpaRepository<SubCounty, Long> {
 
     String GET_SUB_COUNTY_BY_COUNTY = "FROM SubCounty as subCounty WHERE subCounty.county.id=:id AND subCounty.isDeleted=false AND subCounty.isActive=true";
 
+    public static String COUNT_ON_COUNTY_ID = "SELECT subCounty.countyId as countyId, COUNT(subCounty.id) "
+            + "AS count FROM SubCounty as subCounty WHERE subCounty.countyId in :countyIds AND "
+            + "subCounty.isDeleted=false AND subCounty.isActive=:isActive GROUP BY subCounty.countyId";
+
+    public static String GET_BY_COUNTY_ID_AND_COUNTRY_ID = "select subCounty from SubCounty as "
+            + "subCounty where subCounty.isDeleted=false AND "
+            + " (:countryId is null or subCounty.countryId=:countryId) AND (:countyId "
+            + "is null or subCounty.countyId=:countyId) AND subCounty.isActive=:isActive";
+
+
     /**
      * Finds chiefdoms by country and district without including deleted entities.
      * <p>
@@ -35,5 +50,42 @@ public interface SubCountyRepository extends JpaRepository<SubCounty, Long> {
      * @return A list of {@link Chiefdom} entities that match the given country and district IDs and are not marked as deleted.
      */
     List<SubCounty> findByCountryIdAndCountyIdAndIsDeletedFalse(Long countryId, Long countyId);
+
+    /**
+     * <p>
+     * This method is used to get a list of map containing county IDs with corresponding count of operating units that
+     * is searched using the given county IDs.
+     * </p>
+     *
+     * @param countyIds {@link List} The list of county IDs associated with the operating units that
+     *                   are being searched is given
+     * @param isActive   {@link Boolean} The boolean value that is used to filter the results of the query based
+     *                   on whether the operating unit has been marked as active or not is given
+     * @return {@link List<Map>} A list of map containing key as county IDs and value as count of operating units
+     * for the corresponding county IDs provided is retrieved and returned from the database
+     */
+    @Query(value = COUNT_ON_COUNTY_ID)
+    List<Map<String, Object>> getSubCountyCountByCountyIds(@Param(Constants.COUNTY_IDS) List<Long> countyIds,
+                                                                @Param(Constants.IS_ACTIVE) Boolean isActive);
+
+    /**
+     * <p>
+     * This method is used to find a list of operating units based on country Id or county Id.
+     * </p>
+     *
+     * @param countryId {@link Long} The ID of the country for which the operating units
+     *                  are being searched is given
+     * @param countyId {@link Long} The ID of the country for which the operating units
+     *                  are being searched is given
+     * @param isActive  The boolean value that is used to filter the results of the query based
+     *                  on whether the operating units have been marked as active or not is given
+     * @return {@link List} The list of operating units those are not deleted is returned for the
+     * given search criteria like country ID, county ID and active status
+     */
+
+    @Query(value = GET_BY_COUNTY_ID_AND_COUNTRY_ID)
+    List<SubCounty> findByCountryIdAndCountyIdAndIsActive(@Param(Constants.COUNTRY_ID) Long countryId,
+                                                                @Param("countyId") Long countyId,
+                                                                @Param(Constants.IS_ACTIVE) boolean isActive);
 
 }

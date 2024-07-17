@@ -7,14 +7,10 @@ import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.Mockito.when;
 
-import java.util.ArrayList;
 import java.util.List;
 
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
-import org.junit.jupiter.params.ParameterizedTest;
-import org.junit.jupiter.params.provider.NullSource;
-import org.junit.jupiter.params.provider.ValueSource;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
@@ -59,7 +55,7 @@ public class ClinicalWorkflowServiceTest {
     }
 
     @Test
-    void testGetAccountsInvalidSearch() {
+    void testGetCountiesInvalidSearch() {
         //given
         SearchRequestDTO searchRequestDTO = TestDataProvider.getSearchRequestDTO();
         searchRequestDTO.setTenantId(TestConstants.ONE);
@@ -70,15 +66,15 @@ public class ClinicalWorkflowServiceTest {
         TestDataProvider.getStaticMock();
 
         //then
-        ResponseListDTO actualAccountWorkflows = clinicalWorkflowService.getWorkflows(searchRequestDTO);
+        ResponseListDTO actualCountyWorkflows = clinicalWorkflowService.getWorkflows(searchRequestDTO);
         TestDataProvider.cleanUp();
-        assertEquals(Constants.ZERO, actualAccountWorkflows.getTotalCount());
-        assertNotNull(actualAccountWorkflows);
-        assertNull(actualAccountWorkflows.getData());
+        assertEquals(Constants.ZERO, actualCountyWorkflows.getTotalCount());
+        assertNotNull(actualCountyWorkflows);
+        assertNull(actualCountyWorkflows.getData());
     }
 
     @Test
-    void testUpdateAccountWorkflow() {
+    void testUpdateCountyWorkflow() {
         //given
         ClinicalWorkflow clinicalWorkflow = TestDataProvider.getClinicalWorkflow();
         clinicalWorkflow.setId(TestConstants.ONE);
@@ -88,12 +84,12 @@ public class ClinicalWorkflowServiceTest {
         when(clinicalWorkflowRepository.save(clinicalWorkflow)).thenReturn(clinicalWorkflow);
 
         //then
-        ClinicalWorkflow actualAccountWorkflow = clinicalWorkflowService.updateWorkflow(clinicalWorkflow);
-        assertEquals(clinicalWorkflow.getId(), actualAccountWorkflow.getId());
+        ClinicalWorkflow actualCountyWorkflow = clinicalWorkflowService.updateWorkflow(clinicalWorkflow);
+        assertEquals(clinicalWorkflow.getId(), actualCountyWorkflow.getId());
     }
 
     @Test
-    void testRemoveAccountWorkflowById() {
+    void testRemoveCountyWorkflowById() {
         //given
         long id = TestConstants.ONE;
         ClinicalWorkflow accountWorkflow = TestDataProvider.getClinicalWorkflow();
@@ -112,7 +108,7 @@ public class ClinicalWorkflowServiceTest {
     }
 
     @Test
-    void testGetAllAccountWorkFlows() {
+    void testGetAllCountyWorkFlows() {
         //given
         List<ClinicalWorkflow> clinicalWorkflows = List.of(TestDataProvider.getClinicalWorkflow());
         

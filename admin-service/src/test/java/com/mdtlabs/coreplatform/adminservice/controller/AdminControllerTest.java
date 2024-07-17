@@ -11,6 +11,12 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
 
+import com.mdtlabs.coreplatform.adminservice.model.dto.CountyDTO;
+import com.mdtlabs.coreplatform.adminservice.model.dto.CountyListDTO;
+import com.mdtlabs.coreplatform.adminservice.service.CountyService;
+import com.mdtlabs.coreplatform.commonservice.common.model.dto.CountyRequestDTO;
+import com.mdtlabs.coreplatform.commonservice.common.model.entity.County;
+import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
@@ -45,6 +51,9 @@ public class AdminControllerTest {
 
     @Mock
     private HealthFacilityService healthFacilityService;
+
+    @Mock
+    private CountyService countyService;
 
     @Mock
     private CountryService countryService;
@@ -303,6 +312,15 @@ public class AdminControllerTest {
         ResponseEntity<String> response = adminController.deleteHealthFacility(requestDTO);
         Assertions.assertNotNull(response);
     }
+    
+    @Test
+    public void getCounties() {
+        SearchRequestDTO request = new SearchRequestDTO();
+        ResponseListDTO<CountyDTO> mockedCounties = new ResponseListDTO<>();
+        when(countyService.getCounties(request)).thenReturn(mockedCounties);
+        SuccessResponse<CountyDTO> response = adminController.getCounties(request);
+        Assertions.assertNotNull(response);
+    }
 
     @Test
     void testValidateHealthFacility() {
@@ -310,6 +328,16 @@ public class AdminControllerTest {
 
         doNothing().when(healthFacilityService).validateHealthFacility(requestDTO);
         SuccessResponse<String> response = adminController.validateHealthFacility(requestDTO);
+        Assertions.assertNotNull(response);
+
+    }
+
+    @Test
+    public void getCountyList() {
+        SearchRequestDTO request = new SearchRequestDTO();
+        ResponseListDTO<CountyListDTO> mockedCounties = new ResponseListDTO<>();
+        when(countyService.getCountyList(request)).thenReturn(mockedCounties);
+        SuccessResponse<CountyListDTO> response = adminController.getCountyList(request);
         Assertions.assertNotNull(response);
     }
 
@@ -320,5 +348,48 @@ public class AdminControllerTest {
         List<Long> response = adminController.getFacilityVillageIdsByTenantId();
         Assertions.assertNotNull(response);
         Assertions.assertEquals(TestConstants.ONE, response.size());
+    }
+
+    @Test
+    public void getCountyDetails() {
+        SearchRequestDTO request = new SearchRequestDTO();
+        CountyDTO mockedCountyDetails = new CountyDTO();
+        when(countyService.getCountyDetails(request)).thenReturn(mockedCountyDetails);
+        SuccessResponse<CountyDTO> response = adminController.getCountyDetails(request);
+        Assertions.assertNotNull(response);
+    }
+
+    @Test
+    public void addCounty() {
+        CountyRequestDTO request = new CountyRequestDTO();
+        County mockedcounty = new County();
+        when(countyService.createCounty(request)).thenReturn(mockedcounty);
+        County county = adminController.addCounty(request);
+        Assertions.assertNotNull(county);
+    }
+
+    @Test
+    public void updateCounty() {
+        CountyRequestDTO request = new CountyRequestDTO();
+        County mockedcounty = new County();
+        when(countyService.updateCounty(request)).thenReturn(mockedcounty);
+        SuccessResponse<County> response = adminController.updateCounty(request);
+        Assertions.assertNotNull(response);
+    }
+
+    @Test
+    public void deactivateCounty() {
+        CountyRequestDTO request = new CountyRequestDTO();
+        when(countyService.activateOrDeactivateCounty(request)).thenReturn(true);
+        SuccessResponse<String> response = adminController.deactivateCounty(request);
+        Assertions.assertNotNull(response);
+    }
+
+    @Test
+    public void activateCountyById() {
+        CountyRequestDTO request = new CountyRequestDTO();
+        when(countyService.activateOrDeactivateCounty(request)).thenReturn(true);
+        SuccessResponse<String> response = adminController.activateCountyById(request);
+        Assertions.assertNotNull(response);
     }
 }
