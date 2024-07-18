@@ -240,11 +240,18 @@ public class MedicalReviewServiceImpl implements MedicalReviewService {
      */
     private void createMedicalReviewFollowUp(GeneralMedicalReviewSummaryDTO summaryDTO) {
         boolean hasNextVisitDate = Objects.nonNull(summaryDTO.getNextVisitDate());
-        if (hasNextVisitDate) {
-            closeFollowUps(summaryDTO, summaryDTO.getReferralTicketType(), List.of(AppointmentType.REFERRED));
-            createFollowUp(summaryDTO);
-        } else {
-            closeFollowUps(summaryDTO, summaryDTO.getReferralTicketType(), List.of(AppointmentType.REFERRED, AppointmentType.MEDICAL_REVIEW));
+        if (Constants.ICCM.equals(summaryDTO.getReferralTicketType())) {
+            if (hasNextVisitDate) {
+                closeFollowUps(summaryDTO, summaryDTO.getReferralTicketType(), List.of(AppointmentType.REFERRED));
+                createFollowUp(summaryDTO);
+            } else {
+                closeFollowUps(summaryDTO, summaryDTO.getReferralTicketType(), List.of(AppointmentType.REFERRED, AppointmentType.MEDICAL_REVIEW));
+            }
+        } else if (Constants.RMNCH.equals(summaryDTO.getReferralTicketType())) {
+            if (hasNextVisitDate) {
+                closeFollowUps(summaryDTO, summaryDTO.getReferralTicketType(), List.of(AppointmentType.REFERRED, AppointmentType.MEDICAL_REVIEW));
+                createFollowUp(summaryDTO);
+            }
         }
     }
 
