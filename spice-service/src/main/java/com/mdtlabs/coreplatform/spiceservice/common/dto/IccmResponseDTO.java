@@ -25,6 +25,8 @@ public class IccmResponseDTO {
 
     private Map<String, List<ExaminationQA>> examination;
 
+    private Map<String, String> examinationDisplayNames;
+
     private String patientStatus;
 
     private List<PrescriptionDTO> prescriptions;

@@ -1,8 +1,5 @@
 package com.mdtlabs.coreplatform.spiceservice.common.dto;
 
-import java.util.Date;
-import java.util.List;
-
 import lombok.Data;
 
 /**
@@ -18,4 +15,10 @@ public class BirthHistoryDTO {
     private Integer gestationalAge;
 
     private Boolean haveBreathingProblem;
+
+    private String type;
+
+    private String birthWeightCategory;
+
+    private String gestationalAgeCategory;
 }
