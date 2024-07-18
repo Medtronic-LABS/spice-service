@@ -48,6 +48,8 @@ app:
    user-service: ${USER_SERVICE}
    auth-service: ${AUTH_SERVICE}
    fhir-service: ${FHIR_SERVICE}
+   domain-name: ${DOMAIN_NAME}
+   environment: ${ENVIRONMENT}
    
 spicelog:
   fileName: './log/SpiceApplicationLog.log'
