@@ -95,4 +95,12 @@ public interface HealthFacilityRepository extends JpaRepository<HealthFacility, 
      * @return List<HealthFacility>
      */
     List<HealthFacility> findAllByDistrictIdAndIsDeletedFalseAndIsActiveTrue(Long districtId);
+
+    /**
+     * Finds health facility by fhirId and isDeleted and isActive.
+     *
+     * @param fhirId
+     * @return HealthFacility
+     */
+    HealthFacility findByFhirIdAndIsDeletedFalseAndIsActiveTrue(String fhirId);
 }

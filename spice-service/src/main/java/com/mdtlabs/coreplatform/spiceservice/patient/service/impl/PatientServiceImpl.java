@@ -63,7 +63,7 @@ public class PatientServiceImpl implements PatientService {
     @Override
     public Map<String, Object> searchPatient(PatientRequestDTO patientRequestDTO) {
         if(Objects.isNull(patientRequestDTO.getDistrictId())) {
-            throw new SpiceValidation(1006);
+            throw new SpiceValidation(1007);
         }
         List<VillageDTO> villages = adminServiceApiInterface.getVillageByDistrict(CommonUtil.getAuthToken(), CommonUtil.getClient(), 
                 Map.of(Constants.DISTRICT_ID, patientRequestDTO.getDistrictId()));

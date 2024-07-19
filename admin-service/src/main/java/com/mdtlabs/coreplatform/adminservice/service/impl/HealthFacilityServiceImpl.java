@@ -17,6 +17,7 @@ import org.springframework.stereotype.Service;
 import com.mdtlabs.coreplatform.adminservice.apiinterface.FhirServiceApiInterface;
 import com.mdtlabs.coreplatform.adminservice.apiinterface.UserServiceApiInterface;
 import com.mdtlabs.coreplatform.adminservice.model.dto.HealthFacilityDTO;
+import com.mdtlabs.coreplatform.adminservice.model.dto.RequestDTO;
 import com.mdtlabs.coreplatform.adminservice.repository.HealthFacilityRepository;
 import com.mdtlabs.coreplatform.adminservice.repository.VillageRepository;
 import com.mdtlabs.coreplatform.adminservice.service.ClinicalWorkflowService;
@@ -36,7 +37,6 @@ import com.mdtlabs.coreplatform.commonservice.common.model.dto.UserResponseDTO;
 import com.mdtlabs.coreplatform.commonservice.common.model.dto.VillageDTO;
 import com.mdtlabs.coreplatform.commonservice.common.model.entity.ClinicalWorkflow;
 import com.mdtlabs.coreplatform.commonservice.common.model.entity.HealthFacility;
-import com.mdtlabs.coreplatform.commonservice.common.model.entity.Organization;
 import com.mdtlabs.coreplatform.commonservice.common.model.entity.Village;
 import com.mdtlabs.coreplatform.commonservice.common.repository.OrganizationRepository;
 import com.mdtlabs.coreplatform.commonservice.common.util.Pagination;
@@ -226,6 +226,17 @@ public class HealthFacilityServiceImpl implements HealthFacilityService {
         }   
         return new ModelMapper().map(villages, new TypeToken<List<VillageDTO>>() {
             }.getType());
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    public HealthFacilityRequestDTO getHealthFacilityByFhirId(RequestDTO requestDTO) {
+        HealthFacility healthFacility = healthFacilityRepository.findByFhirIdAndIsDeletedFalseAndIsActiveTrue(requestDTO.getFhirId());
+        if (Objects.isNull(healthFacility)) {
+            throw new DataNotFoundException(27007);
+        }
+        return new ModelMapper().map(healthFacility, HealthFacilityRequestDTO.class);
     }
 
     /**

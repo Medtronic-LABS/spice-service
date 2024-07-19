@@ -11,14 +11,17 @@ import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestBody;
+import org.springframework.web.bind.annotation.RequestHeader;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
 import com.mdtlabs.coreplatform.adminservice.message.SuccessCode;
 import com.mdtlabs.coreplatform.adminservice.message.SuccessResponse;
 import com.mdtlabs.coreplatform.adminservice.model.dto.HealthFacilityDTO;
+import com.mdtlabs.coreplatform.adminservice.model.dto.RequestDTO;
 import com.mdtlabs.coreplatform.adminservice.service.CountryService;
 import com.mdtlabs.coreplatform.adminservice.service.HealthFacilityService;
+import com.mdtlabs.coreplatform.commonservice.common.Constants;
 import com.mdtlabs.coreplatform.commonservice.common.logger.Logger;
 import com.mdtlabs.coreplatform.commonservice.common.model.dto.CountryDTO;
 import com.mdtlabs.coreplatform.commonservice.common.model.dto.CountryRequestDTO;
@@ -219,6 +222,17 @@ public class AdminController {
         return new SuccessResponse<>(SuccessCode.GET_HEALTH_FACILITY, healthFacilityService.getHealthFacilityDetails(requestDto), HttpStatus.OK);
     }
 
+
+    /**
+     * Fetches a HealthFacility by its FHIR ID.
+     *
+     * @param requestDTO - A SearchRequestDTO object containing the FHIR ID of the HealthFacility to be fetched.
+     * @return HealthFacilityRequestDTO - A HealthFacilityRequestDTO object representing the HealthFacility with the given FHIR ID.
+     */
+    @PostMapping("/healthfacility/details-by-fhir-id")
+    public HealthFacilityRequestDTO getHealthFacilityByFhirId(@RequestBody RequestDTO requestDTO) {
+        return healthFacilityService.getHealthFacilityByFhirId(requestDTO);
+    }
 
     /**
      * <p>

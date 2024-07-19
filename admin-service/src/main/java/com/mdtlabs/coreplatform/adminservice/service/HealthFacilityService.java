@@ -3,6 +3,7 @@ package com.mdtlabs.coreplatform.adminservice.service;
 import java.util.List;
 
 import com.mdtlabs.coreplatform.adminservice.model.dto.HealthFacilityDTO;
+import com.mdtlabs.coreplatform.adminservice.model.dto.RequestDTO;
 import com.mdtlabs.coreplatform.commonservice.common.model.dto.HealthFacilityRequestDTO;
 import com.mdtlabs.coreplatform.commonservice.common.model.dto.ResponseListDTO;
 import com.mdtlabs.coreplatform.commonservice.common.model.dto.SearchRequestDTO;
@@ -133,4 +134,11 @@ public interface HealthFacilityService {
      */
     String deleteHealthFacility(SearchRequestDTO request);
 
+    /**
+     * Gets health facility by fhir id.
+     *
+     * @param requestDTO
+     * @return HealthFacilityRequestDTO
+     */
+    HealthFacilityRequestDTO getHealthFacilityByFhirId(RequestDTO requestDTO);
 }
