@@ -1,12 +1,12 @@
 package com.mdtlabs.coreplatform.spiceservice.assessment.service.impl;
 
-import com.mdtlabs.coreplatform.commonservice.common.util.StringUtil;
 import com.mdtlabs.coreplatform.spiceservice.common.Constants;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.FollowUpDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.enumeration.InteractionMode;
 import com.mdtlabs.coreplatform.spiceservice.common.model.CallRegister;
 import com.mdtlabs.coreplatform.spiceservice.followup.repository.CallRegisterRepository;
 import com.mdtlabs.coreplatform.spiceservice.followup.service.FollowUpService;
+import org.modelmapper.ModelMapper;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
@@ -83,6 +83,11 @@ public class AssessmentServiceImpl implements AssessmentService {
                 assessmentDTO.getSummary().setNextVisitDate(null);
             }
         }
+        if (Objects.nonNull(assessmentDTO.getFollowUpId())) {
+            ModelMapper mapper = new ModelMapper();
+            CallRegister callRegister = callRegisterRepository.findByIdAndIsDeletedFalse(assessmentDTO.getFollowUpId());
+            assessmentDTO.setFollowUp(mapper.map(callRegister, FollowUpDTO.class));
+        }
     }
 
 
@@ -107,6 +112,7 @@ public class AssessmentServiceImpl implements AssessmentService {
      */
     private void createICCMFollowUp(AssessmentDTO assessmentDTO) {
         boolean isReferred = assessmentDTO.getEncounter().isReferred();
+        String referralTicketType = assessmentDTO.getReferralTicketType();
         boolean hasNextVisitDate = Objects.nonNull(assessmentDTO.getSummary()) && Objects.nonNull(assessmentDTO.getSummary().getNextVisitDate());
         if (isReferred) {
             closeFollowUps(assessmentDTO, assessmentDTO.getReferralTicketType(), List.of(AppointmentType.HH_VISIT), assessmentDTO.getReferredReasons());
@@ -115,8 +121,8 @@ public class AssessmentServiceImpl implements AssessmentService {
         } else if (hasNextVisitDate) {
             createFollowUp(assessmentDTO,
                     AppointmentType.HH_VISIT, assessmentDTO.getReferredReasons());
-        } else {
-            closeFollowUps(assessmentDTO, assessmentDTO.getReferralTicketType(), List.of(AppointmentType.HH_VISIT), assessmentDTO.getReferredReasons());
+        } else if (Objects.nonNull(assessmentDTO.getFollowUp()) && assessmentDTO.getFollowUp().getEncounterType().equals(referralTicketType)) {
+            closeFollowUps(assessmentDTO, assessmentDTO.getReferralTicketType(), List.of(AppointmentType.HH_VISIT), assessmentDTO.getFollowUp().getReason());
         }
     }
 

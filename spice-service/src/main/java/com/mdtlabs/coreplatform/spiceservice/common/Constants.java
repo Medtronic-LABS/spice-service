@@ -50,7 +50,7 @@ public class Constants {
     public static final int TWO = 2;
     public static final int SEVEN = 7;
     public static final int OFFLINE_RESOURCE_LIST_SKIP = 0;
-    public static final int OFFLINE_RESOURCE_LIST_LIMIT = 100;
+    public static final int OFFLINE_RESOURCE_LIST_LIMIT = 150;
     public static final String COMMA = ",";
     public static final String EMPTY_STRING = "";
     public static final String HYPHEN = "-";

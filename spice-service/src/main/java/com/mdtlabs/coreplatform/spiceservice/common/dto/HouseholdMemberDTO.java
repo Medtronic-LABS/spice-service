@@ -40,6 +40,10 @@ public class HouseholdMemberDTO {
 
     private Date dateOfBirth;
 
+    private String version;
+
+    private Date lastUpdated;
+
     private ProvenanceDTO provenance;
 
     private Boolean isChild;

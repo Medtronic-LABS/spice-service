@@ -26,6 +26,10 @@ public class AssessmentDTO {
 
     private Date referredDate;
 
+    private Long followUpId;
+
+    private FollowUpDTO followUp;
+
     private String referralTicketType;
 
     private SummaryDTO summary;

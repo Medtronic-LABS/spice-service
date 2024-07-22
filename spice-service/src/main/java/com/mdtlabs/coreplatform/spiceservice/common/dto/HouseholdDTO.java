@@ -1,5 +1,6 @@
 package com.mdtlabs.coreplatform.spiceservice.common.dto;
 
+import java.util.Date;
 import java.util.List;
 
 import lombok.Data;
@@ -41,6 +42,10 @@ public class HouseholdDTO {
     private Integer bedNetCount;
 
     private List<HouseholdMemberDTO> householdMembers;
+
+    private String version;
+
+    private Date lastUpdated;
 
     private ProvenanceDTO provenance;
 

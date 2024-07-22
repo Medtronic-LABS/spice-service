@@ -93,7 +93,7 @@ public class FollowUpServiceImpl implements FollowUpService {
         callRegister.setAttempts(Constants.ZERO);
         callRegister.setCreatedBy(followUp.getProvenance().getSpiceUserId());
         callRegister.setUpdatedBy(followUp.getProvenance().getSpiceUserId());
-        processFollowUpData(followUp, callRegister);
+        processFollowUpCreate(followUp, callRegister);
         callRegister = callRegisterRepository.save(callRegister);
         if (Objects.nonNull(followUp.getFollowUpDetails())) {
             CallRegister finalCallRegister = callRegister;
@@ -123,7 +123,7 @@ public class FollowUpServiceImpl implements FollowUpService {
         mapper.getConfiguration().setPropertyCondition(Conditions.isNotNull());
         mapper.map(followUp, callRegister);
         callRegister.setUpdatedBy(followUp.getProvenance().getSpiceUserId());
-        processFollowUpData(followUp, callRegister);
+        processFollowUpUpdate(followUp, callRegister);
         callRegister = callRegisterRepository.save(callRegister);
         if (Objects.nonNull(followUp.getFollowUpDetails())) {
             CallRegister finalCallRegister = callRegister;
@@ -163,12 +163,25 @@ public class FollowUpServiceImpl implements FollowUpService {
     }
 
     /**
-     * Process followup data for service request modification
+     * Process data for followup create
      *
      * @param followUp     followup Details
      * @param callRegister callRegister Details
      */
-    private void processFollowUpData(FollowUpDTO followUp, CallRegister callRegister) {
+    private void processFollowUpCreate(FollowUpDTO followUp, CallRegister callRegister) {
+        if(InteractionMode.FOLLOW_UP.equals(followUp.getFirstInteractionMode()) &&
+                Constants.REFERRED.equals(followUp.getPatientStatus())) {
+            createReferralTicket(followUp, callRegister, Constants.REFERRED);
+        }
+    }
+
+    /**
+     * Process data for followup update
+     *
+     * @param followUp     followup Details
+     * @param callRegister callRegister Details
+     */
+    private void processFollowUpUpdate(FollowUpDTO followUp, CallRegister callRegister) {
         if (Objects.nonNull(followUp.getCurrentPatientStatus())) {
             switch (callRegister.getType()) {
                 case HH_VISIT:
