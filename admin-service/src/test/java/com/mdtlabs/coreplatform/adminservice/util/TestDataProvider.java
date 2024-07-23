@@ -40,6 +40,7 @@ import com.mdtlabs.coreplatform.commonservice.common.model.dto.UserRequestDTO;
 import com.mdtlabs.coreplatform.commonservice.common.model.dto.UserResponseDTO;
 import com.mdtlabs.coreplatform.commonservice.common.model.dto.VillageDTO;
 import com.mdtlabs.coreplatform.commonservice.common.model.entity.ClinicalWorkflow;
+import com.mdtlabs.coreplatform.commonservice.common.model.entity.CommunityUnit;
 import com.mdtlabs.coreplatform.commonservice.common.model.entity.Country;
 import com.mdtlabs.coreplatform.commonservice.common.model.entity.County;
 import com.mdtlabs.coreplatform.commonservice.common.model.entity.HealthFacility;
@@ -383,4 +384,55 @@ public class TestDataProvider {
         return countyListDTO;
     }
 
+    public static SearchRequestDTO getRequestDtoForPagination(String searchTerm, int skip, int limit) {
+        SearchRequestDTO requestDTO = new SearchRequestDTO();
+        requestDTO.setLimit(limit);
+        requestDTO.setSkip(skip);
+        requestDTO.setSearchTerm(searchTerm);
+        return requestDTO;
+    }
+
+    public static List<Country> getCountries() {
+        Country country = new Country();
+        country.setId(TestConstants.ONE);
+        country.setName(TestConstants.COUNTRY_NAME);
+        country.setTenantId(TestConstants.ONE);
+        Country secondCountry = new Country();
+        secondCountry.setId(TestConstants.TWO);
+        secondCountry.setName(TestConstants.SECOND_COUNTRY_NAME);
+        secondCountry.setTenantId(TestConstants.ONE);
+        return List.of(country, secondCountry);
+    }
+
+    public static CountryListDTO getCountryListDTO() {
+        CountryListDTO countryListDTO = new CountryListDTO();
+        countryListDTO.setId(TestConstants.ONE);
+        countryListDTO.setTenantId(TestConstants.ONE);
+        countryListDTO.setName(TestConstants.COUNTRY_NAME);
+        return countryListDTO;
+    }
+
+    public static List<CountryListDTO> getCountryListDTOs() {
+        CountryListDTO countryListDTO = getCountryListDTO();
+        countryListDTO.setId(TestConstants.ONE);
+        countryListDTO.setSubCountyCount(Constants.ONE);
+        countryListDTO.setHealthFacilityCount(Constants.ONE);
+        countryListDTO.setCountyCount(Constants.ONE);
+        CountryListDTO secondCountryListDto = getCountryListDTO();
+        secondCountryListDto.setId(TestConstants.TWO);
+        secondCountryListDto.setName(TestConstants.SECOND_COUNTRY_NAME);
+        secondCountryListDto.setHealthFacilityCount(Constants.ONE);
+        secondCountryListDto.setSubCountyCount(Constants.ONE);
+        secondCountryListDto.setCountyCount(Constants.ONE);
+        List<CountryListDTO> countryListDTOs = new ArrayList<>();
+        countryListDTOs.add(countryListDTO);
+        countryListDTOs.add(secondCountryListDto);
+        return countryListDTOs;
+    }
+
+    public static CommunityUnit getCommunityUnit() {
+        CommunityUnit communityUnit = new CommunityUnit();
+        communityUnit.setCountryId(TestConstants.ONE);
+        return communityUnit;
+    }
 }

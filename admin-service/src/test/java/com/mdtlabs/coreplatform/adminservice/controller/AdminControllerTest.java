@@ -8,14 +8,10 @@ import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
 import java.util.ArrayList;
+import java.util.Collections;
 import java.util.List;
 import java.util.Optional;
 
-import com.mdtlabs.coreplatform.adminservice.model.dto.CountyDTO;
-import com.mdtlabs.coreplatform.adminservice.model.dto.CountyListDTO;
-import com.mdtlabs.coreplatform.adminservice.service.CountyService;
-import com.mdtlabs.coreplatform.commonservice.common.model.dto.CountyRequestDTO;
-import com.mdtlabs.coreplatform.commonservice.common.model.entity.County;
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
@@ -26,14 +22,23 @@ import org.mockito.junit.jupiter.MockitoExtension;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static org.mockito.Mockito.when;
+
 import com.mdtlabs.coreplatform.adminservice.message.SuccessResponse;
+import com.mdtlabs.coreplatform.adminservice.model.dto.CountyDTO;
+import com.mdtlabs.coreplatform.adminservice.model.dto.CountyListDTO;
 import com.mdtlabs.coreplatform.adminservice.model.dto.HealthFacilityDTO;
+import com.mdtlabs.coreplatform.adminservice.model.dto.HealthFacilityFilterDTO;
 import com.mdtlabs.coreplatform.adminservice.service.CountryService;
+import com.mdtlabs.coreplatform.adminservice.service.CountyService;
 import com.mdtlabs.coreplatform.adminservice.service.HealthFacilityService;
 import com.mdtlabs.coreplatform.adminservice.util.TestConstants;
 import com.mdtlabs.coreplatform.adminservice.util.TestDataProvider;
 import com.mdtlabs.coreplatform.commonservice.common.model.dto.CountryDTO;
 import com.mdtlabs.coreplatform.commonservice.common.model.dto.CountryRequestDTO;
+import com.mdtlabs.coreplatform.commonservice.common.model.dto.CountyRequestDTO;
 import com.mdtlabs.coreplatform.commonservice.common.model.dto.HealthFacilityRequestDTO;
 import com.mdtlabs.coreplatform.commonservice.common.model.dto.ResponseListDTO;
 import com.mdtlabs.coreplatform.commonservice.common.model.dto.SearchRequestDTO;
@@ -41,10 +46,11 @@ import com.mdtlabs.coreplatform.commonservice.common.model.dto.UserRequestDTO;
 import com.mdtlabs.coreplatform.commonservice.common.model.dto.UserResponseDTO;
 import com.mdtlabs.coreplatform.commonservice.common.model.dto.VillageDTO;
 import com.mdtlabs.coreplatform.commonservice.common.model.entity.Country;
+import com.mdtlabs.coreplatform.commonservice.common.model.entity.County;
 import com.mdtlabs.coreplatform.commonservice.common.model.entity.HealthFacility;
 
 @ExtendWith(MockitoExtension.class)
-public class AdminControllerTest {
+class AdminControllerTest {
 
     @InjectMocks
     AdminController adminController;
@@ -276,7 +282,7 @@ public class AdminControllerTest {
 
     @Test
     @DisplayName("Should return all health facilities by county id when exist")
-    public void shouldReturnAllHealthFacilitiesByCountyIdWhenExist() {
+    void shouldReturnAllHealthFacilitiesByCountyIdWhenExist() {
         SearchRequestDTO requestDTO = new SearchRequestDTO();
         List<HealthFacilityDTO> mockFacilities = List.of(new HealthFacilityDTO());
 
@@ -289,7 +295,7 @@ public class AdminControllerTest {
 
     @Test
     @DisplayName("Should return empty list when no health facilities exist for county id")
-    public void shouldReturnEmptyListWhenNoHealthFacilitiesExistForCountyId() {
+    void shouldReturnEmptyListWhenNoHealthFacilitiesExistForCountyId() {
         List<HealthFacilityDTO> mockFacilities = new ArrayList<>();
         SearchRequestDTO requestDTO = new SearchRequestDTO();
 
@@ -319,7 +325,7 @@ public class AdminControllerTest {
         ResponseListDTO<CountyDTO> mockedCounties = new ResponseListDTO<>();
         when(countyService.getCounties(request)).thenReturn(mockedCounties);
         SuccessResponse<CountyDTO> response = adminController.getCounties(request);
-        Assertions.assertNotNull(response);
+        assertNotNull(response);
     }
 
     @Test
@@ -338,7 +344,7 @@ public class AdminControllerTest {
         ResponseListDTO<CountyListDTO> mockedCounties = new ResponseListDTO<>();
         when(countyService.getCountyList(request)).thenReturn(mockedCounties);
         SuccessResponse<CountyListDTO> response = adminController.getCountyList(request);
-        Assertions.assertNotNull(response);
+        assertNotNull(response);
     }
 
     @Test
@@ -356,7 +362,7 @@ public class AdminControllerTest {
         CountyDTO mockedCountyDetails = new CountyDTO();
         when(countyService.getCountyDetails(request)).thenReturn(mockedCountyDetails);
         SuccessResponse<CountyDTO> response = adminController.getCountyDetails(request);
-        Assertions.assertNotNull(response);
+        assertNotNull(response);
     }
 
     @Test
@@ -365,7 +371,7 @@ public class AdminControllerTest {
         County mockedcounty = new County();
         when(countyService.createCounty(request)).thenReturn(mockedcounty);
         County county = adminController.addCounty(request);
-        Assertions.assertNotNull(county);
+        assertNotNull(county);
     }
 
     @Test
@@ -374,7 +380,7 @@ public class AdminControllerTest {
         County mockedcounty = new County();
         when(countyService.updateCounty(request)).thenReturn(mockedcounty);
         SuccessResponse<County> response = adminController.updateCounty(request);
-        Assertions.assertNotNull(response);
+        assertNotNull(response);
     }
 
     @Test
@@ -382,7 +388,7 @@ public class AdminControllerTest {
         CountyRequestDTO request = new CountyRequestDTO();
         when(countyService.activateOrDeactivateCounty(request)).thenReturn(true);
         SuccessResponse<String> response = adminController.deactivateCounty(request);
-        Assertions.assertNotNull(response);
+        assertNotNull(response);
     }
 
     @Test
@@ -390,6 +396,36 @@ public class AdminControllerTest {
         CountyRequestDTO request = new CountyRequestDTO();
         when(countyService.activateOrDeactivateCounty(request)).thenReturn(true);
         SuccessResponse<String> response = adminController.activateCountyById(request);
-        Assertions.assertNotNull(response);
+        assertNotNull(response);
+    }
+
+    @Test
+    void getHealthFacilityFilterListWithResults() {
+        //given
+        SearchRequestDTO requestDto = TestDataProvider.getSearchRequestDTO();
+        List<HealthFacilityFilterDTO> healthFacilityFilterDTOs = List.of(new HealthFacilityFilterDTO());
+        ResponseListDTO<HealthFacilityFilterDTO> responseListDTO = new ResponseListDTO<>(healthFacilityFilterDTOs, Long.valueOf(healthFacilityFilterDTOs.size()));
+
+        //when
+        when(healthFacilityService.getHealthFacilitiesFilter(requestDto)).thenReturn(responseListDTO);
+
+        //then
+        SuccessResponse<HealthFacilityFilterDTO> response = adminController.getHealthFacilityFilterList(requestDto);
+        assertNotNull(response);
+        assertEquals(HttpStatus.OK, response.getStatusCode());
+    }
+
+    @Test
+    void getHealthFacilityFilterListWithNoResults() {
+        SearchRequestDTO requestDto = TestDataProvider.getSearchRequestDTO();
+        ResponseListDTO<HealthFacilityFilterDTO> responseListDTO = new ResponseListDTO<>(Collections.emptyList(), 0L);
+
+        //when
+        when(healthFacilityService.getHealthFacilitiesFilter(requestDto)).thenReturn(responseListDTO);
+
+        //then
+        SuccessResponse<HealthFacilityFilterDTO> response = adminController.getHealthFacilityFilterList(requestDto);
+        assertNotNull(response);
+        assertEquals(HttpStatus.OK, response.getStatusCode());
     }
 }

@@ -1,6 +1,7 @@
 package com.mdtlabs.coreplatform.adminservice.repository;
 
 import java.util.List;
+import java.util.Map;
 
 import com.mdtlabs.coreplatform.commonservice.common.Constants;
 import org.springframework.data.domain.Page;
@@ -35,6 +36,9 @@ public interface CountyRepository extends JpaRepository<County, Long> {
             + " AND (:countryId IS NULL or county.countryId=:countryId) AND county.isActive=false AND "
             + " county.isDeleted = false";
 
+    String COUNT_BY_COUNTRY_IDS = "SELECT county.countryId as countryId, COUNT(county.id) AS count "
+            + "FROM County as county WHERE countryId in :ids AND county.isDeleted=false AND "
+            + "county.isActive=:isActive GROUP BY countryId";
 
     /**
      * Finds districts by country ID, excluding those marked as deleted.
@@ -140,4 +144,15 @@ public interface CountyRepository extends JpaRepository<County, Long> {
     public Page<County> getDeactivatedCounties(@Param(Constants.SEARCH_TERM_FIELD) String searchTerm,
                                                 @Param(Constants.COUNTRY_ID) Long countryId, Pageable pageable);
 
+    /**
+     * <p>
+     * Gets County count by country ids and its active status
+     * </p>
+     *
+     * @param ids      {@link List}     - Country ids for which the county count to be retrieved is given
+     * @param isActive {@link Boolean} - Active status of the counties that need to be counted is given
+     * @return List {@link List} - The county count based on country id is retrieved
+     */
+    @Query(value = COUNT_BY_COUNTRY_IDS)
+    List<Map<String, Object>> getCountyCountByCountryIds(List<Long> ids, Boolean isActive);
 }

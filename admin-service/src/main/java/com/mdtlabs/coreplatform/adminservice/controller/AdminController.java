@@ -22,6 +22,7 @@ import com.mdtlabs.coreplatform.adminservice.message.SuccessCode;
 import com.mdtlabs.coreplatform.adminservice.message.SuccessResponse;
 import com.mdtlabs.coreplatform.adminservice.model.dto.HealthFacilityDTO;
 import com.mdtlabs.coreplatform.adminservice.model.dto.RequestDTO;
+import com.mdtlabs.coreplatform.adminservice.model.dto.HealthFacilityFilterDTO;
 import com.mdtlabs.coreplatform.adminservice.service.CountryService;
 import com.mdtlabs.coreplatform.adminservice.service.CountyService;
 import com.mdtlabs.coreplatform.adminservice.service.HealthFacilityService;
@@ -53,18 +54,18 @@ import com.mdtlabs.coreplatform.commonservice.common.model.dto.CountyRequestDTO;
 @RequestMapping
 public class AdminController {
 
-    @Autowired
-    private HealthFacilityService healthFacilityService;
-
-    @Autowired
-    private CountryService countryService;
-
+    private final HealthFacilityService healthFacilityService;
+    private final CountryService countryService;
     private final CountyService countyService;
 
-    public AdminController(CountyService countyService) {
+
+    @Autowired
+    public AdminController(HealthFacilityService healthFacilityService, CountryService countryService,
+                           CountyService countyService) {
+        this.healthFacilityService = healthFacilityService;
+        this.countryService = countryService;
         this.countyService = countyService;
     }
-
 
     /**
      * Add a new country.
@@ -346,8 +347,7 @@ public class AdminController {
      */
     @PostMapping("/healthfacility/country-list/{countryId}")
     public List<HealthFacilityDTO> getHealthFacilitiesByCountry(@PathVariable("countryId") Long countryId) {
-        List<HealthFacilityDTO> response = healthFacilityService.getHealthFacilitiesByCountryId(countryId);
-        return response;
+        return healthFacilityService.getHealthFacilitiesByCountryId(countryId);
     }
 
     /**
@@ -363,8 +363,7 @@ public class AdminController {
      */
     @PostMapping("/healthfacility/subCounty-list/{subCountyId}")
     public List<HealthFacilityDTO> getHealthFacilitiesBySubCounty(@PathVariable("subCountyId") Long subCountyId) {
-        List<HealthFacilityDTO> response = healthFacilityService.getHealthFacilitiesBySubCountyId(subCountyId);
-        return response;
+        return healthFacilityService.getHealthFacilitiesBySubCountyId(subCountyId);
     }
 
     /**
@@ -380,8 +379,7 @@ public class AdminController {
      */
     @PostMapping("/healthfacility/tenants-list")
     public List<HealthFacilityDTO> getHealthFacilitiesByTenants(@RequestBody List<Long> tenantIds) {
-        List<HealthFacilityDTO> response = healthFacilityService.getHealthFacilitiesByTenants(tenantIds);
-        return response;
+        return healthFacilityService.getHealthFacilitiesByTenants(tenantIds);
     }
 
     /**
@@ -416,6 +414,7 @@ public class AdminController {
     public ResponseEntity<String> deleteHealthFacility(@RequestBody SearchRequestDTO request) {
         return new ResponseEntity<>(healthFacilityService.deleteHealthFacility(request), HttpStatus.OK);
     }
+
     /**
      * <p>
      * This method is used to retrieve a list of counties based on a search request.
@@ -570,8 +569,6 @@ public class AdminController {
                 HttpStatus.OK);
     }
 
-
-
     /**
      * <p>
      * Validates the edited HealthFacility Peer supervisors and villages
@@ -599,5 +596,17 @@ public class AdminController {
     @PostMapping("/healthfacility/villages/id")
     public List<Long> getFacilityVillageIdsByTenantId() {
         return healthFacilityService.getFacilityVillageIdsByTenantId();
+    /**
+     * <p>
+     * Handles the request to get a list of HealthFacility entities filtered based on the criteria provided in the {@link SearchRequestDTO}.
+     * </p>
+     *
+     * @param requestDto the {@link SearchRequestDTO} containing the filter criteria for the search.
+     * @return a {@link SuccessResponse} containing the list of filtered {@link HealthFacilityFilterDTO} objects and the total count of matching records.
+     */
+    @PostMapping("/healthfacility/filter-list")
+    public SuccessResponse<HealthFacilityFilterDTO> getHealthFacilityFilterList(@RequestBody SearchRequestDTO requestDto) {
+        ResponseListDTO<HealthFacilityFilterDTO> response = healthFacilityService.getHealthFacilitiesFilter(requestDto);
+        return new SuccessResponse<>(SuccessCode.GET_HEALTH_FACILITY, response.getData(), response.getTotalCount(), HttpStatus.OK);
     }
 }

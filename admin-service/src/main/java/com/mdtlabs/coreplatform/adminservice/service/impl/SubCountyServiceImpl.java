@@ -1,20 +1,31 @@
 package com.mdtlabs.coreplatform.adminservice.service.impl;
 
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Map;
+import java.util.Objects;
+
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.stereotype.Service;
 
 import com.mdtlabs.coreplatform.adminservice.repository.SubCountyRepository;
 import com.mdtlabs.coreplatform.adminservice.service.SubCountyService;
 import com.mdtlabs.coreplatform.commonservice.common.model.entity.SubCounty;
-import org.springframework.stereotype.Service;
 
-import java.util.ArrayList;
-import java.util.List;
-import java.util.Map;
 
+/**
+ * <p>
+ * The SubCountyServiceImpl class is a service implementation that handles CRUD related to to SubCounty entity.
+ * </p>
+ *
+ * @author Divya S
+ */
 @Service
 public class SubCountyServiceImpl implements SubCountyService {
 
-    public final SubCountyRepository subCountyRepository;
+    private final SubCountyRepository subCountyRepository;
 
+    @Autowired
     public SubCountyServiceImpl(SubCountyRepository subCountyRepository) {
         this.subCountyRepository = subCountyRepository;
     }
@@ -43,4 +54,14 @@ public class SubCountyServiceImpl implements SubCountyService {
         return tenantIds;
     }
 
+    /**
+     * {@inheritDoc}
+     */
+    public List<Map<String, Object>> getSubCountyCountByCountryIds(List<Long> countryIds, Boolean isActive) {
+        List<Map<String, Object>> subCounties = subCountyRepository.getSubCountyCountByCountryIds(countryIds, isActive);
+        if (Objects.nonNull(subCounties)) {
+            return subCounties;
+        }
+        return new ArrayList<>();
+    }
 }

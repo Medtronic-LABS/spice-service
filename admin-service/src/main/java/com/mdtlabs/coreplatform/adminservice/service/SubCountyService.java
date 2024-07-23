@@ -1,9 +1,15 @@
 package com.mdtlabs.coreplatform.adminservice.service;
 
-
 import java.util.List;
 import java.util.Map;
 
+/**
+ * <p>
+ * The SubCountyService is a interface that defines CRUD related to to SubCounty entity.
+ * </p>
+ *
+ * @author Divya S
+ */
 public interface SubCountyService {
 
     /**
@@ -30,4 +36,14 @@ public interface SubCountyService {
      */
     List<Long> activateOrDeactivateSubCounties(Long countryId, Long countyId, boolean isActive);
 
+    /**
+     * <p>
+     * Gets Sub County count by country ids and its active status
+     * </p>
+     *
+     * @param countryIds {@link List}     - Country ids for which the sub county count to be retrieved is given
+     * @param isActive {@link Boolean} - Active status of the sub counties that need to be counted is given
+     * @return List {@link List} - The sub county count based on country id is retrieved
+     */
+    List<Map<String, Object>> getSubCountyCountByCountryIds(List<Long> countryIds, Boolean isActive);
 }

@@ -1,17 +1,32 @@
 package com.mdtlabs.coreplatform.adminservice.service.impl;
 
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Map;
+import java.util.Objects;
+
+import jakarta.transaction.Transactional;
+
+import org.apache.commons.lang3.StringUtils;
+import org.modelmapper.Conditions;
+import org.modelmapper.ModelMapper;
+import org.modelmapper.TypeToken;
+import org.modelmapper.convention.MatchingStrategies;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
+import org.springframework.data.redis.core.RedisTemplate;
+import org.springframework.stereotype.Service;
 
 import com.mdtlabs.coreplatform.adminservice.apiinterface.UserServiceApiInterface;
+import com.mdtlabs.coreplatform.adminservice.model.dto.CountyDTO;
 import com.mdtlabs.coreplatform.adminservice.model.dto.CountyListDTO;
 import com.mdtlabs.coreplatform.adminservice.repository.CountyRepository;
+import com.mdtlabs.coreplatform.adminservice.service.CountyService;
 import com.mdtlabs.coreplatform.adminservice.service.HealthFacilityService;
 import com.mdtlabs.coreplatform.adminservice.service.SubCountyService;
-import com.mdtlabs.coreplatform.commonservice.common.contexts.UserSelectedTenantContextHolder;
-import com.mdtlabs.coreplatform.adminservice.model.dto.CountyDTO;
-import com.mdtlabs.coreplatform.adminservice.service.CountyService;
-
 import com.mdtlabs.coreplatform.commonservice.common.CommonUtil;
 import com.mdtlabs.coreplatform.commonservice.common.Constants;
+import com.mdtlabs.coreplatform.commonservice.common.contexts.UserSelectedTenantContextHolder;
 import com.mdtlabs.coreplatform.commonservice.common.exception.BadRequestException;
 import com.mdtlabs.coreplatform.commonservice.common.exception.DataConflictException;
 import com.mdtlabs.coreplatform.commonservice.common.exception.DataNotAcceptableException;
@@ -26,22 +41,14 @@ import com.mdtlabs.coreplatform.commonservice.common.model.entity.County;
 import com.mdtlabs.coreplatform.commonservice.common.model.entity.HealthFacility;
 import com.mdtlabs.coreplatform.commonservice.common.model.entity.Organization;
 import com.mdtlabs.coreplatform.commonservice.common.util.Pagination;
-import jakarta.transaction.Transactional;
-import org.apache.commons.lang3.StringUtils;
-import org.modelmapper.Conditions;
-import org.modelmapper.ModelMapper;
-import org.modelmapper.TypeToken;
-import org.modelmapper.convention.MatchingStrategies;
-import org.springframework.data.domain.Page;
-import org.springframework.data.domain.Pageable;
-import org.springframework.data.redis.core.RedisTemplate;
-import org.springframework.stereotype.Service;
 
-import java.util.ArrayList;
-import java.util.List;
-import java.util.Map;
-import java.util.Objects;
-
+/**
+ * <p>
+ * The CountyServiceImpl class is a service implementation that handles CRUD related to to county entity.
+ * </p>
+ *
+ * @author Divya S
+ */
 @Service
 public class CountyServiceImpl implements CountyService {
 
@@ -50,7 +57,8 @@ public class CountyServiceImpl implements CountyService {
     public final ModelMapper modelMapper;
     public final SubCountyService subCountyService;
     public final HealthFacilityService healthFacilityService;
-    private RedisTemplate<String, Map<Long, List<Long>>> redisTemplate;
+    private final RedisTemplate<String, Map<Long, List<Long>>> redisTemplate;
+
 
     public CountyServiceImpl(UserServiceApiInterface userServiceApiInterface,
                              CountyRepository countyRepository, ModelMapper modelMapper,
@@ -124,9 +132,9 @@ public class CountyServiceImpl implements CountyService {
      * </p>
      *
      * @param countyListDtos {@link List<CountyListDTO>} A list of county list DTOs to add
-     *                        the constructed county list DTO is given
-     * @param counties        {@link List<County>} A list of counties that provide the data like
-     *                        ID, tenant ID, name etc., is given
+     *                       the constructed county list DTO is given
+     * @param counties       {@link List<County>} A list of counties that provide the data like
+     *                       ID, tenant ID, name etc., is given
      */
     private void constructCountyListResponse(List<CountyListDTO> countyListDtos, List<County> counties) {
         if (!counties.isEmpty()) {
@@ -216,7 +224,7 @@ public class CountyServiceImpl implements CountyService {
      * and if its clinical workflows are not empty or null.
      *
      * @param countyRequestDTO {@link CountyRequestDTO} The information about an county and its
-     *                           associated workflows is given
+     *                         associated workflows is given
      * @return {@link County} The validated county is returned
      */
     private County validateCounty(CountyRequestDTO countyRequestDTO) {
@@ -298,7 +306,6 @@ public class CountyServiceImpl implements CountyService {
         }
         Pageable pageable = Pagination.setPagination(searchRequestDto.getSkip(), searchRequestDto.getLimit(),
                 Constants.UPDATED_AT, false);
-        System.out.println(searchTerm + " searchTerm" + " countryId" + countryId + " pageable" + pageable);
         Page<County> counties = countyRepository.getDeactivatedCounties(searchTerm, countryId, pageable);
         if (!Objects.isNull(counties) && !counties.isEmpty()) {
             response.setTotalCount(counties.getTotalElements());
@@ -306,5 +313,17 @@ public class CountyServiceImpl implements CountyService {
             }.getType()));
         }
         return response;
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    @Override
+    public List<Map<String, Object>> getCountyCountByCountryIds(List<Long> ids, Boolean isActive) {
+        List<Map<String, Object>> counties = countyRepository.getCountyCountByCountryIds(ids, isActive);
+        if (Objects.nonNull(counties)) {
+            return counties;
+        }
+        return new ArrayList<>();
     }
 }

@@ -14,16 +14,17 @@ public class AdminConstants {
 
     public static final String COUNTRY = "country";
     public static final String COUNTY = "county";
+    public static final String SUB_COUNTY_COLUMN = "sub county";
     public static final String SUB_COUNTY = "subCounty";
     public static final String HEALTH_FACILITY = "healthfacility";
     public static final String VILLAGE = "village";
 
-    public static final String COUNTRY_CODE = "r_code";
-    public static final String COUNTY_CODE = "d_code";
-    public static final String SUB_COUNTY_CODE = "sc_code";
+    public static final String COUNTRY_CODE = "country code";
+    public static final String COUNTY_CODE = "district code";
+    public static final String SUB_COUNTY_CODE = "sub county code";
     public static final String HEALTH_FACILITY_CODE = "hf_code";
-    public static final String VILLAGE_CODE = "v_code";
-    public static final String VILLAGE_TYPE = "v_type";
+    public static final String VILLAGE_CODE = "village code";
+    public static final String VILLAGE_TYPE = "village type";
 
 
     public static final String COUNTRIES = "countries";

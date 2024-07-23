@@ -42,6 +42,9 @@ public interface HealthFacilityRepository extends JpaRepository<HealthFacility, 
             + "healthFacility.country.id=:countryId) AND (:countyId is null or healthFacility.county.id=:countyId) AND (:subCountyId "
             + "is null or healthFacility.subCounty.id =:subCountyId) AND healthFacility.isDeleted=false AND healthFacility.isActive=:isActive";
 
+    String COUNT_BY_COUNTRY_ID = "SELECT hf.country_id as countryId, COUNT(hf.id) AS count " +
+            "FROM health_facility as hf WHERE hf.country_id in (:countryIds ) " +
+            "AND hf.is_deleted=false AND hf.is_active=:isActive GROUP BY hf.country_id";
     /**
      * Finds a specific HealthFacility entity based on its ID, tenant ID, deletion, and activation status.
      * <p>
@@ -214,4 +217,15 @@ public interface HealthFacilityRepository extends JpaRepository<HealthFacility, 
                                                          @Param("subCountyId") Long subCountyId, 
                                                          @Param(Constants.IS_ACTIVE) boolean isActive);
 
+    /**
+     * <p>
+     * Gets health facility count by country ids and its active status
+     * </p>
+     *
+     * @param countryIds {@link List}     - Country ids for which the health facility count to be retrieved is given
+     * @param isActive   {@link Boolean} - Active status of the health facilities that need to be counted is given
+     * @return List {@link List} - The health facility count based on country id is retrieved
+     */
+    @Query(value = COUNT_BY_COUNTRY_ID, nativeQuery = true)
+    List<Map<String, Object>> getHealthFacilityCountByCountryIds(List<Long> countryIds, Boolean isActive);
 }

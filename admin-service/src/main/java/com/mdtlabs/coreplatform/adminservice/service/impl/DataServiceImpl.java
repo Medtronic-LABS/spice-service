@@ -5,11 +5,20 @@ import java.util.List;
 import java.util.Map;
 import java.util.Objects;
 
+import com.mdtlabs.coreplatform.adminservice.model.dto.CommonResponseDTO;
+import com.mdtlabs.coreplatform.adminservice.model.dto.CountryListDTO;
 import com.mdtlabs.coreplatform.adminservice.model.dto.CountyDTO;
 import com.mdtlabs.coreplatform.adminservice.model.dto.SubCountyDTO;
+import com.mdtlabs.coreplatform.adminservice.repository.CommunityUnitRepository;
 import com.mdtlabs.coreplatform.adminservice.repository.CountyRepository;
 import com.mdtlabs.coreplatform.adminservice.repository.SubCountyRepository;
+import com.mdtlabs.coreplatform.adminservice.service.CountryService;
+import com.mdtlabs.coreplatform.adminservice.service.CountyService;
+import com.mdtlabs.coreplatform.adminservice.service.HealthFacilityService;
+import com.mdtlabs.coreplatform.adminservice.service.SubCountyService;
 import com.mdtlabs.coreplatform.commonservice.common.model.entity.ApiRolePermission;
+import com.mdtlabs.coreplatform.commonservice.common.model.entity.BaseEntity;
+import com.mdtlabs.coreplatform.commonservice.common.model.entity.CommunityUnit;
 import com.mdtlabs.coreplatform.commonservice.common.model.entity.County;
 import com.mdtlabs.coreplatform.commonservice.common.model.entity.SubCounty;
 import com.mdtlabs.coreplatform.commonservice.common.repository.ApiRolePermissionRepository;
@@ -24,7 +33,7 @@ import org.springframework.data.domain.Sort.Order;
 import org.springframework.stereotype.Service;
 
 import com.mdtlabs.coreplatform.adminservice.model.dto.DataRequestDTO;
-import com.mdtlabs.coreplatform.adminservice.model.entity.Culture;
+import com.mdtlabs.coreplatform.commonservice.common.model.entity.Culture;
 import com.mdtlabs.coreplatform.adminservice.model.entity.HealthFacilityTypes;
 import com.mdtlabs.coreplatform.adminservice.repository.CountryRepository;
 import com.mdtlabs.coreplatform.adminservice.repository.CultureRespository;
@@ -50,28 +59,40 @@ import com.mdtlabs.coreplatform.commonservice.common.util.Pagination;
 @Service
 public class DataServiceImpl implements DataService {
 
-    @Autowired
-    private CountyRepository countyRepository;
-
-    @Autowired
-    private SubCountyRepository subCountyRepository;
-
-    @Autowired
-    private VillageRepository villageRepository;
-
-    @Autowired
-    private ApiRolePermissionRepository apiRolePermissionRepository;
-
-    @Autowired
-    private HealthFacilityTypeRepository healthFacilityTypeRepository;
-
-    @Autowired
-    private CountryRepository countryRepository;
-
-    @Autowired
-    private CultureRespository cultureRespository;
+    private final CountyRepository countyRepository;
+    private final SubCountyRepository subCountyRepository;
+    private final VillageRepository villageRepository;
+    private final ApiRolePermissionRepository apiRolePermissionRepository;
+    private final HealthFacilityTypeRepository healthFacilityTypeRepository;
+    private final CountryRepository countryRepository;
+    private final CultureRespository cultureRespository;
+    private final CountryService countryService;
+    private final HealthFacilityService healthFacilityService;
+    private final SubCountyService subCountyService;
+    private final CountyService countyService;
+    private final CommunityUnitRepository communityUnitRepository;
 
     private ModelMapper mapper = new ModelMapper();
+
+    @Autowired
+    public DataServiceImpl(CountryService countryService, SubCountyService subCountyService, HealthFacilityService healthFacilityService,
+                           CountyService countyService, CountyRepository countyRepository, VillageRepository villageRepository,
+                           ApiRolePermissionRepository apiRolePermissionRepository, HealthFacilityTypeRepository healthFacilityTypeRepository,
+                           CountryRepository countryRepository, CultureRespository cultureRespository, SubCountyRepository subCountyRepository,
+                           CommunityUnitRepository communityUnitRepository) {
+        this.countyService = countyService;
+        this.subCountyService = subCountyService;
+        this.countryService = countryService;
+        this.healthFacilityService = healthFacilityService;
+        this.countryRepository = countryRepository;
+        this.subCountyRepository = subCountyRepository;
+        this.countyRepository = countyRepository;
+        this.cultureRespository = cultureRespository;
+        this.healthFacilityTypeRepository = healthFacilityTypeRepository;
+        this.villageRepository = villageRepository;
+        this.apiRolePermissionRepository = apiRolePermissionRepository;
+        this.communityUnitRepository = communityUnitRepository;
+    }
 
     /**
      * {@inheritDoc}
@@ -153,9 +174,7 @@ public class DataServiceImpl implements DataService {
      */
     public List<VillageDTO> getVillagesByIds(List<Long> ids) {
         List<Map<String, Object>> villages = villageRepository.getVillagesByIds(ids);
-        List<VillageDTO> villageDTOs = new ModelMapper().map(villages, new TypeToken<List<VillageDTO>>() {
-        }.getType());
-        return villageDTOs;
+        return new ModelMapper().map(villages, new TypeToken<List<VillageDTO>>() {}.getType());
     }
 
     /**
@@ -196,5 +215,88 @@ public class DataServiceImpl implements DataService {
             villageResponse = mapper.map(villages, new TypeToken<List<VillageDTO>>() {}.getType());
         }
         return villageResponse;
+
+    /**
+     * {@inheritDoc}
+     */
+    public ResponseListDTO<CountryListDTO> getCountryList(SearchRequestDTO requestDto) {
+        String searchTerm = requestDto.getSearchTerm();
+        Long totalCount = Constants.LONG_ZERO;
+        List<CountryListDTO> countryListDTOs = new ArrayList<>();
+
+        if (!CommonUtil.isValidSearchData(searchTerm, Constants.SEARCH_TERM)) {
+            return new ResponseListDTO<>(countryListDTOs, totalCount);
+        }
+        Pageable pageable = Pagination.setPagination(requestDto.getSkip(), requestDto.getLimit(), Constants.CREATED_AT,
+                Constants.BOOLEAN_FALSE);
+        Page<Country> countries = countryService.getCountries(searchTerm, pageable);
+
+        if (Constants.ZERO == requestDto.getSkip()) {
+            totalCount = countries.getTotalElements();
+        }
+        constructCountryListResponse(countries.stream().toList(), countryListDTOs);
+        return new ResponseListDTO<>(countryListDTOs, totalCount);
+    }
+
+    /**
+     * <p>
+     * Constructs country list response consists the count of county, sub county and health facility.
+     * </p>
+     *
+     * @param countries       - The list of country entities retrieved is given
+     * @param countryListDTOs - The country list details to be constructed is given
+     */
+    private void constructCountryListResponse(List<Country> countries, List<CountryListDTO> countryListDTOs) {
+        if (!countries.isEmpty()) {
+            List<Map<String, Object>> healthFacilityCount = healthFacilityService.getHealthFacilityCountByCountryIds(
+                    countries.stream().map(BaseEntity::getId).toList(), Constants.BOOLEAN_TRUE);
+            List<Map<String, Object>> subCountyCount = subCountyService.getSubCountyCountByCountryIds(
+                    countries.stream().map(BaseEntity::getId).toList(), Constants.BOOLEAN_TRUE);
+            List<Map<String, Object>> countyCount = countyService.getCountyCountByCountryIds(
+                    countries.stream().map(BaseEntity::getId).toList(), Constants.BOOLEAN_TRUE);
+            for (Country country : countries) {
+                CountryListDTO countryListDTO = new CountryListDTO();
+                countryListDTO.setId(country.getId());
+                countryListDTO.setName(country.getName());
+                countryListDTO.setTenantId(country.getTenantId());
+                countyCount.forEach(county -> {
+                    if (country.getId() == county.get(Constants.COUNTRY_ID)) {
+                        countryListDTO.setCountyCount(((Long) county.get(Constants.COUNT)).intValue());
+                    }
+                });
+                subCountyCount.forEach(sc -> {
+                    if (country.getId() == sc.get(Constants.COUNTRY_ID)) {
+                        countryListDTO.setSubCountyCount(((Long) sc.get(Constants.COUNT)).intValue());
+                    }
+                });
+                healthFacilityCount.forEach(hf -> {
+                    if (country.getId() == hf.get(Constants.COUNTRY_ID)) {
+                        countryListDTO.setHealthFacilityCount(((Long) hf.get(Constants.COUNT)).intValue());
+                    }
+                });
+                countryListDTOs.add(countryListDTO);
+            }
+        }
+    }
+
+    public ResponseListDTO<CommonResponseDTO> getCommunityUnits(SearchRequestDTO requestDTO) {
+        ResponseListDTO<CommonResponseDTO> response = new ResponseListDTO<>();
+        String searchTerm = requestDTO.getSearchTerm();
+        Pageable pageable = null;
+        if (!CommonUtil.isValidSearchData(searchTerm, Constants.SEARCH_TERM)) {
+            response.setTotalCount(0L);
+            return response;
+        }
+
+        if (0 < requestDTO.getLimit()) {
+            pageable = Pagination.setPagination(requestDTO.getSkip(), requestDTO.getLimit(),
+                    Constants.NAME, Constants.BOOLEAN_FALSE);
+        }
+        Page<CommunityUnit> communityUnits = communityUnitRepository.getCommunityUnits(requestDTO.getCountryId(),
+                requestDTO.getParentRegionId(), searchTerm, pageable);
+        response.setData((!StringUtils.isEmpty(searchTerm) && communityUnits.isEmpty()) ? null
+                : mapper.map(communityUnits.stream().toList(), new TypeToken<List<CommonResponseDTO>>() {}.getType()));
+        response.setTotalCount(communityUnits.getTotalElements());
+        return response;
     }
 }

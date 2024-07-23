@@ -2,9 +2,14 @@ package com.mdtlabs.coreplatform.adminservice.repository;
 
 import java.util.List;
 
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.Query;
+import org.springframework.data.repository.query.Param;
 import org.springframework.stereotype.Repository;
 
+import com.mdtlabs.coreplatform.commonservice.common.Constants;
 import com.mdtlabs.coreplatform.commonservice.common.model.entity.Country;
 
 /**
@@ -20,6 +25,10 @@ import com.mdtlabs.coreplatform.commonservice.common.model.entity.Country;
  */
 @Repository
 public interface CountryRepository extends JpaRepository<Country, Long> {
+
+    String GET_COUNTRIES_BY_NAME = "select country from Country as "
+            + "country where lower(country.name) LIKE CONCAT('%',lower(:searchTerm),'%') "
+            + "AND country.isDeleted=false AND country.isActive = true order by country.updatedBy";
 
     /**
      * Finds countries by their phone number code or name, ignoring case.
@@ -75,4 +84,16 @@ public interface CountryRepository extends JpaRepository<Country, Long> {
      * @return A list of Country entities that are active and not marked as deleted.
      */
     List<Country> findByIsDeletedFalseAndIsActiveTrue();
+
+    /**
+     * <p>
+     *     Gets the page of countries based on the given pagination
+     * </p>
+     *
+     * @param searchTerm {@link String} The search term to fetch the page of countries is given
+     * @param pageable {@link Pageable} The pageable to fetch the page of countries is given
+     * @return {@link Page} The page of countries for the given search term and pageable is retrieved
+     */
+    @Query(value = GET_COUNTRIES_BY_NAME)
+    Page<Country> searchCountries(@Param(Constants.SEARCH_TERM_FIELD) String searchTerm, Pageable pageable);
 }

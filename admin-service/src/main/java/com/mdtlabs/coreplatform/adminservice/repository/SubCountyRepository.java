@@ -36,6 +36,9 @@ public interface SubCountyRepository extends JpaRepository<SubCounty, Long> {
             + " (:countryId is null or subCounty.countryId=:countryId) AND (:countyId "
             + "is null or subCounty.countyId=:countyId) AND subCounty.isActive=:isActive";
 
+    String COUNT_ON_COUNTRY_ID = "SELECT subCounty.countryId as countryId,COUNT(subCounty.id) "
+            + "AS count FROM SubCounty as subCounty WHERE subCounty.countryId in :countryIds AND "
+            + "subCounty.isDeleted=false AND subCounty.isActive=:isActive GROUP BY subCounty.countryId";
 
     /**
      * Finds chiefdoms by country and district without including deleted entities.
@@ -87,5 +90,16 @@ public interface SubCountyRepository extends JpaRepository<SubCounty, Long> {
     List<SubCounty> findByCountryIdAndCountyIdAndIsActive(@Param(Constants.COUNTRY_ID) Long countryId,
                                                                 @Param("countyId") Long countyId,
                                                                 @Param(Constants.IS_ACTIVE) boolean isActive);
-
+    /**
+     * <p>
+     * Gets Sub County count by country ids and its active status
+     * </p>
+     *
+     * @param countryIds {@link List}     - Country ids for which the sub county count to be retrieved is given
+     * @param isActive {@link Boolean} - Active status of the sub counties that need to be counted is given
+     * @return List {@link List} - The sub county count based on country id is retrieved
+     */
+    @Query(value = COUNT_ON_COUNTRY_ID)
+    List<Map<String, Object>> getSubCountyCountByCountryIds(@Param(Constants.COUNTRY_IDS) List<Long> countryIds,
+                                                            @Param(Constants.IS_ACTIVE) Boolean isActive);
 }

@@ -164,6 +164,8 @@ public class VillageServiceImpl implements VillageService {
                             String cellValue = formatter.formatCellValue(cell);
                             rowMap.put(getHeader(cell, formatter), cellValue);
                         }
+
+                        System.out.println("row " + rowMap);
                         Long countryId = null;
                         Long countyId = null;
                         Long subCountyId = null;
@@ -171,7 +173,7 @@ public class VillageServiceImpl implements VillageService {
 
                         String countryName = rowMap.get(AdminConstants.COUNTRY);
                         String countyName = rowMap.get(AdminConstants.COUNTY);
-                        String subCountyName = rowMap.get(AdminConstants.SUB_COUNTY);
+                        String subCountyName = rowMap.get(AdminConstants.SUB_COUNTY_COLUMN);
                         String villageName = rowMap.get(AdminConstants.VILLAGE);
 
                         if (StringUtils.isEmpty(countryName) || StringUtils.isEmpty(districtName)
@@ -180,12 +182,15 @@ public class VillageServiceImpl implements VillageService {
                         }
 
                         if (rowMap.containsValue(StringUtils.EMPTY)) {
+                            System.out.println("2222222222222222");
                             throw new DataNotFoundException(10001);
                         }
 
                         if (country.containsKey(countryName)) {
                             countryId = country.get(countryName);
                         } else {
+                            System.out.println("3333333333333333");
+
                             throw new DataNotFoundException(10001);
                         }
                         Organization organization = null;
@@ -231,6 +236,7 @@ public class VillageServiceImpl implements VillageService {
             redisTemplate.delete(Constants.ORGANIZATION_REDIS_KEY);
         } catch (DataNotFoundException | IOException ioException) {
             Logger.logError(StringUtil.constructString(ErrorConstants.INVALID_FILE));
+            System.out.println("7666666654324546");
             throw new DataNotFoundException(10004);
         }
     }
@@ -323,16 +329,16 @@ public class VillageServiceImpl implements VillageService {
 
             // Create header row
             Row headerRow = sheet.createRow(0);
-            headerRow.createCell(0).setCellValue(AdminConstants.COUNTRY);
-            headerRow.createCell(1).setCellValue(AdminConstants.COUNTRY_CODE);
-            headerRow.createCell(2).setCellValue(AdminConstants.COUNTY);
-            headerRow.createCell(3).setCellValue(AdminConstants.COUNTY_CODE);
-            headerRow.createCell(4).setCellValue(AdminConstants.SUB_COUNTY);
-            headerRow.createCell(5).setCellValue(AdminConstants.SUB_COUNTY_CODE);
-            headerRow.createCell(6).setCellValue(AdminConstants.VILLAGE);
-            headerRow.createCell(7).setCellValue(AdminConstants.VILLAGE_CODE);
-            headerRow.createCell(8).setCellValue(AdminConstants.VILLAGE_TYPE);
-
+            headerRow.createCell(0).setCellValue(StringUtils.capitalize(AdminConstants.COUNTRY));
+            headerRow.createCell(1).setCellValue(StringUtil.capitalizeEachWord(AdminConstants.COUNTRY_CODE));
+            headerRow.createCell(2).setCellValue(StringUtils.capitalize(AdminConstants.COUNTY));
+            headerRow.createCell(3).setCellValue(StringUtil.capitalizeEachWord(AdminConstants.COUNTY_CODE));
+            headerRow.createCell(4).setCellValue(StringUtil.capitalizeEachWord(AdminConstants.SUB_COUNTY_COLUMN));
+            headerRow.createCell(5).setCellValue(StringUtil.capitalizeEachWord(AdminConstants.SUB_COUNTY_CODE));
+            headerRow.createCell(6).setCellValue(StringUtils.capitalize(AdminConstants.VILLAGE));
+            headerRow.createCell(7).setCellValue(StringUtil.capitalizeEachWord(AdminConstants.VILLAGE_CODE));
+            headerRow.createCell(8).setCellValue(StringUtil.capitalizeEachWord(AdminConstants.VILLAGE_TYPE));
+            
             // Populate data rows
             int rowNum = 1;
 

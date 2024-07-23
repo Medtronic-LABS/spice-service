@@ -6,6 +6,8 @@ import java.util.Objects;
 import org.modelmapper.Conditions;
 import org.modelmapper.ModelMapper;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 
 import com.mdtlabs.coreplatform.adminservice.apiinterface.UserServiceApiInterface;
@@ -34,11 +36,14 @@ import com.mdtlabs.coreplatform.commonservice.common.model.entity.Country;
 @Service
 public class CountryServiceImpl implements CountryService {
 
-    @Autowired
-    private CountryRepository countryRepository;
+    private final CountryRepository countryRepository;
+    private final UserServiceApiInterface userServiceApiInterface;
 
     @Autowired
-    private UserServiceApiInterface userServiceApiInterface;
+    public CountryServiceImpl(CountryRepository countryRepository, UserServiceApiInterface userServiceApiInterface) {
+        this.countryRepository = countryRepository;
+        this.userServiceApiInterface = userServiceApiInterface;
+    }
 
     /**
      * {@inheritDoc}
@@ -46,7 +51,7 @@ public class CountryServiceImpl implements CountryService {
     public Country createCountry(CountryRequestDTO request) {
         ModelMapper mapper = new ModelMapper();
         List<Country> existingCountryByCodeOrName = countryRepository
-                .findByPhoneNumberCodeOrNameIgnoreCase(request.getCountryCode(), request.getName().strip());
+                .findByPhoneNumberCodeOrNameIgnoreCase(request.getPhoneNumberCode(), request.getName().strip());
         if (!existingCountryByCodeOrName.isEmpty()) {
             throw new DataConflictException(19001, request.getName());
         }
@@ -105,5 +110,10 @@ public class CountryServiceImpl implements CountryService {
         return countryRepository.save(country);
     }
 
-
+    /**
+     * {@inheritDoc}
+     */
+    public Page<Country> getCountries(String searchTerm, Pageable pageable) {
+        return countryRepository.searchCountries(searchTerm, pageable);
+    }
 }

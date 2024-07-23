@@ -20,6 +20,7 @@ import com.mdtlabs.coreplatform.adminservice.apiinterface.FhirServiceApiInterfac
 import com.mdtlabs.coreplatform.adminservice.apiinterface.UserServiceApiInterface;
 import com.mdtlabs.coreplatform.adminservice.model.dto.HealthFacilityDTO;
 import com.mdtlabs.coreplatform.adminservice.model.dto.RequestDTO;
+import com.mdtlabs.coreplatform.adminservice.model.dto.HealthFacilityFilterDTO;
 import com.mdtlabs.coreplatform.adminservice.repository.HealthFacilityRepository;
 import com.mdtlabs.coreplatform.adminservice.repository.VillageRepository;
 import com.mdtlabs.coreplatform.adminservice.service.ClinicalWorkflowService;
@@ -27,6 +28,7 @@ import com.mdtlabs.coreplatform.adminservice.service.HealthFacilityService;
 import com.mdtlabs.coreplatform.commonservice.common.contexts.UserSelectedTenantContextHolder;
 import com.mdtlabs.coreplatform.commonservice.common.CommonUtil;
 import com.mdtlabs.coreplatform.commonservice.common.Constants;
+import com.mdtlabs.coreplatform.commonservice.common.OrganizationUtil;
 import com.mdtlabs.coreplatform.commonservice.common.contexts.UserContextHolder;
 import com.mdtlabs.coreplatform.commonservice.common.contexts.UserTenantsContextHolder;
 import com.mdtlabs.coreplatform.commonservice.common.exception.BadRequestException;
@@ -42,7 +44,6 @@ import com.mdtlabs.coreplatform.commonservice.common.model.entity.BaseEntity;
 import com.mdtlabs.coreplatform.commonservice.common.model.entity.ClinicalWorkflow;
 import com.mdtlabs.coreplatform.commonservice.common.model.entity.HealthFacility;
 import com.mdtlabs.coreplatform.commonservice.common.model.entity.Village;
-import com.mdtlabs.coreplatform.commonservice.common.repository.OrganizationRepository;
 import com.mdtlabs.coreplatform.commonservice.common.util.Pagination;
 
 /**
@@ -56,23 +57,24 @@ import com.mdtlabs.coreplatform.commonservice.common.util.Pagination;
 @Service
 public class HealthFacilityServiceImpl implements HealthFacilityService {
 
-    @Autowired
-    private VillageRepository villageRepository;
+    private final VillageRepository villageRepository;
+    private final HealthFacilityRepository healthFacilityRepository;
+    private final UserServiceApiInterface userServiceApiInterface;
+    private final ClinicalWorkflowService clinicalWorkflowService;
+    private final FhirServiceApiInterface fhirServiceApiInterface;
+    private final OrganizationUtil organizationUtil;
 
     @Autowired
-    private HealthFacilityRepository healthFacilityRepository;
-
-    @Autowired
-    private UserServiceApiInterface userServiceApiInterface;
-
-    @Autowired
-    private ClinicalWorkflowService clinicalWorkflowService;
-
-    @Autowired
-    private OrganizationRepository organizationRepository;
-
-    @Autowired
-    private FhirServiceApiInterface fhirServiceApiInterface;
+    public HealthFacilityServiceImpl(VillageRepository villageRepository, HealthFacilityRepository healthFacilityRepository,
+                                     UserServiceApiInterface userServiceApiInterface, ClinicalWorkflowService clinicalWorkflowService,
+                                     FhirServiceApiInterface fhirServiceApiInterface, OrganizationUtil organizationUtil) {
+        this.villageRepository = villageRepository;
+        this.healthFacilityRepository = healthFacilityRepository;
+        this.userServiceApiInterface = userServiceApiInterface;
+        this.clinicalWorkflowService = clinicalWorkflowService;
+        this.fhirServiceApiInterface = fhirServiceApiInterface;
+        this.organizationUtil = organizationUtil;
+    }
 
     /**
      * {@inheritDoc}
@@ -162,20 +164,12 @@ public class HealthFacilityServiceImpl implements HealthFacilityService {
      * {@inheritDoc}
      */
     public ResponseListDTO<HealthFacilityDTO> getHealthFacilities(SearchRequestDTO request) {
-        String searchTerm = request.getSearchTerm();
-        Pageable pageable = null;
         ResponseListDTO<HealthFacilityDTO> response = new ResponseListDTO<>();
-        if (!CommonUtil.isValidSearchData(searchTerm, Constants.SEARCH_TERM)) {
+        if (!CommonUtil.isValidSearchData(request.getSearchTerm(), Constants.SEARCH_TERM)) {
             response.setTotalCount(0L);
             return response;
         }
-        if (0 < request.getLimit()) {
-            pageable = Pagination.setPagination(request.getSkip(), request.getLimit(), Constants.UPDATED_AT,
-                    Constants.BOOLEAN_FALSE);
-        }
-        List<Long> tenantIds = request.isUserBased() ? UserTenantsContextHolder.get() : null;
-
-        Page<HealthFacility> healthFacilities = healthFacilityRepository.getHealthFacilities(searchTerm, request.getCountryId(), tenantIds, pageable);
+        Page<HealthFacility> healthFacilities = getHealthFacilitiesPage(request);
 
         if (!Objects.isNull(healthFacilities) && !healthFacilities.isEmpty()) {
             response.setData(new ModelMapper().map(healthFacilities.stream().toList(), new TypeToken<List<HealthFacilityDTO>>() {
@@ -206,7 +200,7 @@ public class HealthFacilityServiceImpl implements HealthFacilityService {
     public List<HealthFacilityDTO> getHealthFacilitiesByCountryId(Long countryId) {
         List<HealthFacility> healthFacilities = healthFacilityRepository.findByCountryIdAndIsDeleted(countryId, false);
         return new ModelMapper().map(healthFacilities, new TypeToken<List<HealthFacilityDTO>>() {
-        }.getType());
+            }.getType());
     }
 
     /**
@@ -349,6 +343,13 @@ public class HealthFacilityServiceImpl implements HealthFacilityService {
     /**
      * {@inheritDoc}
      */
+    public List<Map<String, Object>> getHealthFacilityCountByCountryIds(List<Long> list, Boolean booleanTrue) {
+        return healthFacilityRepository.getHealthFacilityCountByCountryIds(list, booleanTrue);
+    }
+
+    /**
+     * {@inheritDoc}
+     */
     public List<HealthFacility> activateOrDeactivateHealthFacility(Long countryId, Long countyId, Long subCountyId,
                                                 boolean isActive) {
         List<HealthFacility> healthFacilities = healthFacilityRepository.findHealthFacilityCounty(countryId, countyId, subCountyId, !isActive);
@@ -361,5 +362,32 @@ public class HealthFacilityServiceImpl implements HealthFacilityService {
         return healthFacilities;
     }
 
+    /**
+     * {@inheritDoc}
+     */
+    public ResponseListDTO<HealthFacilityFilterDTO> getHealthFacilitiesFilter(SearchRequestDTO request) {
+        ResponseListDTO<HealthFacilityFilterDTO> response = new ResponseListDTO<>();
+        if (!CommonUtil.isValidSearchData(request.getSearchTerm(), Constants.SEARCH_TERM)) {
+            response.setTotalCount(0L);
+            return response;
+        }
+        Page<HealthFacility> healthFacilities = getHealthFacilitiesPage(request);
 
+        if (!Objects.isNull(healthFacilities) && !healthFacilities.isEmpty()) {
+            response.setData(new ModelMapper().map(healthFacilities.stream().toList(), new TypeToken<List<HealthFacilityFilterDTO>>() {
+            }.getType()));
+            response.setTotalCount(healthFacilities.getTotalElements());
+        }
+        return response;
+    }
+
+    private Page<HealthFacility> getHealthFacilitiesPage(SearchRequestDTO request) {
+        Pageable pageable = null;
+        if (0 < request.getLimit()) {
+            pageable = Pagination.setPagination(request.getSkip(), request.getLimit(), Constants.UPDATED_AT,
+                    Constants.BOOLEAN_FALSE);
+        }
+        List<Long> tenantIds = Objects.nonNull(request.getTenantId()) ? organizationUtil.getParentChildTenantMap().get(request.getTenantId()) : null;
+        return healthFacilityRepository.getHealthFacilities(request.getSearchTerm(), request.getCountryId(), tenantIds, pageable);
+    }
 }

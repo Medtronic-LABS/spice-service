@@ -1,18 +1,10 @@
 package com.mdtlabs.coreplatform.adminservice.service;
 
-import static org.junit.Assert.assertNotNull;
-import static org.junit.Assert.assertThrows;
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertTrue;
-import static org.mockito.Mockito.times;
-import static org.mockito.Mockito.verify;
-import static org.mockito.Mockito.when;
-
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Map;
 import java.util.Optional;
 
-import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
@@ -30,6 +22,14 @@ import org.springframework.data.domain.Sort;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.mockito.Mockito.times;
+import static org.mockito.Mockito.verify;
+import static org.mockito.Mockito.when;
+
 import com.mdtlabs.coreplatform.adminservice.apiinterface.FhirServiceApiInterface;
 import com.mdtlabs.coreplatform.adminservice.apiinterface.UserServiceApiInterface;
 import com.mdtlabs.coreplatform.adminservice.model.dto.HealthFacilityDTO;
@@ -40,6 +40,7 @@ import com.mdtlabs.coreplatform.adminservice.util.TestConstants;
 import com.mdtlabs.coreplatform.adminservice.util.TestDataProvider;
 import com.mdtlabs.coreplatform.commonservice.common.CommonUtil;
 import com.mdtlabs.coreplatform.commonservice.common.Constants;
+import com.mdtlabs.coreplatform.commonservice.common.OrganizationUtil;
 import com.mdtlabs.coreplatform.commonservice.common.contexts.UserContextHolder;
 import com.mdtlabs.coreplatform.commonservice.common.exception.BadRequestException;
 import com.mdtlabs.coreplatform.commonservice.common.exception.DataNotFoundException;
@@ -83,6 +84,9 @@ class HealthFacilityServiceTest {
 
     @Mock
     FhirServiceApiInterface fhirServiceApiInterface;
+
+    @Mock
+    OrganizationUtil organizationUtil;
 
     @Test
     void testcreateHealthFacility() {
@@ -181,7 +185,7 @@ class HealthFacilityServiceTest {
     }
 
     @Test
-    void testgetHealthFacilities() {
+    void testGetHealthFacilities() {
         SearchRequestDTO requestDTO = TestDataProvider.getSearchRequestDTO();
         requestDTO.setSearchTerm("abc");
         requestDTO.setLimit(10);
@@ -195,6 +199,7 @@ class HealthFacilityServiceTest {
         Page<HealthFacility> hfPage = new PageImpl<>(healthFacilities);
         List<Long> tenantIds = List.of(1l);
         when(CommonUtil.isValidSearchData(requestDTO.getSearchTerm(), Constants.SEARCH_TERM)).thenReturn(true);
+        when(organizationUtil.getParentChildTenantMap()).thenReturn(Map.of(TestConstants.ONE, tenantIds));
         when(healthFacilityRepository.getHealthFacilities(requestDTO.getSearchTerm() , requestDTO.getCountryId(), tenantIds,  pageable)).thenReturn(hfPage);
 
         ResponseListDTO<HealthFacilityDTO> responseListDTO = healthFacilityService.getHealthFacilities(requestDTO);
@@ -207,21 +212,25 @@ class HealthFacilityServiceTest {
         requestDTO.setUserBased(true);
         requestDTO.setLimit(0);
         pageable = null;
+        when(organizationUtil.getParentChildTenantMap()).thenReturn(Map.of(TestConstants.ONE, tenantIds));
         when(healthFacilityRepository.getHealthFacilities(requestDTO.getSearchTerm() ,requestDTO.getCountryId(), tenantIds,  pageable)).thenReturn(hfPage);
         responseListDTO = healthFacilityService.getHealthFacilities(requestDTO);
         assertNotNull(responseListDTO);
 
         hfPage = null;
+        when(organizationUtil.getParentChildTenantMap()).thenReturn(Map.of(TestConstants.ONE, tenantIds));
         when(healthFacilityRepository.getHealthFacilities(requestDTO.getSearchTerm() ,requestDTO.getCountryId(), tenantIds,  pageable)).thenReturn(hfPage);
         responseListDTO = healthFacilityService.getHealthFacilities(requestDTO);
         assertNotNull(responseListDTO);
 
         healthFacilities = new ArrayList<>();
         hfPage = new PageImpl<>(healthFacilities);
+        when(organizationUtil.getParentChildTenantMap()).thenReturn(Map.of(TestConstants.ONE, tenantIds));
         when(healthFacilityRepository.getHealthFacilities(requestDTO.getSearchTerm() ,requestDTO.getCountryId(), tenantIds,  pageable)).thenReturn(hfPage);
         responseListDTO = healthFacilityService.getHealthFacilities(requestDTO);
         assertNotNull(responseListDTO);
 
+        when(organizationUtil.getParentChildTenantMap()).thenReturn(Map.of(TestConstants.ONE, tenantIds));
         when(CommonUtil.isValidSearchData(requestDTO.getSearchTerm(), Constants.SEARCH_TERM)).thenReturn(false);
         responseListDTO = healthFacilityService.getHealthFacilities(requestDTO);
         assertNotNull(responseListDTO);
@@ -329,7 +338,7 @@ class HealthFacilityServiceTest {
         List<HealthFacilityDTO> response = healthFacilityService.getAllHealthFacilities();
 
         verify(healthFacilityRepository, times(1)).findAllByIsDeletedFalseAndIsActiveTrue();
-        Assertions.assertNotNull(response);
+        assertNotNull(response);
         assertEquals(1, response.size());
     }
 
@@ -342,13 +351,13 @@ class HealthFacilityServiceTest {
         List<HealthFacilityDTO> response = healthFacilityService.getAllHealthFacilities();
 
         verify(healthFacilityRepository, times(1)).findAllByIsDeletedFalseAndIsActiveTrue();
-        Assertions.assertNotNull(response);
+        assertNotNull(response);
         assertTrue(response.isEmpty());
     }
 
     @Test
     @DisplayName("Should return all health facilities by county id when exist")
-    public void shouldReturnAllHealthFacilitiesByCountyIdWhenExist() {
+    void shouldReturnAllHealthFacilitiesByCountyIdWhenExist() {
         SearchRequestDTO requestDTO = new SearchRequestDTO();
         requestDTO.setCountyId(1L);
         List<HealthFacility> mockFacilities = List.of(new HealthFacility());
@@ -362,11 +371,11 @@ class HealthFacilityServiceTest {
 
     @Test
     @DisplayName("Should throw DataNotFoundException when county id is null")
-    public void shouldThrowDataNotFoundExceptionWhenCountyIdIsNull() {
+    void shouldThrowDataNotFoundExceptionWhenCountyIdIsNull() {
         SearchRequestDTO requestDTO = new SearchRequestDTO();
         requestDTO.setCountyId(null);
 
-        Assertions.assertThrows(DataNotFoundException.class, () -> healthFacilityService.getAllHealthFacilitiesByCountyId(requestDTO));
+        assertThrows(DataNotFoundException.class, () -> healthFacilityService.getAllHealthFacilitiesByCountyId(requestDTO));
     }
 
     @Test

@@ -1,5 +1,8 @@
 package com.mdtlabs.coreplatform.adminservice.service;
 
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
+
 import com.mdtlabs.coreplatform.commonservice.common.model.dto.CountryDTO;
 import com.mdtlabs.coreplatform.commonservice.common.model.dto.CountryRequestDTO;
 import com.mdtlabs.coreplatform.commonservice.common.model.dto.SearchRequestDTO;
@@ -93,4 +96,15 @@ public interface CountryService {
      * @return The updated {@link Country} entity.
      */
     Country updateCountry(CountryRequestDTO request);
+
+    /**
+     * <p>
+     *     Gets the page of countries based on the given pagination
+     * </p>
+     *
+     * @param searchTerm {@link String} The search term to fetch the page of countries is given
+     * @param pageable {@link Pageable} The pageable to fetch the page of countries is given
+     * @return {@link Page} The page of countries for the given search term and pageable is retrieved
+     */
+    Page<Country> getCountries(String searchTerm, Pageable pageable);
 }

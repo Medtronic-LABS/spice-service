@@ -1,13 +1,10 @@
 package com.mdtlabs.coreplatform.adminservice.service;
 
-import static org.junit.Assert.assertEquals;
-import static org.junit.Assert.assertNotNull;
-import static org.mockito.Mockito.when;
-
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Objects;
 
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.Test;
@@ -17,11 +14,23 @@ import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 import org.mockito.junit.jupiter.MockitoSettings;
 import org.mockito.quality.Strictness;
+import org.modelmapper.ModelMapper;
+import org.modelmapper.TypeToken;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageImpl;
+import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
+import org.springframework.data.domain.Sort;
 import org.springframework.data.domain.Sort.Order;
 
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static org.junit.jupiter.api.Assertions.assertNull;
+import static org.mockito.Mockito.when;
+
+import com.mdtlabs.coreplatform.adminservice.model.dto.CommonResponseDTO;
+import com.mdtlabs.coreplatform.adminservice.model.dto.CountryListDTO;
 import com.mdtlabs.coreplatform.adminservice.model.dto.CountyDTO;
 import com.mdtlabs.coreplatform.adminservice.model.dto.DataRequestDTO;
 import com.mdtlabs.coreplatform.adminservice.model.dto.DistrictDTO;
@@ -31,11 +40,16 @@ import com.mdtlabs.coreplatform.adminservice.repository.ChiefdomRepository;
 import com.mdtlabs.coreplatform.adminservice.repository.CountryRepository;
 import com.mdtlabs.coreplatform.adminservice.repository.CultureRespository;
 import com.mdtlabs.coreplatform.adminservice.repository.DistrictRepository;
+import com.mdtlabs.coreplatform.adminservice.repository.CommunityUnitRepository;
+import com.mdtlabs.coreplatform.adminservice.repository.CountryRepository;
+import com.mdtlabs.coreplatform.adminservice.repository.CountyRepository;
 import com.mdtlabs.coreplatform.adminservice.repository.HealthFacilityTypeRepository;
 import com.mdtlabs.coreplatform.adminservice.repository.SubCountyRepository;
 import com.mdtlabs.coreplatform.adminservice.repository.VillageRepository;
 import com.mdtlabs.coreplatform.adminservice.service.impl.DataServiceImpl;
+import com.mdtlabs.coreplatform.adminservice.util.TestConstants;
 import com.mdtlabs.coreplatform.adminservice.util.TestDataProvider;
+import com.mdtlabs.coreplatform.commonservice.common.Constants;
 import com.mdtlabs.coreplatform.commonservice.common.model.dto.ResponseListDTO;
 import com.mdtlabs.coreplatform.commonservice.common.model.dto.SearchRequestDTO;
 import com.mdtlabs.coreplatform.commonservice.common.model.dto.VillageDTO;
@@ -43,6 +57,11 @@ import com.mdtlabs.coreplatform.commonservice.common.model.entity.ApiRolePermiss
 import com.mdtlabs.coreplatform.commonservice.common.model.entity.Chiefdom;
 import com.mdtlabs.coreplatform.commonservice.common.model.entity.Country;
 import com.mdtlabs.coreplatform.commonservice.common.model.entity.District;
+import com.mdtlabs.coreplatform.commonservice.common.model.entity.BaseEntity;
+import com.mdtlabs.coreplatform.commonservice.common.model.entity.CommunityUnit;
+import com.mdtlabs.coreplatform.commonservice.common.model.entity.Country;
+import com.mdtlabs.coreplatform.commonservice.common.model.entity.County;
+import com.mdtlabs.coreplatform.commonservice.common.model.entity.SubCounty;
 import com.mdtlabs.coreplatform.commonservice.common.model.entity.Village;
 import com.mdtlabs.coreplatform.commonservice.common.repository.ApiRolePermissionRepository;
 import com.mdtlabs.coreplatform.commonservice.common.util.Pagination;
@@ -73,7 +92,25 @@ class DataServiceTest {
     private HealthFacilityTypeRepository healthFacilityTypeRepository;
 
     @Mock
-    CountryRepository countryRepository;
+    private CountryRepository countryRepository;
+
+    @Mock
+    private SubCountyService subCountyService;
+
+    @Mock
+    private CountryService countryService;
+
+    @Mock
+    private HealthFacilityService healthFacilityService;
+
+    @Mock
+    private CountyService countyService;
+
+    @Mock
+    private CommunityUnitRepository communityUnitRepository;
+
+    @Mock
+    private ModelMapper modelMapper;
 
     @Test
     void getVillages() {
@@ -214,8 +251,8 @@ class DataServiceTest {
         when(villageRepository.getVillagesByIds(ids)).thenReturn(villages);
         List<VillageDTO> response = dataService.getVillagesByIds(ids);
         assertNotNull(response);
-
     }
+
 
     @Test
     void getCountriesPhoneCodes() {
@@ -306,5 +343,134 @@ class DataServiceTest {
         response = dataService.getVillagesWithoutUsers(request);
         Assertions.assertNotNull(response);
         Assertions.assertEquals(villages.size(), response.size());
+    }
+    
+    @Test
+    void testGetCountryList() {
+        //given
+        SearchRequestDTO requestDTO = TestDataProvider.getRequestDtoForPagination("a", Constants.ZERO,
+                TestConstants.TEN);
+        requestDTO.setTenantId(TestConstants.ONE);
+        String formattedSearchTerm = "a".replaceAll(Constants.SEARCH_TERM, Constants.EMPTY);
+        Pageable pageable = PageRequest.of(Constants.ZERO, TestConstants.TEN, Sort.by(Constants.CREATED_AT).descending());
+        Page<Country> countries = new PageImpl<>(TestDataProvider.getCountries());
+        List<Map<String, Object>> sitesCount = List.of(Map.of(Constants.COUNTRY_ID, TestConstants.ONE,
+                Constants.COUNT, TestConstants.ONE), Map.of(Constants.COUNTRY_ID, TestConstants.TWO,
+                Constants.COUNT, TestConstants.ONE));
+        List<Map<String, Object>> operatingUnitsCount = List.of(Map.of(Constants.COUNTRY_ID, TestConstants.ONE,
+                Constants.COUNT, TestConstants.ONE), Map.of(Constants.COUNTRY_ID, TestConstants.TWO,
+                Constants.COUNT, TestConstants.ONE));
+        List<Map<String, Object>> accountsCount = List.of(Map.of(Constants.COUNTRY_ID, TestConstants.ONE,
+                Constants.COUNT, TestConstants.ONE), Map.of(Constants.COUNTRY_ID, TestConstants.TWO,
+                Constants.COUNT, TestConstants.ONE));
+        List<CountryListDTO> countryListDTOs = TestDataProvider.getCountryListDTOs();
+        List<Long> countryIds = List.of(TestConstants.ONE, TestConstants.TWO);
+
+        //when
+        when(countryService.getCountries(formattedSearchTerm, pageable)).thenReturn(countries);
+        when(healthFacilityService.getHealthFacilityCountByCountryIds(
+                countries.stream().map(BaseEntity::getId).toList(), Constants.BOOLEAN_TRUE)).thenReturn(sitesCount);
+        when(subCountyService.getSubCountyCountByCountryIds(
+                countries.stream().map(BaseEntity::getId).toList(), Constants.BOOLEAN_TRUE)).thenReturn(operatingUnitsCount);
+        when(countyService.getCountyCountByCountryIds(
+                countries.stream().map(BaseEntity::getId).toList(), Constants.BOOLEAN_TRUE)).thenReturn(accountsCount);
+
+        //then
+        ResponseListDTO<CountryListDTO> actualCountries = dataService.getCountryList(requestDTO);
+        assertNotNull(actualCountries);
+        assertFalse(actualCountries.getData().isEmpty());
+        assertFalse(Objects.isNull(actualCountries.getData()));
+        assertFalse(Objects.isNull(actualCountries.getTotalCount()));
+        assertEquals(countryListDTOs, actualCountries.getData());
+        assertEquals(countryIds.size(), actualCountries.getTotalCount());
+    }
+
+    @Test
+    void getEmptyCountryList() {
+        //given
+        SearchRequestDTO requestDTO = TestDataProvider.getRequestDtoForPagination("%", Constants.ZERO,
+                TestConstants.TEN);
+
+        //then
+        ResponseListDTO<CountryListDTO> responseListDTO = dataService.getCountryList(requestDTO);
+        assertNotNull(responseListDTO);
+        assertEquals(Constants.LONG_ZERO, responseListDTO.getTotalCount());
+    }
+
+    @Test
+    void getCommunityUnitsReturnsNonEmptyListForValidRequest() {
+        SearchRequestDTO requestDTO = TestDataProvider.getRequestDtoForPagination(Constants.DATA, Constants.ZERO,
+                TestConstants.TEN);
+        Pageable pageable = Pagination.setPagination(requestDTO.getSkip(), requestDTO.getLimit(), Constants.NAME, Constants.BOOLEAN_FALSE);
+        Page<CommunityUnit> communityUnitsPage = new PageImpl<>(List.of(TestDataProvider.getCommunityUnit()));
+
+        //when
+        when(communityUnitRepository.getCommunityUnits(requestDTO.getCountryId(), requestDTO.getParentRegionId(), requestDTO.getSearchTerm(), pageable))
+                .thenReturn(communityUnitsPage);
+        when(modelMapper.map(communityUnitsPage, new TypeToken<List<CommonResponseDTO>>() {
+        }.getType())).thenReturn(List.of(new CommonResponseDTO()));
+
+        //then
+        ResponseListDTO<CommonResponseDTO> response = dataService.getCommunityUnits(requestDTO);
+        assertNotNull(response);
+        assertFalse(response.getData().isEmpty());
+        assertEquals(Constants.LONG_ZERO, response.getTotalCount());
+    }
+
+    @Test
+    void getCommunityUnitsReturnsEmptyListForInvalidSearchTerm() {
+        //given
+        SearchRequestDTO requestDTO = TestDataProvider.getSearchRequestDTO();
+        requestDTO.setSearchTerm("/");
+
+        //then
+        ResponseListDTO<CommonResponseDTO> response = dataService.getCommunityUnits(requestDTO);
+        assertNotNull(response);
+        assertEquals(Constants.LONG_ZERO, response.getTotalCount());
+        assertNull(response.getData());
+    }
+
+    @Test
+    void getCommunityUnitsHandlesPaginationCorrectly() {
+        //given
+        SearchRequestDTO requestDTO = TestDataProvider.getRequestDtoForPagination(Constants.DATA, Constants.ZERO,
+                Constants.FOUR);
+        Pageable pageable = Pagination.setPagination(requestDTO.getSkip(), requestDTO.getLimit(), Constants.NAME, Constants.BOOLEAN_FALSE);
+        Page<CommunityUnit> communityUnitsPage = new PageImpl<>(List.of(TestDataProvider.getCommunityUnit(), TestDataProvider.getCommunityUnit()), pageable, 2);
+
+        //when
+        when(communityUnitRepository.getCommunityUnits(requestDTO.getCountryId(), requestDTO.getParentRegionId(),
+                requestDTO.getSearchTerm(), pageable)).thenReturn(communityUnitsPage);
+        when(modelMapper.map(communityUnitsPage, new TypeToken<List<CommonResponseDTO>>() {
+        }.getType()))
+                .thenReturn(List.of(TestDataProvider.getCommunityUnit(), TestDataProvider.getCommunityUnit()));
+
+        //then
+        ResponseListDTO<CommonResponseDTO> response = dataService.getCommunityUnits(requestDTO);
+        assertNotNull(response);
+        assertEquals(Constants.TWO, response.getData().size());
+        assertEquals(Constants.TWO, response.getTotalCount());
+    }
+
+    @Test
+    void getCommunityUnitsReturnsEmptyListWhenLimitIsZero() {
+        //given
+        SearchRequestDTO requestDTO = TestDataProvider.getSearchRequestDTO();
+        requestDTO.setSearchTerm(TestConstants.ARGUMENT);
+        requestDTO.setLimit(Constants.ZERO);
+        Page<CommunityUnit> communityUnitsPage = new PageImpl<>(new ArrayList<>());
+
+        //when
+        when(communityUnitRepository.getCommunityUnits(requestDTO.getCountryId(), requestDTO.getParentRegionId(),
+                requestDTO.getSearchTerm(), null)).thenReturn(communityUnitsPage);
+        when(modelMapper.map(communityUnitsPage, new TypeToken<List<CommonResponseDTO>>() {
+        }.getType()))
+                .thenReturn(List.of(TestDataProvider.getCommunityUnit(), TestDataProvider.getCommunityUnit()));
+
+        //then
+        ResponseListDTO<CommonResponseDTO> response = dataService.getCommunityUnits(requestDTO);
+        assertNotNull(response);
+        assertEquals(Constants.LONG_ZERO, response.getTotalCount());
+        assertNull(response.getData());
     }
 }

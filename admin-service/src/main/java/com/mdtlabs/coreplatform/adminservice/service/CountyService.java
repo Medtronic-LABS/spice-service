@@ -1,13 +1,14 @@
 package com.mdtlabs.coreplatform.adminservice.service;
 
+import java.util.List;
+import java.util.Map;
+
 import com.mdtlabs.coreplatform.adminservice.model.dto.CountyDTO;
 import com.mdtlabs.coreplatform.adminservice.model.dto.CountyListDTO;
 import com.mdtlabs.coreplatform.commonservice.common.model.dto.CountyRequestDTO;
 import com.mdtlabs.coreplatform.commonservice.common.model.dto.ResponseListDTO;
 import com.mdtlabs.coreplatform.commonservice.common.model.dto.SearchRequestDTO;
 import com.mdtlabs.coreplatform.commonservice.common.model.entity.County;
-
-import java.util.List;
 
 /**
  * <p>
@@ -100,4 +101,14 @@ public interface CountyService {
     public ResponseListDTO<CountyDTO> getDeactivatedCounties(SearchRequestDTO searchRequestDto);
 
 
+    /**
+     * <p>
+     * Gets County count by country ids and its active status
+     * </p>
+     *
+     * @param ids      {@link List}     - Country ids for which the county count to be retrieved is given
+     * @param isActive {@link Boolean} - Active status of the counties that need to be counted is given
+     * @return List {@link List} - The county count based on country id is retrieved
+     */
+    List<Map<String, Object>> getCountyCountByCountryIds(List<Long> ids, Boolean isActive);
 }

@@ -5,6 +5,7 @@ import java.util.Map;
 
 import com.mdtlabs.coreplatform.adminservice.model.dto.HealthFacilityDTO;
 import com.mdtlabs.coreplatform.adminservice.model.dto.RequestDTO;
+import com.mdtlabs.coreplatform.adminservice.model.dto.HealthFacilityFilterDTO;
 import com.mdtlabs.coreplatform.commonservice.common.model.dto.HealthFacilityRequestDTO;
 import com.mdtlabs.coreplatform.commonservice.common.model.dto.ResponseListDTO;
 import com.mdtlabs.coreplatform.commonservice.common.model.dto.SearchRequestDTO;
@@ -252,4 +253,25 @@ public interface HealthFacilityService {
      */
     List<HealthFacility> activateOrDeactivateHealthFacility(Long countryId, Long countyId, Long subCountyId, boolean isActive);
 
+    /**
+     * <p>
+     * Gets health facility count by country ids and its active status
+     * </p>
+     *
+     * @param countryIds {@link List}     - Country ids for which the health facility count to be retrieved is given
+     * @param isActive   {@link Boolean} - Active status of the health facilities that need to be counted is given
+     * @return List {@link List} - The health facility count based on country id is retrieved
+     */
+    List<Map<String, Object>> getHealthFacilityCountByCountryIds(List<Long> countryIds, Boolean isActive);
+
+    /**
+     * <p>
+     * Retrieves a filtered list of health facilities based on the criteria specified in the {@link SearchRequestDTO}.
+     * </p>
+     *
+     * @param request The {@link SearchRequestDTO} containing the filter criteria for the search.
+     * @return A {@link ResponseListDTO<HealthFacilityFilterDTO>} containing the filtered list of health facilities and
+     *         additional metadata like total records.
+     */
+    ResponseListDTO<HealthFacilityFilterDTO> getHealthFacilitiesFilter(SearchRequestDTO request);
 }

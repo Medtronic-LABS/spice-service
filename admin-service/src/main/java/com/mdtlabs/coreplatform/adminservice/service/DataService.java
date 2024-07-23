@@ -3,6 +3,8 @@ package com.mdtlabs.coreplatform.adminservice.service;
 import java.util.List;
 import java.util.Map;
 
+import com.mdtlabs.coreplatform.adminservice.model.dto.CommonResponseDTO;
+import com.mdtlabs.coreplatform.adminservice.model.dto.CountryListDTO;
 import com.mdtlabs.coreplatform.adminservice.model.dto.CountyDTO;
 import com.mdtlabs.coreplatform.adminservice.model.dto.DataRequestDTO;
 import com.mdtlabs.coreplatform.adminservice.model.dto.DistrictDTO;
@@ -151,4 +153,25 @@ public interface DataService {
      * @return {@link List<VillageDTO>} - List of villages not linked to users.
      */
     List<VillageDTO> getVillagesWithoutUsers(SearchRequestDTO requestDto);
+
+    /**
+     * <p>
+     * Constructs country list response consists the count of county, sub county and health facility.
+     * </p>
+     *
+     * @param requestDto {@link SearchRequestDTO}       - The search request for which the country entities retrieved is given
+     * @return {@link ResponseListDTO} - The constructed country list is returned
+     */
+    ResponseListDTO<CountryListDTO> getCountryList(SearchRequestDTO requestDto);
+
+    /**
+     * <p>
+     * Constructs country list response consists the count of county, sub county and health facility.
+     * </p>
+     *
+     * @param requestDto {@link SearchRequestDTO}       - The search request for which the country entities retrieved is given
+     * @return {@link ResponseListDTO} - The constructed country list is returned
+     */
+    ResponseListDTO<CommonResponseDTO> getCommunityUnits(SearchRequestDTO requestDto);
+
 }

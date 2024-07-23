@@ -2,10 +2,8 @@ package com.mdtlabs.coreplatform.adminservice.controller;
 
 import java.util.List;
 import java.util.Map;
+import java.util.Objects;
 
-import com.mdtlabs.coreplatform.adminservice.model.dto.CountyDTO;
-import com.mdtlabs.coreplatform.adminservice.model.dto.SubCountyDTO;
-import com.mdtlabs.coreplatform.commonservice.common.Constants;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -17,9 +15,14 @@ import org.springframework.web.bind.annotation.RestController;
 
 import com.mdtlabs.coreplatform.adminservice.message.SuccessCode;
 import com.mdtlabs.coreplatform.adminservice.message.SuccessResponse;
+import com.mdtlabs.coreplatform.adminservice.model.dto.CommonResponseDTO;
+import com.mdtlabs.coreplatform.adminservice.model.dto.CountryListDTO;
+import com.mdtlabs.coreplatform.adminservice.model.dto.CountyDTO;
 import com.mdtlabs.coreplatform.adminservice.model.dto.DataRequestDTO;
 import com.mdtlabs.coreplatform.adminservice.model.dto.DistrictDTO;
 import com.mdtlabs.coreplatform.adminservice.model.entity.Culture;
+import com.mdtlabs.coreplatform.adminservice.model.dto.SubCountyDTO;
+import com.mdtlabs.coreplatform.commonservice.common.model.entity.Culture;
 import com.mdtlabs.coreplatform.adminservice.model.entity.HealthFacilityTypes;
 import com.mdtlabs.coreplatform.adminservice.model.entity.Unit;
 import com.mdtlabs.coreplatform.adminservice.service.DataService;
@@ -33,17 +36,21 @@ import com.mdtlabs.coreplatform.commonservice.common.model.entity.ApiRolePermiss
 
 /**
  * <p>
- * The DataContoller class is a REST controller that handles requests related to subCounty, county.
+ * The DataController class is a REST controller that handles requests related to subCounty, county.
  * </p>
  *
  * @author Karthick M
  */
 @RestController
 @RequestMapping
-public class DataContoller {
+public class DataController {
+
+    private final DataService dataService;
 
     @Autowired
-    private DataService dataService;
+    public DataController(DataService dataService) {
+        this.dataService = dataService;
+    }
 
     @Autowired
     private UnitService unitService;
@@ -81,7 +88,7 @@ public class DataContoller {
      */
     @PostMapping("/subCounty-list")
     public SuccessResponse<SubCountyDTO> getSubCounties(@RequestBody DataRequestDTO request) {
-        Logger.logInfo("In Data Controller, getting villages list");
+        Logger.logInfo("In Data Controller, getting sub county list");
         List<SubCountyDTO> subCounties = dataService.getSubCounties(request);
         return new SuccessResponse<>(SuccessCode.GET_CHIEFDOM_LIST, chiefdoms,
                 HttpStatus.OK);
@@ -122,7 +129,7 @@ public class DataContoller {
      */
     @PostMapping("/region-details")
     public SuccessResponse<Map<String, Object>> getRegionDetails(@RequestBody SearchRequestDTO request) {
-        Logger.logInfo("In Data Controller, getting villages list");
+        Logger.logInfo("In Data Controller, getting region details");
         ResponseListDTO<Map<String, Object>> response = dataService.getRegionDetails(request);
 
         return new SuccessResponse<>(SuccessCode.GET_COUNTRY, response.getData(), response.getTotalCount(),
@@ -176,11 +183,10 @@ public class DataContoller {
      */
     @PostMapping("/county/villages-list")
     public List<VillageDTO> getVillagesByCounty(@RequestBody DataRequestDTO request) {
-        Logger.logInfo("In Data Controller, getting villages list");
-        List<VillageDTO> villages = dataService.getVillages(request);
-
-        return villages;
+        Logger.logInfo("In Data Controller, getting villages list by country");
+        return dataService.getVillages(request);
     }
+
 
     /**
      * Retrieves a list of villages by their IDs.
@@ -196,8 +202,7 @@ public class DataContoller {
     @PostMapping("/villages-by-ids")
     public List<VillageDTO> getVillagesByIds(@RequestBody List<Long> ids) {
         Logger.logInfo("In Data Controller, getting villages list");
-        List<VillageDTO> villages = dataService.getVillagesByIds(ids);
-        return villages;
+        return dataService.getVillagesByIds(ids);
     }
 
     /**
@@ -245,6 +250,24 @@ public class DataContoller {
     @GetMapping("/unit/list/{type}")
     public List<Unit> getUnitsByType(@PathVariable("type") String type) {
         return unitService.getUnitsByType(type);
+
+    /**
+     * <p>
+     * Gets country list with child organization counts.
+     * </p>
+     *
+     * @param requestDto request data
+     * @return List of countryListDTO
+     */
+    @PostMapping("/country/list")
+    public SuccessResponse<CountryListDTO> getCountryList(@RequestBody SearchRequestDTO requestDto) {
+        ResponseListDTO<CountryListDTO> response = dataService.getCountryList(requestDto);
+        if ((Objects.isNull(response.getTotalCount()) || 0L == response.getTotalCount())) {
+            return new SuccessResponse<>(SuccessCode.GET_COUNTRY, response.getData(), null,
+                    HttpStatus.OK);
+        }
+        return new SuccessResponse<>(SuccessCode.GET_COUNTRY, response.getData(),
+                response.getTotalCount(), HttpStatus.OK);
     }
 
     /**
@@ -277,4 +300,24 @@ public class DataContoller {
         return new SuccessResponse<>(SuccessCode.GET_VILLAGE_LIST, villages, HttpStatus.OK);
     }
 
+    /**
+     * <p>
+     * Handles the request to retrieve a list of community units based on the criteria provided in the {@link SearchRequestDTO}.
+     * </p>
+     *
+     * @param request the {@link SearchRequestDTO} containing the filter criteria for the search.
+     * @return a {@link SuccessResponse} containing the list of {@link CommonResponseDTO} objects representing the community units,
+     * and optionally, the total count of matching records if available.
+     */
+    @PostMapping("/community-units")
+    public SuccessResponse<CommonResponseDTO> getCommunityUnits(@RequestBody SearchRequestDTO request) {
+        Logger.logInfo("In Data Controller, getting community units");
+        ResponseListDTO<CommonResponseDTO> response = dataService.getCommunityUnits(request);
+        if ((Objects.isNull(response.getTotalCount()) || 0L == response.getTotalCount())) {
+            return new SuccessResponse<>(SuccessCode.GET_COUNTRY, response.getData(), null,
+                    HttpStatus.OK);
+        }
+        return new SuccessResponse<>(SuccessCode.GET_COUNTRY, response.getData(),
+                response.getTotalCount(), HttpStatus.OK);
+    }
 }
