@@ -47,6 +47,25 @@ public interface LabTestCustomizationRepository extends JpaRepository<LabTestCus
      */
     LabTestCustomization findByIdAndIsDeletedFalseAndIsActiveTrue(Long id);
 
+    /**
+     *
+     * Get LabTest Customization details by using uniqueName and country Id.
+     *
+     * @param uniqueName unique name of the test.
+     * @param countryId countryId of the test.
+     * @return labTestCustomization details.
+     */
     LabTestCustomization findByUniqueNameAndCountryIdAndIsDeletedFalseAndIsActiveTrue(String uniqueName, Long countryId);
+
+    /**
+     *
+     * Get LabTestCustomization details by using TestName and uniqueName and Country Id.
+     *
+     * @param testName name of the test.
+     * @param uniqueName Unique name of the test.
+     * @param countryId Country Id of the test.
+     * @return LabTestCustomization details.
+     */
+    LabTestCustomization findByTestNameAndUniqueNameAndCountryIdAndIsDeletedFalseAndIsActiveTrue(String testName, String uniqueName, Long countryId);
 
 }

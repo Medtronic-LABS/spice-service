@@ -49,6 +49,7 @@ import com.mdtlabs.coreplatform.spiceservice.common.model.DiseaseCategory;
 import com.mdtlabs.coreplatform.spiceservice.common.model.Examination;
 import com.mdtlabs.coreplatform.spiceservice.common.model.FormMeta;
 import com.mdtlabs.coreplatform.spiceservice.common.model.Menu;
+import com.mdtlabs.coreplatform.spiceservice.common.model.Meta;
 import com.mdtlabs.coreplatform.spiceservice.common.model.ObstetricExamination;
 import com.mdtlabs.coreplatform.spiceservice.common.model.PresentingComplaints;
 import com.mdtlabs.coreplatform.spiceservice.common.model.Symptom;
@@ -58,6 +59,7 @@ import com.mdtlabs.coreplatform.spiceservice.metadata.repository.SymptomReposito
 import com.mdtlabs.coreplatform.spiceservice.staticdata.repository.DiseaseCategoryRepository;
 import com.mdtlabs.coreplatform.spiceservice.staticdata.repository.ExaminationRepository;
 import com.mdtlabs.coreplatform.spiceservice.staticdata.repository.MenuRepository;
+import com.mdtlabs.coreplatform.spiceservice.staticdata.repository.MetaRepository;
 import com.mdtlabs.coreplatform.spiceservice.staticdata.repository.ObstetricExaminationRepository;
 import com.mdtlabs.coreplatform.spiceservice.staticdata.repository.PresentingComplaintsRepository;
 import com.mdtlabs.coreplatform.spiceservice.staticdata.repository.SystemicExaminationRepository;
@@ -103,6 +105,9 @@ public class StaticDataServiceTest {
     @Mock
     private ObstetricExaminationRepository obstetricExaminationRepository;
 
+    @Mock
+    private MetaRepository metaRepository;
+
     @Test
     void getUserStaticData() {
         TestDataProvider.init();
@@ -119,7 +124,7 @@ public class StaticDataServiceTest {
         when(adminServiceApiInterface.getHealthFacilitiesByTenants(CommonUtil.getAuthToken(), UserContextHolder.getUserDto().getClient(), UserTenantsContextHolder.get())).thenReturn(healthFacilityDTOs);
         when(userServiceApiInterface.getUserVillages(CommonUtil.getAuthToken(), UserContextHolder.getUserDto().getClient(), UserContextHolder.getUserDto().getId())).thenReturn(userResponse);
         when(menuRepository.findByRoleName(UserContextHolder.getUserDto().getRoles().get(0).getName())).thenReturn(menu);
-
+        when(metaRepository.findByCategory(Constants.MEDICATION_FREQUENCY)).thenReturn(List.of(new Meta()));
         StaticUserDataResponseDTO actualResponse = staticDataService.getUserStaticData();
         assertNotNull(actualResponse);
         TestDataProvider.cleanUp();

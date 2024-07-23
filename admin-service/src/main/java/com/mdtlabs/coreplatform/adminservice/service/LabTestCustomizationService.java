@@ -37,6 +37,13 @@ public interface LabTestCustomizationService {
      */
     LabTestCustomizationDTO getLabTestCustomization(SearchRequestDTO requestDTO);
 
+    /**
+     *
+     * To retrieve a LabTestCustomization based on the provided search criteria name.
+     *
+     * @param requestDTO
+     * @return labTestCustomizationDTO
+     */
     LabTestCustomizationDTO getLabTestCustomizationByUniqueName(SearchRequestDTO requestDTO);
 
     /**
@@ -61,19 +68,4 @@ public interface LabTestCustomizationService {
      * @param requestDTO The DTO containing the search criteria.
      */
     void deleteLabTestCustomization(SearchRequestDTO requestDTO);
-
-    /**
-     * Fetches all FHIR resources.
-     *
-     * @return a list of all FHIR resources as strings.
-     */
-    List<String> getAllFhirResources();
-
-    /**
-     * Fetches keys for a specific FHIR resource.
-     *
-     * @param resource the name of the FHIR resource for which keys are to be fetched.
-     * @return a list of keys for the specified FHIR resource.
-     */
-    List<Map<String, String>> getKeysForFhirResource(String resource);
 }

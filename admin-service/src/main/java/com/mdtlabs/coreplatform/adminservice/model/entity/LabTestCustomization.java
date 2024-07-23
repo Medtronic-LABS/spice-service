@@ -31,9 +31,6 @@ public class LabTestCustomization extends TenantBaseEntity {
     @Column(name = FieldConstants.TEST_NAME)
     private String testName;
 
-    @Column(name = FieldConstants.DISPLAY_ORDER)
-    private int displayOrder;
-
     @Column(name = FieldConstants.FORM_INPUT)
     private String formInput;
 

@@ -49,7 +49,10 @@ public class LabTestCustomizationServiceImpl implements LabTestCustomizationServ
      * {@inheritDoc}
      */
     public LabTestCustomizationDTO createLabTestCustomization(LabTestCustomizationDTO labTestCustomizationDTO) {
-        if (Objects.nonNull(labTestCustomizationRepository.findByUniqueNameAndCountryIdAndIsDeletedFalseAndIsActiveTrue(labTestCustomizationDTO.getUniqueName(), labTestCustomizationDTO.getCountryId()))) {
+        if (Objects.nonNull(labTestCustomizationRepository
+                .findByTestNameAndUniqueNameAndCountryIdAndIsDeletedFalseAndIsActiveTrue(
+                        labTestCustomizationDTO.getTestName(), labTestCustomizationDTO.getUniqueName(),
+                        labTestCustomizationDTO.getCountryId()))) {
             throw new DataNotAcceptableException(12009, String.valueOf(labTestCustomizationDTO.getUniqueName()));
         }
         LabTestCustomization labTestCustomization = mapper.map(labTestCustomizationDTO, LabTestCustomization.class);
@@ -78,40 +81,39 @@ public class LabTestCustomizationServiceImpl implements LabTestCustomizationServ
         if (Objects.isNull(requestDTO.getName())) {
             throw new DataNotFoundException(1004);
         }
+        Long countryId = Objects.nonNull(requestDTO.getCountryId())
+                ? requestDTO.getCountryId()
+                : UserContextHolder.getUserDto().getCountry().getId();
         LabTestCustomization labTestCustomization =
-                labTestCustomizationRepository.findByUniqueNameAndCountryIdAndIsDeletedFalseAndIsActiveTrue(requestDTO.getName(), requestDTO.getCountryId());
-        if (Objects.isNull(labTestCustomization)) {
-            throw new DataNotFoundException(1010);
-        }
-        return mapper.map(labTestCustomization, LabTestCustomizationDTO.class);
+                labTestCustomizationRepository.findByUniqueNameAndCountryIdAndIsDeletedFalseAndIsActiveTrue(
+                        requestDTO.getName(), countryId);
+        return Objects.nonNull(labTestCustomization)
+                ? mapper.map(labTestCustomization, LabTestCustomizationDTO.class)
+                : null;
     }
 
     /**
      * {@inheritDoc}
      */
     public ResponseListDTO<LabTestCustomizationDTO> listLabTestCustomization(SearchRequestDTO requestDTO) {
-        if (Objects.isNull(requestDTO.getCountryId())) {
-            throw new DataNotFoundException(1001);
-        }
         if (Objects.equals(requestDTO.getLimit(), Constants.ZERO)) {
             requestDTO.setLimit(10);
         }
+        Long countryId = (Objects.nonNull(requestDTO.getCountryId()))
+                ? requestDTO.getCountryId() : UserContextHolder.getUserDto().getCountry().getId();
         ResponseListDTO<LabTestCustomizationDTO> response = new ResponseListDTO<>();
         Pageable pageable = Pagination.setPagination(requestDTO.getSkip(),
                 requestDTO.getLimit(),
                 Constants.UPDATED_AT,
                 Constants.BOOLEAN_FALSE);
         Page<LabTestCustomization> labTestCustomizations =
-                labTestCustomizationRepository.findAllByName(requestDTO.getSearchTerm(),
-                        requestDTO.getCountryId(),
+                labTestCustomizationRepository.findAllByName(requestDTO.getName(),
+                        countryId,
                         pageable);
         if (!Objects.isNull(labTestCustomizations) && !labTestCustomizations.isEmpty()) {
             List<LabTestCustomizationDTO> labTestCustomizationDTOS = mapper.map(labTestCustomizations.stream().toList(),
                     new TypeToken<List<LabTestCustomizationDTO>>() {
                     }.getType());
-            labTestCustomizationDTOS.forEach(labTestCustomizationDTO -> {
-                labTestCustomizationDTO.setFormInput(null);
-            });
             response.setData(labTestCustomizationDTOS);
             response.setTotalCount(labTestCustomizations.getTotalElements());
         }
@@ -153,19 +155,4 @@ public class LabTestCustomizationServiceImpl implements LabTestCustomizationServ
         labTestCustomization.setActive(false);
         labTestCustomizationRepository.save(labTestCustomization);
     }
-
-    /**
-     * {@inheritDoc}
-     */
-    public List<String> getAllFhirResources() {
-        return fhirServiceApiInterface.getAllFhirResources(CommonUtil.getAuthToken(), UserContextHolder.getUserDto().getClient());
-    }
-
-    /**
-     * {@inheritDoc}
-     */
-    public List<Map<String, String>> getKeysForFhirResource(String resource) {
-        return fhirServiceApiInterface.getKeysForFhirResource(CommonUtil.getAuthToken(), UserContextHolder.getUserDto().getClient(), resource);
-    }
-
 }

@@ -1,7 +1,5 @@
 package com.mdtlabs.coreplatform.adminservice.util;
 
-import static org.mockito.Mockito.mockStatic;
-
 import java.text.MessageFormat;
 import java.util.ArrayList;
 import java.util.Date;
@@ -9,16 +7,22 @@ import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
 
+import static org.mockito.Mockito.mockStatic;
+
 import org.mockito.MockedStatic;
 import org.modelmapper.ModelMapper;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 
 import com.mdtlabs.coreplatform.adminservice.model.dto.ChiefdomDTO;
 import com.mdtlabs.coreplatform.adminservice.model.dto.DistrictDTO;
 import com.mdtlabs.coreplatform.adminservice.model.dto.HealthFacilityDTO;
+import com.mdtlabs.coreplatform.adminservice.model.dto.LabTestCustomizationDTO;
 import com.mdtlabs.coreplatform.adminservice.model.dto.LabTestDTO;
 import com.mdtlabs.coreplatform.adminservice.model.dto.MedicationDTO;
 import com.mdtlabs.coreplatform.adminservice.model.entity.Culture;
 import com.mdtlabs.coreplatform.adminservice.model.entity.LabTest;
+import com.mdtlabs.coreplatform.adminservice.model.entity.LabTestCustomization;
 import com.mdtlabs.coreplatform.adminservice.model.entity.Medication;
 import com.mdtlabs.coreplatform.commonservice.common.CommonUtil;
 import com.mdtlabs.coreplatform.commonservice.common.Constants;
@@ -45,6 +49,7 @@ import com.mdtlabs.coreplatform.commonservice.common.model.entity.Village;
 
 public class TestDataProvider {
 
+    private static final Logger log = LoggerFactory.getLogger(TestDataProvider.class);
     public static ModelMapper modelMapper = new ModelMapper();
     private static MockedStatic<CommonUtil> commonUtil;
     private static MockedStatic<UserSelectedTenantContextHolder> userSelectedTenantContextHolder;
@@ -321,5 +326,24 @@ public class TestDataProvider {
         request.setUnitMeasurement("+23");
         request.setUsers(List.of(getUserRequestDTO()));
         return request;
-    }   
+    }
+
+    public static LabTestCustomizationDTO getLabTestCustomizationDTO() {
+        LabTestCustomizationDTO labTestCustomizationDTO = new LabTestCustomizationDTO();
+        labTestCustomizationDTO.setCountryId(1l);
+        labTestCustomizationDTO.setTestName(Constants.NAME);
+        labTestCustomizationDTO.setUniqueName(Constants.NAME);
+        labTestCustomizationDTO.setDisplayOrder(1);
+        labTestCustomizationDTO.setFormInput(Constants.FORM_LAYOUT);
+        return labTestCustomizationDTO;
+    }
+
+    public static LabTestCustomization getLabTestCustomization() {
+        LabTestCustomization labTestCustomization = new LabTestCustomization();
+        labTestCustomization.setTestName(Constants.NAME);
+        labTestCustomization.setUniqueName(Constants.NAME);
+        labTestCustomization.setCountryId(1l);
+        labTestCustomization.setFormInput("");
+        return labTestCustomization;
+    }
 }
