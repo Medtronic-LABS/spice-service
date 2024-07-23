@@ -55,6 +55,7 @@ public class FieldConstants {
     public static final String PATIENT_ID="patient_id";
     public static final String RETRY_ATTEMPTS = "retry_attempts";
     public static final String IS_COMPLETED = "is_completed";
+    public static final String IS_WRONG_NUMBER = "is_wrong_number";
     public static final String PATIENT_STATUS = "patient_status";
     public static final String STATUS = "status";
     public static final String DURATION = "duration";

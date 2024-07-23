@@ -90,6 +90,7 @@ public class FollowUpServiceImpl implements FollowUpService {
         ModelMapper mapper = new ModelMapper();
         CallRegister callRegister = mapper.map(followUp, CallRegister.class);
         callRegister.setIsCompleted(Boolean.FALSE);
+        callRegister.setIsWrongNumber(Boolean.FALSE);
         callRegister.setAttempts(Constants.ZERO);
         callRegister.setCreatedBy(followUp.getProvenance().getSpiceUserId());
         callRegister.setUpdatedBy(followUp.getProvenance().getSpiceUserId());
@@ -169,7 +170,7 @@ public class FollowUpServiceImpl implements FollowUpService {
      * @param callRegister callRegister Details
      */
     private void processFollowUpCreate(FollowUpDTO followUp, CallRegister callRegister) {
-        if(InteractionMode.FOLLOW_UP.equals(followUp.getFirstInteractionMode()) &&
+        if (InteractionMode.FOLLOW_UP.equals(followUp.getFirstInteractionMode()) &&
                 Constants.REFERRED.equals(followUp.getPatientStatus())) {
             createReferralTicket(followUp, callRegister, Constants.REFERRED);
         }
@@ -182,6 +183,12 @@ public class FollowUpServiceImpl implements FollowUpService {
      * @param callRegister callRegister Details
      */
     private void processFollowUpUpdate(FollowUpDTO followUp, CallRegister callRegister) {
+        if (Objects.nonNull(followUp.getCalledAt())) {
+            updateCalledAtTime(callRegister);
+        }
+        if (Boolean.TRUE.equals(followUp.getIsWrongNumber())) {
+            updateWrongNumber(callRegister);
+        }
         if (Objects.nonNull(followUp.getCurrentPatientStatus())) {
             switch (callRegister.getType()) {
                 case HH_VISIT:
@@ -336,4 +343,48 @@ public class FollowUpServiceImpl implements FollowUpService {
         });
     }
 
+    /**
+     * Update called at time for members
+     *
+     * @param callRegisterEntity callRegister Details
+     */
+    private void updateCalledAtTime(CallRegister callRegisterEntity) {
+        List<AppointmentType> appointmentTypes = AppointmentType.HH_VISIT.equals(callRegisterEntity.getType()) ?
+                List.of(AppointmentType.HH_VISIT) : List.of(AppointmentType.REFERRED, AppointmentType.MEDICAL_REVIEW);
+        String reason = AppointmentType.HH_VISIT.equals(callRegisterEntity.getType()) ? callRegisterEntity.getReason() : null;
+        List<CallRegister> callRegisters = callRegisterRepository.findByMemberIdAndEncounterTypeAndTypeInAndIsCompletedAndIsDeletedFalse(
+                callRegisterEntity.getMemberId(), callRegisterEntity.getEncounterType(), appointmentTypes, Boolean.FALSE);
+        if (Objects.nonNull(reason)) {
+            List<String> reasons = Arrays.stream(reason.split(Constants.COMMA))
+                    .map(String::trim).sorted().toList();
+            callRegisters = callRegisters.stream().filter(callRegister -> Objects.nonNull(callRegister.getReason()))
+                    .filter(callRegister -> reasons.equals(Arrays.stream(callRegister.getReason().split(Constants.COMMA))
+                            .map(String::trim).sorted().toList())).toList();
+        }
+        callRegisters.forEach(callRegister -> {
+            callRegister.setCalledAt(callRegisterEntity.getCalledAt());
+            callRegister.setUpdatedBy(callRegisterEntity.getUpdatedBy());
+            callRegister.setLastInteractionMode(InteractionMode.FOLLOW_UP);
+            callRegisterRepository.save(callRegister);
+        });
+    }
+
+    /**
+     * Update wrong number for members
+     *
+     * @param callRegisterEntity callRegister Details
+     */
+    private void updateWrongNumber(CallRegister callRegisterEntity) {
+        List<CallRegister> callRegisters = callRegisterRepository
+                .findByMemberIdAndIsCompletedAndIsDeletedFalse(callRegisterEntity.getMemberId(), Boolean.FALSE);
+        callRegisters.forEach(callRegister -> {
+            if (!AppointmentType.HH_VISIT.equals(callRegisterEntity.getType())) {
+                callRegister.setIsCompleted(Boolean.TRUE);
+            }
+            callRegister.setIsWrongNumber(Boolean.TRUE);
+            callRegister.setUpdatedBy(callRegisterEntity.getUpdatedBy());
+            callRegister.setLastInteractionMode(InteractionMode.FOLLOW_UP);
+            callRegisterRepository.save(callRegister);
+        });
+    }
 }
