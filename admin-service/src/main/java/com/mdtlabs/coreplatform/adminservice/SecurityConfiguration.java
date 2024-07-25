@@ -7,8 +7,9 @@ import io.swagger.v3.oas.models.info.Info;
 import io.swagger.v3.oas.models.security.SecurityRequirement;
 import io.swagger.v3.oas.models.security.SecurityScheme;
 
-import java.util.Arrays;
+import java.util.List;
 
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.http.HttpStatus;
@@ -27,6 +28,9 @@ import com.mdtlabs.coreplatform.commonservice.common.Constants;
 @Configuration
 @EnableWebSecurity
 public class SecurityConfiguration {
+
+    @Value("${app.allowed-origins}")
+    private String allowedOrigins;
 
     /**
      * <p>
@@ -53,9 +57,10 @@ public class SecurityConfiguration {
         authenticationFilter.setServiceName(Constants.ADMIN_SERVICE);
         http.cors(cors -> cors.configurationSource(r -> {
                     CorsConfiguration configuration = new CorsConfiguration();
-                    configuration.setAllowedOrigins(Arrays.asList("*"));
-                    configuration.setAllowedMethods(Arrays.asList("*"));
-                    configuration.setAllowedHeaders(Arrays.asList("*"));
+                    configuration.setAllowedOrigins(List.of(allowedOrigins.split(Constants.COMMA)));
+                    configuration.setAllowedMethods(List.of(Constants.ASTERISK_SYMBOL));
+                    configuration.setAllowedHeaders(List.of(Constants.ASTERISK_SYMBOL));
+                    configuration.setAllowCredentials(Boolean.TRUE);
                     return configuration;
                 }))
                 .authorizeHttpRequests((requests) -> requests.anyRequest().authenticated())

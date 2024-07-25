@@ -50,7 +50,8 @@ app:
    fhir-service: ${FHIR_SERVICE}
    domain-name: ${DOMAIN_NAME}
    environment: ${ENVIRONMENT}
-   
+   allowed-origins: ${ALLOWED_ORIGINS:*}
+
 spicelog:
   fileName: './log/SpiceApplicationLog.log'
   fileNamePattern: './log/SpiceApplicationLog.%d{yyyy-MM-dd}.log.gz'
