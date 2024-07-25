@@ -1,29 +1,23 @@
 package com.mdtlabs.coreplatform.spiceservice.common.model;
 
+import com.mdtlabs.coreplatform.commonservice.common.model.entity.BaseEntity;
 import com.mdtlabs.coreplatform.spiceservice.common.FieldConstants;
 import com.mdtlabs.coreplatform.spiceservice.common.TableConstants;
 
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
-import jakarta.persistence.GeneratedValue;
-import jakarta.persistence.GenerationType;
-import jakarta.persistence.Id;
 import jakarta.persistence.Table;
 import lombok.Data;
 
 /**
  * This is entity class for symptom.
+ * 
+ * @author Karthick M Created on Jul 13, 2024.
  */
-@Entity
 @Data
+@Entity
 @Table(name = TableConstants.TABLE_SYMPTOMS)
-public class Symptom {
-
-
-    @Id
-    @Column(name = FieldConstants.ID)
-    @GeneratedValue(strategy = GenerationType.IDENTITY)
-    private Long id;
+public class Symptom extends MetaBaseEntity {
 
     @Column(name = FieldConstants.NAME)
     private String name;

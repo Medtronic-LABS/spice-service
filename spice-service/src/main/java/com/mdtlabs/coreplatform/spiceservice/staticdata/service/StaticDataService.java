@@ -3,6 +3,7 @@ package com.mdtlabs.coreplatform.spiceservice.staticdata.service;
 import java.util.List;
 import java.util.Map;
 
+import com.mdtlabs.coreplatform.commonservice.common.model.dto.SearchRequestDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.*;
 
 /**
@@ -44,7 +45,7 @@ public interface StaticDataService {
      * @param workflowIds
      * @return List<FormMetaDTO>
      */
-    MetaDTO getWorkflowFormDataForStaticData(List<Long> workflowIds);
+    MetaDTO getWorkflowFormDataForStaticData(SearchRequestDTO request);
 
     /**
      * Gets a meta data based in names.
@@ -53,7 +54,7 @@ public interface StaticDataService {
      * @param type      type of the review
      * @return StaticMetaDataResponseDTO
      */
-    StaticMetaDataResponseDTO getMetadata(List<String> metaNames, String type);
+    StaticMetaDataResponseDTO getMetadata(List<String> metaNames);
 
     /**
      * Fetches all mobile users and health facilities.
@@ -68,4 +69,28 @@ public interface StaticDataService {
      * @return list
      */
     List<DiseaseCategoryDTO> getAllDiagnosis();
+
+    /**
+     * Gets NCD releted meta datas like comobidity, complications ..etc.
+     * 
+     * @return MedicalReviewStaticDataDTO
+     */
+    MedicalReviewStaticDataDTO getNCDMedicalReviewStaticData();
+
+    /**
+     * Gets Non-NCD  meta data like presenting complaints, examinations and others
+     * 
+     * @param metaNames name of the meta that is to be retrived
+     * @param type type of meta
+     * @return StaticMetaDataResponseDTO
+     */
+    StaticMetaDataResponseDTO getNonNCDMetaData(List<String> metaNames, String type);
+
+    /**
+     * Validate app version for mobile API
+     *
+     * @param appVersion - app version from mobile
+     * @return Boolean
+     */
+    boolean checkAppVersion(String appVersionReq);
 }

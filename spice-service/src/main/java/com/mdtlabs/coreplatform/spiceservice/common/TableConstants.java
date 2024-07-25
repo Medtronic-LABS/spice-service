@@ -27,4 +27,29 @@ public class TableConstants {
     public static final String CALL_REGISTER = "call_register";
     public static final String FOLLOW_UP = "follow_up";
     public static final String CALL_REGISTER_DETAIL = "call_register_detail";
+
+    public static final String TABLE_CULTURE_VALUES = "culture_values";
+    public static final String TABLE_RISK_ALGORITHM = "risk_algorithm";
+    public static final String TABLE_REASON = "reason";
+    public static final String TABLE_SIDE_MENU = "side_menu";
+    public static final String DOSAGE_FREQUENCY = "dosage_frequency";
+    public static final String MODEL_QUESTIONS = "model_questions";
+    public static final String MODEL_ANSWERS = "model_answers";
+    public static final String TABLE_COMPLICATION = "complication";
+    public static final String TABLE_DIAGNOSIS = "diagnosis";
+    public static final String TABLE_COMORBIDITY = "comorbidity";
+    public static final String TABLE_CURRENT_MEDICATION = "current_medication";
+    public static final String TABLE_MEDICAL_COMPLIANCE = "medical_compliance";
+    public static final String TABLE_NUTRITION_LIFESTYLE = "nutrition_lifestyle";
+    public static final String TABLE_LIFESTYLE = "lifestyle";
+    public static final String TABLE_COMPLAINTS = "complaints";
+    public static final String TABLE_FREQUENCY = "frequency";
+    public static final String TABLE_DOSAGE_FORM = "dosage_form";
+    public static final String TABLE_FREQUENCY_TYPE = "frequency_type";
+    public static final String TABLE_CATEGORY = "category";
+    public static final String TABLE_UNIT = "unit";
+    public static final String TABLE_CULTURE = "culture";
+    public static final String TABLE_PHYSICAL_EXAMINATION = "physical_examination";
+    public static final String TABLE_MESSAGE = "message";
+
 }

@@ -2,6 +2,7 @@ package com.mdtlabs.coreplatform.adminservice.repository;
 
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
@@ -252,4 +253,22 @@ public interface HealthFacilityRepository extends JpaRepository<HealthFacility, 
     @Query(value = COUNT_BY_SUB_COUNTY_IDS)
     public List<Map<String, Object>> getHealthFacilityCountBySubCountyIds(
             @Param(Constants.SUB_COUNTY_IDS) List<Long> subCountyIds, @Param(Constants.IS_ACTIVE) boolean isActive);
+     
+
+    /**
+     * Finds health facility by list of ids and isDeleted and isActive.
+     * 
+     * @param ids
+     * @param isDeleted
+     * @param isActive
+     * @return Set<HealthFacility>
+     */
+    Set<HealthFacility> findByIdInAndIsDeletedAndIsActive(Set<Long> ids, boolean isDeleted, boolean isActive);
+
+    /**
+     * Finds health facility by tenantId and isDeleted false and isActive true
+     * @param tenantId
+     * @return HealthFacility
+     */
+    HealthFacility findByTenantIdAndIsDeletedFalseAndIsActiveTrue(Long tenantId);
 }

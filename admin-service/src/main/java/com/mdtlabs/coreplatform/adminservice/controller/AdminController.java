@@ -3,11 +3,8 @@ package com.mdtlabs.coreplatform.adminservice.controller;
 import java.util.List;
 import java.util.Objects;
 
-import com.mdtlabs.coreplatform.adminservice.model.dto.SubCountyDTO;
-import com.mdtlabs.coreplatform.adminservice.model.dto.SubCountyRequestDTO;
-import com.mdtlabs.coreplatform.adminservice.service.SubCountyService;
-import com.mdtlabs.coreplatform.commonservice.common.model.entity.SubCounty;
 import jakarta.validation.Valid;
+
 import org.modelmapper.ModelMapper;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
@@ -28,6 +25,8 @@ import com.mdtlabs.coreplatform.adminservice.message.SuccessResponse;
 import com.mdtlabs.coreplatform.adminservice.model.dto.HealthFacilityDTO;
 import com.mdtlabs.coreplatform.adminservice.model.dto.RequestDTO;
 import com.mdtlabs.coreplatform.adminservice.model.dto.HealthFacilityFilterDTO;
+import com.mdtlabs.coreplatform.adminservice.model.dto.SubCountyDTO;
+import com.mdtlabs.coreplatform.adminservice.model.dto.SubCountyRequestDTO;
 import com.mdtlabs.coreplatform.adminservice.service.CountryService;
 import com.mdtlabs.coreplatform.adminservice.service.CountyService;
 import com.mdtlabs.coreplatform.adminservice.service.HealthFacilityService;
@@ -45,6 +44,7 @@ import com.mdtlabs.coreplatform.commonservice.common.model.dto.UserResponseDTO;
 import com.mdtlabs.coreplatform.commonservice.common.model.dto.VillageDTO;
 import com.mdtlabs.coreplatform.commonservice.common.model.entity.Country;
 import com.mdtlabs.coreplatform.commonservice.common.model.entity.HealthFacility;
+import com.mdtlabs.coreplatform.commonservice.common.model.entity.SubCounty;
 import com.mdtlabs.coreplatform.commonservice.common.annotations.UserTenantValidation;
 import com.mdtlabs.coreplatform.commonservice.common.model.dto.CountyRequestDTO;
 
@@ -63,18 +63,18 @@ public class AdminController {
     private final CountryService countryService;
     private final CountyService countyService;
     private final SubCountyService subCountyService;
-    private final ModelMapper modelMapper;
+    private ModelMapper modelMapper = new ModelMapper();
 
 
     @Autowired
     public AdminController(HealthFacilityService healthFacilityService, CountryService countryService,
-                           CountyService countyService, SubCountyService subCountyService, ModelMapper modelMapper) {
+                           CountyService countyService, SubCountyService subCountyService) {
         this.healthFacilityService = healthFacilityService;
         this.countryService = countryService;
         this.countyService = countyService;
         this.subCountyService = subCountyService;
-        this.modelMapper = modelMapper;
     }
+
 
     /**
      * Add a new country.
@@ -356,7 +356,8 @@ public class AdminController {
      */
     @PostMapping("/healthfacility/country-list/{countryId}")
     public List<HealthFacilityDTO> getHealthFacilitiesByCountry(@PathVariable("countryId") Long countryId) {
-        return healthFacilityService.getHealthFacilitiesByCountryId(countryId);
+        List<HealthFacilityDTO> response = healthFacilityService.getHealthFacilitiesByCountryId(countryId);
+        return response;
     }
 
     /**
@@ -372,7 +373,8 @@ public class AdminController {
      */
     @PostMapping("/healthfacility/subCounty-list/{subCountyId}")
     public List<HealthFacilityDTO> getHealthFacilitiesBySubCounty(@PathVariable("subCountyId") Long subCountyId) {
-        return healthFacilityService.getHealthFacilitiesBySubCountyId(subCountyId);
+        List<HealthFacilityDTO> response = healthFacilityService.getHealthFacilitiesBySubCountyId(subCountyId);
+        return response;
     }
 
     /**
@@ -388,7 +390,8 @@ public class AdminController {
      */
     @PostMapping("/healthfacility/tenants-list")
     public List<HealthFacilityDTO> getHealthFacilitiesByTenants(@RequestBody List<Long> tenantIds) {
-        return healthFacilityService.getHealthFacilitiesByTenants(tenantIds);
+        List<HealthFacilityDTO> response = healthFacilityService.getHealthFacilitiesByTenants(tenantIds);
+        return response;
     }
 
     /**
@@ -422,7 +425,7 @@ public class AdminController {
     @PostMapping("/healthfacility/delete")
     public ResponseEntity<String> deleteHealthFacility(@RequestBody SearchRequestDTO request) {
         return new ResponseEntity<>(healthFacilityService.deleteHealthFacility(request), HttpStatus.OK);
-    }
+    }    
 
     /**
      * <p>
@@ -712,4 +715,20 @@ public class AdminController {
        return new SuccessResponse<>(SuccessCode.GOT_SUB_COUNTY,
                subCountyService.getSubCountyDetails(searchRequestDTO), HttpStatus.OK);
    }
+
+    /**
+     * <p>
+     * To add HealthFacility admin user.
+     * </p>
+     *
+     * @param user - account admin user details
+     * @return User - User entity
+     */
+    @PostMapping("/healthfacility/{tenantId}")
+    public HealthFacility getHealthFacilityByTenantId(@PathVariable("tenantId") Long tenantId) {
+        return healthFacilityService.getHealthFacilityByTenantId(tenantId);
+    }
+
+    
+    
 }

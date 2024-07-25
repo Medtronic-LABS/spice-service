@@ -18,7 +18,7 @@ import lombok.Data;
 @Entity
 @Data
 @Table(name = TableConstants.OBSTETRIC_EXAMINATION)
-public class ObstetricExamination extends BaseEntity {
+public class ObstetricExamination extends MetaBaseEntity {
 
     @Column(name = FieldConstants.NAME)
     private String name;

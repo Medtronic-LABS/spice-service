@@ -23,7 +23,7 @@ import lombok.Data;
 @Entity
 @Data
 @Table(name = TableConstants.DISEASE_CATEGORY)
-public class DiseaseCategory extends BaseEntity {
+public class DiseaseCategory extends MetaBaseEntity {
 
     @Column(name = FieldConstants.NAME)
     private String name;

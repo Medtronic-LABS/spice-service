@@ -6,6 +6,7 @@ import java.text.MessageFormat;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Date;
+import java.util.HashMap;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
@@ -18,14 +19,19 @@ import com.mdtlabs.coreplatform.commonservice.common.CommonUtil;
 import com.mdtlabs.coreplatform.commonservice.common.contexts.UserContextHolder;
 import com.mdtlabs.coreplatform.commonservice.common.contexts.UserSelectedTenantContextHolder;
 import com.mdtlabs.coreplatform.commonservice.common.contexts.UserTenantsContextHolder;
+import com.mdtlabs.coreplatform.commonservice.common.model.dto.CultureDTO;
 import com.mdtlabs.coreplatform.commonservice.common.model.dto.MetaDataDTO;
 import com.mdtlabs.coreplatform.commonservice.common.model.dto.UserDTO;
 import com.mdtlabs.coreplatform.commonservice.common.model.dto.UserResponseDTO;
 import com.mdtlabs.coreplatform.commonservice.common.model.dto.VillageDTO;
 import com.mdtlabs.coreplatform.commonservice.common.model.entity.ClinicalWorkflow;
 import com.mdtlabs.coreplatform.commonservice.common.model.entity.Country;
+import com.mdtlabs.coreplatform.commonservice.common.model.entity.CountryCustomization;
+import com.mdtlabs.coreplatform.commonservice.common.model.entity.County;
+import com.mdtlabs.coreplatform.commonservice.common.model.entity.HealthFacility;
 import com.mdtlabs.coreplatform.commonservice.common.model.entity.Organization;
 import com.mdtlabs.coreplatform.commonservice.common.model.entity.Role;
+import com.mdtlabs.coreplatform.commonservice.common.model.entity.SubCounty;
 import com.mdtlabs.coreplatform.commonservice.common.model.entity.Timezone;
 import com.mdtlabs.coreplatform.commonservice.common.model.entity.User;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.AncDTO;
@@ -45,6 +51,8 @@ import com.mdtlabs.coreplatform.spiceservice.common.dto.GeneralDangerSignsDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.GeneralMedicalReviewDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.GeneralMedicalReviewSummaryDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.GeneralMedicalReviewSummaryDetailsDTO;
+import com.mdtlabs.coreplatform.commonservice.common.model.entity.Village;
+import com.mdtlabs.coreplatform.commonservice.common.model.entity.WorkflowCustomization;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.HealthFacilityDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.HouseholdDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.HouseholdMemberDTO;
@@ -86,6 +94,24 @@ import com.mdtlabs.coreplatform.spiceservice.common.model.CallRegisterDetail;
 import com.mdtlabs.coreplatform.spiceservice.common.model.DiseaseCategory;
 import com.mdtlabs.coreplatform.spiceservice.common.model.DiseaseCondition;
 import com.mdtlabs.coreplatform.spiceservice.common.model.Menu;
+import com.mdtlabs.coreplatform.spiceservice.common.dto.HealthFacilityDTO.SubCountyDTO;
+import com.mdtlabs.coreplatform.spiceservice.common.model.Comorbidity;
+import com.mdtlabs.coreplatform.spiceservice.common.model.Complaints;
+import com.mdtlabs.coreplatform.spiceservice.common.model.Complication;
+import com.mdtlabs.coreplatform.spiceservice.common.model.CurrentMedication;
+import com.mdtlabs.coreplatform.spiceservice.common.model.Diagnosis;
+import com.mdtlabs.coreplatform.spiceservice.common.model.DosageForm;
+import com.mdtlabs.coreplatform.spiceservice.common.model.DosageFrequency;
+import com.mdtlabs.coreplatform.spiceservice.common.model.Frequency;
+import com.mdtlabs.coreplatform.spiceservice.common.model.FrequencyType;
+import com.mdtlabs.coreplatform.spiceservice.common.model.Lifestyle;
+import com.mdtlabs.coreplatform.spiceservice.common.model.MedicalCompliance;
+import com.mdtlabs.coreplatform.spiceservice.common.model.Menu;
+import com.mdtlabs.coreplatform.spiceservice.common.model.ModelQuestions;
+import com.mdtlabs.coreplatform.spiceservice.common.model.NutritionLifestyle;
+import com.mdtlabs.coreplatform.spiceservice.common.model.PhysicalExamination;
+import com.mdtlabs.coreplatform.spiceservice.common.model.Reason;
+import com.mdtlabs.coreplatform.spiceservice.common.model.RiskAlgorithm;
 import com.mdtlabs.coreplatform.spiceservice.common.model.Symptom;
 
 public class TestDataProvider {
@@ -111,10 +137,16 @@ public class TestDataProvider {
         userDTO.setIsSuperUser(Boolean.FALSE);
         userDTO.setTenantId(TestConstants.ONE);
         userDTO.setCountry(getCountry());
+        userDTO.setClient("mob");
+        CultureDTO culture = new CultureDTO();
+        culture.setId(1L);
+        userDTO.setCulture(culture);
         commonUtil.when(CommonUtil::getAuthToken).thenReturn("BearerTest");
+        commonUtil.when(CommonUtil::getClient).thenReturn("mob");
         userSelectedTenantContextHolder.when(UserSelectedTenantContextHolder::get).thenReturn(1L);
         userTenantsContextHolder.when(UserTenantsContextHolder::get).thenReturn(List.of(1L));
         userContextHolder.when(UserContextHolder::getUserDto).thenReturn(userDTO);
+        
     }
 
     public static Country getCountry() {
@@ -146,6 +178,7 @@ public class TestDataProvider {
 
     public static UserDTO getUserDTO() {
         UserDTO userDTO = modelMapper.map(getUser(), UserDTO.class);
+        userDTO.setClient("mob");
         return userDTO;
     }
 
@@ -204,7 +237,7 @@ public class TestDataProvider {
         StaticUserDataResponseDTO response = new StaticUserDataResponseDTO();
         response.setDefaultHealthFacility(getHealthFacilityDTO());
         response.setNearestHealthFacilities(List.of(getHealthFacilityDTO()));
-        response.setMenu(getMenu());
+        response.setMenu(new MetaDataDTO());
         response.setUserProfile(getUserResponseDTO());
         response.setVillages(List.of(getVillage()));
         // response.setClincalWorkflowIds(Set.of(1l));
@@ -213,7 +246,7 @@ public class TestDataProvider {
 
     public static UserResponseDTO getUserResponseDTO() {
         UserResponseDTO userResponseDTO = new ModelMapper().map(getUserDTO(), UserResponseDTO.class);
-
+        userResponseDTO.setVillages(List.of(new VillageDTO()));
         // userResponseDTO.setFirstName(null);
         // userResponseDTO.setLastName(null);
         // userResponseDTO.setGender(null);
@@ -241,10 +274,11 @@ public class TestDataProvider {
         healthFacility.setName("ABC");
         healthFacility.setTenantId(TestConstants.ONE);
         SubCountyDTO subCountyDTO = new SubCountyDTO();
-        healthFacility.setSubCountyDTO(subCountyDTO);
+        healthFacility.setSubCounty(subCountyDTO);
         ClinicalWorkflow workflow = new ClinicalWorkflow();
         workflow.setWorkflowName("iccm");
         healthFacility.setClinicalWorkflows(List.of(workflow));
+        healthFacility.setLinkedVillages(List.of(new VillageDTO()));
         return healthFacility;
     }
 
@@ -935,5 +969,204 @@ public class TestDataProvider {
         pncMedicalReviewDTO.setPncChild(new PncChildMedicalReviewDTO());
         pncMedicalReviewDTO.setPncMother(new PncMotherMedicalReviewDTO());
         return pncMedicalReviewDTO;
+    public static HealthFacility getHealthFacility() {
+        HealthFacility healthFacility = new HealthFacility();
+        healthFacility.setName("ABC");
+        healthFacility.setTenantId(TestConstants.ONE);
+        SubCounty subCounty = new SubCounty();
+        healthFacility.setSubCounty(subCounty);
+        County county = new County();
+        county.setId(1l);
+        healthFacility.setCounty(county);
+        ClinicalWorkflow workflow = new ClinicalWorkflow();
+        workflow.setWorkflowName("iccm");
+        healthFacility.setClinicalWorkflows(List.of(workflow));
+        healthFacility.setLinkedVillages(List.of(new Village()));
+        return healthFacility;
+    }
+
+    public static List<CountryCustomization> getCountryCustomizations() {
+        List<CountryCustomization> countryCustomizations = new ArrayList<>();
+        CountryCustomization countryCustomization = new CountryCustomization();
+        countryCustomization.setId(1l);
+        countryCustomization.setFormInput("{formLayout:[{view:input}]}");
+        countryCustomization.setCategory("Input_form");
+        countryCustomization.setType("Screening");
+        countryCustomizations.add(countryCustomization);
+        countryCustomization = new CountryCustomization();
+
+        countryCustomization.setId(2l);
+        countryCustomization.setFormInput("forms");
+        countryCustomization.setCategory("Consent_form");
+        countryCustomization.setType("Screening");
+        countryCustomizations.add(countryCustomization);
+        return countryCustomizations;
+    }
+
+    public static List<ClinicalWorkflow> getCustomizedWorkflows() {
+        ClinicalWorkflow customizedWorkflow = new ClinicalWorkflow();
+        customizedWorkflow.setId(2L);
+        customizedWorkflow.setName("SDOH");
+        customizedWorkflow.setCountryId(1l);
+        customizedWorkflow.setModuleType("customized");
+        customizedWorkflow.setViewScreens(List.of("Screening"));
+        return List.of(customizedWorkflow);
+    }
+
+    public static List<WorkflowCustomization> getWorkflowCustomizations() {
+        WorkflowCustomization workflowCustomization = new WorkflowCustomization();
+        workflowCustomization.setClinicalWorkflowId(2l);
+        workflowCustomization.setType("Screening");
+        workflowCustomization.setCategory("Consent_form");
+        workflowCustomization.setCountryId(1l);
+
+        WorkflowCustomization workflowCustomization2 = new WorkflowCustomization();
+        workflowCustomization.setClinicalWorkflowId(2l);
+        workflowCustomization.setType("Module");
+        workflowCustomization.setCategory("Input_form");
+        workflowCustomization.setCountyId(1l);
+        
+        return List.of(workflowCustomization, workflowCustomization2);
+    }
+
+    public static Map<String, List<MetaDataDTO>> getSaticDataCache() {
+        Map<String, List<MetaDataDTO>> valuesMap = new HashMap<>();
+        valuesMap.put(TestConstants.META_COMORBIDITIES, List.of(new MetaDataDTO()));
+        valuesMap.put(TestConstants.META_COMPLAINTS, List.of(new MetaDataDTO()));
+        valuesMap.put(TestConstants.META_COMPLICATIONS, List.of(new MetaDataDTO()));
+        valuesMap.put(TestConstants.META_CURRENT_MEDICATION, List.of(new MetaDataDTO()));
+        valuesMap.put(TestConstants.META_DIAGNOSIS, List.of(new MetaDataDTO()));
+        valuesMap.put(TestConstants.META_DOSAGE_FORM, List.of(new MetaDataDTO()));
+        valuesMap.put(TestConstants.META_DOSAGE_FREQUENCY, List.of(new MetaDataDTO()));
+        valuesMap.put(TestConstants.META_FREQUENCY, List.of(new MetaDataDTO()));
+        valuesMap.put(TestConstants.META_FREQUENCY_TYPE, List.of(new MetaDataDTO()));
+        valuesMap.put(TestConstants.META_NUTRITION_LIFESTYLE, List.of(new MetaDataDTO()));
+        valuesMap.put(TestConstants.META_UNIT, List.of(new MetaDataDTO()));
+        valuesMap.put(TestConstants.META_SYMPTOMS, List.of(new MetaDataDTO()));
+        valuesMap.put(TestConstants.META_PHYSICAL_EXAMINATION, List.of(new MetaDataDTO()));
+        valuesMap.put(TestConstants.META_MEDICAL_COMPLIANCES, List.of(new MetaDataDTO()));
+        valuesMap.put(TestConstants.META_MESSAGE, List.of(new MetaDataDTO()));
+        valuesMap.put(TestConstants.META_RISK_ALGORITHM, List.of(new MetaDataDTO()));
+        valuesMap.put(TestConstants.META_MODEL_QUESTIONS, List.of(new MetaDataDTO()));
+        valuesMap.put(TestConstants.META_LIFESTYLE, List.of(new MetaDataDTO()));
+        return valuesMap;
+    }
+
+    public static Comorbidity getComorbidity() {
+        Comorbidity comorbidity = new Comorbidity();
+        comorbidity.setId(1L);
+        return comorbidity;
+    }
+
+    public static Complaints getComplaints() {
+        Complaints complaints = new Complaints();
+        complaints.setId(1L);
+        return complaints;
+    }
+
+    public static Complication getComplication() {
+        Complication complication = new Complication();
+        complication.setId(1L);
+        return complication;
+    }
+
+    public static CurrentMedication getCurrentMedication() {
+        CurrentMedication currentMedication = new CurrentMedication();
+        currentMedication.setId(1L);
+        return currentMedication;
+    }
+
+    public static Diagnosis getDiagnosis() {
+        Diagnosis diagnosis = new Diagnosis();
+        diagnosis.setId(1L);
+        return diagnosis;
+    }
+
+    public static DosageForm getDosageForm() {
+        DosageForm dosageForm = new DosageForm();
+        dosageForm.setId(1L);
+        dosageForm.setName("testName");
+        return dosageForm;
+    }
+
+    public static Lifestyle getLifestyle() {
+        Lifestyle lifestyle = new Lifestyle();
+        lifestyle.setId(1L);
+        lifestyle.setName(Constants.NAME);
+        lifestyle.setType("diabetes");
+        lifestyle.setAnswerDependent(Constants.BOOLEAN_TRUE);
+        return lifestyle;
+    }
+
+    public static MedicalCompliance getMedicalCompliance() {
+        MedicalCompliance medicalCompliance = new MedicalCompliance();
+        medicalCompliance.setId(1L);
+        return medicalCompliance;
+    }
+
+    public static ModelQuestions getModelQuestions() {
+        ModelQuestions modelQuestions = new ModelQuestions();
+        modelQuestions.setId(1L);
+        return modelQuestions;
+    }
+
+    public static PhysicalExamination getPhysicalExamination() {
+        PhysicalExamination physicalExamination = new PhysicalExamination();
+        physicalExamination.setId(1L);
+        return physicalExamination;
+    }
+
+    public static Reason getReason() {
+        Reason reason = new Reason();
+        reason.setId(1L);
+        return reason;
+    }
+
+    public static RiskAlgorithm getMetaRiskAlgorithm() {
+        RiskAlgorithm riskAlgorithm = new RiskAlgorithm();
+        riskAlgorithm.setId(1L);
+        riskAlgorithm.setCountryId(1L);
+        return riskAlgorithm;
+    }
+
+    public static Frequency getFrequency() {
+        Frequency frequency = new Frequency();
+        frequency.setId(1l);
+        frequency.setName(Constants.NAME);
+        frequency.setType("Blood Pressure Check Frequency");
+        frequency.setPeriod("03");
+        frequency.setDuration(Constants.TWO);
+        frequency.setRiskLevel("Medium");
+        frequency.setDisplayOrder(Constants.FOUR);
+        return frequency;
+    }
+
+    public static FrequencyType getFrequencyType() {
+        FrequencyType frequencyType = new FrequencyType();
+        frequencyType.setName("BP Check");
+        return frequencyType;
+    }
+
+    public static Symptom getSymptom() {
+        Symptom symptom = new Symptom();
+        symptom.setId(1l);
+        symptom.setName(Constants.NAME);
+        symptom.setType("Hypertension");
+        return symptom;
+    }
+
+    public static NutritionLifestyle getNutritionLifestyle() {
+        NutritionLifestyle nutritionLifestyle = new NutritionLifestyle();
+        nutritionLifestyle.setName("Stress Management");
+        nutritionLifestyle.setDisplayOrder(1);
+        nutritionLifestyle.setId(1l);
+        return nutritionLifestyle;
+    }
+
+    public static DosageFrequency getDosageFrequency() {
+        DosageFrequency dosageFrequency = new DosageFrequency();
+        dosageFrequency.setId(1l);
+        dosageFrequency.setName("testDosageFrequency");
+        return dosageFrequency;
     }
 }

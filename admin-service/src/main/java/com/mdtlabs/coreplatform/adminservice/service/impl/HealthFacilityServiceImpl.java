@@ -390,7 +390,24 @@ public class HealthFacilityServiceImpl implements HealthFacilityService {
         return healthFacilityRepository.getHealthFacilities(request.getSearchTerm(), request.getCountryId(), tenantIds, pageable);
     }
 
+    /**
+     * {@inheritDoc}
+     */
     public List<Map<String, Object>> getHealthFacilityCountBySubCountyIds(List<Long> subCountyIds, boolean isActive) {
         return healthFacilityRepository.getHealthFacilityCountBySubCountyIds(subCountyIds, isActive);
+    }
+    
+    /**
+     * {@inheritDoc}
+     */
+    public Set<HealthFacility> getHealthFacilitiesByIds(Set<Long> ids) {
+        return healthFacilityRepository.findByIdInAndIsDeletedAndIsActive(ids, false, true);
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    public HealthFacility getHealthFacilityByTenantId(Long tenantId) {
+        return healthFacilityRepository.findByTenantIdAndIsDeletedFalseAndIsActiveTrue(tenantId);
     }
 }

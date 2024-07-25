@@ -5,12 +5,17 @@ import java.util.Map;
 import java.util.Set;
 
 import com.fasterxml.jackson.annotation.JsonInclude;
+import com.mdtlabs.coreplatform.spiceservice.common.model.Menu;
 import lombok.Data;
 
+import com.mdtlabs.coreplatform.commonservice.common.model.dto.MetaDataDTO;
 import com.mdtlabs.coreplatform.commonservice.common.model.dto.UserResponseDTO;
 import com.mdtlabs.coreplatform.commonservice.common.model.dto.VillageDTO;
 import com.mdtlabs.coreplatform.commonservice.common.model.entity.ClinicalWorkflow;
-import com.mdtlabs.coreplatform.spiceservice.common.model.Menu;
+import com.mdtlabs.coreplatform.commonservice.common.model.entity.County;
+import com.mdtlabs.coreplatform.commonservice.common.model.entity.Culture;
+import com.mdtlabs.coreplatform.commonservice.common.model.entity.Program;
+import com.mdtlabs.coreplatform.commonservice.common.model.entity.SubCounty;
 
 /**
  * This a DTO class for user static data.
@@ -44,4 +49,20 @@ public class StaticUserDataResponseDTO {
     private Boolean smartAncEnabled;
 
     private List<FrequencyDTO> frequency;
+    
+    private List<County> counties;
+
+    private List<SubCounty> subCounties;
+
+    private List<Map<String, String>> identityTypes;
+
+    private List<Program> programs;
+
+    private List<Culture> cultures;
+
+    private boolean isNonNcdWorkflowEnabled;
+
+    private int remainingAttemptsCount;
+
+    
 }

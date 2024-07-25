@@ -19,7 +19,13 @@ import lombok.Data;
 @Entity
 @Data
 @Table(name = TableConstants.SYSTEMIC_EXAMINATIONS)
-public class SystemicExaminations extends BaseEntity {
+public class SystemicExaminations extends MetaBaseEntity {
+	
+	@Column(name = FieldConstants.NAME)
+	private String name;
+	
+	@Column(name = FieldConstants.TYPE)
+	private String type;
 
     @Column(name = FieldConstants.NAME)
     private String name;

@@ -67,6 +67,8 @@ app:
    followup-child-visit-in-days: ${FOLLOWUP_CHILD_VISIT_IN_DAYS:2}
    smart-anc: ${SMART_ANC_ENABLED}
    jobUserName: ${JOB_USER_NAME}
+   app-version: ${APP_VERSION}
+   retry-call-attempts: ${RETRY_CALL_ATTEMPTS:5}
 
 cloud:
   aws:

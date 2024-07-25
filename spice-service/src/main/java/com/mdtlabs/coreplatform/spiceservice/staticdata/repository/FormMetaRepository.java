@@ -1,4 +1,4 @@
-package com.mdtlabs.coreplatform.spiceservice.metadata.repository;
+package com.mdtlabs.coreplatform.spiceservice.staticdata.repository;
 
 import java.util.List;
 

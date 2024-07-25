@@ -1,4 +1,4 @@
-package com.mdtlabs.coreplatform.spiceservice.metadata.repository;
+package com.mdtlabs.coreplatform.spiceservice.staticdata.repository;
 
 import java.util.List;
 
@@ -32,4 +32,10 @@ public interface SymptomRepository extends JpaRepository<Symptom, Long> {
      */
     List<Symptom> findByCategory(String category);
 
+    /**
+     * Finds all symptoms
+     * 
+     * @return
+     */
+    public List<Symptom> findByIsDeletedFalseAndIsActiveTrue();  
 }

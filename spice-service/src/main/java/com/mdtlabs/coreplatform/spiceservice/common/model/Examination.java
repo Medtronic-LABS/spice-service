@@ -19,7 +19,7 @@ import lombok.Data;
 @Entity
 @Data
 @Table(name = TableConstants.EXAMINATION)
-public class Examination extends BaseEntity {
+public class Examination extends BaseEntity{
 
     @Column(name = FieldConstants.NAME)
     private String name;

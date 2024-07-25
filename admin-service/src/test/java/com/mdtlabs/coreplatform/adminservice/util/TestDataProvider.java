@@ -299,7 +299,7 @@ public class TestDataProvider {
     public static HealthFacilityDTO getHealthFacilityDTO() {
         HealthFacilityDTO healthFacility = new HealthFacilityDTO();
         healthFacility.setName("ABC");
-        healthFacility.setSubCountyDTO(new SubCountyDTO());
+        healthFacility.setSubCounty(new SubCountyDTO());
         healthFacility.setTenantId(TestConstants.ONE);
         healthFacility.setCounty(new CountyDTO());
         healthFacility.setLinkedVillages(List.of(new VillageDTO()));

@@ -83,6 +83,8 @@ public class Constants {
     public static final String PREGNANCY_HISTORY = "pregnancy_history";
     public static final String COST = "cost";
     public static final String BLOOD_GROUP = "blood_group";
+    public static final String DISEASE = "disease";
+
     public static final String DIAGNOSIS = "diagnosis";
     public static final String MEDICAL_SUPPLIES = "medical_supplies";
     public static final String COUNSELLED_ON = "counselled_on";
@@ -146,4 +148,66 @@ public class Constants {
     public static final String AWS_ENVIRONMENT_EKS = "eks";
     public static final String CHILD_VISIT = "CHILD_VISIT";
 
+    public static final String OTHER = "Other";
+
+    public static final String META_NUTRITION_LIFESTYLE = "NutritionLifestyle";
+    public static final String META_DOSAGE_FORM = "DosageForm";
+    public static final String META_SYMPTOMS = "Symptoms";
+    public static final String META_MEDICAL_COMPLIANCES = "MedicalCompliance";
+    public static final String META_DIAGNOSIS = "Diagnosis";
+    public static final String META_REASONS = "Reasons";
+    public static final String META_COMORBIDITIES = "Comorbidity";
+    public static final String META_COMPLAINTS = "Complaints";
+    public static final String META_CURRENT_MEDICATION = "CurrentMedication";
+    public static final String META_COMPLICATIONS = "Complication";
+    public static final String META_PHYSICAL_EXAMINATION = "PhysicalExamination";
+    public static final String META_LIFESTYLE = "LifestyleQuestions";
+    public static final String META_LIFESTYLE_ANSWERS = "LifestyleAnswers";
+    public static final String META_FREQUENCY = "Frequency";
+    public static final String META_FREQUENCY_TYPE = "FrequencyType";
+    public static final String META_DOSAGE_FREQUENCY = "DosageFrequency";
+    public static final String META_MODEL_QUESTIONS = "ModelQuestions";
+    public static final String META_SIDE_MENU = "SideMenu";
+    public static final String META_MESSAGE = "Messages";
+    public static final String META_UNIT = "Unit";
+    public static final String META_RISK_ALGORITHM = "RiskAlgorithm";
+
+
+    public static final String META_DEFAULT = "English - India";
+
+    public static final String DEFAULT_CULTURE_VALUE = "English - India";
+    public static final String NCD_META = "ncdMeta";
+
+    public static final String TYPE = "type";
+    public static final String QUESTIONS = "questions";
+
+    public static final String PATIENT_ID_TYPE_PATTERN = "national-id|passport|birth-certificate";
+    public static final String CLIENT_REGISTRY_NATIONAL_ID = "national-id";
+    public static final String CLIENT_REGISTRY_PASSPORT = "passport";
+    public static final String CLIENT_REGISTRY_BIRTH_CERTIFICATE = "birth-certificate";
+    public static final String VALUE = "value";
+    public static final String NAME = "name";
+
+    public static final List<Map<String, String>> CLIENT_IDENTITY_TYPES = List.of(
+            Map.of(NAME, "National ID", VALUE, CLIENT_REGISTRY_NATIONAL_ID),
+            Map.of(NAME, "Passport Number", VALUE, CLIENT_REGISTRY_PASSPORT),
+            Map.of(NAME, "Birth Certificate", VALUE, CLIENT_REGISTRY_BIRTH_CERTIFICATE)
+    );
+
+    public static final String WORKFLOW_SCREENING = "Screening";
+    public static final String WORKFLOW_ENROLLMENT = "Enrollment";
+    public static final String WORKFLOW_ASSESSMENT = "Assessment";
+    public static final String SCREEN_TYPES = "screenTypes";
+    public static final String EMPTY = "";
+    public static final String FORM_LAYOUT = "formLayout";
+    public static final String FAMILY = "family";
+    public static final String PARENT_FAMILY = "parentFamily";
+    public static final String ID = "id";
+    public static final String SCREENING = "screening";
+    public static final String ENROLLMENT = "enrollment";
+    public static final String MODULE = "Module";
+    public static final String INPUT_FORM = "input_form";
+    public static final String CONSENT_FORM = "consent_form";
+    public static final String VIEW_SCREENS = "viewScreens";
+    public static final String FORM_INPUT = "formInput";
 }

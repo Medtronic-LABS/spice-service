@@ -28,7 +28,7 @@ public class HealthFacilityDTO {
 
     private String address;
 
-    private SubCountyDTO subCountyDTO;
+    private SubCountyDTO subCounty;
 
     private CountyDTO county;
 
@@ -49,6 +49,8 @@ public class HealthFacilityDTO {
     private String fhirId;
 
     private List<ClinicalWorkflow> clinicalWorkflows;
+
+    private List<ClinicalWorkflow> customizedWorkflows;
 
     private List<UserResponseDTO> peerSupervisors;
 

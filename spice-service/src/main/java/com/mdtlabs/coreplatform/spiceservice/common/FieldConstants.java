@@ -78,4 +78,27 @@ public class FieldConstants {
     public static final String FIRST_INTERACTION_MODE = "first_interaction_mode";
     public static final String LAST_INTERACTION_MODE = "last_interaction_mode";
     public static final String DESCRIPTION = "description";
+    public static final String RISK_ALGORITHM = "risk_algorithm";
+    public static final String COUNTRY_ID = "country_id";
+    public static final String QUESTIONS = "questions";
+    public static final String IS_MANDATORY = "is_mandatory";
+    public static final String IS_DEFAULT = "is_default";
+    public static final String WORKFLOW = "workflow";
+    public static final String QUESTION_ID = "question_id";
+    public static final String CULTURE_VALUE = "culture_value";
+    public static final String JSON_CULTURE_VALUE = "json_culture_value";
+    public static final String CULTURE_ID = "culture_id";
+    public static final String PARENT_COMPLIANCE_ID = "parent_compliance_id";
+    public static final String IS_CHILD_EXISTS = "is_child_exists";
+    public static final String ANSWER_ID = "answer_id";
+    public static final String ANSWERS = "answers";
+    public static final String SCORE = "score";
+    public static final String IS_ANSWER_DEPENDENT = "is_answer_dependent";
+    public static final String PERIOD = "period";
+    public static final String RISK_LEVEL = "risk_level";
+    public static final String TITLE = "title";
+    public static final String DESCRIPTION = "description";
+    public static final String FORM_NAME = "form_name";
+    public static final String FORM_DATA_ID = "form_data_id";
+    public static final String JSON_DISPLAY_VALUES = "json_display_values";
 }

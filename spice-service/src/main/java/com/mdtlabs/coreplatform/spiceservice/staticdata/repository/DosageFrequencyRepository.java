@@ -1,9 +1,11 @@
 package com.mdtlabs.coreplatform.spiceservice.staticdata.repository;
 
+import java.util.List;
+
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.stereotype.Repository;
 
-import com.mdtlabs.coreplatform.commonservice.common.model.entity.DosageFrequency;
+import com.mdtlabs.coreplatform.spiceservice.common.model.DosageFrequency;
 
 /**
  * <p>
@@ -18,4 +20,10 @@ import com.mdtlabs.coreplatform.commonservice.common.model.entity.DosageFrequenc
 @Repository
 public interface DosageFrequencyRepository extends JpaRepository<DosageFrequency, Long> {
 
+    /**
+	 * Gets Complication entity list by isDeleted and isActive fields.
+	 *
+	 * @return List of Complication entities.
+	 */
+	List<DosageFrequency> findByIsDeletedFalseAndIsActiveTrue();
 }

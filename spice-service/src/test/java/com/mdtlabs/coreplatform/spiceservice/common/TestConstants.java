@@ -73,4 +73,27 @@ public class TestConstants {
     public static final String NOTES = "notes";
     public static final String READ_TIME_OUT =  "readTimeOut";
     public static final String CONNECTION_TIME_OUT =  "connectionTimeOut";
+
+    public static final String META_NUTRITION_LIFESTYLE = "NutritionLifestyle";
+    public static final String META_DOSAGE_FORM = "DosageForm";
+    public static final String META_SYMPTOMS = "Symptoms";
+    public static final String META_MEDICAL_COMPLIANCES = "MedicalCompliance";
+    public static final String META_DIAGNOSIS = "Diagnosis";
+    public static final String META_REASONS = "Reasons";
+    public static final String META_COMORBIDITIES = "Comorbidity";
+    public static final String META_COMPLAINTS = "Complaints";
+    public static final String META_CURRENT_MEDICATION = "CurrentMedication";
+    public static final String META_COMPLICATIONS = "Complication";
+    public static final String META_PHYSICAL_EXAMINATION = "PhysicalExamination";
+    public static final String META_LIFESTYLE = "LifestyleQuestions";
+    public static final String META_LIFESTYLE_ANSWERS = "LifestyleAnswers";
+    public static final String META_FREQUENCY = "Frequency";
+    public static final String META_FREQUENCY_TYPE = "FrequencyType";
+    public static final String META_DOSAGE_FREQUENCY = "DosageFrequency";
+    public static final String META_MODEL_QUESTIONS = "ModelQuestions";
+    public static final String META_SIDE_MENU = "SideMenu";
+    public static final String META_MESSAGE = "Messages";
+    public static final String META_UNIT = "Unit";
+    public static final String META_RISK_ALGORITHM = "RiskAlgorithm";
+
 }

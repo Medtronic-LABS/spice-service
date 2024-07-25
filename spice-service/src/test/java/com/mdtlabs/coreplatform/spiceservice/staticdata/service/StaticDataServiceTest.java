@@ -6,6 +6,7 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
+import org.bouncycastle.pqc.jcajce.provider.xmss.XMSSMTSignatureSpi.withShake128andPrehash;
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
@@ -16,20 +17,32 @@ import org.mockito.junit.jupiter.MockitoSettings;
 import org.mockito.quality.Strictness;
 import org.modelmapper.ModelMapper;
 import org.modelmapper.TypeToken;
+import org.springframework.data.redis.core.RedisTemplate;
+import org.springframework.data.redis.core.ValueOperations;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 
 import static org.junit.Assert.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.when;
 
 import com.mdtlabs.coreplatform.commonservice.common.CommonUtil;
 import com.mdtlabs.coreplatform.commonservice.common.contexts.UserContextHolder;
+import com.mdtlabs.coreplatform.commonservice.common.contexts.UserSelectedTenantContextHolder;
 import com.mdtlabs.coreplatform.commonservice.common.contexts.UserTenantsContextHolder;
 import com.mdtlabs.coreplatform.commonservice.common.model.dto.MetaDataDTO;
+import com.mdtlabs.coreplatform.commonservice.common.model.dto.SearchRequestDTO;
 import com.mdtlabs.coreplatform.commonservice.common.model.dto.UserDTO;
 import com.mdtlabs.coreplatform.commonservice.common.model.dto.UserResponseDTO;
+import com.mdtlabs.coreplatform.commonservice.common.model.entity.BaseEntity;
+import com.mdtlabs.coreplatform.commonservice.common.model.entity.ClinicalWorkflow;
+import com.mdtlabs.coreplatform.commonservice.common.model.entity.CountryCustomization;
+import com.mdtlabs.coreplatform.commonservice.common.model.entity.Culture;
+import com.mdtlabs.coreplatform.commonservice.common.model.entity.HealthFacility;
+import com.mdtlabs.coreplatform.commonservice.common.model.entity.Program;
+import com.mdtlabs.coreplatform.commonservice.common.model.entity.WorkflowCustomization;
 import com.mdtlabs.coreplatform.spiceservice.apiinterface.AdminServiceApiInterface;
 import com.mdtlabs.coreplatform.spiceservice.apiinterface.UserServiceApiInterface;
 import com.mdtlabs.coreplatform.spiceservice.common.Constants;
@@ -39,30 +52,67 @@ import com.mdtlabs.coreplatform.spiceservice.common.dto.DiseaseCategoryDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.ExaminationDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.FormMetaDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.HealthFacilityDTO;
+import com.mdtlabs.coreplatform.spiceservice.common.dto.MedicalReviewStaticDataDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.MetaDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.ObstetricExaminationDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.PresentingComplaintsDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.StaticMetaDataResponseDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.StaticUserDataResponseDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.SystemicExaminationDTO;
+import com.mdtlabs.coreplatform.spiceservice.common.model.Comorbidity;
+import com.mdtlabs.coreplatform.spiceservice.common.model.Complaints;
+import com.mdtlabs.coreplatform.spiceservice.common.model.Complication;
+import com.mdtlabs.coreplatform.spiceservice.common.model.CurrentMedication;
+import com.mdtlabs.coreplatform.spiceservice.common.model.Diagnosis;
 import com.mdtlabs.coreplatform.spiceservice.common.model.DiseaseCategory;
+import com.mdtlabs.coreplatform.spiceservice.common.model.DosageForm;
+import com.mdtlabs.coreplatform.spiceservice.common.model.DosageFrequency;
 import com.mdtlabs.coreplatform.spiceservice.common.model.Examination;
 import com.mdtlabs.coreplatform.spiceservice.common.model.FormMeta;
+import com.mdtlabs.coreplatform.spiceservice.common.model.Frequency;
+import com.mdtlabs.coreplatform.spiceservice.common.model.FrequencyType;
+import com.mdtlabs.coreplatform.spiceservice.common.model.Lifestyle;
+import com.mdtlabs.coreplatform.spiceservice.common.model.MedicalCompliance;
 import com.mdtlabs.coreplatform.spiceservice.common.model.Menu;
 import com.mdtlabs.coreplatform.spiceservice.common.model.Meta;
+import com.mdtlabs.coreplatform.spiceservice.common.model.Message;
+import com.mdtlabs.coreplatform.spiceservice.common.model.ModelQuestions;
+import com.mdtlabs.coreplatform.spiceservice.common.model.NutritionLifestyle;
 import com.mdtlabs.coreplatform.spiceservice.common.model.ObstetricExamination;
+import com.mdtlabs.coreplatform.spiceservice.common.model.PhysicalExamination;
 import com.mdtlabs.coreplatform.spiceservice.common.model.PresentingComplaints;
+import com.mdtlabs.coreplatform.spiceservice.common.model.Reason;
+import com.mdtlabs.coreplatform.spiceservice.common.model.RiskAlgorithm;
 import com.mdtlabs.coreplatform.spiceservice.common.model.Symptom;
 import com.mdtlabs.coreplatform.spiceservice.common.model.SystemicExaminations;
-import com.mdtlabs.coreplatform.spiceservice.metadata.repository.FormMetaRepository;
-import com.mdtlabs.coreplatform.spiceservice.metadata.repository.SymptomRepository;
+import com.mdtlabs.coreplatform.spiceservice.common.model.Unit;
+import com.mdtlabs.coreplatform.spiceservice.staticdata.repository.SymptomRepository;
+import com.mdtlabs.coreplatform.spiceservice.staticdata.repository.ComorbidityRepository;
+import com.mdtlabs.coreplatform.spiceservice.staticdata.repository.ComplaintsRepository;
+import com.mdtlabs.coreplatform.spiceservice.staticdata.repository.ComplicationRepository;
+import com.mdtlabs.coreplatform.spiceservice.staticdata.repository.CultureRepository;
+import com.mdtlabs.coreplatform.spiceservice.staticdata.repository.CurrentMedicationRepository;
+import com.mdtlabs.coreplatform.spiceservice.staticdata.repository.DiagnosisRepository;
 import com.mdtlabs.coreplatform.spiceservice.staticdata.repository.DiseaseCategoryRepository;
+import com.mdtlabs.coreplatform.spiceservice.staticdata.repository.DosageFormRepository;
+import com.mdtlabs.coreplatform.spiceservice.staticdata.repository.DosageFrequencyRepository;
 import com.mdtlabs.coreplatform.spiceservice.staticdata.repository.ExaminationRepository;
+import com.mdtlabs.coreplatform.spiceservice.staticdata.repository.FormMetaRepository;
+import com.mdtlabs.coreplatform.spiceservice.staticdata.repository.FrequencyRepository;
+import com.mdtlabs.coreplatform.spiceservice.staticdata.repository.FrequencyTypeRepository;
+import com.mdtlabs.coreplatform.spiceservice.staticdata.repository.LifestyleRepository;
+import com.mdtlabs.coreplatform.spiceservice.staticdata.repository.MedicalComplianceRepository;
 import com.mdtlabs.coreplatform.spiceservice.staticdata.repository.MenuRepository;
 import com.mdtlabs.coreplatform.spiceservice.staticdata.repository.MetaRepository;
+import com.mdtlabs.coreplatform.spiceservice.staticdata.repository.ModelQuestionsRepository;
+import com.mdtlabs.coreplatform.spiceservice.staticdata.repository.NutritionLifestyleRepository;
 import com.mdtlabs.coreplatform.spiceservice.staticdata.repository.ObstetricExaminationRepository;
+import com.mdtlabs.coreplatform.spiceservice.staticdata.repository.PhysicalExaminationRepository;
 import com.mdtlabs.coreplatform.spiceservice.staticdata.repository.PresentingComplaintsRepository;
+import com.mdtlabs.coreplatform.spiceservice.staticdata.repository.ReasonRepository;
+import com.mdtlabs.coreplatform.spiceservice.staticdata.repository.RiskAlgorithmRepository;
 import com.mdtlabs.coreplatform.spiceservice.staticdata.repository.SystemicExaminationRepository;
+import com.mdtlabs.coreplatform.spiceservice.staticdata.repository.UnitRepository;
 import com.mdtlabs.coreplatform.spiceservice.staticdata.service.impl.StaticDataServiceImpl;
 
 @ExtendWith(MockitoExtension.class)
@@ -108,6 +158,46 @@ public class StaticDataServiceTest {
     @Mock
     private MetaRepository metaRepository;
 
+    @Mock
+    private FrequencyTypeRepository frequencyTypeRepository;
+    @Mock
+    private ComorbidityRepository comorbidityRepository;
+    @Mock
+    private ComplaintsRepository complaintsRepository;
+    @Mock
+    private ComplicationRepository complicationRepository;
+    @Mock
+    private CultureRepository cultureRepository;
+    @Mock
+    private CurrentMedicationRepository currentMedicationRepository;
+    @Mock
+    private DosageFormRepository dosageFormRepository;
+    @Mock
+    private FrequencyRepository frequencyRepository;
+    @Mock
+    private LifestyleRepository lifestyleRepository;
+    @Mock
+    private MedicalComplianceRepository medicalComplianceRepository;
+    @Mock
+    private ModelQuestionsRepository modelQuestionsRepository;
+    @Mock
+    private NutritionLifestyleRepository nutritionLifestyleRepository;
+    @Mock
+    private PhysicalExaminationRepository physicalExaminationRepository;
+    @Mock
+    private ReasonRepository reasonRepository;
+    @Mock
+    private RiskAlgorithmRepository riskAlgorithmRepository;
+    @Mock
+    private UnitRepository unitRepository;
+    @Mock
+    private DiagnosisRepository diagnosisRepository;
+    @Mock
+    private RedisTemplate<String, Map<String, List<MetaDataDTO>>> redisTemplate;
+    @Mock
+    private DosageFrequencyRepository dosageFrequencyRepository;
+
+
     @Test
     void getUserStaticData() {
         TestDataProvider.init();
@@ -125,6 +215,22 @@ public class StaticDataServiceTest {
         when(userServiceApiInterface.getUserVillages(CommonUtil.getAuthToken(), UserContextHolder.getUserDto().getClient(), UserContextHolder.getUserDto().getId())).thenReturn(userResponse);
         when(menuRepository.findByRoleName(UserContextHolder.getUserDto().getRoles().get(0).getName())).thenReturn(menu);
         when(metaRepository.findByCategory(Constants.MEDICATION_FREQUENCY)).thenReturn(List.of(new Meta()));
+        List<HealthFacilityDTO> healthFacilityDTOs = List.of(TestDataProvider.getHealthFacilityDTO());
+        ResponseEntity<UserResponseDTO> userResponse = new ResponseEntity<UserResponseDTO>(TestDataProvider.getUserResponseDTO(), HttpStatus.OK);
+        List<Culture> cultures = List.of(new Culture());
+        List<Program> programs = List.of(new Program());
+        Menu menu = TestDataProvider.getMenu();
+        System.out.println(UserContextHolder.getUserDto().getClient());
+        System.out.println(UserContextHolder.getUserDto().getOrganizations().stream().map(BaseEntity::getId).toList());
+
+        when(adminServiceApiInterface.getHealthFacilitiesByTenants(CommonUtil.getAuthToken(), UserContextHolder.getUserDto().getClient(), 
+            TestDataProvider.getSetOrganizations().stream().map(BaseEntity::getId).toList())).thenReturn(healthFacilityDTOs);
+        when(adminServiceApiInterface.getHealthFacilitiesBySubCounty(CommonUtil.getAuthToken(), UserContextHolder.getUserDto().getClient(), mockResponse.getDefaultHealthFacility().getSubCounty().getId())).thenReturn(healthFacilityDTOs);
+        when(cultureRepository.findByIsDeletedFalseAndIsActiveTrue()).thenReturn(cultures);
+        when(userServiceApiInterface.getUserVillages(CommonUtil.getAuthToken(), UserContextHolder.getUserDto().getClient(), UserContextHolder.getUserDto().getId())).thenReturn(userResponse);
+        when(menuRepository.findByRoleName(UserContextHolder.getUserDto().getRoles().get(0).getName())).thenReturn(menu);
+        when(adminServiceApiInterface.getPrograms(CommonUtil.getAuthToken(), CommonUtil.getClient(), healthFacilityDTOs.stream().map(HealthFacilityDTO::getId).toList())).thenReturn(programs);
+
         StaticUserDataResponseDTO actualResponse = staticDataService.getUserStaticData();
         assertNotNull(actualResponse);
         TestDataProvider.cleanUp();
@@ -132,24 +238,60 @@ public class StaticDataServiceTest {
 
     @Test
     void testGetWorkflowFormDataForStaticData() {
+        TestDataProvider.init();
+        TestDataProvider.getStaticMock();
         List<FormMeta> formMetas = null;
         List<Long> ids = List.of(1l);
         List<FormMetaDTO> formMetaDTOs = List.of(new FormMetaDTO());
         TestDataProvider.init();
         TestDataProvider.getStaticMock();
+        Culture culture = new Culture();
+        Long cultureId = 1l;
+        HealthFacility healthFacility = TestDataProvider.getHealthFacility();
+        List<CountryCustomization> countryCustomizations = TestDataProvider.getCountryCustomizations();
+        List<WorkflowCustomization> workflowCustomizations = TestDataProvider.getWorkflowCustomizations();
+        SearchRequestDTO request = new SearchRequestDTO();
 
+        when(cultureRepository.findByNameIgnoreCase(Constants.DEFAULT_CULTURE_VALUE)).thenReturn(culture);
+        when(adminServiceApiInterface.getHealthFacilitiy(CommonUtil.getAuthToken(), UserSelectedTenantContextHolder.get(), UserSelectedTenantContextHolder.get())).thenReturn(healthFacility);
+        MetaDTO response = staticDataService.getWorkflowFormDataForStaticData(request);
+        assertNotNull(response);
+
+        healthFacility.setCustomizedWorkflows(new ArrayList<>());
+        when(adminServiceApiInterface.getHealthFacilitiy(CommonUtil.getAuthToken(), UserSelectedTenantContextHolder.get(), UserSelectedTenantContextHolder.get())).thenReturn(healthFacility);
+        when(adminServiceApiInterface.getCountryCustomizations(CommonUtil.getAuthToken(), UserSelectedTenantContextHolder.get(), cultureId)).thenReturn(countryCustomizations);
+        response = staticDataService.getWorkflowFormDataForStaticData(request);
+        assertNotNull(response);
+
+        SearchRequestDTO requestDTO = new SearchRequestDTO();
+        requestDTO.setCountyId(healthFacility.getCounty().getId());
+        requestDTO.setWorkflowIds(List.of(2l));
+        healthFacility.setCustomizedWorkflows(TestDataProvider.getCustomizedWorkflows());
+        when(adminServiceApiInterface.getHealthFacilitiy(CommonUtil.getAuthToken(), UserSelectedTenantContextHolder.get(), UserSelectedTenantContextHolder.get())).thenReturn(healthFacility);
+        when(adminServiceApiInterface.getCountryCustomizations(CommonUtil.getAuthToken(), UserSelectedTenantContextHolder.get(), cultureId)).thenReturn(countryCustomizations);
+        when(adminServiceApiInterface.getWorkflowCustomization(CommonUtil.getAuthToken(), cultureId, request)).thenReturn(workflowCustomizations);
+        response = staticDataService.getWorkflowFormDataForStaticData(request);
+        assertNotNull(response);
+
+        healthFacility.setCustomizedWorkflows(new ArrayList<>());
+        when(adminServiceApiInterface.getHealthFacilitiy(CommonUtil.getAuthToken(), UserSelectedTenantContextHolder.get(), UserSelectedTenantContextHolder.get())).thenReturn(healthFacility);
+        response = staticDataService.getWorkflowFormDataForStaticData(request);
+        assertNotNull(response);
+
+        request.setNonNcdWorkflowEnabled(true);
         when(formMetaRepository.getFormMetaByClinicalWorkflowIds(ids, Constants.DEFAULT_FORMS)).thenReturn(formMetas);
-        MetaDTO response = staticDataService.getWorkflowFormDataForStaticData(ids);
+        when(adminServiceApiInterface.getHealthFacilitiy(CommonUtil.getAuthToken(), UserSelectedTenantContextHolder.get(), UserSelectedTenantContextHolder.get())).thenReturn(healthFacility);
+        response = staticDataService.getWorkflowFormDataForStaticData(request);
         assertNotNull(response);
 
         formMetas = new ArrayList<>();
         when(formMetaRepository.getFormMetaByClinicalWorkflowIds(ids, Constants.DEFAULT_FORMS)).thenReturn(formMetas);
-        response = staticDataService.getWorkflowFormDataForStaticData(ids);
+        response = staticDataService.getWorkflowFormDataForStaticData(request);
         assertNotNull(response);
 
         formMetas.add(new FormMeta());
         when(formMetaRepository.getFormMetaByClinicalWorkflowIds(ids, Constants.DEFAULT_FORMS)).thenReturn(formMetas);
-        response = staticDataService.getWorkflowFormDataForStaticData(ids);
+        response = staticDataService.getWorkflowFormDataForStaticData(request);
         assertNotNull(response);
         TestDataProvider.cleanUp();
     }
@@ -185,6 +327,7 @@ public class StaticDataServiceTest {
         List<Symptom> symptoms = List.of(new Symptom());
         Map<String, List<MetaDataDTO>> valuesMap = new HashMap<>();
         valuesMap.put("key", List.of(TestDataProvider.getMetaDataDTO()));
+        Long cultureId = 1l;
         List<PresentingComplaints> presentingComplaints = List.of(new PresentingComplaints());
         List<SystemicExaminations> systemicExaminations = List.of(new SystemicExaminations());
         List<DiseaseCategory> diseaseCategories = List.of(new DiseaseCategory());
@@ -207,7 +350,7 @@ public class StaticDataServiceTest {
                 .thenReturn(List.of(new ExaminationDTO()));
         when(modelMapper.map(obstetricExaminations, new TypeToken<List<PresentingComplaintsDTO>>() {}.getType()))
                 .thenReturn(List.of(new ObstetricExaminationDTO()));
-        StaticMetaDataResponseDTO staticMetaDataResponseDTO = staticDataService.getMetadata(List.of(TestConstants.SYMPTOMS,
+        StaticMetaDataResponseDTO staticMetaDataResponseDTO = staticDataService.getNonNCDMetaData(List.of(TestConstants.SYMPTOMS,
                 TestConstants.PRESENTING_COMPLAINTS_ICCM,
                 TestConstants.SYSTEMIC_EXAMINATION_ABOVE_5Y,
                 TestConstants.SYSTEMIC_EXAMINATION_UNDER_5Y,
@@ -274,6 +417,118 @@ public class StaticDataServiceTest {
         //then
         List<DiseaseCategoryDTO> response = staticDataService.getAllDiagnosis();
         Assertions.assertNotNull(response);
+    }
+    
+    @Test
+    void testGetMetaData() {
+        TestDataProvider.init();
+        TestDataProvider.getStaticMock();
+        List<String> metaNames = List.of(Constants.META_DOSAGE_FORM,Constants.META_NUTRITION_LIFESTYLE,Constants.META_SYMPTOMS,Constants.META_MEDICAL_COMPLIANCES,Constants.META_DIAGNOSIS,Constants.META_REASONS,Constants.META_UNIT,Constants.META_DOSAGE_FREQUENCY,Constants.META_RISK_ALGORITHM);
+        Map<String, List<MetaDataDTO>> valuesMap = TestDataProvider.getSaticDataCache();
+
+        List<PresentingComplaints> presentingComplaints = List.of(new PresentingComplaints());
+        List<SystemicExaminations> systemicExaminations = List.of(new SystemicExaminations());
+        List<DiseaseCategory> diseaseCategories = List.of(new DiseaseCategory());
+        List<ObstetricExamination> obstetricExaminations = List.of(new ObstetricExamination());
+        List<Examination> examinations = List.of(new Examination());
+        List<DosageForm> dosageForms = new ArrayList<>();
+        dosageForms.add(TestDataProvider.getDosageForm());
+        List<NutritionLifestyle> nutritionLifestyles = new ArrayList<>();
+        nutritionLifestyles.add(TestDataProvider.getNutritionLifestyle());
+        List<Symptom> symptoms = new ArrayList<>();
+        symptoms.add(TestDataProvider.getSymptom());
+        List<MedicalCompliance> medicalCompliances = new ArrayList<>();
+        medicalCompliances.add(TestDataProvider.getMedicalCompliance());
+        List<Diagnosis> diagnosisList = new ArrayList<>();
+        diagnosisList.add(TestDataProvider.getDiagnosis());
+        List<Reason> reasons = new ArrayList<>();
+        reasons.add(TestDataProvider.getReason());
+        List<DosageFrequency> dosageFrequencies = new ArrayList<>();
+        dosageFrequencies.add(TestDataProvider.getDosageFrequency());
+        List<ModelQuestions> modelQuestionsList = new ArrayList<>();
+        modelQuestionsList.add(TestDataProvider.getModelQuestions());
+        List<Comorbidity> comorbidities = new ArrayList<>();
+        comorbidities.add(TestDataProvider.getComorbidity());
+        List<Complaints> complaintsList = new ArrayList<>();
+        complaintsList.add(TestDataProvider.getComplaints());
+        List<Complication> complications = new ArrayList<>();
+        complications.add(TestDataProvider.getComplication());
+        List<PhysicalExamination> physicalExaminations = new ArrayList<>();
+        physicalExaminations.add(TestDataProvider.getPhysicalExamination());
+        List<Lifestyle> lifestyles = new ArrayList<>();
+        lifestyles.add(TestDataProvider.getLifestyle());
+        List<Frequency> frequencies = new ArrayList<>();
+        frequencies.add(TestDataProvider.getFrequency());
+        List<FrequencyType> frequencyTypes = List.of(TestDataProvider.getFrequencyType());
+        List<RiskAlgorithm> riskAlgorithms = new ArrayList<>();
+        riskAlgorithms.add(TestDataProvider.getMetaRiskAlgorithm());
+        List<Message> messages = new ArrayList<>();
+        messages.add(new Message());
+
+        List<CurrentMedication> currentMedications = new ArrayList<>();
+        List<Unit> units = new ArrayList<>();
+        ValueOperations valueOperations = mock(ValueOperations.class);
+
+        when(redisTemplate.opsForValue()).thenReturn(valueOperations);
+        when(valueOperations.get(Constants.META)).thenReturn(valuesMap);
+        when(comorbidityRepository.findByIsDeletedFalseAndIsActiveTrue()).thenReturn(comorbidities);
+        when(complaintsRepository.findByIsDeletedFalseAndIsActiveTrue()).thenReturn(complaintsList);
+        when(complicationRepository.findByIsDeletedFalseAndIsActiveTrue()).thenReturn(complications);
+        when(currentMedicationRepository.findByIsDeletedFalseAndIsActiveTrue()).thenReturn(currentMedications);
+        when(dosageFormRepository.findByIsDeletedFalseAndIsActiveTrue()).thenReturn(dosageForms);
+        when(dosageFrequencyRepository.findByIsDeletedFalseAndIsActiveTrue()).thenReturn(dosageFrequencies);
+        when(frequencyRepository.findByIsDeletedFalseAndIsActiveTrue()).thenReturn(frequencies);
+        when(frequencyTypeRepository.findByIsDeletedFalseAndIsActiveTrue()).thenReturn(frequencyTypes);
+        when(lifestyleRepository.findByIsDeletedFalseAndIsActiveTrue()).thenReturn(lifestyles);
+        when(modelQuestionsRepository.findByIsDeletedFalseAndIsActiveTrue()).thenReturn(modelQuestionsList);
+        when(nutritionLifestyleRepository.findByIsDeletedFalseAndIsActiveTrue()).thenReturn(nutritionLifestyles);
+        when(physicalExaminationRepository.findByIsDeletedFalseAndIsActiveTrue()).thenReturn(physicalExaminations);
+        when(reasonRepository.findByIsDeletedFalseAndIsActiveTrue()).thenReturn(reasons);
+        when(unitRepository.findByNameNotLike(Constants.OTHER)).thenReturn(units);
+        when(riskAlgorithmRepository.findByIsDeletedFalseAndIsActiveTrue()).thenReturn(riskAlgorithms);
+        when(medicalComplianceRepository.findByIsDeletedFalseAndIsActiveTrue()).thenReturn(medicalCompliances);
+        when(symptomRepository.findByIsDeletedFalseAndIsActiveTrue()).thenReturn(symptoms);
+        when(diagnosisRepository.findByIsDeletedFalseAndIsActiveTrue()).thenReturn(diagnosisList);
+
+        when(symptomRepository.findAll()).thenReturn(symptoms);
+        when(presentingComplaintsRepository.findByType(any())).thenReturn(presentingComplaints);
+        when(systemicExaminationRepository.findByType(any())).thenReturn(systemicExaminations);
+        when(diseaseCategoryRepository.findAllByIsActiveTrueAndIsDeletedFalse()).thenReturn(diseaseCategories);
+        when(obstetricExaminationRepository.findAllByIsActiveTrueAndIsDeletedFalse()).thenReturn(obstetricExaminations);
+        when(examinationRepository.findByType(any())).thenReturn(examinations);
+        when(symptomRepository.findByCategory(any())).thenReturn(symptoms);
+        when(modelMapper.map(presentingComplaints, new TypeToken<List<PresentingComplaintsDTO>>() {}.getType()))
+                .thenReturn(List.of(new PresentingComplaintsDTO()));
+        when(modelMapper.map(diseaseCategories, new TypeToken<List<PresentingComplaintsDTO>>() {}.getType()))
+                .thenReturn(List.of(new DiseaseCategoryDTO()));
+        when(modelMapper.map(systemicExaminations, new TypeToken<List<PresentingComplaintsDTO>>() {}.getType()))
+                .thenReturn(List.of(new SystemicExaminationDTO()));
+        when(modelMapper.map(examinations, new TypeToken<List<PresentingComplaintsDTO>>() {}.getType()))
+                .thenReturn(List.of(new ExaminationDTO()));
+        when(modelMapper.map(obstetricExaminations, new TypeToken<List<PresentingComplaintsDTO>>() {}.getType()))
+                .thenReturn(List.of(new ObstetricExaminationDTO()));
+
+        StaticMetaDataResponseDTO response = staticDataService.getMetadata(metaNames);
+        assertNotNull(response);
+
+        when(valueOperations.get(Constants.META)).thenReturn(valuesMap);
+        response = staticDataService.getMetadata(metaNames);
+        assertNotNull(response);
+    }
+
+    @Test
+    void testGetNCDMedicalReviewStaticData() {
+        TestDataProvider.init();
+        TestDataProvider.getStaticMock();
+        Map<String, List<MetaDataDTO>> valuesMap = TestDataProvider.getSaticDataCache();
+
+        ValueOperations valueOperations = mock(ValueOperations.class);
+
+        when(redisTemplate.opsForValue()).thenReturn(valueOperations);
+        when(valueOperations.get(Constants.META)).thenReturn(valuesMap);
+
+        MedicalReviewStaticDataDTO response = staticDataService.getNCDMedicalReviewStaticData();
+        assertNotNull(response);
     }
 
 }

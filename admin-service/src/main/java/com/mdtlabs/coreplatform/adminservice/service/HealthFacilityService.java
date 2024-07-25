@@ -2,6 +2,7 @@ package com.mdtlabs.coreplatform.adminservice.service;
 
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 
 import com.mdtlabs.coreplatform.adminservice.model.dto.HealthFacilityDTO;
 import com.mdtlabs.coreplatform.adminservice.model.dto.RequestDTO;
@@ -287,4 +288,20 @@ public interface HealthFacilityService {
      * for the corresponding sub county IDs provided is returned
      */
     public List<Map<String, Object>> getHealthFacilityCountBySubCountyIds(List<Long> subCountyIds, boolean isActive);
+
+    /* 
+     * Gets health facility by ids
+     * 
+     * @param ids
+     * @return Set of health facility.
+     */
+    Set<HealthFacility> getHealthFacilitiesByIds(Set<Long> ids);
+
+    /**
+     * Gets health facility by tenant id
+     * 
+     * @param tenantId
+     * @return HealthFacility
+     */
+    HealthFacility getHealthFacilityByTenantId(Long tenantId);
 }

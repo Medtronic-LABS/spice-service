@@ -14,7 +14,17 @@ import org.springframework.web.bind.annotation.RequestHeader;
 import com.mdtlabs.coreplatform.commonservice.common.Constants;
 import com.mdtlabs.coreplatform.commonservice.common.model.dto.VillageDTO;
 import com.mdtlabs.coreplatform.commonservice.common.model.entity.ClinicalWorkflow;
+import com.mdtlabs.coreplatform.commonservice.common.model.dto.SearchRequestDTO;
+import com.mdtlabs.coreplatform.commonservice.common.model.dto.VillageDTO;
+import com.mdtlabs.coreplatform.commonservice.common.model.entity.ClinicalWorkflow;
+import com.mdtlabs.coreplatform.commonservice.common.model.entity.CountryCustomization;
+import com.mdtlabs.coreplatform.commonservice.common.model.entity.County;
+import com.mdtlabs.coreplatform.commonservice.common.model.entity.HealthFacility;
+import com.mdtlabs.coreplatform.commonservice.common.model.entity.Program;
+import com.mdtlabs.coreplatform.commonservice.common.model.entity.WorkflowCustomization;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.HealthFacilityDTO;
+
+import software.amazon.awssdk.services.quicksight.model.AccountCustomization;
 
 /**
  * Feign client interface for making API calls to the admin-service.
@@ -127,7 +137,7 @@ public interface AdminServiceApiInterface {
      * @return A list of {@link ClinicalWorkflow} representing the details of the specified clinical workflows.
      */
     @PostMapping("/clinical-workflow/get-workflows")
-    List<ClinicalWorkflow> getClinicalWorkflows(@RequestHeader("Authorization") String token, @RequestHeader("client") String client, @RequestBody List<Long> ids);
+    List<ClinicalWorkflow> getClinicalWorkflows(@RequestHeader("Authorization") String token, @RequestHeader("client") String client, @RequestBody List<Long> ids);                                       
 
     /**
      * <p>
@@ -159,5 +169,29 @@ public interface AdminServiceApiInterface {
     public List<RegionCustomizationDTO> getRegionCustomizationsByCategory(@RequestHeader(Constants.AUTHORIZATION) String authorization,
                                                                           @RequestHeader(Constants.CLIENT) String client,
                                                                           @PathVariable(Constants.CATEGORY) String category);
+    @PostMapping("/program/get-by-healthfacility-ids")
+    public List<Program> getPrograms(@RequestHeader("Authorization") String token, @RequestHeader("client") String client,
+                        @RequestBody List<Long> ids);
+
+    @PostMapping("/workflow-customization/static-data/get-list")
+    public List<WorkflowCustomization> getWorkflowCustomization(@RequestHeader("Authorization") String token,
+        @RequestHeader("TenantId") Long tenantId, @RequestBody SearchRequestDTO request);
+
+    @PostMapping("/country-customization/static-data/get-list/{cultureId}")
+    public List<CountryCustomization> getCountryCustomizations(@RequestHeader("Authorization") String token,
+        @RequestHeader("TenantId") long tenantId, @PathVariable("cultureId") Long cultureId);
+
+    @PostMapping("/country-customization/static-data/get-list/{cultureId}/{category}")
+    public List<CountryCustomization> getCountryCustomizationsByCategory(@RequestHeader("Authorization") String token,
+        @RequestHeader("TenantId") long tenantId, @PathVariable("cultureId") Long cultureId, @PathVariable(Constants.CATEGORY) String category);
+
+    @PostMapping("/clinical-workflow/get-all-workflows")
+    public List<ClinicalWorkflow> getAllClinicalWorkFlows(@RequestHeader("Authorization") String token,
+        @RequestHeader("TenantId") Long tenantId);
+
+    @PostMapping("/healthfacility/{tenantId}")
+    HealthFacility getHealthFacilitiy(@RequestHeader(Constants.AUTHORIZATION) String authorization, @RequestHeader("TenantId") Long headerTenantId, @PathVariable("tenantId") Long tenantId);
+    
+
 
 }
