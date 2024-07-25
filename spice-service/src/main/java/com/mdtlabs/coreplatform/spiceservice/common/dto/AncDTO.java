@@ -45,6 +45,8 @@ public class AncDTO {
 
     private Date nextVisitDate;
 
+    private Boolean deathOfMother;
+
     private long visitNo;
 
 }
