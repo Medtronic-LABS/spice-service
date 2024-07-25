@@ -42,23 +42,23 @@ public interface CqlResultRepository extends JpaRepository<CqlResult, Long> {
     CqlResult findByPatientIdAndIsLatestTrue(String patientId);
 
     /**
-     * This method retrieves the list of CqlResult for the specified village ids and created at date greater than the
-     * given date and isLatest is true.
+     * This method retrieves the list of CqlResult for the specified village ids with last sync and current sync time
      *
-     * @param villageIds the list of village ids.
-     * @param createdAt  the date to compare with the created at date.
+     * @param villageIds      the list of village ids.
+     * @param lastSyncTime    last sync time.
+     * @param currentSyncTime current sync time.
      * @return the list of CqlResult for the specified conditions.
      */
-    List<CqlResult> findByVillageIdInAndCreatedAtGreaterThanAndIsLatestTrue(List<String> villageIds, Date createdAt);
+    List<CqlResult> findByVillageIdInAndUpdatedAtGreaterThanAndUpdatedAtLessThanEqualAndIsLatestTrue(List<String> villageIds,
+                                                                                                     Date lastSyncTime, Date currentSyncTime);
 
     /**
-     * <p>
-     * This method retrieves the list of CqlResult for the specified village ids and isLatest is true.
-     * </p>
+     * This method retrieves the list of CqlResult for the specified village ids with current sync time
      *
-     * @param villageIds the list of village ids.
+     * @param villageIds      the list of village ids.
+     * @param currentSyncTime current sync time.
      * @return the list of CqlResult for the specified conditions.
      */
-    List<CqlResult> findByVillageIdInAndIsLatestTrue(List<String> villageIds);
+    List<CqlResult> findByVillageIdInAndUpdatedAtLessThanEqualAndIsLatestTrue(List<String> villageIds, Date currentSyncTime);
 
 }

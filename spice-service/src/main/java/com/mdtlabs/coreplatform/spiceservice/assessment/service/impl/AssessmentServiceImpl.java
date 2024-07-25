@@ -2,6 +2,8 @@ package com.mdtlabs.coreplatform.spiceservice.assessment.service.impl;
 
 import com.mdtlabs.coreplatform.spiceservice.common.Constants;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.FollowUpDTO;
+import com.mdtlabs.coreplatform.spiceservice.common.dto.PregnancyInfo;
+import com.mdtlabs.coreplatform.spiceservice.common.dto.RequestDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.enumeration.InteractionMode;
 import com.mdtlabs.coreplatform.spiceservice.common.model.CallRegister;
 import com.mdtlabs.coreplatform.spiceservice.followup.repository.CallRegisterRepository;
@@ -79,21 +81,17 @@ public class AssessmentServiceImpl implements AssessmentService {
      */
     private void preAssessmentFollowUp(AssessmentDTO assessmentDTO) {
         boolean hasNextVisitDate = Objects.nonNull(assessmentDTO.getSummary()) && Objects.nonNull(assessmentDTO.getSummary().getNextVisitDate());
+        String assessmentType = assessmentDTO.getAssessmentType();
         if (hasNextVisitDate) {
-            List<CallRegister> callRegisters = callRegisterRepository.findByMemberIdAndEncounterTypeAndTypeInAndIsCompletedAndIsDeletedFalse(
-                    assessmentDTO.getEncounter().getMemberId(), assessmentDTO.getReferralTicketType(), List.of(AppointmentType.HH_VISIT), Boolean.FALSE);
-            if (callRegisters.size() >= successfulCallAttempts) {
-                closeFollowUps(assessmentDTO, assessmentDTO.getReferralTicketType(), List.of(AppointmentType.HH_VISIT), assessmentDTO.getReferredReasons());
-                assessmentDTO.setPatientStatus(Constants.REFERRED);
-                assessmentDTO.getEncounter().setReferred(Boolean.TRUE);
-                assessmentDTO.getSummary().setReferredSiteId(assessmentDTO.getEncounter().getProvenance().getOrganizationId());
-                assessmentDTO.getSummary().setNextVisitDate(null);
-            }
+            createAutoReferralTicket(assessmentDTO);
         }
         if (Objects.nonNull(assessmentDTO.getFollowUpId())) {
             ModelMapper mapper = new ModelMapper();
             CallRegister callRegister = callRegisterRepository.findByIdAndIsDeletedFalse(assessmentDTO.getFollowUpId());
             assessmentDTO.setFollowUp(mapper.map(callRegister, FollowUpDTO.class));
+        }
+        if (Constants.ANC.equals(assessmentType) || Constants.PNC_MOTHER.equals(assessmentType)) {
+            checkVisitAndClosePregnancy(assessmentDTO);
         }
     }
 
@@ -161,9 +159,7 @@ public class AssessmentServiceImpl implements AssessmentService {
         boolean hasNextVisitDate = Objects.nonNull(assessmentDTO.getSummary()) && Objects.nonNull(assessmentDTO.getSummary().getNextVisitDate());
         boolean isMiscarriage = Constants.ANC.equals(assessmentType) && Objects.nonNull(assessmentDTO.getAssessmentDetails().getAnc())
                 && Boolean.TRUE.equals(assessmentDTO.getAssessmentDetails().getAnc().getMiscarriage());
-        boolean isPncAncFirstVisit = assessmentDTO.getEncounter().getVisitNumber() == Constants.ONE &&
-                (Constants.ANC.equals(assessmentType) || Constants.PNC_MOTHER.equals(assessmentType));
-        if (isMiscarriage || isPncAncFirstVisit) {
+        if (isMiscarriage) {
             closeFollowUps(assessmentDTO, assessmentDTO.getReferralTicketType(),
                     List.of(AppointmentType.HH_VISIT, AppointmentType.REFERRED, AppointmentType.MEDICAL_REVIEW), null);
         } else {
@@ -264,5 +260,61 @@ public class AssessmentServiceImpl implements AssessmentService {
         followUpDTO.setFirstInteractionMode(InteractionMode.ASSESSMENT);
         followUpDTO.setProvenance(assessmentDTO.getEncounter().getProvenance());
         return followUpDTO;
+    }
+
+    /**
+     * Get patient vitals information from member
+     *
+     * @param memberId - member Id
+     * @return Pregnancy Info map
+     */
+    private PregnancyInfo getPatientVitals(String memberId) {
+        RequestDTO request = new RequestDTO();
+        request.setMemberId(memberId);
+        return fhirServiceApiInterface.getPatientVitals(CommonUtil.getAuthToken(),
+                CommonUtil.getClient(), request);
+    }
+
+    /**
+     * Create Auto Referral Ticket for continuous on treatment
+     *
+     * @param assessmentDTO - assessment object
+     */
+    private void createAutoReferralTicket(AssessmentDTO assessmentDTO) {
+        List<CallRegister> callRegisters = callRegisterRepository.findByMemberIdAndEncounterTypeAndTypeInAndIsCompletedAndIsDeletedFalse(
+                assessmentDTO.getEncounter().getMemberId(), assessmentDTO.getReferralTicketType(), List.of(AppointmentType.HH_VISIT), Boolean.FALSE);
+        String reason = assessmentDTO.getReferredReasons();
+        if (Objects.nonNull(reason)) {
+            List<String> reasons = Arrays.stream(reason.split(Constants.COMMA))
+                    .map(String::trim).sorted().toList();
+            callRegisters = callRegisters.stream().filter(callRegister -> Objects.nonNull(callRegister.getReason()))
+                    .filter(callRegister -> reasons.equals(Arrays.stream(callRegister.getReason().split(Constants.COMMA))
+                            .map(String::trim).sorted().toList())).toList();
+        }
+        if (callRegisters.size() >= successfulCallAttempts) {
+            closeFollowUps(assessmentDTO, assessmentDTO.getReferralTicketType(), List.of(AppointmentType.HH_VISIT), reason);
+            assessmentDTO.setPatientStatus(Constants.REFERRED);
+            assessmentDTO.getEncounter().setReferred(Boolean.TRUE);
+            assessmentDTO.getSummary().setReferredSiteId(assessmentDTO.getEncounter().getProvenance().getOrganizationId());
+            assessmentDTO.getSummary().setNextVisitDate(null);
+        }
+    }
+
+    /**
+     * Check ANC/PNC visit for followup close
+     *
+     * @param assessmentDTO - assessment object
+     */
+    private void checkVisitAndClosePregnancy(AssessmentDTO assessmentDTO) {
+        String assessmentType = assessmentDTO.getAssessmentType();
+        PregnancyInfo pregnancyInfo = getPatientVitals(assessmentDTO.getEncounter().getMemberId());
+        boolean isFirstVisit = assessmentDTO.getEncounter().getVisitNumber() == Constants.ONE;
+        boolean isAncType = Constants.ANC.equals(assessmentType);
+        boolean isPncMotherType = Constants.PNC_MOTHER.equals(assessmentType);
+        if (isFirstVisit && ((isAncType && (Objects.nonNull(pregnancyInfo.getPncVisitNo()) || Objects.nonNull(pregnancyInfo.getPncMotherMedicalReviewVisitNo())))
+                || (isPncMotherType && (Objects.nonNull(pregnancyInfo.getAncVisitNo()) || Objects.nonNull(pregnancyInfo.getAncMedicalReviewVisitNo()))))) {
+            closeFollowUps(assessmentDTO, assessmentDTO.getReferralTicketType(),
+                    List.of(AppointmentType.HH_VISIT, AppointmentType.REFERRED, AppointmentType.MEDICAL_REVIEW), null);
+        }
     }
 }

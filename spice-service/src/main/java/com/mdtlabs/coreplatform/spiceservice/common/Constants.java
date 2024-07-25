@@ -116,6 +116,8 @@ public class Constants {
     public static final String IS_COMPLETED = "isCompleted";
     public static final String HOUSEHOLD_VISIT_DATE = "householdVisitDate";
     public static final String REFERRAL_DATE = "referralDate";
+    public static final String LAST_SYNC_TIME = "lastSyncTime";
+    public static final String CURRENT_SYNC_TIME = "currentSyncTime";
     public static final String MEDICAL_REVIEW_DATE = "medicalReviewDate";
     public static final String IMMUNISATION_STATUS = "immunisation_status";
     public static final String MEDICATION_FREQUENCY = "medication_frequency";

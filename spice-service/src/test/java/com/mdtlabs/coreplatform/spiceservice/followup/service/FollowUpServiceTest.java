@@ -148,8 +148,10 @@ class FollowUpServiceTest {
         List<CallRegister> callRegisters = List.of(TestDataProvider.getCallRegister());
 
         //when
-        when(callRegisterRepository.findByVillageIds(requestDTO.getVillageIds(), DateUtil.addDaysToCurrentDate(Constants.SEVEN), DateUtil.addDaysToCurrentDate(Constants.TWO),
-                DateUtil.addDaysToCurrentDate(Constants.TWO), Boolean.FALSE)).thenReturn(callRegisters);
+        when(callRegisterRepository.findByVillageIds(requestDTO.getVillageIds(),
+                DateUtil.addDaysToCurrentDate(Constants.SEVEN), DateUtil.addDaysToCurrentDate(Constants.TWO),
+                DateUtil.addDaysToCurrentDate(Constants.TWO), requestDTO.getLastSyncTime(),
+                requestDTO.getCurrentSyncTime(), Boolean.FALSE)).thenReturn(callRegisters);
 
         //then
         List<FollowUpDTO> response = followUpService.getFollowUpList(requestDTO);

@@ -25,4 +25,6 @@ public class CqlRequestDTO {
     private List<String> villageIds;
 
     private Date lastSyncTime;
+
+    private Date currentSyncTime;
 }

@@ -152,9 +152,9 @@ public class CqlServiceImpl implements CqlService {
     public List<AncResultDTO> getAncResultByVillageIdsAndCreatedAtDate(CqlRequestDTO cqlRequestDTO) {
         Logger.logInfo("Retrieving anc result for the Villages");
         List<CqlResult> cqlResults = Objects.isNull(cqlRequestDTO.getLastSyncTime())
-                ? cqlResultRepository.findByVillageIdInAndIsLatestTrue(cqlRequestDTO.getVillageIds())
-                : cqlResultRepository.findByVillageIdInAndCreatedAtGreaterThanAndIsLatestTrue(
-                cqlRequestDTO.getVillageIds(), cqlRequestDTO.getLastSyncTime());
+                ? cqlResultRepository.findByVillageIdInAndUpdatedAtLessThanEqualAndIsLatestTrue(cqlRequestDTO.getVillageIds(),
+                cqlRequestDTO.getCurrentSyncTime()) : cqlResultRepository.findByVillageIdInAndUpdatedAtGreaterThanAndUpdatedAtLessThanEqualAndIsLatestTrue(
+                cqlRequestDTO.getVillageIds(), cqlRequestDTO.getLastSyncTime(), cqlRequestDTO.getCurrentSyncTime());
         return mapListAncContactResults(cqlResults);
     }
 

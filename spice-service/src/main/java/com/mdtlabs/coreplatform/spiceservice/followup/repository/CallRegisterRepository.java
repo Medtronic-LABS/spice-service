@@ -27,7 +27,10 @@ public interface CallRegisterRepository extends JpaRepository<CallRegister, Long
             " and ((callRegister.type = 'HH_VISIT' and callRegister.nextVisitDate < :householdVisitDate)" +
             " or (callRegister.type = 'REFERRED' and callRegister.encounterDate < :referralDate)" +
             " or (callRegister.type = 'MEDICAL_REVIEW' and callRegister.nextVisitDate < :medicalReviewDate))" +
-            " and callRegister.isCompleted=:isCompleted and callRegister.isDeleted=false";
+            " and (cast(:lastSyncTime as Date) is null OR (callRegister.updatedAt > :lastSyncTime))" +
+            " and (cast(:currentSyncTime as Date) is null OR (callRegister.updatedAt <= :currentSyncTime))" +
+            " and (cast(:isCompleted as Boolean) is null OR (callRegister.isCompleted = :isCompleted))" +
+            " and callRegister.isDeleted=false";
 
     /**
      * Find a CallRegister by id
@@ -52,6 +55,8 @@ public interface CallRegisterRepository extends JpaRepository<CallRegister, Long
                                         @Param(Constants.HOUSEHOLD_VISIT_DATE) Date householdVisitDate,
                                         @Param(Constants.REFERRAL_DATE) Date referralDate,
                                         @Param(Constants.MEDICAL_REVIEW_DATE) Date medicalReviewDate,
+                                        @Param(Constants.LAST_SYNC_TIME) Date lastSyncTime,
+                                        @Param(Constants.CURRENT_SYNC_TIME) Date currentSyncTime,
                                         @Param(Constants.IS_COMPLETED) Boolean isCompleted);
 
     /**

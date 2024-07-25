@@ -18,6 +18,7 @@ import com.mdtlabs.coreplatform.spiceservice.common.dto.MedicalReviewPregnancySu
 import com.mdtlabs.coreplatform.spiceservice.common.dto.MotherAndNeonateSumaryDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.MotherNeonateDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.ObservationDTO;
+import com.mdtlabs.coreplatform.spiceservice.common.dto.PregnancyInfo;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.RequestDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.UnderFiveIccmDTO;
 
@@ -98,6 +99,14 @@ public class MedicalReviewServiceImpl implements MedicalReviewService {
      * {@inheritDoc}
      */
     public Map<String, String> createMedicalReview(MedicalReviewPregnancyDTO medicalReviewDTO) {
+        if (medicalReviewDTO.getEncounter().getVisitNumber() == Constants.ONE) {
+            PregnancyInfo pregnancyInfo = getPatientVitals(medicalReviewDTO.getEncounter().getMemberId());
+            if (Objects.nonNull(pregnancyInfo.getPncVisitNo())
+                    || Objects.nonNull(pregnancyInfo.getPncMotherMedicalReviewVisitNo())) {
+                closeFollowUps(medicalReviewDTO.getEncounter().getMemberId(), Constants.RMNCH,
+                        List.of(AppointmentType.HH_VISIT, AppointmentType.REFERRED, AppointmentType.MEDICAL_REVIEW));
+            }
+        }
         return fhirServiceApiInterface.createMedicalReview(CommonUtil.getAuthToken(), CommonUtil.getClient(),
                 medicalReviewDTO);
     }
@@ -242,14 +251,14 @@ public class MedicalReviewServiceImpl implements MedicalReviewService {
         boolean hasNextVisitDate = Objects.nonNull(summaryDTO.getNextVisitDate());
         if (Constants.ICCM.equals(summaryDTO.getReferralTicketType())) {
             if (hasNextVisitDate) {
-                closeFollowUps(summaryDTO, summaryDTO.getReferralTicketType(), List.of(AppointmentType.REFERRED));
+                closeFollowUps(summaryDTO.getMemberId(), summaryDTO.getReferralTicketType(), List.of(AppointmentType.REFERRED));
                 createFollowUp(summaryDTO);
             } else {
-                closeFollowUps(summaryDTO, summaryDTO.getReferralTicketType(), List.of(AppointmentType.REFERRED, AppointmentType.MEDICAL_REVIEW));
+                closeFollowUps(summaryDTO.getMemberId(), summaryDTO.getReferralTicketType(), List.of(AppointmentType.REFERRED, AppointmentType.MEDICAL_REVIEW));
             }
         } else if (Constants.RMNCH.equals(summaryDTO.getReferralTicketType())) {
             if (hasNextVisitDate) {
-                closeFollowUps(summaryDTO, summaryDTO.getReferralTicketType(), List.of(AppointmentType.REFERRED, AppointmentType.MEDICAL_REVIEW));
+                closeFollowUps(summaryDTO.getMemberId(), summaryDTO.getReferralTicketType(), List.of(AppointmentType.REFERRED, AppointmentType.MEDICAL_REVIEW));
                 createFollowUp(summaryDTO);
             }
         }
@@ -268,18 +277,18 @@ public class MedicalReviewServiceImpl implements MedicalReviewService {
     /**
      * Close followups
      *
-     * @param summaryDTO         - summary object
+     * @param memberId           - member Id
      * @param referralTicketType - referral ticket type
      * @param appointmentTypes   - appointment types
      */
-    private void closeFollowUps(GeneralMedicalReviewSummaryDTO summaryDTO, String referralTicketType, List<AppointmentType> appointmentTypes) {
+    private void closeFollowUps(String memberId, String referralTicketType, List<AppointmentType> appointmentTypes) {
         List<CallRegister> callRegisters = callRegisterRepository.findByMemberIdAndEncounterTypeAndTypeInAndIsCompletedAndIsDeletedFalse(
-                summaryDTO.getMemberId(), referralTicketType, appointmentTypes, Boolean.FALSE);
+                memberId, referralTicketType, appointmentTypes, Boolean.FALSE);
         callRegisters.forEach(callRegister -> {
-                    callRegister.setIsCompleted(Boolean.TRUE);
-                    callRegister.setLastInteractionMode(InteractionMode.MEDICAL_REVIEW);
-                    callRegisterRepository.save(callRegister);
-                });
+            callRegister.setIsCompleted(Boolean.TRUE);
+            callRegister.setLastInteractionMode(InteractionMode.MEDICAL_REVIEW);
+            callRegisterRepository.save(callRegister);
+        });
     }
 
     /**
@@ -314,4 +323,16 @@ public class MedicalReviewServiceImpl implements MedicalReviewService {
                 requestDTO);
     }
 
+    /**
+     * Get patient vitals information from member
+     *
+     * @param memberId - member Id
+     * @return Pregnancy Info map
+     */
+    private PregnancyInfo getPatientVitals(String memberId) {
+        RequestDTO request = new RequestDTO();
+        request.setMemberId(memberId);
+        return fhirServiceApiInterface.getPatientVitals(CommonUtil.getAuthToken(),
+                CommonUtil.getClient(), request);
+    }
 }

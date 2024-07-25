@@ -235,8 +235,10 @@ class CqlServiceTest {
         cqlRequestDTO.setLastSyncTime(TestDataProvider.getDate());
 
         //when
-        when(cqlResultRepository.findByVillageIdInAndIsLatestTrue(cqlRequestDTO.getVillageIds())).thenReturn(List.of(TestDataProvider.getCqlResult()));
-        when(cqlResultRepository.findByVillageIdInAndCreatedAtGreaterThanAndIsLatestTrue(cqlRequestDTO.getVillageIds(), cqlRequestDTO.getLastSyncTime())).thenReturn(List.of(TestDataProvider.getCqlResult()));
+        when(cqlResultRepository.findByVillageIdInAndUpdatedAtGreaterThanAndUpdatedAtLessThanEqualAndIsLatestTrue(cqlRequestDTO.getVillageIds(),
+                cqlRequestDTO.getLastSyncTime(), cqlRequestDTO.getCurrentSyncTime())).thenReturn(List.of(TestDataProvider.getCqlResult()));
+        when(cqlResultRepository.findByVillageIdInAndUpdatedAtLessThanEqualAndIsLatestTrue(cqlRequestDTO.getVillageIds(),
+                cqlRequestDTO.getCurrentSyncTime())).thenReturn(List.of(TestDataProvider.getCqlResult()));
 
         //then
         List<AncResultDTO> response = cqlService.getAncResultByVillageIdsAndCreatedAtDate(cqlRequestDTO);
