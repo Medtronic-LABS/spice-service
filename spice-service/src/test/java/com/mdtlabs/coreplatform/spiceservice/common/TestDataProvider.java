@@ -844,13 +844,13 @@ public class TestDataProvider {
         generalMedicalReviewSummaryDTO.setHouseholdId(TestConstants.HOUSEHOLD_ID);
         generalMedicalReviewSummaryDTO.setPatientId(TestConstants.PATIENT_ID);
         generalMedicalReviewSummaryDTO.setVillageId(TestConstants.STRING_ONE);
-        generalMedicalReviewSummaryDTO.setAssessmentName(TestConstants.NAME);
+        generalMedicalReviewSummaryDTO.setEncounterType(TestConstants.NAME);
         generalMedicalReviewSummaryDTO.setProvenance(getProvenance());
         generalMedicalReviewSummaryDTO.setCost(TestConstants.TEST);
         generalMedicalReviewSummaryDTO.setNextVisitDate(date);
         generalMedicalReviewSummaryDTO.setPatientStatus(TestConstants.REFERRED);
         generalMedicalReviewSummaryDTO.setPatientReference(TestConstants.REFERRED);
-        generalMedicalReviewSummaryDTO.setReferralTicketType(TestConstants.TYPE);
+        generalMedicalReviewSummaryDTO.setCategory(TestConstants.TYPE);
         return generalMedicalReviewSummaryDTO;
     }
 

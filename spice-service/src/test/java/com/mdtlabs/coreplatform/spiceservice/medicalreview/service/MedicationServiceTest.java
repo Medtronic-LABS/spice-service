@@ -100,7 +100,7 @@ public class MedicationServiceTest {
         //when
         when(fhirServiceApiInterface.createMedicalReviewSummary(CommonUtil.getAuthToken(), CommonUtil.getClient(), generalMedicalReviewDTO)).thenReturn(generalMedicalReviewDTO);
         when(callRegisterRepository.findByMemberIdAndEncounterTypeAndTypeInAndIsCompletedAndIsDeletedFalse(
-                generalMedicalReviewDTO.getMemberId(), generalMedicalReviewDTO.getReferralTicketType(), List.of(AppointmentType.REFERRED, AppointmentType.MEDICAL_REVIEW), Boolean.FALSE
+                generalMedicalReviewDTO.getMemberId(), generalMedicalReviewDTO.getCategory(), List.of(AppointmentType.REFERRED, AppointmentType.MEDICAL_REVIEW), Boolean.FALSE
         )).thenReturn(callRegisters);
 
         //then

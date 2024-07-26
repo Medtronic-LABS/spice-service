@@ -27,7 +27,7 @@ public class GeneralMedicalReviewSummaryDTO {
 
     private String villageId;
 
-    private String assessmentName;
+    private String encounterType;
 
     private List<DiagnosisDTO.DiseaseDTO> diagnosis;
 
@@ -39,7 +39,7 @@ public class GeneralMedicalReviewSummaryDTO {
 
     private String patientReference;
 
-    private String referralTicketType;
+    private String category;
 
     private ProvenanceDTO provenance;
 

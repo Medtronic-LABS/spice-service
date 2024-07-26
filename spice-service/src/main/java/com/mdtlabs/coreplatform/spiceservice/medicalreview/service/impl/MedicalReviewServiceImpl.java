@@ -249,16 +249,16 @@ public class MedicalReviewServiceImpl implements MedicalReviewService {
      */
     private void createMedicalReviewFollowUp(GeneralMedicalReviewSummaryDTO summaryDTO) {
         boolean hasNextVisitDate = Objects.nonNull(summaryDTO.getNextVisitDate());
-        if (Constants.ICCM.equals(summaryDTO.getReferralTicketType())) {
+        if (Constants.ICCM.equals(summaryDTO.getCategory())) {
             if (hasNextVisitDate) {
-                closeFollowUps(summaryDTO.getMemberId(), summaryDTO.getReferralTicketType(), List.of(AppointmentType.REFERRED));
+                closeFollowUps(summaryDTO.getMemberId(), summaryDTO.getCategory(), List.of(AppointmentType.REFERRED));
                 createFollowUp(summaryDTO);
             } else {
-                closeFollowUps(summaryDTO.getMemberId(), summaryDTO.getReferralTicketType(), List.of(AppointmentType.REFERRED, AppointmentType.MEDICAL_REVIEW));
+                closeFollowUps(summaryDTO.getMemberId(), summaryDTO.getCategory(), List.of(AppointmentType.REFERRED, AppointmentType.MEDICAL_REVIEW));
             }
-        } else if (Constants.RMNCH.equals(summaryDTO.getReferralTicketType())) {
+        } else if (Constants.RMNCH.equals(summaryDTO.getCategory())) {
             if (hasNextVisitDate) {
-                closeFollowUps(summaryDTO.getMemberId(), summaryDTO.getReferralTicketType(), List.of(AppointmentType.REFERRED, AppointmentType.MEDICAL_REVIEW));
+                closeFollowUps(summaryDTO.getMemberId(), summaryDTO.getCategory(), List.of(AppointmentType.REFERRED, AppointmentType.MEDICAL_REVIEW));
                 createFollowUp(summaryDTO);
             }
         }
@@ -300,8 +300,8 @@ public class MedicalReviewServiceImpl implements MedicalReviewService {
     private FollowUpDTO constructMedicalReviewFollowUpDetails(GeneralMedicalReviewSummaryDTO summaryDTO) {
         FollowUpDTO followUpDTO = new FollowUpDTO();
         followUpDTO.setPatientId(summaryDTO.getPatientId());
-        followUpDTO.setEncounterType(summaryDTO.getReferralTicketType());
-        followUpDTO.setEncounterName(summaryDTO.getAssessmentName());
+        followUpDTO.setEncounterType(summaryDTO.getCategory());
+        followUpDTO.setEncounterName(summaryDTO.getEncounterType());
         followUpDTO.setPatientStatus(Constants.ON_TREATMENT);
         followUpDTO.setHouseholdId(summaryDTO.getHouseholdId());
         followUpDTO.setNextVisitDate(summaryDTO.getNextVisitDate());
