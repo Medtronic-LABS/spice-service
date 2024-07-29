@@ -3,7 +3,12 @@ package com.mdtlabs.coreplatform.adminservice.controller;
 import java.util.List;
 import java.util.Objects;
 
+import com.mdtlabs.coreplatform.adminservice.model.dto.SubCountyDTO;
+import com.mdtlabs.coreplatform.adminservice.model.dto.SubCountyRequestDTO;
+import com.mdtlabs.coreplatform.adminservice.service.SubCountyService;
+import com.mdtlabs.coreplatform.commonservice.common.model.entity.SubCounty;
 import jakarta.validation.Valid;
+import org.modelmapper.ModelMapper;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
@@ -57,14 +62,18 @@ public class AdminController {
     private final HealthFacilityService healthFacilityService;
     private final CountryService countryService;
     private final CountyService countyService;
+    private final SubCountyService subCountyService;
+    private final ModelMapper modelMapper;
 
 
     @Autowired
     public AdminController(HealthFacilityService healthFacilityService, CountryService countryService,
-                           CountyService countyService) {
+                           CountyService countyService, SubCountyService subCountyService, ModelMapper modelMapper) {
         this.healthFacilityService = healthFacilityService;
         this.countryService = countryService;
         this.countyService = countyService;
+        this.subCountyService = subCountyService;
+        this.modelMapper = modelMapper;
     }
 
     /**
@@ -609,4 +618,98 @@ public class AdminController {
         ResponseListDTO<HealthFacilityFilterDTO> response = healthFacilityService.getHealthFacilitiesFilter(requestDto);
         return new SuccessResponse<>(SuccessCode.GET_HEALTH_FACILITY, response.getData(), response.getTotalCount(), HttpStatus.OK);
     }
+
+    /** 
+     * This method is used to get list of sub county DTOs using the given request.
+     * </p>
+     *
+     * @param searchRequestDTO {@link SearchRequestDTO} The search request contains necessary information
+     *                   to get the list of sub county DTOs is given
+     * @return {@link SuccessResponse<List>} Returns a success message and status with the retrieved
+     * list of sub counties DTOs and total count
+    */
+   @UserTenantValidation
+   @PostMapping("sub-county/all")
+   public SuccessResponse<SubCountyDTO> getAllSubCounties(@RequestBody SearchRequestDTO searchRequestDTO) {
+       Logger.logInfo("In admin controller, getting all sub county list");
+       ResponseListDTO<SubCountyDTO> response = subCountyService.getAllSubCounties(searchRequestDTO);
+       if (Objects.isNull(response.getTotalCount()) || 0L == response.getTotalCount()) {
+           return new SuccessResponse<>(SuccessCode.GOT_SUB_COUNTY, response.getData(), null, HttpStatus.OK);
+       }
+       return new SuccessResponse<>(SuccessCode.GOT_SUB_COUNTY, response.getData(), response.getTotalCount(), HttpStatus.OK);
+   }
+
+   /**
+    * <p>
+    * This method is used to get list of  subCounty details using the given request.
+    * </p>
+    *
+    * @param requestDto {@link SubCountyRequestDTO} The search request contains necessary information
+    *                   to get the list of sub counties is given
+    * @return {@link SuccessResponse<List>} Returns a success message and status with the retrieved
+    * list of sub counties and total count
+    */
+   @UserTenantValidation
+   @PostMapping("sub-county/list")
+   public SuccessResponse<SubCountyDTO> getSubCounties(
+           @RequestBody SubCountyRequestDTO requestDto) {
+       Logger.logInfo("In admin controller, getting sub county list");
+       ResponseListDTO<SubCountyDTO> response = subCountyService.getSubCountyList(requestDto);
+       if (Objects.isNull(response.getTotalCount()) || 0L == response.getTotalCount()) {
+           return new SuccessResponse<>(SuccessCode.GOT_SUB_COUNTY, response.getData(), null, HttpStatus.OK);
+       }
+       return new SuccessResponse<>(SuccessCode.GOT_SUB_COUNTY, response.getData(), response.getTotalCount(), HttpStatus.OK);
+   }
+
+   /**
+    * <p>
+    * This method is used to update a existing sub county using the sub county Dto.
+    * </p>
+    *
+    * @param requestDto {@link SubCountyRequestDTO} The sub county dto that contains necessary information
+    *                         to update sub county is given
+    * @return {@link SuccessResponse<SubCounty>} Returns a success message and status after updating
+    * the sub county
+    */
+   @UserTenantValidation
+   @PutMapping("sub-county/update")
+   public SuccessResponse<SubCounty> updateSubCounty(@RequestBody SubCountyRequestDTO requestDto) {
+       Logger.logInfo("In admin controller, updating the sub county");
+       subCountyService.updateSubCounty(modelMapper.map(requestDto, SubCounty.class));
+       return new SuccessResponse<>(SuccessCode.UPDATE_SUB_COUNTY, HttpStatus.OK);
+   }
+
+   /**
+    * <p>
+    * This method is used to create a new sub county using the sub county data.
+    * </p>
+    *
+    * @param subCountyRequestDTO {@link SubCountyRequestDTO} The sub county dto that contains
+    *                         necessary information to create sub county is given
+    * @return {@link SubCounty} The sub county which is created for given sub county details is returned
+    */
+   @PostMapping("sub-county/create")
+   public SubCounty createSubCounty(@RequestBody @Valid SubCountyRequestDTO subCountyRequestDTO) {
+       Logger.logInfo("In admin controller, creating sub county");
+       return subCountyService.createSubCounty(modelMapper.map(subCountyRequestDTO, SubCounty.class));
+   }
+
+   /**
+    * <p>
+    * This method is used to get list of sub county details based on given request
+    * </p>
+    *
+    * @param searchRequestDTO {@link SearchRequestDTO} The search request contains necessary information
+    *                         to get the list of sub county details is given
+    * @return {@link SuccessResponse<SubCountyDTO>} Returns a success message and status with the retrieved
+    * list of sub county details
+    */
+   @UserTenantValidation
+   @PostMapping("sub-county/details")
+   public SuccessResponse<SubCountyDTO> getSubCountyDetails(
+           @RequestBody SearchRequestDTO searchRequestDTO) {
+       Logger.logInfo("In admin controller, getting sub county details");
+       return new SuccessResponse<>(SuccessCode.GOT_SUB_COUNTY,
+               subCountyService.getSubCountyDetails(searchRequestDTO), HttpStatus.OK);
+   }
 }

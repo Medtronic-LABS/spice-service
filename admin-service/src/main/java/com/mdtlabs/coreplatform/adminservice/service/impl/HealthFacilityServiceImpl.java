@@ -30,7 +30,6 @@ import com.mdtlabs.coreplatform.commonservice.common.CommonUtil;
 import com.mdtlabs.coreplatform.commonservice.common.Constants;
 import com.mdtlabs.coreplatform.commonservice.common.OrganizationUtil;
 import com.mdtlabs.coreplatform.commonservice.common.contexts.UserContextHolder;
-import com.mdtlabs.coreplatform.commonservice.common.contexts.UserTenantsContextHolder;
 import com.mdtlabs.coreplatform.commonservice.common.exception.BadRequestException;
 import com.mdtlabs.coreplatform.commonservice.common.exception.DataNotFoundException;
 import com.mdtlabs.coreplatform.commonservice.common.exception.SpiceValidation;
@@ -389,5 +388,9 @@ public class HealthFacilityServiceImpl implements HealthFacilityService {
         }
         List<Long> tenantIds = Objects.nonNull(request.getTenantId()) ? organizationUtil.getParentChildTenantMap().get(request.getTenantId()) : null;
         return healthFacilityRepository.getHealthFacilities(request.getSearchTerm(), request.getCountryId(), tenantIds, pageable);
+    }
+
+    public List<Map<String, Object>> getHealthFacilityCountBySubCountyIds(List<Long> subCountyIds, boolean isActive) {
+        return healthFacilityRepository.getHealthFacilityCountBySubCountyIds(subCountyIds, isActive);
     }
 }

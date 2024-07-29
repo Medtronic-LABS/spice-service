@@ -45,6 +45,15 @@ public interface HealthFacilityRepository extends JpaRepository<HealthFacility, 
     String COUNT_BY_COUNTRY_ID = "SELECT hf.country_id as countryId, COUNT(hf.id) AS count " +
             "FROM health_facility as hf WHERE hf.country_id in (:countryIds ) " +
             "AND hf.is_deleted=false AND hf.is_active=:isActive GROUP BY hf.country_id";
+
+
+    public static String COUNT_BY_SUB_COUNTY_IDS = "SELECT healthFacility.subCounty.id as subCountyId, COUNT(healthFacility.id) AS count "
+            + "FROM HealthFacility as healthFacility WHERE healthFacility.subCounty.id in :subCountyIds AND healthFacility.isDeleted=false AND "
+            + "healthFacility.isActive=:isActive GROUP BY healthFacility.subCounty.id";
+
+
+
+
     /**
      * Finds a specific HealthFacility entity based on its ID, tenant ID, deletion, and activation status.
      * <p>
@@ -228,4 +237,19 @@ public interface HealthFacilityRepository extends JpaRepository<HealthFacility, 
      */
     @Query(value = COUNT_BY_COUNTRY_ID, nativeQuery = true)
     List<Map<String, Object>> getHealthFacilityCountByCountryIds(List<Long> countryIds, Boolean isActive);
+
+    /**
+     * <p>
+     * This method is used to get a list of map containing sub county IDs with corresponding count of health facility that
+     * is searched using the given sub county IDs.
+     * </p>
+     *
+     * @param subCountyIds {@link List<Long>} The list of sub county IDs associated with the health facility
+     *                         that need to counted is given
+     * @return {@link List<Map>} A list of map containing key as sub county IDs and value as count of health facility
+     * for the corresponding sub county IDs provided is retrieved and returned from the database
+     */
+    @Query(value = COUNT_BY_SUB_COUNTY_IDS)
+    public List<Map<String, Object>> getHealthFacilityCountBySubCountyIds(
+            @Param(Constants.SUB_COUNTY_IDS) List<Long> subCountyIds, @Param(Constants.IS_ACTIVE) boolean isActive);
 }

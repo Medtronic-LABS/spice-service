@@ -257,7 +257,7 @@ public class CountyServiceImpl implements CountyService {
             throw new DataNotFoundException(2102);
         }
         county.setReason(countyRequestDTO.getReason());
-        county.setStatus(status);
+        county.setStatus(countyRequestDTO.getStatus());
         county.setActive(isActive);
         county = countyRepository.save(county);
         List<Long> tenantIds = new ArrayList<>();

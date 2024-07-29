@@ -19,6 +19,7 @@ import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
+import org.modelmapper.ModelMapper;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 
@@ -26,19 +27,24 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.mockito.Mockito.when;
 
-import com.mdtlabs.coreplatform.adminservice.message.SuccessResponse;
 import com.mdtlabs.coreplatform.adminservice.model.dto.CountyDTO;
 import com.mdtlabs.coreplatform.adminservice.model.dto.CountyListDTO;
+import com.mdtlabs.coreplatform.adminservice.model.dto.SubCountyDTO;
+import com.mdtlabs.coreplatform.adminservice.model.dto.SubCountyRequestDTO;
+import com.mdtlabs.coreplatform.adminservice.service.CountyService;
+import com.mdtlabs.coreplatform.adminservice.service.SubCountyService;
+import com.mdtlabs.coreplatform.commonservice.common.model.dto.CountyRequestDTO;
+import com.mdtlabs.coreplatform.commonservice.common.model.entity.County;
+import com.mdtlabs.coreplatform.commonservice.common.model.entity.SubCounty;
+import com.mdtlabs.coreplatform.adminservice.message.SuccessResponse;
 import com.mdtlabs.coreplatform.adminservice.model.dto.HealthFacilityDTO;
 import com.mdtlabs.coreplatform.adminservice.model.dto.HealthFacilityFilterDTO;
 import com.mdtlabs.coreplatform.adminservice.service.CountryService;
-import com.mdtlabs.coreplatform.adminservice.service.CountyService;
 import com.mdtlabs.coreplatform.adminservice.service.HealthFacilityService;
 import com.mdtlabs.coreplatform.adminservice.util.TestConstants;
 import com.mdtlabs.coreplatform.adminservice.util.TestDataProvider;
 import com.mdtlabs.coreplatform.commonservice.common.model.dto.CountryDTO;
 import com.mdtlabs.coreplatform.commonservice.common.model.dto.CountryRequestDTO;
-import com.mdtlabs.coreplatform.commonservice.common.model.dto.CountyRequestDTO;
 import com.mdtlabs.coreplatform.commonservice.common.model.dto.HealthFacilityRequestDTO;
 import com.mdtlabs.coreplatform.commonservice.common.model.dto.ResponseListDTO;
 import com.mdtlabs.coreplatform.commonservice.common.model.dto.SearchRequestDTO;
@@ -46,7 +52,6 @@ import com.mdtlabs.coreplatform.commonservice.common.model.dto.UserRequestDTO;
 import com.mdtlabs.coreplatform.commonservice.common.model.dto.UserResponseDTO;
 import com.mdtlabs.coreplatform.commonservice.common.model.dto.VillageDTO;
 import com.mdtlabs.coreplatform.commonservice.common.model.entity.Country;
-import com.mdtlabs.coreplatform.commonservice.common.model.entity.County;
 import com.mdtlabs.coreplatform.commonservice.common.model.entity.HealthFacility;
 
 @ExtendWith(MockitoExtension.class)
@@ -63,6 +68,12 @@ class AdminControllerTest {
 
     @Mock
     private CountryService countryService;
+
+    @Mock
+    private SubCountyService subCountyService;
+
+    @Mock
+    private ModelMapper modelMapper;
 
     @Test
     void createCountry() {
@@ -427,5 +438,61 @@ class AdminControllerTest {
         SuccessResponse<HealthFacilityFilterDTO> response = adminController.getHealthFacilityFilterList(requestDto);
         assertNotNull(response);
         assertEquals(HttpStatus.OK, response.getStatusCode());
+    }
+
+    @Test
+    public void getDeactivatedCounty() {
+        SearchRequestDTO searchRequestDto = new SearchRequestDTO();
+        ResponseListDTO<CountyDTO> mockedCounties = new ResponseListDTO<>();
+        when(countyService.getDeactivatedCounties(searchRequestDto)).thenReturn(mockedCounties);
+        SuccessResponse<CountyDTO> response = adminController.getDeactivatedCounties(searchRequestDto);
+        Assertions.assertNotNull(response);
+    }
+
+    @Test
+    public void getAllSubCounties() {
+        SearchRequestDTO searchRequestDto = new SearchRequestDTO();
+        ResponseListDTO<SubCountyDTO> mockedSubCounties = new ResponseListDTO<>();
+        when(subCountyService.getAllSubCounties(searchRequestDto)).thenReturn(mockedSubCounties);
+        SuccessResponse<SubCountyDTO> response = adminController.getAllSubCounties(searchRequestDto);
+        Assertions.assertNotNull(response);
+    }
+
+    @Test
+    public void getSubCounties() {
+        SubCountyRequestDTO subCountyRequestDTO = new SubCountyRequestDTO();
+        ResponseListDTO<SubCountyDTO> mockedSubCounties = new ResponseListDTO<>();
+        when(subCountyService.getSubCountyList(subCountyRequestDTO)).thenReturn(mockedSubCounties);
+        SuccessResponse<SubCountyDTO> response = adminController.getSubCounties(subCountyRequestDTO);
+        Assertions.assertNotNull(response);
+    }
+
+    @Test
+    public void updateSubCounty() {
+        SubCountyRequestDTO subCountyRequestDTO = new SubCountyRequestDTO();
+        SubCounty mockedSubCounty = new SubCounty();
+        when(modelMapper.map(subCountyRequestDTO, SubCounty.class)).thenReturn(mockedSubCounty);
+        when(subCountyService.updateSubCounty(mockedSubCounty)).thenReturn(mockedSubCounty);
+        SuccessResponse<SubCounty> response = adminController.updateSubCounty(subCountyRequestDTO);
+        Assertions.assertNotNull(response);
+    }
+
+    @Test
+    public void createSubCounty() {
+        SubCountyRequestDTO subCountyRequestDTO = new SubCountyRequestDTO();
+        SubCounty mockedSubCounty = new SubCounty();
+        when(modelMapper.map(subCountyRequestDTO, SubCounty.class)).thenReturn(mockedSubCounty);
+        when(subCountyService.createSubCounty(mockedSubCounty)).thenReturn(mockedSubCounty);
+        SubCounty response = adminController.createSubCounty(subCountyRequestDTO);
+        Assertions.assertNotNull(response);
+    }
+
+    @Test
+    public void getSubCountyDetails() {
+        SearchRequestDTO searchRequestDTO = new SearchRequestDTO();
+        SubCountyDTO mockedSubCountyDetails = new SubCountyDTO();
+        when(subCountyService.getSubCountyDetails(searchRequestDTO)).thenReturn(mockedSubCountyDetails);
+        SuccessResponse<SubCountyDTO> response = adminController.getSubCountyDetails(searchRequestDTO);
+        Assertions.assertNotNull(response);
     }
 }

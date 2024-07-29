@@ -71,7 +71,11 @@ public enum SuccessCode {
     GET_COUNTIES(2010),
     UPDATE_COUNTY(2002),
     COUNTY_ACTIVATE(2004),
-    COUNTY_DEACTIVATE(2005);
+    COUNTY_DEACTIVATE(2005),
+
+    //SUB-COUNTY
+    GOT_SUB_COUNTY(3000),
+    UPDATE_SUB_COUNTY(3001);
 
     private int key;
 

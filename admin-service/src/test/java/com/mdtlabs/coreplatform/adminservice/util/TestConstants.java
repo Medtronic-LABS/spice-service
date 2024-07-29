@@ -33,4 +33,5 @@ public class TestConstants {
     public static final String CLIENT = "TestAdmin";
     public static final String STRING_ONE = "1";
     public static final String SECOND_COUNTRY_NAME = "ghana";
+    public static final String TEST_NAME = "test";
 }

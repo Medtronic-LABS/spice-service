@@ -274,4 +274,17 @@ public interface HealthFacilityService {
      *         additional metadata like total records.
      */
     ResponseListDTO<HealthFacilityFilterDTO> getHealthFacilitiesFilter(SearchRequestDTO request);
+
+    /**
+     * <p>
+     * This method is used to get a list of map containing sub county IDs with corresponding count of health facility that
+     * is searched using the given sub county IDs.
+     * </p>
+     *
+     * @param subCountyIds {@link List<Long>} The list of sub county IDs associated with the health facility
+     *                         that need to counted is given
+     * @return {@link Map} A map containing key as sub county IDs and value as count of health facility
+     * for the corresponding sub county IDs provided is returned
+     */
+    public List<Map<String, Object>> getHealthFacilityCountBySubCountyIds(List<Long> subCountyIds, boolean isActive);
 }

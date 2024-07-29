@@ -3,8 +3,10 @@ package com.mdtlabs.coreplatform.adminservice.util;
 import java.text.MessageFormat;
 import java.util.ArrayList;
 import java.util.Date;
+import java.util.HashMap;
 import java.util.HashSet;
 import java.util.List;
+import java.util.Map;
 import java.util.Set;
 
 import static org.mockito.Mockito.mockStatic;
@@ -50,6 +52,7 @@ import com.mdtlabs.coreplatform.commonservice.common.model.entity.SubCounty;
 import com.mdtlabs.coreplatform.commonservice.common.model.entity.Timezone;
 import com.mdtlabs.coreplatform.commonservice.common.model.entity.User;
 import com.mdtlabs.coreplatform.commonservice.common.model.entity.Village;
+import org.springframework.data.domain.Page;
 
 public class TestDataProvider {
 
@@ -434,5 +437,37 @@ public class TestDataProvider {
         CommunityUnit communityUnit = new CommunityUnit();
         communityUnit.setCountryId(TestConstants.ONE);
         return communityUnit;
+    }
+
+    public static List<Map<String, Object>> getSubCounties() {
+        Map<String, Object> subCounty = new HashMap<String, Object>();
+        subCounty.put("name", "test");
+        subCounty.put("id", TestConstants.ONE);
+        subCounty.put("tenantId", TestConstants.ONE);
+        Map<String, Object> secondSubCounty = new HashMap<String, Object>();
+        secondSubCounty.put("name", "test");
+        secondSubCounty.put("id", TestConstants.TWO);
+        secondSubCounty.put("tenantId", TestConstants.TWO);
+        return List.of(subCounty, secondSubCounty);
+    }
+
+    public static List<SubCountyDTO> getSubCountyDTOs() {
+        SubCountyDTO subCountyDTO = new SubCountyDTO();
+        subCountyDTO.setId(TestConstants.ONE);
+        subCountyDTO.setTenantId(TestConstants.ONE);
+        SubCountyDTO secondSubCountyDTO = new SubCountyDTO();
+        secondSubCountyDTO.setId(TestConstants.TWO);
+        secondSubCountyDTO.setTenantId(TestConstants.TWO);
+        return List.of(subCountyDTO, secondSubCountyDTO);
+    }
+
+    public static List<SubCounty> getSubCountyList() {
+        SubCounty subCounty = TestDataProvider.getSubCounty();
+        subCounty.setId(TestConstants.ONE);
+        subCounty.setTenantId(TestConstants.ONE);
+        SubCounty secondSubCounty= TestDataProvider.getSubCounty();
+        secondSubCounty.setId(TestConstants.TWO);
+        secondSubCounty.setTenantId(TestConstants.TWO);
+        return List.of(subCounty, secondSubCounty);
     }
 }
