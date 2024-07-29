@@ -203,7 +203,9 @@ public class FollowUpServiceImpl implements FollowUpService {
         if (Constants.RECOVERED.equals(followUp.getCurrentPatientStatus())) {
             closeFollowUps(callRegister, List.of(AppointmentType.HH_VISIT), callRegister.getReason());
             closeReferralTicket(followUp, callRegister, Constants.RECOVERED, callRegister.getReason());
-        } else if (Constants.REFERRED.equals(followUp.getCurrentPatientStatus())) {
+        } else if (Constants.REFERRED.equals(followUp.getCurrentPatientStatus()) ||
+                (Constants.ON_TREATMENT.equals(followUp.getCurrentPatientStatus())
+                        && followUp.getSuccessfulAttempts() >= successfulCallAttempts)) {
             closeFollowUps(callRegister, List.of(AppointmentType.HH_VISIT), callRegister.getReason());
             closeReferralTicket(followUp, callRegister, Constants.REFERRED, callRegister.getReason());
             createFollowUp(constructReferralFollowUpDetails(followUp, callRegister));

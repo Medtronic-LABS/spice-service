@@ -51,7 +51,7 @@ public class Constants {
     public static final int TWO = 2;
     public static final int SEVEN = 7;
     public static final int OFFLINE_RESOURCE_LIST_SKIP = 0;
-    public static final int OFFLINE_RESOURCE_LIST_LIMIT = 150;
+    public static final int OFFLINE_RESOURCE_LIST_LIMIT = 249;
     public static final String COMMA = ",";
     public static final String EMPTY_STRING = "";
     public static final String HYPHEN = "-";
@@ -122,6 +122,8 @@ public class Constants {
     public static final String IMMUNISATION_STATUS = "immunisation_status";
     public static final String MEDICATION_FREQUENCY = "medication_frequency";
     public static final String RMNCH_VISIT_REASON = "%s Visit %s";
+    public static final int PNC_VISIT_CLOSE_DAYS = 15;
+    public static final int CHILD_VISIT_CLOSE_DAYS = 456;
     public static final Map<String, String> RMNCH_VISIT_MAPPING = Map.of(ANC, ANC, PNC_MOTHER, PNC,
             PNC_NEONATE, PNC, CHILDHOOD_VISIT, CHILDHOOD);
 }

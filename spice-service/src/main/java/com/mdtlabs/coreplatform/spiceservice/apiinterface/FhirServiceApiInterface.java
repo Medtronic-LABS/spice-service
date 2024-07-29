@@ -90,6 +90,18 @@ public interface FhirServiceApiInterface {
     public HouseholdDTO updateHouseHold(@RequestHeader("Authorization") String token, @RequestHeader("client") String client, @RequestBody HouseholdDTO householdDTO) throws FeignException;
 
     /**
+     * Get Household Member by member id
+     *
+     * @param token   auth token
+     * @param client  auth client
+     * @param request Request DTO
+     * @return HouseholdMemberDTO Object
+     * @throws FeignException
+     */
+    @PostMapping("/household/member/id")
+    public HouseholdMemberDTO getHouseholdMemberById(@RequestHeader("Authorization") String token, @RequestHeader("client") String client, @RequestBody RequestDTO request) throws FeignException;
+
+    /**
      * Update  Household Member in FHIR DB
      *
      * @param token              auth token

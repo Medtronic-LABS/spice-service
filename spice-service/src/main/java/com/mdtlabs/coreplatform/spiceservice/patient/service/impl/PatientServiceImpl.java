@@ -1,9 +1,10 @@
 package com.mdtlabs.coreplatform.spiceservice.patient.service.impl;
 
-import java.util.ArrayList;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
+import java.util.Set;
 
 import com.mdtlabs.coreplatform.commonservice.common.CommonUtil;
 import com.mdtlabs.coreplatform.commonservice.common.exception.SpiceValidation;
@@ -160,7 +161,7 @@ public class PatientServiceImpl implements PatientService {
      * {@inheritDoc}
      */
     public List<PregnancyInfo> getPregnancyInfoByVillages(RequestDTO request) {
-        List<PregnancyInfo> pregnancyInfoList = new ArrayList<>();
+        Set<PregnancyInfo> pregnancyInfoList = new HashSet<>();
         List<PregnancyInfo> pregnancyInfoResponseList;
         int skip = Constants.OFFLINE_RESOURCE_LIST_SKIP;
         int limit = Constants.OFFLINE_RESOURCE_LIST_LIMIT;
@@ -171,7 +172,7 @@ public class PatientServiceImpl implements PatientService {
             pregnancyInfoList.addAll(pregnancyInfoResponseList);
             skip += limit;
         } while (!pregnancyInfoResponseList.isEmpty());
-        return pregnancyInfoList;
+        return pregnancyInfoList.stream().toList();
     }
 
     /**
