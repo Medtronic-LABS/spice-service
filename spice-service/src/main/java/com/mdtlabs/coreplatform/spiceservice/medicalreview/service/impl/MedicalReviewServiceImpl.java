@@ -352,10 +352,14 @@ public class MedicalReviewServiceImpl implements MedicalReviewService {
         PregnancyInfo pregnancyInfo = getPatientVitals(memberId);
         if (Objects.nonNull(householdMemberDTO.getDateOfBirth()) &&
                 Constants.CHILD_VISIT_CLOSE_DAYS < DateUtil.daysSincePast(householdMemberDTO.getDateOfBirth())) {
-            closeFollowUps(memberId, Constants.RMNCH, List.of(AppointmentType.HH_VISIT,
-                    AppointmentType.REFERRED, AppointmentType.MEDICAL_REVIEW), Constants.CHILDHOOD_VISIT);
+            closeFollowUps(memberId, Constants.CHILDHOOD_VISIT, List.of(AppointmentType.HH_VISIT,
+                    AppointmentType.REFERRED, AppointmentType.MEDICAL_REVIEW), null);
         }
-
+        if (Objects.nonNull(householdMemberDTO.getDateOfBirth()) &&
+                Constants.PNC_VISIT_CLOSE_DAYS < DateUtil.daysSincePast(householdMemberDTO.getDateOfBirth())) {
+            closeFollowUps(memberId, Constants.RMNCH, List.of(AppointmentType.HH_VISIT,
+                    AppointmentType.REFERRED, AppointmentType.MEDICAL_REVIEW), Constants.PNC_NEONATE);
+        }
         if (Objects.nonNull(pregnancyInfo.getDateOfDelivery()) &&
                 Constants.PNC_VISIT_CLOSE_DAYS < DateUtil.daysSincePast(pregnancyInfo.getDateOfDelivery())) {
             closeFollowUps(memberId, Constants.RMNCH, List.of(AppointmentType.HH_VISIT,

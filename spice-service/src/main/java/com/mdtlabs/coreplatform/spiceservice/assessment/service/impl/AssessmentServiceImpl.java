@@ -71,8 +71,10 @@ public class AssessmentServiceImpl implements AssessmentService {
         if (Constants.ICCM.equals(assessmentType) || Constants.OTHER_SYMPTOMS.equals(assessmentType)) {
             assessmentDTO.setReferralTicketType(Constants.ICCM);
         } else if (Constants.ANC.equals(assessmentType) || Constants.PNC_MOTHER.equals(assessmentType) ||
-                Constants.PNC_NEONATE.equals(assessmentType) || Constants.CHILDHOOD_VISIT.equals(assessmentType)) {
+                Constants.PNC_NEONATE.equals(assessmentType)) {
             assessmentDTO.setReferralTicketType(Constants.RMNCH);
+        } else if (Constants.CHILDHOOD_VISIT.equals(assessmentType)) {
+            assessmentDTO.setReferralTicketType(Constants.CHILDHOOD_VISIT);
         }
     }
 
@@ -106,6 +108,14 @@ public class AssessmentServiceImpl implements AssessmentService {
         if (Constants.ICCM.equals(assessmentDTO.getReferralTicketType())) {
             checkAndCloseRmnchDetails(assessmentDTO);
         }
+        if (Constants.CHILDHOOD_VISIT.equals(assessmentDTO.getReferralTicketType())) {
+            HouseholdMemberDTO householdMemberDTO = getHouseholdMemberById(assessmentDTO.getEncounter().getMemberId());
+            if (Objects.nonNull(householdMemberDTO.getDateOfBirth()) &&
+                    Constants.PNC_VISIT_CLOSE_DAYS < DateUtil.daysSincePast(householdMemberDTO.getDateOfBirth())) {
+                closeFollowUps(assessmentDTO, Constants.RMNCH, List.of(AppointmentType.HH_VISIT,
+                        AppointmentType.REFERRED, AppointmentType.MEDICAL_REVIEW), Constants.PNC_NEONATE, null);
+            }
+        }
     }
 
     /**
@@ -123,7 +133,7 @@ public class AssessmentServiceImpl implements AssessmentService {
         String referralTicketType = assessmentDTO.getReferralTicketType();
         if (Constants.ICCM.equals(referralTicketType)) {
             createICCMFollowUp(assessmentDTO);
-        } else if (Constants.RMNCH.equals(referralTicketType)) {
+        } else if (Constants.RMNCH.equals(referralTicketType) || Constants.CHILDHOOD_VISIT.equals(referralTicketType)) {
             createRMNCHFollowUp(assessmentDTO);
         }
     }
@@ -337,20 +347,35 @@ public class AssessmentServiceImpl implements AssessmentService {
      * @param assessmentDTO Assessment Details
      */
     public void checkAndCloseRmnchDetails(AssessmentDTO assessmentDTO) {
-        RequestDTO requestDTO = new RequestDTO();
-        requestDTO.setMemberId(assessmentDTO.getEncounter().getMemberId());
-        HouseholdMemberDTO householdMemberDTO = fhirServiceApiInterface.getHouseholdMemberById(CommonUtil.getAuthToken(),
-                CommonUtil.getClient(), requestDTO);
+        HouseholdMemberDTO householdMemberDTO = getHouseholdMemberById(assessmentDTO.getEncounter().getMemberId());
         PregnancyInfo pregnancyInfo = getPatientVitals(assessmentDTO.getEncounter().getMemberId());
         if (Objects.nonNull(householdMemberDTO.getDateOfBirth()) &&
                 Constants.CHILD_VISIT_CLOSE_DAYS < DateUtil.daysSincePast(householdMemberDTO.getDateOfBirth())) {
+            closeFollowUps(assessmentDTO, Constants.CHILDHOOD_VISIT, List.of(AppointmentType.HH_VISIT,
+                    AppointmentType.REFERRED, AppointmentType.MEDICAL_REVIEW), null, null);
+        }
+        if (Objects.nonNull(householdMemberDTO.getDateOfBirth()) &&
+                Constants.PNC_VISIT_CLOSE_DAYS < DateUtil.daysSincePast(householdMemberDTO.getDateOfBirth())) {
             closeFollowUps(assessmentDTO, Constants.RMNCH, List.of(AppointmentType.HH_VISIT,
-                    AppointmentType.REFERRED, AppointmentType.MEDICAL_REVIEW), Constants.CHILDHOOD_VISIT, null);
+                    AppointmentType.REFERRED, AppointmentType.MEDICAL_REVIEW), Constants.PNC_NEONATE, null);
         }
         if (Objects.nonNull(pregnancyInfo.getDateOfDelivery()) &&
                 Constants.PNC_VISIT_CLOSE_DAYS < DateUtil.daysSincePast(pregnancyInfo.getDateOfDelivery())) {
             closeFollowUps(assessmentDTO, Constants.RMNCH, List.of(AppointmentType.HH_VISIT,
                     AppointmentType.REFERRED, AppointmentType.MEDICAL_REVIEW), null, null);
         }
+    }
+
+    /**
+     * Get Household Member by Id
+     *
+     * @param memberId - member Id
+     * @return Household Member DTO
+     */
+    private HouseholdMemberDTO getHouseholdMemberById(String memberId) {
+        RequestDTO requestDTO = new RequestDTO();
+        requestDTO.setMemberId(memberId);
+        return fhirServiceApiInterface.getHouseholdMemberById(CommonUtil.getAuthToken(),
+                CommonUtil.getClient(), requestDTO);
     }
 }
