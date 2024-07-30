@@ -2,6 +2,7 @@ package com.mdtlabs.coreplatform.adminservice.controller;
 
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertNotNull;
+import static org.mockito.Mockito.doNothing;
 import static org.mockito.Mockito.when;
 
 import java.util.ArrayList;
@@ -298,6 +299,15 @@ public class AdminControllerTest {
 
         //then
         ResponseEntity<String> response = adminController.deleteHealthFacility(requestDTO);
+        Assertions.assertNotNull(response);
+    }
+
+    @Test
+    void testValidateHealthFacility() {
+        SearchRequestDTO requestDTO = new SearchRequestDTO();
+
+        doNothing().when(healthFacilityService).validateHealthFacility(requestDTO);
+        SuccessResponse<String> response = adminController.validateHealthFacility(requestDTO);
         Assertions.assertNotNull(response);
     }
 }

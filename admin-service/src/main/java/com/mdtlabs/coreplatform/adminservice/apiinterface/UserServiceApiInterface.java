@@ -107,4 +107,10 @@ public interface UserServiceApiInterface {
     public ResponseEntity<Boolean> udpateHealthFacilityOrganization(@RequestHeader(Constants.AUTHORIZATION) String authorization,
                                                                     @RequestHeader(Constants.CLIENT) String client, @RequestBody HealthFacilityRequestDTO request);
 
+
+    @PostMapping("/user/validate-peer-supervisors")
+    public ResponseEntity<Boolean> validatePeerSupervisors(@RequestHeader(Constants.AUTHORIZATION) String authorization,
+            @RequestHeader(Constants.CLIENT) String client, @RequestBody SearchRequestDTO requestDTO);
+    
+    
 }

@@ -5,6 +5,7 @@ import java.util.HashSet;
 import java.util.List;
 import java.util.Objects;
 import java.util.Set;
+import java.util.stream.Collectors;
 
 import org.modelmapper.Conditions;
 import org.modelmapper.ModelMapper;
@@ -35,6 +36,7 @@ import com.mdtlabs.coreplatform.commonservice.common.model.dto.SearchRequestDTO;
 import com.mdtlabs.coreplatform.commonservice.common.model.dto.UserRequestDTO;
 import com.mdtlabs.coreplatform.commonservice.common.model.dto.UserResponseDTO;
 import com.mdtlabs.coreplatform.commonservice.common.model.dto.VillageDTO;
+import com.mdtlabs.coreplatform.commonservice.common.model.entity.BaseEntity;
 import com.mdtlabs.coreplatform.commonservice.common.model.entity.ClinicalWorkflow;
 import com.mdtlabs.coreplatform.commonservice.common.model.entity.HealthFacility;
 import com.mdtlabs.coreplatform.commonservice.common.model.entity.Village;
@@ -182,7 +184,15 @@ public class HealthFacilityServiceImpl implements HealthFacilityService {
      * {@inheritDoc}
      */
     public UserResponseDTO deleteHealthFacilityAdmin(SearchRequestDTO request) {
-        return userServiceApiInterface.removeAdmin(CommonUtil.getAuthToken(), UserContextHolder.getUserDto().getClient(), request).getBody();
+        List<HealthFacility> healthFacilities = null;
+        if (!Objects.isNull(request.getTenantIds()) && !request.getTenantIds().isEmpty()) {
+            healthFacilities = healthFacilityRepository.findByTenantIdInAndIsDeleted(
+                request.getTenantIds(), Boolean.FALSE);
+                request.setHealthFacilityLinkedVillages(healthFacilities.stream().flatMap( facility -> facility.getLinkedVillages().stream().map(BaseEntity::getId)).collect(
+                        Collectors.toList()));
+        }
+        return userServiceApiInterface.removeAdmin(CommonUtil.getAuthToken(),
+            UserContextHolder.getUserDto().getClient(), request).getBody();
     }
 
     /**
@@ -291,5 +301,24 @@ public class HealthFacilityServiceImpl implements HealthFacilityService {
         healthFacility.setDeleted(true);
         healthFacilityRepository.save(healthFacility);
         return healthFacility.getFhirId();
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    public void validateHealthFacility(SearchRequestDTO request) {
+        HealthFacility healthFacility = healthFacilityRepository.findByIdAndTenantIdAndIsDeletedAndIsActive(request.getHealthFacilityId(),
+                request.getTenantId(), false, true);
+        if (Objects.isNull(healthFacility)) {
+            throw new DataNotFoundException(27007);
+        }
+        List<Long> deletedVillages = new ArrayList<>(
+                healthFacility.getLinkedVillages().stream().map(BaseEntity::getId).toList());
+        deletedVillages.removeAll(request.getLinkedVillageIds());
+        List<Village> villages = villageRepository.getUserLinkedVillage(deletedVillages);
+        if (!Objects.isNull(villages) && !villages.isEmpty()) {
+            throw new BadRequestException(27012);
+        }
+        userServiceApiInterface.validatePeerSupervisors(CommonUtil.getAuthToken(), CommonUtil.getClient(),request);
     }
 }

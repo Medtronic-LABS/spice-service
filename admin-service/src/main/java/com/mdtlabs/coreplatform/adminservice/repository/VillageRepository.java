@@ -10,6 +10,7 @@ import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 import org.springframework.stereotype.Repository;
 
+import com.mdtlabs.coreplatform.commonservice.common.Constants;
 import com.mdtlabs.coreplatform.commonservice.common.model.entity.Village;
 
 /**
@@ -69,6 +70,23 @@ public interface VillageRepository extends JpaRepository<Village, Long> {
             + "lower(district.name) LIKE CONCAT('%',lower(:searchTerm),'%') OR "
             + "lower(village.name) LIKE CONCAT('%',lower(:searchTerm),'%')))";
 
+    String GET_UNLINKED_VILLAGES = "SELECT * FROM village AS v LEFT JOIN health_facility_village hfv ON v.id ="
+            + " hfv.village_id WHERE (:countryId IS NULL OR v.country_id=:countryId) AND "
+            + " (:districtId IS NULL OR v.district_id=:districtId) AND (:chiefdomId IS NULL OR v.chiefdom_id=:chiefdomId)"
+            + " AND (hfv.health_facility_id IS NULL OR hfv.health_facility_id = :healthFacilityId)"
+            + " AND v.is_deleted=false AND v.is_active=true AND (COALESCE(:searchTerm) IS NULL OR (LOWER(v.name) "
+            + " LIKE CONCAT('%', LOWER(CAST(:searchTerm AS text)), '%')))";
+
+    String FIND_UNLINKED_VILLAGES_WITHOUT_USERS = "SELECT DISTINCT v.id AS id , v.name AS name, v.code AS villagecode,"
+            + " v.country_id AS countryId, v.district_id AS districtId,v.chiefdom_id AS chiefdomId "
+            + " FROM village AS v LEFT JOIN health_facility_village hfv ON hfv.village_id = v.id "
+            + " LEFT JOIN user_village uv ON uv.village_id = v.id WHERE "
+            + " hfv.health_facility_id IN (SELECT hf.id FROM health_facility hf WHERE tenant_id IN (:tenantIds)) "
+            + " AND (uv.user_id IS NULL OR uv.user_id = :userId) AND v.is_deleted=false AND v.is_active=true";
+
+    String GET_USER_LINKED_VILLAGES = "SELECT * FROM village v JOIN user_village uv ON uv.village_id = v.id WHERE v.id "
+            + "in (:tenantIds)";
+    
     /**
      * Finds villages by a list of IDs, deletion status, and activity status.
      * <p>
@@ -184,4 +202,43 @@ public interface VillageRepository extends JpaRepository<Village, Long> {
     @Query(value = GET_VILLAGES_BY_IDS, nativeQuery = true)
     List<Map<String, Object>> getVillagesByIds(@Param("ids") List<Long> countryId);
 
+    /**
+     * <p>
+     * Gets Villages that are not linked to any Health facilities based on countryId and districtId and chiefdomId
+     * </p>
+     *
+     * @param countryId  {@link Long} - country Id
+     * @param districtId {@link Long} - District ID
+     * @param chiefdomId {@link Long} - Cheifdom ID
+     * @param searchTerm {@link Long} - search term
+     * @return {@link List<Village>}  - List of village entity
+     */
+    @Query(value = GET_UNLINKED_VILLAGES, nativeQuery = true)
+    List<Village> getUnlinkedVillages(@Param(Constants.COUNTRY_ID) Long countryId, @Param(Constants.DISTRICT_ID) Long districtId,
+        @Param(Constants.CHIEFDOM_ID) Long chiefdomId, @Param(Constants.HEALTHFACILITY_ID) Long healthFacilityId,
+        @Param(Constants.SEARCH_TERM_FIELD) String searchTerm);
+
+    /**
+     * <p>
+     * Used to get Villages that are not linked to any user in tha given Health Facilities.
+     * </p>
+     *
+     * @param tenantIds {@link List<Long>} - List of Health Facility tenant IDs.
+     * @param userId    {@link Long} - User ID
+     * @return {@link List<Map>} -  List of Unlinked Villages
+     */
+    @Query(value = FIND_UNLINKED_VILLAGES_WITHOUT_USERS, nativeQuery = true)
+    List<Map<String, Object>> findUnlinkedVillagesByUserId(@Param(Constants.TENANT_IDS) List<Long> tenantIds,
+        @Param(Constants.USER_ID_PARAM) Long userId);
+
+    /**
+     * <p>
+     * Gets the villages with users linked to it.
+     * </p>
+     *
+     * @param villageIds {@link Long}- village IDs
+     * @return {@link List<Village>} - List of Villages
+     */
+    @Query(value = GET_USER_LINKED_VILLAGES, nativeQuery = true)
+    List<Village> getUserLinkedVillage(@Param(Constants.TENANT_IDS) List<Long> villageIds);
 }

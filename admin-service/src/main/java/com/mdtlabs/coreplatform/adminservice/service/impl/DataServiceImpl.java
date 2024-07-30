@@ -173,4 +173,28 @@ public class DataServiceImpl implements DataService {
         return cultureRespository.findAll();
     }
 
+    /**
+     * {@inheritDoc}
+     */
+    public List<VillageDTO> getUnlinkedVillages(DataRequestDTO request) {
+        List<Village> villages = villageRepository.getUnlinkedVillages(request.getCountryId(), request.getDistrictId(),
+                request.getChiefdomId(), request.getHealthFacilityId(), request.getSearchTerm());
+        List<VillageDTO> villageResponse = new ArrayList<>();
+        if (!Objects.isNull(villages) && !villages.isEmpty()) {
+            villageResponse = mapper.map(villages, new TypeToken<List<VillageDTO>>() {}.getType());
+        }
+        return villageResponse;
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    public List<VillageDTO> getVillagesWithoutUsers(SearchRequestDTO requestDto) {
+        List<Map<String, Object>> villages = villageRepository.findUnlinkedVillagesByUserId(requestDto.getTenantIds(), requestDto.getUserId());
+        List<VillageDTO> villageResponse = new ArrayList<>();
+        if (!Objects.isNull(villages) && !villages.isEmpty()) {
+            villageResponse = mapper.map(villages, new TypeToken<List<VillageDTO>>() {}.getType());
+        }
+        return villageResponse;
+    }
 }

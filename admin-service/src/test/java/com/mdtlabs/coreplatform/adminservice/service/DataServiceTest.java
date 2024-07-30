@@ -9,6 +9,7 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
+import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.InjectMocks;
@@ -242,5 +243,70 @@ class DataServiceTest {
         //then
         List<Culture> response = dataService.getCultures();
         assertNotNull(response);
+    }
+
+    @Test
+    void getUnlinkedVillages() {
+        DataRequestDTO request = new DataRequestDTO();
+        List<Village> villages = null;
+
+        request.setChiefdomId(1L);
+        request.setCountryId(1L);
+        request.setDistrictId(1L);
+        request.setHealthFacilityId(1L);
+
+        when(villageRepository.getUnlinkedVillages(request.getCountryId(), request.getDistrictId(), request.getChiefdomId(),
+                request.getHealthFacilityId(), request.getSearchTerm())).thenReturn(villages);
+        List<VillageDTO> response = dataService.getUnlinkedVillages(request);
+        Assertions.assertNotNull(response);
+        Assertions.assertEquals(response, new ArrayList<>());
+
+        villages = new ArrayList<>();
+        when(villageRepository.getUnlinkedVillages(request.getCountryId(), request.getDistrictId(), request.getChiefdomId(),
+                request.getHealthFacilityId(), request.getSearchTerm())).thenReturn(villages);
+        response = dataService.getVillages(request);
+        Assertions.assertNotNull(response);
+        Assertions.assertEquals(response, new ArrayList<>());
+
+        villages = List.of(TestDataProvider.getVillage());
+        when(villageRepository.getUnlinkedVillages(request.getCountryId(), request.getDistrictId(), request.getChiefdomId(),
+                request.getHealthFacilityId(), request.getSearchTerm())).thenReturn(villages);
+        response = dataService.getUnlinkedVillages(request);
+        Assertions.assertNotNull(response);
+        Assertions.assertEquals(villages.size(), response.size());
+    }
+
+    @Test
+    void getVillagesWithoutUsers() {
+        SearchRequestDTO request = new SearchRequestDTO();
+        List<Village> villages = null;
+        List<Map<String, Object>> villageResponse = null;
+
+        request.setUserId(1L);
+        request.setTenantIds(List.of(1L));
+
+        when(villageRepository.findUnlinkedVillagesByUserId(request.getTenantIds(), request.getUserId())).thenReturn(
+                null);
+        List<VillageDTO> response = dataService.getVillagesWithoutUsers(request);
+        Assertions.assertNotNull(response);
+        Assertions.assertEquals(response, new ArrayList<>());
+
+        villages = new ArrayList<>();
+        villageResponse = new ArrayList<>();
+        when(villageRepository.findUnlinkedVillagesByUserId(request.getTenantIds(), request.getUserId())).thenReturn(villageResponse);
+        response = dataService.getVillagesWithoutUsers(request);
+        Assertions.assertNotNull(response);
+        Assertions.assertEquals(response, new ArrayList<>());
+
+        Village village = new Village();
+        village.setId(1l);
+        village.setName("village 1");
+
+        villages = List.of(TestDataProvider.getVillage());
+        villageResponse.add(Map.of("name", "Village 1", "id",1L));
+        when(villageRepository.findUnlinkedVillagesByUserId(request.getTenantIds(), request.getUserId())).thenReturn(villageResponse);
+        response = dataService.getVillagesWithoutUsers(request);
+        Assertions.assertNotNull(response);
+        Assertions.assertEquals(villages.size(), response.size());
     }
 }

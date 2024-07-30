@@ -204,4 +204,13 @@ public interface HealthFacilityService {
      * @return HealthFacilityRequestDTO
      */
     HealthFacilityRequestDTO getHealthFacilityByFhirId(RequestDTO requestDTO);
+
+    /**
+     * <p>
+     * Validates the edited HealthFacility Peer supervisors and villages
+     * </p>
+     *
+     * @param request - request Object
+     */
+    void validateHealthFacility(SearchRequestDTO request);
 }

@@ -6,10 +6,8 @@ import java.util.Map;
 import com.mdtlabs.coreplatform.adminservice.model.dto.ChiefdomDTO;
 import com.mdtlabs.coreplatform.adminservice.model.dto.DataRequestDTO;
 import com.mdtlabs.coreplatform.adminservice.model.dto.DistrictDTO;
-import com.mdtlabs.coreplatform.adminservice.model.dto.RegionDataDTO;
 import com.mdtlabs.coreplatform.adminservice.model.entity.Culture;
 import com.mdtlabs.coreplatform.adminservice.model.entity.HealthFacilityTypes;
-import com.mdtlabs.coreplatform.commonservice.common.model.dto.CountryDTO;
 import com.mdtlabs.coreplatform.commonservice.common.model.dto.ResponseListDTO;
 import com.mdtlabs.coreplatform.commonservice.common.model.dto.SearchRequestDTO;
 import com.mdtlabs.coreplatform.commonservice.common.model.entity.ApiRolePermission;
@@ -134,4 +132,23 @@ public interface DataService {
      */
     List<Culture> getCultures();
 
+    /**
+     * <p>
+     * This method gets the villages that are not linked to any HealthFacilities.
+     * </p>
+     *
+     * @param request {@link DataRequestDTO} - Request Object with HealthFacility ID, CountryID, Chiefdom ID, etc.,
+     * @return {@link List<VillageDTO>} - Response with Village
+     */
+    List<VillageDTO> getUnlinkedVillages(DataRequestDTO request);
+
+    /**
+     * <p>
+     * Used to get Villages that are not linked to any user in tha given Health Facilities.
+     * </p>
+     *
+     * @param requestDto {@link SearchRequestDTO} - request data with health facility ID
+     * @return {@link List<VillageDTO>} - List of villages not linked to users.
+     */
+    List<VillageDTO> getVillagesWithoutUsers(SearchRequestDTO requestDto);
 }

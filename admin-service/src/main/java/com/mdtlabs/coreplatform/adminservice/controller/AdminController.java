@@ -11,7 +11,6 @@ import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestBody;
-import org.springframework.web.bind.annotation.RequestHeader;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
@@ -21,7 +20,6 @@ import com.mdtlabs.coreplatform.adminservice.model.dto.HealthFacilityDTO;
 import com.mdtlabs.coreplatform.adminservice.model.dto.RequestDTO;
 import com.mdtlabs.coreplatform.adminservice.service.CountryService;
 import com.mdtlabs.coreplatform.adminservice.service.HealthFacilityService;
-import com.mdtlabs.coreplatform.commonservice.common.Constants;
 import com.mdtlabs.coreplatform.commonservice.common.logger.Logger;
 import com.mdtlabs.coreplatform.commonservice.common.model.dto.CountryDTO;
 import com.mdtlabs.coreplatform.commonservice.common.model.dto.CountryRequestDTO;
@@ -402,5 +400,17 @@ public class AdminController {
         return new ResponseEntity<>(healthFacilityService.deleteHealthFacility(request), HttpStatus.OK);
     }
 
-
+    /**
+     * <p>
+     * Validates the edited HealthFacility Peer supervisors and villages
+     * </p>
+     *
+     * @param requestDto - request Object with edited fields
+     * @return Validation message
+     */
+    @PostMapping("/healthfacility/validate")
+    public SuccessResponse<String> validateHealthFacility(@RequestBody SearchRequestDTO requestDto) {
+        healthFacilityService.validateHealthFacility(requestDto);
+        return new SuccessResponse<>(SuccessCode.GET_VILLAGE_LIST, HttpStatus.OK);
+    }
 }

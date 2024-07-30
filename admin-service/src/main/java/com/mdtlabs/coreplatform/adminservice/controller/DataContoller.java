@@ -245,4 +245,35 @@ public class DataContoller {
     public List<Unit> getUnitsByType(@PathVariable("type") String type) {
         return unitService.getUnitsByType(type);
     }
+
+    /**
+     * <p>
+     * This method gets the villages that are not linked to any HealthFacilities.
+     * </p>
+     *
+     * @param request {@link DataRequestDTO}- Request Object with HealthFacility ID, CountryID, Chiefdom ID, etc.,
+     * @return {@link SuccessResponse<VillageDTO>} - Response with Village
+     */
+    @PostMapping("/unlinked-villages-list")
+    public SuccessResponse<VillageDTO> getUnlinkedVillages(@RequestBody DataRequestDTO request) {
+        Logger.logInfo("In Data Controller, getting villages list");
+        List<VillageDTO> villages = dataService.getUnlinkedVillages(request);
+        return new SuccessResponse<>(SuccessCode.GET_VILLAGE_LIST, villages, HttpStatus.OK);
+    }
+
+    /**
+     * <p>
+     * Used to get Villages that are not linked to any user in tha given Health Facilities.
+     * </p>
+     *
+     * @param request {@link SearchRequestDTO} - request data with health facility ID
+     * @return {@link SuccessResponse<VillageDTO>} - List of villages not linked to users.
+     */
+    @PostMapping("/healthfacility/unlinked-villages-list")
+    public SuccessResponse<VillageDTO> getUserVillageList(@RequestBody SearchRequestDTO request) {
+        Logger.logInfo("In Data Controller, getting villages list");
+        List<VillageDTO> villages = dataService.getVillagesWithoutUsers(request);
+        return new SuccessResponse<>(SuccessCode.GET_VILLAGE_LIST, villages, HttpStatus.OK);
+    }
+
 }

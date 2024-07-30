@@ -4,9 +4,7 @@ import static org.junit.Assert.assertNotNull;
 import static org.junit.Assert.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
-import static org.mockito.Mockito.times;
-import static org.mockito.Mockito.verify;
-import static org.mockito.Mockito.when;
+import static org.mockito.Mockito.*;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -19,6 +17,8 @@ import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
+import org.mockito.junit.jupiter.MockitoSettings;
+import org.mockito.quality.Strictness;
 import org.modelmapper.ModelMapper;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageImpl;
@@ -55,6 +55,7 @@ import com.mdtlabs.coreplatform.commonservice.common.model.entity.Village;
 import com.mdtlabs.coreplatform.commonservice.common.repository.OrganizationRepository;
 
 @ExtendWith(MockitoExtension.class)
+@MockitoSettings(strictness = Strictness.LENIENT)
 class HealthFacilityServiceTest {
     
     @InjectMocks
@@ -363,5 +364,46 @@ class HealthFacilityServiceTest {
         requestDTO.setDistrictId(null);
 
         Assertions.assertThrows(DataNotFoundException.class, () -> healthFacilityService.getAllHealthFacilitiesByDistrictId(requestDTO));
+    }
+
+    @Test
+    public void validateHealthFacility() {
+        TestDataProvider.init();
+        TestDataProvider.getStaticMock();
+        SearchRequestDTO requestDto = new SearchRequestDTO();
+        requestDto.setLinkedVillageIds(List.of(1L));
+        requestDto.setHealthFacilityId(TestConstants.ONE);
+        requestDto.setTenantId(TestConstants.ONE);
+        HealthFacility healthFacility = TestDataProvider.getHealthFacility();
+        Village village = TestDataProvider.getVillage();
+        village.setId(2L);
+        List<Village> villages = new ArrayList<>();
+        villages.add(village);
+        villages.add(TestDataProvider.getVillage());
+        healthFacility.setLinkedVillages(villages);
+
+        // DataNotFound Exception check
+        when(healthFacilityRepository.findByIdAndTenantIdAndIsDeletedAndIsActive(TestConstants.ONE,
+                TestConstants.ONE, Boolean.FALSE, Boolean.TRUE)).thenReturn(null);
+
+        Assertions.assertThrows(DataNotFoundException.class, () -> healthFacilityService.validateHealthFacility(requestDto));
+
+
+        // Bad Request Exception check
+        when(healthFacilityRepository.findByIdAndTenantIdAndIsDeletedAndIsActive(TestConstants.ONE,
+                TestConstants.ONE, Boolean.FALSE, Boolean.TRUE)).thenReturn(healthFacility);
+        when(villageRepository.getUserLinkedVillage(List.of(2L))).thenReturn(List.of(village));
+        when(userServiceApiInterface.validatePeerSupervisors(CommonUtil.getAuthToken(),
+                UserContextHolder.getUserDto().getClient(), requestDto)).thenReturn(new ResponseEntity<>(Boolean.TRUE, HttpStatus.OK));
+
+        Assertions.assertThrows(BadRequestException.class, () -> healthFacilityService.validateHealthFacility(requestDto));
+
+        // Valid Request check
+        when(villageRepository.getUserLinkedVillage(List.of(2L))).thenReturn(new ArrayList<>());
+
+        healthFacilityService.validateHealthFacility(requestDto);
+        verify(userServiceApiInterface, atLeastOnce()).validatePeerSupervisors(CommonUtil.getAuthToken(),
+                UserContextHolder.getUserDto().getClient(), requestDto);
+        TestDataProvider.cleanUp();
     }
 }

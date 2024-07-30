@@ -1,5 +1,6 @@
 package com.mdtlabs.coreplatform.adminservice.controller;
 
+import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertNotNull;
 import static org.mockito.Mockito.when;
 
@@ -7,11 +8,13 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 
+import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
+import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.PathVariable;
 
 import com.mdtlabs.coreplatform.adminservice.message.SuccessResponse;
@@ -133,4 +136,27 @@ public class DataControllerTest {
         SuccessResponse<Culture> response = dataContoller.getCultures();
         assertNotNull(response);
     }
+
+    @Test
+    void getUnlinkedVillages() {
+        DataRequestDTO request = new DataRequestDTO();
+        List<VillageDTO> villages = List.of(new VillageDTO());
+        when(dataService.getUnlinkedVillages(request)).thenReturn(villages);
+
+        SuccessResponse<VillageDTO> response = dataContoller.getUnlinkedVillages(request);
+        Assertions.assertNotNull(response);
+        Assertions.assertEquals(HttpStatus.OK, response.getStatusCode());
+    }
+
+    @Test
+    void getUnlinkedVillagesByHealthFacility() {
+        SearchRequestDTO request = new SearchRequestDTO();
+        List<VillageDTO> villages = List.of(new VillageDTO());
+        when(dataService.getVillagesWithoutUsers(request)).thenReturn(villages);
+
+        SuccessResponse<VillageDTO> response = dataContoller.getUserVillageList(request);
+        Assertions.assertNotNull(response);
+        Assertions.assertEquals(HttpStatus.OK, response.getStatusCode());
+    }
+
 }
