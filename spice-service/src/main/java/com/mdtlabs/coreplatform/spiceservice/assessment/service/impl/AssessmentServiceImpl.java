@@ -94,6 +94,14 @@ public class AssessmentServiceImpl implements AssessmentService {
         }
         if (Constants.ANC.equals(assessmentType) || Constants.PNC_MOTHER.equals(assessmentType)) {
             checkVisitAndClosePregnancy(assessmentDTO);
+            boolean isMiscarriage = Constants.ANC.equals(assessmentType) &&
+                    Objects.nonNull(assessmentDTO.getAssessmentDetails().getAnc()) &&
+                    Boolean.TRUE.equals(assessmentDTO.getAssessmentDetails().getAnc().getMiscarriage());
+            if (isMiscarriage) {
+                closeFollowUps(assessmentDTO, assessmentDTO.getReferralTicketType(),
+                        List.of(AppointmentType.HH_VISIT, AppointmentType.REFERRED, AppointmentType.MEDICAL_REVIEW),
+                        null, null);
+            }
         }
         if (Constants.ICCM.equals(assessmentDTO.getReferralTicketType())) {
             checkAndCloseRmnchDetails(assessmentDTO);
@@ -161,15 +169,10 @@ public class AssessmentServiceImpl implements AssessmentService {
     private void createRMNCHFollowUp(AssessmentDTO assessmentDTO) {
         String assessmentType = assessmentDTO.getAssessmentType();
         boolean isReferred = assessmentDTO.getEncounter().isReferred();
-        boolean hasNextVisitDate = Objects.nonNull(assessmentDTO.getSummary()) && Objects.nonNull(assessmentDTO.getSummary().getNextVisitDate());
-        boolean isMiscarriage = Constants.ANC.equals(assessmentType) && Objects.nonNull(assessmentDTO.getAssessmentDetails().getAnc())
-                && Boolean.TRUE.equals(assessmentDTO.getAssessmentDetails().getAnc().getMiscarriage());
-        if (isMiscarriage) {
-            closeFollowUps(assessmentDTO, assessmentDTO.getReferralTicketType(),
-                    List.of(AppointmentType.HH_VISIT, AppointmentType.REFERRED, AppointmentType.MEDICAL_REVIEW), null, null);
-        } else {
-            closeFollowUps(assessmentDTO, assessmentDTO.getReferralTicketType(), List.of(AppointmentType.HH_VISIT), null, null);
-        }
+        boolean hasNextVisitDate = Objects.nonNull(assessmentDTO.getSummary()) &&
+                Objects.nonNull(assessmentDTO.getSummary().getNextVisitDate());
+        closeFollowUps(assessmentDTO, assessmentDTO.getReferralTicketType(), List.of(AppointmentType.HH_VISIT), null,
+                null);
         if (isReferred) {
             createFollowUp(assessmentDTO, AppointmentType.REFERRED, assessmentDTO.getReferredReasons());
         }
