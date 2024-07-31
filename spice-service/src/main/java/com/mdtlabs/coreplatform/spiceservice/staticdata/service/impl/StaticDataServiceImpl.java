@@ -206,9 +206,7 @@ public class StaticDataServiceImpl implements StaticDataService {
         for (String meta : metaNames) {
             switch (meta) {
                 case Constants.SYMPTOMS:
-                    staticData.setSymptoms(Objects.isNull(type) ? modelMapper.map(metaDatas.get(Constants.SYMPTOMS),
-                            new TypeToken<List<Symptom>>() {
-                            }.getType()) : setSymptomMetaData(metaDatas, type));
+                    staticData.setSymptoms(setSymptomMetaData(metaDatas, type));
                     break;
                 case Constants.SYMPTOMS_BY_CATEGORY:
                     List<MetaDataDTO> symptomsByCategory = metaDatas.get(Constants.SYMPTOMS).stream()
@@ -266,9 +264,10 @@ public class StaticDataServiceImpl implements StaticDataService {
      */
     private List<Symptom> setSymptomMetaData(Map<String, List<MetaDataDTO>> metaDatas, String type) {
         List<MetaDataDTO> symptoms = metaDatas.get(Constants.SYMPTOMS).stream()
-                .filter(symptom -> type.equals(symptom.getType())).toList();
-        return modelMapper.map(symptoms, new TypeToken<List<Symptom>>() {
-        }.getType());
+                .filter(symptom -> Objects.isNull(type)
+                        ? symptom.getCategory() == null
+                        : symptom.getType().equals(type)).toList();
+        return modelMapper.map(symptoms, new TypeToken<List<Symptom>>() {}.getType());
     }
 
     /**

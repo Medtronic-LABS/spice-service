@@ -83,11 +83,15 @@ public class MedicalReviewServiceImpl implements MedicalReviewService {
     @Override
     public GeneralMedicalReviewSummaryDTO saveSummaryDetails(GeneralMedicalReviewSummaryDTO summaryDTO) {
         if (Constants.RECOVERED.equals(summaryDTO.getPatientStatus()) && Constants.ICCM.equals(summaryDTO.getCategory())) {
-            closeFollowUps(summaryDTO.getMemberId(), Constants.RMNCH, List.of(AppointmentType.HH_VISIT,
-                    AppointmentType.REFERRED, AppointmentType.MEDICAL_REVIEW), Constants.CHILDHOOD_VISIT);
+            closeFollowUps(summaryDTO.getMemberId(),
+                    Constants.CHILDHOOD_VISIT,
+                    List.of(AppointmentType.HH_VISIT, AppointmentType.REFERRED, AppointmentType.MEDICAL_REVIEW),
+                    null);
         }
-        GeneralMedicalReviewSummaryDTO medicalReviewSummary = fhirServiceApiInterface.createMedicalReviewSummary(CommonUtil.getAuthToken(),
-                CommonUtil.getClient(), summaryDTO);
+        GeneralMedicalReviewSummaryDTO medicalReviewSummary = fhirServiceApiInterface.createMedicalReviewSummary(
+                CommonUtil.getAuthToken(),
+                CommonUtil.getClient(),
+                summaryDTO);
         createMedicalReviewFollowUp(summaryDTO);
         return medicalReviewSummary;
     }
