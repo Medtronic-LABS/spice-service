@@ -21,8 +21,6 @@ public class LabTestCustomizationDTO {
 
     private String testName;
 
-    private int displayOrder;
-
     private String formInput;
 
     private Long countryId;
@@ -30,4 +28,7 @@ public class LabTestCustomizationDTO {
     private String tenantId;
 
     private Date updatedAt;
+
+    private Code codeDetails;
+
 }

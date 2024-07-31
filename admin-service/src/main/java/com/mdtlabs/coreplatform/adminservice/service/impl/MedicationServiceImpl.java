@@ -16,6 +16,7 @@ import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 
+import com.mdtlabs.coreplatform.adminservice.model.dto.Code;
 import com.mdtlabs.coreplatform.adminservice.model.dto.MedicationDTO;
 import com.mdtlabs.coreplatform.adminservice.model.entity.Classification;
 import com.mdtlabs.coreplatform.adminservice.model.entity.DosageForm;
@@ -272,16 +273,16 @@ public class MedicationServiceImpl implements MedicationService {
      * Splits a given code detail's code string into individual codes, creates a list of {@link Medication.Code} objects,
      * and sets the system URL and display name for each code.
      * <p>
-     * This method takes a {@link MedicationDTO.Code} object, which contains a comma-separated string of codes and a URL,
+     * This method takes a {@link Code} object, which contains a comma-separated string of codes and a URL,
      * and a medication name. It splits the string into individual codes, then for each code, it creates a new
      * {@link Medication.Code} object, sets the code, system URL, and display name, and adds it to a list.
      * </p>
      *
-     * @param codeDetails The {@link MedicationDTO.Code} object containing the comma-separated codes and the system URL.
+     * @param codeDetails The {@link Code} object containing the comma-separated codes and the system URL.
      * @param name        The name of the medication to set as the display name for each code.
      * @return A list of {@link Medication.Code} objects with the code, system URL, and display name set.
      */
-    private List<Medication.Code> setCodes(MedicationDTO.Code codeDetails, String name) {
+    private List<Medication.Code> setCodes(Code codeDetails, String name) {
         List<Medication.Code> codeList = new ArrayList<>();
         List<String> codes = Arrays.asList(codeDetails.getCode().split(","));
         codes.stream().forEach(code -> {
@@ -299,7 +300,7 @@ public class MedicationServiceImpl implements MedicationService {
      * <p>
      * This method iterates over each {@link Medication} entity in the provided list, creating a new {@link MedicationDTO}
      * object for each, and populating it with the corresponding properties from the {@link Medication} entity. It also
-     * converts the {@link Medication.Code} objects associated with each {@link Medication} into a {@link MedicationDTO.Code}
+     * converts the {@link Medication.Code} objects associated with each {@link Medication} into a {@link Code}
      * object and sets it in the {@link MedicationDTO}. The resulting list of {@link MedicationDTO}s is then returned.
      * </p>
      *
@@ -329,16 +330,16 @@ public class MedicationServiceImpl implements MedicationService {
     /**
      * Sets the medication code details for a given list of medication codes.
      * <p>
-     * This method aggregates all codes from a list of {@link Medication.Code} objects into a single {@link MedicationDTO.Code} object.
+     * This method aggregates all codes from a list of {@link Medication.Code} objects into a single {@link Code} object.
      * It concatenates all codes into a comma-separated string and sets the system URL from the first code in the list, assuming all codes
      * share the same system URL. This method is useful for preparing medication code information in a format suitable for data transfer objects.
      * </p>
      *
-     * @param codes A list of {@link Medication.Code} objects representing the codes to be aggregated.
-     * @return A {@link MedicationDTO.Code} object containing the aggregated code details.
+     * @param codes A list of {@link Code} objects representing the codes to be aggregated.
+     * @return A {@link Code} object containing the aggregated code details.
      */
-    private MedicationDTO.Code setMedicationCodeDetails(List<Medication.Code> codes) {
-        MedicationDTO.Code codeDetails = new MedicationDTO.Code();
+    private Code setMedicationCodeDetails(List<Medication.Code> codes) {
+        Code codeDetails = new Code();
         codeDetails.setCode(codes.stream()
                 .map(Medication.Code::getCode)
                 .collect(Collectors.joining(", ")));

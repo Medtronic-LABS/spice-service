@@ -1,11 +1,15 @@
 package com.mdtlabs.coreplatform.adminservice.model.entity;
 
 import java.io.Serial;
+import java.io.Serializable;
+import java.util.List;
 
+import com.vladmihalcea.hibernate.type.json.JsonBinaryType;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 
 import lombok.Data;
+import org.hibernate.annotations.Type;
 
 import com.mdtlabs.coreplatform.adminservice.constants.FieldConstants;
 import com.mdtlabs.coreplatform.commonservice.common.model.entity.TenantBaseEntity;
@@ -36,4 +40,18 @@ public class LabTestCustomization extends TenantBaseEntity {
 
     @Column(name = FieldConstants.COUNTRY_ID)
     private Long countryId;
+
+    @Type(value = JsonBinaryType.class)
+    @Column(name = FieldConstants.CODES, columnDefinition = "jsonb")
+    private Code codes;
+
+    @Data
+    public static class Code implements Serializable {
+
+        private String code;
+
+        private String system;
+
+        private String display;
+    }
 }

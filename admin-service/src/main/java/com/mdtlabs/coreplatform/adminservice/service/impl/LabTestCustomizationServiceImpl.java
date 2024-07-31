@@ -1,23 +1,22 @@
 package com.mdtlabs.coreplatform.adminservice.service.impl;
 
+import java.util.ArrayList;
 import java.util.List;
-import java.util.Map;
 import java.util.Objects;
 
 import org.modelmapper.Conditions;
 import org.modelmapper.ModelMapper;
-import org.modelmapper.TypeToken;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 
 import com.mdtlabs.coreplatform.adminservice.apiinterface.FhirServiceApiInterface;
+import com.mdtlabs.coreplatform.adminservice.model.dto.Code;
 import com.mdtlabs.coreplatform.adminservice.model.dto.LabTestCustomizationDTO;
 import com.mdtlabs.coreplatform.adminservice.model.entity.LabTestCustomization;
 import com.mdtlabs.coreplatform.adminservice.repository.LabTestCustomizationRepository;
 import com.mdtlabs.coreplatform.adminservice.service.LabTestCustomizationService;
-import com.mdtlabs.coreplatform.commonservice.common.CommonUtil;
 import com.mdtlabs.coreplatform.commonservice.common.Constants;
 import com.mdtlabs.coreplatform.commonservice.common.contexts.UserContextHolder;
 import com.mdtlabs.coreplatform.commonservice.common.exception.DataNotAcceptableException;
@@ -56,7 +55,10 @@ public class LabTestCustomizationServiceImpl implements LabTestCustomizationServ
             throw new DataNotAcceptableException(12009, String.valueOf(labTestCustomizationDTO.getUniqueName()));
         }
         LabTestCustomization labTestCustomization = mapper.map(labTestCustomizationDTO, LabTestCustomization.class);
-        return mapper.map(labTestCustomizationRepository.save(labTestCustomization), LabTestCustomizationDTO.class);
+        labTestCustomization.setCodes(setCodes(labTestCustomizationDTO.getCodeDetails(), labTestCustomizationDTO.getTestName()));
+        LabTestCustomizationDTO response = mapper.map(labTestCustomizationRepository.save(labTestCustomization), LabTestCustomizationDTO.class);
+        response.setCodeDetails(setCodeDetails(labTestCustomization.getCodes()));
+        return response;
     }
 
     /**
@@ -71,7 +73,9 @@ public class LabTestCustomizationServiceImpl implements LabTestCustomizationServ
         if (Objects.isNull(labTestCustomization)) {
             throw new DataNotFoundException(1010);
         }
-        return mapper.map(labTestCustomization, LabTestCustomizationDTO.class);
+        LabTestCustomizationDTO response = mapper.map(labTestCustomization, LabTestCustomizationDTO.class);
+        response.setCodeDetails(setCodeDetails(labTestCustomization.getCodes()));
+        return response;
     }
 
     /**
@@ -81,15 +85,19 @@ public class LabTestCustomizationServiceImpl implements LabTestCustomizationServ
         if (Objects.isNull(requestDTO.getName())) {
             throw new DataNotFoundException(1004);
         }
+        LabTestCustomizationDTO response = null;
         Long countryId = Objects.nonNull(requestDTO.getCountryId())
                 ? requestDTO.getCountryId()
                 : UserContextHolder.getUserDto().getCountry().getId();
         LabTestCustomization labTestCustomization =
                 labTestCustomizationRepository.findByUniqueNameAndCountryIdAndIsDeletedFalseAndIsActiveTrue(
                         requestDTO.getName(), countryId);
-        return Objects.nonNull(labTestCustomization)
-                ? mapper.map(labTestCustomization, LabTestCustomizationDTO.class)
-                : null;
+        if (Objects.nonNull(labTestCustomization)) {
+            response = mapper.map(labTestCustomization, LabTestCustomizationDTO.class);
+            response.setCodeDetails(setCodeDetails(labTestCustomization.getCodes()));
+            return response;
+        }
+        return null;
     }
 
     /**
@@ -111,9 +119,12 @@ public class LabTestCustomizationServiceImpl implements LabTestCustomizationServ
                         countryId,
                         pageable);
         if (!Objects.isNull(labTestCustomizations) && !labTestCustomizations.isEmpty()) {
-            List<LabTestCustomizationDTO> labTestCustomizationDTOS = mapper.map(labTestCustomizations.stream().toList(),
-                    new TypeToken<List<LabTestCustomizationDTO>>() {
-                    }.getType());
+            List<LabTestCustomizationDTO> labTestCustomizationDTOS = new ArrayList<>();
+            labTestCustomizations.stream().forEach(labTestCustomization -> {
+                LabTestCustomizationDTO labTestCustomizationDTO = mapper.map(labTestCustomization, LabTestCustomizationDTO.class);
+                labTestCustomizationDTO.setCodeDetails(setCodeDetails(labTestCustomization.getCodes()));
+                labTestCustomizationDTOS.add(labTestCustomizationDTO);
+            });
             response.setData(labTestCustomizationDTOS);
             response.setTotalCount(labTestCustomizations.getTotalElements());
         }
@@ -134,9 +145,14 @@ public class LabTestCustomizationServiceImpl implements LabTestCustomizationServ
         }
         LabTestCustomization labTestCustomization = mapper.map(labTestCustomizationDTO, LabTestCustomization.class);
         mapper.getConfiguration().setPropertyCondition(Conditions.isNotNull());
+        labTestCustomization.setCodes(Objects.nonNull(labTestCustomizationDTO.getCodeDetails())
+                ? setCodes(labTestCustomizationDTO.getCodeDetails(), labTestCustomizationDTO.getTestName())
+                : existingLabTestCustomization.getCodes());
         mapper.map(labTestCustomization, existingLabTestCustomization);
-        return mapper.map(labTestCustomizationRepository.save(existingLabTestCustomization),
+        LabTestCustomizationDTO response = mapper.map(labTestCustomizationRepository.save(existingLabTestCustomization),
                 LabTestCustomizationDTO.class);
+        response.setCodeDetails(setCodeDetails(existingLabTestCustomization.getCodes()));
+        return response;
     }
 
     /**
@@ -155,4 +171,41 @@ public class LabTestCustomizationServiceImpl implements LabTestCustomizationServ
         labTestCustomization.setActive(false);
         labTestCustomizationRepository.save(labTestCustomization);
     }
+
+    /**
+     *
+     * To set Codes in labTestCustomization from labTestCustomization code details.
+     *
+     * @param codeDetails labTestCustomization code details.
+     * @param name labTestCustomization name.
+     * @return labTestCustomization code details.
+     */
+    private LabTestCustomization.Code setCodes(Code codeDetails, String name) {
+        if (Objects.nonNull(codeDetails)) {
+            LabTestCustomization.Code code = new LabTestCustomization.Code();
+            code.setCode(codeDetails.getCode());
+            code.setSystem(codeDetails.getUrl());
+            code.setDisplay(name);
+            return code;
+        }
+        return null;
+    }
+
+    /**
+     *
+     * To set code details in labTestCustomizationDTO from codeDetails of labTestCustomization.
+     *
+     * @param codes codeDetails of labTestCustomization.
+     * @return codeDetails of labTestCustomization.
+     */
+    private Code setCodeDetails(LabTestCustomization.Code codes) {
+        if (Objects.nonNull(codes)) {
+            Code code = new Code();
+            code.setCode(codes.getCode());
+            code.setUrl(codes.getSystem());
+            return code;
+        }
+        return null;
+    }
+
 }

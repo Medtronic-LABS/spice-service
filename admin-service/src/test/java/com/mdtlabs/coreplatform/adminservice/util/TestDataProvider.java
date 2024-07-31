@@ -15,6 +15,7 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
 import com.mdtlabs.coreplatform.adminservice.model.dto.ChiefdomDTO;
+import com.mdtlabs.coreplatform.adminservice.model.dto.Code;
 import com.mdtlabs.coreplatform.adminservice.model.dto.DistrictDTO;
 import com.mdtlabs.coreplatform.adminservice.model.dto.HealthFacilityDTO;
 import com.mdtlabs.coreplatform.adminservice.model.dto.LabTestCustomizationDTO;
@@ -223,8 +224,8 @@ public class TestDataProvider {
         return medication;
     }
 
-    public static MedicationDTO.Code getCode() {
-        MedicationDTO.Code code = new MedicationDTO.Code();
+    public static Code getCode() {
+        Code code = new Code();
         code.setCode(TestConstants.STRING_ONE);
         code.setUrl(TestConstants.STRING_ONE);
         return code;
@@ -333,7 +334,6 @@ public class TestDataProvider {
         labTestCustomizationDTO.setCountryId(1l);
         labTestCustomizationDTO.setTestName(Constants.NAME);
         labTestCustomizationDTO.setUniqueName(Constants.NAME);
-        labTestCustomizationDTO.setDisplayOrder(1);
         labTestCustomizationDTO.setFormInput(Constants.FORM_LAYOUT);
         return labTestCustomizationDTO;
     }
