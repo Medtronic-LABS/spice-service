@@ -42,4 +42,6 @@ public class PncChildMedicalReviewDTO {
 
     private EncounterDetailsDTO encounter;
 
+    private List<PrescriptionDTO> prescriptions;
+
 }
