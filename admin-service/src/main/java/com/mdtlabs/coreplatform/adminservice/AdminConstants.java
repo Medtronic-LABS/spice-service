@@ -57,4 +57,9 @@ public class AdminConstants {
     public static final String KEY_DISTRICT_TENANT_ID = "districtTenantId";
     public static final String KEY_CHIEFDOM_TENANT_ID = "chiefdomTenantId";
     public static final String KEY_PARENT_TENANT_ID = "parentTenantId";
+
+    public static final int ZERO = 0;
+    public static final int THREE = 3;
+    public static final int FOUR = 4;
+    public static final int NINE = 9;
 }
