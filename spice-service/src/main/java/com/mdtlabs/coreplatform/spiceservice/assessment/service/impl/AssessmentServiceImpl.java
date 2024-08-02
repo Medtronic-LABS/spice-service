@@ -152,6 +152,7 @@ public class AssessmentServiceImpl implements AssessmentService {
      */
     private void createICCMFollowUp(AssessmentDTO assessmentDTO) {
         boolean isReferred = assessmentDTO.getEncounter().isReferred();
+        boolean isRecovered = Constants.RECOVERED.equals(assessmentDTO.getPatientStatus());
         String referralTicketType = assessmentDTO.getReferralTicketType();
         boolean hasNextVisitDate = Objects.nonNull(assessmentDTO.getSummary()) && Objects.nonNull(assessmentDTO.getSummary().getNextVisitDate());
         if (isReferred) {
@@ -161,8 +162,12 @@ public class AssessmentServiceImpl implements AssessmentService {
         } else if (hasNextVisitDate) {
             createFollowUp(assessmentDTO,
                     AppointmentType.HH_VISIT, assessmentDTO.getReferredReasons());
-        } else if (Objects.nonNull(assessmentDTO.getFollowUp()) && assessmentDTO.getFollowUp().getEncounterType().equals(referralTicketType)) {
-            closeFollowUps(assessmentDTO, assessmentDTO.getReferralTicketType(), List.of(AppointmentType.HH_VISIT), null, assessmentDTO.getFollowUp().getReason());
+        } else if (isRecovered) {
+            closeFollowUps(assessmentDTO, assessmentDTO.getReferralTicketType(), List.of(AppointmentType.REFERRED), null, Constants.MUAC_UPPER_CASE);
+            if (Objects.nonNull(assessmentDTO.getFollowUp()) && assessmentDTO.getFollowUp().getEncounterType().equals(referralTicketType)) {
+                closeFollowUps(assessmentDTO, assessmentDTO.getReferralTicketType(), List.of(AppointmentType.HH_VISIT,
+                        AppointmentType.REFERRED), null, assessmentDTO.getFollowUp().getReason());
+            }
         }
     }
 
@@ -179,10 +184,15 @@ public class AssessmentServiceImpl implements AssessmentService {
     private void createRMNCHFollowUp(AssessmentDTO assessmentDTO) {
         String assessmentType = assessmentDTO.getAssessmentType();
         boolean isReferred = assessmentDTO.getEncounter().isReferred();
+        boolean isRecovered = Constants.RECOVERED.equals(assessmentDTO.getPatientStatus());
         boolean hasNextVisitDate = Objects.nonNull(assessmentDTO.getSummary()) &&
                 Objects.nonNull(assessmentDTO.getSummary().getNextVisitDate());
         closeFollowUps(assessmentDTO, assessmentDTO.getReferralTicketType(), List.of(AppointmentType.HH_VISIT), null,
                 null);
+        if (isRecovered) {
+            closeFollowUps(assessmentDTO, assessmentDTO.getReferralTicketType(), List.of(AppointmentType.REFERRED), null,
+                    null);
+        }
         if (isReferred) {
             createFollowUp(assessmentDTO, AppointmentType.REFERRED, assessmentDTO.getReferredReasons());
         }

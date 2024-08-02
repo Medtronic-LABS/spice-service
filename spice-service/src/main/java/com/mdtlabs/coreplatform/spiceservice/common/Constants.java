@@ -51,7 +51,7 @@ public class Constants {
     public static final int TWO = 2;
     public static final int SEVEN = 7;
     public static final int OFFLINE_RESOURCE_LIST_SKIP = 0;
-    public static final int OFFLINE_RESOURCE_LIST_LIMIT = 249;
+    public static final int OFFLINE_RESOURCE_LIST_LIMIT = 1000;
     public static final String COMMA = ",";
     public static final String EMPTY_STRING = "";
     public static final String HYPHEN = "-";
@@ -107,6 +107,7 @@ public class Constants {
     public static final String SIGNATURE_FILE_NAME = "prescsign.jpeg";
     public static final String DOSAGE_FREQUENCY = "dosage_frequency";
     public static final String MUAC = "muac";
+    public static final String MUAC_UPPER_CASE = "MUAC";
     public static final String MUAC_RED = "Red";
     public static final String MUAC_YELLOW = "Yellow";
     public static final String MUAC_GREEN = "Green";
