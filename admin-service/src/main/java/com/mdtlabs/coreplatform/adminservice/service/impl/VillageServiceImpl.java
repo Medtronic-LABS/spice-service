@@ -193,7 +193,7 @@ public class VillageServiceImpl implements VillageService {
                         Organization organization = null;
                         Map<String, Long> districts = countryDistrict.get(countryName);
 
-                        if (AdminConstants.THREE == rowMap.get(AdminConstants.CHIEFDOM_CODE).length() && AdminConstants.FOUR == rowMap.get(AdminConstants.VILLAGE_CODE).length()) {
+                        if (AdminConstants.THREE >= rowMap.get(AdminConstants.CHIEFDOM_CODE).length() && AdminConstants.FOUR >= rowMap.get(AdminConstants.VILLAGE_CODE).length()) {
                             if (districts.containsKey(districtName)) {
                                 districtId = districts.get(districtName);
                             } else {
