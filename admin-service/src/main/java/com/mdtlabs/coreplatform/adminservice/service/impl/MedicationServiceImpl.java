@@ -320,7 +320,7 @@ public class MedicationServiceImpl implements MedicationService {
             medicationDTO.setDosageFormName(medication.getDosageFormName());
             medicationDTO.setBrandName(medication.getBrandName());
             medicationDTO.setClassificationName(medication.getClassificationName());
-            medicationDTO.setCodeDetails(Objects.nonNull(medication.getCodes())
+            medicationDTO.setCodeDetails((Objects.nonNull(medication.getCodes()) && !medication.getCodes().isEmpty())
                     ? setMedicationCodeDetails(medication.getCodes()) : null);
             medicationDTOs.add(medicationDTO);
         });
