@@ -3,6 +3,7 @@ package com.mdtlabs.coreplatform.spiceservice.apiinterface;
 import java.util.List;
 import java.util.Map;
 
+import com.mdtlabs.coreplatform.spiceservice.common.dto.ScreeningLogRequestDTO;
 import feign.FeignException;
 import org.springframework.cloud.openfeign.FeignClient;
 import org.springframework.http.ResponseEntity;
@@ -151,6 +152,18 @@ public interface FhirServiceApiInterface {
      */
     @PostMapping("/assessment/create")
     public AssessmentDTO assessmentCreate(@RequestHeader("Authorization") String authToken, @RequestHeader("client") String client, @RequestBody AssessmentDTO assessmentDTO) throws FeignException;
+
+    /**
+     * To create screening log
+     *
+     * @param authToken     auth token
+     * @param client        auth client
+     * @param screeningDTO  screening log details
+     * @return created screening log details
+     */
+    @PostMapping("/screening/create")
+    public String screeningCreate(@RequestHeader("Authorization") String authToken, @RequestHeader("client") String client, @RequestBody ScreeningLogRequestDTO screeningDTO) throws FeignException;
+
 
     /**
      * Search  Patient in FHIR DB

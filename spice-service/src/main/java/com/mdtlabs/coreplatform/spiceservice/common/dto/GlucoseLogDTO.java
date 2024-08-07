@@ -1,0 +1,23 @@
+package com.mdtlabs.coreplatform.spiceservice.common.dto;
+
+import lombok.Data;
+
+import java.util.Date;
+import java.util.List;
+
+/**
+ * This DTO class for Glucose log details.
+ *
+ * @author Gokul A created on Aug 12, 2024
+ */
+@Data
+public class GlucoseLogDTO {
+    private String glucoseUnit;
+    private double glucose;
+    private Date glucoseDateTime;
+    private String glucoseType;
+    private List<DiabetesDTO> diabetes;
+    private double glucoseValue;
+    private Boolean isBeforeDiabetesDiagnosis;
+    private Date lastMealTime;
+}
