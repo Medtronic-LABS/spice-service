@@ -11,6 +11,7 @@ import java.util.stream.Collectors;
 import org.modelmapper.Conditions;
 import org.modelmapper.ModelMapper;
 import org.modelmapper.TypeToken;
+import org.modelmapper.convention.MatchingStrategies;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
@@ -168,10 +169,12 @@ public class HealthFacilityServiceImpl implements HealthFacilityService {
             response.setTotalCount(0L);
             return response;
         }
+        ModelMapper modelMapper = new ModelMapper();
+        modelMapper.getConfiguration().setMatchingStrategy(MatchingStrategies.STRICT);
         Page<HealthFacility> healthFacilities = getHealthFacilitiesPage(request);
 
         if (!Objects.isNull(healthFacilities) && !healthFacilities.isEmpty()) {
-            response.setData(new ModelMapper().map(healthFacilities.stream().toList(), new TypeToken<List<HealthFacilityDTO>>() {
+            response.setData(modelMapper.map(healthFacilities.toList(), new TypeToken<List<HealthFacilityDTO>>() {
             }.getType()));
             response.setTotalCount(healthFacilities.getTotalElements());
         }

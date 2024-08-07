@@ -1,12 +1,16 @@
 package com.mdtlabs.coreplatform.adminservice.model.dto;
 
 import java.util.List;
+import java.util.Objects;
 
+import com.mdtlabs.coreplatform.commonservice.common.model.dto.CultureDTO;
 import com.mdtlabs.coreplatform.commonservice.common.model.dto.UserResponseDTO;
 import com.mdtlabs.coreplatform.commonservice.common.model.dto.VillageDTO;
 import com.mdtlabs.coreplatform.commonservice.common.model.entity.ClinicalWorkflow;
+import com.mdtlabs.coreplatform.commonservice.common.model.entity.Culture;
 
 import lombok.Data;
+import org.modelmapper.ModelMapper;
 
 /**
  * This is a DTO class for request handling.
@@ -54,4 +58,26 @@ public class HealthFacilityDTO {
 
     private List<UserResponseDTO> peerSupervisors;
 
+    private Culture culture;
+
+    public CultureDTO getCulture() {
+        if (!Objects.isNull(this.culture)) {
+            return new ModelMapper().map(this.culture, CultureDTO.class);
+        }
+        return null;
+    }
+
+    public ClinicalWorkflowDTO getClinicalWorkflows() {
+        if (!Objects.isNull(this.clinicalWorkflows)) {
+            return new ModelMapper().map(this.clinicalWorkflows, ClinicalWorkflowDTO.class);
+        }
+        return null;
+    }
+
+    public ClinicalWorkflowDTO getCustomizedWorkflows() {
+        if (!Objects.isNull(this.customizedWorkflows)) {
+            return new ModelMapper().map(this.customizedWorkflows, ClinicalWorkflowDTO.class);
+        }
+        return null;
+    }
 }

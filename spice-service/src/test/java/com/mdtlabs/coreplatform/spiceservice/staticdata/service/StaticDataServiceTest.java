@@ -220,8 +220,6 @@ public class StaticDataServiceTest {
         List<Culture> cultures = List.of(new Culture());
         List<Program> programs = List.of(new Program());
         Menu menu = TestDataProvider.getMenu();
-        System.out.println(UserContextHolder.getUserDto().getClient());
-        System.out.println(UserContextHolder.getUserDto().getOrganizations().stream().map(BaseEntity::getId).toList());
 
         when(adminServiceApiInterface.getHealthFacilitiesByTenants(CommonUtil.getAuthToken(), UserContextHolder.getUserDto().getClient(), 
             TestDataProvider.getSetOrganizations().stream().map(BaseEntity::getId).toList())).thenReturn(healthFacilityDTOs);

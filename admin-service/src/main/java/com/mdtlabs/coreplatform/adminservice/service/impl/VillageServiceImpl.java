@@ -164,13 +164,10 @@ public class VillageServiceImpl implements VillageService {
                             String cellValue = formatter.formatCellValue(cell);
                             rowMap.put(getHeader(cell, formatter), cellValue);
                         }
-
-                        System.out.println("row " + rowMap);
-                        Long countryId = null;
-                        Long countyId = null;
-                        Long subCountyId = null;
-                        Long villageId = null;
-
+                        Long countryId;
+                        Long countyId;
+                        Long subCountyId;
+                        Long villageId;
                         String countryName = rowMap.get(AdminConstants.COUNTRY);
                         String countyName = rowMap.get(AdminConstants.COUNTY);
                         String subCountyName = rowMap.get(AdminConstants.SUB_COUNTY_COLUMN);
@@ -189,8 +186,7 @@ public class VillageServiceImpl implements VillageService {
                         if (country.containsKey(countryName)) {
                             countryId = country.get(countryName);
                         } else {
-                            System.out.println("3333333333333333");
-
+                            Logger.logError("Country name is unavailable");
                             throw new DataNotFoundException(10001);
                         }
                         Organization organization = null;
@@ -236,7 +232,6 @@ public class VillageServiceImpl implements VillageService {
             redisTemplate.delete(Constants.ORGANIZATION_REDIS_KEY);
         } catch (DataNotFoundException | IOException ioException) {
             Logger.logError(StringUtil.constructString(ErrorConstants.INVALID_FILE));
-            System.out.println("7666666654324546");
             throw new DataNotFoundException(10004);
         }
     }

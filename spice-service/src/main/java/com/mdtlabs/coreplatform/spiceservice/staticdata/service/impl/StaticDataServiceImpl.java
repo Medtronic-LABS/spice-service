@@ -393,11 +393,11 @@ public class StaticDataServiceImpl implements StaticDataService {
                     responseForms.add(mapper.map(formMeta, FormMetaDTO.class));
                 });
             }
-            List<ClinicalWorkflow> tools = adminServiceApiInterface.getClinicalWorkflows(CommonUtil.getAuthToken(),
-                    CommonUtil.getClient(), request.getWorkflowIds());
-            response.setClinicalTools(tools);
             response.setFormData(responseForms);
         }
+        List<ClinicalWorkflow> tools = adminServiceApiInterface.getClinicalWorkflows(CommonUtil.getAuthToken(),
+                CommonUtil.getClient(), request.getWorkflowIds());
+        response.setClinicalTools(tools);
         return response;
     }
 

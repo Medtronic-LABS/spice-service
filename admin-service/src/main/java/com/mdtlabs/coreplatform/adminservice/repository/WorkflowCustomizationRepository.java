@@ -28,7 +28,8 @@ public interface WorkflowCustomizationRepository extends JpaRepository<WorkflowC
         + " AND (:category IS NULL OR workflowCustomization.category = :category)"
         + " AND (:type IS NULL OR upper(workflowCustomization.type) = upper(:type))"
         + " AND (:clinicalWorkflowId IS NULL OR workflowCustomization.clinicalWorkflowId = :clinicalWorkflowId) "
-        + " AND workflowCustomization.isDeleted= false AND workflowCustomization.tenantId=:tenantId";
+            + " AND (:countyId IS NULL OR workflowCustomization.countyId = :countyId) "
+            + " AND workflowCustomization.isDeleted= false AND workflowCustomization.tenantId=:tenantId";
 
 
     public static final String GET_FORMS_BY_WORKFLOW  = "SELECT workflowCustomization FROM "
@@ -74,7 +75,7 @@ public interface WorkflowCustomizationRepository extends JpaRepository<WorkflowC
     public List<WorkflowCustomization> getWorkflowCustomization(@Param(Constants.COUNTRY_ID) Long countryId,
         @Param(FieldConstants.CATEGORY) String category,
         @Param(Constants.TYPE) String type, @Param(Constants.CLINICAL_WORKFLOW_ID) Long clinicalWorkflowId,
-        @Param(Constants.TENANT_PARAMETER_NAME) Long tenanatId);
+        @Param(Constants.TENANT_PARAMETER_NAME) Long tenantId, @Param(Constants.COUNTY_ID) Long countyId);
 
     /**
      * <p>

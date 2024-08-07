@@ -64,7 +64,7 @@ public class WorkflowCustomizationServiceImpl implements WorkflowCustomizationSe
             customizationRequestDto.getCountryId(), 
             customizationRequestDto.getCategory(), customizationRequestDto.getType(),
             customizationRequestDto.getClinicalWorkflowId(),
-            customizationRequestDto.getTenantId());
+            customizationRequestDto.getTenantId(), customizationRequestDto.getCountyId());
         return Objects.isNull(workflowCustomizations) || workflowCustomizations.isEmpty() ? null
             : workflowCustomizations.get(Constants.ZERO);
     }
