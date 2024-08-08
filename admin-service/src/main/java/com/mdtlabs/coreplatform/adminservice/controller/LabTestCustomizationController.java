@@ -46,13 +46,11 @@ public class LabTestCustomizationController {
      * Retrieve a LabTestCustomization based on the provided search criteria.
      *
      * @param requestDTO The DTO containing the search criteria.
-     * @return The retrieved LabTestCustomizationDTO wrapped in a SuccessResponse.
+     * @return The retrieved LabTestCustomizationDTO.
      */
     @PostMapping("/search")
-    public SuccessResponse<LabTestCustomizationDTO> getLabTestCustomization(@RequestBody SearchRequestDTO requestDTO) {
-        return new SuccessResponse<>(SuccessCode.GET_LABTEST,
-                labTestCustomizationService.getLabTestCustomization(requestDTO),
-                HttpStatus.OK);
+    public LabTestCustomizationDTO getLabTestCustomization(@RequestBody SearchRequestDTO requestDTO) {
+        return labTestCustomizationService.getLabTestCustomization(requestDTO);
     }
 
     @PostMapping("/get-by-unique-name")

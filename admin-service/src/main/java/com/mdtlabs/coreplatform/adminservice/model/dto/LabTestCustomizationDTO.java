@@ -27,8 +27,6 @@ public class LabTestCustomizationDTO {
 
     private String tenantId;
 
-    private Date updatedAt;
-
     private Code codeDetails;
 
 }

@@ -12,6 +12,7 @@ import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestHeader;
 
+import com.mdtlabs.coreplatform.commonservice.common.CommonUtil;
 import com.mdtlabs.coreplatform.spiceservice.FeignConfig;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.AssessmentDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.BirthHistoryDTO;
@@ -25,6 +26,8 @@ import com.mdtlabs.coreplatform.spiceservice.common.dto.HouseholdMemberDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.HouseholdMemberSequenceDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.HouseholdSequenceDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.IccmResponseDTO;
+import com.mdtlabs.coreplatform.spiceservice.common.dto.LabTestDTO;
+import com.mdtlabs.coreplatform.spiceservice.common.dto.LabTestRequestDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.MedicalReviewHistoryDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.MedicalReviewPregnancyDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.MedicalReviewPregnancySummaryDetailsDTO;
@@ -632,4 +635,59 @@ public interface FhirServiceApiInterface {
      */
     @PostMapping("/medical-review/birth-history")
     BirthHistoryDTO getBirthHistory(@RequestHeader("Authorization") String token, @RequestHeader("client") String client, @RequestBody RequestDTO requestDTO);
+
+    /**
+     * <p>
+     *  To create or update an investigation details.
+     * </p>
+     *
+     * @param token authorization token
+     * @param client client
+     * @param requestDTO investigation details
+     * @return response
+     */
+    @PostMapping("/investigation/create")
+    Map<String, String> createOrUpdateInvestigation(@RequestHeader("Authorization") String token,
+                                     @RequestHeader("client") String client, @RequestBody LabTestRequestDTO requestDTO);
+
+    /**
+     * <p>
+     *  To retrieve or get the investigation details.
+     * </p>
+     *
+     * @param token authorization token
+     * @param client client
+     * @param requestDTO investigation details
+     * @return response
+     */
+    @PostMapping("investigation/details")
+    LabTestDTO getInvestigatedDetails(@RequestHeader("Authorization") String token,
+                                      @RequestHeader("client") String client, @RequestBody RequestDTO requestDTO);
+
+    /**
+     * <p>
+     *  To retrieve the investigation details by encounter.
+     * </p>
+     *
+     * @param token authorization token
+     * @param client client
+     * @param requestDTO investigation details
+     * @return response
+     */
+    @PostMapping("/investigation/list")
+    List<LabTestDTO> getInvestigationsByEncounter(@RequestHeader("Authorization") String token,
+                             @RequestHeader("client") String client, @RequestBody RequestDTO requestDTO);
+
+    /**
+     *  <p>
+     *      To remove the investigation details by using investigation id.
+     *  <p/>
+     * @param token authentication token
+     * @param client client
+     * @param requestDTO investigation details
+     * @return response
+     */
+    @PostMapping("investigation/remove")
+    Map<String,String> removeInvestigation(@RequestHeader("Authorization") String token,
+                             @RequestHeader("client") String client, @RequestBody RequestDTO requestDTO);
 }

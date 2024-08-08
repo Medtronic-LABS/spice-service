@@ -1,0 +1,90 @@
+package com.mdtlabs.coreplatform.spiceservice.labtest.controller;
+
+import java.util.List;
+import java.util.Map;
+
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.http.HttpStatus;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestBody;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RestController;
+
+import com.mdtlabs.coreplatform.spiceservice.common.dto.LabTestDTO;
+import com.mdtlabs.coreplatform.spiceservice.common.dto.LabTestRequestDTO;
+import com.mdtlabs.coreplatform.spiceservice.common.dto.RequestDTO;
+import com.mdtlabs.coreplatform.spiceservice.labtest.service.InvestigationService;
+import com.mdtlabs.coreplatform.spiceservice.message.SuccessCode;
+import com.mdtlabs.coreplatform.spiceservice.message.SuccessResponse;
+
+/**
+ * <p>
+ *     Controller class for investigation Details.
+ * </p>
+ *
+ * @author Jaganathan R Jul 30, 2024
+ */
+@RestController
+@RequestMapping("/investigation")
+public class InvestigationController {
+
+    @Autowired
+    private InvestigationService investigationService;
+
+    /**
+     * <p>
+     *  This method to create or update the investigation details with and without the investigation results.
+     * </p>
+     *
+     * @param requestDTO investigation details
+     * @return response of the investigation ids wrapped in Map
+     */
+    @PostMapping("/create")
+    public SuccessResponse<Map<String, String>> createInvestigation(@RequestBody LabTestRequestDTO requestDTO) {
+        return new SuccessResponse<>(SuccessCode.INVESTIGATION_CREATE_STATUS,
+                investigationService.createOrUpdateInvestigation(requestDTO), HttpStatus.CREATED);
+    }
+
+    /**
+     * <p>
+     *     To get retrieve the investigation details by using id ana patientReference.
+     * </p>
+     *
+     * @param requestDTO investigation details
+     * @return investigation details wrapped in SuccessResponse
+     */
+    @PostMapping("/details")
+    public SuccessResponse<LabTestDTO> getInvestigatedDetails(@RequestBody RequestDTO requestDTO) {
+        return new SuccessResponse<>(SuccessCode.INVESTIGATION_HISTORY_DETAILS,
+                investigationService.getInvestigatedDetails(requestDTO), HttpStatus.OK);
+    }
+
+    /**
+     * <p>
+     *   To get or retrieve the investigation details by using the encounter and patient information.
+     * </p>
+     *
+     * @param requestDTO request details
+     * @return list of investigation details
+     */
+    @PostMapping("/list")
+    public SuccessResponse<LabTestDTO> getInvestigationByEncounter(@RequestBody RequestDTO requestDTO) {
+        List<LabTestDTO> labTests = investigationService.getInvestigationsByEncounter(requestDTO);
+        return new SuccessResponse<>(SuccessCode.INVESTIGATION_LIST, labTests,
+                Long.valueOf(labTests.size()), HttpStatus.OK);
+    }
+
+    /**
+     * <p>
+     *  To remove or delete the investigation details by using id.
+     * </p>
+     *
+     * @param requestDTO request details
+     * @return id
+     */
+    @PostMapping("/remove")
+    public SuccessResponse<Map<String,String>> removeInvestigatedDetails(@RequestBody RequestDTO requestDTO) {
+        return new SuccessResponse<>(SuccessCode.INVESTIGATION_REMOVE_STATUS,
+                investigationService.removeInvestigation(requestDTO), HttpStatus.OK);
+    }
+}

@@ -54,16 +54,14 @@ class LabTestCustomizationControllerTest {
         //given
         SearchRequestDTO requestDTO = TestDataProvider.getSearchRequestDTO();
         requestDTO.setName("ur");
-        SuccessResponse<LabTestCustomizationDTO> response = new SuccessResponse<>(SuccessCode.GET_LABTEST,
-                labTestCustomizationDTO, HttpStatus.OK);
         //when
         when(labTestCustomizationService.getLabTestCustomization(requestDTO)).thenReturn(labTestCustomizationDTO);
         //then
-        SuccessResponse<LabTestCustomizationDTO> actualResponse = labTestCustomizationController
+        LabTestCustomizationDTO actualResponse = labTestCustomizationController
                 .getLabTestCustomization(requestDTO);
         Assertions.assertNotNull(actualResponse);
-        Assertions.assertEquals(response, actualResponse);
-        Assertions.assertEquals(HttpStatus.OK, actualResponse.getStatusCode());
+        Assertions.assertEquals(labTestCustomizationDTO, actualResponse);
+        Assertions.assertEquals(labTestCustomizationDTO.getTestName(), actualResponse.getTestName());
     }
 
     @Test

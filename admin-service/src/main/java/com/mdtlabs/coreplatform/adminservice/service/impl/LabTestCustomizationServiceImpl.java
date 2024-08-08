@@ -65,16 +65,19 @@ public class LabTestCustomizationServiceImpl implements LabTestCustomizationServ
      * {@inheritDoc}
      */
     public LabTestCustomizationDTO getLabTestCustomization(SearchRequestDTO requestDTO) {
-        if (Objects.isNull(requestDTO.getId())) {
-            throw new DataNotFoundException(1002);
+        if (Objects.isNull(requestDTO.getName())) {
+            throw new DataNotFoundException(1011);
         }
+        LabTestCustomizationDTO response = null;
+        Long countryId = Objects.nonNull(requestDTO.getCountryId())
+                ? requestDTO.getCountryId()
+                : UserContextHolder.getUserDto().getCountry().getId();
         LabTestCustomization labTestCustomization =
-                labTestCustomizationRepository.findByIdAndIsDeletedFalseAndIsActiveTrue(requestDTO.getId());
-        if (Objects.isNull(labTestCustomization)) {
-            throw new DataNotFoundException(1010);
+                labTestCustomizationRepository.findByTestNameAndCountryIdAndIsDeletedFalseAndIsActiveTrue(requestDTO.getName(), countryId);
+        if (Objects.nonNull(labTestCustomization)) {
+             response = mapper.map(labTestCustomization, LabTestCustomizationDTO.class);
+            response.setCodeDetails(setCodeDetails(labTestCustomization.getCodes()));
         }
-        LabTestCustomizationDTO response = mapper.map(labTestCustomization, LabTestCustomizationDTO.class);
-        response.setCodeDetails(setCodeDetails(labTestCustomization.getCodes()));
         return response;
     }
 
@@ -95,9 +98,8 @@ public class LabTestCustomizationServiceImpl implements LabTestCustomizationServ
         if (Objects.nonNull(labTestCustomization)) {
             response = mapper.map(labTestCustomization, LabTestCustomizationDTO.class);
             response.setCodeDetails(setCodeDetails(labTestCustomization.getCodes()));
-            return response;
         }
-        return null;
+        return response;
     }
 
     /**

@@ -1,0 +1,52 @@
+package com.mdtlabs.coreplatform.spiceservice.labtest.service;
+
+import java.util.List;
+import java.util.Map;
+
+import com.mdtlabs.coreplatform.spiceservice.common.dto.LabTestDTO;
+import com.mdtlabs.coreplatform.spiceservice.common.dto.LabTestRequestDTO;
+import com.mdtlabs.coreplatform.spiceservice.common.dto.RequestDTO;
+
+public interface InvestigationService {
+
+    /**
+     *<p>
+     *    To create the investigation details.
+     *</p>
+     *
+     * @param requestDTO investigation details
+     * @return response of investigation details
+     */
+    Map<String, String> createOrUpdateInvestigation(LabTestRequestDTO requestDTO);
+
+    /**
+     *  <p>
+     *      This method to get the list of the investigatedDetails.
+     *  </p>
+     *
+     * @param requestDTO request details
+     * @return list of the investigatedDetails
+     */
+    LabTestDTO getInvestigatedDetails(RequestDTO requestDTO);
+
+    /**
+     *  <p>
+     *      This method to get the list of the investigatedDetails by using encounter.
+     *  </p>
+     *
+     * @param requestDTO request details
+     * @return list of the investigatedDetails
+     */
+    List<LabTestDTO> getInvestigationsByEncounter(RequestDTO requestDTO);
+
+    /**
+     * <p>
+     *  To remove or delete the investigation details by using investigation id.
+     * </p>
+     *
+     * @param requestDTO investigation details
+     * @return id of labTest.
+     */
+    Map<String,String> removeInvestigation(RequestDTO requestDTO);
+
+}
