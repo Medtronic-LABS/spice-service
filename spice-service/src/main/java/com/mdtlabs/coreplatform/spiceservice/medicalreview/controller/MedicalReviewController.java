@@ -91,8 +91,11 @@ public class MedicalReviewController {
      */
     @PostMapping("/mother-neonate/summary-create")
     public SuccessResponse<MotherAndNeonateSumaryDTO> createMotherAndNeonateSummaryDetails(@RequestBody MotherAndNeonateSumaryDTO requestDTO) {
-        return new SuccessResponse<>(SuccessCode.MEDICAL_REVIEW_CREATED,
-                medicalReviewService.saveMotherNeonateSummaryDetails(requestDTO), HttpStatus.OK);
+        MotherAndNeonateSumaryDTO response = new MotherAndNeonateSumaryDTO();
+        response.setMotherDTO(medicalReviewService.saveSummaryDetails(requestDTO.getMotherDTO()));
+        response.setNeonateDTO(medicalReviewService.saveSummaryDetails(requestDTO.getNeonateDTO()));
+        return new SuccessResponse<>(SuccessCode.MEDICAL_REVIEW_CREATED, response
+                , HttpStatus.OK);
     }
 
     /**

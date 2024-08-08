@@ -339,20 +339,6 @@ public interface FhirServiceApiInterface {
     public GeneralMedicalReviewSummaryDTO createMedicalReviewSummary(@RequestHeader("Authorization") String token, @RequestHeader("client") String client, @RequestBody GeneralMedicalReviewSummaryDTO requestDTO) throws FeignException;
 
     /**
-     * create Medical Review ICCM general Summary for mother and Neonate.
-     *
-     * @param token      auth Token
-     * @param client     auth Client
-     * @param requestDTO List of Medical Review Details
-     * @return List of MedicalReviewSummaryDTO
-     * @throws FeignException
-     */
-    @PostMapping("/medical-review/mother-neonate/summary-create")
-    public MotherAndNeonateSumaryDTO createMotherAndNeonateMedicalReviewSummary(
-            @RequestHeader("Authorization") String token, @RequestHeader("client") String client,
-            @RequestBody MotherAndNeonateSumaryDTO requestDTO) throws FeignException;
-
-    /**
      * Get Medical Review ICCM general Summary
      *
      * @param token      auth Token

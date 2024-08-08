@@ -59,14 +59,6 @@ public interface MedicalReviewService {
     GeneralMedicalReviewSummaryDTO saveSummaryDetails(GeneralMedicalReviewSummaryDTO summaryDTO);
 
     /**
-     * Create General Medical Review summary for both mother and Neonate.
-     *
-     * @param summaryDTO List of Medical Review Details
-     * @return GeneralMedicalReviewDTO
-     */
-    MotherAndNeonateSumaryDTO saveMotherNeonateSummaryDetails(MotherAndNeonateSumaryDTO summaryDTO);
-
-    /**
      * Creates iccm medical review for under two months
      *
      * @param iccmdto

@@ -96,15 +96,6 @@ public class MedicalReviewServiceImpl implements MedicalReviewService {
         return medicalReviewSummary;
     }
 
-    /**
-     *  {@inheritDoc}
-     */
-    @Override
-    public MotherAndNeonateSumaryDTO saveMotherNeonateSummaryDetails(
-            MotherAndNeonateSumaryDTO summaryDTO) {
-        return fhirServiceApiInterface.createMotherAndNeonateMedicalReviewSummary(
-                CommonUtil.getAuthToken(), CommonUtil.getClient(), summaryDTO);
-    }
 
     /**
      * {@inheritDoc}

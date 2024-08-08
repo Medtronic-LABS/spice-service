@@ -81,4 +81,7 @@ public class RequestDTO {
 
     private String motherPatientId;
 
+    private String closedReason;
+
+    private String closedEncounterType;
 }

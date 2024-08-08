@@ -263,6 +263,8 @@ public class FollowUpServiceImpl implements FollowUpService {
         requestDTO.setCloseReferralTicket(Boolean.TRUE);
         requestDTO.setEncounterId(callRegister.getEncounterId());
         requestDTO.setProvenance(followUp.getProvenance());
+        requestDTO.setClosedEncounterType(callRegister.getEncounterName());
+        requestDTO.setClosedReason(Constants.FOLLOW_UP);
         fhirServiceApiInterface.updateReferralTicketByMemberId(CommonUtil.getAuthToken(),
                 CommonUtil.getClient(), requestDTO);
     }
