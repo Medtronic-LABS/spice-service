@@ -60,7 +60,7 @@ public class SecurityConfiguration {
                     configuration.setAllowedOrigins(List.of(allowedOrigins.split(Constants.COMMA)));
                     configuration.setAllowedMethods(List.of(Constants.ASTERISK_SYMBOL));
                     configuration.setAllowedHeaders(List.of(Constants.ASTERISK_SYMBOL));
-//                    configuration.setAllowCredentials(Boolean.TRUE);
+                    configuration.setAllowCredentials(Boolean.TRUE);
                     return configuration;
                 }))
                 .authorizeHttpRequests((requests) -> requests.anyRequest().authenticated())
