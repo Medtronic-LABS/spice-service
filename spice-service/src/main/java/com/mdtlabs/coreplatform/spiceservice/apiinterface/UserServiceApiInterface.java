@@ -4,13 +4,17 @@ import java.util.List;
 
 import org.springframework.cloud.openfeign.FeignClient;
 import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestHeader;
 
 import com.mdtlabs.coreplatform.commonservice.common.Constants;
+import com.mdtlabs.coreplatform.commonservice.common.model.dto.SearchRequestDTO;
 import com.mdtlabs.coreplatform.commonservice.common.model.dto.UserResponseDTO;
-import com.mdtlabs.coreplatform.commonservice.common.model.dto.VillageDTO;
+import com.mdtlabs.coreplatform.commonservice.common.model.dto.UserVillageDTO;
+import com.mdtlabs.coreplatform.commonservice.common.model.dto.UserVillageResponseDTO;
 
 /**
  * Feign client interface for interacting with the user-service.
@@ -53,5 +57,21 @@ public interface UserServiceApiInterface {
     @PostMapping("/user/mobile-users")
     List<UserResponseDTO> getAllMobileUsers(@RequestHeader(Constants.AUTHORIZATION) String authorization,
                                             @RequestHeader(Constants.CLIENT) String client);
+
+    /**
+     * Retrieves all mobile users.
+     * <p>
+     * This method sends a POST request to the user-service to fetch all users marked as mobile users.
+     * The authorization token and client information are passed in the request headers.
+     * </p>
+     *
+     * @param authorization The authorization token to be included in the request header.
+     * @param client        The client information to be included in the request header.
+     * @return A list of {@link UserResponseDTO} objects, each representing a mobile user.
+     */
+    @PostMapping("/user/peer-supervisor/chw-list")
+    List<UserVillageDTO> getUsersByPeerSupervisorId(@RequestHeader(Constants.COOKIE_HEADER) String authorization,
+                                                    @RequestHeader(Constants.CLIENT) String client, @RequestBody
+                                                            SearchRequestDTO request);
 
 }

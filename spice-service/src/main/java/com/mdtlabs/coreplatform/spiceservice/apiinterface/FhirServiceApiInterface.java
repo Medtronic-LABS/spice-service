@@ -12,7 +12,7 @@ import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestHeader;
 
-import com.mdtlabs.coreplatform.commonservice.common.CommonUtil;
+import com.mdtlabs.coreplatform.commonservice.common.model.dto.FilterRequestDTO;
 import com.mdtlabs.coreplatform.spiceservice.FeignConfig;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.AssessmentDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.BirthHistoryDTO;
@@ -32,12 +32,12 @@ import com.mdtlabs.coreplatform.spiceservice.common.dto.MedicalReviewHistoryDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.MedicalReviewPregnancyDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.MedicalReviewPregnancySummaryDetailsDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.MedicalReviewRequestDTO;
-import com.mdtlabs.coreplatform.spiceservice.common.dto.MotherAndNeonateSumaryDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.MotherNeonateDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.ObservationDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.PatientDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.PatientDetailsDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.PatientRequestDTO;
+import com.mdtlabs.coreplatform.spiceservice.common.dto.PerformanceReport;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.PncMedicalReviewDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.PregnancyInfo;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.PrescriptionDTO;
@@ -676,4 +676,18 @@ public interface FhirServiceApiInterface {
     @PostMapping("investigation/remove")
     Map<String,String> removeInvestigation(@RequestHeader("Authorization") String token,
                              @RequestHeader("client") String client, @RequestBody RequestDTO requestDTO);
+                             
+    /* 
+     * Gets performance monitoring report data for the given request.
+     *
+     * @param token   - Token required for communication.
+     * @param client  - Client type in the header.
+     * @param request - Filter request that contains the actual request for fetching the user response.
+     * @return Map      - Performance monitoring report data for the given filter.
+     */
+    @PostMapping("/report/chw-performance")
+    Map<String, Map<String, PerformanceReport>> getPerformanceMonitoringReport(
+            @RequestHeader("Authorization") String token, @RequestHeader("client") String client,
+            @RequestBody FilterRequestDTO request);
+
 }
