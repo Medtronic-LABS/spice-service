@@ -93,4 +93,14 @@ public interface StaticDataService {
      * @return Boolean
      */
     boolean checkAppVersion(String appVersionReq);
+
+    /**
+     * <p>
+     * Fetch meta form data based on form name.
+     * </p>
+     *
+     * @param form - form name
+     * @return Meta form Static data
+     */
+    MetaFormDTO getMetaFormData(String form);
 }

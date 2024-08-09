@@ -49,6 +49,7 @@ import com.mdtlabs.coreplatform.spiceservice.common.dto.FrequencyDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.HealthFacilityDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.MedicalReviewStaticDataDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.MetaDTO;
+import com.mdtlabs.coreplatform.spiceservice.common.dto.MetaFormDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.StaticMetaDataResponseDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.StaticUserDataResponseDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.MetaDTO.NCDFromDTO;
@@ -62,6 +63,7 @@ import com.mdtlabs.coreplatform.spiceservice.common.model.DosageForm;
 import com.mdtlabs.coreplatform.spiceservice.common.model.DosageFrequency;
 import com.mdtlabs.coreplatform.spiceservice.common.model.Examination;
 import com.mdtlabs.coreplatform.spiceservice.common.model.FormMeta;
+import com.mdtlabs.coreplatform.spiceservice.common.model.FormMetaUi;
 import com.mdtlabs.coreplatform.spiceservice.common.model.Frequency;
 import com.mdtlabs.coreplatform.spiceservice.common.model.FrequencyType;
 import com.mdtlabs.coreplatform.spiceservice.common.model.Lifestyle;
@@ -105,6 +107,7 @@ import com.mdtlabs.coreplatform.spiceservice.staticdata.repository.RiskAlgorithm
 import com.mdtlabs.coreplatform.spiceservice.staticdata.repository.SymptomRepository;
 import com.mdtlabs.coreplatform.spiceservice.staticdata.repository.SystemicExaminationRepository;
 import com.mdtlabs.coreplatform.spiceservice.staticdata.repository.UnitRepository;
+import com.mdtlabs.coreplatform.spiceservice.staticdata.service.FormMetaService;
 import com.mdtlabs.coreplatform.spiceservice.staticdata.service.StaticDataService;
 
 /**
@@ -178,6 +181,8 @@ public class StaticDataServiceImpl implements StaticDataService {
 
     private final UnitRepository unitRepository;
 
+    private final FormMetaService formMetaService;
+
     @Autowired
     public StaticDataServiceImpl(ComorbidityRepository comorbidityRepository,
             ComplaintsRepository complaintsRepository,
@@ -208,7 +213,7 @@ public class StaticDataServiceImpl implements StaticDataService {
             ExaminationRepository examinationRepository,
             RedisTemplate<String, Map<String, List<MetaDataDTO>>> redisTemplate,
             ObstetricExaminationRepository obstetricExaminationRepository,
-            MetaRepository metaRepository) {
+            MetaRepository metaRepository, FormMetaService formMetaService) {
         this.formMetaRepository = formMetaRepository;
         this.userServiceApiInterface = userServiceApiInterface;
         this.menuRepository = menuRepository;
@@ -239,6 +244,7 @@ public class StaticDataServiceImpl implements StaticDataService {
         this.frequencyTypeRepository = frequencyTypeRepository;
         this.adminServiceApiInterface = adminServiceApiInterface;
         this.metaRepository = metaRepository;
+        this.formMetaService = formMetaService;
     }
 
     @Value("${app.smart-anc}")
@@ -959,5 +965,17 @@ public class StaticDataServiceImpl implements StaticDataService {
      */
     public boolean checkAppVersion(String appVersionReq) {
         return (null != appVersionReq && appVersion.equals(appVersionReq));
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    public MetaFormDTO getMetaFormData(String form) {
+        FormMetaUi obj = formMetaService.getMetaForms(form);
+        if (null == obj) {
+            return null;
+        }
+        return new MetaFormDTO(obj.getId(), obj.getFormName(),
+                obj.getComponents());
     }
 }

@@ -11,6 +11,7 @@ import com.mdtlabs.coreplatform.commonservice.common.model.entity.Culture;
 
 import lombok.Data;
 import org.modelmapper.ModelMapper;
+import org.modelmapper.TypeToken;
 
 /**
  * This is a DTO class for request handling.
@@ -67,16 +68,18 @@ public class HealthFacilityDTO {
         return null;
     }
 
-    public ClinicalWorkflowDTO getClinicalWorkflows() {
+    public List<ClinicalWorkflowDTO> getClinicalWorkflows() {
         if (!Objects.isNull(this.clinicalWorkflows)) {
-            return new ModelMapper().map(this.clinicalWorkflows, ClinicalWorkflowDTO.class);
+            return new ModelMapper().map(this.clinicalWorkflows, new TypeToken<List<ClinicalWorkflowDTO>>() {
+            }.getType());
         }
         return null;
     }
 
-    public ClinicalWorkflowDTO getCustomizedWorkflows() {
+    public List<ClinicalWorkflowDTO> getCustomizedWorkflows() {
         if (!Objects.isNull(this.customizedWorkflows)) {
-            return new ModelMapper().map(this.customizedWorkflows, ClinicalWorkflowDTO.class);
+            return new ModelMapper().map(this.customizedWorkflows, new TypeToken<List<ClinicalWorkflowDTO>>() {
+            }.getType());
         }
         return null;
     }

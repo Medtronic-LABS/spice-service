@@ -207,4 +207,18 @@ public class StaticDataController {
 		return new SuccessResponse<>(SuccessCode.GET_MEDICAL_REVIEW_STATIC_DATA,
 				staticDataService.getNCDMedicalReviewStaticData(), HttpStatus.OK);
 	}
+
+    /**
+     * <p>
+     * Fetch meta form data based on form name.
+     * </p>
+     *
+     * @param form - form name
+     * @return Meta form Static data
+     */
+    @GetMapping("/get-meta-form")
+    public SuccessResponse<MetaFormDTO> getMetaFormData(@RequestParam(Constants.FORM) String form) {
+        return new SuccessResponse<>(SuccessCode.GET_META_DATA,
+                staticDataService.getMetaFormData(form), HttpStatus.OK);
+    }
 }

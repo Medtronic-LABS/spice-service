@@ -206,8 +206,9 @@ public class Constants {
     public static final String SCREENING = "screening";
     public static final String ENROLLMENT = "enrollment";
     public static final String MODULE = "Module";
-    public static final String INPUT_FORM = "input_form";
-    public static final String CONSENT_FORM = "consent_form";
+    public static final String INPUT_FORM = "Input_form";
+    public static final String CONSENT_FORM = "Consent_form";
     public static final String VIEW_SCREENS = "viewScreens";
     public static final String FORM_INPUT = "formInput";
+    public static final String FORM = "form";
 }
