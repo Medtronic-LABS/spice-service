@@ -27,12 +27,12 @@ public class ModelAnswers extends MetaBaseEntity {
     private String name;
 
     @Column(name = FieldConstants.DISPLAY_ORDER)
-    private int displayOrder;
+    private Integer displayOrder;
 
     @Column(name = FieldConstants.IS_DEFAULT)
     private boolean isDefault;
     
     @Column(name = FieldConstants.VALUE)
-    private int value;
+    private Integer value;
     
 }

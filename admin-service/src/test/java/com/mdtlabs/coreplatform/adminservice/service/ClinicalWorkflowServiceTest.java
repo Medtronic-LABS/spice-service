@@ -110,15 +110,16 @@ public class ClinicalWorkflowServiceTest {
     @Test
     void testGetAllCountyWorkFlows() {
         //given
+        List<Long> ids = List.of(1l);
         List<ClinicalWorkflow> clinicalWorkflows = List.of(TestDataProvider.getClinicalWorkflow());
         
         clinicalWorkflows.get(0).setId(1l);
 
         //when
-        when(clinicalWorkflowRepository.findByModuleType(Constants.CLINICAL)).thenReturn(clinicalWorkflows);
+        when(clinicalWorkflowRepository.findByModuleTypeAndIdNotIn(Constants.CLINICAL, ids)).thenReturn(clinicalWorkflows);
 
         //then
-        List<ClinicalWorkflow> actualClinicalWorkflows = clinicalWorkflowService.getAllWorkflows();
+        List<ClinicalWorkflow> actualClinicalWorkflows = clinicalWorkflowService.getAllWorkflows(ids);
         assertNotNull(actualClinicalWorkflows);
         assertEquals(clinicalWorkflows.size(), actualClinicalWorkflows.size());
         assertEquals(TestConstants.ONE, actualClinicalWorkflows.get(0).getId());

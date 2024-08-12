@@ -5,9 +5,6 @@ import java.util.Map;
 import java.util.Set;
 
 import com.fasterxml.jackson.annotation.JsonInclude;
-import com.mdtlabs.coreplatform.spiceservice.common.model.Menu;
-import lombok.Data;
-
 import com.mdtlabs.coreplatform.commonservice.common.model.dto.MetaDataDTO;
 import com.mdtlabs.coreplatform.commonservice.common.model.dto.UserResponseDTO;
 import com.mdtlabs.coreplatform.commonservice.common.model.dto.VillageDTO;
@@ -16,6 +13,10 @@ import com.mdtlabs.coreplatform.commonservice.common.model.entity.County;
 import com.mdtlabs.coreplatform.commonservice.common.model.entity.Culture;
 import com.mdtlabs.coreplatform.commonservice.common.model.entity.Program;
 import com.mdtlabs.coreplatform.commonservice.common.model.entity.SubCounty;
+import com.mdtlabs.coreplatform.spiceservice.common.dto.HealthFacilityDTO.CountyDTO;
+import com.mdtlabs.coreplatform.spiceservice.common.dto.HealthFacilityDTO.SubCountyDTO;
+
+import lombok.Data;
 
 /**
  * This a DTO class for user static data.
@@ -23,7 +24,7 @@ import com.mdtlabs.coreplatform.commonservice.common.model.entity.SubCounty;
 @Data
 @JsonInclude(JsonInclude.Include.NON_NULL)
 public class StaticUserDataResponseDTO {
-
+    
     private List<HealthFacilityDTO> nearestHealthFacilities;
 
     private List<VillageDTO> villages;
@@ -49,7 +50,7 @@ public class StaticUserDataResponseDTO {
     private Boolean smartAncEnabled;
 
     private List<FrequencyDTO> frequency;
-    
+
     private List<County> counties;
 
     private List<SubCounty> subCounties;

@@ -300,4 +300,16 @@ public class DataServiceImpl implements DataService {
         response.setTotalCount(communityUnits.getTotalElements());
         return response;
     }
+
+    /**
+     * {@inheritDoc}
+     */
+    public List<SubCountyDTO> getSubCountiesByCountryId(Long countryId) {
+        List<SubCounty> subCounties = subCountyRepository.findByCountryIdAndIsDeletedFalse(countryId);
+        List<SubCountyDTO> subCountyResponse = new ArrayList<>();
+        if (!Objects.isNull(subCounties) && !subCounties.isEmpty()) {
+            subCountyResponse = mapper.map(subCounties, new TypeToken<List<SubCountyDTO>>() {}.getType());
+        }
+        return subCountyResponse;
+    }
 }

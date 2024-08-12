@@ -29,6 +29,8 @@ public class SubCountyDTO {
 
     private List<UserResponseDTO> users;
 
+    private Long countyId;
+
     public SubCountyDTO() {}
 
     public SubCountyDTO(Long id, String name, Long tenantId) {

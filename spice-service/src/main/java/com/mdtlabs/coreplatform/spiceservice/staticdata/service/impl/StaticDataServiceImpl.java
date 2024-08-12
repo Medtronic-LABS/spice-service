@@ -263,7 +263,7 @@ public class StaticDataServiceImpl implements StaticDataService {
         ModelMapper ma
         StaticUserDataResponseDTO response = new StaticUserDataResponseDTO();
         UserDTO userDTO = UserContextHolder.getUserDto();
-        Long tenantId = userDTO.getTenantId();
+        Long tenantId = UserSelectedTenantContextHolder.get();
 
         List<HealthFacilityDTO> tenantHealthFacilities = adminServiceApiInterface.getHealthFacilitiesByTenants(
                 CommonUtil.getAuthToken(), userDTO.getClient(),
@@ -284,6 +284,8 @@ public class StaticDataServiceImpl implements StaticDataService {
             throw new SpiceValidation(1009);
         }
         response.setConsentForm(getConsentForm());
+        response.setCounties(adminServiceApiInterface.getCountiesByCountryId(CommonUtil.getAuthToken(), tenantId, userDTO.getCountry().getId()));
+        response.setSubCounties(adminServiceApiInterface.getSubCountiesByCountryId(CommonUtil.getAuthToken(), tenantId, userDTO.getCountry().getId()));
         response.setPrograms(adminServiceApiInterface.getPrograms(CommonUtil.getAuthToken(), CommonUtil.getClient(),
                 tenantHealthFacilities.stream().map(HealthFacilityDTO::getId).toList()));
         response.setClinicalIds(clinicalIds);
@@ -420,7 +422,7 @@ public class StaticDataServiceImpl implements StaticDataService {
                 ? cultureRepository.findByNameIgnoreCase(Constants.DEFAULT_CULTURE_VALUE).getId()
                 : cultureId;
 
-        List<ClinicalWorkflow> clinicalWorkflows = healthFacility.getClinicalWorkflows();
+        List<ClinicalWorkflow> selectedClinicalWorkflows = healthFacility.getClinicalWorkflows();
         List<ClinicalWorkflow> customizedWorkflows = healthFacility.getCustomizedWorkflows();
         Map<String, String> consentForms = new HashMap<>();
         if (!Objects.isNull(customizedWorkflows) && !customizedWorkflows.isEmpty()) {
@@ -452,7 +454,11 @@ public class StaticDataServiceImpl implements StaticDataService {
             }
             response.setCustomizedWorkflow(customizedModules);
         }
-        List<String> selectedWorkflowNames = clinicalWorkflows.stream().map(ClinicalWorkflow::getWorkflowName).toList();
+        List<ClinicalWorkflow> unSelectedClinicalWorkflows = adminServiceApiInterface.getUnSelectedClinicalWorkFlows(CommonUtil.getAuthToken(), UserSelectedTenantContextHolder.get(),
+                selectedClinicalWorkflows.stream().map(BaseEntity::getId).toList()); 
+        
+        List<String> unselectedWorkflowNames = unSelectedClinicalWorkflows.stream().map(ClinicalWorkflow::getWorkflowName).toList();
+
         List<CountryCustomization> countryCustomizations = adminServiceApiInterface
                 .getCountryCustomizations(CommonUtil.getAuthToken(), UserSelectedTenantContextHolder.get(), cultureId);
         NCDFromDTO assessment = new NCDFromDTO();
@@ -462,7 +468,7 @@ public class StaticDataServiceImpl implements StaticDataService {
         if (!Objects.isNull(countryCustomizations) && !countryCustomizations.isEmpty()) {
             for (CountryCustomization customization : countryCustomizations) {
                 if (Constants.INPUT_FORM.equals(customization.getCategory())) {
-                    constructInputFormJSON(selectedWorkflowNames, customization);
+                    constructInputFormJSON(unselectedWorkflowNames, customization);
                 } else {
                     customization.setFormInput(consentForms.keySet().contains(customization.getType())
                             ? consentForms.get(customization.getType())
@@ -474,7 +480,8 @@ public class StaticDataServiceImpl implements StaticDataService {
         response.setEnrollment(enrollment);
         response.setAssessment(assessment);
         response.setScreening(screening);
-        response.setModelQuestions(getModelQuestions(UserContextHolder.getUserDto().getCountry().getId(), cultureId, selectedWorkflowNames));
+        response.setModelQuestions(getModelQuestions(UserContextHolder.getUserDto().getCountry().getId(), cultureId, 
+                selectedClinicalWorkflows.stream().map(ClinicalWorkflow::getWorkflowName).toList()));
         return response;
     }
 
@@ -686,6 +693,7 @@ public class StaticDataServiceImpl implements StaticDataService {
      * @return List of meta data
      */
     private Map<String, List<MetaDataDTO>> setMetaDateCache() {
+        
         Map<String, List<MetaDataDTO>> valuesMap = redisTemplate.opsForValue().get(Constants.META);
         if (Objects.isNull(valuesMap)) {
             modelMapper.getConfiguration().setMatchingStrategy(MatchingStrategies.STRICT);
@@ -895,18 +903,17 @@ public class StaticDataServiceImpl implements StaticDataService {
      * @param unselectedWorkflowNames Unselected workflows.
      * @param customization           Region customizations.
      */
-    private void constructInputFormJSON(List<String> selectedWorkflowNames, CountryCustomization customization) {
-        if (!selectedWorkflowNames.isEmpty()) {
+    private void constructInputFormJSON(List<String> unselectedWorkflowNames, CountryCustomization customization) {
+        if (!unselectedWorkflowNames.isEmpty()) {
             try {
                 JSONObject json = new JSONObject(customization.getFormInput());
                 JSONArray formLayoutArray = json.optJSONArray(Constants.FORM_LAYOUT);
                 JSONArray updatedFormLayoutArray = new JSONArray();
                 for (int i = 0; i < formLayoutArray.length(); i++) { // List<Map<String,>>
                     JSONObject explrObject = formLayoutArray.getJSONObject(i);
-                    if (selectedWorkflowNames.contains(explrObject.optString(Constants.ID, Constants.EMPTY))
-                            || selectedWorkflowNames.contains(explrObject.optString(Constants.FAMILY, Constants.EMPTY))
-                            || selectedWorkflowNames
-                                    .contains(explrObject.optString(Constants.PARENT_FAMILY, Constants.EMPTY))) {
+                    if (!(unselectedWorkflowNames.contains(explrObject.optString(Constants.ID, Constants.EMPTY))
+                    || unselectedWorkflowNames.contains(explrObject.optString(Constants.FAMILY, Constants.EMPTY))
+                    || unselectedWorkflowNames.contains(explrObject.optString(Constants.PARENT_FAMILY, Constants.EMPTY)))) {
                         updatedFormLayoutArray.put(explrObject);
                     }
                 }

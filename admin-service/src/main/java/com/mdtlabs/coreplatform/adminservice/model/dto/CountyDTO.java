@@ -28,4 +28,7 @@ public class CountyDTO {
     private Date UpdatedAt;
 
     private String reason;
+
+    private Long countryId;
+
 }

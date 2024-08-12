@@ -322,4 +322,29 @@ public class DataController {
         return new SuccessResponse<>(SuccessCode.GET_COUNTRY, response.getData(),
                 response.getTotalCount(), HttpStatus.OK);
     }
+
+    /**
+     * Gets subcounty by country id.
+     * 
+     * @param countryId
+     * @return List<SubCountyDTO>
+     */
+    @PostMapping("/data/sub-counties/{countryId}")
+    public List<SubCountyDTO> getSubCountiesByCountryId(@PathVariable("countryId") Long countryId) {
+        return dataService.getSubCountiesByCountryId(countryId);
+    }
+
+    /**
+     * Gets county by country id.
+     * 
+     * @param countryId
+     * @return List<CountyDTO>
+     */
+    @PostMapping("/data/counties/{countryId}")
+    public List<CountyDTO> getCountiesByCountryId(@PathVariable("countryId") Long countryId) {
+        DataRequestDTO request = new DataRequestDTO();
+        request.setCountryId(countryId);
+        return dataService.getCounties(request);
+    }
+
 }

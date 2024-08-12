@@ -9,12 +9,55 @@ import lombok.Data;
  */
 @Data
 public class BioDataDTO {
-    private String firstName;
-    private String lastName;
-    private String middleName;
-    private String phoneNumber;
+
     private String identityType;
-    private String phoneNumberCategory;
-    private String landmark;
+
     private String identityValue;
+
+    private String nationalId;
+
+    private String firstName;
+
+    private String middleName;
+
+    private String lastName;
+
+    private String initial;
+
+    private String phoneNumber;
+
+    private String phoneNumberCategory;
+
+    private String landmark;
+
+    private String occupation;
+
+    private String levelOfEducation;
+
+    private String insuranceId;
+
+    private Boolean insuranceStatus;
+
+    private String insuranceType;
+
+	private DataDTO program;
+
+	private DataDTO county;
+
+	private DataDTO country;
+
+	private DataDTO subCounty;
+
+    private String otherInsurance;
+
+    private DataDTO village;
+    
+    @Data
+    public static class DataDTO {
+
+        private Long id;
+
+        private String name;
+    }
+
 }

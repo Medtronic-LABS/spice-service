@@ -1,5 +1,7 @@
 package com.mdtlabs.coreplatform.spiceservice.common.dto;
 
+import java.util.Date;
+
 import lombok.Data;
 
 /**
@@ -9,11 +11,29 @@ import lombok.Data;
  */
 @Data
 public class BioMetricsDTO {
+
     private String gender;
-    private Boolean isRegularSmoker;
-    private Double weight;
-    private String bmiCategory;
-    private Double age;
+
+    private Integer age;
+
+    private Date dateOfBirth;
+
     private Double height;
+
+    private Double weight;
+
     private Double bmi;
+
+    private String bmiCategory;
+
+    private Boolean isRegularSmoker;
+
+    private Boolean isPregnant;
+
+    private Boolean isphysicallyActive;
+
+    private boolean isFamilyDiabetesHistory;
+
+    private boolean isBeforeGestationalDiabetes;
+
 }

@@ -77,11 +77,17 @@ public class ClinicalWorkflowServiceImpl implements ClinicalWorkflowService {
         if (Objects.isNull(workflow)) {
             throw new BadRequestException(1003);
         }
+        boolean isNullOrEmpty = workflow.getViewScreens().stream()
+            .anyMatch(screen -> (Objects.isNull(screen) || screen.isBlank()));
+        if (isNullOrEmpty) {
+            throw new BadRequestException(2202, workflow.getName());
+        }
         ClinicalWorkflow existingWorkflow = workflowRepository
                 .findByIdAndIsDeletedFalse(workflow.getId());
         if (Objects.isNull(existingWorkflow)) {
             throw new DataNotFoundException(2203, String.valueOf(workflow.getId()));
         }
+        workflow.setViewScreens(workflow.getViewScreens());
         workflow = workflowRepository.save(existingWorkflow);
         return workflow;
     }
@@ -107,8 +113,8 @@ public class ClinicalWorkflowServiceImpl implements ClinicalWorkflowService {
     /**
      * {@inheritDoc}
      */
-    public List<ClinicalWorkflow> getAllWorkflows() {
-        return workflowRepository.findByModuleType(Constants.CLINICAL);
+    public List<ClinicalWorkflow> getAllWorkflows(List<Long> ids) {
+        return workflowRepository.findByModuleTypeAndIdNotIn(Constants.CLINICAL, ids);
     }
 
     /**

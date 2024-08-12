@@ -67,7 +67,7 @@ public interface ClinicalWorkflowRepository extends JpaRepository<ClinicalWorkfl
      * @param moduleType The module type to filter the ClinicalWorkflows by.
      * @return A list of ClinicalWorkflow entities matching the specified module type.
      */
-    List<ClinicalWorkflow> findByModuleType(String moduleType);
+    List<ClinicalWorkflow> findByModuleTypeAndIdNotIn(String moduleType, List<Long> ids);
 
     /**
      * Retrieves a list of ClinicalWorkflow entities by their IDs, excluding those marked as deleted.

@@ -209,4 +209,12 @@ public interface SubCountyRepository extends JpaRepository<SubCounty, Long> {
      */
     @Query(value = GET_SUB_COUNTY_DETAILS)
     Map<String, Object> getSubCountyDetails(@Param(Constants.ID) Long id);
+
+    /**
+     * Finds SubCounty by countryId and isDeleted false.
+     * 
+     * @param countryId
+     * @return List<SubCounty>
+     */
+    List<SubCounty> findByCountryIdAndIsDeletedFalse(Long countryId);
 }

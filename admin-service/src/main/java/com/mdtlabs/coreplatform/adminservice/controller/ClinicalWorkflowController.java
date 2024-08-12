@@ -109,8 +109,8 @@ public class ClinicalWorkflowController {
      * @return A {@link List<ClinicalWorkflow>} containing all ClinicalWorkflow entities.
      */
     @PostMapping("/get-all-workflows")
-    public List<ClinicalWorkflow> getAllWorkFlows() {
-        return workflowService.getAllWorkflows();
+    public List<ClinicalWorkflow> getAllWorkFlows(@RequestBody List<Long> ids) {
+        return workflowService.getAllWorkflows(ids);
     }
 
     /**

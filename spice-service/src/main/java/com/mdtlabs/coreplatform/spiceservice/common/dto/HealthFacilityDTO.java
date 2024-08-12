@@ -52,6 +52,10 @@ public class HealthFacilityDTO {
 
         private String code;
 
+        private Long countryId;
+
+        private Long countyId;
+
     }
 
     @Data
@@ -61,6 +65,8 @@ public class HealthFacilityDTO {
         private String name;
 
         private String code;
+
+        private Long countryId;
 
     }
 }

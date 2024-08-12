@@ -175,4 +175,12 @@ public interface DataService {
      */
     ResponseListDTO<CommonResponseDTO> getCommunityUnits(SearchRequestDTO requestDto);
 
+    /**
+     * Gets SubCounty by countryId.
+     * 
+     * @param countryId
+     * @return List<SubCountyDTO>
+     */
+    List<SubCountyDTO> getSubCountiesByCountryId(Long countryId);
+
 }

@@ -211,4 +211,11 @@ public class Constants {
     public static final String VIEW_SCREENS = "viewScreens";
     public static final String FORM_INPUT = "formInput";
     public static final String FORM = "form";
+    public static final String UPDATE_VIRTUAL_ID = "update_virtual_id";
+    public static final String INPUT_TENANT_ID = "in_tenant_id";
+    public static final int MINUS_ONE = -1;
+    public static final String FORM_NAME_COUNTRY = "country";
+
+
+
 }

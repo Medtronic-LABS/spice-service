@@ -19,6 +19,8 @@ import com.mdtlabs.coreplatform.spiceservice.common.dto.AssessmentDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.BirthHistoryDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.DiagnosisDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.DiagnosisDTO.DiseaseDTO;
+import com.mdtlabs.coreplatform.spiceservice.common.dto.EnrollmentRequestDTO;
+import com.mdtlabs.coreplatform.spiceservice.common.dto.EnrollmentResponseDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.GeneralMedicalReviewDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.GeneralMedicalReviewSummaryDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.GeneralMedicalReviewSummaryDetailsDTO;
@@ -740,4 +742,15 @@ public interface FhirServiceApiInterface {
     @PostMapping("investigation/history-list")
     LabTestHistoryDTO getHistoryInvestigatedDetails(@RequestHeader("Authorization") String token,
                              @RequestHeader("client") String client, @RequestBody RequestDTO requestDTO);
+    @PostMapping("/medical-review/birth-history/{encounterId}")
+    BirthHistoryDTO getBirthHistory(@RequestHeader("Authorization") String token, @RequestHeader("client") String client, @PathVariable("encounterId") String encounterId);
+
+    /** 
+     * Registers patient and member.
+     * 
+     * @param request
+     * @return EnrollmentResponseDTO
+     */
+    @PostMapping("/patient/register")
+    public EnrollmentResponseDTO registerPatientAndMember(@RequestHeader("Authorization") String token, @RequestHeader("client") String client, @RequestBody EnrollmentRequestDTO request);
 }
