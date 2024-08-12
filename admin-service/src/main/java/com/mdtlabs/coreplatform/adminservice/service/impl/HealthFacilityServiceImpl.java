@@ -83,7 +83,7 @@ public class HealthFacilityServiceImpl implements HealthFacilityService {
         healthFacility.setClinicalWorkflows(clinicalWorkflows);
         healthFacility.setLinkedVillages(villages);
         HealthFacilityRequestDTO healthFacilityFhirDTO =
-                fhirServiceApiInterface.createOrganization(CommonUtil.getAuthToken(),
+                fhirServiceApiInterface.createOrganization(CommonUtil.getAuthToken(), CommonUtil.getAuthCookie(),
                         UserContextHolder.getUserDto().getClient(), request);
         if (Objects.isNull(healthFacilityFhirDTO) || Objects.isNull(healthFacilityFhirDTO.getFhirId())) {
             throw new SpiceValidation(27008, request.getName());
@@ -97,14 +97,16 @@ public class HealthFacilityServiceImpl implements HealthFacilityService {
      * {@inheritDoc}
      */
     public UserResponseDTO addHealthFacilityUser(UserRequestDTO request) {
-        return userServiceApiInterface.addAdmin(CommonUtil.getAuthToken(), UserContextHolder.getUserDto().getClient(), request).getBody();
+        return userServiceApiInterface.addAdmin(CommonUtil.getAuthToken(),
+                CommonUtil.getAuthCookie(), UserContextHolder.getUserDto().getClient(), request).getBody();
     }
 
     /**
      * {@inheritDoc}
      */
     public UserResponseDTO updateHealthFacilityUser(UserRequestDTO request) {
-        return userServiceApiInterface.updateAdmin(CommonUtil.getAuthToken(), UserContextHolder.getUserDto().getClient(), request).getBody();
+        return userServiceApiInterface.updateAdmin(CommonUtil.getAuthToken(), CommonUtil.getAuthCookie(), UserContextHolder.getUserDto().getClient(),
+                request).getBody();
     }
 
     /**
@@ -120,7 +122,8 @@ public class HealthFacilityServiceImpl implements HealthFacilityService {
         }
         SearchRequestDTO requestDTO = new SearchRequestDTO();
         requestDTO.setTenantIds(List.of(request.getTenantId()));
-        List<UserResponseDTO> linkedPeerUsers = userServiceApiInterface.getPeerSupervisors(CommonUtil.getAuthToken(), UserContextHolder.getUserDto().getClient(), requestDTO).getBody();
+        List<UserResponseDTO> linkedPeerUsers = userServiceApiInterface.getPeerSupervisors(CommonUtil.getAuthToken(),
+                CommonUtil.getAuthCookie(), UserContextHolder.getUserDto().getClient(), requestDTO).getBody();
         HealthFacilityDTO healthFacilityDTO = new ModelMapper().map(healthFacility, HealthFacilityDTO.class);
         healthFacilityDTO.setPeerSupervisors(linkedPeerUsers);
         return healthFacilityDTO;
@@ -145,9 +148,9 @@ public class HealthFacilityServiceImpl implements HealthFacilityService {
             List<ClinicalWorkflow> clinicalWorkflows = clinicalWorkflowService.getWorkflowsByIds(request.getClinicalWorkflowIds());
             healthFacility.setClinicalWorkflows(clinicalWorkflows);
         }
-        userServiceApiInterface.udpateHealthFacilityOrganization(CommonUtil.getAuthToken(), CommonUtil.getClient(), request);
+        userServiceApiInterface.udpateHealthFacilityOrganization(CommonUtil.getAuthToken(), CommonUtil.getAuthCookie(), CommonUtil.getClient(), request);
         request.setFhirId(healthFacility.getFhirId());
-        fhirServiceApiInterface.updateOrganization(CommonUtil.getAuthToken(),
+        fhirServiceApiInterface.updateOrganization(CommonUtil.getAuthToken(), CommonUtil.getAuthCookie(),
                 UserContextHolder.getUserDto().getClient(), request);
 
         return healthFacilityRepository.save(healthFacility);
@@ -191,7 +194,7 @@ public class HealthFacilityServiceImpl implements HealthFacilityService {
                 request.setHealthFacilityLinkedVillages(healthFacilities.stream().flatMap( facility -> facility.getLinkedVillages().stream().map(BaseEntity::getId)).collect(
                         Collectors.toList()));
         }
-        return userServiceApiInterface.removeAdmin(CommonUtil.getAuthToken(),
+        return userServiceApiInterface.removeAdmin(CommonUtil.getAuthToken(), CommonUtil.getAuthCookie(),
             UserContextHolder.getUserDto().getClient(), request).getBody();
     }
 
@@ -319,6 +322,6 @@ public class HealthFacilityServiceImpl implements HealthFacilityService {
         if (!Objects.isNull(villages) && !villages.isEmpty()) {
             throw new BadRequestException(27012);
         }
-        userServiceApiInterface.validatePeerSupervisors(CommonUtil.getAuthToken(), CommonUtil.getClient(),request);
+        userServiceApiInterface.validatePeerSupervisors(CommonUtil.getAuthToken(), CommonUtil.getAuthCookie(), CommonUtil.getClient(),request);
     }
 }

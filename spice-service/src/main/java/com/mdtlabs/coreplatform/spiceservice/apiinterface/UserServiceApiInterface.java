@@ -4,7 +4,6 @@ import java.util.List;
 
 import org.springframework.cloud.openfeign.FeignClient;
 import org.springframework.http.ResponseEntity;
-import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
@@ -14,7 +13,6 @@ import com.mdtlabs.coreplatform.commonservice.common.Constants;
 import com.mdtlabs.coreplatform.commonservice.common.model.dto.SearchRequestDTO;
 import com.mdtlabs.coreplatform.commonservice.common.model.dto.UserResponseDTO;
 import com.mdtlabs.coreplatform.commonservice.common.model.dto.UserVillageDTO;
-import com.mdtlabs.coreplatform.commonservice.common.model.dto.UserVillageResponseDTO;
 
 /**
  * Feign client interface for interacting with the user-service.
@@ -66,11 +64,13 @@ public interface UserServiceApiInterface {
      * </p>
      *
      * @param authorization The authorization token to be included in the request header.
+     * @param cookie        The cookie to be included in the request header
      * @param client        The client information to be included in the request header.
      * @return A list of {@link UserResponseDTO} objects, each representing a mobile user.
      */
     @PostMapping("/user/peer-supervisor/chw-list")
-    List<UserVillageDTO> getUsersByPeerSupervisorId(@RequestHeader(Constants.COOKIE_HEADER) String authorization,
+    List<UserVillageDTO> getUsersByPeerSupervisorId(@RequestHeader(Constants.AUTHORIZATION) String authorization,
+                                                    @RequestHeader(value = Constants.COOKIE_HEADER, required = false) String cookie,
                                                     @RequestHeader(Constants.CLIENT) String client, @RequestBody
                                                             SearchRequestDTO request);
 

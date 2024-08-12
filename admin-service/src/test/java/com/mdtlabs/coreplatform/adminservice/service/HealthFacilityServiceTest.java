@@ -99,15 +99,15 @@ class HealthFacilityServiceTest {
         when(villageRepository.findByIdInAndIsDeletedAndIsActive(requestDTO.getLinkedVillageIds(), false, true)).thenReturn(villages);
         when(healthFacilityRepository.save(healthFacility)).thenReturn(healthFacility);
         when(clinicalWorkflowService.getWorkflowsByIds(workflowids)).thenReturn(clinicalWorkflows);
-        when(fhirServiceApiInterface.createOrganization(CommonUtil.getAuthToken(),
+        when(fhirServiceApiInterface.createOrganization(CommonUtil.getAuthToken(), CommonUtil.getAuthCookie(),
                 UserContextHolder.getUserDto().getClient(), requestDTO)).thenReturn(requestDTO);
 
         HealthFacility response = healthFacilityService.createHealthFacility(requestDTO);
         assertNotNull(response);
-        when(fhirServiceApiInterface.createOrganization(CommonUtil.getAuthToken(),
+        when(fhirServiceApiInterface.createOrganization(CommonUtil.getAuthToken(), CommonUtil.getAuthCookie(),
                 UserContextHolder.getUserDto().getClient(), requestDTO)).thenReturn(null);
         Assertions.assertThrows(SpiceValidation.class, () -> healthFacilityService.createHealthFacility(requestDTO));
-        when(fhirServiceApiInterface.createOrganization(CommonUtil.getAuthToken(),
+        when(fhirServiceApiInterface.createOrganization(CommonUtil.getAuthToken(), CommonUtil.getAuthCookie(),
                 UserContextHolder.getUserDto().getClient(), requestDTO)).thenReturn(requestDTO);
         requestDTO.setFhirId(null);
         Assertions.assertThrows(SpiceValidation.class, () -> healthFacilityService.createHealthFacility(requestDTO));
@@ -123,7 +123,7 @@ class HealthFacilityServiceTest {
         SearchRequestDTO request2 = new SearchRequestDTO();
         request2.setTenantIds(List.of(requestDTO.getTenantId()));
 
-        when(userServiceApiInterface.getPeerSupervisors(CommonUtil.getAuthToken(), UserContextHolder.getUserDto().getClient(), request2)).thenReturn(userResponse);
+        when(userServiceApiInterface.getPeerSupervisors(CommonUtil.getAuthToken(), CommonUtil.getAuthCookie(), UserContextHolder.getUserDto().getClient(), request2)).thenReturn(userResponse);
         when(healthFacilityRepository.findByIdAndTenantIdAndIsDeletedAndIsActive(requestDTO.getId(), requestDTO.getTenantId(), false, true)).thenReturn(null);
         assertThrows(DataNotFoundException.class, () -> healthFacilityService.getHealthFacilityDetails(requestDTO));
 
@@ -158,9 +158,9 @@ class HealthFacilityServiceTest {
         when(healthFacilityRepository.save(healthFacility)).thenReturn(healthFacility);
 //        when(organizationRepository.findById(requestDTO.getTenantId())).thenReturn(organization);
 //        when(organizationRepository.save(organization.get())).thenReturn(organization.get());
-        when(userServiceApiInterface.udpateHealthFacilityOrganization(CommonUtil.getAuthToken(), CommonUtil.getClient(), requestDTO)).thenReturn(responseEntity);
-        when(userServiceApiInterface.udpateHealthFacilityOrganization(CommonUtil.getAuthToken(), CommonUtil.getClient(), requestDTO)).thenReturn(responseEntity); 
-        when(fhirServiceApiInterface.updateOrganization(CommonUtil.getAuthToken(),
+        when(userServiceApiInterface.udpateHealthFacilityOrganization(CommonUtil.getAuthToken(), CommonUtil.getAuthCookie(), CommonUtil.getClient(), requestDTO)).thenReturn(responseEntity);
+        when(userServiceApiInterface.udpateHealthFacilityOrganization(CommonUtil.getAuthToken(), CommonUtil.getAuthCookie(), CommonUtil.getClient(), requestDTO)).thenReturn(responseEntity);
+        when(fhirServiceApiInterface.updateOrganization(CommonUtil.getAuthToken(), CommonUtil.getAuthCookie(),
         UserContextHolder.getUserDto().getClient(), requestDTO)).thenReturn(requestDTO);
 
         HealthFacility response = healthFacilityService.updateHealthFacility(requestDTO);
@@ -233,7 +233,8 @@ class HealthFacilityServiceTest {
         TestDataProvider.init();
         TestDataProvider.getStaticMock();
 
-        when(userServiceApiInterface.addAdmin(CommonUtil.getAuthToken(), UserContextHolder.getUserDto().getClient(), requestDTO)).thenReturn(responseEntity);
+        when(userServiceApiInterface.addAdmin(CommonUtil.getAuthToken(),
+                CommonUtil.getAuthCookie(), UserContextHolder.getUserDto().getClient(), requestDTO)).thenReturn(responseEntity);
 
         UserResponseDTO responseDTO =healthFacilityService.addHealthFacilityUser(requestDTO);
         assertNotNull(responseDTO);
@@ -247,7 +248,7 @@ class HealthFacilityServiceTest {
         TestDataProvider.init();
         TestDataProvider.getStaticMock();
 
-        when(userServiceApiInterface.updateAdmin(CommonUtil.getAuthToken(), UserContextHolder.getUserDto().getClient(), requestDTO)).thenReturn(responseEntity);
+        when(userServiceApiInterface.updateAdmin(CommonUtil.getAuthToken(), CommonUtil.getAuthCookie(), UserContextHolder.getUserDto().getClient(), requestDTO)).thenReturn(responseEntity);
 
         UserResponseDTO responseDTO =healthFacilityService.updateHealthFacilityUser(requestDTO);
         assertNotNull(responseDTO);
@@ -262,7 +263,7 @@ class HealthFacilityServiceTest {
         TestDataProvider.init();
         TestDataProvider.getStaticMock();
 
-        when(userServiceApiInterface.removeAdmin(CommonUtil.getAuthToken(), UserContextHolder.getUserDto().getClient(), requestDTO)).thenReturn(responseEntity);
+        when(userServiceApiInterface.removeAdmin(CommonUtil.getAuthToken(), CommonUtil.getAuthCookie(), UserContextHolder.getUserDto().getClient(), requestDTO)).thenReturn(responseEntity);
 
         UserResponseDTO responseDTO =healthFacilityService.deleteHealthFacilityAdmin(requestDTO);
         assertNotNull(responseDTO);
@@ -393,7 +394,7 @@ class HealthFacilityServiceTest {
         when(healthFacilityRepository.findByIdAndTenantIdAndIsDeletedAndIsActive(TestConstants.ONE,
                 TestConstants.ONE, Boolean.FALSE, Boolean.TRUE)).thenReturn(healthFacility);
         when(villageRepository.getUserLinkedVillage(List.of(2L))).thenReturn(List.of(village));
-        when(userServiceApiInterface.validatePeerSupervisors(CommonUtil.getAuthToken(),
+        when(userServiceApiInterface.validatePeerSupervisors(CommonUtil.getAuthToken(), CommonUtil.getAuthCookie(),
                 UserContextHolder.getUserDto().getClient(), requestDto)).thenReturn(new ResponseEntity<>(Boolean.TRUE, HttpStatus.OK));
 
         Assertions.assertThrows(BadRequestException.class, () -> healthFacilityService.validateHealthFacility(requestDto));
@@ -402,7 +403,7 @@ class HealthFacilityServiceTest {
         when(villageRepository.getUserLinkedVillage(List.of(2L))).thenReturn(new ArrayList<>());
 
         healthFacilityService.validateHealthFacility(requestDto);
-        verify(userServiceApiInterface, atLeastOnce()).validatePeerSupervisors(CommonUtil.getAuthToken(),
+        verify(userServiceApiInterface, atLeastOnce()).validatePeerSupervisors(CommonUtil.getAuthToken(), CommonUtil.getAuthCookie(),
                 UserContextHolder.getUserDto().getClient(), requestDto);
         TestDataProvider.cleanUp();
     }

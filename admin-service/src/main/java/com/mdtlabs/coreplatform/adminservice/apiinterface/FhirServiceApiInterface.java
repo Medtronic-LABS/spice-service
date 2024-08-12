@@ -12,7 +12,6 @@ import org.springframework.web.bind.annotation.RequestHeader;
 
 import com.mdtlabs.coreplatform.commonservice.common.Constants;
 import com.mdtlabs.coreplatform.commonservice.common.model.dto.HealthFacilityRequestDTO;
-import com.mdtlabs.coreplatform.commonservice.common.model.dto.UserRequestDTO;
 
 /**
  * <p>
@@ -29,10 +28,11 @@ public interface FhirServiceApiInterface {
      * <p>
      * Creates a new health facility in the FHIR service.
      * This method sends a POST request to the FHIR service to create a new health facility with the provided details.
-     * It includes an authorization token and a client identifier in the headers, and the health facility details in the body.
+     * It includes an authorization token, cookie and a client identifier in the headers, and the health facility details in the body.
      * </p>
      *
      * @param token                    The authorization token to access the FHIR service.
+     * @param cookie                   The authorization cookie to access the FHIR service.
      * @param client                   The client identifier making the request.
      * @param healthFacilityRequestDTO The health facility details to be created.
      * @return The created {@link HealthFacilityRequestDTO} with assigned identifiers and details.
@@ -40,6 +40,7 @@ public interface FhirServiceApiInterface {
      */
     @PostMapping("/organization/create")
     HealthFacilityRequestDTO createOrganization(@RequestHeader(Constants.AUTHORIZATION) String token,
+                                                @RequestHeader(value = Constants.COOKIE_HEADER, required = false) String cookie,
                                                 @RequestHeader(Constants.CLIENT) String client,
                                                 @RequestBody HealthFacilityRequestDTO healthFacilityRequestDTO) throws FeignException;
 
@@ -47,10 +48,11 @@ public interface FhirServiceApiInterface {
      * <p>
      * Updates an existing health facility in the FHIR service.
      * This method sends a POST request to the FHIR service to update an existing health facility with the provided details.
-     * It includes an authorization token and a client identifier in the headers, and the updated health facility details in the body.
+     * It includes an authorization token, cookie and a client identifier in the headers, and the updated health facility details in the body.
      * </p>
      *
      * @param token                    The authorization token required to access the FHIR service.
+     * @param cookie                   The authorization cookie to access the FHIR service.
      * @param client                   The client identifier making the request, used for tracking or permissions.
      * @param healthFacilityRequestDTO The updated health facility details.
      * @return The updated {@link HealthFacilityRequestDTO} with the new details.
@@ -58,6 +60,7 @@ public interface FhirServiceApiInterface {
      */
     @PostMapping("/organization/update")
     HealthFacilityRequestDTO updateOrganization(@RequestHeader(Constants.AUTHORIZATION) String token,
+                                                @RequestHeader(value = Constants.COOKIE_HEADER, required = false) String cookie,
                                                 @RequestHeader(Constants.CLIENT) String client,
                                                 @RequestBody HealthFacilityRequestDTO healthFacilityRequestDTO) throws FeignException;
 
@@ -65,10 +68,11 @@ public interface FhirServiceApiInterface {
      * <p>
      * Deletes an existing health facility from the FHIR service.
      * This method sends a POST request to the FHIR service to delete a health facility identified by its unique identifier.
-     * It includes an authorization token and a client identifier in the headers, and the unique identifier of the health facility to be deleted in the body.
+     * It includes an authorization token, cookie and a client identifier in the headers, and the unique identifier of the health facility to be deleted in the body.
      * </p>
      *
      * @param token            The authorization token required to access the FHIR service.
+     * @param cookie           The authorization cookie to access the FHIR service.
      * @param client           The client identifier making the request, used for tracking or permissions.
      * @param healthFacilityId The unique identifier of the health facility to be deleted.
      * @return The {@link HealthFacilityRequestDTO} of the deleted health facility as a confirmation of deletion.
@@ -76,6 +80,7 @@ public interface FhirServiceApiInterface {
      */
     @PostMapping("/organization/delete")
     HealthFacilityRequestDTO deleteOrganization(@RequestHeader(Constants.AUTHORIZATION) String token,
+                                                @RequestHeader(value = Constants.COOKIE_HEADER, required = false) String cookie,
                                                 @RequestHeader(Constants.CLIENT) String client,
                                                 @RequestBody String healthFacilityId) throws FeignException;
 

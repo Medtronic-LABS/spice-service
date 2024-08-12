@@ -66,7 +66,8 @@ public class CountryServiceTest {
         TestDataProvider.init();
         TestDataProvider.getStaticMock();
 
-        when(userServiceApiInterface.addAdmin(CommonUtil.getAuthToken(), UserContextHolder.getUserDto().getClient(), requestDTO)).thenReturn(responseEntity);
+        when(userServiceApiInterface.addAdmin(CommonUtil.getAuthToken(),
+                CommonUtil.getAuthCookie(), UserContextHolder.getUserDto().getClient(), requestDTO)).thenReturn(responseEntity);
 
         UserResponseDTO responseDTO = countryService.addRegionAdmin(requestDTO);
         assertNotNull(responseDTO);
@@ -80,7 +81,8 @@ public class CountryServiceTest {
         TestDataProvider.init();
         TestDataProvider.getStaticMock();
 
-        when(userServiceApiInterface.updateAdmin(CommonUtil.getAuthToken(), UserContextHolder.getUserDto().getClient(), requestDTO)).thenReturn(responseEntity);
+        when(userServiceApiInterface.updateAdmin(CommonUtil.getAuthToken(), CommonUtil.getAuthCookie(), UserContextHolder.getUserDto().getClient(),
+                requestDTO)).thenReturn(responseEntity);
 
         UserResponseDTO responseDTO =countryService.updateRegionAdmin(requestDTO);
         assertNotNull(responseDTO);
@@ -94,7 +96,8 @@ public class CountryServiceTest {
         TestDataProvider.init();
         TestDataProvider.getStaticMock();
 
-        when(userServiceApiInterface.removeAdmin(CommonUtil.getAuthToken(), UserContextHolder.getUserDto().getClient(), requestDTO)).thenReturn(responseEntity);
+        when(userServiceApiInterface.removeAdmin(CommonUtil.getAuthToken(), CommonUtil.getAuthCookie(), UserContextHolder.getUserDto().getClient(),
+                requestDTO)).thenReturn(responseEntity);
 
         UserResponseDTO responseDTO =countryService.removeAdmin(requestDTO);
         assertNotNull(responseDTO);
