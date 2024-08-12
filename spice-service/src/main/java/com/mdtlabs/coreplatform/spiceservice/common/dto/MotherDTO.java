@@ -42,4 +42,5 @@ public class MotherDTO {
 
     private List<PrescriptionDTO> prescriptions;
 
+    private List<LabTestDTO> investigations;
 }

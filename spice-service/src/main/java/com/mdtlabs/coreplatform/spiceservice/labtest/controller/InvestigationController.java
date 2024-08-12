@@ -11,6 +11,7 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
 import com.mdtlabs.coreplatform.spiceservice.common.dto.LabTestDTO;
+import com.mdtlabs.coreplatform.spiceservice.common.dto.LabTestHistoryDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.LabTestRequestDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.RequestDTO;
 import com.mdtlabs.coreplatform.spiceservice.labtest.service.InvestigationService;
@@ -86,5 +87,19 @@ public class InvestigationController {
     public SuccessResponse<Map<String,String>> removeInvestigatedDetails(@RequestBody RequestDTO requestDTO) {
         return new SuccessResponse<>(SuccessCode.INVESTIGATION_REMOVE_STATUS,
                 investigationService.removeInvestigation(requestDTO), HttpStatus.OK);
+    }
+
+    /**
+     * <p>
+     *   To get history list of investigated details.
+     * </p>
+     *
+     * @param requestDTO request with patientReference.
+     * @return history details wrapped in SuccessResponse.
+     */
+    @PostMapping("/history-list")
+    public SuccessResponse<LabTestHistoryDTO> getHistoryInvestigatedDetails(@RequestBody RequestDTO requestDTO) {
+        return new SuccessResponse<>(SuccessCode.INVESTIGATION_HISTORY_DETAILS,
+                investigationService.getHistoryInvestigatedDetails(requestDTO), HttpStatus.OK);
     }
 }

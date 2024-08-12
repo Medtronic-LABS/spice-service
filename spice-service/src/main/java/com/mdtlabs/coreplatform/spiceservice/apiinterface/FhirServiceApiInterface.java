@@ -27,6 +27,7 @@ import com.mdtlabs.coreplatform.spiceservice.common.dto.HouseholdMemberSequenceD
 import com.mdtlabs.coreplatform.spiceservice.common.dto.HouseholdSequenceDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.IccmResponseDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.LabTestDTO;
+import com.mdtlabs.coreplatform.spiceservice.common.dto.LabTestHistoryDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.LabTestRequestDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.MedicalReviewHistoryDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.MedicalReviewPregnancyDTO;
@@ -690,4 +691,16 @@ public interface FhirServiceApiInterface {
             @RequestHeader("Authorization") String token, @RequestHeader("client") String client,
             @RequestBody FilterRequestDTO request);
 
+    /**
+     * <p>
+     *     To get the history details of investigation based on the patient information.
+     * </p>
+     * @param token authentication token
+     * @param client client
+     * @param requestDTO investigation details
+     * @return response details of investigation
+     */
+    @PostMapping("investigation/history-list")
+    LabTestHistoryDTO getHistoryInvestigatedDetails(@RequestHeader("Authorization") String token,
+                             @RequestHeader("client") String client, @RequestBody RequestDTO requestDTO);
 }

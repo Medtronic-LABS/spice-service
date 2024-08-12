@@ -46,4 +46,6 @@ public class PncMotherMedicalReviewDTO {
 
     private List<PrescriptionDTO> prescriptions;
 
+    private List<LabTestDTO> investigations;
+
 }

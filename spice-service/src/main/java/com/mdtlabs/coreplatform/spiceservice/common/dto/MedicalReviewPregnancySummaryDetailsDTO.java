@@ -54,6 +54,8 @@ public class MedicalReviewPregnancySummaryDetailsDTO {
     private List<PrescriptionDTO> prescriptions;
 
     private Double height;
+
+    private List<LabTestDTO> investigations;
 }
 
 

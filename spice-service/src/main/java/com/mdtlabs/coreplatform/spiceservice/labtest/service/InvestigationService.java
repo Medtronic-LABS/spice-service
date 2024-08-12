@@ -4,6 +4,7 @@ import java.util.List;
 import java.util.Map;
 
 import com.mdtlabs.coreplatform.spiceservice.common.dto.LabTestDTO;
+import com.mdtlabs.coreplatform.spiceservice.common.dto.LabTestHistoryDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.LabTestRequestDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.RequestDTO;
 
@@ -48,5 +49,14 @@ public interface InvestigationService {
      * @return id of labTest.
      */
     Map<String,String> removeInvestigation(RequestDTO requestDTO);
+
+    /**
+     * <p>
+     *     This method to get the list of the investigated details.
+     * </p>
+     * @param request request with patient reference and encounter details.
+     * @return list of the investigatedDetails.
+     */
+    LabTestHistoryDTO getHistoryInvestigatedDetails(RequestDTO request);
 
 }

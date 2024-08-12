@@ -31,4 +31,6 @@ public class GeneralMedicalReviewSummaryDetailsDTO {
     private String clinicalNotes;
 
     private List<PrescriptionDTO> prescriptions;
+
+    private List<LabTestDTO> investigations;
 }

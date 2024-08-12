@@ -9,6 +9,7 @@ import org.springframework.stereotype.Service;
 import com.mdtlabs.coreplatform.commonservice.common.CommonUtil;
 import com.mdtlabs.coreplatform.spiceservice.apiinterface.FhirServiceApiInterface;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.LabTestDTO;
+import com.mdtlabs.coreplatform.spiceservice.common.dto.LabTestHistoryDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.LabTestRequestDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.RequestDTO;
 import com.mdtlabs.coreplatform.spiceservice.labtest.service.InvestigationService;
@@ -56,5 +57,15 @@ public class InvestigationServiceImpl implements InvestigationService {
     @Override
     public Map<String,String> removeInvestigation(RequestDTO requestDTO) {
         return fhirServiceApiInterface.removeInvestigation(CommonUtil.getAuthToken(), CommonUtil.getClient(), requestDTO);
-}
+    }
+
+    /**
+     *
+     * {@inheritDoc}
+     */
+    @Override
+    public LabTestHistoryDTO getHistoryInvestigatedDetails(RequestDTO requestDTO) {
+        return fhirServiceApiInterface.getHistoryInvestigatedDetails(CommonUtil.getAuthToken(),
+                CommonUtil.getClient(), requestDTO);
+    }
 }

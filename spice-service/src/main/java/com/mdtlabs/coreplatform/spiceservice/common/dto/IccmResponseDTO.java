@@ -31,6 +31,8 @@ public class IccmResponseDTO {
 
     private List<PrescriptionDTO> prescriptions;
 
+    private List<LabTestDTO> investigations;
+
     @Data
     public static class ExaminationQA {
 
