@@ -84,4 +84,6 @@ public class RequestDTO {
     private String closedReason;
 
     private String closedEncounterType;
+
+    private String encounterType;
 }
