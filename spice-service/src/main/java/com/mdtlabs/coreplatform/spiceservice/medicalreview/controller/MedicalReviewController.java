@@ -84,21 +84,6 @@ public class MedicalReviewController {
     }
 
     /**
-     * Saves medical review summay details.
-     *
-     * @param requestDTO
-     * @return
-     */
-    @PostMapping("/mother-neonate/summary-create")
-    public SuccessResponse<MotherAndNeonateSumaryDTO> createMotherAndNeonateSummaryDetails(@RequestBody MotherAndNeonateSumaryDTO requestDTO) {
-        MotherAndNeonateSumaryDTO response = new MotherAndNeonateSumaryDTO();
-        response.setMotherDTO(medicalReviewService.saveSummaryDetails(requestDTO.getMotherDTO()));
-        response.setNeonateDTO(medicalReviewService.saveSummaryDetails(requestDTO.getNeonateDTO()));
-        return new SuccessResponse<>(SuccessCode.MEDICAL_REVIEW_CREATED, response
-                , HttpStatus.OK);
-    }
-
-    /**
      * create medical Review
      *
      * @param iccmdto patient id and Details

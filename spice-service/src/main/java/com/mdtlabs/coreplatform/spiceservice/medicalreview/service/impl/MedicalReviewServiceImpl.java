@@ -117,6 +117,8 @@ public class MedicalReviewServiceImpl implements MedicalReviewService {
      * {@inheritDoc}
      */
     public Map<String, String> createLabourMotherAndNeonate(MotherNeonateDTO requestDTO) {
+        closeFollowUps(requestDTO.getMotherDTO().getEncounter().getMemberId(), Constants.RMNCH,
+                List.of(AppointmentType.HH_VISIT, AppointmentType.REFERRED, AppointmentType.MEDICAL_REVIEW), null);
         return fhirServiceApiInterface.createLabourMotherAndNeonateMedicalReview(CommonUtil.getAuthToken(), CommonUtil.getClient(),
                 requestDTO);
     }
@@ -201,6 +203,14 @@ public class MedicalReviewServiceImpl implements MedicalReviewService {
      */
     @Override
     public Map<String, String> savePncMedicalReview(PncMedicalReviewDTO pncMedicalReviewDTO) {
+        if (pncMedicalReviewDTO.getPncMother().getEncounter().getVisitNumber() == Constants.ONE) {
+            PregnancyInfo pregnancyInfo = getPatientVitals(pncMedicalReviewDTO.getPncMother().getEncounter().getMemberId());
+            if (Objects.nonNull(pregnancyInfo.getAncVisitNo())
+                    || Objects.nonNull(pregnancyInfo.getAncMedicalReviewVisitNo())) {
+                closeFollowUps(pncMedicalReviewDTO.getPncMother().getEncounter().getMemberId(), Constants.RMNCH,
+                        List.of(AppointmentType.HH_VISIT, AppointmentType.REFERRED, AppointmentType.MEDICAL_REVIEW), null);
+            }
+        }
         return fhirServiceApiInterface.createPncMedicalReview(CommonUtil.getAuthToken(), CommonUtil.getClient(), pncMedicalReviewDTO);
     }
 
