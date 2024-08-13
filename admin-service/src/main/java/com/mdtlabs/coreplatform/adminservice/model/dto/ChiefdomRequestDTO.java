@@ -6,12 +6,12 @@ import lombok.Data;
 import java.util.List;
 
 /**
- * This is a DTO class for SubCounty request DTO.
+ * This is a DTO class for Chiefdom request DTO.
  * 
  * @author Gopinath R Created on 29 July 2024
  */
 @Data
-public class SubCountyRequestDTO {
+public class ChiefdomRequestDTO {
 
     private Long id;
 
@@ -29,6 +29,6 @@ public class SubCountyRequestDTO {
 
     private List<UserRequestDTO> users;
 
-    private Long countyId;
+    private Long districtId;
 
 }

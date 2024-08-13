@@ -64,7 +64,7 @@ public class WorkflowCustomizationServiceImpl implements WorkflowCustomizationSe
             customizationRequestDto.getCountryId(), 
             customizationRequestDto.getCategory(), customizationRequestDto.getType(),
             customizationRequestDto.getClinicalWorkflowId(),
-            customizationRequestDto.getTenantId(), customizationRequestDto.getCountyId());
+            customizationRequestDto.getTenantId(), customizationRequestDto.getDistrictId());
         return Objects.isNull(workflowCustomizations) || workflowCustomizations.isEmpty() ? null
             : workflowCustomizations.get(Constants.ZERO);
     }
@@ -110,6 +110,6 @@ public class WorkflowCustomizationServiceImpl implements WorkflowCustomizationSe
      * {@inheritDoc}
      */
     public List<WorkflowCustomization> getWorkflowCustomizations(SearchRequestDTO request) {   
-        return workflowCustomizationRepository.geWorkflowCustomizations(request.getWorkflowIds(), request.getCountyId());
+        return workflowCustomizationRepository.geWorkflowCustomizations(request.getWorkflowIds(), request.getDistrictId());
     }
 }

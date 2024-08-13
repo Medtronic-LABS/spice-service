@@ -31,10 +31,11 @@ import static org.mockito.Mockito.when;
 
 import com.mdtlabs.coreplatform.adminservice.model.dto.CommonResponseDTO;
 import com.mdtlabs.coreplatform.adminservice.model.dto.CountryListDTO;
-import com.mdtlabs.coreplatform.adminservice.model.dto.CountyDTO;
+import com.mdtlabs.coreplatform.adminservice.model.dto.DistrictDTO;
 import com.mdtlabs.coreplatform.adminservice.model.dto.DataRequestDTO;
 import com.mdtlabs.coreplatform.adminservice.model.dto.DistrictDTO;
 import com.mdtlabs.coreplatform.adminservice.model.entity.Culture;
+import com.mdtlabs.coreplatform.adminservice.model.dto.ChiefdomDTO;
 import com.mdtlabs.coreplatform.adminservice.model.entity.HealthFacilityTypes;
 import com.mdtlabs.coreplatform.adminservice.repository.ChiefdomRepository;
 import com.mdtlabs.coreplatform.adminservice.repository.CountryRepository;
@@ -42,9 +43,9 @@ import com.mdtlabs.coreplatform.adminservice.repository.CultureRespository;
 import com.mdtlabs.coreplatform.adminservice.repository.DistrictRepository;
 import com.mdtlabs.coreplatform.adminservice.repository.CommunityUnitRepository;
 import com.mdtlabs.coreplatform.adminservice.repository.CountryRepository;
-import com.mdtlabs.coreplatform.adminservice.repository.CountyRepository;
+import com.mdtlabs.coreplatform.adminservice.repository.DistrictRepository;
 import com.mdtlabs.coreplatform.adminservice.repository.HealthFacilityTypeRepository;
-import com.mdtlabs.coreplatform.adminservice.repository.SubCountyRepository;
+import com.mdtlabs.coreplatform.adminservice.repository.ChiefdomRepository;
 import com.mdtlabs.coreplatform.adminservice.repository.VillageRepository;
 import com.mdtlabs.coreplatform.adminservice.service.impl.DataServiceImpl;
 import com.mdtlabs.coreplatform.adminservice.util.TestConstants;
@@ -60,8 +61,8 @@ import com.mdtlabs.coreplatform.commonservice.common.model.entity.District;
 import com.mdtlabs.coreplatform.commonservice.common.model.entity.BaseEntity;
 import com.mdtlabs.coreplatform.commonservice.common.model.entity.CommunityUnit;
 import com.mdtlabs.coreplatform.commonservice.common.model.entity.Country;
-import com.mdtlabs.coreplatform.commonservice.common.model.entity.County;
-import com.mdtlabs.coreplatform.commonservice.common.model.entity.SubCounty;
+import com.mdtlabs.coreplatform.commonservice.common.model.entity.District;
+import com.mdtlabs.coreplatform.commonservice.common.model.entity.Chiefdom;
 import com.mdtlabs.coreplatform.commonservice.common.model.entity.Village;
 import com.mdtlabs.coreplatform.commonservice.common.repository.ApiRolePermissionRepository;
 import com.mdtlabs.coreplatform.commonservice.common.util.Pagination;
@@ -77,7 +78,7 @@ class DataServiceTest {
     private VillageRepository villageRepository;
 
     @Mock
-    private SubCountyRepository subCountyRepository;
+    private ChiefdomRepository chiefdomRepository;
 
     @Mock
     ApiRolePermissionRepository apiRolePermissionRepository;
@@ -95,7 +96,7 @@ class DataServiceTest {
     private CountryRepository countryRepository;
 
     @Mock
-    private SubCountyService subCountyService;
+    private ChiefdomService chiefdomService;
 
     @Mock
     private CountryService countryService;
@@ -104,7 +105,7 @@ class DataServiceTest {
     private HealthFacilityService healthFacilityService;
 
     @Mock
-    private CountyService countyService;
+    private DistrictService districtService;
 
     @Mock
     private CommunityUnitRepository communityUnitRepository;
@@ -117,76 +118,76 @@ class DataServiceTest {
         DataRequestDTO request = new DataRequestDTO();
         List<Village> villages = null;
 
-        request.setSubCountyId(1l);
+        request.setChiefdomId(1l);
         request.setCountryId(1l);
-        request.setCountyId(1l);
+        request.setDistrictId(1l);
 
-        when(villageRepository.getVillages(request.getCountryId(), request.getCountyId(), request.getSubCountyId(), request.getSearchTerm())).thenReturn(villages);
+        when(villageRepository.getVillages(request.getCountryId(), request.getDistrictId(), request.getChiefdomId(), request.getSearchTerm())).thenReturn(villages);
         List<VillageDTO> response = dataService.getVillages(request);
         assertNotNull(response);
         assertEquals(response, new ArrayList<>());
 
         villages = new ArrayList<>();
-        when(villageRepository.getVillages(request.getCountryId(), request.getCountyId(), request.getSubCountyId(), request.getSearchTerm())).thenReturn(villages);
+        when(villageRepository.getVillages(request.getCountryId(), request.getDistrictId(), request.getChiefdomId(), request.getSearchTerm())).thenReturn(villages);
         response = dataService.getVillages(request);
         assertNotNull(response);
         assertEquals(response, new ArrayList<>());
 
         villages = List.of(TestDataProvider.getVillage());
-        when(villageRepository.getVillages(request.getCountryId(), request.getCountyId(), request.getSubCountyId(), request.getSearchTerm())).thenReturn(villages);
+        when(villageRepository.getVillages(request.getCountryId(), request.getDistrictId(), request.getChiefdomId(), request.getSearchTerm())).thenReturn(villages);
         response = dataService.getVillages(request);
         assertNotNull(response);
     }
 
     @Test
-    void getSubCounties() {
+    void getChiefdoms() {
         DataRequestDTO request = new DataRequestDTO();
-        List<SubCounty> subCounties = null;
+        List<Chiefdom> chiefdoms = null;
 
-        request.setSubCountyId(1l);
+        request.setChiefdomId(1l);
         request.setCountryId(1l);
-        request.setCountyId(1l);
+        request.setDistrictId(1l);
 
-        when(subCountyRepository.findByCountryIdAndCountyIdAndIsDeletedFalse(request.getCountryId(), request.getCountyId())).thenReturn(subCounties);
-        List<SubCountyDTO> response = dataService.getSubCounties(request);
+        when(chiefdomRepository.findByCountryIdAndDistrictIdAndIsDeletedFalse(request.getCountryId(), request.getDistrictId())).thenReturn(chiefdoms);
+        List<ChiefdomDTO> response = dataService.getChiefdoms(request);
         assertNotNull(response);
         assertEquals(response, new ArrayList<>());
 
-        subCounties = new ArrayList<>();
-        when(subCountyRepository.findByCountryIdAndCountyIdAndIsDeletedFalse(request.getCountryId(), request.getCountyId())).thenReturn(subCounties);
-        response = dataService.getSubCounties(request);
+        chiefdoms = new ArrayList<>();
+        when(chiefdomRepository.findByCountryIdAndDistrictIdAndIsDeletedFalse(request.getCountryId(), request.getDistrictId())).thenReturn(chiefdoms);
+        response = dataService.getChiefdoms(request);
         assertNotNull(response);
         assertEquals(response, new ArrayList<>());
 
-        subCounties = List.of(TestDataProvider.getSubCounty());
-        when(subCountyRepository.findByCountryIdAndCountyIdAndIsDeletedFalse(request.getCountryId(), request.getCountyId())).thenReturn(subCounties);
-        response = dataService.getSubCounties(request);
+        chiefdoms = List.of(TestDataProvider.getChiefdom());
+        when(chiefdomRepository.findByCountryIdAndDistrictIdAndIsDeletedFalse(request.getCountryId(), request.getDistrictId())).thenReturn(chiefdoms);
+        response = dataService.getChiefdoms(request);
         assertNotNull(response);
     }
 
     @Test
-    void getCounties() {
+    void getDistricts() {
         DataRequestDTO request = new DataRequestDTO();
-        List<County> counties = null;
+        List<District> districts = null;
 
-        request.setSubCountyId(1l);
+        request.setChiefdomId(1l);
         request.setCountryId(1l);
-        request.setCountyId(1l);
+        request.setDistrictId(1l);
 
-        when(countyRepository.findByCountryIdAndIsDeletedFalse(request.getCountryId())).thenReturn(counties);
-        List<CountyDTO> response = dataService.getCounties(request);
+        when(districtRepository.findByCountryIdAndIsDeletedFalse(request.getCountryId())).thenReturn(districts);
+        List<DistrictDTO> response = dataService.getDistricts(request);
         assertNotNull(response);
         assertEquals(response, new ArrayList<>());
 
-        counties = new ArrayList<>();
-        when(countyRepository.findByCountryIdAndIsDeletedFalse(request.getCountryId())).thenReturn(counties);
-        response = dataService.getCounties(request);
+        districts = new ArrayList<>();
+        when(districtRepository.findByCountryIdAndIsDeletedFalse(request.getCountryId())).thenReturn(districts);
+        response = dataService.getDistricts(request);
         assertNotNull(response);
         assertEquals(response, new ArrayList<>());
 
-        counties = List.of(TestDataProvider.getCounty());
-        when(countyRepository.findByCountryIdAndIsDeletedFalse(request.getCountryId())).thenReturn(counties);
-        response = dataService.getCounties(request);
+        districts = List.of(TestDataProvider.getDistrict());
+        when(districtRepository.findByCountryIdAndIsDeletedFalse(request.getCountryId())).thenReturn(districts);
+        response = dataService.getDistricts(request);
         assertNotNull(response);
     }
 
@@ -196,7 +197,7 @@ class DataServiceTest {
         requestDTO.setSearchTerm("abc");
         requestDTO.setLimit(10);
         requestDTO.setUserBased(true);
-        List<Order> orders = List.of(Order.by("countyName"), Order.by("subCountyName"), Order.by("villageName"));
+        List<Order> orders = List.of(Order.by("districtName"), Order.by("chiefdomName"), Order.by("villageName"));
         Pageable pageable = Pagination.setPagination(0, 10, orders);
         TestDataProvider.init();
         TestDataProvider.getStaticMock();
@@ -370,9 +371,9 @@ class DataServiceTest {
         when(countryService.getCountries(formattedSearchTerm, pageable)).thenReturn(countries);
         when(healthFacilityService.getHealthFacilityCountByCountryIds(
                 countries.stream().map(BaseEntity::getId).toList(), Constants.BOOLEAN_TRUE)).thenReturn(sitesCount);
-        when(subCountyService.getSubCountyCountByCountryIds(
+        when(chiefdomService.getChiefdomCountByCountryIds(
                 countries.stream().map(BaseEntity::getId).toList(), Constants.BOOLEAN_TRUE)).thenReturn(operatingUnitsCount);
-        when(countyService.getCountyCountByCountryIds(
+        when(districtService.getDistrictCountByCountryIds(
                 countries.stream().map(BaseEntity::getId).toList(), Constants.BOOLEAN_TRUE)).thenReturn(accountsCount);
 
         //then

@@ -33,9 +33,9 @@ public class HealthFacilityDTO {
 
     private String address;
 
-    private SubCountyDTO subCounty;
+    private ChiefdomDTO chiefdom;
 
-    private CountyDTO county;
+    private DistrictDTO district;
 
     private String cityName;
 

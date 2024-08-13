@@ -55,7 +55,7 @@ public class ClinicalWorkflowServiceTest {
     }
 
     @Test
-    void testGetCountiesInvalidSearch() {
+    void testGetDistrictsInvalidSearch() {
         //given
         SearchRequestDTO searchRequestDTO = TestDataProvider.getSearchRequestDTO();
         searchRequestDTO.setTenantId(TestConstants.ONE);
@@ -66,15 +66,15 @@ public class ClinicalWorkflowServiceTest {
         TestDataProvider.getStaticMock();
 
         //then
-        ResponseListDTO actualCountyWorkflows = clinicalWorkflowService.getWorkflows(searchRequestDTO);
+        ResponseListDTO actualDistrictWorkflows = clinicalWorkflowService.getWorkflows(searchRequestDTO);
         TestDataProvider.cleanUp();
-        assertEquals(Constants.ZERO, actualCountyWorkflows.getTotalCount());
-        assertNotNull(actualCountyWorkflows);
-        assertNull(actualCountyWorkflows.getData());
+        assertEquals(Constants.ZERO, actualDistrictWorkflows.getTotalCount());
+        assertNotNull(actualDistrictWorkflows);
+        assertNull(actualDistrictWorkflows.getData());
     }
 
     @Test
-    void testUpdateCountyWorkflow() {
+    void testUpdateDistrictWorkflow() {
         //given
         ClinicalWorkflow clinicalWorkflow = TestDataProvider.getClinicalWorkflow();
         clinicalWorkflow.setId(TestConstants.ONE);
@@ -84,12 +84,12 @@ public class ClinicalWorkflowServiceTest {
         when(clinicalWorkflowRepository.save(clinicalWorkflow)).thenReturn(clinicalWorkflow);
 
         //then
-        ClinicalWorkflow actualCountyWorkflow = clinicalWorkflowService.updateWorkflow(clinicalWorkflow);
-        assertEquals(clinicalWorkflow.getId(), actualCountyWorkflow.getId());
+        ClinicalWorkflow actualDistrictWorkflow = clinicalWorkflowService.updateWorkflow(clinicalWorkflow);
+        assertEquals(clinicalWorkflow.getId(), actualDistrictWorkflow.getId());
     }
 
     @Test
-    void testRemoveCountyWorkflowById() {
+    void testRemoveDistrictWorkflowById() {
         //given
         long id = TestConstants.ONE;
         ClinicalWorkflow accountWorkflow = TestDataProvider.getClinicalWorkflow();
@@ -108,7 +108,7 @@ public class ClinicalWorkflowServiceTest {
     }
 
     @Test
-    void testGetAllCountyWorkFlows() {
+    void testGetAllDistrictWorkFlows() {
         //given
         List<Long> ids = List.of(1l);
         List<ClinicalWorkflow> clinicalWorkflows = List.of(TestDataProvider.getClinicalWorkflow());

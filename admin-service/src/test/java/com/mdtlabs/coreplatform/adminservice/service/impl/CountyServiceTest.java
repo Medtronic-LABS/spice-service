@@ -18,19 +18,19 @@ import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.Mockito.when;
 
-import com.mdtlabs.coreplatform.adminservice.repository.CountyRepository;
+import com.mdtlabs.coreplatform.adminservice.repository.DistrictRepository;
 
 @ExtendWith(MockitoExtension.class)
-class CountyServiceTest {
+class DistrictServiceTest {
 
     @InjectMocks
-    private CountyServiceImpl countyService;
+    private DistrictServiceImpl districtService;
 
     @Mock
-    private CountyRepository countyRepository;
+    private DistrictRepository districtRepository;
 
     @Test
-    void getCountyCountByCountryIdsReturnsNonEmptyListForValidIds() {
+    void getDistrictCountByCountryIdsReturnsNonEmptyListForValidIds() {
         //given
         List<Long> countryIds = List.of(1L, 2L);
         List<Map<String, Object>> expectedResults = List.of(
@@ -39,39 +39,39 @@ class CountyServiceTest {
         );
 
         //when
-        when(countyRepository.getCountyCountByCountryIds(countryIds, true)).thenReturn(expectedResults);
+        when(districtRepository.getDistrictCountByCountryIds(countryIds, true)).thenReturn(expectedResults);
 
         //then
-        List<Map<String, Object>> results = countyService.getCountyCountByCountryIds(countryIds, true);
+        List<Map<String, Object>> results = districtService.getDistrictCountByCountryIds(countryIds, true);
         assertNotNull(results);
         assertFalse(results.isEmpty());
         assertEquals(2, results.size());
     }
 
     @Test
-    void getCountyCountByCountryIdsReturnsEmptyListForInvalidIds() {
+    void getDistrictCountByCountryIdsReturnsEmptyListForInvalidIds() {
         //given
         List<Long> countryIds = List.of(99L, 100L);
 
         //when
-        when(countyRepository.getCountyCountByCountryIds(countryIds, true)).thenReturn(Collections.emptyList());
+        when(districtRepository.getDistrictCountByCountryIds(countryIds, true)).thenReturn(Collections.emptyList());
 
         //then
-        List<Map<String, Object>> results = countyService.getCountyCountByCountryIds(countryIds, true);
+        List<Map<String, Object>> results = districtService.getDistrictCountByCountryIds(countryIds, true);
         assertNotNull(results);
         assertTrue(results.isEmpty());
     }
 
     @Test
-    void getCountyCountByCountryIdsHandlesInactiveCounties() {
+    void getDistrictCountByCountryIdsHandlesInactiveDistricts() {
         //given
         List<Long> countryIds = List.of(1L);
 
         //when
-        when(countyRepository.getCountyCountByCountryIds(countryIds, false)).thenReturn(Collections.emptyList());
+        when(districtRepository.getDistrictCountByCountryIds(countryIds, false)).thenReturn(Collections.emptyList());
 
         //then
-        List<Map<String, Object>> results = countyService.getCountyCountByCountryIds(countryIds, false);
+        List<Map<String, Object>> results = districtService.getDistrictCountByCountryIds(countryIds, false);
         assertNotNull(results);
         assertTrue(results.isEmpty());
     }

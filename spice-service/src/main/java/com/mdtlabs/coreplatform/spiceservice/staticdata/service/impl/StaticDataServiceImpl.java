@@ -284,15 +284,15 @@ public class StaticDataServiceImpl implements StaticDataService {
             throw new SpiceValidation(1009);
         }
         response.setConsentForm(getConsentForm());
-        response.setCounties(adminServiceApiInterface.getCountiesByCountryId(CommonUtil.getAuthToken(), tenantId, userDTO.getCountry().getId()));
-        response.setSubCounties(adminServiceApiInterface.getSubCountiesByCountryId(CommonUtil.getAuthToken(), tenantId, userDTO.getCountry().getId()));
+        response.setDistricts(adminServiceApiInterface.getDistrictsByCountryId(CommonUtil.getAuthToken(), tenantId, userDTO.getCountry().getId()));
+        response.setChiefdoms(adminServiceApiInterface.getChiefdomsByCountryId(CommonUtil.getAuthToken(), tenantId, userDTO.getCountry().getId()));
         response.setPrograms(adminServiceApiInterface.getPrograms(CommonUtil.getAuthToken(), CommonUtil.getClient(),
                 tenantHealthFacilities.stream().map(HealthFacilityDTO::getId).toList()));
         response.setClinicalIds(clinicalIds);
         response.setUserHealthFacilities(tenantHealthFacilities);
-        List<HealthFacilityDTO> healthFacilities = adminServiceApiInterface.getHealthFacilitiesBySubCounty(
+        List<HealthFacilityDTO> healthFacilities = adminServiceApiInterface.getHealthFacilitiesByChiefdom(
                 CommonUtil.getAuthToken(), userDTO.getClient(),
-                response.getDefaultHealthFacility().getSubCounty().getId());
+                response.getDefaultHealthFacility().getChiefdom().getId());
         response.setNearestHealthFacilities(healthFacilities);
         UserResponseDTO userResponse = userServiceApiInterface
                 .getUserVillages(CommonUtil.getAuthToken(), userDTO.getClient(),
@@ -432,7 +432,7 @@ public class StaticDataServiceImpl implements StaticDataService {
                 customizedWorkflowMap.put(workflow.getId(), workflow);
             });
             request.setWorkflowIds(customizedWorkflows.stream().map(BaseEntity::getId).toList());
-            request.setCountyId(healthFacility.getCounty().getId());
+            request.setDistrictId(healthFacility.getDistrict().getId());
 
             List<WorkflowCustomization> workflowCustomizations = adminServiceApiInterface.getWorkflowCustomization(
                     CommonUtil.getAuthToken(),

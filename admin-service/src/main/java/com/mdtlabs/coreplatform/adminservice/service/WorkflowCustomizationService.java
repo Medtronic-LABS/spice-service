@@ -31,7 +31,7 @@ public interface WorkflowCustomizationService {
     /**
      * <p>
      * To get workflow customization data like screening, enrollment forms and
-     * consent data based on conditions such as county id, country id etc.
+     * consent data based on conditions such as district id, country id etc.
      * </p>
      *
      * @param customizationRequestDto {@link CustomizationRequestDTO} Customization
@@ -43,7 +43,7 @@ public interface WorkflowCustomizationService {
     /**
      * <p>
      * Update workflow customization data like screening, enrollment forms and
-     * consent data based on county id and country customization id.
+     * consent data based on district id and country customization id.
      * </p>
      *
      * @param workflowCustomization {@link WorkflowCustomization} Workflow

@@ -66,7 +66,7 @@ public class ClinicalWorkflowServiceImpl implements ClinicalWorkflowService {
             return new ResponseListDTO<>(null, Constants.LONG_ZERO);
         }
         Page<ClinicalWorkflow> workflows = workflowRepository
-                .getAccountWorkflows(searchRequestDto.getCountryId(), searchTerm, pageable);
+            .getDistrictWorkflows(searchRequestDto.getCountryId(), searchTerm, pageable);
         return new ResponseListDTO<>(workflows.toList(), workflows.getTotalElements());
     }
 

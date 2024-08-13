@@ -28,13 +28,13 @@ public interface WorkflowCustomizationRepository extends JpaRepository<WorkflowC
         + " AND (:category IS NULL OR workflowCustomization.category = :category)"
         + " AND (:type IS NULL OR upper(workflowCustomization.type) = upper(:type))"
         + " AND (:clinicalWorkflowId IS NULL OR workflowCustomization.clinicalWorkflowId = :clinicalWorkflowId) "
-            + " AND (:countyId IS NULL OR workflowCustomization.countyId = :countyId) "
+            + " AND (:districtId IS NULL OR workflowCustomization.districtId = :districtId) "
             + " AND workflowCustomization.isDeleted= false AND workflowCustomization.tenantId=:tenantId";
 
 
     public static final String GET_FORMS_BY_WORKFLOW  = "SELECT workflowCustomization FROM "
         + " WorkflowCustomization as workflowCustomization WHERE (workflowCustomization.clinicalWorkflowId in (:clinicalWorkflowIds)"
-        + "  OR workflowCustomization.countyId = :countyId) AND  workflowCustomization.isDeleted=false AND workflowCustomization.isActive=true";
+        + "  OR workflowCustomization.districtId = :districtId) AND  workflowCustomization.isDeleted=false AND workflowCustomization.isActive=true";
 
     /**
      * <p>
@@ -75,7 +75,7 @@ public interface WorkflowCustomizationRepository extends JpaRepository<WorkflowC
     public List<WorkflowCustomization> getWorkflowCustomization(@Param(Constants.COUNTRY_ID) Long countryId,
         @Param(FieldConstants.CATEGORY) String category,
         @Param(Constants.TYPE) String type, @Param(Constants.CLINICAL_WORKFLOW_ID) Long clinicalWorkflowId,
-        @Param(Constants.TENANT_PARAMETER_NAME) Long tenantId, @Param(Constants.COUNTY_ID) Long countyId);
+        @Param(Constants.TENANT_PARAMETER_NAME) Long tenantId, @Param(Constants.DISTRICT_ID) Long districtId);
 
     /**
      * <p>
@@ -91,12 +91,12 @@ public interface WorkflowCustomizationRepository extends JpaRepository<WorkflowC
         List<String> screenTypes);
 
     /**
-     * Gets workflow customization by clinical workflow ids or county id.
+     * Gets workflow customization by clinical workflow ids or district id.
      * 
      * @param clinicalWorkflowIds
-     * @param countyId
+     * @param districtId
      * @return List<WorkflowCustomization>
      */
     @Query(value = GET_FORMS_BY_WORKFLOW)
-    public List<WorkflowCustomization> geWorkflowCustomizations(@Param("clinicalWorkflowIds") List<Long> clinicalWorkflowIds, @Param("countyId") Long countyId);
+    public List<WorkflowCustomization> geWorkflowCustomizations(@Param("clinicalWorkflowIds") List<Long> clinicalWorkflowIds, @Param("districtId") Long districtId);
 }

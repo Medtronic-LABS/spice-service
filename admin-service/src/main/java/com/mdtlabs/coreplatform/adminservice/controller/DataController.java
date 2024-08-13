@@ -17,11 +17,12 @@ import com.mdtlabs.coreplatform.adminservice.message.SuccessCode;
 import com.mdtlabs.coreplatform.adminservice.message.SuccessResponse;
 import com.mdtlabs.coreplatform.adminservice.model.dto.CommonResponseDTO;
 import com.mdtlabs.coreplatform.adminservice.model.dto.CountryListDTO;
-import com.mdtlabs.coreplatform.adminservice.model.dto.CountyDTO;
+import com.mdtlabs.coreplatform.adminservice.model.dto.DistrictDTO;
 import com.mdtlabs.coreplatform.adminservice.model.dto.DataRequestDTO;
 import com.mdtlabs.coreplatform.adminservice.model.dto.DistrictDTO;
 import com.mdtlabs.coreplatform.adminservice.model.entity.Culture;
 import com.mdtlabs.coreplatform.adminservice.model.dto.SubCountyDTO;
+import com.mdtlabs.coreplatform.adminservice.model.dto.ChiefdomDTO;
 import com.mdtlabs.coreplatform.commonservice.common.model.entity.Culture;
 import com.mdtlabs.coreplatform.adminservice.model.entity.HealthFacilityTypes;
 import com.mdtlabs.coreplatform.adminservice.model.entity.Unit;
@@ -38,7 +39,7 @@ import com.mdtlabs.coreplatform.commonservice.common.model.entity.ApiRolePermiss
 
 /**
  * <p>
- * The DataController class is a REST controller that handles requests related to subCounty, county.
+ * The DataController class is a REST controller that handles requests related to chiefdom, district.
  * </p>
  *
  * @author Karthick M
@@ -80,41 +81,38 @@ public class DataController {
     /**
      * Handles the request to retrieve a list of chiefdoms based on the criteria specified in {@link DataRequestDTO}.
      * <p>
-     * This endpoint processes POST requests to fetch chiefdoms. The request body should contain the search criteria
-     * encapsulated in a {@link DataRequestDTO} object. The method logs the action, retrieves the list of chiefdoms
-     * matching the criteria using the {@link DataService}, and returns them wrapped in a {@link SuccessResponse}.
+     * This method is used to get list of chiefdoms.
      * </p>
      *
-     * @param request The {@link DataRequestDTO} containing the search criteria for chiefdoms.
-     * @return A {@link SuccessResponse<ChiefdomDTO>} containing the list of chiefdoms matching the criteria.
+     * @param requestObject - request dto
+     * @return List of ChiefdomDTO Entities.
      */
-    @PostMapping("/subCounty-list")
-    public SuccessResponse<SubCountyDTO> getSubCounties(@RequestBody DataRequestDTO request) {
-        Logger.logInfo("In Data Controller, getting sub county list");
-        List<SubCountyDTO> subCounties = dataService.getSubCounties(request);
+    @PostMapping("/chiefdom-list")
+    public SuccessResponse<ChiefdomDTO> getChiefdoms(@RequestBody DataRequestDTO request) {
+        Logger.logInfo("In Data Controller, getting chiefdom list");
+        List<ChiefdomDTO> chiefdoms = dataService.getChiefdoms(request);
+
         return new SuccessResponse<>(SuccessCode.GET_CHIEFDOM_LIST, chiefdoms,
-                HttpStatus.OK);
+            HttpStatus.OK);
     }
 
 
     /**
      * Handles the request to retrieve a list of districts based on the criteria specified in {@link DataRequestDTO}.
      * <p>
-     * This endpoint processes POST requests to fetch districts. The request body should contain the search criteria
-     * encapsulated in a {@link DataRequestDTO} object. The method logs the action, retrieves the list of districts
-     * matching the criteria using the {@link DataService}, and returns them wrapped in a {@link SuccessResponse}.
+     * This method is used to get list of districts.
      * </p>
      *
-     * @param request The {@link DataRequestDTO} containing the search criteria for districts.
-     * @return A {@link SuccessResponse<DistrictDTO>} containing the list of districts matching the criteria.
+     * @param requestObject - request dto
+     * @return List of DistrictDTO Entities.
      */
-    @PostMapping("/county-list")
-    public SuccessResponse<CountyDTO> getCounties(@RequestBody DataRequestDTO request) {
-        Logger.logInfo("In Data Controller, getting villages list");
+    @PostMapping("/district-list")
+    public SuccessResponse<DistrictDTO> getDistricts(@RequestBody DataRequestDTO request) {
+        Logger.logInfo("In Data Controller, getting district list");
         List<DistrictDTO> districts = dataService.getDistricts(request);
 
         return new SuccessResponse<>(SuccessCode.GET_DISTRICT_LIST, districts,
-                HttpStatus.OK);
+            HttpStatus.OK);
     }
 
     /**
@@ -183,8 +181,8 @@ public class DataController {
      * @param request The {@link DataRequestDTO} containing the search criteria for the district.
      * @return A {@link List<VillageDTO>} containing the villages within the specified district.
      */
-    @PostMapping("/county/villages-list")
-    public List<VillageDTO> getVillagesByCounty(@RequestBody DataRequestDTO request) {
+    @PostMapping("/district/villages-list")
+    public List<VillageDTO> getVillagesByDistrict(@RequestBody DataRequestDTO request) {
         Logger.logInfo("In Data Controller, getting villages list by country");
         return dataService.getVillages(request);
     }
@@ -324,27 +322,27 @@ public class DataController {
     }
 
     /**
-     * Gets subcounty by country id.
+     * Gets chiefdom by country id.
      * 
      * @param countryId
-     * @return List<SubCountyDTO>
+     * @return List<ChiefdomDTO>
      */
-    @PostMapping("/data/sub-counties/{countryId}")
-    public List<SubCountyDTO> getSubCountiesByCountryId(@PathVariable("countryId") Long countryId) {
-        return dataService.getSubCountiesByCountryId(countryId);
+    @PostMapping("/data/chiefdoms/{countryId}")
+    public List<ChiefdomDTO> getChiefdomsByCountryId(@PathVariable("countryId") Long countryId) {
+        return dataService.getChiefdomsByCountryId(countryId);
     }
 
     /**
-     * Gets county by country id.
+     * Gets district by country id.
      * 
      * @param countryId
-     * @return List<CountyDTO>
+     * @return List<DistrictDTO>
      */
-    @PostMapping("/data/counties/{countryId}")
-    public List<CountyDTO> getCountiesByCountryId(@PathVariable("countryId") Long countryId) {
+    @PostMapping("/data/districts/{countryId}")
+    public List<DistrictDTO> getDistrictsByCountryId(@PathVariable("countryId") Long countryId) {
         DataRequestDTO request = new DataRequestDTO();
         request.setCountryId(countryId);
-        return dataService.getCounties(request);
+        return dataService.getDistricts(request);
     }
 
 }

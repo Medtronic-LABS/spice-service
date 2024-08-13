@@ -18,21 +18,23 @@ import org.springframework.web.bind.annotation.RequestHeader;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
-import com.mdtlabs.coreplatform.adminservice.model.dto.CountyListDTO;
-import com.mdtlabs.coreplatform.commonservice.common.model.entity.County;
+import com.mdtlabs.coreplatform.adminservice.model.dto.DistrictListDTO;
+import com.mdtlabs.coreplatform.commonservice.common.model.entity.District;
 import com.mdtlabs.coreplatform.adminservice.message.SuccessCode;
 import com.mdtlabs.coreplatform.adminservice.message.SuccessResponse;
 import com.mdtlabs.coreplatform.adminservice.model.dto.HealthFacilityDTO;
 import com.mdtlabs.coreplatform.adminservice.model.dto.RequestDTO;
 import com.mdtlabs.coreplatform.adminservice.model.dto.HealthFacilityFilterDTO;
-import com.mdtlabs.coreplatform.adminservice.model.dto.SubCountyDTO;
-import com.mdtlabs.coreplatform.adminservice.model.dto.SubCountyRequestDTO;
+import com.mdtlabs.coreplatform.adminservice.model.dto.ChiefdomDTO;
+import com.mdtlabs.coreplatform.adminservice.model.dto.ChiefdomRequestDTO;
 import com.mdtlabs.coreplatform.adminservice.service.CountryService;
-import com.mdtlabs.coreplatform.adminservice.service.CountyService;
+import com.mdtlabs.coreplatform.adminservice.service.DistrictService;
 import com.mdtlabs.coreplatform.adminservice.service.HealthFacilityService;
 import com.mdtlabs.coreplatform.commonservice.common.Constants;
 import com.mdtlabs.coreplatform.commonservice.common.contexts.UserSelectedTenantContextHolder;
 import com.mdtlabs.coreplatform.adminservice.model.dto.CountyDTO;
+import com.mdtlabs.coreplatform.adminservice.service.ChiefdomService;
+import com.mdtlabs.coreplatform.adminservice.model.dto.DistrictDTO;
 import com.mdtlabs.coreplatform.commonservice.common.logger.Logger;
 import com.mdtlabs.coreplatform.commonservice.common.model.dto.CountryDTO;
 import com.mdtlabs.coreplatform.commonservice.common.model.dto.CountryRequestDTO;
@@ -44,9 +46,9 @@ import com.mdtlabs.coreplatform.commonservice.common.model.dto.UserResponseDTO;
 import com.mdtlabs.coreplatform.commonservice.common.model.dto.VillageDTO;
 import com.mdtlabs.coreplatform.commonservice.common.model.entity.Country;
 import com.mdtlabs.coreplatform.commonservice.common.model.entity.HealthFacility;
-import com.mdtlabs.coreplatform.commonservice.common.model.entity.SubCounty;
+import com.mdtlabs.coreplatform.commonservice.common.model.entity.Chiefdom;
 import com.mdtlabs.coreplatform.commonservice.common.annotations.UserTenantValidation;
-import com.mdtlabs.coreplatform.commonservice.common.model.dto.CountyRequestDTO;
+import com.mdtlabs.coreplatform.commonservice.common.model.dto.DistrictRequestDTO;
 
 /**
  * <p>
@@ -61,18 +63,18 @@ public class AdminController {
 
     private final HealthFacilityService healthFacilityService;
     private final CountryService countryService;
-    private final CountyService countyService;
-    private final SubCountyService subCountyService;
+    private final DistrictService districtService;
+    private final ChiefdomService chiefdomService;
     private ModelMapper modelMapper = new ModelMapper();
 
 
     @Autowired
     public AdminController(HealthFacilityService healthFacilityService, CountryService countryService,
-                           CountyService countyService, SubCountyService subCountyService) {
+                           DistrictService districtService, ChiefdomService chiefdomService) {
         this.healthFacilityService = healthFacilityService;
         this.countryService = countryService;
-        this.countyService = countyService;
-        this.subCountyService = subCountyService;
+        this.districtService = districtService;
+        this.chiefdomService = chiefdomService;
     }
 
 
@@ -252,10 +254,10 @@ public class AdminController {
      * @param requestDto The search criteria containing the district ID.
      * @return A {@link SuccessResponse<HealthFacilityDTO>} containing the list of health facilities within the specified district and the total count.
      */
-    @PostMapping("/healthfacilities-by-county-id")
+    @PostMapping("/healthfacilities-by-district-id")
     public SuccessResponse<HealthFacilityDTO> getAllHealthFacilities(@RequestBody SearchRequestDTO requestDto) {
-        List<HealthFacilityDTO> healthFacilityDTOS = healthFacilityService.getAllHealthFacilitiesByCountyId(requestDto);
-        return new SuccessResponse<>(SuccessCode.GET_HEALTH_FACILITIES_BY_COUNTY_ID,
+        List<HealthFacilityDTO> healthFacilityDTOS = healthFacilityService.getAllHealthFacilitiesByDistrictId(requestDto);
+        return new SuccessResponse<>(SuccessCode.GET_HEALTH_FACILITIES_BY_DISTRICT_ID,
                 healthFacilityDTOS,
                 Long.valueOf(healthFacilityDTOS.size()),
                 HttpStatus.OK);
@@ -371,9 +373,9 @@ public class AdminController {
      * @param chiefdomId The ID of the chiefdom for which health facilities are to be retrieved.
      * @return A list of {@link HealthFacilityDTO} objects representing the health facilities within the specified chiefdom.
      */
-    @PostMapping("/healthfacility/subCounty-list/{subCountyId}")
-    public List<HealthFacilityDTO> getHealthFacilitiesBySubCounty(@PathVariable("subCountyId") Long subCountyId) {
-        List<HealthFacilityDTO> response = healthFacilityService.getHealthFacilitiesBySubCountyId(subCountyId);
+    @PostMapping("/healthfacility/chiefdom-list/{chiefdomId}")
+    public List<HealthFacilityDTO> getHealthFacilitiesByChiefdom(@PathVariable("chiefdomId") Long chiefdomId) {
+        List<HealthFacilityDTO> response = healthFacilityService.getHealthFacilitiesByChiefdomId(chiefdomId);
         return response;
     }
 
@@ -429,155 +431,155 @@ public class AdminController {
 
     /**
      * <p>
-     * This method is used to retrieve a list of counties based on a search request.
+     * This method is used to retrieve a list of districts based on a search request.
      * </p>
      *
      * @param searchRequestDto {@link SearchRequestDTO} The search request contains necessary information
-     *                         to get the list of counties is given
+     *                         to get the list of districts is given
      * @return {@link SuccessResponse} Returns a success message and status with the retrieved
-     * list of counties and total count
+     * list of districts and total count
      */
     @UserTenantValidation
-    @PostMapping("county/county-list")
-    public SuccessResponse<CountyDTO> getCounties(@RequestBody SearchRequestDTO searchRequestDto) {
-        Logger.logInfo("In admin controller, getting county list");
-        ResponseListDTO<CountyDTO> response = countyService.getCounties(searchRequestDto);
+    @PostMapping("district/district-list")
+    public SuccessResponse<DistrictDTO> getDistricts(@RequestBody SearchRequestDTO searchRequestDto) {
+        Logger.logInfo("In admin controller, getting district list");
+        ResponseListDTO<DistrictDTO> response = districtService.getDistricts(searchRequestDto);
         if ((Objects.isNull(response.getTotalCount()) || 0L == response.getTotalCount())) {
-            return new SuccessResponse<>(SuccessCode.GET_COUNTIES, response.getData(), null, HttpStatus.OK);
+            return new SuccessResponse<>(SuccessCode.GET_DISTRICTS, response.getData(), null, HttpStatus.OK);
         }
-        return new SuccessResponse<>(SuccessCode.GET_COUNTIES, response.getData(), response.getTotalCount(),
+        return new SuccessResponse<>(SuccessCode.GET_DISTRICTS, response.getData(), response.getTotalCount(),
                 HttpStatus.OK);
     }
 
     /**
      * <p>
-     * This method is used to get list of counties details with child organization counts.
+     * This method is used to get list of districts details with child organization counts.
      * </p>
      *
      * @param searchRequestDto {@link SearchRequestDTO} The search request contains necessary information
-     *                   to get the list of counties is given
-     * @return {@link SuccessResponse<CountyListDTO>} Returns a success message and status with the retrieved
-     * list of counties and total count
+     *                   to get the list of districts is given
+     * @return {@link SuccessResponse<DistrictListDTO>} Returns a success message and status with the retrieved
+     * list of districts and total count
      */
     @UserTenantValidation
-    @PostMapping("county/list")
-    public SuccessResponse<CountyListDTO> getCountyList(@RequestBody SearchRequestDTO searchRequestDto) {
-        Logger.logInfo("In Admin controller, getting county list");
-        ResponseListDTO<CountyListDTO> response = countyService.getCountyList(searchRequestDto);
+    @PostMapping("district/list")
+    public SuccessResponse<DistrictListDTO> getDistrictList(@RequestBody SearchRequestDTO searchRequestDto) {
+        Logger.logInfo("In Admin controller, getting district list");
+        ResponseListDTO<DistrictListDTO> response = districtService.getDistrictList(searchRequestDto);
         if ((Objects.isNull(response.getTotalCount()) || 0L == response.getTotalCount())) {
-            return new SuccessResponse<>(SuccessCode.GET_COUNTIES, response.getData(), null,
+            return new SuccessResponse<>(SuccessCode.GET_DISTRICTS, response.getData(), null,
                     HttpStatus.OK);
         }
-        return new SuccessResponse<>(SuccessCode.GET_COUNTIES, response.getData(),
+        return new SuccessResponse<>(SuccessCode.GET_DISTRICTS, response.getData(),
                 response.getTotalCount(), HttpStatus.OK);
     }
 
     /**
      * <p>
-     * This method is used to get list of county details based on given request
+     * This method is used to get list of district details based on given request
      * </p>
      *
      * @param searchRequestDto {@link SearchRequestDTO} The search request contains necessary information
-     *                   to get the list of county details is given
-     * @return {@link SuccessResponse<CountyDTO>} Returns a success message and status with the retrieved
-     * list of county details
+     *                   to get the list of district details is given
+     * @return {@link SuccessResponse<DistrictDTO>} Returns a success message and status with the retrieved
+     * list of district details
      */
     @UserTenantValidation
-    @PostMapping("county/details")
-    public SuccessResponse<CountyDTO> getCountyDetails(@RequestBody SearchRequestDTO searchRequestDto) {
-        Logger.logInfo("In admin controller, getting an county details");
-        return new SuccessResponse<>(SuccessCode.GET_COUNTY,
-                countyService.getCountyDetails(searchRequestDto), HttpStatus.OK);
+    @PostMapping("district/details")
+    public SuccessResponse<DistrictDTO> getDistrictDetails(@RequestBody SearchRequestDTO searchRequestDto) {
+        Logger.logInfo("In admin controller, getting an district details");
+        return new SuccessResponse<>(SuccessCode.GET_DISTRICT,
+                districtService.getDistrictDetails(searchRequestDto), HttpStatus.OK);
     }
 
     /**
      * <p>
-     * This method is used to create a new county using the countyRequestDTO data.
+     * This method is used to create a new district using the districtRequestDTO data.
      * </p>
      *
-     * @param countyRequestDTO {@link CountyRequestDTO} The county workflow dto that contains
-     *                           necessary information to create county is given
-     * @return {@link County} The county which is created for given county details is returned
+     * @param districtRequestDTO {@link DistrictRequestDTO} The district workflow dto that contains
+     *                           necessary information to create district is given
+     * @return {@link District} The district which is created for given district details is returned
      */
-    @PostMapping("county/create")
-    public County addCounty(@Valid @RequestBody CountyRequestDTO countyRequestDTO) {
-        Logger.logInfo("In Admin controller, creating an county");
-        return countyService.createCounty(countyRequestDTO);
+    @PostMapping("district/create")
+    public District addDistrict(@Valid @RequestBody DistrictRequestDTO districtRequestDTO) {
+        Logger.logInfo("In Admin controller, creating an district");
+        return districtService.createDistrict(districtRequestDTO);
     }
 
     /**
      * <p>
-     * This method is used to update a existing county using the accountWorkflowDto data.
+     * This method is used to update a existing district using the accountWorkflowDto data.
      * </p>
      *
-     * @param countyRequestDTO {@link CountyRequestDTO} The county workflow dto that contains
-     *                           necessary information to update county is given
-     * @return {@link SuccessResponse<County>} Returns a success message and status with the updated county
+     * @param districtRequestDTO {@link DistrictRequestDTO} The district workflow dto that contains
+     *                           necessary information to update district is given
+     * @return {@link SuccessResponse<District>} Returns a success message and status with the updated district
      */
-    @PostMapping("county/update")
-    public SuccessResponse<County> updateCounty(@Valid @RequestBody CountyRequestDTO countyRequestDTO) {
-        Logger.logInfo("In Admin controller, updating county details");
-        return new SuccessResponse<>(SuccessCode.UPDATE_COUNTY, HttpStatus.OK,
-                countyService.updateCounty(countyRequestDTO).getName());
+    @PostMapping("district/update")
+    public SuccessResponse<District> updateDistrict(@Valid @RequestBody DistrictRequestDTO districtRequestDTO) {
+        Logger.logInfo("In Admin controller, updating district details");
+        return new SuccessResponse<>(SuccessCode.UPDATE_DISTRICT, HttpStatus.OK,
+                districtService.updateDistrict(districtRequestDTO).getName());
     }
 
     /**
      * <p>
-     * This method is used to deactivate an county based on the provided request DTO.
+     * This method is used to deactivate an district based on the provided request DTO.
      * </p>
      *
-     * @param countyRequestDTO {@link CountyRequestDTO} The request contains necessary information
-     *                   to deactivate the list of counties is given
+     * @param districtRequestDTO {@link DistrictRequestDTO} The request contains necessary information
+     *                   to deactivate the list of districts is given
      * @return {@link SuccessResponse} Returns a success message and status
-     * after deactivating the county for the given id
+     * after deactivating the district for the given id
      */
-    @PostMapping("county/deactivate")
-    public SuccessResponse<String> deactivateCounty(@RequestBody CountyRequestDTO countyRequestDTO) {
-        Logger.logInfo("In Admin controller, deactivating county details");
-        countyRequestDTO.setIsActive(false);
-        countyRequestDTO.setTenantId(countyRequestDTO.getTenantId());
-        countyService.activateOrDeactivateCounty(countyRequestDTO);
-        return new SuccessResponse<>(SuccessCode.COUNTY_DEACTIVATE, HttpStatus.OK);
+    @PostMapping("district/deactivate")
+    public SuccessResponse<String> deactivateDistrict(@RequestBody DistrictRequestDTO districtRequestDTO) {
+        Logger.logInfo("In Admin controller, deactivating district details");
+        districtRequestDTO.setIsActive(false);
+        districtRequestDTO.setTenantId(districtRequestDTO.getTenantId());
+        districtService.activateOrDeactivateDistrict(districtRequestDTO);
+        return new SuccessResponse<>(SuccessCode.DISTRICT_DEACTIVATE, HttpStatus.OK);
     }
 
     /**
      * <p>
-     * This method is used to activate an county based on the provided request DTO.
+     * This method is used to activate an district based on the provided request DTO.
      * </p>
      *
-     * @param countyRequestDTO {@link CountyRequestDTO} The request contains necessary information
-     *                   to activate the list of counties is given
+     * @param districtRequestDTO {@link DistrictRequestDTO} The request contains necessary information
+     *                   to activate the list of districts is given
      * @return {@link SuccessResponse} Returns a success message and status
-     * after activating the county for the given id
+     * after activating the district for the given id
      */
-    @PutMapping("county/activate")
-    public SuccessResponse<String> activateCountyById(@RequestBody CountyRequestDTO countyRequestDTO) {
-        Logger.logInfo("In Admin controller, activating an county organization");
-        countyRequestDTO.setIsActive(true);
-        countyRequestDTO.setTenantId(countyRequestDTO.getTenantId());
-        countyService.activateOrDeactivateCounty(countyRequestDTO);
-        return new SuccessResponse<>(SuccessCode.COUNTY_ACTIVATE, HttpStatus.OK);
+    @PutMapping("district/activate")
+    public SuccessResponse<String> activateDistrictById(@RequestBody DistrictRequestDTO districtRequestDTO) {
+        Logger.logInfo("In Admin controller, activating an district organization");
+        districtRequestDTO.setIsActive(true);
+        districtRequestDTO.setTenantId(districtRequestDTO.getTenantId());
+        districtService.activateOrDeactivateDistrict(districtRequestDTO);
+        return new SuccessResponse<>(SuccessCode.DISTRICT_ACTIVATE, HttpStatus.OK);
     }
 
     /**
      * <p>
-     * This method is used to retrieve a list of deactivated counties based on a search request.
+     * This method is used to retrieve a list of deactivated districts based on a search request.
      * </p>
      *
      * @param searchRequestDto {@link SearchRequestDTO} The search request contains necessary information
-     *                         to get the list of counties is given
+     *                         to get the list of districts is given
      * @return {@link SuccessResponse} Returns a success message and status with the retrieved
-     * list of counties and total count
+     * list of districts and total count
      */
     @UserTenantValidation
-    @PostMapping("county/deactivate-list")
-    public SuccessResponse<CountyDTO> getDeactivatedCounties(@RequestBody SearchRequestDTO searchRequestDto) {
-        Logger.logInfo("In admin controller, getting deactivated county list");
-        ResponseListDTO<CountyDTO> response = countyService.getDeactivatedCounties(searchRequestDto);
+    @PostMapping("district/deactivate-list")
+    public SuccessResponse<DistrictDTO> getDeactivatedDistricts(@RequestBody SearchRequestDTO searchRequestDto) {
+        Logger.logInfo("In admin controller, getting deactivated district list");
+        ResponseListDTO<DistrictDTO> response = districtService.getDeactivatedDistricts(searchRequestDto);
         if ((Objects.isNull(response.getTotalCount()) || 0L == response.getTotalCount())) {
-            return new SuccessResponse<>(SuccessCode.GET_COUNTIES, response.getData(), null, HttpStatus.OK);
+            return new SuccessResponse<>(SuccessCode.GET_DISTRICTS, response.getData(), null, HttpStatus.OK);
         }
-        return new SuccessResponse<>(SuccessCode.GET_COUNTIES, response.getData(), response.getTotalCount(),
+        return new SuccessResponse<>(SuccessCode.GET_DISTRICTS, response.getData(), response.getTotalCount(),
                 HttpStatus.OK);
     }
 
@@ -623,97 +625,97 @@ public class AdminController {
     }
 
     /** 
-     * This method is used to get list of sub county DTOs using the given request.
+     * This method is used to get list of chiefdom DTOs using the given request.
      * </p>
      *
      * @param searchRequestDTO {@link SearchRequestDTO} The search request contains necessary information
-     *                   to get the list of sub county DTOs is given
+     *                   to get the list of chiefdom DTOs is given
      * @return {@link SuccessResponse<List>} Returns a success message and status with the retrieved
-     * list of sub counties DTOs and total count
+     * list of chiefdoms DTOs and total count
     */
    @UserTenantValidation
-   @PostMapping("sub-county/all")
-   public SuccessResponse<SubCountyDTO> getAllSubCounties(@RequestBody SearchRequestDTO searchRequestDTO) {
-       Logger.logInfo("In admin controller, getting all sub county list");
-       ResponseListDTO<SubCountyDTO> response = subCountyService.getAllSubCounties(searchRequestDTO);
+   @PostMapping("chiefdom/all")
+   public SuccessResponse<ChiefdomDTO> getAllChiefdoms(@RequestBody SearchRequestDTO searchRequestDTO) {
+       Logger.logInfo("In admin controller, getting all chiefdom list");
+       ResponseListDTO<ChiefdomDTO> response = chiefdomService.getAllChiefdoms(searchRequestDTO);
        if (Objects.isNull(response.getTotalCount()) || 0L == response.getTotalCount()) {
-           return new SuccessResponse<>(SuccessCode.GOT_SUB_COUNTY, response.getData(), null, HttpStatus.OK);
+           return new SuccessResponse<>(SuccessCode.GOT_CHIEFDOM, response.getData(), null, HttpStatus.OK);
        }
-       return new SuccessResponse<>(SuccessCode.GOT_SUB_COUNTY, response.getData(), response.getTotalCount(), HttpStatus.OK);
+       return new SuccessResponse<>(SuccessCode.GOT_CHIEFDOM, response.getData(), response.getTotalCount(), HttpStatus.OK);
    }
 
    /**
     * <p>
-    * This method is used to get list of  subCounty details using the given request.
+    * This method is used to get list of  chiefdom details using the given request.
     * </p>
     *
-    * @param requestDto {@link SubCountyRequestDTO} The search request contains necessary information
-    *                   to get the list of sub counties is given
+    * @param requestDto {@link ChiefdomRequestDTO} The search request contains necessary information
+    *                   to get the list of chiefdoms is given
     * @return {@link SuccessResponse<List>} Returns a success message and status with the retrieved
-    * list of sub counties and total count
+    * list of chiefdoms and total count
     */
    @UserTenantValidation
-   @PostMapping("sub-county/list")
-   public SuccessResponse<SubCountyDTO> getSubCounties(
-           @RequestBody SubCountyRequestDTO requestDto) {
-       Logger.logInfo("In admin controller, getting sub county list");
-       ResponseListDTO<SubCountyDTO> response = subCountyService.getSubCountyList(requestDto);
+   @PostMapping("chiefdom/list")
+   public SuccessResponse<ChiefdomDTO> getChiefdoms(
+           @RequestBody ChiefdomRequestDTO requestDto) {
+       Logger.logInfo("In admin controller, getting chiefdom list");
+       ResponseListDTO<ChiefdomDTO> response = chiefdomService.getChiefdomList(requestDto);
        if (Objects.isNull(response.getTotalCount()) || 0L == response.getTotalCount()) {
-           return new SuccessResponse<>(SuccessCode.GOT_SUB_COUNTY, response.getData(), null, HttpStatus.OK);
+           return new SuccessResponse<>(SuccessCode.GOT_CHIEFDOM, response.getData(), null, HttpStatus.OK);
        }
-       return new SuccessResponse<>(SuccessCode.GOT_SUB_COUNTY, response.getData(), response.getTotalCount(), HttpStatus.OK);
+       return new SuccessResponse<>(SuccessCode.GOT_CHIEFDOM, response.getData(), response.getTotalCount(), HttpStatus.OK);
    }
 
    /**
     * <p>
-    * This method is used to update a existing sub county using the sub county Dto.
+    * This method is used to update a existing chiefdom using the chiefdom Dto.
     * </p>
     *
-    * @param requestDto {@link SubCountyRequestDTO} The sub county dto that contains necessary information
-    *                         to update sub county is given
-    * @return {@link SuccessResponse<SubCounty>} Returns a success message and status after updating
-    * the sub county
+    * @param requestDto {@link ChiefdomRequestDTO} The chiefdom dto that contains necessary information
+    *                         to update chiefdom is given
+    * @return {@link SuccessResponse<Chiefdom>} Returns a success message and status after updating
+    * the chiefdom
     */
    @UserTenantValidation
-   @PutMapping("sub-county/update")
-   public SuccessResponse<SubCounty> updateSubCounty(@RequestBody SubCountyRequestDTO requestDto) {
-       Logger.logInfo("In admin controller, updating the sub county");
-       subCountyService.updateSubCounty(modelMapper.map(requestDto, SubCounty.class));
-       return new SuccessResponse<>(SuccessCode.UPDATE_SUB_COUNTY, HttpStatus.OK);
+   @PutMapping("chiefdom/update")
+   public SuccessResponse<Chiefdom> updateChiefdom(@RequestBody ChiefdomRequestDTO requestDto) {
+       Logger.logInfo("In admin controller, updating the chiefdom");
+       chiefdomService.updateChiefdom(modelMapper.map(requestDto, Chiefdom.class));
+       return new SuccessResponse<>(SuccessCode.UPDATE_CHIEFDOM, HttpStatus.OK);
    }
 
    /**
     * <p>
-    * This method is used to create a new sub county using the sub county data.
+    * This method is used to create a new chiefdom using the chiefdom data.
     * </p>
     *
-    * @param subCountyRequestDTO {@link SubCountyRequestDTO} The sub county dto that contains
-    *                         necessary information to create sub county is given
-    * @return {@link SubCounty} The sub county which is created for given sub county details is returned
+    * @param chiefdomRequestDTO {@link ChiefdomRequestDTO} The chiefdom dto that contains
+    *                         necessary information to create chiefdom is given
+    * @return {@link Chiefdom} The chiefdom which is created for given chiefdom details is returned
     */
-   @PostMapping("sub-county/create")
-   public SubCounty createSubCounty(@RequestBody @Valid SubCountyRequestDTO subCountyRequestDTO) {
-       Logger.logInfo("In admin controller, creating sub county");
-       return subCountyService.createSubCounty(modelMapper.map(subCountyRequestDTO, SubCounty.class));
+   @PostMapping("chiefdom/create")
+   public Chiefdom createChiefdom(@RequestBody @Valid ChiefdomRequestDTO chiefdomRequestDTO) {
+       Logger.logInfo("In admin controller, creating chiefdom");
+       return chiefdomService.createChiefdom(modelMapper.map(chiefdomRequestDTO, Chiefdom.class));
    }
 
    /**
     * <p>
-    * This method is used to get list of sub county details based on given request
+    * This method is used to get list of chiefdom details based on given request
     * </p>
     *
     * @param searchRequestDTO {@link SearchRequestDTO} The search request contains necessary information
-    *                         to get the list of sub county details is given
-    * @return {@link SuccessResponse<SubCountyDTO>} Returns a success message and status with the retrieved
-    * list of sub county details
+    *                         to get the list of chiefdom details is given
+    * @return {@link SuccessResponse<ChiefdomDTO>} Returns a success message and status with the retrieved
+    * list of chiefdom details
     */
    @UserTenantValidation
-   @PostMapping("sub-county/details")
-   public SuccessResponse<SubCountyDTO> getSubCountyDetails(
+   @PostMapping("chiefdom/details")
+   public SuccessResponse<ChiefdomDTO> getChiefdomDetails(
            @RequestBody SearchRequestDTO searchRequestDTO) {
-       Logger.logInfo("In admin controller, getting sub county details");
-       return new SuccessResponse<>(SuccessCode.GOT_SUB_COUNTY,
-               subCountyService.getSubCountyDetails(searchRequestDTO), HttpStatus.OK);
+       Logger.logInfo("In admin controller, getting chiefdom details");
+       return new SuccessResponse<>(SuccessCode.GOT_CHIEFDOM,
+               chiefdomService.getChiefdomDetails(searchRequestDTO), HttpStatus.OK);
    }
 
     /**

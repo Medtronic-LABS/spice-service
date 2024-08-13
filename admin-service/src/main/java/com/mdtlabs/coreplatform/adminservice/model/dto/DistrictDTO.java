@@ -13,7 +13,7 @@ import java.util.List;
  * @author Karthick M Created on 30 Jun 2024
  */
 @Data
-public class CountyDTO {
+public class DistrictDTO {
 
     private Long id;
 

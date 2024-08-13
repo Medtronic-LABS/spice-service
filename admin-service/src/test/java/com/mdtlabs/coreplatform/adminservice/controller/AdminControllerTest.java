@@ -27,15 +27,15 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.mockito.Mockito.when;
 
-import com.mdtlabs.coreplatform.adminservice.model.dto.CountyDTO;
-import com.mdtlabs.coreplatform.adminservice.model.dto.CountyListDTO;
-import com.mdtlabs.coreplatform.adminservice.model.dto.SubCountyDTO;
-import com.mdtlabs.coreplatform.adminservice.model.dto.SubCountyRequestDTO;
-import com.mdtlabs.coreplatform.adminservice.service.CountyService;
-import com.mdtlabs.coreplatform.adminservice.service.SubCountyService;
-import com.mdtlabs.coreplatform.commonservice.common.model.dto.CountyRequestDTO;
-import com.mdtlabs.coreplatform.commonservice.common.model.entity.County;
-import com.mdtlabs.coreplatform.commonservice.common.model.entity.SubCounty;
+import com.mdtlabs.coreplatform.adminservice.model.dto.DistrictDTO;
+import com.mdtlabs.coreplatform.adminservice.model.dto.DistrictListDTO;
+import com.mdtlabs.coreplatform.adminservice.model.dto.ChiefdomDTO;
+import com.mdtlabs.coreplatform.adminservice.model.dto.ChiefdomRequestDTO;
+import com.mdtlabs.coreplatform.adminservice.service.DistrictService;
+import com.mdtlabs.coreplatform.adminservice.service.ChiefdomService;
+import com.mdtlabs.coreplatform.commonservice.common.model.dto.DistrictRequestDTO;
+import com.mdtlabs.coreplatform.commonservice.common.model.entity.District;
+import com.mdtlabs.coreplatform.commonservice.common.model.entity.Chiefdom;
 import com.mdtlabs.coreplatform.adminservice.message.SuccessResponse;
 import com.mdtlabs.coreplatform.adminservice.model.dto.HealthFacilityDTO;
 import com.mdtlabs.coreplatform.adminservice.model.dto.HealthFacilityFilterDTO;
@@ -64,13 +64,13 @@ class AdminControllerTest {
     private HealthFacilityService healthFacilityService;
 
     @Mock
-    private CountyService countyService;
+    private DistrictService districtService;
 
     @Mock
     private CountryService countryService;
 
     @Mock
-    private SubCountyService subCountyService;
+    private ChiefdomService chiefdomService;
 
     @Mock
     private ModelMapper modelMapper;
@@ -258,13 +258,13 @@ class AdminControllerTest {
     }
 
     @Test
-    void getHealthFacilitiesBySubCounty() {
+    void getHealthFacilitiesByChiefdom() {
         Long id = 1l;
         List<HealthFacilityDTO> healthFacilityDTOs = new ArrayList<>();
 
-        when(healthFacilityService.getHealthFacilitiesBySubCountyId(id)).thenReturn(healthFacilityDTOs);
+        when(healthFacilityService.getHealthFacilitiesByChiefdomId(id)).thenReturn(healthFacilityDTOs);
 
-        List<HealthFacilityDTO> response = adminController.getHealthFacilitiesBySubCounty(id);
+        List<HealthFacilityDTO> response = adminController.getHealthFacilitiesByChiefdom(id);
         assertNotNull(response);
     }
 
@@ -292,12 +292,12 @@ class AdminControllerTest {
     }
 
     @Test
-    @DisplayName("Should return all health facilities by county id when exist")
-    void shouldReturnAllHealthFacilitiesByCountyIdWhenExist() {
+    @DisplayName("Should return all health facilities by district id when exist")
+    void shouldReturnAllHealthFacilitiesByDistrictIdWhenExist() {
         SearchRequestDTO requestDTO = new SearchRequestDTO();
         List<HealthFacilityDTO> mockFacilities = List.of(new HealthFacilityDTO());
 
-        when(healthFacilityService.getAllHealthFacilitiesByCountyId(requestDTO)).thenReturn(mockFacilities);
+        when(healthFacilityService.getAllHealthFacilitiesByDistrictId(requestDTO)).thenReturn(mockFacilities);
 
         SuccessResponse<HealthFacilityDTO> response = adminController.getAllHealthFacilities(requestDTO);
 
@@ -305,12 +305,12 @@ class AdminControllerTest {
     }
 
     @Test
-    @DisplayName("Should return empty list when no health facilities exist for county id")
-    void shouldReturnEmptyListWhenNoHealthFacilitiesExistForCountyId() {
+    @DisplayName("Should return empty list when no health facilities exist for district id")
+    void shouldReturnEmptyListWhenNoHealthFacilitiesExistForDistrictId() {
         List<HealthFacilityDTO> mockFacilities = new ArrayList<>();
         SearchRequestDTO requestDTO = new SearchRequestDTO();
 
-        when(healthFacilityService.getAllHealthFacilitiesByCountyId(requestDTO)).thenReturn(mockFacilities);
+        when(healthFacilityService.getAllHealthFacilitiesByDistrictId(requestDTO)).thenReturn(mockFacilities);
 
         SuccessResponse<HealthFacilityDTO> response = adminController.getAllHealthFacilities(requestDTO);
 
@@ -330,12 +330,11 @@ class AdminControllerTest {
         Assertions.assertNotNull(response);
     }
     
-    @Test
-    public void getCounties() {
+    public void getDistricts() {
         SearchRequestDTO request = new SearchRequestDTO();
-        ResponseListDTO<CountyDTO> mockedCounties = new ResponseListDTO<>();
-        when(countyService.getCounties(request)).thenReturn(mockedCounties);
-        SuccessResponse<CountyDTO> response = adminController.getCounties(request);
+        ResponseListDTO<DistrictDTO> mockedDistricts = new ResponseListDTO<>();
+        when(districtService.getDistricts(request)).thenReturn(mockedDistricts);
+        SuccessResponse<DistrictDTO> response = adminController.getDistricts(request);
         assertNotNull(response);
     }
 
@@ -349,12 +348,11 @@ class AdminControllerTest {
 
     }
 
-    @Test
-    public void getCountyList() {
+    public void getDistrictList() {
         SearchRequestDTO request = new SearchRequestDTO();
-        ResponseListDTO<CountyListDTO> mockedCounties = new ResponseListDTO<>();
-        when(countyService.getCountyList(request)).thenReturn(mockedCounties);
-        SuccessResponse<CountyListDTO> response = adminController.getCountyList(request);
+        ResponseListDTO<DistrictListDTO> mockedDistricts = new ResponseListDTO<>();
+        when(districtService.getDistrictList(request)).thenReturn(mockedDistricts);
+        SuccessResponse<DistrictListDTO> response = adminController.getDistrictList(request);
         assertNotNull(response);
     }
 
@@ -367,46 +365,45 @@ class AdminControllerTest {
         Assertions.assertEquals(TestConstants.ONE, response.size());
     }
 
-    @Test
-    public void getCountyDetails() {
+    public void getDistrictDetails() {
         SearchRequestDTO request = new SearchRequestDTO();
-        CountyDTO mockedCountyDetails = new CountyDTO();
-        when(countyService.getCountyDetails(request)).thenReturn(mockedCountyDetails);
-        SuccessResponse<CountyDTO> response = adminController.getCountyDetails(request);
+        DistrictDTO mockedDistrictDetails = new DistrictDTO();
+        when(districtService.getDistrictDetails(request)).thenReturn(mockedDistrictDetails);
+        SuccessResponse<DistrictDTO> response = adminController.getDistrictDetails(request);
         assertNotNull(response);
     }
 
     @Test
-    public void addCounty() {
-        CountyRequestDTO request = new CountyRequestDTO();
-        County mockedcounty = new County();
-        when(countyService.createCounty(request)).thenReturn(mockedcounty);
-        County county = adminController.addCounty(request);
-        assertNotNull(county);
+    public void addDistrict() {
+        DistrictRequestDTO request = new DistrictRequestDTO();
+        District mockeddistrict = new District();
+        when(districtService.createDistrict(request)).thenReturn(mockeddistrict);
+        District district = adminController.addDistrict(request);
+        assertNotNull(district);
     }
 
     @Test
-    public void updateCounty() {
-        CountyRequestDTO request = new CountyRequestDTO();
-        County mockedcounty = new County();
-        when(countyService.updateCounty(request)).thenReturn(mockedcounty);
-        SuccessResponse<County> response = adminController.updateCounty(request);
+    public void updateDistrict() {
+        DistrictRequestDTO request = new DistrictRequestDTO();
+        District mockeddistrict = new District();
+        when(districtService.updateDistrict(request)).thenReturn(mockeddistrict);
+        SuccessResponse<District> response = adminController.updateDistrict(request);
         assertNotNull(response);
     }
 
     @Test
-    public void deactivateCounty() {
-        CountyRequestDTO request = new CountyRequestDTO();
-        when(countyService.activateOrDeactivateCounty(request)).thenReturn(true);
-        SuccessResponse<String> response = adminController.deactivateCounty(request);
+    public void deactivateDistrict() {
+        DistrictRequestDTO request = new DistrictRequestDTO();
+        when(districtService.activateOrDeactivateDistrict(request)).thenReturn(true);
+        SuccessResponse<String> response = adminController.deactivateDistrict(request);
         assertNotNull(response);
     }
 
     @Test
-    public void activateCountyById() {
-        CountyRequestDTO request = new CountyRequestDTO();
-        when(countyService.activateOrDeactivateCounty(request)).thenReturn(true);
-        SuccessResponse<String> response = adminController.activateCountyById(request);
+    public void activateDistrictById() {
+        DistrictRequestDTO request = new DistrictRequestDTO();
+        when(districtService.activateOrDeactivateDistrict(request)).thenReturn(true);
+        SuccessResponse<String> response = adminController.activateDistrictById(request);
         assertNotNull(response);
     }
 
@@ -441,58 +438,58 @@ class AdminControllerTest {
     }
 
     @Test
-    public void getDeactivatedCounty() {
+    public void getDeactivatedDistrict() {
         SearchRequestDTO searchRequestDto = new SearchRequestDTO();
-        ResponseListDTO<CountyDTO> mockedCounties = new ResponseListDTO<>();
-        when(countyService.getDeactivatedCounties(searchRequestDto)).thenReturn(mockedCounties);
-        SuccessResponse<CountyDTO> response = adminController.getDeactivatedCounties(searchRequestDto);
+        ResponseListDTO<DistrictDTO> mockedDistricts = new ResponseListDTO<>();
+        when(districtService.getDeactivatedDistricts(searchRequestDto)).thenReturn(mockedDistricts);
+        SuccessResponse<DistrictDTO> response = adminController.getDeactivatedDistricts(searchRequestDto);
         Assertions.assertNotNull(response);
     }
 
     @Test
-    public void getAllSubCounties() {
+    public void getAllChiefdoms() {
         SearchRequestDTO searchRequestDto = new SearchRequestDTO();
-        ResponseListDTO<SubCountyDTO> mockedSubCounties = new ResponseListDTO<>();
-        when(subCountyService.getAllSubCounties(searchRequestDto)).thenReturn(mockedSubCounties);
-        SuccessResponse<SubCountyDTO> response = adminController.getAllSubCounties(searchRequestDto);
+        ResponseListDTO<ChiefdomDTO> mockedChiefdoms = new ResponseListDTO<>();
+        when(chiefdomService.getAllChiefdoms(searchRequestDto)).thenReturn(mockedChiefdoms);
+        SuccessResponse<ChiefdomDTO> response = adminController.getAllChiefdoms(searchRequestDto);
         Assertions.assertNotNull(response);
     }
 
     @Test
-    public void getSubCounties() {
-        SubCountyRequestDTO subCountyRequestDTO = new SubCountyRequestDTO();
-        ResponseListDTO<SubCountyDTO> mockedSubCounties = new ResponseListDTO<>();
-        when(subCountyService.getSubCountyList(subCountyRequestDTO)).thenReturn(mockedSubCounties);
-        SuccessResponse<SubCountyDTO> response = adminController.getSubCounties(subCountyRequestDTO);
+    public void getChiefdoms() {
+        ChiefdomRequestDTO chiefdomRequestDTO = new ChiefdomRequestDTO();
+        ResponseListDTO<ChiefdomDTO> mockedChiefdoms = new ResponseListDTO<>();
+        when(chiefdomService.getChiefdomList(chiefdomRequestDTO)).thenReturn(mockedChiefdoms);
+        SuccessResponse<ChiefdomDTO> response = adminController.getChiefdoms(chiefdomRequestDTO);
         Assertions.assertNotNull(response);
     }
 
     @Test
-    public void updateSubCounty() {
-        SubCountyRequestDTO subCountyRequestDTO = new SubCountyRequestDTO();
-        SubCounty mockedSubCounty = new SubCounty();
-        when(modelMapper.map(subCountyRequestDTO, SubCounty.class)).thenReturn(mockedSubCounty);
-        when(subCountyService.updateSubCounty(mockedSubCounty)).thenReturn(mockedSubCounty);
-        SuccessResponse<SubCounty> response = adminController.updateSubCounty(subCountyRequestDTO);
+    public void updateChiefdom() {
+        ChiefdomRequestDTO chiefdomRequestDTO = new ChiefdomRequestDTO();
+        Chiefdom mockedChiefdom = new Chiefdom();
+        when(modelMapper.map(chiefdomRequestDTO, Chiefdom.class)).thenReturn(mockedChiefdom);
+        when(chiefdomService.updateChiefdom(mockedChiefdom)).thenReturn(mockedChiefdom);
+        SuccessResponse<Chiefdom> response = adminController.updateChiefdom(chiefdomRequestDTO);
         Assertions.assertNotNull(response);
     }
 
     @Test
-    public void createSubCounty() {
-        SubCountyRequestDTO subCountyRequestDTO = new SubCountyRequestDTO();
-        SubCounty mockedSubCounty = new SubCounty();
-        when(modelMapper.map(subCountyRequestDTO, SubCounty.class)).thenReturn(mockedSubCounty);
-        when(subCountyService.createSubCounty(mockedSubCounty)).thenReturn(mockedSubCounty);
-        SubCounty response = adminController.createSubCounty(subCountyRequestDTO);
+    public void createChiefdom() {
+        ChiefdomRequestDTO chiefdomRequestDTO = new ChiefdomRequestDTO();
+        Chiefdom mockedChiefdom = new Chiefdom();
+        when(modelMapper.map(chiefdomRequestDTO, Chiefdom.class)).thenReturn(mockedChiefdom);
+        when(chiefdomService.createChiefdom(mockedChiefdom)).thenReturn(mockedChiefdom);
+        Chiefdom response = adminController.createChiefdom(chiefdomRequestDTO);
         Assertions.assertNotNull(response);
     }
 
     @Test
-    public void getSubCountyDetails() {
+    public void getChiefdomDetails() {
         SearchRequestDTO searchRequestDTO = new SearchRequestDTO();
-        SubCountyDTO mockedSubCountyDetails = new SubCountyDTO();
-        when(subCountyService.getSubCountyDetails(searchRequestDTO)).thenReturn(mockedSubCountyDetails);
-        SuccessResponse<SubCountyDTO> response = adminController.getSubCountyDetails(searchRequestDTO);
+        ChiefdomDTO mockedChiefdomDetails = new ChiefdomDTO();
+        when(chiefdomService.getChiefdomDetails(searchRequestDTO)).thenReturn(mockedChiefdomDetails);
+        SuccessResponse<ChiefdomDTO> response = adminController.getChiefdomDetails(searchRequestDTO);
         Assertions.assertNotNull(response);
     }
 }

@@ -27,11 +27,11 @@ import com.mdtlabs.coreplatform.commonservice.common.model.dto.VillageDTO;
 import com.mdtlabs.coreplatform.commonservice.common.model.entity.ClinicalWorkflow;
 import com.mdtlabs.coreplatform.commonservice.common.model.entity.Country;
 import com.mdtlabs.coreplatform.commonservice.common.model.entity.CountryCustomization;
-import com.mdtlabs.coreplatform.commonservice.common.model.entity.County;
+import com.mdtlabs.coreplatform.commonservice.common.model.entity.District;
 import com.mdtlabs.coreplatform.commonservice.common.model.entity.HealthFacility;
 import com.mdtlabs.coreplatform.commonservice.common.model.entity.Organization;
 import com.mdtlabs.coreplatform.commonservice.common.model.entity.Role;
-import com.mdtlabs.coreplatform.commonservice.common.model.entity.SubCounty;
+import com.mdtlabs.coreplatform.commonservice.common.model.entity.Chiefdom;
 import com.mdtlabs.coreplatform.commonservice.common.model.entity.Timezone;
 import com.mdtlabs.coreplatform.commonservice.common.model.entity.User;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.AncDTO;
@@ -260,9 +260,9 @@ public class TestDataProvider {
     public static VillageDTO getVillage() {
         VillageDTO village = new VillageDTO();
 
-        village.setSubCountyId(1l);
+        village.setChiefdomId(1l);
         village.setCountryId(1l);
-        village.setCountyId(1l);
+        village.setDistrictId(1l);
         village.setId(1l);
         village.setName("village1");
 //        village.setVillagecode("012");
@@ -273,8 +273,8 @@ public class TestDataProvider {
         HealthFacilityDTO healthFacility = new HealthFacilityDTO();
         healthFacility.setName("ABC");
         healthFacility.setTenantId(TestConstants.ONE);
-        SubCountyDTO subCountyDTO = new SubCountyDTO();
-        healthFacility.setSubCounty(subCountyDTO);
+        ChiefdomDTO chiefdomDTO = new ChiefdomDTO();
+        healthFacility.setChiefdom(chiefdomDTO);
         ClinicalWorkflow workflow = new ClinicalWorkflow();
         workflow.setWorkflowName("iccm");
         healthFacility.setClinicalWorkflows(List.of(workflow));
@@ -973,11 +973,11 @@ public class TestDataProvider {
         HealthFacility healthFacility = new HealthFacility();
         healthFacility.setName("ABC");
         healthFacility.setTenantId(TestConstants.ONE);
-        SubCounty subCounty = new SubCounty();
-        healthFacility.setSubCounty(subCounty);
-        County county = new County();
-        county.setId(1l);
-        healthFacility.setCounty(county);
+        Chiefdom chiefdom = new Chiefdom();
+        healthFacility.setChiefdom(chiefdom);
+        District district = new District();
+        district.setId(1l);
+        healthFacility.setDistrict(district);
         ClinicalWorkflow workflow = new ClinicalWorkflow();
         workflow.setWorkflowName("iccm");
         healthFacility.setClinicalWorkflows(List.of(workflow));
@@ -1024,7 +1024,7 @@ public class TestDataProvider {
         workflowCustomization.setClinicalWorkflowId(2l);
         workflowCustomization.setType("Module");
         workflowCustomization.setCategory("Input_form");
-        workflowCustomization.setCountyId(1l);
+        workflowCustomization.setDistrictId(1l);
         
         return List.of(workflowCustomization, workflowCustomization2);
     }

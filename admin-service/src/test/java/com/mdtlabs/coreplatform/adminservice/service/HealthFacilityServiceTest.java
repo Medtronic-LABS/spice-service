@@ -303,12 +303,12 @@ class HealthFacilityServiceTest {
     }
 
     @Test
-    void getHealthFacilitiesBySubCountyId() {
-        Long subCountyId = 1l;
+    void getHealthFacilitiesByChiefdomId() {
+        Long chiefdomId = 1l;
         List<HealthFacility> healthFacilities = List.of(TestDataProvider.getHealthFacility());
 
-        when(healthFacilityRepository.findBySubCounty_IdAndIsDeleted(subCountyId, false)).thenReturn(healthFacilities);
-        List<HealthFacilityDTO> response = healthFacilityService.getHealthFacilitiesBySubCountyId(subCountyId);
+        when(healthFacilityRepository.findByChiefdomIdAndIsDeleted(chiefdomId, false)).thenReturn(healthFacilities);
+        List<HealthFacilityDTO> response = healthFacilityService.getHealthFacilitiesByChiefdomId(chiefdomId);
         assertNotNull(response);
     }
 
@@ -356,26 +356,26 @@ class HealthFacilityServiceTest {
     }
 
     @Test
-    @DisplayName("Should return all health facilities by county id when exist")
-    void shouldReturnAllHealthFacilitiesByCountyIdWhenExist() {
+    @DisplayName("Should return all health facilities by district id when exist")
+    void shouldReturnAllHealthFacilitiesByDistrictIdWhenExist() {
         SearchRequestDTO requestDTO = new SearchRequestDTO();
-        requestDTO.setCountyId(1L);
+        requestDTO.setDistrictId(1L);
         List<HealthFacility> mockFacilities = List.of(new HealthFacility());
 
-        when(healthFacilityRepository.findAllByCountyIdAndIsDeletedFalseAndIsActiveTrue(requestDTO.getCountyId())).thenReturn(mockFacilities);
+        when(healthFacilityRepository.findAllByDistrictIdAndIsDeletedFalseAndIsActiveTrue(requestDTO.getDistrictId())).thenReturn(mockFacilities);
 
-        List<HealthFacilityDTO> response = healthFacilityService.getAllHealthFacilitiesByCountyId(requestDTO);
+        List<HealthFacilityDTO> response = healthFacilityService.getAllHealthFacilitiesByDistrictId(requestDTO);
 
         assertEquals(1, response.size());
     }
 
     @Test
-    @DisplayName("Should throw DataNotFoundException when county id is null")
-    void shouldThrowDataNotFoundExceptionWhenCountyIdIsNull() {
+    @DisplayName("Should throw DataNotFoundException when district id is null")
+    void shouldThrowDataNotFoundExceptionWhenDistrictIdIsNull() {
         SearchRequestDTO requestDTO = new SearchRequestDTO();
-        requestDTO.setCountyId(null);
+        requestDTO.setDistrictId(null);
 
-        assertThrows(DataNotFoundException.class, () -> healthFacilityService.getAllHealthFacilitiesByCountyId(requestDTO));
+        assertThrows(DataNotFoundException.class, () -> healthFacilityService.getAllHealthFacilitiesByDistrictId(requestDTO));
     }
 
     @Test

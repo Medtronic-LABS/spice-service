@@ -13,6 +13,8 @@ import static org.mockito.Mockito.mockStatic;
 
 import com.mdtlabs.coreplatform.adminservice.model.dto.CountyListDTO;
 import com.mdtlabs.coreplatform.commonservice.common.model.dto.CountyRequestDTO;
+import com.mdtlabs.coreplatform.adminservice.model.dto.DistrictListDTO;
+import com.mdtlabs.coreplatform.commonservice.common.model.dto.DistrictRequestDTO;
 import org.mockito.MockedStatic;
 import org.modelmapper.ModelMapper;
 import org.slf4j.Logger;
@@ -20,12 +22,14 @@ import org.slf4j.LoggerFactory;
 
 import com.mdtlabs.coreplatform.adminservice.model.dto.ChiefdomDTO;
 import com.mdtlabs.coreplatform.adminservice.model.dto.Code;
+import com.mdtlabs.coreplatform.adminservice.model.dto.CountryListDTO;
 import com.mdtlabs.coreplatform.adminservice.model.dto.DistrictDTO;
 import com.mdtlabs.coreplatform.adminservice.model.dto.HealthFacilityDTO;
 import com.mdtlabs.coreplatform.adminservice.model.dto.LabTestCustomizationDTO;
 import com.mdtlabs.coreplatform.adminservice.model.dto.LabTestDTO;
 import com.mdtlabs.coreplatform.adminservice.model.dto.MedicationDTO;
 import com.mdtlabs.coreplatform.adminservice.model.entity.Culture;
+import com.mdtlabs.coreplatform.adminservice.model.dto.ChiefdomDTO;
 import com.mdtlabs.coreplatform.adminservice.model.entity.LabTest;
 import com.mdtlabs.coreplatform.adminservice.model.entity.LabTestCustomization;
 import com.mdtlabs.coreplatform.adminservice.model.entity.Medication;
@@ -44,11 +48,11 @@ import com.mdtlabs.coreplatform.commonservice.common.model.dto.VillageDTO;
 import com.mdtlabs.coreplatform.commonservice.common.model.entity.ClinicalWorkflow;
 import com.mdtlabs.coreplatform.commonservice.common.model.entity.CommunityUnit;
 import com.mdtlabs.coreplatform.commonservice.common.model.entity.Country;
-import com.mdtlabs.coreplatform.commonservice.common.model.entity.County;
+import com.mdtlabs.coreplatform.commonservice.common.model.entity.District;
 import com.mdtlabs.coreplatform.commonservice.common.model.entity.HealthFacility;
 import com.mdtlabs.coreplatform.commonservice.common.model.entity.Organization;
 import com.mdtlabs.coreplatform.commonservice.common.model.entity.Role;
-import com.mdtlabs.coreplatform.commonservice.common.model.entity.SubCounty;
+import com.mdtlabs.coreplatform.commonservice.common.model.entity.Chiefdom;
 import com.mdtlabs.coreplatform.commonservice.common.model.entity.Timezone;
 import com.mdtlabs.coreplatform.commonservice.common.model.entity.User;
 import com.mdtlabs.coreplatform.commonservice.common.model.entity.Village;
@@ -241,9 +245,9 @@ public class TestDataProvider {
     public static HealthFacilityRequestDTO getHealthFacilityRequestDTO() {
         HealthFacilityRequestDTO requestDTO = new HealthFacilityRequestDTO();
         requestDTO.setName("ABC");
-        requestDTO.setSubCounty(getSubCounty());
+        requestDTO.setChiefdom(getChiefdom());
         requestDTO.setTenantId(TestConstants.ONE);
-        requestDTO.setCounty(getCounty());
+        requestDTO.setDistrict(getDistrict());
         requestDTO.setCountry(getCountry());
         requestDTO.setUsers(List.of(getUserRequestDTO()));
         requestDTO.setParentTenantId(3l);
@@ -280,9 +284,9 @@ public class TestDataProvider {
     public static HealthFacility getHealthFacility() {
         HealthFacility healthFacility = new HealthFacility();
         healthFacility.setName("ABC");
-        healthFacility.setSubCounty(getSubCounty());
+        healthFacility.setChiefdom(getChiefdom());
         healthFacility.setTenantId(TestConstants.ONE);
-        healthFacility.setCounty(getCounty());
+        healthFacility.setDistrict(getDistrict());
         healthFacility.setCountry(getCountry());
         healthFacility.setLinkedVillages(List.of(getVillage()));
         healthFacility.setFhirId("1");
@@ -299,23 +303,23 @@ public class TestDataProvider {
     public static HealthFacilityDTO getHealthFacilityDTO() {
         HealthFacilityDTO healthFacility = new HealthFacilityDTO();
         healthFacility.setName("ABC");
-        healthFacility.setSubCounty(new SubCountyDTO());
+        healthFacility.setChiefdom(new ChiefdomDTO());
         healthFacility.setTenantId(TestConstants.ONE);
-        healthFacility.setCounty(new CountyDTO());
+        healthFacility.setDistrict(new DistrictDTO());
         healthFacility.setLinkedVillages(List.of(new VillageDTO()));
         return healthFacility;
     }
 
-    public static SubCounty getSubCounty() {
-        SubCounty subCounty = new SubCounty();
-        subCounty.setName("SubCounty");
-        return subCounty;
+    public static Chiefdom getChiefdom() {
+        Chiefdom chiefdom = new Chiefdom();
+        chiefdom.setName("Chiefdom");
+        return chiefdom;
     }
 
-    public static County getCounty() {
-        County county = new County();
-        county.setName("County");
-        return county;
+    public static District getDistrict() {
+        District district = new District();
+        district.setName("District");
+        return district;
     }
 
     public static ClinicalWorkflow getClinicalWorkflow() {
@@ -354,12 +358,13 @@ public class TestDataProvider {
         labTestCustomization.setFormInput("");
         return labTestCustomization;
     }
-    public static CountyRequestDTO getCountyRequestDTO() {
-        CountyRequestDTO countyRequestDTO = new CountyRequestDTO();
-        countyRequestDTO.setName("test");
-        countyRequestDTO.setTenantId(1L);
-        countyRequestDTO.setCountryId(1L);
-        return countyRequestDTO;
+
+    public static DistrictRequestDTO getDistrictRequestDTO() {
+        DistrictRequestDTO districtRequestDTO = new DistrictRequestDTO();
+        districtRequestDTO.setName("test");
+        districtRequestDTO.setTenantId(1L);
+        districtRequestDTO.setCountryId(1L);
+        return districtRequestDTO;
     }
 
     public static SearchRequestDTO getSearchRequestDto(String searchTerm, int skip, int limit) {
@@ -370,21 +375,21 @@ public class TestDataProvider {
         return searchRequestDTO;
     }
 
-    public static List<County> getCounties() {
-        County county = getCounty();
-        county.setId(TestConstants.ONE);
-        county.setTenantId(Constants.THREE);
-        county.setCountryId(TestConstants.ONE);
-        County secondCounty = getCounty();
-        secondCounty.setId(TestConstants.TWO);
-        secondCounty.setTenantId(TestConstants.ONE);
-        secondCounty.setCountryId(TestConstants.ONE);
-        return List.of(county, secondCounty);
+    public static List<District> getDistricts() {
+        District district = getDistrict();
+        district.setId(TestConstants.ONE);
+        district.setTenantId(Constants.THREE);
+        district.setCountryId(TestConstants.ONE);
+        District secondDistrict = getDistrict();
+        secondDistrict.setId(TestConstants.TWO);
+        secondDistrict.setTenantId(TestConstants.ONE);
+        secondDistrict.setCountryId(TestConstants.ONE);
+        return List.of(district, secondDistrict);
     }
 
-    public static CountyListDTO getCountyListDTO(long id, String name, long tenantId) {
-        CountyListDTO countyListDTO = new CountyListDTO(id, name, tenantId);
-        return countyListDTO;
+    public static DistrictListDTO getDistrictListDTO(long id, String name, long tenantId) {
+        DistrictListDTO districtListDTO = new DistrictListDTO(id, name, tenantId);
+        return districtListDTO;
     }
 
     public static SearchRequestDTO getRequestDtoForPagination(String searchTerm, int skip, int limit) {
@@ -418,15 +423,15 @@ public class TestDataProvider {
     public static List<CountryListDTO> getCountryListDTOs() {
         CountryListDTO countryListDTO = getCountryListDTO();
         countryListDTO.setId(TestConstants.ONE);
-        countryListDTO.setSubCountyCount(Constants.ONE);
+        countryListDTO.setChiefdomCount(Constants.ONE);
         countryListDTO.setHealthFacilityCount(Constants.ONE);
-        countryListDTO.setCountyCount(Constants.ONE);
+        countryListDTO.setDistrictCount(Constants.ONE);
         CountryListDTO secondCountryListDto = getCountryListDTO();
         secondCountryListDto.setId(TestConstants.TWO);
         secondCountryListDto.setName(TestConstants.SECOND_COUNTRY_NAME);
         secondCountryListDto.setHealthFacilityCount(Constants.ONE);
-        secondCountryListDto.setSubCountyCount(Constants.ONE);
-        secondCountryListDto.setCountyCount(Constants.ONE);
+        secondCountryListDto.setChiefdomCount(Constants.ONE);
+        secondCountryListDto.setDistrictCount(Constants.ONE);
         List<CountryListDTO> countryListDTOs = new ArrayList<>();
         countryListDTOs.add(countryListDTO);
         countryListDTOs.add(secondCountryListDto);
@@ -439,35 +444,35 @@ public class TestDataProvider {
         return communityUnit;
     }
 
-    public static List<Map<String, Object>> getSubCounties() {
-        Map<String, Object> subCounty = new HashMap<String, Object>();
-        subCounty.put("name", "test");
-        subCounty.put("id", TestConstants.ONE);
-        subCounty.put("tenantId", TestConstants.ONE);
-        Map<String, Object> secondSubCounty = new HashMap<String, Object>();
-        secondSubCounty.put("name", "test");
-        secondSubCounty.put("id", TestConstants.TWO);
-        secondSubCounty.put("tenantId", TestConstants.TWO);
-        return List.of(subCounty, secondSubCounty);
+    public static List<Map<String, Object>> getChiefdoms() {
+        Map<String, Object> chiefdom = new HashMap<String, Object>();
+        chiefdom.put("name", "test");
+        chiefdom.put("id", TestConstants.ONE);
+        chiefdom.put("tenantId", TestConstants.ONE);
+        Map<String, Object> secondChiefdom = new HashMap<String, Object>();
+        secondChiefdom.put("name", "test");
+        secondChiefdom.put("id", TestConstants.TWO);
+        secondChiefdom.put("tenantId", TestConstants.TWO);
+        return List.of(chiefdom, secondChiefdom);
     }
 
-    public static List<SubCountyDTO> getSubCountyDTOs() {
-        SubCountyDTO subCountyDTO = new SubCountyDTO();
-        subCountyDTO.setId(TestConstants.ONE);
-        subCountyDTO.setTenantId(TestConstants.ONE);
-        SubCountyDTO secondSubCountyDTO = new SubCountyDTO();
-        secondSubCountyDTO.setId(TestConstants.TWO);
-        secondSubCountyDTO.setTenantId(TestConstants.TWO);
-        return List.of(subCountyDTO, secondSubCountyDTO);
+    public static List<ChiefdomDTO> getChiefdomDTOs() {
+        ChiefdomDTO chiefdomDTO = new ChiefdomDTO();
+        chiefdomDTO.setId(TestConstants.ONE);
+        chiefdomDTO.setTenantId(TestConstants.ONE);
+        ChiefdomDTO secondChiefdomDTO = new ChiefdomDTO();
+        secondChiefdomDTO.setId(TestConstants.TWO);
+        secondChiefdomDTO.setTenantId(TestConstants.TWO);
+        return List.of(chiefdomDTO, secondChiefdomDTO);
     }
 
-    public static List<SubCounty> getSubCountyList() {
-        SubCounty subCounty = TestDataProvider.getSubCounty();
-        subCounty.setId(TestConstants.ONE);
-        subCounty.setTenantId(TestConstants.ONE);
-        SubCounty secondSubCounty= TestDataProvider.getSubCounty();
-        secondSubCounty.setId(TestConstants.TWO);
-        secondSubCounty.setTenantId(TestConstants.TWO);
-        return List.of(subCounty, secondSubCounty);
+    public static List<Chiefdom> getChiefdomList() {
+        Chiefdom chiefdom = TestDataProvider.getChiefdom();
+        chiefdom.setId(TestConstants.ONE);
+        chiefdom.setTenantId(TestConstants.ONE);
+        Chiefdom secondChiefdom= TestDataProvider.getChiefdom();
+        secondChiefdom.setId(TestConstants.TWO);
+        secondChiefdom.setTenantId(TestConstants.TWO);
+        return List.of(chiefdom, secondChiefdom);
     }
 }

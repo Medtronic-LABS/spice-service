@@ -54,6 +54,7 @@ import com.mdtlabs.coreplatform.spiceservice.common.dto.FormMetaDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.HealthFacilityDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.MedicalReviewStaticDataDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.MetaDTO;
+import com.mdtlabs.coreplatform.spiceservice.common.dto.MetaFormDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.ObstetricExaminationDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.PresentingComplaintsDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.StaticMetaDataResponseDTO;
@@ -69,6 +70,7 @@ import com.mdtlabs.coreplatform.spiceservice.common.model.DosageForm;
 import com.mdtlabs.coreplatform.spiceservice.common.model.DosageFrequency;
 import com.mdtlabs.coreplatform.spiceservice.common.model.Examination;
 import com.mdtlabs.coreplatform.spiceservice.common.model.FormMeta;
+import com.mdtlabs.coreplatform.spiceservice.common.model.FormMetaUi;
 import com.mdtlabs.coreplatform.spiceservice.common.model.Frequency;
 import com.mdtlabs.coreplatform.spiceservice.common.model.FrequencyType;
 import com.mdtlabs.coreplatform.spiceservice.common.model.Lifestyle;
@@ -196,7 +198,8 @@ public class StaticDataServiceTest {
     private RedisTemplate<String, Map<String, List<MetaDataDTO>>> redisTemplate;
     @Mock
     private DosageFrequencyRepository dosageFrequencyRepository;
-
+    @Mock
+    private FormMetaService formMetaService;
 
     @Test
     void getUserStaticData() {
@@ -223,7 +226,7 @@ public class StaticDataServiceTest {
 
         when(adminServiceApiInterface.getHealthFacilitiesByTenants(CommonUtil.getAuthToken(), UserContextHolder.getUserDto().getClient(), 
             TestDataProvider.getSetOrganizations().stream().map(BaseEntity::getId).toList())).thenReturn(healthFacilityDTOs);
-        when(adminServiceApiInterface.getHealthFacilitiesBySubCounty(CommonUtil.getAuthToken(), UserContextHolder.getUserDto().getClient(), mockResponse.getDefaultHealthFacility().getSubCounty().getId())).thenReturn(healthFacilityDTOs);
+        when(adminServiceApiInterface.getHealthFacilitiesByChiefdom(CommonUtil.getAuthToken(), UserContextHolder.getUserDto().getClient(), mockResponse.getDefaultHealthFacility().getChiefdom().getId())).thenReturn(healthFacilityDTOs);
         when(cultureRepository.findByIsDeletedFalseAndIsActiveTrue()).thenReturn(cultures);
         when(userServiceApiInterface.getUserVillages(CommonUtil.getAuthToken(), UserContextHolder.getUserDto().getClient(), UserContextHolder.getUserDto().getId())).thenReturn(userResponse);
         when(menuRepository.findByRoleName(UserContextHolder.getUserDto().getRoles().get(0).getName())).thenReturn(menu);
@@ -262,7 +265,7 @@ public class StaticDataServiceTest {
         assertNotNull(response);
 
         SearchRequestDTO requestDTO = new SearchRequestDTO();
-        requestDTO.setCountyId(healthFacility.getCounty().getId());
+        requestDTO.setDistrictId(healthFacility.getDistrict().getId());
         requestDTO.setWorkflowIds(List.of(2l));
         healthFacility.setCustomizedWorkflows(TestDataProvider.getCustomizedWorkflows());
         when(adminServiceApiInterface.getHealthFacilitiy(CommonUtil.getAuthToken(), UserSelectedTenantContextHolder.get(), UserSelectedTenantContextHolder.get())).thenReturn(healthFacility);
@@ -527,6 +530,32 @@ public class StaticDataServiceTest {
 
         MedicalReviewStaticDataDTO response = staticDataService.getNCDMedicalReviewStaticData();
         assertNotNull(response);
+    }
+
+    @Test
+    void getMetaFormData() {
+        //given
+        FormMetaUi formMetaUi = new FormMetaUi();
+        formMetaUi.setFormName(Constants.FORM);
+        formMetaUi.setId(TestConstants.ONE);
+
+        //when
+        when(formMetaService.getMetaForms(Constants.FORM)).thenReturn(formMetaUi);
+
+        //then
+        MetaFormDTO response = staticDataService.getMetaFormData(Constants.FORM);
+        assertEquals(TestConstants.ONE, response.getId());
+        Assertions.assertNotNull(response);
+    }
+
+    @Test
+    void getMetaFormDataWithNull() {
+        //when
+        when(formMetaService.getMetaForms(Constants.FORM)).thenReturn(null);
+
+        //then
+        MetaFormDTO response = staticDataService.getMetaFormData(Constants.FORM);
+        Assertions.assertNull(response);
     }
 
 }

@@ -9,13 +9,14 @@ import com.mdtlabs.coreplatform.commonservice.common.model.dto.MetaDataDTO;
 import com.mdtlabs.coreplatform.commonservice.common.model.dto.UserResponseDTO;
 import com.mdtlabs.coreplatform.commonservice.common.model.dto.VillageDTO;
 import com.mdtlabs.coreplatform.commonservice.common.model.entity.ClinicalWorkflow;
-import com.mdtlabs.coreplatform.commonservice.common.model.entity.County;
+import com.mdtlabs.coreplatform.commonservice.common.model.entity.District;
 import com.mdtlabs.coreplatform.commonservice.common.model.entity.Culture;
 import com.mdtlabs.coreplatform.commonservice.common.model.entity.Program;
-import com.mdtlabs.coreplatform.commonservice.common.model.entity.SubCounty;
-import com.mdtlabs.coreplatform.spiceservice.common.dto.HealthFacilityDTO.CountyDTO;
-import com.mdtlabs.coreplatform.spiceservice.common.dto.HealthFacilityDTO.SubCountyDTO;
+import com.mdtlabs.coreplatform.commonservice.common.model.entity.Chiefdom;
+import com.mdtlabs.coreplatform.spiceservice.common.dto.HealthFacilityDTO.DistrictDTO;
+import com.mdtlabs.coreplatform.spiceservice.common.dto.HealthFacilityDTO.ChiefdomDTO;
 
+import com.mdtlabs.coreplatform.spiceservice.common.model.Menu;
 import lombok.Data;
 
 /**
@@ -51,9 +52,9 @@ public class StaticUserDataResponseDTO {
 
     private List<FrequencyDTO> frequency;
 
-    private List<County> counties;
+    private List<DistrictDTO> districts;
 
-    private List<SubCounty> subCounties;
+    private List<ChiefdomDTO> chiefdoms;
 
     private List<Map<String, String>> identityTypes;
 

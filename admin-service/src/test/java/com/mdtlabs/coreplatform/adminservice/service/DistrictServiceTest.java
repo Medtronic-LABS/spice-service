@@ -3,20 +3,20 @@ package com.mdtlabs.coreplatform.adminservice.service;
 
 import com.mdtlabs.coreplatform.adminservice.apiinterface.UserServiceApiInterface;
 import com.mdtlabs.coreplatform.adminservice.common.TestCommonMethods;
-import com.mdtlabs.coreplatform.adminservice.model.dto.CountyDTO;
-import com.mdtlabs.coreplatform.adminservice.model.dto.CountyListDTO;
-import com.mdtlabs.coreplatform.adminservice.repository.CountyRepository;
-import com.mdtlabs.coreplatform.adminservice.service.impl.CountyServiceImpl;
+import com.mdtlabs.coreplatform.adminservice.model.dto.DistrictDTO;
+import com.mdtlabs.coreplatform.adminservice.model.dto.DistrictListDTO;
+import com.mdtlabs.coreplatform.adminservice.repository.DistrictRepository;
+import com.mdtlabs.coreplatform.adminservice.service.impl.DistrictServiceImpl;
 import com.mdtlabs.coreplatform.adminservice.service.impl.HealthFacilityServiceImpl;
-import com.mdtlabs.coreplatform.adminservice.service.impl.SubCountyServiceImpl;
+import com.mdtlabs.coreplatform.adminservice.service.impl.ChiefdomServiceImpl;
 import com.mdtlabs.coreplatform.adminservice.util.TestDataProvider;
 import com.mdtlabs.coreplatform.commonservice.common.Constants;
 import com.mdtlabs.coreplatform.adminservice.util.TestConstants;
-import com.mdtlabs.coreplatform.commonservice.common.model.dto.CountyRequestDTO;
+import com.mdtlabs.coreplatform.commonservice.common.model.dto.DistrictRequestDTO;
 import com.mdtlabs.coreplatform.commonservice.common.model.dto.OrganizationDTO;
 import com.mdtlabs.coreplatform.commonservice.common.model.dto.SearchRequestDTO;
 import com.mdtlabs.coreplatform.commonservice.common.model.dto.UserResponseDTO;
-import com.mdtlabs.coreplatform.commonservice.common.model.entity.County;
+import com.mdtlabs.coreplatform.commonservice.common.model.entity.District;
 import com.mdtlabs.coreplatform.commonservice.common.model.entity.HealthFacility;
 import com.mdtlabs.coreplatform.commonservice.common.model.entity.Organization;
 import com.mdtlabs.coreplatform.commonservice.common.model.dto.ResponseListDTO;
@@ -52,16 +52,16 @@ import static org.mockito.Mockito.when;
 
 @ExtendWith(MockitoExtension.class)
 @MockitoSettings(strictness = Strictness.LENIENT)
-public class CountyServiceTest {
+public class DistrictServiceTest {
     
     @InjectMocks
-    CountyServiceImpl countyService;
+    DistrictServiceImpl districtService;
 
     @Mock
     private ModelMapper modelMapper;
 
     @Mock
-    private CountyRepository countyRepository;
+    private DistrictRepository districtRepository;
 
     @Mock
     private UserServiceApiInterface userApiInterface;
@@ -70,29 +70,29 @@ public class CountyServiceTest {
     private HealthFacilityServiceImpl healthFacilityService;
 
     @Mock
-    private SubCountyServiceImpl subCountyService;
+    private ChiefdomServiceImpl chiefdomService;
 
 
     @Test
-    void testCreateCounty() {
+    void testCreateDistrict() {
         //given
-        CountyRequestDTO countyRequestDTO = TestDataProvider.getCountyRequestDTO();
-        County county = new County();
-        county.setName("test");
+        DistrictRequestDTO districtRequestDTO = TestDataProvider.getDistrictRequestDTO();
+        District district = new District();
+        district.setName("test");
 
         //when
         when(modelMapper.getConfiguration()).thenReturn(new InheritingConfiguration());
-        when(modelMapper.map(countyRequestDTO, County.class)).thenReturn(county);
-        when(countyRepository.save(county)).thenReturn(county);
+        when(modelMapper.map(districtRequestDTO, District.class)).thenReturn(district);
+        when(districtRepository.save(district)).thenReturn(district);
 
         //then
-        County actualCounty = countyService.createCounty(countyRequestDTO);
-        assertNotNull(actualCounty);
-        assertEquals(countyRequestDTO.getName(), actualCounty.getName());
+        District actualDistrict = districtService.createDistrict(districtRequestDTO);
+        assertNotNull(actualDistrict);
+        assertEquals(districtRequestDTO.getName(), actualDistrict.getName());
     }
 
     @Test
-    void testGetCounties() {
+    void testGetDistricts() {
         //given
         String searchTerm = "test";
         SearchRequestDTO searchRequestDTO = TestDataProvider.getSearchRequestDto(searchTerm, Constants.ZERO,
@@ -101,8 +101,8 @@ public class CountyServiceTest {
         String formattedSearchTerm = searchRequestDTO.getSearchTerm();
         Organization organization = TestDataProvider.getOrganization();
         ResponseEntity<Organization> expectedOrganization = new ResponseEntity<>(organization, HttpStatus.OK);
-        Page<County> pages = new PageImpl<>(TestDataProvider.getCounties());
-        List<CountyDTO> countyDTOs = pages.stream().map(page -> modelMapper.map(page, CountyDTO.class)).toList();
+        Page<District> pages = new PageImpl<>(TestDataProvider.getDistricts());
+        List<DistrictDTO> districtDTOs = pages.stream().map(page -> modelMapper.map(page, DistrictDTO.class)).toList();
         Pageable pageable = PageRequest.of(Constants.ZERO, TestConstants.TEN, (Constants.BOOLEAN_FALSE ?
                 Sort.by(Constants.UPDATED_AT)
                         .ascending() : Sort.by(Constants.UPDATED_AT).descending()));
@@ -114,24 +114,24 @@ public class CountyServiceTest {
 
         when(userApiInterface.getOrganizationById(TestConstants.TEST_TOKEN, TestConstants.ONE, TestConstants.ONE, TestConstants.CLIENT))
                 .thenReturn(expectedOrganization);
-        when(countyRepository.findCountyList(Constants.EMPTY, TestConstants.ONE, pageable))
+        when(districtRepository.findDistrictList(Constants.EMPTY, TestConstants.ONE, pageable))
                 .thenReturn(pages);
-        when(countyRepository.findCountyList(formattedSearchTerm, TestConstants.ONE, pageable))
+        when(districtRepository.findDistrictList(formattedSearchTerm, TestConstants.ONE, pageable))
                 .thenReturn(pages);
-        when(modelMapper.map(pages.stream().toList(), new TypeToken<List<CountyDTO>>() {
+        when(modelMapper.map(pages.stream().toList(), new TypeToken<List<DistrictDTO>>() {
         }.getType()))
-                .thenReturn(List.of(countyDTOs));
+                .thenReturn(List.of(districtDTOs));
 
         //then
-        ResponseListDTO<CountyDTO> actualCounties = countyService.getCounties(searchRequestDTO);
-        assertEquals(Constants.TWO, actualCounties.getTotalCount());
-        assertNotNull(actualCounties);
-        assertEquals(List.of(countyDTOs), actualCounties.getData());
+        ResponseListDTO<DistrictDTO> actualDistricts = districtService.getDistricts(searchRequestDTO);
+        assertEquals(Constants.TWO, actualDistricts.getTotalCount());
+        assertNotNull(actualDistricts);
+        assertEquals(List.of(districtDTOs), actualDistricts.getData());
         TestCommonMethods.cleanUp();
     }
 
     @Test
-    void testGetCountyList() {
+    void testGetDistrictList() {
         String searchTerm = "test";
         SearchRequestDTO searchRequestDTO = TestDataProvider.getSearchRequestDto(searchTerm, Constants.ZERO,
                 TestConstants.TEN);
@@ -139,45 +139,45 @@ public class CountyServiceTest {
         ResponseListDTO responseListDTO = new ResponseListDTO();
         Organization organization = TestDataProvider.getOrganization();
         ResponseEntity<Organization> expectedOrganization = new ResponseEntity<>(organization, HttpStatus.OK);
-        Page<County> counties = new PageImpl<>(TestDataProvider.getCounties());
+        Page<District> districts = new PageImpl<>(TestDataProvider.getDistricts());
         Pageable pageable = PageRequest.of(Constants.ZERO, TestConstants.TEN);
         List<Map<String, Object>> healthFacilityCount = List.of(Map.of(TestConstants.STRING_ONE, Constants.ONE,
                 Constants.STRING_TWO, Constants.ONE));
-        List<Map<String, Object>> subCountyCount = (List.of(Map.of(TestConstants.STRING_ONE, Constants.ONE,
+        List<Map<String, Object>> chiefdomCount = (List.of(Map.of(TestConstants.STRING_ONE, Constants.ONE,
                 Constants.STRING_TWO, Constants.ONE)));
-        CountyListDTO countyListDTO = TestDataProvider.getCountyListDTO(TestConstants.ONE,
+        DistrictListDTO districtListDTO = TestDataProvider.getDistrictListDTO(TestConstants.ONE,
                 "test", Constants.THREE);
-        countyListDTO.setHealthFacilityCount(Constants.ONE);
-        countyListDTO.setSubCountyCount(Constants.ONE);
-        CountyListDTO secondCountyListDTO = TestDataProvider.getCountyListDTO(TestConstants.ONE,
+        districtListDTO.setHealthFacilityCount(Constants.ONE);
+        districtListDTO.setChiefdomCount(Constants.ONE);
+        DistrictListDTO secondDistrictListDTO = TestDataProvider.getDistrictListDTO(TestConstants.ONE,
                 "test", Constants.THREE);
-        secondCountyListDTO.setHealthFacilityCount(Constants.ONE);
-        secondCountyListDTO.setSubCountyCount(Constants.ONE);
-        List<CountyListDTO> countyListDTOS = new ArrayList<>();
-        countyListDTOS.add(countyListDTO);
-        countyListDTOS.add(secondCountyListDTO);
-        List<Long> countyIds = List.of(TestConstants.ONE, TestConstants.TWO);
+        secondDistrictListDTO.setHealthFacilityCount(Constants.ONE);
+        secondDistrictListDTO.setChiefdomCount(Constants.ONE);
+        List<DistrictListDTO> districtListDTOS = new ArrayList<>();
+        districtListDTOS.add(districtListDTO);
+        districtListDTOS.add(secondDistrictListDTO);
+        List<Long> districtIds = List.of(TestConstants.ONE, TestConstants.TWO);
 
         //when
         TestCommonMethods.init();
         TestCommonMethods.getStaticMock();
         when(userApiInterface.getOrganizationById(TestConstants.TEST_TOKEN, TestConstants.ONE, TestConstants.ONE, TestConstants.CLIENT))
                 .thenReturn(expectedOrganization);
-        when(countyRepository.findCountyList(searchTerm, TestConstants.ONE, pageable)).thenReturn(counties);
-        when(countyRepository.findCountyList(Constants.EMPTY, TestConstants.ONE, pageable)).thenReturn(counties);
-        responseListDTO.setTotalCount(counties.getTotalElements());
-        when(healthFacilityService.getCountByCountyIds(countyIds)).thenReturn(healthFacilityCount);
-        when(subCountyService.getSubCountyCountByCountyIds(countyIds, Constants.BOOLEAN_TRUE))
-                .thenReturn(subCountyCount);
+        when(districtRepository.findDistrictList(searchTerm, TestConstants.ONE, pageable)).thenReturn(districts);
+        when(districtRepository.findDistrictList(Constants.EMPTY, TestConstants.ONE, pageable)).thenReturn(districts);
+        responseListDTO.setTotalCount(districts.getTotalElements());
+        when(healthFacilityService.getCountByDistrictIds(districtIds)).thenReturn(healthFacilityCount);
+        when(chiefdomService.getChiefdomCountByDistrictIds(districtIds, Constants.BOOLEAN_TRUE))
+                .thenReturn(chiefdomCount);
 
         //then
-        ResponseListDTO actualCounties = countyService.getCountyList(searchRequestDTO);
+        ResponseListDTO actualDistricts = districtService.getDistrictList(searchRequestDTO);
         TestCommonMethods.cleanUp();
-        assertEquals(Constants.TWO, actualCounties.getTotalCount());
+        assertEquals(Constants.TWO, actualDistricts.getTotalCount());
     }
 
     @Test
-    void testGetCountyDetails() {
+    void testGetDistrictDetails() {
         //given
         String searchTerm = "test";
         List<User> users = List.of(TestDataProvider.getUser());
@@ -185,62 +185,62 @@ public class CountyServiceTest {
                 TestConstants.TEN);
         searchRequestDTO.setTenantId(TestConstants.ONE);
         searchRequestDTO.setId(TestConstants.ONE);
-        County county = TestDataProvider.getCounty();
+        District district = TestDataProvider.getDistrict();
         TestCommonMethods.init();
         TestCommonMethods.getStaticMock();
 
         //when
-        when(countyRepository.findByIdAndTenantIdAndIsActiveAndIsDeleted(searchRequestDTO.getId(),
-                searchRequestDTO.getTenantId(), true, false)).thenReturn(county);
+        when(districtRepository.findByIdAndTenantIdAndIsActiveAndIsDeleted(searchRequestDTO.getId(),
+                searchRequestDTO.getTenantId(), true, false)).thenReturn(district);
         when(modelMapper.getConfiguration()).thenReturn(new InheritingConfiguration());
-        when(modelMapper.map(county, CountyDTO.class)).thenReturn(new CountyDTO());
+        when(modelMapper.map(district, DistrictDTO.class)).thenReturn(new DistrictDTO());
         when(userApiInterface.getUsersByTenantIds(TestConstants.TEST_TOKEN, TestConstants.CLIENT, searchRequestDTO)).thenReturn(
                 List.of(new UserResponseDTO()));
 
         //then
-        CountyDTO actualCountyDTO = countyService.getCountyDetails(searchRequestDTO);
-        assertEquals(Constants.ONE, actualCountyDTO.getUsers().size());
+        DistrictDTO actualDistrictDTO = districtService.getDistrictDetails(searchRequestDTO);
+        assertEquals(Constants.ONE, actualDistrictDTO.getUsers().size());
         TestCommonMethods.cleanUp();
     }
 
     @Test
-    void testUpdateCounty() {
+    void testUpdateDistrict() {
         //given
-        CountyRequestDTO countyRequestDTO = TestDataProvider.getCountyRequestDTO();
-        countyRequestDTO.setId(1L);
-        County county = new County();
-        county.setName("test");
+        DistrictRequestDTO districtRequestDTO = TestDataProvider.getDistrictRequestDTO();
+        districtRequestDTO.setId(1L);
+        District district = new District();
+        district.setName("test");
         Organization organization = TestDataProvider.getOrganization();
-        organization.setId(countyRequestDTO.getTenantId());
-        organization.setName(countyRequestDTO.getName());
+        organization.setId(districtRequestDTO.getTenantId());
+        organization.setName(districtRequestDTO.getName());
 
         //when
         TestCommonMethods.init();
         TestCommonMethods.getStaticMock();
         when(modelMapper.getConfiguration()).thenReturn(new InheritingConfiguration());
-        when(modelMapper.map(countyRequestDTO, County.class)).thenReturn(county);
+        when(modelMapper.map(districtRequestDTO, District.class)).thenReturn(district);
         doNothing().when(userApiInterface).updateOrganization(TestConstants.TEST_TOKEN, TestConstants.ONE,
                 new OrganizationDTO(), TestConstants.CLIENT);
-        when(countyRepository.findByIdAndIsDeleted(countyRequestDTO.getId(), false)).thenReturn(county);
-        when(countyRepository.existsByNameIgnoreCaseAndIsDeletedFalseAndIdNot(countyRequestDTO.getName(),
-                countyRequestDTO.getId())).thenReturn(false);
-        when(countyRepository.save(county)).thenReturn(county);
+        when(districtRepository.findByIdAndIsDeleted(districtRequestDTO.getId(), false)).thenReturn(district);
+        when(districtRepository.existsByNameIgnoreCaseAndIsDeletedFalseAndIdNot(districtRequestDTO.getName(),
+                districtRequestDTO.getId())).thenReturn(false);
+        when(districtRepository.save(district)).thenReturn(district);
 
         //then
-        County actualCounty = countyService.updateCounty(countyRequestDTO);
+        District actualDistrict = districtService.updateDistrict(districtRequestDTO);
         TestCommonMethods.cleanUp();
-        assertEquals(county.getId(), actualCounty.getId());
+        assertEquals(district.getId(), actualDistrict.getId());
     }
 
     @Test
-    void activateOrDeactivateCounty() {
+    void activateOrDeactivateDistrict() {
         //given
-        CountyRequestDTO countyRequestDTO = TestDataProvider.getCountyRequestDTO();
-        countyRequestDTO.setId(1L);
-        countyRequestDTO.setIsActive(false);
-        County county = new County();
-        county.setName("test");
-        county.setId(1L);
+        DistrictRequestDTO districtRequestDTO = TestDataProvider.getDistrictRequestDTO();
+        districtRequestDTO.setId(1L);
+        districtRequestDTO.setIsActive(false);
+        District district = new District();
+        district.setName("test");
+        district.setId(1L);
         List<Long> tenantIds = List.of(1L,1L,1L);
         List<HealthFacility> healthFacilities = new ArrayList<>();
         healthFacilities.add(TestDataProvider.getHealthFacility());
@@ -249,42 +249,42 @@ public class CountyServiceTest {
 
         TestCommonMethods.init();
         TestCommonMethods.getStaticMock();
-        when(countyRepository.findByTenantIdAndIsDeletedFalseAndIsActive(countyRequestDTO.getTenantId(),
-                !countyRequestDTO.getIsActive())).thenReturn(county);
-        when(countyRepository.save(county)).thenReturn(county);
-        when(subCountyService.activateOrDeactivateSubCounties(null, county.getId(),
-                countyRequestDTO.getIsActive())).thenReturn(tenantIds);
-        when(healthFacilityService.activateOrDeactivateHealthFacility(null, county.getId(), null,
-                countyRequestDTO.getIsActive())).thenReturn(healthFacilities);
+        when(districtRepository.findByTenantIdAndIsDeletedFalseAndIsActive(districtRequestDTO.getTenantId(),
+                !districtRequestDTO.getIsActive())).thenReturn(district);
+        when(districtRepository.save(district)).thenReturn(district);
+        when(chiefdomService.activateOrDeactivateChiefdoms(null, district.getId(),
+                districtRequestDTO.getIsActive())).thenReturn(tenantIds);
+        when(healthFacilityService.activateOrDeactivateHealthFacility(null, district.getId(), null,
+                districtRequestDTO.getIsActive())).thenReturn(healthFacilities);
         doNothing().when(userApiInterface).activateOrDeactivateOrg(TestConstants.TEST_TOKEN, TestConstants.ONE,
-                tenantIds, countyRequestDTO.getIsActive(), healthFacilityFhirIds, TestConstants.CLIENT);
+                tenantIds, districtRequestDTO.getIsActive(), healthFacilityFhirIds, TestConstants.CLIENT);
         doNothing().when(userApiInterface).activateOrDeactivateUser(TestConstants.TEST_TOKEN, TestConstants.ONE,
-                tenantIds, countyRequestDTO.getIsActive(), TestConstants.CLIENT);
+                tenantIds, districtRequestDTO.getIsActive(), TestConstants.CLIENT);
 
         //then
-        Boolean isActivatedOrDeactivated = countyService.activateOrDeactivateCounty(countyRequestDTO);
+        Boolean isActivatedOrDeactivated = districtService.activateOrDeactivateDistrict(districtRequestDTO);
         TestCommonMethods.cleanUp();
         assertNotNull(isActivatedOrDeactivated);
         assertTrue(isActivatedOrDeactivated);
     }
 
     @Test
-    void testGetDeactivatedCounties() {
+    void testGetDeactivatedDistricts() {
         //given
         String searchTerm = "test";
         SearchRequestDTO searchRequestDTO = TestDataProvider.getSearchRequestDto(searchTerm, Constants.ZERO,
                 TestConstants.TEN);
-        Page<County> pages = new PageImpl<>(TestDataProvider.getCounties());
-        List<CountyDTO> countyDTOs = pages.stream().map(page -> modelMapper.map(page, CountyDTO.class)).toList();
+        Page<District> pages = new PageImpl<>(TestDataProvider.getDistricts());
+        List<DistrictDTO> districtDTOs = pages.stream().map(page -> modelMapper.map(page, DistrictDTO.class)).toList();
         Pageable pageable = PageRequest.of(Constants.ZERO, TestConstants.TEN, (Constants.BOOLEAN_FALSE ?
                 Sort.by(Constants.UPDATED_AT)
                         .ascending() : Sort.by(Constants.UPDATED_AT).descending()));
 
         //When
-        when(countyRepository.getDeactivatedCounties(searchTerm, null, pageable)).thenReturn(pages);
+        when(districtRepository.getDeactivatedDistricts(searchTerm, null, pageable)).thenReturn(pages);
 
         //Then
-        ResponseListDTO<CountyDTO> actualCountyDTOs = countyService.getDeactivatedCounties(searchRequestDTO);
-        assertEquals(Constants.TWO, actualCountyDTOs.getTotalCount());
+        ResponseListDTO<DistrictDTO> actualDistrictDTOs = districtService.getDeactivatedDistricts(searchRequestDTO);
+        assertEquals(Constants.TWO, actualDistrictDTOs.getTotalCount());
     }
 }

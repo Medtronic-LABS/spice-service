@@ -147,7 +147,7 @@ public interface HealthFacilityService {
      * @param chiefdomId The ID of the chiefdom for which to retrieve health facilities.
      * @return A list of {@link HealthFacilityDTO} objects representing the health facilities located in the specified chiefdom.
      */
-    List<HealthFacilityDTO> getHealthFacilitiesBySubCountyId(Long subCountyId);
+    List<HealthFacilityDTO> getHealthFacilitiesByChiefdomId(Long chiefdomId);
 
     /**
      * Retrieves a list of villages associated with a specific health facility.
@@ -186,7 +186,7 @@ public interface HealthFacilityService {
      * @return A list of {@link HealthFacilityDTO} representing all active and non-deleted health facilities within the specified district.
      */
     List<HealthFacilityDTO> getAllHealthFacilitiesByDistrictId(SearchRequestDTO requestDTO);
-
+    
     /**
      * Deletes a health facility based on the criteria specified in the {@link SearchRequestDTO}.
      * <p>
@@ -229,30 +229,30 @@ public interface HealthFacilityService {
     /**
      * <p>
      * This method is used to get a list of map containing operating unit IDs with corresponding count of sites that
-     * is searched using the given county IDs.
+     * is searched using the given district IDs.
      * </p>
      *
-     * @param countyIds {@link List<Long>} The list of county IDs associated with the sites that need to counted
+     * @param districtIds {@link List<Long>} The list of district IDs associated with the sites that need to counted
      *                   is given
-     * @return {@link List<Map>} A list of map containing key as county IDs and value as count of sites
-     * for the corresponding county IDs provided is returned
+     * @return {@link List<Map>} A list of map containing key as district IDs and value as count of sites
+     * for the corresponding district IDs provided is returned
      */
-    List<Map<String, Object>> getCountByCountyIds(List<Long> countyIds);
+    List<Map<String, Object>> getCountByDistrictIds(List<Long> districtIds);
 
     /**
      * <p>
      * To activate or deactivate list of sites based on its tenantIds.
      * </p>
      *
-     * @param countyId       {@link Long} The county ID for which the site is being searched is given
-     * @param subCountyId {@link Long} The operating unit ID for which the site is being searched is given
+     * @param districtId       {@link Long} The district ID for which the site is being searched is given
+     * @param chiefdomId {@link Long} The operating unit ID for which the site is being searched is given
      * @param countryId       {@link Long} The ID of the country associated with the sites that
      *                        are being searched is given
      * @param isActive        The boolean value that is used to filter the results of the query based
      *                        on whether the sites have been marked as active or not is given
      * @return The list of activated or deactivated sites for given search criteria is returned.
      */
-    List<HealthFacility> activateOrDeactivateHealthFacility(Long countryId, Long countyId, Long subCountyId, boolean isActive);
+    List<HealthFacility> activateOrDeactivateHealthFacility(Long countryId, Long districtId, Long chiefdomId, boolean isActive);
 
     /**
      * <p>
@@ -278,16 +278,16 @@ public interface HealthFacilityService {
 
     /**
      * <p>
-     * This method is used to get a list of map containing sub county IDs with corresponding count of health facility that
-     * is searched using the given sub county IDs.
+     * This method is used to get a list of map containing chiefdom IDs with corresponding count of health facility that
+     * is searched using the given chiefdom IDs.
      * </p>
      *
-     * @param subCountyIds {@link List<Long>} The list of sub county IDs associated with the health facility
+     * @param chiefdomIds {@link List<Long>} The list of chiefdom IDs associated with the health facility
      *                         that need to counted is given
-     * @return {@link Map} A map containing key as sub county IDs and value as count of health facility
-     * for the corresponding sub county IDs provided is returned
+     * @return {@link Map} A map containing key as chiefdom IDs and value as count of health facility
+     * for the corresponding chiefdom IDs provided is returned
      */
-    public List<Map<String, Object>> getHealthFacilityCountBySubCountyIds(List<Long> subCountyIds, boolean isActive);
+    public List<Map<String, Object>> getHealthFacilityCountByChiefdomIds(List<Long> chiefdomIds, boolean isActive);
 
     /* 
      * Gets health facility by ids

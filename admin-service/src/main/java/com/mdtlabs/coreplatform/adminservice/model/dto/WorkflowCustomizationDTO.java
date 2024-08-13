@@ -25,7 +25,7 @@ public class WorkflowCustomizationDTO {
 
     private Long clinicalWorkflowId;
 
-    private Long countyId;
+    private Long districtId;
 
     private String workflow;
     

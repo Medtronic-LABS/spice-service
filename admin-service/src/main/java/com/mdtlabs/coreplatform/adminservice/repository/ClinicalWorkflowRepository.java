@@ -96,7 +96,7 @@ public interface ClinicalWorkflowRepository extends JpaRepository<ClinicalWorkfl
      * @return A {@link Page} of ClinicalWorkflow entities matching the criteria.
      */
     @Query(value = WORKFLOW_LIST)
-    public Page<ClinicalWorkflow> getAccountWorkflows(@Param("countryId") long countryId,
-                                                      @Param("searchTerm") String searchTerm, Pageable pageable);
-
+    Page<ClinicalWorkflow> getDistrictWorkflows(@Param("countryId") long countryId,
+        @Param("searchTerm") String searchTerm, Pageable pageable);
+    
 }

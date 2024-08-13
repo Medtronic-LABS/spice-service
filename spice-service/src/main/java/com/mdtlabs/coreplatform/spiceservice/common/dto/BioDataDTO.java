@@ -42,11 +42,11 @@ public class BioDataDTO {
 
 	private DataDTO program;
 
-	private DataDTO county;
+	private DataDTO district;
 
 	private DataDTO country;
 
-	private DataDTO subCounty;
+	private DataDTO chiefdom;
 
     private String otherInsurance;
 

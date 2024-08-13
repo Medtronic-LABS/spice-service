@@ -25,8 +25,8 @@ import org.springframework.stereotype.Service;
 import org.springframework.web.multipart.MultipartFile;
 
 import com.mdtlabs.coreplatform.adminservice.AdminConstants;
-import com.mdtlabs.coreplatform.adminservice.repository.CountyRepository;
-import com.mdtlabs.coreplatform.adminservice.repository.SubCountyRepository;
+import com.mdtlabs.coreplatform.adminservice.repository.DistrictRepository;
+import com.mdtlabs.coreplatform.adminservice.repository.ChiefdomRepository;
 import com.mdtlabs.coreplatform.adminservice.repository.VillageRepository;
 import com.mdtlabs.coreplatform.adminservice.service.VillageService;
 import com.mdtlabs.coreplatform.commonservice.common.Constants;
@@ -35,9 +35,9 @@ import com.mdtlabs.coreplatform.commonservice.common.exception.DataNotAcceptable
 import com.mdtlabs.coreplatform.commonservice.common.exception.DataNotFoundException;
 import com.mdtlabs.coreplatform.commonservice.common.exception.SpiceValidation;
 import com.mdtlabs.coreplatform.commonservice.common.logger.Logger;
-import com.mdtlabs.coreplatform.commonservice.common.model.entity.County;
+import com.mdtlabs.coreplatform.commonservice.common.model.entity.District;
 import com.mdtlabs.coreplatform.commonservice.common.model.entity.Organization;
-import com.mdtlabs.coreplatform.commonservice.common.model.entity.SubCounty;
+import com.mdtlabs.coreplatform.commonservice.common.model.entity.Chiefdom;
 import com.mdtlabs.coreplatform.commonservice.common.model.entity.Village;
 import com.mdtlabs.coreplatform.commonservice.common.repository.OrganizationRepository;
 import com.mdtlabs.coreplatform.commonservice.common.util.StringUtil;
@@ -53,10 +53,10 @@ import com.mdtlabs.coreplatform.commonservice.common.util.StringUtil;
 public class VillageServiceImpl implements VillageService {
 
     @Autowired
-    private SubCountyRepository subCountyRepository;
+    private ChiefdomRepository chiefdomRepository;
 
     @Autowired
-    private CountyRepository countyRepository;
+    private DistrictRepository districtRepository;
 
     @Autowired
     private VillageRepository villageRepository;
@@ -165,16 +165,17 @@ public class VillageServiceImpl implements VillageService {
                             rowMap.put(getHeader(cell, formatter), cellValue);
                         }
                         Long countryId;
-                        Long countyId;
-                        Long subCountyId;
+                        Long districtId;
+                        Long chiefdomId;
                         Long villageId;
                         String countryName = rowMap.get(AdminConstants.COUNTRY);
-                        String countyName = rowMap.get(AdminConstants.COUNTY);
-                        String subCountyName = rowMap.get(AdminConstants.SUB_COUNTY_COLUMN);
+                        String districtName = rowMap.get(AdminConstants.DISTRICT);
+                        String chiefdomName = rowMap.get(AdminConstants.CHIEFDOM_COLUMN);
                         String villageName = rowMap.get(AdminConstants.VILLAGE);
 
                         if (StringUtils.isEmpty(countryName) || StringUtils.isEmpty(districtName)
                                 || StringUtils.isEmpty(chiefdomName) || StringUtils.isEmpty(villageName)) {
+                            Logger.logError("country name or district name or chiefdom name or village name is empty");
                             throw new DataNotFoundException(10001);
                         }
 
@@ -189,40 +190,36 @@ public class VillageServiceImpl implements VillageService {
                             Logger.logError("Country name is unavailable");
                             throw new DataNotFoundException(10001);
                         }
-                        Organization organization = null;
+                        Organization organization;
                         Map<String, Long> districts = countryDistrict.get(countryName);
+                        if (districts.containsKey(districtName)) {
+                            districtId = districts.get(districtName);
+                        } else {
+                            organization = createTenant("district", districts.get(AdminConstants.KEY_PARENT_TENANT_ID), districtName);
+                            districtId = districtRepository.save(new District(districtName, rowMap.get(AdminConstants.DISTRICT_CODE), countryId, organization.getId())).getId();
+                            updateOrganization(organization, districtId);
+                            updateMap(districts, districtName, districtId);
+                            createMap(districtChiefdom, districtName, organization.getId());
+                        }
+                        Map<String, Long> chiefdoms = districtChiefdom.get(districtName);
 
-                        if (AdminConstants.THREE >= rowMap.get(AdminConstants.CHIEFDOM_CODE).length() && AdminConstants.FOUR >= rowMap.get(AdminConstants.VILLAGE_CODE).length()) {
-                            if (districts.containsKey(districtName)) {
-                                districtId = districts.get(districtName);
-                            } else {
-                                organization = createTenant("district", districts.get(AdminConstants.KEY_PARENT_TENANT_ID), districtName);
-                                districtId = districtRepository.save(new District(districtName, rowMap.get(AdminConstants.DISTRICT_CODE), countryId, organization.getId())).getId();
-                                updateOrganization(organization, districtId);
-                                updateMap(districts, districtName, districtId);
-                                createMap(districtChiefdom, districtName, organization.getId());
-                            }
+                        if (chiefdoms.containsKey(chiefdomName)) {
+                            chiefdomId = chiefdoms.get(chiefdomName);
+                        } else {
+                            organization = createTenant("chiefdom", chiefdoms.get(AdminConstants.KEY_PARENT_TENANT_ID), chiefdomName);
+                            chiefdomId = chiefdomRepository.save(new Chiefdom(chiefdomName, rowMap.get(AdminConstants.CHIEFDOM_CODE), countryId, districtId, organization.getId())).getId();
+                            updateOrganization(organization, chiefdomId);
+                            updateMap(chiefdoms, chiefdomName, chiefdomId);
+                            createMap(chiefdomVillage, chiefdomName, organization.getId());
+                        }
+                        Map<String, Long> villages = chiefdomVillage.get(chiefdomName);
 
-                            Map<String, Long> chiefdoms = districtChiefdom.get(districtName);
-                            if (chiefdoms.containsKey(chiefdomName)) {
-                                chiefdomId = chiefdoms.get(chiefdomName);
-                            } else {
-                                organization = createTenant("chiefdom", chiefdoms.get(AdminConstants.KEY_PARENT_TENANT_ID), chiefdomName);
-                                chiefdomId = chiefdomRepository.save(new Chiefdom(chiefdomName, rowMap.get(AdminConstants.CHIEFDOM_CODE), countryId, districtId, organization.getId())).getId();
-                                updateOrganization(organization, chiefdomId);
-                                updateMap(chiefdoms, chiefdomName, chiefdomId);
-                                createMap(chiefdomVillage, chiefdomName, organization.getId());
-                            }
-
-                            Map<String, Long> villages = chiefdomVillage.get(chiefdomName);
-                            if (villages.containsKey(villageName)) {
-                                villageId = villages.get(villageName);
-                            } else {
-                                villageId = villageRepository.save(new Village(villageName, rowMap.get(AdminConstants.VILLAGE_CODE), rowMap.get(AdminConstants.VILLAGE_TYPE),
-                                        countryId, districtId, chiefdomId)).getId();
-                                updateMap(villages, villageName, villageId);
-                            }
-                            rowMap.clear();
+                        if (villages.containsKey(villageName)) {
+                            villageId = villages.get(villageName);
+                        } else {
+                            villageId = villageRepository.save(new Village(villageName, rowMap.get(AdminConstants.VILLAGE_CODE), rowMap.get(AdminConstants.VILLAGE_TYPE),
+                                    countryId, districtId, chiefdomId)).getId();
+                            updateMap(villages, villageName, villageId);
                         }
                     }
                 } catch (DataNotFoundException | DataNotAcceptableException exception) {
@@ -326,10 +323,10 @@ public class VillageServiceImpl implements VillageService {
             Row headerRow = sheet.createRow(0);
             headerRow.createCell(0).setCellValue(StringUtils.capitalize(AdminConstants.COUNTRY));
             headerRow.createCell(1).setCellValue(StringUtil.capitalizeEachWord(AdminConstants.COUNTRY_CODE));
-            headerRow.createCell(2).setCellValue(StringUtils.capitalize(AdminConstants.COUNTY));
-            headerRow.createCell(3).setCellValue(StringUtil.capitalizeEachWord(AdminConstants.COUNTY_CODE));
-            headerRow.createCell(4).setCellValue(StringUtil.capitalizeEachWord(AdminConstants.SUB_COUNTY_COLUMN));
-            headerRow.createCell(5).setCellValue(StringUtil.capitalizeEachWord(AdminConstants.SUB_COUNTY_CODE));
+            headerRow.createCell(2).setCellValue(StringUtils.capitalize(AdminConstants.DISTRICT));
+            headerRow.createCell(3).setCellValue(StringUtil.capitalizeEachWord(AdminConstants.DISTRICT_CODE));
+            headerRow.createCell(4).setCellValue(StringUtil.capitalizeEachWord(AdminConstants.CHIEFDOM_COLUMN));
+            headerRow.createCell(5).setCellValue(StringUtil.capitalizeEachWord(AdminConstants.CHIEFDOM_CODE));
             headerRow.createCell(6).setCellValue(StringUtils.capitalize(AdminConstants.VILLAGE));
             headerRow.createCell(7).setCellValue(StringUtil.capitalizeEachWord(AdminConstants.VILLAGE_CODE));
             headerRow.createCell(8).setCellValue(StringUtil.capitalizeEachWord(AdminConstants.VILLAGE_TYPE));
@@ -341,10 +338,10 @@ public class VillageServiceImpl implements VillageService {
                 Row row = sheet.createRow(rowNum++);
                 row.createCell(0).setCellValue(String.valueOf(details.get(AdminConstants.KEY_COUNTRY_NAME)));
                 row.createCell(1).setCellValue(String.valueOf(details.get(AdminConstants.KEY_COUNTRY_CODE)));
-                row.createCell(2).setCellValue(String.valueOf(details.get(AdminConstants.KEY_COUNTY_NAME)));
-                row.createCell(3).setCellValue(String.valueOf(details.get(AdminConstants.KEY_COUNTY_CODE)));
-                row.createCell(4).setCellValue(String.valueOf(details.get(AdminConstants.KEY_SUB_COUNTY_NAME)));
-                row.createCell(5).setCellValue(String.valueOf(details.get(AdminConstants.KEY_SUB_COUNTY_CODE)));
+                row.createCell(2).setCellValue(String.valueOf(details.get(AdminConstants.KEY_DISTRICT_NAME)));
+                row.createCell(3).setCellValue(String.valueOf(details.get(AdminConstants.KEY_DISTRICT_CODE)));
+                row.createCell(4).setCellValue(String.valueOf(details.get(AdminConstants.KEY_CHIEFDOM_NAME)));
+                row.createCell(5).setCellValue(String.valueOf(details.get(AdminConstants.KEY_CHIEFDOM_CODE)));
                 row.createCell(6).setCellValue(String.valueOf(details.get(AdminConstants.KEY_VILLAGE_NAME)));
                 row.createCell(7).setCellValue(String.valueOf(details.get(AdminConstants.KEY_VILLAGE_CODE)));
                 row.createCell(8).setCellValue(String.valueOf(details.get(AdminConstants.KEY_VILLAGE_TYPE)));

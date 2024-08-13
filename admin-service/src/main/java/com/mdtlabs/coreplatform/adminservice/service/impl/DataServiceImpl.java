@@ -7,21 +7,21 @@ import java.util.Objects;
 
 import com.mdtlabs.coreplatform.adminservice.model.dto.CommonResponseDTO;
 import com.mdtlabs.coreplatform.adminservice.model.dto.CountryListDTO;
-import com.mdtlabs.coreplatform.adminservice.model.dto.CountyDTO;
-import com.mdtlabs.coreplatform.adminservice.model.dto.SubCountyDTO;
+import com.mdtlabs.coreplatform.adminservice.model.dto.DistrictDTO;
+import com.mdtlabs.coreplatform.adminservice.model.dto.ChiefdomDTO;
 import com.mdtlabs.coreplatform.adminservice.repository.CommunityUnitRepository;
-import com.mdtlabs.coreplatform.adminservice.repository.CountyRepository;
-import com.mdtlabs.coreplatform.adminservice.repository.SubCountyRepository;
+import com.mdtlabs.coreplatform.adminservice.repository.DistrictRepository;
+import com.mdtlabs.coreplatform.adminservice.repository.ChiefdomRepository;
 import com.mdtlabs.coreplatform.adminservice.service.CountryService;
-import com.mdtlabs.coreplatform.adminservice.service.CountyService;
+import com.mdtlabs.coreplatform.adminservice.service.DistrictService;
 import com.mdtlabs.coreplatform.adminservice.service.HealthFacilityService;
-import com.mdtlabs.coreplatform.adminservice.service.SubCountyService;
+import com.mdtlabs.coreplatform.adminservice.service.ChiefdomService;
 import com.mdtlabs.coreplatform.commonservice.common.model.entity.ApiRolePermission;
 import com.mdtlabs.coreplatform.commonservice.common.model.entity.BaseEntity;
 import com.mdtlabs.coreplatform.commonservice.common.model.entity.CommunityUnit;
-import com.mdtlabs.coreplatform.commonservice.common.model.entity.County;
+import com.mdtlabs.coreplatform.commonservice.common.model.entity.District;
 import com.mdtlabs.coreplatform.commonservice.common.model.entity.Culture;
-import com.mdtlabs.coreplatform.commonservice.common.model.entity.SubCounty;
+import com.mdtlabs.coreplatform.commonservice.common.model.entity.Chiefdom;
 import com.mdtlabs.coreplatform.commonservice.common.repository.ApiRolePermissionRepository;
 
 import org.apache.commons.lang3.StringUtils;
@@ -60,8 +60,8 @@ import com.mdtlabs.coreplatform.commonservice.common.util.Pagination;
 @Service
 public class DataServiceImpl implements DataService {
 
-    private final CountyRepository countyRepository;
-    private final SubCountyRepository subCountyRepository;
+    private final DistrictRepository districtRepository;
+    private final ChiefdomRepository chiefdomRepository;
     private final VillageRepository villageRepository;
     private final ApiRolePermissionRepository apiRolePermissionRepository;
     private final HealthFacilityTypeRepository healthFacilityTypeRepository;
@@ -69,25 +69,25 @@ public class DataServiceImpl implements DataService {
     private final CultureRespository cultureRespository;
     private final CountryService countryService;
     private final HealthFacilityService healthFacilityService;
-    private final SubCountyService subCountyService;
-    private final CountyService countyService;
+    private final ChiefdomService chiefdomService;
+    private final DistrictService districtService;
     private final CommunityUnitRepository communityUnitRepository;
 
     private ModelMapper mapper = new ModelMapper();
 
     @Autowired
-    public DataServiceImpl(CountryService countryService, SubCountyService subCountyService, HealthFacilityService healthFacilityService,
-                           CountyService countyService, CountyRepository countyRepository, VillageRepository villageRepository,
+    public DataServiceImpl(CountryService countryService, ChiefdomService chiefdomService, HealthFacilityService healthFacilityService,
+                           DistrictService districtService, DistrictRepository districtRepository, VillageRepository villageRepository,
                            ApiRolePermissionRepository apiRolePermissionRepository, HealthFacilityTypeRepository healthFacilityTypeRepository,
-                           CountryRepository countryRepository, CultureRespository cultureRespository, SubCountyRepository subCountyRepository,
+                           CountryRepository countryRepository, CultureRespository cultureRespository, ChiefdomRepository chiefdomRepository,
                            CommunityUnitRepository communityUnitRepository) {
-        this.countyService = countyService;
-        this.subCountyService = subCountyService;
+        this.districtService = districtService;
+        this.chiefdomService = chiefdomService;
         this.countryService = countryService;
         this.healthFacilityService = healthFacilityService;
         this.countryRepository = countryRepository;
-        this.subCountyRepository = subCountyRepository;
-        this.countyRepository = countyRepository;
+        this.chiefdomRepository = chiefdomRepository;
+        this.districtRepository = districtRepository;
         this.cultureRespository = cultureRespository;
         this.healthFacilityTypeRepository = healthFacilityTypeRepository;
         this.villageRepository = villageRepository;
@@ -99,7 +99,7 @@ public class DataServiceImpl implements DataService {
      * {@inheritDoc}
      */
     public List<VillageDTO> getVillages(DataRequestDTO request) {
-        List<Village> villages = villageRepository.getVillages(request.getCountryId(), request.getCountyId(), request.getSubCountyId(), request.getSearchTerm());
+        List<Village> villages = villageRepository.getVillages(request.getCountryId(), request.getDistrictId(), request.getChiefdomId(), request.getSearchTerm());
         List<VillageDTO> villageResponse = new ArrayList<>();
         if (!Objects.isNull(villages) && !villages.isEmpty()) {
             villageResponse = mapper.map(villages, new TypeToken<List<VillageDTO>>() {
@@ -118,7 +118,7 @@ public class DataServiceImpl implements DataService {
             chiefdomResponse = mapper.map(chiefdoms, new TypeToken<List<ChiefdomDTO>>() {
             }.getType());
         }
-        return subCountyResponse;
+        return chiefdomResponse;
     }
 
     /**
@@ -131,7 +131,7 @@ public class DataServiceImpl implements DataService {
             districtResponse = mapper.map(districts, new TypeToken<List<DistrictDTO>>() {
             }.getType());
         }
-        return countyResponse;
+        return districtResponse;
     }
 
     /**
@@ -146,7 +146,7 @@ public class DataServiceImpl implements DataService {
             return response;
         }
         if (0 < request.getLimit()) {
-            List<Order> orders = List.of(Order.by("countyName"), Order.by("subCountyName"), Order.by("villageName"));
+            List<Order> orders = List.of(Order.by("districtName"), Order.by("chiefdomName"), Order.by("villageName"));
             pageable = Pagination.setPagination(request.getSkip(), request.getLimit(), orders);
         }
         Page<Map<String, Object>> villages = villageRepository.getRegionDetailsByCountry(request.getCountryId(), searchTerm, pageable);
@@ -241,7 +241,7 @@ public class DataServiceImpl implements DataService {
 
     /**
      * <p>
-     * Constructs country list response consists the count of county, sub county and health facility.
+     * Constructs country list response consists the count of district, chiefdom and health facility.
      * </p>
      *
      * @param countries       - The list of country entities retrieved is given
@@ -251,23 +251,23 @@ public class DataServiceImpl implements DataService {
         if (!countries.isEmpty()) {
             List<Map<String, Object>> healthFacilityCount = healthFacilityService.getHealthFacilityCountByCountryIds(
                     countries.stream().map(BaseEntity::getId).toList(), Constants.BOOLEAN_TRUE);
-            List<Map<String, Object>> subCountyCount = subCountyService.getSubCountyCountByCountryIds(
+            List<Map<String, Object>> chiefdomCount = chiefdomService.getChiefdomCountByCountryIds(
                     countries.stream().map(BaseEntity::getId).toList(), Constants.BOOLEAN_TRUE);
-            List<Map<String, Object>> countyCount = countyService.getCountyCountByCountryIds(
+            List<Map<String, Object>> districtCount = districtService.getDistrictCountByCountryIds(
                     countries.stream().map(BaseEntity::getId).toList(), Constants.BOOLEAN_TRUE);
             for (Country country : countries) {
                 CountryListDTO countryListDTO = new CountryListDTO();
                 countryListDTO.setId(country.getId());
                 countryListDTO.setName(country.getName());
                 countryListDTO.setTenantId(country.getTenantId());
-                countyCount.forEach(county -> {
-                    if (country.getId() == county.get(Constants.COUNTRY_ID)) {
-                        countryListDTO.setCountyCount(((Long) county.get(Constants.COUNT)).intValue());
+                districtCount.forEach(district -> {
+                    if (country.getId() == district.get(Constants.COUNTRY_ID)) {
+                        countryListDTO.setDistrictCount(((Long) district.get(Constants.COUNT)).intValue());
                     }
                 });
-                subCountyCount.forEach(sc -> {
+                chiefdomCount.forEach(sc -> {
                     if (country.getId() == sc.get(Constants.COUNTRY_ID)) {
-                        countryListDTO.setSubCountyCount(((Long) sc.get(Constants.COUNT)).intValue());
+                        countryListDTO.setChiefdomCount(((Long) sc.get(Constants.COUNT)).intValue());
                     }
                 });
                 healthFacilityCount.forEach(hf -> {
@@ -304,12 +304,12 @@ public class DataServiceImpl implements DataService {
     /**
      * {@inheritDoc}
      */
-    public List<SubCountyDTO> getSubCountiesByCountryId(Long countryId) {
-        List<SubCounty> subCounties = subCountyRepository.findByCountryIdAndIsDeletedFalse(countryId);
-        List<SubCountyDTO> subCountyResponse = new ArrayList<>();
-        if (!Objects.isNull(subCounties) && !subCounties.isEmpty()) {
-            subCountyResponse = mapper.map(subCounties, new TypeToken<List<SubCountyDTO>>() {}.getType());
+    public List<ChiefdomDTO> getChiefdomsByCountryId(Long countryId) {
+        List<Chiefdom> chiefdoms = chiefdomRepository.findByCountryIdAndIsDeletedFalse(countryId);
+        List<ChiefdomDTO> chiefdomResponse = new ArrayList<>();
+        if (!Objects.isNull(chiefdoms) && !chiefdoms.isEmpty()) {
+            chiefdomResponse = mapper.map(chiefdoms, new TypeToken<List<ChiefdomDTO>>() {}.getType());
         }
-        return subCountyResponse;
+        return chiefdomResponse;
     }
 }

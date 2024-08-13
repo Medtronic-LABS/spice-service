@@ -17,27 +17,27 @@ import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.Mockito.when;
 
-import com.mdtlabs.coreplatform.adminservice.repository.SubCountyRepository;
+import com.mdtlabs.coreplatform.adminservice.repository.ChiefdomRepository;
 
 @ExtendWith(MockitoExtension.class)
-class SubCountyServiceTest {
+class ChiefdomServiceTest {
 
     @InjectMocks
-    private SubCountyServiceImpl subCountyService;
+    private ChiefdomServiceImpl chiefdomService;
 
     @Mock
-    private SubCountyRepository subCountyRepository;
+    private ChiefdomRepository chiefdomRepository;
 
     @Test
-    void getSubCountyCountByCountryIdsReturnsNonEmptyListForValidIds() {
+    void getChiefdomCountByCountryIdsReturnsNonEmptyListForValidIds() {
         List<Long> countryIds = List.of(1L, 2L);
         List<Map<String, Object>> expectedResults = List.of(
                 Map.of("countryId", 1L, "count", 5),
                 Map.of("countryId", 2L, "count", 3)
         );
-        when(subCountyRepository.getSubCountyCountByCountryIds(countryIds, true)).thenReturn(expectedResults);
+        when(chiefdomRepository.getChiefdomCountByCountryIds(countryIds, true)).thenReturn(expectedResults);
 
-        List<Map<String, Object>> results = subCountyService.getSubCountyCountByCountryIds(countryIds, true);
+        List<Map<String, Object>> results = chiefdomService.getChiefdomCountByCountryIds(countryIds, true);
 
         assertNotNull(results);
         assertFalse(results.isEmpty());
@@ -45,42 +45,42 @@ class SubCountyServiceTest {
     }
 
     @Test
-    void getSubCountyCountByCountryIdsReturnsEmptyListForInvalidIds() {
+    void getChiefdomCountByCountryIdsReturnsEmptyListForInvalidIds() {
         List<Long> countryIds = List.of(99L, 100L);
-        when(subCountyRepository.getSubCountyCountByCountryIds(countryIds, true)).thenReturn(Collections.emptyList());
+        when(chiefdomRepository.getChiefdomCountByCountryIds(countryIds, true)).thenReturn(Collections.emptyList());
 
-        List<Map<String, Object>> results = subCountyService.getSubCountyCountByCountryIds(countryIds, true);
-
-        assertNotNull(results);
-        assertTrue(results.isEmpty());
-    }
-
-    @Test
-    void getSubCountyCountByCountryIdsReturnsEmptyListWhenNoIdsProvided() {
-        when(subCountyRepository.getSubCountyCountByCountryIds(Collections.emptyList(), true)).thenReturn(Collections.emptyList());
-
-        List<Map<String, Object>> results = subCountyService.getSubCountyCountByCountryIds(Collections.emptyList(), true);
+        List<Map<String, Object>> results = chiefdomService.getChiefdomCountByCountryIds(countryIds, true);
 
         assertNotNull(results);
         assertTrue(results.isEmpty());
     }
 
     @Test
-    void getSubCountyCountByCountryIdsReturnsEmptyListForNullIsActive() {
+    void getChiefdomCountByCountryIdsReturnsEmptyListWhenNoIdsProvided() {
+        when(chiefdomRepository.getChiefdomCountByCountryIds(Collections.emptyList(), true)).thenReturn(Collections.emptyList());
+
+        List<Map<String, Object>> results = chiefdomService.getChiefdomCountByCountryIds(Collections.emptyList(), true);
+
+        assertNotNull(results);
+        assertTrue(results.isEmpty());
+    }
+
+    @Test
+    void getChiefdomCountByCountryIdsReturnsEmptyListForNullIsActive() {
         List<Long> countryIds = List.of(1L, 2L);
-        when(subCountyRepository.getSubCountyCountByCountryIds(countryIds, null)).thenReturn(Collections.emptyList());
+        when(chiefdomRepository.getChiefdomCountByCountryIds(countryIds, null)).thenReturn(Collections.emptyList());
 
-        List<Map<String, Object>> results = subCountyService.getSubCountyCountByCountryIds(countryIds, null);
+        List<Map<String, Object>> results = chiefdomService.getChiefdomCountByCountryIds(countryIds, null);
 
         assertNotNull(results);
         assertTrue(results.isEmpty());
     }
 
     @Test
-    void getSubCountyCountForNullCountryIds() {
-        when(subCountyRepository.getSubCountyCountByCountryIds(null, true)).thenReturn(new ArrayList<>());
+    void getChiefdomCountForNullCountryIds() {
+        when(chiefdomRepository.getChiefdomCountByCountryIds(null, true)).thenReturn(new ArrayList<>());
 
-        List<Map<String, Object>> results = subCountyService.getSubCountyCountByCountryIds(null, true);
+        List<Map<String, Object>> results = chiefdomService.getChiefdomCountByCountryIds(null, true);
 
         assertNotNull(results);
         assertTrue(results.isEmpty());

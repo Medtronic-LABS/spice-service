@@ -35,22 +35,22 @@ public interface HealthFacilityRepository extends JpaRepository<HealthFacility, 
             "AND hf.isDeleted = false " +
             "AND hf.isActive = true";
 
-    public static String COUNT_BY_COUNTY_IDS = "select healthFacility.county.id as countyId, count(healthFacility.id) "
-            + "as count from HealthFacility as healthFacility where healthFacility.county.id in (:countyIds) "
-            + " AND healthFacility.isDeleted=false AND healthFacility.isActive=true group by healthFacility.county.id";
+    public static String COUNT_BY_DISTRICT_IDS = "select healthFacility.district.id as districtId, count(healthFacility.id) "
+            + "as count from HealthFacility as healthFacility where healthFacility.district.id in (:districtIds) "
+            + " AND healthFacility.isDeleted=false AND healthFacility.isActive=true group by healthFacility.district.id";
 
     public static String GET_HEALTH_FACILITY = "select healthFacility from HealthFacility as healthFacility where (:countryId is null or "
-            + "healthFacility.country.id=:countryId) AND (:countyId is null or healthFacility.county.id=:countyId) AND (:subCountyId "
-            + "is null or healthFacility.subCounty.id =:subCountyId) AND healthFacility.isDeleted=false AND healthFacility.isActive=:isActive";
+            + "healthFacility.country.id=:countryId) AND (:districtId is null or healthFacility.district.id=:districtId) AND (:chiefdomId "
+            + "is null or healthFacility.chiefdom.id =:chiefdomId) AND healthFacility.isDeleted=false AND healthFacility.isActive=:isActive";
 
     String COUNT_BY_COUNTRY_ID = "SELECT hf.country_id as countryId, COUNT(hf.id) AS count " +
             "FROM health_facility as hf WHERE hf.country_id in (:countryIds ) " +
             "AND hf.is_deleted=false AND hf.is_active=:isActive GROUP BY hf.country_id";
 
 
-    public static String COUNT_BY_SUB_COUNTY_IDS = "SELECT healthFacility.subCounty.id as subCountyId, COUNT(healthFacility.id) AS count "
-            + "FROM HealthFacility as healthFacility WHERE healthFacility.subCounty.id in :subCountyIds AND healthFacility.isDeleted=false AND "
-            + "healthFacility.isActive=:isActive GROUP BY healthFacility.subCounty.id";
+    public static String COUNT_BY_CHIEFDOM_IDS = "SELECT healthFacility.chiefdom.id as chiefdomId, COUNT(healthFacility.id) AS count "
+            + "FROM HealthFacility as healthFacility WHERE healthFacility.chiefdom.id in :chiefdomIds AND healthFacility.isDeleted=false AND "
+            + "healthFacility.isActive=:isActive GROUP BY healthFacility.chiefdom.id";
 
 
 
@@ -144,7 +144,7 @@ public interface HealthFacilityRepository extends JpaRepository<HealthFacility, 
      * @param isDeleted  The deletion status to filter the HealthFacility entities by (true for deleted).
      * @return A list of HealthFacility entities that match the specified chiefdom ID and deletion status.
      */
-    List<HealthFacility> findBySubCounty_IdAndIsDeleted(Long subCountyId, boolean isDeleted);
+    List<HealthFacility> findByChiefdomIdAndIsDeleted(Long chiefdomId, boolean isDeleted);
 
     /**
      * Retrieves all HealthFacility entities that are active and not marked as deleted.
@@ -196,35 +196,35 @@ public interface HealthFacilityRepository extends JpaRepository<HealthFacility, 
     /**
      * <p>
      * This method is used to get a list of map containing operating unit IDs with corresponding count of sites that
-     * is searched using the given county IDs.
+     * is searched using the given district IDs.
      * </p>
      *
-     * @param countyIds {@link List<Long>} The list of county IDs associated with the sites that need to counted
+     * @param districtIds {@link List<Long>} The list of district IDs associated with the sites that need to counted
      *                   is given
-     * @return {@link List<Map>} A list of map containing key as county IDs and value as count of sites
-     * for the corresponding county IDs provided is retrieved and returned from the database
+     * @return {@link List<Map>} A list of map containing key as district IDs and value as count of sites
+     * for the corresponding district IDs provided is retrieved and returned from the database
      */
-    @Query(value = COUNT_BY_COUNTY_IDS)
-    public List<Map<String, Object>> getCountByCountyIds(@Param(Constants.COUNTY_IDS) List<Long> countyIds);
+    @Query(value = COUNT_BY_DISTRICT_IDS)
+    public List<Map<String, Object>> getCountByDistrictIds(@Param(Constants.DISTRICT_IDS) List<Long> districtIds);
 
     /**
      * <p>
      * This method is used to get active health facilities for the given search criteria.
      * </p>
      *
-     * @param countyId     {@link Long} The county ID for which the site is being searched is given
-     * @param subCountyId {@link Long} The operating unit ID for which the site is being searched is given
+     * @param districtId     {@link Long} The district ID for which the site is being searched is given
+     * @param chiefdomId {@link Long} The operating unit ID for which the site is being searched is given
      * @param countryId     {@link Long} The ID of the country associated with the sites that
      *                      are being searched is given
      * @param isActive      The boolean value that is used to filter the results of the query based
      *                      on whether the sites have been marked as active or not is given
      * @return {@link List} The list of sites those are not deleted is returned for the
-     * given search criteria like country ID, county ID, operating unit ID and active status
+     * given search criteria like country ID, district ID, operating unit ID and active status
      */
     @Query(value = GET_HEALTH_FACILITY)
-    public List<HealthFacility> findHealthFacilityCounty(@Param(Constants.COUNTRY_ID) Long countryId, 
-                                                         @Param(Constants.COUNTY_ID) Long countyId,
-                                                         @Param("subCountyId") Long subCountyId, 
+    public List<HealthFacility> findHealthFacilityDistrict(@Param(Constants.COUNTRY_ID) Long countryId, 
+                                                         @Param(Constants.DISTRICT_ID) Long districtId,
+                                                         @Param("chiefdomId") Long chiefdomId, 
                                                          @Param(Constants.IS_ACTIVE) boolean isActive);
 
     /**
@@ -241,18 +241,18 @@ public interface HealthFacilityRepository extends JpaRepository<HealthFacility, 
 
     /**
      * <p>
-     * This method is used to get a list of map containing sub county IDs with corresponding count of health facility that
-     * is searched using the given sub county IDs.
+     * This method is used to get a list of map containing chiefdom IDs with corresponding count of health facility that
+     * is searched using the given chiefdom IDs.
      * </p>
      *
-     * @param subCountyIds {@link List<Long>} The list of sub county IDs associated with the health facility
+     * @param chiefdomIds {@link List<Long>} The list of chiefdom IDs associated with the health facility
      *                         that need to counted is given
-     * @return {@link List<Map>} A list of map containing key as sub county IDs and value as count of health facility
-     * for the corresponding sub county IDs provided is retrieved and returned from the database
+     * @return {@link List<Map>} A list of map containing key as chiefdom IDs and value as count of health facility
+     * for the corresponding chiefdom IDs provided is retrieved and returned from the database
      */
-    @Query(value = COUNT_BY_SUB_COUNTY_IDS)
-    public List<Map<String, Object>> getHealthFacilityCountBySubCountyIds(
-            @Param(Constants.SUB_COUNTY_IDS) List<Long> subCountyIds, @Param(Constants.IS_ACTIVE) boolean isActive);
+    @Query(value = COUNT_BY_CHIEFDOM_IDS)
+    public List<Map<String, Object>> getHealthFacilityCountByChiefdomIds(
+            @Param(Constants.CHIEFDOM_IDS) List<Long> chiefdomIds, @Param(Constants.IS_ACTIVE) boolean isActive);
      
 
     /**

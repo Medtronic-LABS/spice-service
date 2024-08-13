@@ -5,10 +5,12 @@ import java.util.Map;
 
 import com.mdtlabs.coreplatform.adminservice.model.dto.CommonResponseDTO;
 import com.mdtlabs.coreplatform.adminservice.model.dto.CountryListDTO;
-import com.mdtlabs.coreplatform.adminservice.model.dto.CountyDTO;
+import com.mdtlabs.coreplatform.adminservice.model.dto.DistrictDTO;
 import com.mdtlabs.coreplatform.adminservice.model.dto.DataRequestDTO;
 import com.mdtlabs.coreplatform.adminservice.model.dto.DistrictDTO;
 import com.mdtlabs.coreplatform.adminservice.model.entity.Culture;
+import com.mdtlabs.coreplatform.adminservice.model.dto.ChiefdomDTO;
+import com.mdtlabs.coreplatform.commonservice.common.model.entity.Culture;
 import com.mdtlabs.coreplatform.adminservice.model.entity.HealthFacilityTypes;
 import com.mdtlabs.coreplatform.commonservice.common.model.dto.ResponseListDTO;
 import com.mdtlabs.coreplatform.commonservice.common.model.dto.SearchRequestDTO;
@@ -50,7 +52,7 @@ public interface DataService {
      * @param request The {@link DataRequestDTO} containing the filtering criteria for chiefdoms.
      * @return A list of {@link ChiefdomDTO} objects that match the filtering criteria.
      */
-    List<SubCountyDTO> getSubCounties(DataRequestDTO request);
+    List<ChiefdomDTO> getChiefdoms(DataRequestDTO request);
 
     /**
      * Retrieves a list of districts based on the criteria specified in the {@link DataRequestDTO}.
@@ -63,7 +65,7 @@ public interface DataService {
      * @param request The {@link DataRequestDTO} containing the filtering criteria for districts.
      * @return A list of {@link DistrictDTO} objects that match the criteria.
      */
-    List<CountyDTO> getCounties(DataRequestDTO request);
+    List<DistrictDTO> getDistricts(DataRequestDTO request);
 
     /**
      * Retrieves detailed region data based on the criteria specified in the {@link SearchRequestDTO}.
@@ -158,6 +160,7 @@ public interface DataService {
     /**
      * <p>
      * Constructs country list response consists the count of county, sub county and health facility.
+     * Constructs country list response consists the count of district, chiefdom and health facility.
      * </p>
      *
      * @param requestDto {@link SearchRequestDTO}       - The search request for which the country entities retrieved is given
@@ -167,7 +170,7 @@ public interface DataService {
 
     /**
      * <p>
-     * Constructs country list response consists the count of county, sub county and health facility.
+     * Constructs country list response consists the count of district, chiefdom and health facility.
      * </p>
      *
      * @param requestDto {@link SearchRequestDTO}       - The search request for which the country entities retrieved is given
@@ -176,11 +179,11 @@ public interface DataService {
     ResponseListDTO<CommonResponseDTO> getCommunityUnits(SearchRequestDTO requestDto);
 
     /**
-     * Gets SubCounty by countryId.
+     * Gets Chiefdom by countryId.
      * 
      * @param countryId
-     * @return List<SubCountyDTO>
+     * @return List<ChiefdomDTO>
      */
-    List<SubCountyDTO> getSubCountiesByCountryId(Long countryId);
+    List<ChiefdomDTO> getChiefdomsByCountryId(Long countryId);
 
 }

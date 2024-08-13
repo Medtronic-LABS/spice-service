@@ -12,8 +12,8 @@ import lombok.Data;
 public class CountryListDTO {
 	private long id;
 	private String name;
-	private int countyCount;
-	private int subCountyCount;
+	private int districtCount;
+	private int chiefdomCount;
 	private int healthFacilityCount;
 	private Long tenantId;
 }

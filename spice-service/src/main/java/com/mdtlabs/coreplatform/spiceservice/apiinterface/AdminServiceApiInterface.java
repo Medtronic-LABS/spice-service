@@ -18,13 +18,13 @@ import com.mdtlabs.coreplatform.commonservice.common.model.dto.SearchRequestDTO;
 import com.mdtlabs.coreplatform.commonservice.common.model.dto.VillageDTO;
 import com.mdtlabs.coreplatform.commonservice.common.model.entity.ClinicalWorkflow;
 import com.mdtlabs.coreplatform.commonservice.common.model.entity.CountryCustomization;
-import com.mdtlabs.coreplatform.commonservice.common.model.entity.County;
+import com.mdtlabs.coreplatform.commonservice.common.model.entity.District;
 import com.mdtlabs.coreplatform.commonservice.common.model.entity.HealthFacility;
 import com.mdtlabs.coreplatform.commonservice.common.model.entity.Program;
 import com.mdtlabs.coreplatform.commonservice.common.model.entity.WorkflowCustomization;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.HealthFacilityDTO;
-import com.mdtlabs.coreplatform.spiceservice.common.dto.HealthFacilityDTO.CountyDTO;
-import com.mdtlabs.coreplatform.spiceservice.common.dto.HealthFacilityDTO.SubCountyDTO;
+import com.mdtlabs.coreplatform.spiceservice.common.dto.HealthFacilityDTO.DistrictDTO;
+import com.mdtlabs.coreplatform.spiceservice.common.dto.HealthFacilityDTO.ChiefdomDTO;
 
 /**
  * Feign client interface for making API calls to the admin-service.
@@ -192,11 +192,11 @@ public interface AdminServiceApiInterface {
     @PostMapping("/healthfacility/{tenantId}")
     HealthFacility getHealthFacilitiy(@RequestHeader(Constants.AUTHORIZATION) String authorization, @RequestHeader("TenantId") Long headerTenantId, @PathVariable("tenantId") Long tenantId);
 
-    @PostMapping("/data/sub-counties/{countryId}")
-    List<SubCountyDTO> getSubCountiesByCountryId(@RequestHeader(Constants.AUTHORIZATION) String authorization, @RequestHeader("TenantId") Long tenantId,  @PathVariable("countryId") Long countryId);
+    @PostMapping("/data/chiefdoms/{countryId}")
+    List<ChiefdomDTO> getChiefdomsByCountryId(@RequestHeader(Constants.AUTHORIZATION) String authorization, @RequestHeader("TenantId") Long tenantId, @PathVariable("countryId") Long countryId);
     
-    @PostMapping("/data/counties/{countryId}")
-    List<CountyDTO> getCountiesByCountryId(@RequestHeader(Constants.AUTHORIZATION) String authorization, @RequestHeader("TenantId") Long tenantId, @PathVariable("countryId") Long countryId);
+    @PostMapping("/data/districts/{countryId}")
+    List<DistrictDTO> getDistrictsByCountryId(@RequestHeader(Constants.AUTHORIZATION) String authorization, @RequestHeader("TenantId") Long tenantId, @PathVariable("countryId") Long countryId);
     
 
 

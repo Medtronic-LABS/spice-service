@@ -21,9 +21,9 @@ public class HealthFacilityDTO {
 
     private String type;
 
-    private SubCountyDTO subCounty;
+    private ChiefdomDTO chiefdom;
 
-    private CountyDTO county;
+    private DistrictDTO district;
 
     private String latitude;
 
@@ -45,7 +45,7 @@ public class HealthFacilityDTO {
     private List<VillageDTO> linkedVillages;
 
     @Data
-    public static class SubCountyDTO {
+    public static class ChiefdomDTO {
         private Long id;
 
         private String name;
@@ -54,12 +54,12 @@ public class HealthFacilityDTO {
 
         private Long countryId;
 
-        private Long countyId;
+        private Long districtId;
 
     }
 
     @Data
-    public static class CountyDTO {
+    public static class DistrictDTO {
         private Long id;
 
         private String name;

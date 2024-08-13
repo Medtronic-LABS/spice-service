@@ -23,7 +23,7 @@ public class CustomizationRequestDTO {
 
     private Long clinicalWorkflowId;
 
-	private Long countyId;
+	private Long districtId;
 	
 	private Long tenantId;
 

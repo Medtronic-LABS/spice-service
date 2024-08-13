@@ -26,15 +26,15 @@ import static org.mockito.Mockito.when;
 import com.mdtlabs.coreplatform.adminservice.AdminConstants;
 import com.mdtlabs.coreplatform.adminservice.common.TestDataProvider;
 import com.mdtlabs.coreplatform.adminservice.repository.CountryRepository;
-import com.mdtlabs.coreplatform.adminservice.repository.CountyRepository;
+import com.mdtlabs.coreplatform.adminservice.repository.DistrictRepository;
 import com.mdtlabs.coreplatform.adminservice.repository.HealthFacilityRepository;
-import com.mdtlabs.coreplatform.adminservice.repository.SubCountyRepository;
+import com.mdtlabs.coreplatform.adminservice.repository.ChiefdomRepository;
 import com.mdtlabs.coreplatform.adminservice.repository.VillageRepository;
 import com.mdtlabs.coreplatform.adminservice.service.impl.VillageServiceImpl;
 import com.mdtlabs.coreplatform.commonservice.common.model.entity.Country;
-import com.mdtlabs.coreplatform.commonservice.common.model.entity.County;
+import com.mdtlabs.coreplatform.commonservice.common.model.entity.District;
 import com.mdtlabs.coreplatform.commonservice.common.model.entity.Organization;
-import com.mdtlabs.coreplatform.commonservice.common.model.entity.SubCounty;
+import com.mdtlabs.coreplatform.commonservice.common.model.entity.Chiefdom;
 import com.mdtlabs.coreplatform.commonservice.common.model.entity.Village;
 import com.mdtlabs.coreplatform.commonservice.common.repository.OrganizationRepository;
 
@@ -57,13 +57,13 @@ public class VillageServiceTest {
     private VillageRepository villageRepository;
 
     @Mock
-    private SubCountyRepository subCountyRepository;
+    private ChiefdomRepository chiefdomRepository;
 
     @Mock
     private HealthFacilityRepository healthFacilityRepository;
 
     @Mock
-    private CountyRepository countyRepository;
+    private DistrictRepository districtRepository;
 
     @Mock
     private CountryRepository countryRepository;
@@ -85,43 +85,43 @@ public class VillageServiceTest {
 
         Map<String, Object> map = new HashMap<>();
         map.put(AdminConstants.KEY_COUNTRY_ID, 1L);
-        map.put(AdminConstants.KEY_COUNTY_ID, 1L);
-        map.put(AdminConstants.KEY_SUB_COUNTY_ID, 1L);
+        map.put(AdminConstants.KEY_DISTRICT_ID, 1L);
+        map.put(AdminConstants.KEY_CHIEFDOM_ID, 1L);
         map.put(AdminConstants.KEY_VILLAGE_ID, 1L);
         map.put(AdminConstants.KEY_COUNTRY_TENANT_ID, 1L);
-        map.put(AdminConstants.KEY_SUB_COUNTY_TENANT_ID, 3L);
-        map.put(AdminConstants.KEY_COUNTY_TENANT_ID, 2L);
+        map.put(AdminConstants.KEY_CHIEFDOM_TENANT_ID, 3L);
+        map.put(AdminConstants.KEY_DISTRICT_TENANT_ID, 2L);
         map.put(AdminConstants.KEY_COUNTRY_NAME, "Sierra Leone");
-        map.put(AdminConstants.KEY_COUNTY_NAME, "Northern Region");
-        map.put(AdminConstants.KEY_SUB_COUNTY_NAME, "Bombali");
+        map.put(AdminConstants.KEY_DISTRICT_NAME, "Northern Region");
+        map.put(AdminConstants.KEY_CHIEFDOM_NAME, "Bombali");
         map.put(AdminConstants.KEY_VILLAGE_NAME, "Bolgatanga Regional Hospital");
         List<Map<String, Object>> regionDetails = List.of(map);
 
         when(villageRepository.getRegionDetails()).thenReturn(regionDetails);
 
         Country country = new Country("Seirra leone");
-        County savedCounty = TestDataProvider.getCounty();
-        savedCounty.setCountryId(country.getId());
-        SubCounty savedSubCounty = TestDataProvider.getSubCounty();
-        savedSubCounty.setCountryId(country.getId());
-        savedSubCounty.setCountyId(savedCounty.getId());
+        District savedDistrict = TestDataProvider.getDistrict();
+        savedDistrict.setCountryId(country.getId());
+        Chiefdom savedChiefdom = TestDataProvider.getChiefdom();
+        savedChiefdom.setCountryId(country.getId());
+        savedChiefdom.setDistrictId(savedDistrict.getId());
         
         Village savedVillage = TestDataProvider.getVillage();
         savedVillage.setCountryId(country.getId());
-        savedVillage.setCountyId(savedCounty.getId());
-        savedVillage.setSubCountyId(savedSubCounty.getId());
+        savedVillage.setDistrictId(savedDistrict.getId());
+        savedVillage.setChiefdomId(savedChiefdom.getId());
         Village village = new Village();
         village.setName("Bolgatanga Regional Hospital");
         village.setCode("2");
         village.setCountryId(country.getId());
-        village.setCountyId(savedCounty.getId());
-        village.setSubCountyId(savedSubCounty.getId());
-        Organization organization = new Organization( "county","Northern Region", 1l);
+        village.setDistrictId(savedDistrict.getId());
+        village.setChiefdomId(savedChiefdom.getId());
+        Organization organization = new Organization( "district","Northern Region", 1l);
         
         //when
         when(organizationRepository.save(any(Organization.class))).thenReturn(organization);
-        when(countyRepository.save(any(County.class))).thenReturn(savedCounty);
-        when(subCountyRepository.save(any(SubCounty.class))).thenReturn(savedSubCounty);
+        when(districtRepository.save(any(District.class))).thenReturn(savedDistrict);
+        when(chiefdomRepository.save(any(Chiefdom.class))).thenReturn(savedChiefdom);
         when(villageRepository.save(any(Village.class))).thenReturn(village);
 
         //then
@@ -138,46 +138,46 @@ public class VillageServiceTest {
 
         Map<String, Object> map = new HashMap<>();
         map.put(AdminConstants.KEY_COUNTRY_ID, 1L);
-        map.put(AdminConstants.KEY_COUNTY_ID, 1L);
-        map.put(AdminConstants.KEY_SUB_COUNTY_ID, 1L);
+        map.put(AdminConstants.KEY_DISTRICT_ID, 1L);
+        map.put(AdminConstants.KEY_CHIEFDOM_ID, 1L);
         map.put(AdminConstants.KEY_VILLAGE_ID, 1L);
         map.put(AdminConstants.KEY_COUNTRY_TENANT_ID, 1L);
-        map.put(AdminConstants.KEY_SUB_COUNTY_TENANT_ID, 3L);
-        map.put(AdminConstants.KEY_COUNTY_TENANT_ID, 2L);
+        map.put(AdminConstants.KEY_CHIEFDOM_TENANT_ID, 3L);
+        map.put(AdminConstants.KEY_DISTRICT_TENANT_ID, 2L);
         map.put(AdminConstants.KEY_COUNTRY_NAME, "Sierra Leone");
-        map.put(AdminConstants.KEY_COUNTY_NAME, "Northern Region");
-        map.put(AdminConstants.KEY_SUB_COUNTY_NAME, "Bombali");
+        map.put(AdminConstants.KEY_DISTRICT_NAME, "Northern Region");
+        map.put(AdminConstants.KEY_CHIEFDOM_NAME, "Bombali");
         map.put(AdminConstants.KEY_VILLAGE_NAME, "Bolgatanga Regional Hospital");
         List<Map<String, Object>> regionDetails = List.of(map);
 
         when(villageRepository.getRegionDetails()).thenReturn(regionDetails);
 
         Country country = new Country("Seirra leone");
-        County savedCounty = TestDataProvider.getCounty();
-        savedCounty.setCountryId(country.getId());
-        SubCounty savedSubCounty = TestDataProvider.getSubCounty();
-        savedSubCounty.setCountryId(country.getId());
-        savedSubCounty.setCountyId(savedCounty.getId());
+        District savedDistrict = TestDataProvider.getDistrict();
+        savedDistrict.setCountryId(country.getId());
+        Chiefdom savedChiefdom = TestDataProvider.getChiefdom();
+        savedChiefdom.setCountryId(country.getId());
+        savedChiefdom.setDistrictId(savedDistrict.getId());
         
         Village savedVillage = TestDataProvider.getVillage();
         savedVillage.setCountryId(country.getId());
-        savedVillage.setCountyId(savedCounty.getId());
-        savedVillage.setSubCountyId(savedSubCounty.getId());
+        savedVillage.setDistrictId(savedDistrict.getId());
+        savedVillage.setChiefdomId(savedChiefdom.getId());
         Village village = new Village();
         village.setName("Bolgatanga Regional Hospital");
         village.setCode("2");
         village.setCountryId(country.getId());
-        village.setCountyId(savedCounty.getId());
-        village.setSubCountyId(savedSubCounty.getId());
+        village.setDistrictId(savedDistrict.getId());
+        village.setChiefdomId(savedChiefdom.getId());
         // village.setHealthFacility(savedHealthFacility);
         village.setId(1L);
-        Organization organization = new Organization( "county","Northern Region", 1l);
+        Organization organization = new Organization( "district","Northern Region", 1l);
 
 
         //when
         when(organizationRepository.save(any(Organization.class))).thenReturn(organization);
-        when(countyRepository.save(any(County.class))).thenReturn(savedCounty);
-        when(subCountyRepository.save(any(SubCounty.class))).thenReturn(savedSubCounty);
+        when(districtRepository.save(any(District.class))).thenReturn(savedDistrict);
+        when(chiefdomRepository.save(any(Chiefdom.class))).thenReturn(savedChiefdom);
         when(villageRepository.save(any(Village.class))).thenReturn(village);
 
 
@@ -192,15 +192,15 @@ public class VillageServiceTest {
 
         Map<String, Object> map = new HashMap<>();
         map.put(AdminConstants.KEY_COUNTRY_ID, 1L);
-        map.put(AdminConstants.KEY_COUNTY_ID, 1L);
-        map.put(AdminConstants.KEY_SUB_COUNTY_ID, 1L);
+        map.put(AdminConstants.KEY_DISTRICT_ID, 1L);
+        map.put(AdminConstants.KEY_CHIEFDOM_ID, 1L);
         map.put(AdminConstants.KEY_VILLAGE_ID, 1L);
         map.put(AdminConstants.KEY_COUNTRY_TENANT_ID, 1L);
-        map.put(AdminConstants.KEY_SUB_COUNTY_TENANT_ID, 3L);
-        map.put(AdminConstants.KEY_COUNTY_TENANT_ID, 2L);
+        map.put(AdminConstants.KEY_CHIEFDOM_TENANT_ID, 3L);
+        map.put(AdminConstants.KEY_DISTRICT_TENANT_ID, 2L);
         map.put(AdminConstants.KEY_COUNTRY_NAME, "Sierra Leone");
-        map.put(AdminConstants.KEY_COUNTY_NAME, "Northern Region");
-        map.put(AdminConstants.KEY_SUB_COUNTY_NAME, "Bombali");
+        map.put(AdminConstants.KEY_DISTRICT_NAME, "Northern Region");
+        map.put(AdminConstants.KEY_CHIEFDOM_NAME, "Bombali");
         map.put(AdminConstants.KEY_VILLAGE_NAME, "Bolgatanga Regional Hospital");
         List<Map<String, Object>> regionDetails = List.of(map);
 

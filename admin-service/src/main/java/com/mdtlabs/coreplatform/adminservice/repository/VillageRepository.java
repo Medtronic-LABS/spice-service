@@ -28,35 +28,35 @@ import com.mdtlabs.coreplatform.commonservice.common.model.entity.Village;
 public interface VillageRepository extends JpaRepository<Village, Long> {
 
     String GET_VILLAGES = "FROM Village as village WHERE (:countryId is null OR village.countryId=:countryId)"
-            + " AND (:districtId is null OR village.districtId=:districtId) AND (:chiefdomId is null OR village.chiefdomId=:chiefdomId)"
-            + " AND village.isDeleted=false AND village.isActive=true"
-            + " AND (COALESCE(:searchTerm) IS NULL OR (LOWER(village.name) LIKE CONCAT('%', LOWER(CAST(:searchTerm AS text)), '%'))) ";
+    + " AND (:districtId is null OR village.districtId=:districtId) AND (:chiefdomId is null OR village.chiefdomId=:chiefdomId)"
+    + " AND village.isDeleted=false AND village.isActive=true"
+    + " AND (COALESCE(:searchTerm) IS NULL OR (LOWER(village.name) LIKE CONCAT('%', LOWER(CAST(:searchTerm AS text)), '%'))) " ;
 
     String GET_VILLAGES_BY_COUNTRY = "FROM Village as village WHERE (:countryId is null OR village.countryId=:countryId)"
             + " AND village.isDeleted=false AND village.isActive=true";
 
-    String SELECTION_PARAMS = "SELECT country.id AS countryId, country.name AS countryName, "
-            + "chiefdom.id AS chiefdomId, chiefdom.name AS chiefdomName, "
-            + "district.id AS districtId, district.name AS districtName, "
-            + "village.id AS villageId, village.name AS villageName, village.TYPE AS villageType, "
-            + "country.region_code as countryCode, district.code AS districtCode, chiefdom.code AS chiefdomCode , village.code AS villageCode, "
-            + "country.tenant_id AS countryTenantId, district.tenant_id AS districtTenantId, chiefdom.tenant_id AS chiefdomTenantId";
+    String SELECTION_PARAMS = "SELECT country.id AS countryId, country.name AS countryName, " 
+    + "chiefdom.id AS chiefdomId, chiefdom.name AS chiefdomName, "
+    + "district.id AS districtId, district.name AS districtName, "
+    + "village.id AS villageId, village.name AS villageName, village.TYPE AS villageType, "
+    + "country.region_code as countryCode, district.code AS districtCode, chiefdom.code AS chiefdomCode , village.code AS villageCode, "
+    + "country.tenant_id AS countryTenantId, district.tenant_id AS districtTenantId, chiefdom.tenant_id AS chiefdomTenantId";
 
-    String SELECTION_PARAMS_FOR_VILLAGE = "SELECT country.id AS countryId, country.name AS countryName, "
-            + "chiefdom.id AS chiefdomId, chiefdom.name AS chiefdomName, "
-            + "district.id AS districtId, district.name AS districtName, "
-            + "village.id AS id, village.name AS name, village.TYPE AS villageType, "
-            + "country.region_code as countryCode, district.code AS districtCode, chiefdom.code AS chiefdomCode , village.code AS villageCode ";
+    String SELECTION_PARAMS_FOR_VILLAGE = "SELECT country.id AS countryId, country.name AS countryName, " 
+    + "chiefdom.id AS chiefdomId, chiefdom.name AS chiefdomName, "
+    + "district.id AS districtId, district.name AS districtName, "
+    + "village.id AS id, village.name AS name, village.TYPE AS villageType, "
+    + "country.region_code as countryCode, district.code AS districtCode, chiefdom.code AS chiefdomCode , village.code AS villageCode ";
 
     String GET_REGION_DETAILS_QUERY_LEFT_JOIN = " FROM country AS country "
-            + " LEFT JOIN district AS district ON country.id = district.country_id "
-            + "LEFT JOIN chiefdom AS chiefdom ON district.id = chiefdom.district_id "
-            + "LEFT JOIN village AS village ON chiefdom.id = village.chiefdom_id ";
+    + " LEFT JOIN district AS district ON country.id = district.country_id "
+    + "LEFT JOIN chiefdom AS chiefdom ON district.id = chiefdom.district_id "
+    + "LEFT JOIN village AS village ON chiefdom.id = village.chiefdom_id ";
 
     String GET_REGION_DETAILS_QUERY_JOIN = " FROM country AS country "
-            + " JOIN district AS district ON country.id = district.country_id "
-            + " JOIN chiefdom AS chiefdom ON district.id = chiefdom.district_id "
-            + " JOIN village AS village ON chiefdom.id = village.chiefdom_id ";
+    + " JOIN district AS district ON country.id = district.country_id "
+    + " JOIN chiefdom AS chiefdom ON district.id = chiefdom.district_id "
+    + " JOIN village AS village ON chiefdom.id = village.chiefdom_id ";
 
     String GET_REGION_DETAILS = SELECTION_PARAMS + GET_REGION_DETAILS_QUERY_LEFT_JOIN;
 

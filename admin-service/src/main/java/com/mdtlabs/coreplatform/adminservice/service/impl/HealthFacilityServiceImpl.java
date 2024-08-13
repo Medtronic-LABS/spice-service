@@ -217,8 +217,8 @@ public class HealthFacilityServiceImpl implements HealthFacilityService {
     /**
      * {@inheritDoc}
      */
-    public List<HealthFacilityDTO> getHealthFacilitiesBySubCountyId(Long subCountyId) {
-        List<HealthFacility> healthFacilities = healthFacilityRepository.findBySubCounty_IdAndIsDeleted(subCountyId, false);
+    public List<HealthFacilityDTO> getHealthFacilitiesByChiefdomId(Long chiefdomId) {
+        List<HealthFacility> healthFacilities = healthFacilityRepository.findByChiefdomIdAndIsDeleted(chiefdomId, false);
         return new ModelMapper().map(healthFacilities, new TypeToken<List<HealthFacilityDTO>>() {
         }.getType());
     }
@@ -259,12 +259,12 @@ public class HealthFacilityServiceImpl implements HealthFacilityService {
     /**
      * {@inheritDoc}
      */
-    public List<HealthFacilityDTO> getAllHealthFacilitiesByCountyId(SearchRequestDTO requestDTO) {
-        if (Objects.isNull(requestDTO.getCountyId())) {
+    public List<HealthFacilityDTO> getAllHealthFacilitiesByDistrictId(SearchRequestDTO requestDTO) {
+        if (Objects.isNull(requestDTO.getDistrictId())) {
             throw new DataNotFoundException(1010);
         }
-        return mapHealthFacilityToDTO(healthFacilityRepository.findAllByCountyIdAndIsDeletedFalseAndIsActiveTrue(
-                requestDTO.getCountyId()));
+        return mapHealthFacilityToDTO(healthFacilityRepository.findAllByDistrictIdAndIsDeletedFalseAndIsActiveTrue(
+                requestDTO.getDistrictId()));
     }
 
     /**
@@ -352,9 +352,9 @@ public class HealthFacilityServiceImpl implements HealthFacilityService {
     /**
      * {@inheritDoc}
      */
-    public List<HealthFacility> activateOrDeactivateHealthFacility(Long countryId, Long countyId, Long subCountyId,
+    public List<HealthFacility> activateOrDeactivateHealthFacility(Long countryId, Long districtId, Long chiefdomId,
                                                 boolean isActive) {
-        List<HealthFacility> healthFacilities = healthFacilityRepository.findHealthFacilityCounty(countryId, countyId, subCountyId, !isActive);
+        List<HealthFacility> healthFacilities = healthFacilityRepository.findHealthFacilityDistrict(countryId, districtId, chiefdomId, !isActive);
         if (!healthFacilities.isEmpty()) {
             healthFacilities.stream().forEach(healthFacility -> {
                 healthFacility.setActive(isActive);
@@ -396,8 +396,8 @@ public class HealthFacilityServiceImpl implements HealthFacilityService {
     /**
      * {@inheritDoc}
      */
-    public List<Map<String, Object>> getHealthFacilityCountBySubCountyIds(List<Long> subCountyIds, boolean isActive) {
-        return healthFacilityRepository.getHealthFacilityCountBySubCountyIds(subCountyIds, isActive);
+    public List<Map<String, Object>> getHealthFacilityCountByChiefdomIds(List<Long> chiefdomIds, boolean isActive) {
+        return healthFacilityRepository.getHealthFacilityCountByChiefdomIds(chiefdomIds, isActive);
     }
     
     /**

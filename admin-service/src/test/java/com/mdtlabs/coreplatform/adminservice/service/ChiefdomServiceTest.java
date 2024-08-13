@@ -3,11 +3,11 @@ package com.mdtlabs.coreplatform.adminservice.service;
 
 import com.mdtlabs.coreplatform.adminservice.apiinterface.UserServiceApiInterface;
 import com.mdtlabs.coreplatform.adminservice.common.TestCommonMethods;
-import com.mdtlabs.coreplatform.adminservice.model.dto.SubCountyDTO;
-import com.mdtlabs.coreplatform.adminservice.model.dto.SubCountyRequestDTO;
-import com.mdtlabs.coreplatform.adminservice.repository.SubCountyRepository;
+import com.mdtlabs.coreplatform.adminservice.model.dto.ChiefdomDTO;
+import com.mdtlabs.coreplatform.adminservice.model.dto.ChiefdomRequestDTO;
+import com.mdtlabs.coreplatform.adminservice.repository.ChiefdomRepository;
 import com.mdtlabs.coreplatform.adminservice.service.impl.HealthFacilityServiceImpl;
-import com.mdtlabs.coreplatform.adminservice.service.impl.SubCountyServiceImpl;
+import com.mdtlabs.coreplatform.adminservice.service.impl.ChiefdomServiceImpl;
 import com.mdtlabs.coreplatform.adminservice.util.TestConstants;
 import com.mdtlabs.coreplatform.adminservice.util.TestDataProvider;
 import com.mdtlabs.coreplatform.commonservice.common.Constants;
@@ -16,7 +16,7 @@ import com.mdtlabs.coreplatform.commonservice.common.model.dto.ResponseListDTO;
 import com.mdtlabs.coreplatform.commonservice.common.model.dto.SearchRequestDTO;
 import com.mdtlabs.coreplatform.commonservice.common.model.dto.UserResponseDTO;
 import com.mdtlabs.coreplatform.commonservice.common.model.entity.Organization;
-import com.mdtlabs.coreplatform.commonservice.common.model.entity.SubCounty;
+import com.mdtlabs.coreplatform.commonservice.common.model.entity.Chiefdom;
 
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
@@ -48,10 +48,10 @@ import static org.mockito.Mockito.when;
 
 @ExtendWith(MockitoExtension.class)
 @MockitoSettings(strictness = Strictness.LENIENT)
-public class SubCountyServiceTest {
+public class ChiefdomServiceTest {
     
     @InjectMocks
-    SubCountyServiceImpl subCountyService;
+    ChiefdomServiceImpl chiefdomService;
 
     @Mock
     private UserServiceApiInterface userApiInterface;
@@ -60,7 +60,7 @@ public class SubCountyServiceTest {
     private ModelMapper modelMapper;
 
     @Mock
-    private SubCountyRepository subCountyRepository;
+    private ChiefdomRepository chiefdomRepository;
 
     @Mock
     private HealthFacilityServiceImpl healthFacilityService;
@@ -69,7 +69,7 @@ public class SubCountyServiceTest {
     private RedisTemplate<String, Map<String, List<String>>> redisTemplate;
 
     @Test
-    void testAllGetSubCounties() {
+    void testAllGetChiefdoms() {
         //given
         String searchTerm = "test";
         SearchRequestDTO searchRequestDTO = TestDataProvider.getSearchRequestDto(searchTerm, Constants.ZERO,
@@ -80,14 +80,14 @@ public class SubCountyServiceTest {
         Organization organization = TestDataProvider.getOrganization();
         organization.setFormName(Constants.COUNTRY);
         ResponseEntity<Organization> expectedOrganization = new ResponseEntity<>(organization, HttpStatus.OK);
-        Page<Map<String, Object>> subCounties = new PageImpl<>(TestDataProvider.getSubCounties());
-        responseListDTO.setTotalCount(subCounties.getTotalElements());
+        Page<Map<String, Object>> chiefdoms = new PageImpl<>(TestDataProvider.getChiefdoms());
+        responseListDTO.setTotalCount(chiefdoms.getTotalElements());
         Pageable pageable = PageRequest.of(Constants.ZERO, TestConstants.TEN, Sort.by(Constants.UPDATED_AT).descending());
 
-        List<Long> subCountyIds = List.of(TestConstants.ONE, TestConstants.TWO);
+        List<Long> chiefdomIds = List.of(TestConstants.ONE, TestConstants.TWO);
         List<Map<String, Object>> sitesCount = List.of(Map.of(TestConstants.STRING_ONE, Constants.ONE,
                 Constants.STRING_TWO, Constants.ONE));
-        List<SubCountyDTO> subCountyDTOs = TestDataProvider.getSubCountyDTOs();
+        List<ChiefdomDTO> chiefdomDTOs = TestDataProvider.getChiefdomDTOs();
 
         //when
         TestCommonMethods.init();
@@ -96,25 +96,25 @@ public class SubCountyServiceTest {
         when(userApiInterface.getOrganizationById(TestConstants.TEST_TOKEN, TestConstants.ONE, TestConstants.ONE, TestConstants.CLIENT))
                 .thenReturn(expectedOrganization);
         when(modelMapper.getConfiguration()).thenReturn(new InheritingConfiguration());
-        when(modelMapper.map(subCountyDTOs.stream().toList(), new TypeToken<List<SubCountyDTO>>() {
-        }.getType())).thenReturn(subCountyDTOs);
-        when(subCountyRepository.getSubCounties(formattedSearchTerm, TestConstants.ONE, null, pageable))
-                .thenReturn(subCounties);
-        when(subCountyRepository.getSubCounties(searchTerm, TestConstants.ONE, null, pageable))
-                .thenReturn(subCounties);
+        when(modelMapper.map(chiefdomDTOs.stream().toList(), new TypeToken<List<ChiefdomDTO>>() {
+        }.getType())).thenReturn(chiefdomDTOs);
+        when(chiefdomRepository.getChiefdoms(formattedSearchTerm, TestConstants.ONE, null, pageable))
+                .thenReturn(chiefdoms);
+        when(chiefdomRepository.getChiefdoms(searchTerm, TestConstants.ONE, null, pageable))
+                .thenReturn(chiefdoms);
 
         //then
-        ResponseListDTO actualSubCounties = subCountyService.getAllSubCounties(searchRequestDTO);
+        ResponseListDTO actualChiefdoms = chiefdomService.getAllChiefdoms(searchRequestDTO);
         TestCommonMethods.cleanUp();
-        assertNotNull(actualSubCounties);
-        assertEquals(Constants.TWO, actualSubCounties.getTotalCount());
+        assertNotNull(actualChiefdoms);
+        assertEquals(Constants.TWO, actualChiefdoms.getTotalCount());
     }
 
     @Test
-    void testGetSubCounties() {
+    void testGetChiefdoms() {
         //given
         String searchTerm = "test";
-        SubCountyRequestDTO requestDTO = new SubCountyRequestDTO();
+        ChiefdomRequestDTO requestDTO = new ChiefdomRequestDTO();
         requestDTO.setLimit(Constants.NUMBER_TEN);
         requestDTO.setSkip(Constants.ZERO);
         requestDTO.setSearchTerm(searchTerm);
@@ -124,11 +124,11 @@ public class SubCountyServiceTest {
         Organization organization = TestDataProvider.getOrganization();
         organization.setFormName(Constants.COUNTRY);
         ResponseEntity<Organization> expectedOrganization = new ResponseEntity<>(organization, HttpStatus.OK);
-        Page<SubCounty> subCounties = new PageImpl<>(TestDataProvider.getSubCountyList());
-        responseListDTO.setTotalCount(subCounties.getTotalElements());
+        Page<Chiefdom> chiefdoms = new PageImpl<>(TestDataProvider.getChiefdomList());
+        responseListDTO.setTotalCount(chiefdoms.getTotalElements());
         Pageable pageable = PageRequest.of(Constants.ZERO, TestConstants.TEN);
 
-        List<Long> subCountyIds = List.of(TestConstants.ONE, TestConstants.TWO);
+        List<Long> chiefdomIds = List.of(TestConstants.ONE, TestConstants.TWO);
         List<Map<String, Object>> healthFacilityCount = List.of(Map.of(TestConstants.STRING_ONE, Constants.ONE,
                 Constants.STRING_TWO, Constants.ONE));
 
@@ -137,62 +137,62 @@ public class SubCountyServiceTest {
         TestCommonMethods.getStaticMock();
         when(userApiInterface.getOrganizationById(TestConstants.TEST_TOKEN, TestConstants.ONE, TestConstants.ONE, TestConstants.CLIENT))
                 .thenReturn(expectedOrganization);
-        when(subCountyRepository.findSubCounties(formattedSearchTerm, TestConstants.ONE, null, pageable))
-                .thenReturn(subCounties);
-        when(subCountyRepository.findSubCounties(searchTerm, TestConstants.ONE, null, pageable))
-                .thenReturn(subCounties);
-        when(healthFacilityService.getHealthFacilityCountBySubCountyIds(subCountyIds, Boolean.TRUE)).thenReturn(healthFacilityCount);
+        when(chiefdomRepository.findChiefdoms(formattedSearchTerm, TestConstants.ONE, null, pageable))
+                .thenReturn(chiefdoms);
+        when(chiefdomRepository.findChiefdoms(searchTerm, TestConstants.ONE, null, pageable))
+                .thenReturn(chiefdoms);
+        when(healthFacilityService.getHealthFacilityCountByChiefdomIds(chiefdomIds, Boolean.TRUE)).thenReturn(healthFacilityCount);
 
         //then
-        ResponseListDTO actualSubCounty = subCountyService.getSubCountyList(requestDTO);
+        ResponseListDTO actualChiefdom = chiefdomService.getChiefdomList(requestDTO);
         TestCommonMethods.cleanUp();
-        assertNotNull(actualSubCounty);
-        assertEquals(Constants.TWO, actualSubCounty.getTotalCount());
+        assertNotNull(actualChiefdom);
+        assertEquals(Constants.TWO, actualChiefdom.getTotalCount());
     }
 
     @Test
-    void testUpdateSubCounty() {
+    void testUpdateChiefdom() {
         //given
-        SubCounty subCounty = TestDataProvider.getSubCounty();
-        subCounty.setId(TestConstants.ONE);
-        subCounty.setName(TestConstants.TEST_NAME);
+        Chiefdom chiefdom = TestDataProvider.getChiefdom();
+        chiefdom.setId(TestConstants.ONE);
+        chiefdom.setName(TestConstants.TEST_NAME);
         TestCommonMethods.init();
 
         //when
         TestCommonMethods.getStaticMock();
-        when(subCountyRepository
-                .findByIdAndIsDeletedFalseAndIsActive(subCounty.getId(), Constants.BOOLEAN_TRUE)).thenReturn(subCounty);
-        when(subCountyRepository.existsByNameIgnoreCaseAndIsDeletedFalseAndIdNot(subCounty.getName(), subCounty.getId())).thenReturn(Boolean.FALSE);
+        when(chiefdomRepository
+                .findByIdAndIsDeletedFalseAndIsActive(chiefdom.getId(), Constants.BOOLEAN_TRUE)).thenReturn(chiefdom);
+        when(chiefdomRepository.existsByNameIgnoreCaseAndIsDeletedFalseAndIdNot(chiefdom.getName(), chiefdom.getId())).thenReturn(Boolean.FALSE);
         doNothing().when(userApiInterface).updateOrganization(TestConstants.TEST_TOKEN, TestConstants.ONE,
                 new OrganizationDTO(), TestConstants.CLIENT);
-        when(subCountyRepository.save(subCounty)).thenReturn(subCounty);
+        when(chiefdomRepository.save(chiefdom)).thenReturn(chiefdom);
 
         //then
-        SubCounty actualSubCounty = subCountyService.updateSubCounty(subCounty);
+        Chiefdom actualChiefdom = chiefdomService.updateChiefdom(chiefdom);
         TestCommonMethods.cleanUp();
-        assertNotNull(subCounty);
-        assertEquals(subCounty, actualSubCounty);
-        assertEquals(TestConstants.TEST_NAME, actualSubCounty.getName());
+        assertNotNull(chiefdom);
+        assertEquals(chiefdom, actualChiefdom);
+        assertEquals(TestConstants.TEST_NAME, actualChiefdom.getName());
     }
 
     @Test
-    void testCreateSubCounty() {
+    void testCreateChiefdom() {
         //given
-        SubCounty subCounty = TestDataProvider.getSubCounty();
-        subCounty.setId(TestConstants.ONE);
-        subCounty.setName(TestConstants.TEST_NAME);
+        Chiefdom chiefdom = TestDataProvider.getChiefdom();
+        chiefdom.setId(TestConstants.ONE);
+        chiefdom.setName(TestConstants.TEST_NAME);
 
         //when
-        when(subCountyRepository
-                .findByNameIgnoreCaseAndIsDeletedFalse(subCounty.getName().strip())).thenReturn(null);
-        when(subCountyRepository.save(subCounty)).thenReturn(subCounty);
+        when(chiefdomRepository
+                .findByNameIgnoreCaseAndIsDeletedFalse(chiefdom.getName().strip())).thenReturn(null);
+        when(chiefdomRepository.save(chiefdom)).thenReturn(chiefdom);
         when(redisTemplate.delete(Constants.ORGANIZATION_REDIS_KEY)).thenReturn(Boolean.TRUE);
 
         //then
-        SubCounty actualSubCounty = subCountyService.createSubCounty(subCounty);
-        assertNotNull(subCounty);
-        assertEquals(subCounty, actualSubCounty);
-        assertEquals(TestConstants.TEST_NAME, actualSubCounty.getName());
+        Chiefdom actualChiefdom = chiefdomService.createChiefdom(chiefdom);
+        assertNotNull(chiefdom);
+        assertEquals(chiefdom, actualChiefdom);
+        assertEquals(TestConstants.TEST_NAME, actualChiefdom.getName());
 
     }
 
@@ -200,20 +200,20 @@ public class SubCountyServiceTest {
     void testGetOperatingUnitDetails() {
         //given
         SearchRequestDTO searchRequestDTO = TestDataProvider.getSearchRequestDTO();
-        SubCountyDTO subCountyDTO = TestDataProvider.getSubCountyDTOs().getFirst();
-        Map<String, Object> mockedSubCounty = TestDataProvider.getSubCounties().getFirst();
+        ChiefdomDTO chiefdomDTO = TestDataProvider.getChiefdomDTOs().getFirst();
+        Map<String, Object> mockedChiefdom = TestDataProvider.getChiefdoms().getFirst();
 
         //when
         TestCommonMethods.init();
         TestCommonMethods.getStaticMock();
-        when(subCountyRepository.getSubCountyDetails(searchRequestDTO.getId())).thenReturn(mockedSubCounty);
+        when(chiefdomRepository.getChiefdomDetails(searchRequestDTO.getId())).thenReturn(mockedChiefdom);
         when(modelMapper.getConfiguration()).thenReturn(new InheritingConfiguration());
-        when(modelMapper.map(mockedSubCounty, SubCountyDTO.class)).thenReturn(subCountyDTO);
+        when(modelMapper.map(mockedChiefdom, ChiefdomDTO.class)).thenReturn(chiefdomDTO);
         when(userApiInterface.getUsersByTenantIds(TestConstants.TEST_TOKEN, TestConstants.CLIENT, searchRequestDTO)).thenReturn(
                 List.of(new UserResponseDTO()));
 
         //then
-        SubCountyDTO actualSubCountyDetails = subCountyService.getSubCountyDetails(searchRequestDTO);
-        assertNotNull(actualSubCountyDetails);
+        ChiefdomDTO actualChiefdomDetails = chiefdomService.getChiefdomDetails(searchRequestDTO);
+        assertNotNull(actualChiefdomDetails);
     }
 }

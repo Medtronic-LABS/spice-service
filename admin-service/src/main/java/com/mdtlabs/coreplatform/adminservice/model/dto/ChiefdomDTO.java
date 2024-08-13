@@ -11,7 +11,7 @@ import java.util.List;
  * @author Karthick M Created on 30 Jun 2024
  */
 @Data
-public class SubCountyDTO {
+public class ChiefdomDTO {
 
     private Long id;
 
@@ -23,17 +23,17 @@ public class SubCountyDTO {
 
     private Long countryId;
 
-    private String countyName;
+    private String districtName;
 
     private Long healthFacilityCount;
 
     private List<UserResponseDTO> users;
 
-    private Long countyId;
+    private Long districtId;
 
-    public SubCountyDTO() {}
+    public ChiefdomDTO() {}
 
-    public SubCountyDTO(Long id, String name, Long tenantId) {
+    public ChiefdomDTO(Long id, String name, Long tenantId) {
         super();
         this.id = id;
         this.name = name;
