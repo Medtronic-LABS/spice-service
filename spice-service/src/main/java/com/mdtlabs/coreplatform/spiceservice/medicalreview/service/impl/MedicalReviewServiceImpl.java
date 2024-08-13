@@ -5,6 +5,7 @@ import java.util.Map;
 import java.util.Objects;
 
 import com.mdtlabs.coreplatform.commonservice.common.util.DateUtil;
+import com.mdtlabs.coreplatform.commonservice.common.util.StringUtil;
 import com.mdtlabs.coreplatform.spiceservice.common.Constants;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.FollowUpDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.BirthHistoryDTO;
@@ -84,7 +85,7 @@ public class MedicalReviewServiceImpl implements MedicalReviewService {
     public GeneralMedicalReviewSummaryDTO saveSummaryDetails(GeneralMedicalReviewSummaryDTO summaryDTO) {
         if (Constants.RECOVERED.equals(summaryDTO.getPatientStatus()) && Constants.ICCM.equals(summaryDTO.getCategory())) {
             closeFollowUps(summaryDTO.getMemberId(),
-                    Constants.CHILDHOOD_VISIT,
+                    List.of(Constants.CHILDHOOD_VISIT),
                     List.of(AppointmentType.HH_VISIT, AppointmentType.REFERRED, AppointmentType.MEDICAL_REVIEW),
                     null);
         }
@@ -105,7 +106,7 @@ public class MedicalReviewServiceImpl implements MedicalReviewService {
             PregnancyInfo pregnancyInfo = getPatientVitals(medicalReviewDTO.getEncounter().getMemberId());
             if (Objects.nonNull(pregnancyInfo.getPncVisitNo())
                     || Objects.nonNull(pregnancyInfo.getPncMotherMedicalReviewVisitNo())) {
-                closeFollowUps(medicalReviewDTO.getEncounter().getMemberId(), Constants.RMNCH,
+                closeFollowUps(medicalReviewDTO.getEncounter().getMemberId(), List.of(Constants.RMNCH),
                         List.of(AppointmentType.HH_VISIT, AppointmentType.REFERRED, AppointmentType.MEDICAL_REVIEW), null);
             }
         }
@@ -117,7 +118,7 @@ public class MedicalReviewServiceImpl implements MedicalReviewService {
      * {@inheritDoc}
      */
     public Map<String, String> createLabourMotherAndNeonate(MotherNeonateDTO requestDTO) {
-        closeFollowUps(requestDTO.getMotherDTO().getEncounter().getMemberId(), Constants.RMNCH,
+        closeFollowUps(requestDTO.getMotherDTO().getEncounter().getMemberId(), List.of(Constants.RMNCH),
                 List.of(AppointmentType.HH_VISIT, AppointmentType.REFERRED, AppointmentType.MEDICAL_REVIEW), null);
         return fhirServiceApiInterface.createLabourMotherAndNeonateMedicalReview(CommonUtil.getAuthToken(), CommonUtil.getClient(),
                 requestDTO);
@@ -203,13 +204,20 @@ public class MedicalReviewServiceImpl implements MedicalReviewService {
      */
     @Override
     public Map<String, String> savePncMedicalReview(PncMedicalReviewDTO pncMedicalReviewDTO) {
-        if (pncMedicalReviewDTO.getPncMother().getEncounter().getVisitNumber() == Constants.ONE) {
+        if (Boolean.FALSE.equals(pncMedicalReviewDTO.getPncMother().getIsMotherAlive())) {
+            closeFollowUps(pncMedicalReviewDTO.getPncMother().getEncounter().getMemberId(), List.of(Constants.RMNCH, Constants.ICCM, Constants.CHILDHOOD_VISIT),
+                    List.of(AppointmentType.HH_VISIT, AppointmentType.REFERRED, AppointmentType.MEDICAL_REVIEW), null);
+        } else if (pncMedicalReviewDTO.getPncMother().getEncounter().getVisitNumber() == Constants.ONE) {
             PregnancyInfo pregnancyInfo = getPatientVitals(pncMedicalReviewDTO.getPncMother().getEncounter().getMemberId());
             if (Objects.nonNull(pregnancyInfo.getAncVisitNo())
                     || Objects.nonNull(pregnancyInfo.getAncMedicalReviewVisitNo())) {
-                closeFollowUps(pncMedicalReviewDTO.getPncMother().getEncounter().getMemberId(), Constants.RMNCH,
+                closeFollowUps(pncMedicalReviewDTO.getPncMother().getEncounter().getMemberId(), List.of(Constants.RMNCH),
                         List.of(AppointmentType.HH_VISIT, AppointmentType.REFERRED, AppointmentType.MEDICAL_REVIEW), null);
             }
+        }
+        if (Boolean.FALSE.equals(pncMedicalReviewDTO.getPncChild().getIsChildAlive())) {
+            closeFollowUps(pncMedicalReviewDTO.getPncChild().getEncounter().getMemberId(), List.of(Constants.RMNCH, Constants.ICCM, Constants.CHILDHOOD_VISIT),
+                    List.of(AppointmentType.HH_VISIT, AppointmentType.REFERRED, AppointmentType.MEDICAL_REVIEW), null);
         }
         return fhirServiceApiInterface.createPncMedicalReview(CommonUtil.getAuthToken(), CommonUtil.getClient(), pncMedicalReviewDTO);
     }
@@ -265,16 +273,16 @@ public class MedicalReviewServiceImpl implements MedicalReviewService {
         boolean hasNextVisitDate = Objects.nonNull(summaryDTO.getNextVisitDate());
         if (Constants.ICCM.equals(summaryDTO.getCategory())) {
             if (hasNextVisitDate) {
-                closeFollowUps(summaryDTO.getMemberId(), summaryDTO.getCategory(),
+                closeFollowUps(summaryDTO.getMemberId(), List.of(summaryDTO.getCategory()),
                         List.of(AppointmentType.REFERRED), null);
                 createFollowUp(summaryDTO);
             } else {
-                closeFollowUps(summaryDTO.getMemberId(), summaryDTO.getCategory(),
+                closeFollowUps(summaryDTO.getMemberId(), List.of(summaryDTO.getCategory()),
                         List.of(AppointmentType.REFERRED, AppointmentType.MEDICAL_REVIEW), null);
             }
         } else if (Constants.RMNCH.equals(summaryDTO.getCategory())) {
             if (hasNextVisitDate) {
-                closeFollowUps(summaryDTO.getMemberId(), summaryDTO.getCategory(),
+                closeFollowUps(summaryDTO.getMemberId(), List.of(summaryDTO.getCategory()),
                         List.of(AppointmentType.REFERRED, AppointmentType.MEDICAL_REVIEW), null);
                 createFollowUp(summaryDTO);
             }
@@ -294,14 +302,14 @@ public class MedicalReviewServiceImpl implements MedicalReviewService {
     /**
      * Close followups
      *
-     * @param memberId           - member Id
-     * @param referralTicketType - referral ticket type
-     * @param appointmentTypes   - appointment types
-     * @param encounterName      - encounter name
+     * @param memberId            - member Id
+     * @param referralTicketTypes - referral ticket types
+     * @param appointmentTypes    - appointment types
+     * @param encounterName       - encounter name
      */
-    private void closeFollowUps(String memberId, String referralTicketType, List<AppointmentType> appointmentTypes, String encounterName) {
-        List<CallRegister> callRegisters = callRegisterRepository.findByMemberIdAndEncounterTypeAndTypeInAndIsCompletedAndIsDeletedFalse(
-                memberId, referralTicketType, appointmentTypes, Boolean.FALSE);
+    private void closeFollowUps(String memberId, List<String> referralTicketTypes, List<AppointmentType> appointmentTypes, String encounterName) {
+        List<CallRegister> callRegisters = callRegisterRepository.findByMemberIdAndEncounterTypeInAndTypeInAndIsCompletedAndIsDeletedFalse(
+                memberId, referralTicketTypes, appointmentTypes, Boolean.FALSE);
         if (Objects.nonNull(encounterName)) {
             callRegisters = callRegisters.stream().filter(callRegister -> encounterName.equals(callRegister.getEncounterName())).toList();
         }
@@ -357,17 +365,17 @@ public class MedicalReviewServiceImpl implements MedicalReviewService {
         PregnancyInfo pregnancyInfo = getPatientVitals(memberId);
         if (Objects.nonNull(householdMemberDTO.getDateOfBirth()) &&
                 Constants.CHILD_VISIT_CLOSE_DAYS < DateUtil.daysSincePast(householdMemberDTO.getDateOfBirth())) {
-            closeFollowUps(memberId, Constants.CHILDHOOD_VISIT, List.of(AppointmentType.HH_VISIT,
+            closeFollowUps(memberId, List.of(Constants.CHILDHOOD_VISIT), List.of(AppointmentType.HH_VISIT,
                     AppointmentType.REFERRED, AppointmentType.MEDICAL_REVIEW), null);
         }
         if (Objects.nonNull(householdMemberDTO.getDateOfBirth()) &&
                 Constants.PNC_VISIT_CLOSE_DAYS < DateUtil.daysSincePast(householdMemberDTO.getDateOfBirth())) {
-            closeFollowUps(memberId, Constants.RMNCH, List.of(AppointmentType.HH_VISIT,
+            closeFollowUps(memberId, List.of(Constants.RMNCH), List.of(AppointmentType.HH_VISIT,
                     AppointmentType.REFERRED, AppointmentType.MEDICAL_REVIEW), Constants.PNC_NEONATE);
         }
         if (Objects.nonNull(pregnancyInfo.getDateOfDelivery()) &&
                 Constants.PNC_VISIT_CLOSE_DAYS < DateUtil.daysSincePast(pregnancyInfo.getDateOfDelivery())) {
-            closeFollowUps(memberId, Constants.RMNCH, List.of(AppointmentType.HH_VISIT,
+            closeFollowUps(memberId, List.of(Constants.RMNCH), List.of(AppointmentType.HH_VISIT,
                     AppointmentType.REFERRED, AppointmentType.MEDICAL_REVIEW), null);
         }
     }

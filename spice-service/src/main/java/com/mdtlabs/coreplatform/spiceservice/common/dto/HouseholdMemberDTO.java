@@ -52,4 +52,6 @@ public class HouseholdMemberDTO {
 
     private Boolean isPregnant;
 
+    private Boolean isActive;
+
 }

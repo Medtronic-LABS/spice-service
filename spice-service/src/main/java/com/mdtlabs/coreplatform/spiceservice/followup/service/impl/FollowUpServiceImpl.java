@@ -320,8 +320,8 @@ public class FollowUpServiceImpl implements FollowUpService {
      * @param reason             - reason
      */
     private void closeFollowUps(CallRegister callRegisterEntity, List<AppointmentType> appointmentTypes, String reason) {
-        List<CallRegister> callRegisters = callRegisterRepository.findByMemberIdAndEncounterTypeAndTypeInAndIsCompletedAndIsDeletedFalse(
-                callRegisterEntity.getMemberId(), callRegisterEntity.getEncounterType(), appointmentTypes, Boolean.FALSE);
+        List<CallRegister> callRegisters = callRegisterRepository.findByMemberIdAndEncounterTypeInAndTypeInAndIsCompletedAndIsDeletedFalse(
+                callRegisterEntity.getMemberId(), List.of(callRegisterEntity.getEncounterType()), appointmentTypes, Boolean.FALSE);
         if (Objects.nonNull(reason)) {
             List<String> reasons = Arrays.stream(reason.split(Constants.COMMA))
                     .map(String::trim).sorted().toList();
@@ -346,8 +346,8 @@ public class FollowUpServiceImpl implements FollowUpService {
         List<AppointmentType> appointmentTypes = AppointmentType.HH_VISIT.equals(callRegisterEntity.getType()) ?
                 List.of(AppointmentType.HH_VISIT) : List.of(AppointmentType.REFERRED, AppointmentType.MEDICAL_REVIEW);
         String reason = AppointmentType.HH_VISIT.equals(callRegisterEntity.getType()) ? callRegisterEntity.getReason() : null;
-        List<CallRegister> callRegisters = callRegisterRepository.findByMemberIdAndEncounterTypeAndTypeInAndIsCompletedAndIsDeletedFalse(
-                callRegisterEntity.getMemberId(), callRegisterEntity.getEncounterType(), appointmentTypes, Boolean.FALSE);
+        List<CallRegister> callRegisters = callRegisterRepository.findByMemberIdAndEncounterTypeInAndTypeInAndIsCompletedAndIsDeletedFalse(
+                callRegisterEntity.getMemberId(), List.of(callRegisterEntity.getEncounterType()), appointmentTypes, Boolean.FALSE);
         if (Objects.nonNull(reason)) {
             List<String> reasons = Arrays.stream(reason.split(Constants.COMMA))
                     .map(String::trim).sorted().toList();

@@ -55,4 +55,6 @@ public class PatientDetailsDTO {
 
     private List<DiagnosisDTO.DiseaseDTO> diagnosis;
 
+    private Boolean isActive;
+
 }

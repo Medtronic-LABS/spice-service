@@ -60,8 +60,8 @@ class AssessmentServiceTest {
 
         //when
         when(fhirServiceApiInterface.assessmentCreate(CommonUtil.getAuthToken(), CommonUtil.getClient(), assessmentDTO)).thenReturn(assessmentDTO);
-        when(callRegisterRepository.findByMemberIdAndEncounterTypeAndTypeInAndIsCompletedAndIsDeletedFalse(assessmentDTO.getEncounter().getMemberId(),
-                assessmentDTO.getReferralTicketType(), List.of(AppointmentType.HH_VISIT), Boolean.FALSE)).thenReturn(callRegisters);
+        when(callRegisterRepository.findByMemberIdAndEncounterTypeInAndTypeInAndIsCompletedAndIsDeletedFalse(assessmentDTO.getEncounter().getMemberId(),
+                List.of(assessmentDTO.getReferralTicketType()), List.of(AppointmentType.HH_VISIT), Boolean.FALSE)).thenReturn(callRegisters);
 
         //then
         AssessmentDTO response = assessmentService.createAssessment(assessmentDTO);
