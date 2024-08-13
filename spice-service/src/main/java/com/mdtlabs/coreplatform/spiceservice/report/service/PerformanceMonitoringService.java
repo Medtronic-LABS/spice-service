@@ -1,9 +1,8 @@
 package com.mdtlabs.coreplatform.spiceservice.report.service;
 
 import java.util.List;
-import java.util.Map;
 
-import com.mdtlabs.coreplatform.commonservice.common.model.dto.FilterRequestDTO;
+import  com.mdtlabs.coreplatform.spiceservice.common.dto.FilterRequestDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.PerformanceReport;
 
 

@@ -70,6 +70,9 @@ public class CallRegister extends BaseEntity {
     @Column(name = FieldConstants.ATTEMPTS)
     private long attempts;
 
+    @Column(name = FieldConstants.VISITS)
+    private long visits;
+
     @Column(name = FieldConstants.IS_WRONG_NUMBER)
     private Boolean isWrongNumber;
 

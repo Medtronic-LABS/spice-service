@@ -36,4 +36,24 @@ public class PerformanceReport {
 
     private int worsened;
 
+    private int followUpDueVisit;
+
+    private int followUpDueCalls;
+
+    private int followUpCondVisit;
+
+    private int followUpCondCalls;
+
+    public void setFollowUpDueVisit() { this.followUpDueVisit++; }
+
+    public void setFollowUpDueCalls() {
+        this.followUpDueCalls++;
+    }
+
+    public void setFollowUpCondVisit() {
+        this.followUpCondVisit++;
+    }
+
+    public void setFollowUpCondCalls() { this.followUpCondCalls++; }
+
 }

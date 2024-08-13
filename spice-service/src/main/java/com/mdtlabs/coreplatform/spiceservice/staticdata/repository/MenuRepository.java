@@ -1,5 +1,7 @@
 package com.mdtlabs.coreplatform.spiceservice.staticdata.repository;
 
+import java.util.List;
+
 import org.springframework.data.jpa.repository.JpaRepository;
 
 import com.mdtlabs.coreplatform.spiceservice.common.model.Menu;
@@ -21,5 +23,13 @@ public interface MenuRepository extends JpaRepository<Menu, Long> {
      * @return
      */
     Menu findByRoleName(String name);
+
+    /**
+     * Finds menu by roleName.
+     *
+     * @param roleNames
+     * @return
+     */
+    List<Menu> findByRoleNameIn(List<String> roleNames);
 
 }

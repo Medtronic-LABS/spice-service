@@ -136,6 +136,9 @@ public class AssessmentServiceImpl implements AssessmentService {
         } else if (Constants.RMNCH.equals(referralTicketType) || Constants.CHILDHOOD_VISIT.equals(referralTicketType)) {
             createRMNCHFollowUp(assessmentDTO);
         }
+        CallRegister callRegister = callRegisterRepository.findByIdAndIsDeletedFalse(assessmentDTO.getFollowUpId());
+        callRegister.setVisits(callRegister.getVisits() + Constants.ONE);
+        callRegisterRepository.save(callRegister);
     }
 
     /**

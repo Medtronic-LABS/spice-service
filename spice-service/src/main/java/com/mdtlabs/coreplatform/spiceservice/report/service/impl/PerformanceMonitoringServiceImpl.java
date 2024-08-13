@@ -1,24 +1,31 @@
 package com.mdtlabs.coreplatform.spiceservice.report.service.impl;
 
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
+import java.util.Set;
+import java.util.stream.Collectors;
 
+import org.modelmapper.ModelMapper;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
 import com.mdtlabs.coreplatform.commonservice.common.CommonUtil;
 import com.mdtlabs.coreplatform.commonservice.common.contexts.UserContextHolder;
-import com.mdtlabs.coreplatform.commonservice.common.model.dto.FilterRequestDTO;
 import com.mdtlabs.coreplatform.commonservice.common.model.dto.SearchRequestDTO;
 import com.mdtlabs.coreplatform.commonservice.common.model.dto.UserVillageDTO;
 import com.mdtlabs.coreplatform.commonservice.common.util.StringUtil;
 import com.mdtlabs.coreplatform.spiceservice.apiinterface.FhirServiceApiInterface;
 import com.mdtlabs.coreplatform.spiceservice.apiinterface.UserServiceApiInterface;
 import com.mdtlabs.coreplatform.spiceservice.common.Constants;
+import com.mdtlabs.coreplatform.spiceservice.common.dto.CallRegisterDto;
+import com.mdtlabs.coreplatform.spiceservice.common.dto.FilterRequestDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.PerformanceReport;
+import com.mdtlabs.coreplatform.spiceservice.common.enumeration.AppointmentType;
+import com.mdtlabs.coreplatform.spiceservice.followup.repository.CallRegisterRepository;
 import com.mdtlabs.coreplatform.spiceservice.report.service.PerformanceMonitoringService;
 
 /**
@@ -38,6 +45,9 @@ public class PerformanceMonitoringServiceImpl implements PerformanceMonitoringSe
     @Autowired
     FhirServiceApiInterface fhirServiceApiInterface;
 
+    @Autowired
+    private CallRegisterRepository callRegisterRepository;
+
     /**
      * Create search request Dto for Get users
      *
@@ -52,7 +62,8 @@ public class PerformanceMonitoringServiceImpl implements PerformanceMonitoringSe
             searchRequestDTO.setUserId(UserContextHolder.getUserDto().getId());
         } else {
             searchRequestDTO.setUserIds(requestDTO.getUserIds());
-            searchRequestDTO.setVillageIds(requestDTO.getVillageIds());
+            searchRequestDTO.setVillageIds(
+                    requestDTO.getVillageIds().stream().map(Long::valueOf).collect(Collectors.toSet()));
         }
         return searchRequestDTO;
     }
@@ -66,13 +77,16 @@ public class PerformanceMonitoringServiceImpl implements PerformanceMonitoringSe
         if (!Objects.isNull(users) && !users.isEmpty()) {
             requestDTO.setFhirIds(new HashSet<>());
             requestDTO.setVillageIds(new HashSet<>());
+            requestDTO.setUserFhirIds(new HashMap<>());
             users.forEach(user -> {
                 requestDTO.getFhirIds().add(user.getFhirId());
-                requestDTO.getVillageIds().add(user.getVillageId());
+                requestDTO.getVillageIds().add(String.valueOf(user.getVillageId()));
+                requestDTO.getUserFhirIds().put(String.valueOf(user.getId()), user.getFhirId());
             });
 
             Map<String, Map<String, PerformanceReport>> reports = fhirServiceApiInterface.getPerformanceMonitoringReport(
                     CommonUtil.getAuthToken(), CommonUtil.getClient(), requestDTO);
+            getFollowUpDetails(requestDTO, reports);
             users.forEach(value -> {
                 PerformanceReport performanceReport = new PerformanceReport();
                 if (!Objects.isNull(reports) && !Objects.isNull(reports.get(String.valueOf(value.getVillageId()))) &&
@@ -89,6 +103,109 @@ public class PerformanceMonitoringServiceImpl implements PerformanceMonitoringSe
             });
         }
         return performanceReports;
+    }
+
+    /**
+     * Get follow up details based on the call register details
+     *
+     * @param requestDTO Request Details
+     * @param reports    Report Details
+     */
+    private void getFollowUpDetails(FilterRequestDTO requestDTO, Map<String, Map<String, PerformanceReport>> reports) {
+        ModelMapper modelMapper = new ModelMapper();
+        List<Map<String, Object>> callRegisters = callRegisterRepository.findByVillageIds(requestDTO.getVillageIds(),
+                requestDTO.getFromDate(), requestDTO.getToDate());
+        List<Map<String, Object>> callRegistersWithDetails = callRegisterRepository.findCallRegisterByVillageIdsWithDetails(
+                requestDTO.getVillageIds(), requestDTO.getFromDate(), requestDTO.getToDate());
+        List<CallRegisterDto> callRegisterDtoList = callRegisters.stream()
+                .map(user -> modelMapper.map(user, CallRegisterDto.class)).toList();
+        Map<String, List<CallRegisterDto>> dueVisits = new HashMap<>();
+        callRegisterDtoList.forEach(callRegisterDto -> {
+            dueVisits.computeIfAbsent(callRegisterDto.getPatientId(), k -> new ArrayList<>());
+            dueVisits.get(callRegisterDto.getPatientId()).add(callRegisterDto);
+        });
+
+        dueVisits.keySet().forEach(key -> {
+            Set<String> visitTypes = new HashSet<>();
+            dueVisits.get(key).forEach(value -> {
+                Long userId = getUserId(requestDTO, value);
+                if (!Objects.isNull(userId)) {
+                    String fhirId = requestDTO.getUserFhirIds().get(String.valueOf(userId));
+                    reports.computeIfAbsent(value.getVillageId(), k -> new HashMap<>());
+                    reports.get(value.getVillageId()).computeIfAbsent(fhirId, k -> new PerformanceReport());
+                    updateVisitCount(value, reports, fhirId, visitTypes);
+                }
+            });
+        });
+
+        List<CallRegisterDto> callRegisterDtoListWithDetails = callRegistersWithDetails.stream()
+                .map(user -> modelMapper.map(user, CallRegisterDto.class)).toList();
+
+        callRegisterDtoListWithDetails.forEach(value -> {
+            Long userId = getUserId(requestDTO, value);
+            if (!Objects.isNull(userId)) {
+                String fhirId = requestDTO.getUserFhirIds().get(String.valueOf(userId));
+                reports.computeIfAbsent(value.getVillageId(), k -> new HashMap<>());
+                reports.get(value.getVillageId()).computeIfAbsent(fhirId, k -> new PerformanceReport());
+                addFollowUpCount(Constants.FOLLOW_UP_COND_CALL, reports.get(value.getVillageId()).get(fhirId), null,
+                        Boolean.TRUE);
+            }
+        });
+    }
+
+    /**
+     * Update visit count based on the call register details
+     *
+     * @param value      CallRegisterDto
+     * @param reports    Map<String, Map<String, PerformanceReport>>
+     * @param userId     String
+     * @param visitTypes Set<String>
+     */
+    private void updateVisitCount(CallRegisterDto value, Map<String, Map<String, PerformanceReport>> reports,
+                                  String userId, Set<String> visitTypes) {
+        if (value.getAttempts() == Constants.ZERO) {
+            addFollowUpCount(Constants.FOLLOW_UP_DUE_CALL, reports.get(value.getVillageId()).get(userId), visitTypes,
+                    Boolean.FALSE);
+        }
+        if (value.getVisits() == Constants.ZERO) {
+            addFollowUpCount(Constants.FOLLOW_UP_DUE_VISIT, reports.get(value.getVillageId()).get(userId), visitTypes,
+                    Boolean.FALSE);
+        }
+    }
+
+    /**
+     * Add follow up count based on the visit type
+     *
+     * @param value             String
+     * @param performanceReport Performance Report
+     * @param visitTypes        visitTypes
+     */
+    private void addFollowUpCount(String value, PerformanceReport performanceReport, Set<String> visitTypes,
+                                  boolean allowToadd) {
+        if ((!Objects.isNull(visitTypes) && visitTypes.add(value)) || allowToadd) {
+            if (value.equals(Constants.FOLLOW_UP_DUE_VISIT)) {
+                performanceReport.setFollowUpDueVisit();
+            } else if (value.equals(Constants.FOLLOW_UP_DUE_CALL)) {
+                performanceReport.setFollowUpDueCalls();
+            } else if (value.equals(Constants.FOLLOW_UP_COND_CALL)) {
+                performanceReport.setFollowUpCondCalls();
+            }
+        }
+    }
+
+    /**
+     * Get user id based on the call register details
+     *
+     * @param requestDTO      Request Details
+     * @param callRegisterDto CallRegister Details
+     * @return userId
+     */
+    private Long getUserId(FilterRequestDTO requestDTO, CallRegisterDto callRegisterDto) {
+        String createdByStr = String.valueOf(callRegisterDto.getCreatedBy());
+        String updatedByStr = String.valueOf(callRegisterDto.getUpdatedBy());
+        return requestDTO.getUserFhirIds().containsValue(createdByStr) ? callRegisterDto.getCreatedBy() :
+                requestDTO.getUserFhirIds().containsValue(updatedByStr) ? callRegisterDto.getUpdatedBy() :
+                        !Objects.isNull(callRegisterDto.getChwId()) ? Long.valueOf(callRegisterDto.getChwId()) : null;
     }
 
 }

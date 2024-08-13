@@ -8,6 +8,12 @@ import java.util.Map;
  */
 public class Constants {
 
+    public static final String FOLLOW_UP_DUE_VISIT = "FollowUpDueVisit";
+    public static final String FOLLOW_UP_DUE_CALL = "FollowUpDueCall";
+    public static final String FOLLOW_UP_COND_CALL = "FollowUpCondCall";
+    public static final String START_DATE = "startDate";
+    public static final String END_DATE = "endDate";
+
     private Constants() {
     }
 
@@ -18,6 +24,7 @@ public class Constants {
 
     // clinical workflow types.
     public static final String CBS = "CBS";
+    public static final String NAME = "name";
     public static final String ICCM = "ICCM";
     public static final String OTHER_SYMPTOMS = "OTHER_SYMPTOMS";
     public static final String TOTAL_COUNT = "totalCount";
@@ -115,6 +122,7 @@ public class Constants {
     public static final String SIGNATURE = "signature";
     public static final String PRESCRIPTION_REQUEST = "prescriptionRequest";
     public static final String VILLAGE_IDS = "villageIds";
+    public static final String USER_IDS = "userIds";
     public static final String IS_COMPLETED = "isCompleted";
     public static final String HOUSEHOLD_VISIT_DATE = "householdVisitDate";
     public static final String REFERRAL_DATE = "referralDate";

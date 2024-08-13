@@ -20,6 +20,7 @@ import com.mdtlabs.coreplatform.commonservice.common.CommonUtil;
 import com.mdtlabs.coreplatform.commonservice.common.contexts.UserContextHolder;
 import com.mdtlabs.coreplatform.commonservice.common.exception.SpiceValidation;
 import com.mdtlabs.coreplatform.commonservice.common.model.dto.DosageFrequencyDTO;
+import com.mdtlabs.coreplatform.commonservice.common.model.dto.RoleDTO;
 import com.mdtlabs.coreplatform.commonservice.common.model.dto.UserDTO;
 import com.mdtlabs.coreplatform.commonservice.common.model.dto.UserResponseDTO;
 import com.mdtlabs.coreplatform.commonservice.common.model.dto.VillageDTO;
@@ -148,13 +149,36 @@ public class StaticDataServiceImpl implements StaticDataService {
                 ? villages.stream().map(VillageDTO::getId).toList()
                 : userResponse.getVillages().stream().map(VillageDTO::getId).toList();
         response.setVillages(adminServiceApiInterface.getVillageByIds(CommonUtil.getAuthToken(), userDTO.getClient(), villageIds));
-        Menu menu = menuRepository.findByRoleName(userDTO.getRoles().get(0).getName());
         response.setFrequency(mapper.map(metaRepository.findByCategory(Constants.MEDICATION_FREQUENCY), new TypeToken<List<FrequencyDTO>>() {
         }.getType()));
-        response.setMenu(menu);
+        response.setMenu(getUserMenus(userDTO.getRoles()));
         response.setUserProfile(userResponse);
         response.setSmartAncEnabled(isSmartAnc);
         return response;
+    }
+
+    /**
+     * Get User Menus
+     *
+     * @param roles List of Roles
+     * @return Menu
+     */
+    private Menu getUserMenus(List<RoleDTO> roles) {
+        List<String> roleNames = roles.stream().map(RoleDTO::getName).toList();
+        List<Menu> menus = menuRepository.findByRoleNameIn(roleNames);
+        Menu menu = (!Objects.isNull(menus) && !menus.isEmpty()) ? menus.getFirst() : null;
+        if (!Objects.isNull(menu)) {
+            Set<Object> menuNames = new HashSet<>();
+            menu.setMenus(new ArrayList<>());
+            menus.forEach(value -> {
+                value.getMenus().forEach(menuItem -> {
+                    if (menuNames.add(menuItem.get(Constants.NAME))) {
+                        menu.getMenus().add(menuItem);
+                    }
+                });
+            });
+        }
+        return menu;
     }
 
     /**

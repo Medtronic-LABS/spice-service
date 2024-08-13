@@ -37,6 +37,8 @@ public class FollowUpDTO {
 
     private long attempts;
 
+    private long visits;
+
     private long successfulAttempts;
 
     private long unsuccessfulAttempts;

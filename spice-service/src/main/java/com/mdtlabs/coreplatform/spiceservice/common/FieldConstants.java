@@ -67,6 +67,7 @@ public class FieldConstants {
     public static final String CALL_DATE = "call_date";
     public static final String CALLED_AT = "called_at";
     public static final String ATTEMPTS = "attempts";
+    public static final String VISITS = "visits";
     public static final String ENCOUNTER_DATE = "encounter_date";
     public static final String CALL_REGISTER_ID = "call_register_id";
     public static final String ENCOUNTER_ID = "encounter_id";
