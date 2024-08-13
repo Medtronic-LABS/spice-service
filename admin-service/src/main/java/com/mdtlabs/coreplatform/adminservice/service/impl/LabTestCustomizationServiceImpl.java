@@ -49,9 +49,8 @@ public class LabTestCustomizationServiceImpl implements LabTestCustomizationServ
      */
     public LabTestCustomizationDTO createLabTestCustomization(LabTestCustomizationDTO labTestCustomizationDTO) {
         if (Objects.nonNull(labTestCustomizationRepository
-                .findByTestNameAndUniqueNameAndCountryIdAndIsDeletedFalseAndIsActiveTrue(
-                        labTestCustomizationDTO.getTestName(), labTestCustomizationDTO.getUniqueName(),
-                        labTestCustomizationDTO.getCountryId()))) {
+                .findByTestNameAndCountryIdAndIsDeletedFalseAndIsActiveTrue(
+                        labTestCustomizationDTO.getTestName(), labTestCustomizationDTO.getCountryId()))) {
             throw new DataNotAcceptableException(12009, String.valueOf(labTestCustomizationDTO.getUniqueName()));
         }
         LabTestCustomization labTestCustomization = mapper.map(labTestCustomizationDTO, LabTestCustomization.class);
@@ -117,9 +116,7 @@ public class LabTestCustomizationServiceImpl implements LabTestCustomizationServ
                 Constants.UPDATED_AT,
                 Constants.BOOLEAN_FALSE);
         Page<LabTestCustomization> labTestCustomizations =
-                labTestCustomizationRepository.findAllByName(requestDTO.getName(),
-                        countryId,
-                        pageable);
+                labTestCustomizationRepository.findAllByName(requestDTO.getName(), countryId, pageable);
         if (!Objects.isNull(labTestCustomizations) && !labTestCustomizations.isEmpty()) {
             List<LabTestCustomizationDTO> labTestCustomizationDTOS = new ArrayList<>();
             labTestCustomizations.stream().forEach(labTestCustomization -> {

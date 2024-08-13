@@ -71,6 +71,7 @@ public class TestDataProvider {
         userDTO.setId(TestConstants.ONE);
         userDTO.setIsSuperUser(Boolean.FALSE);
         userDTO.setTenantId(TestConstants.ONE);
+        userDTO.setCountry(getCountry());
         commonUtil.when(CommonUtil::getAuthToken).thenReturn("BearerTest");
         userSelectedTenantContextHolder.when(UserSelectedTenantContextHolder::get).thenReturn(1L);
         userTenantsContextHolder.when(UserTenantsContextHolder::get).thenReturn(List.of(1L));
@@ -332,16 +333,16 @@ public class TestDataProvider {
     public static LabTestCustomizationDTO getLabTestCustomizationDTO() {
         LabTestCustomizationDTO labTestCustomizationDTO = new LabTestCustomizationDTO();
         labTestCustomizationDTO.setCountryId(1l);
-        labTestCustomizationDTO.setTestName(Constants.NAME);
-        labTestCustomizationDTO.setUniqueName(Constants.NAME);
+        labTestCustomizationDTO.setTestName(TestConstants.NAME);
+        labTestCustomizationDTO.setUniqueName(TestConstants.NAME);
         labTestCustomizationDTO.setFormInput(Constants.FORM_LAYOUT);
         return labTestCustomizationDTO;
     }
 
     public static LabTestCustomization getLabTestCustomization() {
         LabTestCustomization labTestCustomization = new LabTestCustomization();
-        labTestCustomization.setTestName(Constants.NAME);
-        labTestCustomization.setUniqueName(Constants.NAME);
+        labTestCustomization.setTestName(TestConstants.NAME);
+        labTestCustomization.setUniqueName(TestConstants.NAME);
         labTestCustomization.setCountryId(1l);
         labTestCustomization.setFormInput("");
         return labTestCustomization;

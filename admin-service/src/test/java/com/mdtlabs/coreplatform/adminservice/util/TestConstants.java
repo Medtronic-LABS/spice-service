@@ -27,4 +27,5 @@ public class TestConstants {
     public static final String READ_TIME_OUT =  "readTimeOut";
     public static final String CONNECTION_TIME_OUT =  "connectionTimeOut";
     public static final int INT_ONE = 1;
+    public static final String NAME = "Name";
 }
