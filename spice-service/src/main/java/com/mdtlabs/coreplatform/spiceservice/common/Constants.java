@@ -129,5 +129,6 @@ public class Constants {
     public static final Map<String, String> RMNCH_VISIT_MAPPING = Map.of(ANC, ANC, PNC_MOTHER, PNC,
             PNC_NEONATE, PNC, CHILDHOOD_VISIT, CHILDHOOD);
     public static final String FOLLOW_UP = "FollowUp";
+    public static final String AWS_ENVIRONMENT_EKS = "eks";
 
 }

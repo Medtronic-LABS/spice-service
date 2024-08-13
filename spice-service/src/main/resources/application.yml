@@ -74,6 +74,7 @@ cloud:
       static: ${SERVER_REGION}
     stack:
       auto: false
+    environment: ${AWS_ENVIRONMENT}
 
 application:
   bucket:
