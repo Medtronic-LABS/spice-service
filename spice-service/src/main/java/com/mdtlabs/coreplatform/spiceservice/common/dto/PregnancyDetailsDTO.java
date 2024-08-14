@@ -54,4 +54,8 @@ public class PregnancyDetailsDTO {
 
     private Date dateOfDelivery;
 
+    private Integer noOfNeonates;
+
+    private String neonatePatientId;
+
 }
