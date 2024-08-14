@@ -21,6 +21,7 @@ import com.mdtlabs.coreplatform.commonservice.common.Constants;
 import com.mdtlabs.coreplatform.commonservice.common.contexts.UserContextHolder;
 import com.mdtlabs.coreplatform.commonservice.common.exception.DataNotAcceptableException;
 import com.mdtlabs.coreplatform.commonservice.common.exception.DataNotFoundException;
+import com.mdtlabs.coreplatform.commonservice.common.exception.SpiceValidation;
 import com.mdtlabs.coreplatform.commonservice.common.model.dto.ResponseListDTO;
 import com.mdtlabs.coreplatform.commonservice.common.model.dto.SearchRequestDTO;
 import com.mdtlabs.coreplatform.commonservice.common.util.Pagination;
@@ -137,6 +138,13 @@ public class LabTestCustomizationServiceImpl implements LabTestCustomizationServ
         if (Objects.isNull(labTestCustomizationDTO.getId())) {
             throw new DataNotFoundException(1002);
         }
+        LabTestCustomization existingNamedLabTest = labTestCustomizationRepository
+                .findByTestNameAndIdNotAndCountryIdAndIsDeletedFalseAndIsActiveTrue(
+                        labTestCustomizationDTO.getTestName(), labTestCustomizationDTO.getId(),
+                        labTestCustomizationDTO.getCountryId());
+        if (Objects.nonNull(existingNamedLabTest)) {
+            throw new SpiceValidation(1012);
+        }
         LabTestCustomization existingLabTestCustomization =
                 labTestCustomizationRepository.findByIdAndIsDeletedFalseAndIsActiveTrue(labTestCustomizationDTO.getId());
         if (Objects.isNull(existingLabTestCustomization)) {
@@ -205,6 +213,24 @@ public class LabTestCustomizationServiceImpl implements LabTestCustomizationServ
             return code;
         }
         return null;
+    }
+
+    /**
+     * To valiadte the name of the labTest.
+     *
+     * @param requestDTO request with the name of the labTest
+     * @return boolean
+     */
+    public Boolean validateLabTestCustomization(SearchRequestDTO requestDTO) {
+        if (Objects.isNull(requestDTO) && Objects.isNull(requestDTO.getCountryId())) {
+            throw new SpiceValidation(1011);
+        }
+        LabTestCustomization labTest = labTestCustomizationRepository
+                .findByTestNameAndCountryIdAndIsDeletedFalseAndIsActiveTrue(requestDTO.getName(), requestDTO.getCountryId());
+        if (Objects.nonNull(labTest)) {
+            throw new SpiceValidation(1012);
+        }
+        return Boolean.TRUE;
     }
 
 }

@@ -68,4 +68,11 @@ public interface LabTestCustomizationService {
      * @param requestDTO The DTO containing the search criteria.
      */
     void deleteLabTestCustomization(SearchRequestDTO requestDTO);
+
+    /**
+     * to validate the name of the labTest.
+     * @param requestDTO request with name of the labTest
+     * @return boolean
+     */
+    Boolean validateLabTestCustomization(SearchRequestDTO requestDTO);
 }

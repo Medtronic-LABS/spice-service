@@ -100,4 +100,19 @@ public class LabTestCustomizationController {
         labTestCustomizationService.deleteLabTestCustomization(requestDTO);
         return new SuccessResponse<>(SuccessCode.LABTEST_DELETE, Boolean.TRUE, HttpStatus.OK);
     }
+
+    /**
+     * <p>
+     *      To validate the labTest name to avoid duplicates.
+     * </p>
+     *
+     * @param requestDTO request with name and countryId of labTest
+     * @return boolean wrapped with SuccessResponse
+     */
+    @PostMapping("/validate")
+    public SuccessResponse<Boolean> validateLabTestCustomization(@RequestBody SearchRequestDTO requestDTO) {
+        return new SuccessResponse<>(SuccessCode.LABTEST_VALIDATE,
+                labTestCustomizationService.validateLabTestCustomization(requestDTO),
+                HttpStatus.OK);
+    }
 }
