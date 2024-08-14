@@ -57,7 +57,7 @@ class LabTestCustomizationServiceTest {
     void createLabTestCustomizationTest() {
         //given
         //when
-        when(labTestCustomizationRepository.findByTestNameAndCountryIdAndIsDeletedFalseAndIsActiveTrue(
+        when(labTestCustomizationRepository.findByTestNameIgnoreCaseAndCountryIdAndIsDeletedFalseAndIsActiveTrue(
                 labTestCustomizationDTO.getTestName(),
                 labTestCustomizationDTO.getCountryId())).thenReturn(null);
         when(mapper.map(labTestCustomizationDTO, LabTestCustomization.class)).thenReturn(labTestCustomization);
@@ -76,7 +76,7 @@ class LabTestCustomizationServiceTest {
     void createLabTestCustomizationTestWithNonNull() {
         //given
         //when
-        when(labTestCustomizationRepository.findByTestNameAndCountryIdAndIsDeletedFalseAndIsActiveTrue(
+        when(labTestCustomizationRepository.findByTestNameIgnoreCaseAndCountryIdAndIsDeletedFalseAndIsActiveTrue(
                 labTestCustomizationDTO.getTestName(),
                 labTestCustomizationDTO.getCountryId())).thenReturn(labTestCustomization);
         //then
@@ -102,7 +102,7 @@ class LabTestCustomizationServiceTest {
         TestDataProvider.init();
         //when
         TestDataProvider.getStaticMock();
-        when(labTestCustomizationRepository.findByTestNameAndCountryIdAndIsDeletedFalseAndIsActiveTrue(
+        when(labTestCustomizationRepository.findByTestNameIgnoreCaseAndCountryIdAndIsDeletedFalseAndIsActiveTrue(
                 searchRequestDTO.getName(), 1l)).thenReturn(null);
         //then
         LabTestCustomizationDTO response = labTestCustomizationService.getLabTestCustomization(searchRequestDTO);
@@ -118,7 +118,7 @@ class LabTestCustomizationServiceTest {
         searchRequestDTO.setName(TestConstants.NAME);
         searchRequestDTO.setCountryId(1l);
         //when
-        when(labTestCustomizationRepository.findByTestNameAndCountryIdAndIsDeletedFalseAndIsActiveTrue(
+        when(labTestCustomizationRepository.findByTestNameIgnoreCaseAndCountryIdAndIsDeletedFalseAndIsActiveTrue(
                 searchRequestDTO.getName(), searchRequestDTO.getCountryId())).thenReturn(labTestCustomization);
         when(mapper.map(labTestCustomization, LabTestCustomizationDTO.class)).thenReturn(labTestCustomizationDTO);
         //then

@@ -50,7 +50,7 @@ public class LabTestCustomizationServiceImpl implements LabTestCustomizationServ
      */
     public LabTestCustomizationDTO createLabTestCustomization(LabTestCustomizationDTO labTestCustomizationDTO) {
         if (Objects.nonNull(labTestCustomizationRepository
-                .findByTestNameAndCountryIdAndIsDeletedFalseAndIsActiveTrue(
+                .findByTestNameIgnoreCaseAndCountryIdAndIsDeletedFalseAndIsActiveTrue(
                         labTestCustomizationDTO.getTestName(), labTestCustomizationDTO.getCountryId()))) {
             throw new DataNotAcceptableException(12009, String.valueOf(labTestCustomizationDTO.getUniqueName()));
         }
@@ -73,7 +73,7 @@ public class LabTestCustomizationServiceImpl implements LabTestCustomizationServ
                 ? requestDTO.getCountryId()
                 : UserContextHolder.getUserDto().getCountry().getId();
         LabTestCustomization labTestCustomization =
-                labTestCustomizationRepository.findByTestNameAndCountryIdAndIsDeletedFalseAndIsActiveTrue(requestDTO.getName(), countryId);
+                labTestCustomizationRepository.findByTestNameIgnoreCaseAndCountryIdAndIsDeletedFalseAndIsActiveTrue(requestDTO.getName(), countryId);
         if (Objects.nonNull(labTestCustomization)) {
              response = mapper.map(labTestCustomization, LabTestCustomizationDTO.class);
             response.setCodeDetails(setCodeDetails(labTestCustomization.getCodes()));
@@ -139,11 +139,11 @@ public class LabTestCustomizationServiceImpl implements LabTestCustomizationServ
             throw new DataNotFoundException(1002);
         }
         LabTestCustomization existingNamedLabTest = labTestCustomizationRepository
-                .findByTestNameAndIdNotAndCountryIdAndIsDeletedFalseAndIsActiveTrue(
+                .findByTestNameIgnoreCaseAndIdNotAndCountryIdAndIsDeletedFalseAndIsActiveTrue(
                         labTestCustomizationDTO.getTestName(), labTestCustomizationDTO.getId(),
                         labTestCustomizationDTO.getCountryId());
         if (Objects.nonNull(existingNamedLabTest)) {
-            throw new SpiceValidation(1012);
+            throw new SpiceValidation(1012, existingNamedLabTest.getTestName());
         }
         LabTestCustomization existingLabTestCustomization =
                 labTestCustomizationRepository.findByIdAndIsDeletedFalseAndIsActiveTrue(labTestCustomizationDTO.getId());
@@ -226,9 +226,9 @@ public class LabTestCustomizationServiceImpl implements LabTestCustomizationServ
             throw new SpiceValidation(1011);
         }
         LabTestCustomization labTest = labTestCustomizationRepository
-                .findByTestNameAndCountryIdAndIsDeletedFalseAndIsActiveTrue(requestDTO.getName(), requestDTO.getCountryId());
+                .findByTestNameIgnoreCaseAndCountryIdAndIsDeletedFalseAndIsActiveTrue(requestDTO.getName(), requestDTO.getCountryId());
         if (Objects.nonNull(labTest)) {
-            throw new SpiceValidation(1012);
+            throw new SpiceValidation(1012, labTest.getTestName());
         }
         return Boolean.TRUE;
     }

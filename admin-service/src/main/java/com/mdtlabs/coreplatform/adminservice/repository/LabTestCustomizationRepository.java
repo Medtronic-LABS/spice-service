@@ -66,7 +66,7 @@ public interface LabTestCustomizationRepository extends JpaRepository<LabTestCus
      * @param countryId Country Id of the test.
      * @return LabTestCustomization details.
      */
-    LabTestCustomization findByTestNameAndUniqueNameAndCountryIdAndIsDeletedFalseAndIsActiveTrue(String testName, String uniqueName, Long countryId);
+    LabTestCustomization findByTestNameIgnoreCaseAndUniqueNameAndCountryIdAndIsDeletedFalseAndIsActiveTrue(String testName, String uniqueName, Long countryId);
 
     /**
      *
@@ -76,7 +76,7 @@ public interface LabTestCustomizationRepository extends JpaRepository<LabTestCus
      * @param countryId country id of the test
      * @return LabTestCustomization details
      */
-    LabTestCustomization findByTestNameAndCountryIdAndIsDeletedFalseAndIsActiveTrue(String testName, Long countryId);
+    LabTestCustomization findByTestNameIgnoreCaseAndCountryIdAndIsDeletedFalseAndIsActiveTrue(String testName, Long countryId);
 
     /**
      * To get the labTestCustomization with name and country and other then the given id.
@@ -86,5 +86,5 @@ public interface LabTestCustomizationRepository extends JpaRepository<LabTestCus
      * @param countryId countryId of the test
      * @return labTestCustomization details
      */
-    LabTestCustomization findByTestNameAndIdNotAndCountryIdAndIsDeletedFalseAndIsActiveTrue(String testName, Long id, Long countryId);
+    LabTestCustomization findByTestNameIgnoreCaseAndIdNotAndCountryIdAndIsDeletedFalseAndIsActiveTrue(String testName, Long id, Long countryId);
 }
