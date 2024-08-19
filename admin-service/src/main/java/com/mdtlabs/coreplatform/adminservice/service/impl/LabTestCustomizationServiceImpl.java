@@ -117,7 +117,7 @@ public class LabTestCustomizationServiceImpl implements LabTestCustomizationServ
                 Constants.UPDATED_AT,
                 Constants.BOOLEAN_FALSE);
         Page<LabTestCustomization> labTestCustomizations =
-                labTestCustomizationRepository.findAllByName(requestDTO.getName(), countryId, pageable);
+                labTestCustomizationRepository.findAllByName(requestDTO.getSearchTerm(), countryId, pageable);
         if (!Objects.isNull(labTestCustomizations) && !labTestCustomizations.isEmpty()) {
             List<LabTestCustomizationDTO> labTestCustomizationDTOS = new ArrayList<>();
             labTestCustomizations.stream().forEach(labTestCustomization -> {
@@ -222,7 +222,7 @@ public class LabTestCustomizationServiceImpl implements LabTestCustomizationServ
      * @return boolean
      */
     public Boolean validateLabTestCustomization(SearchRequestDTO requestDTO) {
-        if (Objects.isNull(requestDTO) && Objects.isNull(requestDTO.getCountryId())) {
+        if (Objects.isNull(requestDTO.getName()) && Objects.isNull(requestDTO.getCountryId())) {
             throw new SpiceValidation(1011);
         }
         LabTestCustomization labTest = labTestCustomizationRepository

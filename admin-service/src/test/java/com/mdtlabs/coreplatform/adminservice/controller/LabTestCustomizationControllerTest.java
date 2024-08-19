@@ -6,6 +6,7 @@ import static org.mockito.Mockito.doNothing;
 import static org.mockito.Mockito.when;
 
 import org.junit.jupiter.api.Assertions;
+import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.InjectMocks;
@@ -129,6 +130,21 @@ class LabTestCustomizationControllerTest {
         //then
         SuccessResponse<Boolean> actualResponse = labTestCustomizationController
                .deleteLabTestCustomization(searchRequestDTO);
+        Assertions.assertNotNull(actualResponse);
+        Assertions.assertEquals(response, actualResponse);
+        Assertions.assertEquals(HttpStatus.OK, actualResponse.getStatusCode());
+    }
+
+    @Test
+    @DisplayName("validateLabTesCustomization")
+    void validateLabTesCustomization() {
+        //given
+        SearchRequestDTO requestDTO = new SearchRequestDTO();
+        SuccessResponse<Boolean> response = new SuccessResponse<>(SuccessCode.LABTEST_VALIDATE, Boolean.TRUE, HttpStatus.OK);
+        //when
+        when(labTestCustomizationService.validateLabTestCustomization(requestDTO)).thenReturn(Boolean.TRUE);
+        //then
+        SuccessResponse<Boolean> actualResponse = labTestCustomizationController.validateLabTestCustomization(requestDTO);
         Assertions.assertNotNull(actualResponse);
         Assertions.assertEquals(response, actualResponse);
         Assertions.assertEquals(HttpStatus.OK, actualResponse.getStatusCode());

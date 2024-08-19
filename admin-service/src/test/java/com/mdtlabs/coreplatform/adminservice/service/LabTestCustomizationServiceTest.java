@@ -32,6 +32,7 @@ import com.mdtlabs.coreplatform.adminservice.util.TestDataProvider;
 import com.mdtlabs.coreplatform.commonservice.common.Constants;
 import com.mdtlabs.coreplatform.commonservice.common.exception.DataNotAcceptableException;
 import com.mdtlabs.coreplatform.commonservice.common.exception.DataNotFoundException;
+import com.mdtlabs.coreplatform.commonservice.common.exception.SpiceValidation;
 import com.mdtlabs.coreplatform.commonservice.common.model.dto.ResponseListDTO;
 import com.mdtlabs.coreplatform.commonservice.common.model.dto.SearchRequestDTO;
 
@@ -253,18 +254,49 @@ class LabTestCustomizationServiceTest {
 
         //given
         SearchRequestDTO searchRequest = TestDataProvider.getSearchRequestDTO();
-        searchRequest.setName(TestConstants.NAME);
+        searchRequest.setSearchTerm(TestConstants.NAME);
         searchRequest.setCountryId(1L);
-        Pageable pageableRequest = PageRequest.of(0,10, Sort.by(Constants.UPDATED_AT).descending());
+        Pageable pageableRequest = PageRequest.of(1,10, Sort.by(Constants.UPDATED_AT).descending());
         Page<LabTestCustomization> page = new PageImpl<>(List.of(labTestCustomization));
-        ResponseListDTO<LabTestCustomizationDTO> responseListDTO = new ResponseListDTO<>(List.of(labTestCustomizationDTO));
         ///when
-        when(labTestCustomizationRepository.findAllByName(searchRequest.getName(), searchRequest.getCountryId(), pageableRequest))
+        when(labTestCustomizationRepository.findAllByName(searchRequest.getSearchTerm(), searchRequest.getCountryId(), pageableRequest))
                 .thenReturn(page);
         when(mapper.map(labTestCustomization, LabTestCustomizationDTO.class)).thenReturn(labTestCustomizationDTO);
         //then
         ResponseListDTO<LabTestCustomizationDTO> result = labTestCustomizationService.listLabTestCustomization(searchRequest);
         Assertions.assertNotNull(result.getTotalCount());
         Assertions.assertEquals(List.of(labTestCustomizationDTO), result.getData());
+    }
+
+    @Test
+    @DisplayName("validateLabTestCustomization")
+    void validateLabTestCustomizationTest() {
+        //given
+        SearchRequestDTO searchRequestDTO = new SearchRequestDTO();
+        //then
+        Assertions.assertThrows(SpiceValidation.class, () -> {
+            labTestCustomizationService.validateLabTestCustomization(searchRequestDTO);
+        });
+
+        //given
+        SearchRequestDTO requestDTO = new SearchRequestDTO(TestConstants.NAME, TestConstants.ONE);
+        //when
+        when(labTestCustomizationRepository.findByTestNameIgnoreCaseAndCountryIdAndIsDeletedFalseAndIsActiveTrue(requestDTO.getName(), requestDTO.getCountryId())).thenReturn(labTestCustomization);
+        //then
+        Assertions.assertThrows(SpiceValidation.class, () -> {
+            labTestCustomizationService.validateLabTestCustomization(requestDTO);
+        });
+
+        //given
+        SearchRequestDTO request = TestDataProvider.getSearchRequestDTO();
+        request.setName(TestConstants.NAME);
+        request.setCountryId(1L);
+        //when
+        when(labTestCustomizationRepository.findByTestNameIgnoreCaseAndCountryIdAndIsDeletedFalseAndIsActiveTrue(
+                request.getName(), request.getCountryId())).thenReturn(null);
+        //then
+        Boolean response = labTestCustomizationService.validateLabTestCustomization(request);
+        Assertions.assertTrue(response);
+        Assertions.assertEquals(Boolean.TRUE, response);
     }
 }
