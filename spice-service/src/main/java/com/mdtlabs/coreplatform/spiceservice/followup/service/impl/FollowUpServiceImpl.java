@@ -92,6 +92,7 @@ public class FollowUpServiceImpl implements FollowUpService {
         callRegister.setIsCompleted(Boolean.FALSE);
         callRegister.setIsWrongNumber(Boolean.FALSE);
         callRegister.setAttempts(Constants.ZERO);
+        callRegister.setVisits(Constants.ZERO);
         callRegister.setCreatedBy(followUp.getProvenance().getSpiceUserId());
         callRegister.setUpdatedBy(followUp.getProvenance().getSpiceUserId());
         callRegister = callRegisterRepository.save(callRegister);

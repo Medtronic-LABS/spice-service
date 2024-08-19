@@ -168,15 +168,16 @@ public class StaticDataServiceImpl implements StaticDataService {
         List<Menu> menus = menuRepository.findByRoleNameIn(roleNames);
         Menu menu = (!Objects.isNull(menus) && !menus.isEmpty()) ? menus.getFirst() : null;
         if (!Objects.isNull(menu)) {
+            List<Map<String, Object>> mergedMenus = new ArrayList<>();
             Set<Object> menuNames = new HashSet<>();
-            menu.setMenus(new ArrayList<>());
             menus.forEach(value -> {
                 value.getMenus().forEach(menuItem -> {
                     if (menuNames.add(menuItem.get(Constants.NAME))) {
-                        menu.getMenus().add(menuItem);
+                        mergedMenus.add(menuItem);
                     }
                 });
             });
+            menu.setMenus(mergedMenus);
         }
         return menu;
     }
