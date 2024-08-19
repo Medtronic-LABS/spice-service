@@ -2,10 +2,8 @@ package com.mdtlabs.coreplatform.spiceservice.patient.controller;
 
 import java.util.List;
 import java.util.Map;
-import java.util.Objects;
 
-import com.mdtlabs.coreplatform.commonservice.common.exception.Validation;
-import com.mdtlabs.coreplatform.spiceservice.common.Constants;
+import com.mdtlabs.coreplatform.commonservice.common.Constants;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.PatientDetailsDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.PatientRequestDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.DiagnosisDTO;
@@ -24,6 +22,7 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
+import org.springframework.web.bind.annotation.RequestHeader;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
@@ -68,9 +67,9 @@ public class PatientController {
      * @return A {@link SuccessResponse} containing a list of patients matching the criteria.
      */
     @PostMapping("/list")
-    public SuccessResponse<Map<String, Object>> getPatient(@RequestBody PatientRequestDTO patientRequestDTO) {
+    public SuccessResponse<Map<String, Object>> getPatient(@RequestBody PatientRequestDTO patientRequestDTO)  {
         return new SuccessResponse<>(SuccessCode.PATIENT_SEARCH,
-                patientService.getPatientList(patientRequestDTO), HttpStatus.OK);
+                patientService. getPatientList(patientRequestDTO), HttpStatus.OK);
     }
 
     /**

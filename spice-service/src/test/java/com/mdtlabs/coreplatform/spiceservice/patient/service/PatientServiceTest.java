@@ -106,18 +106,17 @@ public class PatientServiceTest {
     void getPatientList() {
         //given
         PatientRequestDTO patientRequestDTO = new PatientRequestDTO();
-        patientRequestDTO.setVillageIds(List.of(TestConstants.ONE));
         TestDataProvider.init();
         TestDataProvider.getStaticMock();
 
         //when
+        when(adminServiceApiInterface.getFacilityVillagesByTenantId(CommonUtil.getAuthToken(),
+                CommonUtil.getClient(), TestConstants.ONE)).thenReturn(List.of(TestConstants.ONE));
         when(fhirServiceApiInterface.getPatientDetails(CommonUtil.getAuthToken(), CommonUtil.getClient(), new PatientDTO())).thenReturn(new PatientDetailsDTO());
 
         //then
         Map<String, Object> response = patientService.getPatientList(patientRequestDTO);
         Assertions.assertNotNull(response);
-        patientRequestDTO.setVillageIds(null);
-        Assertions.assertThrows(SpiceValidation.class, () -> patientService.getPatientList(patientRequestDTO));
         TestDataProvider.cleanUp();
     }
 

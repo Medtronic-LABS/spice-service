@@ -407,4 +407,34 @@ class HealthFacilityServiceTest {
                 UserContextHolder.getUserDto().getClient(), requestDto);
         TestDataProvider.cleanUp();
     }
+
+    @Test
+    public void getFacilityVillageIdsByTenantId() {
+        HealthFacility healthFacility = TestDataProvider.getHealthFacility();
+        TestDataProvider.init();
+        TestDataProvider.getStaticMock();
+
+        when(healthFacilityRepository.findByTenantIdAndIsDeletedFalse(TestConstants.ONE)).thenReturn(healthFacility);
+
+        List<Long> response = healthFacilityService.getFacilityVillageIdsByTenantId();
+        Assertions.assertNotNull(response);
+        assertEquals(TestConstants.ONE, response.size());
+
+        healthFacility.setLinkedVillages(new ArrayList<>());
+        when(healthFacilityRepository.findByTenantIdAndIsDeletedFalse(TestConstants.ONE)).thenReturn(healthFacility);
+
+        response = healthFacilityService.getFacilityVillageIdsByTenantId();
+        Assertions.assertNotNull(response);
+        assertEquals(TestConstants.ZERO, response.size());
+
+        healthFacility.setLinkedVillages(null);
+        when(healthFacilityRepository.findByTenantIdAndIsDeletedFalse(TestConstants.ONE)).thenReturn(healthFacility);
+
+        response = healthFacilityService.getFacilityVillageIdsByTenantId();
+        Assertions.assertEquals(new ArrayList<>(), response);
+
+        when(healthFacilityRepository.findByTenantIdAndIsDeletedFalse(TestConstants.ONE)).thenReturn(null);
+        assertThrows(DataNotFoundException.class, () -> healthFacilityService.getFacilityVillageIdsByTenantId());
+        TestDataProvider.cleanUp();
+    }
 }

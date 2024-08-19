@@ -23,6 +23,7 @@ import com.mdtlabs.coreplatform.adminservice.repository.HealthFacilityRepository
 import com.mdtlabs.coreplatform.adminservice.repository.VillageRepository;
 import com.mdtlabs.coreplatform.adminservice.service.ClinicalWorkflowService;
 import com.mdtlabs.coreplatform.adminservice.service.HealthFacilityService;
+import com.mdtlabs.coreplatform.commonservice.common.contexts.UserSelectedTenantContextHolder;
 import com.mdtlabs.coreplatform.commonservice.common.CommonUtil;
 import com.mdtlabs.coreplatform.commonservice.common.Constants;
 import com.mdtlabs.coreplatform.commonservice.common.contexts.UserContextHolder;
@@ -323,5 +324,17 @@ public class HealthFacilityServiceImpl implements HealthFacilityService {
             throw new BadRequestException(27012);
         }
         userServiceApiInterface.validatePeerSupervisors(CommonUtil.getAuthToken(), CommonUtil.getAuthCookie(), CommonUtil.getClient(),request);
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    public List<Long> getFacilityVillageIdsByTenantId() {
+        HealthFacility healthFacility = healthFacilityRepository.findByTenantIdAndIsDeletedFalse(UserSelectedTenantContextHolder.get());
+        if (Objects.isNull(healthFacility)) {
+            throw new DataNotFoundException(27007);
+        }
+        return Objects.isNull(healthFacility.getLinkedVillages()) || healthFacility.getLinkedVillages().isEmpty() ? new ArrayList<>() :
+            healthFacility.getLinkedVillages().stream().map(BaseEntity::getId).toList();
     }
 }

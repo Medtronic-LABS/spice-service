@@ -4,19 +4,15 @@ import java.util.List;
 import java.util.Map;
 
 import org.springframework.cloud.openfeign.FeignClient;
-import org.springframework.http.MediaType;
-import org.springframework.http.ResponseEntity;
+
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestHeader;
 
 import com.mdtlabs.coreplatform.commonservice.common.Constants;
-import com.mdtlabs.coreplatform.commonservice.common.model.dto.SearchRequestDTO;
-import com.mdtlabs.coreplatform.commonservice.common.model.dto.UserResponseDTO;
 import com.mdtlabs.coreplatform.commonservice.common.model.dto.VillageDTO;
 import com.mdtlabs.coreplatform.commonservice.common.model.entity.ClinicalWorkflow;
-import com.mdtlabs.coreplatform.commonservice.common.model.entity.HealthFacility;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.HealthFacilityDTO;
 
 /**
@@ -131,5 +127,20 @@ public interface AdminServiceApiInterface {
      */
     @PostMapping("/clinical-workflow/get-workflows")
     List<ClinicalWorkflow> getClinicalWorkflows(@RequestHeader("Authorization") String token, @RequestHeader("client") String client, @RequestBody List<Long> ids);
+
+    /**
+     * <p>
+     * This method retrives a list of Village Ids that are linked to the given HealthFacility.
+     * </p>
+     *
+     * @param authorization  The authorization token provided in the "Authorization" header.
+     * @param client The client information provided in the "client" header.
+     * @param tenantId  The tenant ID of the HealthFacility
+     * @return A list of {@link Long} representing villages that are linked to a HealthFacility.
+     */
+    @PostMapping("/healthfacility/villages/id")
+    List<Long> getFacilityVillagesByTenantId(@RequestHeader(Constants.AUTHORIZATION) String authorization,
+                                             @RequestHeader(Constants.CLIENT) String client,
+                                             @RequestHeader(Constants.HEADER_TENANT_ID) Long tenantId);
 
 }

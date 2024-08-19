@@ -156,4 +156,17 @@ public interface HealthFacilityRepository extends JpaRepository<HealthFacility, 
      * @return HealthFacility
      */
     HealthFacility findByFhirIdAndIsDeletedFalseAndIsActiveTrue(String fhirId);
+
+    /**
+     * Retrieves a HealthFacility entity by its TenantID, ensuring it has not been marked as deleted.
+     * <p>
+     * This method is used to fetch a single HealthFacility entity based on its unique tenant identifier,
+     * provided that the entity has not been marked as deleted. It is particularly useful for operations
+     * that require fetching active health facility records.
+     * </p>
+     *
+     * @param tenantId {@link Long} The unique identifier of the HealthFacility entity to retrieve.
+     * @return {@link HealthFacility} The HealthFacility entity if found and not deleted, null otherwise.
+     */
+    HealthFacility findByTenantIdAndIsDeletedFalse(Long tenantId);
 }

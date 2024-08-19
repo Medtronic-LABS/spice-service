@@ -213,4 +213,14 @@ public interface HealthFacilityService {
      * @param request - request Object
      */
     void validateHealthFacility(SearchRequestDTO request);
+
+    /**
+     * Retrieves a list of village Ids linked to a particular Health facility by health facility's Tenant ID.
+     * <p>
+     * This method fetches IDs of the villages linked to health facility, identified by the tenant ID.
+     * </p>
+     *
+     * @return A list of {@link Long}  representing the Village ID located in the specified Health Facility.
+     */
+    List<Long> getFacilityVillageIdsByTenantId();
 }

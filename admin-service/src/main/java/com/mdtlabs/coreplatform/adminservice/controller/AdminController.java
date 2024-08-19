@@ -11,6 +11,7 @@ import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestBody;
+import org.springframework.web.bind.annotation.RequestHeader;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
@@ -20,7 +21,8 @@ import com.mdtlabs.coreplatform.adminservice.model.dto.HealthFacilityDTO;
 import com.mdtlabs.coreplatform.adminservice.model.dto.RequestDTO;
 import com.mdtlabs.coreplatform.adminservice.service.CountryService;
 import com.mdtlabs.coreplatform.adminservice.service.HealthFacilityService;
-import com.mdtlabs.coreplatform.commonservice.common.CommonUtil;
+import com.mdtlabs.coreplatform.commonservice.common.Constants;
+import com.mdtlabs.coreplatform.commonservice.common.contexts.UserSelectedTenantContextHolder;
 import com.mdtlabs.coreplatform.commonservice.common.logger.Logger;
 import com.mdtlabs.coreplatform.commonservice.common.model.dto.CountryDTO;
 import com.mdtlabs.coreplatform.commonservice.common.model.dto.CountryRequestDTO;
@@ -413,5 +415,20 @@ public class AdminController {
     public SuccessResponse<String> validateHealthFacility(@RequestBody SearchRequestDTO requestDto) {
         healthFacilityService.validateHealthFacility(requestDto);
         return new SuccessResponse<>(SuccessCode.GET_VILLAGE_LIST, HttpStatus.OK);
+    }
+
+    /**
+     * Retrieves a list of villages IDs based on the provided tenant ID.
+     * <p>
+     * This endpoint handles request that requires to get IDs of villages linked to a HealthFacility by using
+     * health facility's tenant ID. It return a collection of {@link List<Long>} with village IDs of the given HealthFacility
+     * </p>
+     *
+     * @param tenantId {@link Long} Tenant ID of a Health Facility
+     * @return a {@link List<Long>} which contains list of linked Village IDs.
+     */
+    @PostMapping("/healthfacility/villages/id")
+    public List<Long> getFacilityVillageIdsByTenantId() {
+        return healthFacilityService.getFacilityVillageIdsByTenantId();
     }
 }

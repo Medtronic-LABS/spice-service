@@ -7,6 +7,7 @@ import java.util.Objects;
 import java.util.Set;
 
 import com.mdtlabs.coreplatform.commonservice.common.CommonUtil;
+import com.mdtlabs.coreplatform.commonservice.common.contexts.UserSelectedTenantContextHolder;
 import com.mdtlabs.coreplatform.commonservice.common.exception.SpiceValidation;
 import com.mdtlabs.coreplatform.commonservice.common.model.dto.VillageDTO;
 import com.mdtlabs.coreplatform.spiceservice.apiinterface.AdminServiceApiInterface;
@@ -90,9 +91,9 @@ public class PatientServiceImpl implements PatientService {
      */
     @Override
     public Map<String, Object> getPatientList(PatientRequestDTO patientRequestDTO) {
-        if (Objects.isNull(patientRequestDTO.getVillageIds())) {
-            throw new SpiceValidation(1008);
-        }
+        List<Long> villageIds = adminServiceApiInterface.getFacilityVillagesByTenantId(
+                CommonUtil.getAuthToken(), CommonUtil.getClient(), UserSelectedTenantContextHolder.get());
+        patientRequestDTO.setVillageIds(villageIds);
         return fhirServiceApiInterface.getPatientList(CommonUtil.getAuthToken(), CommonUtil.getClient(), patientRequestDTO);
     }
 

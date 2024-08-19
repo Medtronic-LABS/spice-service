@@ -7,6 +7,7 @@ import static org.mockito.Mockito.when;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Optional;
 
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.DisplayName;
@@ -309,5 +310,14 @@ public class AdminControllerTest {
         doNothing().when(healthFacilityService).validateHealthFacility(requestDTO);
         SuccessResponse<String> response = adminController.validateHealthFacility(requestDTO);
         Assertions.assertNotNull(response);
+    }
+
+    @Test
+    void testGetFacilityVillageIdsByTenantId() {
+        when(healthFacilityService.getFacilityVillageIdsByTenantId()).thenReturn(List.of(TestConstants.ONE));
+
+        List<Long> response = adminController.getFacilityVillageIdsByTenantId();
+        Assertions.assertNotNull(response);
+        Assertions.assertEquals(TestConstants.ONE, response.size());
     }
 }
