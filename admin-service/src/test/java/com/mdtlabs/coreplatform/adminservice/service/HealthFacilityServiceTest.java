@@ -1,10 +1,13 @@
 package com.mdtlabs.coreplatform.adminservice.service;
 
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
+import java.util.Set;
 
+import com.mdtlabs.coreplatform.adminservice.model.dto.HealthFacilityFilterDTO;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
@@ -197,9 +200,10 @@ class HealthFacilityServiceTest {
 
         List<HealthFacility> healthFacilities = List.of(TestDataProvider.getHealthFacility());
         Page<HealthFacility> hfPage = new PageImpl<>(healthFacilities);
-        List<Long> tenantIds = List.of(1l);
+        List<Long> tenantIdsList = List.of(TestConstants.ONE);
+        Set<Long> tenantIds = Set.of(1l);
         when(CommonUtil.isValidSearchData(requestDTO.getSearchTerm(), Constants.SEARCH_TERM)).thenReturn(true);
-        when(organizationUtil.getParentChildTenantMap()).thenReturn(Map.of(TestConstants.ONE, tenantIds));
+        when(organizationUtil.getParentChildTenantMap()).thenReturn(Map.of(TestConstants.ONE, tenantIdsList));
         when(healthFacilityRepository.getHealthFacilities(requestDTO.getSearchTerm() , requestDTO.getCountryId(), tenantIds,  pageable)).thenReturn(hfPage);
 
         ResponseListDTO<HealthFacilityDTO> responseListDTO = healthFacilityService.getHealthFacilities(requestDTO);
@@ -212,25 +216,25 @@ class HealthFacilityServiceTest {
         requestDTO.setUserBased(true);
         requestDTO.setLimit(0);
         pageable = null;
-        when(organizationUtil.getParentChildTenantMap()).thenReturn(Map.of(TestConstants.ONE, tenantIds));
+        when(organizationUtil.getParentChildTenantMap()).thenReturn(Map.of(TestConstants.ONE, tenantIdsList));
         when(healthFacilityRepository.getHealthFacilities(requestDTO.getSearchTerm() ,requestDTO.getCountryId(), tenantIds,  pageable)).thenReturn(hfPage);
         responseListDTO = healthFacilityService.getHealthFacilities(requestDTO);
         assertNotNull(responseListDTO);
 
         hfPage = null;
-        when(organizationUtil.getParentChildTenantMap()).thenReturn(Map.of(TestConstants.ONE, tenantIds));
+        when(organizationUtil.getParentChildTenantMap()).thenReturn(Map.of(TestConstants.ONE, tenantIdsList));
         when(healthFacilityRepository.getHealthFacilities(requestDTO.getSearchTerm() ,requestDTO.getCountryId(), tenantIds,  pageable)).thenReturn(hfPage);
         responseListDTO = healthFacilityService.getHealthFacilities(requestDTO);
         assertNotNull(responseListDTO);
 
         healthFacilities = new ArrayList<>();
         hfPage = new PageImpl<>(healthFacilities);
-        when(organizationUtil.getParentChildTenantMap()).thenReturn(Map.of(TestConstants.ONE, tenantIds));
+        when(organizationUtil.getParentChildTenantMap()).thenReturn(Map.of(TestConstants.ONE, tenantIdsList));
         when(healthFacilityRepository.getHealthFacilities(requestDTO.getSearchTerm() ,requestDTO.getCountryId(), tenantIds,  pageable)).thenReturn(hfPage);
         responseListDTO = healthFacilityService.getHealthFacilities(requestDTO);
         assertNotNull(responseListDTO);
 
-        when(organizationUtil.getParentChildTenantMap()).thenReturn(Map.of(TestConstants.ONE, tenantIds));
+        when(organizationUtil.getParentChildTenantMap()).thenReturn(Map.of(TestConstants.ONE, tenantIdsList));
         when(CommonUtil.isValidSearchData(requestDTO.getSearchTerm(), Constants.SEARCH_TERM)).thenReturn(false);
         responseListDTO = healthFacilityService.getHealthFacilities(requestDTO);
         assertNotNull(responseListDTO);
@@ -447,5 +451,58 @@ class HealthFacilityServiceTest {
         when(healthFacilityRepository.findByTenantIdAndIsDeletedFalse(TestConstants.ONE)).thenReturn(null);
         assertThrows(DataNotFoundException.class, () -> healthFacilityService.getFacilityVillageIdsByTenantId());
         TestDataProvider.cleanUp();
+
+    @Test
+    void testGetHealthFacilitiesFilter() {
+        // Given
+        HealthFacilityFilterDTO filterDTO = TestDataProvider.getHealthFacilityFilterDTO();
+        SearchRequestDTO searchRequestDTO = TestDataProvider.getSearchRequestDto(Constants.ACTIVE, Constants.ZERO, Constants.ZERO);
+        searchRequestDTO.setTenantId(TestConstants.ONE);
+
+        // When
+        when(organizationUtil.getParentChildTenantMap()).thenReturn(Map.of(TestConstants.ONE, List.of(TestConstants.ONE)));
+        when(healthFacilityRepository.getHealthFacilities(searchRequestDTO.getSearchTerm(),  searchRequestDTO.getCountryId(), Set.of(TestConstants.ONE), null)).thenReturn(new PageImpl<>(List.of(TestDataProvider.getHealthFacility())));
+
+        //then
+        ResponseListDTO<HealthFacilityFilterDTO> response = healthFacilityService.getHealthFacilitiesFilter(searchRequestDTO);
+        assertNotNull(response);
+        assertEquals(filterDTO, response.getData().getFirst());
+        assertEquals(Constants.ONE, response.getData().size());
+    }
+
+    @Test
+    void testGetHealthFacilitiesFilterWithTenantIds() {
+        // Given
+        HealthFacilityFilterDTO filterDTO = TestDataProvider.getHealthFacilityFilterDTO();
+        SearchRequestDTO searchRequestDTO = TestDataProvider.getSearchRequestDto(Constants.ACTIVE, Constants.ZERO, Constants.ZERO);
+        searchRequestDTO.setTenantIds(List.of(TestConstants.ONE));
+
+        // When
+        when(organizationUtil.getParentChildTenantMap()).thenReturn(Map.of(TestConstants.ONE, List.of(TestConstants.ONE)));
+        when(healthFacilityRepository.getHealthFacilities(searchRequestDTO.getSearchTerm(),  searchRequestDTO.getCountryId(), Set.of(TestConstants.ONE), null)).thenReturn(new PageImpl<>(List.of(TestDataProvider.getHealthFacility())));
+
+        //then
+        ResponseListDTO<HealthFacilityFilterDTO> response = healthFacilityService.getHealthFacilitiesFilter(searchRequestDTO);
+        assertNotNull(response);
+        assertEquals(filterDTO, response.getData().getFirst());
+        assertEquals(Constants.ONE, response.getData().size());
+    }
+
+    @Test
+    void testGetHealthFacilitiesFilterWithNullIds() {
+        // Given
+        HealthFacilityFilterDTO filterDTO = TestDataProvider.getHealthFacilityFilterDTO();
+        SearchRequestDTO searchRequestDTO = TestDataProvider.getSearchRequestDto(Constants.ACTIVE, Constants.ZERO, Constants.ZERO);
+        searchRequestDTO.setTenantIds(List.of(TestConstants.ONE));
+
+        // When
+        when(organizationUtil.getParentChildTenantMap()).thenReturn(new HashMap<>());
+        when(healthFacilityRepository.getHealthFacilities(searchRequestDTO.getSearchTerm(),  searchRequestDTO.getCountryId(), null, null)).thenReturn(new PageImpl<>(List.of(TestDataProvider.getHealthFacility())));
+
+        //then
+        ResponseListDTO<HealthFacilityFilterDTO> response = healthFacilityService.getHealthFacilitiesFilter(searchRequestDTO);
+        assertNotNull(response);
+        assertEquals(filterDTO, response.getData().getFirst());
+        assertEquals(Constants.ONE, response.getData().size());
     }
 }

@@ -2,7 +2,17 @@ package com.mdtlabs.coreplatform.spiceservice.staticdata.controller;
 
 import java.util.List;
 
-import com.mdtlabs.coreplatform.spiceservice.common.dto.*;
+import com.mdtlabs.coreplatform.commonservice.common.model.dto.SearchRequestDTO;
+import com.mdtlabs.coreplatform.spiceservice.common.Constants;
+import com.mdtlabs.coreplatform.spiceservice.common.dto.FormMetaDTO;
+import com.mdtlabs.coreplatform.spiceservice.common.dto.MedicalReviewStaticDataDTO;
+import com.mdtlabs.coreplatform.spiceservice.common.dto.MenuDTO;
+import com.mdtlabs.coreplatform.spiceservice.common.dto.MetaFormDTO;
+import com.mdtlabs.coreplatform.spiceservice.common.dto.StaticMetaDataResponseDTO;
+import com.mdtlabs.coreplatform.spiceservice.common.dto.StaticUserDataResponseDTO;
+import com.mdtlabs.coreplatform.spiceservice.message.SuccessCode;
+import com.mdtlabs.coreplatform.spiceservice.message.SuccessResponse;
+import com.mdtlabs.coreplatform.spiceservice.staticdata.service.StaticDataService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
 import org.springframework.validation.annotation.Validated;
@@ -13,12 +23,6 @@ import org.springframework.web.bind.annotation.RequestHeader;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
-
-import com.mdtlabs.coreplatform.commonservice.common.model.dto.SearchRequestDTO;
-import com.mdtlabs.coreplatform.spiceservice.common.Constants;
-import com.mdtlabs.coreplatform.spiceservice.message.SuccessCode;
-import com.mdtlabs.coreplatform.spiceservice.message.SuccessResponse;
-import com.mdtlabs.coreplatform.spiceservice.staticdata.service.StaticDataService;
 
 /**
  * StaticDataController provides endpoints for getting static data like forms, etc.
@@ -220,5 +224,19 @@ public class StaticDataController {
     public SuccessResponse<MetaFormDTO> getMetaFormData(@RequestParam(Constants.FORM) String form) {
         return new SuccessResponse<>(SuccessCode.GET_META_DATA,
                 staticDataService.getMetaFormData(form), HttpStatus.OK);
+    }
+
+    /**
+     * <p>
+     * Fetches the menu based on the provided search request.
+     * </p>
+     *
+     * @param searchRequestDTO {@link SearchRequestDTO} the search request containing criteria for fetching the menu
+     * @return {@link SuccessResponse<MenuDTO>} the response containing the menu data and HTTP status
+     */
+    @PostMapping("/menu")
+    public SuccessResponse<MenuDTO> getMenu(@RequestBody SearchRequestDTO searchRequestDTO) {
+        return new SuccessResponse<>(SuccessCode.GET_MENU,
+                staticDataService.getMenu(searchRequestDTO), HttpStatus.OK);
     }
 }

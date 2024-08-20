@@ -14,6 +14,7 @@ import static org.mockito.Mockito.mockStatic;
 import com.mdtlabs.coreplatform.adminservice.model.dto.CountyListDTO;
 import com.mdtlabs.coreplatform.commonservice.common.model.dto.CountyRequestDTO;
 import com.mdtlabs.coreplatform.adminservice.model.dto.DistrictListDTO;
+import com.mdtlabs.coreplatform.adminservice.model.dto.HealthFacilityFilterDTO;
 import com.mdtlabs.coreplatform.commonservice.common.model.dto.DistrictRequestDTO;
 import org.mockito.MockedStatic;
 import org.modelmapper.ModelMapper;
@@ -474,5 +475,9 @@ public class TestDataProvider {
         secondChiefdom.setId(TestConstants.TWO);
         secondChiefdom.setTenantId(TestConstants.TWO);
         return List.of(chiefdom, secondChiefdom);
+    }
+
+    public static HealthFacilityFilterDTO getHealthFacilityFilterDTO() {
+        return modelMapper.map(getHealthFacility(), HealthFacilityFilterDTO.class);
     }
 }

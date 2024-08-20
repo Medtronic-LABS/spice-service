@@ -109,6 +109,9 @@ import com.mdtlabs.coreplatform.spiceservice.staticdata.repository.SystemicExami
 import com.mdtlabs.coreplatform.spiceservice.staticdata.repository.UnitRepository;
 import com.mdtlabs.coreplatform.spiceservice.staticdata.service.FormMetaService;
 import com.mdtlabs.coreplatform.spiceservice.staticdata.service.StaticDataService;
+import com.mdtlabs.coreplatform.commonservice.common.OrganizationUtil;
+import com.mdtlabs.coreplatform.commonservice.common.model.entity.Organization;
+import com.mdtlabs.coreplatform.spiceservice.common.dto.MenuDTO;
 
 /**
  * <p>
@@ -183,6 +186,8 @@ public class StaticDataServiceImpl implements StaticDataService {
 
     private final FormMetaService formMetaService;
 
+    private final OrganizationUtil organizationUtil;
+
     @Autowired
     public StaticDataServiceImpl(ComorbidityRepository comorbidityRepository,
             ComplaintsRepository complaintsRepository,
@@ -213,7 +218,8 @@ public class StaticDataServiceImpl implements StaticDataService {
             ExaminationRepository examinationRepository,
             RedisTemplate<String, Map<String, List<MetaDataDTO>>> redisTemplate,
             ObstetricExaminationRepository obstetricExaminationRepository,
-            MetaRepository metaRepository, FormMetaService formMetaService) {
+            MetaRepository metaRepository, FormMetaService formMetaService,
+                                 OrganizationUtil organizationUtil) {
         this.formMetaRepository = formMetaRepository;
         this.userServiceApiInterface = userServiceApiInterface;
         this.menuRepository = menuRepository;
@@ -245,6 +251,7 @@ public class StaticDataServiceImpl implements StaticDataService {
         this.adminServiceApiInterface = adminServiceApiInterface;
         this.metaRepository = metaRepository;
         this.formMetaService = formMetaService;
+        this.organizationUtil = organizationUtil;
     }
 
     @Value("${app.smart-anc}")
@@ -303,7 +310,7 @@ public class StaticDataServiceImpl implements StaticDataService {
                 : userResponse.getVillages().stream().map(VillageDTO::getId).toList();
         response.setVillages(
                 adminServiceApiInterface.getVillageByIds(CommonUtil.getAuthToken(), userDTO.getClient(), villageIds));
-        Menu menu = menuRepository.findByRoleName(userDTO.getRoles().get(0).getName());
+        Menu menu = getMenuByRoleName(userDTO.getRoles().getFirst().getName(), userDTO.getCountry().getId());
         modelMapper.getConfiguration().setMatchingStrategy(MatchingStrategies.STRICT);
         response.setFrequency(modelMapper.map(metaRepository.findByCategory(Constants.MEDICATION_FREQUENCY), new TypeToken<List<FrequencyDTO>>() {
         }.getType()));
@@ -411,8 +418,8 @@ public class StaticDataServiceImpl implements StaticDataService {
 
     /**
      * Gets a country wise NCD meta forms for screening, enrollment and assessment based on health facility and culture.
-     * 
-     * @param healthFacility user's healthfacility 
+     *
+     * @param healthFacility user's healthfacility
      * @param cultureId user's culture values
      * @return MetaDTO
      */
@@ -455,8 +462,8 @@ public class StaticDataServiceImpl implements StaticDataService {
             response.setCustomizedWorkflow(customizedModules);
         }
         List<ClinicalWorkflow> unSelectedClinicalWorkflows = adminServiceApiInterface.getUnSelectedClinicalWorkFlows(CommonUtil.getAuthToken(), UserSelectedTenantContextHolder.get(),
-                selectedClinicalWorkflows.stream().map(BaseEntity::getId).toList()); 
-        
+                selectedClinicalWorkflows.stream().map(BaseEntity::getId).toList());
+
         List<String> unselectedWorkflowNames = unSelectedClinicalWorkflows.stream().map(ClinicalWorkflow::getWorkflowName).toList();
 
         List<CountryCustomization> countryCustomizations = adminServiceApiInterface
@@ -480,7 +487,7 @@ public class StaticDataServiceImpl implements StaticDataService {
         response.setEnrollment(enrollment);
         response.setAssessment(assessment);
         response.setScreening(screening);
-        response.setModelQuestions(getModelQuestions(UserContextHolder.getUserDto().getCountry().getId(), cultureId, 
+        response.setModelQuestions(getModelQuestions(UserContextHolder.getUserDto().getCountry().getId(), cultureId,
                 selectedClinicalWorkflows.stream().map(ClinicalWorkflow::getWorkflowName).toList()));
         return response;
     }
@@ -693,7 +700,7 @@ public class StaticDataServiceImpl implements StaticDataService {
      * @return List of meta data
      */
     private Map<String, List<MetaDataDTO>> setMetaDateCache() {
-        
+
         Map<String, List<MetaDataDTO>> valuesMap = redisTemplate.opsForValue().get(Constants.META);
         if (Objects.isNull(valuesMap)) {
             modelMapper.getConfiguration().setMatchingStrategy(MatchingStrategies.STRICT);
@@ -767,7 +774,7 @@ public class StaticDataServiceImpl implements StaticDataService {
 
     /**
      * Sets all meta datas into redis.
-     * 
+     *
      * @param metas redistemplate
      * @return Map<String, List<MetaDataDTO>>
      */
@@ -882,7 +889,7 @@ public class StaticDataServiceImpl implements StaticDataService {
                 }
                 questions.get(question.getType()).add(question);
             }
-    
+
             ObjectMapper objectMapper = new ObjectMapper();
             for (List<MetaDataDTO> question : questions.values()) {
                 try {
@@ -948,7 +955,7 @@ public class StaticDataServiceImpl implements StaticDataService {
             assessment.setForms(customization);
         }
     }
- 
+
     /**
      * {@inheritDoc}
      */
@@ -977,12 +984,51 @@ public class StaticDataServiceImpl implements StaticDataService {
     /**
      * {@inheritDoc}
      */
-    public MetaFormDTO getMetaFormData(String form) {
-        FormMetaUi obj = formMetaService.getMetaForms(form);
-        if (null == obj) {
-            return null;
-        }
-        return new MetaFormDTO(obj.getId(), obj.getFormName(),
-                obj.getComponents());
+    public MetaFormDTO getMetaFormData(String form){
+            FormMetaUi obj = formMetaService.getMetaForms(form);
+            if (null == obj) {
+                return null;
+            }
+            return new MetaFormDTO(obj.getId(), obj.getFormName(),
+                    obj.getComponents());
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    public MenuDTO getMenu(SearchRequestDTO searchRequestDTO) {
+        List<Organization> organizations = userServiceApiInterface.getOrganizationsByFormName(CommonUtil.getAuthToken(), UserContextHolder.getUserDto().getClient(), searchRequestDTO.getFormName());
+        Map<Long, List<Long>> parentChildIds = organizationUtil.getParentChildTenantMap();
+        Map<Organization, List<Long>> parentIdMap = new HashMap<>();
+
+        organizations.forEach(organization -> {
+            parentIdMap.put(organization, parentChildIds.get(organization.getId()));
+        });
+        Organization organization = parentIdMap.entrySet().stream().filter(entry -> entry.getValue().contains(searchRequestDTO.getTenantId())).findFirst().map(Map.Entry::getKey).orElse(new Organization());
+        MenuDTO menuDTO = modelMapper.map(getMenuByRoleName(UserContextHolder.getUserDto().getRoles().getFirst().getName(), searchRequestDTO.getCountryId()), MenuDTO.class);
+        menuDTO.setFormDataId(organization.getFormDataId());
+        menuDTO.setTenantId(organization.getId());
+        menuDTO.setFormName(organization.getFormName());
+        return menuDTO;
+    }
+
+    /**
+     * <p>
+     * Retrieves the menu for a given role name and country ID.
+     * </p>
+     *
+     * @param roleName  {@link String} the name of the role for which the menu is to be retrieved
+     * @param countryId {@link Long} the ID of the country for which the menu is to be retrieved
+     * @return the menu corresponding to the given role name and country ID, or a default menu if no specific menu is found
+     */
+    private Menu getMenuByRoleName(String roleName, Long countryId) {
+        List<Menu> menus = menuRepository.getMenuByRole(roleName, countryId);
+        return menus.stream()
+                .filter(sideMenu -> (Objects.nonNull(countryId) && countryId.equals(sideMenu.getCountryId())))
+                .findFirst()
+                .orElse(menus.stream()
+                        .filter(sideMenu -> Objects.isNull(sideMenu.getCountryId()))
+                        .findFirst()
+                        .orElse(new Menu()));
     }
 }

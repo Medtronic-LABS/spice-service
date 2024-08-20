@@ -389,7 +389,19 @@ public class HealthFacilityServiceImpl implements HealthFacilityService {
             pageable = Pagination.setPagination(request.getSkip(), request.getLimit(), Constants.UPDATED_AT,
                     Constants.BOOLEAN_FALSE);
         }
-        List<Long> tenantIds = Objects.nonNull(request.getTenantId()) ? organizationUtil.getParentChildTenantMap().get(request.getTenantId()) : null;
+        Set<Long> tenantIds = new HashSet<>();
+
+        if (Objects.nonNull(request.getTenantId())) {
+            tenantIds.addAll(organizationUtil.getParentChildTenantMap().get(request.getTenantId()));
+        } else if (Objects.nonNull(request.getTenantIds())) {
+            for (Long tenantId : request.getTenantIds()) {
+                List<Long> ids = organizationUtil.getParentChildTenantMap().get(tenantId);
+                if (Objects.nonNull(ids)) {
+                    tenantIds.addAll(organizationUtil.getParentChildTenantMap().get(tenantId));
+                }
+            }
+        }
+        tenantIds = tenantIds.isEmpty() ? null : tenantIds;
         return healthFacilityRepository.getHealthFacilities(request.getSearchTerm(), request.getCountryId(), tenantIds, pageable);
     }
 

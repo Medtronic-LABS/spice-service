@@ -40,5 +40,8 @@ public class Menu extends BaseEntity {
 
     @Type(value = JsonBinaryType.class)
     @Column(name = FieldConstants.JSON_DISPLAY_VALUES)
-    private Map<String, Object> jsonDisplayValues;    
+    private Map<String, Object> jsonDisplayValues;
+
+    @Column(name =  FieldConstants.COUNTRY_ID)
+    private Long countryId;
 }

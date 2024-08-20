@@ -1,10 +1,16 @@
 package com.mdtlabs.coreplatform.spiceservice.staticdata.service;
 
 import java.util.List;
-import java.util.Map;
 
 import com.mdtlabs.coreplatform.commonservice.common.model.dto.SearchRequestDTO;
-import com.mdtlabs.coreplatform.spiceservice.common.dto.*;
+import com.mdtlabs.coreplatform.spiceservice.common.dto.DiseaseCategoryDTO;
+import com.mdtlabs.coreplatform.spiceservice.common.dto.FormMetaDTO;
+import com.mdtlabs.coreplatform.spiceservice.common.dto.MedicalReviewStaticDataDTO;
+import com.mdtlabs.coreplatform.spiceservice.common.dto.MenuDTO;
+import com.mdtlabs.coreplatform.spiceservice.common.dto.MetaDTO;
+import com.mdtlabs.coreplatform.spiceservice.common.dto.MetaFormDTO;
+import com.mdtlabs.coreplatform.spiceservice.common.dto.StaticMetaDataResponseDTO;
+import com.mdtlabs.coreplatform.spiceservice.common.dto.StaticUserDataResponseDTO;
 
 /**
  * <p>
@@ -103,4 +109,14 @@ public interface StaticDataService {
      * @return Meta form Static data
      */
     MetaFormDTO getMetaFormData(String form);
+
+    /**
+     * <p>
+     * Retrieves the menu based on the search request.
+     * </p>
+     *
+     * @param searchRequestDTO the search request containing criteria for fetching the menu
+     * @return the MenuDTO object that matches the search criteria
+     */
+    MenuDTO getMenu(SearchRequestDTO searchRequestDTO);
 }

@@ -5,6 +5,11 @@ import java.util.List;
 import org.springframework.data.jpa.repository.JpaRepository;
 
 import com.mdtlabs.coreplatform.spiceservice.common.model.Menu;
+import org.springframework.data.jpa.repository.Query;
+import org.springframework.data.repository.query.Param;
+import org.springframework.stereotype.Repository;
+
+import java.util.List;
 
 /**
  * <p>
@@ -14,7 +19,10 @@ import com.mdtlabs.coreplatform.spiceservice.common.model.Menu;
  * Otherwise its perform like HQL default value for nativeQuery FALSE
  * </p>
  */
+@Repository
 public interface MenuRepository extends JpaRepository<Menu, Long> {
+
+    String GET_MENU = "SELECT menu FROM Menu as menu WHERE roleName =:name AND (countryId =:countryId OR countryId IS NULL)";
 
     /**
      * Finds menu by roleName.
@@ -32,4 +40,14 @@ public interface MenuRepository extends JpaRepository<Menu, Long> {
      */
     List<Menu> findByRoleNameIn(List<String> roleNames);
 
+    /**
+     * Finds menu by roleName and countryId.
+     *
+     * @param name      the name of the role
+     * @param countryId the ID of the country
+     * @return a list of Menu objects that match the roleName and countryId criteria
+     */
+    @Query(GET_MENU)
+    List<Menu> getMenuByRole(@Param("name") String name, @Param("countryId") Long countryId);
+    
 }

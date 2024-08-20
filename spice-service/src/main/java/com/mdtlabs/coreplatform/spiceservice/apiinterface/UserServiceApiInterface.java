@@ -2,6 +2,7 @@ package com.mdtlabs.coreplatform.spiceservice.apiinterface;
 
 import java.util.List;
 
+import com.mdtlabs.coreplatform.commonservice.common.model.entity.Organization;
 import org.springframework.cloud.openfeign.FeignClient;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.PathVariable;
@@ -13,6 +14,7 @@ import com.mdtlabs.coreplatform.commonservice.common.Constants;
 import com.mdtlabs.coreplatform.commonservice.common.model.dto.SearchRequestDTO;
 import com.mdtlabs.coreplatform.commonservice.common.model.dto.UserResponseDTO;
 import com.mdtlabs.coreplatform.commonservice.common.model.dto.UserVillageDTO;
+
 
 /**
  * Feign client interface for interacting with the user-service.
@@ -74,4 +76,17 @@ public interface UserServiceApiInterface {
                                                     @RequestHeader(Constants.CLIENT) String client, @RequestBody
                                                             SearchRequestDTO request);
 
+    /**
+     * <p>
+     * Retrieves a list of organizations by the specified form name.
+     * </p>
+     * 
+     * @param authorization the authorization token for the request
+     * @param client        the client identifier for the request
+     * @param formName      the name of the form associated with the organizations
+     * @return a list of organizations that match the specified form name
+     */
+    @PostMapping("/organization/organizations-by-form-name/{formName}")
+    List<Organization> getOrganizationsByFormName(@RequestHeader(Constants.AUTHORIZATION) String authorization,
+                                                  @RequestHeader(Constants.CLIENT) String client, @PathVariable(Constants.FORM_NAME) String formName);
 }

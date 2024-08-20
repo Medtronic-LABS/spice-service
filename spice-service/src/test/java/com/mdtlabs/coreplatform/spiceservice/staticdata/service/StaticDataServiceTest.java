@@ -2,12 +2,19 @@ package com.mdtlabs.coreplatform.spiceservice.staticdata.service;
 
 import java.util.ArrayList;
 import java.util.Collections;
-import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
-import org.bouncycastle.pqc.jcajce.provider.xmss.XMSSMTSignatureSpi.withShake128andPrehash;
-import org.junit.jupiter.api.Assertions;
+import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static org.junit.jupiter.api.Assertions.assertNull;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.anyString;
+import static org.mockito.ArgumentMatchers.anyLong;
+import static org.mockito.ArgumentMatchers.eq;
+import static org.mockito.Mockito.mock;
+
+import static org.mockito.Mockito.when;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.InjectMocks;
@@ -22,22 +29,14 @@ import org.springframework.data.redis.core.ValueOperations;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 
-import static org.junit.Assert.assertNotNull;
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.mockito.ArgumentMatchers.any;
-import static org.mockito.Mockito.mock;
-import static org.mockito.Mockito.when;
-
 import com.mdtlabs.coreplatform.commonservice.common.CommonUtil;
 import com.mdtlabs.coreplatform.commonservice.common.contexts.UserContextHolder;
 import com.mdtlabs.coreplatform.commonservice.common.contexts.UserSelectedTenantContextHolder;
-import com.mdtlabs.coreplatform.commonservice.common.contexts.UserTenantsContextHolder;
 import com.mdtlabs.coreplatform.commonservice.common.model.dto.MetaDataDTO;
 import com.mdtlabs.coreplatform.commonservice.common.model.dto.SearchRequestDTO;
 import com.mdtlabs.coreplatform.commonservice.common.model.dto.UserDTO;
 import com.mdtlabs.coreplatform.commonservice.common.model.dto.UserResponseDTO;
 import com.mdtlabs.coreplatform.commonservice.common.model.entity.BaseEntity;
-import com.mdtlabs.coreplatform.commonservice.common.model.entity.ClinicalWorkflow;
 import com.mdtlabs.coreplatform.commonservice.common.model.entity.CountryCustomization;
 import com.mdtlabs.coreplatform.commonservice.common.model.entity.Culture;
 import com.mdtlabs.coreplatform.commonservice.common.model.entity.HealthFacility;
@@ -53,6 +52,7 @@ import com.mdtlabs.coreplatform.spiceservice.common.dto.ExaminationDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.FormMetaDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.HealthFacilityDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.MedicalReviewStaticDataDTO;
+import com.mdtlabs.coreplatform.spiceservice.common.dto.MenuDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.MetaDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.MetaFormDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.ObstetricExaminationDTO;
@@ -88,7 +88,6 @@ import com.mdtlabs.coreplatform.spiceservice.common.model.RiskAlgorithm;
 import com.mdtlabs.coreplatform.spiceservice.common.model.Symptom;
 import com.mdtlabs.coreplatform.spiceservice.common.model.SystemicExaminations;
 import com.mdtlabs.coreplatform.spiceservice.common.model.Unit;
-import com.mdtlabs.coreplatform.spiceservice.staticdata.repository.SymptomRepository;
 import com.mdtlabs.coreplatform.spiceservice.staticdata.repository.ComorbidityRepository;
 import com.mdtlabs.coreplatform.spiceservice.staticdata.repository.ComplaintsRepository;
 import com.mdtlabs.coreplatform.spiceservice.staticdata.repository.ComplicationRepository;
@@ -113,6 +112,7 @@ import com.mdtlabs.coreplatform.spiceservice.staticdata.repository.PhysicalExami
 import com.mdtlabs.coreplatform.spiceservice.staticdata.repository.PresentingComplaintsRepository;
 import com.mdtlabs.coreplatform.spiceservice.staticdata.repository.ReasonRepository;
 import com.mdtlabs.coreplatform.spiceservice.staticdata.repository.RiskAlgorithmRepository;
+import com.mdtlabs.coreplatform.spiceservice.staticdata.repository.SymptomRepository;
 import com.mdtlabs.coreplatform.spiceservice.staticdata.repository.SystemicExaminationRepository;
 import com.mdtlabs.coreplatform.spiceservice.staticdata.repository.UnitRepository;
 import com.mdtlabs.coreplatform.spiceservice.staticdata.service.impl.StaticDataServiceImpl;
@@ -224,12 +224,12 @@ public class StaticDataServiceTest {
         List<Program> programs = List.of(new Program());
         Menu menu = TestDataProvider.getMenu();
 
-        when(adminServiceApiInterface.getHealthFacilitiesByTenants(CommonUtil.getAuthToken(), UserContextHolder.getUserDto().getClient(), 
+        when(adminServiceApiInterface.getHealthFacilitiesByTenants(CommonUtil.getAuthToken(), UserContextHolder.getUserDto().getClient(),
             TestDataProvider.getSetOrganizations().stream().map(BaseEntity::getId).toList())).thenReturn(healthFacilityDTOs);
         when(adminServiceApiInterface.getHealthFacilitiesByChiefdom(CommonUtil.getAuthToken(), UserContextHolder.getUserDto().getClient(), mockResponse.getDefaultHealthFacility().getChiefdom().getId())).thenReturn(healthFacilityDTOs);
         when(cultureRepository.findByIsDeletedFalseAndIsActiveTrue()).thenReturn(cultures);
         when(userServiceApiInterface.getUserVillages(CommonUtil.getAuthToken(), UserContextHolder.getUserDto().getClient(), UserContextHolder.getUserDto().getId())).thenReturn(userResponse);
-        when(menuRepository.findByRoleName(UserContextHolder.getUserDto().getRoles().get(0).getName())).thenReturn(menu);
+        when(menuRepository.getMenuByRole(UserContextHolder.getUserDto().getRoles().get(0).getName(), null)).thenReturn(List.of(menu));
         when(adminServiceApiInterface.getPrograms(CommonUtil.getAuthToken(), CommonUtil.getClient(), healthFacilityDTOs.stream().map(HealthFacilityDTO::getId).toList())).thenReturn(programs);
 
         StaticUserDataResponseDTO actualResponse = staticDataService.getUserStaticData();
@@ -304,10 +304,10 @@ public class StaticDataServiceTest {
         when(formMetaRepository.getFormMetaByFormTypeAndClinicalWorkflowName(any(), any())).thenReturn(formMeta);
         when(modelMapper.map(any(), any())).thenReturn(formMetaDTO);
         FormMetaDTO formMetaDTO1 = staticDataService.getFormDataByFormTypeAndWorkflow("", "");
-        Assertions.assertNotNull(formMetaDTO1);
+        assertNotNull(formMetaDTO1);
         when(formMetaRepository.getFormMetaByFormTypeAndClinicalWorkflowName(any(), any())).thenReturn(null);
         FormMetaDTO formMetaDTO2 = staticDataService.getFormDataByFormTypeAndWorkflow("", "");
-        Assertions.assertNull(formMetaDTO2);
+        assertNull(formMetaDTO2);
     }
 
     @Test
@@ -317,10 +317,10 @@ public class StaticDataServiceTest {
         when(formMetaRepository.getFormMetaByFormType(any())).thenReturn(formMeta);
         when(modelMapper.map(any(), any())).thenReturn(formMetaDTO);
         FormMetaDTO formMetaDTO1 = staticDataService.getFormDataByFormType("");
-        Assertions.assertNotNull(formMetaDTO1);
+        assertNotNull(formMetaDTO1);
         when(formMetaRepository.getFormMetaByFormType(any())).thenReturn(null);
         FormMetaDTO formMetaDTO2 = staticDataService.getFormDataByFormType("");
-        Assertions.assertNull(formMetaDTO2);
+        assertNull(formMetaDTO2);
     }
 
 //    @Test
@@ -367,7 +367,7 @@ public class StaticDataServiceTest {
                 TestConstants.PRESENTING_COMPLAINTS_PNC_MOTHER,
                 TestConstants.OBSTETRIC_EXAMINATION_ANC,
                 TestConstants.PREGNANCY_HISTORY), Constants.ANC);
-        Assertions.assertNotNull(staticMetaDataResponseDTO);
+        assertNotNull(staticMetaDataResponseDTO);
     }
 
     @Test
@@ -385,7 +385,7 @@ public class StaticDataServiceTest {
         StaticUserDataResponseDTO result = staticDataService.getMobileUsersAndFacilities();
 
         // Then
-        Assertions.assertNotNull(result);
+        assertNotNull(result);
         assertEquals(mobileUsers, result.getMobileUsers());
         assertEquals(healthFacilities, result.getHealthFacilities());
     }
@@ -403,7 +403,7 @@ public class StaticDataServiceTest {
         StaticUserDataResponseDTO result = staticDataService.getMobileUsersAndFacilities();
 
         // Then
-        Assertions.assertNotNull(result);
+        assertNotNull(result);
         assertEquals(Collections.emptyList(), result.getMobileUsers());
         assertEquals(Collections.emptyList(), result.getHealthFacilities());
     }
@@ -545,7 +545,7 @@ public class StaticDataServiceTest {
         //then
         MetaFormDTO response = staticDataService.getMetaFormData(Constants.FORM);
         assertEquals(TestConstants.ONE, response.getId());
-        Assertions.assertNotNull(response);
+        assertNotNull(response);
     }
 
     @Test
@@ -555,7 +555,45 @@ public class StaticDataServiceTest {
 
         //then
         MetaFormDTO response = staticDataService.getMetaFormData(Constants.FORM);
-        Assertions.assertNull(response);
+        assertNull(response);
     }
 
+    @Test
+    void getMenu() {
+        //given
+        SearchRequestDTO searchRequestDTO = TestDataProvider.getSearchRequestDTO();
+        searchRequestDTO.setCountryId(1L);
+        Menu menu = TestDataProvider.getMenu();
+        MenuDTO expectedMenuDTO = TestDataProvider.getMenuDTO();
+        TestDataProvider.init();
+
+        //when
+        TestDataProvider.getStaticMock();
+        when(menuRepository.getMenuByRole(anyString(), anyLong())).thenReturn(List.of(menu));
+        when(modelMapper.map(any(), eq(MenuDTO.class))).thenReturn(expectedMenuDTO);
+
+        //then
+        MenuDTO actualMenuDTO = staticDataService.getMenu(searchRequestDTO);
+
+        assertNotNull(actualMenuDTO);
+        assertEquals(expectedMenuDTO, actualMenuDTO);
+        TestDataProvider.cleanUp();
+    }
+
+    @Test
+    void getMenuWithNull() {
+        //given
+        SearchRequestDTO searchRequestDTO = TestDataProvider.getSearchRequestDTO();
+        searchRequestDTO.setCountryId(1L);
+        TestDataProvider.init();
+
+        //when
+        TestDataProvider.getStaticMock();
+        when(menuRepository.getMenuByRole(anyString(), anyLong())).thenReturn(Collections.emptyList());
+
+        //then
+        MenuDTO actualMenuDTO = staticDataService.getMenu(searchRequestDTO);
+        TestDataProvider.cleanUp();
+        assertNotNull(actualMenuDTO);
+    }
 }

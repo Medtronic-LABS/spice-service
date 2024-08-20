@@ -12,6 +12,8 @@ import java.util.List;
 import java.util.Map;
 import java.util.Set;
 
+import com.mdtlabs.coreplatform.commonservice.common.model.dto.SearchRequestDTO;
+import com.mdtlabs.coreplatform.spiceservice.common.dto.MenuDTO;
 import org.mockito.MockedStatic;
 import org.modelmapper.ModelMapper;
 
@@ -1168,5 +1170,16 @@ public class TestDataProvider {
         dosageFrequency.setId(1l);
         dosageFrequency.setName("testDosageFrequency");
         return dosageFrequency;
+    }
+
+    public static SearchRequestDTO getSearchRequestDTO() {
+        SearchRequestDTO requestDTO = new SearchRequestDTO();
+        requestDTO.setId(5L);
+        requestDTO.setTenantId(15L);
+        return requestDTO;
+    }
+
+    public static MenuDTO getMenuDTO() {
+        return modelMapper.map(getMenu(), MenuDTO.class);
     }
 }

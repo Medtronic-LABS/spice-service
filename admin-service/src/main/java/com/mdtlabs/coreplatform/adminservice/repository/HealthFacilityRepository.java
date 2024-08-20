@@ -87,9 +87,9 @@ public interface HealthFacilityRepository extends JpaRepository<HealthFacility, 
      * @return A {@link Page} of HealthFacility entities matching the criteria.
      */
     @Query(value = GET_HEALTH_FACILITIES)
-    Page<HealthFacility> getHealthFacilities(@Param("searchTerm") String searchTerm, @Param("countryId") Long countryId,
-                                             @Param("tenantIds") List<Long> tenantIds,
-                                             Pageable pageable);
+    Page<HealthFacility> getHealthFacilities(@Param("searchTerm") String searchTerm, @Param("countryId") Long countryId, 
+                @Param("tenantIds") Set<Long> tenantIds,
+                                    Pageable pageable);
 
     /**
      * Retrieves a HealthFacility entity by its ID, ensuring it has not been marked as deleted.
