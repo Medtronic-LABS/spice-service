@@ -216,7 +216,8 @@ public class MedicalReviewServiceImpl implements MedicalReviewService {
             }
         }
         if (Boolean.FALSE.equals(pncMedicalReviewDTO.getPncChild().getIsChildAlive())) {
-            closeFollowUps(pncMedicalReviewDTO.getPncChild().getEncounter().getMemberId(), List.of(Constants.RMNCH, Constants.ICCM, Constants.CHILDHOOD_VISIT),
+            HouseholdMemberDTO householdMember = getHouseholdMemberByPatientId(pncMedicalReviewDTO.getPncChild().getEncounter().getPatientId());
+            closeFollowUps(householdMember.getId(), List.of(Constants.RMNCH, Constants.ICCM, Constants.CHILDHOOD_VISIT),
                     List.of(AppointmentType.HH_VISIT, AppointmentType.REFERRED, AppointmentType.MEDICAL_REVIEW), null);
         }
         return fhirServiceApiInterface.createPncMedicalReview(CommonUtil.getAuthToken(), CommonUtil.getClient(), pncMedicalReviewDTO);
@@ -281,9 +282,9 @@ public class MedicalReviewServiceImpl implements MedicalReviewService {
                         List.of(AppointmentType.REFERRED, AppointmentType.MEDICAL_REVIEW), null);
             }
         } else if (Constants.RMNCH.equals(summaryDTO.getCategory())) {
+            closeFollowUps(summaryDTO.getMemberId(), List.of(summaryDTO.getCategory()),
+                    List.of(AppointmentType.REFERRED, AppointmentType.MEDICAL_REVIEW), null);
             if (hasNextVisitDate) {
-                closeFollowUps(summaryDTO.getMemberId(), List.of(summaryDTO.getCategory()),
-                        List.of(AppointmentType.REFERRED, AppointmentType.MEDICAL_REVIEW), null);
                 createFollowUp(summaryDTO);
             }
         }
@@ -391,5 +392,18 @@ public class MedicalReviewServiceImpl implements MedicalReviewService {
         request.setMemberId(memberId);
         return fhirServiceApiInterface.getPatientVitals(CommonUtil.getAuthToken(),
                 CommonUtil.getClient(), request);
+    }
+
+    /**
+     * Get Household Member by patient Id
+     *
+     * @param patientId - patient Id
+     * @return Household Member DTO
+     */
+    private HouseholdMemberDTO getHouseholdMemberByPatientId(String patientId) {
+        RequestDTO requestDTO = new RequestDTO();
+        requestDTO.setPatientId(patientId);
+        return fhirServiceApiInterface.getHouseholdMemberById(CommonUtil.getAuthToken(),
+                CommonUtil.getClient(), requestDTO);
     }
 }

@@ -26,6 +26,8 @@ public class PregnancyInfo {
 
     private Date dateOfDelivery;
 
+    private Boolean isDeliveryAtHome;
+
     private Integer noOfNeonates;
 
     private String neonatePatientId;
