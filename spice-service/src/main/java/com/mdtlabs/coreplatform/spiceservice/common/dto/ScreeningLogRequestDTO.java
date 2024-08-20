@@ -25,6 +25,7 @@ public class ScreeningLogRequestDTO {
         private BioMetricsDTO bioMetrics;
         private PregnancyAncDTO pregnancyAnc;
         private String cvdRiskScoreDisplay;
+        private double cvdRiskScore;
         private Boolean isReferAssessment;
         private double deviceInfoId;
         private BioDataDTO bioData;
