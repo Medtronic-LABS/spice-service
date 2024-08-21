@@ -20,4 +20,6 @@ public class GlucoseLogDTO {
     private double glucoseValue;
     private Boolean isBeforeDiabetesDiagnosis;
     private Date lastMealTime;
+    private Double hba1c;
+    private String hba1cUnit;
 }

@@ -103,4 +103,5 @@ public class FieldConstants {
     public static final String JSON_DISPLAY_VALUES = "json_display_values";
     public static final String FORMNAME = "form_name";
     public static final String COMPONENTS = "components";
+    public static final String CATEGORIES = "categories";
 }

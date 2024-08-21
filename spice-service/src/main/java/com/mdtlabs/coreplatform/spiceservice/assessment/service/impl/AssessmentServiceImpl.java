@@ -1,16 +1,33 @@
 package com.mdtlabs.coreplatform.spiceservice.assessment.service.impl;
 
 import com.mdtlabs.coreplatform.commonservice.common.util.DateUtil;
+import com.mdtlabs.coreplatform.commonservice.common.contexts.UserContextHolder;
+import com.mdtlabs.coreplatform.commonservice.common.exception.DataNotFoundException;
+import com.mdtlabs.coreplatform.commonservice.common.logger.Logger;
+import com.mdtlabs.coreplatform.commonservice.common.util.StringUtil;
 import com.mdtlabs.coreplatform.spiceservice.common.Constants;
+import com.mdtlabs.coreplatform.spiceservice.common.RiskAlgorithm;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.FollowUpDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.HouseholdMemberDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.PregnancyInfo;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.RequestDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.enumeration.InteractionMode;
+import com.mdtlabs.coreplatform.spiceservice.common.dto.GlucoseLogDTO;
+import com.mdtlabs.coreplatform.spiceservice.common.dto.PatientDTO;
+import com.mdtlabs.coreplatform.spiceservice.common.dto.ProvenanceDTO;
+import com.mdtlabs.coreplatform.spiceservice.common.dto.RequestDTO;
+import com.mdtlabs.coreplatform.spiceservice.common.dto.RiskAlgorithmDTO;
+import com.mdtlabs.coreplatform.spiceservice.common.dto.ScreeningLogRequestDTO;
+import com.mdtlabs.coreplatform.spiceservice.common.dto.pregnancy.PregnancyAncDTO;
+import com.mdtlabs.coreplatform.spiceservice.common.dto.pregnancy.PregnancySymptomDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.model.CallRegister;
+import com.mdtlabs.coreplatform.spiceservice.common.model.Message;
+import com.mdtlabs.coreplatform.spiceservice.common.dto.ScreeningLog;
+import com.mdtlabs.coreplatform.spiceservice.common.model.Symptom;
 import com.mdtlabs.coreplatform.spiceservice.followup.repository.CallRegisterRepository;
 import com.mdtlabs.coreplatform.spiceservice.followup.service.FollowUpService;
 import org.modelmapper.ModelMapper;
+import com.mdtlabs.coreplatform.spiceservice.staticdata.service.StaticDataService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
@@ -24,6 +41,7 @@ import com.mdtlabs.coreplatform.spiceservice.common.enumeration.AppointmentType;
 import java.util.Arrays;
 import java.util.List;
 import java.util.Objects;
+import java.util.stream.Collectors;
 
 /**
  * Implementation of the AssessmentService interface.
@@ -46,6 +64,18 @@ public class AssessmentServiceImpl implements AssessmentService {
 
     @Value("${app.successful-call-attempts}")
     private int successfulCallAttempts;
+    private com.mdtlabs.coreplatform.spiceservice.common.CommonUtil spiceUtil;
+
+    private final RiskAlgorithm riskAlgorithm;
+
+    private final StaticDataService staticDataService;
+
+    public AssessmentServiceImpl(RiskAlgorithm riskAlgorithm, StaticDataService staticDataService) {
+        this.riskAlgorithm = riskAlgorithm;
+        this.staticDataService = staticDataService;
+    }
+    private static final List<String> RED_RISK_LEVEL_LIST = Arrays.asList(Constants.HIGHER_MODERATE,
+            Constants.BOTH_MODERATE, Constants.GLUCOSE_MODERATE, Constants.BOTH_HIGHER_MODERATE);
 
     /**
      * {@inheritDoc}
@@ -405,4 +435,134 @@ public class AssessmentServiceImpl implements AssessmentService {
         return fhirServiceApiInterface.getHouseholdMemberById(CommonUtil.getAuthToken(),
                 CommonUtil.getClient(), requestDTO);
     }
+    
+    /**
+     * {@inheritDoc}
+     */
+    public AssessmentDTO createNcdAssessment(AssessmentDTO assessmentDTO) {
+        Long cultureId = UserContextHolder.getUserDto().getCultureId();
+        ScreeningLogRequestDTO screeningLogRequestDTODTO = new ScreeningLogRequestDTO();
+        screeningLogRequestDTODTO.setFhirId(assessmentDTO.getRelatedPersonFhirId());
+        ScreeningLog screeningLog = fhirServiceApiInterface.getScreeningLog(CommonUtil.getAuthToken(),
+                screeningLogRequestDTODTO);
+        if (null == cultureId) {
+            cultureId = staticDataService.findCulture(Constants.DEFAULT_CULTURE_VALUE).getId();
+        }
+        String riskLevel = screeningLog.getRiskLevel();
+        String riskMessage = Constants.EMPTY;
+        if (!Objects.isNull(screeningLog.getPatientStatus())
+                && screeningLog.getPatientStatus().equals(Constants.ENROLLED) && screeningLog.isInitialReview()
+                && !screeningLog.isRedRisk()) {
+            riskLevel = calculateRiskLevel(assessmentDTO, screeningLog);
+            riskLevel = RED_RISK_LEVEL_LIST.contains(riskLevel) ? Constants.MODERATE : riskLevel;
+            riskMessage = setRiskMessage(riskLevel, cultureId);
+        }
+        assessmentDTO.setIsPregnancyRisk(null);
+        Boolean pregnancyRedRisk = setPregnancySymptoms(assessmentDTO.getPregnancyAnc());
+        if (!Objects.isNull(pregnancyRedRisk) && Boolean.TRUE.equals(pregnancyRedRisk)) {
+            riskLevel = Constants.HIGH;
+            assessmentDTO.setRiskLevel(riskLevel);
+            assessmentDTO.setIsPregnancyRisk(Constants.BOOLEAN_TRUE);
+            riskMessage = setRiskMessage(riskLevel, cultureId);
+        } else if (Boolean.FALSE.equals(pregnancyRedRisk) && (assessmentDTO.getBioMetrics().getAge() < 18 ||
+                assessmentDTO.getBioMetrics().getAge() > 35)) {
+            assessmentDTO.setIsPregnancyRisk(Constants.BOOLEAN_TRUE);
+        }
+        if (Constants.HIGH.equals(riskLevel)) {
+            //Todo
+            //Need to enable red risk notification
+        }
+
+        assessmentDTO.setRiskLevel(riskLevel);
+        assessmentDTO.setRiskMessage(riskMessage);
+        AssessmentDTO patientAssessmentDTO = fhirServiceApiInterface.createNcdAssessment(CommonUtil.getAuthToken(),
+                assessmentDTO);
+        assessmentDTO.setId(patientAssessmentDTO.getId());
+        return assessmentDTO;
+    }
+
+    /**
+     * This method is used to set the pregnancy risk.
+     *
+     * @param pregnancyAncDTO  - set of pregnancyAncDTO
+     */
+    private Boolean setPregnancySymptoms(PregnancyAncDTO pregnancyAncDTO) {
+        Boolean redRisk = null;
+        if (!Objects.isNull(pregnancyAncDTO) && !Objects.isNull(pregnancyAncDTO.getPregnancySymptoms()) && !pregnancyAncDTO.getPregnancySymptoms().isEmpty()) {
+            redRisk = Boolean.FALSE;
+            for (PregnancySymptomDTO symptom : pregnancyAncDTO.getPregnancySymptoms()) {
+                redRisk = !symptom.getName().equals(Constants.NO_SYMPTOMS);
+            }
+        }
+        return redRisk;
+    }
+
+    /**
+     * <p>
+     * Sets risk message bases on the risk level.
+     * </p>
+     *
+     * @param riskLevel {@link String} risk level is given
+     * @return String {@link String} risk message is returned
+     */
+    private String setRiskMessage(String riskLevel, Long cultureId) {
+        Logger.logInfo("In AssessmentServiceImpl, set risk message");
+        staticDataService.getMessages();
+        if (com.mdtlabs.coreplatform.spiceservice.common.CommonUtil.getCommonListsInstance().getCultureValuesMap().isEmpty()) {
+            staticDataService.getCultureValues();
+        }
+        Message redRiskMessage = com.mdtlabs.coreplatform.spiceservice.common.CommonUtil.getCommonListsInstance().getMessages().stream().filter(message -> message.getCategory().equals(riskLevel))
+                .findFirst().orElse(com.mdtlabs.coreplatform.spiceservice.common.CommonUtil.getCommonListsInstance().getMessages().stream().filter(message -> message.getCategory()
+                                .equals(Constants.MODERATE)).findFirst()
+                        .orElseThrow(() -> new DataNotFoundException(20007)));
+        return com.mdtlabs.coreplatform.spiceservice.common.CommonUtil.getCommonListsInstance().getCultureValuesMap().get(cultureId).get(Constants.CULTURE_VALUE_MESSAGE)
+                .get(redRiskMessage.getId());
+    }
+
+    /**
+     * <p>
+     * This function calculates the risk level of a patient based on their medical data and symptoms.
+     * </p>
+     *
+     * @param assessment {@link AssessmentDTO} Object with patient assessment data is given
+     * @param screeningLog {@link ScreeningLog} Object with patient screening log data is given
+     * @return {@link String} The method returns a String value which represents the calculated risk level based on
+     * the given parameters is returned
+     */
+    public String calculateRiskLevel(AssessmentDTO assessment, ScreeningLog screeningLog) {
+        Logger.logInfo("In AssessmentServiceImpl, calculate risk level");
+        RiskAlgorithmDTO riskAlgorithmDto = new RiskAlgorithmDTO();
+        if (isGlucoseLogGiven(assessment.getGlucoseLog())) {
+            riskAlgorithmDto.setGlucoseType(assessment.getGlucoseLog().getGlucoseType());
+            riskAlgorithmDto.setGlucoseValue(assessment.getGlucoseLog().getGlucoseValue());
+        }
+        if (!Objects.isNull(assessment.getBpLog())) {
+            riskAlgorithmDto.setAvgDiastolic(assessment.getBpLog().getAvgDiastolic());
+            riskAlgorithmDto.setAvgSystolic(assessment.getBpLog().getAvgSystolic());
+        }
+        riskAlgorithmDto.setIsPregnant(screeningLog.getIsPregnant());
+        riskAlgorithmDto.setRiskLevel(screeningLog.getRiskLevel());
+        if (!Objects.isNull(assessment.getSymptoms())) {
+            riskAlgorithmDto.setSymptoms(
+                    assessment.getSymptoms().stream().map(Symptom::getId).collect(Collectors.toSet()));
+        }
+        return riskAlgorithm.getRiskLevelInAssessmentDbm(riskAlgorithmDto);
+    }
+
+    /**
+     * <p>
+     * The function checks if a glucose log object is not null and has either a glucose value or an
+     * HbA1c value.
+     * </p>
+     *
+     * @param glucoseLog It is an object of the class GlucoseLog, which contains information about a
+     *                   glucose log entry, such as the glucose value and HbA1c level.
+     * @return The method `isGlucoseLogGiven` is returning a boolean value
+     */
+    public static boolean isGlucoseLogGiven(GlucoseLogDTO glucoseLog) {
+        return !Objects.isNull(glucoseLog)
+                && (!Objects.isNull(glucoseLog.getGlucoseValue())
+                || !Objects.isNull(glucoseLog.getHba1c()));
+    }
+
 }

@@ -3,14 +3,18 @@ package com.mdtlabs.coreplatform.spiceservice.staticdata.service;
 import java.util.List;
 
 import com.mdtlabs.coreplatform.commonservice.common.model.dto.SearchRequestDTO;
+import com.mdtlabs.coreplatform.commonservice.common.model.entity.Culture;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.DiseaseCategoryDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.FormMetaDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.MedicalReviewStaticDataDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.MenuDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.MetaDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.MetaFormDTO;
+import com.mdtlabs.coreplatform.spiceservice.common.model.Message;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.StaticMetaDataResponseDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.StaticUserDataResponseDTO;
+import com.mdtlabs.coreplatform.spiceservice.common.model.Symptom;
+
 
 /**
  * <p>
@@ -119,4 +123,39 @@ public interface StaticDataService {
      * @return the MenuDTO object that matches the search criteria
      */
     MenuDTO getMenu(SearchRequestDTO searchRequestDTO);
+
+        /**
+     * <p>
+     * This method is used to returns a list of Symptom
+     * </p>
+     *
+     * @return {@link List<Symptom>} The List of Symptom is being returned.
+     */
+    public List<Symptom> getSymptoms();
+
+    /**
+     * This function returns a list of messages.
+     *
+     * @return A list of messages is being returned.
+     */
+    List<Message> getMessages();
+
+
+    /**
+     * <p>
+     * To set culture values in constants.
+     * </p>
+     *
+     */
+    public void getCultureValues();
+
+    /**
+     * <p>
+     *     Used to find the culture for given name.
+     * <p/>
+     *
+     * @param name Name of the culture.
+     * @return {@link Culture} Culture object for given name.
+     */
+    public Culture findCulture(String name);
 }

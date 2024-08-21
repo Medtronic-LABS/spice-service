@@ -10,6 +10,11 @@ import java.util.Set;
 import java.util.stream.Collectors;
 
 import com.mdtlabs.coreplatform.spiceservice.common.dto.RegionCustomizationDTO;
+import com.mdtlabs.coreplatform.commonservice.common.model.entity.Culture;
+import com.mdtlabs.coreplatform.spiceservice.common.model.CultureValues;
+import com.mdtlabs.coreplatform.spiceservice.common.model.Message;
+import com.mdtlabs.coreplatform.spiceservice.staticdata.repository.CultureValuesRepository;
+import com.mdtlabs.coreplatform.spiceservice.staticdata.repository.MessageRepository;
 import org.json.JSONArray;
 import org.json.JSONObject;
 import org.modelmapper.ModelMapper;
@@ -124,6 +129,8 @@ public class StaticDataServiceImpl implements StaticDataService {
 
     private ModelMapper modelMapper = new ModelMapper();
 
+    private static com.mdtlabs.coreplatform.spiceservice.common.CommonUtil spiceCommonUtil;
+
     private final FormMetaRepository formMetaRepository;
 
     private final AdminServiceApiInterface adminServiceApiInterface;
@@ -187,6 +194,10 @@ public class StaticDataServiceImpl implements StaticDataService {
     private final FormMetaService formMetaService;
 
     private final OrganizationUtil organizationUtil;
+    
+    private final MessageRepository messageRepository;
+
+    private final CultureValuesRepository cultureValuesRepository;
 
     @Autowired
     public StaticDataServiceImpl(ComorbidityRepository comorbidityRepository,
@@ -219,7 +230,8 @@ public class StaticDataServiceImpl implements StaticDataService {
             RedisTemplate<String, Map<String, List<MetaDataDTO>>> redisTemplate,
             ObstetricExaminationRepository obstetricExaminationRepository,
             MetaRepository metaRepository, FormMetaService formMetaService,
-                                 OrganizationUtil organizationUtil) {
+            OrganizationUtil organizationUtil, MessageRepository messageRepository,
+            CultureValuesRepository cultureValuesRepository) {
         this.formMetaRepository = formMetaRepository;
         this.userServiceApiInterface = userServiceApiInterface;
         this.menuRepository = menuRepository;
@@ -252,6 +264,8 @@ public class StaticDataServiceImpl implements StaticDataService {
         this.metaRepository = metaRepository;
         this.formMetaService = formMetaService;
         this.organizationUtil = organizationUtil;
+        this.messageRepository = messageRepository;
+        this.cultureValuesRepository = cultureValuesRepository;
     }
 
     @Value("${app.smart-anc}")
@@ -1031,4 +1045,89 @@ public class StaticDataServiceImpl implements StaticDataService {
                         .findFirst()
                         .orElse(new Menu()));
     }
+
+    /**
+     * {@inheritDoc}
+     */
+    public List<Symptom> getSymptoms() {
+        return symptomRepository.findByIsDeletedFalseAndIsActiveTrue();
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    public List<Message> getMessages() {
+        if (com.mdtlabs.coreplatform.spiceservice.common.CommonUtil.getCommonListsInstance().getMessages().isEmpty()) {
+            com.mdtlabs.coreplatform.spiceservice.common.CommonUtil.getCommonListsInstance().setMessages(messageRepository.findByIsDeletedFalseAndIsActiveTrue());
+        }
+        return com.mdtlabs.coreplatform.spiceservice.common.CommonUtil.getCommonListsInstance().getMessages();
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    public void getCultureValues(){
+        List<CultureValues> cultureValuesList = cultureValuesRepository.findAll();
+        Map<Long, Map<String, Map<Long, String>>> cultureValuesMap = new HashMap<>();
+        Map<Long, Map<String, Map<Long, Object>>> jsonCultureValuesMap = new HashMap<>();
+        cultureValuesList.forEach(cultureValue -> {
+            if (!Objects.isNull(cultureValue.getCultureValue())) {
+                mapCultureValuesWithCultureId(cultureValue, cultureValuesMap);
+            } else if (!Objects.isNull(cultureValue.getJsonCultureValue())) {
+                mapJSONCultureValuesWithCultureId(cultureValue, jsonCultureValuesMap);
+            }
+        });
+        com.mdtlabs.coreplatform.spiceservice.common.CommonUtil.getCommonListsInstance().setCultureValuesMap(cultureValuesMap);
+        com.mdtlabs.coreplatform.spiceservice.common.CommonUtil.getCommonListsInstance().setJsonCultureValuesMap(jsonCultureValuesMap);
+    }
+
+    /**
+     *  Map culture values with the respective culture ID.
+     * @param cultureValue List of culture values.
+     * @param cultureValuesMap Culture values mapped with the culture ID.
+     */
+    private void mapCultureValuesWithCultureId(CultureValues cultureValue, Map<Long, Map<String, Map<Long, String>>> cultureValuesMap) {
+        Map<String, Map<Long, String>> cultureValues = new HashMap<>();
+        if(cultureValuesMap.containsKey(cultureValue.getCultureId())) {
+            cultureValues = cultureValuesMap.get(cultureValue.getCultureId());
+        }
+        if (cultureValues.containsKey(cultureValue.getFormName())) {
+            cultureValues.get(cultureValue.getFormName()).put(cultureValue.getFormDataId(),
+                    cultureValue.getCultureValue());
+        } else {
+            Map<Long, String> cultureMap = new HashMap<>();
+            cultureMap.put(cultureValue.getFormDataId(), cultureValue.getCultureValue());
+            cultureValues.put(cultureValue.getFormName(), cultureMap);
+        }
+        cultureValuesMap.put(cultureValue.getCultureId(), cultureValues);
+    }
+
+    /**
+     *  Map JSON culture values with the respective culture ID.
+     * @param cultureValue List of culture values.
+     * @param jsonCultureValuesMap Culture JSON values mapped with the culture ID.
+     */
+    private void mapJSONCultureValuesWithCultureId(CultureValues cultureValue, Map<Long, Map<String, Map<Long, Object>>> jsonCultureValuesMap) {
+        Map<String, Map<Long, Object>> cultureValues = new HashMap<>();
+        if(jsonCultureValuesMap.containsKey(cultureValue.getCultureId())) {
+            cultureValues = jsonCultureValuesMap.get(cultureValue.getCultureId());
+        }
+        if (cultureValues.containsKey(cultureValue.getFormName())) {
+            cultureValues.get(cultureValue.getFormName()).put(cultureValue.getFormDataId(),
+                    cultureValue.getJsonCultureValue());
+        } else {
+            Map<Long, Object> cultureMap = new HashMap<>();
+            cultureMap.put(cultureValue.getFormDataId(), cultureValue.getJsonCultureValue());
+            cultureValues.put(cultureValue.getFormName(), cultureMap);
+        }
+        jsonCultureValuesMap.put(cultureValue.getCultureId(), cultureValues);
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    public Culture findCulture(String name) {
+        return cultureRepository.findByNameIgnoreCase(name);
+    }
+
 }

@@ -239,6 +239,36 @@ public class Constants {
             EVERY_ONE_MONTH, List.of(9, 10, 11, 12, 20, 32),
             EVERY_TWO_MONTHS, List.of(5, 6, 7, 8),
             EVERY_THREE_MONTHS, List.of(4));
+    public static final String HIGH = "High";
+    public static final int BP_THRESHOLD_SYSTOLIC = 140;
+    public static final int BP_THRESHOLD_DIASTOLIC = 90;
+    public static final String HIGHER_MODERATE = "Higher Moderate";
+    public static final String LOW = "Low";
+    public static final String MODERATE = "Moderate";
+    public static final String CATEGORY_TWO = "category2";
+    public static final String CATEGORY_THREE = "category3";
+    public static final String CATEGORY_FOUR = "category4";
+    public static final String CATEGORY_FIVE = "category5";
+
+    public static final String STRING_TWO = "2";
+    public static final String STRING_THREE = "3";
+    public static final String STRING_FOUR = "4";
+    public static final String STRING_FIVE = "5";
+
+    public static final String CATEGORY_TWO_COUNT = "category2count";
+    public static final String CATEGORY_THREE_COUNT = "category3count";
+    public static final String CATEGORY_FOUR_COUNT = "category4count";
+    public static final String CATEGORY_FIVE_COUNT = "category5count";
+
+    public static final String RBS = "rbs";
+    public static final String FBS = "fbs";
+    public static final String BOTH_MODERATE = "Both Moderate";
+    public static final String BOTH_HIGHER_MODERATE = "Both Higher Moderate";
+    public static final String GLUCOSE_MODERATE = "Glucose Moderate";
+    public static final String CULTURE_VALUE_MESSAGE = "Messages";
+    public static final String ENROLLED = "ENROLLED";
+    public static final String NO_SYMPTOMS = "No symptoms";
+
 
 
 }

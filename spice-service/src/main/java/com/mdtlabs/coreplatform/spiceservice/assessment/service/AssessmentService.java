@@ -29,4 +29,14 @@ public interface AssessmentService {
      */
     AssessmentDTO createAssessment(AssessmentDTO assessmentDTO);
 
+	/**
+	 * <p>
+	 * Creates a new assessment based on AssessmentDTO.
+	 * </p>
+	 *
+	 * @param assessmentDTO {@link AssessmentDTO} Object with patient assessment data is given
+	 * @return {@link AssessmentDTO} entity is returned
+	 */
+	AssessmentDTO createNcdAssessment(AssessmentDTO assessmentDTO);
+
 }

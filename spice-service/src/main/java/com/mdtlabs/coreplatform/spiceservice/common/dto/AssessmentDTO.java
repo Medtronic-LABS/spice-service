@@ -1,7 +1,11 @@
 package com.mdtlabs.coreplatform.spiceservice.common.dto;
 
 import java.util.Date;
+import java.util.List;
+import java.util.Map;
 
+import com.mdtlabs.coreplatform.spiceservice.common.dto.pregnancy.PregnancyAncDTO;
+import com.mdtlabs.coreplatform.spiceservice.common.model.Symptom;
 import lombok.Data;
 
 /**
@@ -37,4 +41,50 @@ public class AssessmentDTO {
     private EncounterDetailsDTO encounter;
 
     private String villageId;
+
+    private BpLogDTO bpLog;
+
+    private GlucoseLogDTO glucoseLog;
+
+    private String patientId;
+
+    private String assessmentOrganizationId;
+
+    private BioDataDTO bioData;
+
+    private BioMetricsDTO bioMetrics;
+
+    private Date assessmentTakenOn;
+
+    private Map<String, String> suicideScreener;
+
+    private Map<String, String> substanceAbuse;
+
+    private Phq4DTO phq4;
+
+    private Boolean isReferAssessment;
+
+    private Date dateOfBirth;
+
+    private String relatedPersonFhirId;
+
+    private PatientDTO patient;
+
+    private List<Symptom> symptoms;
+
+    private String riskLevel;
+
+    private String riskMessage;
+
+    private Boolean isPregnancyRisk;
+
+    private PregnancyAncDTO pregnancyAnc;
+
+    private List<SymptomDTO> symptomDTOS;
+
+    private List<ComplianceDTO> compliance;
+
+    private Map<String, String> assessmentLocation;
+
+    private double cageAid;
 }
