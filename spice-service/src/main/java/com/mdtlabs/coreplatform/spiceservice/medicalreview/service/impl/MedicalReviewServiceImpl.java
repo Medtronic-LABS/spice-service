@@ -403,7 +403,7 @@ public class MedicalReviewServiceImpl implements MedicalReviewService {
     private HouseholdMemberDTO getHouseholdMemberByPatientId(String patientId) {
         RequestDTO requestDTO = new RequestDTO();
         requestDTO.setPatientId(patientId);
-        return fhirServiceApiInterface.getHouseholdMemberById(CommonUtil.getAuthToken(),
+        return fhirServiceApiInterface.getHouseholdMemberByPatientId(CommonUtil.getAuthToken(),
                 CommonUtil.getClient(), requestDTO);
     }
 }

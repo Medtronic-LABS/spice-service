@@ -40,6 +40,8 @@ public class ReferralDetailsDTO {
 
     private boolean referred;
 
+    private boolean autoReferral;
+
     private ProvenanceDTO provenance;
 
     private String patientStatus;

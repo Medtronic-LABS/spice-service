@@ -201,16 +201,16 @@ public class FollowUpServiceImpl implements FollowUpService {
      * @param callRegister callRegister Details
      */
     private void processHouseholdVisitFollowUpData(FollowUpDTO followUp, CallRegister callRegister) {
+        boolean autoRefer = Constants.ON_TREATMENT.equals(followUp.getCurrentPatientStatus()) &&
+                followUp.getSuccessfulAttempts() >= successfulCallAttempts;
         if (Constants.RECOVERED.equals(followUp.getCurrentPatientStatus())) {
             closeFollowUps(callRegister, List.of(AppointmentType.HH_VISIT), callRegister.getReason());
             closeReferralTicket(followUp, callRegister, Constants.RECOVERED, callRegister.getReason());
-        } else if (Constants.REFERRED.equals(followUp.getCurrentPatientStatus()) ||
-                (Constants.ON_TREATMENT.equals(followUp.getCurrentPatientStatus())
-                        && followUp.getSuccessfulAttempts() >= successfulCallAttempts)) {
+        } else if (Constants.REFERRED.equals(followUp.getCurrentPatientStatus()) || autoRefer) {
             closeFollowUps(callRegister, List.of(AppointmentType.HH_VISIT), callRegister.getReason());
             closeReferralTicket(followUp, callRegister, Constants.REFERRED, callRegister.getReason());
             createFollowUp(constructReferralFollowUpDetails(followUp, callRegister));
-            createReferralTicket(followUp, callRegister, Constants.REFERRED);
+            createReferralTicket(followUp, callRegister, Constants.REFERRED, autoRefer);
         }
     }
 
@@ -241,7 +241,7 @@ public class FollowUpServiceImpl implements FollowUpService {
             closeFollowUps(callRegister, List.of(AppointmentType.REFERRED, AppointmentType.MEDICAL_REVIEW), null);
             closeReferralTicket(followUp, callRegister, Constants.REFERRED, null);
             createFollowUp(constructReferralFollowUpDetails(followUp, callRegister));
-            createReferralTicket(followUp, callRegister, Constants.REFERRED);
+            createReferralTicket(followUp, callRegister, Constants.REFERRED, null);
         }
     }
 
@@ -276,10 +276,12 @@ public class FollowUpServiceImpl implements FollowUpService {
      * @param followUp             followup Details
      * @param callRegister         callRegister Details
      * @param currentPatientStatus current patient status
+     * @param autoRefer            auto refer
      */
-    private void createReferralTicket(FollowUpDTO followUp, CallRegister callRegister, String currentPatientStatus) {
+    private void createReferralTicket(FollowUpDTO followUp, CallRegister callRegister, String currentPatientStatus, Boolean autoRefer) {
         ReferralDetailsDTO referralDetailsDTO = new ReferralDetailsDTO();
         referralDetailsDTO.setPatientStatus(currentPatientStatus);
+        referralDetailsDTO.setAutoReferral(Boolean.TRUE.equals(autoRefer));
         referralDetailsDTO.setReferredReason(callRegister.getReason());
         referralDetailsDTO.setMemberId(callRegister.getMemberId());
         referralDetailsDTO.setCurrentPatientStatus(currentPatientStatus);
