@@ -31,4 +31,5 @@ public class FrequencyDTO {
 
     private String title;
 
+    private Integer displayOrder;    
 }
