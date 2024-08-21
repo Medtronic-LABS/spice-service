@@ -40,11 +40,11 @@ public interface CallRegisterRepository extends JpaRepository<CallRegister, Long
             "chwId, uv.village_id as villageId from " +
             "call_register cr join user_village uv on cr.village_id = cast(uv.village_id as text) where" +
             " (COALESCE(:villageIds) is null OR (cr.village_id in (:villageIds))) " +
-            "and (cast(:startDate as Date) is null OR ((cr.type = 'HH_VISIT' and cr.next_visit_date > :startDate " +
-            "and cr.next_visit_date < :endDate) or (cr.type = 'REFERRED' and cr.encounter_date + INTERVAL '2 " +
-            "days' > :startDate " +
-            "and cr.encounter_date + INTERVAL '2 days' < :endDate) or (cr.type = 'MEDICAL_REVIEW' and " +
-            "cr.next_visit_date > :startDate " + "and cr.next_visit_date < :endDate)))";
+            "and (cast(:startDate as Date) is null OR ((cr.type = 'HH_VISIT' and cr.next_visit_date >= :startDate " +
+            "and cr.next_visit_date <= :endDate) or (cr.type = 'REFERRED' and cr.encounter_date + INTERVAL '2 " +
+            "days' >= :startDate " +
+            "and cr.encounter_date + INTERVAL '2 days' <= :endDate) or (cr.type = 'MEDICAL_REVIEW' and " +
+            "cr.next_visit_date >= :startDate " + "and cr.next_visit_date <= :endDate)))";
 
     String GET_CALL_REGISTER_DETAILS_BY_VILLAGE_ID = "select cr.patient_id as patientId, cr.patient_status as " +
             "patientStatus, cr.is_completed as completed, cr.created_by as createdBy, cr.updated_by as updatedBy, " +
@@ -54,7 +54,7 @@ public interface CallRegisterRepository extends JpaRepository<CallRegister, Long
             "join call_register_detail crd on crd.call_register_id = cr.id where" +
             " (COALESCE(:villageIds) is null OR (cr.village_id in (:villageIds)))" +
             " and (cast(:startDate as Date) is null OR " +
-            "(crd.call_date > :startDate and crd.call_date < :endDate))";
+            "(crd.call_date >= :startDate and crd.call_date <= :endDate))";
 
     /**
      * Find a CallRegister by id
