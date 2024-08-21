@@ -4,6 +4,9 @@ import lombok.Data;
 
 /**
  * This is a frequencyDTO to get meta-data for medication frequency.
+ * This DTO class for frequency details.
+ *
+ * @author Karthick M created on Aug 13, 2024
  */
 @Data
 public class FrequencyDTO {
@@ -17,5 +20,15 @@ public class FrequencyDTO {
     private String value;
 
     private String category;
+
+    private String type;
+
+    private Integer duration;
+
+    private String period;
+
+    private String riskLevel;
+
+    private String title;
 
 }

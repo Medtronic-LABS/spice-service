@@ -29,8 +29,5 @@ public class EnrollmentRequestDTO {
     private Long virtualId;
 
     private ProvenanceDTO provenance;
-
-    private Date dateOfEnrollment;
-
-
+    
 }

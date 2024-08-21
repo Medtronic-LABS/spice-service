@@ -216,6 +216,29 @@ public class Constants {
     public static final int MINUS_ONE = -1;
     public static final String FORM_NAME_COUNTRY = "country";
 
+    public static final String PROVISIONAL_DM = "DM";
+    public static final String BG_DEFAULT_FREQUENCY = "Every 1 month";
+    public static final String HBA1C_DEFAULT_FREQUENCY = "Every 3 months";
+    public static final String BG_DEFAULT_FREQUENCY_PERIOD = "month";
+    public static final Integer BG_DEFAULT_FRQUENCY_DURATION = 1;
+    public static final String FREQUENCY_HBA1C_CHECK = "HbA1c Check";
+
+    public static final String EVERY_ONE_WEEK = "Every 1 week";
+    public static final String EVERY_TWO_WEEKS = "Every 2 weeks";
+    public static final String EVERY_THREE_WEEKS = "Every 3 weeks";
+    public static final String EVERY_ONE_MONTH = "Every 1 month";
+    public static final String EVERY_TWO_MONTHS = "Every 2 months";
+    public static final String EVERY_THREE_MONTHS = "Every 3 months";
+    public static final String DEFAULT = "default";
+
+
+    public static final Map<String, List<Integer>> PREGNANCY_TREATMENT_PLANS = Map.of(EVERY_ONE_WEEK,
+            List.of(15, 16, 17, 18, 19, 23, 24, 25, 26, 27, 29, 30, 31, 35, 36, 37, 38, 39, 40),
+            EVERY_TWO_WEEKS, List.of(14, 22, 28, 34),
+            EVERY_THREE_WEEKS, List.of(13, 21, 33),
+            EVERY_ONE_MONTH, List.of(9, 10, 11, 12, 20, 32),
+            EVERY_TWO_MONTHS, List.of(5, 6, 7, 8),
+            EVERY_THREE_MONTHS, List.of(4));
 
 
 }

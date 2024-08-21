@@ -13,6 +13,6 @@ public class Phq4MentalHealthDTO {
     private double score;
     private double questionId;
     private String answer;
-    private String questions;
+    private String question;
     private double displayOrder;
 }

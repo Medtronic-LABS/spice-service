@@ -4,6 +4,9 @@ import java.util.List;
 import java.util.Map;
 
 import com.mdtlabs.coreplatform.spiceservice.common.dto.ScreeningLogRequestDTO;
+import com.mdtlabs.coreplatform.spiceservice.common.dto.TreatmentPlanDTO;
+import com.mdtlabs.coreplatform.spiceservice.common.dto.TreatmentPlanResponseDTO;
+
 import feign.FeignException;
 import org.springframework.cloud.openfeign.FeignClient;
 import org.springframework.http.ResponseEntity;
@@ -753,4 +756,24 @@ public interface FhirServiceApiInterface {
      */
     @PostMapping("/patient/register")
     public EnrollmentResponseDTO registerPatientAndMember(@RequestHeader("Authorization") String token, @RequestHeader("client") String client, @RequestBody EnrollmentRequestDTO request);
+
+    /** 
+     * Registers patient and member.
+     * 
+     * @param request
+     * @return EnrollmentResponseDTO
+     */
+    @PostMapping("/patient-treatment-plan/details")
+    public TreatmentPlanResponseDTO getPatientTreatmentPlan(@RequestHeader("Authorization") String token, @RequestHeader("client") String client, @RequestBody RequestDTO request);
+
+    /** 
+     * Updates patient treatment plan.
+     * 
+     * @param request
+     * @return EnrollmentResponseDTO
+     */
+    @PostMapping("/patient-treatment-plan/update")
+    public void updateTreatmentPlanData(@RequestHeader("Authorization") String token, @RequestHeader("client") String client, @RequestBody TreatmentPlanDTO treatmentPlanDT);
+
+
 }

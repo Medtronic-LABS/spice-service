@@ -24,4 +24,4 @@ public class FrequencyType  extends MetaBaseEntity{
 	@Column(name = FieldConstants.DISPLAY_ORDER)
 	private Integer displayOrder;
 
-}
+	}

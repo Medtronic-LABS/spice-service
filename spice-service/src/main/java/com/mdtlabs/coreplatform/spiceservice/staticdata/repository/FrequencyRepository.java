@@ -24,4 +24,22 @@ public interface FrequencyRepository extends JpaRepository<Frequency, Long> {
 	 */
 	List<Frequency> findByIsDeletedFalseAndIsActiveTrue();
 
+	/**
+	 * Finds Frequency by risk level and is deleted.
+	 * 
+	 * @param cvdRiskLevel
+	 * @param isDeleted
+	 * @return List<Frequency>
+	 */
+    List<Frequency> findByRiskLevelAndIsDeleted(String cvdRiskLevel, boolean isDeleted);
+
+	/**
+	 * Finds Frequency by name, type and is deleted.
+	 * 
+	 * @param hba1cDefaultFrequency
+	 * @param frequencyHba1cCheck
+	 * @return
+	 */
+    Frequency findByNameAndTypeAndIsDeleted(String name, String type, boolean isDeleted);
+
 }
