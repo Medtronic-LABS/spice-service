@@ -15,6 +15,7 @@ import org.springframework.stereotype.Service;
 
 import com.mdtlabs.coreplatform.commonservice.common.CommonUtil;
 import com.mdtlabs.coreplatform.commonservice.common.contexts.UserContextHolder;
+import com.mdtlabs.coreplatform.commonservice.common.logger.Logger;
 import com.mdtlabs.coreplatform.commonservice.common.model.dto.SearchRequestDTO;
 import com.mdtlabs.coreplatform.commonservice.common.model.dto.UserVillageDTO;
 import com.mdtlabs.coreplatform.commonservice.common.util.StringUtil;
@@ -84,6 +85,7 @@ public class PerformanceMonitoringServiceImpl implements PerformanceMonitoringSe
                 requestDTO.getUserFhirIds().put(String.valueOf(user.getId()), user.getFhirId());
             });
 
+            Logger.logInfo("----Request details ------" + requestDTO); //Will be removed once the issue is resolved
             Map<String, Map<String, PerformanceReport>> reports = fhirServiceApiInterface.getPerformanceMonitoringReport(
                     CommonUtil.getAuthToken(), CommonUtil.getClient(), requestDTO);
             getFollowUpDetails(requestDTO, reports);
