@@ -25,7 +25,6 @@ import com.mdtlabs.coreplatform.spiceservice.common.Constants;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.CallRegisterDto;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.FilterRequestDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.PerformanceReport;
-import com.mdtlabs.coreplatform.spiceservice.common.enumeration.AppointmentType;
 import com.mdtlabs.coreplatform.spiceservice.followup.repository.CallRegisterRepository;
 import com.mdtlabs.coreplatform.spiceservice.report.service.PerformanceMonitoringService;
 
@@ -84,8 +83,6 @@ public class PerformanceMonitoringServiceImpl implements PerformanceMonitoringSe
                 requestDTO.getVillageIds().add(String.valueOf(user.getVillageId()));
                 requestDTO.getUserFhirIds().put(String.valueOf(user.getId()), user.getFhirId());
             });
-
-            Logger.logInfo("----Request details ------" + requestDTO); //Will be removed once the issue is resolved
             Map<String, Map<String, PerformanceReport>> reports = fhirServiceApiInterface.getPerformanceMonitoringReport(
                     CommonUtil.getAuthToken(), CommonUtil.getClient(), requestDTO);
             getFollowUpDetails(requestDTO, reports);

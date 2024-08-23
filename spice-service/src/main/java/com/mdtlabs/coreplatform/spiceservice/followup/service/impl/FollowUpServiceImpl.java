@@ -3,6 +3,7 @@ package com.mdtlabs.coreplatform.spiceservice.followup.service.impl;
 import com.mdtlabs.coreplatform.commonservice.common.CommonUtil;
 import com.mdtlabs.coreplatform.commonservice.common.exception.DataNotAcceptableException;
 import com.mdtlabs.coreplatform.commonservice.common.exception.DataNotFoundException;
+import com.mdtlabs.coreplatform.commonservice.common.util.StringUtil;
 import com.mdtlabs.coreplatform.spiceservice.apiinterface.FhirServiceApiInterface;
 import com.mdtlabs.coreplatform.spiceservice.common.Constants;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.FollowUpCriteria;
@@ -203,12 +204,15 @@ public class FollowUpServiceImpl implements FollowUpService {
     private void processHouseholdVisitFollowUpData(FollowUpDTO followUp, CallRegister callRegister) {
         boolean autoRefer = Constants.ON_TREATMENT.equals(followUp.getCurrentPatientStatus()) &&
                 followUp.getSuccessfulAttempts() >= successfulCallAttempts;
+        String category = Constants.RMNCH.equals(callRegister.getEncounterType()) ?
+                StringUtil.concatString(Constants.RMNCH, Constants.COMMA, Constants.RMNCH_VISIT) :
+                callRegister.getEncounterType();
         if (Constants.RECOVERED.equals(followUp.getCurrentPatientStatus())) {
-            closeFollowUps(callRegister, List.of(AppointmentType.HH_VISIT), callRegister.getReason());
-            closeReferralTicket(followUp, callRegister, Constants.RECOVERED, callRegister.getReason());
+            closeFollowUps(callRegister, List.of(callRegister.getEncounterType()), List.of(AppointmentType.HH_VISIT), callRegister.getReason());
+            closeReferralTicket(followUp, callRegister, Constants.RECOVERED, callRegister.getReason(), category, Constants.FOLLOW_UP);
         } else if (Constants.REFERRED.equals(followUp.getCurrentPatientStatus()) || autoRefer) {
-            closeFollowUps(callRegister, List.of(AppointmentType.HH_VISIT), callRegister.getReason());
-            closeReferralTicket(followUp, callRegister, Constants.REFERRED, callRegister.getReason());
+            closeFollowUps(callRegister, List.of(callRegister.getEncounterType()), List.of(AppointmentType.HH_VISIT), callRegister.getReason());
+            closeReferralTicket(followUp, callRegister, Constants.REFERRED, callRegister.getReason(), category, Constants.FOLLOW_UP);
             createFollowUp(constructReferralFollowUpDetails(followUp, callRegister));
             createReferralTicket(followUp, callRegister, Constants.REFERRED, autoRefer);
         }
@@ -222,8 +226,22 @@ public class FollowUpServiceImpl implements FollowUpService {
      */
     private void processReferralFollowUpData(FollowUpDTO followUp, CallRegister callRegister) {
         if (Constants.RECOVERED.equals(followUp.getCurrentPatientStatus())) {
-            closeFollowUps(callRegister, List.of(AppointmentType.REFERRED, AppointmentType.MEDICAL_REVIEW), null);
-            closeReferralTicket(followUp, callRegister, Constants.RECOVERED, null);
+            closeFollowUps(callRegister, List.of(Constants.RMNCH, Constants.ICCM, Constants.CHILDHOOD_VISIT),
+                    List.of(AppointmentType.REFERRED), null);
+            if (Constants.ICCM.equals(callRegister.getEncounterType())) {
+                closeFollowUps(callRegister, List.of(Constants.ICCM, Constants.CHILDHOOD_VISIT),
+                        List.of(AppointmentType.MEDICAL_REVIEW), null);
+            } else if (Constants.RMNCH.equals(callRegister.getEncounterType()) ||
+                    Constants.CHILDHOOD_VISIT.equals(callRegister.getEncounterType())) {
+                closeFollowUps(callRegister, List.of(Constants.RMNCH, Constants.ICCM, Constants.CHILDHOOD_VISIT),
+                        List.of(AppointmentType.MEDICAL_REVIEW), null);
+            }
+            String category = Constants.RMNCH.equals(callRegister.getEncounterType()) ?
+                    StringUtil.concatString(Constants.RMNCH, Constants.COMMA, Constants.ICCM, Constants.COMMA,
+                            Constants.CHILDHOOD_VISIT, Constants.COMMA, Constants.RMNCH_VISIT) :
+                    StringUtil.concatString(Constants.RMNCH, Constants.COMMA, Constants.ICCM, Constants.COMMA,
+                            Constants.CHILDHOOD_VISIT);
+            closeReferralTicket(followUp, callRegister, Constants.RECOVERED, null, category, Constants.FOLLOW_UP);
         }
     }
 
@@ -234,12 +252,35 @@ public class FollowUpServiceImpl implements FollowUpService {
      * @param callRegister callRegister Details
      */
     private void processMedicalReviewFollowUpData(FollowUpDTO followUp, CallRegister callRegister) {
+        String category = Constants.RMNCH.equals(callRegister.getEncounterType()) ?
+                StringUtil.concatString(Constants.RMNCH, Constants.COMMA, Constants.ICCM, Constants.COMMA,
+                        Constants.CHILDHOOD_VISIT, Constants.COMMA, Constants.RMNCH_VISIT) :
+                StringUtil.concatString(Constants.RMNCH, Constants.COMMA, Constants.ICCM, Constants.COMMA,
+                        Constants.CHILDHOOD_VISIT);
         if (Constants.RECOVERED.equals(followUp.getCurrentPatientStatus())) {
-            closeFollowUps(callRegister, List.of(AppointmentType.REFERRED, AppointmentType.MEDICAL_REVIEW), null);
-            closeReferralTicket(followUp, callRegister, Constants.RECOVERED, null);
+            closeFollowUps(callRegister, List.of(Constants.RMNCH, Constants.ICCM, Constants.CHILDHOOD_VISIT),
+                    List.of(AppointmentType.REFERRED), null);
+            if (Constants.ICCM.equals(callRegister.getEncounterType())) {
+                closeFollowUps(callRegister, List.of(Constants.ICCM, Constants.CHILDHOOD_VISIT),
+                        List.of(AppointmentType.MEDICAL_REVIEW), null);
+            } else if (Constants.RMNCH.equals(callRegister.getEncounterType()) ||
+                    Constants.CHILDHOOD_VISIT.equals(callRegister.getEncounterType())) {
+                closeFollowUps(callRegister, List.of(Constants.RMNCH, Constants.ICCM, Constants.CHILDHOOD_VISIT),
+                        List.of(AppointmentType.MEDICAL_REVIEW), null);
+            }
+            closeReferralTicket(followUp, callRegister, Constants.RECOVERED, null, category, Constants.FOLLOW_UP);
         } else if (Constants.REFERRED.equals(followUp.getCurrentPatientStatus())) {
-            closeFollowUps(callRegister, List.of(AppointmentType.REFERRED, AppointmentType.MEDICAL_REVIEW), null);
-            closeReferralTicket(followUp, callRegister, Constants.REFERRED, null);
+            closeFollowUps(callRegister, List.of(Constants.RMNCH, Constants.ICCM, Constants.CHILDHOOD_VISIT),
+                    List.of(AppointmentType.REFERRED), null);
+            if (Constants.ICCM.equals(callRegister.getEncounterType())) {
+                closeFollowUps(callRegister, List.of(Constants.ICCM, Constants.CHILDHOOD_VISIT),
+                        List.of(AppointmentType.MEDICAL_REVIEW), null);
+            } else if (Constants.RMNCH.equals(callRegister.getEncounterType()) ||
+                    Constants.CHILDHOOD_VISIT.equals(callRegister.getEncounterType())) {
+                closeFollowUps(callRegister, List.of(Constants.RMNCH, Constants.ICCM, Constants.CHILDHOOD_VISIT),
+                        List.of(AppointmentType.MEDICAL_REVIEW), null);
+            }
+            closeReferralTicket(followUp, callRegister, Constants.REFERRED, null, category, Constants.FOLLOW_UP);
             createFollowUp(constructReferralFollowUpDetails(followUp, callRegister));
             createReferralTicket(followUp, callRegister, Constants.REFERRED, null);
         }
@@ -253,19 +294,19 @@ public class FollowUpServiceImpl implements FollowUpService {
      * @param patientStatus patient status
      * @param reason        reason
      */
-    private void closeReferralTicket(FollowUpDTO followUp, CallRegister callRegister, String patientStatus, String reason) {
+    private void closeReferralTicket(FollowUpDTO followUp, CallRegister callRegister, String patientStatus, String reason, String category, String closedReason) {
         RequestDTO requestDTO = new RequestDTO();
         requestDTO.setPatientStatus(patientStatus);
         requestDTO.setTicketType(AppointmentType.HH_VISIT.equals(callRegister.getType()) ?
                 Constants.ASSESSMENT : Constants.MEDICAL_REVIEW);
-        requestDTO.setCategory(callRegister.getEncounterType());
+        requestDTO.setCategory(category);
         requestDTO.setReason(reason);
         requestDTO.setMemberId(callRegister.getMemberId());
         requestDTO.setCloseReferralTicket(Boolean.TRUE);
         requestDTO.setEncounterId(callRegister.getEncounterId());
         requestDTO.setProvenance(followUp.getProvenance());
         requestDTO.setClosedEncounterType(callRegister.getEncounterName());
-        requestDTO.setClosedReason(Constants.FOLLOW_UP);
+        requestDTO.setClosedReason(closedReason);
         fhirServiceApiInterface.updateReferralTicketByMemberId(CommonUtil.getAuthToken(),
                 CommonUtil.getClient(), requestDTO);
     }
@@ -319,17 +360,19 @@ public class FollowUpServiceImpl implements FollowUpService {
      *
      * @param callRegisterEntity callRegister Details
      * @param appointmentTypes   - list of appointment types
+     * @param encounterTypes - list of encounter types
      * @param reason             - reason
      */
-    private void closeFollowUps(CallRegister callRegisterEntity, List<AppointmentType> appointmentTypes, String reason) {
+    private void closeFollowUps(CallRegister callRegisterEntity, List<String> encounterTypes,
+                                List<AppointmentType> appointmentTypes, String reason) {
         List<CallRegister> callRegisters = callRegisterRepository.findByMemberIdAndEncounterTypeInAndTypeInAndIsCompletedAndIsDeletedFalse(
-                callRegisterEntity.getMemberId(), List.of(callRegisterEntity.getEncounterType()), appointmentTypes, Boolean.FALSE);
+                callRegisterEntity.getMemberId(), encounterTypes, appointmentTypes, Boolean.FALSE);
         if (Objects.nonNull(reason)) {
-            List<String> reasons = Arrays.stream(reason.split(Constants.COMMA))
-                    .map(String::trim).sorted().toList();
+            List<String> reasons = Arrays.stream(reason.split(Constants.COMMA)).map(String::trim).sorted().toList();
             callRegisters = callRegisters.stream().filter(callRegister -> Objects.nonNull(callRegister.getReason()))
-                    .filter(callRegister -> reasons.equals(Arrays.stream(callRegister.getReason().split(Constants.COMMA))
-                            .map(String::trim).sorted().toList())).toList();
+                    .filter(callRegister -> reasons.equals(
+                            Arrays.stream(callRegister.getReason().split(Constants.COMMA)).map(String::trim).sorted()
+                                    .toList())).toList();
         }
         callRegisters.forEach(callRegister -> {
             callRegister.setIsCompleted(Boolean.TRUE);

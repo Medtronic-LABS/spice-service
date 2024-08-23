@@ -183,7 +183,15 @@ public class PatientServiceImpl implements PatientService {
      */
     private void createReferralFollowUp(ReferralDetailsDTO referralDetailsDTO) {
         if (referralDetailsDTO.isReferred()) {
-            closeFollowUps(referralDetailsDTO, referralDetailsDTO.getCategory(), List.of(AppointmentType.REFERRED, AppointmentType.MEDICAL_REVIEW));
+            closeFollowUps(referralDetailsDTO, List.of(Constants.RMNCH, Constants.ICCM, Constants.CHILDHOOD_VISIT),
+                    List.of(AppointmentType.REFERRED));
+            if (Constants.ICCM.equals(referralDetailsDTO.getCategory())) {
+                closeFollowUps(referralDetailsDTO, List.of(Constants.ICCM, Constants.CHILDHOOD_VISIT),
+                        List.of(AppointmentType.MEDICAL_REVIEW));
+            } else if (Constants.RMNCH.equals(referralDetailsDTO.getCategory())) {
+                closeFollowUps(referralDetailsDTO, List.of(Constants.RMNCH, Constants.ICCM, Constants.CHILDHOOD_VISIT),
+                        List.of(AppointmentType.MEDICAL_REVIEW));
+            }
             createFollowUp(referralDetailsDTO);
         }
     }
@@ -192,12 +200,13 @@ public class PatientServiceImpl implements PatientService {
      * Close followups
      *
      * @param referralDetailsDTO - referralDetailsDTO object
-     * @param referralTicketType - referral ticket type
+     * @param referralTicketTypes - referral ticket types
      * @param appointmentTypes   - appointment types
      */
-    private void closeFollowUps(ReferralDetailsDTO referralDetailsDTO, String referralTicketType, List<AppointmentType> appointmentTypes) {
+    private void closeFollowUps(ReferralDetailsDTO referralDetailsDTO, List<String> referralTicketTypes,
+                                List<AppointmentType> appointmentTypes) {
         List<CallRegister> callRegisters = callRegisterRepository.findByMemberIdAndEncounterTypeInAndTypeInAndIsCompletedAndIsDeletedFalse(
-                referralDetailsDTO.getMemberId(), List.of(referralTicketType), appointmentTypes, Boolean.FALSE);
+                referralDetailsDTO.getMemberId(), referralTicketTypes, appointmentTypes, Boolean.FALSE);
         callRegisters.forEach(callRegister -> {
             callRegister.setIsCompleted(Boolean.TRUE);
             callRegister.setLastInteractionMode(InteractionMode.MEDICAL_REVIEW);

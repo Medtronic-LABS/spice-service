@@ -86,8 +86,7 @@ public class MedicalReviewServiceImpl implements MedicalReviewService {
         if (Constants.RECOVERED.equals(summaryDTO.getPatientStatus()) && Constants.ICCM.equals(summaryDTO.getCategory())) {
             closeFollowUps(summaryDTO.getMemberId(),
                     List.of(Constants.CHILDHOOD_VISIT),
-                    List.of(AppointmentType.HH_VISIT, AppointmentType.REFERRED, AppointmentType.MEDICAL_REVIEW),
-                    null);
+                    List.of(AppointmentType.HH_VISIT), null);
         }
         GeneralMedicalReviewSummaryDTO medicalReviewSummary = fhirServiceApiInterface.createMedicalReviewSummary(
                 CommonUtil.getAuthToken(),
@@ -272,18 +271,19 @@ public class MedicalReviewServiceImpl implements MedicalReviewService {
      */
     private void createMedicalReviewFollowUp(GeneralMedicalReviewSummaryDTO summaryDTO) {
         boolean hasNextVisitDate = Objects.nonNull(summaryDTO.getNextVisitDate());
+        closeFollowUps(summaryDTO.getMemberId(), List.of(Constants.RMNCH, Constants.ICCM, Constants.CHILDHOOD_VISIT),
+                List.of(AppointmentType.REFERRED), null);
         if (Constants.ICCM.equals(summaryDTO.getCategory())) {
             if (hasNextVisitDate) {
-                closeFollowUps(summaryDTO.getMemberId(), List.of(summaryDTO.getCategory()),
-                        List.of(AppointmentType.REFERRED), null);
                 createFollowUp(summaryDTO);
             } else {
-                closeFollowUps(summaryDTO.getMemberId(), List.of(summaryDTO.getCategory()),
-                        List.of(AppointmentType.REFERRED, AppointmentType.MEDICAL_REVIEW), null);
+                closeFollowUps(summaryDTO.getMemberId(), List.of(Constants.ICCM, Constants.CHILDHOOD_VISIT),
+                        List.of(AppointmentType.MEDICAL_REVIEW), null);
             }
         } else if (Constants.RMNCH.equals(summaryDTO.getCategory())) {
-            closeFollowUps(summaryDTO.getMemberId(), List.of(summaryDTO.getCategory()),
-                    List.of(AppointmentType.REFERRED, AppointmentType.MEDICAL_REVIEW), null);
+            closeFollowUps(summaryDTO.getMemberId(),
+                    List.of(Constants.RMNCH, Constants.ICCM, Constants.CHILDHOOD_VISIT),
+                    List.of(AppointmentType.MEDICAL_REVIEW), null);
             if (hasNextVisitDate) {
                 createFollowUp(summaryDTO);
             }
@@ -397,7 +397,7 @@ public class MedicalReviewServiceImpl implements MedicalReviewService {
     /**
      * Get Household Member by patient Id
      *
-     * @param patientId - patient Id
+     * @param patientId - patient Idf
      * @return Household Member DTO
      */
     private HouseholdMemberDTO getHouseholdMemberByPatientId(String patientId) {

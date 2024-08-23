@@ -46,6 +46,9 @@ public class Constants {
     public static final String DIARRHOEA = "Diarrhoea";
     public static final String COUGH = "Cough";
     public static final String HH_VISIT = "HH Visit";
+    public static final String RMNCH_VISIT_COMPLETED = "VISIT COMPLETED";
+    public static final String RMNCH_VISIT = "RMNCH_VISIT";
+
 
     public static final String SUCCESSFUL = "SUCCESSFUL";
     public static final String UN_SUCCESSFUL = "UN_SUCCESSFUL";
