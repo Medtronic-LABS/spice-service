@@ -95,5 +95,6 @@ public class TestConstants {
     public static final String META_MESSAGE = "Messages";
     public static final String META_UNIT = "Unit";
     public static final String META_RISK_ALGORITHM = "RiskAlgorithm";
-
+    public static final String ENABLE_NOTIFICATION = "enableRedRiskNotification";
+    public static final String BEARER_TEST = "BearerTest";
 }

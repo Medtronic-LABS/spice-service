@@ -13,6 +13,8 @@ import java.util.Map;
 import java.util.Set;
 
 import com.mdtlabs.coreplatform.commonservice.common.model.dto.SearchRequestDTO;
+import com.mdtlabs.coreplatform.commonservice.common.model.entity.SMSTemplate;
+import com.mdtlabs.coreplatform.commonservice.common.model.entity.RedRiskNotification;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.MenuDTO;
 import org.mockito.MockedStatic;
 import org.modelmapper.ModelMapper;
@@ -24,6 +26,7 @@ import com.mdtlabs.coreplatform.commonservice.common.contexts.UserTenantsContext
 import com.mdtlabs.coreplatform.commonservice.common.model.dto.CultureDTO;
 import com.mdtlabs.coreplatform.commonservice.common.model.dto.MetaDataDTO;
 import com.mdtlabs.coreplatform.commonservice.common.model.dto.UserDTO;
+import com.mdtlabs.coreplatform.commonservice.common.model.dto.SmsDTO;
 import com.mdtlabs.coreplatform.commonservice.common.model.dto.UserResponseDTO;
 import com.mdtlabs.coreplatform.commonservice.common.model.dto.VillageDTO;
 import com.mdtlabs.coreplatform.commonservice.common.model.entity.ClinicalWorkflow;
@@ -1177,6 +1180,48 @@ public class TestDataProvider {
         requestDTO.setId(5L);
         requestDTO.setTenantId(15L);
         return requestDTO;
+    }
+
+    /**
+     * Used to get smsDTO
+     * @return
+     */
+    public static SmsDTO getSmsDTO() {
+        SmsDTO user = new SmsDTO();
+        user.setTenantId(Constants.ONE);
+        user.setUserName(Constants.NAME);
+        user.setNotificationId(Constants.LONG_ONE);
+        user.setFormDataId(Constants.STRING_ONE);
+        user.setFormName(Constants.FORM_NAME);
+        user.setBody(Constants.TEMPLATE_TYPE_RED_RISK);
+        return user;
+    }
+
+    /**
+     * Used to get sms template
+     * @return
+     */
+    public static SMSTemplate getSmsTemplate() {
+        SMSTemplate smsTemplate = new SMSTemplate();
+        smsTemplate.setId(Constants.ONE);
+        smsTemplate.setBody(Constants.NAME);
+        smsTemplate.setType(Constants.TYPE);
+        return smsTemplate;
+    }
+
+    /**
+     * Used to get red risk notification
+     * @return
+     */
+    public static RedRiskNotification getRedRiskNotification() {
+        RedRiskNotification notification = new RedRiskNotification();
+        notification.setStatus(Constants.NEW);
+        notification.setEncounterId(Constants.STRING_ONE);
+        notification.setMemberId(Constants.STRING_ONE);
+        notification.setPatientId(Constants.STRING_ONE);
+        notification.setId(Constants.LONG_ONE);
+        notification.setTenantId(Constants.LONG_ONE);
+        return notification;
     }
 
     public static MenuDTO getMenuDTO() {

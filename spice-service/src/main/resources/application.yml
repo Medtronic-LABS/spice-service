@@ -69,6 +69,8 @@ app:
    jobUserName: ${JOB_USER_NAME}
    app-version: ${APP_VERSION}
    retry-call-attempts: ${RETRY_CALL_ATTEMPTS:5}
+   notification-service: ${NOTIFICATION_SERVICE}
+   enable-red-risk-notification: ${ENABLE_RED_RISK_NOTIFICATION:true}
 
 cloud:
   aws:

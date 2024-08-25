@@ -230,6 +230,9 @@ public class Constants {
     public static final String EVERY_TWO_MONTHS = "Every 2 months";
     public static final String EVERY_THREE_MONTHS = "Every 3 months";
     public static final String DEFAULT = "default";
+    public static final String NEW = "NEW";
+    public static final String ROLE_RED_RISK_USER = "RED_RISK_USER";
+    public static final String TEMPLATE_TYPE_RED_RISK = "RED_RISK";
 
 
     public static final Map<String, List<Integer>> PREGNANCY_TREATMENT_PLANS = Map.of(EVERY_ONE_WEEK,

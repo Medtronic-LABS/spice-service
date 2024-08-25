@@ -89,4 +89,15 @@ public interface UserServiceApiInterface {
     @PostMapping("/organization/organizations-by-form-name/{formName}")
     List<Organization> getOrganizationsByFormName(@RequestHeader(Constants.AUTHORIZATION) String authorization,
                                                   @RequestHeader(Constants.CLIENT) String client, @PathVariable(Constants.FORM_NAME) String formName);
+
+    /**
+     * Used to get users based on role name
+     * @param authToken - user token
+     * @param tenantId  - user tenant Id
+     * @param roleName  - name of the role
+     * @return
+     */
+    @PostMapping("/user/get-by-rolename")
+    public ResponseEntity<List<UserResponseDTO>> getUsersByRoleName(@RequestHeader("Authorization") String authToken,
+                                                                    @RequestHeader(Constants.HEADER_TENANT_ID) Long tenantId, @RequestBody String roleName);
 }

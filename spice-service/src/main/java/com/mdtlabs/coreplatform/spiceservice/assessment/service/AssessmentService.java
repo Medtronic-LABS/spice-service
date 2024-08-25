@@ -30,6 +30,14 @@ public interface AssessmentService {
     AssessmentDTO createAssessment(AssessmentDTO assessmentDTO);
 
 	/**
+	 * Used to add red risk notification
+	 * @param patientId   - Patient id saved in fhir database
+	 * @param encounterId - Encounter id saved in fhir database
+	 * @param memberId    - Member id saved in fhir database
+	 */
+	void addRedRiskNotification(String patientId, String encounterId, String memberId);
+
+	/**
 	 * <p>
 	 * Creates a new assessment based on AssessmentDTO.
 	 * </p>

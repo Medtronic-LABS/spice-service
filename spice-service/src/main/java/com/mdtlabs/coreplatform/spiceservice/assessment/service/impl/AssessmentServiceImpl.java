@@ -2,9 +2,16 @@ package com.mdtlabs.coreplatform.spiceservice.assessment.service.impl;
 
 import com.mdtlabs.coreplatform.commonservice.common.util.DateUtil;
 import com.mdtlabs.coreplatform.commonservice.common.contexts.UserContextHolder;
+import com.mdtlabs.coreplatform.commonservice.common.contexts.UserSelectedTenantContextHolder;
 import com.mdtlabs.coreplatform.commonservice.common.exception.DataNotFoundException;
 import com.mdtlabs.coreplatform.commonservice.common.logger.Logger;
+import com.mdtlabs.coreplatform.commonservice.common.model.dto.SmsDTO;
+import com.mdtlabs.coreplatform.commonservice.common.model.dto.UserResponseDTO;
+import com.mdtlabs.coreplatform.commonservice.common.model.entity.RedRiskNotification;
+import com.mdtlabs.coreplatform.commonservice.common.model.entity.SMSTemplate;
 import com.mdtlabs.coreplatform.commonservice.common.util.StringUtil;
+import com.mdtlabs.coreplatform.spiceservice.apiinterface.NotificationApiInterface;
+import com.mdtlabs.coreplatform.spiceservice.apiinterface.UserServiceApiInterface;
 import com.mdtlabs.coreplatform.spiceservice.common.Constants;
 import com.mdtlabs.coreplatform.spiceservice.common.RiskAlgorithm;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.FollowUpDTO;
@@ -37,7 +44,10 @@ import com.mdtlabs.coreplatform.spiceservice.apiinterface.FhirServiceApiInterfac
 import com.mdtlabs.coreplatform.spiceservice.assessment.service.AssessmentService;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.AssessmentDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.enumeration.AppointmentType;
+import com.mdtlabs.coreplatform.spiceservice.common.Repository.RedRiskNotificationRepository;
 
+
+import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
 import java.util.Objects;
@@ -64,6 +74,18 @@ public class AssessmentServiceImpl implements AssessmentService {
 
     @Value("${app.successful-call-attempts}")
     private int successfulCallAttempts;
+    @Autowired
+    private RedRiskNotificationRepository redRiskNotificationRepository;
+
+    @Value("${app.enable-red-risk-notification}")
+    private boolean enableRedRiskNotification;
+
+    @Autowired
+    private UserServiceApiInterface userApiInterface;
+
+    @Autowired
+    private NotificationApiInterface notificationApiInterface;
+
     private com.mdtlabs.coreplatform.spiceservice.common.CommonUtil spiceUtil;
 
     private final RiskAlgorithm riskAlgorithm;
@@ -397,6 +419,20 @@ public class AssessmentServiceImpl implements AssessmentService {
                     List.of(AppointmentType.HH_VISIT, AppointmentType.REFERRED, AppointmentType.MEDICAL_REVIEW), null, null);
         }
     }
+    /**
+     * To add red risk notification.
+     *
+     * @param patientId                - patient id
+     * @param encounterId              - encounter id
+     * @param memberId                 - member id
+     */
+    public void addRedRiskNotification(String patientId, String encounterId, String memberId) {
+        Logger.logInfo("In AssessmentServiceImpl, adding red risk notification information");
+        RedRiskNotification notification = createRedRiskNotification(patientId, encounterId, memberId);
+        if (enableRedRiskNotification) {
+            sendRedRiskSms(patientId, notification);
+        }
+    }
 
     /**
      * Check and close RMNCH details
@@ -434,6 +470,49 @@ public class AssessmentServiceImpl implements AssessmentService {
         requestDTO.setMemberId(memberId);
         return fhirServiceApiInterface.getHouseholdMemberById(CommonUtil.getAuthToken(),
                 CommonUtil.getClient(), requestDTO);
+    }
+    
+    /**
+     * Creates a red risk notification for a patient.
+     *
+     * @param patientId                - patient id
+     * @param encounterId              - encounter id
+     * @param memberId                 - member id
+     * @return RedRiskNotification - entity
+     */
+    private RedRiskNotification createRedRiskNotification(String patientId, String encounterId, String memberId) {
+        Logger.logInfo("In AssessmentServiceImpl, creating red risk notification information");
+        RedRiskNotification redRiskNotification = new RedRiskNotification();
+        redRiskNotification.setMemberId(memberId);
+        redRiskNotification.setEncounterId(encounterId);
+        redRiskNotification.setPatientId(patientId);
+        redRiskNotification.setStatus(Constants.NEW);
+        return redRiskNotificationRepository.save(redRiskNotification);
+    }
+
+    /**
+     * To send red risk notification.
+     *
+     * @param patientId                - patient id
+     * @param notification Notification that having the id need to saved in appropriate outbound sms
+     */
+    private void sendRedRiskSms(String patientId, RedRiskNotification notification) {
+        List<UserResponseDTO> users = userApiInterface.getUsersByRoleName(CommonUtil.getAuthToken(),
+                UserSelectedTenantContextHolder.get(), Constants.ROLE_RED_RISK_USER).getBody();
+        List<SmsDTO> smsDtos = new ArrayList<>();
+        SMSTemplate smsTemplate = notificationApiInterface
+                .getSmsTemplateValues(CommonUtil.getAuthToken(), UserSelectedTenantContextHolder.get(), Constants.TEMPLATE_TYPE_RED_RISK)
+                .getBody();
+        if (Objects.nonNull(users) && !users.isEmpty()) {
+            users.stream().forEach(user -> {
+                if (user.getTenantId() == UserSelectedTenantContextHolder.get()) {
+                    smsDtos.add(new SmsDTO(smsTemplate.getBody(), user.getCountryCode() + user.getPhoneNumber(), user.getUsername(),
+                            notification.getTenantId(), patientId, notification.getId()));
+                }
+            });
+        }
+        notificationApiInterface.saveOutBoundSms(CommonUtil.getAuthToken(), UserSelectedTenantContextHolder.get(),
+                smsDtos);
     }
     
     /**
