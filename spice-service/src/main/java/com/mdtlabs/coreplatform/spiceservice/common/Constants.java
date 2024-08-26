@@ -1,5 +1,6 @@
 package com.mdtlabs.coreplatform.spiceservice.common;
 
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 
@@ -142,5 +143,6 @@ public class Constants {
             PNC_NEONATE, PNC, CHILDHOOD_VISIT, CHILDHOOD);
     public static final String FOLLOW_UP = "FollowUp";
     public static final String AWS_ENVIRONMENT_EKS = "eks";
+    public static final String CHILD_VISIT = "CHILD_VISIT";
 
 }
