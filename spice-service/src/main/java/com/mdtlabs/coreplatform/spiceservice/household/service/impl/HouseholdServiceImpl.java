@@ -139,4 +139,12 @@ public class HouseholdServiceImpl implements HouseholdService {
         return sequenceList;
     }
 
+    /**
+     * {@inheritDoc}
+     */
+    public HouseholdMemberDTO updateSignature(RequestDTO request) {
+        return fhirServiceApiInterface.updateSignature(CommonUtil.getAuthToken(),
+                CommonUtil.getClient(), request);
+    }
+
 }

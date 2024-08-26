@@ -166,4 +166,15 @@ public class HouseholdController {
     public List<HouseholdMemberSequenceDTO> getHouseholdMemberSequenceByVillages(@RequestBody RequestDTO request) {
         return householdService.getHouseholdMemberSequenceByVillages(request);
     }
+
+    /**
+     * Update Household member signature
+     *
+     * @param request - RequestDTO Entity
+     * @return HouseholdMemberDTO
+     */
+    @PostMapping("/member/update-signature")
+    public HouseholdMemberDTO updateSignature(@RequestBody RequestDTO request) {
+        return householdService.updateSignature(request);
+    }
 }

@@ -55,4 +55,8 @@ public final class FieldConstants {
     public static final String TEST_NAME = "test_name";
     public static final String FORM_INPUT = "form_input";
     public static final String DESCRIPTION = "description";
+    public static final String CATEGORY = "category";
+    public static final String IS_DEFAULT = "is_default";
+    public static final String CULTURE_ID = "culture_id";
+
 }

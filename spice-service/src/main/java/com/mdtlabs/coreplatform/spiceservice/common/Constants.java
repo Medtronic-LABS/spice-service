@@ -42,6 +42,7 @@ public class Constants {
     public static final String TB = "TB";
     public static final List<String> DEFAULT_FORMS = List.of(GENERAL_SCREENING, HOUSEHOLD_REGISTER, HOUSEHOLD_MEMBER_REGISTER);
     public static final String SYMPTOMS = "symptom";
+    public static final String CONSENT_FORM = "consent_form";
     public static final String SYMPTOMS_BY_CATEGORY = "symptomByCategory";
     public static final String FEVER = "Fever";
     public static final String DIARRHOEA = "Diarrhoea";

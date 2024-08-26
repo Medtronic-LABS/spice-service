@@ -58,7 +58,7 @@ public class PerformanceMonitoringServiceImpl implements PerformanceMonitoringSe
         SearchRequestDTO searchRequestDTO = new SearchRequestDTO();
         searchRequestDTO.setSkip(requestDTO.getSkip());
         searchRequestDTO.setLimit(requestDTO.getLimit());
-        if (Objects.isNull(requestDTO.getUserIds()) || requestDTO.getUserIds().isEmpty()) {
+        if (Objects.isNull(requestDTO.getUserIds())) {
             searchRequestDTO.setUserId(UserContextHolder.getUserDto().getId());
         } else {
             searchRequestDTO.setUserIds(requestDTO.getUserIds());

@@ -126,4 +126,12 @@ public interface HouseholdService {
      */
     List<HouseholdMemberSequenceDTO> getHouseholdMemberSequenceByVillages(RequestDTO request);
 
+    /**
+     * Update Household member signature
+     *
+     * @param request - RequestDTO Entity
+     * @return HouseholdMemberDTO
+     */
+    HouseholdMemberDTO updateSignature(RequestDTO request);
+
 }

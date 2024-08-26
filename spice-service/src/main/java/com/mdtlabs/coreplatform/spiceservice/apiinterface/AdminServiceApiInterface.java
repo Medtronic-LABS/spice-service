@@ -3,6 +3,7 @@ package com.mdtlabs.coreplatform.spiceservice.apiinterface;
 import java.util.List;
 import java.util.Map;
 
+import com.mdtlabs.coreplatform.spiceservice.common.dto.RegionCustomizationDTO;
 import org.springframework.cloud.openfeign.FeignClient;
 
 import org.springframework.web.bind.annotation.PathVariable;
@@ -142,5 +143,21 @@ public interface AdminServiceApiInterface {
     List<Long> getFacilityVillagesByTenantId(@RequestHeader(Constants.AUTHORIZATION) String authorization,
                                              @RequestHeader(Constants.CLIENT) String client,
                                              @RequestHeader(Constants.HEADER_TENANT_ID) Long tenantId);
+
+
+    /**
+     * <p>
+     * Gets list of customizations.
+     * </p>
+     *
+     * @param authorization  The authorization token provided in the "Authorization" header.
+     * @param client The client information provided in the "client" header.
+     * @param category category of the region customization
+     * @return {@link List} List of RegionCustomizations
+     */
+    @PostMapping("/region-customization/static-data/get-list/{category}")
+    public List<RegionCustomizationDTO> getRegionCustomizationsByCategory(@RequestHeader(Constants.AUTHORIZATION) String authorization,
+                                                                          @RequestHeader(Constants.CLIENT) String client,
+                                                                          @PathVariable(Constants.CATEGORY) String category);
 
 }

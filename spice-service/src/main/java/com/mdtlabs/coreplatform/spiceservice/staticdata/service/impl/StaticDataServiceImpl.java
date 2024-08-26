@@ -9,6 +9,7 @@ import java.util.Objects;
 import java.util.Set;
 import java.util.stream.Collectors;
 
+import com.mdtlabs.coreplatform.spiceservice.common.dto.RegionCustomizationDTO;
 import org.modelmapper.ModelMapper;
 import org.modelmapper.TypeToken;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -139,6 +140,7 @@ public class StaticDataServiceImpl implements StaticDataService {
         if (Objects.isNull(response.getDefaultHealthFacility())) {
             throw new SpiceValidation(1009);
         }
+        response.setConsentForm(getConsentForm());
         response.setClinicalIds(clinicalIds);
         response.setUserHealthFacilities(tenantHealthFacilities);
         List<HealthFacilityDTO> healthFacilities = adminServiceApiInterface.getHealthFacilitiesByChiefdom(CommonUtil.getAuthToken(), userDTO.getClient(), response.getDefaultHealthFacility().getChiefdom().getId());
@@ -203,6 +205,26 @@ public class StaticDataServiceImpl implements StaticDataService {
             return null;
         }
         return modelMapper.map(formMeta, FormMetaDTO.class);
+    }
+
+    /**
+     * Get Consent Form
+     *
+     * @return Map of Consent Form
+     */
+    private Map<String, String> getConsentForm() {
+        UserDTO userDTO = UserContextHolder.getUserDto();
+        Map<String, String> consentForm = new HashMap<>();
+        List<RegionCustomizationDTO> regionCustomizations = adminServiceApiInterface.getRegionCustomizationsByCategory(CommonUtil.getAuthToken(),
+                userDTO.getClient(), Constants.CONSENT_FORM);
+        if (!Objects.isNull(regionCustomizations) && !regionCustomizations.isEmpty()) {
+            for (RegionCustomizationDTO customization : regionCustomizations) {
+                if (Constants.CONSENT_FORM.equals(customization.getCategory())) {
+                    consentForm.put(customization.getType(), customization.getFormInput());
+                }
+            }
+        }
+        return consentForm;
     }
 
     /**

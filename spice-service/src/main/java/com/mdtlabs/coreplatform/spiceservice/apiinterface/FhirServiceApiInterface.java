@@ -314,6 +314,18 @@ public interface FhirServiceApiInterface {
     @PostMapping("/household/member/sequence")
     public List<HouseholdMemberSequenceDTO> getHouseholdMemberSequenceByVillage(@RequestHeader("Authorization") String token, @RequestHeader("client") String client, @RequestBody RequestDTO requestDTO) throws FeignException;
 
+    /**
+     * Update Household member signature
+     *
+     * @param token      auth token
+     * @param client     auth client
+     * @param requestDTO Request DTO
+     * @return HouseholdMemberDTO
+     * @throws FeignException
+     */
+    @PostMapping("/household/member/update-signature")
+    public HouseholdMemberDTO updateSignature(@RequestHeader("Authorization") String token, @RequestHeader("client") String client, @RequestBody RequestDTO requestDTO) throws FeignException;
+
 
     /**
      * Create Medical Review ICCM general

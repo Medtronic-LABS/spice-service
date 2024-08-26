@@ -1,6 +1,7 @@
 package com.mdtlabs.coreplatform.spiceservice.common.dto;
 
 import java.util.List;
+import java.util.Map;
 import java.util.Set;
 
 import com.fasterxml.jackson.annotation.JsonInclude;
@@ -31,6 +32,8 @@ public class StaticUserDataResponseDTO {
     private Set<ClinicalWorkflow> clinicalWorkflows;
 
     private Set<Long> clinicalIds;
+
+    private Map<String, String> consentForm;
 
     private List<HealthFacilityDTO> userHealthFacilities;
 

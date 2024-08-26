@@ -85,5 +85,7 @@ public class RequestDTO {
 
     private String closedEncounterType;
 
+    private String signature;
+
     private String encounterType;
 }
