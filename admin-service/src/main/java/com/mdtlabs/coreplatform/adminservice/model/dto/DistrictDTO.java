@@ -27,7 +27,7 @@ public class DistrictDTO {
 
     private Date UpdatedAt;
 
-    private String reason;
+    private String status;
 
     private Long countryId;
 
