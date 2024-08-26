@@ -72,7 +72,7 @@ public class StaticDataController {
         List<String> metaNames = List.of(Constants.SYSTEMIC_EXAMINATION, Constants.DIAGNOSIS, Constants.PRESENTING_COMPLAINTS,
                 Constants.MEDICAL_SUPPLIES, Constants.COST, Constants.PATIENT_STATUS, Constants.DOSAGE_FREQUENCY);
         return new SuccessResponse<>(SuccessCode.GET_USER_STATIC_DATA, staticDataService.getMetadata(metaNames,
-                Constants.AGE_ABOVE_5Y),
+                Constants.ABOVE_FIVE_YEARS),
                 HttpStatus.OK);
     }
 
@@ -86,7 +86,7 @@ public class StaticDataController {
         List<String> metaNames = List.of(Constants.EXAMINATION, Constants.DIAGNOSIS, Constants.PATIENT_STATUS,
                 Constants.COUNSELLED_ON, Constants.DOSAGE_FREQUENCY, Constants.IMMUNISATION_STATUS);
         return new SuccessResponse<>(SuccessCode.GET_USER_STATIC_DATA, staticDataService.getMetadata(metaNames,
-                Constants.AGE_UNDER_2M),
+                Constants.UNDER_TWO_MONTHS),
                 HttpStatus.OK);
     }
 
@@ -101,7 +101,7 @@ public class StaticDataController {
                 Constants.SYMPTOMS_BY_CATEGORY, Constants.DOSAGE_FREQUENCY, Constants.DIAGNOSIS,
                 Constants.PATIENT_STATUS, Constants.IMMUNISATION_STATUS, Constants.MUAC);
         return new SuccessResponse<>(SuccessCode.GET_USER_STATIC_DATA, staticDataService.getMetadata(metaNames,
-                Constants.AGE_UNDER_5Y),
+                Constants.UNDER_FIVE_YEARS),
                 HttpStatus.OK);
     }
 
@@ -116,7 +116,7 @@ public class StaticDataController {
                 Constants.PREGNANCY_HISTORY, Constants.PATIENT_STATUS, Constants.BLOOD_GROUP,
                 Constants.DOSAGE_FREQUENCY, Constants.DIAGNOSIS);
         return new SuccessResponse<>(SuccessCode.GET_USER_STATIC_DATA, staticDataService.getMetadata(metaNames,
-                Constants.ANC),
+                Constants.ANC_REVIEW),
                 HttpStatus.OK);
     }
 
@@ -130,7 +130,7 @@ public class StaticDataController {
         List<String> metaNames = List.of(Constants.PRESENTING_COMPLAINTS, Constants.SYSTEMIC_EXAMINATION,
                 Constants.DOSAGE_FREQUENCY, Constants.DIAGNOSIS, Constants.PATIENT_STATUS);
         return new SuccessResponse<>(SuccessCode.GET_USER_STATIC_DATA, staticDataService.getMetadata(metaNames,
-                Constants.PNC_MOTHER_TYPE),
+                Constants.PNC_MOTHER_REVIEW),
                 HttpStatus.OK);
     }
 
@@ -144,7 +144,7 @@ public class StaticDataController {
         List<String> metaNames = List.of(Constants.PRESENTING_COMPLAINTS, Constants.OBSTETRIC_EXAMINATION,
                 Constants.PATIENT_STATUS, Constants.DOSAGE_FREQUENCY);
         return new SuccessResponse<>(SuccessCode.GET_USER_STATIC_DATA, staticDataService.getMetadata(metaNames,
-                Constants.PNC_BABY),
+                Constants.PNC_CHILD_REVIEW),
                 HttpStatus.OK);
     }
 
@@ -160,7 +160,7 @@ public class StaticDataController {
                 Constants.CONDITION_OF_MOTHER, Constants.NEONATE_OUTCOME, Constants.MOTHER_DELIVERY_STATUS,
                 Constants.SYMPTOMS_BY_CATEGORY, Constants.SYMPTOMS_BY_CATEGORY, Constants.DOSAGE_FREQUENCY);
         return new SuccessResponse<>(SuccessCode.GET_USER_STATIC_DATA, staticDataService.getMetadata(metaNames,
-                Constants.LABOUR_DELIVERY),
+                Constants.MOTHER_DELIVERY_REVIEW),
                 HttpStatus.OK);
     }
 

@@ -77,8 +77,8 @@ class AssessmentServiceTest {
         response = assessmentService.createAssessment(assessmentDTO);
         Assertions.assertNotNull(response);
 
-        assessmentDTO.setAssessmentType(Constants.PNC_BABY);
-        assessmentDTO.setAssessmentDetails(TestDataProvider.getAssessmentDetailsDTO(Constants.PNC_BABY));
+        assessmentDTO.setAssessmentType(Constants.PNC_CHILD_REVIEW);
+        assessmentDTO.setAssessmentDetails(TestDataProvider.getAssessmentDetailsDTO(Constants.PNC_CHILD_REVIEW));
         response = assessmentService.createAssessment(assessmentDTO);
         Assertions.assertNotNull(response);
 

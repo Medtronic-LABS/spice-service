@@ -627,7 +627,7 @@ public class TestDataProvider {
                 assessmentDetailsDTO.setPncMother(getPncMotherDTODetails());
             case Constants.CHILDHOOD_VISIT:
                 assessmentDetailsDTO.setPncChild(getPncChildDTODetails());
-            case Constants.PNC_BABY:
+            case Constants.PNC_CHILD_REVIEW:
                 assessmentDetailsDTO.setPncNeonatal(getPncNeonatalDTODetails());
         }
         return assessmentDetailsDTO;

@@ -92,7 +92,7 @@ class StaticDataControllerTest {
                 Constants.MEDICAL_SUPPLIES, Constants.COST, Constants.PATIENT_STATUS, Constants.DOSAGE_FREQUENCY);
 
         //when
-        when(staticDataService.getMetadata(metaNames, Constants.AGE_ABOVE_5Y)).thenReturn(staticMetaDataResponseDTO);
+        when(staticDataService.getMetadata(metaNames, Constants.ABOVE_FIVE_YEARS)).thenReturn(staticMetaDataResponseDTO);
 
         //then
         SuccessResponse<StaticMetaDataResponseDTO> response = staticDataController.getStaticMetaData();
@@ -107,7 +107,7 @@ class StaticDataControllerTest {
         StaticMetaDataResponseDTO staticMetaDataResponseDTO = TestDataProvider.getStaticMetaDataResponseDTO();
 
         //when
-        when(staticDataService.getMetadata(metaNames, Constants.AGE_UNDER_2M)).thenReturn(staticMetaDataResponseDTO);
+        when(staticDataService.getMetadata(metaNames, Constants.UNDER_TWO_MONTHS)).thenReturn(staticMetaDataResponseDTO);
 
         //then
         SuccessResponse<StaticMetaDataResponseDTO> response = staticDataController.getStaticMetaDataForICCMUnderTwoMonths();
@@ -121,7 +121,7 @@ class StaticDataControllerTest {
         StaticMetaDataResponseDTO staticMetaDataResponseDTO = TestDataProvider.getStaticMetaDataResponseDTO();
 
         //when
-        when(staticDataService.getMetadata(metaNames, Constants.AGE_UNDER_5Y)).thenReturn(staticMetaDataResponseDTO);
+        when(staticDataService.getMetadata(metaNames, Constants.UNDER_FIVE_YEARS)).thenReturn(staticMetaDataResponseDTO);
 
         //then
         SuccessResponse<StaticMetaDataResponseDTO> response = staticDataController.getStaticMetaDataForICCMUnderFiveYears();
@@ -166,7 +166,7 @@ class StaticDataControllerTest {
         StaticMetaDataResponseDTO staticMetaDataResponseDTO = TestDataProvider.getStaticMetaDataResponseDTO();
 
         //when
-        when(staticDataService.getMetadata(metaNames, Constants.PNC_BABY)).thenReturn(staticMetaDataResponseDTO);
+        when(staticDataService.getMetadata(metaNames, Constants.PNC_CHILD_REVIEW)).thenReturn(staticMetaDataResponseDTO);
 
         //then
         SuccessResponse<StaticMetaDataResponseDTO> response = staticDataController.getStaticMetaDataForMotherNeonatePNCBaby();
@@ -183,7 +183,7 @@ class StaticDataControllerTest {
         StaticMetaDataResponseDTO staticMetaDataResponseDTO = TestDataProvider.getStaticMetaDataResponseDTO();
 
         //when
-        when(staticDataService.getMetadata(metaNames, Constants.LABOUR_DELIVERY)).thenReturn(staticMetaDataResponseDTO);
+        when(staticDataService.getMetadata(metaNames, Constants.MOTHER_DELIVERY_REVIEW)).thenReturn(staticMetaDataResponseDTO);
 
         //then
         SuccessResponse<StaticMetaDataResponseDTO> response = staticDataController.getStaticMetaDataForMotherDelivery();
