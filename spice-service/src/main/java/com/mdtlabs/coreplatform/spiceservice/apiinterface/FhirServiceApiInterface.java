@@ -4,9 +4,13 @@ import java.util.List;
 import java.util.Map;
 
 import com.mdtlabs.coreplatform.spiceservice.common.dto.ScreeningLog;
+import com.mdtlabs.coreplatform.spiceservice.common.dto.PatientDetailsRequestDTO;
+import com.mdtlabs.coreplatform.spiceservice.common.dto.PatientDetailsResponseDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.ScreeningLogRequestDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.TreatmentPlanDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.TreatmentPlanResponseDTO;
+import com.mdtlabs.coreplatform.spiceservice.common.dto.SearchPatientsRequestDTO;
+import com.mdtlabs.coreplatform.spiceservice.common.dto.SearchPatientsResponseDTO;
 
 import feign.FeignException;
 import org.springframework.cloud.openfeign.FeignClient;
@@ -170,6 +174,12 @@ public interface FhirServiceApiInterface {
     @PostMapping("/screening/create")
     public String screeningCreate(@RequestHeader("Authorization") String authToken, @RequestHeader("client") String client, @RequestBody ScreeningLogRequestDTO screeningDTO) throws FeignException;
 
+    @PostMapping("/patient/ncd-patientDetails")
+    public PatientDetailsResponseDTO searchPatientDetails(@RequestHeader("Authorization") String authToken, @RequestHeader("client") String client, @RequestBody PatientDetailsRequestDTO requestDTO) throws FeignException;
+
+
+    @PostMapping("/patient/ncd-search")
+    public SearchPatientsResponseDTO searchPatients(@RequestHeader("Authorization") String authToken, @RequestHeader("client") String client, @RequestBody SearchPatientsRequestDTO requestDTO) throws FeignException;
 
     /**
      * Search  Patient in FHIR DB

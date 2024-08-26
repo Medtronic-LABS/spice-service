@@ -5,6 +5,8 @@ import java.util.Map;
 
 import com.mdtlabs.coreplatform.commonservice.common.Constants;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.PatientDetailsDTO;
+import com.mdtlabs.coreplatform.spiceservice.common.dto.PatientDetailsRequestDTO;
+import com.mdtlabs.coreplatform.spiceservice.common.dto.PatientDetailsResponseDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.PatientRequestDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.DiagnosisDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.DiagnosisDTO.DiseaseDTO;
@@ -13,6 +15,8 @@ import com.mdtlabs.coreplatform.spiceservice.common.dto.PregnancyInfo;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.ReferralDetailsDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.ReferralTicketDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.RequestDTO;
+import com.mdtlabs.coreplatform.spiceservice.common.dto.SearchPatientsRequestDTO;
+import com.mdtlabs.coreplatform.spiceservice.common.dto.SearchPatientsResponseDTO;
 import com.mdtlabs.coreplatform.spiceservice.message.SuccessCode;
 import com.mdtlabs.coreplatform.spiceservice.message.SuccessResponse;
 import com.mdtlabs.coreplatform.spiceservice.patient.service.PatientService;
@@ -210,5 +214,29 @@ public class PatientController {
     @PostMapping("/pregnancy/info")
     public List<PregnancyInfo> getPregnancyInfoByVillages(@RequestBody RequestDTO request) {
         return patientService.getPregnancyInfoByVillages(request);
+    }
+
+    /**
+     * Get patient details using search text
+     *
+     * @param request - SearchPatientsRequestDTO Entity
+     * @return SearchPatientsResponseDTO entity contains searched patients details
+     */
+    @PostMapping("/ncd-search")
+    public SuccessResponse<SearchPatientsResponseDTO> searchPatients(@RequestBody SearchPatientsRequestDTO request) {
+        return new SuccessResponse<>(SuccessCode.GET_PATIENT_LIST,
+                patientService.searchPatients(request), HttpStatus.OK);
+    }
+
+    /**
+     * Get patient details by national id
+     *
+     * @param request - PatientDetailsRequestDTO Entity
+     * @return PatientDetailsResponseDTO entity contains patient details
+     */
+    @PostMapping("/ncd-patientDetails")
+    public SuccessResponse<PatientDetailsResponseDTO> searchPatientDetails(@RequestBody PatientDetailsRequestDTO request) {
+        return new SuccessResponse<>(SuccessCode.GET_PATIENT_DETAILS,
+                patientService.searchPatientDetails(request), HttpStatus.OK);
     }
 }

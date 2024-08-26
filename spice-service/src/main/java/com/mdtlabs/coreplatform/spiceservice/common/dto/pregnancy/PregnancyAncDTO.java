@@ -19,7 +19,7 @@ public class PregnancyAncDTO {
     private Boolean isIronFolateProvided;
     private Boolean isInterestedToEnroll;
     private Boolean isMosquitoNetProvided;
-    private Date lastMenstrualPeriodDate;
+    private String lastMenstrualPeriodDate;
     private Boolean isIptDrugProvided;
     private Boolean isPregnant;
 }
