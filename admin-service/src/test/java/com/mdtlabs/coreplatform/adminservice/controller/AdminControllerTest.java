@@ -1,16 +1,8 @@
 package com.mdtlabs.coreplatform.adminservice.controller;
 
-import static org.junit.Assert.assertEquals;
-import static org.junit.Assert.assertNotNull;
-import static org.mockito.Mockito.doNothing;
-import static org.junit.jupiter.api.Assertions.assertTrue;
-import static org.mockito.Mockito.verify;
-import static org.mockito.Mockito.when;
-
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
-import java.util.Optional;
 
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.DisplayName;
@@ -25,34 +17,36 @@ import org.springframework.http.ResponseEntity;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static org.mockito.Mockito.doNothing;
 import static org.mockito.Mockito.when;
 
-import com.mdtlabs.coreplatform.adminservice.model.dto.DistrictDTO;
-import com.mdtlabs.coreplatform.adminservice.model.dto.DistrictListDTO;
+import com.mdtlabs.coreplatform.adminservice.message.SuccessResponse;
 import com.mdtlabs.coreplatform.adminservice.model.dto.ChiefdomDTO;
 import com.mdtlabs.coreplatform.adminservice.model.dto.ChiefdomRequestDTO;
-import com.mdtlabs.coreplatform.adminservice.service.DistrictService;
-import com.mdtlabs.coreplatform.adminservice.service.ChiefdomService;
-import com.mdtlabs.coreplatform.commonservice.common.model.dto.DistrictRequestDTO;
-import com.mdtlabs.coreplatform.commonservice.common.model.entity.District;
-import com.mdtlabs.coreplatform.commonservice.common.model.entity.Chiefdom;
-import com.mdtlabs.coreplatform.adminservice.message.SuccessResponse;
+import com.mdtlabs.coreplatform.adminservice.model.dto.DistrictDTO;
+import com.mdtlabs.coreplatform.adminservice.model.dto.DistrictListDTO;
 import com.mdtlabs.coreplatform.adminservice.model.dto.HealthFacilityDTO;
 import com.mdtlabs.coreplatform.adminservice.model.dto.HealthFacilityFilterDTO;
+import com.mdtlabs.coreplatform.adminservice.service.ChiefdomService;
 import com.mdtlabs.coreplatform.adminservice.service.CountryService;
+import com.mdtlabs.coreplatform.adminservice.service.DistrictService;
 import com.mdtlabs.coreplatform.adminservice.service.HealthFacilityService;
 import com.mdtlabs.coreplatform.adminservice.util.TestConstants;
 import com.mdtlabs.coreplatform.adminservice.util.TestDataProvider;
 import com.mdtlabs.coreplatform.commonservice.common.model.dto.CountryDTO;
 import com.mdtlabs.coreplatform.commonservice.common.model.dto.CountryRequestDTO;
+import com.mdtlabs.coreplatform.commonservice.common.model.dto.DistrictRequestDTO;
 import com.mdtlabs.coreplatform.commonservice.common.model.dto.HealthFacilityRequestDTO;
 import com.mdtlabs.coreplatform.commonservice.common.model.dto.ResponseListDTO;
 import com.mdtlabs.coreplatform.commonservice.common.model.dto.SearchRequestDTO;
 import com.mdtlabs.coreplatform.commonservice.common.model.dto.UserRequestDTO;
 import com.mdtlabs.coreplatform.commonservice.common.model.dto.UserResponseDTO;
 import com.mdtlabs.coreplatform.commonservice.common.model.dto.VillageDTO;
+import com.mdtlabs.coreplatform.commonservice.common.model.entity.Chiefdom;
 import com.mdtlabs.coreplatform.commonservice.common.model.entity.Country;
+import com.mdtlabs.coreplatform.commonservice.common.model.entity.District;
 import com.mdtlabs.coreplatform.commonservice.common.model.entity.HealthFacility;
+import com.mdtlabs.coreplatform.commonservice.common.model.entity.Village;
 
 @ExtendWith(MockitoExtension.class)
 class AdminControllerTest {
@@ -476,9 +470,9 @@ class AdminControllerTest {
 
     @Test
     public void createChiefdom() {
-        ChiefdomRequestDTO chiefdomRequestDTO = new ChiefdomRequestDTO();
-        Chiefdom mockedChiefdom = new Chiefdom();
-        when(modelMapper.map(chiefdomRequestDTO, Chiefdom.class)).thenReturn(mockedChiefdom);
+
+        ChiefdomRequestDTO chiefdomRequestDTO = TestDataProvider.getChiefdomRequestDTO();
+        Chiefdom mockedChiefdom = new ModelMapper().map(chiefdomRequestDTO, Chiefdom.class);
         when(chiefdomService.createChiefdom(mockedChiefdom)).thenReturn(mockedChiefdom);
         Chiefdom response = adminController.createChiefdom(chiefdomRequestDTO);
         Assertions.assertNotNull(response);

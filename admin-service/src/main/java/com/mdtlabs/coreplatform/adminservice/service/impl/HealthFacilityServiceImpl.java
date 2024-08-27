@@ -326,8 +326,8 @@ public class HealthFacilityServiceImpl implements HealthFacilityService {
     /**
      * {@inheritDoc}
      */
-    public List<Map<String, Object>> getCountByCountyIds(List<Long> countyIds) {
-        return healthFacilityRepository.getCountByCountyIds(countyIds);
+    public List<Map<String, Object>> getCountByDistrictIds(List<Long> countyIds) {
+        return healthFacilityRepository.getCountByDistrictIds(countyIds);
     }
 
     /**

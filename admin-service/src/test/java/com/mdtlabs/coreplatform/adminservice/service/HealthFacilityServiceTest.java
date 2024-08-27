@@ -8,6 +8,7 @@ import java.util.Optional;
 import java.util.Set;
 
 import com.mdtlabs.coreplatform.adminservice.model.dto.HealthFacilityFilterDTO;
+import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
@@ -29,6 +30,7 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.mockito.Mockito.atLeastOnce;
 import static org.mockito.Mockito.times;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
@@ -451,6 +453,7 @@ class HealthFacilityServiceTest {
         when(healthFacilityRepository.findByTenantIdAndIsDeletedFalse(TestConstants.ONE)).thenReturn(null);
         assertThrows(DataNotFoundException.class, () -> healthFacilityService.getFacilityVillageIdsByTenantId());
         TestDataProvider.cleanUp();
+    }
 
     @Test
     void testGetHealthFacilitiesFilter() {

@@ -13,8 +13,6 @@ public class FrequencyDTO {
 
     private String name;
 
-    private String displayOrder;
-
     private String description;
 
     private String value;

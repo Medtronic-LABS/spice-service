@@ -6,6 +6,7 @@ import java.util.Map;
 import com.fasterxml.jackson.annotation.JsonInclude;
 import com.mdtlabs.coreplatform.commonservice.common.model.dto.MetaDataDTO;
 
+import com.mdtlabs.coreplatform.spiceservice.common.model.Symptom;
 import lombok.Data;
 
 /**
@@ -36,22 +37,6 @@ public class StaticMetaDataResponseDTO {
 	private List<MetaDataDTO> obstetricExaminations;
 	
 	private List<MetaDataDTO> pregnancyHistories;
-
-    private List<SystemicExaminationDTO> systemicExaminations;
-
-    private List<PresentingComplaintsDTO> presentingComplaints;
-
-    private List<DiseaseCategoryDTO> diseaseCategories;
-
-    private List<MetaDataDTO> counselledOn;
-
-    private List<Examination> examinations;
-
-    private List<Symptom> symptoms;
-
-    private List<ObstetricExaminationDTO> obstetricExaminations;
-
-    private List<MetaDataDTO> pregnancyHistories;
 
     private List<MetaDataDTO> cost;
 

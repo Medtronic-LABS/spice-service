@@ -27,12 +27,6 @@ public class SystemicExaminations extends MetaBaseEntity {
 	@Column(name = FieldConstants.TYPE)
 	private String type;
 
-    @Column(name = FieldConstants.NAME)
-    private String name;
-
-    @Column(name = FieldConstants.TYPE)
-    private String type;
-
     @Column(name = FieldConstants.DISPLAY_ORDER)
     private Integer displayOrder;
 

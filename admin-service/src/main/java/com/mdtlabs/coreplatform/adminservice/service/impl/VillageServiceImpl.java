@@ -168,10 +168,10 @@ public class VillageServiceImpl implements VillageService {
                         Long districtId;
                         Long chiefdomId;
                         Long villageId;
-                        String countryName = rowMap.get(AdminConstants.COUNTRY);
-                        String districtName = rowMap.get(AdminConstants.DISTRICT);
-                        String chiefdomName = rowMap.get(AdminConstants.CHIEFDOM_COLUMN);
-                        String villageName = rowMap.get(AdminConstants.VILLAGE);
+                        String countryName = rowMap.get(AdminConstants.COUNTRY).strip();
+                        String districtName = rowMap.get(AdminConstants.DISTRICT).strip();
+                        String chiefdomName = rowMap.get(AdminConstants.CHIEFDOM_COLUMN).strip();
+                        String villageName = rowMap.get(AdminConstants.VILLAGE).strip();
 
                         if (StringUtils.isEmpty(countryName) || StringUtils.isEmpty(districtName)
                                 || StringUtils.isEmpty(chiefdomName) || StringUtils.isEmpty(villageName)) {
@@ -180,7 +180,6 @@ public class VillageServiceImpl implements VillageService {
                         }
 
                         if (rowMap.containsValue(StringUtils.EMPTY)) {
-                            System.out.println("2222222222222222");
                             throw new DataNotFoundException(10001);
                         }
 

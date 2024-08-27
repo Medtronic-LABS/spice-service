@@ -20,8 +20,6 @@ import com.mdtlabs.coreplatform.adminservice.model.dto.CountryListDTO;
 import com.mdtlabs.coreplatform.adminservice.model.dto.DistrictDTO;
 import com.mdtlabs.coreplatform.adminservice.model.dto.DataRequestDTO;
 import com.mdtlabs.coreplatform.adminservice.model.dto.DistrictDTO;
-import com.mdtlabs.coreplatform.adminservice.model.entity.Culture;
-import com.mdtlabs.coreplatform.adminservice.model.dto.SubCountyDTO;
 import com.mdtlabs.coreplatform.adminservice.model.dto.ChiefdomDTO;
 import com.mdtlabs.coreplatform.commonservice.common.model.entity.Culture;
 import com.mdtlabs.coreplatform.adminservice.model.entity.HealthFacilityTypes;
@@ -250,6 +248,7 @@ public class DataController {
     @GetMapping("/unit/list/{type}")
     public List<Unit> getUnitsByType(@PathVariable("type") String type) {
         return unitService.getUnitsByType(type);
+    }
 
     /**
      * <p>

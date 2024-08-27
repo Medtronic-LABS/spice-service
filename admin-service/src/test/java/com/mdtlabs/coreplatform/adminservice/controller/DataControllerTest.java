@@ -9,6 +9,7 @@ import java.util.Collections;
 import java.util.List;
 import java.util.Map;
 
+import com.mdtlabs.coreplatform.commonservice.common.model.entity.Culture;
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
@@ -24,7 +25,6 @@ import com.mdtlabs.coreplatform.adminservice.model.dto.CountryListDTO;
 import com.mdtlabs.coreplatform.adminservice.model.dto.DistrictDTO;
 import com.mdtlabs.coreplatform.adminservice.model.dto.DataRequestDTO;
 import com.mdtlabs.coreplatform.adminservice.model.dto.DistrictDTO;
-import com.mdtlabs.coreplatform.adminservice.model.entity.Culture;
 import com.mdtlabs.coreplatform.adminservice.model.dto.ChiefdomDTO;
 import com.mdtlabs.coreplatform.adminservice.model.entity.HealthFacilityTypes;
 import com.mdtlabs.coreplatform.adminservice.service.DataService;
@@ -111,7 +111,7 @@ class DataControllerTest {
         List<ApiRolePermission> villages = List.of(new ApiRolePermission());
         when(dataService.getApiRolePermissionsByServiceName(TestConstants.STRING_ONE)).thenReturn(villages);
 
-        List<ApiRolePermission> response = dataContoller.getApiRolePermissions(TestConstants.STRING_ONE);
+        List<ApiRolePermission> response = dataController.getApiRolePermissions(TestConstants.STRING_ONE);
         assertNotNull(response);
     }
 
@@ -120,7 +120,7 @@ class DataControllerTest {
         List<VillageDTO> villages = List.of(new VillageDTO());
         when(dataService.getVillagesByIds(List.of(TestConstants.ONE))).thenReturn(villages);
 
-        List<VillageDTO> response = dataContoller.getVillagesByIds(List.of(TestConstants.ONE));
+        List<VillageDTO> response = dataController.getVillagesByIds(List.of(TestConstants.ONE));
         assertNotNull(response);
     }
 
@@ -129,16 +129,16 @@ class DataControllerTest {
         List<VillageDTO> villages = List.of(new VillageDTO());
         when(dataService.getCountriesPhoneCodes()).thenReturn(List.of(TestConstants.STRING_ONE));
 
-        SuccessResponse<String> response = dataContoller.getCountries();
+        SuccessResponse<String> response = dataController.getCountries();
         assertNotNull(response);
     }
 
     @Test
     void getCultures() {
-        List<Culture> villages = List.of(new Culture());
-        when(dataService.getCultures()).thenReturn(villages);
+        List<Culture> cultures = List.of(new Culture());
+        when(dataService.getCultures()).thenReturn(cultures);
 
-        SuccessResponse<Culture> response = dataContoller.getCultures();
+        SuccessResponse<Culture> response = dataController.getCultures();
         assertNotNull(response);
     }
 
@@ -148,7 +148,7 @@ class DataControllerTest {
         List<VillageDTO> villages = List.of(new VillageDTO());
         when(dataService.getUnlinkedVillages(request)).thenReturn(villages);
 
-        SuccessResponse<VillageDTO> response = dataContoller.getUnlinkedVillages(request);
+        SuccessResponse<VillageDTO> response = dataController.getUnlinkedVillages(request);
         Assertions.assertNotNull(response);
         Assertions.assertEquals(HttpStatus.OK, response.getStatusCode());
     }
@@ -159,7 +159,7 @@ class DataControllerTest {
         List<VillageDTO> villages = List.of(new VillageDTO());
         when(dataService.getVillagesWithoutUsers(request)).thenReturn(villages);
 
-        SuccessResponse<VillageDTO> response = dataContoller.getUserVillageList(request);
+        SuccessResponse<VillageDTO> response = dataController.getUserVillageList(request);
         Assertions.assertNotNull(response);
         Assertions.assertEquals(HttpStatus.OK, response.getStatusCode());
     }

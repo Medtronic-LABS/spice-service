@@ -34,7 +34,6 @@ import org.springframework.data.domain.Sort.Order;
 import org.springframework.stereotype.Service;
 
 import com.mdtlabs.coreplatform.adminservice.model.dto.DataRequestDTO;
-import com.mdtlabs.coreplatform.commonservice.common.model.entity.Culture;
 import com.mdtlabs.coreplatform.adminservice.model.entity.HealthFacilityTypes;
 import com.mdtlabs.coreplatform.adminservice.repository.CountryRepository;
 import com.mdtlabs.coreplatform.adminservice.repository.CultureRespository;
@@ -111,7 +110,7 @@ public class DataServiceImpl implements DataService {
     /**
      * {@inheritDoc}
      */
-    public List<ChiefdomDTO> getChiefDoms(DataRequestDTO request) {
+    public List<ChiefdomDTO> getChiefdoms(DataRequestDTO request) {
         List<Chiefdom> chiefdoms = chiefdomRepository.findByCountryIdAndDistrictIdAndIsDeletedFalse(request.getCountryId(), request.getDistrictId());
         List<ChiefdomDTO> chiefdomResponse = new ArrayList<>();
         if (!Objects.isNull(chiefdoms) && !chiefdoms.isEmpty()) {
@@ -213,9 +212,11 @@ public class DataServiceImpl implements DataService {
         List<Map<String, Object>> villages = villageRepository.findUnlinkedVillagesByUserId(requestDto.getTenantIds(), requestDto.getUserId());
         List<VillageDTO> villageResponse = new ArrayList<>();
         if (!Objects.isNull(villages) && !villages.isEmpty()) {
-            villageResponse = mapper.map(villages, new TypeToken<List<VillageDTO>>() {}.getType());
+            villageResponse = mapper.map(villages, new TypeToken<List<VillageDTO>>() {
+            }.getType());
         }
         return villageResponse;
+    }
 
     /**
      * {@inheritDoc}

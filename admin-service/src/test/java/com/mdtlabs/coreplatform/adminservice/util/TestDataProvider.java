@@ -11,11 +11,11 @@ import java.util.Set;
 
 import static org.mockito.Mockito.mockStatic;
 
-import com.mdtlabs.coreplatform.adminservice.model.dto.CountyListDTO;
-import com.mdtlabs.coreplatform.commonservice.common.model.dto.CountyRequestDTO;
+import com.mdtlabs.coreplatform.adminservice.model.dto.ChiefdomRequestDTO;
 import com.mdtlabs.coreplatform.adminservice.model.dto.DistrictListDTO;
 import com.mdtlabs.coreplatform.adminservice.model.dto.HealthFacilityFilterDTO;
 import com.mdtlabs.coreplatform.commonservice.common.model.dto.DistrictRequestDTO;
+import com.mdtlabs.coreplatform.commonservice.common.model.entity.Culture;
 import org.mockito.MockedStatic;
 import org.modelmapper.ModelMapper;
 import org.slf4j.Logger;
@@ -29,7 +29,6 @@ import com.mdtlabs.coreplatform.adminservice.model.dto.HealthFacilityDTO;
 import com.mdtlabs.coreplatform.adminservice.model.dto.LabTestCustomizationDTO;
 import com.mdtlabs.coreplatform.adminservice.model.dto.LabTestDTO;
 import com.mdtlabs.coreplatform.adminservice.model.dto.MedicationDTO;
-import com.mdtlabs.coreplatform.adminservice.model.entity.Culture;
 import com.mdtlabs.coreplatform.adminservice.model.dto.ChiefdomDTO;
 import com.mdtlabs.coreplatform.adminservice.model.entity.LabTest;
 import com.mdtlabs.coreplatform.adminservice.model.entity.LabTestCustomization;
@@ -479,5 +478,13 @@ public class TestDataProvider {
 
     public static HealthFacilityFilterDTO getHealthFacilityFilterDTO() {
         return modelMapper.map(getHealthFacility(), HealthFacilityFilterDTO.class);
+    }
+
+    public static ChiefdomRequestDTO getChiefdomRequestDTO() {
+        ChiefdomRequestDTO chiefdomRequestDTO = new ChiefdomRequestDTO();
+        chiefdomRequestDTO.setName("test");
+        chiefdomRequestDTO.setTenantId(TestConstants.ONE);
+        chiefdomRequestDTO.setCountryId(TestConstants.ONE);
+        return chiefdomRequestDTO;
     }
 }

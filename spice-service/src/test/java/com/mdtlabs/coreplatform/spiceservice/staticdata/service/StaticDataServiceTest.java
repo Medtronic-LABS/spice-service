@@ -2,6 +2,7 @@ package com.mdtlabs.coreplatform.spiceservice.staticdata.service;
 
 import java.util.ArrayList;
 import java.util.Collections;
+import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
@@ -15,6 +16,9 @@ import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.mock;
 
 import static org.mockito.Mockito.when;
+
+import com.mdtlabs.coreplatform.commonservice.common.contexts.UserTenantsContextHolder;
+import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.InjectMocks;
@@ -213,16 +217,8 @@ public class StaticDataServiceTest {
         userResponseDTO.setVillages(List.of(TestDataProvider.getVillage()));
         ResponseEntity<UserResponseDTO> userResponse = new ResponseEntity<UserResponseDTO>(userResponseDTO, HttpStatus.OK);
         Menu menu = TestDataProvider.getMenu();
-        when(adminServiceApiInterface.getHealthFacilitiesByChiefdom(CommonUtil.getAuthToken(), UserContextHolder.getUserDto().getClient(), mockResponse.getDefaultHealthFacility().getChiefdom().getId())).thenReturn(healthFacilityDTOs);
-        when(adminServiceApiInterface.getHealthFacilitiesByTenants(CommonUtil.getAuthToken(), UserContextHolder.getUserDto().getClient(), UserTenantsContextHolder.get())).thenReturn(healthFacilityDTOs);
-        when(userServiceApiInterface.getUserVillages(CommonUtil.getAuthToken(), UserContextHolder.getUserDto().getClient(), UserContextHolder.getUserDto().getId())).thenReturn(userResponse);
-        when(menuRepository.findByRoleName(UserContextHolder.getUserDto().getRoles().get(0).getName())).thenReturn(menu);
-        when(metaRepository.findByCategory(Constants.MEDICATION_FREQUENCY)).thenReturn(List.of(new Meta()));
-        List<HealthFacilityDTO> healthFacilityDTOs = List.of(TestDataProvider.getHealthFacilityDTO());
-        ResponseEntity<UserResponseDTO> userResponse = new ResponseEntity<UserResponseDTO>(TestDataProvider.getUserResponseDTO(), HttpStatus.OK);
         List<Culture> cultures = List.of(new Culture());
         List<Program> programs = List.of(new Program());
-        Menu menu = TestDataProvider.getMenu();
 
         when(adminServiceApiInterface.getHealthFacilitiesByTenants(CommonUtil.getAuthToken(), UserContextHolder.getUserDto().getClient(),
             TestDataProvider.getSetOrganizations().stream().map(BaseEntity::getId).toList())).thenReturn(healthFacilityDTOs);

@@ -14,6 +14,9 @@ public class Constants {
     public static final String FOLLOW_UP_COND_CALL = "FollowUpCondCall";
     public static final String START_DATE = "startDate";
     public static final String END_DATE = "endDate";
+    public static final Integer FOUR = 4;
+    public static final String STRING_ONE = "1";
+    public static final Long LONG_ONE = 1L;
 
     private Constants() {
     }
@@ -42,7 +45,6 @@ public class Constants {
     public static final String TB = "TB";
     public static final List<String> DEFAULT_FORMS = List.of(GENERAL_SCREENING, HOUSEHOLD_REGISTER, HOUSEHOLD_MEMBER_REGISTER);
     public static final String SYMPTOMS = "symptom";
-    public static final String CONSENT_FORM = "consent_form";
     public static final String SYMPTOMS_BY_CATEGORY = "symptomByCategory";
     public static final String FEVER = "Fever";
     public static final String DIARRHOEA = "Diarrhoea";
@@ -186,7 +188,6 @@ public class Constants {
     public static final String CLIENT_REGISTRY_PASSPORT = "passport";
     public static final String CLIENT_REGISTRY_BIRTH_CERTIFICATE = "birth-certificate";
     public static final String VALUE = "value";
-    public static final String NAME = "name";
 
     public static final List<Map<String, String>> CLIENT_IDENTITY_TYPES = List.of(
             Map.of(NAME, "National ID", VALUE, CLIENT_REGISTRY_NATIONAL_ID),

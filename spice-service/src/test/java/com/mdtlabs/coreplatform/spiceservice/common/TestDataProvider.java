@@ -99,7 +99,6 @@ import com.mdtlabs.coreplatform.spiceservice.common.model.CallRegisterDetail;
 import com.mdtlabs.coreplatform.spiceservice.common.model.DiseaseCategory;
 import com.mdtlabs.coreplatform.spiceservice.common.model.DiseaseCondition;
 import com.mdtlabs.coreplatform.spiceservice.common.model.Menu;
-import com.mdtlabs.coreplatform.spiceservice.common.dto.HealthFacilityDTO.SubCountyDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.model.Comorbidity;
 import com.mdtlabs.coreplatform.spiceservice.common.model.Complaints;
 import com.mdtlabs.coreplatform.spiceservice.common.model.Complication;
@@ -242,7 +241,7 @@ public class TestDataProvider {
         StaticUserDataResponseDTO response = new StaticUserDataResponseDTO();
         response.setDefaultHealthFacility(getHealthFacilityDTO());
         response.setNearestHealthFacilities(List.of(getHealthFacilityDTO()));
-        response.setMenu(new MetaDataDTO());
+        response.setMenu(new Menu());
         response.setUserProfile(getUserResponseDTO());
         response.setVillages(List.of(getVillage()));
         // response.setClincalWorkflowIds(Set.of(1l));
@@ -590,7 +589,7 @@ public class TestDataProvider {
      */
     public static StaticMetaDataResponseDTO getStaticMetaDataResponseDTO() {
         StaticMetaDataResponseDTO staticMetaDataResponseDTO = new StaticMetaDataResponseDTO();
-        staticMetaDataResponseDTO.setSymptoms(List.of(getSymptom()));
+        staticMetaDataResponseDTO.setSymptoms(List.of(new MetaDataDTO()));
         staticMetaDataResponseDTO.setCost(List.of(getMetaDataDTO()));
         staticMetaDataResponseDTO.setMedicalSupplies(List.of(getMetaDataDTO()));
         staticMetaDataResponseDTO.setPatientStatus(List.of(getMetaDataDTO()));
@@ -974,6 +973,8 @@ public class TestDataProvider {
         pncMedicalReviewDTO.setPncChild(new PncChildMedicalReviewDTO());
         pncMedicalReviewDTO.setPncMother(new PncMotherMedicalReviewDTO());
         return pncMedicalReviewDTO;
+    }
+
     public static HealthFacility getHealthFacility() {
         HealthFacility healthFacility = new HealthFacility();
         healthFacility.setName("ABC");
@@ -1152,14 +1153,6 @@ public class TestDataProvider {
         return frequencyType;
     }
 
-    public static Symptom getSymptom() {
-        Symptom symptom = new Symptom();
-        symptom.setId(1l);
-        symptom.setName(Constants.NAME);
-        symptom.setType("Hypertension");
-        return symptom;
-    }
-
     public static NutritionLifestyle getNutritionLifestyle() {
         NutritionLifestyle nutritionLifestyle = new NutritionLifestyle();
         nutritionLifestyle.setName("Stress Management");
@@ -1188,11 +1181,11 @@ public class TestDataProvider {
      */
     public static SmsDTO getSmsDTO() {
         SmsDTO user = new SmsDTO();
-        user.setTenantId(Constants.ONE);
+        user.setTenantId(TestConstants.ONE);
         user.setUserName(Constants.NAME);
         user.setNotificationId(Constants.LONG_ONE);
         user.setFormDataId(Constants.STRING_ONE);
-        user.setFormName(Constants.FORM_NAME);
+        user.setFormName(TestConstants.FORM_NAME);
         user.setBody(Constants.TEMPLATE_TYPE_RED_RISK);
         return user;
     }

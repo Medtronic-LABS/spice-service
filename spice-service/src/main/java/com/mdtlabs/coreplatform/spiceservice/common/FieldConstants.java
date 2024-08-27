@@ -97,7 +97,6 @@ public class FieldConstants {
     public static final String PERIOD = "period";
     public static final String RISK_LEVEL = "risk_level";
     public static final String TITLE = "title";
-    public static final String DESCRIPTION = "description";
     public static final String FORM_NAME = "form_name";
     public static final String FORM_DATA_ID = "form_data_id";
     public static final String JSON_DISPLAY_VALUES = "json_display_values";

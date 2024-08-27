@@ -281,7 +281,6 @@ public class StaticDataServiceImpl implements StaticDataService {
      * {@inheritDoc}
      */
     public StaticUserDataResponseDTO getUserStaticData() {
-        ModelMapper ma
         StaticUserDataResponseDTO response = new StaticUserDataResponseDTO();
         UserDTO userDTO = UserContextHolder.getUserDto();
         Long tenantId = UserSelectedTenantContextHolder.get();

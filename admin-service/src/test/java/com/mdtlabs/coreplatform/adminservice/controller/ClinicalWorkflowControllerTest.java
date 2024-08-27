@@ -94,10 +94,10 @@ class ClinicalWorkflowControllerTest {
     @Test
     void getAllWorkflows() {
         //when
-        when(workflowService.getAllWorkflows()).thenReturn(List.of(new ClinicalWorkflow()));
+        when(workflowService.getAllWorkflows(List.of(TestConstants.ONE))).thenReturn(List.of(new ClinicalWorkflow()));
 
         //then
-        List<ClinicalWorkflow> response = clinicalWorkflowController.getAllWorkFlows();
+        List<ClinicalWorkflow> response = clinicalWorkflowController.getAllWorkFlows(List.of(TestConstants.ONE));
         Assertions.assertNotNull(response);
     }
 

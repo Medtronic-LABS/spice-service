@@ -78,7 +78,7 @@ public interface ClinicalWorkflowService {
      *
      * @return {@link List<ClinicalWorkflow>} A list of all clinical workflows.
      */
-    public List<ClinicalWorkflow> getAllWorkflows();
+    public List<ClinicalWorkflow> getAllWorkflows(List<Long> ids);
 
     /**
      * Retrieves a list of clinical workflows based on specified workflow IDs.
