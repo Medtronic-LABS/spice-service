@@ -577,9 +577,9 @@ public class AdminController {
         Logger.logInfo("In admin controller, getting deactivated district list");
         ResponseListDTO<DistrictDTO> response = districtService.getDeactivatedDistricts(searchRequestDto);
         if ((Objects.isNull(response.getTotalCount()) || 0L == response.getTotalCount())) {
-            return new SuccessResponse<>(SuccessCode.GET_DISTRICTS, response.getData(), null, HttpStatus.OK);
+            return new SuccessResponse<>(SuccessCode.GET_DEACTIVATED_DISTRICTS, response.getData(), null, HttpStatus.OK);
         }
-        return new SuccessResponse<>(SuccessCode.GET_DISTRICTS, response.getData(), response.getTotalCount(),
+        return new SuccessResponse<>(SuccessCode.GET_DEACTIVATED_DISTRICTS, response.getData(), response.getTotalCount(),
                 HttpStatus.OK);
     }
 
