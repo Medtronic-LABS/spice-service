@@ -25,6 +25,7 @@ import com.mdtlabs.coreplatform.spiceservice.common.Constants;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.CallRegisterDto;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.FilterRequestDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.PerformanceReport;
+import com.mdtlabs.coreplatform.spiceservice.common.enumeration.AppointmentType;
 import com.mdtlabs.coreplatform.spiceservice.followup.repository.CallRegisterRepository;
 import com.mdtlabs.coreplatform.spiceservice.report.service.PerformanceMonitoringService;
 
@@ -169,7 +170,8 @@ public class PerformanceMonitoringServiceImpl implements PerformanceMonitoringSe
             addFollowUpCount(Constants.FOLLOW_UP_DUE_CALL, reports.get(value.getVillageId()).get(userId), visitTypes,
                     Boolean.FALSE);
         }
-        if (value.getVisits() == Constants.ZERO) {
+        if (String.valueOf(AppointmentType.HH_VISIT).equals(value.getType()) &&
+                value.getVisits() == Constants.ZERO) {
             addFollowUpCount(Constants.FOLLOW_UP_DUE_VISIT, reports.get(value.getVillageId()).get(userId), visitTypes,
                     Boolean.FALSE);
         }
