@@ -70,10 +70,13 @@ public class PerformanceMonitoringServiceImpl implements PerformanceMonitoringSe
 
     @Override
     public List<PerformanceReport> getChwPerformanceMonitoringReport(FilterRequestDTO requestDTO) {
+        List<PerformanceReport> performanceReports = new ArrayList<>();
+        if (!Objects.isNull(requestDTO.getUserIds()) && requestDTO.getUserIds().isEmpty()) {
+            return performanceReports;
+        }
         SearchRequestDTO searchRequestDTO = getSearchRequestDTO(requestDTO);
         List<UserVillageDTO> users = userServiceApiInterface.getUsersByPeerSupervisorId(CommonUtil.getAuthToken(),
                 CommonUtil.getAuthCookie(), CommonUtil.getClient(), searchRequestDTO);
-        List<PerformanceReport> performanceReports = new ArrayList<>();
         if (!Objects.isNull(users) && !users.isEmpty()) {
             requestDTO.setFhirIds(new HashSet<>());
             requestDTO.setVillageIds(new HashSet<>());
