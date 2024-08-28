@@ -19,6 +19,7 @@ import com.mdtlabs.coreplatform.adminservice.repository.LabTestCustomizationRepo
 import com.mdtlabs.coreplatform.adminservice.service.LabTestCustomizationService;
 import com.mdtlabs.coreplatform.commonservice.common.Constants;
 import com.mdtlabs.coreplatform.commonservice.common.contexts.UserContextHolder;
+import com.mdtlabs.coreplatform.commonservice.common.exception.DataConflictException;
 import com.mdtlabs.coreplatform.commonservice.common.exception.DataNotAcceptableException;
 import com.mdtlabs.coreplatform.commonservice.common.exception.DataNotFoundException;
 import com.mdtlabs.coreplatform.commonservice.common.exception.SpiceValidation;
@@ -143,7 +144,7 @@ public class LabTestCustomizationServiceImpl implements LabTestCustomizationServ
                         labTestCustomizationDTO.getTestName(), labTestCustomizationDTO.getId(),
                         labTestCustomizationDTO.getCountryId());
         if (Objects.nonNull(existingNamedLabTest)) {
-            throw new SpiceValidation(1012, existingNamedLabTest.getTestName());
+            throw new DataConflictException(1012, existingNamedLabTest.getTestName());
         }
         LabTestCustomization existingLabTestCustomization =
                 labTestCustomizationRepository.findByIdAndIsDeletedFalseAndIsActiveTrue(labTestCustomizationDTO.getId());

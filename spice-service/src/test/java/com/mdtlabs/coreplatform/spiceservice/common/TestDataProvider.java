@@ -51,6 +51,10 @@ import com.mdtlabs.coreplatform.spiceservice.common.dto.HouseholdMemberDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.HouseholdMemberSequenceDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.HouseholdSequenceDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.ICCMDTO;
+import com.mdtlabs.coreplatform.spiceservice.common.dto.LabTestDTO;
+import com.mdtlabs.coreplatform.spiceservice.common.dto.LabTestHistoryDTO;
+import com.mdtlabs.coreplatform.spiceservice.common.dto.LabTestRequestDTO;
+import com.mdtlabs.coreplatform.spiceservice.common.dto.LabTestResultDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.MedicalReviewHistoryDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.MedicalReviewPregnancyDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.MedicalReviewRequestDTO;
@@ -112,6 +116,7 @@ public class TestDataProvider {
         userDTO.setTenantId(TestConstants.ONE);
         userDTO.setCountry(getCountry());
         commonUtil.when(CommonUtil::getAuthToken).thenReturn("BearerTest");
+        commonUtil.when(CommonUtil::getClient).thenReturn("mob");
         userSelectedTenantContextHolder.when(UserSelectedTenantContextHolder::get).thenReturn(1L);
         userTenantsContextHolder.when(UserTenantsContextHolder::get).thenReturn(List.of(1L));
         userContextHolder.when(UserContextHolder::getUserDto).thenReturn(userDTO);
@@ -935,5 +940,41 @@ public class TestDataProvider {
         pncMedicalReviewDTO.setPncChild(new PncChildMedicalReviewDTO());
         pncMedicalReviewDTO.setPncMother(new PncMotherMedicalReviewDTO());
         return pncMedicalReviewDTO;
+    }
+
+    public static LabTestDTO getLabTestDTO() {
+        LabTestDTO labTestDTO = new LabTestDTO();
+        labTestDTO.setId(TestConstants.STRING_ONE);
+        labTestDTO.setTestName(TestConstants.NAME);
+        labTestDTO.setTestedOn(date);
+        labTestDTO.setLabTestResults(List.of(getLabTestResultDTO()));
+        labTestDTO.setPatientId(TestConstants.PATIENT_ID);
+        return labTestDTO;
+
+    }
+
+    public static LabTestResultDTO getLabTestResultDTO() {
+        LabTestResultDTO labTestResultDTO = new LabTestResultDTO();
+        labTestResultDTO.setTestedOn(new Date());
+        labTestResultDTO.setId("1");
+        labTestResultDTO.setResource("String");
+        labTestResultDTO.setValue("123");
+        return labTestResultDTO;
+    }
+
+    public static LabTestRequestDTO getLabTestRequestDTO() {
+        LabTestRequestDTO labTestRequestDTO = new LabTestRequestDTO();
+        labTestRequestDTO.setLabTests(List.of(getLabTestDTO()));
+        labTestRequestDTO.setEncounter(getEncounterDetailsDTO());
+        return labTestRequestDTO;
+
+    }
+
+    public static LabTestHistoryDTO getLabTestHistoryDTO() {
+        LabTestHistoryDTO labTestHistoryDTO = new LabTestHistoryDTO();
+        labTestHistoryDTO.setInvestigations(List.of(getLabTestDTO()));
+        labTestHistoryDTO.setEncounterId("123");
+        labTestHistoryDTO.setPatientReference("123");
+        return labTestHistoryDTO;
     }
 }
