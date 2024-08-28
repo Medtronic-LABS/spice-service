@@ -5,6 +5,8 @@ import java.util.List;
 
 import lombok.Data;
 
+import com.mdtlabs.coreplatform.spiceservice.common.enumeration.AppointmentType;
+
 /**
  * <p>
  * This is a DTO class for GeneralMedicalReviewSummary Details.
@@ -38,6 +40,10 @@ public class GeneralMedicalReviewSummaryDTO {
     private String patientStatus;
 
     private String patientReference;
+
+    private AppointmentType type;
+
+    private String reason;
 
     private String category;
 

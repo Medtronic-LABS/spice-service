@@ -275,6 +275,7 @@ public class MedicalReviewServiceImpl implements MedicalReviewService {
                 List.of(AppointmentType.REFERRED), null);
         if (Constants.ICCM.equals(summaryDTO.getCategory())) {
             if (hasNextVisitDate) {
+                summaryDTO.setType(AppointmentType.MEDICAL_REVIEW);
                 createFollowUp(summaryDTO);
             } else {
                 closeFollowUps(summaryDTO.getMemberId(), List.of(Constants.ICCM, Constants.CHILDHOOD_VISIT),
@@ -285,6 +286,12 @@ public class MedicalReviewServiceImpl implements MedicalReviewService {
                     List.of(Constants.RMNCH, Constants.ICCM, Constants.CHILDHOOD_VISIT),
                     List.of(AppointmentType.MEDICAL_REVIEW), null);
             if (hasNextVisitDate) {
+                boolean labourDelivery = Constants.PREGNANCY_ANC_MOTHER_MEDICAL_REVIEW.equals(
+                        summaryDTO.getEncounterType());
+                summaryDTO.setType(labourDelivery ? AppointmentType.HH_VISIT : AppointmentType.MEDICAL_REVIEW);
+                summaryDTO.setReason(
+                        labourDelivery ? String.format(Constants.RMNCH_VISIT_REASON, Constants.PNC, Constants.ONE) :
+                                null);
                 createFollowUp(summaryDTO);
             }
         }
@@ -296,7 +303,7 @@ public class MedicalReviewServiceImpl implements MedicalReviewService {
      * @param summaryDTO - summary object
      */
     private void createFollowUp(GeneralMedicalReviewSummaryDTO summaryDTO) {
-        FollowUpDTO followUpDTO = constructMedicalReviewFollowUpDetails(summaryDTO);
+        FollowUpDTO followUpDTO = constructMedicalReviewFollowUpDetails(summaryDTO, summaryDTO.getType(), summaryDTO.getReason());
         followUpService.createFollowUp(followUpDTO);
     }
 
@@ -327,7 +334,7 @@ public class MedicalReviewServiceImpl implements MedicalReviewService {
      * @param summaryDTO - summary object
      * @return FollowUpDTO
      */
-    private FollowUpDTO constructMedicalReviewFollowUpDetails(GeneralMedicalReviewSummaryDTO summaryDTO) {
+    private FollowUpDTO constructMedicalReviewFollowUpDetails(GeneralMedicalReviewSummaryDTO summaryDTO, AppointmentType type, String reason) {
         FollowUpDTO followUpDTO = new FollowUpDTO();
         followUpDTO.setPatientId(summaryDTO.getPatientId());
         followUpDTO.setEncounterType(summaryDTO.getCategory());
@@ -337,7 +344,8 @@ public class MedicalReviewServiceImpl implements MedicalReviewService {
         followUpDTO.setNextVisitDate(summaryDTO.getNextVisitDate());
         followUpDTO.setEncounterDate(summaryDTO.getProvenance().getModifiedDate());
         followUpDTO.setMemberId(summaryDTO.getMemberId());
-        followUpDTO.setType(AppointmentType.MEDICAL_REVIEW);
+        followUpDTO.setType(type);
+        followUpDTO.setReason(reason);
         followUpDTO.setEncounterId(summaryDTO.getId());
         followUpDTO.setVillageId(summaryDTO.getVillageId());
         followUpDTO.setFirstInteractionMode(InteractionMode.MEDICAL_REVIEW);

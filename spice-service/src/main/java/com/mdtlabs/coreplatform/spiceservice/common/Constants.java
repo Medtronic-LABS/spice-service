@@ -145,5 +145,13 @@ public class Constants {
     public static final String FOLLOW_UP = "FollowUp";
     public static final String AWS_ENVIRONMENT_EKS = "eks";
     public static final String CHILD_VISIT = "CHILD_VISIT";
+    //Medical Review
+    public static final String ABOVE_5_GENERAL_MEDICAL_REVIEW = "ABOVE_FIVE_YEARS";
+    public static final String PREGNANCY_ANC_MEDICAL_REVIEW = "ANC_REVIEW";
+    public static final String PREGNANCY_ANC_MOTHER_MEDICAL_REVIEW = "MOTHER_DELIVERY_REVIEW";
+    public static final String LABOUR_DETAILS = "MOTHER_LABOUR_DETAILS";
+    public static final String PREGNANCY_ANC_NEONATE_MEDICAL_REVIEW = "NEONATE_BIRTH_REVIEW";
+    public static final String PNC_MOTHER_MEDICAL_REVIEW = "PNC_MOTHER_REVIEW";
+    public static final String PNC_CHILD_MEDICAL_REVIEW = "PNC_CHILD_REVIEW";
 
 }
