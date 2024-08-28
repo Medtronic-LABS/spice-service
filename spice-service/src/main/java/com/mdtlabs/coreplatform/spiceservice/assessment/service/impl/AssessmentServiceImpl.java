@@ -104,12 +104,16 @@ public class AssessmentServiceImpl implements AssessmentService {
      */
     @Override
     public AssessmentDTO createAssessment(AssessmentDTO assessmentDTO) {
-        setReferralTicketType(assessmentDTO);
-        preAssessmentFollowUp(assessmentDTO);
-        AssessmentDTO patientAssessmentDTO = fhirServiceApiInterface.assessmentCreate(CommonUtil.getAuthToken(), CommonUtil.getClient(), assessmentDTO);
-        assessmentDTO.setId(patientAssessmentDTO.getId());
-        assessmentDTO.setReferralTicketType(patientAssessmentDTO.getReferralTicketType());
-        postAssessmentFollowUp(assessmentDTO);
+        if (Constants.NCD.equals(assessmentDTO.getAssessmentProcessType())) {
+            assessmentDTO = createNcdAssessment(assessmentDTO);
+        } else {
+            setReferralTicketType(assessmentDTO);
+            preAssessmentFollowUp(assessmentDTO);
+            AssessmentDTO patientAssessmentDTO = fhirServiceApiInterface.assessmentCreate(CommonUtil.getAuthToken(), CommonUtil.getClient(), assessmentDTO);
+            assessmentDTO.setId(patientAssessmentDTO.getId());
+            assessmentDTO.setReferralTicketType(patientAssessmentDTO.getReferralTicketType());
+            postAssessmentFollowUp(assessmentDTO);
+        }
         return assessmentDTO;
     }
 
@@ -523,7 +527,7 @@ public class AssessmentServiceImpl implements AssessmentService {
         ScreeningLogRequestDTO screeningLogRequestDTODTO = new ScreeningLogRequestDTO();
         screeningLogRequestDTODTO.setFhirId(assessmentDTO.getRelatedPersonFhirId());
         ScreeningLog screeningLog = fhirServiceApiInterface.getScreeningLog(CommonUtil.getAuthToken(),
-                screeningLogRequestDTODTO);
+                CommonUtil.getClient(), screeningLogRequestDTODTO);
         if (null == cultureId) {
             cultureId = staticDataService.findCulture(Constants.DEFAULT_CULTURE_VALUE).getId();
         }
@@ -547,17 +551,17 @@ public class AssessmentServiceImpl implements AssessmentService {
                 assessmentDTO.getBioMetrics().getAge() > 35)) {
             assessmentDTO.setIsPregnancyRisk(Constants.BOOLEAN_TRUE);
         }
-        if (Constants.HIGH.equals(riskLevel)) {
-            //Todo
-            //Need to enable red risk notification
-        }
 
         assessmentDTO.setRiskLevel(riskLevel);
         assessmentDTO.setRiskMessage(riskMessage);
-        AssessmentDTO patientAssessmentDTO = fhirServiceApiInterface.createNcdAssessment(CommonUtil.getAuthToken(),
-                assessmentDTO);
-        assessmentDTO.setId(patientAssessmentDTO.getId());
-        return assessmentDTO;
+        AssessmentDTO patientAssessmentDTO = fhirServiceApiInterface.assessmentCreate(CommonUtil.getAuthToken(),
+                CommonUtil.getClient(), assessmentDTO);
+
+        if (Constants.HIGH.equals(riskLevel)) {
+            addRedRiskNotification(patientAssessmentDTO.getPatientId(), patientAssessmentDTO.getEncounter().getId(),
+                    patientAssessmentDTO.getRelatedPersonFhirId());
+        }
+        return patientAssessmentDTO;
     }
 
     /**

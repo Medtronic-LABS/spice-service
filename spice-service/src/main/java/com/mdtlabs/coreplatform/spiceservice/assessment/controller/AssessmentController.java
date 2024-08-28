@@ -47,18 +47,4 @@ public class AssessmentController {
         return ResponseEntity.ok().body(assessmentService.createAssessment(assessmentDTO));
     }
 
-	/**
-	 * <p>
-	 * This is a Java function that creates an assessment and returns a success response with the
-	 * created assessment information.
-	 * </p>
-	 *
-	 * @param assessmentDTO {@link AssessmentDTO} assessment dto is given
-	 * @return {@link AssessmentDTO} AssessmentDto Entity is returned
-	 */
-	@PostMapping("/ncd/create")
-	public ResponseEntity<AssessmentDTO> createNcdAssessment(@RequestBody AssessmentDTO assessmentDTO) {
-        return ResponseEntity.ok().body(assessmentService.createNcdAssessment(assessmentDTO));
-    }
-
 }

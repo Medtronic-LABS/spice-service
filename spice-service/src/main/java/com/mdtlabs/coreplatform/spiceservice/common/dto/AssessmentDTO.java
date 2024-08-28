@@ -20,6 +20,8 @@ public class AssessmentDTO {
 
     private String id;
 
+    private String assessmentProcessType;
+
     private String assessmentType;
 
     private String patientStatus;
@@ -87,4 +89,12 @@ public class AssessmentDTO {
     private Map<String, String> assessmentLocation;
 
     private double cageAid;
+
+    private String cvdRiskLevel;
+
+    private String cvdRiskScoreDisplay;
+
+    private double cvdRiskScore;
+
+    private Double temperature;
 }

@@ -786,21 +786,6 @@ public interface FhirServiceApiInterface {
     @PostMapping("/patient-treatment-plan/update")
     public void updateTreatmentPlanData(@RequestHeader("Authorization") String token, @RequestHeader("client") String client, @RequestBody TreatmentPlanDTO treatmentPlanDT);
 
-
-    /**
-     * <p>
-     * This method is used to create the patient assessment in fhir server
-     * <p/>
-     *
-     * @param authToken  {@link String} The "Authorization" header is typically used to send a token or credentials to
-     *                  authenticate the user making the request is given
-     * @param assessmentDTO {@link AssessmentDTO} assessment dto is given
-     * @return {@link AssessmentDTO} Assessment details for the patient
-     * @throws FeignException Throws the error if something went wrong
-     */
-    @PostMapping("/assessment/ncd/create")
-    public AssessmentDTO createNcdAssessment(@RequestHeader("Authorization") String authToken, @RequestBody AssessmentDTO assessmentDTO) throws FeignException;
-
     /**
      * <p>
      * This method is used to create the patient assessment in fhir server
@@ -813,6 +798,7 @@ public interface FhirServiceApiInterface {
      * @throws FeignException Throws the error if something went wrong
      */
     @PostMapping("/screening/get-by-person-id")
-    public ScreeningLog getScreeningLog(@RequestHeader("Authorization") String authToken,
-                                        @RequestBody ScreeningLogRequestDTO screeningDTO) throws FeignException;
+    ScreeningLog getScreeningLog(@RequestHeader("Authorization") String authToken,
+                                 @RequestHeader("client") String client,
+                                 @RequestBody ScreeningLogRequestDTO screeningDTO) throws FeignException;
 }
