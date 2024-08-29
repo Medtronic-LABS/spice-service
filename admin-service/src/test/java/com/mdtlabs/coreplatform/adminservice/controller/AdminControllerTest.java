@@ -470,10 +470,11 @@ class AdminControllerTest {
 
     @Test
     public void createChiefdom() {
-
         ChiefdomRequestDTO chiefdomRequestDTO = TestDataProvider.getChiefdomRequestDTO();
+        List<Village> villages = List.of(TestDataProvider.getVillage());
+        chiefdomRequestDTO.setVillages(villages);
         Chiefdom mockedChiefdom = new ModelMapper().map(chiefdomRequestDTO, Chiefdom.class);
-        when(chiefdomService.createChiefdom(mockedChiefdom)).thenReturn(mockedChiefdom);
+        when(chiefdomService.createChiefdom(mockedChiefdom,villages)).thenReturn(mockedChiefdom);
         Chiefdom response = adminController.createChiefdom(chiefdomRequestDTO);
         Assertions.assertNotNull(response);
     }

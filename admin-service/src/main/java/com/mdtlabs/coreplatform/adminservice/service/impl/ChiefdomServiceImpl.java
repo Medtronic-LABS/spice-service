@@ -13,6 +13,7 @@ import com.mdtlabs.coreplatform.adminservice.model.dto.ChiefdomRequestDTO;
 import com.mdtlabs.coreplatform.adminservice.repository.ChiefdomRepository;
 import com.mdtlabs.coreplatform.adminservice.service.HealthFacilityService;
 import com.mdtlabs.coreplatform.adminservice.service.ChiefdomService;
+import com.mdtlabs.coreplatform.adminservice.service.VillageService;
 import com.mdtlabs.coreplatform.commonservice.common.CommonUtil;
 import com.mdtlabs.coreplatform.commonservice.common.Constants;
 import com.mdtlabs.coreplatform.commonservice.common.ErrorConstants;
@@ -27,6 +28,7 @@ import com.mdtlabs.coreplatform.commonservice.common.model.dto.SearchRequestDTO;
 import com.mdtlabs.coreplatform.commonservice.common.model.entity.BaseEntity;
 import com.mdtlabs.coreplatform.commonservice.common.model.entity.Organization;
 import com.mdtlabs.coreplatform.commonservice.common.model.entity.Chiefdom;
+import com.mdtlabs.coreplatform.commonservice.common.model.entity.Village;
 import com.mdtlabs.coreplatform.commonservice.common.util.Pagination;
 
 import org.apache.commons.lang3.StringUtils;
@@ -51,14 +53,17 @@ public class ChiefdomServiceImpl implements ChiefdomService {
     public final UserServiceApiInterface userServiceApiInterface;
     public final ModelMapper modelMapper;
     public final HealthFacilityService healthFacilityService;
+    public final VillageService villageService;
 
     public ChiefdomServiceImpl(ChiefdomRepository chiefdomRepository,
                                 UserServiceApiInterface userServiceApiInterface,
-                                ModelMapper modelMapper, HealthFacilityService healthFacilityService) {
+                                ModelMapper modelMapper, HealthFacilityService healthFacilityService,
+                                VillageService villageService) {
         this.chiefdomRepository = chiefdomRepository;
         this.userServiceApiInterface = userServiceApiInterface;
         this.modelMapper = modelMapper;
         this.healthFacilityService = healthFacilityService;
+        this.villageService = villageService;
     }
 
     /**
@@ -213,7 +218,7 @@ public class ChiefdomServiceImpl implements ChiefdomService {
      * {@inheritDoc}
      */
     @Transactional
-    public Chiefdom createChiefdom(Chiefdom chiefdom) {
+    public Chiefdom createChiefdom(Chiefdom chiefdom, List<Village> villages) {
         Chiefdom existingChiefdom = chiefdomRepository
                 .findByNameIgnoreCaseAndIsDeletedFalse(chiefdom.getName().strip());
         if (!Objects.isNull(existingChiefdom)) {
@@ -221,7 +226,9 @@ public class ChiefdomServiceImpl implements ChiefdomService {
             throw new DataConflictException(29011, chiefdom.getName());
         }
         chiefdom.setName(chiefdom.getName().strip());
-        return chiefdomRepository.save(chiefdom);
+        chiefdom = chiefdomRepository.save(chiefdom);
+        villageService.addVillagesToChiefdom(chiefdom, villages);
+        return chiefdom;
     }
 
     /**

@@ -693,7 +693,7 @@ public class AdminController {
    @PostMapping("chiefdom/create")
    public Chiefdom createChiefdom(@RequestBody @Valid ChiefdomRequestDTO chiefdomRequestDTO) {
        Logger.logInfo("In admin controller, creating chiefdom");
-       return chiefdomService.createChiefdom(modelMapper.map(chiefdomRequestDTO, Chiefdom.class));
+       return chiefdomService.createChiefdom(modelMapper.map(chiefdomRequestDTO, Chiefdom.class), chiefdomRequestDTO.getVillages());
    }
 
    /**

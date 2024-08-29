@@ -1,6 +1,11 @@
 package com.mdtlabs.coreplatform.adminservice.service;
 
+import java.util.List;
+
 import org.springframework.web.multipart.MultipartFile;
+
+import com.mdtlabs.coreplatform.commonservice.common.model.entity.Chiefdom;
+import com.mdtlabs.coreplatform.commonservice.common.model.entity.Village;
 
 /**
  * <p>
@@ -39,4 +44,15 @@ public interface VillageService {
      * @return A byte array representing the content of the file to be downloaded.
      */
     byte[] downloadFile(Long countryId);
+
+    /**
+     * <p>
+     * Adds a list of villages to a specified chiefdom.
+     * </p>
+     *
+     * @param chiefdom {@link Chiefdom} the chiefdom to which the villages will be added
+     * @param villages {@link Village} the list of villages to be added to the chiefdom
+     */
+    void addVillagesToChiefdom(Chiefdom chiefdom, List<Village> villages);
+
 }

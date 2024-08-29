@@ -8,6 +8,7 @@ import com.mdtlabs.coreplatform.adminservice.model.dto.ChiefdomRequestDTO;
 import com.mdtlabs.coreplatform.adminservice.repository.ChiefdomRepository;
 import com.mdtlabs.coreplatform.adminservice.service.impl.HealthFacilityServiceImpl;
 import com.mdtlabs.coreplatform.adminservice.service.impl.ChiefdomServiceImpl;
+import com.mdtlabs.coreplatform.adminservice.service.impl.VillageServiceImpl;
 import com.mdtlabs.coreplatform.adminservice.util.TestConstants;
 import com.mdtlabs.coreplatform.adminservice.util.TestDataProvider;
 import com.mdtlabs.coreplatform.commonservice.common.Constants;
@@ -17,6 +18,7 @@ import com.mdtlabs.coreplatform.commonservice.common.model.dto.SearchRequestDTO;
 import com.mdtlabs.coreplatform.commonservice.common.model.dto.UserResponseDTO;
 import com.mdtlabs.coreplatform.commonservice.common.model.entity.Organization;
 import com.mdtlabs.coreplatform.commonservice.common.model.entity.Chiefdom;
+import com.mdtlabs.coreplatform.commonservice.common.model.entity.Village;
 
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
@@ -67,6 +69,9 @@ public class ChiefdomServiceTest {
 
     @Mock
     private RedisTemplate<String, Map<String, List<String>>> redisTemplate;
+
+    @Mock
+    private VillageServiceImpl villageService;
 
     @Test
     void testAllGetChiefdoms() {
@@ -181,15 +186,17 @@ public class ChiefdomServiceTest {
         Chiefdom chiefdom = TestDataProvider.getChiefdom();
         chiefdom.setId(TestConstants.ONE);
         chiefdom.setName(TestConstants.TEST_NAME);
+        List<Village> villages = List.of(TestDataProvider.getVillage());
 
         //when
         when(chiefdomRepository
                 .findByNameIgnoreCaseAndIsDeletedFalse(chiefdom.getName().strip())).thenReturn(null);
         when(chiefdomRepository.save(chiefdom)).thenReturn(chiefdom);
         when(redisTemplate.delete(Constants.ORGANIZATION_REDIS_KEY)).thenReturn(Boolean.TRUE);
+        doNothing().when(villageService).addVillagesToChiefdom(chiefdom, villages);
 
         //then
-        Chiefdom actualChiefdom = chiefdomService.createChiefdom(chiefdom);
+        Chiefdom actualChiefdom = chiefdomService.createChiefdom(chiefdom, villages);
         assertNotNull(chiefdom);
         assertEquals(chiefdom, actualChiefdom);
         assertEquals(TestConstants.TEST_NAME, actualChiefdom.getName());

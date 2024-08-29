@@ -1,6 +1,8 @@
 package com.mdtlabs.coreplatform.adminservice.model.dto;
 
 import com.mdtlabs.coreplatform.commonservice.common.model.dto.UserRequestDTO;
+import com.mdtlabs.coreplatform.commonservice.common.model.entity.Village;
+
 import lombok.Data;
 
 import java.util.List;
@@ -30,5 +32,7 @@ public class ChiefdomRequestDTO {
     private List<UserRequestDTO> users;
 
     private Long districtId;
+
+    private List<Village> villages;
 
 }

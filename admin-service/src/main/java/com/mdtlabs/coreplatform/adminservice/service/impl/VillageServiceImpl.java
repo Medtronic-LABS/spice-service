@@ -386,4 +386,23 @@ public class VillageServiceImpl implements VillageService {
             throw new DataNotFoundException();
         }
     }
+
+    /**
+     * {@inheritDoc}
+     */
+    public void addVillagesToChiefdom(Chiefdom chiefdom, List<Village> villages) {
+        List<Village> existingVillages = villageRepository.getVillages(chiefdom.getCountryId(), chiefdom.getDistrictId(), chiefdom.getId(), null);
+        Map<String, Village> metaVillages = new HashMap<>();
+
+        if (Objects.nonNull(existingVillages)) {
+            existingVillages.forEach(village -> metaVillages.put(village.getName(), village));
+        }
+
+        villages.forEach(village -> {
+            if (!metaVillages.containsKey(village.getName().strip())) {
+                villageRepository.save(new Village(village.getName().strip(), village.getCode(), village.getType(), chiefdom.getCountryId(), chiefdom.getDistrictId(), chiefdom.getId()));
+            }
+        });
+    }
+
 }

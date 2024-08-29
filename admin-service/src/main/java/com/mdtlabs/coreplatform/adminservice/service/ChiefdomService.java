@@ -5,6 +5,7 @@ import com.mdtlabs.coreplatform.adminservice.model.dto.ChiefdomRequestDTO;
 import com.mdtlabs.coreplatform.commonservice.common.model.dto.ResponseListDTO;
 import com.mdtlabs.coreplatform.commonservice.common.model.dto.SearchRequestDTO;
 import com.mdtlabs.coreplatform.commonservice.common.model.entity.Chiefdom;
+import com.mdtlabs.coreplatform.commonservice.common.model.entity.Village;
 
 import java.util.List;
 import java.util.Map;
@@ -96,10 +97,11 @@ public interface ChiefdomService {
      *
      * @param chiefdom {@link Chiefdom} The chiefdom dto that contains necessary information
      *                      to update chiefdom is given
+     * @param villages {@link List} The villages that need to be added to the chiefdom is given
      * @return {@link Chiefdom} The chiefdom is updated using the provided chiefdom
      * details and returned
      */
-    public Chiefdom createChiefdom(Chiefdom chiefdom);
+    public Chiefdom createChiefdom(Chiefdom chiefdom, List<Village> villages);
     
     /**
      * <p>

@@ -21,6 +21,8 @@ import org.springframework.web.multipart.MultipartFile;
 
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.Mockito.times;
+import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
 import com.mdtlabs.coreplatform.adminservice.AdminConstants;
@@ -31,6 +33,7 @@ import com.mdtlabs.coreplatform.adminservice.repository.HealthFacilityRepository
 import com.mdtlabs.coreplatform.adminservice.repository.ChiefdomRepository;
 import com.mdtlabs.coreplatform.adminservice.repository.VillageRepository;
 import com.mdtlabs.coreplatform.adminservice.service.impl.VillageServiceImpl;
+import com.mdtlabs.coreplatform.adminservice.util.TestConstants;
 import com.mdtlabs.coreplatform.commonservice.common.model.entity.Country;
 import com.mdtlabs.coreplatform.commonservice.common.model.entity.District;
 import com.mdtlabs.coreplatform.commonservice.common.model.entity.Organization;
@@ -211,4 +214,46 @@ public class VillageServiceTest {
         byte[] actualFile = villageService.downloadFile(countryId);
         assertNotNull(actualFile);
     }
+
+    @Test
+    void addVillagesToChiefdom() {
+        //given
+        Chiefdom chiefdom = TestDataProvider.getChiefdom();
+        chiefdom.setCountryId(TestConstants.ONE);
+        chiefdom.setDistrictId(TestConstants.ONE);
+        Village village = TestDataProvider.getVillage();
+        village.setCountryId(chiefdom.getCountryId());
+        village.setDistrictId(chiefdom.getDistrictId());
+        village.setChiefdomId(chiefdom.getId());
+        List<Village> villages = List.of(village);
+
+        //when
+        when(villageRepository.getVillages(1L, 1L, 1L, null)).thenReturn(List.of());
+
+        //then
+        villageService.addVillagesToChiefdom(chiefdom, villages);
+        verify(villageRepository, times(1)).save(villages.getFirst());
+    }
+
+    @Test
+    void addExistingVillagesToChiefdom() {
+        //given
+        Chiefdom chiefdom = TestDataProvider.getChiefdom();
+        chiefdom.setCountryId(TestConstants.ONE);
+        chiefdom.setDistrictId(TestConstants.ONE);
+        Village village = TestDataProvider.getVillage();
+        village.setCountryId(chiefdom.getCountryId());
+        village.setDistrictId(chiefdom.getDistrictId());
+        village.setChiefdomId(chiefdom.getId());
+        List<Village> villages = List.of(village);
+
+        //when
+        when(villageRepository.getVillages(1L, 1L, 1L, null)).thenReturn(villages);
+
+        //then
+        villageService.addVillagesToChiefdom(chiefdom, villages);
+        verify(villageRepository, times(1)).getVillages(1L, 1L, 1L, null);
+    }
+
+
 }
