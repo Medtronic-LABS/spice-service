@@ -19,6 +19,7 @@ public class ScreeningLogRequestDTO {
         private double cageAid;
         private Map<String, String> suicideScreener;
         private String type;
+        private String otherType;
         private BpLogDTO bpLog;
         private String suicidalIdeation;
         private String cvdRiskLevel;
@@ -34,9 +35,10 @@ public class ScreeningLogRequestDTO {
         private Date dateOfBirth;
         private Phq4DTO phq4;
         private String unitMeasurement;
-        private double referredSiteId;
-        private double siteId;
+        private Double referredSiteId;
+        private Double siteId;
         private String category;
         private GlucoseLogDTO glucoseLog;
         private Date screeningDateTime;
+        private String relatedPersonFhirId;
 }

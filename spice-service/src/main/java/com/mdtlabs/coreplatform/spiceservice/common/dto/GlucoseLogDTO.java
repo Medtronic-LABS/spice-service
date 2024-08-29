@@ -12,6 +12,7 @@ import java.util.List;
  */
 @Data
 public class GlucoseLogDTO {
+    private String diabetesOtherSymptoms;
     private String glucoseUnit;
     private double glucose;
     private Date glucoseDateTime;
