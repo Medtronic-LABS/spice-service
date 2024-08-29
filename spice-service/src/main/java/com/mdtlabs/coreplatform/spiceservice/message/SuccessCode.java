@@ -53,7 +53,10 @@ public enum SuccessCode {
     GET_PATIENT_DETAILS(6003),
 
     // BpLog
-    BP_LOG_SAVE(1051), GET_BP_LOG_LIST(1052);
+    BP_LOG_SAVE(1051), GET_BP_LOG_LIST(1052),
+
+    //Glucose log
+    GLUCOSE_LOG_SAVE(7001), GET_GLUCOSE_LOG_LIST(7002);
 
     private int key;
 

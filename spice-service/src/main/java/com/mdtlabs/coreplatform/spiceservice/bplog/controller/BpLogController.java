@@ -2,7 +2,8 @@ package com.mdtlabs.coreplatform.spiceservice.bplog.controller;
 
 import jakarta.validation.Valid;
 
-import org.modelmapper.ModelMapper;
+import java.util.Objects;
+
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
 import org.springframework.validation.annotation.Validated;
@@ -31,12 +32,10 @@ import com.mdtlabs.coreplatform.spiceservice.message.SuccessResponse;
 public class BpLogController {
 
     private final BpLogService bpLogService;
-    private final ModelMapper modelMapper;
 
     @Autowired
-    public BpLogController(BpLogService bpLogService, ModelMapper modelMapper) {
+    public BpLogController(BpLogService bpLogService) {
         this.bpLogService = bpLogService;
-        this.modelMapper = modelMapper;
     }
 
     /**
@@ -49,7 +48,9 @@ public class BpLogController {
     @TenantValidation
     public SuccessResponse<BpLogDTO> addBpLog(@Valid @RequestBody BpLogDTO bpLogDto) {
         Logger.logDebug("In BpLogController, creating bp log information");
-        bpLogDto.setType(Constants.MEDICAL_REVIEW);
+        if (Objects.isNull(bpLogDto.getType())) {
+            bpLogDto.setType(Constants.MEDICAL_REVIEW);
+        }
         return new SuccessResponse<>(SuccessCode.BP_LOG_SAVE, bpLogService.addBpLog(bpLogDto), HttpStatus.CREATED);
     }
 }

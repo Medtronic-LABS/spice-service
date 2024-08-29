@@ -1,0 +1,112 @@
+package com.mdtlabs.coreplatform.spiceservice.glucoselog.service.impl;
+
+import java.util.Objects;
+
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+
+import com.mdtlabs.coreplatform.commonservice.common.CommonUtil;
+import com.mdtlabs.coreplatform.commonservice.common.exception.BadRequestException;
+import com.mdtlabs.coreplatform.commonservice.common.logger.Logger;
+import com.mdtlabs.coreplatform.spiceservice.apiinterface.FhirServiceApiInterface;
+import com.mdtlabs.coreplatform.spiceservice.common.Constants;
+import com.mdtlabs.coreplatform.spiceservice.common.dto.AssessmentDTO;
+import com.mdtlabs.coreplatform.spiceservice.common.dto.EncounterDetailsDTO;
+import com.mdtlabs.coreplatform.spiceservice.common.dto.GlucoseLogDTO;
+import com.mdtlabs.coreplatform.spiceservice.common.dto.ProvenanceDTO;
+import com.mdtlabs.coreplatform.spiceservice.glucoselog.service.GlucoseLogService;
+import com.mdtlabs.coreplatform.spiceservice.patienttreatmentplan.service.PatientTreatmentPlanService;
+
+/**
+ * This class implements the GlucoseLogService interface and contains actual
+ * business logic to perform operations on GlucoseLog entity.
+ *
+ * @since  Aug 28, 2024
+ * @author Tamilmani
+ */
+@Service
+public class GlucoseLogServiceImpl implements GlucoseLogService {
+
+    private final PatientTreatmentPlanService patientTreatmentPlanService;
+
+    private final FhirServiceApiInterface fhirServiceApiInterface;
+
+    @Autowired
+    public GlucoseLogServiceImpl(PatientTreatmentPlanService patientTreatmentPlanService,
+                            FhirServiceApiInterface fhirServiceApiInterface) {
+        this.patientTreatmentPlanService = patientTreatmentPlanService;
+        this.fhirServiceApiInterface = fhirServiceApiInterface;
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    @Transactional
+	public GlucoseLogDTO addGlucoseLog(GlucoseLogDTO glucoseLogDTO) {
+        Logger.logInfo("In GlucoseLogServiceImpl, create new bg log information");
+        validateGlucoseLog(glucoseLogDTO);
+        fhirServiceApiInterface.assessmentCreate(CommonUtil.getAuthToken(), CommonUtil.getClient(),
+                constructAssessmentDTO(glucoseLogDTO));
+        // TODO nextBpAssessmentDate calculation based on the treatment plan
+		return glucoseLogDTO;
+	}
+
+    /**
+     * Construct the assessment details using bp log details
+     *
+     * @param glucoseLogDTO bg log details
+     * @return AssessmentDTO
+     */
+    private AssessmentDTO constructAssessmentDTO(GlucoseLogDTO glucoseLogDTO) {
+        AssessmentDTO assessmentDTO = new AssessmentDTO();
+        assessmentDTO.setRelatedPersonFhirId(glucoseLogDTO.getRelatedPersonFhirId());
+        assessmentDTO.setPatientId(glucoseLogDTO.getPatientId());
+        assessmentDTO.setAssessmentType(glucoseLogDTO.getType());
+        assessmentDTO.setAssessmentTakenOn(glucoseLogDTO.getBgTakenOn());
+        assessmentDTO.setAssessmentOrganizationId(glucoseLogDTO.getAssessmentOrganizationId());
+        assessmentDTO.setGlucoseLog(glucoseLogDTO);
+        assessmentDTO.setEncounter(constructEncounterDetailDTO(glucoseLogDTO));
+        assessmentDTO.setAssessmentProcessType(Constants.NCD);
+        return assessmentDTO;
+    }
+
+
+    /**
+     * Construct the encounter details using bp log details
+     *
+     * @param glucoseLogDTO bp log details
+     * @return EncounterDetailsDTO
+     */
+    private EncounterDetailsDTO constructEncounterDetailDTO(GlucoseLogDTO glucoseLogDTO) {
+        EncounterDetailsDTO encounterDetailsDTO = new EncounterDetailsDTO();
+        encounterDetailsDTO.setProvenance(constructProvenanceDTO(glucoseLogDTO));
+        return encounterDetailsDTO;
+    }
+
+    /**
+     * Construct the provenance details using bp log details
+     *
+     * @param glucoseLogDTO bp log details
+     * @return ProvenanceDTO
+     */
+    private ProvenanceDTO constructProvenanceDTO(GlucoseLogDTO glucoseLogDTO) {
+        ProvenanceDTO provenanceDTO = new ProvenanceDTO();
+        provenanceDTO.setOrganizationId(glucoseLogDTO.getAssessmentOrganizationId());
+        return provenanceDTO;
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    private void validateGlucoseLog(GlucoseLogDTO glucoseLogDTO) {
+        if (Objects.isNull(glucoseLogDTO)) {
+            throw new BadRequestException(1000);
+        }
+        if (Objects.isNull(glucoseLogDTO.getGlucoseValue()) || Objects.isNull(glucoseLogDTO.getGlucoseType())
+                || Objects.isNull(glucoseLogDTO.getGlucoseDateTime()) || Objects.isNull(glucoseLogDTO.getGlucoseUnit())
+                || Objects.isNull(glucoseLogDTO.getLastMealTime())) {
+            throw new BadRequestException(7005);
+        }
+    }
+}

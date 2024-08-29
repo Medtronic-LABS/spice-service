@@ -94,7 +94,7 @@ public class AssessmentDTO {
 
     private String cvdRiskScoreDisplay;
 
-    private double cvdRiskScore;
+    private Double cvdRiskScore;
 
     private Double temperature;
 }

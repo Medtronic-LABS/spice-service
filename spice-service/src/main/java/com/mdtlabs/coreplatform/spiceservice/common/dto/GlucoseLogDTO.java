@@ -23,4 +23,11 @@ public class GlucoseLogDTO {
     private Date lastMealTime;
     private Double hba1c;
     private String hba1cUnit;
+    private Date hba1cDateTime;
+    private String type;
+    private Date bgTakenOn;
+    private Date createdAt;
+    private String patientId;
+    private String relatedPersonFhirId;
+    private String assessmentOrganizationId;
 }
