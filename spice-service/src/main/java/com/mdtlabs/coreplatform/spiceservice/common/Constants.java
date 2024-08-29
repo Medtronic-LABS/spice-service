@@ -153,5 +153,7 @@ public class Constants {
     public static final String PREGNANCY_ANC_NEONATE_MEDICAL_REVIEW = "NEONATE_BIRTH_REVIEW";
     public static final String PNC_MOTHER_MEDICAL_REVIEW = "PNC_MOTHER_REVIEW";
     public static final String PNC_CHILD_MEDICAL_REVIEW = "PNC_CHILD_REVIEW";
+    public static final String PNC_VISIT = "PNC Visit";
+
 
 }

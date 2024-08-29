@@ -288,9 +288,9 @@ public class MedicalReviewServiceImpl implements MedicalReviewService {
             if (hasNextVisitDate) {
                 boolean labourDelivery = Constants.PREGNANCY_ANC_MOTHER_MEDICAL_REVIEW.equals(
                         summaryDTO.getEncounterType());
-                summaryDTO.setType(labourDelivery ? AppointmentType.HH_VISIT : AppointmentType.MEDICAL_REVIEW);
+                summaryDTO.setType(AppointmentType.MEDICAL_REVIEW);
                 summaryDTO.setReason(
-                        labourDelivery ? String.format(Constants.RMNCH_VISIT_REASON, Constants.PNC, Constants.ONE) :
+                        labourDelivery ? Constants.PNC_VISIT :
                                 null);
                 createFollowUp(summaryDTO);
             }
