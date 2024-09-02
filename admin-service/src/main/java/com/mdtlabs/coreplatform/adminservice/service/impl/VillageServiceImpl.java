@@ -136,19 +136,6 @@ public class VillageServiceImpl implements VillageService {
         try {
             XSSFWorkbook book = new XSSFWorkbook(file.getInputStream());
             XSSFSheet sheet = book.getSheetAt(0);
-
-            Set<String> expectedHeaders = new HashSet<>();
-            expectedHeaders.add(AdminConstants.COUNTRY);
-            expectedHeaders.add(AdminConstants.COUNTRY_CODE);
-            expectedHeaders.add(AdminConstants.DISTRICT);
-            expectedHeaders.add(AdminConstants.DISTRICT_CODE);
-            expectedHeaders.add(AdminConstants.CHIEFDOM);
-            expectedHeaders.add(AdminConstants.CHIEFDOM_CODE);
-            expectedHeaders.add(AdminConstants.VILLAGE);
-            expectedHeaders.add(AdminConstants.VILLAGE_CODE);
-            expectedHeaders.add(AdminConstants.VILLAGE_TYPE);
-            validateHeaders(sheet, expectedHeaders, AdminConstants.NINE);
-
             DataFormatter formatter = new DataFormatter();
             Map<String, Long> country = new HashMap<>();
             Map<String, Map<String, Long>> countryDistrict = new HashMap<>();
