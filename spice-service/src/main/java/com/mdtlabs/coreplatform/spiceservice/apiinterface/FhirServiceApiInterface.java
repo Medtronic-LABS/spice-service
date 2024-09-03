@@ -3,6 +3,7 @@ package com.mdtlabs.coreplatform.spiceservice.apiinterface;
 import java.util.List;
 import java.util.Map;
 
+import com.mdtlabs.coreplatform.spiceservice.common.dto.PatientStatusDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.ScreeningLog;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.PatientDetailsRequestDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.PatientDetailsResponseDTO;
@@ -801,4 +802,19 @@ public interface FhirServiceApiInterface {
     ScreeningLog getScreeningLog(@RequestHeader("Authorization") String authToken,
                                  @RequestHeader("client") String client,
                                  @RequestBody ScreeningLogRequestDTO screeningDTO) throws FeignException;
+
+    /**
+     * <p>
+     * Used to create or update the patient status
+     * <p/>
+     *
+     * @param token - {@link String} The "Authorization" header is typically used to send a token or credentials to
+     *                  authenticate the user making the request is given.
+     * @param client - client to authenticate.
+     * @param request - Patient status details.
+     */
+    @PostMapping("/medical-review/patient-status/create")
+    public void createPatientStatus(@RequestHeader("Authorization") String token, @RequestHeader("client") String client,
+                                                @RequestBody PatientStatusDTO request);
+
 }

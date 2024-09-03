@@ -3,6 +3,7 @@ package com.mdtlabs.coreplatform.spiceservice.medicalreview.controller;
 import java.util.List;
 import java.util.Map;
 
+import com.mdtlabs.coreplatform.spiceservice.common.dto.PatientStatusDTO;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
 import org.springframework.validation.annotation.Validated;
@@ -289,6 +290,20 @@ public class MedicalReviewController {
     public SuccessResponse<BirthHistoryDTO> getBirthHistory(@RequestBody RequestDTO requestDTO) {
         return new SuccessResponse<>(SuccessCode.MEDICAL_REVIEW_CREATED,
                 medicalReviewService.getBirthHistory(requestDTO), HttpStatus.OK);
+    }
+
+    /**
+     * <p>
+     * Used to create or update the patient status
+     * <p/>
+     *
+     * @param patientStatus The {@link PatientStatusDTO} - Contains the patient status details.
+     * @return {@link PatientStatusDTO} The patient status details
+     */
+    @PostMapping("/patient-status/create")
+    public SuccessResponse<PatientStatusDTO> createPatientStatus(@RequestBody PatientStatusDTO patientStatus) {
+        medicalReviewService.createPatientStatus(patientStatus);
+        return new SuccessResponse<>(SuccessCode.PATIENT_STATUS_UPDATE, HttpStatus.OK);
     }
 }
 

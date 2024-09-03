@@ -21,6 +21,7 @@ import com.mdtlabs.coreplatform.spiceservice.common.dto.MedicalReviewPregnancySu
 import com.mdtlabs.coreplatform.spiceservice.common.dto.MotherAndNeonateSumaryDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.MotherNeonateDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.ObservationDTO;
+import com.mdtlabs.coreplatform.spiceservice.common.dto.PatientStatusDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.PregnancyInfo;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.RequestDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.UnderFiveIccmDTO;
@@ -405,5 +406,13 @@ public class MedicalReviewServiceImpl implements MedicalReviewService {
         requestDTO.setPatientId(patientId);
         return fhirServiceApiInterface.getHouseholdMemberByPatientId(CommonUtil.getAuthToken(),
                 CommonUtil.getClient(), requestDTO);
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    public void createPatientStatus(PatientStatusDTO patientStatusDto) {
+         fhirServiceApiInterface.createPatientStatus(CommonUtil.getAuthToken(), CommonUtil.getClient(),
+                patientStatusDto);
     }
 }

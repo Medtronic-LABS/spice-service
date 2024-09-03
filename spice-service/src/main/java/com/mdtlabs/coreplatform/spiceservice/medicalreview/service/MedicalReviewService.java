@@ -12,6 +12,7 @@ import com.mdtlabs.coreplatform.spiceservice.common.dto.MedicalReviewHistoryDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.MedicalReviewRequestDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.MotherAndNeonateSumaryDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.MotherNeonateDTO;
+import com.mdtlabs.coreplatform.spiceservice.common.dto.PatientStatusDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.RequestDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.UnderFiveIccmDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.FhirResponseDTO;
@@ -204,5 +205,16 @@ public interface MedicalReviewService {
      * @return A MotherNeonateDTO containing the details of labor, mother, and neonate.
      */
     MotherNeonateDTO getLabourMotherAndNeonateDetails(RequestDTO requestDTO);
+
+    /**
+     * <p>
+     * Used to create or update the patient status
+     * <p/>
+     *
+     * @param patientStatusDto The {@link PatientStatusDTO} - Contains the patient status details.
+     */
+    void createPatientStatus(PatientStatusDTO patientStatusDto);
+
+
 
 }
