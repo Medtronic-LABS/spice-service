@@ -1,6 +1,7 @@
 package com.mdtlabs.coreplatform.spiceservice.common.dto;
 
 import java.util.List;
+import java.util.Map;
 
 import lombok.Data;
 
@@ -31,6 +32,8 @@ public class GeneralMedicalReviewSummaryDetailsDTO {
     private String clinicalNotes;
 
     private List<PrescriptionDTO> prescriptions;
+
+    private List<Map<String, String>> summaryStatus;
 
     private List<LabTestDTO> investigations;
 }

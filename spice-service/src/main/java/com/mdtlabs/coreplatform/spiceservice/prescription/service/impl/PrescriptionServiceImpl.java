@@ -81,7 +81,7 @@ public class PrescriptionServiceImpl implements PrescriptionService {
                 timestamp, com.mdtlabs.coreplatform.commonservice.common.Constants.UNDER_SCORE,
                 Constants.SIGNATURE_FILE_NAME);
         s3Client.putObject(new PutObjectRequest(bucketName, signatureBucket.concat(fileName), fileObj));
-        String url = s3Client.getUrl(bucketName, fileName).toString();
+        String url = s3Client.getUrl(bucketName, signatureBucket.concat(fileName)).toString();
         Files.delete(fileObj.toPath());
         return url;
     }

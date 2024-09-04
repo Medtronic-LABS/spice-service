@@ -15,7 +15,6 @@ import org.springframework.stereotype.Service;
 
 import com.mdtlabs.coreplatform.commonservice.common.CommonUtil;
 import com.mdtlabs.coreplatform.commonservice.common.contexts.UserContextHolder;
-import com.mdtlabs.coreplatform.commonservice.common.logger.Logger;
 import com.mdtlabs.coreplatform.commonservice.common.model.dto.SearchRequestDTO;
 import com.mdtlabs.coreplatform.commonservice.common.model.dto.UserVillageDTO;
 import com.mdtlabs.coreplatform.commonservice.common.util.StringUtil;
@@ -151,7 +150,7 @@ public class PerformanceMonitoringServiceImpl implements PerformanceMonitoringSe
                 reports.computeIfAbsent(value.getVillageId(), k -> new HashMap<>());
                 reports.get(value.getVillageId()).computeIfAbsent(fhirId, k -> new PerformanceReport());
                 addFollowUpCount(Constants.FOLLOW_UP_COND_CALL, reports.get(value.getVillageId()).get(fhirId), null,
-                        Boolean.TRUE);
+                        Boolean.TRUE, value.getType());
             }
         });
     }
@@ -168,12 +167,12 @@ public class PerformanceMonitoringServiceImpl implements PerformanceMonitoringSe
                                   String userId, Set<String> visitTypes) {
         if (value.getAttempts() == Constants.ZERO) {
             addFollowUpCount(Constants.FOLLOW_UP_DUE_CALL, reports.get(value.getVillageId()).get(userId), visitTypes,
-                    Boolean.FALSE);
+                    Boolean.FALSE, value.getType());
         }
         if (String.valueOf(AppointmentType.HH_VISIT).equals(value.getType()) &&
                 value.getVisits() == Constants.ZERO) {
             addFollowUpCount(Constants.FOLLOW_UP_DUE_VISIT, reports.get(value.getVillageId()).get(userId), visitTypes,
-                    Boolean.FALSE);
+                    Boolean.FALSE, value.getType());
         }
     }
 
@@ -185,8 +184,8 @@ public class PerformanceMonitoringServiceImpl implements PerformanceMonitoringSe
      * @param visitTypes        visitTypes
      */
     private void addFollowUpCount(String value, PerformanceReport performanceReport, Set<String> visitTypes,
-                                  boolean allowToadd) {
-        if ((!Objects.isNull(visitTypes) && visitTypes.add(value)) || allowToadd) {
+                                  boolean allowToadd, String type) {
+        if ((!Objects.isNull(visitTypes) && visitTypes.add(type)) || allowToadd) {
             if (value.equals(Constants.FOLLOW_UP_DUE_VISIT)) {
                 performanceReport.setFollowUpDueVisit();
             } else if (value.equals(Constants.FOLLOW_UP_DUE_CALL)) {

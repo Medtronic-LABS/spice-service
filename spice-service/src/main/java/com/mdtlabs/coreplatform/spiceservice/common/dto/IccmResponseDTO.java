@@ -31,6 +31,8 @@ public class IccmResponseDTO {
 
     private List<PrescriptionDTO> prescriptions;
 
+    private List<Map<String, String>> summaryStatus;
+
     private List<LabTestDTO> investigations;
 
     @Data

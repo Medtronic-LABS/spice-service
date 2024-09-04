@@ -38,7 +38,7 @@ public interface CallRegisterRepository extends JpaRepository<CallRegister, Long
             "cr.is_completed as completed, cr.created_by as createdBy, cr.updated_by as updatedBy, cr.attempts as attempts ,cr" +
             ".encounter_type as encounterType, cr.visits as visits, cr.type as type , uv.user_id as " +
             "chwId, uv.village_id as villageId from " +
-            "call_register cr join user_village uv on cr.village_id = cast(uv.village_id as text) where" +
+            "call_register cr join user_village uv on cr.village_id = cast(uv.village_id as text) AND cr.is_completed = false where" +
             " (COALESCE(:villageIds) is null OR (cr.village_id in (:villageIds))) " +
             "and (cast(:startDate as Date) is null OR ((cr.type = 'HH_VISIT' and cr.next_visit_date >= :startDate " +
             "and cr.next_visit_date <= :endDate) or (cr.type = 'REFERRED' and cr.encounter_date + INTERVAL '2 " +
