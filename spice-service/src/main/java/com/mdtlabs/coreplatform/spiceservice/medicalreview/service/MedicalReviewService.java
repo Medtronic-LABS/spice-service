@@ -215,6 +215,14 @@ public interface MedicalReviewService {
      */
     void createPatientStatus(PatientStatusDTO patientStatusDto);
 
-
+    /**
+     * <p>
+     * Used to get the patient status details based on the patient id.
+     * <p/>
+     *
+     * @param patientStatusDto - Patient id to get the patient status.
+     * @return {@link PatientStatusDTO} - Patient status details
+     */
+    PatientStatusDTO getPatientStatusDetails(PatientStatusDTO patientStatusDto);
 
 }

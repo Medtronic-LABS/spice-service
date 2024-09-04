@@ -305,5 +305,19 @@ public class MedicalReviewController {
         medicalReviewService.createPatientStatus(patientStatus);
         return new SuccessResponse<>(SuccessCode.PATIENT_STATUS_UPDATE, HttpStatus.OK);
     }
+
+    /**
+     * <p>
+     * Used to get the patient status details based on the patient id.
+     * <p/>
+     *
+     * @param patientStatus - Patient id to get the patient status.
+     * @return {@link PatientStatusDTO} - Patient status details
+     */
+    @PostMapping("/patient-status/details")
+    public SuccessResponse<PatientStatusDTO> getPatientStatusDetails(@RequestBody PatientStatusDTO patientStatus) {
+        return new SuccessResponse<PatientStatusDTO>(SuccessCode.GOT_PATIENT_STATUS_DETAILS,
+                medicalReviewService.getPatientStatusDetails(patientStatus), HttpStatus.OK);
+    }
 }
 

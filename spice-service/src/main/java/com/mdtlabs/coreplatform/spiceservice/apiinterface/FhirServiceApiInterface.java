@@ -817,4 +817,18 @@ public interface FhirServiceApiInterface {
     public void createPatientStatus(@RequestHeader("Authorization") String token, @RequestHeader("client") String client,
                                                 @RequestBody PatientStatusDTO request);
 
+    /**
+     * <p>
+     * Used to get the patient status details based on the patient id.
+     * <p/>
+     *
+     * @param token - {@link String} The "Authorization" header is typically used to send a token or credentials to
+     *                  authenticate the user making the request is given.
+     * @param client - client to authenticate.
+     * @param request - Patient id to get the patient status.
+     * @return {@link PatientStatusDTO} - Patient status details
+     */
+    @PostMapping("/medical-review/patient-status/details")
+    public PatientStatusDTO getPatientStatusDetails(@RequestHeader("Authorization") String token, @RequestHeader("client") String client,
+                                    @RequestBody PatientStatusDTO request);
 }

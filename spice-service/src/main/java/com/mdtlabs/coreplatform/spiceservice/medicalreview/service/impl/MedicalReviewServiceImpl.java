@@ -415,4 +415,13 @@ public class MedicalReviewServiceImpl implements MedicalReviewService {
          fhirServiceApiInterface.createPatientStatus(CommonUtil.getAuthToken(), CommonUtil.getClient(),
                 patientStatusDto);
     }
+
+    /**
+     * {@inheritDoc}
+     */
+    public PatientStatusDTO getPatientStatusDetails(PatientStatusDTO patientStatusDto) {
+        return fhirServiceApiInterface.getPatientStatusDetails(CommonUtil.getAuthToken(), CommonUtil.getClient(),
+                patientStatusDto);
+    }
+
 }
