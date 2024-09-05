@@ -1010,19 +1010,10 @@ public class StaticDataServiceImpl implements StaticDataService {
      * {@inheritDoc}
      */
     public MenuDTO getMenu(SearchRequestDTO searchRequestDTO) {
-        List<Organization> organizations = userServiceApiInterface.getOrganizationsByFormName(CommonUtil.getAuthToken(), UserContextHolder.getUserDto().getClient(), searchRequestDTO.getFormName());
-        Map<Long, List<Long>> parentChildIds = organizationUtil.getParentChildTenantMap();
-        Map<Organization, List<Long>> parentIdMap = new HashMap<>();
-
-        organizations.forEach(organization -> {
-            parentIdMap.put(organization, parentChildIds.get(organization.getId()));
-        });
-        Organization organization = parentIdMap.entrySet().stream().filter(entry -> entry.getValue().contains(searchRequestDTO.getTenantId())).findFirst().map(Map.Entry::getKey).orElse(new Organization());
-        MenuDTO menuDTO = modelMapper.map(getMenuByRoleName(UserContextHolder.getUserDto().getRoles().getFirst().getName(), searchRequestDTO.getCountryId()), MenuDTO.class);
-        menuDTO.setFormDataId(organization.getFormDataId());
-        menuDTO.setTenantId(organization.getId());
-        menuDTO.setFormName(organization.getFormName());
-        return menuDTO;
+        if (Objects.nonNull(searchRequestDTO.getRoleName()) && !searchRequestDTO.getRoleName().isEmpty()) {
+            return modelMapper.map(getMenuByRoleName(searchRequestDTO.getRoleName(), searchRequestDTO.getCountryId()), MenuDTO.class);
+        }
+        return new MenuDTO();
     }
 
     /**
