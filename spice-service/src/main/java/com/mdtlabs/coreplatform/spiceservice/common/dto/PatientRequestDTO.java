@@ -15,6 +15,7 @@ import java.util.List;
  */
 @Data
 public class PatientRequestDTO {
+    private String ncdType;
 
     private String name;
 

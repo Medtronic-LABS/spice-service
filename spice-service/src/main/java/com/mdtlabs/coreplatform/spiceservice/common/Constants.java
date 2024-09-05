@@ -273,6 +273,7 @@ public class Constants {
     public static final String ENROLLED = "ENROLLED";
     public static final String NO_SYMPTOMS = "No symptoms";
 
-
+    public static final String NCD_REGISTER ="NCD Register";
+    public static final String EMPOWER_HEALTH_NCD = "Empower Health NCD";
 
 }

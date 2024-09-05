@@ -256,7 +256,7 @@ public class PatientServiceImpl implements PatientService {
     /**
      * {@inheritDoc}
      */
-    public SearchPatientsResponseDTO searchPatients(SearchPatientsRequestDTO requestDTO) {
+    public Map<String, Object> searchPatients(PatientRequestDTO requestDTO) {
         return  fhirServiceApiInterface.searchPatients(CommonUtil.getAuthToken(),
                 CommonUtil.getClient(), requestDTO);
     }

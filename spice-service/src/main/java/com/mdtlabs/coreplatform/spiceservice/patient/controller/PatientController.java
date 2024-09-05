@@ -3,7 +3,7 @@ package com.mdtlabs.coreplatform.spiceservice.patient.controller;
 import java.util.List;
 import java.util.Map;
 
-import com.mdtlabs.coreplatform.commonservice.common.Constants;
+import com.mdtlabs.coreplatform.spiceservice.common.Constants;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.PatientDetailsDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.PatientDetailsRequestDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.PatientDetailsResponseDTO;
@@ -15,8 +15,6 @@ import com.mdtlabs.coreplatform.spiceservice.common.dto.PregnancyInfo;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.ReferralDetailsDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.ReferralTicketDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.RequestDTO;
-import com.mdtlabs.coreplatform.spiceservice.common.dto.SearchPatientsRequestDTO;
-import com.mdtlabs.coreplatform.spiceservice.common.dto.SearchPatientsResponseDTO;
 import com.mdtlabs.coreplatform.spiceservice.message.SuccessCode;
 import com.mdtlabs.coreplatform.spiceservice.message.SuccessResponse;
 import com.mdtlabs.coreplatform.spiceservice.patient.service.PatientService;
@@ -87,7 +85,11 @@ public class PatientController {
      */
     @PostMapping("/search")
     public SuccessResponse<Map<String, Object>> searchPatient(@RequestBody PatientRequestDTO patientRequestDTO) {
-        return new SuccessResponse<>(SuccessCode.PATIENT_SEARCH, patientService.searchPatient(patientRequestDTO), HttpStatus.OK);
+        if(patientRequestDTO.getNcdType().equalsIgnoreCase(Constants.NCD_REGISTER)) {
+            return new SuccessResponse<>(SuccessCode.PATIENT_SEARCH, patientService.searchPatient(patientRequestDTO), HttpStatus.OK);
+        }
+        return new SuccessResponse<>(SuccessCode.GET_PATIENT_LIST,
+                patientService.searchPatients(patientRequestDTO), HttpStatus.OK);
     }
 
     /**
@@ -214,18 +216,6 @@ public class PatientController {
     @PostMapping("/pregnancy/info")
     public List<PregnancyInfo> getPregnancyInfoByVillages(@RequestBody RequestDTO request) {
         return patientService.getPregnancyInfoByVillages(request);
-    }
-
-    /**
-     * Get patient details using search text
-     *
-     * @param request - SearchPatientsRequestDTO Entity
-     * @return SearchPatientsResponseDTO entity contains searched patients details
-     */
-    @PostMapping("/ncd-search")
-    public SuccessResponse<SearchPatientsResponseDTO> searchPatients(@RequestBody SearchPatientsRequestDTO request) {
-        return new SuccessResponse<>(SuccessCode.GET_PATIENT_LIST,
-                patientService.searchPatients(request), HttpStatus.OK);
     }
 
     /**

@@ -180,7 +180,7 @@ public interface FhirServiceApiInterface {
 
 
     @PostMapping("/patient/ncd-search")
-    public SearchPatientsResponseDTO searchPatients(@RequestHeader("Authorization") String authToken, @RequestHeader("client") String client, @RequestBody SearchPatientsRequestDTO requestDTO) throws FeignException;
+    public Map<String, Object> searchPatients(@RequestHeader("Authorization") String authToken, @RequestHeader("client") String client, @RequestBody PatientRequestDTO requestDTO) throws FeignException;
 
     /**
      * Search  Patient in FHIR DB

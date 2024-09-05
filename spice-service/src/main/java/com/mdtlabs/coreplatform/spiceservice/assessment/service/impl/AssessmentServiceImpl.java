@@ -625,9 +625,9 @@ public class AssessmentServiceImpl implements AssessmentService {
         }
         riskAlgorithmDto.setIsPregnant(screeningLog.getIsPregnant());
         riskAlgorithmDto.setRiskLevel(screeningLog.getRiskLevel());
-        if (!Objects.isNull(assessment.getSymptoms())) {
+        if (!Objects.isNull(assessment.getNcdSymptoms())) {
             riskAlgorithmDto.setSymptoms(
-                    assessment.getSymptoms().stream().map(Symptom::getId).collect(Collectors.toSet()));
+                    assessment.getNcdSymptoms().stream().map(Symptom::getId).collect(Collectors.toSet()));
         }
         return riskAlgorithm.getRiskLevelInAssessmentDbm(riskAlgorithmDto);
     }

@@ -121,7 +121,7 @@ public interface PatientService {
      * @param requestDTO - PatientDetailsRequestDTO Entity
      * @return PatientDetailsResponseDTO entity contains patient details
      */
-    SearchPatientsResponseDTO searchPatients(SearchPatientsRequestDTO requestDTO);
+    Map<String, Object> searchPatients(PatientRequestDTO requestDTO);
 
     /**
      * Get patient details using search text

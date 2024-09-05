@@ -72,7 +72,7 @@ public class AssessmentDTO {
 
     private PatientDTO patient;
 
-    private List<Symptom> symptoms;
+    private List<Symptom> ncdSymptoms;
 
     private String riskLevel;
 
