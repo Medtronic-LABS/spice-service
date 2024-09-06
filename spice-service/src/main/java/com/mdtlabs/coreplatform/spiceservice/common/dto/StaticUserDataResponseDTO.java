@@ -66,5 +66,7 @@ public class StaticUserDataResponseDTO {
 
     private int remainingAttemptsCount;
 
+    private String ncdType;
+
     
 }

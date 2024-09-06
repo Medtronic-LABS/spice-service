@@ -30,9 +30,9 @@ public class PatientDetailsResponseDTO {
 
     private Double avgPulse;
 
-    private Boolean isRegularSmoker = false;
+    private Boolean isRegularSmoker;
 
-    private Boolean isPregnant = false;
+    private Boolean isPregnant;
 
     private String identityType;
 
@@ -88,21 +88,41 @@ public class PatientDetailsResponseDTO {
 
     private String suicidalIdeation;
 
-    private GlucoseLogDTO glucoseLogDetails;
+    private String glucoseUnit;
+
+    private Double glucoseValue;
+
+    private String glucoseType;
+
+    private Date glucoseDateTime;
+
+    private List<DiabetesDTO> diabetes;
+
+    private String diabetesOtherSymptoms;
+
+    private Date lastMealTime;
+
+    private Double hba1c;
+
+    private String hba1cUnit;
+
+    private Date hba1cDateTime;
 
     private List<BpLogDetailsDTO> bpLogDetails;
 
-    private Boolean isPhq9 = false;
+    private Boolean isPhq9;
 
-    private Boolean redRiskPatient = false;
+    private Boolean redRiskPatient;
 
-    private Boolean initialMedicalReview = false;
-    private Boolean isConfirmDiagnosis = false;
-    private Boolean isHtnDiagnosis = false;
+    private Boolean initialMedicalReview;
 
-    private Boolean isDiabetesDiagnosis = false;
+    private Boolean isConfirmDiagnosis;
 
-    private Boolean isGestationalDiabetes = false;
+    private Boolean isHtnDiagnosis;
+
+    private Boolean isDiabetesDiagnosis;
+
+    private Boolean isGestationalDiabetes;
 
     private String lastMenstrualPeriodDate;
 
