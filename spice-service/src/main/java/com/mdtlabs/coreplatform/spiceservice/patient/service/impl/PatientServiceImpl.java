@@ -18,15 +18,11 @@ import com.mdtlabs.coreplatform.spiceservice.common.dto.DiagnosisDTO.DiseaseDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.FollowUpDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.PatientDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.PatientDetailsDTO;
-import com.mdtlabs.coreplatform.spiceservice.common.dto.PatientDetailsRequestDTO;
-import com.mdtlabs.coreplatform.spiceservice.common.dto.PatientDetailsResponseDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.PatientRequestDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.PregnancyInfo;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.ReferralDetailsDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.ReferralTicketDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.RequestDTO;
-import com.mdtlabs.coreplatform.spiceservice.common.dto.SearchPatientsRequestDTO;
-import com.mdtlabs.coreplatform.spiceservice.common.dto.SearchPatientsResponseDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.enumeration.AppointmentType;
 import com.mdtlabs.coreplatform.spiceservice.common.enumeration.InteractionMode;
 import com.mdtlabs.coreplatform.spiceservice.common.model.CallRegister;
@@ -264,8 +260,8 @@ public class PatientServiceImpl implements PatientService {
     /**
      * {@inheritDoc}
      */
-    public PatientDetailsResponseDTO searchPatientDetails(PatientDetailsRequestDTO requestDTO) {
+    public PatientDetailsDTO searchPatientDetails(PatientDTO patientDTO) {
         return  fhirServiceApiInterface.searchPatientDetails(CommonUtil.getAuthToken(),
-                CommonUtil.getClient(), requestDTO);
+                CommonUtil.getClient(), patientDTO);
     }
 }

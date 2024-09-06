@@ -35,8 +35,9 @@ public class ScreeningLogRequestDTO {
         private Date dateOfBirth;
         private Phq4DTO phq4;
         private String unitMeasurement;
-        private Double referredSiteId;
-        private Double siteId;
+        private Long referredSiteId;
+        private Long siteId;
+        private Long userId;
         private String category;
         private GlucoseLogDTO glucoseLog;
         private Date screeningDateTime;

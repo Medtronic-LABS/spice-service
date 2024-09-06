@@ -13,6 +13,7 @@ import lombok.Data;
  */
 @Data
 public class PatientDTO {
+    private String requestFrom;
 
     private String id;
 
@@ -42,4 +43,5 @@ public class PatientDTO {
 
     private Boolean isPregnant;
 
+    private String type;
 }

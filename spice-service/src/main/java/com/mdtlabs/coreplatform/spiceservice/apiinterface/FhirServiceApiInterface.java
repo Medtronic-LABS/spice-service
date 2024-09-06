@@ -5,6 +5,14 @@ import feign.FeignException;
 import java.util.List;
 import java.util.Map;
 
+import com.mdtlabs.coreplatform.spiceservice.common.dto.PatientGlucoseLogDTO;
+import com.mdtlabs.coreplatform.spiceservice.common.dto.PatientStatusDTO;
+import com.mdtlabs.coreplatform.spiceservice.common.dto.ScreeningLog;
+import com.mdtlabs.coreplatform.spiceservice.common.dto.ScreeningLogRequestDTO;
+import com.mdtlabs.coreplatform.spiceservice.common.dto.TreatmentPlanDTO;
+import com.mdtlabs.coreplatform.spiceservice.common.dto.TreatmentPlanResponseDTO;
+
+import feign.FeignException;
 import org.springframework.cloud.openfeign.FeignClient;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -41,11 +49,7 @@ import com.mdtlabs.coreplatform.spiceservice.common.dto.ObservationDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.PatientBpLogsDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.PatientDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.PatientDetailsDTO;
-import com.mdtlabs.coreplatform.spiceservice.common.dto.PatientDetailsRequestDTO;
-import com.mdtlabs.coreplatform.spiceservice.common.dto.PatientDetailsResponseDTO;
-import com.mdtlabs.coreplatform.spiceservice.common.dto.PatientGlucoseLogDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.PatientRequestDTO;
-import com.mdtlabs.coreplatform.spiceservice.common.dto.PatientStatusDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.PatientVisitDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.PerformanceReport;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.PncMedicalReviewDTO;
@@ -177,7 +181,7 @@ public interface FhirServiceApiInterface {
     public String screeningCreate(@RequestHeader("Authorization") String authToken, @RequestHeader("client") String client, @RequestBody ScreeningLogRequestDTO screeningDTO) throws FeignException;
 
     @PostMapping("/patient/ncd-patientDetails")
-    public PatientDetailsResponseDTO searchPatientDetails(@RequestHeader("Authorization") String authToken, @RequestHeader("client") String client, @RequestBody PatientDetailsRequestDTO requestDTO) throws FeignException;
+    public PatientDetailsDTO searchPatientDetails(@RequestHeader("Authorization") String authToken, @RequestHeader("client") String client, @RequestBody PatientDTO requestDTO) throws FeignException;
 
 
     @PostMapping("/patient/ncd-search")

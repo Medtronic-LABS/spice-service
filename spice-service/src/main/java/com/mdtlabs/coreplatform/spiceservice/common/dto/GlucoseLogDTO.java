@@ -12,6 +12,8 @@ import java.util.List;
  */
 @Data
 public class GlucoseLogDTO {
+    private Long createdBy;
+    private Long updatedBy;
     private String diabetesOtherSymptoms;
     private String glucoseUnit;
     private double glucose;

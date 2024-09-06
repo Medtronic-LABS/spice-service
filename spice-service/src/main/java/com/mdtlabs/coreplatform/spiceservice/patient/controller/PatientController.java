@@ -5,8 +5,6 @@ import java.util.Map;
 
 import com.mdtlabs.coreplatform.spiceservice.common.Constants;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.PatientDetailsDTO;
-import com.mdtlabs.coreplatform.spiceservice.common.dto.PatientDetailsRequestDTO;
-import com.mdtlabs.coreplatform.spiceservice.common.dto.PatientDetailsResponseDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.PatientRequestDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.DiagnosisDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.DiagnosisDTO.DiseaseDTO;
@@ -24,7 +22,6 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
-import org.springframework.web.bind.annotation.RequestHeader;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
@@ -87,9 +84,9 @@ public class PatientController {
     public SuccessResponse<Map<String, Object>> searchPatient(@RequestBody PatientRequestDTO patientRequestDTO) {
         if(patientRequestDTO.getRequestFrom().equalsIgnoreCase(Constants.AFRICA)){
             return new SuccessResponse<>(SuccessCode.GET_PATIENT_LIST,
-            patientService.searchPatients(patientRequestDTO), HttpStatus.OK); 
+                    patientService.searchPatients(patientRequestDTO), HttpStatus.OK);
         }
-            return new SuccessResponse<>(SuccessCode.PATIENT_SEARCH, patientService.searchPatient(patientRequestDTO), HttpStatus.OK);
+        return new SuccessResponse<>(SuccessCode.PATIENT_SEARCH, patientService.searchPatient(patientRequestDTO), HttpStatus.OK);
     }
 
     /**
@@ -103,6 +100,10 @@ public class PatientController {
      */
     @PostMapping("/patientDetails")
     public SuccessResponse<PatientDetailsDTO> getPatientDetails(@RequestBody PatientDTO patientDTO) {
+        if (patientDTO.getRequestFrom().equalsIgnoreCase(Constants.AFRICA)) {
+            return new SuccessResponse<>(SuccessCode.GET_PATIENT_DETAILS,
+                    patientService.searchPatientDetails(patientDTO), HttpStatus.OK);
+        }
         return new SuccessResponse<>(SuccessCode.GOT_PATIENT, patientService.getPatientDetails(patientDTO), HttpStatus.OK);
     }
 

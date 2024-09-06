@@ -6,16 +6,12 @@ import java.util.Map;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.DiagnosisDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.PatientDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.PatientDetailsDTO;
-import com.mdtlabs.coreplatform.spiceservice.common.dto.PatientDetailsRequestDTO;
-import com.mdtlabs.coreplatform.spiceservice.common.dto.PatientDetailsResponseDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.PatientRequestDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.PregnancyInfo;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.ReferralDetailsDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.ReferralTicketDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.RequestDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.DiagnosisDTO.DiseaseDTO;
-import com.mdtlabs.coreplatform.spiceservice.common.dto.SearchPatientsRequestDTO;
-import com.mdtlabs.coreplatform.spiceservice.common.dto.SearchPatientsResponseDTO;
 
 /**
  * <p>
@@ -119,16 +115,16 @@ public interface PatientService {
      * Get patient details by national id
      *
      * @param requestDTO - PatientDetailsRequestDTO Entity
-     * @return PatientDetailsResponseDTO entity contains patient details
+     * @return Map of search patient details
      */
     Map<String, Object> searchPatients(PatientRequestDTO requestDTO);
 
     /**
-     * Get patient details using search text
+     * Get patient details using patient id
      *
-     * @param requestDTO - SearchPatientsRequestDTO Entity
-     * @return SearchPatientsResponseDTO entity contains searched patients details
+     * @param patientDTO - PatientDTO Entity
+     * @return PatientDetailsDTO entity contains searched patient details
      */
-    PatientDetailsResponseDTO searchPatientDetails(PatientDetailsRequestDTO requestDTO);
+    PatientDetailsDTO searchPatientDetails(PatientDTO patientDTO);
 
 }
