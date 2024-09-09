@@ -57,7 +57,7 @@ public interface ChiefdomRepository extends JpaRepository<Chiefdom, Long> {
             + "chiefdom.districtId=:districtId) AND chiefdom.isActive=true ";
 
     public static String GET_CHIEFDOM_DETAILS = "select chiefdom.name as name, chiefdom.tenantId as tenantId,"
-            + "chiefdom.countryId as countryId, chiefdom.id as id, district.name as districtName from Chiefdom "
+            + "chiefdom.countryId as countryId, chiefdom.id as id, district.name as districtName, district.id as districtId from Chiefdom "
             + "as chiefdom left join District district  on chiefdom.districtId = district.id "
             + "where chiefdom.isDeleted=false AND chiefdom.isActive=true AND chiefdom.id = :id";
 
