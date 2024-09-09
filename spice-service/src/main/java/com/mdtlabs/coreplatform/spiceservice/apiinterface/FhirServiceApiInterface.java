@@ -51,6 +51,7 @@ import com.mdtlabs.coreplatform.spiceservice.common.dto.PatientDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.PatientDetailsDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.PatientRequestDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.PerformanceReport;
+import com.mdtlabs.coreplatform.spiceservice.common.dto.PatientVisitDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.PncMedicalReviewDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.PregnancyInfo;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.PrescriptionDTO;
@@ -831,4 +832,8 @@ public interface FhirServiceApiInterface {
     @PostMapping("/medical-review/patient-status/details")
     public PatientStatusDTO getPatientStatusDetails(@RequestHeader("Authorization") String token, @RequestHeader("client") String client,
                                     @RequestBody PatientStatusDTO request);
+
+    @PostMapping("/patientvisit/create")
+    public Map<String, String> createPatientVisit(@RequestHeader("Authorization") String authToken, @RequestHeader("client") String client,
+                                        @RequestBody PatientVisitDTO patientVisit) throws FeignException;
 }

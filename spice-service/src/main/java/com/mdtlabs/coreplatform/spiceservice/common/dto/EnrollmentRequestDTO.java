@@ -29,5 +29,13 @@ public class EnrollmentRequestDTO {
     private Long virtualId;
 
     private ProvenanceDTO provenance;
+
+    private String patientReference;
+
+    private String memberReference;
+
+    private String id;
+
+    private String patientId;
     
 }
