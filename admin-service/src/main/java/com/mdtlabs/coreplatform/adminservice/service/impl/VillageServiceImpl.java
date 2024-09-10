@@ -156,8 +156,8 @@ public class VillageServiceImpl implements VillageService {
                         Long chiefdomId;
                         Long villageId;
                         String countryName = rowMap.get(AdminConstants.COUNTRY).strip();
-                        String districtName = rowMap.get(AdminConstants.DISTRICT).strip();
-                        String chiefdomName = rowMap.get(AdminConstants.CHIEFDOM_COLUMN).strip();
+                        String districtName = rowMap.get(AdminConstants.COUNTY).strip();
+                        String chiefdomName = rowMap.get(AdminConstants.SUB_COUNTY).strip();
                         String villageName = rowMap.get(AdminConstants.VILLAGE).strip();
 
                         if (StringUtils.isEmpty(countryName) || StringUtils.isEmpty(districtName)
@@ -182,7 +182,7 @@ public class VillageServiceImpl implements VillageService {
                             districtId = districts.get(districtName);
                         } else {
                             organization = createTenant("district", districts.get(AdminConstants.KEY_PARENT_TENANT_ID), districtName);
-                            districtId = districtRepository.save(new District(districtName, rowMap.get(AdminConstants.DISTRICT_CODE), countryId, organization.getId())).getId();
+                            districtId = districtRepository.save(new District(districtName, rowMap.get(AdminConstants.COUNTY_CODE), countryId, organization.getId())).getId();
                             updateOrganization(organization, districtId);
                             updateMap(districts, districtName, districtId);
                             createMap(districtChiefdom, districtName, organization.getId());
@@ -193,7 +193,7 @@ public class VillageServiceImpl implements VillageService {
                             chiefdomId = chiefdoms.get(chiefdomName);
                         } else {
                             organization = createTenant("chiefdom", chiefdoms.get(AdminConstants.KEY_PARENT_TENANT_ID), chiefdomName);
-                            chiefdomId = chiefdomRepository.save(new Chiefdom(chiefdomName, rowMap.get(AdminConstants.CHIEFDOM_CODE), countryId, districtId, organization.getId())).getId();
+                            chiefdomId = chiefdomRepository.save(new Chiefdom(chiefdomName, rowMap.get(AdminConstants.SUB_COUNTY_CODE), countryId, districtId, organization.getId())).getId();
                             updateOrganization(organization, chiefdomId);
                             updateMap(chiefdoms, chiefdomName, chiefdomId);
                             createMap(chiefdomVillage, chiefdomName, organization.getId());
@@ -309,10 +309,10 @@ public class VillageServiceImpl implements VillageService {
             Row headerRow = sheet.createRow(0);
             headerRow.createCell(0).setCellValue(StringUtils.capitalize(AdminConstants.COUNTRY));
             headerRow.createCell(1).setCellValue(StringUtil.capitalizeEachWord(AdminConstants.COUNTRY_CODE));
-            headerRow.createCell(2).setCellValue(StringUtils.capitalize(AdminConstants.DISTRICT));
-            headerRow.createCell(3).setCellValue(StringUtil.capitalizeEachWord(AdminConstants.DISTRICT_CODE));
-            headerRow.createCell(4).setCellValue(StringUtil.capitalizeEachWord(AdminConstants.CHIEFDOM_COLUMN));
-            headerRow.createCell(5).setCellValue(StringUtil.capitalizeEachWord(AdminConstants.CHIEFDOM_CODE));
+            headerRow.createCell(2).setCellValue(StringUtils.capitalize(AdminConstants.COUNTY));
+            headerRow.createCell(3).setCellValue(StringUtil.capitalizeEachWord(AdminConstants.COUNTY_CODE));
+            headerRow.createCell(4).setCellValue(StringUtil.capitalizeEachWord(AdminConstants.SUB_COUNTY));
+            headerRow.createCell(5).setCellValue(StringUtil.capitalizeEachWord(AdminConstants.SUB_COUNTY_CODE));
             headerRow.createCell(6).setCellValue(StringUtils.capitalize(AdminConstants.VILLAGE));
             headerRow.createCell(7).setCellValue(StringUtil.capitalizeEachWord(AdminConstants.VILLAGE_CODE));
             headerRow.createCell(8).setCellValue(StringUtil.capitalizeEachWord(AdminConstants.VILLAGE_TYPE));
