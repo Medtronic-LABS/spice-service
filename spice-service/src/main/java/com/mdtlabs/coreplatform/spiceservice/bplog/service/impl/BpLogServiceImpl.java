@@ -1,5 +1,6 @@
 package com.mdtlabs.coreplatform.spiceservice.bplog.service.impl;
 
+
 import java.util.Objects;
 
 import org.springframework.beans.factory.annotation.Autowired;
@@ -138,7 +139,7 @@ public class BpLogServiceImpl implements BpLogService {
 	public PatientBpLogsDTO getPatientBpLogsWithSymptoms(RequestDTO requestData) {
 		Logger.logInfo("In BpLogServiceImpl, get patient bp log value with symptoms");
 		if (Objects.isNull(requestData.getMemberId())) {
-			throw new DataNotFoundException(1252);
+			throw new DataNotFoundException(3000);
 		}
 		return fhirServiceApiInterface.getBpLogList(CommonUtil.getAuthToken(), CommonUtil.getClient(), requestData);
 	}

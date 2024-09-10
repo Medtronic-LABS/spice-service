@@ -30,4 +30,6 @@ public class GlucoseLogDTO {
     private String patientId;
     private String relatedPersonFhirId;
     private String assessmentOrganizationId;
+    private String encounterId;
+    private List<String> symptoms;
 }

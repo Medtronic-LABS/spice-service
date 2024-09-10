@@ -13,6 +13,8 @@ import org.springframework.web.bind.annotation.RestController;
 import com.mdtlabs.coreplatform.commonservice.common.annotations.TenantValidation;
 import com.mdtlabs.coreplatform.spiceservice.common.Constants;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.GlucoseLogDTO;
+import com.mdtlabs.coreplatform.spiceservice.common.dto.PatientGlucoseLogDTO;
+import com.mdtlabs.coreplatform.spiceservice.common.dto.RequestDTO;
 import com.mdtlabs.coreplatform.spiceservice.glucoselog.service.GlucoseLogService;
 import com.mdtlabs.coreplatform.spiceservice.message.SuccessCode;
 import com.mdtlabs.coreplatform.spiceservice.message.SuccessResponse;
@@ -49,5 +51,19 @@ public class GlucoseLogController {
         }
         return new SuccessResponse<>(SuccessCode.GLUCOSE_LOG_SAVE, glucoseLogService.addGlucoseLog(glucoseLogDto),
                 HttpStatus.CREATED);
+    }
+
+    /**
+     * This method is used to fetch bp logs using related person id.
+     *
+     * @param patientGlucoseLogsRequestDto PatientGlucoseLogsRequest object to fetch the list of patient's glucose logs.
+     * @return PatientGlucoseLogDTO success entity.
+     */
+    @PostMapping("/list")
+    @TenantValidation
+    public SuccessResponse<PatientGlucoseLogDTO> getBpLogsByPatientTrackId(
+            @RequestBody RequestDTO patientGlucoseLogsRequestDto) {
+        return new SuccessResponse<>(SuccessCode.GET_GLUCOSE_LOG_LIST,
+                glucoseLogService.getPatientGlucoseLogsWithSymptoms(patientGlucoseLogsRequestDto), HttpStatus.OK);
     }
 }

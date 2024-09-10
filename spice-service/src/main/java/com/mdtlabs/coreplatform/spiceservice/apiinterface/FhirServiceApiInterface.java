@@ -43,6 +43,7 @@ import com.mdtlabs.coreplatform.spiceservice.common.dto.PatientDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.PatientDetailsDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.PatientDetailsRequestDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.PatientDetailsResponseDTO;
+import com.mdtlabs.coreplatform.spiceservice.common.dto.PatientGlucoseLogDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.PatientRequestDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.PatientStatusDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.PatientVisitDTO;
@@ -852,4 +853,19 @@ public interface FhirServiceApiInterface {
                                   @RequestHeader("client") String client,
                                   @RequestBody RequestDTO requestDTO) throws FeignException;
 
+    /**
+     * <p>
+     * This method is used to create the patient glucose logs in fhir server
+     * <p/>
+     *
+     * @param authToken  {@link String} The "Authorization" header is typically used to send a token or credentials to
+     *                  authenticate the user making the request is given
+     * @param requestDTO {@link RequestDTO} request dto is given
+     * @return {@link PatientGlucoseLogDTO} Patient glucose log details
+     * @throws FeignException Throws the error if something went wrong
+     */
+    @PostMapping("/glucoselog/list")
+    PatientGlucoseLogDTO getGlucoseList(@RequestHeader("Authorization") String authToken,
+                                        @RequestHeader("client") String client,
+                                        @RequestBody RequestDTO requestDTO) throws FeignException;
 }

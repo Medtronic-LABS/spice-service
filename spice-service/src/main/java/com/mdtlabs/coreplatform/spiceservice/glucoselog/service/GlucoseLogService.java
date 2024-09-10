@@ -1,6 +1,8 @@
 package com.mdtlabs.coreplatform.spiceservice.glucoselog.service;
 
 import com.mdtlabs.coreplatform.spiceservice.common.dto.GlucoseLogDTO;
+import com.mdtlabs.coreplatform.spiceservice.common.dto.PatientGlucoseLogDTO;
+import com.mdtlabs.coreplatform.spiceservice.common.dto.RequestDTO;
 
 /**
  * This is an interface to perform any actions in glucose log related entities.
@@ -17,4 +19,12 @@ public interface GlucoseLogService {
 	 * @return GlucoseLogDTO
 	 */
 	GlucoseLogDTO addGlucoseLog(GlucoseLogDTO glucoseLog);
+
+	/**
+	 * This method is used to fetch bp logs using related person id.
+	 *
+	 * @param patientGlucoseLogsRequestDto PatientGlucoseLogsRequest object to fetch the list of patient's glucose logs.
+	 * @return PatientGlucoseLogDTO entity.
+	 */
+	PatientGlucoseLogDTO getPatientGlucoseLogsWithSymptoms(RequestDTO patientGlucoseLogsRequestDto);
 }
