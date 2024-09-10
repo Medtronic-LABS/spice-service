@@ -84,7 +84,12 @@ public class HealthFacilityServiceImpl implements HealthFacilityService {
         HealthFacility healthFacility = mapper.map(request, HealthFacility.class);
         List<Village> villages = villageRepository.findByIdInAndIsDeletedAndIsActive(request.getLinkedVillageIds(), false, true);
         List<ClinicalWorkflow> clinicalWorkflows = clinicalWorkflowService.getWorkflowsByIds(request.getClinicalWorkflowIds());
-        healthFacility.setClinicalWorkflows(clinicalWorkflows);
+        List<ClinicalWorkflow> healthFacilityclinicalWorkflows = clinicalWorkflows.stream().filter(workflow ->
+            workflow.getModuleType().equals(Constants.CLINICAL)).toList();
+        List<ClinicalWorkflow> healthFacilitycustomizedWorkflows = clinicalWorkflows.stream().filter(workflow ->
+                workflow.getModuleType().equals(Constants.CUSTOMIZED)).toList();
+        healthFacility.setClinicalWorkflows(healthFacilityclinicalWorkflows);
+        healthFacility.setCustomizedWorkflows(healthFacilitycustomizedWorkflows);
         healthFacility.setLinkedVillages(villages);
         HealthFacilityRequestDTO healthFacilityFhirDTO =
                 fhirServiceApiInterface.createOrganization(CommonUtil.getAuthToken(), CommonUtil.getAuthCookie(),
