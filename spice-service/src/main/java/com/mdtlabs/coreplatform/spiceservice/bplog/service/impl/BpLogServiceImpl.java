@@ -1,6 +1,5 @@
 package com.mdtlabs.coreplatform.spiceservice.bplog.service.impl;
 
-import java.util.Date;
 import java.util.Objects;
 
 import org.springframework.beans.factory.annotation.Autowired;
@@ -17,7 +16,9 @@ import com.mdtlabs.coreplatform.spiceservice.common.dto.AssessmentDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.BioMetricsDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.BpLogDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.EncounterDetailsDTO;
+import com.mdtlabs.coreplatform.spiceservice.common.dto.PatientBpLogsDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.ProvenanceDTO;
+import com.mdtlabs.coreplatform.spiceservice.common.dto.RequestDTO;
 import com.mdtlabs.coreplatform.spiceservice.patienttreatmentplan.service.PatientTreatmentPlanService;
 
 /**
@@ -131,4 +132,14 @@ public class BpLogServiceImpl implements BpLogService {
 		return bioMetricsDTO;
 	}
 
+	/**
+	 * {@inheritDoc}
+	 */
+	public PatientBpLogsDTO getPatientBpLogsWithSymptoms(RequestDTO requestData) {
+		Logger.logInfo("In BpLogServiceImpl, get patient bp log value with symptoms");
+		if (Objects.isNull(requestData.getMemberId())) {
+			throw new DataNotFoundException(1252);
+		}
+		return fhirServiceApiInterface.getBpLogList(CommonUtil.getAuthToken(), CommonUtil.getClient(), requestData);
+	}
 }

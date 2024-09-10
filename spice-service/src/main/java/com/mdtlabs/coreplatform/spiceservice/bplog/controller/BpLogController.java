@@ -17,6 +17,8 @@ import com.mdtlabs.coreplatform.commonservice.common.logger.Logger;
 import com.mdtlabs.coreplatform.spiceservice.bplog.service.BpLogService;
 import com.mdtlabs.coreplatform.spiceservice.common.Constants;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.BpLogDTO;
+import com.mdtlabs.coreplatform.spiceservice.common.dto.PatientBpLogsDTO;
+import com.mdtlabs.coreplatform.spiceservice.common.dto.RequestDTO;
 import com.mdtlabs.coreplatform.spiceservice.message.SuccessCode;
 import com.mdtlabs.coreplatform.spiceservice.message.SuccessResponse;
 
@@ -52,5 +54,20 @@ public class BpLogController {
             bpLogDto.setType(Constants.MEDICAL_REVIEW);
         }
         return new SuccessResponse<>(SuccessCode.BP_LOG_SAVE, bpLogService.addBpLog(bpLogDto), HttpStatus.CREATED);
+    }
+
+    /**
+     * Gets bp log information by patient id
+     *
+     * @param patientBpLogsRequestDto - request dto
+     * @return PatientBpLogsDto - entity
+     */
+    @PostMapping("/list")
+    @TenantValidation
+    public SuccessResponse<PatientBpLogsDTO> getBpLogsByPatientTrackId(
+            @RequestBody RequestDTO patientBpLogsRequestDto) {
+        Logger.logDebug("In BpLogController, fetching bp logs by patient track id information");
+        return new SuccessResponse<>(SuccessCode.GET_BP_LOG_LIST,
+                bpLogService.getPatientBpLogsWithSymptoms(patientBpLogsRequestDto), HttpStatus.OK);
     }
 }

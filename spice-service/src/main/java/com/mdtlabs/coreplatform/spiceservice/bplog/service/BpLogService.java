@@ -2,6 +2,8 @@ package com.mdtlabs.coreplatform.spiceservice.bplog.service;
 
 
 import com.mdtlabs.coreplatform.spiceservice.common.dto.BpLogDTO;
+import com.mdtlabs.coreplatform.spiceservice.common.dto.PatientBpLogsDTO;
+import com.mdtlabs.coreplatform.spiceservice.common.dto.RequestDTO;
 
 /**
  * <p>
@@ -20,4 +22,12 @@ public interface BpLogService {
      * @return BpLogDTO entity.
      */
     BpLogDTO addBpLog(BpLogDTO bpLog);
+
+    /**
+     * Get the patient bp log information
+     *
+     * @param patientBpLogsRequestDto patient bp log request information
+     * @return PatientBpLog information.
+     */
+    PatientBpLogsDTO getPatientBpLogsWithSymptoms(RequestDTO patientBpLogsRequestDto);
 }

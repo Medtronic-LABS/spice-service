@@ -13,8 +13,8 @@ public interface GlucoseLogService {
 	/**
 	 * This method adds a new Glucose log.
 	 *
-	 * @param glucoseLog             - entity
-	 * @return GlucoseLogDTO            - entity
+	 * @param glucoseLog - GlucoseLogDTO
+	 * @return GlucoseLogDTO
 	 */
 	GlucoseLogDTO addGlucoseLog(GlucoseLogDTO glucoseLog);
 }

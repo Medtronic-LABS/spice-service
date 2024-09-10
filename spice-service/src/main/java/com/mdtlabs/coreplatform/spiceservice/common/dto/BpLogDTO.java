@@ -29,11 +29,11 @@ public class BpLogDTO {
     private String type;
     private String patientId;
     private String riskLevel;
-    private String assessmentLandmark;
     private Date bpTakenOn;
-    private String unitMeasurement;
     private Date createdAt;
     private String organizationId;
-    private String relatedPersonFhirId;
     private String assessmentOrganizationId;
+    private String relatedPersonFhirId;
+    private String encounterId;
+    private List<String> symptoms;
 }
