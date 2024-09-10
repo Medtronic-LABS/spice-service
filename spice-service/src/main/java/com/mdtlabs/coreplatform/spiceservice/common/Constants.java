@@ -275,5 +275,6 @@ public class Constants {
 
     public static final String NCD_REGISTER ="NCD Register";
     public static final String EMPOWER_HEALTH_NCD = "Empower Health NCD";
+    public static final String AFRICA ="AFRICA";
 
 }

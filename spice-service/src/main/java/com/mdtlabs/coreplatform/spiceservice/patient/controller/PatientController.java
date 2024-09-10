@@ -85,11 +85,11 @@ public class PatientController {
      */
     @PostMapping("/search")
     public SuccessResponse<Map<String, Object>> searchPatient(@RequestBody PatientRequestDTO patientRequestDTO) {
-        if(patientRequestDTO.getNcdType().equalsIgnoreCase(Constants.NCD_REGISTER)) {
-            return new SuccessResponse<>(SuccessCode.PATIENT_SEARCH, patientService.searchPatient(patientRequestDTO), HttpStatus.OK);
+        if(patientRequestDTO.getRequestFrom().equalsIgnoreCase(Constants.AFRICA)){
+            return new SuccessResponse<>(SuccessCode.GET_PATIENT_LIST,
+            patientService.searchPatients(patientRequestDTO), HttpStatus.OK); 
         }
-        return new SuccessResponse<>(SuccessCode.GET_PATIENT_LIST,
-                patientService.searchPatients(patientRequestDTO), HttpStatus.OK);
+            return new SuccessResponse<>(SuccessCode.PATIENT_SEARCH, patientService.searchPatient(patientRequestDTO), HttpStatus.OK);
     }
 
     /**
@@ -216,17 +216,5 @@ public class PatientController {
     @PostMapping("/pregnancy/info")
     public List<PregnancyInfo> getPregnancyInfoByVillages(@RequestBody RequestDTO request) {
         return patientService.getPregnancyInfoByVillages(request);
-    }
-
-    /**
-     * Get patient details by national id
-     *
-     * @param request - PatientDetailsRequestDTO Entity
-     * @return PatientDetailsResponseDTO entity contains patient details
-     */
-    @PostMapping("/ncd-patientDetails")
-    public SuccessResponse<PatientDetailsResponseDTO> searchPatientDetails(@RequestBody PatientDetailsRequestDTO request) {
-        return new SuccessResponse<>(SuccessCode.GET_PATIENT_DETAILS,
-                patientService.searchPatientDetails(request), HttpStatus.OK);
     }
 }
