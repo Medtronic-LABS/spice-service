@@ -71,6 +71,7 @@ app:
    retry-call-attempts: ${RETRY_CALL_ATTEMPTS:5}
    notification-service: ${NOTIFICATION_SERVICE}
    enable-red-risk-notification: ${ENABLE_RED_RISK_NOTIFICATION:true}
+   allowed-origins: ${ALLOWED_ORIGINS:*}
 
 cloud:
   aws:
