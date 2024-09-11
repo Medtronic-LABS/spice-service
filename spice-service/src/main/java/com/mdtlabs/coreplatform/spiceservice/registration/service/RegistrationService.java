@@ -1,7 +1,9 @@
 package com.mdtlabs.coreplatform.spiceservice.registration.service;
 
+import com.mdtlabs.coreplatform.spiceservice.common.dto.BioDataDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.EnrollmentRequestDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.EnrollmentResponseDTO;
+import com.mdtlabs.coreplatform.spiceservice.common.dto.PatientValidationResponseDTO;
 
 /**
  * <p>
@@ -19,5 +21,13 @@ public interface RegistrationService {
      * @return EnrollmentResponseDTO
      */
     EnrollmentResponseDTO registerPatientAndMember(EnrollmentRequestDTO request);
-    
+
+    /**
+     * Validates Patient using national-id.
+     *
+     * @param request
+     * @return PatientValidationResponseDTO
+     */
+    PatientValidationResponseDTO isPatientRegisteredInRelatedPerson(BioDataDTO request);
+
 }

@@ -2,6 +2,7 @@ package com.mdtlabs.coreplatform.spiceservice.apiinterface;
 
 import feign.FeignException;
 
+import com.mdtlabs.coreplatform.spiceservice.common.dto.PatientValidationResponseDTO;
 import java.util.List;
 import java.util.Map;
 
@@ -23,6 +24,7 @@ import org.springframework.web.bind.annotation.RequestHeader;
 
 import com.mdtlabs.coreplatform.spiceservice.FeignConfig;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.AssessmentDTO;
+import com.mdtlabs.coreplatform.spiceservice.common.dto.BioDataDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.BirthHistoryDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.DiagnosisDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.DiagnosisDTO.DiseaseDTO;
@@ -774,7 +776,16 @@ public interface FhirServiceApiInterface {
     @PostMapping("/patient/register")
     public EnrollmentResponseDTO registerPatientAndMember(@RequestHeader("Authorization") String token, @RequestHeader("client") String client, @RequestBody EnrollmentRequestDTO request);
 
-    /** 
+    /**
+     * Validates patient using national-id.
+     *
+     * @param request
+     * @return PatientValidationResponseDTO
+     */
+    @PostMapping("/patient/validate")
+    public PatientValidationResponseDTO validatePatient(@RequestHeader("Authorization") String token, @RequestHeader("client") String client, @RequestBody BioDataDTO request);
+
+    /**
      * Registers patient and member.
      * 
      * @param request

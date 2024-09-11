@@ -1,5 +1,6 @@
 package com.mdtlabs.coreplatform.spiceservice.registration.service.impl;
 
+import com.mdtlabs.coreplatform.spiceservice.common.dto.PatientValidationResponseDTO;
 import java.util.Objects;
 
 import javax.sql.DataSource;
@@ -19,6 +20,7 @@ import com.mdtlabs.coreplatform.commonservice.common.repository.OrganizationRepo
 import com.mdtlabs.coreplatform.spiceservice.apiinterface.AdminServiceApiInterface;
 import com.mdtlabs.coreplatform.spiceservice.apiinterface.FhirServiceApiInterface;
 import com.mdtlabs.coreplatform.spiceservice.common.Constants;
+import com.mdtlabs.coreplatform.spiceservice.common.dto.BioDataDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.EnrollmentRequestDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.EnrollmentResponseDTO;
 import com.mdtlabs.coreplatform.spiceservice.registration.service.RegistrationService;
@@ -61,6 +63,14 @@ public class RegistrationServiceImpl implements RegistrationService {
         response.setFacilityName(healthFacility.getName());
         return response;
         
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    @Override
+    public PatientValidationResponseDTO isPatientRegisteredInRelatedPerson(BioDataDTO request) {
+        return fhirServiceApiInterface.validatePatient(CommonUtil.getAuthToken(), CommonUtil.getClient(), request);
     }
 
     /**

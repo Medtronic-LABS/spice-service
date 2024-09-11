@@ -1,5 +1,6 @@
 package com.mdtlabs.coreplatform.spiceservice.registration.controller;
 
+import com.mdtlabs.coreplatform.spiceservice.common.dto.PatientValidationResponseDTO;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.PostMapping;
@@ -7,6 +8,7 @@ import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
+import com.mdtlabs.coreplatform.spiceservice.common.dto.BioDataDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.EnrollmentRequestDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.EnrollmentResponseDTO;
 import com.mdtlabs.coreplatform.spiceservice.message.SuccessCode;
@@ -40,5 +42,16 @@ public class RegistrationController {
     @PostMapping("/register")
     public SuccessResponse<EnrollmentResponseDTO> registerPatientAndMember(@RequestBody EnrollmentRequestDTO request) {
         return new SuccessResponse<>(SuccessCode.REGISTER_PATIENT, registrationService.registerPatientAndMember(request), HttpStatus.CREATED);
+    }
+
+    /**
+     * Validates patient using national-id.
+     *
+     * @param request
+     * @return PatientValidationResponseDTO
+     */
+    @PostMapping("/validate")
+    public SuccessResponse<PatientValidationResponseDTO> validatePatient(@RequestBody BioDataDTO request) {
+        return new SuccessResponse<>(SuccessCode.PATIENT_VALIDATED_SUCCESSFULLY, registrationService.isPatientRegisteredInRelatedPerson(request), HttpStatus.OK);
     }
 }
