@@ -3,6 +3,7 @@ package com.mdtlabs.coreplatform.spiceservice.common.dto;
 import java.util.Date;
 import java.util.List;
 
+import com.mdtlabs.coreplatform.spiceservice.common.dto.pregnancy.PregnancyAncDTO;
 import lombok.Data;
 
 /**
@@ -58,6 +59,8 @@ public class PatientDetailsDTO {
     private Boolean isActive;
 
     // africa
+    private Date dateOfBirth;
+
     private int age;
 
     private Double height;
@@ -143,6 +146,8 @@ public class PatientDetailsDTO {
     private Date hba1cDateTime;
 
     private List<BpLogDetailsDTO> bpLogDetails;
+
+    private PregnancyAncDTO pregnancyAncDTO;
 
     private Boolean isPhq9;
 
