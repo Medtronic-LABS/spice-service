@@ -47,8 +47,8 @@ public interface ChiefdomRepository extends JpaRepository<Chiefdom, Long> {
             + "as chiefdom left join District district  on chiefdom.districtId = district.id "
             + "where (:searchTerm is null or lower(chiefdom.name) "
             + " LIKE CONCAT('%',lower(:searchTerm),'%')) AND chiefdom.isDeleted=false AND "
-            + "(:countryId is null or chiefdom.countryId=:countryId) AND (:districtId is null or "
-            + "chiefdom.districtId=:districtId) AND chiefdom.isActive=true";
+            + "(:countryId is null or chiefdom.countryId=:countryId) AND (:chiefdomId is null or "
+            + "chiefdom.id=:chiefdomId) AND chiefdom.isActive=true";
 
     public static String GET_ALL_CHIEFDOMS = "select chiefdom from Chiefdom "
             + "as chiefdom where lower(chiefdom.name) "
@@ -137,7 +137,7 @@ public interface ChiefdomRepository extends JpaRepository<Chiefdom, Long> {
     @Query(value = GET_ALL_CHIEFDOMS_BY_TENANTS)
     Page<Map<String, Object>> getChiefdoms(@Param(Constants.SEARCH_TERM_FIELD) String searchTerm,
                                       @Param(Constants.COUNTRY_ID) Long countryId,
-                                      @Param(Constants.DISTRICT_ID) Long districtId, Pageable pageable);
+                                      @Param(Constants.CHIEFDOM_ID) Long chiefdomId, Pageable pageable);
 
     /**
      * <p>
