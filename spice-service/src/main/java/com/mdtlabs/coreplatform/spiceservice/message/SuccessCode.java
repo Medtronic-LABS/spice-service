@@ -61,7 +61,10 @@ public enum SuccessCode {
 
     PATIENT_STATUS_UPDATE(7000),
     GOT_PATIENT_STATUS_DETAILS(7001),
-    PATIENT_VISIT_SAVE(8000);
+    PATIENT_VISIT_SAVE(8000),
+
+    // Mental health
+    MENTAL_HEALTH_SAVE(10000);
 
     private int key;
 

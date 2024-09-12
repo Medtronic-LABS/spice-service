@@ -883,4 +883,19 @@ public interface FhirServiceApiInterface {
     PatientGlucoseLogDTO getGlucoseList(@RequestHeader("Authorization") String authToken,
                                         @RequestHeader("client") String client,
                                         @RequestBody RequestDTO requestDTO) throws FeignException;
+
+    /**
+     * <p>
+     * Saves a Patient's mental health related questions and its related answers.
+     * </p>
+     *
+     * @param token   {@link String} - The "Authorization" header is typically used to send a token or credentials to
+     *                authenticate the user making the request is given.
+     * @param client  {@link String} - client to authenticate.
+     * @param request {@link AssessmentDTO} - Request object with mental health details.
+     * @return A {@link ResponseEntity} of String type with mental health creation message.
+     */
+    @PostMapping("mentalhealth/create")
+    public ResponseEntity<String> createMentalHealth(@RequestHeader("Authorization") String token,
+            @RequestHeader("client") String client, @RequestBody AssessmentDTO request);
 }

@@ -33,7 +33,7 @@ public class ScreeningLogRequestDTO {
         private String longitude;
         private Map<String, String> substanceAbuse;
         private Date dateOfBirth;
-        private Phq4DTO phq4;
+        private MentalHealthDTO phq4;
         private String unitMeasurement;
         private Long referredSiteId;
         private Long siteId;

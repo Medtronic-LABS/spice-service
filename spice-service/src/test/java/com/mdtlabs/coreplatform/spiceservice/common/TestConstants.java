@@ -10,6 +10,7 @@ public class TestConstants {
     public static final String LAB_TEST_NAME = "Lipids";
     public static final String SECOND_LAB_TEST_NAME = "HbA1c";
     public static final Long ONE = 1l;
+    public static final Double ONE_DOUBLE = 1.1;
     public static final Long ZERO = 0l;
     public static final String STRING_ONE = "1";
     public static final String MEDICATION_NAME = "Paracetamol";
@@ -97,4 +98,6 @@ public class TestConstants {
     public static final String META_RISK_ALGORITHM = "RiskAlgorithm";
     public static final String ENABLE_NOTIFICATION = "enableRedRiskNotification";
     public static final String BEARER_TEST = "BearerTest";
+    public static final String RISK_LEVEL = "High";
+    public static final String SUCCESS_MESSAGE = "Success";
 }

@@ -1,7 +1,5 @@
 package com.mdtlabs.coreplatform.spiceservice.common;
 
-import static org.mockito.Mockito.mockStatic;
-
 import java.text.MessageFormat;
 import java.util.ArrayList;
 import java.util.Arrays;
@@ -12,12 +10,10 @@ import java.util.List;
 import java.util.Map;
 import java.util.Set;
 
-import com.mdtlabs.coreplatform.commonservice.common.model.dto.SearchRequestDTO;
-import com.mdtlabs.coreplatform.commonservice.common.model.entity.SMSTemplate;
-import com.mdtlabs.coreplatform.commonservice.common.model.entity.RedRiskNotification;
-import com.mdtlabs.coreplatform.spiceservice.common.dto.MenuDTO;
 import org.mockito.MockedStatic;
 import org.modelmapper.ModelMapper;
+
+import static org.mockito.Mockito.mockStatic;
 
 import com.mdtlabs.coreplatform.commonservice.common.CommonUtil;
 import com.mdtlabs.coreplatform.commonservice.common.contexts.UserContextHolder;
@@ -25,20 +21,25 @@ import com.mdtlabs.coreplatform.commonservice.common.contexts.UserSelectedTenant
 import com.mdtlabs.coreplatform.commonservice.common.contexts.UserTenantsContextHolder;
 import com.mdtlabs.coreplatform.commonservice.common.model.dto.CultureDTO;
 import com.mdtlabs.coreplatform.commonservice.common.model.dto.MetaDataDTO;
-import com.mdtlabs.coreplatform.commonservice.common.model.dto.UserDTO;
+import com.mdtlabs.coreplatform.commonservice.common.model.dto.SearchRequestDTO;
 import com.mdtlabs.coreplatform.commonservice.common.model.dto.SmsDTO;
+import com.mdtlabs.coreplatform.commonservice.common.model.dto.UserDTO;
 import com.mdtlabs.coreplatform.commonservice.common.model.dto.UserResponseDTO;
 import com.mdtlabs.coreplatform.commonservice.common.model.dto.VillageDTO;
+import com.mdtlabs.coreplatform.commonservice.common.model.entity.Chiefdom;
 import com.mdtlabs.coreplatform.commonservice.common.model.entity.ClinicalWorkflow;
 import com.mdtlabs.coreplatform.commonservice.common.model.entity.Country;
 import com.mdtlabs.coreplatform.commonservice.common.model.entity.CountryCustomization;
 import com.mdtlabs.coreplatform.commonservice.common.model.entity.District;
 import com.mdtlabs.coreplatform.commonservice.common.model.entity.HealthFacility;
 import com.mdtlabs.coreplatform.commonservice.common.model.entity.Organization;
+import com.mdtlabs.coreplatform.commonservice.common.model.entity.RedRiskNotification;
 import com.mdtlabs.coreplatform.commonservice.common.model.entity.Role;
-import com.mdtlabs.coreplatform.commonservice.common.model.entity.Chiefdom;
+import com.mdtlabs.coreplatform.commonservice.common.model.entity.SMSTemplate;
 import com.mdtlabs.coreplatform.commonservice.common.model.entity.Timezone;
 import com.mdtlabs.coreplatform.commonservice.common.model.entity.User;
+import com.mdtlabs.coreplatform.commonservice.common.model.entity.Village;
+import com.mdtlabs.coreplatform.commonservice.common.model.entity.WorkflowCustomization;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.AncDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.AssessmentDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.AssessmentDetailsDTO;
@@ -48,17 +49,16 @@ import com.mdtlabs.coreplatform.spiceservice.common.dto.DiarrhoeaDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.DiseaseCategoryDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.EncounterDetailsDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.FeverDTO;
-import com.mdtlabs.coreplatform.spiceservice.common.dto.FollowUpDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.FollowUpCriteria;
+import com.mdtlabs.coreplatform.spiceservice.common.dto.FollowUpDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.FollowUpDetailDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.FormMetaDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.GeneralDangerSignsDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.GeneralMedicalReviewDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.GeneralMedicalReviewSummaryDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.GeneralMedicalReviewSummaryDetailsDTO;
-import com.mdtlabs.coreplatform.commonservice.common.model.entity.Village;
-import com.mdtlabs.coreplatform.commonservice.common.model.entity.WorkflowCustomization;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.HealthFacilityDTO;
+import com.mdtlabs.coreplatform.spiceservice.common.dto.HealthFacilityDTO.ChiefdomDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.HouseholdDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.HouseholdMemberDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.HouseholdMemberSequenceDTO;
@@ -67,6 +67,9 @@ import com.mdtlabs.coreplatform.spiceservice.common.dto.ICCMDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.MedicalReviewHistoryDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.MedicalReviewPregnancyDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.MedicalReviewRequestDTO;
+import com.mdtlabs.coreplatform.spiceservice.common.dto.MentalHealthDTO;
+import com.mdtlabs.coreplatform.spiceservice.common.dto.MentalHealthDetailsDTO;
+import com.mdtlabs.coreplatform.spiceservice.common.dto.MenuDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.MetaDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.MotherDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.MotherNeonateDTO;
@@ -88,7 +91,6 @@ import com.mdtlabs.coreplatform.spiceservice.common.dto.RequestDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.SignsAndSymptomsDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.StaticMetaDataResponseDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.StaticUserDataResponseDTO;
-import com.mdtlabs.coreplatform.spiceservice.common.dto.HealthFacilityDTO.ChiefdomDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.SummaryDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.UnderFiveIccmDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.enumeration.AppointmentType;
@@ -96,14 +98,13 @@ import com.mdtlabs.coreplatform.spiceservice.common.enumeration.CallStatus;
 import com.mdtlabs.coreplatform.spiceservice.common.enumeration.UnsuccessfulCallReason;
 import com.mdtlabs.coreplatform.spiceservice.common.model.CallRegister;
 import com.mdtlabs.coreplatform.spiceservice.common.model.CallRegisterDetail;
-import com.mdtlabs.coreplatform.spiceservice.common.model.DiseaseCategory;
-import com.mdtlabs.coreplatform.spiceservice.common.model.DiseaseCondition;
-import com.mdtlabs.coreplatform.spiceservice.common.model.Menu;
 import com.mdtlabs.coreplatform.spiceservice.common.model.Comorbidity;
 import com.mdtlabs.coreplatform.spiceservice.common.model.Complaints;
 import com.mdtlabs.coreplatform.spiceservice.common.model.Complication;
 import com.mdtlabs.coreplatform.spiceservice.common.model.CurrentMedication;
 import com.mdtlabs.coreplatform.spiceservice.common.model.Diagnosis;
+import com.mdtlabs.coreplatform.spiceservice.common.model.DiseaseCategory;
+import com.mdtlabs.coreplatform.spiceservice.common.model.DiseaseCondition;
 import com.mdtlabs.coreplatform.spiceservice.common.model.DosageForm;
 import com.mdtlabs.coreplatform.spiceservice.common.model.DosageFrequency;
 import com.mdtlabs.coreplatform.spiceservice.common.model.Frequency;
@@ -1215,6 +1216,32 @@ public class TestDataProvider {
         notification.setId(Constants.LONG_ONE);
         notification.setTenantId(Constants.LONG_ONE);
         return notification;
+    }
+
+    /**
+     * Used to get mental health DTO 
+     * @return
+     */
+    public static MentalHealthDTO getMentalHealthRequest() {
+        MentalHealthDTO mentalHealthDTO = new MentalHealthDTO();
+        mentalHealthDTO.setScore(TestConstants.ONE_DOUBLE);
+        mentalHealthDTO.setRiskLevel(TestConstants.RISK_LEVEL);
+        mentalHealthDTO.setMentalHealthDetails(List.of(getMentalHealthDetailsDTO()));
+        return mentalHealthDTO;
+    }
+
+    /**
+     * Used to get mental health details
+     * @return
+     */
+    public static MentalHealthDetailsDTO getMentalHealthDetailsDTO() {
+        MentalHealthDetailsDTO mentalHealthDetailsDTO = new MentalHealthDetailsDTO();
+        mentalHealthDetailsDTO.setScore(TestConstants.ONE_DOUBLE);
+        mentalHealthDetailsDTO.setQuestionId(TestConstants.ONE);
+        mentalHealthDetailsDTO.setQuestion("Little interest or pleasure in doing things?");
+        mentalHealthDetailsDTO.setAnswer("Nearly every day");
+        mentalHealthDetailsDTO.setAnswerId(TestConstants.ONE);
+        return mentalHealthDetailsDTO;
     }
 
     public static MenuDTO getMenuDTO() {

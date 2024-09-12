@@ -5,14 +5,20 @@ import lombok.Data;
 /**
  * This DTO class for Mental health details.
  *
- * @author Gokul A created on Aug 12, 2024
+ * @author Niraimathi S created on Sept 06, 2024
  */
 @Data
-public class Phq4MentalHealthDTO {
+public class MentalHealthDetailsDTO {
+    
     private double answerId;
+
     private double score;
+
     private double questionId;
+
     private String answer;
+
     private String question;
+
     private double displayOrder;
 }
