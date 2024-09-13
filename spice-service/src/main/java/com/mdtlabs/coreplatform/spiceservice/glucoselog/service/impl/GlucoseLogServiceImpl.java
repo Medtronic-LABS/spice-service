@@ -71,7 +71,7 @@ public class GlucoseLogServiceImpl implements GlucoseLogService {
         assessmentDTO.setAssessmentOrganizationId(glucoseLogDTO.getAssessmentOrganizationId());
         assessmentDTO.setGlucoseLog(glucoseLogDTO);
         assessmentDTO.setEncounter(constructEncounterDetailDTO(glucoseLogDTO));
-        assessmentDTO.setAssessmentProcessType(Constants.NCD);
+        assessmentDTO.setRequestFrom(Constants.AFRICA);
         return assessmentDTO;
     }
 

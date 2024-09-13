@@ -77,6 +77,8 @@ public class PatientDetailsDTO {
 
     private Double avgDiastolic;
 
+    private String avgBloodPressure;
+
     private Double avgPulse;
 
     private Boolean isRegularSmoker;

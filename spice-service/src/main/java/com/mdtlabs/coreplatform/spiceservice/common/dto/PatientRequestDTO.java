@@ -15,6 +15,7 @@ import java.util.List;
  */
 @Data
 public class PatientRequestDTO {
+
     private String ncdType;
 
     private String name;
@@ -52,5 +53,8 @@ public class PatientRequestDTO {
     private PatientFilterDTO filter;
 
     private String requestFrom;
+
+    private String type;
+
 }
 

@@ -3,6 +3,7 @@ package com.mdtlabs.coreplatform.spiceservice.common.dto;
 import lombok.Data;
 
 import java.util.Date;
+import java.util.List;
 
 /**
  * <p>
@@ -57,5 +58,25 @@ public class PregnancyDetailsDTO {
     private Integer noOfNeonates;
 
     private String neonatePatientId;
+
+    private String type;
+
+    private Double temperature;
+
+    private String neonatalOutcomes;
+
+    private String maternalOutcomes;
+
+    private List<String> diagnosis;
+
+    private Date actualDeliveryDate;
+
+    private String patientFhirId;
+
+    private String relatedPersonFhirId;
+
+    private boolean isPregnancyAnc;
+
+    private ProvenanceDTO provenance;
 
 }

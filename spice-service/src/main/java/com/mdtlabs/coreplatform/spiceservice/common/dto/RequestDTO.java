@@ -87,6 +87,4 @@ public class RequestDTO {
 
     private String encounterType;
 
-    private boolean isLatestRequired;
-    
 }

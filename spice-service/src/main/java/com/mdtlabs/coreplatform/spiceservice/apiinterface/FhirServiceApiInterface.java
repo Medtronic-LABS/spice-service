@@ -53,10 +53,14 @@ import com.mdtlabs.coreplatform.spiceservice.common.dto.ObservationDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.PatientBpLogsDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.PatientDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.PatientDetailsDTO;
+import com.mdtlabs.coreplatform.spiceservice.common.dto.PatientGlucoseLogDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.PatientRequestDTO;
+import com.mdtlabs.coreplatform.spiceservice.common.dto.PatientStatusDTO;
+import com.mdtlabs.coreplatform.spiceservice.common.dto.PatientValidationResponseDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.PatientVisitDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.PerformanceReport;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.PncMedicalReviewDTO;
+import com.mdtlabs.coreplatform.spiceservice.common.dto.PregnancyDetailsDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.PregnancyInfo;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.PrescriptionDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.PrescriptionHistoryDTO;
@@ -877,6 +881,7 @@ public interface FhirServiceApiInterface {
      *
      * @param authToken  {@link String} The "Authorization" header is typically used to send a token or credentials to
      *                  authenticate the user making the request is given
+     * @param client - client to authenticate.
      * @param requestDTO {@link RequestDTO} request dto is given
      * @return {@link PatientGlucoseLogDTO} Patient glucose log details
      * @throws FeignException Throws the error if something went wrong
@@ -901,9 +906,26 @@ public interface FhirServiceApiInterface {
     public ResponseEntity<String> createMentalHealth(@RequestHeader("Authorization") String token,
             @RequestHeader("client") String client, @RequestBody AssessmentDTO request);
 
+    /**
+     * <p>
+     * This method is used to create the patient pregnancy details in fhir server
+     * <p/>
+     *
+     * @param authToken  {@link String} The "Authorization" header is typically used to send a token or credentials to
+     *                  authenticate the user making the request is given.
+     * @param client - client to authenticate.
+     * @param pregnancyDetailsDTO {@link PregnancyDetailsDTO} pregnancy details is given to save.
+     * @return {@link PregnancyDetailsDTO} Patient pregnancy details
+     * @throws FeignException Throws the error if something went wrong
+     */
+    @PostMapping("/patient/pregnancy/create")
+    PregnancyDetailsDTO createPregnancyDetails(@RequestHeader("Authorization") String authToken,
+                                               @RequestHeader("client") String client,
+                                               @RequestBody PregnancyDetailsDTO pregnancyDetailsDTO);
+
 	/**
 	 * Creats NCD medical review
-	 * 
+	 *
 	 * @param authToken
 	 * @param client
 	 * @param request
@@ -916,13 +938,13 @@ public interface FhirServiceApiInterface {
 
 	/**
 	 * Gets NCD medical review details.
-	 * 
+	 *
 	 * @param authToken
 	 * @param client
 	 * @param request
 	 * @return
 	 * @throws FeignException
-	 */																																		
+	 */
 	@PostMapping("/medical-review/ncd/details")
 	public NcdMedicalReviewResponse getNcdMedicalReviewDetails(@RequestHeader("Authorization") String authToken, @RequestHeader("client") String client,
 															@RequestBody MedicalReviewRequestDTO request) throws FeignException;

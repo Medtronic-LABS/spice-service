@@ -20,7 +20,7 @@ public class AssessmentDTO {
 
     private String id;
 
-    private String assessmentProcessType;
+    private String requestFrom;
 
     private String assessmentType;
 
@@ -72,7 +72,7 @@ public class AssessmentDTO {
 
     private PatientDTO patient;
 
-    private List<Symptom> ncdSymptoms;
+    private List<Symptom> symptoms;
 
     private String riskLevel;
 
@@ -82,7 +82,7 @@ public class AssessmentDTO {
 
     private PregnancyAncDTO pregnancyAnc;
 
-    private List<SymptomDTO> symptomDTOS;
+    private List<SymptomDTO> ncdSymptoms;
 
     private List<ComplianceDTO> compliance;
 

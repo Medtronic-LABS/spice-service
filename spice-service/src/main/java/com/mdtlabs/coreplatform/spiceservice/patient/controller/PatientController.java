@@ -3,19 +3,6 @@ package com.mdtlabs.coreplatform.spiceservice.patient.controller;
 import java.util.List;
 import java.util.Map;
 
-import com.mdtlabs.coreplatform.spiceservice.common.Constants;
-import com.mdtlabs.coreplatform.spiceservice.common.dto.PatientDetailsDTO;
-import com.mdtlabs.coreplatform.spiceservice.common.dto.PatientRequestDTO;
-import com.mdtlabs.coreplatform.spiceservice.common.dto.DiagnosisDTO;
-import com.mdtlabs.coreplatform.spiceservice.common.dto.DiagnosisDTO.DiseaseDTO;
-import com.mdtlabs.coreplatform.spiceservice.common.dto.PatientDTO;
-import com.mdtlabs.coreplatform.spiceservice.common.dto.PregnancyInfo;
-import com.mdtlabs.coreplatform.spiceservice.common.dto.ReferralDetailsDTO;
-import com.mdtlabs.coreplatform.spiceservice.common.dto.ReferralTicketDTO;
-import com.mdtlabs.coreplatform.spiceservice.common.dto.RequestDTO;
-import com.mdtlabs.coreplatform.spiceservice.message.SuccessCode;
-import com.mdtlabs.coreplatform.spiceservice.message.SuccessResponse;
-import com.mdtlabs.coreplatform.spiceservice.patient.service.PatientService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
@@ -24,6 +11,22 @@ import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
+
+import com.mdtlabs.coreplatform.commonservice.common.logger.Logger;
+import com.mdtlabs.coreplatform.spiceservice.common.Constants;
+import com.mdtlabs.coreplatform.spiceservice.common.dto.DiagnosisDTO;
+import com.mdtlabs.coreplatform.spiceservice.common.dto.DiagnosisDTO.DiseaseDTO;
+import com.mdtlabs.coreplatform.spiceservice.common.dto.PatientDTO;
+import com.mdtlabs.coreplatform.spiceservice.common.dto.PatientDetailsDTO;
+import com.mdtlabs.coreplatform.spiceservice.common.dto.PatientRequestDTO;
+import com.mdtlabs.coreplatform.spiceservice.common.dto.PregnancyDetailsDTO;
+import com.mdtlabs.coreplatform.spiceservice.common.dto.PregnancyInfo;
+import com.mdtlabs.coreplatform.spiceservice.common.dto.ReferralDetailsDTO;
+import com.mdtlabs.coreplatform.spiceservice.common.dto.ReferralTicketDTO;
+import com.mdtlabs.coreplatform.spiceservice.common.dto.RequestDTO;
+import com.mdtlabs.coreplatform.spiceservice.message.SuccessCode;
+import com.mdtlabs.coreplatform.spiceservice.message.SuccessResponse;
+import com.mdtlabs.coreplatform.spiceservice.patient.service.PatientService;
 
 /**
  * Controller for managing patient-related operations.
@@ -217,5 +220,19 @@ public class PatientController {
     @PostMapping("/pregnancy/info")
     public List<PregnancyInfo> getPregnancyInfoByVillages(@RequestBody RequestDTO request) {
         return patientService.getPregnancyInfoByVillages(request);
+    }
+
+    /**
+     * Create pregnancy details to the patient.
+     *
+     * @param pregnancyDetailsDTO {@link PregnancyDetailsDTO} containing pregnancy details.
+     * @return PatientPregnancyDetails Entity.
+     */
+    @PostMapping("/pregnancy/create")
+    public SuccessResponse<PregnancyDetailsDTO> createPregnancyDetails(
+            @RequestBody PregnancyDetailsDTO pregnancyDetailsDTO) {
+        Logger.logInfo("In Patient controller, creating a patient's pregnancy details");
+        return new SuccessResponse<>(SuccessCode.PATIENT_PREGNANCY_SAVE,
+                patientService.createPregnancyDetails(pregnancyDetailsDTO), HttpStatus.CREATED);
     }
 }

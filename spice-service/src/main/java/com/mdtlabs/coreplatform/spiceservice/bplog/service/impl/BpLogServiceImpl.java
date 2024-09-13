@@ -90,7 +90,7 @@ public class BpLogServiceImpl implements BpLogService {
 		assessmentDTO.setBpLog(bpLogDTO);
 		assessmentDTO.setBioMetrics(constructBioMetricsDTO(bpLogDTO));
 		assessmentDTO.setEncounter(constructEncounterDetailDTO(bpLogDTO));
-		assessmentDTO.setAssessmentProcessType(Constants.NCD);
+		assessmentDTO.setRequestFrom(Constants.AFRICA);
 		assessmentDTO.setTemperature(bpLogDTO.getTemperature());
 		return assessmentDTO;
 	}

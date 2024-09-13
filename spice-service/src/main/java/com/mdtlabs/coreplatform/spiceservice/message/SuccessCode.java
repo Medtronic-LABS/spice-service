@@ -64,7 +64,11 @@ public enum SuccessCode {
     PATIENT_VISIT_SAVE(8000),
 
     // Mental health
-    MENTAL_HEALTH_SAVE(10000);
+    MENTAL_HEALTH_SAVE(10000),
+
+    // PatientPregnancy
+    PATIENT_PREGNANCY_SAVE(1401), GET_PATIENT_PREGNANCY(1402),
+    UPDATE_PATIENT_PREGNANCY(1403);
 
     private int key;
 

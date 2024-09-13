@@ -104,7 +104,7 @@ public class AssessmentServiceImpl implements AssessmentService {
      */
     @Override
     public AssessmentDTO createAssessment(AssessmentDTO assessmentDTO) {
-        if (Constants.NCD.equals(assessmentDTO.getAssessmentProcessType())) {
+        if (assessmentDTO.getRequestFrom().equalsIgnoreCase(Constants.AFRICA)) {
             assessmentDTO = createNcdAssessment(assessmentDTO);
         } else {
             setReferralTicketType(assessmentDTO);
@@ -625,9 +625,9 @@ public class AssessmentServiceImpl implements AssessmentService {
         }
         riskAlgorithmDto.setIsPregnant(screeningLog.getIsPregnant());
         riskAlgorithmDto.setRiskLevel(screeningLog.getRiskLevel());
-        if (!Objects.isNull(assessment.getNcdSymptoms())) {
+        if (!Objects.isNull(assessment.getSymptoms())) {
             riskAlgorithmDto.setSymptoms(
-                    assessment.getNcdSymptoms().stream().map(Symptom::getId).collect(Collectors.toSet()));
+                    assessment.getSymptoms().stream().map(Symptom::getId).collect(Collectors.toSet()));
         }
         return riskAlgorithm.getRiskLevelInAssessmentDbm(riskAlgorithmDto);
     }
