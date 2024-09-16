@@ -40,6 +40,7 @@ import com.mdtlabs.coreplatform.commonservice.common.model.entity.Timezone;
 import com.mdtlabs.coreplatform.commonservice.common.model.entity.User;
 import com.mdtlabs.coreplatform.commonservice.common.model.entity.Village;
 import com.mdtlabs.coreplatform.commonservice.common.model.entity.WorkflowCustomization;
+import com.mdtlabs.coreplatform.spiceservice.common.dto.PregnancyInfo;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.AncDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.AssessmentDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.AssessmentDetailsDTO;
@@ -64,6 +65,10 @@ import com.mdtlabs.coreplatform.spiceservice.common.dto.HouseholdMemberDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.HouseholdMemberSequenceDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.HouseholdSequenceDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.ICCMDTO;
+import com.mdtlabs.coreplatform.spiceservice.common.dto.LabTestDTO;
+import com.mdtlabs.coreplatform.spiceservice.common.dto.LabTestHistoryDTO;
+import com.mdtlabs.coreplatform.spiceservice.common.dto.LabTestRequestDTO;
+import com.mdtlabs.coreplatform.spiceservice.common.dto.LabTestResultDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.MedicalReviewHistoryDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.MedicalReviewPregnancyDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.MedicalReviewRequestDTO;
@@ -1247,4 +1252,46 @@ public class TestDataProvider {
     public static MenuDTO getMenuDTO() {
         return modelMapper.map(getMenu(), MenuDTO.class);
     }
+    public static LabTestDTO getLabTestDTO() {
+        LabTestDTO labTestDTO = new LabTestDTO();
+        labTestDTO.setId(TestConstants.STRING_ONE);
+        labTestDTO.setTestName(TestConstants.NAME);
+        labTestDTO.setTestedOn(date);
+        labTestDTO.setLabTestResults(List.of(getLabTestResultDTO()));
+        labTestDTO.setPatientId(TestConstants.PATIENT_ID);
+        return labTestDTO;
+
+    }
+
+    public static LabTestResultDTO getLabTestResultDTO() {
+        LabTestResultDTO labTestResultDTO = new LabTestResultDTO();
+        labTestResultDTO.setTestedOn(new Date());
+        labTestResultDTO.setId("1");
+        labTestResultDTO.setResource("String");
+        labTestResultDTO.setValue("123");
+        return labTestResultDTO;
+    }
+
+    public static LabTestRequestDTO getLabTestRequestDTO() {
+        LabTestRequestDTO labTestRequestDTO = new LabTestRequestDTO();
+        labTestRequestDTO.setLabTests(List.of(getLabTestDTO()));
+        labTestRequestDTO.setEncounter(getEncounterDetailsDTO());
+        return labTestRequestDTO;
+
+    }
+
+    public static LabTestHistoryDTO getLabTestHistoryDTO() {
+        LabTestHistoryDTO labTestHistoryDTO = new LabTestHistoryDTO();
+        labTestHistoryDTO.setInvestigations(List.of(getLabTestDTO()));
+        labTestHistoryDTO.setEncounterId("123");
+        labTestHistoryDTO.setPatientReference("123");
+        return labTestHistoryDTO;
+    }
+
+    public static PregnancyInfo getPregnancyInfo(){
+        PregnancyInfo pregnancyInfo = new PregnancyInfo();
+        pregnancyInfo.setAncVisitNo(Constants.ONE);
+        return pregnancyInfo;
+    }
+
 }

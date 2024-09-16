@@ -91,13 +91,6 @@ public class HealthFacilityServiceImpl implements HealthFacilityService {
         healthFacility.setClinicalWorkflows(healthFacilityclinicalWorkflows);
         healthFacility.setCustomizedWorkflows(healthFacilitycustomizedWorkflows);
         healthFacility.setLinkedVillages(villages);
-        HealthFacilityRequestDTO healthFacilityFhirDTO =
-                fhirServiceApiInterface.createOrganization(CommonUtil.getAuthToken(), CommonUtil.getAuthCookie(),
-                        UserContextHolder.getUserDto().getClient(), request);
-        if (Objects.isNull(healthFacilityFhirDTO) || Objects.isNull(healthFacilityFhirDTO.getFhirId())) {
-            throw new SpiceValidation(27008, request.getName());
-        }
-        healthFacility.setFhirId(healthFacilityFhirDTO.getFhirId());
         healthFacilityRepository.save(healthFacility);
         return healthFacility;
     }

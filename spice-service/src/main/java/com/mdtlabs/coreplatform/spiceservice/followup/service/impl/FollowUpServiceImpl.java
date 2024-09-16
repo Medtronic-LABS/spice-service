@@ -204,9 +204,7 @@ public class FollowUpServiceImpl implements FollowUpService {
     private void processHouseholdVisitFollowUpData(FollowUpDTO followUp, CallRegister callRegister) {
         boolean autoRefer = Constants.ON_TREATMENT.equals(followUp.getCurrentPatientStatus()) &&
                 followUp.getSuccessfulAttempts() >= successfulCallAttempts;
-        String category = Constants.RMNCH.equals(callRegister.getEncounterType()) ?
-                StringUtil.concatString(Constants.RMNCH, Constants.COMMA, Constants.RMNCH_VISIT) :
-                callRegister.getEncounterType();
+        String category = getTicketCategoryHHVisit(callRegister.getEncounterType());
         if (Constants.RECOVERED.equals(followUp.getCurrentPatientStatus())) {
             closeFollowUps(callRegister, List.of(callRegister.getEncounterType()), List.of(AppointmentType.HH_VISIT), callRegister.getReason());
             closeReferralTicket(followUp, callRegister, Constants.RECOVERED, callRegister.getReason(), category, Constants.FOLLOW_UP);
@@ -249,6 +247,21 @@ public class FollowUpServiceImpl implements FollowUpService {
         } else if (Constants.CHILDHOOD_VISIT.equals(category)) {
             category = StringUtil.concatString(Constants.RMNCH, Constants.COMMA, Constants.ICCM, Constants.COMMA,
                     Constants.CHILDHOOD_VISIT, Constants.COMMA, Constants.CHILD_VISIT);
+        }
+        return category;
+    }
+
+    /**
+     * get ticket category based on ticket Type
+     *
+     * @param category category
+     * @return category
+     */
+    private String getTicketCategoryHHVisit(String category) {
+        if (Constants.RMNCH.equals(category)) {
+            category = StringUtil.concatString(Constants.RMNCH, Constants.COMMA, Constants.RMNCH_VISIT);
+        } else if (Constants.CHILDHOOD_VISIT.equals(category)) {
+            category = StringUtil.concatString(Constants.CHILDHOOD_VISIT, Constants.COMMA, Constants.CHILD_VISIT);
         }
         return category;
     }

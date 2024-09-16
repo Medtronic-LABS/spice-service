@@ -54,6 +54,8 @@ public class PatientDetailsDTO {
 
     private String phoneNumberCategory;
 
+    private String pregnancyStatus;
+
     private List<DiagnosisDTO.DiseaseDTO> diagnosis;
 
     private Boolean isActive;

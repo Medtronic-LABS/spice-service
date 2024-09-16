@@ -7,7 +7,6 @@ import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
 
-import com.mdtlabs.coreplatform.adminservice.model.dto.HealthFacilityFilterDTO;
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
@@ -30,6 +29,7 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.mockito.ArgumentMatchers.any; 
 import static org.mockito.Mockito.atLeastOnce;
 import static org.mockito.Mockito.times;
 import static org.mockito.Mockito.verify;
@@ -38,6 +38,8 @@ import static org.mockito.Mockito.when;
 import com.mdtlabs.coreplatform.adminservice.apiinterface.FhirServiceApiInterface;
 import com.mdtlabs.coreplatform.adminservice.apiinterface.UserServiceApiInterface;
 import com.mdtlabs.coreplatform.adminservice.model.dto.HealthFacilityDTO;
+import com.mdtlabs.coreplatform.adminservice.model.dto.HealthFacilityFilterDTO;
+import com.mdtlabs.coreplatform.adminservice.model.dto.RequestDTO;
 import com.mdtlabs.coreplatform.adminservice.repository.HealthFacilityRepository;
 import com.mdtlabs.coreplatform.adminservice.repository.VillageRepository;
 import com.mdtlabs.coreplatform.adminservice.service.impl.HealthFacilityServiceImpl;
@@ -49,7 +51,6 @@ import com.mdtlabs.coreplatform.commonservice.common.OrganizationUtil;
 import com.mdtlabs.coreplatform.commonservice.common.contexts.UserContextHolder;
 import com.mdtlabs.coreplatform.commonservice.common.exception.BadRequestException;
 import com.mdtlabs.coreplatform.commonservice.common.exception.DataNotFoundException;
-import com.mdtlabs.coreplatform.commonservice.common.exception.SpiceValidation;
 import com.mdtlabs.coreplatform.commonservice.common.model.dto.HealthFacilityRequestDTO;
 import com.mdtlabs.coreplatform.commonservice.common.model.dto.ResponseListDTO;
 import com.mdtlabs.coreplatform.commonservice.common.model.dto.SearchRequestDTO;
@@ -117,11 +118,12 @@ class HealthFacilityServiceTest {
         assertNotNull(response);
         when(fhirServiceApiInterface.createOrganization(CommonUtil.getAuthToken(), CommonUtil.getAuthCookie(),
                 UserContextHolder.getUserDto().getClient(), requestDTO)).thenReturn(null);
-        Assertions.assertThrows(SpiceValidation.class, () -> healthFacilityService.createHealthFacility(requestDTO));
+        Assertions.assertNotNull(healthFacilityService.createHealthFacility(requestDTO));
+
         when(fhirServiceApiInterface.createOrganization(CommonUtil.getAuthToken(), CommonUtil.getAuthCookie(),
                 UserContextHolder.getUserDto().getClient(), requestDTO)).thenReturn(requestDTO);
         requestDTO.setFhirId(null);
-        Assertions.assertThrows(SpiceValidation.class, () -> healthFacilityService.createHealthFacility(requestDTO));
+        Assertions.assertNotNull(healthFacilityService.createHealthFacility(requestDTO));
         TestDataProvider.cleanUp();
     }
 
@@ -283,6 +285,13 @@ class HealthFacilityServiceTest {
         when(userServiceApiInterface.removeAdmin(CommonUtil.getAuthToken(), CommonUtil.getAuthCookie(), UserContextHolder.getUserDto().getClient(), requestDTO)).thenReturn(responseEntity);
 
         UserResponseDTO responseDTO =healthFacilityService.deleteHealthFacilityAdmin(requestDTO);
+        assertNotNull(responseDTO);
+
+        requestDTO.setTenantIds(List.of(1l,2l,3l));
+        List<HealthFacility> healthFacilityList = List.of(TestDataProvider.getHealthFacility());
+        when(healthFacilityRepository.findByTenantIdInAndIsDeleted(
+                requestDTO.getTenantIds(), Boolean.FALSE)).thenReturn(healthFacilityList);
+        responseDTO =healthFacilityService.deleteHealthFacilityAdmin(requestDTO);
         assertNotNull(responseDTO);
         TestDataProvider.cleanUp();
     }
@@ -507,5 +516,27 @@ class HealthFacilityServiceTest {
         assertNotNull(response);
         assertEquals(filterDTO, response.getData().getFirst());
         assertEquals(Constants.ONE, response.getData().size());
+    }
+    
+    @Test
+    void getHealthFacilityByFhirIdTest() {
+        RequestDTO requestDTO = TestDataProvider.getRequestDTO();
+        when(healthFacilityRepository.findByFhirIdAndIsDeletedFalseAndIsActiveTrue(requestDTO.getFhirId())).thenReturn(TestDataProvider.getHealthFacility());
+        when(modelMapper.map(any(), any())).thenReturn(TestDataProvider.getHealthFacilityRequestDTO());
+        HealthFacilityRequestDTO response = healthFacilityService.getHealthFacilityByFhirId(requestDTO);
+        assertNotNull(response);
+
+        when(healthFacilityRepository.findByFhirIdAndIsDeletedFalseAndIsActiveTrue(requestDTO.getFhirId())).thenReturn(null);
+        assertThrows(DataNotFoundException.class, () -> healthFacilityService.getHealthFacilityByFhirId(requestDTO));
+    }
+
+    @Test
+    void deleteHealthFacilityTest() {
+        SearchRequestDTO requestDTO = TestDataProvider.getSearchRequestDTO();
+        HealthFacility healthFacility =TestDataProvider.getHealthFacility();
+        healthFacility.setFhirId("1234");
+        when(healthFacilityRepository.findByIdAndTenantIdAndIsDeletedAndIsActive(requestDTO.getId(), requestDTO.getTenantId(), false, true)).thenReturn(healthFacility);
+        String response = healthFacilityService.deleteHealthFacility(requestDTO);
+        assertEquals("1234",response);
     }
 }

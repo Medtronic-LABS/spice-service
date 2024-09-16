@@ -1,5 +1,6 @@
 package com.mdtlabs.coreplatform.spiceservice.medicalreview.service;
 
+import java.util.Calendar;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -15,8 +16,9 @@ import org.mockito.junit.jupiter.MockitoExtension;
 import org.mockito.junit.jupiter.MockitoSettings;
 import org.mockito.quality.Strictness;
 
+import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.when;
-
+import com.mdtlabs.coreplatform.spiceservice.common.Constants;
 import com.mdtlabs.coreplatform.commonservice.common.CommonUtil;
 import com.mdtlabs.coreplatform.spiceservice.apiinterface.FhirServiceApiInterface;
 import com.mdtlabs.coreplatform.spiceservice.common.TestDataProvider;
@@ -34,6 +36,11 @@ import com.mdtlabs.coreplatform.spiceservice.common.dto.ObservationDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.PncMedicalReviewDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.RequestDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.UnderFiveIccmDTO;
+import com.mdtlabs.coreplatform.spiceservice.common.dto.PregnancyInfo;
+import com.mdtlabs.coreplatform.spiceservice.common.dto.MotherDTO;
+import com.mdtlabs.coreplatform.spiceservice.common.dto.EncounterDetailsDTO;
+import com.mdtlabs.coreplatform.spiceservice.common.dto.PncMotherMedicalReviewDTO;
+import com.mdtlabs.coreplatform.spiceservice.common.dto.HouseholdMemberDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.enumeration.AppointmentType;
 import com.mdtlabs.coreplatform.spiceservice.common.model.CallRegister;
 import com.mdtlabs.coreplatform.spiceservice.followup.repository.CallRegisterRepository;
@@ -69,7 +76,14 @@ public class MedicationServiceTest {
         //given
         GeneralMedicalReviewDTO generalMedicalReviewDTO = TestDataProvider.getGeneralMedicalReviewDTO();
 
+
         //when
+        RequestDTO request = new RequestDTO();
+        request.setMemberId("122");
+        when(fhirServiceApiInterface.getHouseholdMemberById(CommonUtil.getAuthToken(),
+                CommonUtil.getClient(), request)).thenReturn(TestDataProvider.getHouseHoldMember());
+        when(fhirServiceApiInterface.getPatientVitals(CommonUtil.getAuthToken(),
+                CommonUtil.getClient(), request)).thenReturn(TestDataProvider.getPregnancyInfo());
         when(fhirServiceApiInterface.createIccmGeneralMedialReview(CommonUtil.getAuthToken(), CommonUtil.getClient(), generalMedicalReviewDTO)).thenReturn(new HashMap<String, String>());
 
         //then
@@ -110,6 +124,17 @@ public class MedicationServiceTest {
         response = medicalReviewService.saveSummaryDetails(generalMedicalReviewDTO);
         Assertions.assertNotNull(response);
 
+        generalMedicalReviewDTO.setCategory(Constants.ICCM);
+        response = medicalReviewService.saveSummaryDetails(generalMedicalReviewDTO);
+        Assertions.assertNotNull(response);
+
+        generalMedicalReviewDTO.setNextVisitDate(Calendar.getInstance().getTime());
+        response = medicalReviewService.saveSummaryDetails(generalMedicalReviewDTO);
+        Assertions.assertNotNull(response);
+
+        generalMedicalReviewDTO.setCategory(Constants.RMNCH);
+        response = medicalReviewService.saveSummaryDetails(generalMedicalReviewDTO);
+        Assertions.assertNotNull(response);
     }
 
     @Test
@@ -123,14 +148,29 @@ public class MedicationServiceTest {
         //then
         Map<String, String> response = medicalReviewService.createMedicalReview(requestDTO);
         Assertions.assertNotNull(response);
-        
+
+        PregnancyInfo pregnancyInfo =TestDataProvider.getPregnancyInfo();
+        pregnancyInfo.setPncVisitNo(Constants.ONE);
+        requestDTO.getEncounter().setVisitNumber(Constants.ONE);
+        when(fhirServiceApiInterface.getPatientVitals(any(),
+                any(), any())).thenReturn(pregnancyInfo);
+        List<CallRegister> callRegisters= List.of(TestDataProvider.getCallRegister());
+        when(callRegisterRepository.findByMemberIdAndEncounterTypeInAndTypeInAndIsCompletedAndIsDeletedFalse(
+                any(), any(), any(), any())).thenReturn(callRegisters);
+
+        response = medicalReviewService.createMedicalReview(requestDTO);
+        Assertions.assertNotNull(response);
     }
 
     @Test
     void createLabourMotherAndNeonate() {
         //given
         MotherNeonateDTO requestDTO = TestDataProvider.getMotherNeonateDTO();
-
+        MotherDTO motherDTO = new MotherDTO();
+        EncounterDetailsDTO encounterDetailsDTO = new EncounterDetailsDTO();
+        encounterDetailsDTO.setMemberId("Admin123");
+        motherDTO.setEncounter(encounterDetailsDTO);
+        requestDTO.setMotherDTO(motherDTO);
         //when
         when(fhirServiceApiInterface.createLabourMotherAndNeonateMedicalReview(CommonUtil.getAuthToken(), CommonUtil.getClient(), requestDTO)).thenReturn(new HashMap<String, String>());
 
@@ -144,8 +184,15 @@ public class MedicationServiceTest {
     void createICCMUnder2months() {
         //given
         UnderFiveIccmDTO requestDTO = TestDataProvider.getUnderFiveIccmDTO();
+        requestDTO.setEncounter(TestDataProvider.getEncounterDetailsDTO());
 
         //when
+        RequestDTO request = new RequestDTO();
+        request.setMemberId("122");
+        when(fhirServiceApiInterface.getHouseholdMemberById(CommonUtil.getAuthToken(),
+                CommonUtil.getClient(), request)).thenReturn(TestDataProvider.getHouseHoldMember());
+        when(fhirServiceApiInterface.getPatientVitals(CommonUtil.getAuthToken(),
+                CommonUtil.getClient(), request)).thenReturn(TestDataProvider.getPregnancyInfo());
         when(fhirServiceApiInterface.createICCMUnder2months(CommonUtil.getAuthToken(), CommonUtil.getClient(), requestDTO)).thenReturn(new HashMap<String, String>());
 
         //then
@@ -252,8 +299,17 @@ public class MedicationServiceTest {
     void createICCMUnder5Years() {
         //given
         UnderFiveIccmDTO requestDTO = TestDataProvider.getUnderFiveIccmDTO();
+        EncounterDetailsDTO encounterDetailsDTO = new EncounterDetailsDTO();
+        encounterDetailsDTO.setMemberId("Admin123");
+        requestDTO.setEncounter(encounterDetailsDTO);
 
         //when
+        RequestDTO request = new RequestDTO();
+        request.setMemberId("Admin123");
+        when(fhirServiceApiInterface.getHouseholdMemberById(CommonUtil.getAuthToken(),
+                CommonUtil.getClient(), request)).thenReturn(TestDataProvider.getHouseHoldMember());
+        when(fhirServiceApiInterface.getPatientVitals(CommonUtil.getAuthToken(),
+                CommonUtil.getClient(), request)).thenReturn(TestDataProvider.getPregnancyInfo());
         when(fhirServiceApiInterface.createICCMUnder5Years(CommonUtil.getAuthToken(), CommonUtil.getClient(), requestDTO)).thenReturn(new HashMap<String, String>());
         //then
         Map<String, String> response = medicalReviewService.createICCMUnder5Years(requestDTO);
@@ -265,13 +321,35 @@ public class MedicationServiceTest {
     void savePncMedicalReview() {
         //given
         PncMedicalReviewDTO requestDTO = TestDataProvider.getPncMedicalReviewDTO();
-
+        PncMotherMedicalReviewDTO pncMother=new PncMotherMedicalReviewDTO();
+        EncounterDetailsDTO encounterDetails = new EncounterDetailsDTO();
+        encounterDetails.setVisitNumber(Constants.ONE);
+        encounterDetails.setMemberId("Admin12");
+        pncMother.setEncounter(encounterDetails);
+        requestDTO.setPncMother(pncMother);
+        RequestDTO request = new RequestDTO();
+        request.setMemberId("Admin12");
         //when
+        when(fhirServiceApiInterface.getPatientVitals(CommonUtil.getAuthToken(),
+                CommonUtil.getClient(), request)).thenReturn(TestDataProvider.getPregnancyInfo());
         when(fhirServiceApiInterface.createPncMedicalReview(CommonUtil.getAuthToken(), CommonUtil.getClient(), requestDTO)).thenReturn(new HashMap<String, String>());
         //then
         Map<String, String> response = medicalReviewService.savePncMedicalReview(requestDTO);
         Assertions.assertNotNull(response);
 
+        requestDTO.getPncMother().setIsMotherAlive(Boolean.FALSE);
+        List<CallRegister> callRegisters= List.of(TestDataProvider.getCallRegister());
+        when(callRegisterRepository.findByMemberIdAndEncounterTypeInAndTypeInAndIsCompletedAndIsDeletedFalse(
+                any(), any(), any(), any())).thenReturn(callRegisters);
+        requestDTO.getPncChild().setIsChildAlive(Boolean.FALSE);
+        requestDTO.getPncChild().setEncounter(encounterDetails);
+        requestDTO.getPncChild().getEncounter().setPatientId("Admin12");
+        HouseholdMemberDTO householdMemberDTO = TestDataProvider.getHouseHoldMember();
+        householdMemberDTO.setId(Constants.DISTRICT_ID);
+        when(fhirServiceApiInterface.getHouseholdMemberByPatientId(any(),
+                any(), any())).thenReturn(householdMemberDTO);
+        response = medicalReviewService.savePncMedicalReview(requestDTO);
+        Assertions.assertNotNull(response);
     }
 
     @Test

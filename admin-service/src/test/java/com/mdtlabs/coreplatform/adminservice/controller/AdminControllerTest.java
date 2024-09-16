@@ -4,6 +4,7 @@ import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
 
+import com.mdtlabs.coreplatform.adminservice.model.dto.RequestDTO;
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
@@ -199,6 +200,17 @@ class AdminControllerTest {
 
     }
 
+    @Test
+    void getHealthFacilityByFhirIdTest() {
+        RequestDTO request = new RequestDTO();
+        HealthFacilityRequestDTO requestDTO = new  HealthFacilityRequestDTO();
+
+        when(healthFacilityService.getHealthFacilityByFhirId(request)).thenReturn(requestDTO);
+
+        HealthFacilityRequestDTO response = adminController.getHealthFacilityByFhirId(request);
+
+        Assertions.assertNotNull(response);
+    }
 
     @Test
     void addHealthFacilityUser() {

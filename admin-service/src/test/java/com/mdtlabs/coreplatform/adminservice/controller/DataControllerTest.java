@@ -10,6 +10,8 @@ import java.util.List;
 import java.util.Map;
 
 import com.mdtlabs.coreplatform.commonservice.common.model.entity.Culture;
+import com.mdtlabs.coreplatform.adminservice.model.entity.Unit;
+import com.mdtlabs.coreplatform.adminservice.service.UnitService;
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
@@ -44,6 +46,9 @@ class DataControllerTest {
 
     @Mock
     private DataService dataService;
+
+    @Mock
+    private UnitService unitService;
 
     @Test
     void getVillages() {
@@ -151,6 +156,14 @@ class DataControllerTest {
         SuccessResponse<VillageDTO> response = dataController.getUnlinkedVillages(request);
         Assertions.assertNotNull(response);
         Assertions.assertEquals(HttpStatus.OK, response.getStatusCode());
+    }
+
+    @Test
+    void getUnitsByTypeTest() {
+        List<Unit> response = new ArrayList<>();
+        when(unitService.getUnitsByType(TestConstants.UNIT_TYPE)).thenReturn(response);
+
+        Assertions.assertNotNull(dataController.getUnitsByType(TestConstants.UNIT_TYPE));
     }
 
     @Test

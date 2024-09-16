@@ -6,6 +6,7 @@ import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.doNothing;
 import static org.mockito.Mockito.when;
 
@@ -15,6 +16,11 @@ import java.util.List;
 import java.util.Set;
 import java.util.UUID;
 
+import com.mdtlabs.coreplatform.adminservice.model.entity.Classification;
+import com.mdtlabs.coreplatform.adminservice.model.entity.DosageForm;
+import com.mdtlabs.coreplatform.adminservice.repository.ClassificationRepository;
+import com.mdtlabs.coreplatform.adminservice.repository.DosageFormRepository;
+import com.mdtlabs.coreplatform.commonservice.common.contexts.UserContextHolder;
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
@@ -59,6 +65,12 @@ public class MedicationServiceTest {
 
     @Mock
     ModelMapper modelMapper;
+
+    @Mock
+    private ClassificationRepository classificationRepository;
+
+    @Mock
+    private DosageFormRepository dosageFormRepository;
 
     @Test
     void addDuplicateMedication() {
@@ -125,6 +137,14 @@ public class MedicationServiceTest {
         Boolean actualMedication = medicationService.validateMedication(medicationDTO);
         assertNotNull(actualMedication);
         assertTrue(actualMedication);
+
+        medicationDTO.setName(null);
+        medicationDTO.setClassificationId(null);
+        medicationDTO.setBrandId(null);
+        medicationDTO.setDosageFormId(null);
+        medicationDTO.setCodeDetails(null);
+        medicationDTO.setCountryId(null);
+        assertThrows(DataNotAcceptableException.class, () ->medicationService.validateMedication(medicationDTO));
     }
 
     @Test
@@ -164,6 +184,9 @@ public class MedicationServiceTest {
         //then
         ResponseListDTO<MedicationDTO> actualMedications = medicationService.getAllMedications(requestDTO);
         assertNotNull(actualMedications);
+
+        requestDTO.setCountryId(null);
+        assertThrows(DataNotAcceptableException.class, ()->medicationService.getAllMedications(requestDTO));
     }
 
     @Test
@@ -309,5 +332,36 @@ public class MedicationServiceTest {
         when(medicationRepository.findByNameAndIsDeletedFalse(requestDTO.getName())).thenReturn(medication);
         Medication response = medicationService.getMedicationByName(requestDTO);
         assertNotNull(response);
+    }
+
+
+    @Test
+    void getClassificationsTest() {
+        when(classificationRepository.getClassifications(TestConstants.ONE)).thenReturn(List.of(new Classification()));
+        List<Classification> response = medicationService.getClassifications(TestConstants.ONE);
+        assertNotNull(response);
+    }
+
+    @Test
+    void getDosageFormsTest() {
+        when(dosageFormRepository.findAll()).thenReturn(List.of(new DosageForm()));
+        List<DosageForm> response = medicationService.getDosageForms();
+        assertNotNull(response);
+    }
+
+    @Test
+    void searchMedicationByNameTest(){
+        SearchRequestDTO request = TestDataProvider.getSearchRequestDTO();
+        Medication medication = TestDataProvider.getMedication();
+        request.setSearchTerm(null);
+        assertThrows(DataNotAcceptableException.class, () -> medicationService.searchMedicationByName(request));
+
+        request.setSearchTerm("DOLO");
+        TestDataProvider.init();
+        TestDataProvider.getStaticMock();
+        when(medicationRepository.searchMedications(any(), any())).thenReturn(List.of(medication));
+        ResponseListDTO<MedicationDTO> response = medicationService.searchMedicationByName(request);
+        assertNotNull(response);
+        TestDataProvider.cleanUp();
     }
 }

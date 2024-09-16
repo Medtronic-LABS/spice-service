@@ -15,7 +15,6 @@ import org.springframework.stereotype.Service;
 
 import com.mdtlabs.coreplatform.commonservice.common.CommonUtil;
 import com.mdtlabs.coreplatform.commonservice.common.contexts.UserContextHolder;
-import com.mdtlabs.coreplatform.commonservice.common.logger.Logger;
 import com.mdtlabs.coreplatform.commonservice.common.model.dto.SearchRequestDTO;
 import com.mdtlabs.coreplatform.commonservice.common.model.dto.UserVillageDTO;
 import com.mdtlabs.coreplatform.commonservice.common.util.StringUtil;
@@ -130,13 +129,14 @@ public class PerformanceMonitoringServiceImpl implements PerformanceMonitoringSe
 
         dueVisits.keySet().forEach(key -> {
             Set<String> visitTypes = new HashSet<>();
+            Set<String> callTypes = new HashSet<>();
             dueVisits.get(key).forEach(value -> {
-                Long userId = getUserId(requestDTO, value);
+                Long userId = getUserId(requestDTO, value, Boolean.FALSE);
                 if (!Objects.isNull(userId)) {
                     String fhirId = requestDTO.getUserFhirIds().get(String.valueOf(userId));
                     reports.computeIfAbsent(value.getVillageId(), k -> new HashMap<>());
                     reports.get(value.getVillageId()).computeIfAbsent(fhirId, k -> new PerformanceReport());
-                    updateVisitCount(value, reports, fhirId, visitTypes);
+                    updateVisitCount(value, reports, fhirId, visitTypes, callTypes);
                 }
             });
         });
@@ -145,13 +145,13 @@ public class PerformanceMonitoringServiceImpl implements PerformanceMonitoringSe
                 .map(user -> modelMapper.map(user, CallRegisterDto.class)).toList();
 
         callRegisterDtoListWithDetails.forEach(value -> {
-            Long userId = getUserId(requestDTO, value);
+            Long userId = getUserId(requestDTO, value, Boolean.TRUE);
             if (!Objects.isNull(userId)) {
                 String fhirId = requestDTO.getUserFhirIds().get(String.valueOf(userId));
                 reports.computeIfAbsent(value.getVillageId(), k -> new HashMap<>());
                 reports.get(value.getVillageId()).computeIfAbsent(fhirId, k -> new PerformanceReport());
                 addFollowUpCount(Constants.FOLLOW_UP_COND_CALL, reports.get(value.getVillageId()).get(fhirId), null,
-                        Boolean.TRUE);
+                        Boolean.TRUE, value.getType());
             }
         });
     }
@@ -165,15 +165,15 @@ public class PerformanceMonitoringServiceImpl implements PerformanceMonitoringSe
      * @param visitTypes Set<String>
      */
     private void updateVisitCount(CallRegisterDto value, Map<String, Map<String, PerformanceReport>> reports,
-                                  String userId, Set<String> visitTypes) {
+                                  String userId, Set<String> visitTypes, Set<String> callTypes) {
         if (value.getAttempts() == Constants.ZERO) {
-            addFollowUpCount(Constants.FOLLOW_UP_DUE_CALL, reports.get(value.getVillageId()).get(userId), visitTypes,
-                    Boolean.FALSE);
+            addFollowUpCount(Constants.FOLLOW_UP_DUE_CALL, reports.get(value.getVillageId()).get(userId), callTypes,
+                    Boolean.FALSE, value.getType());
         }
         if (String.valueOf(AppointmentType.HH_VISIT).equals(value.getType()) &&
                 value.getVisits() == Constants.ZERO) {
             addFollowUpCount(Constants.FOLLOW_UP_DUE_VISIT, reports.get(value.getVillageId()).get(userId), visitTypes,
-                    Boolean.FALSE);
+                    Boolean.FALSE, value.getType());
         }
     }
 
@@ -182,11 +182,11 @@ public class PerformanceMonitoringServiceImpl implements PerformanceMonitoringSe
      *
      * @param value             String
      * @param performanceReport Performance Report
-     * @param visitTypes        visitTypes
+     * @param types        visitTypes
      */
-    private void addFollowUpCount(String value, PerformanceReport performanceReport, Set<String> visitTypes,
-                                  boolean allowToadd) {
-        if ((!Objects.isNull(visitTypes) && visitTypes.add(value)) || allowToadd) {
+    private void addFollowUpCount(String value, PerformanceReport performanceReport, Set<String> types,
+                                  boolean allowToadd, String type) {
+        if ((!Objects.isNull(types) && types.add(type)) || allowToadd) {
             if (value.equals(Constants.FOLLOW_UP_DUE_VISIT)) {
                 performanceReport.setFollowUpDueVisit();
             } else if (value.equals(Constants.FOLLOW_UP_DUE_CALL)) {
@@ -204,10 +204,10 @@ public class PerformanceMonitoringServiceImpl implements PerformanceMonitoringSe
      * @param callRegisterDto CallRegister Details
      * @return userId
      */
-    private Long getUserId(FilterRequestDTO requestDTO, CallRegisterDto callRegisterDto) {
+    private Long getUserId(FilterRequestDTO requestDTO, CallRegisterDto callRegisterDto, boolean returnCreatedBy) {
         String createdByStr = String.valueOf(callRegisterDto.getCreatedBy());
         String updatedByStr = String.valueOf(callRegisterDto.getUpdatedBy());
-        return requestDTO.getUserFhirIds().containsValue(createdByStr) ? callRegisterDto.getCreatedBy() :
+        return (requestDTO.getUserFhirIds().containsValue(createdByStr) ||  returnCreatedBy) ? callRegisterDto.getCreatedBy() :
                 requestDTO.getUserFhirIds().containsValue(updatedByStr) ? callRegisterDto.getUpdatedBy() :
                         !Objects.isNull(callRegisterDto.getChwId()) ? Long.valueOf(callRegisterDto.getChwId()) : null;
     }
