@@ -3,6 +3,7 @@ package com.mdtlabs.coreplatform.spiceservice.assessment.service;
 import java.util.List;
 import java.util.Objects;
 
+import com.mdtlabs.coreplatform.spiceservice.common.dto.RequestDTO;
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
@@ -56,13 +57,21 @@ class AssessmentServiceTest {
         TestDataProvider.init();
         TestDataProvider.getStaticMock();
         AssessmentDTO assessmentDTO = TestDataProvider.getAssessmentData();
+        assessmentDTO.setReferralTicketType("Referred");
         List<CallRegister> callRegisters = List.of(TestDataProvider.getCallRegister());
+        List<String> referralTicketType =  List.of(assessmentDTO.getReferralTicketType());
+        List<AppointmentType> appointmentType =  List.of(AppointmentType.HH_VISIT);
 
         //when
         when(fhirServiceApiInterface.assessmentCreate(CommonUtil.getAuthToken(), CommonUtil.getClient(), assessmentDTO)).thenReturn(assessmentDTO);
         when(callRegisterRepository.findByMemberIdAndEncounterTypeInAndTypeInAndIsCompletedAndIsDeletedFalse(assessmentDTO.getEncounter().getMemberId(),
-                List.of(assessmentDTO.getReferralTicketType()), List.of(AppointmentType.HH_VISIT), Boolean.FALSE)).thenReturn(callRegisters);
-
+                referralTicketType, appointmentType, Boolean.FALSE)).thenReturn(callRegisters);
+        RequestDTO requestDTO = new RequestDTO();
+        requestDTO.setMemberId("122");
+        when(fhirServiceApiInterface.getHouseholdMemberById(CommonUtil.getAuthToken(),
+                CommonUtil.getClient(), requestDTO)).thenReturn(TestDataProvider.getHouseHoldMember());
+        when(fhirServiceApiInterface.getPatientVitals(CommonUtil.getAuthToken(),
+                CommonUtil.getClient(), requestDTO)).thenReturn(TestDataProvider.getPregnancyInfo());
         //then
         AssessmentDTO response = assessmentService.createAssessment(assessmentDTO);
         Assertions.assertNotNull(response);

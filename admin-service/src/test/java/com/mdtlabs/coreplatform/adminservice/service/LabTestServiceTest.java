@@ -9,6 +9,7 @@ import static org.mockito.Mockito.when;
 import java.util.ArrayList;
 import java.util.List;
 
+import com.mdtlabs.coreplatform.commonservice.common.exception.DataNotFoundException;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.InjectMocks;
@@ -138,5 +139,25 @@ public class LabTestServiceTest {
 
         LabTest response = labTestService.updateLabTest(labTestDTO);
         assertNotNull(response);
+    }
+
+    @Test
+    void getLabTestByIdTest() {
+        SearchRequestDTO requestDTO = TestDataProvider.getSearchRequestDTO();
+        when(labTestRepository.findByIdAndIsDeletedAndTenantId(requestDTO.getId(),
+                Constants.BOOLEAN_FALSE, requestDTO.getTenantId())).thenReturn(TestDataProvider.getLabTest());
+        LabTest response = labTestService.getLabTestById(requestDTO);
+        assertNotNull(response);
+
+
+        when(labTestRepository.findByIdAndIsDeletedAndTenantId(requestDTO.getId(),
+                Constants.BOOLEAN_FALSE, requestDTO.getTenantId())).thenReturn(null);
+        assertThrows(DataNotFoundException.class,()->labTestService.getLabTestById(requestDTO));
+
+
+        requestDTO.setId(null);
+        requestDTO.setTenantId(null);
+        assertThrows(DataNotAcceptableException.class,()->labTestService.getLabTestById(requestDTO));
+
     }
 }

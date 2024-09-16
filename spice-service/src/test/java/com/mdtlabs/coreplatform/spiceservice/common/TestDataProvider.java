@@ -28,6 +28,7 @@ import com.mdtlabs.coreplatform.commonservice.common.model.entity.Organization;
 import com.mdtlabs.coreplatform.commonservice.common.model.entity.Role;
 import com.mdtlabs.coreplatform.commonservice.common.model.entity.Timezone;
 import com.mdtlabs.coreplatform.commonservice.common.model.entity.User;
+import com.mdtlabs.coreplatform.spiceservice.common.dto.PregnancyInfo;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.AncDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.AssessmentDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.AssessmentDetailsDTO;
@@ -977,4 +978,11 @@ public class TestDataProvider {
         labTestHistoryDTO.setPatientReference("123");
         return labTestHistoryDTO;
     }
+
+    public static PregnancyInfo getPregnancyInfo(){
+        PregnancyInfo pregnancyInfo = new PregnancyInfo();
+        pregnancyInfo.setAncVisitNo(Constants.ONE);
+        return pregnancyInfo;
+    }
+
 }

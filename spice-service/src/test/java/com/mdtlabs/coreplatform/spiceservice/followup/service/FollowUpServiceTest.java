@@ -1,5 +1,7 @@
 package com.mdtlabs.coreplatform.spiceservice.followup.service;
 
+import java.util.Calendar;
+import java.util.Date;
 import java.util.List;
 
 import org.junit.jupiter.api.AfterEach;
@@ -12,8 +14,11 @@ import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 import org.mockito.junit.jupiter.MockitoSettings;
 import org.mockito.quality.Strictness;
+import org.modelmapper.ModelMapper;
 import org.springframework.test.util.ReflectionTestUtils;
 
+import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.anyBoolean;
 import static org.mockito.Mockito.when;
 
 import com.mdtlabs.coreplatform.commonservice.common.CommonUtil;
@@ -59,6 +64,9 @@ class FollowUpServiceTest {
     @Mock
     private CallRegisterDetailRepository callRegisterDetailRepository;
 
+    @Mock
+    ModelMapper mapper;
+
     @BeforeEach
     void init() {
         TestDataProvider.init();
@@ -69,7 +77,7 @@ class FollowUpServiceTest {
     void cleanUp() {
         TestDataProvider.cleanUp();
     }
-//    @Test
+    @Test
     void createFollowUp() {
         //given
         FollowUpDTO followUpDTO = TestDataProvider.getFollowUp();
@@ -78,7 +86,7 @@ class FollowUpServiceTest {
         CallRegisterDetail callRegisterDetail = TestDataProvider.getCallRegisterDetail();
         ReferralDetailsDTO referralDetailsDTO = TestDataProvider.getReferralDetailsDTO();
         //when
-        when(callRegisterRepository.save(callRegister)).thenReturn(callRegister);
+        when(callRegisterRepository.save(any())).thenReturn(callRegister);
         when(callRegisterDetailRepository.save(callRegisterDetail)).thenReturn(callRegisterDetail);
         when(fhirServiceApiInterface.createReferralTicket(CommonUtil.getAuthToken(), CommonUtil.getClient(), referralDetailsDTO)).thenReturn(referralDetailsDTO);
         //then
@@ -122,7 +130,7 @@ class FollowUpServiceTest {
 
         //when
         when(callRegisterRepository.findByIdAndIsDeletedFalse(followUpDTO.getId())).thenReturn(callRegister);
-        when(callRegisterRepository.save(callRegister)).thenReturn(callRegister);
+        when(callRegisterRepository.save(any())).thenReturn(callRegister);
         when(callRegisterDetailRepository.save(callRegisterDetail)).thenReturn(callRegisterDetail);
         when(fhirServiceApiInterface.createReferralTicket(CommonUtil.getAuthToken(), CommonUtil.getClient(), referralDetailsDTO)).thenReturn(referralDetailsDTO);
 
@@ -135,6 +143,32 @@ class FollowUpServiceTest {
         followUpDTO.setCurrentPatientStatus(TestConstants.RECOVERED);
         response = followUpService.updateFollowUp(followUpDTO);
         Assertions.assertNotNull(response);
+        callRegister.setType(AppointmentType.REFERRED);
+        followUpDTO.setType(AppointmentType.REFERRED);
+        followUpDTO.setCurrentPatientStatus(Constants.RECOVERED);
+        List<CallRegister> callRegisters = List.of(callRegister);
+        when( callRegisterRepository.findByMemberIdAndEncounterTypeInAndTypeInAndIsCompletedAndIsDeletedFalse(
+                any(), any(), any(), any())).thenReturn(callRegisters);
+        when(callRegisterRepository.findByIdAndIsDeletedFalse(followUpDTO.getId())).thenReturn(callRegister);
+        response = followUpService.updateFollowUp(followUpDTO);
+        Assertions.assertNotNull(response);
+        followUpDTO.setCurrentPatientStatus(Constants.REFERRED);
+        response = followUpService.updateFollowUp(followUpDTO);
+        Assertions.assertNotNull(response);
+        followUpDTO.setCalledAt(TestConstants.ONE);
+        followUpDTO.setIsWrongNumber(Boolean.TRUE);
+        when(callRegisterRepository
+                .findByMemberIdAndIsCompletedAndIsDeletedFalse(any(), any())).thenReturn(callRegisters);
+        response = followUpService.updateFollowUp(followUpDTO);
+        Assertions.assertNotNull(response);
+        callRegister.setType(AppointmentType.MEDICAL_REVIEW);
+        followUpDTO.setType(AppointmentType.MEDICAL_REVIEW);
+        followUpDTO.setCurrentPatientStatus(Constants.REFERRED);
+        response = followUpService.updateFollowUp(followUpDTO);
+        Assertions.assertNotNull(response);
+        followUpDTO.setCurrentPatientStatus(Constants.RECOVERED);
+        response = followUpService.updateFollowUp(followUpDTO);
+        Assertions.assertNotNull(response);
         followUpDTO.setId(TestConstants.TWO);
         Assertions.assertThrows(DataNotFoundException.class, () -> followUpService.updateFollowUp(followUpDTO));
         followUpDTO.setId(null);
@@ -145,13 +179,14 @@ class FollowUpServiceTest {
     void getFollowUpList() {
         //given
         RequestDTO requestDTO = new RequestDTO();
-        List<CallRegister> callRegisters = List.of(TestDataProvider.getCallRegister());
+        Calendar calendar = Calendar.getInstance();
 
+        requestDTO.setVillageIds(List.of(new String[]{"123", "234"}));
+        requestDTO.setCurrentSyncTime(calendar.getTime());
+        List<CallRegister> callRegisters = List.of(TestDataProvider.getCallRegister());
         //when
-        when(callRegisterRepository.findByVillageIds(requestDTO.getVillageIds(),
-                DateUtil.addDaysToCurrentDate(Constants.SEVEN), DateUtil.addDaysToCurrentDate(Constants.TWO),
-                DateUtil.addDaysToCurrentDate(Constants.TWO), requestDTO.getLastSyncTime(),
-                requestDTO.getCurrentSyncTime(), Boolean.FALSE)).thenReturn(callRegisters);
+        when(callRegisterRepository.findByVillageIds(any(),any(),any(),any(),any(),any(),any())).thenReturn(callRegisters);
+        when(mapper.map(any(), any())).thenReturn(new FollowUpDTO());
 
         //then
         List<FollowUpDTO> response = followUpService.getFollowUpList(requestDTO);

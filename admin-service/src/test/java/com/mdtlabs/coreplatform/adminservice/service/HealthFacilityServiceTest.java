@@ -10,6 +10,7 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
 
+import com.mdtlabs.coreplatform.adminservice.model.dto.RequestDTO;
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
@@ -106,11 +107,12 @@ class HealthFacilityServiceTest {
         assertNotNull(response);
         when(fhirServiceApiInterface.createOrganization(CommonUtil.getAuthToken(), CommonUtil.getAuthCookie(),
                 UserContextHolder.getUserDto().getClient(), requestDTO)).thenReturn(null);
-        Assertions.assertThrows(SpiceValidation.class, () -> healthFacilityService.createHealthFacility(requestDTO));
+        Assertions.assertNotNull(healthFacilityService.createHealthFacility(requestDTO));
+
         when(fhirServiceApiInterface.createOrganization(CommonUtil.getAuthToken(), CommonUtil.getAuthCookie(),
                 UserContextHolder.getUserDto().getClient(), requestDTO)).thenReturn(requestDTO);
         requestDTO.setFhirId(null);
-        Assertions.assertThrows(SpiceValidation.class, () -> healthFacilityService.createHealthFacility(requestDTO));
+        Assertions.assertNotNull(healthFacilityService.createHealthFacility(requestDTO));
         TestDataProvider.cleanUp();
     }
 
@@ -266,6 +268,13 @@ class HealthFacilityServiceTest {
         when(userServiceApiInterface.removeAdmin(CommonUtil.getAuthToken(), CommonUtil.getAuthCookie(), UserContextHolder.getUserDto().getClient(), requestDTO)).thenReturn(responseEntity);
 
         UserResponseDTO responseDTO =healthFacilityService.deleteHealthFacilityAdmin(requestDTO);
+        assertNotNull(responseDTO);
+
+        requestDTO.setTenantIds(List.of(1l,2l,3l));
+        List<HealthFacility> healthFacilityList = List.of(TestDataProvider.getHealthFacility());
+        when(healthFacilityRepository.findByTenantIdInAndIsDeleted(
+                requestDTO.getTenantIds(), Boolean.FALSE)).thenReturn(healthFacilityList);
+        responseDTO =healthFacilityService.deleteHealthFacilityAdmin(requestDTO);
         assertNotNull(responseDTO);
         TestDataProvider.cleanUp();
     }
@@ -436,5 +445,27 @@ class HealthFacilityServiceTest {
         when(healthFacilityRepository.findByTenantIdAndIsDeletedFalse(TestConstants.ONE)).thenReturn(null);
         assertThrows(DataNotFoundException.class, () -> healthFacilityService.getFacilityVillageIdsByTenantId());
         TestDataProvider.cleanUp();
+    }
+
+    @Test
+    void getHealthFacilityByFhirIdTest() {
+        RequestDTO requestDTO = TestDataProvider.getRequestDTO();
+        when(healthFacilityRepository.findByFhirIdAndIsDeletedFalseAndIsActiveTrue(requestDTO.getFhirId())).thenReturn(TestDataProvider.getHealthFacility());
+        when(modelMapper.map(any(), any())).thenReturn(TestDataProvider.getHealthFacilityRequestDTO());
+        HealthFacilityRequestDTO response = healthFacilityService.getHealthFacilityByFhirId(requestDTO);
+        assertNotNull(response);
+
+        when(healthFacilityRepository.findByFhirIdAndIsDeletedFalseAndIsActiveTrue(requestDTO.getFhirId())).thenReturn(null);
+        assertThrows(DataNotFoundException.class, () -> healthFacilityService.getHealthFacilityByFhirId(requestDTO));
+    }
+
+    @Test
+    void deleteHealthFacilityTest() {
+        SearchRequestDTO requestDTO = TestDataProvider.getSearchRequestDTO();
+        HealthFacility healthFacility =TestDataProvider.getHealthFacility();
+        healthFacility.setFhirId("1234");
+        when(healthFacilityRepository.findByIdAndTenantIdAndIsDeletedAndIsActive(requestDTO.getId(), requestDTO.getTenantId(), false, true)).thenReturn(healthFacility);
+        String response = healthFacilityService.deleteHealthFacility(requestDTO);
+        assertEquals("1234",response);
     }
 }

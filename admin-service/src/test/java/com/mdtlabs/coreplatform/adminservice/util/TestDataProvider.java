@@ -13,7 +13,7 @@ import org.mockito.MockedStatic;
 import org.modelmapper.ModelMapper;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
-
+import com.mdtlabs.coreplatform.adminservice.model.dto.RequestDTO;
 import com.mdtlabs.coreplatform.adminservice.model.dto.ChiefdomDTO;
 import com.mdtlabs.coreplatform.adminservice.model.dto.Code;
 import com.mdtlabs.coreplatform.adminservice.model.dto.DistrictDTO;
@@ -346,5 +346,11 @@ public class TestDataProvider {
         labTestCustomization.setCountryId(1l);
         labTestCustomization.setFormInput("");
         return labTestCustomization;
+    }
+
+    public static RequestDTO getRequestDTO() {
+        RequestDTO requestDTO = new RequestDTO();
+        requestDTO.setFhirId("12344");
+        return  requestDTO;
     }
 }
