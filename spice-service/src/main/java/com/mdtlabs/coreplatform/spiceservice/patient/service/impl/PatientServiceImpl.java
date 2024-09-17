@@ -276,7 +276,7 @@ public class PatientServiceImpl implements PatientService {
      * {@inheritDoc}
      */
     public PregnancyDetailsDTO createPregnancyDetails(PregnancyDetailsDTO pregnancyDetailsDTO) {
-        Logger.logDebug(("To create pregnancy details for patient related person fhir id - ")
+        Logger.logInfo(("To create pregnancy details for patient related person fhir id - ")
                 .concat(pregnancyDetailsDTO.getRelatedPersonFhirId()));
         if (Objects.isNull(pregnancyDetailsDTO.getRelatedPersonFhirId())) {
             throw new BadRequestException(3000);
@@ -286,4 +286,17 @@ public class PatientServiceImpl implements PatientService {
         return pregnancyDetailsDTO;
     }
 
+    /**
+     * {@inheritDoc}
+     */
+    @Override
+    public PregnancyDetailsDTO getPregnancyDetails(RequestDTO requestData) {
+        Logger.logInfo(("To create pregnancy details for patient related person fhir id - ")
+                .concat(requestData.getMemberId()));
+        if (Objects.isNull(requestData.getMemberId())) {
+            throw new BadRequestException(3000);
+        }
+        return fhirServiceApiInterface.getPregnancyDetails(CommonUtil.getAuthToken(), CommonUtil.getClient(),
+                requestData);
+    }
 }

@@ -960,4 +960,18 @@ public interface FhirServiceApiInterface {
 	@PostMapping("/medical-review/ncd/details")
 	public NcdMedicalReviewResponse getNcdMedicalReviewDetails(@RequestHeader("Authorization") String authToken, @RequestHeader("client") String client,
 															@RequestBody MedicalReviewRequestDTO request) throws FeignException;
+
+    /**
+     * Gets Pregnancy details of a patient.
+     *
+     * @param authToken  {@link String} The "Authorization" header is typically used to send a token or credentials to
+     *                  authenticate the user making the request is given.
+     * @param client - client to authenticate.
+     * @param requestData Request data with patientTrackId
+     * @return PregnancyDetailsDTO object.
+     */
+    @PostMapping("/patient/pregnancy/details")
+    PregnancyDetailsDTO getPregnancyDetails(@RequestHeader("Authorization") String authToken,
+                                            @RequestHeader("client") String client,
+                                            @RequestBody RequestDTO requestData);
 }

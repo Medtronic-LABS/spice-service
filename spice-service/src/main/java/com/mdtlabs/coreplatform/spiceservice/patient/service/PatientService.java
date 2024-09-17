@@ -135,4 +135,12 @@ public interface PatientService {
      * @return PatientPregnancyDetails Entity.
      */
     PregnancyDetailsDTO createPregnancyDetails(PregnancyDetailsDTO pregnancyDetailsDTO);
+
+    /**
+     * Gets Pregnancy details of a patient.
+     *
+     * @param requestData Request data with patientTrackId
+     * @return PregnancyDetailsDTO object.
+     */
+    PregnancyDetailsDTO getPregnancyDetails(RequestDTO requestData);
 }
