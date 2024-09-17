@@ -99,7 +99,7 @@ public class PatientDetailsDTO {
 
     private String updatedAt;
 
-    private Long programId;
+    private String programId;
 
     private String createdBy;
 

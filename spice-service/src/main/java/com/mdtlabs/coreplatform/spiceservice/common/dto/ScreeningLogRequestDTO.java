@@ -4,6 +4,7 @@ import com.mdtlabs.coreplatform.spiceservice.common.dto.pregnancy.PregnancyAncDT
 import lombok.Data;
 
 import java.util.Date;
+import java.util.List;
 import java.util.Map;
 
 /**
@@ -32,10 +33,10 @@ public class ScreeningLogRequestDTO {
         private BioDataDTO bioData;
         private String longitude;
         private Map<String, String> substanceAbuse;
-        private Date dateOfBirth;
         private MentalHealthDTO phq4;
         private String unitMeasurement;
         private Long referredSiteId;
+        private List<String> referredReasons;
         private Long siteId;
         private Long userId;
         private String category;
