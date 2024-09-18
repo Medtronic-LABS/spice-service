@@ -31,9 +31,9 @@ public class BpLogDTO {
     private String riskLevel;
     private Date bpTakenOn;
     private Date createdAt;
-    private String organizationId;
     private String assessmentOrganizationId;
     private String relatedPersonFhirId;
     private String encounterId;
     private List<String> symptoms;
+    private ProvenanceDTO provenance;
 }

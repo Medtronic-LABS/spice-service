@@ -84,20 +84,8 @@ public class GlucoseLogServiceImpl implements GlucoseLogService {
      */
     private EncounterDetailsDTO constructEncounterDetailDTO(GlucoseLogDTO glucoseLogDTO) {
         EncounterDetailsDTO encounterDetailsDTO = new EncounterDetailsDTO();
-        encounterDetailsDTO.setProvenance(constructProvenanceDTO(glucoseLogDTO));
+        encounterDetailsDTO.setProvenance(glucoseLogDTO.getProvenance());
         return encounterDetailsDTO;
-    }
-
-    /**
-     * Construct the provenance details using bp log details
-     *
-     * @param glucoseLogDTO bp log details
-     * @return ProvenanceDTO
-     */
-    private ProvenanceDTO constructProvenanceDTO(GlucoseLogDTO glucoseLogDTO) {
-        ProvenanceDTO provenanceDTO = new ProvenanceDTO();
-        provenanceDTO.setOrganizationId(glucoseLogDTO.getAssessmentOrganizationId());
-        return provenanceDTO;
     }
 
     /**

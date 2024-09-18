@@ -103,20 +103,8 @@ public class BpLogServiceImpl implements BpLogService {
 	 */
 	private EncounterDetailsDTO constructEncounterDetailDTO(BpLogDTO bpLogDTO) {
 		EncounterDetailsDTO encounterDetailsDTO = new EncounterDetailsDTO();
-		encounterDetailsDTO.setProvenance(constructProvenanceDTO(bpLogDTO));
+		encounterDetailsDTO.setProvenance(bpLogDTO.getProvenance());
 		return encounterDetailsDTO;
-	}
-
-	/**
-	 * Construct the provenance details using bp log details
-	 *
-	 * @param bpLogDTO bp log details
-	 * @return ProvenanceDTO
-	 */
-	private ProvenanceDTO constructProvenanceDTO(BpLogDTO bpLogDTO) {
-		ProvenanceDTO provenanceDTO = new ProvenanceDTO();
-		provenanceDTO.setOrganizationId(bpLogDTO.getAssessmentOrganizationId());
-		return provenanceDTO;
 	}
 
 	/**

@@ -34,4 +34,5 @@ public class GlucoseLogDTO {
     private String assessmentOrganizationId;
     private String encounterId;
     private List<String> symptoms;
+    private ProvenanceDTO provenance;
 }
