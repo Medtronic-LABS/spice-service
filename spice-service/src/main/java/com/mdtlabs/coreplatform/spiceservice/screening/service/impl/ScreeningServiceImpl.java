@@ -5,15 +5,16 @@ import com.mdtlabs.coreplatform.commonservice.common.exception.DataNotFoundExcep
 import com.mdtlabs.coreplatform.spiceservice.apiinterface.FhirServiceApiInterface;
 import com.mdtlabs.coreplatform.spiceservice.common.Constants;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.BioDataDTO;
+import com.mdtlabs.coreplatform.spiceservice.common.dto.DashboardDetails;
+import com.mdtlabs.coreplatform.spiceservice.common.dto.DashboardDetailsRequestDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.ScreeningLogRequestDTO;
 import com.mdtlabs.coreplatform.spiceservice.customizedmodules.service.CustomizedModulesService;
 import com.mdtlabs.coreplatform.spiceservice.screening.service.ScreeningService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
-import java.util.List;
-import java.util.Map;
 import java.util.Objects;
+
 
 /**
  * <p>
@@ -53,10 +54,23 @@ public class ScreeningServiceImpl implements ScreeningService {
         if (!Objects.isNull(screeningLogRequestDTO.getCustomizedWorkflows())
                 && !screeningLogRequestDTO.getCustomizedWorkflows().isEmpty()) {
             if (Objects.isNull(screeningLogRequestDTO.getRelatedPersonFhirId())) {
-               throw new DataNotFoundException(8001);
+                throw new DataNotFoundException(8001);
             }
             customizedModulesService.createCustomizedModules(screeningLogRequestDTO.getCustomizedWorkflows(),
                     Constants.WORKFLOW_SCREENING, screeningLogRequestDTO.getRelatedPersonFhirId(), screeningLogRequestDTO.getFhirId());
         }
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    @Override
+    public DashboardDetails getPatientCountOfUsers(DashboardDetailsRequestDTO request) throws RuntimeException {
+        DashboardDetails response = fhirServiceApiInterface.getPatientCount(CommonUtil.getAuthToken()
+                , CommonUtil.getClient(), request);
+        if (Objects.isNull(response)) {
+            throw new RuntimeException("Error during retrieving patient count from fhir server");
+        }
+        return response;
     }
 }

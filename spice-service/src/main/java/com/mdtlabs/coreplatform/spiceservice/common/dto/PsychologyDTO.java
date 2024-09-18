@@ -15,9 +15,13 @@ import java.util.List;
  * @author Shrikanth Created on September 27, 2024.
  */
 @Data
-public class PsychologyDTO extends CommonRequestDTO {
+public class PsychologyDTO {
 
     private List<NoteAssessment> noteAssessments;
+
+    private Long patientVisitId;
+
+    private Long memberReferenceId;
 
     private UserDTO userDTO;
 

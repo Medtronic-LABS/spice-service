@@ -1,5 +1,7 @@
 package com.mdtlabs.coreplatform.spiceservice.screening.controller;
 
+import com.mdtlabs.coreplatform.spiceservice.common.dto.DashboardDetails;
+import com.mdtlabs.coreplatform.spiceservice.common.dto.DashboardDetailsRequestDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.ScreeningLogRequestDTO;
 import com.mdtlabs.coreplatform.spiceservice.message.SuccessCode;
 import com.mdtlabs.coreplatform.spiceservice.message.SuccessResponse;
@@ -42,5 +44,18 @@ public class ScreeningController {
     @PostMapping("/create")
     public SuccessResponse<Boolean> processScreeningLog(@RequestBody ScreeningLogRequestDTO request) throws Exception {
         return new SuccessResponse<>(SuccessCode.SCREENING_LOG_CREATED, screeningService.processScreeningLog(request), HttpStatus.OK);
+    }
+
+    /**
+     * <p>
+     * Method used to get the user's patient count details for given fhir id.
+     * <p/>
+     *
+     * @param request Patient request DTO
+     * @return Patient dashboard count information.
+     */
+    @PostMapping("/dashboard-count")
+    public SuccessResponse<DashboardDetails> getCountOfUser(@RequestBody DashboardDetailsRequestDTO request) throws RuntimeException{
+        return new SuccessResponse<>(SuccessCode.PATIENTS_COUNT_FETCHED, screeningService.getPatientCountOfUsers(request), HttpStatus.OK);
     }
 }
