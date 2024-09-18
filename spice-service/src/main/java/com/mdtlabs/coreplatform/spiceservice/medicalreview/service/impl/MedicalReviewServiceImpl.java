@@ -20,6 +20,8 @@ import com.mdtlabs.coreplatform.spiceservice.common.dto.MedicalReviewRequestDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.MedicalReviewPregnancySummaryDetailsDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.MotherAndNeonateSumaryDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.MotherNeonateDTO;
+import com.mdtlabs.coreplatform.spiceservice.common.dto.NCDMedicalReviewDTO;
+import com.mdtlabs.coreplatform.spiceservice.common.dto.NcdMedicalReviewResponse;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.ObservationDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.PatientStatusDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.PregnancyInfo;
@@ -430,6 +432,20 @@ public class MedicalReviewServiceImpl implements MedicalReviewService {
     public PatientStatusDTO getPatientStatusDetails(PatientStatusDTO patientStatusDto) {
         return fhirServiceApiInterface.getPatientStatusDetails(CommonUtil.getAuthToken(), CommonUtil.getClient(),
                 patientStatusDto);
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    public Map<String, String> createNcdMedicalReview(NCDMedicalReviewDTO request) {
+        return fhirServiceApiInterface.createNcdMedicalReview(CommonUtil.getAuthToken(), CommonUtil.getClient(), request);
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    public NcdMedicalReviewResponse ncdMedicalReviewSummary(MedicalReviewRequestDTO request) {
+        return fhirServiceApiInterface.getNcdMedicalReviewDetails(CommonUtil.getAuthToken(), CommonUtil.getClient(), request);
     }
 
 }

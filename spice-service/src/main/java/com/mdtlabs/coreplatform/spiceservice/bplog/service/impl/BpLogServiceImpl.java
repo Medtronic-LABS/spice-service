@@ -50,6 +50,7 @@ public class BpLogServiceImpl implements BpLogService {
 	public BpLogDTO addBpLog(BpLogDTO bpLogDTO) {
 		Logger.logInfo("In BpLogServiceImpl, create new bp log information");
 		validateBpLogDTO(bpLogDTO);
+		bpLogDTO.setType(Constants.ASSESSMENT_TYPE_MEDICAL_REVIEW);
 		fhirServiceApiInterface.assessmentCreate(CommonUtil.getAuthToken(), CommonUtil.getClient(),
 				constructAssessmentDTO(bpLogDTO));
 		// TODO nextBpAssessmentDate calculation based on the patient treatment plan

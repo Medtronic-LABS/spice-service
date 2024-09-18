@@ -102,4 +102,7 @@ public class AssessmentDTO {
 
     private MentalHealthDTO gad7;
 
+    private Long siteId;
+
+    private Long userId;
 }

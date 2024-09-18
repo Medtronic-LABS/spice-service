@@ -287,4 +287,10 @@ public class Constants {
     public static final String EMPOWER_HEALTH_NCD = "Empower Health NCD";
     public static final String AFRICA ="AFRICA";
 
+    //bp and bg types
+    public static final String ASSESSMENT_TYPE_SCREENING = "screening";
+    public static final String ASSESSMENT_TYPE_ASSESSMENT = "assessment";
+    public static final String ASSESSMENT_TYPE_MEDICAL_REVIEW = "medicalreview";
+
+
 }

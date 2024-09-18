@@ -12,6 +12,8 @@ import com.mdtlabs.coreplatform.spiceservice.common.dto.MedicalReviewHistoryDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.MedicalReviewRequestDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.MotherAndNeonateSumaryDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.MotherNeonateDTO;
+import com.mdtlabs.coreplatform.spiceservice.common.dto.NCDMedicalReviewDTO;
+import com.mdtlabs.coreplatform.spiceservice.common.dto.NcdMedicalReviewResponse;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.PatientStatusDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.RequestDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.UnderFiveIccmDTO;
@@ -224,5 +226,21 @@ public interface MedicalReviewService {
      * @return {@link PatientStatusDTO} - Patient status details
      */
     PatientStatusDTO getPatientStatusDetails(PatientStatusDTO patientStatusDto);
+
+    /**
+     * Creates Ncd medical review.
+     * 
+     * @param request
+     * @return Map<String, String>
+     */
+    Map<String, String> createNcdMedicalReview(NCDMedicalReviewDTO request);
+
+     /**
+     * Get medical review details.
+     * 
+     * @param request
+     * @return
+     */
+    NcdMedicalReviewResponse ncdMedicalReviewSummary(MedicalReviewRequestDTO request);
 
 }

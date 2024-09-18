@@ -24,6 +24,8 @@ import com.mdtlabs.coreplatform.spiceservice.common.dto.MedicalReviewRequestDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.MotherAndNeonateSumaryDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.MotherDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.MotherNeonateDTO;
+import com.mdtlabs.coreplatform.spiceservice.common.dto.NCDMedicalReviewDTO;
+import com.mdtlabs.coreplatform.spiceservice.common.dto.NcdMedicalReviewResponse;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.ObservationDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.PncMedicalReviewDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.RequestDTO;
@@ -318,6 +320,28 @@ public class MedicalReviewController {
     public SuccessResponse<PatientStatusDTO> getPatientStatusDetails(@RequestBody PatientStatusDTO patientStatus) {
         return new SuccessResponse<PatientStatusDTO>(SuccessCode.GOT_PATIENT_STATUS_DETAILS,
                 medicalReviewService.getPatientStatusDetails(patientStatus), HttpStatus.OK);
+    }
+
+    /**
+     * Used to create or update the patient status
+     * <p/>
+     *
+     * @param patientStatus The {@link PatientStatusDTO} - Contains the patient status details.
+     */
+    @PostMapping("/ncd/create")
+    public SuccessResponse<Map<String, String>> createNcdMedicalReview(@RequestBody NCDMedicalReviewDTO request) {
+        return new SuccessResponse<>(SuccessCode.MEDICAL_REVIEW_CREATED, medicalReviewService.createNcdMedicalReview(request), HttpStatus.CREATED) ;
+    }
+
+    /**
+     * Used to create or update the patient status
+     * <p/>
+     *
+     * @param patientStatus The {@link PatientStatusDTO} - Contains the patient status details.
+     */
+    @PostMapping("/ncd/details")
+    public SuccessResponse<NcdMedicalReviewResponse> getNcdMedicalReviewDetails(@RequestBody MedicalReviewRequestDTO request) {
+        return new SuccessResponse<>(SuccessCode.MEDICAL_REVIEW_CREATED, medicalReviewService.ncdMedicalReviewSummary(request), HttpStatus.OK) ;
     }
 }
 

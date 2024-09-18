@@ -47,6 +47,8 @@ import com.mdtlabs.coreplatform.spiceservice.common.dto.MedicalReviewPregnancyDT
 import com.mdtlabs.coreplatform.spiceservice.common.dto.MedicalReviewPregnancySummaryDetailsDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.MedicalReviewRequestDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.MotherNeonateDTO;
+import com.mdtlabs.coreplatform.spiceservice.common.dto.NCDMedicalReviewDTO;
+import com.mdtlabs.coreplatform.spiceservice.common.dto.NcdMedicalReviewResponse;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.ObservationDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.PatientBpLogsDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.PatientDTO;
@@ -898,4 +900,30 @@ public interface FhirServiceApiInterface {
     @PostMapping("mentalhealth/create")
     public ResponseEntity<String> createMentalHealth(@RequestHeader("Authorization") String token,
             @RequestHeader("client") String client, @RequestBody AssessmentDTO request);
+
+	/**
+	 * Creats NCD medical review
+	 * 
+	 * @param authToken
+	 * @param client
+	 * @param request
+	 * @return
+	 * @throws FeignException
+	 */
+	@PostMapping("/medical-review/ncd/create")
+	public Map<String, String> createNcdMedicalReview(@RequestHeader("Authorization") String authToken, @RequestHeader("client") String client,
+															@RequestBody NCDMedicalReviewDTO request) throws FeignException;
+
+	/**
+	 * Gets NCD medical review details.
+	 * 
+	 * @param authToken
+	 * @param client
+	 * @param request
+	 * @return
+	 * @throws FeignException
+	 */																																		
+	@PostMapping("/medical-review/ncd/details")
+	public NcdMedicalReviewResponse getNcdMedicalReviewDetails(@RequestHeader("Authorization") String authToken, @RequestHeader("client") String client,
+															@RequestBody MedicalReviewRequestDTO request) throws FeignException;
 }
