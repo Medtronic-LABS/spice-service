@@ -15,6 +15,7 @@ import com.mdtlabs.coreplatform.commonservice.common.model.dto.VillageDTO;
 import com.mdtlabs.coreplatform.spiceservice.apiinterface.AdminServiceApiInterface;
 import com.mdtlabs.coreplatform.spiceservice.apiinterface.FhirServiceApiInterface;
 import com.mdtlabs.coreplatform.spiceservice.common.Constants;
+import com.mdtlabs.coreplatform.spiceservice.common.dto.ConfirmDiagnosisDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.DiagnosisDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.DiagnosisDTO.DiseaseDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.FollowUpDTO;
@@ -162,6 +163,14 @@ public class PatientServiceImpl implements PatientService {
     @Override
     public List<DiseaseDTO> getPatientDiagnosis(RequestDTO request) {
         return fhirServiceApiInterface.getPatientDiagnosis(CommonUtil.getAuthToken(), CommonUtil.getClient(), request);
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    @Override
+    public ConfirmDiagnosisDTO getPatientDiagnosisDetails(RequestDTO request) {
+        return fhirServiceApiInterface.getPatientDiagnosisDetails(CommonUtil.getAuthToken(), CommonUtil.getClient(), request);
     }
 
 

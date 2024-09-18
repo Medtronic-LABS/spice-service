@@ -1,5 +1,9 @@
 package com.mdtlabs.coreplatform.spiceservice.apiinterface;
 
+import feign.FeignException;
+
+import com.mdtlabs.coreplatform.spiceservice.common.dto.ConfirmDiagnosisDTO;
+import com.mdtlabs.coreplatform.spiceservice.common.dto.PatientValidationResponseDTO;
 import java.util.List;
 import java.util.Map;
 
@@ -652,6 +656,20 @@ public interface FhirServiceApiInterface {
     public List<DiseaseDTO> getPatientDiagnosis(@RequestHeader("Authorization") String token, @RequestHeader("client") String client, @RequestBody RequestDTO request);
 
     /**
+     * Retrieves the diagnosis details for a patient.
+     * <p>
+     * This endpoint accepts a {@link RequestDTO} containing the patient's ID and returns a list
+     * of diagnosis details for the patient.
+     * </p>
+     *
+     * @param request The {@link RequestDTO} containing the patient's ID.
+     * @return A list of {@link DiseaseDTO} containing the diagnosis details for the patient.
+     */
+    @PostMapping("/patient/get-diagnosis-details")
+    public ConfirmDiagnosisDTO getPatientDiagnosisDetails(@RequestHeader("Authorization") String token, @RequestHeader("client") String client, @RequestBody RequestDTO request);
+
+
+    /**
      * Endpoint for listing Medication request
      * This method handles HTTP POST requests to listing MedicationRequest.
      *
@@ -860,7 +878,7 @@ public interface FhirServiceApiInterface {
      * @param request - Patient status details.
      */
     @PostMapping("/medical-review/patient-status/create")
-    public void createPatientStatus(@RequestHeader("Authorization") String token, @RequestHeader("client") String client,
+    public PatientStatusDTO createPatientStatus(@RequestHeader("Authorization") String token, @RequestHeader("client") String client,
                                                 @RequestBody PatientStatusDTO request);
 
     /**
@@ -1055,7 +1073,7 @@ public interface FhirServiceApiInterface {
                                         @RequestBody PsychologyDTO request);
 
     /**
-     * Gets Psychology note details of a patient.                                   
+     * Gets Psychology note details of a patient.
      * @param request Request data with patientTrackId
      * @return PregnancyDetailsDTO object.
      */

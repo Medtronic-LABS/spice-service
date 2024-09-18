@@ -89,6 +89,10 @@ public class RequestDTO {
 
     private String encounterType;
 
+    private boolean isLatestRequired;
+
+    public List<String> diagnosisType;
+
     private String comments;
 
     private String roleName;

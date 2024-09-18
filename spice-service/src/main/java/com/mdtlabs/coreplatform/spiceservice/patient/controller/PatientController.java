@@ -14,6 +14,9 @@ import org.springframework.web.bind.annotation.RestController;
 
 import com.mdtlabs.coreplatform.commonservice.common.logger.Logger;
 import com.mdtlabs.coreplatform.spiceservice.common.Constants;
+import com.mdtlabs.coreplatform.spiceservice.common.dto.ConfirmDiagnosisDTO;
+import com.mdtlabs.coreplatform.spiceservice.common.dto.PatientDetailsDTO;
+import com.mdtlabs.coreplatform.spiceservice.common.dto.PatientRequestDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.DiagnosisDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.DiagnosisDTO.DiseaseDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.PatientDTO;
@@ -203,6 +206,21 @@ public class PatientController {
     @PostMapping("/diagnosis-details")
     public SuccessResponse<DiseaseDTO> getPatientDiagnosis(@RequestBody RequestDTO request) {
         return new SuccessResponse<>(SuccessCode.PATIENT_DIAGNOSIS, patientService.getPatientDiagnosis(request), HttpStatus.OK);
+    }
+
+    /**
+     * Retrieves diagnosis details for a patient.
+     * <p>
+     * This endpoint accepts a {@link RequestDTO} identifying the patient and returns detailed information
+     * about the patient's diagnosis.
+     * </p>
+     *
+     * @param request The {@link RequestDTO} identifying the patient.
+     * @return A {@link SuccessResponse} containing detailed diagnosis information.
+     */
+    @PostMapping("/get-diagnosis-details")
+    public SuccessResponse<ConfirmDiagnosisDTO> getPatientDiagnosisDetails(@RequestBody RequestDTO request) {
+        return new SuccessResponse<>(SuccessCode.PATIENT_DIAGNOSIS, patientService.getPatientDiagnosisDetails(request), HttpStatus.OK);
     }
 
     /**

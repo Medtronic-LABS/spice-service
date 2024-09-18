@@ -2,6 +2,7 @@ package com.mdtlabs.coreplatform.spiceservice.common.dto;
 
 import java.util.Date;
 import java.util.List;
+import java.util.Map;
 
 import com.mdtlabs.coreplatform.spiceservice.common.dto.pregnancy.PregnancyAncDTO;
 import lombok.Data;
@@ -157,8 +158,6 @@ public class PatientDetailsDTO {
 
     private Boolean initialMedicalReview;
 
-    private Boolean isConfirmDiagnosis;
-
     private Boolean isHtnDiagnosis;
 
     private Boolean isDiabetesDiagnosis;
@@ -170,6 +169,8 @@ public class PatientDetailsDTO {
     private String nextBgAssessmentDate;
 
     private String nextMedicalReviewDate;
+
+    private ConfirmDiagnosisDTO confirmDiagnosis;
 
     private Boolean isReferred;
 

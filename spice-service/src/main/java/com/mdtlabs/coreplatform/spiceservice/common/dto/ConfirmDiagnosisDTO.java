@@ -1,6 +1,7 @@
 package com.mdtlabs.coreplatform.spiceservice.common.dto;
 
 import java.util.List;
+import java.util.Map;
 
 import lombok.Data;
 
@@ -21,5 +22,11 @@ public class ConfirmDiagnosisDTO {
     private String diagnosisNotes;
 
     private ProvenanceDTO provenanceDTO;
+
+    private Boolean isConfirmDiagnosis;
+
+    private List<Map<String, String>> diagnosis;
+
+    private List<String> mentalHealthLevels;
 
 }

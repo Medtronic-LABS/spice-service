@@ -212,7 +212,7 @@ public interface MedicalReviewService {
      *
      * @param patientStatusDto The {@link PatientStatusDTO} - Contains the patient status details.
      */
-    void createPatientStatus(PatientStatusDTO patientStatusDto);
+    PatientStatusDTO createPatientStatus(PatientStatusDTO patientStatusDto);
 
     /**
      * <p>

@@ -17,6 +17,7 @@ import org.springframework.http.ResponseEntity;
 
 import static org.mockito.Mockito.when;
 
+import com.mdtlabs.coreplatform.spiceservice.common.dto.ConfirmDiagnosisDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.DiagnosisDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.PatientDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.PatientDetailsDTO;
@@ -157,6 +158,19 @@ class PatientControllerTest {
 
         //then
         SuccessResponse<DiagnosisDTO.DiseaseDTO> response = patientController.getPatientDiagnosis(requestDTO);
+        Assertions.assertNotNull(response);
+    }
+
+    @Test
+    void getPatientDiagnosisDetails() {
+        //given
+        RequestDTO requestDTO = new RequestDTO();
+
+        //when
+        when(patientService.getPatientDiagnosisDetails(requestDTO)).thenReturn(new ConfirmDiagnosisDTO());
+
+        //then
+        SuccessResponse<ConfirmDiagnosisDTO> response = patientController.getPatientDiagnosisDetails(requestDTO);
         Assertions.assertNotNull(response);
     }
 

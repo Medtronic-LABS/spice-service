@@ -307,8 +307,7 @@ public class MedicalReviewController {
      */
     @PostMapping("/patient-status/create")
     public SuccessResponse<PatientStatusDTO> createPatientStatus(@RequestBody PatientStatusDTO patientStatus) {
-        medicalReviewService.createPatientStatus(patientStatus);
-        return new SuccessResponse<>(SuccessCode.PATIENT_STATUS_UPDATE, HttpStatus.OK);
+        return new SuccessResponse<>(SuccessCode.PATIENT_STATUS_UPDATE, medicalReviewService.createPatientStatus(patientStatus), HttpStatus.OK);
     }
 
     /**
