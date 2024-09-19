@@ -40,6 +40,6 @@ public class ClinicalSummaryAndSignsDTO {
 
     private Boolean exclusiveBreastFeeding;
 
-    private String muac;
+    private String muacStatus;
 
 }
