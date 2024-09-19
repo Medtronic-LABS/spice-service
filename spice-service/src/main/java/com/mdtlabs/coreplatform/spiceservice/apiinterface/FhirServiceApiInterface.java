@@ -276,6 +276,18 @@ public interface FhirServiceApiInterface {
     public Map<String, Object> getPatientList(@RequestHeader("Authorization") String token, @RequestHeader("client") String client, @RequestBody PatientRequestDTO patientRequestDTO) throws FeignException;
 
     /**
+     * To Get list of patients
+     *
+     * @param token             auth token
+     * @param client            auth client
+     * @param patientRequestDTO Request DTO
+     * @return PatientDTO Object
+     * @throws FeignException
+     */
+    @PostMapping("/patient/ncd-list")
+    Map<String, Object> getPatientNcdList(@RequestHeader("Authorization") String token, @RequestHeader("client") String client, @RequestBody PatientRequestDTO patientRequestDTO) throws FeignException;
+
+    /**
      * Get patient vitals information from member
      *
      * @param token   auth token

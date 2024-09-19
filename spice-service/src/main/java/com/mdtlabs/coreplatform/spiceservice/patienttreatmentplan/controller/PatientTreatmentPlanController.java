@@ -49,7 +49,6 @@ public class PatientTreatmentPlanController {
      * @return PatientTreatmentPlan Entity
      */
 	@PostMapping("/details")
-	@TenantValidation
 	public SuccessResponse<TreatmentPlanResponseDTO> getPatientTreatmentPlan(@RequestBody RequestDTO request) {
 	    Logger.logDebug("In PatientTreatmentPlanController, get patient treatment plan");
 		return new SuccessResponse<>(SuccessCode.GET_TREATMENTPLAN,
@@ -65,7 +64,6 @@ public class PatientTreatmentPlanController {
 	* @return Boolean - true or false
 	*/
 	@PostMapping("/update")
-	@TenantValidation
 	public SuccessResponse<Boolean> updateTreatmentPlanData(@Valid @RequestBody
     TreatmentPlanDTO treatmentPlanDTO) {
         Logger.logDebug("In PatientTreatmentPlanController, update patient treatment plan");

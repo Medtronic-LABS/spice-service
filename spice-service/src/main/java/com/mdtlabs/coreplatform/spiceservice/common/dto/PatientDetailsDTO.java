@@ -176,4 +176,8 @@ public class PatientDetailsDTO {
     private String nextBgAssessmentDate;
 
     private String nextMedicalReviewDate;
+
+    private Boolean isReferred;
+
+    private boolean isInitialReviewed;
 }

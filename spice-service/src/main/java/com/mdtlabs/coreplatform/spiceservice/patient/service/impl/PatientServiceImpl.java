@@ -95,6 +95,9 @@ public class PatientServiceImpl implements PatientService {
      */
     @Override
     public Map<String, Object> getPatientList(PatientRequestDTO patientRequestDTO) {
+        if(Constants.AFRICA.equalsIgnoreCase(patientRequestDTO.getRequestFrom())){
+            return fhirServiceApiInterface.getPatientNcdList(CommonUtil.getAuthToken(), CommonUtil.getClient(), patientRequestDTO);
+        }
         List<Long> villageIds = adminServiceApiInterface.getFacilityVillagesByTenantId(
                 CommonUtil.getAuthToken(), CommonUtil.getClient(), UserSelectedTenantContextHolder.get());
         patientRequestDTO.setVillageIds(villageIds);

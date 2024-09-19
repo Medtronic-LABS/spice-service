@@ -70,8 +70,8 @@ public class PatientController {
      */
     @PostMapping("/list")
     public SuccessResponse<Map<String, Object>> getPatient(@RequestBody PatientRequestDTO patientRequestDTO)  {
-        return new SuccessResponse<>(SuccessCode.PATIENT_SEARCH,
-                patientService. getPatientList(patientRequestDTO), HttpStatus.OK);
+        return new SuccessResponse<>(SuccessCode.GET_PATIENT_LIST,
+                patientService.getPatientList(patientRequestDTO), HttpStatus.OK);
     }
 
     /**
@@ -85,8 +85,8 @@ public class PatientController {
      */
     @PostMapping("/search")
     public SuccessResponse<Map<String, Object>> searchPatient(@RequestBody PatientRequestDTO patientRequestDTO) {
-        if(patientRequestDTO.getRequestFrom().equalsIgnoreCase(Constants.AFRICA)){
-            return new SuccessResponse<>(SuccessCode.GET_PATIENT_LIST,
+        if(Constants.AFRICA.equalsIgnoreCase(patientRequestDTO.getRequestFrom())){
+            return new SuccessResponse<>(SuccessCode.PATIENT_SEARCH,
                     patientService.searchPatients(patientRequestDTO), HttpStatus.OK);
         }
         return new SuccessResponse<>(SuccessCode.PATIENT_SEARCH, patientService.searchPatient(patientRequestDTO), HttpStatus.OK);
@@ -103,7 +103,7 @@ public class PatientController {
      */
     @PostMapping("/patientDetails")
     public SuccessResponse<PatientDetailsDTO> getPatientDetails(@RequestBody PatientDTO patientDTO) {
-        if (patientDTO.getRequestFrom().equalsIgnoreCase(Constants.AFRICA)) {
+        if (Constants.AFRICA.equalsIgnoreCase(patientDTO.getRequestFrom())) {
             return new SuccessResponse<>(SuccessCode.GET_PATIENT_DETAILS,
                     patientService.searchPatientDetails(patientDTO), HttpStatus.OK);
         }
