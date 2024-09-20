@@ -9,7 +9,9 @@ import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 import org.springframework.stereotype.Repository;
 
+import com.mdtlabs.coreplatform.commonservice.common.Constants;
 import com.mdtlabs.coreplatform.commonservice.common.model.entity.ClinicalWorkflow;
+import com.mdtlabs.coreplatform.commonservice.common.model.entity.HealthFacility;
 
 /**
  * <p>
@@ -29,6 +31,9 @@ public interface ClinicalWorkflowRepository extends JpaRepository<ClinicalWorkfl
             + " AND workflow.isDeleted=false AND workflow.isActive=true AND workflow.moduleType is not null "
             + " AND (COALESCE(:searchTerm) IS NULL OR lower(workflow.name) "
             + " LIKE CONCAT('%',lower(CAST(:searchTerm AS text)),'%')) order by updatedAt";
+
+    public static String GET_BY_CUSTOMIZATION_ID = "SELECT healthFacility FROM HealthFacility AS healthFacility JOIN "
+            + "healthFacility.customizedWorkflows as workflow where workflow.id=:id and healthFacility.isDeleted=false";
 
     /**
      * Checks if a ClinicalWorkflow exists by name (ignoring case), country ID, and not marked as deleted.
@@ -98,5 +103,17 @@ public interface ClinicalWorkflowRepository extends JpaRepository<ClinicalWorkfl
     @Query(value = WORKFLOW_LIST)
     Page<ClinicalWorkflow> getDistrictWorkflows(@Param("countryId") long countryId,
         @Param("searchTerm") String searchTerm, Pageable pageable);
-    
+
+    /**
+     * <p>
+     * Finds account with give customized workflow ID
+     * </p>
+     *
+     * @param id - customized workflow ID
+     * @return List - List of account entity
+     */
+    @Query(value = GET_BY_CUSTOMIZATION_ID)
+    List<HealthFacility> getHealthFacilityByCustomizedWorkflowIds(@Param(Constants.ID) long id);
+
+
 }

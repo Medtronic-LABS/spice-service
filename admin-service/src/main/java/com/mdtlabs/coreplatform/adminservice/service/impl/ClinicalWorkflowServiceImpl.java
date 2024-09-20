@@ -20,6 +20,7 @@ import com.mdtlabs.coreplatform.commonservice.common.exception.DataNotFoundExcep
 import com.mdtlabs.coreplatform.commonservice.common.model.dto.ResponseListDTO;
 import com.mdtlabs.coreplatform.commonservice.common.model.dto.SearchRequestDTO;
 import com.mdtlabs.coreplatform.commonservice.common.model.entity.ClinicalWorkflow;
+import com.mdtlabs.coreplatform.commonservice.common.model.entity.HealthFacility;
 import com.mdtlabs.coreplatform.commonservice.common.util.Pagination;
 
 /**
@@ -98,6 +99,10 @@ public class ClinicalWorkflowServiceImpl implements ClinicalWorkflowService {
     public boolean removeWorkflowById(long id) {
         if (Constants.ZERO == id) {
             throw new DataNotAcceptableException(1003);
+        }
+        List<HealthFacility> healthFacilities = workflowRepository.getHealthFacilityByCustomizedWorkflowIds(id);
+        if (!Objects.isNull(healthFacilities) && !healthFacilities.isEmpty()) {
+            throw new BadRequestException(2204);
         }
 
         ClinicalWorkflow existingWorkflow = workflowRepository.findByIdAndIsDeletedFalse(id);
