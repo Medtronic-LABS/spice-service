@@ -151,8 +151,6 @@ public class PatientDetailsDTO {
 
     private List<BpLogDetailsDTO> bpLogDetails;
 
-    private PregnancyAncDTO pregnancyAncDTO;
-
     private Boolean isPhq9;
 
     private Boolean redRiskPatient;
@@ -166,10 +164,6 @@ public class PatientDetailsDTO {
     private Boolean isDiabetesDiagnosis;
 
     private Boolean isGestationalDiabetes;
-
-    private String lastMenstrualPeriodDate;
-
-    private String estimatedDeliveryDate;
 
     private String nextBpAssessmentDate;
 
