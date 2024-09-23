@@ -23,7 +23,7 @@ import com.mdtlabs.coreplatform.adminservice.model.entity.Classification;
 public interface ClassificationRepository extends JpaRepository<Classification, Long> {
 
     String GET_CLASSIFICATIONS = "From Classification as classification where classification.country.id=:countryId"
-            + " AND isDeleted = false";
+            + " AND classification.isDeleted = false AND classification.isActive = true";
 
     /**
      * Retrieves a list of Classifications for a given country that are not marked as deleted.
