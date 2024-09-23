@@ -3,6 +3,7 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Objects;
 import java.util.Set;
+import java.util.stream.Collectors;
 
 import org.modelmapper.ModelMapper;
 import org.modelmapper.convention.MatchingStrategies;
@@ -30,6 +31,7 @@ import com.mdtlabs.coreplatform.commonservice.common.model.entity.HealthFacility
 import com.mdtlabs.coreplatform.commonservice.common.model.entity.Program;
 import com.mdtlabs.coreplatform.commonservice.common.util.Pagination;
 
+import com.mdtlabs.coreplatform.commonservice.common.model.entity.BaseEntity;
 import org.modelmapper.TypeToken;
 
 
@@ -99,7 +101,12 @@ public class ProgramServiceImpl implements ProgramService {
             throw new DataNotAcceptableException(12012);
         }
         Program program = getProgramById(requestDto.getId(), requestDto.getTenantId(), Boolean.FALSE);      
-          
+		program.setHealthFacilities(
+		program.getHealthFacilities()
+			.stream()
+			.filter(BaseEntity::isActive)
+			.collect(Collectors.toSet())
+        );
         return mapper.map(program, ProgramDetailsDTO.class);
     }
 	
