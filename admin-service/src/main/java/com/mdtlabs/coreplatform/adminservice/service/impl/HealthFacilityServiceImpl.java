@@ -83,7 +83,10 @@ public class HealthFacilityServiceImpl implements HealthFacilityService {
         ModelMapper mapper = new ModelMapper();
         HealthFacility healthFacility = mapper.map(request, HealthFacility.class);
         List<Village> villages = villageRepository.findByIdInAndIsDeletedAndIsActive(request.getLinkedVillageIds(), false, true);
-        List<ClinicalWorkflow> clinicalWorkflows = clinicalWorkflowService.getWorkflowsByIds(request.getClinicalWorkflowIds());
+        List<Long> workflowIds = new ArrayList<>();
+        workflowIds.addAll(request.getClinicalWorkflowIds());
+        workflowIds.addAll(request.getCustomizedWorkflowIds());
+        List<ClinicalWorkflow> clinicalWorkflows = clinicalWorkflowService.getWorkflowsByIds(workflowIds);
         List<ClinicalWorkflow> healthFacilityclinicalWorkflows = clinicalWorkflows.stream().filter(workflow ->
             workflow.getModuleType().equals(Constants.CLINICAL)).toList();
         List<ClinicalWorkflow> healthFacilitycustomizedWorkflows = clinicalWorkflows.stream().filter(workflow ->
@@ -147,8 +150,16 @@ public class HealthFacilityServiceImpl implements HealthFacilityService {
             healthFacility.setLinkedVillages(villages);
         }
         if (!Objects.isNull(request.getClinicalWorkflowIds()) && !request.getClinicalWorkflowIds().isEmpty()) {
-            List<ClinicalWorkflow> clinicalWorkflows = clinicalWorkflowService.getWorkflowsByIds(request.getClinicalWorkflowIds());
-            healthFacility.setClinicalWorkflows(clinicalWorkflows);
+            List<Long> workflowIds = new ArrayList<>();
+            workflowIds.addAll(request.getClinicalWorkflowIds());
+            workflowIds.addAll(request.getCustomizedWorkflowIds());
+            List<ClinicalWorkflow> clinicalWorkflows = clinicalWorkflowService.getWorkflowsByIds(workflowIds);
+            List<ClinicalWorkflow> healthFacilityclinicalWorkflows = clinicalWorkflows.stream().filter(workflow ->
+                    workflow.getModuleType().equals(Constants.CLINICAL)).collect(Collectors.toList());
+            List<ClinicalWorkflow> healthFacilitycustomizedWorkflows = clinicalWorkflows.stream().filter(workflow ->
+                    workflow.getModuleType().equals(Constants.CUSTOMIZED)).collect(Collectors.toList());
+            healthFacility.setClinicalWorkflows(healthFacilityclinicalWorkflows);
+            healthFacility.setCustomizedWorkflows(healthFacilitycustomizedWorkflows);
         }
         userServiceApiInterface.udpateHealthFacilityOrganization(CommonUtil.getAuthToken(), CommonUtil.getAuthCookie(), CommonUtil.getClient(), request);
         request.setFhirId(healthFacility.getFhirId());
