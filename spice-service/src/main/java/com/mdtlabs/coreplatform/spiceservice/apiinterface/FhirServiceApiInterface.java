@@ -974,4 +974,31 @@ public interface FhirServiceApiInterface {
     PregnancyDetailsDTO getPregnancyDetails(@RequestHeader("Authorization") String authToken,
                                             @RequestHeader("client") String client,
                                             @RequestBody RequestDTO requestData);
+    /** 
+     * <p>
+     *     This method used to create the lab test result.
+     * <p/>
+     *
+     * @param token  {@link String} The "Authorization" header is typically used to send a token or credentials to
+     *                  authenticate the user making the request is given.
+     * @param client - client to authenticate.
+     * @param labTestRequestDTO - Result create DTO with the lab test information.
+     */
+    @PostMapping("/investigation/result/create")
+    public void updateInvestigationResult(@RequestHeader("Authorization") String token, @RequestHeader("client") String client,
+                                                    @RequestBody LabTestRequestDTO labTestRequestDTO);
+
+    /**
+     * <p>
+     *     Review the lab test result entered by the lab technician.
+     * <p/>
+     *
+     * @param token  {@link String} The "Authorization" header is typically used to send a token or credentials to
+     *                  authenticate the user making the request is given.
+     * @param client - client to authenticate.
+     * @param requestDTO - Review comments and lab test id.
+     */
+    @PostMapping("/investigation/review")
+    public void reviewInvestigation(@RequestHeader("Authorization") String token, @RequestHeader("client") String client,
+                                                    @RequestBody RequestDTO requestDTO);
 }

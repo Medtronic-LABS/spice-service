@@ -3,6 +3,9 @@ package com.mdtlabs.coreplatform.spiceservice.labtest.service.impl;
 import java.util.List;
 import java.util.Map;
 
+import com.mdtlabs.coreplatform.commonservice.common.model.dto.SearchRequestDTO;
+import com.mdtlabs.coreplatform.spiceservice.apiinterface.AdminServiceApiInterface;
+import com.mdtlabs.coreplatform.spiceservice.common.dto.LabTestCustomizationDTO;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
@@ -19,6 +22,12 @@ public class InvestigationServiceImpl implements InvestigationService {
 
     @Autowired
     private FhirServiceApiInterface fhirServiceApiInterface;
+
+    private final AdminServiceApiInterface adminServiceApiInterface;
+
+    public InvestigationServiceImpl(AdminServiceApiInterface adminServiceApiInterface) {
+        this.adminServiceApiInterface = adminServiceApiInterface;
+    }
 
     /**
      *
@@ -67,5 +76,32 @@ public class InvestigationServiceImpl implements InvestigationService {
     public LabTestHistoryDTO getHistoryInvestigatedDetails(RequestDTO requestDTO) {
         return fhirServiceApiInterface.getHistoryInvestigatedDetails(CommonUtil.getAuthToken(),
                 CommonUtil.getClient(), requestDTO);
+    }
+
+    /**
+     *
+     * {@inheritDoc}
+     */
+    public LabTestCustomizationDTO getLabTestCustomization(SearchRequestDTO requestDTO) {
+        return adminServiceApiInterface.getLabTestCustomization(CommonUtil.getAuthToken(),
+                CommonUtil.getClient(), requestDTO);
+    }
+
+    /**
+     *
+     * {@inheritDoc}
+     */
+    public void updateInvestigationResult(LabTestRequestDTO labTestRequestDTO) {
+        fhirServiceApiInterface.updateInvestigationResult(CommonUtil.getAuthToken(),
+                CommonUtil.getClient(), labTestRequestDTO);
+    }
+
+    /**
+     *
+     * {@inheritDoc}
+     */
+    public void reviewInvestigation(RequestDTO request) {
+        fhirServiceApiInterface.reviewInvestigation(CommonUtil.getAuthToken(),
+                CommonUtil.getClient(), request);
     }
 }

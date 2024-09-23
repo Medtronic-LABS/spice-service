@@ -33,4 +33,12 @@ public class LabTestDTO {
 
     private LabTestCustomizationDTO labTestCustomization;
 
+    private String comments;
+
+    private String roleName;
+
+    private Boolean isReview;
+
+    private String resultUpdatedBy;
+
 }

@@ -14,6 +14,10 @@ public class LabTestRequestDTO {
 
     private List<LabTestDTO> labTests;
 
+    private LabTestDTO labTest;
+
     private EncounterDetailsDTO encounter;
+
+    private String type;
 
 }

@@ -3,6 +3,7 @@ package com.mdtlabs.coreplatform.spiceservice.apiinterface;
 import java.util.List;
 import java.util.Map;
 
+import com.mdtlabs.coreplatform.spiceservice.common.dto.LabTestCustomizationDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.RegionCustomizationDTO;
 import org.springframework.cloud.openfeign.FeignClient;
 
@@ -197,7 +198,19 @@ public interface AdminServiceApiInterface {
     
     @PostMapping("/data/districts/{countryId}")
     List<DistrictDTO> getDistrictsByCountryId(@RequestHeader(Constants.AUTHORIZATION) String authorization, @RequestHeader("TenantId") Long tenantId, @PathVariable("countryId") Long countryId);
-    
 
+
+    /**
+     * <p>
+     * This method used to get all the lab tests based on search param.
+     * </p>
+     *
+     * @param authorization  The authorization token provided in the "Authorization" header.
+     * @param client The client information provided in the "client" header.
+     * @return  {@link LabTestCustomizationDTO} Contains Lab test customization details.
+     */
+    @PostMapping("/lab-test-customization/search")
+    public LabTestCustomizationDTO getLabTestCustomization(@RequestHeader(Constants.AUTHORIZATION) String authorization,
+                                                           @RequestHeader(Constants.CLIENT) String client, @RequestBody SearchRequestDTO request);
 
 }

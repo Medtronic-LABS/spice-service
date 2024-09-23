@@ -87,4 +87,7 @@ public class RequestDTO {
 
     private String encounterType;
 
+    private String comments;
+
+    private String roleName;
 }

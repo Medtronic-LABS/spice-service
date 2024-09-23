@@ -102,4 +102,30 @@ public class InvestigationController {
         return new SuccessResponse<>(SuccessCode.INVESTIGATION_HISTORY_DETAILS,
                 investigationService.getHistoryInvestigatedDetails(requestDTO), HttpStatus.OK);
     }
+
+    /**
+     * <p>
+     *     This method used to create the lab test result.
+     * <p/>
+     *
+     * @param labTestRequestDTO - Result create DTO with the lab test information.
+     */
+    @PostMapping("/result/create")
+    public SuccessResponse<String> createOrUpdateInvestigationResult(@RequestBody LabTestRequestDTO labTestRequestDTO) {
+        investigationService.updateInvestigationResult(labTestRequestDTO);
+        return new SuccessResponse<>(SuccessCode.INVESTIGATION_CREATE_STATUS, null, HttpStatus.CREATED);
+    }
+
+    /**
+     * <p>
+     *     Review the lab test result entered by the lab technician.
+     * <p/>
+     *
+     * @param requestDTO - Review comments and lab test id.
+     */
+    @PostMapping("/review")
+    public SuccessResponse<String> reviewInvestigation(@RequestBody RequestDTO requestDTO) {
+        investigationService.reviewInvestigation(requestDTO);
+        return new SuccessResponse<>(SuccessCode.INVESTIGATION_CREATE_STATUS, null, HttpStatus.CREATED);
+    }
 }

@@ -42,4 +42,6 @@ public class EncounterDetailsDTO {
 
     private int visitNumber;
 
+    private String visitId;
+
 }

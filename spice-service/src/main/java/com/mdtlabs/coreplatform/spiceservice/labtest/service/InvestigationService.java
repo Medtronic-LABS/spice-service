@@ -3,6 +3,8 @@ package com.mdtlabs.coreplatform.spiceservice.labtest.service;
 import java.util.List;
 import java.util.Map;
 
+import com.mdtlabs.coreplatform.commonservice.common.model.dto.SearchRequestDTO;
+import com.mdtlabs.coreplatform.spiceservice.common.dto.LabTestCustomizationDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.LabTestDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.LabTestHistoryDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.LabTestRequestDTO;
@@ -59,4 +61,29 @@ public interface InvestigationService {
      */
     LabTestHistoryDTO getHistoryInvestigatedDetails(RequestDTO request);
 
+    /**
+     * Retrieves a LabTestCustomization based on the provided search criteria.
+     *
+     * @param requestDTO The DTO containing the search criteria.
+     * @return The retrieved LabTestCustomizationDTO.
+     */
+    LabTestCustomizationDTO getLabTestCustomization(SearchRequestDTO requestDTO);
+
+    /**
+     * <p>
+     *     This method used to create the lab test result.
+     * <p/>
+     *
+     * @param labTestRequestDTO - Result create DTO with the lab test information.
+     */
+    void updateInvestigationResult(LabTestRequestDTO labTestRequestDTO);
+
+    /**
+     * <p>
+     *     Review the lab test result entered by the lab technician.
+     * <p/>
+     *
+     * @param request - Review comments and lab test id.
+     */
+    void reviewInvestigation(RequestDTO request);
 }
