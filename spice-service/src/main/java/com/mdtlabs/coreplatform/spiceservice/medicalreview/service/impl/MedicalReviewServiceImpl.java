@@ -7,6 +7,7 @@ import java.util.Objects;
 import com.mdtlabs.coreplatform.commonservice.common.util.DateUtil;
 import com.mdtlabs.coreplatform.commonservice.common.util.StringUtil;
 import com.mdtlabs.coreplatform.spiceservice.common.Constants;
+import com.mdtlabs.coreplatform.spiceservice.common.dto.ConfirmDiagnosisDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.FollowUpDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.BirthHistoryDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.GeneralMedicalReviewDTO;
@@ -448,4 +449,11 @@ public class MedicalReviewServiceImpl implements MedicalReviewService {
         return fhirServiceApiInterface.getNcdMedicalReviewDetails(CommonUtil.getAuthToken(), CommonUtil.getClient(), request);
     }
 
+    /**
+     * {@inheritDoc}
+     */
+    public void updateConfirmDiagnosis(ConfirmDiagnosisDTO confirmDiagnosisDTO) {
+        fhirServiceApiInterface.updateConfirmDiagnosis(CommonUtil.getAuthToken(), CommonUtil.getClient(),
+                confirmDiagnosisDTO);
+    }
 }

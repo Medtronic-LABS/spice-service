@@ -3,6 +3,8 @@ package com.mdtlabs.coreplatform.spiceservice.medicalreview.controller;
 import java.util.List;
 import java.util.Map;
 
+import com.mdtlabs.coreplatform.spiceservice.common.dto.ConfirmDiagnosisDTO;
+import com.mdtlabs.coreplatform.spiceservice.common.dto.DiagnosisDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.PatientStatusDTO;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
@@ -341,7 +343,22 @@ public class MedicalReviewController {
      */
     @PostMapping("/ncd/details")
     public SuccessResponse<NcdMedicalReviewResponse> getNcdMedicalReviewDetails(@RequestBody MedicalReviewRequestDTO request) {
-        return new SuccessResponse<>(SuccessCode.MEDICAL_REVIEW_CREATED, medicalReviewService.ncdMedicalReviewSummary(request), HttpStatus.OK) ;
+        return new SuccessResponse<>(SuccessCode.MEDICAL_REVIEW_CREATED, medicalReviewService.ncdMedicalReviewSummary(request), HttpStatus.OK);
+    }
+
+    /**
+     * <p>
+     * This function updates a confirm diagnosis for the given patient.
+     * </p>
+     *
+     * @param confirmDiagnosisDTO {@link ConfirmDiagnosisDTO} It contains the diagnosis details of the patient that
+     *                            need to be created or updated
+     * @return {@link SuccessResponse} Returns the success response with success message and http status.
+     */
+    @PostMapping("/confirm-diagnosis/update")
+    public SuccessResponse<ConfirmDiagnosisDTO> updateConfirmDiagnosis(@RequestBody ConfirmDiagnosisDTO confirmDiagnosisDTO) {
+        medicalReviewService.updateConfirmDiagnosis(confirmDiagnosisDTO);
+        return new SuccessResponse<>(SuccessCode.PATIENT_DIAGNOSIS, HttpStatus.OK);
     }
 }
 

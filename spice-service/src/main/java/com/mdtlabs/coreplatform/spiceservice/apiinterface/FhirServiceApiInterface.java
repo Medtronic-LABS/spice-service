@@ -26,6 +26,7 @@ import com.mdtlabs.coreplatform.spiceservice.FeignConfig;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.AssessmentDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.BioDataDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.BirthHistoryDTO;
+import com.mdtlabs.coreplatform.spiceservice.common.dto.ConfirmDiagnosisDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.DiagnosisDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.DiagnosisDTO.DiseaseDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.EnrollmentRequestDTO;
@@ -974,7 +975,7 @@ public interface FhirServiceApiInterface {
     PregnancyDetailsDTO getPregnancyDetails(@RequestHeader("Authorization") String authToken,
                                             @RequestHeader("client") String client,
                                             @RequestBody RequestDTO requestData);
-    /** 
+    /**
      * <p>
      *     This method used to create the lab test result.
      * <p/>
@@ -1001,4 +1002,17 @@ public interface FhirServiceApiInterface {
     @PostMapping("/investigation/review")
     public void reviewInvestigation(@RequestHeader("Authorization") String token, @RequestHeader("client") String client,
                                                     @RequestBody RequestDTO requestDTO);
+
+    /**
+     * <p>
+     * This function updates the confirmed diagnosis in a medical review with the provided data.
+     * </p>
+     *
+     * @param token               {@link String} This authorization token from the request header.
+     * @param client              {@link String} It is from the request header.
+     * @param confirmDiagnosisDTO {@link ConfirmDiagnosisDTO} It represents the diagnosis values of the patient.
+     */
+    @PostMapping("/medical-review/confirm-diagnosis/update")
+    void updateConfirmDiagnosis(@RequestHeader("Authorization") String token, @RequestHeader("client") String client,
+                                @RequestBody ConfirmDiagnosisDTO confirmDiagnosisDTO);
 }

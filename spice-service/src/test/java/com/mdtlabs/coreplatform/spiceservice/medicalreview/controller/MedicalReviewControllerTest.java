@@ -11,12 +11,19 @@ import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 import org.mockito.junit.jupiter.MockitoSettings;
 import org.mockito.quality.Strictness;
+import org.springframework.http.HttpStatus;
 
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static org.mockito.Mockito.atLeastOnce;
+import static org.mockito.Mockito.doNothing;
+import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
 import com.mdtlabs.coreplatform.spiceservice.common.TestConstants;
 import com.mdtlabs.coreplatform.spiceservice.common.TestDataProvider;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.BirthHistoryDTO;
+import com.mdtlabs.coreplatform.spiceservice.common.dto.ConfirmDiagnosisDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.GeneralMedicalReviewDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.GeneralMedicalReviewSummaryDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.GeneralMedicalReviewSummaryDetailsDTO;
@@ -61,7 +68,7 @@ class MedicalReviewControllerTest {
         when(medicalReviewService.createGeneralMedicalReview(generalMedicalReviewDTO)).thenReturn(new HashMap<>());
         //then
         SuccessResponse<Map<String, String>> response = medicalReviewController.createGeneralMedicalReview(generalMedicalReviewDTO);
-        Assertions.assertNotNull(response);
+        assertNotNull(response);
     }
 
     @Test
@@ -73,7 +80,7 @@ class MedicalReviewControllerTest {
         when(medicalReviewService.getGeneralMedicalReviewDetails(requestDTO)).thenReturn(new GeneralMedicalReviewSummaryDetailsDTO());
         //then
         SuccessResponse<GeneralMedicalReviewSummaryDetailsDTO> response = medicalReviewController.getMedicalReviewDetails(requestDTO);
-        Assertions.assertNotNull(response);
+        assertNotNull(response);
     }
 
     @Test
@@ -85,7 +92,7 @@ class MedicalReviewControllerTest {
         when(medicalReviewService.saveSummaryDetails(requestDTO)).thenReturn(new GeneralMedicalReviewSummaryDTO());
         //then
         SuccessResponse<GeneralMedicalReviewSummaryDTO> response = medicalReviewController.createSummaryDetails(requestDTO);
-        Assertions.assertNotNull(response);
+        assertNotNull(response);
     }
 
     @Test
@@ -97,7 +104,7 @@ class MedicalReviewControllerTest {
         when(medicalReviewService.createICCMUnder2months(requestDTO)).thenReturn(new HashMap<String, String>());
         //then
         SuccessResponse<Map<String, String>> response = medicalReviewController.createICCMUnder2months(requestDTO);
-        Assertions.assertNotNull(response);
+        assertNotNull(response);
     }
 
     @Test
@@ -109,7 +116,7 @@ class MedicalReviewControllerTest {
         when(medicalReviewService.getIccmUnder2MSummary(requestDTO)).thenReturn(new IccmResponseDTO());
         //then
         SuccessResponse<IccmResponseDTO> response = medicalReviewController.getIccmUnder2MSummary(requestDTO);
-        Assertions.assertNotNull(response);
+        assertNotNull(response);
     }
 
     @Test
@@ -121,7 +128,7 @@ class MedicalReviewControllerTest {
         when(medicalReviewService.createICCMUnder5Years(requestDTO)).thenReturn(new HashMap<String, String>());
         //then
         SuccessResponse<Map<String, String>> response = medicalReviewController.createICCMUnder5Years(requestDTO);
-        Assertions.assertNotNull(response);
+        assertNotNull(response);
     }
 
     @Test
@@ -133,7 +140,7 @@ class MedicalReviewControllerTest {
         when(medicalReviewService.getHistory(requestDTO)).thenReturn(new MedicalReviewHistoryDTO());
         //then
         SuccessResponse<MedicalReviewHistoryDTO> response = medicalReviewController.getMedicalReviewHistory(requestDTO);
-        Assertions.assertNotNull(response);
+        assertNotNull(response);
     }
 
     @Test
@@ -145,7 +152,7 @@ class MedicalReviewControllerTest {
         when(medicalReviewService.savePncMedicalReview(requestDTO)).thenReturn(new HashMap<String, String>());
         //then
         SuccessResponse<Map<String, String>> response = medicalReviewController.createPnc(requestDTO);
-        Assertions.assertNotNull(response);
+        assertNotNull(response);
     }
 
     @Test
@@ -157,7 +164,7 @@ class MedicalReviewControllerTest {
         when(medicalReviewService.getIccmUnder5YSummary(requestDTO)).thenReturn(new IccmResponseDTO());
         //then
         SuccessResponse<IccmResponseDTO> response = medicalReviewController.getIccmUnder2YSummary(requestDTO);
-        Assertions.assertNotNull(response);
+        assertNotNull(response);
     }
 
     @Test
@@ -169,7 +176,7 @@ class MedicalReviewControllerTest {
         when(medicalReviewService.getPregnancyMedicalReviewDetails(requestDTO)).thenReturn(new MedicalReviewPregnancySummaryDetailsDTO());
         //then
         SuccessResponse<MedicalReviewPregnancySummaryDetailsDTO> response = medicalReviewController.getPregnancyMedicalReviewDetails(requestDTO);
-        Assertions.assertNotNull(response);
+        assertNotNull(response);
     }
 
     @Test
@@ -181,7 +188,7 @@ class MedicalReviewControllerTest {
         when(medicalReviewService.createMedicalReview(requestDTO)).thenReturn(new HashMap<String, String>());
         //then
         SuccessResponse<Map<String, String>> response = medicalReviewController.createGeneralMedicalReview(requestDTO);
-        Assertions.assertNotNull(response);
+        assertNotNull(response);
     }
 
     @Test
@@ -193,7 +200,7 @@ class MedicalReviewControllerTest {
         when(medicalReviewService.createLabourMotherAndNeonate(requestDTO)).thenReturn(new HashMap<String, String>());
         //then
         SuccessResponse<Map<String, String>> response = medicalReviewController.createLabourMotherAndNeonateMedicalReview(requestDTO);
-        Assertions.assertNotNull(response);
+        assertNotNull(response);
     }
 
     @Test
@@ -205,7 +212,7 @@ class MedicalReviewControllerTest {
         when(medicalReviewService.getLabourMotherAndNeonateDetails(requestDTO)).thenReturn(new MotherNeonateDTO());
         //then
         SuccessResponse<MotherDTO> response = medicalReviewController.getLabourMotherAndNeonateDetails(requestDTO);
-        Assertions.assertNotNull(response);
+        assertNotNull(response);
     }
 
     @Test
@@ -217,7 +224,7 @@ class MedicalReviewControllerTest {
         when(medicalReviewService.getPNCMedicalReviewDetails(requestDTO)).thenReturn(new PncMedicalReviewDTO());
         //then
         SuccessResponse<PncMedicalReviewDTO> response = medicalReviewController.getPncDetails(requestDTO);
-        Assertions.assertNotNull(response);
+        assertNotNull(response);
     }
 
     @Test
@@ -229,7 +236,7 @@ class MedicalReviewControllerTest {
         when(medicalReviewService.createBp(requestDTO)).thenReturn(new ObservationDTO());
         //then
         SuccessResponse<ObservationDTO> response = medicalReviewController.createBp(requestDTO);
-        Assertions.assertNotNull(response);
+        assertNotNull(response);
     }
 
     @Test
@@ -241,7 +248,7 @@ class MedicalReviewControllerTest {
         when(medicalReviewService.createWeight(requestDTO)).thenReturn(new ObservationDTO());
         //then
         SuccessResponse<ObservationDTO> response = medicalReviewController.createWeight(requestDTO);
-        Assertions.assertNotNull(response);
+        assertNotNull(response);
     }
 
     @Test
@@ -253,7 +260,7 @@ class MedicalReviewControllerTest {
         when(medicalReviewService.getPatientWeight(requestDTO)).thenReturn(new HashMap<String, Double>());
         //then
         SuccessResponse<Map<String, Double>> response = medicalReviewController.getWeight(requestDTO);
-        Assertions.assertNotNull(response);
+        assertNotNull(response);
     }
 
     @Test
@@ -265,7 +272,7 @@ class MedicalReviewControllerTest {
         when(medicalReviewService.getPatientBp(requestDTO)).thenReturn(new HashMap<String, Double>());
         //then
         SuccessResponse<Map<String, Double>> response = medicalReviewController.getBp(requestDTO);
-        Assertions.assertNotNull(response);
+        assertNotNull(response);
     }
 
     @Test
@@ -278,7 +285,7 @@ class MedicalReviewControllerTest {
 
         //then
         SuccessResponse<BirthHistoryDTO> response = medicalReviewController.getBirthHistory(requestDTO);
-        Assertions.assertNotNull(response);
+        assertNotNull(response);
     }
 
     @Test
@@ -288,7 +295,20 @@ class MedicalReviewControllerTest {
 
         //then
         SuccessResponse<MedicalReviewHistoryDTO> response = medicalReviewController.getPncMedicalReviewHistory(medicalReviewRequestDTO);
-        Assertions.assertNotNull(response);
+        assertNotNull(response);
     }
 
+    @Test
+    void updateConfirmDiagnosis() {
+        //given
+        ConfirmDiagnosisDTO confirmDiagnosisDTO = TestDataProvider.getConfirmDiagnosisDTO();
+
+        //when
+        doNothing().when(medicalReviewService).updateConfirmDiagnosis(confirmDiagnosisDTO);
+
+        //then
+        SuccessResponse<ConfirmDiagnosisDTO> response = medicalReviewController.updateConfirmDiagnosis(confirmDiagnosisDTO);
+        assertNotNull(response);
+        assertEquals(HttpStatus.OK, response.getStatusCode());
+    }
 }

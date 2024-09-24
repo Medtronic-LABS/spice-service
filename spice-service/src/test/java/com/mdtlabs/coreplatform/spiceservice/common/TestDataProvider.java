@@ -40,6 +40,7 @@ import com.mdtlabs.coreplatform.commonservice.common.model.entity.Timezone;
 import com.mdtlabs.coreplatform.commonservice.common.model.entity.User;
 import com.mdtlabs.coreplatform.commonservice.common.model.entity.Village;
 import com.mdtlabs.coreplatform.commonservice.common.model.entity.WorkflowCustomization;
+import com.mdtlabs.coreplatform.spiceservice.common.dto.ConfirmDiagnosisDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.PregnancyInfo;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.AncDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.AssessmentDTO;
@@ -1294,4 +1295,9 @@ public class TestDataProvider {
         return pregnancyInfo;
     }
 
+    public static ConfirmDiagnosisDTO getConfirmDiagnosisDTO() {
+        ConfirmDiagnosisDTO confirmDiagnosisDTO = new ConfirmDiagnosisDTO();
+        confirmDiagnosisDTO.setPatientReference(com.mdtlabs.coreplatform.commonservice.common.Constants.STRING_ONE);
+        return confirmDiagnosisDTO;
+    }
 }

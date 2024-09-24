@@ -4,6 +4,7 @@ import java.util.List;
 import java.util.Map;
 
 import com.mdtlabs.coreplatform.spiceservice.common.dto.BirthHistoryDTO;
+import com.mdtlabs.coreplatform.spiceservice.common.dto.ConfirmDiagnosisDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.GeneralMedicalReviewDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.GeneralMedicalReviewSummaryDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.GeneralMedicalReviewSummaryDetailsDTO;
@@ -243,4 +244,12 @@ public interface MedicalReviewService {
      */
     NcdMedicalReviewResponse ncdMedicalReviewSummary(MedicalReviewRequestDTO request);
 
+    /**
+     * <p>
+     * This function creates and updates confirm diagnosis information in a FHIR server.
+     * </p>
+     *
+     * @param confirmDiagnosisDTO {@link ConfirmDiagnosisDTO} It contains information related to confirming a diagnosis for a patient.
+     */
+    void updateConfirmDiagnosis(ConfirmDiagnosisDTO confirmDiagnosisDTO);
 }

@@ -24,6 +24,8 @@ public class DiagnosisDTO {
 
     private String otherNotes;
 
+    private String value;
+
     @Data
     public static class DiseaseDTO {
 

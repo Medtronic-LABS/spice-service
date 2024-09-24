@@ -34,4 +34,7 @@ public class Diagnosis extends MetaBaseEntity {
 
     @Column(name = FieldConstants.GENDER)
     private String gender;
+
+    @Column(name = FieldConstants.VALUE)
+    private String value;
 }
