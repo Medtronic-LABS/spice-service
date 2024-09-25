@@ -64,7 +64,7 @@ public interface VillageRepository extends JpaRepository<Village, Long> {
 
     String GET_VILLAGES_BY_IDS = SELECTION_PARAMS_FOR_VILLAGE + GET_REGION_DETAILS_QUERY_JOIN + "WHERE village.id in (:ids)";
 
-    String GET_REGION_DETAILS_BY_SEARCH = SELECTION_PARAMS + GET_REGION_DETAILS_QUERY_JOIN + "WHERE country.id=:countryId"
+    String GET_REGION_DETAILS_BY_SEARCH = SELECTION_PARAMS + GET_REGION_DETAILS_QUERY_LEFT_JOIN + "WHERE country.id=:countryId"
             + " AND (:searchTerm is null OR (lower(country.name) LIKE CONCAT('%',lower(:searchTerm),'%') OR "
             + " lower(chiefdom.name) LIKE CONCAT('%',lower(:searchTerm),'%') OR "
             + "lower(district.name) LIKE CONCAT('%',lower(:searchTerm),'%') OR "

@@ -50,8 +50,11 @@ class VillageControllerTest {
 
         //then
         SuccessResponse<List<Village>> actualResponse = villageController.uploadVillage(multipartFile);
+        SuccessResponse<List<Village>> uploadedVillage = villageController.uploadVillageFile(multipartFile);
         assertNotNull(actualResponse);
+        assertNotNull(uploadedVillage);
         assertEquals(HttpStatus.OK, actualResponse.getStatusCode());
+        assertEquals(HttpStatus.OK, uploadedVillage.getStatusCode());
     }
 
     @Test
@@ -66,6 +69,8 @@ class VillageControllerTest {
 
         //then
         byte[] actualResponse = villageController.downloadVillage(response, request);
+        byte[] downloadedVillageFile = villageController.downloadVillageFile(response, request);
         assertNotNull(actualResponse);
+        assertNotNull(downloadedVillageFile);
     }
 }

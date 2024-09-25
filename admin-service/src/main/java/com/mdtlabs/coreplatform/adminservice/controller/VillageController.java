@@ -71,4 +71,39 @@ public class VillageController {
         response.setContentLength(bytes.length);
         return bytes;
     }
+
+    /**
+     * <p>
+     * The function `uploadVillage` in a Java controller class handles the uploading of a file containing
+     * village data and returns a success response.
+     * </p>
+     *
+     * @param multipartFile The `multipartFile` parameter is of type `MultipartFile` and represents the
+     *                      file that is being uploaded. It is annotated with `@RequestParam` to indicate that it is a request
+     *                      parameter and should be obtained from the request's multipart form data.
+     * @return The method is returning a SuccessResponse object with a list of Village objects.
+     */
+    @PostMapping("/region-details/upload-file")
+    public SuccessResponse<List<Village>> uploadVillageFile(@RequestParam("file") MultipartFile multipartFile) {
+        villageService.uploadVillageFile(multipartFile);
+        return new SuccessResponse<>(SuccessCode.FILE_UPLOAD, HttpStatus.OK);
+    }
+
+    /**
+     * <p>
+     * The function `downloadVillage` is a POST request handler that downloads a file and returns a success
+     * response with the file bytes.
+     * </p>
+     *
+     * @return The method is returning a SuccessResponse object with a byte array and HttpStatus.OK.
+     */
+    @PostMapping("/region-details/download-file")
+    public byte[] downloadVillageFile(HttpServletResponse response, @RequestBody SearchRequestDTO request) {
+        byte[] bytes = villageService.downloadVillageFile(request.getCountryId());
+        response.setContentType("applicatioapplication/vnd.openxmlformats-officedocument.spreadsheetml.sheet");
+        response.setHeader("Content-disposition", "attachment;filename=" + "region.xlsx");
+        response.setHeader("charset", "iso-8859-1");
+        response.setContentLength(bytes.length);
+        return bytes;
+    }
 }

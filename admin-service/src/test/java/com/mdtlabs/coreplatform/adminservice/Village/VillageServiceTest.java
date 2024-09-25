@@ -21,6 +21,7 @@ import org.springframework.web.multipart.MultipartFile;
 
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.Mockito.atLeastOnce;
 import static org.mockito.Mockito.times;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
@@ -129,6 +130,9 @@ public class VillageServiceTest {
 
         //then
         villageService.uploadFile(multipartFile);
+        villageService.uploadVillageFile(multipartFile);
+
+        verify(organizationRepository, atLeastOnce()).save(any(Organization.class));
     }
 
     @Test
@@ -186,7 +190,8 @@ public class VillageServiceTest {
 
         //then
         villageService.uploadFile(multipartFile);
-        // Mockito.verify(countryRepository, atLeastOnce()).findByIsDeletedFalseAndIsActiveTrue();
+        villageService.uploadVillageFile(multipartFile);
+        verify(organizationRepository, atLeastOnce()).save(any(Organization.class));
     }
 
     @Test
@@ -212,7 +217,10 @@ public class VillageServiceTest {
 
         //then
         byte[] actualFile = villageService.downloadFile(countryId);
+        byte[] downloadedFile = villageService.downloadVillageFile(countryId);
+
         assertNotNull(actualFile);
+        assertNotNull(downloadedFile);
     }
 
     @Test
