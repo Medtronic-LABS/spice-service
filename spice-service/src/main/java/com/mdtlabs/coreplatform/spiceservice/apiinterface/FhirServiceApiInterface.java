@@ -1015,4 +1015,17 @@ public interface FhirServiceApiInterface {
     @PostMapping("/medical-review/confirm-diagnosis/update")
     void updateConfirmDiagnosis(@RequestHeader("Authorization") String token, @RequestHeader("client") String client,
                                 @RequestBody ConfirmDiagnosisDTO confirmDiagnosisDTO);
+
+    /**
+     *     Get patient lab test intensification details..
+     * <p/>
+     *
+     * @param token  {@link String} The "Authorization" header is typically used to send a token or credentials to
+     *                  authenticate the user making the request is given.
+     * @param client - client to authenticate.
+     * @param requestDTO - Review comments and lab test id.
+     */
+    @PostMapping("/investigation/prediction")
+    public Map<String, List<LabTestDTO>> getIntensificationDetails(@RequestHeader("Authorization") String token,
+                                                                  @RequestHeader("client") String client, @RequestBody RequestDTO requestDTO);
 }
