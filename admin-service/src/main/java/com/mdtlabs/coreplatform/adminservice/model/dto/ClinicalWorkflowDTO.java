@@ -19,6 +19,8 @@ public class ClinicalWorkflowDTO {
 
     private String moduleType;
 
+    private String groupName;
+
     private String workflowName;
 
     private Long countryId;
