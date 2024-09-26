@@ -292,8 +292,8 @@ public class PatientServiceImpl implements PatientService {
     @Override
     public PregnancyDetailsDTO getPregnancyDetails(RequestDTO requestData) {
         Logger.logInfo(("To create pregnancy details for patient related person fhir id - ")
-                .concat(requestData.getMemberId()));
-        if (Objects.isNull(requestData.getMemberId())) {
+                .concat(requestData.getId()));
+        if (Objects.isNull(requestData.getId())) {
             throw new BadRequestException(3000);
         }
         return fhirServiceApiInterface.getPregnancyDetails(CommonUtil.getAuthToken(), CommonUtil.getClient(),

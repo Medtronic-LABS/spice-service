@@ -243,8 +243,9 @@ public class PatientController {
      * @return PregnancyDetailsDTO object.
      */
     @PostMapping("/pregnancy/details")
-    public PregnancyDetailsDTO getPregnancyDetails(@RequestBody RequestDTO requestData) {
+    public SuccessResponse<PregnancyDetailsDTO> getPregnancyDetails(@RequestBody RequestDTO requestData) {
         Logger.logInfo("In Patient controller, getting a patient's pregnancy details");
-        return patientService.getPregnancyDetails(requestData);
+        return new SuccessResponse<>(SuccessCode.GET_PATIENT_PREGNANCY, patientService.getPregnancyDetails(requestData),
+                HttpStatus.CREATED);
     }
 }
