@@ -151,7 +151,8 @@ public class DistrictServiceImpl implements DistrictService {
                     }
                 });
                 noOfSites.forEach(site -> {
-                    if (district.getId() == site.get(Constants.DISTRICT_ID)) {
+                    Long districtId = (Long) site.get(Constants.DISTRICT_ID);
+                    if (district.getId().equals(districtId)) {
                         districtListDto.setHealthFacilityCount(((Long) site.get(Constants.COUNT)).intValue());
                     }
                 });

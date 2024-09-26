@@ -262,17 +262,20 @@ public class DataServiceImpl implements DataService {
                 countryListDTO.setName(country.getName());
                 countryListDTO.setTenantId(country.getTenantId());
                 districtCount.forEach(district -> {
-                    if (country.getId() == district.get(Constants.COUNTRY_ID)) {
+                    Long countryId = (Long) district.get(Constants.COUNTRY_ID);
+                    if (country.getId().equals(countryId)) {
                         countryListDTO.setDistrictCount(((Long) district.get(Constants.COUNT)).intValue());
                     }
                 });
                 chiefdomCount.forEach(sc -> {
-                    if (country.getId() == sc.get(Constants.COUNTRY_ID)) {
+                    Long countryId = (Long) sc.get(Constants.COUNTRY_ID);
+                    if (country.getId().equals(countryId)) {
                         countryListDTO.setChiefdomCount(((Long) sc.get(Constants.COUNT)).intValue());
                     }
                 });
                 healthFacilityCount.forEach(hf -> {
-                    if (country.getId() == hf.get(Constants.COUNTRY_ID)) {
+                    Long countryId = (Long) hf.get(Constants.COUNTRY_ID);
+                    if (country.getId().equals(countryId) ) {
                         countryListDTO.setHealthFacilityCount(((Long) hf.get(Constants.COUNT)).intValue());
                     }
                 });
