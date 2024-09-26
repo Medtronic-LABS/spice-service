@@ -88,7 +88,7 @@ public class ClinicalWorkflowServiceImpl implements ClinicalWorkflowService {
         if (Objects.isNull(existingWorkflow)) {
             throw new DataNotFoundException(2203, String.valueOf(workflow.getId()));
         }
-        workflow.setViewScreens(workflow.getViewScreens());
+        existingWorkflow.setViewScreens(workflow.getViewScreens());
         workflow = workflowRepository.save(existingWorkflow);
         return workflow;
     }
