@@ -178,7 +178,8 @@ public class ChiefdomServiceImpl implements ChiefdomService {
             ChiefdomDTO chiefdomDTO = new ChiefdomDTO(chiefdom.getId(),
                     chiefdom.getName(), chiefdom.getTenantId());
             noOfHealthFacilities.forEach(healthFacility -> {
-                if (chiefdom.getId() == healthFacility.get(Constants.CHIEFDOM_ID)) {
+                Long chiefdomId = (Long) healthFacility.get(Constants.CHIEFDOM_ID);
+                if (chiefdom.getId().equals(chiefdomId)) {
                     chiefdomDTO.setHealthFacilityCount(((Long) healthFacility.get(Constants.COUNT)));
                 }
             });
