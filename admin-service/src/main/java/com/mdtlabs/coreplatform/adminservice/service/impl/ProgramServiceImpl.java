@@ -98,7 +98,7 @@ public class ProgramServiceImpl implements ProgramService {
      */
 	public ProgramDetailsDTO getProgramDetails(CommonRequestDTO requestDto) {
         if (Objects.isNull(requestDto.getId()) || Objects.isNull(requestDto.getTenantId())) {
-            throw new DataNotAcceptableException(12012);
+            throw new DataNotAcceptableException(13005);
         }
         Program program = getProgramById(requestDto.getId(), requestDto.getTenantId(), Boolean.FALSE);      
 		program.setHealthFacilities(
