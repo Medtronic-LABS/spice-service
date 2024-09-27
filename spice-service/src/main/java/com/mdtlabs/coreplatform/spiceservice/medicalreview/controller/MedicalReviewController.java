@@ -6,6 +6,7 @@ import java.util.Map;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.ConfirmDiagnosisDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.DiagnosisDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.PatientStatusDTO;
+import com.mdtlabs.coreplatform.spiceservice.common.dto.PsychologyDTO;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
 import org.springframework.validation.annotation.Validated;
@@ -360,5 +361,17 @@ public class MedicalReviewController {
         medicalReviewService.updateConfirmDiagnosis(confirmDiagnosisDTO);
         return new SuccessResponse<>(SuccessCode.PATIENT_DIAGNOSIS, HttpStatus.OK);
     }
+
+    /**
+     * Used to create or update the patient status
+     *
+     *
+     * @param request The {@link PsychologyDTO} - Contains the patient details.
+     */
+    @PostMapping("/patient-psychology/create")
+    public SuccessResponse<PsychologyDTO> savePsychologyNotes(@RequestBody PsychologyDTO request) {
+        return new SuccessResponse<>(SuccessCode.PATIENT_PSYCHOLOGY_SAVED_SUCCESSFULLY, medicalReviewService.savePsychologyData(request), HttpStatus.OK) ;
+    }
+
 }
 

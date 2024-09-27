@@ -14,7 +14,7 @@ import lombok.Data;
 @Data
 public class ConfirmDiagnosisDTO {
 
-    private String patientId;
+    private String patientReference;
 
     List<DiagnosisDTO> confirmDiagnosis;
 

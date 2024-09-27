@@ -1,5 +1,6 @@
 package com.mdtlabs.coreplatform.spiceservice.apiinterface;
 
+import com.mdtlabs.coreplatform.spiceservice.common.dto.PsychologyDTO;
 import feign.FeignException;
 
 import com.mdtlabs.coreplatform.spiceservice.common.dto.PatientValidationResponseDTO;
@@ -1028,4 +1029,19 @@ public interface FhirServiceApiInterface {
     @PostMapping("/investigation/prediction")
     public Map<String, List<LabTestDTO>> getIntensificationDetails(@RequestHeader("Authorization") String token,
                                                                   @RequestHeader("client") String client, @RequestBody RequestDTO requestDTO);
+
+    /**
+     * Saves clinical notes of a patient for psychology.
+     *
+     * @param authToken  {@link String} The "Authorization" header is typically used to send a token or credentials to
+     *                  authenticate the user making the request is given.
+     * @param client - client to authenticate.
+     * @param request Request data with patientTrackId, patientVisitId and clinical notes
+     * @return PregnancyDetailsDTO object.
+     */
+    @PostMapping("/medical-review/patient-psychology/create")
+    PsychologyDTO savePatientPsychology(@RequestHeader("Authorization") String authToken,
+                                        @RequestHeader("client") String client,
+                                        @RequestBody PsychologyDTO request);
+
 }
