@@ -373,5 +373,16 @@ public class MedicalReviewController {
         return new SuccessResponse<>(SuccessCode.PATIENT_PSYCHOLOGY_SAVED_SUCCESSFULLY, medicalReviewService.savePsychologyData(request), HttpStatus.OK) ;
     }
 
+    /**
+     * Used to get the clinical notes
+     *
+     *
+     * @param request The {@link PsychologyDTO} - Contains the patient details.
+     */
+
+    @PostMapping("/patient-psychology/list")
+    public SuccessResponse<PsychologyDTO> getPsychologyNotes(@RequestBody PsychologyDTO request) {
+        return new SuccessResponse<>(SuccessCode.PATIENT_PSYCHOLOGY_RETRIEVED_SUCCESSFULLY, medicalReviewService.getPsychologyDataByUserIdAndRelatedPersonId(request), HttpStatus.OK) ;
+    }
 }
 

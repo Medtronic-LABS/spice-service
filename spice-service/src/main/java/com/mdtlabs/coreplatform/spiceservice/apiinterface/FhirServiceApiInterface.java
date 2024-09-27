@@ -1,20 +1,8 @@
 package com.mdtlabs.coreplatform.spiceservice.apiinterface;
 
-import com.mdtlabs.coreplatform.spiceservice.common.dto.PsychologyDTO;
-import feign.FeignException;
-
-import com.mdtlabs.coreplatform.spiceservice.common.dto.PatientValidationResponseDTO;
 import java.util.List;
 import java.util.Map;
 
-import com.mdtlabs.coreplatform.spiceservice.common.dto.PatientGlucoseLogDTO;
-import com.mdtlabs.coreplatform.spiceservice.common.dto.PatientStatusDTO;
-import com.mdtlabs.coreplatform.spiceservice.common.dto.ScreeningLog;
-import com.mdtlabs.coreplatform.spiceservice.common.dto.ScreeningLogRequestDTO;
-import com.mdtlabs.coreplatform.spiceservice.common.dto.TreatmentPlanDTO;
-import com.mdtlabs.coreplatform.spiceservice.common.dto.TreatmentPlanResponseDTO;
-
-import feign.FeignException;
 import org.springframework.cloud.openfeign.FeignClient;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -67,6 +55,7 @@ import com.mdtlabs.coreplatform.spiceservice.common.dto.PregnancyInfo;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.PrescriptionDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.PrescriptionHistoryDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.PrescriptionRequestDTO;
+import com.mdtlabs.coreplatform.spiceservice.common.dto.PsychologyDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.ReferralDetailsDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.ReferralTicketDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.RequestDTO;
@@ -75,6 +64,8 @@ import com.mdtlabs.coreplatform.spiceservice.common.dto.ScreeningLogRequestDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.TreatmentPlanDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.TreatmentPlanResponseDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.UnderFiveIccmDTO;
+
+import feign.FeignException;
 
 /**
  * This API interface used to interact with FHIR mapper
@@ -1044,4 +1035,13 @@ public interface FhirServiceApiInterface {
                                         @RequestHeader("client") String client,
                                         @RequestBody PsychologyDTO request);
 
+    /**
+     * Gets Psychology note details of a patient.                                   
+     * @param request Request data with patientTrackId
+     * @return PregnancyDetailsDTO object.
+     */
+    @PostMapping("/medical-review/patient-psychology/list")
+    PsychologyDTO getPatientPsychology(@RequestHeader("Authorization") String authToken,
+                                        @RequestHeader("client") String client,
+                                        @RequestBody PsychologyDTO request);
 }

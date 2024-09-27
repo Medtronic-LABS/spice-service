@@ -466,5 +466,11 @@ public class MedicalReviewServiceImpl implements MedicalReviewService {
         return fhirServiceApiInterface.savePatientPsychology(CommonUtil.getAuthToken(), CommonUtil.getClient(), request);
     }
 
-
+    /**
+     * {@inheritDoc}
+     */
+    @Override
+    public PsychologyDTO getPsychologyDataByUserIdAndRelatedPersonId(PsychologyDTO request) {
+        return fhirServiceApiInterface.getPatientPsychology(CommonUtil.getAuthToken(), CommonUtil.getClient(), request);
+    }
 }
