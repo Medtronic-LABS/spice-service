@@ -63,7 +63,11 @@ public class PrescriptionServiceImpl implements PrescriptionService {
         String signature = uploadSignature(prescriptionRequestDTO.getSignatureFile(), prescriptionRequestDTO.getEncounter().getPatientId());
         prescriptionRequestDTO.setSignature(signature);
         prescriptionRequestDTO.setSignatureFile(null);
-        return fhirServiceApiInterface.updatePrescriptionRequest(CommonUtil.getAuthToken(), CommonUtil.getClient(), prescriptionRequestDTO);
+        if (prescriptionRequestDTO.getRequestFrom().equalsIgnoreCase(Constants.AFRICA)) {
+            return fhirServiceApiInterface.updateNcdPrescriptionRequest(CommonUtil.getAuthToken(), CommonUtil.getClient(), prescriptionRequestDTO);
+        } else {
+            return fhirServiceApiInterface.updatePrescriptionRequest(CommonUtil.getAuthToken(), CommonUtil.getClient(), prescriptionRequestDTO);
+        }
     }
 
     /**
@@ -126,7 +130,11 @@ public class PrescriptionServiceImpl implements PrescriptionService {
      */
     @Override
     public List<PrescriptionDTO> getPrescriptions(RequestDTO requestDTO) {
-        return fhirServiceApiInterface.getPrescriptions(CommonUtil.getAuthToken(), CommonUtil.getClient(), requestDTO);
+        if (requestDTO.getRequestFrom().equalsIgnoreCase(Constants.AFRICA)) {
+            return fhirServiceApiInterface.getNcdPrescriptions(CommonUtil.getAuthToken(), CommonUtil.getClient(), requestDTO);
+        } else {
+            return fhirServiceApiInterface.getPrescriptions(CommonUtil.getAuthToken(), CommonUtil.getClient(), requestDTO);
+        }
     }
 
     /**
@@ -135,5 +143,28 @@ public class PrescriptionServiceImpl implements PrescriptionService {
     @Override
     public void removePrescription(PrescriptionRequestDTO prescriptionRequestDTO) {
         fhirServiceApiInterface.removePrescription(CommonUtil.getAuthToken(), CommonUtil.getClient(), prescriptionRequestDTO);
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    public Map<String, String> updateFillPrescription(PrescriptionRequestDTO prescriptionRequestDTO) {
+        return fhirServiceApiInterface.updatePrescriptionDispense(CommonUtil.getAuthToken(), CommonUtil.getClient(), prescriptionRequestDTO);
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    @Override
+    public List<PrescriptionDTO> getFillPrescriptions(RequestDTO request) {
+        return fhirServiceApiInterface.getPrecriptionDispenseList(CommonUtil.getAuthToken(), CommonUtil.getClient(), request);
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    @Override
+    public List<PrescriptionDTO> getRefillPrescriptionHistory(RequestDTO request) {
+        return fhirServiceApiInterface.getPrecriptionDispenseHistory(CommonUtil.getAuthToken(), CommonUtil.getClient(), request);
     }
 }

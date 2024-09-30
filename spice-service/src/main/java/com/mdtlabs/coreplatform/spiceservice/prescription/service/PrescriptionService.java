@@ -4,15 +4,10 @@ import java.io.IOException;
 import java.util.List;
 import java.util.Map;
 
-import org.springframework.http.ResponseEntity;
-
-import com.mdtlabs.coreplatform.spiceservice.common.dto.FhirResponseDTO;
-import com.mdtlabs.coreplatform.spiceservice.common.dto.MedicalReviewRequestDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.PrescriptionDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.PrescriptionHistoryDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.PrescriptionRequestDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.RequestDTO;
-import com.mdtlabs.coreplatform.spiceservice.message.SuccessResponse;
 
 /**
  * Interface defining the contract for prescription-related services.
@@ -89,4 +84,42 @@ public interface PrescriptionService {
      * @return A {@link PrescriptionHistoryDTO} containing detailed prescription information.
      */
     PrescriptionHistoryDTO getPrescribedDetails(RequestDTO request);
+
+    /**
+     * Retrieves the fill prescription details for a given request.
+     * <p>
+     * This method accepts a {@link RequestDTO} containing the he patient ID and returns a list of
+     * {@link PrescriptionDTO} objects representing the fill prescription's.
+     * </p>
+     *
+     * @param request The DTO containing the patient ID for who fill prescription is requested.
+     * @return A list of {@link PrescriptionDTO} objects representing the fill prescription's.
+     */
+    List<PrescriptionDTO> getFillPrescriptions(RequestDTO request);
+
+    /**
+     * Updates a medication request dispense details based on given details.
+     * <p>
+     * This method takes a {@link PrescriptionRequestDTO} containing prescription dispense
+     * details to update medication request dispense details
+     * </p>
+     *
+     * @param prescriptionRequestDTO The prescription request DTO containing the data for
+     *                               update medication-request dispense details.
+     * @return A map containing the response data indicating the result of the operation.
+     */
+    Map<String, String> updateFillPrescription(PrescriptionRequestDTO prescriptionRequestDTO);
+
+    /**
+     * Retrieves the fill prescription history for a given patient visit id.
+     * <p>
+     * This method accepts a {@link RequestDTO} containing the patient visit id and returns a list of
+     * {@link PrescriptionDTO} objects representing the fill prescription's history. It is useful for tracking
+     * changes or reviewing the fill prescription history of a patient.
+     * </p>
+     *
+     * @param request The DTO containing the patient visit id for which history is requested.
+     * @return A list of {@link PrescriptionDTO} objects representing the fill prescription's history.
+     */
+    List<PrescriptionDTO> getRefillPrescriptionHistory(RequestDTO request);
 }

@@ -221,4 +221,17 @@ public class MedicationController {
         return new SuccessResponse<>(SuccessCode.GET_MEDICATIONS, medications.getData(), medications.getTotalCount(),
                 HttpStatus.OK);
     }
+
+    /**
+     * <p>
+     *  Searches for medications by their ids.
+     * </p>
+     *
+     * @param ids A {@link List<Long>} object containing the medication ids as the search criterion.
+     * @return A {@link List<MedicationDTO>} list of matching medications.
+     */
+    @PostMapping("/search-by-ids")
+    public List<MedicationDTO> searchMedicationByName(@RequestBody List<Long> ids) {
+        return medicationService.getMedicationsByIds(ids);
+    }
 }
