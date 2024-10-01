@@ -46,14 +46,14 @@ public class ClinicalWorkflowServiceTest {
         ClinicalWorkflow clinicalWorkflow = TestDataProvider.getClinicalWorkflow();
         clinicalWorkflow.setCountryId(TestConstants.ONE);
         when(clinicalWorkflowRepository
-                .existsByNameIgnoreCaseAndCountryIdAndIsDeletedFalse(clinicalWorkflow.getName(),
+                .existsByNameIgnoreCaseAndCountryIdAndIsDeletedFalseAndIsActiveTrue(clinicalWorkflow.getName(),
                 clinicalWorkflow.getCountryId())).thenReturn(Boolean.FALSE);
         when(clinicalWorkflowRepository.save(clinicalWorkflow)).thenReturn(clinicalWorkflow);
         ClinicalWorkflow actualClinicalWorkflow = clinicalWorkflowService.createWorkflow(clinicalWorkflow);
         assertEquals(clinicalWorkflow.getName(), actualClinicalWorkflow.getName());
 
         when(clinicalWorkflowRepository
-                .existsByNameIgnoreCaseAndCountryIdAndIsDeletedFalse(clinicalWorkflow.getName(),
+                .existsByNameIgnoreCaseAndCountryIdAndIsDeletedFalseAndIsActiveTrue(clinicalWorkflow.getName(),
                 clinicalWorkflow.getCountryId())).thenReturn(true);
         assertThrows(DataConflictException.class, () -> clinicalWorkflowService.createWorkflow(clinicalWorkflow));
     }
@@ -84,7 +84,7 @@ public class ClinicalWorkflowServiceTest {
         clinicalWorkflow.setId(TestConstants.ONE);
 
         //when
-        when(clinicalWorkflowRepository.findByIdAndIsDeletedFalse(clinicalWorkflow.getId())).thenReturn(clinicalWorkflow);
+        when(clinicalWorkflowRepository.findByIdAndIsDeletedFalseAndIsActiveTrue(clinicalWorkflow.getId())).thenReturn(clinicalWorkflow);
         when(clinicalWorkflowRepository.save(clinicalWorkflow)).thenReturn(clinicalWorkflow);
 
         //then
@@ -98,11 +98,11 @@ public class ClinicalWorkflowServiceTest {
         long id = TestConstants.ONE;
         ClinicalWorkflow accountWorkflow = TestDataProvider.getClinicalWorkflow();
 
-        when(clinicalWorkflowRepository.findByIdAndIsDeletedFalse(id)).thenReturn(null);
+        when(clinicalWorkflowRepository.findByIdAndIsDeletedFalseAndIsActiveTrue(id)).thenReturn(null);
         assertThrows(DataNotFoundException.class, () -> clinicalWorkflowService.removeWorkflowById(id));
 
         //when
-        when(clinicalWorkflowRepository.findByIdAndIsDeletedFalse(id)).thenReturn(accountWorkflow);
+        when(clinicalWorkflowRepository.findByIdAndIsDeletedFalseAndIsActiveTrue(id)).thenReturn(accountWorkflow);
         when(clinicalWorkflowRepository.save(accountWorkflow)).thenReturn(accountWorkflow);
 
         //then
@@ -119,7 +119,7 @@ public class ClinicalWorkflowServiceTest {
         clinicalWorkflows.get(0).setId(1l);
 
         //when
-        when(clinicalWorkflowRepository.findByModuleType(Constants.CLINICAL)).thenReturn(clinicalWorkflows);
+        when(clinicalWorkflowRepository.findByModuleTypeAndIsDeletedFalseAndIsActiveTrue(Constants.CLINICAL)).thenReturn(clinicalWorkflows);
 
         //then
         List<ClinicalWorkflow> actualClinicalWorkflows = clinicalWorkflowService.getAllWorkflows();
@@ -145,7 +145,7 @@ public class ClinicalWorkflowServiceTest {
         List<Long> workflowIds = List.of(1l);
         List<ClinicalWorkflow> clinicalWorkflows = List.of(TestDataProvider.getClinicalWorkflow());
 
-        when(clinicalWorkflowRepository.findByIdInAndIsDeletedFalse(workflowIds)).thenReturn(clinicalWorkflows);
+        when(clinicalWorkflowRepository.findByIdInAndIsDeletedFalseAndIsActiveTrue(workflowIds)).thenReturn(clinicalWorkflows);
 
         List<ClinicalWorkflow> response = clinicalWorkflowService.getWorkflowsByIds(workflowIds);
         assertNotNull(response);

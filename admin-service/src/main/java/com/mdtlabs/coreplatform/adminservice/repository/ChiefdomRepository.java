@@ -3,12 +3,9 @@ package com.mdtlabs.coreplatform.adminservice.repository;
 import java.util.List;
 
 import org.springframework.data.jpa.repository.JpaRepository;
-import org.springframework.data.jpa.repository.Query;
-import org.springframework.data.repository.query.Param;
 import org.springframework.stereotype.Repository;
 
 import com.mdtlabs.coreplatform.commonservice.common.model.entity.Chiefdom;
-import com.mdtlabs.coreplatform.commonservice.common.model.entity.Country;
 
 /**
  * <p>
@@ -37,6 +34,5 @@ public interface ChiefdomRepository extends JpaRepository<Chiefdom, Long> {
      * @param districtId The ID of the district within the specified country.
      * @return A list of {@link Chiefdom} entities that match the given country and district IDs and are not marked as deleted.
      */
-    List<Chiefdom> findByCountryIdAndDistrictIdAndIsDeletedFalse(Long countryId, Long districtId);
-
+    List<Chiefdom> findByCountryIdAndDistrictIdAndIsDeletedFalseAndIsActiveTrue(Long countryId, Long districtId);
 }

@@ -27,7 +27,7 @@ public class RegionCustomizationServiceImpl implements RegionCustomizationServic
      */
     public List<RegionCustomization> getRegionCustomizationsByCategory(String category) {
         Long countryId = UserContextHolder.getUserDto().getCountry().getId();
-        return regionCustomizationRepository.findByCountryIdAndCategory(countryId, category);
+        return regionCustomizationRepository.findByCountryIdAndCategoryAndIsActiveTrueAndIsDeletedFalse(countryId, category);
     }
 
 }

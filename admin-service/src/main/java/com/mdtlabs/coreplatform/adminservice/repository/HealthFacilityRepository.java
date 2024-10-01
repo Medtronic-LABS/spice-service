@@ -168,5 +168,5 @@ public interface HealthFacilityRepository extends JpaRepository<HealthFacility, 
      * @param tenantId {@link Long} The unique identifier of the HealthFacility entity to retrieve.
      * @return {@link HealthFacility} The HealthFacility entity if found and not deleted, null otherwise.
      */
-    HealthFacility findByTenantIdAndIsDeletedFalse(Long tenantId);
+    HealthFacility findByTenantIdAndIsDeletedFalseAndIsActiveTrue(Long tenantId);
 }

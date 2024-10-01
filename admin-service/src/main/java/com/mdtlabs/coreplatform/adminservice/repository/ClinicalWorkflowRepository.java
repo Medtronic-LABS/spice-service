@@ -42,7 +42,7 @@ public interface ClinicalWorkflowRepository extends JpaRepository<ClinicalWorkfl
      * @param countryId The ID of the country associated with the ClinicalWorkflow.
      * @return true if a matching ClinicalWorkflow exists, false otherwise.
      */
-    boolean existsByNameIgnoreCaseAndCountryIdAndIsDeletedFalse(String name, Long countryId);
+    boolean existsByNameIgnoreCaseAndCountryIdAndIsDeletedFalseAndIsActiveTrue(String name, Long countryId);
 
     /**
      * Finds a ClinicalWorkflow by its ID if it's not marked as deleted.
@@ -54,7 +54,7 @@ public interface ClinicalWorkflowRepository extends JpaRepository<ClinicalWorkfl
      * @param id The unique identifier of the ClinicalWorkflow to retrieve.
      * @return The ClinicalWorkflow entity if found and not deleted, null otherwise.
      */
-    ClinicalWorkflow findByIdAndIsDeletedFalse(Long id);
+    ClinicalWorkflow findByIdAndIsDeletedFalseAndIsActiveTrue(Long id);
 
     /**
      * Retrieves a list of ClinicalWorkflows based on the module type.
@@ -67,8 +67,7 @@ public interface ClinicalWorkflowRepository extends JpaRepository<ClinicalWorkfl
      * @param moduleType The module type to filter the ClinicalWorkflows by.
      * @return A list of ClinicalWorkflow entities matching the specified module type.
      */
-    List<ClinicalWorkflow> findByModuleType(String moduleType);
-
+    List<ClinicalWorkflow> findByModuleTypeAndIsDeletedFalseAndIsActiveTrue(String moduleType);
     /**
      * Retrieves a list of ClinicalWorkflow entities by their IDs, excluding those marked as deleted.
      * <p>
@@ -80,7 +79,7 @@ public interface ClinicalWorkflowRepository extends JpaRepository<ClinicalWorkfl
      * @param workflowIds A list of ClinicalWorkflow entity IDs to retrieve.
      * @return A list of ClinicalWorkflow entities matching the provided IDs and not marked as deleted.
      */
-    List<ClinicalWorkflow> findByIdInAndIsDeletedFalse(List<Long> workflowIds);
+    List<ClinicalWorkflow> findByIdInAndIsDeletedFalseAndIsActiveTrue(List<Long> workflowIds);
 
     /**
      * Retrieves a paginated list of ClinicalWorkflow entities for a specific account based on country ID and optional search term.

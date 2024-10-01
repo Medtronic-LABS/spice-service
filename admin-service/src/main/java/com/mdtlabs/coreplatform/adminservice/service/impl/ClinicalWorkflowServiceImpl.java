@@ -40,7 +40,7 @@ public class ClinicalWorkflowServiceImpl implements ClinicalWorkflowService {
      * {@inheritDoc}
      */
     public ClinicalWorkflow createWorkflow(ClinicalWorkflow workflow) {
-        if (workflowRepository.existsByNameIgnoreCaseAndCountryIdAndIsDeletedFalse(workflow.getName(),
+        if (workflowRepository.existsByNameIgnoreCaseAndCountryIdAndIsDeletedFalseAndIsActiveTrue(workflow.getName(),
                 workflow.getCountryId())) {
             throw new DataConflictException(2201, workflow.getName());
         }
@@ -78,7 +78,7 @@ public class ClinicalWorkflowServiceImpl implements ClinicalWorkflowService {
             throw new BadRequestException(1003);
         }
         ClinicalWorkflow existingWorkflow = workflowRepository
-                .findByIdAndIsDeletedFalse(workflow.getId());
+                .findByIdAndIsDeletedFalseAndIsActiveTrue(workflow.getId());
         if (Objects.isNull(existingWorkflow)) {
             throw new DataNotFoundException(2203, String.valueOf(workflow.getId()));
         }
@@ -94,7 +94,7 @@ public class ClinicalWorkflowServiceImpl implements ClinicalWorkflowService {
             throw new DataNotAcceptableException(1003);
         }
 
-        ClinicalWorkflow existingWorkflow = workflowRepository.findByIdAndIsDeletedFalse(id);
+        ClinicalWorkflow existingWorkflow = workflowRepository.findByIdAndIsDeletedFalseAndIsActiveTrue(id);
         if (Objects.isNull(existingWorkflow)) {
             throw new DataNotFoundException(2203, String.valueOf(id));
         }
@@ -108,13 +108,13 @@ public class ClinicalWorkflowServiceImpl implements ClinicalWorkflowService {
      * {@inheritDoc}
      */
     public List<ClinicalWorkflow> getAllWorkflows() {
-        return workflowRepository.findByModuleType(Constants.CLINICAL);
+        return workflowRepository.findByModuleTypeAndIsDeletedFalseAndIsActiveTrue(Constants.CLINICAL);
     }
 
     /**
      * {@inheritDoc}
      */
     public List<ClinicalWorkflow> getWorkflowsByIds(List<Long> workflowIds) {
-        return workflowRepository.findByIdInAndIsDeletedFalse(workflowIds);
+        return workflowRepository.findByIdInAndIsDeletedFalseAndIsActiveTrue(workflowIds);
     }
 }

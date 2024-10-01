@@ -33,6 +33,6 @@ public interface DistrictRepository extends JpaRepository<District, Long> {
      * @param countryId The ID of the country for which districts are to be retrieved.
      * @return A list of District entities that belong to the specified country and are not marked as deleted.
      */
-    List<District> findByCountryIdAndIsDeletedFalse(Long countryId);
+    List<District> findByCountryIdAndIsDeletedFalseAndIsActiveTrue(Long countryId);
 
 }

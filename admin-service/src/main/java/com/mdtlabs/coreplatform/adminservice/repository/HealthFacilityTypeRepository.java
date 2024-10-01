@@ -1,5 +1,7 @@
 package com.mdtlabs.coreplatform.adminservice.repository;
 
+import java.util.List;
+
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.stereotype.Repository;
 
@@ -18,5 +20,7 @@ import com.mdtlabs.coreplatform.adminservice.model.entity.HealthFacilityTypes;
  */
 @Repository
 public interface HealthFacilityTypeRepository extends JpaRepository<HealthFacilityTypes, Long> {
+
+    List<HealthFacilityTypes> findAllByIsActiveTrueAndIsDeletedFalse();
 
 }

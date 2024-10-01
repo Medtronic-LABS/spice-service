@@ -110,7 +110,7 @@ public class MedicationServiceTest {
         when(medicationRepository.getMedicationByMandatoryFields(
                 medication.getClassificationId(), medication.getBrandId(), medication.getDosageFormId(),
                 medication.getCountryId(), medication.getName())).thenReturn(medication);
-        when(medicationRepository.findByIdAndIsDeletedFalse(medication.getId())).thenReturn(medication);
+        when(medicationRepository.findByIdAndIsDeletedFalseAndIsActiveTrue(medication.getId())).thenReturn(medication);
         when(modelMapper.getConfiguration()).thenReturn(new InheritingConfiguration());
 //        doNothing().when(modelMapper).map(request, medication);
         when(medicationRepository.save(medication)).thenReturn(medication);
@@ -155,7 +155,7 @@ public class MedicationServiceTest {
         requestDTO.setId(TestConstants.ONE);
 
         //when
-        when(medicationRepository.findByIdAndIsDeletedFalse(requestDTO.getId())).thenReturn(medication);
+        when(medicationRepository.findByIdAndIsDeletedFalseAndIsActiveTrue(requestDTO.getId())).thenReturn(medication);
 
         //then
         Medication actualMedication = medicationService.getMedicationById(requestDTO);
@@ -212,7 +212,7 @@ public class MedicationServiceTest {
         medication.setDeleted(true);
 
         //when
-        when(medicationRepository.findByIdAndIsDeletedFalse(requestDTO.getId())).thenReturn(medication);
+        when(medicationRepository.findByIdAndIsDeletedFalseAndIsActiveTrue(requestDTO.getId())).thenReturn(medication);
         when(medicationRepository.save(medication)).thenReturn(medication);
 
         //then
@@ -251,8 +251,8 @@ public class MedicationServiceTest {
                 medication.getClassificationId(), medication.getBrandId(), medication.getDosageFormId(),
                 medication.getCountryId(), medication.getName())).thenReturn(medication);
         when(medicationRepository
-                .findByIdAndIsDeletedFalse(medication.getId())).thenReturn(null);
-        when(medicationRepository.findByIdAndIsDeletedFalse(requestDTO.getId())).thenReturn(null);
+                .findByIdAndIsDeletedFalseAndIsActiveTrue(medication.getId())).thenReturn(null);
+        when(medicationRepository.findByIdAndIsDeletedFalseAndIsActiveTrue(requestDTO.getId())).thenReturn(null);
 
         //then
         assertThrows(DataNotFoundException.class, () -> medicationService.updateMedication(medicationDTO));
@@ -324,12 +324,12 @@ public class MedicationServiceTest {
         assertThrows(DataNotAcceptableException.class, () -> medicationService.getMedicationByName(requestDTO));
         requestDTO.setName("ABC");
         Medication medication = null;
-        when(medicationRepository.findByNameAndIsDeletedFalse(requestDTO.getName())).thenReturn(medication);
+        when(medicationRepository.findByNameAndIsDeletedFalseAndIsActiveTrue(requestDTO.getName())).thenReturn(medication);
         assertThrows(DataNotFoundException.class, () -> medicationService.getMedicationByName(requestDTO));
 
 
         medication = TestDataProvider.getMedication();
-        when(medicationRepository.findByNameAndIsDeletedFalse(requestDTO.getName())).thenReturn(medication);
+        when(medicationRepository.findByNameAndIsDeletedFalseAndIsActiveTrue(requestDTO.getName())).thenReturn(medication);
         Medication response = medicationService.getMedicationByName(requestDTO);
         assertNotNull(response);
     }

@@ -33,6 +33,6 @@ public interface SystemicExaminationRepository extends JpaRepository<SystemicExa
      * @param type Type of the meta
      * @return List<SystemicExaminations>
      */
-    List<SystemicExaminations> findByType(String type);
+    List<SystemicExaminations> findByTypeAndIsActiveTrueAndIsDeletedFalse(String type);
 
 }

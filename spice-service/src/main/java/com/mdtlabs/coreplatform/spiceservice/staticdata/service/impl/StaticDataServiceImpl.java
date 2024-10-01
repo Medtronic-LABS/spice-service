@@ -151,7 +151,7 @@ public class StaticDataServiceImpl implements StaticDataService {
                 ? villages.stream().map(VillageDTO::getId).toList()
                 : userResponse.getVillages().stream().map(VillageDTO::getId).toList();
         response.setVillages(adminServiceApiInterface.getVillageByIds(CommonUtil.getAuthToken(), userDTO.getClient(), villageIds));
-        response.setFrequency(mapper.map(metaRepository.findByCategory(Constants.MEDICATION_FREQUENCY), new TypeToken<List<FrequencyDTO>>() {
+        response.setFrequency(mapper.map(metaRepository.findByCategoryAndIsDeletedFalseAndIsActiveTrue(Constants.MEDICATION_FREQUENCY), new TypeToken<List<FrequencyDTO>>() {
         }.getType()));
         response.setMenu(getUserMenus(userDTO.getRoles()));
         response.setUserProfile(userResponse);
@@ -167,7 +167,7 @@ public class StaticDataServiceImpl implements StaticDataService {
      */
     private Menu getUserMenus(List<RoleDTO> roles) {
         List<String> roleNames = roles.stream().map(RoleDTO::getName).toList();
-        List<Menu> menus = menuRepository.findByRoleNameIn(roleNames);
+        List<Menu> menus = menuRepository.findByRoleNameInAndIsActiveTrueAndIsDeletedFalse(roleNames);
         Menu menu = (!Objects.isNull(menus) && !menus.isEmpty()) ? menus.getFirst() : null;
         if (!Objects.isNull(menu)) {
             List<Map<String, Object>> mergedMenus = new ArrayList<>();
@@ -430,18 +430,18 @@ public class StaticDataServiceImpl implements StaticDataService {
             valuesMap = new HashMap<>();
 
             //set Symptoms
-            List<Symptom> symptoms = symptomRepository.findAll();
+            List<Symptom> symptoms = symptomRepository.findAllByIsActiveTrueAndIsDeletedFalse();
             valuesMap.put(Constants.SYMPTOMS, modelMapper.map(symptoms, new TypeToken<List<MetaDataDTO>>() {
             }.getType()));
 
             //set PresentingComplaints
-            List<PresentingComplaints> presentingCompliants = presentingComplaintsRepository.findAll();
+            List<PresentingComplaints> presentingCompliants = presentingComplaintsRepository.findAllByIsActiveTrueAndIsDeletedFalse();
             valuesMap.put(Constants.PRESENTING_COMPLAINTS,
                     modelMapper.map(presentingCompliants, new TypeToken<List<MetaDataDTO>>() {
                     }.getType()));
 
             //set SystemicExaminations
-            List<SystemicExaminations> systemicExamination = systemicExaminationRepository.findAll();
+            List<SystemicExaminations> systemicExamination = systemicExaminationRepository.findAllByIsActiveTrueAndIsDeletedFalse();
             valuesMap.put(Constants.SYSTEMIC_EXAMINATION,
                     modelMapper.map(systemicExamination, new TypeToken<List<MetaDataDTO>>() {
                     }.getType()));
@@ -451,7 +451,7 @@ public class StaticDataServiceImpl implements StaticDataService {
             valuesMap.put(Constants.DIAGNOSIS, modelMapper.map(diseaseCategory, new TypeToken<List<MetaDataDTO>>() {
             }.getType()));
             //set Examination
-            List<Examination> examination = examinationRepository.findAll();
+            List<Examination> examination = examinationRepository.findAllByIsActiveTrueAndIsDeletedFalse();
             valuesMap.put(Constants.EXAMINATION, modelMapper.map(examination, new TypeToken<List<MetaDataDTO>>() {
             }.getType()));
 
@@ -462,12 +462,12 @@ public class StaticDataServiceImpl implements StaticDataService {
                     }.getType()));
 
             //set otherMetas
-            List<Meta> metaList = metaRepository.findAll();
+            List<Meta> metaList = metaRepository.findAllByIsActiveTrueAndIsDeletedFalse();
             valuesMap.put(Constants.META, modelMapper.map(metaList, new TypeToken<List<MetaDataDTO>>() {
             }.getType()));
 
             //set dosage frequencies
-            List<DosageFrequency> dosageFrequencyList = dosageFrequencyRepository.findAll();
+            List<DosageFrequency> dosageFrequencyList = dosageFrequencyRepository.findAllByIsActiveTrueAndIsDeletedFalse();
             valuesMap.put(Constants.DOSAGE_FREQUENCY, modelMapper.map(dosageFrequencyList, new TypeToken<List<MetaDataDTO>>() {
             }.getType()));
             redisTemplate.opsForValue().set(Constants.META, valuesMap);

@@ -33,5 +33,5 @@ public interface PresentingComplaintsRepository extends JpaRepository<Presenting
      * @param type Type of meta
      * @return List<PresentingCompliants>
      */
-    List<PresentingComplaints> findByType(String type);
+    List<PresentingComplaints> findByTypeAndIsActiveTrueAndIsDeletedFalse(String type);
 }

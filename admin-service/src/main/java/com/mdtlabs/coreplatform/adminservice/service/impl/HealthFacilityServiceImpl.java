@@ -323,7 +323,7 @@ public class HealthFacilityServiceImpl implements HealthFacilityService {
      * {@inheritDoc}
      */
     public List<Long> getFacilityVillageIdsByTenantId() {
-        HealthFacility healthFacility = healthFacilityRepository.findByTenantIdAndIsDeletedFalse(UserSelectedTenantContextHolder.get());
+        HealthFacility healthFacility = healthFacilityRepository.findByTenantIdAndIsDeletedFalseAndIsActiveTrue(UserSelectedTenantContextHolder.get());
         if (Objects.isNull(healthFacility)) {
             throw new DataNotFoundException(27007);
         }
