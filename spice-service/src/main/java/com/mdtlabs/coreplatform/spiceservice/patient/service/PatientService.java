@@ -143,4 +143,12 @@ public interface PatientService {
      * @return PregnancyDetailsDTO object.
      */
     PregnancyDetailsDTO getPregnancyDetails(RequestDTO requestData);
+
+    /**
+     * Delete the patient based on patient fhir id.
+     *
+     * @param request The RequestDTO object containing the Patient id and provenance data.
+     * @return The ID of the created Patient resource.
+     */
+    void deletePatientByPatientId(RequestDTO request);
 }

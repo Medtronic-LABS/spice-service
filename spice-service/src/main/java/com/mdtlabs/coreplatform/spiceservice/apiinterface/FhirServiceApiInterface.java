@@ -1044,4 +1044,18 @@ public interface FhirServiceApiInterface {
     PsychologyDTO getPatientPsychology(@RequestHeader("Authorization") String authToken,
                                         @RequestHeader("client") String client,
                                         @RequestBody PsychologyDTO request);
+
+    /**
+     * Delete patient based on patient fhir id..
+     *
+     * @param authToken  {@link String} The "Authorization" header is typically used to send a token or credentials to
+     *                  authenticate the user making the request is given.
+     * @param client - client to authenticate.
+     * @param requestData Request data with patientTrackId
+     * @return PregnancyDetailsDTO object.
+     */
+    @PostMapping("/patient/delete")
+    void deletePatientByPatientId(@RequestHeader("Authorization") String authToken,
+                                    @RequestHeader("client") String client,
+                                    @RequestBody RequestDTO requestData);
 }

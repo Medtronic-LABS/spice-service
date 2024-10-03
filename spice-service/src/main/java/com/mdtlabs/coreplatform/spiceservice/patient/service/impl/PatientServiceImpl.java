@@ -299,4 +299,18 @@ public class PatientServiceImpl implements PatientService {
         return fhirServiceApiInterface.getPregnancyDetails(CommonUtil.getAuthToken(), CommonUtil.getClient(),
                 requestData);
     }
+
+    /**
+     * {@inheritDoc}
+     */
+    @Override
+    public void deletePatientByPatientId(RequestDTO requestData) {
+        Logger.logInfo(("To delete patient details for patient fhir id - ")
+                .concat(requestData.getPatientId()));
+        if (Objects.isNull(requestData.getPatientId())) {
+            throw new BadRequestException(3000);
+        }
+        fhirServiceApiInterface.deletePatientByPatientId(CommonUtil.getAuthToken(), CommonUtil.getClient(),
+                requestData);
+    }
 }

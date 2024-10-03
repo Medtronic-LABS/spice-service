@@ -248,4 +248,15 @@ public class PatientController {
         return new SuccessResponse<>(SuccessCode.GET_PATIENT_PREGNANCY, patientService.getPregnancyDetails(requestData),
                 HttpStatus.CREATED);
     }
+
+    /**
+     * Used to delete the patient
+     * @param request
+     * @return
+     */
+    @PostMapping("/delete")
+    public SuccessResponse<String> deletePatientByPatientId(@RequestBody RequestDTO request) {
+        patientService.deletePatientByPatientId(request);
+        return new SuccessResponse<>(SuccessCode.DELETE_SUCCESS, HttpStatus.OK);
+    }
 }
