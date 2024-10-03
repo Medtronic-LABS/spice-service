@@ -54,4 +54,10 @@ public class Meta {
     @Column(name = FieldConstants.DESCRIPTION)
     private String description;
 
+    @Column(name = com.mdtlabs.coreplatform.commonservice.common.FieldConstants.IS_ACTIVE)
+    private boolean isActive = true;
+
+    @Column(name = com.mdtlabs.coreplatform.commonservice.common.FieldConstants.IS_DELETED)
+    private boolean isDeleted = false;
+
 }

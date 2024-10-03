@@ -31,13 +31,4 @@ public interface SymptomRepository extends JpaRepository<Symptom, Long> {
      * @return A list of {@link Symptom} entities that belong to the specified category.
      */
     List<Symptom> findByCategory(String category);
-
-
-    /**
-     * Finds a list of symptom by isActive and isDeleted.
-     *
-     * @return A list of symptom.
-     */
-    List<Symptom> findAllByIsActiveTrueAndIsDeletedFalse();
-
 }
