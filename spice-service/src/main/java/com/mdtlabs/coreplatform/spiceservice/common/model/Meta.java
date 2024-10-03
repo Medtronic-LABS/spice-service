@@ -8,6 +8,8 @@ import jakarta.persistence.Entity;
 import jakarta.persistence.Table;
 import lombok.Data;
 
+import java.util.List;
+
 /**
  * <p>
  * This is a entity class for  Meta Details.
@@ -39,5 +41,8 @@ public class Meta extends MetaBaseEntity {
 
     @Column(name = FieldConstants.DESCRIPTION)
     private String description;
+
+    @Column(name = FieldConstants.APP_TYPE, columnDefinition = "text[]")
+    private List<String> appType;
 
 }

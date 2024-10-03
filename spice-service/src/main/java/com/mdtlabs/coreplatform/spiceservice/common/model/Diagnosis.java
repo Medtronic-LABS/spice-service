@@ -8,6 +8,8 @@ import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.Table;
 
+import java.util.List;
+
 /**
  * This is entity class for diagnosis.
  * 
@@ -34,4 +36,7 @@ public class Diagnosis extends MetaBaseEntity {
 
     @Column(name = FieldConstants.GENDER)
     private String gender;
+
+    @Column(name = FieldConstants.APP_TYPE, columnDefinition = "text[]")
+    private List<String> appType;
 }

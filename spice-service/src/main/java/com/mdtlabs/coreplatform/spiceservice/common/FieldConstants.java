@@ -103,4 +103,5 @@ public class FieldConstants {
     public static final String FORMNAME = "form_name";
     public static final String COMPONENTS = "components";
     public static final String CATEGORIES = "categories";
+    public static final String APP_TYPE = "app_type";
 }

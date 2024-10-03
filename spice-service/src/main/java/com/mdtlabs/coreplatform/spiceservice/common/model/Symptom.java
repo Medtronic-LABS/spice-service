@@ -11,6 +11,7 @@ import jakarta.persistence.Table;
 import lombok.Data;
 import org.hibernate.annotations.Type;
 
+import java.util.List;
 import java.util.Map;
 
 /**
@@ -44,5 +45,8 @@ public class Symptom extends MetaBaseEntity {
     @Type(value = JsonBinaryType.class)
     @Column(name = FieldConstants.CATEGORIES, columnDefinition = "jsonb")
     private Map<String, Boolean> categories;
+
+    @Column(name = FieldConstants.APP_TYPE, columnDefinition = "text[]")
+    private List<String> appType;
 
 }

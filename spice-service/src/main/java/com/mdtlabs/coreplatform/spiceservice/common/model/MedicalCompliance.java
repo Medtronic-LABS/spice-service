@@ -8,6 +8,8 @@ import jakarta.persistence.Entity;
 import jakarta.persistence.Table;
 import lombok.Data;
 
+import java.util.List;
+
 /**
  * This is entity class for medical compliance.
  * 
@@ -34,5 +36,7 @@ public class MedicalCompliance extends MetaBaseEntity {
     
     @Column(name = FieldConstants.PARENT_COMPLIANCE_ID)
     private Long parentComplianceId;
-    
+
+    @Column(name = FieldConstants.APP_TYPE, columnDefinition = "text[]")
+    private List<String> appType;
 }

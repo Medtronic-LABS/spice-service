@@ -8,6 +8,8 @@ import jakarta.persistence.Entity;
 import jakarta.persistence.Table;
 import lombok.Data;
 
+import java.util.List;
+
 /**
  * This is entity class for frequency.
  * 
@@ -40,5 +42,7 @@ public class Frequency extends MetaBaseEntity {
 
   @Column(name = FieldConstants.DISPLAY_ORDER)
   private Integer displayOrder;
-  
+
+  @Column(name = FieldConstants.APP_TYPE, columnDefinition = "text[]")
+  private List<String> appType;
 }

@@ -13,6 +13,8 @@ import com.mdtlabs.coreplatform.commonservice.common.model.entity.ClinicalWorkfl
 import com.mdtlabs.coreplatform.spiceservice.common.FieldConstants;
 import com.mdtlabs.coreplatform.spiceservice.common.TableConstants;
 
+import java.util.List;
+
 /**
  * Represents metadata for a form used for interaction.
  * This entity stores information about forms and their associated metadata,
@@ -33,4 +35,6 @@ public class FormMeta extends BaseEntity {
     @ManyToOne
     @JoinColumn(name = FieldConstants.CLINICAL_WORKFLOW_ID)
     private ClinicalWorkflow clinicalWorkflow;
+    @Column(name = FieldConstants.APP_TYPE, columnDefinition = "text[]")
+    private List<String> appType;
 }

@@ -1,6 +1,7 @@
 package com.mdtlabs.coreplatform.adminservice.model.entity;
 
 import java.io.Serial;
+import java.util.List;
 
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
@@ -37,4 +38,6 @@ public class Unit extends BaseEntity {
 
     @Column(name = FieldConstants.DISPLAY_ORDER)
     private int displayOrder;
+    @Column(name = FieldConstants.APP_TYPE, columnDefinition = "text[]")
+    private List<String> appType;
 }

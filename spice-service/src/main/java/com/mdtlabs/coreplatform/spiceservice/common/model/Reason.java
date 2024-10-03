@@ -8,6 +8,8 @@ import jakarta.persistence.Entity;
 import jakarta.persistence.Table;
 import lombok.Data;
 
+import java.util.List;
+
 /**
  * This is entity class for reason.
  * 
@@ -28,5 +30,7 @@ public class Reason extends MetaBaseEntity {
 	
 	@Column(name = FieldConstants.DISPLAY_ORDER)
 	private int displayOrder;
-    
+
+	@Column(name = FieldConstants.APP_TYPE, columnDefinition = "text[]")
+	private List<String> appType;
 }
