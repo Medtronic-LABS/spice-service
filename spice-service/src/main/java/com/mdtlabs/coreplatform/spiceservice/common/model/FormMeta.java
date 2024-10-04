@@ -35,6 +35,6 @@ public class FormMeta extends BaseEntity {
     @ManyToOne
     @JoinColumn(name = FieldConstants.CLINICAL_WORKFLOW_ID)
     private ClinicalWorkflow clinicalWorkflow;
-    @Column(name = FieldConstants.APP_TYPE, columnDefinition = "text[]")
-    private List<String> appType;
+    @Column(name = FieldConstants.APP_TYPES, columnDefinition = "text[]")
+    private List<String> appTypes;
 }

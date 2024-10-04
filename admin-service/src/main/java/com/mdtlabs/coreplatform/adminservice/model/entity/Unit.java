@@ -38,6 +38,6 @@ public class Unit extends BaseEntity {
 
     @Column(name = FieldConstants.DISPLAY_ORDER)
     private int displayOrder;
-    @Column(name = FieldConstants.APP_TYPE, columnDefinition = "text[]")
-    private List<String> appType;
+    @Column(name = FieldConstants.APP_TYPES, columnDefinition = "text[]")
+    private List<String> appTypes;
 }

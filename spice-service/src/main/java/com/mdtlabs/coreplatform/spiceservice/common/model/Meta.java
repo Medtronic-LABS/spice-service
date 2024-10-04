@@ -42,7 +42,7 @@ public class Meta extends MetaBaseEntity {
     @Column(name = FieldConstants.DESCRIPTION)
     private String description;
 
-    @Column(name = FieldConstants.APP_TYPE, columnDefinition = "text[]")
-    private List<String> appType;
+    @Column(name = FieldConstants.APP_TYPES, columnDefinition = "text[]")
+    private List<String> appTypes;
 
 }

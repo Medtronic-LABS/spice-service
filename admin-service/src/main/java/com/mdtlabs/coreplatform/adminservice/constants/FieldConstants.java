@@ -58,6 +58,6 @@ public final class FieldConstants {
     public static final String CATEGORY = "category";
     public static final String IS_DEFAULT = "is_default";
     public static final String CULTURE_ID = "culture_id";
-    public static final String APP_TYPE = "app_type";
+    public static final String APP_TYPES = "app_types";
 
 }

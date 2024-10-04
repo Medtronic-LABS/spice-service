@@ -46,7 +46,7 @@ public class Symptom extends MetaBaseEntity {
     @Column(name = FieldConstants.CATEGORIES, columnDefinition = "jsonb")
     private Map<String, Boolean> categories;
 
-    @Column(name = FieldConstants.APP_TYPE, columnDefinition = "text[]")
-    private List<String> appType;
+    @Column(name = FieldConstants.APP_TYPES, columnDefinition = "text[]")
+    private List<String> appTypes;
 
 }
