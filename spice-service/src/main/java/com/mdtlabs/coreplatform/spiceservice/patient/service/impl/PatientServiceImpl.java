@@ -7,6 +7,8 @@ import java.util.Objects;
 import java.util.Set;
 
 import com.mdtlabs.coreplatform.commonservice.common.CommonUtil;
+import com.mdtlabs.coreplatform.commonservice.common.annotations.ConfigureAppType;
+import com.mdtlabs.coreplatform.commonservice.common.contexts.SelectedAppTypeContextHolder;
 import com.mdtlabs.coreplatform.commonservice.common.contexts.UserSelectedTenantContextHolder;
 import com.mdtlabs.coreplatform.commonservice.common.exception.BadRequestException;
 import com.mdtlabs.coreplatform.commonservice.common.exception.SpiceValidation;
@@ -34,7 +36,6 @@ import com.mdtlabs.coreplatform.spiceservice.followup.service.FollowUpService;
 import com.mdtlabs.coreplatform.spiceservice.patient.service.PatientService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
-import org.springframework.transaction.annotation.Transactional;
 
 /**
  * <p>
@@ -94,8 +95,9 @@ public class PatientServiceImpl implements PatientService {
      * @return patientRequestDTO Entity
      */
     @Override
+    @ConfigureAppType
     public Map<String, Object> getPatientList(PatientRequestDTO patientRequestDTO) {
-        if(Constants.AFRICA.equalsIgnoreCase(patientRequestDTO.getRequestFrom())){
+        if (Constants.NON_COMMUNITY.equalsIgnoreCase(SelectedAppTypeContextHolder.get())){
             return fhirServiceApiInterface.getPatientNcdList(CommonUtil.getAuthToken(), CommonUtil.getClient(), patientRequestDTO);
         }
         List<Long> villageIds = adminServiceApiInterface.getFacilityVillagesByTenantId(

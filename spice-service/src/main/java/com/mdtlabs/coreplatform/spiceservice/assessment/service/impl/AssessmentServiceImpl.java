@@ -9,7 +9,6 @@ import com.mdtlabs.coreplatform.commonservice.common.model.dto.SmsDTO;
 import com.mdtlabs.coreplatform.commonservice.common.model.dto.UserResponseDTO;
 import com.mdtlabs.coreplatform.commonservice.common.model.entity.RedRiskNotification;
 import com.mdtlabs.coreplatform.commonservice.common.model.entity.SMSTemplate;
-import com.mdtlabs.coreplatform.commonservice.common.util.StringUtil;
 import com.mdtlabs.coreplatform.spiceservice.apiinterface.NotificationApiInterface;
 import com.mdtlabs.coreplatform.spiceservice.apiinterface.UserServiceApiInterface;
 import com.mdtlabs.coreplatform.spiceservice.common.Constants;
@@ -20,9 +19,6 @@ import com.mdtlabs.coreplatform.spiceservice.common.dto.PregnancyInfo;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.RequestDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.enumeration.InteractionMode;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.GlucoseLogDTO;
-import com.mdtlabs.coreplatform.spiceservice.common.dto.PatientDTO;
-import com.mdtlabs.coreplatform.spiceservice.common.dto.ProvenanceDTO;
-import com.mdtlabs.coreplatform.spiceservice.common.dto.RequestDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.RiskAlgorithmDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.ScreeningLogRequestDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.pregnancy.PregnancyAncDTO;
@@ -104,7 +100,7 @@ public class AssessmentServiceImpl implements AssessmentService {
      */
     @Override
     public AssessmentDTO createAssessment(AssessmentDTO assessmentDTO) {
-        if (assessmentDTO.getRequestFrom().equalsIgnoreCase(Constants.AFRICA)) {
+        if (Constants.NON_COMMUNITY.equals(assessmentDTO.getAssessmentType())) {
             assessmentDTO = createNcdAssessment(assessmentDTO);
         } else {
             setReferralTicketType(assessmentDTO);

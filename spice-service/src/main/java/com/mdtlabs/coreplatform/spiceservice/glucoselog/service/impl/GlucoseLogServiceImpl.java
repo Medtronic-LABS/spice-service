@@ -17,7 +17,6 @@ import com.mdtlabs.coreplatform.spiceservice.common.dto.AssessmentDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.EncounterDetailsDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.GlucoseLogDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.PatientGlucoseLogDTO;
-import com.mdtlabs.coreplatform.spiceservice.common.dto.ProvenanceDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.RequestDTO;
 import com.mdtlabs.coreplatform.spiceservice.glucoselog.service.GlucoseLogService;
 import com.mdtlabs.coreplatform.spiceservice.patienttreatmentplan.service.PatientTreatmentPlanService;
@@ -71,7 +70,7 @@ public class GlucoseLogServiceImpl implements GlucoseLogService {
         assessmentDTO.setAssessmentOrganizationId(glucoseLogDTO.getAssessmentOrganizationId());
         assessmentDTO.setGlucoseLog(glucoseLogDTO);
         assessmentDTO.setEncounter(constructEncounterDetailDTO(glucoseLogDTO));
-        assessmentDTO.setRequestFrom(Constants.AFRICA);
+        assessmentDTO.setAssessmentType(Constants.NON_COMMUNITY);
         return assessmentDTO;
     }
 

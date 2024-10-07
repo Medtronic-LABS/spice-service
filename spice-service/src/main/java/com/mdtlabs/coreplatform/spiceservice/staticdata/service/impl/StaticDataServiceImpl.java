@@ -9,6 +9,7 @@ import java.util.Objects;
 import java.util.Set;
 import java.util.stream.Collectors;
 
+import com.mdtlabs.coreplatform.commonservice.common.contexts.AppTypesContextHolder;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.RegionCustomizationDTO;
 import com.mdtlabs.coreplatform.commonservice.common.model.entity.Culture;
 import com.mdtlabs.coreplatform.spiceservice.common.model.CultureValues;
@@ -332,6 +333,7 @@ public class StaticDataServiceImpl implements StaticDataService {
         response.setSmartAncEnabled(isSmartAnc);;
         response.setNcdType(response.isNonNcdWorkflowEnabled() ? Constants.NCD_REGISTER: Constants.EMPOWER_HEALTH_NCD);
         response.setRemainingAttemptsCount(retryAttempts);
+        response.setAppTypes(AppTypesContextHolder.get());
         return response;
     }
 
@@ -702,8 +704,11 @@ public class StaticDataServiceImpl implements StaticDataService {
      * @return List of Meta
      */
     private List<MetaDataDTO> getOtherMetaDetails(String category, Map<String, List<MetaDataDTO>> metaDatas) {
-        return metaDatas.get(Constants.META).stream().filter(metaData -> category.equals(metaData.getCategory()))
-                .collect(Collectors.toList());
+        return metaDatas.get(Constants.META).stream()
+                .filter(metaData -> category.equals(metaData.getCategory())
+                        && (Objects.isNull(metaData.getAppTypes())
+                        || AppTypesContextHolder.get().stream().anyMatch(metaData.getAppTypes()::contains)))
+                .toList();
     }
 
     /**

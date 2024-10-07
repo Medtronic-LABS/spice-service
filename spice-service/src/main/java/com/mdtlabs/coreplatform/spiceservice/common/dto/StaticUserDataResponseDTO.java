@@ -68,5 +68,5 @@ public class StaticUserDataResponseDTO {
 
     private String ncdType;
 
-    
+    private List<String> appTypes;
 }

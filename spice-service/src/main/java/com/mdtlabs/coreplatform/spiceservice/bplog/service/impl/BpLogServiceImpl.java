@@ -18,7 +18,6 @@ import com.mdtlabs.coreplatform.spiceservice.common.dto.BioMetricsDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.BpLogDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.EncounterDetailsDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.PatientBpLogsDTO;
-import com.mdtlabs.coreplatform.spiceservice.common.dto.ProvenanceDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.RequestDTO;
 import com.mdtlabs.coreplatform.spiceservice.patienttreatmentplan.service.PatientTreatmentPlanService;
 
@@ -90,7 +89,7 @@ public class BpLogServiceImpl implements BpLogService {
 		assessmentDTO.setBpLog(bpLogDTO);
 		assessmentDTO.setBioMetrics(constructBioMetricsDTO(bpLogDTO));
 		assessmentDTO.setEncounter(constructEncounterDetailDTO(bpLogDTO));
-		assessmentDTO.setRequestFrom(Constants.AFRICA);
+		assessmentDTO.setAssessmentType(Constants.NON_COMMUNITY);
 		assessmentDTO.setTemperature(bpLogDTO.getTemperature());
 		return assessmentDTO;
 	}

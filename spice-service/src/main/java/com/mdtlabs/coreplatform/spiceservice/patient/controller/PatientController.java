@@ -12,6 +12,8 @@ import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
+import com.mdtlabs.coreplatform.commonservice.common.annotations.ConfigureAppType;
+import com.mdtlabs.coreplatform.commonservice.common.contexts.SelectedAppTypeContextHolder;
 import com.mdtlabs.coreplatform.commonservice.common.logger.Logger;
 import com.mdtlabs.coreplatform.spiceservice.common.Constants;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.DiagnosisDTO;
@@ -84,8 +86,9 @@ public class PatientController {
      * @return A {@link SuccessResponse} containing the search results.
      */
     @PostMapping("/search")
+    @ConfigureAppType
     public SuccessResponse<Map<String, Object>> searchPatient(@RequestBody PatientRequestDTO patientRequestDTO) {
-        if(Constants.AFRICA.equalsIgnoreCase(patientRequestDTO.getRequestFrom())){
+        if (Constants.NON_COMMUNITY.equalsIgnoreCase(SelectedAppTypeContextHolder.get())){
             return new SuccessResponse<>(SuccessCode.PATIENT_SEARCH,
                     patientService.searchPatients(patientRequestDTO), HttpStatus.OK);
         }
@@ -102,8 +105,9 @@ public class PatientController {
      * @return A {@link SuccessResponse} containing detailed patient information.
      */
     @PostMapping("/patientDetails")
+    @ConfigureAppType
     public SuccessResponse<PatientDetailsDTO> getPatientDetails(@RequestBody PatientDTO patientDTO) {
-        if (Constants.AFRICA.equalsIgnoreCase(patientDTO.getRequestFrom())) {
+        if (Constants.NON_COMMUNITY.equalsIgnoreCase(SelectedAppTypeContextHolder.get())) {
             return new SuccessResponse<>(SuccessCode.GET_PATIENT_DETAILS,
                     patientService.searchPatientDetails(patientDTO), HttpStatus.OK);
         }

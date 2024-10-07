@@ -2,6 +2,7 @@ package com.mdtlabs.coreplatform.spiceservice.staticdata.controller;
 
 import java.util.List;
 
+import com.mdtlabs.coreplatform.commonservice.common.annotations.ConfigureAppType;
 import com.mdtlabs.coreplatform.commonservice.common.model.dto.SearchRequestDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.Constants;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.FormMetaDTO;
@@ -42,6 +43,7 @@ public class StaticDataController {
      *
      * @return SuccessResponse<StaticUserDataResponseDTO>
      */
+    @ConfigureAppType
     @PostMapping("/user-data")
     public SuccessResponse<StaticUserDataResponseDTO> getUserStatiCData() {
 
@@ -54,6 +56,7 @@ public class StaticDataController {
      *
      * @return SuccessResponse<List < FormMetaDTO>> Response of the end point.
      */
+    @ConfigureAppType
     @PostMapping("/form-data")
     public SuccessResponse<List<FormMetaDTO>> getFormData(@RequestBody SearchRequestDTO request) {
         return new SuccessResponse<>(SuccessCode.GET_USER_STATIC_DATA, staticDataService.getWorkflowFormDataForStaticData(request), HttpStatus.OK);
@@ -64,6 +67,7 @@ public class StaticDataController {
      *
      * @return SuccessResponse<List < FormMetaDTO>> Response of the end point.
      */
+    @ConfigureAppType
     @PostMapping("/meta-data")
     public SuccessResponse<StaticMetaDataResponseDTO> getMetaData(@RequestBody SearchRequestDTO request) {
         return new SuccessResponse<>(SuccessCode.GET_USER_STATIC_DATA,
@@ -75,6 +79,7 @@ public class StaticDataController {
      *
      * @return SuccessResponse<List < StaticMetaDataResponseDTO>> Response of the end point.
      */
+    @ConfigureAppType
     @PostMapping("/meta-data/iccm-abovefive")
     public SuccessResponse<StaticMetaDataResponseDTO> getStaticMetaData() {
         List<String> metaNames = List.of(Constants.SYSTEMIC_EXAMINATION, Constants.DISEASE, Constants.PRESENTING_COMPLAINTS,
@@ -89,6 +94,7 @@ public class StaticDataController {
      *
      * @return SuccessResponse<List < StaticMetaDataResponseDTO>> Response of the end point.
      */
+    @ConfigureAppType
     @PostMapping("/meta-data/iccm-under-two-months")
     public SuccessResponse<StaticMetaDataResponseDTO> getStaticMetaDataForICCMUnderTwoMonths() {
         List<String> metaNames = List.of(Constants.EXAMINATION, Constants.DISEASE, Constants.PATIENT_STATUS,
@@ -103,6 +109,7 @@ public class StaticDataController {
      *
      * @return SuccessResponse<List < StaticMetaDataResponseDTO>> Response of the end point.
      */
+    @ConfigureAppType
     @PostMapping("/meta-data/iccm-under-five-years")
     public SuccessResponse<StaticMetaDataResponseDTO> getStaticMetaDataForICCMUnderFiveYears() {
         List<String> metaNames = List.of(Constants.EXAMINATION, Constants.SYSTEMIC_EXAMINATION,
@@ -119,6 +126,7 @@ public class StaticDataController {
      *
      * @return SuccessResponse<List < StaticMetaDataResponseDTO>> Response of the end point.
      */
+    @ConfigureAppType
     @PostMapping("/meta-data/mother-neonate-anc")
     public SuccessResponse<StaticMetaDataResponseDTO> getStaticMetaDataForMotherNeonateANC() {
         List<String> metaNames = List.of(Constants.PRESENTING_COMPLAINTS, Constants.OBSTETRIC_EXAMINATION,
@@ -133,6 +141,7 @@ public class StaticDataController {
      *
      * @return SuccessResponse<List < StaticMetaDataResponseDTO>> Response of the end point.
      */
+    @ConfigureAppType
     @PostMapping("/meta-data/mother-neonate-pnc-mother")
     public SuccessResponse<StaticMetaDataResponseDTO> getStaticMetaDataForMotherNeonatePNCMother() {
         List<String> metaNames = List.of(Constants.PRESENTING_COMPLAINTS, Constants.SYSTEMIC_EXAMINATION,
@@ -147,6 +156,7 @@ public class StaticDataController {
      *
      * @return SuccessResponse<List < StaticMetaDataResponseDTO>> Response of the end point.
      */
+    @ConfigureAppType
     @PostMapping("/meta-data/mother-neonate-pnc-baby")
     public SuccessResponse<StaticMetaDataResponseDTO> getStaticMetaDataForMotherNeonatePNCBaby() {
         List<String> metaNames = List.of(Constants.PRESENTING_COMPLAINTS, Constants.SYSTEMIC_EXAMINATION, Constants.DOSAGE_FREQUENCY);
@@ -160,6 +170,7 @@ public class StaticDataController {
      *
      * @return SuccessResponse<List < StaticMetaDataResponseDTO>> Response of the end point.
      */
+    @ConfigureAppType
     @PostMapping("/meta-data/mother-delivery")
     public SuccessResponse<StaticMetaDataResponseDTO> getStaticMetaDataForMotherDelivery() {
         List<String> metaNames = List.of(Constants.DELIVERY_AT, Constants.DELIVERY_BY, Constants.DELIVERY_TYPE,
@@ -177,6 +188,7 @@ public class StaticDataController {
      * @return SuccessResponse<StaticUserDataResponseDTO> - The response object containing the status code,
      * the data (mobile users and facilities), and the HTTP status.
      */
+    @ConfigureAppType
     @PostMapping("/meta-data/users-and-facilities")
     public SuccessResponse<StaticUserDataResponseDTO> getMobileUsersAndFacilities() {
         return new SuccessResponse<>(SuccessCode.GET_USER_STATIC_DATA, staticDataService.getMobileUsersAndFacilities(), HttpStatus.OK);
