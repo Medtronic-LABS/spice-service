@@ -3,6 +3,7 @@ package com.mdtlabs.coreplatform.spiceservice.medicalreview.controller;
 import java.util.HashMap;
 import java.util.Map;
 
+import org.apache.http.HttpStatus;
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
@@ -11,7 +12,9 @@ import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 import org.mockito.junit.jupiter.MockitoSettings;
 import org.mockito.quality.Strictness;
+import software.amazon.awssdk.http.HttpStatusCode;
 
+import static org.mockito.Mockito.doNothing;
 import static org.mockito.Mockito.when;
 
 import com.mdtlabs.coreplatform.spiceservice.common.TestConstants;
@@ -20,6 +23,7 @@ import com.mdtlabs.coreplatform.spiceservice.common.dto.BirthHistoryDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.GeneralMedicalReviewDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.GeneralMedicalReviewSummaryDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.GeneralMedicalReviewSummaryDetailsDTO;
+import com.mdtlabs.coreplatform.spiceservice.common.dto.HouseholdMemberDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.IccmResponseDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.MedicalReviewHistoryDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.MedicalReviewPregnancyDTO;
@@ -288,6 +292,20 @@ class MedicalReviewControllerTest {
 
         //then
         SuccessResponse<MedicalReviewHistoryDTO> response = medicalReviewController.getPncMedicalReviewHistory(medicalReviewRequestDTO);
+        Assertions.assertNotNull(response);
+    }
+
+    @Test
+    void createPncChild() {
+        //given
+        HouseholdMemberDTO householdMemberDTO = TestDataProvider.getHouseHoldMember();
+
+        //when
+        doNothing().when(medicalReviewService).createPncChild(householdMemberDTO);
+
+        //then
+        SuccessResponse<String> response = medicalReviewController.createPncChild(householdMemberDTO);
+        Assertions.assertEquals(HttpStatusCode.OK, response.getStatusCode().value());
         Assertions.assertNotNull(response);
     }
 

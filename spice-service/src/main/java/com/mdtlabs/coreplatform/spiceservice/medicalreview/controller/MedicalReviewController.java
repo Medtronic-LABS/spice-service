@@ -1,6 +1,5 @@
 package com.mdtlabs.coreplatform.spiceservice.medicalreview.controller;
 
-import java.util.List;
 import java.util.Map;
 
 import org.springframework.beans.factory.annotation.Autowired;
@@ -15,12 +14,12 @@ import com.mdtlabs.coreplatform.spiceservice.common.dto.BirthHistoryDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.GeneralMedicalReviewDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.GeneralMedicalReviewSummaryDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.GeneralMedicalReviewSummaryDetailsDTO;
+import com.mdtlabs.coreplatform.spiceservice.common.dto.HouseholdMemberDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.IccmResponseDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.MedicalReviewHistoryDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.MedicalReviewPregnancyDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.MedicalReviewPregnancySummaryDetailsDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.MedicalReviewRequestDTO;
-import com.mdtlabs.coreplatform.spiceservice.common.dto.MotherAndNeonateSumaryDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.MotherDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.MotherNeonateDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.ObservationDTO;
@@ -289,6 +288,21 @@ public class MedicalReviewController {
     public SuccessResponse<BirthHistoryDTO> getBirthHistory(@RequestBody RequestDTO requestDTO) {
         return new SuccessResponse<>(SuccessCode.MEDICAL_REVIEW_CREATED,
                 medicalReviewService.getBirthHistory(requestDTO), HttpStatus.OK);
+    }
+
+    /**
+     * Creates PNC child member details
+     * <p>
+     * This endpoint processes a POST request containing a {@link HouseholdMemberDTO} with the member details
+     * </p>
+     *
+     * @param householdMemberDTO The {@link HouseholdMemberDTO} containing the member details
+     * @return A {@link SuccessResponse} containing the success code and HTTP status
+     */
+    @PostMapping("/pnc-child/create")
+    public SuccessResponse<String> createPncChild(@RequestBody HouseholdMemberDTO householdMemberDTO) {
+        medicalReviewService.createPncChild(householdMemberDTO);
+        return new SuccessResponse<>(SuccessCode.HOUSEHOLD_MEMBER_SAVE, HttpStatus.OK);
     }
 }
 

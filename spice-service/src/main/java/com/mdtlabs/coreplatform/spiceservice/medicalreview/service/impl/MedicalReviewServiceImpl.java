@@ -414,4 +414,12 @@ public class MedicalReviewServiceImpl implements MedicalReviewService {
         return fhirServiceApiInterface.getHouseholdMemberByPatientId(CommonUtil.getAuthToken(),
                 CommonUtil.getClient(), requestDTO);
     }
+
+    /**
+     * {@inheritDoc}
+     */
+    @Override
+    public void createPncChild(HouseholdMemberDTO householdMemberDTO) {
+        fhirServiceApiInterface.createPncChild(CommonUtil.getAuthToken(), CommonUtil.getClient(), householdMemberDTO);
+    }
 }

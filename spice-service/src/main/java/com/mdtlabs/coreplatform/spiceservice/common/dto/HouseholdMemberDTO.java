@@ -58,4 +58,6 @@ public class HouseholdMemberDTO {
 
     private Boolean isActive;
 
+    private String memberId;
+
 }

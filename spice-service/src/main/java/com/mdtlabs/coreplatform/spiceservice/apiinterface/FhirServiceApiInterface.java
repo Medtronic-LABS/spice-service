@@ -727,4 +727,16 @@ public interface FhirServiceApiInterface {
     @PostMapping("investigation/history-list")
     LabTestHistoryDTO getHistoryInvestigatedDetails(@RequestHeader("Authorization") String token,
                              @RequestHeader("client") String client, @RequestBody RequestDTO requestDTO);
+
+    /**
+     * <p>
+     *     To create pnc medical review child member details.
+     * </p>
+     * @param token authentication token
+     * @param client client
+     * @param householdMemberDTO member details
+     */
+    @PostMapping("/medical-review/pnc-child/create")
+    public void createPncChild(@RequestHeader("Authorization") String token, @RequestHeader("client") String client,
+                        @RequestBody HouseholdMemberDTO householdMemberDTO) throws FeignException;
 }
