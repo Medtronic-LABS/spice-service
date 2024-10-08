@@ -2,6 +2,8 @@ package com.mdtlabs.coreplatform.adminservice.model.dto;
 
 import lombok.Data;
 
+import java.util.List;
+
 /**
  * This is an DTO class for Country entity.
  * 
@@ -15,5 +17,6 @@ public class CountryListDTO {
 	private int districtCount;
 	private int chiefdomCount;
 	private int healthFacilityCount;
+	private List<String> appTypes;
 	private Long tenantId;
 }

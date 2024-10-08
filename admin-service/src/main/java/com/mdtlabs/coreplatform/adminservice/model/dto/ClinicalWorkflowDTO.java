@@ -33,6 +33,4 @@ public class ClinicalWorkflowDTO {
 
     private boolean isDefault;
 
-    private boolean isNcdWorkflow;
-
 }

@@ -27,7 +27,7 @@ import com.mdtlabs.coreplatform.commonservice.common.model.entity.HealthFacility
 public interface ClinicalWorkflowRepository extends JpaRepository<ClinicalWorkflow, Long> {
 
     String WORKFLOW_LIST = "FROM ClinicalWorkflow"
-            + " AS workflow WHERE (workflow.countryId = :countryId or workflow.countryId is null or workflow.isNcdWorkflow = true )"
+            + " AS workflow WHERE (workflow.countryId = :countryId or workflow.countryId is null)"
             + " AND workflow.isDeleted=false AND workflow.isActive=true AND workflow.moduleType is not null "
             + " AND (COALESCE(:searchTerm) IS NULL OR lower(workflow.name) "
             + " LIKE CONCAT('%',lower(CAST(:searchTerm AS text)),'%')) order by updatedAt";

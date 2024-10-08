@@ -329,9 +329,7 @@ public class StaticDataServiceImpl implements StaticDataService {
         }.getType()));
         response.setMenu(getUserMenus(userDTO.getRoles()));
         response.setUserProfile(userResponse);
-        response.setSmartAncEnabled(isSmartAnc);
-        response.setNonNcdWorkflowEnabled(response.getDefaultHealthFacility().getClinicalWorkflows().stream()
-                .anyMatch(workflow -> !workflow.isNcdWorkflow()));
+        response.setSmartAncEnabled(isSmartAnc);;
         response.setNcdType(response.isNonNcdWorkflowEnabled() ? Constants.NCD_REGISTER: Constants.EMPOWER_HEALTH_NCD);
         response.setRemainingAttemptsCount(retryAttempts);
         return response;
