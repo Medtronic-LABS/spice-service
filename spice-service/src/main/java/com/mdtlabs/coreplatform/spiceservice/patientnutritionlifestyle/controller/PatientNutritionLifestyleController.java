@@ -1,14 +1,18 @@
 package com.mdtlabs.coreplatform.spiceservice.patientnutritionlifestyle.controller;
 
+import java.util.List;
+
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
 import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
 import com.mdtlabs.coreplatform.spiceservice.common.dto.PatientNutritionLifestyle;
+import com.mdtlabs.coreplatform.spiceservice.common.dto.RequestDTO;
 import com.mdtlabs.coreplatform.spiceservice.message.SuccessCode;
 import com.mdtlabs.coreplatform.spiceservice.message.SuccessResponse;
 import com.mdtlabs.coreplatform.spiceservice.patientnutritionlifestyle.service.PatientNutritionLifestyleService;
@@ -49,6 +53,20 @@ public class PatientNutritionLifestyleController {
         return new SuccessResponse<>(SuccessCode.PATIENT_NUTRITION_LIFESTYLE_SAVE,
                 patientNutritionLifestyleService.addPatientNutritionLifestyle(patientNutritionLifestyle),
                 HttpStatus.CREATED);
+    }
+
+    /**
+     * <p>
+     * Endpoint to retrieve a list of Patient Nutrition Lifestyle entries.
+     * </p>
+     *
+     * @param request the RequestDTO containing the request parameters
+     * @return a list of Patient Nutrition Lifestyle entries
+     */
+    @PostMapping("/list")
+    public SuccessResponse<List<PatientNutritionLifestyle>> getPatientNutritionLifeStyleList(@RequestBody RequestDTO request) {
+        return new SuccessResponse<>(SuccessCode.PATIENT_NUTRITION_LIFESTYLE_LIST,
+                patientNutritionLifestyleService.getPatientNutritionLifeStyleList(request), HttpStatus.OK);
     }
 
 }

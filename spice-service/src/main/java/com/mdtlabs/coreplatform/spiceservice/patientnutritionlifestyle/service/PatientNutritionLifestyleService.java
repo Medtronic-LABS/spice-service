@@ -1,6 +1,9 @@
 package com.mdtlabs.coreplatform.spiceservice.patientnutritionlifestyle.service;
 
+import java.util.List;
+
 import com.mdtlabs.coreplatform.spiceservice.common.dto.PatientNutritionLifestyle;
+import com.mdtlabs.coreplatform.spiceservice.common.dto.RequestDTO;
 
 /**
  * <p>
@@ -23,5 +26,15 @@ public interface PatientNutritionLifestyleService {
     PatientNutritionLifestyle addPatientNutritionLifestyle(
             PatientNutritionLifestyle patientNutritionLifestyle);
 
+
+    /**
+     * <p>
+     * Retrieves a list of PatientNutritionLifestyle entries based on the given RequestDTO.
+     * </p>
+     *
+     * @param request the RequestDTO containing the request parameters
+     * @return a list of PatientNutritionLifestyle entries
+     */
+    List<PatientNutritionLifestyle> getPatientNutritionLifeStyleList(RequestDTO request);
 
 }

@@ -1,11 +1,14 @@
 package com.mdtlabs.coreplatform.spiceservice.patientnutritionlifestyle.service.impl;
 
+import java.util.List;
+
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
 import com.mdtlabs.coreplatform.commonservice.common.CommonUtil;
 import com.mdtlabs.coreplatform.spiceservice.apiinterface.FhirServiceApiInterface;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.PatientNutritionLifestyle;
+import com.mdtlabs.coreplatform.spiceservice.common.dto.RequestDTO;
 import com.mdtlabs.coreplatform.spiceservice.patientnutritionlifestyle.service.PatientNutritionLifestyleService;
 
 /**
@@ -33,6 +36,13 @@ public class PatientNutritionLifestyleServiceImpl implements PatientNutritionLif
     public PatientNutritionLifestyle addPatientNutritionLifestyle(PatientNutritionLifestyle patientNutritionLifestyle) {
         return fhirServiceApiInterface.addPatientNutritionLifestyle(CommonUtil.getAuthToken(),
                 CommonUtil.getClient(), patientNutritionLifestyle);
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    public List<PatientNutritionLifestyle> getPatientNutritionLifeStyleList(RequestDTO requestDTO) {
+        return fhirServiceApiInterface.getPatientNutritionLifeStyleList(CommonUtil.getAuthToken(), CommonUtil.getClient(), requestDTO);
     }
 
 }
