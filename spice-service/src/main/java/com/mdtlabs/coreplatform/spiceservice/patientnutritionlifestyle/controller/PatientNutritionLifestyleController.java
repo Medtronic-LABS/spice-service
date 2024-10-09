@@ -1,0 +1,54 @@
+package com.mdtlabs.coreplatform.spiceservice.patientnutritionlifestyle.controller;
+
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.http.HttpStatus;
+import org.springframework.validation.annotation.Validated;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestBody;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RestController;
+
+import com.mdtlabs.coreplatform.spiceservice.common.dto.PatientNutritionLifestyle;
+import com.mdtlabs.coreplatform.spiceservice.message.SuccessCode;
+import com.mdtlabs.coreplatform.spiceservice.message.SuccessResponse;
+import com.mdtlabs.coreplatform.spiceservice.patientnutritionlifestyle.service.PatientNutritionLifestyleService;
+
+/**
+ * <p>
+ *  Controller for handling Patient Nutrition Lifestyle related operations.
+ *  This controller provides endpoints for creating, listing, updating, and deleting
+ *  Patient Nutrition Lifestyle entries.
+ * </p>
+ *
+ * @author Ragul Venkatesan
+ * @since Oct 07, 2024
+ */
+@RestController
+@RequestMapping(value = "/patient-nutrition-lifestyle")
+@Validated
+public class PatientNutritionLifestyleController {
+
+    private final PatientNutritionLifestyleService patientNutritionLifestyleService;
+
+    @Autowired
+    public PatientNutritionLifestyleController(PatientNutritionLifestyleService patientNutritionLifestyleService) {
+        this.patientNutritionLifestyleService = patientNutritionLifestyleService;
+    }
+
+    /**
+     * <p>
+     * Endpoint to create a new Patient Nutrition Lifestyle entry.
+     * </p>
+     *
+     * @param patientNutritionLifestyle the Patient Nutrition Lifestyle object to be created
+     * @return the created Patient Nutrition Lifestyle object
+     */
+    @PostMapping("/create")
+    public SuccessResponse<PatientNutritionLifestyle> addPatientNutritionLifestyle(
+            @RequestBody PatientNutritionLifestyle patientNutritionLifestyle) {
+        return new SuccessResponse<>(SuccessCode.PATIENT_NUTRITION_LIFESTYLE_SAVE,
+                patientNutritionLifestyleService.addPatientNutritionLifestyle(patientNutritionLifestyle),
+                HttpStatus.CREATED);
+    }
+
+}
