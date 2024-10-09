@@ -284,6 +284,7 @@ public class Constants {
 
     public static final String NCD_REGISTER ="NCD Register";
     public static final String EMPOWER_HEALTH_NCD = "Empower Health NCD";
+    public static final String AFRICA ="AFRICA";
     public static final String NON_COMMUNITY ="NON_COMMUNITY";
 
     //bp and bg types
