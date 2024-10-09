@@ -2,18 +2,19 @@ package com.mdtlabs.coreplatform.spiceservice.apiinterface;
 
 import feign.FeignException;
 
+import com.mdtlabs.coreplatform.spiceservice.common.dto.ConfirmDiagnosisDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.PatientValidationResponseDTO;
 import java.util.List;
 import java.util.Map;
 
 import com.mdtlabs.coreplatform.spiceservice.common.dto.PatientGlucoseLogDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.PatientStatusDTO;
+import com.mdtlabs.coreplatform.spiceservice.common.dto.PatientValidationResponseDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.ScreeningLog;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.ScreeningLogRequestDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.TreatmentPlanDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.TreatmentPlanResponseDTO;
 
-import feign.FeignException;
 import org.springframework.cloud.openfeign.FeignClient;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -26,6 +27,7 @@ import com.mdtlabs.coreplatform.spiceservice.FeignConfig;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.AssessmentDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.BioDataDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.BirthHistoryDTO;
+import com.mdtlabs.coreplatform.spiceservice.common.dto.ConfirmDiagnosisDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.DiagnosisDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.DiagnosisDTO.DiseaseDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.EnrollmentRequestDTO;
@@ -53,10 +55,7 @@ import com.mdtlabs.coreplatform.spiceservice.common.dto.ObservationDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.PatientBpLogsDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.PatientDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.PatientDetailsDTO;
-import com.mdtlabs.coreplatform.spiceservice.common.dto.PatientGlucoseLogDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.PatientRequestDTO;
-import com.mdtlabs.coreplatform.spiceservice.common.dto.PatientStatusDTO;
-import com.mdtlabs.coreplatform.spiceservice.common.dto.PatientValidationResponseDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.PatientVisitDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.PerformanceReport;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.PncMedicalReviewDTO;
@@ -65,14 +64,13 @@ import com.mdtlabs.coreplatform.spiceservice.common.dto.PregnancyInfo;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.PrescriptionDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.PrescriptionHistoryDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.PrescriptionRequestDTO;
+import com.mdtlabs.coreplatform.spiceservice.common.dto.PsychologyDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.ReferralDetailsDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.ReferralTicketDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.RequestDTO;
-import com.mdtlabs.coreplatform.spiceservice.common.dto.ScreeningLog;
-import com.mdtlabs.coreplatform.spiceservice.common.dto.ScreeningLogRequestDTO;
-import com.mdtlabs.coreplatform.spiceservice.common.dto.TreatmentPlanDTO;
-import com.mdtlabs.coreplatform.spiceservice.common.dto.TreatmentPlanResponseDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.UnderFiveIccmDTO;
+
+import feign.FeignException;
 
 /**
  * This API interface used to interact with FHIR mapper
@@ -566,6 +564,15 @@ public interface FhirServiceApiInterface {
     public List<PrescriptionDTO> getPrescriptions(@RequestHeader("Authorization") String token, @RequestHeader("client") String client, @RequestBody RequestDTO requestDTO) throws FeignException;
 
     /**
+     * Endpoint for listing prescription
+     * This method handles HTTP POST requests to listing MedicationRequest.
+     *
+     * @param requestDTO The Request DTO containing Prescription details to be updated.
+     */
+    @PostMapping("/prescription-request/ncd-list")
+    public List<PrescriptionDTO> getNcdPrescriptions(@RequestHeader("Authorization") String token, @RequestHeader("client") String client, @RequestBody RequestDTO requestDTO) throws FeignException;
+
+    /**
      * Create Medical Review PNC
      *
      * @param token                  auth Token
@@ -649,6 +656,20 @@ public interface FhirServiceApiInterface {
     public List<DiseaseDTO> getPatientDiagnosis(@RequestHeader("Authorization") String token, @RequestHeader("client") String client, @RequestBody RequestDTO request);
 
     /**
+     * Retrieves the diagnosis details for a patient.
+     * <p>
+     * This endpoint accepts a {@link RequestDTO} containing the patient's ID and returns a list
+     * of diagnosis details for the patient.
+     * </p>
+     *
+     * @param request The {@link RequestDTO} containing the patient's ID.
+     * @return A list of {@link DiseaseDTO} containing the diagnosis details for the patient.
+     */
+    @PostMapping("/patient/get-diagnosis-details")
+    public ConfirmDiagnosisDTO getPatientDiagnosisDetails(@RequestHeader("Authorization") String token, @RequestHeader("client") String client, @RequestBody RequestDTO request);
+
+
+    /**
      * Endpoint for listing Medication request
      * This method handles HTTP POST requests to listing MedicationRequest.
      *
@@ -656,6 +677,15 @@ public interface FhirServiceApiInterface {
      */
     @PostMapping("/prescription-request/update")
     Map<String, String> updatePrescriptionRequest(@RequestHeader("Authorization") String token, @RequestHeader("client") String client, @RequestBody PrescriptionRequestDTO prescriptionRequestDTO) throws FeignException;
+
+    /**
+     * Endpoint for listing Medication request
+     * This method handles HTTP POST requests to listing MedicationRequest.
+     *
+     * @param prescriptionRequestDTO The prescriptionRequestDTO containing Prescription details to be updated.
+     */
+    @PostMapping("/prescription-request/ncd-update")
+    Map<String, String> updateNcdPrescriptionRequest(@RequestHeader("Authorization") String token, @RequestHeader("client") String client, @RequestBody PrescriptionRequestDTO prescriptionRequestDTO) throws FeignException;
 
     /**
      * Get patient pregnancy information by villages
@@ -848,7 +878,7 @@ public interface FhirServiceApiInterface {
      * @param request - Patient status details.
      */
     @PostMapping("/medical-review/patient-status/create")
-    public void createPatientStatus(@RequestHeader("Authorization") String token, @RequestHeader("client") String client,
+    public PatientStatusDTO createPatientStatus(@RequestHeader("Authorization") String token, @RequestHeader("client") String client,
                                                 @RequestBody PatientStatusDTO request);
 
     /**
@@ -974,7 +1004,7 @@ public interface FhirServiceApiInterface {
     PregnancyDetailsDTO getPregnancyDetails(@RequestHeader("Authorization") String authToken,
                                             @RequestHeader("client") String client,
                                             @RequestBody RequestDTO requestData);
-    /** 
+    /**
      * <p>
      *     This method used to create the lab test result.
      * <p/>
@@ -1001,4 +1031,106 @@ public interface FhirServiceApiInterface {
     @PostMapping("/investigation/review")
     public void reviewInvestigation(@RequestHeader("Authorization") String token, @RequestHeader("client") String client,
                                                     @RequestBody RequestDTO requestDTO);
+
+    /**
+     * <p>
+     * This function updates the confirmed diagnosis in a medical review with the provided data.
+     * </p>
+     *
+     * @param token               {@link String} This authorization token from the request header.
+     * @param client              {@link String} It is from the request header.
+     * @param confirmDiagnosisDTO {@link ConfirmDiagnosisDTO} It represents the diagnosis values of the patient.
+     */
+    @PostMapping("/medical-review/confirm-diagnosis/update")
+    void updateConfirmDiagnosis(@RequestHeader("Authorization") String token, @RequestHeader("client") String client,
+                                @RequestBody ConfirmDiagnosisDTO confirmDiagnosisDTO);
+
+    /**
+     *     Get patient lab test intensification details..
+     * <p/>
+     *
+     * @param token  {@link String} The "Authorization" header is typically used to send a token or credentials to
+     *                  authenticate the user making the request is given.
+     * @param client - client to authenticate.
+     * @param requestDTO - Review comments and lab test id.
+     */
+    @PostMapping("/investigation/prediction")
+    public Map<String, List<LabTestDTO>> getIntensificationDetails(@RequestHeader("Authorization") String token,
+                                                                  @RequestHeader("client") String client, @RequestBody RequestDTO requestDTO);
+
+    /**
+     * Saves clinical notes of a patient for psychology.
+     *
+     * @param authToken  {@link String} The "Authorization" header is typically used to send a token or credentials to
+     *                  authenticate the user making the request is given.
+     * @param client - client to authenticate.
+     * @param request Request data with patientTrackId, patientVisitId and clinical notes
+     * @return PregnancyDetailsDTO object.
+     */
+    @PostMapping("/medical-review/patient-psychology/create")
+    PsychologyDTO savePatientPsychology(@RequestHeader("Authorization") String authToken,
+                                        @RequestHeader("client") String client,
+                                        @RequestBody PsychologyDTO request);
+
+    /**
+     * Gets Psychology note details of a patient.
+     * @param request Request data with patientTrackId
+     * @return PregnancyDetailsDTO object.
+     */
+    @PostMapping("/medical-review/patient-psychology/list")
+    PsychologyDTO getPatientPsychology(@RequestHeader("Authorization") String authToken,
+                                        @RequestHeader("client") String client,
+                                        @RequestBody PsychologyDTO request);
+
+    /**
+     * Delete patient based on patient fhir id..
+     *
+     * @param authToken  {@link String} The "Authorization" header is typically used to send a token or credentials to
+     *                  authenticate the user making the request is given.
+     * @param client - client to authenticate.
+     * @param requestData Request data with patientTrackId
+     * @return PregnancyDetailsDTO object.
+     */
+    @PostMapping("/patient/delete")
+    void deletePatientByPatientId(@RequestHeader("Authorization") String authToken,
+                                    @RequestHeader("client") String client,
+                                    @RequestBody RequestDTO requestData);
+
+    /**
+     * Gets Prescription dispense list of a patient.
+     *
+     * @param requestData Request data with patient id
+     * @return list of PrescriptionDTO object.
+     */
+    @PostMapping("/prescription-request/dispense-prescription/list")
+    List<PrescriptionDTO> getPrecriptionDispenseList(@RequestHeader("Authorization") String authToken,
+                                            @RequestHeader("client") String client,
+                                            @RequestBody RequestDTO requestData);
+
+    /**
+     * Updates Prescription dispense details of a patient.
+     *
+     * @param authToken  {@link String} The "Authorization" header is typically used to send a token or credentials to
+     *                  authenticate the user making the request is given.
+     * @param client - client to authenticate.
+     * @param requestData Request data with patient id
+     */
+    @PostMapping("/prescription-request/dispense-prescription/update")
+    Map<String, String> updatePrescriptionDispense(@RequestHeader("Authorization") String authToken,
+                                                     @RequestHeader("client") String client,
+                                                     @RequestBody PrescriptionRequestDTO requestData);
+
+    /**
+     * Gets Prescription history details of a patient.
+     *
+     * @param authToken  {@link String} The "Authorization" header is typically used to send a token or credentials to
+     *                  authenticate the user making the request is given.
+     * @param client - client to authenticate.
+     * @param requestData Request data with patient id
+     * @return list of PrescriptionDTO object.
+     */
+    @PostMapping("/prescription-request/dispense-prescription/history")
+    List<PrescriptionDTO> getPrecriptionDispenseHistory(@RequestHeader("Authorization") String authToken,
+                                                     @RequestHeader("client") String client,
+                                                     @RequestBody RequestDTO requestData);
 }

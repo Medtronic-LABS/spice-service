@@ -1,6 +1,7 @@
 package com.mdtlabs.coreplatform.spiceservice.common.dto;
 
 import java.util.Date;
+import java.util.List;
 
 import lombok.Data;
 
@@ -44,4 +45,6 @@ public class PatientDTO {
     private Boolean isPregnant;
 
     private String type;
+
+    private List<String> diagnosisType;
 }

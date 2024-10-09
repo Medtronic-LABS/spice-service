@@ -86,4 +86,13 @@ public interface InvestigationService {
      * @param request - Review comments and lab test id.
      */
     void reviewInvestigation(RequestDTO request);
+
+    /**
+     * <p>
+     * Get patient lab test intensification details.
+     * </p>
+     * @param request - Contains patient tracker id
+     * @return - Returns patient's lab test history details.
+     */
+    Map<String, List<LabTestDTO>> getIntensificationDetails(RequestDTO request);
 }

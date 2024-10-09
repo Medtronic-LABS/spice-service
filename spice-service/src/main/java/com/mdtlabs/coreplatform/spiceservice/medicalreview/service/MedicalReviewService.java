@@ -1,30 +1,27 @@
 package com.mdtlabs.coreplatform.spiceservice.medicalreview.service;
 
-import java.util.List;
 import java.util.Map;
 
 import com.mdtlabs.coreplatform.spiceservice.common.dto.BirthHistoryDTO;
+import com.mdtlabs.coreplatform.spiceservice.common.dto.ConfirmDiagnosisDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.GeneralMedicalReviewDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.GeneralMedicalReviewSummaryDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.GeneralMedicalReviewSummaryDetailsDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.IccmResponseDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.MedicalReviewHistoryDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.MedicalReviewRequestDTO;
-import com.mdtlabs.coreplatform.spiceservice.common.dto.MotherAndNeonateSumaryDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.MotherNeonateDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.NCDMedicalReviewDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.NcdMedicalReviewResponse;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.PatientStatusDTO;
+import com.mdtlabs.coreplatform.spiceservice.common.dto.PsychologyDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.RequestDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.UnderFiveIccmDTO;
-import com.mdtlabs.coreplatform.spiceservice.common.dto.FhirResponseDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.MedicalReviewPregnancyDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.MedicalReviewPregnancySummaryDetailsDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.ObservationDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.PncMedicalReviewDTO;
 
-import org.springframework.http.HttpStatus;
-import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.RequestBody;
 
 /**
@@ -215,7 +212,7 @@ public interface MedicalReviewService {
      *
      * @param patientStatusDto The {@link PatientStatusDTO} - Contains the patient status details.
      */
-    void createPatientStatus(PatientStatusDTO patientStatusDto);
+    PatientStatusDTO createPatientStatus(PatientStatusDTO patientStatusDto);
 
     /**
      * <p>
@@ -243,4 +240,28 @@ public interface MedicalReviewService {
      */
     NcdMedicalReviewResponse ncdMedicalReviewSummary(MedicalReviewRequestDTO request);
 
+    /**
+     * <p>
+     * This function creates and updates confirm diagnosis information in a FHIR server.
+     * </p>
+     *
+     * @param confirmDiagnosisDTO {@link ConfirmDiagnosisDTO} It contains information related to confirming a diagnosis for a patient.
+     */
+    void updateConfirmDiagnosis(ConfirmDiagnosisDTO confirmDiagnosisDTO);
+    
+    /**
+     * Save clinical notes details for patient.
+     *
+     * @param request - Patient Tracker id and visit id to save the patient clinical notes.
+     * @return {@link PsychologyDTO}
+     */
+    PsychologyDTO savePsychologyData(PsychologyDTO request);
+
+    /**
+     * Get clinical notes details for patient.
+     *
+     * @param request - Patient Tracker id and visit id to get the patient clinical notes.
+     * @return {@link PsychologyDTO}
+     */
+    PsychologyDTO getPsychologyDataByUserIdAndRelatedPersonId(PsychologyDTO request);
 }

@@ -12,6 +12,8 @@ import java.util.List;
  */
 @Data
 public class RequestDTO {
+    
+    private String requestFrom;
 
     private String id;
 
@@ -87,7 +89,14 @@ public class RequestDTO {
 
     private String encounterType;
 
+    private boolean isLatestRequired;
+
+    public List<String> diagnosisType;
+
     private String comments;
 
     private String roleName;
+    
+    private String patientVisitId;
+
 }

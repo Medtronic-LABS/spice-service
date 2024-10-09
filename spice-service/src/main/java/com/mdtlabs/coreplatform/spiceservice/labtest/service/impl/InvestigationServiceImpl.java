@@ -104,4 +104,13 @@ public class InvestigationServiceImpl implements InvestigationService {
         fhirServiceApiInterface.reviewInvestigation(CommonUtil.getAuthToken(),
                 CommonUtil.getClient(), request);
     }
+
+    /**
+     *
+     * {@inheritDoc}
+     */
+    public Map<String, List<LabTestDTO>> getIntensificationDetails(RequestDTO request) {
+        return fhirServiceApiInterface.getIntensificationDetails(CommonUtil.getAuthToken(),
+                CommonUtil.getClient(), request);
+    }
 }

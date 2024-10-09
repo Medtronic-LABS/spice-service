@@ -128,4 +128,17 @@ public class InvestigationController {
         investigationService.reviewInvestigation(requestDTO);
         return new SuccessResponse<>(SuccessCode.INVESTIGATION_CREATE_STATUS, null, HttpStatus.CREATED);
     }
+
+    /**
+     * <p>
+     * Get patient lab test intensification details.
+     * </p>
+     * @param requestData - Contains patient tracker id
+     * @return - Returns patient's lab test history details.
+     */
+    @PostMapping("/prediction")
+    public SuccessResponse<Map<String, List<LabTestDTO>>> getIntensificationDetails(@RequestBody RequestDTO requestData) {
+        return new SuccessResponse<>(SuccessCode.INVESTIGATION_LIST,
+                investigationService.getIntensificationDetails(requestData), HttpStatus.OK);
+    }
 }

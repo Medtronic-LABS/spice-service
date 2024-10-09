@@ -17,12 +17,17 @@ import org.mockito.junit.jupiter.MockitoSettings;
 import org.mockito.quality.Strictness;
 
 import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.Mockito.atLeastOnce;
+import static org.mockito.Mockito.doNothing;
+import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 import com.mdtlabs.coreplatform.spiceservice.common.Constants;
 import com.mdtlabs.coreplatform.commonservice.common.CommonUtil;
 import com.mdtlabs.coreplatform.spiceservice.apiinterface.FhirServiceApiInterface;
+import com.mdtlabs.coreplatform.spiceservice.common.TestConstants;
 import com.mdtlabs.coreplatform.spiceservice.common.TestDataProvider;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.BirthHistoryDTO;
+import com.mdtlabs.coreplatform.spiceservice.common.dto.ConfirmDiagnosisDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.GeneralMedicalReviewDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.GeneralMedicalReviewSummaryDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.GeneralMedicalReviewSummaryDetailsDTO;
@@ -424,4 +429,16 @@ public class MedicationServiceTest {
         Assertions.assertNotNull(response);
     }
 
+    @Test
+    void updateConfirmDiagnosis() {
+        //given
+        ConfirmDiagnosisDTO confirmDiagnosisDTO = TestDataProvider.getConfirmDiagnosisDTO();
+
+        //when
+        doNothing().when(fhirServiceApiInterface).updateConfirmDiagnosis(TestConstants.BEARER_TEST, com.mdtlabs.coreplatform.commonservice.common.Constants.CLIENT_SPICE_MOBILE, confirmDiagnosisDTO);
+
+        //then
+        medicalReviewService.updateConfirmDiagnosis(confirmDiagnosisDTO);
+        verify(fhirServiceApiInterface, atLeastOnce()).updateConfirmDiagnosis(CommonUtil.getAuthToken(), CommonUtil.getClient(), confirmDiagnosisDTO);
+    }
 }

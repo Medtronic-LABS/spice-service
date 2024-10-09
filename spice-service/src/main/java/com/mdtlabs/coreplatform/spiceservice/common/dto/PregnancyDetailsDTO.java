@@ -4,6 +4,9 @@ import lombok.Data;
 
 import java.util.Date;
 import java.util.List;
+import java.util.Map;
+
+import com.fasterxml.jackson.annotation.JsonInclude;
 
 /**
  * <p>
@@ -13,6 +16,7 @@ import java.util.List;
  * @author Nanthinee sugumar Created on Mar 27, 2024.
  */
 @Data
+@JsonInclude(JsonInclude.Include.NON_NULL)
 public class PregnancyDetailsDTO {
 
     private Boolean isPregnant;
@@ -67,9 +71,15 @@ public class PregnancyDetailsDTO {
 
     private String maternalOutcomes;
 
-    private List<String> diagnosis;
+    private List<Map<String, String>> diagnosis;
 
     private Date actualDeliveryDate;
+
+    private Double weight;
+
+    private Boolean isOnTreatment;
+
+    private Date diagnosisTime;
 
     private String patientFhirId;
 

@@ -1,6 +1,7 @@
 package com.mdtlabs.coreplatform.spiceservice.prescription.controller;
 
 import java.io.IOException;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 
@@ -137,5 +138,61 @@ public class PrescriptionController {
     @PostMapping("/history-list")
     public SuccessResponse<PrescriptionDTO> getPrescriptionHistoryList(@RequestBody RequestDTO requestDTO) {
         return new SuccessResponse<>(SuccessCode.PRESCRIPTION_HISTORY_LIST, prescriptionRequestService.getPrescriptionHistory(requestDTO), HttpStatus.OK);
+    }
+
+
+    /**
+     * <p>
+     * To list the fill-prescription details.
+     * </p>
+     *
+     * @param requestDTO - request dto
+     * @return List of fill-prescription data's
+     */
+    @PostMapping("/fill-prescription/list")
+    public SuccessResponse<PrescriptionDTO> listFillPrescription(
+            @RequestBody RequestDTO requestDTO) {
+        List<PrescriptionDTO> prescriptionList = prescriptionRequestService.getFillPrescriptions(requestDTO);
+        if (!prescriptionList.isEmpty()) {
+            return new SuccessResponse<>(SuccessCode.FILL_PRESCRIPTION_GET, prescriptionList, (long) prescriptionList.size(),
+                    HttpStatus.OK);
+        }
+        return new SuccessResponse<>(SuccessCode.FILL_PRESCRIPTION_GET, new ArrayList<>(), (long) Constants.ZERO, HttpStatus.OK);
+    }
+
+    /**
+     * <p>
+     * To update the fill-prescription data along with its associated tables like
+     * fill-prescription history, prescription and prescription history.
+     * </p>
+     *
+     * @param fillPrescriptionRequestDto
+     * @return Success Message
+     */
+    @PostMapping("/fill-prescription/update")
+    public SuccessResponse<Map<String, String >> updateFillPrescription(
+            @RequestBody PrescriptionRequestDTO fillPrescriptionRequestDto) {
+            return new SuccessResponse<>(SuccessCode.FILL_PRESCRIPTION_UPDATE,
+                    prescriptionRequestService.updateFillPrescription(fillPrescriptionRequestDto), HttpStatus.OK);
+    }
+
+    /**
+     * <p>
+     * To list the last filled prescription history for the patient.
+     * </p>
+     *
+     * @param requestDTO - search request dto
+     * @return List of latest fill prescription history
+     */
+    @PostMapping(path = "/refill-prescription/history")
+    public SuccessResponse<PrescriptionDTO> getReFillPrescriptionHistory(
+            @RequestBody RequestDTO requestDTO) {
+        List<PrescriptionDTO> prescriptionList = prescriptionRequestService.getRefillPrescriptionHistory(requestDTO);
+        if (!prescriptionList.isEmpty()) {
+            return new SuccessResponse<>(SuccessCode.REFILL_PRESCRIPTION_GET, prescriptionList,
+                    (long) prescriptionList.size(), HttpStatus.OK);
+        }
+        return new SuccessResponse<>(SuccessCode.REFILL_PRESCRIPTION_GET, new ArrayList<>(),
+                (long) Constants.ZERO, HttpStatus.OK);
     }
 }

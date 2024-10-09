@@ -86,6 +86,15 @@ public class MedicationServiceImpl implements MedicationService {
     /**
      * {@inheritDoc}
      */
+    public List<MedicationDTO> getMedicationsByIds(List<Long> ids) {
+        List<Medication> medications = medicationRepository.getAllMedicationsByIds(ids);
+        List<MedicationDTO> medicationDTOList = this.convertMedicationToMedicationDTO(medications);
+        return medicationDTOList;
+    }
+
+    /**
+     * {@inheritDoc}
+     */
     public Medication updateMedication(MedicationDTO medication) {
         validateMedication(medication);
         Medication existingMedication = medicationRepository.findByIdAndIsDeletedFalse(

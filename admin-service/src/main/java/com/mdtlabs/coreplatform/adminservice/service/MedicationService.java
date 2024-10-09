@@ -61,6 +61,19 @@ public interface MedicationService {
     public Medication getMedicationById(SearchRequestDTO request);
 
     /**
+     * Retrieves the details of  medication by its IDs.
+     * <p>
+     * This method fetches the details of a medication based on the ID provided in the SearchRequestDTO.
+     * The ID should uniquely identify the medication record in the system. The method returns the Medication
+     * entity that matches the provided ID.
+     * </p>
+     *
+     * @param ids A SearchRequestDTO containing the list ID of the medication to retrieve.
+     * @return The Medication entity corresponding to the provided ID.
+     */
+    public List<MedicationDTO> getMedicationsByIds(List<Long> ids);
+
+    /**
      * Retrieves a single medication's details by its name.
      * <p>
      * This method fetches the details of a medication based on the name provided in the {@link SearchRequestDTO}.

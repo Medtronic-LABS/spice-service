@@ -3,6 +3,7 @@ package com.mdtlabs.coreplatform.spiceservice.patient.service;
 import java.util.List;
 import java.util.Map;
 
+import com.mdtlabs.coreplatform.spiceservice.common.dto.ConfirmDiagnosisDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.DiagnosisDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.DiagnosisDTO.DiseaseDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.PatientDTO;
@@ -105,6 +106,18 @@ public interface PatientService {
     List<DiseaseDTO> getPatientDiagnosis(RequestDTO request);
 
     /**
+     * Retrieves diagnosis details for a patient.
+     * <p>
+     * This method accepts a {@link RequestDTO} identifying the patient and returns detailed information
+     * about the patient's diagnosis.
+     * </p>
+     *
+     * @param request The {@link RequestDTO} identifying the patient.
+     * @return A {@link ConfirmDiagnosisDTO} containing detailed diagnosis information.
+     */
+    ConfirmDiagnosisDTO getPatientDiagnosisDetails(RequestDTO request);
+
+    /**
      * Get patient pregnancy information by villages
      *
      * @param request - RequestDTO Entity
@@ -143,4 +156,12 @@ public interface PatientService {
      * @return PregnancyDetailsDTO object.
      */
     PregnancyDetailsDTO getPregnancyDetails(RequestDTO requestData);
+
+    /**
+     * Delete the patient based on patient fhir id.
+     *
+     * @param request The RequestDTO object containing the Patient id and provenance data.
+     * @return The ID of the created Patient resource.
+     */
+    void deletePatientByPatientId(RequestDTO request);
 }

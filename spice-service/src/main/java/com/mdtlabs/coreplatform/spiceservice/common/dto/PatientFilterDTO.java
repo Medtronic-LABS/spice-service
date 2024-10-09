@@ -17,4 +17,15 @@ public class PatientFilterDTO {
     private List<String> patientStatus;
 
     private List<String> visitDate;
+
+    private String enrollmentStatus;
+
+    private String medicalReviewDate;
+
+    private String assessmentDate;
+
+    private Boolean isRedRiskPatient;
+
+    private String cvdRiskLevel;
+
 }

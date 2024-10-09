@@ -25,6 +25,7 @@ import com.mdtlabs.coreplatform.spiceservice.apiinterface.FhirServiceApiInterfac
 import com.mdtlabs.coreplatform.spiceservice.common.Constants;
 import com.mdtlabs.coreplatform.spiceservice.common.TestConstants;
 import com.mdtlabs.coreplatform.spiceservice.common.TestDataProvider;
+import com.mdtlabs.coreplatform.spiceservice.common.dto.ConfirmDiagnosisDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.DiagnosisDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.PatientDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.PatientDetailsDTO;
@@ -221,6 +222,19 @@ public class PatientServiceTest {
         //then
         List<DiagnosisDTO.DiseaseDTO> response = patientService.getPatientDiagnosis(patientRequestDTO);
         Assertions.assertNotNull(response);
+        TestDataProvider.cleanUp();
+    }
+
+    @Test
+    void getPatientDiagnosisDetails() {
+        //given
+        RequestDTO patientRequestDTO = new RequestDTO();
+        TestDataProvider.init();
+        TestDataProvider.getStaticMock();
+
+        //then
+        patientService.getPatientDiagnosisDetails(patientRequestDTO);
+        verify(fhirServiceApiInterface, atLeastOnce()).getPatientDiagnosisDetails(any(), any(), any());
         TestDataProvider.cleanUp();
     }
 

@@ -17,6 +17,7 @@ import com.mdtlabs.coreplatform.commonservice.common.model.dto.VillageDTO;
 import com.mdtlabs.coreplatform.spiceservice.apiinterface.AdminServiceApiInterface;
 import com.mdtlabs.coreplatform.spiceservice.apiinterface.FhirServiceApiInterface;
 import com.mdtlabs.coreplatform.spiceservice.common.Constants;
+import com.mdtlabs.coreplatform.spiceservice.common.dto.ConfirmDiagnosisDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.DiagnosisDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.DiagnosisDTO.DiseaseDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.FollowUpDTO;
@@ -166,6 +167,14 @@ public class PatientServiceImpl implements PatientService {
         return fhirServiceApiInterface.getPatientDiagnosis(CommonUtil.getAuthToken(), CommonUtil.getClient(), request);
     }
 
+    /**
+     * {@inheritDoc}
+     */
+    @Override
+    public ConfirmDiagnosisDTO getPatientDiagnosisDetails(RequestDTO request) {
+        return fhirServiceApiInterface.getPatientDiagnosisDetails(CommonUtil.getAuthToken(), CommonUtil.getClient(), request);
+    }
+
 
     /**
      * {@inheritDoc}
@@ -294,11 +303,25 @@ public class PatientServiceImpl implements PatientService {
     @Override
     public PregnancyDetailsDTO getPregnancyDetails(RequestDTO requestData) {
         Logger.logInfo(("To create pregnancy details for patient related person fhir id - ")
-                .concat(requestData.getMemberId()));
-        if (Objects.isNull(requestData.getMemberId())) {
+                .concat(requestData.getId()));
+        if (Objects.isNull(requestData.getId())) {
             throw new BadRequestException(3000);
         }
         return fhirServiceApiInterface.getPregnancyDetails(CommonUtil.getAuthToken(), CommonUtil.getClient(),
+                requestData);
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    @Override
+    public void deletePatientByPatientId(RequestDTO requestData) {
+        Logger.logInfo(("To delete patient details for patient fhir id - ")
+                .concat(requestData.getPatientId()));
+        if (Objects.isNull(requestData.getPatientId())) {
+            throw new BadRequestException(3000);
+        }
+        fhirServiceApiInterface.deletePatientByPatientId(CommonUtil.getAuthToken(), CommonUtil.getClient(),
                 requestData);
     }
 }

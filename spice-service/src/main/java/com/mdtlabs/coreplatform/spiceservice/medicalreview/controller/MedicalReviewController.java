@@ -3,7 +3,10 @@ package com.mdtlabs.coreplatform.spiceservice.medicalreview.controller;
 import java.util.List;
 import java.util.Map;
 
+import com.mdtlabs.coreplatform.spiceservice.common.dto.ConfirmDiagnosisDTO;
+import com.mdtlabs.coreplatform.spiceservice.common.dto.DiagnosisDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.PatientStatusDTO;
+import com.mdtlabs.coreplatform.spiceservice.common.dto.PsychologyDTO;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
 import org.springframework.validation.annotation.Validated;
@@ -304,8 +307,7 @@ public class MedicalReviewController {
      */
     @PostMapping("/patient-status/create")
     public SuccessResponse<PatientStatusDTO> createPatientStatus(@RequestBody PatientStatusDTO patientStatus) {
-        medicalReviewService.createPatientStatus(patientStatus);
-        return new SuccessResponse<>(SuccessCode.PATIENT_STATUS_UPDATE, HttpStatus.OK);
+        return new SuccessResponse<>(SuccessCode.PATIENT_STATUS_UPDATE, medicalReviewService.createPatientStatus(patientStatus), HttpStatus.OK);
     }
 
     /**
@@ -341,7 +343,45 @@ public class MedicalReviewController {
      */
     @PostMapping("/ncd/details")
     public SuccessResponse<NcdMedicalReviewResponse> getNcdMedicalReviewDetails(@RequestBody MedicalReviewRequestDTO request) {
-        return new SuccessResponse<>(SuccessCode.MEDICAL_REVIEW_CREATED, medicalReviewService.ncdMedicalReviewSummary(request), HttpStatus.OK) ;
+        return new SuccessResponse<>(SuccessCode.MEDICAL_REVIEW_CREATED, medicalReviewService.ncdMedicalReviewSummary(request), HttpStatus.OK);
+    }
+
+    /**
+     * <p>
+     * This function updates a confirm diagnosis for the given patient.
+     * </p>
+     *
+     * @param confirmDiagnosisDTO {@link ConfirmDiagnosisDTO} It contains the diagnosis details of the patient that
+     *                            need to be created or updated
+     * @return {@link SuccessResponse} Returns the success response with success message and http status.
+     */
+    @PostMapping("/confirm-diagnosis/update")
+    public SuccessResponse<ConfirmDiagnosisDTO> updateConfirmDiagnosis(@RequestBody ConfirmDiagnosisDTO confirmDiagnosisDTO) {
+        medicalReviewService.updateConfirmDiagnosis(confirmDiagnosisDTO);
+        return new SuccessResponse<>(SuccessCode.PATIENT_DIAGNOSIS, HttpStatus.OK);
+    }
+
+    /**
+     * Used to create or update the patient status
+     *
+     *
+     * @param request The {@link PsychologyDTO} - Contains the patient details.
+     */
+    @PostMapping("/patient-psychology/create")
+    public SuccessResponse<PsychologyDTO> savePsychologyNotes(@RequestBody PsychologyDTO request) {
+        return new SuccessResponse<>(SuccessCode.PATIENT_PSYCHOLOGY_SAVED_SUCCESSFULLY, medicalReviewService.savePsychologyData(request), HttpStatus.OK) ;
+    }
+
+    /**
+     * Used to get the clinical notes
+     *
+     *
+     * @param request The {@link PsychologyDTO} - Contains the patient details.
+     */
+
+    @PostMapping("/patient-psychology/list")
+    public SuccessResponse<PsychologyDTO> getPsychologyNotes(@RequestBody PsychologyDTO request) {
+        return new SuccessResponse<>(SuccessCode.PATIENT_PSYCHOLOGY_RETRIEVED_SUCCESSFULLY, medicalReviewService.getPsychologyDataByUserIdAndRelatedPersonId(request), HttpStatus.OK) ;
     }
 }
 

@@ -54,6 +54,9 @@ public interface MedicationRepository extends JpaRepository<Medication, Long> {
             + " AND medication.dosageFormName = :dosageFormName AND medication.isDeleted=false AND"
             + " medication.isActive=true";
 
+    public static final String GET_ALL_MEDICATIONS_BY_IDS = "SELECT m FROM Medication m WHERE m.id " +
+            "IN :ids AND m.isDeleted = false AND m.isActive = true";
+
     /**
      * Retrieves a single Medication entity based on mandatory fields including classification, brand, dosage form, country ID, and name.
      * <p>
@@ -155,4 +158,18 @@ public interface MedicationRepository extends JpaRepository<Medication, Long> {
     @Query(value = GET_MEDICATION_BY_MEDICATION_NAME)
     public List<Medication> searchMedications(@Param(Constants.SEARCH_TERM_FIELD) String searchTerm,
                                               @Param(Constants.COUNTRY_ID) Long countryId);
+
+    /**
+     * Retrieves a All Medication entity by its ID, ensuring it has not been marked as deleted.
+     * <p>
+     * This method is used to fetch a single Medication entity based on its unique identifier,
+     * provided that the entity has not been marked as deleted. It is particularly useful for operations
+     * that require fetching active medication records.
+     * </p>
+     *
+     * @param ids The unique identifier of the Medication entity to retrieve.
+     * @return The Medication entity if found and not deleted, null otherwise.
+     */
+    @Query(value = GET_ALL_MEDICATIONS_BY_IDS)
+    List<Medication> getAllMedicationsByIds(@Param("ids") List<Long> ids);
 }
