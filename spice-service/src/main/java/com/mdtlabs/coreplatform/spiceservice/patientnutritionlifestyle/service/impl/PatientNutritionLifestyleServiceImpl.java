@@ -45,4 +45,18 @@ public class PatientNutritionLifestyleServiceImpl implements PatientNutritionLif
         return fhirServiceApiInterface.getPatientNutritionLifeStyleList(CommonUtil.getAuthToken(), CommonUtil.getClient(), requestDTO);
     }
 
+
+    /**
+     * {@inheritDoc}
+     */
+    public PatientNutritionLifestyle updatePatientNutritionLifestyle(PatientNutritionLifestyle patientNutritionLifestyle) {
+        return fhirServiceApiInterface.updatePatientNutritionLifestyle(CommonUtil.getAuthToken(), CommonUtil.getClient(), patientNutritionLifestyle);
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    public void removePatientNutritionLifestyle(PatientNutritionLifestyle patientNutritionLifestyle) {
+        fhirServiceApiInterface.deletePatientNutritionLifestyle(CommonUtil.getAuthToken(), CommonUtil.getClient(), patientNutritionLifestyle);
+    }
 }

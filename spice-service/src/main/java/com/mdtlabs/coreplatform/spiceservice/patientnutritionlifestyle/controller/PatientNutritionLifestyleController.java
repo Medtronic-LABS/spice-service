@@ -69,4 +69,27 @@ public class PatientNutritionLifestyleController {
                 patientNutritionLifestyleService.getPatientNutritionLifeStyleList(request), HttpStatus.OK);
     }
 
+    /**
+     * Endpoint to update an existing Patient Nutrition Lifestyle entry.
+     *
+     * @param patientNutritionLifestyle the Patient Nutrition Lifestyle object to be updated
+     * @return the updated Patient Nutrition Lifestyle object
+     */
+    @PutMapping("/update")
+    public SuccessResponse<PatientNutritionLifestyle> updatePatientNutritionLifestyle(
+            @RequestBody PatientNutritionLifestyle patientNutritionLifestyle) {
+        return new SuccessResponse<>(SuccessCode.PATIENT_NUTRITION_LIFESTYLE_UPDATE, patientNutritionLifestyleService
+                .updatePatientNutritionLifestyle(patientNutritionLifestyle), HttpStatus.OK);
+    }
+
+    /**
+     * Endpoint to delete an existing Patient Nutrition Lifestyle entry.
+     *
+     * @param patientNutritionLifestyle the Patient Nutrition Lifestyle object to be deleted
+     */
+    @PostMapping("/remove")
+    public SuccessResponse<PatientNutritionLifestyle> deletePatientNutritionLifestyle(
+            @RequestBody PatientNutritionLifestyle patientNutritionLifestyle) {
+        return new SuccessResponse<>(SuccessCode.PATIENT_NUTRITION_LIFESTYLE_DELETE, HttpStatus.OK);
+    }
 }

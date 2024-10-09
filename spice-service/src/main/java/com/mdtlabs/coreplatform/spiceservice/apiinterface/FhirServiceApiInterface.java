@@ -1,21 +1,9 @@
 package com.mdtlabs.coreplatform.spiceservice.apiinterface;
 
-import feign.FeignException;
-
-import com.mdtlabs.coreplatform.spiceservice.common.dto.ConfirmDiagnosisDTO;
-import com.mdtlabs.coreplatform.spiceservice.common.dto.PatientNutritionLifestyle;
-import com.mdtlabs.coreplatform.spiceservice.common.dto.PatientValidationResponseDTO;
 import java.util.List;
 import java.util.Map;
 
-import com.mdtlabs.coreplatform.spiceservice.common.dto.PatientGlucoseLogDTO;
-import com.mdtlabs.coreplatform.spiceservice.common.dto.PatientStatusDTO;
-import com.mdtlabs.coreplatform.spiceservice.common.dto.PatientValidationResponseDTO;
-import com.mdtlabs.coreplatform.spiceservice.common.dto.ScreeningLog;
-import com.mdtlabs.coreplatform.spiceservice.common.dto.ScreeningLogRequestDTO;
-import com.mdtlabs.coreplatform.spiceservice.common.dto.TreatmentPlanDTO;
-import com.mdtlabs.coreplatform.spiceservice.common.dto.TreatmentPlanResponseDTO;
-
+import feign.FeignException;
 import org.springframework.cloud.openfeign.FeignClient;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -57,7 +45,11 @@ import com.mdtlabs.coreplatform.spiceservice.common.dto.ObservationDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.PatientBpLogsDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.PatientDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.PatientDetailsDTO;
+import com.mdtlabs.coreplatform.spiceservice.common.dto.PatientGlucoseLogDTO;
+import com.mdtlabs.coreplatform.spiceservice.common.dto.PatientNutritionLifestyle;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.PatientRequestDTO;
+import com.mdtlabs.coreplatform.spiceservice.common.dto.PatientStatusDTO;
+import com.mdtlabs.coreplatform.spiceservice.common.dto.PatientValidationResponseDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.PatientVisitDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.PerformanceReport;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.PncMedicalReviewDTO;
@@ -70,9 +62,11 @@ import com.mdtlabs.coreplatform.spiceservice.common.dto.PsychologyDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.ReferralDetailsDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.ReferralTicketDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.RequestDTO;
+import com.mdtlabs.coreplatform.spiceservice.common.dto.ScreeningLog;
+import com.mdtlabs.coreplatform.spiceservice.common.dto.ScreeningLogRequestDTO;
+import com.mdtlabs.coreplatform.spiceservice.common.dto.TreatmentPlanDTO;
+import com.mdtlabs.coreplatform.spiceservice.common.dto.TreatmentPlanResponseDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.UnderFiveIccmDTO;
-
-import feign.FeignException;
 
 /**
  * This API interface used to interact with FHIR mapper
@@ -1162,4 +1156,24 @@ public interface FhirServiceApiInterface {
                                                                             @RequestHeader("client") String client,
                                                                             @RequestBody RequestDTO request);
 
+    /**
+     * Endpoint to update an existing Patient Nutrition Lifestyle entry.
+     *
+     * @param patientNutritionLifestyle the Patient Nutrition Lifestyle object to be updated
+     * @return the updated Patient Nutrition Lifestyle object
+     */
+    @PutMapping("/patient-nutrition-lifestyle/update")
+    PatientNutritionLifestyle updatePatientNutritionLifestyle(@RequestHeader("Authorization") String token,
+                                                                     @RequestHeader("client") String client,
+                                                                     @RequestBody PatientNutritionLifestyle patientNutritionLifestyle);
+
+    /**
+     * Endpoint to delete an existing Patient Nutrition Lifestyle entry.
+     *
+     * @param patientNutritionLifestyle the Patient Nutrition Lifestyle object to be deleted
+     */
+    @PostMapping("/patient-nutrition-lifestyle/remove")
+    void deletePatientNutritionLifestyle(@RequestHeader("Authorization") String token,
+                                                @RequestHeader("client") String client,
+                                                @RequestBody PatientNutritionLifestyle patientNutritionLifestyle);
 }

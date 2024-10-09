@@ -1,0 +1,115 @@
+package com.mdtlabs.coreplatform.spiceservice.patientnutritionlifestyle.service.impl;
+
+import java.util.Collections;
+import java.util.List;
+
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.extension.ExtendWith;
+import org.mockito.InjectMocks;
+import org.mockito.Mock;
+import org.mockito.junit.jupiter.MockitoExtension;
+import org.mockito.junit.jupiter.MockitoSettings;
+import org.mockito.quality.Strictness;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNull;
+import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.Mockito.when;
+
+import com.mdtlabs.coreplatform.spiceservice.apiinterface.FhirServiceApiInterface;
+import com.mdtlabs.coreplatform.spiceservice.common.dto.PatientNutritionLifestyle;
+import com.mdtlabs.coreplatform.spiceservice.common.dto.RequestDTO;
+
+/**
+ * <p>
+ *     Test class for {@link PatientNutritionLifestyleServiceImpl}
+ * </p>
+ *
+ * @author Ragul Venkatesan
+ * @since Oct 07, 2024
+ */
+@ExtendWith(MockitoExtension.class)
+@MockitoSettings(strictness = Strictness.LENIENT)
+class PatientNutritionLifestyleServiceImplTest {
+
+    @Mock
+    private FhirServiceApiInterface fhirServiceApiInterface;
+
+    @InjectMocks
+    private PatientNutritionLifestyleServiceImpl patientNutritionLifestyleService;
+
+    @Test
+    void addPatientNutritionLifestyle() {
+        PatientNutritionLifestyle patientNutritionLifestyle = new PatientNutritionLifestyle();
+        when(fhirServiceApiInterface.addPatientNutritionLifestyle(any(), any(), any(PatientNutritionLifestyle.class)))
+                .thenReturn(patientNutritionLifestyle);
+
+        PatientNutritionLifestyle result = patientNutritionLifestyleService.addPatientNutritionLifestyle(patientNutritionLifestyle);
+
+        assertEquals(patientNutritionLifestyle, result);
+    }
+
+    @Test
+    void getPatientNutritionLifeStyleList() {
+        List<PatientNutritionLifestyle> patientNutritionLifestyles = Collections.singletonList(new PatientNutritionLifestyle());
+        when(fhirServiceApiInterface.getPatientNutritionLifeStyleList(any(), any(), any(RequestDTO.class)))
+                .thenReturn(patientNutritionLifestyles);
+
+        RequestDTO requestDTO = new RequestDTO();
+        List<PatientNutritionLifestyle> result = patientNutritionLifestyleService.getPatientNutritionLifeStyleList(requestDTO);
+
+        assertEquals(patientNutritionLifestyles, result);
+    }
+
+    @Test
+    void updatePatientNutritionLifestyle() {
+        PatientNutritionLifestyle patientNutritionLifestyle = new PatientNutritionLifestyle();
+        when(fhirServiceApiInterface.updatePatientNutritionLifestyle(any(), any(), any(PatientNutritionLifestyle.class)))
+                .thenReturn(patientNutritionLifestyle);
+
+        PatientNutritionLifestyle result = patientNutritionLifestyleService.updatePatientNutritionLifestyle(patientNutritionLifestyle);
+
+        assertEquals(patientNutritionLifestyle, result);
+    }
+
+    @Test
+    void removePatientNutritionLifestyle() {
+        PatientNutritionLifestyle patientNutritionLifestyle = new PatientNutritionLifestyle();
+
+        patientNutritionLifestyleService.removePatientNutritionLifestyle(patientNutritionLifestyle);
+
+        // No exception should be thrown
+    }
+
+    @Test
+    void addPatientNutritionLifestyle_nullInput() {
+        PatientNutritionLifestyle result = patientNutritionLifestyleService.addPatientNutritionLifestyle(null);
+
+        assertNull(result);
+    }
+
+    @Test
+    void getPatientNutritionLifeStyleList_emptyList() {
+        when(fhirServiceApiInterface.getPatientNutritionLifeStyleList(any(), any(), any(RequestDTO.class)))
+                .thenReturn(Collections.emptyList());
+
+        RequestDTO requestDTO = new RequestDTO();
+        List<PatientNutritionLifestyle> result = patientNutritionLifestyleService.getPatientNutritionLifeStyleList(requestDTO);
+
+        assertEquals(Collections.emptyList(), result);
+    }
+
+    @Test
+    void updatePatientNutritionLifestyle_nullInput() {
+        PatientNutritionLifestyle result = patientNutritionLifestyleService.updatePatientNutritionLifestyle(null);
+
+        assertNull(result);
+    }
+
+    @Test
+    void removePatientNutritionLifestyle_nullInput() {
+        patientNutritionLifestyleService.removePatientNutritionLifestyle(null);
+
+        // No exception should be thrown
+    }
+}
