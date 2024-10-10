@@ -13,8 +13,11 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
 import com.mdtlabs.coreplatform.commonservice.common.annotations.TenantValidation;
+import com.mdtlabs.coreplatform.commonservice.common.model.dto.ResponseListDTO;
+import com.mdtlabs.coreplatform.commonservice.common.model.dto.SearchRequestDTO;
 import com.mdtlabs.coreplatform.commonservice.common.model.entity.PatientTransfer;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.PatientTransferRequestDTO;
+import com.mdtlabs.coreplatform.spiceservice.common.dto.PatientTransferUpdateRequestDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.RequestDTO;
 import com.mdtlabs.coreplatform.spiceservice.message.SuccessCode;
 import com.mdtlabs.coreplatform.spiceservice.message.SuccessResponse;
@@ -63,5 +66,22 @@ public class PatientTransferController {
             @RequestBody RequestDTO requestDTO) {
         return new SuccessResponse<>(SuccessCode.PATIENT_TRANSFER_VALIDATE,
                 patientTransferService.validatePatientTransfer(requestDTO), HttpStatus.OK);
+    }
+
+    /**
+     * <p>
+     * This method is used to retrieve a list of districts based on a search request.
+     * </p>
+     *
+     * @param patientTransferDto {@link PatientTransferUpdateRequestDTO} The RequestDTO  contains necessary information
+     *                         to update the patient transfer
+     * @return {@link PatientTransfer} The response PatientTransfer containing updated
+     * patient tranfer object
+     */
+    @PostMapping(value = "/update")
+    public SuccessResponse<PatientTransfer> updatePatientTransfer(
+            @Valid @RequestBody PatientTransferUpdateRequestDTO patientTransferDto) {
+        patientTransferService.updatePatientTransfer(patientTransferDto);
+        return new SuccessResponse<>(SuccessCode.PATIENT_TRANSFER_UPDATE, HttpStatus.OK, patientTransferDto.getTransferStatus().toString().toLowerCase());
     }
 }

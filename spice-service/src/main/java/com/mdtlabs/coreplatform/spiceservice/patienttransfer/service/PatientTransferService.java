@@ -3,7 +3,9 @@ package com.mdtlabs.coreplatform.spiceservice.patienttransfer.service;
 
 import java.util.Map;
 
+import com.mdtlabs.coreplatform.commonservice.common.model.entity.PatientTransfer;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.PatientTransferRequestDTO;
+import com.mdtlabs.coreplatform.spiceservice.common.dto.PatientTransferUpdateRequestDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.RequestDTO;
 
 /**
@@ -34,5 +36,17 @@ public interface PatientTransferService {
      * @return Success response
      */
     Map<String, String> validatePatientTransfer(RequestDTO requestDTO);
+
+    /**
+     * <p>
+     * This method is used to retrieve a list of districts based on a search request.
+     * </p>
+     *
+     * @param patientTransferDto {@link PatientTransferUpdateRequestDTO} The RequestDTO  contains necessary information
+     *                         to update the patient transfer
+     * @return {@link PatientTransfer} The response PatientTransfer containing updated
+     * patient tranfer object
+     */
+    void updatePatientTransfer(PatientTransferUpdateRequestDTO patientTransferDto);
 
 }

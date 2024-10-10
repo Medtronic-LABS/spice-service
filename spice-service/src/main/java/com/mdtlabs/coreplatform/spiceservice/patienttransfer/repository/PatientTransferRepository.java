@@ -20,6 +20,8 @@ import com.mdtlabs.coreplatform.commonservice.common.model.enumeration.PatientTr
 @Repository
 public interface PatientTransferRepository extends JpaRepository<PatientTransfer, Long> {
 
+    PatientTransfer findByIdAndIsDeleted(long id, boolean isDeleted);
+
     String GET_PATIENT_TRANSFER = "select patientTransfer from PatientTransfer as patientTransfer ";
 
     String GET_PATIENT_TRANSFER_BY_PATIENT_TRACKER_AND_STATUS = GET_PATIENT_TRANSFER

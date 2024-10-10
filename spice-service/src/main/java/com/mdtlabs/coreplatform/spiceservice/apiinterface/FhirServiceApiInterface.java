@@ -1284,6 +1284,22 @@ public interface FhirServiceApiInterface {
 
     /**
      * <p>
+     * Update patient organization for given patient reference.
+     * </p>
+     *
+     * @param authToken  {@link String} The "Authorization" header is typically used to send a token or credentials to
+     *                  authenticate the user making the request is given.
+     * @param client - client to authenticate.
+     * @param requestDTO Request data with patient reference and organization data
+     */
+    @PostMapping("/patient-transfer/update/patient-records")
+    void updatePatientRecords(@RequestHeader("Authorization") String authToken,
+                              @RequestHeader("client") String client,
+                              @RequestBody RequestDTO requestDTO);
+
+
+    /**
+     * <p>
      * Updates the PatientNutritionLifestyle view status.
      * </p>
      *
