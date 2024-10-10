@@ -52,8 +52,8 @@ public interface HealthFacilityRepository extends JpaRepository<HealthFacility, 
             + "FROM HealthFacility as healthFacility WHERE healthFacility.chiefdom.id in :chiefdomIds AND healthFacility.isDeleted=false AND "
             + "healthFacility.isActive=:isActive GROUP BY healthFacility.chiefdom.id";
 
-
-
+    String FETCH_DISTRICT_FACILITY_BY_TENANT_ID = "SELECT hf.* FROM health_facility hf WHERE hf.district_id IN " +
+            " (SELECT sub_hf.district_id FROM health_facility sub_hf WHERE sub_hf.tenant_id = :tenantId) ";
 
     /**
      * Finds a specific HealthFacility entity based on its ID, tenant ID, deletion, and activation status.
@@ -271,4 +271,14 @@ public interface HealthFacilityRepository extends JpaRepository<HealthFacility, 
      * @return HealthFacility
      */
     HealthFacility findByTenantIdAndIsDeletedFalseAndIsActiveTrue(Long tenantId);
+
+
+    /**
+     * Gets health facilities by given tenant id's district
+     *
+     * @param tenantId
+     * @return list of HealthFacilityDTO
+     */
+    @Query(value = FETCH_DISTRICT_FACILITY_BY_TENANT_ID, nativeQuery = true)
+    List<HealthFacility> findDistrictFacilitiesByTenantId(@Param(Constants.TENANT_IDS_CLAIM) Long tenantId);
 }

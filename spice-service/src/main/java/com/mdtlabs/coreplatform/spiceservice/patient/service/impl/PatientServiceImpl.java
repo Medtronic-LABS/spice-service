@@ -5,6 +5,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Objects;
 import java.util.Set;
+import java.util.stream.Collectors;
 
 import com.mdtlabs.coreplatform.commonservice.common.CommonUtil;
 import com.mdtlabs.coreplatform.commonservice.common.contexts.UserSelectedTenantContextHolder;
@@ -19,6 +20,7 @@ import com.mdtlabs.coreplatform.spiceservice.common.dto.ConfirmDiagnosisDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.DiagnosisDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.DiagnosisDTO.DiseaseDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.FollowUpDTO;
+import com.mdtlabs.coreplatform.spiceservice.common.dto.HealthFacilityDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.PatientDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.PatientDetailsDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.PatientRequestDTO;
@@ -269,6 +271,16 @@ public class PatientServiceImpl implements PatientService {
      * {@inheritDoc}
      */
     public Map<String, Object> searchPatients(PatientRequestDTO requestDTO) {
+        if (Objects.nonNull(requestDTO.getType())) {
+            if ((Constants.ASSESSMENT.equalsIgnoreCase(requestDTO.getType())
+                    || Constants.MY_PATIENTS.equalsIgnoreCase(requestDTO.getType()))
+                    && Objects.nonNull(requestDTO.getTenantId())) {
+                List<HealthFacilityDTO> healthFacilities = adminServiceApiInterface.getAllHealthFacilitiesByTenantId(
+                        CommonUtil.getAuthToken(), CommonUtil.getClient(), requestDTO.getTenantId());
+                requestDTO.setSiteId(healthFacilities.stream().map(HealthFacilityDTO::getFhirId).collect(
+                        Collectors.joining(Constants.COMMA)));
+            }
+        }
         return  fhirServiceApiInterface.searchPatients(CommonUtil.getAuthToken(),
                 CommonUtil.getClient(), requestDTO);
     }

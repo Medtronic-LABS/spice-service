@@ -304,4 +304,12 @@ public interface HealthFacilityService {
      * @return HealthFacility
      */
     HealthFacility getHealthFacilityByTenantId(Long tenantId);
+
+    /**
+     * Gets health facilities by given tenant id's district
+     *
+     * @param tenantId
+     * @return list of HealthFacilityDTO
+     */
+    List<HealthFacilityDTO> getDistrictHealthFacilitiesByTenantId(Long tenantId);
 }

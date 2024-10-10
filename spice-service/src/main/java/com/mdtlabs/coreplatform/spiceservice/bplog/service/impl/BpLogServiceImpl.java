@@ -87,6 +87,9 @@ public class BpLogServiceImpl implements BpLogService {
 		assessmentDTO.setAssessmentType(bpLogDTO.getType());
 		assessmentDTO.setAssessmentTakenOn(bpLogDTO.getBpTakenOn());
 		assessmentDTO.setAssessmentOrganizationId(bpLogDTO.getAssessmentOrganizationId());
+		assessmentDTO.setCvdRiskLevel(bpLogDTO.getCvdRiskLevel());
+		assessmentDTO.setCvdRiskScore(bpLogDTO.getCvdRiskScore());
+		assessmentDTO.setCvdRiskScoreDisplay(bpLogDTO.getCvdRiskScoreDisplay());
 		assessmentDTO.setBpLog(bpLogDTO);
 		assessmentDTO.setBioMetrics(constructBioMetricsDTO(bpLogDTO));
 		assessmentDTO.setEncounter(constructEncounterDetailDTO(bpLogDTO));

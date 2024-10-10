@@ -63,17 +63,20 @@ public class HealthFacilityServiceImpl implements HealthFacilityService {
     private final ClinicalWorkflowService clinicalWorkflowService;
     private final FhirServiceApiInterface fhirServiceApiInterface;
     private final OrganizationUtil organizationUtil;
+    private final ModelMapper modelMapper;
 
     @Autowired
     public HealthFacilityServiceImpl(VillageRepository villageRepository, HealthFacilityRepository healthFacilityRepository,
                                      UserServiceApiInterface userServiceApiInterface, ClinicalWorkflowService clinicalWorkflowService,
-                                     FhirServiceApiInterface fhirServiceApiInterface, OrganizationUtil organizationUtil) {
+                                     FhirServiceApiInterface fhirServiceApiInterface, OrganizationUtil organizationUtil,
+                                     ModelMapper modelMapper) {
         this.villageRepository = villageRepository;
         this.healthFacilityRepository = healthFacilityRepository;
         this.userServiceApiInterface = userServiceApiInterface;
         this.clinicalWorkflowService = clinicalWorkflowService;
         this.fhirServiceApiInterface = fhirServiceApiInterface;
         this.organizationUtil = organizationUtil;
+        this.modelMapper = modelMapper;
     }
 
     /**
@@ -433,5 +436,15 @@ public class HealthFacilityServiceImpl implements HealthFacilityService {
      */
     public HealthFacility getHealthFacilityByTenantId(Long tenantId) {
         return healthFacilityRepository.findByTenantIdAndIsDeletedFalseAndIsActiveTrue(tenantId);
+    }
+
+    /**
+     * @{inheritDoc}
+     */
+    @Override
+    public List<HealthFacilityDTO> getDistrictHealthFacilitiesByTenantId(Long tenantId) {
+        List<HealthFacility> healthFacilities = healthFacilityRepository.findDistrictFacilitiesByTenantId(tenantId);
+        return healthFacilities.stream().map(
+                healthFacility -> modelMapper.map(healthFacility, HealthFacilityDTO.class)).toList();
     }
 }

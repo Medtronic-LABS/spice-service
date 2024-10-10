@@ -56,5 +56,8 @@ public class PatientRequestDTO {
 
     private String type;
 
+    private Long countryId;
+
+    private Long tenantId;
 }
 

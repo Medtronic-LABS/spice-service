@@ -88,7 +88,7 @@ public class PatientController {
      */
     @PostMapping("/search")
     public SuccessResponse<Map<String, Object>> searchPatient(@RequestBody PatientRequestDTO patientRequestDTO) {
-        if(Constants.AFRICA.equalsIgnoreCase(patientRequestDTO.getRequestFrom())){
+        if (Constants.AFRICA.equalsIgnoreCase(patientRequestDTO.getRequestFrom())) {
             return new SuccessResponse<>(SuccessCode.PATIENT_SEARCH,
                     patientService.searchPatients(patientRequestDTO), HttpStatus.OK);
         }
