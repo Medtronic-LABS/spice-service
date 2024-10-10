@@ -416,7 +416,7 @@ class DataServiceTest {
         ResponseListDTO<CommonResponseDTO> response = dataService.getCommunityUnits(requestDTO);
         assertNotNull(response);
         assertFalse(response.getData().isEmpty());
-        assertEquals(Constants.LONG_ZERO, response.getTotalCount());
+        assertEquals(Constants.LONG_ONE, response.getTotalCount());
     }
 
     @Test

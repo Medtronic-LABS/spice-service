@@ -38,13 +38,16 @@ import com.mdtlabs.coreplatform.commonservice.common.util.Pagination;
 @Service
 public class LabTestCustomizationServiceImpl implements LabTestCustomizationService {
 
-    @Autowired
-    private LabTestCustomizationRepository labTestCustomizationRepository;
+    private final LabTestCustomizationRepository labTestCustomizationRepository;
 
-    @Autowired
-    private FhirServiceApiInterface fhirServiceApiInterface;
+    private final FhirServiceApiInterface fhirServiceApiInterface;
 
-    private ModelMapper mapper = new ModelMapper();
+    private final ModelMapper mapper = new ModelMapper();
+
+    public LabTestCustomizationServiceImpl(LabTestCustomizationRepository labTestCustomizationRepository, FhirServiceApiInterface fhirServiceApiInterface) {
+        this.labTestCustomizationRepository = labTestCustomizationRepository;
+        this.fhirServiceApiInterface = fhirServiceApiInterface;
+    }
 
     /**
      * {@inheritDoc}

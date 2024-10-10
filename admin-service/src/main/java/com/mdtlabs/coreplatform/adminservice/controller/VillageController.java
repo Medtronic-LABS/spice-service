@@ -34,8 +34,11 @@ import jakarta.servlet.http.HttpServletResponse;
 @RequestMapping()
 public class VillageController {
 
-    @Autowired
-    private VillageService villageService;
+    private final VillageService villageService;
+
+    public VillageController(VillageService villageService) {
+        this.villageService = villageService;
+    }
 
     /**
      * <p>

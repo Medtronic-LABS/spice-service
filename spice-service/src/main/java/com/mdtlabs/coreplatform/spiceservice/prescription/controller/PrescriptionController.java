@@ -44,8 +44,11 @@ import com.mdtlabs.coreplatform.spiceservice.prescription.service.PrescriptionSe
 @Validated
 public class PrescriptionController {
 
-    @Autowired
-    PrescriptionService prescriptionRequestService;
+    private final PrescriptionService prescriptionRequestService;
+
+    public PrescriptionController(PrescriptionService prescriptionRequestService) {
+        this.prescriptionRequestService = prescriptionRequestService;
+    }
 
     /**
      * Lists all prescriptions based on the provided criteria.
@@ -81,12 +84,6 @@ public class PrescriptionController {
             PrescriptionRequestDTO prescriptionRequestDto = mapper.readValue(prescriptionRequest, PrescriptionRequestDTO.class);
             prescriptionRequestDto.setSignatureFile(signatureFile);
             return new SuccessResponse<>(SuccessCode.PRESCRIPTION_CREATE_STATUS, prescriptionRequestService.createMedicationRequest(prescriptionRequestDto), HttpStatus.OK);
-        } catch (JsonMappingException mappingException) {
-            Logger.logError(mappingException);
-            throw new SpiceValidation(1514, mappingException.getMessage());
-        } catch (JsonProcessingException processingException) {
-            Logger.logError(processingException);
-            throw new SpiceValidation(1514, processingException.getMessage());
         } catch (IOException iOException) {
             Logger.logError(iOException);
             throw new SpiceValidation(1514, iOException.getMessage());

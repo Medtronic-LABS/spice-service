@@ -57,6 +57,7 @@ class AssessmentServiceTest {
         TestDataProvider.init();
         TestDataProvider.getStaticMock();
         AssessmentDTO assessmentDTO = TestDataProvider.getAssessmentData();
+        assessmentDTO.setRequestFrom("sample");
         assessmentDTO.setReferralTicketType("Referred");
         List<CallRegister> callRegisters = List.of(TestDataProvider.getCallRegister());
         List<String> referralTicketType =  List.of(assessmentDTO.getReferralTicketType());

@@ -39,17 +39,20 @@ import com.mdtlabs.coreplatform.spiceservice.prescription.service.PrescriptionSe
 @Service
 public class PrescriptionServiceImpl implements PrescriptionService {
 
-    @Autowired
-    private FhirServiceApiInterface fhirServiceApiInterface;
+    private final FhirServiceApiInterface fhirServiceApiInterface;
 
-    @Autowired
-    private AmazonS3 s3Client;
+    private final AmazonS3 s3Client;
 
     @Value("${application.bucket.name}")
     private String bucketName;
 
     @Value("${application.bucket.signature-folder}")
     private String signatureBucket;
+
+    public PrescriptionServiceImpl(FhirServiceApiInterface fhirServiceApiInterface, AmazonS3 s3Client) {
+        this.fhirServiceApiInterface = fhirServiceApiInterface;
+        this.s3Client = s3Client;
+    }
 
     /**
      * Endpoint for creating Medication request

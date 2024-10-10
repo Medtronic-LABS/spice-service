@@ -20,8 +20,11 @@ import com.mdtlabs.coreplatform.adminservice.service.UnitService;
 @Service
 public class UnitServiceImpl implements UnitService {
 
-    @Autowired
-    private UnitRepository unitRepository;
+    private final UnitRepository unitRepository;
+
+    public UnitServiceImpl(UnitRepository unitRepository) {
+        this.unitRepository = unitRepository;
+    }
 
     /**
      * {@inheritDoc}

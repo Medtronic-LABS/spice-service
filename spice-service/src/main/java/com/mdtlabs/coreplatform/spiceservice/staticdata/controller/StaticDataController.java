@@ -34,8 +34,11 @@ import org.springframework.web.bind.annotation.RestController;
 @Validated
 public class StaticDataController {
 
-    @Autowired
-    private StaticDataService staticDataService;
+    private final StaticDataService staticDataService;
+
+    public StaticDataController(StaticDataService staticDataService) {
+        this.staticDataService = staticDataService;
+    }
 
     /**
      * Gets a user static data

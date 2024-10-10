@@ -26,8 +26,11 @@ import com.mdtlabs.coreplatform.commonservice.common.model.dto.SearchRequestDTO;
 @RequestMapping("/lab-test-customization")
 public class LabTestCustomizationController {
 
-    @Autowired
-    private LabTestCustomizationService labTestCustomizationService;
+    private final LabTestCustomizationService labTestCustomizationService;
+
+    public LabTestCustomizationController(LabTestCustomizationService labTestCustomizationService) {
+        this.labTestCustomizationService = labTestCustomizationService;
+    }
 
     /**
      * Create a new LabTestCustomization.

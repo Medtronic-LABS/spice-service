@@ -49,16 +49,19 @@ import com.mdtlabs.coreplatform.commonservice.common.util.Pagination;
 @Service
 public class MedicationServiceImpl implements MedicationService {
 
-    @Autowired
-    private MedicationRepository medicationRepository;
+    private final MedicationRepository medicationRepository;
 
-    @Autowired
-    private ClassificationRepository classificationRepository;
+    private final ClassificationRepository classificationRepository;
 
-    @Autowired
-    private DosageFormRepository dosageFormRepository;
+    private final DosageFormRepository dosageFormRepository;
 
-    private ModelMapper mapper = new ModelMapper();
+    private final ModelMapper mapper = new ModelMapper();
+
+    public MedicationServiceImpl(MedicationRepository medicationRepository, ClassificationRepository classificationRepository, DosageFormRepository dosageFormRepository) {
+        this.medicationRepository = medicationRepository;
+        this.classificationRepository = classificationRepository;
+        this.dosageFormRepository = dosageFormRepository;
+    }
 
     /**
      * {@inheritDoc}

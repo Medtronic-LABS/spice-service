@@ -49,8 +49,11 @@ import com.mdtlabs.coreplatform.spiceservice.message.SuccessResponse;
 @Validated
 public class MedicalReviewController {
 
-    @Autowired
-    private MedicalReviewService medicalReviewService;
+    private final MedicalReviewService medicalReviewService;
+
+    public MedicalReviewController(MedicalReviewService medicalReviewService) {
+        this.medicalReviewService = medicalReviewService;
+    }
 
     /**
      * create medical Review

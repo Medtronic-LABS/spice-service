@@ -12,6 +12,9 @@ import com.mdtlabs.coreplatform.adminservice.service.impl.VillageServiceImpl;
 import com.mdtlabs.coreplatform.adminservice.util.TestConstants;
 import com.mdtlabs.coreplatform.adminservice.util.TestDataProvider;
 import com.mdtlabs.coreplatform.commonservice.common.Constants;
+import com.mdtlabs.coreplatform.commonservice.common.exception.DataConflictException;
+import com.mdtlabs.coreplatform.commonservice.common.exception.DataNotAcceptableException;
+import com.mdtlabs.coreplatform.commonservice.common.exception.DataNotFoundException;
 import com.mdtlabs.coreplatform.commonservice.common.model.dto.OrganizationDTO;
 import com.mdtlabs.coreplatform.commonservice.common.model.dto.ResponseListDTO;
 import com.mdtlabs.coreplatform.commonservice.common.model.dto.SearchRequestDTO;
@@ -20,6 +23,7 @@ import com.mdtlabs.coreplatform.commonservice.common.model.entity.Organization;
 import com.mdtlabs.coreplatform.commonservice.common.model.entity.Chiefdom;
 import com.mdtlabs.coreplatform.commonservice.common.model.entity.Village;
 
+import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.InjectMocks;
@@ -39,12 +43,22 @@ import org.springframework.data.redis.core.RedisTemplate;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 
+import java.util.ArrayList;
+import java.util.Collections;
 import java.util.List;
 import java.util.Map;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static org.junit.jupiter.api.Assertions.assertNull;
+import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.isA;
 import static org.mockito.Mockito.doNothing;
+import static org.mockito.Mockito.times;
+import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
 
@@ -221,6 +235,132 @@ public class ChiefdomServiceTest {
 
         //then
         ChiefdomDTO actualChiefdomDetails = chiefdomService.getChiefdomDetails(searchRequestDTO);
+        TestCommonMethods.cleanUp();
         assertNotNull(actualChiefdomDetails);
     }
+
+    @Test
+    void getChiefdomCountByCountryIdsReturnsNonEmptyListForValidIds() {
+        List<Long> countryIds = List.of(1L, 2L);
+        List<Map<String, Object>> expectedResults = List.of(
+                Map.of("countryId", 1L, "count", 5),
+                Map.of("countryId", 2L, "count", 3)
+        );
+        when(chiefdomRepository.getChiefdomCountByCountryIds(countryIds, true)).thenReturn(expectedResults);
+
+        List<Map<String, Object>> results = chiefdomService.getChiefdomCountByCountryIds(countryIds, true);
+
+        assertNotNull(results);
+        assertFalse(results.isEmpty());
+        assertEquals(2, results.size());
+    }
+
+    @Test
+    void getChiefdomCountByCountryIdsReturnsEmptyListForInvalidIds() {
+        List<Long> countryIds = List.of(99L, 100L);
+        when(chiefdomRepository.getChiefdomCountByCountryIds(countryIds, true)).thenReturn(Collections.emptyList());
+
+        List<Map<String, Object>> results = chiefdomService.getChiefdomCountByCountryIds(countryIds, true);
+
+        assertNotNull(results);
+        assertTrue(results.isEmpty());
+    }
+
+    @Test
+    void getChiefdomCountByCountryIdsReturnsEmptyListWhenNoIdsProvided() {
+        when(chiefdomRepository.getChiefdomCountByCountryIds(Collections.emptyList(), true)).thenReturn(Collections.emptyList());
+
+        List<Map<String, Object>> results = chiefdomService.getChiefdomCountByCountryIds(Collections.emptyList(), true);
+
+        assertNotNull(results);
+        assertTrue(results.isEmpty());
+    }
+
+    @Test
+    void getChiefdomCountByCountryIdsReturnsEmptyListForNullIsActive() {
+        List<Long> countryIds = List.of(1L, 2L);
+        when(chiefdomRepository.getChiefdomCountByCountryIds(countryIds, null)).thenReturn(Collections.emptyList());
+
+        List<Map<String, Object>> results = chiefdomService.getChiefdomCountByCountryIds(countryIds, null);
+
+        assertNotNull(results);
+        assertTrue(results.isEmpty());
+    }
+
+    @Test
+    void getChiefdomCountForNullCountryIds() {
+        when(chiefdomRepository.getChiefdomCountByCountryIds(null, true)).thenReturn(new ArrayList<>());
+
+        List<Map<String, Object>> results = chiefdomService.getChiefdomCountByCountryIds(null, true);
+
+        assertNotNull(results);
+        assertTrue(results.isEmpty());
+    }
+
+    @Test
+    void testActivateOrDeactivateChiefdoms() {
+        long countryId = 1L;
+        long accountId = 1L;
+        boolean isActive = true;
+        when(chiefdomRepository.findByCountryIdAndDistrictIdAndIsActive(
+                countryId, accountId, !isActive)).thenReturn(List.of(new Chiefdom(), new Chiefdom()));
+        List<Long> result = chiefdomService.activateOrDeactivateChiefdoms(countryId, accountId, isActive);
+        verify(chiefdomRepository, times(1)).saveAll(any());
+        assertNotNull(result);
+    }
+
+    @Test
+    void testGetChiefdomCountByDistrictIds() {
+        List<Long> inputs = List.of(1L);
+        when(chiefdomRepository.getChiefdomCountByDistrictIds(inputs, true)).thenReturn(null);
+        List<Map<String, Object>> chiefdomCountByDistrictIds = chiefdomService.getChiefdomCountByDistrictIds(inputs, true);
+        assertNull(chiefdomCountByDistrictIds);
+    }
+
+    @Test
+    void testGetChiefdomDetailsThrowsDataNotAcceptableException() {
+        assertThrows(DataNotAcceptableException.class, () -> chiefdomService.getChiefdomDetails(new SearchRequestDTO()));
+    }
+
+    @Test
+    void testGetChiefdomDetailsThrowsDataNotFoundException() {
+        SearchRequestDTO searchRequestDTO = new SearchRequestDTO();
+        searchRequestDTO.setTenantId(1L);
+        searchRequestDTO.setId(1L);
+        when(chiefdomRepository.getChiefdomDetails(searchRequestDTO.getId())).thenReturn(Map.of());
+        assertThrows(DataNotFoundException.class, () -> chiefdomService.getChiefdomDetails(searchRequestDTO));
+    }
+
+    @Test
+    void testCreateChiefdomThrowsDataConflictException() {
+        Chiefdom chiefdom = new Chiefdom();
+        chiefdom.setName("sample");
+        when(chiefdomRepository
+                .findByNameIgnoreCaseAndIsDeletedFalse(chiefdom.getName().strip())).thenReturn(new Chiefdom());
+        assertThrows(DataConflictException.class, () -> chiefdomService.createChiefdom(chiefdom, new ArrayList<>()));
+    }
+
+    @Test
+    void testUpdateChiefdomThrowsDataNotFoundException() {
+        Chiefdom chiefdom = new Chiefdom();
+        chiefdom.setName("sample");
+        chiefdom.setId(1L);
+        when(chiefdomRepository
+                .findByIdAndIsDeletedFalseAndIsActive(chiefdom.getId(), Constants.BOOLEAN_TRUE)).thenReturn(null);
+        assertThrows(DataNotFoundException.class, () -> chiefdomService.updateChiefdom(chiefdom));
+    }
+
+    @Test
+    void testUpdateChiefdomThrowsDataConflictException() {
+        Chiefdom chiefdom = new Chiefdom();
+        chiefdom.setName("sample");
+        chiefdom.setId(1L);
+        when(chiefdomRepository
+                .findByIdAndIsDeletedFalseAndIsActive(chiefdom.getId(), Constants.BOOLEAN_TRUE)).thenReturn(chiefdom);
+        when(chiefdomRepository.existsByNameIgnoreCaseAndIsDeletedFalseAndIdNot(
+                        chiefdom.getName(), chiefdom.getId())).thenReturn(Boolean.TRUE);
+        assertThrows(DataConflictException.class, () -> chiefdomService.updateChiefdom(chiefdom));
+    }
+
+
 }

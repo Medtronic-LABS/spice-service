@@ -35,8 +35,11 @@ public class InAppAnalyticsServiceImpl implements InAppAnalyticsService {
     @Value("${application.bucket.in-app-analytics-folder}")
     private String inAppAnalyticsBucket;
 
-    @Autowired
-    private AmazonS3 s3Client;
+    private final AmazonS3 s3Client;
+
+    public InAppAnalyticsServiceImpl(AmazonS3 s3Client) {
+        this.s3Client = s3Client;
+    }
 
     /**
      * {@inheritDoc}

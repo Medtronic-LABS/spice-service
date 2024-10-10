@@ -54,14 +54,17 @@ import com.mdtlabs.coreplatform.spiceservice.medicalreview.service.MedicalReview
 @Service
 public class MedicalReviewServiceImpl implements MedicalReviewService {
 
-    @Autowired
-    private FhirServiceApiInterface fhirServiceApiInterface;
+    private final FhirServiceApiInterface fhirServiceApiInterface;
 
-    @Autowired
-    private FollowUpService followUpService;
+    private final FollowUpService followUpService;
 
-    @Autowired
-    private CallRegisterRepository callRegisterRepository;
+    private final CallRegisterRepository callRegisterRepository;
+
+    public MedicalReviewServiceImpl(FhirServiceApiInterface fhirServiceApiInterface, FollowUpService followUpService, CallRegisterRepository callRegisterRepository) {
+        this.fhirServiceApiInterface = fhirServiceApiInterface;
+        this.followUpService = followUpService;
+        this.callRegisterRepository = callRegisterRepository;
+    }
 
     /**
      * {@inheritDoc}

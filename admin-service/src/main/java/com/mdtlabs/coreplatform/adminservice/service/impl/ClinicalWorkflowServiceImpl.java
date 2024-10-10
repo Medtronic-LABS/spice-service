@@ -34,8 +34,11 @@ import com.mdtlabs.coreplatform.commonservice.common.util.Pagination;
 @Service
 public class ClinicalWorkflowServiceImpl implements ClinicalWorkflowService {
 
-    @Autowired
-    private ClinicalWorkflowRepository workflowRepository;
+    private final ClinicalWorkflowRepository workflowRepository;
+
+    public ClinicalWorkflowServiceImpl(ClinicalWorkflowRepository workflowRepository) {
+        this.workflowRepository = workflowRepository;
+    }
 
     /**
      * {@inheritDoc}

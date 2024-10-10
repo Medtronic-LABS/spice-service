@@ -19,8 +19,11 @@ import java.util.List;
 @Service
 public class RegionCustomizationServiceImpl implements RegionCustomizationService {
 
-    @Autowired
-    private RegionCustomizationRepository regionCustomizationRepository;
+    private final RegionCustomizationRepository regionCustomizationRepository;
+
+    public RegionCustomizationServiceImpl(RegionCustomizationRepository regionCustomizationRepository) {
+        this.regionCustomizationRepository = regionCustomizationRepository;
+    }
 
     /**
      * {@inheritDoc}

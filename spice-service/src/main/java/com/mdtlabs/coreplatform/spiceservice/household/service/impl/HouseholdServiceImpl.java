@@ -28,11 +28,11 @@ import java.util.List;
 @Service
 public class HouseholdServiceImpl implements HouseholdService {
 
-    @Autowired
-    private FhirServiceApiInterface fhirServiceApiInterface;
+    private final FhirServiceApiInterface fhirServiceApiInterface;
 
-    @Autowired
-    ObjectMapper objectMapper;
+    public HouseholdServiceImpl(FhirServiceApiInterface fhirServiceApiInterface) {
+        this.fhirServiceApiInterface = fhirServiceApiInterface;
+    }
 
     /**
      * {@inheritDoc}

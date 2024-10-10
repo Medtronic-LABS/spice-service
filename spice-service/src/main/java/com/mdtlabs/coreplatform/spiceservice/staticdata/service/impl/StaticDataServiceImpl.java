@@ -552,29 +552,12 @@ public class StaticDataServiceImpl implements StaticDataService {
     }
 
     /**
-     * <p>
-     * This method sets the symptom meta data based on the given type.
-     * </p>
-     *
-     * @param metaDatas A map containing all the meta data.
-     * @param type      The type of symptoms to filter.
-     * @return A list of Symptom objects that match the given type.
-     */
-    private List<Symptom> setSymptomMetaData(Map<String, List<MetaDataDTO>> metaDatas, String type) {
-        List<MetaDataDTO> symptoms = metaDatas.get(Constants.SYMPTOMS).stream()
-                .filter(symptom -> Objects.isNull(type)
-                        ? symptom.getCategory() == null
-                        : symptom.getType().equals(type)).toList();
-        return modelMapper.map(symptoms, new TypeToken<List<Symptom>>() {}.getType());
-    }
-
-    /**
      * Set Other Meta values
      *
      * @param staticData StaticMetaDataResponseDTO
      * @param meta       Name of the meta
      */
-    void setOtherMetas(StaticMetaDataResponseDTO staticData, String meta, Map<String, List<MetaDataDTO>> metaDatas) {
+    public void setOtherMetas(StaticMetaDataResponseDTO staticData, String meta, Map<String, List<MetaDataDTO>> metaDatas) {
         switch (meta) {
             case Constants.MEDICAL_SUPPLIES:
                 staticData.setMedicalSupplies(getOtherMetaDetails(Constants.MEDICAL_SUPPLIES, metaDatas));

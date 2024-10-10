@@ -39,14 +39,17 @@ import com.mdtlabs.coreplatform.spiceservice.report.service.PerformanceMonitorin
 @Service
 public class PerformanceMonitoringServiceImpl implements PerformanceMonitoringService {
 
-    @Autowired
-    UserServiceApiInterface userServiceApiInterface;
+    private final UserServiceApiInterface  userServiceApiInterface;
 
-    @Autowired
-    FhirServiceApiInterface fhirServiceApiInterface;
+    private final FhirServiceApiInterface fhirServiceApiInterface;
 
-    @Autowired
-    private CallRegisterRepository callRegisterRepository;
+    private final CallRegisterRepository callRegisterRepository;
+
+    public PerformanceMonitoringServiceImpl(UserServiceApiInterface userServiceApiInterface, FhirServiceApiInterface fhirServiceApiInterface, CallRegisterRepository callRegisterRepository) {
+        this.userServiceApiInterface = userServiceApiInterface;
+        this.fhirServiceApiInterface = fhirServiceApiInterface;
+        this.callRegisterRepository = callRegisterRepository;
+    }
 
     /**
      * Create search request Dto for Get users
@@ -164,7 +167,7 @@ public class PerformanceMonitoringServiceImpl implements PerformanceMonitoringSe
      * @param userId     String
      * @param visitTypes Set<String>
      */
-    private void updateVisitCount(CallRegisterDto value, Map<String, Map<String, PerformanceReport>> reports,
+    protected void updateVisitCount(CallRegisterDto value, Map<String, Map<String, PerformanceReport>> reports,
                                   String userId, Set<String> visitTypes, Set<String> callTypes) {
         if (value.getAttempts() == Constants.ZERO) {
             addFollowUpCount(Constants.FOLLOW_UP_DUE_CALL, reports.get(value.getVillageId()).get(userId), callTypes,
@@ -184,7 +187,7 @@ public class PerformanceMonitoringServiceImpl implements PerformanceMonitoringSe
      * @param performanceReport Performance Report
      * @param types        visitTypes
      */
-    private void addFollowUpCount(String value, PerformanceReport performanceReport, Set<String> types,
+    protected void addFollowUpCount(String value, PerformanceReport performanceReport, Set<String> types,
                                   boolean allowToadd, String type) {
         if ((!Objects.isNull(types) && types.add(type)) || allowToadd) {
             if (value.equals(Constants.FOLLOW_UP_DUE_VISIT)) {
@@ -204,7 +207,7 @@ public class PerformanceMonitoringServiceImpl implements PerformanceMonitoringSe
      * @param callRegisterDto CallRegister Details
      * @return userId
      */
-    private Long getUserId(FilterRequestDTO requestDTO, CallRegisterDto callRegisterDto, boolean returnCreatedBy) {
+    protected Long getUserId(FilterRequestDTO requestDTO, CallRegisterDto callRegisterDto, boolean returnCreatedBy) {
         String createdByStr = String.valueOf(callRegisterDto.getCreatedBy());
         String updatedByStr = String.valueOf(callRegisterDto.getUpdatedBy());
         return (requestDTO.getUserFhirIds().containsValue(createdByStr) ||  returnCreatedBy) ? callRegisterDto.getCreatedBy() :

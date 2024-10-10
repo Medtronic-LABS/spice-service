@@ -22,8 +22,11 @@ import java.util.List;
 @RequestMapping("/region-customization")
 public class RegionCustomizationController {
 
-    @Autowired
-    private RegionCustomizationService regionCustomizationService;
+    private final RegionCustomizationService regionCustomizationService;
+
+    public RegionCustomizationController(RegionCustomizationService regionCustomizationService) {
+        this.regionCustomizationService = regionCustomizationService;
+    }
 
     /**
      * <p>

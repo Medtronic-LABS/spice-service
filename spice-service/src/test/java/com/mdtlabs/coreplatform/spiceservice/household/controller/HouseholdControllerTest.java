@@ -174,4 +174,13 @@ class HouseholdControllerTest {
         List<HouseholdMemberSequenceDTO> response = householdController.getHouseholdMemberSequenceByVillages(requestDTO);
         Assertions.assertNotNull(response);
     }
+
+    @Test
+    public void testUpdateSignature() {
+        RequestDTO requestDTO = new RequestDTO();
+        HouseholdMemberDTO householdMemberDTO = new HouseholdMemberDTO();
+        when(householdService.updateSignature(requestDTO)).thenReturn(householdMemberDTO);
+        HouseholdMemberDTO response = householdController.updateSignature(requestDTO);
+        Assertions.assertEquals(householdMemberDTO, response);
+    }
 }

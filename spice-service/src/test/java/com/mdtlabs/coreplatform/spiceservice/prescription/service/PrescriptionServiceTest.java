@@ -63,12 +63,12 @@ public class PrescriptionServiceTest {
 
     @BeforeEach
     public void setUp() {
-        MockitoAnnotations.openMocks(this);
     }
 
     @Test
     void createMedicationRequest() throws IOException {
         PrescriptionRequestDTO prescriptionRequestDTO = TestDataProvider.getPrescriptionRequestDTO();
+        prescriptionRequestDTO.setRequestFrom("212");
         ReflectionTestUtils.setField(prescriptionService, "signatureBucket", TestConstants.STRING_ONE);
         ReflectionTestUtils.setField(prescriptionService, "bucketName", TestConstants.STRING_ONE);
         TestDataProvider.init();
@@ -131,6 +131,8 @@ public class PrescriptionServiceTest {
     void getPrescriptions() {
         //given
         RequestDTO requestDTO = new RequestDTO();
+        requestDTO.setPrescriptionId("123");
+        requestDTO.setRequestFrom("123");
         TestDataProvider.init();
         TestDataProvider.getStaticMock();
 

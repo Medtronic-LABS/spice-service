@@ -474,7 +474,6 @@ class AdminControllerTest {
     public void updateChiefdom() {
         ChiefdomRequestDTO chiefdomRequestDTO = new ChiefdomRequestDTO();
         Chiefdom mockedChiefdom = new Chiefdom();
-        when(modelMapper.map(chiefdomRequestDTO, Chiefdom.class)).thenReturn(mockedChiefdom);
         when(chiefdomService.updateChiefdom(mockedChiefdom)).thenReturn(mockedChiefdom);
         SuccessResponse<Chiefdom> response = adminController.updateChiefdom(chiefdomRequestDTO);
         Assertions.assertNotNull(response);

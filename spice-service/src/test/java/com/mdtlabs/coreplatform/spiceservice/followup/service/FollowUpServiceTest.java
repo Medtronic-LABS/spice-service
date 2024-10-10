@@ -174,7 +174,7 @@ class FollowUpServiceTest {
         followUpDTO.setId(null);
         Assertions.assertThrows(DataNotAcceptableException.class, () -> followUpService.updateFollowUp(followUpDTO));
     }
-
+    
     @Test
     void getFollowUpList() {
         //given

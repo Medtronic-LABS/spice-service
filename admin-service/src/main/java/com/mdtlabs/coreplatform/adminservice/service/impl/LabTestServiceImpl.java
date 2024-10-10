@@ -38,10 +38,13 @@ import com.mdtlabs.coreplatform.commonservice.common.util.Pagination;
 @Service
 public class LabTestServiceImpl implements LabTestService {
 
-    @Autowired
-    private LabTestRepository labTestRepository;
+    private final LabTestRepository labTestRepository;
 
-    private ModelMapper mapper = new ModelMapper();
+    private final ModelMapper mapper = new ModelMapper();
+
+    public LabTestServiceImpl(LabTestRepository labTestRepository) {
+        this.labTestRepository = labTestRepository;
+    }
 
     /**
      * {@inheritDoc}

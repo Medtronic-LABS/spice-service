@@ -52,20 +52,23 @@ import com.mdtlabs.coreplatform.commonservice.common.util.StringUtil;
 @Service
 public class VillageServiceImpl implements VillageService {
 
-    @Autowired
-    private ChiefdomRepository chiefdomRepository;
+    private final ChiefdomRepository chiefdomRepository;
 
-    @Autowired
-    private DistrictRepository districtRepository;
+    private final DistrictRepository districtRepository;
 
-    @Autowired
-    private VillageRepository villageRepository;
+    private final VillageRepository villageRepository;
 
-    @Autowired
-    private OrganizationRepository organizationRepository;
+    private final OrganizationRepository organizationRepository;
 
-    @Autowired
-    private RedisTemplate<String, Map<Long, List<Long>>> redisTemplate;
+    private final RedisTemplate<String, Map<Long, List<Long>>> redisTemplate;
+
+    public VillageServiceImpl(ChiefdomRepository chiefdomRepository, DistrictRepository districtRepository, VillageRepository villageRepository, OrganizationRepository organizationRepository, RedisTemplate<String, Map<Long, List<Long>>> redisTemplate) {
+        this.chiefdomRepository = chiefdomRepository;
+        this.districtRepository = districtRepository;
+        this.villageRepository = villageRepository;
+        this.organizationRepository = organizationRepository;
+        this.redisTemplate = redisTemplate;
+    }
 
     /**
      * Populates metadata maps with region details.
@@ -155,10 +158,10 @@ public class VillageServiceImpl implements VillageService {
                         Long districtId;
                         Long chiefdomId;
                         Long villageId;
-                        String countryName = rowMap.get(AdminConstants.COUNTRY).strip();
-                        String districtName = rowMap.get(AdminConstants.COUNTY).strip();
-                        String chiefdomName = rowMap.get(AdminConstants.SUB_COUNTY).strip();
-                        String villageName = rowMap.get(AdminConstants.VILLAGE).strip();
+                        String countryName = rowMap.get(AdminConstants.COUNTRY) != null ? rowMap.get(AdminConstants.COUNTRY).strip() : null;
+                        String districtName = rowMap.get(AdminConstants.COUNTY) != null ? rowMap.get(AdminConstants.COUNTY).strip() : null;
+                        String chiefdomName = rowMap.get(AdminConstants.SUB_COUNTY) != null ? rowMap.get(AdminConstants.SUB_COUNTY).strip() : null;
+                        String villageName = rowMap.get(AdminConstants.VILLAGE) != null ? rowMap.get(AdminConstants.VILLAGE).strip() : null;
 
                         if (StringUtils.isEmpty(countryName) || StringUtils.isEmpty(districtName)
                                 || StringUtils.isEmpty(chiefdomName) || StringUtils.isEmpty(villageName)) {
@@ -339,38 +342,6 @@ public class VillageServiceImpl implements VillageService {
 
         } catch (IOException e) {
             throw new SpiceValidation(10004);
-        }
-    }
-
-    /**
-     * <p>
-     * This method is used to validate the headers in sheet and its count.
-     * </p>
-     *
-     * @param sheet
-     * @param expectedHeaders
-     * @param expectedHeaderCount
-     * @throws DataNotFoundException
-     */
-    public void validateHeaders(XSSFSheet sheet, Set<String> expectedHeaders, int expectedHeaderCount) throws DataNotFoundException {
-        XSSFRow headerRow = sheet.getRow(AdminConstants.ZERO);
-        //rows != expectedRowCount ||
-        if (Objects.isNull(headerRow)) {
-            throw new DataNotFoundException();
-        }
-        Set<String> headersFound = new HashSet<>();
-        int headerCount = AdminConstants.ZERO;
-        for (int cellIndex = AdminConstants.ZERO; cellIndex < headerRow.getLastCellNum(); cellIndex++) {
-            XSSFCell cell = headerRow.getCell(cellIndex);
-            // Add cell value to headersFound set
-            if (cell != null) {
-                String cellValue = cell.getStringCellValue();
-                headersFound.add(cellValue);
-                headerCount++;
-            }
-        }
-        if (headerCount != expectedHeaderCount || !headersFound.containsAll(expectedHeaders)) {
-            throw new DataNotFoundException();
         }
     }
 
