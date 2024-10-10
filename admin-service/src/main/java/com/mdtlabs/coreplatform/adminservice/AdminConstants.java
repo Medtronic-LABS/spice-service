@@ -16,10 +16,13 @@ public class AdminConstants {
     public static final String DISTRICT = "district";
     public static final String COUNTY = "county";
     public static final String SUB_COUNTY = "sub county";
+    public static final String CHIEFDOM = "chiefdom";
     public static final String HEALTH_FACILITY = "healthfacility";
     public static final String VILLAGE = "village";
 
     public static final String COUNTRY_CODE = "country code";
+    public static final String CHIEFDOM_CODE = "chiefdom code";
+    public static final String DISTRICT_CODE = "district code";
     public static final String COUNTY_CODE = "county code";
     public static final String SUB_COUNTY_CODE = "sub county code";
     public static final String HEALTH_FACILITY_CODE = "hf_code";
