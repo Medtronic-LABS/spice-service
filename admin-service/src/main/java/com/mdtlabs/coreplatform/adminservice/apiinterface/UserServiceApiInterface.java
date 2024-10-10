@@ -121,7 +121,7 @@ public interface UserServiceApiInterface {
      * @return A {@link ResponseEntity} indicating the success or failure of the update operation.
      */
     @PostMapping("/organization/update-healthfacility")
-    public ResponseEntity<Boolean> udpateHealthFacilityOrganization(@RequestHeader(Constants.AUTHORIZATION) String authorization,
+    public ResponseEntity<Boolean> updateHealthFacilityOrganization(@RequestHeader(Constants.AUTHORIZATION) String authorization,
                                                                     @RequestHeader(value = Constants.COOKIE_HEADER, required = false) String cookie,
                                                                     @RequestHeader(Constants.CLIENT) String client, @RequestBody HealthFacilityRequestDTO request);
 

@@ -85,14 +85,19 @@ public class HealthFacilityServiceImpl implements HealthFacilityService {
         List<Village> villages = villageRepository.findByIdInAndIsDeletedAndIsActive(request.getLinkedVillageIds(), false, true);
         List<Long> workflowIds = new ArrayList<>();
         workflowIds.addAll(request.getClinicalWorkflowIds());
-        workflowIds.addAll(request.getCustomizedWorkflowIds());
+        if (!Objects.isNull(request.getCustomizedWorkflowIds()) && !request.getCustomizedWorkflowIds().isEmpty()) {
+            workflowIds.addAll(request.getCustomizedWorkflowIds());
+        }
+
         List<ClinicalWorkflow> clinicalWorkflows = clinicalWorkflowService.getWorkflowsByIds(workflowIds);
         List<ClinicalWorkflow> healthFacilityclinicalWorkflows = clinicalWorkflows.stream().filter(workflow ->
             workflow.getModuleType().equals(Constants.CLINICAL)).toList();
-        List<ClinicalWorkflow> healthFacilitycustomizedWorkflows = clinicalWorkflows.stream().filter(workflow ->
-                workflow.getModuleType().equals(Constants.CUSTOMIZED)).toList();
+        if (!Objects.isNull(request.getCustomizedWorkflowIds()) && !request.getCustomizedWorkflowIds().isEmpty()) {
+            List<ClinicalWorkflow> healthFacilitycustomizedWorkflows = clinicalWorkflows.stream().filter(workflow ->
+                    workflow.getModuleType().equals(Constants.CUSTOMIZED)).toList();
+            healthFacility.setCustomizedWorkflows(healthFacilitycustomizedWorkflows);
+        }
         healthFacility.setClinicalWorkflows(healthFacilityclinicalWorkflows);
-        healthFacility.setCustomizedWorkflows(healthFacilitycustomizedWorkflows);
         healthFacility.setLinkedVillages(villages);
         healthFacilityRepository.save(healthFacility);
         return healthFacility;
@@ -126,6 +131,7 @@ public class HealthFacilityServiceImpl implements HealthFacilityService {
             throw new DataNotFoundException(27007);
         }
         SearchRequestDTO requestDTO = new SearchRequestDTO();
+        requestDTO.setAppTypes(request.getAppTypes());
         requestDTO.setTenantIds(List.of(request.getTenantId()));
         List<UserResponseDTO> linkedPeerUsers = userServiceApiInterface.getPeerSupervisors(CommonUtil.getAuthToken(),
                 CommonUtil.getAuthCookie(), UserContextHolder.getUserDto().getClient(), requestDTO).getBody();
@@ -152,16 +158,20 @@ public class HealthFacilityServiceImpl implements HealthFacilityService {
         if (!Objects.isNull(request.getClinicalWorkflowIds()) && !request.getClinicalWorkflowIds().isEmpty()) {
             List<Long> workflowIds = new ArrayList<>();
             workflowIds.addAll(request.getClinicalWorkflowIds());
-            workflowIds.addAll(request.getCustomizedWorkflowIds());
+            if (!Objects.isNull(request.getCustomizedWorkflowIds()) && !request.getCustomizedWorkflowIds().isEmpty()) {
+                workflowIds.addAll(request.getCustomizedWorkflowIds());
+            }
             List<ClinicalWorkflow> clinicalWorkflows = clinicalWorkflowService.getWorkflowsByIds(workflowIds);
             List<ClinicalWorkflow> healthFacilityclinicalWorkflows = clinicalWorkflows.stream().filter(workflow ->
                     workflow.getModuleType().equals(Constants.CLINICAL)).collect(Collectors.toList());
             List<ClinicalWorkflow> healthFacilitycustomizedWorkflows = clinicalWorkflows.stream().filter(workflow ->
                     workflow.getModuleType().equals(Constants.CUSTOMIZED)).collect(Collectors.toList());
             healthFacility.setClinicalWorkflows(healthFacilityclinicalWorkflows);
-            healthFacility.setCustomizedWorkflows(healthFacilitycustomizedWorkflows);
+            if (!healthFacilitycustomizedWorkflows.isEmpty()) {
+                healthFacility.setCustomizedWorkflows(healthFacilitycustomizedWorkflows);
+            }
         }
-        userServiceApiInterface.udpateHealthFacilityOrganization(CommonUtil.getAuthToken(), CommonUtil.getAuthCookie(), CommonUtil.getClient(), request);
+        userServiceApiInterface.updateHealthFacilityOrganization(CommonUtil.getAuthToken(), CommonUtil.getAuthCookie(), CommonUtil.getClient(), request);
         request.setFhirId(healthFacility.getFhirId());
         fhirServiceApiInterface.updateOrganization(CommonUtil.getAuthToken(), CommonUtil.getAuthCookie(),
                 UserContextHolder.getUserDto().getClient(), request);

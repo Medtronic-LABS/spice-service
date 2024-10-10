@@ -171,8 +171,8 @@ class HealthFacilityServiceTest {
         when(healthFacilityRepository.save(healthFacility)).thenReturn(healthFacility);
 //        when(organizationRepository.findById(requestDTO.getTenantId())).thenReturn(organization);
 //        when(organizationRepository.save(organization.get())).thenReturn(organization.get());
-        when(userServiceApiInterface.udpateHealthFacilityOrganization(CommonUtil.getAuthToken(), CommonUtil.getAuthCookie(), CommonUtil.getClient(), requestDTO)).thenReturn(responseEntity);
-        when(userServiceApiInterface.udpateHealthFacilityOrganization(CommonUtil.getAuthToken(), CommonUtil.getAuthCookie(), CommonUtil.getClient(), requestDTO)).thenReturn(responseEntity);
+        when(userServiceApiInterface.updateHealthFacilityOrganization(CommonUtil.getAuthToken(), CommonUtil.getAuthCookie(), CommonUtil.getClient(), requestDTO)).thenReturn(responseEntity);
+        when(userServiceApiInterface.updateHealthFacilityOrganization(CommonUtil.getAuthToken(), CommonUtil.getAuthCookie(), CommonUtil.getClient(), requestDTO)).thenReturn(responseEntity);
         when(fhirServiceApiInterface.updateOrganization(CommonUtil.getAuthToken(), CommonUtil.getAuthCookie(),
         UserContextHolder.getUserDto().getClient(), requestDTO)).thenReturn(requestDTO);
 
