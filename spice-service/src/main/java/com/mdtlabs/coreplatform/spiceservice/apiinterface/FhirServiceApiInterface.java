@@ -48,6 +48,7 @@ import com.mdtlabs.coreplatform.spiceservice.common.dto.PatientBpLogsDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.PatientDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.PatientDetailsDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.PatientGlucoseLogDTO;
+import com.mdtlabs.coreplatform.spiceservice.common.dto.PatientGlucoseLogDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.PatientNutritionLifestyle;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.PatientRequestDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.PatientStatusDTO;
@@ -1249,4 +1250,35 @@ public interface FhirServiceApiInterface {
     @PostMapping("/medical-review/ncd/history-summary")
     NCDMedicalReviewHistoryDTO getNCDMedicalReviewSummaryHistory(@RequestHeader("Authorization") String token,
                                                                  @RequestHeader("client") String client, @RequestBody MedicalReviewRequestDTO requestDTO);
+
+    /**
+     * <p>
+     * Validate patient based on patient reference id.
+     * </p>
+     *
+     * @param authToken  {@link String} The "Authorization" header is typically used to send a token or credentials to
+     *                  authenticate the user making the request is given.
+     * @param client - client to authenticate.
+     * @param requestData Request data with patient reference
+     * @return Map<String, String>
+     */
+    @PostMapping("/patient-transfer/validate")
+    Map<String, String> validatePatientTransfer(@RequestHeader("Authorization") String authToken,
+                                                @RequestHeader("client") String client,
+                                                @RequestBody RequestDTO requestData);
+
+    /**
+     * <p>
+     * Get patient data based on patient reference id.
+     * </p>
+     * @param authToken  {@link String} The "Authorization" header is typically used to send a token or credentials to
+     *                  authenticate the user making the request is given.
+     * @param client - client to authenticate.
+     * @param requestData Request data with patientTrackId
+     * @return PatientDTO Response data with patient of given patient reference id
+     */
+    @PostMapping("/patient/get-by-id")
+    PatientDTO getPatientById(@RequestHeader("Authorization") String authToken,
+                              @RequestHeader("client") String client,
+                              @RequestBody RequestDTO requestData);
 }
