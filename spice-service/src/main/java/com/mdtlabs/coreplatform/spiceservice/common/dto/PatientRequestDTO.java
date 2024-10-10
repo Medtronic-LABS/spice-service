@@ -52,8 +52,6 @@ public class PatientRequestDTO {
 
     private PatientSortDTO sort;
 
-    private String requestFrom;
-
     private String type;
 
 }

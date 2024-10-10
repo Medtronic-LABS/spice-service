@@ -10,6 +10,7 @@ import java.util.Set;
 import java.util.stream.Collectors;
 
 import com.mdtlabs.coreplatform.commonservice.common.contexts.AppTypesContextHolder;
+import com.mdtlabs.coreplatform.commonservice.common.contexts.SelectedAppTypeContextHolder;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.RegionCustomizationDTO;
 import com.mdtlabs.coreplatform.commonservice.common.model.entity.Culture;
 import com.mdtlabs.coreplatform.spiceservice.common.model.CultureValues;
@@ -324,16 +325,14 @@ public class StaticDataServiceImpl implements StaticDataService {
                 : userResponse.getVillages().stream().map(VillageDTO::getId).toList();
         response.setVillages(
                 adminServiceApiInterface.getVillageByIds(CommonUtil.getAuthToken(), userDTO.getClient(), villageIds));
-        Menu menu = getMenuByRoleName(userDTO.getRoles().getFirst().getName(), userDTO.getCountry().getId());
         modelMapper.getConfiguration().setMatchingStrategy(MatchingStrategies.STRICT);
         response.setFrequency(modelMapper.map(metaRepository.findByCategory(Constants.MEDICATION_FREQUENCY), new TypeToken<List<FrequencyDTO>>() {
         }.getType()));
         response.setMenu(getUserMenus(userDTO.getRoles()));
         response.setUserProfile(userResponse);
-        response.setSmartAncEnabled(isSmartAnc);;
-        response.setNcdType(response.isNonNcdWorkflowEnabled() ? Constants.NCD_REGISTER: Constants.EMPOWER_HEALTH_NCD);
-        response.setRemainingAttemptsCount(retryAttempts);
+        response.setSmartAncEnabled(isSmartAnc);
         response.setAppTypes(AppTypesContextHolder.get());
+        response.setRemainingAttemptsCount(retryAttempts);
         return response;
     }
 
@@ -413,7 +412,7 @@ public class StaticDataServiceImpl implements StaticDataService {
         HealthFacility healthFacility = adminServiceApiInterface.getHealthFacilitiy(CommonUtil.getAuthToken(),
                 UserSelectedTenantContextHolder.get(), UserSelectedTenantContextHolder.get());
         MetaDTO response = getNCDForms(healthFacility, UserContextHolder.getUserDto().getCulture().getId());
-        if (request.isNonNcdWorkflowEnabled()) {
+        if (Constants.NON_COMMUNITY.equals(SelectedAppTypeContextHolder.get())) {
             List<FormMeta> formMetas = formMetaRepository.getFormMetaByClinicalWorkflowIds(request.getWorkflowIds(),
                     Constants.DEFAULT_FORMS);
             List<FormMetaDTO> responseForms = new ArrayList<>();

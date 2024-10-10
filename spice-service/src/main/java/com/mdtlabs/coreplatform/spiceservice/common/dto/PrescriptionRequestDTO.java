@@ -18,8 +18,6 @@ public class PrescriptionRequestDTO {
 
     private EncounterDetailsDTO encounter;
 
-    private String requestFrom;
-
     private List<PrescriptionDTO> prescriptions;
 
     private String signature;

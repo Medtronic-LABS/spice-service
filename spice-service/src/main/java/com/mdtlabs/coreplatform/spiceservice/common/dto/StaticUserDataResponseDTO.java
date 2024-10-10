@@ -62,11 +62,7 @@ public class StaticUserDataResponseDTO {
 
     private List<Culture> cultures;
 
-    private boolean isNonNcdWorkflowEnabled;
-
     private int remainingAttemptsCount;
-
-    private String ncdType;
 
     private List<String> appTypes;
 }

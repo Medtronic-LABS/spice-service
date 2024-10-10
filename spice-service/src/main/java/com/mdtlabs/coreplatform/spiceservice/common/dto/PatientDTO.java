@@ -14,7 +14,6 @@ import lombok.Data;
  */
 @Data
 public class PatientDTO {
-    private String requestFrom;
 
     private String id;
 

@@ -13,8 +13,6 @@ import java.util.List;
 @Data
 public class RequestDTO {
     
-    private String requestFrom;
-
     private String id;
 
     private List<String> villageIds;

@@ -18,6 +18,8 @@ import org.springframework.web.multipart.MultipartFile;
 import com.amazonaws.services.s3.AmazonS3;
 import com.amazonaws.services.s3.model.PutObjectRequest;
 import com.mdtlabs.coreplatform.commonservice.common.CommonUtil;
+import com.mdtlabs.coreplatform.commonservice.common.annotations.ConfigureAppType;
+import com.mdtlabs.coreplatform.commonservice.common.contexts.SelectedAppTypeContextHolder;
 import com.mdtlabs.coreplatform.commonservice.common.exception.SpiceValidation;
 import com.mdtlabs.coreplatform.commonservice.common.logger.Logger;
 import com.mdtlabs.coreplatform.commonservice.common.util.StringUtil;
@@ -58,12 +60,13 @@ public class PrescriptionServiceImpl implements PrescriptionService {
      * @return ResponseEntity containing the response DTO indicating the result of the operation.
      * @throws IOException
      */
+    @ConfigureAppType
     @Override
     public Map<String, String> createMedicationRequest(PrescriptionRequestDTO prescriptionRequestDTO) throws IOException {
         String signature = uploadSignature(prescriptionRequestDTO.getSignatureFile(), prescriptionRequestDTO.getEncounter().getPatientId());
         prescriptionRequestDTO.setSignature(signature);
         prescriptionRequestDTO.setSignatureFile(null);
-        if (prescriptionRequestDTO.getRequestFrom().equalsIgnoreCase(Constants.AFRICA)) {
+        if (Constants.NON_COMMUNITY.equals(SelectedAppTypeContextHolder.get())) {
             return fhirServiceApiInterface.updateNcdPrescriptionRequest(CommonUtil.getAuthToken(), CommonUtil.getClient(), prescriptionRequestDTO);
         } else {
             return fhirServiceApiInterface.updatePrescriptionRequest(CommonUtil.getAuthToken(), CommonUtil.getClient(), prescriptionRequestDTO);
@@ -128,9 +131,10 @@ public class PrescriptionServiceImpl implements PrescriptionService {
     /**
      * {@inheritDoc}
      */
+    @ConfigureAppType
     @Override
     public List<PrescriptionDTO> getPrescriptions(RequestDTO requestDTO) {
-        if (requestDTO.getRequestFrom().equalsIgnoreCase(Constants.AFRICA)) {
+        if (Constants.NON_COMMUNITY.equals(SelectedAppTypeContextHolder.get())) {
             return fhirServiceApiInterface.getNcdPrescriptions(CommonUtil.getAuthToken(), CommonUtil.getClient(), requestDTO);
         } else {
             return fhirServiceApiInterface.getPrescriptions(CommonUtil.getAuthToken(), CommonUtil.getClient(), requestDTO);
