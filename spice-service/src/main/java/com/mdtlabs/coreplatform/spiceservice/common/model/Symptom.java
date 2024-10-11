@@ -1,5 +1,6 @@
 package com.mdtlabs.coreplatform.spiceservice.common.model;
 
+import com.mdtlabs.coreplatform.commonservice.common.model.entity.BaseEntity;
 import com.mdtlabs.coreplatform.spiceservice.common.FieldConstants;
 import com.mdtlabs.coreplatform.spiceservice.common.TableConstants;
 
@@ -17,7 +18,7 @@ import lombok.Data;
 @Entity
 @Data
 @Table(name = TableConstants.TABLE_SYMPTOMS)
-public class Symptom {
+public class Symptom extends BaseEntity {
 
 
     @Id

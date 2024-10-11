@@ -192,7 +192,7 @@ class DataServiceTest {
         //given
         List<ApiRolePermission> apiRolePermissions = new ArrayList<>();
         //when
-        when(apiRolePermissionRepository.findByServiceName(TestConstants.FIRST_NAME)).thenReturn(apiRolePermissions);
+        when(apiRolePermissionRepository.findByServiceNameAndIsActiveTrueAndIsDeletedFalse(TestConstants.FIRST_NAME)).thenReturn(apiRolePermissions);
 
         //then
         List<ApiRolePermission> response = dataService.getApiRolePermissionsByServiceName(TestConstants.FIRST_NAME);

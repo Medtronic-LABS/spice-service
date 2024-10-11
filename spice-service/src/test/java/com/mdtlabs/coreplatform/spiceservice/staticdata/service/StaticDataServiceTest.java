@@ -216,7 +216,7 @@ public class StaticDataServiceTest {
         when(diseaseCategoryRepository.findAllByIsActiveTrueAndIsDeletedFalse()).thenReturn(diseaseCategories);
         when(obstetricExaminationRepository.findAllByIsActiveTrueAndIsDeletedFalse()).thenReturn(obstetricExaminations);
         when(examinationRepository.findByTypeAndIsActiveTrueAndIsDeletedFalse(any())).thenReturn(examinations);
-        when(symptomRepository.findByCategory(any())).thenReturn(symptoms);
+        when(symptomRepository.findByCategoryAndIsDeletedFalseAndIsActiveTrue(any())).thenReturn(symptoms);
         when(modelMapper.map(presentingComplaints, new TypeToken<List<PresentingComplaintsDTO>>() {}.getType()))
                 .thenReturn(List.of(new PresentingComplaintsDTO()));
         when(modelMapper.map(diseaseCategories, new TypeToken<List<PresentingComplaintsDTO>>() {}.getType()))

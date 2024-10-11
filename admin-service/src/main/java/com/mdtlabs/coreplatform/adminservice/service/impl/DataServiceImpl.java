@@ -138,7 +138,7 @@ public class DataServiceImpl implements DataService {
      * {@inheritDoc}
      */
     public List<ApiRolePermission> getApiRolePermissionsByServiceName(String serviceName) {
-        return apiRolePermissionRepository.findByServiceName(serviceName);
+        return apiRolePermissionRepository.findByServiceNameAndIsActiveTrueAndIsDeletedFalse(serviceName);
     }
 
     /**

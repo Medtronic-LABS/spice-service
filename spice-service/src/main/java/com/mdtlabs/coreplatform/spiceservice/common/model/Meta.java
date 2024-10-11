@@ -27,7 +27,7 @@ import lombok.Data;
 @Data
 @Entity
 @Table(name = TableConstants.TABLE_META)
-public class Meta {
+public class Meta extends BaseEntity {
 
     private static final long serialVersionUID = 4174505913611242103L;
 
@@ -53,11 +53,5 @@ public class Meta {
 
     @Column(name = FieldConstants.DESCRIPTION)
     private String description;
-
-    @Column(name = com.mdtlabs.coreplatform.commonservice.common.FieldConstants.IS_ACTIVE)
-    private boolean isActive = true;
-
-    @Column(name = com.mdtlabs.coreplatform.commonservice.common.FieldConstants.IS_DELETED)
-    private boolean isDeleted = false;
 
 }

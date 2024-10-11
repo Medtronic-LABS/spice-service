@@ -433,7 +433,7 @@ public class StaticDataServiceImpl implements StaticDataService {
             valuesMap = new HashMap<>();
 
             //set Symptoms
-            List<Symptom> symptoms = symptomRepository.findAll();
+            List<Symptom> symptoms = symptomRepository.findAllByIsDeletedFalseAndIsActiveTrue();
             valuesMap.put(Constants.SYMPTOMS, modelMapper.map(symptoms, new TypeToken<List<MetaDataDTO>>() {
             }.getType()));
 
