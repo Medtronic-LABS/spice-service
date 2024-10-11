@@ -273,18 +273,19 @@ public class StaticDataServiceTest {
         Assertions.assertNotNull(response);
 
         request.setNonNcdWorkflowEnabled(true);
-        when(formMetaRepository.getFormMetaByClinicalWorkflowIds(ids, Constants.DEFAULT_FORMS)).thenReturn(formMetas);
+        String[] stringArray = new String[] {};
+        when(formMetaRepository.getFormMetaByClinicalWorkflowIds(ids, Constants.DEFAULT_FORMS, stringArray)).thenReturn(formMetas);
         when(adminServiceApiInterface.getHealthFacilitiy(CommonUtil.getAuthToken(), UserSelectedTenantContextHolder.get(), UserSelectedTenantContextHolder.get())).thenReturn(healthFacility);
         response = staticDataService.getWorkflowFormDataForStaticData(request);
         Assertions.assertNotNull(response);
 
         formMetas = new ArrayList<>();
-        when(formMetaRepository.getFormMetaByClinicalWorkflowIds(ids, Constants.DEFAULT_FORMS)).thenReturn(formMetas);
+        when(formMetaRepository.getFormMetaByClinicalWorkflowIds(ids, Constants.DEFAULT_FORMS, stringArray)).thenReturn(formMetas);
         response = staticDataService.getWorkflowFormDataForStaticData(request);
         Assertions.assertNotNull(response);
 
         formMetas.add(new FormMeta());
-        when(formMetaRepository.getFormMetaByClinicalWorkflowIds(ids, Constants.DEFAULT_FORMS)).thenReturn(formMetas);
+        when(formMetaRepository.getFormMetaByClinicalWorkflowIds(ids, Constants.DEFAULT_FORMS, stringArray)).thenReturn(formMetas);
         response = staticDataService.getWorkflowFormDataForStaticData(request);
         Assertions.assertNotNull(response);
         TestDataProvider.cleanUp();

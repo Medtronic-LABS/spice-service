@@ -412,17 +412,13 @@ public class StaticDataServiceImpl implements StaticDataService {
         HealthFacility healthFacility = adminServiceApiInterface.getHealthFacilitiy(CommonUtil.getAuthToken(),
                 UserSelectedTenantContextHolder.get(), UserSelectedTenantContextHolder.get());
         MetaDTO response = getNCDForms(healthFacility, UserContextHolder.getUserDto().getCulture().getId());
-        if (Constants.NON_COMMUNITY.equals(SelectedAppTypeContextHolder.get())) {
-            List<FormMeta> formMetas = formMetaRepository.getFormMetaByClinicalWorkflowIds(request.getWorkflowIds(),
-                    Constants.DEFAULT_FORMS);
-            List<FormMetaDTO> responseForms = new ArrayList<>();
-            if (!Objects.isNull(formMetas) && !formMetas.isEmpty()) {
-                formMetas.stream().forEach(formMeta -> {
-                    responseForms.add(mapper.map(formMeta, FormMetaDTO.class));
-                });
-            }
-            response.setFormData(responseForms);
+        List<FormMeta> formMetas = formMetaRepository.getFormMetaByClinicalWorkflowIds(request.getWorkflowIds(),
+                Constants.DEFAULT_FORMS, AppTypesContextHolder.get().toArray(new String[]{}));
+        List<FormMetaDTO> responseForms = new ArrayList<>();
+        if (!Objects.isNull(formMetas) && !formMetas.isEmpty()) {
+            formMetas.forEach(formMeta -> responseForms.add(mapper.map(formMeta, FormMetaDTO.class)));
         }
+        response.setFormData(responseForms);
         List<ClinicalWorkflow> tools = adminServiceApiInterface.getClinicalWorkflows(CommonUtil.getAuthToken(),
                 CommonUtil.getClient(), request.getWorkflowIds());
         response.setClinicalTools(tools);

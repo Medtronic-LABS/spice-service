@@ -16,6 +16,7 @@ import org.modelmapper.ModelMapper;
 import static org.mockito.Mockito.mockStatic;
 
 import com.mdtlabs.coreplatform.commonservice.common.CommonUtil;
+import com.mdtlabs.coreplatform.commonservice.common.contexts.AppTypesContextHolder;
 import com.mdtlabs.coreplatform.commonservice.common.contexts.UserContextHolder;
 import com.mdtlabs.coreplatform.commonservice.common.contexts.UserSelectedTenantContextHolder;
 import com.mdtlabs.coreplatform.commonservice.common.contexts.UserTenantsContextHolder;
@@ -132,6 +133,7 @@ public class TestDataProvider {
     private static MockedStatic<UserTenantsContextHolder> userTenantsContextHolder;
     private static MockedStatic<UserContextHolder> userContextHolder;
     private static MockedStatic<MessageFormat> messageFormat;
+    private static MockedStatic<AppTypesContextHolder> appTypesContextHolder;
     private static final Date date = new Date();
 
     public static void init() {
@@ -140,6 +142,7 @@ public class TestDataProvider {
         userTenantsContextHolder = mockStatic(UserTenantsContextHolder.class);
         userContextHolder = mockStatic(UserContextHolder.class);
         messageFormat = mockStatic(MessageFormat.class);
+        appTypesContextHolder = mockStatic(AppTypesContextHolder.class);
     }
 
     public static void getStaticMock() {
@@ -157,6 +160,7 @@ public class TestDataProvider {
         userSelectedTenantContextHolder.when(UserSelectedTenantContextHolder::get).thenReturn(1L);
         userTenantsContextHolder.when(UserTenantsContextHolder::get).thenReturn(List.of(1L));
         userContextHolder.when(UserContextHolder::getUserDto).thenReturn(userDTO);
+        appTypesContextHolder.when(AppTypesContextHolder::get).thenReturn(List.of());
         
     }
 
@@ -185,6 +189,7 @@ public class TestDataProvider {
         userTenantsContextHolder.close();
         userContextHolder.close();
         messageFormat.close();
+        appTypesContextHolder.close();
     }
 
     public static UserDTO getUserDTO() {

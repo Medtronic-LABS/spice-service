@@ -25,8 +25,11 @@ public interface FormMetaRepository extends JpaRepository<FormMeta, Long> {
             + " AND form.clinicalWorkflow.workflowName = (:workflowName) OR form.formType = (:formType)";
 
     // Get query for form meta based on form type and clinical workflow
-    static final String GET_QUERY_FOR_FORM_META_BY_CLINICAL_WORKFLOW = GET_QUERY_FOR_FORM_META_BY_TYPE
-            + " AND workflow.id in (:workflowIds) OR form.formType in (:formTypes)";
+    static final String GET_QUERY_FOR_FORM_META_BY_CLINICAL_WORKFLOW = "SELECT f.* "
+            + "FROM form_meta f LEFT JOIN clinical_workflow cw ON f.clinical_workflow_id = cw.id "
+            + "WHERE f.is_deleted = false AND f.is_active = true "
+            + "AND (cw.id IN (:workflowIds) OR f.form_type IN (:formTypes)) "
+            + "AND f.app_types && CAST(:appTypes AS VARCHAR[])";
 
     /**
      * Retrieves a {@link FormMeta} entity based on a specified form type.
@@ -72,7 +75,8 @@ public interface FormMetaRepository extends JpaRepository<FormMeta, Long> {
      * @param formTypes     A list of form types used for filtering the form metadata.
      * @return A list of {@link FormMeta} entities that match the specified criteria.
      */
-    @Query(value = GET_QUERY_FOR_FORM_META_BY_CLINICAL_WORKFLOW)
-    List<FormMeta> getFormMetaByClinicalWorkflowIds(@Param("workflowIds") List<Long> workflowNames, @Param("formTypes") List<String> formTypes);
+    @Query(value = GET_QUERY_FOR_FORM_META_BY_CLINICAL_WORKFLOW, nativeQuery = true)
+    List<FormMeta> getFormMetaByClinicalWorkflowIds(@Param("workflowIds") List<Long> workflowNames,
+            @Param("formTypes") List<String> formTypes, @Param("appTypes") String[]  appTypes);
 
 }
