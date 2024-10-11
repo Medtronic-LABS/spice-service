@@ -24,4 +24,7 @@ public class NutritionLifestyle extends MetaBaseEntity {
     @Column(name = FieldConstants.DISPLAY_ORDER)
     private Integer displayOrder;
 
+    @Column(name = FieldConstants.VALUE)
+    private String value;
+
 }

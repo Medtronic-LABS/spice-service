@@ -41,7 +41,7 @@ public class PatientVisitController {
      * @return patientVisit Entity.
      */
     @PostMapping("/create")
-    public SuccessResponse<Map<String, Long>> addPatientVisit(@RequestBody PatientVisitDTO 
+    public SuccessResponse<Map<String, Object>> addPatientVisit(@RequestBody PatientVisitDTO
         patientVisitDto) {
         return new SuccessResponse<>(SuccessCode.PATIENT_VISIT_SAVE,
             patientVisitService.createPatientVisit(patientVisitDto), HttpStatus.CREATED);

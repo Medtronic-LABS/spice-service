@@ -336,6 +336,20 @@ public class MedicalReviewController {
     }
 
     /**
+     * <p>
+     * Endpoint for creating a summary for the given NCD medical review.
+     *</p>
+     *
+     * @param request The NCDMedicalReviewDTO object containing the details of the medical review to be summarized.
+     * @return A SuccessResponse indicating the result of the summary creation operation.
+     */
+    @PostMapping("/ncd/summary-create")
+    public SuccessResponse createSummary(@RequestBody NCDMedicalReviewDTO request) {
+        medicalReviewService.createSummary(request);
+        return new SuccessResponse<>(SuccessCode.CREATE_SUMMARY, HttpStatus.CREATED);
+    }
+
+    /**
      * Used to create or update the patient status
      * <p/>
      *

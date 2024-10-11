@@ -446,6 +446,13 @@ public class MedicalReviewServiceImpl implements MedicalReviewService {
     /**
      * {@inheritDoc}
      */
+    public void createSummary(NCDMedicalReviewDTO request) {
+        fhirServiceApiInterface.createSummary(CommonUtil.getAuthToken(), CommonUtil.getClient(), request);
+    }
+
+    /**
+     * {@inheritDoc}
+     */
     public NcdMedicalReviewResponse ncdMedicalReviewSummary(MedicalReviewRequestDTO request) {
         return fhirServiceApiInterface.getNcdMedicalReviewDetails(CommonUtil.getAuthToken(), CommonUtil.getClient(), request);
     }

@@ -46,4 +46,7 @@ public class Lifestyle extends MetaBaseEntity {
     @Column(name = FieldConstants.JSON_DISPLAY_VALUES)
     private Map<String, Object> jsonDisplayValues;
 
+    @Column(name = FieldConstants.VALUE)
+    private String value;
+
 }

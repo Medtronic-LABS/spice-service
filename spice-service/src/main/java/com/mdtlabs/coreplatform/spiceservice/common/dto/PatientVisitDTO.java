@@ -18,7 +18,8 @@ public class PatientVisitDTO {
 
     private Double longitude;
 
-	public String memberReference;
+	private String memberReference;
 
+    private boolean isInitialReviewed;
 
 }

@@ -27,5 +27,8 @@ public class Complication extends MetaBaseEntity{
     private boolean status;
 
     @Column(name = FieldConstants.DISPLAY_ORDER)
-    private int displayOrder;    
+    private int displayOrder;
+
+    @Column(name = FieldConstants.VALUE)
+    private String value;
 }

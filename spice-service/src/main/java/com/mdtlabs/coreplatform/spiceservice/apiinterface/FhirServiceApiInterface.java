@@ -893,7 +893,7 @@ public interface FhirServiceApiInterface {
                                     @RequestBody PatientStatusDTO request);
 
     @PostMapping("/patientvisit/create")
-    Map<String, String> createPatientVisit(@RequestHeader("Authorization") String authToken, @RequestHeader("client") String client,
+    Map<String, Object> createPatientVisit(@RequestHeader("Authorization") String authToken, @RequestHeader("client") String client,
                                         @RequestBody PatientVisitDTO patientVisit) throws FeignException;
 
     /**
@@ -973,6 +973,21 @@ public interface FhirServiceApiInterface {
 	@PostMapping("/medical-review/ncd/create")
 	public Map<String, String> createNcdMedicalReview(@RequestHeader("Authorization") String authToken, @RequestHeader("client") String client,
 															@RequestBody NCDMedicalReviewDTO request) throws FeignException;
+
+
+    /**
+     * <p>
+     * Creates a summary for the given NCD medical review.
+     *</p>
+     *
+     * @param authToken The authorization token provided in the request header.
+     * @param client The client identifier provided in the request header.
+     * @param request The NCDMedicalReviewDTO object containing the details of the medical review to be summarized.
+     * @throws FeignException in case of errors during communication with the backend service.
+     */
+    @PostMapping("/medical-review/ncd/summary-create")
+    void createSummary(@RequestHeader("Authorization") String authToken, @RequestHeader("client") String client,
+                                               @RequestBody NCDMedicalReviewDTO request) throws FeignException;
 
 	/**
 	 * Gets NCD medical review details.

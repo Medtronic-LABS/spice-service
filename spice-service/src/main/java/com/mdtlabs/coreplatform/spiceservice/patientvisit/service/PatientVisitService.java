@@ -24,7 +24,7 @@ public interface PatientVisitService {
      * @param patientVisitDto - common request dto
      * @return Map - patient visit map
      */
-    public Map<String, String> createPatientVisit(PatientVisitDTO patientVisitDto);
+    Map<String, Object> createPatientVisit(PatientVisitDTO patientVisitDto);
 
     
 

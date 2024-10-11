@@ -34,5 +34,8 @@ public class MedicalCompliance extends MetaBaseEntity {
     
     @Column(name = FieldConstants.PARENT_COMPLIANCE_ID)
     private Long parentComplianceId;
+
+    @Column(name = FieldConstants.VALUE)
+    private String value;
     
 }
