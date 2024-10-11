@@ -175,4 +175,6 @@ public class PatientDetailsDTO {
     private Boolean isReferred;
 
     private boolean isInitialReviewed;
+
+    private PrescriberDetailsDTO prescribedDetails;
 }
