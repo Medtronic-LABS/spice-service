@@ -10,6 +10,8 @@ import jakarta.persistence.Id;
 import jakarta.persistence.Table;
 import lombok.Data;
 
+import java.util.List;
+
 /**
  * This is class for health facility types.
  */
@@ -33,4 +35,7 @@ public class HealthFacilityTypes {
 
     @Column(name = FieldConstants.IS_DELETED)
     private boolean isDeleted = false;
+
+    @Column(name= FieldConstants.APP_TYPES)
+    private List<String> appTypes;
 }
