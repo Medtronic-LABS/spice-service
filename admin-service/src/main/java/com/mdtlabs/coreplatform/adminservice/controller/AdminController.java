@@ -422,7 +422,25 @@ public class AdminController {
     @PostMapping("/healthfacility/delete")
     public ResponseEntity<String> deleteHealthFacility(@RequestBody SearchRequestDTO request) {
         return new ResponseEntity<>(healthFacilityService.deleteHealthFacility(request), HttpStatus.OK);
-    }    
+    }
+
+    /**
+     * Retrieves a list of health facilities based on the provided tenant id.
+     * <p>
+     * This method handles a POST request to fetch a list of district health facilities located within a specified
+     * tenant id.
+     * The tenant ID is provided as a path variable. It returns a list of {@link HealthFacilityDTO} objects representing
+     * each health facility within the specified health facility' district.
+     * </p>
+     *
+     * @param tenantId The ID of the tenant id for which health facilities are to be retrieved.
+     * @return A list of {@link HealthFacilityDTO} objects representing the health facilities within the specified
+     * health facility' district.
+     */
+    @PostMapping("/health-facility/all/{tenantId}")
+    public List<HealthFacilityDTO> getDistrictHealthFacilitiesByTenantId(@PathVariable("tenantId") Long tenantId) {
+        return healthFacilityService.getDistrictHealthFacilitiesByTenantId(tenantId);
+    }
 
     /**
      * <p>

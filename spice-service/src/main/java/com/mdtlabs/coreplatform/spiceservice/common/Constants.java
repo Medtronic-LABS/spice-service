@@ -291,5 +291,8 @@ public class Constants {
     public static final String ASSESSMENT_TYPE_ASSESSMENT = "assessment";
     public static final String ASSESSMENT_TYPE_MEDICAL_REVIEW = "medicalreview";
 
+    // others
+    public static final String REGISTER = "registration";
+    public static final String MY_PATIENTS = "my_patients";
 
 }

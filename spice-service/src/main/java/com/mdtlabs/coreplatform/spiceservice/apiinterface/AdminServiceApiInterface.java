@@ -84,6 +84,22 @@ public interface AdminServiceApiInterface {
     List<HealthFacilityDTO> getHealthFacilitiesByTenants(@RequestHeader("Authorization") String token, @RequestHeader("client") String client, @RequestBody List<Long> ids);
 
     /**
+     * Fetches a list of health facilities by tenant ID.
+     * <p>
+     * This method communicates with the admin-service to retrieve health facilities
+     * associated with specified tenant IDs.
+     * </p>
+     *
+     * @param token  The authorization token.
+     * @param client The client information.
+     * @return A list of {@link HealthFacilityDTO} representing the health facilities associated with the specified tenants.
+     */
+    @PostMapping("/health-facility/all/{tenantId}")
+    List<HealthFacilityDTO> getAllHealthFacilitiesByTenantId(@RequestHeader("Authorization") String token,
+                                                             @RequestHeader("client") String client,
+                                                             @PathVariable("tenantId") Long tenantId);
+
+    /**
      * Retrieves a list of villages by district.
      * <p>
      * This endpoint communicates with the admin-service to retrieve villages located within a specified district.
