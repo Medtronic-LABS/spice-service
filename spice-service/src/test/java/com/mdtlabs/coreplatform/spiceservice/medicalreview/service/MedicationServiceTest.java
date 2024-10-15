@@ -40,6 +40,8 @@ import com.mdtlabs.coreplatform.spiceservice.common.dto.MedicalReviewPregnancyDT
 import com.mdtlabs.coreplatform.spiceservice.common.dto.MedicalReviewPregnancySummaryDetailsDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.MedicalReviewRequestDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.MotherNeonateDTO;
+import com.mdtlabs.coreplatform.spiceservice.common.dto.NCDMedicalReviewHistoryDTO;
+import com.mdtlabs.coreplatform.spiceservice.common.dto.NcdMedicalReviewResponse;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.ObservationDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.PncMedicalReviewDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.RequestDTO;
@@ -459,5 +461,32 @@ public class MedicationServiceTest {
         Map<String, Integer> actualResponse = medicalReviewService.getMedicalReviewCount(request);
         assertNotNull(actualResponse);
         assertEquals(TestConstants.INT_ONE, actualResponse.get(TestConstants.PRESCRIPTION_DAYS_COMPLETED_COUNT));
+
+    }
+
+    @Test
+    void getNCDMedicalReviewHistory() {
+        //given
+        MedicalReviewRequestDTO requestDTO = TestDataProvider.getMedicalReviewRequestDTO();
+
+        //when
+        when(fhirServiceApiInterface.getNCDMedicalReviewHistory(CommonUtil.getAuthToken(), CommonUtil.getClient(), requestDTO)).thenReturn(new NCDMedicalReviewHistoryDTO());
+
+        //then
+        NCDMedicalReviewHistoryDTO response = medicalReviewService.getNCDMedicalReviewHistory(requestDTO);
+        Assertions.assertNotNull(response);
+    }
+
+    @Test
+    void getNCDMedicalReviewSummaryHistory() {
+        //given
+        MedicalReviewRequestDTO requestDTO = TestDataProvider.getMedicalReviewRequestDTO();
+
+        //when
+        when(fhirServiceApiInterface.getNCDMedicalReviewSummaryHistory(CommonUtil.getAuthToken(), CommonUtil.getClient(), requestDTO)).thenReturn(new NCDMedicalReviewHistoryDTO());
+
+        //then
+        NCDMedicalReviewHistoryDTO response = medicalReviewService.getNCDMedicalReviewSummaryHistory(requestDTO);
+        Assertions.assertNotNull(response);
     }
 }

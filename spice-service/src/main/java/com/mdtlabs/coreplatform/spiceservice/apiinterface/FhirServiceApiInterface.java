@@ -41,6 +41,7 @@ import com.mdtlabs.coreplatform.spiceservice.common.dto.MedicalReviewPregnancySu
 import com.mdtlabs.coreplatform.spiceservice.common.dto.MedicalReviewRequestDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.MotherNeonateDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.NCDMedicalReviewDTO;
+import com.mdtlabs.coreplatform.spiceservice.common.dto.NCDMedicalReviewHistoryDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.NcdMedicalReviewResponse;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.ObservationDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.PatientBpLogsDTO;
@@ -1207,4 +1208,30 @@ public interface FhirServiceApiInterface {
     @PostMapping("/medical-review/count")
     Map<String, Integer> getMedicalReviewCount(@RequestHeader(Constants.AUTHORIZATION_HEADER) String authToken,
             @RequestHeader(Constants.CLIENT) String client, @RequestBody RequestDTO request);
+
+/**
+     * This function retrieves NCD medical review history based on the provided request data and
+     * authorization token.
+     *
+     * @param token      {@link String} This authorization token from the request header.
+     * @param client     {@link String} It is from the request header.
+     * @param requestDTO {@link MedicalReviewRequestDTO} It contains the  necessary information for the medical review summary history request.
+     * @return A {@link NCDMedicalReviewHistoryDTO} object is being returned
+     */
+    @PostMapping("/medical-review/ncd/history-list")
+    NCDMedicalReviewHistoryDTO getNCDMedicalReviewHistory(@RequestHeader("Authorization") String token,
+                                                        @RequestHeader("client") String client, @RequestBody MedicalReviewRequestDTO requestDTO);
+
+    /**
+     * This function retrieves the summary history of NCD medical reviews based on the provided request
+     * data and authorization token.
+     *
+     * @param token      {@link String} This authorization token from the request header.
+     * @param client     {@link String} It is from the request header.
+     * @param requestDTO {@link MedicalReviewRequestDTO} It contains the  necessary information for the medical review summary history request.
+     * @return A {@link NCDMedicalReviewHistoryDTO} object is being returned
+     */
+    @PostMapping("/medical-review/ncd/history-summary")
+    NCDMedicalReviewHistoryDTO getNCDMedicalReviewSummaryHistory(@RequestHeader("Authorization") String token,
+                                                                 @RequestHeader("client") String client, @RequestBody MedicalReviewRequestDTO requestDTO);
 }

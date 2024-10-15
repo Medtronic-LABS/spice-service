@@ -12,6 +12,7 @@ import com.mdtlabs.coreplatform.spiceservice.common.dto.MedicalReviewHistoryDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.MedicalReviewRequestDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.MotherNeonateDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.NCDMedicalReviewDTO;
+import com.mdtlabs.coreplatform.spiceservice.common.dto.NCDMedicalReviewHistoryDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.NcdMedicalReviewResponse;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.PatientStatusDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.PsychologyDTO;
@@ -258,7 +259,7 @@ public interface MedicalReviewService {
      * @param confirmDiagnosisDTO {@link ConfirmDiagnosisDTO} It contains information related to confirming a diagnosis for a patient.
      */
     void updateConfirmDiagnosis(ConfirmDiagnosisDTO confirmDiagnosisDTO);
-    
+
     /**
      * Save clinical notes details for patient.
      *
@@ -283,4 +284,23 @@ public interface MedicalReviewService {
      */
     Map<String, Integer> getMedicalReviewCount(RequestDTO request);
 
+    /**
+     * The function retrieves NCD medical review history based on the provided
+     * `MedicalReviewRequestDTO`.
+     *
+     * @param medicalReviewRequestDTO {@link MedicalReviewRequestDTO} It contains details such as patient information, medical
+     *                                history, and any other relevant data needed to retrieve the NCD history
+     * @return {@link NCDMedicalReviewHistoryDTO} The history based on given request is retrieved.
+     */
+    NCDMedicalReviewHistoryDTO getNCDMedicalReviewHistory(MedicalReviewRequestDTO medicalReviewRequestDTO);
+
+    /**
+     * The function  retrieves the NCD medical review summary history
+     * based on the provided `MedicalReviewRequestDTO`.
+     *
+     * @param medicalReviewRequestDTO {@link MedicalReviewRequestDTO} It contains details such as patient information, medical
+     *                                history, and any other relevant data needed to retrieve the NCD history
+     * @return {@link NCDMedicalReviewHistoryDTO} The history based on given request is retrieved.
+     */
+    NCDMedicalReviewHistoryDTO getNCDMedicalReviewSummaryHistory(MedicalReviewRequestDTO medicalReviewRequestDTO);
 }
