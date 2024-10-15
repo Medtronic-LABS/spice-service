@@ -15,7 +15,10 @@ import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 import org.mockito.junit.jupiter.MockitoSettings;
 import org.mockito.quality.Strictness;
+import org.springframework.http.HttpStatus;
 
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.atLeastOnce;
 import static org.mockito.Mockito.doNothing;
@@ -51,6 +54,7 @@ import com.mdtlabs.coreplatform.spiceservice.common.model.CallRegister;
 import com.mdtlabs.coreplatform.spiceservice.followup.repository.CallRegisterRepository;
 import com.mdtlabs.coreplatform.spiceservice.followup.service.FollowUpService;
 import com.mdtlabs.coreplatform.spiceservice.medicalreview.service.impl.MedicalReviewServiceImpl;
+import com.mdtlabs.coreplatform.spiceservice.message.SuccessResponse;
 
 /**
  * <p>
@@ -440,5 +444,20 @@ public class MedicationServiceTest {
         //then
         medicalReviewService.updateConfirmDiagnosis(confirmDiagnosisDTO);
         verify(fhirServiceApiInterface, atLeastOnce()).updateConfirmDiagnosis(CommonUtil.getAuthToken(), CommonUtil.getClient(), confirmDiagnosisDTO);
+    }
+
+    @Test
+    void testMedicalReviewCountTest() {
+        //given
+        RequestDTO request = TestDataProvider.getRequestDTO();
+        Map<String, Integer> response = Map.of(TestConstants.PRESCRIPTION_DAYS_COMPLETED_COUNT, TestConstants.INT_ONE);
+
+        //when
+        when(fhirServiceApiInterface.getMedicalReviewCount(TestConstants.BEARER_TEST, com.mdtlabs.coreplatform.commonservice.common.Constants.CLIENT_SPICE_MOBILE, request)).thenReturn(response);
+
+        //then
+        Map<String, Integer> actualResponse = medicalReviewService.getMedicalReviewCount(request);
+        assertNotNull(actualResponse);
+        assertEquals(TestConstants.INT_ONE, actualResponse.get(TestConstants.PRESCRIPTION_DAYS_COMPLETED_COUNT));
     }
 }

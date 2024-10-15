@@ -1,10 +1,8 @@
 package com.mdtlabs.coreplatform.spiceservice.medicalreview.controller;
 
-import java.util.List;
 import java.util.Map;
 
 import com.mdtlabs.coreplatform.spiceservice.common.dto.ConfirmDiagnosisDTO;
-import com.mdtlabs.coreplatform.spiceservice.common.dto.DiagnosisDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.PatientStatusDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.PsychologyDTO;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -24,7 +22,6 @@ import com.mdtlabs.coreplatform.spiceservice.common.dto.MedicalReviewHistoryDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.MedicalReviewPregnancyDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.MedicalReviewPregnancySummaryDetailsDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.MedicalReviewRequestDTO;
-import com.mdtlabs.coreplatform.spiceservice.common.dto.MotherAndNeonateSumaryDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.MotherDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.MotherNeonateDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.NCDMedicalReviewDTO;
@@ -396,6 +393,18 @@ public class MedicalReviewController {
     @PostMapping("/patient-psychology/list")
     public SuccessResponse<PsychologyDTO> getPsychologyNotes(@RequestBody PsychologyDTO request) {
         return new SuccessResponse<>(SuccessCode.PATIENT_PSYCHOLOGY_RETRIEVED_SUCCESSFULLY, medicalReviewService.getPsychologyDataByUserIdAndRelatedPersonId(request), HttpStatus.OK) ;
+    }
+
+    /**
+     * Gets medical review count.
+     *
+     * @param request - request dto
+     * @return SuccessResponse - response
+     */
+    @PostMapping("/count")
+    public SuccessResponse<Map<String, Integer>> getMedicalReviewCount(@RequestBody RequestDTO request) {
+        return new SuccessResponse<>(SuccessCode.GET_MEDICAL_REVIEW_COUNT,
+                medicalReviewService.getMedicalReviewCount(request), HttpStatus.OK);
     }
 }
 

@@ -274,4 +274,13 @@ public interface MedicalReviewService {
      * @return {@link PsychologyDTO}
      */
     PsychologyDTO getPsychologyDataByUserIdAndRelatedPersonId(PsychologyDTO request);
+
+    /**
+     * Gets prescription and lab test count.
+     *
+     * @param request - request DTO
+     * @return Map - count map
+     */
+    Map<String, Integer> getMedicalReviewCount(RequestDTO request);
+
 }

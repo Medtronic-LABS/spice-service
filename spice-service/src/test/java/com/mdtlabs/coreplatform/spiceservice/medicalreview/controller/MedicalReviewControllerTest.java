@@ -311,4 +311,20 @@ class MedicalReviewControllerTest {
         assertNotNull(response);
         assertEquals(HttpStatus.OK, response.getStatusCode());
     }
+
+    @Test
+    void getMedicalReviewCountTest() {
+        //given
+        RequestDTO request = TestDataProvider.getRequestDTO();
+
+        Map<String, Integer> response = Map.of(TestConstants.PRESCRIPTION_DAYS_COMPLETED_COUNT, TestConstants.INT_ONE);
+
+        //when
+        when(medicalReviewService.getMedicalReviewCount(request)).thenReturn(response);
+
+        //then
+        SuccessResponse<Map<String, Integer>> actualResponse = medicalReviewController.getMedicalReviewCount(request);
+        assertNotNull(actualResponse);
+        assertEquals(HttpStatus.OK, actualResponse.getStatusCode());
+    }
 }
