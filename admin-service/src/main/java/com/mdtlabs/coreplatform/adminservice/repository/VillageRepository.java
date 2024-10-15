@@ -7,6 +7,7 @@ import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;
+import org.springframework.data.jpa.repository.query.Procedure;
 import org.springframework.data.repository.query.Param;
 import org.springframework.stereotype.Repository;
 
@@ -121,7 +122,7 @@ public interface VillageRepository extends JpaRepository<Village, Long> {
     List<Village> getVillages(@Param("countryId") Long countryId, @Param("districtId") Long districtId, @Param("chiefdomId") Long chiefdomId, @Param("searchTerm") String searchTerm);
 
     /**
-     * Retrieves all villages that are active and not marked as deleted.
+     * Retrieves village that are active and not marked as deleted.
      * <p>
      * This method is used to fetch a list of Village entities that are currently active and have not been marked as deleted.
      * It is particularly useful for operations that require a list of all active villages without any additional filtering criteria.
@@ -129,7 +130,7 @@ public interface VillageRepository extends JpaRepository<Village, Long> {
      *
      * @return A list of {@link Village} entities that are active and not deleted.
      */
-    List<Village> findByIsDeletedFalseAndIsActiveTrue();
+    Village findByIdAndIsDeletedFalseAndIsActiveTrue(Long id);
 
     /**
      * Retrieves a specific village by its ID, ensuring it is active and not marked as deleted.
@@ -139,9 +140,24 @@ public interface VillageRepository extends JpaRepository<Village, Long> {
      * </p>
      *
      * @param id The unique identifier of the Village entity to retrieve.
-     * @return The Village entity if found and active, null otherwise.
+     * @return The Village memberSequence if found and active, null otherwise.
      */
-    Village findByIdAndIsDeletedFalseAndIsActiveTrue(Long id);
+    @Procedure(name = "getMemberSequenceByVillageId")
+    Long getMemberSequenceByVillageId(@Param ("villageId") Long id);
+
+    /**
+     * Retrieves a specific village by its ID, ensuring it is active and not marked as deleted.
+     * <p>
+     * This method fetches a single Village entity based on its unique identifier, provided that the village is active and has not been marked as deleted.
+     * It is particularly useful for operations that require fetching a specific village's details while ensuring the village is currently active.
+     * </p>
+     *
+     * @param id The unique identifier of the Village entity to retrieve.
+     * @return The Village household sequence if found and active, null otherwise.
+     */
+    @Procedure(name = "getHouseholdSequenceByVillageId")
+    Long getHouseholdSequenceByVillageId(@Param ("villageId") Long id);
+
 
     /**
      * Retrieves detailed information about regions based on a country ID and an optional search term.

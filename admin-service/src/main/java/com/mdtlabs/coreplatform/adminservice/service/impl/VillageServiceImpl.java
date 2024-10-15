@@ -19,6 +19,7 @@ import org.apache.poi.xssf.usermodel.XSSFCell;
 import org.apache.poi.xssf.usermodel.XSSFRow;
 import org.apache.poi.xssf.usermodel.XSSFSheet;
 import org.apache.poi.xssf.usermodel.XSSFWorkbook;
+import org.modelmapper.ModelMapper;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.data.redis.core.RedisTemplate;
 import org.springframework.stereotype.Service;
@@ -35,6 +36,7 @@ import com.mdtlabs.coreplatform.commonservice.common.exception.DataNotAcceptable
 import com.mdtlabs.coreplatform.commonservice.common.exception.DataNotFoundException;
 import com.mdtlabs.coreplatform.commonservice.common.exception.SpiceValidation;
 import com.mdtlabs.coreplatform.commonservice.common.logger.Logger;
+import com.mdtlabs.coreplatform.commonservice.common.model.dto.VillageDTO;
 import com.mdtlabs.coreplatform.commonservice.common.model.entity.Chiefdom;
 import com.mdtlabs.coreplatform.commonservice.common.model.entity.Country;
 import com.mdtlabs.coreplatform.commonservice.common.model.entity.District;
@@ -390,5 +392,27 @@ public class VillageServiceImpl implements VillageService {
         if (headerCount != expectedHeaderCount || !headersFound.containsAll(expectedHeaders)) {
             throw new DataNotFoundException();
         }
+    }
+
+    /**
+     * <p>
+     *     This method used to get village details based on the villageId.
+     * </p>
+     *
+     * @param id the villageId
+     * @return Long village memberSequence details.
+     */
+    @Override
+    public Long getMemberSequenceByVillageId(Long id) {
+        return villageRepository.getMemberSequenceByVillageId(id);
+    }
+
+    /**
+     * {@inheritDoc}
+     *
+     */
+    @Override
+    public Long getHouseholdSequenceByVillageId(Long id) {
+        return villageRepository.getHouseholdSequenceByVillageId(id);
     }
 }
