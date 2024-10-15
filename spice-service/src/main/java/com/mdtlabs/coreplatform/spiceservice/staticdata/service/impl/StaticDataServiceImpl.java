@@ -373,6 +373,9 @@ public class StaticDataServiceImpl implements StaticDataService {
             case Constants.MUAC:
                 staticData.setMuac(getOtherMetaDetails(Constants.MUAC, metaDatas));
                 break;
+            case Constants.STATE_OF_PERINEUM:
+                staticData.setStateOfPerineum(getOtherMetaDetails(Constants.STATE_OF_PERINEUM, metaDatas));
+                break;
             default:
                 break;
         }

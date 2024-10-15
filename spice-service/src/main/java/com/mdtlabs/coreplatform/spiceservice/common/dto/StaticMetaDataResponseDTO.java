@@ -68,4 +68,6 @@ public class StaticMetaDataResponseDTO {
 
     private List<MetaDataDTO> muac;
 
+    private List<MetaDataDTO> stateOfPerineum;
+
 }
