@@ -11,6 +11,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
 import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
@@ -403,7 +404,7 @@ public class MedicalReviewController {
     /**
      * Gets medical review count.
      *
-     * @param request - request dto
+     * @param request {@link RequestDTO} - request dto
      * @return SuccessResponse - response
      */
     @PostMapping("/count")
@@ -411,7 +412,6 @@ public class MedicalReviewController {
         return new SuccessResponse<>(SuccessCode.GET_MEDICAL_REVIEW_COUNT,
                 medicalReviewService.getMedicalReviewCount(request), HttpStatus.OK);
     }
-
 
     /**
      * The function retrieves NCD medical review history based on the provided
@@ -437,6 +437,20 @@ public class MedicalReviewController {
     @PostMapping("/ncd/history-summary")
     public SuccessResponse<NCDMedicalReviewHistoryDTO> getNCDMedicalReviewSummaryHistory(@RequestBody MedicalReviewRequestDTO medicalReviewRequestDTO) {
         return new SuccessResponse<>(SuccessCode.GET_MEDICAL_REVIEW_SUMMARY, medicalReviewService.getNCDMedicalReviewSummaryHistory(medicalReviewRequestDTO), HttpStatus.OK);
+    }
+
+    /**
+     * <p>
+     * Used to Update Patient Nutrition Lifestyle and Patient Psychology by its Patient Track id and Patient Visit id.
+     * </p>
+     *
+     * @param request the {@link RequestDTO} request object contains Patient reference and Menu name.
+     * @return A {@link Boolean} object corresponds to the View update
+     */
+    @PutMapping("/update-view-status")
+    public SuccessResponse<Boolean> updateViewCount(@RequestBody RequestDTO request) {
+        return new SuccessResponse<>(SuccessCode.NOTIFICATION_UPDATE_VIEW,
+                medicalReviewService.updateViewCount(request), HttpStatus.OK);
     }
 }
 

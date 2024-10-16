@@ -104,5 +104,7 @@ public class RequestDTO {
     private Long healthFacilityId;
 
     private String transferSite;
+    
+    private String menuName;
 
 }

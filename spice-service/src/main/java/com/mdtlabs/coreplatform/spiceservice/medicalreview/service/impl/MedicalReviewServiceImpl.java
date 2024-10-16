@@ -506,4 +506,12 @@ public class MedicalReviewServiceImpl implements MedicalReviewService {
         return fhirServiceApiInterface.getNCDMedicalReviewSummaryHistory(CommonUtil.getAuthToken(), CommonUtil.getClient(),
                 medicalReviewRequestDTO);
     }
+
+    /**
+     * {@inheritDoc}
+     */
+    public boolean updateViewCount(RequestDTO request) {
+        return fhirServiceApiInterface.updateViewCount(CommonUtil.getAuthToken(), CommonUtil.getClient(),
+                request);
+    }
 }

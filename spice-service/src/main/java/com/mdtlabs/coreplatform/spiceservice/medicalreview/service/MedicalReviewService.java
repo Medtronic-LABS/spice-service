@@ -303,4 +303,14 @@ public interface MedicalReviewService {
      * @return {@link NCDMedicalReviewHistoryDTO} The history based on given request is retrieved.
      */
     NCDMedicalReviewHistoryDTO getNCDMedicalReviewSummaryHistory(MedicalReviewRequestDTO medicalReviewRequestDTO);
+
+    /**
+     * <p>
+     * Updates the PatientNutritionLifestyle view status.
+     * </p>
+     *
+     * @param request the {@link RequestDTO} request object contains Patient reference and Menu name.
+     * @return A {@link Boolean} based on the result of view count update.
+     */
+    boolean updateViewCount(RequestDTO request);
 }

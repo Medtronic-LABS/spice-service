@@ -489,4 +489,20 @@ public class MedicationServiceTest {
         NCDMedicalReviewHistoryDTO response = medicalReviewService.getNCDMedicalReviewSummaryHistory(requestDTO);
         Assertions.assertNotNull(response);
     }
+
+    @Test
+    void testUpdateViewStatus() {
+        //given
+        RequestDTO request = TestDataProvider.getRequestDTO();
+
+        //when
+        when(fhirServiceApiInterface.updateViewCount(TestConstants.BEARER_TEST,
+                com.mdtlabs.coreplatform.commonservice.common.Constants.CLIENT_SPICE_MOBILE, request)).thenReturn(
+                Boolean.TRUE);
+
+        //then
+        Boolean actualResponse = medicalReviewService.updateViewCount(request);
+        assertNotNull(actualResponse);
+        assertEquals(Boolean.TRUE, actualResponse);
+    }
 }

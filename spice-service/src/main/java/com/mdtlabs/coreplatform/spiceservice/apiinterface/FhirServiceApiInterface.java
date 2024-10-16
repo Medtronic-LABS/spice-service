@@ -1225,7 +1225,7 @@ public interface FhirServiceApiInterface {
     Map<String, Integer> getMedicalReviewCount(@RequestHeader(Constants.AUTHORIZATION_HEADER) String authToken,
             @RequestHeader(Constants.CLIENT) String client, @RequestBody RequestDTO request);
 
-/**
+    /**
      * This function retrieves NCD medical review history based on the provided request data and
      * authorization token.
      *
@@ -1281,4 +1281,19 @@ public interface FhirServiceApiInterface {
     PatientDTO getPatientById(@RequestHeader("Authorization") String authToken,
                               @RequestHeader("client") String client,
                               @RequestBody RequestDTO requestData);
+
+    /**
+     * <p>
+     * Updates the PatientNutritionLifestyle view status.
+     * </p>
+     *
+     * @param authToken - {@link String} The "Authorization" header is typically used to send a token or credentials to
+     *                  authenticate the user making the request is given.
+     * @param client    - client to authenticate.
+     * @param request the {@link RequestDTO} request object contains Patient reference and Menu name.
+     * @return {@link Boolean} view count update status.
+     */
+    @PutMapping("/medical-review/update-view-status")
+    boolean updateViewCount(@RequestHeader(Constants.AUTHORIZATION_HEADER) String authToken,
+            @RequestHeader(Constants.CLIENT) String client, @RequestBody RequestDTO request);
 }
