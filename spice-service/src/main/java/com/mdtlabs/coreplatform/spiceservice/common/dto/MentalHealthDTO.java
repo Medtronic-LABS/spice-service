@@ -17,4 +17,8 @@ public class MentalHealthDTO {
     private List<MentalHealthDetailsDTO> mentalHealthDetails;
 
     private String riskLevel;
+
+    private double firstScore;
+
+    private double secondScore;
 }
