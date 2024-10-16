@@ -31,6 +31,8 @@ public class ChiefdomDTO {
 
     private Long districtId;
 
+    private Long districtTenantId;
+
     public ChiefdomDTO() {}
 
     public ChiefdomDTO(Long id, String name, Long tenantId) {

@@ -31,5 +31,8 @@ public class Comorbidity extends MetaBaseEntity {
 
     @Column(name = FieldConstants.TYPE)
     private String type;
+
+    @Column(name = FieldConstants.VALUE)
+    private String value;
     
 }

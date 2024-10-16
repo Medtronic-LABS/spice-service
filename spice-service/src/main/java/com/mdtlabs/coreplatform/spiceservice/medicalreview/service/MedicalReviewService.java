@@ -232,7 +232,17 @@ public interface MedicalReviewService {
      */
     Map<String, String> createNcdMedicalReview(NCDMedicalReviewDTO request);
 
-     /**
+
+    /**
+     * <p>
+     * Creates a summary for the given NCD medical review.
+     *</p>
+     *
+     * @param request The NCDMedicalReviewDTO object containing the details of the medical review to be summarized.
+     */
+    void createSummary(NCDMedicalReviewDTO request);
+
+    /**
      * Get medical review details.
      * 
      * @param request

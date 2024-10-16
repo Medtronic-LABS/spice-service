@@ -31,4 +31,7 @@ public class CurrentMedication extends MetaBaseEntity{
 
     @Column(name = FieldConstants.DISPLAY_ORDER)
     private int displayOrder;
+
+    @Column(name = FieldConstants.VALUE)
+    private String value;
 }

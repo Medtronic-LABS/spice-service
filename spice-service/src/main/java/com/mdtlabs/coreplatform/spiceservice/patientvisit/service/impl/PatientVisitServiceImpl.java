@@ -33,7 +33,7 @@ public class PatientVisitServiceImpl implements PatientVisitService {
     /**
      * {@inheritDoc}
      */
-    public Map<String, String> createPatientVisit(PatientVisitDTO patientVisitDto) {
+    public Map<String, Object> createPatientVisit(PatientVisitDTO patientVisitDto) {
         return fhirServiceApiInterface.createPatientVisit(CommonUtil.getAuthToken(), CommonUtil.getClient(), patientVisitDto);
     }
 }

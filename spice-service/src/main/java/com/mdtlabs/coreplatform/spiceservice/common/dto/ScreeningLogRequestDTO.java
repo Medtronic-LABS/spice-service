@@ -35,7 +35,6 @@ public class ScreeningLogRequestDTO {
         private Map<String, String> substanceAbuse;
         private MentalHealthDTO phq4;
         private String unitMeasurement;
-        private Long referredSiteId;
         private List<String> referredReasons;
         private Long siteId;
         private Long userId;

@@ -28,4 +28,8 @@ public class NutritionLifestyle extends MetaBaseEntity {
 
     @Column(name = FieldConstants.APP_TYPES, columnDefinition = "text[]")
     private List<String> appTypes;
+    
+    @Column(name = FieldConstants.VALUE)
+    private String value;
+
 }
