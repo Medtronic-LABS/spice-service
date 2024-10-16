@@ -55,13 +55,13 @@ class CountryServiceTest {
         CountryRequestDTO requestDTO = TestDataProvider.getCountryRequestDTO();
         Country country = TestDataProvider.getCountry();
         List<Country> countries = new ArrayList<>();
-        when(countryRepository.findByPhoneNumberCodeOrNameIgnoreCase(requestDTO.getPhoneNumberCode(), requestDTO.getName().strip())).thenReturn(countries);
+        when(countryRepository.findByPhoneNumberCodeOrNameIgnoreCaseAndIsActiveTrueAndIsDeletedFalse(requestDTO.getPhoneNumberCode(), requestDTO.getName().strip())).thenReturn(countries);
 
         when(countryRepository.save(country)).thenReturn(country);
         Country response = countryService.createCountry(requestDTO);
         assertNotNull(response);
         countries = List.of(TestDataProvider.getCountry());
-        when(countryRepository.findByPhoneNumberCodeOrNameIgnoreCase(requestDTO.getPhoneNumberCode(), requestDTO.getName().strip())).thenReturn(countries);
+        when(countryRepository.findByPhoneNumberCodeOrNameIgnoreCaseAndIsActiveTrueAndIsDeletedFalse(requestDTO.getPhoneNumberCode(), requestDTO.getName().strip())).thenReturn(countries);
         assertThrows(DataConflictException.class, () -> countryService.createCountry(requestDTO));
     }
 
@@ -133,10 +133,10 @@ class CountryServiceTest {
         CountryRequestDTO request = TestDataProvider.getCountryRequestDTO();
         Country country = TestDataProvider.getCountry();
 
-        when(countryRepository.findByIdAndIsDeletedFalse(request.getId())).thenReturn(null);
+        when(countryRepository.findByIdAndIsDeletedFalseAndIsActiveTrue(request.getId())).thenReturn(null);
         assertThrows(DataNotFoundException.class, () -> countryService.updateCountry(request));
 
-        when(countryRepository.findByIdAndIsDeletedFalse(request.getId())).thenReturn(country);
+        when(countryRepository.findByIdAndIsDeletedFalseAndIsActiveTrue(request.getId())).thenReturn(country);
         when(countryRepository.save(country)).thenReturn(country);
 
         Country response = countryService.updateCountry(request);

@@ -423,6 +423,14 @@ public class MedicalReviewServiceImpl implements MedicalReviewService {
     /**
      * {@inheritDoc}
      */
+    @Override
+    public void createPncChild(HouseholdMemberDTO householdMemberDTO) {
+        fhirServiceApiInterface.createPncChild(CommonUtil.getAuthToken(), CommonUtil.getClient(), householdMemberDTO);
+    }
+
+    /**
+     * {@inheritDoc}
+     */
     public PatientStatusDTO createPatientStatus(PatientStatusDTO patientStatusDto) {
          return fhirServiceApiInterface.createPatientStatus(CommonUtil.getAuthToken(), CommonUtil.getClient(),
                 patientStatusDto);

@@ -28,6 +28,6 @@ public class UnitServiceImpl implements UnitService {
      */
     @Override
     public List<Unit> getUnitsByType(String type) {
-        return unitRepository.findByType(type.toUpperCase());
+        return unitRepository.findByTypeAndIsActiveTrueAndIsDeletedFalse(type.toUpperCase());
     }
 }

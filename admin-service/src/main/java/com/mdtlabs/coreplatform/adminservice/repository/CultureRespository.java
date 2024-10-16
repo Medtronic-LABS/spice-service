@@ -1,5 +1,7 @@
 package com.mdtlabs.coreplatform.adminservice.repository;
 
+import java.util.List;
+
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.stereotype.Repository;
 
@@ -17,5 +19,7 @@ import com.mdtlabs.coreplatform.commonservice.common.model.entity.Culture;
  */
 @Repository
 public interface CultureRespository extends JpaRepository<Culture, Long> {
+
+    List<Culture> findAllByIsActiveTrueAndIsDeletedFalse();
 
 }

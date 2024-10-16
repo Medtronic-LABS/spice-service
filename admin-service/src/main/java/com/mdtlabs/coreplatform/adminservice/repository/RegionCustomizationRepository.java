@@ -25,6 +25,6 @@ public interface RegionCustomizationRepository extends JpaRepository<RegionCusto
      * @param category category of the region customization
      * @return RegionCustomization list
      */
-    public List<RegionCustomization> findByCountryIdAndCategory(Long countryId, String category);
+    public List<RegionCustomization> findByCountryIdAndCategoryAndIsActiveTrueAndIsDeletedFalse(Long countryId, String category);
 
 }

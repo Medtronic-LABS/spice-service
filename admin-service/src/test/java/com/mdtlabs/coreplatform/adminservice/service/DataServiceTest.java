@@ -149,19 +149,19 @@ class DataServiceTest {
         request.setCountryId(1l);
         request.setDistrictId(1l);
 
-        when(chiefdomRepository.findByCountryIdAndDistrictIdAndIsDeletedFalse(request.getCountryId(), request.getDistrictId())).thenReturn(chiefdoms);
+        when(chiefdomRepository.findByCountryIdAndDistrictIdAndIsDeletedFalseAndIsActiveTrue(request.getCountryId(), request.getDistrictId())).thenReturn(chiefdoms);
         List<ChiefdomDTO> response = dataService.getChiefdoms(request);
         assertNotNull(response);
         assertEquals(response, new ArrayList<>());
 
         chiefdoms = new ArrayList<>();
-        when(chiefdomRepository.findByCountryIdAndDistrictIdAndIsDeletedFalse(request.getCountryId(), request.getDistrictId())).thenReturn(chiefdoms);
+        when(chiefdomRepository.findByCountryIdAndDistrictIdAndIsDeletedFalseAndIsActiveTrue(request.getCountryId(), request.getDistrictId())).thenReturn(chiefdoms);
         response = dataService.getChiefdoms(request);
         assertNotNull(response);
         assertEquals(response, new ArrayList<>());
 
         chiefdoms = List.of(TestDataProvider.getChiefdom());
-        when(chiefdomRepository.findByCountryIdAndDistrictIdAndIsDeletedFalse(request.getCountryId(), request.getDistrictId())).thenReturn(chiefdoms);
+        when(chiefdomRepository.findByCountryIdAndDistrictIdAndIsDeletedFalseAndIsActiveTrue(request.getCountryId(), request.getDistrictId())).thenReturn(chiefdoms);
         response = dataService.getChiefdoms(request);
         assertNotNull(response);
     }
@@ -175,19 +175,19 @@ class DataServiceTest {
         request.setCountryId(1l);
         request.setDistrictId(1l);
 
-        when(districtRepository.findByCountryIdAndIsDeletedFalse(request.getCountryId())).thenReturn(districts);
+        when(districtRepository.findByCountryIdAndIsDeletedFalseAndIsActiveTrue(request.getCountryId())).thenReturn(districts);
         List<DistrictDTO> response = dataService.getDistricts(request);
         assertNotNull(response);
         assertEquals(response, new ArrayList<>());
 
         districts = new ArrayList<>();
-        when(districtRepository.findByCountryIdAndIsDeletedFalse(request.getCountryId())).thenReturn(districts);
+        when(districtRepository.findByCountryIdAndIsDeletedFalseAndIsActiveTrue(request.getCountryId())).thenReturn(districts);
         response = dataService.getDistricts(request);
         assertNotNull(response);
         assertEquals(response, new ArrayList<>());
 
         districts = List.of(TestDataProvider.getDistrict());
-        when(districtRepository.findByCountryIdAndIsDeletedFalse(request.getCountryId())).thenReturn(districts);
+        when(districtRepository.findByCountryIdAndIsDeletedFalseAndIsActiveTrue(request.getCountryId())).thenReturn(districts);
         response = dataService.getDistricts(request);
         assertNotNull(response);
     }
@@ -229,7 +229,7 @@ class DataServiceTest {
         //given
         List<ApiRolePermission> apiRolePermissions = new ArrayList<>();
         //when
-        when(apiRolePermissionRepository.findByServiceName(TestConstants.FIRST_NAME)).thenReturn(apiRolePermissions);
+        when(apiRolePermissionRepository.findByServiceNameAndIsActiveTrueAndIsDeletedFalse(TestConstants.FIRST_NAME)).thenReturn(apiRolePermissions);
 
         //then
         List<ApiRolePermission> response = dataService.getApiRolePermissionsByServiceName(TestConstants.FIRST_NAME);

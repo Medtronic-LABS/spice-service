@@ -33,6 +33,6 @@ public interface ExaminationRepository extends JpaRepository<Examination, Long> 
      * @param ageCondition
      * @return List<Examination>
      */
-    List<Examination> findByType(String ageCondition);
+    List<Examination> findByTypeAndIsActiveTrueAndIsDeletedFalse(String ageCondition);
 
 }

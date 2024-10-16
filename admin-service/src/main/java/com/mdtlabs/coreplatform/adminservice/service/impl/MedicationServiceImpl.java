@@ -97,7 +97,7 @@ public class MedicationServiceImpl implements MedicationService {
      */
     public Medication updateMedication(MedicationDTO medication) {
         validateMedication(medication);
-        Medication existingMedication = medicationRepository.findByIdAndIsDeletedFalse(
+        Medication existingMedication = medicationRepository.findByIdAndIsDeletedFalseAndIsActiveTrue(
                 medication.getId());
 
         if (Objects.isNull(existingMedication)) {
@@ -142,7 +142,7 @@ public class MedicationServiceImpl implements MedicationService {
         if (Objects.isNull(requestDto.getId())) {
             throw new DataNotAcceptableException(12012);
         }
-        Medication medication = medicationRepository.findByIdAndIsDeletedFalse(requestDto.getId());
+        Medication medication = medicationRepository.findByIdAndIsDeletedFalseAndIsActiveTrue(requestDto.getId());
         if (Objects.isNull(medication)) {
             throw new DataNotFoundException(12008);
         }
@@ -156,7 +156,7 @@ public class MedicationServiceImpl implements MedicationService {
         if (StringUtils.isEmpty(requestDto.getName())) {
             throw new DataNotAcceptableException(12019);
         }
-        Medication medication = medicationRepository.findByNameAndIsDeletedFalse(requestDto.getName());
+        Medication medication = medicationRepository.findByNameAndIsDeletedFalseAndIsActiveTrue(requestDto.getName());
         if (Objects.isNull(medication)) {
             throw new DataNotFoundException(12016);
         }
@@ -216,7 +216,7 @@ public class MedicationServiceImpl implements MedicationService {
      * {@inheritDoc}
      */
     public List<DosageForm> getDosageForms() {
-        return dosageFormRepository.findAll();
+        return dosageFormRepository.findAllByIsActiveTrueAndIsDeletedFalse();
     }
 
     /**

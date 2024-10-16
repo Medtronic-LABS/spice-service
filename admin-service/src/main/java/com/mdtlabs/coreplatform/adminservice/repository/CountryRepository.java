@@ -41,7 +41,7 @@ public interface CountryRepository extends JpaRepository<Country, Long> {
      * @param strip       The name of the country to find, case-insensitive.
      * @return A list of {@link Country} entities that match the given phone number code or name.
      */
-    List<Country> findByPhoneNumberCodeOrNameIgnoreCase(String countryCode, String strip);
+    List<Country> findByPhoneNumberCodeOrNameIgnoreCaseAndIsActiveTrueAndIsDeletedFalse(String countryCode, String strip);
 
     /**
      * Finds a country by its ID, tenant ID, deletion, and activation status.
@@ -71,7 +71,7 @@ public interface CountryRepository extends JpaRepository<Country, Long> {
      * @param id The unique identifier of the country to retrieve.
      * @return The Country entity if found and not deleted, null otherwise.
      */
-    Country findByIdAndIsDeletedFalse(Long id);
+    Country findByIdAndIsDeletedFalseAndIsActiveTrue(Long id);
 
     /**
      * Retrieves a list of countries that are not marked as deleted and are active.

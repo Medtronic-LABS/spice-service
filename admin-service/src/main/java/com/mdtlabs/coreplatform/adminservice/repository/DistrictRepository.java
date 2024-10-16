@@ -67,6 +67,19 @@ public interface DistrictRepository extends JpaRepository<District, Long> {
                                        @Param(Constants.COUNTRY_ID) Long countryId, Pageable pageable);
 
     /**
+     * Finds districts by country ID, excluding those marked as deleted.
+     * <p>
+     * This method retrieves a list of District entities based on the provided country ID,
+     * ensuring that only those not marked as deleted are included. It is particularly useful
+     * for operations requiring the retrieval of active districts within a specific country.
+     * </p>
+     *
+     * @param countryId The ID of the country for which districts are to be retrieved.
+     * @return A list of District entities that belong to the specified country and are not marked as deleted.
+     */
+    List<District> findByCountryIdAndIsDeletedFalseAndIsActiveTrue(Long countryId);
+
+    /**
      * <p>
      * This method is used to get an district by tenant ID, active status and deletion status.
      * </p>

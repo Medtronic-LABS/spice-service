@@ -78,6 +78,8 @@ public class StaticMetaDataResponseDTO {
 
     private List<MetaDataDTO> symptoms;
 
-    private Map<String, Object> cvdRiskAlgorithms;	
+    private Map<String, Object> cvdRiskAlgorithms;
+    
+    private List<MetaDataDTO> stateOfPerineum;
 
 }

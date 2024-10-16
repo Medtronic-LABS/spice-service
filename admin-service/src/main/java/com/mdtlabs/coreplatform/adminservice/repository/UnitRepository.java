@@ -24,5 +24,5 @@ public interface UnitRepository extends JpaRepository<Unit, Long> {
      * @param type - type of the unit.
      * @return a list of all units.
      */
-    List<Unit> findByType(String type);
+    List<Unit> findByTypeAndIsActiveTrueAndIsDeletedFalse(String type);
 }

@@ -1208,7 +1208,7 @@ public class TestDataProvider {
      */
     public static SMSTemplate getSmsTemplate() {
         SMSTemplate smsTemplate = new SMSTemplate();
-        smsTemplate.setId(Constants.ONE);
+        smsTemplate.setId(Constants.LONG_ONE);
         smsTemplate.setBody(Constants.NAME);
         smsTemplate.setType(Constants.TYPE);
         return smsTemplate;

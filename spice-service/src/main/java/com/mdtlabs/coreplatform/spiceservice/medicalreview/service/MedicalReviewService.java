@@ -7,6 +7,7 @@ import com.mdtlabs.coreplatform.spiceservice.common.dto.ConfirmDiagnosisDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.GeneralMedicalReviewDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.GeneralMedicalReviewSummaryDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.GeneralMedicalReviewSummaryDetailsDTO;
+import com.mdtlabs.coreplatform.spiceservice.common.dto.HouseholdMemberDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.IccmResponseDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.MedicalReviewHistoryDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.MedicalReviewRequestDTO;
@@ -204,6 +205,13 @@ public interface MedicalReviewService {
      * @return A MotherNeonateDTO containing the details of labor, mother, and neonate.
      */
     MotherNeonateDTO getLabourMotherAndNeonateDetails(RequestDTO requestDTO);
+
+    /**
+     * Save Pnc Child Details.
+     *
+     * @param householdMemberDTO Pnc Medical Review child Details.
+     */
+    void createPncChild(HouseholdMemberDTO householdMemberDTO);
 
     /**
      * <p>

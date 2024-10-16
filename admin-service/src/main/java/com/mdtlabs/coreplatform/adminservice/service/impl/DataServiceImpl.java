@@ -111,7 +111,7 @@ public class DataServiceImpl implements DataService {
      * {@inheritDoc}
      */
     public List<ChiefdomDTO> getChiefdoms(DataRequestDTO request) {
-        List<Chiefdom> chiefdoms = chiefdomRepository.findByCountryIdAndDistrictIdAndIsDeletedFalse(request.getCountryId(), request.getDistrictId());
+        List<Chiefdom> chiefdoms = chiefdomRepository.findByCountryIdAndDistrictIdAndIsDeletedFalseAndIsActiveTrue(request.getCountryId(), request.getDistrictId());
         List<ChiefdomDTO> chiefdomResponse = new ArrayList<>();
         if (!Objects.isNull(chiefdoms) && !chiefdoms.isEmpty()) {
             chiefdomResponse = mapper.map(chiefdoms, new TypeToken<List<ChiefdomDTO>>() {
@@ -124,7 +124,7 @@ public class DataServiceImpl implements DataService {
      * {@inheritDoc}
      */
     public List<DistrictDTO> getDistricts(DataRequestDTO request) {
-        List<District> districts = districtRepository.findByCountryIdAndIsDeletedFalse(request.getCountryId());
+        List<District> districts = districtRepository.findByCountryIdAndIsDeletedFalseAndIsActiveTrue(request.getCountryId());
         List<DistrictDTO> districtResponse = new ArrayList<>();
         if (!Objects.isNull(districts) && !districts.isEmpty()) {
             districtResponse = mapper.map(districts, new TypeToken<List<DistrictDTO>>() {
@@ -159,14 +159,14 @@ public class DataServiceImpl implements DataService {
      * {@inheritDoc}
      */
     public List<ApiRolePermission> getApiRolePermissionsByServiceName(String serviceName) {
-        return apiRolePermissionRepository.findByServiceName(serviceName);
+        return apiRolePermissionRepository.findByServiceNameAndIsActiveTrueAndIsDeletedFalse(serviceName);
     }
 
     /**
      * {@inheritDoc}
      */
     public List<HealthFacilityTypes> getHealthFacilityTypes() {
-        return healthFacilityTypeRepository.findAll();
+        return healthFacilityTypeRepository.findAllByIsActiveTrueAndIsDeletedFalse();
     }
 
     /**
@@ -189,7 +189,7 @@ public class DataServiceImpl implements DataService {
      * {@inheritDoc}
      */
     public List<Culture> getCultures() {
-        return cultureRespository.findAll();
+        return cultureRespository.findAllByIsActiveTrueAndIsDeletedFalse();
     }
 
     /**

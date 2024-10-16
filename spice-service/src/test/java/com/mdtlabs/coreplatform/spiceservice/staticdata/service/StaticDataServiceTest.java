@@ -225,6 +225,8 @@ public class StaticDataServiceTest {
         when(menuRepository.getMenuByRole(UserContextHolder.getUserDto().getRoles().get(0).getName(), null)).thenReturn(List.of(menu));
         when(adminServiceApiInterface.getPrograms(CommonUtil.getAuthToken(), CommonUtil.getClient(), healthFacilityDTOs.stream().map(HealthFacilityDTO::getId).toList())).thenReturn(programs);
 
+        when(menuRepository.findByRoleNameAndIsActiveTrueAndIsDeletedFalse(UserContextHolder.getUserDto().getRoles().get(0).getName())).thenReturn(menu);
+        when(metaRepository.findByCategoryAndIsDeletedFalseAndIsActiveTrue(Constants.MEDICATION_FREQUENCY)).thenReturn(List.of(new Meta()));
         StaticUserDataResponseDTO actualResponse = staticDataService.getUserStaticData();
         Assertions.assertNotNull(actualResponse);
         TestDataProvider.cleanUp();
@@ -341,12 +343,12 @@ public class StaticDataServiceTest {
         when(redisTemplate.opsForValue()).thenReturn(operations);
         when(operations.get(Constants.META)).thenReturn(valuesMap);
         when(symptomRepository.findAll()).thenReturn(symptoms);
-        when(presentingComplaintsRepository.findByType(any())).thenReturn(presentingComplaints);
-        when(systemicExaminationRepository.findByType(any())).thenReturn(systemicExaminations);
+        when(presentingComplaintsRepository.findByTypeAndIsActiveTrueAndIsDeletedFalse(any())).thenReturn(presentingComplaints);
+        when(systemicExaminationRepository.findByTypeAndIsActiveTrueAndIsDeletedFalse(any())).thenReturn(systemicExaminations);
         when(diseaseCategoryRepository.findAllByIsActiveTrueAndIsDeletedFalse()).thenReturn(diseaseCategories);
         when(obstetricExaminationRepository.findAllByIsActiveTrueAndIsDeletedFalse()).thenReturn(obstetricExaminations);
-        when(examinationRepository.findByType(any())).thenReturn(examinations);
-        when(symptomRepository.findByCategory(any())).thenReturn(symptoms);
+        when(examinationRepository.findByTypeAndIsActiveTrueAndIsDeletedFalse(any())).thenReturn(examinations);
+        when(symptomRepository.findByCategoryAndIsDeletedFalseAndIsActiveTrue(any())).thenReturn(symptoms);
         when(modelMapper.map(presentingComplaints, new TypeToken<List<PresentingComplaintsDTO>>() {}.getType()))
                 .thenReturn(List.of(new PresentingComplaintsDTO()));
         when(modelMapper.map(diseaseCategories, new TypeToken<List<PresentingComplaintsDTO>>() {}.getType()))
@@ -557,12 +559,12 @@ public class StaticDataServiceTest {
         when(diagnosisRepository.findByIsDeletedFalseAndIsActiveTrue()).thenReturn(diagnosisList);
 
         when(symptomRepository.findAll()).thenReturn(symptoms);
-        when(presentingComplaintsRepository.findByType(any())).thenReturn(presentingComplaints);
-        when(systemicExaminationRepository.findByType(any())).thenReturn(systemicExaminations);
+        when(presentingComplaintsRepository.findByTypeAndIsActiveTrueAndIsDeletedFalse(any())).thenReturn(presentingComplaints);
+        when(systemicExaminationRepository.findByTypeAndIsActiveTrueAndIsDeletedFalse(any())).thenReturn(systemicExaminations);
         when(diseaseCategoryRepository.findAllByIsActiveTrueAndIsDeletedFalse()).thenReturn(diseaseCategories);
         when(obstetricExaminationRepository.findAllByIsActiveTrueAndIsDeletedFalse()).thenReturn(obstetricExaminations);
-        when(examinationRepository.findByType(any())).thenReturn(examinations);
-        when(symptomRepository.findByCategory(any())).thenReturn(symptoms);
+        when(examinationRepository.findByTypeAndIsActiveTrueAndIsDeletedFalse(any())).thenReturn(examinations);
+        when(symptomRepository.findByCategoryAndIsDeletedFalseAndIsActiveTrue(any())).thenReturn(symptoms);
         when(modelMapper.map(presentingComplaints, new TypeToken<List<PresentingComplaintsDTO>>() {}.getType()))
                 .thenReturn(List.of(new PresentingComplaintsDTO()));
         when(modelMapper.map(diseaseCategories, new TypeToken<List<PresentingComplaintsDTO>>() {}.getType()))

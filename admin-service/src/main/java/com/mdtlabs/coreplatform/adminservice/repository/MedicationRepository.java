@@ -89,7 +89,7 @@ public interface MedicationRepository extends JpaRepository<Medication, Long> {
      * @param id The unique identifier of the Medication entity to retrieve.
      * @return The Medication entity if found and not deleted, null otherwise.
      */
-    Medication findByIdAndIsDeletedFalse(Long id);
+    Medication findByIdAndIsDeletedFalseAndIsActiveTrue(Long id);
 
     /**
      * Retrieves a Medication entity by its name, ensuring it has not been marked as deleted.
@@ -102,7 +102,7 @@ public interface MedicationRepository extends JpaRepository<Medication, Long> {
      * @param name The name of the Medication entity to retrieve.
      * @return The Medication entity if found and not deleted, null otherwise.
      */
-    Medication findByNameAndIsDeletedFalse(String name);
+    Medication findByNameAndIsDeletedFalseAndIsActiveTrue(String name);
 
     /**
      * Retrieves a paginated list of Medication entities based on search criteria and country ID.

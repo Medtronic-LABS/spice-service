@@ -51,7 +51,7 @@ public class CountryServiceImpl implements CountryService {
     public Country createCountry(CountryRequestDTO request) {
         ModelMapper mapper = new ModelMapper();
         List<Country> existingCountryByCodeOrName = countryRepository
-                .findByPhoneNumberCodeOrNameIgnoreCase(request.getPhoneNumberCode(), request.getName().strip());
+                .findByPhoneNumberCodeOrNameIgnoreCaseAndIsActiveTrueAndIsDeletedFalse(request.getPhoneNumberCode(), request.getName().strip());
         if (!existingCountryByCodeOrName.isEmpty()) {
             throw new DataConflictException(19001, request.getName());
         }
@@ -102,7 +102,7 @@ public class CountryServiceImpl implements CountryService {
     public Country updateCountry(CountryRequestDTO request) {
         ModelMapper mapper = new ModelMapper();
         mapper.getConfiguration().setPropertyCondition(Conditions.isNotNull());
-        Country country = countryRepository.findByIdAndIsDeletedFalse(request.getId());
+        Country country = countryRepository.findByIdAndIsDeletedFalseAndIsActiveTrue(request.getId());
         if (Objects.isNull(country)) {
             throw new DataNotFoundException(19004);
         }

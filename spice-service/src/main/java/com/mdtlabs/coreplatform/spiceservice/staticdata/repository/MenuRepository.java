@@ -30,7 +30,7 @@ public interface MenuRepository extends JpaRepository<Menu, Long> {
      * @param name
      * @return
      */
-    Menu findByRoleName(String name);
+    Menu findByRoleNameAndIsActiveTrueAndIsDeletedFalse(String name);
 
     /**
      * Finds menu by roleName.
@@ -38,7 +38,7 @@ public interface MenuRepository extends JpaRepository<Menu, Long> {
      * @param roleNames
      * @return
      */
-    List<Menu> findByRoleNameIn(List<String> roleNames);
+    List<Menu> findByRoleNameInAndIsActiveTrueAndIsDeletedFalse(List<String> roleNames);
 
     /**
      * Finds menu by roleName and countryId.

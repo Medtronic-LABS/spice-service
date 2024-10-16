@@ -49,14 +49,14 @@ public interface VillageRepository extends JpaRepository<Village, Long> {
     + "country.region_code as countryCode, district.code AS districtCode, chiefdom.code AS chiefdomCode , village.code AS villageCode ";
 
     String GET_REGION_DETAILS_QUERY_LEFT_JOIN = " FROM country AS country "
-    + " LEFT JOIN district AS district ON country.id = district.country_id "
-    + "LEFT JOIN chiefdom AS chiefdom ON district.id = chiefdom.district_id "
-    + "LEFT JOIN village AS village ON chiefdom.id = village.chiefdom_id ";
+            + " LEFT JOIN district AS district ON country.id = district.country_id AND district.is_deleted = false AND district.is_active = true "
+            + " LEFT JOIN chiefdom AS chiefdom ON district.id = chiefdom.district_id AND chiefdom.is_deleted = false AND chiefdom.is_active = true "
+            + " LEFT JOIN village AS village ON chiefdom.id = village.chiefdom_id AND village.is_deleted = false AND village.is_active = true ";
 
     String GET_REGION_DETAILS_QUERY_JOIN = " FROM country AS country "
-    + " JOIN district AS district ON country.id = district.country_id "
-    + " JOIN chiefdom AS chiefdom ON district.id = chiefdom.district_id "
-    + " JOIN village AS village ON chiefdom.id = village.chiefdom_id ";
+            + " JOIN district AS district ON country.id = district.country_id AND district.is_deleted = false AND district.is_active = true "
+            + " JOIN chiefdom AS chiefdom ON district.id = chiefdom.district_id AND chiefdom.is_deleted = false AND chiefdom.is_active = true "
+            + " JOIN village AS village ON chiefdom.id = village.chiefdom_id AND village.is_deleted = false AND village.is_active = true ";
 
     String GET_REGION_DETAILS = SELECTION_PARAMS + GET_REGION_DETAILS_QUERY_LEFT_JOIN;
 
@@ -85,7 +85,7 @@ public interface VillageRepository extends JpaRepository<Village, Long> {
             + " AND (uv.user_id IS NULL OR uv.user_id = :userId) AND v.is_deleted=false AND v.is_active=true";
 
     String GET_USER_LINKED_VILLAGES = "SELECT * FROM village v JOIN user_village uv ON uv.village_id = v.id WHERE v.id "
-            + "in (:tenantIds)";
+            + "in (:tenantIds) AND v.is_active=true AND v.is_deleted=false";
     
     /**
      * Finds villages by a list of IDs, deletion status, and activity status.

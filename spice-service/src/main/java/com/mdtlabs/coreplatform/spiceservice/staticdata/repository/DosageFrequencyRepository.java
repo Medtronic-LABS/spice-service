@@ -26,4 +26,13 @@ public interface DosageFrequencyRepository extends JpaRepository<DosageFrequency
 	 * @return List of Complication entities.
 	 */
 	List<DosageFrequency> findByIsDeletedFalseAndIsActiveTrue();
+
+
+    /**
+     * Finds all dosage frequency by isActive and isDeleted.
+     *
+     * @return List of dosage frequency
+     */
+    List<DosageFrequency> findAllByIsActiveTrueAndIsDeletedFalse();
+
 }
