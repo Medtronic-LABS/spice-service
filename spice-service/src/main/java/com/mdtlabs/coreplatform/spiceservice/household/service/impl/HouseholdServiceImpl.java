@@ -8,6 +8,7 @@ import com.mdtlabs.coreplatform.spiceservice.common.dto.HouseholdMemberDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.HouseholdMemberSequenceDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.HouseholdSequenceDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.RequestDTO;
+import com.mdtlabs.coreplatform.spiceservice.householdmemberlink.service.HouseholdMemberLinkService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
@@ -16,6 +17,7 @@ import com.mdtlabs.coreplatform.spiceservice.household.service.HouseholdService;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Objects;
 
 /**
  * <p>
@@ -30,6 +32,9 @@ public class HouseholdServiceImpl implements HouseholdService {
 
     @Autowired
     private FhirServiceApiInterface fhirServiceApiInterface;
+
+    @Autowired
+    private HouseholdMemberLinkService householdMemberLinkService;
 
     @Autowired
     ObjectMapper objectMapper;
@@ -63,7 +68,11 @@ public class HouseholdServiceImpl implements HouseholdService {
      */
     @Override
     public HouseholdMemberDTO createHouseholdMember(HouseholdMemberDTO householdMemberDTO) {
-        return fhirServiceApiInterface.createHouseHoldMember(CommonUtil.getAuthToken(), CommonUtil.getClient(), householdMemberDTO);
+        HouseholdMemberDTO householdMemberDTOResponse = fhirServiceApiInterface.createHouseHoldMember(CommonUtil.getAuthToken(), CommonUtil.getClient(), householdMemberDTO);
+        if (Objects.isNull(householdMemberDTO.getHouseholdId())) {
+            householdMemberLinkService.createHouseholdMemberLink(householdMemberDTOResponse);
+        }
+        return householdMemberDTOResponse;
     }
 
     /**
