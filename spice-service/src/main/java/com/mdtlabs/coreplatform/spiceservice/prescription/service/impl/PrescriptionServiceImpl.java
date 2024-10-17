@@ -25,6 +25,7 @@ import com.mdtlabs.coreplatform.spiceservice.apiinterface.FhirServiceApiInterfac
 import com.mdtlabs.coreplatform.spiceservice.common.Constants;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.PrescriptionDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.PrescriptionHistoryDTO;
+import com.mdtlabs.coreplatform.spiceservice.common.dto.PrescriptionPredictionDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.PrescriptionRequestDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.RequestDTO;
 import com.mdtlabs.coreplatform.spiceservice.prescription.service.PrescriptionService;
@@ -166,5 +167,13 @@ public class PrescriptionServiceImpl implements PrescriptionService {
     @Override
     public List<PrescriptionDTO> getRefillPrescriptionHistory(RequestDTO request) {
         return fhirServiceApiInterface.getPrescriptionDispenseHistory(CommonUtil.getAuthToken(), CommonUtil.getClient(), request);
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    @Override
+    public PrescriptionPredictionDTO getPrescriptionPrediction(RequestDTO request) {
+        return fhirServiceApiInterface.getPrescriptionPrediction(CommonUtil.getAuthToken(), CommonUtil.getClient(), request);
     }
 }

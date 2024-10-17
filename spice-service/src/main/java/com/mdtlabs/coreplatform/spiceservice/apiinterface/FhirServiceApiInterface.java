@@ -60,6 +60,7 @@ import com.mdtlabs.coreplatform.spiceservice.common.dto.PregnancyInfo;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.PrescriptionDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.PrescriptionHistoryDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.PrescriptionRequestDTO;
+import com.mdtlabs.coreplatform.spiceservice.common.dto.PrescriptionPredictionDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.PsychologyDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.ReferralDetailsDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.ReferralTicketDTO;
@@ -1146,6 +1147,20 @@ public interface FhirServiceApiInterface {
     List<PrescriptionDTO> getPrescriptionDispenseHistory(@RequestHeader("Authorization") String authToken,
                                                      @RequestHeader("client") String client,
                                                      @RequestBody RequestDTO requestData);
+
+    /**
+     * Gets Prescription prediction details of a patient.
+     *
+     * @param authToken  {@link String} The "Authorization" header is typically used to send a token or credentials to
+     *                  authenticate the user making the request is given.
+     * @param client - client to authenticate.
+     * @param requestData Request data with patient id
+     * @return list of PrescriptionPredictionDTO object.
+     */
+    @PostMapping("/prescription-request/prediction")
+    PrescriptionPredictionDTO getPrescriptionPrediction(@RequestHeader("Authorization") String authToken,
+                                                        @RequestHeader("client") String client,
+                                                        @RequestBody RequestDTO requestData);
 
     /**
      * <p>

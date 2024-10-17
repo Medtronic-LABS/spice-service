@@ -18,6 +18,7 @@ import org.springframework.web.multipart.MultipartFile;
 import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.JsonMappingException;
 import com.fasterxml.jackson.databind.ObjectMapper;
+
 import com.mdtlabs.coreplatform.commonservice.common.exception.SpiceValidation;
 import com.mdtlabs.coreplatform.commonservice.common.logger.Logger;
 import com.mdtlabs.coreplatform.spiceservice.common.Constants;
@@ -27,6 +28,7 @@ import com.mdtlabs.coreplatform.spiceservice.common.dto.PrescriptionRequestDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.RequestDTO;
 import com.mdtlabs.coreplatform.spiceservice.message.SuccessCode;
 import com.mdtlabs.coreplatform.spiceservice.message.SuccessResponse;
+import com.mdtlabs.coreplatform.spiceservice.common.dto.PrescriptionPredictionDTO;
 import com.mdtlabs.coreplatform.spiceservice.prescription.service.PrescriptionService;
 
 /**
@@ -194,5 +196,19 @@ public class PrescriptionController {
         }
         return new SuccessResponse<>(SuccessCode.REFILL_PRESCRIPTION_GET, new ArrayList<>(),
                 (long) Constants.ZERO, HttpStatus.OK);
+    }
+
+    /**
+     * <p>
+     *  Get patient prescription prediction details using given request
+     * </p>
+     *
+     * @param request - prediction request dto
+     * @return PrescriptionPredictionDTO entity
+     */
+    @PostMapping("/prediction")
+    public SuccessResponse<PrescriptionPredictionDTO> getPrescriptionPrediction(@RequestBody RequestDTO request) {
+        return new SuccessResponse<>(SuccessCode.PRESCRIPTION_PREDICTION,
+                prescriptionRequestService.getPrescriptionPrediction(request), HttpStatus.OK);
     }
 }

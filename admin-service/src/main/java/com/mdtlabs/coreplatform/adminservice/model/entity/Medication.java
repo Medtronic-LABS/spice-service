@@ -6,7 +6,11 @@ import java.util.List;
 import com.vladmihalcea.hibernate.type.json.JsonBinaryType;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
+import jakarta.persistence.FetchType;
+import jakarta.persistence.JoinColumn;
+import jakarta.persistence.ManyToOne;
 import jakarta.persistence.Table;
+import jakarta.validation.constraints.NotNull;
 import lombok.Data;
 import org.hibernate.annotations.Type;
 
@@ -53,6 +57,11 @@ public class Medication extends BaseEntity {
     @Type(value = JsonBinaryType.class)
     @Column(name = FieldConstants.CODES, columnDefinition = "jsonb")
     private List<Medication.Code> codes;
+
+    @NotNull
+    @JoinColumn(name = FieldConstants.CATEGORY)
+    @ManyToOne(fetch = FetchType.LAZY)
+    private Category category;
 
     @Data
     public static class Code implements Serializable {
