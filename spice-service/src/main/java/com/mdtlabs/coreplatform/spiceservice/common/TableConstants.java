@@ -27,4 +27,5 @@ public class TableConstants {
     public static final String CALL_REGISTER = "call_register";
     public static final String FOLLOW_UP = "follow_up";
     public static final String CALL_REGISTER_DETAIL = "call_register_detail";
+    public static final String TABLE_HOUSEHOLD_MEMBER_LINK = "household_member_link";
 }
