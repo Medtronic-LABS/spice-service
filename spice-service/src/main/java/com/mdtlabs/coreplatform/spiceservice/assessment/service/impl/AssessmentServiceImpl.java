@@ -525,7 +525,7 @@ public class AssessmentServiceImpl implements AssessmentService {
     public AssessmentDTO createNcdAssessment(AssessmentDTO assessmentDTO) {
         Long cultureId = UserContextHolder.getUserDto().getCultureId();
         ScreeningLogRequestDTO screeningLogRequestDTODTO = new ScreeningLogRequestDTO();
-        screeningLogRequestDTODTO.setFhirId(assessmentDTO.getRelatedPersonFhirId());
+        screeningLogRequestDTODTO.setFhirId(assessmentDTO.getMemberReference());
         ScreeningLog screeningLog = fhirServiceApiInterface.getScreeningLog(CommonUtil.getAuthToken(),
                 CommonUtil.getClient(), screeningLogRequestDTODTO);
         if (null == cultureId) {
@@ -558,8 +558,8 @@ public class AssessmentServiceImpl implements AssessmentService {
                 CommonUtil.getClient(), assessmentDTO);
 
         if (Constants.HIGH.equals(riskLevel)) {
-            addRedRiskNotification(patientAssessmentDTO.getPatientId(), patientAssessmentDTO.getEncounter().getId(),
-                    patientAssessmentDTO.getRelatedPersonFhirId());
+            addRedRiskNotification(patientAssessmentDTO.getPatientReference(), patientAssessmentDTO.getEncounter().getId(),
+                    patientAssessmentDTO.getMemberReference());
         }
         return patientAssessmentDTO;
     }

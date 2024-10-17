@@ -68,7 +68,7 @@ public class AssessmentDTO {
 
     private Date dateOfBirth;
 
-    private String relatedPersonFhirId;
+    private String memberReference;
 
     private PatientDTO patient;
 
@@ -105,4 +105,6 @@ public class AssessmentDTO {
     private Long siteId;
 
     private Long userId;
+
+    private String patientReference;
 }

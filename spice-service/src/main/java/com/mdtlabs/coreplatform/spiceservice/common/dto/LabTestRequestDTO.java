@@ -20,4 +20,6 @@ public class LabTestRequestDTO {
 
     private String type;
 
+    private String requestFrom;
+
 }
