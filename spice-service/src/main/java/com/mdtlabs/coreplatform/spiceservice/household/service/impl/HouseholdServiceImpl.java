@@ -123,34 +123,6 @@ public class HouseholdServiceImpl implements HouseholdService {
     /**
      * {@inheritDoc}
      */
-    public List<HouseholdSequenceDTO> getHouseholdSequenceByVillages(RequestDTO request) {
-        List<HouseholdSequenceDTO> sequenceList = new ArrayList<>();
-        request.getVillageIds().forEach(villageId -> {
-            RequestDTO fhirRequest = new RequestDTO();
-            fhirRequest.setVillageId(villageId);
-            sequenceList.add(fhirServiceApiInterface.getHouseholdSequenceByVillage(CommonUtil.getAuthToken(),
-                    CommonUtil.getClient(), fhirRequest));
-        });
-        return sequenceList;
-    }
-
-    /**
-     * {@inheritDoc}
-     */
-    public List<HouseholdMemberSequenceDTO> getHouseholdMemberSequenceByVillages(RequestDTO request) {
-        List<HouseholdMemberSequenceDTO> sequenceList = new ArrayList<>();
-        request.getVillageIds().forEach(villageId -> {
-            RequestDTO fhirRequest = new RequestDTO();
-            fhirRequest.setVillageId(villageId);
-            sequenceList.addAll(fhirServiceApiInterface.getHouseholdMemberSequenceByVillage(CommonUtil.getAuthToken(),
-                    CommonUtil.getClient(), fhirRequest));
-        });
-        return sequenceList;
-    }
-
-    /**
-     * {@inheritDoc}
-     */
     public HouseholdMemberDTO updateSignature(RequestDTO request) {
         return fhirServiceApiInterface.updateSignature(CommonUtil.getAuthToken(),
                 CommonUtil.getClient(), request);

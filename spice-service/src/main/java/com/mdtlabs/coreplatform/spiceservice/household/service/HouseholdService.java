@@ -1,13 +1,11 @@
 package com.mdtlabs.coreplatform.spiceservice.household.service;
 
 
+import java.util.List;
+
 import com.mdtlabs.coreplatform.spiceservice.common.dto.HouseholdDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.HouseholdMemberDTO;
-import com.mdtlabs.coreplatform.spiceservice.common.dto.HouseholdMemberSequenceDTO;
-import com.mdtlabs.coreplatform.spiceservice.common.dto.HouseholdSequenceDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.RequestDTO;
-
-import java.util.List;
 
 /**
  * Interface for household service operations.
@@ -103,28 +101,6 @@ public interface HouseholdService {
      * @return A list of {@link HouseholdMemberDTO} objects.
      */
     List<HouseholdMemberDTO> getHouseholdMemberList(RequestDTO request);
-
-    /**
-     * Retrieves a list of household sequences by villages based on the provided criteria.
-     * <p>This method fetches a list of household sequences that match the criteria specified in the {@link RequestDTO} object,
-     * particularly focusing on village-based segmentation. It returns a list of {@link HouseholdSequenceDTO} objects representing
-     * the sequence of households within specified villages.</p>
-     *
-     * @param request The criteria for retrieving household sequences by villages as a {@link RequestDTO} object.
-     * @return A list of {@link HouseholdSequenceDTO} objects.
-     */
-    List<HouseholdSequenceDTO> getHouseholdSequenceByVillages(RequestDTO request);
-
-    /**
-     * Retrieves a list of household member sequences by villages based on the provided criteria.
-     * <p>This method fetches a list of household member sequences that match the criteria specified in the {@link RequestDTO} object,
-     * with a focus on village-based segmentation. It returns a list of {@link HouseholdMemberSequenceDTO} objects representing
-     * the sequence of household members within specified villages.</p>
-     *
-     * @param request The criteria for retrieving household member sequences by villages as a {@link RequestDTO} object.
-     * @return A list of {@link HouseholdMemberSequenceDTO} objects.
-     */
-    List<HouseholdMemberSequenceDTO> getHouseholdMemberSequenceByVillages(RequestDTO request);
 
     /**
      * Update Household member signature

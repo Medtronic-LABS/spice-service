@@ -1,26 +1,24 @@
 package com.mdtlabs.coreplatform.spiceservice.household.controller;
 
-import com.mdtlabs.coreplatform.spiceservice.common.dto.HouseholdMemberDTO;
-import com.mdtlabs.coreplatform.spiceservice.common.dto.HouseholdMemberSequenceDTO;
-import com.mdtlabs.coreplatform.spiceservice.common.dto.HouseholdSequenceDTO;
-import com.mdtlabs.coreplatform.spiceservice.common.dto.RequestDTO;
+import java.util.List;
+
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.GetMapping;
-import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.PathVariable;
+import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
 import com.mdtlabs.coreplatform.spiceservice.common.dto.HouseholdDTO;
+import com.mdtlabs.coreplatform.spiceservice.common.dto.HouseholdMemberDTO;
+import com.mdtlabs.coreplatform.spiceservice.common.dto.RequestDTO;
 import com.mdtlabs.coreplatform.spiceservice.household.service.HouseholdService;
 import com.mdtlabs.coreplatform.spiceservice.message.SuccessCode;
 import com.mdtlabs.coreplatform.spiceservice.message.SuccessResponse;
-
-import java.util.List;
 
 /**
  * Controller for managing households and their members.
@@ -137,34 +135,6 @@ public class HouseholdController {
     @PostMapping("/member/list")
     public List<HouseholdMemberDTO> getHouseholdMemberList(@RequestBody RequestDTO request) {
         return householdService.getHouseholdMemberList(request);
-    }
-
-    /**
-     * Retrieves a sequence of households by villages.
-     * <p>
-     * This endpoint accepts a {@link RequestDTO} object containing criteria for filtering households by villages and returns a list of {@link HouseholdSequenceDTO} objects representing the sequence of households.
-     * </p>
-     *
-     * @param request The criteria for retrieving household sequences by villages.
-     * @return A list of {@link HouseholdSequenceDTO} objects.
-     */
-    @PostMapping("/sequence")
-    public List<HouseholdSequenceDTO> getHouseholdSequenceByVillages(@RequestBody RequestDTO request) {
-        return householdService.getHouseholdSequenceByVillages(request);
-    }
-
-    /**
-     * Retrieves a sequence of household members by villages.
-     * <p>
-     * This endpoint accepts a {@link RequestDTO} object containing criteria for filtering household members by villages and returns a list of {@link HouseholdMemberSequenceDTO} objects representing the sequence of household members.
-     * </p>
-     *
-     * @param request The criteria for retrieving household member sequences by villages.
-     * @return A list of {@link HouseholdMemberSequenceDTO} objects.
-     */
-    @PostMapping("/member/sequence")
-    public List<HouseholdMemberSequenceDTO> getHouseholdMemberSequenceByVillages(@RequestBody RequestDTO request) {
-        return householdService.getHouseholdMemberSequenceByVillages(request);
     }
 
     /**

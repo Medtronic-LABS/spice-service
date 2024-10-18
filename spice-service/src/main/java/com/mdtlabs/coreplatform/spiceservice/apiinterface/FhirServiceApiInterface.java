@@ -12,19 +12,17 @@ import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestHeader;
 
-import  com.mdtlabs.coreplatform.spiceservice.common.dto.FilterRequestDTO;
 import com.mdtlabs.coreplatform.spiceservice.FeignConfig;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.AssessmentDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.BirthHistoryDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.DiagnosisDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.DiagnosisDTO.DiseaseDTO;
+import com.mdtlabs.coreplatform.spiceservice.common.dto.FilterRequestDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.GeneralMedicalReviewDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.GeneralMedicalReviewSummaryDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.GeneralMedicalReviewSummaryDetailsDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.HouseholdDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.HouseholdMemberDTO;
-import com.mdtlabs.coreplatform.spiceservice.common.dto.HouseholdMemberSequenceDTO;
-import com.mdtlabs.coreplatform.spiceservice.common.dto.HouseholdSequenceDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.IccmResponseDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.LabTestDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.LabTestHistoryDTO;
@@ -289,30 +287,6 @@ public interface FhirServiceApiInterface {
      */
     @PostMapping("/household/member/list")
     public List<HouseholdMemberDTO> getHouseholdMemberList(@RequestHeader("Authorization") String token, @RequestHeader("client") String client, @RequestBody RequestDTO requestDTO) throws FeignException;
-
-    /**
-     * Get Household sequence by villages
-     *
-     * @param token      auth token
-     * @param client     auth client
-     * @param requestDTO Request DTO
-     * @return HouseholdSequenceDTO
-     * @throws FeignException
-     */
-    @PostMapping("/household/sequence")
-    public HouseholdSequenceDTO getHouseholdSequenceByVillage(@RequestHeader("Authorization") String token, @RequestHeader("client") String client, @RequestBody RequestDTO requestDTO) throws FeignException;
-
-    /**
-     * Get Household member sequence by villages
-     *
-     * @param token      auth token
-     * @param client     auth client
-     * @param requestDTO Request DTO
-     * @return HouseholdMemberSequenceDTO List
-     * @throws FeignException
-     */
-    @PostMapping("/household/member/sequence")
-    public List<HouseholdMemberSequenceDTO> getHouseholdMemberSequenceByVillage(@RequestHeader("Authorization") String token, @RequestHeader("client") String client, @RequestBody RequestDTO requestDTO) throws FeignException;
 
     /**
      * Update Household member signature
