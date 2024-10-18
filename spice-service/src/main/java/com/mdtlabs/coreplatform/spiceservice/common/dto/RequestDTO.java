@@ -63,6 +63,8 @@ public class RequestDTO {
 
     private String patientReference;
 
+    private String memberReference;
+
     private String encounterId;
 
     private String childId;
