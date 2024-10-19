@@ -7,6 +7,8 @@ import org.springframework.web.multipart.MultipartFile;
 import com.mdtlabs.coreplatform.commonservice.common.model.entity.Chiefdom;
 import com.mdtlabs.coreplatform.commonservice.common.model.entity.Village;
 
+import com.mdtlabs.coreplatform.commonservice.common.model.dto.VillageDTO;
+
 /**
  * <p>
  * This an interface class for Village module you can implemented this class in any
@@ -83,4 +85,24 @@ public interface VillageService {
      */
     byte[] downloadVillageFile(Long countryId);
 
+
+    /**
+     * <p>
+     *     This method used to get and update member sequence village details based on the villageId.
+     * </p>
+     *
+     * @param id the villageId
+     * @return Long  village member sequence details.
+     */
+     Long getMemberSequenceByVillageId(Long id);
+
+    /**
+     * <p>
+     *     This method used to get village details based on the villageId and update household sequence based on village id.
+     * </p>
+     *
+     * @param id the villageId
+     * @return Long village household sequence details.
+     */
+    Long getHouseholdSequenceByVillageId(Long id);
 }

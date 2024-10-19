@@ -105,4 +105,5 @@ public class FieldConstants {
     public static final String CATEGORIES = "categories";
     public static final String APP_TYPE = "app_type";
     public static final String APP_TYPES = "app_types";
+    public static final String IS_SHOW = "is_show";
 }

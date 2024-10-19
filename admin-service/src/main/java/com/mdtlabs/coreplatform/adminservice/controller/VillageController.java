@@ -1,12 +1,10 @@
 package com.mdtlabs.coreplatform.adminservice.controller;
 
 import java.util.List;
-import java.util.Map;
-import java.util.Set;
 
+import jakarta.servlet.http.HttpServletResponse;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
-import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
@@ -18,9 +16,8 @@ import com.mdtlabs.coreplatform.adminservice.message.SuccessCode;
 import com.mdtlabs.coreplatform.adminservice.message.SuccessResponse;
 import com.mdtlabs.coreplatform.adminservice.service.VillageService;
 import com.mdtlabs.coreplatform.commonservice.common.model.dto.SearchRequestDTO;
+import com.mdtlabs.coreplatform.commonservice.common.model.dto.VillageDTO;
 import com.mdtlabs.coreplatform.commonservice.common.model.entity.Village;
-
-import jakarta.servlet.http.HttpServletResponse;
 
 /**
  * <p>
@@ -106,4 +103,31 @@ public class VillageController {
         response.setContentLength(bytes.length);
         return bytes;
     }
+
+    /**
+     * <p>
+     *     Returns the village member sequence count based on the respective village id.
+     * </p>
+     *
+     * @param requestDTO request with village id
+     * @return sequence number of patient.
+     */
+    @PostMapping("/village/member-sequence")
+    public Long getMemberSequenceByVillageId(@RequestBody SearchRequestDTO requestDTO) {
+        return villageService.getMemberSequenceByVillageId(requestDTO.getId());
+    }
+
+    /**
+     * <p>
+     *     Returns the village household sequence count based on the respective village id.
+     * </p>
+     *
+     * @param requestDTO request with village id.
+     * @return sequence number of household
+     */
+    @PostMapping("/village/household-sequence")
+    public Long getHouseholdSequenceByVillageId(@RequestBody SearchRequestDTO requestDTO) {
+        return villageService.getHouseholdSequenceByVillageId(requestDTO.getId());
+    }
+
 }

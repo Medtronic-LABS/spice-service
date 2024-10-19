@@ -3,6 +3,8 @@ package com.mdtlabs.coreplatform.spiceservice.household.service;
 import java.util.ArrayList;
 import java.util.List;
 
+import static org.mockito.Mockito.when;
+
 import com.fasterxml.jackson.databind.ObjectMapper;
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.Test;
@@ -13,16 +15,12 @@ import org.mockito.junit.jupiter.MockitoExtension;
 import org.mockito.junit.jupiter.MockitoSettings;
 import org.mockito.quality.Strictness;
 
-import static org.mockito.Mockito.when;
-
 import com.mdtlabs.coreplatform.commonservice.common.CommonUtil;
 import com.mdtlabs.coreplatform.spiceservice.apiinterface.FhirServiceApiInterface;
 import com.mdtlabs.coreplatform.spiceservice.common.TestConstants;
 import com.mdtlabs.coreplatform.spiceservice.common.TestDataProvider;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.HouseholdDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.HouseholdMemberDTO;
-import com.mdtlabs.coreplatform.spiceservice.common.dto.HouseholdMemberSequenceDTO;
-import com.mdtlabs.coreplatform.spiceservice.common.dto.HouseholdSequenceDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.RequestDTO;
 import com.mdtlabs.coreplatform.spiceservice.household.service.impl.HouseholdServiceImpl;
 
@@ -156,46 +154,6 @@ class HouseholdServiceTest {
 
         //then
         List<HouseholdMemberDTO> response = householdService.getHouseholdMemberList(requestDTO);
-        Assertions.assertNotNull(response);
-        TestDataProvider.cleanUp();
-    }
-
-    @Test
-    void getHouseholdSequenceByVillages() {
-        //given
-        TestDataProvider.init();
-        TestDataProvider.getStaticMock();
-        HouseholdSequenceDTO householdSequenceDTO = TestDataProvider.getHouseholdSequenceDTO();
-        RequestDTO requestDTO = new RequestDTO();
-        requestDTO.setVillageIds(List.of(TestConstants.STRING_ONE));
-        requestDTO.setSkip(TestConstants.INT_ZERO);
-        requestDTO.setLimit(TestConstants.INT_ONE);
-
-        //when
-        when(fhirServiceApiInterface.getHouseholdSequenceByVillage(CommonUtil.getAuthToken(), CommonUtil.getClient(),requestDTO)).thenReturn(householdSequenceDTO);
-
-        //then
-        List<HouseholdSequenceDTO> response = householdService.getHouseholdSequenceByVillages(requestDTO);
-        Assertions.assertNotNull(response);
-        TestDataProvider.cleanUp();
-    }
-
-    @Test
-    void getHouseholdMemberSequenceByVillages() {
-        //given
-        TestDataProvider.init();
-        TestDataProvider.getStaticMock();
-        HouseholdMemberSequenceDTO householdMemberSequenceDTO = TestDataProvider.getHouseholdMemberSequenceDTO();
-        RequestDTO requestDTO = new RequestDTO();
-        requestDTO.setVillageIds(List.of(TestConstants.STRING_ONE));
-        requestDTO.setSkip(TestConstants.INT_ZERO);
-        requestDTO.setLimit(TestConstants.INT_ONE);
-
-        //when
-        when(fhirServiceApiInterface.getHouseholdMemberSequenceByVillage(CommonUtil.getAuthToken(), CommonUtil.getClient(),requestDTO)).thenReturn(List.of(householdMemberSequenceDTO));
-
-        //then
-        List<HouseholdMemberSequenceDTO> response = householdService.getHouseholdMemberSequenceByVillages(requestDTO);
         Assertions.assertNotNull(response);
         TestDataProvider.cleanUp();
     }
