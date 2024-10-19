@@ -3,7 +3,8 @@ package com.mdtlabs.coreplatform.spiceservice.medicalreview.controller;
 import java.util.Map;
 
 import com.mdtlabs.coreplatform.spiceservice.common.dto.ConfirmDiagnosisDTO;
-import com.mdtlabs.coreplatform.spiceservice.common.dto.DiagnosisDTO;
+
+import com.mdtlabs.coreplatform.spiceservice.common.dto.NCDMedicalReviewHistoryDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.PatientStatusDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.PsychologyDTO;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -410,6 +411,45 @@ public class MedicalReviewController {
     @PostMapping("/patient-psychology/list")
     public SuccessResponse<PsychologyDTO> getPsychologyNotes(@RequestBody PsychologyDTO request) {
         return new SuccessResponse<>(SuccessCode.PATIENT_PSYCHOLOGY_RETRIEVED_SUCCESSFULLY, medicalReviewService.getPsychologyDataByUserIdAndRelatedPersonId(request), HttpStatus.OK) ;
+    }
+
+    /**
+     * Gets medical review count.
+     *
+     * @param request - request dto
+     * @return SuccessResponse - response
+     */
+    @PostMapping("/count")
+    public SuccessResponse<Map<String, Integer>> getMedicalReviewCount(@RequestBody RequestDTO request) {
+        return new SuccessResponse<>(SuccessCode.GET_MEDICAL_REVIEW_COUNT,
+                medicalReviewService.getMedicalReviewCount(request), HttpStatus.OK);
+    }
+
+
+    /**
+     * The function retrieves NCD medical review history based on the provided
+     * `MedicalReviewRequestDTO`.
+     *
+     * @param medicalReviewRequestDTO {@link MedicalReviewRequestDTO} It contains details such as patient information, medical
+     *                                history, and any other relevant data needed to retrieve the NCD history
+     * @return {@link SuccessResponse} The history based on given request is retrieved.
+     */
+    @PostMapping("/ncd/history-list")
+    public SuccessResponse<NCDMedicalReviewHistoryDTO> getNCDMedicalReviewHistory(@RequestBody MedicalReviewRequestDTO medicalReviewRequestDTO) {
+        return new SuccessResponse<>(SuccessCode.GET_MEDICAL_REVIEW_LIST, medicalReviewService.getNCDMedicalReviewHistory(medicalReviewRequestDTO), HttpStatus.OK);
+    }
+
+    /**
+     * The function  retrieves the NCD medical review summary history
+     * based on the provided `MedicalReviewRequestDTO`.
+     *
+     * @param medicalReviewRequestDTO {@link MedicalReviewRequestDTO} It contains details such as patient information, medical
+     *                                history, and any other relevant data needed to retrieve the NCD history
+     * @return {@link SuccessResponse} The history based on given request is retrieved.
+     */
+    @PostMapping("/ncd/history-summary")
+    public SuccessResponse<NCDMedicalReviewHistoryDTO> getNCDMedicalReviewSummaryHistory(@RequestBody MedicalReviewRequestDTO medicalReviewRequestDTO) {
+        return new SuccessResponse<>(SuccessCode.GET_MEDICAL_REVIEW_SUMMARY, medicalReviewService.getNCDMedicalReviewSummaryHistory(medicalReviewRequestDTO), HttpStatus.OK);
     }
 }
 

@@ -169,6 +169,6 @@ public class PrescriptionServiceImpl implements PrescriptionService {
      */
     @Override
     public List<PrescriptionDTO> getRefillPrescriptionHistory(RequestDTO request) {
-        return fhirServiceApiInterface.getPrecriptionDispenseHistory(CommonUtil.getAuthToken(), CommonUtil.getClient(), request);
+        return fhirServiceApiInterface.getPrescriptionDispenseHistory(CommonUtil.getAuthToken(), CommonUtil.getClient(), request);
     }
 }

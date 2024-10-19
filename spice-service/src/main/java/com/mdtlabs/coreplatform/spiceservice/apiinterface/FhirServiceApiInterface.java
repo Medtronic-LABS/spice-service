@@ -13,6 +13,7 @@ import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestHeader;
 
+import com.mdtlabs.coreplatform.commonservice.common.Constants;
 import com.mdtlabs.coreplatform.spiceservice.FeignConfig;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.AssessmentDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.BioDataDTO;
@@ -40,6 +41,7 @@ import com.mdtlabs.coreplatform.spiceservice.common.dto.MedicalReviewPregnancySu
 import com.mdtlabs.coreplatform.spiceservice.common.dto.MedicalReviewRequestDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.MotherNeonateDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.NCDMedicalReviewDTO;
+import com.mdtlabs.coreplatform.spiceservice.common.dto.NCDMedicalReviewHistoryDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.NcdMedicalReviewResponse;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.ObservationDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.PatientBpLogsDTO;
@@ -1154,7 +1156,7 @@ public interface FhirServiceApiInterface {
      * @return list of PrescriptionDTO object.
      */
     @PostMapping("/prescription-request/dispense-prescription/history")
-    List<PrescriptionDTO> getPrecriptionDispenseHistory(@RequestHeader("Authorization") String authToken,
+    List<PrescriptionDTO> getPrescriptionDispenseHistory(@RequestHeader("Authorization") String authToken,
                                                      @RequestHeader("client") String client,
                                                      @RequestBody RequestDTO requestData);
 
@@ -1204,4 +1206,45 @@ public interface FhirServiceApiInterface {
     void deletePatientNutritionLifestyle(@RequestHeader("Authorization") String token,
                                                 @RequestHeader("client") String client,
                                                 @RequestBody PatientNutritionLifestyle patientNutritionLifestyle);
+
+    /**
+     * <p>
+     * Gets medical review count.
+     * </p>
+     *
+     * @param authToken  {@link String} The "Authorization" header is typically used to send a token or credentials to
+     *                  authenticate the user making the request is given.
+     * @param client - client to authenticate.
+     * @param request   - request dto with Patient ID.
+     * @return Map with Prescription and Medical Review count.
+     */
+    @PostMapping("/medical-review/count")
+    Map<String, Integer> getMedicalReviewCount(@RequestHeader(Constants.AUTHORIZATION_HEADER) String authToken,
+            @RequestHeader(Constants.CLIENT) String client, @RequestBody RequestDTO request);
+
+/**
+     * This function retrieves NCD medical review history based on the provided request data and
+     * authorization token.
+     *
+     * @param token      {@link String} This authorization token from the request header.
+     * @param client     {@link String} It is from the request header.
+     * @param requestDTO {@link MedicalReviewRequestDTO} It contains the  necessary information for the medical review summary history request.
+     * @return A {@link NCDMedicalReviewHistoryDTO} object is being returned
+     */
+    @PostMapping("/medical-review/ncd/history-list")
+    NCDMedicalReviewHistoryDTO getNCDMedicalReviewHistory(@RequestHeader("Authorization") String token,
+                                                        @RequestHeader("client") String client, @RequestBody MedicalReviewRequestDTO requestDTO);
+
+    /**
+     * This function retrieves the summary history of NCD medical reviews based on the provided request
+     * data and authorization token.
+     *
+     * @param token      {@link String} This authorization token from the request header.
+     * @param client     {@link String} It is from the request header.
+     * @param requestDTO {@link MedicalReviewRequestDTO} It contains the  necessary information for the medical review summary history request.
+     * @return A {@link NCDMedicalReviewHistoryDTO} object is being returned
+     */
+    @PostMapping("/medical-review/ncd/history-summary")
+    NCDMedicalReviewHistoryDTO getNCDMedicalReviewSummaryHistory(@RequestHeader("Authorization") String token,
+                                                                 @RequestHeader("client") String client, @RequestBody MedicalReviewRequestDTO requestDTO);
 }

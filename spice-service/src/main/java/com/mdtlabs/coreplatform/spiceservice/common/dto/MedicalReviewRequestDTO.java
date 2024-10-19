@@ -1,5 +1,7 @@
 package com.mdtlabs.coreplatform.spiceservice.common.dto;
 
+import java.util.List;
+
 import lombok.Data;
 
 /**
@@ -28,4 +30,7 @@ public class MedicalReviewRequestDTO {
 
     private String encounterReference;
 
+    private List<String> diagnosisType;
+
+    private String patientVisitId;
 }

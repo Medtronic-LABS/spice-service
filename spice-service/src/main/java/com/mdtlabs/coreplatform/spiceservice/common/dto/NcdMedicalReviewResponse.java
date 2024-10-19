@@ -1,10 +1,10 @@
 package com.mdtlabs.coreplatform.spiceservice.common.dto;
 
-import lombok.Data;
-
 import java.util.Date;
-import java.util.ArrayList;
-import java.util.List;
+import java.util.LinkedHashSet;
+import java.util.Set;
+
+import lombok.Data;
 
 /**
  * This class is a Data Transfer object for NCD medical review response.
@@ -28,9 +28,9 @@ public class NcdMedicalReviewResponse {
 
     private Date estimatedDeliveryDate;
 
-    private List<String> physicalExams = new ArrayList<>();
+    private Set<String> physicalExams = new LinkedHashSet<>();
 
-    private List<String> complaints = new ArrayList<>();
+    private Set<String> complaints = new LinkedHashSet<>();
 
     private String physicalExamComments;
 
@@ -38,10 +38,16 @@ public class NcdMedicalReviewResponse {
 
     private Date reviewedAt;
 
-    private String clinicalNote;  
+    private String clinicalNote;
 
-    private List<String> comorbities = new ArrayList<>();
+    private Set<String> comorbities = new LinkedHashSet<>();
 
-    private List<String> complications = new ArrayList<>();
-    
+    private Set<String> complications = new LinkedHashSet<>();
+
+    private Set<String> prescriptions = new LinkedHashSet<>();
+
+    private Set<String> investigations = new LinkedHashSet<>();
+
+    private ConfirmDiagnosisDTO confirmDiagnosis;
+
 }

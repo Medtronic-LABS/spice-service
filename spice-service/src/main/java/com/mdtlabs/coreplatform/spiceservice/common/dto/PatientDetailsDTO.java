@@ -120,6 +120,10 @@ public class PatientDetailsDTO {
 
     private String phq4score;
 
+    private String phq4FirstScore;
+
+    private String phq4SecondScore;
+
     private String gad7Score;
 
     private String gad7RiskLevel;
