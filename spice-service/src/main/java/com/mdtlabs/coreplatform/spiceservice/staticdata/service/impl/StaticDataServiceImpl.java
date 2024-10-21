@@ -31,7 +31,6 @@ import com.mdtlabs.coreplatform.commonservice.common.CommonUtil;
 import com.mdtlabs.coreplatform.commonservice.common.contexts.UserContextHolder;
 import com.mdtlabs.coreplatform.commonservice.common.contexts.UserSelectedTenantContextHolder;
 import com.mdtlabs.coreplatform.commonservice.common.exception.SpiceValidation;
-import com.mdtlabs.coreplatform.commonservice.common.model.dto.DosageFrequencyDTO;
 import com.mdtlabs.coreplatform.commonservice.common.model.dto.RoleDTO;
 import com.mdtlabs.coreplatform.commonservice.common.exception.Validation;
 import com.mdtlabs.coreplatform.commonservice.common.logger.Logger;
@@ -115,7 +114,6 @@ import com.mdtlabs.coreplatform.spiceservice.staticdata.repository.UnitRepositor
 import com.mdtlabs.coreplatform.spiceservice.staticdata.service.FormMetaService;
 import com.mdtlabs.coreplatform.spiceservice.staticdata.service.StaticDataService;
 import com.mdtlabs.coreplatform.commonservice.common.OrganizationUtil;
-import com.mdtlabs.coreplatform.commonservice.common.model.entity.Organization;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.MenuDTO;
 
 /**
@@ -290,11 +288,12 @@ public class StaticDataServiceImpl implements StaticDataService {
                 UserContextHolder.getUserDto().getOrganizations().stream().map(BaseEntity::getId).toList());
 
         Set<VillageDTO> villages = new HashSet<>();
-        Set<Long> clinicalIds = new HashSet<>();
+        Set<Long> workflowIds = new HashSet<>();
         response.setCultures(cultureRepository.findByIsDeletedFalseAndIsActiveTrue());
         response.setIdentityTypes(Constants.CLIENT_IDENTITY_TYPES);
         tenantHealthFacilities.forEach(healthFacility -> {
-            clinicalIds.addAll(healthFacility.getClinicalWorkflows().stream().map(BaseEntity::getId).toList());
+            workflowIds.addAll(healthFacility.getClinicalWorkflows().stream().map(BaseEntity::getId).toList());
+            workflowIds.addAll(healthFacility.getCustomizedWorkflows().stream().map(BaseEntity::getId).toList());
             if (tenantId.equals(healthFacility.getTenantId())) {
                 response.setDefaultHealthFacility(healthFacility);
             }
@@ -308,7 +307,7 @@ public class StaticDataServiceImpl implements StaticDataService {
         response.setChiefdoms(adminServiceApiInterface.getChiefdomsByCountryId(CommonUtil.getAuthToken(), tenantId, userDTO.getCountry().getId()));
         response.setPrograms(adminServiceApiInterface.getPrograms(CommonUtil.getAuthToken(), CommonUtil.getClient(),
                 tenantHealthFacilities.stream().map(HealthFacilityDTO::getId).toList()));
-        response.setClinicalIds(clinicalIds);
+        response.setWorkflowIds(workflowIds);
         response.setUserHealthFacilities(tenantHealthFacilities);
         List<HealthFacilityDTO> healthFacilities = adminServiceApiInterface.getHealthFacilitiesByChiefdom(
                 CommonUtil.getAuthToken(), userDTO.getClient(),
