@@ -1,6 +1,6 @@
 package com.mdtlabs.coreplatform.spiceservice.householdmemberlink.controller;
 
-import com.mdtlabs.coreplatform.spiceservice.common.dto.HouseholdDTO;
+import com.mdtlabs.coreplatform.spiceservice.common.dto.HouseholdMemberDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.HouseholdMemberLinkDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.RequestDTO;
 import com.mdtlabs.coreplatform.spiceservice.householdmemberlink.service.HouseholdMemberLinkService;
@@ -41,6 +41,32 @@ public class HouseholdMemberLinkController {
     @PostMapping("/list")
     public List<HouseholdMemberLinkDTO> getHouseholdMemberLinkList(@RequestBody RequestDTO request) {
         return householdMemberlinkService.getHouseholdMemberLinkList(request);
+    }
+
+    /**
+     * Create Household member link Notification
+     * <p>
+     * Accepts a {@link HouseholdMemberLinkDTO} object as input
+     * </p>
+     *
+     * @param householdMemberLinkDTO HouseholdMemberLinkDTO
+     */
+    @PostMapping("/update")
+    public void updateHouseholdMemberLink(@RequestBody HouseholdMemberLinkDTO householdMemberLinkDTO) {
+        householdMemberlinkService.updateHouseholdMemberLink(householdMemberLinkDTO);
+    }
+
+    /**
+     * Update member with household details
+     * <p>
+     * Accepts a {@link HouseholdMemberDTO} object as input
+     * </p>
+     *
+     * @param householdMemberDto HouseholdMemberDTO
+     */
+    @PostMapping("/update-member")
+    public void updateMemberLink(@RequestBody List<HouseholdMemberDTO> householdMemberDto) {
+        householdMemberlinkService.updateMemberLink(householdMemberDto);
     }
 
 }

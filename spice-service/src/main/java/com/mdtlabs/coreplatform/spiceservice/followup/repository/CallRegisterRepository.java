@@ -44,7 +44,8 @@ public interface CallRegisterRepository extends JpaRepository<CallRegister, Long
             "and cr.next_visit_date <= :endDate) or (cr.type = 'REFERRED' and cr.encounter_date + INTERVAL '2 " +
             "days' >= :startDate " +
             "and cr.encounter_date + INTERVAL '2 days' <= :endDate) or (cr.type = 'MEDICAL_REVIEW' and " +
-            "cr.next_visit_date >= :startDate " + "and cr.next_visit_date <= :endDate)))";
+            "cr.next_visit_date >= :startDate " + "and cr.next_visit_date <= :endDate))) " +
+            "and cr.type in (:appointmentTypes)";
 
     String GET_CALL_REGISTER_DETAILS_BY_VILLAGE_ID = "select cr.patient_id as patientId, cr.patient_status as " +
             "patientStatus, cr.is_completed as completed, cr.created_by as createdBy, cr.updated_by as updatedBy, " +
@@ -54,7 +55,8 @@ public interface CallRegisterRepository extends JpaRepository<CallRegister, Long
             "join call_register_detail crd on crd.call_register_id = cr.id where" +
             " (COALESCE(:villageIds) is null OR (cr.village_id in (:villageIds)))" +
             " and (cast(:startDate as Date) is null OR " +
-            "(crd.call_date >= :startDate and crd.call_date <= :endDate))";
+            "(crd.call_date >= :startDate and crd.call_date <= :endDate)) " +
+            "and cr.type in (:appointmentTypes)";
 
     /**
      * Find a CallRegister by id
@@ -91,7 +93,7 @@ public interface CallRegisterRepository extends JpaRepository<CallRegister, Long
      */
     @Query(value = GET_CALL_REGISTER_BY_VILLAGE_ID, nativeQuery = true)
     List<Map<String, Object>> findByVillageIds(@Param(Constants.VILLAGE_IDS) Set<String> villageIds, @Param(Constants.START_DATE) Date startDate,
-                                               @Param(Constants.END_DATE) Date endDate);
+                                               @Param(Constants.END_DATE) Date endDate, @Param(Constants.APPOINTMENT_TYPES) List<AppointmentType> appointmentTypes);
 
     /**
      * Find a list of CallRegister by village IDs and user IDs.
@@ -101,7 +103,7 @@ public interface CallRegisterRepository extends JpaRepository<CallRegister, Long
      */
     @Query(value = GET_CALL_REGISTER_DETAILS_BY_VILLAGE_ID, nativeQuery = true)
     List<Map<String, Object>> findCallRegisterByVillageIdsWithDetails(@Param(Constants.VILLAGE_IDS) Set<String> villageIds, @Param(Constants.START_DATE) Date startDate,
-                                               @Param(Constants.END_DATE) Date endDate);
+                                               @Param(Constants.END_DATE) Date endDate, @Param(Constants.APPOINTMENT_TYPES) List<AppointmentType> appointmentTypes);
 
 
     /**
@@ -125,4 +127,12 @@ public interface CallRegisterRepository extends JpaRepository<CallRegister, Long
      */
     List<CallRegister> findByMemberIdAndIsCompletedAndIsDeletedFalse(String memberId, Boolean isCompleted);
 
+    /**
+     * Find a  CallRegister by memberId and Type
+     *
+     * @param memberId - Member Id
+     * @param type     - Is completed
+     * @return CallRegister
+     */
+    CallRegister findByMemberIdAndTypeAndIsDeletedFalse(String memberId, AppointmentType type);
 }

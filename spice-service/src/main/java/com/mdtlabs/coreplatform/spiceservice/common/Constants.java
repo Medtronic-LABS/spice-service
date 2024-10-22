@@ -14,6 +14,7 @@ public class Constants {
     public static final String FOLLOW_UP_COND_CALL = "FollowUpCondCall";
     public static final String START_DATE = "startDate";
     public static final String END_DATE = "endDate";
+    public static final String APPOINTMENT_TYPES = "appointmentTypes";
 
     private Constants() {
     }
@@ -156,4 +157,6 @@ public class Constants {
     public static final String PNC_VISIT = "PNC Visit";
     public static final String STATE_OF_PERINEUM = "state_of_perineum";
     public static final String UNASSIGNED = "Unassigned";
+    public static final String ASSIGNED = "Assigned";
+    public static final Long LONG_ZERO = 0L;
 }
