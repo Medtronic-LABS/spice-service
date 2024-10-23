@@ -98,12 +98,12 @@ class PerformanceMonitoringServiceImplTest {
         HashSet<String> set = new HashSet<>();
         set.add(null);
 
-        when(callRegisterRepository.findByVillageIds(any(), any(), any())).thenReturn(callRegisters);
+        when(callRegisterRepository.findByVillageIds(any(), any(), any(), any())).thenReturn(callRegisters);
 
         // when
         when(userServiceApiInterface.getUsersByPeerSupervisorId(CommonUtil.getAuthToken(),
                 CommonUtil.getAuthCookie(), CommonUtil.getClient(), searchRequestDTO)).thenReturn(List.of(new UserVillageDTO(), new UserVillageDTO()));
-        when(callRegisterRepository.findCallRegisterByVillageIdsWithDetails(any(), any(), any()))
+        when(callRegisterRepository.findCallRegisterByVillageIdsWithDetails(any(), any(), any(), any()))
                 .thenReturn(new ArrayList<>(Arrays.asList(Map.of("createdBy", "1"), Map.of("patientId", "456"))));
         when(fhirServiceApiInterface.getPerformanceMonitoringReport(
                 CommonUtil.getAuthToken(), CommonUtil.getClient(), requestDTO)).thenReturn(reports);
@@ -111,7 +111,7 @@ class PerformanceMonitoringServiceImplTest {
 
         // then
         TestDataProvider.cleanUp();
-        verify(callRegisterRepository, times(1)).findByVillageIds(any(), any(), any());
+        verify(callRegisterRepository, times(1)).findByVillageIds(any(), any(), any(), any());
     }
 
     @Test

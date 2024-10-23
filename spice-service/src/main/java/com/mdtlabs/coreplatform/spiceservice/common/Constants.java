@@ -16,6 +16,7 @@ public class Constants {
     public static final Integer FOUR = 4;
     public static final String STRING_ONE = "1";
     public static final Long LONG_ONE = 1L;
+    public static final String APPOINTMENT_TYPES = "appointmentTypes";
 
     private Constants() {
     }
@@ -296,4 +297,6 @@ public class Constants {
     public static final String REGISTER = "registration";
     public static final String MY_PATIENTS = "my_patients";
 
+    public static final String ASSIGNED = "Assigned";
+    public static final Long LONG_ZERO = 0L;
 }

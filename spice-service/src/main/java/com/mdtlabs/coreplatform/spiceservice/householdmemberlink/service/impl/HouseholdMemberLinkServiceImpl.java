@@ -1,10 +1,16 @@
 package com.mdtlabs.coreplatform.spiceservice.householdmemberlink.service.impl;
 
+import com.mdtlabs.coreplatform.spiceservice.common.dto.CallRegisterDetailDTO;
+import com.mdtlabs.coreplatform.spiceservice.common.enumeration.AppointmentType;
+import com.mdtlabs.coreplatform.spiceservice.common.model.CallRegister;
+import com.mdtlabs.coreplatform.spiceservice.common.model.CallRegisterDetail;
 import com.mdtlabs.coreplatform.spiceservice.common.model.HouseholdMemberLink;
 import com.mdtlabs.coreplatform.spiceservice.common.Constants;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.HouseholdMemberDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.HouseholdMemberLinkDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.RequestDTO;
+import com.mdtlabs.coreplatform.spiceservice.followup.repository.CallRegisterDetailRepository;
+import com.mdtlabs.coreplatform.spiceservice.followup.repository.CallRegisterRepository;
 import com.mdtlabs.coreplatform.spiceservice.householdmemberlink.respository.HouseholdMemberLinkRepository;
 import com.mdtlabs.coreplatform.spiceservice.householdmemberlink.service.HouseholdMemberLinkService;
 import org.modelmapper.ModelMapper;
@@ -13,12 +19,19 @@ import org.springframework.stereotype.Service;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Objects;
 
 @Service
 public class HouseholdMemberLinkServiceImpl implements HouseholdMemberLinkService {
 
     @Autowired
     HouseholdMemberLinkRepository householdMemberLinkRepository;
+
+    @Autowired
+    private CallRegisterRepository callRegisterRepository;
+
+    @Autowired
+    private CallRegisterDetailRepository callRegisterDetailRepository;
 
     /**
      * {@inheritDoc}
@@ -45,5 +58,54 @@ public class HouseholdMemberLinkServiceImpl implements HouseholdMemberLinkServic
                 requestDTO.getCurrentSyncTime());
         return householdMemberLinks != null ? householdMemberLinks.stream().map(householdMemberLink -> mapper.map(householdMemberLink, HouseholdMemberLinkDTO.class)).toList()
                 : new ArrayList<>();
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    @Override
+    public void updateHouseholdMemberLink(HouseholdMemberLinkDTO householdMemberLinkDTO) {
+        ModelMapper mapper = new ModelMapper();
+        if (Objects.nonNull(householdMemberLinkDTO.getCallRegisterDetail())) {
+            CallRegister existingCallRegister = callRegisterRepository.findByMemberIdAndTypeAndIsDeletedFalse(householdMemberLinkDTO.getMemberId(), AppointmentType.HH_MAPPING);
+            CallRegister callRegister = Objects.nonNull(existingCallRegister) ? existingCallRegister : mapper.map(householdMemberLinkDTO, CallRegister.class);
+            long existingAttempt = callRegister.getAttempts();
+            callRegister.setAttempts(existingAttempt + householdMemberLinkDTO.getCallRegisterDetail().size());
+            callRegister.setCreatedBy(householdMemberLinkDTO.getProvenance().getSpiceUserId());
+            callRegister.setUpdatedBy(householdMemberLinkDTO.getProvenance().getSpiceUserId());
+            callRegister.setType(AppointmentType.HH_MAPPING);
+            callRegister = callRegisterRepository.save(callRegister);
+            for (CallRegisterDetailDTO householdMemberLinkDetail : householdMemberLinkDTO.getCallRegisterDetail()) {
+                CallRegisterDetail callRegisterDetail = new CallRegisterDetail();
+                callRegisterDetail.setCallRegisterId(callRegister.getId());
+                callRegisterDetail.setCallDate(householdMemberLinkDetail.getCallDate());
+                callRegisterDetail.setAttempts(++existingAttempt);
+                callRegisterDetail.setCreatedBy(householdMemberLinkDTO.getProvenance().getSpiceUserId());
+                callRegisterDetail.setUpdatedBy(householdMemberLinkDTO.getProvenance().getSpiceUserId());
+                callRegisterDetail.setDuration(householdMemberLinkDetail.getDuration());
+                callRegisterDetailRepository.save(callRegisterDetail);
+            }
+        }
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    @Override
+    public void updateMemberLink(List<HouseholdMemberDTO> householdMemberDto) {
+        List<String> memberIds = householdMemberDto.stream()
+                .map(HouseholdMemberDTO::getId)
+                .toList();
+        List<HouseholdMemberLink> householdMemberLinks = householdMemberLinkRepository.findByMemberIdInAndIsDeletedFalseAndIsActiveTrue(memberIds);
+        List<HouseholdMemberLink> householdMemberLinkResponse = new ArrayList<>();
+        householdMemberDto.forEach(member -> {
+            HouseholdMemberLink houseMember = householdMemberLinks.stream().filter(m -> m.getMemberId().equals(member.getId())).findFirst().orElse(null);
+            if (Objects.nonNull(houseMember)) {
+                houseMember.setStatus(Constants.ASSIGNED);
+                houseMember.setHouseholdId(member.getHouseholdId());
+                householdMemberLinkResponse.add(houseMember);
+            }
+        });
+        householdMemberLinkRepository.saveAll(householdMemberLinkResponse);
     }
 }

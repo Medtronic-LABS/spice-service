@@ -27,7 +27,7 @@ public interface HouseholdMemberLinkRepository extends JpaRepository<HouseholdMe
             " (COALESCE(:villageIds) is null OR (householdMemberLink.villageId in (:villageIds)))" +
             " and (cast(:lastSyncTime as Date) is null OR (householdMemberLink.updatedAt > :lastSyncTime))" +
             " and (cast(:currentSyncTime as Date) is null OR (householdMemberLink.updatedAt <= :currentSyncTime))" +
-            " and householdMemberLink.status = :Unassigned" +
+            " and (cast(:lastSyncTime as Date) is not null OR householdMemberLink.status = :Unassigned)" +
             " and householdMemberLink.isActive=true" +
             " and householdMemberLink.isDeleted=false";
 
@@ -41,4 +41,11 @@ public interface HouseholdMemberLinkRepository extends JpaRepository<HouseholdMe
                                                @Param(Constants.UNASSIGNED) String unassigned,
                                                @Param(Constants.LAST_SYNC_TIME) Date lastSyncTime,
                                                @Param(Constants.CURRENT_SYNC_TIME) Date currentSyncTime);
+
+    /**
+     * API to get all Member List on memberId.
+     *
+     * @return List</ HouseholdMemberLink>
+     */
+    List<HouseholdMemberLink> findByMemberIdInAndIsDeletedFalseAndIsActiveTrue(List<String> memberIds);
 }

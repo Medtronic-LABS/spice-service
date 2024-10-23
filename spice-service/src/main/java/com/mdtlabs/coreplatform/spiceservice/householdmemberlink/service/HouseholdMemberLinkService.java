@@ -3,6 +3,7 @@ package com.mdtlabs.coreplatform.spiceservice.householdmemberlink.service;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.HouseholdMemberDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.HouseholdMemberLinkDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.RequestDTO;
+import org.springframework.http.ResponseEntity;
 
 import java.util.List;
 
@@ -38,4 +39,24 @@ public interface HouseholdMemberLinkService {
      * @return The created list{@link HouseholdMemberLinkDTO} object.
      */
     List<HouseholdMemberLinkDTO> getHouseholdMemberLinkList(RequestDTO requestDTO);
+
+    /**
+     * Create Household member link notification
+     * <p>
+     * This method is responsible for Creating member link notification. {@link HouseholdMemberLinkDTO} details.
+     * </p>
+     *
+     * @param householdMemberLinkDTO {@link HouseholdMemberLinkDTO} object.
+     */
+    void updateHouseholdMemberLink(HouseholdMemberLinkDTO householdMemberLinkDTO);
+
+    /**
+     * Update member with household details
+     * <p>
+     * This method is responsible for updating member link notification. {@link HouseholdMemberDTO} details.
+     * </p>
+     *
+     * @param householdMemberDto {@link HouseholdMemberDTO} object.
+     */
+    void updateMemberLink(List<HouseholdMemberDTO> householdMemberDto);
 }
