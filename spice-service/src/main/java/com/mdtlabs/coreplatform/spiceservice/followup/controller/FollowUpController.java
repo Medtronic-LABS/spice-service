@@ -29,8 +29,11 @@ import java.util.List;
 @Validated
 public class FollowUpController {
 
-    @Autowired
-    private FollowUpService followUpService;
+    private final FollowUpService followUpService;
+
+    public FollowUpController(FollowUpService followUpService) {
+        this.followUpService = followUpService;
+    }
 
     /**
      * Creates a follow-up record for a household member.

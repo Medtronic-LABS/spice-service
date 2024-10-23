@@ -63,7 +63,6 @@ public class PrescriptionServiceTest {
 
     @BeforeEach
     public void setUp() {
-        MockitoAnnotations.openMocks(this);
     }
 
     @Test
@@ -131,6 +130,7 @@ public class PrescriptionServiceTest {
     void getPrescriptions() {
         //given
         RequestDTO requestDTO = new RequestDTO();
+        requestDTO.setPrescriptionId("123");
         TestDataProvider.init();
         TestDataProvider.getStaticMock();
 

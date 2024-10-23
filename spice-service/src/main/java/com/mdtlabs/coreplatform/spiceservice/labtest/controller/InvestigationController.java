@@ -29,8 +29,11 @@ import com.mdtlabs.coreplatform.spiceservice.message.SuccessResponse;
 @RequestMapping("/investigation")
 public class InvestigationController {
 
-    @Autowired
-    private InvestigationService investigationService;
+    private final InvestigationService investigationService;
+
+    public InvestigationController(InvestigationService investigationService) {
+        this.investigationService = investigationService;
+    }
 
     /**
      * <p>

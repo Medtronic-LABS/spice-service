@@ -54,20 +54,23 @@ import com.mdtlabs.coreplatform.commonservice.common.util.StringUtil;
 @Service
 public class VillageServiceImpl implements VillageService {
 
-    @Autowired
-    private ChiefdomRepository chiefdomRepository;
+    private final ChiefdomRepository chiefdomRepository;
 
-    @Autowired
-    private DistrictRepository districtRepository;
+    private final DistrictRepository districtRepository;
 
-    @Autowired
-    private VillageRepository villageRepository;
+    private final VillageRepository villageRepository;
 
-    @Autowired
-    private OrganizationRepository organizationRepository;
+    private final OrganizationRepository organizationRepository;
 
-    @Autowired
-    private RedisTemplate<String, Map<Long, List<Long>>> redisTemplate;
+    private final RedisTemplate<String, Map<Long, List<Long>>> redisTemplate;
+
+    public VillageServiceImpl(ChiefdomRepository chiefdomRepository, DistrictRepository districtRepository, VillageRepository villageRepository, OrganizationRepository organizationRepository, RedisTemplate<String, Map<Long, List<Long>>> redisTemplate) {
+        this.chiefdomRepository = chiefdomRepository;
+        this.districtRepository = districtRepository;
+        this.villageRepository = villageRepository;
+        this.organizationRepository = organizationRepository;
+        this.redisTemplate = redisTemplate;
+    }
 
     /**
      * Populates metadata maps with region details.
@@ -166,15 +169,16 @@ public class VillageServiceImpl implements VillageService {
                             String cellValue = formatter.formatCellValue(cell);
                             rowMap.put(getHeader(cell, formatter), cellValue);
                         }
-                        Long countryId = null;
-                        Long districtId = null;
-                        Long chiefdomId = null;
-                        Long villageId = null;
 
-                        String countryName = rowMap.get(AdminConstants.COUNTRY);
-                        String districtName = rowMap.get(AdminConstants.DISTRICT);
-                        String chiefdomName = rowMap.get(AdminConstants.CHIEFDOM);
-                        String villageName = rowMap.get(AdminConstants.VILLAGE);
+                        Long countryId;
+                        Long districtId;
+                        Long chiefdomId;
+                        Long villageId;
+                        
+                        String countryName = rowMap.get(AdminConstants.COUNTRY) != null ? rowMap.get(AdminConstants.COUNTRY).strip() : null;
+                        String districtName = rowMap.get(AdminConstants.DISTRICT) != null ? rowMap.get(AdminConstants.DISTRICT).strip() : null;
+                        String chiefdomName = rowMap.get(AdminConstants.CHIEFDOM) != null ? rowMap.get(AdminConstants.CHIEFDOM).strip() : null;
+                        String villageName = rowMap.get(AdminConstants.VILLAGE) != null ? rowMap.get(AdminConstants.VILLAGE).strip() : null;
 
                         if (StringUtils.isEmpty(countryName) || StringUtils.isEmpty(districtName)
                                 || StringUtils.isEmpty(chiefdomName) || StringUtils.isEmpty(villageName)) {
@@ -360,7 +364,7 @@ public class VillageServiceImpl implements VillageService {
         }
     }
 
-    /**
+        /**
      * <p>
      * This method is used to validate the headers in sheet and its count.
      * </p>
@@ -391,7 +395,7 @@ public class VillageServiceImpl implements VillageService {
             throw new DataNotFoundException();
         }
     }
-
+    
     /**
      * {@inheritDoc}
      */

@@ -45,8 +45,12 @@ import com.mdtlabs.coreplatform.spiceservice.patient.service.PatientService;
 @RequestMapping(value = "/patient")
 @Validated
 public class PatientController {
-    @Autowired
-    private PatientService patientService;
+
+    private final PatientService patientService;
+
+    public PatientController(PatientService patientService) {
+        this.patientService = patientService;
+    }
 
     /**
      * Creates a new patient record.

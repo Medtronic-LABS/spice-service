@@ -27,8 +27,11 @@ import com.mdtlabs.coreplatform.spiceservice.message.SuccessResponse;
 @RequestMapping("in-app-analytics")
 public class InAppAnalyticsController {
 
-    @Autowired
-    private InAppAnalyticsService inAppAnalyticsService;
+    private final InAppAnalyticsService inAppAnalyticsService;
+
+    public InAppAnalyticsController(InAppAnalyticsService inAppAnalyticsService) {
+        this.inAppAnalyticsService = inAppAnalyticsService;
+    }
 
     /**
      * Endpoint for uploading a file to Amazon S3.

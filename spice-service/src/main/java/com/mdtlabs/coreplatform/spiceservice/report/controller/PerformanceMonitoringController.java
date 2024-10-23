@@ -25,8 +25,11 @@ import com.mdtlabs.coreplatform.spiceservice.report.service.PerformanceMonitorin
 @RequestMapping(value = "/report")
 public class PerformanceMonitoringController {
 
-    @Autowired
-    private PerformanceMonitoringService performanceMonitoringService;
+    private final PerformanceMonitoringService performanceMonitoringService;
+
+    public PerformanceMonitoringController(PerformanceMonitoringService performanceMonitoringService) {
+        this.performanceMonitoringService = performanceMonitoringService;
+    }
 
     /**
      * This method is used to get performance monitoring report for the given request.

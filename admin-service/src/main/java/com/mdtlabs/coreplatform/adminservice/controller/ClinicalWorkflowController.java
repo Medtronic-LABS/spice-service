@@ -28,8 +28,11 @@ import com.mdtlabs.coreplatform.commonservice.common.model.entity.ClinicalWorkfl
 @RequestMapping("/clinical-workflow")
 public class ClinicalWorkflowController {
 
-    @Autowired
-    private ClinicalWorkflowService workflowService;
+    private final ClinicalWorkflowService workflowService;
+
+    public ClinicalWorkflowController(ClinicalWorkflowService workflowService) {
+        this.workflowService = workflowService;
+    }
 
     /**
      * Creates a new ClinicalWorkflow entity.

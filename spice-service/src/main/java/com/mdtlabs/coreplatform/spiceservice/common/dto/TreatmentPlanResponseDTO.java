@@ -10,6 +10,8 @@ import lombok.Data;
 @Data
 public class TreatmentPlanResponseDTO {
 
+    private String carePlanId;
+
     private String medicalReviewFrequency;
 
     private String bpCheckFrequency;

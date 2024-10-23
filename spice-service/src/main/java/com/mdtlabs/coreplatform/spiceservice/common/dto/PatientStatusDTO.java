@@ -22,11 +22,11 @@ public class PatientStatusDTO {
 
     private SubstanceUseStatus substanceUseStatus;
 
-    private String relatedPersonId;
+    private String memberReference;
 
     private ProvenanceDTO provenance;
 
-    private String patientId;
+    private String patientReference;
 
     private Date createdAt;
 }

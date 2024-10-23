@@ -65,9 +65,6 @@ public class BpLogServiceImpl implements BpLogService {
 		if (Objects.isNull(bpLogDTO.getRelatedPersonFhirId())) {
 			throw new DataNotFoundException(3000);
 		}
-		if (Objects.isNull(bpLogDTO.getPatientId())) {
-			throw new DataNotFoundException(3001);
-		}
 		if (Objects.isNull(bpLogDTO.getAssessmentOrganizationId())) {
 			throw new DataNotFoundException(3002);
 		}
@@ -81,7 +78,7 @@ public class BpLogServiceImpl implements BpLogService {
 	 */
 	private AssessmentDTO constructAssessmentDTO(BpLogDTO bpLogDTO) {
 		AssessmentDTO assessmentDTO = new AssessmentDTO();
-		assessmentDTO.setRelatedPersonFhirId(bpLogDTO.getRelatedPersonFhirId());
+		assessmentDTO.setMemberReference(bpLogDTO.getRelatedPersonFhirId());
 		assessmentDTO.setPatientId(bpLogDTO.getPatientId());
 		assessmentDTO.setAssessmentType(bpLogDTO.getType());
 		assessmentDTO.setAssessmentTakenOn(bpLogDTO.getBpTakenOn());

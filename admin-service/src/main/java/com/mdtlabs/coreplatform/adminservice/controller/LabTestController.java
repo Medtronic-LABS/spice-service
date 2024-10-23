@@ -30,8 +30,11 @@ import com.mdtlabs.coreplatform.commonservice.common.model.dto.SearchRequestDTO;
 @RequestMapping("/labtest")
 public class LabTestController {
 
-    @Autowired
-    private LabTestService labTestService;
+    private final LabTestService labTestService;
+
+    public LabTestController(LabTestService labTestService) {
+        this.labTestService = labTestService;
+    }
 
     /**
      * Adds a new LabTest.

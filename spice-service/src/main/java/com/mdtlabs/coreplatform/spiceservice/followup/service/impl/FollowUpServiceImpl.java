@@ -42,14 +42,11 @@ import java.util.Objects;
 @Service
 public class FollowUpServiceImpl implements FollowUpService {
 
-    @Autowired
-    private FhirServiceApiInterface fhirServiceApiInterface;
+    private final FhirServiceApiInterface fhirServiceApiInterface;
 
-    @Autowired
-    private CallRegisterRepository callRegisterRepository;
+    private final CallRegisterRepository callRegisterRepository;
 
-    @Autowired
-    private CallRegisterDetailRepository callRegisterDetailRepository;
+    private final CallRegisterDetailRepository callRegisterDetailRepository;
 
     @Value("${app.successful-call-attempts}")
     private int successfulCallAttempts;
@@ -83,6 +80,12 @@ public class FollowUpServiceImpl implements FollowUpService {
 
     @Value("${app.followup-child-visit-in-days}")
     private int childVisitCriteria;
+
+    public FollowUpServiceImpl(FhirServiceApiInterface fhirServiceApiInterface, CallRegisterRepository callRegisterRepository, CallRegisterDetailRepository callRegisterDetailRepository) {
+        this.fhirServiceApiInterface = fhirServiceApiInterface;
+        this.callRegisterRepository = callRegisterRepository;
+        this.callRegisterDetailRepository = callRegisterDetailRepository;
+    }
 
     /**
      * {@inheritDoc}

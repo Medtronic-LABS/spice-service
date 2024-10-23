@@ -3,6 +3,9 @@ package com.mdtlabs.coreplatform.spiceservice.medicalreview.controller;
 import java.util.HashMap;
 import java.util.Map;
 
+import com.mdtlabs.coreplatform.spiceservice.common.dto.NCDMedicalReviewDTO;
+import com.mdtlabs.coreplatform.spiceservice.common.dto.NcdMedicalReviewResponse;
+import com.mdtlabs.coreplatform.spiceservice.common.dto.PatientStatusDTO;
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
@@ -45,6 +48,7 @@ import com.mdtlabs.coreplatform.spiceservice.common.dto.RequestDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.UnderFiveIccmDTO;
 import com.mdtlabs.coreplatform.spiceservice.medicalreview.service.MedicalReviewService;
 import com.mdtlabs.coreplatform.spiceservice.message.SuccessResponse;
+import org.springframework.http.HttpStatus;
 
 /**
  * <p>
@@ -372,5 +376,32 @@ class MedicalReviewControllerTest {
         SuccessResponse<NCDMedicalReviewHistoryDTO> response = medicalReviewController.getNCDMedicalReviewSummaryHistory(medicalReviewRequestDTO);
         assertNotNull(response);
         assertEquals(HttpStatus.OK, response.getStatusCode());
+    }
+
+    void testCreatePatientStatus() {
+        PatientStatusDTO patientStatusDTO = new PatientStatusDTO();
+        SuccessResponse<PatientStatusDTO> patientStatusResponse = medicalReviewController.createPatientStatus(patientStatusDTO);
+        Assertions.assertEquals(HttpStatus.OK, patientStatusResponse.getStatusCode());
+    }
+
+    @Test
+    void testGetPatientStatusDetails() {
+        PatientStatusDTO patientStatusDTO = new PatientStatusDTO();
+        SuccessResponse<PatientStatusDTO> patientStatusResponse = medicalReviewController.getPatientStatusDetails(patientStatusDTO);
+        Assertions.assertEquals(HttpStatus.OK, patientStatusResponse.getStatusCode());
+    }
+
+    @Test
+    void testCreateNcdMedicalReview() {
+        NCDMedicalReviewDTO ncdMedicalReviewDTO = new NCDMedicalReviewDTO();
+        SuccessResponse<Map<String, String>> patientStatusResponse = medicalReviewController.createNcdMedicalReview(ncdMedicalReviewDTO);
+        Assertions.assertEquals(HttpStatus.CREATED, patientStatusResponse.getStatusCode());
+    }
+
+    @Test
+    void testNcdMedicalReviewSummary() {
+        MedicalReviewRequestDTO medicalReviewRequestDTO = new MedicalReviewRequestDTO();
+        SuccessResponse<NcdMedicalReviewResponse> patientStatusResponse = medicalReviewController.getNcdMedicalReviewDetails(medicalReviewRequestDTO);
+        Assertions.assertEquals(HttpStatus.OK, patientStatusResponse.getStatusCode());
     }
 }

@@ -35,8 +35,11 @@ import com.mdtlabs.coreplatform.spiceservice.message.SuccessResponse;
 @Validated
 public class HouseholdController {
 
-    @Autowired
-    private HouseholdService householdService;
+    private final HouseholdService householdService;
+
+    public HouseholdController(HouseholdService householdService) {
+        this.householdService = householdService;
+    }
 
     /**
      * Creates a new household.

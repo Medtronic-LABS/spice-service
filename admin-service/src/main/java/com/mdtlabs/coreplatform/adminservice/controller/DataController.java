@@ -49,12 +49,12 @@ public class DataController {
     private final DataService dataService;
 
     @Autowired
-    public DataController(DataService dataService) {
+    public DataController(DataService dataService, UnitService unitService) {
         this.dataService = dataService;
+        this.unitService = unitService;
     }
 
-    @Autowired
-    private UnitService unitService;
+    private final UnitService unitService;
 
     /**
      * Handles the request to retrieve a list of villages based on the criteria specified in {@link DataRequestDTO}.

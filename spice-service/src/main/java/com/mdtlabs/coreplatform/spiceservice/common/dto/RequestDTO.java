@@ -61,6 +61,8 @@ public class RequestDTO {
 
     private String patientReference;
 
+    private String memberReference;
+
     private String encounterId;
 
     private String childId;
@@ -96,5 +98,9 @@ public class RequestDTO {
     private String roleName;
     
     private String patientVisitId;
+
+    private Long healthFacilityId;
+
+    private String transferSite;
 
 }

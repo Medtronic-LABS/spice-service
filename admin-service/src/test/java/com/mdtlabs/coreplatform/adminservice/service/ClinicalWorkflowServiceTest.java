@@ -7,7 +7,9 @@ import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.Mockito.when;
 
+import java.util.Collections;
 import java.util.List;
+import java.util.Optional;
 
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
@@ -82,6 +84,7 @@ public class ClinicalWorkflowServiceTest {
         //when
         when(clinicalWorkflowRepository.findByIdAndIsDeletedFalseAndIsActiveTrue(clinicalWorkflow.getId())).thenReturn(clinicalWorkflow);
         when(clinicalWorkflowRepository.save(clinicalWorkflow)).thenReturn(clinicalWorkflow);
+        clinicalWorkflow.setViewScreens(Collections.emptyList());
 
         //then
         ClinicalWorkflow actualDistrictWorkflow = clinicalWorkflowService.updateWorkflow(clinicalWorkflow);

@@ -51,17 +51,20 @@ import org.springframework.stereotype.Service;
 @Service
 public class PatientServiceImpl implements PatientService {
 
-    @Autowired
-    private FhirServiceApiInterface fhirServiceApiInterface;
+    private final FhirServiceApiInterface fhirServiceApiInterface;
 
-    @Autowired
-    private AdminServiceApiInterface adminServiceApiInterface;
+    private final AdminServiceApiInterface adminServiceApiInterface;
 
-    @Autowired
-    private FollowUpService followUpService;
+    private final FollowUpService followUpService;
 
-    @Autowired
-    private CallRegisterRepository callRegisterRepository;
+    private final CallRegisterRepository callRegisterRepository;
+
+    public PatientServiceImpl(FhirServiceApiInterface fhirServiceApiInterface, AdminServiceApiInterface adminServiceApiInterface, FollowUpService followUpService, CallRegisterRepository callRegisterRepository) {
+        this.fhirServiceApiInterface = fhirServiceApiInterface;
+        this.adminServiceApiInterface = adminServiceApiInterface;
+        this.followUpService = followUpService;
+        this.callRegisterRepository = callRegisterRepository;
+    }
 
     /**
      * search a patientRequestDTO form FHIR DB.
@@ -314,7 +317,7 @@ public class PatientServiceImpl implements PatientService {
      */
     @Override
     public PregnancyDetailsDTO getPregnancyDetails(RequestDTO requestData) {
-        Logger.logInfo(("To create pregnancy details for patient related person fhir id - ")
+        Logger.logInfo("To create pregnancy details for patient related person fhir id - "
                 .concat(requestData.getId()));
         if (Objects.isNull(requestData.getId())) {
             throw new BadRequestException(3000);

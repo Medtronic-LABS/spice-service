@@ -22,7 +22,7 @@
 		<sonar.jacoco.reportPath>${project.basedir}/../target/jacoco.exec</sonar.jacoco.reportPath>
 		<sonar.language>java</sonar.language>
 		<sonar.coverage.exclusions>
-			**/dto/*.java, **/model/*.java, **/*Constants.java, **/dto/*/*.java,**/response/*.java
+			**/dto/*.java, **/model/*.java, **/*Constants.java, **/dto/*/*.java,**/response/*.java, **/*Config.java, **/*Configuration.java
 		</sonar.coverage.exclusions>
 	</properties>
 	<dependencies>

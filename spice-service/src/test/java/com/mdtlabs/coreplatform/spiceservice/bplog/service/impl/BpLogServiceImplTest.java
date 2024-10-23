@@ -1,0 +1,117 @@
+package com.mdtlabs.coreplatform.spiceservice.bplog.service.impl;
+
+
+import com.mdtlabs.coreplatform.commonservice.common.CommonUtil;
+import com.mdtlabs.coreplatform.commonservice.common.exception.DataNotFoundException;
+import com.mdtlabs.coreplatform.spiceservice.apiinterface.FhirServiceApiInterface;
+import com.mdtlabs.coreplatform.spiceservice.common.Constants;
+import com.mdtlabs.coreplatform.spiceservice.common.TestDataProvider;
+import com.mdtlabs.coreplatform.spiceservice.common.dto.AssessmentDTO;
+import com.mdtlabs.coreplatform.spiceservice.common.dto.BpLogDTO;
+import com.mdtlabs.coreplatform.spiceservice.common.dto.PatientBpLogsDTO;
+import com.mdtlabs.coreplatform.spiceservice.common.dto.RequestDTO;
+import com.mdtlabs.coreplatform.spiceservice.patienttreatmentplan.service.PatientTreatmentPlanService;
+import org.junit.jupiter.api.AfterEach;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.extension.ExtendWith;
+import org.mockito.InjectMocks;
+import org.mockito.Mock;
+import org.mockito.junit.jupiter.MockitoExtension;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.anyString;
+import static org.mockito.ArgumentMatchers.eq;
+import static org.mockito.Mockito.times;
+import static org.mockito.Mockito.verify;
+import static org.mockito.Mockito.when;
+
+@ExtendWith(MockitoExtension.class)
+class BpLogServiceImplTest {
+
+    @Mock
+    private PatientTreatmentPlanService patientTreatmentPlanService;
+
+    @Mock
+    private FhirServiceApiInterface fhirServiceApiInterface;
+
+    @InjectMocks
+    private BpLogServiceImpl bpLogService;
+
+    @BeforeEach
+    public void setup() {
+        TestDataProvider.init();
+    }
+
+    @AfterEach
+    public void wrap() {
+        TestDataProvider.cleanUp();
+    }
+
+    @Test
+    void testAddBpLog_Success() {
+        TestDataProvider.getStaticMock();
+        BpLogDTO bpLogDTO = new BpLogDTO();
+        bpLogDTO.setRelatedPersonFhirId("relatedPersonId");
+        bpLogDTO.setPatientId("patientId");
+        bpLogDTO.setAssessmentOrganizationId("orgId");
+
+        when(fhirServiceApiInterface.assessmentCreate(anyString(), anyString(), any(AssessmentDTO.class))).thenReturn(null);
+
+        BpLogDTO result = bpLogService.addBpLog(bpLogDTO);
+
+        assertNotNull(result);
+        assertEquals(Constants.ASSESSMENT_TYPE_MEDICAL_REVIEW, result.getType());
+        verify(fhirServiceApiInterface, times(1)).assessmentCreate(anyString(), anyString(), any(AssessmentDTO.class));
+    }
+
+    @Test
+    void testAddBpLog_ThrowsDataNotFoundException_WhenRelatedPersonFhirIdIsNull() {
+        BpLogDTO bpLogDTO = new BpLogDTO();
+        bpLogDTO.setPatientId("patientId");
+        bpLogDTO.setAssessmentOrganizationId("orgId");
+
+        assertThrows(DataNotFoundException.class, () -> bpLogService.addBpLog(bpLogDTO));
+    }
+
+    @Test
+    void testAddBpLog_ThrowsDataNotFoundException_WhenPatientIdIsNull() {
+        BpLogDTO bpLogDTO = new BpLogDTO();
+        bpLogDTO.setRelatedPersonFhirId("relatedPersonId");
+
+        assertThrows(DataNotFoundException.class, () -> bpLogService.addBpLog(bpLogDTO));
+    }
+
+    @Test
+    void testAddBpLog_ThrowsDataNotFoundException_WhenAssessmentOrganizationIdIsNull() {
+        BpLogDTO bpLogDTO = new BpLogDTO();
+        bpLogDTO.setRelatedPersonFhirId("relatedPersonId");
+        bpLogDTO.setPatientId("patientId");
+
+        assertThrows(DataNotFoundException.class, () -> bpLogService.addBpLog(bpLogDTO));
+    }
+
+    @Test
+    void testGetPatientBpLogsWithSymptoms_Success() {
+        TestDataProvider.getStaticMock();
+        RequestDTO requestData = new RequestDTO();
+        requestData.setMemberId("memberId");
+
+        PatientBpLogsDTO patientBpLogsDTO = new PatientBpLogsDTO();
+        when(fhirServiceApiInterface.getBpLogList(CommonUtil.getAuthToken(), CommonUtil.getClient(), requestData)).thenReturn(patientBpLogsDTO);
+
+        PatientBpLogsDTO result = bpLogService.getPatientBpLogsWithSymptoms(requestData);
+
+        assertNotNull(result);
+        verify(fhirServiceApiInterface, times(1)).getBpLogList(anyString(), anyString(), eq(requestData));
+    }
+
+    @Test
+    public void testGetBpPatientLogsThrowsDataNotFoundWhenMemberIdNotPresent() {
+        RequestDTO requestDTO = new RequestDTO();
+        assertThrows(DataNotFoundException.class, () -> bpLogService.getPatientBpLogsWithSymptoms(requestDTO));
+    }
+}

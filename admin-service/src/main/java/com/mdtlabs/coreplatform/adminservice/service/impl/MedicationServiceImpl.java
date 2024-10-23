@@ -17,6 +17,8 @@ import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 
 import com.mdtlabs.coreplatform.adminservice.model.dto.Code;
+import com.mdtlabs.coreplatform.adminservice.model.dto.CategoryDTO;
+import com.mdtlabs.coreplatform.adminservice.model.entity.Category;
 import com.mdtlabs.coreplatform.adminservice.model.dto.MedicationDTO;
 import com.mdtlabs.coreplatform.adminservice.model.entity.Classification;
 import com.mdtlabs.coreplatform.adminservice.model.entity.DosageForm;
@@ -47,16 +49,19 @@ import com.mdtlabs.coreplatform.commonservice.common.util.Pagination;
 @Service
 public class MedicationServiceImpl implements MedicationService {
 
-    @Autowired
-    private MedicationRepository medicationRepository;
+    private final MedicationRepository medicationRepository;
 
-    @Autowired
-    private ClassificationRepository classificationRepository;
+    private final ClassificationRepository classificationRepository;
 
-    @Autowired
-    private DosageFormRepository dosageFormRepository;
+    private final DosageFormRepository dosageFormRepository;
 
-    private ModelMapper mapper = new ModelMapper();
+    private final ModelMapper mapper = new ModelMapper();
+
+    public MedicationServiceImpl(MedicationRepository medicationRepository, ClassificationRepository classificationRepository, DosageFormRepository dosageFormRepository) {
+        this.medicationRepository = medicationRepository;
+        this.classificationRepository = classificationRepository;
+        this.dosageFormRepository = dosageFormRepository;
+    }
 
     /**
      * {@inheritDoc}
@@ -275,6 +280,12 @@ public class MedicationServiceImpl implements MedicationService {
         medication.setBrandName(medicationDTO.getBrandName());
         medication.setClassificationName(medicationDTO.getClassificationName());
         medication.setCodes(setCodes(medicationDTO.getCodeDetails(), medicationDTO.getName()));
+        if (Objects.nonNull(medicationDTO.getCategory())) {
+            Category category = new Category();
+            category.setId(medicationDTO.getCategory().getId());
+            category.setName(medicationDTO.getCategory().getName());
+            medication.setCategory(category);
+        }
         return medication;
     }
 
@@ -331,6 +342,13 @@ public class MedicationServiceImpl implements MedicationService {
             medicationDTO.setClassificationName(medication.getClassificationName());
             medicationDTO.setCodeDetails((Objects.nonNull(medication.getCodes()) && !medication.getCodes().isEmpty())
                     ? setMedicationCodeDetails(medication.getCodes()) : null);
+            if (Objects.nonNull(medication.getCategory())) {
+                CategoryDTO categoryDTO = new CategoryDTO();
+                categoryDTO.setId(medication.getCategory().getId());
+                categoryDTO.setName(medication.getCategory().getName());
+                categoryDTO.setDisplayOrder(medication.getCategory().getDisplayOrder());
+                medicationDTO.setCategory(categoryDTO);
+            }
             medicationDTOs.add(medicationDTO);
         });
         return medicationDTOs;

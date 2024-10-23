@@ -60,12 +60,13 @@ class VillageControllerTest {
     @Test
     void downloadFileTest() {
         SearchRequestDTO request = new SearchRequestDTO();
-        request.setCountryId(1l);
+        request.setCountryId(1L);
         HttpServletResponse response = new MockHttpServletResponse();
         byte[] bytes = new byte[5];
 
         //when
         when(villageService.downloadFile(request.getCountryId())).thenReturn(bytes);
+        when(villageService.downloadVillageFile(request.getCountryId())).thenReturn(bytes);
 
         //then
         byte[] actualResponse = villageController.downloadVillage(response, request);

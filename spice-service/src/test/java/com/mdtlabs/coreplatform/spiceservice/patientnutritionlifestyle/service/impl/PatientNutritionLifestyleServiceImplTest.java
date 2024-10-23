@@ -3,6 +3,9 @@ package com.mdtlabs.coreplatform.spiceservice.patientnutritionlifestyle.service.
 import java.util.Collections;
 import java.util.List;
 
+import com.mdtlabs.coreplatform.spiceservice.common.TestDataProvider;
+import org.junit.jupiter.api.AfterEach;
+import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.InjectMocks;
@@ -37,6 +40,17 @@ class PatientNutritionLifestyleServiceImplTest {
 
     @InjectMocks
     private PatientNutritionLifestyleServiceImpl patientNutritionLifestyleService;
+
+    @BeforeEach
+    public void setup() {
+        TestDataProvider.init();
+        TestDataProvider.getStaticMock();
+    }
+
+    @AfterEach
+    public void cleanUp() {
+        TestDataProvider.cleanUp();
+    }
 
     @Test
     void addPatientNutritionLifestyle() {

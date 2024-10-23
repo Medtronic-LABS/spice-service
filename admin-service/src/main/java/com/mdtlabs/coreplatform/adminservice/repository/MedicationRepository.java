@@ -35,7 +35,8 @@ public interface MedicationRepository extends JpaRepository<Medication, Long> {
 
     String MEDICATION_BY_MANDATORY_FIELDS = "select medication from Medication "
             + "as medication where (:countryId is null or medication.countryId=:countryId)"
-            + " AND (:name is null or medication.name=:name) "
+            + " AND (COALESCE(:name) is null or lower(medication.name) LIKE"
+            + " lower(CAST(:name AS text))) "
             + " AND (:classificationId is null or medication.classificationId=:classificationId)"
             + " AND (:brandId is null or medication.brandId=:brandId) AND (:dosageFormId is null or "
             + " medication.dosageFormId=:dosageFormId) AND medication.isDeleted=false AND medication.isActive=true";
@@ -54,8 +55,8 @@ public interface MedicationRepository extends JpaRepository<Medication, Long> {
             + " AND medication.dosageFormName = :dosageFormName AND medication.isDeleted=false AND"
             + " medication.isActive=true";
 
-    public static final String GET_ALL_MEDICATIONS_BY_IDS = "SELECT m FROM Medication m WHERE m.id " +
-            "IN :ids AND m.isDeleted = false AND m.isActive = true";
+    public static final String GET_ALL_MEDICATIONS_BY_IDS = "SELECT medication FROM Medication as medication WHERE medication.id "
+            + "IN :ids AND medication.isDeleted = false AND medication.isActive = true";
 
     /**
      * Retrieves a single Medication entity based on mandatory fields including classification, brand, dosage form, country ID, and name.
@@ -73,9 +74,9 @@ public interface MedicationRepository extends JpaRepository<Medication, Long> {
      * @return A Medication entity that matches the specified criteria, or null if no match is found.
      */
     @Query(value = MEDICATION_BY_MANDATORY_FIELDS)
-    Medication getMedicationByMandatoryFields(@Param("classificationId") long classification,
-                                              @Param("brandId") long brand, @Param("dosageFormId") long dosageForm,
-                                              @Param("countryId") long country,
+    Medication getMedicationByMandatoryFields(@Param("classificationId") Long classification,
+                                              @Param("brandId") Long brand, @Param("dosageFormId") Long dosageForm,
+                                              @Param("countryId") Long country,
                                               @Param("name") String name);
 
     /**

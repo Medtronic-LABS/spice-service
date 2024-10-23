@@ -32,10 +32,14 @@ import com.mdtlabs.coreplatform.commonservice.common.model.dto.SearchRequestDTO;
 @RestController
 @RequestMapping("/medication")
 public class MedicationController {
-    @Autowired
-    private MedicationService medicationService;
+
+    private final MedicationService medicationService;
 
     private ModelMapper modelMapper = new ModelMapper();
+
+    public MedicationController(MedicationService medicationService) {
+        this.medicationService = medicationService;
+    }
 
     /**
      * Adds a new medication or multiple medications to the system.

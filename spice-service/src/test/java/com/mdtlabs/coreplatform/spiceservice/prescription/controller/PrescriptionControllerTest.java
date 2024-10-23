@@ -1,25 +1,28 @@
 package com.mdtlabs.coreplatform.spiceservice.prescription.controller;
 
-import java.io.IOException;
 import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 
+import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
-import org.mockito.Mockito;
 import org.mockito.junit.jupiter.MockitoExtension;
 import org.mockito.junit.jupiter.MockitoSettings;
 import org.mockito.quality.Strictness;
-import org.springframework.web.multipart.MultipartFile;
+import org.springframework.mock.web.MockMultipartFile;
 
+import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.Mockito.never;
+import static org.mockito.Mockito.times;
+import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
 import com.mdtlabs.coreplatform.commonservice.common.exception.SpiceValidation;
-import com.mdtlabs.coreplatform.spiceservice.common.Constants;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.PrescriptionDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.PrescriptionHistoryDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.PrescriptionRequestDTO;
@@ -46,6 +49,9 @@ class PrescriptionControllerTest {
     PrescriptionService prescriptionRequestService;
 
     @Mock
+    ObjectMapper mapper;
+
+    @Mock
     private ObjectMapper objectMapper;
 
     @Test
@@ -59,21 +65,6 @@ class PrescriptionControllerTest {
         //then
         SuccessResponse<List<PrescriptionDTO>> response = prescriptionController.getPrescriptions(requestDTO);
         Assertions.assertNotNull(response);
-    }
-
-    @Test
-    void createPrescriptionRequest() throws IOException {
-        //given
-        MultipartFile multipartFile = Mockito.mock(MultipartFile.class);
-        PrescriptionRequestDTO prescriptionRequestDTO = new PrescriptionRequestDTO();
-        prescriptionRequestDTO.setSignatureFile(multipartFile);
-
-        //when
-        when(objectMapper.readValue(Constants.PRESCRIPTION_REQUEST, PrescriptionRequestDTO.class)).thenReturn(prescriptionRequestDTO);
-        when(prescriptionRequestService.createMedicationRequest(prescriptionRequestDTO)).thenReturn(new HashMap<String, String>());
-
-        //then
-        Assertions.assertThrows(SpiceValidation.class, () -> prescriptionController.createPrescriptionRequest(Constants.PRESCRIPTION_REQUEST, multipartFile));
     }
 
     @Test
@@ -110,5 +101,21 @@ class PrescriptionControllerTest {
         //then
         SuccessResponse<PrescriptionDTO> response = prescriptionController.getPrescriptionHistoryList(requestDTO);
         Assertions.assertNotNull(response);
+    }
+
+    @Test
+    public void testCreatePrescriptionRequest_Success() throws Exception {
+        String prescriptionRequestJson = "{ \"signature\": \"someValue\" }";
+        MockMultipartFile signatureFile = new MockMultipartFile("signature", "signature.pdf", "application/pdf", "signature content".getBytes());
+
+        Map<String, String> responseMap = new HashMap<>();
+        responseMap.put("status", "success");
+
+        when(mapper.readValue(prescriptionRequestJson, PrescriptionRequestDTO.class)).thenReturn(new PrescriptionRequestDTO());
+        prescriptionController.createPrescriptionRequest(prescriptionRequestJson, signatureFile);
+
+        when(prescriptionRequestService.createMedicationRequest(any(PrescriptionRequestDTO.class))).thenReturn(responseMap);
+
+        verify(prescriptionRequestService, times(1)).createMedicationRequest(any(PrescriptionRequestDTO.class));
     }
 }

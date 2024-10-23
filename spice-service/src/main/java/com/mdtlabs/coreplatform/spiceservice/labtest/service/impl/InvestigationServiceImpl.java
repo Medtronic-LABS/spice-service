@@ -20,12 +20,12 @@ import com.mdtlabs.coreplatform.spiceservice.labtest.service.InvestigationServic
 @Service
 public class InvestigationServiceImpl implements InvestigationService {
 
-    @Autowired
-    private FhirServiceApiInterface fhirServiceApiInterface;
+    private final FhirServiceApiInterface fhirServiceApiInterface;
 
     private final AdminServiceApiInterface adminServiceApiInterface;
 
-    public InvestigationServiceImpl(AdminServiceApiInterface adminServiceApiInterface) {
+    public InvestigationServiceImpl(FhirServiceApiInterface fhirServiceApiInterface, AdminServiceApiInterface adminServiceApiInterface) {
+        this.fhirServiceApiInterface = fhirServiceApiInterface;
         this.adminServiceApiInterface = adminServiceApiInterface;
     }
 

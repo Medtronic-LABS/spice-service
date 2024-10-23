@@ -6,6 +6,7 @@ import java.util.Map;
 
 import com.mdtlabs.coreplatform.spiceservice.common.dto.PrescriptionDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.PrescriptionHistoryDTO;
+import com.mdtlabs.coreplatform.spiceservice.common.dto.PrescriptionPredictionDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.PrescriptionRequestDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.RequestDTO;
 
@@ -122,4 +123,17 @@ public interface PrescriptionService {
      * @return A list of {@link PrescriptionDTO} objects representing the fill prescription's history.
      */
     List<PrescriptionDTO> getRefillPrescriptionHistory(RequestDTO request);
+
+    /**
+     * Retrieves patient prescription prediction details
+     * <p>
+     * This method accepts a {@link RequestDTO} containing the patient visit id and returns a list of
+     * {@link PrescriptionPredictionDTO} objects representing the prescription prediction details.
+     * It is useful for tracking changes or reviewing the prescription prediction of a patient.
+     * </p>
+     *
+     * @param request The DTO containing the patient member id for which prescription prediction is requested.
+     * @return A list of {@link PrescriptionPredictionDTO} objects representing the prescription prediction details.
+     */
+    PrescriptionPredictionDTO getPrescriptionPrediction(RequestDTO request);
 }

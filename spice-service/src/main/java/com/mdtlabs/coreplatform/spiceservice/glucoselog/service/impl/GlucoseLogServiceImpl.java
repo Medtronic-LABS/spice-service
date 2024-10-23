@@ -63,7 +63,7 @@ public class GlucoseLogServiceImpl implements GlucoseLogService {
      */
     private AssessmentDTO constructAssessmentDTO(GlucoseLogDTO glucoseLogDTO) {
         AssessmentDTO assessmentDTO = new AssessmentDTO();
-        assessmentDTO.setRelatedPersonFhirId(glucoseLogDTO.getRelatedPersonFhirId());
+        assessmentDTO.setMemberReference(glucoseLogDTO.getRelatedPersonFhirId());
         assessmentDTO.setPatientId(glucoseLogDTO.getPatientId());
         assessmentDTO.setAssessmentType(glucoseLogDTO.getType());
         assessmentDTO.setAssessmentTakenOn(glucoseLogDTO.getBgTakenOn());

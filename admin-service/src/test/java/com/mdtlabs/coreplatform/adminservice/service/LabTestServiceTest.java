@@ -46,16 +46,12 @@ public class LabTestServiceTest {
     @Mock
     LabTestRepository labTestRepository;
 
-    @Mock
-    ModelMapper modelMapper;
-
     @Test
     void testcreateLabTest() {
         
         LabTestDTO labTestDTO = TestDataProvider.getLabTestDTO();
         LabTest labTest = TestDataProvider.getLabTest();
 
-        when(modelMapper.map(labTestDTO, LabTest.class)).thenReturn(labTest);
         when(labTestRepository.save(labTest)).thenReturn(labTest);
         LabTest response = labTestService.createLabTest(labTestDTO);
         assertNotNull(response);
@@ -99,8 +95,6 @@ public class LabTestServiceTest {
 
         when(labTestRepository.getAllLabTests(requestDTO.getSearchTerm(), requestDTO.getCountryId(),
                 requestDTO.getTenantId(), pageable)).thenReturn(labTestsPage);
-        when(modelMapper.map(labTests.stream().toList(), new TypeToken<List<LabTestDTO>>() {
-        }.getType())).thenReturn(labTestDTOs);
 
         ResponseListDTO<LabTestDTO> actualResponse = labTestService.getAllLabTests(requestDTO);
         assertNotNull(actualResponse);
@@ -133,8 +127,6 @@ public class LabTestServiceTest {
 
         when(labTestRepository.findByIdAndIsDeletedAndTenantId(labTestDTO.getId(),
         Constants.BOOLEAN_FALSE, labTestDTO.getTenantId())).thenReturn(labTest);
-        when(modelMapper.getConfiguration()).thenReturn(new InheritingConfiguration());
-        doNothing().when(modelMapper).map(labTestDTO, labTest);
         when(labTestRepository.save(labTest)).thenReturn(labTest);
 
         LabTest response = labTestService.updateLabTest(labTestDTO);

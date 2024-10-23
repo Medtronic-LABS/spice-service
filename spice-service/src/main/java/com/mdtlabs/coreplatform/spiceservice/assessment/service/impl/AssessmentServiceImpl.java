@@ -59,28 +59,22 @@ import java.util.stream.Collectors;
 @Service
 public class AssessmentServiceImpl implements AssessmentService {
 
-    @Autowired
-    private FhirServiceApiInterface fhirServiceApiInterface;
+    private final FhirServiceApiInterface fhirServiceApiInterface;
 
-    @Autowired
-    private FollowUpService followUpService;
+    private final FollowUpService followUpService;
 
-    @Autowired
-    private CallRegisterRepository callRegisterRepository;
+    private final CallRegisterRepository callRegisterRepository;
 
     @Value("${app.successful-call-attempts}")
     private int successfulCallAttempts;
-    @Autowired
-    private RedRiskNotificationRepository redRiskNotificationRepository;
+    private final RedRiskNotificationRepository redRiskNotificationRepository;
 
     @Value("${app.enable-red-risk-notification}")
     private boolean enableRedRiskNotification;
 
-    @Autowired
-    private UserServiceApiInterface userApiInterface;
+    private final UserServiceApiInterface userApiInterface;
 
-    @Autowired
-    private NotificationApiInterface notificationApiInterface;
+    private final NotificationApiInterface notificationApiInterface;
 
     private com.mdtlabs.coreplatform.spiceservice.common.CommonUtil spiceUtil;
 
@@ -88,7 +82,13 @@ public class AssessmentServiceImpl implements AssessmentService {
 
     private final StaticDataService staticDataService;
 
-    public AssessmentServiceImpl(RiskAlgorithm riskAlgorithm, StaticDataService staticDataService) {
+    public AssessmentServiceImpl(FhirServiceApiInterface fhirServiceApiInterface, FollowUpService followUpService, CallRegisterRepository callRegisterRepository, RedRiskNotificationRepository redRiskNotificationRepository, UserServiceApiInterface userApiInterface, NotificationApiInterface notificationApiInterface, RiskAlgorithm riskAlgorithm, StaticDataService staticDataService) {
+        this.fhirServiceApiInterface = fhirServiceApiInterface;
+        this.followUpService = followUpService;
+        this.callRegisterRepository = callRegisterRepository;
+        this.redRiskNotificationRepository = redRiskNotificationRepository;
+        this.userApiInterface = userApiInterface;
+        this.notificationApiInterface = notificationApiInterface;
         this.riskAlgorithm = riskAlgorithm;
         this.staticDataService = staticDataService;
     }
@@ -505,7 +505,7 @@ public class AssessmentServiceImpl implements AssessmentService {
                 .getBody();
         if (Objects.nonNull(users) && !users.isEmpty()) {
             users.stream().forEach(user -> {
-                if (user.getTenantId() == UserSelectedTenantContextHolder.get()) {
+                if (Objects.equals(user.getTenantId(), UserSelectedTenantContextHolder.get())) {
                     smsDtos.add(new SmsDTO(smsTemplate.getBody(), user.getCountryCode() + user.getPhoneNumber(), user.getUsername(),
                             notification.getTenantId(), patientId, notification.getId()));
                 }
@@ -521,7 +521,7 @@ public class AssessmentServiceImpl implements AssessmentService {
     public AssessmentDTO createNcdAssessment(AssessmentDTO assessmentDTO) {
         Long cultureId = UserContextHolder.getUserDto().getCultureId();
         ScreeningLogRequestDTO screeningLogRequestDTODTO = new ScreeningLogRequestDTO();
-        screeningLogRequestDTODTO.setFhirId(assessmentDTO.getRelatedPersonFhirId());
+        screeningLogRequestDTODTO.setFhirId(assessmentDTO.getMemberReference());
         ScreeningLog screeningLog = fhirServiceApiInterface.getScreeningLog(CommonUtil.getAuthToken(),
                 CommonUtil.getClient(), screeningLogRequestDTODTO);
         if (null == cultureId) {
@@ -554,8 +554,8 @@ public class AssessmentServiceImpl implements AssessmentService {
                 CommonUtil.getClient(), assessmentDTO);
 
         if (Constants.HIGH.equals(riskLevel)) {
-            addRedRiskNotification(patientAssessmentDTO.getPatientId(), patientAssessmentDTO.getEncounter().getId(),
-                    patientAssessmentDTO.getRelatedPersonFhirId());
+            addRedRiskNotification(patientAssessmentDTO.getPatientReference(), patientAssessmentDTO.getEncounter().getId(),
+                    patientAssessmentDTO.getMemberReference());
         }
         return patientAssessmentDTO;
     }

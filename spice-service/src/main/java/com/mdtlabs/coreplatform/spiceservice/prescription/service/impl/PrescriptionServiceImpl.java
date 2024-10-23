@@ -27,6 +27,7 @@ import com.mdtlabs.coreplatform.spiceservice.apiinterface.FhirServiceApiInterfac
 import com.mdtlabs.coreplatform.spiceservice.common.Constants;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.PrescriptionDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.PrescriptionHistoryDTO;
+import com.mdtlabs.coreplatform.spiceservice.common.dto.PrescriptionPredictionDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.PrescriptionRequestDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.RequestDTO;
 import com.mdtlabs.coreplatform.spiceservice.prescription.service.PrescriptionService;
@@ -40,17 +41,20 @@ import com.mdtlabs.coreplatform.spiceservice.prescription.service.PrescriptionSe
 @Service
 public class PrescriptionServiceImpl implements PrescriptionService {
 
-    @Autowired
-    private FhirServiceApiInterface fhirServiceApiInterface;
+    private final FhirServiceApiInterface fhirServiceApiInterface;
 
-    @Autowired
-    private AmazonS3 s3Client;
+    private final AmazonS3 s3Client;
 
     @Value("${application.bucket.name}")
     private String bucketName;
 
     @Value("${application.bucket.signature-folder}")
     private String signatureBucket;
+
+    public PrescriptionServiceImpl(FhirServiceApiInterface fhirServiceApiInterface, AmazonS3 s3Client) {
+        this.fhirServiceApiInterface = fhirServiceApiInterface;
+        this.s3Client = s3Client;
+    }
 
     /**
      * Endpoint for creating Medication request
@@ -170,5 +174,13 @@ public class PrescriptionServiceImpl implements PrescriptionService {
     @Override
     public List<PrescriptionDTO> getRefillPrescriptionHistory(RequestDTO request) {
         return fhirServiceApiInterface.getPrescriptionDispenseHistory(CommonUtil.getAuthToken(), CommonUtil.getClient(), request);
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    @Override
+    public PrescriptionPredictionDTO getPrescriptionPrediction(RequestDTO request) {
+        return fhirServiceApiInterface.getPrescriptionPrediction(CommonUtil.getAuthToken(), CommonUtil.getClient(), request);
     }
 }

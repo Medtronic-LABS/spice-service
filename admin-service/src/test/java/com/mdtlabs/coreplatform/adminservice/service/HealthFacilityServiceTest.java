@@ -1,6 +1,7 @@
 package com.mdtlabs.coreplatform.adminservice.service;
 
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -98,9 +99,10 @@ class HealthFacilityServiceTest {
     void testcreateHealthFacility() {
         HealthFacilityRequestDTO requestDTO = TestDataProvider.getHealthFacilityRequestDTO();
         requestDTO.setFhirId(TestConstants.STRING_ONE);
-        List<Long> workflowids = List.of(1l);
-        requestDTO.setClinicalWorkflowIds(workflowids);
-        List<ClinicalWorkflow> clinicalWorkflows = List.of(TestDataProvider.getClinicalWorkflow());
+        List<Long> workflowIds = new ArrayList<>(Arrays.asList(1L));
+        requestDTO.setClinicalWorkflowIds(workflowIds);
+        requestDTO.setCustomizedWorkflowIds(workflowIds);
+        List<ClinicalWorkflow> clinicalWorkflows = new ArrayList<>(Arrays.asList(TestDataProvider.getClinicalWorkflow()));
 
         HealthFacility healthFacility = TestDataProvider.getHealthFacility();
         healthFacility.setClinicalWorkflows(clinicalWorkflows);
@@ -110,7 +112,7 @@ class HealthFacilityServiceTest {
         TestDataProvider.getStaticMock();
         when(villageRepository.findByIdInAndIsDeletedAndIsActive(requestDTO.getLinkedVillageIds(), false, true)).thenReturn(villages);
         when(healthFacilityRepository.save(healthFacility)).thenReturn(healthFacility);
-        when(clinicalWorkflowService.getWorkflowsByIds(workflowids)).thenReturn(clinicalWorkflows);
+        when(clinicalWorkflowService.getWorkflowsByIds(workflowIds)).thenReturn(clinicalWorkflows);
         when(fhirServiceApiInterface.createOrganization(CommonUtil.getAuthToken(), CommonUtil.getAuthCookie(),
                 UserContextHolder.getUserDto().getClient(), requestDTO)).thenReturn(requestDTO);
 
@@ -197,6 +199,7 @@ class HealthFacilityServiceTest {
         requestDTO.setSearchTerm("abc");
         requestDTO.setLimit(10);
         requestDTO.setUserBased(true);
+        requestDTO.setTenantId(TestConstants.ONE);
         Pageable pageable = PageRequest.of(Constants.ZERO, TestConstants.TEN,
         Sort.by("updatedAt").descending());
         TestDataProvider.init();
@@ -204,7 +207,7 @@ class HealthFacilityServiceTest {
 
         List<HealthFacility> healthFacilities = List.of(TestDataProvider.getHealthFacility());
         Page<HealthFacility> hfPage = new PageImpl<>(healthFacilities);
-        List<Long> tenantIdsList = List.of(TestConstants.ONE);
+        List<Long> tenantIdsList = new ArrayList<>(Arrays.asList(TestConstants.ONE));
         Set<Long> tenantIds = Set.of(1l);
         when(CommonUtil.isValidSearchData(requestDTO.getSearchTerm(), Constants.SEARCH_TERM)).thenReturn(true);
         when(organizationUtil.getParentChildTenantMap()).thenReturn(Map.of(TestConstants.ONE, tenantIdsList));

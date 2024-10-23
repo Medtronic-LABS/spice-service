@@ -19,8 +19,11 @@ import com.mdtlabs.coreplatform.spiceservice.mentalhealth.service.MentalHealthSe
 @Service
 public class MentalHealthServiceImpl implements MentalHealthService {
 
-    @Autowired
-    private FhirServiceApiInterface fhirServiceApiInterface;
+    private final FhirServiceApiInterface fhirServiceApiInterface;
+
+    public MentalHealthServiceImpl(FhirServiceApiInterface fhirServiceApiInterface) {
+        this.fhirServiceApiInterface = fhirServiceApiInterface;
+    }
 
     /**
      * {@inheritDoc}

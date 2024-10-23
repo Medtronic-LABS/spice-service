@@ -162,11 +162,13 @@ public class TestDataProvider {
         userContextHolder.when(UserContextHolder::getUserDto).thenReturn(userDTO);
         appTypesContextHolder.when(AppTypesContextHolder::get).thenReturn(List.of());
         
+
     }
 
     public static Country getCountry() {
         Country country = new Country();
         country.setName("SL");
+        country.setId(1L);
         country.setUnitMeasurement("+23");
         return country;
     }
@@ -312,6 +314,7 @@ public class TestDataProvider {
         metaDataDTO.setType(TestConstants.TYPE);
         metaDataDTO.setName(TestConstants.TYPE);
         metaDataDTO.setDisplayOrder(TestConstants.TEN);
+        metaDataDTO.setCountryId(1L);
         metaDataDTO.setDiseaseCondition(List.of(getDiseaseConditionDTO()));
         return metaDataDTO;
     }
@@ -1016,7 +1019,15 @@ public class TestDataProvider {
         countryCustomization.setId(2l);
         countryCustomization.setFormInput("forms");
         countryCustomization.setCategory("Consent_form");
-        countryCustomization.setType("Screening");
+        countryCustomization.setType(Constants.ENROLLMENT);
+        countryCustomizations.add(countryCustomization);
+
+        countryCustomization = new CountryCustomization();
+
+        countryCustomization.setId(3l);
+        countryCustomization.setFormInput("forms");
+        countryCustomization.setCategory("Consent_form");
+        countryCustomization.setType(Constants.ASSESSMENT);
         countryCustomizations.add(countryCustomization);
         return countryCustomizations;
     }

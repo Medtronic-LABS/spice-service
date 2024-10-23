@@ -30,14 +30,14 @@ import java.util.Objects;
 @Service
 public class HouseholdServiceImpl implements HouseholdService {
 
-    @Autowired
-    private FhirServiceApiInterface fhirServiceApiInterface;
+    private final FhirServiceApiInterface fhirServiceApiInterface;
 
-    @Autowired
-    private HouseholdMemberLinkService householdMemberLinkService;
+    private final HouseholdMemberLinkService householdMemberLinkService;
 
-    @Autowired
-    ObjectMapper objectMapper;
+    public HouseholdServiceImpl(FhirServiceApiInterface fhirServiceApiInterface, HouseholdMemberLinkService householdMemberLinkService) {
+        this.fhirServiceApiInterface = fhirServiceApiInterface;
+        this.householdMemberLinkService = householdMemberLinkService;
+    }
 
     /**
      * {@inheritDoc}
