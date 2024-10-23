@@ -29,7 +29,6 @@ import com.mdtlabs.coreplatform.adminservice.model.dto.HealthFacilityDTO;
 import com.mdtlabs.coreplatform.adminservice.model.dto.LabTestCustomizationDTO;
 import com.mdtlabs.coreplatform.adminservice.model.dto.LabTestDTO;
 import com.mdtlabs.coreplatform.adminservice.model.dto.MedicationDTO;
-import com.mdtlabs.coreplatform.adminservice.model.dto.ChiefdomDTO;
 import com.mdtlabs.coreplatform.adminservice.model.entity.LabTest;
 import com.mdtlabs.coreplatform.adminservice.model.entity.LabTestCustomization;
 import com.mdtlabs.coreplatform.adminservice.model.entity.Medication;
@@ -55,8 +54,8 @@ import com.mdtlabs.coreplatform.commonservice.common.model.entity.Role;
 import com.mdtlabs.coreplatform.commonservice.common.model.entity.Chiefdom;
 import com.mdtlabs.coreplatform.commonservice.common.model.entity.Timezone;
 import com.mdtlabs.coreplatform.commonservice.common.model.entity.User;
+import com.mdtlabs.coreplatform.commonservice.common.model.entity.UserTermsAndConditions;
 import com.mdtlabs.coreplatform.commonservice.common.model.entity.Village;
-import org.springframework.data.domain.Page;
 
 public class TestDataProvider {
 
@@ -492,5 +491,12 @@ public class TestDataProvider {
         RequestDTO requestDTO = new RequestDTO();
         requestDTO.setFhirId("12344");
         return  requestDTO;
+    }
+
+    public static UserTermsAndConditions getUserTermsAndCondition() {
+        UserTermsAndConditions userTermsAndConditions = new UserTermsAndConditions();
+        userTermsAndConditions.setCountryId(TestConstants.ONE);
+        userTermsAndConditions.setActive(Boolean.TRUE);
+        return userTermsAndConditions;
     }
 }
