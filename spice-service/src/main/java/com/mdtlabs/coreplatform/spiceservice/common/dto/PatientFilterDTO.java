@@ -28,4 +28,8 @@ public class PatientFilterDTO {
 
     private String cvdRiskLevel;
 
+    private String labTestReferredOn;
+
+    private String prescriptionReferredOn;
+
 }
