@@ -1365,7 +1365,7 @@ public interface FhirServiceApiInterface {
 
     /**
      * Gets patient lifestyle details.
-     * 
+     *
      * @param token
      * @param client
      * @param request
@@ -1374,4 +1374,18 @@ public interface FhirServiceApiInterface {
     @PostMapping("/medical-review/patient-lifestyle-details")
     List<LifestyleResponseDTO> getPatientLifestyleDetails(@RequestHeader("Authorization") String token,
                                    @RequestHeader("client") String client, @RequestBody RequestDTO request);
+
+    /**
+     * This function update the pregnancy risk details based on the provided request data and authorization token.
+     *
+     * @param token      {@link String} This authorization token from the request header.
+     * @param client     {@link String} It is from the request header.
+     * @param pregnancyDetailsDTO {@link PregnancyDetailsDTO} It contains the  necessary information for the
+     *                                                       pregnancy red risk details.
+     * @return A {@link RequestDTO} object is being returned
+     */
+    @PutMapping("/patient/pregnancy-anc-risk/update")
+    Boolean updatePregnancyANCRisk(@RequestHeader("Authorization") String token,
+                                   @RequestHeader("client") String client,
+                                   @RequestBody PregnancyDetailsDTO pregnancyDetailsDTO);
 }

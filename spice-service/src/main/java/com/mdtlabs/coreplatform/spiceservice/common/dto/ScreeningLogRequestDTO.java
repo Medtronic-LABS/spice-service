@@ -1,6 +1,5 @@
 package com.mdtlabs.coreplatform.spiceservice.common.dto;
 
-import com.mdtlabs.coreplatform.spiceservice.common.dto.pregnancy.PregnancyAncDTO;
 import lombok.Data;
 
 import java.util.Date;
@@ -25,7 +24,7 @@ public class ScreeningLogRequestDTO {
         private String suicidalIdeation;
         private String cvdRiskLevel;
         private BioMetricsDTO bioMetrics;
-        private PregnancyAncDTO pregnancyAnc;
+        private PregnancyDetailsDTO pregnancyAnc;
         private String cvdRiskScoreDisplay;
         private double cvdRiskScore;
         private Boolean isReferAssessment;
@@ -41,7 +40,7 @@ public class ScreeningLogRequestDTO {
         private String category;
         private GlucoseLogDTO glucoseLog;
         private Date screeningDateTime;
-        private String relatedPersonFhirId;
+        private String memberReference;
         private String countryId;
         private Map<String, String> hivHistory;
         private Map<String, String> generalHealth;

@@ -6,7 +6,6 @@ import java.util.Map;
 
 import lombok.Data;
 
-import com.mdtlabs.coreplatform.spiceservice.common.dto.pregnancy.PregnancyAncDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.model.Symptom;
 
 /**
@@ -79,9 +78,7 @@ public class AssessmentDTO {
 
     private String riskMessage;
 
-    private Boolean isPregnancyRisk;
-
-    private PregnancyAncDTO pregnancyAnc;
+    private PregnancyDetailsDTO pregnancyAnc;
 
     private List<SymptomDTO> ncdSymptoms;
 
@@ -112,7 +109,7 @@ public class AssessmentDTO {
     private List<Map<String, Object>> customizedWorkflows;
 
     private String riskColorCode;
-    
+
     private TreatmentPlanResponseDTO treatmentPlanResponse;
 
     private List<String> provisionalDiagnosis;

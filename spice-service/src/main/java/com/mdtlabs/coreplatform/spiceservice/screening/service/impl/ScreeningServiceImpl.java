@@ -53,11 +53,11 @@ public class ScreeningServiceImpl implements ScreeningService {
     private void createCustomizedModules(ScreeningLogRequestDTO screeningLogRequestDTO) {
         if (!Objects.isNull(screeningLogRequestDTO.getCustomizedWorkflows())
                 && !screeningLogRequestDTO.getCustomizedWorkflows().isEmpty()) {
-            if (Objects.isNull(screeningLogRequestDTO.getRelatedPersonFhirId())) {
+            if (Objects.isNull(screeningLogRequestDTO.getMemberReference())) {
                 throw new DataNotFoundException(8001);
             }
             customizedModulesService.createCustomizedModules(screeningLogRequestDTO.getCustomizedWorkflows(),
-                    Constants.WORKFLOW_SCREENING, screeningLogRequestDTO.getRelatedPersonFhirId(), screeningLogRequestDTO.getFhirId());
+                    Constants.WORKFLOW_SCREENING, screeningLogRequestDTO.getMemberReference(), screeningLogRequestDTO.getFhirId());
         }
     }
 

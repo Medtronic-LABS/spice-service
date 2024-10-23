@@ -174,4 +174,12 @@ public interface PatientService {
      * @return The ID of the created Patient resource.
      */
     void deletePatientByPatientId(RequestDTO request);
+
+    /**
+     * Update the pregnancy anc risk
+     *
+     * @param pregnancyDetailsDTO {@link PregnancyDetailsDTO} updating pregnancy anc details
+     * @return true, if the pregnancy anc risk is updated otherwise returns false.
+     */
+    Boolean updatePregnancyANCRisk(PregnancyDetailsDTO pregnancyDetailsDTO);
 }

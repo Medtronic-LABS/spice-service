@@ -7,7 +7,9 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.validation.annotation.Validated;
+import org.springframework.web.bind.annotation.PatchMapping;
 import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
@@ -288,6 +290,21 @@ public class PatientController {
         Logger.logInfo("In Patient controller, getting a patient's pregnancy details");
         return new SuccessResponse<>(SuccessCode.GET_PATIENT_PREGNANCY, patientService.getPregnancyDetails(requestData),
                 HttpStatus.CREATED);
+    }
+
+    /**
+     * <p>
+     * This method is used to update pregnancy ANC risk status to the patient.
+     * </p>
+     *
+     * @param pregnancyDetailsDTO - {@link PregnancyDetailsDTO}
+     * @return Boolean - boolean
+     */
+    @PutMapping("/pregnancy-anc-risk/update")
+    public SuccessResponse<Boolean> updatePregnancyANCRisk(@RequestBody PregnancyDetailsDTO pregnancyDetailsDTO) {
+        pregnancyDetailsDTO.setIsPregnant(Boolean.TRUE);
+        return new SuccessResponse<>(SuccessCode.PREGNANCY_ANC_RISK_UPDATE,
+                patientService.updatePregnancyANCRisk(pregnancyDetailsDTO), HttpStatus.OK);
     }
 
     /**

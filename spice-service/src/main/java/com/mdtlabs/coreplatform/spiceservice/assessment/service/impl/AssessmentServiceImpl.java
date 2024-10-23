@@ -9,23 +9,19 @@ import com.mdtlabs.coreplatform.commonservice.common.model.dto.SmsDTO;
 import com.mdtlabs.coreplatform.commonservice.common.model.dto.UserResponseDTO;
 import com.mdtlabs.coreplatform.commonservice.common.model.entity.RedRiskNotification;
 import com.mdtlabs.coreplatform.commonservice.common.model.entity.SMSTemplate;
-import com.mdtlabs.coreplatform.commonservice.common.util.StringUtil;
 import com.mdtlabs.coreplatform.spiceservice.apiinterface.NotificationApiInterface;
 import com.mdtlabs.coreplatform.spiceservice.apiinterface.UserServiceApiInterface;
 import com.mdtlabs.coreplatform.spiceservice.common.Constants;
 import com.mdtlabs.coreplatform.spiceservice.common.RiskAlgorithm;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.FollowUpDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.HouseholdMemberDTO;
+import com.mdtlabs.coreplatform.spiceservice.common.dto.PregnancyDetailsDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.PregnancyInfo;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.RequestDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.enumeration.InteractionMode;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.GlucoseLogDTO;
-import com.mdtlabs.coreplatform.spiceservice.common.dto.PatientDTO;
-import com.mdtlabs.coreplatform.spiceservice.common.dto.ProvenanceDTO;
-import com.mdtlabs.coreplatform.spiceservice.common.dto.RequestDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.RiskAlgorithmDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.ScreeningLogRequestDTO;
-import com.mdtlabs.coreplatform.spiceservice.common.dto.pregnancy.PregnancyAncDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.pregnancy.PregnancySymptomDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.model.CallRegister;
 import com.mdtlabs.coreplatform.spiceservice.common.model.Message;
@@ -541,16 +537,15 @@ public class AssessmentServiceImpl implements AssessmentService {
         riskLevel = calculateRiskLevel(assessmentDTO, screeningLog);
         riskLevel = RED_RISK_LEVEL_LIST.contains(riskLevel) ? Constants.MODERATE : riskLevel;
         riskMessage = setRiskMessage(riskLevel, cultureId);
-        assessmentDTO.setIsPregnancyRisk(null);
         Boolean pregnancyRedRisk = setPregnancySymptoms(assessmentDTO.getPregnancyAnc());
-        if (!Objects.isNull(pregnancyRedRisk) && Boolean.TRUE.equals(pregnancyRedRisk)) {
+        if (Objects.nonNull(pregnancyRedRisk) && Boolean.TRUE.equals(pregnancyRedRisk)) {
             riskLevel = Constants.HIGH;
             assessmentDTO.setRiskLevel(riskLevel);
-            assessmentDTO.setIsPregnancyRisk(Constants.BOOLEAN_TRUE);
+            assessmentDTO.getPregnancyAnc().setIsPregnancyRisk(Boolean.TRUE);
             riskMessage = setRiskMessage(riskLevel, cultureId);
         } else if (Boolean.FALSE.equals(pregnancyRedRisk) && (assessmentDTO.getBioMetrics().getAge() < 18 ||
                 assessmentDTO.getBioMetrics().getAge() > 35)) {
-            assessmentDTO.setIsPregnancyRisk(Constants.BOOLEAN_TRUE);
+            assessmentDTO.getPregnancyAnc().setIsPregnancyRisk(Constants.BOOLEAN_TRUE);
         }
 
         assessmentDTO.setRiskLevel(riskLevel);
@@ -581,9 +576,10 @@ public class AssessmentServiceImpl implements AssessmentService {
      *
      * @param pregnancyAncDTO  - set of pregnancyAncDTO
      */
-    private Boolean setPregnancySymptoms(PregnancyAncDTO pregnancyAncDTO) {
+    private Boolean setPregnancySymptoms(PregnancyDetailsDTO pregnancyAncDTO) {
         Boolean redRisk = null;
-        if (!Objects.isNull(pregnancyAncDTO) && !Objects.isNull(pregnancyAncDTO.getPregnancySymptoms()) && !pregnancyAncDTO.getPregnancySymptoms().isEmpty()) {
+        if (!Objects.isNull(pregnancyAncDTO) && !Objects.isNull(pregnancyAncDTO.getPregnancySymptoms())
+                && !pregnancyAncDTO.getPregnancySymptoms().isEmpty()) {
             redRisk = Boolean.FALSE;
             for (PregnancySymptomDTO symptom : pregnancyAncDTO.getPregnancySymptoms()) {
                 redRisk = !symptom.getName().equals(Constants.NO_SYMPTOMS);

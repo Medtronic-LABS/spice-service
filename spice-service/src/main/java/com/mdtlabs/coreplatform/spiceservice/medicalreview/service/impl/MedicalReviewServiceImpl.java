@@ -5,6 +5,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Objects;
 
+import com.mdtlabs.coreplatform.commonservice.common.MessageValidator;
 import com.mdtlabs.coreplatform.commonservice.common.util.DateUtil;
 import com.mdtlabs.coreplatform.spiceservice.common.Constants;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.ConfirmDiagnosisDTO;
@@ -554,7 +555,7 @@ public class MedicalReviewServiceImpl implements MedicalReviewService {
             throw new SpiceValidation();
         }
         List<LifestyleResponseDTO> lifestyleResponses = fhirServiceApiInterface.getPatientLifestyleDetails(CommonUtil.getAuthToken(), CommonUtil.getClient(), request);
-        
+
         if (!lifestyleResponses.isEmpty()) {
             List<MetaDataDTO> lifestyles = staticDataService.getLifestyles();
             Map<String, MetaDataDTO> lifestylesMap = new HashMap<>();
@@ -567,5 +568,13 @@ public class MedicalReviewServiceImpl implements MedicalReviewService {
         }
         return lifestyleResponses;
 
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    @Override
+    public List<String> getInstruction() {
+        return MessageValidator.getInstance().getMessage(Constants.INSTRUCTIONS);
     }
 }

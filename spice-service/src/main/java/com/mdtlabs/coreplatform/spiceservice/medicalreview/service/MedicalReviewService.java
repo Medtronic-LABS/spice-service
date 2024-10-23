@@ -338,4 +338,10 @@ public interface MedicalReviewService {
      * @return List<LifestyleResponseDTO>
      */
     List<LifestyleResponseDTO> getPatientLifestyleDetails(RequestDTO request);
+
+    /**
+     * Used to get instruction
+     * @return List<String>
+     */
+    List<String> getInstruction();
 }

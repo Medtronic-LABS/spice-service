@@ -281,6 +281,7 @@ public class PatientServiceImpl implements PatientService {
     /**
      * {@inheritDoc}
      */
+    @Override
     public Map<String, Object> searchPatients(PatientRequestDTO requestDTO) {
         if (Objects.nonNull(requestDTO.getType())) {
             if ((Constants.ASSESSMENT.equalsIgnoreCase(requestDTO.getType())
@@ -309,8 +310,8 @@ public class PatientServiceImpl implements PatientService {
      */
     public PregnancyDetailsDTO createPregnancyDetails(PregnancyDetailsDTO pregnancyDetailsDTO) {
         Logger.logInfo(("To create pregnancy details for patient related person fhir id - ")
-                .concat(pregnancyDetailsDTO.getRelatedPersonFhirId()));
-        if (Objects.isNull(pregnancyDetailsDTO.getRelatedPersonFhirId())) {
+                .concat(pregnancyDetailsDTO.getMemberReference()));
+        if (Objects.isNull(pregnancyDetailsDTO.getMemberReference())) {
             throw new BadRequestException(3000);
         }
         pregnancyDetailsDTO = fhirServiceApiInterface.createPregnancyDetails(CommonUtil.getAuthToken(),
@@ -344,5 +345,15 @@ public class PatientServiceImpl implements PatientService {
         }
         fhirServiceApiInterface.deletePatientByPatientId(CommonUtil.getAuthToken(), CommonUtil.getClient(),
                 requestData);
+    }
+
+
+    /**
+     * {@inheritDoc}
+     */
+    @Override
+    public Boolean updatePregnancyANCRisk(PregnancyDetailsDTO pregnancyDetailsDTO) {
+        return fhirServiceApiInterface.updatePregnancyANCRisk(CommonUtil.getAuthToken(), CommonUtil.getClient(),
+                pregnancyDetailsDTO);
     }
 }

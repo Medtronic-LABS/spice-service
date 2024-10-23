@@ -318,5 +318,6 @@ public class Constants {
     }
     public static final String RELATED_PERSON = "RelatedPerson";
     public static final String PATIENT = "Patient";
+    public static final String INSTRUCTIONS = "instructions";
 
 }

@@ -969,6 +969,7 @@ public class StaticDataServiceImpl implements StaticDataService {
         response.setLifestyle(lifestyles);
         response.setFrequencies(dataMap.get(Constants.META_FREQUENCY));
         response.setFrequencyTypes(dataMap.get(Constants.META_FREQUENCY_TYPE));
+        response.setNutritionLifestyles(dataMap.get(Constants.META_NUTRITION_LIFESTYLE));
         return response;
     }
 
