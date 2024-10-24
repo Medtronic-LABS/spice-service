@@ -24,6 +24,7 @@ import com.mdtlabs.coreplatform.spiceservice.common.dto.BioDataDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.EnrollmentRequestDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.EnrollmentResponseDTO;
 import com.mdtlabs.coreplatform.spiceservice.customizedmodules.service.CustomizedModulesService;
+import com.mdtlabs.coreplatform.spiceservice.common.dto.RequestDTO;
 import com.mdtlabs.coreplatform.spiceservice.registration.service.RegistrationService;
 
 /**

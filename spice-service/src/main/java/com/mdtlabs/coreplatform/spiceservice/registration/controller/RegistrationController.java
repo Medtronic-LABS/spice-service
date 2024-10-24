@@ -11,6 +11,7 @@ import org.springframework.web.bind.annotation.RestController;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.BioDataDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.EnrollmentRequestDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.EnrollmentResponseDTO;
+import com.mdtlabs.coreplatform.spiceservice.common.dto.RequestDTO;
 import com.mdtlabs.coreplatform.spiceservice.message.SuccessCode;
 import com.mdtlabs.coreplatform.spiceservice.message.SuccessResponse;
 import com.mdtlabs.coreplatform.spiceservice.registration.service.RegistrationService;
@@ -45,13 +46,19 @@ public class RegistrationController {
     }
 
     /**
+     * <p>
      * Validates patient using national-id.
+     * </p>
      *
-     * @param request
-     * @return PatientValidationResponseDTO
+     * @param request the {@link RequestDTO} request object contains Patient ID and patient national ID.
+     * @return A {@link PatientValidationResponseDTO} if the patient is valid.
      */
     @PostMapping("/validate")
     public SuccessResponse<PatientValidationResponseDTO> validatePatient(@RequestBody BioDataDTO request) {
-        return new SuccessResponse<>(SuccessCode.PATIENT_VALIDATED_SUCCESSFULLY, registrationService.isPatientRegisteredInRelatedPerson(request), HttpStatus.OK);
+        PatientValidationResponseDTO response = registrationService.isPatientRegisteredInRelatedPerson(request);
+        if(response.getPatientDetails() != null) {
+            return new SuccessResponse<>(SuccessCode.PATIENT_EXIST, response, HttpStatus.CONFLICT);
+        }
+        return new SuccessResponse<>(SuccessCode.PATIENT_VALIDATED_SUCCESSFULLY, response, HttpStatus.OK);
     }
 }

@@ -107,4 +107,10 @@ public class RequestDTO {
     
     private String menuName;
 
+    private String identityValue;
+
+    private String identityType;
+
+    private Boolean isFromPatientUpdate;
+
 }

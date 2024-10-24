@@ -51,7 +51,13 @@ public class BioDataDTO {
     private String otherInsurance;
 
     private DataDTO village;
-    
+
+    private Boolean isFromPatientUpdate;
+
+    private String memberReference;
+
+    private String healthFacilityName;
+
     @Data
     public static class DataDTO {
 

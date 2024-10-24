@@ -4,6 +4,7 @@ import com.mdtlabs.coreplatform.commonservice.common.CommonUtil;
 import com.mdtlabs.coreplatform.commonservice.common.exception.DataNotFoundException;
 import com.mdtlabs.coreplatform.spiceservice.apiinterface.FhirServiceApiInterface;
 import com.mdtlabs.coreplatform.spiceservice.common.Constants;
+import com.mdtlabs.coreplatform.spiceservice.common.dto.BioDataDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.ScreeningLogRequestDTO;
 import com.mdtlabs.coreplatform.spiceservice.customizedmodules.service.CustomizedModulesService;
 import com.mdtlabs.coreplatform.spiceservice.screening.service.ScreeningService;
@@ -38,14 +39,11 @@ public class ScreeningServiceImpl implements ScreeningService {
     /**
      * {@inheritDoc}
      */
-    public boolean processScreeningLog(ScreeningLogRequestDTO request) throws Exception {
-        Map<String, List<String>> response = fhirServiceApiInterface.screeningCreate(CommonUtil.getAuthToken(), CommonUtil.getClient(), request);
-
+    public BioDataDTO processScreeningLog(ScreeningLogRequestDTO request) throws Exception {
+        BioDataDTO response = fhirServiceApiInterface.screeningCreate(CommonUtil.getAuthToken(), CommonUtil.getClient(), request);
         if (Objects.nonNull(response)) {
-            request.setFhirId(response.containsKey(Constants.PATIENT) && Objects.nonNull(response.get(Constants.PATIENT))? response.get(Constants.PATIENT).getFirst() : null);
-            request.setRelatedPersonFhirId(response.containsKey(Constants.RELATED_PERSON) && Objects.nonNull(response.get(Constants.RELATED_PERSON))? response.get(Constants.RELATED_PERSON).getFirst() : null);
             createCustomizedModules(request);
-            return true;
+            return response;
         } else {
             throw new Exception("Error during screening log creation in fhir server");
         }
