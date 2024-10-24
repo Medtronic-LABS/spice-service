@@ -517,6 +517,11 @@ public class StaticDataServiceImpl implements StaticDataService {
                     break;
                 case Constants.META_SYMPTOMS:
                     response.setSymptoms(dataMap.get(Constants.META_SYMPTOMS));
+                    List<MetaDataDTO> symptoms = dataMap.get(Constants.SYMPTOMS).stream()
+                            .filter(metaData -> (Objects.isNull(metaData.getAppTypes())
+                                    || AppTypesContextHolder.get().stream().anyMatch(metaData.getAppTypes()::contains))).toList();
+                    response.setSymptoms(modelMapper.map(symptoms, new TypeToken<List<Symptom>>() {
+                    }.getType()));
                     break;
                 case Constants.META_MEDICAL_COMPLIANCES:
                     response.setMedicalCompliances(dataMap.get(Constants.META_MEDICAL_COMPLIANCES));
@@ -620,7 +625,10 @@ public class StaticDataServiceImpl implements StaticDataService {
         for (String meta : metaNames) {
             switch (meta) {
                 case Constants.SYMPTOMS_BY_CATEGORY:
-                    staticData.setSymptoms(metaDatas.get(Constants.SYMPTOMS_BY_CATEGORY));
+                    List<MetaDataDTO> symptomsByCategory = metaDatas.get(Constants.SYMPTOMS).stream()
+                            .filter(metaData -> type.equals(metaData.getCategory())).collect(Collectors.toList());
+                    staticData.setSymptoms(modelMapper.map(symptomsByCategory, new TypeToken<List<Symptom>>() {
+                    }.getType()));
                     break;
                 case Constants.PRESENTING_COMPLAINTS:
                     setPresentingComplaints(staticData, type, metaDatas);

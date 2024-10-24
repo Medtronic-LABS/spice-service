@@ -119,7 +119,6 @@ public class StaticDataController {
                 Constants.SYMPTOMS_BY_CATEGORY, Constants.DOSAGE_FREQUENCY, Constants.DISEASE,
                 Constants.PATIENT_STATUS, Constants.IMMUNISATION_STATUS, Constants.MUAC);
         return new SuccessResponse<>(SuccessCode.GET_USER_STATIC_DATA, staticDataService.getNonNCDMetaData(metaNames,
-
                 Constants.UNDER_FIVE_YEARS),
                 HttpStatus.OK);
     }
@@ -135,7 +134,7 @@ public class StaticDataController {
         List<String> metaNames = List.of(Constants.PRESENTING_COMPLAINTS, Constants.OBSTETRIC_EXAMINATION,
                 Constants.PREGNANCY_HISTORY, Constants.PATIENT_STATUS, Constants.BLOOD_GROUP, Constants.DOSAGE_FREQUENCY);
         return new SuccessResponse<>(SuccessCode.GET_USER_STATIC_DATA, staticDataService.getNonNCDMetaData(metaNames,
-                Constants.ANC),
+                Constants.ANC_REVIEW),
                 HttpStatus.OK);
     }
 
@@ -150,7 +149,7 @@ public class StaticDataController {
         List<String> metaNames = List.of(Constants.PRESENTING_COMPLAINTS, Constants.SYSTEMIC_EXAMINATION,
                 Constants.DOSAGE_FREQUENCY, Constants.DISEASE, Constants.PATIENT_STATUS);
         return new SuccessResponse<>(SuccessCode.GET_USER_STATIC_DATA, staticDataService.getNonNCDMetaData(metaNames,
-                Constants.PNC_MOTHER),
+                Constants.PNC_MOTHER_REVIEW),
                 HttpStatus.OK);
     }
 
@@ -162,7 +161,8 @@ public class StaticDataController {
     @ConfigureAppType
     @PostMapping("/meta-data/mother-neonate-pnc-baby")
     public SuccessResponse<StaticMetaDataResponseDTO> getStaticMetaDataForMotherNeonatePNCBaby() {
-        List<String> metaNames = List.of(Constants.PRESENTING_COMPLAINTS, Constants.SYSTEMIC_EXAMINATION, Constants.DOSAGE_FREQUENCY);
+        List<String> metaNames = List.of(Constants.PRESENTING_COMPLAINTS, Constants.SYSTEMIC_EXAMINATION,
+                Constants.OBSTETRIC_EXAMINATION, Constants.PATIENT_STATUS, Constants.DOSAGE_FREQUENCY);
         return new SuccessResponse<>(SuccessCode.GET_USER_STATIC_DATA, staticDataService.getNonNCDMetaData(metaNames,
                 Constants.PNC_CHILD_REVIEW),
                 HttpStatus.OK);
@@ -179,7 +179,7 @@ public class StaticDataController {
         List<String> metaNames = List.of(Constants.DELIVERY_AT, Constants.DELIVERY_BY, Constants.DELIVERY_TYPE,
                 Constants.DELIVERY_STATUS, Constants.NEONATE_OUTCOME, Constants.RISK_FACTORS,
                 Constants.CONDITION_OF_MOTHER, Constants.NEONATE_OUTCOME, Constants.MOTHER_DELIVERY_STATUS,
-                Constants.SYMPTOMS_BY_CATEGORY, Constants.SYMPTOMS_BY_CATEGORY, Constants.DOSAGE_FREQUENCY,
+                Constants.SYMPTOMS_BY_CATEGORY, Constants.DOSAGE_FREQUENCY,
                 Constants.STATE_OF_PERINEUM);
         return new SuccessResponse<>(SuccessCode.GET_USER_STATIC_DATA, staticDataService.getNonNCDMetaData(metaNames,
                 Constants.MOTHER_DELIVERY_REVIEW),
