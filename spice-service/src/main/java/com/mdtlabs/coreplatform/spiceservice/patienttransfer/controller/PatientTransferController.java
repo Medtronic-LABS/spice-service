@@ -4,7 +4,6 @@ import java.util.Map;
 
 import jakarta.validation.Valid;
 
-import org.modelmapper.ModelMapper;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.PostMapping;
@@ -13,8 +12,6 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
 import com.mdtlabs.coreplatform.commonservice.common.annotations.TenantValidation;
-import com.mdtlabs.coreplatform.commonservice.common.model.dto.ResponseListDTO;
-import com.mdtlabs.coreplatform.commonservice.common.model.dto.SearchRequestDTO;
 import com.mdtlabs.coreplatform.commonservice.common.model.entity.PatientTransfer;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.PatientTransferRequestDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.PatientTransferUpdateRequestDTO;
@@ -34,8 +31,6 @@ public class PatientTransferController {
 
     @Autowired
     private PatientTransferService patientTransferService;
-
-    private ModelMapper modelMapper = new ModelMapper();
 
     /**
      * <p>
@@ -101,5 +96,23 @@ public class PatientTransferController {
             @RequestBody RequestDTO requestDTO) {
         return new SuccessResponse<>(SuccessCode.PATIENT_TRANSFER_COUNT,
                 patientTransferService.getPatientTransferCount(requestDTO), HttpStatus.OK);
+    }
+
+    /**
+     * <p>
+     * Get transferred patients list
+     * </p>
+     *
+     * @param requestDTO {@link RequestDTO} The RequestDTO  contains necessary information
+     *                         to get the count of the transferred patients
+     * @return {@link Map<String, Object>} The response containing the list
+     * of transferred patients
+     */
+    @PostMapping(value = "/list")
+    @TenantValidation
+    public SuccessResponse<Map<String, Object>> getPatientTransferList(
+            @RequestBody RequestDTO requestDTO) {
+        return new SuccessResponse<>(SuccessCode.PATIENT_TRANSFER_LIST,
+                patientTransferService.getPatientTransferList(requestDTO), HttpStatus.OK);
     }
 }

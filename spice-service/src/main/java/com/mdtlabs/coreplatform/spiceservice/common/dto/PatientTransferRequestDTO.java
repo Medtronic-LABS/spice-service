@@ -20,4 +20,6 @@ public class PatientTransferRequestDTO {
     private Long oldSite;
 
     private String transferReason;
+
+    private String memberReference;
 }

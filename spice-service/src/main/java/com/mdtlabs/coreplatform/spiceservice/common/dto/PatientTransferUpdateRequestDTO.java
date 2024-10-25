@@ -21,4 +21,6 @@ public class PatientTransferUpdateRequestDTO {
     private String rejectReason;
 
     private ProvenanceDTO provenance;
+
+    private String memberReference;
 }

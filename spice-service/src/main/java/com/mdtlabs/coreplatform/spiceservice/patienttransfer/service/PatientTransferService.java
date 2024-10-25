@@ -56,9 +56,20 @@ public interface PatientTransferService {
      *
      * @param requestDTO {@link RequestDTO} The RequestDTO  contains necessary information
      *                         to get the count of the transferred patients
-     * @return {@link PatientTransfer} The response PatientTransfer containing updated
+     * @return {@link Map<String, Long>} The response PatientTransfer containing updated
      * patient tranfer object
      */
     Map<String, Long> getPatientTransferCount(RequestDTO requestDTO);
 
+    /**
+     * <p>
+     * Get transferred patients list
+     * </p>
+     *
+     * @param requestDTO {@link RequestDTO} The RequestDTO  contains necessary information
+     *                         to get the count of the transferred patients
+     * @return {@link Map<String, Object>} The response containing the list
+     * of transferred patients
+     */
+    Map<String, Object> getPatientTransferList(RequestDTO requestDTO);
 }

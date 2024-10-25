@@ -1,6 +1,8 @@
 package com.mdtlabs.coreplatform.spiceservice.patienttransfer.service.impl;
 
+import java.util.ArrayList;
 import java.util.HashMap;
+import java.util.List;
 import java.util.Map;
 import java.util.Objects;
 
@@ -24,6 +26,7 @@ import com.mdtlabs.coreplatform.commonservice.common.model.entity.PatientTransfe
 import com.mdtlabs.coreplatform.commonservice.common.model.entity.User;
 import com.mdtlabs.coreplatform.commonservice.common.model.enumeration.PatientTransferStatus;
 import com.mdtlabs.coreplatform.spiceservice.apiinterface.FhirServiceApiInterface;
+import com.mdtlabs.coreplatform.spiceservice.common.dto.PatientDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.PatientTransferRequestDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.PatientTransferUpdateRequestDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.RequestDTO;
@@ -205,4 +208,116 @@ public class PatientTransferServiceImpl implements PatientTransferService {
                 patientTransferRepository.getPatientTransferCount(siteId, UserContextHolder.getUserDto().getId()));
         return notification;
     }
+
+    /**
+     * {@inheritDoc}
+     */
+    @Override
+    public Map<String, Object> getPatientTransferList(RequestDTO requestDTO) {
+        Long siteId = requestDTO.getHealthFacilityId();
+        if (Objects.isNull(siteId)) {
+            throw new DataNotAcceptableException(16008);
+        }
+        Map<String, Object> data = new HashMap<>();
+        Long userId = UserContextHolder.getUserDto().getId();
+        List<PatientTransfer> incomingList = patientTransferRepository.getIncomingList(siteId, userId,
+                PatientTransferStatus.PENDING);
+        List<PatientTransfer> outgoingList = patientTransferRepository.getOutgoingList(siteId, userId);
+        List<Map<String, Object>> incomingTransferList = this.getPopulatedTransferList(incomingList);
+        List<Map<String, Object>> outgoingTransferList = this.getPopulatedTransferList(outgoingList);
+        data.put(Constants.INCOMINGPATIENTLIST, incomingTransferList);
+        data.put(Constants.OUTGOINGPATIENTLIST, outgoingTransferList);
+        return data;
+    }
+
+    /**
+     * <p>
+     * Populates and formats a list of patient transfers into a list of maps with specific key-value pairs
+     * for each transfer's details.
+     * </p>
+     *
+     * @param transferList The list of {@link PatientTransfer} objects to be processed.
+     * @return {@link List<Map<String, Object>>} A list of maps where each map contains detailed information
+     * about a patient transfer, ready for presentation or further processing.
+     */
+    private List<Map<String, Object>> getPopulatedTransferList(List<PatientTransfer> transferList) {
+        List<Map<String, Object>> patientTransferList = new ArrayList<>();
+        for (PatientTransfer patientTransfer : transferList) {
+            Map<String, Object> data = new HashMap<>();
+            data.put(Constants.ID, patientTransfer.getId());
+            data.put(Constants.TENANT_IDS_CLAIM, patientTransfer.getTenantId());
+            data.put(Constants.PATIENT, this.getPopulatedPatientData(patientTransfer));
+            data.put(Constants.TRANSFERSTATUS, patientTransfer.getTransferStatus());
+            data.put(Constants.TRANSFERREASON, patientTransfer.getTransferReason());
+            data.put(Constants.TRANSFERBY, this.getPopulatedUser(patientTransfer, true));
+            data.put(Constants.TRANSFERTO, this.getPopulatedUser(patientTransfer, false));
+            data.put(Constants.OLDSITE, this.getPopulatedSite(patientTransfer, true));
+            data.put(Constants.TRANSFERSITE, this.getPopulatedSite(patientTransfer, false));
+            patientTransferList.add(data);
+        }
+        return patientTransferList;
+    }
+
+    /**
+     * <p>
+     * Constructs and populates a map with user-specific details from a patient transfer,
+     * based on whether the user is initiating or receiving the transfer.
+     * </p>
+     *
+     * @param patientTransfer The {@link PatientTransfer} object containing transfer details.
+     * @param isTransferBy    A boolean indicating whether the user is the initiator (true) or receiver (false) of the transfer.
+     * @return {@link Map<String, Object>} A map with key-value pairs representing specific details of the user
+     * involved in the patient transfer.
+     */
+    private Map<String, Object> getPopulatedUser(PatientTransfer patientTransfer, boolean isTransferBy) {
+        Map<String, Object> data = new HashMap<>();
+        data.put(Constants.PARAM_FIRST_NAME,
+                isTransferBy ? patientTransfer.getTransferBy().getFirstName() : patientTransfer.getTransferTo().getFirstName());
+        data.put(Constants.PARAM_LAST_NAME,
+                isTransferBy ? patientTransfer.getTransferBy().getLastName() : patientTransfer.getTransferTo().getLastName());
+        return data;
+    }
+
+    /**
+     * <p>
+     * Creates and populates a map with site-specific details from a patient transfer,
+     * depending on whether the site is the origin (old) or destination (new) site.
+     * </p>
+     *
+     * @param patientTransfer The {@link PatientTransfer} object containing the transfer details.
+     * @param isOldSite       A boolean indicating whether the site is the origin (true) or destination (false) of the transfer.
+     * @return {@link Map<String, Object>} A map with key-value pairs representing specific details of the site
+     * involved in the patient transfer.
+     */
+    private Map<String, Object> getPopulatedSite(PatientTransfer patientTransfer, boolean isOldSite) {
+        Map<String, Object> data = new HashMap<>();
+        data.put(Constants.ID, isOldSite ? patientTransfer.getOldSite().getId() : patientTransfer.getTransferSite().getId());
+        data.put(Constants.NAME, isOldSite ? patientTransfer.getOldSite().getName() : patientTransfer.getTransferSite().getName());
+        return data;
+    }
+
+    /**
+     * <p>
+     * Extracts and populates patient-specific data from a patient transfer into a map
+     * with detailed information about the patient involved in the transfer.
+     * </p>
+     *
+     * @param patientTransfer The {@link PatientTransfer} object containing details of the transfer and patient.
+     * @return {@link Map<String, Object>} A map with key-value pairs representing specific details about the patient,
+     * including relevant data for processing or display purposes.
+     */
+    private Map<String, Object> getPopulatedPatientData(PatientTransfer patientTransfer) {
+        Map<String, Object> data = new HashMap<>();
+        Map<String, Object> pregnancyData = new HashMap<>();
+        RequestDTO requestDTO = new RequestDTO();
+        requestDTO.setPatientId(patientTransfer.getPatientFhirId());
+        PatientDTO patientDTO = fhirServiceApiInterface.getPatientById(CommonUtil.getAuthToken(), CommonUtil.getClient(), requestDTO);
+        data.put(Constants.ID, patientDTO.getId());
+        data.put(Constants.PARAM_FIRST_NAME, patientDTO.getName().toUpperCase());
+        data.put(Constants.GENDER, patientDTO.getGender());
+        data.put(Constants.AGE, patientDTO.getAge());
+        data.put(Constants.PARAM_PHONE_NUMBER, patientDTO.getPhoneNumber());
+        return data;
+    }
+
 }
