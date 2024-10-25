@@ -132,7 +132,8 @@ public class StaticDataController {
     @PostMapping("/meta-data/mother-neonate-anc")
     public SuccessResponse<StaticMetaDataResponseDTO> getStaticMetaDataForMotherNeonateANC() {
         List<String> metaNames = List.of(Constants.PRESENTING_COMPLAINTS, Constants.OBSTETRIC_EXAMINATION,
-                Constants.PREGNANCY_HISTORY, Constants.PATIENT_STATUS, Constants.BLOOD_GROUP, Constants.DOSAGE_FREQUENCY);
+                Constants.PREGNANCY_HISTORY, Constants.PATIENT_STATUS, Constants.BLOOD_GROUP,
+                Constants.DOSAGE_FREQUENCY, Constants.DISEASE);
         return new SuccessResponse<>(SuccessCode.GET_USER_STATIC_DATA, staticDataService.getNonNCDMetaData(metaNames,
                 Constants.ANC_REVIEW),
                 HttpStatus.OK);
