@@ -1,5 +1,6 @@
 package com.mdtlabs.coreplatform.spiceservice.patienttransfer.service.impl;
 
+import java.util.HashMap;
 import java.util.Map;
 import java.util.Objects;
 
@@ -10,6 +11,7 @@ import org.springframework.security.authentication.BadCredentialsException;
 import org.springframework.stereotype.Service;
 
 import com.mdtlabs.coreplatform.commonservice.common.CommonUtil;
+import com.mdtlabs.coreplatform.commonservice.common.Constants;
 import com.mdtlabs.coreplatform.commonservice.common.ErrorConstants;
 import com.mdtlabs.coreplatform.commonservice.common.contexts.UserContextHolder;
 import com.mdtlabs.coreplatform.commonservice.common.contexts.UserSelectedTenantContextHolder;
@@ -187,5 +189,20 @@ public class PatientTransferServiceImpl implements PatientTransferService {
      */
     private void updatePatientRecords(RequestDTO requestDTO) {
         fhirServiceApiInterface.updatePatientRecords(CommonUtil.getAuthToken(), CommonUtil.getClient(), requestDTO);
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    @Override
+    public Map<String, Long> getPatientTransferCount(RequestDTO requestDTO) {
+        Long siteId = requestDTO.getHealthFacilityId();
+        if (Objects.isNull(siteId)) {
+            throw new DataNotAcceptableException(16008);
+        }
+        Map<String, Long> notification = new HashMap<>();
+        notification.put(Constants.COUNT,
+                patientTransferRepository.getPatientTransferCount(siteId, UserContextHolder.getUserDto().getId()));
+        return notification;
     }
 }

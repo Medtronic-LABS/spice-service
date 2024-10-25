@@ -49,4 +49,16 @@ public interface PatientTransferService {
      */
     void updatePatientTransfer(PatientTransferUpdateRequestDTO patientTransferDto);
 
+    /**
+     * <p>
+     * Get transferred patient count for notification
+     * </p>
+     *
+     * @param requestDTO {@link RequestDTO} The RequestDTO  contains necessary information
+     *                         to get the count of the transferred patients
+     * @return {@link PatientTransfer} The response PatientTransfer containing updated
+     * patient tranfer object
+     */
+    Map<String, Long> getPatientTransferCount(RequestDTO requestDTO);
+
 }

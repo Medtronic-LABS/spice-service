@@ -7,6 +7,7 @@ import org.springframework.stereotype.Repository;
 
 import com.mdtlabs.coreplatform.commonservice.common.model.entity.PatientTransfer;
 import com.mdtlabs.coreplatform.commonservice.common.model.enumeration.PatientTransferStatus;
+import com.mdtlabs.coreplatform.spiceservice.common.dto.RequestDTO;
 
 /**
  * <p>
@@ -27,6 +28,9 @@ public interface PatientTransferRepository extends JpaRepository<PatientTransfer
     String GET_PATIENT_TRANSFER_BY_PATIENT_TRACKER_AND_STATUS = GET_PATIENT_TRANSFER
             + "where patientTransfer.isDeleted = false and patientTransfer.transferStatus = :transferStatus and patientTransfer.patientFhirId = :patientFhirId";
 
+    String GET_PATIENT_TRANSFER_COUNT = "select count(patientTransfer.id) from PatientTransfer as patientTransfer "
+            + "where patientTransfer.isDeleted = false and patientTransfer.isShow = true and ((patientTransfer.oldSite.id = :healthFacilityId and patientTransfer.transferBy.id = :userId ) or (patientTransfer.transferTo.id = :userId and patientTransfer.transferStatus = 'PENDING' and patientTransfer.transferSite.id = :healthFacilityId))";
+
     /**
      * <p>
      * Get PatientTransfer by patient.
@@ -38,4 +42,18 @@ public interface PatientTransferRepository extends JpaRepository<PatientTransfer
     @Query(value = GET_PATIENT_TRANSFER_BY_PATIENT_TRACKER_AND_STATUS)
     PatientTransfer findByPatientTrackIdAndTransferStatus(@Param("patientFhirId") String patientFhirId,
                                                           @Param("transferStatus") PatientTransferStatus transferStatus);
+
+    /**
+     * <p>
+     * Get transferred patient count for notification
+     * </p>
+     *
+     * @param healthFacilityId - health facility id to get the notification count
+     * @param userId           - user id to get the notification count for specific user
+     * @return Long The response containing the count of the notification
+     * regarding the transferred patients
+     */
+    @Query(value = GET_PATIENT_TRANSFER_COUNT)
+    Long getPatientTransferCount(@Param("healthFacilityId") Long healthFacilityId,
+                                 @Param("userId") Long userId);
 }

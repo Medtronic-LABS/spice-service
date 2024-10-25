@@ -84,4 +84,22 @@ public class PatientTransferController {
         patientTransferService.updatePatientTransfer(patientTransferDto);
         return new SuccessResponse<>(SuccessCode.PATIENT_TRANSFER_UPDATE, HttpStatus.OK, patientTransferDto.getTransferStatus().toString().toLowerCase());
     }
+
+    /**
+     * <p>
+     * Get transferred patient count for notification
+     * </p>
+     *
+     * @param requestDTO {@link RequestDTO} The RequestDTO  contains necessary information
+     *                         to get the count of the transferred patients
+     * @return {@link PatientTransfer} The response PatientTransfer containing updated
+     * patient tranfer object
+     */
+    @PostMapping(value = "/notification-count")
+    @TenantValidation
+    public SuccessResponse<PatientTransfer> getPatientTransferCount(
+            @RequestBody RequestDTO requestDTO) {
+        return new SuccessResponse<>(SuccessCode.PATIENT_TRANSFER_COUNT,
+                patientTransferService.getPatientTransferCount(requestDTO), HttpStatus.OK);
+    }
 }
