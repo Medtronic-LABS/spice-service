@@ -143,6 +143,7 @@ class AssessmentServiceImplTest {
         glucoseLogDTO.setGlucoseType("");
         glucoseLogDTO.setGlucoseValue(1D);
         assessmentDTO.setGlucoseLog(glucoseLogDTO);
+        assessmentDTO.setNcdSymptoms(List.of(TestDataProvider.getSymptomDTO()));
         BpLogDTO bpLogDTO = new BpLogDTO();
         bpLogDTO.setAvgDiastolic(32D);
         bpLogDTO.setAvgDiastolic(77D);

@@ -12,7 +12,7 @@ import lombok.Data;
 @Data
 public class SymptomDTO {
 
-    private String id;
+    private Long id;
 
     private String name;
 

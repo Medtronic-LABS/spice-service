@@ -4,9 +4,16 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 
+import lombok.Getter;
+import lombok.Setter;
+
+import com.mdtlabs.coreplatform.spiceservice.common.model.Symptom;
+
 /**
  * It contains constants which are related to the spice service.
  */
+@Getter
+@Setter
 public class Constants {
 
     public static final String FOLLOW_UP_DUE_VISIT = "FollowUpDueVisit";
@@ -18,7 +25,7 @@ public class Constants {
     public static final String STRING_ONE = "1";
     public static final Long LONG_ONE = 1L;
 
-    private Constants() {
+    public Constants() {
     }
 
     // form types.
@@ -295,6 +302,20 @@ public class Constants {
     // others
     public static final String REGISTER = "registration";
     public static final String MY_PATIENTS = "my_patients";
+    private List<Symptom> symptoms = new ArrayList<>();
+    private List<Symptom> ncdSymptoms = new ArrayList<>();
+    public static final String HYPERTENSION = "Hypertension";
+    public static final String RED_RISK = "RED_RISK";
+    public static final String LOWER_MODERATE = "Lower Moderate";
+    public static final String DIABETES = "Diabetes";
+    public static final List<String> RED_RISK_ORDER = new ArrayList<>();
+    static {
+        RED_RISK_ORDER.add(LOW);
+        RED_RISK_ORDER.add(LOWER_MODERATE);
+        RED_RISK_ORDER.add(MODERATE);
+        RED_RISK_ORDER.add(HIGHER_MODERATE);
+        RED_RISK_ORDER.add(HIGH);
+    }
     public static final String RELATED_PERSON = "RelatedPerson";
     public static final String PATIENT = "Patient";
 

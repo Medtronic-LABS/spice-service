@@ -103,6 +103,7 @@ import com.mdtlabs.coreplatform.spiceservice.common.dto.SignsAndSymptomsDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.StaticMetaDataResponseDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.StaticUserDataResponseDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.SummaryDTO;
+import com.mdtlabs.coreplatform.spiceservice.common.dto.SymptomDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.UnderFiveIccmDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.enumeration.AppointmentType;
 import com.mdtlabs.coreplatform.spiceservice.common.enumeration.CallStatus;
@@ -581,6 +582,22 @@ public class TestDataProvider {
         symptom.setValue(TestConstants.NAME);
         symptom.setCategory(TestConstants.CATEGORY);
         symptom.setDisplayOrder(TestConstants.ONE);
+        return symptom;
+    }
+
+    /**
+     * Creates and returns a new instance of SymptomDTO with predefined values for testing or initialization purposes.
+     * This method populates a SymptomDTO object with default values that can be used in tests or as a standard
+     * reference for symptom-related data.
+     *
+     * @return a SymptomDTO object populated with default values:
+     *         This object can be utilized in various parts of the application that require symptom data.
+     */
+    public static SymptomDTO getSymptomDTO() {
+        SymptomDTO symptom = new SymptomDTO();
+        symptom.setId(TestConstants.ONE);
+        symptom.setName(TestConstants.NAME);
+        symptom.setOtherSymptom(TestConstants.NAME);
         return symptom;
     }
 

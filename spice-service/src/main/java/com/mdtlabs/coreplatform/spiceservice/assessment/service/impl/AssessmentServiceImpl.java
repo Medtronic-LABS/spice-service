@@ -31,6 +31,7 @@ import com.mdtlabs.coreplatform.spiceservice.common.model.CallRegister;
 import com.mdtlabs.coreplatform.spiceservice.common.model.Message;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.ScreeningLog;
 import com.mdtlabs.coreplatform.spiceservice.common.model.Symptom;
+import com.mdtlabs.coreplatform.spiceservice.common.dto.SymptomDTO;
 import com.mdtlabs.coreplatform.spiceservice.customizedmodules.service.CustomizedModulesService;
 import com.mdtlabs.coreplatform.spiceservice.followup.repository.CallRegisterRepository;
 import com.mdtlabs.coreplatform.spiceservice.followup.service.FollowUpService;
@@ -537,13 +538,9 @@ public class AssessmentServiceImpl implements AssessmentService {
         }
         String riskLevel = screeningLog.getRiskLevel();
         String riskMessage = Constants.EMPTY;
-        if (!Objects.isNull(screeningLog.getPatientStatus())
-                && screeningLog.getPatientStatus().equals(Constants.ENROLLED) && screeningLog.isInitialReview()
-                && !screeningLog.isRedRisk()) {
-            riskLevel = calculateRiskLevel(assessmentDTO, screeningLog);
-            riskLevel = RED_RISK_LEVEL_LIST.contains(riskLevel) ? Constants.MODERATE : riskLevel;
-            riskMessage = setRiskMessage(riskLevel, cultureId);
-        }
+        riskLevel = calculateRiskLevel(assessmentDTO, screeningLog);
+        riskLevel = RED_RISK_LEVEL_LIST.contains(riskLevel) ? Constants.MODERATE : riskLevel;
+        riskMessage = setRiskMessage(riskLevel, cultureId);
         assessmentDTO.setIsPregnancyRisk(null);
         Boolean pregnancyRedRisk = setPregnancySymptoms(assessmentDTO.getPregnancyAnc());
         if (!Objects.isNull(pregnancyRedRisk) && Boolean.TRUE.equals(pregnancyRedRisk)) {
@@ -640,9 +637,9 @@ public class AssessmentServiceImpl implements AssessmentService {
         }
         riskAlgorithmDto.setIsPregnant(screeningLog.getIsPregnant());
         riskAlgorithmDto.setRiskLevel(screeningLog.getRiskLevel());
-        if (!Objects.isNull(assessment.getSymptoms())) {
-            riskAlgorithmDto.setSymptoms(
-                    assessment.getSymptoms().stream().map(Symptom::getId).collect(Collectors.toSet()));
+        if (!Objects.isNull(assessment.getNcdSymptoms())) {
+            riskAlgorithmDto.setNcdSymptoms(
+                    assessment.getNcdSymptoms().stream().map(SymptomDTO::getId).collect(Collectors.toSet()));
         }
         return riskAlgorithm.getRiskLevelInAssessmentDbm(riskAlgorithmDto);
     }
