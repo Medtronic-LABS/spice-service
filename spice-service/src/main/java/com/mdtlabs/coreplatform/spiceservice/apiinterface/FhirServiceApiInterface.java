@@ -184,7 +184,7 @@ public interface FhirServiceApiInterface {
      * @return created screening log details
      */
     @PostMapping("/screening/create")
-    public String screeningCreate(@RequestHeader("Authorization") String authToken, @RequestHeader("client") String client, @RequestBody ScreeningLogRequestDTO screeningDTO) throws FeignException;
+    Map<String, List<String>> screeningCreate(@RequestHeader("Authorization") String authToken, @RequestHeader("client") String client, @RequestBody ScreeningLogRequestDTO screeningDTO) throws FeignException;
 
     @PostMapping("/patient/ncd-patientDetails")
     public PatientDetailsDTO searchPatientDetails(@RequestHeader("Authorization") String authToken, @RequestHeader("client") String client, @RequestBody PatientDTO requestDTO) throws FeignException;

@@ -113,6 +113,7 @@ import com.mdtlabs.coreplatform.spiceservice.common.model.Comorbidity;
 import com.mdtlabs.coreplatform.spiceservice.common.model.Complaints;
 import com.mdtlabs.coreplatform.spiceservice.common.model.Complication;
 import com.mdtlabs.coreplatform.spiceservice.common.model.CurrentMedication;
+import com.mdtlabs.coreplatform.spiceservice.common.model.CustomizedModule;
 import com.mdtlabs.coreplatform.spiceservice.common.model.Diagnosis;
 import com.mdtlabs.coreplatform.spiceservice.common.model.DiseaseCategory;
 import com.mdtlabs.coreplatform.spiceservice.common.model.DiseaseCondition;
@@ -1394,5 +1395,16 @@ public class TestDataProvider {
         patientDTO.setBirthDate(new Date());
         patientDTO.setPhoneNumber(TestConstants.PHONE_NUMBER);
         return patientDTO;
+    }
+
+    public static CustomizedModule getCustomizedModule() {
+        CustomizedModule customizedModule = new CustomizedModule();
+        customizedModule.setId(Constants.LONG_ONE);
+        customizedModule.setMemberId(Constants.STRING_ONE);
+        customizedModule.setTenantId(Constants.LONG_ONE);
+        customizedModule.setClinicalWorkflowId(Constants.LONG_ONE);
+        customizedModule.setScreenType(Constants.TYPE);
+        customizedModule.setPatientId(Constants.STRING_ONE);
+        return customizedModule;
     }
 }

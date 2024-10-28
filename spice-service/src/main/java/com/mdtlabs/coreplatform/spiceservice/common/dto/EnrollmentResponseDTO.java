@@ -54,4 +54,7 @@ public class EnrollmentResponseDTO {
 
     private String levelOfEducation;
 
+    private String memberId;
+
+    private String patientId;
 }

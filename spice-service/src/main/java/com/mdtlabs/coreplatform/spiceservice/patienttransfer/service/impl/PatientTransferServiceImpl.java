@@ -30,6 +30,8 @@ import com.mdtlabs.coreplatform.spiceservice.common.dto.PatientDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.PatientTransferRequestDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.PatientTransferUpdateRequestDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.RequestDTO;
+import com.mdtlabs.coreplatform.spiceservice.common.model.CustomizedModule;
+import com.mdtlabs.coreplatform.spiceservice.customizedmodules.service.CustomizedModulesService;
 import com.mdtlabs.coreplatform.spiceservice.patienttransfer.repository.PatientTransferRepository;
 import com.mdtlabs.coreplatform.spiceservice.patienttransfer.service.PatientTransferService;
 /**
@@ -43,11 +45,17 @@ import com.mdtlabs.coreplatform.spiceservice.patienttransfer.service.PatientTran
 @Service
 public class PatientTransferServiceImpl implements PatientTransferService {
 
-    @Autowired
-    PatientTransferRepository patientTransferRepository;
+
+    private final PatientTransferRepository patientTransferRepository;
+    private final FhirServiceApiInterface fhirServiceApiInterface;
+    private final CustomizedModulesService customizedModulesService;
 
     @Autowired
-    FhirServiceApiInterface fhirServiceApiInterface;
+    public PatientTransferServiceImpl(PatientTransferRepository patientTransferRepository, FhirServiceApiInterface fhirServiceApiInterface, CustomizedModulesService customizedModulesService) {
+        this.patientTransferRepository = patientTransferRepository;
+        this.fhirServiceApiInterface = fhirServiceApiInterface;
+        this.customizedModulesService = customizedModulesService;
+    }
 
     /**
      * {@inheritDoc}
@@ -144,8 +152,9 @@ public class PatientTransferServiceImpl implements PatientTransferService {
                 requestDTO.setPatientReference(patientTransfer.getPatientFhirId());
                 requestDTO.setTransferSite(patientTransfer.getTransferSite().getFhirId());
                 requestDTO.setProvenance(patientTransferDto.getProvenance());
+                requestDTO.setMemberId(patientTransferDto.getMemberReference());
                 patientTransfer.setTenantId(UserSelectedTenantContextHolder.get());
-                this.updatePatientRecords(requestDTO);
+                this.updatePatientRecords(requestDTO, patientTransfer.getTenantId());
                 break;
             case REJECTED:
                 String rejectReason = patientTransferDto.getRejectReason();
@@ -190,7 +199,8 @@ public class PatientTransferServiceImpl implements PatientTransferService {
      *
      * @param requestDTO
      */
-    private void updatePatientRecords(RequestDTO requestDTO) {
+    private void updatePatientRecords(RequestDTO requestDTO, Long tenantId) {
+        customizedModulesService.updateCustomizedModulesForTransfer(requestDTO.getMemberId(), tenantId);
         fhirServiceApiInterface.updatePatientRecords(CommonUtil.getAuthToken(), CommonUtil.getClient(), requestDTO);
     }
 

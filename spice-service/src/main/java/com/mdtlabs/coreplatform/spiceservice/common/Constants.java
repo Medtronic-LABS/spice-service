@@ -295,5 +295,7 @@ public class Constants {
     // others
     public static final String REGISTER = "registration";
     public static final String MY_PATIENTS = "my_patients";
+    public static final String RELATED_PERSON = "RelatedPerson";
+    public static final String PATIENT = "Patient";
 
 }

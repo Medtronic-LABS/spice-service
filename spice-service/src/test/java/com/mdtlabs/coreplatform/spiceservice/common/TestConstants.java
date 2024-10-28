@@ -102,4 +102,5 @@ public class TestConstants {
     public static final String SUCCESS_MESSAGE = "Success";
     public static final String PRESCRIPTION_DAYS_COMPLETED_COUNT = "prescriptionDaysCompletedCount";
     public static final String EMPTY = "";
+    public static final String CLIENT = "mob";
 }

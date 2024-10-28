@@ -43,4 +43,5 @@ public class ScreeningLogRequestDTO {
         private Date screeningDateTime;
         private String relatedPersonFhirId;
         private String countryId;
+        private List<Map<String, Object>> customizedWorkflows;
 }

@@ -1,10 +1,15 @@
 package com.mdtlabs.coreplatform.spiceservice.screening.service;
 
+import java.util.List;
+import java.util.Map;
+
 import com.mdtlabs.coreplatform.commonservice.common.CommonUtil;
 import com.mdtlabs.coreplatform.spiceservice.apiinterface.FhirServiceApiInterface;
+import com.mdtlabs.coreplatform.spiceservice.common.Constants;
 import com.mdtlabs.coreplatform.spiceservice.common.TestConstants;
 import com.mdtlabs.coreplatform.spiceservice.common.TestDataProvider;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.ScreeningLogRequestDTO;
+import com.mdtlabs.coreplatform.spiceservice.customizedmodules.service.CustomizedModulesService;
 import com.mdtlabs.coreplatform.spiceservice.screening.service.impl.ScreeningServiceImpl;
 
 import org.junit.jupiter.api.Assertions;
@@ -15,6 +20,8 @@ import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 import org.mockito.junit.jupiter.MockitoSettings;
 import org.mockito.quality.Strictness;
+
+import static org.mockito.Mockito.doNothing;
 import static org.mockito.Mockito.when;
 
 @ExtendWith(MockitoExtension.class)
@@ -26,6 +33,9 @@ class ScreeningServiceTest {
     @Mock
     FhirServiceApiInterface fhirServiceApiInterface;
 
+    @Mock
+    CustomizedModulesService customizedModulesService;
+
     @Test
     void createScreeningLogTest() throws Exception {
         //init
@@ -34,11 +44,14 @@ class ScreeningServiceTest {
 
         //given
         ScreeningLogRequestDTO requestDTO = new ScreeningLogRequestDTO();
+        requestDTO.setCustomizedWorkflows(List.of(Map.of(Constants.ID, Constants.STRING_FIVE)));
         boolean response;
 
         //when
+        doNothing().when(customizedModulesService).createCustomizedModules(requestDTO.getCustomizedWorkflows(),
+                Constants.WORKFLOW_SCREENING, Constants.STRING_ONE, Constants.STRING_ONE);
         when(fhirServiceApiInterface.screeningCreate(CommonUtil.getAuthToken(), CommonUtil.getClient(), requestDTO))
-                .thenReturn(TestConstants.TEST);
+                .thenReturn(Map.of(Constants.PATIENT, List.of(Constants.STRING_ONE), Constants.RELATED_PERSON, List.of(Constants.STRING_ONE)));
 
         response = screeningService.processScreeningLog(requestDTO);
         Assertions.assertTrue(response);

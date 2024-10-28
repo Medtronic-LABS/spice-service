@@ -81,6 +81,7 @@ public class TestDataProvider {
         userDTO.setIsSuperUser(Boolean.FALSE);
         userDTO.setTenantId(TestConstants.ONE);
         userDTO.setCountry(getCountry());
+        userDTO.setRoles(Set.of(new Role(TestConstants.ONE, Constants.ROLE_HEALTH_FACILITY_ADMIN, Constants.LONG_ONE, Constants.CLIENT_WEB)));
         commonUtil.when(CommonUtil::getAuthToken).thenReturn("BearerTest");
         userSelectedTenantContextHolder.when(UserSelectedTenantContextHolder::get).thenReturn(1L);
         userTenantsContextHolder.when(UserTenantsContextHolder::get).thenReturn(List.of(1L));

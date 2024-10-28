@@ -24,6 +24,7 @@ import com.mdtlabs.coreplatform.spiceservice.common.enumeration.AppointmentType;
 import com.mdtlabs.coreplatform.spiceservice.common.model.CallRegister;
 import com.mdtlabs.coreplatform.spiceservice.common.model.Message;
 import com.mdtlabs.coreplatform.spiceservice.common.model.Symptom;
+import com.mdtlabs.coreplatform.spiceservice.customizedmodules.service.CustomizedModulesService;
 import com.mdtlabs.coreplatform.spiceservice.staticdata.service.StaticDataService;
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.DisplayName;
@@ -42,6 +43,7 @@ import org.springframework.test.util.ReflectionTestUtils;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.ArgumentMatchers.notNull;
+import static org.mockito.Mockito.doNothing;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.mockStatic;
 import static org.mockito.Mockito.when;
@@ -94,6 +96,9 @@ class AssessmentServiceImplTest {
 
     @Mock
     private UserServiceApiInterface userApiInterface;
+
+    @Mock
+    private CustomizedModulesService customizedModulesService;
 
     @Test
     @DisplayName("AddRedRiskNotification Test")
@@ -148,6 +153,7 @@ class AssessmentServiceImplTest {
         Culture culture = new Culture();
         culture.setId(1L);
         PregnancyAncDTO pregnancyAncDTO = new PregnancyAncDTO();
+        assessmentDTO.setCustomizedWorkflows(List.of(Map.of(com.mdtlabs.coreplatform.spiceservice.common.Constants.ID, com.mdtlabs.coreplatform.spiceservice.common.Constants.STRING_FIVE)));
 
         PregnancySymptomDTO pregnancySymptomDTO = new PregnancySymptomDTO();
         pregnancySymptomDTO.setName("");
@@ -177,6 +183,8 @@ class AssessmentServiceImplTest {
                 .spiceservice.common.Constants.CULTURE_VALUE_MESSAGE, Map.of(1L, ""))));
         when(fhirServiceApiInterface.assessmentCreate(CommonUtil.getAuthToken(),
                 CommonUtil.getClient(), assessmentDTO)).thenReturn(assessmentDTO);
+        doNothing().when(customizedModulesService).createCustomizedModules(assessmentDTO.getCustomizedWorkflows(),
+                com.mdtlabs.coreplatform.spiceservice.common.Constants.WORKFLOW_ENROLLMENT, com.mdtlabs.coreplatform.spiceservice.common.Constants.STRING_ONE, com.mdtlabs.coreplatform.spiceservice.common.Constants.STRING_ONE);
 //        when(notificationRepository.save(any(RedRiskNotification.class))).thenReturn(new RedRiskNotification());
 
         AssessmentDTO ncdAssessment = assessmentService.createNcdAssessment(assessmentDTO);

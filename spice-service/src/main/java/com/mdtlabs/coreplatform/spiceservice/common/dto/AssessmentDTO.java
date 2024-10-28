@@ -107,4 +107,7 @@ public class AssessmentDTO {
     private Long userId;
 
     private String patientReference;
+
+    private List<Map<String, Object>> customizedWorkflows;
+
 }
