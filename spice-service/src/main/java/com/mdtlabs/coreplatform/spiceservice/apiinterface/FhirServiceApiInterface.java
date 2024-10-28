@@ -216,6 +216,17 @@ public interface FhirServiceApiInterface {
     public String createPatientByPatientId(@RequestHeader("Authorization") String token, @RequestHeader("client") String client, @RequestBody RequestDTO request) throws FeignException;
 
     /**
+     * Update a Patient resource in a FHIR Bundle by using id.
+     *
+     * @param token      The authorization token provided in the request header.
+     * @param client     The client identifier provided in the request header.
+     * @param enrollmentRequestDto The EnrollmentRequestDTO containing patient information for update.
+     * @return enrollmentResponseDTO An EnrollmentResponseDTO containing updated patient information.
+     */
+    @PostMapping("/patient/update")
+    public EnrollmentResponseDTO updatePatient(@RequestHeader("Authorization") String token, @RequestHeader("client") String client, @RequestBody EnrollmentRequestDTO enrollmentRequestDto) throws FeignException;
+
+    /**
      * To Get referral Tickets
      *
      * @param authToken  auth token

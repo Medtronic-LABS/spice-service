@@ -27,4 +27,31 @@ public class EnrollmentResponseDTO {
     private String phoneNumber;
 
     private String facilityName;
+
+    private Date dateOfBirth;
+
+    private String id;
+
+    private Boolean isActive;
+
+    private String patientStatus;
+
+    private String identityType;
+
+    private String identityValue;
+
+    private String village;
+
+    private String villageId;
+
+    private String memberReference;
+
+    private String firstName;
+
+    private String middleName;
+
+    private String lastName;
+
+    private String levelOfEducation;
+
 }

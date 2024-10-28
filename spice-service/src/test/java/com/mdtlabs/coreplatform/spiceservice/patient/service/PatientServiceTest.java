@@ -4,6 +4,8 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
+import com.mdtlabs.coreplatform.spiceservice.common.dto.EnrollmentRequestDTO;
+import com.mdtlabs.coreplatform.spiceservice.common.dto.EnrollmentResponseDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.PregnancyDetailsDTO;
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.Test;
@@ -302,6 +304,19 @@ public class PatientServiceTest {
                 CommonUtil.getClient(), requestDTO)).thenReturn(new PregnancyDetailsDTO());
         PregnancyDetailsDTO pregnancyDetails = patientService.getPregnancyDetails(requestDTO);
         Assertions.assertNotNull(pregnancyDetails);
+        TestDataProvider.cleanUp();
+    }
+
+    @Test
+    void updatePatient() {
+        //given
+        EnrollmentRequestDTO enrollmentRequestDTO = new EnrollmentRequestDTO();
+        TestDataProvider.init();
+        TestDataProvider.getStaticMock();
+        when(fhirServiceApiInterface.updatePatient(CommonUtil.getAuthToken(), CommonUtil.getClient(), enrollmentRequestDTO)).thenReturn(new EnrollmentResponseDTO());
+        //then
+        EnrollmentResponseDTO enrollmentResponseDto = patientService.updatePatient(enrollmentRequestDTO);
+        Assertions.assertNotNull(enrollmentResponseDto);
         TestDataProvider.cleanUp();
     }
 }

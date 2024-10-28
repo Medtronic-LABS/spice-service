@@ -5,6 +5,8 @@ import java.util.List;
 import java.util.Map;
 
 import com.mdtlabs.coreplatform.spiceservice.common.TestConstants;
+import com.mdtlabs.coreplatform.spiceservice.common.dto.EnrollmentRequestDTO;
+import com.mdtlabs.coreplatform.spiceservice.common.dto.EnrollmentResponseDTO;
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
@@ -191,6 +193,15 @@ class PatientControllerTest {
 
         //then
         ResponseEntity<String> response = patientController.createPatientByPatientId(requestDTO);
+        Assertions.assertNotNull(response);
+    }
+
+    @Test
+    void updatePatient() {
+        //given
+        EnrollmentRequestDTO requestDTO = new EnrollmentRequestDTO();
+        //then
+        SuccessResponse<EnrollmentResponseDTO> response = patientController.updatePatient(requestDTO);
         Assertions.assertNotNull(response);
     }
 }
