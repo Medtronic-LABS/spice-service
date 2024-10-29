@@ -293,7 +293,9 @@ public class StaticDataServiceImpl implements StaticDataService {
         response.setIdentityTypes(Constants.CLIENT_IDENTITY_TYPES);
         tenantHealthFacilities.forEach(healthFacility -> {
             workflowIds.addAll(healthFacility.getClinicalWorkflows().stream().map(BaseEntity::getId).toList());
-            workflowIds.addAll(healthFacility.getCustomizedWorkflows().stream().map(BaseEntity::getId).toList());
+            if (Objects.nonNull(healthFacility.getCustomizedWorkflows())) {
+                workflowIds.addAll(healthFacility.getCustomizedWorkflows().stream().map(BaseEntity::getId).toList());
+            }
             if (tenantId.equals(healthFacility.getTenantId())) {
                 response.setDefaultHealthFacility(healthFacility);
             }

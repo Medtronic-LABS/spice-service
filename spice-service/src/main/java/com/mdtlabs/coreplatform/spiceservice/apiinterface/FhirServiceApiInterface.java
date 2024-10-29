@@ -6,6 +6,7 @@ import java.util.Map;
 import feign.FeignException;
 import org.springframework.cloud.openfeign.FeignClient;
 import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
@@ -1324,4 +1325,26 @@ public interface FhirServiceApiInterface {
     @PutMapping("/medical-review/update-view-status")
     boolean updateViewCount(@RequestHeader(Constants.AUTHORIZATION_HEADER) String authToken,
             @RequestHeader(Constants.CLIENT) String client, @RequestBody RequestDTO request);
+
+    /*
+     * removes Psychology note details of a patient.
+     * @param token  {@link String} The "Authorization" header is typically used to send a token or credentials to
+     *                  authenticate the user making the request is given.
+     * @param client - client to authenticate.
+     * @param request Request data with patientTrackId, patientVisitId and clinical notes
+     */
+    @DeleteMapping("/medical-review/patient-psychology/remove")
+    void removePsychologyData(@RequestHeader("Authorization") String token,
+                              @RequestHeader("client") String client, @RequestBody RequestDTO request);
+
+    /**
+     * updates Psychology note details of a patient.
+     * @param token  {@link String} The "Authorization" header is typically used to send a token or credentials to
+     *                  authenticate the user making the request is given.
+     * @param client - client to authenticate.
+     * @param request Request data with patientTrackId, patientVisitId and clinical notes
+     */
+    @PutMapping("/medical-review/patient-psychology/update")
+    PsychologyDTO updatePsychology(@RequestHeader("Authorization") String token,
+                                   @RequestHeader("client") String client, PsychologyDTO request);
 }

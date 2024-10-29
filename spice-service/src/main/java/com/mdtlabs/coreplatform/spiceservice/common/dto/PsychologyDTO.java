@@ -17,17 +17,11 @@ import java.util.List;
 @Data
 public class PsychologyDTO extends CommonRequestDTO {
 
-    private List<String> clinicalNotes;
-
-    private String counselorAssessment;
-
-    private boolean counselor;
+    private List<NoteAssessment> noteAssessments;
 
     private UserDTO userDTO;
 
-    private OffsetDateTime referredDate;
+    private String roleName;
 
-    private String referredByDisplay;
-    
     private ProvenanceDTO provenanceDTO;
 }

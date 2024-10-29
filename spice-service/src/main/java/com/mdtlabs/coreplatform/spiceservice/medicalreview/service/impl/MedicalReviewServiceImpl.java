@@ -522,4 +522,20 @@ public class MedicalReviewServiceImpl implements MedicalReviewService {
         return fhirServiceApiInterface.updateViewCount(CommonUtil.getAuthToken(), CommonUtil.getClient(),
                 request);
     }
+
+    /**
+     * {@inheritDoc}
+     */
+    @Override
+    public void removePsychologyDataById(RequestDTO request) {
+        fhirServiceApiInterface.removePsychologyData(CommonUtil.getAuthToken(), CommonUtil.getClient(), request);
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    @Override
+    public PsychologyDTO updatePsychologyData(PsychologyDTO request) {
+        return fhirServiceApiInterface.updatePsychology(CommonUtil.getAuthToken(), CommonUtil.getClient(),request);
+    }
 }
