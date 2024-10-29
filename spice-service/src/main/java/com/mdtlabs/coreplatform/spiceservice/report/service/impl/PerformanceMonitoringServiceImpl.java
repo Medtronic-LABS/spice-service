@@ -115,7 +115,7 @@ public class PerformanceMonitoringServiceImpl implements PerformanceMonitoringSe
      */
     private void getFollowUpDetails(FilterRequestDTO requestDTO, Map<String, Map<String, PerformanceReport>> reports) {
         ModelMapper modelMapper = new ModelMapper();
-        List<AppointmentType> appointmentTypes = List.of(AppointmentType.REFERRED, AppointmentType.MEDICAL_REVIEW, AppointmentType.HH_VISIT);
+        List<String> appointmentTypes = List.of(AppointmentType.REFERRED.name(), AppointmentType.MEDICAL_REVIEW.name(), AppointmentType.HH_VISIT.name());
         List<Map<String, Object>> callRegisters = callRegisterRepository.findByVillageIds(requestDTO.getVillageIds(),
                 requestDTO.getFromDate(), requestDTO.getToDate(), appointmentTypes);
         List<Map<String, Object>> callRegistersWithDetails = callRegisterRepository.findCallRegisterByVillageIdsWithDetails(
