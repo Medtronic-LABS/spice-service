@@ -185,4 +185,13 @@ public interface DataService {
      */
     List<ChiefdomDTO> getChiefdomsByCountryId(Long countryId);
 
+    /**
+     * <p>
+     * Get the villages by country id
+     * </p>
+     *
+     * @param countryId The id of country
+     * @return {@link List} List of villages
+     */
+    List<VillageDTO> getVillagesByCountryId(Long countryId);
 }

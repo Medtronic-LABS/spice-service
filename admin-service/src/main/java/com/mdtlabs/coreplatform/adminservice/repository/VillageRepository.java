@@ -64,6 +64,8 @@ public interface VillageRepository extends JpaRepository<Village, Long> {
 
     String GET_VILLAGES_BY_IDS = SELECTION_PARAMS_FOR_VILLAGE + GET_REGION_DETAILS_QUERY_JOIN + "WHERE village.id in (:ids)";
 
+    String GET_VILLAGES_BY_COUNTRY_ID = SELECTION_PARAMS_FOR_VILLAGE + GET_REGION_DETAILS_QUERY_JOIN + "WHERE country.id=:countryId";
+
     String GET_REGION_DETAILS_BY_SEARCH = SELECTION_PARAMS + GET_REGION_DETAILS_QUERY_LEFT_JOIN + "WHERE country.id=:countryId"
             + " AND (:searchTerm is null OR (lower(country.name) LIKE CONCAT('%',lower(:searchTerm),'%') OR "
             + " lower(chiefdom.name) LIKE CONCAT('%',lower(:searchTerm),'%') OR "
@@ -241,4 +243,15 @@ public interface VillageRepository extends JpaRepository<Village, Long> {
      */
     @Query(value = GET_USER_LINKED_VILLAGES, nativeQuery = true)
     List<Village> getUserLinkedVillage(@Param(Constants.TENANT_IDS) List<Long> villageIds);
+
+    /**
+     * <p>
+     * Get the villages list buy country id
+     * </p>
+     *
+     * @param countryId {@link Long} - country id
+     * @return {@link List<Village>} - List of Villages
+     */
+    @Query(value = GET_VILLAGES_BY_COUNTRY_ID, nativeQuery = true)
+    List<Map<String, Object>> findByCountryIdAndIsDeletedFalse(Long countryId);
 }

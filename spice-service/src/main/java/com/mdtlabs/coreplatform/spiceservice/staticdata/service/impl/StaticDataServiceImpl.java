@@ -321,7 +321,7 @@ public class StaticDataServiceImpl implements StaticDataService {
                 ? villages.stream().map(VillageDTO::getId).toList()
                 : userResponse.getVillages().stream().map(VillageDTO::getId).toList();
         response.setVillages(
-                adminServiceApiInterface.getVillageByIds(CommonUtil.getAuthToken(), userDTO.getClient(), villageIds));
+                adminServiceApiInterface.getVillagesByCountryId(CommonUtil.getAuthToken(), userDTO.getClient(), userDTO.getCountry().getId()));
         Menu menu = getMenuByRoleName(userDTO.getRoles().getFirst().getName(), userDTO.getCountry().getId());
         modelMapper.getConfiguration().setMatchingStrategy(MatchingStrategies.STRICT);
         response.setFrequency(modelMapper.map(metaRepository.findByCategory(Constants.MEDICATION_FREQUENCY), new TypeToken<List<FrequencyDTO>>() {
