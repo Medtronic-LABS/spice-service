@@ -1014,7 +1014,8 @@ public class StaticDataServiceImpl implements StaticDataService {
      */
     public MenuDTO getMenu(SearchRequestDTO searchRequestDTO) {
         if (Objects.nonNull(searchRequestDTO.getRoleName()) && !searchRequestDTO.getRoleName().isEmpty()) {
-            return modelMapper.map(getMenuByRoleName(searchRequestDTO.getRoleName(), searchRequestDTO.getCountryId()), MenuDTO.class);
+            return modelMapper.map(getMenuByRoleName(searchRequestDTO.getRoleName(), searchRequestDTO.getCountryId(),
+                    searchRequestDTO.getAppTypes()), MenuDTO.class);
         }
         return new MenuDTO();
     }
@@ -1028,13 +1029,15 @@ public class StaticDataServiceImpl implements StaticDataService {
      * @param countryId {@link Long} the ID of the country for which the menu is to be retrieved
      * @return the menu corresponding to the given role name and country ID, or a default menu if no specific menu is found
      */
-    private Menu getMenuByRoleName(String roleName, Long countryId) {
+    private Menu getMenuByRoleName(String roleName, Long countryId, List<String> appTypes) {
         List<Menu> menus = menuRepository.getMenuByRole(roleName, countryId);
         return menus.stream()
                 .filter(sideMenu -> (Objects.nonNull(countryId) && countryId.equals(sideMenu.getCountryId())))
                 .findFirst()
                 .orElse(menus.stream()
-                        .filter(sideMenu -> Objects.isNull(sideMenu.getCountryId()))
+                        .filter(sideMenu -> Objects.isNull(sideMenu.getCountryId())
+                                && (Objects.isNull(appTypes) || Objects.isNull(sideMenu.getAppTypes())
+                                || appTypes.stream().anyMatch(sideMenu.getAppTypes()::contains)))
                         .findFirst()
                         .orElse(new Menu()));
     }

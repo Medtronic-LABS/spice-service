@@ -44,4 +44,7 @@ public class Menu extends BaseEntity {
 
     @Column(name =  FieldConstants.COUNTRY_ID)
     private Long countryId;
+
+    @Column(name = FieldConstants.APP_TYPES, columnDefinition = "text[]")
+    private List<String> appTypes;
 }
