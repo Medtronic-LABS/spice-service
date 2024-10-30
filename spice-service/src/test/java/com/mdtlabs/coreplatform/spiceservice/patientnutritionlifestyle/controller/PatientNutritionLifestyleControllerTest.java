@@ -58,7 +58,7 @@ class PatientNutritionLifestyleControllerTest {
                 .thenReturn(patientNutritionLifestyles);
 
         RequestDTO requestDTO = new RequestDTO();
-        SuccessResponse<List<PatientNutritionLifestyle>> response = patientNutritionLifestyleController
+        SuccessResponse<PatientNutritionLifestyle> response = patientNutritionLifestyleController
                 .getPatientNutritionLifeStyleList(requestDTO);
 
         Assertions.assertEquals(HttpStatus.OK, response.getStatusCode());

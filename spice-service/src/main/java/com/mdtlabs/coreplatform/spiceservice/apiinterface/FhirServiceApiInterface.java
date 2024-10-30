@@ -1215,9 +1215,10 @@ public interface FhirServiceApiInterface {
      * Endpoint to delete an existing Patient Nutrition Lifestyle entry.
      *
      * @param patientNutritionLifestyle the Patient Nutrition Lifestyle object to be deleted
+     * @return the removed PatientNutritionLifestyle object
      */
     @PostMapping("/patient-nutrition-lifestyle/remove")
-    void deletePatientNutritionLifestyle(@RequestHeader("Authorization") String token,
+    PatientNutritionLifestyle deletePatientNutritionLifestyle(@RequestHeader("Authorization") String token,
                                                 @RequestHeader("client") String client,
                                                 @RequestBody PatientNutritionLifestyle patientNutritionLifestyle);
 

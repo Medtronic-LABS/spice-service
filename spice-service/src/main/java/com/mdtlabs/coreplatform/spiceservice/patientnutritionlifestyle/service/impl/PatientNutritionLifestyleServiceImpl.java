@@ -56,7 +56,7 @@ public class PatientNutritionLifestyleServiceImpl implements PatientNutritionLif
     /**
      * {@inheritDoc}
      */
-    public void removePatientNutritionLifestyle(PatientNutritionLifestyle patientNutritionLifestyle) {
-        fhirServiceApiInterface.deletePatientNutritionLifestyle(CommonUtil.getAuthToken(), CommonUtil.getClient(), patientNutritionLifestyle);
+    public PatientNutritionLifestyle removePatientNutritionLifestyle(PatientNutritionLifestyle patientNutritionLifestyle) {
+        return fhirServiceApiInterface.deletePatientNutritionLifestyle(CommonUtil.getAuthToken(), CommonUtil.getClient(), patientNutritionLifestyle);
     }
 }
