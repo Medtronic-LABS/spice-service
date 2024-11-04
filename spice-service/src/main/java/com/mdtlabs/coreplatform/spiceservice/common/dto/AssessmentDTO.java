@@ -115,4 +115,5 @@ public class AssessmentDTO {
     
     private TreatmentPlanResponseDTO treatmentPlanResponse;
 
+    private List<String> provisionalDiagnosis;
 }

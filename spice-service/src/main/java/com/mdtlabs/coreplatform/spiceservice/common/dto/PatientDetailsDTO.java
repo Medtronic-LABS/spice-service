@@ -185,4 +185,6 @@ public class PatientDetailsDTO {
     private String riskColorCode;
 
     private String riskLevel;
+
+    private List<String> provisionalDiagnosis;
 }
