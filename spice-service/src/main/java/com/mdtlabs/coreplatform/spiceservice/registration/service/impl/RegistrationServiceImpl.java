@@ -61,7 +61,6 @@ public class RegistrationServiceImpl implements RegistrationService {
      * {@inheritDoc}
      */
     public EnrollmentResponseDTO registerPatientAndMember(EnrollmentRequestDTO request) {
-        request.setVirtualId(updateVirtualId(request));
         EnrollmentResponseDTO response = fhirServiceApiInterface.registerPatientAndMember(CommonUtil.getAuthToken(), CommonUtil.getClient(), request);
         HealthFacility healthFacility = adminServiceApiInterface.getHealthFacilitiy(CommonUtil.getAuthToken(), UserSelectedTenantContextHolder.get(), request.getTenantId());
         response.setFacilityName(healthFacility.getName());
@@ -76,26 +75,6 @@ public class RegistrationServiceImpl implements RegistrationService {
     @Override
     public PatientValidationResponseDTO isPatientRegisteredInRelatedPerson(BioDataDTO request) {
         return fhirServiceApiInterface.validatePatient(CommonUtil.getAuthToken(), CommonUtil.getClient(), request);
-    }
-
-    /**
-     * Updates patient virtual Id.
-     *
-     * @param enrolledPatient - enrolled patient data.
-     * @return Long - virtual Id
-     */
-    private Long updateVirtualId(EnrollmentRequestDTO request) {
-        SimpleJdbcCall jdbcCall = new SimpleJdbcCall(dataSource).withFunctionName(Constants.UPDATE_VIRTUAL_ID);
-        Organization organization = organizationRepository.findByFormDataIdAndFormName(request.getBioData().getCountry().getId(), Constants.FORM_NAME_COUNTRY);
-        if (Objects.isNull(organization)) {
-            throw new DataNotFoundException();
-        }
-        SqlParameterSource in = new MapSqlParameterSource().addValue(Constants.INPUT_TENANT_ID, organization.getId());
-        Long virtualId = jdbcCall.executeFunction(Long.class, in);
-        if (Constants.MINUS_ONE == virtualId) {
-        	throw new Validation(1205);
-        }
-        return virtualId;
     }
 
     /**

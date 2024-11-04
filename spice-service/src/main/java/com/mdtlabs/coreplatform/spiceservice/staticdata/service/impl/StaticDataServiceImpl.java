@@ -1105,4 +1105,11 @@ public class StaticDataServiceImpl implements StaticDataService {
         return cultureRepository.findByNameIgnoreCase(name);
     }
 
+    /**
+     * {@inheritDoc}
+     */
+    public List<Frequency> getAllFrequencies() {
+        return frequencyRepository.findByIsDeletedFalseAndIsActiveTrue();
+    }
+
 }

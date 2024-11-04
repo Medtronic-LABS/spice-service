@@ -112,5 +112,7 @@ public class AssessmentDTO {
     private List<Map<String, Object>> customizedWorkflows;
 
     private String riskColorCode;
+    
+    private TreatmentPlanResponseDTO treatmentPlanResponse;
 
 }
