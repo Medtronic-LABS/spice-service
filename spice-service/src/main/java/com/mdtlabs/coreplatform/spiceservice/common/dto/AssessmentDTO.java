@@ -4,9 +4,10 @@ import java.util.Date;
 import java.util.List;
 import java.util.Map;
 
+import lombok.Data;
+
 import com.mdtlabs.coreplatform.spiceservice.common.dto.pregnancy.PregnancyAncDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.model.Symptom;
-import lombok.Data;
 
 /**
  * <p>
@@ -109,5 +110,7 @@ public class AssessmentDTO {
     private String patientReference;
 
     private List<Map<String, Object>> customizedWorkflows;
+
+    private String riskColorCode;
 
 }

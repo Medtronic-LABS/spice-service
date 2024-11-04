@@ -2,9 +2,7 @@ package com.mdtlabs.coreplatform.spiceservice.common.dto;
 
 import java.util.Date;
 import java.util.List;
-import java.util.Map;
 
-import com.mdtlabs.coreplatform.spiceservice.common.dto.pregnancy.PregnancyAncDTO;
 import lombok.Data;
 
 /**
@@ -183,4 +181,8 @@ public class PatientDetailsDTO {
     private PrescriberDetailsDTO prescribedDetails;
 
     private List<String> mentalHealthLevels;
+
+    private String riskColorCode;
+
+    private String riskLevel;
 }

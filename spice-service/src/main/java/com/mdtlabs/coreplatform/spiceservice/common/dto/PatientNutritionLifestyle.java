@@ -53,5 +53,5 @@ public class PatientNutritionLifestyle {
 
     private String memberReference;
 
-    private String roleName;
+    private Boolean isNutritionist;
 }
