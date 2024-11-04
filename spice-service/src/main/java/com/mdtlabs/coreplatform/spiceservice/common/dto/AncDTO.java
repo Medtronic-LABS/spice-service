@@ -35,6 +35,8 @@ public class AncDTO {
 
     private String placeOfDelivery;
 
+    private String otherPlaceOfDelivery;
+
     private List<String> ancSigns;
 
     private String otherSigns;
