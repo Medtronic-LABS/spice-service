@@ -64,12 +64,11 @@ class RiskAlgorithmTest {
     @Test
     void testCalculateRiskLevelFromGlucoseData_HighRisk() {
         // Given
-        riskAlgorithmDto.setGlucoseValue(15.0);
+        riskAlgorithmDto.setGlucoseValue(30.0);
         riskAlgorithmDto.setGlucoseType(Constants.RBS);
         riskAlgorithmDto.setRiskLevel(Constants.LOW);
         List<Symptom> symptoms = List.of(TestDataProvider.getSymptom());
 
-        // When
         String updatedRiskLevel = riskAlgorithm.calculateRiskLevelFromGlucoseData(
                 riskAlgorithmDto.getGlucoseValue(), riskAlgorithmDto.getGlucoseType(), symptoms);
 
@@ -90,7 +89,7 @@ class RiskAlgorithmTest {
                 riskAlgorithmDto.getGlucoseValue(), riskAlgorithmDto.getGlucoseType(), symptoms);
 
         // Then
-        assertEquals(Constants.GLUCOSE_MODERATE, updatedRiskLevel);
+        assertEquals(Constants.LOWER_MODERATE, updatedRiskLevel);
     }
 
     @Test

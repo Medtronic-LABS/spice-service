@@ -57,15 +57,12 @@ class DesignationServiceTest {
         userDTO.setRoles(Set.of(role));
         userContextHolderMockedStatic.when(UserContextHolder::getUserDto).thenReturn(userDTO);
         Designation designation = TestDataProvider.getDesignation();
-        com.mdtlabs.coreplatform.adminservice.util.TestDataProvider.init();
-        com.mdtlabs.coreplatform.adminservice.util.TestDataProvider.getStaticMock();
 
         //when
         when(designationRepository.getAllDesignations(TestConstants.ONE, TestConstants.ONE)).thenReturn(List.of(designation));
 
         //then
         List<Designation> designationResponse = designationServiceImpl.getAllDesignation(TestConstants.ONE);
-        com.mdtlabs.coreplatform.adminservice.util.TestDataProvider.cleanUp();
         assertNotNull(designationResponse);
         userContextHolderMockedStatic.close();
     }

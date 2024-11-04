@@ -80,6 +80,7 @@ class PatientNutritionLifestyleServiceImplTest {
     @Test
     void updatePatientNutritionLifestyle() {
         PatientNutritionLifestyleUpdateDTO patientNutritionLifestyles = new PatientNutritionLifestyleUpdateDTO();
+        patientNutritionLifestyles.setPatientNutritionLifestyles(new ArrayList<>());
         PatientNutritionLifestyle patientNutritionLifestyle = new PatientNutritionLifestyle();
         patientNutritionLifestyles.getPatientNutritionLifestyles().add(patientNutritionLifestyle);
         when(fhirServiceApiInterface.updatePatientNutritionLifestyle(any(), any(), any()))
