@@ -181,4 +181,6 @@ public class PatientDetailsDTO {
     private boolean isInitialReviewed;
 
     private PrescriberDetailsDTO prescribedDetails;
+
+    private List<String> mentalHealthLevels;
 }
