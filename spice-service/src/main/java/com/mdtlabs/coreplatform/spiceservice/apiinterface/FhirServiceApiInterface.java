@@ -45,6 +45,7 @@ import com.mdtlabs.coreplatform.spiceservice.common.dto.IccmResponseDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.LabTestDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.LabTestHistoryDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.LabTestRequestDTO;
+import com.mdtlabs.coreplatform.spiceservice.common.dto.LifestyleResponseDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.MedicalReviewHistoryDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.MedicalReviewPregnancyDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.MedicalReviewPregnancySummaryDetailsDTO;
@@ -1361,4 +1362,16 @@ public interface FhirServiceApiInterface {
     DashboardDetails getPatientCount(@RequestHeader("Authorization") String authToken,
                                      @RequestHeader("client") String client,
                                      @RequestBody DashboardDetailsRequestDTO request) throws FeignException;
+
+    /**
+     * Gets patient lifestyle details.
+     * 
+     * @param token
+     * @param client
+     * @param request
+     * @return List<LifestyleResponseDTO>
+     */
+    @PostMapping("/medical-review/patient-lifestyle-details")
+    List<LifestyleResponseDTO> getPatientLifestyleDetails(@RequestHeader("Authorization") String token,
+                                   @RequestHeader("client") String client, @RequestBody RequestDTO request);
 }

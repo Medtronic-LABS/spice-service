@@ -1112,4 +1112,14 @@ public class StaticDataServiceImpl implements StaticDataService {
         return frequencyRepository.findByIsDeletedFalseAndIsActiveTrue();
     }
 
+    /**
+     * {@inheritDoc}
+     */
+    public List<MetaDataDTO> getLifestyles() {
+        Map<String, List<MetaDataDTO>> dataMap = setMetaDateCache();
+        List<MetaDataDTO> lifestyles = dataMap.get(Constants.META_LIFESTYLE);
+        return lifestyles;
+
+    }
+
 }

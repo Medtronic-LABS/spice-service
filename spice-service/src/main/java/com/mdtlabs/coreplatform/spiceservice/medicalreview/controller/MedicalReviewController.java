@@ -1,5 +1,6 @@
 package com.mdtlabs.coreplatform.spiceservice.medicalreview.controller;
 
+import java.util.List;
 import java.util.Map;
 
 import com.mdtlabs.coreplatform.spiceservice.common.dto.ConfirmDiagnosisDTO;
@@ -22,6 +23,7 @@ import com.mdtlabs.coreplatform.spiceservice.common.dto.GeneralMedicalReviewDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.GeneralMedicalReviewSummaryDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.GeneralMedicalReviewSummaryDetailsDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.IccmResponseDTO;
+import com.mdtlabs.coreplatform.spiceservice.common.dto.LifestyleResponseDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.MedicalReviewHistoryDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.MedicalReviewPregnancyDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.MedicalReviewPregnancySummaryDetailsDTO;
@@ -479,5 +481,16 @@ public class MedicalReviewController {
         medicalReviewService.removePsychologyDataById(request);
         return new SuccessResponse<>(SuccessCode.PATIENT_PSYCHOLOGY_REMOVED_SUCCESSFULLY, HttpStatus.OK) ;
     }
+
+    /**
+     * Gets patient lifestyle details
+     *
+     * @param request The {@link PsychologyDTO} - Contains the patient details.
+     */
+    @PostMapping("/patient-lifestyle-details")
+    public SuccessResponse<LifestyleResponseDTO> getPatientLifestyleDetails(@RequestBody RequestDTO request) {
+        return new SuccessResponse<>(SuccessCode.PATIENT_LIFESTYLE_DETAILS, medicalReviewService.getPatientLifestyleDetails(request), HttpStatus.OK) ;
+    }
+
 }
 

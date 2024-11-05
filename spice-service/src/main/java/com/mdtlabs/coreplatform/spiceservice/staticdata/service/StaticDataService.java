@@ -167,4 +167,11 @@ public interface StaticDataService {
      * @return List<Frequency>
      */
     public List<Frequency> getAllFrequencies();
+
+    /**
+     * Gets all lifestyles.
+     * 
+     * @return List<Frequency>
+     */
+    List<MetaDataDTO> getLifestyles();
 }
