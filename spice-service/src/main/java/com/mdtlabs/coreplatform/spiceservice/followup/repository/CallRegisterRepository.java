@@ -93,7 +93,7 @@ public interface CallRegisterRepository extends JpaRepository<CallRegister, Long
      */
     @Query(value = GET_CALL_REGISTER_BY_VILLAGE_ID, nativeQuery = true)
     List<Map<String, Object>> findByVillageIds(@Param(Constants.VILLAGE_IDS) Set<String> villageIds, @Param(Constants.START_DATE) Date startDate,
-                                               @Param(Constants.END_DATE) Date endDate, @Param(Constants.APPOINTMENT_TYPES) List<AppointmentType> appointmentTypes);
+                                               @Param(Constants.END_DATE) Date endDate, @Param(Constants.APPOINTMENT_TYPES) List<String> appointmentTypes);
 
     /**
      * Find a list of CallRegister by village IDs and user IDs.
@@ -103,7 +103,7 @@ public interface CallRegisterRepository extends JpaRepository<CallRegister, Long
      */
     @Query(value = GET_CALL_REGISTER_DETAILS_BY_VILLAGE_ID, nativeQuery = true)
     List<Map<String, Object>> findCallRegisterByVillageIdsWithDetails(@Param(Constants.VILLAGE_IDS) Set<String> villageIds, @Param(Constants.START_DATE) Date startDate,
-                                               @Param(Constants.END_DATE) Date endDate, @Param(Constants.APPOINTMENT_TYPES) List<AppointmentType> appointmentTypes);
+                                               @Param(Constants.END_DATE) Date endDate, @Param(Constants.APPOINTMENT_TYPES) List<String> appointmentTypes);
 
 
     /**
