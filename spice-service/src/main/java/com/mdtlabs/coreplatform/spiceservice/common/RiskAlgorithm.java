@@ -3,6 +3,8 @@ package com.mdtlabs.coreplatform.spiceservice.common;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.RiskAlgorithmDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.model.Symptom;
 import com.mdtlabs.coreplatform.spiceservice.staticdata.service.StaticDataService;
+import com.mdtlabs.coreplatform.spiceservice.symptom.service.SymptomService;
+
 import org.apache.commons.lang3.StringUtils;
 import org.springframework.stereotype.Component;
 
@@ -12,6 +14,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Objects;
 import java.util.Set;
+import java.util.stream.Collectors;
 
 /**
  * <p>
@@ -25,8 +28,11 @@ public class RiskAlgorithm {
 
     private final StaticDataService staticDataService;
 
-    public RiskAlgorithm(StaticDataService staticDataService) {
+    private final SymptomService symptomService;
+
+    public RiskAlgorithm(StaticDataService staticDataService, SymptomService symptomService) {
         this.staticDataService = staticDataService;
+        this.symptomService = symptomService;
     }
 
     /**
@@ -40,86 +46,76 @@ public class RiskAlgorithm {
      * @return {@link String} The method is returning a String variable named "riskLevel" is returned
      */
     public String getRiskLevelInAssessmentDbm(RiskAlgorithmDTO riskAlgorithmDto) {
-        String riskLevel = null;
-        if (!Objects.isNull(riskAlgorithmDto.getIsPregnant()) && Boolean.TRUE.equals(riskAlgorithmDto.getIsPregnant())) {
-            riskLevel = Constants.HIGH;
-        } else if (!Objects.isNull(riskAlgorithmDto.getRiskLevel())) {
-            riskAlgorithmDto.setRiskLevel(calculateRiskLevelFromBpReading(riskAlgorithmDto.getAvgSystolic(),
-                    riskAlgorithmDto.getAvgDiastolic(), riskAlgorithmDto.getRiskLevel()));
+        if (Boolean.TRUE.equals(riskAlgorithmDto.getIsPregnant())) {
+            return Constants.HIGH;
+        }
+        List<Symptom> symptoms = (!Objects.isNull(riskAlgorithmDto.getNcdSymptoms()) && !riskAlgorithmDto.getNcdSymptoms().isEmpty()) ?
+                symptomService.getSymptoms(riskAlgorithmDto.getNcdSymptoms()) : new ArrayList<>();
+        String bpRiskLevel = null;
+        if (!Objects.isNull(riskAlgorithmDto.getAvgSystolic()) && !Objects.isNull(riskAlgorithmDto.getAvgDiastolic())) {
+            bpRiskLevel = calculateRiskLevelFromBpReading(riskAlgorithmDto.getAvgSystolic(),
+                    riskAlgorithmDto.getAvgDiastolic(), riskAlgorithmDto.getRiskLevel(), symptoms);
+        }
+        String bgRiskLevel = calculateRiskLevelFromGlucoseData(riskAlgorithmDto.getGlucoseValue(),
+                riskAlgorithmDto.getGlucoseType(), symptoms);
+        return calculateRisk(bpRiskLevel, bgRiskLevel);
+    }
 
-            riskLevel = calculateRiskFromSymptomAndBpReading(riskAlgorithmDto);
+    /**
+     * This method is used to calculate risk level form bp and bg risk level
+     *
+     * @param bpRiskLevel - bp risk level
+     * @param bgRiskLevel - bg risk level
+     * @return String - risk level
+     */
+    public String calculateRisk(String bpRiskLevel, String bgRiskLevel) {
+        if (Objects.isNull(bpRiskLevel) && Objects.isNull(bgRiskLevel)) {
+            return null;
+        }
+        int bpRiskLevelIndex = Constants.RED_RISK_ORDER.indexOf(bpRiskLevel);
+        int bgRiskLevelIndex = Constants.RED_RISK_ORDER.indexOf(bgRiskLevel);
+        return bgRiskLevelIndex >= bpRiskLevelIndex ? bgRiskLevel : bpRiskLevel;
+    }
+
+    /**
+
+     * This method is used to calculate risk level from glucose data.
+     *
+     * @param glucoseValue      - glucose value
+     * @param glucoseType       - glucose type
+     * @param symptoms          - List of symptoms
+     * @return String - risk level
+     */
+    public String calculateRiskLevelFromGlucoseData(Double glucoseValue, String glucoseType, List<Symptom> symptoms) {
+        String riskLevel = null;
+        List<Symptom> bgSymptoms = symptoms.stream().filter(symptom -> !Objects.isNull(symptom.getType()) && symptom.getType().equals(Constants.DIABETES)).collect(Collectors.toList());
+        boolean isRedRiskSymptoms = bgSymptoms.stream().anyMatch(obj -> !Objects.isNull(obj.getCategory()) && obj.getCategory().equals(Constants.RED_RISK));
+        if (Objects.isNull(glucoseValue)) {
+            return null;
+        }
+        if ((glucoseType.equals(Constants.FBS) && (glucoseValue >= 4.4 && glucoseValue <= 7.2))
+                || (glucoseType.equals(Constants.RBS) && (glucoseValue >= 4.4 && glucoseValue <= 9.9))) {
+            riskLevel = Constants.LOW;
+        }
+
+        if (((glucoseType.equals(Constants.FBS) && ((glucoseValue >= 7.3 && glucoseValue <= 13.9) || (glucoseValue >= 3.9 && glucoseValue <= 4.4)))
+                || (glucoseType.equals(Constants.RBS) && ((glucoseValue >= 10 && glucoseValue <= 13.9)
+                || (glucoseValue >= 3.9 && glucoseValue <= 4.4)))) && !isRedRiskSymptoms) {
+            riskLevel = Constants.LOWER_MODERATE;
+        }
+
+        if ((glucoseValue >= 13.9 && glucoseValue <= 16.7) && !isRedRiskSymptoms) {
+            riskLevel = Constants.MODERATE;
+        }
+
+        if (((glucoseValue >= 16.7 && glucoseValue <= 27.8) || glucoseValue < 3.9) && !isRedRiskSymptoms) {
+            riskLevel = Constants.HIGHER_MODERATE;
+        }
+
+        if (glucoseValue > 27.8 || isRedRiskSymptoms) {
+            riskLevel = Constants.HIGH;
         }
         return riskLevel;
-    }
-
-    /**
-     * <p>
-     * This Java function calculates the risk level of a patient based on their symptoms, blood
-     * pressure readings, and glucose data.
-     * </p>
-     *
-     * @param riskAlgorithmDto {@link RiskAlgorithmDTO} RiskAlgorithmDTO is a data transfer object that contains information
-     *                         about a patient's symptoms, blood pressure readings, and glucose data is given
-     * @return {@link String} The method is returning a String which represents the calculated risk level based on the
-     * given symptoms and blood pressure readings is returned
-     */
-    public String calculateRiskFromSymptomAndBpReading(RiskAlgorithmDTO riskAlgorithmDto) {
-        if (!Objects.isNull(riskAlgorithmDto.getSymptoms()) && !riskAlgorithmDto.getSymptoms().isEmpty()) {
-            Map<String, Integer> patientSymptomsCount = getPatientSymptomsCategoriesCount(riskAlgorithmDto);
-            String symptomRiskLevel = calculateRiskLevelFromSymptoms(patientSymptomsCount, riskAlgorithmDto);
-            riskAlgorithmDto.setRiskLevel(symptomRiskLevel);
-        }
-
-        if (!Objects.isNull(riskAlgorithmDto.getAvgSystolic()) && (riskAlgorithmDto.getAvgSystolic() >= 200
-                || riskAlgorithmDto.getAvgDiastolic() >= 120)) {
-            riskAlgorithmDto.setRiskLevel(Constants.HIGH);
-        }
-        if (!Objects.isNull(riskAlgorithmDto.getGlucoseValue())) {
-            riskAlgorithmDto.setRiskLevel(calculateRiskLevelFromGlucoseData(riskAlgorithmDto.getGlucoseValue(),
-                    riskAlgorithmDto.getGlucoseType(), riskAlgorithmDto.getRiskLevel()));
-        }
-        return riskAlgorithmDto.getRiskLevel();
-
-    }
-
-    /**
-     * <p>
-     * The function calculates the risk level of a patient based on their glucose data and updates
-     * the existing risk level accordingly.
-     * </p>
-     *
-     * @param glucoseValue      {@link Double} A Double value representing the glucose level of a patient is given
-     * @param glucoseType       {@link String} A string representing the type of glucose data, which can be either "RBS"
-     *                          (Random Blood Sugar) or "FBS" (Fasting Blood Sugar) is given
-     * @param existingRiskLevel {@link String} The current risk level of the patient based on their glucose data is given
-     * @return {@link String} The method returns the updated risk level based on the glucose data provided is returned
-     */
-    public String calculateRiskLevelFromGlucoseData(Double glucoseValue, String glucoseType, String existingRiskLevel) {
-
-        if (!existingRiskLevel.equals(Constants.HIGH)
-                && ((glucoseType.equals(Constants.RBS) && (glucoseValue >= 13 || glucoseValue < 4))
-                || (glucoseType.equals(Constants.FBS) && (glucoseValue > 11 || glucoseValue < 4))
-                || (glucoseType.equals(Constants.RBS) && (glucoseValue > 11 || glucoseValue < 4)))) {
-            existingRiskLevel = Constants.HIGH;
-        }
-        if ((glucoseType.equals(Constants.RBS) && glucoseValue > 10 && glucoseValue < 12.9)
-                || (glucoseType.equals(Constants.FBS) && glucoseValue > 7.8 && glucoseValue < 11)
-                || (glucoseType.equals(Constants.RBS) && glucoseValue > 7.8 && glucoseValue < 11)) {
-            switch (existingRiskLevel) {
-                case Constants.LOW:
-                    existingRiskLevel = Constants.GLUCOSE_MODERATE;
-                    break;
-                case Constants.MODERATE:
-                    existingRiskLevel = Constants.BOTH_MODERATE;
-                    break;
-                case Constants.HIGHER_MODERATE:
-                    existingRiskLevel = Constants.BOTH_HIGHER_MODERATE;
-                    break;
-                default:
-                    break;
-            }
-        }
-        return existingRiskLevel;
     }
 
     /**
@@ -263,23 +259,23 @@ public class RiskAlgorithm {
      * @return The method returns a String representing the calculated risk level based on the average
      * systolic and diastolic blood pressure readings, along with the existing risk level is returned
      */
-    public String calculateRiskLevelFromBpReading(Double avgSystolic, Double avgDiastolic, String existingRiskLevel) {
-        int systolicThreshold = Constants.BP_THRESHOLD_SYSTOLIC;
-        int diastolicThreshold = Constants.BP_THRESHOLD_DIASTOLIC;
+    public String calculateRiskLevelFromBpReading(Double avgSystolic, Double avgDiastolic, String existingRiskLevel, List<Symptom> symptoms) {
+        int maxSystolic = 140;
+        int maxDiastolic = 90;
+        int minSystolic = 90;
+        int minDiastolic = 60;
         String riskLevel = null;
-        if (!Objects.isNull(avgSystolic) && !Objects.isNull(avgDiastolic)) {
-            riskLevel = calculateRiskLevel(avgSystolic, avgDiastolic, existingRiskLevel, systolicThreshold,
-                    diastolicThreshold, riskLevel);
-            if (((avgSystolic >= 161 && avgSystolic <= 179) || (avgDiastolic >= 100 && avgDiastolic <= 109))
-                    && StringUtils.equals(existingRiskLevel, Constants.HIGH)) {
-                riskLevel = Constants.HIGHER_MODERATE;
-            }
-
-            if ((avgSystolic >= 180 && avgSystolic <= 199) || (avgDiastolic >= 110 && avgDiastolic <= 119)) {
-                riskLevel = Constants.HIGHER_MODERATE;
-            }
-        } else {
-            riskLevel = existingRiskLevel;
+        List<Symptom> bpSymptoms = symptoms.stream().filter(symptom -> symptom.getType().equals(Constants.HYPERTENSION)).toList();
+        boolean isRedRiskSymptoms = bpSymptoms.stream().anyMatch(obj -> obj.getCategory().equals(Constants.RED_RISK));
+        if ((avgSystolic >= 180 || avgDiastolic >= 110) || (avgSystolic < 90 || avgDiastolic < 60)) {
+            riskLevel = isRedRiskSymptoms ? Constants.HIGH : Constants.HIGHER_MODERATE;
+        } else if ((avgSystolic >= 160 && avgSystolic <= 179) || (avgDiastolic >= 100 && avgDiastolic <= 109)) {
+            riskLevel = Constants.MODERATE;
+        } else if ((avgSystolic >= 140 && avgSystolic <= 159) || (avgDiastolic >= 90 && avgDiastolic <= 99)) {
+            riskLevel = Constants.LOWER_MODERATE;
+        } else if ((avgSystolic >= minSystolic && avgSystolic < maxSystolic) &&
+                (avgDiastolic >= minDiastolic && avgDiastolic < maxDiastolic)) {
+            riskLevel = Constants.LOW;
         }
         return riskLevel;
     }

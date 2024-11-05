@@ -404,4 +404,18 @@ class MedicalReviewControllerTest {
         SuccessResponse<NcdMedicalReviewResponse> patientStatusResponse = medicalReviewController.getNcdMedicalReviewDetails(medicalReviewRequestDTO);
         Assertions.assertEquals(HttpStatus.OK, patientStatusResponse.getStatusCode());
     }
+    
+    @Test
+    void testUpdateViewStatus() {
+        //given
+        RequestDTO request = TestDataProvider.getRequestDTO();
+
+        //when
+        when(medicalReviewService.updateViewCount(request)).thenReturn(Boolean.TRUE);
+
+        //then
+        SuccessResponse<Boolean> actualResponse = medicalReviewController.updateViewCount(request);
+        assertNotNull(actualResponse);
+        assertEquals(HttpStatus.OK, actualResponse.getStatusCode());
+    }
 }

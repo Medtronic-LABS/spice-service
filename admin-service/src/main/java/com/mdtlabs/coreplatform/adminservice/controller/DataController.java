@@ -344,4 +344,14 @@ public class DataController {
         return dataService.getDistricts(request);
     }
 
+    /**
+     * Get Villages by country id
+     *
+     * @param countryId id of country
+     * @return {@link List} List of villages
+     */
+    @PostMapping("/data/villages/{countryId}")
+    List<VillageDTO> getVillagesByCountryId(@PathVariable("countryId") Long countryId) {
+        return dataService.getVillagesByCountryId(countryId);
+    }
 }

@@ -229,4 +229,16 @@ public interface AdminServiceApiInterface {
     public LabTestCustomizationDTO getLabTestCustomization(@RequestHeader(Constants.AUTHORIZATION) String authorization,
                                                            @RequestHeader(Constants.CLIENT) String client, @RequestBody SearchRequestDTO request);
 
+    /**
+     * <p>
+     * This method used to get all villages based on the country
+     * </p>
+     *
+     * @param authorization The authorization token provided in the "Authorization" header.
+     * @param client        The client information provided in the "client" header.
+     * @param countryId     The id of country
+     * @return {@link List} List of Villages
+     */
+    @PostMapping("/data/villages/{countryId}")
+    List<VillageDTO> getVillagesByCountryId(@RequestHeader(Constants.AUTHORIZATION) String authorization, @RequestHeader(Constants.CLIENT) String client, @PathVariable("countryId") Long countryId);
 }

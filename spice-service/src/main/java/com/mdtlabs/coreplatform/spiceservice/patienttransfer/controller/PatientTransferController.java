@@ -4,7 +4,6 @@ import java.util.Map;
 
 import jakarta.validation.Valid;
 
-import org.modelmapper.ModelMapper;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.PostMapping;
@@ -15,6 +14,7 @@ import org.springframework.web.bind.annotation.RestController;
 import com.mdtlabs.coreplatform.commonservice.common.annotations.TenantValidation;
 import com.mdtlabs.coreplatform.commonservice.common.model.entity.PatientTransfer;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.PatientTransferRequestDTO;
+import com.mdtlabs.coreplatform.spiceservice.common.dto.PatientTransferUpdateRequestDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.RequestDTO;
 import com.mdtlabs.coreplatform.spiceservice.message.SuccessCode;
 import com.mdtlabs.coreplatform.spiceservice.message.SuccessResponse;
@@ -31,8 +31,6 @@ public class PatientTransferController {
 
     @Autowired
     private PatientTransferService patientTransferService;
-
-    private ModelMapper modelMapper = new ModelMapper();
 
     /**
      * <p>
@@ -63,5 +61,58 @@ public class PatientTransferController {
             @RequestBody RequestDTO requestDTO) {
         return new SuccessResponse<>(SuccessCode.PATIENT_TRANSFER_VALIDATE,
                 patientTransferService.validatePatientTransfer(requestDTO), HttpStatus.OK);
+    }
+
+    /**
+     * <p>
+     * This method is used to retrieve a list of districts based on a search request.
+     * </p>
+     *
+     * @param patientTransferDto {@link PatientTransferUpdateRequestDTO} The RequestDTO  contains necessary information
+     *                         to update the patient transfer
+     * @return {@link PatientTransfer} The response PatientTransfer containing updated
+     * patient tranfer object
+     */
+    @PostMapping(value = "/update")
+    public SuccessResponse<PatientTransfer> updatePatientTransfer(
+            @Valid @RequestBody PatientTransferUpdateRequestDTO patientTransferDto) {
+        patientTransferService.updatePatientTransfer(patientTransferDto);
+        return new SuccessResponse<>(SuccessCode.PATIENT_TRANSFER_UPDATE, HttpStatus.OK, patientTransferDto.getTransferStatus().toString().toLowerCase());
+    }
+
+    /**
+     * <p>
+     * Get transferred patient count for notification
+     * </p>
+     *
+     * @param requestDTO {@link RequestDTO} The RequestDTO  contains necessary information
+     *                         to get the count of the transferred patients
+     * @return {@link PatientTransfer} The response PatientTransfer containing updated
+     * patient tranfer object
+     */
+    @PostMapping(value = "/notification-count")
+    @TenantValidation
+    public SuccessResponse<PatientTransfer> getPatientTransferCount(
+            @RequestBody RequestDTO requestDTO) {
+        return new SuccessResponse<>(SuccessCode.PATIENT_TRANSFER_COUNT,
+                patientTransferService.getPatientTransferCount(requestDTO), HttpStatus.OK);
+    }
+
+    /**
+     * <p>
+     * Get transferred patients list
+     * </p>
+     *
+     * @param requestDTO {@link RequestDTO} The RequestDTO  contains necessary information
+     *                         to get the count of the transferred patients
+     * @return {@link Map<String, Object>} The response containing the list
+     * of transferred patients
+     */
+    @PostMapping(value = "/list")
+    @TenantValidation
+    public SuccessResponse<Map<String, Object>> getPatientTransferList(
+            @RequestBody RequestDTO requestDTO) {
+        return new SuccessResponse<>(SuccessCode.PATIENT_TRANSFER_LIST,
+                patientTransferService.getPatientTransferList(requestDTO), HttpStatus.OK);
     }
 }

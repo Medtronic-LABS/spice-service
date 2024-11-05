@@ -1,5 +1,6 @@
 package com.mdtlabs.coreplatform.spiceservice.screening.controller;
 
+import com.mdtlabs.coreplatform.spiceservice.common.dto.BioDataDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.ScreeningLogRequestDTO;
 import com.mdtlabs.coreplatform.spiceservice.screening.service.ScreeningService;
 
@@ -37,7 +38,7 @@ class ScreeningControllerTest {
         boolean response;
 
         //when
-        when(screeningService.processScreeningLog(screeningLogRequestDTO)).thenReturn(Boolean.TRUE);
+        when(screeningService.processScreeningLog(screeningLogRequestDTO)).thenReturn(new BioDataDTO());
 
         //then
         response = screeningController.processScreeningLog(screeningLogRequestDTO).hasBody();

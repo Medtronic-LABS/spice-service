@@ -25,7 +25,6 @@ public class FieldConstants {
     public static final String NATIONAL_ID = "national_id";
     public static final String GENDER = "gender";
     public static final String HOUSEHOLD_RELATIONSHIP = "household_relationship";
-    public static final String CLINICAL_WORFKLOW_ID = "clinical_workflow_id";
     public static final String ROLE_NAME = "role_name";
     public static final String DISPLAY_ORDER = "display_order";
     public static final String MENU = "menu";
@@ -106,4 +105,6 @@ public class FieldConstants {
     public static final String APP_TYPE = "app_type";
     public static final String APP_TYPES = "app_types";
     public static final String IS_SHOW = "is_show";
+    public static final String MODULE_VALUE = "module_value";
+    public static final String SCREEN_TYPE = "screen_type";
 }

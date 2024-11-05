@@ -1,7 +1,9 @@
 package com.mdtlabs.coreplatform.spiceservice.common.dto;
 
+import java.util.ArrayList;
 import java.util.Date;
 import java.util.LinkedHashSet;
+import java.util.List;
 import java.util.Set;
 
 import lombok.Data;
@@ -46,7 +48,7 @@ public class NcdMedicalReviewResponse {
 
     private Set<String> prescriptions = new LinkedHashSet<>();
 
-    private Set<String> investigations = new LinkedHashSet<>();
+    private List<String> investigations = new ArrayList<>();
 
     private ConfirmDiagnosisDTO confirmDiagnosis;
 

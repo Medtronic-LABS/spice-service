@@ -6,6 +6,7 @@ import java.util.Map;
 import feign.FeignException;
 import org.springframework.cloud.openfeign.FeignClient;
 import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
@@ -183,7 +184,7 @@ public interface FhirServiceApiInterface {
      * @return created screening log details
      */
     @PostMapping("/screening/create")
-    public String screeningCreate(@RequestHeader("Authorization") String authToken, @RequestHeader("client") String client, @RequestBody ScreeningLogRequestDTO screeningDTO) throws FeignException;
+    public BioDataDTO screeningCreate(@RequestHeader("Authorization") String authToken, @RequestHeader("client") String client, @RequestBody ScreeningLogRequestDTO screeningDTO) throws FeignException;
 
     @PostMapping("/patient/ncd-patientDetails")
     public PatientDetailsDTO searchPatientDetails(@RequestHeader("Authorization") String authToken, @RequestHeader("client") String client, @RequestBody PatientDTO requestDTO) throws FeignException;
@@ -213,6 +214,17 @@ public interface FhirServiceApiInterface {
      */
     @PostMapping("/patient/create")
     public String createPatientByPatientId(@RequestHeader("Authorization") String token, @RequestHeader("client") String client, @RequestBody RequestDTO request) throws FeignException;
+
+    /**
+     * Update a Patient resource in a FHIR Bundle by using id.
+     *
+     * @param token      The authorization token provided in the request header.
+     * @param client     The client identifier provided in the request header.
+     * @param enrollmentRequestDto The EnrollmentRequestDTO containing patient information for update.
+     * @return enrollmentResponseDTO An EnrollmentResponseDTO containing updated patient information.
+     */
+    @PostMapping("/patient/update")
+    public EnrollmentResponseDTO updatePatient(@RequestHeader("Authorization") String token, @RequestHeader("client") String client, @RequestBody EnrollmentRequestDTO enrollmentRequestDto) throws FeignException;
 
     /**
      * To Get referral Tickets
@@ -1192,9 +1204,10 @@ public interface FhirServiceApiInterface {
      * Endpoint to delete an existing Patient Nutrition Lifestyle entry.
      *
      * @param patientNutritionLifestyle the Patient Nutrition Lifestyle object to be deleted
+     * @return the removed PatientNutritionLifestyle object
      */
     @PostMapping("/patient-nutrition-lifestyle/remove")
-    void deletePatientNutritionLifestyle(@RequestHeader("Authorization") String token,
+    PatientNutritionLifestyle deletePatientNutritionLifestyle(@RequestHeader("Authorization") String token,
                                                 @RequestHeader("client") String client,
                                                 @RequestBody PatientNutritionLifestyle patientNutritionLifestyle);
 
@@ -1213,7 +1226,7 @@ public interface FhirServiceApiInterface {
     Map<String, Integer> getMedicalReviewCount(@RequestHeader(Constants.AUTHORIZATION_HEADER) String authToken,
             @RequestHeader(Constants.CLIENT) String client, @RequestBody RequestDTO request);
 
-/**
+    /**
      * This function retrieves NCD medical review history based on the provided request data and
      * authorization token.
      *
@@ -1269,4 +1282,57 @@ public interface FhirServiceApiInterface {
     PatientDTO getPatientById(@RequestHeader("Authorization") String authToken,
                               @RequestHeader("client") String client,
                               @RequestBody RequestDTO requestData);
+
+    /**
+     * <p>
+     * Update patient organization for given patient reference.
+     * </p>
+     *
+     * @param authToken  {@link String} The "Authorization" header is typically used to send a token or credentials to
+     *                  authenticate the user making the request is given.
+     * @param client - client to authenticate.
+     * @param requestDTO Request data with patient reference and organization data
+     */
+    @PostMapping("/patient-transfer/update/patient-records")
+    void updatePatientRecords(@RequestHeader("Authorization") String authToken,
+                              @RequestHeader("client") String client,
+                              @RequestBody RequestDTO requestDTO);
+
+
+    /**
+     * <p>
+     * Updates the PatientNutritionLifestyle view status.
+     * </p>
+     *
+     * @param authToken - {@link String} The "Authorization" header is typically used to send a token or credentials to
+     *                  authenticate the user making the request is given.
+     * @param client    - client to authenticate.
+     * @param request the {@link RequestDTO} request object contains Patient reference and Menu name.
+     * @return {@link Boolean} view count update status.
+     */
+    @PutMapping("/medical-review/update-view-status")
+    boolean updateViewCount(@RequestHeader(Constants.AUTHORIZATION_HEADER) String authToken,
+            @RequestHeader(Constants.CLIENT) String client, @RequestBody RequestDTO request);
+
+    /*
+     * removes Psychology note details of a patient.
+     * @param token  {@link String} The "Authorization" header is typically used to send a token or credentials to
+     *                  authenticate the user making the request is given.
+     * @param client - client to authenticate.
+     * @param request Request data with patientTrackId, patientVisitId and clinical notes
+     */
+    @DeleteMapping("/medical-review/patient-psychology/remove")
+    void removePsychologyData(@RequestHeader("Authorization") String token,
+                              @RequestHeader("client") String client, @RequestBody RequestDTO request);
+
+    /**
+     * updates Psychology note details of a patient.
+     * @param token  {@link String} The "Authorization" header is typically used to send a token or credentials to
+     *                  authenticate the user making the request is given.
+     * @param client - client to authenticate.
+     * @param request Request data with patientTrackId, patientVisitId and clinical notes
+     */
+    @PutMapping("/medical-review/patient-psychology/update")
+    PsychologyDTO updatePsychology(@RequestHeader("Authorization") String token,
+                                   @RequestHeader("client") String client, PsychologyDTO request);
 }

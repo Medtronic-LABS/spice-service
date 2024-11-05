@@ -64,9 +64,10 @@ public class PatientNutritionLifestyleController {
      * @return a list of Patient Nutrition Lifestyle entries
      */
     @PostMapping("/list")
-    public SuccessResponse<List<PatientNutritionLifestyle>> getPatientNutritionLifeStyleList(@RequestBody RequestDTO request) {
+    public SuccessResponse<PatientNutritionLifestyle> getPatientNutritionLifeStyleList(@RequestBody RequestDTO request) {
+        List<PatientNutritionLifestyle> patientNutritionLifestyles = patientNutritionLifestyleService.getPatientNutritionLifeStyleList(request);
         return new SuccessResponse<>(SuccessCode.PATIENT_NUTRITION_LIFESTYLE_LIST,
-                patientNutritionLifestyleService.getPatientNutritionLifeStyleList(request), HttpStatus.OK);
+                patientNutritionLifestyles, Long.valueOf(patientNutritionLifestyles.size()),  HttpStatus.OK);
     }
 
     /**
@@ -86,10 +87,12 @@ public class PatientNutritionLifestyleController {
      * Endpoint to delete an existing Patient Nutrition Lifestyle entry.
      *
      * @param patientNutritionLifestyle the Patient Nutrition Lifestyle object to be deleted
+     * @return the removed PatientNutritionLifestyle object
      */
     @PostMapping("/remove")
     public SuccessResponse<PatientNutritionLifestyle> deletePatientNutritionLifestyle(
             @RequestBody PatientNutritionLifestyle patientNutritionLifestyle) {
-        return new SuccessResponse<>(SuccessCode.PATIENT_NUTRITION_LIFESTYLE_DELETE, HttpStatus.OK);
+        return new SuccessResponse<>(SuccessCode.PATIENT_NUTRITION_LIFESTYLE_DELETE,
+                patientNutritionLifestyleService.removePatientNutritionLifestyle(patientNutritionLifestyle), HttpStatus.OK);
     }
 }

@@ -16,11 +16,10 @@ public class GlucoseLogDTO {
     private Long updatedBy;
     private String diabetesOtherSymptoms;
     private String glucoseUnit;
-    private double glucose;
     private Date glucoseDateTime;
     private String glucoseType;
     private List<DiabetesDTO> diabetes;
-    private double glucoseValue;
+    private Double glucoseValue;
     private Boolean isBeforeDiabetesDiagnosis;
     private Date lastMealTime;
     private Double hba1c;

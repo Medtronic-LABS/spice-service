@@ -87,7 +87,12 @@ public enum SuccessCode {
 
     //chiefdom
     GOT_CHIEFDOM(3000),
-    UPDATE_CHIEFDOM(3001);
+    UPDATE_CHIEFDOM(3001),
+    GET_TERMS_AND_CONDITION(4001),
+
+    //Designation
+    GET_DESIGNATIONS(20200),
+    DESIGNATION_NOT_FOUND(20201);
 
     private int key;
 

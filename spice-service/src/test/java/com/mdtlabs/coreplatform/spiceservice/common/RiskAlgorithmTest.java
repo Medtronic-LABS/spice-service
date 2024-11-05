@@ -62,35 +62,16 @@ class RiskAlgorithmTest {
     }
 
     @Test
-    void testCalculateRiskFromSymptomAndBpReading_WithSymptoms() {
-        // Given
-        Set<Long> symptoms = new HashSet<>(List.of(1L, 2L));
-        riskAlgorithmDto.setSymptoms(symptoms);
-        riskAlgorithmDto.setAvgSystolic(200.0);
-        riskAlgorithmDto.setAvgDiastolic(120.0);
-        Symptom symptom1 = new Symptom();
-        symptom1.setId(1L);
-        symptom1.setName("Symptom1");
-        symptom1.setCategories(new HashMap<>());
-        when(staticDataService.getSymptoms()).thenReturn(List.of(symptom1));
-
-        // When
-        String riskLevel = riskAlgorithm.calculateRiskFromSymptomAndBpReading(riskAlgorithmDto);
-
-        // Then
-        assertEquals(Constants.HIGH, riskLevel);
-    }
-
-    @Test
     void testCalculateRiskLevelFromGlucoseData_HighRisk() {
         // Given
         riskAlgorithmDto.setGlucoseValue(15.0);
         riskAlgorithmDto.setGlucoseType(Constants.RBS);
         riskAlgorithmDto.setRiskLevel(Constants.LOW);
+        List<Symptom> symptoms = List.of(TestDataProvider.getSymptom());
 
         // When
         String updatedRiskLevel = riskAlgorithm.calculateRiskLevelFromGlucoseData(
-                riskAlgorithmDto.getGlucoseValue(), riskAlgorithmDto.getGlucoseType(), riskAlgorithmDto.getRiskLevel());
+                riskAlgorithmDto.getGlucoseValue(), riskAlgorithmDto.getGlucoseType(), symptoms);
 
         // Then
         assertEquals(Constants.HIGH, updatedRiskLevel);
@@ -102,10 +83,11 @@ class RiskAlgorithmTest {
         riskAlgorithmDto.setGlucoseValue(11.0);
         riskAlgorithmDto.setGlucoseType(Constants.RBS);
         riskAlgorithmDto.setRiskLevel(Constants.LOW);
+        List<Symptom> symptoms = List.of(TestDataProvider.getSymptom());
 
         // When
         String updatedRiskLevel = riskAlgorithm.calculateRiskLevelFromGlucoseData(
-                riskAlgorithmDto.getGlucoseValue(), riskAlgorithmDto.getGlucoseType(), riskAlgorithmDto.getRiskLevel());
+                riskAlgorithmDto.getGlucoseValue(), riskAlgorithmDto.getGlucoseType(), symptoms);
 
         // Then
         assertEquals(Constants.GLUCOSE_MODERATE, updatedRiskLevel);
@@ -136,9 +118,10 @@ class RiskAlgorithmTest {
         Double avgSystolic = 180.0;
         Double avgDiastolic = 110.0;
         String existingRiskLevel = Constants.MODERATE;
+        List<Symptom> symptoms = List.of(TestDataProvider.getSymptom());
 
         // When
-        String riskLevel = riskAlgorithm.calculateRiskLevelFromBpReading(avgSystolic, avgDiastolic, existingRiskLevel);
+        String riskLevel = riskAlgorithm.calculateRiskLevelFromBpReading(avgSystolic, avgDiastolic, existingRiskLevel, symptoms);
 
         // Then
         assertEquals(Constants.HIGHER_MODERATE, riskLevel);

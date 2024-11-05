@@ -29,4 +29,6 @@ public class RiskAlgorithmDTO {
 
     private Set<Long> symptoms;
 
+    private Set<Long> ncdSymptoms;
+
 }

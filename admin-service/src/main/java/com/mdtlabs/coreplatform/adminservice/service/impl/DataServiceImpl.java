@@ -317,4 +317,10 @@ public class DataServiceImpl implements DataService {
         }
         return chiefdomResponse;
     }
+
+    @Override
+    public List<VillageDTO> getVillagesByCountryId(Long countryId) {
+        List<Map<String, Object>> villages = villageRepository.findByCountryIdAndIsDeletedFalse(countryId);
+        return  new ModelMapper().map(villages, new TypeToken<List<VillageDTO>>() {}.getType());
+    }
 }

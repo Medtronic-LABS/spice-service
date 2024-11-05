@@ -1,6 +1,8 @@
 package com.mdtlabs.coreplatform.spiceservice.common.dto;
 
 import java.util.Date;
+import java.util.List;
+import java.util.Map;
 
 import lombok.Data;
 
@@ -37,5 +39,6 @@ public class EnrollmentRequestDTO {
     private String id;
 
     private String patientId;
-    
+
+    private List<Map<String, Object>> customizedWorkflows;
 }

@@ -27,6 +27,8 @@ import com.mdtlabs.coreplatform.spiceservice.common.model.CallRegister;
 import com.mdtlabs.coreplatform.spiceservice.common.model.Message;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.ScreeningLog;
 import com.mdtlabs.coreplatform.spiceservice.common.model.Symptom;
+import com.mdtlabs.coreplatform.spiceservice.common.dto.SymptomDTO;
+import com.mdtlabs.coreplatform.spiceservice.customizedmodules.service.CustomizedModulesService;
 import com.mdtlabs.coreplatform.spiceservice.followup.repository.CallRegisterRepository;
 import com.mdtlabs.coreplatform.spiceservice.followup.service.FollowUpService;
 import org.modelmapper.ModelMapper;
@@ -82,7 +84,9 @@ public class AssessmentServiceImpl implements AssessmentService {
 
     private final StaticDataService staticDataService;
 
-    public AssessmentServiceImpl(FhirServiceApiInterface fhirServiceApiInterface, FollowUpService followUpService, CallRegisterRepository callRegisterRepository, RedRiskNotificationRepository redRiskNotificationRepository, UserServiceApiInterface userApiInterface, NotificationApiInterface notificationApiInterface, RiskAlgorithm riskAlgorithm, StaticDataService staticDataService) {
+    private final CustomizedModulesService customizedModulesService;
+
+    public AssessmentServiceImpl(FhirServiceApiInterface fhirServiceApiInterface, FollowUpService followUpService, CallRegisterRepository callRegisterRepository, RedRiskNotificationRepository redRiskNotificationRepository, UserServiceApiInterface userApiInterface, NotificationApiInterface notificationApiInterface, RiskAlgorithm riskAlgorithm, StaticDataService staticDataService, CustomizedModulesService customizedModulesService) {
         this.fhirServiceApiInterface = fhirServiceApiInterface;
         this.followUpService = followUpService;
         this.callRegisterRepository = callRegisterRepository;
@@ -91,6 +95,7 @@ public class AssessmentServiceImpl implements AssessmentService {
         this.notificationApiInterface = notificationApiInterface;
         this.riskAlgorithm = riskAlgorithm;
         this.staticDataService = staticDataService;
+        this.customizedModulesService = customizedModulesService;
     }
     private static final List<String> RED_RISK_LEVEL_LIST = Arrays.asList(Constants.HIGHER_MODERATE,
             Constants.BOTH_MODERATE, Constants.GLUCOSE_MODERATE, Constants.BOTH_HIGHER_MODERATE);
@@ -529,13 +534,9 @@ public class AssessmentServiceImpl implements AssessmentService {
         }
         String riskLevel = screeningLog.getRiskLevel();
         String riskMessage = Constants.EMPTY;
-        if (!Objects.isNull(screeningLog.getPatientStatus())
-                && screeningLog.getPatientStatus().equals(Constants.ENROLLED) && screeningLog.isInitialReview()
-                && !screeningLog.isRedRisk()) {
-            riskLevel = calculateRiskLevel(assessmentDTO, screeningLog);
-            riskLevel = RED_RISK_LEVEL_LIST.contains(riskLevel) ? Constants.MODERATE : riskLevel;
-            riskMessage = setRiskMessage(riskLevel, cultureId);
-        }
+        riskLevel = calculateRiskLevel(assessmentDTO, screeningLog);
+        riskLevel = RED_RISK_LEVEL_LIST.contains(riskLevel) ? Constants.MODERATE : riskLevel;
+        riskMessage = setRiskMessage(riskLevel, cultureId);
         assessmentDTO.setIsPregnancyRisk(null);
         Boolean pregnancyRedRisk = setPregnancySymptoms(assessmentDTO.getPregnancyAnc());
         if (!Objects.isNull(pregnancyRedRisk) && Boolean.TRUE.equals(pregnancyRedRisk)) {
@@ -556,6 +557,17 @@ public class AssessmentServiceImpl implements AssessmentService {
         if (Constants.HIGH.equals(riskLevel)) {
             addRedRiskNotification(patientAssessmentDTO.getPatientReference(), patientAssessmentDTO.getEncounter().getId(),
                     patientAssessmentDTO.getMemberReference());
+        }
+
+        if (!Objects.isNull(assessmentDTO.getCustomizedWorkflows())
+                && !assessmentDTO.getCustomizedWorkflows().isEmpty()) {
+            customizedModulesService.createCustomizedModules(assessmentDTO.getCustomizedWorkflows(),
+                    Constants.WORKFLOW_ASSESSMENT, patientAssessmentDTO.getMemberReference(),
+                    Objects.isNull(patientAssessmentDTO.getPatientReference()) ? patientAssessmentDTO.getPatientId() : patientAssessmentDTO.getPatientReference());
+        }
+
+        if (!Objects.nonNull(assessmentDTO.getPatientReference())) {
+            customizedModulesService.updateCustomizedModules(assessmentDTO.getMemberReference(), patientAssessmentDTO.getPatientId());
         }
         return patientAssessmentDTO;
     }
@@ -621,9 +633,9 @@ public class AssessmentServiceImpl implements AssessmentService {
         }
         riskAlgorithmDto.setIsPregnant(screeningLog.getIsPregnant());
         riskAlgorithmDto.setRiskLevel(screeningLog.getRiskLevel());
-        if (!Objects.isNull(assessment.getSymptoms())) {
-            riskAlgorithmDto.setSymptoms(
-                    assessment.getSymptoms().stream().map(Symptom::getId).collect(Collectors.toSet()));
+        if (!Objects.isNull(assessment.getNcdSymptoms())) {
+            riskAlgorithmDto.setNcdSymptoms(
+                    assessment.getNcdSymptoms().stream().map(SymptomDTO::getId).collect(Collectors.toSet()));
         }
         return riskAlgorithm.getRiskLevelInAssessmentDbm(riskAlgorithmDto);
     }

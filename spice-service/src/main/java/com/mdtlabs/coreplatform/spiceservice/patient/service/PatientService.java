@@ -14,6 +14,8 @@ import com.mdtlabs.coreplatform.spiceservice.common.dto.PregnancyInfo;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.ReferralDetailsDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.ReferralTicketDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.RequestDTO;
+import com.mdtlabs.coreplatform.spiceservice.common.dto.EnrollmentRequestDTO;
+import com.mdtlabs.coreplatform.spiceservice.common.dto.EnrollmentResponseDTO;
 
 /**
  * <p>
@@ -89,6 +91,14 @@ public interface PatientService {
      * @return The ID of the created Patient resource.
      */
     String createPatientByPatientId(RequestDTO request);
+
+    /**
+     * Update a Patient resource in a FHIR Bundle by using patient id.
+     *
+     * @param enrollmentRequestDto The RequestDTO object containing the Patient data.
+     * @return EnrollmentResponse object.
+     */
+    EnrollmentResponseDTO updatePatient(EnrollmentRequestDTO enrollmentRequestDto);
 
     /**
      * Creates patient diagnosis.

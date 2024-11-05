@@ -43,4 +43,10 @@ public class ScreeningLogRequestDTO {
         private Date screeningDateTime;
         private String relatedPersonFhirId;
         private String countryId;
+        private Map<String, String> hivHistory;
+        private Map<String, String> generalHealth;
+        private Map<String, String> tbSymptoms;
+        private Map<String, String> stdScreening;
+        private Map<String, String>  hivRiskBehaviours;
+        private List<Map<String, Object>> customizedWorkflows;
 }

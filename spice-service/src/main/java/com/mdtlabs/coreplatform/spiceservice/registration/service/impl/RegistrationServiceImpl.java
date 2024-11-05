@@ -23,6 +23,8 @@ import com.mdtlabs.coreplatform.spiceservice.common.Constants;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.BioDataDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.EnrollmentRequestDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.EnrollmentResponseDTO;
+import com.mdtlabs.coreplatform.spiceservice.customizedmodules.service.CustomizedModulesService;
+import com.mdtlabs.coreplatform.spiceservice.common.dto.RequestDTO;
 import com.mdtlabs.coreplatform.spiceservice.registration.service.RegistrationService;
 
 /**
@@ -42,15 +44,17 @@ public class RegistrationServiceImpl implements RegistrationService {
     private final FhirServiceApiInterface fhirServiceApiInterface;
 
     private final AdminServiceApiInterface adminServiceApiInterface;
+    private final CustomizedModulesService customizedModulesService;
 
 
     public RegistrationServiceImpl(OrganizationRepository organizationRepository,
                                     DataSource dataSource, FhirServiceApiInterface fhirServiceApiInterface,
-                                    AdminServiceApiInterface adminServiceApiInterface) {
+                                    AdminServiceApiInterface adminServiceApiInterface, CustomizedModulesService customizedModulesService) {
         this.organizationRepository = organizationRepository;
         this.dataSource = dataSource;
         this.fhirServiceApiInterface = fhirServiceApiInterface;
         this.adminServiceApiInterface = adminServiceApiInterface;
+        this.customizedModulesService = customizedModulesService;
     }
     
     /**
@@ -61,6 +65,7 @@ public class RegistrationServiceImpl implements RegistrationService {
         EnrollmentResponseDTO response = fhirServiceApiInterface.registerPatientAndMember(CommonUtil.getAuthToken(), CommonUtil.getClient(), request);
         HealthFacility healthFacility = adminServiceApiInterface.getHealthFacilitiy(CommonUtil.getAuthToken(), UserSelectedTenantContextHolder.get(), request.getTenantId());
         response.setFacilityName(healthFacility.getName());
+        createCustomizedModules(request, response);
         return response;
         
     }
@@ -91,5 +96,25 @@ public class RegistrationServiceImpl implements RegistrationService {
         	throw new Validation(1205);
         }
         return virtualId;
+    }
+
+    /**
+     * <p>
+     * Creates the customized module for the registered patient.
+     * </p>
+     * @param response the response of the patient to be returned is given
+     * @param requestDTO the patient request is given
+     */
+    private void createCustomizedModules(EnrollmentRequestDTO requestDTO, EnrollmentResponseDTO response) {
+        if (!Objects.isNull(requestDTO.getCustomizedWorkflows())
+                && !requestDTO.getCustomizedWorkflows().isEmpty()) {
+            if (Objects.isNull(response.getPatientId()) || Objects.isNull(response.getMemberId())) {
+                throw new DataNotFoundException(8001);
+            }
+            customizedModulesService.createCustomizedModules(requestDTO.getCustomizedWorkflows(),
+                    Constants.WORKFLOW_ENROLLMENT, response.getMemberId(), response.getPatientId());
+        }
+
+        customizedModulesService.updateCustomizedModules(response.getMemberId(), response.getPatientId());
     }
 }

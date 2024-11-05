@@ -29,6 +29,8 @@ import com.mdtlabs.coreplatform.spiceservice.common.dto.PregnancyInfo;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.ReferralDetailsDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.ReferralTicketDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.RequestDTO;
+import com.mdtlabs.coreplatform.spiceservice.common.dto.EnrollmentResponseDTO;
+import com.mdtlabs.coreplatform.spiceservice.common.dto.EnrollmentRequestDTO;
 import com.mdtlabs.coreplatform.spiceservice.message.SuccessCode;
 import com.mdtlabs.coreplatform.spiceservice.message.SuccessResponse;
 import com.mdtlabs.coreplatform.spiceservice.patient.service.PatientService;
@@ -66,6 +68,23 @@ public class PatientController {
     public ResponseEntity<String> createPatientByPatientId(@RequestBody RequestDTO request) {
         return ResponseEntity.ok().body(patientService.createPatientByPatientId(request));
     }
+
+    /**
+     * <p>
+     * Update a existing patient record.
+     * This endpoint accepts a {@link EnrollmentRequestDTO} containing patient data and uses the {@link PatientService}
+     * to create a new patient record. It returns the ID of the newly created patient resource.
+     * </p>
+     *
+     * @param enrollmentRequestDto The {@link EnrollmentRequestDTO} object containing the patient data.
+     * @return A {@link EnrollmentResponseDTO} containing the ID of the created patient resource.
+     */
+    @PostMapping("/update")
+    public SuccessResponse<EnrollmentResponseDTO> updatePatient(@RequestBody EnrollmentRequestDTO enrollmentRequestDto) {
+        EnrollmentResponseDTO enrollmentResponseDto = patientService.updatePatient(enrollmentRequestDto);
+        return new SuccessResponse<>(SuccessCode.UPDATE_PATIENT_DETAILS, enrollmentResponseDto, HttpStatus.OK);
+    }
+
 
     /**
      * Retrieves a list of patients based on the provided criteria.

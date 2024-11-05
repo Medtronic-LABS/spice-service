@@ -34,6 +34,7 @@ import com.mdtlabs.coreplatform.commonservice.common.model.entity.CountryCustomi
 import com.mdtlabs.coreplatform.commonservice.common.model.entity.District;
 import com.mdtlabs.coreplatform.commonservice.common.model.entity.HealthFacility;
 import com.mdtlabs.coreplatform.commonservice.common.model.entity.Organization;
+import com.mdtlabs.coreplatform.commonservice.common.model.entity.PatientTransfer;
 import com.mdtlabs.coreplatform.commonservice.common.model.entity.RedRiskNotification;
 import com.mdtlabs.coreplatform.commonservice.common.model.entity.Role;
 import com.mdtlabs.coreplatform.commonservice.common.model.entity.SMSTemplate;
@@ -41,7 +42,11 @@ import com.mdtlabs.coreplatform.commonservice.common.model.entity.Timezone;
 import com.mdtlabs.coreplatform.commonservice.common.model.entity.User;
 import com.mdtlabs.coreplatform.commonservice.common.model.entity.Village;
 import com.mdtlabs.coreplatform.commonservice.common.model.entity.WorkflowCustomization;
+import com.mdtlabs.coreplatform.commonservice.common.model.enumeration.PatientTransferStatus;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.ConfirmDiagnosisDTO;
+import com.mdtlabs.coreplatform.spiceservice.common.dto.PatientDTO;
+import com.mdtlabs.coreplatform.spiceservice.common.dto.PatientTransferRequestDTO;
+import com.mdtlabs.coreplatform.spiceservice.common.dto.PatientTransferUpdateRequestDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.PregnancyInfo;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.AncDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.AssessmentDTO;
@@ -99,6 +104,7 @@ import com.mdtlabs.coreplatform.spiceservice.common.dto.SignsAndSymptomsDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.StaticMetaDataResponseDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.StaticUserDataResponseDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.SummaryDTO;
+import com.mdtlabs.coreplatform.spiceservice.common.dto.SymptomDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.UnderFiveIccmDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.enumeration.AppointmentType;
 import com.mdtlabs.coreplatform.spiceservice.common.enumeration.CallStatus;
@@ -109,6 +115,7 @@ import com.mdtlabs.coreplatform.spiceservice.common.model.Comorbidity;
 import com.mdtlabs.coreplatform.spiceservice.common.model.Complaints;
 import com.mdtlabs.coreplatform.spiceservice.common.model.Complication;
 import com.mdtlabs.coreplatform.spiceservice.common.model.CurrentMedication;
+import com.mdtlabs.coreplatform.spiceservice.common.model.CustomizedModule;
 import com.mdtlabs.coreplatform.spiceservice.common.model.Diagnosis;
 import com.mdtlabs.coreplatform.spiceservice.common.model.DiseaseCategory;
 import com.mdtlabs.coreplatform.spiceservice.common.model.DiseaseCondition;
@@ -581,6 +588,22 @@ public class TestDataProvider {
         symptom.setValue(TestConstants.NAME);
         symptom.setCategory(TestConstants.CATEGORY);
         symptom.setDisplayOrder(TestConstants.ONE);
+        return symptom;
+    }
+
+    /**
+     * Creates and returns a new instance of SymptomDTO with predefined values for testing or initialization purposes.
+     * This method populates a SymptomDTO object with default values that can be used in tests or as a standard
+     * reference for symptom-related data.
+     *
+     * @return a SymptomDTO object populated with default values:
+     *         This object can be utilized in various parts of the application that require symptom data.
+     */
+    public static SymptomDTO getSymptomDTO() {
+        SymptomDTO symptom = new SymptomDTO();
+        symptom.setId(TestConstants.ONE);
+        symptom.setName(TestConstants.NAME);
+        symptom.setOtherSymptom(TestConstants.NAME);
         return symptom;
     }
 
@@ -1315,5 +1338,96 @@ public class TestDataProvider {
         ConfirmDiagnosisDTO confirmDiagnosisDTO = new ConfirmDiagnosisDTO();
         confirmDiagnosisDTO.setPatientReference(com.mdtlabs.coreplatform.commonservice.common.Constants.STRING_ONE);
         return confirmDiagnosisDTO;
+    }
+
+    /**
+     * <p>
+     * This method creates and returns a new {@link PatientTransferRequestDTO} object
+     * with preset values for transfer details, including transfer location, patient reference,
+     * transfer reason, transfer site, and old site.
+     * </p>
+     *
+     * @return {@link PatientTransferRequestDTO} The PatientTransferRequestDTO containing
+     * preset values for initializing a patient transfer request.
+     */
+    public static PatientTransferRequestDTO getPatientTransferRequestDTO() {
+        PatientTransferRequestDTO patientTransferRequestDTO = new PatientTransferRequestDTO();
+        patientTransferRequestDTO.setTransferTo(Constants.LONG_ONE);
+        patientTransferRequestDTO.setPatientReference(Constants.STRING_ONE);
+        patientTransferRequestDTO.setTransferReason(String.valueOf(PatientTransferStatus.ACCEPTED));
+        patientTransferRequestDTO.setTransferSite(Constants.LONG_ONE);
+        patientTransferRequestDTO.setOldSite(Constants.LONG_ONE);
+        return patientTransferRequestDTO;
+    }
+
+    /**
+     * <p>
+     * This method creates and returns a new {@link PatientTransfer} object
+     * with preset values for a patient transfer. It sets the user to whom the patient
+     * will be transferred, the patient's FHIR ID, the reason for the transfer, the transfer site,
+     * and the original site, using predefined constants and helper methods.
+     * </p>
+     *
+     * @return {@link PatientTransfer} The PatientTransfer object containing initialized
+     * values for user, patient ID, transfer reason, transfer site, and old site.
+     */
+    public static PatientTransfer getPatientTransfer() {
+        PatientTransfer patientTransfer = new PatientTransfer();
+        patientTransfer.setTransferTo(getUser());
+        patientTransfer.setPatientFhirId(Constants.STRING_ONE);
+        patientTransfer.setTransferReason(String.valueOf(PatientTransferStatus.ACCEPTED));
+        patientTransfer.setTransferStatus(PatientTransferStatus.ACCEPTED);
+        patientTransfer.setTransferSite(getHealthFacility());
+        patientTransfer.setOldSite(getHealthFacility());
+        patientTransfer.setTransferBy(getUser());
+        return patientTransfer;
+    }
+
+    /**
+     * <p>
+     * This method creates and returns a new {@link PatientTransferUpdateRequestDTO} object
+     * with preset values for updating a patient transfer request. It sets the transfer ID and
+     * the transfer status to predefined constants.
+     * </p>
+     *
+     * @return {@link PatientTransferUpdateRequestDTO} The PatientTransferUpdateRequestDTO containing
+     * the preset ID and transfer status for updating a patient transfer.
+     */
+    public static PatientTransferUpdateRequestDTO getPatientTransferUpdateRequestDTO() {
+        PatientTransferUpdateRequestDTO patientTransferUpdateRequestDTO = new PatientTransferUpdateRequestDTO();
+        patientTransferUpdateRequestDTO.setId(Constants.LONG_ONE);
+        patientTransferUpdateRequestDTO.setTransferStatus(PatientTransferStatus.ACCEPTED);
+        patientTransferUpdateRequestDTO.setProvenance(getProvenance());
+        return patientTransferUpdateRequestDTO;
+    }
+
+    /**
+     * <p>
+     * This method creates and returns a new {@link PatientDTO} object with preset values
+     * for a patient's details. It sets the patient ID, name, birth date, and phone number
+     * using predefined constants and the current date for the birth date.
+     * </p>
+     *
+     * @return {@link PatientDTO} The PatientDTO object containing initialized values for
+     * patient ID, name, birth date, and phone number.
+     */
+    public static PatientDTO getPatientDTO() {
+        PatientDTO patientDTO = new PatientDTO();
+        patientDTO.setId(TestConstants.STRING_ONE);
+        patientDTO.setName(TestConstants.NAME);
+        patientDTO.setBirthDate(new Date());
+        patientDTO.setPhoneNumber(TestConstants.PHONE_NUMBER);
+        return patientDTO;
+    }
+
+    public static CustomizedModule getCustomizedModule() {
+        CustomizedModule customizedModule = new CustomizedModule();
+        customizedModule.setId(Constants.LONG_ONE);
+        customizedModule.setMemberId(Constants.STRING_ONE);
+        customizedModule.setTenantId(Constants.LONG_ONE);
+        customizedModule.setClinicalWorkflowId(Constants.LONG_ONE);
+        customizedModule.setScreenType(Constants.TYPE);
+        customizedModule.setPatientId(Constants.STRING_ONE);
+        return customizedModule;
     }
 }

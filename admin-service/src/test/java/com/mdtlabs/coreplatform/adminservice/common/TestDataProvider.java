@@ -6,7 +6,9 @@ import java.util.Set;
 
 import com.mdtlabs.coreplatform.adminservice.util.TestConstants;
 import com.mdtlabs.coreplatform.commonservice.common.Constants;
+import com.mdtlabs.coreplatform.commonservice.common.model.dto.DesignationListResponseDTO;
 import com.mdtlabs.coreplatform.commonservice.common.model.entity.Country;
+import com.mdtlabs.coreplatform.commonservice.common.model.entity.Designation;
 import com.mdtlabs.coreplatform.commonservice.common.model.entity.District;
 import com.mdtlabs.coreplatform.commonservice.common.model.entity.HealthFacility;
 import com.mdtlabs.coreplatform.commonservice.common.model.entity.Role;
@@ -79,5 +81,20 @@ public class TestDataProvider {
         role.setId(TestConstants.ONE);
         role.setName(Constants.ROLE_SUPER_ADMIN);
         return role;
+    }
+
+
+    public static Designation getDesignation() {
+        Designation designation = new Designation();
+        designation.setCountryId(TestConstants.ONE);
+        designation.setName(Constants.ROLE_PHYSICIAN_PRESCRIBER);
+        return designation;
+    }
+
+    public static DesignationListResponseDTO getDesignationListResponseDTO() {
+        DesignationListResponseDTO designationListResponseDTO = new DesignationListResponseDTO();
+        designationListResponseDTO.setCountryId(TestConstants.ONE);
+        designationListResponseDTO.setName(Constants.ROLE_PHYSICIAN_PRESCRIBER);
+        return designationListResponseDTO;
     }
 }

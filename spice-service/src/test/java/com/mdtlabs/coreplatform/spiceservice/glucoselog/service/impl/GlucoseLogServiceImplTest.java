@@ -57,7 +57,7 @@ class GlucoseLogServiceImplTest {
     void testAddGlucoseLog_ValidInput_Success() {
         TestDataProvider.getStaticMock();
         GlucoseLogDTO glucoseLogDTO = new GlucoseLogDTO();
-        glucoseLogDTO.setGlucoseValue(120);
+        glucoseLogDTO.setGlucoseValue(Double.valueOf(120));
         glucoseLogDTO.setGlucoseType("Fasting");
         glucoseLogDTO.setGlucoseDateTime(new Date());
         glucoseLogDTO.setGlucoseUnit("mg/dL");

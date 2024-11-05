@@ -102,5 +102,13 @@ public class RequestDTO {
     private Long healthFacilityId;
 
     private String transferSite;
+    
+    private String menuName;
+
+    private String identityValue;
+
+    private String identityType;
+
+    private Boolean isFromPatientUpdate;
 
 }

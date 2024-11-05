@@ -32,6 +32,7 @@ import com.mdtlabs.coreplatform.spiceservice.common.dto.UnderFiveIccmDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.enumeration.AppointmentType;
 import com.mdtlabs.coreplatform.spiceservice.common.enumeration.InteractionMode;
 import com.mdtlabs.coreplatform.spiceservice.common.model.CallRegister;
+import com.mdtlabs.coreplatform.spiceservice.customizedmodules.service.CustomizedModulesService;
 import com.mdtlabs.coreplatform.spiceservice.followup.repository.CallRegisterRepository;
 import com.mdtlabs.coreplatform.spiceservice.followup.service.FollowUpService;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -60,10 +61,13 @@ public class MedicalReviewServiceImpl implements MedicalReviewService {
 
     private final CallRegisterRepository callRegisterRepository;
 
-    public MedicalReviewServiceImpl(FhirServiceApiInterface fhirServiceApiInterface, FollowUpService followUpService, CallRegisterRepository callRegisterRepository) {
+    private final CustomizedModulesService customizedModulesService;
+
+    public MedicalReviewServiceImpl(FhirServiceApiInterface fhirServiceApiInterface, FollowUpService followUpService, CallRegisterRepository callRegisterRepository, CustomizedModulesService customizedModulesService) {
         this.fhirServiceApiInterface = fhirServiceApiInterface;
         this.followUpService = followUpService;
         this.callRegisterRepository = callRegisterRepository;
+        this.customizedModulesService = customizedModulesService;
     }
 
     /**
@@ -434,8 +438,12 @@ public class MedicalReviewServiceImpl implements MedicalReviewService {
      * {@inheritDoc}
      */
     public PatientStatusDTO createPatientStatus(PatientStatusDTO patientStatusDto) {
-         return fhirServiceApiInterface.createPatientStatus(CommonUtil.getAuthToken(), CommonUtil.getClient(),
+        PatientStatusDTO response = fhirServiceApiInterface.createPatientStatus(CommonUtil.getAuthToken(), CommonUtil.getClient(),
                 patientStatusDto);
+        if (Objects.nonNull(response.getPatientReference())) {
+            customizedModulesService.updateCustomizedModules(patientStatusDto.getMemberReference(), patientStatusDto.getPatientReference());
+        }
+         return response;
     }
 
     /**
@@ -513,5 +521,29 @@ public class MedicalReviewServiceImpl implements MedicalReviewService {
     public NCDMedicalReviewHistoryDTO getNCDMedicalReviewSummaryHistory(MedicalReviewRequestDTO medicalReviewRequestDTO) {
         return fhirServiceApiInterface.getNCDMedicalReviewSummaryHistory(CommonUtil.getAuthToken(), CommonUtil.getClient(),
                 medicalReviewRequestDTO);
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    public boolean updateViewCount(RequestDTO request) {
+        return fhirServiceApiInterface.updateViewCount(CommonUtil.getAuthToken(), CommonUtil.getClient(),
+                request);
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    @Override
+    public void removePsychologyDataById(RequestDTO request) {
+        fhirServiceApiInterface.removePsychologyData(CommonUtil.getAuthToken(), CommonUtil.getClient(), request);
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    @Override
+    public PsychologyDTO updatePsychologyData(PsychologyDTO request) {
+        return fhirServiceApiInterface.updatePsychology(CommonUtil.getAuthToken(), CommonUtil.getClient(),request);
     }
 }
