@@ -80,7 +80,7 @@ public class BpLogServiceImpl implements BpLogService {
 	private AssessmentDTO constructAssessmentDTO(BpLogDTO bpLogDTO) {
 		AssessmentDTO assessmentDTO = new AssessmentDTO();
 		assessmentDTO.setMemberReference(bpLogDTO.getRelatedPersonFhirId());
-		assessmentDTO.setPatientId(bpLogDTO.getPatientId());
+		assessmentDTO.setPatientReference(bpLogDTO.getPatientId());
 		assessmentDTO.setAssessmentType(bpLogDTO.getType());
 		assessmentDTO.setAssessmentTakenOn(bpLogDTO.getBpTakenOn());
 		assessmentDTO.setAssessmentOrganizationId(bpLogDTO.getAssessmentOrganizationId());
