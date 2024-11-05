@@ -324,8 +324,13 @@ public class StaticDataServiceImpl implements StaticDataService {
         List<Long> villageIds = userResponse.getVillages().isEmpty()
                 ? villages.stream().map(VillageDTO::getId).toList()
                 : userResponse.getVillages().stream().map(VillageDTO::getId).toList();
-        response.setVillages(
-                adminServiceApiInterface.getVillageByIds(CommonUtil.getAuthToken(), userDTO.getClient(), villageIds));
+        if (Constants.COMMUNITY.equals(SelectedAppTypeContextHolder.get())) {
+            response.setVillages(adminServiceApiInterface.getVillageByIds(CommonUtil.getAuthToken(),
+                    userDTO.getClient(), villageIds));
+        } else {
+            response.setVillages(adminServiceApiInterface.getVillagesByCountryId(CommonUtil.getAuthToken(),
+                    userDTO.getClient(), userDTO.getCountry().getId()));
+        }
         modelMapper.getConfiguration().setMatchingStrategy(MatchingStrategies.STRICT);
         response.setFrequency(modelMapper.map(metaRepository.findByCategoryAndIsDeletedFalseAndIsActiveTrue(Constants.MEDICATION_FREQUENCY), new TypeToken<List<FrequencyDTO>>() {
         }.getType()));
@@ -1032,13 +1037,16 @@ public class StaticDataServiceImpl implements StaticDataService {
      */
     private Menu getMenuByRoleName(String roleName, Long countryId, List<String> appTypes) {
         List<Menu> menus = menuRepository.getMenuByRole(roleName, countryId);
+        String appType = Objects.nonNull(appTypes)
+                ? (appTypes.size() == Constants.ONE ? appTypes.getFirst() : Constants.NON_COMMUNITY)
+                : null;
         return menus.stream()
                 .filter(sideMenu -> (Objects.nonNull(countryId) && countryId.equals(sideMenu.getCountryId())))
                 .findFirst()
                 .orElse(menus.stream()
                         .filter(sideMenu -> Objects.isNull(sideMenu.getCountryId())
-                                && (Objects.isNull(appTypes) || Objects.isNull(sideMenu.getAppTypes())
-                                || appTypes.stream().anyMatch(sideMenu.getAppTypes()::contains)))
+                                && (Objects.isNull(appType) || Objects.isNull(sideMenu.getAppTypes())
+                                || sideMenu.getAppTypes().contains(appType)))
                         .findFirst()
                         .orElse(new Menu()));
     }

@@ -49,8 +49,6 @@ public class StaticDataController {
     @ConfigureAppType
     @PostMapping("/user-data")
     public SuccessResponse<StaticUserDataResponseDTO> getUserStatiCData() {
-
-
         return new SuccessResponse<>(SuccessCode.GET_USER_STATIC_DATA, staticDataService.getUserStaticData(), HttpStatus.OK);
     }
 
@@ -163,7 +161,7 @@ public class StaticDataController {
     @PostMapping("/meta-data/mother-neonate-pnc-baby")
     public SuccessResponse<StaticMetaDataResponseDTO> getStaticMetaDataForMotherNeonatePNCBaby() {
         List<String> metaNames = List.of(Constants.PRESENTING_COMPLAINTS, Constants.SYSTEMIC_EXAMINATION,
-                Constants.OBSTETRIC_EXAMINATION, Constants.PATIENT_STATUS, Constants.DOSAGE_FREQUENCY);
+                Constants.OBSTETRIC_EXAMINATION, Constants.PATIENT_STATUS, Constants.DOSAGE_FREQUENCY, Constants.DISEASE);
         return new SuccessResponse<>(SuccessCode.GET_USER_STATIC_DATA, staticDataService.getNonNCDMetaData(metaNames,
                 Constants.PNC_CHILD_REVIEW),
                 HttpStatus.OK);
