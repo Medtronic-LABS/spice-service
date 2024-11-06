@@ -68,4 +68,31 @@ class VillageControllerTest {
         byte[] actualResponse = villageController.downloadVillage(response, request);
         assertNotNull(actualResponse);
     }
+
+    @Test
+    void getMemberSequenceByVillageIdTest() {
+        //given
+        SearchRequestDTO requestDTO = new SearchRequestDTO(1l);
+        //when
+        when(villageService.getMemberSequenceByVillageId(requestDTO.getId())).thenReturn(10l);
+
+        //then
+        Long actualResponse = villageController.getMemberSequenceByVillageId(requestDTO);
+        assertNotNull(actualResponse);
+        assertEquals(10l, actualResponse);
+
+    }
+
+    @Test
+    void getHouseholdSequenceByVillageIdTest() {
+        //given
+        SearchRequestDTO requestDTO = new SearchRequestDTO(1l);
+        //when
+        when(villageService.getHouseholdSequenceByVillageId(requestDTO.getId())).thenReturn(20l);
+
+        //then
+        Long actualResponse = villageController.getHouseholdSequenceByVillageId(requestDTO);
+        assertNotNull(actualResponse);
+        assertEquals(20l, actualResponse);
+    }
 }

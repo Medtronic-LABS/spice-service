@@ -3,28 +3,26 @@ package com.mdtlabs.coreplatform.adminservice.Village;
 import java.io.File;
 import java.io.FileInputStream;
 import java.io.IOException;
-import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+
+import static org.junit.Assert.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.Mockito.when;
 
 import org.apache.commons.compress.utils.IOUtils;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
-import org.mockito.Mockito;
 import org.mockito.junit.jupiter.MockitoExtension;
 import org.mockito.junit.jupiter.MockitoSettings;
 import org.mockito.quality.Strictness;
 import org.springframework.data.redis.core.RedisTemplate;
 import org.springframework.mock.web.MockMultipartFile;
 import org.springframework.web.multipart.MultipartFile;
-
-import static org.junit.jupiter.api.Assertions.assertNotNull;
-import static org.mockito.ArgumentMatchers.any;
-import static org.mockito.Mockito.atLeastOnce;
-import static org.mockito.Mockito.when;
 
 import com.mdtlabs.coreplatform.adminservice.AdminConstants;
 import com.mdtlabs.coreplatform.adminservice.common.TestDataProvider;
@@ -37,7 +35,6 @@ import com.mdtlabs.coreplatform.adminservice.service.impl.VillageServiceImpl;
 import com.mdtlabs.coreplatform.commonservice.common.model.entity.Chiefdom;
 import com.mdtlabs.coreplatform.commonservice.common.model.entity.Country;
 import com.mdtlabs.coreplatform.commonservice.common.model.entity.District;
-import com.mdtlabs.coreplatform.commonservice.common.model.entity.HealthFacility;
 import com.mdtlabs.coreplatform.commonservice.common.model.entity.Organization;
 import com.mdtlabs.coreplatform.commonservice.common.model.entity.Village;
 import com.mdtlabs.coreplatform.commonservice.common.repository.OrganizationRepository;
@@ -214,5 +211,34 @@ public class VillageServiceTest {
         //then
         byte[] actualFile = villageService.downloadFile(countryId);
         assertNotNull(actualFile);
+    }
+
+    @Test
+    void getMemberSequenceByVillageId() {
+        //given
+        Village village = TestDataProvider.getVillage();
+        village.setMemberSequence(10);
+
+        //when
+        when(villageRepository.getMemberSequenceByVillageId(village.getId())).thenReturn(10l);
+
+        //then
+        Long actualSequence = villageService.getMemberSequenceByVillageId(village.getId());
+        assertEquals(Long.valueOf(village.getMemberSequence()), actualSequence);
+
+    }
+
+    @Test
+    void getHouseholdSequenceByVillageId() {
+        //given
+        Village village = TestDataProvider.getVillage();
+        village.setHouseholdSequence(20);
+
+        //when
+        when(villageRepository.getHouseholdSequenceByVillageId(village.getId())).thenReturn(20l);
+
+        //then
+        Long actualSequence = villageService.getHouseholdSequenceByVillageId(village.getId());
+        assertEquals(Long.valueOf(village.getHouseholdSequence()), actualSequence);
     }
 }
