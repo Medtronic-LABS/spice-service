@@ -1388,4 +1388,17 @@ public interface FhirServiceApiInterface {
     Boolean updatePregnancyANCRisk(@RequestHeader("Authorization") String token,
                                    @RequestHeader("client") String client,
                                    @RequestBody PregnancyDetailsDTO pregnancyDetailsDTO);
+
+    /**
+     * <p>
+     * This function retrieves whether the signature is updated or not.
+     * </p>
+     *
+     * @param token      {@link String} This authorization token from the request header.
+     * @param client     {@link String} It is from the request header.
+     * @param requestDTO {@link RequestDTO} It contains the  patient details and provenance details.
+     * @return A boolean value is being returned
+     */
+    @PostMapping("/patient/update-signature")
+    boolean updateMemberSignature(@RequestHeader("Authorization") String token, @RequestHeader("client") String client, @RequestBody RequestDTO requestDTO) throws FeignException;
 }

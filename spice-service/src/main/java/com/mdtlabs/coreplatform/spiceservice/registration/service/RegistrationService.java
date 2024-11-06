@@ -1,5 +1,7 @@
 package com.mdtlabs.coreplatform.spiceservice.registration.service;
 
+import org.springframework.web.multipart.MultipartFile;
+
 import com.mdtlabs.coreplatform.spiceservice.common.dto.BioDataDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.EnrollmentRequestDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.EnrollmentResponseDTO;
@@ -17,11 +19,12 @@ public interface RegistrationService {
 
     /**
      * Register a Patient and member.
-     * 
-     * @param request
-     * @return EnrollmentResponseDTO
+     *
+     * @param request The request of the patient to be saved is given.
+     * @param file The file to be saved is given
+     * @return Saved EnrollmentResponseDTO is returned
      */
-    EnrollmentResponseDTO registerPatientAndMember(EnrollmentRequestDTO request);
+    EnrollmentResponseDTO registerPatientAndMember(EnrollmentRequestDTO request, MultipartFile file);
 
     /**
      * <p>

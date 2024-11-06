@@ -58,6 +58,10 @@ public class BioDataDTO {
 
     private String healthFacilityName;
 
+    private String patientReference;
+
+    private boolean isDuplicatePatient;
+
     @Data
     public static class DataDTO {
 

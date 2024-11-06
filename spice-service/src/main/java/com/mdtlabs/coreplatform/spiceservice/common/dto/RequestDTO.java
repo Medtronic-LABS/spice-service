@@ -1,6 +1,7 @@
 package com.mdtlabs.coreplatform.spiceservice.common.dto;
 
 import lombok.Data;
+import lombok.NoArgsConstructor;
 
 import java.util.Date;
 import java.util.List;
@@ -11,6 +12,7 @@ import java.util.List;
  * </p>
  */
 @Data
+@NoArgsConstructor
 public class RequestDTO {
     
     private String requestFrom;
@@ -112,5 +114,13 @@ public class RequestDTO {
     private String identityType;
 
     private Boolean isFromPatientUpdate;
+
+    private String signatureUrl;
+
+    public RequestDTO(ProvenanceDTO provenance, String memberId, String signatureUrl) {
+        this.provenance = provenance;
+        this.memberId = memberId;
+        this.signatureUrl = signatureUrl;
+    }
 
 }

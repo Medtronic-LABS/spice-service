@@ -1,12 +1,20 @@
 package com.mdtlabs.coreplatform.spiceservice.registration.controller;
 
+import com.mdtlabs.coreplatform.commonservice.common.exception.SpiceValidation;
+import com.mdtlabs.coreplatform.commonservice.common.logger.Logger;
+import com.mdtlabs.coreplatform.spiceservice.common.Constants;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.PatientValidationResponseDTO;
+
+import com.fasterxml.jackson.core.JsonProcessingException;
+import com.fasterxml.jackson.databind.ObjectMapper;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.multipart.MultipartFile;
 
 import com.mdtlabs.coreplatform.spiceservice.common.dto.BioDataDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.EnrollmentRequestDTO;
@@ -37,12 +45,23 @@ public class RegistrationController {
     /** 
      * Registers patient and member.
      * 
-     * @param request
-     * @return EnrollmentResponseDTO
+     * @param registrationRequest The request of the patient to be saved is given.
+     * @param signatureFile The file to be saved is given
+     * @return EnrollmentResponseDTO is returned
      */
     @PostMapping("/register")
-    public SuccessResponse<EnrollmentResponseDTO> registerPatientAndMember(@RequestBody EnrollmentRequestDTO request) {
-        return new SuccessResponse<>(SuccessCode.REGISTER_PATIENT, registrationService.registerPatientAndMember(request), HttpStatus.CREATED);
+    public SuccessResponse<EnrollmentResponseDTO> registerPatientAndMember(@RequestParam(Constants.REGISTRATION_REQUEST) String registrationRequest,
+                                                                           @RequestParam(required = false, name = Constants.SIGNATURE_FILE) MultipartFile signatureFile) {
+        try {
+            ObjectMapper objectMapper = new ObjectMapper();
+            EnrollmentRequestDTO patient = objectMapper.readValue(registrationRequest,
+                    EnrollmentRequestDTO.class);
+            Logger.logInfo("In Patient controller, creating a new patient");
+        return new SuccessResponse<>(SuccessCode.REGISTER_PATIENT, registrationService.registerPatientAndMember(patient, signatureFile), HttpStatus.CREATED);
+        } catch (JsonProcessingException processingException) {
+            Logger.logError(processingException);
+            throw new SpiceValidation(1510, processingException.getMessage());
+        }
     }
 
     /**

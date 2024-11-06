@@ -1,6 +1,7 @@
 package com.mdtlabs.coreplatform.spiceservice.common.dto;
 
 import lombok.Data;
+import lombok.NoArgsConstructor;
 
 import java.util.Date;
 
@@ -12,6 +13,7 @@ import java.util.Date;
  * @author Nandhakumar karthikeyan Created on Feb 29, 2024.
  */
 @Data
+@NoArgsConstructor
 public class ProvenanceDTO {
 
     private String userId;
@@ -21,4 +23,11 @@ public class ProvenanceDTO {
     private String organizationId;
 
     private Date modifiedDate;
+
+    public ProvenanceDTO(String userId, String organizationId, Date modifiedDate) {
+        this.userId = userId;
+        this.organizationId = organizationId;
+        this.modifiedDate = modifiedDate;
+    }
+
 }

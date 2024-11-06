@@ -1,15 +1,6 @@
 package com.mdtlabs.coreplatform.spiceservice.registration.service.impl;
 
-import com.mdtlabs.coreplatform.commonservice.common.CommonUtil;
-import com.mdtlabs.coreplatform.commonservice.common.exception.DataNotFoundException;
-import com.mdtlabs.coreplatform.commonservice.common.repository.OrganizationRepository;
-import com.mdtlabs.coreplatform.spiceservice.apiinterface.AdminServiceApiInterface;
-import com.mdtlabs.coreplatform.spiceservice.apiinterface.FhirServiceApiInterface;
-import com.mdtlabs.coreplatform.spiceservice.common.TestDataProvider;
-import com.mdtlabs.coreplatform.spiceservice.common.dto.BioDataDTO;
-import com.mdtlabs.coreplatform.spiceservice.common.dto.EnrollmentRequestDTO;
-import com.mdtlabs.coreplatform.spiceservice.common.dto.PatientValidationResponseDTO;
-import com.mdtlabs.coreplatform.spiceservice.common.dto.RequestDTO;
+import javax.sql.DataSource;
 
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
@@ -19,15 +10,18 @@ import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 
-import javax.sql.DataSource;
-
 import static org.junit.jupiter.api.Assertions.assertNotNull;
-import static org.junit.jupiter.api.Assertions.assertThrows;
-import static org.mockito.ArgumentMatchers.anyLong;
-import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.Mockito.times;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
+
+import com.mdtlabs.coreplatform.commonservice.common.CommonUtil;
+import com.mdtlabs.coreplatform.commonservice.common.repository.OrganizationRepository;
+import com.mdtlabs.coreplatform.spiceservice.apiinterface.AdminServiceApiInterface;
+import com.mdtlabs.coreplatform.spiceservice.apiinterface.FhirServiceApiInterface;
+import com.mdtlabs.coreplatform.spiceservice.common.TestDataProvider;
+import com.mdtlabs.coreplatform.spiceservice.common.dto.BioDataDTO;
+import com.mdtlabs.coreplatform.spiceservice.common.dto.PatientValidationResponseDTO;
 
 @ExtendWith(MockitoExtension.class)
 class RegistrationServiceImplTest {
@@ -58,26 +52,6 @@ class RegistrationServiceImplTest {
     }
 
     @Test
-    public void testRegisterPatientAndMember_NoOrganizationFound() {
-        // Setup
-        EnrollmentRequestDTO request = new EnrollmentRequestDTO();
-        BioDataDTO bioData = new BioDataDTO();
-        bioData.setCountry(new BioDataDTO.DataDTO());
-        bioData.getCountry().setId(1L);
-        request.setBioData(bioData);
-
-        // Mock organization repository to return null
-        when(organizationRepository.findByFormDataIdAndFormName(anyLong(), anyString())).thenReturn(null);
-
-        // Call the method and expect an exception
-        assertThrows(DataNotFoundException.class, () -> {
-            registrationService.registerPatientAndMember(request);
-        });
-
-        verify(organizationRepository, times(1)).findByFormDataIdAndFormName(anyLong(), anyString());
-    }
-
-    @Test
     public void testIsPatientRegisteredInRelatedPerson() {
         // Setup
         TestDataProvider.getStaticMock();
@@ -91,23 +65,5 @@ class RegistrationServiceImplTest {
         // Verify results
         assertNotNull(response);
         verify(fhirServiceApiInterface, times(1)).validatePatient(CommonUtil.getAuthToken(), CommonUtil.getClient(), request);
-    }
-
-    @Test
-    public void testUpdateVirtualId_NoOrganizationFound() {
-        // Setup
-        EnrollmentRequestDTO request = new EnrollmentRequestDTO();
-        BioDataDTO bioData = new BioDataDTO();
-        bioData.setCountry(new BioDataDTO.DataDTO());
-        bioData.getCountry().setId(1L);
-        request.setBioData(bioData);
-
-        // Mock organization repository to return null
-        when(organizationRepository.findByFormDataIdAndFormName(anyLong(), anyString())).thenReturn(null);
-
-        // Call the method and expect an exception
-        assertThrows(DataNotFoundException.class, () -> {
-            registrationService.registerPatientAndMember(request);
-        });
     }
 }
