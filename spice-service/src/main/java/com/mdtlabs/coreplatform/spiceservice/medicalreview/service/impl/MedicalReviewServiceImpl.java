@@ -495,7 +495,7 @@ public class MedicalReviewServiceImpl implements MedicalReviewService {
      * {@inheritDoc}
      */
     @Override
-    public PsychologyDTO getPsychologyDataByUserIdAndRelatedPersonId(PsychologyDTO request) {
+    public List<PsychologyDTO> getPsychologyDataByUserIdAndRelatedPersonId(PsychologyDTO request) {
         return fhirServiceApiInterface.getPatientPsychology(CommonUtil.getAuthToken(), CommonUtil.getClient(), request);
     }
 

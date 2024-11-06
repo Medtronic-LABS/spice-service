@@ -1108,7 +1108,7 @@ public interface FhirServiceApiInterface {
      * @return PregnancyDetailsDTO object.
      */
     @PostMapping("/medical-review/patient-psychology/list")
-    PsychologyDTO getPatientPsychology(@RequestHeader("Authorization") String authToken,
+    List<PsychologyDTO> getPatientPsychology(@RequestHeader("Authorization") String authToken,
                                         @RequestHeader("client") String client,
                                         @RequestBody PsychologyDTO request);
 

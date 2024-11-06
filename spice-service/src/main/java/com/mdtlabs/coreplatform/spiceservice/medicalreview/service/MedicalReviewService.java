@@ -276,7 +276,7 @@ public interface MedicalReviewService {
      * @param request - Patient Tracker id and visit id to get the patient clinical notes.
      * @return {@link PsychologyDTO}
      */
-    PsychologyDTO getPsychologyDataByUserIdAndRelatedPersonId(PsychologyDTO request);
+    List<PsychologyDTO> getPsychologyDataByUserIdAndRelatedPersonId(PsychologyDTO request);
 
     /**
      * Gets prescription and lab test count.

@@ -404,7 +404,7 @@ public class MedicalReviewController {
      */
 
     @PostMapping("/patient-psychology/list")
-    public SuccessResponse<PsychologyDTO> getPsychologyNotes(@RequestBody PsychologyDTO request) {
+    public SuccessResponse<List<PsychologyDTO>> getPsychologyNotes(@RequestBody PsychologyDTO request) {
         return new SuccessResponse<>(SuccessCode.PATIENT_PSYCHOLOGY_RETRIEVED_SUCCESSFULLY, medicalReviewService.getPsychologyDataByUserIdAndRelatedPersonId(request), HttpStatus.OK) ;
     }
 
