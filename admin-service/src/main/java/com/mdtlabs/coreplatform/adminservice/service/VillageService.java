@@ -3,6 +3,7 @@ package com.mdtlabs.coreplatform.adminservice.service;
 import org.springframework.web.multipart.MultipartFile;
 
 import com.mdtlabs.coreplatform.commonservice.common.model.dto.VillageDTO;
+import com.mdtlabs.coreplatform.commonservice.common.model.entity.Village;
 
 /**
  * <p>
@@ -61,4 +62,14 @@ public interface VillageService {
      * @return Long village household sequence details.
      */
     Long getHouseholdSequenceByVillageId(Long id);
+
+    /**
+     * <p>
+     *     Returns the village details based on respective village id.
+     * </p>
+     *
+     * @param id - the village id.
+     * @return   - Village details of village.
+     */
+    VillageDTO getVillageDetailsByVillageId(Long id);
 }
