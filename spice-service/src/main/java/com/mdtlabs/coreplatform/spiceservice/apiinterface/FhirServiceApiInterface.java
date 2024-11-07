@@ -59,6 +59,7 @@ import com.mdtlabs.coreplatform.spiceservice.common.dto.PatientBpLogsDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.PatientDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.PatientDetailsDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.PatientNutritionLifestyle;
+import com.mdtlabs.coreplatform.spiceservice.common.dto.PatientNutritionLifestyleUpdateDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.PatientRequestDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.PatientValidationResponseDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.PatientVisitDTO;
@@ -1207,13 +1208,13 @@ public interface FhirServiceApiInterface {
     /**
      * Endpoint to update an existing Patient Nutrition Lifestyle entry.
      *
-     * @param patientNutritionLifestyle the Patient Nutrition Lifestyle object to be updated
+     * @param patientNutritionLifestyles the Patient Nutrition Lifestyle list to be updated
      * @return the updated Patient Nutrition Lifestyle object
      */
     @PutMapping("/patient-nutrition-lifestyle/update")
-    PatientNutritionLifestyle updatePatientNutritionLifestyle(@RequestHeader("Authorization") String token,
-                                                                     @RequestHeader("client") String client,
-                                                                     @RequestBody PatientNutritionLifestyle patientNutritionLifestyle);
+    PatientNutritionLifestyleUpdateDTO updatePatientNutritionLifestyle(@RequestHeader("Authorization") String token,
+                                                                       @RequestHeader("client") String client,
+                                                                       @RequestBody PatientNutritionLifestyleUpdateDTO patientNutritionLifestyles);
 
     /**
      * Endpoint to delete an existing Patient Nutrition Lifestyle entry.

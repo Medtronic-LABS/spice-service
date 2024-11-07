@@ -12,6 +12,7 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
 import com.mdtlabs.coreplatform.spiceservice.common.dto.PatientNutritionLifestyle;
+import com.mdtlabs.coreplatform.spiceservice.common.dto.PatientNutritionLifestyleUpdateDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.RequestDTO;
 import com.mdtlabs.coreplatform.spiceservice.message.SuccessCode;
 import com.mdtlabs.coreplatform.spiceservice.message.SuccessResponse;
@@ -73,14 +74,14 @@ public class PatientNutritionLifestyleController {
     /**
      * Endpoint to update an existing Patient Nutrition Lifestyle entry.
      *
-     * @param patientNutritionLifestyle the Patient Nutrition Lifestyle object to be updated
+     * @param patientNutritionLifestyles the Patient Nutrition Lifestyle object to be updated
      * @return the updated Patient Nutrition Lifestyle object
      */
     @PutMapping("/update")
-    public SuccessResponse<PatientNutritionLifestyle> updatePatientNutritionLifestyle(
-            @RequestBody PatientNutritionLifestyle patientNutritionLifestyle) {
+    public SuccessResponse<PatientNutritionLifestyleUpdateDTO> updatePatientNutritionLifestyle(
+            @RequestBody PatientNutritionLifestyleUpdateDTO patientNutritionLifestyles) {
         return new SuccessResponse<>(SuccessCode.PATIENT_NUTRITION_LIFESTYLE_UPDATE, patientNutritionLifestyleService
-                .updatePatientNutritionLifestyle(patientNutritionLifestyle), HttpStatus.OK);
+                .updatePatientNutritionLifestyle(patientNutritionLifestyles), HttpStatus.OK);
     }
 
     /**

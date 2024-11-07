@@ -1,5 +1,6 @@
 package com.mdtlabs.coreplatform.spiceservice.patientnutritionlifestyle.service.impl;
 
+import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
 
@@ -21,6 +22,7 @@ import static org.mockito.Mockito.when;
 
 import com.mdtlabs.coreplatform.spiceservice.apiinterface.FhirServiceApiInterface;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.PatientNutritionLifestyle;
+import com.mdtlabs.coreplatform.spiceservice.common.dto.PatientNutritionLifestyleUpdateDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.RequestDTO;
 
 /**
@@ -77,13 +79,15 @@ class PatientNutritionLifestyleServiceImplTest {
 
     @Test
     void updatePatientNutritionLifestyle() {
+        PatientNutritionLifestyleUpdateDTO patientNutritionLifestyles = new PatientNutritionLifestyleUpdateDTO();
         PatientNutritionLifestyle patientNutritionLifestyle = new PatientNutritionLifestyle();
-        when(fhirServiceApiInterface.updatePatientNutritionLifestyle(any(), any(), any(PatientNutritionLifestyle.class)))
-                .thenReturn(patientNutritionLifestyle);
+        patientNutritionLifestyles.getPatientNutritionLifestyles().add(patientNutritionLifestyle);
+        when(fhirServiceApiInterface.updatePatientNutritionLifestyle(any(), any(), any()))
+                .thenReturn(patientNutritionLifestyles);
 
-        PatientNutritionLifestyle result = patientNutritionLifestyleService.updatePatientNutritionLifestyle(patientNutritionLifestyle);
+        PatientNutritionLifestyleUpdateDTO result = patientNutritionLifestyleService.updatePatientNutritionLifestyle(patientNutritionLifestyles);
 
-        assertEquals(patientNutritionLifestyle, result);
+        assertEquals(patientNutritionLifestyles, result);
     }
 
     @Test
@@ -115,7 +119,7 @@ class PatientNutritionLifestyleServiceImplTest {
 
     @Test
     void updatePatientNutritionLifestyle_nullInput() {
-        PatientNutritionLifestyle result = patientNutritionLifestyleService.updatePatientNutritionLifestyle(null);
+        PatientNutritionLifestyleUpdateDTO result = patientNutritionLifestyleService.updatePatientNutritionLifestyle(null);
 
         assertNull(result);
     }

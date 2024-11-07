@@ -8,6 +8,7 @@ import org.springframework.stereotype.Service;
 import com.mdtlabs.coreplatform.commonservice.common.CommonUtil;
 import com.mdtlabs.coreplatform.spiceservice.apiinterface.FhirServiceApiInterface;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.PatientNutritionLifestyle;
+import com.mdtlabs.coreplatform.spiceservice.common.dto.PatientNutritionLifestyleUpdateDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.RequestDTO;
 import com.mdtlabs.coreplatform.spiceservice.patientnutritionlifestyle.service.PatientNutritionLifestyleService;
 
@@ -49,8 +50,8 @@ public class PatientNutritionLifestyleServiceImpl implements PatientNutritionLif
     /**
      * {@inheritDoc}
      */
-    public PatientNutritionLifestyle updatePatientNutritionLifestyle(PatientNutritionLifestyle patientNutritionLifestyle) {
-        return fhirServiceApiInterface.updatePatientNutritionLifestyle(CommonUtil.getAuthToken(), CommonUtil.getClient(), patientNutritionLifestyle);
+    public PatientNutritionLifestyleUpdateDTO updatePatientNutritionLifestyle(PatientNutritionLifestyleUpdateDTO patientNutritionLifestyles) {
+        return fhirServiceApiInterface.updatePatientNutritionLifestyle(CommonUtil.getAuthToken(), CommonUtil.getClient(), patientNutritionLifestyles);
     }
 
     /**
