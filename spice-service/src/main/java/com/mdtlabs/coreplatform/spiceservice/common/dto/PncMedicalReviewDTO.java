@@ -14,4 +14,5 @@ public class PncMedicalReviewDTO {
 
     private PncMotherMedicalReviewDTO pncMother;
 
+    private HouseholdMemberDTO child;
 }

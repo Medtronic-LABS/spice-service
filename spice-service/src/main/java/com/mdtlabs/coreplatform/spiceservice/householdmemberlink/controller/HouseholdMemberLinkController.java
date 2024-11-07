@@ -30,6 +30,19 @@ public class HouseholdMemberLinkController {
     HouseholdMemberLinkService householdMemberlinkService;
 
     /**
+     * Creates a Member Link notification to map with household
+     * <p>
+     * This method is responsible for creating a  Member Link notification {@link HouseholdMemberDTO} details.
+     * </p>
+     *
+     * @param householdMemberDTO The household member details as a {@link HouseholdMemberDTO} object.
+     */
+    @PostMapping("/create")
+    public void createHouseholdMemberLink(@RequestBody HouseholdMemberDTO householdMemberDTO) {
+        householdMemberlinkService.createHouseholdMemberLink(householdMemberDTO);
+    }
+
+    /**
      * Fetch List of unassigned member
      * <p>
      * Accepts a {@link RequestDTO} object as input and returns the list of members
