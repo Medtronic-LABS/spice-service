@@ -59,5 +59,7 @@ public class PatientRequestDTO {
     private Long countryId;
 
     private Long tenantId;
+
+    private String memberReference;
 }
 

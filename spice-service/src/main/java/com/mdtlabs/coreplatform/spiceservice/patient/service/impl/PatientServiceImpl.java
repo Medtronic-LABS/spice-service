@@ -33,6 +33,7 @@ import com.mdtlabs.coreplatform.spiceservice.common.dto.ReferralTicketDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.RequestDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.EnrollmentRequestDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.EnrollmentResponseDTO;
+import com.mdtlabs.coreplatform.spiceservice.common.dto.ScreeningLogRequestDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.enumeration.AppointmentType;
 import com.mdtlabs.coreplatform.spiceservice.common.enumeration.InteractionMode;
 import com.mdtlabs.coreplatform.spiceservice.common.model.CallRegister;
@@ -355,5 +356,13 @@ public class PatientServiceImpl implements PatientService {
     public Boolean updatePregnancyANCRisk(PregnancyDetailsDTO pregnancyDetailsDTO) {
         return fhirServiceApiInterface.updatePregnancyANCRisk(CommonUtil.getAuthToken(), CommonUtil.getClient(),
                 pregnancyDetailsDTO);
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    public void updateReferredSite(ScreeningLogRequestDTO requestDTO) {
+        fhirServiceApiInterface.updateReferredSite(CommonUtil.getAuthToken(), CommonUtil.getClient(),
+                requestDTO);
     }
 }

@@ -94,7 +94,8 @@ public enum SuccessCode {
     PATIENT_LIFESTYLE_DETAILS(17002),
 
     // others
-    GET_INSTRUCTION_SUCCESS(1450);
+    GET_INSTRUCTION_SUCCESS(1450),
+    REFERRED_SITE_UPDATE(4012),;
 
     private int key;
 

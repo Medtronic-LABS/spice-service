@@ -14,6 +14,7 @@ import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
+import com.mdtlabs.coreplatform.commonservice.common.annotations.TenantValidation;
 import com.mdtlabs.coreplatform.commonservice.common.logger.Logger;
 import com.mdtlabs.coreplatform.spiceservice.common.Constants;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.ConfirmDiagnosisDTO;
@@ -31,6 +32,7 @@ import com.mdtlabs.coreplatform.spiceservice.common.dto.ReferralTicketDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.RequestDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.EnrollmentResponseDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.EnrollmentRequestDTO;
+import com.mdtlabs.coreplatform.spiceservice.common.dto.ScreeningLogRequestDTO;
 import com.mdtlabs.coreplatform.spiceservice.message.SuccessCode;
 import com.mdtlabs.coreplatform.spiceservice.message.SuccessResponse;
 import com.mdtlabs.coreplatform.spiceservice.patient.service.PatientService;
@@ -316,5 +318,20 @@ public class PatientController {
     public SuccessResponse<String> deletePatientByPatientId(@RequestBody RequestDTO request) {
         patientService.deletePatientByPatientId(request);
         return new SuccessResponse<>(SuccessCode.DELETE_SUCCESS, HttpStatus.OK);
+    }
+
+    /**
+     * <p>
+     * This function is to update referred site in patient.
+     * </p>
+     *
+     * @param requestDTO {@link ScreeningLogRequestDTO} It contains the  necessary information to
+     *                                                   update referred site.
+     */
+    @PostMapping("/referred-site-update")
+    @TenantValidation
+    public SuccessResponse<String> updateReferredSite(@RequestBody ScreeningLogRequestDTO requestDTO) {
+        patientService.updateReferredSite(requestDTO);
+        return new SuccessResponse<>(SuccessCode.REFERRED_SITE_UPDATE, HttpStatus.OK);
     }
 }

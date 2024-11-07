@@ -1402,4 +1402,18 @@ public interface FhirServiceApiInterface {
      */
     @PostMapping("/patient/update-signature")
     boolean updateMemberSignature(@RequestHeader("Authorization") String token, @RequestHeader("client") String client, @RequestBody RequestDTO requestDTO) throws FeignException;
+
+    /**
+     * <p>
+     * This function is to update referred site in patient.
+     * </p>
+     * @param token      {@link String} This authorization token from the request header.
+     * @param client     {@link String} It is from the request header.
+     * @param requestDTO {@link ScreeningLogRequestDTO} It contains the  necessary information to
+     *                                                   update referred site.
+     */
+    @PostMapping("/patient/referred-site-update")
+    void updateReferredSite(@RequestHeader("Authorization") String token,
+                                   @RequestHeader("client") String client,
+                                   @RequestBody ScreeningLogRequestDTO requestDTO);
 }
