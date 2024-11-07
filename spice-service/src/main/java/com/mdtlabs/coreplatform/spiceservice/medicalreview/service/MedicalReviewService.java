@@ -344,4 +344,13 @@ public interface MedicalReviewService {
      * @return List<String>
      */
     List<String> getInstruction();
+
+    /**
+     * <p>
+     * Creates or updates an appointment of the given NCD medical review.
+     *</p>
+     *
+     * @param request The NCDMedicalReviewDTO object containing the details of the medical review to be summarized.
+     */
+    void updateNCDAppointment(NCDMedicalReviewDTO request);
 }

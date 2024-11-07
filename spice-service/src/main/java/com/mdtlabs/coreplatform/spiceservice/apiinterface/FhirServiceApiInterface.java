@@ -1416,4 +1416,17 @@ public interface FhirServiceApiInterface {
     void updateReferredSite(@RequestHeader("Authorization") String token,
                                    @RequestHeader("client") String client,
                                    @RequestBody ScreeningLogRequestDTO requestDTO);
+    
+    /**
+     * Creates a summary for the given NCD medical review.
+     *</p>
+     *
+     * @param authToken The authorization token provided in the request header.
+     * @param client The client identifier provided in the request header.
+     * @param request The NCDMedicalReviewDTO object containing the details of the medical review to be summarized.
+     * @throws FeignException in case of errors during communication with the backend service.
+     */
+    @PostMapping("/medical-review/ncd/date/update")
+    void updateNCDAppointment(@RequestHeader("Authorization") String authToken, @RequestHeader("client") String client,
+                       @RequestBody NCDMedicalReviewDTO request) throws FeignException;
 }

@@ -577,4 +577,12 @@ public class MedicalReviewServiceImpl implements MedicalReviewService {
     public List<String> getInstruction() {
         return MessageValidator.getInstance().getMessage(Constants.INSTRUCTIONS);
     }
+
+    /**
+     * {@inheritDoc}
+     */
+    @Override
+    public void updateNCDAppointment(NCDMedicalReviewDTO request) {
+        fhirServiceApiInterface.updateNCDAppointment(CommonUtil.getAuthToken(), CommonUtil.getClient(), request);
+    }
 }

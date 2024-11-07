@@ -506,5 +506,18 @@ public class MedicalReviewController {
         instructions.put(Constants.INSTRUCTIONS, medicalReviewService.getInstruction());
         return new SuccessResponse<>(SuccessCode.GET_INSTRUCTION_SUCCESS, instructions, HttpStatus.OK);
     }
+
+    /**
+     * <p>
+     * Creates or updates an appointment of the given NCD medical review.
+     * </p>
+     *
+     * @param request The NCDMedicalReviewDTO object containing the details of the medical review to be summarized.
+     */
+    @PostMapping("/ncd/date/update")
+    public SuccessResponse updateAppointmentDate(@RequestBody NCDMedicalReviewDTO request) {
+        medicalReviewService.updateNCDAppointment(request);
+        return new SuccessResponse<>(SuccessCode.CREATE_SUMMARY, HttpStatus.CREATED);
+    }
 }
 
