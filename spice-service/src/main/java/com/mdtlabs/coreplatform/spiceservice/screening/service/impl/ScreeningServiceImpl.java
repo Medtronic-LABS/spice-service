@@ -12,7 +12,11 @@ import com.mdtlabs.coreplatform.spiceservice.common.dto.DashboardDetailsRequestD
 import com.mdtlabs.coreplatform.spiceservice.common.dto.ProvenanceDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.RequestDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.ScreeningLogRequestDTO;
+import com.mdtlabs.coreplatform.spiceservice.common.dto.ScreeningLogResponseDTO;
+import com.mdtlabs.coreplatform.spiceservice.common.enumeration.AppointmentType;
+import com.mdtlabs.coreplatform.spiceservice.common.model.CallRegister;
 import com.mdtlabs.coreplatform.spiceservice.customizedmodules.service.CustomizedModulesService;
+import com.mdtlabs.coreplatform.spiceservice.followup.service.FollowUpService;
 import com.mdtlabs.coreplatform.spiceservice.screening.service.ScreeningService;
 
 import com.amazonaws.services.s3.AmazonS3;
@@ -50,24 +54,40 @@ public class ScreeningServiceImpl implements ScreeningService {
 
     private final CustomizedModulesService customizedModulesService;
 
+    private final FollowUpService followUpService;
+
     private final AmazonS3 s3Client;
 
     @Autowired
-    public ScreeningServiceImpl(FhirServiceApiInterface fhirServiceApiInterface, CustomizedModulesService customizedModulesService, AmazonS3 s3Client) {
+    public ScreeningServiceImpl(FhirServiceApiInterface fhirServiceApiInterface, CustomizedModulesService customizedModulesService, AmazonS3 s3Client,
+                                FollowUpService followUpService) {
         this.fhirServiceApiInterface = fhirServiceApiInterface;
         this.customizedModulesService = customizedModulesService;
         this.s3Client = s3Client;
+        this.followUpService = followUpService;
     }
 
     /**
      * {@inheritDoc}
      */
-    public BioDataDTO processScreeningLog(ScreeningLogRequestDTO request, MultipartFile file) throws Exception {
-        BioDataDTO response = fhirServiceApiInterface.screeningCreate(CommonUtil.getAuthToken(), CommonUtil.getClient(), request);
-        if (Objects.nonNull(response.getMemberReference())) {
-            if (!response.isDuplicatePatient()) {
-                request.setMemberReference(response.getMemberReference());
-                request.setFhirId(response.getPatientReference());
+    public ScreeningLogResponseDTO processScreeningLog(ScreeningLogRequestDTO request, MultipartFile file) throws Exception {
+        ScreeningLogResponseDTO response = fhirServiceApiInterface.screeningCreate(CommonUtil.getAuthToken(), CommonUtil.getClient(), request);
+        if (Boolean.TRUE.equals(request.getIsReferAssessment())
+                && Constants.SCREENED.equalsIgnoreCase(response.getRelatedPersonStatus())) {
+            CallRegister callRegister = new CallRegister();
+            callRegister.setMemberId(response.getRelatedPersonFhirId());
+            callRegister.setPatientId(response.getPatientFhirId());
+            callRegister.setIsInitiated(Boolean.FALSE);
+            callRegister.setType(AppointmentType.REFERRED);
+            callRegister.setIsWrongNumber(Boolean.FALSE);
+            callRegister.setReferredSiteId(String.valueOf(request.getSiteId()));
+            callRegister.setVillageId(request.getVillageId());
+            followUpService.addCallRegister(callRegister, Boolean.TRUE);
+        }
+        if (Objects.nonNull(response) && Objects.nonNull(response.getRelatedPersonFhirId())) {
+            if (!response.getBioDataDTO().isDuplicatePatient()) {
+                request.setMemberReference(response.getRelatedPersonFhirId());
+                request.setFhirId(response.getPatientFhirId());
                 updateSignature(file, request);
                 createCustomizedModules(request);
             }

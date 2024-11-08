@@ -2,6 +2,7 @@ package com.mdtlabs.coreplatform.spiceservice.apiinterface;
 
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 
 import com.mdtlabs.coreplatform.spiceservice.common.dto.PatientGlucoseLogDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.PatientStatusDTO;
@@ -9,6 +10,7 @@ import com.mdtlabs.coreplatform.spiceservice.common.dto.DashboardDetails;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.DashboardDetailsRequestDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.ScreeningLog;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.ScreeningLogRequestDTO;
+import com.mdtlabs.coreplatform.spiceservice.common.dto.ScreeningLogResponseDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.TreatmentPlanDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.TreatmentPlanResponseDTO;
 
@@ -88,7 +90,7 @@ import com.mdtlabs.coreplatform.spiceservice.common.dto.ScreeningLog;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.ScreeningLogRequestDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.TreatmentPlanDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.TreatmentPlanResponseDTO;
-
+import org.springframework.web.bind.annotation.RequestParam;
 
 /**
  * This API interface used to interact with FHIR mapper
@@ -202,7 +204,9 @@ public interface FhirServiceApiInterface {
      * @return created screening log details
      */
     @PostMapping("/screening/create")
-    public BioDataDTO screeningCreate(@RequestHeader("Authorization") String authToken, @RequestHeader("client") String client, @RequestBody ScreeningLogRequestDTO screeningDTO) throws FeignException;
+    ScreeningLogResponseDTO screeningCreate(@RequestHeader("Authorization") String authToken,
+                                            @RequestHeader("client") String client,
+                                            @RequestBody ScreeningLogRequestDTO screeningDTO) throws FeignException;
 
     @PostMapping("/patient/ncd-patientDetails")
     public PatientDetailsDTO searchPatientDetails(@RequestHeader("Authorization") String authToken, @RequestHeader("client") String client, @RequestBody PatientDTO requestDTO) throws FeignException;
@@ -301,6 +305,20 @@ public interface FhirServiceApiInterface {
      */
     @PostMapping("/patient/list")
     public Map<String, Object> getPatientList(@RequestHeader("Authorization") String token, @RequestHeader("client") String client, @RequestBody PatientRequestDTO patientRequestDTO) throws FeignException;
+
+    /**
+     * To Get list of patients
+     *
+     * @param token             auth token
+     * @param client            auth client
+     * @param requestDTO Request DTO
+     * @return PatientDTO Object
+     * @throws FeignException
+     */
+    @PostMapping("/patient/followup-list")
+    List<PatientDTO> getPatientList(@RequestHeader("Authorization") String token,
+                                    @RequestHeader("client") String client,
+                                    @RequestBody RequestDTO requestDTO) throws FeignException;
 
     /**
      * To Get list of patients
@@ -1444,6 +1462,34 @@ public interface FhirServiceApiInterface {
                        @RequestBody NCDMedicalReviewDTO request) throws FeignException;
 
     /**
+     * To Get list of patients based on search criteria
+     *
+     * @param token             auth token
+     * @param client            auth client
+     * @param patientRequestDTO Request DTO
+     * @return PatientDTO Object
+     * @throws FeignException
+     */
+    @PostMapping("/patient/ncd-search/list")
+    Map<String, PatientDetailsDTO> getPatientNcdListBySearchText(@RequestHeader("Authorization") String token,
+                                                                 @RequestHeader("client") String client,
+                                                                 @RequestBody PatientRequestDTO patientRequestDTO) throws FeignException;
+
+    /**
+     * To Get list of patients by patient ids
+     *
+     * @param token             auth token
+     * @param client            auth client
+     * @param patientIds        set of patient fhir ids
+     * @throws FeignException
+     */
+    @GetMapping("/patient/ncd-list/ids")
+    Map<String, PatientDetailsDTO> getPatientNcdListByPatientIds(@RequestHeader("Authorization") String token,
+                                                                 @RequestHeader("client") String client,
+                                                                 @RequestParam(com.mdtlabs.coreplatform.spiceservice.common.Constants.PATIENT_IDS)
+                                                                 Set<String> patientIds) throws FeignException;
+
+    /**
     * <p>
     * This method is used to get a latest BpLog Assessment.
     * </p>
@@ -1457,7 +1503,7 @@ public interface FhirServiceApiInterface {
     @PostMapping("/assessment/bp-log/latest")
     BpLogDTO getExistingBpLog(@RequestHeader("Authorization") String token,
                             @RequestHeader("client") String client, AssessmentDTO assessmentDTO);
-                  
+
     /**
      * <p>
      * This method is used to get a latest Glucose Log Assessment.

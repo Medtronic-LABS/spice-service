@@ -28,4 +28,5 @@ public class PatientSortDTO {
 
     private Boolean isAssessmentDueDate;
 
+    private Boolean isScreeningDueDate;
 }

@@ -72,6 +72,12 @@ app:
    notification-service: ${NOTIFICATION_SERVICE}
    enable-red-risk-notification: ${ENABLE_RED_RISK_NOTIFICATION:true}
    allowed-origins: ${ALLOWED_ORIGINS:*}
+    # Follow up criteria for africa
+   followup-call-attempts: ${FOLLOWUP_CALL_ATTEMPTS}
+   screening-followup-remaining-days: ${SCREENING_FOLLOWUP_REMAINING_DAYS}
+   assessment-followup-remaining-days: ${ASSESSMENT_FOLLOWUP_REMAINING_DAYS}
+   medical-review-followup-remaining-days: ${MEDICAL_REVIEW_FOLLOWUP_REMAINING_DAYS}
+   lost-to-followup-remaining-days: ${LOST_TO_FOLLOWUP_REMAINING_DAYS}
 
 cloud:
   aws:

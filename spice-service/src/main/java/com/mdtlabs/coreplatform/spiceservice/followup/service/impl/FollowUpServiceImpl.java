@@ -1,35 +1,56 @@
 package com.mdtlabs.coreplatform.spiceservice.followup.service.impl;
 
+import java.time.Instant;
+import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.Calendar;
+import java.util.Date;
+import java.util.HashMap;
+import java.util.HashSet;
+import java.util.List;
+import java.util.Map;
+import java.util.Objects;
+import java.util.Set;
+import java.util.stream.Collectors;
+
+import org.modelmapper.Conditions;
+import org.modelmapper.ModelMapper;
+import org.modelmapper.convention.MatchingStrategies;
+
+import org.springframework.beans.factory.annotation.Value;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
+import org.springframework.data.domain.Sort;
+import org.springframework.stereotype.Service;
+
 import com.mdtlabs.coreplatform.commonservice.common.CommonUtil;
+import com.mdtlabs.coreplatform.commonservice.common.contexts.UserContextHolder;
+import com.mdtlabs.coreplatform.commonservice.common.exception.DataConflictException;
 import com.mdtlabs.coreplatform.commonservice.common.exception.DataNotAcceptableException;
 import com.mdtlabs.coreplatform.commonservice.common.exception.DataNotFoundException;
+import com.mdtlabs.coreplatform.commonservice.common.model.dto.ResponseListDTO;
+import com.mdtlabs.coreplatform.commonservice.common.util.DateUtil;
+import com.mdtlabs.coreplatform.commonservice.common.util.Pagination;
 import com.mdtlabs.coreplatform.commonservice.common.util.StringUtil;
 import com.mdtlabs.coreplatform.spiceservice.apiinterface.FhirServiceApiInterface;
 import com.mdtlabs.coreplatform.spiceservice.common.Constants;
+import com.mdtlabs.coreplatform.spiceservice.common.FieldConstants;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.FollowUpCriteria;
+import com.mdtlabs.coreplatform.spiceservice.common.dto.FollowUpDTO;
+import com.mdtlabs.coreplatform.spiceservice.common.dto.PatientDetailsDTO;
+import com.mdtlabs.coreplatform.spiceservice.common.dto.PatientRequestDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.ReferralDetailsDTO;
+import com.mdtlabs.coreplatform.spiceservice.common.dto.RequestDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.enumeration.AppointmentType;
 import com.mdtlabs.coreplatform.spiceservice.common.enumeration.CallStatus;
 import com.mdtlabs.coreplatform.spiceservice.common.enumeration.InteractionMode;
+import com.mdtlabs.coreplatform.spiceservice.common.model.CallRegister;
+import com.mdtlabs.coreplatform.commonservice.common.exception.BadRequestException;
+import com.mdtlabs.coreplatform.spiceservice.common.dto.FollowUpDetailDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.model.CallRegisterDetail;
 import com.mdtlabs.coreplatform.spiceservice.followup.repository.CallRegisterDetailRepository;
 import com.mdtlabs.coreplatform.spiceservice.followup.repository.CallRegisterRepository;
-import com.mdtlabs.coreplatform.spiceservice.common.dto.RequestDTO;
-import com.mdtlabs.coreplatform.spiceservice.common.model.CallRegister;
-import com.mdtlabs.coreplatform.spiceservice.common.dto.FollowUpDTO;
 import com.mdtlabs.coreplatform.spiceservice.followup.service.FollowUpService;
-import com.mdtlabs.coreplatform.commonservice.common.util.DateUtil;
-import org.modelmapper.Conditions;
-import org.modelmapper.ModelMapper;
-import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.beans.factory.annotation.Value;
-import org.springframework.stereotype.Service;
-
-import java.util.ArrayList;
-import java.util.Arrays;
-import java.util.Date;
-import java.util.List;
-import java.util.Objects;
 
 /**
  * <p>
@@ -47,6 +68,8 @@ public class FollowUpServiceImpl implements FollowUpService {
     private final CallRegisterRepository callRegisterRepository;
 
     private final CallRegisterDetailRepository callRegisterDetailRepository;
+
+    private final ModelMapper modelMapper;
 
     @Value("${app.successful-call-attempts}")
     private int successfulCallAttempts;
@@ -81,91 +104,263 @@ public class FollowUpServiceImpl implements FollowUpService {
     @Value("${app.followup-child-visit-in-days}")
     private int childVisitCriteria;
 
-    public FollowUpServiceImpl(FhirServiceApiInterface fhirServiceApiInterface, CallRegisterRepository callRegisterRepository, CallRegisterDetailRepository callRegisterDetailRepository) {
+    @Value("${app.followup-call-attempts:5}")
+    private int followUpCallAttempts;
+
+    @Value("${app.screening-followup-remaining-days}")
+    private int screeningFollowupRemainingDays;
+
+    @Value("${app.assessment-followup-remaining-days}")
+    private int assessmentFollowupRemainingDays;
+
+    @Value("${app.medical-review-followup-remaining-days}")
+    private int medicalReviewFollowupRemainingDays;
+
+    @Value("${app.lost-to-followup-remaining-days}")
+    private int lostToFollowupRemainingDays;
+
+    public FollowUpServiceImpl(FhirServiceApiInterface fhirServiceApiInterface,
+                               CallRegisterRepository callRegisterRepository,
+                               CallRegisterDetailRepository callRegisterDetailRepository,
+                               ModelMapper modelMapper) {
         this.fhirServiceApiInterface = fhirServiceApiInterface;
         this.callRegisterRepository = callRegisterRepository;
         this.callRegisterDetailRepository = callRegisterDetailRepository;
+        this.modelMapper = modelMapper;
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    @Override
+    public FollowUpDTO addCallRegister(CallRegister callRegister, boolean updateOldCallRegister) {
+        List<CallRegister> oldCallRegisters
+                = callRegisterRepository.findByMemberIdAndTypeAndIsDeletedFalseAndIsCompletedFalse(
+                callRegister.getMemberId(), callRegister.getType());
+        callRegister.setIsInitiated(updateOldCallRegister ? Constants.BOOLEAN_FALSE : Constants.BOOLEAN_TRUE);
+        if (!oldCallRegisters.isEmpty() && updateOldCallRegister) {
+            oldCallRegisters.forEach(oldCallRegister -> oldCallRegister.setIsCompleted(Constants.BOOLEAN_TRUE));
+            callRegisterRepository.saveAll(oldCallRegisters);
+        }
+        if (Boolean.TRUE.equals(updateOldCallRegister)) {
+            callRegister.setIsCompleted(Constants.BOOLEAN_FALSE);
+        } else {
+            if (followUpCallAttempts == callRegister.getAttempts()) {
+                throw new DataNotAcceptableException(23105);
+            }
+            if (Constants.BOOLEAN_TRUE.equals(callRegister.getIsInitiated())) {
+                throw new DataConflictException(23103);
+            }
+        }
+        return modelMapper.map(callRegisterRepository.save(callRegister), FollowUpDTO.class);
     }
 
     /**
      * {@inheritDoc}
      */
     public FollowUpDTO createFollowUp(FollowUpDTO followUp) {
-        ModelMapper mapper = new ModelMapper();
-        CallRegister callRegister = mapper.map(followUp, CallRegister.class);
-        callRegister.setIsCompleted(Boolean.FALSE);
-        callRegister.setIsWrongNumber(Boolean.FALSE);
-        callRegister.setAttempts(Constants.ZERO);
-        callRegister.setVisits(Constants.ZERO);
-        callRegister.setCreatedBy(followUp.getProvenance().getSpiceUserId());
-        callRegister.setUpdatedBy(followUp.getProvenance().getSpiceUserId());
-        callRegister = callRegisterRepository.save(callRegister);
-        if (Objects.nonNull(followUp.getFollowUpDetails())) {
-            CallRegister finalCallRegister = callRegister;
-            followUp.getFollowUpDetails().forEach(followUpDetail -> {
-                CallRegisterDetail callRegisterDetail = mapper.map(followUpDetail, CallRegisterDetail.class);
-                callRegisterDetail.setCallRegisterId(finalCallRegister.getId());
-                callRegisterDetail.setCreatedBy(followUp.getProvenance().getSpiceUserId());
-                callRegisterDetail.setUpdatedBy(followUp.getProvenance().getSpiceUserId());
-                callRegisterDetailRepository.save(callRegisterDetail);
-            });
+        if (Constants.AFRICA.equals(followUp.getRequestFrom())) {
+            return createNcdFollowUp(followUp, Constants.BOOLEAN_TRUE);
+        } else {
+            ModelMapper mapper = new ModelMapper();
+            CallRegister callRegister = mapper.map(followUp, CallRegister.class);
+            callRegister.setIsCompleted(Boolean.FALSE);
+            callRegister.setIsWrongNumber(Boolean.FALSE);
+            callRegister.setAttempts(Constants.ZERO);
+            callRegister.setVisits(Constants.ZERO);
+            callRegister.setCreatedBy(followUp.getProvenance().getSpiceUserId());
+            callRegister.setUpdatedBy(followUp.getProvenance().getSpiceUserId());
+            callRegister = callRegisterRepository.save(callRegister);
+            if (Objects.nonNull(followUp.getFollowUpDetails())) {
+                CallRegister finalCallRegister = callRegister;
+                followUp.getFollowUpDetails().forEach(followUpDetail -> {
+                    CallRegisterDetail callRegisterDetail = mapper.map(followUpDetail, CallRegisterDetail.class);
+                    callRegisterDetail.setCallRegisterId(finalCallRegister.getId());
+                    callRegisterDetail.setCreatedBy(followUp.getProvenance().getSpiceUserId());
+                    callRegisterDetail.setUpdatedBy(followUp.getProvenance().getSpiceUserId());
+                    callRegisterDetailRepository.save(callRegisterDetail);
+                });
+            }
+            return mapper.map(callRegister, FollowUpDTO.class);
         }
-        return mapper.map(callRegister, FollowUpDTO.class);
     }
 
     /**
      * {@inheritDoc}
      */
+    @Override
+    public FollowUpDTO createNcdFollowUp(FollowUpDTO followUpDTO, boolean updateOldCallRegister) {
+        ModelMapper modelMapper = new ModelMapper();
+        CallRegister callRegister = modelMapper.map(followUpDTO, CallRegister.class);
+        List<CallRegister> oldCallRegisters
+                = callRegisterRepository.findByMemberIdAndTypeAndIsDeletedFalseAndIsCompletedFalse(
+                callRegister.getMemberId(), callRegister.getType());
+        callRegister.setIsInitiated(updateOldCallRegister ? Constants.BOOLEAN_FALSE : Constants.BOOLEAN_TRUE);
+        if (!oldCallRegisters.isEmpty() && updateOldCallRegister) {
+            oldCallRegisters.forEach(oldCallRegister -> oldCallRegister.setIsCompleted(Constants.BOOLEAN_TRUE));
+            callRegisterRepository.saveAll(oldCallRegisters);
+        }
+        if (Boolean.TRUE.equals(updateOldCallRegister)) {
+            callRegister.setIsCompleted(Constants.BOOLEAN_FALSE);
+        } else {
+            if (followUpCallAttempts == callRegister.getAttempts()) {
+                throw new DataNotAcceptableException(23105);
+            }
+            if (Constants.BOOLEAN_TRUE.equals(callRegister.getIsInitiated())) {
+                throw new DataConflictException(23103);
+            }
+        }
+        return modelMapper.map(callRegisterRepository.save(callRegister), FollowUpDTO.class);
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    @Override
     public FollowUpDTO updateFollowUp(FollowUpDTO followUp) {
+        if (Constants.AFRICA.equals(followUp.getRequestFrom())) {
+            return updateNcdFollowUp(followUp);
+        } else {
+            if (Objects.isNull(followUp.getId())) {
+                throw new DataNotAcceptableException(1010);
+            }
+            CallRegister callRegister = callRegisterRepository.findByIdAndIsDeletedFalse(followUp.getId());
+            if (Objects.isNull(callRegister)) {
+                throw new DataNotFoundException(1011);
+            }
+            ModelMapper mapper = new ModelMapper();
+            mapper.getConfiguration().setPropertyCondition(Conditions.isNotNull());
+            mapper.map(followUp, callRegister);
+            callRegister.setUpdatedBy(followUp.getProvenance().getSpiceUserId());
+            processFollowUpUpdate(followUp, callRegister);
+            callRegister = callRegisterRepository.save(callRegister);
+            if (Objects.nonNull(followUp.getFollowUpDetails())) {
+                CallRegister finalCallRegister = callRegister;
+                followUp.getFollowUpDetails().forEach(followUpDetail -> {
+                    CallRegisterDetail callRegisterDetail = mapper.map(followUpDetail, CallRegisterDetail.class);
+                    callRegisterDetail.setCallRegisterId(finalCallRegister.getId());
+                    if (Objects.isNull(callRegisterDetail.getId())) {
+                        callRegisterDetail.setCreatedBy(followUp.getProvenance().getSpiceUserId());
+                    }
+                    callRegisterDetail.setUpdatedBy(followUp.getProvenance().getSpiceUserId());
+                    callRegisterDetailRepository.save(callRegisterDetail);
+                });
+            }
+            return mapper.map(callRegister, FollowUpDTO.class);
+        }
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    private FollowUpDTO updateNcdFollowUp(FollowUpDTO followUp) {
+        ModelMapper modelMapper = new ModelMapper();
         if (Objects.isNull(followUp.getId())) {
-            throw new DataNotAcceptableException(1010);
+            throw new BadRequestException(23101);
         }
-        CallRegister callRegister = callRegisterRepository.findByIdAndIsDeletedFalse(followUp.getId());
-        if (Objects.isNull(callRegister)) {
-            throw new DataNotFoundException(1011);
-        }
-        ModelMapper mapper = new ModelMapper();
-        mapper.getConfiguration().setPropertyCondition(Conditions.isNotNull());
-        mapper.map(followUp, callRegister);
-        callRegister.setUpdatedBy(followUp.getProvenance().getSpiceUserId());
-        processFollowUpUpdate(followUp, callRegister);
-        callRegister = callRegisterRepository.save(callRegister);
-        if (Objects.nonNull(followUp.getFollowUpDetails())) {
-            CallRegister finalCallRegister = callRegister;
-            followUp.getFollowUpDetails().forEach(followUpDetail -> {
-                CallRegisterDetail callRegisterDetail = mapper.map(followUpDetail, CallRegisterDetail.class);
-                callRegisterDetail.setCallRegisterId(finalCallRegister.getId());
-                if (Objects.isNull(callRegisterDetail.getId())) {
-                    callRegisterDetail.setCreatedBy(followUp.getProvenance().getSpiceUserId());
+        CallRegister oldCallRegister = callRegisterRepository.findByIdAndIsDeletedFalse(followUp.getId());
+        List<FollowUpDetailDTO> followUpDetailsDTO = new ArrayList<>();
+        if (Objects.nonNull(followUp.getFollowUpDetails()) && !followUp.getFollowUpDetails().isEmpty()) {
+            for (FollowUpDetailDTO followUpDetail : followUp.getFollowUpDetails()) {
+                String status = followUpDetail.getStatus().name();
+                if (!(status.equals(Constants.SUCCESSFUL) || status.equals(Constants.UN_SUCCESSFUL) ||
+                        status.equals(Constants.UN_ANSWERED) || status.equals(Constants.WRONG_NUMBER))) {
+                    throw new BadRequestException(23107);
                 }
-                callRegisterDetail.setUpdatedBy(followUp.getProvenance().getSpiceUserId());
-                callRegisterDetailRepository.save(callRegisterDetail);
-            });
+                if (Objects.isNull(oldCallRegister)) {
+                    throw new DataNotFoundException(23102);
+                }
+                if (!Constants.BOOLEAN_TRUE.equals(oldCallRegister.getIsInitiated())) {
+                    throw new DataNotAcceptableException(23104);
+                }
+                Long currentAttempts = (0 == oldCallRegister.getAttempts())
+                        ? Constants.ONE : oldCallRegister.getAttempts() + Constants.ONE;
+                oldCallRegister.setAttempts(currentAttempts);
+                if (Objects.equals(followUpCallAttempts, currentAttempts)) {
+                    oldCallRegister.setIsCompleted(Constants.BOOLEAN_TRUE);
+                }
+                oldCallRegister.setIsInitiated(Constants.BOOLEAN_FALSE);
+                if (followUpDetail.isWrongNumber()) {
+                    oldCallRegister.setIsCompleted(Constants.BOOLEAN_TRUE);
+                }
+                modelMapper.getConfiguration().setMatchingStrategy(MatchingStrategies.STRICT);
+                CallRegisterDetail callRegisterDetail = modelMapper.map(followUpDetail, CallRegisterDetail.class);
+                callRegisterDetail.setAttempts(currentAttempts);
+                oldCallRegister = callRegisterRepository.save(oldCallRegister);
+                callRegisterDetail.setCallRegisterId(oldCallRegister.getId());
+                callRegisterDetail = callRegisterDetailRepository.save(callRegisterDetail);
+                FollowUpDetailDTO followUpDetailDTO = modelMapper.map(callRegisterDetail, FollowUpDetailDTO.class);
+                followUpDetailsDTO.add(followUpDetailDTO);
+            }
         }
-        return mapper.map(callRegister, FollowUpDTO.class);
+        FollowUpDTO followUpDTO = modelMapper.map(oldCallRegister, FollowUpDTO.class);
+        followUpDTO.setFollowUpDetails(followUpDetailsDTO);
+        return followUpDTO;
     }
 
     /**
      * {@inheritDoc}
      */
     public List<FollowUpDTO> getFollowUpList(RequestDTO request) {
-        ModelMapper mapper = new ModelMapper();
+        if (Constants.AFRICA.equals(request.getRequestFrom())) {
+            return constructFollowUpList(request);
+        } else {
+            ModelMapper mapper = new ModelMapper();
+            List<FollowUpDTO> followUpList = new ArrayList<>();
+            Date householdVisitDate = DateUtil.addDaysToCurrentDate(Constants.SEVEN);
+            Date referralDate = DateUtil.addDaysToCurrentDate(Constants.TWO);
+            Date medicalReviewDate = DateUtil.addDaysToCurrentDate(Constants.SEVEN);
+            List<CallRegister> callRegisters = callRegisterRepository.findByVillageIds(request.getVillageIds(),
+                    householdVisitDate, referralDate, medicalReviewDate, request.getLastSyncTime(),
+                    request.getCurrentSyncTime(), Objects.isNull(request.getLastSyncTime()) ? Boolean.FALSE : null);
+            callRegisters.forEach(callRegister -> {
+                FollowUpDTO followUp = mapper.map(callRegister, FollowUpDTO.class);
+                followUp.setSuccessfulAttempts(callRegister.getCallRegisterDetail().stream()
+                        .filter(callRegisterDetail -> callRegisterDetail.getStatus().equals(CallStatus.SUCCESSFUL)).count());
+                followUp.setUnsuccessfulAttempts(callRegister.getCallRegisterDetail().stream()
+                        .filter(callRegisterDetail -> callRegisterDetail.getStatus().equals(CallStatus.UNSUCCESSFUL)).count());
+                followUpList.add(followUp);
+            });
+            return followUpList;
+        }
+    }
+
+    /**
+     * Construct the list of followup based on the given condition
+     *
+     * @param request
+     * @return list of followup details
+     */
+    private List<FollowUpDTO> constructFollowUpList(RequestDTO request) {
         List<FollowUpDTO> followUpList = new ArrayList<>();
-        Date householdVisitDate = DateUtil.addDaysToCurrentDate(Constants.SEVEN);
-        Date referralDate = DateUtil.addDaysToCurrentDate(Constants.TWO);
-        Date medicalReviewDate = DateUtil.addDaysToCurrentDate(Constants.SEVEN);
-        List<CallRegister> callRegisters = callRegisterRepository.findByVillageIds(request.getVillageIds(),
-                householdVisitDate, referralDate, medicalReviewDate, request.getLastSyncTime(),
-                request.getCurrentSyncTime(), Objects.isNull(request.getLastSyncTime()) ? Boolean.FALSE : null);
-        callRegisters.forEach(callRegister -> {
-            FollowUpDTO followUp = mapper.map(callRegister, FollowUpDTO.class);
-            followUp.setSuccessfulAttempts(callRegister.getCallRegisterDetail().stream()
-                    .filter(callRegisterDetail -> callRegisterDetail.getStatus().equals(CallStatus.SUCCESSFUL)).count());
-            followUp.setUnsuccessfulAttempts(callRegister.getCallRegisterDetail().stream()
-                    .filter(callRegisterDetail -> callRegisterDetail.getStatus().equals(CallStatus.UNSUCCESSFUL)).count());
-            followUpList.add(followUp);
-        });
+        PatientRequestDTO patientRequestDTO = new PatientRequestDTO();
+        if (Objects.nonNull(request.getVillageIds())) {
+            patientRequestDTO.setVillageIds(request.getVillageIds().stream().map(
+                    Long::parseLong).collect(Collectors.toList()));
+        }
+        constructFollowUpDTO(getScreeningFollowUpPatients(patientRequestDTO).getData(), followUpList);
+        constructFollowUpDTO(getAssessmentFollowUpPatients(patientRequestDTO).getData(), followUpList);
+        constructFollowUpDTO(getLostToFollowUpPatients(patientRequestDTO).getData(), followUpList);
+        constructFollowUpDTO(getMedicalReviewFollowUpPatients(patientRequestDTO).getData(), followUpList);
         return followUpList;
+    }
+
+    /**
+     * Construct the followup list
+     *
+     * @param followUps
+     * @param finalFollowUps
+     */
+    private void constructFollowUpDTO(List<FollowUpDTO> followUps, List<FollowUpDTO> finalFollowUps) {
+        if (!followUps.isEmpty()) {
+            followUps.forEach(followUp -> {
+                followUp.setSuccessfulAttempts(followUp.getFollowUpDetails().stream()
+                        .filter(callRegisterDetail -> callRegisterDetail.getStatus().equals(CallStatus.SUCCESSFUL)).count());
+                followUp.setUnsuccessfulAttempts(followUp.getFollowUpDetails().stream()
+                        .filter(callRegisterDetail -> callRegisterDetail.getStatus().equals(CallStatus.UNSUCCESSFUL)).count());
+                finalFollowUps.add(followUp);
+            });
+        }
     }
 
     /**
@@ -361,17 +556,21 @@ public class FollowUpServiceImpl implements FollowUpService {
      */
     public FollowUpCriteria getFollowUpCriteria(RequestDTO request) {
         FollowUpCriteria followUpCriteria = new FollowUpCriteria();
-        followUpCriteria.setMalaria(malariaCriteria);
-        followUpCriteria.setDiarrhea(diarrheaCriteria);
-        followUpCriteria.setPneumonia(pneumoniaCriteria);
-        followUpCriteria.setMuac(muacCriteria);
-        followUpCriteria.setEscalation(escalationCriteria);
-        followUpCriteria.setReferral(referralCriteria);
-        followUpCriteria.setAncVisit(ancVisitCriteria);
-        followUpCriteria.setPncVisit(pncVisitCriteria);
-        followUpCriteria.setChildVisit(childVisitCriteria);
-        followUpCriteria.setSuccessfulAttempts(successfulCallAttempts);
-        followUpCriteria.setUnsuccessfulAttempts(unsuccessfulCallAttempts);
+        if (Constants.AFRICA.equalsIgnoreCase(request.getRequestFrom())) {
+            // TODO set the follow up crietria
+        } else {
+            followUpCriteria.setMalaria(malariaCriteria);
+            followUpCriteria.setDiarrhea(diarrheaCriteria);
+            followUpCriteria.setPneumonia(pneumoniaCriteria);
+            followUpCriteria.setMuac(muacCriteria);
+            followUpCriteria.setEscalation(escalationCriteria);
+            followUpCriteria.setReferral(referralCriteria);
+            followUpCriteria.setAncVisit(ancVisitCriteria);
+            followUpCriteria.setPncVisit(pncVisitCriteria);
+            followUpCriteria.setChildVisit(childVisitCriteria);
+            followUpCriteria.setSuccessfulAttempts(successfulCallAttempts);
+            followUpCriteria.setUnsuccessfulAttempts(unsuccessfulCallAttempts);
+        }
         return followUpCriteria;
     }
 
@@ -471,4 +670,407 @@ public class FollowUpServiceImpl implements FollowUpService {
         followUpDTO.setProvenance(followUp.getProvenance());
         return followUpDTO;
     }
+
+    /**
+     * {@inheritDoc}
+     */
+    @Override
+    public ResponseListDTO<FollowUpDTO> getScreeningFollowUpPatients(PatientRequestDTO patientRequestDTO) {
+        Map<String, String> dateFilter = getFollowupDateFilter(patientRequestDTO);
+        List<Sort.Order> sorts = new ArrayList<>();
+        addSorting(sorts, patientRequestDTO, Constants.REFERRED);
+        Pageable pageable = Pagination.setPagination(patientRequestDTO.getSkip(), patientRequestDTO.getLimit(), sorts);
+        Map<String, PatientDetailsDTO> patientDetails = new HashMap<>();
+        Set<String> patientIds = null;
+        if (Objects.nonNull(patientRequestDTO.getSearchText())) {
+            patientDetails = fhirServiceApiInterface.getPatientNcdListBySearchText(CommonUtil.getAuthToken(),
+                    CommonUtil.getClient(), patientRequestDTO);
+            patientIds = patientDetails.keySet();
+        }
+        List<Integer> remainingAttempts = patientRequestDTO.getRemainingAttempts();
+        int callRegisterCount = Constants.ONE;
+        if (!Objects.isNull(remainingAttempts)) {
+            for (int index = 0; index < remainingAttempts.size(); index++) {
+                remainingAttempts.set(index, followUpCallAttempts - remainingAttempts.get(index));
+                callRegisterCount = remainingAttempts.get(index) == Constants.ZERO ? Constants.ZERO : Constants.ONE;
+            }
+        }
+        Page<Map<String, Object>> callRegisters = callRegisterRepository.getScreeningCallRegister(
+                patientRequestDTO.getSiteId(), AppointmentType.REFERRED.name(), false,
+                (Objects.isNull(remainingAttempts) ? new ArrayList<>() : remainingAttempts),
+                callRegisterCount, dateFilter.get(Constants.START_DATE), dateFilter.get(Constants.END_DATE),
+                Objects.isNull(patientIds) ? new HashSet<>() : patientIds,
+                Objects.isNull(patientRequestDTO.getVillageIds()) ? new ArrayList<>() :
+                        patientRequestDTO.getVillageIds().stream().map(String::valueOf).collect(Collectors.toList()),
+                pageable);
+        if (!callRegisters.getContent().isEmpty() && Objects.isNull(patientRequestDTO.getSearchText())) {
+            patientDetails = fhirServiceApiInterface.getPatientNcdListByPatientIds(CommonUtil.getAuthToken(),
+                    CommonUtil.getClient(), callRegisters.stream().map(
+                                    callRegister -> callRegister.get(FieldConstants.PATIENT_ID).toString())
+                            .collect(Collectors.toSet()));
+        }
+        List<FollowUpDTO> followUpList = constructFollowUpList(callRegisters, patientDetails, Constants.REFERRED);
+        Long totalCount = (Constants.ZERO == patientRequestDTO.getSkip()) ? callRegisters.getTotalElements() : null;
+        return new ResponseListDTO<>(followUpList, totalCount);
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    public ResponseListDTO<FollowUpDTO> getAssessmentFollowUpPatients(PatientRequestDTO patientRequestDTO) {
+        Map<String, String> dateFilter = getFollowupDateFilter(patientRequestDTO);
+        List<Sort.Order> sorts = new ArrayList<>();
+        addSorting(sorts, patientRequestDTO, Constants.ASSESSMENT);
+        Pageable pageable = Pagination.setPagination(patientRequestDTO.getSkip(), patientRequestDTO.getLimit(), sorts);
+        Map<String, PatientDetailsDTO> patientDetails = new HashMap<>();
+        Set<String> patientIds = null;
+        if (Objects.nonNull(patientRequestDTO.getSearchText())) {
+            patientDetails = fhirServiceApiInterface.getPatientNcdListBySearchText(CommonUtil.getAuthToken(),
+                    CommonUtil.getClient(), patientRequestDTO);
+            patientIds = patientDetails.keySet();
+        }
+        List<Integer> remainingAttempts = patientRequestDTO.getRemainingAttempts();
+        int callRegisterCount = Constants.ONE;
+        if (!Objects.isNull(remainingAttempts)) {
+            for (int index = 0; index < remainingAttempts.size(); index++) {
+                remainingAttempts.set(index, followUpCallAttempts - remainingAttempts.get(index));
+                callRegisterCount = remainingAttempts.get(index) == Constants.ZERO ? Constants.ZERO : Constants.ONE;
+            }
+        }
+        Page<Map<String, Object>> callRegisters = callRegisterRepository.getAssessmentCallRegister(
+                patientRequestDTO.getSiteId(), AppointmentType.ASSESSMENT.name(), false,
+                (Objects.isNull(remainingAttempts) ? new ArrayList<>() : remainingAttempts), callRegisterCount,
+                dateFilter.get(Constants.START_DATE), dateFilter.get(Constants.END_DATE),
+                Objects.isNull(patientIds) ? new HashSet<>() : patientIds,
+                Objects.isNull(patientRequestDTO.getVillageIds()) ? new ArrayList<>() :
+                        patientRequestDTO.getVillageIds().stream().map(String::valueOf).collect(Collectors.toList()),
+                pageable);
+        if (!callRegisters.getContent().isEmpty() && Objects.isNull(patientRequestDTO.getSearchText())) {
+            patientDetails = fhirServiceApiInterface.getPatientNcdListByPatientIds(CommonUtil.getAuthToken(),
+                    CommonUtil.getClient(), callRegisters.stream().map(
+                                    callRegister -> callRegister.get(FieldConstants.PATIENT_ID).toString())
+                            .collect(Collectors.toSet()));
+        }
+        List<FollowUpDTO> followUpList = constructFollowUpList(callRegisters, patientDetails, Constants.ASSESSMENT);
+        Long totalCount = (Constants.ZERO == patientRequestDTO.getSkip()) ? callRegisters.getTotalElements() : null;
+        return new ResponseListDTO<>(followUpList, totalCount);
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    public ResponseListDTO<FollowUpDTO> getLostToFollowUpPatients(PatientRequestDTO patientRequestDTO) {
+        Map<String, String> dateFilter = getFollowupDateFilter(patientRequestDTO);
+        List<Sort.Order> sorts = new ArrayList<>();
+        addSorting(sorts, patientRequestDTO, Constants.LOST_TO_FOLLOW_UP);
+        Pageable pageable = Pagination.setPagination(patientRequestDTO.getSkip(), patientRequestDTO.getLimit());
+        Map<String, PatientDetailsDTO> patientDetails = new HashMap<>();
+        Set<String> patientIds = null;
+        if (Objects.nonNull(patientRequestDTO.getSearchText())) {
+            patientDetails = fhirServiceApiInterface.getPatientNcdListBySearchText(CommonUtil.getAuthToken(),
+                    CommonUtil.getClient(), patientRequestDTO);
+            patientIds = patientDetails.keySet();
+        }
+        List<Integer> remainingAttempts = patientRequestDTO.getRemainingAttempts();
+        int callRegisterCount = Constants.ONE;
+        if (!Objects.isNull(remainingAttempts)) {
+            for (int index = Constants.ZERO ; index < remainingAttempts.size(); index++) {
+                remainingAttempts.set(index, followUpCallAttempts - remainingAttempts.get(index));
+                callRegisterCount = remainingAttempts.get(index) == Constants.ZERO ? Constants.ZERO : Constants.ONE;
+            }
+        }
+        Page<Map<String, Object>> callRegisters = callRegisterRepository.getLostToFollowUpCallRegister(
+                AppointmentType.LOST_TO_FOLLOW_UP.name(),
+                patientRequestDTO.getSiteId(), false,
+                (Objects.isNull(remainingAttempts) ? new ArrayList<>() : remainingAttempts),
+                callRegisterCount, dateFilter.get(Constants.START_DATE), dateFilter.get(Constants.END_DATE),
+                Objects.isNull(patientIds) ? new HashSet<>() : patientIds,
+                Objects.isNull(patientRequestDTO.getVillageIds()) ? new ArrayList<>() :
+                        patientRequestDTO.getVillageIds().stream().map(String::valueOf).collect(Collectors.toList()),
+                pageable);
+        if (!callRegisters.getContent().isEmpty() && Objects.isNull(patientRequestDTO.getSearchText())) {
+            patientDetails = fhirServiceApiInterface.getPatientNcdListByPatientIds(CommonUtil.getAuthToken(),
+                    CommonUtil.getClient(), callRegisters.stream().map(
+                                    callRegister -> callRegister.get(FieldConstants.PATIENT_ID).toString())
+                            .collect(Collectors.toSet()));
+        }
+        List<FollowUpDTO> followUpList = constructFollowUpList(callRegisters, patientDetails,
+                Constants.LOST_TO_FOLLOW_UP);
+        Long totalCount = (Constants.ZERO == patientRequestDTO.getSkip()) ? callRegisters.getTotalElements() : null;
+        return new ResponseListDTO<>(followUpList, totalCount);
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    public ResponseListDTO<FollowUpDTO> getMedicalReviewFollowUpPatients(PatientRequestDTO patientRequestDTO) {
+        Map<String, String> dateFilter = getFollowupDateFilter(patientRequestDTO);
+        List<Sort.Order> sorts = new ArrayList<>();
+        addSorting(sorts, patientRequestDTO, Constants.MEDICAL_REVIEW);
+        Pageable pageable = Pagination.setPagination(patientRequestDTO.getSkip(), patientRequestDTO.getLimit());
+        Map<String, PatientDetailsDTO> patientDetails = new HashMap<>();
+        Set<String> patientIds = null;
+        if (Objects.nonNull(patientRequestDTO.getSearchText())) {
+            patientDetails = fhirServiceApiInterface.getPatientNcdListBySearchText(CommonUtil.getAuthToken(),
+                    CommonUtil.getClient(), patientRequestDTO);
+            patientIds = patientDetails.keySet();
+        }
+        List<Integer> remainingAttempts = patientRequestDTO.getRemainingAttempts();
+        int callRegisterCount = Constants.ONE;
+        if(!Objects.isNull(remainingAttempts)) {
+            for (int index = Constants.ZERO ; index < remainingAttempts.size(); index++) {
+                remainingAttempts.set(index, followUpCallAttempts - remainingAttempts.get(index));
+                callRegisterCount = remainingAttempts.get(index) == Constants.ZERO ? Constants.ZERO : Constants.ONE;
+            }
+        }
+        Page<Map<String, Object>> callRegisters = callRegisterRepository.getMedicalReviewFollowUpCallRegister(
+                patientRequestDTO.getSiteId(), AppointmentType.MEDICAL_REVIEW.name(), false,
+                (Objects.isNull(remainingAttempts) ? new ArrayList<>() : remainingAttempts), callRegisterCount,
+                dateFilter.get(Constants.START_DATE), dateFilter.get(Constants.END_DATE),
+                Objects.isNull(patientIds) ? new HashSet<>() : patientIds,
+                Objects.isNull(patientRequestDTO.getVillageIds()) ? new ArrayList<>() :
+                        patientRequestDTO.getVillageIds().stream().map(String::valueOf).collect(Collectors.toList()),
+                pageable);
+        if (!callRegisters.getContent().isEmpty() && Objects.isNull(patientRequestDTO.getSearchText())) {
+            patientDetails = fhirServiceApiInterface.getPatientNcdListByPatientIds(CommonUtil.getAuthToken(),
+                    CommonUtil.getClient(), callRegisters.stream().map(
+                                    callRegister -> callRegister.get(FieldConstants.PATIENT_ID).toString())
+                            .collect(Collectors.toSet()));
+        }
+        List<FollowUpDTO> followUpList = constructFollowUpList(callRegisters, patientDetails,
+                Constants.MEDICAL_REVIEW);
+        Long totalCount = (Constants.ZERO == patientRequestDTO.getSkip()) ? callRegisters.getTotalElements() : null;
+        return new ResponseListDTO<>(followUpList, totalCount);
+    }
+
+    /**
+     * <p>
+     *  Method to calculate date filter for followup based on date range.
+     * </p>
+     * @param patientRequestDTO - Contains data about a patient request.
+     * @return - Returns map contains start and end date.
+     */
+    private Map<String, String> getFollowupDateFilter(PatientRequestDTO patientRequestDTO) {
+        Map<String, String> dateFilter = new HashMap<>();
+        String userTimezone = UserContextHolder.getUserDto().getTimezone().getOffset();
+        if (!Objects.isNull(patientRequestDTO.getDateRange())) {
+            if (Constants.FOLLOWUP_DAILY.equals(patientRequestDTO.getDateRange())) {
+                dateFilter.put(Constants.START_DATE,
+                        DateUtil.getUserTimezoneTime(userTimezone, Constants.ZERO, Constants.BOOLEAN_FALSE));
+                dateFilter.put(Constants.END_DATE,
+                        DateUtil.getUserTimezoneTime(userTimezone, Constants.ZERO, Constants.BOOLEAN_TRUE));
+            } else if (Constants.DASHBOARD_YESTERDAY.equals(patientRequestDTO.getDateRange())) {
+                dateFilter.put(Constants.START_DATE,
+                        DateUtil.getUserTimezoneTime(userTimezone, Constants.ONE, Constants.BOOLEAN_FALSE));
+                dateFilter.put(Constants.END_DATE,
+                        DateUtil.getUserTimezoneTime(userTimezone, Constants.ONE,  Constants.BOOLEAN_TRUE));
+            } else if (Constants.FOLLOWUP_WEEKLY.equals(patientRequestDTO.getDateRange())) {
+                String startDate = DateUtil.getStartDayOfWeekByUserTimeZone(userTimezone);
+                String endDate = DateUtil.convertDateToString(
+                        DateUtil.addDateWithTimezone(DateUtil.formatDate(startDate), Constants.SEVEN, userTimezone));
+                dateFilter.put(Constants.START_DATE, startDate);
+                dateFilter.put(Constants.END_DATE, endDate);
+            } else if (Constants.FOLLOWUP_MONTHLY.equals(patientRequestDTO.getDateRange())) {
+                dateFilter.put(Constants.START_DATE, DateUtil.getStartDayOfMonthByUserTimeZone(userTimezone));
+                dateFilter.put(Constants.END_DATE, DateUtil.getUserTimezoneTime(userTimezone,
+                        Constants.ZERO,  Constants.BOOLEAN_TRUE));
+            }
+        } else if (!Objects.isNull(patientRequestDTO.getCustomDate())
+                && !Objects.isNull(patientRequestDTO.getCustomDate().get(Constants.START_DATE))
+                && !Objects.isNull(patientRequestDTO.getCustomDate().get(Constants.END_DATE))) {
+            Calendar calendar = Calendar.getInstance();
+            calendar.setTime(patientRequestDTO.getCustomDate().get(Constants.START_DATE));
+            dateFilter.put(Constants.START_DATE, DateUtil.getISOString(calendar));
+            calendar.setTime(patientRequestDTO.getCustomDate().get(Constants.END_DATE));
+            dateFilter.put(Constants.END_DATE, DateUtil.getISOString(calendar));
+        }
+        return dateFilter;
+    }
+
+    /**
+     * Construct the followup list
+     *
+     * @param callRegisters the call register details as a page object
+     * @param patientDetails patient details of the call register
+     * @param type appointment type
+     * @return the followup list
+     */
+    private List<FollowUpDTO> constructFollowUpList(Page<Map<String, Object>> callRegisters,
+                                                    Map<String, PatientDetailsDTO> patientDetails, String type) {
+        ModelMapper mapper = new ModelMapper();
+        mapper.getConfiguration().setMatchingStrategy(MatchingStrategies.STRICT);
+        return callRegisters.getContent().stream().map(callRegister -> {
+            PatientDetailsDTO patientDetail = patientDetails.get(callRegister.get(FieldConstants.PATIENT_ID).toString());
+            if (Objects.nonNull(patientDetail)) {
+                FollowUpDTO followUpDetail = mapper.map(patientDetail, FollowUpDTO.class);
+                followUpDetail.setRetryAttempts(Objects.nonNull(callRegister.get(FieldConstants.ATTEMPTS))
+                        ? followUpCallAttempts - Integer.parseInt(callRegister.get(FieldConstants.ATTEMPTS).toString())
+                        : followUpCallAttempts);
+                switch (type) {
+                    case (Constants.REFERRED) -> {
+                        long dateDiff = 0;
+                        if (Objects.nonNull(callRegister.get(FieldConstants.SCREENING_DATE_TIME))) {
+                            dateDiff = DateUtil.daysSincePast(Date.from(
+                                    Instant.parse(callRegister.get(FieldConstants.SCREENING_DATE_TIME).toString())));
+                        }
+                        if (screeningFollowupRemainingDays < dateDiff) {
+                            followUpDetail.setReferredDateSince(dateDiff - screeningFollowupRemainingDays);
+                        }
+                        if (Boolean.TRUE.equals(callRegister.get(FieldConstants.IS_COMPLETED))) {
+                            followUpDetail.setRetryAttempts(followUpCallAttempts);
+                            followUpDetail.setCallCompleted(Boolean.FALSE);
+                        }
+                    }
+                    case (Constants.ASSESSMENT) -> {
+                        long dateDiff = 0L;
+                        if (Objects.nonNull(callRegister.get(FieldConstants.ASSESSMENT_DATE))) {
+                            dateDiff = DateUtil.daysSincePast(Date.from(
+                                    Instant.parse(callRegister.get(FieldConstants.ASSESSMENT_DATE).toString())));
+                        }
+                        if (assessmentFollowupRemainingDays < dateDiff) {
+                            followUpDetail.setReferredDateSince(dateDiff - assessmentFollowupRemainingDays);
+                        }
+                    }
+                    case (Constants.LOST_TO_FOLLOW_UP) -> {
+                        List<String> overDueCategories = new ArrayList<>();
+                        Date currentDate = DateUtil.formatDate(
+                                DateUtil.getISOStringWithoutMillisecond(Calendar.getInstance()),
+                                Constants.DATE_FORMAT_WITHOUT_MILLISECOND);
+                        String nextBpAssessmentDate =
+                                Objects.isNull(callRegister.get(FieldConstants.NEXT_BP_ASSESSMENT_DATE))
+                                        ? null : callRegister.get(FieldConstants.NEXT_BP_ASSESSMENT_DATE).toString();
+                        String nextBgAssessmentDate =
+                                Objects.isNull(callRegister.get(FieldConstants.NEXT_BG_ASSESSMENT_DATE))
+                                        ? null : callRegister.get(FieldConstants.NEXT_BG_ASSESSMENT_DATE).toString();
+                        String nextMedicalReviewDate =
+                                Objects.isNull(callRegister.get(FieldConstants.NEXT_MEDICAL_REVIEW_DATE))
+                                        ? null : callRegister.get(FieldConstants.NEXT_MEDICAL_REVIEW_DATE).toString();
+                        String dueDate = Objects.isNull(callRegister.get(FieldConstants.DUE_DATE))
+                                ? null : callRegister.get(FieldConstants.DUE_DATE).toString();
+                        if (Objects.nonNull(currentDate) && ((Objects.nonNull(nextBpAssessmentDate)
+                                && (DateUtil.getCalendarDiff(DateUtil.formatDate(nextBpAssessmentDate),
+                                currentDate) >= lostToFollowupRemainingDays))
+                                || (Objects.nonNull(nextBgAssessmentDate)
+                                && (DateUtil.getCalendarDiff(DateUtil.formatDate(nextBgAssessmentDate),
+                                currentDate) >= lostToFollowupRemainingDays)))) {
+                            overDueCategories.add(Constants.ASSESSMENT);
+                        }
+                        if (Objects.nonNull(nextMedicalReviewDate) && Objects.nonNull(currentDate)
+                                && (DateUtil.getCalendarDiff(DateUtil.formatDate(nextMedicalReviewDate), currentDate))
+                                >= lostToFollowupRemainingDays) {
+                            overDueCategories.add(Constants.MEDICAL_REVIEW);
+                        }
+                        followUpDetail.setOverDueCategories(overDueCategories);
+                        if (Objects.nonNull(dueDate) && Objects.nonNull(currentDate)) {
+                            followUpDetail.setNoOfDueDays(DateUtil.getCalendarDiff(DateUtil.formatDate(dueDate),
+                                    currentDate));
+                        }
+                        if (Boolean.TRUE.equals(callRegister.get(FieldConstants.IS_COMPLETED))) {
+                            followUpDetail.setRetryAttempts(followUpCallAttempts);
+                            followUpDetail.setCallCompleted(Boolean.FALSE);
+                        }
+                    }
+                    case (Constants.MEDICAL_REVIEW) -> {
+                        String nextMedicalReviewDate =
+                                Objects.isNull(callRegister.get(FieldConstants.NEXT_MEDICAL_REVIEW_DATE))
+                                        ? null : callRegister.get(FieldConstants.NEXT_MEDICAL_REVIEW_DATE).toString();
+                        long dateDiff = DateUtil.daysSincePast(DateUtil.formatDate(nextMedicalReviewDate));
+                        if (medicalReviewFollowupRemainingDays < dateDiff) {
+                            followUpDetail.setReferredDateSince(dateDiff - medicalReviewFollowupRemainingDays);
+                        }
+                        followUpDetail.setNextMedicalReviewDate(DateUtil.formatDate(nextMedicalReviewDate));
+                    }
+                }
+                followUpDetail.setCountyName(String.valueOf(callRegister.get(FieldConstants.DISTRICT_NAME)));
+                followUpDetail.setSubCountyName(String.valueOf(callRegister.get(FieldConstants.CHIEFDOM_NAME)));
+                followUpDetail.setCommunityHealthUnitName(String.valueOf(
+                        callRegister.get(FieldConstants.HEALTH_FACILITY_NAME)));
+                followUpDetail.setVillageName(String.valueOf(callRegister.get(FieldConstants.VILLAGE_NAME)));
+                if (Objects.nonNull(callRegister.get(FieldConstants.NEXT_BP_ASSESSMENT_DATE))) {
+                    followUpDetail.setNextBpAssessmentDate(
+                            DateUtil.formatDate(callRegister.get(FieldConstants.NEXT_BP_ASSESSMENT_DATE).toString(),
+                                    Constants.DATE_FORMAT_WITHOUT_MILLISECOND));
+                }
+                if (Objects.nonNull(callRegister.get(FieldConstants.NEXT_BG_ASSESSMENT_DATE))) {
+                    followUpDetail.setNextBgAssessmentDate(
+                            DateUtil.formatDate(callRegister.get(FieldConstants.NEXT_BG_ASSESSMENT_DATE).toString(),
+                                    Constants.DATE_FORMAT_WITHOUT_MILLISECOND));
+                }
+                if (Objects.nonNull(callRegister.get(FieldConstants.NEXT_MEDICAL_REVIEW_DATE))) {
+                    followUpDetail.setNextMedicalReviewDate(
+                            DateUtil.formatDate(callRegister.get(FieldConstants.NEXT_MEDICAL_REVIEW_DATE).toString(),
+                                    Constants.DATE_FORMAT_WITHOUT_MILLISECOND));
+                }
+                if (Objects.nonNull(callRegister.get(FieldConstants.SCREENING_DATE_TIME))) {
+                    followUpDetail.setScreeningDateTime(
+                            DateUtil.formatDate(callRegister.get(FieldConstants.SCREENING_DATE_TIME).toString(),
+                                    Constants.DATE_FORMAT_WITHOUT_MILLISECOND));
+                }
+                if (Objects.nonNull(callRegister.get(FieldConstants.ASSESSMENT_DATE))) {
+                    followUpDetail.setAssessmentDate(
+                            DateUtil.formatDate(callRegister.get(FieldConstants.ASSESSMENT_DATE).toString(),
+                                    Constants.DATE_FORMAT_WITHOUT_MILLISECOND));
+                }
+                return followUpDetail;
+            }
+            return null;
+        }).toList();
+    }
+
+    /**
+     * Create the sort list based on the screening date, attempts and patient id.
+     *
+     * @param sorts             the sort list to add sort fields
+     * @param patientRequestDTO patientRequestDTO to get sort fields conditions.
+     * @param type the sort type
+     */
+    private void addSorting(List<Sort.Order> sorts, PatientRequestDTO patientRequestDTO, String type) {
+        switch (type) {
+            case (Constants.REFERRED) -> {
+                if (!Objects.isNull(patientRequestDTO.getSort())
+                        && Boolean.TRUE.equals(patientRequestDTO.getSort().getIsScreeningDueDate())) {
+                    sorts.add(new Sort.Order(Sort.Direction.DESC, FieldConstants.SCREENING_DATE_TIME));
+                } else if (!Objects.isNull(patientRequestDTO.getSort()) &&
+                        Boolean.FALSE.equals(patientRequestDTO.getSort().getIsScreeningDueDate())) {
+                    sorts.add(new Sort.Order(Sort.Direction.ASC, FieldConstants.SCREENING_DATE_TIME));
+                } else {
+                    sorts.add(new Sort.Order(Sort.Direction.ASC, FieldConstants.ATTEMPTS));
+                    sorts.add(new Sort.Order(Sort.Direction.ASC, FieldConstants.SCREENING_DATE_TIME));
+                }
+                sorts.add(new Sort.Order(Sort.Direction.DESC, FieldConstants.PATIENT_ID));
+            }
+            case (Constants.ASSESSMENT) -> {
+                if (!Objects.isNull(patientRequestDTO.getSort())
+                        && Boolean.TRUE.equals(patientRequestDTO.getSort().getIsAssessmentDueDate())) {
+                    sorts.add(new Sort.Order(Sort.Direction.DESC, FieldConstants.ASSESSMENT_DATE));
+                } else {
+                    sorts.add(new Sort.Order(Sort.Direction.ASC, FieldConstants.ATTEMPTS));
+                    sorts.add(new Sort.Order(Sort.Direction.ASC, FieldConstants.ASSESSMENT_DATE));
+                }
+            }
+            case (Constants.LOST_TO_FOLLOW_UP) -> {
+                if (Objects.nonNull(patientRequestDTO.getSort())
+                        && Boolean.TRUE.equals(patientRequestDTO.getSort().getIsMedicalReviewDueDate())) {
+                    sorts.add(new Sort.Order(Sort.Direction.DESC, FieldConstants.NEXT_MEDICAL_REVIEW_DATE));
+                } else if (Objects.nonNull(patientRequestDTO.getSort())
+                        && Boolean.TRUE.equals(patientRequestDTO.getSort().getIsAssessmentDueDate())) {
+                    sorts.add(new Sort.Order(Sort.Direction.DESC, FieldConstants.NEXT_BP_ASSESSMENT_DATE));
+                } else {
+                    sorts.add(new Sort.Order(Sort.Direction.ASC, FieldConstants.ATTEMPTS));
+                    sorts.add(new Sort.Order(Sort.Direction.DESC, FieldConstants.NEXT_MEDICAL_REVIEW_DATE));
+                    sorts.add(new Sort.Order(Sort.Direction.DESC, FieldConstants.PATIENT_ID));
+                }
+            }
+            case (Constants.MEDICAL_REVIEW) -> {
+                if(!Objects.isNull(patientRequestDTO.getSort()) &&
+                        Boolean.TRUE.equals(patientRequestDTO.getSort().getIsMedicalReviewDueDate())) {
+                    sorts.add(new Sort.Order(Sort.Direction.DESC, FieldConstants.NEXT_MEDICAL_REVIEW_DATE));
+                } else {
+                    sorts.add(new Sort.Order(Sort.Direction.ASC, FieldConstants.ATTEMPTS));
+                    sorts.add(new Sort.Order(Sort.Direction.ASC, FieldConstants.NEXT_MEDICAL_REVIEW_DATE));
+                }
+            }
+        }
+    }
+
 }

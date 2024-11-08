@@ -11,6 +11,7 @@ import com.mdtlabs.coreplatform.spiceservice.common.TestConstants;
 import com.mdtlabs.coreplatform.spiceservice.common.TestDataProvider;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.BioDataDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.ScreeningLogRequestDTO;
+import com.mdtlabs.coreplatform.spiceservice.common.dto.ScreeningLogResponseDTO;
 import com.mdtlabs.coreplatform.spiceservice.customizedmodules.service.CustomizedModulesService;
 import com.mdtlabs.coreplatform.spiceservice.screening.service.impl.ScreeningServiceImpl;
 
@@ -49,15 +50,14 @@ class ScreeningServiceTest {
         //given
         ScreeningLogRequestDTO requestDTO = new ScreeningLogRequestDTO();
         requestDTO.setCustomizedWorkflows(List.of(Map.of(Constants.ID, Constants.STRING_FIVE)));
-        BioDataDTO response;
-        BioDataDTO bioDataDTO = new BioDataDTO();
-        bioDataDTO.setMemberReference(Constants.STRING_FIVE);
+        ScreeningLogResponseDTO response;
 
         //when
         doNothing().when(customizedModulesService).createCustomizedModules(requestDTO.getCustomizedWorkflows(),
                 Constants.WORKFLOW_SCREENING, Constants.STRING_ONE, Constants.STRING_ONE);
         when(fhirServiceApiInterface.screeningCreate(CommonUtil.getAuthToken(), CommonUtil.getClient(), requestDTO))
-                .thenReturn(bioDataDTO);
+                .thenReturn(new ScreeningLogResponseDTO());
+
         response = screeningService.processScreeningLog(requestDTO, null);
         Assertions.assertNotNull(response);
         TestDataProvider.cleanUp();

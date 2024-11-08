@@ -1,6 +1,8 @@
 package com.mdtlabs.coreplatform.spiceservice.common.dto;
 
+import java.util.Date;
 import java.util.List;
+import java.util.Map;
 
 import lombok.Data;
 
@@ -61,5 +63,11 @@ public class PatientRequestDTO {
     private Long tenantId;
 
     private String memberReference;
+
+    private List<Integer> remainingAttempts;
+
+    private String dateRange;
+
+    private Map<String, Date> customDate;
 }
 

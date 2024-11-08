@@ -105,6 +105,21 @@ public class PatientController {
     }
 
     /**
+     * Retrieves a list of patients based on the provided criteria.
+     * <p>
+     * This endpoint accepts a {@link RequestDTO} as criteria for searching and returns a list of patients
+     * matching the criteria.
+     * </p>
+     *
+     * @param requestDTO The criteria for searching patients.
+     * @return A {@link SuccessResponse} containing a list of patients matching the criteria.
+     */
+    @PostMapping("/followup-list")
+    public List<PatientDTO> getPatient(@RequestBody RequestDTO requestDTO)  {
+        return patientService.getPatientList(requestDTO);
+    }
+
+    /**
      * Searches for patients based on the provided criteria.
      * <p>
      * Similar to the list endpoint, but may implement different search logic or return format.

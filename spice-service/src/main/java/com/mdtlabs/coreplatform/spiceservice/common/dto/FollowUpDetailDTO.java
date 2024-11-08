@@ -32,4 +32,5 @@ public class FollowUpDetailDTO {
 
     private String longitude;
 
+    private boolean isWrongNumber;
 }

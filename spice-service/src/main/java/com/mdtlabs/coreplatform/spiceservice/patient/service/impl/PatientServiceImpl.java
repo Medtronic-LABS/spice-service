@@ -1,5 +1,6 @@
 package com.mdtlabs.coreplatform.spiceservice.patient.service.impl;
 
+import java.util.ArrayList;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
@@ -23,6 +24,7 @@ import com.mdtlabs.coreplatform.spiceservice.common.dto.DiagnosisDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.DiagnosisDTO.DiseaseDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.FollowUpDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.HealthFacilityDTO;
+import com.mdtlabs.coreplatform.spiceservice.common.dto.HouseholdDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.PatientDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.PatientDetailsDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.PatientRequestDTO;
@@ -113,6 +115,29 @@ public class PatientServiceImpl implements PatientService {
                 CommonUtil.getAuthToken(), CommonUtil.getClient(), UserSelectedTenantContextHolder.get());
         patientRequestDTO.setVillageIds(villageIds);
         return fhirServiceApiInterface.getPatientList(CommonUtil.getAuthToken(), CommonUtil.getClient(), patientRequestDTO);
+    }
+
+    /**
+     * To get patient list
+     *
+     * @param requestDTO
+     * @return The method is returning a PatientRequestDTO object.
+     */
+    @Override
+    public List<PatientDTO> getPatientList(RequestDTO requestDTO) {
+        List<PatientDTO> patientList = new ArrayList<>();
+        List<PatientDTO> patientResponseList;
+        int skip = Constants.OFFLINE_RESOURCE_LIST_SKIP;
+        int limit = Constants.OFFLINE_RESOURCE_LIST_LIMIT;
+        do {
+            requestDTO.setSkip(skip);
+            requestDTO.setLimit(limit);
+            patientResponseList = fhirServiceApiInterface.getPatientList(CommonUtil.getAuthToken(),
+                    CommonUtil.getClient(), requestDTO);
+            patientList.addAll(patientResponseList);
+            skip += limit;
+        } while (!patientResponseList.isEmpty());
+        return patientList;
     }
 
     /**

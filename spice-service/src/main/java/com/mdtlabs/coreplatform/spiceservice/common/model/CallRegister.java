@@ -82,6 +82,21 @@ public class CallRegister extends BaseEntity {
     @Column(name = FieldConstants.VILLAGE_ID)
     private String villageId;
 
+    @Column(name = FieldConstants.IS_INITIATED)
+    private Boolean isInitiated;
+
+    @Column(name = FieldConstants.SCREENING_DATE_TIME)
+    private Date screeningDateTime;
+
+    @Column(name = FieldConstants.ASSESSMENT_DATE)
+    private Date assessmentDate;
+
+    @Column(name = FieldConstants.NEXT_BP_ASSESSMENT_DATE)
+    private Date nextBPAssessmentDate;
+
+    @Column(name = FieldConstants.NEXT_BG_ASSESSMENT_DATE)
+    private Date nextBGAssessmentTime;
+
     @Enumerated(EnumType.STRING)
     @Column(name = FieldConstants.FIRST_INTERACTION_MODE)
     private InteractionMode firstInteractionMode;

@@ -63,6 +63,8 @@ public class Constants {
 
     public static final String SUCCESSFUL = "SUCCESSFUL";
     public static final String UN_SUCCESSFUL = "UN_SUCCESSFUL";
+    public static final String UN_ANSWERED = "UN_ANSWERED";
+    public static final String WRONG_NUMBER = "WRONG_NUMBER";
 
     public static final Boolean BOOLEAN_TRUE = Boolean.TRUE;
     public static final Boolean BOOLEAN_FALSE = Boolean.FALSE;
@@ -319,6 +321,7 @@ public class Constants {
     public static final String RELATED_PERSON = "RelatedPerson";
     public static final String PATIENT = "Patient";
     public static final String INSTRUCTIONS = "instructions";
+    public static final String SCREENED = "SCREENED";
 
     //e-sign
     public static final String SCREENING_REQUEST = "screeningRequest";
@@ -329,6 +332,24 @@ public class Constants {
     public static final String SCREENING_FOLDER = "screening/";
     public static final String ENROLLMENT_FOLDER = "enrollment/";
     public static final String ENROLLMENT_FORMAT = "enrollmentsign.jpeg";
+
+    // Dashboard sort fields
+    public static final String DASHBOARD_MONTH = "month";
+    public static final String DASHBOARD_YESTERDAY = "yesterday";
+    public static final String DASHBOARD_WEEK = "week";
+    public static final String FOLLOWUP_DAILY = "daily";
+    public static final String FOLLOWUP_WEEKLY = "weekly";
+    public static final String FOLLOWUP_MONTHLY = "monthly";
+
+    // Call register constants
+    public static final String REFERRED_SITE_ID = "referredSiteId";
+
+    // others
+    public static final String PATIENT_IDS = "patientIds";
+    public static final String RETRY_ATTEMPTS = "retryAttempts";
+    public static final String CALL_REGISTER_COUNT = "callRegisterCount";
+    public static final String DATE_FORMAT_WITHOUT_MILLISECOND = "yyyy-MM-dd'T'HH:mm:ss";
+    public static final String LOST_TO_FOLLOW_UP = "LOST_TO_FOLLOW_UP";
     public static final String ASSESSMENT_COMPLETED = "ASSESSMENT_COMPLETED";
     public static final String MINIMAL = "Minimal";
     public static final String MILD = "Mild";

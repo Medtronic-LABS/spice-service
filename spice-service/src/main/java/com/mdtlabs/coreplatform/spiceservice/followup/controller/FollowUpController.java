@@ -1,11 +1,15 @@
 package com.mdtlabs.coreplatform.spiceservice.followup.controller;
 
+import com.mdtlabs.coreplatform.commonservice.common.model.dto.ResponseListDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.FollowUpCriteria;
+import com.mdtlabs.coreplatform.spiceservice.common.dto.PatientRequestDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.RequestDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.FollowUpDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.enumeration.InteractionMode;
 import com.mdtlabs.coreplatform.spiceservice.followup.service.FollowUpService;
-import org.springframework.beans.factory.annotation.Autowired;
+import com.mdtlabs.coreplatform.spiceservice.message.SuccessCode;
+import com.mdtlabs.coreplatform.spiceservice.message.SuccessResponse;
+import org.springframework.http.HttpStatus;
 import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
@@ -95,5 +99,58 @@ public class FollowUpController {
     @PostMapping("/criteria")
     public FollowUpCriteria getFollowUpCriteria(@RequestBody RequestDTO request) {
         return followUpService.getFollowUpCriteria(request);
+    }
+
+    /**
+     * This method is used to get patient list for followup.
+     *
+     * @param patientRequestDTO - patient request dto
+     * @return List - list of FollowUpListDTO
+     */
+    @PostMapping("/screening-followup-list")
+    public SuccessResponse<FollowUpDTO> getPatientRequestDTO(@RequestBody PatientRequestDTO patientRequestDTO) {
+        ResponseListDTO<FollowUpDTO> response = followUpService.getScreeningFollowUpPatients(patientRequestDTO);
+        return new SuccessResponse<>(SuccessCode.GET_PATIENT_LIST, response.getData(), response.getTotalCount(),
+                HttpStatus.OK);
+    }
+
+    /**
+     * This method is used to get patient list for followup after assessment.
+     *
+     * @param patientTrackerDto - Dto
+     * @return List - list of FollowUpListDTO
+     */
+    @PostMapping("/assessment-followup-list")
+    public SuccessResponse<FollowUpDTO> getAssessmentFollowUpPatients(@RequestBody PatientRequestDTO patientTrackerDto) {
+        ResponseListDTO<FollowUpDTO> response = followUpService.getAssessmentFollowUpPatients(patientTrackerDto);
+        return new SuccessResponse<>(SuccessCode.GET_PATIENT_LIST, response.getData(), response.getTotalCount(),
+                HttpStatus.OK);
+    }
+
+    /**
+     * This method is used to get patient list for followup after medical review.
+     *
+     * @param patientRequestDTO
+     * @return List - list of FollowUpListDTO
+     */
+    @PostMapping("/lost-to-followup-list")
+    public SuccessResponse<FollowUpDTO> getLostToFollowUpPatients(@RequestBody PatientRequestDTO patientRequestDTO) {
+        ResponseListDTO<FollowUpDTO> response = followUpService.getLostToFollowUpPatients(patientRequestDTO);
+        return new SuccessResponse<>(SuccessCode.GET_PATIENT_LIST, response.getData(), response.getTotalCount(),
+                HttpStatus.OK);
+    }
+
+    /**
+     * This method is used to get patient list for followup after medical review.
+     *
+     * @param patientRequestDTO
+     * @return List - list of FollowUpListDTO
+     */
+    @PostMapping("/medical-review-followup-list")
+    public SuccessResponse<FollowUpDTO> getMedicalReviewFollowUpPatients(
+            @RequestBody PatientRequestDTO patientRequestDTO) {
+        ResponseListDTO<FollowUpDTO> response = followUpService.getMedicalReviewFollowUpPatients(patientRequestDTO);
+        return new SuccessResponse<>(SuccessCode.GET_PATIENT_LIST, response.getData(), response.getTotalCount(),
+                HttpStatus.OK);
     }
 }

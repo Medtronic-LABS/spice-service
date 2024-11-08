@@ -7,6 +7,8 @@ import java.util.Set;
 
 import com.mdtlabs.coreplatform.spiceservice.common.Constants;
 import com.mdtlabs.coreplatform.spiceservice.common.enumeration.AppointmentType;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
@@ -55,6 +57,140 @@ public interface CallRegisterRepository extends JpaRepository<CallRegister, Long
             " (COALESCE(:villageIds) is null OR (cr.village_id in (:villageIds)))" +
             " and (cast(:startDate as Date) is null OR " +
             "(crd.call_date >= :startDate and crd.call_date <= :endDate))";
+
+    String GET_PATIENTS_BY_SCREENING_DATE_TIME = "SELECT CR.*, VILLAGE.ID AS VILLAGE_ID, VILLAGE.NAME AS VILLAGE_NAME, " +
+            " HF.ID AS HEALTH_FACILITY_ID, HF.NAME AS HEALTH_FACILITY_NAME, CF.ID AS CHIEFDOM_ID, " +
+            " CF.NAME AS CHIEFDOM_NAME, DT.ID AS DISTRICT_ID, DT.NAME AS DISTRICT_NAME FROM CALL_REGISTER CR " +
+            " LEFT JOIN VILLAGE ON VILLAGE.ID = CAST(CR.VILLAGE_ID AS INTEGER) " +
+            " LEFT JOIN HEALTH_FACILITY HF ON HF.FHIR_ID = CR.REFERRED_SITE_ID " +
+            " LEFT JOIN CHIEFDOM CF ON CF.ID = HF.CHIEFDOM_ID " +
+            " LEFT JOIN DISTRICT DT ON DT.ID = HF.DISTRICT_ID " +
+            " WHERE (COALESCE(:referredSiteId) is null OR CR.REFERRED_SITE_ID = :referredSiteId) " +
+            " AND CR.\"type\" = :type AND CR.IS_COMPLETED = :isCompleted AND CR.IS_DELETED = FALSE " +
+            " AND (((:retryAttempts) IS NULL OR (CASE WHEN CR.IS_COMPLETED = true " +
+            " THEN 0 ELSE CR.ATTEMPTS END) IN (:retryAttempts)) OR ((:callRegisterCount) = 0 " +
+            " AND CR.ATTEMPTS IS NULL)) " +
+            " AND (CAST(:startDate AS DATE) IS NULL OR CR.SCREENING_DATE_TIME >= CAST(:startDate AS DATE)) " +
+            " AND (CAST(:endDate AS DATE) IS NULL OR CR.SCREENING_DATE_TIME <= CAST(:endDate AS DATE)) " +
+            " AND (COALESCE(:patientIds) IS NULL OR CR.PATIENT_ID IN (:patientIds)) " +
+            " AND (COALESCE(:villageIds) IS NULL OR CR.VILLAGE_ID IN (:villageIds)) ";
+
+    String GET_ASSESSMENT_CALL_REGISTERS = " SELECT CR.*, VILLAGE.ID AS VILLAGE_ID, VILLAGE.NAME AS VILLAGE_NAME, " +
+            " HF.ID AS HEALTH_FACILITY_ID, HF.NAME AS HEALTH_FACILITY_NAME, CF.ID AS CHIEFDOM_ID, " +
+            " CF.NAME AS CHIEFDOM_NAME, DT.ID AS DISTRICT_ID, DT.NAME AS DISTRICT_NAME, " +
+            " CASE WHEN CAST(CR.NEXT_BG_ASSESSMENT_DATE AS DATE) IS NULL THEN CR.NEXT_BP_ASSESSMENT_DATE " +
+            " WHEN CAST(CR.NEXT_BP_ASSESSMENT_DATE AS DATE) IS NULL THEN CR.NEXT_BG_ASSESSMENT_DATE " +
+            " WHEN CAST(CR.NEXT_BP_ASSESSMENT_DATE AS DATE) > CAST(CR.NEXT_BG_ASSESSMENT_DATE AS DATE) AND " +
+            " CAST(CR.NEXT_BP_ASSESSMENT_DATE AS DATE) <= CURRENT_DATE " +
+            " THEN CR.NEXT_BP_ASSESSMENT_DATE ELSE CR.NEXT_BG_ASSESSMENT_DATE END AS ASSESSMENT_DATE " +
+            " FROM CALL_REGISTER CR " +
+            " LEFT JOIN VILLAGE ON VILLAGE.ID = CAST(CR.VILLAGE_ID AS INTEGER) " +
+            " LEFT JOIN HEALTH_FACILITY HF ON HF.FHIR_ID = CR.REFERRED_SITE_ID " +
+            " LEFT JOIN CHIEFDOM CF ON CF.ID = HF.CHIEFDOM_ID " +
+            " LEFT JOIN DISTRICT DT ON DT.ID = HF.DISTRICT_ID " +
+            " WHERE (COALESCE(:referredSiteId) is null OR CR.REFERRED_SITE_ID = :referredSiteId) " +
+            " AND CR.\"type\" = :type AND CR.IS_COMPLETED = :isCompleted AND CR.IS_DELETED = FALSE " +
+            " AND (((:retryAttempts) IS NULL OR (CASE WHEN CR.IS_COMPLETED = TRUE " +
+            " THEN 0 ELSE CR.ATTEMPTS END) IN (:retryAttempts)) OR ((:callRegisterCount) = 0 " +
+            " AND CR.ATTEMPTS IS NULL)) " +
+            " AND ((CR.NEXT_BG_ASSESSMENT_DATE IS NOT NULL AND CAST(CR.NEXT_BG_ASSESSMENT_DATE AS DATE) <= CURRENT_DATE) " +
+            " OR (CR.NEXT_BP_ASSESSMENT_DATE IS NOT NULL AND CAST(CR.NEXT_BP_ASSESSMENT_DATE AS DATE) <= CURRENT_DATE)) " +
+            " AND (CAST(:startDate AS DATE) IS NULL AND CAST(:endDate AS DATE) IS NULL " +
+            " OR CASE WHEN CR.NEXT_BG_ASSESSMENT_DATE IS NULL " +
+            " THEN CR.NEXT_BP_ASSESSMENT_DATE >= CAST(:startDate AS DATE) " +
+            " AND CR.NEXT_BP_ASSESSMENT_DATE <= CAST(:endDate AS DATE) " +
+            " WHEN CR.NEXT_BP_ASSESSMENT_DATE IS NULL " +
+            " THEN CR.NEXT_BG_ASSESSMENT_DATE >= CAST(:startDate AS DATE) AND CR.NEXT_BG_ASSESSMENT_DATE <= CAST(:endDate AS DATE) " +
+            " WHEN CR.NEXT_BP_ASSESSMENT_DATE > CR.NEXT_BG_ASSESSMENT_DATE AND CR.NEXT_BP_ASSESSMENT_DATE <= CURRENT_DATE " +
+            " THEN CR.NEXT_BP_ASSESSMENT_DATE >= CAST(:startDate AS DATE) AND CR.NEXT_BP_ASSESSMENT_DATE <= CAST(:endDate AS DATE) " +
+            " ELSE CR.NEXT_BG_ASSESSMENT_DATE >= CAST(:startDate AS DATE) AND CR.NEXT_BG_ASSESSMENT_DATE <= CAST(:endDate AS DATE) END ) " +
+            " AND (COALESCE(:patientIds) IS NULL OR CR.PATIENT_ID IN (:patientIds)) " +
+            " AND (COALESCE(:villageIds) IS NULL OR CR.VILLAGE_ID IN (:villageIds)) ";
+
+    String GET_LOST_TO_FOLLOWUP_CALL_REGISTERS = " SELECT CR.*, " +
+            " CASE WHEN CR.IS_COMPLETED = FALSE THEN CR.ID ELSE NULL END AS ID, " +
+            " CASE WHEN CAST(CR.NEXT_MEDICAL_REVIEW_DATE AS TIMESTAMP) <= (CURRENT_TIMESTAMP - INTERVAL '90 day') " +
+            " THEN CAST(CR.NEXT_MEDICAL_REVIEW_DATE AS TIMESTAMP) ELSE NULL END AS NEXT_MEDICAL_REVIEW_DATE, " +
+            " CASE WHEN CAST(CR.NEXT_BG_ASSESSMENT_DATE AS TIMESTAMP) <= (CURRENT_TIMESTAMP - INTERVAL '90 day') " +
+            " THEN CAST(CR.NEXT_BG_ASSESSMENT_DATE AS TIMESTAMP) ELSE NULL END AS NEXT_BG_ASSESSMENT_DATE, " +
+            " CASE WHEN CAST(CR.NEXT_BP_ASSESSMENT_DATE AS TIMESTAMP) <= (CURRENT_TIMESTAMP - INTERVAL '90 day') " +
+            " THEN CAST(CR.NEXT_BP_ASSESSMENT_DATE AS TIMESTAMP) ELSE NULL END AS NEXT_BP_ASSESSMENT_DATE , " +
+            " GREATEST(CASE " +
+            " WHEN CAST(CR.NEXT_MEDICAL_REVIEW_DATE AS TIMESTAMP) <= (CURRENT_TIMESTAMP - INTERVAL '90 day') " +
+            " THEN CAST(CR.NEXT_MEDICAL_REVIEW_DATE AS TIMESTAMP) ELSE NULL END, CASE WHEN " +
+            " CAST(CR.NEXT_BP_ASSESSMENT_DATE AS TIMESTAMP) <= (CURRENT_TIMESTAMP - INTERVAL '90 day') " +
+            " THEN CAST(CR.NEXT_BP_ASSESSMENT_DATE AS TIMESTAMP) ELSE NULL END , CASE " +
+            " WHEN CAST(CR.NEXT_BG_ASSESSMENT_DATE AS TIMESTAMP) <= (CURRENT_TIMESTAMP - INTERVAL '90 day') " +
+            " THEN CAST(CR.NEXT_BG_ASSESSMENT_DATE as TIMESTAMP) ELSE NULL END) " +
+            " AS DUE_DATE , " +
+            " VILLAGE.ID AS VILLAGE_ID, VILLAGE.NAME AS VILLAGE_NAME, " +
+            " HF.ID AS HEALTH_FACILITY_ID, HF.NAME AS HEALTH_FACILITY_NAME, CF.ID AS CHIEFDOM_ID, " +
+            " CF.NAME AS CHIEFDOM_NAME, DT.ID AS DISTRICT_ID, DT.NAME AS DISTRICT_NAME, " +
+            " CASE WHEN CAST(CR.NEXT_BG_ASSESSMENT_DATE AS DATE) IS NULL THEN CR.NEXT_BP_ASSESSMENT_DATE " +
+            " WHEN CAST(CR.NEXT_BP_ASSESSMENT_DATE AS DATE) IS NULL THEN CR.NEXT_BG_ASSESSMENT_DATE " +
+            " WHEN CAST(CR.NEXT_BP_ASSESSMENT_DATE AS DATE) > CAST(CR.NEXT_BG_ASSESSMENT_DATE AS DATE) AND " +
+            " CAST(CR.NEXT_BP_ASSESSMENT_DATE AS DATE) <= CURRENT_DATE " +
+            " THEN CR.NEXT_BP_ASSESSMENT_DATE ELSE CR.NEXT_BG_ASSESSMENT_DATE END AS ASSESSMENT_DATE " +
+            " FROM CALL_REGISTER CR " +
+            " LEFT JOIN VILLAGE ON VILLAGE.ID = CAST(CR.VILLAGE_ID AS INTEGER) " +
+            " LEFT JOIN HEALTH_FACILITY HF ON HF.FHIR_ID = CR.REFERRED_SITE_ID " +
+            " LEFT JOIN CHIEFDOM CF ON CF.ID = HF.CHIEFDOM_ID " +
+            " LEFT JOIN DISTRICT DT ON DT.ID = HF.DISTRICT_ID " +
+            " WHERE (COALESCE(:referredSiteId) is null OR CR.REFERRED_SITE_ID = :referredSiteId) " +
+            " AND CR.\"type\" = :type AND CR.IS_COMPLETED = :isCompleted AND CR.IS_DELETED = FALSE " +
+            " AND (((:retryAttempts) IS NULL OR (CASE WHEN CR.IS_COMPLETED = TRUE " +
+            " THEN 0 ELSE CR.ATTEMPTS END) IN (:retryAttempts)) OR ((:callRegisterCount) = 0 " +
+            " AND CR.ATTEMPTS IS NULL)) " +
+            " AND ((CR.NEXT_BP_ASSESSMENT_DATE IS NOT NULL AND " +
+            " CAST(CR.NEXT_BP_ASSESSMENT_DATE AS TIMESTAMP) <= CURRENT_TIMESTAMP - INTERVAL '90 day') OR " +
+            " (CR.NEXT_BG_ASSESSMENT_DATE IS NOT NULL AND " +
+            " CAST(NEXT_BG_ASSESSMENT_DATE AS TIMESTAMP) <= CURRENT_TIMESTAMP - INTERVAL '90 day') " +
+            " OR (CR.NEXT_MEDICAL_REVIEW_DATE IS NOT NULL AND " +
+            " CAST(NEXT_MEDICAL_REVIEW_DATE AS TIMESTAMP) <= CURRENT_TIMESTAMP - INTERVAL '90 day')) " +
+            " OR (CR.UPDATED_AT < CAST(CR.NEXT_MEDICAL_REVIEW_DATE AS TIMESTAMP) " +
+            " AND (CR.NEXT_MEDICAL_REVIEW_DATE IS NOT NULL AND " +
+            " CAST(CR.NEXT_MEDICAL_REVIEW_DATE AS TIMESTAMP) <= CURRENT_TIMESTAMP - INTERVAL '90 day')) " +
+            " OR (CR.UPDATED_AT < CAST(CR.NEXT_BP_ASSESSMENT_DATE AS TIMESTAMP) " +
+            " AND (CR.NEXT_BP_ASSESSMENT_DATE IS NOT NULL AND " +
+            " CAST(CR.NEXT_BP_ASSESSMENT_DATE AS TIMESTAMP) <= CURRENT_TIMESTAMP - INTERVAL '90 day'))" +
+            " OR (CR.UPDATED_AT < CAST(CR.NEXT_BG_ASSESSMENT_DATE AS TIMESTAMP) AND (CR.NEXT_BG_ASSESSMENT_DATE IS NOT NULL AND " +
+            " CAST(CR.NEXT_BG_ASSESSMENT_DATE AS TIMESTAMP) <= CURRENT_TIMESTAMP - INTERVAL '90 day')) " +
+            " AND ((CAST(:startDate AS DATE) IS NULL AND CAST(:endDate AS DATE) IS NULL) OR (GREATEST(CASE " +
+            " WHEN CAST(CR.NEXT_MEDICAL_REVIEW_DATE AS TIMESTAMP) <= (CURRENT_TIMESTAMP - INTERVAL '90 day') " +
+            " THEN CAST(CR.NEXT_MEDICAL_REVIEW_DATE AS TIMESTAMP) ELSE NULL END, CASE WHEN " +
+            " CAST(CR.NEXT_BP_ASSESSMENT_DATE AS TIMESTAMP) <= (CURRENT_TIMESTAMP - INTERVAL '90 day') " +
+            " THEN CAST(CR.NEXT_BP_ASSESSMENT_DATE AS TIMESTAMP) ELSE NULL END , CASE " +
+            " WHEN CAST(CR.NEXT_BG_ASSESSMENT_DATE AS TIMESTAMP) <= (CURRENT_TIMESTAMP - INTERVAL '90 day') " +
+            " THEN CAST(CR.NEXT_BG_ASSESSMENT_DATE AS TIMESTAMP) ELSE NULL END) >= (CAST(:startDate AS TIMESTAMP) " +
+            " - INTERVAL '90 day') AND GREATEST(CASE WHEN CAST(CR.NEXT_MEDICAL_REVIEW_DATE AS TIMESTAMP) <= " +
+            " (CURRENT_TIMESTAMP - INTERVAL '90 day') THEN CAST(CR.NEXT_MEDICAL_REVIEW_DATE AS TIMESTAMP) " +
+            " ELSE NULL END , " +
+            " CASE WHEN CAST(CR.NEXT_BP_ASSESSMENT_DATE AS TIMESTAMP) <= (CURRENT_TIMESTAMP - INTERVAL '90 day') " +
+            " THEN CAST(CR.NEXT_BP_ASSESSMENT_DATE AS TIMESTAMP) ELSE NULL END , " +
+            " CASE WHEN CAST(CR.NEXT_BG_ASSESSMENT_DATE AS TIMESTAMP) <= (CURRENT_TIMESTAMP - INTERVAL '90 day') " +
+            " THEN CAST(CR.NEXT_BG_ASSESSMENT_DATE AS TIMESTAMP) ELSE NULL END) " +
+            " <= (CAST(:endDate AS TIMESTAMP) - INTERVAL '90 day'))) " +
+            " AND (COALESCE(:patientIds) IS NULL OR CR.PATIENT_ID IN (:patientIds)) " +
+            " AND (COALESCE(:villageIds) IS NULL OR CR.VILLAGE_ID IN (:villageIds)) ";
+
+    String GET_MEDICAL_REVIEW_FOLLOWUP_LIST = "SELECT CR.*, VILLAGE.ID AS VILLAGE_ID, VILLAGE.NAME AS VILLAGE_NAME, " +
+            " HF.ID AS HEALTH_FACILITY_ID, HF.NAME AS HEALTH_FACILITY_NAME, CF.ID AS CHIEFDOM_ID, " +
+            " CF.NAME AS CHIEFDOM_NAME, DT.ID AS DISTRICT_ID, DT.NAME AS DISTRICT_NAME FROM CALL_REGISTER CR " +
+            " LEFT JOIN VILLAGE ON VILLAGE.ID = CAST(CR.VILLAGE_ID AS INTEGER) " +
+            " LEFT JOIN HEALTH_FACILITY HF ON HF.FHIR_ID = CR.REFERRED_SITE_ID " +
+            " LEFT JOIN CHIEFDOM CF ON CF.ID = HF.CHIEFDOM_ID " +
+            " LEFT JOIN DISTRICT DT ON DT.ID = HF.DISTRICT_ID " +
+            " WHERE (COALESCE(:referredSiteId) is null OR CR.REFERRED_SITE_ID = :referredSiteId) " +
+            " AND CR.\"type\" = :type AND CR.IS_COMPLETED = :isCompleted AND CR.IS_DELETED = FALSE " +
+            " AND (((:retryAttempts) IS NULL OR (CASE WHEN CR.IS_COMPLETED = true " +
+            " THEN 0 ELSE CR.ATTEMPTS END) IN (:retryAttempts)) OR ((:callRegisterCount) = 0 " +
+            " AND CR.ATTEMPTS IS NULL)) " +
+            " AND (CAST(:startDate AS DATE) IS NULL OR CR.NEXT_MEDICAL_REVIEW_DATE >= CAST(:startDate AS DATE)) " +
+            " AND (CAST(:endDate AS DATE) IS NULL OR CR.NEXT_MEDICAL_REVIEW_DATE <= CAST(:endDate AS DATE)) " +
+            " AND (COALESCE(:patientIds) IS NULL OR CR.PATIENT_ID IN (:patientIds)) " +
+            " AND (CAST(CR.NEXT_MEDICAL_REVIEW_DATE AS DATE) IS NOT NULL AND " +
+            " CAST(CR.NEXT_MEDICAL_REVIEW_DATE AS DATE) <= CURRENT_DATE) " +
+            " AND (COALESCE(:villageIds) IS NULL OR CR.VILLAGE_ID IN (:villageIds)) ";
 
     /**
      * Find a CallRegister by id
@@ -124,5 +260,116 @@ public interface CallRegisterRepository extends JpaRepository<CallRegister, Long
      * @return List<CallRegister>
      */
     List<CallRegister> findByMemberIdAndIsCompletedAndIsDeletedFalse(String memberId, Boolean isCompleted);
+
+    /**
+     * Fetch list of call register based on member id and is completed and type.
+     *
+     * @param memberId member id for call register
+     * @param type call type
+     * @return list of call register
+     */
+    List<CallRegister> findByMemberIdAndTypeAndIsDeletedFalseAndIsCompletedFalse(String memberId, AppointmentType type);
+
+    /**
+     * Fetch the call register details from the call register. It includes the chiefdom, district, health facility,
+     * village details.
+     *
+     * @param referredSiteId referred site id to fetch the call register details
+     * @param type AppointmentType to fetch the call register details
+     * @param isCompleted whether the call register is completed or not
+     * @param pageable pageable information contains the no of call register details to fetch and sort details
+     * @return the call register details as a page object.
+     */
+    @Query(value = GET_PATIENTS_BY_SCREENING_DATE_TIME, nativeQuery = true)
+    Page<Map<String, Object>> getScreeningCallRegister(@Param(Constants.REFERRED_SITE_ID) String referredSiteId,
+                                                       @Param(Constants.TYPE) String type,
+                                                       @Param(Constants.IS_COMPLETED) boolean isCompleted,
+                                                       @Param(Constants.RETRY_ATTEMPTS) List<Integer> retryAttempts,
+                                                       @Param(Constants.CALL_REGISTER_COUNT) int callRegisterCount,
+                                                       @Param(Constants.START_DATE) String startDate,
+                                                       @Param(Constants.END_DATE) String endDate,
+                                                       @Param(Constants.PATIENT_IDS) Set<String> patientIds,
+                                                       @Param(Constants.VILLAGE_IDS) List<String> villageIds,
+                                                       Pageable pageable);
+
+    /**
+     * Fetch the assessment call register details from the call register. It includes the chiefdom, district,
+     * health facility, village details.
+     *
+     * @param referredSiteId referred site id to fetch the call register details
+     * @param type AppointmentType to fetch the call register details
+     * @param isCompleted whether the call register is completed or not
+     * @param retryAttempts retry attempts to fetch the call register details
+     * @param callRegisterCount call register count to map with call register count
+     * @param startDate start date to fetch the call register details
+     * @param endDate end date
+     * @param patientIds patient ids
+     * @param pageable pageable information contains the no of call register details to fetch and sort details
+     * @return the call register details as a page object.
+     */
+    @Query(value = GET_ASSESSMENT_CALL_REGISTERS, nativeQuery = true)
+    Page<Map<String, Object>> getAssessmentCallRegister(@Param(Constants.REFERRED_SITE_ID) String referredSiteId,
+                                                        @Param(Constants.TYPE) String type,
+                                                        @Param(Constants.IS_COMPLETED) boolean isCompleted,
+                                                        @Param(Constants.RETRY_ATTEMPTS) List<Integer> retryAttempts,
+                                                        @Param(Constants.CALL_REGISTER_COUNT) int callRegisterCount,
+                                                        @Param(Constants.START_DATE) String startDate,
+                                                        @Param(Constants.END_DATE) String endDate,
+                                                        @Param(Constants.PATIENT_IDS) Set<String> patientIds,
+                                                        @Param(Constants.VILLAGE_IDS) List<String> villageIds,
+                                                        Pageable pageable);
+
+    /**
+     * Fetch the lost to follow up call register details from the call register. It includes the chiefdom, district,
+     * health facility, village details.
+     *
+     * @param referredSiteId referred site id to fetch the call register details
+     * @param isCompleted whether the call register is completed or not
+     * @param retryAttempts retry attempts to fetch the call register details
+     * @param callRegisterCount call register count to map with call register count
+     * @param startDate start date to fetch the call register details
+     * @param endDate end date
+     * @param patientIds patient ids
+     * @param pageable pageable information contains the no of call register details to fetch and sort details
+     * @return the call register details as a page object.
+     */
+    @Query(value = GET_LOST_TO_FOLLOWUP_CALL_REGISTERS, nativeQuery = true)
+    Page<Map<String, Object>> getLostToFollowUpCallRegister(@Param(Constants.TYPE) String type,
+                                                            @Param(Constants.REFERRED_SITE_ID) String referredSiteId,
+                                                            @Param(Constants.IS_COMPLETED) boolean isCompleted,
+                                                            @Param(Constants.RETRY_ATTEMPTS) List<Integer> retryAttempts,
+                                                            @Param(Constants.CALL_REGISTER_COUNT) int callRegisterCount,
+                                                            @Param(Constants.START_DATE) String startDate,
+                                                            @Param(Constants.END_DATE) String endDate,
+                                                            @Param(Constants.PATIENT_IDS) Set<String> patientIds,
+                                                            @Param(Constants.VILLAGE_IDS) List<String> villageIds,
+                                                            Pageable pageable);
+
+    /**
+     * Fetch the assessment call register details from the call register. It includes the chiefdom, district,
+     * health facility, village details.
+     *
+     * @param referredSiteId referred site id to fetch the call register details
+     * @param type AppointmentType to fetch the call register details
+     * @param isCompleted whether the call register is completed or not
+     * @param retryAttempts retry attempts to fetch the call register details
+     * @param callRegisterCount call register count to map with call register count
+     * @param startDate start date to fetch the call register details
+     * @param endDate end date
+     * @param patientIds patient ids
+     * @param pageable pageable information contains the no of call register details to fetch and sort details
+     * @return the call register details as a page object.
+     */
+    @Query(value = GET_MEDICAL_REVIEW_FOLLOWUP_LIST, nativeQuery = true)
+    Page<Map<String, Object>> getMedicalReviewFollowUpCallRegister(@Param(Constants.REFERRED_SITE_ID) String referredSiteId,
+                                                                   @Param(Constants.TYPE) String type,
+                                                                   @Param(Constants.IS_COMPLETED) boolean isCompleted,
+                                                                   @Param(Constants.RETRY_ATTEMPTS) List<Integer> retryAttempts,
+                                                                   @Param(Constants.CALL_REGISTER_COUNT) int callRegisterCount,
+                                                                   @Param(Constants.START_DATE) String startDate,
+                                                                   @Param(Constants.END_DATE) String endDate,
+                                                                   @Param(Constants.PATIENT_IDS) Set<String> patientIds,
+                                                                   @Param(Constants.VILLAGE_IDS) List<String> villageIds,
+                                                                   Pageable pageable);
 
 }

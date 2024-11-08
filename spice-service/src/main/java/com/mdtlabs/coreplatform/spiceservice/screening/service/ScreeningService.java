@@ -6,6 +6,7 @@ import com.mdtlabs.coreplatform.spiceservice.common.dto.BioDataDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.DashboardDetails;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.DashboardDetailsRequestDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.ScreeningLogRequestDTO;
+import com.mdtlabs.coreplatform.spiceservice.common.dto.ScreeningLogResponseDTO;
 
 /**
  * <p>
@@ -28,7 +29,7 @@ public interface ScreeningService {
      *
      * @return A String containing the created screening log fhir details.
      */
-    BioDataDTO processScreeningLog(ScreeningLogRequestDTO request, MultipartFile file) throws Exception;
+    ScreeningLogResponseDTO processScreeningLog(ScreeningLogRequestDTO request, MultipartFile file) throws Exception;
 
     /**
      * <p>
