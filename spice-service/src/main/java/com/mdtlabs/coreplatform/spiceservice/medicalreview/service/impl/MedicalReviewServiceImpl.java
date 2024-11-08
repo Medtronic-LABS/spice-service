@@ -535,8 +535,8 @@ public class MedicalReviewServiceImpl implements MedicalReviewService {
      * {@inheritDoc}
      */
     @Override
-    public void removePsychologyDataById(RequestDTO request) {
-        fhirServiceApiInterface.removePsychologyData(CommonUtil.getAuthToken(), CommonUtil.getClient(), request);
+    public PsychologyDTO removePsychologyDataById(PsychologyDTO request) {
+        return fhirServiceApiInterface.removePsychologyData(CommonUtil.getAuthToken(), CommonUtil.getClient(), request);
     }
 
     /**

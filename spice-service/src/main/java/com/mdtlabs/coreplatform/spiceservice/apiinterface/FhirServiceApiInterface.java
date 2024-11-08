@@ -1337,9 +1337,9 @@ public interface FhirServiceApiInterface {
      * @param client - client to authenticate.
      * @param request Request data with patientTrackId, patientVisitId and clinical notes
      */
-    @DeleteMapping("/medical-review/patient-psychology/remove")
-    void removePsychologyData(@RequestHeader("Authorization") String token,
-                              @RequestHeader("client") String client, @RequestBody RequestDTO request);
+    @PostMapping("/medical-review/patient-psychology/remove")
+    PsychologyDTO removePsychologyData(@RequestHeader("Authorization") String token,
+                              @RequestHeader("client") String client, @RequestBody PsychologyDTO request);
 
     /**
      * updates Psychology note details of a patient.

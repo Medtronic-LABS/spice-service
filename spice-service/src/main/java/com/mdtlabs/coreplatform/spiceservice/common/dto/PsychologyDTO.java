@@ -34,9 +34,9 @@ public class PsychologyDTO {
 
     private Date referredDate;
 
-    private String counsellorAssessment;
+    private String counselorAssessment;
 
-    private Long counsellorAssessmentId;
+    private Long counselorAssessmentId;
 
     private Date assessedDate;
 

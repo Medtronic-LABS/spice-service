@@ -321,7 +321,7 @@ public interface MedicalReviewService {
      *
      * @param request - Note id is to remove patient clinical notes.
      */
-    void removePsychologyDataById(RequestDTO request);
+    PsychologyDTO removePsychologyDataById(PsychologyDTO request);
 
     /**
      * Update clinical notes details for patient.

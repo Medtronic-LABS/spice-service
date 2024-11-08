@@ -404,8 +404,9 @@ public class MedicalReviewController {
      */
 
     @PostMapping("/patient-psychology/list")
-    public SuccessResponse<List<PsychologyDTO>> getPsychologyNotes(@RequestBody PsychologyDTO request) {
-        return new SuccessResponse<>(SuccessCode.PATIENT_PSYCHOLOGY_RETRIEVED_SUCCESSFULLY, medicalReviewService.getPsychologyDataByUserIdAndRelatedPersonId(request), HttpStatus.OK) ;
+    public SuccessResponse<PsychologyDTO> getPsychologyNotes(@RequestBody PsychologyDTO request) {
+        List<PsychologyDTO> psychologyDTOList = medicalReviewService.getPsychologyDataByUserIdAndRelatedPersonId(request);
+        return new SuccessResponse<>(SuccessCode.PATIENT_PSYCHOLOGY_RETRIEVED_SUCCESSFULLY, psychologyDTOList, Long.valueOf(psychologyDTOList.size()), HttpStatus.OK) ;
     }
 
     /**
@@ -479,10 +480,10 @@ public class MedicalReviewController {
      * @param request The {@link PsychologyDTO} - Contains the patient details.
      */
 
-    @DeleteMapping("/patient-psychology/remove")
-    public SuccessResponse<PsychologyDTO> removePsychologyNotes(@RequestBody RequestDTO request) {
-        medicalReviewService.removePsychologyDataById(request);
-        return new SuccessResponse<>(SuccessCode.PATIENT_PSYCHOLOGY_REMOVED_SUCCESSFULLY, HttpStatus.OK) ;
+    @PostMapping("/patient-psychology/remove")
+    public SuccessResponse<PsychologyDTO> removePsychologyNotes(@RequestBody PsychologyDTO request) {
+        PsychologyDTO psychologyDTO = medicalReviewService.removePsychologyDataById(request);
+        return new SuccessResponse<>(SuccessCode.PATIENT_PSYCHOLOGY_REMOVED_SUCCESSFULLY, psychologyDTO,  HttpStatus.OK) ;
     }
 
     /**
@@ -517,7 +518,7 @@ public class MedicalReviewController {
     @PostMapping("/ncd/date/update")
     public SuccessResponse updateAppointmentDate(@RequestBody NCDMedicalReviewDTO request) {
         medicalReviewService.updateNCDAppointment(request);
-        return new SuccessResponse<>(SuccessCode.CREATE_SUMMARY, HttpStatus.CREATED);
+        return new SuccessResponse<>(SuccessCode.APPOINTMENT_UPDATED, HttpStatus.CREATED);
     }
 }
 
