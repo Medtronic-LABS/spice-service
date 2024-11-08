@@ -159,4 +159,17 @@ public class Constants {
     public static final String UNASSIGNED = "Unassigned";
     public static final String ASSIGNED = "Assigned";
     public static final Long LONG_ZERO = 0L;
+    public static final String WFA = "wfa";
+    public static final String WFH = "wfh";
+    public static final String MALE = "male";
+    public static final int NEGATIVE_TWO = -2;
+    public static final int THREE = 3;
+    public static final int NEGATIVE_THREE = -3;
+    public static final int TEN = 10;
+    public static final Double DOUBLE_TEN = 10.0;
+    public static final int FORTY_FIVE = 45;
+    public static final int SIXTY = 60;
+    public static final int ONE_HUNDRED = 100;
+    public static final Double ONE_HUNDRED_IN_DOUBLE = 100.0;
+    public static final int ONE_HUNDRED_TWENTY = 120;
 }

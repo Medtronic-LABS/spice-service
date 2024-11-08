@@ -12,6 +12,7 @@ import com.mdtlabs.coreplatform.spiceservice.common.dto.ReferralDetailsDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.ReferralTicketDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.RequestDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.DiagnosisDTO.DiseaseDTO;
+import com.mdtlabs.coreplatform.spiceservice.common.dto.WgsDataDTO;
 
 /**
  * <p>
@@ -110,5 +111,15 @@ public interface PatientService {
      * @return PregnancyInfo list
      */
     public List<PregnancyInfo> getPregnancyInfoByVillages(RequestDTO request);
+
+    /**
+     * <p>
+     *     Retrieves the calculated growth standards data for a patient based on the provided WgsDataDTO.
+     * </p>
+     *
+     * @param wgsDataDTO - Contains the input params to get WGS data.
+     * @return           - Returns a SuccessResponse containing a map of calculated WGS data for the patient
+     */
+    Map<String, Object> getPatientWgsData(WgsDataDTO wgsDataDTO);
 
 }
