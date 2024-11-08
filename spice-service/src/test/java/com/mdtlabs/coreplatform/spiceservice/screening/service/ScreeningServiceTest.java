@@ -4,6 +4,7 @@ import java.util.List;
 import java.util.Map;
 
 import com.mdtlabs.coreplatform.commonservice.common.CommonUtil;
+import com.mdtlabs.coreplatform.commonservice.common.exception.DataNotFoundException;
 import com.mdtlabs.coreplatform.spiceservice.apiinterface.FhirServiceApiInterface;
 import com.mdtlabs.coreplatform.spiceservice.common.Constants;
 import com.mdtlabs.coreplatform.spiceservice.common.TestConstants;
@@ -22,6 +23,8 @@ import org.mockito.junit.jupiter.MockitoExtension;
 import org.mockito.junit.jupiter.MockitoSettings;
 import org.mockito.quality.Strictness;
 
+import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.doNothing;
 import static org.mockito.Mockito.when;
 
@@ -55,7 +58,6 @@ class ScreeningServiceTest {
                 Constants.WORKFLOW_SCREENING, Constants.STRING_ONE, Constants.STRING_ONE);
         when(fhirServiceApiInterface.screeningCreate(CommonUtil.getAuthToken(), CommonUtil.getClient(), requestDTO))
                 .thenReturn(bioDataDTO);
-
         response = screeningService.processScreeningLog(requestDTO, null);
         Assertions.assertNotNull(response);
         TestDataProvider.cleanUp();

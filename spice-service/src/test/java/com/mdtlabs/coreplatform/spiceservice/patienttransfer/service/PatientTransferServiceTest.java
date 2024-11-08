@@ -2,6 +2,7 @@ package com.mdtlabs.coreplatform.spiceservice.patienttransfer.service;
 
 import java.util.List;
 
+import com.mdtlabs.coreplatform.spiceservice.customizedmodules.service.CustomizedModulesService;
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
@@ -56,6 +57,9 @@ class PatientTransferServiceTest {
 
     @Mock
     private FhirServiceApiInterface fhirServiceApiInterface;
+
+    @Mock
+    private CustomizedModulesService customizedModulesService;
 
     @Test
     void createPatientTransfer() {

@@ -1,7 +1,10 @@
 package com.mdtlabs.coreplatform.spiceservice.registration.controller;
 
+
 import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.ObjectMapper;
+import com.mdtlabs.coreplatform.spiceservice.common.dto.PatientValidationResponseDTO;
+import com.mdtlabs.coreplatform.spiceservice.message.SuccessResponse;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.InjectMocks;
@@ -10,8 +13,15 @@ import org.mockito.junit.jupiter.MockitoExtension;
 import org.springframework.http.MediaType;
 import org.springframework.mock.web.MockMultipartFile;
 
+import static org.junit.Assert.assertEquals;
+import static org.junit.Assert.assertNotNull;
+import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.times;
 import static org.mockito.Mockito.verify;
+import static org.mockito.Mockito.when;
+
+import org.springframework.http.HttpStatus;
+
 
 import com.mdtlabs.coreplatform.spiceservice.common.dto.BioDataDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.EnrollmentRequestDTO;
@@ -39,7 +49,12 @@ class RegistrationControllerTest {
 
     @Test
     public void testValidatePatient() {
-        registrationController.validatePatient(new BioDataDTO());
-        verify(registrationService, times(1)).isPatientRegisteredInRelatedPerson(new BioDataDTO());
+        PatientValidationResponseDTO mockResponse = new PatientValidationResponseDTO();
+        when(registrationService.isPatientRegisteredInRelatedPerson(any(BioDataDTO.class))).thenReturn(mockResponse);
+
+        SuccessResponse<PatientValidationResponseDTO> response = registrationController.validatePatient(new BioDataDTO());
+        assertNotNull(response);
+        assertEquals(HttpStatus.OK,response.getStatusCode() ) ;
     }
+
 }

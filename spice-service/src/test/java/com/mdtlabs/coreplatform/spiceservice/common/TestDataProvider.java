@@ -303,6 +303,7 @@ public class TestDataProvider {
         ClinicalWorkflow workflow = new ClinicalWorkflow();
         workflow.setWorkflowName("iccm");
         healthFacility.setClinicalWorkflows(List.of(workflow));
+        healthFacility.setCustomizedWorkflows(List.of(workflow));
         healthFacility.setLinkedVillages(List.of(new VillageDTO()));
         return healthFacility;
     }
@@ -588,6 +589,7 @@ public class TestDataProvider {
         symptom.setValue(TestConstants.NAME);
         symptom.setCategory(TestConstants.CATEGORY);
         symptom.setDisplayOrder(TestConstants.ONE);
+        symptom.setType(TestConstants.TYPE);
         return symptom;
     }
 
