@@ -2,7 +2,10 @@ package com.mdtlabs.coreplatform.spiceservice.assessment.controller;
 
 import java.util.Objects;
 
+import com.mdtlabs.coreplatform.spiceservice.message.SuccessCode;
+import com.mdtlabs.coreplatform.spiceservice.message.SuccessResponse;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.PostMapping;
@@ -47,4 +50,31 @@ public class AssessmentController {
         return ResponseEntity.ok().body(assessmentService.createAssessment(assessmentDTO));
     }
 
+    /**
+     * <p>
+     * This method is used to add a new BpLog Assessment.
+     * </p>
+     *
+     * @param assessmentDTO {@link AssessmentDTO} entity is given
+     * @return {@link SuccessResponse<String>} Success Message is returned
+     */
+    @PostMapping("/bp-log-create")
+    public SuccessResponse<String> createBpLog(@RequestBody AssessmentDTO assessmentDTO) {
+        assessmentService.createBpAssessment(assessmentDTO);
+        return new SuccessResponse<>(SuccessCode.ASSESSMENT_BP_LOG_SAVE, HttpStatus.CREATED);
+    }
+
+    /**
+     * <p>
+     * This method is used to add a new Glucose Log Assessment.
+     * </p>
+     *
+     * @param assessmentDTO {@link AssessmentDTO} entity is given
+     * @return {@link SuccessResponse<String>} success response is returned
+     */
+    @PostMapping("/glucose-log-create")
+    public SuccessResponse<String> createGlucoseLog(@RequestBody AssessmentDTO assessmentDTO) {
+        assessmentService.createGlucoseLog(assessmentDTO);
+        return new SuccessResponse<>(SuccessCode.ASSESSMENT_BG_LOG_SAVE, HttpStatus.CREATED);
+    }
 }

@@ -9,10 +9,12 @@ import com.mdtlabs.coreplatform.commonservice.common.model.dto.SmsDTO;
 import com.mdtlabs.coreplatform.commonservice.common.model.dto.UserResponseDTO;
 import com.mdtlabs.coreplatform.commonservice.common.model.entity.RedRiskNotification;
 import com.mdtlabs.coreplatform.commonservice.common.model.entity.SMSTemplate;
+import com.mdtlabs.coreplatform.commonservice.common.util.StringUtil;
 import com.mdtlabs.coreplatform.spiceservice.apiinterface.NotificationApiInterface;
 import com.mdtlabs.coreplatform.spiceservice.apiinterface.UserServiceApiInterface;
 import com.mdtlabs.coreplatform.spiceservice.common.Constants;
 import com.mdtlabs.coreplatform.spiceservice.common.RiskAlgorithm;
+import com.mdtlabs.coreplatform.spiceservice.common.dto.BpLogDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.FollowUpDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.HouseholdMemberDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.PregnancyDetailsDTO;
@@ -20,6 +22,9 @@ import com.mdtlabs.coreplatform.spiceservice.common.dto.PregnancyInfo;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.RequestDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.enumeration.InteractionMode;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.GlucoseLogDTO;
+import com.mdtlabs.coreplatform.spiceservice.common.dto.PatientDTO;
+import com.mdtlabs.coreplatform.spiceservice.common.dto.ProvenanceDTO;
+import com.mdtlabs.coreplatform.spiceservice.common.dto.RequestDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.RiskAlgorithmDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.ScreeningLogRequestDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.pregnancy.PregnancySymptomDTO;
@@ -496,6 +501,21 @@ public class AssessmentServiceImpl implements AssessmentService {
     }
 
     /**
+     * To update red risk Notification table
+     *
+     * @param patientReference  - Patient base reference
+     * @param status - Risk status to be update
+     */
+    private void updateRedRiskNotification(String patientReference, String status) {
+        List<RedRiskNotification> redRiskNotification = redRiskNotificationRepository
+                .findByPatientIdAndStatus(patientReference, Constants.NEW);
+        if (!Objects.isNull(redRiskNotification)) {
+            redRiskNotification.stream().forEach(redRisk -> redRisk.setStatus(status));
+            redRiskNotificationRepository.saveAll(redRiskNotification);
+        }
+    }
+
+    /**
      * To send red risk notification.
      *
      * @param patientId                - patient id
@@ -532,11 +552,10 @@ public class AssessmentServiceImpl implements AssessmentService {
         if (null == cultureId) {
             cultureId = staticDataService.findCulture(Constants.DEFAULT_CULTURE_VALUE).getId();
         }
-        String riskLevel = screeningLog.getRiskLevel();
-        String riskMessage = Constants.EMPTY;
-        riskLevel = calculateRiskLevel(assessmentDTO, screeningLog);
-        riskLevel = RED_RISK_LEVEL_LIST.contains(riskLevel) ? Constants.MODERATE : riskLevel;
-        riskMessage = setRiskMessage(riskLevel, cultureId);
+        boolean existingRiskLevel = Constants.HIGH.equals(screeningLog.getRiskLevel());
+        String riskLevel = calculateRiskLevel(assessmentDTO, screeningLog);
+        String riskMessage = setRiskMessage(riskLevel, cultureId);
+        boolean isRedRisk = Constants.HIGH.equals(riskLevel);
         Boolean pregnancyRedRisk = setPregnancySymptoms(assessmentDTO.getPregnancyAnc());
         if (Objects.nonNull(pregnancyRedRisk) && Boolean.TRUE.equals(pregnancyRedRisk)) {
             riskLevel = Constants.HIGH;
@@ -553,16 +572,20 @@ public class AssessmentServiceImpl implements AssessmentService {
         AssessmentDTO patientAssessmentDTO = fhirServiceApiInterface.assessmentCreate(CommonUtil.getAuthToken(),
                 CommonUtil.getClient(), assessmentDTO);
 
-        if (Constants.HIGH.equals(riskLevel)) {
-            addRedRiskNotification(patientAssessmentDTO.getPatientReference(), patientAssessmentDTO.getEncounter().getId(),
+        String patientId = Objects.isNull(patientAssessmentDTO.getPatientReference()) ?
+                patientAssessmentDTO.getPatientId() : patientAssessmentDTO.getPatientReference();
+        if (isRedRisk) {
+            updateRedRiskNotification(patientId, Constants.ASSESSMENT_COMPLETED);
+            addRedRiskNotification(patientId, patientAssessmentDTO.getEncounter().getId(),
                     patientAssessmentDTO.getMemberReference());
+        } else if (existingRiskLevel) {
+            updateRedRiskNotification(patientId, Constants.ASSESSMENT_COMPLETED);
         }
 
         if (!Objects.isNull(assessmentDTO.getCustomizedWorkflows())
                 && !assessmentDTO.getCustomizedWorkflows().isEmpty()) {
             customizedModulesService.createCustomizedModules(assessmentDTO.getCustomizedWorkflows(),
-                    Constants.WORKFLOW_ASSESSMENT, patientAssessmentDTO.getMemberReference(),
-                    Objects.isNull(patientAssessmentDTO.getPatientReference()) ? patientAssessmentDTO.getPatientId() : patientAssessmentDTO.getPatientReference());
+                    Constants.WORKFLOW_ASSESSMENT, patientAssessmentDTO.getMemberReference(), patientId);
         }
 
         if (!Objects.nonNull(assessmentDTO.getPatientReference())) {
@@ -656,4 +679,90 @@ public class AssessmentServiceImpl implements AssessmentService {
                 || !Objects.isNull(glucoseLog.getHba1c()));
     }
 
+    /**
+     * {@inheritDoc}
+     */
+    public void createBpAssessment(AssessmentDTO assessment) {
+        Logger.logInfo("In AssessmentServiceImpl, creating assessment bp log information");
+        Long cultureId = UserContextHolder.getUserDto().getCultureId();
+        if (null == cultureId) {
+            cultureId = staticDataService.findCulture(Constants.DEFAULT_CULTURE_VALUE).getId();
+        }
+        boolean isRedRisk = false;
+        ScreeningLogRequestDTO screeningLogRequestDTODTO = new ScreeningLogRequestDTO();
+        screeningLogRequestDTODTO.setFhirId(assessment.getMemberReference());
+        ScreeningLog screeningLog = fhirServiceApiInterface.getScreeningLog(CommonUtil.getAuthToken(),
+                CommonUtil.getClient(), screeningLogRequestDTODTO);
+        boolean existingRiskLevel = Constants.HIGH.equals(screeningLog.getRiskLevel());
+
+        BpLogDTO existingBpLog = fhirServiceApiInterface.getExistingBpLog(CommonUtil.getAuthToken(),
+                CommonUtil.getClient(), assessment);
+        if (!Objects.isNull(existingBpLog) && !Objects.isNull(existingBpLog.getBpTakenOn())
+                && !Objects.isNull(assessment.getAssessmentTakenOn())
+                && (Constants.ZERO > assessment.getAssessmentTakenOn().compareTo(existingBpLog.getBpTakenOn()))) {
+            assessment.setOldRecord(true);
+        } else {
+            assessment.setOldRecord(false);
+            String riskLevel = calculateRiskLevel(assessment, screeningLog);
+            isRedRisk = Constants.HIGH.equals(riskLevel);
+            String riskMessage = setRiskMessage(riskLevel, cultureId);
+            assessment.setRiskLevel(riskLevel);
+            assessment.setRiskMessage(riskMessage);
+        }
+        AssessmentDTO patientAssessmentDTO = fhirServiceApiInterface.assessmentCreate(CommonUtil.getAuthToken(),
+                CommonUtil.getClient(), assessment);
+        String patientId = Objects.isNull(patientAssessmentDTO.getPatientReference()) ?
+                patientAssessmentDTO.getPatientId() : patientAssessmentDTO.getPatientReference();
+
+        if (isRedRisk) {
+            updateRedRiskNotification(patientId, Constants.ASSESSMENT_COMPLETED);
+            addRedRiskNotification(patientId, patientAssessmentDTO.getEncounter().getId(),
+                    patientAssessmentDTO.getMemberReference());
+        } else if (existingRiskLevel) {
+            updateRedRiskNotification(patientId, Constants.ASSESSMENT_COMPLETED);
+        }
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    public void createGlucoseLog(AssessmentDTO assessment) {
+        Logger.logInfo("In AssessmentServiceImpl, creating assessment bg log information");
+        Long cultureId = UserContextHolder.getUserDto().getCultureId();
+        if (null == cultureId) {
+            cultureId = staticDataService.findCulture(Constants.DEFAULT_CULTURE_VALUE).getId();
+        }
+        boolean isRedRisk = false;
+        ScreeningLogRequestDTO screeningLogRequestDTODTO = new ScreeningLogRequestDTO();
+        screeningLogRequestDTODTO.setFhirId(assessment.getMemberReference());
+        ScreeningLog screeningLog = fhirServiceApiInterface.getScreeningLog(CommonUtil.getAuthToken(),
+                CommonUtil.getClient(), screeningLogRequestDTODTO);
+        boolean existingRiskLevel = Constants.HIGH.equals(screeningLog.getRiskLevel());
+
+        GlucoseLogDTO existingGlucoseLog = fhirServiceApiInterface.getExistingGlucoseLog(CommonUtil.getAuthToken(),
+                CommonUtil.getClient(), assessment);
+        if (!Objects.isNull(existingGlucoseLog) && !Objects.isNull(existingGlucoseLog.getBgTakenOn())
+                && !Objects.isNull(assessment.getAssessmentTakenOn())
+                && (Constants.ZERO > assessment.getAssessmentTakenOn().compareTo(existingGlucoseLog.getBgTakenOn()))) {
+            assessment.setOldRecord(true);
+        } else {
+            assessment.setOldRecord(false);
+            String riskLevel = calculateRiskLevel(assessment, screeningLog);
+            isRedRisk = Constants.HIGH.equals(riskLevel);
+            String riskMessage = setRiskMessage(riskLevel, cultureId);
+            assessment.setRiskLevel(riskLevel);
+            assessment.setRiskMessage(riskMessage);
+        }
+        AssessmentDTO patientAssessmentDTO = fhirServiceApiInterface.assessmentCreate(CommonUtil.getAuthToken(),
+                CommonUtil.getClient(), assessment);
+        String patientId = Objects.isNull(patientAssessmentDTO.getPatientReference()) ?
+                patientAssessmentDTO.getPatientId() : patientAssessmentDTO.getPatientReference();
+        if (isRedRisk) {
+            updateRedRiskNotification(patientId, Constants.ASSESSMENT_COMPLETED);
+            addRedRiskNotification(patientId, patientAssessmentDTO.getEncounter().getId(),
+                    patientAssessmentDTO.getMemberReference());
+        } else if (existingRiskLevel) {
+            updateRedRiskNotification(patientId, Constants.ASSESSMENT_COMPLETED);
+        }
+    }
 }

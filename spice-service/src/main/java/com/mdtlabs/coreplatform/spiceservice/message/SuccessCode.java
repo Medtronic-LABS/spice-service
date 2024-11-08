@@ -96,7 +96,11 @@ public enum SuccessCode {
 
     // others
     GET_INSTRUCTION_SUCCESS(1450),
-    REFERRED_SITE_UPDATE(4012),;
+    REFERRED_SITE_UPDATE(4012),
+
+    ASSESSMENT_BP_LOG_SAVE(2000),
+    ASSESSMENT_BG_LOG_SAVE(2005);
+
 
     private int key;
 

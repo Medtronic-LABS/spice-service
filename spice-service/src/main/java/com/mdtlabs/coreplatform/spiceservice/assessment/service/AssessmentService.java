@@ -2,6 +2,7 @@ package com.mdtlabs.coreplatform.spiceservice.assessment.service;
 
 import com.mdtlabs.coreplatform.spiceservice.common.dto.AssessmentDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.enumeration.AppointmentType;
+import com.mdtlabs.coreplatform.spiceservice.message.SuccessResponse;
 
 /**
  * Service interface for managing assessments.
@@ -46,5 +47,24 @@ public interface AssessmentService {
 	 * @return {@link AssessmentDTO} entity is returned
 	 */
 	AssessmentDTO createNcdAssessment(AssessmentDTO assessmentDTO);
+
+	/**
+	 * <p>
+	 * This method is used to add a new BpLog Assessment.
+	 * </p>
+	 *
+	 * @param assessmentDTO {@link AssessmentDTO} entity is given
+	 */
+	void createBpAssessment(AssessmentDTO assessmentDTO);
+
+	/**
+	 * <p>
+	 * This method is used to add a new Glucose Log Assessment.
+	 * </p>
+	 *
+	 * @param assessmentDTO {@link AssessmentDTO} entity is given
+	 */
+	void createGlucoseLog(AssessmentDTO assessmentDTO);
+
 
 }
