@@ -68,7 +68,7 @@ public class CallRegister extends BaseEntity {
     private String patientId;
 
     @Column(name = FieldConstants.ATTEMPTS)
-    private long attempts;
+    private int attempts;
 
     @Column(name = FieldConstants.VISITS)
     private long visits;

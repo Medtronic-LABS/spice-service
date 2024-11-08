@@ -69,5 +69,9 @@ public class PatientRequestDTO {
     private String dateRange;
 
     private Map<String, Date> customDate;
+
+    private Date currentSyncTime;
+
+    private Date lastSyncTime;
 }
 

@@ -70,24 +70,26 @@ public class ScreeningServiceImpl implements ScreeningService {
     /**
      * {@inheritDoc}
      */
-    public ScreeningLogResponseDTO processScreeningLog(ScreeningLogRequestDTO request, MultipartFile file) throws Exception {
-        ScreeningLogResponseDTO response = fhirServiceApiInterface.screeningCreate(CommonUtil.getAuthToken(), CommonUtil.getClient(), request);
+    public BioDataDTO processScreeningLog(ScreeningLogRequestDTO request, MultipartFile file) throws Exception {
+        BioDataDTO response = fhirServiceApiInterface.screeningCreate(CommonUtil.getAuthToken(), CommonUtil.getClient(),
+                request);
         if (Boolean.TRUE.equals(request.getIsReferAssessment())
                 && Constants.SCREENED.equalsIgnoreCase(response.getRelatedPersonStatus())) {
             CallRegister callRegister = new CallRegister();
-            callRegister.setMemberId(response.getRelatedPersonFhirId());
-            callRegister.setPatientId(response.getPatientFhirId());
+            callRegister.setMemberId(response.getMemberReference());
+            callRegister.setPatientId(response.getPatientReference());
             callRegister.setIsInitiated(Boolean.FALSE);
             callRegister.setType(AppointmentType.REFERRED);
             callRegister.setIsWrongNumber(Boolean.FALSE);
             callRegister.setReferredSiteId(String.valueOf(request.getSiteId()));
             callRegister.setVillageId(request.getVillageId());
+            callRegister.setScreeningDateTime(request.getScreeningDateTime());
             followUpService.addCallRegister(callRegister, Boolean.TRUE);
         }
-        if (Objects.nonNull(response) && Objects.nonNull(response.getRelatedPersonFhirId())) {
-            if (!response.getBioDataDTO().isDuplicatePatient()) {
-                request.setMemberReference(response.getRelatedPersonFhirId());
-                request.setFhirId(response.getPatientFhirId());
+        if (Objects.nonNull(response.getMemberReference())) {
+            if (!response.isDuplicatePatient()) {
+                request.setMemberReference(response.getMemberReference());
+                request.setFhirId(response.getPatientReference());
                 updateSignature(file, request);
                 createCustomizedModules(request);
             }

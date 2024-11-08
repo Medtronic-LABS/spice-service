@@ -6,6 +6,9 @@ import java.util.List;
 import java.util.Objects;
 
 import com.mdtlabs.coreplatform.spiceservice.common.dto.BioDataDTO;
+import com.mdtlabs.coreplatform.spiceservice.common.enumeration.AppointmentType;
+import com.mdtlabs.coreplatform.spiceservice.common.model.CallRegister;
+import com.mdtlabs.coreplatform.spiceservice.common.model.Symptom;
 import com.mdtlabs.coreplatform.spiceservice.followup.service.FollowUpService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
@@ -66,7 +69,7 @@ public class BpLogServiceImpl implements BpLogService {
 		bpLogDTO.setType(Constants.ASSESSMENT_TYPE_MEDICAL_REVIEW);
 		AssessmentDTO patientAssessmentDTO = fhirServiceApiInterface.assessmentCreate(CommonUtil.getAuthToken(), CommonUtil.getClient(),
 				constructAssessmentDTO(bpLogDTO));
-		if (Objects.nonNull(patientAssessmentDTO.getTreatmentPlanResponse().getNextBpAssessmentDate())) {
+		if (Objects.nonNull(patientAssessmentDTO.getNextBpAssessmentDate())) {
 			createCallRegister(patientAssessmentDTO);
 		}
 		// TODO nextBpAssessmentDate calculation based on the patient treatment plan
@@ -161,7 +164,7 @@ public class BpLogServiceImpl implements BpLogService {
 		callRegister.setType(AppointmentType.ASSESSMENT);
 		callRegister.setIsWrongNumber(Boolean.FALSE);
 		callRegister.setVillageId(assessmentDTO.getVillageId());
-		callRegister.setNextBPAssessmentDate(assessmentDTO.getTreatmentPlanResponse().getNextBpAssessmentDate());
+		callRegister.setNextBPAssessmentDate(assessmentDTO.getNextBpAssessmentDate());
 		callRegister.setReferredSiteId(assessmentDTO.getSiteId().toString());
 		followUpService.addCallRegister(callRegister, Boolean.TRUE);
 	}

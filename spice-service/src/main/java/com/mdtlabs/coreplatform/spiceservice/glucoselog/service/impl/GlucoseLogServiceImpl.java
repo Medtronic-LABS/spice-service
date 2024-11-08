@@ -7,6 +7,7 @@ import java.util.Objects;
 
 import com.mdtlabs.coreplatform.spiceservice.common.dto.BioDataDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.BpLogDTO;
+import com.mdtlabs.coreplatform.spiceservice.common.model.Symptom;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -67,7 +68,7 @@ public class GlucoseLogServiceImpl implements GlucoseLogService {
         AssessmentDTO patientAssessmentDTO = fhirServiceApiInterface.assessmentCreate(CommonUtil.getAuthToken(), CommonUtil.getClient(),
                 constructAssessmentDTO(glucoseLogDTO));
         // TODO nextBpAssessmentDate calculation based on the treatment plan
-        if (Objects.nonNull(patientAssessmentDTO.getTreatmentPlanResponse().getNextBgAssessmentDate())) {
+        if (Objects.nonNull(patientAssessmentDTO.getNextBgAssessmentDate())) {
             createCallRegister(patientAssessmentDTO);
         }
 		return glucoseLogDTO;
@@ -158,7 +159,7 @@ public class GlucoseLogServiceImpl implements GlucoseLogService {
         callRegister.setType(AppointmentType.ASSESSMENT);
         callRegister.setIsWrongNumber(Boolean.FALSE);
         callRegister.setVillageId(assessmentDTO.getVillageId());
-        callRegister.setNextBGAssessmentTime(assessmentDTO.getTreatmentPlanResponse().getNextBgAssessmentDate());
+        callRegister.setNextBGAssessmentTime(assessmentDTO.getNextBgAssessmentDate());
         callRegister.setReferredSiteId(assessmentDTO.getSiteId().toString());
         followUpService.addCallRegister(callRegister, Boolean.TRUE);
     }

@@ -47,7 +47,7 @@ class ScreeningControllerTest {
         MockMultipartFile signatureFile = new MockMultipartFile("signatureFile", "signature.jpg", MediaType.IMAGE_JPEG_VALUE, "signature content".getBytes());
 
         //when
-        when(screeningService.processScreeningLog(any(), any())).thenReturn(new ScreeningLogResponseDTO());
+        when(screeningService.processScreeningLog(any(), any())).thenReturn(new BioDataDTO());
 
         //then
         response = screeningController.processScreeningLog(screeningRequestJson, signatureFile).hasBody();

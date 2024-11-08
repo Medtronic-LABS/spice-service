@@ -115,4 +115,9 @@ public class AssessmentDTO {
     private List<String> provisionalDiagnosis;
 
     private boolean isOldRecord;
+
+    private Date nextBpAssessmentDate;
+
+    private Date nextBgAssessmentDate;
+
 }

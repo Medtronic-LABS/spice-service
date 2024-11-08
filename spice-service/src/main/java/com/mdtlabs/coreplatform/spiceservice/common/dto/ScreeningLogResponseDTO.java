@@ -12,8 +12,6 @@ import java.util.Map;
 @Data
 public class ScreeningLogResponseDTO {
 
-    private Map<String, List<String>> resourceIds;
-
     private String patientFhirId;
 
     private String patientStatus;

@@ -12,6 +12,7 @@ public class TestConstants {
     public static final Long ONE = 1l;
     public static final Double ONE_DOUBLE = 1.1;
     public static final Long ZERO = 0l;
+    public static final int ONE_ZERO = 0;
     public static final String STRING_ONE = "1";
     public static final String MEDICATION_NAME = "Paracetamol";
     public static final int TEN = 10;

@@ -29,7 +29,7 @@ public interface ScreeningService {
      *
      * @return A String containing the created screening log fhir details.
      */
-    ScreeningLogResponseDTO processScreeningLog(ScreeningLogRequestDTO request, MultipartFile file) throws Exception;
+    BioDataDTO processScreeningLog(ScreeningLogRequestDTO request, MultipartFile file) throws Exception;
 
     /**
      * <p>

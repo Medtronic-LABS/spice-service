@@ -1,21 +1,26 @@
 package com.mdtlabs.coreplatform.spiceservice.followup.controller;
 
 import com.mdtlabs.coreplatform.commonservice.common.model.dto.ResponseListDTO;
+import com.mdtlabs.coreplatform.spiceservice.common.Constants;
+import com.mdtlabs.coreplatform.spiceservice.common.dto.CallRegisterDto;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.FollowUpCriteria;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.PatientRequestDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.RequestDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.FollowUpDTO;
+import com.mdtlabs.coreplatform.spiceservice.common.enumeration.AppointmentType;
 import com.mdtlabs.coreplatform.spiceservice.common.enumeration.InteractionMode;
 import com.mdtlabs.coreplatform.spiceservice.followup.service.FollowUpService;
 import com.mdtlabs.coreplatform.spiceservice.message.SuccessCode;
 import com.mdtlabs.coreplatform.spiceservice.message.SuccessResponse;
 import org.springframework.http.HttpStatus;
 import org.springframework.validation.annotation.Validated;
+import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
+import java.util.ArrayList;
 import java.util.List;
 
 /**
@@ -107,24 +112,72 @@ public class FollowUpController {
      * @param patientRequestDTO - patient request dto
      * @return List - list of FollowUpListDTO
      */
-    @PostMapping("/screening-followup-list")
-    public SuccessResponse<FollowUpDTO> getPatientRequestDTO(@RequestBody PatientRequestDTO patientRequestDTO) {
-        ResponseListDTO<FollowUpDTO> response = followUpService.getScreeningFollowUpPatients(patientRequestDTO);
+    @PostMapping("/ncd-list")
+    public SuccessResponse<FollowUpDTO> getFollowUpPatients(@RequestBody PatientRequestDTO patientRequestDTO) {
+        ResponseListDTO<FollowUpDTO> response = followUpService.getFollowUpPatients(patientRequestDTO);
         return new SuccessResponse<>(SuccessCode.GET_PATIENT_LIST, response.getData(), response.getTotalCount(),
                 HttpStatus.OK);
+    }
+
+    /**
+     * <p> This method is responsible for retrieving pending call register based on logged in user </p>
+     *
+     * @return call register details.
+     */
+    @GetMapping
+    public SuccessResponse<CallRegisterDto> getPendingCallRegister() {
+        return new SuccessResponse<>(SuccessCode.GET_PATIENT_LIST, followUpService.getPendingCallRegister(),
+                HttpStatus.OK);
+    }
+
+    /**
+     * This method is used to get patient list for followup.
+     *
+     * @param patientRequestDTO - patient request dto
+     * @return List - list of FollowUpListDTO
+     */
+    @PostMapping("/offline/screening-followups")
+    public List<FollowUpDTO> getOfflineScreeningFollowUps(@RequestBody PatientRequestDTO patientRequestDTO) {
+        List<FollowUpDTO> followUpList = new ArrayList<>();
+        List<FollowUpDTO> screeningFollowUpList;
+        int skip = Constants.OFFLINE_RESOURCE_LIST_SKIP;
+        int limit = Constants.OFFLINE_RESOURCE_LIST_LIMIT;
+        do {
+            patientRequestDTO.setSkip(skip);
+            patientRequestDTO.setLimit(limit);
+            patientRequestDTO.setType(AppointmentType.REFERRED.name());
+            patientRequestDTO.setCurrentSyncTime(patientRequestDTO.getCurrentSyncTime());
+            patientRequestDTO.setLastSyncTime(patientRequestDTO.getLastSyncTime());
+            screeningFollowUpList = followUpService.getScreeningFollowUpPatients(patientRequestDTO).getData();
+            followUpList.addAll(screeningFollowUpList);
+            skip += limit;
+        } while (!screeningFollowUpList.isEmpty());
+        return followUpList;
     }
 
     /**
      * This method is used to get patient list for followup after assessment.
      *
-     * @param patientTrackerDto - Dto
+     * @param patientRequestDTO - Dto
      * @return List - list of FollowUpListDTO
      */
-    @PostMapping("/assessment-followup-list")
-    public SuccessResponse<FollowUpDTO> getAssessmentFollowUpPatients(@RequestBody PatientRequestDTO patientTrackerDto) {
-        ResponseListDTO<FollowUpDTO> response = followUpService.getAssessmentFollowUpPatients(patientTrackerDto);
-        return new SuccessResponse<>(SuccessCode.GET_PATIENT_LIST, response.getData(), response.getTotalCount(),
-                HttpStatus.OK);
+    @PostMapping("/offline/assessment-followups")
+    public List<FollowUpDTO> getOfflineAssessmentFollowUps(@RequestBody PatientRequestDTO patientRequestDTO) {
+        List<FollowUpDTO> followUpList = new ArrayList<>();
+        List<FollowUpDTO> assessmentFollowUpList;
+        int skip = Constants.OFFLINE_RESOURCE_LIST_SKIP;
+        int limit = Constants.OFFLINE_RESOURCE_LIST_LIMIT;
+        do {
+            patientRequestDTO.setSkip(skip);
+            patientRequestDTO.setLimit(limit);
+            patientRequestDTO.setType(AppointmentType.ASSESSMENT.name());
+            patientRequestDTO.setCurrentSyncTime(patientRequestDTO.getCurrentSyncTime());
+            patientRequestDTO.setLastSyncTime(patientRequestDTO.getLastSyncTime());
+            assessmentFollowUpList = followUpService.getAssessmentFollowUpPatients(patientRequestDTO).getData();
+            followUpList.addAll(assessmentFollowUpList);
+            skip += limit;
+        } while (!assessmentFollowUpList.isEmpty());
+        return followUpList;
     }
 
     /**
@@ -133,11 +186,23 @@ public class FollowUpController {
      * @param patientRequestDTO
      * @return List - list of FollowUpListDTO
      */
-    @PostMapping("/lost-to-followup-list")
-    public SuccessResponse<FollowUpDTO> getLostToFollowUpPatients(@RequestBody PatientRequestDTO patientRequestDTO) {
-        ResponseListDTO<FollowUpDTO> response = followUpService.getLostToFollowUpPatients(patientRequestDTO);
-        return new SuccessResponse<>(SuccessCode.GET_PATIENT_LIST, response.getData(), response.getTotalCount(),
-                HttpStatus.OK);
+    @PostMapping("/offline/lost-to-followups")
+    public List<FollowUpDTO> getOfflineLostToFollowUps(@RequestBody PatientRequestDTO patientRequestDTO) {
+        List<FollowUpDTO> followUpList = new ArrayList<>();
+        List<FollowUpDTO> lostToFollowUpList;
+        int skip = Constants.OFFLINE_RESOURCE_LIST_SKIP;
+        int limit = Constants.OFFLINE_RESOURCE_LIST_LIMIT;
+        do {
+            patientRequestDTO.setSkip(skip);
+            patientRequestDTO.setLimit(limit);
+            patientRequestDTO.setType(AppointmentType.LOST_TO_FOLLOW_UP.name());
+            patientRequestDTO.setCurrentSyncTime(patientRequestDTO.getCurrentSyncTime());
+            patientRequestDTO.setLastSyncTime(patientRequestDTO.getLastSyncTime());
+            lostToFollowUpList = followUpService.getLostToFollowUpPatients(patientRequestDTO).getData();
+            followUpList.addAll(lostToFollowUpList);
+            skip += limit;
+        } while (!lostToFollowUpList.isEmpty());
+        return followUpList;
     }
 
     /**
@@ -146,11 +211,22 @@ public class FollowUpController {
      * @param patientRequestDTO
      * @return List - list of FollowUpListDTO
      */
-    @PostMapping("/medical-review-followup-list")
-    public SuccessResponse<FollowUpDTO> getMedicalReviewFollowUpPatients(
-            @RequestBody PatientRequestDTO patientRequestDTO) {
-        ResponseListDTO<FollowUpDTO> response = followUpService.getMedicalReviewFollowUpPatients(patientRequestDTO);
-        return new SuccessResponse<>(SuccessCode.GET_PATIENT_LIST, response.getData(), response.getTotalCount(),
-                HttpStatus.OK);
+    @PostMapping("/offline/medical-review-followups")
+    public List<FollowUpDTO> getOfflineMedicalReviewFollowUps(@RequestBody PatientRequestDTO patientRequestDTO) {
+        List<FollowUpDTO> followUpList = new ArrayList<>();
+        List<FollowUpDTO> medicalReviewFollowUpList;
+        int skip = Constants.OFFLINE_RESOURCE_LIST_SKIP;
+        int limit = Constants.OFFLINE_RESOURCE_LIST_LIMIT;
+        do {
+            patientRequestDTO.setSkip(skip);
+            patientRequestDTO.setLimit(limit);
+            patientRequestDTO.setType(AppointmentType.MEDICAL_REVIEW.name());
+            patientRequestDTO.setCurrentSyncTime(patientRequestDTO.getCurrentSyncTime());
+            patientRequestDTO.setLastSyncTime(patientRequestDTO.getLastSyncTime());
+            medicalReviewFollowUpList = followUpService.getMedicalReviewFollowUpPatients(patientRequestDTO).getData();
+            followUpList.addAll(medicalReviewFollowUpList);
+            skip += limit;
+        } while (!medicalReviewFollowUpList.isEmpty());
+        return followUpList;
     }
 }

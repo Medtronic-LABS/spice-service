@@ -53,14 +53,6 @@ public interface PatientService {
     Map<String, Object> getPatientList(PatientRequestDTO patientRequestDTO);
 
     /**
-     * To get patient list
-     *
-     * @param requestDTO
-     * @return The method is returning a PatientRequestDTO object.
-     */
-    List<PatientDTO> getPatientList(RequestDTO requestDTO);
-
-    /**
      * Get Patient status by PatientId
      *
      * @param requestDTO patient Id

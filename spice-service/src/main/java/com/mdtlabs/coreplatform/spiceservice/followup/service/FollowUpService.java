@@ -1,6 +1,7 @@
 package com.mdtlabs.coreplatform.spiceservice.followup.service;
 
 import com.mdtlabs.coreplatform.commonservice.common.model.dto.ResponseListDTO;
+import com.mdtlabs.coreplatform.spiceservice.common.dto.CallRegisterDto;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.FollowUpCriteria;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.PatientRequestDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.RequestDTO;
@@ -93,18 +94,26 @@ public interface FollowUpService {
     /**
      * This method is used to get patient list for followup.
      *
-     * @param patientTrackerDto - patient request dto
+     * @param patientRequestDTO - patient request dto
      * @return List - list of FollowUpListDTO
      */
-    ResponseListDTO<FollowUpDTO> getScreeningFollowUpPatients(PatientRequestDTO patientTrackerDto);
+    ResponseListDTO<FollowUpDTO> getFollowUpPatients(PatientRequestDTO patientRequestDTO);
 
     /**
      * This method is used to get patient list for followup.
      *
-     * @param patientTrackerDto - patient request dto
+     * @param patientRequestDTO - patient request dto
      * @return List - list of FollowUpListDTO
      */
-    ResponseListDTO<FollowUpDTO> getAssessmentFollowUpPatients(PatientRequestDTO patientTrackerDto);
+    ResponseListDTO<FollowUpDTO> getScreeningFollowUpPatients(PatientRequestDTO patientRequestDTO);
+
+    /**
+     * This method is used to get patient list for followup.
+     *
+     * @param patientRequestDTO - patient request dto
+     * @return List - list of FollowUpListDTO
+     */
+    ResponseListDTO<FollowUpDTO> getAssessmentFollowUpPatients(PatientRequestDTO patientRequestDTO);
 
     /**
      * <p>
@@ -134,4 +143,11 @@ public interface FollowUpService {
      * @param followUpDTO {@link FollowUpDTO} request that contains the call register details of the patient
      */
     void updateNcdCallRegister(FollowUpDTO followUpDTO);
+
+    /**
+     * <p> This method is responsible for retrieving pending call register based on logged in user </p>
+     *
+     * @return call register details.
+     */
+    CallRegisterDto getPendingCallRegister();
 }

@@ -50,13 +50,13 @@ class ScreeningServiceTest {
         //given
         ScreeningLogRequestDTO requestDTO = new ScreeningLogRequestDTO();
         requestDTO.setCustomizedWorkflows(List.of(Map.of(Constants.ID, Constants.STRING_FIVE)));
-        ScreeningLogResponseDTO response;
+        BioDataDTO response;
 
         //when
         doNothing().when(customizedModulesService).createCustomizedModules(requestDTO.getCustomizedWorkflows(),
                 Constants.WORKFLOW_SCREENING, Constants.STRING_ONE, Constants.STRING_ONE);
         when(fhirServiceApiInterface.screeningCreate(CommonUtil.getAuthToken(), CommonUtil.getClient(), requestDTO))
-                .thenReturn(new ScreeningLogResponseDTO());
+                .thenReturn(new BioDataDTO());
 
         response = screeningService.processScreeningLog(requestDTO, null);
         Assertions.assertNotNull(response);

@@ -600,8 +600,8 @@ public class AssessmentServiceImpl implements AssessmentService {
             customizedModulesService.updateCustomizedModules(assessmentDTO.getMemberReference(), patientAssessmentDTO.getPatientId());
         }
 
-        if (Objects.nonNull(patientAssessmentDTO.getTreatmentPlanResponse().getNextBgAssessmentDate())
-                || Objects.nonNull(patientAssessmentDTO.getTreatmentPlanResponse().getNextBpAssessmentDate())) {
+        if (Objects.nonNull(patientAssessmentDTO.getNextBgAssessmentDate())
+                || Objects.nonNull(patientAssessmentDTO.getNextBpAssessmentDate())) {
             createCallRegister(patientAssessmentDTO);
         }
         return patientAssessmentDTO;
@@ -822,8 +822,8 @@ public class AssessmentServiceImpl implements AssessmentService {
         callRegister.setType(AppointmentType.ASSESSMENT);
         callRegister.setIsWrongNumber(Boolean.FALSE);
         callRegister.setVillageId(assessmentDTO.getVillageId());
-        callRegister.setNextBPAssessmentDate(assessmentDTO.getTreatmentPlanResponse().getNextBpAssessmentDate());
-        callRegister.setNextBGAssessmentTime(assessmentDTO.getTreatmentPlanResponse().getNextBgAssessmentDate());
+        callRegister.setNextBPAssessmentDate(assessmentDTO.getNextBpAssessmentDate());
+        callRegister.setNextBGAssessmentTime(assessmentDTO.getNextBgAssessmentDate());
         callRegister.setReferredSiteId(assessmentDTO.getSiteId().toString());
         followUpService.addCallRegister(callRegister, Boolean.TRUE);
     }

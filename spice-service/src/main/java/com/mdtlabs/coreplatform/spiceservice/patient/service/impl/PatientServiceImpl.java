@@ -118,29 +118,6 @@ public class PatientServiceImpl implements PatientService {
     }
 
     /**
-     * To get patient list
-     *
-     * @param requestDTO
-     * @return The method is returning a PatientRequestDTO object.
-     */
-    @Override
-    public List<PatientDTO> getPatientList(RequestDTO requestDTO) {
-        List<PatientDTO> patientList = new ArrayList<>();
-        List<PatientDTO> patientResponseList;
-        int skip = Constants.OFFLINE_RESOURCE_LIST_SKIP;
-        int limit = Constants.OFFLINE_RESOURCE_LIST_LIMIT;
-        do {
-            requestDTO.setSkip(skip);
-            requestDTO.setLimit(limit);
-            patientResponseList = fhirServiceApiInterface.getPatientList(CommonUtil.getAuthToken(),
-                    CommonUtil.getClient(), requestDTO);
-            patientList.addAll(patientResponseList);
-            skip += limit;
-        } while (!patientResponseList.isEmpty());
-        return patientList;
-    }
-
-    /**
      * {@inheritDoc}
      */
     @Override

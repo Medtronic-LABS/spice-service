@@ -15,5 +15,5 @@ package com.mdtlabs.coreplatform.spiceservice.common.enumeration;
  * Created on Mar 26, 2024.
  */
 public enum CallStatus {
-    SUCCESSFUL, UNSUCCESSFUL, WRONG_NUMBER, UN_ANSWERED
+    SUCCESSFUL, UNSUCCESSFUL
 }

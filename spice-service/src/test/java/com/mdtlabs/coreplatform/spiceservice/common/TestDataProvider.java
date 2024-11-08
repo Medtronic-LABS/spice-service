@@ -107,7 +107,6 @@ import com.mdtlabs.coreplatform.spiceservice.common.dto.SymptomDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.UnderFiveIccmDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.enumeration.AppointmentType;
 import com.mdtlabs.coreplatform.spiceservice.common.enumeration.CallStatus;
-import com.mdtlabs.coreplatform.spiceservice.common.enumeration.UnsuccessfulCallReason;
 import com.mdtlabs.coreplatform.spiceservice.common.model.CallRegister;
 import com.mdtlabs.coreplatform.spiceservice.common.model.CallRegisterDetail;
 import com.mdtlabs.coreplatform.spiceservice.common.model.Comorbidity;
@@ -467,8 +466,8 @@ public class TestDataProvider {
         callRegisterDetail.setStatus(CallStatus.SUCCESSFUL);
         callRegisterDetail.setCallDate(date);
         callRegisterDetail.setDuration(TestConstants.INT_ONE);
-        callRegisterDetail.setAttempts(TestConstants.ZERO);
-        callRegisterDetail.setReason(UnsuccessfulCallReason.WRONG_NUMBER);
+        callRegisterDetail.setAttempts(TestConstants.INT_ZERO);
+        callRegisterDetail.setReason(Constants.WRONG_NUMBER);
         return callRegisterDetail;
     }
 

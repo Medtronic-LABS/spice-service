@@ -1,6 +1,5 @@
 package com.mdtlabs.coreplatform.spiceservice.common.dto;
 
-import com.mdtlabs.coreplatform.spiceservice.common.enumeration.UnsuccessfulCallReason;
 import com.mdtlabs.coreplatform.spiceservice.common.enumeration.CallStatus;
 import lombok.Data;
 
@@ -22,7 +21,7 @@ public class FollowUpDetailDTO {
 
     private CallStatus status;
 
-    private UnsuccessfulCallReason reason;
+    private String reason;
 
     private String patientStatus;
 
@@ -33,4 +32,9 @@ public class FollowUpDetailDTO {
     private String longitude;
 
     private boolean isWrongNumber;
+
+    private String visitedFacilityId;
+
+    private boolean isInitiated;
+
 }

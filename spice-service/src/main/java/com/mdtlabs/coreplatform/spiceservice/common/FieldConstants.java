@@ -118,5 +118,7 @@ public class FieldConstants {
     public static final String NEXT_MEDICAL_REVIEW_DATE = "next_medical_review_date";
     public static final String MEDICAL_REVIEW_DATE = "medical_review_date";
     public static final String DUE_DATE = "due_date";
+    public static final String CREATED_AT = "created_at";
+    public static final String VISITED_FACILITY_ID = "visited_facility_id";
 
 }
