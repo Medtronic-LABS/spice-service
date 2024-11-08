@@ -1,5 +1,6 @@
 package com.mdtlabs.coreplatform.spiceservice.patientnutritionlifestyle.controller;
 
+import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
 
@@ -17,6 +18,7 @@ import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.when;
 
 import com.mdtlabs.coreplatform.spiceservice.common.dto.PatientNutritionLifestyle;
+import com.mdtlabs.coreplatform.spiceservice.common.dto.PatientNutritionLifestyleUpdateDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.RequestDTO;
 import com.mdtlabs.coreplatform.spiceservice.message.SuccessResponse;
 import com.mdtlabs.coreplatform.spiceservice.patientnutritionlifestyle.service.PatientNutritionLifestyleService;
@@ -66,12 +68,14 @@ class PatientNutritionLifestyleControllerTest {
 
     @Test
     void updatePatientNutritionLifestyle() {
+        PatientNutritionLifestyleUpdateDTO patientNutritionLifestyles = new PatientNutritionLifestyleUpdateDTO();
         PatientNutritionLifestyle patientNutritionLifestyle = new PatientNutritionLifestyle();
-        when(patientNutritionLifestyleService.updatePatientNutritionLifestyle(any(PatientNutritionLifestyle.class)))
-                .thenReturn(patientNutritionLifestyle);
+        patientNutritionLifestyles.getPatientNutritionLifestyles().add(patientNutritionLifestyle);
+        when(patientNutritionLifestyleService.updatePatientNutritionLifestyle(any()))
+                .thenReturn(patientNutritionLifestyles);
 
-        SuccessResponse<PatientNutritionLifestyle> response = patientNutritionLifestyleController
-                .updatePatientNutritionLifestyle(patientNutritionLifestyle);
+        SuccessResponse<PatientNutritionLifestyleUpdateDTO> response = patientNutritionLifestyleController
+                .updatePatientNutritionLifestyle(patientNutritionLifestyles);
 
         Assertions.assertEquals(HttpStatus.OK, response.getStatusCode());
     }

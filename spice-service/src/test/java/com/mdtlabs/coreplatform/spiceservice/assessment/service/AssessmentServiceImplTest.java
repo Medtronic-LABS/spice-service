@@ -14,11 +14,11 @@ import com.mdtlabs.coreplatform.spiceservice.common.dto.AssessmentDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.BpLogDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.EncounterDetailsDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.GlucoseLogDTO;
+import com.mdtlabs.coreplatform.spiceservice.common.dto.PregnancyDetailsDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.RequestDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.RiskAlgorithmDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.ScreeningLog;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.ScreeningLogRequestDTO;
-import com.mdtlabs.coreplatform.spiceservice.common.dto.pregnancy.PregnancyAncDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.pregnancy.PregnancySymptomDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.enumeration.AppointmentType;
 import com.mdtlabs.coreplatform.spiceservice.common.model.CallRegister;
@@ -152,8 +152,8 @@ class AssessmentServiceImplTest {
         assessmentDTO.setSymptoms(List.of(symptom));
         Culture culture = new Culture();
         culture.setId(1L);
-        PregnancyAncDTO pregnancyAncDTO = new PregnancyAncDTO();
         assessmentDTO.setCustomizedWorkflows(List.of(Map.of(com.mdtlabs.coreplatform.spiceservice.common.Constants.ID, com.mdtlabs.coreplatform.spiceservice.common.Constants.STRING_FIVE)));
+        PregnancyDetailsDTO pregnancyAncDTO = new PregnancyDetailsDTO();
 
         PregnancySymptomDTO pregnancySymptomDTO = new PregnancySymptomDTO();
         pregnancySymptomDTO.setName("");

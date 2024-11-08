@@ -1,10 +1,9 @@
 package com.mdtlabs.coreplatform.spiceservice.common.dto;
 
-import com.mdtlabs.coreplatform.commonservice.common.model.dto.CommonRequestDTO;
 import com.mdtlabs.coreplatform.commonservice.common.model.dto.UserDTO;
 import lombok.Data;
 
-import java.time.OffsetDateTime;
+import java.util.Date;
 import java.util.List;
 
 /**
@@ -15,13 +14,33 @@ import java.util.List;
  * @author Shrikanth Created on September 27, 2024.
  */
 @Data
-public class PsychologyDTO extends CommonRequestDTO {
+public class PsychologyDTO {
 
-    private List<NoteAssessment> noteAssessments;
+    private List<String> clinicianNotes;
 
-    private UserDTO userDTO;
+    private List<NoteAssessment> counselorAssessments;
 
-    private String roleName;
+    private Long id;
 
-    private ProvenanceDTO provenanceDTO;
+    private String clinicianNote;
+
+    private Long patientVisitId;
+
+    private Long patientReference;
+
+    private Long memberReference;
+
+    private String referredBy;
+
+    private Date referredDate;
+
+    private String counsellorAssessment;
+
+    private Long counsellorAssessmentId;
+
+    private Date assessedDate;
+
+    private String assessedBy;
+
+    private ProvenanceDTO provenance;
 }

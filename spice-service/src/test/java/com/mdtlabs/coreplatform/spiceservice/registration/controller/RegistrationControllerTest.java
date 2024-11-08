@@ -1,18 +1,21 @@
 package com.mdtlabs.coreplatform.spiceservice.registration.controller;
 
-import com.mdtlabs.coreplatform.spiceservice.common.dto.BioDataDTO;
-import com.mdtlabs.coreplatform.spiceservice.common.dto.EnrollmentRequestDTO;
-import com.mdtlabs.coreplatform.spiceservice.common.dto.RequestDTO;
-import com.mdtlabs.coreplatform.spiceservice.registration.service.RegistrationService;
+import com.fasterxml.jackson.core.JsonProcessingException;
+import com.fasterxml.jackson.databind.ObjectMapper;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
+import org.springframework.http.MediaType;
+import org.springframework.mock.web.MockMultipartFile;
 
-import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.Mockito.times;
 import static org.mockito.Mockito.verify;
+
+import com.mdtlabs.coreplatform.spiceservice.common.dto.BioDataDTO;
+import com.mdtlabs.coreplatform.spiceservice.common.dto.EnrollmentRequestDTO;
+import com.mdtlabs.coreplatform.spiceservice.registration.service.RegistrationService;
 
 @ExtendWith(MockitoExtension.class)
 class RegistrationControllerTest {
@@ -24,9 +27,14 @@ class RegistrationControllerTest {
     RegistrationService registrationService;
 
     @Test
-    public void testRegisterPatientAndMember() {
-        registrationController.registerPatientAndMember(new EnrollmentRequestDTO());
-        verify(registrationService, times(1)).registerPatientAndMember(new EnrollmentRequestDTO());
+    public void testRegisterPatientAndMember() throws JsonProcessingException {
+        EnrollmentRequestDTO enrollmentRequestDTO = new EnrollmentRequestDTO();
+        ObjectMapper objectMapper = new ObjectMapper();
+        String requestJson = objectMapper.writeValueAsString(enrollmentRequestDTO);
+        MockMultipartFile signatureFile = new MockMultipartFile("signatureFile", "signature.jpg", MediaType.IMAGE_JPEG_VALUE, "signature content".getBytes());
+
+        registrationController.registerPatientAndMember(requestJson, signatureFile);
+        verify(registrationService, times(1)).registerPatientAndMember(enrollmentRequestDTO, signatureFile);
     }
 
     @Test

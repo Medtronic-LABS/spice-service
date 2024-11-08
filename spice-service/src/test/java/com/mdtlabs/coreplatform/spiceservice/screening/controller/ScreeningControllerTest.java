@@ -4,6 +4,7 @@ import com.mdtlabs.coreplatform.spiceservice.common.dto.BioDataDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.ScreeningLogRequestDTO;
 import com.mdtlabs.coreplatform.spiceservice.screening.service.ScreeningService;
 
+import com.fasterxml.jackson.databind.ObjectMapper;
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
@@ -12,6 +13,10 @@ import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 import org.mockito.junit.jupiter.MockitoSettings;
 import org.mockito.quality.Strictness;
+import org.springframework.http.MediaType;
+import org.springframework.mock.web.MockMultipartFile;
+
+import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.when;
 
 /**
@@ -36,12 +41,15 @@ class ScreeningControllerTest {
         //given
         ScreeningLogRequestDTO screeningLogRequestDTO = new ScreeningLogRequestDTO();
         boolean response;
+        ObjectMapper objectMapper = new ObjectMapper();
+        String screeningRequestJson = objectMapper.writeValueAsString(screeningLogRequestDTO);
+        MockMultipartFile signatureFile = new MockMultipartFile("signatureFile", "signature.jpg", MediaType.IMAGE_JPEG_VALUE, "signature content".getBytes());
 
         //when
-        when(screeningService.processScreeningLog(screeningLogRequestDTO)).thenReturn(new BioDataDTO());
+        when(screeningService.processScreeningLog(any(), any())).thenReturn(new BioDataDTO());
 
         //then
-        response = screeningController.processScreeningLog(screeningLogRequestDTO).hasBody();
+        response = screeningController.processScreeningLog(screeningRequestJson, signatureFile ).hasBody();
         Assertions.assertTrue(response);
     }
 }

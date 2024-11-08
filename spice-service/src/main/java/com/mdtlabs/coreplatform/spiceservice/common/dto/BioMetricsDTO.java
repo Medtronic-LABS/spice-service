@@ -26,9 +26,9 @@ public class BioMetricsDTO {
 
     private String bmiCategory;
 
-    private Boolean isRegularSmoker;
-
     private Boolean isPregnant;
+
+    private Boolean isRegularSmoker;
 
     private Boolean isphysicallyActive;
 

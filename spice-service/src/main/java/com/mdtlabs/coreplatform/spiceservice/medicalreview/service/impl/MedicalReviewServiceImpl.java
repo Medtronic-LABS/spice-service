@@ -1,9 +1,11 @@
 package com.mdtlabs.coreplatform.spiceservice.medicalreview.service.impl;
 
+import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
 
+import com.mdtlabs.coreplatform.commonservice.common.MessageValidator;
 import com.mdtlabs.coreplatform.commonservice.common.util.DateUtil;
 import com.mdtlabs.coreplatform.spiceservice.common.Constants;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.ConfirmDiagnosisDTO;
@@ -13,6 +15,7 @@ import com.mdtlabs.coreplatform.spiceservice.common.dto.GeneralMedicalReviewDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.GeneralMedicalReviewSummaryDetailsDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.HouseholdMemberDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.IccmResponseDTO;
+import com.mdtlabs.coreplatform.spiceservice.common.dto.LifestyleResponseDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.GeneralMedicalReviewSummaryDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.MedicalReviewHistoryDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.MedicalReviewPregnancyDTO;
@@ -35,14 +38,16 @@ import com.mdtlabs.coreplatform.spiceservice.common.model.CallRegister;
 import com.mdtlabs.coreplatform.spiceservice.customizedmodules.service.CustomizedModulesService;
 import com.mdtlabs.coreplatform.spiceservice.followup.repository.CallRegisterRepository;
 import com.mdtlabs.coreplatform.spiceservice.followup.service.FollowUpService;
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
 import com.mdtlabs.coreplatform.commonservice.common.CommonUtil;
+import com.mdtlabs.coreplatform.commonservice.common.exception.SpiceValidation;
+import com.mdtlabs.coreplatform.commonservice.common.model.dto.MetaDataDTO;
 import com.mdtlabs.coreplatform.spiceservice.apiinterface.FhirServiceApiInterface;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.PncMedicalReviewDTO;
 
 import com.mdtlabs.coreplatform.spiceservice.medicalreview.service.MedicalReviewService;
+import com.mdtlabs.coreplatform.spiceservice.staticdata.service.StaticDataService;
 
 /**
  * <p>
@@ -63,11 +68,14 @@ public class MedicalReviewServiceImpl implements MedicalReviewService {
 
     private final CustomizedModulesService customizedModulesService;
 
-    public MedicalReviewServiceImpl(FhirServiceApiInterface fhirServiceApiInterface, FollowUpService followUpService, CallRegisterRepository callRegisterRepository, CustomizedModulesService customizedModulesService) {
+    private final StaticDataService staticDataService;
+
+    public MedicalReviewServiceImpl(FhirServiceApiInterface fhirServiceApiInterface, FollowUpService followUpService, CallRegisterRepository callRegisterRepository, CustomizedModulesService customizedModulesService, StaticDataService staticDataService) {
         this.fhirServiceApiInterface = fhirServiceApiInterface;
         this.followUpService = followUpService;
         this.callRegisterRepository = callRegisterRepository;
         this.customizedModulesService = customizedModulesService;
+        this.staticDataService = staticDataService;
     }
 
     /**
@@ -495,7 +503,7 @@ public class MedicalReviewServiceImpl implements MedicalReviewService {
      * {@inheritDoc}
      */
     @Override
-    public PsychologyDTO getPsychologyDataByUserIdAndRelatedPersonId(PsychologyDTO request) {
+    public List<PsychologyDTO> getPsychologyDataByUserIdAndRelatedPersonId(PsychologyDTO request) {
         return fhirServiceApiInterface.getPatientPsychology(CommonUtil.getAuthToken(), CommonUtil.getClient(), request);
     }
 
@@ -545,5 +553,44 @@ public class MedicalReviewServiceImpl implements MedicalReviewService {
     @Override
     public PsychologyDTO updatePsychologyData(PsychologyDTO request) {
         return fhirServiceApiInterface.updatePsychology(CommonUtil.getAuthToken(), CommonUtil.getClient(),request);
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    public List<LifestyleResponseDTO> getPatientLifestyleDetails(RequestDTO request) {
+        if (Objects.isNull(request.getPatientReference())) {
+            throw new SpiceValidation();
+        }
+        List<LifestyleResponseDTO> lifestyleResponses = fhirServiceApiInterface.getPatientLifestyleDetails(CommonUtil.getAuthToken(), CommonUtil.getClient(), request);
+
+        if (!lifestyleResponses.isEmpty()) {
+            List<MetaDataDTO> lifestyles = staticDataService.getLifestyles();
+            Map<String, MetaDataDTO> lifestylesMap = new HashMap<>();
+            lifestyles.stream().forEach(lifestyle -> lifestylesMap.put(lifestyle.getValue().toString(), lifestyle));
+
+            lifestyleResponses.stream().forEach(lifestyleResponse -> {
+                lifestyleResponse.setLifestyleType(lifestylesMap.get(lifestyleResponse.getValue()).getType());
+                lifestyleResponse.setLifestyle((lifestylesMap.get(lifestyleResponse.getValue()).getName()));
+            });
+        }
+        return lifestyleResponses;
+
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    @Override
+    public List<String> getInstruction() {
+        return MessageValidator.getInstance().getMessage(Constants.INSTRUCTIONS);
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    @Override
+    public void updateNCDAppointment(NCDMedicalReviewDTO request) {
+        fhirServiceApiInterface.updateNCDAppointment(CommonUtil.getAuthToken(), CommonUtil.getClient(), request);
     }
 }

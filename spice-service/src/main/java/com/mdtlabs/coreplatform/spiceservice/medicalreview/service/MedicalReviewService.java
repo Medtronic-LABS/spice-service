@@ -1,5 +1,6 @@
 package com.mdtlabs.coreplatform.spiceservice.medicalreview.service;
 
+import java.util.List;
 import java.util.Map;
 
 import com.mdtlabs.coreplatform.spiceservice.common.dto.BirthHistoryDTO;
@@ -9,6 +10,7 @@ import com.mdtlabs.coreplatform.spiceservice.common.dto.GeneralMedicalReviewSumm
 import com.mdtlabs.coreplatform.spiceservice.common.dto.GeneralMedicalReviewSummaryDetailsDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.HouseholdMemberDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.IccmResponseDTO;
+import com.mdtlabs.coreplatform.spiceservice.common.dto.LifestyleResponseDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.MedicalReviewHistoryDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.MedicalReviewRequestDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.MotherNeonateDTO;
@@ -282,7 +284,7 @@ public interface MedicalReviewService {
      * @param request - Patient Tracker id and visit id to get the patient clinical notes.
      * @return {@link PsychologyDTO}
      */
-    PsychologyDTO getPsychologyDataByUserIdAndRelatedPersonId(PsychologyDTO request);
+    List<PsychologyDTO> getPsychologyDataByUserIdAndRelatedPersonId(PsychologyDTO request);
 
     /**
      * Gets prescription and lab test count.
@@ -336,4 +338,27 @@ public interface MedicalReviewService {
      * @return {@link PsychologyDTO}
      */
     PsychologyDTO updatePsychologyData(PsychologyDTO request);
+
+    /**
+     * Gets patient lifetyle details.
+     * 
+     * @param request
+     * @return List<LifestyleResponseDTO>
+     */
+    List<LifestyleResponseDTO> getPatientLifestyleDetails(RequestDTO request);
+
+    /**
+     * Used to get instruction
+     * @return List<String>
+     */
+    List<String> getInstruction();
+
+    /**
+     * <p>
+     * Creates or updates an appointment of the given NCD medical review.
+     *</p>
+     *
+     * @param request The NCDMedicalReviewDTO object containing the details of the medical review to be summarized.
+     */
+    void updateNCDAppointment(NCDMedicalReviewDTO request);
 }

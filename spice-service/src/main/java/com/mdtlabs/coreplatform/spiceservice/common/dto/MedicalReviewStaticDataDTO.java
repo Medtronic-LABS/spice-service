@@ -32,5 +32,7 @@ public class MedicalReviewStaticDataDTO {
     private List<MetaDataDTO> frequencies;
 
     private List<MetaDataDTO> frequencyTypes;
+
+	private List<MetaDataDTO> nutritionLifestyles;
 	
 }

@@ -1,14 +1,24 @@
 package com.mdtlabs.coreplatform.spiceservice.registration.service.impl;
 
+import com.mdtlabs.coreplatform.commonservice.common.exception.SpiceValidation;
+import com.mdtlabs.coreplatform.commonservice.common.logger.Logger;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.PatientValidationResponseDTO;
+
+import java.io.File;
+import java.io.IOException;
+import java.nio.file.Files;
+import java.time.Instant;
+import java.time.ZoneId;
+import java.time.format.DateTimeFormatter;
 import java.util.Objects;
 
 import javax.sql.DataSource;
 
-import org.springframework.jdbc.core.namedparam.MapSqlParameterSource;
-import org.springframework.jdbc.core.namedparam.SqlParameterSource;
-import org.springframework.jdbc.core.simple.SimpleJdbcCall;
+import com.amazonaws.services.s3.AmazonS3;
+import com.amazonaws.services.s3.model.PutObjectRequest;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
+import org.springframework.web.multipart.MultipartFile;
 
 import com.mdtlabs.coreplatform.commonservice.common.CommonUtil;
 import com.mdtlabs.coreplatform.commonservice.common.contexts.UserSelectedTenantContextHolder;
@@ -37,6 +47,9 @@ import com.mdtlabs.coreplatform.spiceservice.registration.service.RegistrationSe
 @Service
 public class RegistrationServiceImpl implements RegistrationService {
 
+    @Value("${application.bucket.name}")
+    private String bucketName;
+
     private final OrganizationRepository organizationRepository;
 
     private final DataSource dataSource;
@@ -45,27 +58,38 @@ public class RegistrationServiceImpl implements RegistrationService {
 
     private final AdminServiceApiInterface adminServiceApiInterface;
     private final CustomizedModulesService customizedModulesService;
+    private final AmazonS3 s3Client;
 
 
     public RegistrationServiceImpl(OrganizationRepository organizationRepository,
                                     DataSource dataSource, FhirServiceApiInterface fhirServiceApiInterface,
-                                    AdminServiceApiInterface adminServiceApiInterface, CustomizedModulesService customizedModulesService) {
+                                    AdminServiceApiInterface adminServiceApiInterface, CustomizedModulesService customizedModulesService, AmazonS3 s3Client) {
         this.organizationRepository = organizationRepository;
         this.dataSource = dataSource;
         this.fhirServiceApiInterface = fhirServiceApiInterface;
         this.adminServiceApiInterface = adminServiceApiInterface;
         this.customizedModulesService = customizedModulesService;
+        this.s3Client = s3Client;
     }
     
     /**
      * {@inheritDoc}
      */
-    public EnrollmentResponseDTO registerPatientAndMember(EnrollmentRequestDTO request) {
-        request.setVirtualId(updateVirtualId(request));
+    public EnrollmentResponseDTO registerPatientAndMember(EnrollmentRequestDTO request, MultipartFile file) {
         EnrollmentResponseDTO response = fhirServiceApiInterface.registerPatientAndMember(CommonUtil.getAuthToken(), CommonUtil.getClient(), request);
         HealthFacility healthFacility = adminServiceApiInterface.getHealthFacilitiy(CommonUtil.getAuthToken(), UserSelectedTenantContextHolder.get(), request.getTenantId());
         response.setFacilityName(healthFacility.getName());
         createCustomizedModules(request, response);
+        if (Objects.nonNull(file) && Objects.nonNull(response.getMemberId())) {
+            String signatureUrl = uploadSignature(file, request.getBioData().getFirstName(), response.getMemberId());
+            boolean isSignatureUpdated = fhirServiceApiInterface.updateMemberSignature(CommonUtil.getAuthToken(), CommonUtil.getClient(),
+                    new RequestDTO(request.getProvenance(), response.getMemberId(), signatureUrl));
+            if (isSignatureUpdated) {
+                Logger.logInfo("Signature file url is updated");
+            } else {
+                Logger.logInfo("Signature file url is not updated");
+            }
+        }
         return response;
         
     }
@@ -76,26 +100,6 @@ public class RegistrationServiceImpl implements RegistrationService {
     @Override
     public PatientValidationResponseDTO isPatientRegisteredInRelatedPerson(BioDataDTO request) {
         return fhirServiceApiInterface.validatePatient(CommonUtil.getAuthToken(), CommonUtil.getClient(), request);
-    }
-
-    /**
-     * Updates patient virtual Id.
-     *
-     * @param enrolledPatient - enrolled patient data.
-     * @return Long - virtual Id
-     */
-    private Long updateVirtualId(EnrollmentRequestDTO request) {
-        SimpleJdbcCall jdbcCall = new SimpleJdbcCall(dataSource).withFunctionName(Constants.UPDATE_VIRTUAL_ID);
-        Organization organization = organizationRepository.findByFormDataIdAndFormName(request.getBioData().getCountry().getId(), Constants.FORM_NAME_COUNTRY);
-        if (Objects.isNull(organization)) {
-            throw new DataNotFoundException();
-        }
-        SqlParameterSource in = new MapSqlParameterSource().addValue(Constants.INPUT_TENANT_ID, organization.getId());
-        Long virtualId = jdbcCall.executeFunction(Long.class, in);
-        if (Constants.MINUS_ONE == virtualId) {
-        	throw new Validation(1205);
-        }
-        return virtualId;
     }
 
     /**
@@ -116,5 +120,36 @@ public class RegistrationServiceImpl implements RegistrationService {
         }
 
         customizedModulesService.updateCustomizedModules(response.getMemberId(), response.getPatientId());
+    }
+
+    /**
+     * <p>
+     * To Upload signature file in S3
+     * </p>
+     *
+     * @param multipartFile - the multipart file to be uploaded is given
+     * @param memberId      - The saved member id is given
+     * @param firstName      - The first name of the  member is given
+     * @return The URL of uploaded file in S3 is given
+     */
+    private String uploadSignature(MultipartFile multipartFile, String firstName, String memberId) {
+        try {
+            File fileObj = CommonUtil.convertMultipartFileToFile(multipartFile);
+            Instant instant = Instant.now();
+            DateTimeFormatter formatter = DateTimeFormatter.ofPattern(Constants.SIGNATURE_DATE_FORMAT)
+                    .withZone(ZoneId.of(com.mdtlabs.coreplatform.commonservice.common.Constants.TIMEZONE_UTC));
+            String timestamp = formatter.format(instant);
+            String fileName = Constants.ENROLLMENT_FOLDER.concat(memberId).concat(com.mdtlabs.coreplatform.commonservice.common.Constants.UNDER_SCORE)
+                    .concat(firstName.toLowerCase().trim()).concat(com.mdtlabs.coreplatform.commonservice.common.Constants.UNDER_SCORE).concat(timestamp)
+                    .concat(com.mdtlabs.coreplatform.commonservice.common.Constants.UNDER_SCORE)
+                    .concat(Constants.ENROLLMENT_FORMAT);
+            s3Client.putObject(new PutObjectRequest(bucketName, fileName, fileObj));
+            String url = s3Client.getUrl(bucketName, fileName).toString();
+            Files.delete(fileObj.toPath());
+            return url;
+        } catch (IOException ioException) {
+            Logger.logTrace(ioException.getMessage());
+            throw new SpiceValidation(1513);
+        }
     }
 }

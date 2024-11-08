@@ -46,7 +46,7 @@ public class NcdMedicalReviewResponse {
 
     private Set<String> complications = new LinkedHashSet<>();
 
-    private Set<String> prescriptions = new LinkedHashSet<>();
+    private List<String> prescriptions = new ArrayList<>();
 
     private List<String> investigations = new ArrayList<>();
 

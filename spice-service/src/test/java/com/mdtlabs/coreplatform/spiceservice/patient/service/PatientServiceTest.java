@@ -285,11 +285,11 @@ public class PatientServiceTest {
         TestDataProvider.init();
         TestDataProvider.getStaticMock();
         PregnancyDetailsDTO pregnancyDetailsDTO = new PregnancyDetailsDTO();
-        pregnancyDetailsDTO.setRelatedPersonFhirId("123");
+        pregnancyDetailsDTO.setMemberReference("123");
         when(fhirServiceApiInterface.createPregnancyDetails(CommonUtil.getAuthToken(),
                 CommonUtil.getClient(), pregnancyDetailsDTO)).thenReturn(pregnancyDetailsDTO);
         PregnancyDetailsDTO pregnancyDetails = patientService.createPregnancyDetails(pregnancyDetailsDTO);
-        Assertions.assertEquals(pregnancyDetailsDTO.getRelatedPersonFhirId(), pregnancyDetails.getRelatedPersonFhirId());
+        Assertions.assertEquals(pregnancyDetailsDTO.getMemberReference(), pregnancyDetails.getMemberReference());
         TestDataProvider.cleanUp();
     }
 

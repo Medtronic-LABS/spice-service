@@ -47,14 +47,16 @@ class ScreeningServiceTest {
         ScreeningLogRequestDTO requestDTO = new ScreeningLogRequestDTO();
         requestDTO.setCustomizedWorkflows(List.of(Map.of(Constants.ID, Constants.STRING_FIVE)));
         BioDataDTO response;
+        BioDataDTO bioDataDTO = new BioDataDTO();
+        bioDataDTO.setMemberReference(Constants.STRING_FIVE);
 
         //when
         doNothing().when(customizedModulesService).createCustomizedModules(requestDTO.getCustomizedWorkflows(),
                 Constants.WORKFLOW_SCREENING, Constants.STRING_ONE, Constants.STRING_ONE);
         when(fhirServiceApiInterface.screeningCreate(CommonUtil.getAuthToken(), CommonUtil.getClient(), requestDTO))
-                .thenReturn(new BioDataDTO());
+                .thenReturn(bioDataDTO);
 
-        response = screeningService.processScreeningLog(requestDTO);
+        response = screeningService.processScreeningLog(requestDTO, null);
         Assertions.assertNotNull(response);
         TestDataProvider.cleanUp();
     }
@@ -73,7 +75,7 @@ class ScreeningServiceTest {
                 CommonUtil.getClient(), requestDTO)).thenReturn(null);
 
         Assertions.assertThrows(Exception.class, () ->
-                screeningService.processScreeningLog(requestDTO));
+                screeningService.processScreeningLog(requestDTO, null));
         TestDataProvider.cleanUp();
     }
 }

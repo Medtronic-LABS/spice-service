@@ -320,7 +320,17 @@ public class Constants {
     }
     public static final String RELATED_PERSON = "RelatedPerson";
     public static final String PATIENT = "Patient";
+    public static final String INSTRUCTIONS = "instructions";
 
     public static final String ASSIGNED = "Assigned";
     public static final Long LONG_ZERO = 0L;
+    //e-sign
+    public static final String SCREENING_REQUEST = "screeningRequest";
+    public static final String REGISTRATION_REQUEST = "registrationRequest";
+    public static final String SIGNATURE_FILE = "signatureFile";
+    public static final String SIGNATURE_DATE_FORMAT = "yyyyMMddHHmmssSSS";
+    public static final String SCREENING_FORMAT = "screeningsign.jpeg";
+    public static final String SCREENING_FOLDER = "screening/";
+    public static final String ENROLLMENT_FOLDER = "enrollment/";
+    public static final String ENROLLMENT_FORMAT = "enrollmentsign.jpeg";
 }

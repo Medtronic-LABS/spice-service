@@ -2,6 +2,7 @@ package com.mdtlabs.coreplatform.spiceservice.staticdata.service;
 
 import java.util.List;
 
+import com.mdtlabs.coreplatform.commonservice.common.model.dto.MetaDataDTO;
 import com.mdtlabs.coreplatform.commonservice.common.model.dto.SearchRequestDTO;
 import com.mdtlabs.coreplatform.commonservice.common.model.entity.Culture;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.DiseaseCategoryDTO;
@@ -10,6 +11,7 @@ import com.mdtlabs.coreplatform.spiceservice.common.dto.MedicalReviewStaticDataD
 import com.mdtlabs.coreplatform.spiceservice.common.dto.MenuDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.MetaDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.MetaFormDTO;
+import com.mdtlabs.coreplatform.spiceservice.common.model.Frequency;
 import com.mdtlabs.coreplatform.spiceservice.common.model.Message;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.StaticMetaDataResponseDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.StaticUserDataResponseDTO;
@@ -158,4 +160,18 @@ public interface StaticDataService {
      * @return {@link Culture} Culture object for given name.
      */
     public Culture findCulture(String name);
+
+    /**
+     * Gets all frequencies.
+     * 
+     * @return List<Frequency>
+     */
+    public List<Frequency> getAllFrequencies();
+
+    /**
+     * Gets all lifestyles.
+     * 
+     * @return List<Frequency>
+     */
+    List<MetaDataDTO> getLifestyles();
 }

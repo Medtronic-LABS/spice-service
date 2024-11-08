@@ -1,9 +1,6 @@
 package com.mdtlabs.coreplatform.spiceservice.common.dto;
 
-import com.mdtlabs.coreplatform.commonservice.common.model.dto.UserDTO;
 import lombok.Data;
-
-import java.util.Date;
 
 /**
  * <p>
@@ -16,19 +13,8 @@ import java.util.Date;
 @Data
 public class NoteAssessment {
 
-    private Long noteId;
+    private Long id;
 
-    private String note;
+    private String counsellorAssessment;
 
-    private UserDTO referredBy;
-
-    private Date referredDate;
-
-    private Long assessmentId;
-
-    private String assessment;
-
-    private Date assessedDate;
-
-    private UserDTO assessedBy;
 }

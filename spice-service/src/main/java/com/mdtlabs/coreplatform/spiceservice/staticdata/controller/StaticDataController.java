@@ -3,6 +3,7 @@ package com.mdtlabs.coreplatform.spiceservice.staticdata.controller;
 import java.util.List;
 
 import com.mdtlabs.coreplatform.commonservice.common.annotations.ConfigureAppType;
+import com.mdtlabs.coreplatform.commonservice.common.model.dto.MetaDataDTO;
 import com.mdtlabs.coreplatform.commonservice.common.model.dto.SearchRequestDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.Constants;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.FormMetaDTO;
@@ -11,6 +12,7 @@ import com.mdtlabs.coreplatform.spiceservice.common.dto.MenuDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.MetaFormDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.StaticMetaDataResponseDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.StaticUserDataResponseDTO;
+import com.mdtlabs.coreplatform.spiceservice.common.model.Frequency;
 import com.mdtlabs.coreplatform.spiceservice.message.SuccessCode;
 import com.mdtlabs.coreplatform.spiceservice.message.SuccessResponse;
 import com.mdtlabs.coreplatform.spiceservice.staticdata.service.StaticDataService;
@@ -254,5 +256,15 @@ public class StaticDataController {
     public SuccessResponse<MenuDTO> getMenu(@RequestBody SearchRequestDTO searchRequestDTO) {
         return new SuccessResponse<>(SuccessCode.GET_MENU,
                 staticDataService.getMenu(searchRequestDTO), HttpStatus.OK);
+    }
+
+    /**
+     * Gets all frequencies.
+     *
+     * @return List<Frequency>
+     */
+    @PostMapping("/frequencies")
+    public List<Frequency> getAllFrequencies() {
+        return staticDataService.getAllFrequencies();
     }
 }

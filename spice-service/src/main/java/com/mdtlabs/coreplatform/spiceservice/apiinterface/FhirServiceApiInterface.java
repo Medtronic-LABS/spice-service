@@ -3,6 +3,15 @@ package com.mdtlabs.coreplatform.spiceservice.apiinterface;
 import java.util.List;
 import java.util.Map;
 
+import com.mdtlabs.coreplatform.spiceservice.common.dto.PatientGlucoseLogDTO;
+import com.mdtlabs.coreplatform.spiceservice.common.dto.PatientStatusDTO;
+import com.mdtlabs.coreplatform.spiceservice.common.dto.DashboardDetails;
+import com.mdtlabs.coreplatform.spiceservice.common.dto.DashboardDetailsRequestDTO;
+import com.mdtlabs.coreplatform.spiceservice.common.dto.ScreeningLog;
+import com.mdtlabs.coreplatform.spiceservice.common.dto.ScreeningLogRequestDTO;
+import com.mdtlabs.coreplatform.spiceservice.common.dto.TreatmentPlanDTO;
+import com.mdtlabs.coreplatform.spiceservice.common.dto.TreatmentPlanResponseDTO;
+
 import feign.FeignException;
 import org.springframework.cloud.openfeign.FeignClient;
 import org.springframework.http.ResponseEntity;
@@ -35,6 +44,7 @@ import com.mdtlabs.coreplatform.spiceservice.common.dto.IccmResponseDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.LabTestDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.LabTestHistoryDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.LabTestRequestDTO;
+import com.mdtlabs.coreplatform.spiceservice.common.dto.LifestyleResponseDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.MedicalReviewHistoryDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.MedicalReviewPregnancyDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.MedicalReviewPregnancySummaryDetailsDTO;
@@ -47,11 +57,9 @@ import com.mdtlabs.coreplatform.spiceservice.common.dto.ObservationDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.PatientBpLogsDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.PatientDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.PatientDetailsDTO;
-import com.mdtlabs.coreplatform.spiceservice.common.dto.PatientGlucoseLogDTO;
-import com.mdtlabs.coreplatform.spiceservice.common.dto.PatientGlucoseLogDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.PatientNutritionLifestyle;
+import com.mdtlabs.coreplatform.spiceservice.common.dto.PatientNutritionLifestyleUpdateDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.PatientRequestDTO;
-import com.mdtlabs.coreplatform.spiceservice.common.dto.PatientStatusDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.PatientValidationResponseDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.PatientVisitDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.PerformanceReport;
@@ -66,10 +74,6 @@ import com.mdtlabs.coreplatform.spiceservice.common.dto.PsychologyDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.ReferralDetailsDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.ReferralTicketDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.RequestDTO;
-import com.mdtlabs.coreplatform.spiceservice.common.dto.ScreeningLog;
-import com.mdtlabs.coreplatform.spiceservice.common.dto.ScreeningLogRequestDTO;
-import com.mdtlabs.coreplatform.spiceservice.common.dto.TreatmentPlanDTO;
-import com.mdtlabs.coreplatform.spiceservice.common.dto.TreatmentPlanResponseDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.UnderFiveIccmDTO;
 
 /**
@@ -1093,7 +1097,7 @@ public interface FhirServiceApiInterface {
      * @return PregnancyDetailsDTO object.
      */
     @PostMapping("/medical-review/patient-psychology/list")
-    PsychologyDTO getPatientPsychology(@RequestHeader("Authorization") String authToken,
+    List<PsychologyDTO> getPatientPsychology(@RequestHeader("Authorization") String authToken,
                                         @RequestHeader("client") String client,
                                         @RequestBody PsychologyDTO request);
 
@@ -1192,13 +1196,13 @@ public interface FhirServiceApiInterface {
     /**
      * Endpoint to update an existing Patient Nutrition Lifestyle entry.
      *
-     * @param patientNutritionLifestyle the Patient Nutrition Lifestyle object to be updated
+     * @param patientNutritionLifestyles the Patient Nutrition Lifestyle list to be updated
      * @return the updated Patient Nutrition Lifestyle object
      */
     @PutMapping("/patient-nutrition-lifestyle/update")
-    PatientNutritionLifestyle updatePatientNutritionLifestyle(@RequestHeader("Authorization") String token,
-                                                                     @RequestHeader("client") String client,
-                                                                     @RequestBody PatientNutritionLifestyle patientNutritionLifestyle);
+    PatientNutritionLifestyleUpdateDTO updatePatientNutritionLifestyle(@RequestHeader("Authorization") String token,
+                                                                       @RequestHeader("client") String client,
+                                                                       @RequestBody PatientNutritionLifestyleUpdateDTO patientNutritionLifestyles);
 
     /**
      * Endpoint to delete an existing Patient Nutrition Lifestyle entry.
@@ -1335,4 +1339,82 @@ public interface FhirServiceApiInterface {
     @PutMapping("/medical-review/patient-psychology/update")
     PsychologyDTO updatePsychology(@RequestHeader("Authorization") String token,
                                    @RequestHeader("client") String client, PsychologyDTO request);
+
+    /**
+     * This method is used to fetch patients count of a user in a given date from fhir server
+     * </p>
+     * @param request {@link DashboardDetailsRequestDTO} patient count details request dto is given
+     * @return {@link DashboardDetails} Patients count details for the user
+     * @throws FeignException Throws the error if something went wrong
+     */
+    @PostMapping("screening/dashboard-count")
+    DashboardDetails getPatientCount(@RequestHeader("Authorization") String authToken,
+                                     @RequestHeader("client") String client,
+                                     @RequestBody DashboardDetailsRequestDTO request) throws FeignException;
+
+    /**
+     * Gets patient lifestyle details.
+     *
+     * @param token
+     * @param client
+     * @param request
+     * @return List<LifestyleResponseDTO>
+     */
+    @PostMapping("/medical-review/patient-lifestyle-details")
+    List<LifestyleResponseDTO> getPatientLifestyleDetails(@RequestHeader("Authorization") String token,
+                                   @RequestHeader("client") String client, @RequestBody RequestDTO request);
+
+    /**
+     * This function update the pregnancy risk details based on the provided request data and authorization token.
+     *
+     * @param token      {@link String} This authorization token from the request header.
+     * @param client     {@link String} It is from the request header.
+     * @param pregnancyDetailsDTO {@link PregnancyDetailsDTO} It contains the  necessary information for the
+     *                                                       pregnancy red risk details.
+     * @return A {@link RequestDTO} object is being returned
+     */
+    @PutMapping("/patient/pregnancy-anc-risk/update")
+    Boolean updatePregnancyANCRisk(@RequestHeader("Authorization") String token,
+                                   @RequestHeader("client") String client,
+                                   @RequestBody PregnancyDetailsDTO pregnancyDetailsDTO);
+
+    /**
+     * <p>
+     * This function retrieves whether the signature is updated or not.
+     * </p>
+     *
+     * @param token      {@link String} This authorization token from the request header.
+     * @param client     {@link String} It is from the request header.
+     * @param requestDTO {@link RequestDTO} It contains the  patient details and provenance details.
+     * @return A boolean value is being returned
+     */
+    @PostMapping("/patient/update-signature")
+    boolean updateMemberSignature(@RequestHeader("Authorization") String token, @RequestHeader("client") String client, @RequestBody RequestDTO requestDTO) throws FeignException;
+
+    /**
+     * <p>
+     * This function is to update referred site in patient.
+     * </p>
+     * @param token      {@link String} This authorization token from the request header.
+     * @param client     {@link String} It is from the request header.
+     * @param requestDTO {@link ScreeningLogRequestDTO} It contains the  necessary information to
+     *                                                   update referred site.
+     */
+    @PostMapping("/patient/referred-site-update")
+    void updateReferredSite(@RequestHeader("Authorization") String token,
+                                   @RequestHeader("client") String client,
+                                   @RequestBody ScreeningLogRequestDTO requestDTO);
+    
+    /**
+     * Creates a summary for the given NCD medical review.
+     *</p>
+     *
+     * @param authToken The authorization token provided in the request header.
+     * @param client The client identifier provided in the request header.
+     * @param request The NCDMedicalReviewDTO object containing the details of the medical review to be summarized.
+     * @throws FeignException in case of errors during communication with the backend service.
+     */
+    @PostMapping("/medical-review/ncd/date/update")
+    void updateNCDAppointment(@RequestHeader("Authorization") String authToken, @RequestHeader("client") String client,
+                       @RequestBody NCDMedicalReviewDTO request) throws FeignException;
 }

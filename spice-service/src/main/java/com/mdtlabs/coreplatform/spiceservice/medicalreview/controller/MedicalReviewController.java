@@ -1,7 +1,10 @@
 package com.mdtlabs.coreplatform.spiceservice.medicalreview.controller;
 
+import java.util.List;
+import java.util.HashMap;
 import java.util.Map;
 
+import com.mdtlabs.coreplatform.spiceservice.common.Constants;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.ConfirmDiagnosisDTO;
 
 import com.mdtlabs.coreplatform.spiceservice.common.dto.NCDMedicalReviewHistoryDTO;
@@ -10,6 +13,7 @@ import com.mdtlabs.coreplatform.spiceservice.common.dto.PsychologyDTO;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
 import org.springframework.validation.annotation.Validated;
+import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.PutMapping;
@@ -23,6 +27,7 @@ import com.mdtlabs.coreplatform.spiceservice.common.dto.GeneralMedicalReviewSumm
 import com.mdtlabs.coreplatform.spiceservice.common.dto.GeneralMedicalReviewSummaryDetailsDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.HouseholdMemberDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.IccmResponseDTO;
+import com.mdtlabs.coreplatform.spiceservice.common.dto.LifestyleResponseDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.MedicalReviewHistoryDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.MedicalReviewPregnancyDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.MedicalReviewPregnancySummaryDetailsDTO;
@@ -415,7 +420,7 @@ public class MedicalReviewController {
      */
 
     @PostMapping("/patient-psychology/list")
-    public SuccessResponse<PsychologyDTO> getPsychologyNotes(@RequestBody PsychologyDTO request) {
+    public SuccessResponse<List<PsychologyDTO>> getPsychologyNotes(@RequestBody PsychologyDTO request) {
         return new SuccessResponse<>(SuccessCode.PATIENT_PSYCHOLOGY_RETRIEVED_SUCCESSFULLY, medicalReviewService.getPsychologyDataByUserIdAndRelatedPersonId(request), HttpStatus.OK) ;
     }
 
@@ -494,6 +499,41 @@ public class MedicalReviewController {
     public SuccessResponse<PsychologyDTO> removePsychologyNotes(@RequestBody RequestDTO request) {
         medicalReviewService.removePsychologyDataById(request);
         return new SuccessResponse<>(SuccessCode.PATIENT_PSYCHOLOGY_REMOVED_SUCCESSFULLY, HttpStatus.OK) ;
+    }
+
+    /**
+     * Gets patient lifestyle details
+     *
+     * @param request The {@link PsychologyDTO} - Contains the patient details.
+     */
+    @PostMapping("/patient-lifestyle-details")
+    public SuccessResponse<LifestyleResponseDTO> getPatientLifestyleDetails(@RequestBody RequestDTO request) {
+        return new SuccessResponse<>(SuccessCode.PATIENT_LIFESTYLE_DETAILS, medicalReviewService.getPatientLifestyleDetails(request), HttpStatus.OK) ;
+    }
+
+
+    /**
+     * Used to get instructions
+     * @return SuccessResponse - response
+     */
+    @GetMapping("/get-instructions")
+    public SuccessResponse<Map<String, List<String>>> getInstruction() {
+        Map<String, List<String>>  instructions = new HashMap<>();
+        instructions.put(Constants.INSTRUCTIONS, medicalReviewService.getInstruction());
+        return new SuccessResponse<>(SuccessCode.GET_INSTRUCTION_SUCCESS, instructions, HttpStatus.OK);
+    }
+
+    /**
+     * <p>
+     * Creates or updates an appointment of the given NCD medical review.
+     * </p>
+     *
+     * @param request The NCDMedicalReviewDTO object containing the details of the medical review to be summarized.
+     */
+    @PostMapping("/ncd/date/update")
+    public SuccessResponse updateAppointmentDate(@RequestBody NCDMedicalReviewDTO request) {
+        medicalReviewService.updateNCDAppointment(request);
+        return new SuccessResponse<>(SuccessCode.CREATE_SUMMARY, HttpStatus.CREATED);
     }
 }
 

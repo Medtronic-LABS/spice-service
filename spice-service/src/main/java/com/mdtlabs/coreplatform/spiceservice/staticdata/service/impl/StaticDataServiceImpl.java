@@ -993,6 +993,7 @@ public class StaticDataServiceImpl implements StaticDataService {
         response.setLifestyle(lifestyles);
         response.setFrequencies(dataMap.get(Constants.META_FREQUENCY));
         response.setFrequencyTypes(dataMap.get(Constants.META_FREQUENCY_TYPE));
+        response.setNutritionLifestyles(dataMap.get(Constants.META_NUTRITION_LIFESTYLE));
         return response;
     }
 
@@ -1133,6 +1134,23 @@ public class StaticDataServiceImpl implements StaticDataService {
      */
     public Culture findCulture(String name) {
         return cultureRepository.findByNameIgnoreCase(name);
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    public List<Frequency> getAllFrequencies() {
+        return frequencyRepository.findByIsDeletedFalseAndIsActiveTrue();
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    public List<MetaDataDTO> getLifestyles() {
+        Map<String, List<MetaDataDTO>> dataMap = setMetaDateCache();
+        List<MetaDataDTO> lifestyles = dataMap.get(Constants.META_LIFESTYLE);
+        return lifestyles;
+
     }
 
 }

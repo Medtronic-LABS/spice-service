@@ -3,6 +3,7 @@ package com.mdtlabs.coreplatform.spiceservice.patientnutritionlifestyle.service;
 import java.util.List;
 
 import com.mdtlabs.coreplatform.spiceservice.common.dto.PatientNutritionLifestyle;
+import com.mdtlabs.coreplatform.spiceservice.common.dto.PatientNutritionLifestyleUpdateDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.RequestDTO;
 
 /**
@@ -40,10 +41,10 @@ public interface PatientNutritionLifestyleService {
     /**
      * Updates an existing PatientNutritionLifestyle entry.
      *
-     * @param patientNutritionLifestyle the PatientNutritionLifestyle object to be updated
-     * @return the updated PatientNutritionLifestyle object
+     * @param patientNutritionLifestyles the PatientNutritionLifestyle list to be updated
+     * @return the updated PatientNutritionLifestyle list entries
      */
-    PatientNutritionLifestyle updatePatientNutritionLifestyle(PatientNutritionLifestyle patientNutritionLifestyle);
+    PatientNutritionLifestyleUpdateDTO updatePatientNutritionLifestyle(PatientNutritionLifestyleUpdateDTO patientNutritionLifestyles);
 
     /**
      * Removes an existing PatientNutritionLifestyle entry.
