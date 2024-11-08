@@ -66,6 +66,7 @@ public enum SuccessCode {
 	TREATMENTPLAN_UPDATE(5000),
     GET_PATIENT_LIST(6002),
     GET_PATIENT_DETAILS(6003),
+    GOT_PATIENT_WGS_DATA(3003),
 
     // BpLog
     BP_LOG_SAVE(1051), GET_BP_LOG_LIST(1052),
@@ -95,7 +96,7 @@ public enum SuccessCode {
 
     // others
     GET_INSTRUCTION_SUCCESS(1450),
-    REFERRED_SITE_UPDATE(4012),;
+    REFERRED_SITE_UPDATE(4012);
 
     private int key;
 

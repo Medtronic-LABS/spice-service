@@ -1,9 +1,12 @@
 package com.mdtlabs.coreplatform.spiceservice.patient.service.impl;
 
+import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
+import java.util.Optional;
 import java.util.Set;
 import java.util.stream.Collectors;
 
@@ -12,11 +15,14 @@ import com.mdtlabs.coreplatform.commonservice.common.annotations.ConfigureAppTyp
 import com.mdtlabs.coreplatform.commonservice.common.contexts.SelectedAppTypeContextHolder;
 import com.mdtlabs.coreplatform.commonservice.common.contexts.UserSelectedTenantContextHolder;
 import com.mdtlabs.coreplatform.commonservice.common.exception.BadRequestException;
+import com.mdtlabs.coreplatform.commonservice.common.exception.DataNotAcceptableException;
+import com.mdtlabs.coreplatform.commonservice.common.exception.DataNotFoundException;
 import com.mdtlabs.coreplatform.commonservice.common.exception.SpiceValidation;
 import com.mdtlabs.coreplatform.commonservice.common.exception.Validation;
 import com.mdtlabs.coreplatform.commonservice.common.logger.Logger;
 import com.mdtlabs.coreplatform.commonservice.common.model.dto.VillageDTO;
 import com.mdtlabs.coreplatform.commonservice.common.util.StringUtil;
+import com.mdtlabs.coreplatform.commonservice.common.model.entity.WgsData;
 import com.mdtlabs.coreplatform.spiceservice.apiinterface.AdminServiceApiInterface;
 import com.mdtlabs.coreplatform.spiceservice.apiinterface.FhirServiceApiInterface;
 import com.mdtlabs.coreplatform.spiceservice.common.Constants;
@@ -36,13 +42,14 @@ import com.mdtlabs.coreplatform.spiceservice.common.dto.RequestDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.EnrollmentRequestDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.EnrollmentResponseDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.ScreeningLogRequestDTO;
+import com.mdtlabs.coreplatform.spiceservice.common.dto.WgsDataDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.enumeration.AppointmentType;
 import com.mdtlabs.coreplatform.spiceservice.common.enumeration.InteractionMode;
 import com.mdtlabs.coreplatform.spiceservice.common.model.CallRegister;
 import com.mdtlabs.coreplatform.spiceservice.followup.repository.CallRegisterRepository;
 import com.mdtlabs.coreplatform.spiceservice.followup.service.FollowUpService;
+import com.mdtlabs.coreplatform.spiceservice.patient.repository.WgsDataRepository;
 import com.mdtlabs.coreplatform.spiceservice.patient.service.PatientService;
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
 /**
@@ -64,11 +71,14 @@ public class PatientServiceImpl implements PatientService {
 
     private final CallRegisterRepository callRegisterRepository;
 
-    public PatientServiceImpl(FhirServiceApiInterface fhirServiceApiInterface, AdminServiceApiInterface adminServiceApiInterface, FollowUpService followUpService, CallRegisterRepository callRegisterRepository) {
+    private final WgsDataRepository wgsDataRepository;
+
+    public PatientServiceImpl(FhirServiceApiInterface fhirServiceApiInterface, AdminServiceApiInterface adminServiceApiInterface, FollowUpService followUpService, CallRegisterRepository callRegisterRepository, WgsDataRepository wgsDataRepository) {
         this.fhirServiceApiInterface = fhirServiceApiInterface;
         this.adminServiceApiInterface = adminServiceApiInterface;
         this.followUpService = followUpService;
         this.callRegisterRepository = callRegisterRepository;
+        this.wgsDataRepository = wgsDataRepository;
     }
 
     /**
@@ -366,5 +376,93 @@ public class PatientServiceImpl implements PatientService {
     public void updateReferredSite(ScreeningLogRequestDTO requestDTO) {
         fhirServiceApiInterface.updateReferredSite(CommonUtil.getAuthToken(), CommonUtil.getClient(),
                 requestDTO);
+    }
+
+    @Override
+    public Map<String, Object> getPatientWgsData(WgsDataDTO wgsDataDTO) {
+        Map<String, Object> responseMap = new HashMap<>();
+
+        if (validateInput(wgsDataDTO)) {
+            throw new DataNotAcceptableException(3002);
+        }
+        List<String> indicators = new ArrayList<>();
+        List<Double> given = new ArrayList<>();
+        Optional.ofNullable(wgsDataDTO.getHeight()).ifPresent(height -> wgsDataDTO.setHeight(Math.round(height * Constants.TEN) / Constants.DOUBLE_TEN));
+        Optional.ofNullable(wgsDataDTO.getAgeInMonths()).ifPresent(age -> { indicators.add(Constants.WFA); given.add(age);});
+        Optional.ofNullable(wgsDataDTO.getHeight()).ifPresent(height -> { indicators.add(Constants.WFH); given.add(height);});
+
+        List<WgsData> wgsDataList = wgsDataRepository.findBySexAndGivenInAndIndicatorIn(wgsDataDTO.getGender().equals(Constants.MALE)
+                        ? Constants.ONE : Constants.TWO, given, indicators);
+
+        if (wgsDataList.isEmpty()) {
+            throw new DataNotFoundException(3003);
+        }
+        wgsDataList.forEach(wgsData -> calculateZIndex(wgsDataDTO.getWeight(), wgsData, responseMap));
+        return responseMap;
+    }
+
+    /**
+     * Method used to validate the input params for WGS calculation.
+     *
+     * @param wgsDataDTO - Contains the input params to get WGS data.
+     * @return           - Returns true if any of the input fields are invalid.
+     */
+    private Boolean validateInput(WgsDataDTO wgsDataDTO) {
+        return Objects.isNull(wgsDataDTO.getGender()) || Objects.isNull(wgsDataDTO.getWeight())
+                || (Objects.isNull(wgsDataDTO.getHeight()) && Objects.isNull(wgsDataDTO.getAgeInMonths()))
+                || isInValidAge(wgsDataDTO.getAgeInMonths()) || isInValidHeight(wgsDataDTO.getHeight());
+    }
+
+    /**
+     * Validates the age in months to ensure it falls within acceptable bounds.
+     *
+     * @param ageInMonths - Age in months value to check.
+     * @return            - Returns true if age is invalid.
+     */
+    private boolean isInValidAge(Double ageInMonths) {
+        return Objects.nonNull(ageInMonths) && (ageInMonths < Constants.ZERO || ageInMonths > Constants.SIXTY);
+    }
+
+    /**
+     * Validates the height to ensure it falls within acceptable bounds.
+     *
+     * @param height - height The height value to check.
+     * @return       - Returns true if height is invalid.
+     */
+    private boolean isInValidHeight(Double height) {
+        return Objects.nonNull(height) && (height < Constants.FORTY_FIVE || height > Constants.ONE_HUNDRED_TWENTY);
+    }
+
+    /**
+     * Method calculates the Z-index based on the provided weight and WGS data, adjusting it if necessary.
+     *
+     * @param weight      - Weight of the patient.
+     * @param wgsData     - WGS data containing parameters m, l, and s.
+     * @param responseMap - A map to store the calculated Z-index with the corresponding indicator.
+     */
+    private void calculateZIndex(double weight, WgsData wgsData, Map<String, Object> responseMap) {
+        double m = wgsData.getM();
+        double l = wgsData.getL();
+        double s = wgsData.getS();
+
+        double z = (Math.pow((weight / m), l) - Constants.ONE) / (l * s);
+
+        double SD3pos = m * Math.pow((Constants.ONE + l * s * Constants.THREE), (Constants.ONE / l));
+        double SD2pos = m * Math.pow((Constants.ONE + l * s * Constants.TWO), (Constants.ONE / l));
+        double SD23pos = SD3pos - SD2pos;
+
+        double SD3neg = m * Math.pow((Constants.ONE + l * s * Constants.NEGATIVE_THREE), (Constants.ONE / l));
+        double SD2neg = m * Math.pow((Constants.ONE + l * s * Constants.NEGATIVE_TWO), (Constants.ONE / l));
+        double SD23neg = SD2neg - SD3neg;
+
+        double zAdjusted = z;
+
+        // Adjust z-score if it exceeds bounds
+        if (z > 3) {
+            zAdjusted = Constants.THREE + ((weight - SD3pos) / SD23pos);
+        } else if (z < Constants.NEGATIVE_THREE) {
+            zAdjusted = Constants.NEGATIVE_THREE + ((weight - SD3neg) / SD23neg);
+        }
+        responseMap.put(wgsData.getIndicator(), Math.round(zAdjusted * Constants.ONE_HUNDRED) / Constants.ONE_HUNDRED_IN_DOUBLE);
     }
 }

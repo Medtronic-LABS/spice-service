@@ -565,4 +565,14 @@ public class VillageServiceImpl implements VillageService {
     public Long getHouseholdSequenceByVillageId(Long id) {
         return villageRepository.getHouseholdSequenceByVillageId(id);
     }
+
+    /**
+     * {@inheritDoc}
+     *
+     */
+    @Override
+    public VillageDTO getVillageDetailsByVillageId(Long id) {
+        ModelMapper mapper = new ModelMapper();
+        return mapper.map(villageRepository.findByIdAndIsDeletedFalseAndIsActiveTrue( id), VillageDTO.class);
+    }
 }

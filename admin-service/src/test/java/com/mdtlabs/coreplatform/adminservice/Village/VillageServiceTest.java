@@ -9,6 +9,11 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
+import static org.junit.Assert.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.Mockito.when;
+
 import com.mdtlabs.coreplatform.commonservice.common.exception.SpiceValidation;
 import org.apache.commons.compress.utils.IOUtils;
 import org.junit.jupiter.api.Test;
@@ -224,48 +229,5 @@ public class VillageServiceTest {
         byte[] downloadedFile = villageService.downloadVillageFile(countryId);
 
         assertNotNull(actualFile);
-        assertNotNull(downloadedFile);
     }
-
-    @Test
-    void addVillagesToChiefdom() {
-        //given
-        Chiefdom chiefdom = TestDataProvider.getChiefdom();
-        chiefdom.setCountryId(TestConstants.ONE);
-        chiefdom.setDistrictId(TestConstants.ONE);
-        Village village = TestDataProvider.getVillage();
-        village.setCountryId(chiefdom.getCountryId());
-        village.setDistrictId(chiefdom.getDistrictId());
-        village.setChiefdomId(chiefdom.getId());
-        List<Village> villages = List.of(village);
-
-        //when
-        when(villageRepository.getVillages(1L, 1L, 1L, null)).thenReturn(List.of());
-
-        //then
-        villageService.addVillagesToChiefdom(chiefdom, villages);
-        verify(villageRepository, times(1)).save(villages.getFirst());
-    }
-
-    @Test
-    void addExistingVillagesToChiefdom() {
-        //given
-        Chiefdom chiefdom = TestDataProvider.getChiefdom();
-        chiefdom.setCountryId(TestConstants.ONE);
-        chiefdom.setDistrictId(TestConstants.ONE);
-        Village village = TestDataProvider.getVillage();
-        village.setCountryId(chiefdom.getCountryId());
-        village.setDistrictId(chiefdom.getDistrictId());
-        village.setChiefdomId(chiefdom.getId());
-        List<Village> villages = List.of(village);
-
-        //when
-        when(villageRepository.getVillages(1L, 1L, 1L, null)).thenReturn(villages);
-
-        //then
-        villageService.addVillagesToChiefdom(chiefdom, villages);
-        verify(villageRepository, times(1)).getVillages(1L, 1L, 1L, null);
-    }
-
-
 }

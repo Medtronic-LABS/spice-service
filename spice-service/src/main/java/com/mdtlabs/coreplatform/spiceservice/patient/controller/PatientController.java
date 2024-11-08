@@ -35,6 +35,7 @@ import com.mdtlabs.coreplatform.spiceservice.common.dto.RequestDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.EnrollmentResponseDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.EnrollmentRequestDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.ScreeningLogRequestDTO;
+import com.mdtlabs.coreplatform.spiceservice.common.dto.WgsDataDTO;
 import com.mdtlabs.coreplatform.spiceservice.message.SuccessCode;
 import com.mdtlabs.coreplatform.spiceservice.message.SuccessResponse;
 import com.mdtlabs.coreplatform.spiceservice.patient.service.PatientService;
@@ -337,5 +338,19 @@ public class PatientController {
     public SuccessResponse<String> updateReferredSite(@RequestBody ScreeningLogRequestDTO requestDTO) {
         patientService.updateReferredSite(requestDTO);
         return new SuccessResponse<>(SuccessCode.REFERRED_SITE_UPDATE, HttpStatus.OK);
+    }
+
+    /**
+     * <p>
+     * Retrieves the calculated growth standards data for a patient based on the provided WgsDataDTO.
+     * </p>
+     *
+     * @param wgsDataDTO - Contains the input params to get WGS data.
+     * @return - Returns a SuccessResponse containing a map of calculated WGS data for the patient
+     */
+    @PostMapping("/calculate-wgs")
+    public SuccessResponse<Map<String, Object>> getPatientWgsData(@RequestBody WgsDataDTO wgsDataDTO) {
+        return new SuccessResponse<>(SuccessCode.GOT_PATIENT_WGS_DATA,
+                patientService.getPatientWgsData(wgsDataDTO), HttpStatus.OK);
     }
 }

@@ -51,4 +51,5 @@ public class PncMotherMedicalReviewDTO {
 
     private List<LabTestDTO> investigations;
 
+    private LabourDTO labourDTO;
 }

@@ -133,4 +133,16 @@ public class VillageController {
         return villageService.getHouseholdSequenceByVillageId(requestDTO.getId());
     }
 
+    /**
+     * <p>
+     *     Returns the village details based on the respective village id.
+     * </p>
+     *
+     * @param requestDTO request with village id.
+     * @return village details.
+     */
+    @PostMapping("/village")
+    public VillageDTO getVillageDetails(@RequestBody SearchRequestDTO requestDTO) {
+        return villageService.getVillageDetailsByVillageId(requestDTO.getId());
+    }
 }

@@ -17,6 +17,8 @@ import com.mdtlabs.coreplatform.spiceservice.common.dto.RequestDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.EnrollmentRequestDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.EnrollmentResponseDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.ScreeningLogRequestDTO;
+import com.mdtlabs.coreplatform.spiceservice.common.dto.DiagnosisDTO.DiseaseDTO;
+import com.mdtlabs.coreplatform.spiceservice.common.dto.WgsDataDTO;
 
 /**
  * <p>
@@ -193,4 +195,15 @@ public interface PatientService {
      *                                                   update referred site.
      */
     void updateReferredSite(ScreeningLogRequestDTO requestDTO);
+
+    /**
+     * <p>
+     * Retrieves the calculated growth standards data for a patient based on the provided WgsDataDTO.
+     * </p>
+     *
+     * @param wgsDataDTO - Contains the input params to get WGS data.
+     * @return - Returns a SuccessResponse containing a map of calculated WGS data for the patient
+     */
+    Map<String, Object> getPatientWgsData(WgsDataDTO wgsDataDTO);
+
 }
