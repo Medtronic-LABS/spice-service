@@ -1,12 +1,20 @@
 package com.mdtlabs.coreplatform.spiceservice.patient.service;
 
+import java.util.Collections;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
+import com.mdtlabs.coreplatform.commonservice.common.exception.DataNotAcceptableException;
+import com.mdtlabs.coreplatform.commonservice.common.exception.DataNotFoundException;
+import com.mdtlabs.coreplatform.commonservice.common.model.entity.WgsData;
+import com.mdtlabs.coreplatform.spiceservice.common.dto.WgsDataDTO;
+import com.mdtlabs.coreplatform.spiceservice.patient.repository.WgsDataRepository;
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.CsvSource;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
@@ -14,6 +22,8 @@ import org.mockito.junit.jupiter.MockitoSettings;
 import org.mockito.quality.Strictness;
 
 import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.anyInt;
+import static org.mockito.ArgumentMatchers.anyList;
 import static org.mockito.Mockito.atLeastOnce;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
@@ -64,6 +74,9 @@ public class PatientServiceTest {
 
     @Mock
     private CallRegisterRepository callRegisterRepository;
+
+    @Mock
+    private WgsDataRepository wgsDataRepository;
 
     @Test
     void searchPatient() {
@@ -237,4 +250,86 @@ public class PatientServiceTest {
         TestDataProvider.cleanUp();
     }
 
+    @Test
+    void testNullGenderThrowsException() {
+        WgsDataDTO dto = new WgsDataDTO();
+        dto.setWeight(50.0);
+        dto.setHeight(100.0);
+        Assertions.assertThrows(DataNotAcceptableException.class, () -> patientService.getPatientWgsData(dto));
+    }
+
+    @Test
+    void testNullWeightThrowsException() {
+        WgsDataDTO dto = new WgsDataDTO();
+        dto.setGender(Constants.MALE);
+        dto.setHeight(100.0);
+        Assertions.assertThrows(DataNotAcceptableException.class, () -> patientService.getPatientWgsData(dto));
+    }
+
+    @Test
+    void testNullHeightAndAgeThrowsException() {
+        WgsDataDTO dto = new WgsDataDTO();
+        dto.setGender(Constants.MALE);
+        dto.setWeight(50.0);
+        Assertions.assertThrows(DataNotAcceptableException.class, () -> patientService.getPatientWgsData(dto));
+    }
+
+    @Test
+    void testInvalidAgeThrowsException() {
+        WgsDataDTO dto = new WgsDataDTO();
+        dto.setGender(Constants.MALE);
+        dto.setWeight(50.0);
+        dto.setAgeInMonths(-1.0); // Invalid age
+        Assertions.assertThrows(DataNotAcceptableException.class, () -> patientService.getPatientWgsData(dto));
+    }
+
+    @Test
+    void testInvalidHeightThrowsException() {
+        WgsDataDTO dto = new WgsDataDTO();
+        dto.setGender(Constants.MALE);
+        dto.setWeight(50.0);
+        dto.setHeight(130.0); // Invalid height
+        Assertions.assertThrows(DataNotAcceptableException.class, () -> patientService.getPatientWgsData(dto));
+    }
+
+    @Test
+    void testNoMatchingWGSDataThrowsException() {
+        WgsDataDTO dto = new WgsDataDTO();
+        dto.setGender(Constants.MALE);
+        dto.setWeight(50.0);
+        dto.setHeight(100.0);
+        when(wgsDataRepository.findBySexAndGivenInAndIndicatorIn(anyInt(), anyList(), anyList())).thenReturn(Collections.emptyList());
+        Assertions.assertThrows(DataNotFoundException.class, () -> patientService.getPatientWgsData(dto));
+    }
+
+    @ParameterizedTest
+    @CsvSource({"9.6479, 0.0644, 0.10925, Constants.WFA, Constants.MALE, 55.0, 100.0, 12.0, 33.66",
+            "8.9481, -0.2024, 0.12268, Constants.WFA, Constants.FEMALE, 55.0, 100.0, 12.0, 29.04",
+            "15.3576, -0.3521, 0.08229, Constants.WFH, Constants.MALE, 55.0, 100.0, 12.0, 23.8",
+            "15.2246, -0.3833, 0.09088, Constants.WFH, Constants.MALE, 55.0, 100.0, 12.0, 21.03"})
+    void testValidInputsReturnsResponseMap(double mValue, double lValue, double sValue, String indicator, String gender,
+                                           double weight, double height, double ageInMonths, double expectedResult) {
+        // Setup valid DTO and mock repository response...
+        // Assume we have a valid list of WGS data.
+        WgsData validWGSdata =new WgsData();
+        validWGSdata.setM(mValue);
+        validWGSdata.setL(lValue);
+        validWGSdata.setS(sValue);
+        validWGSdata.setIndicator(indicator);
+
+        when(wgsDataRepository.findBySexAndGivenInAndIndicatorIn(anyInt(), anyList(), anyList())).thenReturn(Collections.singletonList(validWGSdata));
+
+        // Create a valid DTO.
+        WgsDataDTO wgsDataDTO = new WgsDataDTO();
+        wgsDataDTO.setGender(gender);
+        wgsDataDTO.setWeight(weight);
+        wgsDataDTO.setHeight(height);
+        wgsDataDTO.setAgeInMonths(ageInMonths);
+
+        Map<String,Object> response = patientService.getPatientWgsData(wgsDataDTO);
+
+        Assertions.assertEquals(1, response.size());
+        Assertions.assertTrue(response.containsKey(indicator));
+        Assertions.assertEquals(expectedResult, response.get(indicator));
+    }
 }

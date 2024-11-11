@@ -5,6 +5,7 @@ import java.util.List;
 import java.util.Map;
 
 import com.mdtlabs.coreplatform.spiceservice.common.TestConstants;
+import com.mdtlabs.coreplatform.spiceservice.common.dto.WgsDataDTO;
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
@@ -177,6 +178,19 @@ class PatientControllerTest {
 
         //then
         ResponseEntity<String> response = patientController.createPatientByPatientId(requestDTO);
+        Assertions.assertNotNull(response);
+    }
+
+    @Test
+    void getPatientWgsData() {
+        //given
+        WgsDataDTO wgsDataDTO = new WgsDataDTO();
+
+        //when
+        when(patientService.getPatientWgsData(wgsDataDTO)).thenReturn(new HashMap<>());
+
+        //then
+        SuccessResponse<Map<String, Object>> response = patientController.getPatientWgsData(wgsDataDTO);
         Assertions.assertNotNull(response);
     }
 }
