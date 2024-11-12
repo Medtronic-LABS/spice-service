@@ -31,6 +31,8 @@ public class ClinicalWorkflowDTO {
 
     private List<String> viewScreens;
 
+    private List<String> appTypes;
+
     private boolean isDefault;
 
 }
