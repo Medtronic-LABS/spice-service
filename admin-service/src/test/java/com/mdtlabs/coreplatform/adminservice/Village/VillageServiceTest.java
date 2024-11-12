@@ -109,6 +109,7 @@ public class VillageServiceTest {
         map.put(AdminConstants.KEY_CHIEFDOM_NAME, "Bombali");
         map.put(AdminConstants.KEY_VILLAGE_NAME, "Bolgatanga Regional Hospital");
         List<Map<String, Object>> regionDetails = List.of(map);
+        List<String> appTypes = List.of("COMMUNITY");
 
         when(villageRepository.getRegionDetails()).thenReturn(regionDetails);
 
@@ -138,8 +139,7 @@ public class VillageServiceTest {
         when(villageRepository.save(any(Village.class))).thenReturn(village);
 
         //then
-        villageService.uploadFile(multipartFile);
-        villageService.uploadVillageFile(multipartFile);
+        villageService.uploadRegionFile(multipartFile, appTypes);
 
         verify(organizationRepository, atLeastOnce()).save(any(Organization.class));
     }
@@ -165,6 +165,7 @@ public class VillageServiceTest {
         map.put(AdminConstants.KEY_CHIEFDOM_NAME, "Bombali");
         map.put(AdminConstants.KEY_VILLAGE_NAME, "Bolgatanga Regional Hospital");
         List<Map<String, Object>> regionDetails = List.of(map);
+        List<String> appTypes = List.of("COMMUNITY");
 
         when(villageRepository.getRegionDetails()).thenReturn(regionDetails);
 
@@ -198,8 +199,7 @@ public class VillageServiceTest {
 
 
         //then
-        villageService.uploadFile(multipartFile);
-        villageService.uploadVillageFile(multipartFile);
+        villageService.uploadRegionFile(multipartFile, appTypes);
         verify(organizationRepository, atLeastOnce()).save(any(Organization.class));
     }
 
@@ -220,13 +220,13 @@ public class VillageServiceTest {
         map.put(AdminConstants.KEY_CHIEFDOM_NAME, "Bombali");
         map.put(AdminConstants.KEY_VILLAGE_NAME, "Bolgatanga Regional Hospital");
         List<Map<String, Object>> regionDetails = List.of(map);
+        List<String> appTypes = List.of("COMMUNITY");
 
         //when
         when(villageRepository.getRegionDetails(countryId)).thenReturn(regionDetails);
 
         //then
-        byte[] actualFile = villageService.downloadFile(countryId);
-        byte[] downloadedFile = villageService.downloadVillageFile(countryId);
+        byte[] actualFile = villageService.downloadRegionFile(countryId, appTypes);
 
         assertNotNull(actualFile);
     }

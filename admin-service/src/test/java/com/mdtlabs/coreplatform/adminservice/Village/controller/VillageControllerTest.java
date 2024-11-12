@@ -29,7 +29,7 @@ import com.mdtlabs.coreplatform.commonservice.common.model.entity.Village;
  * The VillageControllerTest class is a JUnit test class that tests the functionality of the
  * VillageController class.
  * </p>
- * 
+ *
  * @author Divya S
  */
 @ExtendWith(MockitoExtension.class)
@@ -45,15 +45,13 @@ class VillageControllerTest {
     void uploadFileTest() {
         //given
         MultipartFile multipartFile = mock(MultipartFile.class);
+        List<String> appTypes = List.of("COMMUNITY");
         List<Village> villages = List.of(TestDataProvider.getVillage());
 
         //then
-        SuccessResponse<List<Village>> actualResponse = villageController.uploadVillage(multipartFile);
-        SuccessResponse<List<Village>> uploadedVillage = villageController.uploadVillageFile(multipartFile);
+        SuccessResponse<List<Village>> actualResponse = villageController.uploadRegionFile(multipartFile, appTypes);
         assertNotNull(actualResponse);
-        assertNotNull(uploadedVillage);
         assertEquals(HttpStatus.OK, actualResponse.getStatusCode());
-        assertEquals(HttpStatus.OK, uploadedVillage.getStatusCode());
     }
 
     @Test
@@ -63,15 +61,9 @@ class VillageControllerTest {
         HttpServletResponse response = new MockHttpServletResponse();
         byte[] bytes = new byte[5];
 
-        //when
-        when(villageService.downloadFile(request.getCountryId())).thenReturn(bytes);
-        when(villageService.downloadVillageFile(request.getCountryId())).thenReturn(bytes);
-
         //then
-        byte[] actualResponse = villageController.downloadVillage(response, request);
-        byte[] downloadedVillageFile = villageController.downloadVillageFile(response, request);
+        byte[] actualResponse = villageController.downloadRegionFile(response, request);
         assertNotNull(actualResponse);
-        assertNotNull(downloadedVillageFile);
     }
 
     @Test

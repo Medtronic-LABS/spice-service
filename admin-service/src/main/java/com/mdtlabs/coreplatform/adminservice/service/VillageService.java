@@ -8,7 +8,6 @@ import com.mdtlabs.coreplatform.commonservice.common.model.entity.Chiefdom;
 import com.mdtlabs.coreplatform.commonservice.common.model.entity.Village;
 
 import com.mdtlabs.coreplatform.commonservice.common.model.dto.VillageDTO;
-import com.mdtlabs.coreplatform.commonservice.common.model.entity.Village;
 
 /**
  * <p>
@@ -22,34 +21,6 @@ public interface VillageService {
 
     /**
      * <p>
-     * The function `uploadFile` reads an Excel file, extracts data from it, and saves the data into a
-     * database.
-     * </p>
-     *
-     * @param multipartFile The "multipartFile" parameter is of type MultipartFile, which is a Spring framework class used
-     *                      for handling file uploads. It represents a file that has been uploaded by a user through a form
-     *                      or API request. In this code snippet, the "file" parameter is used to read the contents of the
-     *                      uploaded
-     */
-    void uploadFile(MultipartFile multipartFile);
-
-    /**
-     * Downloads data as a file.
-     * <p>
-     * This method facilitates the downloading of data by generating a byte array that represents the file content.
-     * The content could be dynamically generated based on the provided countryId, which acts as a filter or identifier
-     * for the data to be included in the file. The byte array can then be sent to the client, allowing them to download
-     * the file.
-     * </p>
-     *
-     * @param countryId The identifier for the country, which is used to filter or determine the data to be included in the
-     *                  downloaded file.
-     * @return A byte array representing the content of the file to be downloaded.
-     */
-    byte[] downloadFile(Long countryId);
-
-    /**
-     * <p>
      * Adds a list of villages to a specified chiefdom.
      * </p>
      *
@@ -57,35 +28,6 @@ public interface VillageService {
      * @param villages {@link Village} the list of villages to be added to the chiefdom
      */
     void addVillagesToChiefdom(Chiefdom chiefdom, List<Village> villages);
-
-    /**
-     * <p>
-     * The function `uploadFile` reads an Excel file, extracts data from it, and saves the data into a
-     * database.
-     * </p>
-     *
-     * @param multipartFile The "multipartFile" parameter is of type MultipartFile, which is a Spring framework class used
-     *                      for handling file uploads. It represents a file that has been uploaded by a user through a form
-     *                      or API request. In this code snippet, the "file" parameter is used to read the contents of the
-     *                      uploaded
-     */
-    void uploadVillageFile(MultipartFile multipartFile);
-
-    /**
-     * Downloads data as a file.
-     * <p>
-     * This method facilitates the downloading of data by generating a byte array that represents the file content.
-     * The content could be dynamically generated based on the provided countryId, which acts as a filter or identifier
-     * for the data to be included in the file. The byte array can then be sent to the client, allowing them to download
-     * the file.
-     * </p>
-     *
-     * @param countryId The identifier for the country, which is used to filter or determine the data to be included in the
-     *                  downloaded file.
-     * @return A byte array representing the content of the file to be downloaded.
-     */
-    byte[] downloadVillageFile(Long countryId);
-
 
     /**
      * <p>
@@ -116,4 +58,35 @@ public interface VillageService {
      * @return   - Village details of village.
      */
     VillageDTO getVillageDetailsByVillageId(Long id);
+
+    /*
+     * Downloads data as a file.
+     * <p>
+     * This method facilitates the downloading of data by generating a byte array that represents the file content.
+     * The content could be dynamically generated based on the provided countryId, which acts as a filter or identifier
+     * for the data to be included in the file. The byte array can then be sent to the client, allowing them to download
+     * the file.
+     * </p>
+     *
+     * @param countryId The identifier for the country, which is used to filter or determine the data to be included in the
+     *                  downloaded file.
+     * @param appTypes A flag that represent it is Community or not.
+     * @return A byte array representing the content of the file to be downloaded.
+     */
+    byte[] downloadRegionFile(Long countryId, List<String> appTypes);
+
+    /**
+     * <p>
+     * The function `uploadFile` reads an Excel file, extracts data from it, and saves the data into a
+     * database.
+     * </p>
+     *
+     * @param multipartFile The "multipartFile" parameter is of type MultipartFile, which is a Spring framework class used
+     *                      for handling file uploads. It represents a file that has been uploaded by a user through a form
+     *                      or API request. In this code snippet, the "file" parameter is used to read the contents of the
+     *                      uploaded.
+     * @param appTypes A flag that represent it is community or not.
+     */
+    void uploadRegionFile(MultipartFile multipartFile, List<String> appTypes);
+
 }

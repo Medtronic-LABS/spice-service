@@ -9,6 +9,7 @@ import java.util.Map;
 import java.util.Objects;
 import java.util.Set;
 
+import com.mdtlabs.coreplatform.commonservice.common.model.dto.VillageDTO;
 import org.apache.commons.lang3.StringUtils;
 import org.apache.poi.ss.usermodel.Cell;
 import org.apache.poi.ss.usermodel.DataFormatter;
@@ -36,7 +37,6 @@ import com.mdtlabs.coreplatform.commonservice.common.exception.DataNotAcceptable
 import com.mdtlabs.coreplatform.commonservice.common.exception.DataNotFoundException;
 import com.mdtlabs.coreplatform.commonservice.common.exception.SpiceValidation;
 import com.mdtlabs.coreplatform.commonservice.common.logger.Logger;
-import com.mdtlabs.coreplatform.commonservice.common.model.dto.VillageDTO;
 import com.mdtlabs.coreplatform.commonservice.common.model.entity.District;
 import com.mdtlabs.coreplatform.commonservice.common.model.entity.Organization;
 import com.mdtlabs.coreplatform.commonservice.common.model.entity.Chiefdom;
@@ -137,108 +137,138 @@ public class VillageServiceImpl implements VillageService {
     /**
      * {@inheritDoc}
      */
-    public void uploadFile(MultipartFile file) {
-        try {
-            XSSFWorkbook book = new XSSFWorkbook(file.getInputStream());
+    public void uploadRegionFile(MultipartFile file, List<String> appTypes) {
+        try (XSSFWorkbook book = new XSSFWorkbook(file.getInputStream())) {
             XSSFSheet sheet = book.getSheetAt(0);
-
-            Set<String> expectedHeaders = new HashSet<>();
-            expectedHeaders.add(AdminConstants.COUNTRY);
-            expectedHeaders.add(AdminConstants.COUNTRY_CODE);
-            expectedHeaders.add(AdminConstants.DISTRICT);
-            expectedHeaders.add(AdminConstants.DISTRICT_CODE);
-            expectedHeaders.add(AdminConstants.CHIEFDOM);
-            expectedHeaders.add(AdminConstants.CHIEFDOM_CODE);
-            expectedHeaders.add(AdminConstants.VILLAGE);
-            expectedHeaders.add(AdminConstants.VILLAGE_CODE);
-            expectedHeaders.add(AdminConstants.VILLAGE_TYPE);
-            validateHeaders(sheet, expectedHeaders, AdminConstants.NINE);
-
             DataFormatter formatter = new DataFormatter();
             Map<String, Long> country = new HashMap<>();
             Map<String, Map<String, Long>> countryDistrict = new HashMap<>();
             Map<String, Map<String, Long>> districtChiefdom = new HashMap<>();
             Map<String, Map<String, Long>> chiefdomVillage = new HashMap<>();
             setMetaData(country, countryDistrict, districtChiefdom, chiefdomVillage);
+            boolean isCommunity = appTypes.stream().allMatch(Constants.APP_TYPE_COMMUNITY :: equals);
+
+            if (isCommunity) {
+                validateHeaders(sheet, Set.of(
+                        AdminConstants.COUNTRY, AdminConstants.COUNTRY_CODE, AdminConstants.DISTRICT, AdminConstants.DISTRICT_CODE,
+                        AdminConstants.CHIEFDOM, AdminConstants.CHIEFDOM_CODE, AdminConstants.VILLAGE, AdminConstants.VILLAGE_CODE,
+                        AdminConstants.VILLAGE_TYPE
+                ), AdminConstants.NINE);
+            }
 
             for (Row row : sheet) {
-                Map<String, String> rowMap = new HashMap<>();
                 try {
-                    if (row.getRowNum() > 0 && row.getLastCellNum() != -1) {
-                        for (Cell cell : row) {
-                            String cellValue = formatter.formatCellValue(cell);
-                            rowMap.put(getHeader(cell, formatter), cellValue);
-                        }
+                    if (row.getRowNum() == 0 || row.getLastCellNum() == -1) continue;
 
-                        Long countryId;
-                        Long districtId;
-                        Long chiefdomId;
-                        Long villageId;
-                        
-                        String countryName = rowMap.get(AdminConstants.COUNTRY) != null ? rowMap.get(AdminConstants.COUNTRY).strip() : null;
-                        String districtName = rowMap.get(AdminConstants.DISTRICT) != null ? rowMap.get(AdminConstants.DISTRICT).strip() : null;
-                        String chiefdomName = rowMap.get(AdminConstants.CHIEFDOM) != null ? rowMap.get(AdminConstants.CHIEFDOM).strip() : null;
-                        String villageName = rowMap.get(AdminConstants.VILLAGE) != null ? rowMap.get(AdminConstants.VILLAGE).strip() : null;
-
-                        if (StringUtils.isEmpty(countryName) || StringUtils.isEmpty(districtName)
-                                || StringUtils.isEmpty(chiefdomName) || StringUtils.isEmpty(villageName)) {
-                            throw new DataNotFoundException(10001);
-                        }
-
-                        if (rowMap.containsValue(StringUtils.EMPTY)) {
-                            throw new DataNotFoundException(10001);
-                        }
-
-                        if (country.containsKey(countryName)) {
-                            countryId = country.get(countryName);
-                        } else {
-                            throw new DataNotFoundException(10001);
-                        }
-                        Organization organization = null;
-                        Map<String, Long> districts = countryDistrict.get(countryName);
-
-                        if (AdminConstants.THREE >= rowMap.get(AdminConstants.CHIEFDOM_CODE).length() && AdminConstants.FOUR >= rowMap.get(AdminConstants.VILLAGE_CODE).length()) {
-                            if (districts.containsKey(districtName)) {
-                                districtId = districts.get(districtName);
-                            } else {
-                                organization = createTenant("district", districts.get(AdminConstants.KEY_PARENT_TENANT_ID), districtName);
-                                districtId = districtRepository.save(new District(districtName, rowMap.get(AdminConstants.DISTRICT_CODE), countryId, organization.getId())).getId();
-                                updateOrganization(organization, districtId);
-                                updateMap(districts, districtName, districtId);
-                                createMap(districtChiefdom, districtName, organization.getId());
-                            }
-
-                            Map<String, Long> chiefdoms = districtChiefdom.get(districtName);
-                            if (chiefdoms.containsKey(chiefdomName)) {
-                                chiefdomId = chiefdoms.get(chiefdomName);
-                            } else {
-                                organization = createTenant("chiefdom", chiefdoms.get(AdminConstants.KEY_PARENT_TENANT_ID), chiefdomName);
-                                chiefdomId = chiefdomRepository.save(new Chiefdom(chiefdomName, rowMap.get(AdminConstants.CHIEFDOM_CODE), countryId, districtId, organization.getId())).getId();
-                                updateOrganization(organization, chiefdomId);
-                                updateMap(chiefdoms, chiefdomName, chiefdomId);
-                                createMap(chiefdomVillage, chiefdomName, organization.getId());
-                            }
-
-                            Map<String, Long> villages = chiefdomVillage.get(chiefdomName);
-                            if (villages.containsKey(villageName)) {
-                                villageId = villages.get(villageName);
-                            } else {
-                                villageId = villageRepository.save(new Village(villageName, rowMap.get(AdminConstants.VILLAGE_CODE), rowMap.get(AdminConstants.VILLAGE_TYPE),
-                                        countryId, districtId, chiefdomId)).getId();
-                                updateMap(villages, villageName, villageId);
-                            }
-                            rowMap.clear();
-                        }
+                    Map<String, String> rowMap = new HashMap<>();
+                    for (Cell cell : row) {
+                        String cellValue = formatter.formatCellValue(cell);
+                        rowMap.put(getHeader(cell, formatter), cellValue.strip());
                     }
+
+                    Long countryId = null;
+                    Long districtId = null;
+                    Long chiefdomId = null;
+                    Long villageId = null;
+
+                    String countryName = null;
+                    String districtName = null;
+                    String chiefdomName = null;
+                    String villageName = null;
+                    if (isCommunity) {
+                        countryName = rowMap.get(AdminConstants.COUNTRY);
+                        districtName = rowMap.get(AdminConstants.DISTRICT);
+                        chiefdomName = rowMap.get(AdminConstants.CHIEFDOM);
+                        villageName = rowMap.get(AdminConstants.VILLAGE);
+                        String chiefdomCode = rowMap.get(AdminConstants.CHIEFDOM_CODE);
+                        String villageCode = rowMap.get(AdminConstants.VILLAGE_CODE);
+
+                        if (!isValidCode(chiefdomCode, villageCode)) {
+                            Logger.logWarn("Invalid code(s) in row " + row.getRowNum());
+                            continue;
+                        }
+                    } else {
+                        countryName = Objects.nonNull(rowMap.get(AdminConstants.COUNTRY)) ? rowMap.get(AdminConstants.COUNTRY).strip() : rowMap.get(AdminConstants.COUNTRY);
+                        districtName = Objects.nonNull(rowMap.get(AdminConstants.COUNTY)) ? rowMap.get(AdminConstants.COUNTY).strip() : rowMap.get(AdminConstants.VILLAGE);
+                        chiefdomName = Objects.nonNull(rowMap.get(AdminConstants.SUB_COUNTY)) ? rowMap.get(AdminConstants.SUB_COUNTY).strip() : rowMap.get(AdminConstants.VILLAGE);
+                        villageName = Objects.nonNull(rowMap.get(AdminConstants.VILLAGE)) ? rowMap.get(AdminConstants.VILLAGE).strip() : rowMap.get(AdminConstants.VILLAGE);
+                    }
+
+                    if (StringUtils.isEmpty(countryName) || StringUtils.isEmpty(districtName) ||
+                            StringUtils.isEmpty(chiefdomName) || StringUtils.isEmpty(villageName)) {
+                        Logger.logError("Required field(s) missing in row " + row.getRowNum());
+                        throw new DataNotFoundException(10001);
+                    }
+
+                    countryId = country.get(countryName);
+                    if (countryId == null) {
+                        Logger.logError("Country name is unavailable");
+                        throw new DataNotFoundException(10001);
+                    }
+
+                    Organization organization;
+                    Map<String, Long> districts = countryDistrict.get(countryName);
+                    if (districts.containsKey(districtName)) {
+                        districtId = districts.get(districtName);
+                    } else {
+                        organization = createTenant("district", districts.get(AdminConstants.KEY_PARENT_TENANT_ID), districtName);
+                        districtId = districtRepository.save(
+                                isCommunity
+                                        ? new District(districtName, rowMap.get(AdminConstants.DISTRICT_CODE), countryId, organization.getId())
+                                        : new District(districtName, countryId, organization.getId())
+                        ).getId();
+                        updateOrganization(organization, districtId);
+                        updateMap(districts, districtName, districtId);
+                        createMap(districtChiefdom, districtName, organization.getId());
+                    }
+                    Map<String, Long> chiefdoms = districtChiefdom.get(districtName);
+                    if (chiefdoms.containsKey(chiefdomName)) {
+                        chiefdomId = chiefdoms.get(chiefdomName);
+                    } else {
+                        organization = createTenant("chiefdom", chiefdoms.get(AdminConstants.KEY_PARENT_TENANT_ID), chiefdomName);
+                        chiefdomId = chiefdomRepository.save(
+                                isCommunity
+                                        ? new Chiefdom(chiefdomName, rowMap.get(AdminConstants.CHIEFDOM_CODE), countryId, districtId, organization.getId())
+                                        : new Chiefdom(chiefdomName, countryId, districtId, organization.getId())
+                        ).getId();
+                        updateOrganization(organization, chiefdomId);
+                        updateMap(chiefdoms, chiefdomName, chiefdomId);
+                        createMap(chiefdomVillage, chiefdomName, organization.getId());
+                    }
+                    Map<String, Long> villages = chiefdomVillage.get(chiefdomName);
+                    if (villages.containsKey(villageName)) {
+                        villageId = villages.get(villageName);
+                    } else {
+                        villageId = villageRepository.save(
+                                isCommunity
+                                        ? new Village(villageName, rowMap.get(AdminConstants.VILLAGE_CODE), rowMap.get(AdminConstants.VILLAGE_TYPE), countryId, districtId, chiefdomId)
+                                        : new Village(villageName, countryId, districtId, chiefdomId)
+                        ).getId();
+                        updateMap(villages, villageName, villageId);
+                    }
+                    rowMap.clear();
                 } catch (DataNotFoundException | DataNotAcceptableException exception) {
                     Logger.logError(StringUtil.constructString(ErrorConstants.INVALID_DATA));
                 }
             }
             redisTemplate.delete(Constants.ORGANIZATION_REDIS_KEY);
+
         } catch (DataNotFoundException | IOException ioException) {
             Logger.logError(StringUtil.constructString(ErrorConstants.INVALID_FILE));
             throw new DataNotFoundException(10004);
         }
+    }
+
+    /**
+     * <p>
+     * This method is used to validate the code.
+     * </p>
+     *
+     * @param chiefdomCode
+     * @param villageCode
+     */
+    private boolean isValidCode(String chiefdomCode, String villageCode) {
+        return AdminConstants.THREE >= chiefdomCode.length() && AdminConstants.FOUR >= villageCode.length();
     }
 
     /**
@@ -318,53 +348,6 @@ public class VillageServiceImpl implements VillageService {
     }
 
     /**
-     * {@inheritDoc}
-     */
-    public byte[] downloadFile(Long countryId) {
-        List<Map<String, Object>> regionDetails = villageRepository.getRegionDetails(countryId);
-
-        try (Workbook workbook = new XSSFWorkbook();
-             ByteArrayOutputStream byteArrayOutputStream = new ByteArrayOutputStream()) {
-            Sheet sheet = workbook.createSheet(AdminConstants.WORKSHEET);
-
-            // Create header row
-            Row headerRow = sheet.createRow(0);
-            headerRow.createCell(0).setCellValue(AdminConstants.COUNTRY);
-            headerRow.createCell(1).setCellValue(AdminConstants.COUNTRY_CODE);
-            headerRow.createCell(2).setCellValue(AdminConstants.DISTRICT);
-            headerRow.createCell(3).setCellValue(AdminConstants.DISTRICT_CODE);
-            headerRow.createCell(4).setCellValue(AdminConstants.CHIEFDOM);
-            headerRow.createCell(5).setCellValue(AdminConstants.CHIEFDOM_CODE);
-            headerRow.createCell(6).setCellValue(AdminConstants.VILLAGE);
-            headerRow.createCell(7).setCellValue(AdminConstants.VILLAGE_CODE);
-            headerRow.createCell(8).setCellValue(AdminConstants.VILLAGE_TYPE);
-
-            // Populate data rows
-            int rowNum = 1;
-
-            for (Map<String, Object> details : regionDetails) {
-                Row row = sheet.createRow(rowNum++);
-                row.createCell(0).setCellValue(String.valueOf(details.get(AdminConstants.KEY_COUNTRY_NAME)));
-                row.createCell(1).setCellValue(String.valueOf(details.get(AdminConstants.KEY_COUNTRY_CODE)));
-                row.createCell(2).setCellValue(String.valueOf(details.get(AdminConstants.KEY_DISTRICT_NAME)));
-                row.createCell(3).setCellValue(String.valueOf(details.get(AdminConstants.KEY_DISTRICT_CODE)));
-                row.createCell(4).setCellValue(String.valueOf(details.get(AdminConstants.KEY_CHIEFDOM_NAME)));
-                row.createCell(5).setCellValue(String.valueOf(details.get(AdminConstants.KEY_CHIEFDOM_CODE)));
-                row.createCell(6).setCellValue(String.valueOf(details.get(AdminConstants.KEY_VILLAGE_NAME)));
-                row.createCell(7).setCellValue(String.valueOf(details.get(AdminConstants.KEY_VILLAGE_CODE)));
-                row.createCell(8).setCellValue(String.valueOf(details.get(AdminConstants.KEY_VILLAGE_TYPE)));
-            }
-
-            workbook.write(byteArrayOutputStream);
-            Logger.logInfo("Excel file generated successfully.");
-            return byteArrayOutputStream.toByteArray();
-
-        } catch (IOException e) {
-            throw new SpiceValidation(10004);
-        }
-    }
-
-        /**
      * <p>
      * This method is used to validate the headers in sheet and its count.
      * </p>
@@ -374,7 +357,7 @@ public class VillageServiceImpl implements VillageService {
      * @param expectedHeaderCount
      * @throws DataNotFoundException
      */
-    public void validateHeaders(XSSFSheet sheet, Set<String> expectedHeaders, int expectedHeaderCount) throws DataNotFoundException {
+    private void validateHeaders(XSSFSheet sheet, Set<String> expectedHeaders, int expectedHeaderCount) throws DataNotFoundException {
         XSSFRow headerRow = sheet.getRow(AdminConstants.ZERO);
         //rows != expectedRowCount ||
         if (Objects.isNull(headerRow)) {
@@ -414,127 +397,34 @@ public class VillageServiceImpl implements VillageService {
         });
     }
 
-
-    public void uploadVillageFile(MultipartFile file) {
-        try {
-            XSSFWorkbook book = new XSSFWorkbook(file.getInputStream());
-            XSSFSheet sheet = book.getSheetAt(0);
-            DataFormatter formatter = new DataFormatter();
-            Map<String, Long> country = new HashMap<>();
-            Map<String, Map<String, Long>> countryDistrict = new HashMap<>();
-            Map<String, Map<String, Long>> districtChiefdom = new HashMap<>();
-            Map<String, Map<String, Long>> chiefdomVillage = new HashMap<>();
-            setMetaData(country, countryDistrict, districtChiefdom, chiefdomVillage);
-
-            for (Row row : sheet) {
-                Map<String, String> rowMap = new HashMap<>();
-                try {
-                    if (row.getRowNum() > 0 && row.getLastCellNum() != -1) {
-                        for (Cell cell : row) {
-                            String cellValue = formatter.formatCellValue(cell);
-                            rowMap.put(getHeader(cell, formatter), cellValue);
-                        }
-                        Long countryId;
-                        Long districtId;
-                        Long chiefdomId;
-                        Long villageId;
-                        String countryName = Objects.nonNull(rowMap.get(AdminConstants.COUNTRY)) ? rowMap.get(AdminConstants.COUNTRY).strip() : rowMap.get(AdminConstants.COUNTRY);
-                        String districtName = Objects.nonNull(rowMap.get(AdminConstants.COUNTY)) ? rowMap.get(AdminConstants.COUNTY).strip() : rowMap.get(AdminConstants.VILLAGE) ;
-                        String chiefdomName = Objects.nonNull(rowMap.get(AdminConstants.SUB_COUNTY)) ? rowMap.get(AdminConstants.SUB_COUNTY).strip() : rowMap.get(AdminConstants.VILLAGE);
-                        String villageName = Objects.nonNull(rowMap.get(AdminConstants.VILLAGE)) ? rowMap.get(AdminConstants.VILLAGE).strip() : rowMap.get(AdminConstants.VILLAGE);
-
-                        if (StringUtils.isEmpty(countryName) || StringUtils.isEmpty(districtName)
-                                || StringUtils.isEmpty(chiefdomName) || StringUtils.isEmpty(villageName)) {
-                            Logger.logError("country name or district name or chiefdom name or village name is empty");
-                            throw new DataNotFoundException(10001);
-                        }
-
-                        if (rowMap.containsValue(StringUtils.EMPTY)) {
-                            throw new DataNotFoundException(10001);
-                        }
-
-                        if (country.containsKey(countryName)) {
-                            countryId = country.get(countryName);
-                        } else {
-                            Logger.logError("Country name is unavailable");
-                            throw new DataNotFoundException(10001);
-                        }
-                        Organization organization;
-                        Map<String, Long> districts = countryDistrict.get(countryName);
-                        if (districts.containsKey(districtName)) {
-                            districtId = districts.get(districtName);
-                        } else {
-                            organization = createTenant("district", districts.get(AdminConstants.KEY_PARENT_TENANT_ID), districtName);
-                            districtId = districtRepository.save(new District(districtName, countryId, organization.getId())).getId();
-                            updateOrganization(organization, districtId);
-                            updateMap(districts, districtName, districtId);
-                            createMap(districtChiefdom, districtName, organization.getId());
-                        }
-                        Map<String, Long> chiefdoms = districtChiefdom.get(districtName);
-
-                        if (chiefdoms.containsKey(chiefdomName)) {
-                            chiefdomId = chiefdoms.get(chiefdomName);
-                        } else {
-                            organization = createTenant("chiefdom", chiefdoms.get(AdminConstants.KEY_PARENT_TENANT_ID), chiefdomName);
-                            chiefdomId = chiefdomRepository.save(new Chiefdom(chiefdomName, countryId, districtId, organization.getId())).getId();
-                            updateOrganization(organization, chiefdomId);
-                            updateMap(chiefdoms, chiefdomName, chiefdomId);
-                            createMap(chiefdomVillage, chiefdomName, organization.getId());
-                        }
-                        Map<String, Long> villages = chiefdomVillage.get(chiefdomName);
-
-                        if (villages.containsKey(villageName)) {
-                            villageId = villages.get(villageName);
-                        } else {
-                            villageId = villageRepository.save(new Village(villageName, countryId, districtId, chiefdomId)).getId();
-                            updateMap(villages, villageName, villageId);
-                        }
-                    }
-                } catch (DataNotFoundException | DataNotAcceptableException exception) {
-                    Logger.logError(StringUtil.constructString(ErrorConstants.INVALID_DATA));
-                }
-            }
-            redisTemplate.delete(Constants.ORGANIZATION_REDIS_KEY);
-        } catch (DataNotFoundException | IOException ioException) {
-            Logger.logError(StringUtil.constructString(ErrorConstants.INVALID_FILE));
-            throw new DataNotFoundException(10004);
-        }
-    }
-
-    public byte[] downloadVillageFile(Long countryId) {
+    /**
+     * {@inheritDoc}
+     */
+    public byte[] downloadRegionFile(Long countryId, List<String> appTypes) {
         List<Map<String, Object>> regionDetails = villageRepository.getRegionDetails(countryId);
 
         try (Workbook workbook = new XSSFWorkbook();
              ByteArrayOutputStream byteArrayOutputStream = new ByteArrayOutputStream()) {
             Sheet sheet = workbook.createSheet(AdminConstants.WORKSHEET);
+            boolean isCommunity = appTypes.stream().allMatch(Constants.APP_TYPE_COMMUNITY :: equals);
 
-            // Create header row
-            Row headerRow = sheet.createRow(0);
-            headerRow.createCell(0).setCellValue(StringUtils.capitalize(AdminConstants.COUNTRY));
-            headerRow.createCell(1).setCellValue(StringUtils.capitalize(AdminConstants.COUNTY));
-            headerRow.createCell(2).setCellValue(StringUtil.capitalizeEachWord(AdminConstants.SUB_COUNTY));
-            headerRow.createCell(3).setCellValue(StringUtils.capitalize(AdminConstants.VILLAGE));
+            // Set headers based on the type
+            if (!isCommunity) {
+                setNonCommunityHeaders(sheet);
+            } else {
+                setCommunityHeaders(sheet);
+            }
 
             // Populate data rows
             int rowNum = 1;
-
             for (Map<String, Object> details : regionDetails) {
-                String countryName = Objects.nonNull(details.get(AdminConstants.KEY_COUNTRY_NAME))
-                        ? String.valueOf(details.get(AdminConstants.KEY_COUNTRY_NAME)) : Constants.EMPTY;
-                String districtName = Objects.nonNull(details.get(AdminConstants.KEY_DISTRICT_NAME))
-                        ? String.valueOf(details.get(AdminConstants.KEY_DISTRICT_NAME)) : Constants.EMPTY;
-                String chiefdomName = Objects.nonNull(details.get(AdminConstants.KEY_CHIEFDOM_NAME))
-                        ? String.valueOf(details.get(AdminConstants.KEY_CHIEFDOM_NAME)) : Constants.EMPTY;
-                String villageName = Objects.nonNull(details.get(AdminConstants.KEY_VILLAGE_NAME))
-                        ? String.valueOf(details.get(AdminConstants.KEY_VILLAGE_NAME)) : Constants.EMPTY;
-
                 Row row = sheet.createRow(rowNum++);
-                row.createCell(0).setCellValue(countryName);
-                row.createCell(1).setCellValue(districtName);
-                row.createCell(2).setCellValue(chiefdomName);
-                row.createCell(3).setCellValue(villageName);
+                if (!isCommunity) {
+                    populateNonCommunityRow(row, details);
+                } else {
+                    populateCommunityRow(row, details);
+                }
             }
-
             workbook.write(byteArrayOutputStream);
             Logger.logInfo("Excel file generated successfully.");
             return byteArrayOutputStream.toByteArray();
@@ -546,7 +436,106 @@ public class VillageServiceImpl implements VillageService {
 
     /**
      * <p>
-     *     This method used to get village details based on the villageId.
+     * This method is set the headers based on the type that isCommunity is true.
+     * </p>
+     *
+     * @param sheet
+     */
+    private void setNonCommunityHeaders(Sheet sheet) {
+        // Create header row
+        Row headerRow = sheet.createRow(0);
+        headerRow.createCell(0).setCellValue(StringUtils.capitalize(AdminConstants.COUNTRY));
+        headerRow.createCell(1).setCellValue(StringUtils.capitalize(AdminConstants.COUNTY));
+        headerRow.createCell(2).setCellValue(StringUtil.capitalizeEachWord(AdminConstants.SUB_COUNTY));
+        headerRow.createCell(3).setCellValue(StringUtils.capitalize(AdminConstants.VILLAGE));
+    }
+
+    /**
+     * <p>
+     * This method is set the headers based on the type that isCommunity is false.
+     * </p>
+     *
+     * @param sheet
+     */
+    private void setCommunityHeaders(Sheet sheet) {
+        // Create header row
+        Row headerRow = sheet.createRow(0);
+        headerRow.createCell(0).setCellValue(AdminConstants.COUNTRY);
+        headerRow.createCell(1).setCellValue(AdminConstants.COUNTRY_CODE);
+        headerRow.createCell(2).setCellValue(AdminConstants.DISTRICT);
+        headerRow.createCell(3).setCellValue(AdminConstants.DISTRICT_CODE);
+        headerRow.createCell(4).setCellValue(AdminConstants.CHIEFDOM);
+        headerRow.createCell(5).setCellValue(AdminConstants.CHIEFDOM_CODE);
+        headerRow.createCell(6).setCellValue(AdminConstants.VILLAGE);
+        headerRow.createCell(7).setCellValue(AdminConstants.VILLAGE_CODE);
+        headerRow.createCell(8).setCellValue(AdminConstants.VILLAGE_TYPE);
+    }
+
+    /**
+     * <p>
+     * This method is populate the rows based on the type that isCommunity is true.
+     * </p>
+     *
+     * @param row
+     * @param details
+     */
+    private void populateNonCommunityRow(Row row, Map<String, Object> details) {
+        String countryName = Objects.nonNull(details.get(AdminConstants.KEY_COUNTRY_NAME))
+                ? String.valueOf(details.get(AdminConstants.KEY_COUNTRY_NAME)) : Constants.EMPTY;
+        String districtName = Objects.nonNull(details.get(AdminConstants.KEY_DISTRICT_NAME))
+                ? String.valueOf(details.get(AdminConstants.KEY_DISTRICT_NAME)) : Constants.EMPTY;
+        String chiefdomName = Objects.nonNull(details.get(AdminConstants.KEY_CHIEFDOM_NAME))
+                ? String.valueOf(details.get(AdminConstants.KEY_CHIEFDOM_NAME)) : Constants.EMPTY;
+        String villageName = Objects.nonNull(details.get(AdminConstants.KEY_VILLAGE_NAME))
+                ? String.valueOf(details.get(AdminConstants.KEY_VILLAGE_NAME)) : Constants.EMPTY;
+        row.createCell(0).setCellValue(countryName);
+        row.createCell(1).setCellValue(districtName);
+        row.createCell(2).setCellValue(chiefdomName);
+        row.createCell(3).setCellValue(villageName);
+    }
+
+    /**
+     * <p>
+     * This method is populate the rows based on the type that isCommunity is false.
+     * </p>
+     *
+     * @param row
+     * @param details
+     */
+    private void populateCommunityRow(Row row, Map<String, Object> details) {
+        String countryName = Objects.nonNull(details.get(AdminConstants.KEY_COUNTRY_NAME))
+                ? String.valueOf(details.get(AdminConstants.KEY_COUNTRY_NAME)) : Constants.EMPTY;
+        String districtName = Objects.nonNull(details.get(AdminConstants.KEY_DISTRICT_NAME))
+                ? String.valueOf(details.get(AdminConstants.KEY_DISTRICT_NAME)) : Constants.EMPTY;
+        String chiefdomName = Objects.nonNull(details.get(AdminConstants.KEY_CHIEFDOM_NAME))
+                ? String.valueOf(details.get(AdminConstants.KEY_CHIEFDOM_NAME)) : Constants.EMPTY;
+        String villageName = Objects.nonNull(details.get(AdminConstants.KEY_VILLAGE_NAME))
+                ? String.valueOf(details.get(AdminConstants.KEY_VILLAGE_NAME)) : Constants.EMPTY;
+        String countryCode = Objects.nonNull(details.get(AdminConstants.KEY_COUNTRY_CODE))
+                ? String.valueOf(details.get(AdminConstants.KEY_COUNTRY_CODE)) : Constants.EMPTY;
+        String districtCode = Objects.nonNull(details.get(AdminConstants.KEY_DISTRICT_CODE))
+                ? String.valueOf(details.get(AdminConstants.KEY_DISTRICT_CODE)) : Constants.EMPTY;
+        String chiefdomCode = Objects.nonNull(details.get(AdminConstants.KEY_CHIEFDOM_CODE))
+                ? String.valueOf(details.get(AdminConstants.KEY_CHIEFDOM_CODE)) : Constants.EMPTY;
+        String villageCode = Objects.nonNull(details.get(AdminConstants.KEY_VILLAGE_CODE))
+                ? String.valueOf(details.get(AdminConstants.KEY_VILLAGE_CODE)) : Constants.EMPTY;
+        String villageType = Objects.nonNull(details.get(AdminConstants.KEY_VILLAGE_TYPE))
+                ? String.valueOf(details.get(AdminConstants.KEY_VILLAGE_TYPE)) : Constants.EMPTY;
+        row.createCell(0).setCellValue(countryName);
+        row.createCell(1).setCellValue(countryCode);
+        row.createCell(2).setCellValue(districtName);
+        row.createCell(3).setCellValue(districtCode);
+        row.createCell(4).setCellValue(chiefdomName);
+        row.createCell(5).setCellValue(chiefdomCode);
+        row.createCell(6).setCellValue(villageName);
+        row.createCell(7).setCellValue(villageCode);
+        row.createCell(8).setCellValue(villageType);
+    }
+
+
+    /**
+     * <p>
+     * This method used to get village details based on the villageId.
      * </p>
      *
      * @param id the villageId
@@ -559,7 +548,6 @@ public class VillageServiceImpl implements VillageService {
 
     /**
      * {@inheritDoc}
-     *
      */
     @Override
     public Long getHouseholdSequenceByVillageId(Long id) {
