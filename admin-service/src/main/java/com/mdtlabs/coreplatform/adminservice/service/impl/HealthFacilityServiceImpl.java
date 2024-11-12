@@ -34,6 +34,7 @@ import com.mdtlabs.coreplatform.commonservice.common.contexts.UserContextHolder;
 import com.mdtlabs.coreplatform.commonservice.common.exception.BadRequestException;
 import com.mdtlabs.coreplatform.commonservice.common.exception.DataNotFoundException;
 import com.mdtlabs.coreplatform.commonservice.common.exception.SpiceValidation;
+import com.mdtlabs.coreplatform.commonservice.common.model.dto.CommonRequestDTO;
 import com.mdtlabs.coreplatform.commonservice.common.model.dto.HealthFacilityRequestDTO;
 import com.mdtlabs.coreplatform.commonservice.common.model.dto.ResponseListDTO;
 import com.mdtlabs.coreplatform.commonservice.common.model.dto.SearchRequestDTO;
@@ -446,5 +447,15 @@ public class HealthFacilityServiceImpl implements HealthFacilityService {
         List<HealthFacility> healthFacilities = healthFacilityRepository.findDistrictFacilitiesByTenantId(tenantId);
         return healthFacilities.stream().map(
                 healthFacility -> modelMapper.map(healthFacility, HealthFacilityDTO.class)).toList();
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    public List<HealthFacility> getHealthFacilityByCountry(CommonRequestDTO requestDTO) {
+        List<HealthFacility> sites = null;
+        sites = healthFacilityRepository.getHealthFacilityByCountryAndTenant(requestDTO.getSearchTerm(), requestDTO.getTenantId(),
+                requestDTO.getCountryId());
+        return Objects.isNull(sites) ? new ArrayList<>() : sites;
     }
 }

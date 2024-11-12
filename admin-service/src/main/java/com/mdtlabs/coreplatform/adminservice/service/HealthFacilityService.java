@@ -7,6 +7,7 @@ import java.util.Set;
 import com.mdtlabs.coreplatform.adminservice.model.dto.HealthFacilityDTO;
 import com.mdtlabs.coreplatform.adminservice.model.dto.RequestDTO;
 import com.mdtlabs.coreplatform.adminservice.model.dto.HealthFacilityFilterDTO;
+import com.mdtlabs.coreplatform.commonservice.common.model.dto.CommonRequestDTO;
 import com.mdtlabs.coreplatform.commonservice.common.model.dto.HealthFacilityRequestDTO;
 import com.mdtlabs.coreplatform.commonservice.common.model.dto.ResponseListDTO;
 import com.mdtlabs.coreplatform.commonservice.common.model.dto.SearchRequestDTO;
@@ -312,4 +313,14 @@ public interface HealthFacilityService {
      * @return list of HealthFacilityDTO
      */
     List<HealthFacilityDTO> getDistrictHealthFacilitiesByTenantId(Long tenantId);
+
+    /**
+     * <p>
+     * Handles the HTTP POST request to retrieve a list of sites based on the specified country.
+     * </p>
+     *
+     * @param requestDto the request data transfer object containing the country criteria.
+     * @return a SuccessResponse containing the list of sites, a success code, the total count of sites, and the HTTP status.
+     */
+    List<HealthFacility> getHealthFacilityByCountry(CommonRequestDTO requestDto);
 }

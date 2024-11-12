@@ -55,6 +55,11 @@ public interface HealthFacilityRepository extends JpaRepository<HealthFacility, 
     String FETCH_DISTRICT_FACILITY_BY_TENANT_ID = "SELECT hf.* FROM health_facility hf WHERE hf.district_id IN " +
             " (SELECT sub_hf.district_id FROM health_facility sub_hf WHERE sub_hf.tenant_id = :tenantId) ";
 
+    public static String GET_HEALTH_FACILITIES_BY_COUNTRY_TENANT = "select hf FROM HealthFacility hf "
+            + " where lower(hf.name)"
+            + " LIKE CONCAT('%',lower(:searchTerm),'%') AND hf.isDeleted=false AND hf.isActive=true AND"
+            + " hf.tenantId!=:tenantId AND (:countryId is null or hf.country.id=:countryId)";
+
     /**
      * Finds a specific HealthFacility entity based on its ID, tenant ID, deletion, and activation status.
      * <p>
@@ -281,4 +286,16 @@ public interface HealthFacilityRepository extends JpaRepository<HealthFacility, 
      */
     @Query(value = FETCH_DISTRICT_FACILITY_BY_TENANT_ID, nativeQuery = true)
     List<HealthFacility> findDistrictFacilitiesByTenantId(@Param(Constants.TENANT_IDS_CLAIM) Long tenantId);
+
+    /**
+     * Retrieves a list of health facilities based on the specified country ID, tenant ID, and an optional search term.
+     *
+     * @param searchTerm an optional search term to filter the health facilities.
+     * @param tenantId the tenant ID to filter health facilities by.
+     * @param countryId the country ID to filter health facilities by.
+     * @return a list of health facilities matching the specified criteria.
+     */
+    @Query(value = GET_HEALTH_FACILITIES_BY_COUNTRY_TENANT)
+    List<HealthFacility> getHealthFacilityByCountryAndTenant(@Param(Constants.SEARCH_TERM_FIELD) String searchTerm, Long tenantId,
+                                         @Param(Constants.COUNTRY_ID) Long countryId);
 }
