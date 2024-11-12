@@ -4,7 +4,7 @@ import lombok.Data;
 
 @Data
 public class PatientValidationResponseDTO {
-    
+
     private boolean showAlert;
 
     private String message;
@@ -16,4 +16,8 @@ public class PatientValidationResponseDTO {
     private String programId;
 
     private String siteName;
+
+    private String districtId;
+
+    private String chiefdomId;
 }
