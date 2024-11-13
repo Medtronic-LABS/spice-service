@@ -110,7 +110,7 @@ public class AssessmentDTO {
 
     private String riskColorCode;
 
-    private TreatmentPlanResponseDTO treatmentPlanResponse;
+    private AssessmentTreatmentPlanDTO treatmentPlanResponse;
 
     private List<String> provisionalDiagnosis;
 

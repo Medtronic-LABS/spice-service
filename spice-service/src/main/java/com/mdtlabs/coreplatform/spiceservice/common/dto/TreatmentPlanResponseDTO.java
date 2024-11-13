@@ -2,9 +2,6 @@ package com.mdtlabs.coreplatform.spiceservice.common.dto;
 
 import lombok.Data;
 
-import java.util.ArrayList;
-import java.util.List;
-
 /**
  * This DTO class for frequency response details.
  *
@@ -15,5 +12,13 @@ public class TreatmentPlanResponseDTO {
 
     private String carePlanId;
 
-    private List<TreatmentPlanFrequencyDTO> treatmentPlan = new ArrayList<>();
+    private String medicalReviewFrequency;
+
+    private String bpCheckFrequency;
+
+    private String bgCheckFrequency;
+
+    private String hba1cCheckFrequency;
+
+    private String choCheckFrequency;
 }
