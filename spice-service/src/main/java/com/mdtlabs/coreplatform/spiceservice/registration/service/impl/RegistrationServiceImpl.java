@@ -2,6 +2,7 @@ package com.mdtlabs.coreplatform.spiceservice.registration.service.impl;
 
 import com.mdtlabs.coreplatform.commonservice.common.exception.SpiceValidation;
 import com.mdtlabs.coreplatform.commonservice.common.logger.Logger;
+import com.mdtlabs.coreplatform.spiceservice.common.dto.FollowUpDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.PatientValidationResponseDTO;
 
 import java.io.File;
@@ -33,8 +34,10 @@ import com.mdtlabs.coreplatform.spiceservice.common.Constants;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.BioDataDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.EnrollmentRequestDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.EnrollmentResponseDTO;
+import com.mdtlabs.coreplatform.spiceservice.common.enumeration.AppointmentType;
 import com.mdtlabs.coreplatform.spiceservice.customizedmodules.service.CustomizedModulesService;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.RequestDTO;
+import com.mdtlabs.coreplatform.spiceservice.followup.service.FollowUpService;
 import com.mdtlabs.coreplatform.spiceservice.registration.service.RegistrationService;
 
 /**
@@ -59,17 +62,20 @@ public class RegistrationServiceImpl implements RegistrationService {
     private final AdminServiceApiInterface adminServiceApiInterface;
     private final CustomizedModulesService customizedModulesService;
     private final AmazonS3 s3Client;
+    private final FollowUpService followUpService;
 
 
     public RegistrationServiceImpl(OrganizationRepository organizationRepository,
-                                    DataSource dataSource, FhirServiceApiInterface fhirServiceApiInterface,
-                                    AdminServiceApiInterface adminServiceApiInterface, CustomizedModulesService customizedModulesService, AmazonS3 s3Client) {
+                                   DataSource dataSource, FhirServiceApiInterface fhirServiceApiInterface,
+                                   AdminServiceApiInterface adminServiceApiInterface, CustomizedModulesService customizedModulesService, AmazonS3 s3Client,
+                                   FollowUpService followUpService) {
         this.organizationRepository = organizationRepository;
         this.dataSource = dataSource;
         this.fhirServiceApiInterface = fhirServiceApiInterface;
         this.adminServiceApiInterface = adminServiceApiInterface;
         this.customizedModulesService = customizedModulesService;
         this.s3Client = s3Client;
+        this.followUpService = followUpService;
     }
     
     /**
@@ -90,6 +96,8 @@ public class RegistrationServiceImpl implements RegistrationService {
                 Logger.logInfo("Signature file url is not updated");
             }
         }
+
+        followUpService.updateNcdCallRegister(new FollowUpDTO(response.getMemberId(), AppointmentType.REFERRED));
         return response;
         
     }

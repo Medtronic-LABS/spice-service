@@ -6,6 +6,7 @@ import java.util.List;
 import java.util.Objects;
 
 import com.mdtlabs.coreplatform.spiceservice.common.dto.BioDataDTO;
+import com.mdtlabs.coreplatform.spiceservice.followup.service.FollowUpService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -23,7 +24,6 @@ import com.mdtlabs.coreplatform.spiceservice.common.dto.EncounterDetailsDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.PatientBpLogsDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.ProvenanceDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.RequestDTO;
-import com.mdtlabs.coreplatform.spiceservice.common.model.Symptom;
 import com.mdtlabs.coreplatform.spiceservice.patienttreatmentplan.service.PatientTreatmentPlanService;
 import com.mdtlabs.coreplatform.spiceservice.staticdata.repository.SymptomRepository;
 
@@ -43,12 +43,17 @@ public class BpLogServiceImpl implements BpLogService {
 
 	private final FhirServiceApiInterface fhirServiceApiInterface;
 
+	private final FollowUpService followUpService;
+
+
 	@Autowired
 	public BpLogServiceImpl(PatientTreatmentPlanService patientTreatmentPlanService,
-							FhirServiceApiInterface fhirServiceApiInterface, SymptomRepository symptomRepository) {
+							FhirServiceApiInterface fhirServiceApiInterface, SymptomRepository symptomRepository,
+                            FollowUpService followUpService) {
 		this.patientTreatmentPlanService = patientTreatmentPlanService;
 		this.fhirServiceApiInterface = fhirServiceApiInterface;
 		this.symptomRepository = symptomRepository;
+        this.followUpService = followUpService;
 	}
 
 	/**
@@ -59,8 +64,11 @@ public class BpLogServiceImpl implements BpLogService {
 		Logger.logInfo("In BpLogServiceImpl, create new bp log information");
 		validateBpLogDTO(bpLogDTO);
 		bpLogDTO.setType(Constants.ASSESSMENT_TYPE_MEDICAL_REVIEW);
-		fhirServiceApiInterface.assessmentCreate(CommonUtil.getAuthToken(), CommonUtil.getClient(),
+		AssessmentDTO patientAssessmentDTO = fhirServiceApiInterface.assessmentCreate(CommonUtil.getAuthToken(), CommonUtil.getClient(),
 				constructAssessmentDTO(bpLogDTO));
+		if (Objects.nonNull(patientAssessmentDTO.getTreatmentPlanResponse().getNextBpAssessmentDate())) {
+			createCallRegister(patientAssessmentDTO);
+		}
 		// TODO nextBpAssessmentDate calculation based on the patient treatment plan
 		return bpLogDTO;
 	}
@@ -135,5 +143,26 @@ public class BpLogServiceImpl implements BpLogService {
 			patientBpLogsDTO.getLatestBpLog().setSymptoms(symptoms);
 		}
 		return patientBpLogsDTO;
+	}
+
+
+	/**
+	 * <p>
+	 * This function Creates and updates patients registers for the patient
+	 * </p>
+	 *
+	 * @param assessmentDTO {@link AssessmentDTO} request that contains the patient related details
+	 */
+	private void createCallRegister(AssessmentDTO assessmentDTO) {
+		CallRegister callRegister = new CallRegister();
+		callRegister.setMemberId(assessmentDTO.getMemberReference());
+		callRegister.setPatientId(assessmentDTO.getPatientId());
+		callRegister.setIsInitiated(Boolean.FALSE);
+		callRegister.setType(AppointmentType.ASSESSMENT);
+		callRegister.setIsWrongNumber(Boolean.FALSE);
+		callRegister.setVillageId(assessmentDTO.getVillageId());
+		callRegister.setNextBPAssessmentDate(assessmentDTO.getTreatmentPlanResponse().getNextBpAssessmentDate());
+		callRegister.setReferredSiteId(assessmentDTO.getSiteId().toString());
+		followUpService.addCallRegister(callRegister, Boolean.TRUE);
 	}
 }

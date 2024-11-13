@@ -37,6 +37,7 @@ import com.mdtlabs.coreplatform.spiceservice.common.Constants;
 import com.mdtlabs.coreplatform.spiceservice.common.FieldConstants;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.FollowUpCriteria;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.FollowUpDTO;
+import com.mdtlabs.coreplatform.spiceservice.common.dto.NCDMedicalReviewDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.PatientDetailsDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.PatientRequestDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.ReferralDetailsDTO;
@@ -139,9 +140,18 @@ public class FollowUpServiceImpl implements FollowUpService {
                 callRegister.getMemberId(), callRegister.getType());
         callRegister.setIsInitiated(updateOldCallRegister ? Constants.BOOLEAN_FALSE : Constants.BOOLEAN_TRUE);
         if (!oldCallRegisters.isEmpty() && updateOldCallRegister) {
-            oldCallRegisters.forEach(oldCallRegister -> oldCallRegister.setIsCompleted(Constants.BOOLEAN_TRUE));
+            oldCallRegisters.forEach(oldCallRegister -> {oldCallRegister.setIsCompleted(Constants.BOOLEAN_TRUE);
+
+                if (Objects.isNull(callRegister.getNextBPAssessmentDate())) {
+                    callRegister.setNextBPAssessmentDate(oldCallRegister.getNextBPAssessmentDate());
+                }
+
+                if (Objects.nonNull(callRegister.getNextBGAssessmentTime())) {
+                    callRegister.setNextBGAssessmentTime(oldCallRegister.getNextBGAssessmentTime());
+                }});
             callRegisterRepository.saveAll(oldCallRegisters);
         }
+
         if (Boolean.TRUE.equals(updateOldCallRegister)) {
             callRegister.setIsCompleted(Constants.BOOLEAN_FALSE);
         } else {
@@ -151,6 +161,9 @@ public class FollowUpServiceImpl implements FollowUpService {
             if (Constants.BOOLEAN_TRUE.equals(callRegister.getIsInitiated())) {
                 throw new DataConflictException(23103);
             }
+        }
+        if (AppointmentType.MEDICAL_REVIEW.equals(callRegister.getType()) || AppointmentType.ASSESSMENT.equals(callRegister.getType())) {
+            addLostToFollowup(callRegister);
         }
         return modelMapper.map(callRegisterRepository.save(callRegister), FollowUpDTO.class);
     }
@@ -1073,4 +1086,73 @@ public class FollowUpServiceImpl implements FollowUpService {
         }
     }
 
+    /**
+     * <p>
+     * This function Creates and updates lost to followup type patients registers for the patient
+     * </p>
+     *
+     * @param callRegister {@link CallRegister} request that contains the patient related details
+     */
+    private void addLostToFollowup(CallRegister callRegister) {
+        CallRegister lostToFollowupRegister = constructLostToFollowupRegister(callRegister);
+        List<CallRegister> lostToFollowupRegisters
+                = callRegisterRepository.findByMemberIdAndTypeAndIsDeletedFalseAndIsCompletedFalse(
+                lostToFollowupRegister.getMemberId(), AppointmentType.LOST_TO_FOLLOW_UP);
+
+        if (!lostToFollowupRegisters.isEmpty()) {
+            lostToFollowupRegisters.forEach(lostCallRegister ->
+            {
+                lostCallRegister.setIsCompleted(Boolean.TRUE);
+                if (Objects.isNull(lostToFollowupRegister.getNextMedicalReviewDate())) {
+                    lostToFollowupRegister.setNextMedicalReviewDate(lostCallRegister.getNextMedicalReviewDate());
+                }
+
+                if (Objects.isNull(lostToFollowupRegister.getNextBPAssessmentDate())) {
+                    lostToFollowupRegister.setNextBPAssessmentDate(lostCallRegister.getNextBPAssessmentDate());
+                }
+
+                if (Objects.nonNull(lostToFollowupRegister.getNextBGAssessmentTime())) {
+                    lostToFollowupRegister.setNextBGAssessmentTime(lostCallRegister.getNextBGAssessmentTime());
+                }
+            });
+            callRegisterRepository.saveAll(lostToFollowupRegisters);
+        }
+        callRegisterRepository.save(lostToFollowupRegister);
+    }
+
+    /**
+     * <p>
+     * This function maps the call register to create lost to followup
+     * </p>
+     *
+     * @param callRegister {@link CallRegister} request that contains the call register details of the patient
+     */
+    private CallRegister constructLostToFollowupRegister(CallRegister callRegister) {
+        CallRegister lostToFollowupRegister = new CallRegister();
+        lostToFollowupRegister.setMemberId(callRegister.getMemberId());
+        lostToFollowupRegister.setPatientId(callRegister.getPatientId());
+        lostToFollowupRegister.setIsInitiated(callRegister.getIsInitiated());
+        lostToFollowupRegister.setType(AppointmentType.LOST_TO_FOLLOW_UP);
+        lostToFollowupRegister.setIsWrongNumber(callRegister.getIsWrongNumber());
+        lostToFollowupRegister.setVillageId(callRegister.getVillageId());
+        lostToFollowupRegister.setNextMedicalReviewDate(callRegister.getNextMedicalReviewDate());
+        lostToFollowupRegister.setNextBGAssessmentTime(callRegister.getNextBGAssessmentTime());
+        lostToFollowupRegister.setNextBPAssessmentDate(callRegister.getNextBPAssessmentDate());
+        lostToFollowupRegister.setIsCompleted(callRegister.getIsCompleted());
+        lostToFollowupRegister.setReferredSiteId(callRegister.getReferredSiteId());
+        return lostToFollowupRegister;
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    public void updateNcdCallRegister(FollowUpDTO followUpDTO) {
+        if (Objects.nonNull(followUpDTO.getMemberId())) {
+            List<CallRegister> callRegisters = callRegisterRepository.findByMemberIdAndTypeAndIsDeletedFalseAndIsCompletedFalse(followUpDTO.getMemberId(), followUpDTO.getType());
+            if (!callRegisters.isEmpty()) {
+                callRegisters.forEach(oldCallRegister -> oldCallRegister.setIsCompleted(Constants.BOOLEAN_TRUE));
+                callRegisterRepository.saveAll(callRegisters);
+            }
+        }
+    }
 }

@@ -52,4 +52,6 @@ public class NcdMedicalReviewResponse {
 
     private ConfirmDiagnosisDTO confirmDiagnosis;
 
+    private String villageId;
+
 }

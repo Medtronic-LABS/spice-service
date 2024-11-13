@@ -371,6 +371,7 @@ public class PatientServiceImpl implements PatientService {
         }
         fhirServiceApiInterface.deletePatientByPatientId(CommonUtil.getAuthToken(), CommonUtil.getClient(),
                 requestData);
+        removeFollowUps(requestData);
     }
 
 
@@ -389,5 +390,23 @@ public class PatientServiceImpl implements PatientService {
     public void updateReferredSite(ScreeningLogRequestDTO requestDTO) {
         fhirServiceApiInterface.updateReferredSite(CommonUtil.getAuthToken(), CommonUtil.getClient(),
                 requestDTO);
+    }
+
+    /**
+     * This function removes the call registers associated with the patient.
+     *
+     * @param requestDTO the request containing the member id.
+     */
+    private void removeFollowUps(RequestDTO requestDTO) {
+        if (Objects.isNull(requestDTO.getMemberId())) {
+            throw new BadRequestException(3000);
+        }
+        List<CallRegister> callRegisters = callRegisterRepository.findByMemberIdAndIsDeletedFalse(
+                requestDTO.getMemberId());
+        callRegisters.forEach(callRegister -> {
+            callRegister.setDeleted(Boolean.TRUE);
+            callRegister.setActive(Boolean.FALSE);
+        });
+        callRegisterRepository.saveAll(callRegisters);
     }
 }

@@ -125,4 +125,13 @@ public interface FollowUpService {
      * @return List of medical review follow up patients.
      */
     ResponseListDTO<FollowUpDTO> getMedicalReviewFollowUpPatients(PatientRequestDTO patientRequestDTO);
+
+    /**
+     * <p>
+     * This function updates the call register for given type
+     * </p>
+     *
+     * @param followUpDTO {@link FollowUpDTO} request that contains the call register details of the patient
+     */
+    void updateNcdCallRegister(FollowUpDTO followUpDTO);
 }

@@ -33,4 +33,6 @@ public class NCDMedicalReviewDTO  {
 
 	private String memberReference;
 
+	private String villageId;
+
 }

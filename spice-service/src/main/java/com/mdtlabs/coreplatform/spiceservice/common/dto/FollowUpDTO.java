@@ -3,6 +3,7 @@ package com.mdtlabs.coreplatform.spiceservice.common.dto;
 import com.mdtlabs.coreplatform.spiceservice.common.enumeration.AppointmentType;
 import com.mdtlabs.coreplatform.spiceservice.common.enumeration.InteractionMode;
 import lombok.Data;
+import lombok.NoArgsConstructor;
 
 import java.util.Date;
 import java.util.List;
@@ -15,6 +16,7 @@ import java.util.List;
  * @author Maria Antony Created on April 29, 2024.
  */
 @Data
+@NoArgsConstructor
 public class FollowUpDTO {
 
     private Long id;
@@ -122,5 +124,10 @@ public class FollowUpDTO {
     private Date dueDate;
 
     private Long callRegisterId;
+
+    public FollowUpDTO(String memberId, AppointmentType type) {
+        this.memberId = memberId;
+        this.type = type;
+    }
 
 }

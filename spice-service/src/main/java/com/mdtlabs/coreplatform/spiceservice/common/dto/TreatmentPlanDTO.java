@@ -1,5 +1,6 @@
 package com.mdtlabs.coreplatform.spiceservice.common.dto;
 
+import java.util.Date;
 import java.util.List;
 
 import lombok.Data;
@@ -39,6 +40,12 @@ public class TreatmentPlanDTO {
     private FrequencyDTO choCheckFrequency;
 
     private String carePlanId;
+
+    private Date nextMedicalReviewDate;
+
+    private Date nextBpAssessmentDate;
+
+    private Date nextBgAssessmentDate;
 }
 
 

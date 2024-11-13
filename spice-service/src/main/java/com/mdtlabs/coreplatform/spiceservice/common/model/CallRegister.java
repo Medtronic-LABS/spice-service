@@ -88,9 +88,6 @@ public class CallRegister extends BaseEntity {
     @Column(name = FieldConstants.SCREENING_DATE_TIME)
     private Date screeningDateTime;
 
-    @Column(name = FieldConstants.ASSESSMENT_DATE)
-    private Date assessmentDate;
-
     @Column(name = FieldConstants.NEXT_BP_ASSESSMENT_DATE)
     private Date nextBPAssessmentDate;
 
@@ -111,5 +108,8 @@ public class CallRegister extends BaseEntity {
     @OneToMany
     @JoinColumn(name = FieldConstants.CALL_REGISTER_ID)
     private List<CallRegisterDetail> callRegisterDetail;
+
+    @Column(name = FieldConstants.NEXT_MEDICAL_REVIEW_DATE)
+    private Date nextMedicalReviewDate;
 
 }

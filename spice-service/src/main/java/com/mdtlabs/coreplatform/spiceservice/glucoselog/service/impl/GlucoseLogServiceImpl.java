@@ -21,9 +21,10 @@ import com.mdtlabs.coreplatform.spiceservice.common.dto.AssessmentDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.EncounterDetailsDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.GlucoseLogDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.PatientGlucoseLogDTO;
-import com.mdtlabs.coreplatform.spiceservice.common.dto.ProvenanceDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.RequestDTO;
-import com.mdtlabs.coreplatform.spiceservice.common.model.Symptom;
+import com.mdtlabs.coreplatform.spiceservice.common.enumeration.AppointmentType;
+import com.mdtlabs.coreplatform.spiceservice.common.model.CallRegister;
+import com.mdtlabs.coreplatform.spiceservice.followup.service.FollowUpService;
 import com.mdtlabs.coreplatform.spiceservice.glucoselog.service.GlucoseLogService;
 import com.mdtlabs.coreplatform.spiceservice.patienttreatmentplan.service.PatientTreatmentPlanService;
 import com.mdtlabs.coreplatform.spiceservice.staticdata.repository.SymptomRepository;
@@ -44,12 +45,16 @@ public class GlucoseLogServiceImpl implements GlucoseLogService {
 
     private final FhirServiceApiInterface fhirServiceApiInterface;
 
+    private final FollowUpService followUpService;
+
     @Autowired
     public GlucoseLogServiceImpl(PatientTreatmentPlanService patientTreatmentPlanService,
-                            FhirServiceApiInterface fhirServiceApiInterface, SymptomRepository symptomRepository) {
+                                 FhirServiceApiInterface fhirServiceApiInterface, SymptomRepository symptomRepository,
+                                 FollowUpService followUpService) {
         this.patientTreatmentPlanService = patientTreatmentPlanService;
         this.fhirServiceApiInterface = fhirServiceApiInterface;
         this.symptomRepository = symptomRepository;
+        this.followUpService = followUpService;
     }
 
     /**
@@ -58,9 +63,13 @@ public class GlucoseLogServiceImpl implements GlucoseLogService {
     @Transactional
 	public GlucoseLogDTO addGlucoseLog(GlucoseLogDTO glucoseLogDTO) {
         Logger.logInfo("In GlucoseLogServiceImpl, create new bg log information");
-        fhirServiceApiInterface.assessmentCreate(CommonUtil.getAuthToken(), CommonUtil.getClient(),
+        validateGlucoseLog(glucoseLogDTO);
+        AssessmentDTO patientAssessmentDTO = fhirServiceApiInterface.assessmentCreate(CommonUtil.getAuthToken(), CommonUtil.getClient(),
                 constructAssessmentDTO(glucoseLogDTO));
         // TODO nextBpAssessmentDate calculation based on the treatment plan
+        if (Objects.nonNull(patientAssessmentDTO.getTreatmentPlanResponse().getNextBgAssessmentDate())) {
+            createCallRegister(patientAssessmentDTO);
+        }
 		return glucoseLogDTO;
 	}
 
@@ -132,5 +141,25 @@ public class GlucoseLogServiceImpl implements GlucoseLogService {
             patientGlucoseLogDTO.getLatestGlucoseLog().setSymptoms(symptoms);
         }
         return patientGlucoseLogDTO;
+    }
+
+    /**
+     * <p>
+     * This function Creates and updates patients registers for the patient
+     * </p>
+     *
+     * @param assessmentDTO {@link AssessmentDTO} request that contains the patient related details
+     */
+    private void createCallRegister(AssessmentDTO assessmentDTO) {
+        CallRegister callRegister = new CallRegister();
+        callRegister.setMemberId(assessmentDTO.getMemberReference());
+        callRegister.setPatientId(assessmentDTO.getPatientId());
+        callRegister.setIsInitiated(Boolean.FALSE);
+        callRegister.setType(AppointmentType.ASSESSMENT);
+        callRegister.setIsWrongNumber(Boolean.FALSE);
+        callRegister.setVillageId(assessmentDTO.getVillageId());
+        callRegister.setNextBGAssessmentTime(assessmentDTO.getTreatmentPlanResponse().getNextBgAssessmentDate());
+        callRegister.setReferredSiteId(assessmentDTO.getSiteId().toString());
+        followUpService.addCallRegister(callRegister, Boolean.TRUE);
     }
 }

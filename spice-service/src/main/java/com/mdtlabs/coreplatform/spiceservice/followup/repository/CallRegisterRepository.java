@@ -372,4 +372,13 @@ public interface CallRegisterRepository extends JpaRepository<CallRegister, Long
                                                                    @Param(Constants.VILLAGE_IDS) List<String> villageIds,
                                                                    Pageable pageable);
 
+    /**
+     * <p>
+     * Fetch the  call registers of given member id
+     * </p>
+     *
+     * @param memberId The member id of the patient
+     * @return the call registers of given member id is returned.
+     */
+    List<CallRegister> findByMemberIdAndIsDeletedFalse(String memberId);
 }

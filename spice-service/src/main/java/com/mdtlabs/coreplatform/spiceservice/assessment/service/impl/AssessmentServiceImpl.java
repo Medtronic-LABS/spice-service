@@ -599,6 +599,11 @@ public class AssessmentServiceImpl implements AssessmentService {
         if (!Objects.nonNull(assessmentDTO.getPatientReference())) {
             customizedModulesService.updateCustomizedModules(assessmentDTO.getMemberReference(), patientAssessmentDTO.getPatientId());
         }
+
+        if (Objects.nonNull(patientAssessmentDTO.getTreatmentPlanResponse().getNextBgAssessmentDate())
+                || Objects.nonNull(patientAssessmentDTO.getTreatmentPlanResponse().getNextBpAssessmentDate())) {
+            createCallRegister(patientAssessmentDTO);
+        }
         return patientAssessmentDTO;
     }
 
@@ -800,5 +805,26 @@ public class AssessmentServiceImpl implements AssessmentService {
         } else if (existingRiskLevel) {
             updateRedRiskNotification(patientId, Constants.ASSESSMENT_COMPLETED);
         }
+    }
+
+    /**
+     * <p>
+     * This function Creates and updates patients registers for the patient
+     * </p>
+     *
+     * @param assessmentDTO {@link AssessmentDTO} request that contains the patient related details
+     */
+    private void createCallRegister(AssessmentDTO assessmentDTO) {
+        CallRegister callRegister = new CallRegister();
+        callRegister.setMemberId(assessmentDTO.getMemberReference());
+        callRegister.setPatientId(assessmentDTO.getPatientId());
+        callRegister.setIsInitiated(Boolean.FALSE);
+        callRegister.setType(AppointmentType.ASSESSMENT);
+        callRegister.setIsWrongNumber(Boolean.FALSE);
+        callRegister.setVillageId(assessmentDTO.getVillageId());
+        callRegister.setNextBPAssessmentDate(assessmentDTO.getTreatmentPlanResponse().getNextBpAssessmentDate());
+        callRegister.setNextBGAssessmentTime(assessmentDTO.getTreatmentPlanResponse().getNextBgAssessmentDate());
+        callRegister.setReferredSiteId(assessmentDTO.getSiteId().toString());
+        followUpService.addCallRegister(callRegister, Boolean.TRUE);
     }
 }
