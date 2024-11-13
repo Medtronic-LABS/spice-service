@@ -329,7 +329,10 @@ public class Constants {
     public static final String SCREENING_FOLDER = "screening/";
     public static final String ENROLLMENT_FOLDER = "enrollment/";
     public static final String ENROLLMENT_FORMAT = "enrollmentsign.jpeg";
-    
     public static final String ASSESSMENT_COMPLETED = "ASSESSMENT_COMPLETED";
-
+    public static final String MINIMAL = "Minimal";
+    public static final String MILD = "Mild";
+    public static final String MODERATELY_SEVERE = "Moderately severe";
+    public static final String SEVERE = "Severe";
+    public static final String NORMAL = "Normal";
 }

@@ -14,9 +14,11 @@ import com.mdtlabs.coreplatform.spiceservice.apiinterface.NotificationApiInterfa
 import com.mdtlabs.coreplatform.spiceservice.apiinterface.UserServiceApiInterface;
 import com.mdtlabs.coreplatform.spiceservice.common.Constants;
 import com.mdtlabs.coreplatform.spiceservice.common.RiskAlgorithm;
+import com.mdtlabs.coreplatform.spiceservice.common.RiskLevelAlgorithm;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.BpLogDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.FollowUpDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.HouseholdMemberDTO;
+import com.mdtlabs.coreplatform.spiceservice.common.dto.MentalHealthDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.PregnancyDetailsDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.PregnancyInfo;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.RequestDTO;
@@ -91,7 +93,11 @@ public class AssessmentServiceImpl implements AssessmentService {
 
     private final CustomizedModulesService customizedModulesService;
 
-    public AssessmentServiceImpl(FhirServiceApiInterface fhirServiceApiInterface, FollowUpService followUpService, CallRegisterRepository callRegisterRepository, RedRiskNotificationRepository redRiskNotificationRepository, UserServiceApiInterface userApiInterface, NotificationApiInterface notificationApiInterface, RiskAlgorithm riskAlgorithm, StaticDataService staticDataService, CustomizedModulesService customizedModulesService) {
+    private final RiskLevelAlgorithm riskLevelAlgorithm;
+
+
+    public AssessmentServiceImpl(FhirServiceApiInterface fhirServiceApiInterface, FollowUpService followUpService, CallRegisterRepository callRegisterRepository, RedRiskNotificationRepository redRiskNotificationRepository, UserServiceApiInterface userApiInterface, NotificationApiInterface notificationApiInterface, RiskAlgorithm riskAlgorithm, StaticDataService staticDataService, CustomizedModulesService customizedModulesService,
+                                 RiskLevelAlgorithm riskLevelAlgorithm) {
         this.fhirServiceApiInterface = fhirServiceApiInterface;
         this.followUpService = followUpService;
         this.callRegisterRepository = callRegisterRepository;
@@ -101,6 +107,7 @@ public class AssessmentServiceImpl implements AssessmentService {
         this.riskAlgorithm = riskAlgorithm;
         this.staticDataService = staticDataService;
         this.customizedModulesService = customizedModulesService;
+        this.riskLevelAlgorithm = riskLevelAlgorithm;
     }
     private static final List<String> RED_RISK_LEVEL_LIST = Arrays.asList(Constants.HIGHER_MODERATE,
             Constants.BOTH_MODERATE, Constants.GLUCOSE_MODERATE, Constants.BOTH_HIGHER_MODERATE);
@@ -557,6 +564,7 @@ public class AssessmentServiceImpl implements AssessmentService {
         String riskMessage = setRiskMessage(riskLevel, cultureId);
         boolean isRedRisk = Constants.HIGH.equals(riskLevel);
         Boolean pregnancyRedRisk = setPregnancySymptoms(assessmentDTO.getPregnancyAnc());
+        calculateMentalhealthRiskLevel(assessmentDTO);
         if (Objects.nonNull(pregnancyRedRisk) && Boolean.TRUE.equals(pregnancyRedRisk)) {
             riskLevel = Constants.HIGH;
             assessmentDTO.setRiskLevel(riskLevel);
@@ -592,6 +600,34 @@ public class AssessmentServiceImpl implements AssessmentService {
             customizedModulesService.updateCustomizedModules(assessmentDTO.getMemberReference(), patientAssessmentDTO.getPatientId());
         }
         return patientAssessmentDTO;
+    }
+
+    /**
+     * <p>
+     * Calculates and updates the mental health risk levels for the provided assessment.
+     * </p>
+     *
+     * This method processes the PHQ-4, PHQ-9, and GAD-7 scores from the assessmentDTO,
+     * and calculates their respective risk levels using the riskLevelAlgorithm.
+     *
+     * @param assessmentDTO The data transfer object containing assessment details, including PHQ-4, PHQ-9, and GAD-7 scores.
+     */
+    private void calculateMentalhealthRiskLevel(AssessmentDTO assessmentDTO) {
+        if (Objects.nonNull(assessmentDTO.getPhq4())) {
+            MentalHealthDTO phq4 = assessmentDTO.getPhq4();
+            phq4.setRiskLevel(riskLevelAlgorithm.calculatePhq4RiskLevel(assessmentDTO.getPhq4().getScore()));
+            assessmentDTO.setPhq4(phq4);
+        }
+        if (Objects.nonNull(assessmentDTO.getPhq9())) {
+            MentalHealthDTO phq9 = assessmentDTO.getPhq9();
+            phq9.setRiskLevel(riskLevelAlgorithm.calculatePhq9RiskLevel(assessmentDTO.getPhq9().getScore()));
+            assessmentDTO.setPhq9(phq9);
+        }
+        if (Objects.nonNull(assessmentDTO.getGad7())) {
+            MentalHealthDTO gad7 = assessmentDTO.getGad7();
+            gad7.setRiskLevel(riskLevelAlgorithm.calculateGad7RiskLevel(assessmentDTO.getGad7().getScore()));
+            assessmentDTO.setGad7(gad7);
+        }
     }
 
     /**

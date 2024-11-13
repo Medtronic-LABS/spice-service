@@ -12,13 +12,13 @@ import lombok.Data;
 @Data
 public class MentalHealthDTO {
     
-    private double score;
+    private int score;
 
     private List<MentalHealthDetailsDTO> mentalHealthDetails;
 
     private String riskLevel;
 
-    private double firstScore;
+    private int firstScore;
 
-    private double secondScore;
+    private int secondScore;
 }
