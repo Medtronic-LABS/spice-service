@@ -346,4 +346,5 @@ public class Constants {
     public static final int ONE_HUNDRED = 100;
     public static final Double ONE_HUNDRED_IN_DOUBLE = 100.0;
     public static final int ONE_HUNDRED_TWENTY = 120;
+    public static final String FEMALE = "female";
 }
