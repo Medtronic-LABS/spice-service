@@ -42,4 +42,6 @@ public class ClinicalSummaryAndSignsDTO {
 
     private String muacStatus;
 
+    private Double muacInCentimeter;
+
 }
