@@ -24,7 +24,7 @@ public class NCDMedicalReviewHistoryDTO {
     @Data
     public static class MedicalReviewSummaryDTO {
 
-        private LinkedHashSet<String> physicalExams = new LinkedHashSet<>();
+        private List<PhysicalExamDTO> physicalExams = new ArrayList<>();
 
         private LinkedHashSet<String> complaints = new LinkedHashSet<>();
 
