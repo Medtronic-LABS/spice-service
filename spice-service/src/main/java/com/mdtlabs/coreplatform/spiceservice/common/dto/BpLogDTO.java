@@ -25,14 +25,6 @@ public class BpLogDTO {
 
     private Integer avgPulse;
 
-    private Double height;
-
-    private Double weight;
-
-    private Double bmi;
-
-    private String bmiCategory;
-
     private Double temperature;
 
     private String cvdRiskLevel;
@@ -63,4 +55,7 @@ public class BpLogDTO {
 
     private ProvenanceDTO provenance;
 
+    private BioDataDTO bioDataDTO;
+
+    private BioMetricsDTO bioMetricsDTO;
 }

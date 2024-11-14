@@ -3,6 +3,8 @@ package com.mdtlabs.coreplatform.spiceservice.glucoselog.service.impl;
 
 import java.util.Objects;
 
+import com.mdtlabs.coreplatform.spiceservice.common.dto.BioDataDTO;
+import com.mdtlabs.coreplatform.spiceservice.common.dto.BpLogDTO;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -49,7 +51,6 @@ public class GlucoseLogServiceImpl implements GlucoseLogService {
     @Transactional
 	public GlucoseLogDTO addGlucoseLog(GlucoseLogDTO glucoseLogDTO) {
         Logger.logInfo("In GlucoseLogServiceImpl, create new bg log information");
-        validateGlucoseLog(glucoseLogDTO);
         fhirServiceApiInterface.assessmentCreate(CommonUtil.getAuthToken(), CommonUtil.getClient(),
                 constructAssessmentDTO(glucoseLogDTO));
         // TODO nextBpAssessmentDate calculation based on the treatment plan
@@ -72,6 +73,8 @@ public class GlucoseLogServiceImpl implements GlucoseLogService {
         assessmentDTO.setGlucoseLog(glucoseLogDTO);
         assessmentDTO.setEncounter(constructEncounterDetailDTO(glucoseLogDTO));
         assessmentDTO.setRequestFrom(Constants.AFRICA);
+        assessmentDTO.setBioData(glucoseLogDTO.getBioDataDTO());
+        assessmentDTO.setBioMetrics(glucoseLogDTO.getBioMetricsDTO());
         return assessmentDTO;
     }
 

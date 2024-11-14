@@ -3,6 +3,7 @@ package com.mdtlabs.coreplatform.spiceservice.bplog.service.impl;
 
 import java.util.Objects;
 
+import com.mdtlabs.coreplatform.spiceservice.common.dto.BioDataDTO;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -88,10 +89,11 @@ public class BpLogServiceImpl implements BpLogService {
 		assessmentDTO.setCvdRiskScore(bpLogDTO.getCvdRiskScore());
 		assessmentDTO.setCvdRiskScoreDisplay(bpLogDTO.getCvdRiskScoreDisplay());
 		assessmentDTO.setBpLog(bpLogDTO);
-		assessmentDTO.setBioMetrics(constructBioMetricsDTO(bpLogDTO));
+		assessmentDTO.setBioMetrics(bpLogDTO.getBioMetricsDTO());
 		assessmentDTO.setEncounter(constructEncounterDetailDTO(bpLogDTO));
 		assessmentDTO.setRequestFrom(Constants.AFRICA);
 		assessmentDTO.setTemperature(bpLogDTO.getTemperature());
+		assessmentDTO.setBioData(bpLogDTO.getBioDataDTO());
 		return assessmentDTO;
 	}
 
@@ -105,21 +107,6 @@ public class BpLogServiceImpl implements BpLogService {
 		EncounterDetailsDTO encounterDetailsDTO = new EncounterDetailsDTO();
 		encounterDetailsDTO.setProvenance(bpLogDTO.getProvenance());
 		return encounterDetailsDTO;
-	}
-
-	/**
-	 * Construct the bio metrics details using bp log details
-	 *
-	 * @param bpLogDTO bp log details
-	 * @return BioMetricsDTO
-	 */
-	private BioMetricsDTO constructBioMetricsDTO(BpLogDTO bpLogDTO) {
-		BioMetricsDTO bioMetricsDTO = new BioMetricsDTO();
-		bioMetricsDTO.setHeight(bpLogDTO.getHeight());
-		bioMetricsDTO.setWeight(bpLogDTO.getWeight());
-		bioMetricsDTO.setBmi(bpLogDTO.getBmi());
-		bioMetricsDTO.setBmiCategory(bpLogDTO.getBmiCategory());
-		return bioMetricsDTO;
 	}
 
 	/**
