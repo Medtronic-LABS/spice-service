@@ -126,11 +126,14 @@ public class BpLogServiceImpl implements BpLogService {
 		}
 		PatientBpLogsDTO patientBpLogsDTO = fhirServiceApiInterface.getBpLogList(CommonUtil.getAuthToken(), CommonUtil.getClient(), requestData);
 		List<String> symptoms = new ArrayList<>();
-		List<Symptom> bpSymptoms = symptomRepository.findByNameInAndType(patientBpLogsDTO.getLatestBpLog().getSymptoms(), Constants.HYPERTENSION);
-		bpSymptoms.forEach(symptom -> {
-			symptoms.add(symptom.getName());
-		});
-		patientBpLogsDTO.getLatestBpLog().setSymptoms(symptoms);;
+		if(Objects.nonNull(patientBpLogsDTO) && Objects.nonNull(patientBpLogsDTO.getLatestBpLog()) &&
+				Objects.nonNull(patientBpLogsDTO.getLatestBpLog().getSymptoms())) {
+			List<Symptom> bpSymptoms = symptomRepository.findByNameInAndType(patientBpLogsDTO.getLatestBpLog().getSymptoms(), Constants.HYPERTENSION);
+			bpSymptoms.forEach(symptom -> {
+				symptoms.add(symptom.getName());
+			});
+			patientBpLogsDTO.getLatestBpLog().setSymptoms(symptoms);
+		}
 		return patientBpLogsDTO;
 	}
 }
