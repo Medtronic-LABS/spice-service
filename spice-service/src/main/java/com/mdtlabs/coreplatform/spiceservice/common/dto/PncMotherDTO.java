@@ -23,6 +23,8 @@ public class PncMotherDTO {
 
     private String neonatePatientId;
 
+    private String neonatePatientReferenceId;
+
     private Boolean fatherPresent;
 
     private Boolean exclusivelyBreastfeeding;
