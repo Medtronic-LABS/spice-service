@@ -69,9 +69,9 @@ class PatientNutritionLifestyleControllerTest {
     @Test
     void updatePatientNutritionLifestyle() {
         PatientNutritionLifestyleUpdateDTO patientNutritionLifestyles = new PatientNutritionLifestyleUpdateDTO();
-        patientNutritionLifestyles.setPatientNutritionLifestyles(new ArrayList<>());
+        patientNutritionLifestyles.setLifestyles(new ArrayList<>());
         PatientNutritionLifestyle patientNutritionLifestyle = new PatientNutritionLifestyle();
-        patientNutritionLifestyles.getPatientNutritionLifestyles().add(patientNutritionLifestyle);
+        patientNutritionLifestyles.getLifestyles().add(patientNutritionLifestyle);
         when(patientNutritionLifestyleService.updatePatientNutritionLifestyle(any()))
                 .thenReturn(patientNutritionLifestyles);
 
