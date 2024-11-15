@@ -1,6 +1,8 @@
 package com.mdtlabs.coreplatform.spiceservice.bplog.service.impl;
 
 
+import java.util.ArrayList;
+import java.util.List;
 import java.util.Objects;
 
 import com.mdtlabs.coreplatform.spiceservice.common.dto.BioDataDTO;
@@ -21,7 +23,9 @@ import com.mdtlabs.coreplatform.spiceservice.common.dto.EncounterDetailsDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.PatientBpLogsDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.ProvenanceDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.RequestDTO;
+import com.mdtlabs.coreplatform.spiceservice.common.model.Symptom;
 import com.mdtlabs.coreplatform.spiceservice.patienttreatmentplan.service.PatientTreatmentPlanService;
+import com.mdtlabs.coreplatform.spiceservice.staticdata.repository.SymptomRepository;
 
 /**
  * <p>
@@ -35,13 +39,16 @@ public class BpLogServiceImpl implements BpLogService {
 
 	private final PatientTreatmentPlanService patientTreatmentPlanService;
 
+	private final SymptomRepository symptomRepository;
+
 	private final FhirServiceApiInterface fhirServiceApiInterface;
 
 	@Autowired
 	public BpLogServiceImpl(PatientTreatmentPlanService patientTreatmentPlanService,
-							FhirServiceApiInterface fhirServiceApiInterface) {
+							FhirServiceApiInterface fhirServiceApiInterface, SymptomRepository symptomRepository) {
 		this.patientTreatmentPlanService = patientTreatmentPlanService;
 		this.fhirServiceApiInterface = fhirServiceApiInterface;
+		this.symptomRepository = symptomRepository;
 	}
 
 	/**
@@ -117,6 +124,13 @@ public class BpLogServiceImpl implements BpLogService {
 		if (Objects.isNull(requestData.getMemberId())) {
 			throw new DataNotFoundException(3000);
 		}
-		return fhirServiceApiInterface.getBpLogList(CommonUtil.getAuthToken(), CommonUtil.getClient(), requestData);
+		PatientBpLogsDTO patientBpLogsDTO = fhirServiceApiInterface.getBpLogList(CommonUtil.getAuthToken(), CommonUtil.getClient(), requestData);
+		List<String> symptoms = new ArrayList<>();
+		List<Symptom> bpSymptoms = symptomRepository.findByNameInAndType(patientBpLogsDTO.getLatestBpLog().getSymptoms(), Constants.HYPERTENSION);
+		bpSymptoms.forEach(symptom -> {
+			symptoms.add(symptom.getName());
+		});
+		patientBpLogsDTO.getLatestBpLog().setSymptoms(symptoms);;
+		return patientBpLogsDTO;
 	}
 }

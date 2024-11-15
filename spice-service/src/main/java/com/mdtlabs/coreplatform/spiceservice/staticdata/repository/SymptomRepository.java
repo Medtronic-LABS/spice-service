@@ -37,5 +37,7 @@ public interface SymptomRepository extends JpaRepository<Symptom, Long> {
      * 
      * @return
      */
-    public List<Symptom> findByIsDeletedFalseAndIsActiveTrue();  
+    public List<Symptom> findByIsDeletedFalseAndIsActiveTrue();
+
+    List<Symptom> findByNameInAndType(List<String> symptoms, String type);
 }

@@ -1,6 +1,8 @@
 package com.mdtlabs.coreplatform.spiceservice.glucoselog.service.impl;
 
 
+import java.util.ArrayList;
+import java.util.List;
 import java.util.Objects;
 
 import com.mdtlabs.coreplatform.spiceservice.common.dto.BioDataDTO;
@@ -21,8 +23,10 @@ import com.mdtlabs.coreplatform.spiceservice.common.dto.GlucoseLogDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.PatientGlucoseLogDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.ProvenanceDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.RequestDTO;
+import com.mdtlabs.coreplatform.spiceservice.common.model.Symptom;
 import com.mdtlabs.coreplatform.spiceservice.glucoselog.service.GlucoseLogService;
 import com.mdtlabs.coreplatform.spiceservice.patienttreatmentplan.service.PatientTreatmentPlanService;
+import com.mdtlabs.coreplatform.spiceservice.staticdata.repository.SymptomRepository;
 
 /**
  * This class implements the GlucoseLogService interface and contains actual
@@ -36,13 +40,16 @@ public class GlucoseLogServiceImpl implements GlucoseLogService {
 
     private final PatientTreatmentPlanService patientTreatmentPlanService;
 
+    private final SymptomRepository symptomRepository;
+
     private final FhirServiceApiInterface fhirServiceApiInterface;
 
     @Autowired
     public GlucoseLogServiceImpl(PatientTreatmentPlanService patientTreatmentPlanService,
-                            FhirServiceApiInterface fhirServiceApiInterface) {
+                            FhirServiceApiInterface fhirServiceApiInterface, SymptomRepository symptomRepository) {
         this.patientTreatmentPlanService = patientTreatmentPlanService;
         this.fhirServiceApiInterface = fhirServiceApiInterface;
+        this.symptomRepository = symptomRepository;
     }
 
     /**
@@ -113,6 +120,13 @@ public class GlucoseLogServiceImpl implements GlucoseLogService {
         if (Objects.isNull(requestData.getMemberId())) {
             throw new DataNotFoundException(3000);
         }
-        return fhirServiceApiInterface.getGlucoseList(CommonUtil.getAuthToken(), CommonUtil.getClient(), requestData);
+        PatientGlucoseLogDTO patientGlucoseLogDTO = fhirServiceApiInterface.getGlucoseList(CommonUtil.getAuthToken(), CommonUtil.getClient(), requestData);
+        List<String> symptoms = new ArrayList<>();
+        List<Symptom> bgSymptoms = symptomRepository.findByNameInAndType(patientGlucoseLogDTO.getLatestGlucoseLog().getSymptoms(), Constants.DIABETES);
+        bgSymptoms.forEach(symptom -> {
+            symptoms.add(symptom.getName());
+        });
+        patientGlucoseLogDTO.getLatestGlucoseLog().setSymptoms(symptoms);;
+        return patientGlucoseLogDTO;
     }
 }
