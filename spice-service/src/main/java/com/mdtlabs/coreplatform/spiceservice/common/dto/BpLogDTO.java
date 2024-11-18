@@ -55,7 +55,7 @@ public class BpLogDTO {
 
     private ProvenanceDTO provenance;
 
-    private BioDataDTO bioDataDTO;
+    private BioDataDTO bioData;
 
-    private BioMetricsDTO bioMetricsDTO;
+    private BioMetricsDTO bioMetrics;
 }
