@@ -233,7 +233,7 @@ public class MedicalReviewServiceImpl implements MedicalReviewService {
                         List.of(AppointmentType.HH_VISIT, AppointmentType.REFERRED, AppointmentType.MEDICAL_REVIEW), null);
             }
         }
-        if (Boolean.FALSE.equals(pncMedicalReviewDTO.getPncChild().getIsChildAlive())) {
+        if (Objects.nonNull(pncMedicalReviewDTO.getPncChild()) && Boolean.FALSE.equals(pncMedicalReviewDTO.getPncChild().getIsChildAlive())) {
             HouseholdMemberDTO householdMember = getHouseholdMemberByPatientId(pncMedicalReviewDTO.getPncChild().getEncounter().getPatientId());
             closeFollowUps(householdMember.getId(), List.of(Constants.RMNCH, Constants.ICCM, Constants.CHILDHOOD_VISIT),
                     List.of(AppointmentType.HH_VISIT, AppointmentType.REFERRED, AppointmentType.MEDICAL_REVIEW), null);

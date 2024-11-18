@@ -40,4 +40,6 @@ public class PregnancyInfo {
 
     private Integer pncChildMedicalReviewVisitNo;
 
+    private String neonateOutcome;
+
 }

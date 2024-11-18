@@ -52,4 +52,6 @@ public class PncMotherMedicalReviewDTO {
     private List<LabTestDTO> investigations;
 
     private LabourDTO labourDTO;
+
+    private String neonateOutcome;
 }
