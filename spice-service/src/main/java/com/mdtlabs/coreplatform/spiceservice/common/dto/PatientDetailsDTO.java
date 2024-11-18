@@ -94,6 +94,8 @@ public class PatientDetailsDTO {
 
     private String enrollmentAt;
 
+    private String occupation;
+
     private String patientStatus;
 
     private String createdAt;
@@ -172,7 +174,7 @@ public class PatientDetailsDTO {
 
     private String nextBgAssessmentDate;
 
-    private String nextMedicalReviewDate;
+    private Date nextMedicalReviewDate;
 
     private ConfirmDiagnosisDTO confirmDiagnosis;
 
@@ -189,4 +191,12 @@ public class PatientDetailsDTO {
     private String riskLevel;
 
     private List<String> provisionalDiagnosis;
+
+    private String insuranceId;
+
+    private Boolean insuranceStatus;
+
+    private String insuranceType;
+
+    private String otherInsurance;
 }

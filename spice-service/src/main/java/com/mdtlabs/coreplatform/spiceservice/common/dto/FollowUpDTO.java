@@ -2,7 +2,9 @@ package com.mdtlabs.coreplatform.spiceservice.common.dto;
 
 import com.mdtlabs.coreplatform.spiceservice.common.enumeration.AppointmentType;
 import com.mdtlabs.coreplatform.spiceservice.common.enumeration.InteractionMode;
+import lombok.AllArgsConstructor;
 import lombok.Data;
+import lombok.NoArgsConstructor;
 
 import java.util.Date;
 import java.util.List;
@@ -15,6 +17,8 @@ import java.util.List;
  * @author Maria Antony Created on April 29, 2024.
  */
 @Data
+@NoArgsConstructor
+@AllArgsConstructor
 public class FollowUpDTO {
 
     private Long id;
@@ -68,5 +72,64 @@ public class FollowUpDTO {
     private Long calledAt;
 
     private ProvenanceDTO provenance;
+
+    private String requestFrom;
+
+    private Boolean isInitiated;
+
+    private String name;
+
+    private String gender;
+
+    private Integer age;
+
+    private List<String> diagnosis;
+
+    private String phoneNumber;
+
+    private String countyName;
+
+    private String subCountyName;
+
+    private String communityHealthUnitName;
+
+    private String villageName;
+
+    private String landmark;
+
+    private boolean referAssessment;
+
+    private boolean isCallCompleted;
+
+    private boolean isCallInitiated;
+
+    private Long referredDateSince;
+
+    private Date createdAt;
+
+    private Integer retryAttempts;
+
+    private Date screeningDateTime;
+
+    private Date assessmentDate;
+
+    private Date nextMedicalReviewDate;
+
+    private Date nextBpAssessmentDate;
+
+    private Date nextBgAssessmentDate;
+
+    private List<String> overDueCategories;
+
+    private int noOfDueDays;
+
+    private Date dueDate;
+
+    private Long callRegisterId;
+
+    public FollowUpDTO(String memberId, AppointmentType type) {
+        this.memberId = memberId;
+        this.type = type;
+    }
 
 }

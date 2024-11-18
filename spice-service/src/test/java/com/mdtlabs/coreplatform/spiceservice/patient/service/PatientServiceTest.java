@@ -395,6 +395,7 @@ public class PatientServiceTest {
         TestDataProvider.getStaticMock();
         RequestDTO requestDTO = new RequestDTO();
         requestDTO.setMemberId("123");
+        requestDTO.setMemberReference("123");
         requestDTO.setId("123");
         when(fhirServiceApiInterface.getPregnancyDetails(CommonUtil.getAuthToken(),
                 CommonUtil.getClient(), requestDTO)).thenReturn(new PregnancyDetailsDTO());

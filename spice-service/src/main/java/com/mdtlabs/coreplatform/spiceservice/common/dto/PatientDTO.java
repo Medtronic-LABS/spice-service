@@ -3,6 +3,7 @@ package com.mdtlabs.coreplatform.spiceservice.common.dto;
 import java.util.Date;
 import java.util.List;
 
+import com.fasterxml.jackson.annotation.JsonInclude;
 import lombok.Data;
 
 /**
@@ -13,8 +14,8 @@ import lombok.Data;
  * @author Nandhakumar karthikeyan Created on Apr 01, 2024.
  */
 @Data
+@JsonInclude(JsonInclude.Include.NON_NULL)
 public class PatientDTO {
-
     private String id;
 
     private String name;
@@ -46,4 +47,23 @@ public class PatientDTO {
     private String type;
 
     private List<String> diagnosisType;
+
+    private String identityType;
+
+    private String identityValue;
+
+    private String patientStatus;
+
+    private Date dateOfBirth;
+
+    private String villageId;
+
+    private String phoneNumberCategory;
+
+    private String motherPatientId;
+
+    private String householdId;
+
+    private Boolean isActive;
+
 }

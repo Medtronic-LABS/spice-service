@@ -1,8 +1,12 @@
 package com.mdtlabs.coreplatform.spiceservice.followup.service;
 
+import com.mdtlabs.coreplatform.commonservice.common.model.dto.ResponseListDTO;
+import com.mdtlabs.coreplatform.spiceservice.common.dto.CallRegisterDto;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.FollowUpCriteria;
+import com.mdtlabs.coreplatform.spiceservice.common.dto.PatientRequestDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.RequestDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.FollowUpDTO;
+import com.mdtlabs.coreplatform.spiceservice.common.model.CallRegister;
 import org.springframework.web.bind.annotation.PostMapping;
 
 import java.util.List;
@@ -18,6 +22,15 @@ import java.util.List;
  * Created on April 29, 2024.
  */
 public interface FollowUpService {
+
+    /**
+     * Add the call register
+     *
+     * @param callRegister call register
+     * @param updateOldCallRegister updateOldCallRegister as a boolean value
+     * @return FollowUpDTO object
+     */
+    FollowUpDTO addCallRegister(CallRegister callRegister, boolean updateOldCallRegister);
 
     /**
      * Creates a follow-up record for a household member.
@@ -69,4 +82,72 @@ public interface FollowUpService {
      */
     FollowUpCriteria getFollowUpCriteria(RequestDTO request);
 
+    /**
+     * Add the call register
+     *
+     * @param followUpDTO follow up details
+     * @param updateOldCallRegister updateOldCallRegister as a boolean value
+     * @return FollowUpDTO object
+     */
+    FollowUpDTO createNcdFollowUp(FollowUpDTO followUpDTO, boolean updateOldCallRegister);
+
+    /**
+     * This method is used to get patient list for followup.
+     *
+     * @param patientRequestDTO - patient request dto
+     * @return List - list of FollowUpListDTO
+     */
+    ResponseListDTO<FollowUpDTO> getFollowUpPatients(PatientRequestDTO patientRequestDTO);
+
+    /**
+     * This method is used to get patient list for followup.
+     *
+     * @param patientRequestDTO - patient request dto
+     * @return List - list of FollowUpListDTO
+     */
+    ResponseListDTO<FollowUpDTO> getScreeningFollowUpPatients(PatientRequestDTO patientRequestDTO);
+
+    /**
+     * This method is used to get patient list for followup.
+     *
+     * @param patientRequestDTO - patient request dto
+     * @return List - list of FollowUpListDTO
+     */
+    ResponseListDTO<FollowUpDTO> getAssessmentFollowUpPatients(PatientRequestDTO patientRequestDTO);
+
+    /**
+     * <p>
+     * This method is used for getting the Lost to follow up Patients.
+     * </p>
+     *
+     * @param patientRequestDTO - Request object with filter options
+     * @return List of Lost follow up patients.
+     */
+    ResponseListDTO<FollowUpDTO> getLostToFollowUpPatients(PatientRequestDTO patientRequestDTO);
+
+    /**
+     * <p>
+     * This method is used for getting the medical review follow up Patients.
+     * </p>
+     *
+     * @param patientRequestDTO - Request object with filter options
+     * @return List of medical review follow up patients.
+     */
+    ResponseListDTO<FollowUpDTO> getMedicalReviewFollowUpPatients(PatientRequestDTO patientRequestDTO);
+
+    /**
+     * <p>
+     * This function updates the call register for given type
+     * </p>
+     *
+     * @param followUpDTO {@link FollowUpDTO} request that contains the call register details of the patient
+     */
+    void updateNcdCallRegister(FollowUpDTO followUpDTO);
+
+    /**
+     * <p> This method is responsible for retrieving pending call register based on logged in user </p>
+     *
+     * @return call register details.
+     */
+    CallRegisterDto getPendingCallRegister();
 }

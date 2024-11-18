@@ -46,10 +46,12 @@ public class NcdMedicalReviewResponse {
 
     private Set<String> complications = new LinkedHashSet<>();
 
-    private List<String> prescriptions = new ArrayList<>();
+    private List<PrescriptionDTO> prescriptions = new ArrayList<>();
 
     private List<String> investigations = new ArrayList<>();
 
     private ConfirmDiagnosisDTO confirmDiagnosis;
+
+    private String villageId;
 
 }

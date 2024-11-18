@@ -108,7 +108,14 @@ public class AssessmentDTO {
 
     private String riskColorCode;
 
-    private TreatmentPlanResponseDTO treatmentPlanResponse;
+    private AssessmentTreatmentPlanDTO treatmentPlanResponse;
 
     private List<String> provisionalDiagnosis;
+
+    private boolean isOldRecord;
+
+    private Date nextBpAssessmentDate;
+
+    private Date nextBgAssessmentDate;
+
 }

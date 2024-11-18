@@ -402,29 +402,6 @@ public class MedicalReviewController {
     }
 
     /**
-     * Used to create or update the patient status
-     *
-     *
-     * @param request The {@link PsychologyDTO} - Contains the patient details.
-     */
-    @PostMapping("/patient-psychology/create")
-    public SuccessResponse<PsychologyDTO> savePsychologyNotes(@RequestBody PsychologyDTO request) {
-        return new SuccessResponse<>(SuccessCode.PATIENT_PSYCHOLOGY_SAVED_SUCCESSFULLY, medicalReviewService.savePsychologyData(request), HttpStatus.OK) ;
-    }
-
-    /**
-     * Used to get the clinical notes
-     *
-     *
-     * @param request The {@link PsychologyDTO} - Contains the patient details.
-     */
-
-    @PostMapping("/patient-psychology/list")
-    public SuccessResponse<List<PsychologyDTO>> getPsychologyNotes(@RequestBody PsychologyDTO request) {
-        return new SuccessResponse<>(SuccessCode.PATIENT_PSYCHOLOGY_RETRIEVED_SUCCESSFULLY, medicalReviewService.getPsychologyDataByUserIdAndRelatedPersonId(request), HttpStatus.OK) ;
-    }
-
-    /**
      * Gets medical review count.
      *
      * @param request {@link RequestDTO} - request dto
@@ -478,30 +455,6 @@ public class MedicalReviewController {
     }
 
     /**
-     * Used to update the clinical notes
-     *
-     * @param request The {@link PsychologyDTO} - Contains the patient details.
-     */
-
-    @PutMapping("/patient-psychology/update")
-    public SuccessResponse<PsychologyDTO> updatePsychologyNotes(@RequestBody PsychologyDTO request) {
-
-        return new SuccessResponse<>(SuccessCode.PATIENT_PSYCHOLOGY_UPDATED_SUCCESSFULLY, medicalReviewService.updatePsychologyData(request), HttpStatus.OK) ;
-    }
-
-    /**
-     * Used to remove the clinical notes
-     *
-     * @param request The {@link PsychologyDTO} - Contains the patient details.
-     */
-
-    @DeleteMapping("/patient-psychology/remove")
-    public SuccessResponse<PsychologyDTO> removePsychologyNotes(@RequestBody RequestDTO request) {
-        medicalReviewService.removePsychologyDataById(request);
-        return new SuccessResponse<>(SuccessCode.PATIENT_PSYCHOLOGY_REMOVED_SUCCESSFULLY, HttpStatus.OK) ;
-    }
-
-    /**
      * Gets patient lifestyle details
      *
      * @param request The {@link PsychologyDTO} - Contains the patient details.
@@ -533,7 +486,7 @@ public class MedicalReviewController {
     @PostMapping("/ncd/date/update")
     public SuccessResponse updateAppointmentDate(@RequestBody NCDMedicalReviewDTO request) {
         medicalReviewService.updateNCDAppointment(request);
-        return new SuccessResponse<>(SuccessCode.CREATE_SUMMARY, HttpStatus.CREATED);
+        return new SuccessResponse<>(SuccessCode.APPOINTMENT_UPDATED, HttpStatus.CREATED);
     }
 }
 

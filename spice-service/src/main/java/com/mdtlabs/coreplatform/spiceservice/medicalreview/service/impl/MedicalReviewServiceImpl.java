@@ -467,6 +467,7 @@ public class MedicalReviewServiceImpl implements MedicalReviewService {
      */
     public Map<String, String> createNcdMedicalReview(NCDMedicalReviewDTO request) {
         return fhirServiceApiInterface.createNcdMedicalReview(CommonUtil.getAuthToken(), CommonUtil.getClient(), request);
+
     }
 
     /**
@@ -474,6 +475,9 @@ public class MedicalReviewServiceImpl implements MedicalReviewService {
      */
     public void createSummary(NCDMedicalReviewDTO request) {
         fhirServiceApiInterface.createSummary(CommonUtil.getAuthToken(), CommonUtil.getClient(), request);
+        if (Objects.nonNull(request.getNextMedicalReviewDate()) && Objects.nonNull(request.getPatientReference())) {
+            createMedicalReviewCallRegister(request);
+        }
     }
 
     /**
@@ -489,22 +493,6 @@ public class MedicalReviewServiceImpl implements MedicalReviewService {
     public void updateConfirmDiagnosis(ConfirmDiagnosisDTO confirmDiagnosisDTO) {
         fhirServiceApiInterface.updateConfirmDiagnosis(CommonUtil.getAuthToken(), CommonUtil.getClient(),
                 confirmDiagnosisDTO);
-    }
-
-    /**
-     * {@inheritDoc}
-     */
-    @Override
-    public PsychologyDTO savePsychologyData(PsychologyDTO request) {
-        return fhirServiceApiInterface.savePatientPsychology(CommonUtil.getAuthToken(), CommonUtil.getClient(), request);
-    }
-
-    /**
-     * {@inheritDoc}
-     */
-    @Override
-    public List<PsychologyDTO> getPsychologyDataByUserIdAndRelatedPersonId(PsychologyDTO request) {
-        return fhirServiceApiInterface.getPatientPsychology(CommonUtil.getAuthToken(), CommonUtil.getClient(), request);
     }
 
     /**
@@ -538,23 +526,6 @@ public class MedicalReviewServiceImpl implements MedicalReviewService {
         return fhirServiceApiInterface.updateViewCount(CommonUtil.getAuthToken(), CommonUtil.getClient(),
                 request);
     }
-
-    /**
-     * {@inheritDoc}
-     */
-    @Override
-    public void removePsychologyDataById(RequestDTO request) {
-        fhirServiceApiInterface.removePsychologyData(CommonUtil.getAuthToken(), CommonUtil.getClient(), request);
-    }
-
-    /**
-     * {@inheritDoc}
-     */
-    @Override
-    public PsychologyDTO updatePsychologyData(PsychologyDTO request) {
-        return fhirServiceApiInterface.updatePsychology(CommonUtil.getAuthToken(), CommonUtil.getClient(),request);
-    }
-
     /**
      * {@inheritDoc}
      */
@@ -592,5 +563,25 @@ public class MedicalReviewServiceImpl implements MedicalReviewService {
     @Override
     public void updateNCDAppointment(NCDMedicalReviewDTO request) {
         fhirServiceApiInterface.updateNCDAppointment(CommonUtil.getAuthToken(), CommonUtil.getClient(), request);
+    }
+
+    /**
+     * <p>
+     * This function Creates and updates patients registers for the patient
+     * </p>
+     *
+     * @param requestDTO {@link NCDMedicalReviewDTO} request that contains the patient related details
+     */
+    private void createMedicalReviewCallRegister(NCDMedicalReviewDTO requestDTO) {
+        CallRegister callRegister = new CallRegister();
+        callRegister.setMemberId(requestDTO.getMemberReference());
+        callRegister.setPatientId(requestDTO.getPatientReference());
+        callRegister.setIsInitiated(Boolean.FALSE);
+        callRegister.setType(AppointmentType.MEDICAL_REVIEW);
+        callRegister.setIsWrongNumber(Boolean.FALSE);
+        callRegister.setVillageId(requestDTO.getVillageId());
+        callRegister.setNextMedicalReviewDate(requestDTO.getNextMedicalReviewDate());
+        callRegister.setReferredSiteId(requestDTO.getProvenance().getOrganizationId());
+        followUpService.addCallRegister(callRegister, Boolean.TRUE);
     }
 }

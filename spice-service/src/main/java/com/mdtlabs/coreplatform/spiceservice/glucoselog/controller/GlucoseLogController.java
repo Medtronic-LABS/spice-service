@@ -45,7 +45,7 @@ public class GlucoseLogController {
      */
     @PostMapping("/create")
     @TenantValidation
-    public SuccessResponse<GlucoseLogDTO> addGlucoseLog(@RequestBody GlucoseLogDTO glucoseLogDto) {
+    public SuccessResponse<GlucoseLogDTO> addGlucoseLog (@RequestBody GlucoseLogDTO glucoseLogDto) {
         if (Objects.isNull(glucoseLogDto.getType())) {
             glucoseLogDto.setType(Constants.MEDICAL_REVIEW);
         }

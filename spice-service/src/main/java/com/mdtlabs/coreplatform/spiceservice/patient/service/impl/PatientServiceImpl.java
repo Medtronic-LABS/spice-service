@@ -31,6 +31,7 @@ import com.mdtlabs.coreplatform.spiceservice.common.dto.DiagnosisDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.DiagnosisDTO.DiseaseDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.FollowUpDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.HealthFacilityDTO;
+import com.mdtlabs.coreplatform.spiceservice.common.dto.HouseholdDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.PatientDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.PatientDetailsDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.PatientRequestDTO;
@@ -358,6 +359,7 @@ public class PatientServiceImpl implements PatientService {
         }
         fhirServiceApiInterface.deletePatientByPatientId(CommonUtil.getAuthToken(), CommonUtil.getClient(),
                 requestData);
+        removeFollowUps(requestData);
     }
 
 
@@ -465,5 +467,23 @@ public class PatientServiceImpl implements PatientService {
             zAdjusted = Constants.NEGATIVE_THREE + ((weight - SD3neg) / SD23neg);
         }
         responseMap.put(wgsData.getIndicator(), Math.round(zAdjusted * Constants.ONE_HUNDRED) / Constants.ONE_HUNDRED_IN_DOUBLE);
+    }
+
+    /**
+     * This function removes the call registers associated with the patient.
+     *
+     * @param requestDTO the request containing the member id.
+     */
+    private void removeFollowUps(RequestDTO requestDTO) {
+        if (Objects.isNull(requestDTO.getMemberId())) {
+            throw new BadRequestException(3000);
+        }
+        List<CallRegister> callRegisters = callRegisterRepository.findByMemberIdAndIsDeletedFalse(
+                requestDTO.getMemberId());
+        callRegisters.forEach(callRegister -> {
+            callRegister.setDeleted(Boolean.TRUE);
+            callRegister.setActive(Boolean.FALSE);
+        });
+        callRegisterRepository.saveAll(callRegisters);
     }
 }

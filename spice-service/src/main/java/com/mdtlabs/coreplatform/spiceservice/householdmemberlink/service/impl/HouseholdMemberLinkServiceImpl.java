@@ -69,7 +69,7 @@ public class HouseholdMemberLinkServiceImpl implements HouseholdMemberLinkServic
         if (Objects.nonNull(householdMemberLinkDTO.getCallRegisterDetail())) {
             CallRegister existingCallRegister = callRegisterRepository.findByMemberIdAndTypeAndIsDeletedFalse(householdMemberLinkDTO.getMemberId(), AppointmentType.HH_MAPPING);
             CallRegister callRegister = Objects.nonNull(existingCallRegister) ? existingCallRegister : mapper.map(householdMemberLinkDTO, CallRegister.class);
-            long existingAttempt = callRegister.getAttempts();
+            int existingAttempt = callRegister.getAttempts();
             callRegister.setAttempts(existingAttempt + householdMemberLinkDTO.getCallRegisterDetail().size());
             callRegister.setCreatedBy(householdMemberLinkDTO.getProvenance().getSpiceUserId());
             callRegister.setUpdatedBy(householdMemberLinkDTO.getProvenance().getSpiceUserId());

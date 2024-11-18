@@ -107,4 +107,21 @@ public class FieldConstants {
     public static final String IS_SHOW = "is_show";
     public static final String MODULE_VALUE = "module_value";
     public static final String SCREEN_TYPE = "screen_type";
+
+    // follow up
+    public static final String IS_INITIATED = "is_initiated";
+    public static final String SCREENING_DATE_TIME = "screening_date_time";
+    public static final String VILLAGE_NAME = "village_name";
+    public static final String HEALTH_FACILITY_NAME = "health_facility_name";
+    public static final String DISTRICT_NAME = "district_name";
+    public static final String CHIEFDOM_NAME = "chiefdom_name";
+    public static final String ASSESSMENT_DATE = "assessment_date";
+    public static final String NEXT_BP_ASSESSMENT_DATE = "next_bp_assessment_date";
+    public static final String NEXT_BG_ASSESSMENT_DATE = "next_bg_assessment_date";
+    public static final String NEXT_MEDICAL_REVIEW_DATE = "next_medical_review_date";
+    public static final String MEDICAL_REVIEW_DATE = "medical_review_date";
+    public static final String DUE_DATE = "due_date";
+    public static final String CREATED_AT = "created_at";
+    public static final String VISITED_FACILITY_ID = "visited_facility_id";
+
 }

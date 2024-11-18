@@ -32,6 +32,7 @@ import com.mdtlabs.coreplatform.adminservice.service.DistrictService;
 import com.mdtlabs.coreplatform.adminservice.service.HealthFacilityService;
 import com.mdtlabs.coreplatform.commonservice.common.annotations.UserTenantValidation;
 import com.mdtlabs.coreplatform.commonservice.common.logger.Logger;
+import com.mdtlabs.coreplatform.commonservice.common.model.dto.CommonRequestDTO;
 import com.mdtlabs.coreplatform.commonservice.common.model.dto.CountryDTO;
 import com.mdtlabs.coreplatform.commonservice.common.model.dto.CountryRequestDTO;
 import com.mdtlabs.coreplatform.commonservice.common.model.dto.DistrictRequestDTO;
@@ -746,6 +747,20 @@ public class AdminController {
         return healthFacilityService.getHealthFacilityByTenantId(tenantId);
     }
 
-    
+    /**
+     * <p>
+     * Handles the HTTP POST request to retrieve a list of sites based on the specified country.
+     * </p>
+     *
+     * @param requestDto the request data transfer object containing the country criteria.
+     * @return a SuccessResponse containing the list of sites, a success code, the total count of sites, and the HTTP status.
+     */
+    @PostMapping("/country/healthfacility-list")
+    public SuccessResponse<HealthFacility> getSiteByCountry(@RequestBody CommonRequestDTO requestDto) {
+        List<HealthFacility> response = healthFacilityService.getHealthFacilityByCountry(requestDto);
+        ResponseListDTO<HealthFacility> responseListDto = new ResponseListDTO<>(response, (long) response.size());
+        return new SuccessResponse<>(SuccessCode.GET_HEALTH_FACILITY, responseListDto.getData(), responseListDto.getTotalCount(),
+                HttpStatus.OK);
+    }
     
 }

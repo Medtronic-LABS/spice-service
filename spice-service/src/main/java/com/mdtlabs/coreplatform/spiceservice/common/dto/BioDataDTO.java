@@ -62,6 +62,22 @@ public class BioDataDTO {
 
     private boolean isDuplicatePatient;
 
+    private String patientStatus;
+
+    private String programId;
+
+    private String siteName;
+
+    private String gender;
+
+    private String siteFhirId;
+
+    private String districtId;
+
+    private String chiefdomId;
+
+    private String relatedPersonStatus;
+
     @Data
     public static class DataDTO {
 

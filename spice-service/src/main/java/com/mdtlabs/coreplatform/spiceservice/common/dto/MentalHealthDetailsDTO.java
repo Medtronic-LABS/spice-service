@@ -12,7 +12,7 @@ public class MentalHealthDetailsDTO {
     
     private double answerId;
 
-    private double score;
+    private int score;
 
     private double questionId;
 

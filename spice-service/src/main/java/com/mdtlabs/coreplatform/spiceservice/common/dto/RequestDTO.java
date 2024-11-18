@@ -17,6 +17,8 @@ public class RequestDTO {
     
     private String id;
 
+    private String requestFrom;
+
     private List<String> villageIds;
 
     private String villageId;

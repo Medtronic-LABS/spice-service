@@ -34,4 +34,12 @@ public class CallRegisterDto {
 
     private String villageId;
 
+    private Long id;
+
+    private String name;
+
+    private String phoneNumber;
+
+    private String callType;
+
 }

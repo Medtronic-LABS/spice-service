@@ -1,6 +1,7 @@
 package com.mdtlabs.coreplatform.spiceservice.common.dto;
 
 import lombok.Data;
+import org.springframework.beans.factory.annotation.Value;
 
 /**
  * <p>
@@ -34,4 +35,13 @@ public class FollowUpCriteria {
 
     private int unsuccessfulAttempts;
 
+    private int followupAttempts;
+
+    private int screeningFollowupRemainingDays;
+
+    private int assessmentFollowupRemainingDays;
+
+    private int medicalReviewFollowupRemainingDays;
+
+    private int lostToFollowupRemainingDays;
 }

@@ -2,6 +2,7 @@ package com.mdtlabs.coreplatform.spiceservice.screening.controller;
 
 import com.mdtlabs.coreplatform.spiceservice.common.dto.BioDataDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.ScreeningLogRequestDTO;
+import com.mdtlabs.coreplatform.spiceservice.common.dto.ScreeningLogResponseDTO;
 import com.mdtlabs.coreplatform.spiceservice.screening.service.ScreeningService;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
@@ -49,7 +50,7 @@ class ScreeningControllerTest {
         when(screeningService.processScreeningLog(any(), any())).thenReturn(new BioDataDTO());
 
         //then
-        response = screeningController.processScreeningLog(screeningRequestJson, signatureFile ).hasBody();
+        response = screeningController.processScreeningLog(screeningRequestJson, signatureFile).hasBody();
         Assertions.assertTrue(response);
     }
 }

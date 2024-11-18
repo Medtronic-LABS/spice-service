@@ -68,7 +68,7 @@ public class CallRegister extends BaseEntity {
     private String patientId;
 
     @Column(name = FieldConstants.ATTEMPTS)
-    private long attempts;
+    private int attempts;
 
     @Column(name = FieldConstants.VISITS)
     private long visits;
@@ -81,6 +81,18 @@ public class CallRegister extends BaseEntity {
 
     @Column(name = FieldConstants.VILLAGE_ID)
     private String villageId;
+
+    @Column(name = FieldConstants.IS_INITIATED)
+    private Boolean isInitiated;
+
+    @Column(name = FieldConstants.SCREENING_DATE_TIME)
+    private Date screeningDateTime;
+
+    @Column(name = FieldConstants.NEXT_BP_ASSESSMENT_DATE)
+    private Date nextBPAssessmentDate;
+
+    @Column(name = FieldConstants.NEXT_BG_ASSESSMENT_DATE)
+    private Date nextBGAssessmentTime;
 
     @Enumerated(EnumType.STRING)
     @Column(name = FieldConstants.FIRST_INTERACTION_MODE)
@@ -96,5 +108,8 @@ public class CallRegister extends BaseEntity {
     @OneToMany
     @JoinColumn(name = FieldConstants.CALL_REGISTER_ID)
     private List<CallRegisterDetail> callRegisterDetail;
+
+    @Column(name = FieldConstants.NEXT_MEDICAL_REVIEW_DATE)
+    private Date nextMedicalReviewDate;
 
 }

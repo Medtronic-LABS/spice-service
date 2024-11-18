@@ -15,6 +15,6 @@ public class NoteAssessment {
 
     private Long id;
 
-    private String counsellorAssessment;
+    private String counselorAssessment;
 
 }

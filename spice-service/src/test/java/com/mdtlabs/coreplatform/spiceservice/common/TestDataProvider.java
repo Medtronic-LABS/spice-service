@@ -108,7 +108,6 @@ import com.mdtlabs.coreplatform.spiceservice.common.dto.SymptomDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.UnderFiveIccmDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.enumeration.AppointmentType;
 import com.mdtlabs.coreplatform.spiceservice.common.enumeration.CallStatus;
-import com.mdtlabs.coreplatform.spiceservice.common.enumeration.UnsuccessfulCallReason;
 import com.mdtlabs.coreplatform.spiceservice.common.model.CallRegister;
 import com.mdtlabs.coreplatform.spiceservice.common.model.CallRegisterDetail;
 import com.mdtlabs.coreplatform.spiceservice.common.model.Comorbidity;
@@ -473,8 +472,8 @@ public class TestDataProvider {
         callRegisterDetail.setStatus(CallStatus.SUCCESSFUL);
         callRegisterDetail.setCallDate(date);
         callRegisterDetail.setDuration(TestConstants.INT_ONE);
-        callRegisterDetail.setAttempts(TestConstants.ZERO);
-        callRegisterDetail.setReason(UnsuccessfulCallReason.WRONG_NUMBER);
+        callRegisterDetail.setAttempts(TestConstants.INT_ZERO);
+        callRegisterDetail.setReason(Constants.WRONG_NUMBER);
         return callRegisterDetail;
     }
 
@@ -1271,7 +1270,7 @@ public class TestDataProvider {
      */
     public static MentalHealthDTO getMentalHealthRequest() {
         MentalHealthDTO mentalHealthDTO = new MentalHealthDTO();
-        mentalHealthDTO.setScore(TestConstants.ONE_DOUBLE);
+        mentalHealthDTO.setScore(TestConstants.INT_ONE);
         mentalHealthDTO.setRiskLevel(TestConstants.RISK_LEVEL);
         mentalHealthDTO.setMentalHealthDetails(List.of(getMentalHealthDetailsDTO()));
         return mentalHealthDTO;
@@ -1283,7 +1282,7 @@ public class TestDataProvider {
      */
     public static MentalHealthDetailsDTO getMentalHealthDetailsDTO() {
         MentalHealthDetailsDTO mentalHealthDetailsDTO = new MentalHealthDetailsDTO();
-        mentalHealthDetailsDTO.setScore(TestConstants.ONE_DOUBLE);
+        mentalHealthDetailsDTO.setScore(TestConstants.INT_ONE);
         mentalHealthDetailsDTO.setQuestionId(TestConstants.ONE);
         mentalHealthDetailsDTO.setQuestion("Little interest or pleasure in doing things?");
         mentalHealthDetailsDTO.setAnswer("Nearly every day");

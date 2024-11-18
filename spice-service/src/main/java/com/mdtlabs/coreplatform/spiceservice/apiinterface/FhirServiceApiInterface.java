@@ -2,6 +2,7 @@ package com.mdtlabs.coreplatform.spiceservice.apiinterface;
 
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 
 import com.mdtlabs.coreplatform.spiceservice.common.dto.PatientGlucoseLogDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.PatientStatusDTO;
@@ -9,9 +10,12 @@ import com.mdtlabs.coreplatform.spiceservice.common.dto.DashboardDetails;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.DashboardDetailsRequestDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.ScreeningLog;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.ScreeningLogRequestDTO;
+import com.mdtlabs.coreplatform.spiceservice.common.dto.ScreeningLogResponseDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.TreatmentPlanDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.TreatmentPlanResponseDTO;
 
+import com.mdtlabs.coreplatform.spiceservice.common.dto.BpLogDTO;
+import com.mdtlabs.coreplatform.spiceservice.common.dto.GlucoseLogDTO;
 import feign.FeignException;
 import org.springframework.cloud.openfeign.FeignClient;
 import org.springframework.http.ResponseEntity;
@@ -28,6 +32,7 @@ import com.mdtlabs.coreplatform.spiceservice.FeignConfig;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.AssessmentDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.BioDataDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.BirthHistoryDTO;
+import com.mdtlabs.coreplatform.spiceservice.common.dto.BpLogDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.ConfirmDiagnosisDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.DiagnosisDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.DiagnosisDTO.DiseaseDTO;
@@ -38,6 +43,7 @@ import com.mdtlabs.coreplatform.spiceservice.common.dto.FilterRequestDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.GeneralMedicalReviewDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.GeneralMedicalReviewSummaryDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.GeneralMedicalReviewSummaryDetailsDTO;
+import com.mdtlabs.coreplatform.spiceservice.common.dto.GlucoseLogDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.HouseholdDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.HouseholdMemberDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.IccmResponseDTO;
@@ -75,6 +81,15 @@ import com.mdtlabs.coreplatform.spiceservice.common.dto.ReferralDetailsDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.ReferralTicketDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.RequestDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.UnderFiveIccmDTO;
+import com.mdtlabs.coreplatform.spiceservice.common.dto.PatientGlucoseLogDTO;
+import com.mdtlabs.coreplatform.spiceservice.common.dto.PatientStatusDTO;
+import com.mdtlabs.coreplatform.spiceservice.common.dto.DashboardDetails;
+import com.mdtlabs.coreplatform.spiceservice.common.dto.DashboardDetailsRequestDTO;
+import com.mdtlabs.coreplatform.spiceservice.common.dto.ScreeningLog;
+import com.mdtlabs.coreplatform.spiceservice.common.dto.ScreeningLogRequestDTO;
+import com.mdtlabs.coreplatform.spiceservice.common.dto.TreatmentPlanDTO;
+import com.mdtlabs.coreplatform.spiceservice.common.dto.TreatmentPlanResponseDTO;
+import org.springframework.web.bind.annotation.RequestParam;
 
 /**
  * This API interface used to interact with FHIR mapper
@@ -188,7 +203,9 @@ public interface FhirServiceApiInterface {
      * @return created screening log details
      */
     @PostMapping("/screening/create")
-    public BioDataDTO screeningCreate(@RequestHeader("Authorization") String authToken, @RequestHeader("client") String client, @RequestBody ScreeningLogRequestDTO screeningDTO) throws FeignException;
+    BioDataDTO screeningCreate(@RequestHeader("Authorization") String authToken,
+                               @RequestHeader("client") String client,
+                               @RequestBody ScreeningLogRequestDTO screeningDTO) throws FeignException;
 
     @PostMapping("/patient/ncd-patientDetails")
     public PatientDetailsDTO searchPatientDetails(@RequestHeader("Authorization") String authToken, @RequestHeader("client") String client, @RequestBody PatientDTO requestDTO) throws FeignException;
@@ -1023,6 +1040,7 @@ public interface FhirServiceApiInterface {
     PregnancyDetailsDTO getPregnancyDetails(@RequestHeader("Authorization") String authToken,
                                             @RequestHeader("client") String client,
                                             @RequestBody RequestDTO requestData);
+
     /**
      * <p>
      *     This method used to create the lab test result.
@@ -1325,9 +1343,9 @@ public interface FhirServiceApiInterface {
      * @param client - client to authenticate.
      * @param request Request data with patientTrackId, patientVisitId and clinical notes
      */
-    @DeleteMapping("/medical-review/patient-psychology/remove")
-    void removePsychologyData(@RequestHeader("Authorization") String token,
-                              @RequestHeader("client") String client, @RequestBody RequestDTO request);
+    @PostMapping("/medical-review/patient-psychology/remove")
+    PsychologyDTO removePsychologyData(@RequestHeader("Authorization") String token,
+                              @RequestHeader("client") String client, @RequestBody PsychologyDTO request);
 
     /**
      * updates Psychology note details of a patient.
@@ -1417,4 +1435,62 @@ public interface FhirServiceApiInterface {
     @PostMapping("/medical-review/ncd/date/update")
     void updateNCDAppointment(@RequestHeader("Authorization") String authToken, @RequestHeader("client") String client,
                        @RequestBody NCDMedicalReviewDTO request) throws FeignException;
+
+    /**
+     * To Get list of patients based on search criteria
+     *
+     * @param token             auth token
+     * @param client            auth client
+     * @param patientRequestDTO Request DTO
+     * @return PatientDTO Object
+     * @throws FeignException
+     */
+    @PostMapping("/patient/ncd-search/list")
+    Map<String, PatientDetailsDTO> getPatientNcdListBySearchText(@RequestHeader("Authorization") String token,
+                                                                 @RequestHeader("client") String client,
+                                                                 @RequestBody PatientRequestDTO patientRequestDTO) throws FeignException;
+
+    /**
+     * To Get list of patients by patient ids
+     *
+     * @param token             auth token
+     * @param client            auth client
+     * @param patientIds        set of patient fhir ids
+     * @throws FeignException
+     */
+    @GetMapping("/ncd-search/list")
+    Map<String, PatientDetailsDTO> getPatientNcdListByPatientIds(@RequestHeader("Authorization") String token,
+                                                                 @RequestHeader("client") String client,
+                                                                 @RequestParam(com.mdtlabs.coreplatform.spiceservice.common.Constants.PATIENT_IDS)
+                                                                 Set<String> patientIds) throws FeignException;
+
+    /**
+    * <p>
+    * This method is used to get a latest BpLog Assessment.
+    * </p>
+    *
+    * @param token  {@link String} The "Authorization" header is typically used to send a token or credentials to
+    *                  authenticate the user making the request is given.
+    * @param client - client to authenticate.
+    * @param assessmentDTO {@link AssessmentDTO} entity is given
+    * @return {@link BpLogDTO} Latest bp log details
+    */
+    @PostMapping("/assessment/bp-log/latest")
+    BpLogDTO getExistingBpLog(@RequestHeader("Authorization") String token,
+                            @RequestHeader("client") String client, AssessmentDTO assessmentDTO);
+
+    /**
+     * <p>
+     * This method is used to get a latest Glucose Log Assessment.
+     * </p>
+     *
+     * @param token  {@link String} The "Authorization" header is typically used to send a token or credentials to
+     *                  authenticate the user making the request is given.
+     * @param client - client to authenticate.
+     * @param assessmentDTO {@link AssessmentDTO} entity is given
+     * @return {@link GlucoseLogDTO} Latest glucose log details
+     */
+    @PostMapping("/assessment/glucose-log/latest")
+    GlucoseLogDTO getExistingGlucoseLog(@RequestHeader("Authorization") String token,
+                                        @RequestHeader("client") String client, AssessmentDTO assessmentDTO);
 }
