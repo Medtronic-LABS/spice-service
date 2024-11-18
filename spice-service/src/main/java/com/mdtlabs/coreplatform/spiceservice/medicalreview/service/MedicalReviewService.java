@@ -262,21 +262,6 @@ public interface MedicalReviewService {
      */
     void updateConfirmDiagnosis(ConfirmDiagnosisDTO confirmDiagnosisDTO);
 
-    /**
-     * Save clinical notes details for patient.
-     *
-     * @param request - Patient Tracker id and visit id to save the patient clinical notes.
-     * @return {@link PsychologyDTO}
-     */
-    PsychologyDTO savePsychologyData(PsychologyDTO request);
-
-    /**
-     * Get clinical notes details for patient.
-     *
-     * @param request - Patient Tracker id and visit id to get the patient clinical notes.
-     * @return {@link PsychologyDTO}
-     */
-    List<PsychologyDTO> getPsychologyDataByUserIdAndRelatedPersonId(PsychologyDTO request);
 
     /**
      * Gets prescription and lab test count.
@@ -315,21 +300,6 @@ public interface MedicalReviewService {
      * @return A {@link Boolean} based on the result of view count update.
      */
     boolean updateViewCount(RequestDTO request);
-
-    /**
-     * remove clinical notes details for patient.
-     *
-     * @param request - Note id is to remove patient clinical notes.
-     */
-    PsychologyDTO removePsychologyDataById(PsychologyDTO request);
-
-    /**
-     * Update clinical notes details for patient.
-     *
-     * @param request - Patient Tracker id and visit id to update the patient clinical notes.
-     * @return {@link PsychologyDTO}
-     */
-    PsychologyDTO updatePsychologyData(PsychologyDTO request);
 
     /**
      * Gets patient lifetyle details.

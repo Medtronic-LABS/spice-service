@@ -486,22 +486,6 @@ public class MedicalReviewServiceImpl implements MedicalReviewService {
     /**
      * {@inheritDoc}
      */
-    @Override
-    public PsychologyDTO savePsychologyData(PsychologyDTO request) {
-        return fhirServiceApiInterface.savePatientPsychology(CommonUtil.getAuthToken(), CommonUtil.getClient(), request);
-    }
-
-    /**
-     * {@inheritDoc}
-     */
-    @Override
-    public List<PsychologyDTO> getPsychologyDataByUserIdAndRelatedPersonId(PsychologyDTO request) {
-        return fhirServiceApiInterface.getPatientPsychology(CommonUtil.getAuthToken(), CommonUtil.getClient(), request);
-    }
-
-    /**
-     * {@inheritDoc}
-     */
     public Map<String, Integer> getMedicalReviewCount(RequestDTO request) {
         return fhirServiceApiInterface.getMedicalReviewCount(CommonUtil.getAuthToken(), CommonUtil.getClient(),
                 request);
@@ -530,23 +514,6 @@ public class MedicalReviewServiceImpl implements MedicalReviewService {
         return fhirServiceApiInterface.updateViewCount(CommonUtil.getAuthToken(), CommonUtil.getClient(),
                 request);
     }
-
-    /**
-     * {@inheritDoc}
-     */
-    @Override
-    public PsychologyDTO removePsychologyDataById(PsychologyDTO request) {
-        return fhirServiceApiInterface.removePsychologyData(CommonUtil.getAuthToken(), CommonUtil.getClient(), request);
-    }
-
-    /**
-     * {@inheritDoc}
-     */
-    @Override
-    public PsychologyDTO updatePsychologyData(PsychologyDTO request) {
-        return fhirServiceApiInterface.updatePsychology(CommonUtil.getAuthToken(), CommonUtil.getClient(),request);
-    }
-
     /**
      * {@inheritDoc}
      */

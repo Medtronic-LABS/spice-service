@@ -32,6 +32,8 @@ public class PsychologyDTO {
 
     private String referredBy;
 
+    private String referredByDisplay;
+
     private Date referredDate;
 
     private String counselorAssessment;
@@ -41,6 +43,8 @@ public class PsychologyDTO {
     private Date assessedDate;
 
     private String assessedBy;
+
+    private String assessedByDisplay;
 
     private ProvenanceDTO provenance;
 }
