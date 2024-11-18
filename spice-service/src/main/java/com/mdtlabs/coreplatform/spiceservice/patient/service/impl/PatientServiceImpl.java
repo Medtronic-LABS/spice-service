@@ -386,18 +386,19 @@ public class PatientServiceImpl implements PatientService {
             throw new DataNotAcceptableException(3002);
         }
         List<String> indicators = new ArrayList<>();
-        List<Double> given = new ArrayList<>();
         Optional.ofNullable(wgsDataDTO.getHeight()).ifPresent(height -> wgsDataDTO.setHeight(Math.round(height * Constants.TEN) / Constants.DOUBLE_TEN));
-        Optional.ofNullable(wgsDataDTO.getAgeInMonths()).ifPresent(age -> { indicators.add(Constants.WFA); given.add(age);});
-        Optional.ofNullable(wgsDataDTO.getHeight()).ifPresent(height -> { indicators.add(Constants.WFH); given.add(height);});
+        Optional.ofNullable(wgsDataDTO.getAgeInMonths()).ifPresent(age -> indicators.add(Constants.WFA));
+        Optional.ofNullable(wgsDataDTO.getHeight()).ifPresent(height -> indicators.add(Constants.WFH));
 
-        List<WgsData> wgsDataList = wgsDataRepository.findBySexAndGivenInAndIndicatorIn(wgsDataDTO.getGender().equals(Constants.MALE)
-                        ? Constants.ONE : Constants.TWO, given, indicators);
+        indicators.forEach(indicator -> {
+            List<WgsData> wgsDataList = wgsDataRepository.findBySexAndGivenAndIndicator(wgsDataDTO.getGender().equals(Constants.MALE)
+                    ? Constants.ONE : Constants.TWO, indicator.equals(Constants.WFA) ? wgsDataDTO.getAgeInMonths() : wgsDataDTO.getHeight(), indicator);
 
-        if (wgsDataList.isEmpty()) {
-            throw new DataNotFoundException(3003);
-        }
-        wgsDataList.forEach(wgsData -> calculateZIndex(wgsDataDTO.getWeight(), wgsData, responseMap));
+            if (wgsDataList.isEmpty()) {
+                throw new DataNotFoundException(3003);
+            }
+            wgsDataList.forEach(wgsData -> calculateZIndex(wgsDataDTO.getWeight(), wgsData, responseMap));
+        });
         return responseMap;
     }
 

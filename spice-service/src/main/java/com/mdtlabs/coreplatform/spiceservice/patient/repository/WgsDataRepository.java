@@ -15,5 +15,5 @@ import java.util.List;
 public interface WgsDataRepository extends JpaRepository<WgsData, Long> {
 
     // Method to find WgsData by sex, given values, and indicators
-    List<WgsData> findBySexAndGivenInAndIndicatorIn(Integer sex, List<Double> given, List<String> indicator);
+    List<WgsData> findBySexAndGivenAndIndicator(Integer sex, Double given, String indicator);
 }

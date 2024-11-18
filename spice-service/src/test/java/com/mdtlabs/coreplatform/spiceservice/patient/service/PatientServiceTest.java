@@ -25,8 +25,9 @@ import org.mockito.junit.jupiter.MockitoSettings;
 import org.mockito.quality.Strictness;
 
 import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.anyDouble;
 import static org.mockito.ArgumentMatchers.anyInt;
-import static org.mockito.ArgumentMatchers.anyList;
+import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.Mockito.atLeastOnce;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
@@ -314,7 +315,7 @@ public class PatientServiceTest {
         dto.setGender(Constants.MALE);
         dto.setWeight(50.0);
         dto.setHeight(100.0);
-        when(wgsDataRepository.findBySexAndGivenInAndIndicatorIn(anyInt(), anyList(), anyList())).thenReturn(Collections.emptyList());
+        when(wgsDataRepository.findBySexAndGivenAndIndicator(anyInt(), anyDouble(), anyString())).thenReturn(Collections.emptyList());
         Assertions.assertThrows(DataNotFoundException.class, () -> patientService.getPatientWgsData(dto));
     }
 
@@ -333,7 +334,7 @@ public class PatientServiceTest {
         validWGSdata.setS(sValue);
         validWGSdata.setIndicator(indicator);
 
-        when(wgsDataRepository.findBySexAndGivenInAndIndicatorIn(anyInt(), anyList(), anyList())).thenReturn(Collections.singletonList(validWGSdata));
+        when(wgsDataRepository.findBySexAndGivenAndIndicator(anyInt(), anyDouble(), anyString())).thenReturn(Collections.singletonList(validWGSdata));
 
         // Create a valid DTO.
         WgsDataDTO wgsDataDTO = new WgsDataDTO();
