@@ -70,6 +70,12 @@ public class BioDataDTO {
 
     private String gender;
 
+    private String siteFhirId;
+
+    private String districtId;
+
+    private String chiefdomId;
+
     @Data
     public static class DataDTO {
 
