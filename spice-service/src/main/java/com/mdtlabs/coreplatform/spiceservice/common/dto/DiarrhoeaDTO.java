@@ -26,6 +26,10 @@ public class DiarrhoeaDTO {
 
     private String orsDispensedStatus;
 
+    private String jellyWaterDispensedStatus;
+
+    private String sssDispensedStatus;
+
     private Long numberOfDaysDiarrhoea;
 
 }
