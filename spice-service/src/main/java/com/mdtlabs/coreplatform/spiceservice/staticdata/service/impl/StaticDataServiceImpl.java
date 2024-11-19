@@ -1,6 +1,7 @@
 package com.mdtlabs.coreplatform.spiceservice.staticdata.service.impl;
 
 import java.util.ArrayList;
+import java.util.Comparator;
 import java.util.HashMap;
 import java.util.HashSet;
 import java.util.List;
@@ -875,6 +876,7 @@ public class StaticDataServiceImpl implements StaticDataService {
             modelQuestions = modelQuestions.stream()
                     .filter(question -> (countryId.equals(question.getCountryId())
                             && clinicalWorkflows.contains(question.getWorkflow())))
+                    .sorted(Comparator.comparing(MetaDataDTO::getDisplayOrder))
                     .collect(Collectors.toList());
             if (Objects.isNull(modelQuestions) || modelQuestions.isEmpty()) {
                 modelQuestions = dataMap.get(Constants.META_MODEL_QUESTIONS).stream()
