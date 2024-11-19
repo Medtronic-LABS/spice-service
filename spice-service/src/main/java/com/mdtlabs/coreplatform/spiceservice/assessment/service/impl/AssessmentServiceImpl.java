@@ -824,7 +824,7 @@ public class AssessmentServiceImpl implements AssessmentService {
         callRegister.setVillageId(assessmentDTO.getVillageId());
         callRegister.setNextBPAssessmentDate(assessmentDTO.getNextBpAssessmentDate());
         callRegister.setNextBGAssessmentTime(assessmentDTO.getNextBgAssessmentDate());
-        callRegister.setReferredSiteId(assessmentDTO.getSiteId().toString());
+        callRegister.setReferredSiteId(assessmentDTO.getAssessmentOrganizationId());
         followUpService.addCallRegister(callRegister, Boolean.TRUE);
     }
 }

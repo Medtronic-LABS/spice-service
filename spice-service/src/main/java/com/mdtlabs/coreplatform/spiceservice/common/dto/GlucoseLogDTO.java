@@ -57,8 +57,8 @@ public class GlucoseLogDTO {
 
     private ProvenanceDTO provenance;
 
-    private BioMetricsDTO bioMetricsDTO;
+    private BioMetricsDTO bioMetrics;
 
-    private BioDataDTO bioDataDTO;
+    private BioDataDTO bioData;
 
 }
