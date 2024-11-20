@@ -12,6 +12,7 @@ import java.util.Set;
 import com.mdtlabs.coreplatform.commonservice.common.model.dto.VillageDTO;
 import org.apache.commons.lang3.StringUtils;
 import org.apache.poi.ss.usermodel.Cell;
+import org.apache.poi.ss.usermodel.CellType;
 import org.apache.poi.ss.usermodel.DataFormatter;
 import org.apache.poi.ss.usermodel.Row;
 import org.apache.poi.ss.usermodel.Sheet;
@@ -368,8 +369,11 @@ public class VillageServiceImpl implements VillageService {
         for (int cellIndex = AdminConstants.ZERO; cellIndex < headerRow.getLastCellNum(); cellIndex++) {
             XSSFCell cell = headerRow.getCell(cellIndex);
             // Add cell value to headersFound set
-            if (cell != null) {
-                String cellValue = cell.getStringCellValue();
+            if (cell == null || cell.getCellType() == CellType.BLANK) {
+                continue; // Skip blank cells
+            }
+            String cellValue = cell.getStringCellValue().trim(); // Read and trim the value
+            if (!cellValue.isEmpty()) {
                 headersFound.add(cellValue);
                 headerCount++;
             }
