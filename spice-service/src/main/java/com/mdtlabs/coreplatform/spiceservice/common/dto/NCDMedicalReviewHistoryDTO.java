@@ -26,13 +26,13 @@ public class NCDMedicalReviewHistoryDTO {
 
         private List<PhysicalExamDTO> physicalExams = new ArrayList<>();
 
-        private LinkedHashSet<String> complaints = new LinkedHashSet<>();
+        private List<String> complaints = new ArrayList<>();
 
-        private LinkedHashSet<String> notes = new LinkedHashSet<>();
+        private List<String> notes = new ArrayList<>();
 
-        private LinkedHashSet<String> prescriptions = new LinkedHashSet<>();
+        private List<String> prescriptions = new ArrayList<>();
 
-        private LinkedHashSet<String> investigations = new LinkedHashSet<>();
+        private List<String> investigations = new ArrayList<>();
 
     }
 }
