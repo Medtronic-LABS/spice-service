@@ -21,6 +21,7 @@ import com.mdtlabs.coreplatform.commonservice.common.exception.SpiceValidation;
 import com.mdtlabs.coreplatform.commonservice.common.exception.Validation;
 import com.mdtlabs.coreplatform.commonservice.common.logger.Logger;
 import com.mdtlabs.coreplatform.commonservice.common.model.dto.VillageDTO;
+import com.mdtlabs.coreplatform.commonservice.common.model.entity.PatientTransfer;
 import com.mdtlabs.coreplatform.commonservice.common.util.StringUtil;
 import com.mdtlabs.coreplatform.commonservice.common.model.entity.WgsData;
 import com.mdtlabs.coreplatform.spiceservice.apiinterface.AdminServiceApiInterface;
@@ -51,6 +52,8 @@ import com.mdtlabs.coreplatform.spiceservice.followup.repository.CallRegisterRep
 import com.mdtlabs.coreplatform.spiceservice.followup.service.FollowUpService;
 import com.mdtlabs.coreplatform.spiceservice.patient.repository.WgsDataRepository;
 import com.mdtlabs.coreplatform.spiceservice.patient.service.PatientService;
+import com.mdtlabs.coreplatform.spiceservice.patienttransfer.repository.PatientTransferRepository;
+
 import org.springframework.stereotype.Service;
 
 /**
@@ -72,14 +75,18 @@ public class PatientServiceImpl implements PatientService {
 
     private final CallRegisterRepository callRegisterRepository;
 
+    private final PatientTransferRepository patientTransferRepository;
+
     private final WgsDataRepository wgsDataRepository;
 
-    public PatientServiceImpl(FhirServiceApiInterface fhirServiceApiInterface, AdminServiceApiInterface adminServiceApiInterface, FollowUpService followUpService, CallRegisterRepository callRegisterRepository, WgsDataRepository wgsDataRepository) {
+    public PatientServiceImpl(FhirServiceApiInterface fhirServiceApiInterface, AdminServiceApiInterface adminServiceApiInterface, FollowUpService followUpService, CallRegisterRepository callRegisterRepository, WgsDataRepository wgsDataRepository,
+                              PatientTransferRepository patientTransferRepository) {
         this.fhirServiceApiInterface = fhirServiceApiInterface;
         this.adminServiceApiInterface = adminServiceApiInterface;
         this.followUpService = followUpService;
         this.callRegisterRepository = callRegisterRepository;
         this.wgsDataRepository = wgsDataRepository;
+        this.patientTransferRepository = patientTransferRepository;
     }
 
     /**
@@ -360,6 +367,7 @@ public class PatientServiceImpl implements PatientService {
         fhirServiceApiInterface.deletePatientByPatientId(CommonUtil.getAuthToken(), CommonUtil.getClient(),
                 requestData);
         removeFollowUps(requestData);
+        removeTransfer(requestData);
     }
 
 
@@ -485,5 +493,19 @@ public class PatientServiceImpl implements PatientService {
             callRegister.setActive(Boolean.FALSE);
         });
         callRegisterRepository.saveAll(callRegisters);
+    }
+
+    /**
+     * This function removes the transfer.
+     *
+     * @param requestDTO the request containing the patient id.
+     */
+    private void removeTransfer(RequestDTO requestDTO) {
+        List<PatientTransfer> patientTransfers = patientTransferRepository.findByPatientFhirId(requestDTO.getPatientId());
+        patientTransfers.forEach(callRegister -> {
+            callRegister.setDeleted(Boolean.TRUE);
+            callRegister.setActive(Boolean.FALSE);
+        });
+        patientTransferRepository.saveAll(patientTransfers);
     }
 }

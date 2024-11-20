@@ -11,6 +11,7 @@ import org.springframework.stereotype.Repository;
 import com.mdtlabs.coreplatform.commonservice.common.model.entity.PatientTransfer;
 import com.mdtlabs.coreplatform.commonservice.common.model.enumeration.PatientTransferStatus;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.RequestDTO;
+import com.mdtlabs.coreplatform.spiceservice.common.model.CallRegister;
 
 /**
  * <p>
@@ -93,4 +94,14 @@ public interface PatientTransferRepository extends JpaRepository<PatientTransfer
     @Query(value = GET_OUTGOING_LIST)
     List<PatientTransfer> getOutgoingList(@Param("healthFacilityId") Long healthFacilityId,
                                           @Param("transferBy") Long transferBy);
+
+    /**
+     * <p>
+     * Fetch the  call registers of given patient id
+     * </p>
+     *
+     * @param patientId The id of the patient
+     * @return Paitent transfer of given patient id is returned.
+     */
+    List<PatientTransfer> findByPatientFhirId(String patientId);
 }
