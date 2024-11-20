@@ -301,7 +301,7 @@ public class Constants {
     //bp and bg types
     public static final String ASSESSMENT_TYPE_SCREENING = "screening";
     public static final String ASSESSMENT_TYPE_ASSESSMENT = "assessment";
-    public static final String ASSESSMENT_TYPE_MEDICAL_REVIEW = "medicalreview";
+    public static final String ASSESSMENT_TYPE_MEDICAL_REVIEW = "medicalReview";
 
     // others
     public static final String REGISTER = "registration";

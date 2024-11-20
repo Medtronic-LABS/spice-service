@@ -42,10 +42,10 @@ public class DesignationServiceImpl implements DesignationService {
     }
 
     private RoleDTO getLoggedUserDefaultRole() {
-        RoleDTO roleDTO = UserContextHolder.getUserDto().getRoles().stream().filter(role -> Constants.CLIENT_WEB.equals(role.getSuiteAccessName())).findFirst().orElse(null);
+        RoleDTO roleDTO = UserContextHolder.getUserDto().getRoles().stream().filter(role -> Constants.CLIENT_ADMIN.equals(role.getSuiteAccessName())).findFirst().orElse(null);
 
         if (Objects.isNull(roleDTO) || Objects.isNull(roleDTO.getLevel())) {
-            throw new DataNotFoundException(2025);
+            throw new DataNotFoundException(13001);
         }
         return roleDTO;
     }

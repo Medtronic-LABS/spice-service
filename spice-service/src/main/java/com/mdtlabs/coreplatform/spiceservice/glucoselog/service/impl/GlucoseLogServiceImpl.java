@@ -64,7 +64,6 @@ public class GlucoseLogServiceImpl implements GlucoseLogService {
     @Transactional
 	public GlucoseLogDTO addGlucoseLog(GlucoseLogDTO glucoseLogDTO) {
         Logger.logInfo("In GlucoseLogServiceImpl, create new bg log information");
-        validateGlucoseLog(glucoseLogDTO);
         AssessmentDTO patientAssessmentDTO = fhirServiceApiInterface.assessmentCreate(CommonUtil.getAuthToken(), CommonUtil.getClient(),
                 constructAssessmentDTO(glucoseLogDTO));
         // TODO nextBpAssessmentDate calculation based on the treatment plan
@@ -83,8 +82,9 @@ public class GlucoseLogServiceImpl implements GlucoseLogService {
     private AssessmentDTO constructAssessmentDTO(GlucoseLogDTO glucoseLogDTO) {
         AssessmentDTO assessmentDTO = new AssessmentDTO();
         assessmentDTO.setMemberReference(glucoseLogDTO.getRelatedPersonFhirId());
+        assessmentDTO.setAssessmentType(Constants.NON_COMMUNITY);
+        assessmentDTO.setType(glucoseLogDTO.getType());
         assessmentDTO.setPatientReference(glucoseLogDTO.getPatientId());
-        assessmentDTO.setAssessmentType(glucoseLogDTO.getType());
         assessmentDTO.setAssessmentTakenOn(glucoseLogDTO.getBgTakenOn());
         assessmentDTO.setAssessmentOrganizationId(glucoseLogDTO.getAssessmentOrganizationId());
         assessmentDTO.setGlucoseLog(glucoseLogDTO);

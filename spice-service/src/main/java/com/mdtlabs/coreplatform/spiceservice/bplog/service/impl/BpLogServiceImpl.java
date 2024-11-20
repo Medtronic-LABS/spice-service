@@ -65,7 +65,7 @@ public class BpLogServiceImpl implements BpLogService {
 	public BpLogDTO addBpLog(BpLogDTO bpLogDTO) {
 		Logger.logInfo("In BpLogServiceImpl, create new bp log information");
 		validateBpLogDTO(bpLogDTO);
-		bpLogDTO.setType(Constants.ASSESSMENT_TYPE_MEDICAL_REVIEW);
+		bpLogDTO.setType(Constants.MEDICAL_REVIEW);
 		AssessmentDTO patientAssessmentDTO = fhirServiceApiInterface.assessmentCreate(CommonUtil.getAuthToken(), CommonUtil.getClient(),
 				constructAssessmentDTO(bpLogDTO));
 		if (Objects.nonNull(patientAssessmentDTO.getNextBpAssessmentDate())) {
@@ -99,7 +99,8 @@ public class BpLogServiceImpl implements BpLogService {
 		AssessmentDTO assessmentDTO = new AssessmentDTO();
 		assessmentDTO.setMemberReference(bpLogDTO.getRelatedPersonFhirId());
 		assessmentDTO.setPatientReference(bpLogDTO.getPatientId());
-		assessmentDTO.setAssessmentType(bpLogDTO.getType());
+		assessmentDTO.setAssessmentType(Constants.NON_COMMUNITY);
+		assessmentDTO.setType(bpLogDTO.getType());
 		assessmentDTO.setAssessmentTakenOn(bpLogDTO.getBpTakenOn());
 		assessmentDTO.setAssessmentOrganizationId(bpLogDTO.getAssessmentOrganizationId());
 		assessmentDTO.setCvdRiskLevel(bpLogDTO.getCvdRiskLevel());

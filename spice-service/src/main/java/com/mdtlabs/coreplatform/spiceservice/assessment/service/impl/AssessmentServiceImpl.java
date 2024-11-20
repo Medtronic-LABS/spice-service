@@ -750,6 +750,7 @@ public class AssessmentServiceImpl implements AssessmentService {
             assessment.setRiskLevel(riskLevel);
             assessment.setRiskMessage(riskMessage);
         }
+        assessment.setAssessmentType(Constants.NON_COMMUNITY);
         AssessmentDTO patientAssessmentDTO = fhirServiceApiInterface.assessmentCreate(CommonUtil.getAuthToken(),
                 CommonUtil.getClient(), assessment);
         String patientId = Objects.isNull(patientAssessmentDTO.getPatientReference()) ?
@@ -794,6 +795,7 @@ public class AssessmentServiceImpl implements AssessmentService {
             assessment.setRiskLevel(riskLevel);
             assessment.setRiskMessage(riskMessage);
         }
+        assessment.setAssessmentType(Constants.NON_COMMUNITY);
         AssessmentDTO patientAssessmentDTO = fhirServiceApiInterface.assessmentCreate(CommonUtil.getAuthToken(),
                 CommonUtil.getClient(), assessment);
         String patientId = Objects.isNull(patientAssessmentDTO.getPatientReference()) ?
