@@ -2,6 +2,7 @@ package com.mdtlabs.coreplatform.spiceservice.common.dto;
 
 import java.util.List;
 
+import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 import org.springframework.web.multipart.MultipartFile;
 
 import lombok.Data;
@@ -14,6 +15,7 @@ import lombok.Data;
  * @author Nanthinee sugumar Created on Mar 27, 2024.
  */
 @Data
+@JsonIgnoreProperties(ignoreUnknown = true)
 public class PrescriptionRequestDTO {
 
     private EncounterDetailsDTO encounter;

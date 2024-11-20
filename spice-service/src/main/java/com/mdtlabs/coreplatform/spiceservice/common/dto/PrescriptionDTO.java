@@ -2,6 +2,7 @@ package com.mdtlabs.coreplatform.spiceservice.common.dto;
 
 import java.util.Date;
 
+import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 import lombok.Data;
 
 /**
@@ -12,6 +13,7 @@ import lombok.Data;
  * @author Yogeshwaran Mohan Created on Mar 27, 2024.
  */
 @Data
+@JsonIgnoreProperties(ignoreUnknown = true)
 public class PrescriptionDTO {
 
     private Long prescribedDays;
