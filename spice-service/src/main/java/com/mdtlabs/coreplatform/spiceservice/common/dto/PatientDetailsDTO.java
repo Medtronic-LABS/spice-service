@@ -1,7 +1,9 @@
 package com.mdtlabs.coreplatform.spiceservice.common.dto;
 
+import java.util.Calendar;
 import java.util.Date;
 import java.util.List;
+import java.util.Objects;
 
 import lombok.Data;
 
@@ -22,6 +24,8 @@ public class PatientDetailsDTO {
     private Date birthDate;
 
     private String patientId;
+
+    private String nationalId;
 
     private String gender;
 
@@ -62,7 +66,7 @@ public class PatientDetailsDTO {
     // africa
     private Date dateOfBirth;
 
-    private int age;
+    private Integer age;
 
     private Double height;
 
@@ -199,4 +203,15 @@ public class PatientDetailsDTO {
     private String insuranceType;
 
     private String otherInsurance;
+
+    public int getAge() {
+        if (Objects.isNull(this.age) && Objects.nonNull(this.dateOfBirth)) {
+            Calendar birthCalendar = Calendar.getInstance();
+            Calendar currentCalendar = Calendar.getInstance();
+            birthCalendar.setTime(this.dateOfBirth);
+            currentCalendar.setTime(new Date());
+            this.age = currentCalendar.get(Calendar.YEAR) - birthCalendar.get(Calendar.YEAR);
+        }
+        return this.age;
+    }
 }

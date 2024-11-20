@@ -6,6 +6,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Objects;
 
+import com.mdtlabs.coreplatform.spiceservice.common.dto.PatientDetailsDTO;
 import jakarta.transaction.Transactional;
 
 import org.springframework.beans.factory.annotation.Autowired;
@@ -19,8 +20,6 @@ import com.mdtlabs.coreplatform.commonservice.common.contexts.UserContextHolder;
 import com.mdtlabs.coreplatform.commonservice.common.contexts.UserSelectedTenantContextHolder;
 import com.mdtlabs.coreplatform.commonservice.common.exception.DataNotAcceptableException;
 import com.mdtlabs.coreplatform.commonservice.common.exception.DataNotFoundException;
-import com.mdtlabs.coreplatform.commonservice.common.model.dto.ResponseListDTO;
-import com.mdtlabs.coreplatform.commonservice.common.model.dto.SearchRequestDTO;
 import com.mdtlabs.coreplatform.commonservice.common.model.entity.HealthFacility;
 import com.mdtlabs.coreplatform.commonservice.common.model.entity.PatientTransfer;
 import com.mdtlabs.coreplatform.commonservice.common.model.entity.User;
@@ -30,10 +29,11 @@ import com.mdtlabs.coreplatform.spiceservice.common.dto.PatientDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.PatientTransferRequestDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.PatientTransferUpdateRequestDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.RequestDTO;
-import com.mdtlabs.coreplatform.spiceservice.common.model.CustomizedModule;
 import com.mdtlabs.coreplatform.spiceservice.customizedmodules.service.CustomizedModulesService;
 import com.mdtlabs.coreplatform.spiceservice.patienttransfer.repository.PatientTransferRepository;
 import com.mdtlabs.coreplatform.spiceservice.patienttransfer.service.PatientTransferService;
+import org.springframework.util.CollectionUtils;
+
 /**
  * <p>
  * This service class contain all the business logic and perform all the
@@ -71,6 +71,7 @@ public class PatientTransferServiceImpl implements PatientTransferService {
         patientTransfer.setTransferSite(new HealthFacility(patientTransferDto.getTransferSite()));
         patientTransfer.setOldSite(new HealthFacility(patientTransferDto.getOldSite()));
         patientTransfer.setTransferTo(new User(patientTransferDto.getTransferTo()));
+        patientTransfer.setMemberId(patientTransferDto.getMemberReference());
         patientTransfer.setTransferBy(new User(UserContextHolder.getUserDto().getId()));
         patientTransfer.setTransferReason(patientTransferDto.getTransferReason());
         patientTransfer.setTransferStatus(PatientTransferStatus.PENDING);
@@ -253,6 +254,7 @@ public class PatientTransferServiceImpl implements PatientTransferService {
     private List<Map<String, Object>> getPopulatedTransferList(List<PatientTransfer> transferList) {
         List<Map<String, Object>> patientTransferList = new ArrayList<>();
         for (PatientTransfer patientTransfer : transferList) {
+            PatientDTO patientDTO = new PatientDTO();
             Map<String, Object> data = new HashMap<>();
             data.put(Constants.ID, patientTransfer.getId());
             data.put(Constants.TENANT_IDS_CLAIM, patientTransfer.getTenantId());
@@ -264,6 +266,23 @@ public class PatientTransferServiceImpl implements PatientTransferService {
             data.put(Constants.OLDSITE, this.getPopulatedSite(patientTransfer, true));
             data.put(Constants.TRANSFERSITE, this.getPopulatedSite(patientTransfer, false));
             patientTransferList.add(data);
+            patientDTO.setId(patientTransfer.getMemberId());
+            patientDTO.setType(Constants.ASSESSMENT);
+            PatientDetailsDTO patientDetailsDTO = fhirServiceApiInterface.searchPatientDetails(CommonUtil.getAuthToken(),
+                    CommonUtil.getClient(), patientDTO);
+            List<String> diagnosisList = new ArrayList<>();
+            if (Objects.nonNull(patientDetailsDTO.getConfirmDiagnosis())
+                    && !CollectionUtils.isEmpty(patientDetailsDTO.getConfirmDiagnosis().getDiagnosis())) {
+                patientDetailsDTO.getConfirmDiagnosis().getDiagnosis().forEach(diagnosis -> {
+                    diagnosisList.add(diagnosis.get(Constants.NAME));
+                });
+            }
+            data.put(Constants.NATIONAL_ID, patientDetailsDTO.getNationalId());
+            data.put(Constants.CONFIRMED_DIAGNOSIS, diagnosisList);
+            data.put(Constants.AGE, patientDetailsDTO.getAge());
+            data.put(Constants.PROGRAM_ID, patientDetailsDTO.getProgramId());
+            data.put(Constants.CVD_RISK_LEVEL, patientDetailsDTO.getCvdRiskLevel());
+            data.put(Constants.ENROLLMENT_AT, patientDetailsDTO.getEnrollmentAt());
         }
         return patientTransferList;
     }

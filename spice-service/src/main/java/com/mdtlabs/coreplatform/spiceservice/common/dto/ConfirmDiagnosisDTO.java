@@ -19,6 +19,10 @@ public class ConfirmDiagnosisDTO {
     
     private String patientReference;
 
+    private String memberReference;
+
+    private String nationalId;
+
     List<DiagnosisDTO> confirmDiagnosis;
 
     private String diagnosisNotes;
