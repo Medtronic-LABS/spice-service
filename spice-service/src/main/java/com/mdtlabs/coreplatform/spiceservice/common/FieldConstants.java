@@ -119,9 +119,11 @@ public class FieldConstants {
     public static final String NEXT_BP_ASSESSMENT_DATE = "next_bp_assessment_date";
     public static final String NEXT_BG_ASSESSMENT_DATE = "next_bg_assessment_date";
     public static final String NEXT_MEDICAL_REVIEW_DATE = "next_medical_review_date";
-    public static final String MEDICAL_REVIEW_DATE = "medical_review_date";
     public static final String DUE_DATE = "due_date";
-    public static final String CREATED_AT = "created_at";
     public static final String VISITED_FACILITY_ID = "visited_facility_id";
+    public static final String IS_ACTIVE = "is_active";
+    public static final String IS_DELETED = "is_deleted";
+    public static final String CREATED_AT = "created_at";
+    public static final String UPDATED_AT = "updated_at";
 
 }

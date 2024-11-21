@@ -71,5 +71,7 @@ public class PatientRequestDTO {
     private Date currentSyncTime;
 
     private Date lastSyncTime;
+
+    private boolean isReferredReasonsRequired;
 }
 

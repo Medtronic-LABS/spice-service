@@ -63,7 +63,7 @@ public class Constants {
 
 
     public static final String SUCCESSFUL = "SUCCESSFUL";
-    public static final String UN_SUCCESSFUL = "UN_SUCCESSFUL";
+    public static final String UN_SUCCESSFUL = "UNSUCCESSFUL";
     public static final String UN_ANSWERED = "UN_ANSWERED";
     public static final String WRONG_NUMBER = "WRONG_NUMBER";
 

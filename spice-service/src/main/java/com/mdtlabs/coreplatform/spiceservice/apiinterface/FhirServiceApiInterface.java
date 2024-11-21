@@ -1465,20 +1465,6 @@ public interface FhirServiceApiInterface {
                                                                  @RequestBody PatientRequestDTO patientRequestDTO) throws FeignException;
 
     /**
-     * To Get list of patients by patient ids
-     *
-     * @param token             auth token
-     * @param client            auth client
-     * @param patientIds        set of patient fhir ids
-     * @throws FeignException
-     */
-    @GetMapping("/ncd-search/list")
-    Map<String, PatientDetailsDTO> getPatientNcdListByPatientIds(@RequestHeader("Authorization") String token,
-                                                                 @RequestHeader("client") String client,
-                                                                 @RequestParam(com.mdtlabs.coreplatform.spiceservice.common.Constants.PATIENT_IDS)
-                                                                 Set<String> patientIds) throws FeignException;
-
-    /**
     * <p>
     * This method is used to get a latest BpLog Assessment.
     * </p>

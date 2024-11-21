@@ -19,5 +19,8 @@ package com.mdtlabs.coreplatform.spiceservice.common.enumeration;
  * Created on Mar 26, 2024.
  */
 public enum AppointmentType {
-    HH_VISIT, REFERRED, MEDICAL_REVIEW, HH_MAPPING, LOST_TO_FOLLOW_UP, ASSESSMENT
+    // for community followup
+    HH_VISIT, REFERRED, HH_MAPPING,
+    // for non community followup
+    MEDICAL_REVIEW, LOST_TO_FOLLOW_UP, ASSESSMENT, SCREENED
 }

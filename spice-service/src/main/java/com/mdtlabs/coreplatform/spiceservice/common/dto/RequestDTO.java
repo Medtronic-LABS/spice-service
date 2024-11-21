@@ -14,10 +14,10 @@ import java.util.List;
 @Data
 @NoArgsConstructor
 public class RequestDTO {
-    
-    private String id;
 
-    private String requestFrom;
+    private String appType;
+
+    private String id;
 
     private List<String> villageIds;
 

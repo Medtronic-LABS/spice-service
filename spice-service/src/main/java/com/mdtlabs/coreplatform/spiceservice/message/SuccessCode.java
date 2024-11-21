@@ -100,8 +100,10 @@ public enum SuccessCode {
     REFERRED_SITE_UPDATE(4012),
 
     ASSESSMENT_BP_LOG_SAVE(2000),
-    ASSESSMENT_BG_LOG_SAVE(2005);
+    ASSESSMENT_BG_LOG_SAVE(2005),
 
+    // call register
+    CALL_REGISTER_UPDATE_MSG(18000);
 
     private int key;
 

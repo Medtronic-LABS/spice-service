@@ -59,6 +59,18 @@ public interface FollowUpService {
     FollowUpDTO updateFollowUp(FollowUpDTO followUp);
 
     /**
+     * Updates an existing follow-up record for a household member.
+     * <p>
+     * This method updates an existing follow-up record with the details provided in the {@link FollowUpDTO} object.
+     * It returns the updated follow-up record.
+     * </p>
+     *
+     * @param followUp The follow-up details to be updated as a {@link FollowUpDTO} object.
+     * @return The updated {@link FollowUpDTO} object.
+     */
+    FollowUpDTO updateNcdFollowUp(FollowUpDTO followUp);
+
+    /**
      * Retrieves a list of follow-up records based on the provided criteria.
      * <p>
      * This method fetches a list of follow-up records that match the criteria specified in the {@link RequestDTO} object.
@@ -98,6 +110,14 @@ public interface FollowUpService {
      * @return List - list of FollowUpListDTO
      */
     ResponseListDTO<FollowUpDTO> getFollowUpPatients(PatientRequestDTO patientRequestDTO);
+
+    /**
+     * This method is used to get patient list for followup.
+     *
+     * @param patientRequestDTO - patient request dto
+     * @return List - list of FollowUpListDTO
+     */
+    List<FollowUpDTO> getAllCallRegistersByVillages(PatientRequestDTO patientRequestDTO);
 
     /**
      * This method is used to get patient list for followup.
