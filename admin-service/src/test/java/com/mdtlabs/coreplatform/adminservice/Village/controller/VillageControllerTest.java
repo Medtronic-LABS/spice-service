@@ -22,6 +22,7 @@ import com.mdtlabs.coreplatform.adminservice.controller.VillageController;
 import com.mdtlabs.coreplatform.adminservice.message.SuccessResponse;
 import com.mdtlabs.coreplatform.adminservice.service.VillageService;
 import com.mdtlabs.coreplatform.commonservice.common.model.dto.SearchRequestDTO;
+import com.mdtlabs.coreplatform.commonservice.common.model.dto.VillageDTO;
 import com.mdtlabs.coreplatform.commonservice.common.model.entity.Village;
 
 /**
@@ -91,5 +92,20 @@ class VillageControllerTest {
         Long actualResponse = villageController.getHouseholdSequenceByVillageId(requestDTO);
         assertNotNull(actualResponse);
         assertEquals(20l, actualResponse);
+    }
+
+    @Test
+    void getVillageDetailsByVillageIdTest() {
+        //given
+        SearchRequestDTO requestDTO = new SearchRequestDTO(1l);
+        VillageDTO villageDTO = TestDataProvider.getVillageDTO();
+
+        //when
+        when(villageService.getVillageDetailsByVillageId(requestDTO.getId())).thenReturn(villageDTO);
+
+        //then
+        VillageDTO actualResponse = villageController.getVillageDetails(requestDTO);
+        assertNotNull(actualResponse);
+        assertEquals(villageDTO, actualResponse);
     }
 }

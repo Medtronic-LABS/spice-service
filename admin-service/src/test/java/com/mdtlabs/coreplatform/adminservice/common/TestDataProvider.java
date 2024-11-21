@@ -7,6 +7,7 @@ import java.util.Set;
 import com.mdtlabs.coreplatform.adminservice.util.TestConstants;
 import com.mdtlabs.coreplatform.commonservice.common.Constants;
 import com.mdtlabs.coreplatform.commonservice.common.model.dto.DesignationListResponseDTO;
+import com.mdtlabs.coreplatform.commonservice.common.model.dto.VillageDTO;
 import com.mdtlabs.coreplatform.commonservice.common.model.entity.Country;
 import com.mdtlabs.coreplatform.commonservice.common.model.entity.Designation;
 import com.mdtlabs.coreplatform.commonservice.common.model.entity.District;
@@ -96,5 +97,13 @@ public class TestDataProvider {
         designationListResponseDTO.setCountryId(TestConstants.ONE);
         designationListResponseDTO.setName(Constants.ROLE_PHYSICIAN_PRESCRIBER);
         return designationListResponseDTO;
+    }
+
+    public static VillageDTO getVillageDTO() {
+        VillageDTO villageDTO = new VillageDTO();
+        villageDTO.setId(1L);
+        villageDTO.setName("bolgatanga Regional Hospital");
+        villageDTO.setCode("1234");
+        return villageDTO;
     }
 }

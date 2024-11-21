@@ -3,19 +3,18 @@ package com.mdtlabs.coreplatform.adminservice.Village;
 import java.io.File;
 import java.io.FileInputStream;
 import java.io.IOException;
-import java.util.ArrayList;
-import java.util.Arrays;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
-import static org.junit.Assert.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.Mockito.atLeastOnce;
+import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
-import com.mdtlabs.coreplatform.commonservice.common.exception.SpiceValidation;
 import org.apache.commons.compress.utils.IOUtils;
+import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.InjectMocks;
@@ -23,31 +22,24 @@ import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 import org.mockito.junit.jupiter.MockitoSettings;
 import org.mockito.quality.Strictness;
+import org.modelmapper.ModelMapper;
 import org.springframework.data.redis.core.RedisTemplate;
 import org.springframework.mock.web.MockMultipartFile;
 import org.springframework.web.multipart.MultipartFile;
 
-import static org.junit.jupiter.api.Assertions.assertNotNull;
-import static org.junit.jupiter.api.Assertions.assertThrows;
-import static org.mockito.ArgumentMatchers.any;
-import static org.mockito.Mockito.atLeastOnce;
-import static org.mockito.Mockito.times;
-import static org.mockito.Mockito.verify;
-import static org.mockito.Mockito.when;
-
 import com.mdtlabs.coreplatform.adminservice.AdminConstants;
 import com.mdtlabs.coreplatform.adminservice.common.TestDataProvider;
+import com.mdtlabs.coreplatform.adminservice.repository.ChiefdomRepository;
 import com.mdtlabs.coreplatform.adminservice.repository.CountryRepository;
 import com.mdtlabs.coreplatform.adminservice.repository.DistrictRepository;
 import com.mdtlabs.coreplatform.adminservice.repository.HealthFacilityRepository;
-import com.mdtlabs.coreplatform.adminservice.repository.ChiefdomRepository;
 import com.mdtlabs.coreplatform.adminservice.repository.VillageRepository;
 import com.mdtlabs.coreplatform.adminservice.service.impl.VillageServiceImpl;
-import com.mdtlabs.coreplatform.adminservice.util.TestConstants;
+import com.mdtlabs.coreplatform.commonservice.common.model.dto.VillageDTO;
+import com.mdtlabs.coreplatform.commonservice.common.model.entity.Chiefdom;
 import com.mdtlabs.coreplatform.commonservice.common.model.entity.Country;
 import com.mdtlabs.coreplatform.commonservice.common.model.entity.District;
 import com.mdtlabs.coreplatform.commonservice.common.model.entity.Organization;
-import com.mdtlabs.coreplatform.commonservice.common.model.entity.Chiefdom;
 import com.mdtlabs.coreplatform.commonservice.common.model.entity.Village;
 import com.mdtlabs.coreplatform.commonservice.common.repository.OrganizationRepository;
 
@@ -87,6 +79,8 @@ public class VillageServiceTest {
     @Mock
     private RedisTemplate<String, Map<Long, List<Long>>> redisTemplate;
 
+    @Mock
+    private ModelMapper mapper;
 
     @Test
     void testUploadVillage() throws IOException {
@@ -229,5 +223,22 @@ public class VillageServiceTest {
         byte[] actualFile = villageService.downloadRegionFile(countryId, appTypes);
 
         assertNotNull(actualFile);
+    }
+
+    @Test
+    void getVillageDetailsByVillageId() {
+        //given
+        Long id = 1l;
+        Village village = TestDataProvider.getVillage();
+        VillageDTO villageDTO = TestDataProvider.getVillageDTO();
+
+        //when
+        when(villageRepository.findByIdAndIsDeletedFalseAndIsActiveTrue(id)).thenReturn(village);
+        when(mapper.map(village, VillageDTO.class)).thenReturn(villageDTO);
+
+        //then
+        VillageDTO response = villageService.getVillageDetailsByVillageId(id);
+        Assertions.assertNotNull(response);
+        Assertions.assertEquals(villageDTO, response);
     }
 }
