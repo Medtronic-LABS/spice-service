@@ -1,23 +1,16 @@
 package com.mdtlabs.coreplatform.adminservice.service.impl;
 
 import java.util.List;
-import java.util.Set;
 
-import com.mdtlabs.coreplatform.commonservice.common.Constants;
-import com.mdtlabs.coreplatform.commonservice.common.contexts.UserContextHolder;
-import com.mdtlabs.coreplatform.commonservice.common.model.dto.UserDTO;
-import com.mdtlabs.coreplatform.commonservice.common.model.entity.Role;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
-import org.mockito.MockedStatic;
 import org.mockito.junit.jupiter.MockitoExtension;
 import org.mockito.junit.jupiter.MockitoSettings;
 import org.mockito.quality.Strictness;
 
 import static org.junit.jupiter.api.Assertions.assertNotNull;
-import static org.mockito.Mockito.mockStatic;
 import static org.mockito.Mockito.when;
 
 import com.mdtlabs.coreplatform.adminservice.common.TestDataProvider;
@@ -46,24 +39,16 @@ class DesignationServiceTest {
     @Test
     void getAllDesignationTest() {
         //given
-        MockedStatic<UserContextHolder> userContextHolderMockedStatic = mockStatic(UserContextHolder.class);
-        UserDTO userDTO = com.mdtlabs.coreplatform.adminservice.util.TestDataProvider.getUserDTO();
-        userDTO.setId(TestConstants.ONE);
-        userDTO.setIsSuperUser(Boolean.FALSE);
-        userDTO.setTenantId(TestConstants.ONE);
-        Role role = new Role();
-        role.setSuiteAccessName(Constants.CLIENT_WEB);
-        role.setLevel(1L);
-        userDTO.setRoles(Set.of(role));
-        userContextHolderMockedStatic.when(UserContextHolder::getUserDto).thenReturn(userDTO);
+        TestDataProvider.init();
         Designation designation = TestDataProvider.getDesignation();
 
         //when
-        when(designationRepository.getAllDesignations(TestConstants.ONE, TestConstants.ONE)).thenReturn(List.of(designation));
+        TestDataProvider.getStaticMock();
+        when(designationRepository.getAllDesignations(TestConstants.ONE, 1000l)).thenReturn(List.of(designation));
 
         //then
         List<Designation> designationResponse = designationServiceImpl.getAllDesignation(TestConstants.ONE);
         assertNotNull(designationResponse);
-        userContextHolderMockedStatic.close();
+        TestDataProvider.cleanUp();
     }
 }

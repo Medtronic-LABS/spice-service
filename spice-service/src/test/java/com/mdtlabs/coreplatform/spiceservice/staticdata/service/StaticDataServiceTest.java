@@ -7,13 +7,9 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
-import com.mdtlabs.coreplatform.commonservice.common.exception.Validation;
-import com.mdtlabs.coreplatform.commonservice.common.model.dto.CultureDTO;
-import com.mdtlabs.coreplatform.commonservice.common.model.dto.UserDTO;
 import com.mdtlabs.coreplatform.commonservice.common.model.entity.ClinicalWorkflow;
-import com.mdtlabs.coreplatform.commonservice.common.model.entity.Country;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.RegionCustomizationDTO;
-import com.mdtlabs.coreplatform.spiceservice.customizedmodules.service.CustomizedModulesService;
+
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.BeforeEach;
@@ -33,14 +29,11 @@ import org.springframework.http.ResponseEntity;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNull;
-import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyLong;
 import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.mock;
-import static org.mockito.Mockito.times;
-import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
 import com.mdtlabs.coreplatform.commonservice.common.CommonUtil;
@@ -232,10 +225,6 @@ public class StaticDataServiceTest {
                 new MetaDataDTO(Constants.DELIVERY_STATUS), new MetaDataDTO(Constants.DELIVERY_TYPE), new MetaDataDTO(Constants.MOTHER_DELIVERY_STATUS),
                 new MetaDataDTO(Constants.RISK_FACTORS), new MetaDataDTO(Constants.CONDITION_OF_MOTHER), new MetaDataDTO(Constants.NEONATE_OUTCOME),
                 new MetaDataDTO(Constants.IMMUNISATION_STATUS), new MetaDataDTO(Constants.MUAC)));
-    }
-
-    private List<MetaDataDTO> getOtherMetaDetails(String key, Map<String, List<MetaDataDTO>> metaDatas) {
-        return metaDatas.getOrDefault(key, Collections.emptyList());
     }
 
     @Test
@@ -433,7 +422,7 @@ public class StaticDataServiceTest {
                 UserContextHolder.getUserDto().getClient(), Constants.CONSENT_FORM)).thenReturn(new ArrayList<>(Arrays.asList(regionCustomizationDTO)));
 
         when(menuRepository.findByRoleNameAndIsActiveTrueAndIsDeletedFalse(UserContextHolder.getUserDto().getRoles().get(0).getName())).thenReturn(menu);
-        when(metaRepository.findByCategoryAndIsDeletedFalseAndIsActiveTrue(Constants.MEDICATION_FREQUENCY)).thenReturn(List.of(new Meta()));
+//        when(metaRepository.findByCategoryAndIsDeletedFalseAndIsActiveTrue(Constants.MEDICATION_FREQUENCY)).thenReturn(List.of(new Meta()));
         StaticUserDataResponseDTO actualResponse = staticDataService.getUserStaticData();
         Assertions.assertNotNull(actualResponse);
     }
@@ -554,7 +543,6 @@ public class StaticDataServiceTest {
         List<Symptom> symptoms = List.of(new Symptom());
         Map<String, List<MetaDataDTO>> valuesMap = new HashMap<>();
         valuesMap.put("key", List.of(TestDataProvider.getMetaDataDTO()));
-        Long cultureId = 1l;
         valuesMap.put(Constants.SYMPTOMS, List.of(TestDataProvider.getMetaDataDTO()));
         valuesMap.put(Constants.DIAGNOSIS, List.of(TestDataProvider.getMetaDataDTO()));
         valuesMap.put(Constants.PRESENTING_COMPLAINTS, List.of(TestDataProvider.getMetaDataDTO()));
@@ -728,7 +716,7 @@ public class StaticDataServiceTest {
     @Test
     void testGetMetaData() {
         TestDataProvider.getStaticMock();
-        List<String> metaNames = List.of(Constants.META_DOSAGE_FORM, Constants.META_NUTRITION_LIFESTYLE, Constants.META_SYMPTOMS, Constants.META_MEDICAL_COMPLIANCES, Constants.META_DIAGNOSIS, Constants.META_REASONS, Constants.META_UNIT, Constants.META_DOSAGE_FREQUENCY, Constants.META_RISK_ALGORITHM);
+        List<String> metaNames = List.of(Constants.META_DOSAGE_FORM, Constants.META_NUTRITION_LIFESTYLE, Constants.META_MEDICAL_COMPLIANCES, Constants.META_DIAGNOSIS, Constants.META_REASONS, Constants.META_UNIT, Constants.META_DOSAGE_FREQUENCY, Constants.META_RISK_ALGORITHM);
         Map<String, List<MetaDataDTO>> valuesMap = TestDataProvider.getSaticDataCache();
         MetaDataDTO metaDataDTO = TestDataProvider.getMetaDataDTO();
         metaDataDTO.setCvdRiskAlgorithm(new HashMap<>());

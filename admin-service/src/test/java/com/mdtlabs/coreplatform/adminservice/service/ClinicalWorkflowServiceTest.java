@@ -9,7 +9,6 @@ import static org.mockito.Mockito.when;
 
 import java.util.Collections;
 import java.util.List;
-import java.util.Optional;
 
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
@@ -120,7 +119,6 @@ public class ClinicalWorkflowServiceTest {
 
         //when
         when(clinicalWorkflowRepository.findByModuleTypeAndIdNotIn(Constants.CLINICAL, ids)).thenReturn(clinicalWorkflows);
-        when(clinicalWorkflowRepository.findByModuleTypeAndIsDeletedFalseAndIsActiveTrue(Constants.CLINICAL)).thenReturn(clinicalWorkflows);
 
         //then
         List<ClinicalWorkflow> actualClinicalWorkflows = clinicalWorkflowService.getAllWorkflows(ids);

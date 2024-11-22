@@ -3,6 +3,7 @@ package com.mdtlabs.coreplatform.spiceservice.household.service;
 import java.util.ArrayList;
 import java.util.List;
 
+import static org.mockito.Mockito.doNothing;
 import static org.mockito.Mockito.when;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
@@ -23,6 +24,7 @@ import com.mdtlabs.coreplatform.spiceservice.common.dto.HouseholdDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.HouseholdMemberDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.RequestDTO;
 import com.mdtlabs.coreplatform.spiceservice.household.service.impl.HouseholdServiceImpl;
+import com.mdtlabs.coreplatform.spiceservice.householdmemberlink.service.HouseholdMemberLinkService;
 
 /**
  * <p>
@@ -44,6 +46,9 @@ class HouseholdServiceTest {
     @Mock
     private FhirServiceApiInterface fhirServiceApiInterface;
 
+    @Mock
+    private HouseholdMemberLinkService householdMemberLinkService;
+
     @Test
     void createHousehold() {
         //given
@@ -52,7 +57,7 @@ class HouseholdServiceTest {
         HouseholdDTO householdDTO = TestDataProvider.getHouseholdData();
 
         //when
-        when(fhirServiceApiInterface.createHouseHold(CommonUtil.getAuthToken(), CommonUtil.getClient(), householdDTO)).thenReturn(householdDTO);
+        when(fhirServiceApiInterface.createHouseHold("BearerTest", "mob", householdDTO)).thenReturn(householdDTO);
         //then
         HouseholdDTO response = householdService.createHousehold(householdDTO);
         Assertions.assertNotNull(response);
@@ -67,7 +72,7 @@ class HouseholdServiceTest {
         HouseholdDTO householdDTO = TestDataProvider.getHouseholdData();
 
         //when
-        when(fhirServiceApiInterface.updateHouseHold(CommonUtil.getAuthToken(), CommonUtil.getClient(), householdDTO)).thenReturn(householdDTO);
+        when(fhirServiceApiInterface.updateHouseHold("BearerTest", "mob", householdDTO)).thenReturn(householdDTO);
         //then
         HouseholdDTO response = householdService.updateHousehold(householdDTO);
         Assertions.assertNotNull(response);
@@ -82,7 +87,7 @@ class HouseholdServiceTest {
         HouseholdDTO householdDTO = TestDataProvider.getHouseholdData();
 
         //when
-        when(fhirServiceApiInterface.getHouseHold(CommonUtil.getAuthToken(), CommonUtil.getClient(), TestConstants.STRING_ONE)).thenReturn(householdDTO);
+        when(fhirServiceApiInterface.getHouseHold("BearerTest", "mob", TestConstants.STRING_ONE)).thenReturn(householdDTO);
         //then
         HouseholdDTO response = householdService.getHousehold(TestConstants.STRING_ONE);
         Assertions.assertNotNull(response);
@@ -97,7 +102,8 @@ class HouseholdServiceTest {
         HouseholdMemberDTO householdMemberDTO = TestDataProvider.getHouseHoldMember();
 
         //when
-        when(fhirServiceApiInterface.createHouseHoldMember(CommonUtil.getAuthToken(), CommonUtil.getClient(), householdMemberDTO)).thenReturn(householdMemberDTO);
+        when(fhirServiceApiInterface.createHouseHoldMember("BearerTest", "mob", householdMemberDTO)).thenReturn(householdMemberDTO);
+        doNothing().when(householdMemberLinkService).createHouseholdMemberLink(householdMemberDTO);
         //then
         HouseholdMemberDTO response = householdService.createHouseholdMember(householdMemberDTO);
         Assertions.assertNotNull(response);
@@ -112,7 +118,7 @@ class HouseholdServiceTest {
         HouseholdMemberDTO householdMemberDTO = TestDataProvider.getHouseHoldMember();
 
         //when
-        when(fhirServiceApiInterface.updateHouseHoldMember(CommonUtil.getAuthToken(), CommonUtil.getClient(), householdMemberDTO)).thenReturn(householdMemberDTO);
+        when(fhirServiceApiInterface.updateHouseHoldMember("BearerTest", "mob", householdMemberDTO)).thenReturn(householdMemberDTO);
         //then
         HouseholdMemberDTO response = householdService.updateHouseholdMember(householdMemberDTO);
         Assertions.assertNotNull(response);
@@ -130,8 +136,7 @@ class HouseholdServiceTest {
         requestDTO.setLimit(TestConstants.INT_ONE);
 
         //when
-        when(fhirServiceApiInterface.getHouseholdList(CommonUtil.getAuthToken(), CommonUtil.getClient(), requestDTO)).thenReturn(List.of(householdDTO)).thenReturn(new ArrayList<>());
-
+        when(fhirServiceApiInterface.getHouseholdList("BearerTest", "mob", requestDTO)).thenReturn(List.of(householdDTO)).thenReturn(new ArrayList<>());
 
         //then
         List<HouseholdDTO> response = householdService.getHouseholdList(requestDTO);

@@ -103,6 +103,7 @@ class PerformanceMonitoringServiceImplTest {
         // when
         when(userServiceApiInterface.getUsersByPeerSupervisorId(CommonUtil.getAuthToken(),
                 CommonUtil.getAuthCookie(), CommonUtil.getClient(), searchRequestDTO)).thenReturn(List.of(new UserVillageDTO(), new UserVillageDTO()));
+        when(callRegisterRepository.findByVillageIds(any(), any(), any(), any())).thenReturn(new ArrayList<>(Arrays.asList(Map.of("createdBy", "1"), Map.of("patientId", "456"))));
         when(callRegisterRepository.findCallRegisterByVillageIdsWithDetails(any(), any(), any(), any()))
                 .thenReturn(new ArrayList<>(Arrays.asList(Map.of("createdBy", "1"), Map.of("patientId", "456"))));
         when(fhirServiceApiInterface.getPerformanceMonitoringReport(
@@ -110,8 +111,8 @@ class PerformanceMonitoringServiceImplTest {
         performanceMonitoringService.getChwPerformanceMonitoringReport(requestDTO);
 
         // then
-        TestDataProvider.cleanUp();
         verify(callRegisterRepository, times(1)).findByVillageIds(any(), any(), any(), any());
+        TestDataProvider.cleanUp();
     }
 
     @Test

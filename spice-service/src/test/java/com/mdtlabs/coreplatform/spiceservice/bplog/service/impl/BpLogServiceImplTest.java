@@ -1,6 +1,5 @@
 package com.mdtlabs.coreplatform.spiceservice.bplog.service.impl;
 
-
 import com.mdtlabs.coreplatform.commonservice.common.CommonUtil;
 import com.mdtlabs.coreplatform.commonservice.common.exception.DataNotFoundException;
 import com.mdtlabs.coreplatform.spiceservice.apiinterface.FhirServiceApiInterface;
@@ -58,11 +57,13 @@ class BpLogServiceImplTest {
         bpLogDTO.setRelatedPersonFhirId("relatedPersonId");
         bpLogDTO.setPatientId("patientId");
         bpLogDTO.setAssessmentOrganizationId("orgId");
+        AssessmentDTO assessmentDTO = new AssessmentDTO();
 
-        when(fhirServiceApiInterface.assessmentCreate(anyString(), anyString(), any(AssessmentDTO.class))).thenReturn(null);
+        //when
+        when(fhirServiceApiInterface.assessmentCreate(anyString(), anyString(), any(AssessmentDTO.class))).thenReturn(assessmentDTO);
 
+        //then
         BpLogDTO result = bpLogService.addBpLog(bpLogDTO);
-
         assertNotNull(result);
         assertEquals(Constants.ASSESSMENT_TYPE_MEDICAL_REVIEW, result.getType());
         verify(fhirServiceApiInterface, times(1)).assessmentCreate(anyString(), anyString(), any(AssessmentDTO.class));

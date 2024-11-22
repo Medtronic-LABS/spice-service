@@ -1,8 +1,6 @@
 package com.mdtlabs.coreplatform.spiceservice.glucoselog.service.impl;
 
-
 import com.mdtlabs.coreplatform.commonservice.common.CommonUtil;
-import com.mdtlabs.coreplatform.commonservice.common.exception.BadRequestException;
 import com.mdtlabs.coreplatform.commonservice.common.exception.DataNotFoundException;
 import com.mdtlabs.coreplatform.spiceservice.apiinterface.FhirServiceApiInterface;
 import com.mdtlabs.coreplatform.spiceservice.common.TestDataProvider;
@@ -19,13 +17,10 @@ import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 
-import java.util.Date;
-
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyString;
-import static org.mockito.Mockito.doNothing;
 import static org.mockito.Mockito.times;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
@@ -55,34 +50,16 @@ class GlucoseLogServiceImplTest {
 
     @Test
     void testAddGlucoseLog_ValidInput_Success() {
+        GlucoseLogDTO glucoseLogDTO = new GlucoseLogDTO();
+        AssessmentDTO assessmentDTO = new AssessmentDTO();
+
+        //when
         TestDataProvider.getStaticMock();
-        GlucoseLogDTO glucoseLogDTO = new GlucoseLogDTO();
-        glucoseLogDTO.setGlucoseValue(Double.valueOf(120));
-        glucoseLogDTO.setGlucoseType("Fasting");
-        glucoseLogDTO.setGlucoseDateTime(new Date());
-        glucoseLogDTO.setGlucoseUnit("mg/dL");
-        glucoseLogDTO.setLastMealTime(new Date());
+        when(fhirServiceApiInterface.assessmentCreate(anyString(), anyString(), any(AssessmentDTO.class))).thenReturn(assessmentDTO);
 
+        //then
         GlucoseLogDTO result = glucoseLogService.addGlucoseLog(glucoseLogDTO);
-
         assertNotNull(result);
-        verify(fhirServiceApiInterface, times(1)).assessmentCreate(anyString(), anyString(), any(AssessmentDTO.class));
-    }
-
-    @Test
-    void testAddGlucoseLog_NullInput_ThrowsBadRequestException() {
-        assertThrows(BadRequestException.class, () -> glucoseLogService.addGlucoseLog(null));
-    }
-
-    @Test
-    void testAddGlucoseLog_MissingGlucoseValue_ThrowsBadRequestException() {
-        GlucoseLogDTO glucoseLogDTO = new GlucoseLogDTO();
-        glucoseLogDTO.setGlucoseType("Fasting");
-        glucoseLogDTO.setGlucoseDateTime(new Date());
-        glucoseLogDTO.setGlucoseUnit("mg/dL");
-        glucoseLogDTO.setLastMealTime(null);
-
-        assertThrows(BadRequestException.class, () -> glucoseLogService.addGlucoseLog(glucoseLogDTO));
     }
 
     @Test

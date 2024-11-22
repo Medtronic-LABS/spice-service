@@ -47,7 +47,6 @@ class VillageControllerTest {
         //given
         MultipartFile multipartFile = mock(MultipartFile.class);
         List<String> appTypes = List.of("COMMUNITY");
-        List<Village> villages = List.of(TestDataProvider.getVillage());
 
         //then
         SuccessResponse<List<Village>> actualResponse = villageController.uploadRegionFile(multipartFile, appTypes);
@@ -61,6 +60,9 @@ class VillageControllerTest {
         request.setCountryId(1L);
         HttpServletResponse response = new MockHttpServletResponse();
         byte[] bytes = new byte[5];
+
+        //when
+        when(villageService.downloadRegionFile(request.getCountryId(), request.getAppTypes())).thenReturn(bytes);
 
         //then
         byte[] actualResponse = villageController.downloadRegionFile(response, request);
