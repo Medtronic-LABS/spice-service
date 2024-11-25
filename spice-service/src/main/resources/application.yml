@@ -78,6 +78,7 @@ app:
    assessment-followup-remaining-days: ${ASSESSMENT_FOLLOWUP_REMAINING_DAYS}
    medical-review-followup-remaining-days: ${MEDICAL_REVIEW_FOLLOWUP_REMAINING_DAYS}
    lost-to-followup-remaining-days: ${LOST_TO_FOLLOWUP_REMAINING_DAYS}
+   version-check-exempt-users: ${VERSION_CHECK_EXEMPT_USERS}
 
 cloud:
   aws:

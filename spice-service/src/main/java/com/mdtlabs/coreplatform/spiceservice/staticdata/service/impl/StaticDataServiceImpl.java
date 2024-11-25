@@ -278,6 +278,9 @@ public class StaticDataServiceImpl implements StaticDataService {
     @Value("${app.retry-call-attempts:5}")
     private Integer retryAttempts;
 
+    @Value("${app.version-check-exempt-users}")
+    private String versionCheckExemptUsers;
+
     /**
      * {@inheritDoc}
      */
@@ -1003,7 +1006,9 @@ public class StaticDataServiceImpl implements StaticDataService {
      * {@inheritDoc}
      */
     public boolean checkAppVersion(String appVersionReq) {
-        return (null != appVersionReq && appVersion.equals(appVersionReq));
+        return (!Objects.isNull(versionCheckExemptUsers) &&
+                versionCheckExemptUsers.contains(UserContextHolder.getUserDto().getUsername())) ? Boolean.TRUE :
+                (appVersion.equals(appVersionReq));
     }
 
     /**
