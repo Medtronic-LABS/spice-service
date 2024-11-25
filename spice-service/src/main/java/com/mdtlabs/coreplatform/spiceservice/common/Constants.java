@@ -131,6 +131,7 @@ public class Constants {
     public static final String META = "meta";
     public static final String MOTHER_DELIVERY_STATUS = "mother_delivery_status";
     public static final String NEONATE_OUTCOME = "neonate_outcome";
+    public static final String PNC_NEONATE_OUTCOME = "pnc_neonate_outcome";
     public static final String PRESCRIPTION_STATUS = "Prescription Created SuccessFully";
     public static final String SIGNATURE_FILE_NAME = "prescsign.jpeg";
     public static final String DOSAGE_FREQUENCY = "dosage_frequency";

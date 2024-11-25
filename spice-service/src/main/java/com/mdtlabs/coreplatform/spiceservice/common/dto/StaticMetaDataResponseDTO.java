@@ -52,6 +52,8 @@ public class StaticMetaDataResponseDTO {
 
     private List<MetaDataDTO> neonateOutcome;
 
+    private List<MetaDataDTO> pncNeonateOutcome;
+
     private List<MetaDataDTO> riskFactors;
 
     private List<MetaDataDTO> conditionOfMother;

@@ -620,6 +620,9 @@ public class StaticDataServiceImpl implements StaticDataService {
             case Constants.STATE_OF_PERINEUM:
                 staticData.setStateOfPerineum(getOtherMetaDetails(Constants.STATE_OF_PERINEUM, metaDatas));
                 break;
+            case Constants.PNC_NEONATE_OUTCOME:
+                staticData.setPncNeonateOutcome(getOtherMetaDetails(Constants.PNC_NEONATE_OUTCOME, metaDatas));
+                break;
             default:
                 break;
         }

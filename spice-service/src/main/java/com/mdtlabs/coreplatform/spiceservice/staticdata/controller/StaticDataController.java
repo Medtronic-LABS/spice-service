@@ -181,7 +181,7 @@ public class StaticDataController {
                 Constants.DELIVERY_STATUS, Constants.NEONATE_OUTCOME, Constants.RISK_FACTORS,
                 Constants.CONDITION_OF_MOTHER, Constants.NEONATE_OUTCOME, Constants.MOTHER_DELIVERY_STATUS,
                 Constants.SYMPTOMS_BY_CATEGORY, Constants.DOSAGE_FREQUENCY,
-                Constants.STATE_OF_PERINEUM);
+                Constants.STATE_OF_PERINEUM, Constants.PNC_NEONATE_OUTCOME);
         return new SuccessResponse<>(SuccessCode.GET_USER_STATIC_DATA, staticDataService.getNonNCDMetaData(metaNames,
                 Constants.MOTHER_DELIVERY_REVIEW),
                 HttpStatus.OK);
