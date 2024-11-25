@@ -233,6 +233,19 @@ public class MedicalReviewServiceImpl implements MedicalReviewService {
                         List.of(AppointmentType.HH_VISIT, AppointmentType.REFERRED, AppointmentType.MEDICAL_REVIEW), null);
             }
         }
+        if (Objects.nonNull(pncMedicalReviewDTO.getChild())) {
+            String householdId = pncMedicalReviewDTO.getPncMother().getEncounter().getHouseholdId();
+            HouseholdMemberDTO householdMemberDTO = pncMedicalReviewDTO.getChild();
+            if (Objects.nonNull(householdId)) {
+                householdMemberDTO.setHouseholdId(householdId);
+            }
+            householdMemberDTO = fhirServiceApiInterface.createChild(CommonUtil.getAuthToken(), CommonUtil.getClient(), householdMemberDTO);
+            if (Objects.nonNull(pncMedicalReviewDTO.getPncChild())) {
+                pncMedicalReviewDTO.getPncChild().getEncounter().setPatientId(householdMemberDTO.getPatientId());
+                pncMedicalReviewDTO.getPncChild().getEncounter().setMemberId(householdMemberDTO.getId());
+            }
+            pncMedicalReviewDTO.getPncMother().getLabourDTO().setNeonatePatientId(householdMemberDTO.getPatientId());
+        }
         if (Objects.nonNull(pncMedicalReviewDTO.getPncChild()) && Boolean.FALSE.equals(pncMedicalReviewDTO.getPncChild().getIsChildAlive())) {
             HouseholdMemberDTO householdMember = getHouseholdMemberByPatientId(pncMedicalReviewDTO.getPncChild().getEncounter().getPatientId());
             closeFollowUps(householdMember.getId(), List.of(Constants.RMNCH, Constants.ICCM, Constants.CHILDHOOD_VISIT),

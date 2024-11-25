@@ -28,5 +28,7 @@ public class LabourDTO {
 
     private Integer noOfNeoNates;
 
+    private String neonatePatientId;
+
     private String deliveryByOther;
 }

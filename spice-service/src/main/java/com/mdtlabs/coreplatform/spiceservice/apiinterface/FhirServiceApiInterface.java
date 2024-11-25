@@ -606,6 +606,20 @@ public interface FhirServiceApiInterface {
                                                @RequestBody PncMedicalReviewDTO requestDTO) throws FeignException;
 
     /**
+     * Create Medical Review PNC child
+     *
+     * @param token      auth Token
+     * @param client     auth Client
+     * @param householdMemberDTO household member details
+     * @return HouseholdMemberDTO
+     * @throws FeignException
+     */
+    @PostMapping("/medical-review/pnc-child-create")
+    HouseholdMemberDTO createChild(@RequestHeader("Authorization") String token,
+                                               @RequestHeader("client") String client,
+                                               @RequestBody HouseholdMemberDTO householdMemberDTO) throws FeignException;
+
+    /**
      * Get PNC Medical Review Details
      *
      * @param token      auth Token
