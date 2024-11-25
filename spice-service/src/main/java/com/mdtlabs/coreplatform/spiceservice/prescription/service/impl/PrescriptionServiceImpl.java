@@ -121,7 +121,7 @@ public class PrescriptionServiceImpl implements PrescriptionService {
      */
     @Override
     public List<PrescriptionDTO> getPrescriptionHistory(RequestDTO request) {
-        return fhirServiceApiInterface.getPrescriptionHistoryList(CommonUtil.getAuthToken(), CommonUtil.getClient(), request);
+        return fhirServiceApiInterface.getPrescriptionHistoryList(CommonUtil.getAuthToken(), CommonUtil.getClient(), CommonUtil.getTenantId(), request);
     }
 
     /**
@@ -129,7 +129,7 @@ public class PrescriptionServiceImpl implements PrescriptionService {
      */
     @Override
     public PrescriptionHistoryDTO getPrescribedDetails(RequestDTO request) {
-        return fhirServiceApiInterface.getPrescribedDetails(CommonUtil.getAuthToken(), CommonUtil.getClient(), request);
+        return fhirServiceApiInterface.getPrescribedDetails(CommonUtil.getAuthToken(), CommonUtil.getClient(), CommonUtil.getTenantId(), request);
     }
 
     /**
@@ -150,7 +150,7 @@ public class PrescriptionServiceImpl implements PrescriptionService {
      */
     @Override
     public void removePrescription(PrescriptionRequestDTO prescriptionRequestDTO) {
-        fhirServiceApiInterface.removePrescription(CommonUtil.getAuthToken(), CommonUtil.getClient(), prescriptionRequestDTO);
+        fhirServiceApiInterface.removePrescription(CommonUtil.getAuthToken(), CommonUtil.getClient(), CommonUtil.getTenantId(), prescriptionRequestDTO);
     }
 
     /**

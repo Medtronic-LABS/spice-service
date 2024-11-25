@@ -102,7 +102,7 @@ public class PrescriptionServiceTest {
         TestDataProvider.getStaticMock();
 
         //when
-        when(fhirServiceApiInterface.getPrescriptionHistoryList(CommonUtil.getAuthToken(), CommonUtil.getClient(), requestDTO)).thenReturn(List.of(TestDataProvider.getPrescriptionDTO()));
+        when(fhirServiceApiInterface.getPrescriptionHistoryList(CommonUtil.getAuthToken(), CommonUtil.getClient(), CommonUtil.getTenantId(), requestDTO)).thenReturn(List.of(TestDataProvider.getPrescriptionDTO()));
 
         //then
         List<PrescriptionDTO> response = prescriptionService.getPrescriptionHistory(requestDTO);
@@ -118,7 +118,7 @@ public class PrescriptionServiceTest {
         TestDataProvider.getStaticMock();
 
         //when
-        when(fhirServiceApiInterface.getPrescribedDetails(CommonUtil.getAuthToken(), CommonUtil.getClient(), requestDTO)).thenReturn(new PrescriptionHistoryDTO());
+        when(fhirServiceApiInterface.getPrescribedDetails(CommonUtil.getAuthToken(), CommonUtil.getClient(), CommonUtil.getTenantId(), requestDTO)).thenReturn(new PrescriptionHistoryDTO());
 
         //then
         PrescriptionHistoryDTO response = prescriptionService.getPrescribedDetails(requestDTO);
@@ -152,7 +152,7 @@ public class PrescriptionServiceTest {
 
         //then
         prescriptionService.removePrescription(requestDTO);
-        verify(fhirServiceApiInterface, atLeastOnce()).removePrescription(CommonUtil.getAuthToken(), CommonUtil.getClient(), requestDTO);
+        verify(fhirServiceApiInterface, atLeastOnce()).removePrescription(CommonUtil.getAuthToken(), CommonUtil.getClient(), CommonUtil.getTenantId(), requestDTO);
         TestDataProvider.cleanUp();
     }
 }

@@ -36,7 +36,7 @@ public class InvestigationServiceImpl implements InvestigationService {
     @Override
     public Map<String, String> createOrUpdateInvestigation(LabTestRequestDTO requestDTO) {
         return fhirServiceApiInterface.createOrUpdateInvestigation(CommonUtil.getAuthToken(),
-                CommonUtil.getClient(), requestDTO);
+                CommonUtil.getClient(), CommonUtil.getTenantId(), requestDTO);
     }
 
     /**

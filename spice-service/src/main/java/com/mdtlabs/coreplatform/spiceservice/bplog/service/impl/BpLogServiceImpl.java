@@ -165,7 +165,7 @@ public class BpLogServiceImpl implements BpLogService {
 		callRegister.setIsWrongNumber(Boolean.FALSE);
 		callRegister.setVillageId(assessmentDTO.getVillageId());
 		callRegister.setNextBPAssessmentDate(assessmentDTO.getNextBpAssessmentDate());
-		callRegister.setReferredSiteId(assessmentDTO.getSiteId().toString());
+		callRegister.setReferredSiteId(assessmentDTO.getAssessmentOrganizationId());
 		followUpService.addCallRegister(callRegister, Boolean.TRUE);
 	}
 }

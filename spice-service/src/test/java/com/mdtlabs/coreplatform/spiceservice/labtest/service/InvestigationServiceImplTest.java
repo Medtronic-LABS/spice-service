@@ -43,7 +43,7 @@ class InvestigationServiceImplTest {
         TestDataProvider.init();
         //when
         TestDataProvider.getStaticMock();
-        when(fhirServiceApiInterface.createOrUpdateInvestigation("BearerTest", "mob", requestDTO))
+        when(fhirServiceApiInterface.createOrUpdateInvestigation("BearerTest", "mob", 1L, requestDTO))
                .thenReturn(response);
         //then
         Map<String, String> actualResponse = investigationService.createOrUpdateInvestigation(requestDTO);

@@ -158,7 +158,7 @@ public class GlucoseLogServiceImpl implements GlucoseLogService {
         callRegister.setIsWrongNumber(Boolean.FALSE);
         callRegister.setVillageId(assessmentDTO.getVillageId());
         callRegister.setNextBGAssessmentTime(assessmentDTO.getNextBgAssessmentDate());
-        callRegister.setReferredSiteId(assessmentDTO.getSiteId().toString());
+        callRegister.setReferredSiteId(assessmentDTO.getAssessmentOrganizationId());
         followUpService.addCallRegister(callRegister, Boolean.TRUE);
     }
 }

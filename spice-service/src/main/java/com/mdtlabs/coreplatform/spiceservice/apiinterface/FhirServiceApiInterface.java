@@ -589,7 +589,7 @@ public interface FhirServiceApiInterface {
      * @throws FeignException
      */
     @PostMapping("/prescription-request/remove")
-    public void removePrescription(@RequestHeader("Authorization") String token, @RequestHeader("client") String client, @RequestBody PrescriptionRequestDTO prescriptionRequestDTO) throws FeignException;
+    public void removePrescription(@RequestHeader("Authorization") String token, @RequestHeader("client") String client, @RequestHeader("tenantId") Long tenantId, @RequestBody PrescriptionRequestDTO prescriptionRequestDTO) throws FeignException;
 
     /**
      * Create Medical Review PNC
@@ -731,7 +731,7 @@ public interface FhirServiceApiInterface {
      * @throws FeignException
      */
     @PostMapping("/prescription-request/prescribed-details")
-    public PrescriptionHistoryDTO getPrescribedDetails(@RequestHeader("Authorization") String token, @RequestHeader("client") String client, @RequestBody RequestDTO requestDTO) throws FeignException;
+    public PrescriptionHistoryDTO getPrescribedDetails(@RequestHeader("Authorization") String token, @RequestHeader("client") String client, @RequestHeader("tenantId") Long tenantId, @RequestBody RequestDTO requestDTO) throws FeignException;
 
     /**
      * Get prescription history list.
@@ -743,7 +743,7 @@ public interface FhirServiceApiInterface {
      * @throws FeignException
      */
     @PostMapping("/prescription-request/history-list")
-    public List<PrescriptionDTO> getPrescriptionHistoryList(@RequestHeader("Authorization") String token, @RequestHeader("client") String client, @RequestBody RequestDTO requestDTO) throws FeignException;
+    public List<PrescriptionDTO> getPrescriptionHistoryList(@RequestHeader("Authorization") String token, @RequestHeader("client") String client, @RequestHeader("tenantId") Long tenantId, @RequestBody RequestDTO requestDTO) throws FeignException;
 
     /**
      * Get Birth-History Details
@@ -766,7 +766,7 @@ public interface FhirServiceApiInterface {
      */
     @PostMapping("/investigation/create")
     Map<String, String> createOrUpdateInvestigation(@RequestHeader("Authorization") String token,
-                                     @RequestHeader("client") String client, @RequestBody LabTestRequestDTO requestDTO);
+                                                    @RequestHeader("client") String client, @RequestHeader("tenantId") Long tenantId, @RequestBody LabTestRequestDTO requestDTO);
 
     /**
      * <p>
