@@ -76,6 +76,18 @@ public class DistrictServiceImpl implements DistrictService {
      * {@inheritDoc}
      */
     public ResponseListDTO<DistrictDTO> getDistricts(SearchRequestDTO searchRequestDto) {
+        if (CommonUtil.isCommunityApp(searchRequestDto.getAppTypes())) {
+            Logger.logInfo(("Get district list by Country ID - ").concat(searchRequestDto.getCountryId().toString()));
+            List<District> districts = districtRepository.findByCountryIdAndIsDeletedFalseAndIsActiveTrue(
+                    searchRequestDto.getCountryId());
+            List<DistrictDTO> districtResponse = new ArrayList<>();
+            if (!Objects.isNull(districts) && !districts.isEmpty()) {
+                districtResponse = modelMapper.map(districts, new TypeToken<List<DistrictDTO>>() {
+                }.getType());
+            }
+            return new ResponseListDTO<>(districtResponse);
+        }
+
         Logger.logDebug(("Get district list by passing tenant_id - ").concat(searchRequestDto.getTenantId().toString()));
         String searchTerm = searchRequestDto.getSearchTerm();
         Pageable pageable = null;
