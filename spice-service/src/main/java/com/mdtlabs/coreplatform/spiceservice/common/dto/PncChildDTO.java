@@ -1,5 +1,6 @@
 package com.mdtlabs.coreplatform.spiceservice.common.dto;
 
+import java.util.Date;
 import java.util.List;
 
 import lombok.Data;
@@ -31,5 +32,19 @@ public class PncChildDTO {
     private List<String> pncChildSigns;
 
     private String otherSigns;
+
+    private Date plannedVisitDate;
+
+    private Date actualVisitDate;
+
+    private Boolean pentaOpvGiven;
+
+    private Boolean measles1Given;
+
+    private Boolean yellowFeverVacineGiven;
+
+    private Boolean measles2Given;
+
+    private Boolean postReferralFollowUpDone;
 
 }
