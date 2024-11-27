@@ -101,6 +101,8 @@ public enum SuccessCode {
 
     ASSESSMENT_BP_LOG_SAVE(2000),
     ASSESSMENT_BG_LOG_SAVE(2005),
+    // Device Details
+    DEVICE_DETAILS_SAVE(11011),
 
     // call register
     CALL_REGISTER_UPDATE_MSG(18000);
