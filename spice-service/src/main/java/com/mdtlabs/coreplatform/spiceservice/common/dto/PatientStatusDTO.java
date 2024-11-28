@@ -20,7 +20,7 @@ public class PatientStatusDTO {
 
     private MentalHealthStatus mentalHealthStatus;
 
-    private SubstanceUseStatus substanceUseStatus;
+    private MentalHealthStatus substanceUseStatus;
 
     private String memberReference;
 

@@ -1,5 +1,7 @@
 package com.mdtlabs.coreplatform.spiceservice.common.dto;
 
+import java.util.List;
+
 import lombok.Data;
 
 @Data
@@ -9,7 +11,7 @@ public class MentalHealthStatus {
 
     private String status;
 
-    private String mentalHealthDisorder;
+    private List<String> mentalHealthDisorder;
 
     private String comments;
 
