@@ -331,6 +331,9 @@ public class StaticDataServiceImpl implements StaticDataService {
         if (Constants.COMMUNITY.equals(SelectedAppTypeContextHolder.get())) {
             response.setVillages(adminServiceApiInterface.getVillageByIds(CommonUtil.getAuthToken(),
                     userDTO.getClient(), villageIds));
+            if (userResponse.getVillages().isEmpty()) {
+                userResponse.setVillages(response.getVillages());
+            }
         } else {
             response.setVillages(adminServiceApiInterface.getVillagesByCountryId(CommonUtil.getAuthToken(),
                     userDTO.getClient(), userDTO.getCountry().getId()));
