@@ -10,9 +10,17 @@ import java.util.List;
 import java.util.Map;
 import java.util.Set;
 
+import com.mdtlabs.coreplatform.commonservice.common.util.DateUtil;
+import com.mdtlabs.coreplatform.spiceservice.common.dto.PatientDetailsDTO;
+import com.mdtlabs.coreplatform.spiceservice.common.dto.PatientFilterDTO;
+import com.mdtlabs.coreplatform.spiceservice.common.dto.PatientRequestDTO;
+import com.mdtlabs.coreplatform.spiceservice.common.dto.PatientSortDTO;
 import org.mockito.MockedStatic;
 import org.modelmapper.ModelMapper;
 
+import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.anyString;
+import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.mockStatic;
 
 import com.mdtlabs.coreplatform.commonservice.common.CommonUtil;
@@ -140,6 +148,7 @@ public class TestDataProvider {
     private static MockedStatic<UserContextHolder> userContextHolder;
     private static MockedStatic<MessageFormat> messageFormat;
     private static MockedStatic<AppTypesContextHolder> appTypesContextHolder;
+    private static MockedStatic<DateUtil> dateUtil;
     private static final Date date = new Date();
 
     public static void init() {
@@ -149,6 +158,10 @@ public class TestDataProvider {
         userContextHolder = mockStatic(UserContextHolder.class);
         messageFormat = mockStatic(MessageFormat.class);
         appTypesContextHolder = mockStatic(AppTypesContextHolder.class);
+    }
+
+    public static void initDateUtil() {
+        dateUtil = mockStatic(DateUtil.class);
     }
 
     public static void getStaticMock() {
@@ -167,8 +180,24 @@ public class TestDataProvider {
         userTenantsContextHolder.when(UserTenantsContextHolder::get).thenReturn(List.of(1L));
         userContextHolder.when(UserContextHolder::getUserDto).thenReturn(userDTO);
         appTypesContextHolder.when(AppTypesContextHolder::get).thenReturn(List.of());
-        
+    }
 
+    public static void getDateUtilStaticMock() {
+        dateUtil.when(() -> DateUtil.getStartDayOfWeekByUserTimeZone(any())).thenReturn(TestConstants.TEST_DATE);
+        dateUtil.when(() -> DateUtil.formatDate(anyString(), anyString())).thenReturn(new Date(TestConstants.TEST_DATE));
+        dateUtil.when(() -> DateUtil.addDateWithTimezone(any(), eq(Constants.SEVEN), any()))
+                .thenReturn(new Date(TestConstants.TEST_DATE));
+        dateUtil.when(() -> DateUtil.convertDateToString(any())).thenReturn(TestConstants.TEST_DATE);
+        dateUtil.when(() -> DateUtil.getUserTimezoneTime(any(), eq(Constants.ZERO), eq(Constants.BOOLEAN_FALSE)))
+                .thenReturn(TestConstants.TEST_DATE);
+        dateUtil.when(() -> DateUtil.getUserTimezoneTime(any(), eq(Constants.ZERO), eq(Constants.BOOLEAN_TRUE)))
+                .thenReturn(TestConstants.TEST_DATE);
+        dateUtil.when(() -> DateUtil.getUserTimezoneTime(any(), eq(Constants.ONE), eq(Constants.BOOLEAN_FALSE)))
+                .thenReturn(TestConstants.TEST_DATE);
+        dateUtil.when(() -> DateUtil.getUserTimezoneTime(any(), eq(Constants.ONE), eq(Constants.BOOLEAN_TRUE)))
+                .thenReturn(TestConstants.TEST_DATE);
+        dateUtil.when(() -> DateUtil.getStartDayOfMonthByUserTimeZone(any())).thenReturn(TestConstants.TEST_DATE);
+        dateUtil.when(() -> DateUtil.getISOString(any())).thenReturn(TestConstants.TEST_DATE);
     }
 
     public static Country getCountry() {
@@ -198,6 +227,10 @@ public class TestDataProvider {
         userContextHolder.close();
         messageFormat.close();
         appTypesContextHolder.close();
+    }
+
+    public static void dateUtilCleanUp() {
+        dateUtil.close();
     }
 
     public static UserDTO getUserDTO() {
@@ -1430,5 +1463,233 @@ public class TestDataProvider {
         customizedModule.setScreenType(Constants.TYPE);
         customizedModule.setPatientId(Constants.STRING_ONE);
         return customizedModule;
+    }
+
+    public static PatientRequestDTO getPatientRequestDTO() {
+        PatientRequestDTO patientRequestDTO = new PatientRequestDTO();
+        patientRequestDTO.setName("John Doe");
+        patientRequestDTO.setPhoneNumber("1234567890");
+        patientRequestDTO.setId("exampleId");
+        patientRequestDTO.setIdSystem("exampleIdSystem");
+        patientRequestDTO.setIdCode("exampleIdCode");
+        patientRequestDTO.setSiteId("exampleSiteId");
+        patientRequestDTO.setStatus("active");
+        patientRequestDTO.setVillageId("exampleVillageId");
+        patientRequestDTO.setCount(10);
+        patientRequestDTO.setVillageNames(Arrays.asList("Village 1", "Village 2"));
+        patientRequestDTO.setSearchText("search text");
+        patientRequestDTO.setSkip(0);
+        patientRequestDTO.setLimit(10);
+        patientRequestDTO.setVillageIds(Arrays.asList(1L, 2L));
+        patientRequestDTO.setDistrictId(1L);
+        patientRequestDTO.setReferencePatientId("exampleReferencePatientId");
+        patientRequestDTO.setFilter(getPatientFilterDTO()); // create a PatientFilterDTO object and set its properties
+        patientRequestDTO.setSort(getPatientSortDTO()); // create a PatientSortDTO object and set its properties
+        patientRequestDTO.setType(Constants.SCREENED);
+        patientRequestDTO.setCountryId(1L);
+        patientRequestDTO.setTenantId(1L);
+        patientRequestDTO.setMemberReference("exampleMemberReference");
+        patientRequestDTO.setRemainingAttempts(Arrays.asList(1, 2, 3));
+        patientRequestDTO.setDateRange(Constants.FOLLOWUP_WEEKLY);
+        patientRequestDTO.setCustomDate(Map.of(Constants.START_DATE, new Date(TestConstants.TEST_DATE),
+                Constants.END_DATE, new Date(TestConstants.TEST_DATE)));
+        patientRequestDTO.setCurrentSyncTime(new Date());
+        patientRequestDTO.setLastSyncTime(new Date());
+        patientRequestDTO.setReferredReasonsRequired(true);
+        return patientRequestDTO;
+    }
+
+    public static PatientFilterDTO getPatientFilterDTO() {
+        PatientFilterDTO patientFilter = new PatientFilterDTO();
+        patientFilter.setPatientStatus(Arrays.asList("Active", "Inactive"));
+        patientFilter.setVisitDate(Arrays.asList("2023-01-01", "2023-01-15"));
+        patientFilter.setEnrollmentStatus("Enrolled");
+        patientFilter.setMedicalReviewDate("2023-01-10");
+        patientFilter.setAssessmentDate("2023-01-12");
+        patientFilter.setIsRedRiskPatient(true);
+        patientFilter.setCvdRiskLevel("High");
+        patientFilter.setLabTestReferredOn("2023-01-05");
+        patientFilter.setPrescriptionReferredOn("2023-01-07");
+        return patientFilter;
+    }
+
+    public static PatientSortDTO getPatientSortDTO() {
+        PatientSortDTO patientSort = new PatientSortDTO();
+        patientSort.setIsRedRisk(true);
+        patientSort.setIsLatestAssessment(false);
+        patientSort.setIsMedicalReviewDueDate(true);
+        patientSort.setIsHighLowBp(false);
+        patientSort.setIsHighLowBg(true);
+        patientSort.setIsAssessmentDueDate(false);
+        patientSort.setIsScreeningDueDate(true);
+        return patientSort;
+    }
+
+    public static PatientDetailsDTO getPatientDetailsDTO() {
+        PatientDetailsDTO patientDetails = new PatientDetailsDTO();
+        patientDetails.setId("1");
+        patientDetails.setName("John Doe");
+        patientDetails.setBirthDate(new Date(90, 0, 1));
+        patientDetails.setPatientId("P12345");
+        patientDetails.setNationalId("N123456789");
+        patientDetails.setGender("Male");
+        patientDetails.setVillage("Village A");
+        patientDetails.setVillageId("V001");
+        patientDetails.setLandmark("Near the river");
+        patientDetails.setPhoneNumber("123-456-7890");
+        patientDetails.setMemberId("M001");
+        patientDetails.setChwName("Community Health Worker");
+        patientDetails.setChildPatientId("C123");
+        patientDetails.setChwPhoneNumber("098-765-4321");
+        patientDetails.setHouseHoldId("H001");
+        patientDetails.setRelationship("Son");
+        patientDetails.setHouseHoldNumber(1L);
+        patientDetails.setIsPregnant(false);
+        patientDetails.setPhoneNumberCategory("Mobile");
+        patientDetails.setPregnancyStatus("Not Applicable");
+        patientDetails.setIsActive(true);
+        patientDetails.setDateOfBirth(new Date(90, 0, 1));
+        patientDetails.setAge(33);
+        patientDetails.setHeight(175.0);
+        patientDetails.setWeight(70.0);
+        patientDetails.setBmi(22.9);
+        patientDetails.setBmiCategory("Normal");
+        patientDetails.setAvgSystolic(120.0);
+        patientDetails.setAvgDiastolic(80.0);
+        patientDetails.setAvgBloodPressure("120/80");
+        patientDetails.setAvgPulse(72.0);
+        patientDetails.setIsRegularSmoker(false);
+        patientDetails.setIdentityType("National ID");
+        patientDetails.setIdentityValue("N123456789");
+        patientDetails.setFirstName("John");
+        patientDetails.setMiddleName("A.");
+        patientDetails.setLastName("Doe");
+        patientDetails.setEnrollmentAt("Health Center A");
+        patientDetails.setOccupation("Engineer");
+        patientDetails.setPatientStatus("Active");
+        patientDetails.setProgramId("Program A");
+        patientDetails.setCreatedBy("Admin");
+        patientDetails.setUpdatedBy("Admin");
+        patientDetails.setCageAid("CAGE");
+        patientDetails.setRiskMessage("Low Risk");
+        patientDetails.setCvdRiskLevel("Low");
+        patientDetails.setCvdRiskScoreDisplay("0-1");
+        patientDetails.setCvdRiskScore("0");
+        patientDetails.setPhq4RiskLevel("Low");
+        patientDetails.setPhq4score("2");
+        patientDetails.setPhq4FirstScore("1");
+        patientDetails.setPhq4SecondScore("1");
+        patientDetails.setGad7Score("0");
+        patientDetails.setGad7RiskLevel("Low");
+        patientDetails.setPhq9Score("0");
+        patientDetails.setPhq9RiskLevel("Low");
+        patientDetails.setSuicidalIdeation("No");
+        patientDetails.setGlucoseUnit("mg/dL");
+        patientDetails.setGlucoseValue(90.0);
+        patientDetails.setGlucoseType("Random");
+        patientDetails.setGlucoseDateTime(new Date());
+        patientDetails.setDiabetesOtherSymptoms("None");
+        patientDetails.setLastMealTime(new Date());
+        patientDetails.setHba1c(5.5);
+        patientDetails.setHba1cUnit("%");
+        patientDetails.setHba1cDateTime(new Date());
+        patientDetails.setIsPhq9(true);
+        patientDetails.setRedRiskPatient(false);
+        return patientDetails;
+    }
+
+    public static FollowUpDTO getFollowUpDTO() {
+        FollowUpDTO followUpDTO = new FollowUpDTO("M001", AppointmentType.SCREENED);
+        followUpDTO.setId(1L);
+        followUpDTO.setHouseholdId("H001");
+        followUpDTO.setPatientId("patientId1");
+        followUpDTO.setEncounterId("E001");
+        followUpDTO.setEncounterName("Routine Checkup");
+        followUpDTO.setEncounterType("Screening");
+        followUpDTO.setPatientStatus("Active");
+        followUpDTO.setReason("Follow-up on health status");
+        followUpDTO.setAttempts(3);
+        followUpDTO.setVisits(2);
+        followUpDTO.setSuccessfulAttempts(1);
+        followUpDTO.setUnsuccessfulAttempts(2);
+        followUpDTO.setCurrentPatientStatus("Under Observation");
+        followUpDTO.setType(AppointmentType.SCREENED);
+        followUpDTO.setNextVisitDate(new Date());
+        followUpDTO.setEncounterDate(new Date());
+        followUpDTO.setReferredSiteId("Site A");
+        followUpDTO.setVillageId("V001");
+        followUpDTO.setCalledAt(System.currentTimeMillis());
+        followUpDTO.setProvenance(new ProvenanceDTO()); // Assuming you have a constructor or setters in ProvenanceDTO
+        followUpDTO.setAppType("Mobile");
+        followUpDTO.setName("John Doe");
+        followUpDTO.setGender("Male");
+        followUpDTO.setDateOfBirth(new Date(90, 0, 1)); // January 1, 1990
+        followUpDTO.setAge(33); // Set age directly or calculate it
+        followUpDTO.setPhoneNumber("123-456-7890");
+        followUpDTO.setCountyName("County A");
+        followUpDTO.setSubCountyName("SubCounty B");
+        followUpDTO.setCommunityHealthUnitName("Health Unit A");
+        followUpDTO.setVillageName("Village A");
+        followUpDTO.setLandmark("Near the river");
+        followUpDTO.setReferAssessment(true);
+        followUpDTO.setCallCompleted(false);
+        followUpDTO.setCallInitiated(true);
+        followUpDTO.setReferredDateSince(System.currentTimeMillis());
+        followUpDTO.setCreatedAt(System.currentTimeMillis());
+        followUpDTO.setRetryAttempts(2);
+        followUpDTO.setScreeningDateTime(new Date());
+        followUpDTO.setAssessmentDate(new Date());
+        followUpDTO.setNextMedicalReviewDate(new Date());
+        followUpDTO.setNextBpAssessmentDate(new Date());
+        followUpDTO.setNextBgAssessmentDate(new Date());
+        followUpDTO.setOverDueCategories(Arrays.asList("Category 1", "Category 2"));
+        followUpDTO.setDueDate(new Date());
+        followUpDTO.setCallRegisterId(1001L);
+        followUpDTO.setReferredReasons(Arrays.asList("Reason 1", "Reason 2"));
+        followUpDTO.setIdentityType("National ID");
+        followUpDTO.setIdentityValue("N123456789");
+        followUpDTO.setActive(true);
+        followUpDTO.setDeleted(false);
+        followUpDTO.setUpdatedAt(System.currentTimeMillis());
+        return followUpDTO;
+    }
+
+    public static Map<String, Object> getCallRegisterDetails() {
+        FollowUpDTO followUpDTO = getFollowUpDTO();
+        Map<String, Object> callRegister = new HashMap<>();
+        callRegister.put("id", followUpDTO.getId());
+        callRegister.put("patient_id", followUpDTO.getPatientId());
+        callRegister.put("reason", followUpDTO.getReason());
+        callRegister.put("attempts", followUpDTO.getAttempts());
+        callRegister.put("visits", followUpDTO.getVisits());
+        callRegister.put("is_completed", followUpDTO.getIsCompleted());
+        callRegister.put("type", followUpDTO.getType());
+        callRegister.put("is_wrong_number", followUpDTO.getIsWrongNumber());
+        callRegister.put("referred_site_id", followUpDTO.getReferredSiteId());
+        callRegister.put("village_id", followUpDTO.getVillageId());
+        callRegister.put("called_at", followUpDTO.getCalledAt());
+        callRegister.put("provenance", followUpDTO.getProvenance());
+        callRegister.put("is_initiated", followUpDTO.getIsInitiated());
+        callRegister.put("name", followUpDTO.getName());
+        callRegister.put("gender", followUpDTO.getGender());
+        callRegister.put("date_of_birth", followUpDTO.getDateOfBirth());
+        callRegister.put("age", followUpDTO.getAge());
+        callRegister.put("phone_number", followUpDTO.getPhoneNumber());
+        callRegister.put("county_name", followUpDTO.getCountyName());
+        callRegister.put("sub_county_name", followUpDTO.getSubCountyName());
+        callRegister.put("community_health_unit_name", followUpDTO.getCommunityHealthUnitName());
+        callRegister.put("village_name", followUpDTO.getVillageName());
+        callRegister.put("landmark", followUpDTO.getLandmark());
+        callRegister.put("referred_date_since", followUpDTO.getReferredDateSince());
+        callRegister.put("created_at", followUpDTO.getCreatedAt());
+        callRegister.put("retry_attempts", followUpDTO.getRetryAttempts());
+        callRegister.put("due_date", followUpDTO.getDueDate());
+        callRegister.put("call_register_id", followUpDTO.getCallRegisterId());
+        callRegister.put("identity_type", followUpDTO.getIdentityType());
+        callRegister.put("identity_value", followUpDTO.getIdentityValue());
+        callRegister.put("is_active", followUpDTO.isActive());
+        callRegister.put("is_deleted", followUpDTO.isDeleted());
+        callRegister.put("updated_at", followUpDTO.getUpdatedAt());
+        return callRegister;
     }
 }

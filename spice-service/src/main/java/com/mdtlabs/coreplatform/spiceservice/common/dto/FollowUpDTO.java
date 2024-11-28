@@ -82,6 +82,8 @@ public class FollowUpDTO implements Serializable {
 
     private String gender;
 
+    private Date dateOfBirth;
+
     private Integer age;
 
     private String phoneNumber;
@@ -104,7 +106,7 @@ public class FollowUpDTO implements Serializable {
 
     private long referredDateSince;
 
-    private Date createdAt;
+    private long createdAt;
 
     private Integer retryAttempts;
 
@@ -134,7 +136,7 @@ public class FollowUpDTO implements Serializable {
 
     private boolean isDeleted;
 
-    private Date updatedAt;
+    private long updatedAt;
 
     public FollowUpDTO(String memberId, AppointmentType type) {
         this.memberId = memberId;

@@ -1,9 +1,15 @@
 package com.mdtlabs.coreplatform.spiceservice.followup.service;
 
 import java.util.Calendar;
-import java.util.Date;
+import java.util.Collections;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 
+import com.mdtlabs.coreplatform.commonservice.common.model.dto.ResponseListDTO;
+import com.mdtlabs.coreplatform.spiceservice.common.FieldConstants;
+import com.mdtlabs.coreplatform.spiceservice.common.dto.PatientDetailsDTO;
+import com.mdtlabs.coreplatform.spiceservice.common.dto.PatientRequestDTO;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.BeforeEach;
@@ -15,16 +21,22 @@ import org.mockito.junit.jupiter.MockitoExtension;
 import org.mockito.junit.jupiter.MockitoSettings;
 import org.mockito.quality.Strictness;
 import org.modelmapper.ModelMapper;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
 import org.springframework.test.util.ReflectionTestUtils;
 
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyBoolean;
+import static org.mockito.ArgumentMatchers.anyInt;
+import static org.mockito.ArgumentMatchers.anyList;
+import static org.mockito.ArgumentMatchers.anySet;
+import static org.mockito.ArgumentMatchers.anyString;
+import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.when;
 
 import com.mdtlabs.coreplatform.commonservice.common.CommonUtil;
 import com.mdtlabs.coreplatform.commonservice.common.exception.DataNotAcceptableException;
 import com.mdtlabs.coreplatform.commonservice.common.exception.DataNotFoundException;
-import com.mdtlabs.coreplatform.commonservice.common.util.DateUtil;
 import com.mdtlabs.coreplatform.spiceservice.apiinterface.FhirServiceApiInterface;
 import com.mdtlabs.coreplatform.spiceservice.common.Constants;
 import com.mdtlabs.coreplatform.spiceservice.common.TestConstants;
@@ -212,5 +224,323 @@ class FollowUpServiceTest {
         //then
         FollowUpCriteria response = followUpService.getFollowUpCriteria(requestDTO);
         Assertions.assertNotNull(response);
+    }
+
+    @Test
+    public void testGetScreeningFollowUpPatients_WithSearchText() {
+        // given
+        TestDataProvider.initDateUtil();
+        PatientRequestDTO patientRequestDTO = TestDataProvider.getPatientRequestDTO();
+        patientRequestDTO.setSiteId("testSiteId");
+        patientRequestDTO.setSearchText("testSearchText");
+        Map<String, Object> callRegisterData = new HashMap<>();
+        callRegisterData.put(FieldConstants.PATIENT_ID, "patientId1");
+        List<Map<String, Object>> callRegisterPatientIds = Collections.singletonList(callRegisterData);
+        Map<String, PatientDetailsDTO> patientDetailsMap = new HashMap<>();
+        PatientDetailsDTO patientDetailsDTO = TestDataProvider.getPatientDetailsDTO();
+        patientDetailsMap.put("patientId1", patientDetailsDTO);
+        List<Map<String, Object>> callRegisters = List.of(TestDataProvider.getCallRegisterDetails());
+
+        // when
+        TestDataProvider.getDateUtilStaticMock();
+        when(callRegisterRepository.getScreeningCallRegisterPatientIds(
+                anyString(), anyString(), anyBoolean(), anyList(),
+                anyInt(), anyString(), anyString(), anyList()))
+                .thenReturn(callRegisterPatientIds);
+        when(fhirServiceApiInterface.getPatientNcdListBySearchText(anyString(), anyString(),
+                any(PatientRequestDTO.class))).thenReturn(patientDetailsMap);
+        when(callRegisterRepository.getCallRegisterByPatientIds(anyString(), anyString(), anyBoolean(), anySet()))
+                .thenReturn(callRegisters);
+
+        // then
+        ResponseListDTO<FollowUpDTO> response = followUpService.getScreeningFollowUpPatients(patientRequestDTO);
+        TestDataProvider.dateUtilCleanUp();
+        Assertions.assertNotNull(response);
+        Assertions.assertFalse(response.getData().isEmpty());
+        Assertions.assertEquals(1, response.getData().size());
+    }
+
+    @Test
+    public void testGetScreeningFollowUpPatients_WithoutSearchText() {
+        // given
+        TestDataProvider.initDateUtil();
+        PatientRequestDTO patientRequestDTO = TestDataProvider.getPatientRequestDTO();
+        patientRequestDTO.setSiteId("testSiteId");
+        patientRequestDTO.setSearchText(null);
+        Page<Map<String, Object>> callRegistersPage = mock(Page.class);
+        Map<String, PatientDetailsDTO> patientDetailsMap = new HashMap<>();
+        PatientDetailsDTO patientDetailsDTO = TestDataProvider.getPatientDetailsDTO();
+        patientDetailsMap.put("patientId1", patientDetailsDTO);
+        List<Map<String, Object>> callRegisters = List.of(TestDataProvider.getCallRegisterDetails());
+
+        // when
+        TestDataProvider.getDateUtilStaticMock();
+        when(callRegistersPage.getContent()).thenReturn(callRegisters);
+        when(callRegisterRepository.getScreeningCallRegister(
+                anyString(), anyString(), anyBoolean(), anyList(),
+                anyInt(), anyString(), anyString(), anyList(), any(Pageable.class)))
+                .thenReturn(callRegistersPage);
+        when(fhirServiceApiInterface.getPatientNcdListBySearchText(anyString(), anyString(), any(PatientRequestDTO.class)))
+                .thenReturn(patientDetailsMap);
+
+        // then
+        ResponseListDTO<FollowUpDTO> response = followUpService.getScreeningFollowUpPatients(patientRequestDTO);
+        TestDataProvider.dateUtilCleanUp();
+        Assertions.assertNotNull(response);
+        Assertions.assertFalse(response.getData().isEmpty());
+        Assertions.assertEquals(1, response.getData().size());
+    }
+
+    @Test
+    public void testGetAssessmentFollowUpPatients_WithSearchText() {
+        // given
+        TestDataProvider.initDateUtil();
+        PatientRequestDTO patientRequestDTO = TestDataProvider.getPatientRequestDTO();
+        patientRequestDTO.setDateRange(Constants.FOLLOWUP_DAILY);
+        patientRequestDTO.setSiteId("testSiteId");
+        patientRequestDTO.setSearchText("testSearchText");
+        Map<String, Object> callRegisterData = new HashMap<>();
+        callRegisterData.put(FieldConstants.PATIENT_ID, "patientId1");
+        List<Map<String, Object>> callRegisterPatientIds = Collections.singletonList(callRegisterData);
+        Map<String, PatientDetailsDTO> patientDetailsMap = new HashMap<>();
+        PatientDetailsDTO patientDetailsDTO = TestDataProvider.getPatientDetailsDTO();
+        patientDetailsMap.put("patientId1", patientDetailsDTO);
+        List<Map<String, Object>> callRegisters = List.of(TestDataProvider.getCallRegisterDetails());
+
+        // when
+        TestDataProvider.getDateUtilStaticMock();
+        when(callRegisterRepository.getAssessmentCallRegisterPatientIds(
+                anyString(), anyString(), anyBoolean(), anyList(),
+                anyInt(), anyString(), anyString(), anyList()))
+                .thenReturn(callRegisterPatientIds);
+        when(fhirServiceApiInterface.getPatientNcdListBySearchText(anyString(), anyString(),
+                any(PatientRequestDTO.class))).thenReturn(patientDetailsMap);
+        when(callRegisterRepository.getCallRegisterByPatientIds(anyString(), anyString(), anyBoolean(), anySet()))
+                .thenReturn(callRegisters);
+
+        // then
+        ResponseListDTO<FollowUpDTO> response = followUpService.getAssessmentFollowUpPatients(patientRequestDTO);
+        TestDataProvider.dateUtilCleanUp();
+        Assertions.assertNotNull(response);
+        Assertions.assertFalse(response.getData().isEmpty());
+        Assertions.assertEquals(1, response.getData().size());
+    }
+
+    @Test
+    public void testGetAssessmentFollowUpPatients_WithoutSearchText() {
+        // given
+        TestDataProvider.initDateUtil();
+        PatientRequestDTO patientRequestDTO = TestDataProvider.getPatientRequestDTO();
+        patientRequestDTO.setSiteId("testSiteId");
+        patientRequestDTO.setDateRange(Constants.DASHBOARD_YESTERDAY);
+        patientRequestDTO.setSearchText(null); // Set search text to null
+        Page<Map<String, Object>> callRegistersPage = mock(Page.class);
+        Map<String, PatientDetailsDTO> patientDetailsMap = new HashMap<>();
+        PatientDetailsDTO patientDetailsDTO = TestDataProvider.getPatientDetailsDTO();
+        patientDetailsMap.put("patientId1", patientDetailsDTO);
+        List<Map<String, Object>> callRegisters = List.of(TestDataProvider.getCallRegisterDetails());
+
+        // when
+        TestDataProvider.getDateUtilStaticMock();
+        when(callRegistersPage.getContent()).thenReturn(callRegisters);
+        when(callRegisterRepository.getAssessmentCallRegister(
+                anyString(), anyString(), anyBoolean(), anyList(),
+                anyInt(), anyString(), anyString(), anyList(), any(Pageable.class)))
+                .thenReturn(callRegistersPage);
+        when(fhirServiceApiInterface.getPatientNcdListBySearchText(anyString(), anyString(), any(PatientRequestDTO.class)))
+                .thenReturn(patientDetailsMap);
+
+        // then
+        ResponseListDTO<FollowUpDTO> response = followUpService.getAssessmentFollowUpPatients(patientRequestDTO);
+        TestDataProvider.dateUtilCleanUp();
+        Assertions.assertNotNull(response);
+        Assertions.assertFalse(response.getData().isEmpty());
+        Assertions.assertEquals(1, response.getData().size());
+    }
+
+    @Test
+    public void testGetLostToFollowUpPatients_WithSearchText() {
+        // given
+        TestDataProvider.initDateUtil();
+        PatientRequestDTO patientRequestDTO = TestDataProvider.getPatientRequestDTO();
+        patientRequestDTO.setSiteId("testSiteId");
+        patientRequestDTO.setSearchText("testSearchText");
+        Map<String, Object> callRegisterData = new HashMap<>();
+        callRegisterData.put(FieldConstants.PATIENT_ID, "patientId1");
+        List<Map<String, Object>> callRegisterPatientIds = Collections.singletonList(callRegisterData);
+        Map<String, PatientDetailsDTO> patientDetailsMap = new HashMap<>();
+        PatientDetailsDTO patientDetailsDTO = TestDataProvider.getPatientDetailsDTO();
+        patientDetailsMap.put("patientId1", patientDetailsDTO);
+        List<Map<String, Object>> callRegisters = List.of(TestDataProvider.getCallRegisterDetails());
+
+        // when
+        TestDataProvider.getDateUtilStaticMock();
+        when(callRegisterRepository.getLostToFollowUpCallRegisterPatientIds(
+                anyString(), anyString(), anyBoolean(), anyList(),
+                anyInt(), anyString(), anyString(), anyList()))
+                .thenReturn(callRegisterPatientIds);
+        when(fhirServiceApiInterface.getPatientNcdListBySearchText(anyString(), anyString(),
+                any(PatientRequestDTO.class))).thenReturn(patientDetailsMap);
+        when(callRegisterRepository.getCallRegisterByPatientIds(anyString(), anyString(), anyBoolean(), anySet()))
+                .thenReturn(callRegisters);
+
+        // then
+        ResponseListDTO<FollowUpDTO> response = followUpService.getLostToFollowUpPatients(patientRequestDTO);
+        TestDataProvider.dateUtilCleanUp();
+        Assertions.assertNotNull(response);
+        Assertions.assertFalse(response.getData().isEmpty());
+        Assertions.assertEquals(1, response.getData().size());
+    }
+
+    @Test
+    public void testGetLostToFollowUpPatients_WithoutSearchText() {
+        // given
+        TestDataProvider.initDateUtil();
+        PatientRequestDTO patientRequestDTO = TestDataProvider.getPatientRequestDTO();
+        patientRequestDTO.setDateRange(Constants.FOLLOWUP_MONTHLY);
+        patientRequestDTO.setSiteId("testSiteId");
+        patientRequestDTO.setSearchText(null); // Set search text to null
+        Page<Map<String, Object>> callRegistersPage = mock(Page.class);
+        Map<String, PatientDetailsDTO> patientDetailsMap = new HashMap<>();
+        PatientDetailsDTO patientDetailsDTO = TestDataProvider.getPatientDetailsDTO();
+        patientDetailsMap.put("patientId1", patientDetailsDTO);
+        List<Map<String, Object>> callRegisters = List.of(TestDataProvider.getCallRegisterDetails());
+
+        // when
+        TestDataProvider.getDateUtilStaticMock();
+        when(callRegistersPage.getContent()).thenReturn(callRegisters);
+        when(callRegisterRepository.getLostToFollowUpCallRegister(
+                anyString(), anyString(), anyBoolean(), anyList(),
+                anyInt(), anyString(), anyString(), anyList(), any(Pageable.class)))
+                .thenReturn(callRegistersPage);
+        when(fhirServiceApiInterface.getPatientNcdListBySearchText(anyString(), anyString(), any(PatientRequestDTO.class)))
+                .thenReturn(patientDetailsMap);
+
+        // then
+        ResponseListDTO<FollowUpDTO> response = followUpService.getLostToFollowUpPatients(patientRequestDTO);
+        TestDataProvider.dateUtilCleanUp();
+        Assertions.assertNotNull(response);
+        Assertions.assertFalse(response.getData().isEmpty());
+        Assertions.assertEquals(1, response.getData().size());
+    }
+
+    @Test
+    public void testGetMedicalReviewFollowUpPatients_WithSearchText() {
+        // given
+        TestDataProvider.initDateUtil();
+        PatientRequestDTO patientRequestDTO = TestDataProvider.getPatientRequestDTO();
+        patientRequestDTO.setSiteId("testSiteId");
+        patientRequestDTO.setSearchText("testSearchText");
+        Map<String, Object> callRegisterData = new HashMap<>();
+        callRegisterData.put(FieldConstants.PATIENT_ID, "patientId1");
+        List<Map<String, Object>> callRegisterPatientIds = Collections.singletonList(callRegisterData);
+        Map<String, PatientDetailsDTO> patientDetailsMap = new HashMap<>();
+        PatientDetailsDTO patientDetailsDTO = TestDataProvider.getPatientDetailsDTO();
+        patientDetailsMap.put("patientId1", patientDetailsDTO);
+        List<Map<String, Object>> callRegisters = List.of(TestDataProvider.getCallRegisterDetails());
+
+        // when
+        TestDataProvider.getDateUtilStaticMock();
+        when(callRegisterRepository.getMedicalReviewFollowUpCallRegisterPatientIds(
+                anyString(), anyString(), anyBoolean(), anyList(),
+                anyInt(), anyString(), anyString(), anyList()))
+                .thenReturn(callRegisterPatientIds);
+        when(fhirServiceApiInterface.getPatientNcdListBySearchText(anyString(), anyString(),
+                any(PatientRequestDTO.class))).thenReturn(patientDetailsMap);
+        when(callRegisterRepository.getCallRegisterByPatientIds(anyString(), anyString(), anyBoolean(), anySet()))
+                .thenReturn(callRegisters);
+
+        // then
+        ResponseListDTO<FollowUpDTO> response = followUpService.getMedicalReviewFollowUpPatients(patientRequestDTO);
+        TestDataProvider.dateUtilCleanUp();
+        Assertions.assertNotNull(response);
+        Assertions.assertFalse(response.getData().isEmpty());
+        Assertions.assertEquals(1, response.getData().size());
+    }
+
+    @Test
+    public void testGetMedicalReviewFollowUpPatients_WithoutSearchText() {
+        // given
+        TestDataProvider.initDateUtil();
+        PatientRequestDTO patientRequestDTO = TestDataProvider.getPatientRequestDTO();
+        patientRequestDTO.setDateRange(null);
+        patientRequestDTO.setSiteId("testSiteId");
+        patientRequestDTO.setSearchText(null);
+        Page<Map<String, Object>> callRegistersPage = mock(Page.class);
+        Map<String, PatientDetailsDTO> patientDetailsMap = new HashMap<>();
+        PatientDetailsDTO patientDetailsDTO = TestDataProvider.getPatientDetailsDTO();
+        patientDetailsMap.put("patientId1", patientDetailsDTO);
+        List<Map<String, Object>> callRegisters = List.of(TestDataProvider.getCallRegisterDetails());
+
+        // when
+        TestDataProvider.getDateUtilStaticMock();
+        when(callRegistersPage.getContent()).thenReturn(callRegisters);
+        when(callRegisterRepository.getMedicalReviewFollowUpCallRegister(
+                anyString(), anyString(), anyBoolean(), anyList(),
+                anyInt(), anyString(), anyString(), anyList(), any(Pageable.class)))
+                .thenReturn(callRegistersPage);
+        when(fhirServiceApiInterface.getPatientNcdListBySearchText(anyString(), anyString(), any(PatientRequestDTO.class)))
+                .thenReturn(patientDetailsMap);
+
+        // then
+        ResponseListDTO<FollowUpDTO> response = followUpService.getMedicalReviewFollowUpPatients(patientRequestDTO);
+        TestDataProvider.dateUtilCleanUp();
+        Assertions.assertNotNull(response);
+        Assertions.assertFalse(response.getData().isEmpty());
+        Assertions.assertEquals(1, response.getData().size());
+    }
+
+    @Test
+    public void testGetAllCallRegistersByVillages_WithData() {
+        // given
+        TestDataProvider.initDateUtil();
+        PatientRequestDTO patientRequestDTO = TestDataProvider.getPatientRequestDTO();
+        patientRequestDTO.setSiteId("testSiteId");
+        Page<Map<String, Object>> callRegistersPage = mock(Page.class);
+        Map<String, PatientDetailsDTO> patientDetailsMap = new HashMap<>();
+        PatientDetailsDTO patientDetailsDTO = TestDataProvider.getPatientDetailsDTO();
+        patientDetailsMap.put("patientId1", patientDetailsDTO);
+        List<Map<String, Object>> callRegisters = List.of(TestDataProvider.getCallRegisterDetails());
+
+        // when
+        TestDataProvider.getDateUtilStaticMock();
+        when(callRegistersPage.getContent()).thenReturn(callRegisters);
+        when(callRegisterRepository.getAllCallRegisters(
+                anyString(), any(), any(), anyList(), any(Pageable.class)))
+                .thenReturn(callRegistersPage);
+        when(fhirServiceApiInterface.getPatientNcdListBySearchText(anyString(), anyString(),
+                any(PatientRequestDTO.class))).thenReturn(patientDetailsMap);
+
+        // then
+        List<FollowUpDTO> followUpList = followUpService.getAllCallRegistersByVillages(patientRequestDTO,
+                Constants.SCREENED);
+        TestDataProvider.dateUtilCleanUp();
+        Assertions.assertNotNull(followUpList);
+        Assertions.assertFalse(followUpList.isEmpty());
+        Assertions.assertEquals(1, followUpList.size());
+    }
+
+    @Test
+    public void testGetAllCallRegistersByVillages_WithoutData() {
+        // given
+        PatientRequestDTO patientRequestDTO = TestDataProvider.getPatientRequestDTO();
+        patientRequestDTO.setSiteId("testSiteId");
+        Page<Map<String, Object>> callRegistersPage = mock(Page.class);
+        Map<String, PatientDetailsDTO> patientDetailsMap = new HashMap<>();
+        PatientDetailsDTO patientDetailsDTO = TestDataProvider.getPatientDetailsDTO();
+        patientDetailsMap.put("patientId1", patientDetailsDTO);
+        List<Map<String, Object>> callRegisters = List.of(TestDataProvider.getCallRegisterDetails());
+
+        // when
+        when(callRegistersPage.getContent()).thenReturn(callRegisters);
+        when(callRegisterRepository.getAllCallRegisters(
+                anyString(), any(), any(), anyList(), any(Pageable.class)))
+                .thenReturn(callRegistersPage);
+
+        // then
+        List<FollowUpDTO> followUpList = followUpService.getAllCallRegistersByVillages(patientRequestDTO,
+                Constants.SCREENED);
+        Assertions.assertNotNull(followUpList);
+        Assertions.assertTrue(followUpList.isEmpty());
     }
 }

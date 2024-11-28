@@ -74,12 +74,14 @@ public class ScreeningServiceImpl implements ScreeningService {
         BioDataDTO response = fhirServiceApiInterface.screeningCreate(CommonUtil.getAuthToken(), CommonUtil.getClient(),
                 request);
         if (Boolean.TRUE.equals(request.getIsReferAssessment())
-                && Constants.SCREENED.equalsIgnoreCase(response.getRelatedPersonStatus())) {
+                && Constants.SCREENED.equalsIgnoreCase(response.getRelatedPersonStatus())
+                && Objects.nonNull(response.getMemberReference())
+                && Objects.nonNull(response.getPatientReference())) {
             CallRegister callRegister = new CallRegister();
             callRegister.setMemberId(response.getMemberReference());
             callRegister.setPatientId(response.getPatientReference());
             callRegister.setIsInitiated(Boolean.FALSE);
-            callRegister.setType(AppointmentType.REFERRED);
+            callRegister.setType(AppointmentType.SCREENED);
             callRegister.setIsWrongNumber(Boolean.FALSE);
             callRegister.setReferredSiteId(String.valueOf(request.getSiteId()));
             callRegister.setVillageId(request.getVillageId());

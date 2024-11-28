@@ -353,4 +353,15 @@ public class PatientController {
         return new SuccessResponse<>(SuccessCode.GOT_PATIENT_WGS_DATA,
                 patientService.getPatientWgsData(wgsDataDTO), HttpStatus.OK);
     }
+
+    /**
+     * Get patient details by village ids
+     *
+     * @param request - RequestDTO Entity
+     * @return List of PatientDetailsDTO entity contains patient details
+     */
+    @PostMapping("/offline/list")
+    public List<PatientDetailsDTO> listPatientDetails(@RequestBody RequestDTO request) {
+        return patientService.getPatientDetailsByVillageIds(request);
+    }
 }

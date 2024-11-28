@@ -590,7 +590,7 @@ public class MedicalReviewServiceImpl implements MedicalReviewService {
         callRegister.setMemberId(requestDTO.getMemberReference());
         callRegister.setPatientId(requestDTO.getPatientReference());
         callRegister.setIsInitiated(Boolean.FALSE);
-        callRegister.setType(AppointmentType.MEDICAL_REVIEW);
+        callRegister.setType(AppointmentType.NON_COMMUNITY_MEDICAL_REVIEW);
         callRegister.setIsWrongNumber(Boolean.FALSE);
         callRegister.setVillageId(requestDTO.getVillageId());
         callRegister.setNextMedicalReviewDate(requestDTO.getNextMedicalReviewDate());

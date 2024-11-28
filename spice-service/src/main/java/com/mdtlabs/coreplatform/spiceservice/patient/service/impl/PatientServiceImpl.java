@@ -489,6 +489,7 @@ public class PatientServiceImpl implements PatientService {
         List<CallRegister> callRegisters = callRegisterRepository.findByMemberIdAndIsDeletedFalse(
                 requestDTO.getMemberId());
         callRegisters.forEach(callRegister -> {
+            callRegister.setIsCompleted(Boolean.TRUE);
             callRegister.setDeleted(Boolean.TRUE);
             callRegister.setActive(Boolean.FALSE);
         });
@@ -508,4 +509,29 @@ public class PatientServiceImpl implements PatientService {
         });
         patientTransferRepository.saveAll(patientTransfers);
     }
+
+    /**
+     * {@inheritDoc}
+     */
+    @Override
+    public List<PatientDetailsDTO> getPatientDetailsByVillageIds(RequestDTO request) {
+        List<PatientDetailsDTO> patientDetails = new ArrayList<>();
+        if (Objects.isNull(request.getVillageIds()) || request.getVillageIds().isEmpty()) {
+            return patientDetails;
+        }
+        List<PatientDetailsDTO> tempPatientDetails;
+        request.setVillageId(String.join(Constants.COMMA, request.getVillageIds()));
+        int skip = Constants.OFFLINE_RESOURCE_LIST_SKIP;
+        int limit = Constants.OFFLINE_RESOURCE_LIST_LIMIT;
+        do {
+            request.setSkip(skip);
+            request.setLimit(limit);
+            tempPatientDetails = fhirServiceApiInterface.listPatientDetails(CommonUtil.getAuthToken(),
+                    CommonUtil.getClient(), request);
+            patientDetails.addAll(tempPatientDetails);
+            skip += limit;
+        } while (!tempPatientDetails.isEmpty());
+        return patientDetails;
+    }
+
 }

@@ -20,7 +20,7 @@ package com.mdtlabs.coreplatform.spiceservice.common.enumeration;
  */
 public enum AppointmentType {
     // for community followup
-    HH_VISIT, REFERRED, HH_MAPPING,
+    HH_VISIT, REFERRED, HH_MAPPING, MEDICAL_REVIEW,
     // for non community followup
-    MEDICAL_REVIEW, LOST_TO_FOLLOW_UP, ASSESSMENT, SCREENED
+    NON_COMMUNITY_MEDICAL_REVIEW, LOST_TO_FOLLOW_UP, ASSESSMENT, SCREENED
 }

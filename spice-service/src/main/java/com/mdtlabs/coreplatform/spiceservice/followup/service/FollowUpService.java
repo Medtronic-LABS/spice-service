@@ -117,7 +117,7 @@ public interface FollowUpService {
      * @param patientRequestDTO - patient request dto
      * @return List - list of FollowUpListDTO
      */
-    List<FollowUpDTO> getAllCallRegistersByVillages(PatientRequestDTO patientRequestDTO);
+    List<FollowUpDTO> getAllCallRegistersByVillages(PatientRequestDTO patientRequestDTO, String type);
 
     /**
      * This method is used to get patient list for followup.

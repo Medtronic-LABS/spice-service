@@ -328,7 +328,7 @@ public interface CallRegisterRepository extends JpaRepository<CallRegister, Long
             " LEFT JOIN DISTRICT DT ON DT.ID = HF.DISTRICT_ID " +
             " WHERE CR.\"type\" = :type " +
             " AND CR.UPDATED_AT <= :currentSyncTime " +
-            " AND CR.UPDATED_AT > :lastSyncTime " +
+            " AND (CAST(:lastSyncTime AS DATE) IS NULL OR CR.UPDATED_AT > CAST(:lastSyncTime AS DATE)) " +
             " AND (COALESCE(:villageIds) IS NULL OR CR.VILLAGE_ID IN (:villageIds)) ";
 
     /**
@@ -416,6 +416,7 @@ public interface CallRegisterRepository extends JpaRepository<CallRegister, Long
      * @return CallRegister
      */
     CallRegister findByMemberIdAndTypeAndIsDeletedFalse(String memberId, AppointmentType type);
+
     /**
      * Fetch list of call register based on member id and is completed and type.
      *
@@ -424,7 +425,6 @@ public interface CallRegisterRepository extends JpaRepository<CallRegister, Long
      * @return list of call register
      */
     List<CallRegister> findByMemberIdAndTypeAndIsDeletedFalseAndIsCompletedFalse(String memberId, AppointmentType type);
-
 
     /**
      * Fetch the call register details from the call register.

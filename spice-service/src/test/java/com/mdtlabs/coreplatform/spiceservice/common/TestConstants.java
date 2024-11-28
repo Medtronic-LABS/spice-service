@@ -104,4 +104,5 @@ public class TestConstants {
     public static final String PRESCRIPTION_DAYS_COMPLETED_COUNT = "prescriptionDaysCompletedCount";
     public static final String EMPTY = "";
     public static final String CLIENT = "mob";
+    public static final String TEST_DATE = "18/10/2001";
 }

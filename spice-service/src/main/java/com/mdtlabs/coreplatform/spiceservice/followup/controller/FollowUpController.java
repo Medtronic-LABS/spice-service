@@ -164,7 +164,7 @@ public class FollowUpController {
             patientRequestDTO.setType(AppointmentType.SCREENED.name());
             patientRequestDTO.setLastSyncTime(patientRequestDTO.getLastSyncTime());
             patientRequestDTO.setCurrentSyncTime(patientRequestDTO.getCurrentSyncTime());
-            screeningFollowUpList = followUpService.getAllCallRegistersByVillages(patientRequestDTO);
+            screeningFollowUpList = followUpService.getAllCallRegistersByVillages(patientRequestDTO, Constants.SCREENED);
             followUpList.addAll(screeningFollowUpList);
             skip += limit;
         } while (!screeningFollowUpList.isEmpty());
@@ -189,7 +189,7 @@ public class FollowUpController {
             patientRequestDTO.setType(AppointmentType.ASSESSMENT.name());
             patientRequestDTO.setCurrentSyncTime(patientRequestDTO.getCurrentSyncTime());
             patientRequestDTO.setLastSyncTime(patientRequestDTO.getLastSyncTime());
-            assessmentFollowUpList = followUpService.getAllCallRegistersByVillages(patientRequestDTO);
+            assessmentFollowUpList = followUpService.getAllCallRegistersByVillages(patientRequestDTO, Constants.ASSESSMENT);
             followUpList.addAll(assessmentFollowUpList);
             skip += limit;
         } while (!assessmentFollowUpList.isEmpty());
@@ -214,7 +214,8 @@ public class FollowUpController {
             patientRequestDTO.setType(AppointmentType.LOST_TO_FOLLOW_UP.name());
             patientRequestDTO.setCurrentSyncTime(patientRequestDTO.getCurrentSyncTime());
             patientRequestDTO.setLastSyncTime(patientRequestDTO.getLastSyncTime());
-            lostToFollowUpList = followUpService.getAllCallRegistersByVillages(patientRequestDTO);
+            lostToFollowUpList = followUpService.getAllCallRegistersByVillages(patientRequestDTO,
+                    Constants.LOST_TO_FOLLOW_UP);
             followUpList.addAll(lostToFollowUpList);
             skip += limit;
         } while (!lostToFollowUpList.isEmpty());
@@ -236,10 +237,11 @@ public class FollowUpController {
         do {
             patientRequestDTO.setSkip(skip);
             patientRequestDTO.setLimit(limit);
-            patientRequestDTO.setType(AppointmentType.MEDICAL_REVIEW.name());
+            patientRequestDTO.setType(AppointmentType.NON_COMMUNITY_MEDICAL_REVIEW.name());
             patientRequestDTO.setCurrentSyncTime(patientRequestDTO.getCurrentSyncTime());
             patientRequestDTO.setLastSyncTime(patientRequestDTO.getLastSyncTime());
-            medicalReviewFollowUpList = followUpService.getAllCallRegistersByVillages(patientRequestDTO);
+            medicalReviewFollowUpList = followUpService.getAllCallRegistersByVillages(patientRequestDTO,
+                    Constants.MEDICAL_REVIEW);
             followUpList.addAll(medicalReviewFollowUpList);
             skip += limit;
         } while (!medicalReviewFollowUpList.isEmpty());

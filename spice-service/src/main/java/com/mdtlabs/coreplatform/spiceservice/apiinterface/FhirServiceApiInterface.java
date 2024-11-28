@@ -1465,6 +1465,20 @@ public interface FhirServiceApiInterface {
                                                                  @RequestBody PatientRequestDTO patientRequestDTO) throws FeignException;
 
     /**
+     * To Get list of patients based on search criteria
+     *
+     * @param token             auth token
+     * @param client            auth client
+     * @param request Request DTO
+     * @return PatientDetailsDTO Object
+     * @throws FeignException
+     */
+    @PostMapping("/patient/offline/list")
+    List<PatientDetailsDTO> listPatientDetails(@RequestHeader("Authorization") String token,
+                                               @RequestHeader("client") String client,
+                                               @RequestBody RequestDTO request) throws FeignException;
+
+    /**
     * <p>
     * This method is used to get a latest BpLog Assessment.
     * </p>
