@@ -55,6 +55,7 @@ import com.mdtlabs.coreplatform.spiceservice.common.Repository.RedRiskNotificati
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
+import java.util.Date;
 import java.util.Objects;
 import java.util.stream.Collectors;
 
@@ -469,8 +470,10 @@ public class AssessmentServiceImpl implements AssessmentService {
             closeFollowUps(assessmentDTO, List.of(Constants.RMNCH), List.of(AppointmentType.HH_VISIT,
                     AppointmentType.REFERRED, AppointmentType.MEDICAL_REVIEW), Constants.PNC_NEONATE, null);
         }
-        if (Objects.nonNull(pregnancyInfo.getDateOfDelivery()) &&
-                Constants.PNC_VISIT_CLOSE_DAYS < DateUtil.daysSincePast(pregnancyInfo.getDateOfDelivery())) {
+        Date pncDeliveryDate = Objects.nonNull(pregnancyInfo.getDateOfDelivery()) ? pregnancyInfo.getDateOfDelivery() :
+                pregnancyInfo.getPncCreatedDate();
+        if (Objects.nonNull(pncDeliveryDate) &&
+                Constants.PNC_VISIT_CLOSE_DAYS < DateUtil.daysSincePast(pncDeliveryDate)) {
             closeFollowUps(assessmentDTO, List.of(Constants.RMNCH), List.of(AppointmentType.HH_VISIT,
                     AppointmentType.REFERRED, AppointmentType.MEDICAL_REVIEW), null, null);
         }
@@ -488,7 +491,7 @@ public class AssessmentServiceImpl implements AssessmentService {
         return fhirServiceApiInterface.getHouseholdMemberById(CommonUtil.getAuthToken(),
                 CommonUtil.getClient(), requestDTO);
     }
-    
+
     /**
      * Creates a red risk notification for a patient.
      *
@@ -546,7 +549,7 @@ public class AssessmentServiceImpl implements AssessmentService {
         notificationApiInterface.saveOutBoundSms(CommonUtil.getAuthToken(), UserSelectedTenantContextHolder.get(),
                 smsDtos);
     }
-    
+
     /**
      * {@inheritDoc}
      */

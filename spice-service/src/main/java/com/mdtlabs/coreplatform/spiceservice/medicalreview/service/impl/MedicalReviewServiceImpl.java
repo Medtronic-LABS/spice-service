@@ -2,6 +2,7 @@ package com.mdtlabs.coreplatform.spiceservice.medicalreview.service.impl;
 
 import java.util.HashMap;
 import java.util.List;
+import java.util.Date;
 import java.util.Map;
 import java.util.Objects;
 
@@ -414,8 +415,10 @@ public class MedicalReviewServiceImpl implements MedicalReviewService {
             closeFollowUps(memberId, List.of(Constants.RMNCH), List.of(AppointmentType.HH_VISIT,
                     AppointmentType.REFERRED, AppointmentType.MEDICAL_REVIEW), Constants.PNC_NEONATE);
         }
-        if (Objects.nonNull(pregnancyInfo.getDateOfDelivery()) &&
-                Constants.PNC_VISIT_CLOSE_DAYS < DateUtil.daysSincePast(pregnancyInfo.getDateOfDelivery())) {
+        Date pncDeliveryDate = Objects.nonNull(pregnancyInfo.getDateOfDelivery()) ? pregnancyInfo.getDateOfDelivery() :
+                pregnancyInfo.getPncCreatedDate();
+        if (Objects.nonNull(pncDeliveryDate) &&
+                Constants.PNC_VISIT_CLOSE_DAYS < DateUtil.daysSincePast(pncDeliveryDate)) {
             closeFollowUps(memberId, List.of(Constants.RMNCH), List.of(AppointmentType.HH_VISIT,
                     AppointmentType.REFERRED, AppointmentType.MEDICAL_REVIEW), null);
         }
@@ -464,7 +467,7 @@ public class MedicalReviewServiceImpl implements MedicalReviewService {
         if (Objects.nonNull(response.getPatientReference())) {
             customizedModulesService.updateCustomizedModules(patientStatusDto.getMemberReference(), patientStatusDto.getPatientReference());
         }
-         return response;
+        return response;
     }
 
     /**
