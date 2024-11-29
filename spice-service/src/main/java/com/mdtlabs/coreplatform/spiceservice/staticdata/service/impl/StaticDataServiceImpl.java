@@ -295,7 +295,8 @@ public class StaticDataServiceImpl implements StaticDataService {
 
         Set<VillageDTO> villages = new HashSet<>();
         Set<Long> workflowIds = new HashSet<>();
-        response.setCultures(cultureRepository.findByIsDeletedFalseAndIsActiveTrue());
+        List<Culture> cultures = cultureRepository.findByIsDeletedFalseAndIsActiveTrue();
+        response.setCultures(cultures.stream().filter(culture -> AppTypesContextHolder.get().stream().anyMatch(culture.getAppTypes()::contains)).toList());
         response.setIdentityTypes(Constants.CLIENT_IDENTITY_TYPES);
         tenantHealthFacilities.forEach(healthFacility -> {
             workflowIds.addAll(healthFacility.getClinicalWorkflows().stream().map(BaseEntity::getId).toList());
