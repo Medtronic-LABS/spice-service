@@ -6,6 +6,8 @@ import org.springframework.stereotype.Service;
 import com.mdtlabs.coreplatform.commonservice.common.CommonUtil;
 import com.mdtlabs.coreplatform.spiceservice.apiinterface.FhirServiceApiInterface;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.AssessmentDTO;
+import com.mdtlabs.coreplatform.spiceservice.common.dto.MentalHealthDTO;
+import com.mdtlabs.coreplatform.spiceservice.common.dto.RequestDTO;
 import com.mdtlabs.coreplatform.spiceservice.mentalhealth.service.MentalHealthService;
 
 /**
@@ -32,4 +34,24 @@ public class MentalHealthServiceImpl implements MentalHealthService {
         fhirServiceApiInterface.createMentalHealth(CommonUtil.getAuthToken(), CommonUtil.getClient(), mentalHealth);
     }
 
+    /**
+     * {@inheritDoc}
+     */
+    public MentalHealthDTO getMentalHealthDetails(RequestDTO request) {
+        return fhirServiceApiInterface.getMentalHealthDetails(CommonUtil.getAuthToken(), CommonUtil.getClient(), request);
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    public void createMentalHealthCondition(AssessmentDTO mentalHealth) {
+        fhirServiceApiInterface.createMentalHealthCondition(CommonUtil.getAuthToken(), CommonUtil.getClient(), mentalHealth);
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    public AssessmentDTO getMentalHealthCondition(AssessmentDTO request) {
+        return fhirServiceApiInterface.getMentalHealthCondition(CommonUtil.getAuthToken(), CommonUtil.getClient(), request);
+    }
 }

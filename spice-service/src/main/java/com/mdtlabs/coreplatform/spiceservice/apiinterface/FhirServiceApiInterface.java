@@ -4,6 +4,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Set;
 
+import com.mdtlabs.coreplatform.spiceservice.common.dto.MentalHealthDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.PatientGlucoseLogDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.PatientStatusDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.DashboardDetails;
@@ -1507,4 +1508,49 @@ public interface FhirServiceApiInterface {
     @PostMapping("/assessment/glucose-log/latest")
     GlucoseLogDTO getExistingGlucoseLog(@RequestHeader("Authorization") String token,
                                         @RequestHeader("client") String client, AssessmentDTO assessmentDTO);
+
+    /**
+     * <p>
+     * Saves a Patient's mental health related questions and its related answers.
+     * </p>
+     *
+     * @param token   {@link String} - The "Authorization" header is typically used to send a token or credentials to
+     *                authenticate the user making the request is given.
+     * @param client  {@link String} - client to authenticate.
+     * @param request {@link AssessmentDTO} - Request object with mental health details.
+     * @return A {@link MentalHealthDTO} The constructed response is returned
+     */
+    @PostMapping("mentalhealth/details")
+    MentalHealthDTO getMentalHealthDetails(@RequestHeader("Authorization") String token,
+                                           @RequestHeader("client") String client, RequestDTO request);
+
+    /**
+     * <p>
+     * Saves a Patient's mental health related questions and its related answers.
+     * </p>
+     *
+     * @param token   {@link String} - The "Authorization" header is typically used to send a token or credentials to
+     *                authenticate the user making the request is given.
+     * @param client  {@link String} - client to authenticate.
+     * @param request {@link AssessmentDTO} - Request object with mental health details.
+     * @return A {@link ResponseEntity} of String type with mental health creation message.
+     */
+    @PostMapping("mentalhealth/condition-create")
+    ResponseEntity<String> createMentalHealthCondition(@RequestHeader("Authorization") String token,
+                                                     @RequestHeader("client") String client, @RequestBody AssessmentDTO request);
+
+    /**
+     * <p>
+     * Saves a Patient's mental health related questions and its related answers.
+     * </p>
+     *
+     * @param token   {@link String} - The "Authorization" header is typically used to send a token or credentials to
+     *                authenticate the user making the request is given.
+     * @param client  {@link String} - client to authenticate.
+     * @param request {@link AssessmentDTO} - Request object with mental health details.
+     * @return A {@link MentalHealthDTO} The constructed response is returned
+     */
+    @PostMapping("mentalhealth/condition-details")
+    AssessmentDTO getMentalHealthCondition(@RequestHeader("Authorization") String token,
+                                           @RequestHeader("client") String client, AssessmentDTO request);
 }

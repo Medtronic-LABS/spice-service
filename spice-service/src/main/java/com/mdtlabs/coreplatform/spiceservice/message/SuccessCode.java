@@ -105,7 +105,8 @@ public enum SuccessCode {
     DEVICE_DETAILS_SAVE(11011),
 
     // call register
-    CALL_REGISTER_UPDATE_MSG(18000);
+    CALL_REGISTER_UPDATE_MSG(18000),
+    MENTAL_HEALTH_DETAILS(10002);
 
     private int key;
 

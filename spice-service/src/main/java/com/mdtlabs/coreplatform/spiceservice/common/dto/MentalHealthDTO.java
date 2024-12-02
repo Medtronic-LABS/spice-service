@@ -21,4 +21,8 @@ public class MentalHealthDTO {
     private int firstScore;
 
     private int secondScore;
+
+    private String questionnaireId;
+
+    private String encounterId;
 }
