@@ -24,6 +24,8 @@ public class LabourDTO {
 
     private String deliveryAt;
 
+    private String deliveryAtOther;
+
     private String deliveryStatus;
 
     private Integer noOfNeoNates;
