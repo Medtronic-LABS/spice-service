@@ -320,7 +320,11 @@ public class DataServiceImpl implements DataService {
 
     @Override
     public List<VillageDTO> getVillagesByCountryId(Long countryId) {
-        List<Map<String, Object>> villages = villageRepository.findByCountryIdAndIsDeletedFalse(countryId);
-        return  new ModelMapper().map(villages, new TypeToken<List<VillageDTO>>() {}.getType());
+        List<VillageDTO> villageDTOList = new ModelMapper().map(villageRepository.findByCountryIdAndIsDeletedFalse(countryId), new TypeToken<List<VillageDTO>>() {
+        }.getType());
+        List<VillageDTO> otherVillageDTO = new ModelMapper().map(villageRepository.getOther(Constants.OTHER_VIILAGE), new TypeToken<List<VillageDTO>>() {
+        }.getType());
+        villageDTOList.addAll(otherVillageDTO);
+        return villageDTOList;
     }
 }

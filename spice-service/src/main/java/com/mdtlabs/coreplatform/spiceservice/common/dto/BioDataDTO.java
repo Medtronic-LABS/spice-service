@@ -84,6 +84,8 @@ public class BioDataDTO {
         private Long id;
 
         private String name;
+
+        private String otherText;
     }
 
 }

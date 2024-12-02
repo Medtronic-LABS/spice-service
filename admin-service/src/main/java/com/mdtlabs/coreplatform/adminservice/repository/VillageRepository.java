@@ -89,6 +89,8 @@ public interface VillageRepository extends JpaRepository<Village, Long> {
 
     String GET_USER_LINKED_VILLAGES = "SELECT * FROM village v JOIN user_village uv ON uv.village_id = v.id WHERE v.id "
             + "in (:tenantIds) AND v.is_active=true AND v.is_deleted=false";
+
+    String GET_OTHER_VILLAGE = "select village from Village as village where village.name = :name";
     
     /**
      * Finds villages by a list of IDs, deletion status, and activity status.
@@ -270,4 +272,7 @@ public interface VillageRepository extends JpaRepository<Village, Long> {
      */
     @Query(value = GET_VILLAGES_BY_COUNTRY_ID, nativeQuery = true)
     List<Map<String, Object>> findByCountryIdAndIsDeletedFalse(Long countryId);
+
+    @Query(value = GET_OTHER_VILLAGE)
+    List<Village> getOther(@Param(Constants.NAME) String name);
 }

@@ -19,4 +19,8 @@ public class DashboardDetails {
     private long registered;
 
     private long referred;
+
+    private long dispensed;
+
+    private long investigated;
 }
