@@ -72,6 +72,8 @@ app:
    notification-service: ${NOTIFICATION_SERVICE}
    enable-red-risk-notification: ${ENABLE_RED_RISK_NOTIFICATION:true}
    allowed-origins: ${ALLOWED_ORIGINS:*}
+   domain-name: ${DOMAIN_NAME}
+   environment: ${ENVIRONMENT}
     # Follow up criteria for africa
    followup-call-attempts: ${FOLLOWUP_CALL_ATTEMPTS}
    screening-followup-remaining-days: ${SCREENING_FOLLOWUP_REMAINING_DAYS}
