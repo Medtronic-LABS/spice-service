@@ -23,4 +23,8 @@ public class DashboardDetails {
     private long dispensed;
 
     private long investigated;
+
+    private long nutritionistLifestyleCount;
+
+    private long psychologicalNotesCount;
 }
