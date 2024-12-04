@@ -26,7 +26,7 @@ public class PsychologyDTO {
 
     private Long patientVisitId;
 
-    private Long patientReference;
+    private String patientReference;
 
     private Long memberReference;
 
