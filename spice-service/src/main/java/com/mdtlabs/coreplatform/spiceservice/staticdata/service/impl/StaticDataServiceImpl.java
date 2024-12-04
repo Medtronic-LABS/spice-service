@@ -38,8 +38,8 @@ import com.mdtlabs.coreplatform.commonservice.common.model.dto.RoleDTO;
 import com.mdtlabs.coreplatform.commonservice.common.exception.Validation;
 import com.mdtlabs.coreplatform.commonservice.common.logger.Logger;
 import com.mdtlabs.coreplatform.commonservice.common.model.dto.MetaDataDTO;
+import com.mdtlabs.coreplatform.commonservice.common.model.dto.UserContextDTO;
 import com.mdtlabs.coreplatform.commonservice.common.model.dto.SearchRequestDTO;
-import com.mdtlabs.coreplatform.commonservice.common.model.dto.UserDTO;
 import com.mdtlabs.coreplatform.commonservice.common.model.dto.UserResponseDTO;
 import com.mdtlabs.coreplatform.commonservice.common.model.dto.VillageDTO;
 import com.mdtlabs.coreplatform.commonservice.common.model.entity.BaseEntity;
@@ -286,12 +286,12 @@ public class StaticDataServiceImpl implements StaticDataService {
      */
     public StaticUserDataResponseDTO getUserStaticData() {
         StaticUserDataResponseDTO response = new StaticUserDataResponseDTO();
-        UserDTO userDTO = UserContextHolder.getUserDto();
+        UserContextDTO userDTO = UserContextHolder.getUserDto();
         Long tenantId = UserSelectedTenantContextHolder.get();
 
         List<HealthFacilityDTO> tenantHealthFacilities = adminServiceApiInterface.getHealthFacilitiesByTenants(
                 CommonUtil.getAuthToken(), userDTO.getClient(),
-                UserContextHolder.getUserDto().getOrganizations().stream().map(BaseEntity::getId).toList());
+                UserContextHolder.getUserDto().getOrganizationIds().stream().toList());
 
         Set<VillageDTO> villages = new HashSet<>();
         Set<Long> workflowIds = new HashSet<>();
@@ -342,7 +342,7 @@ public class StaticDataServiceImpl implements StaticDataService {
         modelMapper.getConfiguration().setMatchingStrategy(MatchingStrategies.STRICT);
         response.setFrequency(modelMapper.map(metaRepository.findByCategoryAndIsDeletedFalseAndIsActiveTrue(Constants.MEDICATION_FREQUENCY), new TypeToken<List<FrequencyDTO>>() {
         }.getType()));
-        response.setMenu(getUserMenus(userDTO.getRoles()));
+        response.setMenu(getUserMenus(userDTO.getRoles().stream().toList()));
         response.setUserProfile(userResponse);
         response.setSmartAncEnabled(isSmartAnc);
         response.setAppTypes(AppTypesContextHolder.get());
@@ -404,7 +404,7 @@ public class StaticDataServiceImpl implements StaticDataService {
      * @return Map of Consent Form
      */
     private Map<String, String> getConsentForm() {
-        UserDTO userDTO = UserContextHolder.getUserDto();
+        UserContextDTO userDTO = UserContextHolder.getUserDto();
         Map<String, String> consentForm = new HashMap<>();
         List<RegionCustomizationDTO> regionCustomizations = adminServiceApiInterface.getRegionCustomizationsByCategory(CommonUtil.getAuthToken(),
                 userDTO.getClient(), Constants.CONSENT_FORM);
@@ -783,7 +783,7 @@ public class StaticDataServiceImpl implements StaticDataService {
      */
     public StaticUserDataResponseDTO getMobileUsersAndFacilities() {
         StaticUserDataResponseDTO response = new StaticUserDataResponseDTO();
-        UserDTO userDTO = UserContextHolder.getUserDto();
+        UserContextDTO userDTO = UserContextHolder.getUserDto();
         List<UserResponseDTO> mobileUsers = userServiceApiInterface.getAllMobileUsers(CommonUtil.getAuthToken(),
                 userDTO.getClient());
         List<HealthFacilityDTO> healthFacilities = adminServiceApiInterface.getAllHealthFacilities(
