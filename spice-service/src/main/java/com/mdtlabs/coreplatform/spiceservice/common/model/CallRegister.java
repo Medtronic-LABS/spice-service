@@ -112,4 +112,6 @@ public class CallRegister extends BaseEntity {
     @Column(name = FieldConstants.NEXT_MEDICAL_REVIEW_DATE)
     private Date nextMedicalReviewDate;
 
+    @Column(name = FieldConstants.USER_ID)
+    private Long userId;
 }

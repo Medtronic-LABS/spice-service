@@ -157,12 +157,12 @@ public interface FollowUpService {
 
     /**
      * <p>
-     * This function updates the call register for given type
+     * This function delete the call register for given type
      * </p>
      *
      * @param followUpDTO {@link FollowUpDTO} request that contains the call register details of the patient
      */
-    void updateNcdCallRegister(FollowUpDTO followUpDTO);
+    void deleteNcdCallRegister(FollowUpDTO followUpDTO);
 
     /**
      * <p> This method is responsible for retrieving pending call register based on logged in user </p>
@@ -170,4 +170,14 @@ public interface FollowUpService {
      * @return call register details.
      */
     CallRegisterDto getPendingCallRegister();
+
+    /**
+     * <p>
+     * This function updates the call register for given type
+     * </p>
+     *
+     * @param patientReference patient id for get the call register
+     * @param siteReference site id for change the call register site
+     */
+    void transferCallRegisters(String patientReference, String siteReference);
 }

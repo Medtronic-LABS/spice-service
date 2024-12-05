@@ -125,5 +125,7 @@ public class FieldConstants {
     public static final String IS_DELETED = "is_deleted";
     public static final String CREATED_AT = "created_at";
     public static final String UPDATED_AT = "updated_at";
+    public static final String MEDICAL_REVIEW_DATE = "medical_review_date";
+    public static final String USER_ID = "user_id";
 
 }

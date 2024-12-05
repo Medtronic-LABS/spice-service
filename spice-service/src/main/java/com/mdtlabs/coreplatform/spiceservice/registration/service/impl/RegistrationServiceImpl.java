@@ -97,7 +97,7 @@ public class RegistrationServiceImpl implements RegistrationService {
             }
         }
 
-        followUpService.updateNcdCallRegister(new FollowUpDTO(response.getMemberId(), AppointmentType.SCREENED));
+        followUpService.deleteNcdCallRegister(new FollowUpDTO(response.getMemberId(), AppointmentType.SCREENED));
         return response;
         
     }

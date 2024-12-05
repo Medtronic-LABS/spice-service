@@ -7,6 +7,7 @@ import java.util.Map;
 import java.util.Objects;
 
 import com.mdtlabs.coreplatform.spiceservice.common.dto.PatientDetailsDTO;
+import com.mdtlabs.coreplatform.spiceservice.followup.service.FollowUpService;
 import jakarta.transaction.Transactional;
 
 import org.springframework.beans.factory.annotation.Autowired;
@@ -49,12 +50,17 @@ public class PatientTransferServiceImpl implements PatientTransferService {
     private final PatientTransferRepository patientTransferRepository;
     private final FhirServiceApiInterface fhirServiceApiInterface;
     private final CustomizedModulesService customizedModulesService;
+    private final FollowUpService followUpService;
 
     @Autowired
-    public PatientTransferServiceImpl(PatientTransferRepository patientTransferRepository, FhirServiceApiInterface fhirServiceApiInterface, CustomizedModulesService customizedModulesService) {
+    public PatientTransferServiceImpl(PatientTransferRepository patientTransferRepository,
+                                      FhirServiceApiInterface fhirServiceApiInterface,
+                                      CustomizedModulesService customizedModulesService,
+                                      FollowUpService followUpService) {
         this.patientTransferRepository = patientTransferRepository;
         this.fhirServiceApiInterface = fhirServiceApiInterface;
         this.customizedModulesService = customizedModulesService;
+        this.followUpService = followUpService;
     }
 
     /**
@@ -202,6 +208,7 @@ public class PatientTransferServiceImpl implements PatientTransferService {
      */
     private void updatePatientRecords(RequestDTO requestDTO, Long tenantId) {
         customizedModulesService.updateCustomizedModulesForTransfer(requestDTO.getMemberId(), tenantId);
+        followUpService.transferCallRegisters(requestDTO.getPatientReference(), requestDTO.getTransferSite());
         fhirServiceApiInterface.updatePatientRecords(CommonUtil.getAuthToken(), CommonUtil.getClient(), requestDTO);
     }
 

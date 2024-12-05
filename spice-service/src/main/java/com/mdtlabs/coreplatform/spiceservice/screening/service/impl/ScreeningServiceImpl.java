@@ -84,7 +84,9 @@ public class ScreeningServiceImpl implements ScreeningService {
             callRegister.setType(AppointmentType.SCREENED);
             callRegister.setIsWrongNumber(Boolean.FALSE);
             callRegister.setReferredSiteId(String.valueOf(request.getSiteId()));
-            callRegister.setVillageId(request.getVillageId());
+            if (Objects.nonNull(request.getBioData()) && Objects.nonNull(request.getBioData().getVillage())) {
+                callRegister.setVillageId(request.getBioData().getVillage().getId().toString());
+            }
             callRegister.setScreeningDateTime(request.getScreeningDateTime());
             followUpService.addCallRegister(callRegister, Boolean.TRUE);
         }

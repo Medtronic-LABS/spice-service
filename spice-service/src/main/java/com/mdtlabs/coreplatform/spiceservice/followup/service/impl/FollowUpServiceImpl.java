@@ -336,6 +336,9 @@ public class FollowUpServiceImpl implements FollowUpService {
             throw new DataNotFoundException(23102);
         }
         oldCallRegister.setIsInitiated(followUp.getIsInitiated());
+        oldCallRegister.setUpdatedAt(new Date());
+        oldCallRegister.setUpdatedBy(followUp.getProvenance().getSpiceUserId());
+        oldCallRegister.setUserId(followUp.getProvenance().getSpiceUserId());
         oldCallRegister = callRegisterRepository.save(oldCallRegister);
         List<FollowUpDetailDTO> followUpDetailsDTO = new ArrayList<>();
         if (Objects.nonNull(followUp.getFollowUpDetails()) && !followUp.getFollowUpDetails().isEmpty()) {
@@ -418,7 +421,7 @@ public class FollowUpServiceImpl implements FollowUpService {
     public CallRegisterDto getPendingCallRegister() {
         Long userId = UserContextHolder.getUserDto().getId();
         List<CallRegister> callRegisters =
-                callRegisterRepository.findByUpdatedByAndIsInitiatedTrueAndIsDeletedFalse(userId);
+                callRegisterRepository.findByUserIdAndIsInitiatedTrueAndIsDeletedFalse(userId);
         if (!callRegisters.isEmpty()) {
             PatientRequestDTO patientRequestDTO = new PatientRequestDTO();
             patientRequestDTO.setId(callRegisters.stream().map(CallRegister::getPatientId).collect(
@@ -435,24 +438,6 @@ public class FollowUpServiceImpl implements FollowUpService {
             return callRegisterDto;
         }
         return null;
-    }
-
-    /**
-     * Construct the followup list
-     *
-     * @param followUps
-     * @param finalFollowUps
-     */
-    private void constructFollowUpDTO(List<FollowUpDTO> followUps, List<FollowUpDTO> finalFollowUps) {
-        if (!followUps.isEmpty()) {
-            followUps.forEach(followUp -> {
-                followUp.setSuccessfulAttempts(followUp.getFollowUpDetails().stream()
-                        .filter(callRegisterDetail -> callRegisterDetail.getStatus().equals(CallStatus.SUCCESSFUL)).count());
-                followUp.setUnsuccessfulAttempts(followUp.getFollowUpDetails().stream()
-                        .filter(callRegisterDetail -> callRegisterDetail.getStatus().equals(CallStatus.UNSUCCESSFUL)).count());
-                finalFollowUps.add(followUp);
-            });
-        }
     }
 
     /**
@@ -842,9 +827,7 @@ public class FollowUpServiceImpl implements FollowUpService {
             List<Map<String, Object>> callRegisterPatientIds = callRegisterRepository.getScreeningCallRegisterPatientIds(
                 patientRequestDTO.getSiteId(), AppointmentType.SCREENED.name(), false,
                 (Objects.isNull(remainingAttempts) ? new ArrayList<>() : remainingAttempts),
-                callRegisterCount, dateFilter.get(Constants.START_DATE), dateFilter.get(Constants.END_DATE),
-                Objects.isNull(patientRequestDTO.getVillageIds()) ? new ArrayList<>() :
-                        patientRequestDTO.getVillageIds().stream().map(String::valueOf).collect(Collectors.toList()));
+                callRegisterCount, dateFilter.get(Constants.START_DATE), dateFilter.get(Constants.END_DATE));
             if (Objects.nonNull(callRegisterPatientIds) && !callRegisterPatientIds.isEmpty()) {
                 patientRequestDTO.setId(callRegisterPatientIds.stream().map(
                         callRegisterPatientId -> callRegisterPatientId.get(FieldConstants.PATIENT_ID).toString())
@@ -864,8 +847,6 @@ public class FollowUpServiceImpl implements FollowUpService {
                     patientRequestDTO.getSiteId(), AppointmentType.SCREENED.name(), false,
                     (Objects.isNull(remainingAttempts) ? new ArrayList<>() : remainingAttempts),
                     callRegisterCount, dateFilter.get(Constants.START_DATE), dateFilter.get(Constants.END_DATE),
-                    Objects.isNull(patientRequestDTO.getVillageIds()) ? new ArrayList<>() :
-                            patientRequestDTO.getVillageIds().stream().map(String::valueOf).collect(Collectors.toList()),
                     pageable);
             if (!callRegisters.getContent().isEmpty()) {
                 PatientRequestDTO patientRequest = new PatientRequestDTO();
@@ -911,9 +892,7 @@ public class FollowUpServiceImpl implements FollowUpService {
             List<Map<String, Object>> callRegisterPatientIds = callRegisterRepository.getAssessmentCallRegisterPatientIds(
                     patientRequestDTO.getSiteId(), AppointmentType.ASSESSMENT.name(), false,
                     (Objects.isNull(remainingAttempts) ? new ArrayList<>() : remainingAttempts), callRegisterCount,
-                    dateFilter.get(Constants.START_DATE), dateFilter.get(Constants.END_DATE),
-                    Objects.isNull(patientRequestDTO.getVillageIds()) ? new ArrayList<>()
-                            : patientRequestDTO.getVillageIds().stream().map(String::valueOf).collect(Collectors.toList()));
+                    dateFilter.get(Constants.START_DATE), dateFilter.get(Constants.END_DATE));
             if (Objects.nonNull(callRegisterPatientIds) && !callRegisterPatientIds.isEmpty()) {
                 patientRequestDTO.setId(callRegisterPatientIds.stream().map(
                                 callRegisterPatientId -> callRegisterPatientId.get(FieldConstants.PATIENT_ID).toString())
@@ -931,10 +910,7 @@ public class FollowUpServiceImpl implements FollowUpService {
             Page<Map<String, Object>> callRegisters = callRegisterRepository.getAssessmentCallRegister(
                     patientRequestDTO.getSiteId(), AppointmentType.ASSESSMENT.name(), false,
                     (Objects.isNull(remainingAttempts) ? new ArrayList<>() : remainingAttempts), callRegisterCount,
-                    dateFilter.get(Constants.START_DATE), dateFilter.get(Constants.END_DATE),
-                    Objects.isNull(patientRequestDTO.getVillageIds()) ? new ArrayList<>()
-                            : patientRequestDTO.getVillageIds().stream().map(String::valueOf)
-                            .collect(Collectors.toList()), pageable);
+                    dateFilter.get(Constants.START_DATE), dateFilter.get(Constants.END_DATE), pageable);
             if (!callRegisters.getContent().isEmpty()) {
                 PatientRequestDTO patientRequest = new PatientRequestDTO();
                 patientRequest.setId(callRegisters.getContent().stream().map(
@@ -978,9 +954,7 @@ public class FollowUpServiceImpl implements FollowUpService {
             List<Map<String, Object>> callRegisterPatientIds = callRegisterRepository.getLostToFollowUpCallRegisterPatientIds(
                     AppointmentType.LOST_TO_FOLLOW_UP.name(), patientRequestDTO.getSiteId(), false,
                     (Objects.isNull(remainingAttempts) ? new ArrayList<>() : remainingAttempts),
-                    callRegisterCount, dateFilter.get(Constants.START_DATE), dateFilter.get(Constants.END_DATE),
-                    Objects.isNull(patientRequestDTO.getVillageIds()) ? new ArrayList<>() :
-                            patientRequestDTO.getVillageIds().stream().map(String::valueOf).collect(Collectors.toList()));
+                    callRegisterCount, dateFilter.get(Constants.START_DATE), dateFilter.get(Constants.END_DATE));
             if (Objects.nonNull(callRegisterPatientIds) && !callRegisterPatientIds.isEmpty()) {
                 patientRequestDTO.setId(callRegisterPatientIds.stream().map(
                                 callRegisterPatientId -> callRegisterPatientId.get(FieldConstants.PATIENT_ID).toString())
@@ -999,8 +973,6 @@ public class FollowUpServiceImpl implements FollowUpService {
                     AppointmentType.LOST_TO_FOLLOW_UP.name(), patientRequestDTO.getSiteId(), false,
                     (Objects.isNull(remainingAttempts) ? new ArrayList<>() : remainingAttempts),
                     callRegisterCount, dateFilter.get(Constants.START_DATE), dateFilter.get(Constants.END_DATE),
-                    Objects.isNull(patientRequestDTO.getVillageIds()) ? new ArrayList<>() :
-                            patientRequestDTO.getVillageIds().stream().map(String::valueOf).collect(Collectors.toList()),
                     pageable);
             if (!callRegisters.getContent().isEmpty()) {
                 PatientRequestDTO patientRequest = new PatientRequestDTO();
@@ -1046,9 +1018,7 @@ public class FollowUpServiceImpl implements FollowUpService {
                     callRegisterRepository.getMedicalReviewFollowUpCallRegisterPatientIds(
                     patientRequestDTO.getSiteId(), AppointmentType.NON_COMMUNITY_MEDICAL_REVIEW.name(), false,
                     (Objects.isNull(remainingAttempts) ? new ArrayList<>() : remainingAttempts), callRegisterCount,
-                    dateFilter.get(Constants.START_DATE), dateFilter.get(Constants.END_DATE),
-                    Objects.isNull(patientRequestDTO.getVillageIds()) ? new ArrayList<>() :
-                            patientRequestDTO.getVillageIds().stream().map(String::valueOf).collect(Collectors.toList()));
+                    dateFilter.get(Constants.START_DATE), dateFilter.get(Constants.END_DATE));
             if (Objects.nonNull(callRegisterPatientIds) && !callRegisterPatientIds.isEmpty()) {
                 patientRequestDTO.setId(callRegisterPatientIds.stream().map(
                                 callRegisterPatientId -> callRegisterPatientId.get(FieldConstants.PATIENT_ID).toString())
@@ -1068,8 +1038,6 @@ public class FollowUpServiceImpl implements FollowUpService {
                     patientRequestDTO.getSiteId(), AppointmentType.NON_COMMUNITY_MEDICAL_REVIEW.name(), false,
                     (Objects.isNull(remainingAttempts) ? new ArrayList<>() : remainingAttempts), callRegisterCount,
                     dateFilter.get(Constants.START_DATE), dateFilter.get(Constants.END_DATE),
-                    Objects.isNull(patientRequestDTO.getVillageIds()) ? new ArrayList<>() :
-                            patientRequestDTO.getVillageIds().stream().map(String::valueOf).collect(Collectors.toList()),
                     pageable);
             if (!callRegisters.getContent().isEmpty()) {
                 PatientRequestDTO patientRequest = new PatientRequestDTO();
@@ -1146,6 +1114,7 @@ public class FollowUpServiceImpl implements FollowUpService {
             PatientDetailsDTO patientDetail = patientDetails.get(callRegister.get(FieldConstants.PATIENT_ID).toString());
             if (Objects.nonNull(patientDetail)) {
                 FollowUpDTO followUpDetail = mapper.map(patientDetail, FollowUpDTO.class);
+                followUpDetail.setVillageName(patientDetail.getVillage());
                 setFollowupBasicDetails(followUpDetail, callRegister);
                 switch (type) {
                     case (Constants.SCREENED) -> {
@@ -1182,33 +1151,33 @@ public class FollowUpServiceImpl implements FollowUpService {
                         String nextBgAssessmentDate =
                                 Objects.isNull(callRegister.get(FieldConstants.NEXT_BG_ASSESSMENT_DATE))
                                         ? null : callRegister.get(FieldConstants.NEXT_BG_ASSESSMENT_DATE).toString();
-                        String nextMedicalReviewDate =
-                                Objects.isNull(callRegister.get(FieldConstants.NEXT_MEDICAL_REVIEW_DATE))
-                                        ? null : callRegister.get(FieldConstants.NEXT_MEDICAL_REVIEW_DATE).toString();
+                        String medicalReviewDate =
+                                Objects.isNull(callRegister.get(FieldConstants.MEDICAL_REVIEW_DATE))
+                                        ? null : callRegister.get(FieldConstants.MEDICAL_REVIEW_DATE).toString();
                         String dueDate = Objects.isNull(callRegister.get(FieldConstants.DUE_DATE))
                                 ? null : callRegister.get(FieldConstants.DUE_DATE).toString();
                         if (Objects.nonNull(currentDate) && ((Objects.nonNull(nextBpAssessmentDate)
                                 && (DateUtil.getCalendarDiff(DateUtil.formatDate(nextBpAssessmentDate,
-                                        Constants.SIGNATURE_DATE_FORMAT), currentDate) >= lostToFollowupRemainingDays))
+                                        Constants.DATE_FORMAT), currentDate) >= lostToFollowupRemainingDays))
                                 || (Objects.nonNull(nextBgAssessmentDate)
                                 && (DateUtil.getCalendarDiff(DateUtil.formatDate(nextBgAssessmentDate,
-                                        Constants.SIGNATURE_DATE_FORMAT), currentDate) >= lostToFollowupRemainingDays)))) {
+                                        Constants.DATE_FORMAT), currentDate) >= lostToFollowupRemainingDays)))) {
                             overDueCategories.add(Constants.ASSESSMENT);
                         }
-                        if (Objects.nonNull(nextMedicalReviewDate) && Objects.nonNull(currentDate)
-                                && (DateUtil.getCalendarDiff(DateUtil.formatDate(nextMedicalReviewDate,
-                                        Constants.SIGNATURE_DATE_FORMAT),
+                        if (Objects.nonNull(medicalReviewDate) && Objects.nonNull(currentDate)
+                                && (DateUtil.getCalendarDiff(DateUtil.formatDate(medicalReviewDate,
+                                        Constants.DATE_FORMAT),
                                 currentDate))
                                 >= lostToFollowupRemainingDays) {
                             overDueCategories.add(Constants.MEDICAL_REVIEW);
                         }
                         followUpDetail.setOverDueCategories(overDueCategories);
                         if (Objects.nonNull(dueDate)) {
-                            followUpDetail.setDueDate(DateUtil.formatDate(dueDate, Constants.SIGNATURE_DATE_FORMAT));
+                            followUpDetail.setDueDate(DateUtil.formatDate(dueDate, Constants.DATE_FORMAT));
                         }
                         if (Objects.nonNull(followUpDetail.getDueDate()) && Objects.nonNull(currentDate)) {
                             followUpDetail.setReferredDateSince(DateUtil.getCalendarDiff(
-                                    DateUtil.formatDate(dueDate, Constants.SIGNATURE_DATE_FORMAT), currentDate));
+                                    DateUtil.formatDate(dueDate, Constants.DATE_FORMAT), currentDate));
                         }
                     }
                     case (Constants.MEDICAL_REVIEW) -> {
@@ -1216,13 +1185,13 @@ public class FollowUpServiceImpl implements FollowUpService {
                                 Objects.isNull(callRegister.get(FieldConstants.NEXT_MEDICAL_REVIEW_DATE))
                                         ? null : callRegister.get(FieldConstants.NEXT_MEDICAL_REVIEW_DATE).toString();
                         long dateDiff = DateUtil.daysSincePast(DateUtil.formatDate(nextMedicalReviewDate,
-                                Constants.SIGNATURE_DATE_FORMAT));
+                                Constants.DATE_FORMAT));
                         if (medicalReviewFollowupRemainingDays < dateDiff) {
                             followUpDetail.setReferredDateSince(dateDiff - medicalReviewFollowupRemainingDays);
                         }
                         if (Objects.nonNull(nextMedicalReviewDate)) {
                             followUpDetail.setDueDate(DateUtil.formatDate(nextMedicalReviewDate,
-                                    Constants.SIGNATURE_DATE_FORMAT));
+                                    Constants.DATE_FORMAT));
                         }
                     }
                 }
@@ -1264,14 +1233,18 @@ public class FollowUpServiceImpl implements FollowUpService {
         followUpDetail.setCommunityHealthUnitName(
                 Objects.isNull(callRegister.get(FieldConstants.HEALTH_FACILITY_NAME))
                         ? null : callRegister.get(FieldConstants.HEALTH_FACILITY_NAME).toString());
-        followUpDetail.setVillageName(Objects.isNull(callRegister.get(FieldConstants.VILLAGE_NAME))
-                ? null : callRegister.get(FieldConstants.VILLAGE_NAME).toString());
         followUpDetail.setMemberId(Objects.isNull(callRegister.get(FieldConstants.MEMBER_ID))
                 ? null : callRegister.get(FieldConstants.MEMBER_ID).toString());
         followUpDetail.setPatientId(Objects.isNull(callRegister.get(FieldConstants.PATIENT_ID))
                 ? null : callRegister.get(FieldConstants.PATIENT_ID).toString());
-        followUpDetail.setVillageId(Objects.isNull(callRegister.get(FieldConstants.VILLAGE_ID))
-                ? null : callRegister.get(FieldConstants.VILLAGE_ID).toString());
+        if (Objects.isNull(followUpDetail.getVillageId())) {
+            followUpDetail.setVillageId(Objects.isNull(callRegister.get(FieldConstants.VILLAGE_ID))
+                    ? null : callRegister.get(FieldConstants.VILLAGE_ID).toString());
+        }
+        if (Objects.isNull(followUpDetail.getVillageName())) {
+            followUpDetail.setVillageName(Objects.isNull(callRegister.get(FieldConstants.VILLAGE_NAME))
+                    ? null : callRegister.get(FieldConstants.VILLAGE_NAME).toString());
+        }
         followUpDetail.setIsWrongNumber(Objects.isNull(callRegister.get(FieldConstants.IS_WRONG_NUMBER))
                 ? null : Boolean.parseBoolean(callRegister.get(FieldConstants.IS_WRONG_NUMBER).toString()));
     }
@@ -1396,15 +1369,33 @@ public class FollowUpServiceImpl implements FollowUpService {
      * {@inheritDoc}
      */
     @Override
-    public void updateNcdCallRegister(FollowUpDTO followUpDTO) {
+    public void deleteNcdCallRegister(FollowUpDTO followUpDTO) {
         if (Objects.nonNull(followUpDTO.getMemberId())) {
             List<CallRegister> callRegisters
                     = callRegisterRepository.findByMemberIdAndTypeAndIsDeletedFalseAndIsCompletedFalse(
                             followUpDTO.getMemberId(), followUpDTO.getType());
             if (!callRegisters.isEmpty()) {
-                callRegisters.forEach(oldCallRegister -> {
-                    oldCallRegister.setIsCompleted(Boolean.TRUE);
-                    oldCallRegister.setDeleted(Boolean.TRUE);
+                callRegisters.forEach(callRegister -> {
+                    callRegister.setIsCompleted(Boolean.TRUE);
+                    callRegister.setDeleted(Boolean.TRUE);
+                });
+                callRegisterRepository.saveAll(callRegisters);
+            }
+        }
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    @Override
+    public void transferCallRegisters(String patientReference, String siteReference) {
+        if (Objects.nonNull(patientReference)) {
+            List<CallRegister> callRegisters
+                    = callRegisterRepository.findByPatientIdAndReferredSiteIdAndIsDeletedFalseAndIsCompletedFalse(
+                    patientReference, siteReference);
+            if (!callRegisters.isEmpty()) {
+                callRegisters.forEach(callRegister -> {
+                    callRegister.setReferredSiteId(siteReference);
                 });
                 callRegisterRepository.saveAll(callRegisters);
             }

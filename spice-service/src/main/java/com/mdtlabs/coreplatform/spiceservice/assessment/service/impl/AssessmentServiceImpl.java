@@ -819,7 +819,8 @@ public class AssessmentServiceImpl implements AssessmentService {
     private void createCallRegister(AssessmentDTO assessmentDTO) {
         CallRegister callRegister = new CallRegister();
         callRegister.setMemberId(assessmentDTO.getMemberReference());
-        callRegister.setPatientId(assessmentDTO.getPatientReference());
+        callRegister.setPatientId(Objects.nonNull(assessmentDTO.getPatientReference())
+                ? assessmentDTO.getPatientReference() : assessmentDTO.getPatientId());
         callRegister.setIsInitiated(Boolean.FALSE);
         callRegister.setType(AppointmentType.ASSESSMENT);
         callRegister.setIsWrongNumber(Boolean.FALSE);

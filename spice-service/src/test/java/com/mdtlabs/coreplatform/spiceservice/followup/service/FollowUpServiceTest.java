@@ -245,7 +245,7 @@ class FollowUpServiceTest {
         TestDataProvider.getDateUtilStaticMock();
         when(callRegisterRepository.getScreeningCallRegisterPatientIds(
                 anyString(), anyString(), anyBoolean(), anyList(),
-                anyInt(), anyString(), anyString(), anyList()))
+                anyInt(), anyString(), anyString()))
                 .thenReturn(callRegisterPatientIds);
         when(fhirServiceApiInterface.getPatientNcdListBySearchText(anyString(), anyString(),
                 any(PatientRequestDTO.class))).thenReturn(patientDetailsMap);
@@ -278,7 +278,7 @@ class FollowUpServiceTest {
         when(callRegistersPage.getContent()).thenReturn(callRegisters);
         when(callRegisterRepository.getScreeningCallRegister(
                 anyString(), anyString(), anyBoolean(), anyList(),
-                anyInt(), anyString(), anyString(), anyList(), any(Pageable.class)))
+                anyInt(), anyString(), anyString(), any(Pageable.class)))
                 .thenReturn(callRegistersPage);
         when(fhirServiceApiInterface.getPatientNcdListBySearchText(anyString(), anyString(), any(PatientRequestDTO.class)))
                 .thenReturn(patientDetailsMap);
@@ -311,7 +311,7 @@ class FollowUpServiceTest {
         TestDataProvider.getDateUtilStaticMock();
         when(callRegisterRepository.getAssessmentCallRegisterPatientIds(
                 anyString(), anyString(), anyBoolean(), anyList(),
-                anyInt(), anyString(), anyString(), anyList()))
+                anyInt(), anyString(), anyString()))
                 .thenReturn(callRegisterPatientIds);
         when(fhirServiceApiInterface.getPatientNcdListBySearchText(anyString(), anyString(),
                 any(PatientRequestDTO.class))).thenReturn(patientDetailsMap);
@@ -345,7 +345,7 @@ class FollowUpServiceTest {
         when(callRegistersPage.getContent()).thenReturn(callRegisters);
         when(callRegisterRepository.getAssessmentCallRegister(
                 anyString(), anyString(), anyBoolean(), anyList(),
-                anyInt(), anyString(), anyString(), anyList(), any(Pageable.class)))
+                anyInt(), anyString(), anyString(), any(Pageable.class)))
                 .thenReturn(callRegistersPage);
         when(fhirServiceApiInterface.getPatientNcdListBySearchText(anyString(), anyString(), any(PatientRequestDTO.class)))
                 .thenReturn(patientDetailsMap);
@@ -377,7 +377,7 @@ class FollowUpServiceTest {
         TestDataProvider.getDateUtilStaticMock();
         when(callRegisterRepository.getLostToFollowUpCallRegisterPatientIds(
                 anyString(), anyString(), anyBoolean(), anyList(),
-                anyInt(), anyString(), anyString(), anyList()))
+                anyInt(), anyString(), anyString()))
                 .thenReturn(callRegisterPatientIds);
         when(fhirServiceApiInterface.getPatientNcdListBySearchText(anyString(), anyString(),
                 any(PatientRequestDTO.class))).thenReturn(patientDetailsMap);
@@ -411,7 +411,7 @@ class FollowUpServiceTest {
         when(callRegistersPage.getContent()).thenReturn(callRegisters);
         when(callRegisterRepository.getLostToFollowUpCallRegister(
                 anyString(), anyString(), anyBoolean(), anyList(),
-                anyInt(), anyString(), anyString(), anyList(), any(Pageable.class)))
+                anyInt(), anyString(), anyString(), any(Pageable.class)))
                 .thenReturn(callRegistersPage);
         when(fhirServiceApiInterface.getPatientNcdListBySearchText(anyString(), anyString(), any(PatientRequestDTO.class)))
                 .thenReturn(patientDetailsMap);
@@ -443,7 +443,7 @@ class FollowUpServiceTest {
         TestDataProvider.getDateUtilStaticMock();
         when(callRegisterRepository.getMedicalReviewFollowUpCallRegisterPatientIds(
                 anyString(), anyString(), anyBoolean(), anyList(),
-                anyInt(), anyString(), anyString(), anyList()))
+                anyInt(), anyString(), anyString()))
                 .thenReturn(callRegisterPatientIds);
         when(fhirServiceApiInterface.getPatientNcdListBySearchText(anyString(), anyString(),
                 any(PatientRequestDTO.class))).thenReturn(patientDetailsMap);
@@ -477,7 +477,7 @@ class FollowUpServiceTest {
         when(callRegistersPage.getContent()).thenReturn(callRegisters);
         when(callRegisterRepository.getMedicalReviewFollowUpCallRegister(
                 anyString(), anyString(), anyBoolean(), anyList(),
-                anyInt(), anyString(), anyString(), anyList(), any(Pageable.class)))
+                anyInt(), anyString(), anyString(), any(Pageable.class)))
                 .thenReturn(callRegistersPage);
         when(fhirServiceApiInterface.getPatientNcdListBySearchText(anyString(), anyString(), any(PatientRequestDTO.class)))
                 .thenReturn(patientDetailsMap);

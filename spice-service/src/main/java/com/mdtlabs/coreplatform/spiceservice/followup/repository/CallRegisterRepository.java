@@ -60,7 +60,7 @@ public interface CallRegisterRepository extends JpaRepository<CallRegister, Long
             "(crd.call_date >= :startDate and crd.call_date <= :endDate)) " +
             "and cr.type in (:appointmentTypes)";
 
-    String GET_CALL_REGISTERS_BY_PATIENT_IDS = "SELECT CR.*, VILLAGE.ID AS VILLAGE_ID, VILLAGE.NAME AS VILLAGE_NAME, " +
+    String GET_CALL_REGISTERS_BY_PATIENT_IDS = " SELECT CR.*, VILLAGE.ID AS VILLAGE_ID, VILLAGE.NAME AS VILLAGE_NAME, " +
             " HF.ID AS HEALTH_FACILITY_ID, HF.NAME AS HEALTH_FACILITY_NAME, CF.ID AS CHIEFDOM_ID, " +
             " CF.NAME AS CHIEFDOM_NAME, DT.ID AS DISTRICT_ID, DT.NAME AS DISTRICT_NAME, " +
             " CASE WHEN CAST(CR.NEXT_BG_ASSESSMENT_DATE AS DATE) IS NULL THEN CR.NEXT_BP_ASSESSMENT_DATE " +
@@ -69,7 +69,7 @@ public interface CallRegisterRepository extends JpaRepository<CallRegister, Long
             " CAST(CR.NEXT_BP_ASSESSMENT_DATE AS DATE) <= CURRENT_DATE " +
             " THEN CR.NEXT_BP_ASSESSMENT_DATE ELSE CR.NEXT_BG_ASSESSMENT_DATE END AS ASSESSMENT_DATE, " +
             " CASE WHEN CAST(CR.NEXT_MEDICAL_REVIEW_DATE AS TIMESTAMP) <= (CURRENT_TIMESTAMP - INTERVAL '90 day') " +
-            " THEN CAST(CR.NEXT_MEDICAL_REVIEW_DATE AS TIMESTAMP) ELSE NULL END AS NEXT_MEDICAL_REVIEW_DATE, " +
+            " THEN CAST(CR.NEXT_MEDICAL_REVIEW_DATE AS TIMESTAMP) ELSE NULL END AS MEDICAL_REVIEW_DATE, " +
             " CASE WHEN CAST(CR.NEXT_BG_ASSESSMENT_DATE AS TIMESTAMP) <= (CURRENT_TIMESTAMP - INTERVAL '90 day') " +
             " THEN CAST(CR.NEXT_BG_ASSESSMENT_DATE AS TIMESTAMP) ELSE NULL END AS NEXT_BG_ASSESSMENT_DATE, " +
             " CASE WHEN CAST(CR.NEXT_BP_ASSESSMENT_DATE AS TIMESTAMP) <= (CURRENT_TIMESTAMP - INTERVAL '90 day') " +
@@ -98,8 +98,7 @@ public interface CallRegisterRepository extends JpaRepository<CallRegister, Long
             " THEN 0 ELSE CR.ATTEMPTS END) IN (:retryAttempts)) OR ((:callRegisterCount) = 0 " +
             " AND CR.ATTEMPTS IS NULL)) " +
             " AND (CAST(:startDate AS DATE) IS NULL OR CR.SCREENING_DATE_TIME >= CAST(:startDate AS DATE)) " +
-            " AND (CAST(:endDate AS DATE) IS NULL OR CR.SCREENING_DATE_TIME <= CAST(:endDate AS DATE)) " +
-            " AND (COALESCE(:villageIds) IS NULL OR CR.VILLAGE_ID IN (:villageIds)) ";
+            " AND (CAST(:endDate AS DATE) IS NULL OR CR.SCREENING_DATE_TIME <= CAST(:endDate AS DATE)) ";
 
     String GET_PATIENTS_BY_SCREENING_DATE_TIME = "SELECT CR.*, VILLAGE.ID AS VILLAGE_ID, VILLAGE.NAME AS VILLAGE_NAME, " +
             " HF.ID AS HEALTH_FACILITY_ID, HF.NAME AS HEALTH_FACILITY_NAME, CF.ID AS CHIEFDOM_ID, " +
@@ -114,8 +113,7 @@ public interface CallRegisterRepository extends JpaRepository<CallRegister, Long
             " THEN 0 ELSE CR.ATTEMPTS END) IN (:retryAttempts)) OR ((:callRegisterCount) = 0 " +
             " AND CR.ATTEMPTS IS NULL)) " +
             " AND (CAST(:startDate AS DATE) IS NULL OR CR.SCREENING_DATE_TIME >= CAST(:startDate AS DATE)) " +
-            " AND (CAST(:endDate AS DATE) IS NULL OR CR.SCREENING_DATE_TIME <= CAST(:endDate AS DATE)) " +
-            " AND (COALESCE(:villageIds) IS NULL OR CR.VILLAGE_ID IN (:villageIds)) ";
+            " AND (CAST(:endDate AS DATE) IS NULL OR CR.SCREENING_DATE_TIME <= CAST(:endDate AS DATE)) ";
 
     String GET_PATIENT_IDS_BY_ASSESSMENT_DATE_TIME = " SELECT CR.PATIENT_ID FROM CALL_REGISTER CR " +
             " WHERE (COALESCE(:referredSiteId) is null OR CR.REFERRED_SITE_ID = :referredSiteId) " +
@@ -133,8 +131,7 @@ public interface CallRegisterRepository extends JpaRepository<CallRegister, Long
             " THEN CR.NEXT_BG_ASSESSMENT_DATE >= CAST(:startDate AS DATE) AND CR.NEXT_BG_ASSESSMENT_DATE <= CAST(:endDate AS DATE) " +
             " WHEN CR.NEXT_BP_ASSESSMENT_DATE > CR.NEXT_BG_ASSESSMENT_DATE AND CR.NEXT_BP_ASSESSMENT_DATE <= CURRENT_DATE " +
             " THEN CR.NEXT_BP_ASSESSMENT_DATE >= CAST(:startDate AS DATE) AND CR.NEXT_BP_ASSESSMENT_DATE <= CAST(:endDate AS DATE) " +
-            " ELSE CR.NEXT_BG_ASSESSMENT_DATE >= CAST(:startDate AS DATE) AND CR.NEXT_BG_ASSESSMENT_DATE <= CAST(:endDate AS DATE) END ) " +
-            " AND (COALESCE(:villageIds) IS NULL OR CR.VILLAGE_ID IN (:villageIds)) ";
+            " ELSE CR.NEXT_BG_ASSESSMENT_DATE >= CAST(:startDate AS DATE) AND CR.NEXT_BG_ASSESSMENT_DATE <= CAST(:endDate AS DATE) END ) ";
 
     String GET_ASSESSMENT_CALL_REGISTERS = " SELECT CR.*, VILLAGE.ID AS VILLAGE_ID, VILLAGE.NAME AS VILLAGE_NAME, " +
             " HF.ID AS HEALTH_FACILITY_ID, HF.NAME AS HEALTH_FACILITY_NAME, CF.ID AS CHIEFDOM_ID, " +
@@ -164,8 +161,7 @@ public interface CallRegisterRepository extends JpaRepository<CallRegister, Long
             " THEN CR.NEXT_BG_ASSESSMENT_DATE >= CAST(:startDate AS DATE) AND CR.NEXT_BG_ASSESSMENT_DATE <= CAST(:endDate AS DATE) " +
             " WHEN CR.NEXT_BP_ASSESSMENT_DATE > CR.NEXT_BG_ASSESSMENT_DATE AND CR.NEXT_BP_ASSESSMENT_DATE <= CURRENT_DATE " +
             " THEN CR.NEXT_BP_ASSESSMENT_DATE >= CAST(:startDate AS DATE) AND CR.NEXT_BP_ASSESSMENT_DATE <= CAST(:endDate AS DATE) " +
-            " ELSE CR.NEXT_BG_ASSESSMENT_DATE >= CAST(:startDate AS DATE) AND CR.NEXT_BG_ASSESSMENT_DATE <= CAST(:endDate AS DATE) END ) " +
-            " AND (COALESCE(:villageIds) IS NULL OR CR.VILLAGE_ID IN (:villageIds)) ";
+            " ELSE CR.NEXT_BG_ASSESSMENT_DATE >= CAST(:startDate AS DATE) AND CR.NEXT_BG_ASSESSMENT_DATE <= CAST(:endDate AS DATE) END ) ";
 
     String GET_LOST_TO_FOLLOWUP_PATIENT_IDS = " SELECT CR.PATIENT_ID FROM CALL_REGISTER CR " +
             " WHERE (COALESCE(:referredSiteId) is null OR CR.REFERRED_SITE_ID = :referredSiteId) " +
@@ -201,13 +197,12 @@ public interface CallRegisterRepository extends JpaRepository<CallRegister, Long
             " THEN CAST(CR.NEXT_BP_ASSESSMENT_DATE AS TIMESTAMP) ELSE NULL END , " +
             " CASE WHEN CAST(CR.NEXT_BG_ASSESSMENT_DATE AS TIMESTAMP) <= (CURRENT_TIMESTAMP - INTERVAL '90 day') " +
             " THEN CAST(CR.NEXT_BG_ASSESSMENT_DATE AS TIMESTAMP) ELSE NULL END) " +
-            " <= (CAST(:endDate AS TIMESTAMP) - INTERVAL '90 day'))) " +
-            " AND (COALESCE(:villageIds) IS NULL OR CR.VILLAGE_ID IN (:villageIds)) ";
+            " <= (CAST(:endDate AS TIMESTAMP) - INTERVAL '90 day'))) ";
 
     String GET_LOST_TO_FOLLOWUP_CALL_REGISTERS = " SELECT CR.*, " +
             " CASE WHEN CR.IS_COMPLETED = FALSE THEN CR.ID ELSE NULL END AS ID, " +
             " CASE WHEN CAST(CR.NEXT_MEDICAL_REVIEW_DATE AS TIMESTAMP) <= (CURRENT_TIMESTAMP - INTERVAL '90 day') " +
-            " THEN CAST(CR.NEXT_MEDICAL_REVIEW_DATE AS TIMESTAMP) ELSE NULL END AS NEXT_MEDICAL_REVIEW_DATE, " +
+            " THEN CAST(CR.NEXT_MEDICAL_REVIEW_DATE AS TIMESTAMP) ELSE NULL END AS MEDICAL_REVIEW_DATE, " +
             " CASE WHEN CAST(CR.NEXT_BG_ASSESSMENT_DATE AS TIMESTAMP) <= (CURRENT_TIMESTAMP - INTERVAL '90 day') " +
             " THEN CAST(CR.NEXT_BG_ASSESSMENT_DATE AS TIMESTAMP) ELSE NULL END AS NEXT_BG_ASSESSMENT_DATE, " +
             " CASE WHEN CAST(CR.NEXT_BP_ASSESSMENT_DATE AS TIMESTAMP) <= (CURRENT_TIMESTAMP - INTERVAL '90 day') " +
@@ -266,8 +261,7 @@ public interface CallRegisterRepository extends JpaRepository<CallRegister, Long
             " THEN CAST(CR.NEXT_BP_ASSESSMENT_DATE AS TIMESTAMP) ELSE NULL END , " +
             " CASE WHEN CAST(CR.NEXT_BG_ASSESSMENT_DATE AS TIMESTAMP) <= (CURRENT_TIMESTAMP - INTERVAL '90 day') " +
             " THEN CAST(CR.NEXT_BG_ASSESSMENT_DATE AS TIMESTAMP) ELSE NULL END) " +
-            " <= (CAST(:endDate AS TIMESTAMP) - INTERVAL '90 day'))) " +
-            " AND (COALESCE(:villageIds) IS NULL OR CR.VILLAGE_ID IN (:villageIds)) ";
+            " <= (CAST(:endDate AS TIMESTAMP) - INTERVAL '90 day'))) ";
 
     String GET_MEDICAL_REVIEW_FOLLOWUP_PATIENT_IDS = "SELECT CR.PATIENT_ID FROM CALL_REGISTER CR " +
             " WHERE (COALESCE(:referredSiteId) is null OR CR.REFERRED_SITE_ID = :referredSiteId) " +
@@ -278,8 +272,7 @@ public interface CallRegisterRepository extends JpaRepository<CallRegister, Long
             " AND (CAST(:startDate AS DATE) IS NULL OR CR.NEXT_MEDICAL_REVIEW_DATE >= CAST(:startDate AS DATE)) " +
             " AND (CAST(:endDate AS DATE) IS NULL OR CR.NEXT_MEDICAL_REVIEW_DATE <= CAST(:endDate AS DATE)) " +
             " AND (CAST(CR.NEXT_MEDICAL_REVIEW_DATE AS DATE) IS NOT NULL AND " +
-            " CAST(CR.NEXT_MEDICAL_REVIEW_DATE AS DATE) <= CURRENT_DATE) " +
-            " AND (COALESCE(:villageIds) IS NULL OR CR.VILLAGE_ID IN (:villageIds)) ";
+            " CAST(CR.NEXT_MEDICAL_REVIEW_DATE AS DATE) <= CURRENT_DATE) ";
 
     String GET_MEDICAL_REVIEW_FOLLOWUP_LIST = "SELECT CR.*, VILLAGE.ID AS VILLAGE_ID, VILLAGE.NAME AS VILLAGE_NAME, " +
             " HF.ID AS HEALTH_FACILITY_ID, HF.NAME AS HEALTH_FACILITY_NAME, CF.ID AS CHIEFDOM_ID, " +
@@ -296,8 +289,7 @@ public interface CallRegisterRepository extends JpaRepository<CallRegister, Long
             " AND (CAST(:startDate AS DATE) IS NULL OR CR.NEXT_MEDICAL_REVIEW_DATE >= CAST(:startDate AS DATE)) " +
             " AND (CAST(:endDate AS DATE) IS NULL OR CR.NEXT_MEDICAL_REVIEW_DATE <= CAST(:endDate AS DATE)) " +
             " AND (CAST(CR.NEXT_MEDICAL_REVIEW_DATE AS DATE) IS NOT NULL AND " +
-            " CAST(CR.NEXT_MEDICAL_REVIEW_DATE AS DATE) <= CURRENT_DATE) " +
-            " AND (COALESCE(:villageIds) IS NULL OR CR.VILLAGE_ID IN (:villageIds)) ";
+            " CAST(CR.NEXT_MEDICAL_REVIEW_DATE AS DATE) <= CURRENT_DATE) ";
 
     String FETCH_ALL_CALL_REGISTERS = "SELECT CR.*, VILLAGE.ID AS VILLAGE_ID, VILLAGE.NAME AS VILLAGE_NAME, " +
             " HF.ID AS HEALTH_FACILITY_ID, HF.NAME AS HEALTH_FACILITY_NAME, CF.ID AS CHIEFDOM_ID, " +
@@ -308,7 +300,7 @@ public interface CallRegisterRepository extends JpaRepository<CallRegister, Long
             " CAST(CR.NEXT_BP_ASSESSMENT_DATE AS DATE) <= CAST(:currentSyncTime AS DATE) " +
             " THEN CR.NEXT_BP_ASSESSMENT_DATE ELSE CR.NEXT_BG_ASSESSMENT_DATE END AS ASSESSMENT_DATE, " +
             " CASE WHEN CAST(CR.NEXT_MEDICAL_REVIEW_DATE AS TIMESTAMP) <= (CAST(:currentSyncTime AS TIMESTAMP) - INTERVAL '90 day') " +
-            " THEN CAST(CR.NEXT_MEDICAL_REVIEW_DATE AS TIMESTAMP) ELSE NULL END AS NEXT_MEDICAL_REVIEW_DATE, " +
+            " THEN CAST(CR.NEXT_MEDICAL_REVIEW_DATE AS TIMESTAMP) ELSE NULL END AS MEDICAL_REVIEW_DATE, " +
             " CASE WHEN CAST(CR.NEXT_BG_ASSESSMENT_DATE AS TIMESTAMP) <= (CAST(:currentSyncTime AS TIMESTAMP) - INTERVAL '90 day') " +
             " THEN CAST(CR.NEXT_BG_ASSESSMENT_DATE AS TIMESTAMP) ELSE NULL END AS NEXT_BG_ASSESSMENT_DATE, " +
             " CASE WHEN CAST(CR.NEXT_BP_ASSESSMENT_DATE AS TIMESTAMP) <= (CAST(:currentSyncTime AS TIMESTAMP) - INTERVAL '90 day') " +
@@ -457,8 +449,7 @@ public interface CallRegisterRepository extends JpaRepository<CallRegister, Long
                                                                  @Param(Constants.RETRY_ATTEMPTS) List<Integer> retryAttempts,
                                                                  @Param(Constants.CALL_REGISTER_COUNT) int callRegisterCount,
                                                                  @Param(Constants.START_DATE) String startDate,
-                                                                 @Param(Constants.END_DATE) String endDate,
-                                                                 @Param(Constants.VILLAGE_IDS) List<String> villageIds);
+                                                                 @Param(Constants.END_DATE) String endDate);
 
     /**
      * Fetch the call register details from the call register. It includes the chiefdom, district, health facility,
@@ -478,7 +469,6 @@ public interface CallRegisterRepository extends JpaRepository<CallRegister, Long
                                                        @Param(Constants.CALL_REGISTER_COUNT) int callRegisterCount,
                                                        @Param(Constants.START_DATE) String startDate,
                                                        @Param(Constants.END_DATE) String endDate,
-                                                       @Param(Constants.VILLAGE_IDS) List<String> villageIds,
                                                        Pageable pageable);
 
     /**
@@ -501,8 +491,7 @@ public interface CallRegisterRepository extends JpaRepository<CallRegister, Long
                                                         @Param(Constants.RETRY_ATTEMPTS) List<Integer> retryAttempts,
                                                         @Param(Constants.CALL_REGISTER_COUNT) int callRegisterCount,
                                                         @Param(Constants.START_DATE) String startDate,
-                                                        @Param(Constants.END_DATE) String endDate,
-                                                        @Param(Constants.VILLAGE_IDS) List<String> villageIds);
+                                                        @Param(Constants.END_DATE) String endDate);
 
     /**
      * Fetch the assessment call register details from the call register. It includes the chiefdom, district,
@@ -526,7 +515,6 @@ public interface CallRegisterRepository extends JpaRepository<CallRegister, Long
                                                         @Param(Constants.CALL_REGISTER_COUNT) int callRegisterCount,
                                                         @Param(Constants.START_DATE) String startDate,
                                                         @Param(Constants.END_DATE) String endDate,
-                                                        @Param(Constants.VILLAGE_IDS) List<String> villageIds,
                                                         Pageable pageable);
 
     /**
@@ -548,8 +536,7 @@ public interface CallRegisterRepository extends JpaRepository<CallRegister, Long
                                                             @Param(Constants.RETRY_ATTEMPTS) List<Integer> retryAttempts,
                                                             @Param(Constants.CALL_REGISTER_COUNT) int callRegisterCount,
                                                             @Param(Constants.START_DATE) String startDate,
-                                                            @Param(Constants.END_DATE) String endDate,
-                                                            @Param(Constants.VILLAGE_IDS) List<String> villageIds);
+                                                            @Param(Constants.END_DATE) String endDate);
 
     /**
      * Fetch the lost to follow up call register details from the call register. It includes the chiefdom, district,
@@ -572,7 +559,6 @@ public interface CallRegisterRepository extends JpaRepository<CallRegister, Long
                                                             @Param(Constants.CALL_REGISTER_COUNT) int callRegisterCount,
                                                             @Param(Constants.START_DATE) String startDate,
                                                             @Param(Constants.END_DATE) String endDate,
-                                                            @Param(Constants.VILLAGE_IDS) List<String> villageIds,
                                                             Pageable pageable);
 
 
@@ -596,8 +582,7 @@ public interface CallRegisterRepository extends JpaRepository<CallRegister, Long
                                                                    @Param(Constants.RETRY_ATTEMPTS) List<Integer> retryAttempts,
                                                                    @Param(Constants.CALL_REGISTER_COUNT) int callRegisterCount,
                                                                    @Param(Constants.START_DATE) String startDate,
-                                                                   @Param(Constants.END_DATE) String endDate,
-                                                                   @Param(Constants.VILLAGE_IDS) List<String> villageIds);
+                                                                   @Param(Constants.END_DATE) String endDate);
 
     /**
      * Fetch the assessment call register details from the call register. It includes the chiefdom, district,
@@ -621,7 +606,6 @@ public interface CallRegisterRepository extends JpaRepository<CallRegister, Long
                                                                    @Param(Constants.CALL_REGISTER_COUNT) int callRegisterCount,
                                                                    @Param(Constants.START_DATE) String startDate,
                                                                    @Param(Constants.END_DATE) String endDate,
-                                                                   @Param(Constants.VILLAGE_IDS) List<String> villageIds,
                                                                    Pageable pageable);
 
     /**
@@ -658,6 +642,17 @@ public interface CallRegisterRepository extends JpaRepository<CallRegister, Long
      * @param userId of the call register.
      * @return the list of call register entities
      */
-    List<CallRegister> findByUpdatedByAndIsInitiatedTrueAndIsDeletedFalse(Long userId);
+    List<CallRegister> findByUserIdAndIsInitiatedTrueAndIsDeletedFalse(Long userId);
 
+    /**
+     * <p>
+     * This method used to retrieve list of call register entities based on the patient id and site id
+     * </p>
+     *
+     * @param patientReference patient id to fetch call registers.
+     * @param siteReference site id to fetch call registers
+     * @return the list of call register entities
+     */
+    List<CallRegister> findByPatientIdAndReferredSiteIdAndIsDeletedFalseAndIsCompletedFalse(String patientReference,
+                                                                                            String siteReference);
 }

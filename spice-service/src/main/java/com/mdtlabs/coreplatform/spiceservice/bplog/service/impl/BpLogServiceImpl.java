@@ -159,7 +159,8 @@ public class BpLogServiceImpl implements BpLogService {
 	private void createCallRegister(AssessmentDTO assessmentDTO) {
 		CallRegister callRegister = new CallRegister();
 		callRegister.setMemberId(assessmentDTO.getMemberReference());
-		callRegister.setPatientId(assessmentDTO.getPatientId());
+		callRegister.setPatientId(Objects.nonNull(assessmentDTO.getPatientId())
+				? assessmentDTO.getPatientId() : assessmentDTO.getPatientReference());
 		callRegister.setIsInitiated(Boolean.FALSE);
 		callRegister.setType(AppointmentType.ASSESSMENT);
 		callRegister.setIsWrongNumber(Boolean.FALSE);
