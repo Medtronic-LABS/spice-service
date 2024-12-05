@@ -75,7 +75,7 @@ public class InvestigationServiceImpl implements InvestigationService {
     @Override
     public LabTestHistoryDTO getHistoryInvestigatedDetails(RequestDTO requestDTO) {
         return fhirServiceApiInterface.getHistoryInvestigatedDetails(CommonUtil.getAuthToken(),
-                CommonUtil.getClient(), requestDTO);
+                CommonUtil.getClient(), requestDTO, CommonUtil.getTenantId());
     }
 
     /**

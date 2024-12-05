@@ -116,7 +116,7 @@ class InvestigationServiceImplTest {
         TestDataProvider.init();
         //when
         TestDataProvider.getStaticMock();
-        when(fhirServiceApiInterface.getHistoryInvestigatedDetails("BearerTest", "mob", requestDTO))
+        when(fhirServiceApiInterface.getHistoryInvestigatedDetails("BearerTest", "mob", requestDTO, 1l))
                .thenReturn(labTestHistoryDTO);
         //then
         LabTestHistoryDTO actualLabTestDTO = investigationService.getHistoryInvestigatedDetails(requestDTO);

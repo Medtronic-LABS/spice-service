@@ -834,7 +834,8 @@ public interface FhirServiceApiInterface {
      */
     @PostMapping("investigation/history-list")
     LabTestHistoryDTO getHistoryInvestigatedDetails(@RequestHeader("Authorization") String token,
-                             @RequestHeader("client") String client, @RequestBody RequestDTO requestDTO);
+                             @RequestHeader("client") String client, @RequestBody RequestDTO requestDTO,
+                                                    @RequestHeader("tenantId") Long tenantId);
 
     /**
      * <p>
