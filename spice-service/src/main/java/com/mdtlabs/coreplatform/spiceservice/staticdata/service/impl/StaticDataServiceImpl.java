@@ -1,6 +1,7 @@
 package com.mdtlabs.coreplatform.spiceservice.staticdata.service.impl;
 
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.Comparator;
 import java.util.HashMap;
 import java.util.HashSet;
@@ -453,15 +454,15 @@ public class StaticDataServiceImpl implements StaticDataService {
                 : cultureId;
 
         List<ClinicalWorkflow> selectedClinicalWorkflows = healthFacility.getClinicalWorkflows();
-        List<ClinicalWorkflow> customizedWorkflows = healthFacility.getCustomizedWorkflows();
+        List<ClinicalWorkflow> customizedWorkflows = Objects.isNull(healthFacility.getCustomizedWorkflows()) ?
+                new ArrayList<>() : healthFacility.getCustomizedWorkflows();
         Map<String, String> consentForms = new HashMap<>();
-        if (!Objects.isNull(customizedWorkflows) && !customizedWorkflows.isEmpty()) {
             SearchRequestDTO request = new SearchRequestDTO();
             Map<Long, ClinicalWorkflow> customizedWorkflowMap = new HashMap<>();
             customizedWorkflows.forEach(workflow -> {
                 customizedWorkflowMap.put(workflow.getId(), workflow);
             });
-            request.setWorkflowIds(customizedWorkflows.stream().map(BaseEntity::getId).toList());
+            request.setWorkflowIds(customizedWorkflows.isEmpty() ? null : customizedWorkflows.stream().map(BaseEntity::getId).toList());
             request.setDistrictId(healthFacility.getDistrict().getId());
 
             List<WorkflowCustomization> workflowCustomizations = adminServiceApiInterface.getWorkflowCustomization(
@@ -483,7 +484,6 @@ public class StaticDataServiceImpl implements StaticDataService {
                 }
             }
             response.setCustomizedWorkflow(customizedModules);
-        }
         List<ClinicalWorkflow> unSelectedClinicalWorkflows = adminServiceApiInterface.getUnSelectedClinicalWorkFlows(CommonUtil.getAuthToken(), UserSelectedTenantContextHolder.get(),
                 selectedClinicalWorkflows.stream().map(BaseEntity::getId).toList());
 
