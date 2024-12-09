@@ -5,6 +5,7 @@ import java.util.Date;
 import java.util.Map;
 import java.util.Objects;
 
+import com.mdtlabs.coreplatform.commonservice.common.model.dto.UserContextDTO;
 import org.modelmapper.Conditions;
 import org.modelmapper.ModelMapper;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -40,7 +41,7 @@ public class DeviceDetailsServiceImpl implements DeviceDetailsService {
         DeviceDetails response;
         ModelMapper mapper = new ModelMapper();
         mapper.getConfiguration().setPropertyCondition(Conditions.isNotNull());
-        UserDTO userDto = UserContextHolder.getUserDto();
+        UserContextDTO userDto = UserContextHolder.getUserDto();
         DeviceDetails existingDeviceDetails = deviceDetailsRepository
                 .findByUserIdAndTenantIdAndDeviceIdAndIsDeletedFalseAndIsActiveTrue(userDto.getId(), deviceDetails.getTenantId(),
                         deviceDetails.getDeviceId());
