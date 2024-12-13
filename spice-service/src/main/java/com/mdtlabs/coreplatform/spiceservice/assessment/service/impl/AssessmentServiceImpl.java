@@ -1,5 +1,6 @@
 package com.mdtlabs.coreplatform.spiceservice.assessment.service.impl;
 
+import com.mdtlabs.coreplatform.commonservice.common.model.dto.MetaDataDTO;
 import com.mdtlabs.coreplatform.commonservice.common.util.DateUtil;
 import com.mdtlabs.coreplatform.commonservice.common.contexts.UserContextHolder;
 import com.mdtlabs.coreplatform.commonservice.common.contexts.UserSelectedTenantContextHolder;
@@ -9,7 +10,6 @@ import com.mdtlabs.coreplatform.commonservice.common.model.dto.SmsDTO;
 import com.mdtlabs.coreplatform.commonservice.common.model.dto.UserResponseDTO;
 import com.mdtlabs.coreplatform.commonservice.common.model.entity.RedRiskNotification;
 import com.mdtlabs.coreplatform.commonservice.common.model.entity.SMSTemplate;
-import com.mdtlabs.coreplatform.commonservice.common.util.StringUtil;
 import com.mdtlabs.coreplatform.spiceservice.apiinterface.NotificationApiInterface;
 import com.mdtlabs.coreplatform.spiceservice.apiinterface.UserServiceApiInterface;
 import com.mdtlabs.coreplatform.spiceservice.common.Constants;
@@ -24,23 +24,18 @@ import com.mdtlabs.coreplatform.spiceservice.common.dto.PregnancyInfo;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.RequestDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.enumeration.InteractionMode;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.GlucoseLogDTO;
-import com.mdtlabs.coreplatform.spiceservice.common.dto.PatientDTO;
-import com.mdtlabs.coreplatform.spiceservice.common.dto.ProvenanceDTO;
-import com.mdtlabs.coreplatform.spiceservice.common.dto.RequestDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.RiskAlgorithmDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.ScreeningLogRequestDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.pregnancy.PregnancySymptomDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.model.CallRegister;
 import com.mdtlabs.coreplatform.spiceservice.common.model.Message;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.ScreeningLog;
-import com.mdtlabs.coreplatform.spiceservice.common.model.Symptom;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.SymptomDTO;
 import com.mdtlabs.coreplatform.spiceservice.customizedmodules.service.CustomizedModulesService;
 import com.mdtlabs.coreplatform.spiceservice.followup.repository.CallRegisterRepository;
 import com.mdtlabs.coreplatform.spiceservice.followup.service.FollowUpService;
 import org.modelmapper.ModelMapper;
 import com.mdtlabs.coreplatform.spiceservice.staticdata.service.StaticDataService;
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 
@@ -56,6 +51,7 @@ import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
 import java.util.Date;
+import java.util.Map;
 import java.util.Objects;
 import java.util.stream.Collectors;
 
@@ -68,6 +64,8 @@ import java.util.stream.Collectors;
  */
 @Service
 public class AssessmentServiceImpl implements AssessmentService {
+
+    private final ModelMapper modelMapper = new ModelMapper();
 
     private final FhirServiceApiInterface fhirServiceApiInterface;
 
@@ -564,7 +562,7 @@ public class AssessmentServiceImpl implements AssessmentService {
         }
         boolean existingRiskLevel = Constants.HIGH.equals(screeningLog.getRiskLevel());
         String riskLevel = calculateRiskLevel(assessmentDTO, screeningLog);
-        String riskMessage = setRiskMessage(riskLevel, cultureId);
+        String riskMessage = setRiskMessage(riskLevel);
         boolean isRedRisk = Constants.HIGH.equals(riskLevel);
         Boolean pregnancyRedRisk = setPregnancySymptoms(assessmentDTO.getPregnancyAnc());
         calculateMentalhealthRiskLevel(assessmentDTO);
@@ -572,7 +570,7 @@ public class AssessmentServiceImpl implements AssessmentService {
             riskLevel = Constants.HIGH;
             assessmentDTO.setRiskLevel(riskLevel);
             assessmentDTO.getPregnancyAnc().setIsPregnancyRisk(Boolean.TRUE);
-            riskMessage = setRiskMessage(riskLevel, cultureId);
+            riskMessage = setRiskMessage(riskLevel);
         } else if (Boolean.FALSE.equals(pregnancyRedRisk) && (assessmentDTO.getBioMetrics().getAge() < 18 ||
                 assessmentDTO.getBioMetrics().getAge() > 35)) {
             assessmentDTO.getPregnancyAnc().setIsPregnancyRisk(Constants.BOOLEAN_TRUE);
@@ -663,18 +661,14 @@ public class AssessmentServiceImpl implements AssessmentService {
      * @param riskLevel {@link String} risk level is given
      * @return String {@link String} risk message is returned
      */
-    private String setRiskMessage(String riskLevel, Long cultureId) {
+    private String setRiskMessage(String riskLevel) {
         Logger.logInfo("In AssessmentServiceImpl, set risk message");
-        staticDataService.getMessages();
-        if (com.mdtlabs.coreplatform.spiceservice.common.CommonUtil.getCommonListsInstance().getCultureValuesMap().isEmpty()) {
-            staticDataService.getCultureValues();
-        }
-        Message redRiskMessage = com.mdtlabs.coreplatform.spiceservice.common.CommonUtil.getCommonListsInstance().getMessages().stream().filter(message -> message.getCategory().equals(riskLevel))
-                .findFirst().orElse(com.mdtlabs.coreplatform.spiceservice.common.CommonUtil.getCommonListsInstance().getMessages().stream().filter(message -> message.getCategory()
+        List<MetaDataDTO> messageMetaData = staticDataService.getMessageMetaData();
+        MetaDataDTO redRiskMessage = messageMetaData.stream().filter(message -> message.getCategory().equals(riskLevel))
+                .findFirst().orElse(messageMetaData.stream().filter(message -> message.getCategory()
                                 .equals(Constants.MODERATE)).findFirst()
                         .orElseThrow(() -> new DataNotFoundException(20007)));
-        return com.mdtlabs.coreplatform.spiceservice.common.CommonUtil.getCommonListsInstance().getCultureValuesMap().get(cultureId).get(Constants.CULTURE_VALUE_MESSAGE)
-                .get(redRiskMessage.getId());
+        return redRiskMessage.getDisplayValue();
     }
 
     /**
@@ -749,7 +743,7 @@ public class AssessmentServiceImpl implements AssessmentService {
             assessment.setOldRecord(false);
             String riskLevel = calculateRiskLevel(assessment, screeningLog);
             isRedRisk = Constants.HIGH.equals(riskLevel);
-            String riskMessage = setRiskMessage(riskLevel, cultureId);
+            String riskMessage = setRiskMessage(riskLevel);
             assessment.setRiskLevel(riskLevel);
             assessment.setRiskMessage(riskMessage);
         }
@@ -794,7 +788,7 @@ public class AssessmentServiceImpl implements AssessmentService {
             assessment.setOldRecord(false);
             String riskLevel = calculateRiskLevel(assessment, screeningLog);
             isRedRisk = Constants.HIGH.equals(riskLevel);
-            String riskMessage = setRiskMessage(riskLevel, cultureId);
+            String riskMessage = setRiskMessage(riskLevel);
             assessment.setRiskLevel(riskLevel);
             assessment.setRiskMessage(riskMessage);
         }

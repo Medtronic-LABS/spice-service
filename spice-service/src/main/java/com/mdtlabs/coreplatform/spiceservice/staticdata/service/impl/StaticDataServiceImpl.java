@@ -203,37 +203,37 @@ public class StaticDataServiceImpl implements StaticDataService {
 
     @Autowired
     public StaticDataServiceImpl(ComorbidityRepository comorbidityRepository,
-            ComplaintsRepository complaintsRepository,
-            ComplicationRepository complicationRepository,
-            CultureRepository cultureRepository,
-            CurrentMedicationRepository currentMedicationRespository,
-            DiagnosisRepository diagnosisRepository,
-            DosageFormRepository dosageFormRepository,
-            DosageFrequencyRepository dosageFrequencyRepository,
-            FrequencyRepository frequencyRepository,
-            LifestyleRepository lifestyleRepository,
-            MedicalComplianceRepository medicalComplianceRepository,
-            ModelQuestionsRepository modelQuestionsRepository,
-            NutritionLifestyleRepository nutritionLifestyleRepository,
-            PhysicalExaminationRepository physicalExaminationRepository,
-            ReasonRepository reasonRepository,
-            RiskAlgorithmRepository riskAlgorithmRepository,
-            SymptomRepository symptomRepository,
-            UnitRepository unitRepository,
-            FrequencyTypeRepository frequencyTypeRepository,
-            AdminServiceApiInterface adminServiceApiInterface,
-            FormMetaRepository formMetaRepository,
-            UserServiceApiInterface userServiceApiInterface,
-            MenuRepository menuRepository,
-            PresentingComplaintsRepository presentingComplaintsRepository,
-            SystemicExaminationRepository systemicExaminationRepository,
-            DiseaseCategoryRepository diseaseCategoryRepository,
-            ExaminationRepository examinationRepository,
-            RedisTemplate<String, Map<String, List<MetaDataDTO>>> redisTemplate,
-            ObstetricExaminationRepository obstetricExaminationRepository,
-            MetaRepository metaRepository, FormMetaService formMetaService,
-            OrganizationUtil organizationUtil, MessageRepository messageRepository,
-            CultureValuesRepository cultureValuesRepository) {
+                                 ComplaintsRepository complaintsRepository,
+                                 ComplicationRepository complicationRepository,
+                                 CultureRepository cultureRepository,
+                                 CurrentMedicationRepository currentMedicationRespository,
+                                 DiagnosisRepository diagnosisRepository,
+                                 DosageFormRepository dosageFormRepository,
+                                 DosageFrequencyRepository dosageFrequencyRepository,
+                                 FrequencyRepository frequencyRepository,
+                                 LifestyleRepository lifestyleRepository,
+                                 MedicalComplianceRepository medicalComplianceRepository,
+                                 ModelQuestionsRepository modelQuestionsRepository,
+                                 NutritionLifestyleRepository nutritionLifestyleRepository,
+                                 PhysicalExaminationRepository physicalExaminationRepository,
+                                 ReasonRepository reasonRepository,
+                                 RiskAlgorithmRepository riskAlgorithmRepository,
+                                 SymptomRepository symptomRepository,
+                                 UnitRepository unitRepository,
+                                 FrequencyTypeRepository frequencyTypeRepository,
+                                 AdminServiceApiInterface adminServiceApiInterface,
+                                 FormMetaRepository formMetaRepository,
+                                 UserServiceApiInterface userServiceApiInterface,
+                                 MenuRepository menuRepository,
+                                 PresentingComplaintsRepository presentingComplaintsRepository,
+                                 SystemicExaminationRepository systemicExaminationRepository,
+                                 DiseaseCategoryRepository diseaseCategoryRepository,
+                                 ExaminationRepository examinationRepository,
+                                 RedisTemplate<String, Map<String, List<MetaDataDTO>>> redisTemplate,
+                                 ObstetricExaminationRepository obstetricExaminationRepository,
+                                 MetaRepository metaRepository, FormMetaService formMetaService,
+                                 OrganizationUtil organizationUtil, MessageRepository messageRepository,
+                                 CultureValuesRepository cultureValuesRepository) {
         this.formMetaRepository = formMetaRepository;
         this.userServiceApiInterface = userServiceApiInterface;
         this.menuRepository = menuRepository;
@@ -773,6 +773,12 @@ public class StaticDataServiceImpl implements StaticDataService {
             List<DosageFrequency> dosageFrequencyList = dosageFrequencyRepository.findAllByIsActiveTrueAndIsDeletedFalse();
             valuesMap.put(Constants.DOSAGE_FREQUENCY, modelMapper.map(dosageFrequencyList, new TypeToken<List<MetaDataDTO>>() {
             }.getType()));
+
+            //set messages
+            List<Message> messages = messageRepository.findByIsDeletedFalseAndIsActiveTrue();
+            valuesMap.put(Constants.META_MESSAGE, modelMapper.map(messages, new TypeToken<List<MetaDataDTO>>() {
+            }.getType()));
+
             redisTemplate.opsForValue().set(Constants.META, valuesMap);
         }
         return valuesMap;
@@ -1076,50 +1082,8 @@ public class StaticDataServiceImpl implements StaticDataService {
     /**
      * {@inheritDoc}
      */
-    public List<Message> getMessages() {
-        if (com.mdtlabs.coreplatform.spiceservice.common.CommonUtil.getCommonListsInstance().getMessages().isEmpty()) {
-            com.mdtlabs.coreplatform.spiceservice.common.CommonUtil.getCommonListsInstance().setMessages(messageRepository.findByIsDeletedFalseAndIsActiveTrue());
-        }
-        return com.mdtlabs.coreplatform.spiceservice.common.CommonUtil.getCommonListsInstance().getMessages();
-    }
-
-    /**
-     * {@inheritDoc}
-     */
-    public void getCultureValues(){
-        List<CultureValues> cultureValuesList = cultureValuesRepository.findAll();
-        Map<Long, Map<String, Map<Long, String>>> cultureValuesMap = new HashMap<>();
-        Map<Long, Map<String, Map<Long, Object>>> jsonCultureValuesMap = new HashMap<>();
-        cultureValuesList.forEach(cultureValue -> {
-            if (!Objects.isNull(cultureValue.getCultureValue())) {
-                mapCultureValuesWithCultureId(cultureValue, cultureValuesMap);
-            } else if (!Objects.isNull(cultureValue.getJsonCultureValue())) {
-                mapJSONCultureValuesWithCultureId(cultureValue, jsonCultureValuesMap);
-            }
-        });
-        com.mdtlabs.coreplatform.spiceservice.common.CommonUtil.getCommonListsInstance().setCultureValuesMap(cultureValuesMap);
-        com.mdtlabs.coreplatform.spiceservice.common.CommonUtil.getCommonListsInstance().setJsonCultureValuesMap(jsonCultureValuesMap);
-    }
-
-    /**
-     *  Map culture values with the respective culture ID.
-     * @param cultureValue List of culture values.
-     * @param cultureValuesMap Culture values mapped with the culture ID.
-     */
-    private void mapCultureValuesWithCultureId(CultureValues cultureValue, Map<Long, Map<String, Map<Long, String>>> cultureValuesMap) {
-        Map<String, Map<Long, String>> cultureValues = new HashMap<>();
-        if(cultureValuesMap.containsKey(cultureValue.getCultureId())) {
-            cultureValues = cultureValuesMap.get(cultureValue.getCultureId());
-        }
-        if (cultureValues.containsKey(cultureValue.getFormName())) {
-            cultureValues.get(cultureValue.getFormName()).put(cultureValue.getFormDataId(),
-                    cultureValue.getCultureValue());
-        } else {
-            Map<Long, String> cultureMap = new HashMap<>();
-            cultureMap.put(cultureValue.getFormDataId(), cultureValue.getCultureValue());
-            cultureValues.put(cultureValue.getFormName(), cultureMap);
-        }
-        cultureValuesMap.put(cultureValue.getCultureId(), cultureValues);
+    public List<MetaDataDTO> getMessageMetaData() {
+        return setMetaDateCache().get(Constants.META_MESSAGE);
     }
 
     /**

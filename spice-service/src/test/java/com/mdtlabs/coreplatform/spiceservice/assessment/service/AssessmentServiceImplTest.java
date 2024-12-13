@@ -177,10 +177,7 @@ class AssessmentServiceImplTest {
         when(fhirServiceApiInterface.getScreeningLog(any(), any(), any(ScreeningLogRequestDTO.class))).thenReturn(screeningLog);
         when(staticDataService.findCulture(com.mdtlabs.coreplatform.spiceservice.common.Constants.DEFAULT_CULTURE_VALUE)).thenReturn(culture);
         when(riskAlgorithm.getRiskLevelInAssessmentDbm(any(RiskAlgorithmDTO.class))).thenReturn("");
-        when(commonListInstance.getCultureValuesMap()).thenReturn(new HashMap<>());
-        when(commonListInstance.getMessages()).thenReturn(List.of(message));
-        when(commonListInstance.getCultureValuesMap()).thenReturn(Map.of(1L, Map.of(com.mdtlabs.coreplatform
-                .spiceservice.common.Constants.CULTURE_VALUE_MESSAGE, Map.of(1L, ""))));
+//        when(commonListInstance.getMessages()).thenReturn(List.of(message));
         when(fhirServiceApiInterface.assessmentCreate(CommonUtil.getAuthToken(),
                 CommonUtil.getClient(), assessmentDTO)).thenReturn(assessmentDTO);
         doNothing().when(customizedModulesService).createCustomizedModules(assessmentDTO.getCustomizedWorkflows(),

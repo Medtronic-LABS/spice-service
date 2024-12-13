@@ -1,6 +1,7 @@
 package com.mdtlabs.coreplatform.spiceservice.staticdata.service;
 
 import java.util.List;
+import java.util.Map;
 
 import com.mdtlabs.coreplatform.commonservice.common.model.dto.MetaDataDTO;
 import com.mdtlabs.coreplatform.commonservice.common.model.dto.SearchRequestDTO;
@@ -136,22 +137,6 @@ public interface StaticDataService {
     public List<Symptom> getSymptoms();
 
     /**
-     * This function returns a list of messages.
-     *
-     * @return A list of messages is being returned.
-     */
-    List<Message> getMessages();
-
-
-    /**
-     * <p>
-     * To set culture values in constants.
-     * </p>
-     *
-     */
-    public void getCultureValues();
-
-    /**
      * <p>
      *     Used to find the culture for given name.
      * <p/>
@@ -174,4 +159,11 @@ public interface StaticDataService {
      * @return List<Frequency>
      */
     List<MetaDataDTO> getLifestyles();
+
+    /**
+     * Gets all culture values
+     *
+     * @return List<Frequency>
+     */
+    List<MetaDataDTO> getMessageMetaData();
 }

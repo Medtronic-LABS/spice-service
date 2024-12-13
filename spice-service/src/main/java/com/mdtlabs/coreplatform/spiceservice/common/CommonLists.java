@@ -19,7 +19,4 @@ import lombok.Data;
 @Data
 public class CommonLists {
     private List<FormMetaUi> formMetaUis = new ArrayList<>();
-    private List<Message> messages = new ArrayList<>();
-    private Map<Long, Map<String, Map<Long, String>>> cultureValuesMap = new HashMap<>();
-    private Map<Long, Map<String, Map<Long, Object>>> jsonCultureValuesMap = new HashMap<>();
 }
