@@ -183,12 +183,26 @@ public class MedicationServiceImpl implements MedicationService {
         Pageable pageable = Pagination.setPagination(requestObject.getSkip(), requestObject.getLimit(), Constants.UPDATED_AT,
                 false);
         Page<Medication> medications = medicationRepository.getAllMedications(searchTerm,
-                requestObject.getCountryId(), pageable);
+                requestObject.getCountryId(), pageable, getListOrNull(requestObject.getClassificationIds()),
+                getListOrNull(requestObject.getBrandIds()), getListOrNull(requestObject.getDosageFormId()));
+
         if (!Objects.isNull(medications) && !medications.isEmpty()) {
             response = new ResponseListDTO<>(convertMedicationToMedicationDTO(medications.stream().toList()), medications.getTotalElements());
         }
 
         return response;
+    }
+
+    /**
+     * <p>
+     *     Helper method to convert empty lists to null
+     * </p>
+     *
+     * @param list - List to validate.
+     * @return -  Returns validated list or null.
+     */
+    private List<Long> getListOrNull(List<Long> list) {
+        return Objects.isNull(list) || list.isEmpty() ? null : list;
     }
 
     /**
