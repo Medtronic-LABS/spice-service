@@ -172,7 +172,8 @@ public class MedicationServiceTest {
         List<MedicationDTO> medicationDTOs = TestDataProvider.getMedicationDTOs();
         
         when(medicationRepository.getAllMedications(requestDTO.getSearchTerm(),
-                requestDTO.getCountryId(), pageable)).thenReturn(medicationPage);
+                requestDTO.getCountryId(), pageable, requestDTO.getClassificationIds(),
+                requestDTO.getBrandIds(), requestDTO.getDosageFormId())).thenReturn(medicationPage);
         when(modelMapper.map(medicationPage.stream().toList(), new TypeToken<List<MedicationDTO>>() {}.getType())).thenReturn(medicationDTOs);
 
         //then
