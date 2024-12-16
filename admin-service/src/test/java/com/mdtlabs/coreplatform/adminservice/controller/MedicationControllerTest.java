@@ -7,6 +7,7 @@ import static org.mockito.Mockito.when;
 import java.util.ArrayList;
 import java.util.List;
 
+import com.mdtlabs.coreplatform.adminservice.model.dto.ClassificationDTO;
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
@@ -16,12 +17,9 @@ import org.mockito.junit.jupiter.MockitoExtension;
 import org.modelmapper.ModelMapper;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
-import org.springframework.web.bind.annotation.RequestBody;
 
-import com.mdtlabs.coreplatform.adminservice.message.SuccessCode;
 import com.mdtlabs.coreplatform.adminservice.message.SuccessResponse;
 import com.mdtlabs.coreplatform.adminservice.model.dto.MedicationDTO;
-import com.mdtlabs.coreplatform.adminservice.model.entity.Classification;
 import com.mdtlabs.coreplatform.adminservice.model.entity.DosageForm;
 import com.mdtlabs.coreplatform.adminservice.model.entity.Medication;
 import com.mdtlabs.coreplatform.adminservice.service.impl.MedicationServiceImpl;
@@ -29,7 +27,6 @@ import com.mdtlabs.coreplatform.adminservice.util.TestConstants;
 import com.mdtlabs.coreplatform.adminservice.util.TestDataProvider;
 import com.mdtlabs.coreplatform.commonservice.common.model.dto.ResponseListDTO;
 import com.mdtlabs.coreplatform.commonservice.common.model.dto.SearchRequestDTO;
-import com.mdtlabs.coreplatform.commonservice.common.model.entity.ClinicalWorkflow;
 
 @ExtendWith(MockitoExtension.class)
 public class MedicationControllerTest {
@@ -151,10 +148,10 @@ public class MedicationControllerTest {
         requestDTO.setCountryId(TestConstants.ONE);
 
         //when
-        when(medicationService.getClassifications(requestDTO.getCountryId())).thenReturn(List.of(new Classification()));;
+        when(medicationService.getClassifications(requestDTO.getCountryId())).thenReturn(List.of(new ClassificationDTO()));;
 
         //then
-        SuccessResponse<Classification> response = medicationController.getClassifications(requestDTO);
+        SuccessResponse<ClassificationDTO> response = medicationController.getClassifications(requestDTO);
         Assertions.assertNotNull(response);
     }
 

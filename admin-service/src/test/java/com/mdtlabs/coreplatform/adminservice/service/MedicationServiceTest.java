@@ -1,26 +1,22 @@
 package com.mdtlabs.coreplatform.adminservice.service;
 
-import static org.junit.Assert.assertNull;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.ArgumentMatchers.any;
-import static org.mockito.Mockito.doNothing;
 import static org.mockito.Mockito.when;
 
-import java.util.ArrayList;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
-import java.util.UUID;
 
+import com.mdtlabs.coreplatform.adminservice.model.dto.ClassificationDTO;
 import com.mdtlabs.coreplatform.adminservice.model.entity.Classification;
 import com.mdtlabs.coreplatform.adminservice.model.entity.DosageForm;
 import com.mdtlabs.coreplatform.adminservice.repository.ClassificationRepository;
 import com.mdtlabs.coreplatform.adminservice.repository.DosageFormRepository;
-import com.mdtlabs.coreplatform.commonservice.common.contexts.UserContextHolder;
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
@@ -37,8 +33,6 @@ import org.springframework.data.domain.PageImpl;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.domain.Sort;
-import org.springframework.data.redis.core.RedisTemplate;
-import org.springframework.data.redis.core.ValueOperations;
 
 import com.mdtlabs.coreplatform.adminservice.model.dto.MedicationDTO;
 import com.mdtlabs.coreplatform.adminservice.model.entity.Medication;
@@ -338,7 +332,7 @@ public class MedicationServiceTest {
     @Test
     void getClassificationsTest() {
         when(classificationRepository.getClassifications(TestConstants.ONE)).thenReturn(List.of(new Classification()));
-        List<Classification> response = medicationService.getClassifications(TestConstants.ONE);
+        List<ClassificationDTO> response = medicationService.getClassifications(TestConstants.ONE);
         assertNotNull(response);
     }
 

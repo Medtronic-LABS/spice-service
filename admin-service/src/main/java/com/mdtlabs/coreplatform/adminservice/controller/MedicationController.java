@@ -2,8 +2,7 @@ package com.mdtlabs.coreplatform.adminservice.controller;
 
 import java.util.List;
 
-import org.modelmapper.ModelMapper;
-import org.springframework.beans.factory.annotation.Autowired;
+import com.mdtlabs.coreplatform.adminservice.model.dto.ClassificationDTO;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.PostMapping;
@@ -34,8 +33,6 @@ import com.mdtlabs.coreplatform.commonservice.common.model.dto.SearchRequestDTO;
 public class MedicationController {
 
     private final MedicationService medicationService;
-
-    private ModelMapper modelMapper = new ModelMapper();
 
     public MedicationController(MedicationService medicationService) {
         this.medicationService = medicationService;
@@ -179,11 +176,11 @@ public class MedicationController {
      * </p>
      *
      * @param requestDto A {@link SearchRequestDTO} object containing the country ID.
-     * @return A {@link SuccessResponse<Classification>} object with the status OK, containing the list of classifications and their total count.
+     * @return A {@link SuccessResponse<ClassificationDTO>} object with the status OK, containing the list of classifications and their total count.
      */
     @PostMapping("/classification-list")
-    public SuccessResponse<Classification> getClassifications(@RequestBody SearchRequestDTO requestDto) {
-        List<Classification> classifications = medicationService.getClassifications(requestDto.getCountryId());
+    public SuccessResponse<ClassificationDTO> getClassifications(@RequestBody SearchRequestDTO requestDto) {
+        List<ClassificationDTO> classifications = medicationService.getClassifications(requestDto.getCountryId());
         return new SuccessResponse<>(SuccessCode.GET_MEDICATION_CLASSIFICATION, classifications, Long.valueOf(classifications.size()),
                 HttpStatus.OK);
     }

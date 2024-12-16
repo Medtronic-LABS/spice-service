@@ -8,10 +8,11 @@ import java.util.Objects;
 import java.util.Set;
 import java.util.stream.Collectors;
 
+import com.mdtlabs.coreplatform.adminservice.model.dto.ClassificationDTO;
 import org.apache.commons.lang3.StringUtils;
 import org.modelmapper.Conditions;
 import org.modelmapper.ModelMapper;
-import org.springframework.beans.factory.annotation.Autowired;
+import org.modelmapper.TypeToken;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
@@ -20,7 +21,6 @@ import com.mdtlabs.coreplatform.adminservice.model.dto.Code;
 import com.mdtlabs.coreplatform.adminservice.model.dto.CategoryDTO;
 import com.mdtlabs.coreplatform.adminservice.model.entity.Category;
 import com.mdtlabs.coreplatform.adminservice.model.dto.MedicationDTO;
-import com.mdtlabs.coreplatform.adminservice.model.entity.Classification;
 import com.mdtlabs.coreplatform.adminservice.model.entity.DosageForm;
 import com.mdtlabs.coreplatform.adminservice.model.entity.Medication;
 import com.mdtlabs.coreplatform.adminservice.repository.ClassificationRepository;
@@ -213,8 +213,9 @@ public class MedicationServiceImpl implements MedicationService {
     /**
      * {@inheritDoc}
      */
-    public List<Classification> getClassifications(Long countryId) {
-        return classificationRepository.getClassifications(countryId);
+    public List<ClassificationDTO> getClassifications(Long countryId) {
+        return mapper.map(classificationRepository.getClassifications(countryId),
+                new TypeToken<List<ClassificationDTO>>() {}.getType());
     }
 
     /**

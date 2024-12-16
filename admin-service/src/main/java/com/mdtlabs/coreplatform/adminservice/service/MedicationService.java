@@ -1,10 +1,9 @@
 package com.mdtlabs.coreplatform.adminservice.service;
 
 import java.util.List;
-import java.util.Map;
 
+import com.mdtlabs.coreplatform.adminservice.model.dto.ClassificationDTO;
 import com.mdtlabs.coreplatform.adminservice.model.dto.MedicationDTO;
-import com.mdtlabs.coreplatform.adminservice.model.entity.Classification;
 import com.mdtlabs.coreplatform.adminservice.model.entity.DosageForm;
 import com.mdtlabs.coreplatform.adminservice.model.entity.Medication;
 import com.mdtlabs.coreplatform.commonservice.common.model.dto.ResponseListDTO;
@@ -150,9 +149,9 @@ public interface MedicationService {
      * </p>
      *
      * @param countryId The unique identifier of the country for which classifications are to be retrieved.
-     * @return A list of {@link Classification} entities representing the medication classifications for the specified country.
+     * @return A list of {@link ClassificationDTO} entities representing the medication classifications for the specified country.
      */
-    public List<Classification> getClassifications(Long countryId);
+    List<ClassificationDTO> getClassifications(Long countryId);
 
     /**
      * Retrieves a list of all available dosage forms.
