@@ -4,6 +4,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Objects;
 
+import com.mdtlabs.coreplatform.adminservice.model.dto.HealthFacilityTypesDTO;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -19,10 +20,8 @@ import com.mdtlabs.coreplatform.adminservice.model.dto.CommonResponseDTO;
 import com.mdtlabs.coreplatform.adminservice.model.dto.CountryListDTO;
 import com.mdtlabs.coreplatform.adminservice.model.dto.DistrictDTO;
 import com.mdtlabs.coreplatform.adminservice.model.dto.DataRequestDTO;
-import com.mdtlabs.coreplatform.adminservice.model.dto.DistrictDTO;
 import com.mdtlabs.coreplatform.adminservice.model.dto.ChiefdomDTO;
 import com.mdtlabs.coreplatform.commonservice.common.model.entity.Culture;
-import com.mdtlabs.coreplatform.adminservice.model.entity.HealthFacilityTypes;
 import com.mdtlabs.coreplatform.adminservice.model.entity.Unit;
 import com.mdtlabs.coreplatform.adminservice.service.DataService;
 import com.mdtlabs.coreplatform.adminservice.service.UnitService;
@@ -31,9 +30,7 @@ import com.mdtlabs.coreplatform.commonservice.common.logger.Logger;
 import com.mdtlabs.coreplatform.commonservice.common.model.dto.ResponseListDTO;
 import com.mdtlabs.coreplatform.commonservice.common.model.dto.SearchRequestDTO;
 import com.mdtlabs.coreplatform.commonservice.common.model.entity.ApiRolePermission;
-import com.mdtlabs.coreplatform.commonservice.common.model.entity.Culture;
 import com.mdtlabs.coreplatform.commonservice.common.model.dto.VillageDTO;
-import com.mdtlabs.coreplatform.commonservice.common.model.entity.ApiRolePermission;
 
 /**
  * <p>
@@ -158,13 +155,12 @@ public class DataController {
      * The response is wrapped in a {@link SuccessResponse} with the status OK, indicating successful retrieval.
      * </p>
      *
-     * @return A {@link SuccessResponse<HealthFacilityTypes>} containing the list of all health facility types.
+     * @return A {@link SuccessResponse<HealthFacilityTypesDTO>} containing the list of all health facility types.
      */
     @PostMapping("/healthfacility-types")
-    public SuccessResponse<HealthFacilityTypes> getHealthFacilityTypes() {
+    public SuccessResponse<HealthFacilityTypesDTO> getHealthFacilityTypes() {
         Logger.logInfo("In Data Controller, getting health facility type list");
-        List<HealthFacilityTypes> response = dataService.getHealthFacilityTypes();
-
+        List<HealthFacilityTypesDTO> response = dataService.getHealthFacilityTypes();
         return new SuccessResponse<>(SuccessCode.GET_HEALTH_FACILITY_TYPES, response, HttpStatus.OK);
     }
 

@@ -7,14 +7,12 @@ import com.mdtlabs.coreplatform.adminservice.model.dto.CommonResponseDTO;
 import com.mdtlabs.coreplatform.adminservice.model.dto.CountryListDTO;
 import com.mdtlabs.coreplatform.adminservice.model.dto.DistrictDTO;
 import com.mdtlabs.coreplatform.adminservice.model.dto.DataRequestDTO;
-import com.mdtlabs.coreplatform.adminservice.model.dto.DistrictDTO;
 import com.mdtlabs.coreplatform.adminservice.model.dto.ChiefdomDTO;
+import com.mdtlabs.coreplatform.adminservice.model.dto.HealthFacilityTypesDTO;
 import com.mdtlabs.coreplatform.commonservice.common.model.entity.Culture;
-import com.mdtlabs.coreplatform.adminservice.model.entity.HealthFacilityTypes;
 import com.mdtlabs.coreplatform.commonservice.common.model.dto.ResponseListDTO;
 import com.mdtlabs.coreplatform.commonservice.common.model.dto.SearchRequestDTO;
 import com.mdtlabs.coreplatform.commonservice.common.model.entity.ApiRolePermission;
-import com.mdtlabs.coreplatform.commonservice.common.model.entity.Culture;
 import com.mdtlabs.coreplatform.commonservice.common.model.dto.VillageDTO;
 
 /**
@@ -98,9 +96,9 @@ public interface DataService {
      * Health facility types categorize the various types of health facilities available, such as hospitals, clinics, etc.
      * </p>
      *
-     * @return A list of {@link HealthFacilityTypes} representing all health facility types.
+     * @return A list of {@link HealthFacilityTypesDTO} representing all health facility types.
      */
-    List<HealthFacilityTypes> getHealthFacilityTypes();
+    List<HealthFacilityTypesDTO> getHealthFacilityTypes();
 
     /**
      * Retrieves a list of villages by their IDs.
