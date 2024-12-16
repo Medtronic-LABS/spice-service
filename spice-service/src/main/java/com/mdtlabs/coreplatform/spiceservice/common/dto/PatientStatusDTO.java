@@ -31,6 +31,4 @@ public class PatientStatusDTO {
     private Date createdAt;
 
     private String encounterReference;
-
-    private String patientVisitId;
 }
