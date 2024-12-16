@@ -39,6 +39,17 @@ public interface HealthFacilityService {
     HealthFacility createHealthFacility(HealthFacilityRequestDTO request);
 
     /**
+     * validate a new health facility name by its code.
+     * <p>
+     * This endpoint is responsible for validating a new health facility name. It accepts health facility details encapsulated
+     * within a {@link HealthFacilityRequestDTO} object.
+     * </p>
+     *
+     * @param request The {@link HealthFacilityRequestDTO} containing the details of the health facility to be validate.
+     */
+    void validateHealthFacilityName(HealthFacilityRequestDTO request);
+
+    /**
      * Adds a user to a health facility.
      * <p>
      * This method associates a user with a health facility, effectively granting the user access or roles within that facility.

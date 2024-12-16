@@ -191,6 +191,19 @@ public class AdminController {
         return healthFacilityService.createHealthFacility(request);
     }
 
+    /**
+     * validate a new health facility name by its code.
+     * <p>
+     * This endpoint is responsible for validating a new health facility name. It accepts health facility details encapsulated
+     * within a {@link HealthFacilityRequestDTO} object.
+     * </p>
+     *
+     * @param request The {@link HealthFacilityRequestDTO} containing the details of the health facility to be validate.
+     */
+    @PostMapping("/healthfacility/verify")
+    public void validateHealthFacilityName(@RequestBody HealthFacilityRequestDTO request) {
+        healthFacilityService.validateHealthFacilityName(request);
+    }
 
     /**
      * Updates an existing health facility.

@@ -277,6 +277,24 @@ public interface HealthFacilityRepository extends JpaRepository<HealthFacility, 
      */
     HealthFacility findByTenantIdAndIsDeletedFalseAndIsActiveTrue(Long tenantId);
 
+    /**
+     * Finds health facility by Name and isDeleted false and isActive true
+     *
+     * @param name
+     * @param isDeleted
+     * @param isActive
+     * @return HealthFacility
+     */
+    HealthFacility findByNameIgnoreCaseAndIsDeletedAndIsActive(String name, boolean isDeleted, boolean isActive);
+
+    /**
+     * Finds health facility by code and countryId and isDeleted false and isActive true
+     *
+     * @param code
+     * @param countryId
+     * @return HealthFacility
+     */
+    HealthFacility findByCodeAndCountryIdAndIsDeletedFalseAndIsActiveTrue(String code, Long countryId);
 
     /**
      * Gets health facilities by given tenant id's district

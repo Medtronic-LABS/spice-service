@@ -8,6 +8,7 @@ import java.util.Objects;
 import java.util.Set;
 import java.util.stream.Collectors;
 
+import com.mdtlabs.coreplatform.commonservice.common.exception.DataConflictException;
 import org.modelmapper.Conditions;
 import org.modelmapper.ModelMapper;
 import org.modelmapper.TypeToken;
@@ -105,6 +106,22 @@ public class HealthFacilityServiceImpl implements HealthFacilityService {
         healthFacility.setLinkedVillages(villages);
         healthFacilityRepository.save(healthFacility);
         return healthFacility;
+    }
+
+    @Override
+    public void validateHealthFacilityName(HealthFacilityRequestDTO request) {
+        if (CommonUtil.isCommunityApp(request.getAppTypes())) {
+            HealthFacility healthFacility = healthFacilityRepository.findByCodeAndCountryIdAndIsDeletedFalseAndIsActiveTrue(request.getPostalCode(), request.getCountry().getId());
+            if (!Objects.isNull(healthFacility)) {
+                throw new DataConflictException(1015, healthFacility.getName());
+            }
+        } else {
+            HealthFacility healthFacility = healthFacilityRepository.findByNameIgnoreCaseAndIsDeletedAndIsActive(request.getName(),
+                    false, true);
+            if (!Objects.isNull(healthFacility)) {
+                throw new DataConflictException(1016, request.getName());
+            }
+        }
     }
 
     /**
