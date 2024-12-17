@@ -32,6 +32,9 @@ public interface HealthFacilityRepository extends JpaRepository<HealthFacility, 
             "WHERE hf.country.id = :countryId " +
             "AND (COALESCE(:tenantIds) is null OR (hf.tenantId IN (:tenantIds))) " +
             "AND (COALESCE(:searchTerm) IS NULL OR (LOWER(hf.name) LIKE CONCAT('%', LOWER(CAST(:searchTerm AS text)), '%'))) " +
+            "AND (COALESCE(:healthFacilityTypes, NULL) IS NULL OR hf.type IN (:healthFacilityTypes)) " +
+            "AND (COALESCE(:districtIds, NULL) IS NULL OR hf.district.id IN (:districtIds)) " +
+            "AND (COALESCE(:chiefdomIds, NULL) IS NULL OR hf.chiefdom.id IN (:chiefdomIds)) " +
             "AND hf.isDeleted = false " +
             "AND hf.isActive = true";
 
@@ -89,12 +92,17 @@ public interface HealthFacilityRepository extends JpaRepository<HealthFacility, 
      * @param countryId  The ID of the country associated with the HealthFacility entities to retrieve.
      * @param tenantIds  A list of tenant IDs to further filter the HealthFacility entities.
      * @param pageable   A {@link Pageable} object to determine the pagination parameters.
+     * @param healthFacilityTypes  A list of Health Facility Type to further filter the HealthFacility entities.
+     * @param districtIds  A list of district Ids to further filter the HealthFacility entities.
+     * @param chiefdomIds  A list of chiefDom Ids to further filter the HealthFacility entities.
      * @return A {@link Page} of HealthFacility entities matching the criteria.
      */
     @Query(value = GET_HEALTH_FACILITIES)
-    Page<HealthFacility> getHealthFacilities(@Param("searchTerm") String searchTerm, @Param("countryId") Long countryId, 
-                @Param("tenantIds") Set<Long> tenantIds,
-                                    Pageable pageable);
+    Page<HealthFacility> getHealthFacilities(@Param(Constants.SEARCH_TERM_FIELD) String searchTerm, @Param(Constants.COUNTRY_ID) Long countryId,
+                @Param(Constants.TENANT_IDS) Set<Long> tenantIds, Pageable pageable,
+                @Param(Constants.HEALTH_FACILITY_TYPES) List<String> healthFacilityTypes,
+                @Param(Constants.DISTRICT_IDS) List<Long> districtIds,
+                @Param(Constants.CHIEFDOM_IDS) List<Long> chiefdomIds);
 
     /**
      * Retrieves a HealthFacility entity by its ID, ensuring it has not been marked as deleted.

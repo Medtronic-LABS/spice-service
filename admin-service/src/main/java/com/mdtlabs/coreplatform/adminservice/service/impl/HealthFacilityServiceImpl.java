@@ -442,7 +442,22 @@ public class HealthFacilityServiceImpl implements HealthFacilityService {
             }
         }
         tenantIds = tenantIds.isEmpty() ? null : tenantIds;
-        return healthFacilityRepository.getHealthFacilities(request.getSearchTerm(), request.getCountryId(), tenantIds, pageable);
+        return healthFacilityRepository.getHealthFacilities(request.getSearchTerm(), request.getCountryId(),
+                tenantIds, pageable, getListOrNull(request.getHealthFacilityTypes()),
+                getListOrNull(request.getDistrictIds()), getListOrNull(request.getChiefDomIds()));
+    }
+
+    /**
+     * <p>
+     *     Helper method to convert empty lists to null
+     * </p>
+     *
+     * @param list - List to validate.
+     * @return -  Returns validated list or null.
+     * @param <T> - List type to validate
+     */
+    private <T> List<T> getListOrNull(List<T> list) {
+        return Objects.isNull(list) || list.isEmpty() ? null : list;
     }
 
     /**
