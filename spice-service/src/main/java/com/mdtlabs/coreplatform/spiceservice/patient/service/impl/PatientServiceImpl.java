@@ -29,6 +29,7 @@ import com.mdtlabs.coreplatform.spiceservice.apiinterface.FhirServiceApiInterfac
 import com.mdtlabs.coreplatform.spiceservice.common.Constants;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.ConfirmDiagnosisDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.DiagnosisDTO;
+import com.mdtlabs.coreplatform.spiceservice.common.dto.HouseholdMemberDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.DiagnosisDTO.DiseaseDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.FollowUpDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.HealthFacilityDTO;
@@ -260,6 +261,25 @@ public class PatientServiceImpl implements PatientService {
         callRegisters.forEach(callRegister -> {
             callRegister.setIsCompleted(Boolean.TRUE);
             callRegister.setLastInteractionMode(InteractionMode.MEDICAL_REVIEW);
+            callRegisterRepository.save(callRegister);
+        });
+    }
+
+    /**
+     * Close followups with last interaction mode
+     *
+     * @param referralDetailsDTO  - referralDetailsDTO object
+     * @param referralTicketTypes - referral ticket types
+     * @param appointmentTypes    - appointment types
+     * @param interactionMode     - InteractionMode
+     */
+    private void closeFollowUps(ReferralDetailsDTO referralDetailsDTO, List<String> referralTicketTypes,
+                                List<AppointmentType> appointmentTypes, InteractionMode interactionMode) {
+        List<CallRegister> callRegisters = callRegisterRepository.findByMemberIdAndEncounterTypeInAndTypeInAndIsCompletedAndIsDeletedFalse(
+                referralDetailsDTO.getMemberId(), referralTicketTypes, appointmentTypes, Boolean.FALSE);
+        callRegisters.forEach(callRegister -> {
+            callRegister.setIsCompleted(Boolean.TRUE);
+            callRegister.setLastInteractionMode(interactionMode);
             callRegisterRepository.save(callRegister);
         });
     }
@@ -532,6 +552,15 @@ public class PatientServiceImpl implements PatientService {
             skip += limit;
         } while (!tempPatientDetails.isEmpty());
         return patientDetails;
+    }
+
+    @Override
+    public void updatePatientDeceased(HouseholdMemberDTO householdMemberDTO) {
+        fhirServiceApiInterface.updatePatientDeceased(CommonUtil.getAuthToken(), CommonUtil.getClient(), householdMemberDTO);
+        ReferralDetailsDTO referralDetailsDTO = new ReferralDetailsDTO();
+        referralDetailsDTO.setMemberId(householdMemberDTO.getId());
+        closeFollowUps(referralDetailsDTO, List.of(Constants.RMNCH, Constants.ICCM, Constants.CHILDHOOD_VISIT),
+                List.of(AppointmentType.HH_VISIT, AppointmentType.REFERRED, AppointmentType.MEDICAL_REVIEW), InteractionMode.MEMBER_DECEASED);
     }
 
 }

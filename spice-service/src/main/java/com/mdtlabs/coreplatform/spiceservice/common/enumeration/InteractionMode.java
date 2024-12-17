@@ -16,5 +16,5 @@ package com.mdtlabs.coreplatform.spiceservice.common.enumeration;
  * Created on July 11, 2024.
  */
 public enum InteractionMode {
-    ASSESSMENT, MEDICAL_REVIEW, FOLLOW_UP
+    ASSESSMENT, MEDICAL_REVIEW, FOLLOW_UP, MEMBER_DECEASED
 }

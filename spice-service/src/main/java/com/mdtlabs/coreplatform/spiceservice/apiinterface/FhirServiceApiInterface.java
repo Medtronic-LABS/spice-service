@@ -1554,4 +1554,18 @@ public interface FhirServiceApiInterface {
     @PostMapping("mentalhealth/condition-details")
     AssessmentDTO getMentalHealthCondition(@RequestHeader("Authorization") String token,
                                            @RequestHeader("client") String client, AssessmentDTO request);
+
+    /**
+     * <p>
+     * update a Patient's deceased and close all referral tickets.
+     * </p>
+     *
+     * @param token   {@link String} - The "Authorization" header is typically used to send a token or credentials to
+     *                authenticate the user making the request is given.
+     * @param client  {@link String} - client to authenticate.
+     * @param householdMemberDTO {@link HouseholdMemberDTO} - Request household member.
+     */
+    @PostMapping("/patient/update-deceased")
+    void updatePatientDeceased(@RequestHeader("Authorization") String token,
+                               @RequestHeader("client") String client, HouseholdMemberDTO householdMemberDTO);
 }

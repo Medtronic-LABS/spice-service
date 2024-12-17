@@ -201,8 +201,8 @@ public class AdminController {
      * @param request The {@link HealthFacilityRequestDTO} containing the details of the health facility to be validate.
      */
     @PostMapping("/healthfacility/verify")
-    public void validateHealthFacilityName(@RequestBody HealthFacilityRequestDTO request) {
-        healthFacilityService.validateHealthFacilityName(request);
+    public void verifyHealthFacility(@RequestBody HealthFacilityRequestDTO request) {
+        healthFacilityService.verifyHealthFacility(request);
     }
 
     /**

@@ -47,7 +47,7 @@ public interface HealthFacilityService {
      *
      * @param request The {@link HealthFacilityRequestDTO} containing the details of the health facility to be validate.
      */
-    void validateHealthFacilityName(HealthFacilityRequestDTO request);
+    void verifyHealthFacility(HealthFacilityRequestDTO request);
 
     /**
      * Adds a user to a health facility.

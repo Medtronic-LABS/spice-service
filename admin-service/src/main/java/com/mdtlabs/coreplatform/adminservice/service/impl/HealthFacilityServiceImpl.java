@@ -109,7 +109,7 @@ public class HealthFacilityServiceImpl implements HealthFacilityService {
     }
 
     @Override
-    public void validateHealthFacilityName(HealthFacilityRequestDTO request) {
+    public void verifyHealthFacility(HealthFacilityRequestDTO request) {
         if (CommonUtil.isCommunityApp(request.getAppTypes())) {
             HealthFacility healthFacility = healthFacilityRepository.findByCodeAndCountryIdAndIsDeletedFalseAndIsActiveTrue(request.getPostalCode(), request.getCountry().getId());
             if (!Objects.isNull(healthFacility)) {

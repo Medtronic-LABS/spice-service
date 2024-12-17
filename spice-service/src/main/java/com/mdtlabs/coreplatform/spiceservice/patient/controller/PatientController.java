@@ -34,6 +34,7 @@ import com.mdtlabs.coreplatform.spiceservice.common.dto.ReferralTicketDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.RequestDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.EnrollmentResponseDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.EnrollmentRequestDTO;
+import com.mdtlabs.coreplatform.spiceservice.common.dto.HouseholdMemberDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.ScreeningLogRequestDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.WgsDataDTO;
 import com.mdtlabs.coreplatform.spiceservice.message.SuccessCode;
@@ -364,4 +365,15 @@ public class PatientController {
     public List<PatientDetailsDTO> listPatientDetails(@RequestBody RequestDTO request) {
         return patientService.getPatientDetailsByVillageIds(request);
     }
+
+    /**
+     * update patient as deceased and close followup and referral tickets.
+     *
+     * @param householdMemberDTO - RequestDTO Entity
+     */
+    @PostMapping("/update-deceased")
+    public void updatePatientDeceased(@RequestBody HouseholdMemberDTO householdMemberDTO) {
+        patientService.updatePatientDeceased(householdMemberDTO);
+    }
+
 }
