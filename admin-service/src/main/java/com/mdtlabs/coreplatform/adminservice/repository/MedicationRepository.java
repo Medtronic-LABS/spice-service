@@ -124,7 +124,7 @@ public interface MedicationRepository extends JpaRepository<Medication, Long> {
     @Query(value = MEDICATION_BY_COUNTRY)
     Page<Medication> getAllMedications(@Param(Constants.SEARCH_TERM_FIELD) String searchTerm, @Param(Constants.COUNTRY_ID) Long countryId, Pageable pageable,
                                        @Param(Constants.CLASSIFICATION_IDS) List<Long> classificationIds, @Param(Constants.BRAND_IDS) List<Long> brandIds,
-                                       @Param(Constants.DOSAGE_FORM_ID) List<Long> dosageFormId);
+                                       @Param(Constants.DOSAGE_FORM_IDS) List<Long> dosageFormId);
 
     /**
      * Retrieves a specific Medication entity based on a combination of country ID, medication name, brand name,

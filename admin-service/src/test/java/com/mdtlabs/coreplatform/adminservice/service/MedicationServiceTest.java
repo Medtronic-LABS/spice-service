@@ -13,6 +13,7 @@ import java.util.List;
 import java.util.Set;
 
 import com.mdtlabs.coreplatform.adminservice.model.dto.ClassificationDTO;
+import com.mdtlabs.coreplatform.adminservice.model.dto.DosageFormDTO;
 import com.mdtlabs.coreplatform.adminservice.model.entity.Classification;
 import com.mdtlabs.coreplatform.adminservice.model.entity.DosageForm;
 import com.mdtlabs.coreplatform.adminservice.repository.ClassificationRepository;
@@ -173,7 +174,7 @@ public class MedicationServiceTest {
         
         when(medicationRepository.getAllMedications(requestDTO.getSearchTerm(),
                 requestDTO.getCountryId(), pageable, requestDTO.getClassificationIds(),
-                requestDTO.getBrandIds(), requestDTO.getDosageFormId())).thenReturn(medicationPage);
+                requestDTO.getBrandIds(), requestDTO.getDosageFormIds())).thenReturn(medicationPage);
         when(modelMapper.map(medicationPage.stream().toList(), new TypeToken<List<MedicationDTO>>() {}.getType())).thenReturn(medicationDTOs);
 
         //then
@@ -340,7 +341,7 @@ public class MedicationServiceTest {
     @Test
     void getDosageFormsTest() {
         when(dosageFormRepository.findAll()).thenReturn(List.of(new DosageForm()));
-        List<DosageForm> response = medicationService.getDosageForms();
+        List<DosageFormDTO> response = medicationService.getDosageForms();
         assertNotNull(response);
     }
 

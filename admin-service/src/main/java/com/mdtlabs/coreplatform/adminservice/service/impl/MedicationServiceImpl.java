@@ -9,6 +9,7 @@ import java.util.Set;
 import java.util.stream.Collectors;
 
 import com.mdtlabs.coreplatform.adminservice.model.dto.ClassificationDTO;
+import com.mdtlabs.coreplatform.adminservice.model.dto.DosageFormDTO;
 import org.apache.commons.lang3.StringUtils;
 import org.modelmapper.Conditions;
 import org.modelmapper.ModelMapper;
@@ -21,7 +22,6 @@ import com.mdtlabs.coreplatform.adminservice.model.dto.Code;
 import com.mdtlabs.coreplatform.adminservice.model.dto.CategoryDTO;
 import com.mdtlabs.coreplatform.adminservice.model.entity.Category;
 import com.mdtlabs.coreplatform.adminservice.model.dto.MedicationDTO;
-import com.mdtlabs.coreplatform.adminservice.model.entity.DosageForm;
 import com.mdtlabs.coreplatform.adminservice.model.entity.Medication;
 import com.mdtlabs.coreplatform.adminservice.repository.ClassificationRepository;
 import com.mdtlabs.coreplatform.adminservice.repository.DosageFormRepository;
@@ -184,7 +184,7 @@ public class MedicationServiceImpl implements MedicationService {
                 false);
         Page<Medication> medications = medicationRepository.getAllMedications(searchTerm,
                 requestObject.getCountryId(), pageable, getListOrNull(requestObject.getClassificationIds()),
-                getListOrNull(requestObject.getBrandIds()), getListOrNull(requestObject.getDosageFormId()));
+                getListOrNull(requestObject.getBrandIds()), getListOrNull(requestObject.getDosageFormIds()));
 
         if (!Objects.isNull(medications) && !medications.isEmpty()) {
             response = new ResponseListDTO<>(convertMedicationToMedicationDTO(medications.stream().toList()), medications.getTotalElements());
@@ -235,8 +235,9 @@ public class MedicationServiceImpl implements MedicationService {
     /**
      * {@inheritDoc}
      */
-    public List<DosageForm> getDosageForms() {
-        return dosageFormRepository.findAllByIsActiveTrueAndIsDeletedFalse();
+    public List<DosageFormDTO> getDosageForms() {
+        return mapper.map(dosageFormRepository.findAllByIsActiveTrueAndIsDeletedFalse(),
+                new TypeToken<List<DosageFormDTO>>() {}.getType());
     }
 
     /**
