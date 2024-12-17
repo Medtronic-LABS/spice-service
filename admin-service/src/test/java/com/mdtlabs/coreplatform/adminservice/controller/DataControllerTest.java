@@ -9,6 +9,7 @@ import java.util.Collections;
 import java.util.List;
 import java.util.Map;
 
+import com.mdtlabs.coreplatform.adminservice.model.dto.HealthFacilityTypesDTO;
 import com.mdtlabs.coreplatform.commonservice.common.model.entity.Culture;
 import com.mdtlabs.coreplatform.adminservice.model.entity.Unit;
 import com.mdtlabs.coreplatform.adminservice.service.UnitService;
@@ -19,19 +20,15 @@ import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 import org.springframework.http.HttpStatus;
-import org.springframework.web.bind.annotation.PathVariable;
 
 import com.mdtlabs.coreplatform.adminservice.message.SuccessResponse;
 import com.mdtlabs.coreplatform.adminservice.model.dto.CommonResponseDTO;
 import com.mdtlabs.coreplatform.adminservice.model.dto.CountryListDTO;
 import com.mdtlabs.coreplatform.adminservice.model.dto.DistrictDTO;
 import com.mdtlabs.coreplatform.adminservice.model.dto.DataRequestDTO;
-import com.mdtlabs.coreplatform.adminservice.model.dto.DistrictDTO;
 import com.mdtlabs.coreplatform.adminservice.model.dto.ChiefdomDTO;
-import com.mdtlabs.coreplatform.adminservice.model.entity.HealthFacilityTypes;
 import com.mdtlabs.coreplatform.adminservice.service.DataService;
 import com.mdtlabs.coreplatform.adminservice.util.TestConstants;
-import com.mdtlabs.coreplatform.commonservice.common.Constants;
 import com.mdtlabs.coreplatform.adminservice.util.TestDataProvider;
 import com.mdtlabs.coreplatform.commonservice.common.model.dto.ResponseListDTO;
 import com.mdtlabs.coreplatform.commonservice.common.model.dto.SearchRequestDTO;
@@ -93,11 +90,11 @@ class DataControllerTest {
 
     @Test
     void getHealthFacilityTypes() {
-        List<HealthFacilityTypes> healthFacilityTypes = new ArrayList<>();
+        List<HealthFacilityTypesDTO> healthFacilityTypes = new ArrayList<>();
 
         when(dataService.getHealthFacilityTypes()).thenReturn(healthFacilityTypes);
 
-        SuccessResponse<HealthFacilityTypes> response = dataController.getHealthFacilityTypes();
+        SuccessResponse<HealthFacilityTypesDTO> response = dataController.getHealthFacilityTypes();
         assertNotNull(response);
     } 
 

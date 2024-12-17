@@ -9,6 +9,7 @@ import com.mdtlabs.coreplatform.adminservice.model.dto.CommonResponseDTO;
 import com.mdtlabs.coreplatform.adminservice.model.dto.CountryListDTO;
 import com.mdtlabs.coreplatform.adminservice.model.dto.DistrictDTO;
 import com.mdtlabs.coreplatform.adminservice.model.dto.ChiefdomDTO;
+import com.mdtlabs.coreplatform.adminservice.model.dto.HealthFacilityTypesDTO;
 import com.mdtlabs.coreplatform.adminservice.repository.CommunityUnitRepository;
 import com.mdtlabs.coreplatform.adminservice.repository.DistrictRepository;
 import com.mdtlabs.coreplatform.adminservice.repository.ChiefdomRepository;
@@ -165,8 +166,9 @@ public class DataServiceImpl implements DataService {
     /**
      * {@inheritDoc}
      */
-    public List<HealthFacilityTypes> getHealthFacilityTypes() {
-        return healthFacilityTypeRepository.findAllByIsActiveTrueAndIsDeletedFalse();
+    public List<HealthFacilityTypesDTO> getHealthFacilityTypes() {
+        List<HealthFacilityTypes> healthFacilityTypes = healthFacilityTypeRepository.findAllByIsActiveTrueAndIsDeletedFalse();
+        return new ModelMapper().map(healthFacilityTypes, new TypeToken<List<HealthFacilityTypesDTO>>() {}.getType());
     }
 
     /**

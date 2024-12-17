@@ -6,6 +6,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Objects;
 
+import com.mdtlabs.coreplatform.adminservice.model.dto.HealthFacilityTypesDTO;
 import com.mdtlabs.coreplatform.commonservice.common.CommonUtil;
 import com.mdtlabs.coreplatform.commonservice.common.model.entity.Culture;
 import org.junit.jupiter.api.Assertions;
@@ -234,7 +235,7 @@ class DataServiceTest {
         List<HealthFacilityTypes> healthFacilityTypes = new ArrayList<>();
         when(healthFacilityTypeRepository.findAll()).thenReturn(healthFacilityTypes);
 
-        List<HealthFacilityTypes> response = dataService.getHealthFacilityTypes();
+        List<HealthFacilityTypesDTO> response = dataService.getHealthFacilityTypes();
         assertNotNull(response);
     }
 
