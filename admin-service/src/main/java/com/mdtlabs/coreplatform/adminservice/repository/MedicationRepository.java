@@ -45,9 +45,6 @@ public interface MedicationRepository extends JpaRepository<Medication, Long> {
     String MEDICATION_BY_COUNTRY = "select medication from Medication"
             + " AS medication where (:countryId is null or medication.countryId=:countryId)"
             + " AND medication.isDeleted=false AND medication.isActive=true"
-            + " AND (COALESCE(:classificationIds, NULL) IS NULL OR medication.classificationId IN (:classificationIds)) "
-            + " AND (COALESCE(:brandIds, NULL) IS NULL OR medication.brandId IN (:brandIds)) "
-            + " AND (COALESCE(:dosageFormId, NULL) IS NULL OR medication.dosageFormId IN (:dosageFormId)) "
             + " AND (COALESCE(:searchTerm) is null or lower(medication.name) LIKE"
             + " CONCAT('%',lower(CAST(:searchTerm AS text)),'%'))";
 
@@ -122,9 +119,7 @@ public interface MedicationRepository extends JpaRepository<Medication, Long> {
      * @return A {@link Page} of Medication entities matching the criteria.
      */
     @Query(value = MEDICATION_BY_COUNTRY)
-    Page<Medication> getAllMedications(@Param(Constants.SEARCH_TERM_FIELD) String searchTerm, @Param(Constants.COUNTRY_ID) Long countryId, Pageable pageable,
-                                       @Param(Constants.CLASSIFICATION_IDS) List<Long> classificationIds, @Param(Constants.BRAND_IDS) List<Long> brandIds,
-                                       @Param(Constants.DOSAGE_FORM_ID) List<Long> dosageFormId);
+    Page<Medication> getAllMedications(@Param("searchTerm") String searchTerm, @Param("countryId") Long countryId, Pageable pageable);
 
     /**
      * Retrieves a specific Medication entity based on a combination of country ID, medication name, brand name,
