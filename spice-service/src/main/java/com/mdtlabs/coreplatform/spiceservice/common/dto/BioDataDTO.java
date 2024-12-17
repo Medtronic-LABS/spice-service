@@ -78,6 +78,8 @@ public class BioDataDTO {
 
     private String relatedPersonStatus;
 
+    private String otherVillage;
+
     @Data
     public static class DataDTO {
 
