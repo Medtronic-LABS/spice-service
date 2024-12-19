@@ -9,6 +9,7 @@ import com.mdtlabs.coreplatform.adminservice.model.dto.DistrictDTO;
 import com.mdtlabs.coreplatform.adminservice.model.dto.DataRequestDTO;
 import com.mdtlabs.coreplatform.adminservice.model.dto.ChiefdomDTO;
 import com.mdtlabs.coreplatform.adminservice.model.dto.HealthFacilityTypesDTO;
+import com.mdtlabs.coreplatform.adminservice.model.dto.RequestDTO;
 import com.mdtlabs.coreplatform.commonservice.common.model.entity.Culture;
 import com.mdtlabs.coreplatform.commonservice.common.model.dto.ResponseListDTO;
 import com.mdtlabs.coreplatform.commonservice.common.model.dto.SearchRequestDTO;
@@ -192,4 +193,14 @@ public interface DataService {
      * @return {@link List} List of villages
      */
     List<VillageDTO> getVillagesByCountryId(Long countryId);
+
+    /**
+     * <p>
+     * Gets cities based on searchTerm.
+     * </p>
+     *
+     * @param requestDto - searchTerm for get site.
+     * @return List(Map) - List of cities
+     */
+    List<Map<String, String>> getCitiesList(SearchRequestDTO requestDto);
 }

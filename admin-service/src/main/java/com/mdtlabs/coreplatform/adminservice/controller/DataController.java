@@ -350,4 +350,18 @@ public class DataController {
     List<VillageDTO> getVillagesByCountryId(@PathVariable("countryId") Long countryId) {
         return dataService.getVillagesByCountryId(countryId);
     }
+
+    /**
+     * <p>
+     * Get site list of cities based on searchTerm.
+     * </p>
+     *
+     * @param requestDto - request data containing search term, pagination details,
+     *                   etc.,
+     * @return List(Map) - List of cities
+     */
+    @PostMapping("healthfacility/list-cities")
+    public List<Map<String, String>> getCitiesList(@RequestBody SearchRequestDTO requestDto) {
+        return dataService.getCitiesList(requestDto);
+    }
 }

@@ -51,6 +51,15 @@ app:
    domain-name: ${DOMAIN_NAME}
    environment: ${ENVIRONMENT}
    allowed-origins: ${ALLOWED_ORIGINS:*}
+   isCloud: ${IS_CLOUD:false}
+   mapApiKey: ${HERE_MAP_API_KEY:""}
+   apiKeyPath: ${API_KEY_PATH}
+
+cloud:
+   aws:
+     environment: ${AWS_ENVIRONMENT}
+     region:
+       static: ${SERVER_REGION}
 
 spicelog:
   fileName: './log/SpiceApplicationLog.log'

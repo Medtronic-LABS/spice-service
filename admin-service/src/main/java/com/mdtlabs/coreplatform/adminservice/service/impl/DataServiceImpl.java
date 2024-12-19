@@ -1,6 +1,7 @@
 package com.mdtlabs.coreplatform.adminservice.service.impl;
 
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
@@ -10,6 +11,7 @@ import com.mdtlabs.coreplatform.adminservice.model.dto.CountryListDTO;
 import com.mdtlabs.coreplatform.adminservice.model.dto.DistrictDTO;
 import com.mdtlabs.coreplatform.adminservice.model.dto.ChiefdomDTO;
 import com.mdtlabs.coreplatform.adminservice.model.dto.HealthFacilityTypesDTO;
+import com.mdtlabs.coreplatform.adminservice.model.dto.RequestDTO;
 import com.mdtlabs.coreplatform.adminservice.repository.CommunityUnitRepository;
 import com.mdtlabs.coreplatform.adminservice.repository.DistrictRepository;
 import com.mdtlabs.coreplatform.adminservice.repository.ChiefdomRepository;
@@ -17,6 +19,8 @@ import com.mdtlabs.coreplatform.adminservice.service.CountryService;
 import com.mdtlabs.coreplatform.adminservice.service.DistrictService;
 import com.mdtlabs.coreplatform.adminservice.service.HealthFacilityService;
 import com.mdtlabs.coreplatform.adminservice.service.ChiefdomService;
+import com.mdtlabs.coreplatform.commonservice.common.exception.BadRequestException;
+import com.mdtlabs.coreplatform.commonservice.common.logger.Logger;
 import com.mdtlabs.coreplatform.commonservice.common.model.entity.ApiRolePermission;
 import com.mdtlabs.coreplatform.commonservice.common.model.entity.BaseEntity;
 import com.mdtlabs.coreplatform.commonservice.common.model.entity.CommunityUnit;
@@ -26,13 +30,25 @@ import com.mdtlabs.coreplatform.commonservice.common.model.entity.Chiefdom;
 import com.mdtlabs.coreplatform.commonservice.common.repository.ApiRolePermissionRepository;
 
 import org.apache.commons.lang3.StringUtils;
+import org.json.JSONArray;
+import org.json.JSONObject;
 import org.modelmapper.ModelMapper;
 import org.modelmapper.TypeToken;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.domain.Sort.Order;
+import org.springframework.http.HttpEntity;
+import org.springframework.http.HttpHeaders;
+import org.springframework.http.HttpMethod;
+import org.springframework.http.HttpStatus;
+import org.springframework.http.ResponseEntity;
 import org.springframework.stereotype.Service;
+import org.springframework.web.client.RestTemplate;
+import software.amazon.awssdk.services.ssm.SsmClient;
+import software.amazon.awssdk.services.ssm.model.GetParameterRequest;
+import software.amazon.awssdk.services.ssm.model.GetParameterResponse;
 
 import com.mdtlabs.coreplatform.adminservice.model.dto.DataRequestDTO;
 import com.mdtlabs.coreplatform.adminservice.model.entity.HealthFacilityTypes;
@@ -73,6 +89,19 @@ public class DataServiceImpl implements DataService {
     private final DistrictService districtService;
     private final CommunityUnitRepository communityUnitRepository;
 
+    private final RestTemplate restTemplate;
+
+    private final SsmClient ssmClient;
+
+    @Value("${app.isCloud}")
+    String isCloud;
+
+    @Value("${app.mapApiKey}")
+    String mapApiKey;
+
+    @Value("${app.apiKeyPath}")
+    String apiKeyPath;
+
     private ModelMapper mapper = new ModelMapper();
 
     @Autowired
@@ -80,7 +109,7 @@ public class DataServiceImpl implements DataService {
                            DistrictService districtService, DistrictRepository districtRepository, VillageRepository villageRepository,
                            ApiRolePermissionRepository apiRolePermissionRepository, HealthFacilityTypeRepository healthFacilityTypeRepository,
                            CountryRepository countryRepository, CultureRespository cultureRespository, ChiefdomRepository chiefdomRepository,
-                           CommunityUnitRepository communityUnitRepository) {
+                           CommunityUnitRepository communityUnitRepository, RestTemplate restTemplate, SsmClient ssmClient) {
         this.districtService = districtService;
         this.chiefdomService = chiefdomService;
         this.countryService = countryService;
@@ -93,6 +122,8 @@ public class DataServiceImpl implements DataService {
         this.villageRepository = villageRepository;
         this.apiRolePermissionRepository = apiRolePermissionRepository;
         this.communityUnitRepository = communityUnitRepository;
+        this.restTemplate = restTemplate;
+        this.ssmClient = ssmClient;
     }
 
     /**
@@ -328,5 +359,60 @@ public class DataServiceImpl implements DataService {
         }.getType());
         villageDTOList.addAll(otherVillageDTO);
         return villageDTOList;
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    @Override
+    public List<Map<String, String>> getCitiesList(SearchRequestDTO requestDto) {
+        HttpHeaders headers = new HttpHeaders();
+        HttpEntity<String> entity = new HttpEntity<>(headers);
+        List<Map<String, String>> citiesList = new ArrayList<>();
+        String apiKey = Boolean.parseBoolean(isCloud) ? getApiKey(apiKeyPath) : mapApiKey;
+        String url = Constants.HERE_MAP_AUTOCOMPLETE_URL + apiKey + Constants.QUERY + requestDto.getSearchTerm()
+                + Constants.TYPES_QUERY_PARAM;
+        ResponseEntity<String> responseValue = restTemplate.exchange(url, HttpMethod.GET, entity, String.class);
+        if (HttpStatus.OK.equals(responseValue.getStatusCode())) {
+            JSONObject response = new JSONObject(responseValue.getBody());
+            if (response.has(Constants.ITEMS)) {
+                JSONArray cities = response.getJSONArray(Constants.ITEMS);
+                for (int index = 0; index < cities.length(); index++) {
+                    JSONObject locationObj = cities.getJSONObject(index);
+                    if (Objects.nonNull(locationObj.getString(Constants.RESULT_TYPE))
+                            && locationObj.getString(Constants.RESULT_TYPE).equals(Constants.LOCALITY)) {
+                        Map<String, String> city = new HashMap<>();
+                        city.put(Constants.NAME, locationObj.getJSONObject(Constants.CITY_ADDRESS).getString(Constants.LABEL));
+                        city.put(Constants.VALUE, locationObj.getString(Constants.ID));
+                        citiesList.add(city);
+                    }
+                }
+            }
+        }
+        return citiesList;
+    }
+
+    /**
+     * <p>
+     * This method is used to get API key from AWS.
+     * </p>
+     *
+     * @param path                {@link String} Specifies the key path
+     * @return the api key is returned
+     */
+    public String getApiKey(String path) {
+        String apiKey = Constants.EMPTY;
+        try {
+            GetParameterRequest parameterRequest = GetParameterRequest.builder()
+                    .name(path)
+                    .withDecryption(Boolean.TRUE)
+                    .build();
+            GetParameterResponse parameterResponse = ssmClient.getParameter(parameterRequest);
+            apiKey = parameterResponse.parameter().value();
+        } catch (Exception e) {
+            Logger.logError("Error while getting param store value using API key : " + e.getMessage());
+            throw new BadRequestException(1006);
+        }
+        return apiKey;
     }
 }
