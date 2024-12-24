@@ -225,6 +225,7 @@ public class Constants {
     public static final String FAMILY = "family";
     public static final String PARENT_FAMILY = "parentFamily";
     public static final String ID = "id";
+    public static final String CALL_REGISTER_ID = "callRegisterId";
     public static final String SCREENING = "screening";
     public static final String ENROLLMENT = "enrollment";
     public static final String MODULE = "Module";

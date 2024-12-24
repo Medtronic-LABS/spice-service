@@ -1209,7 +1209,9 @@ public class FollowUpServiceImpl implements FollowUpService {
      * @param callRegister call register to get the details
      */
     private void setFollowupBasicDetails(FollowUpDTO followUpDetail, Map<String, Object> callRegister) {
-        followUpDetail.setId(Long.parseLong(String.valueOf(callRegister.get(Constants.ID))));
+        followUpDetail.setId(Objects.nonNull(callRegister.get(Constants.CALL_REGISTER_ID)) ?
+            Long.parseLong(String.valueOf(callRegister.get(Constants.CALL_REGISTER_ID))) :
+            Long.parseLong(String.valueOf(callRegister.get(Constants.ID))));
         followUpDetail.setRetryAttempts(Objects.nonNull(callRegister.get(FieldConstants.ATTEMPTS))
                 ? followUpCallAttempts - Integer.parseInt(callRegister.get(FieldConstants.ATTEMPTS).toString())
                 : followUpCallAttempts);
