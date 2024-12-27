@@ -265,7 +265,6 @@ public class PatientTransferServiceImpl implements PatientTransferService {
             Map<String, Object> data = new HashMap<>();
             data.put(Constants.ID, patientTransfer.getId());
             data.put(Constants.TENANT_IDS_CLAIM, patientTransfer.getTenantId());
-            data.put(Constants.PATIENT, this.getPopulatedPatientData(patientTransfer));
             data.put(Constants.TRANSFERSTATUS, patientTransfer.getTransferStatus());
             data.put(Constants.TRANSFERREASON, patientTransfer.getTransferReason());
             data.put(Constants.TRANSFERBY, this.getPopulatedUser(patientTransfer, true));
@@ -284,12 +283,8 @@ public class PatientTransferServiceImpl implements PatientTransferService {
                     diagnosisList.add(diagnosis.get(Constants.NAME));
                 });
             }
-            data.put(Constants.NATIONAL_ID, patientDetailsDTO.getNationalId());
-            data.put(Constants.CONFIRMED_DIAGNOSIS, diagnosisList);
-            data.put(Constants.AGE, patientDetailsDTO.getAge());
-            data.put(Constants.PROGRAM_ID, patientDetailsDTO.getProgramId());
-            data.put(Constants.CVD_RISK_LEVEL, patientDetailsDTO.getCvdRiskLevel());
-            data.put(Constants.ENROLLMENT_AT, patientDetailsDTO.getEnrollmentAt());
+            data.put(Constants.PATIENT, this.getPopulatedPatientData(patientTransfer, patientDetailsDTO, diagnosisList));
+
         }
         return patientTransferList;
     }
@@ -342,17 +337,30 @@ public class PatientTransferServiceImpl implements PatientTransferService {
      * @return {@link Map<String, Object>} A map with key-value pairs representing specific details about the patient,
      * including relevant data for processing or display purposes.
      */
-    private Map<String, Object> getPopulatedPatientData(PatientTransfer patientTransfer) {
+    private Map<String, Object> getPopulatedPatientData(PatientTransfer patientTransfer, PatientDetailsDTO patientDetailsDTO, List<String> diagnosisList) {
         Map<String, Object> data = new HashMap<>();
         Map<String, Object> pregnancyData = new HashMap<>();
         RequestDTO requestDTO = new RequestDTO();
         requestDTO.setPatientId(patientTransfer.getPatientFhirId());
         PatientDTO patientDTO = fhirServiceApiInterface.getPatientById(CommonUtil.getAuthToken(), CommonUtil.getClient(), requestDTO);
         data.put(Constants.ID, patientDTO.getId());
-        data.put(Constants.PARAM_FIRST_NAME, patientDTO.getName().toUpperCase());
+        data.put(Constants.PARAM_FIRST_NAME, patientDetailsDTO.getFirstName().toUpperCase());
+        data.put(Constants.PARAM_LAST_NAME, patientDetailsDTO.getLastName().toUpperCase());
         data.put(Constants.GENDER, patientDTO.getGender());
-        data.put(Constants.AGE, patientDTO.getAge());
         data.put(Constants.PARAM_PHONE_NUMBER, patientDTO.getPhoneNumber());
+        data.put(Constants.IDENTITY_VALUE, patientDetailsDTO.getNationalId());
+        data.put(Constants.CONFIRM_DIAGNOSIS, diagnosisList);
+        data.put(Constants.AGE, patientDetailsDTO.getAge());
+        data.put(Constants.PROGRAM_ID, patientDetailsDTO.getProgramId());
+        data.put(Constants.CVD_RISK_LEVEL, patientDetailsDTO.getCvdRiskLevel());
+        data.put(Constants.CVD_RISK_SCORE, patientDetailsDTO.getCvdRiskScore());
+        data.put(Constants.CVD_RISK_SCORE_DISPLAY, patientDetailsDTO.getCvdRiskScoreDisplay());
+        data.put(Constants.ENROLLMENT_AT, patientDetailsDTO.getEnrollmentAt());
+        data.put(Constants.PROVISIONAL_DIAGNOSIS, patientDetailsDTO.getProvisionalDiagnosis());
+        data.put(Constants.RED_RISK_PATIENT, patientDetailsDTO.getRedRiskPatient());
+        data.put(Constants.BMI, patientDetailsDTO.getBmi());
+        data.put(Constants.PREGNANCY_DETAILS, patientDetailsDTO.getPregnancyDetails());
+
         return data;
     }
 
