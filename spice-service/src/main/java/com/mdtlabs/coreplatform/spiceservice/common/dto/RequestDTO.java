@@ -117,6 +117,8 @@ public class RequestDTO {
 
     private String signatureUrl;
 
+    private Integer sortOrder;
+
     public RequestDTO(ProvenanceDTO provenance, String memberId, String signatureUrl) {
         this.provenance = provenance;
         this.memberId = memberId;
