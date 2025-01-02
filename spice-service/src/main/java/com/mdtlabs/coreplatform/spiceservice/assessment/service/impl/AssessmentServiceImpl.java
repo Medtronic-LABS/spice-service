@@ -575,6 +575,10 @@ public class AssessmentServiceImpl implements AssessmentService {
                 assessmentDTO.getBioMetrics().getAge() > 35)) {
             assessmentDTO.getPregnancyAnc().setIsPregnancyRisk(Constants.BOOLEAN_TRUE);
         }
+        
+        if (Objects.nonNull(assessmentDTO.getPregnancyAnc()) && Objects.isNull(assessmentDTO.getPregnancyAnc().getIsPregnancyRisk())) {
+            assessmentDTO.getPregnancyAnc().setIsPregnancyRisk(Constants.BOOLEAN_FALSE);
+        }
 
         assessmentDTO.setRiskLevel(riskLevel);
         assessmentDTO.setRiskMessage(riskMessage);
