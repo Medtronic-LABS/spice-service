@@ -9,7 +9,10 @@ import com.mdtlabs.coreplatform.spiceservice.common.dto.AssessmentDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.BpLogDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.PatientBpLogsDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.RequestDTO;
+import com.mdtlabs.coreplatform.spiceservice.common.model.Symptom;
+import com.mdtlabs.coreplatform.spiceservice.followup.service.FollowUpService;
 import com.mdtlabs.coreplatform.spiceservice.patienttreatmentplan.service.PatientTreatmentPlanService;
+import com.mdtlabs.coreplatform.spiceservice.staticdata.repository.SymptomRepository;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -17,6 +20,13 @@ import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
+import org.mockito.junit.jupiter.MockitoSettings;
+import org.mockito.quality.Strictness;
+
+import java.time.Instant;
+import java.util.ArrayList;
+import java.util.Date;
+import java.util.List;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
@@ -29,6 +39,7 @@ import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
 @ExtendWith(MockitoExtension.class)
+@MockitoSettings(strictness = Strictness.LENIENT)
 class BpLogServiceImplTest {
 
     @Mock
@@ -39,6 +50,12 @@ class BpLogServiceImplTest {
 
     @InjectMocks
     private BpLogServiceImpl bpLogService;
+
+    @Mock
+    private FollowUpService followUpService;
+
+    @Mock
+    private SymptomRepository symptomRepository;
 
     @BeforeEach
     public void setup() {
@@ -58,6 +75,8 @@ class BpLogServiceImplTest {
         bpLogDTO.setPatientId("patientId");
         bpLogDTO.setAssessmentOrganizationId("orgId");
         AssessmentDTO assessmentDTO = new AssessmentDTO();
+        assessmentDTO.setPatientId("patient1");
+        assessmentDTO.setNextBpAssessmentDate(Date.from(Instant.parse("2023-01-01T00:00:00Z")));
 
         //when
         when(fhirServiceApiInterface.assessmentCreate(anyString(), anyString(), any(AssessmentDTO.class))).thenReturn(assessmentDTO);
@@ -102,10 +121,23 @@ class BpLogServiceImplTest {
         requestData.setMemberId("memberId");
 
         PatientBpLogsDTO patientBpLogsDTO = new PatientBpLogsDTO();
+        BpLogDTO bpLogDTO = new BpLogDTO();
+        List<BpLogDTO> bpLogList = new ArrayList<>();
+        bpLogList.add(bpLogDTO);
+        patientBpLogsDTO.setBpLogList(bpLogList);
+
+        List<String> symptoms = new ArrayList<>();
+        String symptom = "sd";
+        symptoms.add(symptom);
+        bpLogDTO.setSymptoms(symptoms);
+        patientBpLogsDTO.setLatestBpLog(bpLogDTO);
         when(fhirServiceApiInterface.getBpLogList(CommonUtil.getAuthToken(), CommonUtil.getClient(), requestData)).thenReturn(patientBpLogsDTO);
 
-        PatientBpLogsDTO result = bpLogService.getPatientBpLogsWithSymptoms(requestData);
+        List<Symptom> bpSymptomps = new ArrayList<>();
+        bpSymptomps.add(new Symptom());
+        when(symptomRepository.findByNameInAndType(any(),any())).thenReturn(bpSymptomps);
 
+        PatientBpLogsDTO result = bpLogService.getPatientBpLogsWithSymptoms(requestData);
         assertNotNull(result);
         verify(fhirServiceApiInterface, times(1)).getBpLogList(anyString(), anyString(), eq(requestData));
     }

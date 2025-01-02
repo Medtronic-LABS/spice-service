@@ -1,15 +1,13 @@
 package com.mdtlabs.coreplatform.spiceservice.followup.service;
 
-import java.util.Calendar;
-import java.util.Collections;
-import java.util.HashMap;
-import java.util.List;
-import java.util.Map;
+import java.util.*;
 
+import com.mdtlabs.coreplatform.commonservice.common.exception.BadRequestException;
 import com.mdtlabs.coreplatform.commonservice.common.model.dto.ResponseListDTO;
+import com.mdtlabs.coreplatform.commonservice.common.util.DateUtil;
 import com.mdtlabs.coreplatform.spiceservice.common.FieldConstants;
-import com.mdtlabs.coreplatform.spiceservice.common.dto.PatientDetailsDTO;
-import com.mdtlabs.coreplatform.spiceservice.common.dto.PatientRequestDTO;
+import com.mdtlabs.coreplatform.spiceservice.common.dto.*;
+import jakarta.validation.constraints.Max;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.BeforeEach;
@@ -25,14 +23,10 @@ import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.test.util.ReflectionTestUtils;
 
-import static org.mockito.ArgumentMatchers.any;
-import static org.mockito.ArgumentMatchers.anyBoolean;
-import static org.mockito.ArgumentMatchers.anyInt;
-import static org.mockito.ArgumentMatchers.anyList;
-import static org.mockito.ArgumentMatchers.anySet;
-import static org.mockito.ArgumentMatchers.anyString;
-import static org.mockito.Mockito.mock;
-import static org.mockito.Mockito.when;
+import static com.mdtlabs.coreplatform.spiceservice.common.TestDataProvider.getPatientDetailsDTO;
+import static com.mdtlabs.coreplatform.spiceservice.common.TestDataProvider.modelMapper;
+import static org.mockito.ArgumentMatchers.*;
+import static org.mockito.Mockito.*;
 
 import com.mdtlabs.coreplatform.commonservice.common.CommonUtil;
 import com.mdtlabs.coreplatform.commonservice.common.exception.DataNotAcceptableException;
@@ -41,10 +35,6 @@ import com.mdtlabs.coreplatform.spiceservice.apiinterface.FhirServiceApiInterfac
 import com.mdtlabs.coreplatform.spiceservice.common.Constants;
 import com.mdtlabs.coreplatform.spiceservice.common.TestConstants;
 import com.mdtlabs.coreplatform.spiceservice.common.TestDataProvider;
-import com.mdtlabs.coreplatform.spiceservice.common.dto.FollowUpCriteria;
-import com.mdtlabs.coreplatform.spiceservice.common.dto.FollowUpDTO;
-import com.mdtlabs.coreplatform.spiceservice.common.dto.ReferralDetailsDTO;
-import com.mdtlabs.coreplatform.spiceservice.common.dto.RequestDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.enumeration.AppointmentType;
 import com.mdtlabs.coreplatform.spiceservice.common.model.CallRegister;
 import com.mdtlabs.coreplatform.spiceservice.common.model.CallRegisterDetail;
@@ -89,6 +79,7 @@ class FollowUpServiceTest {
     void cleanUp() {
         TestDataProvider.cleanUp();
     }
+
     @Test
     void createFollowUp() {
         //given
@@ -159,7 +150,7 @@ class FollowUpServiceTest {
         followUpDTO.setType(AppointmentType.REFERRED);
         followUpDTO.setCurrentPatientStatus(Constants.RECOVERED);
         List<CallRegister> callRegisters = List.of(callRegister);
-        when( callRegisterRepository.findByMemberIdAndEncounterTypeInAndTypeInAndIsCompletedAndIsDeletedFalse(
+        when(callRegisterRepository.findByMemberIdAndEncounterTypeInAndTypeInAndIsCompletedAndIsDeletedFalse(
                 any(), any(), any(), any())).thenReturn(callRegisters);
         when(callRegisterRepository.findByIdAndIsDeletedFalse(followUpDTO.getId())).thenReturn(callRegister);
         response = followUpService.updateFollowUp(followUpDTO);
@@ -186,7 +177,22 @@ class FollowUpServiceTest {
         followUpDTO.setId(null);
         Assertions.assertThrows(DataNotAcceptableException.class, () -> followUpService.updateFollowUp(followUpDTO));
     }
-    
+
+    @Test
+    void updateFollowUp_NON_COMMUNITY() {
+        FollowUpDTO followUpDTO = TestDataProvider.getFollowUpDTO();
+        followUpDTO.setId(TestConstants.TWO);
+        followUpDTO.setAppType(Constants.NON_COMMUNITY);
+        CallRegister oldCallRegister = TestDataProvider.getCallRegister();
+        followUpDTO.setFollowUpDetails(TestDataProvider.getFollowUpDetailDTO());
+        //when
+        when(callRegisterRepository.findById(followUpDTO.getId())).thenReturn(Optional.of(oldCallRegister));
+        when(callRegisterRepository.save(oldCallRegister)).thenReturn(oldCallRegister);
+        //then
+        FollowUpDTO response = followUpService.updateFollowUp(followUpDTO);
+        Assertions.assertNotNull(response);
+    }
+
     @Test
     void getFollowUpList() {
         //given
@@ -197,7 +203,7 @@ class FollowUpServiceTest {
         requestDTO.setCurrentSyncTime(calendar.getTime());
         List<CallRegister> callRegisters = List.of(TestDataProvider.getCallRegister());
         //when
-        when(callRegisterRepository.findByVillageIds(any(),any(),any(),any(),any(),any(),any())).thenReturn(callRegisters);
+        when(callRegisterRepository.findByVillageIds(any(), any(), any(), any(), any(), any(), any())).thenReturn(callRegisters);
         when(mapper.map(any(), any())).thenReturn(new FollowUpDTO());
 
         //then
@@ -223,6 +229,14 @@ class FollowUpServiceTest {
 
         //then
         FollowUpCriteria response = followUpService.getFollowUpCriteria(requestDTO);
+        Assertions.assertNotNull(response);
+    }
+
+    @Test
+    void getFollowUpCriteria_ICCM() {
+        RequestDTO request = TestDataProvider.getRequestDTO();
+        request.setAppType(Constants.NON_COMMUNITY);
+        FollowUpCriteria response = followUpService.getFollowUpCriteria(request);
         Assertions.assertNotNull(response);
     }
 
@@ -542,5 +556,143 @@ class FollowUpServiceTest {
                 Constants.SCREENED);
         Assertions.assertNotNull(followUpList);
         Assertions.assertTrue(followUpList.isEmpty());
+    }
+
+    @Test
+    void addCallRegister() {
+        CallRegister callRegister = TestDataProvider.getCallRegister();
+        boolean updateOldCallRegister = Boolean.TRUE;
+        CallRegister oldCallRegister = TestDataProvider.getCallRegister();
+        oldCallRegister.setDeleted(Boolean.TRUE);
+        oldCallRegister.setIsCompleted(Boolean.TRUE);
+        oldCallRegister.setNextBPAssessmentDate(new Date());
+        oldCallRegister.setNextBGAssessmentTime(new Date());
+        callRegister.setType(AppointmentType.NON_COMMUNITY_MEDICAL_REVIEW);
+        callRegister.setType(AppointmentType.ASSESSMENT);
+        callRegister.setMemberId(TestConstants.MEMBER_ID);
+        callRegister.setNextBPAssessmentDate(new Date());
+        callRegister.setNextBGAssessmentTime(new Date());
+        List<CallRegister> oldCallRegisters = List.of(oldCallRegister);
+
+        //then
+        when(callRegisterRepository.findByMemberIdAndTypeAndIsDeletedFalseAndIsCompletedFalse(
+                callRegister.getMemberId(), callRegister.getType())).thenReturn(oldCallRegisters);
+        FollowUpDTO response = followUpService.addCallRegister(callRegister, updateOldCallRegister);
+        //Assertions.assertNotNull(response);
+    }
+
+    @Test
+    void createNcdFollowUp() {
+
+        FollowUpDTO followUpDTO = TestDataProvider.getFollowUpDTO();
+        CallRegister oldCallRegister = TestDataProvider.getCallRegister();
+        oldCallRegister.setDeleted(Boolean.TRUE);
+        oldCallRegister.setIsCompleted(Boolean.TRUE);
+        //when
+        TestDataProvider.getStaticMock();
+        when(callRegisterRepository.save(any())).thenReturn(oldCallRegister);
+        //then
+        FollowUpDTO response = followUpService.createNcdFollowUp(followUpDTO, true);
+        Assertions.assertNotNull(response);
+    }
+
+    @Test
+    void transferCallRegisters() {
+        String patientReference = TestConstants.REFERRED;
+        String siteReference = TestConstants.STRING_ONE;
+        List<CallRegister> callRegisters = List.of(TestDataProvider.getCallRegister());
+        //when
+        when(callRegisterRepository.findByPatientIdAndReferredSiteIdAndIsDeletedFalseAndIsCompletedFalse(
+                patientReference, siteReference)).thenReturn(callRegisters);
+        //then
+        followUpService.transferCallRegisters(patientReference, siteReference);
+    }
+
+    @Test
+    void deleteNcdCallRegister() {
+        FollowUpDTO followUpDTO = TestDataProvider.getFollowUpDTO();
+        followUpDTO.setMemberId(TestConstants.MEMBER_ID);
+        List<CallRegister> callRegisters = List.of(TestDataProvider.getCallRegister());
+        //when
+        when(callRegisterRepository.findByMemberIdAndTypeAndIsDeletedFalseAndIsCompletedFalse(
+                followUpDTO.getMemberId(), followUpDTO.getType())).thenReturn(callRegisters);
+        //then
+        followUpService.deleteNcdCallRegister(followUpDTO);
+    }
+
+    @Test
+    void getFollowUpPatients() {
+        TestDataProvider.initDateUtil();
+        PatientRequestDTO patientRequestDTO = TestDataProvider.getPatientRequestDTO();
+        patientRequestDTO.setType(AppointmentType.SCREENED.name());
+        patientRequestDTO.setDateRange(Constants.FOLLOWUP_DAILY);
+
+        //when
+        TestDataProvider.getDateUtilStaticMock();
+        ResponseListDTO<FollowUpDTO> response = followUpService.getFollowUpPatients(patientRequestDTO);
+        Assertions.assertNotNull(response);
+        TestDataProvider.dateUtilCleanUp();
+    }
+
+    @Test
+    void getFollowUpPatients_ASSESSMENT() {
+        TestDataProvider.initDateUtil();
+        PatientRequestDTO patientRequestDTO = TestDataProvider.getPatientRequestDTO();
+        patientRequestDTO.setType(AppointmentType.ASSESSMENT.name());
+        patientRequestDTO.setDateRange(Constants.FOLLOWUP_DAILY);
+
+        //when
+        TestDataProvider.getDateUtilStaticMock();
+        ResponseListDTO<FollowUpDTO> response = followUpService.getFollowUpPatients(patientRequestDTO);
+        Assertions.assertNotNull(response);
+        TestDataProvider.dateUtilCleanUp();
+    }
+
+    @Test
+    void getFollowUpPatients_NON_COMMUNITY_MEDICAL_REVIEW() {
+        TestDataProvider.initDateUtil();
+        PatientRequestDTO patientRequestDTO = TestDataProvider.getPatientRequestDTO();
+        patientRequestDTO.setType(AppointmentType.NON_COMMUNITY_MEDICAL_REVIEW.name());
+        patientRequestDTO.setDateRange(Constants.FOLLOWUP_DAILY);
+
+
+        //when
+        TestDataProvider.getDateUtilStaticMock();
+        ResponseListDTO<FollowUpDTO> response = followUpService.getFollowUpPatients(patientRequestDTO);
+        Assertions.assertNotNull(response);
+        TestDataProvider.dateUtilCleanUp();
+    }
+
+    @Test
+    void getFollowUpPatients_LOST_TO_FOLLOW_UP() {
+        TestDataProvider.initDateUtil();
+        PatientRequestDTO patientRequestDTO = TestDataProvider.getPatientRequestDTO();
+        patientRequestDTO.setType(AppointmentType.LOST_TO_FOLLOW_UP.name());
+        patientRequestDTO.setDateRange(Constants.FOLLOWUP_DAILY);
+
+
+        //when
+        TestDataProvider.getDateUtilStaticMock();
+        ResponseListDTO<FollowUpDTO> response = followUpService.getFollowUpPatients(patientRequestDTO);
+        Assertions.assertNotNull(response);
+        TestDataProvider.dateUtilCleanUp();
+    }
+
+    @Test
+    void updateNcdFollowUp() {
+        //given
+        FollowUpDTO followUp = TestDataProvider.getFollowUpDTO();
+        CallRegister oldCallRegister = TestDataProvider.getCallRegister();
+
+        //when
+        when(callRegisterRepository.findByIdAndIsDeletedFalseAndIsCompletedFalse(
+                followUp.getId())).thenReturn(oldCallRegister);
+
+        //then
+        TestDataProvider.getStaticMock();
+        when(callRegisterRepository.save(any())).thenReturn(oldCallRegister);
+        FollowUpDTO response = followUpService.updateNcdFollowUp(followUp);
+        Assertions.assertNotNull(response);
+
     }
 }

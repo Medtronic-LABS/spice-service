@@ -11,6 +11,7 @@ import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.when;
 
+import com.mdtlabs.coreplatform.adminservice.util.TestConstants;
 import org.apache.commons.compress.utils.IOUtils;
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.Test;
@@ -233,4 +234,31 @@ public class VillageServiceTest {
         Assertions.assertNotNull(response);
         Assertions.assertEquals(villageDTO, response);
     }
+
+    @Test
+    void addVillagesToChiefdom() {
+        Chiefdom chiefdom = TestDataProvider.getChiefdom();
+        Village village = TestDataProvider.getVillage();
+        List<Village> existingVillages = List.of(village);
+        Map<String, Village> metaVillages = new HashMap<>();
+        metaVillages.put(village.getName(), village);
+        when(villageRepository.getVillages(chiefdom.getCountryId(), chiefdom.getDistrictId(), chiefdom.getId(), null)).thenReturn(existingVillages);
+        villageService.addVillagesToChiefdom(chiefdom,existingVillages);
+    }
+
+    @Test
+    void getMemberSequenceByVillageId() {
+        Long id = 1L;
+        when(villageRepository.getMemberSequenceByVillageId(id)).thenReturn(1L);
+        villageService.getMemberSequenceByVillageId(id);
+    }
+
+    @Test
+    void getHouseholdSequenceByVillageId() {
+        Long id = 1L;
+        when(villageRepository.getHouseholdSequenceByVillageId(id)).thenReturn(1L);
+        villageService.getHouseholdSequenceByVillageId(id);
+    }
+
+
 }

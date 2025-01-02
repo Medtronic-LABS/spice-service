@@ -14,7 +14,7 @@ import static org.mockito.Mockito.mockStatic;
 import com.mdtlabs.coreplatform.adminservice.model.dto.ChiefdomRequestDTO;
 import com.mdtlabs.coreplatform.adminservice.model.dto.DistrictListDTO;
 import com.mdtlabs.coreplatform.adminservice.model.dto.HealthFacilityFilterDTO;
-import com.mdtlabs.coreplatform.commonservice.common.model.dto.DistrictRequestDTO;
+import com.mdtlabs.coreplatform.commonservice.common.model.dto.*;
 import com.mdtlabs.coreplatform.commonservice.common.model.entity.Culture;
 import org.mockito.MockedStatic;
 import org.modelmapper.ModelMapper;
@@ -37,13 +37,6 @@ import com.mdtlabs.coreplatform.commonservice.common.Constants;
 import com.mdtlabs.coreplatform.commonservice.common.contexts.UserContextHolder;
 import com.mdtlabs.coreplatform.commonservice.common.contexts.UserSelectedTenantContextHolder;
 import com.mdtlabs.coreplatform.commonservice.common.contexts.UserTenantsContextHolder;
-import com.mdtlabs.coreplatform.commonservice.common.model.dto.CountryRequestDTO;
-import com.mdtlabs.coreplatform.commonservice.common.model.dto.HealthFacilityRequestDTO;
-import com.mdtlabs.coreplatform.commonservice.common.model.dto.SearchRequestDTO;
-import com.mdtlabs.coreplatform.commonservice.common.model.dto.UserDTO;
-import com.mdtlabs.coreplatform.commonservice.common.model.dto.UserRequestDTO;
-import com.mdtlabs.coreplatform.commonservice.common.model.dto.UserResponseDTO;
-import com.mdtlabs.coreplatform.commonservice.common.model.dto.VillageDTO;
 import com.mdtlabs.coreplatform.commonservice.common.model.entity.ClinicalWorkflow;
 import com.mdtlabs.coreplatform.commonservice.common.model.entity.CommunityUnit;
 import com.mdtlabs.coreplatform.commonservice.common.model.entity.Country;
@@ -82,10 +75,16 @@ public class TestDataProvider {
         userDTO.setTenantId(TestConstants.ONE);
         userDTO.setCountry(getCountry());
         userDTO.setRoles(Set.of(new Role(TestConstants.ONE, Constants.ROLE_HEALTH_FACILITY_ADMIN, Constants.LONG_ONE, Constants.CLIENT_WEB, List.of(Constants.APP_TYPE_COMMUNITY))));
+        UserContextDTO userContextDTO = new UserContextDTO();
+        userContextDTO.setId(TestConstants.ONE);
+        userContextDTO.setIsSuperUser(Boolean.FALSE);
+        userContextDTO.setTenantId(TestConstants.ONE);
+        userContextDTO.setCountry(getCountry());
+        userContextDTO.setRoles(List.of(new Role(TestConstants.ONE, Constants.ROLE_HEALTH_FACILITY_ADMIN, Constants.LONG_ONE, Constants.CLIENT_WEB, List.of(Constants.APP_TYPE_COMMUNITY))));
         commonUtil.when(CommonUtil::getAuthToken).thenReturn("BearerTest");
         userSelectedTenantContextHolder.when(UserSelectedTenantContextHolder::get).thenReturn(1L);
         userTenantsContextHolder.when(UserTenantsContextHolder::get).thenReturn(List.of(1L));
-        userContextHolder.when(UserContextHolder::getUserDto).thenReturn(userDTO);
+        userContextHolder.when(UserContextHolder::getUserDto).thenReturn(userContextDTO);
     }
 
     public static void getUserDtoMock(boolean isSuperUser) {

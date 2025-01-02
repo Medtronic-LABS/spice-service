@@ -149,5 +149,12 @@ public class ClinicalWorkflowServiceTest {
         List<ClinicalWorkflow> response = clinicalWorkflowService.getWorkflowsByIds(workflowIds);
         assertNotNull(response);
      }
+
+     @Test
+     void getAllWorkflows() {
+        ClinicalWorkflow clinicalWorkflow = TestDataProvider.getClinicalWorkflow();
+        List<ClinicalWorkflow> clinicalWorkflows = List.of(clinicalWorkflow);
+        clinicalWorkflowService.getAllWorkflows();
+     }
     
 }

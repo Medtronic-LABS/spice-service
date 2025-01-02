@@ -1,5 +1,6 @@
 package com.mdtlabs.coreplatform.spiceservice.assessment.controller;
 
+import com.mdtlabs.coreplatform.spiceservice.message.SuccessResponse;
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
@@ -11,6 +12,7 @@ import org.mockito.quality.Strictness;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 
+import static org.mockito.Mockito.doNothing;
 import static org.mockito.Mockito.when;
 
 import com.mdtlabs.coreplatform.spiceservice.assessment.service.AssessmentService;
@@ -46,5 +48,33 @@ class AssessmentControllerTest {
         //then
         ResponseEntity<AssessmentDTO> response = assessmentController.createAssessment(assessmentDTO);
         Assertions.assertNotNull(response);
+    }
+
+    @Test
+    void createBpLog() {
+        //given
+        AssessmentDTO assessmentDTO = TestDataProvider.getAssessmentData();
+
+        //when
+        doNothing().when(assessmentService).createBpAssessment(assessmentDTO);
+
+        //then
+        SuccessResponse<String> response = assessmentController.createBpLog(assessmentDTO);
+        Assertions.assertNotNull(response);
+    }
+
+    @Test
+    void createGlucoseLog() {
+
+        //given
+        AssessmentDTO assessmentDTO = TestDataProvider.getAssessmentData();
+
+        //when
+        doNothing().when(assessmentService).createGlucoseLog(assessmentDTO);
+
+        //then
+        SuccessResponse<String> response = assessmentController.createGlucoseLog(assessmentDTO);
+        Assertions.assertNotNull(response);
+
     }
 }

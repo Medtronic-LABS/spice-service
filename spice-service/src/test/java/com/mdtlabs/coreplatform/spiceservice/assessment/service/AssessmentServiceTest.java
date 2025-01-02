@@ -3,6 +3,7 @@ package com.mdtlabs.coreplatform.spiceservice.assessment.service;
 import java.util.List;
 import java.util.Objects;
 
+import com.mdtlabs.coreplatform.spiceservice.common.dto.GlucoseLogDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.RequestDTO;
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.Test;
@@ -13,6 +14,7 @@ import org.mockito.junit.jupiter.MockitoExtension;
 import org.mockito.junit.jupiter.MockitoSettings;
 import org.mockito.quality.Strictness;
 
+import static org.mockito.Mockito.mockStatic;
 import static org.mockito.Mockito.when;
 
 import com.mdtlabs.coreplatform.commonservice.common.CommonUtil;
@@ -114,6 +116,5 @@ class AssessmentServiceTest {
 
         TestDataProvider.cleanUp();
     }
-
 
 }

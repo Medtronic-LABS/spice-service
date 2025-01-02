@@ -1,8 +1,8 @@
 package com.mdtlabs.coreplatform.spiceservice.screening.controller;
 
-import com.mdtlabs.coreplatform.spiceservice.common.dto.BioDataDTO;
-import com.mdtlabs.coreplatform.spiceservice.common.dto.ScreeningLogRequestDTO;
-import com.mdtlabs.coreplatform.spiceservice.common.dto.ScreeningLogResponseDTO;
+import com.fasterxml.jackson.core.JsonProcessingException;
+import com.mdtlabs.coreplatform.spiceservice.common.dto.*;
+import com.mdtlabs.coreplatform.spiceservice.message.SuccessResponse;
 import com.mdtlabs.coreplatform.spiceservice.screening.service.ScreeningService;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
@@ -52,5 +52,15 @@ class ScreeningControllerTest {
         //then
         response = screeningController.processScreeningLog(screeningRequestJson, signatureFile).hasBody();
         Assertions.assertTrue(response);
+    }
+
+    @Test
+    void getCountOfUserTest() {
+        DashboardDetailsRequestDTO request = new DashboardDetailsRequestDTO();
+        //when
+        when(screeningService.getPatientCountOfUsers(request)).thenReturn(new DashboardDetails());
+        //then
+        SuccessResponse<DashboardDetails> response = screeningController.getCountOfUser(request);
+        Assertions.assertNotNull(response);
     }
 }

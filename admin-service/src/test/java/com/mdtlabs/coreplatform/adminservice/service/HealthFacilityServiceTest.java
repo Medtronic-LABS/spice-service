@@ -30,11 +30,8 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
-import static org.mockito.ArgumentMatchers.any; 
-import static org.mockito.Mockito.atLeastOnce;
-import static org.mockito.Mockito.times;
-import static org.mockito.Mockito.verify;
-import static org.mockito.Mockito.when;
+import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.Mockito.*;
 
 import com.mdtlabs.coreplatform.adminservice.apiinterface.FhirServiceApiInterface;
 import com.mdtlabs.coreplatform.adminservice.apiinterface.UserServiceApiInterface;
@@ -542,4 +539,30 @@ class HealthFacilityServiceTest {
         String response = healthFacilityService.deleteHealthFacility(requestDTO);
         assertEquals("1234",response);
     }
+
+    @Test
+    void activateOrDeactivateHealthFacility() {
+        Long countryId = TestConstants.ONE;
+        Long districtId = TestConstants.ONE;
+        Long chiefdomId = TestConstants.ONE;
+        boolean isActive = Boolean.TRUE;
+        HealthFacility healthFacility = TestDataProvider.getHealthFacility();
+        healthFacility.setActive(isActive);
+        List<HealthFacility> healthFacilities = List.of(healthFacility);
+        //when
+        when(healthFacilityRepository.findHealthFacilityDistrict(countryId, districtId, chiefdomId, !isActive)).thenReturn(healthFacilities);
+        when(healthFacilityRepository.saveAll(healthFacilities)).thenReturn(healthFacilities);
+        //then
+        healthFacilityService.activateOrDeactivateHealthFacility(countryId, districtId, chiefdomId, isActive);
+    }
+
+    @Test
+    void getCountByDistrictIds() {
+        List<Long> countyIds = List.of(TestConstants.ONE, TestConstants.TWO);
+        //when
+        when(healthFacilityRepository.getCountByDistrictIds(countyIds)).thenReturn(any());
+        //then
+        healthFacilityService.getCountByDistrictIds(countyIds);
+    }
+
 }

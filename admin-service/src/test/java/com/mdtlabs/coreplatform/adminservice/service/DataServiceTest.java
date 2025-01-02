@@ -468,4 +468,25 @@ class DataServiceTest {
         assertEquals(Constants.LONG_ZERO, response.getTotalCount());
         assertNull(response.getData());
     }
+
+    @Test
+    void getChiefdomByCountryId() {
+        Long countryId = 1L;
+        Chiefdom chiefdom = TestDataProvider.getChiefdom();
+        List<Chiefdom> chiefdoms = List.of(chiefdom);
+
+        when(chiefdomRepository.findByCountryIdAndIsDeletedFalse(countryId)).thenReturn(chiefdoms);
+        dataService.getChiefdomsByCountryId(countryId);
+    }
+
+    @Test
+    void getVillagesByCountryId() {
+        Long countryId = 1L;
+        VillageDTO villageDTO = new VillageDTO();
+        villageDTO.setCountryId(countryId);
+        List<VillageDTO> villageDTOList = List.of(villageDTO);
+
+        when(villageRepository.findByCountryIdAndIsDeletedFalse(countryId)).thenReturn(List.of());
+        dataService.getVillagesByCountryId(countryId);
+    }
 }

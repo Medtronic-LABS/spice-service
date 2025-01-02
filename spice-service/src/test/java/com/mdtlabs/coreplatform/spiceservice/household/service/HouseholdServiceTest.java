@@ -53,10 +53,10 @@ class HouseholdServiceTest {
     void createHousehold() {
         //given
         TestDataProvider.init();
-        TestDataProvider.getStaticMock();
         HouseholdDTO householdDTO = TestDataProvider.getHouseholdData();
 
         //when
+        TestDataProvider.getStaticMock();
         when(fhirServiceApiInterface.createHouseHold("BearerTest", "mob", householdDTO)).thenReturn(householdDTO);
         //then
         HouseholdDTO response = householdService.createHousehold(householdDTO);
@@ -68,10 +68,9 @@ class HouseholdServiceTest {
     void updateHouseHold() {
         //given
         TestDataProvider.init();
-        TestDataProvider.getStaticMock();
         HouseholdDTO householdDTO = TestDataProvider.getHouseholdData();
-
         //when
+        TestDataProvider.getStaticMock();
         when(fhirServiceApiInterface.updateHouseHold("BearerTest", "mob", householdDTO)).thenReturn(householdDTO);
         //then
         HouseholdDTO response = householdService.updateHousehold(householdDTO);
@@ -83,10 +82,9 @@ class HouseholdServiceTest {
     void getHouseHold() {
         //given
         TestDataProvider.init();
-        TestDataProvider.getStaticMock();
         HouseholdDTO householdDTO = TestDataProvider.getHouseholdData();
-
         //when
+        TestDataProvider.getStaticMock();
         when(fhirServiceApiInterface.getHouseHold("BearerTest", "mob", TestConstants.STRING_ONE)).thenReturn(householdDTO);
         //then
         HouseholdDTO response = householdService.getHousehold(TestConstants.STRING_ONE);
@@ -98,10 +96,9 @@ class HouseholdServiceTest {
     void createHouseHoldMember() {
         //given
         TestDataProvider.init();
-        TestDataProvider.getStaticMock();
         HouseholdMemberDTO householdMemberDTO = TestDataProvider.getHouseHoldMember();
-
         //when
+        TestDataProvider.getStaticMock();
         when(fhirServiceApiInterface.createHouseHoldMember("BearerTest", "mob", householdMemberDTO)).thenReturn(householdMemberDTO);
         doNothing().when(householdMemberLinkService).createHouseholdMemberLink(householdMemberDTO);
         //then
@@ -114,10 +111,10 @@ class HouseholdServiceTest {
     void updateHouseholdMember() {
         //given
         TestDataProvider.init();
-        TestDataProvider.getStaticMock();
         HouseholdMemberDTO householdMemberDTO = TestDataProvider.getHouseHoldMember();
 
         //when
+        TestDataProvider.getStaticMock();
         when(fhirServiceApiInterface.updateHouseHoldMember("BearerTest", "mob", householdMemberDTO)).thenReturn(householdMemberDTO);
         //then
         HouseholdMemberDTO response = householdService.updateHouseholdMember(householdMemberDTO);
@@ -129,13 +126,13 @@ class HouseholdServiceTest {
     void getHouseholdList() {
         //given
         TestDataProvider.init();
-        TestDataProvider.getStaticMock();
         HouseholdDTO householdDTO = TestDataProvider.getHouseholdData();
         RequestDTO requestDTO = new RequestDTO();
         requestDTO.setSkip(TestConstants.INT_ZERO);
         requestDTO.setLimit(TestConstants.INT_ONE);
 
         //when
+        TestDataProvider.getStaticMock();
         when(fhirServiceApiInterface.getHouseholdList("BearerTest", "mob", requestDTO)).thenReturn(List.of(householdDTO)).thenReturn(new ArrayList<>());
 
         //then
@@ -148,13 +145,13 @@ class HouseholdServiceTest {
     void getHouseholdMemberList() {
         //given
         TestDataProvider.init();
-        TestDataProvider.getStaticMock();
         HouseholdMemberDTO householdMemberDTO = TestDataProvider.getHouseHoldMember();
         RequestDTO requestDTO = new RequestDTO();
         requestDTO.setSkip(TestConstants.INT_ZERO);
         requestDTO.setLimit(TestConstants.INT_ONE);
 
         //when
+        TestDataProvider.getStaticMock();
         when(fhirServiceApiInterface.getHouseholdMemberList(CommonUtil.getAuthToken(), CommonUtil.getClient(), requestDTO)).thenReturn(List.of(householdMemberDTO)).thenReturn(new ArrayList<>());
 
         //then

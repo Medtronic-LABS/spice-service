@@ -1,5 +1,6 @@
 package com.mdtlabs.coreplatform.spiceservice.glucoselog.controller;
 
+import com.mdtlabs.coreplatform.spiceservice.common.TestConstants;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.GlucoseLogDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.RequestDTO;
 import com.mdtlabs.coreplatform.spiceservice.glucoselog.service.GlucoseLogService;
@@ -24,6 +25,7 @@ class GlucoseLogControllerTest {
     @Test
     public void testAddGlucoseLog() {
         GlucoseLogDTO glucoseLogDTO = new GlucoseLogDTO();
+        glucoseLogDTO.setType(TestConstants.STRING_ONE);
         glucoseLogController.addGlucoseLog(glucoseLogDTO);
         verify(glucoseLogService, times(1)).addGlucoseLog(glucoseLogDTO);
     }

@@ -93,6 +93,54 @@ class RiskAlgorithmTest {
     }
 
     @Test
+    void testCalculateRiskLevelFromGlucoseData_LowRisk() {
+        // Given
+        riskAlgorithmDto.setGlucoseValue(5.5);
+        riskAlgorithmDto.setGlucoseType(Constants.RBS);
+        riskAlgorithmDto.setRiskLevel(Constants.LOW);
+        List<Symptom> symptoms = List.of(TestDataProvider.getSymptom());
+
+        // When
+        String updatedRiskLevel = riskAlgorithm.calculateRiskLevelFromGlucoseData(
+                riskAlgorithmDto.getGlucoseValue(), riskAlgorithmDto.getGlucoseType(), symptoms);
+
+        // Then
+        assertEquals(Constants.LOW, updatedRiskLevel);
+    }
+
+    @Test
+    void testCalculateRiskLevelFromGlucoseData_Moderate() {
+        // Given
+        riskAlgorithmDto.setGlucoseValue(14.5);
+        riskAlgorithmDto.setGlucoseType(Constants.RBS);
+        riskAlgorithmDto.setRiskLevel(Constants.LOW);
+        List<Symptom> symptoms = List.of(TestDataProvider.getSymptom());
+
+        // When
+        String updatedRiskLevel = riskAlgorithm.calculateRiskLevelFromGlucoseData(
+                riskAlgorithmDto.getGlucoseValue(), riskAlgorithmDto.getGlucoseType(), symptoms);
+
+        // Then
+        assertEquals(Constants.MODERATE, updatedRiskLevel);
+    }
+
+    @Test
+    void testCalculateRiskLevelFromGlucoseData_Higher_Moderate() {
+        // Given
+        riskAlgorithmDto.setGlucoseValue(17.5);
+        riskAlgorithmDto.setGlucoseType(Constants.RBS);
+        riskAlgorithmDto.setRiskLevel(Constants.LOW);
+        List<Symptom> symptoms = List.of(TestDataProvider.getSymptom());
+
+        // When
+        String updatedRiskLevel = riskAlgorithm.calculateRiskLevelFromGlucoseData(
+                riskAlgorithmDto.getGlucoseValue(), riskAlgorithmDto.getGlucoseType(), symptoms);
+
+        // Then
+        assertEquals(Constants.HIGHER_MODERATE, updatedRiskLevel);
+    }
+
+    @Test
     void testCalculateRiskLevelFromSymptoms_CategoryFive() {
         // Given
         Map<String, Integer> symptomsCount = new HashMap<>();
@@ -124,6 +172,36 @@ class RiskAlgorithmTest {
 
         // Then
         assertEquals(Constants.HIGHER_MODERATE, riskLevel);
+    }
+
+    @Test
+    void testCalculateRiskLevelFromBpReading_LowerModerate() {
+        // Given
+        Double avgSystolic = 145.0;
+        Double avgDiastolic = 95.0;
+        String existingRiskLevel = Constants.LOWER_MODERATE;
+        List<Symptom> symptoms = List.of(TestDataProvider.getSymptom());
+
+        // When
+        String riskLevel = riskAlgorithm.calculateRiskLevelFromBpReading(avgSystolic, avgDiastolic, existingRiskLevel, symptoms);
+
+        // Then
+        assertEquals(Constants.LOWER_MODERATE, riskLevel);
+    }
+
+    @Test
+    void testCalculateRiskLevelFromBpReading_Low() {
+        // Given
+        Double avgSystolic = 100.0;
+        Double avgDiastolic = 70.0;
+        String existingRiskLevel = Constants.LOW;
+        List<Symptom> symptoms = List.of(TestDataProvider.getSymptom());
+
+        // When
+        String riskLevel = riskAlgorithm.calculateRiskLevelFromBpReading(avgSystolic, avgDiastolic, existingRiskLevel, symptoms);
+
+        // Then
+        assertEquals(Constants.LOW, riskLevel);
     }
 
     @Test

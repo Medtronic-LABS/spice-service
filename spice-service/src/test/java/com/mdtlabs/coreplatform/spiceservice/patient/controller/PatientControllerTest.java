@@ -1,13 +1,15 @@
 package com.mdtlabs.coreplatform.spiceservice.patient.controller;
 
+import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
+import com.mdtlabs.coreplatform.commonservice.common.contexts.SelectedAppTypeContextHolder;
+import com.mdtlabs.coreplatform.spiceservice.common.Constants;
 import com.mdtlabs.coreplatform.spiceservice.common.TestConstants;
-import com.mdtlabs.coreplatform.spiceservice.common.dto.WgsDataDTO;
-import com.mdtlabs.coreplatform.spiceservice.common.dto.EnrollmentRequestDTO;
-import com.mdtlabs.coreplatform.spiceservice.common.dto.EnrollmentResponseDTO;
+import com.mdtlabs.coreplatform.spiceservice.common.TestDataProvider;
+import com.mdtlabs.coreplatform.spiceservice.common.dto.*;
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
@@ -18,17 +20,9 @@ import org.mockito.junit.jupiter.MockitoSettings;
 import org.mockito.quality.Strictness;
 import org.springframework.http.ResponseEntity;
 
+import static org.mockito.Mockito.doNothing;
 import static org.mockito.Mockito.when;
 
-import com.mdtlabs.coreplatform.spiceservice.common.dto.ConfirmDiagnosisDTO;
-import com.mdtlabs.coreplatform.spiceservice.common.dto.DiagnosisDTO;
-import com.mdtlabs.coreplatform.spiceservice.common.dto.PatientDTO;
-import com.mdtlabs.coreplatform.spiceservice.common.dto.PatientDetailsDTO;
-import com.mdtlabs.coreplatform.spiceservice.common.dto.PatientRequestDTO;
-import com.mdtlabs.coreplatform.spiceservice.common.dto.PregnancyInfo;
-import com.mdtlabs.coreplatform.spiceservice.common.dto.ReferralDetailsDTO;
-import com.mdtlabs.coreplatform.spiceservice.common.dto.ReferralTicketDTO;
-import com.mdtlabs.coreplatform.spiceservice.common.dto.RequestDTO;
 import com.mdtlabs.coreplatform.spiceservice.message.SuccessResponse;
 import com.mdtlabs.coreplatform.spiceservice.patient.service.PatientService;
 
@@ -67,6 +61,7 @@ class PatientControllerTest {
     void searchPatient() {
         //given
         PatientRequestDTO requestDTO = new PatientRequestDTO();
+        SelectedAppTypeContextHolder.set(Constants.NON_COMMUNITY);
 
         //when
         when(patientService.searchPatient(requestDTO)).thenReturn(new HashMap<String, Object>());
@@ -80,6 +75,7 @@ class PatientControllerTest {
     void getPatientDetails() {
         //given
         PatientDTO requestDTO = new PatientDTO();
+        SelectedAppTypeContextHolder.set(Constants.NON_COMMUNITY);
 
         //when
         when(patientService.getPatientDetails(requestDTO)).thenReturn(new PatientDetailsDTO());
@@ -216,6 +212,73 @@ class PatientControllerTest {
         EnrollmentRequestDTO requestDTO = new EnrollmentRequestDTO();
         //then
         SuccessResponse<EnrollmentResponseDTO> response = patientController.updatePatient(requestDTO);
+        Assertions.assertNotNull(response);
+    }
+
+    @Test
+    void createPregnancyDetails() {
+        //given
+        PregnancyDetailsDTO pregnancyDetailsDTO = new PregnancyDetailsDTO();
+        //when
+        when(patientService.createPregnancyDetails(pregnancyDetailsDTO)).thenReturn(pregnancyDetailsDTO);
+        //then
+        SuccessResponse<PregnancyDetailsDTO> response = patientController.createPregnancyDetails(pregnancyDetailsDTO);
+        Assertions.assertNotNull(response);
+    }
+
+    @Test
+    void getPregnancyDetails() {
+        //given
+        RequestDTO requestData = new RequestDTO();
+        //when
+        when(patientService.getPregnancyDetails(requestData)).thenReturn(new PregnancyDetailsDTO());
+        //then
+        SuccessResponse<PregnancyDetailsDTO> response = patientController.getPregnancyDetails(requestData);
+        Assertions.assertNotNull(response);
+    }
+
+    @Test
+    void updatePregnancyANCRisk() {
+        //given
+        PregnancyDetailsDTO pregnancyDetailsDTO = new PregnancyDetailsDTO();
+        pregnancyDetailsDTO.setIsPregnant(Boolean.TRUE);
+        //when
+        when(patientService.updatePregnancyANCRisk(pregnancyDetailsDTO)).thenReturn(Boolean.TRUE);
+        //then
+        SuccessResponse<Boolean> response = patientController.updatePregnancyANCRisk(pregnancyDetailsDTO);
+        Assertions.assertNotNull(response);
+    }
+
+    @Test
+    void deletePatientByPatientId() {
+        //given
+        RequestDTO request = new RequestDTO();
+        //when
+        doNothing().when(patientService).deletePatientByPatientId(request);
+        //then
+        SuccessResponse<String> response = patientController.deletePatientByPatientId(request);
+        Assertions.assertNotNull(response);
+    }
+
+    @Test
+    void updateReferredSite() {
+        //given
+        ScreeningLogRequestDTO requestDTO = new ScreeningLogRequestDTO();
+        //when
+        doNothing().when(patientService).updateReferredSite(requestDTO);
+        //then
+        SuccessResponse<String> response = patientController.updateReferredSite(requestDTO);
+        Assertions.assertNotNull(response);
+    }
+
+    @Test
+    void listPatientDetails() {
+        //given
+        RequestDTO request = new RequestDTO();
+        //when
+        when(patientService.getPatientDetailsByVillageIds(request)).thenReturn(List.of(new PatientDetailsDTO()));
+        //then
+        List<PatientDetailsDTO> response = patientController.listPatientDetails(request);
         Assertions.assertNotNull(response);
     }
 }

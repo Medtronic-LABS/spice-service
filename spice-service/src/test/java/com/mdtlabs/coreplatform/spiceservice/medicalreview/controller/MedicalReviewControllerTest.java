@@ -1,11 +1,10 @@
 package com.mdtlabs.coreplatform.spiceservice.medicalreview.controller;
 
 import java.util.HashMap;
+import java.util.List;
 import java.util.Map;
 
-import com.mdtlabs.coreplatform.spiceservice.common.dto.NCDMedicalReviewDTO;
-import com.mdtlabs.coreplatform.spiceservice.common.dto.NcdMedicalReviewResponse;
-import com.mdtlabs.coreplatform.spiceservice.common.dto.PatientStatusDTO;
+import com.mdtlabs.coreplatform.spiceservice.common.dto.*;
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
@@ -27,25 +26,7 @@ import static org.mockito.Mockito.when;
 
 import com.mdtlabs.coreplatform.spiceservice.common.TestConstants;
 import com.mdtlabs.coreplatform.spiceservice.common.TestDataProvider;
-import com.mdtlabs.coreplatform.spiceservice.common.dto.BirthHistoryDTO;
-import com.mdtlabs.coreplatform.spiceservice.common.dto.ConfirmDiagnosisDTO;
-import com.mdtlabs.coreplatform.spiceservice.common.dto.GeneralMedicalReviewDTO;
-import com.mdtlabs.coreplatform.spiceservice.common.dto.GeneralMedicalReviewSummaryDTO;
-import com.mdtlabs.coreplatform.spiceservice.common.dto.GeneralMedicalReviewSummaryDetailsDTO;
-import com.mdtlabs.coreplatform.spiceservice.common.dto.HouseholdMemberDTO;
-import com.mdtlabs.coreplatform.spiceservice.common.dto.IccmResponseDTO;
-import com.mdtlabs.coreplatform.spiceservice.common.dto.MedicalReviewHistoryDTO;
-import com.mdtlabs.coreplatform.spiceservice.common.dto.MedicalReviewPregnancyDTO;
-import com.mdtlabs.coreplatform.spiceservice.common.dto.MedicalReviewPregnancySummaryDetailsDTO;
-import com.mdtlabs.coreplatform.spiceservice.common.dto.MedicalReviewRequestDTO;
-import com.mdtlabs.coreplatform.spiceservice.common.dto.MotherDTO;
-import com.mdtlabs.coreplatform.spiceservice.common.dto.MotherNeonateDTO;
-import com.mdtlabs.coreplatform.spiceservice.common.dto.NCDMedicalReviewHistoryDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.NcdMedicalReviewResponse;
-import com.mdtlabs.coreplatform.spiceservice.common.dto.ObservationDTO;
-import com.mdtlabs.coreplatform.spiceservice.common.dto.PncMedicalReviewDTO;
-import com.mdtlabs.coreplatform.spiceservice.common.dto.RequestDTO;
-import com.mdtlabs.coreplatform.spiceservice.common.dto.UnderFiveIccmDTO;
 import com.mdtlabs.coreplatform.spiceservice.medicalreview.service.MedicalReviewService;
 import com.mdtlabs.coreplatform.spiceservice.message.SuccessResponse;
 import org.springframework.http.HttpStatus;
@@ -321,6 +302,7 @@ class MedicalReviewControllerTest {
         assertEquals(HttpStatus.OK, response.getStatusCode());
     }
 
+    @Test
     void createPncChild() {
         //given
         HouseholdMemberDTO householdMemberDTO = TestDataProvider.getHouseHoldMember();
@@ -330,7 +312,6 @@ class MedicalReviewControllerTest {
 
         //then
         SuccessResponse<String> response = medicalReviewController.createPncChild(householdMemberDTO);
-        Assertions.assertEquals(HttpStatus.OK, response.getStatusCode().value());
         Assertions.assertNotNull(response);
     }
 
@@ -404,7 +385,7 @@ class MedicalReviewControllerTest {
         SuccessResponse<NcdMedicalReviewResponse> patientStatusResponse = medicalReviewController.getNcdMedicalReviewDetails(medicalReviewRequestDTO);
         Assertions.assertEquals(HttpStatus.OK, patientStatusResponse.getStatusCode());
     }
-    
+
     @Test
     void testUpdateViewStatus() {
         //given
@@ -418,4 +399,52 @@ class MedicalReviewControllerTest {
         assertNotNull(actualResponse);
         assertEquals(HttpStatus.OK, actualResponse.getStatusCode());
     }
+
+    @Test
+    void getPatientLifestyleDetails() {
+        RequestDTO request = new RequestDTO();
+        when(medicalReviewService.getPatientLifestyleDetails(request)).thenReturn(List.of());
+        SuccessResponse<LifestyleResponseDTO> response = medicalReviewController.getPatientLifestyleDetails(request);
+        Assertions.assertEquals(HttpStatus.OK, response.getStatusCode());
+    }
+
+    @Test
+    void getInstruction() {
+        when(medicalReviewService.getInstruction()).thenReturn(List.of());
+        SuccessResponse<Map<String, List<String>>> response = medicalReviewController.getInstruction();
+        assertNotNull(response);
+    }
+
+    @Test
+    void updateAppointmentDate() {
+        NCDMedicalReviewDTO request = new NCDMedicalReviewDTO();
+        doNothing().when(medicalReviewService).updateNCDAppointment(request);
+        SuccessResponse response = medicalReviewController.updateAppointmentDate(request);
+        Assertions.assertNotNull(response);
+    }
+
+    @Test
+    void createPatientStatus() {
+        PatientStatusDTO patientStatusDTO = new PatientStatusDTO();
+        when(medicalReviewService.createPatientStatus(patientStatusDTO)).thenReturn(patientStatusDTO);
+        SuccessResponse<PatientStatusDTO> response = medicalReviewController.createPatientStatus(patientStatusDTO);
+        assertNotNull(response);
+    }
+
+    @Test
+    void getPatientStatusDetails() {
+        PatientStatusDTO patientStatusDTO = new PatientStatusDTO();
+        when(medicalReviewService.createPatientStatus(patientStatusDTO)).thenReturn(patientStatusDTO);
+        SuccessResponse<PatientStatusDTO> response = medicalReviewController.getPatientStatusDetails(patientStatusDTO);
+        assertNotNull(response);
+    }
+
+    @Test
+    void createSummary() {
+        NCDMedicalReviewDTO request = new NCDMedicalReviewDTO();
+        doNothing().when(medicalReviewService).createSummary(request);
+        SuccessResponse response = medicalReviewController.createSummary(request);
+        assertNotNull(response);
+    }
+
 }

@@ -1,7 +1,10 @@
 package com.mdtlabs.coreplatform.spiceservice.staticdata.controller;
 
+import java.util.ArrayList;
 import java.util.List;
 
+import com.mdtlabs.coreplatform.spiceservice.common.dto.*;
+import com.mdtlabs.coreplatform.spiceservice.common.model.Frequency;
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
@@ -11,16 +14,13 @@ import org.mockito.junit.jupiter.MockitoExtension;
 import org.mockito.junit.jupiter.MockitoSettings;
 import org.mockito.quality.Strictness;
 
+import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.when;
 
 import com.mdtlabs.coreplatform.commonservice.common.model.dto.SearchRequestDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.Constants;
 import com.mdtlabs.coreplatform.spiceservice.common.TestConstants;
 import com.mdtlabs.coreplatform.spiceservice.common.TestDataProvider;
-import com.mdtlabs.coreplatform.spiceservice.common.dto.DiseaseCategoryDTO;
-import com.mdtlabs.coreplatform.spiceservice.common.dto.FormMetaDTO;
-import com.mdtlabs.coreplatform.spiceservice.common.dto.StaticMetaDataResponseDTO;
-import com.mdtlabs.coreplatform.spiceservice.common.dto.StaticUserDataResponseDTO;
 import com.mdtlabs.coreplatform.spiceservice.message.SuccessResponse;
 import com.mdtlabs.coreplatform.spiceservice.staticdata.service.StaticDataService;
 
@@ -203,15 +203,56 @@ class StaticDataControllerTest {
         Assertions.assertNotNull(response);
     }
 
-//    @Test
-//    void getAllDiagnosis() {
-//        //given
-//        List<DiseaseCategoryDTO> diseaseCategoryDTOS = List.of(TestDataProvider.getDiseaseCategoryDTO());
-//
-//        //when
-//        when(staticDataService.getAllDiagnosis()).thenReturn(diseaseCategoryDTOS);
-//        //then
-//        SuccessResponse<List<DiseaseCategoryDTO>> response = staticDataController.getAllDiagnosis();
-//        Assertions.assertNotNull(response);
-//    }
+    @Test
+    void checkAppVersion() {
+        //when
+        when(staticDataService.checkAppVersion(any())).thenReturn(Boolean.TRUE);
+        //then
+        SuccessResponse<Object> response = staticDataController.checkAppVersion(TestConstants.STRING_ONE);
+        Assertions.assertNotNull(response);
+    }
+
+    @Test
+    void checkAppVersion_ifCase() {
+
+        //when
+        when(staticDataService.checkAppVersion(any())).thenReturn(Boolean.FALSE);
+        //then
+        SuccessResponse<Object> response = staticDataController.checkAppVersion(TestConstants.STRING_ONE);
+        Assertions.assertNotNull(response);
+    }
+
+
+
+    @Test
+    void getMedicalReviewStaticData() {
+        MedicalReviewStaticDataDTO medicalReviewStaticDataDTO = new MedicalReviewStaticDataDTO();
+        when(staticDataService.getNCDMedicalReviewStaticData()).thenReturn(medicalReviewStaticDataDTO);
+
+        SuccessResponse<MedicalReviewStaticDataDTO> response = staticDataController.getMedicalReviewStaticData();
+        Assertions.assertNotNull(response);
+    }
+
+    @Test
+    void getMetaFormData() {
+        when(staticDataService.getMetaFormData(any())).thenReturn(null);
+        SuccessResponse<MetaFormDTO> response = staticDataController.getMetaFormData(TestConstants.STRING_ONE);
+        Assertions.assertNotNull(response);
+    }
+
+    @Test
+    void getMenu() {
+        SearchRequestDTO searchRequestDTO = new SearchRequestDTO();
+        when(staticDataService.getMenu(any())).thenReturn(null);
+        SuccessResponse<MenuDTO> response = staticDataController.getMenu(searchRequestDTO);
+        Assertions.assertNotNull(response);
+    }
+
+    @Test
+    void getAllFrequencies(){
+        List<Frequency> frequencies = new ArrayList<>();
+        when(staticDataService.getAllFrequencies()).thenReturn(frequencies);
+        List<Frequency> response = staticDataController.getAllFrequencies();
+        Assertions.assertNotNull(response);
+    }
 }

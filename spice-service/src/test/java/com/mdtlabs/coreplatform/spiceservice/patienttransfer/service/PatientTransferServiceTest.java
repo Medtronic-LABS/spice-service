@@ -6,9 +6,11 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
+import com.mdtlabs.coreplatform.commonservice.common.CommonUtil;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.ConfirmDiagnosisDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.PatientDetailsDTO;
 import com.mdtlabs.coreplatform.spiceservice.customizedmodules.service.CustomizedModulesService;
+import com.mdtlabs.coreplatform.spiceservice.followup.service.FollowUpService;
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
@@ -66,6 +68,9 @@ class PatientTransferServiceTest {
 
     @Mock
     private CustomizedModulesService customizedModulesService;
+
+    @Mock
+    private FollowUpService followUpService;
 
     @Test
     void createPatientTransfer() {
@@ -331,31 +336,48 @@ class PatientTransferServiceTest {
     @Test
     void getPatientTransferList() {
         //given
-        RequestDTO requestDTO = new RequestDTO();
+        TestDataProvider.init();
+        RequestDTO requestDTO = TestDataProvider.getRequestDTO();
+
+        RequestDTO requestDTO1 = new RequestDTO();
+        requestDTO1.setPatientId(TestConstants.STRING_ONE);
+
         //then
         assertThrows(DataNotAcceptableException.class, () -> patientTransferService.getPatientTransferList(requestDTO));
-
         //given
-        TestDataProvider.init();
         requestDTO.setHealthFacilityId(TestConstants.ONE);
         PatientTransfer patientTransfer = TestDataProvider.getPatientTransfer();
         patientTransfer.setId(TestConstants.ONE);
         patientTransfer.setMemberId(TestConstants.STRING_ONE);
         PatientDTO patientDTO = TestDataProvider.getPatientDTO();
+        patientTransfer.setPatientFhirId(TestConstants.STRING_ONE);
         patientDTO.setPatientId(TestConstants.STRING_ONE);
         patientDTO.setType("assessment");
         patientDTO.setAge(26L);
         patientDTO.setGender(Constants.MALE);
+        patientDTO.setId(TestConstants.STRING_ONE);
+        requestDTO.setPatientId(TestConstants.PATIENT_ID);
+        PatientDTO patientDTO1 = new PatientDTO();
+        patientDTO1.setType("assessment");
+        patientDTO.setType(com.mdtlabs.coreplatform.commonservice.common.Constants.ASSESSMENT);
+        PatientDetailsDTO patientDetailsDTO = TestDataProvider.getPatientDetailsDTO();
+        patientDetailsDTO.setConfirmDiagnosis(TestDataProvider.getConfirmDiagnosisDTO());
+        patientDetailsDTO.getConfirmDiagnosis().setDiagnosis(TestDataProvider.getConfirmDiagnosisDTO().getDiagnosis());
+        List<PatientTransfer> incomingList = List.of(TestDataProvider.getPatientTransfer());
+        List<PatientTransfer> outgoingList = List.of(TestDataProvider.getPatientTransfer());
 
         //when
         TestDataProvider.getStaticMock();
-        when(patientTransferRepository.getIncomingList(TestConstants.ONE, TestConstants.ONE, PatientTransferStatus.PENDING)).thenReturn(new ArrayList<>());
-        when(patientTransferRepository.getOutgoingList(TestConstants.ONE, TestConstants.ONE)).thenReturn(new ArrayList<>());
-        when(fhirServiceApiInterface.getPatientById("BearerTest", "mob", requestDTO)).thenReturn(patientDTO);
+        when(patientTransferRepository.getIncomingList(TestConstants.ONE, TestConstants.ONE, PatientTransferStatus.PENDING)).thenReturn(incomingList);
+        when(patientTransferRepository.getOutgoingList(TestConstants.ONE, TestConstants.ONE)).thenReturn(outgoingList);
+        when(fhirServiceApiInterface.getPatientById("BearerTest", "mob", requestDTO1)).thenReturn(patientDTO);
+        when(fhirServiceApiInterface.searchPatientDetails("BearerTest","mob", patientDTO1)).thenReturn(patientDetailsDTO);
 
         //then
         Map<String, Object> response = patientTransferService.getPatientTransferList(requestDTO);
         TestDataProvider.cleanUp();
         Assertions.assertNotNull(response);
     }
+
+
 }

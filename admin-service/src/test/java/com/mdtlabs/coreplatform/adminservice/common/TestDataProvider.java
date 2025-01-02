@@ -6,6 +6,7 @@ import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
 
+import com.mdtlabs.coreplatform.commonservice.common.model.dto.*;
 import org.mockito.MockedStatic;
 import org.modelmapper.ModelMapper;
 
@@ -18,10 +19,6 @@ import com.mdtlabs.coreplatform.commonservice.common.contexts.AppTypesContextHol
 import com.mdtlabs.coreplatform.commonservice.common.contexts.UserContextHolder;
 import com.mdtlabs.coreplatform.commonservice.common.contexts.UserSelectedTenantContextHolder;
 import com.mdtlabs.coreplatform.commonservice.common.contexts.UserTenantsContextHolder;
-import com.mdtlabs.coreplatform.commonservice.common.model.dto.CultureDTO;
-import com.mdtlabs.coreplatform.commonservice.common.model.dto.DesignationListResponseDTO;
-import com.mdtlabs.coreplatform.commonservice.common.model.dto.UserDTO;
-import com.mdtlabs.coreplatform.commonservice.common.model.dto.VillageDTO;
 import com.mdtlabs.coreplatform.commonservice.common.model.entity.Country;
 import com.mdtlabs.coreplatform.commonservice.common.model.entity.Designation;
 import com.mdtlabs.coreplatform.commonservice.common.model.entity.District;
@@ -143,14 +140,26 @@ public class TestDataProvider {
         userDTO.setTenantId(TestConstants.ONE);
         userDTO.setCountry(getCountry());
         userDTO.setClient("mob");
+        Role role = TestDataProvider.getRole();
+        role.setLevel(1L);
+        role.setSuiteAccessName(Constants.CLIENT_ADMIN);
+        userDTO.setRoles(Set.of(role));
+        UserContextDTO userContextDTO = new UserContextDTO();
+        userContextDTO.setId(TestConstants.ONE);
+        userContextDTO.setIsSuperUser(Boolean.FALSE);
+        userContextDTO.setTenantId(TestConstants.ONE);
+        userContextDTO.setCountry(getCountry());
+        userContextDTO.setClient("mob");
+        userContextDTO.setRoles(List.of(role));
         CultureDTO culture = new CultureDTO();
         culture.setId(1L);
         userDTO.setCulture(culture);
+        userContextDTO.setCulture(culture);
         commonUtil.when(CommonUtil::getAuthToken).thenReturn("BearerTest");
         commonUtil.when(CommonUtil::getClient).thenReturn("mob");
         userSelectedTenantContextHolder.when(UserSelectedTenantContextHolder::get).thenReturn(1L);
         userTenantsContextHolder.when(UserTenantsContextHolder::get).thenReturn(List.of(1L));
-        userContextHolder.when(UserContextHolder::getUserDto).thenReturn(userDTO);
+        userContextHolder.when(UserContextHolder::getUserDto).thenReturn(userContextDTO);
         appTypesContextHolder.when(AppTypesContextHolder::get).thenReturn(List.of());
     }
 

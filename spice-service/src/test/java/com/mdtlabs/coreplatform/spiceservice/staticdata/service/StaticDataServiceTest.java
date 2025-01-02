@@ -1,15 +1,12 @@
 package com.mdtlabs.coreplatform.spiceservice.staticdata.service;
 
-import java.util.ArrayList;
-import java.util.Arrays;
-import java.util.Collections;
-import java.util.HashMap;
-import java.util.List;
-import java.util.Map;
+import java.util.*;
 
+import com.mdtlabs.coreplatform.commonservice.common.model.dto.UserContextDTO;
 import com.mdtlabs.coreplatform.commonservice.common.model.entity.ClinicalWorkflow;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.RegionCustomizationDTO;
 
+import com.mdtlabs.coreplatform.spiceservice.staticdata.repository.*;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.BeforeEach;
@@ -94,33 +91,6 @@ import com.mdtlabs.coreplatform.spiceservice.common.model.RiskAlgorithm;
 import com.mdtlabs.coreplatform.spiceservice.common.model.Symptom;
 import com.mdtlabs.coreplatform.spiceservice.common.model.SystemicExaminations;
 import com.mdtlabs.coreplatform.spiceservice.common.model.Unit;
-import com.mdtlabs.coreplatform.spiceservice.staticdata.repository.ComorbidityRepository;
-import com.mdtlabs.coreplatform.spiceservice.staticdata.repository.ComplaintsRepository;
-import com.mdtlabs.coreplatform.spiceservice.staticdata.repository.ComplicationRepository;
-import com.mdtlabs.coreplatform.spiceservice.staticdata.repository.CultureRepository;
-import com.mdtlabs.coreplatform.spiceservice.staticdata.repository.CurrentMedicationRepository;
-import com.mdtlabs.coreplatform.spiceservice.staticdata.repository.DiagnosisRepository;
-import com.mdtlabs.coreplatform.spiceservice.staticdata.repository.DiseaseCategoryRepository;
-import com.mdtlabs.coreplatform.spiceservice.staticdata.repository.DosageFormRepository;
-import com.mdtlabs.coreplatform.spiceservice.staticdata.repository.DosageFrequencyRepository;
-import com.mdtlabs.coreplatform.spiceservice.staticdata.repository.ExaminationRepository;
-import com.mdtlabs.coreplatform.spiceservice.staticdata.repository.FormMetaRepository;
-import com.mdtlabs.coreplatform.spiceservice.staticdata.repository.FrequencyRepository;
-import com.mdtlabs.coreplatform.spiceservice.staticdata.repository.FrequencyTypeRepository;
-import com.mdtlabs.coreplatform.spiceservice.staticdata.repository.LifestyleRepository;
-import com.mdtlabs.coreplatform.spiceservice.staticdata.repository.MedicalComplianceRepository;
-import com.mdtlabs.coreplatform.spiceservice.staticdata.repository.MenuRepository;
-import com.mdtlabs.coreplatform.spiceservice.staticdata.repository.MetaRepository;
-import com.mdtlabs.coreplatform.spiceservice.staticdata.repository.ModelQuestionsRepository;
-import com.mdtlabs.coreplatform.spiceservice.staticdata.repository.NutritionLifestyleRepository;
-import com.mdtlabs.coreplatform.spiceservice.staticdata.repository.ObstetricExaminationRepository;
-import com.mdtlabs.coreplatform.spiceservice.staticdata.repository.PhysicalExaminationRepository;
-import com.mdtlabs.coreplatform.spiceservice.staticdata.repository.PresentingComplaintsRepository;
-import com.mdtlabs.coreplatform.spiceservice.staticdata.repository.ReasonRepository;
-import com.mdtlabs.coreplatform.spiceservice.staticdata.repository.RiskAlgorithmRepository;
-import com.mdtlabs.coreplatform.spiceservice.staticdata.repository.SymptomRepository;
-import com.mdtlabs.coreplatform.spiceservice.staticdata.repository.SystemicExaminationRepository;
-import com.mdtlabs.coreplatform.spiceservice.staticdata.repository.UnitRepository;
 import com.mdtlabs.coreplatform.spiceservice.staticdata.service.impl.StaticDataServiceImpl;
 import org.springframework.test.util.ReflectionTestUtils;
 
@@ -207,6 +177,9 @@ public class StaticDataServiceTest {
     private DosageFrequencyRepository dosageFrequencyRepository;
     @Mock
     private FormMetaService formMetaService;
+    @Mock
+    private MessageRepository messageRepository;
+
 
 
     private StaticMetaDataResponseDTO staticData;
@@ -393,14 +366,20 @@ public class StaticDataServiceTest {
         StaticUserDataResponseDTO mockResponse = TestDataProvider.getStaticUserDataResponseDTO();
         HealthFacilityDTO healthFacilityDTO = TestDataProvider.getHealthFacilityDTO();
         healthFacilityDTO.setLinkedVillages(List.of(TestDataProvider.getVillage()));
+        healthFacilityDTO.setCustomizedWorkflows(TestDataProvider.getCustomizedWorkflows());
+        healthFacilityDTO.setClinicalWorkflows(List.of(TestDataProvider.getClinicalWorkflow()));
+        healthFacilityDTO.setTenantId(TestConstants.ONE);
         List<HealthFacilityDTO> healthFacilityDTOs = List.of(healthFacilityDTO);
         UserResponseDTO userResponseDTO = TestDataProvider.getUserResponseDTO();
         userResponseDTO.setVillages(List.of(TestDataProvider.getVillage()));
         ResponseEntity<UserResponseDTO> userResponse = new ResponseEntity<UserResponseDTO>(userResponseDTO, HttpStatus.OK);
         Menu menu = TestDataProvider.getMenu();
-        List<Culture> cultures = List.of(new Culture());
+        Culture culture = new Culture();
+        culture.setAppTypes(List.of(""));
+        List<Culture> cultures = List.of(culture);
         List<Program> programs = List.of(new Program());
-
+        mockResponse.setCultures(cultures);
+        mockResponse.setDefaultHealthFacility(healthFacilityDTO);
         RegionCustomizationDTO regionCustomizationDTO = new RegionCustomizationDTO();
         regionCustomizationDTO.setCategory(Constants.CONSENT_FORM);
         regionCustomizationDTO.setType("");
@@ -411,8 +390,9 @@ public class StaticDataServiceTest {
         menu1.setMenus(new ArrayList<>(Arrays.asList(new HashMap<>(), new HashMap<>())));
         when(menuRepository.findByRoleNameInAndIsActiveTrueAndIsDeletedFalse(any())).thenReturn(List.of(menu1));
 
-        when(adminServiceApiInterface.getHealthFacilitiesByTenants(CommonUtil.getAuthToken(), UserContextHolder.getUserDto().getClient(),
-                TestDataProvider.getSetOrganizations().stream().map(BaseEntity::getId).toList())).thenReturn(healthFacilityDTOs);
+        when(adminServiceApiInterface.getHealthFacilitiesByTenants(
+                CommonUtil.getAuthToken(), "mob",
+                UserContextHolder.getUserDto().getOrganizationIds().stream().toList())).thenReturn(healthFacilityDTOs);
         when(adminServiceApiInterface.getHealthFacilitiesByChiefdom(CommonUtil.getAuthToken(), UserContextHolder.getUserDto().getClient(), mockResponse.getDefaultHealthFacility().getChiefdom().getId())).thenReturn(healthFacilityDTOs);
         when(cultureRepository.findByIsDeletedFalseAndIsActiveTrue()).thenReturn(cultures);
         when(userServiceApiInterface.getUserVillages(CommonUtil.getAuthToken(), UserContextHolder.getUserDto().getClient(), UserContextHolder.getUserDto().getId())).thenReturn(userResponse);
@@ -556,6 +536,7 @@ public class StaticDataServiceTest {
         List<ObstetricExamination> obstetricExaminations = List.of(new ObstetricExamination());
         List<Examination> examinations = List.of(new Examination());
         ValueOperations operations = mock(ValueOperations.class);
+        List<Message> messages = new ArrayList<>();
         when(redisTemplate.opsForValue()).thenReturn(operations);
         when(operations.get(Constants.META)).thenReturn(valuesMap);
         when(symptomRepository.findAll()).thenReturn(symptoms);
@@ -614,6 +595,7 @@ public class StaticDataServiceTest {
         when(dosageFrequencyRepository.findAll()).thenReturn(dosageFrequencyList);
         when(modelMapper.map(dosageFrequencyList, new TypeToken<List<MetaDataDTO>>() {
         }.getType())).thenReturn(dosageFrequencyList);
+        when(messageRepository.findByIsDeletedFalseAndIsActiveTrue()).thenReturn(messages);
 
         StaticMetaDataResponseDTO staticMetaDataResponseDTO = staticDataService.getNonNCDMetaData(List.of(TestConstants.SYMPTOMS,
                 TestConstants.PRESENTING_COMPLAINTS_ICCM,
@@ -902,5 +884,48 @@ public class StaticDataServiceTest {
         Culture result = staticDataService.findCulture("sample");
         assertEquals("sample", result.getName());
     }
+
+    @Test
+    void getLifestyles() {
+        TestDataProvider.getStaticMock();
+        Map<String, List<MetaDataDTO>> valuesMap = TestDataProvider.getSaticDataCache();
+
+        ValueOperations valueOperations = mock(ValueOperations.class);
+
+        when(redisTemplate.opsForValue()).thenReturn(valueOperations);
+        when(valueOperations.get(Constants.META)).thenReturn(valuesMap);
+        List<MetaDataDTO> response = staticDataService.getLifestyles();
+        Assertions.assertNotNull(response);
+    }
+
+    @Test
+    void getAllFrequencies() {
+        List<Frequency> frequencies = new ArrayList<>();
+        when(frequencyRepository.findByIsDeletedFalseAndIsActiveTrue()).thenReturn(frequencies);
+        List<Frequency> result = staticDataService.getAllFrequencies();
+        Assertions.assertNotNull(result);
+    }
+
+    @Test
+    void getSymptoms() {
+        List<Symptom> symptoms = new ArrayList<>();
+        when(symptomRepository.findByIsDeletedFalseAndIsActiveTrue()).thenReturn(symptoms);
+        List<Symptom> result = staticDataService.getSymptoms();
+        Assertions.assertNotNull(result);
+    }
+
+    @Test
+    void getMessageMetaData(){
+        TestDataProvider.getStaticMock();
+        Map<String, List<MetaDataDTO>> valuesMap = TestDataProvider.getSaticDataCache();
+
+        ValueOperations valueOperations = mock(ValueOperations.class);
+
+        when(redisTemplate.opsForValue()).thenReturn(valueOperations);
+        when(valueOperations.get(Constants.META)).thenReturn(valuesMap);
+        List<MetaDataDTO> response = staticDataService.getMessageMetaData();
+        Assertions.assertNotNull(response);
+    }
+
 
 }
