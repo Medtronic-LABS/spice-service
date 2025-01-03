@@ -91,16 +91,12 @@ public class ScreeningServiceImpl implements ScreeningService {
             followUpService.addCallRegister(callRegister, Boolean.TRUE);
         }
         if (Objects.nonNull(response.getMemberReference())) {
-            if (!response.isDuplicatePatient()) {
-                request.setMemberReference(response.getMemberReference());
-                request.setFhirId(response.getPatientReference());
-                updateSignature(file, request);
-                createCustomizedModules(request);
-            }
-            return response;
-        } else {
-            throw new Exception("Error during screening log creation in fhir server");
+            request.setMemberReference(response.getMemberReference());
+            request.setFhirId(response.getPatientReference());
+            updateSignature(file, request);
+            createCustomizedModules(request);
         }
+        return response;
     }
 
     private void createCustomizedModules(ScreeningLogRequestDTO screeningLogRequestDTO) {
