@@ -1185,13 +1185,13 @@ public class FollowUpServiceImpl implements FollowUpService {
                                 Objects.isNull(callRegister.get(FieldConstants.NEXT_MEDICAL_REVIEW_DATE))
                                         ? null : callRegister.get(FieldConstants.NEXT_MEDICAL_REVIEW_DATE).toString();
                         long dateDiff = DateUtil.daysSincePast(DateUtil.formatDate(nextMedicalReviewDate,
-                                Constants.DATE_FORMAT));
+                                Constants.MEDICAL_REVIEW_DATE_FORMAT));
                         if (medicalReviewFollowupRemainingDays < dateDiff) {
                             followUpDetail.setReferredDateSince(dateDiff - medicalReviewFollowupRemainingDays);
                         }
                         if (Objects.nonNull(nextMedicalReviewDate)) {
                             followUpDetail.setDueDate(DateUtil.formatDate(nextMedicalReviewDate,
-                                    Constants.DATE_FORMAT));
+                                    Constants.MEDICAL_REVIEW_DATE_FORMAT));
                         }
                     }
                 }
