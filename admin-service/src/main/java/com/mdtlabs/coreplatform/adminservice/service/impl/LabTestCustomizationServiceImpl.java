@@ -11,6 +11,7 @@ import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 
+import com.mdtlabs.coreplatform.adminservice.AdminConstants;
 import com.mdtlabs.coreplatform.adminservice.apiinterface.FhirServiceApiInterface;
 import com.mdtlabs.coreplatform.adminservice.model.dto.Code;
 import com.mdtlabs.coreplatform.adminservice.model.dto.LabTestCustomizationDTO;
@@ -81,6 +82,9 @@ public class LabTestCustomizationServiceImpl implements LabTestCustomizationServ
         if (Objects.nonNull(labTestCustomization)) {
              response = mapper.map(labTestCustomization, LabTestCustomizationDTO.class);
             response.setCodeDetails(setCodeDetails(labTestCustomization.getCodes()));
+        } else {
+            response = new LabTestCustomizationDTO();
+            response.setFormInput(String.format(AdminConstants.DEFAULT_FORM_INPUT, requestDTO.getName(), requestDTO.getName()));
         }
         return response;
     }
