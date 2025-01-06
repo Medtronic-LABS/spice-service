@@ -335,6 +335,7 @@ public class PatientServiceImpl implements PatientService {
         if (Objects.isNull(pregnancyDetailsDTO.getMemberReference())) {
             throw new BadRequestException(3000);
         }
+        pregnancyDetailsDTO.setType(Constants.PREGNANCY);
         pregnancyDetailsDTO = fhirServiceApiInterface.createPregnancyDetails(CommonUtil.getAuthToken(),
                 CommonUtil.getClient(), pregnancyDetailsDTO);
         return pregnancyDetailsDTO;

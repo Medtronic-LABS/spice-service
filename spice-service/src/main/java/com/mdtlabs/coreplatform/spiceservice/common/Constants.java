@@ -378,4 +378,5 @@ public class Constants {
     public static final String MODERATELY_SEVERE = "Moderately severe";
     public static final String SEVERE = "Severe";
     public static final String NORMAL = "Normal";
+    public static final String PREGNANCY = "pregnancy";
 }
