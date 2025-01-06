@@ -602,8 +602,8 @@ class FollowUpServiceTest {
         String siteReference = TestConstants.STRING_ONE;
         List<CallRegister> callRegisters = List.of(TestDataProvider.getCallRegister());
         //when
-        when(callRegisterRepository.findByPatientIdAndReferredSiteIdAndIsDeletedFalseAndIsCompletedFalse(
-                patientReference, siteReference)).thenReturn(callRegisters);
+        when(callRegisterRepository.findByMemberIdAndIsCompletedAndIsDeletedFalse(
+                patientReference, Boolean.FALSE)).thenReturn(callRegisters);
         //then
         followUpService.transferCallRegisters(patientReference, siteReference);
     }

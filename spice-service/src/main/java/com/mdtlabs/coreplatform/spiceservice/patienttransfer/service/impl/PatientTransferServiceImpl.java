@@ -208,7 +208,7 @@ public class PatientTransferServiceImpl implements PatientTransferService {
      */
     private void updatePatientRecords(RequestDTO requestDTO, Long tenantId) {
         customizedModulesService.updateCustomizedModulesForTransfer(requestDTO.getMemberId(), tenantId);
-        followUpService.transferCallRegisters(requestDTO.getPatientReference(), requestDTO.getTransferSite());
+        followUpService.transferCallRegisters(requestDTO.getMemberId(), requestDTO.getTransferSite());
         fhirServiceApiInterface.updatePatientRecords(CommonUtil.getAuthToken(), CommonUtil.getClient(), requestDTO);
     }
 
