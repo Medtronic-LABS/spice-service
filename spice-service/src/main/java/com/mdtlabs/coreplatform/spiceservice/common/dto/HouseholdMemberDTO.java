@@ -66,4 +66,8 @@ public class HouseholdMemberDTO {
     private List<HouseholdMemberDTO> children;
 
     private String deceasedReason;
+
+    private Double latitude;
+
+    private Double longitude;
 }
