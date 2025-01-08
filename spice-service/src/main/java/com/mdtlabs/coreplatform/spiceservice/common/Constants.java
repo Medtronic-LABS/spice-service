@@ -308,6 +308,9 @@ public class Constants {
     // others
     public static final String REGISTER = "registration";
     public static final String MY_PATIENTS = "my_patients";
+    public static final String NUTRITION_LIFESTYLE = "nutritionLifestyle";
+    public static final String DISPENSE = "dispense";
+    public static final String INVESTIGATION = "investigation";
     private List<Symptom> symptoms = new ArrayList<>();
     private List<Symptom> ncdSymptoms = new ArrayList<>();
     public static final String HYPERTENSION = "Hypertension";

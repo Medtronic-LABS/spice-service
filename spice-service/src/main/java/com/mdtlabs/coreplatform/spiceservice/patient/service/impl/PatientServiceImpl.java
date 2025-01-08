@@ -306,7 +306,10 @@ public class PatientServiceImpl implements PatientService {
     public Map<String, Object> searchPatients(PatientRequestDTO requestDTO) {
         if (Objects.nonNull(requestDTO.getType())) {
             if ((Constants.ASSESSMENT.equalsIgnoreCase(requestDTO.getType())
-                    || Constants.MY_PATIENTS.equalsIgnoreCase(requestDTO.getType()))
+                    || Constants.MY_PATIENTS.equalsIgnoreCase(requestDTO.getType())
+                    || Constants.INVESTIGATION.equalsIgnoreCase(requestDTO.getType())
+                    || Constants.DISPENSE.equalsIgnoreCase(requestDTO.getType())
+                    || Constants.NUTRITION_LIFESTYLE.equalsIgnoreCase(requestDTO.getType()))
                     && Objects.nonNull(requestDTO.getTenantId())) {
                 List<HealthFacilityDTO> healthFacilities = adminServiceApiInterface.getAllHealthFacilitiesByTenantId(
                         CommonUtil.getAuthToken(), CommonUtil.getClient(), requestDTO.getTenantId());
