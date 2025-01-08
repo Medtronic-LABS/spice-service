@@ -33,6 +33,7 @@ app:
   fhir-server-url: ${HAPI_SERVER_URL}
   cql-path: ${CQL_PATH}
   valueset-path: ${VALUESET_PATH}
+  auth-token-time-limit-in-minutes: ${AUTH_TOKEN_TIME_LIMIT_IN_MINUTES:240}
 
 spicelog:
   fileName: './log/SpiceApplicationLog.log'
