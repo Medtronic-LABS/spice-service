@@ -294,16 +294,21 @@ public class StaticDataServiceImpl implements StaticDataService {
                 CommonUtil.getAuthToken(), userDTO.getClient(),
                 UserContextHolder.getUserDto().getOrganizationIds().stream().toList());
 
-        Set<VillageDTO> villages = new HashSet<>();
+        List<HealthFacilityDTO> workflowHealthFacilities = adminServiceApiInterface.getHealthFacilitiesByTenants(
+                CommonUtil.getAuthToken(), userDTO.getClient(),
+                List.of(UserSelectedTenantContextHolder.get()));
         Set<Long> workflowIds = new HashSet<>();
-        List<Culture> cultures = cultureRepository.findByIsDeletedFalseAndIsActiveTrue();
-        response.setCultures(cultures.stream().filter(culture -> AppTypesContextHolder.get().stream().anyMatch(culture.getAppTypes()::contains)).toList());
-        response.setIdentityTypes(Constants.CLIENT_IDENTITY_TYPES);
-        tenantHealthFacilities.forEach(healthFacility -> {
+        workflowHealthFacilities.forEach(healthFacility -> {
             workflowIds.addAll(healthFacility.getClinicalWorkflows().stream().map(BaseEntity::getId).toList());
             if (Objects.nonNull(healthFacility.getCustomizedWorkflows())) {
                 workflowIds.addAll(healthFacility.getCustomizedWorkflows().stream().map(BaseEntity::getId).toList());
             }
+        });
+        Set<VillageDTO> villages = new HashSet<>();
+        List<Culture> cultures = cultureRepository.findByIsDeletedFalseAndIsActiveTrue();
+        response.setCultures(cultures.stream().filter(culture -> AppTypesContextHolder.get().stream().anyMatch(culture.getAppTypes()::contains)).toList());
+        response.setIdentityTypes(Constants.CLIENT_IDENTITY_TYPES);
+        tenantHealthFacilities.forEach(healthFacility -> {
             if (tenantId.equals(healthFacility.getTenantId())) {
                 response.setDefaultHealthFacility(healthFacility);
             }
