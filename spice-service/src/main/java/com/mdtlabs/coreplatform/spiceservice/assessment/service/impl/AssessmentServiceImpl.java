@@ -607,7 +607,11 @@ public class AssessmentServiceImpl implements AssessmentService {
 
         if (Objects.nonNull(patientAssessmentDTO.getNextBgAssessmentDate())
                 || Objects.nonNull(patientAssessmentDTO.getNextBpAssessmentDate())) {
-            createCallRegister(patientAssessmentDTO);
+            createCallRegister(patientAssessmentDTO, AppointmentType.ASSESSMENT);
+        }
+
+        if (Objects.nonNull(patientAssessmentDTO.getNextMedicalReviewDate())) {
+            createCallRegister(patientAssessmentDTO, AppointmentType.NON_COMMUNITY_MEDICAL_REVIEW);
         }
         return patientAssessmentDTO;
     }
@@ -764,6 +768,10 @@ public class AssessmentServiceImpl implements AssessmentService {
         } else if (existingRiskLevel) {
             updateRedRiskNotification(patientId, Constants.ASSESSMENT_COMPLETED);
         }
+
+        if (Objects.nonNull(patientAssessmentDTO.getNextBpAssessmentDate())) {
+            createCallRegister(patientAssessmentDTO, AppointmentType.ASSESSMENT);
+        }
     }
 
     /**
@@ -808,6 +816,10 @@ public class AssessmentServiceImpl implements AssessmentService {
         } else if (existingRiskLevel) {
             updateRedRiskNotification(patientId, Constants.ASSESSMENT_COMPLETED);
         }
+
+        if (Objects.nonNull(patientAssessmentDTO.getNextBgAssessmentDate())) {
+            createCallRegister(patientAssessmentDTO, AppointmentType.ASSESSMENT);
+        }
     }
 
     /**
@@ -817,17 +829,25 @@ public class AssessmentServiceImpl implements AssessmentService {
      *
      * @param assessmentDTO {@link AssessmentDTO} request that contains the patient related details
      */
-    private void createCallRegister(AssessmentDTO assessmentDTO) {
+    private void createCallRegister(AssessmentDTO assessmentDTO, AppointmentType type) {
         CallRegister callRegister = new CallRegister();
         callRegister.setMemberId(assessmentDTO.getMemberReference());
         callRegister.setPatientId(Objects.nonNull(assessmentDTO.getPatientReference())
                 ? assessmentDTO.getPatientReference() : assessmentDTO.getPatientId());
         callRegister.setIsInitiated(Boolean.FALSE);
-        callRegister.setType(AppointmentType.ASSESSMENT);
+        callRegister.setType(type);
         callRegister.setIsWrongNumber(Boolean.FALSE);
         callRegister.setVillageId(assessmentDTO.getVillageId());
-        callRegister.setNextBPAssessmentDate(assessmentDTO.getNextBpAssessmentDate());
-        callRegister.setNextBGAssessmentTime(assessmentDTO.getNextBgAssessmentDate());
+        if (AppointmentType.ASSESSMENT.equals(type)) {
+            if (Objects.nonNull(assessmentDTO.getNextBpAssessmentDate())) {
+                callRegister.setNextBPAssessmentDate(assessmentDTO.getNextBpAssessmentDate());
+            }
+            if (Objects.nonNull(assessmentDTO.getNextBgAssessmentDate())) {
+                callRegister.setNextBGAssessmentTime(assessmentDTO.getNextBgAssessmentDate());
+            }
+        } else {
+            callRegister.setNextMedicalReviewDate(assessmentDTO.getNextMedicalReviewDate());
+        }
         callRegister.setReferredSiteId(assessmentDTO.getAssessmentOrganizationId());
         followUpService.addCallRegister(callRegister, Boolean.TRUE);
     }

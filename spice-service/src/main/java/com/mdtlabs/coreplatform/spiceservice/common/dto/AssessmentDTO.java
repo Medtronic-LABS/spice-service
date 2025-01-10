@@ -118,5 +118,7 @@ public class AssessmentDTO {
 
     private Date nextBgAssessmentDate;
 
+    private Date nextMedicalReviewDate;
+
     private String type;
 }
