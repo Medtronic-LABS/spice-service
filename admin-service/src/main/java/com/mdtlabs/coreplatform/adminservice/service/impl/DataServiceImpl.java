@@ -295,6 +295,7 @@ public class DataServiceImpl implements DataService {
                 countryListDTO.setName(country.getName());
                 countryListDTO.setTenantId(country.getTenantId());
                 countryListDTO.setAppTypes(country.getAppTypes());
+                countryListDTO.setDisplayValues(country.getDisplayValues());
                 districtCount.forEach(district -> {
                     Long countryId = (Long) district.get(Constants.COUNTRY_ID);
                     if (country.getId().equals(countryId)) {

@@ -114,10 +114,10 @@ class CountryServiceTest {
     void getCountryDetails() {
         SearchRequestDTO requestDTO = TestDataProvider.getSearchRequestDTO();
         Country country = TestDataProvider.getCountry();
-        when(countryRepository.findByIdAndTenantIdAndIsDeletedAndIsActive(requestDTO.getId(), requestDTO.getTenantId(), false, true)).thenReturn(null);
+        when(countryRepository.getCountryById(requestDTO.getId(), requestDTO.getTenantId(), false, true)).thenReturn(null);
         assertThrows(DataNotFoundException.class, () -> countryService.getCountryDetails(requestDTO));
 
-        when(countryRepository.findByIdAndTenantIdAndIsDeletedAndIsActive(requestDTO.getId(), requestDTO.getTenantId(), false, true)).thenReturn(country);
+        when(countryRepository.getCountryById(requestDTO.getId(), requestDTO.getTenantId(), false, true)).thenReturn(country);
         CountryDTO response = countryService.getCountryDetails(requestDTO);
         assertNotNull(response);
 

@@ -86,10 +86,11 @@ public class CountryServiceImpl implements CountryService {
      * {@inheritDoc}
      */
     public CountryDTO getCountryDetails(SearchRequestDTO request) {
-        if (Objects.isNull(request.getId()) || Objects.isNull(request.getTenantId())) {
-            throw new BadRequestException(20004);
+        if (Objects.isNull(request.getId())) {
+            throw new BadRequestException(1001);
         }
-        Country country = countryRepository.findByIdAndTenantIdAndIsDeletedAndIsActive(request.getId(), request.getTenantId(), false, true);
+
+        Country country = countryRepository.getCountryById(request.getId(), request.getTenantId(), false, true);
         if (Objects.isNull(country)) {
             throw new DataNotFoundException(19004);
         }

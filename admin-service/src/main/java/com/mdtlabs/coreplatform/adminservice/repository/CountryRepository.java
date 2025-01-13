@@ -30,6 +30,10 @@ public interface CountryRepository extends JpaRepository<Country, Long> {
             + "country where lower(country.name) LIKE CONCAT('%',lower(:searchTerm),'%') "
             + "AND country.isDeleted=false AND country.isActive = true order by country.updatedBy";
 
+    String GET_COUNTRY_BY_ID = "select country from Country as "
+            + "country where country.id=:id AND (:tenantId is null OR country.tenantId=:tenantId) "
+            + "AND country.isDeleted=:isDeleted AND country.isActive=:isActive";
+
     /**
      * Finds countries by their phone number code or name, ignoring case.
      * <p>
@@ -58,7 +62,8 @@ public interface CountryRepository extends JpaRepository<Country, Long> {
      * @param c        The activation status of the country (true if active).
      * @return The {@link Country} entity if found, null otherwise.
      */
-    Country findByIdAndTenantIdAndIsDeletedAndIsActive(Long id, Long tenantId, boolean b, boolean c);
+    @Query(value = GET_COUNTRY_BY_ID)
+    Country getCountryById(Long id, Long tenantId, boolean isDeleted, boolean isActive);
 
     /**
      * Finds a country by its ID, provided it has not been marked as deleted.
