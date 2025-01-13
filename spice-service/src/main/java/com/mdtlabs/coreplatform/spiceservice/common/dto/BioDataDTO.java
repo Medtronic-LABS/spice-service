@@ -80,6 +80,8 @@ public class BioDataDTO {
 
     private String otherVillage;
 
+    private String encounterReference;
+
     @Data
     public static class DataDTO {
 

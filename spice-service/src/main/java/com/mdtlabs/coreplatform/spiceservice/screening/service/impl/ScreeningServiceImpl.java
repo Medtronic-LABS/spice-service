@@ -1,11 +1,19 @@
 package com.mdtlabs.coreplatform.spiceservice.screening.service.impl;
 
 import com.mdtlabs.coreplatform.commonservice.common.CommonUtil;
+import com.mdtlabs.coreplatform.commonservice.common.contexts.UserSelectedTenantContextHolder;
 import com.mdtlabs.coreplatform.commonservice.common.exception.DataNotFoundException;
 import com.mdtlabs.coreplatform.commonservice.common.exception.SpiceValidation;
 import com.mdtlabs.coreplatform.commonservice.common.logger.Logger;
+import com.mdtlabs.coreplatform.commonservice.common.model.dto.SmsDTO;
+import com.mdtlabs.coreplatform.commonservice.common.model.dto.UserResponseDTO;
+import com.mdtlabs.coreplatform.commonservice.common.model.entity.RedRiskNotification;
+import com.mdtlabs.coreplatform.commonservice.common.model.entity.SMSTemplate;
 import com.mdtlabs.coreplatform.spiceservice.apiinterface.FhirServiceApiInterface;
+import com.mdtlabs.coreplatform.spiceservice.apiinterface.NotificationApiInterface;
+import com.mdtlabs.coreplatform.spiceservice.apiinterface.UserServiceApiInterface;
 import com.mdtlabs.coreplatform.spiceservice.common.Constants;
+import com.mdtlabs.coreplatform.spiceservice.common.Repository.RedRiskNotificationRepository;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.BioDataDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.DashboardDetails;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.DashboardDetailsRequestDTO;
@@ -32,6 +40,8 @@ import java.nio.file.Files;
 import java.time.Instant;
 import java.time.ZoneId;
 import java.time.format.DateTimeFormatter;
+import java.util.ArrayList;
+import java.util.List;
 import java.util.Objects;
 
 
@@ -50,6 +60,9 @@ public class ScreeningServiceImpl implements ScreeningService {
     @Value("${application.bucket.name}")
     private String bucketName;
 
+    @Value("${app.enable-red-risk-notification}")
+    private boolean enableRedRiskNotification;
+
     private final FhirServiceApiInterface fhirServiceApiInterface;
 
     private final CustomizedModulesService customizedModulesService;
@@ -58,13 +71,22 @@ public class ScreeningServiceImpl implements ScreeningService {
 
     private final AmazonS3 s3Client;
 
+    private final RedRiskNotificationRepository redRiskNotificationRepository;
+
+    private final UserServiceApiInterface userApiInterface;
+
+    private final NotificationApiInterface notificationApiInterface;
+
     @Autowired
     public ScreeningServiceImpl(FhirServiceApiInterface fhirServiceApiInterface, CustomizedModulesService customizedModulesService, AmazonS3 s3Client,
-                                FollowUpService followUpService) {
+                                FollowUpService followUpService, RedRiskNotificationRepository redRiskNotificationRepository, UserServiceApiInterface userApiInterface, NotificationApiInterface notificationApiInterface) {
         this.fhirServiceApiInterface = fhirServiceApiInterface;
         this.customizedModulesService = customizedModulesService;
         this.s3Client = s3Client;
         this.followUpService = followUpService;
+        this.redRiskNotificationRepository = redRiskNotificationRepository;
+        this.userApiInterface = userApiInterface;
+        this.notificationApiInterface = notificationApiInterface;
     }
 
     /**
@@ -90,6 +112,16 @@ public class ScreeningServiceImpl implements ScreeningService {
             callRegister.setScreeningDateTime(request.getScreeningDateTime());
             followUpService.addCallRegister(callRegister, Boolean.TRUE);
         }
+        if (Objects.nonNull(response.getMemberReference()) && Objects.nonNull(request.getPregnancyAnc()) &&
+                Objects.nonNull(request.getPregnancyAnc().getPregnancySymptoms()) &&
+                !Constants.NO_SYMPTOMS.equals(request.getPregnancyAnc().getPregnancySymptoms().getFirst().getName())) {
+            RedRiskNotification redRiskNotification = createRedRiskNotification(response.getPatientReference(), response.getEncounterReference(),
+                    response.getMemberReference());
+            if (enableRedRiskNotification) {
+                sendRedRiskSms(response.getPatientReference(), redRiskNotification);
+            }
+        }
+
         if (Objects.nonNull(response.getMemberReference())) {
             request.setMemberReference(response.getMemberReference());
             request.setFhirId(response.getPatientReference());
@@ -97,6 +129,49 @@ public class ScreeningServiceImpl implements ScreeningService {
             createCustomizedModules(request);
         }
         return response;
+    }
+
+    /**
+     * To send red risk notification.
+     *
+     * @param patientId                - patient id
+     * @param notification Notification that having the id need to saved in appropriate outbound sms
+     */
+    private void sendRedRiskSms(String patientId, RedRiskNotification notification) {
+        List<UserResponseDTO> users = userApiInterface.getUsersByRoleName(CommonUtil.getAuthToken(),
+                UserSelectedTenantContextHolder.get(), Constants.ROLE_RED_RISK_USER).getBody();
+        List<SmsDTO> smsDtos = new ArrayList<>();
+        SMSTemplate smsTemplate = notificationApiInterface
+                .getSmsTemplateValues(CommonUtil.getAuthToken(), UserSelectedTenantContextHolder.get(), Constants.TEMPLATE_TYPE_RED_RISK)
+                .getBody();
+        if (Objects.nonNull(users) && !users.isEmpty()) {
+            users.stream().forEach(user -> {
+                if (Objects.equals(user.getTenantId(), UserSelectedTenantContextHolder.get())) {
+                    smsDtos.add(new SmsDTO(smsTemplate.getBody(), user.getCountryCode() + user.getPhoneNumber(), user.getUsername(),
+                            notification.getTenantId(), patientId, notification.getId()));
+                }
+            });
+        }
+        notificationApiInterface.saveOutBoundSms(CommonUtil.getAuthToken(), UserSelectedTenantContextHolder.get(),
+                smsDtos);
+    }
+
+    /**
+     * Creates a red risk notification for a patient.
+     *
+     * @param patientId                - patient id
+     * @param encounterId              - encounter id
+     * @param memberId                 - member id
+     * @return RedRiskNotification - entity
+     */
+    private RedRiskNotification createRedRiskNotification(String patientId, String encounterId, String memberId) {
+        Logger.logInfo("In ScreeningServiceImpl, creating red risk notification information");
+        RedRiskNotification redRiskNotification = new RedRiskNotification();
+        redRiskNotification.setMemberId(memberId);
+        redRiskNotification.setEncounterId(encounterId);
+        redRiskNotification.setPatientId(patientId);
+        redRiskNotification.setStatus(Constants.NEW);
+        return redRiskNotificationRepository.save(redRiskNotification);
     }
 
     private void createCustomizedModules(ScreeningLogRequestDTO screeningLogRequestDTO) {
