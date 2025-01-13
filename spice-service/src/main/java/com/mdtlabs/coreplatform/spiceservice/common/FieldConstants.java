@@ -74,6 +74,7 @@ public class FieldConstants {
     public static final String LATITUDE = "latitude";
     public static final String LONGITUDE = "longitude";
     public static final String REASON = "reason";
+    public static final String OTHER_REASON = "other_reason";
     public static final String FIRST_INTERACTION_MODE = "first_interaction_mode";
     public static final String LAST_INTERACTION_MODE = "last_interaction_mode";
     public static final String DESCRIPTION = "description";
@@ -121,6 +122,7 @@ public class FieldConstants {
     public static final String NEXT_MEDICAL_REVIEW_DATE = "next_medical_review_date";
     public static final String DUE_DATE = "due_date";
     public static final String VISITED_FACILITY_ID = "visited_facility_id";
+    public static final String OTHER_VISITED_FACILITY_NAME = "other_visited_facility_name";
     public static final String IS_ACTIVE = "is_active";
     public static final String IS_DELETED = "is_deleted";
     public static final String CREATED_AT = "created_at";

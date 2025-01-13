@@ -23,6 +23,8 @@ public class FollowUpDetailDTO {
 
     private String reason;
 
+    private String otherReason;
+
     private String patientStatus;
 
     private Long attempts;
@@ -34,6 +36,8 @@ public class FollowUpDetailDTO {
     private boolean isWrongNumber;
 
     private String visitedFacilityId;
+
+    private String otherVisitedFacilityName;
 
     private boolean isInitiated;
 

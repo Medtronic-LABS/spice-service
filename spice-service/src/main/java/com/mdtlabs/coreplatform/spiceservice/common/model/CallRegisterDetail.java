@@ -39,6 +39,9 @@ public class CallRegisterDetail extends BaseEntity {
     @Column(name = FieldConstants.REASON)
     private String reason;
 
+    @Column(name = FieldConstants.OTHER_REASON)
+    private String otherReason;
+
     @Column(name = FieldConstants.PATIENT_STATUS)
     private String patientStatus;
 
@@ -56,5 +59,8 @@ public class CallRegisterDetail extends BaseEntity {
 
     @Column(name = FieldConstants.VISITED_FACILITY_ID)
     private String visitedFacilityId;
+
+    @Column(name = FieldConstants.OTHER_VISITED_FACILITY_NAME)
+    private String otherVisitedFacilityName;
 
 }
