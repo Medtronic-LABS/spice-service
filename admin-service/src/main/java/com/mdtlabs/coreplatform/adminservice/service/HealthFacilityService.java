@@ -126,6 +126,29 @@ public interface HealthFacilityService {
     UserResponseDTO deleteHealthFacilityAdmin(SearchRequestDTO request);
 
     /**
+     * Deactivates an administrator from a health facility.
+     * <p>
+     * This method removes an administrator's association with a health facility based on the criteria specified in the {@link SearchRequestDTO}.
+     * The criteria can include various identifiers such as the health facility's ID, the administrator's user ID, or other relevant filters.
+     * </p>
+     *
+     * @param request The {@link SearchRequestDTO} containing the criteria for identifying the administrator to be deactivated.
+     * @return A {@link UserResponseDTO} indicating the result of the deletion operation.
+     */
+    UserResponseDTO deactivateHealthFacilityAdmin(SearchRequestDTO request);
+
+
+    /**
+     * <p>
+     * Activates an administrator from a health facility.
+     * </p>
+     *
+     * @param request The {@link SearchRequestDTO} containing the criteria for identifying the administrator to be activated.
+     * @return A {@link UserResponseDTO} indicating the result of the activation operation.
+     */
+    UserResponseDTO activateHealthFacilityAdmin(SearchRequestDTO request);
+
+    /**
      * Retrieves a list of health facilities by country ID.
      * <p>
      * This method fetches health facilities located within a specific country, identified by the country ID.

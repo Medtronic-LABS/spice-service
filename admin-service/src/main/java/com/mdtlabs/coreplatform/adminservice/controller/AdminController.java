@@ -356,6 +356,38 @@ public class AdminController {
     }
 
     /**
+     * Deactivate an existing health facility administrator user.
+     * <p>
+     * This method handles the HTTP POST request to deactivate a health facility administrator user based on the provided
+     * search criteria encapsulated within a {@link SearchRequestDTO}. The search criteria include user ID and tenant ID.
+     * </p>
+     *
+     * @param request The {@link SearchRequestDTO} containing the search criteria to identify the health facility administrator user to be deactivated.
+     * @return A {@link SuccessResponse<UserResponseDTO>} indicating the successful deactivation of the health facility administrator user.
+     */
+    @PostMapping("/healthfacility/user-deactivate")
+    public SuccessResponse<UserResponseDTO> deactivateHealthFacilityAdmin(@RequestBody SearchRequestDTO request) {
+        healthFacilityService.deactivateHealthFacilityAdmin(request);
+        return new SuccessResponse<>(SuccessCode.HEALTH_FACILITY_ADMIN_DEACTIVATE, HttpStatus.OK);
+    }
+
+    /**
+     * Activate an existing health facility administrator user.
+     * <p>
+     * This method handles the HTTP POST request to activate a health facility administrator user based on the provided
+     * search criteria encapsulated within a {@link SearchRequestDTO}. The search criteria include user ID and tenant ID.
+     * </p>
+     *
+     * @param request The {@link SearchRequestDTO} containing the search criteria to identify the health facility administrator user to be activated.
+     * @return A {@link SuccessResponse<UserResponseDTO>} indicating the successful activation of the health facility administrator user.
+     */
+    @PostMapping("/healthfacility/user-activate")
+    public SuccessResponse<UserResponseDTO> activateHealthFacilityAdmin(@RequestBody SearchRequestDTO request) {
+        healthFacilityService.activateHealthFacilityAdmin(request);
+        return new SuccessResponse<>(SuccessCode.HEALTH_FACILITY_ADMIN_ACTIVATE, HttpStatus.OK);
+    }
+
+    /**
      * Retrieves a list of health facilities based on the provided country ID.
      * <p>
      * This method handles a POST request to fetch a list of health facilities located within a specified country.

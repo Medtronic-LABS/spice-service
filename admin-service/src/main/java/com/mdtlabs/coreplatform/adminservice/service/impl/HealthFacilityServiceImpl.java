@@ -239,6 +239,28 @@ public class HealthFacilityServiceImpl implements HealthFacilityService {
     /**
      * {@inheritDoc}
      */
+    public UserResponseDTO deactivateHealthFacilityAdmin(SearchRequestDTO request) {
+        List<HealthFacility> healthFacilities = null;
+        if (!Objects.isNull(request.getTenantIds()) && !request.getTenantIds().isEmpty()) {
+            healthFacilities = healthFacilityRepository.findByTenantIdInAndIsDeleted(
+                    request.getTenantIds(), Boolean.FALSE);
+            request.setHealthFacilityLinkedVillages(healthFacilities.stream().flatMap(facility -> facility.getLinkedVillages().stream().map(BaseEntity::getId)).toList());
+        }
+        return userServiceApiInterface.deactivateAdmin(CommonUtil.getAuthToken(), CommonUtil.getAuthCookie(),
+                UserContextHolder.getUserDto().getClient(), request).getBody();
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    public UserResponseDTO activateHealthFacilityAdmin(SearchRequestDTO request) {
+        return userServiceApiInterface.activateAdmin(CommonUtil.getAuthToken(), CommonUtil.getAuthCookie(),
+                UserContextHolder.getUserDto().getClient(), request).getBody();
+    }
+
+    /**
+     * {@inheritDoc}
+     */
     public List<HealthFacilityDTO> getHealthFacilitiesByCountryId(Long countryId) {
         List<HealthFacility> healthFacilities = healthFacilityRepository.findByCountryIdAndIsDeleted(countryId, false);
         return new ModelMapper().map(healthFacilities, new TypeToken<List<HealthFacilityDTO>>() {
