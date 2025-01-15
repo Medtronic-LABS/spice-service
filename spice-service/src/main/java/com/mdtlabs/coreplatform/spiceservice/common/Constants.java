@@ -373,7 +373,7 @@ public class Constants {
     public static final String CALL_REGISTER_COUNT = "callRegisterCount";
     public static final String DATE_FORMAT_WITHOUT_MILLISECOND = "yyyy-MM-dd'T'HH:mm:ss";
     public static final String DATE_FORMAT = "yyyy-MM-dd HH:mm:ss";
-    public static final String MEDICAL_REVIEW_DATE_FORMAT = "yyyy-MM-dd'T'HH:mm:ssX";
+    public static final String MEDICAL_REVIEW_DATE_FORMAT = "yyyy-MM-dd'T'HH:mm:ss";
     public static final String LOST_TO_FOLLOW_UP = "LOST_TO_FOLLOW_UP";
     public static final String ASSESSMENT_COMPLETED = "ASSESSMENT_COMPLETED";
     public static final String MINIMAL = "Minimal";

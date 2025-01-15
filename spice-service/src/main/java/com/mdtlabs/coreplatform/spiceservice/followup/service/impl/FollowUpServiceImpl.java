@@ -1085,15 +1085,15 @@ public class FollowUpServiceImpl implements FollowUpService {
                 dateFilter.put(Constants.START_DATE, DateUtil.getStartDayOfMonthByUserTimeZone(userTimezone));
                 dateFilter.put(Constants.END_DATE, DateUtil.getUserTimezoneTime(userTimezone,
                         Constants.ZERO,  Constants.BOOLEAN_TRUE));
+            } else if (!Objects.isNull(patientRequestDTO.getCustomDate())
+                            && !Objects.isNull(patientRequestDTO.getCustomDate().get(Constants.START_DATE))
+                            && !Objects.isNull(patientRequestDTO.getCustomDate().get(Constants.END_DATE))) {
+                Calendar calendar = Calendar.getInstance();
+                calendar.setTime(patientRequestDTO.getCustomDate().get(Constants.START_DATE));
+                dateFilter.put(Constants.START_DATE, DateUtil.getISOString(calendar));
+                calendar.setTime(patientRequestDTO.getCustomDate().get(Constants.END_DATE));
+                dateFilter.put(Constants.END_DATE, DateUtil.getISOString(calendar));
             }
-        } else if (!Objects.isNull(patientRequestDTO.getCustomDate())
-                && !Objects.isNull(patientRequestDTO.getCustomDate().get(Constants.START_DATE))
-                && !Objects.isNull(patientRequestDTO.getCustomDate().get(Constants.END_DATE))) {
-            Calendar calendar = Calendar.getInstance();
-            calendar.setTime(patientRequestDTO.getCustomDate().get(Constants.START_DATE));
-            dateFilter.put(Constants.START_DATE, DateUtil.getISOString(calendar));
-            calendar.setTime(patientRequestDTO.getCustomDate().get(Constants.END_DATE));
-            dateFilter.put(Constants.END_DATE, DateUtil.getISOString(calendar));
         }
         return dateFilter;
     }
