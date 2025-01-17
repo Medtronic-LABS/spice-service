@@ -300,9 +300,9 @@ public interface HealthFacilityRepository extends JpaRepository<HealthFacility, 
      *
      * @param code
      * @param countryId
-     * @return HealthFacility
+     * @return List of HealthFacility
      */
-    HealthFacility findByCodeAndCountryIdAndIsDeletedFalseAndIsActiveTrue(String code, Long countryId);
+    List<HealthFacility> findByCodeAndCountryIdAndIsDeletedFalseAndIsActiveTrue(String code, Long countryId);
 
     /**
      * Gets health facilities by given tenant id's district

@@ -111,9 +111,9 @@ public class HealthFacilityServiceImpl implements HealthFacilityService {
     @Override
     public void verifyHealthFacility(HealthFacilityRequestDTO request) {
         if (CommonUtil.isCommunityApp(request.getAppTypes())) {
-            HealthFacility healthFacility = healthFacilityRepository.findByCodeAndCountryIdAndIsDeletedFalseAndIsActiveTrue(request.getPostalCode(), request.getCountry().getId());
-            if (!Objects.isNull(healthFacility)) {
-                throw new DataConflictException(1015, healthFacility.getName());
+            List<HealthFacility> healthFacilities = healthFacilityRepository.findByCodeAndCountryIdAndIsDeletedFalseAndIsActiveTrue(request.getPostalCode(), request.getCountry().getId());
+            if (!Objects.isNull(healthFacilities) && !healthFacilities.isEmpty()) {
+                throw new DataConflictException(1015, healthFacilities.getFirst().getName());
             }
         } else {
             HealthFacility healthFacility = healthFacilityRepository.findByNameIgnoreCaseAndIsDeletedAndIsActive(request.getName(),
