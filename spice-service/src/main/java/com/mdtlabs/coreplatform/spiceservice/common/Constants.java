@@ -382,4 +382,6 @@ public class Constants {
     public static final String SEVERE = "Severe";
     public static final String NORMAL = "Normal";
     public static final String PREGNANCY = "pregnancy";
+    public static final String MEDICAL_REVIEW_CATEGORY = "Medical Review";
+
 }

@@ -1162,14 +1162,14 @@ public class FollowUpServiceImpl implements FollowUpService {
                                 || (Objects.nonNull(nextBgAssessmentDate)
                                 && (DateUtil.getCalendarDiff(DateUtil.formatDate(nextBgAssessmentDate,
                                         Constants.DATE_FORMAT), currentDate) >= lostToFollowupRemainingDays)))) {
-                            overDueCategories.add(Constants.ASSESSMENT);
+                            overDueCategories.add(Constants.WORKFLOW_ASSESSMENT);
                         }
                         if (Objects.nonNull(medicalReviewDate) && Objects.nonNull(currentDate)
                                 && (DateUtil.getCalendarDiff(DateUtil.formatDate(medicalReviewDate,
                                         Constants.DATE_FORMAT),
                                 currentDate))
                                 >= lostToFollowupRemainingDays) {
-                            overDueCategories.add(Constants.MEDICAL_REVIEW);
+                            overDueCategories.add(Constants.MEDICAL_REVIEW_CATEGORY);
                         }
                         followUpDetail.setOverDueCategories(overDueCategories);
                         if (Objects.nonNull(dueDate)) {
