@@ -2,6 +2,8 @@ package com.mdtlabs.coreplatform.adminservice.model.dto;
 
 import lombok.Data;
 
+import java.util.List;
+
 /**
  * This is a DTO class for request handling.
  *
@@ -19,4 +21,6 @@ public class DataRequestDTO {
     private Long chiefdomId;
 
     private String searchTerm;
+
+    private List<Long> districtIds;
 }

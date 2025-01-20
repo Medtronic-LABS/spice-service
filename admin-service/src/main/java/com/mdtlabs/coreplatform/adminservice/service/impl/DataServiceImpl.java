@@ -1,9 +1,6 @@
 package com.mdtlabs.coreplatform.adminservice.service.impl;
 
-import java.util.ArrayList;
-import java.util.List;
-import java.util.Map;
-import java.util.Objects;
+import java.util.*;
 
 import com.mdtlabs.coreplatform.adminservice.model.dto.CommonResponseDTO;
 import com.mdtlabs.coreplatform.adminservice.model.dto.CountryListDTO;
@@ -112,7 +109,8 @@ public class DataServiceImpl implements DataService {
      * {@inheritDoc}
      */
     public List<ChiefdomDTO> getChiefdoms(DataRequestDTO request) {
-        List<Chiefdom> chiefdoms = chiefdomRepository.findByCountryIdAndDistrictIdAndIsDeletedFalseAndIsActiveTrue(request.getCountryId(), request.getDistrictId());
+        List<Long> districtIds = !(Objects.isNull(request.getDistrictId())) ? List.of(request.getDistrictId()) : request.getDistrictIds();
+        List<Chiefdom> chiefdoms = chiefdomRepository.findByCountryIdAndDistrictIdInAndIsDeletedFalseAndIsActiveTrue(request.getCountryId(), districtIds);
         List<ChiefdomDTO> chiefdomResponse = new ArrayList<>();
         if (!Objects.isNull(chiefdoms) && !chiefdoms.isEmpty()) {
             chiefdomResponse = mapper.map(chiefdoms, new TypeToken<List<ChiefdomDTO>>() {
