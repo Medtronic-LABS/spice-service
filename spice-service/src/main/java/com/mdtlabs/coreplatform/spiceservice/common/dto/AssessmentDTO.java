@@ -119,4 +119,6 @@ public class AssessmentDTO {
     private Date nextBgAssessmentDate;
 
     private String type;
+
+    private long updatedAt;
 }
