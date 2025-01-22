@@ -253,7 +253,7 @@ public class HealthFacilityServiceImpl implements HealthFacilityService {
     /**
      * {@inheritDoc}
      */
-    public UserResponseDTO activateHealthFacilityAdmin(SearchRequestDTO request) {
+    public UserResponseDTO activateHealthFacilityAdmin(UserRequestDTO request) {
         return userServiceApiInterface.activateAdmin(CommonUtil.getAuthToken(), CommonUtil.getAuthCookie(),
                 UserContextHolder.getUserDto().getClient(), request).getBody();
     }

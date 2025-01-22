@@ -120,7 +120,7 @@ public interface UserServiceApiInterface {
     @PostMapping("/user/activate-user")
     public ResponseEntity<UserResponseDTO> activateAdmin(@RequestHeader(Constants.AUTHORIZATION) String authorization,
                                                          @RequestHeader(value = Constants.COOKIE_HEADER, required = false) String cookie,
-                                                         @RequestHeader(Constants.CLIENT) String client, @RequestBody SearchRequestDTO request);
+                                                         @RequestHeader(Constants.CLIENT) String client, @RequestBody UserRequestDTO request);
 
     /**
      * Retrieves a list of peer supervisors for a given tenant.

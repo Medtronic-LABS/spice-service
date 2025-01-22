@@ -382,7 +382,7 @@ public class AdminController {
      * @return A {@link SuccessResponse<UserResponseDTO>} indicating the successful activation of the health facility administrator user.
      */
     @PostMapping("/healthfacility/user-activate")
-    public SuccessResponse<UserResponseDTO> activateHealthFacilityAdmin(@RequestBody SearchRequestDTO request) {
+    public SuccessResponse<UserResponseDTO> activateHealthFacilityAdmin(@RequestBody UserRequestDTO request) {
         healthFacilityService.activateHealthFacilityAdmin(request);
         return new SuccessResponse<>(SuccessCode.HEALTH_FACILITY_ADMIN_ACTIVATE, HttpStatus.OK);
     }

@@ -146,7 +146,7 @@ public interface HealthFacilityService {
      * @param request The {@link SearchRequestDTO} containing the criteria for identifying the administrator to be activated.
      * @return A {@link UserResponseDTO} indicating the result of the activation operation.
      */
-    UserResponseDTO activateHealthFacilityAdmin(SearchRequestDTO request);
+    UserResponseDTO activateHealthFacilityAdmin(UserRequestDTO request);
 
     /**
      * Retrieves a list of health facilities by country ID.
