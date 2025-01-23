@@ -793,7 +793,7 @@ public class AssessmentServiceImpl implements AssessmentService {
         GlucoseLogDTO existingGlucoseLog = fhirServiceApiInterface.getExistingGlucoseLog(CommonUtil.getAuthToken(),
                 CommonUtil.getClient(), assessment);
         if (!Objects.isNull(existingGlucoseLog) && !Objects.isNull(existingGlucoseLog.getBgTakenOn())
-                && !Objects.isNull(assessment.getAssessmentTakenOn())
+                && !Objects.isNull(assessment.getAssessmentTakenOn()) && Objects.nonNull(existingGlucoseLog.getGlucoseValue())
                 && (Constants.ZERO > assessment.getAssessmentTakenOn().compareTo(existingGlucoseLog.getBgTakenOn()))) {
             assessment.setOldRecord(true);
         } else {
