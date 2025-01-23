@@ -9,6 +9,8 @@ import java.util.Set;
 import java.util.stream.Collectors;
 
 import com.mdtlabs.coreplatform.commonservice.common.exception.DataConflictException;
+import com.mdtlabs.coreplatform.commonservice.common.model.entity.*;
+import com.mdtlabs.coreplatform.commonservice.common.repository.OrganizationRepository;
 import org.modelmapper.Conditions;
 import org.modelmapper.ModelMapper;
 import org.modelmapper.TypeToken;
@@ -42,10 +44,6 @@ import com.mdtlabs.coreplatform.commonservice.common.model.dto.SearchRequestDTO;
 import com.mdtlabs.coreplatform.commonservice.common.model.dto.UserRequestDTO;
 import com.mdtlabs.coreplatform.commonservice.common.model.dto.UserResponseDTO;
 import com.mdtlabs.coreplatform.commonservice.common.model.dto.VillageDTO;
-import com.mdtlabs.coreplatform.commonservice.common.model.entity.BaseEntity;
-import com.mdtlabs.coreplatform.commonservice.common.model.entity.ClinicalWorkflow;
-import com.mdtlabs.coreplatform.commonservice.common.model.entity.HealthFacility;
-import com.mdtlabs.coreplatform.commonservice.common.model.entity.Village;
 import com.mdtlabs.coreplatform.commonservice.common.util.Pagination;
 
 /**
@@ -65,19 +63,21 @@ public class HealthFacilityServiceImpl implements HealthFacilityService {
     private final ClinicalWorkflowService clinicalWorkflowService;
     private final FhirServiceApiInterface fhirServiceApiInterface;
     private final OrganizationUtil organizationUtil;
+    public final OrganizationRepository organizationRepository;
     private final ModelMapper modelMapper;
 
     @Autowired
     public HealthFacilityServiceImpl(VillageRepository villageRepository, HealthFacilityRepository healthFacilityRepository,
                                      UserServiceApiInterface userServiceApiInterface, ClinicalWorkflowService clinicalWorkflowService,
                                      FhirServiceApiInterface fhirServiceApiInterface, OrganizationUtil organizationUtil,
-                                     ModelMapper modelMapper) {
+                                     ModelMapper modelMapper, OrganizationRepository organizationRepository) {
         this.villageRepository = villageRepository;
         this.healthFacilityRepository = healthFacilityRepository;
         this.userServiceApiInterface = userServiceApiInterface;
         this.clinicalWorkflowService = clinicalWorkflowService;
         this.fhirServiceApiInterface = fhirServiceApiInterface;
         this.organizationUtil = organizationUtil;
+        this.organizationRepository = organizationRepository;
         this.modelMapper = modelMapper;
     }
 
@@ -378,7 +378,9 @@ public class HealthFacilityServiceImpl implements HealthFacilityService {
         userServiceApiInterface.deactivateHealthFacilityUser(CommonUtil.getAuthToken(), CommonUtil.getAuthCookie(),
                 UserContextHolder.getUserDto().getClient(), request);
         HealthFacility healthFacility = healthFacilityRepository.findByIdAndTenantIdAndIsDeletedAndIsActive(request.getId(), request.getTenantId(), false, true);
-        healthFacility.setActive(false);
+        healthFacility.setActive(Boolean.FALSE);
+        Organization organization = organizationRepository.findByIdAndIsDeletedFalse(healthFacility.getTenantId());
+        organization.setActive(Boolean.FALSE);
         healthFacilityRepository.save(healthFacility);
     }
 
