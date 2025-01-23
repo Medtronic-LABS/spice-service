@@ -369,6 +369,18 @@ public class HealthFacilityServiceImpl implements HealthFacilityService {
     /**
      * {@inheritDoc}
      */
+    @Override
+    public void deactivateHealthFacility(SearchRequestDTO request) {
+        userServiceApiInterface.deactivateHealthFacilityUser(CommonUtil.getAuthToken(), CommonUtil.getAuthCookie(),
+                UserContextHolder.getUserDto().getClient(), request);
+        HealthFacility healthFacility = healthFacilityRepository.findByIdAndTenantIdAndIsDeletedAndIsActive(request.getId(), request.getTenantId(), false, true);
+        healthFacility.setActive(false);
+        healthFacilityRepository.save(healthFacility);
+    }
+
+    /**
+     * {@inheritDoc}
+     */
     public void validateHealthFacility(SearchRequestDTO request) {
         HealthFacility healthFacility = healthFacilityRepository.findByIdAndTenantIdAndIsDeletedAndIsActive(request.getHealthFacilityId(),
                 request.getTenantId(), false, true);

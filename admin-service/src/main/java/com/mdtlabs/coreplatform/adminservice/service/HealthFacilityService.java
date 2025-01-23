@@ -235,6 +235,14 @@ public interface HealthFacilityService {
      */
     String deleteHealthFacility(SearchRequestDTO request);
 
+
+    /**
+     * Deactivate a health facility based on the provided search criteria.
+     *
+     * @param request The {@link SearchRequestDTO} containing the deactivation criteria for the health facility.
+     */
+    void deactivateHealthFacility(SearchRequestDTO request);
+
     /**
      * Gets health facility by fhir id.
      *

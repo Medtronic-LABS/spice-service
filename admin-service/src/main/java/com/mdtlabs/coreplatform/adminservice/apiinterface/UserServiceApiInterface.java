@@ -105,6 +105,20 @@ public interface UserServiceApiInterface {
                                                            @RequestHeader(Constants.CLIENT) String client, @RequestBody SearchRequestDTO request);
 
     /**
+     * Deactivates an health facility user which is present under that health facility.
+     *
+     * @param authorization The authorization token required to access the user-service.
+     * @param cookie        The authorization cookie required to access the user-service.
+     * @param client        The client identifier making the request.
+     * @param request       The search criteria to identify the administrator user to be deactivated.
+     * @return A {@link ResponseEntity} containing the {@link UserResponseDTO} of the deactivated user as a confirmation of the action.
+     */
+    @PostMapping("/user/deactivate-healthfacility-user")
+    public ResponseEntity<UserResponseDTO> deactivateHealthFacilityUser(@RequestHeader(Constants.AUTHORIZATION) String authorization,
+                                                                    @RequestHeader(value = Constants.COOKIE_HEADER, required = false) String cookie,
+                                                                    @RequestHeader(Constants.CLIENT) String client, @RequestBody SearchRequestDTO request);
+
+    /**
      * Activates an administrator user.
      * <p>
      * This method sends a POST request to the user-service to activate an administrator user identified by the provided search criteria.
