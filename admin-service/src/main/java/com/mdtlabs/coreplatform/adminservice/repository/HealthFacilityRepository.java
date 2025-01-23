@@ -63,6 +63,9 @@ public interface HealthFacilityRepository extends JpaRepository<HealthFacility, 
             + " LIKE CONCAT('%',lower(:searchTerm),'%') AND hf.isDeleted=false AND hf.isActive=true AND"
             + " hf.tenantId!=:tenantId AND (:countryId is null or hf.country.id=:countryId)";
 
+    String FETCH_ALL_HEALTH_FACILITY_BY_USER_ID = "SELECT hf.* FROM health_facility hf JOIN user_organization uo on hf.tenant_id = uo.organization_id "
+            +" where uo.user_id = :userId";
+
     /**
      * Finds a specific HealthFacility entity based on its ID, tenant ID, deletion, and activation status.
      * <p>
@@ -324,4 +327,13 @@ public interface HealthFacilityRepository extends JpaRepository<HealthFacility, 
     @Query(value = GET_HEALTH_FACILITIES_BY_COUNTRY_TENANT)
     List<HealthFacility> getHealthFacilityByCountryAndTenant(@Param(Constants.SEARCH_TERM_FIELD) String searchTerm, Long tenantId,
                                          @Param(Constants.COUNTRY_ID) Long countryId);
+
+    /**
+     * Retrieves a list of health facilities based on the userid.
+     *
+     * @param id
+     * @return a list of health facilities matching the specified criteria.
+     */
+    @Query(value = FETCH_ALL_HEALTH_FACILITY_BY_USER_ID, nativeQuery = true)
+    List<HealthFacility> findAllHealthFAcilityByUserId(@Param(Constants.USER_ID_PARAM) Long id);
 }

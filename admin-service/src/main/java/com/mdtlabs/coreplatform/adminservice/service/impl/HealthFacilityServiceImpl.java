@@ -254,6 +254,10 @@ public class HealthFacilityServiceImpl implements HealthFacilityService {
      * {@inheritDoc}
      */
     public UserResponseDTO activateHealthFacilityAdmin(UserRequestDTO request) {
+        List<HealthFacility> healthFacilities = healthFacilityRepository.findAllHealthFAcilityByUserId(request.getId());
+        if (healthFacilities.size() == 1 && (healthFacilities.stream().anyMatch(healthFacility -> !healthFacility.isActive()))) {
+               throw new DataConflictException(27013);
+        }
         return userServiceApiInterface.activateAdmin(CommonUtil.getAuthToken(), CommonUtil.getAuthCookie(),
                 UserContextHolder.getUserDto().getClient(), request).getBody();
     }
