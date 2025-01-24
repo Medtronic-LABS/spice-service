@@ -61,6 +61,10 @@ public class HealthFacilityDTO {
 
     private Culture culture;
 
+    private Boolean isActive;
+
+    private Boolean isDeleted;
+
     public CultureDTO getCulture() {
         if (!Objects.isNull(this.culture)) {
             return new ModelMapper().map(this.culture, CultureDTO.class);
