@@ -61,9 +61,7 @@ public class HealthFacilityDTO {
 
     private Culture culture;
 
-    private Boolean isActive;
-
-    private Boolean isDeleted;
+    private boolean isActive;
 
     public CultureDTO getCulture() {
         if (!Objects.isNull(this.culture)) {
