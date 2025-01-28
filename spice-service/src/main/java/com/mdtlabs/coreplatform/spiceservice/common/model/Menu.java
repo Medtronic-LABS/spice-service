@@ -54,9 +54,8 @@ public class Menu extends BaseEntity {
     public List<Map<String, Object>> getMenus() {
         List<Map<String, Object>> menus = this.menus;
         if (CommonUtil.isCultureCodeNull()) {
-            if (!Objects.isNull(this.menus) && this.jsonDisplayValues.containsKey(UserContextHolder.getUserDto()
-                    .getCulture()
-                    .getCode())) {
+            if (!Objects.isNull(this.menus) && Objects.nonNull(this.jsonDisplayValues)
+                    && this.jsonDisplayValues.containsKey(UserContextHolder.getUserDto().getCulture().getCode())) {
                 menus = this.jsonDisplayValues.get(UserContextHolder.getUserDto().getCulture().getCode());
             }
         }
