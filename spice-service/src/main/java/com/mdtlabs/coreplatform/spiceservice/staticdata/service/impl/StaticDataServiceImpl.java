@@ -723,11 +723,9 @@ public class StaticDataServiceImpl implements StaticDataService {
     }
 
     /**
-     * Set Meta Data in Redis
-     *
-     * @return List of meta data
+     * {@inheritDoc}
      */
-    private Map<String, List<MetaDataDTO>> setMetaDateCache() {
+    public Map<String, List<MetaDataDTO>> setMetaDateCache() {
 
         Map<String, List<MetaDataDTO>> valuesMap = redisTemplate.opsForValue().get(Constants.META);
         if (Objects.isNull(valuesMap)) {

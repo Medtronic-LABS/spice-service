@@ -166,4 +166,12 @@ public interface StaticDataService {
      * @return List<Frequency>
      */
     List<MetaDataDTO> getMessageMetaData();
+
+    /**
+     * Returns a map where each key is a string and each value is a list of objects.
+     *
+     * @return A Map where the keys are Strings and the values are Lists of objects.
+     */
+    Map<String, List<MetaDataDTO>> setMetaDateCache();
+
 }
