@@ -131,14 +131,6 @@ public class GlucoseLogServiceImpl implements GlucoseLogService {
             throw new DataNotFoundException(3000);
         }
         PatientGlucoseLogDTO patientGlucoseLogDTO = fhirServiceApiInterface.getGlucoseList(CommonUtil.getAuthToken(), CommonUtil.getClient(), requestData);
-        List<String> symptoms = new ArrayList<>();
-        if (Objects.nonNull(patientGlucoseLogDTO.getLatestGlucoseLog()) && Objects.nonNull(patientGlucoseLogDTO.getLatestGlucoseLog().getSymptoms())) {
-            List<Symptom> bgSymptoms = symptomRepository.findByNameInAndType(patientGlucoseLogDTO.getLatestGlucoseLog().getSymptoms(), Constants.DIABETES);
-            bgSymptoms.forEach(symptom -> {
-                symptoms.add(symptom.getName());
-            });
-            patientGlucoseLogDTO.getLatestGlucoseLog().setSymptoms(symptoms);;
-        }
         return patientGlucoseLogDTO;
     }
 

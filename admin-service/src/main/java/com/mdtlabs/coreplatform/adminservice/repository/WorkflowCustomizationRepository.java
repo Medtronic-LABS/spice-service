@@ -33,7 +33,7 @@ public interface WorkflowCustomizationRepository extends JpaRepository<WorkflowC
 
 
     public static final String GET_FORMS_BY_WORKFLOW  = "SELECT workflowCustomization FROM "
-        + " WorkflowCustomization as workflowCustomization WHERE ((COALESCE(:clinicalWorkflowIds) is null OR (workflowCustomization.clinicalWorkflowId in (:clinicalWorkflowIds)))"
+        + " WorkflowCustomization as workflowCustomization WHERE ((COALESCE(:clinicalWorkflowIds) is not null AND (workflowCustomization.clinicalWorkflowId in (:clinicalWorkflowIds)))"
         + "  OR workflowCustomization.districtId = :districtId) AND  workflowCustomization.isDeleted=false AND workflowCustomization.isActive=true";
 
     /**
