@@ -23,15 +23,15 @@ public class TbDTO {
 
     private Long villageId;
 
-    private boolean isHasCough;
+    private Boolean hasCough;
 
-    private boolean isCoughLastedThan2Weeks;
+    private Boolean hasCoughLastedLonger;
 
-    private boolean isDrenchingSweats;
+    private Boolean hasNightSweats;
 
-    private boolean isHasFever;
+    private Boolean hasFever;
 
-    private boolean isWeightLoss;
+    private Boolean hasWeightLoss;
 
     private String houseHoldUUID;
 

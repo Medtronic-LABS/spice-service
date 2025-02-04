@@ -204,6 +204,8 @@ public class AssessmentServiceImpl implements AssessmentService {
             createICCMFollowUp(assessmentDTO);
         } else if (Constants.RMNCH.equals(referralTicketType) || Constants.CHILDHOOD_VISIT.equals(referralTicketType)) {
             createRMNCHFollowUp(assessmentDTO);
+        } else if (Constants.TB.equals(referralTicketType)) {
+            createTBFollowUp(assessmentDTO);
         }
         if (Objects.nonNull(assessmentDTO.getFollowUp())) {
             CallRegister callRegister = callRegisterRepository.findByIdAndIsDeletedFalse(
@@ -243,6 +245,31 @@ public class AssessmentServiceImpl implements AssessmentService {
                 closeFollowUps(assessmentDTO, List.of(assessmentDTO.getReferralTicketType()), List.of(AppointmentType.HH_VISIT,
                         AppointmentType.REFERRED), null, assessmentDTO.getFollowUp().getReason());
             }
+        }
+    }
+
+    /**
+     * Creates follow-up actions specific to TB assessments.
+     * <p>
+     * This method handles the creation of follow-up actions for TB.
+     * It checks if the patient is referred, has a next visit date, or if there's an existing follow-up
+     * that matches the referral ticket type. Based on these conditions, it either closes existing follow-ups
+     * or creates new follow-up actions.
+     * </p>
+     *
+     * @param assessmentDTO The assessment DTO containing details about the patient, encounter, and assessment
+     *                      outcomes that dictate the follow-up actions.
+     */
+    private void createTBFollowUp(AssessmentDTO assessmentDTO) {
+        boolean isReferred = assessmentDTO.getEncounter().isReferred();
+        boolean isRecovered = Constants.RECOVERED.equals(assessmentDTO.getPatientStatus());
+        if (isReferred) {
+            createFollowUp(assessmentDTO,
+                    AppointmentType.REFERRED, assessmentDTO.getReferredReasons());
+        } else if (isRecovered) {
+            closeFollowUps(assessmentDTO, List.of(assessmentDTO.getReferralTicketType()), List.of(
+                    AppointmentType.REFERRED), null, null);
+
         }
     }
 
