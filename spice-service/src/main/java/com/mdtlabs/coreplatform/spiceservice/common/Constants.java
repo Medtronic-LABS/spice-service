@@ -96,6 +96,8 @@ public class Constants {
     public static final String COST = "cost";
     public static final String BLOOD_GROUP = "blood_group";
     public static final String DISEASE = "disease";
+    public static final String PATIENT_TYPE = "patient_type";
+    public static final String SITE_OF_DISEASE = "site_of_disease";
 
     public static final String DIAGNOSIS = "diagnosis";
     public static final String MEDICAL_SUPPLIES = "medical_supplies";
