@@ -67,7 +67,8 @@ public class PrescriptionServiceImpl implements PrescriptionService {
     @ConfigureAppType
     @Override
     public Map<String, String> createMedicationRequest(PrescriptionRequestDTO prescriptionRequestDTO) throws IOException {
-        String signature = uploadSignature(prescriptionRequestDTO.getSignatureFile(), prescriptionRequestDTO.getEncounter().getPatientId());
+        String signature = uploadSignature(prescriptionRequestDTO.getSignatureFile(),
+                prescriptionRequestDTO.getEncounter().getPatientReference());
         prescriptionRequestDTO.setSignature(signature);
         prescriptionRequestDTO.setSignatureFile(null);
         if (Constants.NON_COMMUNITY.equals(SelectedAppTypeContextHolder.get())) {
