@@ -8,6 +8,9 @@ import java.util.Objects;
 import java.util.Set;
 import java.util.stream.Collectors;
 
+import com.mdtlabs.coreplatform.commonservice.common.exception.DataConflictException;
+import com.mdtlabs.coreplatform.commonservice.common.model.entity.*;
+import com.mdtlabs.coreplatform.commonservice.common.repository.OrganizationRepository;
 import org.modelmapper.Conditions;
 import org.modelmapper.ModelMapper;
 import org.modelmapper.TypeToken;
@@ -41,10 +44,6 @@ import com.mdtlabs.coreplatform.commonservice.common.model.dto.SearchRequestDTO;
 import com.mdtlabs.coreplatform.commonservice.common.model.dto.UserRequestDTO;
 import com.mdtlabs.coreplatform.commonservice.common.model.dto.UserResponseDTO;
 import com.mdtlabs.coreplatform.commonservice.common.model.dto.VillageDTO;
-import com.mdtlabs.coreplatform.commonservice.common.model.entity.BaseEntity;
-import com.mdtlabs.coreplatform.commonservice.common.model.entity.ClinicalWorkflow;
-import com.mdtlabs.coreplatform.commonservice.common.model.entity.HealthFacility;
-import com.mdtlabs.coreplatform.commonservice.common.model.entity.Village;
 import com.mdtlabs.coreplatform.commonservice.common.util.Pagination;
 
 /**
@@ -64,19 +63,21 @@ public class HealthFacilityServiceImpl implements HealthFacilityService {
     private final ClinicalWorkflowService clinicalWorkflowService;
     private final FhirServiceApiInterface fhirServiceApiInterface;
     private final OrganizationUtil organizationUtil;
+    public final OrganizationRepository organizationRepository;
     private final ModelMapper modelMapper;
 
     @Autowired
     public HealthFacilityServiceImpl(VillageRepository villageRepository, HealthFacilityRepository healthFacilityRepository,
                                      UserServiceApiInterface userServiceApiInterface, ClinicalWorkflowService clinicalWorkflowService,
                                      FhirServiceApiInterface fhirServiceApiInterface, OrganizationUtil organizationUtil,
-                                     ModelMapper modelMapper) {
+                                     ModelMapper modelMapper, OrganizationRepository organizationRepository) {
         this.villageRepository = villageRepository;
         this.healthFacilityRepository = healthFacilityRepository;
         this.userServiceApiInterface = userServiceApiInterface;
         this.clinicalWorkflowService = clinicalWorkflowService;
         this.fhirServiceApiInterface = fhirServiceApiInterface;
         this.organizationUtil = organizationUtil;
+        this.organizationRepository = organizationRepository;
         this.modelMapper = modelMapper;
     }
 
@@ -105,6 +106,22 @@ public class HealthFacilityServiceImpl implements HealthFacilityService {
         healthFacility.setLinkedVillages(villages);
         healthFacilityRepository.save(healthFacility);
         return healthFacility;
+    }
+
+    @Override
+    public void verifyHealthFacility(HealthFacilityRequestDTO request) {
+        if (CommonUtil.isCommunityApp(request.getAppTypes())) {
+            List<HealthFacility> healthFacilities = healthFacilityRepository.findByCodeAndCountryIdAndIsDeletedFalseAndIsActiveTrue(request.getPostalCode(), request.getCountry().getId());
+            if (!Objects.isNull(healthFacilities) && !healthFacilities.isEmpty()) {
+                throw new DataConflictException(1015, healthFacilities.getFirst().getName());
+            }
+        } else {
+            HealthFacility healthFacility = healthFacilityRepository.findByNameIgnoreCaseAndIsDeletedAndIsActive(request.getName(),
+                    false, true);
+            if (!Objects.isNull(healthFacility)) {
+                throw new DataConflictException(1016, request.getName());
+            }
+        }
     }
 
     /**
@@ -222,6 +239,26 @@ public class HealthFacilityServiceImpl implements HealthFacilityService {
     /**
      * {@inheritDoc}
      */
+    public UserResponseDTO deactivateHealthFacilityAdmin(SearchRequestDTO request) {
+        return userServiceApiInterface.deactivateAdmin(CommonUtil.getAuthToken(), CommonUtil.getAuthCookie(),
+                UserContextHolder.getUserDto().getClient(), request).getBody();
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    public UserResponseDTO activateHealthFacilityAdmin(UserRequestDTO request) {
+        List<HealthFacility> healthFacilities = healthFacilityRepository.findAllHealthFAcilityByUserId(request.getId());
+        if (healthFacilities.size() == 1 && (healthFacilities.stream().anyMatch(healthFacility -> !healthFacility.isActive()))) {
+               throw new DataConflictException(27013);
+        }
+        return userServiceApiInterface.activateAdmin(CommonUtil.getAuthToken(), CommonUtil.getAuthCookie(),
+                UserContextHolder.getUserDto().getClient(), request).getBody();
+    }
+
+    /**
+     * {@inheritDoc}
+     */
     public List<HealthFacilityDTO> getHealthFacilitiesByCountryId(Long countryId) {
         List<HealthFacility> healthFacilities = healthFacilityRepository.findByCountryIdAndIsDeleted(countryId, false);
         return new ModelMapper().map(healthFacilities, new TypeToken<List<HealthFacilityDTO>>() {
@@ -330,6 +367,20 @@ public class HealthFacilityServiceImpl implements HealthFacilityService {
     /**
      * {@inheritDoc}
      */
+    @Override
+    public void deactivateHealthFacility(SearchRequestDTO request) {
+        userServiceApiInterface.deactivateHealthFacilityUser(CommonUtil.getAuthToken(), CommonUtil.getAuthCookie(),
+                UserContextHolder.getUserDto().getClient(), request);
+        HealthFacility healthFacility = healthFacilityRepository.findByIdAndTenantIdAndIsDeletedAndIsActive(request.getId(), request.getTenantId(), false, true);
+        healthFacility.setActive(Boolean.FALSE);
+        Organization organization = organizationRepository.findByIdAndIsDeletedFalse(healthFacility.getTenantId());
+        organization.setActive(Boolean.FALSE);
+        healthFacilityRepository.save(healthFacility);
+    }
+
+    /**
+     * {@inheritDoc}
+     */
     public void validateHealthFacility(SearchRequestDTO request) {
         HealthFacility healthFacility = healthFacilityRepository.findByIdAndTenantIdAndIsDeletedAndIsActive(request.getHealthFacilityId(),
                 request.getTenantId(), false, true);
@@ -425,7 +476,22 @@ public class HealthFacilityServiceImpl implements HealthFacilityService {
             }
         }
         tenantIds = tenantIds.isEmpty() ? null : tenantIds;
-        return healthFacilityRepository.getHealthFacilities(request.getSearchTerm(), request.getCountryId(), tenantIds, pageable);
+        return healthFacilityRepository.getHealthFacilities(request.getSearchTerm(), request.getCountryId(),
+                tenantIds, pageable, getListOrNull(request.getHealthFacilityTypes()),
+                getListOrNull(request.getDistrictIds()), getListOrNull(request.getChiefdomIds()));
+    }
+
+    /**
+     * <p>
+     *     Helper method to convert empty lists to null
+     * </p>
+     *
+     * @param list - List to validate.
+     * @return -  Returns validated list or null.
+     * @param <T> - List type to validate
+     */
+    private <T> List<T> getListOrNull(List<T> list) {
+        return Objects.isNull(list) || list.isEmpty() ? null : list;
     }
 
     /**

@@ -17,6 +17,7 @@ import com.mdtlabs.coreplatform.spiceservice.common.dto.RequestDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.EnrollmentRequestDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.EnrollmentResponseDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.ScreeningLogRequestDTO;
+import com.mdtlabs.coreplatform.spiceservice.common.dto.HouseholdMemberDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.DiagnosisDTO.DiseaseDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.WgsDataDTO;
 
@@ -213,4 +214,11 @@ public interface PatientService {
      * @return List of PatientDetailsDTO entity contains patient details
      */
     List<PatientDetailsDTO> getPatientDetailsByVillageIds(RequestDTO requestDTO);
+
+    /**
+     * update patient as deceased and close followup and referral tickets.
+     *
+     * @param householdMemberDTO - RequestDTO Entity
+     */
+    void updatePatientDeceased(HouseholdMemberDTO householdMemberDTO);
 }

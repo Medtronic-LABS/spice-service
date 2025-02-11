@@ -39,6 +39,17 @@ public interface HealthFacilityService {
     HealthFacility createHealthFacility(HealthFacilityRequestDTO request);
 
     /**
+     * validate a new health facility name by its code.
+     * <p>
+     * This endpoint is responsible for validating a new health facility name. It accepts health facility details encapsulated
+     * within a {@link HealthFacilityRequestDTO} object.
+     * </p>
+     *
+     * @param request The {@link HealthFacilityRequestDTO} containing the details of the health facility to be validate.
+     */
+    void verifyHealthFacility(HealthFacilityRequestDTO request);
+
+    /**
      * Adds a user to a health facility.
      * <p>
      * This method associates a user with a health facility, effectively granting the user access or roles within that facility.
@@ -113,6 +124,29 @@ public interface HealthFacilityService {
      * @return A {@link UserResponseDTO} indicating the result of the deletion operation.
      */
     UserResponseDTO deleteHealthFacilityAdmin(SearchRequestDTO request);
+
+    /**
+     * Deactivates an administrator from a health facility.
+     * <p>
+     * This method removes an administrator's association with a health facility based on the criteria specified in the {@link SearchRequestDTO}.
+     * The criteria can include various identifiers such as the health facility's ID, the administrator's user ID, or other relevant filters.
+     * </p>
+     *
+     * @param request The {@link SearchRequestDTO} containing the criteria for identifying the administrator to be deactivated.
+     * @return A {@link UserResponseDTO} indicating the result of the deletion operation.
+     */
+    UserResponseDTO deactivateHealthFacilityAdmin(SearchRequestDTO request);
+
+
+    /**
+     * <p>
+     * Activates an administrator from a health facility.
+     * </p>
+     *
+     * @param request The {@link SearchRequestDTO} containing the criteria for identifying the administrator to be activated.
+     * @return A {@link UserResponseDTO} indicating the result of the activation operation.
+     */
+    UserResponseDTO activateHealthFacilityAdmin(UserRequestDTO request);
 
     /**
      * Retrieves a list of health facilities by country ID.
@@ -200,6 +234,14 @@ public interface HealthFacilityService {
      * @return A String indicating the result of the deletion operation, such as a success message or an error message.
      */
     String deleteHealthFacility(SearchRequestDTO request);
+
+
+    /**
+     * Deactivate a health facility based on the provided search criteria.
+     *
+     * @param request The {@link SearchRequestDTO} containing the deactivation criteria for the health facility.
+     */
+    void deactivateHealthFacility(SearchRequestDTO request);
 
     /**
      * Gets health facility by fhir id.

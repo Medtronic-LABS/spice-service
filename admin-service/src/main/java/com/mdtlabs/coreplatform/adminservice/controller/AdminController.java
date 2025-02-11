@@ -191,6 +191,19 @@ public class AdminController {
         return healthFacilityService.createHealthFacility(request);
     }
 
+    /**
+     * validate a new health facility name by its code.
+     * <p>
+     * This endpoint is responsible for validating a new health facility name. It accepts health facility details encapsulated
+     * within a {@link HealthFacilityRequestDTO} object.
+     * </p>
+     *
+     * @param request The {@link HealthFacilityRequestDTO} containing the details of the health facility to be validate.
+     */
+    @PostMapping("/healthfacility/verify")
+    public void verifyHealthFacility(@RequestBody HealthFacilityRequestDTO request) {
+        healthFacilityService.verifyHealthFacility(request);
+    }
 
     /**
      * Updates an existing health facility.
@@ -343,6 +356,38 @@ public class AdminController {
     }
 
     /**
+     * Deactivate an existing health facility administrator user.
+     * <p>
+     * This method handles the HTTP POST request to deactivate a health facility administrator user based on the provided
+     * search criteria encapsulated within a {@link SearchRequestDTO}. The search criteria include user ID and tenant ID.
+     * </p>
+     *
+     * @param request The {@link SearchRequestDTO} containing the search criteria to identify the health facility administrator user to be deactivated.
+     * @return A {@link SuccessResponse<UserResponseDTO>} indicating the successful deactivation of the health facility administrator user.
+     */
+    @PostMapping("/healthfacility/user-deactivate")
+    public SuccessResponse<UserResponseDTO> deactivateHealthFacilityAdmin(@RequestBody SearchRequestDTO request) {
+        healthFacilityService.deactivateHealthFacilityAdmin(request);
+        return new SuccessResponse<>(SuccessCode.HEALTH_FACILITY_ADMIN_DEACTIVATE, HttpStatus.OK);
+    }
+
+    /**
+     * Activate an existing health facility administrator user.
+     * <p>
+     * This method handles the HTTP POST request to activate a health facility administrator user based on the provided
+     * search criteria encapsulated within a {@link SearchRequestDTO}. The search criteria include user ID and tenant ID.
+     * </p>
+     *
+     * @param request The {@link SearchRequestDTO} containing the search criteria to identify the health facility administrator user to be activated.
+     * @return A {@link SuccessResponse<UserResponseDTO>} indicating the successful activation of the health facility administrator user.
+     */
+    @PostMapping("/healthfacility/user-activate")
+    public SuccessResponse<UserResponseDTO> activateHealthFacilityAdmin(@RequestBody UserRequestDTO request) {
+        healthFacilityService.activateHealthFacilityAdmin(request);
+        return new SuccessResponse<>(SuccessCode.HEALTH_FACILITY_ADMIN_ACTIVATE, HttpStatus.OK);
+    }
+
+    /**
      * Retrieves a list of health facilities based on the provided country ID.
      * <p>
      * This method handles a POST request to fetch a list of health facilities located within a specified country.
@@ -423,6 +468,18 @@ public class AdminController {
     @PostMapping("/healthfacility/delete")
     public ResponseEntity<String> deleteHealthFacility(@RequestBody SearchRequestDTO request) {
         return new ResponseEntity<>(healthFacilityService.deleteHealthFacility(request), HttpStatus.OK);
+    }
+
+    /**
+     * Deactivate a health facility based on the provided search criteria.
+     *
+     * @param request The {@link SearchRequestDTO} containing the deactivation criteria for the health facility.
+     * @return A {@link ResponseEntity<String>} indicating the result of the deactivation operation.
+     */
+    @PostMapping("/healthfacility/deactivate")
+    public SuccessResponse<SearchRequestDTO> deactivateHealthFacility(@RequestBody SearchRequestDTO request) {
+        healthFacilityService.deactivateHealthFacility(request);
+        return new SuccessResponse<>(SuccessCode.FACILITY_DEACTIVATE, HttpStatus.OK);
     }
 
     /**

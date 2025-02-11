@@ -8,6 +8,7 @@ import java.util.ArrayList;
 import java.util.List;
 
 import com.mdtlabs.coreplatform.adminservice.model.dto.ClassificationDTO;
+import com.mdtlabs.coreplatform.adminservice.model.dto.DosageFormDTO;
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
@@ -158,10 +159,10 @@ public class MedicationControllerTest {
     @Test
     void getDosageForms() {
         //when
-        when(medicationService.getDosageForms()).thenReturn(List.of(new DosageForm()));;
+        when(medicationService.getDosageForms()).thenReturn(List.of(new DosageFormDTO()));;
 
         //then
-        SuccessResponse<DosageForm> response = medicationController.getDosageForms();
+        SuccessResponse<DosageFormDTO> response = medicationController.getDosageForms();
         Assertions.assertNotNull(response);
     }
 

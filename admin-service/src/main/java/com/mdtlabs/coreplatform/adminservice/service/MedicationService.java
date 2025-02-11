@@ -3,6 +3,7 @@ package com.mdtlabs.coreplatform.adminservice.service;
 import java.util.List;
 
 import com.mdtlabs.coreplatform.adminservice.model.dto.ClassificationDTO;
+import com.mdtlabs.coreplatform.adminservice.model.dto.DosageFormDTO;
 import com.mdtlabs.coreplatform.adminservice.model.dto.MedicationDTO;
 import com.mdtlabs.coreplatform.adminservice.model.entity.DosageForm;
 import com.mdtlabs.coreplatform.adminservice.model.entity.Medication;
@@ -163,7 +164,7 @@ public interface MedicationService {
      *
      * @return A list of {@link DosageForm} entities representing all available dosage forms.
      */
-    public List<DosageForm> getDosageForms();
+    List<DosageFormDTO> getDosageForms();
 
     /**
      * Searches for medications by name.

@@ -49,6 +49,7 @@ app:
    auth-service: ${AUTH_SERVICE}
    fhir-service: ${FHIR_SERVICE}
    domain-name: ${DOMAIN_NAME}
+   auth-token-time-limit-in-minutes: ${AUTH_TOKEN_TIME_LIMIT_IN_MINUTES:240}
    environment: ${ENVIRONMENT}
    allowed-origins: ${ALLOWED_ORIGINS:*}
    isCloud: ${IS_CLOUD:false}

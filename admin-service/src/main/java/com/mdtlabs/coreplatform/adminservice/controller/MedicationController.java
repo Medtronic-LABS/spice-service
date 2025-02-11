@@ -3,6 +3,7 @@ package com.mdtlabs.coreplatform.adminservice.controller;
 import java.util.List;
 
 import com.mdtlabs.coreplatform.adminservice.model.dto.ClassificationDTO;
+import com.mdtlabs.coreplatform.adminservice.model.dto.DosageFormDTO;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.PostMapping;
@@ -194,11 +195,11 @@ public class MedicationController {
      * and their total count.
      * </p>
      *
-     * @return A {@link SuccessResponse<DosageForm>} object with the status OK, containing the list of dosage forms and their total count.
+     * @return A {@link SuccessResponse<DosageFormDTO>} object with the status OK, containing the list of dosage forms and their total count.
      */
     @PostMapping("/dosageform-list")
-    public SuccessResponse<DosageForm> getDosageForms() {
-        List<DosageForm> dosageForms = medicationService.getDosageForms();
+    public SuccessResponse<DosageFormDTO> getDosageForms() {
+        List<DosageFormDTO> dosageForms = medicationService.getDosageForms();
         return new SuccessResponse<>(SuccessCode.GET_DOSAGE_FORMS, dosageForms, Long.valueOf(dosageForms.size()),
                 HttpStatus.OK);
     }

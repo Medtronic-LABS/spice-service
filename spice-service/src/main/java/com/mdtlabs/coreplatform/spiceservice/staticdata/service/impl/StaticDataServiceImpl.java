@@ -632,6 +632,12 @@ public class StaticDataServiceImpl implements StaticDataService {
             case Constants.PNC_NEONATE_OUTCOME:
                 staticData.setPncNeonateOutcome(getOtherMetaDetails(Constants.PNC_NEONATE_OUTCOME, metaDatas));
                 break;
+            case Constants.PATIENT_TYPE:
+                staticData.setPatientType(getOtherMetaDetails(Constants.PATIENT_TYPE, metaDatas));
+                break;
+            case Constants.SITE_OF_DISEASE:
+                staticData.setSiteOfDisease(getOtherMetaDetails(Constants.SITE_OF_DISEASE, metaDatas));
+                break;
             default:
                 break;
         }
@@ -672,6 +678,11 @@ public class StaticDataServiceImpl implements StaticDataService {
                     List<MetaDataDTO> physicalExaminations = metaDatas.get(Constants.OBSTETRIC_EXAMINATION).stream()
                             .filter(metaData -> type.equals(metaData.getType())).collect(Collectors.toList());
                     staticData.setObstetricExaminations(physicalExaminations);
+                    break;
+                case Constants.META_COMORBIDITIES:
+                    List<MetaDataDTO> comorbidities = metaDatas.get(Constants.META_COMORBIDITIES).stream()
+                            .filter(metaData -> type.equals(metaData.getType())).collect(Collectors.toList());
+                    staticData.setComorbidities(comorbidities);
                     break;
                 default:
                     setOtherMetas(staticData, meta, metaDatas);

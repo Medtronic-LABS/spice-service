@@ -9,6 +9,7 @@ import java.util.Set;
 import java.util.stream.Collectors;
 
 import com.mdtlabs.coreplatform.adminservice.model.dto.ClassificationDTO;
+import com.mdtlabs.coreplatform.adminservice.model.dto.DosageFormDTO;
 import org.apache.commons.lang3.StringUtils;
 import org.modelmapper.Conditions;
 import org.modelmapper.ModelMapper;
@@ -183,12 +184,26 @@ public class MedicationServiceImpl implements MedicationService {
         Pageable pageable = Pagination.setPagination(requestObject.getSkip(), requestObject.getLimit(), Constants.UPDATED_AT,
                 false);
         Page<Medication> medications = medicationRepository.getAllMedications(searchTerm,
-                requestObject.getCountryId(), pageable);
+                requestObject.getCountryId(), pageable, getListOrNull(requestObject.getClassificationIds()),
+                getListOrNull(requestObject.getBrandIds()), getListOrNull(requestObject.getDosageFormIds()));
+
         if (!Objects.isNull(medications) && !medications.isEmpty()) {
             response = new ResponseListDTO<>(convertMedicationToMedicationDTO(medications.stream().toList()), medications.getTotalElements());
         }
 
         return response;
+    }
+
+    /**
+     * <p>
+     *     Helper method to convert empty lists to null
+     * </p>
+     *
+     * @param list - List to validate.
+     * @return -  Returns validated list or null.
+     */
+    private List<Long> getListOrNull(List<Long> list) {
+        return Objects.isNull(list) || list.isEmpty() ? null : list;
     }
 
     /**
@@ -221,8 +236,9 @@ public class MedicationServiceImpl implements MedicationService {
     /**
      * {@inheritDoc}
      */
-    public List<DosageForm> getDosageForms() {
-        return dosageFormRepository.findAllByIsActiveTrueAndIsDeletedFalse();
+    public List<DosageFormDTO> getDosageForms() {
+        return mapper.map(dosageFormRepository.findAllByIsActiveTrueAndIsDeletedFalse(),
+                new TypeToken<List<DosageFormDTO>>() {}.getType());
     }
 
     /**

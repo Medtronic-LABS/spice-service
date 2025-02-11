@@ -84,4 +84,10 @@ public class StaticMetaDataResponseDTO {
     
     private List<MetaDataDTO> stateOfPerineum;
 
+    private List<MetaDataDTO> patientType;
+
+    private List<MetaDataDTO> siteOfDisease;
+
+    private List<MetaDataDTO> comorbidities;
+
 }

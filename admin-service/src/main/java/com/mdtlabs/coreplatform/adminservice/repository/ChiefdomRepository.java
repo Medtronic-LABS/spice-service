@@ -215,4 +215,12 @@ public interface ChiefdomRepository extends JpaRepository<Chiefdom, Long> {
     List<Chiefdom> findByCountryIdAndDistrictIdAndIsDeletedFalseAndIsActiveTrue(Long countryId, Long districtId);
 
     List<Chiefdom> findByCountryIdAndIsDeletedFalse(Long countryId);
+
+    /**
+     * Finds Chiefdom by countryId and district id and isdeleted false.
+     *
+     * @param countryId
+     * @return List<Chiefdom>
+     */
+    List<Chiefdom> findByCountryIdAndDistrictIdInAndIsDeletedFalseAndIsActiveTrue(Long countryId, List<Long> districtIds);
 }

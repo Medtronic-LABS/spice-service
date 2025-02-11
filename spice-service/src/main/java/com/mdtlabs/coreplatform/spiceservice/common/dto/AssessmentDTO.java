@@ -121,4 +121,6 @@ public class AssessmentDTO {
     private Date nextMedicalReviewDate;
 
     private String type;
+
+    private long updatedAt;
 }

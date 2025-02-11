@@ -12,13 +12,11 @@ import com.mdtlabs.coreplatform.adminservice.model.dto.DistrictDTO;
 import com.mdtlabs.coreplatform.adminservice.model.dto.ChiefdomDTO;
 import com.mdtlabs.coreplatform.adminservice.model.dto.HealthFacilityTypesDTO;
 import com.mdtlabs.coreplatform.adminservice.model.dto.RequestDTO;
-import com.mdtlabs.coreplatform.adminservice.repository.CommunityUnitRepository;
 import com.mdtlabs.coreplatform.adminservice.repository.DistrictRepository;
-import com.mdtlabs.coreplatform.adminservice.repository.ChiefdomRepository;
-import com.mdtlabs.coreplatform.adminservice.service.CountryService;
 import com.mdtlabs.coreplatform.adminservice.service.DistrictService;
 import com.mdtlabs.coreplatform.adminservice.service.HealthFacilityService;
 import com.mdtlabs.coreplatform.adminservice.service.ChiefdomService;
+import com.mdtlabs.coreplatform.adminservice.service.CountryService;
 import com.mdtlabs.coreplatform.commonservice.common.exception.BadRequestException;
 import com.mdtlabs.coreplatform.commonservice.common.logger.Logger;
 import com.mdtlabs.coreplatform.commonservice.common.model.entity.ApiRolePermission;
@@ -52,6 +50,8 @@ import software.amazon.awssdk.services.ssm.model.GetParameterResponse;
 
 import com.mdtlabs.coreplatform.adminservice.model.dto.DataRequestDTO;
 import com.mdtlabs.coreplatform.adminservice.model.entity.HealthFacilityTypes;
+import com.mdtlabs.coreplatform.adminservice.repository.ChiefdomRepository;
+import com.mdtlabs.coreplatform.adminservice.repository.CommunityUnitRepository;
 import com.mdtlabs.coreplatform.adminservice.repository.CountryRepository;
 import com.mdtlabs.coreplatform.adminservice.repository.CultureRespository;
 import com.mdtlabs.coreplatform.adminservice.repository.HealthFacilityTypeRepository;
@@ -143,7 +143,8 @@ public class DataServiceImpl implements DataService {
      * {@inheritDoc}
      */
     public List<ChiefdomDTO> getChiefdoms(DataRequestDTO request) {
-        List<Chiefdom> chiefdoms = chiefdomRepository.findByCountryIdAndDistrictIdAndIsDeletedFalseAndIsActiveTrue(request.getCountryId(), request.getDistrictId());
+        List<Long> districtIds = !(Objects.isNull(request.getDistrictId())) ? List.of(request.getDistrictId()) : request.getDistrictIds();
+        List<Chiefdom> chiefdoms = chiefdomRepository.findByCountryIdAndDistrictIdInAndIsDeletedFalseAndIsActiveTrue(request.getCountryId(), districtIds);
         List<ChiefdomDTO> chiefdomResponse = new ArrayList<>();
         if (!Objects.isNull(chiefdoms) && !chiefdoms.isEmpty()) {
             chiefdomResponse = mapper.map(chiefdoms, new TypeToken<List<ChiefdomDTO>>() {
