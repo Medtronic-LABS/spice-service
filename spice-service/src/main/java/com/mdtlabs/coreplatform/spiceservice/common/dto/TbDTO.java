@@ -2,6 +2,8 @@ package com.mdtlabs.coreplatform.spiceservice.common.dto;
 
 import lombok.Data;
 
+import java.util.Date;
+
 /**
  * <p>
  * This is a DTO class for TB Details.
@@ -34,5 +36,7 @@ public class TbDTO {
     private Boolean hasWeightLoss;
 
     private String houseHoldUUID;
+
+    private Date dateOfOnset;
 
 }

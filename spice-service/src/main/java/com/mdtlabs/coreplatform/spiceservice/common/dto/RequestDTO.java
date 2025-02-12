@@ -115,6 +115,8 @@ public class RequestDTO {
 
     private Boolean isFromPatientUpdate;
 
+    private boolean isTbIMRCompleted;
+
     private String signatureUrl;
 
     private Integer sortOrder;

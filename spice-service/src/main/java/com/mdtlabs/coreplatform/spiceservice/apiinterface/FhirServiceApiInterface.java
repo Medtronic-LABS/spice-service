@@ -33,6 +33,8 @@ import com.mdtlabs.coreplatform.spiceservice.FeignConfig;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.AssessmentDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.BioDataDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.BirthHistoryDTO;
+import com.mdtlabs.coreplatform.spiceservice.common.dto.MedicalReviewTBDTO;
+import com.mdtlabs.coreplatform.spiceservice.common.dto.TBSummaryDetailsDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.ConfirmDiagnosisDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.DiagnosisDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.DiagnosisDTO.DiseaseDTO;
@@ -389,6 +391,20 @@ public interface FhirServiceApiInterface {
     @PostMapping("/medical-review/iccm-general/create")
     public Map<String, String> createIccmGeneralMedialReview(@RequestHeader("Authorization") String token, @RequestHeader("client") String client, @RequestBody GeneralMedicalReviewDTO requestDTO) throws FeignException;
 
+
+    /**
+     * Create Medical Review for TB.
+     *
+     * @param token      auth Token
+     * @param client     auth Client
+     * @param requestDTO Medical Review Details
+     * @return Map<String, String>
+     * @throws FeignException
+     */
+    @PostMapping("/medical-review/tb/create")
+    public Map<String, String> createTBMedicalReview(@RequestHeader("Authorization") String token, @RequestHeader("client") String client, @RequestBody MedicalReviewTBDTO requestDTO) throws FeignException;
+
+
     /**
      * Get Medical Review ICCM general
      *
@@ -477,6 +493,45 @@ public interface FhirServiceApiInterface {
                                        @RequestHeader("client") String client, @RequestBody ObservationDTO requestDTO) throws FeignException;
 
     /**
+     * Endpoint for creating a value observation related to TB, specifically for height.
+     *
+     * @param token      The authorization token provided in the request header.
+     * @param client     The client identifier provided in the request header.
+     * @param requestDTO The ObservationDTO containing information for the value observation to be created.
+     * @return A ResponseEntity containing a ObservationDTO with the result of the operation.
+     * @throws FeignException in case of errors during communication with the backend service.
+     */
+    @PostMapping("/medical-review/height/create")
+    public ObservationDTO createHeight(@RequestHeader("Authorization") String token,
+                                       @RequestHeader("client") String client, @RequestBody ObservationDTO requestDTO) throws FeignException;
+
+    /**
+     * Endpoint for creating a value observation related to TB, specifically for patient type.
+     *
+     * @param token      The authorization token provided in the request header.
+     * @param client     The client identifier provided in the request header.
+     * @param requestDTO The ObservationDTO containing information for the value observation to be created.
+     * @return A ResponseEntity containing a ObservationDTO with the result of the operation.
+     * @throws FeignException in case of errors during communication with the backend service.
+     */
+    @PostMapping("/medical-review/patient-type/create")
+    public ObservationDTO createPatientType(@RequestHeader("Authorization") String token,
+                                            @RequestHeader("client") String client, @RequestBody ObservationDTO requestDTO) throws FeignException;
+
+    /**
+     * Endpoint for creating a value observation related to TB, specifically for BMI.
+     *
+     * @param token      The authorization token provided in the request header.
+     * @param client     The client identifier provided in the request header.
+     * @param requestDTO The ObservationDTO containing information for the value observation to be created.
+     * @return A ResponseEntity containing a ObservationDTO with the result of the operation.
+     * @throws FeignException in case of errors during communication with the backend service.
+     */
+    @PostMapping("/medical-review/bmi/create")
+    public ObservationDTO createBMI(@RequestHeader("Authorization") String token,
+                                    @RequestHeader("client") String client, @RequestBody ObservationDTO requestDTO) throws FeignException;
+
+    /**
      * Endpoint for creating a general medical review related to ANC pregnancy.
      *
      * @param token      The authorization token provided in the request header.
@@ -511,6 +566,18 @@ public interface FhirServiceApiInterface {
      */
     @PostMapping("/medical-review/anc-pregnancy/details")
     public MedicalReviewPregnancySummaryDetailsDTO getPregnancyMedicalReviewDetails(@RequestHeader("Authorization") String token, @RequestHeader("client") String client, @RequestBody RequestDTO requestDTO) throws FeignException;
+
+    /**
+     * Endpoint for retrieving details of a medical review related to TB.
+     *
+     * @param token      The authorization token provided in the request header.
+     * @param client     The client identifier provided in the request header.
+     * @param requestDTO The RequestDTO containing necessary information for fetching tb medical review details.
+     * @return The details of the tb medical review.
+     * @throws FeignException in case of errors during communication with the backend service.
+     */
+    @PostMapping("/medical-review/tb/details")
+    public TBSummaryDetailsDTO getTBMedicalReviewDetails(@RequestHeader("Authorization") String token, @RequestHeader("client") String client, @RequestBody RequestDTO requestDTO) throws FeignException;
 
     /**
      * Endpoint for retrieving details of labor, mother, and neonate based on the provided request data.
@@ -634,6 +701,58 @@ public interface FhirServiceApiInterface {
     @PostMapping("/medical-review/weight")
     Map<String, Double> getWeight(@RequestHeader("Authorization") String token, @RequestHeader("client") String client,
                                   @RequestBody RequestDTO requestDTO) throws FeignException;
+
+    /**
+     * Get height from Medical Review Details
+     *
+     * @param token      auth Token
+     * @param client     auth Client
+     * @param requestDTO Medical Review Id
+     * @return Map<String, Double>
+     * @throws FeignException
+     */
+    @PostMapping("/medical-review/height")
+    Map<String, Double> getHeight(@RequestHeader("Authorization") String token, @RequestHeader("client") String client,
+                                  @RequestBody RequestDTO requestDTO) throws FeignException;
+
+    /**
+     * Get patient type from Medical Review Details
+     *
+     * @param token      auth Token
+     * @param client     auth Client
+     * @param requestDTO Medical Review Id
+     * @return Map<String, String>
+     * @throws FeignException
+     */
+    @PostMapping("/medical-review/patient-type")
+    Map<String, String> getPatientType(@RequestHeader("Authorization") String token, @RequestHeader("client") String client,
+                                       @RequestBody RequestDTO requestDTO) throws FeignException;
+
+    /**
+     * Get bmi from Medical Review Details
+     *
+     * @param token      auth Token
+     * @param client     auth Client
+     * @param requestDTO Medical Review Id
+     * @return GeneralMedicalReviewSummaryDetailsDTO
+     * @throws FeignException
+     */
+    @PostMapping("/medical-review/bmi")
+    Map<String, Double> getBMI(@RequestHeader("Authorization") String token, @RequestHeader("client") String client,
+                               @RequestBody RequestDTO requestDTO) throws FeignException;
+
+    /**
+     * Get bmi history from Medical Review Details
+     *
+     * @param token      auth Token
+     * @param client     auth Client
+     * @param requestDTO Medical Review Id
+     * @return GeneralMedicalReviewSummaryDetailsDTO
+     * @throws FeignException
+     */
+    @PostMapping("/medical-review/bmi-history")
+    List<ObservationDTO> getBMIHistory(@RequestHeader("Authorization") String token, @RequestHeader("client") String client,
+                                       @RequestBody RequestDTO requestDTO) throws FeignException;
 
     /**
      * Get Bp value from Medical Review Details

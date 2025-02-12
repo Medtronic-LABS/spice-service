@@ -206,6 +206,8 @@ public class PatientDetailsDTO {
 
     private List<String> referredReasons;
 
+    private boolean isTbIMRCompleted;
+
     public int getAge() {
         if (Objects.isNull(this.age) && Objects.nonNull(this.dateOfBirth)) {
             Calendar birthCalendar = Calendar.getInstance();

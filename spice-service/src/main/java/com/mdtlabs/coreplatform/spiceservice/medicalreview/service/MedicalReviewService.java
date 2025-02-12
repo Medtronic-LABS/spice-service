@@ -8,6 +8,8 @@ import com.mdtlabs.coreplatform.spiceservice.common.dto.ConfirmDiagnosisDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.GeneralMedicalReviewDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.GeneralMedicalReviewSummaryDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.GeneralMedicalReviewSummaryDetailsDTO;
+import com.mdtlabs.coreplatform.spiceservice.common.dto.MedicalReviewTBDTO;
+import com.mdtlabs.coreplatform.spiceservice.common.dto.TBSummaryDetailsDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.HouseholdMemberDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.IccmResponseDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.LifestyleResponseDTO;
@@ -115,6 +117,16 @@ public interface MedicalReviewService {
     Map<String, String> createMedicalReview(@RequestBody MedicalReviewPregnancyDTO medicalReviewDTO);
 
     /**
+     * Sets medical observations based on medical review data.
+     * This method constructs observation resources for various medical review data
+     * and saves them to the FHIR server using a bundle transaction.
+     *
+     * @param medicalReviewDTO The medical review DTO containing the data for setting observations.
+     * @return ResponseEntity containing the response DTO indicating the result of the operation.
+     */
+    Map<String, String> createTBMedicalReview(@RequestBody MedicalReviewTBDTO medicalReviewDTO);
+
+    /**
      * Retrieves pregnancy summary details for a medical review based on the given identifier.
      * <p>
      * This method fetches and returns pregnancy summary details related to a specific medical review.
@@ -124,6 +136,17 @@ public interface MedicalReviewService {
      * @return MedicalReviewPregnancySummaryDetailsDTO containing pregnancy summary details.
      */
     MedicalReviewPregnancySummaryDetailsDTO getPregnancyMedicalReviewDetails(RequestDTO requestDTO);
+
+    /**
+     * Retrieves Tb summary details for a medical review based on the given identifier.
+     * <p>
+     * This method fetches and returns tb summary details related to a specific medical review.
+     * It takes an identifier as input to locate the desired medical review.
+     *
+     * @param requestDTO The unique identifier of the medical review.
+     * @return TBSummaryDetailsDTO containing tb summary details.
+     */
+    TBSummaryDetailsDTO getTBMedicalReviewDetails(RequestDTO requestDTO);
 
     /**
      * Save Pnc Medical Review Details
@@ -150,6 +173,38 @@ public interface MedicalReviewService {
     Map<String, Double> getPatientWeight(RequestDTO requestDTO);
 
     /**
+     * get Patient Latest Height
+     *
+     * @param requestDTO Request Details
+     * @return height
+     */
+    Map<String, Double> getPatientHeight(RequestDTO requestDTO);
+
+    /**
+     * get Patient Latest Type
+     *
+     * @param requestDTO Request Details
+     * @return height
+     */
+    Map<String, String> getPatientType(RequestDTO requestDTO);
+
+    /**
+     * get Patient Latest BMI
+     *
+     * @param requestDTO Request Details
+     * @return bmi
+     */
+    Map<String, Double> getPatientBMI(RequestDTO requestDTO);
+
+    /**
+     * get Patient Latest BMI History
+     *
+     * @param requestDTO Request Details
+     * @return bmi History
+     */
+    List<ObservationDTO> getPatientBMIHistory(RequestDTO requestDTO);
+
+    /**
      * get Patient Latest Bp values
      *
      * @param requestDTO Request Details
@@ -166,6 +221,36 @@ public interface MedicalReviewService {
      * @return ResponseEntity containing the response DTO indicating the result of the operation.
      */
     ObservationDTO createWeight(@RequestBody ObservationDTO observationDTO);
+
+    /**
+     * Creates a new value observation in the FHIR database.
+     * This method constructs an observation resource with the provided observation DTO
+     * and saves it to the FHIR server using a bundle transaction.
+     *
+     * @param observationDTO The observation DTO containing details of the observation to be created.
+     * @return ResponseEntity containing the response DTO indicating the result of the operation.
+     */
+    ObservationDTO createHeight(@RequestBody ObservationDTO observationDTO);
+
+    /**
+     * Creates a new value observation in the FHIR database.
+     * This method constructs an observation resource with the provided observation DTO
+     * and saves it to the FHIR server using a bundle transaction.
+     *
+     * @param observationDTO The observation DTO containing details of the observation to be created.
+     * @return ResponseEntity containing the response DTO indicating the result of the operation.
+     */
+    ObservationDTO createPatientType(@RequestBody ObservationDTO observationDTO);
+
+    /**
+     * Creates a new value observation in the FHIR database.
+     * This method constructs an observation resource with the provided observation DTO
+     * and saves it to the FHIR server using a bundle transaction.
+     *
+     * @param observationDTO The observation DTO containing details of the observation to be created.
+     * @return ResponseEntity containing the response DTO indicating the result of the operation.
+     */
+    ObservationDTO createBMI(@RequestBody ObservationDTO observationDTO);
 
     /**
      * Retrieves the medical review history for a given patient or encounter.

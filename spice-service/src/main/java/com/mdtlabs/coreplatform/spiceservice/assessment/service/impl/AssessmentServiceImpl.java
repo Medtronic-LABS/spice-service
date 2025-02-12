@@ -144,6 +144,8 @@ public class AssessmentServiceImpl implements AssessmentService {
             assessmentDTO.setReferralTicketType(Constants.RMNCH);
         } else if (Constants.CHILDHOOD_VISIT.equals(assessmentType)) {
             assessmentDTO.setReferralTicketType(Constants.CHILDHOOD_VISIT);
+        } else if (Constants.TB.equals(assessmentType)) {
+            assessmentDTO.setReferralTicketType(Constants.TB);
         }
     }
 

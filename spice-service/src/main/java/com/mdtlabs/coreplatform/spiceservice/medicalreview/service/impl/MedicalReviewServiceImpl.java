@@ -11,6 +11,8 @@ import com.mdtlabs.coreplatform.commonservice.common.util.DateUtil;
 import com.mdtlabs.coreplatform.spiceservice.common.Constants;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.ConfirmDiagnosisDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.FollowUpDTO;
+import com.mdtlabs.coreplatform.spiceservice.common.dto.MedicalReviewTBDTO;
+import com.mdtlabs.coreplatform.spiceservice.common.dto.TBSummaryDetailsDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.BirthHistoryDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.GeneralMedicalReviewDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.GeneralMedicalReviewSummaryDetailsDTO;
@@ -93,6 +95,16 @@ public class MedicalReviewServiceImpl implements MedicalReviewService {
      * {@inheritDoc}
      */
     @Override
+    public Map<String, String> createTBMedicalReview(MedicalReviewTBDTO medicalReviewTBDTO) {
+        checkAndCloseRmnchDetails(medicalReviewTBDTO.getEncounter().getMemberId());
+        return fhirServiceApiInterface.createTBMedicalReview(CommonUtil.getAuthToken(), CommonUtil.getClient(),
+                medicalReviewTBDTO);
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    @Override
     public GeneralMedicalReviewSummaryDetailsDTO getGeneralMedicalReviewDetails(RequestDTO requestDTO) {
         return fhirServiceApiInterface.getIccmGeneralMedialReview(CommonUtil.getAuthToken(), CommonUtil.getClient(),
                 requestDTO);
@@ -158,6 +170,30 @@ public class MedicalReviewServiceImpl implements MedicalReviewService {
      */
     public ObservationDTO createWeight(ObservationDTO observationDto) {
         return fhirServiceApiInterface.createWeight(CommonUtil.getAuthToken(), CommonUtil.getClient(),
+                observationDto);
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    public ObservationDTO createHeight(ObservationDTO observationDto) {
+        return fhirServiceApiInterface.createHeight(CommonUtil.getAuthToken(), CommonUtil.getClient(),
+                observationDto);
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    public ObservationDTO createPatientType(ObservationDTO observationDto) {
+        return fhirServiceApiInterface.createPatientType(CommonUtil.getAuthToken(), CommonUtil.getClient(),
+                observationDto);
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    public ObservationDTO createBMI(ObservationDTO observationDto) {
+        return fhirServiceApiInterface.createBMI(CommonUtil.getAuthToken(), CommonUtil.getClient(),
                 observationDto);
     }
 
@@ -277,6 +313,15 @@ public class MedicalReviewServiceImpl implements MedicalReviewService {
      * {@inheritDoc}
      */
     @Override
+    public TBSummaryDetailsDTO getTBMedicalReviewDetails(RequestDTO requestDTO) {
+        return fhirServiceApiInterface.getTBMedicalReviewDetails(CommonUtil.getAuthToken(), CommonUtil.getClient(),
+                requestDTO);
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    @Override
     public PncMedicalReviewDTO getPNCMedicalReviewDetails(RequestDTO requestDTO) {
         return fhirServiceApiInterface.getPncDetails(CommonUtil.getAuthToken(), CommonUtil.getClient(), requestDTO);
     }
@@ -287,6 +332,38 @@ public class MedicalReviewServiceImpl implements MedicalReviewService {
     @Override
     public Map<String, Double> getPatientWeight(RequestDTO requestDTO) {
         return fhirServiceApiInterface.getWeight(CommonUtil.getAuthToken(), CommonUtil.getClient(), requestDTO);
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    @Override
+    public Map<String, Double> getPatientHeight(RequestDTO requestDTO) {
+        return fhirServiceApiInterface.getHeight(CommonUtil.getAuthToken(), CommonUtil.getClient(), requestDTO);
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    @Override
+    public Map<String, String> getPatientType(RequestDTO requestDTO) {
+        return fhirServiceApiInterface.getPatientType(CommonUtil.getAuthToken(), CommonUtil.getClient(), requestDTO);
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    @Override
+    public Map<String, Double> getPatientBMI(RequestDTO requestDTO) {
+        return fhirServiceApiInterface.getBMI(CommonUtil.getAuthToken(), CommonUtil.getClient(), requestDTO);
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    @Override
+    public List<ObservationDTO> getPatientBMIHistory(RequestDTO requestDTO) {
+        return fhirServiceApiInterface.getBMIHistory(CommonUtil.getAuthToken(), CommonUtil.getClient(), requestDTO);
     }
 
     /**
@@ -326,6 +403,14 @@ public class MedicalReviewServiceImpl implements MedicalReviewService {
                         labourDelivery ? Constants.PNC_VISIT :
                                 null);
                 createFollowUp(summaryDTO);
+            }
+        } else if (Constants.TB.equals(summaryDTO.getCategory())) {
+            if (hasNextVisitDate) {
+                summaryDTO.setType(AppointmentType.MEDICAL_REVIEW);
+                createFollowUp(summaryDTO);
+            } else {
+                closeFollowUps(summaryDTO.getMemberId(), List.of(Constants.TB),
+                        List.of(AppointmentType.MEDICAL_REVIEW, AppointmentType.HH_VISIT), null);
             }
         }
     }

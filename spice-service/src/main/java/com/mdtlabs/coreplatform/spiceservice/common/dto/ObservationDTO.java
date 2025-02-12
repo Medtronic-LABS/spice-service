@@ -18,6 +18,8 @@ public class ObservationDTO {
 
     private Double weight;
 
+    private Double height;
+
     private String type;
 
     private Double systolic;
@@ -26,11 +28,15 @@ public class ObservationDTO {
 
     private BirthHistoryDTO birthHistoryDTO;
 
+    private Double bmi;
+
     private Date dateValue;
 
     private Double pulse;
 
     private Double diastolic;
+
+    private String patientType;
 
     EncounterDetailsDTO encounter;
 

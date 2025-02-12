@@ -20,7 +20,8 @@ import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
-
+import com.mdtlabs.coreplatform.spiceservice.common.dto.TBSummaryDetailsDTO;
+import com.mdtlabs.coreplatform.spiceservice.common.dto.MedicalReviewTBDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.BirthHistoryDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.GeneralMedicalReviewDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.GeneralMedicalReviewSummaryDTO;
@@ -196,6 +197,18 @@ public class MedicalReviewController {
     }
 
     /**
+     * Endpoint for retrieving details of a medical review related to ANC pregnancy.
+     *
+     * @param requestDTO The RequestDTO containing necessary information for fetching pregnancy medical review details.
+     * @return A SuccessResponse containing the details of the pregnancy medical review and a success code.
+     */
+    @PostMapping("/tb/details")
+    public SuccessResponse<TBSummaryDetailsDTO> getTBMedicalReviewDetails(@RequestBody RequestDTO requestDTO) {
+        return new SuccessResponse<>(SuccessCode.GOT_MEDICAL_REVIEW_DETAILS,
+                medicalReviewService.getTBMedicalReviewDetails(requestDTO), HttpStatus.OK);
+    }
+
+    /**
      * Endpoint for creating a general medical review related to ANC pregnancy.
      *
      * @param requestDTO The MedicalReviewDTO containing information for the medical review to be created.
@@ -205,6 +218,18 @@ public class MedicalReviewController {
     public SuccessResponse<Map<String, String>> createGeneralMedicalReview(@RequestBody MedicalReviewPregnancyDTO requestDTO) {
         return new SuccessResponse<>(SuccessCode.MEDICAL_REVIEW_CREATED,
                 medicalReviewService.createMedicalReview(requestDTO), HttpStatus.OK);
+    }
+
+    /**
+     * Endpoint for creating a general medical review related to TB
+     *
+     * @param requestDTO The MedicalReviewDTO containing information for the medical review to be created.
+     * @return A SuccessResponse containing the newly created MedicalReviewDTO and a success code.
+     */
+    @PostMapping("/tb/create")
+    public SuccessResponse<Map<String, String>> createTBMedicalReview(@RequestBody MedicalReviewTBDTO requestDTO) {
+        return new SuccessResponse<>(SuccessCode.MEDICAL_REVIEW_CREATED,
+                medicalReviewService.createTBMedicalReview(requestDTO), HttpStatus.OK);
     }
 
     /**
@@ -272,6 +297,42 @@ public class MedicalReviewController {
     }
 
     /**
+     * Create height in observation vitals
+     *
+     * @param requestDTO patient id and Details
+     * @return MedicalReview Details
+     */
+    @PostMapping("/height/create")
+    public SuccessResponse<ObservationDTO> createHeight(@RequestBody ObservationDTO requestDTO) {
+        return new SuccessResponse<>(SuccessCode.CREATE_PATIENT_DETAILS,
+                medicalReviewService.createHeight(requestDTO), HttpStatus.OK);
+    }
+
+    /**
+     * Create patienttype in observation vitals
+     *
+     * @param requestDTO patient id and Details
+     * @return MedicalReview Details
+     */
+    @PostMapping("/patient-type/create")
+    public SuccessResponse<ObservationDTO> createPatientType(@RequestBody ObservationDTO requestDTO) {
+        return new SuccessResponse<>(SuccessCode.CREATE_PATIENT_DETAILS,
+                medicalReviewService.createPatientType(requestDTO), HttpStatus.OK);
+    }
+
+    /**
+     * Create bmi in observation vitals and component
+     *
+     * @param requestDTO patient id and Details
+     * @return MedicalReview Details
+     */
+    @PostMapping("/bmi/create")
+    public SuccessResponse<ObservationDTO> createBMI(@RequestBody ObservationDTO requestDTO) {
+        return new SuccessResponse<>(SuccessCode.CREATE_PATIENT_DETAILS,
+                medicalReviewService.createBMI(requestDTO), HttpStatus.OK);
+    }
+
+    /**
      * Get medical Review Details
      *
      * @param requestDTO patient id and Details
@@ -281,6 +342,55 @@ public class MedicalReviewController {
     public SuccessResponse<Map<String, Double>> getWeight(@RequestBody RequestDTO requestDTO) {
         return new SuccessResponse<>(SuccessCode.GOT_PATIENT_DETAILS,
                 medicalReviewService.getPatientWeight(requestDTO), HttpStatus.OK);
+    }
+
+    /**
+     * Get height Details
+     *
+     * @param requestDTO patient id and Details
+     * @return MedicalReview Details
+     */
+    @PostMapping("/height")
+    public SuccessResponse<Map<String, Double>> getHeight(@RequestBody RequestDTO requestDTO) {
+        return new SuccessResponse<>(SuccessCode.GOT_PATIENT_DETAILS,
+                medicalReviewService.getPatientHeight(requestDTO), HttpStatus.OK);
+    }
+
+    /**
+     * Get patient type Details
+     *
+     * @param requestDTO patient id and Details
+     * @return MedicalReview Details
+     */
+    @PostMapping("/patient-type")
+    public SuccessResponse<Map<String, String>> getPatientType(@RequestBody RequestDTO requestDTO) {
+        return new SuccessResponse<>(SuccessCode.GOT_PATIENT_DETAILS,
+                medicalReviewService.getPatientType(requestDTO), HttpStatus.OK);
+    }
+
+
+    /**
+     * Get bmi Details
+     *
+     * @param requestDTO patient id and Details
+     * @return MedicalReview Details
+     */
+    @PostMapping("/bmi")
+    public SuccessResponse<Map<String, Double>> getBMI(@RequestBody RequestDTO requestDTO) {
+        return new SuccessResponse<>(SuccessCode.GOT_PATIENT_DETAILS,
+                medicalReviewService.getPatientBMI(requestDTO), HttpStatus.OK);
+    }
+
+    /**
+     * Get bmi history Details
+     *
+     * @param requestDTO patient id and Details
+     * @return MedicalReview Details
+     */
+    @PostMapping("/bmi-history")
+    public SuccessResponse<List<ObservationDTO>> getBMIHistory(@RequestBody RequestDTO requestDTO) {
+        return new SuccessResponse<>(SuccessCode.GOT_PATIENT_DETAILS,
+                medicalReviewService.getPatientBMIHistory(requestDTO), HttpStatus.OK);
     }
 
     /**
