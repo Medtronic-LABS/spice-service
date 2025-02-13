@@ -33,6 +33,7 @@ public class Constants {
     public static final String GENERAL_SCREENING = "general_screening";
     public static final String HOUSEHOLD_REGISTER = "household_registration";
     public static final String HOUSEHOLD_MEMBER_REGISTER = "household_member_registration";
+    public static final String COMMUNITY_PROFILE = "community_profile";
 
     // clinical workflow types.
     public static final String CBS = "CBS";
@@ -51,7 +52,7 @@ public class Constants {
     public static final String NCD = "NCD";
     public static final String RMNCH = "RMNCH";
     public static final String TB = "TB";
-    public static final List<String> DEFAULT_FORMS = List.of(GENERAL_SCREENING, HOUSEHOLD_REGISTER, HOUSEHOLD_MEMBER_REGISTER);
+    public static final List<String> DEFAULT_FORMS = List.of(GENERAL_SCREENING, HOUSEHOLD_REGISTER, HOUSEHOLD_MEMBER_REGISTER, COMMUNITY_PROFILE);
     public static final String SYMPTOMS = "symptom";
     public static final String SYMPTOMS_BY_CATEGORY = "symptomByCategory";
     public static final String FEVER = "Fever";
