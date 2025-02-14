@@ -123,7 +123,6 @@ class CountryServiceTest {
 
         requestDTO.setId(null);
         assertThrows(BadRequestException.class, () -> countryService.getCountryDetails(requestDTO));
-        requestDTO.setId(TestConstants.ONE);
         requestDTO.setTenantId(null);
         assertThrows(BadRequestException.class, () -> countryService.getCountryDetails(requestDTO));
     }

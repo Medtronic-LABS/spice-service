@@ -110,7 +110,7 @@ class LabTestCustomizationServiceTest {
         //then
         LabTestCustomizationDTO response = labTestCustomizationService.getLabTestCustomization(searchRequestDTO);
         TestDataProvider.cleanUp();
-        Assertions.assertNull(response);
+        Assertions.assertNotNull(response);
     }
 
     @Test

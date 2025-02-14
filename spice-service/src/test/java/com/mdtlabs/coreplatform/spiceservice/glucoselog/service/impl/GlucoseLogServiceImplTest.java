@@ -3,13 +3,14 @@ package com.mdtlabs.coreplatform.spiceservice.glucoselog.service.impl;
 import com.mdtlabs.coreplatform.commonservice.common.CommonUtil;
 import com.mdtlabs.coreplatform.commonservice.common.exception.DataNotFoundException;
 import com.mdtlabs.coreplatform.spiceservice.apiinterface.FhirServiceApiInterface;
-import com.mdtlabs.coreplatform.spiceservice.common.Constants;
 import com.mdtlabs.coreplatform.spiceservice.common.TestConstants;
 import com.mdtlabs.coreplatform.spiceservice.common.TestDataProvider;
-import com.mdtlabs.coreplatform.spiceservice.common.dto.*;
+import com.mdtlabs.coreplatform.spiceservice.common.dto.AssessmentDTO;
+import com.mdtlabs.coreplatform.spiceservice.common.dto.GlucoseLogDTO;
+import com.mdtlabs.coreplatform.spiceservice.common.dto.PatientGlucoseLogDTO;
+import com.mdtlabs.coreplatform.spiceservice.common.dto.RequestDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.enumeration.AppointmentType;
 import com.mdtlabs.coreplatform.spiceservice.common.model.CallRegister;
-import com.mdtlabs.coreplatform.spiceservice.common.model.Symptom;
 import com.mdtlabs.coreplatform.spiceservice.followup.service.FollowUpService;
 import com.mdtlabs.coreplatform.spiceservice.patienttreatmentplan.service.PatientTreatmentPlanService;
 import com.mdtlabs.coreplatform.spiceservice.staticdata.repository.SymptomRepository;
@@ -70,7 +71,6 @@ class GlucoseLogServiceImplTest {
         CallRegister callRegister = TestDataProvider.getCallRegister();
         AssessmentDTO assessmentDTO = TestDataProvider.getAssessmentData();
         callRegister.setMemberId(assessmentDTO.getMemberReference());
-        FollowUpDTO followUpDTO = TestDataProvider.getFollowUpDTO();
         callRegister.setPatientId(Objects.nonNull(assessmentDTO.getPatientId())
                 ? assessmentDTO.getPatientId() : assessmentDTO.getPatientReference());
         callRegister.setIsInitiated(Boolean.FALSE);
@@ -89,7 +89,6 @@ class GlucoseLogServiceImplTest {
         //when
         TestDataProvider.getStaticMock();
         when(fhirServiceApiInterface.assessmentCreate(anyString(), anyString(), any(AssessmentDTO.class))).thenReturn(patientAssessmentDTO);
-//        when(followUpService.addCallRegister(callRegister, Boolean.TRUE)).thenReturn(followUpDTO);
         //then
         GlucoseLogDTO result = glucoseLogService.addGlucoseLog(glucoseLogDTO);
         assertNotNull(result);
@@ -104,10 +103,8 @@ class GlucoseLogServiceImplTest {
         PatientGlucoseLogDTO patientGlucoseLogDTO = new PatientGlucoseLogDTO();
         patientGlucoseLogDTO.setLatestGlucoseLog(new GlucoseLogDTO());
         patientGlucoseLogDTO.getLatestGlucoseLog().setSymptoms(List.of(TestConstants.SYMPTOMS));
-        List<Symptom> bgSymptoms = List.of(TestDataProvider.getSymptom());
         when(fhirServiceApiInterface.getGlucoseList(CommonUtil.getAuthToken(), CommonUtil.getClient(), requestData))
                 .thenReturn(patientGlucoseLogDTO);
-        when(symptomRepository.findByNameInAndType(patientGlucoseLogDTO.getLatestGlucoseLog().getSymptoms(), Constants.DIABETES)).thenReturn(bgSymptoms);
         PatientGlucoseLogDTO result = glucoseLogService.getPatientGlucoseLogsWithSymptoms(requestData);
 
         assertNotNull(result);

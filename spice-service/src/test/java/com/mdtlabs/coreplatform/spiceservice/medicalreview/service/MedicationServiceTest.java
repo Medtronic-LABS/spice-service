@@ -570,6 +570,8 @@ public class MedicationServiceTest {
     @Test
     void updateNCDAppointment() {
         NCDMedicalReviewDTO request = new NCDMedicalReviewDTO();
+        request.setProvenance(TestDataProvider.getProvenance());
+        request.getProvenance().setOrganizationId(TestConstants.STRING_ONE);
 
         doNothing().when(fhirServiceApiInterface).updateNCDAppointment("Bearer", "mob", request);
         medicalReviewService.updateNCDAppointment(request);
@@ -577,7 +579,6 @@ public class MedicationServiceTest {
 
     @Test
     void getInstruction() {
-       // when(MessageValidator.getInstance().getMessage(Constants.INSTRUCTIONS)).thenReturn(List.of());
         List<String> response = medicalReviewService.getInstruction();
         Assertions.assertNotNull(response);
     }

@@ -477,7 +477,6 @@ class FollowUpServiceTest {
         // given
         TestDataProvider.initDateUtil();
         PatientRequestDTO patientRequestDTO = TestDataProvider.getPatientRequestDTO();
-        patientRequestDTO.setDateRange(null);
         patientRequestDTO.setSiteId("testSiteId");
         patientRequestDTO.setSearchText(null);
         Page<Map<String, Object>> callRegistersPage = mock(Page.class);
