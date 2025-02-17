@@ -2,8 +2,10 @@ package com.mdtlabs.coreplatform.spiceservice.apiinterface;
 
 import java.util.List;
 import java.util.Map;
-import java.util.Set;
 
+import com.mdtlabs.coreplatform.spiceservice.common.dto.ImmunisationDTO;
+import com.mdtlabs.coreplatform.spiceservice.common.dto.ImmunisationRequestDTO;
+import com.mdtlabs.coreplatform.spiceservice.common.dto.ImmunisationSummaryDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.MentalHealthDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.PatientGlucoseLogDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.PatientStatusDTO;
@@ -11,7 +13,6 @@ import com.mdtlabs.coreplatform.spiceservice.common.dto.DashboardDetails;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.DashboardDetailsRequestDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.ScreeningLog;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.ScreeningLogRequestDTO;
-import com.mdtlabs.coreplatform.spiceservice.common.dto.ScreeningLogResponseDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.TreatmentPlanDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.TreatmentPlanResponseDTO;
 
@@ -20,7 +21,6 @@ import com.mdtlabs.coreplatform.spiceservice.common.dto.GlucoseLogDTO;
 import feign.FeignException;
 import org.springframework.cloud.openfeign.FeignClient;
 import org.springframework.http.ResponseEntity;
-import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
@@ -33,18 +33,15 @@ import com.mdtlabs.coreplatform.spiceservice.FeignConfig;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.AssessmentDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.BioDataDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.BirthHistoryDTO;
-import com.mdtlabs.coreplatform.spiceservice.common.dto.BpLogDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.ConfirmDiagnosisDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.DiagnosisDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.DiagnosisDTO.DiseaseDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.EnrollmentRequestDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.EnrollmentResponseDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.FilterRequestDTO;
-import com.mdtlabs.coreplatform.spiceservice.common.dto.FilterRequestDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.GeneralMedicalReviewDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.GeneralMedicalReviewSummaryDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.GeneralMedicalReviewSummaryDetailsDTO;
-import com.mdtlabs.coreplatform.spiceservice.common.dto.GlucoseLogDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.HouseholdDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.HouseholdMemberDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.IccmResponseDTO;
@@ -82,15 +79,6 @@ import com.mdtlabs.coreplatform.spiceservice.common.dto.ReferralDetailsDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.ReferralTicketDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.RequestDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.UnderFiveIccmDTO;
-import com.mdtlabs.coreplatform.spiceservice.common.dto.PatientGlucoseLogDTO;
-import com.mdtlabs.coreplatform.spiceservice.common.dto.PatientStatusDTO;
-import com.mdtlabs.coreplatform.spiceservice.common.dto.DashboardDetails;
-import com.mdtlabs.coreplatform.spiceservice.common.dto.DashboardDetailsRequestDTO;
-import com.mdtlabs.coreplatform.spiceservice.common.dto.ScreeningLog;
-import com.mdtlabs.coreplatform.spiceservice.common.dto.ScreeningLogRequestDTO;
-import com.mdtlabs.coreplatform.spiceservice.common.dto.TreatmentPlanDTO;
-import com.mdtlabs.coreplatform.spiceservice.common.dto.TreatmentPlanResponseDTO;
-import org.springframework.web.bind.annotation.RequestParam;
 
 /**
  * This API interface used to interact with FHIR mapper
@@ -1568,4 +1556,72 @@ public interface FhirServiceApiInterface {
     @PostMapping("/patient/update-deceased")
     void updatePatientDeceased(@RequestHeader("Authorization") String token,
                                @RequestHeader("client") String client, HouseholdMemberDTO householdMemberDTO);
+
+    /**
+     * <p>
+     *     Create or Update the patient Immunisation resource and its details.
+     * </p>
+     *
+     * @param token      - Authorization header
+     * @param client     - Client to authenticate
+     * @param tenantId   - Login tenant id
+     * @param requestDTO - RequestDTO holds param data to create immunisation.
+     * @return           - Returns the response data for creation.
+     */
+    @PostMapping("/immunisation/create")
+    Map<String, String> createOrUpdateImmunisation(@RequestHeader(Constants.AUTHORIZATION_HEADER) String token,
+                                                   @RequestHeader(Constants.CLIENT) String client,
+                                                   @RequestHeader(Constants.TENANT_PARAMETER_NAME) Long tenantId,
+                                                   @RequestBody ImmunisationRequestDTO requestDTO);
+
+    /**
+     * <p>
+     *     Fetch the list of Immunisation details with respect to patient details.
+     * </p>
+     *
+     * @param token      - Authorization header
+     * @param client     - Client to authenticate
+     * @param tenantId   - Login tenant id
+     * @param requestDTO - RequestDTO holds param data to fetch immunisation details.
+     * @return           - Returns the immunisation data list.
+     */
+    @PostMapping("immunisation/list")
+    List<ImmunisationDTO> getImmunisation(@RequestHeader(Constants.AUTHORIZATION_HEADER) String token,
+                                          @RequestHeader(Constants.CLIENT) String client,
+                                          @RequestHeader(Constants.TENANT_PARAMETER_NAME) Long tenantId,
+                                          @RequestBody RequestDTO requestDTO);
+
+    /**
+     * <p>
+     *     Get the immunisation summary details.
+     * </p>
+     *
+     * @param token      - Authorization header
+     * @param client     - Client to authenticate
+     * @param tenantId   - Login tenant id
+     * @param requestDTO - RequestDTO holds param data to get immunisation summary details.
+     * @return           - Returns the immunisation summary details.
+     */
+    @PostMapping("immunisation/detail")
+    ImmunisationSummaryDTO getImmunisationSummary(@RequestHeader(Constants.AUTHORIZATION_HEADER) String token,
+                                          @RequestHeader(Constants.CLIENT) String client,
+                                          @RequestHeader(Constants.TENANT_PARAMETER_NAME) Long tenantId,
+                                          @RequestBody RequestDTO requestDTO);
+
+    /**
+     * <p>
+     *     Method used to Create the immunisation summary details.
+     * </p>
+     *
+     * @param token    - Authorization header
+     * @param client   - Client to authenticate
+     * @param tenantId - Login tenant id
+     * @param request  - RequestDTO holds param data to create immunisation summary details.
+     * @return         - Returns the response details for creation.
+     */
+    @PostMapping("immunisation/create-summary")
+    Map<String, String> createImmunisationSummary(@RequestHeader(Constants.AUTHORIZATION_HEADER) String token,
+                                                  @RequestHeader(Constants.CLIENT) String client,
+                                                  @RequestHeader(Constants.TENANT_PARAMETER_NAME) Long tenantId,
+                                                  @RequestBody ImmunisationSummaryDTO request);
 }

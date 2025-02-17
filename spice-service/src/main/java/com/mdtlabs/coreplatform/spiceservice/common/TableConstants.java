@@ -54,4 +54,5 @@ public class TableConstants {
     public static final String TABLE_MESSAGE = "message";
     public static final String TABLE_HOUSEHOLD_MEMBER_LINK = "household_member_link";
     public static final String TABLE_CUSTOMIZED_MODULES = "customized_module";
+    public static final String TABLE_IMMUNISATION_META = "immunisation_meta";
 }

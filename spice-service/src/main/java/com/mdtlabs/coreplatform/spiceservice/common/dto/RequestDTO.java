@@ -121,6 +121,8 @@ public class RequestDTO {
 
     private String otherReason;
 
+    private Date birthDate;
+
     public RequestDTO(ProvenanceDTO provenance, String memberId, String signatureUrl) {
         this.provenance = provenance;
         this.memberId = memberId;
