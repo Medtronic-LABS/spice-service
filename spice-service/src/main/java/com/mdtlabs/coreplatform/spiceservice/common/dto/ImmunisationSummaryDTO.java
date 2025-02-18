@@ -19,7 +19,7 @@ public class ImmunisationSummaryDTO {
 
     private List<String> missedVaccine;
 
-    private List<String> missedReason;
+    private String missedReason;
 
     private Date lastScheduledDate;
 

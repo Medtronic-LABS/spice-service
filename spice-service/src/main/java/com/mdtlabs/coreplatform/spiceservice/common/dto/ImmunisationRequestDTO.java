@@ -17,4 +17,6 @@ public class ImmunisationRequestDTO {
     private List<ImmunisationDTO> immunisationList;
 
     private EncounterDetailsDTO encounter;
+
+    private String missedReason;
 }
