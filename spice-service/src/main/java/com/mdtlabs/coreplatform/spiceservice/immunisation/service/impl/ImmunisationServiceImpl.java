@@ -18,6 +18,13 @@ import com.mdtlabs.coreplatform.spiceservice.common.dto.ImmunisationSummaryDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.RequestDTO;
 import com.mdtlabs.coreplatform.spiceservice.immunisation.repository.ImmunisationRepository;
 import com.mdtlabs.coreplatform.spiceservice.immunisation.service.ImmunisationService;
+import com.mdtlabs.coreplatform.spiceservice.followup.service.FollowUpService;
+import com.mdtlabs.coreplatform.spiceservice.followup.repository.CallRegisterRepository;
+import com.mdtlabs.coreplatform.spiceservice.common.Constants;
+import com.mdtlabs.coreplatform.spiceservice.common.dto.FollowUpDTO;
+import com.mdtlabs.coreplatform.spiceservice.common.enumeration.AppointmentType;
+import com.mdtlabs.coreplatform.spiceservice.common.enumeration.InteractionMode;
+import com.mdtlabs.coreplatform.spiceservice.common.model.CallRegister;
 
 /**
  * <p>
@@ -35,11 +42,18 @@ public class ImmunisationServiceImpl implements ImmunisationService {
 
     private final ModelMapper modelMapper;
 
+    private final FollowUpService followUpService;
+
+    private final CallRegisterRepository callRegisterRepository;
+
     public ImmunisationServiceImpl(FhirServiceApiInterface fhirServiceApiInterface,
-                                   ImmunisationRepository immunisationRepository, ModelMapper modelMapper) {
+                                   ImmunisationRepository immunisationRepository, ModelMapper modelMapper,
+                                   FollowUpService followUpService, CallRegisterRepository callRegisterRepository) {
         this.fhirServiceApiInterface = fhirServiceApiInterface;
         this.immunisationRepository = immunisationRepository;
         this.modelMapper = modelMapper;
+        this.followUpService = followUpService;
+        this.callRegisterRepository = callRegisterRepository;
     }
 
     /**
@@ -109,7 +123,81 @@ public class ImmunisationServiceImpl implements ImmunisationService {
      */
     @Override
     public Map<String, String> createImmunisationSummary(ImmunisationSummaryDTO request) {
-        return fhirServiceApiInterface.createImmunisationSummary(CommonUtil.getAuthToken(),
+        Map<String, String> resposeMap =  fhirServiceApiInterface.createImmunisationSummary(CommonUtil.getAuthToken(),
                 CommonUtil.getClient(), CommonUtil.getTenantId(), request);
+        if (Objects.nonNull(resposeMap)) {
+            createImmunisationFollowUp(request);
+        }
+        return resposeMap;
+    }
+
+    /**
+     * <p>
+     *     Methos used to create the Followup for the immunisation summary
+     * </p>
+     *
+     * @param summaryDTO - Immunisation summary dto
+     */
+    private void createImmunisationFollowUp(ImmunisationSummaryDTO summaryDTO) {
+        boolean hasNextVaccinationDate = Objects.nonNull(summaryDTO.getNextVaccinationDate());
+        if (hasNextVaccinationDate) {
+            closeFollowUps(summaryDTO.getMemberId(), List.of(Constants.IMMUNISATION), List.of(AppointmentType.MEDICAL_REVIEW));
+            createFollowUp(summaryDTO);
+        }
+    }
+
+    /**
+     * <p>
+     *     Create followup for the immunisation
+     * </p>
+     *
+     * @param summaryDTO - Immunisation summary object
+     */
+    private void createFollowUp(ImmunisationSummaryDTO summaryDTO) {
+        FollowUpDTO followUpDTO = constructImmunisationFollowUpDetails(summaryDTO);
+        followUpService.createFollowUp(followUpDTO);
+    }
+
+    /**
+     * <p>
+     *     Method used to construct the FollowUP dto from Immunisation summary
+     * </p>
+     *
+     * @param summaryDTO - Immunisation summary dto
+     * @return           - Returns the followup data transfer object
+     */
+    private FollowUpDTO constructImmunisationFollowUpDetails(ImmunisationSummaryDTO summaryDTO) {
+        FollowUpDTO followUpDTO = new FollowUpDTO();
+        followUpDTO.setPatientId(summaryDTO.getPatientId());
+        followUpDTO.setEncounterType(Constants.IMMUNISATION);
+        followUpDTO.setEncounterName(Constants.IMMUNISATION);
+        followUpDTO.setNextVisitDate(summaryDTO.getNextVaccinationDate());
+        followUpDTO.setEncounterDate(summaryDTO.getProvenance().getModifiedDate());
+        followUpDTO.setMemberId(summaryDTO.getMemberId());
+        followUpDTO.setType(AppointmentType.MEDICAL_REVIEW);
+        followUpDTO.setEncounterId(summaryDTO.getEncounterId());
+        followUpDTO.setVillageId(summaryDTO.getVillageId());
+        followUpDTO.setFirstInteractionMode(InteractionMode.MEDICAL_REVIEW);
+        followUpDTO.setProvenance(summaryDTO.getProvenance());
+        return followUpDTO;
+    }
+
+    /**
+     * <p>
+     *     Close followups for the immunisation
+     * </p>
+     *
+     * @param memberId            - member Id
+     * @param referralTicketTypes - referral ticket types
+     * @param appointmentTypes    - appointment types
+     */
+    private void closeFollowUps(String memberId, List<String> referralTicketTypes, List<AppointmentType> appointmentTypes) {
+        List<CallRegister> callRegisters = callRegisterRepository.findByMemberIdAndEncounterTypeInAndTypeInAndIsCompletedAndIsDeletedFalse(
+                memberId, referralTicketTypes, appointmentTypes, Boolean.FALSE);
+        callRegisters.forEach(callRegister -> {
+            callRegister.setIsCompleted(Boolean.TRUE);
+            callRegister.setLastInteractionMode(InteractionMode.MEDICAL_REVIEW);
+            callRegisterRepository.save(callRegister);
+        });
     }
 }

@@ -25,10 +25,6 @@ public class ImmunisationSummaryDTO {
 
     private String lastScheduledDateReason;
 
-    private String lastType;
-
-    private Integer lastValue;
-
     private String encounterId;
 
     private String memberId;
@@ -42,4 +38,8 @@ public class ImmunisationSummaryDTO {
     private Date nextVaccinationDate;
 
     private ProvenanceDTO provenance;
+
+    private String villageId;
+
+    private String patientReference;
 }
