@@ -131,4 +131,10 @@ public class FieldConstants {
     public static final String USER_ID = "user_id";
     public static final String DOSE_CLOSURE_WEEKS  = "dose_closure_weeks";
 
+    // community profile
+    public static final String REGISTER_COMPLETED = "register_completed";
+    public static final String WATER_AND_SANITATION_FACILITIES = "water_and_sanitation_facilities";
+    public static final String INFRASTRUCTURE = "infrastructure";
+    public static final String EMERGENCY_MANAGEMENT_PLAN = "emergencyManagementPlan";
+
 }
