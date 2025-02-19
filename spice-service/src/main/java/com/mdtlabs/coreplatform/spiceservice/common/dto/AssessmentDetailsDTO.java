@@ -26,4 +26,6 @@ public class AssessmentDetailsDTO {
 
     private PncChildDTO pncChild;
 
+    private CBSDTO cbs;
+
 }

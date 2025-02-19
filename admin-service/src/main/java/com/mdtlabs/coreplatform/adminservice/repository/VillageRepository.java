@@ -59,11 +59,14 @@ public interface VillageRepository extends JpaRepository<Village, Long> {
             + " JOIN chiefdom AS chiefdom ON district.id = chiefdom.district_id AND chiefdom.is_deleted = false AND chiefdom.is_active = true "
             + " JOIN village AS village ON chiefdom.id = village.chiefdom_id AND village.is_deleted = false AND village.is_active = true ";
 
+    String GET_HEALTH_FACILITY_DETAILS_QUERY_JOIN = " JOIN health_facility_village As healthfacilityvillage on village.id = healthfacilityvillage.village_id "
+            + " JOIN health_facility as healthfaciltiy on healthfaciltiy.id=healthfacilityvillage.health_facility_id  and healthfaciltiy.is_active=true ";
+
     String GET_REGION_DETAILS = SELECTION_PARAMS + GET_REGION_DETAILS_QUERY_LEFT_JOIN;
 
     String GET_REGION_DETAILS_BY_COUNTRY = SELECTION_PARAMS + GET_REGION_DETAILS_QUERY_LEFT_JOIN + "WHERE country.id=:countryId";
 
-    String GET_VILLAGES_BY_IDS = SELECTION_PARAMS_FOR_VILLAGE + GET_REGION_DETAILS_QUERY_JOIN + "WHERE village.id in (:ids)";
+    String GET_VILLAGES_BY_IDS = SELECTION_PARAMS_FOR_VILLAGE + " ,healthfacilityvillage.health_facility_id AS healthFacilityId "+ GET_REGION_DETAILS_QUERY_JOIN + GET_HEALTH_FACILITY_DETAILS_QUERY_JOIN +"WHERE village.id in (:ids)";
 
     String GET_VILLAGES_BY_COUNTRY_ID = SELECTION_PARAMS_FOR_VILLAGE + GET_REGION_DETAILS_QUERY_JOIN + "WHERE country.id=:countryId";
 

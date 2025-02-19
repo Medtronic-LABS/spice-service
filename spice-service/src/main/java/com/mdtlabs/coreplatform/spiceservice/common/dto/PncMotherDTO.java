@@ -36,4 +36,6 @@ public class PncMotherDTO {
     private Boolean chlorhexidine;
 
     private long visitNo;
+
+    private CBSDTO cbs;
 }

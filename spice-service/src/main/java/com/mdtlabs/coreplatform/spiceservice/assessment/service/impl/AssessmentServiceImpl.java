@@ -25,6 +25,7 @@ import com.mdtlabs.coreplatform.spiceservice.common.dto.RequestDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.enumeration.InteractionMode;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.GlucoseLogDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.RiskAlgorithmDTO;
+import com.mdtlabs.coreplatform.spiceservice.common.dto.CBSDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.ScreeningLogRequestDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.pregnancy.PregnancySymptomDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.model.CallRegister;
@@ -200,10 +201,19 @@ public class AssessmentServiceImpl implements AssessmentService {
         String referralTicketType = assessmentDTO.getReferralTicketType();
         if (Constants.ICCM.equals(referralTicketType)) {
             createICCMFollowUp(assessmentDTO);
+            if (!Objects.isNull(assessmentDTO.getAssessmentDetails().getIccm().getCbs()) && !Objects.isNull(assessmentDTO.getAssessmentDetails().getIccm().getCbs().getFollowUp())) {
+                createCBSFollowUp(assessmentDTO, assessmentDTO.getAssessmentDetails().getIccm().getCbs());
+            }
         } else if (Constants.RMNCH.equals(referralTicketType) || Constants.CHILDHOOD_VISIT.equals(referralTicketType)) {
             createRMNCHFollowUp(assessmentDTO);
+            if (Objects.nonNull(assessmentDTO.getAssessmentDetails().getAnc()) && !Objects.isNull(assessmentDTO.getAssessmentDetails().getAnc().getCbs()) && !Objects.isNull(assessmentDTO.getAssessmentDetails().getAnc().getCbs().getFollowUp())) {
+                createCBSFollowUp(assessmentDTO, assessmentDTO.getAssessmentDetails().getAnc().getCbs());
+            }
         } else if (Constants.TB.equals(referralTicketType)) {
             createTBFollowUp(assessmentDTO);
+        }
+        if (Constants.CBS.equals(referralTicketType) && !Objects.isNull(assessmentDTO.getAssessmentDetails().getCbs().getFollowUp())) {
+            createCBSFollowUp(assessmentDTO, assessmentDTO.getAssessmentDetails().getCbs());
         }
         if (Objects.nonNull(assessmentDTO.getFollowUp())) {
             CallRegister callRegister = callRegisterRepository.findByIdAndIsDeletedFalse(
@@ -369,6 +379,18 @@ public class AssessmentServiceImpl implements AssessmentService {
     }
 
     /**
+     * Creates a new follow-up action based on the cbs assessment outcomes.
+     *
+     * @param assessmentDTO   The assessment DTO containing patient and encounter information, and the basis for the follow-up action.
+     * @param cbsdto The type of follow-up details to create.
+     */
+    private void createCBSFollowUp(AssessmentDTO assessmentDTO, CBSDTO cbsdto) {
+        FollowUpDTO followUpDTO = constructAssessmentFollowUpDetails(assessmentDTO, AppointmentType.CBS, cbsdto.getFollowUp().getReason());
+        followUpDTO.setFollowUpDetails(cbsdto.getFollowUp().getFollowUpDetails());
+        followUpService.createFollowUp(followUpDTO);
+    }
+
+    /**
      * Constructs the details for a follow-up based on the assessment outcomes.
      * <p>
      * This method prepares a {@link FollowUpDTO} object with details derived from the assessment,
@@ -389,8 +411,10 @@ public class AssessmentServiceImpl implements AssessmentService {
         followUpDTO.setPatientId(assessmentDTO.getEncounter().getPatientId());
         followUpDTO.setEncounterType(assessmentDTO.getReferralTicketType());
         followUpDTO.setReason(reason);
-        followUpDTO.setPatientStatus(AppointmentType.REFERRED.equals(appointmentType) ? Constants.REFERRED :
-                Constants.ON_TREATMENT);
+        if (!appointmentType.equals(AppointmentType.CBS)) {
+            followUpDTO.setPatientStatus(AppointmentType.REFERRED.equals(appointmentType) ? Constants.REFERRED :
+                    Constants.ON_TREATMENT);
+        }
         followUpDTO.setHouseholdId(assessmentDTO.getEncounter().getHouseholdId());
         if (Objects.nonNull(assessmentDTO.getSummary())) {
             followUpDTO.setNextVisitDate(assessmentDTO.getSummary().getNextVisitDate());
@@ -406,6 +430,7 @@ public class AssessmentServiceImpl implements AssessmentService {
         followUpDTO.setProvenance(assessmentDTO.getEncounter().getProvenance());
         return followUpDTO;
     }
+
 
     /**
      * Get patient vitals information from member

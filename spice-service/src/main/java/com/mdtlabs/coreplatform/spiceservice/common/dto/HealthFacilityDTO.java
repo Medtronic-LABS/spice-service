@@ -41,8 +41,11 @@ public class HealthFacilityDTO {
 
     private List<ClinicalWorkflow> customizedWorkflows;
 
+    private String phuFocalPersonNumber;
 
     private List<VillageDTO> linkedVillages;
+
+    private String phuFocalPersonName;
 
     @Data
     public static class ChiefdomDTO {

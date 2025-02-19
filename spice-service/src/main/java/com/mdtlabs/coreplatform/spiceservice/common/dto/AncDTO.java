@@ -51,4 +51,6 @@ public class AncDTO {
 
     private long visitNo;
 
+    private CBSDTO cbs;
+
 }

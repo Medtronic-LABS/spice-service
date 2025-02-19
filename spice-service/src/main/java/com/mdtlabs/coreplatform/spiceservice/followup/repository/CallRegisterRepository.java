@@ -657,4 +657,15 @@ public interface CallRegisterRepository extends JpaRepository<CallRegister, Long
      */
     List<CallRegister> findByPatientIdAndReferredSiteIdAndIsDeletedFalseAndIsCompletedFalse(String patientReference,
                                                                                             String siteReference);
+
+    /**
+     * <p>
+     * Fetch the  call registers of given member id and encounter type
+     * </p>
+     *
+     * @param memberId The member id of the patient
+     * @param encounterType encounter type of patient
+     * @return the call registers of given member id is returned.
+     */
+    CallRegister findByMemberIdAndEncounterTypeAndIsDeletedFalse(String memberId, String encounterType);
 }
