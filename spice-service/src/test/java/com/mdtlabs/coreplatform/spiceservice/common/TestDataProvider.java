@@ -57,6 +57,7 @@ import com.mdtlabs.coreplatform.spiceservice.common.enumeration.AppointmentType;
 import com.mdtlabs.coreplatform.spiceservice.common.enumeration.CallStatus;
 import com.mdtlabs.coreplatform.spiceservice.common.model.CallRegister;
 import com.mdtlabs.coreplatform.spiceservice.common.model.CallRegisterDetail;
+import com.mdtlabs.coreplatform.spiceservice.common.model.CommunityProfile;
 import com.mdtlabs.coreplatform.spiceservice.common.model.Comorbidity;
 import com.mdtlabs.coreplatform.spiceservice.common.model.Complaints;
 import com.mdtlabs.coreplatform.spiceservice.common.model.Complication;
@@ -1858,6 +1859,18 @@ public class TestDataProvider {
         MentalHealthDTO mentalHealthGad7 = new MentalHealthDTO();
         mentalHealthGad7.setScore(7);
         return mentalHealthGad7;
+    }
+
+    public static CommunityProfile getCommunityProfile() {
+        CommunityProfile communityProfile = new CommunityProfile();
+        communityProfile.setId(TestConstants.ONE);
+        communityProfile.setVillageId(TestConstants.STRING_ONE);
+        return communityProfile;
+    }
+
+    public static CommunityProfileDTO getCommunityProfileDTO() {
+        CommunityProfileDTO communityProfileDTO = modelMapper.map(getCommunityProfile(), CommunityProfileDTO.class);
+        return communityProfileDTO;
     }
 }
 
