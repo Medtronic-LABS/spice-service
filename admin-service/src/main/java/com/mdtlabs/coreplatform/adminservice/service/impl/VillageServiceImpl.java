@@ -181,8 +181,8 @@ public class VillageServiceImpl implements VillageService {
                         districtName = rowMap.get(AdminConstants.DISTRICT);
                         chiefdomName = rowMap.get(AdminConstants.CHIEFDOM);
                         villageName = rowMap.get(AdminConstants.VILLAGE);
-                        String chiefdomCode = rowMap.get(AdminConstants.CHIEFDOM_CODE);
-                        String villageCode = rowMap.get(AdminConstants.VILLAGE_CODE);
+                        String chiefdomCode = Objects.nonNull(rowMap.get(AdminConstants.CHIEFDOM_CODE))? rowMap.get(AdminConstants.CHIEFDOM_CODE): Constants.EMPTY;
+                        String villageCode = Objects.nonNull(rowMap.get(AdminConstants.VILLAGE_CODE))? rowMap.get(AdminConstants.VILLAGE_CODE): Constants.EMPTY;
 
                         if (!isValidCode(chiefdomCode, villageCode)) {
                             Logger.logWarn("Invalid code(s) in row " + row.getRowNum());
