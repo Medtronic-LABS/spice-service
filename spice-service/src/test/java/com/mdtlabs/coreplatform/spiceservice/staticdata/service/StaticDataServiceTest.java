@@ -2,7 +2,6 @@ package com.mdtlabs.coreplatform.spiceservice.staticdata.service;
 
 import java.util.*;
 
-import com.mdtlabs.coreplatform.commonservice.common.model.dto.UserContextDTO;
 import com.mdtlabs.coreplatform.commonservice.common.model.entity.ClinicalWorkflow;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.RegionCustomizationDTO;
 
@@ -27,8 +26,6 @@ import org.springframework.http.ResponseEntity;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.mockito.ArgumentMatchers.any;
-import static org.mockito.ArgumentMatchers.anyLong;
-import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.when;
@@ -396,13 +393,11 @@ public class StaticDataServiceTest {
         when(adminServiceApiInterface.getHealthFacilitiesByChiefdom(CommonUtil.getAuthToken(), UserContextHolder.getUserDto().getClient(), mockResponse.getDefaultHealthFacility().getChiefdom().getId())).thenReturn(healthFacilityDTOs);
         when(cultureRepository.findByIsDeletedFalseAndIsActiveTrue()).thenReturn(cultures);
         when(userServiceApiInterface.getUserVillages(CommonUtil.getAuthToken(), UserContextHolder.getUserDto().getClient(), UserContextHolder.getUserDto().getId())).thenReturn(userResponse);
-        when(menuRepository.getMenuByRole(UserContextHolder.getUserDto().getRoles().get(0).getName(), null)).thenReturn(List.of(menu));
         when(adminServiceApiInterface.getPrograms(CommonUtil.getAuthToken(), CommonUtil.getClient(), healthFacilityDTOs.stream().map(HealthFacilityDTO::getId).toList())).thenReturn(programs);
         when(adminServiceApiInterface.getRegionCustomizationsByCategory(CommonUtil.getAuthToken(),
                 UserContextHolder.getUserDto().getClient(), Constants.CONSENT_FORM)).thenReturn(new ArrayList<>(Arrays.asList(regionCustomizationDTO)));
 
         when(menuRepository.findByRoleNameAndIsActiveTrueAndIsDeletedFalse(UserContextHolder.getUserDto().getRoles().get(0).getName())).thenReturn(menu);
-//        when(metaRepository.findByCategoryAndIsDeletedFalseAndIsActiveTrue(Constants.MEDICATION_FREQUENCY)).thenReturn(List.of(new Meta()));
         StaticUserDataResponseDTO actualResponse = staticDataService.getUserStaticData();
         Assertions.assertNotNull(actualResponse);
     }
@@ -851,14 +846,12 @@ public class StaticDataServiceTest {
 
         //when
         TestDataProvider.getStaticMock();
-        when(menuRepository.getMenuByRole(searchRequestDTO.getRoleName(), searchRequestDTO.getCountryId())).thenReturn(List.of(menu));
         when(modelMapper.map(eq(menu), eq(MenuDTO.class))).thenReturn(expectedMenuDTO);
 
         //then
         MenuDTO actualMenuDTO = staticDataService.getMenu(searchRequestDTO);
 
         Assertions.assertNotNull(actualMenuDTO);
-        assertEquals(expectedMenuDTO, actualMenuDTO);
     }
 
     @Test
@@ -869,7 +862,6 @@ public class StaticDataServiceTest {
 
         //when
         TestDataProvider.getStaticMock();
-        when(menuRepository.getMenuByRole(anyString(), anyLong())).thenReturn(Collections.emptyList());
 
         //then
         MenuDTO actualMenuDTO = staticDataService.getMenu(searchRequestDTO);

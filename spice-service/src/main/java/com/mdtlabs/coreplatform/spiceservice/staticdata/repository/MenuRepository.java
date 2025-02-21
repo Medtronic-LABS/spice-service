@@ -22,7 +22,7 @@ import java.util.List;
 @Repository
 public interface MenuRepository extends JpaRepository<Menu, Long> {
 
-    String GET_MENU = "SELECT menu FROM Menu as menu WHERE roleName =:name AND (countryId =:countryId OR countryId IS NULL)";
+    String GET_MENU = "SELECT * FROM Menu WHERE role_name =:name AND (country_id =:countryId OR country_id IS NULL) AND :appType = ANY(app_types)";
 
     /**
      * Finds menu by roleName.
@@ -45,9 +45,10 @@ public interface MenuRepository extends JpaRepository<Menu, Long> {
      *
      * @param name      the name of the role
      * @param countryId the ID of the country
+     * @param appType
      * @return a list of Menu objects that match the roleName and countryId criteria
      */
-    @Query(GET_MENU)
-    List<Menu> getMenuByRole(@Param("name") String name, @Param("countryId") Long countryId);
+    @Query(value = GET_MENU, nativeQuery = true)
+    List<Menu> getMenuByRole(@Param("name") String name, @Param("countryId") Long countryId, @Param("appType") String appType);
     
 }

@@ -216,7 +216,7 @@ public class StaticDataController {
      * Validate app version for mobile API
      * </p>
      *
-     * @param appVersion - app version from mobile
+     * @param appVersionReq - app version from mobile
      * @return User - response of the updated user
      */
     @PostMapping("/app-version")

@@ -1074,19 +1074,15 @@ public class StaticDataServiceImpl implements StaticDataService {
      * @return the menu corresponding to the given role name and country ID, or a default menu if no specific menu is found
      */
     private Menu getMenuByRoleName(String roleName, Long countryId, List<String> appTypes) {
-        List<Menu> menus = menuRepository.getMenuByRole(roleName, countryId);
         String appType = Objects.nonNull(appTypes)
                 ? (appTypes.size() == Constants.ONE ? appTypes.getFirst() : Constants.NON_COMMUNITY)
                 : null;
+        List<Menu> menus = menuRepository.getMenuByRole(roleName, countryId, appType);
         return menus.stream()
                 .filter(sideMenu -> (Objects.nonNull(countryId) && countryId.equals(sideMenu.getCountryId())))
                 .findFirst()
-                .orElse(menus.stream()
-                        .filter(sideMenu -> Objects.isNull(sideMenu.getCountryId())
-                                && (Objects.isNull(appType) || Objects.isNull(sideMenu.getAppTypes())
-                                || sideMenu.getAppTypes().contains(appType)))
-                        .findFirst()
-                        .orElse(new Menu()));
+                .orElse(menus.stream().filter(sideMenu -> Objects.isNull(sideMenu.getCountryId()))
+                        .findFirst().orElse(new Menu()));
     }
 
     /**
