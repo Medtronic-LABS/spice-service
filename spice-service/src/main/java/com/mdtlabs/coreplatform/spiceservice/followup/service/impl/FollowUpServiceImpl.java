@@ -519,15 +519,11 @@ public class FollowUpServiceImpl implements FollowUpService {
      */
     private String getTicketCategory(String category) {
         if (Constants.RMNCH.equals(category)) {
-            category = StringUtil.concatString(Constants.RMNCH, Constants.COMMA, Constants.ICCM, Constants.COMMA,
-                    Constants.CHILDHOOD_VISIT, Constants.COMMA, Constants.RMNCH_VISIT, Constants.COMMA,
-                    Constants.CHILD_VISIT);
+            category = StringUtil.concatString(Constants.RMNCH, Constants.COMMA, Constants.RMNCH_VISIT);
         } else if (Constants.ICCM.equals(category)) {
-            category = StringUtil.concatString(Constants.RMNCH, Constants.COMMA, Constants.ICCM, Constants.COMMA,
-                    Constants.CHILDHOOD_VISIT);
+            category = StringUtil.concatString(Constants.ICCM);
         } else if (Constants.CHILDHOOD_VISIT.equals(category)) {
-            category = StringUtil.concatString(Constants.RMNCH, Constants.COMMA, Constants.ICCM, Constants.COMMA,
-                    Constants.CHILDHOOD_VISIT, Constants.COMMA, Constants.CHILD_VISIT);
+            category = StringUtil.concatString(Constants.CHILDHOOD_VISIT, Constants.COMMA, Constants.CHILD_VISIT);
         }
         return category;
     }
@@ -553,16 +549,8 @@ public class FollowUpServiceImpl implements FollowUpService {
      * @param callRegister callRegister Details
      */
     private void closeFollowUpsForMedicalReview(CallRegister callRegister) {
-        closeFollowUps(callRegister, List.of(Constants.RMNCH, Constants.ICCM, Constants.CHILDHOOD_VISIT),
-                List.of(AppointmentType.REFERRED), null);
-        if (Constants.ICCM.equals(callRegister.getEncounterType())) {
-            closeFollowUps(callRegister, List.of(Constants.ICCM, Constants.CHILDHOOD_VISIT),
-                    List.of(AppointmentType.MEDICAL_REVIEW), null);
-        } else if (Constants.RMNCH.equals(callRegister.getEncounterType()) ||
-                Constants.CHILDHOOD_VISIT.equals(callRegister.getEncounterType())) {
-            closeFollowUps(callRegister, List.of(Constants.RMNCH, Constants.ICCM, Constants.CHILDHOOD_VISIT),
-                    List.of(AppointmentType.MEDICAL_REVIEW), null);
-        }
+        closeFollowUps(callRegister, List.of(callRegister.getEncounterType()), List.of(AppointmentType.REFERRED), null);
+        closeFollowUps(callRegister, List.of(callRegister.getEncounterType()), List.of(AppointmentType.MEDICAL_REVIEW), null);
     }
 
     /**
