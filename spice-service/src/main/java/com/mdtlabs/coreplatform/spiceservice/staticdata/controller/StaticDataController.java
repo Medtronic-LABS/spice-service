@@ -291,7 +291,7 @@ public class StaticDataController {
     @PostMapping("/meta-data/tb")
     public SuccessResponse<StaticMetaDataResponseDTO> getStaticMetaDataForTB() {
         List<String> metaNames = List.of(Constants.PRESENTING_COMPLAINTS, Constants.SYSTEMIC_EXAMINATION,
-                Constants.META_COMORBIDITIES, Constants.DISEASE, Constants.SITE_OF_DISEASE,
+                Constants.META_COMORBIDITIES, Constants.DISEASE,
                 Constants.PATIENT_TYPE, Constants.PATIENT_STATUS);
         return new SuccessResponse<>(SuccessCode.GET_USER_STATIC_DATA, staticDataService.getNonNCDMetaData(metaNames,
                 Constants.TB),

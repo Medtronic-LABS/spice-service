@@ -638,9 +638,6 @@ public class StaticDataServiceImpl implements StaticDataService {
             case Constants.PATIENT_TYPE:
                 staticData.setPatientType(getOtherMetaDetails(Constants.PATIENT_TYPE, metaDatas));
                 break;
-            case Constants.SITE_OF_DISEASE:
-                staticData.setSiteOfDisease(getOtherMetaDetails(Constants.SITE_OF_DISEASE, metaDatas));
-                break;
             default:
                 break;
         }
@@ -668,8 +665,14 @@ public class StaticDataServiceImpl implements StaticDataService {
                     setSystemicExaminations(staticData, type, metaDatas);
                     break;
                 case Constants.DISEASE:
-                    List<MetaDataDTO> diseaseCategories = metaDatas.get(Constants.DISEASE).stream()
-                            .filter(metaData -> type.equals(metaData.getType())).collect(Collectors.toList());
+                    List<MetaDataDTO> diseaseCategories;
+                    if (Constants.TB.equals(type)) {
+                        diseaseCategories = metaDatas.get(Constants.DISEASE).stream()
+                                .filter(metaData -> type.equals(metaData.getType()) || Constants.TB_SITE_OF_DISEASE.equals(metaData.getType())).toList();
+                    } else {
+                        diseaseCategories = metaDatas.get(Constants.DISEASE).stream()
+                                .filter(metaData -> type.equals(metaData.getType())).collect(Collectors.toList());
+                    }
                     staticData.setDiseaseCategories(diseaseCategories);
                     break;
                 case Constants.EXAMINATION:

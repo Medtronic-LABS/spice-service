@@ -52,6 +52,7 @@ public class Constants {
     public static final String NCD = "NCD";
     public static final String RMNCH = "RMNCH";
     public static final String TB = "TB";
+    public static final String TB_SITE_OF_DISEASE = "TB_SITE_OF_DISEASE";
     public static final List<String> DEFAULT_FORMS = List.of(GENERAL_SCREENING, HOUSEHOLD_REGISTER, HOUSEHOLD_MEMBER_REGISTER, COMMUNITY_PROFILE);
     public static final String SYMPTOMS = "symptom";
     public static final String SYMPTOMS_BY_CATEGORY = "symptomByCategory";
