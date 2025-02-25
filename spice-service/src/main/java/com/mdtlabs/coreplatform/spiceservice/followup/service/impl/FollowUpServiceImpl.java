@@ -121,6 +121,9 @@ public class FollowUpServiceImpl implements FollowUpService {
     @Value("${app.lost-to-followup-remaining-days}")
     private int lostToFollowupRemainingDays;
 
+    @Value("${app.followup-immunisation-in-days}")
+    private int immunisationCriteria;
+
     public FollowUpServiceImpl(FhirServiceApiInterface fhirServiceApiInterface,
                                CallRegisterRepository callRegisterRepository,
                                CallRegisterDetailRepository callRegisterDetailRepository,
@@ -645,6 +648,7 @@ public class FollowUpServiceImpl implements FollowUpService {
             followUpCriteria.setChildVisit(childVisitCriteria);
             followUpCriteria.setSuccessfulAttempts(successfulCallAttempts);
             followUpCriteria.setUnsuccessfulAttempts(unsuccessfulCallAttempts);
+            followUpCriteria.setImmunisation(immunisationCriteria);
         }
         return followUpCriteria;
     }

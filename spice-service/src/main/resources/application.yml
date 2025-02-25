@@ -82,6 +82,7 @@ app:
    medical-review-followup-remaining-days: ${MEDICAL_REVIEW_FOLLOWUP_REMAINING_DAYS}
    lost-to-followup-remaining-days: ${LOST_TO_FOLLOWUP_REMAINING_DAYS}
    version-check-exempt-users: ${VERSION_CHECK_EXEMPT_USERS}
+   followup-immunisation-in-days: ${FOLLOWUP_IMMUNISATION_IN_DAYS:3}
 
 cloud:
   aws:

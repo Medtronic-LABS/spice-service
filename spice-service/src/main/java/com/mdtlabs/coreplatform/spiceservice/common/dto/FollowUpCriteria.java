@@ -44,4 +44,6 @@ public class FollowUpCriteria {
     private int medicalReviewFollowupRemainingDays;
 
     private int lostToFollowupRemainingDays;
+
+    private int immunisation;
 }

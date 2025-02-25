@@ -174,7 +174,7 @@ public class ImmunisationServiceImpl implements ImmunisationService {
         followUpDTO.setNextVisitDate(summaryDTO.getNextVaccinationDate());
         followUpDTO.setEncounterDate(summaryDTO.getProvenance().getModifiedDate());
         followUpDTO.setMemberId(summaryDTO.getMemberId());
-        followUpDTO.setType(AppointmentType.MEDICAL_REVIEW);
+        followUpDTO.setType(AppointmentType.HH_VISIT);
         followUpDTO.setEncounterId(summaryDTO.getEncounterId());
         followUpDTO.setVillageId(summaryDTO.getVillageId());
         followUpDTO.setFirstInteractionMode(InteractionMode.MEDICAL_REVIEW);
