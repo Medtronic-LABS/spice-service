@@ -307,6 +307,14 @@ public interface HealthFacilityService {
     HealthFacility getHealthFacilityByTenantId(Long tenantId);
 
     /**
+     * Gets health facility by id
+     *
+     * @param tenantId
+     * @return HealthFacility
+     */
+    HealthFacility getHealthFacilityById(Long tenantId);
+
+    /**
      * Gets health facilities by given tenant id's district
      *
      * @param tenantId

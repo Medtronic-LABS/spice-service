@@ -298,4 +298,12 @@ public interface HealthFacilityRepository extends JpaRepository<HealthFacility, 
     @Query(value = GET_HEALTH_FACILITIES_BY_COUNTRY_TENANT)
     List<HealthFacility> getHealthFacilityByCountryAndTenant(@Param(Constants.SEARCH_TERM_FIELD) String searchTerm, Long tenantId,
                                          @Param(Constants.COUNTRY_ID) Long countryId);
+
+    /**
+     * Find the HealthFacility by given ID
+     *
+     * @param id
+     * @return HealthFacility of the given ID
+     */
+    HealthFacility findByIdAndIsDeletedFalseAndIsActiveTrue(Long id);
 }

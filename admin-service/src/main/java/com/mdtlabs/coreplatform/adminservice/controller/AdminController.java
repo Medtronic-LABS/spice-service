@@ -749,6 +749,19 @@ public class AdminController {
 
     /**
      * <p>
+     * Get HealthFacility by given ID
+     * </p>
+     *
+     * @param id
+     * @return HealthFacility of the given ID
+     */
+    @PostMapping("/healthfacility-by-id/{id}")
+    public HealthFacility getHealthFacilityById(@PathVariable("id") Long id) {
+        return healthFacilityService.getHealthFacilityById(id);
+    }
+
+    /**
+     * <p>
      * Handles the HTTP POST request to retrieve a list of sites based on the specified country.
      * </p>
      *
