@@ -203,19 +203,25 @@ public class AssessmentServiceImpl implements AssessmentService {
         String referralTicketType = assessmentDTO.getReferralTicketType();
         if (Constants.ICCM.equals(referralTicketType)) {
             createICCMFollowUp(assessmentDTO);
-            if (!Objects.isNull(assessmentDTO.getAssessmentDetails().getIccm().getCbs()) && !Objects.isNull(assessmentDTO.getAssessmentDetails().getIccm().getCbs().getFollowUp())) {
-                createCBSFollowUp(assessmentDTO, assessmentDTO.getAssessmentDetails().getIccm().getCbs());
+            if (!Objects.isNull(assessmentDTO.getAssessmentDetails().getIccm().getFollowUp())) {
+                createCBSFollowUp(assessmentDTO, assessmentDTO.getAssessmentDetails().getIccm().getFollowUp());
             }
         } else if (Constants.RMNCH.equals(referralTicketType) || Constants.CHILDHOOD_VISIT.equals(referralTicketType)) {
             createRMNCHFollowUp(assessmentDTO);
             if (Objects.nonNull(assessmentDTO.getAssessmentDetails().getAnc()) && !Objects.isNull(assessmentDTO.getAssessmentDetails().getAnc().getCbs()) && !Objects.isNull(assessmentDTO.getAssessmentDetails().getAnc().getCbs().getFollowUp())) {
-                createCBSFollowUp(assessmentDTO, assessmentDTO.getAssessmentDetails().getAnc().getCbs());
+                createCBSFollowUp(assessmentDTO, assessmentDTO.getAssessmentDetails().getAnc().getCbs().getFollowUp());
+            }
+            if (Objects.nonNull(assessmentDTO.getAssessmentDetails().getPncNeonatal()) && !Objects.isNull(assessmentDTO.getAssessmentDetails().getPncNeonatal().getCbs()) && !Objects.isNull(assessmentDTO.getAssessmentDetails().getPncNeonatal().getCbs().getFollowUp())) {
+                createCBSFollowUp(assessmentDTO, assessmentDTO.getAssessmentDetails().getPncNeonatal().getCbs().getFollowUp());
+            }
+            if (Objects.nonNull(assessmentDTO.getAssessmentDetails().getPncChild()) && !Objects.isNull(assessmentDTO.getAssessmentDetails().getPncChild().getCbs()) && !Objects.isNull(assessmentDTO.getAssessmentDetails().getPncChild().getCbs().getFollowUp())) {
+                createCBSFollowUp(assessmentDTO, assessmentDTO.getAssessmentDetails().getPncChild().getCbs().getFollowUp());
             }
         } else if (Constants.TB.equals(referralTicketType)) {
             createTBFollowUp(assessmentDTO);
         }
         if (Constants.CBS.equals(referralTicketType) && !Objects.isNull(assessmentDTO.getAssessmentDetails().getCbs().getFollowUp())) {
-            createCBSFollowUp(assessmentDTO, assessmentDTO.getAssessmentDetails().getCbs());
+            createCBSFollowUp(assessmentDTO, assessmentDTO.getAssessmentDetails().getCbs().getFollowUp());
         }
         if (Objects.nonNull(assessmentDTO.getFollowUp())) {
             CallRegister callRegister = callRegisterRepository.findByIdAndIsDeletedFalse(
@@ -386,9 +392,9 @@ public class AssessmentServiceImpl implements AssessmentService {
      * @param assessmentDTO   The assessment DTO containing patient and encounter information, and the basis for the follow-up action.
      * @param cbsdto The type of follow-up details to create.
      */
-    private void createCBSFollowUp(AssessmentDTO assessmentDTO, CBSDTO cbsdto) {
-        FollowUpDTO followUpDTO = constructAssessmentFollowUpDetails(assessmentDTO, AppointmentType.CBS, cbsdto.getFollowUp().getReason());
-        followUpDTO.setFollowUpDetails(cbsdto.getFollowUp().getFollowUpDetails());
+    private void createCBSFollowUp(AssessmentDTO assessmentDTO, FollowUpDTO followUp) {
+        FollowUpDTO followUpDTO = constructAssessmentFollowUpDetails(assessmentDTO, AppointmentType.CBS, followUp.getReason());
+        followUpDTO.setFollowUpDetails(followUp.getFollowUpDetails());
         followUpService.createFollowUp(followUpDTO);
     }
 

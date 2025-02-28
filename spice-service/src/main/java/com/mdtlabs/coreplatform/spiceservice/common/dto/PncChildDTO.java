@@ -47,4 +47,6 @@ public class PncChildDTO {
 
     private Boolean postReferralFollowUpDone;
 
+    private CBSDTO cbs;
+
 }

@@ -22,4 +22,6 @@ public class FeverDTO {
 
     private Double temperature;
 
+    private CBSDTO cbs;
+
 }

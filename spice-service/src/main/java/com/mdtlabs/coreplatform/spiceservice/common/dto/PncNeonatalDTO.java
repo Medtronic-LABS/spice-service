@@ -24,4 +24,6 @@ public class PncNeonatalDTO {
 
     private String otherSigns;
 
+    private CBSDTO cbs;
+
 }

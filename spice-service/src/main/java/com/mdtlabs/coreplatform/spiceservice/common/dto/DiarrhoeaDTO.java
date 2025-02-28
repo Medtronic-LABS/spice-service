@@ -32,4 +32,6 @@ public class DiarrhoeaDTO {
 
     private Long numberOfDaysDiarrhoea;
 
+    private CBSDTO cbs;
+
 }
