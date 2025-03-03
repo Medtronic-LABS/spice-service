@@ -203,7 +203,7 @@ public class AssessmentServiceImpl implements AssessmentService {
         String referralTicketType = assessmentDTO.getReferralTicketType();
         if (Constants.ICCM.equals(referralTicketType)) {
             createICCMFollowUp(assessmentDTO);
-            if (!Objects.isNull(assessmentDTO.getAssessmentDetails().getIccm().getFollowUp())) {
+            if (!Objects.isNull(assessmentDTO.getAssessmentDetails().getIccm()) && !Objects.isNull(assessmentDTO.getAssessmentDetails().getIccm().getFollowUp())) {
                 createCBSFollowUp(assessmentDTO, assessmentDTO.getAssessmentDetails().getIccm().getFollowUp());
             }
         } else if (Constants.RMNCH.equals(referralTicketType) || Constants.CHILDHOOD_VISIT.equals(referralTicketType)) {
