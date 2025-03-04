@@ -478,4 +478,12 @@ public class HealthFacilityServiceImpl implements HealthFacilityService {
                 requestDTO.getCountryId());
         return Objects.isNull(sites) ? new ArrayList<>() : sites;
     }
+
+    /**
+     * {@inheritDoc}
+     */
+    public List<String> getAllHealthFacilityIds() {
+        return healthFacilityRepository.getAllHealthFacilityIds();
+    }
+
 }

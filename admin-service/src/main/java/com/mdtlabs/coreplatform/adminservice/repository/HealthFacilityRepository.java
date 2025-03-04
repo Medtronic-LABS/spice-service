@@ -60,6 +60,9 @@ public interface HealthFacilityRepository extends JpaRepository<HealthFacility, 
             + " LIKE CONCAT('%',lower(:searchTerm),'%') AND hf.isDeleted=false AND hf.isActive=true AND"
             + " hf.tenantId!=:tenantId AND (:countryId is null or hf.country.id=:countryId)";
 
+    String GET_ALL_HEALTH_FACILITY_IDS = "select hf.id FROM HealthFacility hf where hf.isDeleted=false AND hf" +
+            ".isActive=true";
+
     /**
      * Finds a specific HealthFacility entity based on its ID, tenant ID, deletion, and activation status.
      * <p>
@@ -306,4 +309,12 @@ public interface HealthFacilityRepository extends JpaRepository<HealthFacility, 
      * @return HealthFacility of the given ID
      */
     HealthFacility findByIdAndIsDeletedFalseAndIsActiveTrue(Long id);
+
+    /**
+     * Retrieves a list of all health facility IDs.
+     *
+     * @return A list of IDs for all health facilities.
+     */
+    @Query(value = GET_ALL_HEALTH_FACILITY_IDS)
+    List<String> getAllHealthFacilityIds();
 }

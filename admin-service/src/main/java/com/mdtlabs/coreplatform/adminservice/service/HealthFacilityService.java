@@ -331,4 +331,11 @@ public interface HealthFacilityService {
      * @return a SuccessResponse containing the list of sites, a success code, the total count of sites, and the HTTP status.
      */
     List<HealthFacility> getHealthFacilityByCountry(CommonRequestDTO requestDto);
+
+    /**
+     * Retrieves a list of all health facility IDs.
+     *
+     * @return A list of IDs for all health facilities.
+     */
+    List<String> getAllHealthFacilityIds();
 }
