@@ -28,6 +28,8 @@ public class DiagnosisDTO {
 
     private String memberId;
 
+    private String villageId;
+
     @Data
     public static class DiseaseDTO {
 
