@@ -93,7 +93,7 @@ public class ImmunisationServiceImpl implements ImmunisationService {
                                                         List<ImmunisationDTO> immunisationMetas, Date birthDate) {
         for (ImmunisationDTO meta : immunisationMetas) {
             ImmunisationDTO matchedDTO = immunisationData.stream().filter(dto ->
-                    dto.getVaccineName().equals(meta.getVaccineName())).findFirst().orElse(null);
+                    matchesCriteria(dto, meta)).findFirst().orElse(null);
 
             if (Objects.nonNull(matchedDTO)) {
                 meta.setId(matchedDTO.getId());
@@ -107,6 +107,21 @@ public class ImmunisationServiceImpl implements ImmunisationService {
             }
         }
         return immunisationMetas;
+    }
+
+    /**
+     * <p>
+     *     Matched criteria for immunisation check.
+     * </p>
+     *
+     * @param dto  - Immunisation DTO.
+     * @param meta - Immunisation Meta details
+     * @return     - Returns boolean value for matched criteria.
+     */
+    private boolean matchesCriteria(ImmunisationDTO dto, ImmunisationDTO meta) {
+        return dto.getVaccineName().equals(meta.getVaccineName())
+                && dto.getType().equals(meta.getType())
+                && dto.getValue().equals(meta.getValue());
     }
 
     /**
@@ -140,8 +155,9 @@ public class ImmunisationServiceImpl implements ImmunisationService {
      */
     private void createImmunisationFollowUp(ImmunisationSummaryDTO summaryDTO) {
         boolean hasNextVaccinationDate = Objects.nonNull(summaryDTO.getNextVaccinationDate());
+        closeFollowUps(summaryDTO.getMemberId(), List.of(Constants.IMMUNISATION), List.of(AppointmentType.HH_VISIT));
+
         if (hasNextVaccinationDate) {
-            closeFollowUps(summaryDTO.getMemberId(), List.of(Constants.IMMUNISATION), List.of(AppointmentType.MEDICAL_REVIEW));
             createFollowUp(summaryDTO);
         }
     }
@@ -179,6 +195,7 @@ public class ImmunisationServiceImpl implements ImmunisationService {
         followUpDTO.setVillageId(summaryDTO.getVillageId());
         followUpDTO.setFirstInteractionMode(InteractionMode.MEDICAL_REVIEW);
         followUpDTO.setProvenance(summaryDTO.getProvenance());
+        followUpDTO.setPatientStatus(Constants.IMMUNISATION);
         return followUpDTO;
     }
 
