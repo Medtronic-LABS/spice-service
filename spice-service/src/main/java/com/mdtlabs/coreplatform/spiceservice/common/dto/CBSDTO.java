@@ -20,6 +20,6 @@ public class CBSDTO {
 
     private FollowUpDTO followUp;
 
-    private String otherNotes;
+    private String otherNotifiableConditions;
 
 }
