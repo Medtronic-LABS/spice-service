@@ -42,12 +42,17 @@ public class CommunityProfileController {
      * and calls the community profile service to create a new community profile record.
      * </p>
      *
-     * @param communityProfile The community profile details as a {@link CommunityProfileDTO} object.
+     * @param communityProfileDTO The community profile details as a {@link CommunityProfileDTO} object.
      * @return The created {@link CommunityProfileDTO} object.
      */
     @PostMapping("/create")
-    public CommunityProfileDTO createCommunityProfile(@RequestBody CommunityProfileDTO communityProfile) {
-        return communityProfileService.createCommunityProfile(modelMapper.map(communityProfile, CommunityProfile.class));
+    public CommunityProfileDTO createCommunityProfile(@RequestBody CommunityProfileDTO communityProfileDTO) {
+        CommunityProfile communityProfile = modelMapper.map(communityProfileDTO, CommunityProfile.class);
+        if (communityProfileDTO.getProvenance() != null) {
+            communityProfile.setCreatedBy(communityProfileDTO.getProvenance().getSpiceUserId());
+            communityProfile.setUpdatedBy(communityProfileDTO.getProvenance().getSpiceUserId());
+        }
+        return communityProfileService.createCommunityProfile(communityProfile);
     }
 
 
@@ -73,11 +78,15 @@ public class CommunityProfileController {
      * and calls the community profile service to update the community profile record.
      * </p>
      *
-     * @param communityProfile The community profile details to be updated as a {@link CommunityProfileDTO} object.
+     * @param communityProfileDTO The community profile details to be updated as a {@link CommunityProfileDTO} object.
      * @return The updated {@link CommunityProfileDTO} object.
      */
     @PostMapping("/update")
-    public CommunityProfileDTO updateCommunityProfile(@RequestBody CommunityProfileDTO communityProfile) {
-        return communityProfileService.updateCommunityProfile(modelMapper.map(communityProfile, CommunityProfile.class));
+    public CommunityProfileDTO updateCommunityProfile(@RequestBody CommunityProfileDTO communityProfileDTO) {
+        CommunityProfile communityProfile = modelMapper.map(communityProfileDTO, CommunityProfile.class);
+        if (communityProfileDTO.getProvenance() != null) {
+            communityProfile.setUpdatedBy(communityProfileDTO.getProvenance().getSpiceUserId());
+        }
+        return communityProfileService.updateCommunityProfile(communityProfile);
     }
 }

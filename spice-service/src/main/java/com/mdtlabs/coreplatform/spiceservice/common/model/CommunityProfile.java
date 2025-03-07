@@ -28,6 +28,8 @@ import com.mdtlabs.coreplatform.spiceservice.common.TableConstants;
 @Table(name = TableConstants.COMMUNITY_PROFILE)
 public class CommunityProfile extends BaseEntity {
 
+    private static final long serialVersionUID = 1L;
+
     @Column(name = FieldConstants.DESCRIPTION)
     private String description;
 

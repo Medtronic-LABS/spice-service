@@ -37,10 +37,10 @@ public interface CommunityProfileService {
      * It returns the updated community profile record.
      * </p>
      *
-     * @param communityProfileDTO The community profile details to be updated as a {@link CommunityProfile} object.
+     * @param communityProfile The community profile details to be updated as a {@link CommunityProfile} object.
      * @return The updated {@link CommunityProfile} object.
      */
-    CommunityProfileDTO updateCommunityProfile(CommunityProfile communityProfileDTO);
+    CommunityProfileDTO updateCommunityProfile(CommunityProfile communityProfile);
 
 
     /**
