@@ -142,10 +142,8 @@ public class AssessmentServiceImpl implements AssessmentService {
         } else if (Constants.ANC.equals(assessmentType) || Constants.PNC_MOTHER.equals(assessmentType) ||
                 Constants.PNC_NEONATE.equals(assessmentType)) {
             assessmentDTO.setReferralTicketType(Constants.RMNCH);
-        } else if (Constants.CHILDHOOD_VISIT.equals(assessmentType)) {
-            assessmentDTO.setReferralTicketType(Constants.CHILDHOOD_VISIT);
-        } else if (Constants.TB.equals(assessmentType)) {
-            assessmentDTO.setReferralTicketType(Constants.TB);
+        } else {
+            assessmentDTO.setReferralTicketType(assessmentType);
         }
     }
 
@@ -217,8 +215,8 @@ public class AssessmentServiceImpl implements AssessmentService {
             if (Objects.nonNull(assessmentDTO.getAssessmentDetails().getPncChild()) && !Objects.isNull(assessmentDTO.getAssessmentDetails().getPncChild().getCbs()) && !Objects.isNull(assessmentDTO.getAssessmentDetails().getPncChild().getCbs().getFollowUp())) {
                 createCBSFollowUp(assessmentDTO, assessmentDTO.getAssessmentDetails().getPncChild().getCbs().getFollowUp());
             }
-        } else if (Constants.TB.equals(referralTicketType)) {
-            createTBFollowUp(assessmentDTO);
+        } else if (Constants.TB.equals(referralTicketType) || Constants.FAMILY_PLANNING.equals(referralTicketType)) {
+            createFollowUp(assessmentDTO);
         }
         if (Constants.CBS.equals(referralTicketType) && !Objects.isNull(assessmentDTO.getAssessmentDetails().getCbs().getFollowUp())) {
             createCBSFollowUp(assessmentDTO, assessmentDTO.getAssessmentDetails().getCbs().getFollowUp());
@@ -276,7 +274,7 @@ public class AssessmentServiceImpl implements AssessmentService {
      * @param assessmentDTO The assessment DTO containing details about the patient, encounter, and assessment
      *                      outcomes that dictate the follow-up actions.
      */
-    private void createTBFollowUp(AssessmentDTO assessmentDTO) {
+    private void createFollowUp(AssessmentDTO assessmentDTO) {
         boolean isReferred = assessmentDTO.getEncounter().isReferred();
         boolean isRecovered = Constants.RECOVERED.equals(assessmentDTO.getPatientStatus());
         if (isReferred) {
