@@ -50,4 +50,6 @@ public class ReferralDetailsDTO {
 
     private String villageId;
 
+    private String encounterType;
+
 }

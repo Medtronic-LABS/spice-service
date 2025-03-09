@@ -5,6 +5,7 @@ import java.util.HashMap;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
+import java.util.Arrays;
 import java.util.Objects;
 import java.util.Optional;
 import java.util.Set;
@@ -18,11 +19,9 @@ import com.mdtlabs.coreplatform.commonservice.common.exception.BadRequestExcepti
 import com.mdtlabs.coreplatform.commonservice.common.exception.DataNotAcceptableException;
 import com.mdtlabs.coreplatform.commonservice.common.exception.DataNotFoundException;
 import com.mdtlabs.coreplatform.commonservice.common.exception.SpiceValidation;
-import com.mdtlabs.coreplatform.commonservice.common.exception.Validation;
 import com.mdtlabs.coreplatform.commonservice.common.logger.Logger;
 import com.mdtlabs.coreplatform.commonservice.common.model.dto.VillageDTO;
 import com.mdtlabs.coreplatform.commonservice.common.model.entity.PatientTransfer;
-import com.mdtlabs.coreplatform.commonservice.common.util.StringUtil;
 import com.mdtlabs.coreplatform.commonservice.common.model.entity.WgsData;
 import com.mdtlabs.coreplatform.spiceservice.apiinterface.AdminServiceApiInterface;
 import com.mdtlabs.coreplatform.spiceservice.apiinterface.FhirServiceApiInterface;
@@ -33,7 +32,6 @@ import com.mdtlabs.coreplatform.spiceservice.common.dto.HouseholdMemberDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.DiagnosisDTO.DiseaseDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.FollowUpDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.HealthFacilityDTO;
-import com.mdtlabs.coreplatform.spiceservice.common.dto.HouseholdDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.PatientDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.PatientDetailsDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.PatientRequestDTO;
@@ -49,8 +47,10 @@ import com.mdtlabs.coreplatform.spiceservice.common.dto.WgsDataDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.enumeration.AppointmentType;
 import com.mdtlabs.coreplatform.spiceservice.common.enumeration.InteractionMode;
 import com.mdtlabs.coreplatform.spiceservice.common.model.CallRegister;
+import com.mdtlabs.coreplatform.commonservice.common.model.entity.PatientStatus;
 import com.mdtlabs.coreplatform.spiceservice.followup.repository.CallRegisterRepository;
 import com.mdtlabs.coreplatform.spiceservice.followup.service.FollowUpService;
+import com.mdtlabs.coreplatform.spiceservice.patient.repository.PatientStatusRepository;
 import com.mdtlabs.coreplatform.spiceservice.patient.repository.WgsDataRepository;
 import com.mdtlabs.coreplatform.spiceservice.patient.service.PatientService;
 import com.mdtlabs.coreplatform.spiceservice.patienttransfer.repository.PatientTransferRepository;
@@ -80,14 +80,17 @@ public class PatientServiceImpl implements PatientService {
 
     private final WgsDataRepository wgsDataRepository;
 
+    private final PatientStatusRepository patientStatusRepository;
+
     public PatientServiceImpl(FhirServiceApiInterface fhirServiceApiInterface, AdminServiceApiInterface adminServiceApiInterface, FollowUpService followUpService, CallRegisterRepository callRegisterRepository, WgsDataRepository wgsDataRepository,
-                              PatientTransferRepository patientTransferRepository) {
+                              PatientTransferRepository patientTransferRepository, PatientStatusRepository patientStatusRepository) {
         this.fhirServiceApiInterface = fhirServiceApiInterface;
         this.adminServiceApiInterface = adminServiceApiInterface;
         this.followUpService = followUpService;
         this.callRegisterRepository = callRegisterRepository;
         this.wgsDataRepository = wgsDataRepository;
         this.patientTransferRepository = patientTransferRepository;
+        this.patientStatusRepository = patientStatusRepository;
     }
 
     /**
@@ -565,6 +568,42 @@ public class PatientServiceImpl implements PatientService {
         referralDetailsDTO.setMemberId(householdMemberDTO.getId());
         closeFollowUps(referralDetailsDTO, List.of(Constants.RMNCH, Constants.ICCM, Constants.CHILDHOOD_VISIT),
                 List.of(AppointmentType.HH_VISIT, AppointmentType.REFERRED, AppointmentType.MEDICAL_REVIEW), InteractionMode.MEMBER_DECEASED);
+    }
+
+    @Override
+    public void createPatientOverallStatus(ReferralDetailsDTO referralDetailsDTO) {
+        List<PatientStatus> patientStatusList = patientStatusRepository.findByMemberIdAndCategory(referralDetailsDTO.getMemberId(), referralDetailsDTO.getCategory());
+        if (patientStatusList.isEmpty()) {
+            PatientStatus patientStatus = new PatientStatus();
+            patientStatus.setPatientStatus(Objects.isNull(referralDetailsDTO.getCurrentPatientStatus()) ?
+                    referralDetailsDTO.getPatientStatus() : referralDetailsDTO.getCurrentPatientStatus());
+            patientStatus.setCategory(referralDetailsDTO.getCategory());
+            patientStatus.setEncounterType(referralDetailsDTO.getEncounterType());
+            patientStatus.setMemberId(referralDetailsDTO.getMemberId());
+            patientStatus.setPatientId(referralDetailsDTO.getPatientId());
+            patientStatusRepository.save(patientStatus);
+        } else {
+            patientStatusList.forEach(patientStatus -> {
+                patientStatus.setPatientStatus(Objects.isNull(referralDetailsDTO.getCurrentPatientStatus()) ?
+                        referralDetailsDTO.getPatientStatus() : referralDetailsDTO.getCurrentPatientStatus());
+                patientStatus.setCategory(referralDetailsDTO.getCategory());
+                patientStatus.setPatientId(referralDetailsDTO.getPatientId());
+                patientStatusRepository.save(patientStatus);
+            });
+        }
+    }
+
+    @Override
+    public Set<String> getPatientOverallStatus(RequestDTO requestDTO) {
+        Set<String> patientStatus = new HashSet<>();
+        List<PatientStatus> patientStatusList = patientStatusRepository.findByMemberId(requestDTO.getMemberId());
+        patientStatusList.forEach(patientDetails -> {
+            Set<String> status = Arrays.stream(patientDetails.getPatientStatus().split(Constants.COMMA))
+                    .collect(Collectors.toSet());
+            patientStatus.addAll(status);
+
+        });
+        return patientStatus;
     }
 
 }

@@ -2,6 +2,7 @@ package com.mdtlabs.coreplatform.spiceservice.patient.service;
 
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 
 import com.mdtlabs.coreplatform.spiceservice.common.dto.ConfirmDiagnosisDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.DiagnosisDTO;
@@ -221,4 +222,18 @@ public interface PatientService {
      * @param householdMemberDTO - RequestDTO Entity
      */
     void updatePatientDeceased(HouseholdMemberDTO householdMemberDTO);
+
+    /**
+     * create patient overall status in patient details table
+     *
+     * @param referralDetailsDTO - RequestDTO Entity
+     */
+    void createPatientOverallStatus(ReferralDetailsDTO referralDetailsDTO);
+
+    /**
+     * fetch patient overall status from patient details
+     *
+     * @param requestDTO - RequestDTO Entity
+     */
+    Set<String> getPatientOverallStatus(RequestDTO requestDTO);
 }

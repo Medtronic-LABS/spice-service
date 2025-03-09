@@ -2,6 +2,7 @@ package com.mdtlabs.coreplatform.spiceservice.patient.controller;
 
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
@@ -374,6 +375,26 @@ public class PatientController {
     @PostMapping("/update-deceased")
     public void updatePatientDeceased(@RequestBody HouseholdMemberDTO householdMemberDTO) {
         patientService.updatePatientDeceased(householdMemberDTO);
+    }
+
+    /**
+     * create patient overall status in patient details table
+     *
+     * @param referralDetailsDTO - RequestDTO Entity
+     */
+    @PostMapping("/overall-status/create")
+    public void createPatientOverallStatus(@RequestBody ReferralDetailsDTO referralDetailsDTO) {
+        patientService.createPatientOverallStatus(referralDetailsDTO);
+    }
+
+    /**
+     * fetch patient overall status from patient details
+     *
+     * @param requestDTO - RequestDTO Entity
+     */
+    @PostMapping("/overall-status")
+    public Set<String> getPatientOverallStatus(@RequestBody RequestDTO requestDTO) {
+        return patientService.getPatientOverallStatus(requestDTO);
     }
 
 }
