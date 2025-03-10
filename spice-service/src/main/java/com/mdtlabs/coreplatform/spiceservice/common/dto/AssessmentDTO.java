@@ -123,4 +123,6 @@ public class AssessmentDTO {
     private String type;
 
     private long updatedAt;
+
+    private Long peerSupervisorId;
 }

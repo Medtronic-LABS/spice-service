@@ -2,6 +2,7 @@ package com.mdtlabs.coreplatform.spiceservice.common;
 
 import java.text.MessageFormat;
 import java.util.ArrayList;
+import java.util.Collections;
 import java.util.Arrays;
 import java.util.Date;
 import java.util.HashMap;
@@ -16,6 +17,8 @@ import com.mdtlabs.coreplatform.commonservice.common.model.dto.UserContextDTO;
 import com.mdtlabs.coreplatform.commonservice.common.model.dto.*;
 import com.mdtlabs.coreplatform.commonservice.common.util.DateUtil;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.*;
+import com.mdtlabs.coreplatform.spiceservice.common.model.*;
+import com.mdtlabs.coreplatform.spiceservice.common.model.RiskAlgorithm;
 import org.mockito.MockedStatic;
 import org.modelmapper.ModelMapper;
 
@@ -55,30 +58,6 @@ import com.mdtlabs.coreplatform.commonservice.common.model.enumeration.PatientTr
 import com.mdtlabs.coreplatform.spiceservice.common.dto.HealthFacilityDTO.ChiefdomDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.enumeration.AppointmentType;
 import com.mdtlabs.coreplatform.spiceservice.common.enumeration.CallStatus;
-import com.mdtlabs.coreplatform.spiceservice.common.model.CallRegister;
-import com.mdtlabs.coreplatform.spiceservice.common.model.CallRegisterDetail;
-import com.mdtlabs.coreplatform.spiceservice.common.model.CommunityProfile;
-import com.mdtlabs.coreplatform.spiceservice.common.model.Comorbidity;
-import com.mdtlabs.coreplatform.spiceservice.common.model.Complaints;
-import com.mdtlabs.coreplatform.spiceservice.common.model.Complication;
-import com.mdtlabs.coreplatform.spiceservice.common.model.CurrentMedication;
-import com.mdtlabs.coreplatform.spiceservice.common.model.CustomizedModule;
-import com.mdtlabs.coreplatform.spiceservice.common.model.Diagnosis;
-import com.mdtlabs.coreplatform.spiceservice.common.model.DiseaseCategory;
-import com.mdtlabs.coreplatform.spiceservice.common.model.DiseaseCondition;
-import com.mdtlabs.coreplatform.spiceservice.common.model.DosageForm;
-import com.mdtlabs.coreplatform.spiceservice.common.model.DosageFrequency;
-import com.mdtlabs.coreplatform.spiceservice.common.model.Frequency;
-import com.mdtlabs.coreplatform.spiceservice.common.model.FrequencyType;
-import com.mdtlabs.coreplatform.spiceservice.common.model.Lifestyle;
-import com.mdtlabs.coreplatform.spiceservice.common.model.MedicalCompliance;
-import com.mdtlabs.coreplatform.spiceservice.common.model.Menu;
-import com.mdtlabs.coreplatform.spiceservice.common.model.ModelQuestions;
-import com.mdtlabs.coreplatform.spiceservice.common.model.NutritionLifestyle;
-import com.mdtlabs.coreplatform.spiceservice.common.model.PhysicalExamination;
-import com.mdtlabs.coreplatform.spiceservice.common.model.Reason;
-import com.mdtlabs.coreplatform.spiceservice.common.model.RiskAlgorithm;
-import com.mdtlabs.coreplatform.spiceservice.common.model.Symptom;
 
 public class TestDataProvider {
     public static ModelMapper modelMapper = new ModelMapper();
@@ -385,6 +364,7 @@ public class TestDataProvider {
         provenanceDTO.setModifiedDate(date);
         provenanceDTO.setUserId(TestConstants.STRING_ONE);
         provenanceDTO.setOrganizationId(TestConstants.STRING_ONE);
+        provenanceDTO.setSpiceUserId(TestConstants.TWO);
         return provenanceDTO;
     }
 
@@ -684,6 +664,8 @@ public class TestDataProvider {
         assessmentDTO.setAssessmentDetails(getAssessmentDetailsDTO(TestConstants.ICCM));
         assessmentDTO.setSummary(getSummary());
         assessmentDTO.setReferredReasons(TestConstants.MALARIA);
+        assessmentDTO.setPeerSupervisorId(11L);
+        assessmentDTO.setVillageId(Constants.STRING_ONE);
         return assessmentDTO;
     }
 
@@ -774,6 +756,7 @@ public class TestDataProvider {
         pncNeonatalDTO.setLowBirthWeight(Boolean.TRUE);
         pncNeonatalDTO.setNewbornReferredToSBCU(Boolean.TRUE);
         pncNeonatalDTO.setPncNeonatalSigns(Arrays.asList("Headache"));
+        pncNeonatalDTO.setCbs(getCBSDTO());
         return pncNeonatalDTO;
     }
 
@@ -794,6 +777,7 @@ public class TestDataProvider {
         ancDTO.setEats4GroupIronVitARichFoods(Boolean.TRUE);
         ancDTO.setNextVisitDate(date);
         ancDTO.setAncSigns(Arrays.asList("Headache"));
+        ancDTO.setCbs(getCBSDTO());
         return ancDTO;
     }
 
@@ -804,6 +788,7 @@ public class TestDataProvider {
         iccmdto.setDiarrhoea(getDiarrhoeaDTODetails());
         iccmdto.setFever(getFeverDetails());
         iccmdto.setNutritionalStatusDetails(getNutritionalStatusDetails());
+        iccmdto.setFollowUp(getFollowUp());
         return iccmdto;
     }
 
@@ -824,6 +809,7 @@ public class TestDataProvider {
         pncChildDTO.setDeathOfBaby(Boolean.FALSE);
         pncChildDTO.setMotherOrPartnerUsingFamilyPlanning(Boolean.TRUE);
         pncChildDTO.setMuac("Red");
+        pncChildDTO.setCbs(getCBSDTO());
         return pncChildDTO;
     }
 
@@ -834,6 +820,7 @@ public class TestDataProvider {
         feverDTO.setHasFever(Boolean.TRUE);
         feverDTO.setTemperature(33.0);
         feverDTO.setNoOfDaysOfFever(33L);
+        feverDTO.setCbs(getCBSDTO());
         return feverDTO;
     }
 
@@ -871,6 +858,7 @@ public class TestDataProvider {
         diarrhoeaDTO.setOrsDispensedStatus("NA");
         diarrhoeaDTO.setZincDispensedStatus("NA");
         diarrhoeaDTO.setDiarrhoeaSigns(Arrays.asList("Unable to or drinking poorly"));
+        diarrhoeaDTO.setCbs(getCBSDTO());
         return diarrhoeaDTO;
     }
 
@@ -1393,6 +1381,23 @@ public class TestDataProvider {
         patientTransfer.setOldSite(getHealthFacility());
         patientTransfer.setTransferBy(getUser());
         return patientTransfer;
+    }
+
+    public static CBSDTO getCBSDTO() {
+        CBSDTO cbsDTO = new CBSDTO();
+        cbsDTO.setNotifiableConditions(Collections.singletonList("Malaria"));
+        cbsDTO.setFollowUp(getFollowUp());
+        return cbsDTO;
+    }
+
+    public static CBSurveillance getcbSurveillance() {
+        CBSurveillance cbSurveillance = new CBSurveillance();
+        cbSurveillance.setChwId(100L);
+        cbSurveillance.setVillageId(200L);
+        cbSurveillance.setMemberId(Constants.STRING_ONE);
+        cbSurveillance.setNotifiableConditions(Collections.singletonList("Malaria"));
+        return  cbSurveillance;
+
     }
 
     /**

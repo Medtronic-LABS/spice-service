@@ -1,6 +1,9 @@
 package com.mdtlabs.coreplatform.spiceservice.assessment.service.impl;
 
+import com.mdtlabs.coreplatform.commonservice.common.exception.SpiceValidation;
 import com.mdtlabs.coreplatform.commonservice.common.model.dto.MetaDataDTO;
+import com.mdtlabs.coreplatform.commonservice.common.model.dto.VillageDTO;
+import com.mdtlabs.coreplatform.commonservice.common.util.StringUtil;
 import com.mdtlabs.coreplatform.commonservice.common.util.DateUtil;
 import com.mdtlabs.coreplatform.commonservice.common.contexts.UserContextHolder;
 import com.mdtlabs.coreplatform.commonservice.common.contexts.UserSelectedTenantContextHolder;
@@ -10,12 +13,15 @@ import com.mdtlabs.coreplatform.commonservice.common.model.dto.SmsDTO;
 import com.mdtlabs.coreplatform.commonservice.common.model.dto.UserResponseDTO;
 import com.mdtlabs.coreplatform.commonservice.common.model.entity.RedRiskNotification;
 import com.mdtlabs.coreplatform.commonservice.common.model.entity.SMSTemplate;
+import com.mdtlabs.coreplatform.spiceservice.common.model.CBSurveillance;
 import com.mdtlabs.coreplatform.spiceservice.apiinterface.NotificationApiInterface;
 import com.mdtlabs.coreplatform.spiceservice.apiinterface.UserServiceApiInterface;
+import com.mdtlabs.coreplatform.spiceservice.apiinterface.AdminServiceApiInterface;
 import com.mdtlabs.coreplatform.spiceservice.common.Constants;
 import com.mdtlabs.coreplatform.spiceservice.common.RiskAlgorithm;
 import com.mdtlabs.coreplatform.spiceservice.common.RiskLevelAlgorithm;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.BpLogDTO;
+import com.mdtlabs.coreplatform.spiceservice.common.dto.CBSNotificationDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.FollowUpDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.HouseholdMemberDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.MentalHealthDTO;
@@ -29,7 +35,6 @@ import com.mdtlabs.coreplatform.spiceservice.common.dto.CBSDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.ScreeningLogRequestDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.pregnancy.PregnancySymptomDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.model.CallRegister;
-import com.mdtlabs.coreplatform.spiceservice.common.model.Message;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.ScreeningLog;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.SymptomDTO;
 import com.mdtlabs.coreplatform.spiceservice.customizedmodules.service.CustomizedModulesService;
@@ -46,14 +51,14 @@ import com.mdtlabs.coreplatform.spiceservice.assessment.service.AssessmentServic
 import com.mdtlabs.coreplatform.spiceservice.common.dto.AssessmentDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.enumeration.AppointmentType;
 import com.mdtlabs.coreplatform.spiceservice.common.Repository.RedRiskNotificationRepository;
+import com.mdtlabs.coreplatform.spiceservice.assessment.repo.CBSurveillanceRepository;
 
 
 import java.util.ArrayList;
-import java.util.Arrays;
 import java.util.List;
-import java.util.Date;
-import java.util.Map;
 import java.util.Objects;
+import java.util.Arrays;
+import java.util.Date;
 import java.util.stream.Collectors;
 
 /**
@@ -95,9 +100,14 @@ public class AssessmentServiceImpl implements AssessmentService {
 
     private final RiskLevelAlgorithm riskLevelAlgorithm;
 
+    private final CBSurveillanceRepository cbSurveillanceRepository;
+
+    private final AdminServiceApiInterface adminServiceApiInterface;
+
 
     public AssessmentServiceImpl(FhirServiceApiInterface fhirServiceApiInterface, FollowUpService followUpService, CallRegisterRepository callRegisterRepository, RedRiskNotificationRepository redRiskNotificationRepository, UserServiceApiInterface userApiInterface, NotificationApiInterface notificationApiInterface, RiskAlgorithm riskAlgorithm, StaticDataService staticDataService, CustomizedModulesService customizedModulesService,
-                                 RiskLevelAlgorithm riskLevelAlgorithm) {
+                                 RiskLevelAlgorithm riskLevelAlgorithm, CBSurveillanceRepository cbSurveillanceRepository,
+                                 AdminServiceApiInterface adminServiceApiInterface) {
         this.fhirServiceApiInterface = fhirServiceApiInterface;
         this.followUpService = followUpService;
         this.callRegisterRepository = callRegisterRepository;
@@ -108,6 +118,8 @@ public class AssessmentServiceImpl implements AssessmentService {
         this.staticDataService = staticDataService;
         this.customizedModulesService = customizedModulesService;
         this.riskLevelAlgorithm = riskLevelAlgorithm;
+        this.cbSurveillanceRepository = cbSurveillanceRepository;
+        this.adminServiceApiInterface = adminServiceApiInterface;
     }
     private static final List<String> RED_RISK_LEVEL_LIST = Arrays.asList(Constants.HIGHER_MODERATE,
             Constants.BOTH_MODERATE, Constants.GLUCOSE_MODERATE, Constants.BOTH_HIGHER_MODERATE);
@@ -126,8 +138,77 @@ public class AssessmentServiceImpl implements AssessmentService {
             assessmentDTO.setId(patientAssessmentDTO.getId());
             assessmentDTO.setReferralTicketType(patientAssessmentDTO.getReferralTicketType());
             postAssessmentFollowUp(assessmentDTO);
+            savecbsNotifiableConditions(assessmentDTO);
         }
         return assessmentDTO;
+    }
+
+    /**
+     * Saves notifiable conditions from an assessment into the CBSurveillance repository.
+     *
+     * @param assessmentDTO The assessment data transfer object containing notifiable conditions data.
+     */
+    public void savecbsNotifiableConditions(AssessmentDTO assessmentDTO) {
+        List<CBSurveillance> cbSurveillance = mapAssessmentToCBSurveillance(assessmentDTO);
+        if(!cbSurveillance.isEmpty()) {
+            cbSurveillanceRepository.saveAll(cbSurveillance);
+        }
+    }
+
+    /**
+     * Maps data from AssessmentDTO to CBSurveillance entity.
+     *
+     * @param assessmentDTO The input assessment data transfer object.
+     * @return A populated CBSurveillance entity.
+     */
+    private List<CBSurveillance> mapAssessmentToCBSurveillance(AssessmentDTO assessmentDTO) {
+        List<CBSDTO> cbsDetailsList = extractCBSDTOs(assessmentDTO);
+        List<CBSurveillance> cbSurveillances = new ArrayList<>();
+
+        for (CBSDTO cbsDetail : cbsDetailsList) {
+            if (Objects.nonNull(cbsDetail) && Objects.nonNull(cbsDetail.getNotifiableConditions())
+                    && !cbsDetail.getNotifiableConditions().isEmpty()) {
+                CBSurveillance cbSurveillance = new CBSurveillance();
+                if(Objects.isNull(assessmentDTO.getPeerSupervisorId())) {
+                    throw new SpiceValidation(16015);
+                }
+
+                cbSurveillance.setPeerSupervisorId(assessmentDTO.getPeerSupervisorId());
+                cbSurveillance.setNotifiableConditions(cbsDetail.getNotifiableConditions());
+
+                if (StringUtil.isNotBlank(cbsDetail.getOtherNotifiableConditions())) {
+                    cbSurveillance.setOtherNotifiableConditions(cbsDetail.getOtherNotifiableConditions());
+                }
+
+                if (Objects.nonNull(assessmentDTO.getEncounter())) {
+                    cbSurveillance.setMemberId(assessmentDTO.getEncounter().getMemberId());
+                    cbSurveillance.setChwId(assessmentDTO.getEncounter().getProvenance().getSpiceUserId());
+                }
+
+                cbSurveillance.setVillageId(Long.valueOf(assessmentDTO.getVillageId()));
+
+                cbSurveillances.add(cbSurveillance);
+            }
+        }
+        return cbSurveillances;
+    }
+
+    /**
+     * Extracts a list of CBSDTOs from the given AssessmentDTO.
+     *
+     * @param assessmentDTO The input assessment data transfer object.
+     * @return A list of CBSDTOs extracted from the assessment.
+     */
+    private List<CBSDTO> extractCBSDTOs(AssessmentDTO assessmentDTO) {
+        return Arrays.asList(
+                (assessmentDTO.getAssessmentDetails() != null && assessmentDTO.getAssessmentDetails().getPncNeonatal() != null ? assessmentDTO.getAssessmentDetails().getPncNeonatal().getCbs() : null),
+                (assessmentDTO.getAssessmentDetails() != null && assessmentDTO.getAssessmentDetails().getPncChild() != null ? assessmentDTO.getAssessmentDetails().getPncChild().getCbs() : null),
+                (assessmentDTO.getAssessmentDetails() != null && assessmentDTO.getAssessmentDetails().getOtherSymptoms() != null && assessmentDTO.getAssessmentDetails().getOtherSymptoms().getFever() != null ? assessmentDTO.getAssessmentDetails().getOtherSymptoms().getFever().getCbs() : null),
+                (assessmentDTO.getAssessmentDetails() != null && assessmentDTO.getAssessmentDetails().getIccm() != null && assessmentDTO.getAssessmentDetails().getIccm().getDiarrhoea() != null ? assessmentDTO.getAssessmentDetails().getIccm().getDiarrhoea().getCbs() : null),
+                (assessmentDTO.getAssessmentDetails() != null && assessmentDTO.getAssessmentDetails().getIccm() != null && assessmentDTO.getAssessmentDetails().getIccm().getFever() != null ? assessmentDTO.getAssessmentDetails().getIccm().getFever().getCbs() : null),
+                (assessmentDTO.getAssessmentDetails() != null && assessmentDTO.getAssessmentDetails().getAnc() != null ? assessmentDTO.getAssessmentDetails().getAnc().getCbs() : null),
+                (assessmentDTO.getAssessmentDetails() != null ? assessmentDTO.getAssessmentDetails().getCbs() : null)
+        );
     }
 
     /**
