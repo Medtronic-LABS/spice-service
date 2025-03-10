@@ -98,7 +98,7 @@ public class RegistrationServiceImpl implements RegistrationService {
         }
 
         followUpService.deleteNcdCallRegister(new FollowUpDTO(response.getMemberId(), AppointmentType.SCREENED));
-        followUpService.transferCallRegisters(response.getMemberId(), request.getHealthFacilityFhirId());
+        followUpService.transferCallRegisters(response.getPatientId(), request.getHealthFacilityFhirId());
         return response;
         
     }

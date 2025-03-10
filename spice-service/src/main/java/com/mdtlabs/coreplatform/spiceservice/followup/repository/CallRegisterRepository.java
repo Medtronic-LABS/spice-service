@@ -651,10 +651,8 @@ public interface CallRegisterRepository extends JpaRepository<CallRegister, Long
      * This method used to retrieve list of call register entities based on the patient id and site id
      * </p>
      *
-     * @param patientReference patient id to fetch call registers.
-     * @param siteReference site id to fetch call registers
+     * @param patientId patient id to fetch call registers.
      * @return the list of call register entities
      */
-    List<CallRegister> findByPatientIdAndReferredSiteIdAndIsDeletedFalseAndIsCompletedFalse(String patientReference,
-                                                                                            String siteReference);
+    List<CallRegister> findByPatientIdAndIsDeletedFalse(String patientId);
 }

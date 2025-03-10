@@ -159,7 +159,7 @@ public class PatientTransferServiceImpl implements PatientTransferService {
                 requestDTO.setPatientReference(patientTransfer.getPatientFhirId());
                 requestDTO.setTransferSite(patientTransfer.getTransferSite().getFhirId());
                 requestDTO.setProvenance(patientTransferDto.getProvenance());
-                requestDTO.setMemberId(patientTransferDto.getMemberReference());
+                requestDTO.setMemberId(patientTransferDto.getMemberReference()); //patientReference
                 patientTransfer.setTenantId(UserSelectedTenantContextHolder.get());
                 this.updatePatientRecords(requestDTO, patientTransfer.getTenantId());
                 break;
