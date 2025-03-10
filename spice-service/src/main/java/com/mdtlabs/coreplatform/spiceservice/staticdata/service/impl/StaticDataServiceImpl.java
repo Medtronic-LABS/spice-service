@@ -348,9 +348,9 @@ public class StaticDataServiceImpl implements StaticDataService {
         modelMapper.getConfiguration().setMatchingStrategy(MatchingStrategies.STRICT);
         response.setFrequency(modelMapper.map(metaRepository.findByCategoryAndIsDeletedFalseAndIsActiveTrue(Constants.MEDICATION_FREQUENCY), new TypeToken<List<FrequencyDTO>>() {
         }.getType()));
-        userResponse.setSupervisor(userServiceApiInterface
-                .getPeerSupervisorsByUserId(CommonUtil.getAuthToken(), userDTO.getClient(),
-                        userDTO.getId()));
+//        userResponse.setSupervisor(userServiceApiInterface
+//                .getPeerSupervisorsByUserId(CommonUtil.getAuthToken(), userDTO.getClient(),
+//                        userDTO.getId()));
         response.setMenu(getUserMenus(userDTO.getRoles().stream().toList()));
         response.setUserProfile(userResponse);
         response.setSmartAncEnabled(isSmartAnc);
