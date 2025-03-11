@@ -155,7 +155,7 @@ public class ImmunisationServiceImpl implements ImmunisationService {
      */
     private void createImmunisationFollowUp(ImmunisationSummaryDTO summaryDTO) {
         boolean hasNextVaccinationDate = Objects.nonNull(summaryDTO.getNextVaccinationDate());
-        closeFollowUps(summaryDTO.getMemberId(), List.of(Constants.IMMUNISATION), List.of(AppointmentType.HH_VISIT));
+        closeFollowUps(summaryDTO.getMemberId(), List.of(Constants.IMMUNISATION), List.of(AppointmentType.MEDICAL_REVIEW));
 
         if (hasNextVaccinationDate) {
             createFollowUp(summaryDTO);
@@ -190,7 +190,7 @@ public class ImmunisationServiceImpl implements ImmunisationService {
         followUpDTO.setNextVisitDate(summaryDTO.getNextVaccinationDate());
         followUpDTO.setEncounterDate(summaryDTO.getProvenance().getModifiedDate());
         followUpDTO.setMemberId(summaryDTO.getMemberId());
-        followUpDTO.setType(AppointmentType.HH_VISIT);
+        followUpDTO.setType(AppointmentType.MEDICAL_REVIEW);
         followUpDTO.setEncounterId(summaryDTO.getEncounterId());
         followUpDTO.setVillageId(summaryDTO.getVillageId());
         followUpDTO.setFirstInteractionMode(InteractionMode.MEDICAL_REVIEW);
