@@ -1,6 +1,9 @@
 package com.mdtlabs.coreplatform.spiceservice.assessment.service;
 
 import com.mdtlabs.coreplatform.spiceservice.common.dto.AssessmentDTO;
+import com.mdtlabs.coreplatform.spiceservice.common.dto.CBSNotificationDTO;
+
+import java.util.Set;
 
 /**
  * Service interface for managing assessments.
@@ -70,5 +73,14 @@ public interface AssessmentService {
 	 * @param peerSupervisorId The unique identifier of the peer supervisor whose CBS notifications need to be updated.
 	 */
 	void updateCbsNotification(Long peerSupervisorId);
+
+	/**
+	 * Fetches CBS (Community-Based Surveillance) notifications for a given peer supervisor.
+	 *
+	 * @param peerSupervisorId The unique identifier of the peer supervisor.
+	 * @return A list of CBSNotificationDTO objects containing CBS notifications.
+	 */
+	Set<CBSNotificationDTO> fetchCbsNotification(Long peerSupervisorId);
+
 
 }

@@ -9,6 +9,7 @@ import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestHeader;
+import org.springframework.web.bind.annotation.RequestParam;
 
 import com.mdtlabs.coreplatform.commonservice.common.Constants;
 import com.mdtlabs.coreplatform.commonservice.common.model.dto.SearchRequestDTO;
@@ -42,6 +43,21 @@ public interface UserServiceApiInterface {
     @PostMapping("/user/user-villages/{userId}")
     public ResponseEntity<UserResponseDTO> getUserVillages(@RequestHeader(Constants.AUTHORIZATION) String authorization,
                                                            @RequestHeader(Constants.HEADER_CLIENT) String client, @PathVariable("userId") Long userId);
+
+    /**
+     * Retrieves the user associated with a given ids.
+     * <p>
+     * This method sends a POST request to the user-service toall the users based on ids
+     * </p>
+     *
+     * @param authorization The authorization token to be included in the request header.
+     * @param client        The client information to be included in the request header.
+     * @param userIds       The ID of the user whose villages are to be retrieved.
+     * @return A {@link ResponseEntity} containing a {@link UserResponseDTO} with the user's village information.
+     */
+    @PostMapping("/user/users")
+    public ResponseEntity<List<UserResponseDTO>> getUsers(@RequestHeader(Constants.AUTHORIZATION) String authorization,
+                                                           @RequestHeader(Constants.HEADER_CLIENT) String client, @RequestParam("userIds") List<Long> userIds);
 
     /**
      * Retrieves all mobile users.

@@ -3,6 +3,9 @@ package com.mdtlabs.coreplatform.spiceservice.assessment.controller;
 import com.mdtlabs.coreplatform.spiceservice.assessment.service.AssessmentService;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.AssessmentDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.CBSNotificationDTO;
+
+import java.util.Set;
+
 import com.mdtlabs.coreplatform.spiceservice.message.SuccessCode;
 import com.mdtlabs.coreplatform.spiceservice.message.SuccessResponse;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -15,9 +18,6 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 import org.springframework.web.bind.annotation.PathVariable;
 
-import com.mdtlabs.coreplatform.spiceservice.assessment.service.AssessmentService;
-import com.mdtlabs.coreplatform.spiceservice.common.dto.AssessmentDTO;
-import com.mdtlabs.coreplatform.spiceservice.common.enumeration.AppointmentType;
 
 /**
  * Controller for handling assessment-related operations.
@@ -91,5 +91,16 @@ public class AssessmentController {
     public SuccessResponse<String> updateCbsNotification(@PathVariable Long peerSupervisorId) {
         assessmentService.updateCbsNotification(peerSupervisorId);
         return new SuccessResponse<>(SuccessCode.UPDATE_CBSURVEILLANCE_UPDATE, HttpStatus.OK);
+    }
+
+    /**
+     * Fetches CBS (Community-Based Surveillance) notifications for a given peer supervisor.
+     *
+     * @param peerSupervisorId The unique identifier of the peer supervisor.
+     * @return A list of CBSNotificationDTO objects containing CBS notifications.
+     */
+    @PostMapping("/cbs-notification/{peerSupervisorId}")
+    public Set<CBSNotificationDTO> fetchCbsNotification(@PathVariable Long peerSupervisorId) {
+        return assessmentService.fetchCbsNotification(peerSupervisorId);
     }
 }

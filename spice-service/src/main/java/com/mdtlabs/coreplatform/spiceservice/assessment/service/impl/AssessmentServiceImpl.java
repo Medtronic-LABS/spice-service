@@ -4,10 +4,15 @@ import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Date;
 import java.util.List;
+import java.util.Set;
+import java.util.HashSet;
+import java.util.Map;
+import java.util.HashMap;
 import java.util.Objects;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
 
+import com.mdtlabs.coreplatform.spiceservice.common.dto.*;
 import org.modelmapper.ModelMapper;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
@@ -35,20 +40,6 @@ import com.mdtlabs.coreplatform.spiceservice.common.Constants;
 import com.mdtlabs.coreplatform.spiceservice.common.Repository.RedRiskNotificationRepository;
 import com.mdtlabs.coreplatform.spiceservice.common.RiskAlgorithm;
 import com.mdtlabs.coreplatform.spiceservice.common.RiskLevelAlgorithm;
-import com.mdtlabs.coreplatform.spiceservice.common.dto.AssessmentDTO;
-import com.mdtlabs.coreplatform.spiceservice.common.dto.BpLogDTO;
-import com.mdtlabs.coreplatform.spiceservice.common.dto.CBSDTO;
-import com.mdtlabs.coreplatform.spiceservice.common.dto.FollowUpDTO;
-import com.mdtlabs.coreplatform.spiceservice.common.dto.GlucoseLogDTO;
-import com.mdtlabs.coreplatform.spiceservice.common.dto.HouseholdMemberDTO;
-import com.mdtlabs.coreplatform.spiceservice.common.dto.MentalHealthDTO;
-import com.mdtlabs.coreplatform.spiceservice.common.dto.PregnancyDetailsDTO;
-import com.mdtlabs.coreplatform.spiceservice.common.dto.PregnancyInfo;
-import com.mdtlabs.coreplatform.spiceservice.common.dto.RequestDTO;
-import com.mdtlabs.coreplatform.spiceservice.common.dto.RiskAlgorithmDTO;
-import com.mdtlabs.coreplatform.spiceservice.common.dto.ScreeningLog;
-import com.mdtlabs.coreplatform.spiceservice.common.dto.ScreeningLogRequestDTO;
-import com.mdtlabs.coreplatform.spiceservice.common.dto.SymptomDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.pregnancy.PregnancySymptomDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.enumeration.AppointmentType;
 import com.mdtlabs.coreplatform.spiceservice.common.enumeration.InteractionMode;
@@ -1004,5 +995,70 @@ public class AssessmentServiceImpl implements AssessmentService {
         }
         cbSurveillances.forEach(cbSurveillance -> cbSurveillance.setViewed(Constants.BOOLEAN_TRUE));
         cbSurveillanceRepository.saveAll(cbSurveillances);
+    }
+
+    /**
+     * Fetches CBS notifications for the peer supervisor that are not yet viewed.
+     *
+     * @param peerSuperVisorId The ID of the peer supervisor for whom notifications need to be fetched.
+     * @return A list of CBSNotificationDTO objects containing notifiable condition details.
+     */
+    @Override
+    public Set<CBSNotificationDTO> fetchCbsNotification(Long peerSuperVisorId) {
+
+        List<CBSurveillance> cbSurveillances = cbSurveillanceRepository.findByPeerSupervisorIdAndIsViewedFalse(peerSuperVisorId);
+        List<String> memberIds = new ArrayList<>();
+        List<Long> chwIds = new ArrayList<>();
+        Map<String, HouseholdMemberDTO> memberDTOMap = new HashMap<>();
+        Map<Long, UserResponseDTO> chwDTOMap = new HashMap<>();
+
+        cbSurveillances.stream()
+                .forEach(cbSurveillance -> {
+                    chwIds.add(cbSurveillance.getChwId());
+                    memberIds.add(cbSurveillance.getMemberId());
+                });
+
+        fhirServiceApiInterface.getHouseholdMemberByIds(CommonUtil.getAuthToken(), CommonUtil.getClient(), memberIds)
+                .forEach(member -> {memberDTOMap.put(member.getId(), member);
+                });
+
+        userApiInterface.getUsers(CommonUtil.getAuthToken(), CommonUtil.getClient(), chwIds).getBody()
+                .forEach(chwUser -> {chwDTOMap.put(chwUser.getId(), chwUser);
+                });
+        return mapHouseholdMembersToNotifications(memberDTOMap, chwDTOMap, cbSurveillances);
+    }
+
+    /**
+     * Maps a list of CBSurveillance records to CBSNotificationDTOs by matching their member ID
+     * with the corresponding HouseholdMemberDTO and CHW details.
+     *
+     * @param memberDTOMap        Map of member IDs to HouseholdMemberDTOs
+     * @param chwDTOMap           Map of CHW IDs to UserResponseDTOs
+     * @param cbSurveillances     List of CBSurveillance records
+     * @return List of CBSNotificationDTOs containing mapped notification details
+     */
+    private Set<CBSNotificationDTO> mapHouseholdMembersToNotifications(Map<String, HouseholdMemberDTO> memberDTOMap,
+                                                                        Map<Long, UserResponseDTO> chwDTOMap, List<CBSurveillance> cbSurveillances) {
+        Set<CBSNotificationDTO> cbsNotificationDTOS = new HashSet<>();
+
+        for (CBSurveillance cbSurveillance : cbSurveillances) {
+            CBSNotificationDTO cbsNotification = new CBSNotificationDTO();
+            HouseholdMemberDTO householdMemberDTO = memberDTOMap.get(cbSurveillance.getMemberId());
+            UserResponseDTO userResponseDTO = chwDTOMap.get(cbSurveillance.getChwId());
+
+            cbsNotification.setMemberName(householdMemberDTO.getName());
+            cbsNotification.setMemberPhoneNumber(householdMemberDTO.getPhoneNumber());
+            cbsNotification.setVillageName(householdMemberDTO.getVillage());
+            cbsNotification.setCountryCode(userResponseDTO.getCountryCode());
+            cbsNotification.setChwName(StringUtil.constructString(
+                    Objects.nonNull(userResponseDTO.getFirstName()) ? userResponseDTO.getFirstName() : Constants.EMPTY,
+                    Objects.nonNull(userResponseDTO.getMiddleName()) ? userResponseDTO.getMiddleName() : Constants.EMPTY,
+                    Objects.nonNull(userResponseDTO.getLastName()) ? userResponseDTO.getLastName() : Constants.EMPTY
+            ));
+            cbsNotification.setChwPhoneNumber(userResponseDTO.getPhoneNumber());
+            cbsNotification.setNotifiableConditions(cbSurveillance.getNotifiableConditions());
+            cbsNotificationDTOS.add(cbsNotification);
+        }
+        return cbsNotificationDTOS;
     }
 }

@@ -7,16 +7,12 @@ import com.mdtlabs.coreplatform.commonservice.common.model.entity.BaseEntity;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.Table;
-import lombok.AllArgsConstructor;
 import lombok.Data;
-import lombok.NoArgsConstructor;
 
 import java.util.List;
 
 @Data
 @Entity
-@AllArgsConstructor
-@NoArgsConstructor
 @Table(name = TableConstants.TABLE_CBSURVEILLANCE)
 public class CBSurveillance extends BaseEntity {
 

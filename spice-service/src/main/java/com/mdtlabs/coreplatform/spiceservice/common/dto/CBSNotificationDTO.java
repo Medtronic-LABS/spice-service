@@ -12,5 +12,6 @@ public class CBSNotificationDTO {
     private String villageName;
     private String chwName;
     private String chwPhoneNumber;
+    private String countryCode;
     private List<String> notifiableConditions;
 }

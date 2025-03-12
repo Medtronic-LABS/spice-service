@@ -12,8 +12,8 @@ import java.util.List;
  * In query annotation (nativeQuery = true), the below query perform like SQL.
  * Otherwise it performs like HQL.
  *
- *@since Mar 10, 2025
- *@author Dhanalakshmi Muniyan
+ * @since Mar 10, 2025
+ * @author Dhanalakshmi Muniyan
  */
 @Repository
 public interface CBSurveillanceRepository extends JpaRepository<CBSurveillance, Long> {
