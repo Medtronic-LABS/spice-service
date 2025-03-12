@@ -13,6 +13,7 @@ import com.mdtlabs.coreplatform.commonservice.common.model.dto.SmsDTO;
 import com.mdtlabs.coreplatform.commonservice.common.model.dto.UserResponseDTO;
 import com.mdtlabs.coreplatform.commonservice.common.model.entity.RedRiskNotification;
 import com.mdtlabs.coreplatform.commonservice.common.model.entity.SMSTemplate;
+import com.mdtlabs.coreplatform.spiceservice.common.dto.*;
 import com.mdtlabs.coreplatform.spiceservice.common.model.CBSurveillance;
 import com.mdtlabs.coreplatform.spiceservice.apiinterface.NotificationApiInterface;
 import com.mdtlabs.coreplatform.spiceservice.apiinterface.UserServiceApiInterface;
@@ -20,23 +21,9 @@ import com.mdtlabs.coreplatform.spiceservice.apiinterface.AdminServiceApiInterfa
 import com.mdtlabs.coreplatform.spiceservice.common.Constants;
 import com.mdtlabs.coreplatform.spiceservice.common.RiskAlgorithm;
 import com.mdtlabs.coreplatform.spiceservice.common.RiskLevelAlgorithm;
-import com.mdtlabs.coreplatform.spiceservice.common.dto.BpLogDTO;
-import com.mdtlabs.coreplatform.spiceservice.common.dto.CBSNotificationDTO;
-import com.mdtlabs.coreplatform.spiceservice.common.dto.FollowUpDTO;
-import com.mdtlabs.coreplatform.spiceservice.common.dto.HouseholdMemberDTO;
-import com.mdtlabs.coreplatform.spiceservice.common.dto.MentalHealthDTO;
-import com.mdtlabs.coreplatform.spiceservice.common.dto.PregnancyDetailsDTO;
-import com.mdtlabs.coreplatform.spiceservice.common.dto.PregnancyInfo;
-import com.mdtlabs.coreplatform.spiceservice.common.dto.RequestDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.enumeration.InteractionMode;
-import com.mdtlabs.coreplatform.spiceservice.common.dto.GlucoseLogDTO;
-import com.mdtlabs.coreplatform.spiceservice.common.dto.RiskAlgorithmDTO;
-import com.mdtlabs.coreplatform.spiceservice.common.dto.CBSDTO;
-import com.mdtlabs.coreplatform.spiceservice.common.dto.ScreeningLogRequestDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.pregnancy.PregnancySymptomDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.model.CallRegister;
-import com.mdtlabs.coreplatform.spiceservice.common.dto.ScreeningLog;
-import com.mdtlabs.coreplatform.spiceservice.common.dto.SymptomDTO;
 import com.mdtlabs.coreplatform.spiceservice.customizedmodules.service.CustomizedModulesService;
 import com.mdtlabs.coreplatform.spiceservice.followup.repository.CallRegisterRepository;
 import com.mdtlabs.coreplatform.spiceservice.followup.service.FollowUpService;
@@ -48,7 +35,6 @@ import org.springframework.stereotype.Service;
 import com.mdtlabs.coreplatform.commonservice.common.CommonUtil;
 import com.mdtlabs.coreplatform.spiceservice.apiinterface.FhirServiceApiInterface;
 import com.mdtlabs.coreplatform.spiceservice.assessment.service.AssessmentService;
-import com.mdtlabs.coreplatform.spiceservice.common.dto.AssessmentDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.enumeration.AppointmentType;
 import com.mdtlabs.coreplatform.spiceservice.common.Repository.RedRiskNotificationRepository;
 import com.mdtlabs.coreplatform.spiceservice.assessment.repo.CBSurveillanceRepository;
@@ -60,6 +46,7 @@ import java.util.Objects;
 import java.util.Arrays;
 import java.util.Date;
 import java.util.stream.Collectors;
+import java.util.stream.Stream;
 
 /**
  * Implementation of the AssessmentService interface.
@@ -166,8 +153,8 @@ public class AssessmentServiceImpl implements AssessmentService {
         List<CBSurveillance> cbSurveillances = new ArrayList<>();
 
         for (CBSDTO cbsDetail : cbsDetailsList) {
-            if (Objects.nonNull(cbsDetail) && Objects.nonNull(cbsDetail.getNotifiableConditions())
-                    && !cbsDetail.getNotifiableConditions().isEmpty()) {
+            if (Objects.nonNull(cbsDetail.getNotifiableConditions()) &&
+                    !cbsDetail.getNotifiableConditions().isEmpty()) {
                 CBSurveillance cbSurveillance = new CBSurveillance();
                 if(Objects.isNull(assessmentDTO.getPeerSupervisorId())) {
                     throw new SpiceValidation(16015);
@@ -200,16 +187,20 @@ public class AssessmentServiceImpl implements AssessmentService {
      * @return A list of CBSDTOs extracted from the assessment.
      */
     private List<CBSDTO> extractCBSDTOs(AssessmentDTO assessmentDTO) {
-        return Arrays.asList(
-                (assessmentDTO.getAssessmentDetails() != null && assessmentDTO.getAssessmentDetails().getPncNeonatal() != null ? assessmentDTO.getAssessmentDetails().getPncNeonatal().getCbs() : null),
-                (assessmentDTO.getAssessmentDetails() != null && assessmentDTO.getAssessmentDetails().getPncChild() != null ? assessmentDTO.getAssessmentDetails().getPncChild().getCbs() : null),
-                (assessmentDTO.getAssessmentDetails() != null && assessmentDTO.getAssessmentDetails().getOtherSymptoms() != null && assessmentDTO.getAssessmentDetails().getOtherSymptoms().getFever() != null ? assessmentDTO.getAssessmentDetails().getOtherSymptoms().getFever().getCbs() : null),
-                (assessmentDTO.getAssessmentDetails() != null && assessmentDTO.getAssessmentDetails().getIccm() != null && assessmentDTO.getAssessmentDetails().getIccm().getDiarrhoea() != null ? assessmentDTO.getAssessmentDetails().getIccm().getDiarrhoea().getCbs() : null),
-                (assessmentDTO.getAssessmentDetails() != null && assessmentDTO.getAssessmentDetails().getIccm() != null && assessmentDTO.getAssessmentDetails().getIccm().getFever() != null ? assessmentDTO.getAssessmentDetails().getIccm().getFever().getCbs() : null),
-                (assessmentDTO.getAssessmentDetails() != null && assessmentDTO.getAssessmentDetails().getAnc() != null ? assessmentDTO.getAssessmentDetails().getAnc().getCbs() : null),
-                (assessmentDTO.getAssessmentDetails() != null ? assessmentDTO.getAssessmentDetails().getCbs() : null)
-        );
+        return Stream.of(
+                        assessmentDTO.getAssessmentDetails().getPncNeonatal() != null ? assessmentDTO.getAssessmentDetails().getPncNeonatal().getCbs() : null,
+                        assessmentDTO.getAssessmentDetails().getPncChild() != null ? assessmentDTO.getAssessmentDetails().getPncChild().getCbs() : null,
+                        assessmentDTO.getAssessmentDetails().getOtherSymptoms() != null && assessmentDTO.getAssessmentDetails().getOtherSymptoms().getFever() != null ? assessmentDTO.getAssessmentDetails().getOtherSymptoms().getFever().getCbs() : null,
+                        assessmentDTO.getAssessmentDetails().getIccm() != null && assessmentDTO.getAssessmentDetails().getIccm().getDiarrhoea() != null ? assessmentDTO.getAssessmentDetails().getIccm().getDiarrhoea().getCbs() : null,
+                        assessmentDTO.getAssessmentDetails().getIccm() != null && assessmentDTO.getAssessmentDetails().getIccm().getFever() != null ? assessmentDTO.getAssessmentDetails().getIccm().getFever().getCbs() : null,
+                        assessmentDTO.getAssessmentDetails().getAnc() != null ? assessmentDTO.getAssessmentDetails().getAnc().getCbs() : null,
+                        assessmentDTO.getAssessmentDetails().getCbs()
+                )
+                .filter(Objects::nonNull)
+                .collect(Collectors.toList());
+
     }
+
 
     /**
      * Sets the referral ticket type for the assessment based on the assessment type.
@@ -989,5 +980,21 @@ public class AssessmentServiceImpl implements AssessmentService {
         }
         callRegister.setReferredSiteId(assessmentDTO.getAssessmentOrganizationId());
         followUpService.addCallRegister(callRegister, Boolean.TRUE);
+    }
+
+    /**
+     * Updates CBS notifications for a peer supervisor, marking all unviewed notifications as viewed.
+     *
+     * @param peerSupervisorId The ID of the peer supervisor whose notifications will be updated.
+     * @throws DataNotFoundException If no pending notifications are found for the given supervisor ID.
+     */
+    @Override
+    public void updateCbsNotification(Long peerSupervisorId) {
+        List<CBSurveillance> cbSurveillances = cbSurveillanceRepository.findByPeerSupervisorIdAndIsViewedFalse(peerSupervisorId);
+        if (Objects.isNull(cbSurveillances) || cbSurveillances.isEmpty()) {
+            throw new DataNotFoundException(20008);
+        }
+        cbSurveillances.forEach(cbSurveillance -> cbSurveillance.setViewed(Constants.BOOLEAN_TRUE));
+        cbSurveillanceRepository.saveAll(cbSurveillances);
     }
 }

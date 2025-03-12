@@ -64,5 +64,11 @@ public interface AssessmentService {
 	 */
 	void createGlucoseLog(AssessmentDTO assessmentDTO);
 
+	/**
+	 * Updates CBS (Community-Based Surveillance) notifications for a given peer supervisor.
+	 *
+	 * @param peerSupervisorId The unique identifier of the peer supervisor whose CBS notifications need to be updated.
+	 */
+	void updateCbsNotification(Long peerSupervisorId);
 
 }
