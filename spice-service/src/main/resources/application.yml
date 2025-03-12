@@ -70,6 +70,7 @@ app:
    app-version: ${APP_VERSION}
    retry-call-attempts: ${RETRY_CALL_ATTEMPTS:5}
    notification-service: ${NOTIFICATION_SERVICE}
+   offline-service: ${OFFLINE_SERVICE}
    enable-red-risk-notification: ${ENABLE_RED_RISK_NOTIFICATION:true}
    allowed-origins: ${ALLOWED_ORIGINS:*}
    domain-name: ${DOMAIN_NAME}
