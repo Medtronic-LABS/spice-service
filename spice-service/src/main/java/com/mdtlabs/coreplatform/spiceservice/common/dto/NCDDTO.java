@@ -1,0 +1,17 @@
+package com.mdtlabs.coreplatform.spiceservice.common.dto;
+
+import lombok.Data;
+
+/**
+ * <p>
+ * This is a DTO class for NCD and signsAndSymptoms.
+ * </p>
+ *
+ * @Author Arathi Prabakaran Created on March 11, 2025.
+ */
+@Data
+public class NCDDTO {
+
+    private NCDDetails ncdDetails;
+    private SignsAndSymptomsDTO signsAndSymptoms;
+}

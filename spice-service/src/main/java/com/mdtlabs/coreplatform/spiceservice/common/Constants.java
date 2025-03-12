@@ -4,6 +4,8 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 
+import jakarta.persistence.Cache;
+
 import lombok.Getter;
 import lombok.Setter;
 
@@ -25,6 +27,7 @@ public class Constants {
     public static final String STRING_ONE = "1";
     public static final Long LONG_ONE = 1L;
     public static final String APPOINTMENT_TYPES = "appointmentTypes";
+
 
     public Constants() {
     }
@@ -221,6 +224,8 @@ public class Constants {
             Map.of(NAME, "Passport Number", VALUE, CLIENT_REGISTRY_PASSPORT),
             Map.of(NAME, "Birth Certificate", VALUE, CLIENT_REGISTRY_BIRTH_CERTIFICATE)
     );
+
+    public static final List<String> COMMON_FOLLOW_UP_WORKFLOWS = List.of(TB, FAMILY_PLANNING, NCD);
 
     public static final String WORKFLOW_SCREENING = "Screening";
     public static final String WORKFLOW_ENROLLMENT = "Enrollment";

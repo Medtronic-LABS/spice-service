@@ -1,52 +1,63 @@
 package com.mdtlabs.coreplatform.spiceservice.assessment.service.impl;
 
-import com.mdtlabs.coreplatform.commonservice.common.exception.SpiceValidation;
-import com.mdtlabs.coreplatform.commonservice.common.model.dto.MetaDataDTO;
-import com.mdtlabs.coreplatform.commonservice.common.model.dto.VillageDTO;
-import com.mdtlabs.coreplatform.commonservice.common.util.StringUtil;
-import com.mdtlabs.coreplatform.commonservice.common.util.DateUtil;
-import com.mdtlabs.coreplatform.commonservice.common.contexts.UserContextHolder;
-import com.mdtlabs.coreplatform.commonservice.common.contexts.UserSelectedTenantContextHolder;
-import com.mdtlabs.coreplatform.commonservice.common.exception.DataNotFoundException;
-import com.mdtlabs.coreplatform.commonservice.common.logger.Logger;
-import com.mdtlabs.coreplatform.commonservice.common.model.dto.SmsDTO;
-import com.mdtlabs.coreplatform.commonservice.common.model.dto.UserResponseDTO;
-import com.mdtlabs.coreplatform.commonservice.common.model.entity.RedRiskNotification;
-import com.mdtlabs.coreplatform.commonservice.common.model.entity.SMSTemplate;
-import com.mdtlabs.coreplatform.spiceservice.common.dto.*;
-import com.mdtlabs.coreplatform.spiceservice.common.model.CBSurveillance;
-import com.mdtlabs.coreplatform.spiceservice.apiinterface.NotificationApiInterface;
-import com.mdtlabs.coreplatform.spiceservice.apiinterface.UserServiceApiInterface;
-import com.mdtlabs.coreplatform.spiceservice.apiinterface.AdminServiceApiInterface;
-import com.mdtlabs.coreplatform.spiceservice.common.Constants;
-import com.mdtlabs.coreplatform.spiceservice.common.RiskAlgorithm;
-import com.mdtlabs.coreplatform.spiceservice.common.RiskLevelAlgorithm;
-import com.mdtlabs.coreplatform.spiceservice.common.enumeration.InteractionMode;
-import com.mdtlabs.coreplatform.spiceservice.common.dto.pregnancy.PregnancySymptomDTO;
-import com.mdtlabs.coreplatform.spiceservice.common.model.CallRegister;
-import com.mdtlabs.coreplatform.spiceservice.customizedmodules.service.CustomizedModulesService;
-import com.mdtlabs.coreplatform.spiceservice.followup.repository.CallRegisterRepository;
-import com.mdtlabs.coreplatform.spiceservice.followup.service.FollowUpService;
+import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.Date;
+import java.util.List;
+import java.util.Objects;
+import java.util.stream.Collectors;
+import java.util.stream.Stream;
+
 import org.modelmapper.ModelMapper;
-import com.mdtlabs.coreplatform.spiceservice.staticdata.service.StaticDataService;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 
 import com.mdtlabs.coreplatform.commonservice.common.CommonUtil;
+import com.mdtlabs.coreplatform.commonservice.common.contexts.UserContextHolder;
+import com.mdtlabs.coreplatform.commonservice.common.contexts.UserSelectedTenantContextHolder;
+import com.mdtlabs.coreplatform.commonservice.common.exception.DataNotFoundException;
+import com.mdtlabs.coreplatform.commonservice.common.exception.SpiceValidation;
+import com.mdtlabs.coreplatform.commonservice.common.logger.Logger;
+import com.mdtlabs.coreplatform.commonservice.common.model.dto.MetaDataDTO;
+import com.mdtlabs.coreplatform.commonservice.common.model.dto.SmsDTO;
+import com.mdtlabs.coreplatform.commonservice.common.model.dto.UserResponseDTO;
+import com.mdtlabs.coreplatform.commonservice.common.model.entity.RedRiskNotification;
+import com.mdtlabs.coreplatform.commonservice.common.model.entity.SMSTemplate;
+import com.mdtlabs.coreplatform.commonservice.common.util.DateUtil;
+import com.mdtlabs.coreplatform.commonservice.common.util.StringUtil;
+import com.mdtlabs.coreplatform.spiceservice.apiinterface.AdminServiceApiInterface;
 import com.mdtlabs.coreplatform.spiceservice.apiinterface.FhirServiceApiInterface;
-import com.mdtlabs.coreplatform.spiceservice.assessment.service.AssessmentService;
-import com.mdtlabs.coreplatform.spiceservice.common.enumeration.AppointmentType;
-import com.mdtlabs.coreplatform.spiceservice.common.Repository.RedRiskNotificationRepository;
+import com.mdtlabs.coreplatform.spiceservice.apiinterface.NotificationApiInterface;
+import com.mdtlabs.coreplatform.spiceservice.apiinterface.UserServiceApiInterface;
 import com.mdtlabs.coreplatform.spiceservice.assessment.repo.CBSurveillanceRepository;
-
-
-import java.util.ArrayList;
-import java.util.List;
-import java.util.Objects;
-import java.util.Arrays;
-import java.util.Date;
-import java.util.stream.Collectors;
-import java.util.stream.Stream;
+import com.mdtlabs.coreplatform.spiceservice.assessment.service.AssessmentService;
+import com.mdtlabs.coreplatform.spiceservice.common.Constants;
+import com.mdtlabs.coreplatform.spiceservice.common.Repository.RedRiskNotificationRepository;
+import com.mdtlabs.coreplatform.spiceservice.common.RiskAlgorithm;
+import com.mdtlabs.coreplatform.spiceservice.common.RiskLevelAlgorithm;
+import com.mdtlabs.coreplatform.spiceservice.common.dto.AssessmentDTO;
+import com.mdtlabs.coreplatform.spiceservice.common.dto.BpLogDTO;
+import com.mdtlabs.coreplatform.spiceservice.common.dto.CBSDTO;
+import com.mdtlabs.coreplatform.spiceservice.common.dto.FollowUpDTO;
+import com.mdtlabs.coreplatform.spiceservice.common.dto.GlucoseLogDTO;
+import com.mdtlabs.coreplatform.spiceservice.common.dto.HouseholdMemberDTO;
+import com.mdtlabs.coreplatform.spiceservice.common.dto.MentalHealthDTO;
+import com.mdtlabs.coreplatform.spiceservice.common.dto.PregnancyDetailsDTO;
+import com.mdtlabs.coreplatform.spiceservice.common.dto.PregnancyInfo;
+import com.mdtlabs.coreplatform.spiceservice.common.dto.RequestDTO;
+import com.mdtlabs.coreplatform.spiceservice.common.dto.RiskAlgorithmDTO;
+import com.mdtlabs.coreplatform.spiceservice.common.dto.ScreeningLog;
+import com.mdtlabs.coreplatform.spiceservice.common.dto.ScreeningLogRequestDTO;
+import com.mdtlabs.coreplatform.spiceservice.common.dto.SymptomDTO;
+import com.mdtlabs.coreplatform.spiceservice.common.dto.pregnancy.PregnancySymptomDTO;
+import com.mdtlabs.coreplatform.spiceservice.common.enumeration.AppointmentType;
+import com.mdtlabs.coreplatform.spiceservice.common.enumeration.InteractionMode;
+import com.mdtlabs.coreplatform.spiceservice.common.model.CBSurveillance;
+import com.mdtlabs.coreplatform.spiceservice.common.model.CallRegister;
+import com.mdtlabs.coreplatform.spiceservice.customizedmodules.service.CustomizedModulesService;
+import com.mdtlabs.coreplatform.spiceservice.followup.repository.CallRegisterRepository;
+import com.mdtlabs.coreplatform.spiceservice.followup.service.FollowUpService;
+import com.mdtlabs.coreplatform.spiceservice.staticdata.service.StaticDataService;
 
 /**
  * Implementation of the AssessmentService interface.
@@ -287,9 +298,11 @@ public class AssessmentServiceImpl implements AssessmentService {
             if (Objects.nonNull(assessmentDTO.getAssessmentDetails().getPncChild()) && !Objects.isNull(assessmentDTO.getAssessmentDetails().getPncChild().getCbs()) && !Objects.isNull(assessmentDTO.getAssessmentDetails().getPncChild().getCbs().getFollowUp())) {
                 createCBSFollowUp(assessmentDTO, assessmentDTO.getAssessmentDetails().getPncChild().getCbs().getFollowUp());
             }
-        } else if (Constants.TB.equals(referralTicketType) || Constants.FAMILY_PLANNING.equals(referralTicketType)) {
+         }
+        else if (Constants.COMMON_FOLLOW_UP_WORKFLOWS.contains(referralTicketType)) {
             createFollowUp(assessmentDTO);
         }
+
         if (Constants.CBS.equals(referralTicketType) && !Objects.isNull(assessmentDTO.getAssessmentDetails().getCbs().getFollowUp())) {
             createCBSFollowUp(assessmentDTO, assessmentDTO.getAssessmentDetails().getCbs().getFollowUp());
         }
@@ -348,14 +361,9 @@ public class AssessmentServiceImpl implements AssessmentService {
      */
     private void createFollowUp(AssessmentDTO assessmentDTO) {
         boolean isReferred = assessmentDTO.getEncounter().isReferred();
-        boolean isRecovered = Constants.RECOVERED.equals(assessmentDTO.getPatientStatus());
         if (isReferred) {
             createFollowUp(assessmentDTO,
                     AppointmentType.REFERRED, assessmentDTO.getReferredReasons());
-        } else if (isRecovered) {
-            closeFollowUps(assessmentDTO, List.of(assessmentDTO.getReferralTicketType()), List.of(
-                    AppointmentType.REFERRED), null, null);
-
         }
     }
 

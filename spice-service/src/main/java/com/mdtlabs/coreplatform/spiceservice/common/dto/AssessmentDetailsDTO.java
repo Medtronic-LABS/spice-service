@@ -30,4 +30,5 @@ public class AssessmentDetailsDTO {
 
     private CBSDTO cbs;
 
+    private NCDDTO ncd;
 }
