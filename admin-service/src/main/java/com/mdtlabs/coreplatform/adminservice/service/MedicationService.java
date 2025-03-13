@@ -2,9 +2,11 @@ package com.mdtlabs.coreplatform.adminservice.service;
 
 import java.util.List;
 
+import com.mdtlabs.coreplatform.adminservice.message.SuccessResponse;
 import com.mdtlabs.coreplatform.adminservice.model.dto.ClassificationDTO;
 import com.mdtlabs.coreplatform.adminservice.model.dto.DosageFormDTO;
 import com.mdtlabs.coreplatform.adminservice.model.dto.MedicationDTO;
+import com.mdtlabs.coreplatform.adminservice.model.dto.MedicationGroupDTO;
 import com.mdtlabs.coreplatform.adminservice.model.entity.DosageForm;
 import com.mdtlabs.coreplatform.adminservice.model.entity.Medication;
 import com.mdtlabs.coreplatform.commonservice.common.model.dto.ResponseListDTO;
@@ -167,6 +169,16 @@ public interface MedicationService {
     List<DosageFormDTO> getDosageForms();
 
     /**
+     * Retrieves a list of all available Medication Groups.
+     * <p>
+     * This method fetches a comprehensive list of Medication Group available in the system.
+     * </p>
+     *
+     * @return A list of {@link MedicationGroupDTO} entities representing all available Medication Groups.
+     */
+    List<MedicationGroupDTO> getMedicationGroups();
+
+    /**
      * Searches for medications by name.
      * <p>
      * This method allows for searching medications based on their name. It utilizes the {@link SearchRequestDTO} to encapsulate
@@ -180,4 +192,19 @@ public interface MedicationService {
      * @return A {@link ResponseListDTO} of {@link MedicationDTO} representing the medications that match the search criteria.
      */
     ResponseListDTO<MedicationDTO> searchMedicationByName(SearchRequestDTO requestDTO);
+
+    /**
+     * Retrieves all medication details By group Name.
+     * <p>
+     * This method processes a POST request to retrieve details of medications by group. It accepts a {@link SearchRequestDTO}
+     * object as a request parameter. The  method is called
+     * to fetch the list of all medications. The response is wrapped in a {@link SuccessResponse} with the status OK,
+     * including the list of medications and the total count.
+     * </p>
+     *
+     * @param request A {@link SearchRequestDTO} object containing the request parameters.
+     * @return A {@link SuccessResponse<MedicationDTO>} containing the list of medications and the total count.
+     */
+    ResponseListDTO<MedicationDTO> getMedicationsByGroup(SearchRequestDTO request);
+
 }

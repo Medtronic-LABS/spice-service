@@ -60,4 +60,5 @@ public final class FieldConstants {
     public static final String CULTURE_ID = "culture_id";
     public static final String APP_TYPES = "app_types";
 
+    public static final String GROUP_NAME = "group_name";
 }

@@ -15,6 +15,7 @@ import org.springframework.web.bind.annotation.RestController;
 import com.mdtlabs.coreplatform.adminservice.message.SuccessCode;
 import com.mdtlabs.coreplatform.adminservice.message.SuccessResponse;
 import com.mdtlabs.coreplatform.adminservice.model.dto.MedicationDTO;
+import com.mdtlabs.coreplatform.adminservice.model.dto.MedicationGroupDTO;
 import com.mdtlabs.coreplatform.adminservice.model.entity.Classification;
 import com.mdtlabs.coreplatform.adminservice.model.entity.DosageForm;
 import com.mdtlabs.coreplatform.adminservice.model.entity.Medication;
@@ -223,6 +224,27 @@ public class MedicationController {
         return new SuccessResponse<>(SuccessCode.GET_MEDICATIONS, medications.getData(), medications.getTotalCount(),
                 HttpStatus.OK);
     }
+
+
+    /**
+     * Retrieves all medication details By group Name.
+     * <p>
+     * This method processes a POST request to retrieve details of medications by group. It accepts a {@link SearchRequestDTO}
+     * object as a request parameter. The  method is called
+     * to fetch the list of all medications. The response is wrapped in a {@link SuccessResponse} with the status OK,
+     * including the list of medications and the total count.
+     * </p>
+     *
+     * @param requestObject A {@link SearchRequestDTO} object containing the request parameters.
+     * @return A {@link SuccessResponse<MedicationDTO>} containing the list of medications and the total count.
+     */
+    @PostMapping("/list-by-group")
+    public SuccessResponse<MedicationDTO> getMedicationsByGroup(@RequestBody SearchRequestDTO requestObject) {
+        ResponseListDTO<MedicationDTO> medications = medicationService.getMedicationsByGroup(requestObject);
+        return new SuccessResponse<>(SuccessCode.GET_MEDICATIONS_BY_GROUP, medications.getData(), medications.getTotalCount(),
+                HttpStatus.OK);
+    }
+
 
     /**
      * <p>

@@ -63,6 +63,9 @@ public class Medication extends BaseEntity {
     @ManyToOne(fetch = FetchType.LAZY)
     private Category category;
 
+    @Column(name = FieldConstants.GROUP_NAME)
+    private String groupName;
+
     @Data
     public static class Code implements Serializable {
 

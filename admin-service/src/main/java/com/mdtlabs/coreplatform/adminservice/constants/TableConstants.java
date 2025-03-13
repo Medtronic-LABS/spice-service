@@ -22,5 +22,5 @@ public final class TableConstants {
     public static final String MERGE_TABLE_COUNTRY_CLASSIFICATION = "country_classification";
     public static final String TABLE_CULTURE = "culture";
     public static final String TABLE_REGION_CUSTOMIZATION = "country_customization";
-
+    public static final String TABLE_MEDICATION_GROUP = "medication_group";
 }

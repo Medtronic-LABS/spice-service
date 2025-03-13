@@ -33,4 +33,8 @@ public class MedicationDTO {
     private Code codeDetails;
 
     private CategoryDTO category;
+
+    private String groupName;
+
+    private Boolean isGroup;
 }

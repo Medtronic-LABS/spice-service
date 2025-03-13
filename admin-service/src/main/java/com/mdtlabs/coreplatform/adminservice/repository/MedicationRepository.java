@@ -32,6 +32,12 @@ public interface MedicationRepository extends JpaRepository<Medication, Long> {
             + " AND medication.countryId=:countryId AND medication.isDeleted=false AND medication.isActive=true"
             + " ORDER BY medication.name ASC,medication.updatedAt DESC";
 
+    String GET_DISTINCT_MEDICATION_GROUP_NAME = "select distinct (medication.groupName) as groupName from Medication as medication"
+            + " WHERE (COALESCE(:searchTerm) is null or lower(medication.groupName) LIKE"
+            + " CONCAT('%',lower(CAST(:searchTerm AS text)),'%'))"
+            + " AND medication.countryId=:countryId AND medication.isDeleted=false AND medication.isActive=true"
+            + " ORDER BY medication.groupName ASC";
+
 
     String MEDICATION_BY_MANDATORY_FIELDS = "select medication from Medication "
             + "as medication where (:countryId is null or medication.countryId=:countryId)"
@@ -109,6 +115,19 @@ public interface MedicationRepository extends JpaRepository<Medication, Long> {
     Medication findByNameAndIsDeletedFalseAndIsActiveTrue(String name);
 
     /**
+     * Retrieves a Medication entity by its Group Name, ensuring it has not been marked as deleted.
+     * <p>
+     * This method is used to fetch a list of  Medication based on its group name,
+     * provided that the entity has not been marked as deleted. It is particularly useful for operations
+     * that require fetching active medication records by name.
+     * </p>
+     *
+     * @param groupName The groupName of the Medication entities to retrieve.
+     * @return  Medication entities if found and not deleted, null otherwise.
+     */
+    List<Medication> findByGroupNameAndIsDeletedFalseAndIsActiveTrue(String groupName);
+
+    /**
      * Retrieves a paginated list of Medication entities based on search criteria and country ID.
      * <p>
      * This method fetches Medication entities that match the given search term (if any) and belong to a specified country.
@@ -164,6 +183,24 @@ public interface MedicationRepository extends JpaRepository<Medication, Long> {
     @Query(value = GET_MEDICATION_BY_MEDICATION_NAME)
     public List<Medication> searchMedications(@Param(Constants.SEARCH_TERM_FIELD) String searchTerm,
                                               @Param(Constants.COUNTRY_ID) Long countryId);
+
+    /**
+     * Searches for Medication Group Name based on a search term and country ID.
+     * <p>
+     * This method performs a search operation in the Medication entities, filtering them by a provided search term
+     * and country ID. The search term is applied to the group name of the medication, allowing for partial matches.
+     * This is particularly useful for applications that need to offer search functionality across medications
+     * within a specific country. The search is case-insensitive and supports pagination for efficient data retrieval.
+     * </p>
+     *
+     * @param searchTerm The search term used to filter Medication entities by group name. It supports partial matches.
+     * @param countryId  The ID of the country to which the Medication entities must belong.
+     * @return A list of Medication entities that match the search criteria.
+     */
+    @Query(value = GET_DISTINCT_MEDICATION_GROUP_NAME)
+    List<String> searchMedicationByGroupName(@Param(Constants.SEARCH_TERM_FIELD) String searchTerm,
+                                              @Param(Constants.COUNTRY_ID) Long countryId);
+
 
     /**
      * Retrieves a All Medication entity by its ID, ensuring it has not been marked as deleted.
