@@ -11,6 +11,8 @@ public class FamilyPlanningDTO {
 
     private List<String> familyPlanningMethods;
 
+    private String otherFamilyPlanningMethod;
+
     private Boolean hasSideEffects;
 
     private String sideEffectsDescription;
