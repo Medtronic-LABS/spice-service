@@ -258,4 +258,23 @@ public class MedicationController {
     public List<MedicationDTO> searchMedicationByName(@RequestBody List<Long> ids) {
         return medicationService.getMedicationsByIds(ids);
     }
+
+    /**
+     * Retrieves a list of all Medication Group Meta available in the system.
+     * <p>
+     * This method handles a POST request to fetch a list of all Medication Group Meta. It calls the
+     * {@link MedicationService#getMedicationGroups()} method to retrieve the list. Upon successful retrieval,
+     * a {@link SuccessResponse<MedicationGroupDTO>} is returned with a status of OK, including the list of Medication Group
+     * and their total count.
+     * </p>
+     *
+     * @return A {@link SuccessResponse<MedicationGroupDTO>} object with the status OK, containing the list of Medication Group forms and their total count.
+     */
+    @PostMapping("/group-list")
+    public SuccessResponse<MedicationGroupDTO> getMedicationGroups() {
+        List<MedicationGroupDTO> medicationGroups = medicationService.getMedicationGroups();
+        return new SuccessResponse<>(SuccessCode.GET_MEDICATION_GROUP, medicationGroups, Long.valueOf(medicationGroups.size()),
+                HttpStatus.OK);
+    }
+
 }
