@@ -329,6 +329,7 @@ public class MedicationServiceImpl implements MedicationService {
         medication.setBrandName(medicationDTO.getBrandName());
         medication.setClassificationName(medicationDTO.getClassificationName());
         medication.setCodes(setCodes(medicationDTO.getCodeDetails(), medicationDTO.getName()));
+        medication.setGroupName(medicationDTO.getGroupName());
         if (Objects.nonNull(medicationDTO.getCategory())) {
             Category category = new Category();
             category.setId(medicationDTO.getCategory().getId());
