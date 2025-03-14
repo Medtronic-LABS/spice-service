@@ -38,6 +38,8 @@ public class ObservationDTO {
 
     private String patientType;
 
+    private String stringValue;
+
     EncounterDetailsDTO encounter;
 
 }
