@@ -130,6 +130,7 @@ public class FieldConstants {
     public static final String MEDICAL_REVIEW_DATE = "medical_review_date";
     public static final String USER_ID = "user_id";
     public static final String DOSE_CLOSURE_WEEKS  = "dose_closure_weeks";
+    public static final String VACCINE_ORDER = "vaccine_order";
 
     // community profile
     public static final String REGISTER_COMPLETED = "register_completed";

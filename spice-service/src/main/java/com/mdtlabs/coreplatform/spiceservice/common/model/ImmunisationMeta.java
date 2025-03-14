@@ -35,4 +35,10 @@ public class ImmunisationMeta extends BaseEntity {
 
     @Column(name = FieldConstants.DOSE_CLOSURE_WEEKS)
     private Integer doseClosureWeeks;
+
+    @Column(name = FieldConstants.CATEGORY)
+    private String category;
+
+    @Column(name = FieldConstants.VACCINE_ORDER)
+    private Integer vaccineOrder;
 }

@@ -31,4 +31,8 @@ public class ImmunisationDTO {
     private Integer displayOrder;
 
     private Date scheduledDate;
+
+    private Integer vaccineOrder;
+
+    private String category;
 }
