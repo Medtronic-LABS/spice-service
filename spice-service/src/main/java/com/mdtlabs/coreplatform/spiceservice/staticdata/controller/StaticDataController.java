@@ -17,6 +17,7 @@ import com.mdtlabs.coreplatform.spiceservice.message.SuccessCode;
 import com.mdtlabs.coreplatform.spiceservice.message.SuccessResponse;
 import com.mdtlabs.coreplatform.spiceservice.staticdata.service.StaticDataService;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.HttpStatus;
 import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -38,6 +39,9 @@ import org.springframework.web.bind.annotation.RestController;
 public class StaticDataController {
 
     private final StaticDataService staticDataService;
+
+    @Value("${app.app-version}")
+    private String appVersion;
 
     public StaticDataController(StaticDataService staticDataService) {
         this.staticDataService = staticDataService;
@@ -226,7 +230,7 @@ public class StaticDataController {
             return new SuccessResponse<>(SuccessCode.APP_VERSION_UPTODATE, response, HttpStatus.OK);
         }
         return new SuccessResponse<>(SuccessCode.UPDATE_APP_VERSION, response
-                , HttpStatus.OK, appVersionReq);
+                , HttpStatus.OK, appVersion);
     }
 
     /**

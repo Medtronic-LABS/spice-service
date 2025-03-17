@@ -516,6 +516,16 @@ public class HealthFacilityServiceImpl implements HealthFacilityService {
     }
 
     /**
+     * {@inheritDoc}
+     */
+    public HealthFacility getHealthFacilityById(Long id) {
+        if (Objects.isNull(id) || Constants.LONG_ZERO.equals(id)) {
+            throw new BadRequestException(1002);
+        }
+        return healthFacilityRepository.findByIdAndIsDeletedFalseAndIsActiveTrue(id);
+    }
+
+    /**
      * @{inheritDoc}
      */
     @Override
@@ -534,4 +544,12 @@ public class HealthFacilityServiceImpl implements HealthFacilityService {
                 requestDTO.getCountryId());
         return Objects.isNull(sites) ? new ArrayList<>() : sites;
     }
+
+    /**
+     * {@inheritDoc}
+     */
+    public List<String> getAllHealthFacilityIds() {
+        return healthFacilityRepository.getAllHealthFacilityIds();
+    }
+
 }

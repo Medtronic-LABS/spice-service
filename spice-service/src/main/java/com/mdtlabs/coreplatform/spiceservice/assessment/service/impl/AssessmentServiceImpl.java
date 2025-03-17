@@ -2,21 +2,23 @@ package com.mdtlabs.coreplatform.spiceservice.assessment.service.impl;
 
 import java.util.ArrayList;
 import java.util.Arrays;
+import java.util.Calendar;
 import java.util.Date;
-import java.util.List;
-import java.util.Set;
-import java.util.HashSet;
-import java.util.Map;
 import java.util.HashMap;
+import java.util.HashSet;
+import java.util.List;
+import java.util.Map;
 import java.util.Objects;
+import java.util.Set;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
 
-import com.mdtlabs.coreplatform.spiceservice.common.dto.*;
 import org.modelmapper.ModelMapper;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 
+import com.fasterxml.jackson.annotation.JsonInclude;
+import com.fasterxml.jackson.databind.ObjectMapper;
 import com.mdtlabs.coreplatform.commonservice.common.CommonUtil;
 import com.mdtlabs.coreplatform.commonservice.common.contexts.UserContextHolder;
 import com.mdtlabs.coreplatform.commonservice.common.contexts.UserSelectedTenantContextHolder;
@@ -24,7 +26,9 @@ import com.mdtlabs.coreplatform.commonservice.common.exception.DataNotFoundExcep
 import com.mdtlabs.coreplatform.commonservice.common.exception.SpiceValidation;
 import com.mdtlabs.coreplatform.commonservice.common.logger.Logger;
 import com.mdtlabs.coreplatform.commonservice.common.model.dto.MetaDataDTO;
+import com.mdtlabs.coreplatform.commonservice.common.model.dto.OfflineSyncLogDTO;
 import com.mdtlabs.coreplatform.commonservice.common.model.dto.SmsDTO;
+import com.mdtlabs.coreplatform.commonservice.common.model.dto.UserContextDTO;
 import com.mdtlabs.coreplatform.commonservice.common.model.dto.UserResponseDTO;
 import com.mdtlabs.coreplatform.commonservice.common.model.entity.RedRiskNotification;
 import com.mdtlabs.coreplatform.commonservice.common.model.entity.SMSTemplate;
@@ -33,13 +37,29 @@ import com.mdtlabs.coreplatform.commonservice.common.util.StringUtil;
 import com.mdtlabs.coreplatform.spiceservice.apiinterface.AdminServiceApiInterface;
 import com.mdtlabs.coreplatform.spiceservice.apiinterface.FhirServiceApiInterface;
 import com.mdtlabs.coreplatform.spiceservice.apiinterface.NotificationApiInterface;
+import com.mdtlabs.coreplatform.spiceservice.apiinterface.OfflineApiInterface;
 import com.mdtlabs.coreplatform.spiceservice.apiinterface.UserServiceApiInterface;
 import com.mdtlabs.coreplatform.spiceservice.assessment.repo.CBSurveillanceRepository;
 import com.mdtlabs.coreplatform.spiceservice.assessment.service.AssessmentService;
 import com.mdtlabs.coreplatform.spiceservice.common.Constants;
-import com.mdtlabs.coreplatform.spiceservice.common.Repository.RedRiskNotificationRepository;
 import com.mdtlabs.coreplatform.spiceservice.common.RiskAlgorithm;
 import com.mdtlabs.coreplatform.spiceservice.common.RiskLevelAlgorithm;
+import com.mdtlabs.coreplatform.spiceservice.common.Repository.RedRiskNotificationRepository;
+import com.mdtlabs.coreplatform.spiceservice.common.dto.AssessmentDTO;
+import com.mdtlabs.coreplatform.spiceservice.common.dto.BpLogDTO;
+import com.mdtlabs.coreplatform.spiceservice.common.dto.CBSDTO;
+import com.mdtlabs.coreplatform.spiceservice.common.dto.CBSNotificationDTO;
+import com.mdtlabs.coreplatform.spiceservice.common.dto.FollowUpDTO;
+import com.mdtlabs.coreplatform.spiceservice.common.dto.GlucoseLogDTO;
+import com.mdtlabs.coreplatform.spiceservice.common.dto.HouseholdMemberDTO;
+import com.mdtlabs.coreplatform.spiceservice.common.dto.MentalHealthDTO;
+import com.mdtlabs.coreplatform.spiceservice.common.dto.PregnancyDetailsDTO;
+import com.mdtlabs.coreplatform.spiceservice.common.dto.PregnancyInfo;
+import com.mdtlabs.coreplatform.spiceservice.common.dto.RequestDTO;
+import com.mdtlabs.coreplatform.spiceservice.common.dto.RiskAlgorithmDTO;
+import com.mdtlabs.coreplatform.spiceservice.common.dto.ScreeningLog;
+import com.mdtlabs.coreplatform.spiceservice.common.dto.ScreeningLogRequestDTO;
+import com.mdtlabs.coreplatform.spiceservice.common.dto.SymptomDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.pregnancy.PregnancySymptomDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.enumeration.AppointmentType;
 import com.mdtlabs.coreplatform.spiceservice.common.enumeration.InteractionMode;
@@ -93,10 +113,13 @@ public class AssessmentServiceImpl implements AssessmentService {
 
     private final AdminServiceApiInterface adminServiceApiInterface;
 
+    private final ObjectMapper objectMapper;
+
+    private final OfflineApiInterface offlineApiInterface;
 
     public AssessmentServiceImpl(FhirServiceApiInterface fhirServiceApiInterface, FollowUpService followUpService, CallRegisterRepository callRegisterRepository, RedRiskNotificationRepository redRiskNotificationRepository, UserServiceApiInterface userApiInterface, NotificationApiInterface notificationApiInterface, RiskAlgorithm riskAlgorithm, StaticDataService staticDataService, CustomizedModulesService customizedModulesService,
                                  RiskLevelAlgorithm riskLevelAlgorithm, CBSurveillanceRepository cbSurveillanceRepository,
-                                 AdminServiceApiInterface adminServiceApiInterface) {
+                                 AdminServiceApiInterface adminServiceApiInterface, OfflineApiInterface offlineApiInterface, ObjectMapper objectMapper) {
         this.fhirServiceApiInterface = fhirServiceApiInterface;
         this.followUpService = followUpService;
         this.callRegisterRepository = callRegisterRepository;
@@ -109,7 +132,10 @@ public class AssessmentServiceImpl implements AssessmentService {
         this.riskLevelAlgorithm = riskLevelAlgorithm;
         this.cbSurveillanceRepository = cbSurveillanceRepository;
         this.adminServiceApiInterface = adminServiceApiInterface;
+        this.offlineApiInterface = offlineApiInterface;
+        this.objectMapper = objectMapper;
     }
+    
     private static final List<String> RED_RISK_LEVEL_LIST = Arrays.asList(Constants.HIGHER_MODERATE,
             Constants.BOTH_MODERATE, Constants.GLUCOSE_MODERATE, Constants.BOTH_HIGHER_MODERATE);
 
@@ -681,6 +707,15 @@ public class AssessmentServiceImpl implements AssessmentService {
      * {@inheritDoc}
      */
     public AssessmentDTO createNcdAssessment(AssessmentDTO assessmentDTO) {
+        UserContextDTO userDTO = UserContextHolder.getUserDto();
+        Calendar calendar = Calendar.getInstance();
+        Date date = new Date();
+        boolean isOfflineData = (!Objects.isNull(assessmentDTO.getAssessmentTakenOn()) && assessmentDTO.getAssessmentTakenOn().after(CommonUtil.subtractOneMinute(date, calendar)) && assessmentDTO.getAssessmentTakenOn().before(CommonUtil.addOneMinute(date, calendar)))
+                ? false
+                : true;
+        OfflineSyncLogDTO offlineSyncLog = new OfflineSyncLogDTO();
+
+        try {
         Long cultureId = UserContextHolder.getUserDto().getCultureId();
         ScreeningLogRequestDTO screeningLogRequestDTODTO = new ScreeningLogRequestDTO();
         screeningLogRequestDTODTO.setFhirId(assessmentDTO.getMemberReference());
@@ -742,7 +777,29 @@ public class AssessmentServiceImpl implements AssessmentService {
         if (Objects.nonNull(patientAssessmentDTO.getNextMedicalReviewDate())) {
             createCallRegister(patientAssessmentDTO, AppointmentType.NON_COMMUNITY_MEDICAL_REVIEW);
         }
+            offlineSyncLog.setStatus(Constants.SUCCESS);
+            Map<String, Object> responseData = patientAssessmentDTO instanceof Map
+                    ? (Map<String, Object>) patientAssessmentDTO
+                    : objectMapper.convertValue(patientAssessmentDTO, Map.class);
+            offlineSyncLog.setResponseData(responseData);
         return patientAssessmentDTO;
+        } catch (Exception exception) {
+            offlineSyncLog.setStatus(Constants.FAILED);
+            offlineSyncLog.setErrorMessage(exception.getMessage());
+            Logger.logTrace(exception.getMessage());
+            throw new SpiceValidation(1515);
+        } finally {
+            if(isOfflineData) {
+                Map<String, Object> requestData = assessmentDTO instanceof Map
+                        ? (Map<String, Object>) assessmentDTO
+                        : objectMapper.convertValue(assessmentDTO, Map.class);
+                objectMapper.setSerializationInclusion(JsonInclude.Include.NON_NULL);
+                offlineSyncLog.setRequestData(requestData);
+                offlineSyncLog.setMethodName(Constants.OFFLINE_ASSESSMENT_CREATE);
+                offlineApiInterface.saveOfflineSyncLog(CommonUtil.getAuthToken(), userDTO.getClient(), offlineSyncLog);
+            }
+
+        }
     }
 
     /**

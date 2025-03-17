@@ -1,16 +1,20 @@
 package com.mdtlabs.coreplatform.spiceservice.screening.service.impl;
 
 import com.mdtlabs.coreplatform.commonservice.common.CommonUtil;
+import com.mdtlabs.coreplatform.commonservice.common.contexts.UserContextHolder;
 import com.mdtlabs.coreplatform.commonservice.common.contexts.UserSelectedTenantContextHolder;
 import com.mdtlabs.coreplatform.commonservice.common.exception.DataNotFoundException;
 import com.mdtlabs.coreplatform.commonservice.common.exception.SpiceValidation;
 import com.mdtlabs.coreplatform.commonservice.common.logger.Logger;
+import com.mdtlabs.coreplatform.commonservice.common.model.dto.OfflineSyncLogDTO;
 import com.mdtlabs.coreplatform.commonservice.common.model.dto.SmsDTO;
+import com.mdtlabs.coreplatform.commonservice.common.model.dto.UserContextDTO;
 import com.mdtlabs.coreplatform.commonservice.common.model.dto.UserResponseDTO;
 import com.mdtlabs.coreplatform.commonservice.common.model.entity.RedRiskNotification;
 import com.mdtlabs.coreplatform.commonservice.common.model.entity.SMSTemplate;
 import com.mdtlabs.coreplatform.spiceservice.apiinterface.FhirServiceApiInterface;
 import com.mdtlabs.coreplatform.spiceservice.apiinterface.NotificationApiInterface;
+import com.mdtlabs.coreplatform.spiceservice.apiinterface.OfflineApiInterface;
 import com.mdtlabs.coreplatform.spiceservice.apiinterface.UserServiceApiInterface;
 import com.mdtlabs.coreplatform.spiceservice.common.Constants;
 import com.mdtlabs.coreplatform.spiceservice.common.Repository.RedRiskNotificationRepository;
@@ -29,6 +33,8 @@ import com.mdtlabs.coreplatform.spiceservice.screening.service.ScreeningService;
 
 import com.amazonaws.services.s3.AmazonS3;
 import com.amazonaws.services.s3.model.PutObjectRequest;
+import com.fasterxml.jackson.annotation.JsonInclude;
+import com.fasterxml.jackson.databind.ObjectMapper;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
@@ -41,7 +47,10 @@ import java.time.Instant;
 import java.time.ZoneId;
 import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
+import java.util.Calendar;
+import java.util.Date;
 import java.util.List;
+import java.util.Map;
 import java.util.Objects;
 
 
@@ -77,9 +86,14 @@ public class ScreeningServiceImpl implements ScreeningService {
 
     private final NotificationApiInterface notificationApiInterface;
 
+    private final OfflineApiInterface offlineApiInterface;
+
+    ObjectMapper objectMapper;
+
     @Autowired
     public ScreeningServiceImpl(FhirServiceApiInterface fhirServiceApiInterface, CustomizedModulesService customizedModulesService, AmazonS3 s3Client,
-                                FollowUpService followUpService, RedRiskNotificationRepository redRiskNotificationRepository, UserServiceApiInterface userApiInterface, NotificationApiInterface notificationApiInterface) {
+                                FollowUpService followUpService, RedRiskNotificationRepository redRiskNotificationRepository, UserServiceApiInterface userApiInterface, NotificationApiInterface notificationApiInterface, OfflineApiInterface offlineApiInterface,
+                                ObjectMapper objectMapper) {
         this.fhirServiceApiInterface = fhirServiceApiInterface;
         this.customizedModulesService = customizedModulesService;
         this.s3Client = s3Client;
@@ -87,6 +101,8 @@ public class ScreeningServiceImpl implements ScreeningService {
         this.redRiskNotificationRepository = redRiskNotificationRepository;
         this.userApiInterface = userApiInterface;
         this.notificationApiInterface = notificationApiInterface;
+        this.offlineApiInterface = offlineApiInterface;
+        this.objectMapper = objectMapper;
     }
 
     /**
@@ -95,6 +111,14 @@ public class ScreeningServiceImpl implements ScreeningService {
     public BioDataDTO processScreeningLog(ScreeningLogRequestDTO request, MultipartFile file) throws Exception {
         BioDataDTO response = fhirServiceApiInterface.screeningCreate(CommonUtil.getAuthToken(), CommonUtil.getClient(),
                 request);
+        UserContextDTO userDTO = UserContextHolder.getUserDto();
+        OfflineSyncLogDTO offlineSyncLog = new OfflineSyncLogDTO();
+        Date date = new Date();
+        Calendar calendar = Calendar.getInstance();
+        boolean isOfflineData = (!Objects.isNull(request.getScreeningDateTime()) && request.getScreeningDateTime().after(CommonUtil.subtractOneMinute(date, calendar)) && request.getScreeningDateTime().before(CommonUtil.addOneMinute(date, calendar)))
+                ? false
+                : true;
+        try {
         if (Boolean.TRUE.equals(request.getIsReferAssessment())
                 && Constants.SCREENED.equalsIgnoreCase(response.getRelatedPersonStatus())
                 && Objects.nonNull(response.getMemberReference())
@@ -127,6 +151,29 @@ public class ScreeningServiceImpl implements ScreeningService {
             request.setFhirId(response.getPatientReference());
             updateSignature(file, request);
             createCustomizedModules(request);
+        }
+            offlineSyncLog.setStatus(Constants.SUCCESS);
+            Map<String, Object> responseData = request instanceof Map
+                    ? (Map<String, Object>) response
+                    : objectMapper.convertValue(request, Map.class);
+            offlineSyncLog.setResponseData(responseData);
+        } catch (Exception exception) {
+            offlineSyncLog.setStatus(Constants.FAILED);
+            offlineSyncLog.setErrorMessage(exception.getMessage());
+            Logger.logTrace(exception.getMessage());
+            throw new SpiceValidation(1515);
+        } finally {
+            if (isOfflineData) {
+                Map<String, Object> requestData = request instanceof Map
+                        ? (Map<String, Object>) request
+                        : objectMapper.convertValue(request, Map.class);
+                objectMapper.setSerializationInclusion(JsonInclude.Include.NON_NULL);
+                offlineSyncLog.setRequestData(requestData);
+                offlineSyncLog.setMethodName(Constants.OFFLINE_SCREENING_CREATE);
+                offlineSyncLog.setAppVersion(Objects.isNull(request.getAppVersion()) ? null : String.valueOf(request.getAppVersion()));
+                offlineSyncLog.setDeviceId(Objects.isNull(request.getDeviceInfoId()) ? null : String.valueOf(request.getDeviceInfoId()));
+                offlineApiInterface.saveOfflineSyncLog(CommonUtil.getAuthToken(), userDTO.getClient(), offlineSyncLog);
+            }
         }
         return response;
     }

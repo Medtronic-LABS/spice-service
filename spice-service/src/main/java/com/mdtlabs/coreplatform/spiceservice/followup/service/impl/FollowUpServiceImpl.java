@@ -1388,10 +1388,10 @@ public class FollowUpServiceImpl implements FollowUpService {
      * {@inheritDoc}
      */
     @Override
-    public void transferCallRegisters(String memberId, String siteReference) {
-        if (Objects.nonNull(memberId) && Objects.nonNull(siteReference)) {
+    public void transferCallRegisters(String patientReference, String siteReference) {
+        if (Objects.nonNull(patientReference) && Objects.nonNull(siteReference)) {
             List<CallRegister> callRegisters
-                    = callRegisterRepository.findByMemberIdAndIsCompletedAndIsDeletedFalse(memberId, Constants.BOOLEAN_FALSE);
+                    = callRegisterRepository.findByPatientIdAndIsDeletedFalse(patientReference);
             if (!callRegisters.isEmpty()) {
                 callRegisters.forEach(callRegister -> {
                     callRegister.setReferredSiteId(siteReference);

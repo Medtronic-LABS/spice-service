@@ -396,4 +396,12 @@ public class Constants {
     public static final String MEDICAL_REVIEW_CATEGORY = "Medical Review";
     public static final String IMMUNISATION = "IMMUNISATION";
 
+    public static final String SYNC_MODE = "syncMode";
+    public static final String REQUEST_ID = "requestId";
+    public static final String APP_VERSION_NAME = "appVersionName";
+    public static final String DEVICE_ID = "deviceId";
+    public static final String SUCCESS = "Success";
+    public static final String FAILED = "Failed";
+    public static final String OFFLINE_SCREENING_CREATE = "Offline screening create";
+    public static final String OFFLINE_ASSESSMENT_CREATE = "Offline assessment create";
 }
