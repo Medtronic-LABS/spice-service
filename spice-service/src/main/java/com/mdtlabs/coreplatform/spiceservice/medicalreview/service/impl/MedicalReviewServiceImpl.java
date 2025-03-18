@@ -34,6 +34,7 @@ import com.mdtlabs.coreplatform.spiceservice.common.dto.PregnancyInfo;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.PsychologyDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.RequestDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.UnderFiveIccmDTO;
+import com.mdtlabs.coreplatform.spiceservice.common.dto.EncounterDetailsDTO;
 
 import com.mdtlabs.coreplatform.spiceservice.common.enumeration.AppointmentType;
 import com.mdtlabs.coreplatform.spiceservice.common.enumeration.InteractionMode;
@@ -151,8 +152,14 @@ public class MedicalReviewServiceImpl implements MedicalReviewService {
     public Map<String, String> createLabourMotherAndNeonate(MotherNeonateDTO requestDTO) {
         closeFollowUps(requestDTO.getMotherDTO().getEncounter().getMemberId(), List.of(Constants.RMNCH),
                 List.of(AppointmentType.HH_VISIT, AppointmentType.REFERRED, AppointmentType.MEDICAL_REVIEW), null);
-        return fhirServiceApiInterface.createLabourMotherAndNeonateMedicalReview(CommonUtil.getAuthToken(), CommonUtil.getClient(),
+        Map<String, String> response = fhirServiceApiInterface.createLabourMotherAndNeonateMedicalReview(CommonUtil.getAuthToken(), CommonUtil.getClient(),
                 requestDTO);
+        if (Objects.nonNull(requestDTO.getMotherDTO().getLabourDTO())
+                && (Objects.nonNull(requestDTO.getMotherDTO().getLabourDTO().getDateAndTimeOfDelivery()))){
+            requestDTO.getMotherDTO().getEncounter().setId(response.get(Constants.MOTHER_ID));
+            createFamilyPlanningFollowup(requestDTO.getMotherDTO().getEncounter());
+        }
+        return response;
     }
 
     /**
@@ -288,7 +295,13 @@ public class MedicalReviewServiceImpl implements MedicalReviewService {
             closeFollowUps(householdMember.getId(), List.of(Constants.RMNCH, Constants.ICCM, Constants.CHILDHOOD_VISIT),
                     List.of(AppointmentType.HH_VISIT, AppointmentType.REFERRED, AppointmentType.MEDICAL_REVIEW), null);
         }
-        return fhirServiceApiInterface.createPncMedicalReview(CommonUtil.getAuthToken(), CommonUtil.getClient(), pncMedicalReviewDTO);
+        Map<String, String> response = fhirServiceApiInterface.createPncMedicalReview(CommonUtil.getAuthToken(), CommonUtil.getClient(), pncMedicalReviewDTO);
+        if (Objects.nonNull(pncMedicalReviewDTO.getPncMother().getLabourDTO())
+                && (Objects.nonNull(pncMedicalReviewDTO.getPncMother().getLabourDTO().getDateAndTimeOfDelivery()))) {
+            pncMedicalReviewDTO.getPncMother().setId(response.get(Constants.ENCOUNTER_ID));
+            createFamilyPlanningFollowup(pncMedicalReviewDTO.getPncMother().getEncounter());
+        }
+        return response;
     }
 
     /**
@@ -372,6 +385,29 @@ public class MedicalReviewServiceImpl implements MedicalReviewService {
     @Override
     public Map<String, Double> getPatientBp(RequestDTO requestDTO) {
         return fhirServiceApiInterface.getBp(CommonUtil.getAuthToken(), CommonUtil.getClient(), requestDTO);
+    }
+
+    /**
+     * Creates a new follow-up action based on the delivery date.
+     *
+     * @param encounterDetails encounter detail of the member
+     */
+    private void createFamilyPlanningFollowup(EncounterDetailsDTO encounterDetails) {
+        FollowUpDTO followUpDTO = new FollowUpDTO();
+        followUpDTO.setPatientId(encounterDetails.getPatientId());
+        followUpDTO.setEncounterType(Constants.FAMILY_PLANNING);
+        followUpDTO.setEncounterName(Constants.FAMILY_PLANNING);
+        followUpDTO.setPatientStatus(Constants.REFERRED);
+        followUpDTO.setHouseholdId(encounterDetails.getHouseholdId());
+        followUpDTO.setMemberId(encounterDetails.getMemberId());
+        followUpDTO.setEncounterId(encounterDetails.getId());
+        followUpDTO.setEncounterDate(encounterDetails.getProvenance().getModifiedDate());
+        followUpDTO.setType(AppointmentType.REFERRED);
+        followUpDTO.setReason(Constants.FAMILY_PLANNING_CONSULT);
+        followUpDTO.setVillageId(encounterDetails.getVillageId());
+        followUpDTO.setFirstInteractionMode(InteractionMode.MEDICAL_REVIEW);
+        followUpDTO.setProvenance(encounterDetails.getProvenance());
+        followUpService.createFollowUp(followUpDTO);
     }
 
     /**

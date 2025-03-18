@@ -306,6 +306,7 @@ public class AssessmentServiceImpl implements AssessmentService {
             }
         } else if (Constants.RMNCH.equals(referralTicketType) || Constants.CHILDHOOD_VISIT.equals(referralTicketType)) {
             createRMNCHFollowUp(assessmentDTO);
+            createFamilyPlanningFollowup(assessmentDTO);
             if (Objects.nonNull(assessmentDTO.getAssessmentDetails().getAnc()) && !Objects.isNull(assessmentDTO.getAssessmentDetails().getAnc().getCbs()) && !Objects.isNull(assessmentDTO.getAssessmentDetails().getAnc().getCbs().getFollowUp())) {
                 createCBSFollowUp(assessmentDTO, assessmentDTO.getAssessmentDetails().getAnc().getCbs().getFollowUp());
             }
@@ -534,6 +535,31 @@ public class AssessmentServiceImpl implements AssessmentService {
         return followUpDTO;
     }
 
+    /**
+     * Creates a new follow-up action based on the delivery date.
+     *
+     * @param assessmentDTO The assessment DTO containing patient and encounter information, and the basis for the follow-up action.
+     */
+    private void createFamilyPlanningFollowup(AssessmentDTO assessmentDTO) {
+        if (Objects.nonNull(assessmentDTO.getAssessmentDetails().getPncMother())
+                && !Objects.isNull(assessmentDTO.getAssessmentDetails().getPncMother().getDateOfDelivery())) {
+            FollowUpDTO followUpDTO = new FollowUpDTO();
+            followUpDTO.setPatientId(assessmentDTO.getEncounter().getPatientId());
+            followUpDTO.setEncounterType(Constants.FAMILY_PLANNING);
+            followUpDTO.setEncounterName(Constants.FAMILY_PLANNING);
+            followUpDTO.setPatientStatus(Constants.REFERRED);
+            followUpDTO.setHouseholdId(assessmentDTO.getEncounter().getHouseholdId());
+            followUpDTO.setMemberId(assessmentDTO.getEncounter().getMemberId());
+            followUpDTO.setEncounterId(assessmentDTO.getId());
+            followUpDTO.setEncounterDate(assessmentDTO.getEncounter().getProvenance().getModifiedDate());
+            followUpDTO.setType(AppointmentType.REFERRED);
+            followUpDTO.setReason(Constants.FAMILY_PLANNING_CONSULT);
+            followUpDTO.setVillageId(assessmentDTO.getVillageId());
+            followUpDTO.setFirstInteractionMode(InteractionMode.ASSESSMENT);
+            followUpDTO.setProvenance(assessmentDTO.getEncounter().getProvenance());
+            followUpService.createFollowUp(followUpDTO);
+        }
+    }
 
     /**
      * Get patient vitals information from member

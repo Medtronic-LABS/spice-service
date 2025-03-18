@@ -404,4 +404,7 @@ public class Constants {
     public static final String FAILED = "Failed";
     public static final String OFFLINE_SCREENING_CREATE = "Offline screening create";
     public static final String OFFLINE_ASSESSMENT_CREATE = "Offline assessment create";
+    public static final String FAMILY_PLANNING_CONSULT = "Family Planning consult";
+    public static final String ENCOUNTER_ID = "encounterId";
+    public static final String MOTHER_ID = "motherId";
 }
