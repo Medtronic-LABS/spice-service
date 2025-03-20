@@ -7,6 +7,7 @@ import com.mdtlabs.coreplatform.spiceservice.common.dto.ImmunisationDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.ImmunisationRequestDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.ImmunisationSummaryDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.MentalHealthDTO;
+import com.mdtlabs.coreplatform.spiceservice.common.dto.NeonateDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.PatientGlucoseLogDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.PatientStatusDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.DashboardDetails;
@@ -1756,4 +1757,17 @@ public interface FhirServiceApiInterface {
                                                   @RequestHeader(Constants.CLIENT) String client,
                                                   @RequestHeader(Constants.TENANT_PARAMETER_NAME) Long tenantId,
                                                   @RequestBody ImmunisationSummaryDTO request);
+
+    /**
+     * <p>
+     *     Method used to get the birth details of patient.
+     * </p>
+     *
+     * @param requestDTO - Request params to fetch data.
+     * @return           - Returns the neonate details.
+     */
+    @PostMapping("/medical-review/birth-details")
+    NeonateDTO getBirthDetails(@RequestHeader(Constants.AUTHORIZATION_HEADER) String token,
+                               @RequestHeader(Constants.CLIENT) String client,
+                               @RequestBody RequestDTO requestDTO) throws FeignException;
 }

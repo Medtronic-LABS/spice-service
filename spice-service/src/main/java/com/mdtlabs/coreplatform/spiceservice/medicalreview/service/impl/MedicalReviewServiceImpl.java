@@ -12,6 +12,7 @@ import com.mdtlabs.coreplatform.spiceservice.common.Constants;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.ConfirmDiagnosisDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.FollowUpDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.MedicalReviewTBDTO;
+import com.mdtlabs.coreplatform.spiceservice.common.dto.NeonateDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.TBSummaryDetailsDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.BirthHistoryDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.GeneralMedicalReviewDTO;
@@ -722,5 +723,14 @@ public class MedicalReviewServiceImpl implements MedicalReviewService {
         callRegister.setNextMedicalReviewDate(requestDTO.getNextMedicalReviewDate());
         callRegister.setReferredSiteId(requestDTO.getProvenance().getOrganizationId());
         followUpService.addCallRegister(callRegister, Boolean.TRUE);
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    @Override
+    public NeonateDTO getBirthDetails(RequestDTO requestDTO) {
+        return fhirServiceApiInterface.getBirthDetails(CommonUtil.getAuthToken(), CommonUtil.getClient(),
+                requestDTO);
     }
 }
