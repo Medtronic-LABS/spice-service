@@ -231,6 +231,13 @@ public interface PatientService {
     void createPatientOverallStatus(ReferralDetailsDTO referralDetailsDTO);
 
     /**
+     * update patient overall status in patient details table
+     *
+     * @param referralDetailsDTO - RequestDTO Entity
+     */
+    void updatePatientOverallStatus(ReferralDetailsDTO referralDetailsDTO);
+
+    /**
      * fetch patient overall status from patient details
      *
      * @param requestDTO - RequestDTO Entity

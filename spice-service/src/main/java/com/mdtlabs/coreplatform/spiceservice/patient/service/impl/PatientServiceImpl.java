@@ -572,25 +572,26 @@ public class PatientServiceImpl implements PatientService {
 
     @Override
     public void createPatientOverallStatus(ReferralDetailsDTO referralDetailsDTO) {
+        PatientStatus patientStatus = new PatientStatus();
+        patientStatus.setPatientStatus(Objects.isNull(referralDetailsDTO.getCurrentPatientStatus()) ?
+                referralDetailsDTO.getPatientStatus() : referralDetailsDTO.getCurrentPatientStatus());
+        patientStatus.setCategory(referralDetailsDTO.getCategory());
+        patientStatus.setEncounterType(referralDetailsDTO.getEncounterType());
+        patientStatus.setMemberId(referralDetailsDTO.getMemberId());
+        patientStatus.setPatientId(referralDetailsDTO.getPatientId());
+        patientStatusRepository.save(patientStatus);
+    }
+
+    @Override
+    public void updatePatientOverallStatus(ReferralDetailsDTO referralDetailsDTO) {
         List<PatientStatus> patientStatusList = patientStatusRepository.findByMemberIdAndCategory(referralDetailsDTO.getMemberId(), referralDetailsDTO.getCategory());
-        if (patientStatusList.isEmpty()) {
-            PatientStatus patientStatus = new PatientStatus();
+        patientStatusList.forEach(patientStatus -> {
             patientStatus.setPatientStatus(Objects.isNull(referralDetailsDTO.getCurrentPatientStatus()) ?
                     referralDetailsDTO.getPatientStatus() : referralDetailsDTO.getCurrentPatientStatus());
             patientStatus.setCategory(referralDetailsDTO.getCategory());
-            patientStatus.setEncounterType(referralDetailsDTO.getEncounterType());
-            patientStatus.setMemberId(referralDetailsDTO.getMemberId());
             patientStatus.setPatientId(referralDetailsDTO.getPatientId());
             patientStatusRepository.save(patientStatus);
-        } else {
-            patientStatusList.forEach(patientStatus -> {
-                patientStatus.setPatientStatus(Objects.isNull(referralDetailsDTO.getCurrentPatientStatus()) ?
-                        referralDetailsDTO.getPatientStatus() : referralDetailsDTO.getCurrentPatientStatus());
-                patientStatus.setCategory(referralDetailsDTO.getCategory());
-                patientStatus.setPatientId(referralDetailsDTO.getPatientId());
-                patientStatusRepository.save(patientStatus);
-            });
-        }
+        });
     }
 
     @Override

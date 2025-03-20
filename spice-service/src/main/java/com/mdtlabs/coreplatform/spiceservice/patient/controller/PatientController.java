@@ -388,6 +388,16 @@ public class PatientController {
     }
 
     /**
+     * update patient overall status in patient details table
+     *
+     * @param referralDetailsDTO - RequestDTO Entity
+     */
+    @PostMapping("/overall-status/update")
+    public void updatePatientOverallStatus(@RequestBody ReferralDetailsDTO referralDetailsDTO) {
+        patientService.updatePatientOverallStatus(referralDetailsDTO);
+    }
+
+    /**
      * fetch patient overall status from patient details
      *
      * @param requestDTO - RequestDTO Entity
