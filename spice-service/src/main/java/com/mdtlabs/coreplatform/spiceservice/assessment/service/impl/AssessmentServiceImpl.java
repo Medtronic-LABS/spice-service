@@ -273,6 +273,10 @@ public class AssessmentServiceImpl implements AssessmentService {
                         null, null);
             }
         }
+        if (Constants.CBS.equals(assessmentType) && Objects.nonNull(assessmentDTO.getAssessmentDetails().getCbs().getBirth())) {
+            closeFollowUps(assessmentDTO, List.of(Constants.RMNCH),
+                    List.of(AppointmentType.HH_VISIT, AppointmentType.REFERRED, AppointmentType.MEDICAL_REVIEW), null, null);
+        }
         if (Constants.ICCM.equals(assessmentDTO.getReferralTicketType())) {
             checkAndCloseRmnchDetails(assessmentDTO);
         }
@@ -322,7 +326,11 @@ public class AssessmentServiceImpl implements AssessmentService {
         }
 
         if (Constants.CBS.equals(referralTicketType) && !Objects.isNull(assessmentDTO.getAssessmentDetails().getCbs().getFollowUp())) {
+            boolean isMotherDead = Boolean.TRUE.equals(assessmentDTO.getAssessmentDetails().getCbs().getDeathOfMother());
             createCBSFollowUp(assessmentDTO, assessmentDTO.getAssessmentDetails().getCbs().getFollowUp());
+            if (isMotherDead) {
+                handlePatientDeath(assessmentDTO);
+            }
         }
         if (Objects.nonNull(assessmentDTO.getFollowUp())) {
             CallRegister callRegister = callRegisterRepository.findByIdAndIsDeletedFalse(
@@ -407,10 +415,8 @@ public class AssessmentServiceImpl implements AssessmentService {
                 Boolean.TRUE.equals(assessmentDTO.getAssessmentDetails().getPncChild().getDeathOfBaby());
         boolean isPncNeonatalChildDead = Constants.PNC_NEONATE.equals(assessmentType) &&
                 Boolean.TRUE.equals(assessmentDTO.getAssessmentDetails().getPncNeonatal().getDeathOfNewborn());
-        if(isMotherDead || isPncChildDead || isPncNeonatalChildDead) {
-            closeFollowUps(assessmentDTO, List.of(Constants.ICCM, Constants.RMNCH, Constants.CHILDHOOD_VISIT),
-                    List.of(AppointmentType.HH_VISIT, AppointmentType.REFERRED, AppointmentType.MEDICAL_REVIEW),
-                    null, null);
+        if (isMotherDead || isPncChildDead || isPncNeonatalChildDead) {
+            handlePatientDeath(assessmentDTO);
             return;
         }
         closeFollowUps(assessmentDTO, List.of(assessmentDTO.getReferralTicketType()), List.of(AppointmentType.HH_VISIT), null,
@@ -486,12 +492,25 @@ public class AssessmentServiceImpl implements AssessmentService {
      * Creates a new follow-up action based on the cbs assessment outcomes.
      *
      * @param assessmentDTO   The assessment DTO containing patient and encounter information, and the basis for the follow-up action.
-     * @param cbsdto The type of follow-up details to create.
+     * @param followUp The type of follow-up details to create.
      */
     private void createCBSFollowUp(AssessmentDTO assessmentDTO, FollowUpDTO followUp) {
         FollowUpDTO followUpDTO = constructAssessmentFollowUpDetails(assessmentDTO, AppointmentType.CBS, followUp.getReason());
         followUpDTO.setFollowUpDetails(followUp.getFollowUpDetails());
         followUpService.createFollowUp(followUpDTO);
+    }
+
+    /**
+     * Closes all follow-ups for died member.
+     *
+     * @param assessmentDTO The assessment DTO containing patient and encounter information.
+     */
+
+    private void handlePatientDeath(AssessmentDTO assessmentDTO) {
+        closeFollowUps(assessmentDTO, List.of(Constants.ICCM, Constants.RMNCH, Constants.CHILDHOOD_VISIT,
+                        Constants.TB, Constants.FAMILY_PLANNING, Constants.CBS, Constants.TB),
+                List.of(AppointmentType.HH_VISIT, AppointmentType.REFERRED, AppointmentType.MEDICAL_REVIEW),
+                null, null);
     }
 
     /**
@@ -551,6 +570,7 @@ public class AssessmentServiceImpl implements AssessmentService {
             followUpDTO.setHouseholdId(assessmentDTO.getEncounter().getHouseholdId());
             followUpDTO.setMemberId(assessmentDTO.getEncounter().getMemberId());
             followUpDTO.setEncounterId(assessmentDTO.getId());
+            followUpDTO.setReferredSiteId(assessmentDTO.getEncounter().getProvenance().getOrganizationId());
             followUpDTO.setEncounterDate(assessmentDTO.getEncounter().getProvenance().getModifiedDate());
             followUpDTO.setType(AppointmentType.REFERRED);
             followUpDTO.setReason(Constants.FAMILY_PLANNING_CONSULT);

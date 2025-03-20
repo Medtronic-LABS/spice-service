@@ -402,6 +402,7 @@ public class MedicalReviewServiceImpl implements MedicalReviewService {
         followUpDTO.setMemberId(encounterDetails.getMemberId());
         followUpDTO.setEncounterId(encounterDetails.getId());
         followUpDTO.setEncounterDate(encounterDetails.getProvenance().getModifiedDate());
+        followUpDTO.setReferredSiteId(encounterDetails.getProvenance().getOrganizationId());
         followUpDTO.setType(AppointmentType.REFERRED);
         followUpDTO.setReason(Constants.FAMILY_PLANNING_CONSULT);
         followUpDTO.setVillageId(encounterDetails.getVillageId());

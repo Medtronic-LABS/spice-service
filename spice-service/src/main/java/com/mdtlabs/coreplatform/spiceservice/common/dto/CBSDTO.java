@@ -22,4 +22,6 @@ public class CBSDTO {
 
     private String otherNotifiableConditions;
 
+    private Boolean deathOfMother;
+
 }

@@ -56,6 +56,8 @@ app:
    user-service: ${USER_SERVICE}
    successful-call-attempts: ${SUCCESSFUL_CALL_ATTEMPTS:3}
    unsuccessful-call-attempts: ${UNSUCCESSFUL_CALL_ATTEMPTS:5}
+   informed-call-attempts: ${INFORMED_CALL_ATTEMPTS:5}
+   not-informed-call-attempts: ${NOT_INFORMED_CALL_ATTEMPTS:5}
    followup-malaria-in-days: ${FOLLOWUP_MALARIA_IN_DAYS:3}
    followup-pneumonia-in-days: ${FOLLOWUP_PNEUMONIA_IN_DAYS:5}
    followup-diarrhea-in-days: ${FOLLOWUP_DIARRHEA_IN_DAYS:3}

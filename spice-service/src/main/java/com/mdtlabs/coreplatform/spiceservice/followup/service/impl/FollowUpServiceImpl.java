@@ -79,6 +79,12 @@ public class FollowUpServiceImpl implements FollowUpService {
     @Value("${app.unsuccessful-call-attempts}")
     private int unsuccessfulCallAttempts;
 
+    @Value("${app.informed-call-attempts}")
+    private int informedCallAttempts;
+
+    @Value("${app.not-informed-call-attempts}")
+    private int notInformedCallAttempts;
+
     @Value("${app.followup-malaria-in-days}")
     private int malariaCriteria;
 
@@ -648,6 +654,8 @@ public class FollowUpServiceImpl implements FollowUpService {
             followUpCriteria.setChildVisit(childVisitCriteria);
             followUpCriteria.setSuccessfulAttempts(successfulCallAttempts);
             followUpCriteria.setUnsuccessfulAttempts(unsuccessfulCallAttempts);
+            followUpCriteria.setInformedCallAttempts(informedCallAttempts);
+            followUpCriteria.setNotInformedCallAttempts(notInformedCallAttempts);
             followUpCriteria.setImmunisation(immunisationCriteria);
         }
         return followUpCriteria;
