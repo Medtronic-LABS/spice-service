@@ -100,6 +100,7 @@ public class ImmunisationServiceImpl implements ImmunisationService {
                 meta.setStatus(matchedDTO.getStatus());
                 meta.setVaccinatedDate(matchedDTO.getVaccinatedDate());
                 meta.setScheduledDate(matchedDTO.getScheduledDate());
+                meta.setReason(matchedDTO.getReason());
             } else {
                 meta.setId(null);
                 meta.setScheduledDate(DateUtil.getVaccineScheduledDate(meta.getType(),

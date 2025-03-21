@@ -35,4 +35,6 @@ public class ImmunisationDTO {
     private Integer vaccineOrder;
 
     private String category;
+
+    private String reason;
 }
