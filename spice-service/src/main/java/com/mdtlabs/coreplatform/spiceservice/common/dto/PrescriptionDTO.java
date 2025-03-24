@@ -46,6 +46,8 @@ public class PrescriptionDTO {
 
     private String categoryName;
 
+    private String groupName;
+
     // africa
     private String classificationName;
 
