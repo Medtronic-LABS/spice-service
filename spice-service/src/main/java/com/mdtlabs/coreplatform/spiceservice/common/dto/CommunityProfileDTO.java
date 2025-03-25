@@ -50,6 +50,7 @@ public class CommunityProfileDTO {
         private Boolean mosque;
         private Boolean mobileNetworkCoverage;
         private String selectedNetwork;
+        private String otherNetwork;
         private List<String> marketDays;
         private Boolean chwHouseInCommunity;
         private String describeLocation;
