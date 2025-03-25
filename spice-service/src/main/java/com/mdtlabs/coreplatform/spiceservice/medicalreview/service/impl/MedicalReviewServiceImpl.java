@@ -298,8 +298,9 @@ public class MedicalReviewServiceImpl implements MedicalReviewService {
         }
         Map<String, String> response = fhirServiceApiInterface.createPncMedicalReview(CommonUtil.getAuthToken(), CommonUtil.getClient(), pncMedicalReviewDTO);
         if (Objects.nonNull(pncMedicalReviewDTO.getPncMother().getLabourDTO())
-                && (Objects.nonNull(pncMedicalReviewDTO.getPncMother().getLabourDTO().getDateAndTimeOfDelivery()))) {
-            pncMedicalReviewDTO.getPncMother().setId(response.get(Constants.ENCOUNTER_ID));
+                && Objects.nonNull(pncMedicalReviewDTO.getPncMother().getLabourDTO().getDateAndTimeOfDelivery())
+                && pncMedicalReviewDTO.getPncMother().getEncounter().getVisitNumber() == Constants.ONE) {
+            pncMedicalReviewDTO.getPncMother().getEncounter().setId(response.get(Constants.ENCOUNTER_ID));
             createFamilyPlanningFollowup(pncMedicalReviewDTO.getPncMother().getEncounter());
         }
         return response;

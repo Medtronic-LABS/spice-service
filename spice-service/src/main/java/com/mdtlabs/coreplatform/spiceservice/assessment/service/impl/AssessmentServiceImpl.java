@@ -561,7 +561,8 @@ public class AssessmentServiceImpl implements AssessmentService {
      */
     private void createFamilyPlanningFollowup(AssessmentDTO assessmentDTO) {
         if (Objects.nonNull(assessmentDTO.getAssessmentDetails().getPncMother())
-                && !Objects.isNull(assessmentDTO.getAssessmentDetails().getPncMother().getDateOfDelivery())) {
+                && Objects.nonNull(assessmentDTO.getAssessmentDetails().getPncMother().getDateOfDelivery())
+                && assessmentDTO.getEncounter().getVisitNumber() == Constants.ONE) {
             FollowUpDTO followUpDTO = new FollowUpDTO();
             followUpDTO.setPatientId(assessmentDTO.getEncounter().getPatientId());
             followUpDTO.setEncounterType(Constants.FAMILY_PLANNING);
