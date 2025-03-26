@@ -32,7 +32,6 @@ import com.mdtlabs.coreplatform.spiceservice.common.dto.NcdMedicalReviewResponse
 import com.mdtlabs.coreplatform.spiceservice.common.dto.ObservationDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.PatientStatusDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.PregnancyInfo;
-import com.mdtlabs.coreplatform.spiceservice.common.dto.PsychologyDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.RequestDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.UnderFiveIccmDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.EncounterDetailsDTO;

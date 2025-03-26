@@ -65,6 +65,7 @@ import com.mdtlabs.coreplatform.spiceservice.common.dto.PsychologyDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.ReferralDetailsDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.ReferralTicketDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.RequestDTO;
+import com.mdtlabs.coreplatform.spiceservice.common.dto.TreatmentDetailsDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.UnderFiveIccmDTO;
 import com.mdtlabs.coreplatform.commonservice.common.model.dto.UserResponseDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.ImmunisationDTO;
@@ -1786,5 +1787,16 @@ public interface FhirServiceApiInterface {
     ResponseEntity<List<HouseholdMemberDTO>> getMembers(@RequestHeader(Constants.AUTHORIZATION) String authorization,
                                                           @RequestHeader(Constants.HEADER_CLIENT) String client, @RequestBody List<String> memberIds);
 
-
+    /**
+     * <p>
+     *     Method used to get the treatment details of patient.
+     * </p>
+     *
+     * @param requestData - Request params to fetch data.
+     * @return            - Returns List of treatment details.
+     */
+    @PostMapping("/patient/treatment-details")
+    List<TreatmentDetailsDTO> getTreatmentDetails(@RequestHeader(Constants.AUTHORIZATION_HEADER) String authToken,
+                                                  @RequestHeader(Constants.CLIENT) String client,
+                                                  @RequestBody RequestDTO requestData);
 }

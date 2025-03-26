@@ -19,7 +19,7 @@ import com.mdtlabs.coreplatform.spiceservice.common.dto.EnrollmentRequestDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.EnrollmentResponseDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.ScreeningLogRequestDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.HouseholdMemberDTO;
-import com.mdtlabs.coreplatform.spiceservice.common.dto.DiagnosisDTO.DiseaseDTO;
+import com.mdtlabs.coreplatform.spiceservice.common.dto.TreatmentDetailsDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.WgsDataDTO;
 
 /**
@@ -243,4 +243,14 @@ public interface PatientService {
      * @param requestDTO - RequestDTO Entity
      */
     Set<String> getPatientOverallStatus(RequestDTO requestDTO);
+
+    /**
+     * <p>
+     *     Method used to get the treatment details of patient.
+     * </p>
+     *
+     * @param request - Request params to fetch data.
+     * @return        - Returns List of treatment details.
+     */
+    List<TreatmentDetailsDTO> getTreatmentDetails(RequestDTO request);
 }

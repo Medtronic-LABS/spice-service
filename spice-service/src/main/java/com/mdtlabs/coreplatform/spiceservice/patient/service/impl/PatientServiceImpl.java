@@ -43,6 +43,7 @@ import com.mdtlabs.coreplatform.spiceservice.common.dto.RequestDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.EnrollmentRequestDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.EnrollmentResponseDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.ScreeningLogRequestDTO;
+import com.mdtlabs.coreplatform.spiceservice.common.dto.TreatmentDetailsDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.WgsDataDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.enumeration.AppointmentType;
 import com.mdtlabs.coreplatform.spiceservice.common.enumeration.InteractionMode;
@@ -611,4 +612,21 @@ public class PatientServiceImpl implements PatientService {
         return patientStatus;
     }
 
+    /**
+     * {@inheritDoc}
+     */
+    public List<TreatmentDetailsDTO> getTreatmentDetails(RequestDTO request) {
+        List<TreatmentDetailsDTO> treatmentDetails = new ArrayList<>();
+        List<TreatmentDetailsDTO> treatmentDetailsResponse;
+        int skip = Constants.OFFLINE_RESOURCE_LIST_SKIP;
+        int limit = Constants.OFFLINE_RESOURCE_LIST_LIMIT;
+        do {
+            request.setSkip(skip);
+            request.setLimit(limit);
+            treatmentDetailsResponse = fhirServiceApiInterface.getTreatmentDetails(CommonUtil.getAuthToken(), CommonUtil.getClient(), request);
+            treatmentDetails.addAll(treatmentDetailsResponse);
+            skip += limit;
+        } while (!treatmentDetailsResponse.isEmpty());
+        return treatmentDetails;
+    }
 }
