@@ -34,5 +34,5 @@ public interface PatientStatusRepository extends JpaRepository<PatientStatus, Lo
      * @param memberId - Patient reference
      * @return List<PatientStatus>
      */
-    List<PatientStatus> findByMemberId(String memberId);
+    List<PatientStatus> findByMemberIdAndType(String memberId, String ticketType);
 }

@@ -579,6 +579,10 @@ public class PatientServiceImpl implements PatientService {
         patientStatus.setEncounterType(referralDetailsDTO.getEncounterType());
         patientStatus.setMemberId(referralDetailsDTO.getMemberId());
         patientStatus.setPatientId(referralDetailsDTO.getPatientId());
+        patientStatus.setType(referralDetailsDTO.getType());
+        patientStatus.setReason(referralDetailsDTO.getReferredReason());
+        patientStatus.setCreatedBy(referralDetailsDTO.getProvenance().getSpiceUserId());
+        patientStatus.setUpdatedBy(referralDetailsDTO.getProvenance().getSpiceUserId());
         patientStatusRepository.save(patientStatus);
     }
 
@@ -590,6 +594,7 @@ public class PatientServiceImpl implements PatientService {
                     referralDetailsDTO.getPatientStatus() : referralDetailsDTO.getCurrentPatientStatus());
             patientStatus.setCategory(referralDetailsDTO.getCategory());
             patientStatus.setPatientId(referralDetailsDTO.getPatientId());
+            patientStatus.setUpdatedBy(referralDetailsDTO.getProvenance().getSpiceUserId());
             patientStatusRepository.save(patientStatus);
         });
     }
@@ -597,7 +602,7 @@ public class PatientServiceImpl implements PatientService {
     @Override
     public Set<String> getPatientOverallStatus(RequestDTO requestDTO) {
         Set<String> patientStatus = new HashSet<>();
-        List<PatientStatus> patientStatusList = patientStatusRepository.findByMemberId(requestDTO.getMemberId());
+        List<PatientStatus> patientStatusList = patientStatusRepository.findByMemberIdAndType(requestDTO.getMemberId(), Constants.MEDICAL_REVIEW);
         patientStatusList.forEach(patientDetails -> {
             Set<String> status = Arrays.stream(patientDetails.getPatientStatus().split(Constants.COMMA))
                     .collect(Collectors.toSet());
