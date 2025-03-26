@@ -269,7 +269,21 @@ public class VillageServiceImpl implements VillageService {
      * @param villageCode
      */
     private boolean isValidCode(String chiefdomCode, String villageCode) {
-        return AdminConstants.THREE >= chiefdomCode.length() && AdminConstants.FOUR >= villageCode.length();
+        return isValidLength(villageCode, AdminConstants.FOUR)
+                && isValidLength(chiefdomCode, AdminConstants.THREE);
+    }
+
+    /**
+     * <p>
+     *     Helper method to check if a code is not empty and within a certain length
+     * </p>
+     *
+     * @param code      - Code to check.
+     * @param maxLength - Maximum length of code
+     * @return          - Returns the boolean value of validation
+     */
+    private boolean isValidLength(String code, int maxLength) {
+        return !code.isEmpty() && code.length() <= maxLength;
     }
 
     /**
