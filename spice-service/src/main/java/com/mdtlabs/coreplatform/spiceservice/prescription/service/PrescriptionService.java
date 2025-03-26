@@ -43,9 +43,9 @@ public interface PrescriptionService {
      * It performs the removal operation without returning a result.
      * </p>
      *
-     * @param prescriptionRequestDTO The DTO containing the ID of the prescription to be removed.
+     * @param prescriptionRequestList The DTO containing the ID of the prescription to be removed.
      */
-    void removePrescription(PrescriptionRequestDTO prescriptionRequestDTO);
+    void removePrescription(List<PrescriptionRequestDTO> prescriptionRequestList);
 
     /**
      * Retrieves a list of prescriptions based on a given criteria.

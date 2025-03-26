@@ -34,7 +34,10 @@ public class MedicationDTO {
 
     private CategoryDTO category;
 
+    // medication group
     private String groupName;
+
+    private String groupId;
 
     private Boolean isGroup;
 }

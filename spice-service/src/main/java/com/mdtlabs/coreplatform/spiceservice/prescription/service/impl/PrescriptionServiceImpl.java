@@ -9,6 +9,7 @@ import java.time.ZoneId;
 import java.time.format.DateTimeFormatter;
 import java.util.List;
 import java.util.Map;
+import java.util.Objects;
 
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
@@ -150,8 +151,11 @@ public class PrescriptionServiceImpl implements PrescriptionService {
      * {@inheritDoc}
      */
     @Override
-    public void removePrescription(PrescriptionRequestDTO prescriptionRequestDTO) {
-        fhirServiceApiInterface.removePrescription(CommonUtil.getAuthToken(), CommonUtil.getClient(), CommonUtil.getTenantId(), prescriptionRequestDTO);
+    public void removePrescription(List<PrescriptionRequestDTO> prescriptionRequestList) {
+        if (Objects.isNull(prescriptionRequestList) || prescriptionRequestList.isEmpty()){
+            throw new SpiceValidation(20009);
+        }
+        fhirServiceApiInterface.removePrescription(CommonUtil.getAuthToken(), CommonUtil.getClient(), CommonUtil.getTenantId(), prescriptionRequestList);
     }
 
     /**

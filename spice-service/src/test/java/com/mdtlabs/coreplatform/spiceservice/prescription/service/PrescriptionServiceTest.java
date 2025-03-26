@@ -158,8 +158,8 @@ public class PrescriptionServiceTest {
         TestDataProvider.getStaticMock();
 
         //then
-        prescriptionService.removePrescription(requestDTO);
-        verify(fhirServiceApiInterface, atLeastOnce()).removePrescription(CommonUtil.getAuthToken(), CommonUtil.getClient(), CommonUtil.getTenantId(), requestDTO);
+        prescriptionService.removePrescription(List.of(requestDTO));
+        verify(fhirServiceApiInterface, atLeastOnce()).removePrescription(CommonUtil.getAuthToken(), CommonUtil.getClient(), CommonUtil.getTenantId(), List.of(requestDTO));
         TestDataProvider.cleanUp();
     }
 

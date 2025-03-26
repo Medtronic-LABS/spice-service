@@ -98,12 +98,12 @@ public class PrescriptionController {
      * indicating the operation's outcome.
      * </p>
      *
-     * @param prescriptionRequestDTO The prescription request DTO containing the ID of the prescription to be removed.
+     * @param prescriptionRequestList List of prescription request DTO containing the ID of the prescription to be removed.
      * @return A {@link SuccessResponse} indicating the status of the removal operation.
      */
     @PostMapping("/remove")
-    public SuccessResponse<Object> removePrescription(@RequestBody PrescriptionRequestDTO prescriptionRequestDTO) {
-        prescriptionRequestService.removePrescription(prescriptionRequestDTO);
+    public SuccessResponse<Object> removePrescription(@RequestBody List<PrescriptionRequestDTO> prescriptionRequestList) {
+        prescriptionRequestService.removePrescription(prescriptionRequestList);
         return new SuccessResponse<>(SuccessCode.PRESCRIPTION_REMOVE_STATUS, HttpStatus.OK);
     }
 

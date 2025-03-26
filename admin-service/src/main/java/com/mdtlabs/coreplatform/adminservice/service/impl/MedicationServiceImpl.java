@@ -6,6 +6,7 @@ import java.util.HashSet;
 import java.util.List;
 import java.util.Objects;
 import java.util.Set;
+import java.util.UUID;
 import java.util.stream.Collectors;
 
 import org.apache.commons.lang3.StringUtils;
@@ -39,6 +40,7 @@ import com.mdtlabs.coreplatform.commonservice.common.logger.Logger;
 import com.mdtlabs.coreplatform.commonservice.common.model.dto.ResponseListDTO;
 import com.mdtlabs.coreplatform.commonservice.common.model.dto.SearchRequestDTO;
 import com.mdtlabs.coreplatform.commonservice.common.util.Pagination;
+import com.mdtlabs.coreplatform.commonservice.common.util.StringUtil;
 
 /**
  * <p>
@@ -206,6 +208,8 @@ public class MedicationServiceImpl implements MedicationService {
         }
         List<Medication> medications = medicationRepository.findByGroupNameAndIsDeletedFalseAndIsActiveTrue(request.getGroupName());
         List<MedicationDTO> medicationDTOList = convertMedicationToMedicationDTO(medications);
+        String uniqueId = getUniqueId(request.getGroupName());
+        medicationDTOList.forEach(medication->medication.setGroupId(uniqueId));
         return new ResponseListDTO<>(medicationDTOList, Long.valueOf(medicationDTOList.size()));
     }
 
@@ -424,5 +428,19 @@ public class MedicationServiceImpl implements MedicationService {
                 .collect(Collectors.joining(", ")));
         codeDetails.setUrl(codes.get(0).getSystem());
         return codeDetails;
+    }
+
+    /**
+     * Generates a unique identifier using UUID for medication Group.
+     * <p>
+     * This method leverages the {@link UUID#randomUUID()} method to generate a universally unique identifier (UUID).
+     * The generated UUID is returned as a string and can be used as a unique identifier for resources or entities
+     * within the application.
+     * </p>
+     *
+     * @return A string representation of a unique UUID.
+     */
+    public String getUniqueId(String groupName) {
+        return StringUtil.concatString(UUID.randomUUID().toString(),Constants.UNDER_SCORE,groupName);
     }
 }
