@@ -581,8 +581,8 @@ public class PatientServiceImpl implements PatientService {
         patientStatus.setPatientId(referralDetailsDTO.getPatientId());
         patientStatus.setType(referralDetailsDTO.getType());
         patientStatus.setReason(referralDetailsDTO.getReferredReason());
-        patientStatus.setCreatedBy(referralDetailsDTO.getProvenance().getSpiceUserId());
-        patientStatus.setUpdatedBy(referralDetailsDTO.getProvenance().getSpiceUserId());
+        patientStatus.setCreatedBy((Objects.nonNull(referralDetailsDTO.getProvenance()) && Objects.nonNull(referralDetailsDTO.getProvenance().getSpiceUserId())) ? referralDetailsDTO.getProvenance().getSpiceUserId() : null);
+        patientStatus.setUpdatedBy((Objects.nonNull(referralDetailsDTO.getProvenance()) && Objects.nonNull(referralDetailsDTO.getProvenance().getSpiceUserId())) ? referralDetailsDTO.getProvenance().getSpiceUserId() : null);
         patientStatusRepository.save(patientStatus);
     }
 
@@ -594,7 +594,7 @@ public class PatientServiceImpl implements PatientService {
                     referralDetailsDTO.getPatientStatus() : referralDetailsDTO.getCurrentPatientStatus());
             patientStatus.setCategory(referralDetailsDTO.getCategory());
             patientStatus.setPatientId(referralDetailsDTO.getPatientId());
-            patientStatus.setUpdatedBy(referralDetailsDTO.getProvenance().getSpiceUserId());
+            patientStatus.setUpdatedBy((Objects.nonNull(referralDetailsDTO.getProvenance()) && Objects.nonNull(referralDetailsDTO.getProvenance().getSpiceUserId())) ? referralDetailsDTO.getProvenance().getSpiceUserId() : null);
             patientStatusRepository.save(patientStatus);
         });
     }
