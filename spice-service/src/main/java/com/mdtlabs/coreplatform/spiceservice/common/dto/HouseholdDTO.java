@@ -41,6 +41,8 @@ public class HouseholdDTO {
 
     private boolean ownedAnImprovedLatrine;
 
+    private boolean hasImprovedWaterSource;
+
     private Integer bedNetCount;
 
     private List<HouseholdMemberDTO> householdMembers;
