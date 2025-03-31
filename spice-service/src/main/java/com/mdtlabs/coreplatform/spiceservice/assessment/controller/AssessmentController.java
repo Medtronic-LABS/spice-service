@@ -1,13 +1,5 @@
 package com.mdtlabs.coreplatform.spiceservice.assessment.controller;
 
-import com.mdtlabs.coreplatform.spiceservice.assessment.service.AssessmentService;
-import com.mdtlabs.coreplatform.spiceservice.common.dto.AssessmentDTO;
-import com.mdtlabs.coreplatform.spiceservice.common.dto.CBSNotificationDTO;
-
-import java.util.Set;
-
-import com.mdtlabs.coreplatform.spiceservice.message.SuccessCode;
-import com.mdtlabs.coreplatform.spiceservice.message.SuccessResponse;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
@@ -16,7 +8,11 @@ import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
-import org.springframework.web.bind.annotation.PathVariable;
+
+import com.mdtlabs.coreplatform.spiceservice.assessment.service.AssessmentService;
+import com.mdtlabs.coreplatform.spiceservice.common.dto.AssessmentDTO;
+import com.mdtlabs.coreplatform.spiceservice.message.SuccessCode;
+import com.mdtlabs.coreplatform.spiceservice.message.SuccessResponse;
 
 
 /**
@@ -78,29 +74,5 @@ public class AssessmentController {
     public SuccessResponse<String> createGlucoseLog(@RequestBody AssessmentDTO assessmentDTO) {
         assessmentService.createGlucoseLog(assessmentDTO);
         return new SuccessResponse<>(SuccessCode.ASSESSMENT_BG_LOG_SAVE, HttpStatus.CREATED);
-    }
-
-
-    /**
-     * Updates CBS (Community-Based Surveillance) notifications for a given peer supervisor.
-     *
-     * @param peerSupervisorId The unique identifier of the peer supervisor whose CBS notifications need to be updated.
-     * @return A SuccessResponse indicating whether the update operation was successful.
-     */
-    @PostMapping("/cbs-notification/update/{peerSupervisorId}")
-    public SuccessResponse<String> updateCbsNotification(@PathVariable Long peerSupervisorId) {
-        assessmentService.updateCbsNotification(peerSupervisorId);
-        return new SuccessResponse<>(SuccessCode.UPDATE_CBSURVEILLANCE_UPDATE, HttpStatus.OK);
-    }
-
-    /**
-     * Fetches CBS (Community-Based Surveillance) notifications for a given peer supervisor.
-     *
-     * @param peerSupervisorId The unique identifier of the peer supervisor.
-     * @return A list of CBSNotificationDTO objects containing CBS notifications.
-     */
-    @PostMapping("/cbs-notification/{peerSupervisorId}")
-    public Set<CBSNotificationDTO> fetchCbsNotification(@PathVariable Long peerSupervisorId) {
-        return assessmentService.fetchCbsNotification(peerSupervisorId);
     }
 }

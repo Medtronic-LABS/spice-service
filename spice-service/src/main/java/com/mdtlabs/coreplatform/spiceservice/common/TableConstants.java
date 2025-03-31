@@ -57,4 +57,6 @@ public class TableConstants {
     public static final String TABLE_IMMUNISATION_META = "immunisation_meta";
 
     public static final String COMMUNITY_PROFILE = "community_profile";
+    public static final String TABLE_INAPPNOTIFICATION = "inapp_notification";
+
 }

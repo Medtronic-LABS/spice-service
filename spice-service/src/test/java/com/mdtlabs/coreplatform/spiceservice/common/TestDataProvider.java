@@ -1389,14 +1389,13 @@ public class TestDataProvider {
         return cbsDTO;
     }
 
-    public static CBSurveillance getcbSurveillance() {
-        CBSurveillance cbSurveillance = new CBSurveillance();
-        cbSurveillance.setChwId(100L);
-        cbSurveillance.setVillageId(200L);
-        cbSurveillance.setMemberId(Constants.STRING_ONE);
-        cbSurveillance.setNotifiableConditions(Collections.singletonList("Malaria"));
+    public static Map<String, Object>  getcbSurveillance() {
+        Map<String, Object> cbSurveillance = new HashMap<>();
+        cbSurveillance.put(Constants.CHW_NAME,"chw1");
+        cbSurveillance.put(Constants.VILLAGE_NAME, "village1");
+        cbSurveillance.put(Constants.MEMBER_NAME,"member1");
+        cbSurveillance.put(Constants.NOTIFIABLE_CONDITIONS, Collections.singletonList("Malaria"));
         return  cbSurveillance;
-
     }
 
     /**

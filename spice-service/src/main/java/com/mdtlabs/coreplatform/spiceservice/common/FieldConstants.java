@@ -137,5 +137,4 @@ public class FieldConstants {
     public static final String WATER_AND_SANITATION_FACILITIES = "water_and_sanitation_facilities";
     public static final String INFRASTRUCTURE = "infrastructure";
     public static final String EMERGENCY_MANAGEMENT_PLAN = "emergencyManagementPlan";
-
 }

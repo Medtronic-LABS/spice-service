@@ -3,22 +3,6 @@ package com.mdtlabs.coreplatform.spiceservice.apiinterface;
 import java.util.List;
 import java.util.Map;
 
-import com.mdtlabs.coreplatform.spiceservice.common.dto.ImmunisationDTO;
-import com.mdtlabs.coreplatform.spiceservice.common.dto.ImmunisationRequestDTO;
-import com.mdtlabs.coreplatform.spiceservice.common.dto.ImmunisationSummaryDTO;
-import com.mdtlabs.coreplatform.spiceservice.common.dto.MentalHealthDTO;
-import com.mdtlabs.coreplatform.spiceservice.common.dto.NeonateDTO;
-import com.mdtlabs.coreplatform.spiceservice.common.dto.PatientGlucoseLogDTO;
-import com.mdtlabs.coreplatform.spiceservice.common.dto.PatientStatusDTO;
-import com.mdtlabs.coreplatform.spiceservice.common.dto.DashboardDetails;
-import com.mdtlabs.coreplatform.spiceservice.common.dto.DashboardDetailsRequestDTO;
-import com.mdtlabs.coreplatform.spiceservice.common.dto.ScreeningLog;
-import com.mdtlabs.coreplatform.spiceservice.common.dto.ScreeningLogRequestDTO;
-import com.mdtlabs.coreplatform.spiceservice.common.dto.TreatmentPlanDTO;
-import com.mdtlabs.coreplatform.spiceservice.common.dto.TreatmentPlanResponseDTO;
-
-import com.mdtlabs.coreplatform.spiceservice.common.dto.BpLogDTO;
-import com.mdtlabs.coreplatform.spiceservice.common.dto.GlucoseLogDTO;
 import feign.FeignException;
 import org.springframework.cloud.openfeign.FeignClient;
 import org.springframework.http.ResponseEntity;
@@ -82,6 +66,22 @@ import com.mdtlabs.coreplatform.spiceservice.common.dto.ReferralDetailsDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.ReferralTicketDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.RequestDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.UnderFiveIccmDTO;
+import com.mdtlabs.coreplatform.commonservice.common.model.dto.UserResponseDTO;
+import com.mdtlabs.coreplatform.spiceservice.common.dto.ImmunisationDTO;
+import com.mdtlabs.coreplatform.spiceservice.common.dto.ImmunisationRequestDTO;
+import com.mdtlabs.coreplatform.spiceservice.common.dto.ImmunisationSummaryDTO;
+import com.mdtlabs.coreplatform.spiceservice.common.dto.MentalHealthDTO;
+import com.mdtlabs.coreplatform.spiceservice.common.dto.NeonateDTO;
+import com.mdtlabs.coreplatform.spiceservice.common.dto.PatientGlucoseLogDTO;
+import com.mdtlabs.coreplatform.spiceservice.common.dto.PatientStatusDTO;
+import com.mdtlabs.coreplatform.spiceservice.common.dto.DashboardDetails;
+import com.mdtlabs.coreplatform.spiceservice.common.dto.DashboardDetailsRequestDTO;
+import com.mdtlabs.coreplatform.spiceservice.common.dto.ScreeningLog;
+import com.mdtlabs.coreplatform.spiceservice.common.dto.ScreeningLogRequestDTO;
+import com.mdtlabs.coreplatform.spiceservice.common.dto.TreatmentPlanDTO;
+import com.mdtlabs.coreplatform.spiceservice.common.dto.TreatmentPlanResponseDTO;
+import com.mdtlabs.coreplatform.spiceservice.common.dto.BpLogDTO;
+import com.mdtlabs.coreplatform.spiceservice.common.dto.GlucoseLogDTO;
 
 /**
  * This API interface used to interact with FHIR mapper
@@ -1770,4 +1770,21 @@ public interface FhirServiceApiInterface {
     NeonateDTO getBirthDetails(@RequestHeader(Constants.AUTHORIZATION_HEADER) String token,
                                @RequestHeader(Constants.CLIENT) String client,
                                @RequestBody RequestDTO requestDTO) throws FeignException;
+
+    /**
+     * Retrieves the user associated with a given ids.
+     * <p>
+     * This method sends a POST request to the user-service toall the users based on ids
+     * </p>
+     *
+     * @param authorization The authorization token to be included in the request header.
+     * @param client        The client information to be included in the request header.
+     * @param memberIds       The ID of the member to retrieve memberDetails.
+     * @return A {@link ResponseEntity} containing a {@link UserResponseDTO} with the user's village information.
+     */
+    @PostMapping("/household/member/ids")
+    ResponseEntity<List<HouseholdMemberDTO>> getMembers(@RequestHeader(Constants.AUTHORIZATION) String authorization,
+                                                          @RequestHeader(Constants.HEADER_CLIENT) String client, @RequestBody List<String> memberIds);
+
+
 }

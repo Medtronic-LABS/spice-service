@@ -129,6 +129,7 @@ public class Constants {
     public static final String ON_TREATMENT = "OnTreatment";
     public static final String MEDICAL_REVIEW = "medicalReview";
     public static final String ASSESSMENT = "assessment";
+    public static final String ASSESSMENT_DATE = "assessmentDate";
     public static final String CHILDHOOD_VISIT = "CHILDHOOD_VISIT";
     public static final String DISTRICT_ID = "districtId";
     public static final String DELIVERY_TYPE = "delivery_type";
@@ -408,4 +409,12 @@ public class Constants {
     public static final String FAMILY_PLANNING_CONSULT = "Family Planning consult";
     public static final String ENCOUNTER_ID = "encounterId";
     public static final String MOTHER_ID = "motherId";
+    public static final String NOTIFIABLE_CONDITIONS = "notifiableConditions";
+    public static final String OTHER_NOTIFIABLE_CONDITIONS = "otherNotifiableConditions";
+    public static final String MEMBER_NAME = "memberName";
+    public static final String MEMBER_PHONENUMBER = "memberPhoneNumber";
+    public static final String CHW_NAME = "chwName";
+    public static final String CHW_PHONENUMBER = "chwPhoneNumber";
+    public static final String COUNTRY_CODE = "countryCode";
+    public static final String VILLAGE_NAME = "villageName";
 }

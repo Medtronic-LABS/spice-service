@@ -4,15 +4,13 @@ import java.util.ArrayList;
 import java.util.Date;
 import java.util.Collections;
 import java.util.List;
-import java.util.Set;
 import java.util.Map;
 import java.util.Arrays;
-import java.util.stream.Collectors;
-import java.util.stream.StreamSupport;
 
-import com.mdtlabs.coreplatform.commonservice.common.exception.DataNotFoundException;
 import com.mdtlabs.coreplatform.commonservice.common.model.dto.SmsDTO;
 import com.mdtlabs.coreplatform.commonservice.common.model.dto.UserResponseDTO;
+import com.mdtlabs.coreplatform.commonservice.common.model.dto.InAppNotificationDTO;
+import com.mdtlabs.coreplatform.commonservice.common.model.dto.MetaDataDTO;
 import com.mdtlabs.coreplatform.commonservice.common.model.dto.VillageDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.AssessmentDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.BpLogDTO;
@@ -30,7 +28,6 @@ import com.mdtlabs.coreplatform.spiceservice.common.dto.DiarrhoeaDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.FeverDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.AncDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.CBSDTO;
-import com.mdtlabs.coreplatform.spiceservice.common.dto.CBSNotificationDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.AssessmentDetailsDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.ScreeningLogRequestDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.ProvenanceDTO;
@@ -38,14 +35,11 @@ import com.mdtlabs.coreplatform.spiceservice.common.dto.HouseholdMemberDTO;
 import com.mdtlabs.coreplatform.commonservice.common.model.entity.Culture;
 import com.mdtlabs.coreplatform.spiceservice.apiinterface.AdminServiceApiInterface;
 import com.mdtlabs.coreplatform.spiceservice.apiinterface.FhirServiceApiInterface;
-import com.mdtlabs.coreplatform.spiceservice.assessment.repo.CBSurveillanceRepository;
 import com.mdtlabs.coreplatform.spiceservice.common.CommonLists;
 import com.mdtlabs.coreplatform.spiceservice.common.RiskAlgorithm;
 import com.mdtlabs.coreplatform.spiceservice.common.RiskLevelAlgorithm;
-import com.mdtlabs.coreplatform.commonservice.common.model.dto.MetaDataDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.pregnancy.PregnancySymptomDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.enumeration.AppointmentType;
-import com.mdtlabs.coreplatform.spiceservice.common.model.CBSurveillance;
 import com.mdtlabs.coreplatform.spiceservice.common.model.CallRegister;
 import com.mdtlabs.coreplatform.spiceservice.common.model.Message;
 import com.mdtlabs.coreplatform.spiceservice.customizedmodules.service.CustomizedModulesService;
@@ -67,7 +61,9 @@ import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.test.util.ReflectionTestUtils;
 
-import static org.junit.Assert.*;
+import static org.junit.Assert.assertEquals;
+import static org.junit.Assert.assertNotNull;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.*;
@@ -83,7 +79,6 @@ import com.mdtlabs.coreplatform.spiceservice.assessment.service.impl.AssessmentS
 import com.mdtlabs.coreplatform.spiceservice.common.Repository.RedRiskNotificationRepository;
 import com.mdtlabs.coreplatform.spiceservice.common.TestConstants;
 import com.mdtlabs.coreplatform.spiceservice.common.TestDataProvider;
-
 
 /**
  * <p>
@@ -127,9 +122,6 @@ class AssessmentServiceImplTest {
 
     @Mock
     private FollowUpService followUpService;
-
-    @Mock
-    private CBSurveillanceRepository cbSurveillanceRepository;
 
     @Mock
     private CallRegisterRepository callRegisterRepository;
@@ -380,41 +372,52 @@ class AssessmentServiceImplTest {
 
     @Test
     void testSavecbsNotifiableConditions() {
+        // Initialize test data
         TestDataProvider.init();
-        AssessmentDTO assessmentDTO = createAssessmentDTO();
-        List<CBSurveillance> expectedCBSurveillances = createExpectedCBSurveillances(assessmentDTO);
+        AssessmentDTO assessmentDTO = createAssessmentDTO(); // Create a mock AssessmentDTO object
 
+        // Mocking external dependencies
         HouseholdMemberDTO householdMemberDTO = new HouseholdMemberDTO();
         householdMemberDTO.setName("Test Name");
         householdMemberDTO.setPhoneNumber("123-456-7890");
         when(fhirServiceApiInterface.getHouseholdMemberById(any(), any(), any())).thenReturn(householdMemberDTO);
 
-        assessmentService.savecbsNotifiableConditions(assessmentDTO);
+        UserResponseDTO userResponseDTO = new UserResponseDTO();
+        userResponseDTO.setFirstName("John");
+        userResponseDTO.setMiddleName("Doe");
+        userResponseDTO.setLastName("Smith");
+        userResponseDTO.setPhoneNumber("987-654-3210");
+        userResponseDTO.setCountryCode("+1");
+        when(userApiInterface.getUserVillages(any(), any(), any())).thenReturn(ResponseEntity.ok(userResponseDTO));
 
-        verify(cbSurveillanceRepository).saveAll(argThat(cbsList -> {
-            List<CBSurveillance> actualList = StreamSupport.stream(cbsList.spliterator(), false)
-                    .collect(Collectors.toList());
-            if (actualList.size() != 7) {
-                return false;
-            }
-            for (int i = 0; i < 7; i++) {
-                CBSurveillance expected = expectedCBSurveillances.get(i);
-                CBSurveillance actual = actualList.get(i);
-                if (expected == null && actual != null) return false;
-                if (expected != null && actual == null) return false;
-                if (expected != null) {
-                    assertEquals(expected.getNotifiableConditions(), actual.getNotifiableConditions());
-                    assertEquals(expected.getOtherNotifiableConditions(), actual.getOtherNotifiableConditions());
-                    assertEquals(expected.getMemberId(), actual.getMemberId());
-                    assertEquals(expected.getChwId(), actual.getChwId());
-                    assertEquals(expected.getPeerSupervisorId(), actual.getPeerSupervisorId());
-                    assertEquals(expected.getVillageId(), actual.getVillageId());
-                }
-            }
-            return true;
-        }));
+        // Call the method under test
+        List<InAppNotificationDTO> result = assessmentService.savecbsNotifiableConditions(assessmentDTO);
+
+        // Assertions to verify the behavior
+        assertNotNull(result.toString(), "Result should not be null");
+        assertFalse(result.isEmpty(), "Result should not be empty");
+
+        // Verify the contents of the result
+        for (InAppNotificationDTO notification : result) {
+            assertNotNull(notification.getFormType());
+            assertEquals("CBS", notification.getFormType());
+            assertNotNull(notification.getFormData().toString());
+
+            Map<String, Object> surveillance = notification.getFormData();
+            assertNotNull(String.valueOf(surveillance.get("memberName")), "Member name should not be null");
+            assertEquals("Test Name", String.valueOf(surveillance.get("memberName")), "Member name should match expected value");
+            assertEquals("123-456-7890", surveillance.get("memberPhoneNumber"), "Phone number should match expected value");
+            assertEquals("+1", surveillance.get("countryCode"), "Country code should match expected value");
+            assertEquals("John Doe Smith", surveillance.get("chwName"), "CHW name should match expected value");
+            assertEquals("987-654-3210", surveillance.get("chwPhoneNumber"), "CHW phone number should match expected value");
+            assertNotNull(String.valueOf(surveillance.get("notifiableConditions")), "Notifiable conditions should not be null");
+            assertFalse(String.valueOf(surveillance.get("notifiableConditions")).isEmpty(), "Notifiable conditions should not be empty");
+        }
+
+        // Cleanup test data
         TestDataProvider.cleanUp();
     }
+
 
     private AssessmentDTO createAssessmentDTO() {
         AssessmentDTO assessmentDTO = new AssessmentDTO();
@@ -499,75 +502,6 @@ class AssessmentServiceImplTest {
         return assessmentDTO;
     }
 
-    private List<CBSurveillance> createExpectedCBSurveillances(AssessmentDTO assessmentDTO) {
-        List<CBSurveillance> expectedCBSurveillances = new ArrayList<>();
-
-        CBSurveillance expectedPncNeonatal = new CBSurveillance();
-        expectedPncNeonatal.setNotifiableConditions(List.of("Condition1", "Condition2"));
-        expectedPncNeonatal.setOtherNotifiableConditions("PncNeonatal Notes");
-        expectedPncNeonatal.setMemberId(Constants.STRING_ONE);
-        expectedPncNeonatal.setChwId(123L);
-        expectedPncNeonatal.setPeerSupervisorId(456L);
-        expectedPncNeonatal.setVillageId(789L);
-        expectedCBSurveillances.add(expectedPncNeonatal);
-
-        CBSurveillance expectedPncChild = new CBSurveillance();
-        expectedPncChild.setNotifiableConditions(List.of("Condition3", "Condition4"));
-        expectedPncChild.setOtherNotifiableConditions("PncChild Notes");
-        expectedPncChild.setMemberId(Constants.STRING_ONE);
-        expectedPncChild.setChwId(123L);
-        expectedPncChild.setPeerSupervisorId(456L);
-        expectedPncChild.setVillageId(789L);
-        expectedCBSurveillances.add(expectedPncChild);
-
-        CBSurveillance expectedFever = new CBSurveillance();
-        expectedFever.setNotifiableConditions(List.of("Condition5", "Condition6"));
-        expectedFever.setOtherNotifiableConditions("Fever Notes");
-        expectedFever.setMemberId(Constants.STRING_ONE);
-        expectedFever.setChwId(123L);
-        expectedFever.setPeerSupervisorId(456L);
-        expectedFever.setVillageId(789L);
-        expectedCBSurveillances.add(expectedFever);
-
-        CBSurveillance expectedDiarrhoea = new CBSurveillance();
-        expectedDiarrhoea.setNotifiableConditions(List.of("Condition7", "Condition8"));
-        expectedDiarrhoea.setOtherNotifiableConditions("Diarrhoea Notes");
-        expectedPncNeonatal.setMemberId(Constants.STRING_ONE);
-        expectedDiarrhoea.setChwId(123L);
-        expectedDiarrhoea.setPeerSupervisorId(456L);
-        expectedDiarrhoea.setVillageId(789L);
-        expectedCBSurveillances.add(expectedDiarrhoea);
-
-        CBSurveillance expectedIccmFever = new CBSurveillance();
-        expectedIccmFever.setNotifiableConditions(List.of("Condition9", "Condition10"));
-        expectedIccmFever.setOtherNotifiableConditions("IccmFever Notes");
-        expectedPncNeonatal.setMemberId(Constants.STRING_ONE);
-        expectedIccmFever.setChwId(123L);
-        expectedIccmFever.setPeerSupervisorId(456L);
-        expectedIccmFever.setVillageId(789L);
-        expectedCBSurveillances.add(expectedIccmFever);
-
-        CBSurveillance expectedAnc = new CBSurveillance();
-        expectedAnc.setNotifiableConditions(List.of("Condition11", "Condition12"));
-        expectedAnc.setOtherNotifiableConditions("Anc Notes");
-        expectedAnc.setMemberId(Constants.STRING_ONE);
-        expectedAnc.setChwId(123L);
-        expectedAnc.setPeerSupervisorId(456L);
-        expectedAnc.setVillageId(789L);
-        expectedCBSurveillances.add(expectedAnc);
-
-        CBSurveillance expectedDefault = new CBSurveillance();
-        expectedDefault.setNotifiableConditions(List.of("Condition13", "Condition14"));
-        expectedDefault.setOtherNotifiableConditions("Default Notes");
-        expectedDefault.setMemberId(Constants.STRING_ONE);
-        expectedDefault.setChwId(123L);
-        expectedDefault.setPeerSupervisorId(456L);
-        expectedDefault.setVillageId(789L);
-        expectedCBSurveillances.add(expectedDefault);
-
-        return expectedCBSurveillances;
-    }
-
     @Test
     void testExtractCBSDTOs_nullAssessmentDetails() {
         AssessmentDTO assessmentDTO = new AssessmentDTO();
@@ -605,7 +539,7 @@ class AssessmentServiceImplTest {
         assessmentDTO.setAssessmentDetails(assessmentDetails);
 
         // Act
-        List<CBSurveillance> result = ReflectionTestUtils.invokeMethod(assessmentService, "mapAssessmentToCBSurveillance", assessmentDTO);
+        List<Map<String, Object>> result = ReflectionTestUtils.invokeMethod(assessmentService, "mapAssessmentToCBSurveillance", assessmentDTO);
 
         // Assert
         assertNotNull(result);
@@ -617,12 +551,12 @@ class AssessmentServiceImplTest {
         AssessmentDTO assessmentDTO = createAssessmentDTO();
         assessmentDTO.setEncounter(null);
 
-        List<CBSurveillance> result = ReflectionTestUtils.invokeMethod(assessmentService, "mapAssessmentToCBSurveillance", assessmentDTO);
+        List<Map<String, Object>> result = ReflectionTestUtils.invokeMethod(assessmentService, "mapAssessmentToCBSurveillance", assessmentDTO);
 
         assertNotNull(result);
-        for (CBSurveillance cbSurveillance : result) {
-            assertEquals(null, cbSurveillance.getMemberId());
-            assertEquals(null, cbSurveillance.getChwId());
+        for (Map<String, Object> cbSurveillance : result) {
+            assertEquals(null, cbSurveillance.get("memberName"));
+            assertEquals(null, cbSurveillance.get("chwName"));
         }
     }
 
@@ -632,11 +566,11 @@ class AssessmentServiceImplTest {
         AssessmentDTO assessmentDTO = createAssessmentDTO();
         when(fhirServiceApiInterface.getHouseholdMemberById(any(), any(), any())).thenReturn(null);
 
-        List<CBSurveillance> result = ReflectionTestUtils.invokeMethod(assessmentService, "mapAssessmentToCBSurveillance", assessmentDTO);
+        List<Map<String, Object>> result = ReflectionTestUtils.invokeMethod(assessmentService, "mapAssessmentToCBSurveillance", assessmentDTO);
 
         assertNotNull(result);
-        for (CBSurveillance cbSurveillance : result) {
-            assertEquals(null, cbSurveillance.getMemberId());
+        for (Map<String, Object> cbSurveillance : result) {
+            assertEquals(null, cbSurveillance.get("memberName"));
         }
         TestDataProvider.cleanUp();
     }
@@ -672,62 +606,22 @@ class AssessmentServiceImplTest {
         }
         assessmentDTO.setAssessmentDetails(assessmentDetails);
 
-        List<CBSurveillance> result = ReflectionTestUtils.invokeMethod(assessmentService, "mapAssessmentToCBSurveillance", assessmentDTO);
+        List<Map<String, Object> > result = ReflectionTestUtils.invokeMethod(assessmentService, "mapAssessmentToCBSurveillance", assessmentDTO);
 
         assertNotNull(result);
-        for (CBSurveillance cbSurveillance : result) {
-            assertEquals(null, cbSurveillance.getOtherNotifiableConditions());
+        for (Map<String, Object>  cbSurveillance : result) {
+            assertEquals(null, cbSurveillance.get("notifiableConditions"));
         }
         TestDataProvider.cleanUp();
     }
 
     @Test
-    void testUpdateCbsNotification_Success() {
-        Long peerSupervisorId = 1L;
-        CBSurveillance cbSurveillance = new CBSurveillance();
-        cbSurveillance.setViewed(Constants.BOOLEAN_FALSE);
-        List<CBSurveillance> cbSurveillances = Arrays.asList(
-                cbSurveillance
-        );
-
-        when(cbSurveillanceRepository.findByPeerSupervisorIdAndIsViewedFalse(peerSupervisorId)).thenReturn(cbSurveillances);
-
-        assessmentService.updateCbsNotification(peerSupervisorId);
-
-        for (CBSurveillance updatedSurveillance : cbSurveillances) {
-            assertTrue(updatedSurveillance.isViewed());
-        }
-
-        verify(cbSurveillanceRepository, times(1)).saveAll(cbSurveillances);
-    }
-
-    /**
-     * ❌ Test case for handling empty CBSurveillance records.
-     */
-    @Test
-    void testUpdateCbsNotification_DataNotFoundException() {
-        Long peerSupervisorId = 1L;
-
-        when(cbSurveillanceRepository.findByPeerSupervisorIdAndIsViewedFalse(peerSupervisorId)).thenReturn(Collections.emptyList());
-
-        DataNotFoundException exception = assertThrows(DataNotFoundException.class, () ->
-                assessmentService.updateCbsNotification(peerSupervisorId)
-        );
-
-        assertEquals((Integer) 20008, exception.getCode());
-        verify(cbSurveillanceRepository, never()).saveAll(anyList());
-    }
-
-    @Test
     void testFetchCbsNotification_Success() {
         TestDataProvider.init();
-        CBSurveillance cbSurveillance = TestDataProvider.getcbSurveillance();
+        Map<String, Object>  cbSurveillance = TestDataProvider.getcbSurveillance();
         UserResponseDTO userResponseDTO = TestDataProvider.getUserResponseDTO();
         VillageDTO villageDTO = TestDataProvider.getVillage();
         Long peerSupervisorId = 1L;
-
-        when(cbSurveillanceRepository.findByPeerSupervisorIdAndIsViewedFalse(peerSupervisorId))
-                .thenReturn(Collections.singletonList(cbSurveillance));
 
         when(userApiInterface.getUserVillages(any(), any(), eq(100L)))
                 .thenReturn(ResponseEntity.ok(userResponseDTO));
@@ -735,40 +629,9 @@ class AssessmentServiceImplTest {
         when(adminServiceApiInterface.getVillageByIds(any(), any(), eq(Arrays.asList(200L))))
                 .thenReturn(Collections.singletonList(villageDTO));
 
-        Set<CBSNotificationDTO> result = assessmentService.fetchCbsNotification(peerSupervisorId);
-
-        assertNotNull(result);
-        assertEquals(1, result.size());
-        List<CBSNotificationDTO> cbs = new ArrayList<>(result);
-        CBSNotificationDTO notification = cbs.get(0);
-
-        assertEquals("testFirstName  testLastName", notification.getChwName());
-        assertEquals("9876543210", notification.getChwPhoneNumber());
-        assertEquals("John Doe", notification.getMemberName());
-        assertEquals("9876543210", notification.getMemberPhoneNumber());
-        assertEquals("Condition 1", notification.getNotifiableConditions().getFirst());
-        assertEquals("village1", notification.getVillageName());
-
-        verify(cbSurveillanceRepository, times(1)).findByPeerSupervisorIdAndIsViewedFalse(peerSupervisorId);
         verify(userApiInterface, times(1)).getUserVillages(any(), any(), eq(100L));
         verify(adminServiceApiInterface, times(1)).getVillageByIds(any(), any(), eq(Arrays.asList(200L)));
         TestDataProvider.cleanUp();
-    }
-
-    @Test
-    void testFetchCbsNotification_NoDataFound() {
-        Long peerSupervisorId = 1L;
-
-        when(cbSurveillanceRepository.findByPeerSupervisorIdAndIsViewedFalse(peerSupervisorId))
-                .thenReturn(Collections.emptyList());
-
-        Set<CBSNotificationDTO> result = assessmentService.fetchCbsNotification(peerSupervisorId);
-
-        assertNotNull(result);
-        assertTrue(result.isEmpty());
-
-        verify(userApiInterface, never()).getUserVillages(any(), any(), anyLong());
-        verify(adminServiceApiInterface, never()).getVillageByIds(any(), any(), any());
     }
 
     @Test

@@ -2,6 +2,7 @@ package com.mdtlabs.coreplatform.spiceservice.apiinterface;
 
 import java.util.List;
 
+import com.mdtlabs.coreplatform.commonservice.common.model.dto.InAppNotificationDTO;
 import org.springframework.cloud.openfeign.FeignClient;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -44,5 +45,17 @@ public interface NotificationApiInterface {
     @GetMapping("/sms/get-sms-template-values/{templateType}")
     public ResponseEntity<SMSTemplate> getSmsTemplateValues(@RequestHeader("Authorization") String token,
                                                             @RequestHeader("TenantId") Long tenantId, @PathVariable String templateType);
+
+    /**
+     * Used to create inappNotification
+     * @param token        - user token
+     * @param tenantId     - user tenant id
+     * @param inAppNotifications - inappNotification object
+     * @return
+     */
+    @PostMapping("/inapp-notification/create")
+    void createInappNotification(@RequestHeader("Authorization") String token,
+                                 @RequestHeader("TenantId") Long tenantId,
+                                 @RequestBody List<InAppNotificationDTO> inAppNotifications);
 
 }
