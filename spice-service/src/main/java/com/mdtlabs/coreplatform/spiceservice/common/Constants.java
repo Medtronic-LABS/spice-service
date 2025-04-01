@@ -161,6 +161,7 @@ public class Constants {
     public static final String MEDICAL_REVIEW_DATE = "medicalReviewDate";
     public static final String IMMUNISATION_STATUS = "immunisation_status";
     public static final String MEDICATION_FREQUENCY = "medication_frequency";
+    public static final String MEDICATION_INSTRUCTION = "medication_instruction";
     public static final String RMNCH_VISIT_REASON = "%s Visit %s";
     public static final int PNC_VISIT_CLOSE_DAYS = 15;
     public static final int CHILD_VISIT_CLOSE_DAYS = 456;

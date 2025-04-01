@@ -61,5 +61,7 @@ public class StaticUserDataResponseDTO {
 
     private int remainingAttemptsCount;
 
+    private List<String> medicationInstructions;
+
     private List<String> appTypes;
 }

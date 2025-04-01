@@ -348,6 +348,11 @@ public class StaticDataServiceImpl implements StaticDataService {
         modelMapper.getConfiguration().setMatchingStrategy(MatchingStrategies.STRICT);
         response.setFrequency(modelMapper.map(metaRepository.findByCategoryAndIsDeletedFalseAndIsActiveTrue(Constants.MEDICATION_FREQUENCY), new TypeToken<List<FrequencyDTO>>() {
         }.getType()));
+        List<Meta> instructionMeta = metaRepository.findByCategoryAndIsDeletedFalseAndIsActiveTrue(Constants.MEDICATION_INSTRUCTION);
+        List<String> medicationInstruction = new ArrayList<>();
+        if (!instructionMeta.isEmpty())
+            medicationInstruction = instructionMeta.stream().map(Meta::getName).collect(Collectors.toList());
+        response.setMedicationInstructions(medicationInstruction);
         userResponse.setSupervisor(userServiceApiInterface
                 .getPeerSupervisorsByUserId(CommonUtil.getAuthToken(), userDTO.getClient(),
                         userDTO.getId()));

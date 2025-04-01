@@ -50,6 +50,8 @@ public class PrescriptionDTO {
 
     private String groupId;
 
+    private String instruction;
+
     // africa
     private String classificationName;
 
