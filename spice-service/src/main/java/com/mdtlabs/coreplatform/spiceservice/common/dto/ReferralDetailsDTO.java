@@ -52,4 +52,6 @@ public class ReferralDetailsDTO {
 
     private String encounterType;
 
+    private Date dateOfOnset;
+
 }
