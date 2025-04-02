@@ -183,8 +183,9 @@ public class VillageServiceImpl implements VillageService {
                         villageName = rowMap.get(AdminConstants.VILLAGE);
                         String chiefdomCode = Objects.nonNull(rowMap.get(AdminConstants.CHIEFDOM_CODE))? rowMap.get(AdminConstants.CHIEFDOM_CODE): Constants.EMPTY;
                         String villageCode = Objects.nonNull(rowMap.get(AdminConstants.VILLAGE_CODE))? rowMap.get(AdminConstants.VILLAGE_CODE): Constants.EMPTY;
+                        String districtCode = Objects.nonNull(rowMap.get(AdminConstants.DISTRICT_CODE)) ? rowMap.get(AdminConstants.DISTRICT_CODE) : Constants.EMPTY;
 
-                        if (!isValidCode(chiefdomCode, villageCode)) {
+                        if (!isValidCode(chiefdomCode, villageCode, districtCode)) {
                             Logger.logWarn("Invalid code(s) in row " + row.getRowNum());
                             continue;
                         }
@@ -268,9 +269,10 @@ public class VillageServiceImpl implements VillageService {
      * @param chiefdomCode
      * @param villageCode
      */
-    private boolean isValidCode(String chiefdomCode, String villageCode) {
+    private boolean isValidCode(String chiefdomCode, String villageCode, String districtCode) {
         return isValidLength(villageCode, AdminConstants.FOUR)
-                && isValidLength(chiefdomCode, AdminConstants.THREE);
+                && isValidLength(chiefdomCode, AdminConstants.THREE)
+                && isValidLength(districtCode, AdminConstants.FOUR);
     }
 
     /**
