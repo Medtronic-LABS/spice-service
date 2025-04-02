@@ -70,7 +70,7 @@ public class CommunityProfile extends BaseEntity {
         private Boolean church;
         private Boolean mosque;
         private Boolean mobileNetworkCoverage;
-        private String selectedNetwork;
+        private List<String> selectedNetworks;
         private String otherNetwork;
         private List<String> marketDays;
         private Boolean chwHouseInCommunity;
