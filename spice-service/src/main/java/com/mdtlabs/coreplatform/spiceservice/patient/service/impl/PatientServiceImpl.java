@@ -593,7 +593,6 @@ public class PatientServiceImpl implements PatientService {
             patientStatus.setPatientStatus(Objects.isNull(referralDetailsDTO.getCurrentPatientStatus()) ?
                     referralDetailsDTO.getPatientStatus() : referralDetailsDTO.getCurrentPatientStatus());
             patientStatus.setCategory(referralDetailsDTO.getCategory());
-            patientStatus.setPatientId(referralDetailsDTO.getPatientId());
             patientStatus.setUpdatedBy((Objects.nonNull(referralDetailsDTO.getProvenance()) && Objects.nonNull(referralDetailsDTO.getProvenance().getSpiceUserId())) ? referralDetailsDTO.getProvenance().getSpiceUserId() : null);
             patientStatusRepository.save(patientStatus);
         });
