@@ -177,13 +177,13 @@ public class VillageServiceImpl implements VillageService {
                     String chiefdomName = null;
                     String villageName = null;
                     if (isCommunity) {
-                        countryName = rowMap.get(AdminConstants.COUNTRY);
-                        districtName = rowMap.get(AdminConstants.DISTRICT);
-                        chiefdomName = rowMap.get(AdminConstants.CHIEFDOM);
-                        villageName = rowMap.get(AdminConstants.VILLAGE);
-                        String chiefdomCode = Objects.nonNull(rowMap.get(AdminConstants.CHIEFDOM_CODE))? rowMap.get(AdminConstants.CHIEFDOM_CODE): Constants.EMPTY;
-                        String villageCode = Objects.nonNull(rowMap.get(AdminConstants.VILLAGE_CODE))? rowMap.get(AdminConstants.VILLAGE_CODE): Constants.EMPTY;
-                        String districtCode = Objects.nonNull(rowMap.get(AdminConstants.DISTRICT_CODE)) ? rowMap.get(AdminConstants.DISTRICT_CODE) : Constants.EMPTY;
+                        countryName = Objects.nonNull(rowMap.get(AdminConstants.COUNTRY)) ?  rowMap.get(AdminConstants.COUNTRY).strip() : rowMap.get(AdminConstants.COUNTRY);
+                        districtName = Objects.nonNull(rowMap.get(AdminConstants.DISTRICT)) ?  rowMap.get(AdminConstants.DISTRICT).strip() : rowMap.get(AdminConstants.DISTRICT);
+                        chiefdomName = Objects.nonNull(rowMap.get(AdminConstants.CHIEFDOM)) ?  rowMap.get(AdminConstants.CHIEFDOM).strip() : rowMap.get(AdminConstants.CHIEFDOM);
+                        villageName = Objects.nonNull(rowMap.get(AdminConstants.VILLAGE)) ?  rowMap.get(AdminConstants.VILLAGE).strip() : rowMap.get(AdminConstants.VILLAGE);
+                        String chiefdomCode = Objects.nonNull(rowMap.get(AdminConstants.CHIEFDOM_CODE))? rowMap.get(AdminConstants.CHIEFDOM_CODE).strip() : Constants.EMPTY;
+                        String villageCode = Objects.nonNull(rowMap.get(AdminConstants.VILLAGE_CODE))? rowMap.get(AdminConstants.VILLAGE_CODE).strip() : Constants.EMPTY;
+                        String districtCode = Objects.nonNull(rowMap.get(AdminConstants.DISTRICT_CODE)) ? rowMap.get(AdminConstants.DISTRICT_CODE).strip() : Constants.EMPTY;
 
                         if (!isValidCode(chiefdomCode, villageCode, districtCode)) {
                             Logger.logWarn("Invalid code(s) in row " + row.getRowNum());
