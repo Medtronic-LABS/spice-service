@@ -48,7 +48,7 @@ public class PrescriptionDTO {
 
     private String groupName;
 
-    private String groupId;
+    private String groupUniqueId;
 
     private String instruction;
 

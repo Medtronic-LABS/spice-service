@@ -209,7 +209,7 @@ public class MedicationServiceImpl implements MedicationService {
         List<Medication> medications = medicationRepository.findByGroupNameAndIsDeletedFalseAndIsActiveTrue(request.getGroupName());
         List<MedicationDTO> medicationDTOList = convertMedicationToMedicationDTO(medications);
         String uniqueId = getUniqueId(request.getGroupName());
-        medicationDTOList.forEach(medication->medication.setGroupId(uniqueId));
+        medicationDTOList.forEach(medication->medication.setGroupUniqueId(uniqueId));
         return new ResponseListDTO<>(medicationDTOList, Long.valueOf(medicationDTOList.size()));
     }
 
@@ -333,6 +333,7 @@ public class MedicationServiceImpl implements MedicationService {
         medication.setBrandName(medicationDTO.getBrandName());
         medication.setClassificationName(medicationDTO.getClassificationName());
         medication.setCodes(setCodes(medicationDTO.getCodeDetails(), medicationDTO.getName()));
+        medication.setGroupId(medicationDTO.getGroupId());
         medication.setGroupName(medicationDTO.getGroupName());
         if (Objects.nonNull(medicationDTO.getCategory())) {
             Category category = new Category();
@@ -396,6 +397,7 @@ public class MedicationServiceImpl implements MedicationService {
             medicationDTO.setClassificationName(medication.getClassificationName());
             medicationDTO.setCodeDetails((Objects.nonNull(medication.getCodes()) && !medication.getCodes().isEmpty())
                     ? setMedicationCodeDetails(medication.getCodes()) : null);
+            medicationDTO.setGroupId(medication.getGroupId());
             medicationDTO.setGroupName(medication.getGroupName());
             medicationDTO.setIsGroup(Boolean.FALSE);
             if (Objects.nonNull(medication.getCategory())) {
