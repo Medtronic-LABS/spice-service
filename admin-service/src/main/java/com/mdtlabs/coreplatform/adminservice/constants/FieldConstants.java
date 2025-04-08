@@ -33,6 +33,7 @@ public final class FieldConstants {
     public static final String CLASSIFICATION_ID = "classification_id";
     public static final String BRAND_ID = "brand_id";
     public static final String DOSAGE_FORM_ID = "dosage_form_id";
+    public static final String GROUP_ID = "group_id";
     public static final String BRAND_NAME = "brand_name";
     public static final String DOSAGE_FORM_NAME = "dosage_form_name";
     public static final String DOSAGE_UNIT_NAME = "dosage_unit_name";
