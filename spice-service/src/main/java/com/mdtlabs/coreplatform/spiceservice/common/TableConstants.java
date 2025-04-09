@@ -59,4 +59,6 @@ public class TableConstants {
     public static final String COMMUNITY_PROFILE = "community_profile";
     public static final String TABLE_INAPPNOTIFICATION = "inapp_notification";
 
+    public static final String RX_BUDDY = "rx_buddy";
+    public static final String RX_BUDDY_FOLLOW_UP = "rx_buddy_follow_up";
 }

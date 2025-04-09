@@ -1,0 +1,161 @@
+package com.mdtlabs.coreplatform.spiceservice.rxbuddy.service.impl;
+
+import java.util.Date;
+import java.util.List;
+import java.util.Objects;
+import java.util.stream.Collectors;
+
+import org.springframework.stereotype.Service;
+
+import com.mdtlabs.coreplatform.spiceservice.common.Constants;
+import com.mdtlabs.coreplatform.spiceservice.common.dto.FollowUpDTO;
+import com.mdtlabs.coreplatform.spiceservice.common.dto.ProvenanceDTO;
+import com.mdtlabs.coreplatform.spiceservice.common.dto.RequestDTO;
+import com.mdtlabs.coreplatform.spiceservice.common.dto.RxBuddyDTO;
+import com.mdtlabs.coreplatform.spiceservice.common.enumeration.AppointmentType;
+import com.mdtlabs.coreplatform.spiceservice.common.enumeration.InteractionMode;
+import com.mdtlabs.coreplatform.spiceservice.common.model.CallRegister;
+import com.mdtlabs.coreplatform.spiceservice.common.model.RxBuddy;
+import com.mdtlabs.coreplatform.spiceservice.common.model.RxBuddyFollowUp;
+import com.mdtlabs.coreplatform.spiceservice.followup.repository.CallRegisterRepository;
+import com.mdtlabs.coreplatform.spiceservice.followup.service.FollowUpService;
+import com.mdtlabs.coreplatform.spiceservice.rxbuddy.mapper.RxBuddyMapper;
+import com.mdtlabs.coreplatform.spiceservice.rxbuddy.repository.RxBuddyFollowUpRepository;
+import com.mdtlabs.coreplatform.spiceservice.rxbuddy.repository.RxBuddyRepository;
+import com.mdtlabs.coreplatform.spiceservice.rxbuddy.service.RxBuddyService;
+
+/**
+ * Service implementation for managing RxBuddy operations.
+ * <p>
+ * This class provides the business logic for creating, retrieving, and updating RxBuddy records.
+ * It handles the persistence of RxBuddy entities and their follow-up details, interacts with
+ * {@link RxBuddyRepository}, {@link RxBuddyFollowUpRepository}, and {@link CallRegisterRepository},
+ * and delegates mapping responsibilities to {@link RxBuddyMapper}.
+ * </p>
+ *
+ * <p>
+ * Additionally, this service coordinates follow-up creation through the {@link FollowUpService},
+ * ensuring accurate tracking of patient interactions and follow-up records.
+ * </p>
+ *
+ * @author John Kennedy A
+ * Created on Apr 04, 2025.
+ */
+@Service
+public class RxBuddyServiceImpl implements RxBuddyService {
+
+    private final RxBuddyRepository rxBuddyRepository;
+    private final RxBuddyMapper rxBuddyMapper;
+    private final RxBuddyFollowUpRepository rxBuddyFollowUpRepository;
+    private final CallRegisterRepository callRegisterRepository;
+    private final FollowUpService followUpService;
+
+    public RxBuddyServiceImpl(RxBuddyRepository rxBuddyRepository, RxBuddyMapper rxBuddyMapper,
+                              RxBuddyFollowUpRepository rxBuddyFollowUpRepository,
+                              CallRegisterRepository callRegisterRepository, FollowUpService followUpService) {
+        this.rxBuddyRepository = rxBuddyRepository;
+        this.rxBuddyMapper = rxBuddyMapper;
+        this.rxBuddyFollowUpRepository = rxBuddyFollowUpRepository;
+        this.callRegisterRepository = callRegisterRepository;
+        this.followUpService = followUpService;
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    @Override
+    public RxBuddyDTO createRxBuddy(RxBuddyDTO rxBuddyDTO) {
+        RxBuddy rxBuddy = rxBuddyMapper.toEntity(rxBuddyDTO);
+        rxBuddy.setCreatedBy(rxBuddyDTO.getRegistry().getProvenance().getSpiceUserId());
+        rxBuddy.setUpdatedBy(rxBuddyDTO.getRegistry().getProvenance().getSpiceUserId());
+        RxBuddy savedRxBuddy = rxBuddyRepository.save(rxBuddy);
+        if (!Objects.isNull(rxBuddyDTO.getRegistry().getNextVisitDate())) createFollowUp(rxBuddyDTO,
+                rxBuddyDTO.getRegistry().getProvenance(), rxBuddyDTO.getRegistry().getNextVisitDate());
+        if (!Objects.isNull(rxBuddyDTO.getFollowUps()) && !rxBuddyDTO.getFollowUps().isEmpty()) {
+            rxBuddyDTO.getFollowUps().forEach(followUp -> followUp.setRxBuddyId(savedRxBuddy.getId()));
+            updateRxBuddyFollowUp(rxBuddyDTO);
+        }
+        return rxBuddyMapper.toDto(savedRxBuddy);
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    @Override
+    public List<RxBuddyDTO> getRxBuddies(RequestDTO request) {
+        return rxBuddyRepository.findByVillageIds(
+                        request.getVillageIds(), request.getLastSyncTime(), request.getCurrentSyncTime())
+                .stream()
+                .map(rxBuddyMapper::toDto)
+                .collect(Collectors.toList());
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    @Override
+    public RxBuddyDTO updateRxBuddyFollowUp(RxBuddyDTO rxBuddyDTO) {
+        if (Objects.nonNull(rxBuddyDTO.getFollowUps()) && !rxBuddyDTO.getFollowUps().isEmpty()) {
+            for (RxBuddyDTO.FollowUpDTO followUpDTO : rxBuddyDTO.getFollowUps()) {
+                if (Objects.nonNull(followUpDTO) && Objects.nonNull(followUpDTO.getRxBuddyId())) {
+                    RxBuddyFollowUp rxBuddyFollowUp = mapRxBuddyFollowUpp(followUpDTO);
+                    rxBuddyFollowUp.setCreatedBy(followUpDTO.getProvenance().getSpiceUserId());
+                    rxBuddyFollowUp.setUpdatedBy(followUpDTO.getProvenance().getSpiceUserId());
+                    rxBuddyFollowUpRepository.save(rxBuddyFollowUp);
+                    createFollowUp(rxBuddyDTO, followUpDTO.getProvenance(), followUpDTO.getNextVisitDate());
+                }
+            }
+        }
+        return rxBuddyDTO;
+    }
+
+    private RxBuddyFollowUp mapRxBuddyFollowUpp(RxBuddyDTO.FollowUpDTO followUpDTO) {
+        RxBuddyFollowUp entity = new RxBuddyFollowUp();
+        if (!Objects.isNull(followUpDTO.getId())) entity.setId(followUpDTO.getId());
+        entity.setRxBuddyId(followUpDTO.getRxBuddyId());
+        entity.setMonitoringSheet(followUpDTO.getMonitoringSheet());
+        entity.setIsSymptomsGettingWorse(followUpDTO.getIsSymptomsGettingWorse());
+        entity.setHadReactionToYourMedications(followUpDTO.getHadReactionToYourMedications());
+        entity.setLatitude(followUpDTO.getLatitude());
+        entity.setLongitude(followUpDTO.getLongitude());
+        return entity;
+    }
+
+    // creates call register follow up
+    private void createFollowUp(RxBuddyDTO rxBuddyDTO, ProvenanceDTO provenance, Date nextVisitDate) {
+        // check and close previous follow up for the patient, rx buddy taking care of.
+        if(Objects.nonNull(nextVisitDate)) {
+            List<CallRegister> callRegisters = callRegisterRepository.findByMemberIdAndEncounterTypeInAndTypeInAndIsCompletedAndIsDeletedFalse(rxBuddyDTO.getPatientMemberId(),
+                    List.of(Constants.RX_BUDDY), List.of(AppointmentType.HH_VISIT), Boolean.FALSE);
+            callRegisters.forEach(callRegister -> {
+                callRegister.setIsCompleted(Boolean.TRUE);
+                callRegister.setLastInteractionMode(InteractionMode.ASSESSMENT);
+                callRegister.setUpdatedBy(provenance.getSpiceUserId());
+                callRegisterRepository.save(callRegister);
+            });
+
+            // creates new follow up for the patient, rx buddy taking care of.
+            FollowUpDTO followUpDTO = getFollowUpDTO(rxBuddyDTO, provenance, nextVisitDate);
+            followUpService.createFollowUp(followUpDTO);
+        }
+    }
+
+    private static FollowUpDTO getFollowUpDTO(RxBuddyDTO rxBuddyDTO, ProvenanceDTO provenance, Date nextvisitdate) {
+        FollowUpDTO followUpDTO = new FollowUpDTO();
+        followUpDTO.setAppType(Constants.COMMUNITY);
+        followUpDTO.setPatientId(rxBuddyDTO.getPatientId());
+        followUpDTO.setEncounterType(Constants.RX_BUDDY);
+        followUpDTO.setEncounterName(Constants.RX_BUDDY);
+        followUpDTO.setPatientStatus(Constants.ON_TREATMENT);
+        followUpDTO.setNextVisitDate(nextvisitdate);
+        followUpDTO.setHouseholdId(rxBuddyDTO.getHouseholdId());
+        followUpDTO.setMemberId(rxBuddyDTO.getPatientMemberId());
+        followUpDTO.setEncounterDate(provenance.getModifiedDate());
+        followUpDTO.setType(AppointmentType.HH_VISIT);
+        followUpDTO.setReason(Constants.TB);
+        followUpDTO.setVillageId(rxBuddyDTO.getVillageId());
+        followUpDTO.setProvenance(provenance);
+        return followUpDTO;
+    }
+}
+

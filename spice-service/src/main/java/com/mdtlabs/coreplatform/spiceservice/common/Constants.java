@@ -421,4 +421,6 @@ public class Constants {
     public static final String CHW_PHONENUMBER = "chwPhoneNumber";
     public static final String COUNTRY_CODE = "countryCode";
     public static final String VILLAGE_NAME = "villageName";
+
+    public static final String RX_BUDDY = "RX_BUDDY";
 }

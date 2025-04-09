@@ -1875,6 +1875,16 @@ public class TestDataProvider {
         CommunityProfileDTO communityProfileDTO = modelMapper.map(getCommunityProfile(), CommunityProfileDTO.class);
         return communityProfileDTO;
     }
+
+    public static RxBuddy getRxBuddy() {
+        RxBuddy rxBuddy = new RxBuddy();
+        rxBuddy.setPatientMemberId(TestConstants.PATIENT_ID);
+        rxBuddy.setHouseholdId(TestConstants.HOUSEHOLD_ID);
+        rxBuddy.setVillageId(TestConstants.STRING_ONE);
+        return rxBuddy;
+    }
+
+    public static RxBuddyDTO getRxBuddyDTO() {
+        return modelMapper.map(getRxBuddy(), RxBuddyDTO.class);
+    }
 }
-
-

@@ -137,4 +137,15 @@ public class FieldConstants {
     public static final String WATER_AND_SANITATION_FACILITIES = "water_and_sanitation_facilities";
     public static final String INFRASTRUCTURE = "infrastructure";
     public static final String EMERGENCY_MANAGEMENT_PLAN = "emergencyManagementPlan";
+
+    // rx buddy
+    public static final String RELATIONSHIP = "relationship";
+    public static final String PATIENT_MEMBER_ID = "patient_member_id";
+    public static final String RELATED_PERSON_PATIENT_ID = "related_person_patient_id";
+    public static final String IS_MONITOR_SHEET_PROVIDED = "is_monitor_sheet_provided";
+    public static final String MONITOR_SHEET = "monitoring_sheet";
+    public static final String IS_SYMPTOMS_GETTING_WORSE = "is_symptoms_getting_worse";
+    public static final String HAD_REACTION_TO_YOUR_MEDICATIONS = "had_reaction_to_your_medications";
+    public static final String RX_BUDDY_ID = "rx_buddy_id";
+
 }
