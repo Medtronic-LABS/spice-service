@@ -205,6 +205,8 @@ public class Constants {
     public static final String META_MESSAGE = "Messages";
     public static final String META_UNIT = "Unit";
     public static final String META_RISK_ALGORITHM = "RiskAlgorithm";
+    public static final String META_CODE_DETAILS_REDIS_KEY = "metaCodeDetails";
+
 
 
     public static final String META_DEFAULT = "English - India";

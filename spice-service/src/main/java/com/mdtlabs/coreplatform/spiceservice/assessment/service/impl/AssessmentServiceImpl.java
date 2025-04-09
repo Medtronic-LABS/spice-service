@@ -66,6 +66,7 @@ import com.mdtlabs.coreplatform.spiceservice.customizedmodules.service.Customize
 import com.mdtlabs.coreplatform.spiceservice.followup.repository.CallRegisterRepository;
 import com.mdtlabs.coreplatform.spiceservice.followup.service.FollowUpService;
 import com.mdtlabs.coreplatform.spiceservice.staticdata.service.StaticDataService;
+import com.mdtlabs.coreplatform.spiceservice.common.MetaUtils;
 
 /**
  * Implementation of the AssessmentService interface.
@@ -112,12 +113,14 @@ public class AssessmentServiceImpl implements AssessmentService {
 
     private final OfflineApiInterface offlineApiInterface;
 
+    private final MetaUtils metaUtils;
+
     public AssessmentServiceImpl(FhirServiceApiInterface fhirServiceApiInterface, FollowUpService followUpService,
                                  CallRegisterRepository callRegisterRepository, RedRiskNotificationRepository redRiskNotificationRepository,
                                  UserServiceApiInterface userApiInterface, NotificationApiInterface notificationApiInterface,
                                  RiskAlgorithm riskAlgorithm, StaticDataService staticDataService, CustomizedModulesService customizedModulesService,
                                  RiskLevelAlgorithm riskLevelAlgorithm, AdminServiceApiInterface adminServiceApiInterface, OfflineApiInterface offlineApiInterface,
-                                 ObjectMapper objectMapper) {
+                                 ObjectMapper objectMapper, MetaUtils metaUtils) {
         this.fhirServiceApiInterface = fhirServiceApiInterface;
         this.followUpService = followUpService;
         this.callRegisterRepository = callRegisterRepository;
@@ -131,6 +134,7 @@ public class AssessmentServiceImpl implements AssessmentService {
         this.adminServiceApiInterface = adminServiceApiInterface;
         this.offlineApiInterface = offlineApiInterface;
         this.objectMapper = objectMapper;
+        this.metaUtils = metaUtils;
     }
     
     private static final List<String> RED_RISK_LEVEL_LIST = Arrays.asList(Constants.HIGHER_MODERATE,
@@ -193,7 +197,11 @@ public class AssessmentServiceImpl implements AssessmentService {
                     throw new SpiceValidation(16015);
                 }
 
-                cbSurveillance.put(Constants.NOTIFIABLE_CONDITIONS, cbsDetail.getNotifiableConditions());
+                List<String> notifiableConditionsTexts = cbsDetail.getNotifiableConditions().stream()
+                        .map(notification -> metaUtils.getText(notification))
+                        .collect(Collectors.toList());
+
+                cbSurveillance.put(Constants.NOTIFIABLE_CONDITIONS, notifiableConditionsTexts);
 
                 if (StringUtil.isNotBlank(cbsDetail.getOtherNotifiableConditions())) {
                     cbSurveillance.put(Constants.OTHER_NOTIFIABLE_CONDITIONS, cbsDetail.getOtherNotifiableConditions());
