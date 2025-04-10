@@ -58,6 +58,7 @@ public class Constants {
     public static final String RMNCH = "RMNCH";
     public static final String TB = "TB";
     public static final String TB_SITE_OF_DISEASE = "TB_SITE_OF_DISEASE";
+    public static final String TB_ORGAN_AFFECTED = "TB_ORGAN_AFFECTED";
     public static final List<String> DEFAULT_FORMS = List.of(GENERAL_SCREENING, HOUSEHOLD_REGISTER, HOUSEHOLD_MEMBER_REGISTER, COMMUNITY_PROFILE, ANC_CBS);
     public static final String SYMPTOMS = "symptom";
     public static final String SYMPTOMS_BY_CATEGORY = "symptomByCategory";
@@ -104,6 +105,7 @@ public class Constants {
     public static final String BLOOD_GROUP = "blood_group";
     public static final String DISEASE = "disease";
     public static final String PATIENT_TYPE = "patient_type";
+    public static final String TREATMENT_OUTCOME = "treatment_outcome";
     public static final String SITE_OF_DISEASE = "site_of_disease";
 
     public static final String DIAGNOSIS = "diagnosis";

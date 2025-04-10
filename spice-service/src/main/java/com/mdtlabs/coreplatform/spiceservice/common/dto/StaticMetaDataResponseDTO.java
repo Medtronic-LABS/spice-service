@@ -86,6 +86,8 @@ public class StaticMetaDataResponseDTO {
 
     private List<MetaDataDTO> patientType;
 
+    private List<MetaDataDTO> treatmentOutcome;
+
     private List<MetaDataDTO> comorbidities;
 
 }

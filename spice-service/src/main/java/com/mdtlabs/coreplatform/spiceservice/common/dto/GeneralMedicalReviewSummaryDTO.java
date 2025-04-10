@@ -51,4 +51,8 @@ public class GeneralMedicalReviewSummaryDTO {
 
     private ReferralDetailsDTO referralDetails;
 
+    private String treatmentOutcome;
+
+    private boolean isTbIMRCompleted;
+
 }

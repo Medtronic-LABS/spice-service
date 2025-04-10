@@ -296,7 +296,7 @@ public class StaticDataController {
     public SuccessResponse<StaticMetaDataResponseDTO> getStaticMetaDataForTB() {
         List<String> metaNames = List.of(Constants.PRESENTING_COMPLAINTS, Constants.SYSTEMIC_EXAMINATION,
                 Constants.META_COMORBIDITIES, Constants.DISEASE,
-                Constants.PATIENT_TYPE, Constants.PATIENT_STATUS);
+                Constants.PATIENT_TYPE, Constants.PATIENT_STATUS, Constants.TREATMENT_OUTCOME);
         return new SuccessResponse<>(SuccessCode.GET_USER_STATIC_DATA, staticDataService.getNonNCDMetaData(metaNames,
                 Constants.TB),
                 HttpStatus.OK);

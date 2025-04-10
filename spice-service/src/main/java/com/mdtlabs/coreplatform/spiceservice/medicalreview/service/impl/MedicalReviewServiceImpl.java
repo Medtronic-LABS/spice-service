@@ -448,7 +448,7 @@ public class MedicalReviewServiceImpl implements MedicalReviewService {
                 createFollowUp(summaryDTO);
             } else {
                 closeFollowUps(summaryDTO.getMemberId(), List.of(Constants.TB),
-                        List.of(AppointmentType.MEDICAL_REVIEW, AppointmentType.HH_VISIT), null);
+                        List.of(AppointmentType.MEDICAL_REVIEW, AppointmentType.HH_VISIT, AppointmentType.REFERRED), null);
             }
         }
     }

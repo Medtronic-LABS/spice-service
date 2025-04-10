@@ -20,9 +20,7 @@ public class MedicalReviewTBDTO {
 
     private String presentingComplaintsNotes;
 
-    private List<String> systemicExaminations;
-
-    private String systemicExaminationsNotes;
+    private List<SystemicExaminationDTO> systemicExaminations;
 
     private List<String> comorbidities;
 
@@ -33,6 +31,8 @@ public class MedicalReviewTBDTO {
     private String patientReference;
 
     private String patientId;
+
+    private String presumptiveTbNo;
 
     private EncounterDetailsDTO encounter;
 }
