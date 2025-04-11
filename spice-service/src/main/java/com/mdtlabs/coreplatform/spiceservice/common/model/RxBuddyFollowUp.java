@@ -44,4 +44,7 @@ public class RxBuddyFollowUp extends BaseEntity {
 
     @Column(name = FieldConstants.LONGITUDE)
     private Double longitude;
+
+    @Column(name = FieldConstants.FOLLOWUP_ID)
+    private Long followUpId;
 }

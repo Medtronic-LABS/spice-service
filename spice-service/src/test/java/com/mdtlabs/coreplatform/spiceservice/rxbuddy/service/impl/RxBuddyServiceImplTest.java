@@ -122,7 +122,6 @@ class RxBuddyServiceImplTest {
         rxBuddyDTO.setRegistry(registryDTO);
         rxBuddyDTO.setPatientId(TestConstants.STRING_ONE);
         RxBuddyDTO.FollowUpDTO followUp = new RxBuddyDTO.FollowUpDTO();
-        followUp.setRxBuddyId(TestConstants.ONE);
         followUp.setHadReactionToYourMedications(Boolean.TRUE);
         followUp.setProvenance(provenanceDTO);
 

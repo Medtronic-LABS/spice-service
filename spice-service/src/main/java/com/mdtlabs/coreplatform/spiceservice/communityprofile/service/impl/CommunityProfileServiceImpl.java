@@ -5,6 +5,7 @@ import java.util.List;
 import java.util.Objects;
 
 import org.modelmapper.ModelMapper;
+import org.modelmapper.convention.MatchingStrategies;
 import org.springframework.stereotype.Service;
 
 import com.mdtlabs.coreplatform.commonservice.common.exception.DataNotAcceptableException;
@@ -39,6 +40,7 @@ public class CommunityProfileServiceImpl implements CommunityProfileService {
      */
     @Override
     public CommunityProfileDTO createCommunityProfile(CommunityProfile communityProfile) {
+        modelMapper.getConfiguration().setMatchingStrategy(MatchingStrategies.STRICT);
         return modelMapper.map(communityProfileRepository.save(communityProfile), CommunityProfileDTO.class);
     }
 
@@ -48,6 +50,7 @@ public class CommunityProfileServiceImpl implements CommunityProfileService {
     @Override
     public CommunityProfileDTO updateCommunityProfile(CommunityProfile communityProfile) {
         CommunityProfile existingCommunityProfile = getCommunityProfile(communityProfile.getId());
+        modelMapper.getConfiguration().setMatchingStrategy(MatchingStrategies.STRICT);
         modelMapper.map(communityProfile, existingCommunityProfile);
         return modelMapper.map(communityProfileRepository.save(existingCommunityProfile), CommunityProfileDTO.class);
     }
@@ -55,7 +58,7 @@ public class CommunityProfileServiceImpl implements CommunityProfileService {
     /**
      * Retrieves community profile record based on community profile id.
      *
-     * @param id     community profile Id
+     * @param id community profile Id
      * @return CommunityProfile
      */
     private CommunityProfile getCommunityProfile(Long id) {
@@ -72,6 +75,7 @@ public class CommunityProfileServiceImpl implements CommunityProfileService {
         List<CommunityProfileDTO> communityProfileDTOS = new ArrayList<>();
         List<CommunityProfile> communityProfiles = communityProfileRepository.findByVillageIds(request.getVillageIds(),
                 request.getLastSyncTime(), request.getCurrentSyncTime());
+        modelMapper.getConfiguration().setMatchingStrategy(MatchingStrategies.STRICT);
         communityProfiles.forEach(communityProfile -> {
             CommunityProfileDTO communityProfileDTO = modelMapper.map(communityProfile, CommunityProfileDTO.class);
             communityProfileDTOS.add(communityProfileDTO);

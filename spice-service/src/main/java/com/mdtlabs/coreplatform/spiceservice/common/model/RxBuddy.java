@@ -35,6 +35,9 @@ public class RxBuddy extends BaseEntity {
     @Column(name = FieldConstants.RELATIONSHIP)
     private String relationship;
 
+    @Column(name = FieldConstants.OTHER_RELATIONSHIP)
+    private String otherRelationship;
+
     @Column(name = FieldConstants.PHONE_NUMBER)
     private String phoneNumber;
 
@@ -64,6 +67,9 @@ public class RxBuddy extends BaseEntity {
 
     @Column(name = FieldConstants.LONGITUDE)
     private Double longitude;
+
+    @Column(name = FieldConstants.FOLLOWUP_ID)
+    private Long followUpId;
 
     @OneToMany
     @JoinColumn(name = FieldConstants.RX_BUDDY_ID)
