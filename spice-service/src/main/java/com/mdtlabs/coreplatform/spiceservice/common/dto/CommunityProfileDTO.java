@@ -30,6 +30,10 @@ public class CommunityProfileDTO {
 
     private EmergencyManagementPlan emergencyManagementPlan;
 
+    private Double latitude;
+
+    private Double longitude;
+
     @Data
     public static class WaterAndSanitation{
         private String numberOfImprovedWaterSources;

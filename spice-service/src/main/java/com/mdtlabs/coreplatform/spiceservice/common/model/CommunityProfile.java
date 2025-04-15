@@ -39,6 +39,12 @@ public class CommunityProfile extends BaseEntity {
     @Column(name = FieldConstants.VILLAGE_ID)
     private String villageId;
 
+    @Column(name = FieldConstants.LATITUDE)
+    private Double latitude;
+
+    @Column(name = FieldConstants.LONGITUDE)
+    private Double longitude;
+
     @Type(value = JsonBinaryType.class)
     @Column(name = FieldConstants.WATER_AND_SANITATION_FACILITIES, columnDefinition = "jsonb")
     private WaterAndSanitation waterAndSanitationFacilities;

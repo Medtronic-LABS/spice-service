@@ -21,17 +21,8 @@ public class TreatmentDetailsDTO {
 
     private List<PrescriptionDTO> prescriptions;
 
-    private List<Diagnosis> diagnosis;
+    private String diagnosis;
 
-    @Data
-    public static class Diagnosis {
-
-        private String category;
-
-        private String condition;
-
-        private String startDate;
-
-    }
+    private Date dateDiagnosed;
 
 }
