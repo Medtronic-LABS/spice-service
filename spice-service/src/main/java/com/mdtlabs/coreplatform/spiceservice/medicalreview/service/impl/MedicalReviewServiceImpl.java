@@ -419,7 +419,7 @@ public class MedicalReviewServiceImpl implements MedicalReviewService {
      */
     private void createMedicalReviewFollowUp(GeneralMedicalReviewSummaryDTO summaryDTO) {
         boolean hasNextVisitDate = Objects.nonNull(summaryDTO.getNextVisitDate());
-        closeFollowUps(summaryDTO.getMemberId(), List.of(Constants.RMNCH, Constants.ICCM, Constants.CHILDHOOD_VISIT),
+        closeFollowUps(summaryDTO.getMemberId(), List.of(Constants.RMNCH, Constants.ICCM, Constants.CHILDHOOD_VISIT, Constants.TB),
                 List.of(AppointmentType.REFERRED), null);
         if (Constants.ICCM.equals(summaryDTO.getCategory())) {
             if (hasNextVisitDate) {
@@ -447,7 +447,7 @@ public class MedicalReviewServiceImpl implements MedicalReviewService {
                 summaryDTO.setType(AppointmentType.MEDICAL_REVIEW);
                 createFollowUp(summaryDTO);
             } else {
-                closeFollowUps(summaryDTO.getMemberId(), List.of(Constants.TB),
+                closeFollowUps(summaryDTO.getMemberId(), List.of(Constants.TB, Constants.RX_BUDDY),
                         List.of(AppointmentType.MEDICAL_REVIEW, AppointmentType.HH_VISIT, AppointmentType.REFERRED), null);
             }
         }
