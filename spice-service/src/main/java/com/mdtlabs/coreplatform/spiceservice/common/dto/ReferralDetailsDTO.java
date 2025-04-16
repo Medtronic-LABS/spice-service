@@ -54,4 +54,6 @@ public class ReferralDetailsDTO {
 
     private Date dateOfOnset;
 
+    private boolean isTbIMRCompleted;
+
 }
