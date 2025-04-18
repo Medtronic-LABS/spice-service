@@ -9,7 +9,9 @@ import org.springframework.stereotype.Service;
 
 import com.mdtlabs.coreplatform.spiceservice.common.Constants;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.FollowUpDTO;
+import com.mdtlabs.coreplatform.spiceservice.common.dto.GeneralMedicalReviewSummaryDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.ProvenanceDTO;
+import com.mdtlabs.coreplatform.spiceservice.common.dto.ReferralDetailsDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.RequestDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.RxBuddyDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.enumeration.AppointmentType;
@@ -196,6 +198,59 @@ public class RxBuddyServiceImpl implements RxBuddyService {
             rxBuddy.setDeleted(true);
             rxBuddyRepository.save(rxBuddy);
         }
+    }
+
+    /**
+     * Creates a follow-up using details from a referral.
+     *
+     * @param referralDetailsDTO the DTO containing referral details for the patient
+     */
+    private void createFollowUp(ReferralDetailsDTO referralDetailsDTO) {
+        FollowUpDTO followUpDTO = constructFollowUpDetails(referralDetailsDTO.getPatientId()
+                , referralDetailsDTO.getHouseholdId(), referralDetailsDTO.getMemberId()
+                , referralDetailsDTO.getProvenance(), referralDetailsDTO.getVillageId());
+        followUpService.createFollowUp(followUpDTO);
+    }
+
+    /**
+     * Creates a follow-up using details from a general medical review summary.
+     *
+     * @param generalMedicalReviewSummaryDTO the DTO containing general medical review summary details
+     */
+    private void createFollowUp(GeneralMedicalReviewSummaryDTO generalMedicalReviewSummaryDTO) {
+        FollowUpDTO followUpDTO = constructFollowUpDetails(generalMedicalReviewSummaryDTO.getPatientId()
+                , generalMedicalReviewSummaryDTO.getHouseholdId(), generalMedicalReviewSummaryDTO.getMemberId()
+                , generalMedicalReviewSummaryDTO.getProvenance(), generalMedicalReviewSummaryDTO.getVillageId());
+        followUpService.createFollowUp(followUpDTO);
+    }
+
+    /**
+     * Constructs a FollowUpDTO object with the provided patient and visit details.
+     *
+     * @param patientId    the ID of the patient
+     * @param householdId  the ID of the patient's household
+     * @param memberId     the ID of the household member
+     * @param provenanceDTO the provenance data containing user data
+     * @param villageId    the ID of the village
+     * @return the constructed FollowUpDTO with all required details populated
+     */
+    private FollowUpDTO constructFollowUpDetails(String patientId, String householdId
+            , String memberId, ProvenanceDTO provenanceDTO, String villageId) {
+        FollowUpDTO followUpDTO = new FollowUpDTO();
+        followUpDTO.setAppType(Constants.COMMUNITY);
+        followUpDTO.setPatientId(patientId);
+        followUpDTO.setEncounterType(Constants.RX_BUDDY);
+        followUpDTO.setEncounterName(Constants.RX_BUDDY);
+        followUpDTO.setPatientStatus(Constants.ON_TREATMENT);
+        followUpDTO.setNextVisitDate(new Date(provenanceDTO.getModifiedDate().getTime() + 86_400_000));
+        followUpDTO.setHouseholdId(householdId);
+        followUpDTO.setMemberId(memberId);
+        followUpDTO.setEncounterDate(provenanceDTO.getModifiedDate());
+        followUpDTO.setType(AppointmentType.HH_VISIT);
+        followUpDTO.setReason(Constants.TB);
+        followUpDTO.setVillageId(villageId);
+        followUpDTO.setProvenance(provenanceDTO);
+        return followUpDTO;
     }
 }
 
