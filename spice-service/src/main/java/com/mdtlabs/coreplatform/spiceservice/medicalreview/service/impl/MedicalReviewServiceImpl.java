@@ -444,6 +444,7 @@ public class MedicalReviewServiceImpl implements MedicalReviewService {
             }
         } else if (Constants.TB.equals(summaryDTO.getCategory())) {
             if (hasNextVisitDate) {
+                closeFollowUps(summaryDTO.getMemberId(), List.of(Constants.TB), List.of(AppointmentType.MEDICAL_REVIEW), null);
                 summaryDTO.setType(AppointmentType.MEDICAL_REVIEW);
                 createFollowUp(summaryDTO);
             } else {
