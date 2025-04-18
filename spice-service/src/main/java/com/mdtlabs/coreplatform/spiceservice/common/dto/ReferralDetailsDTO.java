@@ -56,4 +56,6 @@ public class ReferralDetailsDTO {
 
     private boolean isTbIMRCompleted;
 
+    private String tbConfirmationStatus;
+
 }

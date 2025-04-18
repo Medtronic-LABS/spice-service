@@ -40,4 +40,6 @@ public class TBSummaryDetailsDTO {
     private List<PrescriptionDTO> prescriptions;
 
     private List<LabTestDTO> investigations;
+
+    private String tbInvestigationStatus;
 }

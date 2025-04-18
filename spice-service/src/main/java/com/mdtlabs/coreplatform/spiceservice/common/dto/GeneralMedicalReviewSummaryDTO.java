@@ -55,4 +55,6 @@ public class GeneralMedicalReviewSummaryDTO {
 
     private boolean isTbIMRCompleted;
 
+    private String tbConfirmationStatus;
+
 }

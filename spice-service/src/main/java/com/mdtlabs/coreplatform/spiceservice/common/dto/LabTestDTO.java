@@ -17,6 +17,8 @@ public class LabTestDTO {
 
     private String testName;
 
+    private String labTestId;
+
     private Date testedOn;
 
     private String recommendedBy;
