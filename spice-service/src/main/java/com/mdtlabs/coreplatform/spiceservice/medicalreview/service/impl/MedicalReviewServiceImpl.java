@@ -51,6 +51,7 @@ import com.mdtlabs.coreplatform.spiceservice.apiinterface.FhirServiceApiInterfac
 import com.mdtlabs.coreplatform.spiceservice.common.dto.PncMedicalReviewDTO;
 
 import com.mdtlabs.coreplatform.spiceservice.medicalreview.service.MedicalReviewService;
+import com.mdtlabs.coreplatform.spiceservice.rxbuddy.service.impl.RxBuddyServiceImpl;
 import com.mdtlabs.coreplatform.spiceservice.staticdata.service.StaticDataService;
 
 /**
@@ -74,12 +75,17 @@ public class MedicalReviewServiceImpl implements MedicalReviewService {
 
     private final StaticDataService staticDataService;
 
-    public MedicalReviewServiceImpl(FhirServiceApiInterface fhirServiceApiInterface, FollowUpService followUpService, CallRegisterRepository callRegisterRepository, CustomizedModulesService customizedModulesService, StaticDataService staticDataService) {
+    private final RxBuddyServiceImpl rxBuddyService;
+
+    public MedicalReviewServiceImpl(FhirServiceApiInterface fhirServiceApiInterface, FollowUpService followUpService,
+                                    CallRegisterRepository callRegisterRepository, CustomizedModulesService customizedModulesService,
+                                    StaticDataService staticDataService, RxBuddyServiceImpl rxBuddyService) {
         this.fhirServiceApiInterface = fhirServiceApiInterface;
         this.followUpService = followUpService;
         this.callRegisterRepository = callRegisterRepository;
         this.customizedModulesService = customizedModulesService;
         this.staticDataService = staticDataService;
+        this.rxBuddyService = rxBuddyService;
     }
 
     /**
@@ -450,6 +456,7 @@ public class MedicalReviewServiceImpl implements MedicalReviewService {
             } else {
                 closeFollowUps(summaryDTO.getMemberId(), List.of(Constants.TB, Constants.RX_BUDDY),
                         List.of(AppointmentType.MEDICAL_REVIEW, AppointmentType.HH_VISIT, AppointmentType.REFERRED), null);
+                rxBuddyService.closeRxBuddy(summaryDTO.getMemberId());
             }
         }
     }

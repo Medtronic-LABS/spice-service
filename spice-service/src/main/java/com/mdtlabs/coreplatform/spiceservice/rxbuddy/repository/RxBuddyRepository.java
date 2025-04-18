@@ -26,8 +26,7 @@ public interface RxBuddyRepository extends JpaRepository<RxBuddy, Long> {
             "WHERE (:villageIds IS NULL OR rxBuddy.villageId IN :villageIds) " +
             " and (cast(:lastSyncTime as Date) is null OR (rxBuddy.updatedAt > :lastSyncTime))" +
             " and (cast(:currentSyncTime as Date) is null OR (rxBuddy.updatedAt <= :currentSyncTime))" +
-            "AND rxBuddy.isActive = true " +
-            "AND rxBuddy.isDeleted = false";
+            "And (cast(:isActive as Boolean) is null OR (rxBuddy.isActive = :isActive))";
 
     /**
      * Find a List of Rx Buddy by Village ids and cut off date
@@ -38,6 +37,9 @@ public interface RxBuddyRepository extends JpaRepository<RxBuddy, Long> {
     @Query(value = GET_RX_BUDDY_BY_VILLAGE_AND_MEMBER_ID)
     List<RxBuddy> findByVillageIds(@Param(Constants.VILLAGE_IDS) List<String> villageIds,
                                             @Param(Constants.LAST_SYNC_TIME) Date lastSyncTime,
-                                            @Param(Constants.CURRENT_SYNC_TIME) Date currentSyncTime);
+                                            @Param(Constants.CURRENT_SYNC_TIME) Date currentSyncTime,
+                                            @Param(Constants.IS_ACTIVE) Boolean isActive );
+
+    RxBuddy findByPatientMemberIdAndIsDeletedFalseAndIsActiveTrue(@Param(Constants.PATIENT_MEMBER_ID) String memberId);
 
 }

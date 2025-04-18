@@ -23,6 +23,7 @@ public class RxBuddyDTO {
     private String type;
     private RegistryDTO registry;
     private List<FollowUpDTO> followUps;
+    private Boolean isActive;
 
     @Data
     public static class RegistryDTO {

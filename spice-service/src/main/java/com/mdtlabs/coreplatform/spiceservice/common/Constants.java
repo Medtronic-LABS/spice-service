@@ -155,6 +155,8 @@ public class Constants {
     public static final String SIGNATURE = "signature";
     public static final String PRESCRIPTION_REQUEST = "prescriptionRequest";
     public static final String VILLAGE_IDS = "villageIds";
+    public static final String PATIENT_MEMBER_ID = "patientMemberId";
+    public static final String IS_ACTIVE = "isActive";
     public static final String USER_IDS = "userIds";
     public static final String IS_COMPLETED = "isCompleted";
     public static final String HOUSEHOLD_VISIT_DATE = "householdVisitDate";

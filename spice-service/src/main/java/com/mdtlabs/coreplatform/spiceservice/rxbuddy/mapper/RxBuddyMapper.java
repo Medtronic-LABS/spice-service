@@ -35,6 +35,7 @@ public class RxBuddyMapper {
         dto.setVillageId(entity.getVillageId());
         dto.setHouseholdId(entity.getHouseholdId());
         dto.setType(entity.getType());
+        dto.setIsActive(entity.isActive());
         if (!Objects.isNull(entity.getRelationship()) || !Objects.isNull(entity.getName()) || !Objects.isNull(entity.getPhoneNumber())) {
             RxBuddyDTO.RegistryDTO registry = new RxBuddyDTO.RegistryDTO();
             registry.setRelationShip(entity.getRelationship());

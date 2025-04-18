@@ -103,7 +103,7 @@ class RxBuddyServiceImplTest {
 
         //when
         when(rxBuddyRepository.findByVillageIds(request.getVillageIds(),
-                request.getLastSyncTime(), request.getCurrentSyncTime())).thenReturn(rxBuddies);
+                request.getLastSyncTime(), request.getCurrentSyncTime(), Boolean.TRUE)).thenReturn(rxBuddies);
         when(rxBuddyMapper.toDto(rxBuddy)).thenReturn(rxBuddyDTO);
 
         //then

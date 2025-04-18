@@ -65,6 +65,7 @@ public class RxBuddyServiceImpl implements RxBuddyService {
      */
     @Override
     public RxBuddyDTO createRxBuddy(RxBuddyDTO rxBuddyDTO) {
+        closeRxBuddy(rxBuddyDTO.getPatientMemberId());
         RxBuddy rxBuddy = rxBuddyMapper.toEntity(rxBuddyDTO);
         rxBuddy.setCreatedBy(rxBuddyDTO.getRegistry().getProvenance().getSpiceUserId());
         rxBuddy.setUpdatedBy(rxBuddyDTO.getRegistry().getProvenance().getSpiceUserId());
@@ -84,7 +85,8 @@ public class RxBuddyServiceImpl implements RxBuddyService {
     @Override
     public List<RxBuddyDTO> getRxBuddies(RequestDTO request) {
         return rxBuddyRepository.findByVillageIds(
-                        request.getVillageIds(), request.getLastSyncTime(), request.getCurrentSyncTime())
+                        request.getVillageIds(), request.getLastSyncTime(), request.getCurrentSyncTime()
+                ,Objects.isNull(request.getLastSyncTime()) ? Boolean.TRUE : null)
                 .stream()
                 .map(rxBuddyMapper::toDto)
                 .collect(Collectors.toList());
@@ -122,7 +124,18 @@ public class RxBuddyServiceImpl implements RxBuddyService {
         return entity;
     }
 
-    // creates call register follow up
+    /**
+     * Creates a new call register follow-up for a patient handled by RxBuddy.
+     * <p>
+     * This method first checks for any existing incomplete call register entries for the given member.
+     * If found, it marks them as completed and updates the interaction mode to "ASSESSMENT".
+     * Then, it creates a new follow-up entry for the patient with the provided next visit date.
+     * </p>
+     *
+     * @param rxBuddyDTO   the DTO containing RxBuddy patient and household details
+     * @param provenance   the provenance object with metadata like modified date and user ID
+     * @param nextVisitDate the date for the next scheduled visit
+     */
     private void createFollowUp(RxBuddyDTO rxBuddyDTO, ProvenanceDTO provenance, Date nextVisitDate) {
         // check and close previous follow up for the patient, rx buddy taking care of.
         if(Objects.nonNull(nextVisitDate)) {
@@ -141,14 +154,22 @@ public class RxBuddyServiceImpl implements RxBuddyService {
         }
     }
 
-    private static FollowUpDTO getFollowUpDTO(RxBuddyDTO rxBuddyDTO, ProvenanceDTO provenance, Date nextvisitdate) {
+    /**
+     * Builds and returns a FollowUpDTO populated with RxBuddy and provenance information.
+     *
+     * @param rxBuddyDTO    the DTO containing patient, household, and village IDs
+     * @param provenance    the provenance object with metadata like modified date and user ID
+     * @param nextVisitDate the scheduled date for the next visit
+     * @return a fully populated FollowUpDTO instance
+     */
+    private static FollowUpDTO getFollowUpDTO(RxBuddyDTO rxBuddyDTO, ProvenanceDTO provenance, Date nextVisitDate) {
         FollowUpDTO followUpDTO = new FollowUpDTO();
         followUpDTO.setAppType(Constants.COMMUNITY);
         followUpDTO.setPatientId(rxBuddyDTO.getPatientId());
         followUpDTO.setEncounterType(Constants.RX_BUDDY);
         followUpDTO.setEncounterName(Constants.RX_BUDDY);
         followUpDTO.setPatientStatus(Constants.ON_TREATMENT);
-        followUpDTO.setNextVisitDate(nextvisitdate);
+        followUpDTO.setNextVisitDate(nextVisitDate);
         followUpDTO.setHouseholdId(rxBuddyDTO.getHouseholdId());
         followUpDTO.setMemberId(rxBuddyDTO.getPatientMemberId());
         followUpDTO.setEncounterDate(provenance.getModifiedDate());
@@ -157,6 +178,24 @@ public class RxBuddyServiceImpl implements RxBuddyService {
         followUpDTO.setVillageId(rxBuddyDTO.getVillageId());
         followUpDTO.setProvenance(provenance);
         return followUpDTO;
+    }
+
+    /**
+     * Closes the active RxBuddy record for a given member by marking it as inactive and deleted.
+     * <p>
+     * This method looks up an RxBuddy entity by the provided member ID, and if an active, non-deleted
+     * record is found, it sets the record as inactive and deleted, then saves the updated entity.
+     * </p>
+     *
+     * @param memberId the ID of the member whose RxBuddy record should be closed
+     */
+    public void closeRxBuddy(String memberId) {
+        RxBuddy rxBuddy = rxBuddyRepository.findByPatientMemberIdAndIsDeletedFalseAndIsActiveTrue(memberId);
+        if (Objects.nonNull(rxBuddy)) {
+            rxBuddy.setActive(false);
+            rxBuddy.setDeleted(true);
+            rxBuddyRepository.save(rxBuddy);
+        }
     }
 }
 
