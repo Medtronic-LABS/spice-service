@@ -131,4 +131,8 @@ public class RequestDTO {
         this.signatureUrl = signatureUrl;
     }
 
+    public RequestDTO(String patientId) {
+        this.patientId = patientId;
+    }
+
 }

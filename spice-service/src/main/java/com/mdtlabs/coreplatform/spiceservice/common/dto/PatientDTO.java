@@ -70,4 +70,6 @@ public class PatientDTO {
 
     private Boolean isActive;
 
+    private String tbConfirmationStatus;
+
 }

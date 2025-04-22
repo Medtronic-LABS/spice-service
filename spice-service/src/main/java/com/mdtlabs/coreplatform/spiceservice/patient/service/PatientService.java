@@ -253,4 +253,14 @@ public interface PatientService {
      * @return        - Returns List of treatment details.
      */
     List<TreatmentDetailsDTO> getTreatmentDetails(RequestDTO request);
+
+    /**
+     * <p>
+     *     Method used to get patient by id.
+     * </p>
+     *
+     * @param request - Request params to fetch data.
+     * @return PatientDTO contains patient related data.
+     */
+    PatientDTO getPatientById(RequestDTO request);
 }

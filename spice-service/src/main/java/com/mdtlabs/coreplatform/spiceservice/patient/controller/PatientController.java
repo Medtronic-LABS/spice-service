@@ -416,4 +416,17 @@ public class PatientController {
     public List<TreatmentDetailsDTO> getTreatmentDetails(@RequestBody RequestDTO request) {
         return patientService.getTreatmentDetails(request);
     }
+
+    /**
+     * <p>
+     *     Method used to get patient by id.
+     * </p>
+     *
+     * @param request - Request params to fetch data.
+     * @return PatientDTO contains patient related data.
+     */
+    @PostMapping("/get-by-id")
+    public PatientDTO getPatientById(@RequestBody RequestDTO request) {
+        return patientService.getPatientById(request);
+    }
 }

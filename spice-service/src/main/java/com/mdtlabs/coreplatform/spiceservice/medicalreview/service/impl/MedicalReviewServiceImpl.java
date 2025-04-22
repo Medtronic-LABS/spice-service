@@ -13,6 +13,7 @@ import com.mdtlabs.coreplatform.spiceservice.common.dto.ConfirmDiagnosisDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.FollowUpDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.MedicalReviewTBDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.NeonateDTO;
+import com.mdtlabs.coreplatform.spiceservice.common.dto.PatientDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.TBSummaryDetailsDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.BirthHistoryDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.GeneralMedicalReviewDTO;
@@ -51,6 +52,7 @@ import com.mdtlabs.coreplatform.spiceservice.apiinterface.FhirServiceApiInterfac
 import com.mdtlabs.coreplatform.spiceservice.common.dto.PncMedicalReviewDTO;
 
 import com.mdtlabs.coreplatform.spiceservice.medicalreview.service.MedicalReviewService;
+import com.mdtlabs.coreplatform.spiceservice.patient.service.impl.PatientServiceImpl;
 import com.mdtlabs.coreplatform.spiceservice.rxbuddy.service.impl.RxBuddyServiceImpl;
 import com.mdtlabs.coreplatform.spiceservice.staticdata.service.StaticDataService;
 
@@ -77,15 +79,19 @@ public class MedicalReviewServiceImpl implements MedicalReviewService {
 
     private final RxBuddyServiceImpl rxBuddyService;
 
+    private final PatientServiceImpl patientService;
+
     public MedicalReviewServiceImpl(FhirServiceApiInterface fhirServiceApiInterface, FollowUpService followUpService,
                                     CallRegisterRepository callRegisterRepository, CustomizedModulesService customizedModulesService,
-                                    StaticDataService staticDataService, RxBuddyServiceImpl rxBuddyService) {
+                                    StaticDataService staticDataService, RxBuddyServiceImpl rxBuddyService,
+                                    PatientServiceImpl patientService) {
         this.fhirServiceApiInterface = fhirServiceApiInterface;
         this.followUpService = followUpService;
         this.callRegisterRepository = callRegisterRepository;
         this.customizedModulesService = customizedModulesService;
         this.staticDataService = staticDataService;
         this.rxBuddyService = rxBuddyService;
+        this.patientService = patientService;
     }
 
     /**
@@ -127,11 +133,15 @@ public class MedicalReviewServiceImpl implements MedicalReviewService {
                     List.of(Constants.CHILDHOOD_VISIT),
                     List.of(AppointmentType.HH_VISIT), null);
         }
+        PatientDTO patientDTO = patientService.getPatientById(new RequestDTO(summaryDTO.getPatientId()));
         GeneralMedicalReviewSummaryDTO medicalReviewSummary = fhirServiceApiInterface.createMedicalReviewSummary(
                 CommonUtil.getAuthToken(),
                 CommonUtil.getClient(),
                 summaryDTO);
         createMedicalReviewFollowUp(summaryDTO);
+        if (Constants.NO.equals(patientDTO.getTbConfirmationStatus()) && Constants.YES.equals(medicalReviewSummary.getTbConfirmationStatus())) {
+            rxBuddyService.createFollowUp(summaryDTO);
+        }
         return medicalReviewSummary;
     }
 

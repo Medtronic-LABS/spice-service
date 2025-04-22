@@ -27,4 +27,6 @@ public class TreatmentDetailsDTO {
 
     private Boolean isTbConfirmed;
 
+    private Date tbConfirmationDate;
+
 }

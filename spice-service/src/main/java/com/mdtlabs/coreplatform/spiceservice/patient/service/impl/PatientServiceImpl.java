@@ -55,6 +55,7 @@ import com.mdtlabs.coreplatform.spiceservice.patient.repository.PatientStatusRep
 import com.mdtlabs.coreplatform.spiceservice.patient.repository.WgsDataRepository;
 import com.mdtlabs.coreplatform.spiceservice.patient.service.PatientService;
 import com.mdtlabs.coreplatform.spiceservice.patienttransfer.repository.PatientTransferRepository;
+import com.mdtlabs.coreplatform.spiceservice.rxbuddy.service.impl.RxBuddyServiceImpl;
 
 import org.springframework.stereotype.Service;
 
@@ -83,8 +84,11 @@ public class PatientServiceImpl implements PatientService {
 
     private final PatientStatusRepository patientStatusRepository;
 
+    private final RxBuddyServiceImpl rxBuddyService;
+
     public PatientServiceImpl(FhirServiceApiInterface fhirServiceApiInterface, AdminServiceApiInterface adminServiceApiInterface, FollowUpService followUpService, CallRegisterRepository callRegisterRepository, WgsDataRepository wgsDataRepository,
-                              PatientTransferRepository patientTransferRepository, PatientStatusRepository patientStatusRepository) {
+                              PatientTransferRepository patientTransferRepository, PatientStatusRepository patientStatusRepository,
+                              RxBuddyServiceImpl rxBuddyService) {
         this.fhirServiceApiInterface = fhirServiceApiInterface;
         this.adminServiceApiInterface = adminServiceApiInterface;
         this.followUpService = followUpService;
@@ -92,6 +96,7 @@ public class PatientServiceImpl implements PatientService {
         this.wgsDataRepository = wgsDataRepository;
         this.patientTransferRepository = patientTransferRepository;
         this.patientStatusRepository = patientStatusRepository;
+        this.rxBuddyService = rxBuddyService;
     }
 
     /**
@@ -170,9 +175,13 @@ public class PatientServiceImpl implements PatientService {
      */
     @Override
     public ReferralDetailsDTO createReferralTicket(ReferralDetailsDTO referralTicketDTO) {
+        PatientDTO patientDTO = getPatientById(new RequestDTO(referralTicketDTO.getPatientId()));
         ReferralDetailsDTO referralResponse = fhirServiceApiInterface.createReferralTicket(CommonUtil.getAuthToken(),
                 CommonUtil.getClient(), referralTicketDTO);
         createReferralFollowUp(referralTicketDTO);
+        if (Constants.NO.equals(patientDTO.getTbConfirmationStatus()) && Constants.YES.equals(referralResponse.getTbConfirmationStatus())) {
+            rxBuddyService.createFollowUp(referralTicketDTO);
+        }
         return referralResponse;
     }
 
@@ -630,5 +639,13 @@ public class PatientServiceImpl implements PatientService {
             skip += limit;
         } while (!treatmentDetailsResponse.isEmpty());
         return treatmentDetails;
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    @Override
+    public PatientDTO getPatientById(RequestDTO request) {
+        return fhirServiceApiInterface.getPatientById(CommonUtil.getAuthToken(), CommonUtil.getClient(), request);
     }
 }

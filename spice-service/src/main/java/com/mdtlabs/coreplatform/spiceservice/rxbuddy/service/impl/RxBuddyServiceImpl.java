@@ -205,7 +205,7 @@ public class RxBuddyServiceImpl implements RxBuddyService {
      *
      * @param referralDetailsDTO the DTO containing referral details for the patient
      */
-    private void createFollowUp(ReferralDetailsDTO referralDetailsDTO) {
+    public void createFollowUp(ReferralDetailsDTO referralDetailsDTO) {
         FollowUpDTO followUpDTO = constructFollowUpDetails(referralDetailsDTO.getPatientId()
                 , referralDetailsDTO.getHouseholdId(), referralDetailsDTO.getMemberId()
                 , referralDetailsDTO.getProvenance(), referralDetailsDTO.getVillageId());
@@ -217,7 +217,7 @@ public class RxBuddyServiceImpl implements RxBuddyService {
      *
      * @param generalMedicalReviewSummaryDTO the DTO containing general medical review summary details
      */
-    private void createFollowUp(GeneralMedicalReviewSummaryDTO generalMedicalReviewSummaryDTO) {
+    public void createFollowUp(GeneralMedicalReviewSummaryDTO generalMedicalReviewSummaryDTO) {
         FollowUpDTO followUpDTO = constructFollowUpDetails(generalMedicalReviewSummaryDTO.getPatientId()
                 , generalMedicalReviewSummaryDTO.getHouseholdId(), generalMedicalReviewSummaryDTO.getMemberId()
                 , generalMedicalReviewSummaryDTO.getProvenance(), generalMedicalReviewSummaryDTO.getVillageId());
@@ -242,7 +242,7 @@ public class RxBuddyServiceImpl implements RxBuddyService {
         followUpDTO.setEncounterType(Constants.RX_BUDDY);
         followUpDTO.setEncounterName(Constants.RX_BUDDY);
         followUpDTO.setPatientStatus(Constants.ON_TREATMENT);
-        followUpDTO.setNextVisitDate(new Date(provenanceDTO.getModifiedDate().getTime() + 86_400_000));
+        followUpDTO.setNextVisitDate(new Date(provenanceDTO.getModifiedDate().getTime() + (2 * 86_400_000)));
         followUpDTO.setHouseholdId(householdId);
         followUpDTO.setMemberId(memberId);
         followUpDTO.setEncounterDate(provenanceDTO.getModifiedDate());
