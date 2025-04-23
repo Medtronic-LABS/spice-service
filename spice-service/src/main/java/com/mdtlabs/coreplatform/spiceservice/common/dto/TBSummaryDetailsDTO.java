@@ -5,6 +5,7 @@ import lombok.Data;
 import java.util.Date;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.DiagnosisDTO.DiseaseDTO;
 import java.util.List;
+import java.util.Map;
 
 /**
  * <p>
@@ -42,4 +43,6 @@ public class TBSummaryDetailsDTO {
     private List<LabTestDTO> investigations;
 
     private String tbInvestigationStatus;
+
+    private List<Map<String, String>> summaryStatus;
 }

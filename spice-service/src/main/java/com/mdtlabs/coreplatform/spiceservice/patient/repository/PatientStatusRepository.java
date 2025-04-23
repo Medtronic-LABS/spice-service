@@ -1,38 +1,46 @@
 package com.mdtlabs.coreplatform.spiceservice.patient.repository;
 
-import com.mdtlabs.coreplatform.commonservice.common.Constants;
 import com.mdtlabs.coreplatform.commonservice.common.model.entity.PatientStatus;
 import org.springframework.data.jpa.repository.JpaRepository;
-import org.springframework.data.jpa.repository.Query;
-import org.springframework.data.repository.query.Param;
 
 import java.util.List;
 
+/**
+ * <p>
+ * This class is a repository class to perform operation on Patient status repositories
+ * </p>
+ *
+ * @author Praveen created on Apr 23, 2025
+ */
 public interface PatientStatusRepository extends JpaRepository<PatientStatus, Long> {
 
-    String GET_PATIENT_STATUS_BY_MEMBERID = "FROM PatientStatus as patientStatus where " +
-            "patientStatus.memberId = :memberId AND " +
-            "(patientStatus.category is null OR patientStatus.category LIKE CONCAT('%',CAST(:category AS text),'%'))";
-
     /**
-     * <p>
-     * Get patient status by memberid and category.
-     * </p>
+     * Find a List of patient status by member ID, encounter type and patient status
      *
-     * @param memberId - Patient reference
-     * @param category - category value
+     * @param memberId        - Member ID
+     * @param encounterTypes  - List of Encounter type
+     * @param patientStatuses - List of patient status
      * @return List<PatientStatus>
      */
-    @Query(value = GET_PATIENT_STATUS_BY_MEMBERID)
-    List<PatientStatus> findByMemberIdAndCategory(@Param(Constants.MEMBER_ID) String memberId, @Param(Constants.CATEGORY) String category);
+    List<PatientStatus> findByMemberIdAndEncounterTypeInAndPatientStatusInAndIsActiveTrueAndIsDeletedFalse(
+            String memberId, List<String> encounterTypes, List<String> patientStatuses);
 
     /**
-     * <p>
-     * Get patient status by memberid.
-     * </p>
+     * Find a List of patient status by member ID, encounter name
      *
-     * @param memberId - Patient reference
+     * @param memberId      - Member ID
+     * @param encounterName - Encounter Name
+     * @return PatientStatus
+     */
+    PatientStatus findByMemberIdAndEncounterNameAndIsActiveTrueAndIsDeletedFalse(
+            String memberId, String encounterName);
+
+    /**
+     * Find a List of patient status by member ID
+     *
+     * @param memberId - Member ID
      * @return List<PatientStatus>
      */
-    List<PatientStatus> findByMemberIdAndType(String memberId, String ticketType);
+    List<PatientStatus> findByMemberIdAndIsActiveTrueAndIsDeletedFalse(String memberId);
+
 }

@@ -14,6 +14,7 @@ import java.util.Objects;
 import java.util.concurrent.atomic.AtomicReference;
 import java.util.stream.Collectors;
 
+import com.mdtlabs.coreplatform.spiceservice.patient.service.PatientStatusService;
 import org.modelmapper.Conditions;
 import org.modelmapper.ModelMapper;
 import org.modelmapper.convention.MatchingStrategies;
@@ -68,6 +69,8 @@ public class FollowUpServiceImpl implements FollowUpService {
     private final FhirServiceApiInterface fhirServiceApiInterface;
 
     private final CallRegisterRepository callRegisterRepository;
+
+    private final PatientStatusService patientStatusService;
 
     private final CallRegisterDetailRepository callRegisterDetailRepository;
 
@@ -133,11 +136,12 @@ public class FollowUpServiceImpl implements FollowUpService {
     public FollowUpServiceImpl(FhirServiceApiInterface fhirServiceApiInterface,
                                CallRegisterRepository callRegisterRepository,
                                CallRegisterDetailRepository callRegisterDetailRepository,
-                               ModelMapper modelMapper) {
+                               PatientStatusService patientStatusService, ModelMapper modelMapper) {
         this.fhirServiceApiInterface = fhirServiceApiInterface;
         this.callRegisterRepository = callRegisterRepository;
         this.callRegisterDetailRepository = callRegisterDetailRepository;
         this.modelMapper = modelMapper;
+        this.patientStatusService = patientStatusService;
     }
 
     /**
@@ -503,6 +507,7 @@ public class FollowUpServiceImpl implements FollowUpService {
             closeReferralTicket(followUp, callRegister, Constants.REFERRED, callRegister.getReason(), category, Constants.FOLLOW_UP);
             createFollowUp(constructReferralFollowUpDetails(followUp, callRegister));
             createReferralTicket(followUp, callRegister, Constants.REFERRED, autoRefer);
+            patientStatusService.savePatientStatus(followUp, callRegister);
         }
     }
 
@@ -558,8 +563,10 @@ public class FollowUpServiceImpl implements FollowUpService {
      * @param callRegister callRegister Details
      */
     private void closeFollowUpsForMedicalReview(CallRegister callRegister) {
-        closeFollowUps(callRegister, List.of(callRegister.getEncounterType()), List.of(AppointmentType.REFERRED), null);
-        closeFollowUps(callRegister, List.of(callRegister.getEncounterType()), List.of(AppointmentType.MEDICAL_REVIEW), null);
+        closeFollowUps(callRegister, List.of(callRegister.getEncounterType()), List.of(AppointmentType.REFERRED,
+                AppointmentType.MEDICAL_REVIEW), null);
+        patientStatusService.closePatientStatus(callRegister.getMemberId(), callRegister.getUpdatedBy(), List.of(callRegister.getEncounterType()),
+                List.of(Constants.REFERRED, Constants.ON_TREATMENT), null, null);
     }
 
     /**
@@ -578,6 +585,7 @@ public class FollowUpServiceImpl implements FollowUpService {
             closeReferralTicket(followUp, callRegister, Constants.REFERRED, null, category, Constants.FOLLOW_UP);
             createFollowUp(constructReferralFollowUpDetails(followUp, callRegister));
             createReferralTicket(followUp, callRegister, Constants.REFERRED, null);
+            patientStatusService.savePatientStatus(followUp, callRegister);
         }
     }
 

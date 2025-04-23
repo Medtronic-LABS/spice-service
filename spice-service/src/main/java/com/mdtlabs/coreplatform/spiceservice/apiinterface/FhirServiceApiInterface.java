@@ -336,17 +336,6 @@ public interface FhirServiceApiInterface {
     public PregnancyInfo getPatientVitals(@RequestHeader("Authorization") String token, @RequestHeader("client") String client, @RequestBody RequestDTO request) throws FeignException;
 
     /**
-     * To Get patient status
-     *
-     * @param authToken  auth token
-     * @param client     auth client
-     * @param requestDTO request Details
-     * @return Ticket Details
-     */
-    @PostMapping("/patient/patient-status")
-    public Map<String, Object> getPatientStatus(@RequestHeader("Authorization") String authToken, @RequestHeader("client") String client, @RequestBody RequestDTO requestDTO) throws FeignException;
-
-    /**
      * To update patient status
      *
      * @param authToken  auth token

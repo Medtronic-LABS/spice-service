@@ -131,22 +131,6 @@ public class PatientServiceTest {
     }
 
     @Test
-    void getPatientStatus() {
-        //given
-        TestDataProvider.init();
-        RequestDTO patientRequestDTO = new RequestDTO();
-        TestDataProvider.getStaticMock();
-
-        //when
-        when(fhirServiceApiInterface.getPatientStatus(CommonUtil.getAuthToken(), CommonUtil.getClient(), patientRequestDTO)).thenReturn(new HashMap<String, Object>());
-
-        //then
-        Map<String, Object> response = patientService.getPatientStatus(patientRequestDTO);
-        Assertions.assertNotNull(response);
-        TestDataProvider.cleanUp();
-    }
-
-    @Test
     void updateStatusOfServiceRequest() {
         //given
         RequestDTO patientRequestDTO = new RequestDTO();

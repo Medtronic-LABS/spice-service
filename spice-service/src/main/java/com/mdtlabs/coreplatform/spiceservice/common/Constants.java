@@ -129,6 +129,7 @@ public class Constants {
     public static final String RECOVERED = "Recovered";
     public static final String REFERRED = "Referred";
     public static final String ON_TREATMENT = "OnTreatment";
+    public static final String ON_TREATMENT_DISPLAY = "On Treatment";
     public static final String MEDICAL_REVIEW = "medicalReview";
     public static final String ASSESSMENT = "assessment";
     public static final String ASSESSMENT_DATE = "assessmentDate";
@@ -210,6 +211,7 @@ public class Constants {
     public static final String META_UNIT = "Unit";
     public static final String META_RISK_ALGORITHM = "RiskAlgorithm";
     public static final String META_CODE_DETAILS_REDIS_KEY = "metaCodeDetails";
+    public static final String STATUS = "status";
 
 
 
@@ -423,7 +425,16 @@ public class Constants {
     public static final String CHW_PHONENUMBER = "chwPhoneNumber";
     public static final String COUNTRY_CODE = "countryCode";
     public static final String VILLAGE_NAME = "villageName";
-
+    public static final String OS= "OS";
+    public static final String CH = "CH";
+    public static final List<String> OS_LIST =List.of(ABOVE_FIVE_YEARS, OTHER_SYMPTOMS);
+    public static final Map<String, String> PATIENT_STATUS_MAPPING = Map.of(ICCM, ICCM, OS, OS,
+            RMNCH, RMNCH, CHILDHOOD_VISIT, CH, TB, TB);
+    public static final Map<String, String> PATIENT_STATUS_DISPLAY_NAME = Map.of(REFERRED, REFERRED,
+            ON_TREATMENT, ON_TREATMENT_DISPLAY);
+    public static final List<String> ORDERED_PATIENT_STATUS = List.of(ICCM, OS, RMNCH, CH, TB);
+    public static final String LEFT_PARANTHESIS = "(";
+    public static final String RIGHT_PARANTHESIS = ")";
     public static final String RX_BUDDY = "RX_BUDDY";
     public static final String YES = "YES";
     public static final String NO = "NO";

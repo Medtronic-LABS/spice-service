@@ -12,6 +12,7 @@ import java.util.function.Function;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
 
+import com.mdtlabs.coreplatform.spiceservice.patient.service.PatientStatusService;
 import org.modelmapper.ModelMapper;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
@@ -113,6 +114,8 @@ public class AssessmentServiceImpl implements AssessmentService {
 
     private final OfflineApiInterface offlineApiInterface;
 
+    private final PatientStatusService patientStatusService;
+
     private final MetaUtils metaUtils;
 
     public AssessmentServiceImpl(FhirServiceApiInterface fhirServiceApiInterface, FollowUpService followUpService,
@@ -120,7 +123,7 @@ public class AssessmentServiceImpl implements AssessmentService {
                                  UserServiceApiInterface userApiInterface, NotificationApiInterface notificationApiInterface,
                                  RiskAlgorithm riskAlgorithm, StaticDataService staticDataService, CustomizedModulesService customizedModulesService,
                                  RiskLevelAlgorithm riskLevelAlgorithm, AdminServiceApiInterface adminServiceApiInterface, OfflineApiInterface offlineApiInterface,
-                                 ObjectMapper objectMapper, MetaUtils metaUtils) {
+                                 ObjectMapper objectMapper, MetaUtils metaUtils, PatientStatusService patientStatusService) {
         this.fhirServiceApiInterface = fhirServiceApiInterface;
         this.followUpService = followUpService;
         this.callRegisterRepository = callRegisterRepository;
@@ -135,6 +138,7 @@ public class AssessmentServiceImpl implements AssessmentService {
         this.offlineApiInterface = offlineApiInterface;
         this.objectMapper = objectMapper;
         this.metaUtils = metaUtils;
+        this.patientStatusService = patientStatusService;
     }
     
     private static final List<String> RED_RISK_LEVEL_LIST = Arrays.asList(Constants.HIGHER_MODERATE,
@@ -309,11 +313,17 @@ public class AssessmentServiceImpl implements AssessmentService {
                 closeFollowUps(assessmentDTO, List.of(assessmentDTO.getReferralTicketType()),
                         List.of(AppointmentType.HH_VISIT, AppointmentType.REFERRED, AppointmentType.MEDICAL_REVIEW),
                         null, null);
+                patientStatusService.closePatientStatus(assessmentDTO.getEncounter().getMemberId(),
+                        assessmentDTO.getEncounter().getProvenance().getSpiceUserId(), List.of(assessmentDTO.getReferralTicketType()),
+                        List.of(Constants.REFERRED, Constants.ON_TREATMENT), null, null);
             }
         }
         if (Constants.CBS.equals(assessmentType) && Objects.nonNull(assessmentDTO.getAssessmentDetails().getCbs().getBirth())) {
             closeFollowUps(assessmentDTO, List.of(Constants.RMNCH),
                     List.of(AppointmentType.HH_VISIT, AppointmentType.REFERRED, AppointmentType.MEDICAL_REVIEW), null, null);
+            patientStatusService.closePatientStatus(assessmentDTO.getEncounter().getMemberId(),
+                    assessmentDTO.getEncounter().getProvenance().getSpiceUserId(), List.of(Constants.RMNCH),
+                    List.of(Constants.REFERRED, Constants.ON_TREATMENT), null, null);
         }
         if (Constants.ICCM.equals(assessmentDTO.getReferralTicketType())) {
             checkAndCloseRmnchDetails(assessmentDTO);
@@ -324,6 +334,9 @@ public class AssessmentServiceImpl implements AssessmentService {
                     Constants.PNC_VISIT_CLOSE_DAYS < DateUtil.daysSincePast(householdMemberDTO.getDateOfBirth())) {
                 closeFollowUps(assessmentDTO, List.of(Constants.RMNCH), List.of(AppointmentType.HH_VISIT,
                         AppointmentType.REFERRED, AppointmentType.MEDICAL_REVIEW), Constants.PNC_NEONATE, null);
+                patientStatusService.closePatientStatus(assessmentDTO.getEncounter().getMemberId(),
+                        assessmentDTO.getEncounter().getProvenance().getSpiceUserId(), List.of(Constants.RMNCH),
+                        List.of(Constants.REFERRED, Constants.ON_TREATMENT), Constants.PNC_NEONATE, null);
             }
         }
     }
@@ -399,14 +412,21 @@ public class AssessmentServiceImpl implements AssessmentService {
             closeFollowUps(assessmentDTO, List.of(assessmentDTO.getReferralTicketType()), List.of(AppointmentType.HH_VISIT), null, assessmentDTO.getReferredReasons());
             createFollowUp(assessmentDTO,
                     AppointmentType.REFERRED, assessmentDTO.getReferredReasons());
+            patientStatusService.savePatientStatus(assessmentDTO);
         } else if (hasNextVisitDate) {
             createFollowUp(assessmentDTO,
                     AppointmentType.HH_VISIT, assessmentDTO.getReferredReasons());
         } else if (isRecovered) {
             closeFollowUps(assessmentDTO, List.of(assessmentDTO.getReferralTicketType()), List.of(AppointmentType.REFERRED), null, Constants.MUAC_UPPER_CASE);
+            patientStatusService.closePatientStatus(assessmentDTO.getEncounter().getMemberId(),
+                    assessmentDTO.getEncounter().getProvenance().getSpiceUserId(), List.of(assessmentDTO.getReferralTicketType()), List.of(Constants.REFERRED), null, Constants.MUAC_UPPER_CASE);
             if (Objects.nonNull(assessmentDTO.getFollowUp()) && assessmentDTO.getFollowUp().getEncounterType().equals(referralTicketType)) {
                 closeFollowUps(assessmentDTO, List.of(assessmentDTO.getReferralTicketType()), List.of(AppointmentType.HH_VISIT,
                         AppointmentType.REFERRED), null, assessmentDTO.getFollowUp().getReason());
+                patientStatusService.closePatientStatus(assessmentDTO.getEncounter().getMemberId(),
+                        assessmentDTO.getEncounter().getProvenance().getSpiceUserId(), List.of(assessmentDTO.getReferralTicketType()), List.of(Constants.REFERRED),
+                        null, assessmentDTO.getFollowUp().getReason());
+
             }
         }
     }
@@ -428,6 +448,7 @@ public class AssessmentServiceImpl implements AssessmentService {
         if (isReferred) {
             createFollowUp(assessmentDTO,
                     AppointmentType.REFERRED, assessmentDTO.getReferredReasons());
+            patientStatusService.savePatientStatus(assessmentDTO);
         }
     }
 
@@ -462,9 +483,14 @@ public class AssessmentServiceImpl implements AssessmentService {
         if (isRecovered) {
             closeFollowUps(assessmentDTO, List.of(assessmentDTO.getReferralTicketType()), List.of(AppointmentType.REFERRED), null,
                     null);
+            patientStatusService.closePatientStatus(assessmentDTO.getEncounter().getMemberId(),
+                    assessmentDTO.getEncounter().getProvenance().getSpiceUserId(), List.of(assessmentDTO.getReferralTicketType()),
+                    List.of(Constants.REFERRED), null, null);
+
         }
         if (isReferred) {
             createFollowUp(assessmentDTO, AppointmentType.REFERRED, assessmentDTO.getReferredReasons());
+            patientStatusService.savePatientStatus(assessmentDTO);
         }
         if (hasNextVisitDate) {
             createFollowUp(assessmentDTO, AppointmentType.HH_VISIT,
@@ -546,9 +572,12 @@ public class AssessmentServiceImpl implements AssessmentService {
 
     private void handlePatientDeath(AssessmentDTO assessmentDTO) {
         closeFollowUps(assessmentDTO, List.of(Constants.ICCM, Constants.RMNCH, Constants.CHILDHOOD_VISIT,
-                        Constants.TB, Constants.FAMILY_PLANNING, Constants.CBS, Constants.TB),
+                        Constants.FAMILY_PLANNING, Constants.CBS, Constants.TB),
                 List.of(AppointmentType.HH_VISIT, AppointmentType.REFERRED, AppointmentType.MEDICAL_REVIEW),
                 null, null);
+        patientStatusService.closePatientStatus(assessmentDTO.getEncounter().getMemberId(),
+                assessmentDTO.getEncounter().getProvenance().getSpiceUserId(), List.of(Constants.ICCM, Constants.RMNCH,
+                Constants.CHILDHOOD_VISIT, Constants.TB), List.of(Constants.REFERRED, Constants.ON_TREATMENT), null, null);
     }
 
     /**
@@ -617,6 +646,7 @@ public class AssessmentServiceImpl implements AssessmentService {
             followUpDTO.setFirstInteractionMode(InteractionMode.ASSESSMENT);
             followUpDTO.setProvenance(assessmentDTO.getEncounter().getProvenance());
             followUpService.createFollowUp(followUpDTO);
+            patientStatusService.saveFamilyPlanningStatus(assessmentDTO);
         }
     }
 
@@ -702,11 +732,17 @@ public class AssessmentServiceImpl implements AssessmentService {
                 Constants.CHILD_VISIT_CLOSE_DAYS < DateUtil.daysSincePast(householdMemberDTO.getDateOfBirth())) {
             closeFollowUps(assessmentDTO, List.of(Constants.CHILDHOOD_VISIT), List.of(AppointmentType.HH_VISIT,
                     AppointmentType.REFERRED, AppointmentType.MEDICAL_REVIEW), null, null);
+            patientStatusService.closePatientStatus(assessmentDTO.getEncounter().getMemberId(),
+                    assessmentDTO.getEncounter().getProvenance().getSpiceUserId(), List.of(Constants.CHILDHOOD_VISIT),
+                    List.of(Constants.REFERRED, Constants.ON_TREATMENT), null, null);
         }
         if (Objects.nonNull(householdMemberDTO.getDateOfBirth()) &&
                 Constants.PNC_VISIT_CLOSE_DAYS < DateUtil.daysSincePast(householdMemberDTO.getDateOfBirth())) {
             closeFollowUps(assessmentDTO, List.of(Constants.RMNCH), List.of(AppointmentType.HH_VISIT,
                     AppointmentType.REFERRED, AppointmentType.MEDICAL_REVIEW), Constants.PNC_NEONATE, null);
+            patientStatusService.closePatientStatus(assessmentDTO.getEncounter().getMemberId(),
+                    assessmentDTO.getEncounter().getProvenance().getSpiceUserId(), List.of(Constants.RMNCH),
+                    List.of(Constants.REFERRED, Constants.ON_TREATMENT), Constants.PNC_NEONATE, null);
         }
         Date pncDeliveryDate = Objects.nonNull(pregnancyInfo.getDateOfDelivery()) ? pregnancyInfo.getDateOfDelivery() :
                 pregnancyInfo.getPncCreatedDate();
@@ -714,6 +750,9 @@ public class AssessmentServiceImpl implements AssessmentService {
                 Constants.PNC_VISIT_CLOSE_DAYS < DateUtil.daysSincePast(pncDeliveryDate)) {
             closeFollowUps(assessmentDTO, List.of(Constants.RMNCH), List.of(AppointmentType.HH_VISIT,
                     AppointmentType.REFERRED, AppointmentType.MEDICAL_REVIEW), null, null);
+            patientStatusService.closePatientStatus(assessmentDTO.getEncounter().getMemberId(),
+                    assessmentDTO.getEncounter().getProvenance().getSpiceUserId(), List.of(Constants.RMNCH),
+                    List.of(Constants.REFERRED, Constants.ON_TREATMENT), null, null);
         }
     }
 

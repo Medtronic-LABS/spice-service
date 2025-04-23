@@ -5,7 +5,6 @@ import java.util.HashMap;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
-import java.util.Arrays;
 import java.util.Objects;
 import java.util.Optional;
 import java.util.Set;
@@ -48,12 +47,11 @@ import com.mdtlabs.coreplatform.spiceservice.common.dto.WgsDataDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.enumeration.AppointmentType;
 import com.mdtlabs.coreplatform.spiceservice.common.enumeration.InteractionMode;
 import com.mdtlabs.coreplatform.spiceservice.common.model.CallRegister;
-import com.mdtlabs.coreplatform.commonservice.common.model.entity.PatientStatus;
 import com.mdtlabs.coreplatform.spiceservice.followup.repository.CallRegisterRepository;
 import com.mdtlabs.coreplatform.spiceservice.followup.service.FollowUpService;
-import com.mdtlabs.coreplatform.spiceservice.patient.repository.PatientStatusRepository;
 import com.mdtlabs.coreplatform.spiceservice.patient.repository.WgsDataRepository;
 import com.mdtlabs.coreplatform.spiceservice.patient.service.PatientService;
+import com.mdtlabs.coreplatform.spiceservice.patient.service.PatientStatusService;
 import com.mdtlabs.coreplatform.spiceservice.patienttransfer.repository.PatientTransferRepository;
 import com.mdtlabs.coreplatform.spiceservice.rxbuddy.service.impl.RxBuddyServiceImpl;
 
@@ -76,18 +74,18 @@ public class PatientServiceImpl implements PatientService {
 
     private final FollowUpService followUpService;
 
+    private final PatientStatusService patientStatusService;
+
     private final CallRegisterRepository callRegisterRepository;
 
     private final PatientTransferRepository patientTransferRepository;
 
     private final WgsDataRepository wgsDataRepository;
 
-    private final PatientStatusRepository patientStatusRepository;
-
     private final RxBuddyServiceImpl rxBuddyService;
 
     public PatientServiceImpl(FhirServiceApiInterface fhirServiceApiInterface, AdminServiceApiInterface adminServiceApiInterface, FollowUpService followUpService, CallRegisterRepository callRegisterRepository, WgsDataRepository wgsDataRepository,
-                              PatientTransferRepository patientTransferRepository, PatientStatusRepository patientStatusRepository,
+                              PatientTransferRepository patientTransferRepository, PatientStatusService patientStatusService,
                               RxBuddyServiceImpl rxBuddyService) {
         this.fhirServiceApiInterface = fhirServiceApiInterface;
         this.adminServiceApiInterface = adminServiceApiInterface;
@@ -95,8 +93,8 @@ public class PatientServiceImpl implements PatientService {
         this.callRegisterRepository = callRegisterRepository;
         this.wgsDataRepository = wgsDataRepository;
         this.patientTransferRepository = patientTransferRepository;
-        this.patientStatusRepository = patientStatusRepository;
         this.rxBuddyService = rxBuddyService;
+        this.patientStatusService = patientStatusService;
     }
 
     /**
@@ -136,21 +134,13 @@ public class PatientServiceImpl implements PatientService {
     @Override
     @ConfigureAppType
     public Map<String, Object> getPatientList(PatientRequestDTO patientRequestDTO) {
-        if (Constants.NON_COMMUNITY.equalsIgnoreCase(SelectedAppTypeContextHolder.get())){
+        if (Constants.NON_COMMUNITY.equalsIgnoreCase(SelectedAppTypeContextHolder.get())) {
             return fhirServiceApiInterface.getPatientNcdList(CommonUtil.getAuthToken(), CommonUtil.getClient(), patientRequestDTO);
         }
         List<Long> villageIds = adminServiceApiInterface.getFacilityVillagesByTenantId(
                 CommonUtil.getAuthToken(), CommonUtil.getClient(), UserSelectedTenantContextHolder.get());
         patientRequestDTO.setVillageIds(villageIds);
         return fhirServiceApiInterface.getPatientList(CommonUtil.getAuthToken(), CommonUtil.getClient(), patientRequestDTO);
-    }
-
-    /**
-     * {@inheritDoc}
-     */
-    @Override
-    public Map<String, Object> getPatientStatus(RequestDTO requestDTO) {
-        return fhirServiceApiInterface.getPatientStatus(CommonUtil.getAuthToken(), CommonUtil.getClient(), requestDTO);
     }
 
     /**
@@ -175,7 +165,7 @@ public class PatientServiceImpl implements PatientService {
      */
     @Override
     public ReferralDetailsDTO createReferralTicket(ReferralDetailsDTO referralTicketDTO) {
-        PatientDTO patientDTO = getPatientById(new RequestDTO(referralTicketDTO.getPatientId()));
+        PatientDTO patientDTO = getPatientById(new RequestDTO(referralTicketDTO.getPatientReference()));
         ReferralDetailsDTO referralResponse = fhirServiceApiInterface.createReferralTicket(CommonUtil.getAuthToken(),
                 CommonUtil.getClient(), referralTicketDTO);
         createReferralFollowUp(referralTicketDTO);
@@ -193,7 +183,7 @@ public class PatientServiceImpl implements PatientService {
         return fhirServiceApiInterface.createPatientByPatientId(CommonUtil.getAuthToken(), CommonUtil.getClient(), request);
     }
 
-    public EnrollmentResponseDTO updatePatient(EnrollmentRequestDTO enrollmentRequestDto){
+    public EnrollmentResponseDTO updatePatient(EnrollmentRequestDTO enrollmentRequestDto) {
         return fhirServiceApiInterface.updatePatient(CommonUtil.getAuthToken(), CommonUtil.getClient(), enrollmentRequestDto);
     }
 
@@ -225,6 +215,7 @@ public class PatientServiceImpl implements PatientService {
     /**
      * {@inheritDoc}
      */
+    @Override
     public List<PregnancyInfo> getPregnancyInfoByVillages(RequestDTO request) {
         Set<PregnancyInfo> pregnancyInfoList = new HashSet<>();
         List<PregnancyInfo> pregnancyInfoResponseList;
@@ -241,6 +232,14 @@ public class PatientServiceImpl implements PatientService {
     }
 
     /**
+     * {@inheritDoc}
+     */
+    @Override
+    public Map<String, Object> getPatientStatus(RequestDTO request) {
+        return patientStatusService.getPatientStatus(request);
+    }
+
+    /**
      * Create Referral followup
      *
      * @param referralDetailsDTO - Referral details object
@@ -249,25 +248,37 @@ public class PatientServiceImpl implements PatientService {
         if (referralDetailsDTO.isReferred()) {
             closeFollowUps(referralDetailsDTO, List.of(Constants.RMNCH, Constants.ICCM, Constants.CHILDHOOD_VISIT, Constants.TB),
                     List.of(AppointmentType.REFERRED));
+            patientStatusService.closePatientStatus(referralDetailsDTO.getMemberId(), null,
+                    List.of(Constants.RMNCH, Constants.ICCM, Constants.CHILDHOOD_VISIT, Constants.TB),
+                    List.of(Constants.REFERRED), null, null);
             if (Constants.ICCM.equals(referralDetailsDTO.getCategory())) {
                 closeFollowUps(referralDetailsDTO, List.of(Constants.ICCM, Constants.CHILDHOOD_VISIT),
                         List.of(AppointmentType.MEDICAL_REVIEW));
+                patientStatusService.closePatientStatus(referralDetailsDTO.getMemberId(), null,
+                        List.of(Constants.ICCM, Constants.CHILDHOOD_VISIT),
+                        List.of(Constants.ON_TREATMENT), null, null);
             } else if (Constants.RMNCH.equals(referralDetailsDTO.getCategory())) {
                 closeFollowUps(referralDetailsDTO, List.of(Constants.RMNCH, Constants.ICCM, Constants.CHILDHOOD_VISIT),
                         List.of(AppointmentType.MEDICAL_REVIEW));
+                patientStatusService.closePatientStatus(referralDetailsDTO.getMemberId(), null,
+                        List.of(Constants.RMNCH, Constants.ICCM, Constants.CHILDHOOD_VISIT),
+                        List.of(Constants.ON_TREATMENT), null, null);
             } else if (Constants.TB.equals(referralDetailsDTO.getCategory())) {
                 closeFollowUps(referralDetailsDTO, List.of(Constants.TB), List.of(AppointmentType.MEDICAL_REVIEW));
+                patientStatusService.closePatientStatus(referralDetailsDTO.getMemberId(), null,
+                        List.of(Constants.TB), List.of(Constants.ON_TREATMENT), null, null);
             }
             createFollowUp(referralDetailsDTO);
+            patientStatusService.savePatientStatus(referralDetailsDTO);
         }
     }
 
     /**
      * Close followups
      *
-     * @param referralDetailsDTO - referralDetailsDTO object
+     * @param referralDetailsDTO  - referralDetailsDTO object
      * @param referralTicketTypes - referral ticket types
-     * @param appointmentTypes   - appointment types
+     * @param appointmentTypes    - appointment types
      */
     private void closeFollowUps(ReferralDetailsDTO referralDetailsDTO, List<String> referralTicketTypes,
                                 List<AppointmentType> appointmentTypes) {
@@ -352,7 +363,7 @@ public class PatientServiceImpl implements PatientService {
                         Collectors.joining(Constants.COMMA)));
             }
         }
-        return  fhirServiceApiInterface.searchPatients(CommonUtil.getAuthToken(),
+        return fhirServiceApiInterface.searchPatients(CommonUtil.getAuthToken(),
                 CommonUtil.getClient(), requestDTO);
     }
 
@@ -360,7 +371,7 @@ public class PatientServiceImpl implements PatientService {
      * {@inheritDoc}
      */
     public PatientDetailsDTO searchPatientDetails(PatientDTO patientDTO) {
-        return  fhirServiceApiInterface.searchPatientDetails(CommonUtil.getAuthToken(),
+        return fhirServiceApiInterface.searchPatientDetails(CommonUtil.getAuthToken(),
                 CommonUtil.getClient(), patientDTO);
     }
 
@@ -455,7 +466,7 @@ public class PatientServiceImpl implements PatientService {
      * Method used to validate the input params for WGS calculation.
      *
      * @param wgsDataDTO - Contains the input params to get WGS data.
-     * @return           - Returns true if any of the input fields are invalid.
+     * @return - Returns true if any of the input fields are invalid.
      */
     private Boolean validateInput(WgsDataDTO wgsDataDTO) {
         return Objects.isNull(wgsDataDTO.getGender()) || Objects.isNull(wgsDataDTO.getWeight())
@@ -467,7 +478,7 @@ public class PatientServiceImpl implements PatientService {
      * Validates the age in months to ensure it falls within acceptable bounds.
      *
      * @param ageInMonths - Age in months value to check.
-     * @return            - Returns true if age is invalid.
+     * @return - Returns true if age is invalid.
      */
     private boolean isInValidAge(Double ageInMonths) {
         return Objects.nonNull(ageInMonths) && (ageInMonths < Constants.ZERO || ageInMonths > Constants.SIXTY);
@@ -477,7 +488,7 @@ public class PatientServiceImpl implements PatientService {
      * Validates the height to ensure it falls within acceptable bounds.
      *
      * @param height - height The height value to check.
-     * @return       - Returns true if height is invalid.
+     * @return - Returns true if height is invalid.
      */
     private boolean isInValidHeight(Double height) {
         return Objects.nonNull(height) && (height < Constants.FORTY_FIVE || height > Constants.ONE_HUNDRED_TWENTY);
@@ -578,49 +589,11 @@ public class PatientServiceImpl implements PatientService {
         fhirServiceApiInterface.updatePatientDeceased(CommonUtil.getAuthToken(), CommonUtil.getClient(), householdMemberDTO);
         ReferralDetailsDTO referralDetailsDTO = new ReferralDetailsDTO();
         referralDetailsDTO.setMemberId(householdMemberDTO.getId());
-        closeFollowUps(referralDetailsDTO, List.of(Constants.RMNCH, Constants.ICCM, Constants.CHILDHOOD_VISIT),
+        closeFollowUps(referralDetailsDTO, List.of(Constants.RMNCH, Constants.ICCM, Constants.CHILDHOOD_VISIT, Constants.TB),
                 List.of(AppointmentType.HH_VISIT, AppointmentType.REFERRED, AppointmentType.MEDICAL_REVIEW), InteractionMode.MEMBER_DECEASED);
-    }
-
-    @Override
-    public void createPatientOverallStatus(ReferralDetailsDTO referralDetailsDTO) {
-        PatientStatus patientStatus = new PatientStatus();
-        patientStatus.setPatientStatus(Objects.isNull(referralDetailsDTO.getCurrentPatientStatus()) ?
-                referralDetailsDTO.getPatientStatus() : referralDetailsDTO.getCurrentPatientStatus());
-        patientStatus.setCategory(referralDetailsDTO.getCategory());
-        patientStatus.setEncounterType(referralDetailsDTO.getEncounterType());
-        patientStatus.setMemberId(referralDetailsDTO.getMemberId());
-        patientStatus.setPatientId(referralDetailsDTO.getPatientId());
-        patientStatus.setType(referralDetailsDTO.getType());
-        patientStatus.setReason(referralDetailsDTO.getReferredReason());
-        patientStatus.setCreatedBy((Objects.nonNull(referralDetailsDTO.getProvenance()) && Objects.nonNull(referralDetailsDTO.getProvenance().getSpiceUserId())) ? referralDetailsDTO.getProvenance().getSpiceUserId() : null);
-        patientStatus.setUpdatedBy((Objects.nonNull(referralDetailsDTO.getProvenance()) && Objects.nonNull(referralDetailsDTO.getProvenance().getSpiceUserId())) ? referralDetailsDTO.getProvenance().getSpiceUserId() : null);
-        patientStatusRepository.save(patientStatus);
-    }
-
-    @Override
-    public void updatePatientOverallStatus(ReferralDetailsDTO referralDetailsDTO) {
-        List<PatientStatus> patientStatusList = patientStatusRepository.findByMemberIdAndCategory(referralDetailsDTO.getMemberId(), referralDetailsDTO.getCategory());
-        patientStatusList.forEach(patientStatus -> {
-            patientStatus.setPatientStatus(Objects.isNull(referralDetailsDTO.getCurrentPatientStatus()) ?
-                    referralDetailsDTO.getPatientStatus() : referralDetailsDTO.getCurrentPatientStatus());
-            patientStatus.setCategory(referralDetailsDTO.getCategory());
-            patientStatus.setUpdatedBy((Objects.nonNull(referralDetailsDTO.getProvenance()) && Objects.nonNull(referralDetailsDTO.getProvenance().getSpiceUserId())) ? referralDetailsDTO.getProvenance().getSpiceUserId() : null);
-            patientStatusRepository.save(patientStatus);
-        });
-    }
-
-    @Override
-    public Set<String> getPatientOverallStatus(RequestDTO requestDTO) {
-        Set<String> patientStatus = new HashSet<>();
-        List<PatientStatus> patientStatusList = patientStatusRepository.findByMemberIdAndType(requestDTO.getMemberId(), Constants.MEDICAL_REVIEW);
-        patientStatusList.forEach(patientDetails -> {
-            Set<String> status = Arrays.stream(patientDetails.getPatientStatus().split(Constants.COMMA))
-                    .collect(Collectors.toSet());
-            patientStatus.addAll(status);
-
-        });
-        return patientStatus;
+        patientStatusService.closePatientStatus(referralDetailsDTO.getMemberId(), null,
+                List.of(Constants.ICCM, Constants.RMNCH, Constants.CHILDHOOD_VISIT, Constants.TB),
+                List.of(Constants.REFERRED, Constants.ON_TREATMENT), null, null);
     }
 
     /**

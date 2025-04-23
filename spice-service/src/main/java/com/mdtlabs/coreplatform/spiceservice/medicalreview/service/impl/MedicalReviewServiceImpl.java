@@ -43,6 +43,8 @@ import com.mdtlabs.coreplatform.spiceservice.common.model.CallRegister;
 import com.mdtlabs.coreplatform.spiceservice.customizedmodules.service.CustomizedModulesService;
 import com.mdtlabs.coreplatform.spiceservice.followup.repository.CallRegisterRepository;
 import com.mdtlabs.coreplatform.spiceservice.followup.service.FollowUpService;
+import com.mdtlabs.coreplatform.spiceservice.patient.service.PatientService;
+import com.mdtlabs.coreplatform.spiceservice.patient.service.PatientStatusService;
 import org.springframework.stereotype.Service;
 
 import com.mdtlabs.coreplatform.commonservice.common.CommonUtil;
@@ -52,7 +54,6 @@ import com.mdtlabs.coreplatform.spiceservice.apiinterface.FhirServiceApiInterfac
 import com.mdtlabs.coreplatform.spiceservice.common.dto.PncMedicalReviewDTO;
 
 import com.mdtlabs.coreplatform.spiceservice.medicalreview.service.MedicalReviewService;
-import com.mdtlabs.coreplatform.spiceservice.patient.service.impl.PatientServiceImpl;
 import com.mdtlabs.coreplatform.spiceservice.rxbuddy.service.impl.RxBuddyServiceImpl;
 import com.mdtlabs.coreplatform.spiceservice.staticdata.service.StaticDataService;
 
@@ -71,6 +72,8 @@ public class MedicalReviewServiceImpl implements MedicalReviewService {
 
     private final FollowUpService followUpService;
 
+    private final PatientStatusService patientStatusService;
+
     private final CallRegisterRepository callRegisterRepository;
 
     private final CustomizedModulesService customizedModulesService;
@@ -79,18 +82,19 @@ public class MedicalReviewServiceImpl implements MedicalReviewService {
 
     private final RxBuddyServiceImpl rxBuddyService;
 
-    private final PatientServiceImpl patientService;
+    private final PatientService patientService;
 
     public MedicalReviewServiceImpl(FhirServiceApiInterface fhirServiceApiInterface, FollowUpService followUpService,
                                     CallRegisterRepository callRegisterRepository, CustomizedModulesService customizedModulesService,
-                                    StaticDataService staticDataService, RxBuddyServiceImpl rxBuddyService,
-                                    PatientServiceImpl patientService) {
+                                    StaticDataService staticDataService, RxBuddyServiceImpl rxBuddyService, PatientStatusService patientStatusService,
+                                    PatientService patientService) {
         this.fhirServiceApiInterface = fhirServiceApiInterface;
         this.followUpService = followUpService;
         this.callRegisterRepository = callRegisterRepository;
         this.customizedModulesService = customizedModulesService;
         this.staticDataService = staticDataService;
         this.rxBuddyService = rxBuddyService;
+        this.patientStatusService = patientStatusService;
         this.patientService = patientService;
     }
 
@@ -133,7 +137,7 @@ public class MedicalReviewServiceImpl implements MedicalReviewService {
                     List.of(Constants.CHILDHOOD_VISIT),
                     List.of(AppointmentType.HH_VISIT), null);
         }
-        PatientDTO patientDTO = patientService.getPatientById(new RequestDTO(summaryDTO.getPatientId()));
+        PatientDTO patientDTO = patientService.getPatientById(new RequestDTO(summaryDTO.getPatientReference()));
         GeneralMedicalReviewSummaryDTO medicalReviewSummary = fhirServiceApiInterface.createMedicalReviewSummary(
                 CommonUtil.getAuthToken(),
                 CommonUtil.getClient(),
@@ -156,6 +160,8 @@ public class MedicalReviewServiceImpl implements MedicalReviewService {
                     || Objects.nonNull(pregnancyInfo.getPncMotherMedicalReviewVisitNo())) {
                 closeFollowUps(medicalReviewDTO.getEncounter().getMemberId(), List.of(Constants.RMNCH),
                         List.of(AppointmentType.HH_VISIT, AppointmentType.REFERRED, AppointmentType.MEDICAL_REVIEW), null);
+                patientStatusService.closePatientStatus(medicalReviewDTO.getEncounter().getMemberId(), null,
+                        List.of(Constants.RMNCH), List.of(Constants.REFERRED, Constants.ON_TREATMENT), null, null);
             }
         }
         return fhirServiceApiInterface.createMedicalReview(CommonUtil.getAuthToken(), CommonUtil.getClient(),
@@ -168,12 +174,15 @@ public class MedicalReviewServiceImpl implements MedicalReviewService {
     public Map<String, String> createLabourMotherAndNeonate(MotherNeonateDTO requestDTO) {
         closeFollowUps(requestDTO.getMotherDTO().getEncounter().getMemberId(), List.of(Constants.RMNCH),
                 List.of(AppointmentType.HH_VISIT, AppointmentType.REFERRED, AppointmentType.MEDICAL_REVIEW), null);
+        patientStatusService.closePatientStatus(requestDTO.getMotherDTO().getEncounter().getMemberId(), null,
+                List.of(Constants.RMNCH), List.of(Constants.REFERRED, Constants.ON_TREATMENT), null, null);
         Map<String, String> response = fhirServiceApiInterface.createLabourMotherAndNeonateMedicalReview(CommonUtil.getAuthToken(), CommonUtil.getClient(),
                 requestDTO);
         if (Objects.nonNull(requestDTO.getMotherDTO().getLabourDTO())
                 && (Objects.nonNull(requestDTO.getMotherDTO().getLabourDTO().getDateAndTimeOfDelivery()))){
             requestDTO.getMotherDTO().getEncounter().setId(response.get(Constants.MOTHER_ID));
             createFamilyPlanningFollowup(requestDTO.getMotherDTO().getEncounter());
+            patientStatusService.saveFamilyPlanningStatus(requestDTO.getMotherDTO().getEncounter());
         }
         return response;
     }
@@ -285,12 +294,16 @@ public class MedicalReviewServiceImpl implements MedicalReviewService {
         if (Boolean.FALSE.equals(pncMedicalReviewDTO.getPncMother().getIsMotherAlive())) {
             closeFollowUps(pncMedicalReviewDTO.getPncMother().getEncounter().getMemberId(), List.of(Constants.RMNCH, Constants.ICCM, Constants.CHILDHOOD_VISIT),
                     List.of(AppointmentType.HH_VISIT, AppointmentType.REFERRED, AppointmentType.MEDICAL_REVIEW), null);
+            patientStatusService.closePatientStatus(pncMedicalReviewDTO.getPncMother().getEncounter().getMemberId(), null,
+                    List.of(Constants.RMNCH, Constants.ICCM, Constants.CHILDHOOD_VISIT), List.of(Constants.REFERRED, Constants.ON_TREATMENT), null, null);
         } else if (pncMedicalReviewDTO.getPncMother().getEncounter().getVisitNumber() == Constants.ONE) {
             PregnancyInfo pregnancyInfo = getPatientVitals(pncMedicalReviewDTO.getPncMother().getEncounter().getMemberId());
             if (Objects.nonNull(pregnancyInfo.getAncVisitNo())
                     || Objects.nonNull(pregnancyInfo.getAncMedicalReviewVisitNo())) {
                 closeFollowUps(pncMedicalReviewDTO.getPncMother().getEncounter().getMemberId(), List.of(Constants.RMNCH),
                         List.of(AppointmentType.HH_VISIT, AppointmentType.REFERRED, AppointmentType.MEDICAL_REVIEW), null);
+                patientStatusService.closePatientStatus(pncMedicalReviewDTO.getPncMother().getEncounter().getMemberId(), null,
+                        List.of(Constants.RMNCH), List.of(Constants.REFERRED, Constants.ON_TREATMENT), null, null);
             }
         }
         if (Objects.nonNull(pncMedicalReviewDTO.getChild())) {
@@ -310,6 +323,8 @@ public class MedicalReviewServiceImpl implements MedicalReviewService {
             HouseholdMemberDTO householdMember = getHouseholdMemberByPatientId(pncMedicalReviewDTO.getPncChild().getEncounter().getPatientId());
             closeFollowUps(householdMember.getId(), List.of(Constants.RMNCH, Constants.ICCM, Constants.CHILDHOOD_VISIT),
                     List.of(AppointmentType.HH_VISIT, AppointmentType.REFERRED, AppointmentType.MEDICAL_REVIEW), null);
+            patientStatusService.closePatientStatus(householdMember.getId(), null,
+                    List.of(Constants.RMNCH, Constants.ICCM, Constants.CHILDHOOD_VISIT), List.of(Constants.REFERRED, Constants.ON_TREATMENT), null, null);
         }
         Map<String, String> response = fhirServiceApiInterface.createPncMedicalReview(CommonUtil.getAuthToken(), CommonUtil.getClient(), pncMedicalReviewDTO);
         if (Objects.nonNull(pncMedicalReviewDTO.getPncMother().getLabourDTO())
@@ -317,6 +332,7 @@ public class MedicalReviewServiceImpl implements MedicalReviewService {
                 && pncMedicalReviewDTO.getPncMother().getEncounter().getVisitNumber() == Constants.ONE) {
             pncMedicalReviewDTO.getPncMother().getEncounter().setId(response.get(Constants.ENCOUNTER_ID));
             createFamilyPlanningFollowup(pncMedicalReviewDTO.getPncMother().getEncounter());
+            patientStatusService.saveFamilyPlanningStatus(pncMedicalReviewDTO.getPncMother().getEncounter());
         }
         return response;
     }
@@ -437,18 +453,28 @@ public class MedicalReviewServiceImpl implements MedicalReviewService {
         boolean hasNextVisitDate = Objects.nonNull(summaryDTO.getNextVisitDate());
         closeFollowUps(summaryDTO.getMemberId(), List.of(Constants.RMNCH, Constants.ICCM, Constants.CHILDHOOD_VISIT, Constants.TB),
                 List.of(AppointmentType.REFERRED), null);
+        patientStatusService.closePatientStatus(summaryDTO.getMemberId(), null,
+                List.of(Constants.ICCM, Constants.RMNCH, Constants.CHILDHOOD_VISIT, Constants.TB),
+                List.of(Constants.REFERRED), null, null);
         if (Constants.ICCM.equals(summaryDTO.getCategory())) {
             if (hasNextVisitDate) {
                 summaryDTO.setType(AppointmentType.MEDICAL_REVIEW);
                 createFollowUp(summaryDTO);
+                patientStatusService.savePatientStatus(summaryDTO);
             } else {
                 closeFollowUps(summaryDTO.getMemberId(), List.of(Constants.ICCM, Constants.CHILDHOOD_VISIT),
                         List.of(AppointmentType.MEDICAL_REVIEW), null);
+                patientStatusService.closePatientStatus(summaryDTO.getMemberId(), null,
+                        List.of(Constants.ICCM, Constants.CHILDHOOD_VISIT),
+                        List.of(Constants.ON_TREATMENT), null, null);
             }
         } else if (Constants.RMNCH.equals(summaryDTO.getCategory())) {
             closeFollowUps(summaryDTO.getMemberId(),
                     List.of(Constants.RMNCH, Constants.ICCM, Constants.CHILDHOOD_VISIT),
                     List.of(AppointmentType.MEDICAL_REVIEW), null);
+            patientStatusService.closePatientStatus(summaryDTO.getMemberId(), null,
+                    List.of(Constants.RMNCH, Constants.ICCM, Constants.CHILDHOOD_VISIT),
+                    List.of(Constants.ON_TREATMENT), null, null);
             if (hasNextVisitDate) {
                 boolean labourDelivery = Constants.PREGNANCY_ANC_MOTHER_MEDICAL_REVIEW.equals(
                         summaryDTO.getEncounterType());
@@ -457,15 +483,21 @@ public class MedicalReviewServiceImpl implements MedicalReviewService {
                         labourDelivery ? Constants.PNC_VISIT :
                                 null);
                 createFollowUp(summaryDTO);
+                patientStatusService.savePatientStatus(summaryDTO);
             }
         } else if (Constants.TB.equals(summaryDTO.getCategory())) {
             if (hasNextVisitDate) {
                 closeFollowUps(summaryDTO.getMemberId(), List.of(Constants.TB), List.of(AppointmentType.MEDICAL_REVIEW), null);
+                patientStatusService.closePatientStatus(summaryDTO.getMemberId(), null,
+                        List.of(Constants.TB), List.of(Constants.ON_TREATMENT), null, null);
                 summaryDTO.setType(AppointmentType.MEDICAL_REVIEW);
                 createFollowUp(summaryDTO);
+                patientStatusService.savePatientStatus(summaryDTO);
             } else {
                 closeFollowUps(summaryDTO.getMemberId(), List.of(Constants.TB, Constants.RX_BUDDY),
                         List.of(AppointmentType.MEDICAL_REVIEW, AppointmentType.HH_VISIT, AppointmentType.REFERRED), null);
+                patientStatusService.closePatientStatus(summaryDTO.getMemberId(), null,
+                        List.of(Constants.TB), List.of(Constants.REFERRED, Constants.ON_TREATMENT), null, null);
                 rxBuddyService.closeRxBuddy(summaryDTO.getMemberId());
             }
         }
@@ -550,11 +582,15 @@ public class MedicalReviewServiceImpl implements MedicalReviewService {
                 Constants.CHILD_VISIT_CLOSE_DAYS < DateUtil.daysSincePast(householdMemberDTO.getDateOfBirth())) {
             closeFollowUps(memberId, List.of(Constants.CHILDHOOD_VISIT), List.of(AppointmentType.HH_VISIT,
                     AppointmentType.REFERRED, AppointmentType.MEDICAL_REVIEW), null);
+            patientStatusService.closePatientStatus(memberId, null,
+                    List.of(Constants.CHILDHOOD_VISIT), List.of(Constants.REFERRED, Constants.ON_TREATMENT), null, null);
         }
         if (Objects.nonNull(householdMemberDTO.getDateOfBirth()) &&
                 Constants.PNC_VISIT_CLOSE_DAYS < DateUtil.daysSincePast(householdMemberDTO.getDateOfBirth())) {
             closeFollowUps(memberId, List.of(Constants.RMNCH), List.of(AppointmentType.HH_VISIT,
                     AppointmentType.REFERRED, AppointmentType.MEDICAL_REVIEW), Constants.PNC_NEONATE);
+            patientStatusService.closePatientStatus(memberId, null,
+                    List.of(Constants.RMNCH), List.of(Constants.REFERRED, Constants.ON_TREATMENT), Constants.PNC_NEONATE, null);
         }
         Date pncDeliveryDate = Objects.nonNull(pregnancyInfo.getDateOfDelivery()) ? pregnancyInfo.getDateOfDelivery() :
                 pregnancyInfo.getPncCreatedDate();
@@ -562,6 +598,8 @@ public class MedicalReviewServiceImpl implements MedicalReviewService {
                 Constants.PNC_VISIT_CLOSE_DAYS < DateUtil.daysSincePast(pncDeliveryDate)) {
             closeFollowUps(memberId, List.of(Constants.RMNCH), List.of(AppointmentType.HH_VISIT,
                     AppointmentType.REFERRED, AppointmentType.MEDICAL_REVIEW), null);
+            patientStatusService.closePatientStatus(memberId, null,
+                    List.of(Constants.RMNCH), List.of(Constants.REFERRED, Constants.ON_TREATMENT), null, null);
         }
     }
 

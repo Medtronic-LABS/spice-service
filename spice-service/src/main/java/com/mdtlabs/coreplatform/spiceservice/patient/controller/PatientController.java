@@ -375,36 +375,6 @@ public class PatientController {
     }
 
     /**
-     * create patient overall status in patient details table
-     *
-     * @param referralDetailsDTO - RequestDTO Entity
-     */
-    @PostMapping("/overall-status/create")
-    public void createPatientOverallStatus(@RequestBody ReferralDetailsDTO referralDetailsDTO) {
-        patientService.createPatientOverallStatus(referralDetailsDTO);
-    }
-
-    /**
-     * update patient overall status in patient details table
-     *
-     * @param referralDetailsDTO - RequestDTO Entity
-     */
-    @PostMapping("/overall-status/update")
-    public void updatePatientOverallStatus(@RequestBody ReferralDetailsDTO referralDetailsDTO) {
-        patientService.updatePatientOverallStatus(referralDetailsDTO);
-    }
-
-    /**
-     * fetch patient overall status from patient details
-     *
-     * @param requestDTO - RequestDTO Entity
-     */
-    @PostMapping("/overall-status")
-    public Set<String> getPatientOverallStatus(@RequestBody RequestDTO requestDTO) {
-        return patientService.getPatientOverallStatus(requestDTO);
-    }
-
-    /**
      * <p>
      *     Method used to get the treatment details of patient.
      * </p>

@@ -86,19 +86,6 @@ class PatientControllerTest {
     }
 
     @Test
-    void getPatientStatus() {
-        //given
-        RequestDTO requestDTO = new RequestDTO();
-
-        //when
-        when(patientService.getPatientStatus(requestDTO)).thenReturn(new HashMap<String, Object>());
-
-        //then
-        SuccessResponse<Map<String, Object>> response = patientController.getPatientStatus(requestDTO);
-        Assertions.assertNotNull(response);
-    }
-
-    @Test
     void updatePatientStatus() {
         //given
         RequestDTO requestDTO = new RequestDTO();
