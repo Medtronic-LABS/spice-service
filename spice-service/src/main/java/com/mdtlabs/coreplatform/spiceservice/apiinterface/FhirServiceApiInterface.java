@@ -232,6 +232,14 @@ public interface FhirServiceApiInterface {
     public Map<String, Object> searchPatient(@RequestHeader("Authorization") String token, @RequestHeader("client") String client, @RequestBody PatientRequestDTO patientRequestDTO) throws FeignException;
 
     /**
+     * Get Patient pregnancy status by Patient FHIR id
+     *
+     * @param requestDTO Request DTO
+     * @return String
+     */
+    @PostMapping("/patient/pregnancy-status")
+    String getPregnancyStatus(@RequestHeader("Authorization") String token, @RequestHeader("client") String client, @RequestBody RequestDTO requestDTO);
+    /**
      * Creates a Patient resource in a FHIR Bundle by using patient id.
      *
      * @param token   auth token

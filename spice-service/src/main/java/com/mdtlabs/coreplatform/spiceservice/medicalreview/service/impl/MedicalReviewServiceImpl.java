@@ -469,21 +469,23 @@ public class MedicalReviewServiceImpl implements MedicalReviewService {
                         List.of(Constants.ON_TREATMENT), null, null);
             }
         } else if (Constants.RMNCH.equals(summaryDTO.getCategory())) {
-            closeFollowUps(summaryDTO.getMemberId(),
-                    List.of(Constants.RMNCH, Constants.ICCM, Constants.CHILDHOOD_VISIT),
-                    List.of(AppointmentType.MEDICAL_REVIEW), null);
-            patientStatusService.closePatientStatus(summaryDTO.getMemberId(), null,
-                    List.of(Constants.RMNCH, Constants.ICCM, Constants.CHILDHOOD_VISIT),
-                    List.of(Constants.ON_TREATMENT), null, null);
             if (hasNextVisitDate) {
+                closeFollowUps(summaryDTO.getMemberId(), List.of(Constants.RMNCH),
+                        List.of(AppointmentType.MEDICAL_REVIEW), null);
                 boolean labourDelivery = Constants.PREGNANCY_ANC_MOTHER_MEDICAL_REVIEW.equals(
                         summaryDTO.getEncounterType());
                 summaryDTO.setType(AppointmentType.MEDICAL_REVIEW);
-                summaryDTO.setReason(
-                        labourDelivery ? Constants.PNC_VISIT :
-                                null);
+                summaryDTO.setReason(labourDelivery ? Constants.PNC_VISIT : null);
                 createFollowUp(summaryDTO);
                 patientStatusService.savePatientStatus(summaryDTO);
+            }
+            if (Constants.RECOVERED.equals(summaryDTO.getPatientStatus())) {
+                closeFollowUps(summaryDTO.getMemberId(),
+                        List.of(Constants.RMNCH, Constants.ICCM, Constants.CHILDHOOD_VISIT),
+                        List.of(AppointmentType.MEDICAL_REVIEW), null);
+                patientStatusService.closePatientStatus(summaryDTO.getMemberId(), null,
+                        List.of(Constants.RMNCH, Constants.ICCM, Constants.CHILDHOOD_VISIT),
+                        List.of(Constants.ON_TREATMENT), null, null);
             }
         } else if (Constants.TB.equals(summaryDTO.getCategory())) {
             if (hasNextVisitDate) {

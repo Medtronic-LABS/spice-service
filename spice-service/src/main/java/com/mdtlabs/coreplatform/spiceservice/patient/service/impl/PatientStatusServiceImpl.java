@@ -1,6 +1,9 @@
 package com.mdtlabs.coreplatform.spiceservice.patient.service.impl;
 
+import com.mdtlabs.coreplatform.commonservice.common.CommonUtil;
 import com.mdtlabs.coreplatform.commonservice.common.model.entity.PatientStatus;
+import com.mdtlabs.coreplatform.commonservice.common.util.StringUtil;
+import com.mdtlabs.coreplatform.spiceservice.apiinterface.FhirServiceApiInterface;
 import com.mdtlabs.coreplatform.spiceservice.common.Constants;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.*;
 import com.mdtlabs.coreplatform.spiceservice.common.model.CallRegister;
@@ -15,8 +18,12 @@ public class PatientStatusServiceImpl implements PatientStatusService {
 
     private final PatientStatusRepository patientStatusRepository;
 
-    public PatientStatusServiceImpl(PatientStatusRepository patientStatusRepository) {
+    private final FhirServiceApiInterface fhirServiceApiInterface;
+
+    public PatientStatusServiceImpl(PatientStatusRepository patientStatusRepository,
+                                    FhirServiceApiInterface fhirServiceApiInterface) {
         this.patientStatusRepository = patientStatusRepository;
+        this.fhirServiceApiInterface = fhirServiceApiInterface;
     }
 
     /**
@@ -50,6 +57,12 @@ public class PatientStatusServiceImpl implements PatientStatusService {
     public Map<String, Object> getPatientStatus(RequestDTO requestDTO) {
         List<String> status = new ArrayList<>();
         Map<String, String> patientStatusMap = new HashMap<>();
+        String pregnancyStatus = fhirServiceApiInterface.getPregnancyStatus(CommonUtil.getAuthToken(),
+                CommonUtil.getClient(), requestDTO);
+        if(StringUtil.isNotBlank(pregnancyStatus)){
+            System.out.println(pregnancyStatus);
+            status.add(pregnancyStatus);
+        }
         List<PatientStatus> patientStatusList = patientStatusRepository.findByMemberIdAndIsActiveTrueAndIsDeletedFalse(requestDTO.getMemberId());
         patientStatusList.stream().filter(patientStatusData -> !Constants.RECOVERED.equals(patientStatusData.getPatientStatus()))
                 .forEach(patientStatusData -> {
@@ -64,8 +77,8 @@ public class PatientStatusServiceImpl implements PatientStatusService {
         Constants.ORDERED_PATIENT_STATUS.forEach(orderedStatus -> {
             String patientStatus = patientStatusMap.get(orderedStatus);
             if(Objects.nonNull(patientStatus)){
-                status.add(patientStatus.concat(Constants.EMPTY_SPACE).concat(Constants.LEFT_PARANTHESIS).
-                        concat(orderedStatus).concat(Constants.RIGHT_PARANTHESIS));
+                status.add(patientStatus.concat(Constants.EMPTY_SPACE).concat(Constants.LEFT_PARENTHESIS).
+                        concat(orderedStatus).concat(Constants.RIGHT_PARENTHESIS));
             }
         });
         return Map.of(Constants.STATUS, String.join(Constants.COMMA.concat(Constants.EMPTY_SPACE), status));
