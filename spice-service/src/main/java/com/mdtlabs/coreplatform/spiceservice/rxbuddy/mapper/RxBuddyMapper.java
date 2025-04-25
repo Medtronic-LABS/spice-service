@@ -92,6 +92,7 @@ public class RxBuddyMapper {
             entity.setMemberId(dto.getRegistry().getHouseholdMemberId());
             entity.setLatitude(dto.getRegistry().getLatitude());
             entity.setLongitude(dto.getRegistry().getLongitude());
+            if (!Objects.isNull(dto.getRegistry().getNextVisitDate())) entity.setNextVisitDate(dto.getRegistry().getNextVisitDate());
             if (!Objects.isNull(dto.getRegistry().getRxBuddyDetails())) {
                 entity.setName(dto.getRegistry().getRxBuddyDetails().getName());
                 entity.setPhoneNumber(dto.getRegistry().getRxBuddyDetails().getPhoneNumber());

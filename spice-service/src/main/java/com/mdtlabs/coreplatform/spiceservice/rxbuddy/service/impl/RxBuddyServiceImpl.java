@@ -122,6 +122,7 @@ public class RxBuddyServiceImpl implements RxBuddyService {
         entity.setLatitude(followUpDTO.getLatitude());
         entity.setLongitude(followUpDTO.getLongitude());
         entity.setFollowUpId(followUpDTO.getFollowUpId());
+        entity.setNextVisitDate(followUpDTO.getNextVisitDate());
         return entity;
     }
 
