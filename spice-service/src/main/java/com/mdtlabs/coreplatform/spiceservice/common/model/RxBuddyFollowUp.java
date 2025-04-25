@@ -47,4 +47,8 @@ public class RxBuddyFollowUp extends BaseEntity {
 
     @Column(name = FieldConstants.FOLLOWUP_ID)
     private Long followUpId;
+
+    @Column(name = FieldConstants.NEXT_VISIT_DATE)
+    private Date nextVisitDate;
+
 }

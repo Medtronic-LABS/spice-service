@@ -101,6 +101,7 @@ public class PatientStatusServiceImpl implements PatientStatusService {
         patientStatusList.forEach(patientStatus -> {
             if (Objects.isNull(reason) || patientStatus.getReasons().isEmpty()) {
                 patientStatus.setPatientStatus(Constants.RECOVERED);
+                patientStatus.setReasons(new ArrayList<>());
             }
             if (Objects.nonNull(userId)) {
                 patientStatus.setUpdatedBy(userId);

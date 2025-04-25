@@ -102,7 +102,7 @@ public class RxBuddyServiceImpl implements RxBuddyService {
         if (Objects.nonNull(rxBuddyDTO.getFollowUps()) && !rxBuddyDTO.getFollowUps().isEmpty()) {
             for (RxBuddyDTO.FollowUpDTO followUpDTO : rxBuddyDTO.getFollowUps()) {
                 if (Objects.nonNull(followUpDTO)) {
-                    RxBuddyFollowUp rxBuddyFollowUp = mapRxBuddyFollowUpp(followUpDTO, rxBuddyDTO.getId());
+                    RxBuddyFollowUp rxBuddyFollowUp = mapRxBuddyFollowUp(followUpDTO, rxBuddyDTO.getId());
                     rxBuddyFollowUp.setCreatedBy(followUpDTO.getProvenance().getSpiceUserId());
                     rxBuddyFollowUp.setUpdatedBy(followUpDTO.getProvenance().getSpiceUserId());
                     rxBuddyFollowUpRepository.save(rxBuddyFollowUp);
@@ -113,9 +113,8 @@ public class RxBuddyServiceImpl implements RxBuddyService {
         return rxBuddyDTO;
     }
 
-    private RxBuddyFollowUp mapRxBuddyFollowUpp(RxBuddyDTO.FollowUpDTO followUpDTO, Long rxBuddyId) {
+    private RxBuddyFollowUp mapRxBuddyFollowUp(RxBuddyDTO.FollowUpDTO followUpDTO, Long rxBuddyId) {
         RxBuddyFollowUp entity = new RxBuddyFollowUp();
-        if (!Objects.isNull(followUpDTO.getId())) entity.setId(followUpDTO.getId());
         entity.setRxBuddyId(rxBuddyId);
         entity.setMonitoringSheet(followUpDTO.getMonitoringSheet());
         entity.setIsSymptomsGettingWorse(followUpDTO.getIsSymptomsGettingWorse());
