@@ -63,7 +63,7 @@ public class PatientStatusServiceImpl implements PatientStatusService {
             System.out.println(pregnancyStatus);
             status.add(pregnancyStatus);
         }
-        List<PatientStatus> patientStatusList = patientStatusRepository.findByMemberIdAndIsActiveTrueAndIsDeletedFalseOrderByLastUpdatedDesc(requestDTO.getMemberId());
+        List<PatientStatus> patientStatusList = patientStatusRepository.findByMemberIdAndIsActiveTrueAndIsDeletedFalseOrderByUpdatedAtDesc(requestDTO.getMemberId());
         patientStatusList.stream().filter(patientStatusData -> !Constants.RECOVERED.equals(patientStatusData.getPatientStatus()))
                 .forEach(patientStatusData -> {
                     String encounterType = Constants.OS_LIST.contains(patientStatusData.getEncounterName()) ? Constants.OS :
