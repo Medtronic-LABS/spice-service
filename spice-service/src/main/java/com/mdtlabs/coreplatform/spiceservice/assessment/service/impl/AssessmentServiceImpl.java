@@ -703,6 +703,9 @@ public class AssessmentServiceImpl implements AssessmentService {
                 || (isPncMotherType && (Objects.nonNull(pregnancyInfo.getAncVisitNo()) || Objects.nonNull(pregnancyInfo.getAncMedicalReviewVisitNo()))))) {
             closeFollowUps(assessmentDTO, List.of(assessmentDTO.getReferralTicketType()),
                     List.of(AppointmentType.HH_VISIT, AppointmentType.REFERRED, AppointmentType.MEDICAL_REVIEW), null, null);
+            patientStatusService.closePatientStatus(assessmentDTO.getEncounter().getMemberId(),
+                    assessmentDTO.getEncounter().getProvenance().getSpiceUserId(), List.of(assessmentDTO.getReferralTicketType()),
+                    List.of(Constants.REFERRED, Constants.ON_TREATMENT), null, null);
         }
     }
     /**

@@ -451,10 +451,10 @@ public class MedicalReviewServiceImpl implements MedicalReviewService {
      */
     private void createMedicalReviewFollowUp(GeneralMedicalReviewSummaryDTO summaryDTO) {
         boolean hasNextVisitDate = Objects.nonNull(summaryDTO.getNextVisitDate());
-        closeFollowUps(summaryDTO.getMemberId(), List.of(Constants.RMNCH, Constants.ICCM, Constants.CHILDHOOD_VISIT, Constants.TB),
-                List.of(AppointmentType.REFERRED), null);
+        closeFollowUps(summaryDTO.getMemberId(), List.of(Constants.RMNCH, Constants.ICCM, Constants.CHILDHOOD_VISIT,
+                Constants.TB, Constants.FAMILY_PLANNING, Constants.NCD), List.of(AppointmentType.REFERRED), null);
         patientStatusService.closePatientStatus(summaryDTO.getMemberId(), null,
-                List.of(Constants.ICCM, Constants.RMNCH, Constants.CHILDHOOD_VISIT, Constants.TB),
+                List.of(Constants.ICCM, Constants.RMNCH, Constants.CHILDHOOD_VISIT, Constants.TB, Constants.FAMILY_PLANNING, Constants.NCD),
                 List.of(Constants.REFERRED), null, null);
         if (Constants.ICCM.equals(summaryDTO.getCategory())) {
             if (hasNextVisitDate) {

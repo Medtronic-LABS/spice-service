@@ -246,10 +246,10 @@ public class PatientServiceImpl implements PatientService {
      */
     private void createReferralFollowUp(ReferralDetailsDTO referralDetailsDTO) {
         if (referralDetailsDTO.isReferred()) {
-            closeFollowUps(referralDetailsDTO, List.of(Constants.RMNCH, Constants.ICCM, Constants.CHILDHOOD_VISIT, Constants.TB),
-                    List.of(AppointmentType.REFERRED));
+            closeFollowUps(referralDetailsDTO, List.of(Constants.RMNCH, Constants.ICCM, Constants.CHILDHOOD_VISIT, Constants.TB,
+                    Constants.FAMILY_PLANNING, Constants.NCD), List.of(AppointmentType.REFERRED));
             patientStatusService.closePatientStatus(referralDetailsDTO.getMemberId(), null,
-                    List.of(Constants.RMNCH, Constants.ICCM, Constants.CHILDHOOD_VISIT, Constants.TB),
+                    List.of(Constants.RMNCH, Constants.ICCM, Constants.CHILDHOOD_VISIT, Constants.TB, Constants.FAMILY_PLANNING, Constants.NCD),
                     List.of(Constants.REFERRED), null, null);
             if (Constants.ICCM.equals(referralDetailsDTO.getCategory())) {
                 closeFollowUps(referralDetailsDTO, List.of(Constants.ICCM, Constants.CHILDHOOD_VISIT),

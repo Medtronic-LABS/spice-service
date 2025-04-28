@@ -176,7 +176,7 @@ public class RxBuddyServiceImpl implements RxBuddyService {
         followUpDTO.setMemberId(rxBuddyDTO.getPatientMemberId());
         followUpDTO.setEncounterDate(provenance.getModifiedDate());
         followUpDTO.setType(AppointmentType.HH_VISIT);
-        followUpDTO.setReason(Constants.TB);
+        followUpDTO.setReason(Constants.TB_SYMPTOMS);
         followUpDTO.setVillageId(rxBuddyDTO.getVillageId());
         followUpDTO.setProvenance(provenance);
         return followUpDTO;
@@ -247,7 +247,7 @@ public class RxBuddyServiceImpl implements RxBuddyService {
         followUpDTO.setMemberId(memberId);
         followUpDTO.setEncounterDate(provenanceDTO.getModifiedDate());
         followUpDTO.setType(AppointmentType.HH_VISIT);
-        followUpDTO.setReason(Constants.TB);
+        followUpDTO.setReason(Constants.TB_SYMPTOMS);
         followUpDTO.setVillageId(villageId);
         followUpDTO.setProvenance(provenanceDTO);
         return followUpDTO;

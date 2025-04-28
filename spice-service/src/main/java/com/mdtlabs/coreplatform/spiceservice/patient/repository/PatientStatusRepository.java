@@ -41,6 +41,6 @@ public interface PatientStatusRepository extends JpaRepository<PatientStatus, Lo
      * @param memberId - Member ID
      * @return List<PatientStatus>
      */
-    List<PatientStatus> findByMemberIdAndIsActiveTrueAndIsDeletedFalse(String memberId);
+    List<PatientStatus> findByMemberIdAndIsActiveTrueAndIsDeletedFalseOrderByLastUpdatedDesc(String memberId);
 
 }
