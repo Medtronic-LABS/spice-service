@@ -52,4 +52,14 @@ public interface RxBuddyService {
      * @return The updated {@link RxBuddyDTO} object.
      */
     RxBuddyDTO updateRxBuddyFollowUp(RxBuddyDTO rxBuddy);
+
+    /**
+     * close an existing rx buddy record.
+     * <p>
+     * This method close the rx buddy follow up record based on the memberid.
+     * </p>
+     *
+     * @param memberId
+     */
+    void closeRxBuddy(String memberId);
 }

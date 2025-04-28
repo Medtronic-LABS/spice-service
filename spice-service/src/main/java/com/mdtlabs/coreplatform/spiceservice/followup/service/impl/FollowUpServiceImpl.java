@@ -15,11 +15,13 @@ import java.util.concurrent.atomic.AtomicReference;
 import java.util.stream.Collectors;
 
 import com.mdtlabs.coreplatform.spiceservice.patient.service.PatientStatusService;
+import com.mdtlabs.coreplatform.spiceservice.rxbuddy.service.RxBuddyService;
 import org.modelmapper.Conditions;
 import org.modelmapper.ModelMapper;
 import org.modelmapper.convention.MatchingStrategies;
 
 import org.springframework.beans.factory.annotation.Value;
+import org.springframework.context.annotation.Lazy;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.domain.Sort;
@@ -75,6 +77,8 @@ public class FollowUpServiceImpl implements FollowUpService {
     private final CallRegisterDetailRepository callRegisterDetailRepository;
 
     private final ModelMapper modelMapper;
+
+    private final RxBuddyService rxBuddyService;
 
     @Value("${app.successful-call-attempts}")
     private int successfulCallAttempts;
@@ -136,12 +140,13 @@ public class FollowUpServiceImpl implements FollowUpService {
     public FollowUpServiceImpl(FhirServiceApiInterface fhirServiceApiInterface,
                                CallRegisterRepository callRegisterRepository,
                                CallRegisterDetailRepository callRegisterDetailRepository,
-                               PatientStatusService patientStatusService, ModelMapper modelMapper) {
+                               PatientStatusService patientStatusService, ModelMapper modelMapper,@Lazy RxBuddyService rxBuddyService) {
         this.fhirServiceApiInterface = fhirServiceApiInterface;
         this.callRegisterRepository = callRegisterRepository;
         this.callRegisterDetailRepository = callRegisterDetailRepository;
         this.modelMapper = modelMapper;
         this.patientStatusService = patientStatusService;
+        this.rxBuddyService = rxBuddyService;
     }
 
     /**
@@ -522,7 +527,26 @@ public class FollowUpServiceImpl implements FollowUpService {
             closeFollowUpsForMedicalReview(callRegister);
             String category = getTicketCategory(callRegister.getEncounterType());
             closeReferralTicket(followUp, callRegister, Constants.RECOVERED, null, category, Constants.FOLLOW_UP);
+            if (Constants.TB.equals(followUp.getEncounterType())) {
+                closeTBFollowUps(followUp,callRegister);
+            }
         }
+    }
+
+    /**
+     * close followup for Tb recovered patient
+     *
+     * @param followUp     followup Details
+     * @param callRegister callRegister Details
+     */
+    private void closeTBFollowUps(FollowUpDTO followUp, CallRegister callRegister) {
+        fhirServiceApiInterface.updatePatientTbStatus(CommonUtil.getAuthToken(),
+                CommonUtil.getClient(), followUp);
+        closeFollowUps(callRegister, List.of(Constants.TB, Constants.RX_BUDDY),
+                List.of(AppointmentType.MEDICAL_REVIEW, AppointmentType.HH_VISIT, AppointmentType.REFERRED), null);
+        patientStatusService.closePatientStatus(followUp.getMemberId(), null,
+                List.of(Constants.TB), List.of(Constants.REFERRED, Constants.ON_TREATMENT), null, null);
+        rxBuddyService.closeRxBuddy(followUp.getMemberId());
     }
 
     /**
@@ -580,6 +604,9 @@ public class FollowUpServiceImpl implements FollowUpService {
         if (Constants.RECOVERED.equals(followUp.getCurrentPatientStatus())) {
             closeFollowUpsForMedicalReview(callRegister);
             closeReferralTicket(followUp, callRegister, Constants.RECOVERED, null, category, Constants.FOLLOW_UP);
+            if (Constants.TB.equals(followUp.getEncounterType())) {
+                closeTBFollowUps(followUp,callRegister);
+            }
         } else if (Constants.REFERRED.equals(followUp.getCurrentPatientStatus())) {
             closeFollowUpsForMedicalReview(callRegister);
             closeReferralTicket(followUp, callRegister, Constants.REFERRED, null, category, Constants.FOLLOW_UP);

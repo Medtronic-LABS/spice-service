@@ -31,6 +31,7 @@ import com.mdtlabs.coreplatform.spiceservice.common.dto.GeneralMedicalReviewSumm
 import com.mdtlabs.coreplatform.spiceservice.common.dto.GeneralMedicalReviewSummaryDetailsDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.HouseholdDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.HouseholdMemberDTO;
+import com.mdtlabs.coreplatform.spiceservice.common.dto.FollowUpDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.IccmResponseDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.LabTestDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.LabTestHistoryDTO;
@@ -1796,4 +1797,16 @@ public interface FhirServiceApiInterface {
     List<TreatmentDetailsDTO> getTreatmentDetails(@RequestHeader(Constants.AUTHORIZATION_HEADER) String authToken,
                                                   @RequestHeader(Constants.CLIENT) String client,
                                                   @RequestBody RequestDTO requestData);
+
+    /**
+     * <p>
+     * Method used to update TB patient status.
+     * </p>
+     *
+     * @param followUp - followup dto
+     */
+    @PostMapping("/patient/update-tb-status")
+    void updatePatientTbStatus(@RequestHeader(Constants.AUTHORIZATION_HEADER) String authToken,
+                               @RequestHeader(Constants.CLIENT) String client,
+                               @RequestBody FollowUpDTO followUp);
 }
