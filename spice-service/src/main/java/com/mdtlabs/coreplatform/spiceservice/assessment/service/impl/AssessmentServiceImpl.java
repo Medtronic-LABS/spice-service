@@ -647,7 +647,6 @@ public class AssessmentServiceImpl implements AssessmentService {
             followUpDTO.setFirstInteractionMode(InteractionMode.ASSESSMENT);
             followUpDTO.setProvenance(assessmentDTO.getEncounter().getProvenance());
             followUpService.createFollowUp(followUpDTO);
-            patientStatusService.saveFamilyPlanningStatus(assessmentDTO);
         }
     }
 

@@ -182,7 +182,6 @@ public class MedicalReviewServiceImpl implements MedicalReviewService {
                 && (Objects.nonNull(requestDTO.getMotherDTO().getLabourDTO().getDateAndTimeOfDelivery()))){
             requestDTO.getMotherDTO().getEncounter().setId(response.get(Constants.MOTHER_ID));
             createFamilyPlanningFollowup(requestDTO.getMotherDTO().getEncounter());
-            patientStatusService.saveFamilyPlanningStatus(requestDTO.getMotherDTO().getEncounter());
         }
         return response;
     }
@@ -332,7 +331,6 @@ public class MedicalReviewServiceImpl implements MedicalReviewService {
                 && pncMedicalReviewDTO.getPncMother().getEncounter().getVisitNumber() == Constants.ONE) {
             pncMedicalReviewDTO.getPncMother().getEncounter().setId(response.get(Constants.ENCOUNTER_ID));
             createFamilyPlanningFollowup(pncMedicalReviewDTO.getPncMother().getEncounter());
-            patientStatusService.saveFamilyPlanningStatus(pncMedicalReviewDTO.getPncMother().getEncounter());
         }
         return response;
     }

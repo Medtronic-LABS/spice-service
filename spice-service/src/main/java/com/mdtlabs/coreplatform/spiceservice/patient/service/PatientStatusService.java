@@ -44,13 +44,6 @@ public interface PatientStatusService {
     void savePatientStatus(AssessmentDTO assessmentDTO);
 
     /**
-     * Save family planning patient status in patient status table
-     *
-     * @param assessmentDTO - Patient status DTO
-     */
-    void saveFamilyPlanningStatus(AssessmentDTO assessmentDTO);
-
-    /**
      * Save patient status in patient status table
      *
      * @param followUp     - Follow up DTO
@@ -64,13 +57,6 @@ public interface PatientStatusService {
      * @param summaryDTO - Summary DTO
      */
     void savePatientStatus(GeneralMedicalReviewSummaryDTO summaryDTO);
-
-    /**
-     * Save patient status in patient status table
-     *
-     * @param encounterDetailsDTO - Encounter details DTO
-     */
-    void saveFamilyPlanningStatus(EncounterDetailsDTO encounterDetailsDTO);
 
     /**
      * Save patient status in patient status table

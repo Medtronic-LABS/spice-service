@@ -162,23 +162,6 @@ public class PatientStatusServiceImpl implements PatientStatusService {
      * {@inheritDoc}
      */
     @Override
-    public void saveFamilyPlanningStatus(AssessmentDTO assessmentDTO) {
-        PatientStatusRequestDTO patientStatusRequestDTO = new PatientStatusRequestDTO();
-        patientStatusRequestDTO.setEncounterType(Constants.FAMILY_PLANNING);
-        patientStatusRequestDTO.setEncounterName(Constants.FAMILY_PLANNING);
-        patientStatusRequestDTO.setMemberId(assessmentDTO.getEncounter().getMemberId());
-        patientStatusRequestDTO.setPatientId(assessmentDTO.getEncounter().getPatientId());
-        patientStatusRequestDTO.setPatientStatus(Constants.REFERRED);
-        patientStatusRequestDTO.setReferredReason(Constants.FAMILY_PLANNING_CONSULT);
-        patientStatusRequestDTO.setType(Constants.MEDICAL_REVIEW);
-        patientStatusRequestDTO.setProvenance(assessmentDTO.getEncounter().getProvenance());
-        savePatientStatus(patientStatusRequestDTO);
-    }
-
-    /**
-     * {@inheritDoc}
-     */
-    @Override
     public void savePatientStatus(FollowUpDTO followUp, CallRegister callRegister) {
         PatientStatusRequestDTO patientStatusRequestDTO = new PatientStatusRequestDTO();
         patientStatusRequestDTO.setEncounterType(callRegister.getEncounterType());
@@ -206,23 +189,6 @@ public class PatientStatusServiceImpl implements PatientStatusService {
         patientStatusRequestDTO.setReferredReason(summaryDTO.getReason());
         patientStatusRequestDTO.setType(Constants.MEDICAL_REVIEW);
         patientStatusRequestDTO.setProvenance(summaryDTO.getProvenance());
-        savePatientStatus(patientStatusRequestDTO);
-    }
-
-    /**
-     * {@inheritDoc}
-     */
-    @Override
-    public void saveFamilyPlanningStatus(EncounterDetailsDTO encounterDetailsDTO) {
-        PatientStatusRequestDTO patientStatusRequestDTO = new PatientStatusRequestDTO();
-        patientStatusRequestDTO.setEncounterType(Constants.FAMILY_PLANNING);
-        patientStatusRequestDTO.setEncounterName(Constants.FAMILY_PLANNING);
-        patientStatusRequestDTO.setMemberId(encounterDetailsDTO.getMemberId());
-        patientStatusRequestDTO.setPatientId(encounterDetailsDTO.getPatientId());
-        patientStatusRequestDTO.setPatientStatus(Constants.REFERRED);
-        patientStatusRequestDTO.setReferredReason(Constants.FAMILY_PLANNING_CONSULT);
-        patientStatusRequestDTO.setType(Constants.MEDICAL_REVIEW);
-        patientStatusRequestDTO.setProvenance(encounterDetailsDTO.getProvenance());
         savePatientStatus(patientStatusRequestDTO);
     }
 
