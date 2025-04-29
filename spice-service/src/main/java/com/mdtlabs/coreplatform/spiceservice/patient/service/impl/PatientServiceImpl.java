@@ -246,27 +246,30 @@ public class PatientServiceImpl implements PatientService {
      */
     private void createReferralFollowUp(ReferralDetailsDTO referralDetailsDTO) {
         if (referralDetailsDTO.isReferred()) {
-            closeFollowUps(referralDetailsDTO, List.of(Constants.RMNCH, Constants.ICCM, Constants.CHILDHOOD_VISIT, Constants.TB,
-                    Constants.FAMILY_PLANNING, Constants.NCD), List.of(AppointmentType.REFERRED));
-            patientStatusService.closePatientStatus(referralDetailsDTO.getMemberId(), null,
-                    List.of(Constants.RMNCH, Constants.ICCM, Constants.CHILDHOOD_VISIT, Constants.TB, Constants.FAMILY_PLANNING, Constants.NCD),
-                    List.of(Constants.REFERRED), null, null);
             if (Constants.ICCM.equals(referralDetailsDTO.getCategory())) {
+                closeFollowUps(referralDetailsDTO, List.of(Constants.RMNCH, Constants.ICCM, Constants.CHILDHOOD_VISIT), List.of(AppointmentType.REFERRED));
+                patientStatusService.closePatientStatus(referralDetailsDTO.getMemberId(), null,
+                        List.of(Constants.RMNCH, Constants.ICCM, Constants.CHILDHOOD_VISIT),
+                        List.of(Constants.REFERRED), null, null);
                 closeFollowUps(referralDetailsDTO, List.of(Constants.ICCM, Constants.CHILDHOOD_VISIT),
                         List.of(AppointmentType.MEDICAL_REVIEW));
                 patientStatusService.closePatientStatus(referralDetailsDTO.getMemberId(), null,
                         List.of(Constants.ICCM, Constants.CHILDHOOD_VISIT),
                         List.of(Constants.ON_TREATMENT), null, null);
             } else if (Constants.RMNCH.equals(referralDetailsDTO.getCategory())) {
+                closeFollowUps(referralDetailsDTO, List.of(Constants.RMNCH, Constants.ICCM, Constants.CHILDHOOD_VISIT), List.of(AppointmentType.REFERRED));
+                patientStatusService.closePatientStatus(referralDetailsDTO.getMemberId(), null,
+                        List.of(Constants.RMNCH, Constants.ICCM, Constants.CHILDHOOD_VISIT),
+                        List.of(Constants.REFERRED), null, null);
                 closeFollowUps(referralDetailsDTO, List.of(Constants.RMNCH, Constants.ICCM, Constants.CHILDHOOD_VISIT),
                         List.of(AppointmentType.MEDICAL_REVIEW));
                 patientStatusService.closePatientStatus(referralDetailsDTO.getMemberId(), null,
                         List.of(Constants.RMNCH, Constants.ICCM, Constants.CHILDHOOD_VISIT),
                         List.of(Constants.ON_TREATMENT), null, null);
             } else if (Constants.TB.equals(referralDetailsDTO.getCategory())) {
-                closeFollowUps(referralDetailsDTO, List.of(Constants.TB), List.of(AppointmentType.MEDICAL_REVIEW));
+                closeFollowUps(referralDetailsDTO, List.of(Constants.TB), List.of(AppointmentType.MEDICAL_REVIEW, AppointmentType.REFERRED));
                 patientStatusService.closePatientStatus(referralDetailsDTO.getMemberId(), null,
-                        List.of(Constants.TB), List.of(Constants.ON_TREATMENT), null, null);
+                        List.of(Constants.TB), List.of(Constants.ON_TREATMENT, Constants.REFERRED), null, null);
             }
             createFollowUp(referralDetailsDTO);
             patientStatusService.savePatientStatus(referralDetailsDTO);

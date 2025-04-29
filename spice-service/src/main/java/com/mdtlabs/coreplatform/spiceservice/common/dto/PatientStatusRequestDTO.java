@@ -22,7 +22,7 @@ public class PatientStatusRequestDTO {
 
     private String type;
 
-    private String reason;
+    private String referredReason;
 
     private ProvenanceDTO provenance;
 }

@@ -572,12 +572,13 @@ public class AssessmentServiceImpl implements AssessmentService {
 
     private void handlePatientDeath(AssessmentDTO assessmentDTO) {
         closeFollowUps(assessmentDTO, List.of(Constants.ICCM, Constants.RMNCH, Constants.CHILDHOOD_VISIT,
-                        Constants.FAMILY_PLANNING, Constants.CBS, Constants.TB),
+                        Constants.FAMILY_PLANNING, Constants.CBS, Constants.TB, Constants.NCD),
                 List.of(AppointmentType.HH_VISIT, AppointmentType.REFERRED, AppointmentType.MEDICAL_REVIEW),
                 null, null);
         patientStatusService.closePatientStatus(assessmentDTO.getEncounter().getMemberId(),
                 assessmentDTO.getEncounter().getProvenance().getSpiceUserId(), List.of(Constants.ICCM, Constants.RMNCH,
-                Constants.CHILDHOOD_VISIT, Constants.TB), List.of(Constants.REFERRED, Constants.ON_TREATMENT), null, null);
+                        Constants.CHILDHOOD_VISIT, Constants.TB, Constants.FAMILY_PLANNING, Constants.NCD),
+                List.of(Constants.REFERRED, Constants.ON_TREATMENT), null, null);
     }
 
     /**

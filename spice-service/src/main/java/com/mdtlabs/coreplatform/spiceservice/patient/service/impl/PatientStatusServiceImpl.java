@@ -41,8 +41,8 @@ public class PatientStatusServiceImpl implements PatientStatusService {
             patientStatus.setPatientId(patientStatusRequest.getPatientId());
             patientStatus.setType(patientStatusRequest.getType());
         }
-        if (Objects.nonNull(patientStatusRequest.getReason())) {
-            patientStatus.getReasons().add(patientStatusRequest.getReason());
+        if (Objects.nonNull(patientStatusRequest.getReferredReason())) {
+            patientStatus.getReferredReasons().add(patientStatusRequest.getReferredReason());
         }
         patientStatus.setPatientStatus(patientStatusRequest.getPatientStatus());
         patientStatus.setCreatedBy(patientStatusRequest.getProvenance().getSpiceUserId());
@@ -60,7 +60,6 @@ public class PatientStatusServiceImpl implements PatientStatusService {
         String pregnancyStatus = fhirServiceApiInterface.getPregnancyStatus(CommonUtil.getAuthToken(),
                 CommonUtil.getClient(), requestDTO);
         if(StringUtil.isNotBlank(pregnancyStatus)){
-            System.out.println(pregnancyStatus);
             status.add(pregnancyStatus);
         }
         List<PatientStatus> patientStatusList = patientStatusRepository.findByMemberIdAndIsActiveTrueAndIsDeletedFalseOrderByUpdatedAtDesc(requestDTO.getMemberId());
@@ -99,9 +98,9 @@ public class PatientStatusServiceImpl implements PatientStatusService {
             patientStatusList = patientStatusList.stream().filter(patientStatus -> encounterName.equals(patientStatus.getEncounterName())).toList();
         }
         patientStatusList.forEach(patientStatus -> {
-            if (Objects.isNull(reason) || patientStatus.getReasons().isEmpty()) {
+            if (Objects.isNull(reason) || patientStatus.getReferredReasons().isEmpty()) {
                 patientStatus.setPatientStatus(Constants.RECOVERED);
-                patientStatus.setReasons(new ArrayList<>());
+                patientStatus.setReferredReasons(new ArrayList<>());
             }
             if (Objects.nonNull(userId)) {
                 patientStatus.setUpdatedBy(userId);
@@ -114,12 +113,12 @@ public class PatientStatusServiceImpl implements PatientStatusService {
         List<String> reasons = Arrays.stream(reason.split(Constants.COMMA))
                 .map(String::trim).sorted().toList();
         return patientStatusList.stream()
-                .filter(patientStatus -> !patientStatus.getReasons().isEmpty())
+                .filter(patientStatus -> !patientStatus.getReferredReasons().isEmpty())
                 .filter(patientStatus -> {
                     List<String> matchedReasons = new ArrayList<>();
                     List<String> unmatchedReasons = new ArrayList<>();
 
-                    for (String patientStatusReason : patientStatus.getReasons()) {
+                    for (String patientStatusReason : patientStatus.getReferredReasons()) {
                         List<String> splitReason = Arrays.stream(patientStatusReason.split(Constants.COMMA))
                                 .map(String::trim)
                                 .sorted()
@@ -133,7 +132,7 @@ public class PatientStatusServiceImpl implements PatientStatusService {
                     }
 
                     if (!matchedReasons.isEmpty()) {
-                        patientStatus.setReasons(unmatchedReasons);
+                        patientStatus.setReferredReasons(unmatchedReasons);
                         return true;
                     }
 
@@ -153,7 +152,7 @@ public class PatientStatusServiceImpl implements PatientStatusService {
         patientStatusRequestDTO.setMemberId(assessmentDTO.getEncounter().getMemberId());
         patientStatusRequestDTO.setPatientId(assessmentDTO.getEncounter().getPatientId());
         patientStatusRequestDTO.setPatientStatus(Constants.REFERRED);
-        patientStatusRequestDTO.setReason(assessmentDTO.getReferredReasons());
+        patientStatusRequestDTO.setReferredReason(assessmentDTO.getReferredReasons());
         patientStatusRequestDTO.setType(Constants.MEDICAL_REVIEW);
         patientStatusRequestDTO.setProvenance(assessmentDTO.getEncounter().getProvenance());
         savePatientStatus(patientStatusRequestDTO);
@@ -170,7 +169,7 @@ public class PatientStatusServiceImpl implements PatientStatusService {
         patientStatusRequestDTO.setMemberId(assessmentDTO.getEncounter().getMemberId());
         patientStatusRequestDTO.setPatientId(assessmentDTO.getEncounter().getPatientId());
         patientStatusRequestDTO.setPatientStatus(Constants.REFERRED);
-        patientStatusRequestDTO.setReason(Constants.FAMILY_PLANNING_CONSULT);
+        patientStatusRequestDTO.setReferredReason(Constants.FAMILY_PLANNING_CONSULT);
         patientStatusRequestDTO.setType(Constants.MEDICAL_REVIEW);
         patientStatusRequestDTO.setProvenance(assessmentDTO.getEncounter().getProvenance());
         savePatientStatus(patientStatusRequestDTO);
@@ -187,7 +186,7 @@ public class PatientStatusServiceImpl implements PatientStatusService {
         patientStatusRequestDTO.setMemberId(callRegister.getMemberId());
         patientStatusRequestDTO.setPatientId(callRegister.getPatientId());
         patientStatusRequestDTO.setPatientStatus(Constants.REFERRED);
-        patientStatusRequestDTO.setReason(callRegister.getReason());
+        patientStatusRequestDTO.setReferredReason(callRegister.getReason());
         patientStatusRequestDTO.setType(Constants.MEDICAL_REVIEW);
         patientStatusRequestDTO.setProvenance(followUp.getProvenance());
         savePatientStatus(patientStatusRequestDTO);
@@ -204,7 +203,7 @@ public class PatientStatusServiceImpl implements PatientStatusService {
         patientStatusRequestDTO.setMemberId(summaryDTO.getMemberId());
         patientStatusRequestDTO.setPatientId(summaryDTO.getPatientId());
         patientStatusRequestDTO.setPatientStatus(Constants.ON_TREATMENT);
-        patientStatusRequestDTO.setReason(summaryDTO.getReason());
+        patientStatusRequestDTO.setReferredReason(summaryDTO.getReason());
         patientStatusRequestDTO.setType(Constants.MEDICAL_REVIEW);
         patientStatusRequestDTO.setProvenance(summaryDTO.getProvenance());
         savePatientStatus(patientStatusRequestDTO);
@@ -221,7 +220,7 @@ public class PatientStatusServiceImpl implements PatientStatusService {
         patientStatusRequestDTO.setMemberId(encounterDetailsDTO.getMemberId());
         patientStatusRequestDTO.setPatientId(encounterDetailsDTO.getPatientId());
         patientStatusRequestDTO.setPatientStatus(Constants.REFERRED);
-        patientStatusRequestDTO.setReason(Constants.FAMILY_PLANNING_CONSULT);
+        patientStatusRequestDTO.setReferredReason(Constants.FAMILY_PLANNING_CONSULT);
         patientStatusRequestDTO.setType(Constants.MEDICAL_REVIEW);
         patientStatusRequestDTO.setProvenance(encounterDetailsDTO.getProvenance());
         savePatientStatus(patientStatusRequestDTO);
@@ -238,7 +237,7 @@ public class PatientStatusServiceImpl implements PatientStatusService {
         patientStatusRequestDTO.setMemberId(referralDetailsDTO.getMemberId());
         patientStatusRequestDTO.setPatientId(referralDetailsDTO.getPatientId());
         patientStatusRequestDTO.setPatientStatus(Constants.REFERRED);
-        patientStatusRequestDTO.setReason(referralDetailsDTO.getReferredReason());
+        patientStatusRequestDTO.setReferredReason(referralDetailsDTO.getReferredReason());
         patientStatusRequestDTO.setType(Constants.MEDICAL_REVIEW);
         patientStatusRequestDTO.setProvenance(referralDetailsDTO.getProvenance());
         savePatientStatus(patientStatusRequestDTO);
