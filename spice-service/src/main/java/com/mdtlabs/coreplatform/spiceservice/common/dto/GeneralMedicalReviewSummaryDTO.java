@@ -57,4 +57,6 @@ public class GeneralMedicalReviewSummaryDTO {
 
     private String tbConfirmationStatus;
 
+    private String previousTbStatus;
+
 }

@@ -16,5 +16,5 @@ public class ContactTracingDTO {
 
     private String sleepLocation;
 
-    private String previouslyTreatedForTB;
+    private Boolean hasPreviouslyTreatedForTB;
 }

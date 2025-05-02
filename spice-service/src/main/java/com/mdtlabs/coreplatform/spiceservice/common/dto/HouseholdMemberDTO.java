@@ -70,4 +70,6 @@ public class HouseholdMemberDTO {
     private Double latitude;
 
     private Double longitude;
+
+    private Boolean hasTbContactTracing;
 }

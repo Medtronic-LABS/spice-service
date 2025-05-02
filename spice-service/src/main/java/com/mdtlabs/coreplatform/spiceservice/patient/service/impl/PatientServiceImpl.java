@@ -166,6 +166,7 @@ public class PatientServiceImpl implements PatientService {
     @Override
     public ReferralDetailsDTO createReferralTicket(ReferralDetailsDTO referralTicketDTO) {
         PatientDTO patientDTO = getPatientById(new RequestDTO(referralTicketDTO.getPatientReference()));
+        referralTicketDTO.setPreviousTbStatus(patientDTO.getTbConfirmationStatus());
         ReferralDetailsDTO referralResponse = fhirServiceApiInterface.createReferralTicket(CommonUtil.getAuthToken(),
                 CommonUtil.getClient(), referralTicketDTO);
         createReferralFollowUp(referralTicketDTO);

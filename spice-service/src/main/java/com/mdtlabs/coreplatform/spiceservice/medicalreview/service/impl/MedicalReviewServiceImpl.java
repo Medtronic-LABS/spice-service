@@ -139,6 +139,7 @@ public class MedicalReviewServiceImpl implements MedicalReviewService {
                     List.of(AppointmentType.HH_VISIT), null);
         }
         PatientDTO patientDTO = patientService.getPatientById(new RequestDTO(summaryDTO.getPatientReference()));
+        summaryDTO.setPreviousTbStatus(patientDTO.getTbConfirmationStatus());
         GeneralMedicalReviewSummaryDTO medicalReviewSummary = fhirServiceApiInterface.createMedicalReviewSummary(
                 CommonUtil.getAuthToken(),
                 CommonUtil.getClient(),

@@ -58,4 +58,6 @@ public class ReferralDetailsDTO {
 
     private String tbConfirmationStatus;
 
+    private String previousTbStatus;
+
 }
