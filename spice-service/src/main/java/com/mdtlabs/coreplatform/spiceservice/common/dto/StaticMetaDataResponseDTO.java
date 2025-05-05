@@ -90,4 +90,39 @@ public class StaticMetaDataResponseDTO {
 
     private List<MetaDataDTO> comorbidities;
 
+    private List<MetaDataDTO> populationType;
+
+    private List<MetaDataDTO> hivHistory;
+
+    private List<MetaDataDTO> hivTestDurations;
+
+    private List<MetaDataDTO> entryPoint;
+
+    private List<MetaDataDTO> establishedModels;
+
+    private List<MetaDataDTO> nonEstablishedModels;
+
+    private List<MetaDataDTO> whoClinicalStage;
+
+    private List<MetaDataDTO> emtctVisitStatus;
+
+    private List<MetaDataDTO> emtctEntryPoint;
+
+    private List<MetaDataDTO> tbStatus;
+
+    private List<MetaDataDTO> maternalOutcome;
+
+    private List<MetaDataDTO> hivTestResults;
+
+    private List<MetaDataDTO> hivPreganancyBreastFeedingStatus;
+
+    private List<MetaDataDTO> ahdStatus;
+
+    private List<MetaDataDTO> dsdStatus;
+
+    private List<MetaDataDTO> hivSypillisDuoTest;
+
+    private List<MetaDataDTO> hbsAgTest;
+
+    private List<MetaDataDTO> emtctAhdStatus;
 }

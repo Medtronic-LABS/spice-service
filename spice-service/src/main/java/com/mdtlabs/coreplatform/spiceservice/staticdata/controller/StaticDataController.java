@@ -301,4 +301,26 @@ public class StaticDataController {
                 Constants.TB),
                 HttpStatus.OK);
     }
+
+    /**
+     * <p>
+     *     Gets all meta details to mobile based on the type for HIV medicalReview.
+     * </p>
+     *
+     * @return List<StaticMetaDataResponseDTO> list meta-data details.
+     */
+    @ConfigureAppType
+    @PostMapping("/meta-data/hiv")
+    public SuccessResponse<StaticMetaDataResponseDTO> getStaticMetaDataForHIV() {
+        List<String> metaNames = List.of(Constants.POPULATION_TYPE, Constants.HIV_HISTORY, Constants.HIV_TEST_DURATIONS,
+                Constants.ENTRY_POINT, Constants.ESTABLISHED_MODELS, Constants.NON_ESTABLISHED_MODELS,
+                Constants.WHO_CLINICAL_STAGE, Constants.PRESENTING_COMPLAINTS, Constants.SYSTEMIC_EXAMINATION,
+                Constants.META_COMORBIDITIES, Constants.DISEASE, Constants.PATIENT_TYPE, Constants.PATIENT_STATUS,
+                Constants.TB_STATUS, Constants.EMTCT_ENTRY_POINT, Constants.EMTCT_VISIT_STATUS,
+                Constants.MATERNAL_OUTCOME, Constants.HIV_TEST_RESULTS, Constants.HIV_PREGANANCY_BREAST_FEEDING_STATUS,
+                Constants.AHD_STATUS, Constants.DSD_STATUS, Constants.HIV_SYPILLIS_DUO_TEST, Constants.HBS_AG_TEST,
+                Constants.EMTCT_AHD_STATUS);
+        return new SuccessResponse<>(SuccessCode.GET_USER_STATIC_DATA,
+                staticDataService.getNonNCDMetaData(metaNames, Constants.HIV_REVIEW), HttpStatus.OK);
+    }
 }

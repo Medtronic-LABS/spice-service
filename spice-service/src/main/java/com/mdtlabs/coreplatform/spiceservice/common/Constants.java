@@ -436,6 +436,26 @@ public class Constants {
     public static final List<String> ORDERED_PATIENT_STATUS = List.of(RMNCH, TB, ICCM, OS, CH, FP, NCD);
     public static final String LEFT_PARENTHESIS = "(";
     public static final String RIGHT_PARENTHESIS = ")";
+
+    public static final String HIV_REVIEW = "HIV_REVIEW";
+    public static final String POPULATION_TYPE = "population_type";
+    public static final String HIV_HISTORY = "hiv_history";
+    public static final String HIV_TEST_DURATIONS = "hiv_test_durations";
+    public static final String ENTRY_POINT = "entry_point";
+    public static final String EMTCT_ENTRY_POINT = "emtct_entry_point";
+    public static final String ESTABLISHED_MODELS = "established_models";
+    public static final String NON_ESTABLISHED_MODELS = "non_established_models";
+    public static final String WHO_CLINICAL_STAGE = "who_clinical_stage";
+    public static final String EMTCT_VISIT_STATUS = "emtct_visit_status";
+    public static final String TB_STATUS = "tb_status";
+    public static final String MATERNAL_OUTCOME = "maternal_outcome";
+    public static final String HIV_TEST_RESULTS = "hiv_test_results";
+    public static final String HIV_PREGANANCY_BREAST_FEEDING_STATUS = "hiv_preganancy_breastfeeding_status";
+    public static final String AHD_STATUS = "ahd_status";
+    public static final String DSD_STATUS = "dsd_status";
+    public static final String HIV_SYPILLIS_DUO_TEST = "hiv_sypillis_duo_test";
+    public static final String HBS_AG_TEST = "hbs_ag_test";
+    public static final String EMTCT_AHD_STATUS = "emtct_ahd_status";
     public static final String RX_BUDDY = "RX_BUDDY";
     public static final String YES = "YES";
     public static final String NO = "NO";

@@ -643,6 +643,60 @@ public class StaticDataServiceImpl implements StaticDataService {
             case Constants.PATIENT_TYPE:
                 staticData.setPatientType(getOtherMetaDetails(Constants.PATIENT_TYPE, metaDatas));
                 break;
+            case Constants.POPULATION_TYPE:
+                staticData.setPopulationType(getOtherMetaDetails(Constants.POPULATION_TYPE, metaDatas));
+                break;
+            case Constants.HIV_HISTORY:
+                staticData.setHivHistory(getOtherMetaDetails(Constants.HIV_HISTORY, metaDatas));
+                break;
+            case Constants.HIV_TEST_DURATIONS:
+                staticData.setHivTestDurations(getOtherMetaDetails(Constants.HIV_TEST_DURATIONS, metaDatas));
+                break;
+            case Constants.ENTRY_POINT:
+                staticData.setEntryPoint(getOtherMetaDetails(Constants.ENTRY_POINT, metaDatas));
+                break;
+            case Constants.ESTABLISHED_MODELS:
+                staticData.setEstablishedModels(getOtherMetaDetails(Constants.ESTABLISHED_MODELS, metaDatas));
+                break;
+            case Constants.NON_ESTABLISHED_MODELS:
+                staticData.setNonEstablishedModels(getOtherMetaDetails(Constants.NON_ESTABLISHED_MODELS, metaDatas));
+                break;
+            case Constants.WHO_CLINICAL_STAGE:
+                staticData.setWhoClinicalStage(getOtherMetaDetails(Constants.WHO_CLINICAL_STAGE, metaDatas));
+                break;
+            case Constants.EMTCT_VISIT_STATUS:
+                staticData.setEmtctVisitStatus(getOtherMetaDetails(Constants.EMTCT_VISIT_STATUS, metaDatas));
+                break;
+            case Constants.TB_STATUS:
+                staticData.setTbStatus(getOtherMetaDetails(Constants.TB_STATUS, metaDatas));
+                break;
+            case Constants.EMTCT_ENTRY_POINT:
+                staticData.setEmtctEntryPoint(getOtherMetaDetails(Constants.EMTCT_ENTRY_POINT, metaDatas));
+                break;
+            case Constants.MATERNAL_OUTCOME:
+                staticData.setMaternalOutcome(getOtherMetaDetails(Constants.MATERNAL_OUTCOME, metaDatas));
+                break;
+            case Constants.HIV_TEST_RESULTS:
+                staticData.setHivTestResults(getOtherMetaDetails(Constants.HIV_TEST_RESULTS, metaDatas));
+                break;
+            case Constants.HIV_PREGANANCY_BREAST_FEEDING_STATUS:
+                staticData.setHivPreganancyBreastFeedingStatus(getOtherMetaDetails(Constants.HIV_PREGANANCY_BREAST_FEEDING_STATUS, metaDatas));
+                break;
+            case Constants.AHD_STATUS:
+                staticData.setAhdStatus(getOtherMetaDetails(Constants.AHD_STATUS, metaDatas));
+                break;
+            case Constants.DSD_STATUS:
+                staticData.setDsdStatus(getOtherMetaDetails(Constants.DSD_STATUS, metaDatas));
+                break;
+            case Constants.HIV_SYPILLIS_DUO_TEST:
+                staticData.setHivSypillisDuoTest(getOtherMetaDetails(Constants.HIV_SYPILLIS_DUO_TEST, metaDatas));
+                break;
+            case Constants.HBS_AG_TEST:
+                staticData.setHbsAgTest(getOtherMetaDetails(Constants.HBS_AG_TEST, metaDatas));
+                break;
+            case Constants.EMTCT_AHD_STATUS:
+                staticData.setEmtctAhdStatus(getOtherMetaDetails(Constants.EMTCT_AHD_STATUS, metaDatas));
+                break;
             case Constants.TREATMENT_OUTCOME:
                 staticData.setTreatmentOutcome(getOtherMetaDetails(Constants.TREATMENT_OUTCOME, metaDatas));
                 break;
