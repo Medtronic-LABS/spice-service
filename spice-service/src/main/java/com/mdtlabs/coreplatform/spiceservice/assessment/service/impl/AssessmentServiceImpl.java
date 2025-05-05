@@ -361,7 +361,11 @@ public class AssessmentServiceImpl implements AssessmentService {
             }
         } else if (Constants.RMNCH.equals(referralTicketType) || Constants.CHILDHOOD_VISIT.equals(referralTicketType)) {
             createRMNCHFollowUp(assessmentDTO);
-            createFamilyPlanningFollowup(assessmentDTO);
+            if (Objects.nonNull(assessmentDTO.getAssessmentDetails().getPncMother())
+                    && Objects.nonNull(assessmentDTO.getAssessmentDetails().getPncMother().getDateOfDelivery())
+                    && assessmentDTO.getEncounter().getVisitNumber() == Constants.ONE) {
+                createFamilyPlanningFollowup(assessmentDTO);
+            }
             if (Objects.nonNull(assessmentDTO.getAssessmentDetails().getAnc()) && !Objects.isNull(assessmentDTO.getAssessmentDetails().getAnc().getCbs()) && !Objects.isNull(assessmentDTO.getAssessmentDetails().getAnc().getCbs().getFollowUp())) {
                 createCBSFollowUp(assessmentDTO, assessmentDTO.getAssessmentDetails().getAnc().getCbs().getFollowUp());
             }
@@ -378,9 +382,13 @@ public class AssessmentServiceImpl implements AssessmentService {
 
         if (Constants.CBS.equals(referralTicketType) && !Objects.isNull(assessmentDTO.getAssessmentDetails().getCbs().getFollowUp())) {
             boolean isMotherDead = Boolean.TRUE.equals(assessmentDTO.getAssessmentDetails().getCbs().getDeathOfMother());
+            String birthDetails = assessmentDTO.getAssessmentDetails().getCbs().getBirth();
             createCBSFollowUp(assessmentDTO, assessmentDTO.getAssessmentDetails().getCbs().getFollowUp());
             if (isMotherDead) {
                 handlePatientDeath(assessmentDTO);
+            }
+            if (Objects.nonNull(birthDetails) && !Constants.STILL_BIRTH.equals(birthDetails) && !isMotherDead) {
+                createFamilyPlanningFollowup(assessmentDTO);
             }
         }
         if (Objects.nonNull(assessmentDTO.getFollowUp())) {
@@ -628,9 +636,6 @@ public class AssessmentServiceImpl implements AssessmentService {
      * @param assessmentDTO The assessment DTO containing patient and encounter information, and the basis for the follow-up action.
      */
     private void createFamilyPlanningFollowup(AssessmentDTO assessmentDTO) {
-        if (Objects.nonNull(assessmentDTO.getAssessmentDetails().getPncMother())
-                && Objects.nonNull(assessmentDTO.getAssessmentDetails().getPncMother().getDateOfDelivery())
-                && assessmentDTO.getEncounter().getVisitNumber() == Constants.ONE) {
             FollowUpDTO followUpDTO = new FollowUpDTO();
             followUpDTO.setPatientId(assessmentDTO.getEncounter().getPatientId());
             followUpDTO.setEncounterType(Constants.FAMILY_PLANNING);
@@ -647,7 +652,6 @@ public class AssessmentServiceImpl implements AssessmentService {
             followUpDTO.setFirstInteractionMode(InteractionMode.ASSESSMENT);
             followUpDTO.setProvenance(assessmentDTO.getEncounter().getProvenance());
             followUpService.createFollowUp(followUpDTO);
-        }
     }
 
     /**
