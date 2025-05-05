@@ -380,10 +380,12 @@ public class AssessmentServiceImpl implements AssessmentService {
             createFollowUp(assessmentDTO);
         }
 
-        if (Constants.CBS.equals(referralTicketType) && !Objects.isNull(assessmentDTO.getAssessmentDetails().getCbs().getFollowUp())) {
+        if (Constants.CBS.equals(referralTicketType)) {
             boolean isMotherDead = Boolean.TRUE.equals(assessmentDTO.getAssessmentDetails().getCbs().getDeathOfMother());
             String birthDetails = assessmentDTO.getAssessmentDetails().getCbs().getBirth();
-            createCBSFollowUp(assessmentDTO, assessmentDTO.getAssessmentDetails().getCbs().getFollowUp());
+            if (Objects.nonNull(assessmentDTO.getAssessmentDetails().getCbs().getFollowUp())) {
+                createCBSFollowUp(assessmentDTO, assessmentDTO.getAssessmentDetails().getCbs().getFollowUp());
+            }
             if (isMotherDead) {
                 handlePatientDeath(assessmentDTO);
             }
