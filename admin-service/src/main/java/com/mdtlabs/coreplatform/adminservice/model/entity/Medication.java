@@ -1,17 +1,26 @@
 package com.mdtlabs.coreplatform.adminservice.model.entity;
 
 import java.io.Serializable;
+import java.util.HashSet;
 import java.util.List;
+import java.util.Set;
 
+import com.mdtlabs.coreplatform.commonservice.common.model.entity.Organization;
 import com.vladmihalcea.hibernate.type.json.JsonBinaryType;
+import jakarta.persistence.CascadeType;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.FetchType;
 import jakarta.persistence.JoinColumn;
+import jakarta.persistence.JoinTable;
+import jakarta.persistence.ManyToMany;
 import jakarta.persistence.ManyToOne;
 import jakarta.persistence.Table;
 import jakarta.validation.constraints.NotNull;
 import lombok.Data;
+
+import org.hibernate.annotations.Fetch;
+import org.hibernate.annotations.FetchMode;
 import org.hibernate.annotations.Type;
 
 import com.mdtlabs.coreplatform.adminservice.constants.FieldConstants;
@@ -63,11 +72,14 @@ public class Medication extends BaseEntity {
     @ManyToOne(fetch = FetchType.LAZY)
     private Category category;
 
-    @Column(name = FieldConstants.GROUP_ID)
-    private Long groupId;
 
-    @Column(name = FieldConstants.GROUP_NAME)
-    private String groupName;
+    @ManyToMany(fetch = FetchType.LAZY, cascade = CascadeType.ALL)
+    @Fetch(FetchMode.SELECT)
+    @JoinTable(name = TableConstants.MEDICATION_GROUP, joinColumns = {
+            @JoinColumn(name = FieldConstants.MEDICATION_ID) }, inverseJoinColumns = {
+            @JoinColumn(name = FieldConstants.GROUP_ID) })
+    private Set<Group> groups = new HashSet<>();
+
 
     @Data
     public static class Code implements Serializable {

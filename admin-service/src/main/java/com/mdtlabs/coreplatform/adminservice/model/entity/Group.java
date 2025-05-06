@@ -18,8 +18,8 @@ import lombok.Data;
  */
 @Data
 @Entity
-@Table(name = TableConstants.TABLE_MEDICATION_GROUP)
-public class MedicationGroup extends BaseEntity {
+@Table(name = TableConstants.GROUP)
+public class Group extends BaseEntity {
 
     private static final long serialVersionUID = 1L;
 
@@ -29,10 +29,10 @@ public class MedicationGroup extends BaseEntity {
     @Column(name = FieldConstants.DISPLAY_ORDER)
     private int displayOrder;
 
-    public MedicationGroup() {
+    public Group() {
     }
 
-    public MedicationGroup(String name) {
+    public Group(String name) {
         this.name = name;
     }
 

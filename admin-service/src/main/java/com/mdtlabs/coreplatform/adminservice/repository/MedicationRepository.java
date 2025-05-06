@@ -32,11 +32,13 @@ public interface MedicationRepository extends JpaRepository<Medication, Long> {
             + " AND medication.countryId=:countryId AND medication.isDeleted=false AND medication.isActive=true"
             + " ORDER BY medication.name ASC,medication.updatedAt DESC";
 
-    String GET_DISTINCT_MEDICATION_GROUP_NAME = "select distinct (medication.groupName) as groupName from Medication as medication"
-            + " WHERE (COALESCE(:searchTerm) is null or lower(medication.groupName) LIKE"
+    String GET_DISTINCT_MEDICATION_GROUP_NAME = "select distinct (g.name) as groupName from Medication as medication"
+            + " JOIN medication.groups g"
+            + " WHERE (COALESCE(:searchTerm) is null or lower(g.name) LIKE"
             + " CONCAT('%',lower(CAST(:searchTerm AS text)),'%'))"
             + " AND medication.countryId=:countryId AND medication.isDeleted=false AND medication.isActive=true"
-            + " ORDER BY medication.groupName ASC";
+            + " AND g.isDeleted=false AND g.isActive=true"
+            + " ORDER BY g.name ASC";
 
 
     String MEDICATION_BY_MANDATORY_FIELDS = "select medication from Medication "
@@ -66,6 +68,8 @@ public interface MedicationRepository extends JpaRepository<Medication, Long> {
 
     public static final String GET_ALL_MEDICATIONS_BY_IDS = "SELECT medication FROM Medication as medication WHERE medication.id "
             + "IN :ids AND medication.isDeleted = false AND medication.isActive = true";
+
+    public static final String GET_ALL_MEDICATION_BY_NAME = "SELECT m FROM Medication m JOIN m.groups g WHERE g.name = :groupName AND m.isDeleted = false AND m.isActive = true AND m.isDeleted = false AND m.isActive = true";
 
     /**
      * Retrieves a single Medication entity based on mandatory fields including classification, brand, dosage form, country ID, and name.
@@ -125,7 +129,8 @@ public interface MedicationRepository extends JpaRepository<Medication, Long> {
      * @param groupName The groupName of the Medication entities to retrieve.
      * @return  Medication entities if found and not deleted, null otherwise.
      */
-    List<Medication> findByGroupNameAndIsDeletedFalseAndIsActiveTrue(String groupName);
+    @Query(value = GET_ALL_MEDICATION_BY_NAME)
+    List<Medication> findByGroupName(@Param("groupName") String groupName);
 
     /**
      * Retrieves a paginated list of Medication entities based on search criteria and country ID.

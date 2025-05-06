@@ -5,6 +5,7 @@ import java.util.Arrays;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Objects;
+import java.util.Optional;
 import java.util.Set;
 import java.util.UUID;
 import java.util.stream.Collectors;
@@ -21,13 +22,15 @@ import com.mdtlabs.coreplatform.adminservice.model.dto.CategoryDTO;
 import com.mdtlabs.coreplatform.adminservice.model.dto.ClassificationDTO;
 import com.mdtlabs.coreplatform.adminservice.model.dto.Code;
 import com.mdtlabs.coreplatform.adminservice.model.dto.DosageFormDTO;
+import com.mdtlabs.coreplatform.adminservice.model.dto.GroupDTO;
 import com.mdtlabs.coreplatform.adminservice.model.dto.MedicationDTO;
 import com.mdtlabs.coreplatform.adminservice.model.dto.MedicationGroupDTO;
 import com.mdtlabs.coreplatform.adminservice.model.entity.Category;
+import com.mdtlabs.coreplatform.adminservice.model.entity.Group;
 import com.mdtlabs.coreplatform.adminservice.model.entity.Medication;
 import com.mdtlabs.coreplatform.adminservice.repository.ClassificationRepository;
 import com.mdtlabs.coreplatform.adminservice.repository.DosageFormRepository;
-import com.mdtlabs.coreplatform.adminservice.repository.MedicationGroupRepository;
+import com.mdtlabs.coreplatform.adminservice.repository.GroupRepository;
 import com.mdtlabs.coreplatform.adminservice.repository.MedicationRepository;
 import com.mdtlabs.coreplatform.adminservice.service.MedicationService;
 import com.mdtlabs.coreplatform.commonservice.common.CommonUtil;
@@ -39,6 +42,7 @@ import com.mdtlabs.coreplatform.commonservice.common.exception.DataNotFoundExcep
 import com.mdtlabs.coreplatform.commonservice.common.logger.Logger;
 import com.mdtlabs.coreplatform.commonservice.common.model.dto.ResponseListDTO;
 import com.mdtlabs.coreplatform.commonservice.common.model.dto.SearchRequestDTO;
+import com.mdtlabs.coreplatform.commonservice.common.model.entity.BaseEntity;
 import com.mdtlabs.coreplatform.commonservice.common.util.Pagination;
 import com.mdtlabs.coreplatform.commonservice.common.util.StringUtil;
 
@@ -59,16 +63,16 @@ public class MedicationServiceImpl implements MedicationService {
 
     private final DosageFormRepository dosageFormRepository;
 
-    private final MedicationGroupRepository medicationGroupRepository;
+    private final GroupRepository groupRepository;
 
     private final ModelMapper mapper = new ModelMapper();
 
     public MedicationServiceImpl(MedicationRepository medicationRepository, ClassificationRepository classificationRepository,
-                                 DosageFormRepository dosageFormRepository, MedicationGroupRepository medicationGroupRepository) {
+                                 DosageFormRepository dosageFormRepository, GroupRepository groupRepository) {
         this.medicationRepository = medicationRepository;
         this.classificationRepository = classificationRepository;
         this.dosageFormRepository = dosageFormRepository;
-        this.medicationGroupRepository=medicationGroupRepository;
+        this.groupRepository = groupRepository;
     }
 
     /**
@@ -206,10 +210,15 @@ public class MedicationServiceImpl implements MedicationService {
         if (StringUtils.isEmpty(request.getGroupName())) {
             throw new DataNotAcceptableException(12020);
         }
-        List<Medication> medications = medicationRepository.findByGroupNameAndIsDeletedFalseAndIsActiveTrue(request.getGroupName());
+        List<Medication> medications = medicationRepository.findByGroupName(request.getGroupName());
         List<MedicationDTO> medicationDTOList = convertMedicationToMedicationDTO(medications);
+        Group group = groupRepository.findByNameAndIsActiveTrueAndIsDeletedFalse(request.getGroupName());
         String uniqueId = getUniqueId(request.getGroupName());
-        medicationDTOList.forEach(medication->medication.setGroupUniqueId(uniqueId));
+        for (MedicationDTO medication : medicationDTOList) {
+            medication.setGroupId(group.getId());
+            medication.setGroupName(group.getName());
+            medication.setGroupUniqueId(uniqueId);
+        }
         return new ResponseListDTO<>(medicationDTOList, Long.valueOf(medicationDTOList.size()));
     }
 
@@ -264,7 +273,7 @@ public class MedicationServiceImpl implements MedicationService {
      * {@inheritDoc}
      */
     public List<MedicationGroupDTO> getMedicationGroups() {
-        return mapper.map(medicationGroupRepository.findAllByIsActiveTrueAndIsDeletedFalse(),
+        return mapper.map(groupRepository.findAllByIsActiveTrueAndIsDeletedFalse(),
                 new TypeToken<List<MedicationGroupDTO>>() {}.getType());
     }
     /**
@@ -279,6 +288,7 @@ public class MedicationServiceImpl implements MedicationService {
         List<Medication> medications = medicationRepository.searchMedications(searchTerm, UserContextHolder.getUserDto().getCountry().getId());
         List<MedicationDTO> medicationDTOList = convertMedicationToMedicationDTO(medications);
         List<String> groupNameList = medicationRepository.searchMedicationByGroupName(searchTerm, UserContextHolder.getUserDto().getCountry().getId());
+        System.out.println("groupNameList : " + groupNameList);
         if(Objects.nonNull(groupNameList) && !groupNameList.isEmpty()) {
             groupNameList.forEach(groupName -> {
                         MedicationDTO medicationDTO = new MedicationDTO();
@@ -333,8 +343,10 @@ public class MedicationServiceImpl implements MedicationService {
         medication.setBrandName(medicationDTO.getBrandName());
         medication.setClassificationName(medicationDTO.getClassificationName());
         medication.setCodes(setCodes(medicationDTO.getCodeDetails(), medicationDTO.getName()));
-        medication.setGroupId(medicationDTO.getGroupId());
-        medication.setGroupName(medicationDTO.getGroupName());
+        if(Objects.nonNull(medicationDTO.getGroups())) {
+            Set<Long> groupIds = medicationDTO.getGroups().stream().map(GroupDTO::getId).collect(Collectors.toSet());
+            medication.setGroups(groupRepository.findByIdInAndIsActiveTrueAndIsDeletedFalse(groupIds));
+        }
         if (Objects.nonNull(medicationDTO.getCategory())) {
             Category category = new Category();
             category.setId(medicationDTO.getCategory().getId());
@@ -397,8 +409,15 @@ public class MedicationServiceImpl implements MedicationService {
             medicationDTO.setClassificationName(medication.getClassificationName());
             medicationDTO.setCodeDetails((Objects.nonNull(medication.getCodes()) && !medication.getCodes().isEmpty())
                     ? setMedicationCodeDetails(medication.getCodes()) : null);
-            medicationDTO.setGroupId(medication.getGroupId());
-            medicationDTO.setGroupName(medication.getGroupName());
+            if (Objects.nonNull(medication.getGroups())) {
+                medicationDTO.setGroups(medication.getGroups().stream().map(group -> {
+                    GroupDTO groupDTO = new GroupDTO();
+                    groupDTO.setId(group.getId());
+                    groupDTO.setName(group.getName());
+                    return groupDTO;
+                }).collect(Collectors.toSet()));
+            }
+
             medicationDTO.setIsGroup(Boolean.FALSE);
             if (Objects.nonNull(medication.getCategory())) {
                 CategoryDTO categoryDTO = new CategoryDTO();

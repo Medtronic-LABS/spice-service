@@ -1,5 +1,9 @@
 package com.mdtlabs.coreplatform.adminservice.model.dto;
 
+import java.util.HashSet;
+import java.util.Set;
+
+import com.mdtlabs.coreplatform.adminservice.model.entity.Group;
 import lombok.Data;
 
 /**
@@ -38,6 +42,8 @@ public class MedicationDTO {
     private String groupName;
 
     private Long groupId;
+
+    private Set<GroupDTO> groups = new HashSet<>();
 
     private String groupUniqueId;
 
