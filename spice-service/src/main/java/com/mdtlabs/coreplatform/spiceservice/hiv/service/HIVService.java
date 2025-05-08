@@ -1,0 +1,30 @@
+package com.mdtlabs.coreplatform.spiceservice.hiv.service;
+
+import java.util.Map;
+
+import com.mdtlabs.coreplatform.spiceservice.common.dto.HIVScreeningDTO;
+
+/**
+ * Interface for HIV-related service operations.
+ * <p>
+ * This interface defines the contract for services handling operations related to HIV screenings and medical reviews.
+ * It includes methods for creating and retrieving HIV screenings, medical reviews, CD4 details, and opportunistic infections.
+ * </p>
+ *
+ * @author Jayarathinam P
+ * Created on May 06, 2025.
+ */
+public interface HIVService {
+
+    /**
+     * Creates a new HIV screening.
+     * <p>
+     * This method accepts a {@link HIVScreeningDTO} object and returns a map containing the details of the created screening.
+     * </p>
+     *
+     * @param hivScreeningDTO The HIV screening details as a {@link HIVScreeningDTO} object.
+     * @return A map containing the details of the created screening.
+     */
+    Map<String, String> createScreening(HIVScreeningDTO hivScreeningDTO);
+
+}

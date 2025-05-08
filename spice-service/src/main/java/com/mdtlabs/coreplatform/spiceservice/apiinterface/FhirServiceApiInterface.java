@@ -3,7 +3,6 @@ package com.mdtlabs.coreplatform.spiceservice.apiinterface;
 import java.util.List;
 import java.util.Map;
 
-import feign.FeignException;
 import org.springframework.cloud.openfeign.FeignClient;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -14,25 +13,32 @@ import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestHeader;
 
 import com.mdtlabs.coreplatform.commonservice.common.Constants;
+import com.mdtlabs.coreplatform.commonservice.common.model.dto.UserResponseDTO;
 import com.mdtlabs.coreplatform.spiceservice.FeignConfig;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.AssessmentDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.BioDataDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.BirthHistoryDTO;
-import com.mdtlabs.coreplatform.spiceservice.common.dto.MedicalReviewTBDTO;
-import com.mdtlabs.coreplatform.spiceservice.common.dto.TBSummaryDetailsDTO;
+import com.mdtlabs.coreplatform.spiceservice.common.dto.BpLogDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.ConfirmDiagnosisDTO;
+import com.mdtlabs.coreplatform.spiceservice.common.dto.DashboardDetails;
+import com.mdtlabs.coreplatform.spiceservice.common.dto.DashboardDetailsRequestDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.DiagnosisDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.DiagnosisDTO.DiseaseDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.EnrollmentRequestDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.EnrollmentResponseDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.FilterRequestDTO;
+import com.mdtlabs.coreplatform.spiceservice.common.dto.FollowUpDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.GeneralMedicalReviewDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.GeneralMedicalReviewSummaryDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.GeneralMedicalReviewSummaryDetailsDTO;
+import com.mdtlabs.coreplatform.spiceservice.common.dto.GlucoseLogDTO;
+import com.mdtlabs.coreplatform.spiceservice.common.dto.HIVScreeningDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.HouseholdDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.HouseholdMemberDTO;
-import com.mdtlabs.coreplatform.spiceservice.common.dto.FollowUpDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.IccmResponseDTO;
+import com.mdtlabs.coreplatform.spiceservice.common.dto.ImmunisationDTO;
+import com.mdtlabs.coreplatform.spiceservice.common.dto.ImmunisationRequestDTO;
+import com.mdtlabs.coreplatform.spiceservice.common.dto.ImmunisationSummaryDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.LabTestDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.LabTestHistoryDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.LabTestRequestDTO;
@@ -41,17 +47,22 @@ import com.mdtlabs.coreplatform.spiceservice.common.dto.MedicalReviewHistoryDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.MedicalReviewPregnancyDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.MedicalReviewPregnancySummaryDetailsDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.MedicalReviewRequestDTO;
+import com.mdtlabs.coreplatform.spiceservice.common.dto.MedicalReviewTBDTO;
+import com.mdtlabs.coreplatform.spiceservice.common.dto.MentalHealthDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.MotherNeonateDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.NCDMedicalReviewDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.NCDMedicalReviewHistoryDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.NcdMedicalReviewResponse;
+import com.mdtlabs.coreplatform.spiceservice.common.dto.NeonateDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.ObservationDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.PatientBpLogsDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.PatientDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.PatientDetailsDTO;
+import com.mdtlabs.coreplatform.spiceservice.common.dto.PatientGlucoseLogDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.PatientNutritionLifestyle;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.PatientNutritionLifestyleUpdateDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.PatientRequestDTO;
+import com.mdtlabs.coreplatform.spiceservice.common.dto.PatientStatusDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.PatientValidationResponseDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.PatientVisitDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.PerformanceReport;
@@ -60,30 +71,20 @@ import com.mdtlabs.coreplatform.spiceservice.common.dto.PregnancyDetailsDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.PregnancyInfo;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.PrescriptionDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.PrescriptionHistoryDTO;
-import com.mdtlabs.coreplatform.spiceservice.common.dto.PrescriptionRequestDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.PrescriptionPredictionDTO;
+import com.mdtlabs.coreplatform.spiceservice.common.dto.PrescriptionRequestDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.PsychologyDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.ReferralDetailsDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.ReferralTicketDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.RequestDTO;
-import com.mdtlabs.coreplatform.spiceservice.common.dto.TreatmentDetailsDTO;
-import com.mdtlabs.coreplatform.spiceservice.common.dto.UnderFiveIccmDTO;
-import com.mdtlabs.coreplatform.commonservice.common.model.dto.UserResponseDTO;
-import com.mdtlabs.coreplatform.spiceservice.common.dto.ImmunisationDTO;
-import com.mdtlabs.coreplatform.spiceservice.common.dto.ImmunisationRequestDTO;
-import com.mdtlabs.coreplatform.spiceservice.common.dto.ImmunisationSummaryDTO;
-import com.mdtlabs.coreplatform.spiceservice.common.dto.MentalHealthDTO;
-import com.mdtlabs.coreplatform.spiceservice.common.dto.NeonateDTO;
-import com.mdtlabs.coreplatform.spiceservice.common.dto.PatientGlucoseLogDTO;
-import com.mdtlabs.coreplatform.spiceservice.common.dto.PatientStatusDTO;
-import com.mdtlabs.coreplatform.spiceservice.common.dto.DashboardDetails;
-import com.mdtlabs.coreplatform.spiceservice.common.dto.DashboardDetailsRequestDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.ScreeningLog;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.ScreeningLogRequestDTO;
+import com.mdtlabs.coreplatform.spiceservice.common.dto.TBSummaryDetailsDTO;
+import com.mdtlabs.coreplatform.spiceservice.common.dto.TreatmentDetailsDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.TreatmentPlanDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.TreatmentPlanResponseDTO;
-import com.mdtlabs.coreplatform.spiceservice.common.dto.BpLogDTO;
-import com.mdtlabs.coreplatform.spiceservice.common.dto.GlucoseLogDTO;
+import com.mdtlabs.coreplatform.spiceservice.common.dto.UnderFiveIccmDTO;
+import feign.FeignException;
 
 /**
  * This API interface used to interact with FHIR mapper
@@ -1809,4 +1810,21 @@ public interface FhirServiceApiInterface {
     void updatePatientTbStatus(@RequestHeader(Constants.AUTHORIZATION_HEADER) String authToken,
                                @RequestHeader(Constants.CLIENT) String client,
                                @RequestBody FollowUpDTO followUp);
+
+
+    /**
+     * <p>
+     * This method is used to create the HIV screening details.
+     * </p>
+     *
+     * @param token          {@link String} This authorization token from the request header.
+     * @param client         {@link String} It is from the request header.
+     * @param hivScreeningDTO {@link HIVScreeningDTO} It contains the  necessary information for the HIV screening details.
+     * @return A {@link Map<String, String>} object is being returned
+     */
+    @PostMapping("/hiv/screening/create")
+    Map<String, String> createHIVScreening(@RequestHeader(Constants.AUTHORIZATION_HEADER) String token,
+                                    @RequestHeader(Constants.CLIENT) String client,
+                                    @RequestBody HIVScreeningDTO hivScreeningDTO);
+
 }
