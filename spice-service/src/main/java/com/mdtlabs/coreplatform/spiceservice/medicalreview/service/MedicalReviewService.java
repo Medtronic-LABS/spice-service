@@ -419,6 +419,17 @@ public interface MedicalReviewService {
 
     /**
      * <p>
+     * Used to get the vital observation details.
+     * </p>
+     *
+     * @param requestDTO - Request params to fetch data.
+     * @return - Returns the vital observation details.
+     */
+    Map<String,Object> getVitalObservation(RequestDTO requestDTO);
+
+
+    /**
+     * <p>
      *     Method used to get the birth details of patient.
      * </p>
      *

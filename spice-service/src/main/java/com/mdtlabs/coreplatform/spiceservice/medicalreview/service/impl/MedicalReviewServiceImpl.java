@@ -770,6 +770,15 @@ public class MedicalReviewServiceImpl implements MedicalReviewService {
     }
 
     /**
+     * {@inheritDoc}
+     */
+    @Override
+    public Map<String, Object> getVitalObservation(RequestDTO requestDTO) {
+        return fhirServiceApiInterface.getVitalObservation(CommonUtil.getAuthToken(), CommonUtil.getClient(),
+                requestDTO);
+    }
+
+    /**
      * <p>
      * This function Creates and updates patients registers for the patient
      * </p>

@@ -1827,4 +1827,19 @@ public interface FhirServiceApiInterface {
                                     @RequestHeader(Constants.CLIENT) String client,
                                     @RequestBody HIVScreeningDTO hivScreeningDTO);
 
+
+    /**
+     * <p>
+     * This method is used to get the vital observation details.
+     * </p>
+     *
+     * @param token      {@link String} This authorization token from the request header.
+     * @param client     {@link String} It is from the request header.
+     * @param requestDTO {@link RequestDTO} It contains the  necessary information for the vital observation details.
+     * @return A {@link Map<String, Object>} object is being returned
+     */
+    @PostMapping("/medical-review/vital-details")
+    Map<String, Object> getVitalObservation(@RequestHeader(Constants.AUTHORIZATION_HEADER) String token,
+                                            @RequestHeader(Constants.CLIENT) String client,
+                                            @RequestBody RequestDTO requestDTO);
 }

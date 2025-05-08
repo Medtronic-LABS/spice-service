@@ -600,6 +600,20 @@ public class MedicalReviewController {
 
     /**
      * <p>
+     *     Method used to get the vital observation details of patient.
+     * </p>
+     *
+     * @param requestDTO - Request params to fetch data.
+     * @return           - Returns the vital observation details.
+     */
+    @PostMapping("/vital-details")
+    public SuccessResponse<Map<String, Object>> getVitalObservation(@RequestBody RequestDTO requestDTO) {
+        return new SuccessResponse<>(SuccessCode.VITAL_OBSERVATION_DETAILS,
+                medicalReviewService.getVitalObservation(requestDTO), HttpStatus.OK);
+    }
+
+    /**
+     * <p>
      *     Method used to get the birth details of patient.
      * </p>
      *
