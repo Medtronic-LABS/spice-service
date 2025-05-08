@@ -1827,6 +1827,22 @@ public interface FhirServiceApiInterface {
                                     @RequestHeader(Constants.CLIENT) String client,
                                     @RequestBody HIVScreeningDTO hivScreeningDTO);
 
+    /**
+     * <p>
+     * This method is used to get the HIV screening details.
+     * </p>
+     *
+     * @param token      {@link String} This authorization token from the request header.
+     * @param client     {@link String} It is from the request header.
+     * @param requestDTO {@link RequestDTO} It contains the  necessary information for the HIV screening details.
+     * @return A {@link HIVScreeningSummaryDTO} object is being returned
+     */
+    @PostMapping("/hiv/screening/detail")
+    HIVScreeningSummaryDTO screeningDetail(@RequestHeader(Constants.AUTHORIZATION_HEADER) String token,
+                                           @RequestHeader(Constants.CLIENT) String client,
+                                           @RequestBody RequestDTO requestDTO);
+
+
 
     /**
      * <p>

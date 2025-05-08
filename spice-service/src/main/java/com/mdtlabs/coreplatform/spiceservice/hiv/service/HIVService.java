@@ -3,6 +3,8 @@ package com.mdtlabs.coreplatform.spiceservice.hiv.service;
 import java.util.Map;
 
 import com.mdtlabs.coreplatform.spiceservice.common.dto.HIVScreeningDTO;
+import com.mdtlabs.coreplatform.spiceservice.common.dto.HIVScreeningSummaryDTO;
+import com.mdtlabs.coreplatform.spiceservice.common.dto.RequestDTO;
 
 /**
  * Interface for HIV-related service operations.
@@ -26,5 +28,17 @@ public interface HIVService {
      * @return A map containing the details of the created screening.
      */
     Map<String, String> createScreening(HIVScreeningDTO hivScreeningDTO);
+
+    /**
+     * Retrieves the details of a specific HIV screening.
+     * <p>
+     * This method accepts a {@link RequestDTO} object and returns the details of the specified HIV screening.
+     * </p>
+     *
+     * @param requestDTO The request details as a {@link RequestDTO} object.
+     * @return The details of the specified HIV screening as a {@link HIVScreeningSummaryDTO} object.
+     */
+    HIVScreeningSummaryDTO screeningDetail(RequestDTO requestDTO);
+
 
 }

@@ -9,6 +9,8 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
 import com.mdtlabs.coreplatform.spiceservice.common.dto.HIVScreeningDTO;
+import com.mdtlabs.coreplatform.spiceservice.common.dto.HIVScreeningSummaryDTO;
+import com.mdtlabs.coreplatform.spiceservice.common.dto.RequestDTO;
 import com.mdtlabs.coreplatform.spiceservice.hiv.service.HIVService;
 import com.mdtlabs.coreplatform.spiceservice.message.SuccessCode;
 import com.mdtlabs.coreplatform.spiceservice.message.SuccessResponse;
@@ -23,6 +25,7 @@ import com.mdtlabs.coreplatform.spiceservice.message.SuccessResponse;
  * @author Jayarathinam P
  * Created on May 06, 2025.
  */
+
 @RestController
 @RequestMapping(value = "/hiv")
 public class HIVController {
@@ -46,6 +49,21 @@ public class HIVController {
     public SuccessResponse<Map<String, String>> createScreening(@RequestBody HIVScreeningDTO hivScreeningDTO) {
         return new SuccessResponse<>(SuccessCode.HIV_SCREENING_CREATED,
                 hivService.createScreening(hivScreeningDTO), HttpStatus.OK);
+    }
+
+    /**
+     * Retrieves the details of a specific HIV screening.
+     * <p>
+     * Accepts a {@link RequestDTO} object containing the screening ID and returns the screening details.
+     * </p>
+     *
+     * @param requestDTO The request containing the screening ID.
+     * @return ResponseEntity containing the {@link HIVScreeningSummaryDTO}.
+     */
+    @PostMapping("/screening/detail")
+    public SuccessResponse<HIVScreeningSummaryDTO> screeningDetail(@RequestBody RequestDTO requestDTO) {
+        return new SuccessResponse<>(SuccessCode.GOT_HIV_SCREENING_DETAILS,
+                hivService.screeningDetail(requestDTO), HttpStatus.OK);
     }
 
 }
