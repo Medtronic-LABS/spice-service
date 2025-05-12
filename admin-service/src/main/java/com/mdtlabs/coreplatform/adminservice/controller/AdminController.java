@@ -483,6 +483,18 @@ public class AdminController {
     }
 
     /**
+     * Activate a health facility based on the provided search criteria.
+     *
+     * @param request The {@link SearchRequestDTO} containing the deactivation criteria for the health facility.
+     * @return A {@link ResponseEntity<String>} indicating the result of the Activation operation.
+     */
+    @PostMapping("/healthfacility/activate")
+    public SuccessResponse<HealthFacilityDTO> activateHealthFacility(@RequestBody SearchRequestDTO request) {
+        healthFacilityService.activateHealthFacility(request);
+        return new SuccessResponse<>(SuccessCode.FACILITY_ACTIVATED, HttpStatus.OK);
+    }
+
+    /**
      * Retrieves a list of health facilities based on the provided tenant id.
      * <p>
      * This method handles a POST request to fetch a list of district health facilities located within a specified

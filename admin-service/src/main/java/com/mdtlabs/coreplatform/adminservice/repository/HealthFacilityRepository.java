@@ -36,7 +36,7 @@ public interface HealthFacilityRepository extends JpaRepository<HealthFacility, 
             "AND (COALESCE(:districtIds, NULL) IS NULL OR hf.district.id IN (:districtIds)) " +
             "AND (COALESCE(:chiefdomIds, NULL) IS NULL OR hf.chiefdom.id IN (:chiefdomIds)) " +
             "AND hf.isDeleted = false " +
-            "AND hf.isActive = true";
+            "AND (:includesDisabled = true OR hf.isActive = true)";
 
     public static String COUNT_BY_DISTRICT_IDS = "select healthFacility.district.id as districtId, count(healthFacility.id) "
             + "as count from HealthFacility as healthFacility where healthFacility.district.id in (:districtIds) "
@@ -108,7 +108,7 @@ public interface HealthFacilityRepository extends JpaRepository<HealthFacility, 
                 @Param(Constants.TENANT_IDS) Set<Long> tenantIds, Pageable pageable,
                 @Param(Constants.HEALTH_FACILITY_TYPES) List<String> healthFacilityTypes,
                 @Param(Constants.DISTRICT_IDS) List<Long> districtIds,
-                @Param(Constants.CHIEFDOM_IDS) List<Long> chiefdomIds);
+                @Param(Constants.CHIEFDOM_IDS) List<Long> chiefdomIds, @Param(Constants.INCLUDES_DISABLED) Boolean includesDisabled);
 
     /**
      * Retrieves a HealthFacility entity by its ID, ensuring it has not been marked as deleted.

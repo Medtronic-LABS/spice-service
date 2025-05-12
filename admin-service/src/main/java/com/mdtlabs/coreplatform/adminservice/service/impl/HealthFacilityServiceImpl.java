@@ -373,6 +373,7 @@ public class HealthFacilityServiceImpl implements HealthFacilityService {
                 UserContextHolder.getUserDto().getClient(), request);
         HealthFacility healthFacility = healthFacilityRepository.findByIdAndTenantIdAndIsDeletedAndIsActive(request.getId(), request.getTenantId(), false, true);
         healthFacility.setActive(Boolean.FALSE);
+        healthFacility.getLinkedVillages().clear();
         Organization organization = organizationRepository.findByIdAndIsDeletedFalse(healthFacility.getTenantId());
         organization.setActive(Boolean.FALSE);
         healthFacilityRepository.save(healthFacility);
@@ -441,6 +442,26 @@ public class HealthFacilityServiceImpl implements HealthFacilityService {
     /**
      * {@inheritDoc}
      */
+    @Override
+    public void activateHealthFacility(SearchRequestDTO request) {
+        userServiceApiInterface.activateHealthFacilityUser(CommonUtil.getAuthToken(), CommonUtil.getAuthCookie(),
+                UserContextHolder.getUserDto().getClient(), request);
+        HealthFacility healthFacility = healthFacilityRepository.findByIdAndTenantIdAndIsDeletedAndIsActive(request.getId(), request.getTenantId(), false, false);
+
+        if (!request.getLinkedVillageIds().isEmpty()) {
+            List<Village> villages = villageRepository.findAllById(request.getLinkedVillageIds());
+            healthFacility.setLinkedVillages(villages);
+        }
+
+        healthFacility.setActive(Boolean.TRUE);
+        Organization organization = organizationRepository.findByIdAndIsDeletedFalse(healthFacility.getTenantId());
+        organization.setActive(Boolean.TRUE);
+        healthFacilityRepository.save(healthFacility);
+    }
+
+    /**
+     * {@inheritDoc}
+     */
     public ResponseListDTO<HealthFacilityFilterDTO> getHealthFacilitiesFilter(SearchRequestDTO request) {
         ResponseListDTO<HealthFacilityFilterDTO> response = new ResponseListDTO<>();
         if (!CommonUtil.isValidSearchData(request.getSearchTerm(), Constants.SEARCH_TERM)) {
@@ -478,7 +499,7 @@ public class HealthFacilityServiceImpl implements HealthFacilityService {
         tenantIds = tenantIds.isEmpty() ? null : tenantIds;
         return healthFacilityRepository.getHealthFacilities(request.getSearchTerm(), request.getCountryId(),
                 tenantIds, pageable, getListOrNull(request.getHealthFacilityTypes()),
-                getListOrNull(request.getDistrictIds()), getListOrNull(request.getChiefdomIds()));
+                getListOrNull(request.getDistrictIds()), getListOrNull(request.getChiefdomIds()), request.isIncludesDisabled());
     }
 
     /**

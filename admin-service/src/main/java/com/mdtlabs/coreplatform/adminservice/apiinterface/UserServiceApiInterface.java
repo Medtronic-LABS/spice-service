@@ -266,6 +266,20 @@ public interface UserServiceApiInterface {
     public ResponseEntity<Boolean> validatePeerSupervisors(@RequestHeader(Constants.AUTHORIZATION) String authorization,
             @RequestHeader(value = Constants.COOKIE_HEADER, required = false) String cookie,
             @RequestHeader(Constants.CLIENT) String client, @RequestBody SearchRequestDTO requestDTO);
-    
-    
+
+    /**
+     * <p>
+     * This method activates the user of activated healthfacility.
+     * </p>
+     *
+     * @param authorization The authorization token required to access the user-service.
+     * @param cookie        The authorization cookie required to access the user-service.
+     * @param client        The client identifier making the request.
+     * @param request       The health facility information to be updated.
+     * @return A {@link ResponseEntity} indicating the success or failure of the update operation.
+     */
+    @PostMapping("/user/activate-healthfacility-user")
+    ResponseEntity<UserResponseDTO> activateHealthFacilityUser(@RequestHeader(Constants.AUTHORIZATION) String authorization,
+                                                                      @RequestHeader(value = Constants.COOKIE_HEADER, required = false) String cookie,
+                                                                      @RequestHeader(Constants.CLIENT) String client, @RequestBody SearchRequestDTO request);
 }

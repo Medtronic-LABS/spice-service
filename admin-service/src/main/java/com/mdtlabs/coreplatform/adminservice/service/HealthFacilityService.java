@@ -380,4 +380,13 @@ public interface HealthFacilityService {
      * @return A list of IDs for all health facilities.
      */
     List<String> getAllHealthFacilityIds();
+
+    /**
+     * <p>
+     * Activates the edited HealthFacility with users
+     * </p>
+     *
+     * @param request The request dto containing necessary information
+     */
+    void activateHealthFacility(SearchRequestDTO request);
 }
