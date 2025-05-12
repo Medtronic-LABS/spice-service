@@ -806,4 +806,14 @@ public class MedicalReviewServiceImpl implements MedicalReviewService {
         return fhirServiceApiInterface.getBirthDetails(CommonUtil.getAuthToken(), CommonUtil.getClient(),
                 requestDTO);
     }
+
+    /**
+     * {@inheritDoc}
+     */
+    @Override
+    public ObservationDTO createClinicalStage(ObservationDTO observationDTO) {
+        return fhirServiceApiInterface.createClinicalStage(CommonUtil.getAuthToken(), CommonUtil.getClient(),
+                observationDTO);
+    }
+
 }

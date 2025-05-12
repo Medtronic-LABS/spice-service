@@ -614,6 +614,20 @@ public class MedicalReviewController {
 
     /**
      * <p>
+     *  create clinical stage in observation vitals and component
+     * </p>
+     *
+     * @param requestDTO ObservationDTO
+     * @return SuccessResponse<ObservationDTO> - response Object
+     */
+    @PostMapping("/who-clinical-stage/create")
+    public SuccessResponse<ObservationDTO> createClinicalStage(@RequestBody ObservationDTO requestDTO) {
+        return new SuccessResponse<>(SuccessCode.WHO_CLINICAL_STAGE_CREATED,
+                medicalReviewService.createClinicalStage(requestDTO), HttpStatus.OK);
+    }
+
+    /**
+     * <p>
      *     Method used to get the birth details of patient.
      * </p>
      *

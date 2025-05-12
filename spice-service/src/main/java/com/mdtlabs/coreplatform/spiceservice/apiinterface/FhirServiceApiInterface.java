@@ -1842,4 +1842,20 @@ public interface FhirServiceApiInterface {
     Map<String, Object> getVitalObservation(@RequestHeader(Constants.AUTHORIZATION_HEADER) String token,
                                             @RequestHeader(Constants.CLIENT) String client,
                                             @RequestBody RequestDTO requestDTO);
+
+
+    /**
+     * <p>
+     * This method is used to create the who clinical stage of HIV.
+     * </p>
+     *
+     * @param token          {@link String} This authorization token from the request header.
+     * @param client         {@link String} It is from the request header.
+     * @param observationDTO {@link ObservationDTO} It contains the  necessary information for the clinical stage details.
+     * @return A {@link ObservationDTO} object is being returned
+     */
+    @PostMapping("/medical-review/who-clinical-stage/create")
+    ObservationDTO createClinicalStage(@RequestHeader(Constants.AUTHORIZATION_HEADER) String token,
+                                       @RequestHeader(Constants.CLIENT) String client,
+                                       @RequestBody ObservationDTO observationDTO);
 }

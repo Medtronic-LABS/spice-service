@@ -430,6 +430,16 @@ public interface MedicalReviewService {
 
     /**
      * <p>
+     *   Creates clinical stage for HiV patients.
+     * </p>
+     *
+     * @param observationDTO The {@link ObservationDTO} - Contains the clinical stage details.
+     * @return {@link ObservationDTO} - Clinical stage details
+     */
+    ObservationDTO createClinicalStage(ObservationDTO observationDTO);
+
+    /**
+     * <p>
      *     Method used to get the birth details of patient.
      * </p>
      *
