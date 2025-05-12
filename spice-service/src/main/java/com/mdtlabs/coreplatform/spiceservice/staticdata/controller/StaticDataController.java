@@ -323,4 +323,19 @@ public class StaticDataController {
         return new SuccessResponse<>(SuccessCode.GET_USER_STATIC_DATA,
                 staticDataService.getNonNCDMetaData(metaNames, Constants.HIV_REVIEW), HttpStatus.OK);
     }
+
+    /**
+     * <p>
+     *     Gets all meta details to mobile based on the type for familyPlanning medicalReview.
+     * </p>
+     *
+     * @return List<StaticMetaDataResponseDTO> list meta-data details.
+     */
+    @PostMapping("/meta-data/family-planning")
+    public SuccessResponse<StaticMetaDataResponseDTO> getStaticMetaDataForFamilyPlanning() {
+        List<String> metaNames = List.of(Constants.FAMILY_PLANNING);
+        return new SuccessResponse<>(SuccessCode.GET_USER_STATIC_DATA, staticDataService.getNonNCDMetaData(metaNames,
+                Constants.FAMILY_PLANNING_REVIEW),
+                HttpStatus.OK);
+    }
 }

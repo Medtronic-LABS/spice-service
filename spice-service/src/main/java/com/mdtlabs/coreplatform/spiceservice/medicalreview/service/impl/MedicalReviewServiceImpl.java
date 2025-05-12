@@ -10,6 +10,7 @@ import com.mdtlabs.coreplatform.commonservice.common.MessageValidator;
 import com.mdtlabs.coreplatform.commonservice.common.util.DateUtil;
 import com.mdtlabs.coreplatform.spiceservice.common.Constants;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.ConfirmDiagnosisDTO;
+import com.mdtlabs.coreplatform.spiceservice.common.dto.FamilyPlanningContraceptiveDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.FollowUpDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.MedicalReviewTBDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.NeonateDTO;
@@ -816,4 +817,20 @@ public class MedicalReviewServiceImpl implements MedicalReviewService {
                 observationDTO);
     }
 
+    /**
+     * {@inheritDoc}
+     */
+    public Map<String, String> createFamilyPlanningMedicalReview(FamilyPlanningContraceptiveDTO request) {
+        return fhirServiceApiInterface.createFamilyPlanningMedicalReview(CommonUtil.getAuthToken(), CommonUtil.getClient(),
+                request);
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    @Override
+    public FamilyPlanningContraceptiveDTO getFamilyPlanningDetails(FamilyPlanningContraceptiveDTO request) {
+        return fhirServiceApiInterface.getFamilyPlanningDetails(CommonUtil.getAuthToken(), CommonUtil.getClient(),
+                request);
+    }
 }

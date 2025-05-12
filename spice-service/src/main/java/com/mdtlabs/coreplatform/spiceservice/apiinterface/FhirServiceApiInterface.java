@@ -19,6 +19,9 @@ import com.mdtlabs.coreplatform.spiceservice.common.dto.AssessmentDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.BioDataDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.BirthHistoryDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.BpLogDTO;
+import com.mdtlabs.coreplatform.spiceservice.common.dto.FamilyPlanningContraceptiveDTO;
+import com.mdtlabs.coreplatform.spiceservice.common.dto.MedicalReviewTBDTO;
+import com.mdtlabs.coreplatform.spiceservice.common.dto.TBSummaryDetailsDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.ConfirmDiagnosisDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.DashboardDetails;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.DashboardDetailsRequestDTO;
@@ -1812,7 +1815,6 @@ public interface FhirServiceApiInterface {
                                @RequestHeader(Constants.CLIENT) String client,
                                @RequestBody FollowUpDTO followUp);
 
-
     /**
      * <p>
      * This method is used to create the HIV screening details.
@@ -1890,4 +1892,34 @@ public interface FhirServiceApiInterface {
     List<ObservationDTO> getCD4Details(@RequestHeader(Constants.AUTHORIZATION_HEADER) String token,
                                        @RequestHeader(Constants.CLIENT) String client,
                                        @RequestBody RequestDTO requestDTO);
+    /**
+     * <p>
+     * This method is used to create medical review family planning.
+     * </p>
+     *
+     * @param token   {@link String} This authorization token from the request header.
+     * @param client  {@link String} It is from the request header.
+     * @param request {@link FamilyPlanningContraceptiveDTO} It contains the necessary information for the familyPlanning.
+     * @return Returns the created familyPlanning data.
+     */
+    @PostMapping("/medical-review/family-planning/create")
+    Map<String, String> createFamilyPlanningMedicalReview(@RequestHeader("Authorization") String token,
+                                                                 @RequestHeader("client") String client,
+                                                                 @RequestBody FamilyPlanningContraceptiveDTO request) throws FeignException;
+
+    /**
+     * <p>
+     * This method is used to retrieve family planning details.
+     * </p>
+     *
+     * @param token   {@link String} This authorization token from the request header.
+     * @param client  {@link String} It is from the request header.
+     * @param request {@link FamilyPlanningContraceptiveDTO} It contains the  necessary information for the familyPlanning details.
+     * @return Returns familyPlanning DTO.
+     */
+    @PostMapping("/medical-review/family-planning/details")
+    FamilyPlanningContraceptiveDTO getFamilyPlanningDetails(@RequestHeader("Authorization") String token,
+                                                          @RequestHeader("client") String client,
+                                                          @RequestBody FamilyPlanningContraceptiveDTO request) throws FeignException;
+
 }

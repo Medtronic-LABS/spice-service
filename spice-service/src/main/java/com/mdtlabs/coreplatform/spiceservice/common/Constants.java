@@ -459,4 +459,5 @@ public class Constants {
     public static final String RX_BUDDY = "RX_BUDDY";
     public static final String YES = "YES";
     public static final String NO = "NO";
+    public static final String FAMILY_PLANNING_REVIEW = "FAMILY_PLANNING_REVIEW";
 }

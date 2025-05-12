@@ -7,6 +7,7 @@ import java.util.Map;
 import com.mdtlabs.coreplatform.spiceservice.common.Constants;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.ConfirmDiagnosisDTO;
 
+import com.mdtlabs.coreplatform.spiceservice.common.dto.FamilyPlanningContraceptiveDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.NCDMedicalReviewHistoryDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.NeonateDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.PatientStatusDTO;
@@ -638,6 +639,28 @@ public class MedicalReviewController {
     public SuccessResponse<NeonateDTO> getBirthDetails(@RequestBody RequestDTO requestDTO) {
         return new SuccessResponse<>(SuccessCode.FETCH_BIRTH_DETAILS,
                 medicalReviewService.getBirthDetails(requestDTO), HttpStatus.OK);
+    }
+
+    /**
+     * Creates family planning medical Review
+     *
+     * @param request - contains family planning details
+     * @return        - Returns family planning details.
+     */
+    @PostMapping("/family-planning/create")
+    public SuccessResponse<Map<String, String>> createFamilyPlanningMedicalReview(@RequestBody FamilyPlanningContraceptiveDTO request) {
+        return new SuccessResponse<>(SuccessCode.MEDICAL_REVIEW_CREATED, medicalReviewService.createFamilyPlanningMedicalReview(request), HttpStatus.CREATED) ;
+    }
+
+    /**
+     * Retrieve family planning details
+     *
+     * @param request - Request params to fetch data.
+     * @return        - Returns family planning details.
+     */
+    @PostMapping("/family-planning/details")
+    public SuccessResponse<FamilyPlanningContraceptiveDTO> getFamilyPlanningDetails(@RequestBody FamilyPlanningContraceptiveDTO request) {
+        return new SuccessResponse<>(SuccessCode.GOT_MEDICAL_REVIEW_DETAILS, medicalReviewService.getFamilyPlanningDetails(request), HttpStatus.OK) ;
     }
 }
 

@@ -125,4 +125,7 @@ public class StaticMetaDataResponseDTO {
     private List<MetaDataDTO> hbsAgTest;
 
     private List<MetaDataDTO> emtctAhdStatus;
+
+    private List<MetaDataDTO> familyPlanning;
+
 }

@@ -752,6 +752,10 @@ public class StaticDataServiceImpl implements StaticDataService {
                             .filter(metaData -> type.equals(metaData.getType())).collect(Collectors.toList());
                     staticData.setComorbidities(comorbidities);
                     break;
+                case Constants.FAMILY_PLANNING:
+                    List<MetaDataDTO> metas = metaDatas.get(Constants.META).stream()
+                            .filter(metaData -> type.equals(metaData.getType())).collect(Collectors.toList());
+                    staticData.setFamilyPlanning(metas);
                 default:
                     setOtherMetas(staticData, meta, metaDatas);
                     break;

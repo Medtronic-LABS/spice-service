@@ -5,6 +5,7 @@ import java.util.Map;
 
 import com.mdtlabs.coreplatform.spiceservice.common.dto.BirthHistoryDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.ConfirmDiagnosisDTO;
+import com.mdtlabs.coreplatform.spiceservice.common.dto.FamilyPlanningContraceptiveDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.GeneralMedicalReviewDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.GeneralMedicalReviewSummaryDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.GeneralMedicalReviewSummaryDetailsDTO;
@@ -447,4 +448,20 @@ public interface MedicalReviewService {
      * @return           - Returns the neonate details.
      */
     NeonateDTO getBirthDetails(RequestDTO requestDTO);
+
+    /**
+     * Creates family planning medical Review
+     *
+     * @param request - contains family planning details
+     * @return        - Returns family planning details.
+     */
+    Map<String, String> createFamilyPlanningMedicalReview(FamilyPlanningContraceptiveDTO request);
+
+    /**
+     * Retrieve family planning details
+     *
+     * @param request - Request params to fetch data.
+     * @return        - Returns family planning details.
+     */
+    FamilyPlanningContraceptiveDTO getFamilyPlanningDetails(FamilyPlanningContraceptiveDTO request);
 }
