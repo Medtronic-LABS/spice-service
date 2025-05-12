@@ -125,6 +125,12 @@ public class RequestDTO {
 
     private Date birthDate;
 
+    private Boolean isCD4;
+
+    private Boolean isCD4Percentage;
+
+    private List<String> types;
+
     public RequestDTO(ProvenanceDTO provenance, String memberId, String signatureUrl) {
         this.provenance = provenance;
         this.memberId = memberId;

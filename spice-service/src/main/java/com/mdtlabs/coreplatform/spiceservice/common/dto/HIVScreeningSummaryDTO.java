@@ -5,6 +5,13 @@ import java.util.Map;
 
 import lombok.Data;
 
+/**
+ * <p>
+ * This is a DTO class for HIV Screening Summary entity.
+ * </p>
+ *
+ * @author Jayarathinam Created on May 10, 2025.
+ */
 @Data
 public class HIVScreeningSummaryDTO {
 

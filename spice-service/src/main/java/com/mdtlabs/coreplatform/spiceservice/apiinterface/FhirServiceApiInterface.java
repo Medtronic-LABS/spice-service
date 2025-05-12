@@ -33,6 +33,7 @@ import com.mdtlabs.coreplatform.spiceservice.common.dto.GeneralMedicalReviewSumm
 import com.mdtlabs.coreplatform.spiceservice.common.dto.GeneralMedicalReviewSummaryDetailsDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.GlucoseLogDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.HIVScreeningDTO;
+import com.mdtlabs.coreplatform.spiceservice.common.dto.HIVScreeningSummaryDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.HouseholdDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.HouseholdMemberDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.IccmResponseDTO;
@@ -1874,4 +1875,19 @@ public interface FhirServiceApiInterface {
     ObservationDTO createClinicalStage(@RequestHeader(Constants.AUTHORIZATION_HEADER) String token,
                                        @RequestHeader(Constants.CLIENT) String client,
                                        @RequestBody ObservationDTO observationDTO);
+
+    /**
+     * <p>
+     * This method is used to get the CD4 details.
+     * </p>
+     *
+     * @param token      {@link String} This authorization token from the request header.
+     * @param client     {@link String} It is from the request header.
+     * @param requestDTO {@link RequestDTO} It contains the  necessary information for the CD4 details.
+     * @return A {@link List<ObservationDTO>} object is being returned
+     */
+    @PostMapping("/hiv/cd4-details")
+    List<ObservationDTO> getCD4Details(@RequestHeader(Constants.AUTHORIZATION_HEADER) String token,
+                                       @RequestHeader(Constants.CLIENT) String client,
+                                       @RequestBody RequestDTO requestDTO);
 }

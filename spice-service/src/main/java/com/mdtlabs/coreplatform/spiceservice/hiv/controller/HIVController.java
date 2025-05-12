@@ -1,5 +1,6 @@
 package com.mdtlabs.coreplatform.spiceservice.hiv.controller;
 
+import java.util.List;
 import java.util.Map;
 
 import org.springframework.http.HttpStatus;
@@ -10,6 +11,7 @@ import org.springframework.web.bind.annotation.RestController;
 
 import com.mdtlabs.coreplatform.spiceservice.common.dto.HIVScreeningDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.HIVScreeningSummaryDTO;
+import com.mdtlabs.coreplatform.spiceservice.common.dto.ObservationDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.RequestDTO;
 import com.mdtlabs.coreplatform.spiceservice.hiv.service.HIVService;
 import com.mdtlabs.coreplatform.spiceservice.message.SuccessCode;
@@ -25,7 +27,6 @@ import com.mdtlabs.coreplatform.spiceservice.message.SuccessResponse;
  * @author Jayarathinam P
  * Created on May 06, 2025.
  */
-
 @RestController
 @RequestMapping(value = "/hiv")
 public class HIVController {
@@ -64,6 +65,21 @@ public class HIVController {
     public SuccessResponse<HIVScreeningSummaryDTO> screeningDetail(@RequestBody RequestDTO requestDTO) {
         return new SuccessResponse<>(SuccessCode.GOT_HIV_SCREENING_DETAILS,
                 hivService.screeningDetail(requestDTO), HttpStatus.OK);
+    }
+
+
+    /**
+     * Retrieves the details of CD4 tests.
+     * <p>
+     * Accepts a {@link RequestDTO} object containing the patient reference and returns the CD4 test details.
+     * </p>
+     *
+     * @param requestDTO The request containing the patient reference.
+     * @return ResponseEntity containing a list of {@link ObservationDTO}.
+     */
+    @PostMapping("/cd4-details")
+    public SuccessResponse<List<ObservationDTO>> getCD4Details(@RequestBody RequestDTO requestDTO) {
+        return new SuccessResponse<>(SuccessCode.GOT_CD4_DETAILS, hivService.getCD4Details(requestDTO), HttpStatus.OK);
     }
 
 }

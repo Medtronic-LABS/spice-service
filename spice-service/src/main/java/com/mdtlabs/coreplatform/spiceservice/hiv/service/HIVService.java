@@ -1,9 +1,11 @@
 package com.mdtlabs.coreplatform.spiceservice.hiv.service;
 
+import java.util.List;
 import java.util.Map;
 
 import com.mdtlabs.coreplatform.spiceservice.common.dto.HIVScreeningDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.HIVScreeningSummaryDTO;
+import com.mdtlabs.coreplatform.spiceservice.common.dto.ObservationDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.RequestDTO;
 
 /**
@@ -39,6 +41,17 @@ public interface HIVService {
      * @return The details of the specified HIV screening as a {@link HIVScreeningSummaryDTO} object.
      */
     HIVScreeningSummaryDTO screeningDetail(RequestDTO requestDTO);
+
+    /**
+     * Saves CD4 details.
+     * <p>
+     * This method accepts an {@link ObservationDTO} object and returns the saved CD4 details.
+     * </p>
+     *
+     * @param requestDTO The request details as a {@link RequestDTO} object.
+     * @return The saved CD4 details as an {@link ObservationDTO} object.
+     */
+    List<ObservationDTO> getCD4Details(RequestDTO requestDTO);
 
 
 }
