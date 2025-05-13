@@ -6,6 +6,7 @@ import java.util.Map;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.HIVScreeningDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.HIVScreeningSummaryDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.ObservationDTO;
+import com.mdtlabs.coreplatform.spiceservice.common.dto.OpportunisticInfectionsDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.RequestDTO;
 
 /**
@@ -52,6 +53,17 @@ public interface HIVService {
      * @return The saved CD4 details as an {@link ObservationDTO} object.
      */
     List<ObservationDTO> getCD4Details(RequestDTO requestDTO);
+
+    /**
+     * Retrieves the details of opportunistic infections.
+     * <p>
+     * This method accepts a {@link RequestDTO} object and returns the details of the specified opportunistic infections.
+     * </p>
+     *
+     * @param requestDTO The request details as a {@link RequestDTO} object.
+     * @return The details of the specified opportunistic infections as an {@link OpportunisticInfectionsDTO} object.
+     */
+    OpportunisticInfectionsDTO getOpportunisticInfections(RequestDTO requestDTO);
 
 
 }

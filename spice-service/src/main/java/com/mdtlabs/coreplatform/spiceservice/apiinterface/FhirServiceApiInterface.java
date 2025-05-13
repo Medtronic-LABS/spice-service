@@ -59,6 +59,7 @@ import com.mdtlabs.coreplatform.spiceservice.common.dto.NCDMedicalReviewHistoryD
 import com.mdtlabs.coreplatform.spiceservice.common.dto.NcdMedicalReviewResponse;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.NeonateDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.ObservationDTO;
+import com.mdtlabs.coreplatform.spiceservice.common.dto.OpportunisticInfectionsDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.PatientBpLogsDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.PatientDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.PatientDetailsDTO;
@@ -1815,6 +1816,7 @@ public interface FhirServiceApiInterface {
                                @RequestHeader(Constants.CLIENT) String client,
                                @RequestBody FollowUpDTO followUp);
 
+
     /**
      * <p>
      * This method is used to create the HIV screening details.
@@ -1922,4 +1924,19 @@ public interface FhirServiceApiInterface {
                                                           @RequestHeader("client") String client,
                                                           @RequestBody FamilyPlanningContraceptiveDTO request) throws FeignException;
 
+
+    /**
+     * <p>
+     * This method is used to get the opportunistic infections details.
+     * </p>
+     *
+     * @param token      {@link String} This authorization token from the request header.
+     * @param client     {@link String} It is from the request header.
+     * @param requestDTO {@link RequestDTO} It contains the  necessary information for the opportunistic infections details.
+     * @return A {@link OpportunisticInfectionsDTO} object is being returned
+     */
+    @PostMapping("/hiv/opportunistic-infection-details")
+    OpportunisticInfectionsDTO getOpportunisticInfections(@RequestHeader(Constants.AUTHORIZATION_HEADER) String token,
+                                                          @RequestHeader(Constants.CLIENT) String client,
+                                                          @RequestBody RequestDTO requestDTO);
 }

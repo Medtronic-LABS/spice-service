@@ -12,6 +12,7 @@ import org.springframework.web.bind.annotation.RestController;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.HIVScreeningDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.HIVScreeningSummaryDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.ObservationDTO;
+import com.mdtlabs.coreplatform.spiceservice.common.dto.OpportunisticInfectionsDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.RequestDTO;
 import com.mdtlabs.coreplatform.spiceservice.hiv.service.HIVService;
 import com.mdtlabs.coreplatform.spiceservice.message.SuccessCode;
@@ -81,5 +82,21 @@ public class HIVController {
     public SuccessResponse<List<ObservationDTO>> getCD4Details(@RequestBody RequestDTO requestDTO) {
         return new SuccessResponse<>(SuccessCode.GOT_CD4_DETAILS, hivService.getCD4Details(requestDTO), HttpStatus.OK);
     }
+
+    /**
+     * Retrieves the details of opportunistic infections.
+     * <p>
+     * Accepts a {@link RequestDTO} object containing the patient reference and returns the opportunistic infection details.
+     * </p>
+     *
+     * @param requestDTO The request containing the patient reference.
+     * @return ResponseEntity containing the {@link OpportunisticInfectionsDTO}.
+     */
+    @PostMapping("/opportunistic-infection-details")
+    public SuccessResponse<OpportunisticInfectionsDTO> getOpportunisticInfections(@RequestBody RequestDTO requestDTO) {
+        return new SuccessResponse<>(SuccessCode.GOT_HIV_OPPORTUNISTIC_INFECTION_DETAILS,
+                hivService.getOpportunisticInfections(requestDTO), HttpStatus.OK);
+    }
+
 
 }

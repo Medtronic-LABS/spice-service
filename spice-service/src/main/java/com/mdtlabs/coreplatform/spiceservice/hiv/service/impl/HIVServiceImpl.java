@@ -12,6 +12,7 @@ import com.mdtlabs.coreplatform.spiceservice.apiinterface.FhirServiceApiInterfac
 import com.mdtlabs.coreplatform.spiceservice.common.dto.HIVScreeningDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.HIVScreeningSummaryDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.ObservationDTO;
+import com.mdtlabs.coreplatform.spiceservice.common.dto.OpportunisticInfectionsDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.RequestDTO;
 import com.mdtlabs.coreplatform.spiceservice.hiv.service.HIVService;
 
@@ -50,6 +51,14 @@ public class HIVServiceImpl implements HIVService {
         if (Objects.isNull(requestDTO.getIsCD4()) && Objects.isNull(requestDTO.getIsCD4Percentage()))
             throw new DataNotAcceptableException(16009);
         return fhirServiceApiInterface.getCD4Details(CommonUtil.getAuthToken(), CommonUtil.getClient(),requestDTO);
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    @Override
+    public OpportunisticInfectionsDTO getOpportunisticInfections(RequestDTO requestDTO) {
+        return fhirServiceApiInterface.getOpportunisticInfections(CommonUtil.getAuthToken(), CommonUtil.getClient(),requestDTO);
     }
 
 }
