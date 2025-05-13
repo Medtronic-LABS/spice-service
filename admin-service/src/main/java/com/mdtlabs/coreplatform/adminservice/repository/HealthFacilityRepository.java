@@ -355,4 +355,14 @@ public interface HealthFacilityRepository extends JpaRepository<HealthFacility, 
      */
     @Query(value = GET_ALL_HEALTH_FACILITY_IDS)
     List<String> getAllHealthFacilityIds();
+
+    /**
+     * Retrieves a list of all health facility for given id.
+     *
+     * @param id the id of the healthfacility
+     * @param tenantId the tenant id of the health facility
+     * @param isDeleted a boolean value indicating whether the health facility is deleted or not
+     * @return A list of IDs for all health facilities.
+     */
+    HealthFacility findByIdAndTenantIdAndIsDeleted(Long id, Long tenantId, boolean isDeleted);
 }

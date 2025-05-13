@@ -147,7 +147,7 @@ public class HealthFacilityServiceImpl implements HealthFacilityService {
         if (Objects.isNull(request.getId()) || Objects.isNull(request.getTenantId())) {
             throw new BadRequestException(20004);
         }
-        HealthFacility healthFacility = healthFacilityRepository.findByIdAndTenantIdAndIsDeletedAndIsActive(request.getId(), request.getTenantId(), false, true);
+        HealthFacility healthFacility = healthFacilityRepository.findByIdAndTenantIdAndIsDeleted(request.getId(), request.getTenantId(), false);
         if (Objects.isNull(healthFacility)) {
             throw new DataNotFoundException(27007);
         }
