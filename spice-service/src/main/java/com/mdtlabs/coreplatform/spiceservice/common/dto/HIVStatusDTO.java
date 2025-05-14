@@ -14,7 +14,7 @@ import lombok.Data;
 @Data
 public class HIVStatusDTO {
 
-    private String preganancyBreastfeedStatus;
+    private String pregnancyBreastfeedStatus;
 
     private String tbStatus;
 

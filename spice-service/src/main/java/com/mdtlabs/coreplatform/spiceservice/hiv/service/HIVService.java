@@ -3,6 +3,8 @@ package com.mdtlabs.coreplatform.spiceservice.hiv.service;
 import java.util.List;
 import java.util.Map;
 
+import com.mdtlabs.coreplatform.spiceservice.common.dto.HIVMedicalReviewDTO;
+import com.mdtlabs.coreplatform.spiceservice.common.dto.HIVMedicalReviewSummaryDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.HIVScreeningDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.HIVScreeningSummaryDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.ObservationDTO;
@@ -64,6 +66,28 @@ public interface HIVService {
      * @return The details of the specified opportunistic infections as an {@link OpportunisticInfectionsDTO} object.
      */
     OpportunisticInfectionsDTO getOpportunisticInfections(RequestDTO requestDTO);
+
+    /**
+     * Creates a new HIV medical review.
+     * <p>
+     * This method accepts a {@link HIVMedicalReviewDTO} object and returns a map containing the details of the created medical review.
+     * </p>
+     *
+     * @param hivMedicalReviewDTO The HIV medical review details as a {@link HIVMedicalReviewDTO} object.
+     * @return A map containing the details of the created medical review.
+     */
+    Map<String,String> createHIVMedicalReview(HIVMedicalReviewDTO hivMedicalReviewDTO);
+
+    /**
+     * Retrieves the details of a specific HIV medical review.
+     * <p>
+     * This method accepts a {@link RequestDTO} object and returns the details of the specified HIV medical review.
+     * </p>
+     *
+     * @param requestDTO The request details as a {@link RequestDTO} object.
+     * @return The details of the specified HIV medical review as a {@link HIVMedicalReviewSummaryDTO} object.
+     */
+    HIVMedicalReviewSummaryDTO getMedicalReviewDetails(RequestDTO requestDTO);
 
 
 }

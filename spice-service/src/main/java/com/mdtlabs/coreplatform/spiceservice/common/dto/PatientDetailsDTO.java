@@ -210,6 +210,16 @@ public class PatientDetailsDTO {
 
     private String presumptiveTbNo;
 
+    private boolean isHivTestedPositive;
+
+    private boolean isHivIMRCompleted;
+
+    private String artCode;
+
+    private List<String> populationTypes;
+
+    private String entryPoint;
+
     public int getAge() {
         if (Objects.isNull(this.age) && Objects.nonNull(this.dateOfBirth)) {
             Calendar birthCalendar = Calendar.getInstance();

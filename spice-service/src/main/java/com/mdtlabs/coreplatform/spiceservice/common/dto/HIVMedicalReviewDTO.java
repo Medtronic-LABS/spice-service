@@ -23,17 +23,19 @@ public class HIVMedicalReviewDTO {
 
     private Double weight;
 
-    private HIVStatusDTO hivStatusDTO;
+    private HIVStatusDTO hivStatus;
 
     private List<String> presentingComplaints;
+
+    private String presentingComplaintsNotes;
 
     private Map<String, String> systemicExaminations;
 
     private List<String> comorbiditiesCoinfections;
 
-    private OpportunisticInfectionsDTO opportunisticInfectionsDTO;
+    private String comorbiditiesCoinfectionsNotes;
 
-    private Boolean isHivTestedPositive;
+    private OpportunisticInfectionsDTO opportunisticInfections;
 
     private String medicalReviewType;
 

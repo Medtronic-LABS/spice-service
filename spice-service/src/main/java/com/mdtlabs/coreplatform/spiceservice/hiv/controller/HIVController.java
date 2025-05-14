@@ -9,6 +9,8 @@ import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
+import com.mdtlabs.coreplatform.spiceservice.common.dto.HIVMedicalReviewDTO;
+import com.mdtlabs.coreplatform.spiceservice.common.dto.HIVMedicalReviewSummaryDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.HIVScreeningDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.HIVScreeningSummaryDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.ObservationDTO;
@@ -96,6 +98,36 @@ public class HIVController {
     public SuccessResponse<OpportunisticInfectionsDTO> getOpportunisticInfections(@RequestBody RequestDTO requestDTO) {
         return new SuccessResponse<>(SuccessCode.GOT_HIV_OPPORTUNISTIC_INFECTION_DETAILS,
                 hivService.getOpportunisticInfections(requestDTO), HttpStatus.OK);
+    }
+
+    /**
+     * Creates a new HIV medical review.
+     * <p>
+     * Accepts a {@link HIVMedicalReviewDTO} object as input and returns the created medical review details.
+     * </p>
+     *
+     * @param hivMedicalReviewDTO The HIV medical review details.
+     * @return ResponseEntity containing the created {@link HIVMedicalReviewDTO}.
+     */
+    @PostMapping("/medical-review/create")
+    public SuccessResponse<Map<String, String>> createHIVMedicalReview(@RequestBody HIVMedicalReviewDTO hivMedicalReviewDTO){
+        return new SuccessResponse<>(SuccessCode.MEDICAL_REVIEW_CREATED,
+                hivService.createHIVMedicalReview(hivMedicalReviewDTO), HttpStatus.OK);
+    }
+
+    /**
+     * Retrieves the details of a specific HIV medical review.
+     * <p>
+     * Accepts a {@link RequestDTO} object containing the medical review ID and returns the medical review details.
+     * </p>
+     *
+     * @param requestDTO The request containing the medical review ID.
+     * @return ResponseEntity containing the {@link HIVMedicalReviewSummaryDTO}.
+     */
+    @PostMapping("/medical-review/details")
+    public SuccessResponse<HIVMedicalReviewSummaryDTO> getMedicalReviewDetails(@RequestBody RequestDTO requestDTO) {
+        return new SuccessResponse<>(SuccessCode.GOT_MEDICAL_REVIEW_DETAILS,
+                hivService.getMedicalReviewDetails(requestDTO), HttpStatus.OK);
     }
 
 

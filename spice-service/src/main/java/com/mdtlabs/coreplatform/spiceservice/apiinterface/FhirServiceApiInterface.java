@@ -20,6 +20,8 @@ import com.mdtlabs.coreplatform.spiceservice.common.dto.BioDataDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.BirthHistoryDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.BpLogDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.FamilyPlanningContraceptiveDTO;
+import com.mdtlabs.coreplatform.spiceservice.common.dto.HIVMedicalReviewDTO;
+import com.mdtlabs.coreplatform.spiceservice.common.dto.HIVMedicalReviewSummaryDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.MedicalReviewTBDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.TBSummaryDetailsDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.ConfirmDiagnosisDTO;
@@ -1939,4 +1941,34 @@ public interface FhirServiceApiInterface {
     OpportunisticInfectionsDTO getOpportunisticInfections(@RequestHeader(Constants.AUTHORIZATION_HEADER) String token,
                                                           @RequestHeader(Constants.CLIENT) String client,
                                                           @RequestBody RequestDTO requestDTO);
+
+    /**
+     * <p>
+     * This method is used to create the HIV medical review details.
+     * </p>
+     *
+     * @param token               {@link String} This authorization token from the request header.
+     * @param client              {@link String} It is from the request header.
+     * @param hivMedicalReviewDTO {@link HIVMedicalReviewDTO} It contains the  necessary information for the HIV medical review details.
+     * @return A {@link Map<String, String>} object is being returned
+     */
+    @PostMapping("/hiv/medical-review/create")
+    Map<String, String> createHIVMedicalReview(@RequestHeader(Constants.AUTHORIZATION_HEADER) String token,
+                                               @RequestHeader(Constants.CLIENT) String client,
+                                               @RequestBody HIVMedicalReviewDTO hivMedicalReviewDTO);
+
+    /**
+     * <p>
+     * This method is used to get the HIV medical review details.
+     * </p>
+     *
+     * @param token      {@link String} This authorization token from the request header.
+     * @param client     {@link String} It is from the request header.
+     * @param requestDTO {@link RequestDTO} It contains the  necessary information for the HIV medical review details.
+     * @return A {@link HIVMedicalReviewSummaryDTO} object is being returned
+     */
+    @PostMapping("/hiv/medical-review/details")
+    HIVMedicalReviewSummaryDTO getMedicalReviewDetails(@RequestHeader(Constants.AUTHORIZATION_HEADER) String token,
+                                                       @RequestHeader(Constants.CLIENT) String client,
+                                                       @RequestBody RequestDTO requestDTO);
 }
