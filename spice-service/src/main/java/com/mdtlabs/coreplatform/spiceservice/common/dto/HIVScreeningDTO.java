@@ -1,5 +1,6 @@
 package com.mdtlabs.coreplatform.spiceservice.common.dto;
 
+import java.util.Date;
 import java.util.List;
 
 import lombok.Data;
@@ -12,6 +13,8 @@ public class HIVScreeningDTO {
     private List<String> historyList;
 
     private List<String> populationTypeList;
+
+    private String otherPopulationType;
 
     private String isHIVTestedBefore;
 
@@ -38,4 +41,13 @@ public class HIVScreeningDTO {
     private String cvdRisk;
 
     private EncounterDetailsDTO encounter;
+
+    private String screeningType;
+
+    private Date lastMenstrualPeriod;
+
+    private Integer gestationalInWeeks;
+
+    private Date expectedDateOfDelivery;
+
 }
