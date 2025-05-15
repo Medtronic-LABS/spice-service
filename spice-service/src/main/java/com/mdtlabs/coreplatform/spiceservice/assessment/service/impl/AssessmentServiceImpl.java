@@ -339,6 +339,9 @@ public class AssessmentServiceImpl implements AssessmentService {
                         List.of(Constants.REFERRED, Constants.ON_TREATMENT), Constants.PNC_NEONATE, null);
             }
         }
+        if (Constants.TB.equals(assessmentType)) {
+            closeFollowUps(assessmentDTO, List.of(Constants.CONTACT_TRACING), List.of(AppointmentType.HH_VISIT), null, null);
+        }
     }
 
     /**

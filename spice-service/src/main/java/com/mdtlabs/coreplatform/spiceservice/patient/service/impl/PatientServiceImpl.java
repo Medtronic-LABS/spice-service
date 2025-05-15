@@ -1,6 +1,7 @@
 package com.mdtlabs.coreplatform.spiceservice.patient.service.impl;
 
 import java.util.ArrayList;
+import java.util.Date;
 import java.util.HashMap;
 import java.util.HashSet;
 import java.util.List;
@@ -30,6 +31,7 @@ import com.mdtlabs.coreplatform.spiceservice.common.dto.DiagnosisDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.HouseholdMemberDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.DiagnosisDTO.DiseaseDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.FollowUpDTO;
+import com.mdtlabs.coreplatform.spiceservice.common.dto.GeneralMedicalReviewSummaryDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.HealthFacilityDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.PatientDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.PatientDetailsDTO;
@@ -172,6 +174,13 @@ public class PatientServiceImpl implements PatientService {
         createReferralFollowUp(referralTicketDTO);
         if (Constants.NO.equals(patientDTO.getTbConfirmationStatus()) && Constants.YES.equals(referralResponse.getTbConfirmationStatus())) {
             rxBuddyService.createFollowUp(referralTicketDTO);
+            GeneralMedicalReviewSummaryDTO summaryDTO = new GeneralMedicalReviewSummaryDTO();
+            summaryDTO.setPatientId(referralTicketDTO.getPatientId());
+            summaryDTO.setMemberId(referralTicketDTO.getMemberId());
+            summaryDTO.setHouseholdId(referralTicketDTO.getHouseholdId());
+            summaryDTO.setVillageId(referralTicketDTO.getVillageId());
+            summaryDTO.setProvenance(referralTicketDTO.getProvenance());
+            createContactTracingFollowup(summaryDTO);
         }
         return referralResponse;
     }
@@ -624,5 +633,70 @@ public class PatientServiceImpl implements PatientService {
     @Override
     public PatientDTO getPatientById(RequestDTO request) {
         return fhirServiceApiInterface.getPatientById(CommonUtil.getAuthToken(), CommonUtil.getClient(), request);
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    public void createContactTracingFollowup(GeneralMedicalReviewSummaryDTO summaryDTO) {
+        if (!Objects.isNull(summaryDTO.getHouseholdId())) {
+            RequestDTO requestDTO = new RequestDTO();
+            requestDTO.setId(summaryDTO.getHouseholdId());
+            List<PatientDTO> patientDTOS = fhirServiceApiInterface.getMembersByHouserHoldId(CommonUtil.getAuthToken(), CommonUtil.getClient(), requestDTO);
+            List<FollowUpDTO> contactTracingFollowUps = new ArrayList<>();
+            if (!patientDTOS.isEmpty()) {
+                List<String> unCompletedContactTracingFollowUpMemberIds = getContactTracingFollowUpMembers(summaryDTO.getHouseholdId());
+                for (PatientDTO patientDTO : patientDTOS) {
+                    if (!summaryDTO.getMemberId().equals(patientDTO.getMemberId()) && !unCompletedContactTracingFollowUpMemberIds.contains(patientDTO.getMemberId())) {
+                        contactTracingFollowUps.add(constructFollowUpDetails(summaryDTO, Constants.CONTACT_TRACING, Constants.CONTACT_TRACING, Constants.REASON_CONTACT_TRACING));
+                    }
+                }
+            }
+            followUpService.createFollowUps(contactTracingFollowUps);
+        }
+    }
+
+    /**
+     * Constructs a FollowUpDTO object with the provided patient and visit details.
+     *
+     * @param summaryDTO  GeneralMedicalReviewSummaryDTO object
+     * @param encounterType Encounter type of the followup
+     * @param encounterName Encounter name of the followup
+     * @param reason Reason for the followup
+     * @return the constructed FollowUpDTO with all required details populated
+     */
+    private FollowUpDTO constructFollowUpDetails(GeneralMedicalReviewSummaryDTO summaryDTO, String encounterType, String encounterName, String reason) {
+        FollowUpDTO followUpDTO = new FollowUpDTO();
+        followUpDTO.setAppType(Constants.COMMUNITY);
+        followUpDTO.setPatientId(summaryDTO.getPatientId());
+        followUpDTO.setEncounterType(encounterType);
+        followUpDTO.setEncounterName(encounterName);
+        followUpDTO.setPatientStatus(Constants.ON_TREATMENT);
+        followUpDTO.setNextVisitDate(new Date(summaryDTO.getProvenance().getModifiedDate().getTime() + (2 * 86_400_000)));
+        followUpDTO.setHouseholdId(summaryDTO.getHouseholdId());
+        followUpDTO.setMemberId(summaryDTO.getMemberId());
+        followUpDTO.setEncounterDate(summaryDTO.getProvenance().getModifiedDate());
+        followUpDTO.setType(AppointmentType.HH_VISIT);
+        followUpDTO.setReason(reason);
+        followUpDTO.setVillageId(summaryDTO.getVillageId());
+        followUpDTO.setProvenance(summaryDTO.getProvenance());
+        return followUpDTO;
+    }
+
+    
+    /**
+     * This method used to  get a Contact tracing follow-up members.
+     * 
+     * @param houseHoldId Househole id
+     * @return List<String> A list of member ids
+     */
+    private List<String> getContactTracingFollowUpMembers(String houseHoldId) {
+        List<CallRegister> callRegisters = callRegisterRepository.findByHouseholdIdAndEncounterTypeAndTypeAndIsCompletedAndIsDeleted(houseHoldId, 
+                Constants.CONTACT_TRACING, AppointmentType.HH_VISIT, false, false);
+        List<String> contactTracingFollowUpMemberIds = new ArrayList<>();
+        for (CallRegister callRegister : callRegisters) {
+            contactTracingFollowUpMemberIds.add(callRegister.getMemberId());
+        }
+        return contactTracingFollowUpMemberIds;
     }
 }

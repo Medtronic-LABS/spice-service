@@ -147,6 +147,7 @@ public class MedicalReviewServiceImpl implements MedicalReviewService {
         createMedicalReviewFollowUp(summaryDTO);
         if (Constants.NO.equals(patientDTO.getTbConfirmationStatus()) && Constants.YES.equals(medicalReviewSummary.getTbConfirmationStatus())) {
             rxBuddyService.createFollowUp(summaryDTO);
+            patientService.createContactTracingFollowup(summaryDTO);
         }
         return medicalReviewSummary;
     }

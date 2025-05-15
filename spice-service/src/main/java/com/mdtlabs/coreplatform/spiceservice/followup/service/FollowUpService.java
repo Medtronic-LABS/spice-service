@@ -180,4 +180,11 @@ public interface FollowUpService {
      * @param siteReference site id for change the call register site
      */
     void transferCallRegisters(String patientReference, String siteReference);
+
+    /**
+     * Creates follow up from list of followupDtos
+     * 
+     * @param followUpDTOS
+     */
+    void createFollowUps(List<FollowUpDTO> followUpDTOS);
 }

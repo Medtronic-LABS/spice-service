@@ -1443,4 +1443,25 @@ public class FollowUpServiceImpl implements FollowUpService {
             }
         }
     }
+
+    /**
+     * {@inheritDoc}
+     */
+    public void createFollowUps(List<FollowUpDTO> followUpDTOS) {
+        ModelMapper mapper = new ModelMapper();
+        List<CallRegister> callRegisters = new ArrayList<>();
+
+        for (FollowUpDTO followUp: followUpDTOS) {
+            CallRegister callRegister = mapper.map(followUp, CallRegister.class);
+            callRegister.setIsCompleted(Boolean.FALSE);
+            callRegister.setIsWrongNumber(Boolean.FALSE);
+            callRegister.setAttempts(Constants.ZERO);
+            callRegister.setVisits(Constants.ZERO);
+            callRegister.setCreatedBy(followUp.getProvenance().getSpiceUserId());
+            callRegister.setUpdatedBy(followUp.getProvenance().getSpiceUserId());
+            callRegisters.add(callRegister);
+
+        }
+        callRegisters = callRegisterRepository.saveAll(callRegisters);
+    }
 }

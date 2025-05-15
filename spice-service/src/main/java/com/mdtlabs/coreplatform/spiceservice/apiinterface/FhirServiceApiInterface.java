@@ -1971,4 +1971,17 @@ public interface FhirServiceApiInterface {
     HIVMedicalReviewSummaryDTO getMedicalReviewDetails(@RequestHeader(Constants.AUTHORIZATION_HEADER) String token,
                                                        @RequestHeader(Constants.CLIENT) String client,
                                                        @RequestBody RequestDTO requestDTO);
+     /**
+     * This method used to get the members of household.
+     * 
+     * @param token This authorization token from the request header.
+     * @param client It is from the request header.
+     * @param requestDTO It contains the necessary information for the household details.
+     * @return List<PatientDTO> list of PatientDTO Object is being returned.
+     */
+    @PostMapping("/household/patient/list")
+    List<PatientDTO> getMembersByHouserHoldId(@RequestHeader(Constants.AUTHORIZATION_HEADER) String token,
+                                            @RequestHeader(Constants.CLIENT) String client,
+                                            @RequestBody RequestDTO requestDTO);
+
 }

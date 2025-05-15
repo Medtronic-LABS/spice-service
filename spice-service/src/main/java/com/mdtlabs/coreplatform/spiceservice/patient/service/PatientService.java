@@ -17,6 +17,7 @@ import com.mdtlabs.coreplatform.spiceservice.common.dto.ReferralTicketDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.RequestDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.EnrollmentRequestDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.EnrollmentResponseDTO;
+import com.mdtlabs.coreplatform.spiceservice.common.dto.GeneralMedicalReviewSummaryDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.ScreeningLogRequestDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.HouseholdMemberDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.TreatmentDetailsDTO;
@@ -242,4 +243,11 @@ public interface PatientService {
      * @return PatientDTO contains patient related data.
      */
     PatientDTO getPatientById(RequestDTO request);
+
+    /**
+     * This method used to Create contact tracing follow ups for a patient .
+     * 
+     * @param summaryDTO GeneralMedicalReviewSummaryDTO Object
+     */
+    void createContactTracingFollowup(GeneralMedicalReviewSummaryDTO summaryDTO);
 }
