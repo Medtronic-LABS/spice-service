@@ -250,40 +250,77 @@ public class PatientServiceImpl implements PatientService {
     }
 
     /**
-     * Create Referral followup
+     * Creates referral follow-up activities if the patient was referred.
      *
-     * @param referralDetailsDTO - Referral details object
+     * @param referralDetailsDTO - Referral details object containing category, member ID, etc.
      */
     private void createReferralFollowUp(ReferralDetailsDTO referralDetailsDTO) {
         if (referralDetailsDTO.isReferred()) {
-            if (Constants.ICCM.equals(referralDetailsDTO.getCategory())) {
-                closeFollowUps(referralDetailsDTO, List.of(Constants.RMNCH, Constants.ICCM, Constants.CHILDHOOD_VISIT), List.of(AppointmentType.REFERRED));
-                patientStatusService.closePatientStatus(referralDetailsDTO.getMemberId(), null,
-                        List.of(Constants.RMNCH, Constants.ICCM, Constants.CHILDHOOD_VISIT),
-                        List.of(Constants.REFERRED), null, null);
-                closeFollowUps(referralDetailsDTO, List.of(Constants.ICCM, Constants.CHILDHOOD_VISIT),
-                        List.of(AppointmentType.MEDICAL_REVIEW));
-                patientStatusService.closePatientStatus(referralDetailsDTO.getMemberId(), null,
-                        List.of(Constants.ICCM, Constants.CHILDHOOD_VISIT),
-                        List.of(Constants.ON_TREATMENT), null, null);
-            } else if (Constants.RMNCH.equals(referralDetailsDTO.getCategory())) {
-                closeFollowUps(referralDetailsDTO, List.of(Constants.RMNCH, Constants.ICCM, Constants.CHILDHOOD_VISIT), List.of(AppointmentType.REFERRED));
-                patientStatusService.closePatientStatus(referralDetailsDTO.getMemberId(), null,
-                        List.of(Constants.RMNCH, Constants.ICCM, Constants.CHILDHOOD_VISIT),
-                        List.of(Constants.REFERRED), null, null);
-                closeFollowUps(referralDetailsDTO, List.of(Constants.RMNCH, Constants.ICCM, Constants.CHILDHOOD_VISIT),
-                        List.of(AppointmentType.MEDICAL_REVIEW));
-                patientStatusService.closePatientStatus(referralDetailsDTO.getMemberId(), null,
-                        List.of(Constants.RMNCH, Constants.ICCM, Constants.CHILDHOOD_VISIT),
-                        List.of(Constants.ON_TREATMENT), null, null);
-            } else if (Constants.TB.equals(referralDetailsDTO.getCategory())) {
-                closeFollowUps(referralDetailsDTO, List.of(Constants.TB), List.of(AppointmentType.MEDICAL_REVIEW, AppointmentType.REFERRED));
-                patientStatusService.closePatientStatus(referralDetailsDTO.getMemberId(), null,
-                        List.of(Constants.TB), List.of(Constants.ON_TREATMENT, Constants.REFERRED), null, null);
+            String category = referralDetailsDTO.getCategory();
+
+            switch (category) {
+                case Constants.ICCM -> handleICCMReferral(referralDetailsDTO);
+                case Constants.RMNCH -> handleRMNCHReferral(referralDetailsDTO);
+                case Constants.TB -> handleTBReferral(referralDetailsDTO);
+                case Constants.FAMILY_PLANNING_REVIEW -> handleFamilyPlanningReferral(referralDetailsDTO);
             }
+
+            // Common logic for all referred categories
             createFollowUp(referralDetailsDTO);
             patientStatusService.savePatientStatus(referralDetailsDTO);
         }
+    }
+
+    /**
+     * Handles referral follow-up logic for ICCM category.
+     */
+    private void handleICCMReferral(ReferralDetailsDTO dto) {
+        // Close referred appointments
+        closeFollowUps(dto, List.of(Constants.RMNCH, Constants.ICCM, Constants.CHILDHOOD_VISIT), List.of(AppointmentType.REFERRED));
+        patientStatusService.closePatientStatus(dto.getMemberId(), null,
+                List.of(Constants.RMNCH, Constants.ICCM, Constants.CHILDHOOD_VISIT),
+                List.of(Constants.REFERRED), null, null);
+
+        // Close medical review appointments
+        closeFollowUps(dto, List.of(Constants.ICCM, Constants.CHILDHOOD_VISIT), List.of(AppointmentType.MEDICAL_REVIEW));
+        patientStatusService.closePatientStatus(dto.getMemberId(), null,
+                List.of(Constants.ICCM, Constants.CHILDHOOD_VISIT),
+                List.of(Constants.ON_TREATMENT), null, null);
+    }
+
+    /**
+     * Handles referral follow-up logic for RMNCH category.
+     */
+    private void handleRMNCHReferral(ReferralDetailsDTO dto) {
+        // Close referred appointments
+        closeFollowUps(dto, List.of(Constants.RMNCH, Constants.ICCM, Constants.CHILDHOOD_VISIT), List.of(AppointmentType.REFERRED));
+        patientStatusService.closePatientStatus(dto.getMemberId(), null,
+                List.of(Constants.RMNCH, Constants.ICCM, Constants.CHILDHOOD_VISIT),
+                List.of(Constants.REFERRED), null, null);
+
+        // Close medical review appointments
+        closeFollowUps(dto, List.of(Constants.RMNCH, Constants.ICCM, Constants.CHILDHOOD_VISIT), List.of(AppointmentType.MEDICAL_REVIEW));
+        patientStatusService.closePatientStatus(dto.getMemberId(), null,
+                List.of(Constants.RMNCH, Constants.ICCM, Constants.CHILDHOOD_VISIT),
+                List.of(Constants.ON_TREATMENT), null, null);
+    }
+
+    /**
+     * Handles referral follow-up logic for TB category.
+     */
+    private void handleTBReferral(ReferralDetailsDTO dto) {
+        closeFollowUps(dto, List.of(Constants.TB), List.of(AppointmentType.MEDICAL_REVIEW, AppointmentType.REFERRED));
+        patientStatusService.closePatientStatus(dto.getMemberId(), null,
+                List.of(Constants.TB), List.of(Constants.ON_TREATMENT, Constants.REFERRED), null, null);
+    }
+
+    /**
+     * Handles referral follow-up logic for Family Planning category.
+     */
+    private void handleFamilyPlanningReferral(ReferralDetailsDTO dto) {
+        closeFollowUps(dto, List.of(Constants.FAMILY_PLANNING), List.of(AppointmentType.MEDICAL_REVIEW, AppointmentType.REFERRED));
+        patientStatusService.closePatientStatus(dto.getMemberId(), null,
+                List.of(Constants.FAMILY_PLANNING), List.of(Constants.REFERRED), null, null);
     }
 
     /**

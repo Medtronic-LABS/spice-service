@@ -446,72 +446,119 @@ public class MedicalReviewServiceImpl implements MedicalReviewService {
     }
 
     /**
-     * Create Medical Review followup
+     * Creates or updates follow-up and patient status records based on the category
+     * and next visit date of the medical review summary.
      *
-     * @param summaryDTO - summary object
+     * @param summaryDTO The DTO containing general medical review information.
      */
     private void createMedicalReviewFollowUp(GeneralMedicalReviewSummaryDTO summaryDTO) {
         boolean hasNextVisitDate = Objects.nonNull(summaryDTO.getNextVisitDate());
-        if (Constants.ICCM.equals(summaryDTO.getCategory())) {
-            closeFollowUps(summaryDTO.getMemberId(), List.of(Constants.RMNCH, Constants.ICCM, Constants.CHILDHOOD_VISIT),
-                    List.of(AppointmentType.REFERRED), null);
-            patientStatusService.closePatientStatus(summaryDTO.getMemberId(), null,
-                    List.of(Constants.ICCM, Constants.RMNCH, Constants.CHILDHOOD_VISIT),
-                    List.of(Constants.REFERRED), null, null);
-            if (hasNextVisitDate) {
-                summaryDTO.setType(AppointmentType.MEDICAL_REVIEW);
-                createFollowUp(summaryDTO);
-                patientStatusService.savePatientStatus(summaryDTO);
-            } else {
-                closeFollowUps(summaryDTO.getMemberId(), List.of(Constants.ICCM, Constants.CHILDHOOD_VISIT),
-                        List.of(AppointmentType.MEDICAL_REVIEW), null);
-                patientStatusService.closePatientStatus(summaryDTO.getMemberId(), null,
-                        List.of(Constants.ICCM, Constants.CHILDHOOD_VISIT),
-                        List.of(Constants.ON_TREATMENT), null, null);
-            }
-        } else if (Constants.RMNCH.equals(summaryDTO.getCategory())) {
-            closeFollowUps(summaryDTO.getMemberId(), List.of(Constants.RMNCH, Constants.ICCM, Constants.CHILDHOOD_VISIT),
-                    List.of(AppointmentType.REFERRED), null);
-            patientStatusService.closePatientStatus(summaryDTO.getMemberId(), null,
-                    List.of(Constants.ICCM, Constants.RMNCH, Constants.CHILDHOOD_VISIT),
-                    List.of(Constants.REFERRED), null, null);
-            if (hasNextVisitDate) {
-                closeFollowUps(summaryDTO.getMemberId(), List.of(Constants.RMNCH),
-                        List.of(AppointmentType.MEDICAL_REVIEW), null);
-                boolean labourDelivery = Constants.PREGNANCY_ANC_MOTHER_MEDICAL_REVIEW.equals(
-                        summaryDTO.getEncounterType());
-                summaryDTO.setType(AppointmentType.MEDICAL_REVIEW);
-                summaryDTO.setReason(labourDelivery ? Constants.PNC_VISIT : null);
-                createFollowUp(summaryDTO);
-                patientStatusService.savePatientStatus(summaryDTO);
-            }
-            if (Constants.RECOVERED.equals(summaryDTO.getPatientStatus())) {
-                closeFollowUps(summaryDTO.getMemberId(),
-                        List.of(Constants.RMNCH, Constants.ICCM, Constants.CHILDHOOD_VISIT),
-                        List.of(AppointmentType.MEDICAL_REVIEW), null);
-                patientStatusService.closePatientStatus(summaryDTO.getMemberId(), null,
-                        List.of(Constants.RMNCH, Constants.ICCM, Constants.CHILDHOOD_VISIT),
-                        List.of(Constants.ON_TREATMENT), null, null);
-            }
-        } else if (Constants.TB.equals(summaryDTO.getCategory())) {
-            closeFollowUps(summaryDTO.getMemberId(), List.of(Constants.TB), List.of(AppointmentType.REFERRED), null);
-            patientStatusService.closePatientStatus(summaryDTO.getMemberId(), null,
-                    List.of(Constants.TB), List.of(Constants.REFERRED), null, null);
-            if (hasNextVisitDate) {
-                closeFollowUps(summaryDTO.getMemberId(), List.of(Constants.TB), List.of(AppointmentType.MEDICAL_REVIEW), null);
-                patientStatusService.closePatientStatus(summaryDTO.getMemberId(), null,
-                        List.of(Constants.TB), List.of(Constants.ON_TREATMENT), null, null);
-                summaryDTO.setType(AppointmentType.MEDICAL_REVIEW);
-                createFollowUp(summaryDTO);
-                patientStatusService.savePatientStatus(summaryDTO);
-            } else {
-                closeFollowUps(summaryDTO.getMemberId(), List.of(Constants.TB, Constants.RX_BUDDY),
-                        List.of(AppointmentType.MEDICAL_REVIEW, AppointmentType.HH_VISIT, AppointmentType.REFERRED), null);
-                patientStatusService.closePatientStatus(summaryDTO.getMemberId(), null,
-                        List.of(Constants.TB), List.of(Constants.REFERRED, Constants.ON_TREATMENT), null, null);
-                rxBuddyService.closeRxBuddy(summaryDTO.getMemberId());
-            }
+
+        switch (summaryDTO.getCategory()) {
+            case Constants.ICCM -> handleIccmReferralFollowUp(summaryDTO, hasNextVisitDate);
+            case Constants.RMNCH -> handleRmnchReferralFollowUp(summaryDTO, hasNextVisitDate);
+            case Constants.TB -> handleTbReferralFollowUp(summaryDTO, hasNextVisitDate);
+            case Constants.FAMILY_PLANNING_REVIEW -> handleFamilyPlanningReferralFollowUp(summaryDTO);
         }
+    }
+
+    /**
+     * Handles ICCM-specific follow-up closure and creation based on next visit date.
+     *
+     * @param summaryDTO       The DTO containing general medical review information.
+     * @param hasNextVisitDate Whether a next visit date is specified.
+     */
+    private void handleIccmReferralFollowUp(GeneralMedicalReviewSummaryDTO summaryDTO, boolean hasNextVisitDate) {
+        closeFollowUps(summaryDTO.getMemberId(), List.of(Constants.RMNCH, Constants.ICCM, Constants.CHILDHOOD_VISIT),
+                List.of(AppointmentType.REFERRED), null);
+        patientStatusService.closePatientStatus(summaryDTO.getMemberId(), null,
+                List.of(Constants.ICCM, Constants.RMNCH, Constants.CHILDHOOD_VISIT),
+                List.of(Constants.REFERRED), null, null);
+
+        if (hasNextVisitDate) {
+            summaryDTO.setType(AppointmentType.MEDICAL_REVIEW);
+            createFollowUp(summaryDTO);
+            patientStatusService.savePatientStatus(summaryDTO);
+        } else {
+            closeFollowUps(summaryDTO.getMemberId(), List.of(Constants.ICCM, Constants.CHILDHOOD_VISIT),
+                    List.of(AppointmentType.MEDICAL_REVIEW), null);
+            patientStatusService.closePatientStatus(summaryDTO.getMemberId(), null,
+                    List.of(Constants.ICCM, Constants.CHILDHOOD_VISIT),
+                    List.of(Constants.ON_TREATMENT), null, null);
+        }
+    }
+
+    /**
+     * Handles RMNCH-specific follow-up management based on recovery status
+     * and next visit date.
+     *
+     * @param summaryDTO       The DTO containing general medical review information.
+     * @param hasNextVisitDate Whether a next visit date is specified.
+     */
+    private void handleRmnchReferralFollowUp(GeneralMedicalReviewSummaryDTO summaryDTO, boolean hasNextVisitDate) {
+        closeFollowUps(summaryDTO.getMemberId(), List.of(Constants.RMNCH, Constants.ICCM, Constants.CHILDHOOD_VISIT),
+                List.of(AppointmentType.REFERRED), null);
+        patientStatusService.closePatientStatus(summaryDTO.getMemberId(), null,
+                List.of(Constants.ICCM, Constants.RMNCH, Constants.CHILDHOOD_VISIT),
+                List.of(Constants.REFERRED), null, null);
+
+        if (hasNextVisitDate) {
+            closeFollowUps(summaryDTO.getMemberId(), List.of(Constants.RMNCH),
+                    List.of(AppointmentType.MEDICAL_REVIEW), null);
+            boolean labourDelivery = Constants.PREGNANCY_ANC_MOTHER_MEDICAL_REVIEW.equals(summaryDTO.getEncounterType());
+            summaryDTO.setType(AppointmentType.MEDICAL_REVIEW);
+            summaryDTO.setReason(labourDelivery ? Constants.PNC_VISIT : null);
+            createFollowUp(summaryDTO);
+            patientStatusService.savePatientStatus(summaryDTO);
+        }
+
+        if (Constants.RECOVERED.equals(summaryDTO.getPatientStatus())) {
+            closeFollowUps(summaryDTO.getMemberId(), List.of(Constants.RMNCH, Constants.ICCM, Constants.CHILDHOOD_VISIT),
+                    List.of(AppointmentType.MEDICAL_REVIEW), null);
+            patientStatusService.closePatientStatus(summaryDTO.getMemberId(), null,
+                    List.of(Constants.RMNCH, Constants.ICCM, Constants.CHILDHOOD_VISIT),
+                    List.of(Constants.ON_TREATMENT), null, null);
+        }
+    }
+
+    /**
+     * Handles TB-specific logic for follow-up and patient status updates
+     * depending on whether a next visit date exists.
+     *
+     * @param summaryDTO       The DTO containing general medical review information.
+     * @param hasNextVisitDate Whether a next visit date is specified.
+     */
+    private void handleTbReferralFollowUp(GeneralMedicalReviewSummaryDTO summaryDTO, boolean hasNextVisitDate) {
+        closeFollowUps(summaryDTO.getMemberId(), List.of(Constants.TB), List.of(AppointmentType.REFERRED), null);
+        patientStatusService.closePatientStatus(summaryDTO.getMemberId(), null,
+                List.of(Constants.TB), List.of(Constants.REFERRED), null, null);
+
+        if (hasNextVisitDate) {
+            closeFollowUps(summaryDTO.getMemberId(), List.of(Constants.TB), List.of(AppointmentType.MEDICAL_REVIEW), null);
+            patientStatusService.closePatientStatus(summaryDTO.getMemberId(), null,
+                    List.of(Constants.TB), List.of(Constants.ON_TREATMENT), null, null);
+            summaryDTO.setType(AppointmentType.MEDICAL_REVIEW);
+            createFollowUp(summaryDTO);
+            patientStatusService.savePatientStatus(summaryDTO);
+        } else {
+            closeFollowUps(summaryDTO.getMemberId(), List.of(Constants.TB, Constants.RX_BUDDY),
+                    List.of(AppointmentType.MEDICAL_REVIEW, AppointmentType.HH_VISIT, AppointmentType.REFERRED), null);
+            patientStatusService.closePatientStatus(summaryDTO.getMemberId(), null,
+                    List.of(Constants.TB), List.of(Constants.REFERRED, Constants.ON_TREATMENT), null, null);
+            rxBuddyService.closeRxBuddy(summaryDTO.getMemberId());
+        }
+    }
+
+    /**
+     * Handles follow-up and status closure for Family Planning review category.
+     *
+     * @param summaryDTO The DTO containing general medical review information.
+     */
+    private void handleFamilyPlanningReferralFollowUp(GeneralMedicalReviewSummaryDTO summaryDTO) {
+        closeFollowUps(summaryDTO.getMemberId(), List.of(Constants.FAMILY_PLANNING),
+                List.of(AppointmentType.REFERRED), null);
+        patientStatusService.closePatientStatus(summaryDTO.getMemberId(), null,
+                List.of(Constants.FAMILY_PLANNING), List.of(Constants.REFERRED), null, null);
     }
 
     /**
