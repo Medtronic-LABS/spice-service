@@ -684,7 +684,8 @@ public class PatientServiceImpl implements PatientService {
             if (!patientDTOS.isEmpty()) {
                 List<String> unCompletedContactTracingFollowUpMemberIds = getContactTracingFollowUpMembers(summaryDTO.getHouseholdId());
                 for (PatientDTO patientDTO : patientDTOS) {
-                    if (!summaryDTO.getMemberId().equals(patientDTO.getMemberId()) && !unCompletedContactTracingFollowUpMemberIds.contains(patientDTO.getMemberId())) {
+                    if (!summaryDTO.getMemberId().equals(patientDTO.getMemberId()) && !unCompletedContactTracingFollowUpMemberIds.contains(patientDTO.getMemberId())
+                            && !Constants.YES.equals(patientDTO.getTbConfirmationStatus())) {
                         contactTracingFollowUps.add(constructFollowUpDetails(summaryDTO, Constants.CONTACT_TRACING, Constants.CONTACT_TRACING, Constants.REASON_CONTACT_TRACING));
                     }
                 }
