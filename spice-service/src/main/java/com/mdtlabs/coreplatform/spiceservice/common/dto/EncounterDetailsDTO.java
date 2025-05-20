@@ -46,4 +46,6 @@ public class EncounterDetailsDTO {
 
     private String villageId;
 
+    private String type;
+
 }

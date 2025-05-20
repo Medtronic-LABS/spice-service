@@ -31,6 +31,8 @@ public class HIVMedicalReviewDTO {
 
     private Map<String, String> systemicExaminations;
 
+    private Map<String, String> obstetricExaminations;
+
     private List<String> comorbiditiesCoinfections;
 
     private String comorbiditiesCoinfectionsNotes;
@@ -40,6 +42,8 @@ public class HIVMedicalReviewDTO {
     private String medicalReviewType;
 
     private String artCode;
+
+    private Integer ancRegNumber;
 
     private EncounterDetailsDTO encounter;
 

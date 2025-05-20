@@ -40,6 +40,10 @@ public class ObservationDTO {
 
     private String stringValue;
 
+    private Double cd4;
+
+    private Double cd4Percentage;
+
     EncounterDetailsDTO encounter;
 
 }
