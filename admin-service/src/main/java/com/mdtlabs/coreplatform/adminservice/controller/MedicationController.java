@@ -1,6 +1,7 @@
 package com.mdtlabs.coreplatform.adminservice.controller;
 
 import java.util.List;
+import java.util.Map;
 
 import com.mdtlabs.coreplatform.adminservice.model.dto.ClassificationDTO;
 import com.mdtlabs.coreplatform.adminservice.model.dto.DosageFormDTO;
@@ -277,4 +278,16 @@ public class MedicationController {
                 HttpStatus.OK);
     }
 
+    /**
+     * <p>
+     * This method used to get all medications based on the ids given
+     * </p>
+     *
+     * @param ids The ids of medication given
+     * @return {@link Map} Map of List of medication id and medication details is returned.
+     */
+    @PostMapping("/details-by-ids")
+    public Map<Long, MedicationDTO> getMedicationDetailsByIds(@RequestBody List<Long> ids) {
+        return medicationService.getMedicationDetailsByIds(ids);
+    }
 }

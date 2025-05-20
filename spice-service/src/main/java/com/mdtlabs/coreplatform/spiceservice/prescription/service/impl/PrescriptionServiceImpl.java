@@ -11,7 +11,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Objects;
 
-import org.springframework.beans.factory.annotation.Autowired;
+import com.amazonaws.services.s3.AmazonS3;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 import org.springframework.web.multipart.MultipartFile;
@@ -24,8 +24,10 @@ import com.mdtlabs.coreplatform.commonservice.common.contexts.SelectedAppTypeCon
 import com.mdtlabs.coreplatform.commonservice.common.exception.SpiceValidation;
 import com.mdtlabs.coreplatform.commonservice.common.logger.Logger;
 import com.mdtlabs.coreplatform.commonservice.common.util.StringUtil;
+import com.mdtlabs.coreplatform.spiceservice.apiinterface.AdminServiceApiInterface;
 import com.mdtlabs.coreplatform.spiceservice.apiinterface.FhirServiceApiInterface;
 import com.mdtlabs.coreplatform.spiceservice.common.Constants;
+import com.mdtlabs.coreplatform.spiceservice.common.dto.MedicationDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.PrescriptionDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.PrescriptionHistoryDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.PrescriptionPredictionDTO;
@@ -44,6 +46,8 @@ public class PrescriptionServiceImpl implements PrescriptionService {
 
     private final FhirServiceApiInterface fhirServiceApiInterface;
 
+    private final AdminServiceApiInterface adminServiceApiInterface;
+
     private final AmazonS3 s3Client;
 
     @Value("${application.bucket.name}")
@@ -52,8 +56,10 @@ public class PrescriptionServiceImpl implements PrescriptionService {
     @Value("${application.bucket.signature-folder}")
     private String signatureBucket;
 
-    public PrescriptionServiceImpl(FhirServiceApiInterface fhirServiceApiInterface, AmazonS3 s3Client) {
+    public PrescriptionServiceImpl(FhirServiceApiInterface fhirServiceApiInterface, AmazonS3 s3Client,
+                                   AdminServiceApiInterface adminServiceApiInterface) {
         this.fhirServiceApiInterface = fhirServiceApiInterface;
+        this.adminServiceApiInterface = adminServiceApiInterface;
         this.s3Client = s3Client;
     }
 
@@ -72,6 +78,7 @@ public class PrescriptionServiceImpl implements PrescriptionService {
                 prescriptionRequestDTO.getEncounter().getPatientReference());
         prescriptionRequestDTO.setSignature(signature);
         prescriptionRequestDTO.setSignatureFile(null);
+        setMedicationName(prescriptionRequestDTO);
         if (Constants.NON_COMMUNITY.equals(SelectedAppTypeContextHolder.get())) {
             return fhirServiceApiInterface.updateNcdPrescriptionRequest(CommonUtil.getAuthToken(), CommonUtil.getClient(), prescriptionRequestDTO);
         } else {
@@ -131,7 +138,9 @@ public class PrescriptionServiceImpl implements PrescriptionService {
      */
     @Override
     public PrescriptionHistoryDTO getPrescribedDetails(RequestDTO request) {
-        return fhirServiceApiInterface.getPrescribedDetails(CommonUtil.getAuthToken(), CommonUtil.getClient(), CommonUtil.getTenantId(), request);
+        PrescriptionHistoryDTO prescriptionHistoryDTO = fhirServiceApiInterface.getPrescribedDetails(CommonUtil.getAuthToken(), CommonUtil.getClient(), CommonUtil.getTenantId(), request);
+        getMedicationName(prescriptionHistoryDTO.getPrescriptions());
+        return prescriptionHistoryDTO;
     }
 
     /**
@@ -140,11 +149,14 @@ public class PrescriptionServiceImpl implements PrescriptionService {
     @ConfigureAppType
     @Override
     public List<PrescriptionDTO> getPrescriptions(RequestDTO requestDTO) {
+        List<PrescriptionDTO> prescriptions;
         if (Constants.NON_COMMUNITY.equals(SelectedAppTypeContextHolder.get())) {
-            return fhirServiceApiInterface.getNcdPrescriptions(CommonUtil.getAuthToken(), CommonUtil.getClient(), requestDTO);
+            prescriptions = fhirServiceApiInterface.getNcdPrescriptions(CommonUtil.getAuthToken(), CommonUtil.getClient(), requestDTO);
         } else {
-            return fhirServiceApiInterface.getPrescriptions(CommonUtil.getAuthToken(), CommonUtil.getClient(), requestDTO);
+            prescriptions = fhirServiceApiInterface.getPrescriptions(CommonUtil.getAuthToken(), CommonUtil.getClient(), requestDTO);
         }
+        getMedicationName(prescriptions);
+        return prescriptions;
     }
 
     /**
@@ -187,5 +199,65 @@ public class PrescriptionServiceImpl implements PrescriptionService {
     @Override
     public PrescriptionPredictionDTO getPrescriptionPrediction(RequestDTO request) {
         return fhirServiceApiInterface.getPrescriptionPrediction(CommonUtil.getAuthToken(), CommonUtil.getClient(), request);
+    }
+
+    /**
+     * The medication IDs from each PrescriptionDTO object in the list,
+     * filters out any null values, converts them to Long, and collects
+     * them into a new list called medicationIds  and concat
+     * the medication name with dosage form.
+     *
+     * @param prescriptions The list of prescriptions are given
+     **/
+    private void getMedicationName(List<PrescriptionDTO> prescriptions) {
+        if (Objects.nonNull(prescriptions) && !prescriptions.isEmpty()) {
+            List<Long> medicationIds = prescriptions.stream()
+                    .map(PrescriptionDTO::getMedicationId)
+                    .filter(Objects::nonNull)
+                    .map(Long::valueOf)
+                    .toList();
+            Map<Long, MedicationDTO> medicationNames = adminServiceApiInterface
+                    .getMedicationDetailsByIds(CommonUtil.getAuthToken(), CommonUtil.getClient(), medicationIds);
+            prescriptions.forEach(
+                    prescription -> {
+                        if (Objects.nonNull(prescription.getMedicationId())
+                                && Objects.nonNull(medicationNames.get(Long.valueOf(prescription.getMedicationId())))) {
+                            MedicationDTO medicationDTO = medicationNames.get(Long.valueOf(prescription.getMedicationId()));
+                            prescription.setMedicationName(StringUtil.getCommaSeparatedValues(
+                                    List.of(medicationDTO.getName(), medicationDTO.getDosageFormName())));
+                        }
+                    }
+            );
+        }
+    }
+
+    /**
+     * The medication IDs from each PrescriptionDTO object in the list,
+     * filters out any null values, converts them to Long, and collects
+     * them into a new list called medicationIds and concat
+     * the medication name with dosage form.
+     *
+     * @param prescriptionRequestDTO The saved prescription is given
+     **/
+    private void setMedicationName(PrescriptionRequestDTO prescriptionRequestDTO) {
+        if (Objects.nonNull(prescriptionRequestDTO.getPrescriptions()) &&
+                !prescriptionRequestDTO.getPrescriptions().isEmpty()) {
+            List<Long> medicationIds = prescriptionRequestDTO.getPrescriptions().stream()
+                    .map(PrescriptionDTO::getMedicationId)
+                    .filter(Objects::nonNull)
+                    .map(Long::valueOf)
+                    .toList();
+            Map<Long, MedicationDTO> medicationNames = adminServiceApiInterface
+                    .getMedicationDetailsByIds(CommonUtil.getAuthToken(), CommonUtil.getClient(), medicationIds);
+            prescriptionRequestDTO.getPrescriptions().forEach(
+                    prescriptionDTO -> {
+                        if (Objects.nonNull(prescriptionDTO.getMedicationId())
+                                && Objects.nonNull(medicationNames.get(Long.valueOf(prescriptionDTO.getMedicationId())))) {
+                            prescriptionDTO.setMedicationName(medicationNames.get(
+                                    Long.valueOf(prescriptionDTO.getMedicationId())).getName());
+                        }
+                    }
+            );
+        }
     }
 }
