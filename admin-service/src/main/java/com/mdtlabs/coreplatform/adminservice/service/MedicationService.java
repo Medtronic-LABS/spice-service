@@ -1,6 +1,7 @@
 package com.mdtlabs.coreplatform.adminservice.service;
 
 import java.util.List;
+import java.util.Map;
 
 import com.mdtlabs.coreplatform.adminservice.message.SuccessResponse;
 import com.mdtlabs.coreplatform.adminservice.model.dto.ClassificationDTO;
@@ -207,4 +208,13 @@ public interface MedicationService {
      */
     ResponseListDTO<MedicationDTO> getMedicationsByGroup(SearchRequestDTO request);
 
+    /**
+     * <p>
+     * This method used to get all medications based on the ids given
+     * </p>
+     *
+     * @param ids The ids of medication given
+     * @return {@link Map} Map of List of medication id and medication details is returned.
+     */
+    Map<Long, MedicationDTO> getMedicationDetailsByIds(List<Long> ids);
 }

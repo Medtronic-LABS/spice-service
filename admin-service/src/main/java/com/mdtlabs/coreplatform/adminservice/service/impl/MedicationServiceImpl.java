@@ -2,10 +2,11 @@ package com.mdtlabs.coreplatform.adminservice.service.impl;
 
 import java.util.ArrayList;
 import java.util.Arrays;
+import java.util.HashMap;
 import java.util.HashSet;
 import java.util.List;
+import java.util.Map;
 import java.util.Objects;
-import java.util.Optional;
 import java.util.Set;
 import java.util.UUID;
 import java.util.stream.Collectors;
@@ -14,6 +15,7 @@ import org.apache.commons.lang3.StringUtils;
 import org.modelmapper.Conditions;
 import org.modelmapper.ModelMapper;
 import org.modelmapper.TypeToken;
+import org.modelmapper.convention.MatchingStrategies;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
@@ -42,7 +44,6 @@ import com.mdtlabs.coreplatform.commonservice.common.exception.DataNotFoundExcep
 import com.mdtlabs.coreplatform.commonservice.common.logger.Logger;
 import com.mdtlabs.coreplatform.commonservice.common.model.dto.ResponseListDTO;
 import com.mdtlabs.coreplatform.commonservice.common.model.dto.SearchRequestDTO;
-import com.mdtlabs.coreplatform.commonservice.common.model.entity.BaseEntity;
 import com.mdtlabs.coreplatform.commonservice.common.util.Pagination;
 import com.mdtlabs.coreplatform.commonservice.common.util.StringUtil;
 
@@ -401,7 +402,7 @@ public class MedicationServiceImpl implements MedicationService {
             medicationDTO.setId(medication.getId());
             medicationDTO.setBrandId(medication.getBrandId());
             medicationDTO.setClassificationId(medication.getClassificationId());
-            medicationDTO.setName(medication.getName());
+            medicationDTO.setName(StringUtil.getCommaSeparatedValues(List.of(medication.getName(), medication.getDosageFormName())));
             medicationDTO.setDosageFormId(medication.getDosageFormId());
             medicationDTO.setCountryId(medication.getCountryId());
             medicationDTO.setDosageFormName(medication.getDosageFormName());
@@ -463,5 +464,18 @@ public class MedicationServiceImpl implements MedicationService {
      */
     public String getUniqueId(String groupName) {
         return StringUtil.concatString(UUID.randomUUID().toString(),Constants.UNDER_SCORE,groupName);
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    public Map<Long, MedicationDTO> getMedicationDetailsByIds(List<Long> ids) {
+        List<Medication> medications = medicationRepository.getAllMedicationsByIds(ids);
+        Map<Long, MedicationDTO> medicationNames = new HashMap<>();
+        mapper.getConfiguration().setMatchingStrategy(MatchingStrategies.STRICT);
+        medications.forEach(medication ->
+                medicationNames.put(medication.getId(), mapper.map(medication, MedicationDTO.class))
+        );
+        return medicationNames;
     }
 }

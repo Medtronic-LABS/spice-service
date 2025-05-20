@@ -8,13 +8,17 @@ import java.util.Objects;
 
 import com.mdtlabs.coreplatform.commonservice.common.MessageValidator;
 import com.mdtlabs.coreplatform.commonservice.common.util.DateUtil;
+import com.mdtlabs.coreplatform.commonservice.common.util.StringUtil;
+import com.mdtlabs.coreplatform.spiceservice.apiinterface.AdminServiceApiInterface;
 import com.mdtlabs.coreplatform.spiceservice.common.Constants;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.ConfirmDiagnosisDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.FamilyPlanningContraceptiveDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.FollowUpDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.MedicalReviewTBDTO;
+import com.mdtlabs.coreplatform.spiceservice.common.dto.MedicationDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.NeonateDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.PatientDTO;
+import com.mdtlabs.coreplatform.spiceservice.common.dto.PrescriptionDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.TBSummaryDetailsDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.BirthHistoryDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.GeneralMedicalReviewDTO;
@@ -85,10 +89,12 @@ public class MedicalReviewServiceImpl implements MedicalReviewService {
 
     private final PatientService patientService;
 
+    private final AdminServiceApiInterface adminServiceApiInterface;
+
     public MedicalReviewServiceImpl(FhirServiceApiInterface fhirServiceApiInterface, FollowUpService followUpService,
                                     CallRegisterRepository callRegisterRepository, CustomizedModulesService customizedModulesService,
                                     StaticDataService staticDataService, RxBuddyServiceImpl rxBuddyService, PatientStatusService patientStatusService,
-                                    PatientService patientService) {
+                                    PatientService patientService, AdminServiceApiInterface adminServiceApiInterface) {
         this.fhirServiceApiInterface = fhirServiceApiInterface;
         this.followUpService = followUpService;
         this.callRegisterRepository = callRegisterRepository;
@@ -97,6 +103,7 @@ public class MedicalReviewServiceImpl implements MedicalReviewService {
         this.rxBuddyService = rxBuddyService;
         this.patientStatusService = patientStatusService;
         this.patientService = patientService;
+        this.adminServiceApiInterface = adminServiceApiInterface;
     }
 
     /**
@@ -124,8 +131,12 @@ public class MedicalReviewServiceImpl implements MedicalReviewService {
      */
     @Override
     public GeneralMedicalReviewSummaryDetailsDTO getGeneralMedicalReviewDetails(RequestDTO requestDTO) {
-        return fhirServiceApiInterface.getIccmGeneralMedialReview(CommonUtil.getAuthToken(), CommonUtil.getClient(),
+        GeneralMedicalReviewSummaryDetailsDTO generalMedicalReviewSummaryDetailsDTO = fhirServiceApiInterface.getIccmGeneralMedialReview(CommonUtil.getAuthToken(), CommonUtil.getClient(),
                 requestDTO);
+        if (Objects.nonNull(generalMedicalReviewSummaryDetailsDTO)) {
+            getMedicationName(generalMedicalReviewSummaryDetailsDTO.getPrescriptions());
+        }
+        return generalMedicalReviewSummaryDetailsDTO;
     }
 
     /**
@@ -274,8 +285,12 @@ public class MedicalReviewServiceImpl implements MedicalReviewService {
      */
     @Override
     public IccmResponseDTO getIccmUnder2MSummary(MedicalReviewRequestDTO requestDTO) {
-        return fhirServiceApiInterface.getIccmUnder2MSummary(CommonUtil.getAuthToken(), CommonUtil.getClient(),
+        IccmResponseDTO iccmResponseDTO = fhirServiceApiInterface.getIccmUnder2MSummary(CommonUtil.getAuthToken(), CommonUtil.getClient(),
                 requestDTO);
+        if (Objects.nonNull(iccmResponseDTO)) {
+            getMedicationName(iccmResponseDTO.getPrescriptions());
+        }
+        return iccmResponseDTO;
     }
 
     /**
@@ -352,8 +367,12 @@ public class MedicalReviewServiceImpl implements MedicalReviewService {
      */
     @Override
     public MedicalReviewPregnancySummaryDetailsDTO getPregnancyMedicalReviewDetails(RequestDTO requestDTO) {
-        return fhirServiceApiInterface.getPregnancyMedicalReviewDetails(CommonUtil.getAuthToken(), CommonUtil.getClient(),
+        MedicalReviewPregnancySummaryDetailsDTO summaryDetailsDTO = fhirServiceApiInterface.getPregnancyMedicalReviewDetails(CommonUtil.getAuthToken(), CommonUtil.getClient(),
                 requestDTO);
+        if (Objects.nonNull(summaryDetailsDTO)) {
+            getMedicationName(summaryDetailsDTO.getPrescriptions());
+        }
+        return summaryDetailsDTO;
     }
 
     /**
@@ -361,8 +380,12 @@ public class MedicalReviewServiceImpl implements MedicalReviewService {
      */
     @Override
     public TBSummaryDetailsDTO getTBMedicalReviewDetails(RequestDTO requestDTO) {
-        return fhirServiceApiInterface.getTBMedicalReviewDetails(CommonUtil.getAuthToken(), CommonUtil.getClient(),
+        TBSummaryDetailsDTO summaryDetailsDTO = fhirServiceApiInterface.getTBMedicalReviewDetails(CommonUtil.getAuthToken(), CommonUtil.getClient(),
                 requestDTO);
+        if (Objects.nonNull(summaryDetailsDTO)) {
+            getMedicationName(summaryDetailsDTO.getPrescriptions());
+        }
+        return summaryDetailsDTO;
     }
 
     /**
@@ -370,7 +393,11 @@ public class MedicalReviewServiceImpl implements MedicalReviewService {
      */
     @Override
     public PncMedicalReviewDTO getPNCMedicalReviewDetails(RequestDTO requestDTO) {
-        return fhirServiceApiInterface.getPncDetails(CommonUtil.getAuthToken(), CommonUtil.getClient(), requestDTO);
+        PncMedicalReviewDTO summaryDetailsDTO = fhirServiceApiInterface.getPncDetails(CommonUtil.getAuthToken(), CommonUtil.getClient(), requestDTO);
+        if (Objects.nonNull(summaryDetailsDTO) && Objects.nonNull(summaryDetailsDTO.getPncMother())) {
+            getMedicationName(summaryDetailsDTO.getPncMother().getPrescriptions());
+        }
+        return summaryDetailsDTO;
     }
 
     /**
@@ -621,8 +648,12 @@ public class MedicalReviewServiceImpl implements MedicalReviewService {
      * {@inheritDoc}
      */
     public MotherNeonateDTO getLabourMotherAndNeonateDetails(RequestDTO requestDTO) {
-        return fhirServiceApiInterface.getLabourMotherAndNeonateDetails(CommonUtil.getAuthToken(), CommonUtil.getClient(),
+        MotherNeonateDTO summaryDetailsDTO = fhirServiceApiInterface.getLabourMotherAndNeonateDetails(CommonUtil.getAuthToken(), CommonUtil.getClient(),
                 requestDTO);
+        if (Objects.nonNull(summaryDetailsDTO) && Objects.nonNull(summaryDetailsDTO.getMotherDTO())) {
+            getMedicationName(summaryDetailsDTO.getMotherDTO().getPrescriptions());
+        }
+        return summaryDetailsDTO;
     }
 
     /**
@@ -881,5 +912,31 @@ public class MedicalReviewServiceImpl implements MedicalReviewService {
     public FamilyPlanningContraceptiveDTO getFamilyPlanningDetails(FamilyPlanningContraceptiveDTO request) {
         return fhirServiceApiInterface.getFamilyPlanningDetails(CommonUtil.getAuthToken(), CommonUtil.getClient(),
                 request);
+    }
+
+    /**
+     * The medication IDs from each PrescriptionDTO object in the list,
+     * filters out any null values, converts them to Long, and collects
+     * them into a new list called medicationIds.
+     *
+     * @param prescriptions The list of prescriptions are given
+     **/
+    private void getMedicationName(List<PrescriptionDTO> prescriptions) {
+        if (Objects.nonNull(prescriptions) && !prescriptions.isEmpty()) {
+            List<Long> medicationIds = prescriptions.stream()
+                    .map(PrescriptionDTO::getMedicationId)
+                    .filter(Objects::nonNull)
+                    .map(Long::valueOf)
+                    .toList();
+            Map<Long, MedicationDTO> medicationNames = adminServiceApiInterface.getMedicationDetailsByIds(CommonUtil.getAuthToken(), CommonUtil.getClient(), medicationIds);
+            prescriptions.forEach(
+                    prescription -> {
+                        if (Objects.nonNull(prescription.getMedicationId()) && Objects.nonNull(medicationNames.get(Long.valueOf(prescription.getMedicationId())))) {
+                            MedicationDTO medicationDTO = medicationNames.get(Long.valueOf(prescription.getMedicationId()));
+                            prescription.setMedicationName(StringUtil.getCommaSeparatedValues(List.of(medicationDTO.getName(), medicationDTO.getDosageFormName())));
+                        }
+                    }
+            );
+        }
     }
 }

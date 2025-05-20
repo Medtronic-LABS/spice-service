@@ -4,6 +4,7 @@ import java.util.List;
 import java.util.Map;
 
 import com.mdtlabs.coreplatform.spiceservice.common.dto.LabTestCustomizationDTO;
+import com.mdtlabs.coreplatform.spiceservice.common.dto.MedicationDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.RegionCustomizationDTO;
 import org.springframework.cloud.openfeign.FeignClient;
 
@@ -16,10 +17,7 @@ import com.mdtlabs.coreplatform.commonservice.common.Constants;
 import com.mdtlabs.coreplatform.commonservice.common.model.dto.VillageDTO;
 import com.mdtlabs.coreplatform.commonservice.common.model.entity.ClinicalWorkflow;
 import com.mdtlabs.coreplatform.commonservice.common.model.dto.SearchRequestDTO;
-import com.mdtlabs.coreplatform.commonservice.common.model.dto.VillageDTO;
-import com.mdtlabs.coreplatform.commonservice.common.model.entity.ClinicalWorkflow;
 import com.mdtlabs.coreplatform.commonservice.common.model.entity.CountryCustomization;
-import com.mdtlabs.coreplatform.commonservice.common.model.entity.District;
 import com.mdtlabs.coreplatform.commonservice.common.model.entity.HealthFacility;
 import com.mdtlabs.coreplatform.commonservice.common.model.entity.Program;
 import com.mdtlabs.coreplatform.commonservice.common.model.entity.WorkflowCustomization;
@@ -241,4 +239,19 @@ public interface AdminServiceApiInterface {
      */
     @PostMapping("/data/villages/{countryId}")
     List<VillageDTO> getVillagesByCountryId(@RequestHeader(Constants.AUTHORIZATION) String authorization, @RequestHeader(Constants.CLIENT) String client, @PathVariable("countryId") Long countryId);
+
+    /**
+     * <p>
+     * This method used to get all medications based on the ids given
+     * </p>
+     *
+     * @param authorization The authorization token provided in the "Authorization" header.
+     * @param client        The client information provided in the "client" header.
+     * @param ids           The ids of medication given
+     * @return {@link Map} Map of List of medication id and medication details is returned.
+     */
+    @PostMapping("/medication/details-by-ids")
+    Map<Long, MedicationDTO> getMedicationDetailsByIds(@RequestHeader(Constants.AUTHORIZATION) String authorization,
+                                                       @RequestHeader(Constants.CLIENT) String client,
+                                                       @RequestBody List<Long> ids);
 }
