@@ -464,4 +464,15 @@ public interface MedicalReviewService {
      * @return        - Returns family planning details.
      */
     FamilyPlanningContraceptiveDTO getFamilyPlanningDetails(FamilyPlanningContraceptiveDTO request);
+
+    /**
+     * <p>
+     * Creates the emtct visit status.
+     * </p>
+     *
+     * @param observationDTO The {@link ObservationDTO} - Contains the emtct visit status details.
+     * @return {@link ObservationDTO} - Emtct visit status details
+     */
+    ObservationDTO createEmtctVisitStatus(ObservationDTO observationDTO);
+
 }

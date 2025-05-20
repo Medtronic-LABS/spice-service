@@ -939,4 +939,13 @@ public class MedicalReviewServiceImpl implements MedicalReviewService {
             );
         }
     }
+
+    /**
+     * {@inheritDoc}
+     */
+    @Override
+    public ObservationDTO createEmtctVisitStatus(ObservationDTO observationDTO) {
+        return fhirServiceApiInterface.createEmtctVisitStatus(CommonUtil.getAuthToken(), CommonUtil.getClient(),
+                observationDTO);
+    }
 }

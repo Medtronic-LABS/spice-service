@@ -1984,4 +1984,19 @@ public interface FhirServiceApiInterface {
                                             @RequestHeader(Constants.CLIENT) String client,
                                             @RequestBody RequestDTO requestDTO);
 
+    /**
+     * <p>
+     * This method is used to create the EMTCT visit status.
+     * </p>
+     *
+     * @param token          {@link String} This authorization token from the request header.
+     * @param client         {@link String} It is from the request header.
+     * @param observationDTO {@link ObservationDTO} It contains the  necessary information for the EMTCT visit status.
+     * @return A {@link ObservationDTO} object is being returned
+     */
+    @PostMapping("/medical-review/emtct-visit/create")
+    ObservationDTO createEmtctVisitStatus(@RequestHeader(Constants.AUTHORIZATION_HEADER) String token,
+                                          @RequestHeader(Constants.CLIENT) String client,
+                                          @RequestBody ObservationDTO observationDTO);
+
 }

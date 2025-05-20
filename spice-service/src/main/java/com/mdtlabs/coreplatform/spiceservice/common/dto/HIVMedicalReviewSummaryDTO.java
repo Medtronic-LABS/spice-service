@@ -23,9 +23,15 @@ public class HIVMedicalReviewSummaryDTO {
 
     private List<String> presentingComplaints;
 
+    private String presentingComplaintsNotes;
+
     private Map<String,String> systemicExaminations;
 
+    private Map<String, String> obstetricExaminations;
+
     private List<String> comorbiditiesCoinfections;
+
+    private String comorbiditiesCoinfectionsNotes;
 
     private List<PrescriptionDTO> prescriptions;
 

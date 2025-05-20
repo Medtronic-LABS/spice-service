@@ -662,5 +662,20 @@ public class MedicalReviewController {
     public SuccessResponse<FamilyPlanningContraceptiveDTO> getFamilyPlanningDetails(@RequestBody FamilyPlanningContraceptiveDTO request) {
         return new SuccessResponse<>(SuccessCode.GOT_MEDICAL_REVIEW_DETAILS, medicalReviewService.getFamilyPlanningDetails(request), HttpStatus.OK) ;
     }
+
+    /**
+     * <p>
+     *  create emtct visit status in observation vitals and component
+     * </p>
+     *
+     * @param observationDTO ObservationDTO
+     * @return SuccessResponse<ObservationDTO>
+     */
+    @PostMapping("/emtct-visit/create")
+    public SuccessResponse<ObservationDTO> createEmtctVisitStatus(@RequestBody ObservationDTO observationDTO) {
+        return new SuccessResponse<>(SuccessCode.EMTCT_VISIT_STATUS_CREATED,
+                medicalReviewService.createEmtctVisitStatus(observationDTO), HttpStatus.OK);
+    }
+
 }
 

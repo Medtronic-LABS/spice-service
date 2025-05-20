@@ -317,6 +317,7 @@ public class StaticDataController {
                 Constants.WHO_CLINICAL_STAGE, Constants.PRESENTING_COMPLAINTS, Constants.SYSTEMIC_EXAMINATION,
                 Constants.META_COMORBIDITIES, Constants.DISEASE, Constants.PATIENT_TYPE, Constants.PATIENT_STATUS,
                 Constants.TB_STATUS, Constants.EMTCT_ENTRY_POINT, Constants.EMTCT_VISIT_STATUS,
+                Constants.OBSTETRIC_EXAMINATION,
                 Constants.MATERNAL_OUTCOME, Constants.HIV_TEST_RESULTS, Constants.HIV_PREGANANCY_BREAST_FEEDING_STATUS,
                 Constants.AHD_STATUS, Constants.DSD_STATUS, Constants.HIV_SYPILLIS_DUO_TEST, Constants.HBS_AG_TEST,
                 Constants.EMTCT_AHD_STATUS);
