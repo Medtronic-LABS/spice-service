@@ -220,7 +220,7 @@ public class PatientDetailsDTO {
 
     private String entryPoint;
 
-    private Integer ancRegNumber;
+    private int ancRegNumber;
 
     private Date emtctEnrollDate;
 

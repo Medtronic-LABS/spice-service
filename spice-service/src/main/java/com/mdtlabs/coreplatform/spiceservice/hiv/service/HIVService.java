@@ -3,6 +3,7 @@ package com.mdtlabs.coreplatform.spiceservice.hiv.service;
 import java.util.List;
 import java.util.Map;
 
+import com.mdtlabs.coreplatform.spiceservice.common.ViralLoadDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.HIVMedicalReviewDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.HIVMedicalReviewSummaryDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.HIVScreeningDTO;
@@ -89,5 +90,26 @@ public interface HIVService {
      */
     HIVMedicalReviewSummaryDTO getMedicalReviewDetails(RequestDTO requestDTO);
 
+    /**
+     * Retrieves the details of viral load tests.
+     * <p>
+     * This method accepts a {@link RequestDTO} object and returns the details of the specified viral load tests.
+     * </p>
+     *
+     * @param requestDTO The request details as a {@link RequestDTO} object.
+     * @return The details of the specified viral load tests as a list of {@link ViralLoadDTO} objects.
+     */
+    List<ViralLoadDTO> getViralLoads(RequestDTO requestDTO);
+
+    /**
+     * Checks if a viral load test is recommended.
+     * <p>
+     * This method accepts a {@link RequestDTO} object and returns a boolean indicating whether a viral load test is recommended.
+     * </p>
+     *
+     * @param requestDTO The request details as a {@link RequestDTO} object.
+     * @return A boolean indicating whether a viral load test is recommended.
+     */
+    Boolean isViralLoadTestRecommended(RequestDTO requestDTO);
 
 }

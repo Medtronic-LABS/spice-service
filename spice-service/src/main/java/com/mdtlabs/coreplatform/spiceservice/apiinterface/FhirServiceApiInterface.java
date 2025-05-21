@@ -15,6 +15,7 @@ import org.springframework.web.bind.annotation.RequestHeader;
 import com.mdtlabs.coreplatform.commonservice.common.Constants;
 import com.mdtlabs.coreplatform.commonservice.common.model.dto.UserResponseDTO;
 import com.mdtlabs.coreplatform.spiceservice.FeignConfig;
+import com.mdtlabs.coreplatform.spiceservice.common.ViralLoadDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.AssessmentDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.BioDataDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.BirthHistoryDTO;
@@ -1999,4 +2000,34 @@ public interface FhirServiceApiInterface {
                                           @RequestHeader(Constants.CLIENT) String client,
                                           @RequestBody ObservationDTO observationDTO);
 
+
+    /**
+     * <p>
+     * This method is used to get the viral load details.
+     * </p>
+     *
+     * @param token      {@link String} This authorization token from the request header.
+     * @param client     {@link String} It is from the request header.
+     * @param requestDTO {@link RequestDTO} It contains the  necessary information for the viral load details.
+     * @return A {@link List<ViralLoadDTO>} object is being returned
+     */
+    @PostMapping("/hiv/viral-load/list")
+    List<ViralLoadDTO> getViralLoads(@RequestHeader(Constants.AUTHORIZATION_HEADER) String token,
+                                     @RequestHeader(Constants.CLIENT) String client,
+                                     @RequestBody RequestDTO requestDTO);
+
+    /**
+     *  <p>
+     * This method is used to get the viral load details.
+     * </p>
+     *
+     * @param token      {@link String} This authorization token from the request header.
+     * @param client     {@link String} It is from the request header.
+     * @param requestDTO {@link RequestDTO} It contains the  necessary information for the viral load details.
+     * @return A {@link List<ObservationDTO>} object is being returned
+     */
+    @PostMapping("/hiv/viral-load/test-needed")
+    Boolean isViralLoadTestRecommended(@RequestHeader(Constants.AUTHORIZATION_HEADER) String token,
+                                       @RequestHeader(Constants.CLIENT) String client,
+                                       @RequestBody RequestDTO requestDTO);
 }

@@ -9,6 +9,7 @@ import org.springframework.stereotype.Service;
 import com.mdtlabs.coreplatform.commonservice.common.CommonUtil;
 import com.mdtlabs.coreplatform.commonservice.common.exception.DataNotAcceptableException;
 import com.mdtlabs.coreplatform.spiceservice.apiinterface.FhirServiceApiInterface;
+import com.mdtlabs.coreplatform.spiceservice.common.ViralLoadDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.HIVMedicalReviewDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.HIVMedicalReviewSummaryDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.HIVScreeningDTO;
@@ -79,6 +80,22 @@ public class HIVServiceImpl implements HIVService {
     public HIVMedicalReviewSummaryDTO getMedicalReviewDetails(RequestDTO requestDTO) {
         return fhirServiceApiInterface.getMedicalReviewDetails(CommonUtil.getAuthToken(),
                 CommonUtil.getClient(), requestDTO);
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    @Override
+    public List<ViralLoadDTO> getViralLoads(RequestDTO requestDTO) {
+        return fhirServiceApiInterface.getViralLoads(CommonUtil.getAuthToken(), CommonUtil.getClient(),requestDTO);
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    @Override
+    public Boolean isViralLoadTestRecommended(RequestDTO requestDTO) {
+        return fhirServiceApiInterface.isViralLoadTestRecommended(CommonUtil.getAuthToken(), CommonUtil.getClient(),requestDTO);
     }
 
 }

@@ -314,7 +314,7 @@ public class StaticDataController {
     public SuccessResponse<StaticMetaDataResponseDTO> getStaticMetaDataForHIV() {
         List<String> metaNames = List.of(Constants.POPULATION_TYPE, Constants.HIV_HISTORY, Constants.HIV_TEST_DURATIONS,
                 Constants.ENTRY_POINT, Constants.ESTABLISHED_MODELS, Constants.NON_ESTABLISHED_MODELS,
-                Constants.WHO_CLINICAL_STAGE, Constants.PRESENTING_COMPLAINTS, Constants.SYSTEMIC_EXAMINATION,
+                Constants.WHO_CLINICAL_STAGE, Constants.PRESENTING_COMPLAINTS, Constants.OBSTETRIC_EXAMINATION, Constants.SYSTEMIC_EXAMINATION,
                 Constants.META_COMORBIDITIES, Constants.DISEASE, Constants.PATIENT_TYPE, Constants.PATIENT_STATUS,
                 Constants.TB_STATUS, Constants.EMTCT_ENTRY_POINT, Constants.EMTCT_VISIT_STATUS,
                 Constants.OBSTETRIC_EXAMINATION,

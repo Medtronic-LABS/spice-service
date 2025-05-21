@@ -29,6 +29,8 @@ public class HIVMedicalReviewSummaryDTO {
 
     private Map<String, String> obstetricExaminations;
 
+    private String obstetricExaminationNotes;
+
     private List<String> comorbiditiesCoinfections;
 
     private String comorbiditiesCoinfectionsNotes;
@@ -38,5 +40,7 @@ public class HIVMedicalReviewSummaryDTO {
     private List<LabTestDTO> investigations;
 
     private List<Map<String, String>> summaryStatus;
+
+    private String clinicalNotes;
 
 }

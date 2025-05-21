@@ -9,6 +9,7 @@ import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
+import com.mdtlabs.coreplatform.spiceservice.common.ViralLoadDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.HIVMedicalReviewDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.HIVMedicalReviewSummaryDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.HIVScreeningDTO;
@@ -130,5 +131,19 @@ public class HIVController {
                 hivService.getMedicalReviewDetails(requestDTO), HttpStatus.OK);
     }
 
+    /**
+     * Retrieves the details of viral load tests.
+     * <p>
+     * Accepts a {@link RequestDTO} object and returns the details of the specified viral load tests.
+     * </p>
+     *
+     * @param requestDTO The request details as a {@link RequestDTO} object.
+     * @return The details of the specified viral load tests as a list of {@link ViralLoadDTO} objects.
+     */
+    @PostMapping("/viral-load/list")
+    public SuccessResponse<List<ViralLoadDTO>> getViralLoads(@RequestBody RequestDTO requestDTO) {
+        return new SuccessResponse<>(SuccessCode.GOT_VIRAL_LOAD_TEST, hivService.getViralLoads(requestDTO),
+                HttpStatus.OK);
+    }
 
 }
