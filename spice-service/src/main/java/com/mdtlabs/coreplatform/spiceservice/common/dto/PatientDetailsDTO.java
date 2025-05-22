@@ -224,6 +224,8 @@ public class PatientDetailsDTO {
 
     private Date emtctEnrollDate;
 
+    private Boolean isEmtctFlow;
+
     public int getAge() {
         if (Objects.isNull(this.age) && Objects.nonNull(this.dateOfBirth)) {
             Calendar birthCalendar = Calendar.getInstance();
