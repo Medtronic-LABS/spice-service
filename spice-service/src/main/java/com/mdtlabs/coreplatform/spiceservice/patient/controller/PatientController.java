@@ -272,6 +272,17 @@ public class PatientController {
     }
 
     /**
+     * Retrieves the latest pregnancy details for a patient based on the provided request.
+     *
+     * @param request the request object containing required data to fetch pregnancy details
+     * @return a PregnancyDetailsDTO object containing the latest pregnancy details
+     */
+    @PostMapping("/pregnancy-details")
+    public PregnancyDetailsDTO getLatestPregnancyDetails(@RequestBody RequestDTO request) {
+        return patientService.getLatestPregnancyDetails(request);
+    }
+
+    /**
      * Create pregnancy details to the patient.
      *
      * @param pregnancyDetailsDTO {@link PregnancyDetailsDTO} containing pregnancy details.

@@ -112,4 +112,9 @@ public class PregnancyDetailsDTO {
     private Boolean isDangerSymptoms;
 
     private String patientVisitId;
+
+    private List<String> pregnancyHistory;
+
+    private Integer ancVisitNumber;
+
 }

@@ -4,6 +4,8 @@ import java.util.List;
 import java.util.Map;
 import java.util.Set;
 
+import org.springframework.web.bind.annotation.RequestBody;
+
 import com.mdtlabs.coreplatform.spiceservice.common.dto.ConfirmDiagnosisDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.DiagnosisDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.DiagnosisDTO.DiseaseDTO;
@@ -140,6 +142,14 @@ public interface PatientService {
      * @return PregnancyInfo list
      */
     public List<PregnancyInfo> getPregnancyInfoByVillages(RequestDTO request);
+
+    /**
+     * Retrieves the latest pregnancy details of a patient.
+     *
+     * @param request The {@link RequestDTO} object containing information needed to identify the patient.
+     * @return A {@link PregnancyDetailsDTO} containing the most recent pregnancy details of the patient.
+     */
+    PregnancyDetailsDTO getLatestPregnancyDetails(@RequestBody RequestDTO request);
 
     /**
      * Get patient details by national id

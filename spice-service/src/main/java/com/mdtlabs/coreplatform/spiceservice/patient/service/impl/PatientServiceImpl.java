@@ -58,6 +58,7 @@ import com.mdtlabs.coreplatform.spiceservice.patienttransfer.repository.PatientT
 import com.mdtlabs.coreplatform.spiceservice.rxbuddy.service.impl.RxBuddyServiceImpl;
 
 import org.springframework.stereotype.Service;
+import org.springframework.web.bind.annotation.RequestBody;
 
 /**
  * <p>
@@ -239,6 +240,13 @@ public class PatientServiceImpl implements PatientService {
             skip += limit;
         } while (!pregnancyInfoResponseList.isEmpty());
         return pregnancyInfoList.stream().toList();
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    public PregnancyDetailsDTO getLatestPregnancyDetails(@RequestBody RequestDTO request) {
+        return fhirServiceApiInterface.getLatestPregnancyDetails(CommonUtil.getAuthToken(), CommonUtil.getClient(), request);
     }
 
     /**
