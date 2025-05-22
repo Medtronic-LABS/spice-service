@@ -686,7 +686,8 @@ public class PatientServiceImpl implements PatientService {
                 for (PatientDTO patientDTO : patientDTOS) {
                     if (!summaryDTO.getMemberId().equals(patientDTO.getMemberId()) && !unCompletedContactTracingFollowUpMemberIds.contains(patientDTO.getMemberId())
                             && !Constants.YES.equals(patientDTO.getTbConfirmationStatus())) {
-                        contactTracingFollowUps.add(constructFollowUpDetails(summaryDTO, Constants.CONTACT_TRACING, Constants.CONTACT_TRACING, Constants.REASON_CONTACT_TRACING));
+                        contactTracingFollowUps.add(constructFollowUpDetails(summaryDTO, Constants.CONTACT_TRACING, Constants.CONTACT_TRACING, Constants.REASON_CONTACT_TRACING,
+                                    patientDTO.getMemberId(), patientDTO.getPatientId()));
                     }
                 }
             }
@@ -703,16 +704,17 @@ public class PatientServiceImpl implements PatientService {
      * @param reason Reason for the followup
      * @return the constructed FollowUpDTO with all required details populated
      */
-    private FollowUpDTO constructFollowUpDetails(GeneralMedicalReviewSummaryDTO summaryDTO, String encounterType, String encounterName, String reason) {
+    private FollowUpDTO constructFollowUpDetails(GeneralMedicalReviewSummaryDTO summaryDTO, String encounterType, String encounterName, String reason,
+                                                 String memberId, String patientId) {
         FollowUpDTO followUpDTO = new FollowUpDTO();
         followUpDTO.setAppType(Constants.COMMUNITY);
-        followUpDTO.setPatientId(summaryDTO.getPatientId());
+        followUpDTO.setPatientId(patientId);
         followUpDTO.setEncounterType(encounterType);
         followUpDTO.setEncounterName(encounterName);
         followUpDTO.setPatientStatus(Constants.ON_TREATMENT);
         followUpDTO.setNextVisitDate(new Date(summaryDTO.getProvenance().getModifiedDate().getTime() + (2 * 86_400_000)));
         followUpDTO.setHouseholdId(summaryDTO.getHouseholdId());
-        followUpDTO.setMemberId(summaryDTO.getMemberId());
+        followUpDTO.setMemberId(memberId);
         followUpDTO.setEncounterDate(summaryDTO.getProvenance().getModifiedDate());
         followUpDTO.setType(AppointmentType.HH_VISIT);
         followUpDTO.setReason(reason);
