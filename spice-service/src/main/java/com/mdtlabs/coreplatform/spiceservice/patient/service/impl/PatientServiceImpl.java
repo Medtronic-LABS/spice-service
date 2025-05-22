@@ -270,7 +270,7 @@ public class PatientServiceImpl implements PatientService {
                 case Constants.ICCM -> handleICCMReferral(referralDetailsDTO);
                 case Constants.RMNCH -> handleRMNCHReferral(referralDetailsDTO);
                 case Constants.TB -> handleTBReferral(referralDetailsDTO);
-                case Constants.FAMILY_PLANNING_REVIEW -> handleFamilyPlanningReferral(referralDetailsDTO);
+                case Constants.FAMILY_PLANNING -> handleFamilyPlanningReferral(referralDetailsDTO);
             }
 
             // Common logic for all referred categories

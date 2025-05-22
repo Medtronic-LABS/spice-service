@@ -485,7 +485,7 @@ public class MedicalReviewServiceImpl implements MedicalReviewService {
             case Constants.ICCM -> handleIccmReferralFollowUp(summaryDTO, hasNextVisitDate);
             case Constants.RMNCH -> handleRmnchReferralFollowUp(summaryDTO, hasNextVisitDate);
             case Constants.TB -> handleTbReferralFollowUp(summaryDTO, hasNextVisitDate);
-            case Constants.FAMILY_PLANNING_REVIEW -> handleFamilyPlanningReferralFollowUp(summaryDTO);
+            case Constants.FAMILY_PLANNING -> handleFamilyPlanningReferralFollowUp(summaryDTO);
         }
     }
 

@@ -26,6 +26,8 @@ public class FamilyPlanningContraceptiveDTO {
 
     private Contraceptive contraceptive;
 
+    private String patientStatus;
+
     @Data
     public static class Contraceptive {
         private String occupation;
