@@ -36,4 +36,8 @@ public class HIVScreeningSummaryDTO {
     private List<Map<String, String>> summaryStatus;
 
     private String clinicalNotes;
+
+    private List<PrescriptionDTO> prescriptions;
+
+    private List<LabTestDTO> investigations;
 }

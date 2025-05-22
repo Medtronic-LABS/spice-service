@@ -94,8 +94,8 @@ public class HIVServiceImpl implements HIVService {
      * {@inheritDoc}
      */
     @Override
-    public Boolean isViralLoadTestRecommended(RequestDTO requestDTO) {
-        return fhirServiceApiInterface.isViralLoadTestRecommended(CommonUtil.getAuthToken(), CommonUtil.getClient(),requestDTO);
+    public Map<String, Boolean> isViralLoadTestRecommended(RequestDTO requestDTO) {
+        return fhirServiceApiInterface.isViralLoadTestRecommended(CommonUtil.getAuthToken(), CommonUtil.getClient(), requestDTO);
     }
 
 }

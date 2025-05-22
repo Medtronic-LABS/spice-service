@@ -2038,8 +2038,8 @@ public interface FhirServiceApiInterface {
      * @param requestDTO {@link RequestDTO} It contains the  necessary information for the viral load details.
      * @return A {@link List<ObservationDTO>} object is being returned
      */
-    @PostMapping("/hiv/viral-load/test-needed")
-    Boolean isViralLoadTestRecommended(@RequestHeader(Constants.AUTHORIZATION_HEADER) String token,
+    @PostMapping("/hiv/viral-load/recommendation")
+    Map<String, Boolean> isViralLoadTestRecommended(@RequestHeader(Constants.AUTHORIZATION_HEADER) String token,
                                        @RequestHeader(Constants.CLIENT) String client,
                                        @RequestBody RequestDTO requestDTO);
 }

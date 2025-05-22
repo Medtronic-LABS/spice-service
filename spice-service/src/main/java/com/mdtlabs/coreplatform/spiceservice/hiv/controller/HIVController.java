@@ -146,4 +146,18 @@ public class HIVController {
                 HttpStatus.OK);
     }
 
+    /**
+     * Checks if a viral load test is recommended.
+     * <p>
+     * Accepts a {@link RequestDTO} object containing the patient reference and returns a boolean indicating if the test is needed.
+     * </p>
+     *
+     * @param requestDTO The request containing the patient reference.
+     * @return ResponseEntity containing a boolean indicating if the test is needed.
+     */
+    @PostMapping("/viral-load/recommendation")
+    public SuccessResponse<Map<String, Boolean>> isViralLoadTestRecommended(@RequestBody RequestDTO requestDTO) {
+        return new SuccessResponse<>(SuccessCode.GOT_VIRAL_LOAD_TEST,
+                hivService.isViralLoadTestRecommended(requestDTO), HttpStatus.OK);
+    }
 }
