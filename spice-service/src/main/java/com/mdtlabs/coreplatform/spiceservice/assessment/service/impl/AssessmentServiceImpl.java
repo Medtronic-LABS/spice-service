@@ -212,17 +212,17 @@ public class AssessmentServiceImpl implements AssessmentService {
                 }
 
                 if (Objects.nonNull(assessmentDTO.getEncounter())) {
-                    UserResponseDTO chwUser = userApiInterface.getUserVillages(
+                    UserResponseDTO chwUser = userApiInterface.getUser(
                                     CommonUtil.getAuthToken(), CommonUtil.getClient(), assessmentDTO.getEncounter().getProvenance().getSpiceUserId()).getBody();
                     cbSurveillance.put(Constants.MEMBER_NAME, memberDetailsMap.get(assessmentDTO.getEncounter().getMemberId()).getName());
                     cbSurveillance.put(Constants.MEMBER_PHONENUMBER, memberDetailsMap.get(assessmentDTO.getEncounter().getMemberId()).getPhoneNumber());
-                    cbSurveillance.put(Constants.CHW_NAME, StringUtil.constructString(
-                            Objects.nonNull(chwUser.getFirstName()) ? chwUser.getFirstName() : Constants.EMPTY,
-                            Objects.nonNull(chwUser.getMiddleName()) ? chwUser.getMiddleName() : Constants.EMPTY,
-                            Objects.nonNull(chwUser.getLastName()) ? chwUser.getLastName() : Constants.EMPTY
-                    ));
-                    cbSurveillance.put(Constants.CHW_PHONENUMBER, chwUser.getPhoneNumber());
-                    cbSurveillance.put(Constants.COUNTRY_CODE, chwUser.getCountryCode());
+                        cbSurveillance.put(Constants.CHW_NAME, StringUtil.constructString(
+                                Objects.nonNull(chwUser.getFirstName()) ? chwUser.getFirstName() : Constants.EMPTY,
+                                Objects.nonNull(chwUser.getMiddleName()) ? chwUser.getMiddleName() : Constants.EMPTY,
+                                Objects.nonNull(chwUser.getLastName()) ? chwUser.getLastName() : Constants.EMPTY
+                        ));
+                        cbSurveillance.put(Constants.CHW_PHONENUMBER, chwUser.getPhoneNumber());
+                        cbSurveillance.put(Constants.COUNTRY_CODE, chwUser.getCountryCode());
                 }
 
                 cbSurveillance.put(Constants.ASSESSMENT_DATE, assessmentDTO.getEncounter().getProvenance().getModifiedDate());

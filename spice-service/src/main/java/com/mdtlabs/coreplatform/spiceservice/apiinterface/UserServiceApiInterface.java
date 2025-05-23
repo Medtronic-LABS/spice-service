@@ -111,4 +111,21 @@ public interface UserServiceApiInterface {
     @PostMapping("/user/get-by-rolename")
     public ResponseEntity<List<UserResponseDTO>> getUsersByRoleName(@RequestHeader("Authorization") String authToken,
                                                                     @RequestHeader(Constants.HEADER_TENANT_ID) Long tenantId, @RequestBody String roleName);
+
+    /**
+     * Retrieves user associated with a given id.
+     * <p>
+     * This method sends a POST request to the user-service to fetch the user associated with the specified user ID.
+     * The authorization token and client information are passed in the request headers.
+     * </p>
+     *
+     * @param authorization The authorization token to be included in the request header.
+     * @param client        The client information to be included in the request header.
+     * @param userId        The ID of the user whose villages are to be retrieved.
+     * @return A {@link ResponseEntity} containing a {@link UserResponseDTO} with the user's village information.
+     */
+    @PostMapping("/user/{id}")
+    public ResponseEntity<UserResponseDTO> getUser(@RequestHeader(Constants.AUTHORIZATION) String authorization,
+                                                           @RequestHeader(Constants.HEADER_CLIENT) String client, @PathVariable("id") Long userId);
+
 }
