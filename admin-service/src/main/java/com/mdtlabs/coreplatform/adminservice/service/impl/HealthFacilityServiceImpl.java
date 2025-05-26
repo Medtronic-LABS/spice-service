@@ -278,7 +278,7 @@ public class HealthFacilityServiceImpl implements HealthFacilityService {
      * {@inheritDoc}
      */
     public List<HealthFacilityDTO> getHealthFacilitiesByChiefdomId(Long chiefdomId) {
-        List<HealthFacility> healthFacilities = healthFacilityRepository.findByChiefdomIdAndIsDeleted(chiefdomId, false);
+        List<HealthFacility> healthFacilities = healthFacilityRepository.findByChiefdomIdAndIsDeletedAndIsActive(chiefdomId, false, true);
         return new ModelMapper().map(healthFacilities, new TypeToken<List<HealthFacilityDTO>>() {
         }.getType());
     }

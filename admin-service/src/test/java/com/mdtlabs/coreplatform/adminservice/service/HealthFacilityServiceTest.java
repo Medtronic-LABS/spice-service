@@ -378,7 +378,7 @@ class HealthFacilityServiceTest {
         Long chiefdomId = 1l;
         List<HealthFacility> healthFacilities = List.of(TestDataProvider.getHealthFacility());
 
-        when(healthFacilityRepository.findByChiefdomIdAndIsDeleted(chiefdomId, false)).thenReturn(healthFacilities);
+        when(healthFacilityRepository.findByChiefdomIdAndIsDeletedAndIsActive(chiefdomId, false, true)).thenReturn(healthFacilities);
         List<HealthFacilityDTO> response = healthFacilityService.getHealthFacilitiesByChiefdomId(chiefdomId);
         assertNotNull(response);
     }

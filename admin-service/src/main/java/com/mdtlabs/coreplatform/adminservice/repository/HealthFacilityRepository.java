@@ -163,7 +163,7 @@ public interface HealthFacilityRepository extends JpaRepository<HealthFacility, 
      * @param isDeleted  The deletion status to filter the HealthFacility entities by (true for deleted).
      * @return A list of HealthFacility entities that match the specified chiefdom ID and deletion status.
      */
-    List<HealthFacility> findByChiefdomIdAndIsDeleted(Long chiefdomId, boolean isDeleted);
+    List<HealthFacility> findByChiefdomIdAndIsDeletedAndIsActive(Long chiefdomId, boolean isDeleted, boolean isActive);
 
     /**
      * Retrieves all HealthFacility entities that are active and not marked as deleted.
