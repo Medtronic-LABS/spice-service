@@ -278,8 +278,9 @@ public class PatientController {
      * @return a PregnancyDetailsDTO object containing the latest pregnancy details
      */
     @PostMapping("/pregnancy-details")
-    public PregnancyDetailsDTO getLatestPregnancyDetails(@RequestBody RequestDTO request) {
-        return patientService.getLatestPregnancyDetails(request);
+    public SuccessResponse<PregnancyDetailsDTO> getLatestPregnancyDetails(@RequestBody RequestDTO request) {
+        return new SuccessResponse<>(SuccessCode.GET_PATIENT_PREGNANCY,
+                patientService.getLatestPregnancyDetails(request), HttpStatus.OK);
     }
 
     /**
