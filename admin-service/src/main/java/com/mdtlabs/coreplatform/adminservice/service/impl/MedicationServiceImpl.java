@@ -397,12 +397,13 @@ public class MedicationServiceImpl implements MedicationService {
      */
     private List<MedicationDTO> convertMedicationToMedicationDTO(List<Medication> medications) {
         List<MedicationDTO> medicationDTOs = new ArrayList<>();
+        String client = UserContextHolder.getUserDto().getClient();
         medications.stream().forEach(medication -> {
             MedicationDTO medicationDTO = new MedicationDTO();
             medicationDTO.setId(medication.getId());
             medicationDTO.setBrandId(medication.getBrandId());
             medicationDTO.setClassificationId(medication.getClassificationId());
-            medicationDTO.setName(StringUtil.getCommaSeparatedValues(List.of(medication.getName(), medication.getDosageFormName())));
+            medicationDTO.setName(Objects.equals(client, Constants.CLIENT_WEB) ? medication.getName() : StringUtil.getCommaSeparatedValues(List.of(medication.getName(), medication.getDosageFormName())));
             medicationDTO.setDosageFormId(medication.getDosageFormId());
             medicationDTO.setCountryId(medication.getCountryId());
             medicationDTO.setDosageFormName(medication.getDosageFormName());
