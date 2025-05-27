@@ -31,7 +31,11 @@ public class HIVMedicalReviewDTO {
 
     private Map<String, String> systemicExaminations;
 
-    private Map<String, String> obstetricExaminations;
+    private List<String> obstetricExaminations;
+
+    private Double fundalHeight;
+
+    private Double fetalHeartRate;
 
     private String obstetricExaminationNotes;
 

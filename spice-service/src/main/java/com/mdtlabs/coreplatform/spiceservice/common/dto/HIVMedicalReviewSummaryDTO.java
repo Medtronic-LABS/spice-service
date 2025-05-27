@@ -27,7 +27,7 @@ public class HIVMedicalReviewSummaryDTO {
 
     private Map<String,String> systemicExaminations;
 
-    private Map<String, String> obstetricExaminations;
+    private List<String> obstetricExaminations;
 
     private String obstetricExaminationNotes;
 

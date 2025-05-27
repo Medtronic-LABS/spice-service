@@ -44,6 +44,7 @@ public class Constants {
     public static final String STILL_BIRTH = "Still Birth";
     public static final String OTHER_SYMPTOMS = "OTHER_SYMPTOMS";
     public static final String FAMILY_PLANNING = "FAMILY_PLANNING";
+    public static final String HIV = "HIV";
     public static final String TOTAL_COUNT = "totalCount";
     public static final String PATIENT_LIST = "patientList";
     public static final String PATIENT_STATUS = "patient_status";

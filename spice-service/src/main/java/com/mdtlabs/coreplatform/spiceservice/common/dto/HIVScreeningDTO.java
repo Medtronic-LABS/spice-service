@@ -52,4 +52,6 @@ public class HIVScreeningDTO {
 
     private String clinicalNotes;
 
+    private String otherEntryPoint;
+
 }

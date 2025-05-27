@@ -27,6 +27,8 @@ public class HIVScreeningSummaryDTO {
 
     private String entryPoint;
 
+    private String otherEntryPoint;
+
     private String hivSyphilisDuoTest;
 
     private String hbsAGTest;

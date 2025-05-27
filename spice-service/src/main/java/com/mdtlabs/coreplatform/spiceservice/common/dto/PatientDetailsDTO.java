@@ -220,11 +220,15 @@ public class PatientDetailsDTO {
 
     private String entryPoint;
 
+    private String otherEntryPoint;
+
     private int ancRegNumber;
 
     private Date emtctEnrollDate;
 
     private Boolean isEmtctFlow;
+
+    private String maritalStatus;
 
     public int getAge() {
         if (Objects.isNull(this.age) && Objects.nonNull(this.dateOfBirth)) {

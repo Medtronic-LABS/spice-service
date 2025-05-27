@@ -486,6 +486,7 @@ public class MedicalReviewServiceImpl implements MedicalReviewService {
             case Constants.RMNCH -> handleRmnchReferralFollowUp(summaryDTO, hasNextVisitDate);
             case Constants.TB -> handleTbReferralFollowUp(summaryDTO, hasNextVisitDate);
             case Constants.FAMILY_PLANNING -> handleFamilyPlanningReferralFollowUp(summaryDTO);
+            case Constants.HIV -> handleRmnchReferralFollowUp(summaryDTO, hasNextVisitDate);
         }
     }
 
@@ -617,6 +618,17 @@ public class MedicalReviewServiceImpl implements MedicalReviewService {
             callRegister.setLastInteractionMode(InteractionMode.MEDICAL_REVIEW);
             callRegisterRepository.save(callRegister);
         });
+    }
+
+    /**
+     * Handles HIV-specific follow-up and status updates.
+     *
+     * @param summaryDTO       The DTO containing general medical review information.
+     * @param hasNextVisitDate Whether a next visit date is specified.
+     */
+    private void handleHivReferralFollowUp(GeneralMedicalReviewSummaryDTO summaryDTO, boolean hasNextVisitDate) {
+        summaryDTO.setCategory(Constants.RMNCH);
+        handleRmnchReferralFollowUp(summaryDTO, hasNextVisitDate);
     }
 
     /**
