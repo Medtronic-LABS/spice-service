@@ -121,7 +121,7 @@ class PrescriptionControllerTest {
         responseMap.put("status", "success");
 
         when(mapper.readValue(prescriptionRequestJson, PrescriptionRequestDTO.class)).thenReturn(new PrescriptionRequestDTO());
-        //prescriptionController.createPrescriptionRequest(prescriptionRequestJson, signatureFile);
+        prescriptionController.createPrescriptionRequest(prescriptionRequestJson, signatureFile);
 
         when(prescriptionRequestService.createMedicationRequest(any(PrescriptionRequestDTO.class))).thenReturn(responseMap);
 

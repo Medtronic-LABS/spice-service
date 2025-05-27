@@ -41,6 +41,7 @@ import com.mdtlabs.coreplatform.spiceservice.common.TestDataProvider;
 import com.mdtlabs.coreplatform.spiceservice.followup.repository.CallRegisterRepository;
 import com.mdtlabs.coreplatform.spiceservice.followup.service.FollowUpService;
 import com.mdtlabs.coreplatform.spiceservice.patient.service.impl.PatientServiceImpl;
+import com.mdtlabs.coreplatform.spiceservice.patient.service.PatientStatusService;
 
 /**
  * <p>
@@ -74,6 +75,9 @@ public class PatientServiceTest {
 
     @Mock
     private PatientTransferRepository patientTransferRepository;
+
+    @Mock
+    private PatientStatusService patientStatusService;
 
     @Test
     void searchPatient() {
@@ -165,10 +169,9 @@ public class PatientServiceTest {
         TestDataProvider.getStaticMock();
 
         //when
-        when(fhirServiceApiInterface.createReferralTicket(CommonUtil.getAuthToken(), CommonUtil.getClient(), referralDetailsDTO)).thenReturn(referralDetailsDTO);
-//        when(callRegisterRepository.findByMemberIdAndEncounterTypeAndTypeInAndIsCompletedAndIsDeletedFalse(
-//                referralDetailsDTO.getMemberId(), referralDetailsDTO.getCategory(), List.of(AppointmentType.REFERRED, AppointmentType.MEDICAL_REVIEW), Boolean.FALSE
-//        )).thenReturn(List.of(TestDataProvider.getCallRegister()));
+        when(fhirServiceApiInterface.createReferralTicket(anyString(), anyString(), any(ReferralDetailsDTO.class))).thenReturn(referralDetailsDTO);
+        when(fhirServiceApiInterface.getPatientById(anyString(), anyString(), any(RequestDTO.class))).thenReturn(TestDataProvider.getPatientDTO());
+        doNothing().when(patientStatusService).savePatientStatus(any(ReferralDetailsDTO.class));
 
         //then
         ReferralDetailsDTO response = patientService.createReferralTicket(referralDetailsDTO);

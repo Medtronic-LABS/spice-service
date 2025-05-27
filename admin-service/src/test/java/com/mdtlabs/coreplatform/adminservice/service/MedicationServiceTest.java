@@ -37,6 +37,7 @@ import org.springframework.data.domain.Sort;
 
 import com.mdtlabs.coreplatform.adminservice.model.dto.MedicationDTO;
 import com.mdtlabs.coreplatform.adminservice.model.entity.Medication;
+import com.mdtlabs.coreplatform.adminservice.repository.GroupRepository;
 import com.mdtlabs.coreplatform.adminservice.repository.MedicationRepository;
 import com.mdtlabs.coreplatform.adminservice.service.impl.MedicationServiceImpl;
 import com.mdtlabs.coreplatform.adminservice.util.TestConstants;
@@ -66,6 +67,9 @@ public class MedicationServiceTest {
 
     @Mock
     private DosageFormRepository dosageFormRepository;
+
+    @Mock
+    private GroupRepository groupRepository;
 
     @Test
     void addDuplicateMedication() {
@@ -162,6 +166,7 @@ public class MedicationServiceTest {
     @Test
     void testGetAllMedications() {
         //given
+        TestDataProvider.init();
         SearchRequestDTO requestDTO = TestDataProvider.getSearchRequestDTO();
         requestDTO.setSearchTerm("par");
         requestDTO.setCountryId(TestConstants.ONE);
@@ -171,6 +176,7 @@ public class MedicationServiceTest {
         Pageable pageable = PageRequest.of(Constants.ZERO, TestConstants.TEN,
                 Sort.by("updatedAt").descending());
         List<MedicationDTO> medicationDTOs = TestDataProvider.getMedicationDTOs();
+        TestDataProvider.getStaticMock();
         
         when(medicationRepository.getAllMedications(requestDTO.getSearchTerm(),
                 requestDTO.getCountryId(), pageable, requestDTO.getClassificationIds(),
@@ -182,6 +188,7 @@ public class MedicationServiceTest {
         assertNotNull(actualMedications);
 
         requestDTO.setCountryId(null);
+        TestDataProvider.cleanUp();
         assertThrows(DataNotAcceptableException.class, ()->medicationService.getAllMedications(requestDTO));
     }
 

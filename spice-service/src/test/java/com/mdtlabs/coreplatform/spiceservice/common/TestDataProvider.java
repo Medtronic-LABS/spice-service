@@ -10,6 +10,7 @@ import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
+import java.util.Calendar;
 
 import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.ObjectMapper;
@@ -57,6 +58,7 @@ import com.mdtlabs.coreplatform.commonservice.common.model.enumeration.PatientTr
 import com.mdtlabs.coreplatform.spiceservice.common.dto.HealthFacilityDTO.ChiefdomDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.enumeration.AppointmentType;
 import com.mdtlabs.coreplatform.spiceservice.common.enumeration.CallStatus;
+import com.mdtlabs.coreplatform.spiceservice.common.dto.MedicationDTO;
 
 public class TestDataProvider {
     public static ModelMapper modelMapper = new ModelMapper();
@@ -70,6 +72,11 @@ public class TestDataProvider {
     private static final Date date = new Date();
 
     public static void init() {
+        try {
+            cleanUp();
+        } catch (Exception ignored) {
+            // Ignore any cleanup errors since mocks might not exist yet
+        }
         userSelectedTenantContextHolder = mockStatic(UserSelectedTenantContextHolder.class);
         commonUtil = mockStatic(CommonUtil.class);
         userTenantsContextHolder = mockStatic(UserTenantsContextHolder.class);
@@ -1886,5 +1893,17 @@ public class TestDataProvider {
 
     public static RxBuddyDTO getRxBuddyDTO() {
         return modelMapper.map(getRxBuddy(), RxBuddyDTO.class);
+    }
+
+    public static void mockCommonUtilDateMethods(Date date) {
+        commonUtil.when(() -> CommonUtil.subtractOneMinute(any(Date.class), any(Calendar.class))).thenReturn(date);
+        commonUtil.when(() -> CommonUtil.addOneMinute(any(Date.class), any(Calendar.class))).thenReturn(date);
+    }
+
+    public static MedicationDTO getMedicationDTO() {
+        MedicationDTO medicationDTO = new MedicationDTO();
+        medicationDTO.setId(TestConstants.ONE);
+        medicationDTO.setName("Test Medication");
+        return medicationDTO;
     }
 }

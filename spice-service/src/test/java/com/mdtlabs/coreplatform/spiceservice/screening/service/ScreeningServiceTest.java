@@ -14,8 +14,10 @@ import java.time.format.DateTimeFormatter;
 import java.util.Date;
 import java.util.List;
 import java.util.Map;
+import java.util.Calendar;
 
 import com.amazonaws.services.s3.AmazonS3;
+import com.fasterxml.jackson.databind.ObjectMapper;
 import com.mdtlabs.coreplatform.commonservice.common.CommonUtil;
 import com.mdtlabs.coreplatform.commonservice.common.model.dto.VillageDTO;
 import com.mdtlabs.coreplatform.spiceservice.apiinterface.FhirServiceApiInterface;
@@ -28,6 +30,7 @@ import com.mdtlabs.coreplatform.spiceservice.common.model.CallRegister;
 import com.mdtlabs.coreplatform.spiceservice.customizedmodules.service.CustomizedModulesService;
 import com.mdtlabs.coreplatform.spiceservice.followup.service.FollowUpService;
 import com.mdtlabs.coreplatform.spiceservice.screening.service.impl.ScreeningServiceImpl;
+import com.mdtlabs.coreplatform.spiceservice.apiinterface.OfflineApiInterface;
 
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.Test;
@@ -60,6 +63,9 @@ class ScreeningServiceTest {
     @Mock
     FollowUpService followUpService;
 
+    @Mock
+    OfflineApiInterface offlineApiInterface;
+
     private static MockedStatic<Files> files;
 
     @Mock
@@ -67,9 +73,6 @@ class ScreeningServiceTest {
 
     @Mock
     Path path;
-
-
-
 
     @Mock
     private AmazonS3 s3Client;
@@ -115,9 +118,16 @@ class ScreeningServiceTest {
         TestDataProvider.cleanUp();
     }
 
-   @Test
+    @Test
     void processScreeningLog() throws Exception {
         TestDataProvider.init();
+        TestDataProvider.getStaticMock();
+        
+        // Initialize ObjectMapper
+        ObjectMapper objectMapper = new ObjectMapper();
+        ReflectionTestUtils.setField(screeningService, "objectMapper", objectMapper);
+        ReflectionTestUtils.setField(screeningService, "offlineApiInterface", offlineApiInterface);
+        
         BioDataDTO response = new BioDataDTO();
         ScreeningLogRequestDTO request = new ScreeningLogRequestDTO();
         request.setIsReferAssessment(Boolean.TRUE);
@@ -126,7 +136,12 @@ class ScreeningServiceTest {
         response.setPatientReference(TestConstants.PATIENT_ID);
         request.setUserId(TestConstants.ONE);
         request.setSiteId(TestConstants.ONE);
-        request.setScreeningDateTime(new Date());
+        
+        // Set up proper date/time for testing
+        Date currentDate = new Date();
+        request.setScreeningDateTime(currentDate);
+        TestDataProvider.mockCommonUtilDateMethods(currentDate);
+        
         request.setMemberReference(TestConstants.MEMBER_ID);
         request.setCustomizedWorkflows(List.of(Map.of(Constants.ID, Constants.STRING_FIVE)));
 
@@ -153,12 +168,15 @@ class ScreeningServiceTest {
         File tempFile = Files.createTempFile("signature", ".png").toFile();
         tempFile.deleteOnExit();
 
-        //when
-        TestDataProvider.getStaticMock();
         when(CommonUtil.convertMultipartFileToFile(mockFile)).thenReturn(tempFile);
         when(s3Client.getUrl(anyString(), anyString())).thenReturn(expectedUrl);
         when(fhirServiceApiInterface.screeningCreate(CommonUtil.getAuthToken(), CommonUtil.getClient(), request)).thenReturn(response);
+        
+        // Mock offlineApiInterface
+        when(offlineApiInterface.saveOfflineSyncLog(anyString(), anyString(), any())).thenReturn(true);
+        
         screeningService.processScreeningLog(request, mockFile);
+        
         TestDataProvider.cleanUp();
     }
 
@@ -177,5 +195,4 @@ class ScreeningServiceTest {
         Assertions.assertNotNull(result);
         TestDataProvider.cleanUp();
     }
-
 }

@@ -43,6 +43,7 @@ import com.mdtlabs.coreplatform.spiceservice.common.dto.PrescriptionHistoryDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.PrescriptionRequestDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.RequestDTO;
 import com.mdtlabs.coreplatform.spiceservice.prescription.service.impl.PrescriptionServiceImpl;
+import com.mdtlabs.coreplatform.spiceservice.apiinterface.AdminServiceApiInterface;
 
 /**
  * <p>
@@ -68,6 +69,9 @@ public class PrescriptionServiceTest {
     @Mock
     private FhirServiceApiInterface fhirServiceApiInterface;
 
+    @Mock
+    private AdminServiceApiInterface adminServiceApiInterface;
+
     @BeforeEach
     public void setUp() {
     }
@@ -79,6 +83,13 @@ public class PrescriptionServiceTest {
         ReflectionTestUtils.setField(prescriptionService, "bucketName", TestConstants.STRING_ONE);
         TestDataProvider.init();
         TestDataProvider.getStaticMock();
+
+        // Initialize adminServiceApiInterface
+        ReflectionTestUtils.setField(prescriptionService, "adminServiceApiInterface", adminServiceApiInterface);
+        
+        // Mock getMedicationDetailsByIds
+        when(adminServiceApiInterface.getMedicationDetailsByIds(anyString(), anyString(), any()))
+                .thenReturn(Map.of(TestConstants.ONE, TestDataProvider.getMedicationDTO()));
 
         String originalFilename = "test.txt";
         byte[] content = "Test Content".getBytes();

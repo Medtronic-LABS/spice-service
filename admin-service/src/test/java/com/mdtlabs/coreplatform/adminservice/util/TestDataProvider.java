@@ -10,6 +10,8 @@ import java.util.Map;
 import java.util.Set;
 
 import static org.mockito.Mockito.mockStatic;
+import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.anyString;
 
 import com.mdtlabs.coreplatform.adminservice.model.dto.ChiefdomRequestDTO;
 import com.mdtlabs.coreplatform.adminservice.model.dto.DistrictListDTO;
@@ -81,9 +83,31 @@ public class TestDataProvider {
         userContextDTO.setTenantId(TestConstants.ONE);
         userContextDTO.setCountry(getCountry());
         userContextDTO.setRoles(List.of(new Role(TestConstants.ONE, Constants.ROLE_HEALTH_FACILITY_ADMIN, Constants.LONG_ONE, Constants.CLIENT_WEB, List.of(Constants.APP_TYPE_COMMUNITY))));
+        userContextDTO.setClient("web");
         commonUtil.when(CommonUtil::getAuthToken).thenReturn("BearerTest");
         userSelectedTenantContextHolder.when(UserSelectedTenantContextHolder::get).thenReturn(1L);
         userTenantsContextHolder.when(UserTenantsContextHolder::get).thenReturn(List.of(1L));
+        userContextHolder.when(UserContextHolder::getUserDto).thenReturn(userContextDTO);
+    }
+
+    public static void getHealthFacilityStaticMock() {
+        UserContextDTO userContextDTO = new UserContextDTO();
+        userContextDTO.setId(TestConstants.ONE);
+        userContextDTO.setIsSuperUser(Boolean.FALSE);
+        userContextDTO.setTenantId(TestConstants.ONE);
+        userContextDTO.setCountry(getCountry());
+        userContextDTO.setClient("mob");
+        Role role = TestDataProvider.getRole();
+        role.setLevel(1L);
+        role.setSuiteAccessName(Constants.CLIENT_ADMIN);
+        userContextDTO.setRoles(List.of(role));
+        CultureDTO culture = new CultureDTO();
+        culture.setId(1L);
+        userContextDTO.setCulture(culture);
+
+        commonUtil.when(CommonUtil::getAuthToken).thenReturn("BearerTest");
+        commonUtil.when(CommonUtil::getAuthCookie).thenReturn("cookie");
+        commonUtil.when(CommonUtil::getClient).thenReturn("mob");
         userContextHolder.when(UserContextHolder::getUserDto).thenReturn(userContextDTO);
     }
 
@@ -196,9 +220,6 @@ public class TestDataProvider {
     public static Medication getMedication() {
         Medication medication = new Medication();
         MedicationDTO medicationDTO = getMedicationDTO();
-
-
-
         medication.setId(medicationDTO.getId());
         medication.setBrandId(medicationDTO.getBrandId());
         medication.setClassificationId(medicationDTO.getClassificationId());
@@ -224,6 +245,7 @@ public class TestDataProvider {
 
     public static MedicationDTO getMedicationDTO() {
         MedicationDTO medication = new MedicationDTO();
+        medication.setDosageFormName(Constants.FORM_NAME);
         medication.setClassificationId(TestConstants.ONE);
         medication.setTenantId(TestConstants.ONE);
         medication.setBrandId(TestConstants.ONE);
@@ -498,5 +520,9 @@ public class TestDataProvider {
         userTermsAndConditions.setCountryId(TestConstants.ONE);
         userTermsAndConditions.setActive(Boolean.TRUE);
         return userTermsAndConditions;
+    }
+
+    public static void mockCommonUtil(boolean isCommunityApp) {
+        commonUtil.when(() -> CommonUtil.isCommunityApp(any())).thenReturn(isCommunityApp);
     }
 }

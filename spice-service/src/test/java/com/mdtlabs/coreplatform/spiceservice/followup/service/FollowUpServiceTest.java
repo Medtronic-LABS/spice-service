@@ -41,6 +41,7 @@ import com.mdtlabs.coreplatform.spiceservice.common.model.CallRegisterDetail;
 import com.mdtlabs.coreplatform.spiceservice.followup.repository.CallRegisterDetailRepository;
 import com.mdtlabs.coreplatform.spiceservice.followup.repository.CallRegisterRepository;
 import com.mdtlabs.coreplatform.spiceservice.followup.service.impl.FollowUpServiceImpl;
+import com.mdtlabs.coreplatform.spiceservice.patient.service.PatientStatusService;
 
 /**
  * <p>
@@ -65,6 +66,9 @@ class FollowUpServiceTest {
 
     @Mock
     private CallRegisterDetailRepository callRegisterDetailRepository;
+
+    @Mock
+    private PatientStatusService patientStatusService;
 
     @Mock
     ModelMapper mapper;
@@ -136,6 +140,9 @@ class FollowUpServiceTest {
         when(callRegisterRepository.save(any())).thenReturn(callRegister);
         when(callRegisterDetailRepository.save(callRegisterDetail)).thenReturn(callRegisterDetail);
         when(fhirServiceApiInterface.createReferralTicket(CommonUtil.getAuthToken(), CommonUtil.getClient(), referralDetailsDTO)).thenReturn(referralDetailsDTO);
+        when(callRegisterRepository.findByMemberIdAndEncounterTypeInAndTypeInAndIsCompletedAndIsDeletedFalse(callRegister.getMemberId(),
+                List.of(Constants.ICCM), List.of(AppointmentType.HH_VISIT), Boolean.FALSE)).thenReturn(List.of(callRegister));
+        doNothing().when(patientStatusService).savePatientStatus(followUpDTO, callRegister);
 
         //then
         FollowUpDTO response = followUpService.updateFollowUp(followUpDTO);

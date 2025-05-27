@@ -11,6 +11,7 @@ import org.mockito.junit.jupiter.MockitoExtension;
 import org.mockito.junit.jupiter.MockitoSettings;
 import org.mockito.quality.Strictness;
 import org.modelmapper.ModelMapper;
+import org.modelmapper.internal.InheritingConfiguration;
 
 import static org.mockito.Mockito.doNothing;
 import static org.mockito.Mockito.when;
@@ -51,6 +52,7 @@ class CommunityProfileServiceImplTest {
         CommunityProfileDTO communityProfileDTO = TestDataProvider.getCommunityProfileDTO();
 
         //when
+        when(modelMapper.getConfiguration()).thenReturn(new InheritingConfiguration());
         when(communityProfileRepository.save(communityProfile)).thenReturn(communityProfile);
         when(modelMapper.map(communityProfile, CommunityProfileDTO.class)).thenReturn(communityProfileDTO);
 
@@ -66,6 +68,7 @@ class CommunityProfileServiceImplTest {
         CommunityProfileDTO communityProfileDTO = TestDataProvider.getCommunityProfileDTO();
 
         //when
+        when(modelMapper.getConfiguration()).thenReturn(new InheritingConfiguration());
         when(communityProfileRepository.findByIdAndIsDeletedFalse(communityProfile.getId())).thenReturn(null);
 
         //then
@@ -91,6 +94,7 @@ class CommunityProfileServiceImplTest {
         CommunityProfileDTO communityProfileDTO = TestDataProvider.getCommunityProfileDTO();
 
         //when
+        when(modelMapper.getConfiguration()).thenReturn(new InheritingConfiguration());
         when(communityProfileRepository.findByVillageIds(requestDTO.getVillageIds(),
                         requestDTO.getLastSyncTime(), requestDTO.getCurrentSyncTime())).thenReturn(communityProfiles);
         when(modelMapper.map(communityProfile, CommunityProfileDTO.class)).thenReturn(communityProfileDTO);
