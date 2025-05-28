@@ -747,4 +747,22 @@ public class PatientServiceImpl implements PatientService {
         }
         return contactTracingFollowUpMemberIds;
     }
+
+    /**
+     * {@inheritDoc}
+     */
+    public void createContactTracingFollowUpForChild(HouseholdMemberDTO householdMemberDTO) {
+        if (Boolean.TRUE.equals(householdMemberDTO.getHasTbContactTracing())) {
+            GeneralMedicalReviewSummaryDTO summaryDTO = new GeneralMedicalReviewSummaryDTO();
+            summaryDTO.setPatientId(householdMemberDTO.getPatientId());
+            summaryDTO.setMemberId(householdMemberDTO.getId());
+            summaryDTO.setHouseholdId(householdMemberDTO.getHouseholdId());
+            summaryDTO.setVillageId(householdMemberDTO.getVillageId());
+            summaryDTO.setProvenance(householdMemberDTO.getProvenance());
+            FollowUpDTO followUpDTO = constructFollowUpDetails(summaryDTO, Constants.CONTACT_TRACING, Constants.CONTACT_TRACING, Constants.REASON_CONTACT_TRACING,
+                    householdMemberDTO.getId(), householdMemberDTO.getPatientId());
+            followUpService.createFollowUp(followUpDTO);
+        }
+
+    }
 }

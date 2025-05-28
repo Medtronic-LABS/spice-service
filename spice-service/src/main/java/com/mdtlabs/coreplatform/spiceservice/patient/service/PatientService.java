@@ -260,4 +260,11 @@ public interface PatientService {
      * @param summaryDTO GeneralMedicalReviewSummaryDTO Object
      */
     void createContactTracingFollowup(GeneralMedicalReviewSummaryDTO summaryDTO);
+
+    /**
+     * Create contact tracing follow up for child.
+     * 
+     * @param householdMemberDTO
+     */
+    void createContactTracingFollowUpForChild(HouseholdMemberDTO householdMemberDTO);
 }

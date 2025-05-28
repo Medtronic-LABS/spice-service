@@ -463,4 +463,8 @@ public class Constants {
     public static final String FAMILY_PLANNING_REVIEW = "FAMILY_PLANNING_REVIEW";
     public static final  String CONTACT_TRACING = "CONTACT_TRACING";
     public static final  String REASON_CONTACT_TRACING = "Contact Tracing";
+    public static final String KEY_CHILD_HAS_CONTACT_TRACING = "CHILD_HAS_CONTACT_TRACING";
+    public static final String KEY_CHILD_PATIENT_ID = "CHILD_PATIENT_ID";
+    public static final String KEY_CHILD_MEMBER_ID = "CHILD_MEMBER_ID";
+
 }

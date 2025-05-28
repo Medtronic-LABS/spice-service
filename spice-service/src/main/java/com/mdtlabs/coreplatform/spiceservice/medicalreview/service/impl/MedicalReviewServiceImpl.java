@@ -197,6 +197,15 @@ public class MedicalReviewServiceImpl implements MedicalReviewService {
             requestDTO.getMotherDTO().getEncounter().setId(response.get(Constants.MOTHER_ID));
             createFamilyPlanningFollowup(requestDTO.getMotherDTO().getEncounter());
         }
+        if (Objects.nonNull(response.get(Constants.KEY_CHILD_HAS_CONTACT_TRACING)) && Constants.BOOLEAN_TRUE.toString().equals(response.get(Constants.KEY_CHILD_HAS_CONTACT_TRACING))) {
+            HouseholdMemberDTO householdMemberDTO = new HouseholdMemberDTO();
+            householdMemberDTO.setHasTbContactTracing(Objects.nonNull(response.get(Constants.KEY_CHILD_HAS_CONTACT_TRACING)) && Boolean.parseBoolean(response.get(Constants.KEY_CHILD_HAS_CONTACT_TRACING)));
+            householdMemberDTO.setPatientId(response.get(Constants.KEY_CHILD_PATIENT_ID));
+            householdMemberDTO.setHouseholdId(requestDTO.getMotherDTO().getEncounter().getHouseholdId());
+            householdMemberDTO.setVillageId(requestDTO.getMotherDTO().getEncounter().getVillageId());
+            householdMemberDTO.setId(response.get(Constants.KEY_CHILD_MEMBER_ID));
+            patientService.createContactTracingFollowUpForChild(householdMemberDTO);
+        }
         return response;
     }
 
@@ -323,18 +332,20 @@ public class MedicalReviewServiceImpl implements MedicalReviewService {
                         List.of(Constants.RMNCH), List.of(Constants.REFERRED, Constants.ON_TREATMENT), null, null);
             }
         }
-        if (Objects.nonNull(pncMedicalReviewDTO.getChild())) {
+        HouseholdMemberDTO householdMemberDTO = pncMedicalReviewDTO.getChild();
+        if (Objects.nonNull(householdMemberDTO)) {
             String householdId = pncMedicalReviewDTO.getPncMother().getEncounter().getHouseholdId();
-            HouseholdMemberDTO householdMemberDTO = pncMedicalReviewDTO.getChild();
             if (Objects.nonNull(householdId)) {
                 householdMemberDTO.setHouseholdId(householdId);
             }
+            householdMemberDTO.setMotherMemberId(pncMedicalReviewDTO.getPncMother().getEncounter().getMemberId());
             householdMemberDTO = fhirServiceApiInterface.createChild(CommonUtil.getAuthToken(), CommonUtil.getClient(), householdMemberDTO);
             if (Objects.nonNull(pncMedicalReviewDTO.getPncChild())) {
                 pncMedicalReviewDTO.getPncChild().getEncounter().setPatientId(householdMemberDTO.getPatientId());
                 pncMedicalReviewDTO.getPncChild().getEncounter().setMemberId(householdMemberDTO.getId());
             }
             pncMedicalReviewDTO.getPncMother().getLabourDTO().setNeonatePatientId(householdMemberDTO.getPatientId());
+
         }
         if (Objects.nonNull(pncMedicalReviewDTO.getPncChild()) && Boolean.FALSE.equals(pncMedicalReviewDTO.getPncChild().getIsChildAlive())) {
             HouseholdMemberDTO householdMember = getHouseholdMemberByPatientId(pncMedicalReviewDTO.getPncChild().getEncounter().getPatientId());
@@ -349,6 +360,9 @@ public class MedicalReviewServiceImpl implements MedicalReviewService {
                 && pncMedicalReviewDTO.getPncMother().getEncounter().getVisitNumber() == Constants.ONE) {
             pncMedicalReviewDTO.getPncMother().getEncounter().setId(response.get(Constants.ENCOUNTER_ID));
             createFamilyPlanningFollowup(pncMedicalReviewDTO.getPncMother().getEncounter());
+        }
+        if (!Objects.isNull(householdMemberDTO)) {
+            patientService.createContactTracingFollowUpForChild(householdMemberDTO);
         }
         return response;
     }
