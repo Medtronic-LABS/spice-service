@@ -155,7 +155,11 @@ public class MedicalReviewServiceImpl implements MedicalReviewService {
                 CommonUtil.getAuthToken(),
                 CommonUtil.getClient(),
                 summaryDTO);
-        createMedicalReviewFollowUp(summaryDTO);
+        if (summaryDTO.getPatientStatus().equals(Constants.DIED)) {
+            handlePatientDeath(summaryDTO);
+        } else {
+            createMedicalReviewFollowUp(summaryDTO);
+        }
         if (Constants.NO.equals(patientDTO.getTbConfirmationStatus()) && Constants.YES.equals(medicalReviewSummary.getTbConfirmationStatus())) {
             rxBuddyService.createFollowUp(summaryDTO);
             patientService.createContactTracingFollowup(summaryDTO);
@@ -502,6 +506,21 @@ public class MedicalReviewServiceImpl implements MedicalReviewService {
             case Constants.FAMILY_PLANNING -> handleFamilyPlanningReferralFollowUp(summaryDTO);
             case Constants.HIV -> handleRmnchReferralFollowUp(summaryDTO, hasNextVisitDate);
         }
+    }
+
+    /**
+     * Closes all follow-ups for died member.
+     *
+     * @param summaryDTO The assessment DTO containing patient and encounter information.
+     */
+    private void handlePatientDeath(GeneralMedicalReviewSummaryDTO summaryDTO) {
+        closeFollowUps(summaryDTO.getMemberId(), List.of(Constants.ICCM, Constants.RMNCH, Constants.CHILDHOOD_VISIT,
+                        Constants.FAMILY_PLANNING, Constants.CBS, Constants.TB, Constants.NCD),
+                List.of(AppointmentType.HH_VISIT, AppointmentType.REFERRED, AppointmentType.MEDICAL_REVIEW), null);
+        patientStatusService.closePatientStatus(summaryDTO.getMemberId(),
+                summaryDTO.getProvenance().getSpiceUserId(), List.of(Constants.ICCM, Constants.RMNCH,
+                        Constants.CHILDHOOD_VISIT, Constants.TB, Constants.FAMILY_PLANNING, Constants.NCD),
+                List.of(Constants.REFERRED, Constants.ON_TREATMENT), null, null);
     }
 
     /**

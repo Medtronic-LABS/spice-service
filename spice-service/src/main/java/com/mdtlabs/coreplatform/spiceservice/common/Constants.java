@@ -439,6 +439,7 @@ public class Constants {
     public static final String RIGHT_PARENTHESIS = ")";
 
     public static final String HIV_REVIEW = "HIV_REVIEW";
+    public static final String DIED = "Died";
     public static final String POPULATION_TYPE = "population_type";
     public static final String HIV_HISTORY = "hiv_history";
     public static final String HIV_TEST_DURATIONS = "hiv_test_durations";
