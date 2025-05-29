@@ -230,6 +230,8 @@ public class PatientDetailsDTO {
 
     private String maritalStatus;
 
+    private String pregnancyBreastFeedStatus;
+
     public int getAge() {
         if (Objects.isNull(this.age) && Objects.nonNull(this.dateOfBirth)) {
             Calendar birthCalendar = Calendar.getInstance();

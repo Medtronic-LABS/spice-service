@@ -19,6 +19,8 @@ public class HIVScreeningSummaryDTO {
 
     private Map<String, List<String>> eligibilities;
 
+    private String otherPopulationType;
+
     private String a1TestResult;
 
     private String a2TestResult;
