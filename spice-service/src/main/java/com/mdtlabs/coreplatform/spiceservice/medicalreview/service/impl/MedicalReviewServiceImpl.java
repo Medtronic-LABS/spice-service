@@ -208,6 +208,7 @@ public class MedicalReviewServiceImpl implements MedicalReviewService {
             householdMemberDTO.setHouseholdId(requestDTO.getMotherDTO().getEncounter().getHouseholdId());
             householdMemberDTO.setVillageId(requestDTO.getMotherDTO().getEncounter().getVillageId());
             householdMemberDTO.setId(response.get(Constants.KEY_CHILD_MEMBER_ID));
+            householdMemberDTO.setProvenance(requestDTO.getNeonateDTO().getEncounter().getProvenance());
             patientService.createContactTracingFollowUpForChild(householdMemberDTO);
         }
         return response;
