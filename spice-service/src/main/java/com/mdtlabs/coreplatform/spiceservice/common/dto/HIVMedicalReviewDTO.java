@@ -23,6 +23,8 @@ public class HIVMedicalReviewDTO {
 
     private Double weight;
 
+    private Double height;
+
     private HIVStatusDTO hivStatus;
 
     private List<String> presentingComplaints;
@@ -44,6 +46,8 @@ public class HIVMedicalReviewDTO {
     private String comorbiditiesCoinfectionsNotes;
 
     private OpportunisticInfectionsDTO opportunisticInfections;
+
+    private PregnancyAncDetailsDTO pregnancyDetails;
 
     private String medicalReviewType;
 
