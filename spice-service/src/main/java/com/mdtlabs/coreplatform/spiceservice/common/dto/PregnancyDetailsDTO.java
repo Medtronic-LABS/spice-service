@@ -117,4 +117,6 @@ public class PregnancyDetailsDTO {
 
     private Integer ancVisitNumber;
 
+    private String pregnancyHistoryNotes;
+
 }
