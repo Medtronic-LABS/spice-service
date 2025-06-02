@@ -505,7 +505,7 @@ public class MedicalReviewServiceImpl implements MedicalReviewService {
             case Constants.RMNCH -> handleRmnchReferralFollowUp(summaryDTO, hasNextVisitDate);
             case Constants.TB -> handleTbReferralFollowUp(summaryDTO, hasNextVisitDate);
             case Constants.FAMILY_PLANNING -> handleFamilyPlanningReferralFollowUp(summaryDTO);
-            case Constants.HIV -> handleRmnchReferralFollowUp(summaryDTO, hasNextVisitDate);
+            case Constants.HIV -> handleHivReferralFollowUp(summaryDTO, hasNextVisitDate);
         }
     }
 
@@ -661,8 +661,15 @@ public class MedicalReviewServiceImpl implements MedicalReviewService {
      * @param hasNextVisitDate Whether a next visit date is specified.
      */
     private void handleHivReferralFollowUp(GeneralMedicalReviewSummaryDTO summaryDTO, boolean hasNextVisitDate) {
-        summaryDTO.setCategory(Constants.RMNCH);
-        handleRmnchReferralFollowUp(summaryDTO, hasNextVisitDate);
+        summaryDTO.setType(AppointmentType.MEDICAL_REVIEW);
+        summaryDTO.setReason(Constants.HIV);
+        patientStatusService.savePatientStatus(summaryDTO);
+        if (!Objects.isNull(summaryDTO.getEncounterType()) && summaryDTO.getEncounterType().equalsIgnoreCase(Constants.EMTCT_HIV_MEDICAL_REVIEW)) {
+            summaryDTO.setCategory(Constants.RMNCH);
+            summaryDTO.setEncounterType(Constants.ANC_REVIEW);
+            handleRmnchReferralFollowUp(summaryDTO, hasNextVisitDate);
+            summaryDTO.setEncounterType(Constants.EMTCT_HIV_MEDICAL_REVIEW);
+        }
     }
 
     /**

@@ -45,6 +45,7 @@ public class Constants {
     public static final String OTHER_SYMPTOMS = "OTHER_SYMPTOMS";
     public static final String FAMILY_PLANNING = "FAMILY_PLANNING";
     public static final String HIV = "HIV";
+    public static final String HTS = "HTS";
     public static final String TOTAL_COUNT = "totalCount";
     public static final String PATIENT_LIST = "patientList";
     public static final String PATIENT_STATUS = "patient_status";
@@ -429,17 +430,18 @@ public class Constants {
     public static final String OS= "OS";
     public static final String CH = "CH";
     public static final String FP = "FP";
+    public static final String RETEST = "ReTest";
     public static final List<String> OS_LIST = List.of(ABOVE_FIVE_YEARS, OTHER_SYMPTOMS);
+    public static final String DIED = "Died";
     public static final Map<String, String> PATIENT_STATUS_MAPPING = Map.of(ICCM, ICCM, OS, OS,
-            RMNCH, RMNCH, CHILDHOOD_VISIT, CH, TB, TB, NCD, NCD, FAMILY_PLANNING, FP);
+            RMNCH, RMNCH, CHILDHOOD_VISIT, CH, TB, TB, NCD, NCD, FAMILY_PLANNING, FP, HIV, HIV);
     public static final Map<String, String> PATIENT_STATUS_DISPLAY_NAME = Map.of(REFERRED, REFERRED,
-            ON_TREATMENT, ON_TREATMENT_DISPLAY);
-    public static final List<String> ORDERED_PATIENT_STATUS = List.of(RMNCH, TB, ICCM, OS, CH, FP, NCD);
+            ON_TREATMENT, ON_TREATMENT_DISPLAY, RETEST, RETEST, DIED, DIED);
+    public static final List<String> ORDERED_PATIENT_STATUS = List.of(RMNCH, TB, ICCM, OS, CH, FP, NCD, HIV);
     public static final String LEFT_PARENTHESIS = "(";
     public static final String RIGHT_PARENTHESIS = ")";
-
+    public static final String EMTCT_HIV_MEDICAL_REVIEW = "EMTCT_HIV_MEDICAL_REVIEW";
     public static final String HIV_REVIEW = "HIV_REVIEW";
-    public static final String DIED = "Died";
     public static final String POPULATION_TYPE = "population_type";
     public static final String HIV_HISTORY = "hiv_history";
     public static final String HIV_TEST_DURATIONS = "hiv_test_durations";

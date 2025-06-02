@@ -59,7 +59,7 @@ public class PatientStatusServiceImpl implements PatientStatusService {
         Map<String, String> patientStatusMap = new HashMap<>();
         String pregnancyStatus = fhirServiceApiInterface.getPregnancyStatus(CommonUtil.getAuthToken(),
                 CommonUtil.getClient(), requestDTO);
-        if(StringUtil.isNotBlank(pregnancyStatus)){
+        if(StringUtil.isNotBlank(pregnancyStatus)) {
             status.add(pregnancyStatus);
         }
         List<PatientStatus> patientStatusList = patientStatusRepository.findByMemberIdAndIsActiveTrueAndIsDeletedFalseOrderByUpdatedAtDesc(requestDTO.getMemberId());
@@ -75,6 +75,7 @@ public class PatientStatusServiceImpl implements PatientStatusService {
                 });
         Constants.ORDERED_PATIENT_STATUS.forEach(orderedStatus -> {
             String patientStatus = patientStatusMap.get(orderedStatus);
+            orderedStatus = orderedStatus.equalsIgnoreCase(Constants.HIV) ? Constants.HTS : orderedStatus;
             if(Objects.nonNull(patientStatus)){
                 status.add(patientStatus.concat(Constants.EMPTY_SPACE).concat(Constants.LEFT_PARENTHESIS).
                         concat(orderedStatus).concat(Constants.RIGHT_PARENTHESIS));
@@ -185,7 +186,7 @@ public class PatientStatusServiceImpl implements PatientStatusService {
         patientStatusRequestDTO.setEncounterName(summaryDTO.getEncounterType());
         patientStatusRequestDTO.setMemberId(summaryDTO.getMemberId());
         patientStatusRequestDTO.setPatientId(summaryDTO.getPatientId());
-        patientStatusRequestDTO.setPatientStatus(Constants.ON_TREATMENT);
+        patientStatusRequestDTO.setPatientStatus(summaryDTO.getCategory().equalsIgnoreCase(Constants.HIV) ? summaryDTO.getPatientStatus() : Constants.ON_TREATMENT);
         patientStatusRequestDTO.setReferredReason(summaryDTO.getReason());
         patientStatusRequestDTO.setType(Constants.MEDICAL_REVIEW);
         patientStatusRequestDTO.setProvenance(summaryDTO.getProvenance());
