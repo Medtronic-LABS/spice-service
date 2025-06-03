@@ -61,6 +61,14 @@ public interface PrescriptionService {
     List<PrescriptionDTO> getPrescriptions(RequestDTO requestDTO);
 
     /**
+     * Retrieves a list of prescriptions grouped by regimen line based on the details provided in the request.
+     *
+     * @param requestDTO the request data transfer object containing criteria for fetching grouped prescriptions
+     * @return a list of {@code PrescriptionDTO} objects grouped by regimen line
+     */
+    List<PrescriptionDTO> getPrescriptionsGroupedByRegimenLine(RequestDTO requestDTO);
+
+    /**
      * Retrieves the prescription history for a given prescription ID.
      * <p>
      * This method accepts a {@link RequestDTO} containing the prescription ID and returns a list of

@@ -650,6 +650,20 @@ public interface FhirServiceApiInterface {
     public List<PrescriptionDTO> getPrescriptions(@RequestHeader("Authorization") String token, @RequestHeader("client") String client, @RequestBody RequestDTO requestDTO) throws FeignException;
 
     /**
+     * Retrieves a list of prescriptions grouped by regimen line based on the provided request details.
+     *
+     * @param token   the authorization token for authentication
+     * @param client  the client identifier used for the request
+     * @param requestDTO the request payload containing the criteria for fetching prescriptions
+     * @return a list of prescriptions grouped by regimen line
+     * @throws FeignException if a problem occurs during the external API call
+     */
+    @PostMapping("/prescription-request/regimen-list")
+    List<PrescriptionDTO> getPrescriptionsGroupedByRegimenLine(@RequestHeader("Authorization") String token,
+                                                               @RequestHeader("client") String client,
+                                                               @RequestBody RequestDTO requestDTO) throws FeignException;
+
+    /**
      * Endpoint for listing prescription
      * This method handles HTTP POST requests to listing MedicationRequest.
      *

@@ -77,7 +77,7 @@ public class PrescriptionDTO {
 
     private String reasonsForChange;
 
-    private String regimenLine;
+    private Integer regimenLine;
 
     private String reason;
 

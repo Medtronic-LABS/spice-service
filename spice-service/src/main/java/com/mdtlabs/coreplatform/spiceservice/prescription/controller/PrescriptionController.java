@@ -66,6 +66,22 @@ public class PrescriptionController {
     }
 
     /**
+     * Retrieves a list of prescriptions grouped by regimen line.
+     *
+     * This endpoint accepts a POST request with a {@link RequestDTO} body
+     * containing the criteria for filtering prescriptions. It returns a list
+     * of {@link PrescriptionDTO} objects grouped by their respective regimen lines.
+     *
+     * @param requestDTO The criteria for filtering and grouping prescriptions.
+     * @return A {@link SuccessResponse} containing the list of grouped {@link PrescriptionDTO} objects
+     *         and the HTTP status.
+     */
+    @PostMapping("/regimen-list")
+    public SuccessResponse<List<PrescriptionDTO>> getPrescriptionsGroupedByRegimenLine(@RequestBody RequestDTO requestDTO) {
+        return new SuccessResponse<>(SuccessCode.PRESCRIPTION_LIST, prescriptionRequestService.getPrescriptionsGroupedByRegimenLine(requestDTO), HttpStatus.OK);
+    }
+
+    /**
      * Creates a new prescription with an optional signature.
      * <p>
      * This endpoint accepts a POST request with prescription details and an optional signature file. It processes

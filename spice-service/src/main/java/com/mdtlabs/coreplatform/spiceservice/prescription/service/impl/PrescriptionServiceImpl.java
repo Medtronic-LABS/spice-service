@@ -74,9 +74,9 @@ public class PrescriptionServiceImpl implements PrescriptionService {
     @ConfigureAppType
     @Override
     public Map<String, String> createMedicationRequest(PrescriptionRequestDTO prescriptionRequestDTO) throws IOException {
-        String signature = uploadSignature(prescriptionRequestDTO.getSignatureFile(),
-                prescriptionRequestDTO.getEncounter().getPatientReference());
-        prescriptionRequestDTO.setSignature(signature);
+//        String signature = uploadSignature(prescriptionRequestDTO.getSignatureFile(),
+//                prescriptionRequestDTO.getEncounter().getPatientReference());
+//        prescriptionRequestDTO.setSignature(signature);
         prescriptionRequestDTO.setSignatureFile(null);
         setMedicationName(prescriptionRequestDTO);
         if (Constants.NON_COMMUNITY.equals(SelectedAppTypeContextHolder.get())) {
@@ -157,6 +157,13 @@ public class PrescriptionServiceImpl implements PrescriptionService {
         }
         getMedicationName(prescriptions);
         return prescriptions;
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    public List<PrescriptionDTO> getPrescriptionsGroupedByRegimenLine(RequestDTO requestDTO) {
+        return fhirServiceApiInterface.getPrescriptionsGroupedByRegimenLine(CommonUtil.getAuthToken(), CommonUtil.getClient(), requestDTO);
     }
 
     /**

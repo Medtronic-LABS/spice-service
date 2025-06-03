@@ -32,4 +32,8 @@ public class PrescriptionRequestDTO {
 
     private ProvenanceDTO provenance;
 
+    private String reasonsForChange;
+
+    private Integer regimenLine;
+
 }
