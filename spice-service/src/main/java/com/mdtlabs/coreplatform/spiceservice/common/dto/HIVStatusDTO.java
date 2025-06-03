@@ -26,7 +26,7 @@ public class HIVStatusDTO {
 
     private Date lastMenstrualPeriod;
 
-    private String gestationalInWeeks;
+    private Integer gestationalInWeeks;
 
     private Date expectedDateOfDelivery;
 
