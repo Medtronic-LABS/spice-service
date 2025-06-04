@@ -84,7 +84,7 @@ public interface VillageRepository extends JpaRepository<Village, Long> {
             + " LIKE CONCAT('%', LOWER(CAST(:searchTerm AS text)), '%')))";
 
     String FIND_UNLINKED_VILLAGES_WITHOUT_USERS = "SELECT DISTINCT v.id AS id , v.name AS name, v.code AS villagecode,"
-            + " v.country_id AS countryId, v.district_id AS districtId,v.chiefdom_id AS chiefdomId "
+            + " v.country_id AS countryId, v.district_id AS districtId,v.chiefdom_id AS chiefdomId, hfv.health_facility_id as healthFacilityId "
             + " FROM village AS v LEFT JOIN health_facility_village hfv ON hfv.village_id = v.id "
             + " LEFT JOIN user_village uv ON uv.village_id = v.id WHERE "
             + " hfv.health_facility_id IN (SELECT hf.id FROM health_facility hf WHERE tenant_id IN (:tenantIds)) "
