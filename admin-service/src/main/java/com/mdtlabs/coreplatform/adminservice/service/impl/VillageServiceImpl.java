@@ -8,6 +8,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Objects;
 import java.util.Set;
+import java.util.regex.Pattern;
 
 import com.mdtlabs.coreplatform.commonservice.common.ErrorConstants;
 import com.mdtlabs.coreplatform.commonservice.common.model.dto.VillageDTO;
@@ -210,6 +211,11 @@ public class VillageServiceImpl implements VillageService {
                         districtName = Objects.nonNull(rowMap.get(AdminConstants.COUNTY)) ? rowMap.get(AdminConstants.COUNTY).strip() : rowMap.get(AdminConstants.VILLAGE);
                         chiefdomName = Objects.nonNull(rowMap.get(AdminConstants.SUB_COUNTY)) ? rowMap.get(AdminConstants.SUB_COUNTY).strip() : rowMap.get(AdminConstants.VILLAGE);
                         villageName = Objects.nonNull(rowMap.get(AdminConstants.VILLAGE)) ? rowMap.get(AdminConstants.VILLAGE).strip() : rowMap.get(AdminConstants.VILLAGE);
+                    }
+
+                    if (!isValidName(chiefdomName, villageName, districtName)) {
+                        Logger.logWarn("Invalid name(s) in row " + row.getRowNum());
+                        continue;
                     }
 
                     // Validate required fields
@@ -481,7 +487,37 @@ public class VillageServiceImpl implements VillageService {
     private boolean isValidCode(String chiefdomCode, String villageCode, String districtCode) {
         return isValidLength(villageCode, AdminConstants.FOUR)
                 && isValidLength(chiefdomCode, AdminConstants.THREE)
-                && isValidLength(districtCode, AdminConstants.FOUR);
+                && isValidLength(districtCode, AdminConstants.FOUR)
+                && isValidFormat(villageCode)
+                && isValidFormat(chiefdomCode)
+                && isValidFormat(districtCode);
+    }
+
+    /**
+     * <p>
+     * This method is used to validate the name.
+     * </p>
+     *
+     * @param chiefdomName The name representing the chiefdom.
+     * @param villageName The name representing the village.
+     * @param districtName The name representing the district.
+     */
+    private boolean isValidName(String chiefdomName, String villageName, String districtName) {
+        return isValidFormat(villageName)
+                && isValidFormat(chiefdomName)
+                && isValidFormat(districtName);
+    }
+
+    /**
+     * <p>
+     * This method is used to validate the given text format.
+     * </p>
+     *
+     * @param text The text representing the input.
+     */
+    private boolean isValidFormat(String text) {
+        return text != null
+                && Pattern.compile(Constants.VALID_CODE_AND_NAME_PATTERN).matcher(text).matches();
     }
 
     /**
