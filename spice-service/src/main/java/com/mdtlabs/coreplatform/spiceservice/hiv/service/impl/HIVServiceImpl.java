@@ -4,6 +4,13 @@ import java.util.List;
 import java.util.Map;
 import java.util.Objects;
 
+import com.mdtlabs.coreplatform.spiceservice.common.Constants;
+import com.mdtlabs.coreplatform.spiceservice.common.enumeration.AppointmentType;
+import com.mdtlabs.coreplatform.spiceservice.common.enumeration.InteractionMode;
+import com.mdtlabs.coreplatform.spiceservice.common.model.CallRegister;
+import com.mdtlabs.coreplatform.spiceservice.followup.repository.CallRegisterRepository;
+import com.mdtlabs.coreplatform.spiceservice.patient.service.PatientService;
+import com.mdtlabs.coreplatform.spiceservice.patient.service.PatientStatusService;
 import org.springframework.stereotype.Service;
 
 import com.mdtlabs.coreplatform.commonservice.common.CommonUtil;
@@ -24,8 +31,14 @@ public class HIVServiceImpl implements HIVService {
 
     private final FhirServiceApiInterface fhirServiceApiInterface;
 
-    public HIVServiceImpl(FhirServiceApiInterface fhirServiceApiInterface) {
+    private final PatientStatusService patientStatusService;
+
+    private final CallRegisterRepository callRegisterRepository;
+
+    public HIVServiceImpl(FhirServiceApiInterface fhirServiceApiInterface, PatientStatusService patientStatusService, CallRegisterRepository callRegisterRepository) {
         this.fhirServiceApiInterface = fhirServiceApiInterface;
+        this.patientStatusService = patientStatusService;
+        this.callRegisterRepository = callRegisterRepository;
     }
 
     /**
@@ -33,8 +46,33 @@ public class HIVServiceImpl implements HIVService {
      */
     @Override
     public Map<String, String> createScreening(HIVScreeningDTO hivScreeningDTO) {
+        if (hivScreeningDTO.getPopulationTypeList().stream().anyMatch(Constants.META_VALUE_PREGNANT::equals)) {
+            closeFollowUps(hivScreeningDTO.getEncounter().getMemberId(), List.of(Constants.RMNCH), List.of(AppointmentType.HH_VISIT,
+                    AppointmentType.REFERRED, AppointmentType.MEDICAL_REVIEW), List.of(Constants.MOTHER_DELIVERY_REVIEW, Constants.PNC_MOTHER, Constants.PNC_MOTHER_REVIEW));
+        }
         return fhirServiceApiInterface.createHIVScreening(CommonUtil.getAuthToken(),
                 CommonUtil.getClient(), hivScreeningDTO);
+    }
+
+    /**
+     * Close followups
+     *
+     * @param memberId            - member Id
+     * @param referralTicketTypes - referral ticket types
+     * @param appointmentTypes    - appointment types
+     * @param encounterName       - encounter name
+     */
+    private void closeFollowUps(String memberId, List<String> referralTicketTypes, List<AppointmentType> appointmentTypes, List<String> encounterName) {
+        List<CallRegister> callRegisters = callRegisterRepository.findByMemberIdAndEncounterTypeInAndTypeInAndIsCompletedAndIsDeletedFalse(
+                memberId, referralTicketTypes, appointmentTypes, Boolean.FALSE);
+        if (Objects.nonNull(encounterName)) {
+            callRegisters = callRegisters.stream().filter(callRegister -> encounterName.contains(callRegister.getEncounterName())).toList();
+        }
+        callRegisters.forEach(callRegister -> {
+            callRegister.setIsCompleted(Boolean.TRUE);
+            callRegister.setLastInteractionMode(InteractionMode.MEDICAL_REVIEW);
+            callRegisterRepository.save(callRegister);
+        });
     }
 
     /**

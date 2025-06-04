@@ -47,6 +47,7 @@ public class Constants {
     public static final String HIV = "HIV";
     public static final String HTS = "HTS";
     public static final String TOTAL_COUNT = "totalCount";
+    public static final String META_VALUE_PREGNANT = "pregnant";
     public static final String PATIENT_LIST = "patientList";
     public static final String PATIENT_STATUS = "patient_status";
     public static final String WEIGHT = "Weight";
