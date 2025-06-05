@@ -496,7 +496,10 @@ public class HealthFacilityServiceImpl implements HealthFacilityService {
                 }
             }
         }
-        return healthFacilityRepository.getHealthFacilities(request.getSearchTerm(), request.getCountryId(),
+
+        return tenantIds.isEmpty() ? healthFacilityRepository.getHealthFacilitiesWithOutTenants(request.getSearchTerm(), request.getCountryId(),
+                pageable, getListOrNull(request.getHealthFacilityTypes()),
+                getListOrNull(request.getDistrictIds()), getListOrNull(request.getChiefdomIds()), request.isIncludesDisabled()) : healthFacilityRepository.getHealthFacilities(request.getSearchTerm(), request.getCountryId(),
                 tenantIds, pageable, getListOrNull(request.getHealthFacilityTypes()),
                 getListOrNull(request.getDistrictIds()), getListOrNull(request.getChiefdomIds()), request.isIncludesDisabled());
     }

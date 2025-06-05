@@ -38,6 +38,15 @@ public interface HealthFacilityRepository extends JpaRepository<HealthFacility, 
             "AND hf.isDeleted = false " +
             "AND (:includesDisabled = true OR hf.isActive = true)";
 
+    String GET_HEALTH_FACILITIES_WITH_OUT_TENANTS = "SELECT hf FROM HealthFacility hf " +
+            "WHERE hf.country.id = :countryId " +
+            "AND (COALESCE(:searchTerm) IS NULL OR (LOWER(hf.name) LIKE CONCAT('%', LOWER(CAST(:searchTerm AS text)), '%'))) " +
+            "AND (COALESCE(:healthFacilityTypes, NULL) IS NULL OR hf.type IN (:healthFacilityTypes)) " +
+            "AND (COALESCE(:districtIds, NULL) IS NULL OR hf.district.id IN (:districtIds)) " +
+            "AND (COALESCE(:chiefdomIds, NULL) IS NULL OR hf.chiefdom.id IN (:chiefdomIds)) " +
+            "AND hf.isDeleted = false " +
+            "AND (:includesDisabled = true OR hf.isActive = true)";
+
     public static String COUNT_BY_DISTRICT_IDS = "select healthFacility.district.id as districtId, count(healthFacility.id) "
             + "as count from HealthFacility as healthFacility where healthFacility.district.id in (:districtIds) "
             + " AND healthFacility.isDeleted=false AND healthFacility.isActive=true group by healthFacility.district.id";
@@ -109,6 +118,30 @@ public interface HealthFacilityRepository extends JpaRepository<HealthFacility, 
                 @Param(Constants.HEALTH_FACILITY_TYPES) List<String> healthFacilityTypes,
                 @Param(Constants.DISTRICT_IDS) List<Long> districtIds,
                 @Param(Constants.CHIEFDOM_IDS) List<Long> chiefdomIds, @Param(Constants.INCLUDES_DISABLED) Boolean includesDisabled);
+
+    /**
+     * Retrieves a paginated list of HealthFacility entities based on search criteria, country ID, and tenant IDs.
+     * <p>
+     * This method fetches HealthFacility entities that match the given search term (if any), belong to a specified country,
+     * and are associated with any of the provided tenant IDs. The results are paginated to support large datasets efficiently.
+     * This method is particularly useful for applications that need to filter health facilities by multiple criteria,
+     * including geographical location and tenant association, while also supporting search functionality.
+     * </p>
+     *
+     * @param searchTerm An optional search term for filtering the HealthFacility entities by name.
+     * @param countryId  The ID of the country associated with the HealthFacility entities to retrieve.
+     * @param pageable   A {@link Pageable} object to determine the pagination parameters.
+     * @param healthFacilityTypes  A list of Health Facility Type to further filter the HealthFacility entities.
+     * @param districtIds  A list of district Ids to further filter the HealthFacility entities.
+     * @param chiefdomIds  A list of chiefDom Ids to further filter the HealthFacility entities.
+     * @return A {@link Page} of HealthFacility entities matching the criteria.
+     */
+    @Query(value = GET_HEALTH_FACILITIES_WITH_OUT_TENANTS)
+    Page<HealthFacility> getHealthFacilitiesWithOutTenants(@Param(Constants.SEARCH_TERM_FIELD) String searchTerm, @Param(Constants.COUNTRY_ID) Long countryId,
+                                                           Pageable pageable,
+                                             @Param(Constants.HEALTH_FACILITY_TYPES) List<String> healthFacilityTypes,
+                                             @Param(Constants.DISTRICT_IDS) List<Long> districtIds,
+                                             @Param(Constants.CHIEFDOM_IDS) List<Long> chiefdomIds, @Param(Constants.INCLUDES_DISABLED) Boolean includesDisabled);
 
     /**
      * Retrieves a HealthFacility entity by its ID, ensuring it has not been marked as deleted.
