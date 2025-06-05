@@ -30,7 +30,7 @@ public interface HealthFacilityRepository extends JpaRepository<HealthFacility, 
 
     String GET_HEALTH_FACILITIES = "SELECT hf FROM HealthFacility hf " +
             "WHERE hf.country.id = :countryId " +
-            "AND (COALESCE(:tenantIds) is null OR (hf.tenantId IN (:tenantIds))) " +
+            "AND (:tenantIds is null OR hf.tenantId IN :tenantIds) " +
             "AND (COALESCE(:searchTerm) IS NULL OR (LOWER(hf.name) LIKE CONCAT('%', LOWER(CAST(:searchTerm AS text)), '%'))) " +
             "AND (COALESCE(:healthFacilityTypes, NULL) IS NULL OR hf.type IN (:healthFacilityTypes)) " +
             "AND (COALESCE(:districtIds, NULL) IS NULL OR hf.district.id IN (:districtIds)) " +

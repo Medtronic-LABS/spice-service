@@ -496,7 +496,6 @@ public class HealthFacilityServiceImpl implements HealthFacilityService {
                 }
             }
         }
-        tenantIds = tenantIds.isEmpty() ? null : tenantIds;
         return healthFacilityRepository.getHealthFacilities(request.getSearchTerm(), request.getCountryId(),
                 tenantIds, pageable, getListOrNull(request.getHealthFacilityTypes()),
                 getListOrNull(request.getDistrictIds()), getListOrNull(request.getChiefdomIds()), request.isIncludesDisabled());
