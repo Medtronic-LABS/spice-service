@@ -45,4 +45,6 @@ public class HIVMedicalReviewSummaryDTO {
 
     private Integer ancVisitNumber;
 
+    private String emtctVisitStatus;
+
 }
