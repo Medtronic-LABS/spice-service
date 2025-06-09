@@ -172,7 +172,7 @@ public class PatientServiceImpl implements PatientService {
         referralTicketDTO.setPreviousTbStatus(patientDTO.getTbConfirmationStatus());
         ReferralDetailsDTO referralResponse = fhirServiceApiInterface.createReferralTicket(CommonUtil.getAuthToken(),
                 CommonUtil.getClient(), referralTicketDTO);
-        if (!Objects.isNull(referralTicketDTO.getCategory()) && referralTicketDTO.getCategory().equalsIgnoreCase(Constants.HIV)) {
+        if (!Objects.isNull(referralTicketDTO.getCategory()) && !referralTicketDTO.getCategory().equalsIgnoreCase(Constants.HIV)) {
             createReferralFollowUp(referralTicketDTO);
         }
         if (Constants.NO.equals(patientDTO.getTbConfirmationStatus()) && Constants.YES.equals(referralResponse.getTbConfirmationStatus())) {

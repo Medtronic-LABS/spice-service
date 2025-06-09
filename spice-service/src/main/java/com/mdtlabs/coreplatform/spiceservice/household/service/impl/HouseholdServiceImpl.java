@@ -1,21 +1,24 @@
 package com.mdtlabs.coreplatform.spiceservice.household.service.impl;
 
-import com.fasterxml.jackson.databind.ObjectMapper;
 import com.mdtlabs.coreplatform.commonservice.common.CommonUtil;
 import com.mdtlabs.coreplatform.spiceservice.apiinterface.FhirServiceApiInterface;
 import com.mdtlabs.coreplatform.spiceservice.common.Constants;
+import com.mdtlabs.coreplatform.spiceservice.common.dto.FollowUpDTO;
+import com.mdtlabs.coreplatform.spiceservice.common.dto.GeneralMedicalReviewSummaryDTO;
+import com.mdtlabs.coreplatform.spiceservice.common.dto.HouseholdDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.HouseholdMemberDTO;
-import com.mdtlabs.coreplatform.spiceservice.common.dto.HouseholdMemberSequenceDTO;
-import com.mdtlabs.coreplatform.spiceservice.common.dto.HouseholdSequenceDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.RequestDTO;
+import com.mdtlabs.coreplatform.spiceservice.common.enumeration.AppointmentType;
+import com.mdtlabs.coreplatform.spiceservice.common.model.CallRegister;
+import com.mdtlabs.coreplatform.spiceservice.followup.repository.CallRegisterRepository;
+import com.mdtlabs.coreplatform.spiceservice.followup.service.FollowUpService;
 import com.mdtlabs.coreplatform.spiceservice.householdmemberlink.service.HouseholdMemberLinkService;
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
-import com.mdtlabs.coreplatform.spiceservice.common.dto.HouseholdDTO;
 import com.mdtlabs.coreplatform.spiceservice.household.service.HouseholdService;
 
 import java.util.ArrayList;
+import java.util.Date;
 import java.util.List;
 import java.util.Objects;
 
@@ -34,9 +37,15 @@ public class HouseholdServiceImpl implements HouseholdService {
 
     private final HouseholdMemberLinkService householdMemberLinkService;
 
-    public HouseholdServiceImpl(FhirServiceApiInterface fhirServiceApiInterface, HouseholdMemberLinkService householdMemberLinkService) {
+    private final FollowUpService followUpService;
+
+    private final CallRegisterRepository callRegisterRepository;
+
+    public HouseholdServiceImpl(FhirServiceApiInterface fhirServiceApiInterface, HouseholdMemberLinkService householdMemberLinkService, FollowUpService followUpService, CallRegisterRepository callRegisterRepository) {
         this.fhirServiceApiInterface = fhirServiceApiInterface;
         this.householdMemberLinkService = householdMemberLinkService;
+        this.followUpService = followUpService;
+        this.callRegisterRepository = callRegisterRepository;
     }
 
     /**
@@ -72,6 +81,7 @@ public class HouseholdServiceImpl implements HouseholdService {
         if (Objects.isNull(householdMemberDTO.getHouseholdId())) {
             householdMemberLinkService.createHouseholdMemberLink(householdMemberDTOResponse);
         }
+        createContactTracingFollowUp(householdMemberDTOResponse);
         return householdMemberDTOResponse;
     }
 
@@ -80,7 +90,9 @@ public class HouseholdServiceImpl implements HouseholdService {
      */
     @Override
     public HouseholdMemberDTO updateHouseholdMember(HouseholdMemberDTO householdMemberDTO) {
-        return fhirServiceApiInterface.updateHouseHoldMember(CommonUtil.getAuthToken(), CommonUtil.getClient(), householdMemberDTO);
+        HouseholdMemberDTO householdMemberDTOResponse = fhirServiceApiInterface.updateHouseHoldMember(CommonUtil.getAuthToken(), CommonUtil.getClient(), householdMemberDTO);
+        createContactTracingFollowUp(householdMemberDTOResponse);
+        return householdMemberDTOResponse;
     }
 
     /**
@@ -126,6 +138,58 @@ public class HouseholdServiceImpl implements HouseholdService {
     public HouseholdMemberDTO updateSignature(RequestDTO request) {
         return fhirServiceApiInterface.updateSignature(CommonUtil.getAuthToken(),
                 CommonUtil.getClient(), request);
+    }
+
+    /**
+     * Create FollowUp for contact tracing
+     *
+     * @param householdMemberDTO household member Details
+     */
+    public void createContactTracingFollowUp(HouseholdMemberDTO householdMemberDTO) {
+        if (Boolean.TRUE.equals(householdMemberDTO.getHasTbContactTracing())) {
+            List<CallRegister> values = callRegisterRepository.findByMemberIdAndEncounterTypeInAndTypeInAndIsCompletedAndIsDeletedFalse(householdMemberDTO.getId(),
+                    List.of(Constants.CONTACT_TRACING), List.of(AppointmentType.HH_VISIT), Boolean.FALSE);
+            if (!Objects.isNull(values) && !values.isEmpty()) {
+                GeneralMedicalReviewSummaryDTO summaryDTO = new GeneralMedicalReviewSummaryDTO();
+                summaryDTO.setPatientId(householdMemberDTO.getPatientId());
+                summaryDTO.setMemberId(householdMemberDTO.getId());
+                summaryDTO.setHouseholdId(householdMemberDTO.getHouseholdId());
+                summaryDTO.setVillageId(householdMemberDTO.getVillageId());
+                summaryDTO.setProvenance(householdMemberDTO.getProvenance());
+                FollowUpDTO followUpDTO = constructFollowUpDetails(summaryDTO, Constants.CONTACT_TRACING, Constants.CONTACT_TRACING, Constants.REASON_CONTACT_TRACING,
+                        householdMemberDTO.getId(), householdMemberDTO.getPatientId());
+                followUpService.createFollowUp(followUpDTO);
+            }
+        }
+
+    }
+
+    /**
+     * Constructs a FollowUpDTO object with the provided patient and visit details.
+     *
+     * @param summaryDTO  GeneralMedicalReviewSummaryDTO object
+     * @param encounterType Encounter type of the followup
+     * @param encounterName Encounter name of the followup
+     * @param reason Reason for the followup
+     * @return the constructed FollowUpDTO with all required details populated
+     */
+    private FollowUpDTO constructFollowUpDetails(GeneralMedicalReviewSummaryDTO summaryDTO, String encounterType, String encounterName, String reason,
+                                                 String memberId, String patientId) {
+        FollowUpDTO followUpDTO = new FollowUpDTO();
+        followUpDTO.setAppType(Constants.COMMUNITY);
+        followUpDTO.setPatientId(patientId);
+        followUpDTO.setEncounterType(encounterType);
+        followUpDTO.setEncounterName(encounterName);
+        followUpDTO.setPatientStatus(Constants.ON_TREATMENT);
+        followUpDTO.setNextVisitDate(new Date(summaryDTO.getProvenance().getModifiedDate().getTime() + (2 * 86_400_000)));
+        followUpDTO.setHouseholdId(summaryDTO.getHouseholdId());
+        followUpDTO.setMemberId(memberId);
+        followUpDTO.setEncounterDate(summaryDTO.getProvenance().getModifiedDate());
+        followUpDTO.setType(AppointmentType.HH_VISIT);
+        followUpDTO.setReason(reason);
+        followUpDTO.setVillageId(summaryDTO.getVillageId());
+        followUpDTO.setProvenance(summaryDTO.getProvenance());
+        return followUpDTO;
     }
 
 }
