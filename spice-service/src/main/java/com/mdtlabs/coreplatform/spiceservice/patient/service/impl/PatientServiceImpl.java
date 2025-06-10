@@ -185,6 +185,9 @@ public class PatientServiceImpl implements PatientService {
             summaryDTO.setProvenance(referralTicketDTO.getProvenance());
             createContactTracingFollowup(summaryDTO);
         }
+        if (Constants.NA.equals(referralResponse.getContactTracingStatus())) {
+            closeFollowUps(referralTicketDTO, List.of(Constants.CONTACT_TRACING), List.of(AppointmentType.HH_VISIT));
+        }
         return referralResponse;
     }
 

@@ -164,6 +164,9 @@ public class MedicalReviewServiceImpl implements MedicalReviewService {
             rxBuddyService.createFollowUp(summaryDTO);
             patientService.createContactTracingFollowup(summaryDTO);
         }
+        if (Constants.NA.equals(medicalReviewSummary.getContactTracingStatus())) {
+            closeFollowUps(medicalReviewSummary.getMemberId(), List.of(Constants.CONTACT_TRACING), List.of(AppointmentType.HH_VISIT), null);
+        }
         return medicalReviewSummary;
     }
 

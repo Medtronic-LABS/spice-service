@@ -60,4 +60,6 @@ public class ReferralDetailsDTO {
 
     private String previousTbStatus;
 
+    private String contactTracingStatus;
+
 }

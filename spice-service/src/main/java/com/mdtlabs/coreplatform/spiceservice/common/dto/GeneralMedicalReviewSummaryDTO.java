@@ -62,4 +62,7 @@ public class GeneralMedicalReviewSummaryDTO {
     private String maternalOutcome;
 
     private String emtctVisitStatus;
+
+    private String contactTracingStatus;
+
 }

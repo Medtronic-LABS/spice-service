@@ -470,5 +470,6 @@ public class Constants {
     public static final String KEY_CHILD_HAS_CONTACT_TRACING = "CHILD_HAS_CONTACT_TRACING";
     public static final String KEY_CHILD_PATIENT_ID = "CHILD_PATIENT_ID";
     public static final String KEY_CHILD_MEMBER_ID = "CHILD_MEMBER_ID";
+    public static final String NA = "NA";
 
 }
