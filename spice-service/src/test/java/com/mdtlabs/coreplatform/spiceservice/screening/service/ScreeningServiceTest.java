@@ -2,24 +2,15 @@ package com.mdtlabs.coreplatform.spiceservice.screening.service;
 
 import java.io.File;
 import java.net.URL;
-import java.nio.file.FileSystems;
 import java.nio.file.Files;
 import java.nio.file.Path;
-import java.nio.file.Paths;
-import java.nio.file.attribute.BasicFileAttributes;
-import java.nio.file.attribute.FileTime;
-import java.time.Instant;
-import java.time.ZoneId;
-import java.time.format.DateTimeFormatter;
 import java.util.Date;
 import java.util.List;
 import java.util.Map;
-import java.util.Calendar;
 
 import com.amazonaws.services.s3.AmazonS3;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.mdtlabs.coreplatform.commonservice.common.CommonUtil;
-import com.mdtlabs.coreplatform.commonservice.common.model.dto.VillageDTO;
 import com.mdtlabs.coreplatform.spiceservice.apiinterface.FhirServiceApiInterface;
 import com.mdtlabs.coreplatform.spiceservice.common.Constants;
 import com.mdtlabs.coreplatform.spiceservice.common.TestConstants;
@@ -41,11 +32,9 @@ import org.mockito.MockedStatic;
 import org.mockito.junit.jupiter.MockitoExtension;
 import org.mockito.junit.jupiter.MockitoSettings;
 import org.mockito.quality.Strictness;
-import org.springframework.mock.web.MockMultipartFile;
 import org.springframework.test.util.ReflectionTestUtils;
 import org.springframework.web.multipart.MultipartFile;
 
-import static org.junit.Assert.assertEquals;
 import static org.mockito.Mockito.*;
 
 @ExtendWith(MockitoExtension.class)
@@ -81,24 +70,6 @@ class ScreeningServiceTest {
     private MultipartFile multipartFile;
 
     private String bucketName;
-
-    @Test
-    void createScreeningLogTest() throws Exception {
-        //init
-        TestDataProvider.init();
-        TestDataProvider.getStaticMock();
-
-        //given
-        ScreeningLogRequestDTO requestDTO = new ScreeningLogRequestDTO();
-        requestDTO.setCustomizedWorkflows(List.of(Map.of(Constants.ID, Constants.STRING_FIVE)));
-
-        //when
-        doNothing().when(customizedModulesService).createCustomizedModules(requestDTO.getCustomizedWorkflows(),
-                Constants.WORKFLOW_SCREENING, Constants.STRING_ONE, Constants.STRING_ONE);
-        when(fhirServiceApiInterface.screeningCreate(CommonUtil.getAuthToken(), CommonUtil.getClient(), requestDTO))
-                .thenReturn(new BioDataDTO());
-        TestDataProvider.cleanUp();
-    }
 
     @Test
     void createScreeningLogTestWithException() {
@@ -175,9 +146,9 @@ class ScreeningServiceTest {
         // Mock offlineApiInterface
         when(offlineApiInterface.saveOfflineSyncLog(anyString(), anyString(), any())).thenReturn(true);
         
-        screeningService.processScreeningLog(request, mockFile);
-        
+        BioDataDTO result = screeningService.processScreeningLog(request, mockFile);
         TestDataProvider.cleanUp();
+        Assertions.assertNotNull(result);
     }
 
     @Test

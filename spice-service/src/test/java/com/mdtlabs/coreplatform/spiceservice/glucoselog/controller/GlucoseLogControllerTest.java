@@ -23,7 +23,7 @@ class GlucoseLogControllerTest {
     private GlucoseLogController glucoseLogController;
 
     @Test
-    public void testAddGlucoseLog() {
+    void testAddGlucoseLog() {
         GlucoseLogDTO glucoseLogDTO = new GlucoseLogDTO();
         glucoseLogDTO.setType(TestConstants.STRING_ONE);
         glucoseLogController.addGlucoseLog(glucoseLogDTO);
@@ -31,7 +31,7 @@ class GlucoseLogControllerTest {
     }
 
     @Test
-    public void testGetBpLogsByPatientTrackId() {
+    void testGetBpLogsByPatientTrackId() {
         RequestDTO requestDTO = new RequestDTO();
         glucoseLogController.getBpLogsByPatientTrackId(requestDTO);
         verify(glucoseLogService, times(1)).getPatientGlucoseLogsWithSymptoms(requestDTO);

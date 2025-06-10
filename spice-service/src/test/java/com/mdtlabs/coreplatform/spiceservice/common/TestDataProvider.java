@@ -237,32 +237,22 @@ public class TestDataProvider {
         response.setMenu(new Menu());
         response.setUserProfile(getUserResponseDTO());
         response.setVillages(List.of(getVillage()));
-        // response.setClincalWorkflowIds(Set.of(1l));
         return response;
     }
 
     public static UserResponseDTO getUserResponseDTO() {
         UserResponseDTO userResponseDTO = new ModelMapper().map(getUserDTO(), UserResponseDTO.class);
         userResponseDTO.setVillages(List.of(new VillageDTO()));
-        // userResponseDTO.setFirstName(null);
-        // userResponseDTO.setLastName(null);
-        // userResponseDTO.setGender(null);
-        // userResponseDTO.setSuiteAccess(null);
-        // userResponseDTO.setOrganizations(getSetOrganizations());
-
-        // userResponseDTO.setRoles(Set.of(getRole()));
         return userResponseDTO;
     }
 
     public static VillageDTO getVillage() {
         VillageDTO village = new VillageDTO();
-
         village.setChiefdomId(1l);
         village.setCountryId(1l);
         village.setDistrictId(1l);
         village.setId(1l);
         village.setName("village1");
-//        village.setVillagecode("012");
         return village;
     }
 
@@ -688,14 +678,21 @@ public class TestDataProvider {
         switch (type) {
             case TestConstants.ICCM:
                 assessmentDetailsDTO.setIccm(getICCMDTODetails());
+                break;
             case Constants.ANC:
                 assessmentDetailsDTO.setAnc(getAncDTODetails());
+                break;
             case Constants.PNC_MOTHER:
                 assessmentDetailsDTO.setPncMother(getPncMotherDTODetails());
+                break;
             case Constants.CHILDHOOD_VISIT:
                 assessmentDetailsDTO.setPncChild(getPncChildDTODetails());
+                break;
             case Constants.PNC_CHILD_REVIEW:
                 assessmentDetailsDTO.setPncNeonatal(getPncNeonatalDTODetails());
+                break;
+            default:
+                break;
         }
         return assessmentDetailsDTO;
     }
@@ -833,7 +830,6 @@ public class TestDataProvider {
     public static SignsAndSymptomsDTO getSignsAndSymptomsDetails() {
         SignsAndSymptomsDTO signsAndSymptomsDTO = new SignsAndSymptomsDTO();
         signsAndSymptomsDTO.setSymptoms(Arrays.asList("No Symptoms"));
-//        signsAndSymptomsDTO.setSymptoms(Arrays.asList("Chest Pain"));
         return signsAndSymptomsDTO;
     }
 
@@ -1205,6 +1201,12 @@ public class TestDataProvider {
         nutritionLifestyle.setDisplayOrder(1);
         nutritionLifestyle.setId(1l);
         return nutritionLifestyle;
+    }
+
+    public static PatientNutritionLifestyle getPatientNutritionLifestyle() {
+        PatientNutritionLifestyle patientNutritionLifestyle = new PatientNutritionLifestyle();
+        patientNutritionLifestyle.setId(TestConstants.STRING_ONE);
+        return patientNutritionLifestyle;
     }
 
     public static DosageFrequency getDosageFrequency() {

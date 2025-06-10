@@ -20,7 +20,7 @@ class RegionCustomizationControllerTest {
     RegionCustomizationController regionCustomizationController;
 
     @Test
-    public void testGetRegionCustomizationsByCategory() {
+    void testGetRegionCustomizationsByCategory() {
         regionCustomizationController.getRegionCustomizationsByCategory("s");
         verify(regionCustomizationService, times(1)).getRegionCustomizationsByCategory("s");
     }

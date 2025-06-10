@@ -14,7 +14,6 @@ import com.mdtlabs.coreplatform.spiceservice.common.TestDataProvider;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.CallRegisterDto;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.PerformanceReport;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.FilterRequestDTO;
-import com.mdtlabs.coreplatform.spiceservice.common.dto.SearchRequestDTO;
 import com.mdtlabs.coreplatform.spiceservice.followup.repository.CallRegisterRepository;
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.Test;
@@ -61,7 +60,6 @@ class PerformanceMonitoringServiceImplTest {
         requestDTO.setVillageIds(Set.of("1", "2"));
         requestDTO.setUserIds(Set.of(1L, 2L));
 
-        SearchRequestDTO searchRequestDTO = new SearchRequestDTO();
         List<UserVillageDTO> users = Arrays.asList(new UserVillageDTO(1L, "village1", "", 123L, "John", "Doe"));
 
         // when

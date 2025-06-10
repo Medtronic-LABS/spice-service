@@ -1,6 +1,5 @@
 package com.mdtlabs.coreplatform.spiceservice.screening.controller;
 
-import com.fasterxml.jackson.core.JsonProcessingException;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.*;
 import com.mdtlabs.coreplatform.spiceservice.message.SuccessResponse;
 import com.mdtlabs.coreplatform.spiceservice.screening.service.ScreeningService;

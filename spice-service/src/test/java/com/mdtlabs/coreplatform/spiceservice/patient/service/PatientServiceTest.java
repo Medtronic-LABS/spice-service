@@ -20,11 +20,11 @@ import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.CsvSource;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
+import org.mockito.Mockito;
 import org.mockito.junit.jupiter.MockitoExtension;
 import org.mockito.junit.jupiter.MockitoSettings;
 import org.mockito.quality.Strictness;
 
-import static com.mdtlabs.coreplatform.spiceservice.common.TestDataProvider.getPatientDetailsDTO;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyDouble;
 import static org.mockito.ArgumentMatchers.anyInt;
@@ -41,7 +41,6 @@ import com.mdtlabs.coreplatform.spiceservice.common.TestDataProvider;
 import com.mdtlabs.coreplatform.spiceservice.followup.repository.CallRegisterRepository;
 import com.mdtlabs.coreplatform.spiceservice.followup.service.FollowUpService;
 import com.mdtlabs.coreplatform.spiceservice.patient.service.impl.PatientServiceImpl;
-import com.mdtlabs.coreplatform.spiceservice.patient.service.PatientStatusService;
 
 /**
  * <p>
@@ -53,7 +52,7 @@ import com.mdtlabs.coreplatform.spiceservice.patient.service.PatientStatusServic
  */
 @ExtendWith(MockitoExtension.class)
 @MockitoSettings(strictness = Strictness.LENIENT)
-public class PatientServiceTest {
+class PatientServiceTest {
 
     @InjectMocks
     PatientServiceImpl patientService;
@@ -237,21 +236,20 @@ public class PatientServiceTest {
    @Test
     void getPregnancyInfoByVillages() {
         //given
-       TestDataProvider.init();
+        TestDataProvider.init();
         RequestDTO patientRequestDTO = new RequestDTO();
         patientRequestDTO.setSkip(0);
         patientRequestDTO.setLimit(10);
         PregnancyInfo pregnancyInfo = new PregnancyInfo();
         pregnancyInfo.setPncVisitNo(1);
-        List<PregnancyInfo> pregnancyInfos = List.of(pregnancyInfo);
 
         //when
        TestDataProvider.getStaticMock();
-       // when(fhirServiceApiInterface.getPregnancyInfoByVillages("BearerTest", "mob", patientRequestDTO)).thenReturn(pregnancyInfos);
 
         //then
         List<PregnancyInfo> response = patientService.getPregnancyInfoByVillages(patientRequestDTO);
         TestDataProvider.cleanUp();
+        Assertions.assertNotNull(response);
     }
 
     @Test
@@ -345,8 +343,8 @@ public class PatientServiceTest {
         Map<String, Object> expected = Map.of("key", "value");
         //when
         TestDataProvider.getStaticMock();
-        when(fhirServiceApiInterface.searchPatients("Bearer",
-                "mob", requestDTO)).thenReturn(expected);
+        when(fhirServiceApiInterface.searchPatients(TestConstants.BEARER_TEST,
+                TestConstants.CLIENT, requestDTO)).thenReturn(expected);
         Map<String, Object> result = patientService.searchPatients(requestDTO);
         Assertions.assertNotNull(result);
         TestDataProvider.cleanUp();
@@ -357,11 +355,12 @@ public class PatientServiceTest {
         TestDataProvider.init();
         PatientDTO patientDTO = new PatientDTO();
         TestDataProvider.getStaticMock();
-        when(fhirServiceApiInterface.searchPatientDetails("Bearer",
-                "mob", patientDTO)).thenReturn(new PatientDetailsDTO());
+        when(fhirServiceApiInterface.searchPatientDetails(TestConstants.BEARER_TEST,
+                TestConstants.CLIENT, patientDTO)).thenReturn(new PatientDetailsDTO());
 
         PatientDetailsDTO result = patientService.searchPatientDetails(patientDTO);
         TestDataProvider.cleanUp();
+        Assertions.assertNotNull(result);
     }
 
     @Test
@@ -403,7 +402,7 @@ public class PatientServiceTest {
         EnrollmentRequestDTO enrollmentRequestDTO = new EnrollmentRequestDTO();
 
         TestDataProvider.getStaticMock();
-        when(fhirServiceApiInterface.updatePatient("BearerTest", "mob", enrollmentRequestDTO)).thenReturn(new EnrollmentResponseDTO());
+        when(fhirServiceApiInterface.updatePatient("BearerTest", TestConstants.CLIENT, enrollmentRequestDTO)).thenReturn(new EnrollmentResponseDTO());
         //then
         EnrollmentResponseDTO enrollmentResponseDto = patientService.updatePatient(enrollmentRequestDTO);
         Assertions.assertNotNull(enrollmentResponseDto);
@@ -421,12 +420,13 @@ public class PatientServiceTest {
         List<PatientTransfer> patientTransfers = List.of(TestDataProvider.getPatientTransfer());
         //when
         TestDataProvider.getStaticMock();
-        doNothing().when(fhirServiceApiInterface).deletePatientByPatientId("Bearer","mob",requestData);
+        doNothing().when(fhirServiceApiInterface).deletePatientByPatientId(TestConstants.BEARER_TEST,TestConstants.CLIENT,requestData);
         when(callRegisterRepository.findByMemberIdAndIsDeletedFalse(TestConstants.MEMBER_ID)).thenReturn(callRegisters);
         when(patientTransferRepository.findByPatientFhirId(requestData.getPatientId())).thenReturn(patientTransfers);
         //then
         patientService.deletePatientByPatientId(requestData);
         TestDataProvider.cleanUp();
+        Mockito.verify(callRegisterRepository).findByMemberIdAndIsDeletedFalse(TestConstants.MEMBER_ID);
     }
 
     @Test
@@ -451,18 +451,19 @@ public class PatientServiceTest {
         ScreeningLogRequestDTO requestDTO = new ScreeningLogRequestDTO();
         //when
         TestDataProvider.getStaticMock();
-        doNothing().when(fhirServiceApiInterface).updateReferredSite("Bearer", "mob",
+        doNothing().when(fhirServiceApiInterface).updateReferredSite(TestConstants.BEARER_TEST, TestConstants.CLIENT,
                 requestDTO);
         //then
         patientService.updateReferredSite(requestDTO);
         TestDataProvider.cleanUp();
+        Mockito.verify(fhirServiceApiInterface).updateReferredSite(TestConstants.BEARER_TEST, TestConstants.CLIENT,
+                requestDTO);
     }
 
     @Test
     void getPatientDetailsByVillageIds() {
         TestDataProvider.init();
         RequestDTO request = new RequestDTO();
-        List<PatientDetailsDTO> patientDetailsDTOS = List.of(getPatientDetailsDTO());
         request.setPatientId(TestConstants.PATIENT_ID);
         request.setVillageIds(List.of(TestConstants.STRING_ONE));
         //then

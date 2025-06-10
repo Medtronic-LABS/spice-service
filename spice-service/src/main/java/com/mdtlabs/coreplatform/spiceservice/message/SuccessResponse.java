@@ -7,6 +7,7 @@ import org.springframework.http.ResponseEntity;
 
 import com.mdtlabs.coreplatform.commonservice.common.MessageValidator;
 import com.mdtlabs.coreplatform.commonservice.common.SuccessMessage;
+import com.mdtlabs.coreplatform.spiceservice.common.Constants;
 
 /**
  * <p>
@@ -24,27 +25,27 @@ public class SuccessResponse<T> extends ResponseEntity<Object> {
     }
 
     public SuccessResponse(SuccessCode successCode, Object entity, HttpStatus responseCode) {
-        this(MessageValidator.getInstance().getMessage(Integer.toString(successCode.getKey()), "SUCCESS"),
+        this(MessageValidator.getInstance().getMessage(Integer.toString(successCode.getKey()), Constants.SUCCESS_RESPONSE),
                 entity, null, responseCode, null);
     }
 
     public SuccessResponse(SuccessCode successCode, List<T> entityList, Long totalCount, HttpStatus responseCode) {
-        this(MessageValidator.getInstance().getMessage(Integer.toString(successCode.getKey()), "SUCCESS"),
+        this(MessageValidator.getInstance().getMessage(Integer.toString(successCode.getKey()), Constants.SUCCESS_RESPONSE),
                 null, entityList, responseCode, totalCount);
     }
 
     public SuccessResponse(SuccessCode successCode, HttpStatus responseCode) {
-        this(MessageValidator.getInstance().getMessage(Integer.toString(successCode.getKey()), "SUCCESS"), null,
+        this(MessageValidator.getInstance().getMessage(Integer.toString(successCode.getKey()), Constants.SUCCESS_RESPONSE), null,
                 null, responseCode, null);
     }
 
     public SuccessResponse(SuccessCode successCode, HttpStatus responseCode, String... args) {
         this(MessageValidator.getInstance().getMessage(Integer.toString(
-                successCode.getKey()), "SUCCESS", args), null, null, responseCode, null);
+                successCode.getKey()), Constants.SUCCESS_RESPONSE, args), null, null, responseCode, null);
     }
 
     public SuccessResponse(SuccessCode successCode, Object entity, HttpStatus responseCode, String... args) {
-        this(MessageValidator.getInstance().getMessage(Integer.toString(successCode.getKey()), "SUCCESS", args),
+        this(MessageValidator.getInstance().getMessage(Integer.toString(successCode.getKey()), Constants.SUCCESS_RESPONSE, args),
                 entity, null, responseCode, null);
     }
 }

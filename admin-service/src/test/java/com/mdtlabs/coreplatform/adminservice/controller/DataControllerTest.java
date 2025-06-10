@@ -128,7 +128,6 @@ class DataControllerTest {
 
     @Test
     void getCountries() {
-        List<VillageDTO> villages = List.of(new VillageDTO());
         when(dataService.getCountriesPhoneCodes()).thenReturn(List.of(TestConstants.STRING_ONE));
 
         SuccessResponse<String> response = dataController.getCountries();

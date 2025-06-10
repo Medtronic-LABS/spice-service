@@ -35,7 +35,6 @@ import com.mdtlabs.coreplatform.commonservice.common.model.dto.UserResponseDTO;
 import com.mdtlabs.coreplatform.commonservice.common.model.entity.SMSTemplate;
 import com.mdtlabs.coreplatform.commonservice.common.util.DateUtil;
 import com.mdtlabs.coreplatform.commonservice.common.util.StringUtil;
-import com.mdtlabs.coreplatform.spiceservice.apiinterface.AdminServiceApiInterface;
 import com.mdtlabs.coreplatform.spiceservice.apiinterface.FhirServiceApiInterface;
 import com.mdtlabs.coreplatform.spiceservice.apiinterface.NotificationApiInterface;
 import com.mdtlabs.coreplatform.spiceservice.apiinterface.OfflineApiInterface;
@@ -79,8 +78,6 @@ import com.mdtlabs.coreplatform.spiceservice.common.MetaUtils;
 @Service
 public class AssessmentServiceImpl implements AssessmentService {
 
-    private final ModelMapper modelMapper = new ModelMapper();
-
     private final FhirServiceApiInterface fhirServiceApiInterface;
 
     private final FollowUpService followUpService;
@@ -98,8 +95,6 @@ public class AssessmentServiceImpl implements AssessmentService {
 
     private final NotificationApiInterface notificationApiInterface;
 
-    private com.mdtlabs.coreplatform.spiceservice.common.CommonUtil spiceUtil;
-
     private final RiskAlgorithm riskAlgorithm;
 
     private final StaticDataService staticDataService;
@@ -107,8 +102,6 @@ public class AssessmentServiceImpl implements AssessmentService {
     private final CustomizedModulesService customizedModulesService;
 
     private final RiskLevelAlgorithm riskLevelAlgorithm;
-
-    private final AdminServiceApiInterface adminServiceApiInterface;
 
     private final ObjectMapper objectMapper;
 
@@ -122,7 +115,7 @@ public class AssessmentServiceImpl implements AssessmentService {
                                  CallRegisterRepository callRegisterRepository, RedRiskNotificationRepository redRiskNotificationRepository,
                                  UserServiceApiInterface userApiInterface, NotificationApiInterface notificationApiInterface,
                                  RiskAlgorithm riskAlgorithm, StaticDataService staticDataService, CustomizedModulesService customizedModulesService,
-                                 RiskLevelAlgorithm riskLevelAlgorithm, AdminServiceApiInterface adminServiceApiInterface, OfflineApiInterface offlineApiInterface,
+                                 RiskLevelAlgorithm riskLevelAlgorithm, OfflineApiInterface offlineApiInterface,
                                  ObjectMapper objectMapper, MetaUtils metaUtils, PatientStatusService patientStatusService) {
         this.fhirServiceApiInterface = fhirServiceApiInterface;
         this.followUpService = followUpService;
@@ -134,15 +127,11 @@ public class AssessmentServiceImpl implements AssessmentService {
         this.staticDataService = staticDataService;
         this.customizedModulesService = customizedModulesService;
         this.riskLevelAlgorithm = riskLevelAlgorithm;
-        this.adminServiceApiInterface = adminServiceApiInterface;
         this.offlineApiInterface = offlineApiInterface;
         this.objectMapper = objectMapper;
         this.metaUtils = metaUtils;
         this.patientStatusService = patientStatusService;
     }
-    
-    private static final List<String> RED_RISK_LEVEL_LIST = Arrays.asList(Constants.HIGHER_MODERATE,
-            Constants.BOTH_MODERATE, Constants.GLUCOSE_MODERATE, Constants.BOTH_HIGHER_MODERATE);
 
     /**
      * {@inheritDoc}

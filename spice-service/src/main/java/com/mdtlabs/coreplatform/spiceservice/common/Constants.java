@@ -26,8 +26,9 @@ public class Constants {
     public static final Long LONG_ONE = 1L;
     public static final String APPOINTMENT_TYPES = "appointmentTypes";
 
-
+    // Default constructor required for Lombok @Getter @Setter
     public Constants() {
+        // Default constructor required for Lombok @Getter @Setter
     }
 
     // form types.
@@ -63,7 +64,7 @@ public class Constants {
     public static final String TB_SITE_OF_DISEASE = "TB_SITE_OF_DISEASE";
     public static final String TB_ORGAN_AFFECTED = "TB_ORGAN_AFFECTED";
     public static final List<String> DEFAULT_FORMS = List.of(GENERAL_SCREENING, HOUSEHOLD_REGISTER, HOUSEHOLD_MEMBER_REGISTER, COMMUNITY_PROFILE, ANC_CBS);
-    public static final String SYMPTOMS = "symptom";
+    public static final String SYMPTOM = "symptom";
     public static final String SYMPTOMS_BY_CATEGORY = "symptomByCategory";
     public static final String FEVER = "Fever";
     public static final String DIARRHOEA = "Diarrhoea";
@@ -414,6 +415,7 @@ public class Constants {
     public static final String APP_VERSION_NAME = "appVersionName";
     public static final String DEVICE_ID = "deviceId";
     public static final String SUCCESS = "Success";
+    public static final String SUCCESS_RESPONSE = "SUCCESS";
     public static final String FAILED = "Failed";
     public static final String OFFLINE_SCREENING_CREATE = "Offline screening create";
     public static final String OFFLINE_ASSESSMENT_CREATE = "Offline assessment create";
@@ -471,5 +473,7 @@ public class Constants {
     public static final String KEY_CHILD_PATIENT_ID = "CHILD_PATIENT_ID";
     public static final String KEY_CHILD_MEMBER_ID = "CHILD_MEMBER_ID";
     public static final String NA = "NA";
+
+    private transient Map<String, Object> results;
 
 }

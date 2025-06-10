@@ -2,13 +2,11 @@ package com.mdtlabs.coreplatform.spiceservice.communityprofile.service.impl;
 
 import java.util.ArrayList;
 import java.util.List;
-import java.util.Objects;
 
 import org.modelmapper.ModelMapper;
 import org.modelmapper.convention.MatchingStrategies;
 import org.springframework.stereotype.Service;
 
-import com.mdtlabs.coreplatform.commonservice.common.exception.DataNotAcceptableException;
 import com.mdtlabs.coreplatform.commonservice.common.exception.DataNotFoundException;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.CommunityProfileDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.RequestDTO;

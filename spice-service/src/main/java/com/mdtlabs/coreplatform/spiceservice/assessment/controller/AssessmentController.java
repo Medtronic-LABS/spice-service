@@ -1,6 +1,5 @@
 package com.mdtlabs.coreplatform.spiceservice.assessment.controller;
 
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.validation.annotation.Validated;
@@ -29,8 +28,11 @@ import com.mdtlabs.coreplatform.spiceservice.message.SuccessResponse;
 @Validated
 public class AssessmentController {
 
-    @Autowired
-    AssessmentService assessmentService;
+    private final AssessmentService assessmentService;
+
+    public AssessmentController(AssessmentService assessmentService) {
+        this.assessmentService = assessmentService;
+    }
 
     /**
      * Endpoint for creating a new assessment.

@@ -3,7 +3,6 @@ package com.mdtlabs.coreplatform.adminservice.controller;
 import com.mdtlabs.coreplatform.adminservice.model.entity.RegionCustomization;
 import com.mdtlabs.coreplatform.adminservice.service.RegionCustomizationService;
 import com.mdtlabs.coreplatform.commonservice.common.Constants;
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestMapping;

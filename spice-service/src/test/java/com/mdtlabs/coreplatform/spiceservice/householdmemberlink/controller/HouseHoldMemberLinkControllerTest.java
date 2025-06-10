@@ -4,7 +4,6 @@ import com.mdtlabs.coreplatform.spiceservice.common.TestDataProvider;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.HouseholdMemberDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.HouseholdMemberLinkDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.RequestDTO;
-import com.mdtlabs.coreplatform.spiceservice.householdmemberlink.service.HouseholdMemberLinkService;
 import com.mdtlabs.coreplatform.spiceservice.householdmemberlink.service.impl.HouseholdMemberLinkServiceImpl;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
@@ -20,7 +19,7 @@ import static org.mockito.Mockito.*;
 
 @ExtendWith(MockitoExtension.class)
 @MockitoSettings(strictness = Strictness.LENIENT)
-public class HouseHoldMemberLinkControllerTest {
+class HouseHoldMemberLinkControllerTest {
     @InjectMocks
     private HouseholdMemberLinkController householdMemberLinkController;
 
@@ -44,7 +43,7 @@ public class HouseHoldMemberLinkControllerTest {
         //when
         when(householdMemberlinkService.getHouseholdMemberLinkList(request)).thenReturn(householdMemberLinkDTOS);
         householdMemberLinkController.getHouseholdMemberLinkList(request);
-        //verify(householdMemberLinkController,atLeastOnce()).getHouseholdMemberLinkList(request);
+        verify(householdMemberlinkService).getHouseholdMemberLinkList(request);
     }
 
     @Test
@@ -54,7 +53,7 @@ public class HouseHoldMemberLinkControllerTest {
         //when
         doNothing().when(householdMemberlinkService).updateHouseholdMemberLink(householdMemberLinkDTO);
         householdMemberLinkController.updateHouseholdMemberLink(householdMemberLinkDTO);
-        //verify(householdMemberLinkController,atLeastOnce()).updateHouseholdMemberLink(householdMemberLinkDTO);
+        verify(householdMemberlinkService).updateHouseholdMemberLink(householdMemberLinkDTO);
     }
 
     @Test
@@ -65,7 +64,7 @@ public class HouseHoldMemberLinkControllerTest {
         //when
         doNothing().when(householdMemberlinkService).updateMemberLink(householdMemberDto);
         householdMemberLinkController.updateMemberLink(householdMemberDto);
-        //verify(householdMemberLinkController, atLeastOnce()).updateMemberLink(householdMemberDto);
+        verify(householdMemberlinkService).updateMemberLink(householdMemberDto);
 
     }
 }

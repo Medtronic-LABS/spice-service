@@ -2,7 +2,6 @@ package com.mdtlabs.coreplatform.adminservice.model.entity;
 
 import java.io.Serial;
 import java.io.Serializable;
-import java.util.List;
 
 import com.vladmihalcea.hibernate.type.json.JsonBinaryType;
 import jakarta.persistence.Column;

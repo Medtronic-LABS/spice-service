@@ -5,26 +5,22 @@ import java.io.FileOutputStream;
 import java.io.IOException;
 import java.net.URL;
 import java.util.ArrayList;
-import java.util.Collection;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
 
 import com.amazonaws.services.s3.AmazonS3;
-import com.mdtlabs.coreplatform.spiceservice.common.dto.GlucoseLogDTO;
+
 import com.mdtlabs.coreplatform.spiceservice.common.dto.PrescriptionPredictionDTO;
 import org.junit.jupiter.api.Assertions;
-import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
-import org.mockito.MockitoAnnotations;
 import org.mockito.junit.jupiter.MockitoExtension;
 import org.mockito.junit.jupiter.MockitoSettings;
 import org.mockito.quality.Strictness;
-import org.mockito.stubbing.Answer;
 import org.springframework.test.util.ReflectionTestUtils;
 import org.springframework.web.multipart.MultipartFile;
 
@@ -55,7 +51,7 @@ import com.mdtlabs.coreplatform.spiceservice.apiinterface.AdminServiceApiInterfa
  */
 @ExtendWith(MockitoExtension.class)
 @MockitoSettings(strictness = Strictness.LENIENT)
-public class PrescriptionServiceTest {
+class PrescriptionServiceTest {
 
     @Mock
     private AmazonS3 s3Client;
@@ -71,10 +67,6 @@ public class PrescriptionServiceTest {
 
     @Mock
     private AdminServiceApiInterface adminServiceApiInterface;
-
-    @BeforeEach
-    public void setUp() {
-    }
 
     @Test
     void createMedicationRequest() throws IOException {

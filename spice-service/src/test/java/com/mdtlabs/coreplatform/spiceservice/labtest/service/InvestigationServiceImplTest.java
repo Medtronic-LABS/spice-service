@@ -1,12 +1,9 @@
 package com.mdtlabs.coreplatform.spiceservice.labtest.service;
 
-import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
-import static org.junit.Assert.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
@@ -210,7 +207,7 @@ class InvestigationServiceImplTest {
 
 
     @Test
-    public void testGetLabTestCustomization() {
+    void testGetLabTestCustomization() {
         TestDataProvider.init();
         TestDataProvider.getStaticMock();
         SearchRequestDTO requestDTO = TestDataProvider.getSearchRequestDTO();

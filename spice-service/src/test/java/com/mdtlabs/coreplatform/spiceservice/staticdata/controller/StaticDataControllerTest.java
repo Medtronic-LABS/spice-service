@@ -59,7 +59,6 @@ class StaticDataControllerTest {
         //given
         SearchRequestDTO requestDTO = new SearchRequestDTO();
         requestDTO.setWorkflowIds(List.of(TestConstants.ONE));
-        List<FormMetaDTO> formMetaDTOS = List.of(TestDataProvider.getFormMetaDTO());
 
         //when
         when(staticDataService.getWorkflowFormDataForStaticData(requestDTO)).thenReturn(TestDataProvider.getMetaDTO());

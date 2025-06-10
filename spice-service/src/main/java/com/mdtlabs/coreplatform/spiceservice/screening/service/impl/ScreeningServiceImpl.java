@@ -24,7 +24,6 @@ import com.mdtlabs.coreplatform.spiceservice.common.dto.DashboardDetailsRequestD
 import com.mdtlabs.coreplatform.spiceservice.common.dto.ProvenanceDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.RequestDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.ScreeningLogRequestDTO;
-import com.mdtlabs.coreplatform.spiceservice.common.dto.ScreeningLogResponseDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.enumeration.AppointmentType;
 import com.mdtlabs.coreplatform.spiceservice.common.model.CallRegister;
 import com.mdtlabs.coreplatform.spiceservice.customizedmodules.service.CustomizedModulesService;
@@ -236,11 +235,11 @@ public class ScreeningServiceImpl implements ScreeningService {
      * {@inheritDoc}
      */
     @Override
-    public DashboardDetails getPatientCountOfUsers(DashboardDetailsRequestDTO request) throws RuntimeException {
+    public DashboardDetails getPatientCountOfUsers(DashboardDetailsRequestDTO request) throws SpiceValidation {
         DashboardDetails response = fhirServiceApiInterface.getPatientCount(CommonUtil.getAuthToken()
                 , CommonUtil.getClient(), request);
         if (Objects.isNull(response)) {
-            throw new RuntimeException("Error during retrieving patient count from fhir server");
+            throw new SpiceValidation(1012);
         }
         return response;
     }

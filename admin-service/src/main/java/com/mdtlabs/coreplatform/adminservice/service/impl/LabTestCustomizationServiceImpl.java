@@ -6,13 +6,11 @@ import java.util.Objects;
 
 import org.modelmapper.Conditions;
 import org.modelmapper.ModelMapper;
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 
 import com.mdtlabs.coreplatform.adminservice.AdminConstants;
-import com.mdtlabs.coreplatform.adminservice.apiinterface.FhirServiceApiInterface;
 import com.mdtlabs.coreplatform.adminservice.model.dto.Code;
 import com.mdtlabs.coreplatform.adminservice.model.dto.LabTestCustomizationDTO;
 import com.mdtlabs.coreplatform.adminservice.model.entity.LabTestCustomization;
@@ -41,13 +39,10 @@ public class LabTestCustomizationServiceImpl implements LabTestCustomizationServ
 
     private final LabTestCustomizationRepository labTestCustomizationRepository;
 
-    private final FhirServiceApiInterface fhirServiceApiInterface;
-
     private final ModelMapper mapper = new ModelMapper();
 
-    public LabTestCustomizationServiceImpl(LabTestCustomizationRepository labTestCustomizationRepository, FhirServiceApiInterface fhirServiceApiInterface) {
+    public LabTestCustomizationServiceImpl(LabTestCustomizationRepository labTestCustomizationRepository) {
         this.labTestCustomizationRepository = labTestCustomizationRepository;
-        this.fhirServiceApiInterface = fhirServiceApiInterface;
     }
 
     /**

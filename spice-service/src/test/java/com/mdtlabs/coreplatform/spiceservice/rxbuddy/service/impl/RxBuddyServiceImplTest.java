@@ -82,7 +82,7 @@ class RxBuddyServiceImplTest {
         //then
         RxBuddyDTO response = rxBuddyService.createRxBuddy(rxBuddyDTO);
         Assertions.assertNotNull(response);
-        Assertions.assertEquals(response.getVillageId(), TestConstants.STRING_ONE);
+        Assertions.assertEquals(TestConstants.STRING_ONE, response.getVillageId());
     }
 
     @Test

@@ -15,25 +15,26 @@ import com.mdtlabs.coreplatform.spiceservice.followup.repository.CallRegisterDet
 import com.mdtlabs.coreplatform.spiceservice.followup.repository.CallRegisterRepository;
 import com.mdtlabs.coreplatform.spiceservice.householdmemberlink.respository.HouseholdMemberLinkRepository;
 import com.mdtlabs.coreplatform.spiceservice.householdmemberlink.service.impl.HouseholdMemberLinkServiceImpl;
+
+import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
+import org.mockito.Mockito;
 import org.mockito.junit.jupiter.MockitoExtension;
 import org.mockito.junit.jupiter.MockitoSettings;
 import org.mockito.quality.Strictness;
-import org.modelmapper.ModelMapper;
 
 import java.util.ArrayList;
 import java.util.Date;
 import java.util.List;
 
-import static org.mockito.Mockito.doNothing;
 import static org.mockito.Mockito.when;
 
 @ExtendWith(MockitoExtension.class)
 @MockitoSettings(strictness = Strictness.LENIENT)
-public class HouseHoldMemberLinkServiceTest {
+class HouseHoldMemberLinkServiceTest {
 
     @InjectMocks
     private HouseholdMemberLinkServiceImpl householdMemberLinkService;
@@ -49,6 +50,7 @@ public class HouseHoldMemberLinkServiceTest {
 
     @Test
     void createHouseholdMemberLink() {
+        //given
         HouseholdMemberDTO householdMemberDTO = TestDataProvider.getHouseHoldMember();
         HouseholdMemberLink householdMemberLink = new HouseholdMemberLink();
         householdMemberLink.setMemberId(householdMemberDTO.getId());
@@ -56,8 +58,11 @@ public class HouseHoldMemberLinkServiceTest {
         householdMemberLink.setVillageId(householdMemberDTO.getVillageId());
         householdMemberLink.setStatus(Constants.UNASSIGNED);
         householdMemberLink.setName(householdMemberDTO.getName());
+        //when
         when(householdMemberLinkRepository.save(householdMemberLink)).thenReturn(householdMemberLink);
+        //then
         householdMemberLinkService.createHouseholdMemberLink(householdMemberDTO);
+        Mockito.verify(householdMemberLinkRepository).save(householdMemberLink);
     }
 
     @Test
@@ -67,7 +72,8 @@ public class HouseHoldMemberLinkServiceTest {
         List<HouseholdMemberLink> householdMemberLinks = new ArrayList<>();
         when(householdMemberLinkRepository.findByVillageIds(villageIds, Constants.UNASSIGNED, requestDTO.getLastSyncTime(),
                 requestDTO.getCurrentSyncTime())).thenReturn(householdMemberLinks);
-        householdMemberLinkService.getHouseholdMemberLinkList(requestDTO);
+        List<HouseholdMemberLinkDTO> response = householdMemberLinkService.getHouseholdMemberLinkList(requestDTO);
+        Assertions.assertNotNull(response);
     }
 
     @Test
@@ -99,7 +105,9 @@ public class HouseHoldMemberLinkServiceTest {
         when(callRegisterRepository.findByMemberIdAndTypeAndIsDeletedFalse(householdMemberLinkDTO.getMemberId(), AppointmentType.HH_MAPPING)).thenReturn(existingCallRegister);
         when(callRegisterRepository.save(callRegister)).thenReturn(existingCallRegister);
         when(callRegisterDetailRepository.save(callRegisterDetail)).thenReturn(callRegisterDetail);
+        //then
         householdMemberLinkService.updateHouseholdMemberLink(householdMemberLinkDTO);
+        Mockito.verify(callRegisterRepository).save(callRegister);
     }
 
     @Test
@@ -118,6 +126,9 @@ public class HouseHoldMemberLinkServiceTest {
         //when
         when(householdMemberLinkRepository.findByMemberIdInAndIsDeletedFalseAndIsActiveTrue(memberIds)).thenReturn(householdMemberLinks);
         when(householdMemberLinkRepository.saveAll(householdMemberLinkResponse)).thenReturn(householdMemberLinks);
+
+        //then
         householdMemberLinkService.updateMemberLink(householdMemberDto);
+        Mockito.verify(householdMemberLinkRepository).findByMemberIdInAndIsDeletedFalseAndIsActiveTrue(memberIds);
     }
 }

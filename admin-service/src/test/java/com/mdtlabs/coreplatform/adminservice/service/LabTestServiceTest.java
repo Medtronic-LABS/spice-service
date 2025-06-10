@@ -3,10 +3,8 @@ package com.mdtlabs.coreplatform.adminservice.service;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
-import static org.mockito.Mockito.doNothing;
 import static org.mockito.Mockito.when;
 
-import java.util.ArrayList;
 import java.util.List;
 
 import com.mdtlabs.coreplatform.commonservice.common.exception.DataNotFoundException;
@@ -15,9 +13,6 @@ import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
-import org.modelmapper.ModelMapper;
-import org.modelmapper.TypeToken;
-import org.modelmapper.internal.InheritingConfiguration;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageImpl;
 import org.springframework.data.domain.PageRequest;
@@ -38,7 +33,7 @@ import com.mdtlabs.coreplatform.commonservice.common.model.dto.ResponseListDTO;
 import com.mdtlabs.coreplatform.commonservice.common.model.dto.SearchRequestDTO;
 
 @ExtendWith(MockitoExtension.class)
-public class LabTestServiceTest {
+class LabTestServiceTest {
     
      @InjectMocks
     LabTestServiceImpl labTestService;
@@ -81,8 +76,6 @@ public class LabTestServiceTest {
 
     @Test
     void testgetAllLabTests() {
-
-        ModelMapper mapper = new ModelMapper();
         SearchRequestDTO requestDTO = TestDataProvider.getSearchRequestDTO();
         requestDTO.setLimit(10);
 
@@ -90,8 +83,6 @@ public class LabTestServiceTest {
         Page<LabTest> labTestsPage = new PageImpl<>(labTests);
         Pageable pageable = PageRequest.of(Constants.ZERO, requestDTO.getLimit(), Sort.by(Constants.UPDATED_AT)
                 .descending());
-        List<LabTestDTO> labTestDTOs = mapper.map(labTests.stream().toList(), new TypeToken<List<LabTestDTO>>() {
-        }.getType());
 
         when(labTestRepository.getAllLabTests(requestDTO.getSearchTerm(), requestDTO.getCountryId(),
                 requestDTO.getTenantId(), pageable)).thenReturn(labTestsPage);

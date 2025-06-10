@@ -2,12 +2,10 @@ package com.mdtlabs.coreplatform.spiceservice.followup.service;
 
 import java.util.*;
 
-import com.mdtlabs.coreplatform.commonservice.common.exception.BadRequestException;
 import com.mdtlabs.coreplatform.commonservice.common.model.dto.ResponseListDTO;
-import com.mdtlabs.coreplatform.commonservice.common.util.DateUtil;
 import com.mdtlabs.coreplatform.spiceservice.common.FieldConstants;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.*;
-import jakarta.validation.constraints.Max;
+
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.BeforeEach;
@@ -15,6 +13,7 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
+import org.mockito.Mockito;
 import org.mockito.junit.jupiter.MockitoExtension;
 import org.mockito.junit.jupiter.MockitoSettings;
 import org.mockito.quality.Strictness;
@@ -23,8 +22,6 @@ import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.test.util.ReflectionTestUtils;
 
-import static com.mdtlabs.coreplatform.spiceservice.common.TestDataProvider.getPatientDetailsDTO;
-import static com.mdtlabs.coreplatform.spiceservice.common.TestDataProvider.modelMapper;
 import static org.mockito.ArgumentMatchers.*;
 import static org.mockito.Mockito.*;
 
@@ -223,7 +220,7 @@ class FollowUpServiceTest {
         //given
         RequestDTO requestDTO = TestDataProvider.getRequestDTO();
         ReflectionTestUtils.setField(followUpService, TestConstants.MALARIA_CRITERIA, TestConstants.INT_ONE);
-        ReflectionTestUtils.setField(followUpService, TestConstants.DIARRHEA__CRITERIA, TestConstants.INT_ONE);
+        ReflectionTestUtils.setField(followUpService, TestConstants.DIARRHEA_CRITERIA, TestConstants.INT_ONE);
         ReflectionTestUtils.setField(followUpService, TestConstants.PNEUMONIA_CRITERIA, TestConstants.INT_ONE);
         ReflectionTestUtils.setField(followUpService, TestConstants.MUAC_CRITERIA, TestConstants.INT_ONE);
         ReflectionTestUtils.setField(followUpService, TestConstants.ANC_VISIT_CRITERIA, TestConstants.INT_ONE);
@@ -248,7 +245,7 @@ class FollowUpServiceTest {
     }
 
     @Test
-    public void testGetScreeningFollowUpPatients_WithSearchText() {
+    void testGetScreeningFollowUpPatients_WithSearchText() {
         // given
         TestDataProvider.initDateUtil();
         PatientRequestDTO patientRequestDTO = TestDataProvider.getPatientRequestDTO();
@@ -282,7 +279,7 @@ class FollowUpServiceTest {
     }
 
     @Test
-    public void testGetScreeningFollowUpPatients_WithoutSearchText() {
+    void testGetScreeningFollowUpPatients_WithoutSearchText() {
         // given
         TestDataProvider.initDateUtil();
         PatientRequestDTO patientRequestDTO = TestDataProvider.getPatientRequestDTO();
@@ -313,7 +310,7 @@ class FollowUpServiceTest {
     }
 
     @Test
-    public void testGetAssessmentFollowUpPatients_WithSearchText() {
+    void testGetAssessmentFollowUpPatients_WithSearchText() {
         // given
         TestDataProvider.initDateUtil();
         PatientRequestDTO patientRequestDTO = TestDataProvider.getPatientRequestDTO();
@@ -348,7 +345,7 @@ class FollowUpServiceTest {
     }
 
     @Test
-    public void testGetAssessmentFollowUpPatients_WithoutSearchText() {
+    void testGetAssessmentFollowUpPatients_WithoutSearchText() {
         // given
         TestDataProvider.initDateUtil();
         PatientRequestDTO patientRequestDTO = TestDataProvider.getPatientRequestDTO();
@@ -380,7 +377,7 @@ class FollowUpServiceTest {
     }
 
     @Test
-    public void testGetLostToFollowUpPatients_WithSearchText() {
+    void testGetLostToFollowUpPatients_WithSearchText() {
         // given
         TestDataProvider.initDateUtil();
         PatientRequestDTO patientRequestDTO = TestDataProvider.getPatientRequestDTO();
@@ -414,7 +411,7 @@ class FollowUpServiceTest {
     }
 
     @Test
-    public void testGetLostToFollowUpPatients_WithoutSearchText() {
+    void testGetLostToFollowUpPatients_WithoutSearchText() {
         // given
         TestDataProvider.initDateUtil();
         PatientRequestDTO patientRequestDTO = TestDataProvider.getPatientRequestDTO();
@@ -446,7 +443,7 @@ class FollowUpServiceTest {
     }
 
     @Test
-    public void testGetMedicalReviewFollowUpPatients_WithSearchText() {
+    void testGetMedicalReviewFollowUpPatients_WithSearchText() {
         // given
         TestDataProvider.initDateUtil();
         PatientRequestDTO patientRequestDTO = TestDataProvider.getPatientRequestDTO();
@@ -480,7 +477,7 @@ class FollowUpServiceTest {
     }
 
     @Test
-    public void testGetMedicalReviewFollowUpPatients_WithoutSearchText() {
+    void testGetMedicalReviewFollowUpPatients_WithoutSearchText() {
         // given
         TestDataProvider.initDateUtil();
         PatientRequestDTO patientRequestDTO = TestDataProvider.getPatientRequestDTO();
@@ -511,7 +508,7 @@ class FollowUpServiceTest {
     }
 
     @Test
-    public void testGetAllCallRegistersByVillages_WithData() {
+    void testGetAllCallRegistersByVillages_WithData() {
         // given
         TestDataProvider.initDateUtil();
         PatientRequestDTO patientRequestDTO = TestDataProvider.getPatientRequestDTO();
@@ -541,7 +538,7 @@ class FollowUpServiceTest {
     }
 
     @Test
-    public void testGetAllCallRegistersByVillages_WithoutData() {
+    void testGetAllCallRegistersByVillages_WithoutData() {
         // given
         PatientRequestDTO patientRequestDTO = TestDataProvider.getPatientRequestDTO();
         patientRequestDTO.setSiteId("testSiteId");
@@ -584,7 +581,9 @@ class FollowUpServiceTest {
         when(callRegisterRepository.findByMemberIdAndTypeAndIsDeletedFalseAndIsCompletedFalse(
                 callRegister.getMemberId(), callRegister.getType())).thenReturn(oldCallRegisters);
         FollowUpDTO response = followUpService.addCallRegister(callRegister, updateOldCallRegister);
-        //Assertions.assertNotNull(response);
+        Assertions.assertNull(response);
+        Mockito.verify(callRegisterRepository).findByMemberIdAndTypeAndIsDeletedFalseAndIsCompletedFalse(
+                callRegister.getMemberId(), callRegister.getType());
     }
 
     @Test
@@ -608,10 +607,11 @@ class FollowUpServiceTest {
         String siteReference = TestConstants.STRING_ONE;
         List<CallRegister> callRegisters = List.of(TestDataProvider.getCallRegister());
         //when
-        when(callRegisterRepository.findByMemberIdAndIsCompletedAndIsDeletedFalse(
-                patientReference, Boolean.FALSE)).thenReturn(callRegisters);
+        when(callRegisterRepository.findByPatientIdAndIsDeletedFalse(
+                patientReference)).thenReturn(callRegisters);
         //then
         followUpService.transferCallRegisters(patientReference, siteReference);
+        Mockito.verify(callRegisterRepository).findByPatientIdAndIsDeletedFalse(patientReference);
     }
 
     @Test
@@ -624,6 +624,8 @@ class FollowUpServiceTest {
                 followUpDTO.getMemberId(), followUpDTO.getType())).thenReturn(callRegisters);
         //then
         followUpService.deleteNcdCallRegister(followUpDTO);
+        Mockito.verify(callRegisterRepository).findByMemberIdAndTypeAndIsDeletedFalseAndIsCompletedFalse(
+                followUpDTO.getMemberId(), followUpDTO.getType());
     }
 
     @Test

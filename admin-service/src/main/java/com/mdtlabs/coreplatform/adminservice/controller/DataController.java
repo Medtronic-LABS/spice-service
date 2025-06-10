@@ -4,6 +4,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Objects;
 
+import com.mdtlabs.coreplatform.adminservice.AdminConstants;
 import com.mdtlabs.coreplatform.adminservice.model.dto.HealthFacilityTypesDTO;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
@@ -66,7 +67,7 @@ public class DataController {
      */
     @PostMapping("/villages-list")
     public SuccessResponse<VillageDTO> getVillages(@RequestBody DataRequestDTO request) {
-        Logger.logInfo("In Data Controller, getting villages list");
+        Logger.logInfo(AdminConstants.VILLAGE_LOG);
         List<VillageDTO> villages = dataService.getVillages(request);
 
         return new SuccessResponse<>(SuccessCode.GET_VILLAGE_LIST, villages,
@@ -195,7 +196,7 @@ public class DataController {
      */
     @PostMapping("/villages-by-ids")
     public List<VillageDTO> getVillagesByIds(@RequestBody List<Long> ids) {
-        Logger.logInfo("In Data Controller, getting villages list");
+        Logger.logInfo(AdminConstants.VILLAGE_LOG);
         return dataService.getVillagesByIds(ids);
     }
 
@@ -275,7 +276,7 @@ public class DataController {
      */
     @PostMapping("/unlinked-villages-list")
     public SuccessResponse<VillageDTO> getUnlinkedVillages(@RequestBody DataRequestDTO request) {
-        Logger.logInfo("In Data Controller, getting villages list");
+        Logger.logInfo(AdminConstants.VILLAGE_LOG);
         List<VillageDTO> villages = dataService.getUnlinkedVillages(request);
         return new SuccessResponse<>(SuccessCode.GET_VILLAGE_LIST, villages, HttpStatus.OK);
     }
@@ -290,7 +291,7 @@ public class DataController {
      */
     @PostMapping("/healthfacility/unlinked-villages-list")
     public SuccessResponse<VillageDTO> getUserVillageList(@RequestBody SearchRequestDTO request) {
-        Logger.logInfo("In Data Controller, getting villages list");
+        Logger.logInfo(AdminConstants.VILLAGE_LOG);
         List<VillageDTO> villages = dataService.getVillagesWithoutUsers(request);
         return new SuccessResponse<>(SuccessCode.GET_VILLAGE_LIST, villages, HttpStatus.OK);
     }

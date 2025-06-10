@@ -289,7 +289,6 @@ public class MedicationServiceImpl implements MedicationService {
         List<Medication> medications = medicationRepository.searchMedications(searchTerm, UserContextHolder.getUserDto().getCountry().getId());
         List<MedicationDTO> medicationDTOList = convertMedicationToMedicationDTO(medications);
         List<String> groupNameList = medicationRepository.searchMedicationByGroupName(searchTerm, UserContextHolder.getUserDto().getCountry().getId());
-        System.out.println("groupNameList : " + groupNameList);
         if(Objects.nonNull(groupNameList) && !groupNameList.isEmpty()) {
             groupNameList.forEach(groupName -> {
                         MedicationDTO medicationDTO = new MedicationDTO();

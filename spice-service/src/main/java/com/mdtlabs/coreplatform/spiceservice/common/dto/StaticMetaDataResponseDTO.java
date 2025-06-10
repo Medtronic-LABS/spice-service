@@ -6,7 +6,6 @@ import java.util.Map;
 import com.fasterxml.jackson.annotation.JsonInclude;
 import com.mdtlabs.coreplatform.commonservice.common.model.dto.MetaDataDTO;
 
-import com.mdtlabs.coreplatform.spiceservice.common.model.Symptom;
 import lombok.Data;
 
 /**

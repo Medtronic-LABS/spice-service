@@ -26,17 +26,17 @@ class PatientTreatmentPlanServiceImplTest {
     private PatientTreatmentPlanServiceImpl patientTreatmentPlanService;
 
     @BeforeEach
-    public void setup() {
+    void setup() {
         TestDataProvider.init();
     }
 
     @AfterEach
-    public void close() {
+    void close() {
         TestDataProvider.cleanUp();
     }
 
     @Test
-    public void testGetPatientTreatmentPlanDetails() {
+    void testGetPatientTreatmentPlanDetails() {
         TestDataProvider.getStaticMock();
         RequestDTO request = new RequestDTO();
         patientTreatmentPlanService.getPatientTreatmentPlanDetails(request);
@@ -44,7 +44,7 @@ class PatientTreatmentPlanServiceImplTest {
     }
 
     @Test
-    public void testUpdateTreatmentPlanData() {
+    void testUpdateTreatmentPlanData() {
         TestDataProvider.getStaticMock();
         TreatmentPlanDTO treatmentPlanDTO = new TreatmentPlanDTO();
         patientTreatmentPlanService.updateTreatmentPlanData(treatmentPlanDTO);

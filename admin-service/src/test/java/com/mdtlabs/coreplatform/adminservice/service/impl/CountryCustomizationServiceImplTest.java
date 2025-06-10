@@ -39,17 +39,17 @@ class CountryCustomizationServiceImplTest {
     private CountryCustomizationServiceImpl countryCustomizationService;
 
     @BeforeEach
-    public void setup() {
+    void setup() {
         TestDataProvider.init();
     }
 
     @AfterEach
-    public void close() {
+    void close() {
         TestDataProvider.cleanUp();
     }
 
     @Test
-    public void testCreateCustomization_Success() {
+    void testCreateCustomization_Success() {
         CountryCustomization countryCustomization = new CountryCustomization();
         when(countryCustomizationRepository.save(any(CountryCustomization.class))).thenReturn(countryCustomization);
 

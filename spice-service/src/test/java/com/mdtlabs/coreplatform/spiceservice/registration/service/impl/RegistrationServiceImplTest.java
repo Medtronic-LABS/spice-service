@@ -5,7 +5,6 @@ import javax.sql.DataSource;
 import com.amazonaws.services.s3.AmazonS3;
 import com.amazonaws.services.s3.model.PutObjectRequest;
 import com.mdtlabs.coreplatform.commonservice.common.CommonUtil;
-import com.mdtlabs.coreplatform.commonservice.common.contexts.UserSelectedTenantContextHolder;
 import com.mdtlabs.coreplatform.commonservice.common.exception.DataNotFoundException;
 import com.mdtlabs.coreplatform.commonservice.common.exception.SpiceValidation;
 import com.mdtlabs.coreplatform.commonservice.common.model.entity.HealthFacility;
@@ -25,17 +24,11 @@ import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 
-import static org.junit.Assert.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.mockito.ArgumentMatchers.*;
 import static org.mockito.Mockito.*;
 
-import com.mdtlabs.coreplatform.commonservice.common.CommonUtil;
-import com.mdtlabs.coreplatform.commonservice.common.repository.OrganizationRepository;
-import com.mdtlabs.coreplatform.spiceservice.apiinterface.AdminServiceApiInterface;
-import com.mdtlabs.coreplatform.spiceservice.apiinterface.FhirServiceApiInterface;
-import com.mdtlabs.coreplatform.spiceservice.common.TestDataProvider;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.BioDataDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.PatientValidationResponseDTO;
 import org.mockito.junit.jupiter.MockitoSettings;
@@ -77,18 +70,18 @@ class RegistrationServiceImplTest {
 
 
     @BeforeEach
-    public void setUp() {
+    void setUp() {
         TestDataProvider.init();
     }
 
     @AfterEach
-    public void endUp() {
+    void endUp() {
         TestDataProvider.cleanUp();
     }
 
 
     @Test
-    public void testIsPatientRegisteredInRelatedPerson() {
+    void testIsPatientRegisteredInRelatedPerson() {
         // Setup
         TestDataProvider.getStaticMock();
         BioDataDTO request = new BioDataDTO();

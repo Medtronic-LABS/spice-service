@@ -12,7 +12,6 @@ import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 
-import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.Mockito.times;
 import static org.mockito.Mockito.verify;
 
@@ -26,17 +25,17 @@ class PatientVisitServiceImplTest {
     PatientVisitServiceImpl patientVisitService;
 
     @BeforeEach
-    public void setup() {
+    void setup() {
         TestDataProvider.init();
     }
 
     @AfterEach
-    public void close() {
+    void close() {
         TestDataProvider.cleanUp();
     }
 
     @Test
-    public void testCreatePatientVisit() {
+    void testCreatePatientVisit() {
         TestDataProvider.getStaticMock();
         PatientVisitDTO patientVisitDTO = new PatientVisitDTO();
         patientVisitService.createPatientVisit(patientVisitDTO);

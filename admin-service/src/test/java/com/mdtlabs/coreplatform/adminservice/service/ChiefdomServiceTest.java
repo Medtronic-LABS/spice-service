@@ -23,7 +23,6 @@ import com.mdtlabs.coreplatform.commonservice.common.model.entity.Organization;
 import com.mdtlabs.coreplatform.commonservice.common.model.entity.Chiefdom;
 import com.mdtlabs.coreplatform.commonservice.common.model.entity.Village;
 
-import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.InjectMocks;
@@ -55,7 +54,6 @@ import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.ArgumentMatchers.any;
-import static org.mockito.ArgumentMatchers.isA;
 import static org.mockito.Mockito.doNothing;
 import static org.mockito.Mockito.times;
 import static org.mockito.Mockito.verify;
@@ -64,7 +62,7 @@ import static org.mockito.Mockito.when;
 
 @ExtendWith(MockitoExtension.class)
 @MockitoSettings(strictness = Strictness.LENIENT)
-public class ChiefdomServiceTest {
+class ChiefdomServiceTest {
     
     @InjectMocks
     ChiefdomServiceImpl chiefdomService;
@@ -102,10 +100,6 @@ public class ChiefdomServiceTest {
         Page<Map<String, Object>> chiefdoms = new PageImpl<>(TestDataProvider.getChiefdoms());
         responseListDTO.setTotalCount(chiefdoms.getTotalElements());
         Pageable pageable = PageRequest.of(Constants.ZERO, TestConstants.TEN, Sort.by(Constants.UPDATED_AT).descending());
-
-        List<Long> chiefdomIds = List.of(TestConstants.ONE, TestConstants.TWO);
-        List<Map<String, Object>> sitesCount = List.of(Map.of(TestConstants.STRING_ONE, Constants.ONE,
-                Constants.STRING_TWO, Constants.ONE));
         List<ChiefdomDTO> chiefdomDTOs = TestDataProvider.getChiefdomDTOs();
 
         //when

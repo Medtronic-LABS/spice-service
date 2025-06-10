@@ -6,7 +6,6 @@ import com.mdtlabs.coreplatform.spiceservice.common.dto.PatientStatusRequestDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.RequestDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.GeneralMedicalReviewSummaryDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.ReferralDetailsDTO;
-import com.mdtlabs.coreplatform.spiceservice.common.dto.EncounterDetailsDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.model.CallRegister;
 
 import java.util.List;

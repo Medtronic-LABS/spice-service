@@ -10,7 +10,6 @@ import org.springframework.stereotype.Repository;
 import com.mdtlabs.coreplatform.commonservice.common.Constants;
 import com.mdtlabs.coreplatform.commonservice.common.FieldConstants;
 import com.mdtlabs.coreplatform.commonservice.common.model.entity.Designation;
-import com.mdtlabs.coreplatform.commonservice.common.model.entity.Role;
 
 /**
  * <p>

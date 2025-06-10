@@ -34,7 +34,7 @@ class ProgramControllerTest {
     private ProgramController programController;
 
     @Test
-    public void testCreateProgram() {
+    void testCreateProgram() {
         ProgramRequestDTO programRequest = new ProgramRequestDTO();
 
         programController.createProgram(programRequest);
@@ -42,7 +42,7 @@ class ProgramControllerTest {
     }
 
     @Test
-    public void testGetProgramById() throws Exception {
+    void testGetProgramById() throws Exception {
         CommonRequestDTO requestDto = new CommonRequestDTO();
         ProgramDetailsDTO program = new ProgramDetailsDTO();
 
@@ -53,7 +53,7 @@ class ProgramControllerTest {
     }
 
     @Test
-    public void testGetPrograms() throws Exception {
+    void testGetPrograms() throws Exception {
         SearchRequestDTO searchRequest = new SearchRequestDTO();
         ResponseListDTO<ProgramListDTO> response = new ResponseListDTO<>();
 
@@ -64,7 +64,7 @@ class ProgramControllerTest {
     }
 
     @Test
-    public void testRemoveProgram() throws Exception {
+    void testRemoveProgram() throws Exception {
         CommonRequestDTO requestDto = new CommonRequestDTO();
         programController.removeProgram(requestDto);
 
@@ -72,7 +72,7 @@ class ProgramControllerTest {
     }
 
     @Test
-    public void testUpdateProgram() throws Exception {
+    void testUpdateProgram() throws Exception {
         ProgramRequestDTO programRequest = new ProgramRequestDTO();
         programController.updateProgram(programRequest);
 
@@ -80,7 +80,7 @@ class ProgramControllerTest {
     }
 
     @Test
-    public void testGetProgramsByHealthFacilityIds() throws Exception {
+    void testGetProgramsByHealthFacilityIds() throws Exception {
         List<Long> siteIds = Arrays.asList(1L, 2L);
         List<Program> programs = new ArrayList<>();
         when(programService.getProgramsByHealthFacilityIds(siteIds)).thenReturn(programs);

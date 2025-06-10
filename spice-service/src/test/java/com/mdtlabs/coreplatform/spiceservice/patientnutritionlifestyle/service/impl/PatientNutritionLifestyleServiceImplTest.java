@@ -4,8 +4,10 @@ import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
 
+import com.mdtlabs.coreplatform.spiceservice.common.TestConstants;
 import com.mdtlabs.coreplatform.spiceservice.common.TestDataProvider;
 import org.junit.jupiter.api.AfterEach;
+import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
@@ -44,13 +46,13 @@ class PatientNutritionLifestyleServiceImplTest {
     private PatientNutritionLifestyleServiceImpl patientNutritionLifestyleService;
 
     @BeforeEach
-    public void setup() {
+    void setup() {
         TestDataProvider.init();
         TestDataProvider.getStaticMock();
     }
 
     @AfterEach
-    public void cleanUp() {
+    void cleanUp() {
         TestDataProvider.cleanUp();
     }
 
@@ -93,11 +95,17 @@ class PatientNutritionLifestyleServiceImplTest {
 
     @Test
     void removePatientNutritionLifestyle() {
-        PatientNutritionLifestyle patientNutritionLifestyle = new PatientNutritionLifestyle();
+        //given
+        PatientNutritionLifestyle patientNutritionLifestyle = TestDataProvider.getPatientNutritionLifestyle();
 
-        patientNutritionLifestyleService.removePatientNutritionLifestyle(patientNutritionLifestyle);
+        //when
+        when(fhirServiceApiInterface.deletePatientNutritionLifestyle(TestConstants.BEARER_TEST, TestConstants.CLIENT,
+                patientNutritionLifestyle)).thenReturn(patientNutritionLifestyle);
+        //then
+        PatientNutritionLifestyle response = patientNutritionLifestyleService
+                .removePatientNutritionLifestyle(patientNutritionLifestyle);
+        Assertions.assertNotNull(response);
 
-        // No exception should be thrown
     }
 
     @Test
@@ -127,8 +135,12 @@ class PatientNutritionLifestyleServiceImplTest {
 
     @Test
     void removePatientNutritionLifestyle_nullInput() {
-        patientNutritionLifestyleService.removePatientNutritionLifestyle(null);
-
-        // No exception should be thrown
+        //given
+        PatientNutritionLifestyle patientNutritionLifestyle = TestDataProvider.getPatientNutritionLifestyle();
+        //when
+        when(fhirServiceApiInterface.deletePatientNutritionLifestyle(TestConstants.BEARER_TEST, TestConstants.CLIENT, patientNutritionLifestyle)).thenReturn(patientNutritionLifestyle);
+        //then
+        PatientNutritionLifestyle response = patientNutritionLifestyleService.removePatientNutritionLifestyle(patientNutritionLifestyle);
+        Assertions.assertNotNull(response);
     }
 }

@@ -5,18 +5,17 @@ import java.util.Date;
 import java.util.Collections;
 import java.util.List;
 import java.util.Map;
-import java.util.Arrays;
 
 import com.mdtlabs.coreplatform.commonservice.common.model.dto.SmsDTO;
 import com.mdtlabs.coreplatform.commonservice.common.model.dto.UserResponseDTO;
 import com.mdtlabs.coreplatform.commonservice.common.model.dto.InAppNotificationDTO;
 import com.mdtlabs.coreplatform.commonservice.common.model.dto.MetaDataDTO;
-import com.mdtlabs.coreplatform.commonservice.common.model.dto.VillageDTO;
 import com.mdtlabs.coreplatform.spiceservice.apiinterface.OfflineApiInterface;
 import com.mdtlabs.coreplatform.spiceservice.common.MetaUtils;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.AssessmentDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.BpLogDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.EncounterDetailsDTO;
+import com.mdtlabs.coreplatform.spiceservice.common.dto.FollowUpDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.GlucoseLogDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.PregnancyDetailsDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.RequestDTO;
@@ -174,7 +173,7 @@ class AssessmentServiceImplTest {
     }
 
     @Test
-    public void testCreateAssessmentWithAfrica() {
+    void testCreateAssessmentWithAfrica() {
         //given
         TestDataProvider.init();
         MockedStatic<com.mdtlabs.coreplatform.spiceservice.common.CommonUtil> commonUtilMockedStatic = mockStatic(com.mdtlabs.coreplatform.spiceservice.common.CommonUtil.class);
@@ -197,9 +196,6 @@ class AssessmentServiceImplTest {
         pregnancyAncDTO.setPregnancySymptoms(List.of(pregnancySymptomDTO));
         assessmentDTO.setPregnancyAnc(pregnancyAncDTO);
 
-        List<CallRegister> callRegisters = List.of(TestDataProvider.getCallRegister());
-        List<String> referralTicketType = List.of(assessmentDTO.getReferralTicketType());
-        List<AppointmentType> appointmentType = List.of(AppointmentType.HH_VISIT);
         ScreeningLog screeningLog = new ScreeningLog();
         screeningLog.setPatientStatus(com.mdtlabs.coreplatform.spiceservice.common.Constants.ENROLLED);
         screeningLog.setRiskLevel(com.mdtlabs.coreplatform.spiceservice.common.Constants.HIGH);
@@ -228,11 +224,9 @@ class AssessmentServiceImplTest {
         when(riskAlgorithm.getRiskLevelInAssessmentDbm(any(RiskAlgorithmDTO.class))).thenReturn("Moderate");
 
         when(staticDataService.getMessageMetaData()).thenReturn(messageMetaData);
-//        when(commonListInstance.getMessages()).thenReturn(List.of(message));
         when(fhirServiceApiInterface.assessmentCreate(any(), any(), any())).thenReturn(assessmentDTO);
         doNothing().when(customizedModulesService).createCustomizedModules(assessmentDTO.getCustomizedWorkflows(),
                 com.mdtlabs.coreplatform.spiceservice.common.Constants.WORKFLOW_ENROLLMENT, com.mdtlabs.coreplatform.spiceservice.common.Constants.STRING_ONE, com.mdtlabs.coreplatform.spiceservice.common.Constants.STRING_ONE);
-//        when(notificationRepository.save(any(RedRiskNotification.class))).thenReturn(new RedRiskNotification());
 
         AssessmentDTO ncdAssessment = assessmentService.createNcdAssessment(assessmentDTO);
         Assertions.assertNotNull(ncdAssessment);
@@ -259,7 +253,7 @@ class AssessmentServiceImplTest {
 
 
     @Test
-    public void testCreateBpAssessment() {
+    void testCreateBpAssessment() {
         //given
         TestDataProvider.init();
         TestDataProvider.getStaticMock();
@@ -317,7 +311,6 @@ class AssessmentServiceImplTest {
         when(riskAlgorithm.getRiskLevelInAssessmentDbm(any(RiskAlgorithmDTO.class))).thenReturn("High");
         when(fhirServiceApiInterface.assessmentCreate(any(), any(), any())).thenReturn(assessmentDTO);
         assessmentService.createBpAssessment(assessmentDTO);
-//        verify(staticDataService, times(2)).getMessageMetaData();
         verify(fhirServiceApiInterface, times(2)).assessmentCreate(any(), any(), any());
 
         TestDataProvider.cleanUp();
@@ -325,7 +318,7 @@ class AssessmentServiceImplTest {
     }
 
     @Test
-    public void testCreateGlucoseLog() {
+    void testCreateGlucoseLog() {
         //given
         TestDataProvider.init();
         TestDataProvider.getStaticMock();
@@ -602,12 +595,6 @@ class AssessmentServiceImplTest {
         AssessmentDTO assessmentDTO = createAssessmentDTO();
         when(fhirServiceApiInterface.getHouseholdMemberById(any(), any(), any())).thenReturn(null);
 
-//        List<Map<String, Object>> result = ReflectionTestUtils.invokeMethod(assessmentService, "mapAssessmentToCBSurveillance", assessmentDTO);
-//
-//        assertNotNull(result);
-//        for (Map<String, Object> cbSurveillance : result) {
-//            assertEquals(null, cbSurveillance.get("memberName"));
-//        }
         assertThrows(NullPointerException.class,
                 () -> ReflectionTestUtils.invokeMethod(assessmentService, "mapAssessmentToCBSurveillance", assessmentDTO));
         TestDataProvider.cleanUp();
@@ -688,45 +675,108 @@ class AssessmentServiceImplTest {
 
     @Test
     void createAssessment_RMNCH() {
+        // Initialize test data and mocks
         TestDataProvider.init();
         TestDataProvider.getStaticMock();
-        AssessmentDTO assessmentDTO = TestDataProvider.getAssessmentData();
-        assessmentDTO.setReferralTicketType("RMNCH");
-        List<CallRegister> callRegisters = List.of(TestDataProvider.getCallRegister());
-        List<String> referralTicketType =  List.of(assessmentDTO.getReferralTicketType());
-        List<AppointmentType> appointmentType =  List.of(AppointmentType.HH_VISIT);
 
-        when(fhirServiceApiInterface.assessmentCreate(CommonUtil.getAuthToken(), CommonUtil.getClient(), assessmentDTO)).thenReturn(assessmentDTO);
-        when(callRegisterRepository.findByMemberIdAndEncounterTypeInAndTypeInAndIsCompletedAndIsDeletedFalse(assessmentDTO.getEncounter().getMemberId(),
-                referralTicketType, appointmentType, Boolean.FALSE)).thenReturn(callRegisters);
+        // Create assessment DTO with proper encounter and provenance
+        AssessmentDTO assessmentDTO = TestDataProvider.getAssessmentData();
+        EncounterDetailsDTO encounter = new EncounterDetailsDTO();
+        encounter.setMemberId("122");
+        ProvenanceDTO provenance = new ProvenanceDTO();
+        provenance.setSpiceUserId(123L);
+        encounter.setProvenance(provenance);
+        assessmentDTO.setEncounter(encounter);
+        assessmentDTO.setReferralTicketType("RMNCH");
+
+        // Set up test data
+        List<CallRegister> callRegisters = List.of(TestDataProvider.getCallRegister());
+        List<String> referralTicketType = List.of(assessmentDTO.getReferralTicketType());
+        List<AppointmentType> appointmentType = List.of(AppointmentType.HH_VISIT);
+
+        // Mock assessment creation
+        when(fhirServiceApiInterface.assessmentCreate(anyString(), anyString(), eq(assessmentDTO)))
+            .thenReturn(assessmentDTO);
+
+        // Mock call register repository
+        when(callRegisterRepository.findByMemberIdAndEncounterTypeInAndTypeInAndIsCompletedAndIsDeletedFalse(
+            assessmentDTO.getEncounter().getMemberId(),
+            referralTicketType, 
+            appointmentType, 
+            Boolean.FALSE))
+            .thenReturn(callRegisters);
+
+        // Set up request DTO
         RequestDTO requestDTO = new RequestDTO();
         requestDTO.setMemberId("122");
-        when(fhirServiceApiInterface.getHouseholdMemberById(CommonUtil.getAuthToken(),
-                CommonUtil.getClient(), requestDTO)).thenReturn(TestDataProvider.getHouseHoldMember());
-        when(fhirServiceApiInterface.getPatientVitals(CommonUtil.getAuthToken(),
-                CommonUtil.getClient(), requestDTO)).thenReturn(TestDataProvider.getPregnancyInfo());
+
+        // Set up household member
         HouseholdMemberDTO householdMemberDTO = TestDataProvider.getHouseHoldMember();
         householdMemberDTO.setId("122");
+        householdMemberDTO.setName("Test Member");
+        householdMemberDTO.setPhoneNumber("1234567890");
+
+        // Mock FHIR service calls
+        when(fhirServiceApiInterface.getHouseholdMemberById(anyString(), anyString(), eq(requestDTO)))
+            .thenReturn(householdMemberDTO);
+
+        when(fhirServiceApiInterface.getPatientVitals(anyString(), anyString(), eq(requestDTO)))
+            .thenReturn(TestDataProvider.getPregnancyInfo());
+
+        // Mock getMembers with proper ResponseEntity
+        ResponseEntity<List<HouseholdMemberDTO>> membersResponse = new ResponseEntity<>(
+            List.of(householdMemberDTO), 
+            HttpStatus.OK
+        );
         when(fhirServiceApiInterface.getMembers(
-                CommonUtil.getAuthToken(), CommonUtil.getClient(), List.of("122")))
-                .thenReturn(new ResponseEntity<>(List.of(householdMemberDTO), HttpStatus.OK));
+            anyString(), 
+            anyString(), 
+            any()))  // Use any() for the List parameter to be more flexible
+            .thenReturn(membersResponse);
+
+        // Mock user service call
         UserResponseDTO userResponseDTO = TestDataProvider.getUserResponseDTO();
+        userResponseDTO.setFirstName("Test");
+        userResponseDTO.setLastName("User");
+        userResponseDTO.setPhoneNumber("9876543210");
         when(userApiInterface.getUser(
-                CommonUtil.getAuthToken(), CommonUtil.getClient(), assessmentDTO.getEncounter().getProvenance().getSpiceUserId()))
-                .thenReturn(new ResponseEntity<>(userResponseDTO, HttpStatus.OK));
-        AssessmentDTO response = assessmentService.createAssessment(assessmentDTO);
-        Assertions.assertNotNull(response);
+            anyString(), 
+            anyString(), 
+            eq(123L)))
+            .thenReturn(new ResponseEntity<>(userResponseDTO, HttpStatus.OK));
 
-        assessmentDTO.setAssessmentType(com.mdtlabs.coreplatform.spiceservice.common.Constants.ANC);
-        assessmentDTO.setAssessmentDetails(TestDataProvider.getAssessmentDetailsDTO(com.mdtlabs.coreplatform.spiceservice.common.Constants.ANC));
-        response = assessmentService.createAssessment(assessmentDTO);
-        Assertions.assertNotNull(response);
+        // Mock createFollowUp
+        FollowUpDTO followUpDTO = new FollowUpDTO();
+        when(followUpService.createFollowUp(any(FollowUpDTO.class))).thenReturn(followUpDTO);
 
-        assessmentDTO.setAssessmentType(com.mdtlabs.coreplatform.spiceservice.common.Constants.PNC_MOTHER);
-        assessmentDTO.setAssessmentDetails(TestDataProvider.getAssessmentDetailsDTO(com.mdtlabs.coreplatform.spiceservice.common.Constants.PNC_MOTHER));
-        response = assessmentService.createAssessment(assessmentDTO);
-        Assertions.assertNotNull(response);
-        TestDataProvider.cleanUp();
+        try {
+            // Test first assessment creation
+            AssessmentDTO response = assessmentService.createAssessment(assessmentDTO);
+            Assertions.assertNotNull(response);
+
+            // Test ANC assessment
+            assessmentDTO.setAssessmentType(com.mdtlabs.coreplatform.spiceservice.common.Constants.ANC);
+            assessmentDTO.setAssessmentDetails(TestDataProvider.getAssessmentDetailsDTO(
+                com.mdtlabs.coreplatform.spiceservice.common.Constants.ANC));
+            response = assessmentService.createAssessment(assessmentDTO);
+            Assertions.assertNotNull(response);
+
+            // Test PNC_MOTHER assessment
+            assessmentDTO.setAssessmentType(com.mdtlabs.coreplatform.spiceservice.common.Constants.PNC_MOTHER);
+            assessmentDTO.setAssessmentDetails(TestDataProvider.getAssessmentDetailsDTO(
+                com.mdtlabs.coreplatform.spiceservice.common.Constants.PNC_MOTHER));
+            response = assessmentService.createAssessment(assessmentDTO);
+            Assertions.assertNotNull(response);
+
+            // Verify interactions
+            // Each assessment creates a follow-up and potentially CBS follow-ups
+            verify(followUpService, atLeast(3)).createFollowUp(any(FollowUpDTO.class)); // At least one for each assessment
+            verify(followUpService, atMost(6)).createFollowUp(any(FollowUpDTO.class)); // Maximum two per assessment (regular + CBS)
+            verify(fhirServiceApiInterface, times(3)).assessmentCreate(anyString(), anyString(), any());
+
+        } finally {
+            TestDataProvider.cleanUp();
+        }
     }
 
     @Test

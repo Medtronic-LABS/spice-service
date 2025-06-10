@@ -3,7 +3,6 @@ package com.mdtlabs.coreplatform.adminservice.model.entity;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.Table;
-import jakarta.persistence.Transient;
 
 import com.mdtlabs.coreplatform.adminservice.constants.FieldConstants;
 import com.mdtlabs.coreplatform.adminservice.constants.TableConstants;

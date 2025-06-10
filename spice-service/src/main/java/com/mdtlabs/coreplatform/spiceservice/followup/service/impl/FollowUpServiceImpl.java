@@ -1235,6 +1235,9 @@ public class FollowUpServiceImpl implements FollowUpService {
                                     Constants.MEDICAL_REVIEW_DATE_FORMAT));
                         }
                     }
+                    default -> {
+                        // No specific sorting rules for other types - using default sort order
+                    }
                 }
                 return followUpDetail;
             }
@@ -1346,6 +1349,9 @@ public class FollowUpServiceImpl implements FollowUpService {
                     sorts.add(new Sort.Order(Sort.Direction.ASC, FieldConstants.NEXT_MEDICAL_REVIEW_DATE));
                 }
                 sorts.add(new Sort.Order(Sort.Direction.DESC, FieldConstants.PATIENT_ID));
+            }
+            default -> {
+                // No specific sorting rules for other types - using default sort order
             }
         }
     }
@@ -1462,6 +1468,6 @@ public class FollowUpServiceImpl implements FollowUpService {
             callRegisters.add(callRegister);
 
         }
-        callRegisters = callRegisterRepository.saveAll(callRegisters);
+        callRegisterRepository.saveAll(callRegisters);
     }
 }

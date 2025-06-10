@@ -1,6 +1,5 @@
 package com.mdtlabs.coreplatform.adminservice.service;
 
-
 import com.mdtlabs.coreplatform.adminservice.apiinterface.UserServiceApiInterface;
 import com.mdtlabs.coreplatform.adminservice.common.TestCommonMethods;
 import com.mdtlabs.coreplatform.adminservice.model.dto.DistrictDTO;
@@ -22,7 +21,6 @@ import com.mdtlabs.coreplatform.commonservice.common.model.entity.District;
 import com.mdtlabs.coreplatform.commonservice.common.model.entity.HealthFacility;
 import com.mdtlabs.coreplatform.commonservice.common.model.entity.Organization;
 import com.mdtlabs.coreplatform.commonservice.common.model.dto.ResponseListDTO;
-import com.mdtlabs.coreplatform.commonservice.common.model.entity.User;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.InjectMocks;
@@ -57,7 +55,7 @@ import static org.mockito.Mockito.when;
 
 @ExtendWith(MockitoExtension.class)
 @MockitoSettings(strictness = Strictness.LENIENT)
-public class DistrictServiceTest {
+class DistrictServiceTest {
     
     @InjectMocks
     DistrictServiceImpl districtService;
@@ -185,7 +183,6 @@ public class DistrictServiceTest {
     void testGetDistrictDetails() {
         //given
         String searchTerm = "test";
-        List<User> users = List.of(TestDataProvider.getUser());
         SearchRequestDTO searchRequestDTO = TestDataProvider.getSearchRequestDto(searchTerm, Constants.ZERO,
                 TestConstants.TEN);
         searchRequestDTO.setTenantId(TestConstants.ONE);
@@ -298,7 +295,6 @@ public class DistrictServiceTest {
         SearchRequestDTO searchRequestDTO = TestDataProvider.getSearchRequestDto(searchTerm, Constants.ZERO,
                 TestConstants.TEN);
         Page<District> pages = new PageImpl<>(TestDataProvider.getDistricts());
-        List<DistrictDTO> districtDTOs = pages.stream().map(page -> modelMapper.map(page, DistrictDTO.class)).toList();
         Pageable pageable = PageRequest.of(Constants.ZERO, TestConstants.TEN, (Constants.BOOLEAN_FALSE ?
                 Sort.by(Constants.UPDATED_AT)
                         .ascending() : Sort.by(Constants.UPDATED_AT).descending()));

@@ -8,7 +8,6 @@ import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 
-import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.Mockito.times;
 import static org.mockito.Mockito.verify;
 
@@ -22,7 +21,7 @@ class PatientVisitControllerTest {
     private PatientVisitController patientVisitController;
 
     @Test
-    public void testAddPatientVisit() {
+    void testAddPatientVisit() {
         patientVisitController.addPatientVisit(new PatientVisitDTO());
         verify(patientVisitService, times(1)).createPatientVisit(new PatientVisitDTO());
     }

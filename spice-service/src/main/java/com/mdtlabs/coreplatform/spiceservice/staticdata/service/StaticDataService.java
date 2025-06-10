@@ -13,7 +13,6 @@ import com.mdtlabs.coreplatform.spiceservice.common.dto.MenuDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.MetaDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.MetaFormDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.model.Frequency;
-import com.mdtlabs.coreplatform.spiceservice.common.model.Message;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.StaticMetaDataResponseDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.StaticUserDataResponseDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.model.Symptom;

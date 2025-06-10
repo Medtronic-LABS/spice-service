@@ -2,7 +2,6 @@ package com.mdtlabs.coreplatform.spiceservice.medicalreview.service;
 
 import java.util.*;
 
-import com.mdtlabs.coreplatform.commonservice.common.MessageValidator;
 import com.mdtlabs.coreplatform.commonservice.common.model.dto.MetaDataDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.*;
 import com.mdtlabs.coreplatform.spiceservice.customizedmodules.service.CustomizedModulesService;
@@ -14,13 +13,11 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
+import org.mockito.Mockito;
 import org.mockito.junit.jupiter.MockitoExtension;
 import org.mockito.junit.jupiter.MockitoSettings;
 import org.mockito.quality.Strictness;
-import org.springframework.http.HttpStatus;
 
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.ArgumentMatchers.anyList;
@@ -39,7 +36,6 @@ import com.mdtlabs.coreplatform.spiceservice.common.model.CallRegister;
 import com.mdtlabs.coreplatform.spiceservice.followup.repository.CallRegisterRepository;
 import com.mdtlabs.coreplatform.spiceservice.followup.service.FollowUpService;
 import com.mdtlabs.coreplatform.spiceservice.medicalreview.service.impl.MedicalReviewServiceImpl;
-import com.mdtlabs.coreplatform.spiceservice.message.SuccessResponse;
 import com.mdtlabs.coreplatform.spiceservice.patient.service.PatientStatusService;
 import com.mdtlabs.coreplatform.spiceservice.patient.service.PatientService;
 import com.mdtlabs.coreplatform.spiceservice.apiinterface.AdminServiceApiInterface;
@@ -54,7 +50,7 @@ import com.mdtlabs.coreplatform.spiceservice.apiinterface.AdminServiceApiInterfa
  */
 @ExtendWith(MockitoExtension.class)
 @MockitoSettings(strictness = Strictness.LENIENT)
-public class MedicationServiceTest {
+class MedicationServiceTest {
 
     @InjectMocks
     MedicalReviewServiceImpl medicalReviewService;
@@ -469,8 +465,8 @@ public class MedicationServiceTest {
 
         //then
         Map<String, Integer> actualResponse = medicalReviewService.getMedicalReviewCount(request);
-        assertNotNull(actualResponse);
-        assertEquals(TestConstants.INT_ONE, actualResponse.get(TestConstants.PRESCRIPTION_DAYS_COMPLETED_COUNT));
+        Assertions.assertNotNull(actualResponse);
+        Assertions.assertEquals(TestConstants.INT_ONE, actualResponse.get(TestConstants.PRESCRIPTION_DAYS_COMPLETED_COUNT));
 
     }
 
@@ -512,17 +508,18 @@ public class MedicationServiceTest {
 
         //then
         Boolean actualResponse = medicalReviewService.updateViewCount(request);
-        assertNotNull(actualResponse);
-        assertEquals(Boolean.TRUE, actualResponse);
+        Assertions.assertNotNull(actualResponse);
+        Assertions.assertEquals(Boolean.TRUE, actualResponse);
     }
 
     @Test
     void createPncChild() {
         HouseholdMemberDTO householdMemberDTO = TestDataProvider.getHouseHoldMember();
-
         //when
-        doNothing().when(fhirServiceApiInterface).createPncChild("Bearer", "mob", householdMemberDTO);
+        doNothing().when(fhirServiceApiInterface).createPncChild(TestConstants.BEARER_TEST, TestConstants.CLIENT, householdMemberDTO);
+        //then
         medicalReviewService.createPncChild(householdMemberDTO);
+        Mockito.verify(fhirServiceApiInterface).createPncChild(TestConstants.BEARER_TEST, TestConstants.CLIENT, householdMemberDTO);
     }
 
     @Test
@@ -534,7 +531,8 @@ public class MedicationServiceTest {
         when(fhirServiceApiInterface.createPatientStatus(CommonUtil.getAuthToken(), CommonUtil.getClient(),
                 patientStatusDto)).thenReturn(patientStatusDto);
         doNothing().when(customizedModulesService).updateCustomizedModules(patientStatusDto.getMemberReference(), patientStatusDto.getPatientReference());
-        medicalReviewService.createPatientStatus(patientStatusDto);
+        PatientStatusDTO response = medicalReviewService.createPatientStatus(patientStatusDto);
+        Assertions.assertNotNull(response);
     }
 
     @Test
@@ -566,8 +564,9 @@ public class MedicationServiceTest {
         request.setProvenance(TestDataProvider.getProvenance());
 
         //when
-        doNothing().when(fhirServiceApiInterface).createSummary("Bearer", "mob", request);
+        doNothing().when(fhirServiceApiInterface).createSummary(TestConstants.BEARER_TEST, TestConstants.CLIENT, request);
         medicalReviewService.createSummary(request);
+        Mockito.verify(fhirServiceApiInterface).createSummary(TestConstants.BEARER_TEST, TestConstants.CLIENT, request);
     }
 
     @Test
@@ -576,15 +575,16 @@ public class MedicationServiceTest {
         NcdMedicalReviewResponse response = new NcdMedicalReviewResponse();
 
         //when
-        when(fhirServiceApiInterface.getNcdMedicalReviewDetails("Bearer", "mob", request)).thenReturn(response);
+        when(fhirServiceApiInterface.getNcdMedicalReviewDetails(TestConstants.BEARER_TEST, TestConstants.CLIENT, request)).thenReturn(response);
         NcdMedicalReviewResponse result = medicalReviewService.ncdMedicalReviewSummary(request);
+        Assertions.assertNotNull(result);
     }
 
     @Test
     void getMedicalReviewCount() {
         RequestDTO request = new RequestDTO();
 
-        when(fhirServiceApiInterface.getMedicalReviewCount("Bearer", "mob", request)).thenReturn(Map.of());
+        when(fhirServiceApiInterface.getMedicalReviewCount(TestConstants.BEARER_TEST, TestConstants.CLIENT, request)).thenReturn(Map.of());
         Map<String, Integer> response = medicalReviewService.getMedicalReviewCount(request);
         Assertions.assertNotNull(response);
     }
@@ -594,9 +594,9 @@ public class MedicationServiceTest {
         NCDMedicalReviewDTO request = new NCDMedicalReviewDTO();
         request.setProvenance(TestDataProvider.getProvenance());
         request.getProvenance().setOrganizationId(TestConstants.STRING_ONE);
-
-        doNothing().when(fhirServiceApiInterface).updateNCDAppointment("Bearer", "mob", request);
+        doNothing().when(fhirServiceApiInterface).updateNCDAppointment(TestConstants.BEARER_TEST, TestConstants.CLIENT, request);
         medicalReviewService.updateNCDAppointment(request);
+        Mockito.verify(fhirServiceApiInterface).updateNCDAppointment(TestConstants.BEARER_TEST, TestConstants.CLIENT, request);
     }
 
     @Test

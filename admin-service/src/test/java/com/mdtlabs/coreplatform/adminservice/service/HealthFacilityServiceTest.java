@@ -5,7 +5,6 @@ import java.util.Arrays;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
-import java.util.Optional;
 import java.util.Set;
 
 import org.junit.jupiter.api.Assertions;
@@ -14,7 +13,6 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
-import org.mockito.MockedStatic;
 import org.mockito.Mockito;
 import org.mockito.junit.jupiter.MockitoExtension;
 import org.mockito.junit.jupiter.MockitoSettings;
@@ -69,10 +67,7 @@ import com.mdtlabs.coreplatform.commonservice.common.model.entity.HealthFacility
 import com.mdtlabs.coreplatform.commonservice.common.model.entity.Organization;
 import com.mdtlabs.coreplatform.commonservice.common.model.entity.Village;
 import com.mdtlabs.coreplatform.commonservice.common.repository.OrganizationRepository;
-import com.mdtlabs.coreplatform.commonservice.common.model.dto.UserContextDTO;
-import org.junit.jupiter.api.BeforeEach;
 import com.mdtlabs.coreplatform.commonservice.common.model.dto.CommonRequestDTO;
-import static org.junit.jupiter.api.Assertions.assertNull;
 import com.mdtlabs.coreplatform.commonservice.common.exception.DataConflictException;
 import com.mdtlabs.coreplatform.commonservice.common.model.entity.Country;
 
@@ -206,7 +201,6 @@ class HealthFacilityServiceTest {
     void testupdateHealthFacility() {
         ResponseEntity<Boolean> responseEntity = new ResponseEntity<>(Boolean.TRUE, HttpStatus.CREATED);
         HealthFacilityRequestDTO requestDTO = TestDataProvider.getHealthFacilityRequestDTO();
-        Optional<Organization> organization = Optional.of(TestDataProvider.getOrganization());
         when(healthFacilityRepository.findByIdAndTenantIdAndIsDeletedAndIsActive(requestDTO.getId(), requestDTO.getTenantId(), false, true)).thenReturn(null);
         assertThrows(DataNotFoundException.class, () -> healthFacilityService.updateHealthFacility(requestDTO));
         TestDataProvider.init();
@@ -215,8 +209,6 @@ class HealthFacilityServiceTest {
         HealthFacility healthFacility = TestDataProvider.getHealthFacility();
         when(healthFacilityRepository.findByIdAndTenantIdAndIsDeletedAndIsActive(requestDTO.getId(), requestDTO.getTenantId(), false, true)).thenReturn(healthFacility);
         when(healthFacilityRepository.save(healthFacility)).thenReturn(healthFacility);
-//        when(organizationRepository.findById(requestDTO.getTenantId())).thenReturn(organization);
-//        when(organizationRepository.save(organization.get())).thenReturn(organization.get());
         when(userServiceApiInterface.updateHealthFacilityOrganization(CommonUtil.getAuthToken(), CommonUtil.getAuthCookie(), CommonUtil.getClient(), requestDTO)).thenReturn(responseEntity);
         when(userServiceApiInterface.updateHealthFacilityOrganization(CommonUtil.getAuthToken(), CommonUtil.getAuthCookie(), CommonUtil.getClient(), requestDTO)).thenReturn(responseEntity);
         when(fhirServiceApiInterface.updateOrganization(CommonUtil.getAuthToken(), CommonUtil.getAuthCookie(),
@@ -489,7 +481,7 @@ class HealthFacilityServiceTest {
     }
 
     @Test
-    public void getFacilityVillageIdsByTenantId() {
+    void getFacilityVillageIdsByTenantId() {
         HealthFacility healthFacility = TestDataProvider.getHealthFacility();
         TestDataProvider.init();
         TestDataProvider.getStaticMock();
@@ -706,7 +698,8 @@ class HealthFacilityServiceTest {
         when(healthFacilityRepository.findHealthFacilityDistrict(countryId, districtId, chiefdomId, !isActive)).thenReturn(healthFacilities);
         when(healthFacilityRepository.saveAll(healthFacilities)).thenReturn(healthFacilities);
         //then
-        healthFacilityService.activateOrDeactivateHealthFacility(countryId, districtId, chiefdomId, isActive);
+        List<HealthFacility> response = healthFacilityService.activateOrDeactivateHealthFacility(countryId, districtId, chiefdomId, isActive);
+        Assertions.assertNotNull(response);
     }
 
     @Test
@@ -715,7 +708,9 @@ class HealthFacilityServiceTest {
         //when
         when(healthFacilityRepository.getCountByDistrictIds(countyIds)).thenReturn(any());
         //then
-        healthFacilityService.getCountByDistrictIds(countyIds);
+        List<Map<String, Object>> response = healthFacilityService.getCountByDistrictIds(countyIds);
+        Assertions.assertNull(response);
+        Mockito.verify(healthFacilityRepository).getCountByDistrictIds(countyIds);
     }
 
     @Test

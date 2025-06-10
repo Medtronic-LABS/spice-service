@@ -54,12 +54,12 @@ class GlucoseLogServiceImplTest {
 
 
     @BeforeEach
-    public void setup() {
+    void setup() {
         TestDataProvider.init();
     }
 
     @AfterEach
-    public void close() {
+    void close() {
         TestDataProvider.cleanUp();
     }
 

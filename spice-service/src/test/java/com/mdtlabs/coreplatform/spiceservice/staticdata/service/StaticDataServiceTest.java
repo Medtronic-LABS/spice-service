@@ -93,7 +93,7 @@ import org.springframework.test.util.ReflectionTestUtils;
 
 @ExtendWith(MockitoExtension.class)
 @MockitoSettings(strictness = Strictness.LENIENT)
-public class StaticDataServiceTest {
+class StaticDataServiceTest {
 
     @InjectMocks
     private StaticDataServiceImpl staticDataService;
@@ -184,7 +184,7 @@ public class StaticDataServiceTest {
 
 
     @BeforeEach
-    public void setup() {
+    void setup() {
         ReflectionTestUtils.setField(staticDataService, "retryAttempts", 7);
         TestDataProvider.init();
         staticData = new StaticMetaDataResponseDTO();
@@ -225,7 +225,6 @@ public class StaticDataServiceTest {
     @Test
     void testSetCost() {
         String meta = Constants.COST;
-        ;
 
         staticDataService.setOtherMetas(staticData, meta, metaDatas);
 
@@ -352,7 +351,7 @@ public class StaticDataServiceTest {
     }
 
     @AfterEach
-    public void wrapUp() {
+    void wrapUp() {
         TestDataProvider.cleanUp();
     }
 
@@ -416,7 +415,7 @@ public class StaticDataServiceTest {
 
         Map<String, List<MetaDataDTO>> valuesMap = new HashMap<>();
         valuesMap.put("key", List.of(TestDataProvider.getMetaDataDTO()));
-        valuesMap.put(Constants.SYMPTOMS, List.of(TestDataProvider.getMetaDataDTO()));
+        valuesMap.put(Constants.SYMPTOM, List.of(TestDataProvider.getMetaDataDTO()));
         valuesMap.put(Constants.DIAGNOSIS, List.of(TestDataProvider.getMetaDataDTO()));
         valuesMap.put(Constants.PRESENTING_COMPLAINTS, List.of(TestDataProvider.getMetaDataDTO()));
         valuesMap.put(Constants.SYSTEMIC_EXAMINATION, List.of(TestDataProvider.getMetaDataDTO()));
@@ -518,7 +517,7 @@ public class StaticDataServiceTest {
         List<Symptom> symptoms = List.of(new Symptom());
         Map<String, List<MetaDataDTO>> valuesMap = new HashMap<>();
         valuesMap.put("key", List.of(TestDataProvider.getMetaDataDTO()));
-        valuesMap.put(Constants.SYMPTOMS, List.of(TestDataProvider.getMetaDataDTO()));
+        valuesMap.put(Constants.SYMPTOM, List.of(TestDataProvider.getMetaDataDTO()));
         valuesMap.put(Constants.DIAGNOSIS, List.of(TestDataProvider.getMetaDataDTO()));
         valuesMap.put(Constants.PRESENTING_COMPLAINTS, List.of(TestDataProvider.getMetaDataDTO()));
         valuesMap.put(Constants.SYSTEMIC_EXAMINATION, List.of(TestDataProvider.getMetaDataDTO()));
@@ -869,7 +868,7 @@ public class StaticDataServiceTest {
     }
 
     @Test
-    public void testFindCulture() {
+    void testFindCulture() {
         Culture culture = new Culture();
         culture.setName("sample");
         when(cultureRepository.findByNameIgnoreCase("sample")).thenReturn(culture);

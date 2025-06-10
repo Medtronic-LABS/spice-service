@@ -142,7 +142,6 @@ class LabTestCustomizationServiceTest {
         });
 
         //given
-        LabTestCustomizationDTO labTestCustomizationDTO = TestDataProvider.getLabTestCustomizationDTO();
         labTestCustomizationDTO.setId(1l);
         //when
         when(labTestCustomizationRepository.findByIdAndIsDeletedFalseAndIsActiveTrue(1l)).thenReturn(null);
@@ -250,15 +249,12 @@ class LabTestCustomizationServiceTest {
         when(labTestCustomizationRepository.findAllByName(null, requestDTO.getCountryId(), pageable))
                .thenReturn(Page.empty());
         //then
-        //ResponseListDTO<LabTestCustomizationDTO> response = labTestCustomizationService.listLabTestCustomization(requestDTO);
         TestDataProvider.cleanUp();
-        //Assertions.assertEquals(null, response.getTotalCount());
 
         //given
         SearchRequestDTO searchRequest = TestDataProvider.getSearchRequestDTO();
         searchRequest.setSearchTerm(TestConstants.NAME);
         searchRequest.setCountryId(1L);
-        Pageable pageableRequest = PageRequest.of(1,10, Sort.by(Constants.UPDATED_AT).descending());
         Page<LabTestCustomization> page = new PageImpl<>(List.of(labTestCustomization));
         ///when
         when(labTestCustomizationRepository.findAllByName(anyString(), anyLong(), any()))

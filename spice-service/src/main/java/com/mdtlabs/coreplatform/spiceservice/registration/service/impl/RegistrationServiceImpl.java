@@ -24,9 +24,7 @@ import org.springframework.web.multipart.MultipartFile;
 import com.mdtlabs.coreplatform.commonservice.common.CommonUtil;
 import com.mdtlabs.coreplatform.commonservice.common.contexts.UserSelectedTenantContextHolder;
 import com.mdtlabs.coreplatform.commonservice.common.exception.DataNotFoundException;
-import com.mdtlabs.coreplatform.commonservice.common.exception.Validation;
 import com.mdtlabs.coreplatform.commonservice.common.model.entity.HealthFacility;
-import com.mdtlabs.coreplatform.commonservice.common.model.entity.Organization;
 import com.mdtlabs.coreplatform.commonservice.common.repository.OrganizationRepository;
 import com.mdtlabs.coreplatform.spiceservice.apiinterface.AdminServiceApiInterface;
 import com.mdtlabs.coreplatform.spiceservice.apiinterface.FhirServiceApiInterface;
@@ -53,10 +51,6 @@ public class RegistrationServiceImpl implements RegistrationService {
     @Value("${application.bucket.name}")
     private String bucketName;
 
-    private final OrganizationRepository organizationRepository;
-
-    private final DataSource dataSource;
-
     private final FhirServiceApiInterface fhirServiceApiInterface;
 
     private final AdminServiceApiInterface adminServiceApiInterface;
@@ -65,12 +59,9 @@ public class RegistrationServiceImpl implements RegistrationService {
     private final FollowUpService followUpService;
 
 
-    public RegistrationServiceImpl(OrganizationRepository organizationRepository,
-                                   DataSource dataSource, FhirServiceApiInterface fhirServiceApiInterface,
+    public RegistrationServiceImpl(FhirServiceApiInterface fhirServiceApiInterface,
                                    AdminServiceApiInterface adminServiceApiInterface, CustomizedModulesService customizedModulesService, AmazonS3 s3Client,
                                    FollowUpService followUpService) {
-        this.organizationRepository = organizationRepository;
-        this.dataSource = dataSource;
         this.fhirServiceApiInterface = fhirServiceApiInterface;
         this.adminServiceApiInterface = adminServiceApiInterface;
         this.customizedModulesService = customizedModulesService;

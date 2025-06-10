@@ -40,21 +40,13 @@ import com.mdtlabs.coreplatform.spiceservice.staticdata.repository.SymptomReposi
 @Service
 public class GlucoseLogServiceImpl implements GlucoseLogService {
 
-    private final PatientTreatmentPlanService patientTreatmentPlanService;
-
-    private final SymptomRepository symptomRepository;
-
     private final FhirServiceApiInterface fhirServiceApiInterface;
 
     private final FollowUpService followUpService;
 
     @Autowired
-    public GlucoseLogServiceImpl(PatientTreatmentPlanService patientTreatmentPlanService,
-                                 FhirServiceApiInterface fhirServiceApiInterface, SymptomRepository symptomRepository,
-                                 FollowUpService followUpService) {
-        this.patientTreatmentPlanService = patientTreatmentPlanService;
+    public GlucoseLogServiceImpl(FhirServiceApiInterface fhirServiceApiInterface, FollowUpService followUpService) {
         this.fhirServiceApiInterface = fhirServiceApiInterface;
-        this.symptomRepository = symptomRepository;
         this.followUpService = followUpService;
     }
 

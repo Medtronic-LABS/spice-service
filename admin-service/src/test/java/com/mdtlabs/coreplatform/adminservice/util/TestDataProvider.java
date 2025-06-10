@@ -11,7 +11,6 @@ import java.util.Set;
 
 import static org.mockito.Mockito.mockStatic;
 import static org.mockito.ArgumentMatchers.any;
-import static org.mockito.ArgumentMatchers.anyString;
 
 import com.mdtlabs.coreplatform.adminservice.model.dto.ChiefdomRequestDTO;
 import com.mdtlabs.coreplatform.adminservice.model.dto.DistrictListDTO;
@@ -20,8 +19,6 @@ import com.mdtlabs.coreplatform.commonservice.common.model.dto.*;
 import com.mdtlabs.coreplatform.commonservice.common.model.entity.Culture;
 import org.mockito.MockedStatic;
 import org.modelmapper.ModelMapper;
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
 import com.mdtlabs.coreplatform.adminservice.model.dto.RequestDTO;
 import com.mdtlabs.coreplatform.adminservice.model.dto.ChiefdomDTO;
 import com.mdtlabs.coreplatform.adminservice.model.dto.Code;
@@ -54,7 +51,6 @@ import com.mdtlabs.coreplatform.commonservice.common.model.entity.Village;
 
 public class TestDataProvider {
 
-    private static final Logger log = LoggerFactory.getLogger(TestDataProvider.class);
     public static ModelMapper modelMapper = new ModelMapper();
     private static MockedStatic<CommonUtil> commonUtil;
     private static MockedStatic<UserSelectedTenantContextHolder> userSelectedTenantContextHolder;
@@ -116,11 +112,6 @@ public class TestDataProvider {
         userDTO.setId(TestConstants.ONE);
         userDTO.setIsSuperUser(isSuperUser);
         userContextHolder.when(UserContextHolder::getUserDto).thenReturn(userDTO);
-    }
-
-    public static void getMessageValidatorMock() {
-        messageFormat.when(() -> MessageFormat.format("Invalid token.", TestConstants.ARGUMENT, TestConstants.MESSAGE)).thenReturn("message");
-        messageFormat.when(() -> MessageFormat.format("Invalid token.", TestConstants.ARGUMENT)).thenReturn("message");
     }
     
     public static void cleanUp() {

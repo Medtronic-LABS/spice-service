@@ -509,6 +509,9 @@ public class MedicalReviewServiceImpl implements MedicalReviewService {
             case Constants.TB -> handleTbReferralFollowUp(summaryDTO, hasNextVisitDate);
             case Constants.FAMILY_PLANNING -> handleFamilyPlanningReferralFollowUp(summaryDTO);
             case Constants.HIV -> handleHivReferralFollowUp(summaryDTO, hasNextVisitDate);
+            default -> {
+                // No specific follow-up handling needed for other medical review categories
+            }
         }
     }
 

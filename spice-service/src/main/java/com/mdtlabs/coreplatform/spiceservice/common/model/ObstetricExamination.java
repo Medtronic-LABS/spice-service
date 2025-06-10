@@ -1,6 +1,5 @@
 package com.mdtlabs.coreplatform.spiceservice.common.model;
 
-import com.mdtlabs.coreplatform.commonservice.common.model.entity.BaseEntity;
 import com.mdtlabs.coreplatform.spiceservice.common.FieldConstants;
 import com.mdtlabs.coreplatform.spiceservice.common.TableConstants;
 import jakarta.persistence.Column;

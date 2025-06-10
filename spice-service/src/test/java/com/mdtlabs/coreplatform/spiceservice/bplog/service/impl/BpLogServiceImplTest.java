@@ -58,12 +58,12 @@ class BpLogServiceImplTest {
     private SymptomRepository symptomRepository;
 
     @BeforeEach
-    public void setup() {
+    void setup() {
         TestDataProvider.init();
     }
 
     @AfterEach
-    public void wrap() {
+    void wrap() {
         TestDataProvider.cleanUp();
     }
 
@@ -143,7 +143,7 @@ class BpLogServiceImplTest {
     }
 
     @Test
-    public void testGetBpPatientLogsThrowsDataNotFoundWhenMemberIdNotPresent() {
+    void testGetBpPatientLogsThrowsDataNotFoundWhenMemberIdNotPresent() {
         RequestDTO requestDTO = new RequestDTO();
         assertThrows(DataNotFoundException.class, () -> bpLogService.getPatientBpLogsWithSymptoms(requestDTO));
     }

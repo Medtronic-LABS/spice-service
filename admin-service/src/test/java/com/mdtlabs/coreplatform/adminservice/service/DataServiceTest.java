@@ -322,7 +322,6 @@ class DataServiceTest {
         Assertions.assertNotNull(response);
         Assertions.assertEquals(response, new ArrayList<>());
 
-        villages = new ArrayList<>();
         villageResponse = new ArrayList<>();
         when(villageRepository.findUnlinkedVillagesByUserId(request.getTenantIds(), request.getUserId())).thenReturn(villageResponse);
         response = dataService.getVillagesWithoutUsers(request);
@@ -471,22 +470,25 @@ class DataServiceTest {
 
     @Test
     void getChiefdomByCountryId() {
-        Long countryId = 1L;
-        Chiefdom chiefdom = TestDataProvider.getChiefdom();
-        List<Chiefdom> chiefdoms = List.of(chiefdom);
+        //given
+        List<Chiefdom> chiefdom = List.of(TestDataProvider.getChiefdom());
 
-        when(chiefdomRepository.findByCountryIdAndIsDeletedFalse(countryId)).thenReturn(chiefdoms);
-        dataService.getChiefdomsByCountryId(countryId);
+        //when
+        when(chiefdomRepository.findByCountryIdAndIsDeletedFalse(TestConstants.ONE)).thenReturn(chiefdom);
+
+        //then
+        List<ChiefdomDTO> response = dataService.getChiefdomsByCountryId(TestConstants.ONE);
+        Assertions.assertNotNull(response);
+
     }
 
     @Test
     void getVillagesByCountryId() {
-        Long countryId = 1L;
-        VillageDTO villageDTO = new VillageDTO();
-        villageDTO.setCountryId(countryId);
-        List<VillageDTO> villageDTOList = List.of(villageDTO);
+        //when
+        when(villageRepository.findByCountryIdAndIsDeletedFalse(TestConstants.ONE)).thenReturn(List.of());
 
-        when(villageRepository.findByCountryIdAndIsDeletedFalse(countryId)).thenReturn(List.of());
-        dataService.getVillagesByCountryId(countryId);
+        //then
+        List<VillageDTO> response = dataService.getVillagesByCountryId(TestConstants.ONE);
+        Assertions.assertNotNull(response);
     }
 }

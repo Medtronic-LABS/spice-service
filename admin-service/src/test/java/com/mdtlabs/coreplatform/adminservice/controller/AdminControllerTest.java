@@ -335,8 +335,9 @@ class AdminControllerTest {
         ResponseEntity<String> response = adminController.deleteHealthFacility(requestDTO);
         Assertions.assertNotNull(response);
     }
-    
-    public void getDistricts() {
+
+    @Test
+    void getDistricts() {
         SearchRequestDTO request = new SearchRequestDTO();
         ResponseListDTO<DistrictDTO> mockedDistricts = new ResponseListDTO<>();
         when(districtService.getDistricts(request)).thenReturn(mockedDistricts);
@@ -354,7 +355,8 @@ class AdminControllerTest {
 
     }
 
-    public void getDistrictList() {
+    @Test
+    void getDistrictList() {
         SearchRequestDTO request = new SearchRequestDTO();
         ResponseListDTO<DistrictListDTO> mockedDistricts = new ResponseListDTO<>();
         when(districtService.getDistrictList(request)).thenReturn(mockedDistricts);
@@ -371,7 +373,8 @@ class AdminControllerTest {
         Assertions.assertEquals(TestConstants.ONE, response.size());
     }
 
-    public void getDistrictDetails() {
+    @Test
+    void getDistrictDetails() {
         SearchRequestDTO request = new SearchRequestDTO();
         DistrictDTO mockedDistrictDetails = new DistrictDTO();
         when(districtService.getDistrictDetails(request)).thenReturn(mockedDistrictDetails);
@@ -380,7 +383,7 @@ class AdminControllerTest {
     }
 
     @Test
-    public void addDistrict() {
+    void addDistrict() {
         DistrictRequestDTO request = new DistrictRequestDTO();
         District mockeddistrict = new District();
         when(districtService.createDistrict(request)).thenReturn(mockeddistrict);
@@ -389,7 +392,7 @@ class AdminControllerTest {
     }
 
     @Test
-    public void updateDistrict() {
+    void updateDistrict() {
         DistrictRequestDTO request = new DistrictRequestDTO();
         District mockeddistrict = new District();
         when(districtService.updateDistrict(request)).thenReturn(mockeddistrict);
@@ -398,7 +401,7 @@ class AdminControllerTest {
     }
 
     @Test
-    public void deactivateDistrict() {
+    void deactivateDistrict() {
         DistrictRequestDTO request = new DistrictRequestDTO();
         when(districtService.activateOrDeactivateDistrict(request)).thenReturn(true);
         SuccessResponse<String> response = adminController.deactivateDistrict(request);
@@ -406,7 +409,7 @@ class AdminControllerTest {
     }
 
     @Test
-    public void activateDistrictById() {
+    void activateDistrictById() {
         DistrictRequestDTO request = new DistrictRequestDTO();
         when(districtService.activateOrDeactivateDistrict(request)).thenReturn(true);
         SuccessResponse<String> response = adminController.activateDistrictById(request);
@@ -444,7 +447,7 @@ class AdminControllerTest {
     }
 
     @Test
-    public void getDeactivatedDistrict() {
+    void getDeactivatedDistrict() {
         SearchRequestDTO searchRequestDto = new SearchRequestDTO();
         ResponseListDTO<DistrictDTO> mockedDistricts = new ResponseListDTO<>();
         when(districtService.getDeactivatedDistricts(searchRequestDto)).thenReturn(mockedDistricts);
@@ -453,7 +456,7 @@ class AdminControllerTest {
     }
 
     @Test
-    public void getAllChiefdoms() {
+    void getAllChiefdoms() {
         SearchRequestDTO searchRequestDto = new SearchRequestDTO();
         ResponseListDTO<ChiefdomDTO> mockedChiefdoms = new ResponseListDTO<>();
         when(chiefdomService.getAllChiefdoms(searchRequestDto)).thenReturn(mockedChiefdoms);
@@ -462,7 +465,7 @@ class AdminControllerTest {
     }
 
     @Test
-    public void getChiefdoms() {
+    void getChiefdoms() {
         ChiefdomRequestDTO chiefdomRequestDTO = new ChiefdomRequestDTO();
         ResponseListDTO<ChiefdomDTO> mockedChiefdoms = new ResponseListDTO<>();
         when(chiefdomService.getChiefdomList(chiefdomRequestDTO)).thenReturn(mockedChiefdoms);
@@ -471,7 +474,7 @@ class AdminControllerTest {
     }
 
     @Test
-    public void updateChiefdom() {
+    void updateChiefdom() {
         ChiefdomRequestDTO chiefdomRequestDTO = new ChiefdomRequestDTO();
         Chiefdom mockedChiefdom = new Chiefdom();
         when(chiefdomService.updateChiefdom(mockedChiefdom)).thenReturn(mockedChiefdom);
@@ -480,7 +483,7 @@ class AdminControllerTest {
     }
 
     @Test
-    public void createChiefdom() {
+    void createChiefdom() {
         ChiefdomRequestDTO chiefdomRequestDTO = TestDataProvider.getChiefdomRequestDTO();
         List<Village> villages = List.of(TestDataProvider.getVillage());
         chiefdomRequestDTO.setVillages(villages);
@@ -491,7 +494,7 @@ class AdminControllerTest {
     }
 
     @Test
-    public void getChiefdomDetails() {
+    void getChiefdomDetails() {
         SearchRequestDTO searchRequestDTO = new SearchRequestDTO();
         ChiefdomDTO mockedChiefdomDetails = new ChiefdomDTO();
         when(chiefdomService.getChiefdomDetails(searchRequestDTO)).thenReturn(mockedChiefdomDetails);

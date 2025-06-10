@@ -3,7 +3,6 @@ package com.mdtlabs.coreplatform.spiceservice.staticdata.controller;
 import java.util.List;
 
 import com.mdtlabs.coreplatform.commonservice.common.annotations.ConfigureAppType;
-import com.mdtlabs.coreplatform.commonservice.common.model.dto.MetaDataDTO;
 import com.mdtlabs.coreplatform.commonservice.common.model.dto.SearchRequestDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.Constants;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.FormMetaDTO;
@@ -16,7 +15,6 @@ import com.mdtlabs.coreplatform.spiceservice.common.model.Frequency;
 import com.mdtlabs.coreplatform.spiceservice.message.SuccessCode;
 import com.mdtlabs.coreplatform.spiceservice.message.SuccessResponse;
 import com.mdtlabs.coreplatform.spiceservice.staticdata.service.StaticDataService;
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.HttpStatus;
 import org.springframework.validation.annotation.Validated;

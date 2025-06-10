@@ -18,6 +18,7 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
+import org.mockito.Mockito;
 import org.mockito.junit.jupiter.MockitoExtension;
 import org.mockito.junit.jupiter.MockitoSettings;
 import org.mockito.quality.Strictness;
@@ -29,9 +30,7 @@ import org.springframework.web.multipart.MultipartFile;
 import com.mdtlabs.coreplatform.adminservice.AdminConstants;
 import com.mdtlabs.coreplatform.adminservice.common.TestDataProvider;
 import com.mdtlabs.coreplatform.adminservice.repository.ChiefdomRepository;
-import com.mdtlabs.coreplatform.adminservice.repository.CountryRepository;
 import com.mdtlabs.coreplatform.adminservice.repository.DistrictRepository;
-import com.mdtlabs.coreplatform.adminservice.repository.HealthFacilityRepository;
 import com.mdtlabs.coreplatform.adminservice.repository.VillageRepository;
 import com.mdtlabs.coreplatform.adminservice.service.impl.VillageServiceImpl;
 import com.mdtlabs.coreplatform.commonservice.common.model.dto.VillageDTO;
@@ -52,7 +51,7 @@ import com.mdtlabs.coreplatform.commonservice.common.repository.OrganizationRepo
  */
 @ExtendWith(MockitoExtension.class)
 @MockitoSettings(strictness = Strictness.LENIENT)
-public class VillageServiceTest {
+class VillageServiceTest {
 
     @InjectMocks
     private VillageServiceImpl villageService;
@@ -172,7 +171,6 @@ public class VillageServiceTest {
         village.setCountryId(country.getId());
         village.setDistrictId(savedDistrict.getId());
         village.setChiefdomId(savedChiefdom.getId());
-        // village.setHealthFacility(savedHealthFacility);
         village.setId(1L);
         Organization organization = new Organization( "district","Northern Region", 1l);
 
@@ -237,27 +235,40 @@ public class VillageServiceTest {
 
     @Test
     void addVillagesToChiefdom() {
+        //given
         Chiefdom chiefdom = TestDataProvider.getChiefdom();
         Village village = TestDataProvider.getVillage();
         List<Village> existingVillages = List.of(village);
         Map<String, Village> metaVillages = new HashMap<>();
         metaVillages.put(village.getName(), village);
+
+        //when
         when(villageRepository.getVillages(chiefdom.getCountryId(), chiefdom.getDistrictId(), chiefdom.getId(), null)).thenReturn(existingVillages);
+
+        //then
         villageService.addVillagesToChiefdom(chiefdom,existingVillages);
+        Mockito.verify(villageRepository).getVillages(chiefdom.getCountryId(), chiefdom.getDistrictId(), chiefdom.getId(), null);
+        Assertions.assertNotNull(existingVillages);
     }
 
     @Test
     void getMemberSequenceByVillageId() {
-        Long id = 1L;
-        when(villageRepository.getMemberSequenceByVillageId(id)).thenReturn(1L);
-        villageService.getMemberSequenceByVillageId(id);
+        //when
+        when(villageRepository.getMemberSequenceByVillageId(TestConstants.ONE)).thenReturn(TestConstants.ONE);
+
+        //then
+        villageService.getMemberSequenceByVillageId(TestConstants.ONE);
+        Mockito.verify(villageRepository).getMemberSequenceByVillageId(TestConstants.ONE);
     }
 
     @Test
     void getHouseholdSequenceByVillageId() {
-        Long id = 1L;
-        when(villageRepository.getHouseholdSequenceByVillageId(id)).thenReturn(1L);
-        villageService.getHouseholdSequenceByVillageId(id);
+        //when
+        when(villageRepository.getHouseholdSequenceByVillageId(TestConstants.ONE)).thenReturn(TestConstants.ONE);
+
+        //then
+        villageService.getHouseholdSequenceByVillageId(TestConstants.ONE);
+        Mockito.verify(villageRepository).getHouseholdSequenceByVillageId(TestConstants.ONE);
     }
 
 

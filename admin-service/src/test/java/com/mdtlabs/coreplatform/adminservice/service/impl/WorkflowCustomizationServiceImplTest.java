@@ -43,12 +43,12 @@ class WorkflowCustomizationServiceImplTest {
     private WorkflowCustomizationServiceImpl workflowCustomizationService;
 
     @BeforeEach
-    public void setUp() {
+    void setUp() {
         TestDataProvider.init();
     }
 
     @AfterEach
-    public void wrap() {
+    void wrap() {
         TestDataProvider.cleanUp();
     }
 
@@ -200,7 +200,7 @@ class WorkflowCustomizationServiceImplTest {
         when(workflowCustomizationRepository.findByIdAndIsDeletedAndTenantId(requestData.getId(), false, requestData.getTenantId()))
                 .thenReturn(null);
 
-        Exception exception = assertThrows(DataNotFoundException.class, () -> {
+        assertThrows(DataNotFoundException.class, () -> {
             workflowCustomizationService.removeCustomization(requestData);
         });
 

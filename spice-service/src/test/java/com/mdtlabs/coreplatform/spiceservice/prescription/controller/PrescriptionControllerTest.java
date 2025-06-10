@@ -1,18 +1,14 @@
 package com.mdtlabs.coreplatform.spiceservice.prescription.controller;
 
 import java.util.ArrayList;
-import java.util.Arrays;
 import java.util.Collections;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
-import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.mdtlabs.coreplatform.spiceservice.common.TestDataProvider;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.PrescriptionPredictionDTO;
-import com.mdtlabs.coreplatform.spiceservice.message.SuccessCode;
-import org.hibernate.collection.spi.PersistentList;
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
@@ -26,12 +22,10 @@ import org.springframework.mock.web.MockMultipartFile;
 
 import static org.junit.Assert.assertEquals;
 import static org.mockito.ArgumentMatchers.any;
-import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.times;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
-import com.mdtlabs.coreplatform.commonservice.common.exception.SpiceValidation;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.PrescriptionDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.PrescriptionHistoryDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.PrescriptionRequestDTO;
@@ -113,7 +107,7 @@ class PrescriptionControllerTest {
     }
 
     @Test
-    public void testCreatePrescriptionRequest_Success() throws Exception {
+    void testCreatePrescriptionRequest_Success() throws Exception {
         String prescriptionRequestJson = "{ \"signature\": \"someValue\" }";
         MockMultipartFile signatureFile = new MockMultipartFile("signature", "signature.pdf", "application/pdf", "signature content".getBytes());
 
@@ -129,10 +123,9 @@ class PrescriptionControllerTest {
     }
 
     @Test
-    public void listFillPrescription_success() {
+    void listFillPrescription_success() {
         RequestDTO requestDTO = TestDataProvider.getRequestDTO();
-        List<PrescriptionDTO> prescriptionList  = new PersistentList<>();
-        prescriptionList = Arrays.asList(TestDataProvider.getPrescriptionDTO());
+        List<PrescriptionDTO> prescriptionList  = List.of(TestDataProvider.getPrescriptionDTO());
         when(prescriptionRequestService.getFillPrescriptions(any())).thenReturn(prescriptionList);
         SuccessResponse<PrescriptionDTO> response = prescriptionController.listFillPrescription(requestDTO);
         Assertions.assertNotNull(response);
@@ -140,9 +133,8 @@ class PrescriptionControllerTest {
     }
 
     @Test
-    public void listFillPrescription() {
+    void listFillPrescription() {
         RequestDTO requestDTO = new RequestDTO();
-        List<PrescriptionDTO> prescriptionList  = new PersistentList<>();
         when(prescriptionRequestService.getFillPrescriptions(any())).thenReturn(new ArrayList<>());
         SuccessResponse<PrescriptionDTO> response = prescriptionController.listFillPrescription(requestDTO);
         Assertions.assertNotNull(response);
@@ -197,7 +189,6 @@ class PrescriptionControllerTest {
         SuccessResponse<PrescriptionPredictionDTO> response = prescriptionController.getPrescriptionPrediction(requestDTO);
 
         Assertions.assertNotNull(response);
-//        Assertions.assertEquals(SuccessCode.PRESCRIPTION_PREDICTION, response.getHeaders());
         Assertions.assertEquals(HttpStatus.OK, response.getStatusCode());
     }
 

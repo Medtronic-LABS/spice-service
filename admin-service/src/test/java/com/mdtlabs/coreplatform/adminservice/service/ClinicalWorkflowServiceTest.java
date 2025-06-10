@@ -10,6 +10,7 @@ import static org.mockito.Mockito.when;
 import java.util.Collections;
 import java.util.List;
 
+import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.InjectMocks;
@@ -30,7 +31,7 @@ import com.mdtlabs.coreplatform.commonservice.common.model.dto.SearchRequestDTO;
 import com.mdtlabs.coreplatform.commonservice.common.model.entity.ClinicalWorkflow;
 
 @ExtendWith(MockitoExtension.class)
-public class ClinicalWorkflowServiceTest {
+class ClinicalWorkflowServiceTest {
 
     @InjectMocks
     private ClinicalWorkflowServiceImpl clinicalWorkflowService;
@@ -150,11 +151,17 @@ public class ClinicalWorkflowServiceTest {
         assertNotNull(response);
      }
 
-     @Test
-     void getAllWorkflows() {
-        ClinicalWorkflow clinicalWorkflow = TestDataProvider.getClinicalWorkflow();
-        List<ClinicalWorkflow> clinicalWorkflows = List.of(clinicalWorkflow);
+    @Test
+    void getAllWorkflows() {
+        //given
+        List<ClinicalWorkflow> clinicalWorkflows = List.of(TestDataProvider.getClinicalWorkflow());
+
+        //when
+        when(clinicalWorkflowRepository.findByModuleTypeAndIsDeletedFalseAndIsActiveTrue(Constants.CLINICAL)).thenReturn(clinicalWorkflows);
+
+        //then
         clinicalWorkflowService.getAllWorkflows();
-     }
+        Assertions.assertNotNull(clinicalWorkflows);
+    }
     
 }

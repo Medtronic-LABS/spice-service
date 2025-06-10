@@ -10,7 +10,6 @@ import lombok.Data;
 
 import com.mdtlabs.coreplatform.adminservice.constants.FieldConstants;
 import com.mdtlabs.coreplatform.commonservice.common.model.entity.BaseEntity;
-import com.mdtlabs.coreplatform.commonservice.common.model.entity.TenantBaseEntity;
 
 /**
  * <p>

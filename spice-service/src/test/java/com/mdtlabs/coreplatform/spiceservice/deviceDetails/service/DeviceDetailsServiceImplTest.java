@@ -1,12 +1,13 @@
 package com.mdtlabs.coreplatform.spiceservice.deviceDetails.service;
 
-import com.mdtlabs.coreplatform.commonservice.common.contexts.UserContextHolder;
 import com.mdtlabs.coreplatform.commonservice.common.model.dto.UserContextDTO;
 import com.mdtlabs.coreplatform.commonservice.common.model.entity.DeviceDetails;
 import com.mdtlabs.coreplatform.spiceservice.common.TestConstants;
 import com.mdtlabs.coreplatform.spiceservice.common.TestDataProvider;
 import com.mdtlabs.coreplatform.spiceservice.devicedetails.repository.DeviceDetailsRepository;
 import com.mdtlabs.coreplatform.spiceservice.devicedetails.service.impl.DeviceDetailsServiceImpl;
+
+import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.InjectMocks;
@@ -18,12 +19,11 @@ import org.modelmapper.ModelMapper;
 
 import java.util.Date;
 
-import static org.mockito.Mockito.doNothing;
 import static org.mockito.Mockito.when;
 
 @ExtendWith(MockitoExtension.class)
 @MockitoSettings(strictness = Strictness.LENIENT)
-public class DeviceDetailsServiceImplTest {
+class DeviceDetailsServiceImplTest {
     @InjectMocks
     private DeviceDetailsServiceImpl deviceDetailsServiceImpl;
     @Mock
@@ -33,18 +33,26 @@ public class DeviceDetailsServiceImplTest {
 
     @Test
     void getDeviceByRefId() {
+        //given
         String refId = TestConstants.STRING_ONE;
         DeviceDetails deviceDetails = new DeviceDetails();
+        //when
         when(deviceDetailsRepository.findByRefIdAndIsDeletedFalseAndIsActiveTrue(refId)).thenReturn(deviceDetails);
-        deviceDetailsServiceImpl.getDeviceByRefId(refId);
+        //then
+        DeviceDetails response = deviceDetailsServiceImpl.getDeviceByRefId(refId);
+        Assertions.assertNotNull(response);
     }
 
     @Test
     void findByRefId() {
+        //given
         String deviceInfoId = TestConstants.STRING_ONE;
         DeviceDetails deviceDetails = new DeviceDetails();
+        //when
         when(deviceDetailsRepository.findByRefIdAndIsDeletedFalseAndIsActiveTrue(deviceInfoId)).thenReturn(deviceDetails);
-        deviceDetailsServiceImpl.findByRefId(deviceInfoId);
+        //then
+        DeviceDetails response = deviceDetailsServiceImpl.findByRefId(deviceInfoId);
+        Assertions.assertNotNull(response);
     }
 
     @Test

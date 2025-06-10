@@ -21,7 +21,6 @@ import org.springframework.http.ResponseEntity;
 
 import com.mdtlabs.coreplatform.adminservice.message.SuccessResponse;
 import com.mdtlabs.coreplatform.adminservice.model.dto.MedicationDTO;
-import com.mdtlabs.coreplatform.adminservice.model.entity.DosageForm;
 import com.mdtlabs.coreplatform.adminservice.model.entity.Medication;
 import com.mdtlabs.coreplatform.adminservice.service.impl.MedicationServiceImpl;
 import com.mdtlabs.coreplatform.adminservice.util.TestConstants;
@@ -30,7 +29,7 @@ import com.mdtlabs.coreplatform.commonservice.common.model.dto.ResponseListDTO;
 import com.mdtlabs.coreplatform.commonservice.common.model.dto.SearchRequestDTO;
 
 @ExtendWith(MockitoExtension.class)
-public class MedicationControllerTest {
+class MedicationControllerTest {
 
     @InjectMocks
     private MedicationController medicationController;
@@ -45,7 +44,6 @@ public class MedicationControllerTest {
     void testAddMedication() {
         //given
         List<MedicationDTO> medicationDTOs = new ArrayList<>();
-        // Set<MedicationDTO> medicationSet = new HashSet<>(medications);
         List<Medication> medications = new ArrayList<>();
 
         //when
@@ -149,7 +147,7 @@ public class MedicationControllerTest {
         requestDTO.setCountryId(TestConstants.ONE);
 
         //when
-        when(medicationService.getClassifications(requestDTO.getCountryId())).thenReturn(List.of(new ClassificationDTO()));;
+        when(medicationService.getClassifications(requestDTO.getCountryId())).thenReturn(List.of(new ClassificationDTO()));
 
         //then
         SuccessResponse<ClassificationDTO> response = medicationController.getClassifications(requestDTO);
@@ -159,7 +157,7 @@ public class MedicationControllerTest {
     @Test
     void getDosageForms() {
         //when
-        when(medicationService.getDosageForms()).thenReturn(List.of(new DosageFormDTO()));;
+        when(medicationService.getDosageForms()).thenReturn(List.of(new DosageFormDTO()));
 
         //then
         SuccessResponse<DosageFormDTO> response = medicationController.getDosageForms();
@@ -173,7 +171,7 @@ public class MedicationControllerTest {
         requestDTO.setCountryId(TestConstants.ONE);
 
         //when
-        when(medicationService.searchMedicationByName(requestDTO)).thenReturn(new ResponseListDTO<MedicationDTO>());;
+        when(medicationService.searchMedicationByName(requestDTO)).thenReturn(new ResponseListDTO<MedicationDTO>());
 
         //then
         SuccessResponse<MedicationDTO> response = medicationController.searchMedicationByName(requestDTO);

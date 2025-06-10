@@ -1,14 +1,9 @@
 package com.mdtlabs.coreplatform.spiceservice.bplog.service.impl;
 
-
-import java.util.ArrayList;
-import java.util.List;
 import java.util.Objects;
 
-import com.mdtlabs.coreplatform.spiceservice.common.dto.BioDataDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.enumeration.AppointmentType;
 import com.mdtlabs.coreplatform.spiceservice.common.model.CallRegister;
-import com.mdtlabs.coreplatform.spiceservice.common.model.Symptom;
 import com.mdtlabs.coreplatform.spiceservice.followup.service.FollowUpService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
@@ -21,13 +16,10 @@ import com.mdtlabs.coreplatform.spiceservice.apiinterface.FhirServiceApiInterfac
 import com.mdtlabs.coreplatform.spiceservice.bplog.service.BpLogService;
 import com.mdtlabs.coreplatform.spiceservice.common.Constants;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.AssessmentDTO;
-import com.mdtlabs.coreplatform.spiceservice.common.dto.BioMetricsDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.BpLogDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.EncounterDetailsDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.PatientBpLogsDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.RequestDTO;
-import com.mdtlabs.coreplatform.spiceservice.patienttreatmentplan.service.PatientTreatmentPlanService;
-import com.mdtlabs.coreplatform.spiceservice.staticdata.repository.SymptomRepository;
 
 /**
  * <p>
@@ -39,22 +31,14 @@ import com.mdtlabs.coreplatform.spiceservice.staticdata.repository.SymptomReposi
 @Service
 public class BpLogServiceImpl implements BpLogService {
 
-	private final PatientTreatmentPlanService patientTreatmentPlanService;
-
-	private final SymptomRepository symptomRepository;
-
 	private final FhirServiceApiInterface fhirServiceApiInterface;
 
 	private final FollowUpService followUpService;
 
 
 	@Autowired
-	public BpLogServiceImpl(PatientTreatmentPlanService patientTreatmentPlanService,
-							FhirServiceApiInterface fhirServiceApiInterface, SymptomRepository symptomRepository,
-                            FollowUpService followUpService) {
-		this.patientTreatmentPlanService = patientTreatmentPlanService;
+	public BpLogServiceImpl(FhirServiceApiInterface fhirServiceApiInterface, FollowUpService followUpService) {
 		this.fhirServiceApiInterface = fhirServiceApiInterface;
-		this.symptomRepository = symptomRepository;
         this.followUpService = followUpService;
 	}
 

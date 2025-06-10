@@ -1,7 +1,6 @@
 package com.mdtlabs.coreplatform.spiceservice.staticdata.service.impl;
 
 import java.util.ArrayList;
-import java.util.Arrays;
 import java.util.Comparator;
 import java.util.HashMap;
 import java.util.HashSet;
@@ -17,7 +16,6 @@ import com.mdtlabs.coreplatform.spiceservice.common.dto.RegionCustomizationDTO;
 import com.mdtlabs.coreplatform.commonservice.common.model.entity.Culture;
 import com.mdtlabs.coreplatform.spiceservice.common.model.CultureValues;
 import com.mdtlabs.coreplatform.spiceservice.common.model.Message;
-import com.mdtlabs.coreplatform.spiceservice.staticdata.repository.CultureValuesRepository;
 import com.mdtlabs.coreplatform.spiceservice.staticdata.repository.MessageRepository;
 import org.json.JSONArray;
 import org.json.JSONObject;
@@ -117,7 +115,6 @@ import com.mdtlabs.coreplatform.spiceservice.staticdata.repository.SystemicExami
 import com.mdtlabs.coreplatform.spiceservice.staticdata.repository.UnitRepository;
 import com.mdtlabs.coreplatform.spiceservice.staticdata.service.FormMetaService;
 import com.mdtlabs.coreplatform.spiceservice.staticdata.service.StaticDataService;
-import com.mdtlabs.coreplatform.commonservice.common.OrganizationUtil;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.MenuDTO;
 
 /**
@@ -130,8 +127,6 @@ import com.mdtlabs.coreplatform.spiceservice.common.dto.MenuDTO;
 public class StaticDataServiceImpl implements StaticDataService {
 
     private ModelMapper modelMapper = new ModelMapper();
-
-    private static com.mdtlabs.coreplatform.spiceservice.common.CommonUtil spiceCommonUtil;
 
     private final FormMetaRepository formMetaRepository;
 
@@ -195,11 +190,7 @@ public class StaticDataServiceImpl implements StaticDataService {
 
     private final FormMetaService formMetaService;
 
-    private final OrganizationUtil organizationUtil;
-    
     private final MessageRepository messageRepository;
-
-    private final CultureValuesRepository cultureValuesRepository;
 
     @Autowired
     public StaticDataServiceImpl(ComorbidityRepository comorbidityRepository,
@@ -232,8 +223,7 @@ public class StaticDataServiceImpl implements StaticDataService {
                                  RedisTemplate<String, Map<String, List<MetaDataDTO>>> redisTemplate,
                                  ObstetricExaminationRepository obstetricExaminationRepository,
                                  MetaRepository metaRepository, FormMetaService formMetaService,
-                                 OrganizationUtil organizationUtil, MessageRepository messageRepository,
-                                 CultureValuesRepository cultureValuesRepository) {
+                                 MessageRepository messageRepository) {
         this.formMetaRepository = formMetaRepository;
         this.userServiceApiInterface = userServiceApiInterface;
         this.menuRepository = menuRepository;
@@ -265,9 +255,7 @@ public class StaticDataServiceImpl implements StaticDataService {
         this.adminServiceApiInterface = adminServiceApiInterface;
         this.metaRepository = metaRepository;
         this.formMetaService = formMetaService;
-        this.organizationUtil = organizationUtil;
         this.messageRepository = messageRepository;
-        this.cultureValuesRepository = cultureValuesRepository;
     }
 
     @Value("${app.smart-anc}")
@@ -544,7 +532,7 @@ public class StaticDataServiceImpl implements StaticDataService {
                     break;
                 case Constants.META_SYMPTOMS:
                     response.setSymptoms(dataMap.get(Constants.META_SYMPTOMS));
-                    List<MetaDataDTO> symptoms = dataMap.get(Constants.SYMPTOMS).stream()
+                    List<MetaDataDTO> symptoms = dataMap.get(Constants.SYMPTOM).stream()
                             .filter(metaData -> (Objects.isNull(metaData.getAppTypes())
                                     || AppTypesContextHolder.get().stream().anyMatch(metaData.getAppTypes()::contains))).toList();
                     response.setSymptoms(symptoms);
@@ -715,7 +703,7 @@ public class StaticDataServiceImpl implements StaticDataService {
         for (String meta : metaNames) {
             switch (meta) {
                 case Constants.SYMPTOMS_BY_CATEGORY:
-                    List<MetaDataDTO> symptomsByCategory = metaDatas.get(Constants.SYMPTOMS).stream()
+                    List<MetaDataDTO> symptomsByCategory = metaDatas.get(Constants.SYMPTOM).stream()
                             .filter(metaData -> type.equals(metaData.getCategory())).collect(Collectors.toList());
                     staticData.setSymptoms(modelMapper.map(symptomsByCategory, new TypeToken<List<Symptom>>() {
                     }.getType()));
@@ -756,6 +744,7 @@ public class StaticDataServiceImpl implements StaticDataService {
                     List<MetaDataDTO> metas = metaDatas.get(Constants.META).stream()
                             .filter(metaData -> type.equals(metaData.getType())).collect(Collectors.toList());
                     staticData.setFamilyPlanning(metas);
+                    break;
                 default:
                     setOtherMetas(staticData, meta, metaDatas);
                     break;
@@ -817,7 +806,7 @@ public class StaticDataServiceImpl implements StaticDataService {
 
             //set Symptoms
             List<Symptom> symptoms = symptomRepository.findAllByIsDeletedFalseAndIsActiveTrue();
-            valuesMap.put(Constants.SYMPTOMS, modelMapper.map(symptoms, new TypeToken<List<MetaDataDTO>>() {
+            valuesMap.put(Constants.SYMPTOM, modelMapper.map(symptoms, new TypeToken<List<MetaDataDTO>>() {
             }.getType()));
 
             //set PresentingComplaints

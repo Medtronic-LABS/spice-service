@@ -11,7 +11,7 @@ import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 import org.mockito.junit.jupiter.MockitoSettings;
 import org.mockito.quality.Strictness;
-import org.apache.commons.lang3.StringUtils;
+
 import static org.mockito.Mockito.when;
 import static org.junit.jupiter.api.Assertions.*;
 
@@ -207,7 +207,6 @@ class RiskAlgorithmTest {
     @Test
     void testGetPatientSymptomsCategoriesCount() {
         // Given
-        Set<Long> symptoms = Set.of(1L, 2L);
         Symptom symptom1 = new Symptom();
         symptom1.setId(1L);
         symptom1.setName("Symptom1");

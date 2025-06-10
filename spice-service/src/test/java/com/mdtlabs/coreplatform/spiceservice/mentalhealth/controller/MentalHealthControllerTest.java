@@ -5,6 +5,9 @@ import com.mdtlabs.coreplatform.spiceservice.common.dto.AssessmentDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.MentalHealthDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.RequestDTO;
 import com.mdtlabs.coreplatform.spiceservice.mentalhealth.service.MentalHealthService;
+import com.mdtlabs.coreplatform.spiceservice.message.SuccessResponse;
+
+import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.InjectMocks;
@@ -12,13 +15,14 @@ import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 import org.mockito.junit.jupiter.MockitoSettings;
 import org.mockito.quality.Strictness;
+import org.springframework.http.HttpStatus;
 
 import static org.mockito.Mockito.doNothing;
 import static org.mockito.Mockito.when;
 
 @ExtendWith(MockitoExtension.class)
 @MockitoSettings(strictness = Strictness.LENIENT)
-public class MentalHealthControllerTest {
+class MentalHealthControllerTest {
     @InjectMocks
     MentalHealthController mentalHealthController;
     @Mock
@@ -28,7 +32,9 @@ public class MentalHealthControllerTest {
     void createMentalHealth() {
         AssessmentDTO request = TestDataProvider.getAssessmentData();
         doNothing().when(mentalHealthService).createMentalHealth(request);
-        mentalHealthController.createMentalHealth(request);
+        SuccessResponse<String> response = mentalHealthController.createMentalHealth(request);
+        Assertions.assertEquals(HttpStatus.CREATED, response.getStatusCode());
+        Assertions.assertNotNull(response);
     }
 
     @Test
@@ -37,20 +43,26 @@ public class MentalHealthControllerTest {
         MentalHealthDTO mentalHealthDTO = new MentalHealthDTO();
         //when
         when(mentalHealthService.getMentalHealthDetails(request)).thenReturn(mentalHealthDTO);
-        mentalHealthController.getMentalHealthDetails(request);
+        SuccessResponse<MentalHealthDTO> response = mentalHealthController.getMentalHealthDetails(request);
+        Assertions.assertEquals(HttpStatus.OK, response.getStatusCode());
+        Assertions.assertNotNull(response);
     }
 
     @Test
     void createMentalHealthCondition() {
         AssessmentDTO request = TestDataProvider.getAssessmentData();
         doNothing().when(mentalHealthService).createMentalHealthCondition(request);
-        mentalHealthController.createMentalHealthCondition(request);
+        SuccessResponse<String> response = mentalHealthController.createMentalHealthCondition(request);
+        Assertions.assertEquals(HttpStatus.CREATED, response.getStatusCode());
+        Assertions.assertNotNull(response);
     }
 
     @Test
     void getMentalHealthCondition() {
         AssessmentDTO request = TestDataProvider.getAssessmentData();
         when(mentalHealthService.getMentalHealthCondition(request)).thenReturn(null);
-        mentalHealthController.getMentalHealthCondition(request);
+        SuccessResponse<AssessmentDTO> response = mentalHealthController.getMentalHealthCondition(request);
+        Assertions.assertEquals(HttpStatus.OK, response.getStatusCode());
+        Assertions.assertNotNull(response);
     }
 }
