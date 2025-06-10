@@ -2,6 +2,7 @@ package com.mdtlabs.coreplatform.spiceservice.common.dto;
 
 import lombok.Data;
 
+import java.util.Date;
 import java.util.List;
 
 /**
@@ -23,5 +24,7 @@ public class CBSDTO {
     private String otherNotifiableConditions;
 
     private Boolean deathOfMother;
+
+    private Date dateOfDelivery;
 
 }

@@ -149,7 +149,7 @@ public class HouseholdServiceImpl implements HouseholdService {
         if (Boolean.TRUE.equals(householdMemberDTO.getHasTbContactTracing())) {
             List<CallRegister> values = callRegisterRepository.findByMemberIdAndEncounterTypeInAndTypeInAndIsCompletedAndIsDeletedFalse(householdMemberDTO.getId(),
                     List.of(Constants.CONTACT_TRACING), List.of(AppointmentType.HH_VISIT), Boolean.FALSE);
-            if (!Objects.isNull(values) && !values.isEmpty()) {
+            if (Objects.isNull(values) || values.isEmpty()) {
                 GeneralMedicalReviewSummaryDTO summaryDTO = new GeneralMedicalReviewSummaryDTO();
                 summaryDTO.setPatientId(householdMemberDTO.getPatientId());
                 summaryDTO.setMemberId(householdMemberDTO.getId());
