@@ -23,6 +23,7 @@ import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 import org.modelmapper.ModelMapper;
 
+import com.mdtlabs.coreplatform.adminservice.model.dto.DataRequestDTO;
 import com.mdtlabs.coreplatform.adminservice.repository.SubVillageRepository;
 import com.mdtlabs.coreplatform.commonservice.common.model.dto.SubVillageDTO;
 import com.mdtlabs.coreplatform.commonservice.common.model.entity.SubVillage;
@@ -258,6 +259,254 @@ class SubVillageServiceImplTest {
         assertEquals("V001", code1);
         assertEquals("V002", code2);
         assertEquals("V003", code3);
+    }
+
+    @Test
+    void testGetSubVillages_WithFilters() {
+        // Given
+        DataRequestDTO request = new DataRequestDTO();
+        request.setCountryId(100L);
+        request.setDistrictId(1000L);
+        request.setChiefdomId(10000L);
+        request.setVillageId(testVillageId);
+        request.setSearchTerm("Test");
+
+        List<SubVillage> subVillages = Arrays.asList(testSubVillage);
+        when(subVillageRepository.getSubVillages(100L, 1000L, 10000L, testVillageId, "Test"))
+                .thenReturn(subVillages);
+
+        // When
+        List<SubVillageDTO> result = subVillageService.getSubVillages(request);
+
+        // Then
+        assertNotNull(result);
+        assertEquals(1, result.size());
+        assertEquals(testSubVillageId, result.get(0).getId());
+        assertEquals("Test Sub Village", result.get(0).getName());
+    }
+
+    @Test
+    void testGetSubVillages_EmptyResult() {
+        // Given
+        DataRequestDTO request = new DataRequestDTO();
+        request.setCountryId(100L);
+        when(subVillageRepository.getSubVillages(100L, null, null, null, null))
+                .thenReturn(new ArrayList<>());
+
+        // When
+        List<SubVillageDTO> result = subVillageService.getSubVillages(request);
+
+        // Then
+        assertNotNull(result);
+        assertTrue(result.isEmpty());
+    }
+
+    @Test
+    void testGetSubVillages_NullResult() {
+        // Given
+        DataRequestDTO request = new DataRequestDTO();
+        when(subVillageRepository.getSubVillages(null, null, null, null, null))
+                .thenReturn(null);
+
+        // When
+        List<SubVillageDTO> result = subVillageService.getSubVillages(request);
+
+        // Then
+        assertNotNull(result);
+        assertTrue(result.isEmpty());
+    }
+
+    @Test
+    void testGetSubVillagesByVillageId_Success() {
+        // Given
+        String searchTerm = "Test";
+        List<SubVillage> subVillages = Arrays.asList(testSubVillage);
+        when(subVillageRepository.getSubVillagesByVillageId(testVillageId, searchTerm))
+                .thenReturn(subVillages);
+
+        // When
+        List<SubVillageDTO> result = subVillageService.getSubVillagesByVillageId(testVillageId, searchTerm);
+
+        // Then
+        assertNotNull(result);
+        assertEquals(1, result.size());
+        assertEquals(testSubVillageId, result.get(0).getId());
+        assertEquals(testVillageId, result.get(0).getVillageId());
+    }
+
+    @Test
+    void testGetSubVillagesByVillageId_WithNullSearchTerm() {
+        // Given
+        List<SubVillage> subVillages = Arrays.asList(testSubVillage);
+        when(subVillageRepository.getSubVillagesByVillageId(testVillageId, null))
+                .thenReturn(subVillages);
+
+        // When
+        List<SubVillageDTO> result = subVillageService.getSubVillagesByVillageId(testVillageId, null);
+
+        // Then
+        assertNotNull(result);
+        assertEquals(1, result.size());
+    }
+
+    @Test
+    void testGetSubVillagesByVillageId_EmptyResult() {
+        // Given
+        when(subVillageRepository.getSubVillagesByVillageId(testVillageId, null))
+                .thenReturn(new ArrayList<>());
+
+        // When
+        List<SubVillageDTO> result = subVillageService.getSubVillagesByVillageId(testVillageId, null);
+
+        // Then
+        assertNotNull(result);
+        assertTrue(result.isEmpty());
+    }
+
+    @Test
+    void testGetSubVillagesByIds_Success() {
+        // Given
+        List<Long> ids = Arrays.asList(testSubVillageId, 20L);
+        Object[] result1 = new Object[]{testSubVillageId, "Test Sub Village", "V001", "Rural", 
+                testVillageId, 100L, 1000L, 10000L, "C001", "D001"};
+        Object[] result2 = new Object[]{20L, "Another Sub Village", "V002", "Urban", 
+                testVillageId, 100L, 1000L, 10000L, "C001", "D001"};
+        List<Object[]> results = Arrays.asList(result1, result2);
+        when(subVillageRepository.getSubVillagesByIds(ids))
+                .thenReturn(results);
+
+        // When
+        List<SubVillageDTO> result = subVillageService.getSubVillagesByIds(ids);
+
+        // Then
+        assertNotNull(result);
+        assertEquals(2, result.size());
+        assertEquals(testSubVillageId, result.get(0).getId());
+        assertEquals("Test Sub Village", result.get(0).getName());
+        assertEquals("V001", result.get(0).getCode());
+        assertEquals("C001", result.get(0).getChiefdomCode());
+        assertEquals("D001", result.get(0).getDistrictCode());
+        assertEquals(20L, result.get(1).getId());
+        assertEquals("Another Sub Village", result.get(1).getName());
+    }
+
+    @Test
+    void testGetSubVillagesByIds_EmptyList() {
+        // When
+        List<SubVillageDTO> result = subVillageService.getSubVillagesByIds(new ArrayList<>());
+
+        // Then
+        assertNotNull(result);
+        assertTrue(result.isEmpty());
+    }
+
+    @Test
+    void testGetSubVillagesByIds_NullList() {
+        // When
+        List<SubVillageDTO> result = subVillageService.getSubVillagesByIds(null);
+
+        // Then
+        assertNotNull(result);
+        assertTrue(result.isEmpty());
+    }
+
+    @Test
+    void testGetSubVillagesByIds_NullResult() {
+        // Given
+        List<Long> ids = Arrays.asList(testSubVillageId);
+        when(subVillageRepository.getSubVillagesByIds(ids))
+                .thenReturn(null);
+
+        // When
+        List<SubVillageDTO> result = subVillageService.getSubVillagesByIds(ids);
+
+        // Then
+        assertNotNull(result);
+        assertTrue(result.isEmpty());
+    }
+
+    @Test
+    void testGetUnlinkedSubVillages_Success() {
+        // Given
+        DataRequestDTO request = new DataRequestDTO();
+        request.setCountryId(100L);
+        request.setDistrictId(1000L);
+        request.setChiefdomId(10000L);
+        request.setVillageId(testVillageId);
+        request.setHealthFacilityId(500L);
+        request.setSearchTerm("Test");
+
+        List<SubVillage> subVillages = Arrays.asList(testSubVillage);
+        when(subVillageRepository.getUnlinkedSubVillages(100L, 1000L, 10000L, testVillageId, 500L, "Test"))
+                .thenReturn(subVillages);
+
+        // When
+        List<SubVillageDTO> result = subVillageService.getUnlinkedSubVillages(request);
+
+        // Then
+        assertNotNull(result);
+        assertEquals(1, result.size());
+        assertEquals(testSubVillageId, result.get(0).getId());
+    }
+
+    @Test
+    void testGetUnlinkedSubVillages_EmptyResult() {
+        // Given
+        DataRequestDTO request = new DataRequestDTO();
+        request.setCountryId(100L);
+        when(subVillageRepository.getUnlinkedSubVillages(100L, null, null, null, null, null))
+                .thenReturn(new ArrayList<>());
+
+        // When
+        List<SubVillageDTO> result = subVillageService.getUnlinkedSubVillages(request);
+
+        // Then
+        assertNotNull(result);
+        assertTrue(result.isEmpty());
+    }
+
+    @Test
+    void testGetUnlinkedSubVillages_NullResult() {
+        // Given
+        DataRequestDTO request = new DataRequestDTO();
+        when(subVillageRepository.getUnlinkedSubVillages(null, null, null, null, null, null))
+                .thenReturn(null);
+
+        // When
+        List<SubVillageDTO> result = subVillageService.getUnlinkedSubVillages(request);
+
+        // Then
+        assertNotNull(result);
+        assertTrue(result.isEmpty());
+    }
+
+    @Test
+    void testGetSubVillages_MultipleResults() {
+        // Given
+        DataRequestDTO request = new DataRequestDTO();
+        request.setVillageId(testVillageId);
+
+        SubVillage subVillage2 = new SubVillage();
+        subVillage2.setId(20L);
+        subVillage2.setName("Second Sub Village");
+        subVillage2.setCode("V002");
+        subVillage2.setVillageId(testVillageId);
+        subVillage2.setActive(true);
+        subVillage2.setDeleted(false);
+
+        List<SubVillage> subVillages = Arrays.asList(testSubVillage, subVillage2);
+        when(subVillageRepository.getSubVillages(null, null, null, testVillageId, null))
+                .thenReturn(subVillages);
+
+        // When
+        List<SubVillageDTO> result = subVillageService.getSubVillages(request);
+
+        // Then
+        assertNotNull(result);
+        assertEquals(2, result.size());
+        assertEquals(testSubVillageId, result.get(0).getId());
+        assertEquals(20L, result.get(1).getId());
+        assertEquals("Second Sub Village", result.get(1).getName());
     }
 }
 

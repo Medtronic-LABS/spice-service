@@ -1,11 +1,16 @@
 package com.mdtlabs.coreplatform.adminservice.service.impl;
 
+import java.util.ArrayList;
 import java.util.List;
+import java.util.Objects;
 import java.util.regex.Pattern;
+import java.util.stream.Collectors;
 
 import org.modelmapper.ModelMapper;
+import org.modelmapper.TypeToken;
 import org.springframework.stereotype.Service;
 
+import com.mdtlabs.coreplatform.adminservice.model.dto.DataRequestDTO;
 import com.mdtlabs.coreplatform.adminservice.repository.SubVillageRepository;
 import com.mdtlabs.coreplatform.adminservice.service.SubVillageService;
 import com.mdtlabs.coreplatform.commonservice.common.Constants;
@@ -129,6 +134,92 @@ public class SubVillageServiceImpl implements SubVillageService {
             return false;
         }
         return subVillageRepository.existsByCodeAndVillageId(code, villageId);
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    @Override
+    public List<SubVillageDTO> getSubVillages(DataRequestDTO request) {
+        List<SubVillage> subVillages = subVillageRepository.getSubVillages(
+                request.getCountryId(), 
+                request.getDistrictId(), 
+                request.getChiefdomId(),
+                request.getVillageId(), 
+                request.getSearchTerm());
+        List<SubVillageDTO> subVillageResponse = new ArrayList<>();
+        if (!Objects.isNull(subVillages) && !subVillages.isEmpty()) {
+            ModelMapper mapper = new ModelMapper();
+            subVillageResponse = mapper.map(subVillages, new TypeToken<List<SubVillageDTO>>() {
+            }.getType());
+        }
+        return subVillageResponse;
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    @Override
+    public List<SubVillageDTO> getSubVillagesByVillageId(Long villageId, String searchTerm) {
+        List<SubVillage> subVillages = subVillageRepository.getSubVillagesByVillageId(villageId, searchTerm);
+        List<SubVillageDTO> subVillageResponse = new ArrayList<>();
+        if (!Objects.isNull(subVillages) && !subVillages.isEmpty()) {
+            ModelMapper mapper = new ModelMapper();
+            subVillageResponse = mapper.map(subVillages, new TypeToken<List<SubVillageDTO>>() {
+            }.getType());
+        }
+        return subVillageResponse;
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    @Override
+    public List<SubVillageDTO> getSubVillagesByIds(List<Long> ids) {
+        if (ids == null || ids.isEmpty()) {
+            return new ArrayList<>();
+        }
+        List<Object[]> results = subVillageRepository.getSubVillagesByIds(ids);
+        List<SubVillageDTO> subVillageResponse = new ArrayList<>();
+        if (!Objects.isNull(results) && !results.isEmpty()) {
+            ModelMapper mapper = new ModelMapper();
+            for (Object[] result : results) {
+                SubVillageDTO dto = new SubVillageDTO();
+                dto.setId((Long) result[0]);
+                dto.setName((String) result[1]);
+                dto.setCode((String) result[2]);
+                dto.setType((String) result[3]);
+                dto.setVillageId((Long) result[4]);
+                dto.setCountryId((Long) result[5]);
+                dto.setDistrictId((Long) result[6]);
+                dto.setChiefdomId((Long) result[7]);
+                dto.setChiefdomCode((String) result[8]);
+                dto.setDistrictCode((String) result[9]);
+                subVillageResponse.add(dto);
+            }
+        }
+        return subVillageResponse;
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    @Override
+    public List<SubVillageDTO> getUnlinkedSubVillages(DataRequestDTO request) {
+        List<SubVillage> subVillages = subVillageRepository.getUnlinkedSubVillages(
+                request.getCountryId(), 
+                request.getDistrictId(), 
+                request.getChiefdomId(),
+                request.getVillageId(),
+                request.getHealthFacilityId(), 
+                request.getSearchTerm());
+        List<SubVillageDTO> subVillageResponse = new ArrayList<>();
+        if (!Objects.isNull(subVillages) && !subVillages.isEmpty()) {
+            ModelMapper mapper = new ModelMapper();
+            subVillageResponse = mapper.map(subVillages, new TypeToken<List<SubVillageDTO>>() {
+            }.getType());
+        }
+        return subVillageResponse;
     }
 }
 
