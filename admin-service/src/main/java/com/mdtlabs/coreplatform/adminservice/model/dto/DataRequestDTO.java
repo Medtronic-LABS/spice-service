@@ -20,6 +20,8 @@ public class DataRequestDTO {
 
     private Long chiefdomId;
 
+    private Long villageId;
+
     private String searchTerm;
 
     private List<Long> districtIds;

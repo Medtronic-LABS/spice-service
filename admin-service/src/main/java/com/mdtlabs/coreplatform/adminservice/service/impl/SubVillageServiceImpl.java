@@ -1,0 +1,225 @@
+package com.mdtlabs.coreplatform.adminservice.service.impl;
+
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Objects;
+import java.util.regex.Pattern;
+import java.util.stream.Collectors;
+
+import org.modelmapper.ModelMapper;
+import org.modelmapper.TypeToken;
+import org.springframework.stereotype.Service;
+
+import com.mdtlabs.coreplatform.adminservice.model.dto.DataRequestDTO;
+import com.mdtlabs.coreplatform.adminservice.repository.SubVillageRepository;
+import com.mdtlabs.coreplatform.adminservice.service.SubVillageService;
+import com.mdtlabs.coreplatform.commonservice.common.Constants;
+import com.mdtlabs.coreplatform.commonservice.common.model.dto.SubVillageDTO;
+import com.mdtlabs.coreplatform.commonservice.common.model.entity.SubVillage;
+
+/**
+ * <p>
+ * The SubVillageServiceImpl class is a service implementation that handles sub village operations
+ * including code generation, validation, and retrieval.
+ * </p>
+ *
+ * @author Created for UHIS-41
+ * @since Feb 05, 2026
+ */
+@Service
+public class SubVillageServiceImpl implements SubVillageService {
+
+    private static final String CODE_PREFIX = "V";
+    private static final int CODE_LENGTH = 4;
+    private static final int MAX_SEQUENCE = 999;
+    private static final Pattern VALID_CODE_PATTERN = Pattern.compile("^[A-Za-z0-9]{4}$");
+
+    private final SubVillageRepository subVillageRepository;
+
+    public SubVillageServiceImpl(SubVillageRepository subVillageRepository) {
+        this.subVillageRepository = subVillageRepository;
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    @Override
+    public SubVillageDTO getSubVillageDetailsBySubVillageId(Long id) {
+        SubVillage subVillage = subVillageRepository.findByIdAndIsDeletedFalseAndIsActiveTrue(id);
+        if (subVillage == null) {
+            return null;
+        }
+        ModelMapper mapper = new ModelMapper();
+        return mapper.map(subVillage, SubVillageDTO.class);
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    @Override
+    public String generateSubVillageCode(Long villageId) {
+        if (villageId == null) {
+            throw new IllegalArgumentException("Village ID cannot be null");
+        }
+
+        // Get all existing codes for this village
+        List<String> existingCodes = subVillageRepository.findCodesByVillageId(villageId);
+
+        // Find the next available sequence number
+        int nextSequence = findNextAvailableSequence(existingCodes);
+
+        if (nextSequence > MAX_SEQUENCE) {
+            throw new IllegalStateException("Maximum sequence number reached for village: " + villageId);
+        }
+
+        // Generate code in format V001, V002, V003, etc.
+        return String.format("%s%03d", CODE_PREFIX, nextSequence);
+    }
+
+    /**
+     * Finds the next available sequence number by analyzing existing codes.
+     * <p>
+     * This method extracts numeric sequences from existing codes (e.g., V001 -> 1, V002 -> 2)
+     * and finds the next available number. If no codes exist, it returns 1.
+     * </p>
+     *
+     * @param existingCodes List of existing sub village codes for the village.
+     * @return The next available sequence number (starting from 1).
+     */
+    private int findNextAvailableSequence(List<String> existingCodes) {
+        if (existingCodes == null || existingCodes.isEmpty()) {
+            return 1;
+        }
+
+        // Extract sequence numbers from existing codes
+        // Codes should be in format V001, V002, etc.
+        int maxSequence = 0;
+        for (String code : existingCodes) {
+            if (code != null && code.length() == CODE_LENGTH && code.startsWith(CODE_PREFIX)) {
+                try {
+                    String sequencePart = code.substring(1); // Remove 'V' prefix
+                    int sequence = Integer.parseInt(sequencePart);
+                    if (sequence > maxSequence) {
+                        maxSequence = sequence;
+                    }
+                } catch (NumberFormatException e) {
+                    // Skip invalid codes that don't match the pattern
+                    continue;
+                }
+            }
+        }
+
+        // Return next available sequence
+        return maxSequence + 1;
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    @Override
+    public boolean isValidSubVillageCode(String code) {
+        if (code == null || code.isEmpty()) {
+            return false;
+        }
+        // Code must be exactly 4 characters and alphanumeric
+        return code.length() == CODE_LENGTH && VALID_CODE_PATTERN.matcher(code).matches();
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    @Override
+    public boolean isCodeExists(String code, Long villageId) {
+        if (code == null || villageId == null) {
+            return false;
+        }
+        return subVillageRepository.existsByCodeAndVillageId(code, villageId);
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    @Override
+    public List<SubVillageDTO> getSubVillages(DataRequestDTO request) {
+        List<SubVillage> subVillages = subVillageRepository.getSubVillages(
+                request.getCountryId(), 
+                request.getDistrictId(), 
+                request.getChiefdomId(),
+                request.getVillageId(), 
+                request.getSearchTerm());
+        List<SubVillageDTO> subVillageResponse = new ArrayList<>();
+        if (!Objects.isNull(subVillages) && !subVillages.isEmpty()) {
+            ModelMapper mapper = new ModelMapper();
+            subVillageResponse = mapper.map(subVillages, new TypeToken<List<SubVillageDTO>>() {
+            }.getType());
+        }
+        return subVillageResponse;
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    @Override
+    public List<SubVillageDTO> getSubVillagesByVillageId(Long villageId, String searchTerm) {
+        List<SubVillage> subVillages = subVillageRepository.getSubVillagesByVillageId(villageId, searchTerm);
+        List<SubVillageDTO> subVillageResponse = new ArrayList<>();
+        if (!Objects.isNull(subVillages) && !subVillages.isEmpty()) {
+            ModelMapper mapper = new ModelMapper();
+            subVillageResponse = mapper.map(subVillages, new TypeToken<List<SubVillageDTO>>() {
+            }.getType());
+        }
+        return subVillageResponse;
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    @Override
+    public List<SubVillageDTO> getSubVillagesByIds(List<Long> ids) {
+        if (ids == null || ids.isEmpty()) {
+            return new ArrayList<>();
+        }
+        List<Object[]> results = subVillageRepository.getSubVillagesByIds(ids);
+        List<SubVillageDTO> subVillageResponse = new ArrayList<>();
+        if (!Objects.isNull(results) && !results.isEmpty()) {
+            ModelMapper mapper = new ModelMapper();
+            for (Object[] result : results) {
+                SubVillageDTO dto = new SubVillageDTO();
+                dto.setId((Long) result[0]);
+                dto.setName((String) result[1]);
+                dto.setCode((String) result[2]);
+                dto.setType((String) result[3]);
+                dto.setVillageId((Long) result[4]);
+                dto.setCountryId((Long) result[5]);
+                dto.setDistrictId((Long) result[6]);
+                dto.setChiefdomId((Long) result[7]);
+                dto.setChiefdomCode((String) result[8]);
+                dto.setDistrictCode((String) result[9]);
+                subVillageResponse.add(dto);
+            }
+        }
+        return subVillageResponse;
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    @Override
+    public List<SubVillageDTO> getUnlinkedSubVillages(DataRequestDTO request) {
+        List<SubVillage> subVillages = subVillageRepository.getUnlinkedSubVillages(
+                request.getCountryId(), 
+                request.getDistrictId(), 
+                request.getChiefdomId(),
+                request.getVillageId(),
+                request.getHealthFacilityId(), 
+                request.getSearchTerm());
+        List<SubVillageDTO> subVillageResponse = new ArrayList<>();
+        if (!Objects.isNull(subVillages) && !subVillages.isEmpty()) {
+            ModelMapper mapper = new ModelMapper();
+            subVillageResponse = mapper.map(subVillages, new TypeToken<List<SubVillageDTO>>() {
+            }.getType());
+        }
+        return subVillageResponse;
+    }
+}
+
