@@ -23,4 +23,6 @@ public interface HealthFacilityTypeRepository extends JpaRepository<HealthFacili
 
     List<HealthFacilityTypes> findAllByIsActiveTrueAndIsDeletedFalse();
 
+    List<HealthFacilityTypes> findByCountryIdAndIsActiveTrueAndIsDeletedFalse(Long countryId);
+
 }

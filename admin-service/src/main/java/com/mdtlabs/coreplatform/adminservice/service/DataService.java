@@ -101,6 +101,17 @@ public interface DataService {
     List<HealthFacilityTypesDTO> getHealthFacilityTypes();
 
     /**
+     * Retrieves a list of health facility types by country ID.
+     * <p>
+     * This method is responsible for fetching health facility types filtered by the specified country ID.
+     * </p>
+     *
+     * @param countryId The ID of the country to filter health facility types.
+     * @return A list of {@link HealthFacilityTypesDTO} representing health facility types for the specified country.
+     */
+    List<HealthFacilityTypesDTO> getHealthFacilityTypesByCountryId(Long countryId);
+
+    /**
      * Retrieves a list of villages by their IDs.
      * <p>
      * Given a list of village IDs, this method fetches the corresponding villages from the database.

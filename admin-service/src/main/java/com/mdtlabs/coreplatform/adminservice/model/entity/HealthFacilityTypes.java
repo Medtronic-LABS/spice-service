@@ -33,4 +33,7 @@ public class HealthFacilityTypes extends BaseEntity {
 
     @Column(name= FieldConstants.APP_TYPES)
     private List<String> appTypes;
+
+    @Column(name = FieldConstants.COUNTRY_ID)
+    private Long countryId;
 }

@@ -339,7 +339,7 @@ class DataServiceTest {
         Assertions.assertNotNull(response);
         Assertions.assertEquals(villages.size(), response.size());
     }
-    
+
     @Test
     void testGetCountryList() {
         //given
@@ -490,5 +490,24 @@ class DataServiceTest {
         //then
         List<VillageDTO> response = dataService.getVillagesByCountryId(TestConstants.ONE);
         Assertions.assertNotNull(response);
+    }
+
+      @Test
+    void getHealthFacilityTypesByCountryId() {
+        Long countryId = 2L;
+        HealthFacilityTypes type = new HealthFacilityTypes();
+        type.setId(4L);
+        type.setName("Community Clinic");
+        type.setAppTypes(List.of("COMMUNITY"));
+        type.setCountryId(countryId);
+
+        when(healthFacilityTypeRepository.findByCountryIdAndIsActiveTrueAndIsDeletedFalse(countryId))
+            .thenReturn(List.of(type));
+
+        List<HealthFacilityTypesDTO> response = dataService.getHealthFacilityTypesByCountryId(countryId);
+        assertNotNull(response);
+        assertEquals(1, response.size());
+        assertEquals("Community Clinic", response.getFirst().getName());
+        assertEquals(4L, response.getFirst().getId());
     }
 }

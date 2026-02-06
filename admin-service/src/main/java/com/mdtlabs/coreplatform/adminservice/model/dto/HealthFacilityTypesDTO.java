@@ -19,4 +19,6 @@ public class HealthFacilityTypesDTO {
 
     private List<String> appTypes;
 
+    private Long countryId;
+
 }

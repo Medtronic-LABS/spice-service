@@ -164,6 +164,27 @@ public class DataController {
         List<HealthFacilityTypesDTO> response = dataService.getHealthFacilityTypes();
         return new SuccessResponse<>(SuccessCode.GET_HEALTH_FACILITY_TYPES, response, HttpStatus.OK);
     }
+    /**
+     * Retrieves a list of health facility types by country ID.
+     * <p>
+     * This method handles a GET request to fetch health facility types filtered by
+     * the specified country ID. The country ID is provided as a query parameter. It
+     * logs the action and uses the
+     * {@link DataService#getHealthFacilityTypesByCountryId(Long)} method to
+     * retrieve the list of health facility types. The response is wrapped in a
+     * {@link SuccessResponse} with the status OK, indicating successful retrieval.
+     * </p>
+     *
+     * @param countryId The ID of the country to filter health facility types.
+     * @return A {@link SuccessResponse<HealthFacilityTypesDTO>} containing the list
+     * of health facility types for the specified country.
+     */
+    @GetMapping("/healthfacility-types-by-country/{countryId}")
+    public SuccessResponse<HealthFacilityTypesDTO> getHealthFacilityTypesByCountryId(@PathVariable(value = "countryId") Long countryId) {
+        Logger.logInfo("In Data Controller, getting health facility type list by country ID: " + countryId);
+        List<HealthFacilityTypesDTO> response = dataService.getHealthFacilityTypesByCountryId(countryId);
+        return new SuccessResponse<>(SuccessCode.GET_HEALTH_FACILITY_TYPES, response, HttpStatus.OK);
+    }
 
     /**
      * Retrieves a list of villages within a specific district.
@@ -319,7 +340,7 @@ public class DataController {
 
     /**
      * Gets chiefdom by country id.
-     * 
+     *
      * @param countryId
      * @return List<ChiefdomDTO>
      */
@@ -330,7 +351,7 @@ public class DataController {
 
     /**
      * Gets district by country id.
-     * 
+     *
      * @param countryId
      * @return List<DistrictDTO>
      */

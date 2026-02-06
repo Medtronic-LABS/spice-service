@@ -169,6 +169,15 @@ public class DataServiceImpl implements DataService {
     /**
      * {@inheritDoc}
      */
+    public List<HealthFacilityTypesDTO> getHealthFacilityTypesByCountryId(Long countryId) {
+        List<HealthFacilityTypes> healthFacilityTypes = healthFacilityTypeRepository.findByCountryIdAndIsActiveTrueAndIsDeletedFalse(countryId);
+        return new ModelMapper().map(healthFacilityTypes, new TypeToken<List<HealthFacilityTypesDTO>>() {
+        }.getType());
+    }
+
+    /**
+     * {@inheritDoc}
+     */
     public ResponseListDTO<Map<String, Object>> getRegionDetails(SearchRequestDTO request) {
         ResponseListDTO<Map<String, Object>> response = new ResponseListDTO<>();
         String searchTerm = request.getSearchTerm();

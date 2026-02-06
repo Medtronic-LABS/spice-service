@@ -99,6 +99,17 @@ class DataControllerTest {
     } 
 
     @Test
+    void getHealthFacilityTypesByCountryId() {
+        Long countryId = 2L;
+        List<HealthFacilityTypesDTO> healthFacilityTypes = new ArrayList<>();
+        when(dataService.getHealthFacilityTypesByCountryId(countryId)).thenReturn(healthFacilityTypes);
+
+        SuccessResponse<HealthFacilityTypesDTO> response = dataController.getHealthFacilityTypesByCountryId(countryId);
+        Assertions.assertNotNull(response);
+        Assertions.assertEquals(HttpStatus.OK, response.getStatusCode());
+    }
+
+    @Test
     void getVillagesByDistrict() {
         DataRequestDTO request = new DataRequestDTO();
         List<VillageDTO> villages = List.of(new VillageDTO());
