@@ -12,7 +12,11 @@ public class RegionDataDTO {
 
     private Long villageId;
     private String villageName;
-    private String villageType;
+    private String villageType; // Kept for backward compatibility
+
+    private Long subVillageId;
+    private String subVillageName;
+    private String subVillageCode;
 
     private Long countryId;
     private String countryName;

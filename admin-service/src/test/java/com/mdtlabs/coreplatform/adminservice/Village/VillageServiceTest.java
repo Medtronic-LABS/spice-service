@@ -2,18 +2,34 @@ package com.mdtlabs.coreplatform.adminservice.Village;
 
 import java.io.File;
 import java.io.FileInputStream;
+import java.io.FileOutputStream;
 import java.io.IOException;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
 import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.anyString;
+import static org.mockito.ArgumentMatchers.anyLong;
+import static org.mockito.ArgumentMatchers.eq;
+import static org.mockito.ArgumentMatchers.isNull;
 import static org.mockito.Mockito.when;
+import static org.mockito.Mockito.verify;
+import static org.mockito.Mockito.times;
+import static org.mockito.Mockito.never;
+import java.util.ArrayList;
 
 import com.mdtlabs.coreplatform.adminservice.util.TestConstants;
 import org.apache.commons.compress.utils.IOUtils;
+import org.apache.poi.ss.usermodel.Row;
+import org.apache.poi.ss.usermodel.Sheet;
+import org.apache.poi.ss.usermodel.Workbook;
+import org.apache.poi.xssf.usermodel.XSSFWorkbook;
 import org.junit.jupiter.api.Assertions;
+import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.InjectMocks;
@@ -32,6 +48,8 @@ import com.mdtlabs.coreplatform.adminservice.common.TestDataProvider;
 import com.mdtlabs.coreplatform.adminservice.repository.ChiefdomRepository;
 import com.mdtlabs.coreplatform.adminservice.repository.DistrictRepository;
 import com.mdtlabs.coreplatform.adminservice.repository.VillageRepository;
+import com.mdtlabs.coreplatform.adminservice.repository.SubVillageRepository;
+import com.mdtlabs.coreplatform.adminservice.service.SubVillageService;
 import com.mdtlabs.coreplatform.adminservice.service.impl.VillageServiceImpl;
 import com.mdtlabs.coreplatform.commonservice.common.model.dto.VillageDTO;
 import com.mdtlabs.coreplatform.commonservice.common.model.entity.Chiefdom;
@@ -39,6 +57,7 @@ import com.mdtlabs.coreplatform.commonservice.common.model.entity.Country;
 import com.mdtlabs.coreplatform.commonservice.common.model.entity.District;
 import com.mdtlabs.coreplatform.commonservice.common.model.entity.Organization;
 import com.mdtlabs.coreplatform.commonservice.common.model.entity.Village;
+import com.mdtlabs.coreplatform.commonservice.common.model.entity.SubVillage;
 import com.mdtlabs.coreplatform.commonservice.common.repository.OrganizationRepository;
 
 /**
@@ -74,9 +93,76 @@ class VillageServiceTest {
     @Mock
     private ModelMapper mapper;
 
+    @Mock
+    private SubVillageService subVillageService;
+
+    @Mock
+    private SubVillageRepository subVillageRepository;
+
+    /**
+     * Helper method to create test Excel file with specified sub village code.
+     * Includes all headers including optional "sub village code" header.
+     */
+    private void createTestExcelFile(String subVillageCode) throws IOException {
+        createTestExcelFile(subVillageCode, true);
+    }
+
+    /**
+     * Helper method to create test Excel file with specified sub village code.
+     * 
+     * @param subVillageCode The sub village code value (can be null or empty)
+     * @param includeSubVillageCodeHeader Whether to include the optional "sub village code" header column
+     */
+    private void createTestExcelFile(String subVillageCode, boolean includeSubVillageCodeHeader) throws IOException {
+        String filePath = "src/test/resources/input.xlsx";
+        File file = new File(filePath);
+        file.getParentFile().mkdirs();
+        
+        try (Workbook workbook = new XSSFWorkbook();
+             FileOutputStream fileOut = new FileOutputStream(file)) {
+            
+            Sheet sheet = workbook.createSheet(AdminConstants.WORKSHEET);
+            
+            // Create header row
+            Row headerRow = sheet.createRow(0);
+            headerRow.createCell(0).setCellValue(AdminConstants.COUNTRY);
+            headerRow.createCell(1).setCellValue(AdminConstants.COUNTRY_CODE);
+            headerRow.createCell(2).setCellValue(AdminConstants.DISTRICT);
+            headerRow.createCell(3).setCellValue(AdminConstants.DISTRICT_CODE);
+            headerRow.createCell(4).setCellValue(AdminConstants.CHIEFDOM);
+            headerRow.createCell(5).setCellValue(AdminConstants.CHIEFDOM_CODE);
+            headerRow.createCell(6).setCellValue(AdminConstants.VILLAGE);
+            headerRow.createCell(7).setCellValue(AdminConstants.VILLAGE_CODE);
+            headerRow.createCell(8).setCellValue(AdminConstants.SUB_VILLAGE);
+            // Only add sub village code header if requested (it's optional)
+            if (includeSubVillageCodeHeader) {
+                headerRow.createCell(9).setCellValue(AdminConstants.SUB_VILLAGE_CODE);
+            }
+            
+            // Create sample data row
+            Row dataRow = sheet.createRow(1);
+            dataRow.createCell(0).setCellValue("Sierra Leone");
+            dataRow.createCell(1).setCellValue("SL");
+            dataRow.createCell(2).setCellValue("Northern Region");
+            dataRow.createCell(3).setCellValue("NR01");
+            dataRow.createCell(4).setCellValue("Bombali");
+            dataRow.createCell(5).setCellValue("BOM");
+            dataRow.createCell(6).setCellValue("Bolgatanga Regional Hospital");
+            dataRow.createCell(7).setCellValue("V001");
+            dataRow.createCell(8).setCellValue("Sub Village 1");
+            // Only create cell 9 if header is included
+            if (includeSubVillageCodeHeader) {
+                dataRow.createCell(9).setCellValue(subVillageCode != null ? subVillageCode : "");
+            }
+            
+            workbook.write(fileOut);
+        }
+    }
+
     @Test
     void testUploadVillage() throws IOException {
-        //given
+        //given - Create Excel file with sub village data
+        createTestExcelFile("V001");
         File file = new File("src/test/resources/input.xlsx");
         FileInputStream input = new FileInputStream(file);
         MultipartFile multipartFile = new MockMultipartFile("file",
@@ -94,6 +180,7 @@ class VillageServiceTest {
         map.put(AdminConstants.KEY_DISTRICT_NAME, "Northern Region");
         map.put(AdminConstants.KEY_CHIEFDOM_NAME, "Bombali");
         map.put(AdminConstants.KEY_VILLAGE_NAME, "Bolgatanga Regional Hospital");
+        map.put(AdminConstants.KEY_VILLAGE_CODE, "V001"); // Add village code to metadata
         List<Map<String, Object>> regionDetails = List.of(map);
         List<String> appTypes = List.of("COMMUNITY");
 
@@ -131,7 +218,8 @@ class VillageServiceTest {
 
     @Test
     void testUploadVillageWithExistingVillages() throws IOException {
-        //given
+        //given - Create Excel file with sub village data
+        createTestExcelFile("V001");
         File file = new File("src/test/resources/input.xlsx");
         FileInputStream input = new FileInputStream(file);
         MultipartFile multipartFile = new MockMultipartFile("file",
@@ -149,6 +237,7 @@ class VillageServiceTest {
         map.put(AdminConstants.KEY_DISTRICT_NAME, "Northern Region");
         map.put(AdminConstants.KEY_CHIEFDOM_NAME, "Bombali");
         map.put(AdminConstants.KEY_VILLAGE_NAME, "Bolgatanga Regional Hospital");
+        map.put(AdminConstants.KEY_VILLAGE_CODE, "V001"); // Add village code to metadata
         List<Map<String, Object>> regionDetails = List.of(map);
         List<String> appTypes = List.of("COMMUNITY");
 
@@ -269,6 +358,531 @@ class VillageServiceTest {
         //then
         villageService.getHouseholdSequenceByVillageId(TestConstants.ONE);
         Mockito.verify(villageRepository).getHouseholdSequenceByVillageId(TestConstants.ONE);
+    }
+
+    @Test
+    void testDownloadFileWithSubVillage() {
+        //given
+        Long countryId = 1L;
+        Map<String, Object> map = new HashMap<>();
+        map.put(AdminConstants.KEY_COUNTRY_ID, 1L);
+        map.put(AdminConstants.KEY_DISTRICT_ID, 1L);
+        map.put(AdminConstants.KEY_CHIEFDOM_ID, 1L);
+        map.put(AdminConstants.KEY_VILLAGE_ID, 1L);
+        map.put(AdminConstants.KEY_COUNTRY_TENANT_ID, 1L);
+        map.put(AdminConstants.KEY_CHIEFDOM_TENANT_ID, 3L);
+        map.put(AdminConstants.KEY_DISTRICT_TENANT_ID, 2L);
+        map.put(AdminConstants.KEY_COUNTRY_NAME, "Sierra Leone");
+        map.put(AdminConstants.KEY_DISTRICT_NAME, "Northern Region");
+        map.put(AdminConstants.KEY_CHIEFDOM_NAME, "Bombali");
+        map.put(AdminConstants.KEY_VILLAGE_NAME, "Bolgatanga Regional Hospital");
+        map.put(AdminConstants.KEY_SUB_VILLAGE_NAME, "Sub Village 1");
+        map.put(AdminConstants.KEY_SUB_VILLAGE_CODE, "V001");
+        List<Map<String, Object>> regionDetails = List.of(map);
+        List<String> appTypes = List.of("COMMUNITY");
+
+        //when
+        when(villageRepository.getRegionDetails(countryId)).thenReturn(regionDetails);
+
+        //then
+        byte[] actualFile = villageService.downloadRegionFile(countryId, appTypes);
+        assertNotNull(actualFile);
+    }
+
+    @Test
+    void testDownloadFileWithSubVillageNullValues() {
+        //given
+        Long countryId = 1L;
+        Map<String, Object> map = new HashMap<>();
+        map.put(AdminConstants.KEY_COUNTRY_ID, 1L);
+        map.put(AdminConstants.KEY_DISTRICT_ID, 1L);
+        map.put(AdminConstants.KEY_CHIEFDOM_ID, 1L);
+        map.put(AdminConstants.KEY_VILLAGE_ID, 1L);
+        map.put(AdminConstants.KEY_COUNTRY_NAME, "Sierra Leone");
+        map.put(AdminConstants.KEY_DISTRICT_NAME, "Northern Region");
+        map.put(AdminConstants.KEY_CHIEFDOM_NAME, "Bombali");
+        map.put(AdminConstants.KEY_VILLAGE_NAME, "Bolgatanga Regional Hospital");
+        // Sub village fields are null/not present
+        List<Map<String, Object>> regionDetails = List.of(map);
+        List<String> appTypes = List.of("COMMUNITY");
+
+        //when
+        when(villageRepository.getRegionDetails(countryId)).thenReturn(regionDetails);
+
+        //then
+        byte[] actualFile = villageService.downloadRegionFile(countryId, appTypes);
+        assertNotNull(actualFile);
+    }
+
+    @Test
+    void testUploadVillageWithSubVillageAndCode() throws IOException {
+        //given - Create Excel file with valid sub village code
+        createTestExcelFile("V001");
+        File file = new File("src/test/resources/input.xlsx");
+        FileInputStream input = new FileInputStream(file);
+        MultipartFile multipartFile = new MockMultipartFile("file",
+                file.getName(), "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet", IOUtils.toByteArray(input));
+
+        Map<String, Object> map = new HashMap<>();
+        map.put(AdminConstants.KEY_COUNTRY_ID, 1L);
+        map.put(AdminConstants.KEY_DISTRICT_ID, 1L);
+        map.put(AdminConstants.KEY_CHIEFDOM_ID, 1L);
+        map.put(AdminConstants.KEY_VILLAGE_ID, 1L);
+        map.put(AdminConstants.KEY_COUNTRY_TENANT_ID, 1L);
+        map.put(AdminConstants.KEY_CHIEFDOM_TENANT_ID, 3L);
+        map.put(AdminConstants.KEY_DISTRICT_TENANT_ID, 2L);
+        map.put(AdminConstants.KEY_COUNTRY_NAME, "Sierra Leone");
+        map.put(AdminConstants.KEY_DISTRICT_NAME, "Northern Region");
+        map.put(AdminConstants.KEY_CHIEFDOM_NAME, "Bombali");
+        map.put(AdminConstants.KEY_VILLAGE_NAME, "Bolgatanga Regional Hospital");
+        map.put(AdminConstants.KEY_VILLAGE_CODE, "V001"); // Add village code to metadata
+        List<Map<String, Object>> regionDetails = List.of(map);
+        List<String> appTypes = List.of("COMMUNITY");
+
+        when(villageRepository.getRegionDetails()).thenReturn(regionDetails);
+
+        Country country = new Country("Sierra Leone");
+        District savedDistrict = TestDataProvider.getDistrict();
+        savedDistrict.setCountryId(country.getId());
+        Chiefdom savedChiefdom = TestDataProvider.getChiefdom();
+        savedChiefdom.setCountryId(country.getId());
+        savedChiefdom.setDistrictId(savedDistrict.getId());
+        
+        Village village = new Village();
+        village.setName("Bolgatanga Regional Hospital");
+        village.setCode("V001");
+        village.setCountryId(country.getId());
+        village.setDistrictId(savedDistrict.getId());
+        village.setChiefdomId(savedChiefdom.getId());
+        village.setId(1L);
+        
+        SubVillage subVillage = new SubVillage();
+        subVillage.setName("Sub Village 1");
+        subVillage.setCode("V001");
+        subVillage.setVillageId(1L);
+        subVillage.setCountryId(country.getId());
+        subVillage.setDistrictId(savedDistrict.getId());
+        subVillage.setChiefdomId(savedChiefdom.getId());
+        subVillage.setId(10L);
+        
+        Organization organization = new Organization("district", "Northern Region", 1L);
+        organization.setId(1L); // Set ID so org.getId() returns a value
+
+        //when
+        when(organizationRepository.save(any(Organization.class))).thenReturn(organization);
+        when(districtRepository.save(any(District.class))).thenReturn(savedDistrict);
+        when(chiefdomRepository.save(any(Chiefdom.class))).thenReturn(savedChiefdom);
+        when(villageRepository.save(any(Village.class))).thenReturn(village);
+        when(subVillageRepository.getSubVillagesByVillageId(eq(1L), isNull())).thenReturn(new ArrayList<>());
+        when(subVillageService.isValidSubVillageCode("V001")).thenReturn(true);
+        when(subVillageService.isCodeExists("V001", 1L)).thenReturn(false);
+        when(subVillageRepository.save(any(SubVillage.class))).thenReturn(subVillage);
+
+        //then
+        villageService.uploadRegionFile(multipartFile, appTypes);
+        Assertions.assertNotNull(file);
+    }
+
+    @Test
+    void testUploadVillageWithSubVillageWithoutCode() throws IOException {
+        //given - Create Excel file with blank sub village code
+        createTestExcelFile(""); // Empty string for blank code
+        File file = new File("src/test/resources/input.xlsx");
+        FileInputStream input = new FileInputStream(file);
+        MultipartFile multipartFile = new MockMultipartFile("file",
+                file.getName(), "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet", IOUtils.toByteArray(input));
+
+        Map<String, Object> map = new HashMap<>();
+        map.put(AdminConstants.KEY_COUNTRY_ID, 1L);
+        map.put(AdminConstants.KEY_DISTRICT_ID, 1L);
+        map.put(AdminConstants.KEY_CHIEFDOM_ID, 1L);
+        map.put(AdminConstants.KEY_VILLAGE_ID, 1L);
+        map.put(AdminConstants.KEY_COUNTRY_TENANT_ID, 1L);
+        map.put(AdminConstants.KEY_CHIEFDOM_TENANT_ID, 3L);
+        map.put(AdminConstants.KEY_DISTRICT_TENANT_ID, 2L);
+        map.put(AdminConstants.KEY_COUNTRY_NAME, "Sierra Leone");
+        map.put(AdminConstants.KEY_DISTRICT_NAME, "Northern Region");
+        map.put(AdminConstants.KEY_DISTRICT_CODE, "NR01");
+        map.put(AdminConstants.KEY_CHIEFDOM_NAME, "Bombali");
+        map.put(AdminConstants.KEY_CHIEFDOM_CODE, "BOM");
+        // Don't include village in metadata - only country/district/chiefdom so they're found
+        // This ensures village is created fresh and sub village handling can proceed
+        map.remove(AdminConstants.KEY_VILLAGE_NAME);
+        map.remove(AdminConstants.KEY_VILLAGE_ID);
+        map.remove(AdminConstants.KEY_VILLAGE_CODE);
+        List<Map<String, Object>> regionDetails = List.of(map);
+        List<String> appTypes = List.of("COMMUNITY");
+
+        // Return metadata with only country so countryMap is populated, but village is created fresh
+        when(villageRepository.getRegionDetails()).thenReturn(regionDetails);
+
+        Country country = new Country("Sierra Leone");
+        country.setId(1L);
+        District savedDistrict = TestDataProvider.getDistrict();
+        savedDistrict.setCountryId(country.getId());
+        savedDistrict.setId(1L);
+        savedDistrict.setName("Northern Region"); // Match Excel
+        savedDistrict.setCode("NR01"); // Match Excel
+        Chiefdom savedChiefdom = TestDataProvider.getChiefdom();
+        savedChiefdom.setCountryId(country.getId());
+        savedChiefdom.setDistrictId(savedDistrict.getId());
+        savedChiefdom.setId(1L);
+        savedChiefdom.setName("Bombali"); // Match Excel
+        savedChiefdom.setCode("BOM"); // Match Excel
+        
+        Village village = new Village();
+        village.setName("Bolgatanga Regional Hospital");
+        village.setCode("V001");
+        village.setCountryId(country.getId());
+        village.setDistrictId(savedDistrict.getId());
+        village.setChiefdomId(savedChiefdom.getId());
+        village.setId(1L);
+        
+        SubVillage subVillage = new SubVillage();
+        subVillage.setName("Sub Village 1");
+        subVillage.setCode("V001"); // Generated code
+        subVillage.setVillageId(1L);
+        subVillage.setCountryId(country.getId());
+        subVillage.setDistrictId(savedDistrict.getId());
+        subVillage.setChiefdomId(savedChiefdom.getId());
+        subVillage.setId(10L);
+        
+        Organization organization = new Organization("district", "Northern Region", 1L);
+        organization.setId(1L); // Set ID so org.getId() returns a value
+
+        //when
+        when(organizationRepository.save(any(Organization.class))).thenReturn(organization);
+        when(districtRepository.save(any(District.class))).thenReturn(savedDistrict);
+        when(chiefdomRepository.save(any(Chiefdom.class))).thenReturn(savedChiefdom);
+        when(villageRepository.save(any(Village.class))).thenReturn(village);
+        when(subVillageRepository.getSubVillagesByVillageId(eq(1L), isNull())).thenReturn(new ArrayList<>());
+        when(subVillageRepository.findCodesByVillageId(1L)).thenReturn(new ArrayList<>());
+        when(subVillageService.generateSubVillageCode(1L)).thenReturn("V001");
+        when(subVillageRepository.save(any(SubVillage.class))).thenReturn(subVillage);
+
+        //then
+        villageService.uploadRegionFile(multipartFile, appTypes);
+        Assertions.assertNotNull(file);
+        // Verify code generation was called when code is blank
+        verify(subVillageService, times(1)).generateSubVillageCode(1L);
+    }
+
+    @Test
+    void testUploadVillageWithSubVillageInvalidCode() throws IOException {
+        //given - Create Excel file with invalid sub village code
+        createTestExcelFile("INVALID");
+        File file = new File("src/test/resources/input.xlsx");
+        FileInputStream input = new FileInputStream(file);
+        MultipartFile multipartFile = new MockMultipartFile("file",
+                file.getName(), "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet", IOUtils.toByteArray(input));
+
+        Map<String, Object> map = new HashMap<>();
+        map.put(AdminConstants.KEY_COUNTRY_ID, 1L);
+        map.put(AdminConstants.KEY_DISTRICT_ID, 1L);
+        map.put(AdminConstants.KEY_CHIEFDOM_ID, 1L);
+        map.put(AdminConstants.KEY_VILLAGE_ID, 1L);
+        map.put(AdminConstants.KEY_COUNTRY_TENANT_ID, 1L);
+        map.put(AdminConstants.KEY_CHIEFDOM_TENANT_ID, 3L);
+        map.put(AdminConstants.KEY_DISTRICT_TENANT_ID, 2L);
+        map.put(AdminConstants.KEY_COUNTRY_NAME, "Sierra Leone");
+        map.put(AdminConstants.KEY_DISTRICT_NAME, "Northern Region");
+        map.put(AdminConstants.KEY_DISTRICT_CODE, "NR01");
+        map.put(AdminConstants.KEY_CHIEFDOM_NAME, "Bombali");
+        map.put(AdminConstants.KEY_CHIEFDOM_CODE, "BOM");
+        // Don't include village in metadata - only country/district/chiefdom so they're found
+        // This ensures village is created fresh and sub village handling can proceed
+        map.remove(AdminConstants.KEY_VILLAGE_NAME);
+        map.remove(AdminConstants.KEY_VILLAGE_ID);
+        map.remove(AdminConstants.KEY_VILLAGE_CODE);
+        List<Map<String, Object>> regionDetails = List.of(map);
+        List<String> appTypes = List.of("COMMUNITY");
+
+        // Return metadata with only country so countryMap is populated, but village is created fresh
+        when(villageRepository.getRegionDetails()).thenReturn(regionDetails);
+
+        Country country = new Country("Sierra Leone");
+        country.setId(1L);
+        District savedDistrict = TestDataProvider.getDistrict();
+        savedDistrict.setCountryId(country.getId());
+        savedDistrict.setId(1L);
+        savedDistrict.setName("Northern Region"); // Match Excel
+        savedDistrict.setCode("NR01"); // Match Excel
+        Chiefdom savedChiefdom = TestDataProvider.getChiefdom();
+        savedChiefdom.setCountryId(country.getId());
+        savedChiefdom.setDistrictId(savedDistrict.getId());
+        savedChiefdom.setId(1L);
+        savedChiefdom.setName("Bombali"); // Match Excel
+        savedChiefdom.setCode("BOM"); // Match Excel
+        
+        Village village = new Village();
+        village.setName("Bolgatanga Regional Hospital");
+        village.setCode("V001");
+        village.setCountryId(country.getId());
+        village.setDistrictId(savedDistrict.getId());
+        village.setChiefdomId(savedChiefdom.getId());
+        village.setId(1L);
+        
+        SubVillage subVillage = new SubVillage();
+        subVillage.setName("Sub Village 1");
+        subVillage.setCode("V001"); // Generated code (replacing invalid code)
+        subVillage.setVillageId(1L);
+        subVillage.setCountryId(country.getId());
+        subVillage.setDistrictId(savedDistrict.getId());
+        subVillage.setChiefdomId(savedChiefdom.getId());
+        subVillage.setId(10L);
+        
+        Organization organization = new Organization("district", "Northern Region", 1L);
+        organization.setId(1L); // Set ID so org.getId() returns a value
+
+        //when
+        when(organizationRepository.save(any(Organization.class))).thenReturn(organization);
+        when(districtRepository.save(any(District.class))).thenReturn(savedDistrict);
+        when(chiefdomRepository.save(any(Chiefdom.class))).thenReturn(savedChiefdom);
+        when(villageRepository.save(any(Village.class))).thenReturn(village);
+        when(subVillageRepository.getSubVillagesByVillageId(eq(1L), isNull())).thenReturn(new ArrayList<>());
+        when(subVillageService.isValidSubVillageCode("INVALID")).thenReturn(false);
+        when(subVillageRepository.findCodesByVillageId(1L)).thenReturn(new ArrayList<>());
+        when(subVillageService.generateSubVillageCode(1L)).thenReturn("V001");
+        when(subVillageRepository.save(any(SubVillage.class))).thenReturn(subVillage);
+
+        //then
+        villageService.uploadRegionFile(multipartFile, appTypes);
+        Assertions.assertNotNull(file);
+        // Verify code generation was called when code is invalid
+        verify(subVillageService, times(1)).generateSubVillageCode(1L);
+    }
+
+    @Test
+    void testUploadVillageWithDuplicateSubVillage() throws IOException {
+        //given - Create Excel file with sub village data
+        createTestExcelFile("V001");
+        File file = new File("src/test/resources/input.xlsx");
+        FileInputStream input = new FileInputStream(file);
+        MultipartFile multipartFile = new MockMultipartFile("file",
+                file.getName(), "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet", IOUtils.toByteArray(input));
+
+        Map<String, Object> map = new HashMap<>();
+        map.put(AdminConstants.KEY_COUNTRY_ID, 1L);
+        map.put(AdminConstants.KEY_DISTRICT_ID, 1L);
+        map.put(AdminConstants.KEY_CHIEFDOM_ID, 1L);
+        map.put(AdminConstants.KEY_VILLAGE_ID, 1L);
+        map.put(AdminConstants.KEY_COUNTRY_TENANT_ID, 1L);
+        map.put(AdminConstants.KEY_CHIEFDOM_TENANT_ID, 3L);
+        map.put(AdminConstants.KEY_DISTRICT_TENANT_ID, 2L);
+        map.put(AdminConstants.KEY_COUNTRY_NAME, "Sierra Leone");
+        map.put(AdminConstants.KEY_DISTRICT_NAME, "Northern Region");
+        map.put(AdminConstants.KEY_CHIEFDOM_NAME, "Bombali");
+        map.put(AdminConstants.KEY_VILLAGE_NAME, "Bolgatanga Regional Hospital");
+        map.put(AdminConstants.KEY_VILLAGE_CODE, "V001"); // Add village code to metadata
+        List<Map<String, Object>> regionDetails = List.of(map);
+        List<String> appTypes = List.of("COMMUNITY");
+
+        when(villageRepository.getRegionDetails()).thenReturn(regionDetails);
+
+        Country country = new Country("Sierra Leone");
+        District savedDistrict = TestDataProvider.getDistrict();
+        savedDistrict.setCountryId(country.getId());
+        Chiefdom savedChiefdom = TestDataProvider.getChiefdom();
+        savedChiefdom.setCountryId(country.getId());
+        savedChiefdom.setDistrictId(savedDistrict.getId());
+        
+        Village village = new Village();
+        village.setName("Bolgatanga Regional Hospital");
+        village.setCode("V001");
+        village.setCountryId(country.getId());
+        village.setDistrictId(savedDistrict.getId());
+        village.setChiefdomId(savedChiefdom.getId());
+        village.setId(1L);
+        
+        // Existing sub village with same name
+        SubVillage existingSubVillage = new SubVillage();
+        existingSubVillage.setName("Sub Village 1");
+        existingSubVillage.setCode("V001");
+        existingSubVillage.setVillageId(1L);
+        existingSubVillage.setId(10L);
+        
+        Organization organization = new Organization("district", "Northern Region", 1L);
+        organization.setId(1L); // Set ID so org.getId() returns a value
+
+        //when
+        when(organizationRepository.save(any(Organization.class))).thenReturn(organization);
+        when(districtRepository.save(any(District.class))).thenReturn(savedDistrict);
+        when(chiefdomRepository.save(any(Chiefdom.class))).thenReturn(savedChiefdom);
+        when(villageRepository.save(any(Village.class))).thenReturn(village);
+        when(subVillageRepository.getSubVillagesByVillageId(eq(1L), isNull())).thenReturn(List.of(existingSubVillage));
+
+        //then
+        villageService.uploadRegionFile(multipartFile, appTypes);
+        Assertions.assertNotNull(file);
+        // Verify sub village was NOT saved due to duplicate
+        verify(subVillageRepository, never()).save(any(SubVillage.class));
+    }
+
+    @Test
+    void testUploadVillageWithSubVillageBlankCodeNotSkipped() throws IOException {
+        //given - Create Excel file with blank sub village code
+        createTestExcelFile(""); // Empty string for blank code
+        File file = new File("src/test/resources/input.xlsx");
+        FileInputStream input = new FileInputStream(file);
+        MultipartFile multipartFile = new MockMultipartFile("file",
+                file.getName(), "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet", IOUtils.toByteArray(input));
+
+        Map<String, Object> map = new HashMap<>();
+        map.put(AdminConstants.KEY_COUNTRY_ID, 1L);
+        map.put(AdminConstants.KEY_DISTRICT_ID, 1L);
+        map.put(AdminConstants.KEY_CHIEFDOM_ID, 1L);
+        map.put(AdminConstants.KEY_VILLAGE_ID, 1L);
+        map.put(AdminConstants.KEY_COUNTRY_TENANT_ID, 1L);
+        map.put(AdminConstants.KEY_CHIEFDOM_TENANT_ID, 3L);
+        map.put(AdminConstants.KEY_DISTRICT_TENANT_ID, 2L);
+        map.put(AdminConstants.KEY_COUNTRY_NAME, "Sierra Leone");
+        map.put(AdminConstants.KEY_DISTRICT_NAME, "Northern Region");
+        map.put(AdminConstants.KEY_DISTRICT_CODE, "NR01");
+        map.put(AdminConstants.KEY_CHIEFDOM_NAME, "Bombali");
+        map.put(AdminConstants.KEY_CHIEFDOM_CODE, "BOM");
+        // Don't include village in metadata - only country/district/chiefdom so they're found
+        // This ensures village is created fresh and sub village handling can proceed
+        map.remove(AdminConstants.KEY_VILLAGE_NAME);
+        map.remove(AdminConstants.KEY_VILLAGE_ID);
+        map.remove(AdminConstants.KEY_VILLAGE_CODE);
+        List<Map<String, Object>> regionDetails = List.of(map);
+        List<String> appTypes = List.of("COMMUNITY");
+
+        // Return metadata with only country so countryMap is populated, but village is created fresh
+        when(villageRepository.getRegionDetails()).thenReturn(regionDetails);
+
+        Country country = new Country("Sierra Leone");
+        country.setId(1L);
+        District savedDistrict = TestDataProvider.getDistrict();
+        savedDistrict.setCountryId(country.getId());
+        savedDistrict.setId(1L);
+        savedDistrict.setName("Northern Region"); // Match Excel
+        savedDistrict.setCode("NR01"); // Match Excel
+        Chiefdom savedChiefdom = TestDataProvider.getChiefdom();
+        savedChiefdom.setCountryId(country.getId());
+        savedChiefdom.setDistrictId(savedDistrict.getId());
+        savedChiefdom.setId(1L);
+        savedChiefdom.setName("Bombali"); // Match Excel
+        savedChiefdom.setCode("BOM"); // Match Excel
+        
+        Village village = new Village();
+        village.setName("Bolgatanga Regional Hospital");
+        village.setCode("V001");
+        village.setCountryId(country.getId());
+        village.setDistrictId(savedDistrict.getId());
+        village.setChiefdomId(savedChiefdom.getId());
+        village.setId(1L);
+        
+        SubVillage subVillage = new SubVillage();
+        subVillage.setName("Sub Village 1");
+        subVillage.setCode("V001"); // Generated code
+        subVillage.setVillageId(1L);
+        subVillage.setCountryId(country.getId());
+        subVillage.setDistrictId(savedDistrict.getId());
+        subVillage.setChiefdomId(savedChiefdom.getId());
+        subVillage.setId(10L);
+        
+        Organization organization = new Organization("district", "Northern Region", 1L);
+        organization.setId(1L); // Set ID so org.getId() returns a value
+
+        //when
+        when(organizationRepository.save(any(Organization.class))).thenReturn(organization);
+        when(districtRepository.save(any(District.class))).thenReturn(savedDistrict);
+        when(chiefdomRepository.save(any(Chiefdom.class))).thenReturn(savedChiefdom);
+        when(villageRepository.save(any(Village.class))).thenReturn(village);
+        when(subVillageRepository.getSubVillagesByVillageId(eq(1L), isNull())).thenReturn(new ArrayList<>());
+        when(subVillageRepository.findCodesByVillageId(1L)).thenReturn(new ArrayList<>());
+        when(subVillageService.generateSubVillageCode(1L)).thenReturn("V001");
+        when(subVillageRepository.save(any(SubVillage.class))).thenReturn(subVillage);
+
+        //then
+        villageService.uploadRegionFile(multipartFile, appTypes);
+        Assertions.assertNotNull(file);
+        // Verify sub village was saved even with blank code (code was generated)
+        verify(subVillageRepository, times(1)).save(any(SubVillage.class));
+    }
+
+    @Test
+    void testUploadVillageWithSubVillageWithoutCodeHeader() throws IOException {
+        //given - Create Excel file WITHOUT sub village code header (optional header missing)
+        createTestExcelFile("", false); // false = don't include sub village code header
+        File file = new File("src/test/resources/input.xlsx");
+        FileInputStream input = new FileInputStream(file);
+        MultipartFile multipartFile = new MockMultipartFile("file",
+                file.getName(), "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet", IOUtils.toByteArray(input));
+
+        Map<String, Object> map = new HashMap<>();
+        map.put(AdminConstants.KEY_COUNTRY_ID, 1L);
+        map.put(AdminConstants.KEY_DISTRICT_ID, 1L);
+        map.put(AdminConstants.KEY_CHIEFDOM_ID, 1L);
+        map.put(AdminConstants.KEY_COUNTRY_TENANT_ID, 1L);
+        map.put(AdminConstants.KEY_CHIEFDOM_TENANT_ID, 3L);
+        map.put(AdminConstants.KEY_DISTRICT_TENANT_ID, 2L);
+        map.put(AdminConstants.KEY_COUNTRY_NAME, "Sierra Leone");
+        map.put(AdminConstants.KEY_DISTRICT_NAME, "Northern Region");
+        map.put(AdminConstants.KEY_DISTRICT_CODE, "NR01");
+        map.put(AdminConstants.KEY_CHIEFDOM_NAME, "Bombali");
+        map.put(AdminConstants.KEY_CHIEFDOM_CODE, "BOM");
+        // Don't include village in metadata - only country/district/chiefdom so they're found
+        // This ensures village is created fresh and sub village handling can proceed
+        map.remove(AdminConstants.KEY_VILLAGE_NAME);
+        map.remove(AdminConstants.KEY_VILLAGE_ID);
+        map.remove(AdminConstants.KEY_VILLAGE_CODE);
+        List<Map<String, Object>> regionDetails = List.of(map);
+        List<String> appTypes = List.of("COMMUNITY");
+
+        // Return metadata with only country/district/chiefdom so they're found
+        when(villageRepository.getRegionDetails()).thenReturn(regionDetails);
+
+        Country country = new Country("Sierra Leone");
+        country.setId(1L);
+        District savedDistrict = TestDataProvider.getDistrict();
+        savedDistrict.setId(1L);
+        savedDistrict.setName("Northern Region");
+        savedDistrict.setCode("NR01");
+        savedDistrict.setCountryId(country.getId());
+        Chiefdom savedChiefdom = TestDataProvider.getChiefdom();
+        savedChiefdom.setId(1L);
+        savedChiefdom.setName("Bombali");
+        savedChiefdom.setCode("BOM");
+        savedChiefdom.setCountryId(country.getId());
+        savedChiefdom.setDistrictId(savedDistrict.getId());
+        
+        Village village = new Village();
+        village.setName("Bolgatanga Regional Hospital");
+        village.setCode("V001");
+        village.setCountryId(country.getId());
+        village.setDistrictId(savedDistrict.getId());
+        village.setChiefdomId(savedChiefdom.getId());
+        village.setId(1L);
+        
+        SubVillage subVillage = new SubVillage();
+        subVillage.setName("Sub Village 1");
+        subVillage.setCode("V001"); // Generated code
+        subVillage.setVillageId(1L);
+        subVillage.setCountryId(country.getId());
+        subVillage.setDistrictId(savedDistrict.getId());
+        subVillage.setChiefdomId(savedChiefdom.getId());
+        
+        Organization organization = new Organization("district", "Northern Region", 1L);
+        organization.setId(1L);
+        
+        //when
+        when(organizationRepository.save(any(Organization.class))).thenReturn(organization);
+        when(districtRepository.save(any(District.class))).thenReturn(savedDistrict);
+        when(chiefdomRepository.save(any(Chiefdom.class))).thenReturn(savedChiefdom);
+        when(villageRepository.save(any(Village.class))).thenReturn(village);
+        when(subVillageRepository.getSubVillagesByVillageId(anyLong(), any())).thenReturn(new ArrayList<>());
+        when(subVillageService.isValidSubVillageCode(anyString())).thenReturn(false); // Code will be generated
+        when(subVillageService.generateSubVillageCode(anyLong())).thenReturn("V001");
+        when(subVillageRepository.save(any(SubVillage.class))).thenReturn(subVillage);
+
+        //then
+        villageService.uploadRegionFile(multipartFile, appTypes);
+        Assertions.assertNotNull(file);
+        // Verify sub village was saved with generated code when header is missing
+        verify(subVillageService, times(1)).generateSubVillageCode(anyLong());
+        verify(subVillageRepository, times(1)).save(any(SubVillage.class));
     }
 
 

@@ -32,7 +32,9 @@ import com.mdtlabs.coreplatform.adminservice.AdminConstants;
 import com.mdtlabs.coreplatform.adminservice.repository.DistrictRepository;
 import com.mdtlabs.coreplatform.adminservice.repository.ChiefdomRepository;
 import com.mdtlabs.coreplatform.adminservice.repository.VillageRepository;
+import com.mdtlabs.coreplatform.adminservice.repository.SubVillageRepository;
 import com.mdtlabs.coreplatform.adminservice.service.VillageService;
+import com.mdtlabs.coreplatform.adminservice.service.SubVillageService;
 import com.mdtlabs.coreplatform.commonservice.common.Constants;
 import com.mdtlabs.coreplatform.adminservice.constants.FieldConstants;
 import com.mdtlabs.coreplatform.commonservice.common.exception.DataNotFoundException;
@@ -42,6 +44,7 @@ import com.mdtlabs.coreplatform.commonservice.common.model.entity.District;
 import com.mdtlabs.coreplatform.commonservice.common.model.entity.Organization;
 import com.mdtlabs.coreplatform.commonservice.common.model.entity.Chiefdom;
 import com.mdtlabs.coreplatform.commonservice.common.model.entity.Village;
+import com.mdtlabs.coreplatform.commonservice.common.model.entity.SubVillage;
 import com.mdtlabs.coreplatform.commonservice.common.repository.OrganizationRepository;
 import com.mdtlabs.coreplatform.commonservice.common.util.StringUtil;
 
@@ -65,12 +68,18 @@ public class VillageServiceImpl implements VillageService {
 
     private final RedisTemplate<String, Map<Long, List<Long>>> redisTemplate;
 
-    public VillageServiceImpl(ChiefdomRepository chiefdomRepository, DistrictRepository districtRepository, VillageRepository villageRepository, OrganizationRepository organizationRepository, RedisTemplate<String, Map<Long, List<Long>>> redisTemplate) {
+    private final SubVillageService subVillageService;
+
+    private final SubVillageRepository subVillageRepository;
+
+    public VillageServiceImpl(ChiefdomRepository chiefdomRepository, DistrictRepository districtRepository, VillageRepository villageRepository, OrganizationRepository organizationRepository, RedisTemplate<String, Map<Long, List<Long>>> redisTemplate, SubVillageService subVillageService, SubVillageRepository subVillageRepository) {
         this.chiefdomRepository = chiefdomRepository;
         this.districtRepository = districtRepository;
         this.villageRepository = villageRepository;
         this.organizationRepository = organizationRepository;
         this.redisTemplate = redisTemplate;
+        this.subVillageService = subVillageService;
+        this.subVillageRepository = subVillageRepository;
     }
 
     /**
@@ -152,8 +161,37 @@ public class VillageServiceImpl implements VillageService {
      * {@inheritDoc}
      */
     public void uploadRegionFile(MultipartFile file, List<String> appTypes) {
+        // Validate file before processing
+        if (Objects.isNull(file) || file.isEmpty()) {
+            Logger.logError("File is empty or null");
+            throw new DataNotFoundException(10003);
+        }
+        
+        String contentType = file.getContentType();
+        String fileName = file.getOriginalFilename();
+        boolean isValidContentType = Objects.nonNull(contentType) && 
+            (contentType.equals("application/vnd.openxmlformats-officedocument.spreadsheetml.sheet") ||
+             contentType.equals("application/vnd.ms-excel"));
+        boolean isValidExtension = Objects.nonNull(fileName) && 
+            (fileName.endsWith(".xlsx") || fileName.endsWith(".xls"));
+        
+        if (!isValidContentType && !isValidExtension) {
+            Logger.logError("Invalid file type: " + contentType + ", filename: " + fileName);
+            throw new DataNotFoundException(10003);
+        }
+        
         try (XSSFWorkbook workbook = new XSSFWorkbook(file.getInputStream())) {
+            if (workbook.getNumberOfSheets() == 0) {
+                Logger.logError("Excel file has no sheets");
+                throw new DataNotFoundException(10003);
+            }
+            
             XSSFSheet sheet = workbook.getSheetAt(0);
+            if (Objects.isNull(sheet)) {
+                Logger.logError("First sheet is null");
+                throw new DataNotFoundException(10003);
+            }
+            
             DataFormatter formatter = new DataFormatter();
 
             Map<String, Long> countryMap = new HashMap<>();
@@ -166,11 +204,15 @@ public class VillageServiceImpl implements VillageService {
             boolean isCommunity = appTypes.stream().allMatch(Constants.APP_TYPE_COMMUNITY::equals);
 
             if (isCommunity) {
-                validateHeaders(sheet, Set.of(
+                // Required headers: all except sub village code (which is optional)
+                Set<String> requiredHeaders = Set.of(
                         AdminConstants.COUNTRY, AdminConstants.COUNTRY_CODE, AdminConstants.DISTRICT, AdminConstants.DISTRICT_CODE,
                         AdminConstants.CHIEFDOM, AdminConstants.CHIEFDOM_CODE, AdminConstants.VILLAGE, AdminConstants.VILLAGE_CODE,
-                        AdminConstants.VILLAGE_TYPE
-                ), AdminConstants.NINE);
+                        AdminConstants.SUB_VILLAGE
+                );
+                // Optional headers: sub village code can be missing
+                Set<String> optionalHeaders = Set.of(AdminConstants.SUB_VILLAGE_CODE);
+                validateHeaders(sheet, requiredHeaders, optionalHeaders, AdminConstants.TEN);
             }
 
             for (Row row : sheet) {
@@ -191,7 +233,8 @@ public class VillageServiceImpl implements VillageService {
                     String districtCode = null;
                     String chiefdomCode = null;
                     String villageCode = null;
-                    String villageType = null;
+                    String subVillageName = null;
+                    String subVillageCode = null;
                     if (isCommunity) {
                         countryName = safeStrip(rowMap.get(AdminConstants.COUNTRY));
                         districtName = safeStrip(rowMap.get(AdminConstants.DISTRICT));
@@ -200,7 +243,8 @@ public class VillageServiceImpl implements VillageService {
                         districtCode = safeStrip(rowMap.get(AdminConstants.DISTRICT_CODE));
                         chiefdomCode = safeStrip(rowMap.get(AdminConstants.CHIEFDOM_CODE));
                         villageCode = safeStrip(rowMap.get(AdminConstants.VILLAGE_CODE));
-                        villageType = safeStrip(rowMap.get(AdminConstants.VILLAGE_TYPE));
+                        subVillageName = safeStrip(rowMap.get(AdminConstants.SUB_VILLAGE));
+                        subVillageCode = safeStrip(rowMap.get(AdminConstants.SUB_VILLAGE_CODE));
                         if (!isValidCode(chiefdomCode, villageCode, districtCode)) {
                             Logger.logWarn("Invalid code(s) in row " + row.getRowNum());
                             continue;
@@ -241,7 +285,12 @@ public class VillageServiceImpl implements VillageService {
 
                     if (Objects.nonNull(chiefdomId)) {
                         // --------- VILLAGE CHECK ---------
-                        handleVillage(districtName, chiefdomName, villageName, villageCode, villageType, countryId, districtId, chiefdomId, chiefdomVillage, isCommunity);
+                        Long villageId = handleVillage(districtName, chiefdomName, villageName, villageCode, countryId, districtId, chiefdomId, chiefdomVillage, isCommunity);
+                        
+                        // --------- SUB VILLAGE CHECK ---------
+                        if (Objects.nonNull(villageId) && isCommunity && !StringUtils.isEmpty(subVillageName)) {
+                            handleSubVillage(villageName, subVillageName, subVillageCode, villageId, countryId, districtId, chiefdomId);
+                        }
                     }
 
                     rowMap.clear();
@@ -253,9 +302,17 @@ public class VillageServiceImpl implements VillageService {
 
             redisTemplate.delete(Constants.ORGANIZATION_REDIS_KEY);
 
-        } catch (DataNotFoundException | IOException ioException) {
+        } catch (DataNotFoundException e) {
+            // Re-throw DataNotFoundException as-is (e.g., from validateHeaders or row validation)
+            throw e;
+        } catch (IOException ioException) {
+            Logger.logError("Error reading Excel file: " + ioException.getMessage());
             Logger.logError(StringUtil.constructString(ErrorConstants.INVALID_FILE));
-            throw new DataNotFoundException(10004);
+            throw new DataNotFoundException(10003);
+        } catch (Exception e) {
+            Logger.logError("Unexpected error processing file: " + e.getMessage());
+            Logger.logError(StringUtil.constructString(ErrorConstants.INVALID_FILE));
+            throw new DataNotFoundException(10003);
         }
     }
 
@@ -401,14 +458,14 @@ public class VillageServiceImpl implements VillageService {
      * @param chiefdomName   The name of the chiefdom to which the village belongs.
      * @param villageName    The name of the village to be processed.
      * @param villageCode    The code of the village to be processed.
-     * @param villageType    The type of the village (e.g., rural, urban).
      * @param countryId      The ID of the country to which the village belongs.
      * @param districtId     The ID of the district to which the village belongs.
      * @param chiefdomId     The ID of the chiefdom to which the village belongs.
      * @param chiefdomVillage A map containing existing villages organized by chiefdom and district.
      * @param isCommunity    A flag indicating whether the operation is for a community-based application.
+     * @return The ID of the village (newly created or existing).
      */
-    private void handleVillage(String districtName, String chiefdomName, String villageName, String villageCode, String villageType, Long countryId,
+    private Long handleVillage(String districtName, String chiefdomName, String villageName, String villageCode, Long countryId,
                                Long districtId, Long chiefdomId, Map<String, Map<String, Map<String, Object>>> chiefdomVillage, boolean isCommunity) {
 
         Map<String, Map<String, Object>> villages = chiefdomVillage
@@ -422,12 +479,14 @@ public class VillageServiceImpl implements VillageService {
             if (isCommunity) {
                 if (existingVillageName.equalsIgnoreCase(villageName) || existingVillageCode.equals(villageCode)) {
                     Logger.logInfo("Skipping row due to duplicate village: " + chiefdomName + " | " + villageName);
-                    return;
+                    // Return existing village ID
+                    return Long.valueOf(String.valueOf(villageInfo.get(FieldConstants.ID)));
                 }
             } else {
                 if (existingVillageName.equalsIgnoreCase(villageName)) {
                     Logger.logInfo("Skipping row due to duplicate village: " + chiefdomName + " | " + villageName);
-                    return;
+                    // Return existing village ID
+                    return Long.valueOf(String.valueOf(villageInfo.get(FieldConstants.ID)));
                 }
             }
 
@@ -436,11 +495,85 @@ public class VillageServiceImpl implements VillageService {
         if (Objects.isNull(villageId)) {
             villageId = villageRepository.save(
                     isCommunity
-                            ? new Village(villageName, villageCode, villageType, countryId, districtId, chiefdomId)
+                            ? new Village(villageName, villageCode, null, countryId, districtId, chiefdomId)
                             : new Village(villageName, countryId, districtId, chiefdomId)
             ).getId();
             updateMap(villages, villageName.toLowerCase(), villageId, villageCode, chiefdomId);
         }
+        return villageId;
+    }
+
+    /**
+     * Handles the processing of a sub village entity by validating and saving it to the repository.
+     * <p>
+     * This method ensures that the sub village data is unique within the specified village.
+     * It checks for duplicates based on the sub village name and code, and if no duplicates are found,
+     * it saves the sub village entity to the repository. If the code is blank or invalid, it generates
+     * a new code automatically.
+     * </p>
+     *
+     * @param villageName    The name of the parent village (for logging purposes).
+     * @param subVillageName The name of the sub village to be processed.
+     * @param subVillageCode The code of the sub village (optional, can be blank).
+     * @param villageId      The ID of the parent village.
+     * @param countryId      The ID of the country to which the sub village belongs.
+     * @param districtId     The ID of the district to which the sub village belongs.
+     * @param chiefdomId     The ID of the chiefdom to which the sub village belongs.
+     */
+    private void handleSubVillage(String villageName, String subVillageName, String subVillageCode, Long villageId,
+                                  Long countryId, Long districtId, Long chiefdomId) {
+        if (StringUtils.isEmpty(subVillageName) || Objects.isNull(villageId)) {
+            Logger.logWarn("Skipping sub village creation: subVillageName or villageId is empty/null");
+            return;
+        }
+
+        // Check for duplicate sub village by name and code
+        List<SubVillage> existingSubVillages = subVillageRepository.getSubVillagesByVillageId(villageId, null);
+        for (SubVillage existing : existingSubVillages) {
+            if (existing.getName().equalsIgnoreCase(subVillageName)) {
+                Logger.logInfo("Skipping row due to duplicate sub village: " + villageName + " | " + subVillageName);
+                return;
+            }
+            // Check for duplicate code if code is provided
+            if (!StringUtils.isEmpty(subVillageCode) && !StringUtils.isEmpty(existing.getCode()) 
+                    && existing.getCode().equals(subVillageCode)) {
+                Logger.logInfo("Skipping row due to duplicate sub village code: " + subVillageName + " | " + subVillageCode);
+                return;
+            }
+        }
+
+        // Validate and generate code if needed
+        String finalCode = subVillageCode;
+        if (StringUtils.isEmpty(finalCode) || !subVillageService.isValidSubVillageCode(finalCode)) {
+            // Generate code if blank or invalid
+            try {
+                finalCode = subVillageService.generateSubVillageCode(villageId);
+                Logger.logInfo("Generated sub village code: " + finalCode + " for sub village: " + subVillageName);
+            } catch (Exception e) {
+                Logger.logError("Error generating sub village code for " + subVillageName + ": " + e.getMessage());
+                // Continue with empty code - code is optional
+                finalCode = null;
+            }
+        } else {
+            // Check if code already exists
+            if (subVillageService.isCodeExists(finalCode, villageId)) {
+                // Code exists, generate a new one
+                try {
+                    finalCode = subVillageService.generateSubVillageCode(villageId);
+                    Logger.logInfo("Code " + subVillageCode + " already exists, generated new code: " + finalCode + " for sub village: " + subVillageName);
+                } catch (Exception e) {
+                    Logger.logError("Error generating sub village code for " + subVillageName + ": " + e.getMessage());
+                    finalCode = null;
+                }
+            }
+        }
+
+        // Create and save sub village
+        SubVillage subVillage = new SubVillage(subVillageName, finalCode, null, villageId, countryId, districtId, chiefdomId);
+        subVillage.setActive(true);
+        subVillage.setDeleted(false);
+        subVillageRepository.save(subVillage);
+        Logger.logInfo("Created sub village: " + subVillageName + " with code: " + finalCode + " for village: " + villageName);
     }
 
     /**
@@ -626,15 +759,16 @@ public class VillageServiceImpl implements VillageService {
      * </p>
      *
      * @param sheet The Excel sheet to validate headers in.
-     * @param expectedHeaders A set of expected header names to validate against.
-     * @param expectedHeaderCount The expected number of headers in the sheet.
+     * @param requiredHeaders The set of required header names (case-insensitive). All must be present.
+     * @param optionalHeaders The set of optional header names (case-insensitive). May be missing.
+     * @param expectedHeaderCount The expected number of headers (including optional ones).
      * @throws DataNotFoundException throws when the header row is not found or does not match the expected headers.
      */
-    private void validateHeaders(XSSFSheet sheet, Set<String> expectedHeaders, int expectedHeaderCount) throws DataNotFoundException {
+    private void validateHeaders(XSSFSheet sheet, Set<String> requiredHeaders, Set<String> optionalHeaders, int expectedHeaderCount) throws DataNotFoundException {
         XSSFRow headerRow = sheet.getRow(AdminConstants.ZERO);
-        //rows != expectedRowCount ||
         if (Objects.isNull(headerRow)) {
-            throw new DataNotFoundException();
+            Logger.logError("Header row is null or missing in Excel file");
+            throw new DataNotFoundException(10003);
         }
         Set<String> headersFound = new HashSet<>();
         int headerCount = AdminConstants.ZERO;
@@ -644,14 +778,28 @@ public class VillageServiceImpl implements VillageService {
             if (Objects.isNull(cell) || cell.getCellType() == CellType.BLANK) {
                 continue; // Skip blank cells
             }
-            String cellValue = cell.getStringCellValue().trim(); // Read and trim the value
+            String cellValue = cell.getStringCellValue().trim().toLowerCase(); // Read, trim and convert to lowercase
             if (!cellValue.isEmpty()) {
                 headersFound.add(cellValue);
                 headerCount++;
             }
         }
-        if (headerCount != expectedHeaderCount || !headersFound.containsAll(expectedHeaders)) {
-            throw new DataNotFoundException();
+        
+        // Check that all required headers are present
+        if (!headersFound.containsAll(requiredHeaders)) {
+            Set<String> missingHeaders = new HashSet<>(requiredHeaders);
+            missingHeaders.removeAll(headersFound);
+            Logger.logError("Invalid headers in Excel file. Missing required headers: " + missingHeaders + ", Found: " + headersFound);
+            throw new DataNotFoundException(10003);
+        }
+        
+        // Check header count: should be at least required headers, at most expectedHeaderCount (if optional headers are included)
+        // Allow flexibility: if optional headers are missing, count can be less than expectedHeaderCount
+        int minExpectedCount = requiredHeaders.size();
+        int maxExpectedCount = expectedHeaderCount;
+        if (headerCount < minExpectedCount || headerCount > maxExpectedCount) {
+            Logger.logError("Invalid header count in Excel file. Expected between " + minExpectedCount + " and " + maxExpectedCount + " headers, Found: " + headerCount);
+            throw new DataNotFoundException(10003);
         }
     }
     
@@ -744,7 +892,8 @@ public class VillageServiceImpl implements VillageService {
         headerRow.createCell(5).setCellValue(AdminConstants.CHIEFDOM_CODE);
         headerRow.createCell(6).setCellValue(AdminConstants.VILLAGE);
         headerRow.createCell(7).setCellValue(AdminConstants.VILLAGE_CODE);
-        headerRow.createCell(8).setCellValue(AdminConstants.VILLAGE_TYPE);
+        headerRow.createCell(8).setCellValue(AdminConstants.SUB_VILLAGE);
+        headerRow.createCell(9).setCellValue(AdminConstants.SUB_VILLAGE_CODE);
     }
 
     /**
@@ -795,8 +944,10 @@ public class VillageServiceImpl implements VillageService {
                 ? String.valueOf(details.get(AdminConstants.KEY_CHIEFDOM_CODE)) : Constants.EMPTY;
         String villageCode = Objects.nonNull(details.get(AdminConstants.KEY_VILLAGE_CODE))
                 ? String.valueOf(details.get(AdminConstants.KEY_VILLAGE_CODE)) : Constants.EMPTY;
-        String villageType = Objects.nonNull(details.get(AdminConstants.KEY_VILLAGE_TYPE))
-                ? String.valueOf(details.get(AdminConstants.KEY_VILLAGE_TYPE)) : Constants.EMPTY;
+        String subVillageName = Objects.nonNull(details.get(AdminConstants.KEY_SUB_VILLAGE_NAME))
+                ? String.valueOf(details.get(AdminConstants.KEY_SUB_VILLAGE_NAME)) : Constants.EMPTY;
+        String subVillageCode = Objects.nonNull(details.get(AdminConstants.KEY_SUB_VILLAGE_CODE))
+                ? String.valueOf(details.get(AdminConstants.KEY_SUB_VILLAGE_CODE)) : Constants.EMPTY;
         row.createCell(0).setCellValue(countryName);
         row.createCell(1).setCellValue(countryCode);
         row.createCell(2).setCellValue(districtName);
@@ -805,7 +956,8 @@ public class VillageServiceImpl implements VillageService {
         row.createCell(5).setCellValue(chiefdomCode);
         row.createCell(6).setCellValue(villageName);
         row.createCell(7).setCellValue(villageCode);
-        row.createCell(8).setCellValue(villageType);
+        row.createCell(8).setCellValue(subVillageName);
+        row.createCell(9).setCellValue(subVillageCode);
     }
 
 

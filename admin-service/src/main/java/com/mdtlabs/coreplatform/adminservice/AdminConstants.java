@@ -28,6 +28,8 @@ public class AdminConstants {
     public static final String HEALTH_FACILITY_CODE = "hf_code";
     public static final String VILLAGE_CODE = "village code";
     public static final String VILLAGE_TYPE = "village type";
+    public static final String SUB_VILLAGE = "sub village";
+    public static final String SUB_VILLAGE_CODE = "sub village code";
 
 
     public static final String COUNTRIES = "countries";
@@ -55,6 +57,8 @@ public class AdminConstants {
     public static final String KEY_CHIEFDOM_NAME = "chiefdomName";
     public static final String KEY_VILLAGE_NAME = "villageName";
     public static final String KEY_VILLAGE_TYPE = "villageType";
+    public static final String KEY_SUB_VILLAGE_NAME = "subVillageName";
+    public static final String KEY_SUB_VILLAGE_CODE = "subVillageCode";
     public static final String KEY_COUNTRY_TENANT_ID = "countryTenantId";
     public static final String KEY_DISTRICT_TENANT_ID = "districtTenantId";
     public static final String KEY_CHIEFDOM_TENANT_ID = "chiefdomTenantId";
@@ -65,5 +69,6 @@ public class AdminConstants {
     public static final int THREE = 3;
     public static final int FOUR = 4;
     public static final int NINE = 9;
+    public static final int TEN = 10;
     public static final String DEFAULT_FORM_INPUT = "{\"time\":1735901698841,\"formLayout\":[{\"id\":\"other1735891043228\",\"viewType\":\"CardView\",\"title\":\"Other\",\"familyOrder\":0},{\"id\":\"TestedOn\",\"viewType\":\"DatePicker\",\"title\":\"Tested On\",\"fieldName\":\"TestedOn\",\"family\":\"other1735891043228\",\"isMandatory\":true,\"isEnabled\":true,\"visibility\":\"visible\",\"isDefault\":false,\"disableFutureDate\":true,\"minDays\":null,\"maxDays\":null,\"isDeletable\":false,\"orderId\":1},{\"id\":\"%s\",\"viewType\":\"EditText\",\"title\":\"Result\",\"fieldName\":\"%s\",\"family\":\"other1735891043228\",\"isMandatory\":true,\"isEnabled\":true,\"isResult\":true,\"visibility\":\"visible\",\"hint\":\"\",\"errorMessage\":\"\",\"inputType\":2,\"isDefault\":false,\"orderId\":2,\"code\":null,\"url\":null,\"resource\":\"Quantity\",\"condition\":null,\"minValue\":null,\"maxValue\":null,\"unitList\":[{\"name\":\"mg/dL\",\"id\":\"mg/dL\"},{\"name\":\"mcmol/L\",\"id\":\"mcmol/L\"},{\"name\":\"pg/mL\",\"id\":\"pg/mL\"},{\"name\":\"mg/24 hrs\",\"id\":\"mg/24 hrs\"},{\"name\":\"mmol/L\",\"id\":\"mmol/L\"},{\"name\":\"mg/g\",\"id\":\"mg/g\"},{\"name\":\"g/dL\",\"id\":\"g/dL\"},{\"name\":\"mU/L\",\"id\":\"mU/L\"},{\"name\":\"mug/dL\",\"id\":\"mug/dL\"},{\"name\":\"U/L\",\"id\":\"U/L\"},{\"name\":\"mmol/mol\",\"id\":\"mmol/mol\"},{\"name\":\"ng/dL\",\"id\":\"ng/dL\"},{\"name\":\"mEq/L\",\"id\":\"mEq/L\"},{\"name\":\"%%\",\"id\":\"%%\"},{\"name\":\"mU/mL\",\"id\":\"mU/mL\"},{\"name\":\"mg/mg\",\"id\":\"mg/mg\"}]}]}";
 }

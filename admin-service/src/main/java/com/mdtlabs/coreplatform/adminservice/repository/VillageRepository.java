@@ -39,25 +39,29 @@ public interface VillageRepository extends JpaRepository<Village, Long> {
     String SELECTION_PARAMS = "SELECT country.id AS countryId, country.name AS countryName, " 
     + "chiefdom.id AS chiefdomId, chiefdom.name AS chiefdomName, "
     + "district.id AS districtId, district.name AS districtName, "
-    + "village.id AS villageId, village.name AS villageName, village.TYPE AS villageType, "
+    + "village.id AS villageId, village.name AS villageName, "
+    + "sub_village.id AS subVillageId, sub_village.name AS subVillageName, sub_village.code AS subVillageCode, "
     + "country.region_code as countryCode, district.code AS districtCode, chiefdom.code AS chiefdomCode , village.code AS villageCode, "
     + "country.tenant_id AS countryTenantId, district.tenant_id AS districtTenantId, chiefdom.tenant_id AS chiefdomTenantId";
 
     String SELECTION_PARAMS_FOR_VILLAGE = "SELECT country.id AS countryId, country.name AS countryName, " 
     + "chiefdom.id AS chiefdomId, chiefdom.name AS chiefdomName, "
     + "district.id AS districtId, district.name AS districtName, "
-    + "village.id AS id, village.name AS name, village.TYPE AS villageType, "
+    + "village.id AS id, village.name AS name, "
+    + "sub_village.id AS subVillageId, sub_village.name AS subVillageName, sub_village.code AS subVillageCode, "
     + "country.region_code as countryCode, district.code AS districtCode, chiefdom.code AS chiefdomCode , village.code AS villageCode ";
 
     String GET_REGION_DETAILS_QUERY_LEFT_JOIN = " FROM country AS country "
             + " LEFT JOIN district AS district ON country.id = district.country_id AND district.is_deleted = false AND district.is_active = true "
             + " LEFT JOIN chiefdom AS chiefdom ON district.id = chiefdom.district_id AND chiefdom.is_deleted = false AND chiefdom.is_active = true "
-            + " LEFT JOIN village AS village ON chiefdom.id = village.chiefdom_id AND village.is_deleted = false AND village.is_active = true ";
+            + " LEFT JOIN village AS village ON chiefdom.id = village.chiefdom_id AND village.is_deleted = false AND village.is_active = true "
+            + " LEFT JOIN sub_village AS sub_village ON village.id = sub_village.village_id AND sub_village.is_deleted = false AND sub_village.is_active = true ";
 
     String GET_REGION_DETAILS_QUERY_JOIN = " FROM country AS country "
             + " JOIN district AS district ON country.id = district.country_id AND district.is_deleted = false AND district.is_active = true "
             + " JOIN chiefdom AS chiefdom ON district.id = chiefdom.district_id AND chiefdom.is_deleted = false AND chiefdom.is_active = true "
-            + " JOIN village AS village ON chiefdom.id = village.chiefdom_id AND village.is_deleted = false AND village.is_active = true ";
+            + " JOIN village AS village ON chiefdom.id = village.chiefdom_id AND village.is_deleted = false AND village.is_active = true "
+            + " LEFT JOIN sub_village AS sub_village ON village.id = sub_village.village_id AND sub_village.is_deleted = false AND sub_village.is_active = true ";
 
     String GET_HEALTH_FACILITY_DETAILS_QUERY_JOIN = " JOIN health_facility_village As healthfacilityvillage on village.id = healthfacilityvillage.village_id "
             + " JOIN health_facility as healthfaciltiy on healthfaciltiy.id=healthfacilityvillage.health_facility_id  and healthfaciltiy.is_active=true ";
@@ -74,7 +78,8 @@ public interface VillageRepository extends JpaRepository<Village, Long> {
             + " AND (:searchTerm is null OR (lower(country.name) LIKE CONCAT('%',lower(:searchTerm),'%') OR "
             + " lower(chiefdom.name) LIKE CONCAT('%',lower(:searchTerm),'%') OR "
             + "lower(district.name) LIKE CONCAT('%',lower(:searchTerm),'%') OR "
-            + "lower(village.name) LIKE CONCAT('%',lower(:searchTerm),'%')))";
+            + "lower(village.name) LIKE CONCAT('%',lower(:searchTerm),'%') OR "
+            + "lower(sub_village.name) LIKE CONCAT('%',lower(:searchTerm),'%')))";
 
     String GET_UNLINKED_VILLAGES = "SELECT * FROM village AS v LEFT JOIN health_facility_village hfv ON v.id ="
             + " hfv.village_id WHERE (:countryId IS NULL OR v.country_id=:countryId) AND "
