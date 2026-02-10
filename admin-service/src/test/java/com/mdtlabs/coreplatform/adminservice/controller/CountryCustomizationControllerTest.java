@@ -3,7 +3,14 @@ package com.mdtlabs.coreplatform.adminservice.controller;
 import com.mdtlabs.coreplatform.adminservice.model.dto.CountryCustomizationDTO;
 import com.mdtlabs.coreplatform.adminservice.model.dto.CustomizationRequestDTO;
 import com.mdtlabs.coreplatform.adminservice.service.CountryCustomizationService;
+import com.mdtlabs.coreplatform.adminservice.service.CountryService;
 import com.mdtlabs.coreplatform.commonservice.common.model.entity.CountryCustomization;
+import com.mdtlabs.coreplatform.commonservice.common.model.dto.UpdateDisplayValuesRequestDTO;
+import com.mdtlabs.coreplatform.commonservice.common.model.entity.Country;
+import com.mdtlabs.coreplatform.adminservice.message.SuccessResponse;
+import com.mdtlabs.coreplatform.commonservice.common.SuccessMessage;
+import org.springframework.http.HttpStatus;
+import static org.junit.jupiter.api.Assertions.assertEquals;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.InjectMocks;
@@ -23,6 +30,9 @@ class CountryCustomizationControllerTest {
 
     @Mock
     private CountryCustomizationService countryCustomizationService;
+
+    @Mock
+    private CountryService countryService;
 
     @InjectMocks
     private CountryCustomizationController countryCustomizationController;
@@ -82,6 +92,21 @@ class CountryCustomizationControllerTest {
         countryCustomizationController.getCountryCustomizationsByCategory(cultureId, category);
 
         verify(countryCustomizationService, times(1)).getCountryCustomizationsByCategory(cultureId, category);
+    }
+
+    @Test
+    void testUpdateDisplayValues() {
+        UpdateDisplayValuesRequestDTO request = new UpdateDisplayValuesRequestDTO();
+        request.setId(1L);
+        Country country = new Country();
+        country.setId(1L);
+        when(countryService.updateCountryDisplayValues(request)).thenReturn(country);
+
+        SuccessResponse<Country> response = countryCustomizationController.updateDisplayValues(request);
+
+        verify(countryService, times(1)).updateCountryDisplayValues(request);
+        assertEquals(HttpStatus.OK, response.getStatusCode());
+        assertEquals(country, ((SuccessMessage<Country>) response.getBody()).getEntity());
     }
 
 }

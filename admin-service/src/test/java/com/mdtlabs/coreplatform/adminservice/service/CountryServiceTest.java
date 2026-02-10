@@ -8,6 +8,8 @@ import static org.mockito.Mockito.when;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Map;
+import java.util.HashMap;
 
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
@@ -36,6 +38,7 @@ import com.mdtlabs.coreplatform.commonservice.common.model.dto.SearchRequestDTO;
 import com.mdtlabs.coreplatform.commonservice.common.model.dto.UserRequestDTO;
 import com.mdtlabs.coreplatform.commonservice.common.model.dto.UserResponseDTO;
 import com.mdtlabs.coreplatform.commonservice.common.model.entity.Country;
+import com.mdtlabs.coreplatform.commonservice.common.model.dto.UpdateDisplayValuesRequestDTO;
 
 @ExtendWith(MockitoExtension.class)
 class CountryServiceTest {
@@ -154,5 +157,31 @@ class CountryServiceTest {
         Page<Country> response = countryService.getCountries(Constants.SEARCH_TERM, pageable);
         assertNotNull(response);
         assertEquals(countries, response);
+    }
+
+    @Test
+    void testUpdateCountryDisplayValues() {
+        UpdateDisplayValuesRequestDTO request = new UpdateDisplayValuesRequestDTO();
+        request.setId(1L);
+        Map<String, Object> displayValues = new HashMap<>();
+        displayValues.put("test", "value");
+        request.setDisplayValues(displayValues);
+
+        Country country = TestDataProvider.getCountry();
+
+        when(countryRepository.findByIdAndIsDeletedFalseAndIsActiveTrue(request.getId())).thenReturn(country);
+        when(countryRepository.save(country)).thenReturn(country);
+
+        Country response = countryService.updateCountryDisplayValues(request);
+
+        assertNotNull(response);
+        assertEquals(displayValues, response.getDisplayValues());
+
+        request.setId(null);
+        assertThrows(BadRequestException.class, () -> countryService.updateCountryDisplayValues(request));
+
+        request.setId(2L);
+        when(countryRepository.findByIdAndIsDeletedFalseAndIsActiveTrue(request.getId())).thenReturn(null);
+        assertThrows(DataNotFoundException.class, () -> countryService.updateCountryDisplayValues(request));
     }
 }

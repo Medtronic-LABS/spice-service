@@ -18,8 +18,11 @@ import com.mdtlabs.coreplatform.adminservice.message.SuccessResponse;
 import com.mdtlabs.coreplatform.adminservice.model.dto.CountryCustomizationDTO;
 import com.mdtlabs.coreplatform.adminservice.model.dto.CustomizationRequestDTO;
 import com.mdtlabs.coreplatform.adminservice.service.CountryCustomizationService;
+import com.mdtlabs.coreplatform.adminservice.service.CountryService;
 import com.mdtlabs.coreplatform.commonservice.common.annotations.UserTenantValidation;
+import com.mdtlabs.coreplatform.commonservice.common.model.entity.Country;
 import com.mdtlabs.coreplatform.commonservice.common.model.entity.CountryCustomization;
+import com.mdtlabs.coreplatform.commonservice.common.model.dto.UpdateDisplayValuesRequestDTO;
 
 import jakarta.validation.Valid;
 
@@ -36,11 +39,14 @@ import jakarta.validation.Valid;
 public class CountryCustomizationController {
 
     private final CountryCustomizationService countryCustomizationService;
+    private final CountryService countryService;
     private ModelMapper modelMapper = new ModelMapper();
 
     @Autowired
-    public CountryCustomizationController(CountryCustomizationService countryCustomizationService) {
+    public CountryCustomizationController(CountryCustomizationService countryCustomizationService, 
+                                         CountryService countryService) {
         this.countryCustomizationService = countryCustomizationService;
+        this.countryService = countryService;
     }
 
     /**
@@ -106,6 +112,21 @@ public class CountryCustomizationController {
     @PostMapping("/static-data/get-list/{cultureId}")
     public List<CountryCustomization> getCountryCustomizations(@PathVariable("cultureId") long cultureId) {
         return countryCustomizationService.getCountryCustomizations(cultureId);
+    }
+
+    /**
+     * <p>
+     *   Updates the display values for a specific country.
+     * </p>
+     *
+     * @param request {@link UpdateDisplayValuesRequestDTO} Request containing country ID and display values
+     * @return {@link SuccessResponse Country} Updated country entity
+     */
+    @UserTenantValidation
+    @PutMapping("/update-display-values")
+    public SuccessResponse<Country> updateDisplayValues(@Valid @RequestBody UpdateDisplayValuesRequestDTO request) {
+        Country country = countryService.updateCountryDisplayValues(request);
+        return new SuccessResponse<>(SuccessCode.COUNTRY_DISPLAY_VALUES_UPDATE, country, HttpStatus.OK);
     }
 
     /**

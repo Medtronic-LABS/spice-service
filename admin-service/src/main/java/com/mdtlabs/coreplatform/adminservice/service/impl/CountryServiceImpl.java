@@ -21,6 +21,7 @@ import com.mdtlabs.coreplatform.commonservice.common.exception.DataNotFoundExcep
 import com.mdtlabs.coreplatform.commonservice.common.model.dto.CountryDTO;
 import com.mdtlabs.coreplatform.commonservice.common.model.dto.CountryRequestDTO;
 import com.mdtlabs.coreplatform.commonservice.common.model.dto.SearchRequestDTO;
+import com.mdtlabs.coreplatform.commonservice.common.model.dto.UpdateDisplayValuesRequestDTO;
 import com.mdtlabs.coreplatform.commonservice.common.model.dto.UserRequestDTO;
 import com.mdtlabs.coreplatform.commonservice.common.model.dto.UserResponseDTO;
 import com.mdtlabs.coreplatform.commonservice.common.model.entity.Country;
@@ -108,6 +109,23 @@ public class CountryServiceImpl implements CountryService {
             throw new DataNotFoundException(19004);
         }
         mapper.map(request, country);
+        return countryRepository.save(country);
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    public Country updateCountryDisplayValues(UpdateDisplayValuesRequestDTO request) {
+        if (Objects.isNull(request.getId())) {
+            throw new BadRequestException(1001);
+        }
+
+        Country country = countryRepository.findByIdAndIsDeletedFalseAndIsActiveTrue(request.getId());
+        if (Objects.isNull(country)) {
+            throw new DataNotFoundException(19004);
+        }
+        
+        country.setDisplayValues(request.getDisplayValues());
         return countryRepository.save(country);
     }
 

@@ -6,6 +6,7 @@ import org.springframework.data.domain.Pageable;
 import com.mdtlabs.coreplatform.commonservice.common.model.dto.CountryDTO;
 import com.mdtlabs.coreplatform.commonservice.common.model.dto.CountryRequestDTO;
 import com.mdtlabs.coreplatform.commonservice.common.model.dto.SearchRequestDTO;
+import com.mdtlabs.coreplatform.commonservice.common.model.dto.UpdateDisplayValuesRequestDTO;
 import com.mdtlabs.coreplatform.commonservice.common.model.dto.UserRequestDTO;
 import com.mdtlabs.coreplatform.commonservice.common.model.dto.UserResponseDTO;
 import com.mdtlabs.coreplatform.commonservice.common.model.entity.Country;
@@ -96,6 +97,19 @@ public interface CountryService {
      * @return The updated {@link Country} entity.
      */
     Country updateCountry(CountryRequestDTO request);
+
+    /**
+     * Updates the display values for a specific country.
+     * <p>
+     * This method updates only the displayValues field of an existing country with the new values provided
+     * in the {@link UpdateDisplayValuesRequestDTO}. The displayValues field is a Map that can contain
+     * various key-value pairs for country-specific display configurations.
+     * </p>
+     *
+     * @param request The {@link UpdateDisplayValuesRequestDTO} containing the country ID and new display values.
+     * @return The updated {@link Country} entity with the new display values.
+     */
+    Country updateCountryDisplayValues(UpdateDisplayValuesRequestDTO request);
 
     /**
      * <p>
