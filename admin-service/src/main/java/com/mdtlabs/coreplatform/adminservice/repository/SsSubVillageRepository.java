@@ -1,0 +1,112 @@
+package com.mdtlabs.coreplatform.adminservice.repository;
+
+import java.util.List;
+import java.util.Optional;
+
+import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.Modifying;
+import org.springframework.data.jpa.repository.Query;
+import org.springframework.data.repository.query.Param;
+import org.springframework.stereotype.Repository;
+
+import com.mdtlabs.coreplatform.commonservice.common.model.entity.SsSubVillage;
+
+/**
+ * <p>
+ * This is the repository class for communicating between server side and
+ * database. This class is used to perform all the SS-Sub-Village assignment module actions in database.
+ * The unique constraint (one sub-village to one SS) is enforced at database level via partial unique index.
+ * </p>
+ *
+ * @author UHIS Team
+ * @since Feb 10, 2026
+ */
+@Repository
+public interface SsSubVillageRepository extends JpaRepository<SsSubVillage, Long> {
+
+    /**
+     * Find active assignments for given sub-village IDs.
+     * <p>
+     * Used to check if sub-villages are already assigned to any SS.
+     * This method is critical for validation before assignment to ensure
+     * the one-to-one constraint (one sub-village to one SS) is maintained.
+     * </p>
+     *
+     * @param subVillageIds List of sub-village IDs to check.
+     * @return List of active SS-sub-village assignments for the given sub-village IDs.
+     */
+    List<SsSubVillage> findBySubVillageIdInAndIsActiveTrueAndIsDeletedFalse(List<Long> subVillageIds);
+
+    /**
+     * Check if a specific sub-village is already assigned to an SS.
+     * <p>
+     * Used for validation before assignment. Due to the unique constraint at database level,
+     * this method will return at most one result. If a result is found, the sub-village
+     * is already assigned to another SS and cannot be assigned again.
+     * </p>
+     *
+     * @param subVillageId The sub-village ID to check.
+     * @return An Optional containing the SsSubVillage assignment if found, empty if available.
+     */
+    Optional<SsSubVillage> findBySubVillageIdAndIsActiveTrueAndIsDeletedFalse(Long subVillageId);
+
+    /**
+     * Get all sub-villages assigned to a specific SS.
+     * <p>
+     * This method retrieves all active sub-village assignments for a given SS.
+     * Used to display which sub-villages are assigned to an SS.
+     * </p>
+     *
+     * @param shasthyaShebikaId The ID of the Shasthya Shebika.
+     * @return List of active SS-sub-village assignments for the given SS.
+     */
+    List<SsSubVillage> findByShasthyaShebikaIdAndIsActiveTrueAndIsDeletedFalse(Long shasthyaShebikaId);
+
+    /**
+     * Find all active SS-sub-village assignments for multiple SS IDs.
+     * <p>
+     * This method is useful for bulk retrieval of assignments for multiple SS records.
+     * </p>
+     *
+     * @param shasthyaShebikaIds List of Shasthya Shebika IDs.
+     * @return List of active SS-sub-village assignments for the given SS IDs.
+     */
+    List<SsSubVillage> findByShasthyaShebikaIdInAndIsActiveTrueAndIsDeletedFalse(List<Long> shasthyaShebikaIds);
+
+    /**
+     * Gets only the sub-village IDs assigned to a specific SS (projection query).
+     * <p>
+     * This is a performance optimization that retrieves only IDs instead of full entities.
+     * Used when only sub-village IDs are needed, avoiding unnecessary data loading.
+     * </p>
+     *
+     * @param ssId The ID of the Shasthya Shebika.
+     * @return List of sub-village IDs assigned to the SS.
+     */
+    @Query("SELECT ssv.subVillageId FROM SsSubVillage ssv " +
+           "WHERE ssv.shasthyaShebikaId = :ssId " +
+           "AND ssv.isActive = true AND ssv.isDeleted = false")
+    List<Long> findSubVillageIdsByShasthyaShebikaId(@Param("ssId") Long ssId);
+
+    /**
+     * Bulk soft delete SS-sub-village assignments by SS IDs.
+     * <p>
+     * This method performs a bulk update to soft delete all active assignments
+     * for the given SS IDs. More efficient than loading entities and saving them.
+     * </p>
+     *
+     * @param ssIds List of Shasthya Shebika IDs.
+     * @param userId The ID of the user performing the update.
+     * @return Number of records updated.
+     */
+    @Modifying
+    @Query("UPDATE SsSubVillage ssv SET " +
+           "ssv.isActive = false, " +
+           "ssv.isDeleted = true, " +
+           "ssv.updatedBy = :userId, " +
+           "ssv.updatedAt = CURRENT_TIMESTAMP " +
+           "WHERE ssv.shasthyaShebikaId IN :ssIds " +
+           "AND ssv.isActive = true AND ssv.isDeleted = false")
+    int softDeleteByShasthyaShebikaIds(@Param("ssIds") List<Long> ssIds, @Param("userId") Long userId);
+}
+

@@ -1,0 +1,111 @@
+package com.mdtlabs.coreplatform.adminservice.repository;
+
+import java.util.List;
+import java.util.Optional;
+
+import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.Modifying;
+import org.springframework.data.jpa.repository.Query;
+import org.springframework.data.repository.query.Param;
+import org.springframework.stereotype.Repository;
+
+import com.mdtlabs.coreplatform.commonservice.common.Constants;
+import com.mdtlabs.coreplatform.commonservice.common.model.entity.ShasthyaShebika;
+
+/**
+ * <p>
+ * This is the repository class for communicating between server side and
+ * database. This class is used to perform all the Shasthya Shebika module actions in database.
+ * In query annotation (nativeQuery = true) the below query performs like SQL.
+ * Otherwise, it performs like HQL (default value for nativeQuery is FALSE).
+ * </p>
+ *
+ * @author UHIS Team
+ * @since Feb 10, 2026
+ */
+@Repository
+public interface ShasthyaShebikaRepository extends JpaRepository<ShasthyaShebika, Long> {
+
+    /**
+     * Finds all active Shasthya Shebika records assigned to a specific Shastiya Kormi user.
+     * <p>
+     * This method retrieves all SS records that are assigned to the given SK user ID,
+     * ensuring they are active and not deleted.
+     * </p>
+     *
+     * @param shasthyaKormiId The ID of the Shastiya Kormi user.
+     * @return A list of ShasthyaShebika entities assigned to the SK user.
+     */
+    List<ShasthyaShebika> findByShasthyaKormiIdAndIsActiveTrueAndIsDeletedFalse(Long shasthyaKormiId);
+
+    /**
+     * Finds all active Shasthya Shebika records assigned to multiple Shastiya Kormi users.
+     * <p>
+     * This method retrieves all SS records that are assigned to any of the given SK user IDs,
+     * ensuring they are active and not deleted. Useful for bulk retrieval.
+     * </p>
+     *
+     * @param shasthyaKormiIds List of Shastiya Kormi user IDs.
+     * @return A list of ShasthyaShebika entities assigned to the SK users.
+     */
+    List<ShasthyaShebika> findByShasthyaKormiIdInAndIsActiveTrueAndIsDeletedFalse(List<Long> shasthyaKormiIds);
+
+    /**
+     * Checks if a specific SS ID is already assigned to a specific SK user.
+     * <p>
+     * This method is used for validation to ensure that the same SS ID is not assigned
+     * to the same SK user twice. The unique constraint at database level (partial unique index)
+     * also enforces this, but this method provides application-level validation.
+     * </p>
+     *
+     * @param ssId The SS ID to check (e.g., "SS01", "SS02").
+     * @param shasthyaKormiId The ID of the Shastiya Kormi user.
+     * @return An Optional containing the ShasthyaShebika if found, empty otherwise.
+     */
+    Optional<ShasthyaShebika> findBySsIdAndShasthyaKormiIdAndIsActiveTrueAndIsDeletedFalse(
+            String ssId, Long shasthyaKormiId);
+
+    /**
+     * Finds a Shasthya Shebika record by its ID, ensuring it is active and not deleted.
+     * <p>
+     * This method is used to retrieve a specific SS record while ensuring it is currently active.
+     * </p>
+     *
+     * @param id The unique identifier of the ShasthyaShebika entity.
+     * @return The ShasthyaShebika entity if found and active, null otherwise.
+     */
+    ShasthyaShebika findByIdAndIsActiveTrueAndIsDeletedFalse(Long id);
+
+    /**
+     * Finds all Shasthya Shebika records by their IDs, ensuring they are active and not deleted.
+     * <p>
+     * This method is useful for bulk retrieval of SS records by their IDs.
+     * </p>
+     *
+     * @param ids List of Shasthya Shebika IDs.
+     * @return A list of ShasthyaShebika entities matching the provided IDs.
+     */
+    List<ShasthyaShebika> findByIdInAndIsActiveTrueAndIsDeletedFalse(List<Long> ids);
+
+    /**
+     * Bulk soft delete Shasthya Shebika records by IDs.
+     * <p>
+     * This method performs a bulk update to soft delete all active SS records
+     * for the given IDs. More efficient than loading entities and saving them.
+     * </p>
+     *
+     * @param ids List of Shasthya Shebika IDs.
+     * @param userId The ID of the user performing the update.
+     * @return Number of records updated.
+     */
+    @Modifying
+    @Query("UPDATE ShasthyaShebika ss SET " +
+           "ss.isActive = false, " +
+           "ss.isDeleted = true, " +
+           "ss.updatedBy = :userId, " +
+           "ss.updatedAt = CURRENT_TIMESTAMP " +
+           "WHERE ss.id IN :ids " +
+           "AND ss.isActive = true AND ss.isDeleted = false")
+    int softDeleteByIds(@Param("ids") List<Long> ids, @Param("userId") Long userId);
+}
+

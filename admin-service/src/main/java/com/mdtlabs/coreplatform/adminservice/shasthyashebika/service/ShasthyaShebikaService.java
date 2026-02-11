@@ -1,0 +1,107 @@
+package com.mdtlabs.coreplatform.adminservice.shasthyashebika.service;
+
+import com.mdtlabs.coreplatform.commonservice.common.model.dto.ShasthyaShebikaDTO;
+import com.mdtlabs.coreplatform.commonservice.common.model.dto.ShasthyaShebikaAssignmentDTO;
+import com.mdtlabs.coreplatform.commonservice.common.model.dto.SubVillageDTO;
+
+import java.util.List;
+import java.util.Map;
+
+/**
+ * <p>
+ * This is an interface class for Shasthya Shebika module. You can implement this class in any
+ * class to provide SS management functionality.
+ * </p>
+ *
+ * @author UHIS Team
+ * @since Feb 10, 2026
+ */
+public interface ShasthyaShebikaService {
+
+    /**
+     * <p>
+     * Creates a new Shasthya Shebika (SS) with sub-village assignments.
+     * </p>
+     *
+     * @param assignmentDTO The DTO containing SS details and sub-village IDs to assign.
+     * @return ShasthyaShebikaDTO with created SS details including assigned sub-villages.
+     */
+    ShasthyaShebikaDTO createShasthyaShebika(ShasthyaShebikaAssignmentDTO assignmentDTO);
+
+    /**
+     * <p>
+     * Updates an existing Shasthya Shebika (SS) and its sub-village assignments.
+     * </p>
+     *
+     * @param id The ID of the SS to update.
+     * @param assignmentDTO The DTO containing updated SS details and sub-village IDs.
+     * @return ShasthyaShebikaDTO with updated SS details including assigned sub-villages.
+     */
+    ShasthyaShebikaDTO updateShasthyaShebika(Long id, ShasthyaShebikaAssignmentDTO assignmentDTO);
+
+    /**
+     * <p>
+     * Gets all Shasthya Shebikas (SS) assigned to the given Shastiya Kormi (SK) user IDs,
+     * grouped by SK user ID.
+     * </p>
+     *
+     * @param skUserIds List of Shastiya Kormi user IDs.
+     * @return Map where key is SK user ID and value is list of SS DTOs assigned to that SK.
+     */
+    Map<Long, List<ShasthyaShebikaDTO>> getByShasthyaKormiId(List<Long> skUserIds);
+
+    /**
+     * <p>
+     * Gets all sub-villages assigned to a specific Shasthya Shebika (SS).
+     * </p>
+     *
+     * @param ssId The ID of the Shasthya Shebika.
+     * @return List of SubVillageDTO objects assigned to the SS.
+     */
+    List<SubVillageDTO> getSubVillagesBySsId(Long ssId);
+
+    /**
+     * <p>
+     * Removes (soft deletes) one or more Shasthya Shebikas (SS).
+     * This also releases the sub-village assignments, making them available for reassignment.
+     * </p>
+     *
+     * @param ssIds List of SS IDs to remove.
+     */
+    void removeShasthyaShebika(List<Long> ssIds);
+
+    /**
+     * <p>
+     * Validates if a specific SS ID is available for assignment to a specific SK user.
+     * An SS ID is available if it hasn't been assigned to the same SK user before.
+     * </p>
+     *
+     * @param ssId The SS ID to check (e.g., "SS01", "SS02").
+     * @param skUserId The Shastiya Kormi user ID.
+     * @return true if the SS ID is available for this SK user, false otherwise.
+     */
+    boolean isSsIdAvailableForSk(String ssId, Long skUserId);
+
+    /**
+     * <p>
+     * Validates which sub-villages from the given list are unavailable for assignment
+     * (i.e., already assigned to another SS).
+     * </p>
+     *
+     * @param subVillageIds List of sub-village IDs to check.
+     * @return List of sub-village IDs that are unavailable (already assigned to another SS).
+     */
+    List<Long> getUnavailableSubVillageIds(List<Long> subVillageIds);
+
+    /**
+     * <p>
+     * Checks if a specific sub-village is available for assignment to an SS.
+     * A sub-village is available if it's not currently assigned to any active SS.
+     * </p>
+     *
+     * @param subVillageId The sub-village ID to check.
+     * @return true if the sub-village is available, false if already assigned to another SS.
+     */
+    boolean isSubVillageAvailable(Long subVillageId);
+}
+
