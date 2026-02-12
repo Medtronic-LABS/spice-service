@@ -478,7 +478,6 @@ public class TestDataProvider {
         householdDTO.setHouseholdNo(TestConstants.ONE);
         householdDTO.setName(TestConstants.NAME);
         householdDTO.setReferenceId(TestConstants.ONE.toString());
-        householdDTO.setHeadPhoneNumber(TestConstants.PHONE_NUMBER);
         householdDTO.setHouseholdMembers(List.of(getHouseHoldMember()));
         return householdDTO;
     }

@@ -74,4 +74,20 @@ public class HouseholdMemberDTO {
     private Boolean hasTbContactTracing;
 
     private String motherMemberId;
+
+
+    /** Identity document type (e.g. national-id). Stored in FHIR RelatedPerson identifier. */
+    private String idType;
+
+    /** National/identity document number. Stored in FHIR RelatedPerson identifier. */
+    private String nationalId;
+
+    /** Whether this member is the household head. Stored in FHIR RelatedPerson identifier. */
+    private Boolean isHouseholdHead;
+
+    //to add
+     private String subVillageId;
+
+     //to add
+    private String subVillage;
 }

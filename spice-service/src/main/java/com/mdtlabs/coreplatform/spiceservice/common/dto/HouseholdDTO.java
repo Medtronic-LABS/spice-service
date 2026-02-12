@@ -27,23 +27,7 @@ public class HouseholdDTO {
 
     private String villageId;
 
-    private String landmark;
-
-    private String headPhoneNumber;
-
-    private String headPhoneNumberCategory;
-
     private int noOfPeople;
-
-    private boolean ownedHandWashingFacilityWithSoap;
-
-    private boolean ownedTreatedBedNet;
-
-    private boolean ownedAnImprovedLatrine;
-
-    private boolean hasImprovedWaterSource;
-
-    private Integer bedNetCount;
 
     private List<HouseholdMemberDTO> householdMembers;
 
@@ -56,5 +40,20 @@ public class HouseholdDTO {
     private Double latitude;
 
     private Double longitude;
+
+    //to add
+    private String subVillageId;
+
+    //to add
+    private String subVillage;
+
+    //to add
+    private String householdType;
+
+    //to add
+    private Double monthlyIncome;
+
+    //to add
+    private Long shasthyaShebikaId;
 
 }

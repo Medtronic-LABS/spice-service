@@ -808,8 +808,13 @@ public class StaticDataServiceImpl implements StaticDataService {
      * {@inheritDoc}
      */
     public Map<String, List<MetaDataDTO>> setMetaDateCache() {
-
-        Map<String, List<MetaDataDTO>> valuesMap = redisTemplate.opsForValue().get(Constants.META);
+        Map<String, List<MetaDataDTO>> valuesMap=null;
+        try{
+         valuesMap = redisTemplate.opsForValue().get(Constants.META);
+        } catch (Exception e) {
+            Logger.logError("Error in setMetaDateCache:------- {}", e.getMessage());
+        }
+       
         if (Objects.isNull(valuesMap)) {
             modelMapper.getConfiguration().setMatchingStrategy(MatchingStrategies.STRICT);
             valuesMap = new HashMap<>();
