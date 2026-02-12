@@ -7,6 +7,7 @@ import java.util.Set;
 import com.fasterxml.jackson.annotation.JsonInclude;
 import com.mdtlabs.coreplatform.commonservice.common.model.dto.UserResponseDTO;
 import com.mdtlabs.coreplatform.commonservice.common.model.dto.VillageDTO;
+import com.mdtlabs.coreplatform.commonservice.common.model.dto.SubVillageDTO;
 import com.mdtlabs.coreplatform.commonservice.common.model.entity.ClinicalWorkflow;
 import com.mdtlabs.coreplatform.commonservice.common.model.entity.Culture;
 import com.mdtlabs.coreplatform.commonservice.common.model.entity.Program;
@@ -26,6 +27,8 @@ public class StaticUserDataResponseDTO {
     private List<HealthFacilityDTO> nearestHealthFacilities;
 
     private List<VillageDTO> villages;
+
+    private Map<Long, List<SubVillageDTO>> subVillages;
 
     private HealthFacilityDTO defaultHealthFacility;
 

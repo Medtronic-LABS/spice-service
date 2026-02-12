@@ -6,6 +6,7 @@ import static org.mockito.Mockito.when;
 
 import java.util.ArrayList;
 import java.util.Collections;
+import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
@@ -33,7 +34,9 @@ import com.mdtlabs.coreplatform.adminservice.util.TestDataProvider;
 import com.mdtlabs.coreplatform.commonservice.common.model.dto.ResponseListDTO;
 import com.mdtlabs.coreplatform.commonservice.common.model.dto.SearchRequestDTO;
 import com.mdtlabs.coreplatform.commonservice.common.model.dto.VillageDTO;
+import com.mdtlabs.coreplatform.commonservice.common.model.dto.SubVillageDTO;
 import com.mdtlabs.coreplatform.commonservice.common.model.entity.ApiRolePermission;
+import com.mdtlabs.coreplatform.adminservice.service.SubVillageService;
 
 @ExtendWith(MockitoExtension.class)
 class DataControllerTest {
@@ -46,6 +49,9 @@ class DataControllerTest {
 
     @Mock
     private UnitService unitService;
+
+    @Mock
+    private SubVillageService subVillageService;
 
     @Test
     void getVillages() {
@@ -305,5 +311,113 @@ class DataControllerTest {
         SuccessResponse<CommonResponseDTO> response = dataController.getCommunityUnits(request);
         assertNotNull(response);
         assertEquals(HttpStatus.OK, response.getStatusCode());
+    }
+
+    @Test
+    void getSubVillages() {
+        //given
+        DataRequestDTO request = new DataRequestDTO();
+        List<SubVillageDTO> subVillages = List.of(new SubVillageDTO());
+        
+        //when
+        when(subVillageService.getSubVillages(request)).thenReturn(subVillages);
+
+        //then
+        SuccessResponse<SubVillageDTO> response = dataController.getSubVillages(request);
+        assertNotNull(response);
+        assertEquals(HttpStatus.OK, response.getStatusCode());
+    }
+
+    @Test
+    void getSubVillagesByVillageId() {
+        //given
+        Long villageId = 1L;
+        String searchTerm = "test";
+        List<SubVillageDTO> subVillages = List.of(new SubVillageDTO());
+        
+        //when
+        when(subVillageService.getSubVillagesByVillageId(villageId, searchTerm)).thenReturn(subVillages);
+
+        //then
+        SuccessResponse<SubVillageDTO> response = dataController.getSubVillagesByVillageId(villageId, searchTerm);
+        assertNotNull(response);
+        assertEquals(HttpStatus.OK, response.getStatusCode());
+    }
+
+    @Test
+    void getSubVillagesByVillageIdWithoutSearchTerm() {
+        //given
+        Long villageId = 1L;
+        List<SubVillageDTO> subVillages = List.of(new SubVillageDTO());
+        
+        //when
+        when(subVillageService.getSubVillagesByVillageId(villageId, null)).thenReturn(subVillages);
+
+        //then
+        SuccessResponse<SubVillageDTO> response = dataController.getSubVillagesByVillageId(villageId, null);
+        assertNotNull(response);
+        assertEquals(HttpStatus.OK, response.getStatusCode());
+    }
+
+    @Test
+    void getSubVillagesByIds() {
+        //given
+        List<Long> ids = List.of(1L, 2L);
+        List<SubVillageDTO> subVillages = List.of(new SubVillageDTO());
+        
+        //when
+        when(subVillageService.getSubVillagesByIds(ids)).thenReturn(subVillages);
+
+        //then
+        SuccessResponse<SubVillageDTO> response = dataController.getSubVillagesByIds(ids);
+        assertNotNull(response);
+        assertEquals(HttpStatus.OK, response.getStatusCode());
+    }
+
+    @Test
+    void getUnlinkedSubVillages() {
+        //given
+        DataRequestDTO request = new DataRequestDTO();
+        List<SubVillageDTO> subVillages = List.of(new SubVillageDTO());
+        
+        //when
+        when(subVillageService.getUnlinkedSubVillages(request)).thenReturn(subVillages);
+
+        //then
+        SuccessResponse<SubVillageDTO> response = dataController.getUnlinkedSubVillages(request);
+        assertNotNull(response);
+        assertEquals(HttpStatus.OK, response.getStatusCode());
+    }
+
+    @Test
+    void getSubVillagesByVillageIdData() {
+        //given
+        Long villageId = 1L;
+        List<SubVillageDTO> subVillages = List.of(new SubVillageDTO());
+        
+        //when
+        when(subVillageService.getSubVillagesByVillageId(villageId, null)).thenReturn(subVillages);
+
+        //then
+        SuccessResponse<SubVillageDTO> response = dataController.getSubVillagesByVillageIdData(villageId);
+        assertNotNull(response);
+        assertEquals(HttpStatus.OK, response.getStatusCode());
+    }
+
+    @Test
+    void getSubVillagesByVillageIds() {
+        //given
+        List<Long> villageIds = List.of(1L, 2L);
+        Map<Long, List<SubVillageDTO>> subVillagesMap = new HashMap<>();
+        subVillagesMap.put(1L, List.of(new SubVillageDTO()));
+        subVillagesMap.put(2L, List.of(new SubVillageDTO()));
+        
+        //when
+        when(subVillageService.getSubVillagesByVillageIds(villageIds)).thenReturn(subVillagesMap);
+
+        //then
+        Map<Long, List<SubVillageDTO>> response = dataController.getSubVillagesByVillageIds(villageIds);
+        assertNotNull(response);
+        assertEquals(2, response.size());
     }
 }

@@ -34,6 +34,9 @@ public interface SubVillageRepository extends JpaRepository<SubVillage, Long> {
             + " AND subVillage.isDeleted=false AND subVillage.isActive=true"
             + " AND (COALESCE(:searchTerm) IS NULL OR (LOWER(subVillage.name) LIKE CONCAT('%', LOWER(CAST(:searchTerm AS text)), '%')))";
 
+    String GET_SUB_VILLAGES_BY_VILLAGE_IDS = "FROM SubVillage as subVillage WHERE subVillage.villageId IN (:villageIds)"
+            + " AND subVillage.isDeleted=false AND subVillage.isActive=true";
+
     String GET_SUB_VILLAGES_BY_IDS = "SELECT subVillage.id AS id, subVillage.name AS name, subVillage.code AS code, "
             + "subVillage.type AS type, subVillage.villageId AS villageId, subVillage.countryId AS countryId, "
             + "subVillage.districtId AS districtId, subVillage.chiefdomId AS chiefdomId, "
@@ -176,5 +179,18 @@ public interface SubVillageRepository extends JpaRepository<SubVillage, Long> {
      */
     @Query("SELECT COUNT(sv) > 0 FROM SubVillage sv WHERE sv.code = :code AND sv.villageId = :villageId AND sv.isDeleted = false")
     boolean existsByCodeAndVillageId(@Param("code") String code, @Param(Constants.VILLAGE_ID) Long villageId);
+
+    /**
+     * Retrieves a list of sub villages by multiple village IDs.
+     * <p>
+     * This method fetches all sub villages that belong to any of the specified village IDs.
+     * It is useful for batch retrieval of sub villages for multiple villages.
+     * </p>
+     *
+     * @param villageIds A list of village IDs for which to retrieve sub villages.
+     * @return A list of {@link SubVillage} entities that belong to any of the specified villages.
+     */
+    @Query(value = GET_SUB_VILLAGES_BY_VILLAGE_IDS)
+    List<SubVillage> getSubVillagesByVillageIds(@Param("villageIds") List<Long> villageIds);
 }
 

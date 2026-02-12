@@ -1,7 +1,9 @@
 package com.mdtlabs.coreplatform.adminservice.service.impl;
 
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.Objects;
 import java.util.regex.Pattern;
 import java.util.stream.Collectors;
@@ -220,6 +222,39 @@ public class SubVillageServiceImpl implements SubVillageService {
             }.getType());
         }
         return subVillageResponse;
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    @Override
+    public Map<Long, List<SubVillageDTO>> getSubVillagesByVillageIds(List<Long> villageIds) {
+        Map<Long, List<SubVillageDTO>> resultMap = new HashMap<>();
+        if (villageIds == null || villageIds.isEmpty()) {
+            return resultMap;
+        }
+        
+        // Initialize map with empty lists for all village IDs
+        for (Long villageId : villageIds) {
+            resultMap.put(villageId, new ArrayList<>());
+        }
+        
+        // Fetch all sub villages for the given village IDs
+        List<SubVillage> allSubVillages = subVillageRepository.getSubVillagesByVillageIds(villageIds);
+        
+        if (allSubVillages != null && !allSubVillages.isEmpty()) {
+            ModelMapper mapper = new ModelMapper();
+            // Group sub villages by village ID
+            for (SubVillage subVillage : allSubVillages) {
+                Long villageId = subVillage.getVillageId();
+                if (villageId != null && resultMap.containsKey(villageId)) {
+                    SubVillageDTO dto = mapper.map(subVillage, SubVillageDTO.class);
+                    resultMap.get(villageId).add(dto);
+                }
+            }
+        }
+        
+        return resultMap;
     }
 }
 

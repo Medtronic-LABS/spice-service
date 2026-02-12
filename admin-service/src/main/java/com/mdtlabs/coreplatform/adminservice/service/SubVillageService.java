@@ -1,6 +1,7 @@
 package com.mdtlabs.coreplatform.adminservice.service;
 
 import java.util.List;
+import java.util.Map;
 
 import com.mdtlabs.coreplatform.adminservice.model.dto.DataRequestDTO;
 import com.mdtlabs.coreplatform.commonservice.common.model.dto.SubVillageDTO;
@@ -98,5 +99,15 @@ public interface SubVillageService {
      * @return       - A list of unlinked SubVillageDTO objects.
      */
     List<SubVillageDTO> getUnlinkedSubVillages(DataRequestDTO request);
+
+    /**
+     * <p>
+     * Retrieves sub villages by a list of village IDs and returns them grouped by village ID.
+     * </p>
+     *
+     * @param villageIds - List of village IDs.
+     * @return          - A map where key is village ID and value is list of SubVillageDTO objects for that village.
+     */
+    Map<Long, List<SubVillageDTO>> getSubVillagesByVillageIds(List<Long> villageIds);
 }
 

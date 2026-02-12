@@ -41,6 +41,7 @@ import com.mdtlabs.coreplatform.commonservice.common.model.dto.UserContextDTO;
 import com.mdtlabs.coreplatform.commonservice.common.model.dto.SearchRequestDTO;
 import com.mdtlabs.coreplatform.commonservice.common.model.dto.UserResponseDTO;
 import com.mdtlabs.coreplatform.commonservice.common.model.dto.VillageDTO;
+import com.mdtlabs.coreplatform.commonservice.common.model.dto.SubVillageDTO;
 import com.mdtlabs.coreplatform.commonservice.common.model.entity.BaseEntity;
 import com.mdtlabs.coreplatform.commonservice.common.model.entity.ClinicalWorkflow;
 import com.mdtlabs.coreplatform.commonservice.common.model.entity.CountryCustomization;
@@ -333,6 +334,15 @@ public class StaticDataServiceImpl implements StaticDataService {
             response.setVillages(adminServiceApiInterface.getVillagesByCountryId(CommonUtil.getAuthToken(),
                     userDTO.getClient(), userDTO.getCountry().getId()));
         }
+        
+        // Fetch sub villages for all villages in response
+        if (!response.getVillages().isEmpty() && Constants.COMMUNITY.equals(SelectedAppTypeContextHolder.get())) {
+            List<Long> allVillageIds = response.getVillages().stream().map(VillageDTO::getId).toList();
+            Map<Long, List<SubVillageDTO>> subVillagesMap = adminServiceApiInterface.getSubVillagesByVillageIds(
+                    CommonUtil.getAuthToken(), userDTO.getClient(), allVillageIds);
+            response.setSubVillages(subVillagesMap);
+        }
+        
         modelMapper.getConfiguration().setMatchingStrategy(MatchingStrategies.STRICT);
         response.setFrequency(modelMapper.map(metaRepository.findByCategoryAndIsDeletedFalseAndIsActiveTrue(Constants.MEDICATION_FREQUENCY), new TypeToken<List<FrequencyDTO>>() {
         }.getType()));

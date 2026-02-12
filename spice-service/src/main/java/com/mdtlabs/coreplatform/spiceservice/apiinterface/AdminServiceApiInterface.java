@@ -15,6 +15,7 @@ import org.springframework.web.bind.annotation.RequestHeader;
 
 import com.mdtlabs.coreplatform.commonservice.common.Constants;
 import com.mdtlabs.coreplatform.commonservice.common.model.dto.VillageDTO;
+import com.mdtlabs.coreplatform.commonservice.common.model.dto.SubVillageDTO;
 import com.mdtlabs.coreplatform.commonservice.common.model.entity.ClinicalWorkflow;
 import com.mdtlabs.coreplatform.commonservice.common.model.dto.SearchRequestDTO;
 import com.mdtlabs.coreplatform.commonservice.common.model.entity.CountryCustomization;
@@ -254,4 +255,19 @@ public interface AdminServiceApiInterface {
     Map<Long, MedicationDTO> getMedicationDetailsByIds(@RequestHeader(Constants.AUTHORIZATION) String authorization,
                                                        @RequestHeader(Constants.CLIENT) String client,
                                                        @RequestBody List<Long> ids);
+
+    /**
+     * <p>
+     * This method used to get all sub villages based on the village IDs
+     * </p>
+     *
+     * @param authorization The authorization token provided in the "Authorization" header.
+     * @param client        The client information provided in the "client" header.
+     * @param villageIds     The list of village IDs for which sub villages are to be retrieved.
+     * @return {@link Map} Map of village ID to list of SubVillageDTO is returned.
+     */
+    @PostMapping("/sub-villages-by-village-ids")
+    Map<Long, List<SubVillageDTO>> getSubVillagesByVillageIds(@RequestHeader(Constants.AUTHORIZATION) String authorization,
+                                                              @RequestHeader(Constants.CLIENT) String client,
+                                                              @RequestBody List<Long> villageIds);
 }

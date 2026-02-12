@@ -3,6 +3,7 @@ package com.mdtlabs.coreplatform.adminservice.controller;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
+import java.util.HashMap;
 
 import com.mdtlabs.coreplatform.adminservice.AdminConstants;
 import com.mdtlabs.coreplatform.adminservice.model.dto.HealthFacilityTypesDTO;
@@ -32,6 +33,8 @@ import com.mdtlabs.coreplatform.commonservice.common.model.dto.ResponseListDTO;
 import com.mdtlabs.coreplatform.commonservice.common.model.dto.SearchRequestDTO;
 import com.mdtlabs.coreplatform.commonservice.common.model.entity.ApiRolePermission;
 import com.mdtlabs.coreplatform.commonservice.common.model.dto.VillageDTO;
+import com.mdtlabs.coreplatform.commonservice.common.model.dto.SubVillageDTO;
+import com.mdtlabs.coreplatform.adminservice.service.SubVillageService;
 
 /**
  * <p>
@@ -45,11 +48,13 @@ import com.mdtlabs.coreplatform.commonservice.common.model.dto.VillageDTO;
 public class DataController {
 
     private final DataService dataService;
+    private final SubVillageService subVillageService;
 
     @Autowired
-    public DataController(DataService dataService, UnitService unitService) {
+    public DataController(DataService dataService, UnitService unitService, SubVillageService subVillageService) {
         this.dataService = dataService;
         this.unitService = unitService;
+        this.subVillageService = subVillageService;
     }
 
     private final UnitService unitService;
@@ -385,5 +390,111 @@ public class DataController {
     @PostMapping("healthfacility/list-cities")
     public List<Map<String, String>> getCitiesList(@RequestBody SearchRequestDTO requestDto) {
         return dataService.getCitiesList(requestDto);
+    }
+
+    /**
+     * Handles the request to retrieve a list of sub villages based on the criteria specified in {@link DataRequestDTO}.
+     * <p>
+     * This endpoint processes POST requests to fetch sub villages. The request body should contain the search criteria
+     * encapsulated in a {@link DataRequestDTO} object. The method logs the action, retrieves the list of sub villages
+     * matching the criteria using the {@link SubVillageService}, and returns them wrapped in a {@link SuccessResponse}.
+     * </p>
+     *
+     * @param request The {@link DataRequestDTO} containing the search criteria for sub villages.
+     * @return A {@link SuccessResponse<SubVillageDTO>} containing the list of sub villages matching the criteria.
+     */
+    @PostMapping("/sub-villages-list")
+    public SuccessResponse<SubVillageDTO> getSubVillages(@RequestBody DataRequestDTO request) {
+        Logger.logInfo("In Data Controller, getting sub villages list");
+        List<SubVillageDTO> subVillages = subVillageService.getSubVillages(request);
+        return new SuccessResponse<>(SuccessCode.GET_SUB_VILLAGE_LIST, subVillages, HttpStatus.OK);
+    }
+
+    /**
+     * Handles the request to retrieve a list of sub villages for a specific village ID.
+     * <p>
+     * This endpoint processes GET requests to fetch sub villages by village ID with optional search term.
+     * The village ID is provided as a path variable, and an optional search term can be provided as a query parameter.
+     * </p>
+     *
+     * @param villageId The ID of the parent village.
+     * @param searchTerm Optional search term for filtering sub villages by name.
+     * @return A {@link SuccessResponse<SubVillageDTO>} containing the list of sub villages for the specified village.
+     */
+    @GetMapping("/village/{villageId}/sub-villages-list")
+    public SuccessResponse<SubVillageDTO> getSubVillagesByVillageId(
+            @PathVariable Long villageId,
+            @org.springframework.web.bind.annotation.RequestParam(required = false) String searchTerm) {
+        Logger.logInfo("In Data Controller, getting sub villages list for village ID: " + villageId);
+        List<SubVillageDTO> subVillages = subVillageService.getSubVillagesByVillageId(villageId, searchTerm);
+        return new SuccessResponse<>(SuccessCode.GET_SUB_VILLAGE_LIST, subVillages, HttpStatus.OK);
+    }
+
+    /**
+     * Handles the request to retrieve a list of sub villages by their IDs.
+     * <p>
+     * This endpoint processes POST requests to fetch sub villages based on a list of provided sub village IDs.
+     * The IDs are provided in the request body. This is useful for batch retrieval of sub villages.
+     * </p>
+     *
+     * @param ids The list of IDs for which sub villages are to be retrieved.
+     * @return A {@link SuccessResponse<SubVillageDTO>} containing the list of sub villages that match the provided IDs.
+     */
+    @PostMapping("/sub-villages-by-ids")
+    public SuccessResponse<SubVillageDTO> getSubVillagesByIds(@RequestBody List<Long> ids) {
+        Logger.logInfo("In Data Controller, getting sub villages by IDs");
+        List<SubVillageDTO> subVillages = subVillageService.getSubVillagesByIds(ids);
+        return new SuccessResponse<>(SuccessCode.GET_SUB_VILLAGE_LIST, subVillages, HttpStatus.OK);
+    }
+
+    /**
+     * Handles the request to retrieve a list of unlinked sub villages (not linked to health facilities).
+     * <p>
+     * This endpoint processes POST requests to fetch sub villages that are not linked to any health facilities.
+     * The request body should contain the search criteria encapsulated in a {@link DataRequestDTO} object.
+     * </p>
+     *
+     * @param request The {@link DataRequestDTO} containing the search criteria for unlinked sub villages.
+     * @return A {@link SuccessResponse<SubVillageDTO>} containing the list of unlinked sub villages matching the criteria.
+     */
+    @PostMapping("/unlinked-sub-villages-list")
+    public SuccessResponse<SubVillageDTO> getUnlinkedSubVillages(@RequestBody DataRequestDTO request) {
+        Logger.logInfo("In Data Controller, getting unlinked sub villages list");
+        List<SubVillageDTO> subVillages = subVillageService.getUnlinkedSubVillages(request);
+        return new SuccessResponse<>(SuccessCode.GET_SUB_VILLAGE_LIST, subVillages, HttpStatus.OK);
+    }
+
+    /**
+     * Handles the request to retrieve a list of sub villages for a specific village ID.
+     * <p>
+     * This endpoint processes GET requests to fetch all sub villages for a given village ID.
+     * The village ID is provided as a path variable. This is a RESTful endpoint for simple read operations.
+     * </p>
+     *
+     * @param villageId The ID of the parent village.
+     * @return A {@link SuccessResponse<SubVillageDTO>} containing the list of sub villages for the specified village.
+     */
+    @GetMapping("/data/sub-villages/{villageId}")
+    public SuccessResponse<SubVillageDTO> getSubVillagesByVillageIdData(@PathVariable Long villageId) {
+        Logger.logInfo("In Data Controller, getting sub villages for village ID: " + villageId);
+        List<SubVillageDTO> subVillages = subVillageService.getSubVillagesByVillageId(villageId, null);
+        return new SuccessResponse<>(SuccessCode.GET_SUB_VILLAGE_LIST, subVillages, HttpStatus.OK);
+    }
+
+    /**
+     * Handles the request to retrieve sub villages grouped by village IDs.
+     * <p>
+     * This endpoint processes POST requests to fetch sub villages for multiple villages in a single call.
+     * The village IDs are provided in the request body. This is useful for batch retrieval of sub villages
+     * for multiple villages, typically used by the static data API.
+     * </p>
+     *
+     * @param villageIds The list of village IDs for which sub villages are to be retrieved.
+     * @return A {@link Map} where key is village ID and value is list of SubVillageDTO for that village.
+     */
+    @PostMapping("/sub-villages-by-village-ids")
+    public Map<Long, List<SubVillageDTO>> getSubVillagesByVillageIds(@RequestBody List<Long> villageIds) {
+        Logger.logInfo("In Data Controller, getting sub villages by village IDs");
+        return subVillageService.getSubVillagesByVillageIds(villageIds);
     }
 }
