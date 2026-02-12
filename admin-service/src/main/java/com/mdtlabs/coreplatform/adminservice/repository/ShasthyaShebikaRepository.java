@@ -9,7 +9,6 @@ import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 import org.springframework.stereotype.Repository;
 
-import com.mdtlabs.coreplatform.commonservice.common.Constants;
 import com.mdtlabs.coreplatform.commonservice.common.model.entity.ShasthyaShebika;
 
 /**
@@ -18,6 +17,11 @@ import com.mdtlabs.coreplatform.commonservice.common.model.entity.ShasthyaShebik
  * database. This class is used to perform all the Shasthya Shebika module actions in database.
  * In query annotation (nativeQuery = true) the below query performs like SQL.
  * Otherwise, it performs like HQL (default value for nativeQuery is FALSE).
+ * </p>
+ * <p>
+ * Foreign Key Relationship:
+ * - shasthya_shebika.shasthya_kormi_id → user.id (ON DELETE RESTRICT)
+ * - Ensures that shasthyaKormiId always references a valid user
  * </p>
  *
  * @author UHIS Team
@@ -33,7 +37,7 @@ public interface ShasthyaShebikaRepository extends JpaRepository<ShasthyaShebika
      * ensuring they are active and not deleted.
      * </p>
      *
-     * @param shasthyaKormiId The ID of the Shastiya Kormi user.
+     * @param shasthyaKormiId The ID of the Shastiya Kormi user (must be valid user.id due to FK constraint).
      * @return A list of ShasthyaShebika entities assigned to the SK user.
      */
     List<ShasthyaShebika> findByShasthyaKormiIdAndIsActiveTrueAndIsDeletedFalse(Long shasthyaKormiId);
@@ -45,7 +49,7 @@ public interface ShasthyaShebikaRepository extends JpaRepository<ShasthyaShebika
      * ensuring they are active and not deleted. Useful for bulk retrieval.
      * </p>
      *
-     * @param shasthyaKormiIds List of Shastiya Kormi user IDs.
+     * @param shasthyaKormiIds List of Shastiya Kormi user IDs (must be valid user.id values due to FK constraint).
      * @return A list of ShasthyaShebika entities assigned to the SK users.
      */
     List<ShasthyaShebika> findByShasthyaKormiIdInAndIsActiveTrueAndIsDeletedFalse(List<Long> shasthyaKormiIds);
@@ -59,7 +63,7 @@ public interface ShasthyaShebikaRepository extends JpaRepository<ShasthyaShebika
      * </p>
      *
      * @param ssId The SS ID to check (e.g., "SS01", "SS02").
-     * @param shasthyaKormiId The ID of the Shastiya Kormi user.
+     * @param shasthyaKormiId The ID of the Shastiya Kormi user (must be valid user.id due to FK constraint).
      * @return An Optional containing the ShasthyaShebika if found, empty otherwise.
      */
     Optional<ShasthyaShebika> findBySsIdAndShasthyaKormiIdAndIsActiveTrueAndIsDeletedFalse(

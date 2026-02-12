@@ -393,6 +393,30 @@ public class DataController {
     }
 
     /**
+     * Retrieves the list of available Shasthya Shebika (SS) ID prefixes.
+     * <p>
+     * This endpoint returns metadata for SS ID format (SS01-SS50) which can be used
+     * by the frontend for dropdown selection or validation purposes.
+     * The SS IDs follow the format SS01, SS02, ..., SS50, where each Shasthya Kormi
+     * can have up to 50 Shasthya Shebikas assigned.
+     * </p>
+     * <p>
+     * Access: SUPER_ADMIN, SHASTIYA_KORMI
+     * </p>
+     *
+     * @return A {@link SuccessResponse<String>} containing the list of SS ID prefixes (SS01-SS50).
+     */
+    @GetMapping("/meta/get-ss-prefix")
+    public SuccessResponse<String> getSsPrefixList() {
+        Logger.logInfo("In Data Controller, getting SS prefix list");
+        List<String> ssPrefixes = new java.util.ArrayList<>();
+        for (int i = 1; i <= 50; i++) {
+            ssPrefixes.add(String.format("SS%02d", i));
+        }
+        return new SuccessResponse<>(SuccessCode.GET_COUNTRY_CODES, ssPrefixes, HttpStatus.OK);
+    }
+
+    /**
      * Handles the request to retrieve a list of sub villages based on the criteria specified in {@link DataRequestDTO}.
      * <p>
      * This endpoint processes POST requests to fetch sub villages. The request body should contain the search criteria

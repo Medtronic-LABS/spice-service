@@ -21,21 +21,31 @@ public interface ShasthyaShebikaService {
     /**
      * <p>
      * Creates a new Shasthya Shebika (SS) with sub-village assignments.
+     * The shasthyaKormiId in assignmentDTO must reference a valid user.id from the user table
+     * (enforced by foreign key constraint).
      * </p>
      *
      * @param assignmentDTO The DTO containing SS details and sub-village IDs to assign.
+     *                      shasthyaKormiId must be a valid user.id.
      * @return ShasthyaShebikaDTO with created SS details including assigned sub-villages.
+     * @throws DataNotFoundException if the shasthyaKormiId doesn't exist in user table.
+     * @throws DataConflictException if SS ID is already assigned to this SK user or sub-villages are unavailable.
      */
     ShasthyaShebikaDTO createShasthyaShebika(ShasthyaShebikaAssignmentDTO assignmentDTO);
 
     /**
      * <p>
      * Updates an existing Shasthya Shebika (SS) and its sub-village assignments.
+     * The shasthyaKormiId in assignmentDTO must reference a valid user.id from the user table
+     * (enforced by foreign key constraint).
      * </p>
      *
      * @param id The ID of the SS to update.
      * @param assignmentDTO The DTO containing updated SS details and sub-village IDs.
+     *                      shasthyaKormiId must be a valid user.id.
      * @return ShasthyaShebikaDTO with updated SS details including assigned sub-villages.
+     * @throws DataNotFoundException if SS not found or shasthyaKormiId doesn't exist in user table.
+     * @throws DataConflictException if new SS ID/SK user combination conflicts or sub-villages are unavailable.
      */
     ShasthyaShebikaDTO updateShasthyaShebika(Long id, ShasthyaShebikaAssignmentDTO assignmentDTO);
 
@@ -45,10 +55,10 @@ public interface ShasthyaShebikaService {
      * grouped by SK user ID.
      * </p>
      *
-     * @param skUserIds List of Shastiya Kormi user IDs.
+     * @param shasthyaKormiIds List of Shastiya Kormi user IDs (must be valid user.id values).
      * @return Map where key is SK user ID and value is list of SS DTOs assigned to that SK.
      */
-    Map<Long, List<ShasthyaShebikaDTO>> getByShasthyaKormiId(List<Long> skUserIds);
+    Map<Long, List<ShasthyaShebikaDTO>> getByShasthyaKormiId(List<Long> shasthyaKormiIds);
 
     /**
      * <p>
@@ -77,10 +87,10 @@ public interface ShasthyaShebikaService {
      * </p>
      *
      * @param ssId The SS ID to check (e.g., "SS01", "SS02").
-     * @param skUserId The Shastiya Kormi user ID.
+     * @param shasthyaKormiId The Shastiya Kormi user ID (must be valid user.id).
      * @return true if the SS ID is available for this SK user, false otherwise.
      */
-    boolean isSsIdAvailableForSk(String ssId, Long skUserId);
+    boolean isSsIdAvailableForSk(String ssId, Long shasthyaKormiId);
 
     /**
      * <p>

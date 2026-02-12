@@ -12,11 +12,11 @@ import static org.mockito.Mockito.times;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
-import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
+import java.util.Set;
 
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -32,6 +32,8 @@ import org.modelmapper.ModelMapper;
 import com.mdtlabs.coreplatform.adminservice.repository.ShasthyaShebikaRepository;
 import com.mdtlabs.coreplatform.adminservice.repository.SsSubVillageRepository;
 import com.mdtlabs.coreplatform.adminservice.service.SubVillageService;
+import com.mdtlabs.coreplatform.adminservice.apiinterface.UserServiceApiInterface;
+import com.mdtlabs.coreplatform.commonservice.common.CommonUtil;
 import com.mdtlabs.coreplatform.commonservice.common.contexts.UserContextHolder;
 import com.mdtlabs.coreplatform.commonservice.common.contexts.UserSelectedTenantContextHolder;
 import com.mdtlabs.coreplatform.commonservice.common.exception.BadRequestException;
@@ -41,6 +43,8 @@ import com.mdtlabs.coreplatform.commonservice.common.model.dto.ShasthyaShebikaAs
 import com.mdtlabs.coreplatform.commonservice.common.model.dto.ShasthyaShebikaDTO;
 import com.mdtlabs.coreplatform.commonservice.common.model.dto.SubVillageDTO;
 import com.mdtlabs.coreplatform.commonservice.common.model.dto.UserContextDTO;
+import com.mdtlabs.coreplatform.commonservice.common.model.dto.UserResponseDTO;
+import com.mdtlabs.coreplatform.commonservice.common.model.entity.Role;
 import com.mdtlabs.coreplatform.commonservice.common.model.entity.ShasthyaShebika;
 import com.mdtlabs.coreplatform.commonservice.common.model.entity.SsSubVillage;
 
@@ -56,6 +60,10 @@ import com.mdtlabs.coreplatform.commonservice.common.model.entity.SsSubVillage;
 @MockitoSettings(strictness = Strictness.LENIENT)
 class ShasthyaShebikaServiceImplTest {
 
+    private static final String SUB_VILLAGE_1 = "Sub Village 1";
+
+    private static final String SHASTIYA_KORMI = "SHASTIYA_KORMI";
+
     @Mock
     private ShasthyaShebikaRepository shasthyaShebikaRepository;
 
@@ -67,6 +75,9 @@ class ShasthyaShebikaServiceImplTest {
 
     @Mock
     private ModelMapper modelMapper;
+
+    @Mock
+    private UserServiceApiInterface userServiceApiInterface;
 
     @InjectMocks
     private ShasthyaShebikaServiceImpl shasthyaShebikaService;
@@ -97,29 +108,42 @@ class ShasthyaShebikaServiceImplTest {
 
         subVillageDTO = new SubVillageDTO();
         subVillageDTO.setId(101L);
-        subVillageDTO.setName("Sub Village 1");
+        subVillageDTO.setName(SUB_VILLAGE_1);
         subVillageDTO.setCode("V001");
 
         userContextDTO = new UserContextDTO();
         userContextDTO.setId(1L);
+        
+        // Setup default mock for user validation
+        UserResponseDTO mockUser = new UserResponseDTO();
+        mockUser.setActive(true);
+        Role role = new Role();
+        role.setName(SHASTIYA_KORMI);
+        mockUser.setRoles(Set.of(role));
+        when(userServiceApiInterface.getUsersByTenantIds(any(), any(), any())).thenReturn(List.of(mockUser));
     }
 
     @Test
     void testCreateShasthyaShebika_Success() {
         try (MockedStatic<UserContextHolder> userContextHolderMock = org.mockito.Mockito.mockStatic(UserContextHolder.class);
-             MockedStatic<UserSelectedTenantContextHolder> tenantContextHolderMock = org.mockito.Mockito.mockStatic(UserSelectedTenantContextHolder.class)) {
+             MockedStatic<UserSelectedTenantContextHolder> tenantContextHolderMock = org.mockito.Mockito.mockStatic(UserSelectedTenantContextHolder.class);
+             MockedStatic<CommonUtil> commonUtilMock = org.mockito.Mockito.mockStatic(CommonUtil.class)) {
 
             userContextHolderMock.when(UserContextHolder::getUserDto).thenReturn(userContextDTO);
             tenantContextHolderMock.when(UserSelectedTenantContextHolder::get).thenReturn(1L);
+            commonUtilMock.when(CommonUtil::getAuthToken).thenReturn("Bearer test-token");
+            commonUtilMock.when(CommonUtil::getClient).thenReturn("web");
 
             when(shasthyaShebikaRepository.findBySsIdAndShasthyaKormiIdAndIsActiveTrueAndIsDeletedFalse("SS01", 1L))
                     .thenReturn(Optional.empty());
-            when(subVillageService.getSubVillageDetailsBySubVillageId(101L)).thenReturn(subVillageDTO);
-            when(subVillageService.getSubVillageDetailsBySubVillageId(102L)).thenReturn(subVillageDTO);
+            // Mock validation - getSubVillagesByIds is called for validation
+            SubVillageDTO subVillageDTO2 = new SubVillageDTO();
+            subVillageDTO2.setId(102L);
+            when(subVillageService.getSubVillagesByIds(List.of(101L, 102L)))
+                    .thenReturn(List.of(subVillageDTO, subVillageDTO2));
             when(ssSubVillageRepository.findBySubVillageIdInAndIsActiveTrueAndIsDeletedFalse(anyList()))
                     .thenReturn(Collections.emptyList());
             when(shasthyaShebikaRepository.save(any(ShasthyaShebika.class))).thenReturn(ssEntity);
-            when(subVillageService.getSubVillagesByIds(anyList())).thenReturn(List.of(subVillageDTO));
             when(modelMapper.map(any(ShasthyaShebika.class), any(Class.class))).thenReturn(new ShasthyaShebikaDTO());
 
             ShasthyaShebikaDTO result = shasthyaShebikaService.createShasthyaShebika(assignmentDTO);
@@ -140,10 +164,13 @@ class ShasthyaShebikaServiceImplTest {
     @Test
     void testCreateShasthyaShebika_SsIdAlreadyAssigned() {
         try (MockedStatic<UserContextHolder> userContextHolderMock = org.mockito.Mockito.mockStatic(UserContextHolder.class);
-             MockedStatic<UserSelectedTenantContextHolder> tenantContextHolderMock = org.mockito.Mockito.mockStatic(UserSelectedTenantContextHolder.class)) {
+             MockedStatic<UserSelectedTenantContextHolder> tenantContextHolderMock = org.mockito.Mockito.mockStatic(UserSelectedTenantContextHolder.class);
+             MockedStatic<CommonUtil> commonUtilMock = org.mockito.Mockito.mockStatic(CommonUtil.class)) {
 
             userContextHolderMock.when(UserContextHolder::getUserDto).thenReturn(userContextDTO);
             tenantContextHolderMock.when(UserSelectedTenantContextHolder::get).thenReturn(1L);
+            commonUtilMock.when(CommonUtil::getAuthToken).thenReturn("Bearer test-token");
+            commonUtilMock.when(CommonUtil::getClient).thenReturn("web");
 
             when(shasthyaShebikaRepository.findBySsIdAndShasthyaKormiIdAndIsActiveTrueAndIsDeletedFalse("SS01", 1L))
                     .thenReturn(Optional.of(ssEntity));
@@ -155,15 +182,21 @@ class ShasthyaShebikaServiceImplTest {
     @Test
     void testCreateShasthyaShebika_SubVillageAlreadyAssigned() {
         try (MockedStatic<UserContextHolder> userContextHolderMock = org.mockito.Mockito.mockStatic(UserContextHolder.class);
-             MockedStatic<UserSelectedTenantContextHolder> tenantContextHolderMock = org.mockito.Mockito.mockStatic(UserSelectedTenantContextHolder.class)) {
+             MockedStatic<UserSelectedTenantContextHolder> tenantContextHolderMock = org.mockito.Mockito.mockStatic(UserSelectedTenantContextHolder.class);
+             MockedStatic<CommonUtil> commonUtilMock = org.mockito.Mockito.mockStatic(CommonUtil.class)) {
 
             userContextHolderMock.when(UserContextHolder::getUserDto).thenReturn(userContextDTO);
             tenantContextHolderMock.when(UserSelectedTenantContextHolder::get).thenReturn(1L);
+            commonUtilMock.when(CommonUtil::getAuthToken).thenReturn("Bearer test-token");
+            commonUtilMock.when(CommonUtil::getClient).thenReturn("web");
 
             when(shasthyaShebikaRepository.findBySsIdAndShasthyaKormiIdAndIsActiveTrueAndIsDeletedFalse("SS01", 1L))
                     .thenReturn(Optional.empty());
-            when(subVillageService.getSubVillageDetailsBySubVillageId(101L)).thenReturn(subVillageDTO);
-            when(subVillageService.getSubVillageDetailsBySubVillageId(102L)).thenReturn(subVillageDTO);
+            // Mock validation - getSubVillagesByIds is called for validation
+            SubVillageDTO subVillageDTO2 = new SubVillageDTO();
+            subVillageDTO2.setId(102L);
+            when(subVillageService.getSubVillagesByIds(List.of(101L, 102L)))
+                    .thenReturn(List.of(subVillageDTO, subVillageDTO2));
 
             SsSubVillage existingAssignment = new SsSubVillage();
             existingAssignment.setSubVillageId(101L);
@@ -185,12 +218,14 @@ class ShasthyaShebikaServiceImplTest {
             when(shasthyaShebikaRepository.findByIdAndIsActiveTrueAndIsDeletedFalse(1L)).thenReturn(ssEntity);
             when(ssSubVillageRepository.findSubVillageIdsByShasthyaShebikaId(1L))
                     .thenReturn(Collections.emptyList());
-            when(subVillageService.getSubVillageDetailsBySubVillageId(101L)).thenReturn(subVillageDTO);
-            when(subVillageService.getSubVillageDetailsBySubVillageId(102L)).thenReturn(subVillageDTO);
+            // Mock validation - getSubVillagesByIds is called for validation
+            SubVillageDTO subVillageDTO2 = new SubVillageDTO();
+            subVillageDTO2.setId(102L);
+            when(subVillageService.getSubVillagesByIds(List.of(101L, 102L)))
+                    .thenReturn(List.of(subVillageDTO, subVillageDTO2));
             when(ssSubVillageRepository.findBySubVillageIdInAndIsActiveTrueAndIsDeletedFalse(anyList()))
                     .thenReturn(Collections.emptyList());
             when(shasthyaShebikaRepository.save(any(ShasthyaShebika.class))).thenReturn(ssEntity);
-            when(subVillageService.getSubVillagesByIds(anyList())).thenReturn(List.of(subVillageDTO));
             when(modelMapper.map(any(ShasthyaShebika.class), any(Class.class))).thenReturn(new ShasthyaShebikaDTO());
 
             ShasthyaShebikaDTO result = shasthyaShebikaService.updateShasthyaShebika(1L, assignmentDTO);
@@ -209,15 +244,15 @@ class ShasthyaShebikaServiceImplTest {
 
     @Test
     void testGetByShasthyaKormiId_Success() {
-        List<Long> skUserIds = List.of(1L, 2L);
-        when(shasthyaShebikaRepository.findByShasthyaKormiIdInAndIsActiveTrueAndIsDeletedFalse(skUserIds))
+        List<Long> shasthyaKormiIds = List.of(1L, 2L);
+        when(shasthyaShebikaRepository.findByShasthyaKormiIdInAndIsActiveTrueAndIsDeletedFalse(shasthyaKormiIds))
                 .thenReturn(List.of(ssEntity));
         when(ssSubVillageRepository.findSubVillageIdsByShasthyaShebikaId(1L))
                 .thenReturn(Collections.emptyList());
         when(subVillageService.getSubVillagesByIds(anyList())).thenReturn(Collections.emptyList());
         when(modelMapper.map(any(ShasthyaShebika.class), any(Class.class))).thenReturn(new ShasthyaShebikaDTO());
 
-        Map<Long, List<ShasthyaShebikaDTO>> result = shasthyaShebikaService.getByShasthyaKormiId(skUserIds);
+        Map<Long, List<ShasthyaShebikaDTO>> result = shasthyaShebikaService.getByShasthyaKormiId(shasthyaKormiIds);
 
         assertNotNull(result);
         assertEquals(2, result.size());
@@ -383,7 +418,9 @@ class ShasthyaShebikaServiceImplTest {
 
             when(shasthyaShebikaRepository.findBySsIdAndShasthyaKormiIdAndIsActiveTrueAndIsDeletedFalse("SS01", 1L))
                     .thenReturn(Optional.empty());
-            when(subVillageService.getSubVillageDetailsBySubVillageId(101L)).thenReturn(null);
+            // Return only one sub-village when two are requested - validation should fail
+            when(subVillageService.getSubVillagesByIds(List.of(101L, 102L)))
+                    .thenReturn(List.of(subVillageDTO)); // Only returning 101, missing 102
 
             assertThrows(DataNotFoundException.class, () -> shasthyaShebikaService.createShasthyaShebika(assignmentDTO));
         }
@@ -406,12 +443,13 @@ class ShasthyaShebikaServiceImplTest {
             when(ssSubVillageRepository.findByShasthyaShebikaIdAndIsActiveTrueAndIsDeletedFalse(1L))
                     .thenReturn(Collections.emptyList());
             // Mock sub-village validation
-            when(subVillageService.getSubVillageDetailsBySubVillageId(101L)).thenReturn(subVillageDTO);
-            when(subVillageService.getSubVillageDetailsBySubVillageId(102L)).thenReturn(subVillageDTO);
+            SubVillageDTO subVillageDTO2 = new SubVillageDTO();
+            subVillageDTO2.setId(102L);
+            when(subVillageService.getSubVillagesByIds(List.of(101L, 102L)))
+                    .thenReturn(List.of(subVillageDTO, subVillageDTO2));
             when(ssSubVillageRepository.findBySubVillageIdInAndIsActiveTrueAndIsDeletedFalse(anyList()))
                     .thenReturn(Collections.emptyList());
             when(shasthyaShebikaRepository.save(any(ShasthyaShebika.class))).thenReturn(ssEntity);
-            when(subVillageService.getSubVillagesByIds(anyList())).thenReturn(List.of(subVillageDTO));
             when(modelMapper.map(any(ShasthyaShebika.class), any(Class.class))).thenReturn(new ShasthyaShebikaDTO());
 
             ShasthyaShebikaDTO result = shasthyaShebikaService.updateShasthyaShebika(1L, assignmentDTO);
@@ -435,13 +473,15 @@ class ShasthyaShebikaServiceImplTest {
                     .thenReturn(List.of(101L));
 
             // New assignments: [102L] (removing 101L, adding 102L)
+            SubVillageDTO subVillageDTO102 = new SubVillageDTO();
+            subVillageDTO102.setId(102L);
             assignmentDTO.setSubVillageIds(List.of(102L));
-            when(subVillageService.getSubVillageDetailsBySubVillageId(102L)).thenReturn(subVillageDTO);
+            when(subVillageService.getSubVillagesByIds(List.of(102L)))
+                    .thenReturn(List.of(subVillageDTO102));
             when(ssSubVillageRepository.findBySubVillageIdInAndIsActiveTrueAndIsDeletedFalse(List.of(102L)))
                     .thenReturn(Collections.emptyList());
             when(shasthyaShebikaRepository.save(any(ShasthyaShebika.class))).thenReturn(ssEntity);
             when(ssSubVillageRepository.saveAll(anyList())).thenReturn(Collections.emptyList());
-            when(subVillageService.getSubVillagesByIds(anyList())).thenReturn(List.of(subVillageDTO));
             when(modelMapper.map(any(ShasthyaShebika.class), any(Class.class))).thenReturn(new ShasthyaShebikaDTO());
 
             ShasthyaShebikaDTO result = shasthyaShebikaService.updateShasthyaShebika(1L, assignmentDTO);
@@ -463,8 +503,11 @@ class ShasthyaShebikaServiceImplTest {
             when(shasthyaShebikaRepository.findByIdAndIsActiveTrueAndIsDeletedFalse(1L)).thenReturn(ssEntity);
             when(ssSubVillageRepository.findSubVillageIdsByShasthyaShebikaId(1L))
                     .thenReturn(Collections.emptyList());
-            when(subVillageService.getSubVillageDetailsBySubVillageId(101L)).thenReturn(subVillageDTO);
-            when(subVillageService.getSubVillageDetailsBySubVillageId(102L)).thenReturn(subVillageDTO);
+            // Mock sub-village validation
+            SubVillageDTO subVillageDTO2 = new SubVillageDTO();
+            subVillageDTO2.setId(102L);
+            when(subVillageService.getSubVillagesByIds(List.of(101L, 102L)))
+                    .thenReturn(List.of(subVillageDTO, subVillageDTO2));
 
             SsSubVillage existingAssignment = new SsSubVillage();
             existingAssignment.setSubVillageId(102L);
@@ -522,7 +565,7 @@ class ShasthyaShebikaServiceImplTest {
     }
 
     @Test
-    void testIsSsIdAvailableForSk_NullSkUserId() {
+    void testIsSsIdAvailableForSk_NullShasthyaKormiId() {
         boolean result = shasthyaShebikaService.isSsIdAvailableForSk("SS01", null);
 
         assertFalse(result);

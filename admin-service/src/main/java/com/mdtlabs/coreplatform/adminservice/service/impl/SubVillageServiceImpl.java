@@ -6,7 +6,6 @@ import java.util.List;
 import java.util.Map;
 import java.util.Objects;
 import java.util.regex.Pattern;
-import java.util.stream.Collectors;
 
 import org.modelmapper.ModelMapper;
 import org.modelmapper.TypeToken;
@@ -15,7 +14,6 @@ import org.springframework.stereotype.Service;
 import com.mdtlabs.coreplatform.adminservice.model.dto.DataRequestDTO;
 import com.mdtlabs.coreplatform.adminservice.repository.SubVillageRepository;
 import com.mdtlabs.coreplatform.adminservice.service.SubVillageService;
-import com.mdtlabs.coreplatform.commonservice.common.Constants;
 import com.mdtlabs.coreplatform.commonservice.common.model.dto.SubVillageDTO;
 import com.mdtlabs.coreplatform.commonservice.common.model.entity.SubVillage;
 
@@ -184,7 +182,6 @@ public class SubVillageServiceImpl implements SubVillageService {
         List<Object[]> results = subVillageRepository.getSubVillagesByIds(ids);
         List<SubVillageDTO> subVillageResponse = new ArrayList<>();
         if (!Objects.isNull(results) && !results.isEmpty()) {
-            ModelMapper mapper = new ModelMapper();
             for (Object[] result : results) {
                 SubVillageDTO dto = new SubVillageDTO();
                 dto.setId((Long) result[0]);

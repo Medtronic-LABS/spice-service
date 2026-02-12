@@ -8,12 +8,17 @@ import com.mdtlabs.coreplatform.spiceservice.common.dto.MedicationDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.RegionCustomizationDTO;
 import org.springframework.cloud.openfeign.FeignClient;
 
+import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestHeader;
 
 import com.mdtlabs.coreplatform.commonservice.common.Constants;
+import com.mdtlabs.coreplatform.commonservice.common.model.dto.ShasthyaShebikaAssignmentDTO;
+import com.mdtlabs.coreplatform.commonservice.common.model.dto.ShasthyaShebikaDTO;
+import com.mdtlabs.coreplatform.commonservice.common.model.dto.SubVillageDTO;
 import com.mdtlabs.coreplatform.commonservice.common.model.dto.VillageDTO;
 import com.mdtlabs.coreplatform.commonservice.common.model.dto.SubVillageDTO;
 import com.mdtlabs.coreplatform.commonservice.common.model.entity.ClinicalWorkflow;
@@ -257,7 +262,108 @@ public interface AdminServiceApiInterface {
                                                        @RequestBody List<Long> ids);
 
     /**
+     * Creates a new Shasthya Shebika (SS) with sub-village assignments.
      * <p>
+     * This method communicates with the admin-service to create a new SS record
+     * along with assigning multiple sub-villages to the SS.
+     * </p>
+     * <p>
+     * Requirements:
+     * - assignmentDTO.shasthyaKormiId must reference a valid user.id from the user table (FK constraint)
+     * - SS ID must be unique per SK user
+     * - Sub-villages must be available (not assigned to another SS)
+     * </p>
+     *
+     * @param authorization The authorization token provided in the "Authorization" header.
+     * @param tenantId      The tenant ID provided in the "TenantId" header.
+     * @param assignmentDTO The DTO containing SS details and sub-village assignments.
+     *                      shasthyaKormiId must be a valid user.id.
+     * @return A {@link ShasthyaShebikaDTO} representing the created Shasthya Shebika with assigned sub-villages.
+     */
+    @PostMapping("/shasthya-shebika/create")
+    ShasthyaShebikaDTO createShasthyaShebika(@RequestHeader(Constants.AUTHORIZATION) String authorization,
+                                             @RequestHeader(Constants.HEADER_TENANT_ID) Long tenantId,
+                                             @RequestBody ShasthyaShebikaAssignmentDTO assignmentDTO);
+
+    /**
+     * Updates an existing Shasthya Shebika (SS) and reassigns sub-villages.
+     * <p>
+     * This method communicates with the admin-service to update SS details
+     * and reassign sub-villages to the SS.
+     * </p>
+     * <p>
+     * Requirements:
+     * - assignmentDTO.shasthyaKormiId must reference a valid user.id from the user table (FK constraint)
+     * - If SS ID or SK user ID is changed, the new combination must be unique
+     * - Sub-villages must be available (not assigned to another SS)
+     * </p>
+     *
+     * @param authorization The authorization token provided in the "Authorization" header.
+     * @param tenantId      The tenant ID provided in the "TenantId" header.
+     * @param id            The unique identifier of the SS to update.
+     * @param assignmentDTO The DTO containing updated SS details and new sub-village assignments.
+     *                      shasthyaKormiId must be a valid user.id.
+     * @return A {@link ShasthyaShebikaDTO} representing the updated Shasthya Shebika with current sub-village assignments.
+     */
+    @PutMapping("/shasthya-shebika/update/{id}")
+    ShasthyaShebikaDTO updateShasthyaShebika(@RequestHeader(Constants.AUTHORIZATION) String authorization,
+                                             @RequestHeader(Constants.HEADER_TENANT_ID) Long tenantId,
+                                             @PathVariable("id") Long id,
+                                             @RequestBody ShasthyaShebikaAssignmentDTO assignmentDTO);
+
+    /**
+     * Removes (soft deletes) one or more Shasthya Shebikas (SS).
+     * <p>
+     * This method communicates with the admin-service to perform a soft delete
+     * operation on the specified SS records.
+     * </p>
+     *
+     * @param authorization The authorization token provided in the "Authorization" header.
+     * @param tenantId      The tenant ID provided in the "TenantId" header.
+     * @param ssIds         List of SS IDs to remove (soft delete).
+     * @return A void response indicating successful deletion.
+     */
+    @PutMapping("/shasthya-shebika/remove")
+    Void removeShasthyaShebika(@RequestHeader(Constants.AUTHORIZATION) String authorization,
+                               @RequestHeader(Constants.HEADER_TENANT_ID) Long tenantId,
+                               @RequestBody List<Long> ssIds);
+
+    /**
+     * Retrieves all Shasthya Shebikas (SS) assigned to the given Shasthya Kormi (SK) user IDs.
+     * <p>
+     * This method communicates with the admin-service to retrieve SS records for multiple SK users.
+     * Results are grouped by SK user ID.
+     * </p>
+     *
+     * @param authorization    The authorization token provided in the "Authorization" header.
+     * @param tenantId         The tenant ID provided in the "TenantId" header.
+     * @param shasthyaKormiIds List of Shasthya Kormi user IDs to fetch SS for.
+     * @return A {@link Map} where key is SK user ID and value is list of {@link ShasthyaShebikaDTO} assigned to that SK.
+     */
+    @PostMapping("/shasthya-shebika/by-shasthya-kormi-id")
+    Map<Long, List<ShasthyaShebikaDTO>> getShasthyaShebikasByShasthyaKormiId(
+            @RequestHeader(Constants.AUTHORIZATION) String authorization,
+            @RequestHeader(Constants.HEADER_TENANT_ID) Long tenantId,
+            @RequestBody List<Long> shasthyaKormiIds);
+
+    /**
+     * Retrieves all sub-villages assigned to a specific Shasthya Shebika (SS).
+     * <p>
+     * This method communicates with the admin-service to retrieve detailed information
+     * about all sub-villages currently assigned to the specified SS.
+     * </p>
+     *
+     * @param authorization The authorization token provided in the "Authorization" header.
+     * @param tenantId      The tenant ID provided in the "TenantId" header.
+     * @param id            The unique identifier of the Shasthya Shebika.
+     * @return A {@link List} of {@link SubVillageDTO} representing all sub-villages assigned to the SS.
+     */
+    @GetMapping("/shasthya-shebika/{id}/sub-villages")
+    List<SubVillageDTO> getSubVillagesByShasthyaShebikaId(@RequestHeader(Constants.AUTHORIZATION) String authorization,
+                                                          @RequestHeader(Constants.HEADER_TENANT_ID) Long tenantId,
+                                                          @PathVariable("id") Long id);
+     
+     /**                                                     * <p>
      * This method used to get all sub villages based on the village IDs
      * </p>
      *
