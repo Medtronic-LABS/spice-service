@@ -314,9 +314,9 @@ public class AdminController {
      */
     @PostMapping("/healthfacility/user-add")
     public SuccessResponse<UserResponseDTO> addHealthFacilityUser(@RequestBody UserRequestDTO user) {
-        healthFacilityService.addHealthFacilityUser(user);
+        UserResponseDTO createdUser = healthFacilityService.addHealthFacilityUser(user);
         return new SuccessResponse<>(Objects.isNull(user.getTenantId()) ? SuccessCode.SUPER_ADMIN_SAVE : SuccessCode.HEALTH_FACILITY_ADMIN_SAVE,
-                HttpStatus.CREATED);
+                createdUser, HttpStatus.CREATED);
     }
 
     /**

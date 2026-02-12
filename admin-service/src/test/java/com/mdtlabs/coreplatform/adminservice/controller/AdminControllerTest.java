@@ -22,6 +22,7 @@ import static org.mockito.Mockito.doNothing;
 import static org.mockito.Mockito.when;
 
 import com.mdtlabs.coreplatform.adminservice.message.SuccessResponse;
+import com.mdtlabs.coreplatform.commonservice.common.SuccessMessage;
 import com.mdtlabs.coreplatform.adminservice.model.dto.ChiefdomDTO;
 import com.mdtlabs.coreplatform.adminservice.model.dto.ChiefdomRequestDTO;
 import com.mdtlabs.coreplatform.adminservice.model.dto.DistrictDTO;
@@ -222,10 +223,14 @@ class AdminControllerTest {
         SuccessResponse<UserResponseDTO> response = adminController.addHealthFacilityUser(request);
         assertNotNull(response);
         assertEquals(HttpStatus.CREATED, response.getStatusCode());
+        assertNotNull(((SuccessMessage<UserResponseDTO>) response.getBody()).getEntity());
+        assertEquals(userResponse, ((SuccessMessage<UserResponseDTO>) response.getBody()).getEntity());
         request.setTenantId(TestConstants.ONE);
         response = adminController.addHealthFacilityUser(request);
         assertNotNull(response);
         assertEquals(HttpStatus.CREATED, response.getStatusCode());
+        assertNotNull(((SuccessMessage<UserResponseDTO>) response.getBody()).getEntity());
+        assertEquals(userResponse, ((SuccessMessage<UserResponseDTO>) response.getBody()).getEntity());
     }
 
     @Test
