@@ -9,12 +9,13 @@ import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
 import java.util.regex.Pattern;
-
-import org.modelmapper.ModelMapper;
-import org.springframework.stereotype.Service;
-import org.springframework.transaction.annotation.Transactional;
 import java.util.stream.Collectors;
 
+import feign.FeignException;
+import org.modelmapper.ModelMapper;
+import org.springframework.http.ResponseEntity;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 import com.mdtlabs.coreplatform.adminservice.apiinterface.UserServiceApiInterface;
 import com.mdtlabs.coreplatform.adminservice.repository.ShasthyaShebikaRepository;
@@ -22,6 +23,7 @@ import com.mdtlabs.coreplatform.adminservice.repository.SsSubVillageRepository;
 import com.mdtlabs.coreplatform.adminservice.service.SubVillageService;
 import com.mdtlabs.coreplatform.adminservice.shasthyashebika.service.ShasthyaShebikaService;
 import com.mdtlabs.coreplatform.commonservice.common.CommonUtil;
+import com.mdtlabs.coreplatform.commonservice.common.SuccessMessage;
 import com.mdtlabs.coreplatform.commonservice.common.contexts.UserContextHolder;
 import com.mdtlabs.coreplatform.commonservice.common.contexts.UserSelectedTenantContextHolder;
 import com.mdtlabs.coreplatform.commonservice.common.exception.BadRequestException;
@@ -32,7 +34,6 @@ import com.mdtlabs.coreplatform.commonservice.common.model.dto.ShasthyaShebikaDT
 import com.mdtlabs.coreplatform.commonservice.common.model.dto.SubVillageDTO;
 import com.mdtlabs.coreplatform.commonservice.common.model.dto.UserContextDTO;
 import com.mdtlabs.coreplatform.commonservice.common.model.dto.UserResponseDTO;
-import com.mdtlabs.coreplatform.commonservice.common.model.dto.SearchRequestDTO;
 import com.mdtlabs.coreplatform.commonservice.common.model.entity.ShasthyaShebika;
 import com.mdtlabs.coreplatform.commonservice.common.model.entity.SsSubVillage;
 
@@ -68,7 +69,7 @@ public class ShasthyaShebikaServiceImpl implements ShasthyaShebikaService {
         this.modelMapper = modelMapper;
         this.userServiceApiInterface = userServiceApiInterface;
     }
-    
+
     /**
      * Validates that a Shasthya Kormi user exists in the system.
      * This method verifies:
@@ -92,31 +93,27 @@ public class ShasthyaShebikaServiceImpl implements ShasthyaShebikaService {
 
         try {
             // Create search request with user ID
-            SearchRequestDTO request = new SearchRequestDTO();
-            request.setId(shasthyaKormiId);
-            
             // Call user service to get user details
-            List<UserResponseDTO> users = userServiceApiInterface.getUsersByTenantIds(
-                    CommonUtil.getAuthToken(), 
-                    CommonUtil.getClient(), 
-                    request);
-            
+            ResponseEntity<SuccessMessage<UserResponseDTO>> response = userServiceApiInterface
+                    .getUserById(CommonUtil.getAuthToken(), CommonUtil.getClient(),
+                            Long.valueOf(shasthyaKormiId));
+
             // Verify user exists
-            if (users == null || users.isEmpty()) {
+            if (response == null || response.getBody() == null || response.getBody().getEntity() == null) {
                 throw new DataNotFoundException(1010, "Shasthya Kormi user not found with ID: " + shasthyaKormiId);
             }
-            
-            UserResponseDTO user = users.get(0);
-            
+
+            UserResponseDTO user = modelMapper.map(response.getBody().getEntity(), UserResponseDTO.class);
+
             // Verify user is active
             if (!user.isActive()) {
                 throw new DataNotFoundException(1010, "Shasthya Kormi user is not active");
             }
-            
+
             // Verify user has SHASTIYA_KORMI role
             boolean hasShasthyaKormiRole = user.getRoles() != null && user.getRoles().stream()
                     .anyMatch(role -> SHASTIYA_KORMI.equals(role.getName()));
-            
+
             if (!hasShasthyaKormiRole) {
                 throw new BadRequestException(1011, "User does not have SHASTIYA_KORMI role");
             }
@@ -124,7 +121,13 @@ public class ShasthyaShebikaServiceImpl implements ShasthyaShebikaService {
         } catch (DataNotFoundException | BadRequestException e) {
             // Re-throw our custom exceptions
             throw e;
-        } catch (Exception e) {
+        } catch (FeignException e) {
+            // Handle Feign-specific exceptions
+            if (e.status() == 404) {
+                throw new DataNotFoundException(1010, "Shasthya Kormi user not found with ID: " + shasthyaKormiId);
+            }
+                throw new DataNotFoundException(1010, "Failed to validate Shasthya Kormi user: " + e.getMessage());
+        }catch (Exception e) {
             // Wrap any other exception (like Feign exceptions) in DataNotFoundException
             throw new DataNotFoundException(1010, "Failed to validate Shasthya Kormi user: " + e.getMessage());
         }
@@ -138,7 +141,7 @@ public class ShasthyaShebikaServiceImpl implements ShasthyaShebikaService {
     public ShasthyaShebikaDTO createShasthyaShebika(ShasthyaShebikaAssignmentDTO assignmentDTO) {
         // 0. Validate input DTO
         validateAssignmentDTO(assignmentDTO);
-        
+
         // 1. Validate SS ID format (SS01-SS50)
         validateSsId(assignmentDTO.getSsId());
 
@@ -169,7 +172,7 @@ public class ShasthyaShebikaServiceImpl implements ShasthyaShebikaService {
         ss.setShasthyaKormiId(assignmentDTO.getShasthyaKormiId());
         ss.setActive(true);
         ss.setDeleted(false);
-        
+
         // Set tenant and audit fields
         Long tenantId = UserSelectedTenantContextHolder.get();
         Long userId = getUserIdFromContext();
@@ -196,7 +199,6 @@ public class ShasthyaShebikaServiceImpl implements ShasthyaShebikaService {
     public ShasthyaShebikaDTO updateShasthyaShebika(Long id, ShasthyaShebikaAssignmentDTO assignmentDTO) {
         // 0. Validate input
         validateAssignmentDTO(assignmentDTO);
-        
         // 1. Find existing SS
         ShasthyaShebika existingSs = shasthyaShebikaRepository.findByIdAndIsActiveTrueAndIsDeletedFalse(id);
         if (existingSs == null) {
@@ -221,7 +223,7 @@ public class ShasthyaShebikaServiceImpl implements ShasthyaShebikaService {
         // 4. Validate sub-villages if provided
         if (assignmentDTO.getSubVillageIds() != null && !assignmentDTO.getSubVillageIds().isEmpty()) {
             validateSubVillagesExist(assignmentDTO.getSubVillageIds());
-            
+
             // Get currently assigned sub-villages for this SS
             List<SsSubVillage> currentAssignments = ssSubVillageRepository
                     .findByShasthyaShebikaIdAndIsActiveTrueAndIsDeletedFalse(id);
@@ -296,7 +298,7 @@ public class ShasthyaShebikaServiceImpl implements ShasthyaShebikaService {
                 .collect(Collectors.groupingBy(
                         SsSubVillage::getShasthyaShebikaId,
                         Collectors.mapping(SsSubVillage::getSubVillageId, Collectors.toList())
-                ));
+                    ));
 
         // Build DTOs with sub-villages
         for (ShasthyaShebika ss : ssList) {
@@ -437,7 +439,7 @@ public class ShasthyaShebikaServiceImpl implements ShasthyaShebikaService {
                     : subVillages.stream()
                         .map(SubVillageDTO::getId)
                         .collect(Collectors.toSet());
-            
+
             List<Long> missingIds = subVillageIds.stream()
                     .filter(id -> !foundIds.contains(id))
                     .collect(Collectors.toList());
@@ -449,8 +451,8 @@ public class ShasthyaShebikaServiceImpl implements ShasthyaShebikaService {
     /**
      * Assigns sub-villages to an SS.
      *
-     * @param ssId           The SS ID.
-     * @param subVillageIds  List of sub-village IDs to assign.
+     * @param ssId          The SS ID.
+     * @param subVillageIds List of sub-village IDs to assign.
      */
     private void assignSubVillagesToSs(Long ssId, List<Long> subVillageIds) {
         if (subVillageIds == null || subVillageIds.isEmpty()) {
@@ -487,8 +489,8 @@ public class ShasthyaShebikaServiceImpl implements ShasthyaShebikaService {
      * Removes old assignments and creates new ones.
      * Optimized with HashSet for O(1) lookups.
      *
-     * @param ssId           The SS ID.
-     * @param subVillageIds  List of new sub-village IDs to assign.
+     * @param ssId          The SS ID.
+     * @param subVillageIds List of new sub-village IDs to assign.
      */
     private void updateSubVillageAssignments(Long ssId, List<Long> subVillageIds) {
         // Get current sub-village IDs using projection query (performance optimization)
@@ -537,7 +539,8 @@ public class ShasthyaShebikaServiceImpl implements ShasthyaShebikaService {
     /**
      * Gets sub-village IDs assigned to an SS.
      * <p>
-     * Uses projection query for better performance (only retrieves IDs, not full entities).
+     * Uses projection query for better performance (only retrieves IDs, not full
+     * entities).
      * </p>
      *
      * @param ssId The SS ID.
@@ -550,8 +553,9 @@ public class ShasthyaShebikaServiceImpl implements ShasthyaShebikaService {
     /**
      * Builds a ShasthyaShebikaDTO from entity with sub-villages.
      *
-     * @param ss             The ShasthyaShebika entity.
-     * @param subVillageIds  List of sub-village IDs (optional, if null will be fetched).
+     * @param ss            The ShasthyaShebika entity.
+     * @param subVillageIds List of sub-village IDs (optional, if null will be
+     *                      fetched).
      * @return ShasthyaShebikaDTO with sub-villages populated.
      */
     private ShasthyaShebikaDTO buildShasthyaShebikaDTO(ShasthyaShebika ss, List<Long> subVillageIds) {
@@ -567,7 +571,8 @@ public class ShasthyaShebikaServiceImpl implements ShasthyaShebikaService {
             }
         }
 
-        // Note: shasthyaKormiName will be populated at controller level via UserServiceApiInterface
+        // Note: shasthyaKormiName will be populated at controller level via
+        // UserServiceApiInterface
         // if needed for display purposes
 
         return dto;
@@ -608,4 +613,3 @@ public class ShasthyaShebikaServiceImpl implements ShasthyaShebikaService {
         }
     }
 }
-

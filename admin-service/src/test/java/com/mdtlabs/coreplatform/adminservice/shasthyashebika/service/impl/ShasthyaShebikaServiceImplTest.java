@@ -28,6 +28,9 @@ import org.mockito.junit.jupiter.MockitoExtension;
 import org.mockito.junit.jupiter.MockitoSettings;
 import org.mockito.quality.Strictness;
 import org.modelmapper.ModelMapper;
+import org.springframework.http.ResponseEntity;
+
+import com.mdtlabs.coreplatform.commonservice.common.SuccessMessage;
 
 import com.mdtlabs.coreplatform.adminservice.repository.ShasthyaShebikaRepository;
 import com.mdtlabs.coreplatform.adminservice.repository.SsSubVillageRepository;
@@ -59,6 +62,10 @@ import com.mdtlabs.coreplatform.commonservice.common.model.entity.SsSubVillage;
 @ExtendWith(MockitoExtension.class)
 @MockitoSettings(strictness = Strictness.LENIENT)
 class ShasthyaShebikaServiceImplTest {
+
+    private static final String AUTH_TOKEN = "Bearer test-token";
+    
+    private static final String CLIENT = "web";
 
     private static final String SUB_VILLAGE_1 = "Sub Village 1";
 
@@ -116,11 +123,18 @@ class ShasthyaShebikaServiceImplTest {
         
         // Setup default mock for user validation
         UserResponseDTO mockUser = new UserResponseDTO();
+        mockUser.setFirstName("Test");
+        mockUser.setLastName("User");
         mockUser.setActive(true);
         Role role = new Role();
         role.setName(SHASTIYA_KORMI);
         mockUser.setRoles(Set.of(role));
-        when(userServiceApiInterface.getUsersByTenantIds(any(), any(), any())).thenReturn(List.of(mockUser));
+
+        SuccessMessage<UserResponseDTO> successMessage = new SuccessMessage<>(true, "Success", mockUser, null, 200, null);
+        ResponseEntity<SuccessMessage<UserResponseDTO>> response = ResponseEntity.ok(successMessage);
+
+        when(userServiceApiInterface.getUserById(any(), any(), anyLong())).thenReturn(response);
+        when(modelMapper.map(any(), any())).thenReturn(mockUser);
     }
 
     @Test

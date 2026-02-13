@@ -10,7 +10,8 @@ import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestHeader;
-
+import com.mdtlabs.coreplatform.adminservice.model.dto.SuccessResponse;
+import com.mdtlabs.coreplatform.commonservice.common.SuccessMessage;
 
 import com.mdtlabs.coreplatform.commonservice.common.Constants;
 import com.mdtlabs.coreplatform.commonservice.common.model.dto.OrganizationDTO;
@@ -30,6 +31,23 @@ import org.springframework.web.bind.annotation.RequestParam;
  */
 @FeignClient(name = "user-service", url = "${app.user-service}")
 public interface UserServiceApiInterface {
+
+
+    /**
+     * <p>
+     * Fetches a user by their ID.
+     * This method takes a user ID as a parameter, uses the userService to fetch the
+     * user details, and returns a success response.
+     * </p>
+     *
+     * @param userId The ID of the user to be fetched.
+     * @return A SuccessResponse containing the UserResponseDTO of the fetched user
+     *         and the HTTP status.
+     */
+    @PostMapping("user/details/{id}")
+    public ResponseEntity<SuccessMessage<UserResponseDTO>> getUserById(
+            @RequestHeader(Constants.AUTHORIZATION) String authorization,
+            @RequestHeader(Constants.CLIENT) String client, @PathVariable(Constants.ID) Long userId);
 
     /**
      * Adds a new administrator user.

@@ -6,7 +6,6 @@ import java.util.Map;
 import jakarta.validation.Valid;
 
 import org.springframework.http.HttpStatus;
-import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
@@ -30,10 +29,17 @@ import com.mdtlabs.coreplatform.commonservice.common.model.dto.SubVillageDTO;
  * It also manages sub-village assignments for each SS.
  * </p>
  * <p>
- * Security: Endpoints are protected by role-based access control:
- * - SUPER_ADMIN: Full access to all operations
- * - SHASTIYA_KORMI: Read-only access to view SS and sub-villages
+ * Security: Endpoints are protected by role-based access control enforced through the
+ * {@code api_role_permission} table (not {@code @PreAuthorize} annotations). The permission
+ * mappings are as follows:
  * </p>
+ * <ul>
+ *   <li>POST /shasthya-shebika/create — SUPER_ADMIN</li>
+ *   <li>PUT  /shasthya-shebika/update/{id} — SUPER_ADMIN</li>
+ *   <li>PUT  /shasthya-shebika/remove — SUPER_ADMIN</li>
+ *   <li>POST /shasthya-shebika/by-shasthya-kormi-id — SUPER_ADMIN, SHASTIYA_KORMI</li>
+ *   <li>GET  /shasthya-shebika/{id}/sub-villages — SUPER_ADMIN, SHASTIYA_KORMI</li>
+ * </ul>
  *
  * @author UHIS Team
  * @since Feb 10, 2026
@@ -72,7 +78,6 @@ public class ShasthyaShebikaController {
      * @return An {@link ApiResponse} containing the created {@link ShasthyaShebikaDTO}
      *         with assigned sub-villages and HTTP status CREATED.
      */
-    @PreAuthorize("hasRole('SUPER_ADMIN')")
     @PostMapping("/create")
     public ApiResponse<ShasthyaShebikaDTO> createShasthyaShebika(
             @Valid @RequestBody ShasthyaShebikaAssignmentDTO assignmentDTO) {
@@ -115,7 +120,6 @@ public class ShasthyaShebikaController {
      * @return An {@link ApiResponse} containing the updated {@link ShasthyaShebikaDTO}
      *         with current sub-village assignments and HTTP status OK.
      */
-    @PreAuthorize("hasRole('SUPER_ADMIN')")
     @PutMapping("/update/{id}")
     public ApiResponse<ShasthyaShebikaDTO> updateShasthyaShebika(
             @PathVariable("id") Long id,
@@ -152,7 +156,6 @@ public class ShasthyaShebikaController {
      *         - Value: List of {@link ShasthyaShebikaDTO} assigned to that SK
      *         Returns empty list for SK users with no assigned SS.
      */
-    @PreAuthorize("hasAnyRole('SUPER_ADMIN', 'SHASTIYA_KORMI')")
     @PostMapping("/by-shasthya-kormi-id")
     public ApiResponse<Map<Long, List<ShasthyaShebikaDTO>>> getByShasthyaKormiId(
             @RequestBody List<Long> shasthyaKormiIds) {
@@ -189,7 +192,6 @@ public class ShasthyaShebikaController {
      *         representing all sub-villages assigned to the SS.
      *         Returns empty list if no sub-villages are assigned.
      */
-    @PreAuthorize("hasAnyRole('SUPER_ADMIN', 'SHASTIYA_KORMI')")
     @GetMapping("/{id}/sub-villages")
     public ApiResponse<List<SubVillageDTO>> getSubVillagesBySsId(@PathVariable("id") Long id) {
         if (id == null) {
@@ -227,7 +229,6 @@ public class ShasthyaShebikaController {
      * @param ssIds List of SS IDs to remove (soft delete).
      * @return An {@link ApiResponse} with HTTP status OK indicating successful deletion.
      */
-    @PreAuthorize("hasRole('SUPER_ADMIN')")
     @PutMapping("/remove")
     public ApiResponse<Void> removeShasthyaShebika(@RequestBody List<Long> ssIds) {
         if (ssIds == null || ssIds.isEmpty()) {
