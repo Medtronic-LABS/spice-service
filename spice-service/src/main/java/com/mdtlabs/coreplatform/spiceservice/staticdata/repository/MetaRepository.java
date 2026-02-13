@@ -32,4 +32,12 @@ public interface MetaRepository extends JpaRepository<Meta, Long> {
      */
     List<Meta> findAllByIsActiveTrueAndIsDeletedFalse();
 
+    /**
+     * Finds meta by type.
+     *
+     * @param type The type of meta to find
+     * @return List of Meta
+     */
+    List<Meta> findByTypeAndIsActiveTrueAndIsDeletedFalse(String type);
+
 }

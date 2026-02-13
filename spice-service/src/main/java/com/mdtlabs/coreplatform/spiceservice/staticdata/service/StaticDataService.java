@@ -173,4 +173,15 @@ public interface StaticDataService {
      */
     Map<String, List<MetaDataDTO>> setMetaDateCache();
 
+    /**
+     * Gets Shasthya Shebika prefix metadata (SS01-SS50).
+     * <p>
+     * This method retrieves metadata entries from the meta table with type
+     * 'Shasthya Shebika Prefix' which are used for SS ID assignment.
+     * </p>
+     *
+     * @return List of MetaDataDTO containing SS prefix metadata
+     */
+    List<MetaDataDTO> getShasthyaShebikaPrefix();
+
 }

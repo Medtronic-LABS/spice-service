@@ -1,6 +1,7 @@
 package com.mdtlabs.coreplatform.spiceservice.staticdata.service.impl;
 
 import java.util.ArrayList;
+import java.util.Collections;
 import java.util.Comparator;
 import java.util.HashMap;
 import java.util.HashSet;
@@ -42,6 +43,7 @@ import com.mdtlabs.coreplatform.commonservice.common.model.dto.SearchRequestDTO;
 import com.mdtlabs.coreplatform.commonservice.common.model.dto.UserResponseDTO;
 import com.mdtlabs.coreplatform.commonservice.common.model.dto.VillageDTO;
 import com.mdtlabs.coreplatform.commonservice.common.model.dto.SubVillageDTO;
+import com.mdtlabs.coreplatform.commonservice.common.model.dto.ShasthyaShebikaDTO;
 import com.mdtlabs.coreplatform.commonservice.common.model.entity.BaseEntity;
 import com.mdtlabs.coreplatform.commonservice.common.model.entity.ClinicalWorkflow;
 import com.mdtlabs.coreplatform.commonservice.common.model.entity.CountryCustomization;
@@ -340,7 +342,28 @@ public class StaticDataServiceImpl implements StaticDataService {
             List<Long> allVillageIds = response.getVillages().stream().map(VillageDTO::getId).toList();
             Map<Long, List<SubVillageDTO>> subVillagesMap = adminServiceApiInterface.getSubVillagesByVillageIds(
                     CommonUtil.getAuthToken(), userDTO.getClient(), allVillageIds);
-            response.setSubVillages(subVillagesMap);
+            // Convert map to flat list for response
+            List<SubVillageDTO> subVillagesList = subVillagesMap.values().stream()
+                    .flatMap(List::stream)
+                    .collect(Collectors.toList());
+            response.setSubVillages(subVillagesList);
+        }
+        
+        // Fetch SS assigned to current user (if SK role)
+        if (userDTO.getRoles() != null && userDTO.getRoles().stream()
+                .anyMatch(role -> com.mdtlabs.coreplatform.commonservice.common.Constants.ROLE_SHASTIYA_KORMI.equals(role.getName()))) {
+            try {
+                Map<Long, List<ShasthyaShebikaDTO>> ssMap = 
+                        adminServiceApiInterface.getShasthyaShebikasByShasthyaKormiId(
+                                CommonUtil.getAuthToken(), tenantId, List.of(userDTO.getId()));
+                List<ShasthyaShebikaDTO> ssList = 
+                        ssMap.getOrDefault(userDTO.getId(), Collections.emptyList());
+                response.setShasthyaShebikas(ssList);
+            } catch (Exception e) {
+                Logger.logError("Error fetching Shasthya Shebikas for SK user: " + userDTO.getId(), e);
+                // Set empty list on error to avoid breaking the response
+                response.setShasthyaShebikas(Collections.emptyList());
+            }
         }
         
         modelMapper.getConfiguration().setMatchingStrategy(MatchingStrategies.STRICT);
@@ -1215,6 +1238,25 @@ public class StaticDataServiceImpl implements StaticDataService {
         List<MetaDataDTO> lifestyles = dataMap.get(Constants.META_LIFESTYLE);
         return lifestyles;
 
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    public List<MetaDataDTO> getShasthyaShebikaPrefix() {
+        Logger.logInfo("Getting Shasthya Shebika prefix metadata");
+        modelMapper.getConfiguration().setMatchingStrategy(MatchingStrategies.STRICT);
+        // Query meta table for entries with type = 'Shasthya Shebika Prefix'
+        List<com.mdtlabs.coreplatform.spiceservice.common.model.Meta> metaList = metaRepository
+                .findByTypeAndIsActiveTrueAndIsDeletedFalse("Shasthya Shebika Prefix");
+        // Convert to DTO and sort by displayOrder
+        List<MetaDataDTO> result = modelMapper.map(metaList, new TypeToken<List<MetaDataDTO>>() {
+        }.getType());
+        if (result != null && !result.isEmpty()) {
+            result.sort(Comparator.comparing(MetaDataDTO::getDisplayOrder, Comparator.nullsLast(Comparator.naturalOrder())));
+        }
+        Logger.logInfo("Retrieved " + (result != null ? result.size() : 0) + " Shasthya Shebika prefix entries");
+        return result != null ? result : new ArrayList<>();
     }
 
 }

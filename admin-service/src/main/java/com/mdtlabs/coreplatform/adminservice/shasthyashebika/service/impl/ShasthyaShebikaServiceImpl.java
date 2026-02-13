@@ -223,18 +223,15 @@ public class ShasthyaShebikaServiceImpl implements ShasthyaShebikaService {
         // 4. Validate sub-villages if provided
         if (assignmentDTO.getSubVillageIds() != null && !assignmentDTO.getSubVillageIds().isEmpty()) {
             validateSubVillagesExist(assignmentDTO.getSubVillageIds());
-
-            // Get currently assigned sub-villages for this SS
-            List<SsSubVillage> currentAssignments = ssSubVillageRepository
-                    .findByShasthyaShebikaIdAndIsActiveTrueAndIsDeletedFalse(id);
-            List<Long> currentSubVillageIds = currentAssignments.stream()
-                    .map(SsSubVillage::getSubVillageId)
-                    .collect(Collectors.toList());
+            
+            // Get currently assigned sub-village IDs using projection query (performance optimization)
+            List<Long> currentSubVillageIds = ssSubVillageRepository
+                    .findSubVillageIdsByShasthyaShebikaId(id);
 
             // Find sub-villages that are being newly assigned
             List<Long> newSubVillageIds = assignmentDTO.getSubVillageIds().stream()
                     .filter(subVillageId -> !currentSubVillageIds.contains(subVillageId))
-                    .collect(Collectors.toList());
+                    .toList();
 
             // Check if new sub-villages are available
             if (!newSubVillageIds.isEmpty()) {
@@ -289,7 +286,7 @@ public class ShasthyaShebikaServiceImpl implements ShasthyaShebikaService {
         // Batch fetch all sub-village assignments for all SS (Fix N+1 query problem)
         List<Long> ssIds = ssList.stream()
                 .map(ShasthyaShebika::getId)
-                .collect(Collectors.toList());
+                .toList();
         List<SsSubVillage> allAssignments = ssSubVillageRepository
                 .findByShasthyaShebikaIdInAndIsActiveTrueAndIsDeletedFalse(ssIds);
 
@@ -442,7 +439,7 @@ public class ShasthyaShebikaServiceImpl implements ShasthyaShebikaService {
 
             List<Long> missingIds = subVillageIds.stream()
                     .filter(id -> !foundIds.contains(id))
-                    .collect(Collectors.toList());
+                    .toList();
             
             throw new DataNotFoundException(1010, "Sub-villages not found: " + missingIds);
         }

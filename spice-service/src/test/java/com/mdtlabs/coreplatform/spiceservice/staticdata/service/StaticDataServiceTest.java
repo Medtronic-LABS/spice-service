@@ -918,5 +918,137 @@ class StaticDataServiceTest {
         Assertions.assertNotNull(response);
     }
 
+    @Test
+    void getShasthyaShebikaPrefixSuccess() {
+        //given
+        List<com.mdtlabs.coreplatform.spiceservice.common.model.Meta> metaList = new ArrayList<>();
+        com.mdtlabs.coreplatform.spiceservice.common.model.Meta meta1 = new com.mdtlabs.coreplatform.spiceservice.common.model.Meta();
+        meta1.setId(1L);
+        meta1.setName("SS01");
+        meta1.setType("Shasthya Shebika Prefix");
+        meta1.setDisplayOrder(1);
+        meta1.setActive(true);
+        meta1.setDeleted(false);
+        metaList.add(meta1);
+
+        com.mdtlabs.coreplatform.spiceservice.common.model.Meta meta2 = new com.mdtlabs.coreplatform.spiceservice.common.model.Meta();
+        meta2.setId(2L);
+        meta2.setName("SS02");
+        meta2.setType("Shasthya Shebika Prefix");
+        meta2.setDisplayOrder(2);
+        meta2.setActive(true);
+        meta2.setDeleted(false);
+        metaList.add(meta2);
+
+        List<MetaDataDTO> metaDataList = new ArrayList<>();
+        MetaDataDTO metaData1 = new MetaDataDTO();
+        metaData1.setId(1L);
+        metaData1.setName("SS01");
+        metaData1.setType("Shasthya Shebika Prefix");
+        metaData1.setDisplayOrder(1);
+        metaDataList.add(metaData1);
+
+        MetaDataDTO metaData2 = new MetaDataDTO();
+        metaData2.setId(2L);
+        metaData2.setName("SS02");
+        metaData2.setType("Shasthya Shebika Prefix");
+        metaData2.setDisplayOrder(2);
+        metaDataList.add(metaData2);
+
+        //when
+        when(metaRepository.findByTypeAndIsActiveTrueAndIsDeletedFalse("Shasthya Shebika Prefix")).thenReturn(metaList);
+        when(modelMapper.map(any(), any())).thenReturn(metaDataList);
+
+        //then
+        List<MetaDataDTO> response = staticDataService.getShasthyaShebikaPrefix();
+        Assertions.assertNotNull(response);
+        Assertions.assertEquals(2, response.size());
+        Assertions.assertEquals("SS01", response.get(0).getName());
+        Assertions.assertEquals("SS02", response.get(1).getName());
+    }
+
+    @Test
+    void getShasthyaShebikaPrefixEmptyList() {
+        //given
+        List<com.mdtlabs.coreplatform.spiceservice.common.model.Meta> emptyList = new ArrayList<>();
+        List<MetaDataDTO> emptyDtoList = new ArrayList<>();
+
+        //when
+        when(metaRepository.findByTypeAndIsActiveTrueAndIsDeletedFalse("Shasthya Shebika Prefix")).thenReturn(emptyList);
+        when(modelMapper.map(any(), any())).thenReturn(emptyDtoList);
+
+        //then
+        List<MetaDataDTO> response = staticDataService.getShasthyaShebikaPrefix();
+        Assertions.assertNotNull(response);
+        Assertions.assertTrue(response.isEmpty());
+    }
+
+    @Test
+    void getShasthyaShebikaPrefixSortedByDisplayOrder() {
+        //given - Create meta list with unsorted displayOrder
+        List<com.mdtlabs.coreplatform.spiceservice.common.model.Meta> metaList = new ArrayList<>();
+        com.mdtlabs.coreplatform.spiceservice.common.model.Meta meta3 = new com.mdtlabs.coreplatform.spiceservice.common.model.Meta();
+        meta3.setId(3L);
+        meta3.setName("SS03");
+        meta3.setType("Shasthya Shebika Prefix");
+        meta3.setDisplayOrder(3);
+        meta3.setActive(true);
+        meta3.setDeleted(false);
+        metaList.add(meta3);
+
+        com.mdtlabs.coreplatform.spiceservice.common.model.Meta meta1 = new com.mdtlabs.coreplatform.spiceservice.common.model.Meta();
+        meta1.setId(1L);
+        meta1.setName("SS01");
+        meta1.setType("Shasthya Shebika Prefix");
+        meta1.setDisplayOrder(1);
+        meta1.setActive(true);
+        meta1.setDeleted(false);
+        metaList.add(meta1);
+
+        com.mdtlabs.coreplatform.spiceservice.common.model.Meta meta2 = new com.mdtlabs.coreplatform.spiceservice.common.model.Meta();
+        meta2.setId(2L);
+        meta2.setName("SS02");
+        meta2.setType("Shasthya Shebika Prefix");
+        meta2.setDisplayOrder(2);
+        meta2.setActive(true);
+        meta2.setDeleted(false);
+        metaList.add(meta2);
+
+        List<MetaDataDTO> metaDataList = new ArrayList<>();
+        MetaDataDTO metaData3 = new MetaDataDTO();
+        metaData3.setId(3L);
+        metaData3.setName("SS03");
+        metaData3.setType("Shasthya Shebika Prefix");
+        metaData3.setDisplayOrder(3);
+        metaDataList.add(metaData3);
+
+        MetaDataDTO metaData1 = new MetaDataDTO();
+        metaData1.setId(1L);
+        metaData1.setName("SS01");
+        metaData1.setType("Shasthya Shebika Prefix");
+        metaData1.setDisplayOrder(1);
+        metaDataList.add(metaData1);
+
+        MetaDataDTO metaData2 = new MetaDataDTO();
+        metaData2.setId(2L);
+        metaData2.setName("SS02");
+        metaData2.setType("Shasthya Shebika Prefix");
+        metaData2.setDisplayOrder(2);
+        metaDataList.add(metaData2);
+
+        //when
+        when(metaRepository.findByTypeAndIsActiveTrueAndIsDeletedFalse("Shasthya Shebika Prefix")).thenReturn(metaList);
+        when(modelMapper.map(any(), any())).thenReturn(metaDataList);
+
+        //then
+        List<MetaDataDTO> response = staticDataService.getShasthyaShebikaPrefix();
+        Assertions.assertNotNull(response);
+        Assertions.assertEquals(3, response.size());
+        // Verify sorting - should be sorted by displayOrder
+        Assertions.assertEquals(1, response.get(0).getDisplayOrder());
+        Assertions.assertEquals(2, response.get(1).getDisplayOrder());
+        Assertions.assertEquals(3, response.get(2).getDisplayOrder());
+    }
+
 
 }
