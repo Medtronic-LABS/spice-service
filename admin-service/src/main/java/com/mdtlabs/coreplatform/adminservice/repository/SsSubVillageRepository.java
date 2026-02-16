@@ -1,7 +1,9 @@
 package com.mdtlabs.coreplatform.adminservice.repository;
 
 import java.util.List;
+import java.util.Map;
 import java.util.Optional;
+import java.util.stream.Collectors;
 
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Modifying;
@@ -9,6 +11,7 @@ import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 import org.springframework.stereotype.Repository;
 
+import com.mdtlabs.coreplatform.commonservice.common.model.entity.ShasthyaShebika;
 import com.mdtlabs.coreplatform.commonservice.common.model.entity.SsSubVillage;
 
 /**
@@ -108,5 +111,49 @@ public interface SsSubVillageRepository extends JpaRepository<SsSubVillage, Long
            "WHERE ssv.shasthyaShebikaId IN :ssIds " +
            "AND ssv.isActive = true AND ssv.isDeleted = false")
     int softDeleteByShasthyaShebikaIds(@Param("ssIds") List<Long> ssIds, @Param("userId") Long userId);
+
+    /**
+     * Get SS information for multiple sub-village IDs (batch query).
+     * <p>
+     * Returns map of sub_village_id -> ShasthyaShebika entity (or null if not assigned).
+     * Used to populate SS info in SubVillageDTO responses.
+     * This method uses a batch query for performance optimization, fetching all SS
+     * assignments for multiple sub-villages in a single database query.
+     * </p>
+     *
+     * @param subVillageIds List of sub-village IDs
+     * @return Map where key is sub-village ID and value is ShasthyaShebika entity
+     */
+    @Query("SELECT ssv.subVillageId, ss FROM SsSubVillage ssv " +
+           "INNER JOIN ShasthyaShebika ss ON ssv.shasthyaShebikaId = ss.id " +
+           "WHERE ssv.subVillageId IN :subVillageIds " +
+           "AND ssv.isDeleted = false AND ssv.isActive = true " +
+           "AND ss.isDeleted = false AND ss.isActive = true")
+    List<Object[]> findShasthyaShebikaBySubVillageIdsRaw(
+        @Param("subVillageIds") List<Long> subVillageIds
+    );
+
+    /**
+     * Helper method to convert raw query results to Map.
+     * <p>
+     * This method processes the raw query results from {@link #findShasthyaShebikaBySubVillageIdsRaw(List)}
+     * and converts them to a Map for efficient lookup. Returns an empty map if input is null or empty.
+     * </p>
+     *
+     * @param subVillageIds List of sub-village IDs
+     * @return Map where key is sub-village ID and value is ShasthyaShebika entity
+     */
+    default Map<Long, ShasthyaShebika> findShasthyaShebikaBySubVillageIds(List<Long> subVillageIds) {
+        if (subVillageIds == null || subVillageIds.isEmpty()) {
+            return Map.of();
+        }
+
+        List<Object[]> results = findShasthyaShebikaBySubVillageIdsRaw(subVillageIds);
+        return results.stream()
+            .collect(Collectors.toMap(
+                row -> ((Long) row[0]),  // subVillageId
+                row -> ((ShasthyaShebika) row[1])  // ShasthyaShebika entity
+            ));
+    }
 }
 

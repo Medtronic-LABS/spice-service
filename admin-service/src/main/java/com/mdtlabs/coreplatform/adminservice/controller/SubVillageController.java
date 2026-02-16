@@ -33,9 +33,19 @@ public class SubVillageController {
      * <p>
      * Returns the sub village details based on the respective sub village id.
      * </p>
+     * <p>
+     * <b>Response includes SS Assignment Information:</b>
+     * If the sub-village is assigned to a Shasthya Shebika (SS), the response will include:
+     * <ul>
+     *   <li>{@code assignedShasthyaShebikaId} - The internal ID of the assigned SS</li>
+     *   <li>{@code assignedShasthyaShebikaName} - The name of the assigned SS</li>
+     *   <li>{@code assignedShasthyaShebikaSsId} - The SS identifier (SS01, SS02, etc.)</li>
+     * </ul>
+     * If the sub-village is not assigned to any SS, these fields will be {@code null}.
+     * </p>
      *
      * @param id - the sub village id.
-     * @return - SubVillage details of sub village.
+     * @return - SubVillage details of sub village, including SS assignment information if applicable.
      */
     @GetMapping("/sub-village/{id}")
     public SuccessResponse<SubVillageDTO> getSubVillageDetails(@PathVariable Long id) {

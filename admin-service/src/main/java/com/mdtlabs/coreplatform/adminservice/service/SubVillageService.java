@@ -21,9 +21,16 @@ public interface SubVillageService {
      * <p>
      * Returns the sub village details based on respective sub village id.
      * </p>
+     * <p>
+     * <b>SS Assignment Information:</b>
+     * The returned SubVillageDTO automatically includes SS assignment information
+     * (assignedShasthyaShebikaId, assignedShasthyaShebikaName, assignedShasthyaShebikaSsId)
+     * if the sub-village is assigned to a Shasthya Shebika. If the sub-village is not
+     * assigned to any SS, these fields will be {@code null}.
+     * </p>
      *
      * @param id - the sub village id.
-     * @return   - SubVillage details of sub village.
+     * @return   - SubVillage details of sub village, including SS assignment information if applicable.
      */
     SubVillageDTO getSubVillageDetailsBySubVillageId(Long id);
 
@@ -63,9 +70,16 @@ public interface SubVillageService {
      * <p>
      * Retrieves a list of sub villages based on the criteria specified in the DataRequestDTO.
      * </p>
+     * <p>
+     * <b>SS Assignment Information:</b>
+     * The returned SubVillageDTO objects automatically include SS assignment information
+     * (assignedShasthyaShebikaId, assignedShasthyaShebikaName, assignedShasthyaShebikaSsId)
+     * if the sub-village is assigned to a Shasthya Shebika. This information is populated
+     * via batch queries for optimal performance.
+     * </p>
      *
      * @param request - The DataRequestDTO containing filtering criteria (countryId, districtId, chiefdomId, villageId, searchTerm).
-     * @return       - A list of SubVillageDTO objects that match the criteria.
+     * @return       - A list of SubVillageDTO objects that match the criteria, with SS assignment information populated if applicable.
      */
     List<SubVillageDTO> getSubVillages(DataRequestDTO request);
 
@@ -73,10 +87,17 @@ public interface SubVillageService {
      * <p>
      * Retrieves a list of sub villages by parent village ID with optional search term.
      * </p>
+     * <p>
+     * <b>SS Assignment Information:</b>
+     * The returned SubVillageDTO objects automatically include SS assignment information
+     * (assignedShasthyaShebikaId, assignedShasthyaShebikaName, assignedShasthyaShebikaSsId)
+     * if the sub-village is assigned to a Shasthya Shebika. This information is populated
+     * via batch queries for optimal performance.
+     * </p>
      *
      * @param villageId  - The ID of the parent village.
      * @param searchTerm - Optional search term for filtering by name.
-     * @return          - A list of SubVillageDTO objects for the specified village.
+     * @return          - A list of SubVillageDTO objects for the specified village, with SS assignment information populated if applicable.
      */
     List<SubVillageDTO> getSubVillagesByVillageId(Long villageId, String searchTerm);
 
@@ -84,9 +105,16 @@ public interface SubVillageService {
      * <p>
      * Retrieves sub villages by a list of sub village IDs.
      * </p>
+     * <p>
+     * <b>SS Assignment Information:</b>
+     * The returned SubVillageDTO objects automatically include SS assignment information
+     * (assignedShasthyaShebikaId, assignedShasthyaShebikaName, assignedShasthyaShebikaSsId)
+     * if the sub-village is assigned to a Shasthya Shebika. This information is populated
+     * via batch queries for optimal performance.
+     * </p>
      *
      * @param ids - List of sub village IDs.
-     * @return   - A list of SubVillageDTO objects matching the provided IDs.
+     * @return   - A list of SubVillageDTO objects matching the provided IDs, with SS assignment information populated if applicable.
      */
     List<SubVillageDTO> getSubVillagesByIds(List<Long> ids);
 
@@ -104,9 +132,16 @@ public interface SubVillageService {
      * <p>
      * Retrieves sub villages by a list of village IDs and returns them grouped by village ID.
      * </p>
+     * <p>
+     * <b>SS Assignment Information:</b>
+     * The returned SubVillageDTO objects automatically include SS assignment information
+     * (assignedShasthyaShebikaId, assignedShasthyaShebikaName, assignedShasthyaShebikaSsId)
+     * if the sub-village is assigned to a Shasthya Shebika. This information is populated
+     * via batch queries for optimal performance.
+     * </p>
      *
      * @param villageIds - List of village IDs.
-     * @return          - A map where key is village ID and value is list of SubVillageDTO objects for that village.
+     * @return          - A map where key is village ID and value is list of SubVillageDTO objects for that village, with SS assignment information populated if applicable.
      */
     Map<Long, List<SubVillageDTO>> getSubVillagesByVillageIds(List<Long> villageIds);
 }

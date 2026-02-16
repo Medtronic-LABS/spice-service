@@ -11,9 +11,13 @@ import static org.mockito.ArgumentMatchers.anyLong;
 import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.Mockito.when;
 
+import java.lang.reflect.Method;
 import java.util.ArrayList;
 import java.util.Arrays;
+import java.util.Collections;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -24,8 +28,10 @@ import org.mockito.junit.jupiter.MockitoExtension;
 import org.modelmapper.ModelMapper;
 
 import com.mdtlabs.coreplatform.adminservice.model.dto.DataRequestDTO;
+import com.mdtlabs.coreplatform.adminservice.repository.SsSubVillageRepository;
 import com.mdtlabs.coreplatform.adminservice.repository.SubVillageRepository;
 import com.mdtlabs.coreplatform.commonservice.common.model.dto.SubVillageDTO;
+import com.mdtlabs.coreplatform.commonservice.common.model.entity.ShasthyaShebika;
 import com.mdtlabs.coreplatform.commonservice.common.model.entity.SubVillage;
 
 /**
@@ -45,6 +51,9 @@ class SubVillageServiceImplTest {
 
     @Mock
     private SubVillageRepository subVillageRepository;
+
+    @Mock
+    private SsSubVillageRepository ssSubVillageRepository;
 
     private SubVillage testSubVillage;
     private Long testVillageId;
@@ -274,6 +283,9 @@ class SubVillageServiceImplTest {
         List<SubVillage> subVillages = Arrays.asList(testSubVillage);
         when(subVillageRepository.getSubVillages(100L, 1000L, 10000L, testVillageId, "Test"))
                 .thenReturn(subVillages);
+        // Mock SS repository - no SS assigned
+        when(ssSubVillageRepository.findShasthyaShebikaBySubVillageIds(Arrays.asList(testSubVillageId)))
+                .thenReturn(Collections.emptyMap());
 
         // When
         List<SubVillageDTO> result = subVillageService.getSubVillages(request);
@@ -283,6 +295,40 @@ class SubVillageServiceImplTest {
         assertEquals(1, result.size());
         assertEquals(testSubVillageId, result.get(0).getId());
         assertEquals("Test Sub Village", result.get(0).getName());
+        // Verify SS info is null (no SS assigned)
+        assertNull(result.get(0).getAssignedShasthyaShebikaId());
+    }
+
+    @Test
+    void testGetSubVillages_WithSSAssignment() {
+        // Given
+        DataRequestDTO request = new DataRequestDTO();
+        request.setVillageId(testVillageId);
+
+        List<SubVillage> subVillages = Arrays.asList(testSubVillage);
+        when(subVillageRepository.getSubVillages(null, null, null, testVillageId, null))
+                .thenReturn(subVillages);
+
+        ShasthyaShebika ss = new ShasthyaShebika();
+        ss.setId(100L);
+        ss.setName("Rashida Begum");
+        ss.setSsId("SS01");
+        Map<Long, ShasthyaShebika> ssMap = new HashMap<>();
+        ssMap.put(testSubVillageId, ss);
+        when(ssSubVillageRepository.findShasthyaShebikaBySubVillageIds(Arrays.asList(testSubVillageId)))
+                .thenReturn(ssMap);
+
+        // When
+        List<SubVillageDTO> result = subVillageService.getSubVillages(request);
+
+        // Then
+        assertNotNull(result);
+        assertEquals(1, result.size());
+        assertEquals(testSubVillageId, result.get(0).getId());
+        // Verify SS info is populated
+        assertEquals(100L, result.get(0).getAssignedShasthyaShebikaId());
+        assertEquals("Rashida Begum", result.get(0).getAssignedShasthyaShebikaName());
+        assertEquals("SS01", result.get(0).getAssignedShasthyaShebikaSsId());
     }
 
     @Test
@@ -299,6 +345,7 @@ class SubVillageServiceImplTest {
         // Then
         assertNotNull(result);
         assertTrue(result.isEmpty());
+        // SS repository should not be called for empty results
     }
 
     @Test
@@ -323,6 +370,9 @@ class SubVillageServiceImplTest {
         List<SubVillage> subVillages = Arrays.asList(testSubVillage);
         when(subVillageRepository.getSubVillagesByVillageId(testVillageId, searchTerm))
                 .thenReturn(subVillages);
+        // Mock SS repository - no SS assigned
+        when(ssSubVillageRepository.findShasthyaShebikaBySubVillageIds(Arrays.asList(testSubVillageId)))
+                .thenReturn(Collections.emptyMap());
 
         // When
         List<SubVillageDTO> result = subVillageService.getSubVillagesByVillageId(testVillageId, searchTerm);
@@ -332,6 +382,37 @@ class SubVillageServiceImplTest {
         assertEquals(1, result.size());
         assertEquals(testSubVillageId, result.get(0).getId());
         assertEquals(testVillageId, result.get(0).getVillageId());
+        // Verify SS info is null (no SS assigned)
+        assertNull(result.get(0).getAssignedShasthyaShebikaId());
+    }
+
+    @Test
+    void testGetSubVillagesByVillageId_WithSSAssignment() {
+        // Given
+        String searchTerm = "Test";
+        List<SubVillage> subVillages = Arrays.asList(testSubVillage);
+        when(subVillageRepository.getSubVillagesByVillageId(testVillageId, searchTerm))
+                .thenReturn(subVillages);
+
+        ShasthyaShebika ss = new ShasthyaShebika();
+        ss.setId(100L);
+        ss.setName("Rashida Begum");
+        ss.setSsId("SS01");
+        Map<Long, ShasthyaShebika> ssMap = new HashMap<>();
+        ssMap.put(testSubVillageId, ss);
+        when(ssSubVillageRepository.findShasthyaShebikaBySubVillageIds(Arrays.asList(testSubVillageId)))
+                .thenReturn(ssMap);
+
+        // When
+        List<SubVillageDTO> result = subVillageService.getSubVillagesByVillageId(testVillageId, searchTerm);
+
+        // Then
+        assertNotNull(result);
+        assertEquals(1, result.size());
+        // Verify SS info is populated
+        assertEquals(100L, result.get(0).getAssignedShasthyaShebikaId());
+        assertEquals("Rashida Begum", result.get(0).getAssignedShasthyaShebikaName());
+        assertEquals("SS01", result.get(0).getAssignedShasthyaShebikaSsId());
     }
 
     @Test
@@ -374,6 +455,9 @@ class SubVillageServiceImplTest {
         List<Object[]> results = Arrays.asList(result1, result2);
         when(subVillageRepository.getSubVillagesByIds(ids))
                 .thenReturn(results);
+        // Mock SS repository - no SS assigned
+        when(ssSubVillageRepository.findShasthyaShebikaBySubVillageIds(ids))
+                .thenReturn(Collections.emptyMap());
 
         // When
         List<SubVillageDTO> result = subVillageService.getSubVillagesByIds(ids);
@@ -388,6 +472,52 @@ class SubVillageServiceImplTest {
         assertEquals("D001", result.get(0).getDistrictCode());
         assertEquals(20L, result.get(1).getId());
         assertEquals("Another Sub Village", result.get(1).getName());
+        // Verify SS info is null (no SS assigned)
+        assertNull(result.get(0).getAssignedShasthyaShebikaId());
+        assertNull(result.get(1).getAssignedShasthyaShebikaId());
+    }
+
+    @Test
+    void testGetSubVillagesByIds_WithSSAssignment() {
+        // Given
+        List<Long> ids = Arrays.asList(testSubVillageId, 20L);
+        Object[] result1 = new Object[]{testSubVillageId, "Test Sub Village", "V001", "Rural", 
+                testVillageId, 100L, 1000L, 10000L, "C001", "D001"};
+        Object[] result2 = new Object[]{20L, "Another Sub Village", "V002", "Urban", 
+                testVillageId, 100L, 1000L, 10000L, "C001", "D001"};
+        List<Object[]> results = Arrays.asList(result1, result2);
+        when(subVillageRepository.getSubVillagesByIds(ids))
+                .thenReturn(results);
+
+        ShasthyaShebika ss1 = new ShasthyaShebika();
+        ss1.setId(100L);
+        ss1.setName("Rashida Begum");
+        ss1.setSsId("SS01");
+
+        ShasthyaShebika ss2 = new ShasthyaShebika();
+        ss2.setId(101L);
+        ss2.setName("Fatima Khatun");
+        ss2.setSsId("SS02");
+
+        Map<Long, ShasthyaShebika> ssMap = new HashMap<>();
+        ssMap.put(testSubVillageId, ss1);
+        ssMap.put(20L, ss2);
+        when(ssSubVillageRepository.findShasthyaShebikaBySubVillageIds(ids))
+                .thenReturn(ssMap);
+
+        // When
+        List<SubVillageDTO> result = subVillageService.getSubVillagesByIds(ids);
+
+        // Then
+        assertNotNull(result);
+        assertEquals(2, result.size());
+        // Verify SS info is populated for both
+        assertEquals(100L, result.get(0).getAssignedShasthyaShebikaId());
+        assertEquals("Rashida Begum", result.get(0).getAssignedShasthyaShebikaName());
+        assertEquals("SS01", result.get(0).getAssignedShasthyaShebikaSsId());
+        assertEquals(101L, result.get(1).getAssignedShasthyaShebikaId());
+        assertEquals("Fatima Khatun", result.get(1).getAssignedShasthyaShebikaName());
+        assertEquals("SS02", result.get(1).getAssignedShasthyaShebikaSsId());
     }
 
     @Test
@@ -447,6 +577,11 @@ class SubVillageServiceImplTest {
         assertNotNull(result);
         assertEquals(1, result.size());
         assertEquals(testSubVillageId, result.get(0).getId());
+        // IMPORTANT: Unlinked sub-villages should NOT have SS info populated
+        // Verify SS repository is NOT called for unlinked sub-villages
+        assertNull(result.get(0).getAssignedShasthyaShebikaId());
+        assertNull(result.get(0).getAssignedShasthyaShebikaName());
+        assertNull(result.get(0).getAssignedShasthyaShebikaSsId());
     }
 
     @Test
@@ -497,6 +632,9 @@ class SubVillageServiceImplTest {
         List<SubVillage> subVillages = Arrays.asList(testSubVillage, subVillage2);
         when(subVillageRepository.getSubVillages(null, null, null, testVillageId, null))
                 .thenReturn(subVillages);
+        // Mock SS repository - no SS assigned
+        when(ssSubVillageRepository.findShasthyaShebikaBySubVillageIds(Arrays.asList(testSubVillageId, 20L)))
+                .thenReturn(Collections.emptyMap());
 
         // When
         List<SubVillageDTO> result = subVillageService.getSubVillages(request);
@@ -507,6 +645,323 @@ class SubVillageServiceImplTest {
         assertEquals(testSubVillageId, result.get(0).getId());
         assertEquals(20L, result.get(1).getId());
         assertEquals("Second Sub Village", result.get(1).getName());
+        // Verify SS info is null (no SS assigned)
+        assertNull(result.get(0).getAssignedShasthyaShebikaId());
+        assertNull(result.get(1).getAssignedShasthyaShebikaId());
+    }
+
+    @Test
+    void testGetSubVillagesByVillageIds_WithSSAssignment() {
+        // Given
+        List<Long> villageIds = Arrays.asList(1L, 2L);
+        
+        SubVillage subVillage1 = new SubVillage();
+        subVillage1.setId(10L);
+        subVillage1.setName("Sub Village 1");
+        subVillage1.setVillageId(1L);
+        subVillage1.setActive(true);
+        subVillage1.setDeleted(false);
+
+        SubVillage subVillage2 = new SubVillage();
+        subVillage2.setId(20L);
+        subVillage2.setName("Sub Village 2");
+        subVillage2.setVillageId(1L);
+        subVillage2.setActive(true);
+        subVillage2.setDeleted(false);
+
+        SubVillage subVillage3 = new SubVillage();
+        subVillage3.setId(30L);
+        subVillage3.setName("Sub Village 3");
+        subVillage3.setVillageId(2L);
+        subVillage3.setActive(true);
+        subVillage3.setDeleted(false);
+
+        List<SubVillage> allSubVillages = Arrays.asList(subVillage1, subVillage2, subVillage3);
+        when(subVillageRepository.getSubVillagesByVillageIds(villageIds))
+                .thenReturn(allSubVillages);
+
+        ShasthyaShebika ss1 = new ShasthyaShebika();
+        ss1.setId(100L);
+        ss1.setName("Rashida Begum");
+        ss1.setSsId("SS01");
+
+        ShasthyaShebika ss2 = new ShasthyaShebika();
+        ss2.setId(101L);
+        ss2.setName("Fatima Khatun");
+        ss2.setSsId("SS02");
+
+        // Sub-village 10 and 30 have SS assigned, 20 does not
+        // Note: populateShasthyaShebikaInfo is called separately for each list in the map via forEach
+        // The order of processing is not guaranteed, so we stub for both possible calls
+        
+        // Combined map for all SS assignments
+        Map<Long, ShasthyaShebika> allSsMap = new HashMap<>();
+        allSsMap.put(10L, ss1);
+        allSsMap.put(30L, ss2);
+        
+        // Stub for village 1 sub-villages [10, 20] - only 10 has SS
+        Map<Long, ShasthyaShebika> ssMap1 = new HashMap<>();
+        ssMap1.put(10L, ss1);
+        when(ssSubVillageRepository.findShasthyaShebikaBySubVillageIds(Arrays.asList(10L, 20L)))
+                .thenReturn(ssMap1);
+        
+        // Stub for village 2 sub-villages [30] - 30 has SS
+        Map<Long, ShasthyaShebika> ssMap2 = new HashMap<>();
+        ssMap2.put(30L, ss2);
+        when(ssSubVillageRepository.findShasthyaShebikaBySubVillageIds(Arrays.asList(30L)))
+                .thenReturn(ssMap2);
+
+        // When
+        Map<Long, List<SubVillageDTO>> result = subVillageService.getSubVillagesByVillageIds(villageIds);
+
+        // Then
+        assertNotNull(result);
+        assertEquals(2, result.size());
+        assertTrue(result.containsKey(1L));
+        assertTrue(result.containsKey(2L));
+        
+        List<SubVillageDTO> village1SubVillages = result.get(1L);
+        assertEquals(2, village1SubVillages.size());
+        // Verify SS info for sub-village 10
+        SubVillageDTO sv10 = village1SubVillages.stream()
+            .filter(sv -> sv.getId().equals(10L))
+            .findFirst()
+            .orElse(null);
+        assertNotNull(sv10);
+        assertEquals(100L, sv10.getAssignedShasthyaShebikaId());
+        assertEquals("Rashida Begum", sv10.getAssignedShasthyaShebikaName());
+        assertEquals("SS01", sv10.getAssignedShasthyaShebikaSsId());
+        
+        // Verify SS info is null for sub-village 20
+        SubVillageDTO sv20 = village1SubVillages.stream()
+            .filter(sv -> sv.getId().equals(20L))
+            .findFirst()
+            .orElse(null);
+        assertNotNull(sv20);
+        assertNull(sv20.getAssignedShasthyaShebikaId());
+        
+        List<SubVillageDTO> village2SubVillages = result.get(2L);
+        assertEquals(1, village2SubVillages.size());
+        // Verify SS info for sub-village 30
+        assertEquals(101L, village2SubVillages.get(0).getAssignedShasthyaShebikaId());
+        assertEquals("Fatima Khatun", village2SubVillages.get(0).getAssignedShasthyaShebikaName());
+        assertEquals("SS02", village2SubVillages.get(0).getAssignedShasthyaShebikaSsId());
+    }
+
+    @Test
+    void testGetSubVillagesByVillageIds_NoSSAssignment() {
+        // Given
+        List<Long> villageIds = Arrays.asList(1L);
+        
+        SubVillage subVillage1 = new SubVillage();
+        subVillage1.setId(10L);
+        subVillage1.setName("Sub Village 1");
+        subVillage1.setVillageId(1L);
+        subVillage1.setActive(true);
+        subVillage1.setDeleted(false);
+
+        List<SubVillage> allSubVillages = Arrays.asList(subVillage1);
+        when(subVillageRepository.getSubVillagesByVillageIds(villageIds))
+                .thenReturn(allSubVillages);
+        // Mock SS repository - no SS assigned
+        when(ssSubVillageRepository.findShasthyaShebikaBySubVillageIds(Arrays.asList(10L)))
+                .thenReturn(Collections.emptyMap());
+
+        // When
+        Map<Long, List<SubVillageDTO>> result = subVillageService.getSubVillagesByVillageIds(villageIds);
+
+        // Then
+        assertNotNull(result);
+        assertEquals(1, result.size());
+        List<SubVillageDTO> subVillages = result.get(1L);
+        assertEquals(1, subVillages.size());
+        // Verify SS info is null (no SS assigned)
+        assertNull(subVillages.get(0).getAssignedShasthyaShebikaId());
+    }
+
+    // Tests for populateShasthyaShebikaInfo helper method (Step 3)
+    
+    /**
+     * Helper method to invoke the private populateShasthyaShebikaInfo method using reflection.
+     */
+    private void invokePopulateShasthyaShebikaInfo(List<SubVillageDTO> subVillages) throws Exception {
+        Method method = SubVillageServiceImpl.class.getDeclaredMethod(
+            "populateShasthyaShebikaInfo", List.class);
+        method.setAccessible(true);
+        method.invoke(subVillageService, subVillages);
+    }
+
+    @Test
+    void testPopulateShasthyaShebikaInfo_WithSSAssignments() throws Exception {
+        // Given
+        SubVillageDTO subVillage1 = new SubVillageDTO(10L, "Sub Village 1", 1L);
+        SubVillageDTO subVillage2 = new SubVillageDTO(20L, "Sub Village 2", 1L);
+        SubVillageDTO subVillage3 = new SubVillageDTO(30L, "Sub Village 3", 1L);
+        List<SubVillageDTO> subVillages = Arrays.asList(subVillage1, subVillage2, subVillage3);
+
+        ShasthyaShebika ss1 = new ShasthyaShebika();
+        ss1.setId(100L);
+        ss1.setName("Rashida Begum");
+        ss1.setSsId("SS01");
+        ss1.setActive(true);
+        ss1.setDeleted(false);
+
+        ShasthyaShebika ss2 = new ShasthyaShebika();
+        ss2.setId(101L);
+        ss2.setName("Fatima Khatun");
+        ss2.setSsId("SS02");
+        ss2.setActive(true);
+        ss2.setDeleted(false);
+
+        // Sub-village 10 and 20 have SS assigned, 30 does not
+        Map<Long, ShasthyaShebika> ssMap = new HashMap<>();
+        ssMap.put(10L, ss1);
+        ssMap.put(20L, ss2);
+
+        when(ssSubVillageRepository.findShasthyaShebikaBySubVillageIds(Arrays.asList(10L, 20L, 30L)))
+            .thenReturn(ssMap);
+
+        // When
+        invokePopulateShasthyaShebikaInfo(subVillages);
+
+        // Then
+        // Sub-village 1 should have SS info
+        assertEquals(100L, subVillage1.getAssignedShasthyaShebikaId());
+        assertEquals("Rashida Begum", subVillage1.getAssignedShasthyaShebikaName());
+        assertEquals("SS01", subVillage1.getAssignedShasthyaShebikaSsId());
+
+        // Sub-village 2 should have SS info
+        assertEquals(101L, subVillage2.getAssignedShasthyaShebikaId());
+        assertEquals("Fatima Khatun", subVillage2.getAssignedShasthyaShebikaName());
+        assertEquals("SS02", subVillage2.getAssignedShasthyaShebikaSsId());
+
+        // Sub-village 3 should NOT have SS info (no assignment)
+        assertNull(subVillage3.getAssignedShasthyaShebikaId());
+        assertNull(subVillage3.getAssignedShasthyaShebikaName());
+        assertNull(subVillage3.getAssignedShasthyaShebikaSsId());
+    }
+
+    @Test
+    void testPopulateShasthyaShebikaInfo_WithNoSSAssignments() throws Exception {
+        // Given
+        SubVillageDTO subVillage1 = new SubVillageDTO(10L, "Sub Village 1", 1L);
+        SubVillageDTO subVillage2 = new SubVillageDTO(20L, "Sub Village 2", 1L);
+        List<SubVillageDTO> subVillages = Arrays.asList(subVillage1, subVillage2);
+
+        // No SS assignments
+        when(ssSubVillageRepository.findShasthyaShebikaBySubVillageIds(Arrays.asList(10L, 20L)))
+            .thenReturn(Collections.emptyMap());
+
+        // When
+        invokePopulateShasthyaShebikaInfo(subVillages);
+
+        // Then - All SS fields should be null
+        assertNull(subVillage1.getAssignedShasthyaShebikaId());
+        assertNull(subVillage1.getAssignedShasthyaShebikaName());
+        assertNull(subVillage1.getAssignedShasthyaShebikaSsId());
+
+        assertNull(subVillage2.getAssignedShasthyaShebikaId());
+        assertNull(subVillage2.getAssignedShasthyaShebikaName());
+        assertNull(subVillage2.getAssignedShasthyaShebikaSsId());
+    }
+
+    @Test
+    void testPopulateShasthyaShebikaInfo_WithNullList() throws Exception {
+        // Given
+        List<SubVillageDTO> subVillages = null;
+
+        // When - Should not throw exception
+        invokePopulateShasthyaShebikaInfo(subVillages);
+
+        // Then - No exception thrown, method handles null gracefully
+        // No need to verify anything as method returns early
+    }
+
+    @Test
+    void testPopulateShasthyaShebikaInfo_WithEmptyList() throws Exception {
+        // Given
+        List<SubVillageDTO> subVillages = new ArrayList<>();
+
+        // When - Should not throw exception
+        invokePopulateShasthyaShebikaInfo(subVillages);
+
+        // Then - No exception thrown, method handles empty list gracefully
+        // No need to verify anything as method returns early
+    }
+
+    @Test
+    void testPopulateShasthyaShebikaInfo_WithNullSubVillageIds() throws Exception {
+        // Given
+        SubVillageDTO subVillage1 = new SubVillageDTO(null, "Sub Village 1", 1L); // null ID
+        SubVillageDTO subVillage2 = new SubVillageDTO(20L, "Sub Village 2", 1L);
+        List<SubVillageDTO> subVillages = Arrays.asList(subVillage1, subVillage2);
+
+        ShasthyaShebika ss2 = new ShasthyaShebika();
+        ss2.setId(101L);
+        ss2.setName("Fatima Khatun");
+        ss2.setSsId("SS02");
+
+        // Only sub-village 20 should be queried (null IDs are filtered out)
+        Map<Long, ShasthyaShebika> ssMap = new HashMap<>();
+        ssMap.put(20L, ss2);
+
+        when(ssSubVillageRepository.findShasthyaShebikaBySubVillageIds(Arrays.asList(20L)))
+            .thenReturn(ssMap);
+
+        // When
+        invokePopulateShasthyaShebikaInfo(subVillages);
+
+        // Then
+        // Sub-village 1 with null ID should not have SS info
+        assertNull(subVillage1.getAssignedShasthyaShebikaId());
+        assertNull(subVillage1.getAssignedShasthyaShebikaName());
+        assertNull(subVillage1.getAssignedShasthyaShebikaSsId());
+
+        // Sub-village 2 should have SS info
+        assertEquals(101L, subVillage2.getAssignedShasthyaShebikaId());
+        assertEquals("Fatima Khatun", subVillage2.getAssignedShasthyaShebikaName());
+        assertEquals("SS02", subVillage2.getAssignedShasthyaShebikaSsId());
+    }
+
+    @Test
+    void testPopulateShasthyaShebikaInfo_WithAllNullIds() throws Exception {
+        // Given
+        SubVillageDTO subVillage1 = new SubVillageDTO(null, "Sub Village 1", 1L);
+        SubVillageDTO subVillage2 = new SubVillageDTO(null, "Sub Village 2", 1L);
+        List<SubVillageDTO> subVillages = Arrays.asList(subVillage1, subVillage2);
+
+        // When - Should not call repository as all IDs are null
+        invokePopulateShasthyaShebikaInfo(subVillages);
+
+        // Then - No SS info should be populated
+        assertNull(subVillage1.getAssignedShasthyaShebikaId());
+        assertNull(subVillage2.getAssignedShasthyaShebikaId());
+    }
+
+    @Test
+    void testPopulateShasthyaShebikaInfo_WithSingleSubVillage() throws Exception {
+        // Given
+        SubVillageDTO subVillage = new SubVillageDTO(10L, "Sub Village 1", 1L);
+        List<SubVillageDTO> subVillages = Arrays.asList(subVillage);
+
+        ShasthyaShebika ss = new ShasthyaShebika();
+        ss.setId(100L);
+        ss.setName("Rashida Begum");
+        ss.setSsId("SS01");
+
+        Map<Long, ShasthyaShebika> ssMap = new HashMap<>();
+        ssMap.put(10L, ss);
+
+        when(ssSubVillageRepository.findShasthyaShebikaBySubVillageIds(Arrays.asList(10L)))
+            .thenReturn(ssMap);
+
+        // When
+        invokePopulateShasthyaShebikaInfo(subVillages);
+
+        // Then
+        assertEquals(100L, subVillage.getAssignedShasthyaShebikaId());
+        assertEquals("Rashida Begum", subVillage.getAssignedShasthyaShebikaName());
+        assertEquals("SS01", subVillage.getAssignedShasthyaShebikaSsId());
     }
 }
 

@@ -12,9 +12,11 @@ import org.modelmapper.TypeToken;
 import org.springframework.stereotype.Service;
 
 import com.mdtlabs.coreplatform.adminservice.model.dto.DataRequestDTO;
+import com.mdtlabs.coreplatform.adminservice.repository.SsSubVillageRepository;
 import com.mdtlabs.coreplatform.adminservice.repository.SubVillageRepository;
 import com.mdtlabs.coreplatform.adminservice.service.SubVillageService;
 import com.mdtlabs.coreplatform.commonservice.common.model.dto.SubVillageDTO;
+import com.mdtlabs.coreplatform.commonservice.common.model.entity.ShasthyaShebika;
 import com.mdtlabs.coreplatform.commonservice.common.model.entity.SubVillage;
 
 /**
@@ -35,9 +37,12 @@ public class SubVillageServiceImpl implements SubVillageService {
     private static final Pattern VALID_CODE_PATTERN = Pattern.compile("^[A-Za-z0-9]{4}$");
 
     private final SubVillageRepository subVillageRepository;
+    private final SsSubVillageRepository ssSubVillageRepository;
 
-    public SubVillageServiceImpl(SubVillageRepository subVillageRepository) {
+    public SubVillageServiceImpl(SubVillageRepository subVillageRepository,
+                                 SsSubVillageRepository ssSubVillageRepository) {
         this.subVillageRepository = subVillageRepository;
+        this.ssSubVillageRepository = ssSubVillageRepository;
     }
 
     /**
@@ -50,7 +55,10 @@ public class SubVillageServiceImpl implements SubVillageService {
             return null;
         }
         ModelMapper mapper = new ModelMapper();
-        return mapper.map(subVillage, SubVillageDTO.class);
+        SubVillageDTO dto = mapper.map(subVillage, SubVillageDTO.class);
+        // Populate SS information in sub-village response
+        populateShasthyaShebikaInfo(List.of(dto));
+        return dto;
     }
 
     /**
@@ -153,6 +161,8 @@ public class SubVillageServiceImpl implements SubVillageService {
             subVillageResponse = mapper.map(subVillages, new TypeToken<List<SubVillageDTO>>() {
             }.getType());
         }
+        // Populate SS information in sub-village responses
+        populateShasthyaShebikaInfo(subVillageResponse);
         return subVillageResponse;
     }
 
@@ -168,6 +178,8 @@ public class SubVillageServiceImpl implements SubVillageService {
             subVillageResponse = mapper.map(subVillages, new TypeToken<List<SubVillageDTO>>() {
             }.getType());
         }
+        // Populate SS information in sub-village responses
+        populateShasthyaShebikaInfo(subVillageResponse);
         return subVillageResponse;
     }
 
@@ -197,6 +209,8 @@ public class SubVillageServiceImpl implements SubVillageService {
                 subVillageResponse.add(dto);
             }
         }
+        // Populate SS information in sub-village responses
+        populateShasthyaShebikaInfo(subVillageResponse);
         return subVillageResponse;
     }
 
@@ -251,7 +265,52 @@ public class SubVillageServiceImpl implements SubVillageService {
             }
         }
         
+        // Populate SS information for all sub-villages in the map
+        resultMap.values().forEach(this::populateShasthyaShebikaInfo);
+        
         return resultMap;
+    }
+
+    /**
+     * Populates SS information in SubVillageDTO list.
+     * <p>
+     * Uses batch query for performance optimization. This method fetches SS assignments
+     * for all sub-villages in a single database query and populates the SS information
+     * fields (assignedShasthyaShebikaId, assignedShasthyaShebikaName, assignedShasthyaShebikaSsId)
+     * in each SubVillageDTO.
+     * </p>
+     *
+     * @param subVillages List of SubVillageDTO to populate with SS information
+     */
+    private void populateShasthyaShebikaInfo(List<SubVillageDTO> subVillages) {
+        if (subVillages == null || subVillages.isEmpty()) {
+            return;
+        }
+
+        // Extract sub-village IDs
+        List<Long> subVillageIds = subVillages.stream()
+            .map(SubVillageDTO::getId)
+            .filter(Objects::nonNull)
+            .toList();
+
+        if (subVillageIds.isEmpty()) {
+            return;
+        }
+
+        // Batch fetch SS information for all sub-villages
+        Map<Long, ShasthyaShebika> ssMap = ssSubVillageRepository
+            .findShasthyaShebikaBySubVillageIds(subVillageIds);
+
+        // Populate SS info in each SubVillageDTO
+        subVillages.forEach(subVillage -> {
+            ShasthyaShebika ss = ssMap.get(subVillage.getId());
+            if (ss != null) {
+                subVillage.setAssignedShasthyaShebikaId(ss.getId());
+                subVillage.setAssignedShasthyaShebikaName(ss.getName());
+                subVillage.setAssignedShasthyaShebikaSsId(ss.getSsId());
+            }
+            // If SS is null, fields remain null (no assignment)
+        });
     }
 }
 
