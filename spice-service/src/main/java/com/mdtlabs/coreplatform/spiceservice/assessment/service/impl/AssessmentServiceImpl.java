@@ -143,6 +143,16 @@ public class AssessmentServiceImpl implements AssessmentService {
         } else {
             setReferralTicketType(assessmentDTO);
             preAssessmentFollowUp(assessmentDTO);
+
+              // For referred assessments, set encounter.patientId from member so fhir-mapper can resolve the member (avoids "Household Member not Found" 1007)
+            if (Objects.nonNull(assessmentDTO.getEncounter()) && Boolean.TRUE.equals(assessmentDTO.getEncounter().isReferred())
+                    && StringUtil.isBlank(assessmentDTO.getEncounter().getPatientId())
+                    && StringUtil.isNotBlank(assessmentDTO.getEncounter().getMemberId())) {
+                HouseholdMemberDTO member = getHouseholdMemberById(assessmentDTO.getEncounter().getMemberId());
+                if (Objects.nonNull(member) && StringUtil.isNotBlank(member.getPatientId())) {
+                    assessmentDTO.getEncounter().setPatientId(member.getPatientId());
+                }
+            }
             AssessmentDTO patientAssessmentDTO = fhirServiceApiInterface.assessmentCreate(CommonUtil.getAuthToken(), CommonUtil.getClient(), assessmentDTO);
             assessmentDTO.setId(patientAssessmentDTO.getId());
             assessmentDTO.setReferralTicketType(patientAssessmentDTO.getReferralTicketType());

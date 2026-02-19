@@ -7,19 +7,13 @@ import lombok.Data;
 @Data
 public class FamilyPlanningDTO {
 
-    private Boolean isUsingFamilyPlanningMethod;
+    private String referral;
 
     private List<String> familyPlanningMethods;
 
-    private String otherFamilyPlanningMethod;
+    private String ageOfLastChild;
 
-    private Boolean hasSideEffects;
+    private String numberOfLivingChildren;
 
-    private String sideEffectsDescription;
-
-    private Boolean needsOtherFamilyPlanningMethod;
-
-    private String condomsStatus;
-
-    private String contraceptiveStatus;
+    private String desireForChildrenInFuture;
 }

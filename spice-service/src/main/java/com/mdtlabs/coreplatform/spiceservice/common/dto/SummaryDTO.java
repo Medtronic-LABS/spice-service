@@ -22,6 +22,8 @@ public class SummaryDTO {
 
     private String referredSiteId;
 
+    private String referralFacilityType;
+
     private Boolean isTakenToClinic;
 
     private String malnutritionCondition;
