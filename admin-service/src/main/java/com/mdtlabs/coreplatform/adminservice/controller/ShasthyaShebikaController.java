@@ -165,11 +165,45 @@ public class ShasthyaShebikaController {
         }
         Logger.logInfo("Getting Shasthya Shebikas for Shasthya Kormi IDs: " + shasthyaKormiIds);
         try {
-            Map<Long, List<ShasthyaShebikaDTO>> result = shasthyaShebikaService.getByShasthyaKormiId(shasthyaKormiIds);
+            Map<Long, List<ShasthyaShebikaDTO>> result = shasthyaShebikaService.getByShasthyaKormiIdList(shasthyaKormiIds);
             Logger.logInfo("Successfully retrieved Shasthya Shebikas for " + shasthyaKormiIds.size() + " Kormi IDs");
             return new ApiResponse<>(SuccessCode.GET_USERS, result, HttpStatus.OK);
         } catch (Exception e) {
             Logger.logError("Error retrieving Shasthya Shebikas by Kormi IDs", e);
+            throw e;
+        }
+    }
+
+    /**
+     * Retrieves all Shasthya Shebikas (SS) assigned to a single Shasthya Kormi (SK) user.
+     * <p>
+     * This endpoint returns a list of SS assigned to the specified SK user.
+     * Each SS includes its assigned sub-villages.
+     * </p>
+     * <p>
+     * Use case: When an SK logs in and needs to see their assigned SS for the static data API.
+     * </p>
+     * <p>
+     * Access: SUPER_ADMIN, SHASTIYA_KORMI
+     * </p>
+     *
+     * @param id The unique identifier of the Shasthya Kormi user.
+     * @return A list of {@link ShasthyaShebikaDTO} assigned to the SK user.
+     *         Returns empty list if no SS are assigned.
+     */
+    @GetMapping("/by-shasthya-kormi-id/{id}")
+    public List<ShasthyaShebikaDTO> getByShasthyaKormiId(@PathVariable("id") Long id) {
+        if (id == null) {
+            throw new com.mdtlabs.coreplatform.commonservice.common.exception.BadRequestException(1011, 
+                    "Shasthya Kormi ID cannot be null");
+        }
+        Logger.logInfo("Getting Shasthya Shebikas for Shasthya Kormi ID: " + id);
+        try {
+            List<ShasthyaShebikaDTO> result = shasthyaShebikaService.getByShasthyaKormiId(id);
+            Logger.logInfo("Successfully retrieved " + result.size() + " Shasthya Shebikas for Kormi ID: " + id);
+            return result;
+        } catch (Exception e) {
+            Logger.logError("Error retrieving Shasthya Shebikas for Kormi ID: " + id, e);
             throw e;
         }
     }

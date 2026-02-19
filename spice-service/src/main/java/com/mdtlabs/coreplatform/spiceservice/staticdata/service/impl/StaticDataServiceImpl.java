@@ -353,12 +353,10 @@ public class StaticDataServiceImpl implements StaticDataService {
         if (userDTO.getRoles() != null && userDTO.getRoles().stream()
                 .anyMatch(role -> com.mdtlabs.coreplatform.commonservice.common.Constants.ROLE_SHASTIYA_KORMI.equals(role.getName()))) {
             try {
-                Map<Long, List<ShasthyaShebikaDTO>> ssMap = 
-                        adminServiceApiInterface.getShasthyaShebikasByShasthyaKormiId(
-                                CommonUtil.getAuthToken(), tenantId, List.of(userDTO.getId()));
                 List<ShasthyaShebikaDTO> ssList = 
-                        ssMap.getOrDefault(userDTO.getId(), Collections.emptyList());
-                response.setShasthyaShebikas(ssList);
+                        adminServiceApiInterface.getShasthyaShebikasByShasthyaKormiId(
+                                CommonUtil.getAuthToken(), tenantId, userDTO.getId());
+                response.setShasthyaShebikas(ssList != null ? ssList : Collections.emptyList());
             } catch (Exception e) {
                 Logger.logError("Error fetching Shasthya Shebikas for SK user: " + userDTO.getId(), e);
                 // Set empty list on error to avoid breaking the response

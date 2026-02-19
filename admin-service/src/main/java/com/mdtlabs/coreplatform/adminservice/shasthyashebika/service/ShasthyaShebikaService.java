@@ -58,7 +58,17 @@ public interface ShasthyaShebikaService {
      * @param shasthyaKormiIds List of Shastiya Kormi user IDs (must be valid user.id values).
      * @return Map where key is SK user ID and value is list of SS DTOs assigned to that SK.
      */
-    Map<Long, List<ShasthyaShebikaDTO>> getByShasthyaKormiId(List<Long> shasthyaKormiIds);
+    Map<Long, List<ShasthyaShebikaDTO>> getByShasthyaKormiIdList(List<Long> shasthyaKormiIds);
+
+    /**
+     * <p>
+     * Gets all Shasthya Shebikas (SS) assigned to a single Shastiya Kormi (SK) user.
+     * </p>
+     *
+     * @param shasthyaKormiId The Shastiya Kormi user ID (must be valid user.id value).
+     * @return List of SS DTOs assigned to the SK user.
+     */
+    List<ShasthyaShebikaDTO> getByShasthyaKormiId(Long shasthyaKormiId);
 
     /**
      * <p>

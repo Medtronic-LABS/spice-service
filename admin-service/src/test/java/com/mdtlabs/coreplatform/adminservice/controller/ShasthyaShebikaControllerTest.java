@@ -3,6 +3,7 @@ package com.mdtlabs.coreplatform.adminservice.controller;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyList;
 import static org.mockito.ArgumentMatchers.anyLong;
@@ -164,7 +165,7 @@ class ShasthyaShebikaControllerTest {
         expectedMap.put(TestConstants.ONE, List.of(shasthyaShebikaDTO));
         expectedMap.put(TestConstants.TWO, new ArrayList<>());
 
-        when(shasthyaShebikaService.getByShasthyaKormiId(anyList())).thenReturn(expectedMap);
+        when(shasthyaShebikaService.getByShasthyaKormiIdList(anyList())).thenReturn(expectedMap);
 
         // when
         ApiResponse<Map<Long, List<ShasthyaShebikaDTO>>> response = shasthyaShebikaController
@@ -173,7 +174,7 @@ class ShasthyaShebikaControllerTest {
         // then
         assertNotNull(response);
         assertEquals(HttpStatus.OK, response.getStatusCode());
-        verify(shasthyaShebikaService, times(1)).getByShasthyaKormiId(anyList());
+        verify(shasthyaShebikaService, times(1)).getByShasthyaKormiIdList(anyList());
     }
 
     /**
@@ -191,7 +192,7 @@ class ShasthyaShebikaControllerTest {
         });
         
         // Verify service was never called
-        verify(shasthyaShebikaService, times(0)).getByShasthyaKormiId(shasthyaKormiIds);
+        verify(shasthyaShebikaService, times(0)).getByShasthyaKormiIdList(shasthyaKormiIds);
     }
 
     /**
@@ -205,7 +206,7 @@ class ShasthyaShebikaControllerTest {
         Map<Long, List<ShasthyaShebikaDTO>> resultMap = new HashMap<>();
         resultMap.put(TestConstants.ONE, List.of(shasthyaShebikaDTO));
 
-        when(shasthyaShebikaService.getByShasthyaKormiId(shasthyaKormiIds)).thenReturn(resultMap);
+        when(shasthyaShebikaService.getByShasthyaKormiIdList(shasthyaKormiIds)).thenReturn(resultMap);
 
         // when
         ApiResponse<Map<Long, List<ShasthyaShebikaDTO>>> response = shasthyaShebikaController
@@ -214,7 +215,7 @@ class ShasthyaShebikaControllerTest {
         // then
         assertNotNull(response);
         assertEquals(HttpStatus.OK, response.getStatusCode());
-        verify(shasthyaShebikaService, times(1)).getByShasthyaKormiId(shasthyaKormiIds);
+        verify(shasthyaShebikaService, times(1)).getByShasthyaKormiIdList(shasthyaKormiIds);
     }
 
     /**
@@ -393,6 +394,94 @@ class ShasthyaShebikaControllerTest {
         subVillages.add(createSubVillageDTO(TestConstants.ONE, "SubVillage 1"));
         subVillages.add(createSubVillageDTO(TestConstants.TWO, "SubVillage 2"));
         return subVillages;
+    }
+
+    /**
+     * Test case for getting Shasthya Shebikas by single SK user ID (GET endpoint).
+     * Verifies that the controller returns a list of ShasthyaShebikaDTOs.
+     */
+    @Test
+    void testGetByShasthyaKormiId_SingleUser_Success() {
+        // given
+        Long shasthyaKormiId = TestConstants.ONE;
+        List<ShasthyaShebikaDTO> ssList = new ArrayList<>();
+        ssList.add(shasthyaShebikaDTO);
+
+        when(shasthyaShebikaService.getByShasthyaKormiId(shasthyaKormiId)).thenReturn(ssList);
+
+        // when
+        List<ShasthyaShebikaDTO> response = shasthyaShebikaController.getByShasthyaKormiId(shasthyaKormiId);
+
+        // then
+        assertNotNull(response);
+        assertEquals(1, response.size());
+        assertEquals(shasthyaShebikaDTO, response.get(0));
+        verify(shasthyaShebikaService, times(1)).getByShasthyaKormiId(shasthyaKormiId);
+    }
+
+    /**
+     * Test case for getting Shasthya Shebikas by single SK user ID with empty result.
+     * Ensures the controller handles empty results properly.
+     */
+    @Test
+    void testGetByShasthyaKormiId_SingleUser_EmptyResult() {
+        // given
+        Long shasthyaKormiId = TestConstants.ONE;
+        List<ShasthyaShebikaDTO> emptyList = new ArrayList<>();
+
+        when(shasthyaShebikaService.getByShasthyaKormiId(shasthyaKormiId)).thenReturn(emptyList);
+
+        // when
+        List<ShasthyaShebikaDTO> response = shasthyaShebikaController.getByShasthyaKormiId(shasthyaKormiId);
+
+        // then
+        assertNotNull(response);
+        assertTrue(response.isEmpty());
+        verify(shasthyaShebikaService, times(1)).getByShasthyaKormiId(shasthyaKormiId);
+    }
+
+    /**
+     * Test case for getting Shasthya Shebikas by single SK user ID with null ID.
+     * Ensures the controller throws BadRequestException for null input.
+     */
+    @Test
+    void testGetByShasthyaKormiId_SingleUser_NullId() {
+        // when & then
+        assertThrows(BadRequestException.class, () -> {
+            shasthyaShebikaController.getByShasthyaKormiId((Long) null);
+        });
+
+        // Verify service was never called
+        verify(shasthyaShebikaService, times(0)).getByShasthyaKormiId(anyLong());
+    }
+
+    /**
+     * Test case for getting Shasthya Shebikas by single SK user ID with multiple SS.
+     * Verifies that all SS are returned correctly.
+     */
+    @Test
+    void testGetByShasthyaKormiId_SingleUser_MultipleSS() {
+        // given
+        Long shasthyaKormiId = TestConstants.ONE;
+        ShasthyaShebikaDTO ssDTO1 = new ShasthyaShebikaDTO();
+        ssDTO1.setId(1L);
+        ssDTO1.setName("SS 1");
+        
+        ShasthyaShebikaDTO ssDTO2 = new ShasthyaShebikaDTO();
+        ssDTO2.setId(2L);
+        ssDTO2.setName("SS 2");
+        
+        List<ShasthyaShebikaDTO> ssList = List.of(ssDTO1, ssDTO2);
+
+        when(shasthyaShebikaService.getByShasthyaKormiId(shasthyaKormiId)).thenReturn(ssList);
+
+        // when
+        List<ShasthyaShebikaDTO> response = shasthyaShebikaController.getByShasthyaKormiId(shasthyaKormiId);
+
+        // then
+        assertNotNull(response);
+        assertEquals(2, response.size());
+        verify(shasthyaShebikaService, times(1)).getByShasthyaKormiId(shasthyaKormiId);
     }
 
     /**

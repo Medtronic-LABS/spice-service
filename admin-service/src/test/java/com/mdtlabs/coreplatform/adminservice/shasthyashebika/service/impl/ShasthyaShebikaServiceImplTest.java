@@ -266,7 +266,7 @@ class ShasthyaShebikaServiceImplTest {
         when(subVillageService.getSubVillagesByIds(anyList())).thenReturn(Collections.emptyList());
         when(modelMapper.map(any(ShasthyaShebika.class), any(Class.class))).thenReturn(new ShasthyaShebikaDTO());
 
-        Map<Long, List<ShasthyaShebikaDTO>> result = shasthyaShebikaService.getByShasthyaKormiId(shasthyaKormiIds);
+        Map<Long, List<ShasthyaShebikaDTO>> result = shasthyaShebikaService.getByShasthyaKormiIdList(shasthyaKormiIds);
 
         assertNotNull(result);
         assertEquals(2, result.size());
@@ -276,7 +276,7 @@ class ShasthyaShebikaServiceImplTest {
 
     @Test
     void testGetByShasthyaKormiId_EmptyList() {
-        Map<Long, List<ShasthyaShebikaDTO>> result = shasthyaShebikaService.getByShasthyaKormiId(Collections.emptyList());
+        Map<Long, List<ShasthyaShebikaDTO>> result = shasthyaShebikaService.getByShasthyaKormiIdList(Collections.emptyList());
 
         assertNotNull(result);
         assertTrue(result.isEmpty());
@@ -603,10 +603,104 @@ class ShasthyaShebikaServiceImplTest {
 
     @Test
     void testGetByShasthyaKormiId_Null() {
-        Map<Long, List<ShasthyaShebikaDTO>> result = shasthyaShebikaService.getByShasthyaKormiId(null);
+        Map<Long, List<ShasthyaShebikaDTO>> result = shasthyaShebikaService.getByShasthyaKormiIdList((List<Long>) null);
 
         assertNotNull(result);
         assertTrue(result.isEmpty());
+    }
+
+    @Test
+    void testGetByShasthyaKormiId_SingleUser_Success() {
+        // given
+        Long shasthyaKormiId = 1L;
+        List<Long> shasthyaKormiIds = List.of(shasthyaKormiId);
+        ShasthyaShebikaDTO ssDTO = new ShasthyaShebikaDTO();
+        ssDTO.setId(1L);
+        ssDTO.setName("Test SS");
+        Map<Long, List<ShasthyaShebikaDTO>> batchResult = new java.util.HashMap<>();
+        batchResult.put(shasthyaKormiId, List.of(ssDTO));
+
+        when(shasthyaShebikaRepository.findByShasthyaKormiIdInAndIsActiveTrueAndIsDeletedFalse(shasthyaKormiIds))
+                .thenReturn(List.of(ssEntity));
+        when(ssSubVillageRepository.findByShasthyaShebikaIdInAndIsActiveTrueAndIsDeletedFalse(anyList()))
+                .thenReturn(Collections.emptyList());
+        when(subVillageService.getSubVillagesByIds(anyList())).thenReturn(Collections.emptyList());
+        when(modelMapper.map(any(ShasthyaShebika.class), any(Class.class))).thenReturn(ssDTO);
+
+        // when
+        List<ShasthyaShebikaDTO> result = shasthyaShebikaService.getByShasthyaKormiId(shasthyaKormiId);
+
+        // then
+        assertNotNull(result);
+        assertEquals(1, result.size());
+        assertEquals(ssDTO, result.get(0));
+    }
+
+    @Test
+    void testGetByShasthyaKormiId_SingleUser_EmptyResult() {
+        // given
+        Long shasthyaKormiId = 1L;
+        List<Long> shasthyaKormiIds = List.of(shasthyaKormiId);
+
+        when(shasthyaShebikaRepository.findByShasthyaKormiIdInAndIsActiveTrueAndIsDeletedFalse(shasthyaKormiIds))
+                .thenReturn(Collections.emptyList());
+
+        // when
+        List<ShasthyaShebikaDTO> result = shasthyaShebikaService.getByShasthyaKormiId(shasthyaKormiId);
+
+        // then
+        assertNotNull(result);
+        assertTrue(result.isEmpty());
+    }
+
+    @Test
+    void testGetByShasthyaKormiId_SingleUser_NullId() {
+        // when
+        List<ShasthyaShebikaDTO> result = shasthyaShebikaService.getByShasthyaKormiId(null);
+
+        // then
+        assertNotNull(result);
+        assertTrue(result.isEmpty());
+    }
+
+    @Test
+    void testGetByShasthyaKormiId_SingleUser_MultipleSS() {
+        // given
+        Long shasthyaKormiId = 1L;
+        List<Long> shasthyaKormiIds = List.of(shasthyaKormiId);
+        
+        ShasthyaShebika ss1 = new ShasthyaShebika();
+        ss1.setId(1L);
+        ss1.setShasthyaKormiId(shasthyaKormiId);
+        ss1.setName("SS 1");
+        
+        ShasthyaShebika ss2 = new ShasthyaShebika();
+        ss2.setId(2L);
+        ss2.setShasthyaKormiId(shasthyaKormiId);
+        ss2.setName("SS 2");
+
+        ShasthyaShebikaDTO ssDTO1 = new ShasthyaShebikaDTO();
+        ssDTO1.setId(1L);
+        ssDTO1.setName("SS 1");
+        
+        ShasthyaShebikaDTO ssDTO2 = new ShasthyaShebikaDTO();
+        ssDTO2.setId(2L);
+        ssDTO2.setName("SS 2");
+
+        when(shasthyaShebikaRepository.findByShasthyaKormiIdInAndIsActiveTrueAndIsDeletedFalse(shasthyaKormiIds))
+                .thenReturn(List.of(ss1, ss2));
+        when(ssSubVillageRepository.findByShasthyaShebikaIdInAndIsActiveTrueAndIsDeletedFalse(anyList()))
+                .thenReturn(Collections.emptyList());
+        when(subVillageService.getSubVillagesByIds(anyList())).thenReturn(Collections.emptyList());
+        when(modelMapper.map(any(ShasthyaShebika.class), any(Class.class)))
+                .thenReturn(ssDTO1, ssDTO2);
+
+        // when
+        List<ShasthyaShebikaDTO> result = shasthyaShebikaService.getByShasthyaKormiId(shasthyaKormiId);
+
+        // then
+        assertNotNull(result);
+        assertEquals(2, result.size());
     }
 }
 

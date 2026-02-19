@@ -20,7 +20,6 @@ import com.mdtlabs.coreplatform.commonservice.common.model.dto.ShasthyaShebikaAs
 import com.mdtlabs.coreplatform.commonservice.common.model.dto.ShasthyaShebikaDTO;
 import com.mdtlabs.coreplatform.commonservice.common.model.dto.SubVillageDTO;
 import com.mdtlabs.coreplatform.commonservice.common.model.dto.VillageDTO;
-import com.mdtlabs.coreplatform.commonservice.common.model.dto.SubVillageDTO;
 import com.mdtlabs.coreplatform.commonservice.common.model.entity.ClinicalWorkflow;
 import com.mdtlabs.coreplatform.commonservice.common.model.dto.SearchRequestDTO;
 import com.mdtlabs.coreplatform.commonservice.common.model.entity.CountryCustomization;
@@ -329,22 +328,21 @@ public interface AdminServiceApiInterface {
                                @RequestBody List<Long> ssIds);
 
     /**
-     * Retrieves all Shasthya Shebikas (SS) assigned to the given Shasthya Kormi (SK) user IDs.
+     * Retrieves all Shasthya Shebikas (SS) assigned to a single Shasthya Kormi (SK) user.
      * <p>
-     * This method communicates with the admin-service to retrieve SS records for multiple SK users.
-     * Results are grouped by SK user ID.
+     * This method communicates with the admin-service to retrieve SS records for a single SK user.
      * </p>
      *
      * @param authorization    The authorization token provided in the "Authorization" header.
      * @param tenantId         The tenant ID provided in the "TenantId" header.
-     * @param shasthyaKormiIds List of Shasthya Kormi user IDs to fetch SS for.
-     * @return A {@link Map} where key is SK user ID and value is list of {@link ShasthyaShebikaDTO} assigned to that SK.
+     * @param shasthyaKormiId  The Shasthya Kormi user ID to fetch SS for.
+     * @return A list of {@link ShasthyaShebikaDTO} assigned to the SK user.
      */
-    @PostMapping("/shasthya-shebika/by-shasthya-kormi-id")
-    Map<Long, List<ShasthyaShebikaDTO>> getShasthyaShebikasByShasthyaKormiId(
+    @GetMapping("/shasthya-shebika/by-shasthya-kormi-id/{shasthyaKormiId}")
+    List<ShasthyaShebikaDTO> getShasthyaShebikasByShasthyaKormiId(
             @RequestHeader(Constants.AUTHORIZATION) String authorization,
             @RequestHeader(Constants.HEADER_TENANT_ID) Long tenantId,
-            @RequestBody List<Long> shasthyaKormiIds);
+            @PathVariable("shasthyaKormiId") Long shasthyaKormiId);
 
     /**
      * Retrieves all sub-villages assigned to a specific Shasthya Shebika (SS).

@@ -264,7 +264,7 @@ public class ShasthyaShebikaServiceImpl implements ShasthyaShebikaService {
      * {@inheritDoc}
      */
     @Override
-    public Map<Long, List<ShasthyaShebikaDTO>> getByShasthyaKormiId(List<Long> shasthyaKormiIds) {
+    public Map<Long, List<ShasthyaShebikaDTO>> getByShasthyaKormiIdList(List<Long> shasthyaKormiIds) {
         if (shasthyaKormiIds == null || shasthyaKormiIds.isEmpty()) {
             return Collections.emptyMap();
         }
@@ -305,6 +305,19 @@ public class ShasthyaShebikaServiceImpl implements ShasthyaShebikaService {
         }
 
         return result;
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    @Override
+    public List<ShasthyaShebikaDTO> getByShasthyaKormiId(Long shasthyaKormiId) {
+        if (shasthyaKormiId == null) {
+            return Collections.emptyList();
+        }
+        // Reuse the existing batch method and extract the list for the single user
+        Map<Long, List<ShasthyaShebikaDTO>> result = getByShasthyaKormiIdList(List.of(shasthyaKormiId));
+        return result.getOrDefault(shasthyaKormiId, Collections.emptyList());
     }
 
     /**
