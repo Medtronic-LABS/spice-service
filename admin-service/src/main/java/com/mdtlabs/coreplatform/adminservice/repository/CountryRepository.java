@@ -4,10 +4,12 @@ import java.util.List;
 
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
+import org.springframework.data.jpa.repository.Modifying;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 import org.springframework.stereotype.Repository;
+import org.springframework.transaction.annotation.Transactional;
 
 import com.mdtlabs.coreplatform.commonservice.common.Constants;
 import com.mdtlabs.coreplatform.commonservice.common.model.entity.Country;
@@ -101,4 +103,36 @@ public interface CountryRepository extends JpaRepository<Country, Long> {
      */
     @Query(value = GET_COUNTRIES_BY_NAME)
     Page<Country> searchCountries(@Param(Constants.SEARCH_TERM_FIELD) String searchTerm, Pageable pageable);
+
+    /**
+     * Retrieves region code for a given active country id.
+     * Safe from SQL injection: Spring Data JPA binds {@code countryId} via {@link Param} as a parameter,
+     * not by string concatenation.
+     * <p>
+     * Assumes database table {@code country} with columns: {@code id}, {@code region_code}, {@code is_deleted}, {@code is_active}.
+     * </p>
+     *
+     * @param countryId The country id.
+     * @return region code, if present.
+     */
+    @Query(value = "SELECT region_code FROM country WHERE id=:countryId AND is_deleted=false AND is_active=true", nativeQuery = true)
+    String getRegionCodeByCountryId(@Param("countryId") Long countryId);
+
+    /**
+     * Updates region code for a country only when current value is null/blank.
+     * Safe from SQL injection: Spring Data JPA binds {@code countryId} and {@code regionCode} via
+     * {@link Param} as parameters, not by string concatenation.
+     * <p>
+     * Assumes database table {@code country} with columns: {@code id}, {@code region_code}, {@code is_deleted}, {@code is_active}.
+     * </p>
+     *
+     * @param countryId The country id.
+     * @param regionCode Region code value from uploaded excel.
+     * @return number of updated rows.
+     */
+    @Modifying
+    @Transactional
+    @Query(value = "UPDATE country SET region_code=:regionCode WHERE id=:countryId AND is_deleted=false AND is_active=true "
+            + "AND (region_code IS NULL OR TRIM(region_code)='')", nativeQuery = true)
+    int updateRegionCodeIfBlank(@Param("countryId") Long countryId, @Param("regionCode") String regionCode);
 }

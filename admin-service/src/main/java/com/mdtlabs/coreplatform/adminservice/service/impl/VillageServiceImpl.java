@@ -24,6 +24,7 @@ import org.apache.poi.xssf.usermodel.XSSFRow;
 import org.apache.poi.xssf.usermodel.XSSFSheet;
 import org.apache.poi.xssf.usermodel.XSSFWorkbook;
 import org.modelmapper.ModelMapper;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.data.redis.core.RedisTemplate;
 import org.springframework.stereotype.Service;
 import org.springframework.web.multipart.MultipartFile;
@@ -31,6 +32,7 @@ import org.springframework.web.multipart.MultipartFile;
 import com.mdtlabs.coreplatform.adminservice.AdminConstants;
 import com.mdtlabs.coreplatform.adminservice.repository.DistrictRepository;
 import com.mdtlabs.coreplatform.adminservice.repository.ChiefdomRepository;
+import com.mdtlabs.coreplatform.adminservice.repository.CountryRepository;
 import com.mdtlabs.coreplatform.adminservice.repository.VillageRepository;
 import com.mdtlabs.coreplatform.adminservice.repository.SubVillageRepository;
 import com.mdtlabs.coreplatform.adminservice.service.VillageService;
@@ -60,26 +62,31 @@ public class VillageServiceImpl implements VillageService {
 
     private final ChiefdomRepository chiefdomRepository;
 
-    private final DistrictRepository districtRepository;
+    private final CountryRepository countryRepository;
 
-    private final VillageRepository villageRepository;
+    private final DistrictRepository districtRepository;
 
     private final OrganizationRepository organizationRepository;
 
-    private final RedisTemplate<String, Map<Long, List<Long>>> redisTemplate;
+    private final SubVillageRepository subVillageRepository;
+
+    private final VillageRepository villageRepository;
 
     private final SubVillageService subVillageService;
 
-    private final SubVillageRepository subVillageRepository;
+    private final RedisTemplate<String, Map<Long, List<Long>>> redisTemplate;
 
-    public VillageServiceImpl(ChiefdomRepository chiefdomRepository, DistrictRepository districtRepository, VillageRepository villageRepository, OrganizationRepository organizationRepository, RedisTemplate<String, Map<Long, List<Long>>> redisTemplate, SubVillageService subVillageService, SubVillageRepository subVillageRepository) {
+    public VillageServiceImpl(ChiefdomRepository chiefdomRepository, CountryRepository countryRepository, DistrictRepository districtRepository,
+                              OrganizationRepository organizationRepository, SubVillageRepository subVillageRepository, VillageRepository villageRepository,
+                              SubVillageService subVillageService, RedisTemplate<String, Map<Long, List<Long>>> redisTemplate) {
         this.chiefdomRepository = chiefdomRepository;
+        this.countryRepository = countryRepository;
         this.districtRepository = districtRepository;
-        this.villageRepository = villageRepository;
         this.organizationRepository = organizationRepository;
-        this.redisTemplate = redisTemplate;
-        this.subVillageService = subVillageService;
         this.subVillageRepository = subVillageRepository;
+        this.villageRepository = villageRepository;
+        this.subVillageService = subVillageService;
+        this.redisTemplate = redisTemplate;
     }
 
     /**
@@ -233,10 +240,15 @@ public class VillageServiceImpl implements VillageService {
                     String districtCode = null;
                     String chiefdomCode = null;
                     String villageCode = null;
+                    String countryCode = null;
                     String subVillageName = null;
                     String subVillageCode = null;
                     if (isCommunity) {
                         countryName = safeStrip(rowMap.get(AdminConstants.COUNTRY));
+                        countryCode = safeStrip(rowMap.get(AdminConstants.COUNTRY_CODE));
+                        if (StringUtils.isNotBlank(countryCode)) {
+                            countryCode = countryCode.trim().toUpperCase();
+                        }
                         districtName = safeStrip(rowMap.get(AdminConstants.DISTRICT));
                         chiefdomName = safeStrip(rowMap.get(AdminConstants.CHIEFDOM));
                         villageName = safeStrip(rowMap.get(AdminConstants.VILLAGE));
@@ -272,6 +284,10 @@ public class VillageServiceImpl implements VillageService {
                     if (Objects.isNull(countryId)) {
                         Logger.logError("Country '" + countryName + "' not found in row " + row.getRowNum());
                         throw new DataNotFoundException(10001);
+                    }
+                    // Update country region_code from upload if it's currently blank; allows populating region codes during bulk village uploads.
+                    if (isCommunity) {
+                        updateCountryRegionCodeFromUpload(countryId, countryName, countryCode, row.getRowNum());
                     }
 
                     Long chiefdomId = null;
@@ -604,7 +620,43 @@ public class VillageServiceImpl implements VillageService {
      * @return A trimmed string or an empty string if the input is null.
      */
     private String safeStrip(String value) {
-            return Objects.isNull(value) ? "" : value.strip();
+        return Objects.isNull(value) ? "" : value.strip();
+    }
+
+    /** Regex for valid country/region code (e.g. 2–3 uppercase letters). Override via {@code country.region-code.pattern}. */
+    @Value("${country.region-code.pattern:^[A-Z]{2,3}$}")
+    private String countryCodePattern;
+
+    /**
+     * Updates region code in country table from uploaded excel country code.
+     * The update runs only when current region_code is null/blank.
+     * Country code is normalized (trim + uppercase) before validation and persistence.
+     */
+    private void updateCountryRegionCodeFromUpload(Long countryId, String countryName, String countryCode, int rowNum) {
+        if (StringUtils.isBlank(countryCode)) {
+            Logger.logWarn("Country code is blank in upload row " + rowNum + " for country: " + countryName);
+            return;
+        }
+        countryCode = countryCode.trim().toUpperCase();
+        if (!isValidCountryCodeFormat(countryCode)) {
+            Logger.logWarn("Invalid country code format in upload row " + rowNum + " for country: " + countryName
+                    + ", code: " + countryCode);
+            return;
+        }
+        String existingRegionCode = countryRepository.getRegionCodeByCountryId(countryId);
+        if (StringUtils.isBlank(existingRegionCode)) {
+            int updatedRows = countryRepository.updateRegionCodeIfBlank(countryId, countryCode);
+            if (updatedRows > 0) {
+                Logger.logInfo("Updated country region_code from upload for countryId: " + countryId + ", code: " + countryCode);
+            } else {
+                Logger.logWarn("Unable to update country region_code from upload for countryId: " + countryId);
+            }
+            return;
+        }
+        if (StringUtils.isNotBlank(existingRegionCode) && !StringUtils.equalsIgnoreCase(existingRegionCode, countryCode)) {
+            Logger.logWarn("Upload country code mismatch for countryId: " + countryId + ". Existing region_code: "
+                    + existingRegionCode + ", uploaded: " + countryCode);
+        }
     }
 
     /**
@@ -638,6 +690,20 @@ public class VillageServiceImpl implements VillageService {
         return isValidFormat(villageName)
                 && isValidFormat(chiefdomName)
                 && isValidFormat(districtName);
+    }
+
+    /** Default pattern when {@link #countryCodePattern} is not set (e.g. in unit tests). */
+    private static final String DEFAULT_COUNTRY_CODE_PATTERN = "^[A-Z]{2,3}$";
+
+    /**
+     * Validates country/region code format using configurable pattern (default 2–3 uppercase letters).
+     *
+     * @param code The country or region code from upload (should be normalized: trimmed and uppercased).
+     * @return true if format matches {@link #countryCodePattern} or default pattern.
+     */
+    private boolean isValidCountryCodeFormat(String code) {
+        String pattern = countryCodePattern != null ? countryCodePattern : DEFAULT_COUNTRY_CODE_PATTERN;
+        return code != null && code.matches(pattern);
     }
 
     /**
