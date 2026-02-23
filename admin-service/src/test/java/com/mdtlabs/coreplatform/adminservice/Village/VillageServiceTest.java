@@ -1097,5 +1097,71 @@ class VillageServiceTest {
         verify(countryRepository, never()).updateRegionCodeIfBlank(anyLong(), anyString());
     }
 
+    @Test
+    void testDownloadRegionFileUsesDisplayValuesWhenCountryHasDisplayValues() throws Exception {
+        Long countryId = 1L;
+        Map<String, Object> regionDetailsRow = new HashMap<>();
+        regionDetailsRow.put(AdminConstants.KEY_COUNTRY_ID, 1L);
+        regionDetailsRow.put(AdminConstants.KEY_DISTRICT_ID, 1L);
+        regionDetailsRow.put(AdminConstants.KEY_CHIEFDOM_ID, 1L);
+        regionDetailsRow.put(AdminConstants.KEY_VILLAGE_ID, 1L);
+        regionDetailsRow.put(AdminConstants.KEY_COUNTRY_NAME, "Sierra Leone");
+        regionDetailsRow.put(AdminConstants.KEY_DISTRICT_NAME, "Northern Region");
+        regionDetailsRow.put(AdminConstants.KEY_CHIEFDOM_NAME, "Bombali");
+        regionDetailsRow.put(AdminConstants.KEY_VILLAGE_NAME, "Bolgatanga Regional Hospital");
+        List<Map<String, Object>> regionDetails = List.of(regionDetailsRow);
+        List<String> appTypes = List.of("COMMUNITY");
+
+        Country country = TestDataProvider.getCountry();
+        Map<String, Object> displayValues = new HashMap<>();
+        displayValues.put("district", "Region");
+        displayValues.put("chiefdom", "Chiefdom");
+        displayValues.put("village", "Village");
+        displayValues.put("subvillage", "Sub Village");
+        country.setDisplayValues(displayValues);
+
+        when(villageRepository.getRegionDetails(countryId)).thenReturn(regionDetails);
+        when(countryRepository.findByIdAndIsDeletedFalseAndIsActiveTrue(countryId)).thenReturn(country);
+
+        byte[] actualFile = villageService.downloadRegionFile(countryId, appTypes);
+
+        assertNotNull(actualFile);
+        try (org.apache.poi.ss.usermodel.Workbook wb = new XSSFWorkbook(new java.io.ByteArrayInputStream(actualFile))) {
+            org.apache.poi.ss.usermodel.Sheet sheet = wb.getSheetAt(0);
+            org.apache.poi.ss.usermodel.Row headerRow = sheet.getRow(0);
+            Assertions.assertEquals("Region", headerRow.getCell(2).getStringCellValue());
+            Assertions.assertEquals("Region code", headerRow.getCell(3).getStringCellValue());
+        }
+    }
+
+    @Test
+    void testDownloadRegionFileUsesDefaultHeadersWhenCountryHasNoDisplayValues() throws Exception {
+        Long countryId = 1L;
+        Map<String, Object> regionDetailsRow = new HashMap<>();
+        regionDetailsRow.put(AdminConstants.KEY_COUNTRY_ID, 1L);
+        regionDetailsRow.put(AdminConstants.KEY_DISTRICT_ID, 1L);
+        regionDetailsRow.put(AdminConstants.KEY_CHIEFDOM_ID, 1L);
+        regionDetailsRow.put(AdminConstants.KEY_VILLAGE_ID, 1L);
+        regionDetailsRow.put(AdminConstants.KEY_COUNTRY_NAME, "Sierra Leone");
+        regionDetailsRow.put(AdminConstants.KEY_DISTRICT_NAME, "Northern Region");
+        regionDetailsRow.put(AdminConstants.KEY_CHIEFDOM_NAME, "Bombali");
+        regionDetailsRow.put(AdminConstants.KEY_VILLAGE_NAME, "Bolgatanga Regional Hospital");
+        List<Map<String, Object>> regionDetails = List.of(regionDetailsRow);
+        List<String> appTypes = List.of("COMMUNITY");
+
+        when(villageRepository.getRegionDetails(countryId)).thenReturn(regionDetails);
+        when(countryRepository.findByIdAndIsDeletedFalseAndIsActiveTrue(countryId)).thenReturn(null);
+
+        byte[] actualFile = villageService.downloadRegionFile(countryId, appTypes);
+
+        assertNotNull(actualFile);
+        try (org.apache.poi.ss.usermodel.Workbook wb = new XSSFWorkbook(new java.io.ByteArrayInputStream(actualFile))) {
+            org.apache.poi.ss.usermodel.Sheet sheet = wb.getSheetAt(0);
+            org.apache.poi.ss.usermodel.Row headerRow = sheet.getRow(0);
+            Assertions.assertEquals(AdminConstants.DISTRICT, headerRow.getCell(2).getStringCellValue());
+            Assertions.assertEquals(AdminConstants.DISTRICT + " code", headerRow.getCell(3).getStringCellValue());
+        }
+    }
+
 
 }

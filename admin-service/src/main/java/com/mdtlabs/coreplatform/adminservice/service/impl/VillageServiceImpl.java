@@ -45,6 +45,7 @@ import com.mdtlabs.coreplatform.commonservice.common.logger.Logger;
 import com.mdtlabs.coreplatform.commonservice.common.model.entity.District;
 import com.mdtlabs.coreplatform.commonservice.common.model.entity.Organization;
 import com.mdtlabs.coreplatform.commonservice.common.model.entity.Chiefdom;
+import com.mdtlabs.coreplatform.commonservice.common.model.entity.Country;
 import com.mdtlabs.coreplatform.commonservice.common.model.entity.Village;
 import com.mdtlabs.coreplatform.commonservice.common.model.entity.SubVillage;
 import com.mdtlabs.coreplatform.commonservice.common.repository.OrganizationRepository;
@@ -897,12 +898,13 @@ public class VillageServiceImpl implements VillageService {
              ByteArrayOutputStream byteArrayOutputStream = new ByteArrayOutputStream()) {
             Sheet sheet = workbook.createSheet(AdminConstants.WORKSHEET);
             boolean isCommunity = appTypes.stream().allMatch(Constants.APP_TYPE_COMMUNITY :: equals);
+            Map<String, Object> displayValues = getDisplayValuesByCountryId(countryId);
 
             // Set headers based on the type
             if (!isCommunity) {
                 setNonCommunityHeaders(sheet);
             } else {
-                setCommunityHeaders(sheet);
+                setCommunityHeaders(sheet, displayValues);
             }
 
             // Populate data rows
@@ -940,6 +942,9 @@ public class VillageServiceImpl implements VillageService {
         headerRow.createCell(3).setCellValue(StringUtils.capitalize(AdminConstants.VILLAGE));
     }
 
+    /** Suffix for code column headers in community export (e.g. "District" -> "District code"). */
+    private static final String HEADER_CODE_SUFFIX = " code";
+
     /**
      * <p>
      * This method is set the headers based on the type that isCommunity is false.
@@ -947,19 +952,84 @@ public class VillageServiceImpl implements VillageService {
      *
      * @param sheet
      */
-    private void setCommunityHeaders(Sheet sheet) {
+    private void setCommunityHeaders(Sheet sheet, Map<String, Object> displayValues) {
         // Create header row
+        String districtLabel = getHeaderDisplayValue(displayValues, AdminConstants.DISTRICT);
+        String chiefdomLabel = getHeaderDisplayValue(displayValues, AdminConstants.CHIEFDOM);
+        String villageLabel = getHeaderDisplayValue(displayValues, AdminConstants.VILLAGE);
+        String subVillageLabel = getHeaderDisplayValue(displayValues, AdminConstants.SUB_VILLAGE);
+
         Row headerRow = sheet.createRow(0);
         headerRow.createCell(0).setCellValue(AdminConstants.COUNTRY);
         headerRow.createCell(1).setCellValue(AdminConstants.COUNTRY_CODE);
-        headerRow.createCell(2).setCellValue(AdminConstants.DISTRICT);
-        headerRow.createCell(3).setCellValue(AdminConstants.DISTRICT_CODE);
-        headerRow.createCell(4).setCellValue(AdminConstants.CHIEFDOM);
-        headerRow.createCell(5).setCellValue(AdminConstants.CHIEFDOM_CODE);
-        headerRow.createCell(6).setCellValue(AdminConstants.VILLAGE);
-        headerRow.createCell(7).setCellValue(AdminConstants.VILLAGE_CODE);
-        headerRow.createCell(8).setCellValue(AdminConstants.SUB_VILLAGE);
-        headerRow.createCell(9).setCellValue(AdminConstants.SUB_VILLAGE_CODE);
+        headerRow.createCell(2).setCellValue(districtLabel);
+        headerRow.createCell(3).setCellValue(districtLabel + HEADER_CODE_SUFFIX);
+        headerRow.createCell(4).setCellValue(chiefdomLabel);
+        headerRow.createCell(5).setCellValue(chiefdomLabel + HEADER_CODE_SUFFIX);
+        headerRow.createCell(6).setCellValue(villageLabel);
+        headerRow.createCell(7).setCellValue(villageLabel + HEADER_CODE_SUFFIX);
+        headerRow.createCell(8).setCellValue(subVillageLabel);
+        headerRow.createCell(9).setCellValue(subVillageLabel + HEADER_CODE_SUFFIX);
+    }
+
+    /**
+     * Returns country display values used for custom region naming in export.
+     * Called once per export; a single DB query is performed.
+     */
+    private Map<String, Object> getDisplayValuesByCountryId(Long countryId) {
+        if (Objects.isNull(countryId)) {
+            Logger.logWarn("Country id is null while fetching display values for region export. Falling back to defaults.");
+            return Map.of();
+        }
+        try {
+            Country country = countryRepository.findByIdAndIsDeletedFalseAndIsActiveTrue(countryId);
+            if (Objects.isNull(country) || Objects.isNull(country.getDisplayValues())) {
+                Logger.logWarn("No display values found for country id: " + countryId + ". Falling back to defaults.");
+                return Map.of();
+            }
+            return country.getDisplayValues();
+        } catch (Exception e) {
+            Logger.logWarn("Failed to fetch display values for country id: " + countryId + ". Falling back to defaults. Error: " + e.getMessage());
+            return Map.of();
+        }
+    }
+
+    /**
+     * Resolves export header name from country display values with fallback to the default key.
+     */
+    private String getHeaderDisplayValue(Map<String, Object> displayValues, String defaultValue) {
+        if (Objects.isNull(displayValues) || displayValues.isEmpty()) {
+            return defaultValue;
+        }
+        if (StringUtils.isBlank(defaultValue)) {
+            return defaultValue;
+        }
+        String normalizedDefault = normalizeHeaderKey(defaultValue);
+        for (Map.Entry<String, Object> entry : displayValues.entrySet()) {
+            String key = entry.getKey();
+            if (StringUtils.isBlank(key) || !normalizeHeaderKey(key).equals(normalizedDefault)) {
+                continue;
+            }
+            String headerValue = resolveHeaderValueFromEntry(entry.getValue());
+            return StringUtils.isNotBlank(headerValue) ? headerValue.strip() : defaultValue;
+        }
+        return defaultValue;
+    }
+
+    private static String normalizeHeaderKey(String key) {
+        return key == null ? Constants.EMPTY : key.toLowerCase().replace(" ", Constants.EMPTY);
+    }
+
+    private static String resolveHeaderValueFromEntry(Object value) {
+        if (value instanceof Map<?, ?> displayLabelMap) {
+            Object singularLabel = displayLabelMap.get("s");
+            if (Objects.nonNull(singularLabel) && StringUtils.isNotBlank(String.valueOf(singularLabel))) {
+                return String.valueOf(singularLabel);
+            }
+            Object pluralLabel = displayLabelMap.get("p");
+            return Objects.nonNull(pluralLabel) ? String.valueOf(pluralLabel) : null;
+        }
+        return Objects.nonNull(value) ? String.valueOf(value) : null;
     }
 
     /**
