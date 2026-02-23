@@ -6,6 +6,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Objects;
 import java.util.regex.Pattern;
+import java.util.stream.Collectors;
 
 import org.modelmapper.ModelMapper;
 import org.modelmapper.TypeToken;
@@ -15,8 +16,10 @@ import com.mdtlabs.coreplatform.adminservice.model.dto.DataRequestDTO;
 import com.mdtlabs.coreplatform.adminservice.repository.SsSubVillageRepository;
 import com.mdtlabs.coreplatform.adminservice.repository.SubVillageRepository;
 import com.mdtlabs.coreplatform.adminservice.service.SubVillageService;
+import com.mdtlabs.coreplatform.commonservice.common.logger.Logger;
 import com.mdtlabs.coreplatform.commonservice.common.model.dto.SubVillageDTO;
 import com.mdtlabs.coreplatform.commonservice.common.model.entity.ShasthyaShebika;
+import com.mdtlabs.coreplatform.commonservice.common.model.entity.SsSubVillage;
 import com.mdtlabs.coreplatform.commonservice.common.model.entity.SubVillage;
 
 /**
@@ -35,6 +38,7 @@ public class SubVillageServiceImpl implements SubVillageService {
     private static final int CODE_LENGTH = 4;
     private static final int MAX_SEQUENCE = 999;
     private static final Pattern VALID_CODE_PATTERN = Pattern.compile("^[A-Za-z0-9]{4}$");
+    private static final int MAX_VILLAGE_IDS = 1000;
 
     private final SubVillageRepository subVillageRepository;
     private final SsSubVillageRepository ssSubVillageRepository;
@@ -149,12 +153,25 @@ public class SubVillageServiceImpl implements SubVillageService {
      */
     @Override
     public List<SubVillageDTO> getSubVillages(DataRequestDTO request) {
-        List<SubVillage> subVillages = subVillageRepository.getSubVillages(
-                request.getCountryId(), 
-                request.getDistrictId(), 
-                request.getChiefdomId(),
-                request.getVillageId(), 
-                request.getSearchTerm());
+        List<Long> villageIds = sanitizeVillageIds(request.getVillageIds());
+        List<SubVillage> subVillages;
+
+        if (villageIds != null && !villageIds.isEmpty()) {
+            subVillages = subVillageRepository.getSubVillagesByVillageIdsFilter(
+                    request.getCountryId(),
+                    request.getDistrictId(),
+                    request.getChiefdomId(),
+                    villageIds,
+                    request.getSearchTerm());
+        } else {
+            subVillages = subVillageRepository.getSubVillages(
+                    request.getCountryId(),
+                    request.getDistrictId(),
+                    request.getChiefdomId(),
+                    request.getVillageId(),
+                    request.getSearchTerm());
+        }
+
         List<SubVillageDTO> subVillageResponse = new ArrayList<>();
         if (!Objects.isNull(subVillages) && !subVillages.isEmpty()) {
             ModelMapper mapper = new ModelMapper();
@@ -278,6 +295,9 @@ public class SubVillageServiceImpl implements SubVillageService {
      * for all sub-villages in a single database query and populates the SS information
      * fields (assignedShasthyaShebikaId, assignedShasthyaShebikaName, assignedShasthyaShebikaSsId)
      * in each SubVillageDTO.
+     * For each sub-village, this method checks if it has an active Shasthya Shebika linked
+     * via the ss_sub_village junction table. If linked, the SS ID is set on the DTO;
+     * otherwise, it remains null.
      * </p>
      *
      * @param subVillages List of SubVillageDTO to populate with SS information
@@ -311,6 +331,32 @@ public class SubVillageServiceImpl implements SubVillageService {
             }
             // If SS is null, fields remain null (no assignment)
         });
+    }
+
+    /**
+     * Sanitizes a list of village IDs by removing null values and non-positive IDs,
+     * and capping the list size to prevent performance issues.
+     *
+     * @param villageIds The raw list of village IDs from the request.
+     * @return A sanitized list, or null if the input is null or becomes empty after filtering.
+     */
+    private List<Long> sanitizeVillageIds(List<Long> villageIds) {
+        if (villageIds == null || villageIds.isEmpty()) {
+            return villageIds;
+        }
+
+        List<Long> sanitized = villageIds.stream()
+                .filter(id -> id != null && id > 0)
+                .distinct()
+                .collect(Collectors.toList());
+
+        if (sanitized.size() > MAX_VILLAGE_IDS) {
+            Logger.logWarn("Village ID list size (" + sanitized.size()
+                    + ") exceeds maximum allowed (" + MAX_VILLAGE_IDS + "). Truncating to " + MAX_VILLAGE_IDS + ".");
+            sanitized = sanitized.subList(0, MAX_VILLAGE_IDS);
+        }
+
+        return sanitized.isEmpty() ? null : sanitized;
     }
 }
 

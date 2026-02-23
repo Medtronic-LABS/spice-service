@@ -30,6 +30,12 @@ public interface SubVillageRepository extends JpaRepository<SubVillage, Long> {
             + " AND subVillage.isDeleted=false AND subVillage.isActive=true"
             + " AND (COALESCE(:searchTerm) IS NULL OR (LOWER(subVillage.name) LIKE CONCAT('%', LOWER(CAST(:searchTerm AS text)), '%')))";
 
+    String GET_SUB_VILLAGES_BY_VILLAGE_IDS_FILTER = "FROM SubVillage as subVillage WHERE (:countryId is null OR subVillage.countryId=:countryId)"
+            + " AND (:districtId is null OR subVillage.districtId=:districtId) AND (:chiefdomId is null OR subVillage.chiefdomId=:chiefdomId)"
+            + " AND subVillage.villageId IN (:villageIds)"
+            + " AND subVillage.isDeleted=false AND subVillage.isActive=true"
+            + " AND (COALESCE(:searchTerm) IS NULL OR (LOWER(subVillage.name) LIKE CONCAT('%', LOWER(CAST(:searchTerm AS text)), '%')))";
+
     String GET_SUB_VILLAGES_BY_VILLAGE_ID = "FROM SubVillage as subVillage WHERE subVillage.villageId=:villageId"
             + " AND subVillage.isDeleted=false AND subVillage.isActive=true"
             + " AND (COALESCE(:searchTerm) IS NULL OR (LOWER(subVillage.name) LIKE CONCAT('%', LOWER(CAST(:searchTerm AS text)), '%')))";
@@ -76,6 +82,27 @@ public interface SubVillageRepository extends JpaRepository<SubVillage, Long> {
                                      @Param(Constants.CHIEFDOM_ID) Long chiefdomId,
                                      @Param(Constants.VILLAGE_ID) Long villageId, 
                                      @Param(Constants.SEARCH_TERM_FIELD) String searchTerm);
+
+    /**
+     * Retrieves a list of sub villages filtered by multiple village IDs and other optional criteria.
+     * <p>
+     * This method fetches sub villages that belong to any of the specified village IDs.
+     * Other filters (country, district, chiefdom, search term) remain optional.
+     * </p>
+     *
+     * @param countryId  The ID of the country (optional).
+     * @param districtId The ID of the district (optional).
+     * @param chiefdomId The ID of the chiefdom (optional).
+     * @param villageIds The list of village IDs to filter by (required, must not be empty).
+     * @param searchTerm An optional search term for filtering by name.
+     * @return A list of {@link SubVillage} entities matching the specified criteria.
+     */
+    @Query(value = GET_SUB_VILLAGES_BY_VILLAGE_IDS_FILTER)
+    List<SubVillage> getSubVillagesByVillageIdsFilter(@Param(Constants.COUNTRY_ID) Long countryId,
+                                                      @Param(Constants.DISTRICT_ID) Long districtId,
+                                                      @Param(Constants.CHIEFDOM_ID) Long chiefdomId,
+                                                      @Param("villageIds") List<Long> villageIds,
+                                                      @Param(Constants.SEARCH_TERM_FIELD) String searchTerm);
 
     /**
      * Retrieves a list of sub villages by parent village ID, including an optional search term.

@@ -7,8 +7,9 @@ import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.ArgumentMatchers.any;
-import static org.mockito.ArgumentMatchers.anyLong;
-import static org.mockito.ArgumentMatchers.anyString;
+import static org.mockito.ArgumentMatchers.eq;
+import static org.mockito.Mockito.never;
+import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
 import java.lang.reflect.Method;
@@ -25,7 +26,6 @@ import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
-import org.modelmapper.ModelMapper;
 
 import com.mdtlabs.coreplatform.adminservice.model.dto.DataRequestDTO;
 import com.mdtlabs.coreplatform.adminservice.repository.SsSubVillageRepository;
@@ -962,6 +962,172 @@ class SubVillageServiceImplTest {
         assertEquals(100L, subVillage.getAssignedShasthyaShebikaId());
         assertEquals("Rashida Begum", subVillage.getAssignedShasthyaShebikaName());
         assertEquals("SS01", subVillage.getAssignedShasthyaShebikaSsId());
+    }
+
+    // ========== Issue 3: Tests for villageIds validation/sanitization ==========
+
+    @Test
+    void testGetSubVillages_WithMultipleVillageIds() {
+        // Given
+        DataRequestDTO request = new DataRequestDTO();
+        request.setCountryId(100L);
+        request.setDistrictId(1000L);
+        request.setChiefdomId(10000L);
+        request.setVillageIds(Arrays.asList(1L, 2L, 3L));
+
+        List<SubVillage> subVillages = Arrays.asList(testSubVillage);
+        when(subVillageRepository.getSubVillagesByVillageIdsFilter(
+                eq(100L), eq(1000L), eq(10000L), any(), any()))
+                .thenReturn(subVillages);
+        when(ssSubVillageRepository.findShasthyaShebikaBySubVillageIds(any()))
+                .thenReturn(Collections.emptyMap());
+
+        // When
+        List<SubVillageDTO> result = subVillageService.getSubVillages(request);
+
+        // Then
+        assertNotNull(result);
+        assertEquals(1, result.size());
+        verify(subVillageRepository).getSubVillagesByVillageIdsFilter(
+                eq(100L), eq(1000L), eq(10000L), any(), any());
+    }
+
+    @Test
+    void testGetSubVillages_VillageIdsWithNullValues() {
+        // Given - villageIds list contains null values that should be filtered out
+        DataRequestDTO request = new DataRequestDTO();
+        request.setCountryId(100L);
+        List<Long> villageIdsWithNulls = new ArrayList<>();
+        villageIdsWithNulls.add(1L);
+        villageIdsWithNulls.add(null);
+        villageIdsWithNulls.add(2L);
+        villageIdsWithNulls.add(null);
+        request.setVillageIds(villageIdsWithNulls);
+
+        List<SubVillage> subVillages = Arrays.asList(testSubVillage);
+        when(subVillageRepository.getSubVillagesByVillageIdsFilter(
+                eq(100L), any(), any(), any(), any()))
+                .thenReturn(subVillages);
+        when(ssSubVillageRepository.findShasthyaShebikaBySubVillageIds(any()))
+                .thenReturn(Collections.emptyMap());
+
+        // When
+        List<SubVillageDTO> result = subVillageService.getSubVillages(request);
+
+        // Then - should succeed with nulls filtered out
+        assertNotNull(result);
+        assertEquals(1, result.size());
+    }
+
+    @Test
+    void testGetSubVillages_VillageIdsWithNegativeValues() {
+        // Given - villageIds list contains negative values that should be filtered out
+        DataRequestDTO request = new DataRequestDTO();
+        request.setCountryId(100L);
+        request.setVillageIds(Arrays.asList(-1L, -5L, 0L));
+
+        // When - all IDs invalid, should fall back to non-filtered query
+        when(subVillageRepository.getSubVillages(100L, null, null, null, null))
+                .thenReturn(new ArrayList<>());
+
+        List<SubVillageDTO> result = subVillageService.getSubVillages(request);
+
+        // Then - should fall through to getSubVillages (not getSubVillagesByVillageIdsFilter)
+        assertNotNull(result);
+        assertTrue(result.isEmpty());
+        verify(subVillageRepository).getSubVillages(100L, null, null, null, null);
+        verify(subVillageRepository, never()).getSubVillagesByVillageIdsFilter(any(), any(), any(), any(), any());
+    }
+
+    @Test
+    void testGetSubVillages_VillageIdsAllNulls() {
+        // Given - villageIds list contains only null values
+        DataRequestDTO request = new DataRequestDTO();
+        List<Long> allNulls = new ArrayList<>();
+        allNulls.add(null);
+        allNulls.add(null);
+        request.setVillageIds(allNulls);
+
+        when(subVillageRepository.getSubVillages(null, null, null, null, null))
+                .thenReturn(new ArrayList<>());
+
+        // When
+        List<SubVillageDTO> result = subVillageService.getSubVillages(request);
+
+        // Then - sanitized to null, falls through to getSubVillages
+        assertNotNull(result);
+        assertTrue(result.isEmpty());
+        verify(subVillageRepository).getSubVillages(null, null, null, null, null);
+    }
+
+    @Test
+    void testGetSubVillages_VillageIdsWithDuplicates() {
+        // Given - villageIds list contains duplicate values that should be deduplicated
+        DataRequestDTO request = new DataRequestDTO();
+        request.setCountryId(100L);
+        request.setVillageIds(Arrays.asList(1L, 1L, 2L, 2L, 3L));
+
+        List<SubVillage> subVillages = Arrays.asList(testSubVillage);
+        when(subVillageRepository.getSubVillagesByVillageIdsFilter(
+                eq(100L), any(), any(), any(), any()))
+                .thenReturn(subVillages);
+        when(ssSubVillageRepository.findShasthyaShebikaBySubVillageIds(any()))
+                .thenReturn(Collections.emptyMap());
+
+        // When
+        List<SubVillageDTO> result = subVillageService.getSubVillages(request);
+
+        // Then
+        assertNotNull(result);
+        assertEquals(1, result.size());
+    }
+
+    @Test
+    void testGetSubVillages_EmptyVillageIdsList() {
+        // Given - explicit empty list should fall through to getSubVillages
+        DataRequestDTO request = new DataRequestDTO();
+        request.setVillageIds(new ArrayList<>());
+
+        when(subVillageRepository.getSubVillages(null, null, null, null, null))
+                .thenReturn(new ArrayList<>());
+
+        // When
+        List<SubVillageDTO> result = subVillageService.getSubVillages(request);
+
+        // Then
+        assertNotNull(result);
+        assertTrue(result.isEmpty());
+        verify(subVillageRepository).getSubVillages(null, null, null, null, null);
+    }
+
+    @Test
+    void testGetSubVillages_VillageIdsFilterWithSsPopulation() {
+        // Given - filtering by village IDs with SS info populated
+        DataRequestDTO request = new DataRequestDTO();
+        request.setCountryId(100L);
+        request.setVillageIds(Arrays.asList(1L, 2L));
+
+        List<SubVillage> subVillages = Arrays.asList(testSubVillage);
+        when(subVillageRepository.getSubVillagesByVillageIdsFilter(
+                eq(100L), any(), any(), any(), any()))
+                .thenReturn(subVillages);
+
+        ShasthyaShebika ss = new ShasthyaShebika();
+        ss.setId(500L);
+        ss.setName("Test SS");
+        ss.setSsId("SS500");
+        Map<Long, ShasthyaShebika> ssMap = new HashMap<>();
+        ssMap.put(testSubVillageId, ss);
+        when(ssSubVillageRepository.findShasthyaShebikaBySubVillageIds(any()))
+                .thenReturn(ssMap);
+
+        // When
+        List<SubVillageDTO> result = subVillageService.getSubVillages(request);
+
+        // Then - SS info should be populated even when using villageIds filter
+        assertNotNull(result);
+        assertEquals(1, result.size());
+        assertEquals(500L, result.get(0).getAssignedShasthyaShebikaId());
     }
 }
 

@@ -22,6 +22,8 @@ public class DataRequestDTO {
 
     private Long villageId;
 
+    private List<Long> villageIds;
+
     private String searchTerm;
 
     private List<Long> districtIds;
