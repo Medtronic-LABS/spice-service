@@ -283,6 +283,8 @@ public class AssessmentServiceImpl implements AssessmentService {
         } else if (Constants.ANC.equals(assessmentType) || Constants.PNC_MOTHER.equals(assessmentType) ||
                 Constants.PNC_NEONATE.equals(assessmentType)) {
             assessmentDTO.setReferralTicketType(Constants.RMNCH);
+        } else if (Constants.PWPROFILE.equals(assessmentType)) {
+            assessmentDTO.setReferralTicketType(Constants.PWPROFILE);
         } else {
             assessmentDTO.setReferralTicketType(assessmentType);
         }
@@ -294,8 +296,11 @@ public class AssessmentServiceImpl implements AssessmentService {
      * @param assessmentDTO The assessment DTO to use for pre-assessment follow-up actions.
      */
     private void preAssessmentFollowUp(AssessmentDTO assessmentDTO) {
-        boolean hasNextVisitDate = Objects.nonNull(assessmentDTO.getSummary()) && Objects.nonNull(assessmentDTO.getSummary().getNextVisitDate());
         String assessmentType = assessmentDTO.getAssessmentType();
+        if (Constants.PWPROFILE.equals(assessmentType)) {
+            return;
+        }
+        boolean hasNextVisitDate = Objects.nonNull(assessmentDTO.getSummary()) && Objects.nonNull(assessmentDTO.getSummary().getNextVisitDate());
         if (hasNextVisitDate) {
             createAutoReferralTicket(assessmentDTO);
         }
@@ -356,6 +361,9 @@ public class AssessmentServiceImpl implements AssessmentService {
      */
     private void postAssessmentFollowUp(AssessmentDTO assessmentDTO) {
         String referralTicketType = assessmentDTO.getReferralTicketType();
+        if (Constants.PWPROFILE.equals(referralTicketType)) {
+            return;
+        }
         if (Constants.ICCM.equals(referralTicketType)) {
             createICCMFollowUp(assessmentDTO);
             if (!Objects.isNull(assessmentDTO.getAssessmentDetails().getIccm()) && !Objects.isNull(assessmentDTO.getAssessmentDetails().getIccm().getFollowUp())) {

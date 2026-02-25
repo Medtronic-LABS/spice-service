@@ -129,6 +129,7 @@ public class Constants {
     public static final String PNC = "PNC";
     public static final String PNC_MOTHER = "PNC_MOTHER";
     public static final String PNC_NEONATE = "PNC_NEONATE";
+    public static final String PWPROFILE = "PWPROFILE";
     public static final String CHILDHOOD = "Childhood";
     public static final String RECOVERED = "Recovered";
     public static final String REFERRED = "Referred";
