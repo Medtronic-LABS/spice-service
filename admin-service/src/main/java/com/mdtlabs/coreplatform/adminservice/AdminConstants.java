@@ -65,6 +65,63 @@ public class AdminConstants {
     public static final String KEY_PARENT_TENANT_ID = "parentTenantId";
     public static final String VILLAGE_LOG = "In Data Controller, getting villages list";
 
+    /** Error message when uploaded file has unsupported or legacy hierarchy structure. */
+    public static final String INVALID_HIERARCHY_MESSAGE = "Please upload excel with column names as per template.";
+
+    /** Message when countryId is invalid (e.g. ≤ 0). */
+    public static final String INVALID_COUNTRY_ID_MESSAGE = "Invalid countryId";
+    /** Message when uploaded file is empty or null. */
+    public static final String MSG_FILE_EMPTY_OR_NULL = "File is empty or null";
+    /** Message when Excel file has no sheets. */
+    public static final String MSG_EXCEL_NO_SHEETS = "Excel file has no sheets";
+    /** Message when first sheet is null. */
+    public static final String MSG_FIRST_SHEET_NULL = "First sheet is null";
+    /** Message when header row is null or missing. */
+    public static final String MSG_HEADER_ROW_NULL = "Header row is null or missing in Excel file";
+    /** Message when a required column from display values is missing in the upload file (append label). */
+    public static final String MSG_REQUIRED_COLUMN_NOT_FOUND = "Required column from display values not found in file: ";
+
+    /** Content type for .xlsx workbooks. */
+    public static final String CONTENT_TYPE_XLSX = "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet";
+    /** Content type for legacy Excel. */
+    public static final String CONTENT_TYPE_XLS = "application/vnd.ms-excel";
+    /** File extension for Excel workbook. */
+    public static final String FILE_EXT_XLSX = ".xlsx";
+    /** File extension for legacy Excel. */
+    public static final String FILE_EXT_XLS = ".xls";
+
+    /** Logical keys for header label map (camelCase). */
+    public static final String KEY_HEADER_COUNTRY = "country";
+    public static final String KEY_HEADER_COUNTRY_CODE = "countryCode";
+    public static final String KEY_HEADER_DISTRICT = "district";
+    public static final String KEY_HEADER_DISTRICT_CODE = "districtCode";
+    public static final String KEY_HEADER_CHIEFDOM = "chiefdom";
+    public static final String KEY_HEADER_CHIEFDOM_CODE = "chiefdomCode";
+    public static final String KEY_HEADER_VILLAGE = "village";
+    public static final String KEY_HEADER_VILLAGE_CODE = "villageCode";
+    public static final String KEY_HEADER_SUB_VILLAGE = "subVillage";
+    public static final String KEY_HEADER_SUB_VILLAGE_CODE = "subVillageCode";
+    public static final String KEY_HEADER_COUNTY = "county";
+    public static final String KEY_HEADER_SUB_COUNTY = "subCounty";
+
+    /** Display value map keys for region hierarchy (used in country displayValues JSON). */
+    public static final String DISPLAY_KEY_REGION = "region";
+    public static final String DISPLAY_KEY_DISTRICT = "district";
+    public static final String DISPLAY_KEY_CHIEFDOM = "chiefdom";
+    public static final String DISPLAY_KEY_VILLAGE = "village";
+    public static final String DISPLAY_KEY_SUB_VILLAGE = "subVillage";
+    public static final String DISPLAY_KEY_COUNTY = "county";
+    public static final String DISPLAY_KEY_SUB_COUNTY = "subCounty";
+    /** Key for singular label in display value entry (e.g. "s": "Country"). */
+    public static final String DISPLAY_KEY_SINGULAR = "s";
+    /** Key for code label in display value entry (e.g. "code": "Country code"). */
+    public static final String DISPLAY_KEY_CODE = "code";
+    /** Key for plural label in display value entry (e.g. "p": "Countries"). */
+    public static final String DISPLAY_KEY_PLURAL = "p";
+
+    /** Suffix for code column headers in export (e.g. "District" -> "District code"). */
+    public static final String HEADER_CODE_SUFFIX = " code";
+
     public static final int ZERO = 0;
     public static final int THREE = 3;
     public static final int FOUR = 4;

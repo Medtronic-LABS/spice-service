@@ -85,8 +85,9 @@ public interface VillageService {
      *                      for handling file uploads. It represents a file that has been uploaded by a user through a form
      *                      or API request. In this code snippet, the "file" parameter is used to read the contents of the
      *                      uploaded.
-     * @param appTypes A flag that represent it is community or not.
+     * @param appTypes  A flag that represent it is community or not.
+     * @param countryId Optional; when provided, headers are validated against this country's display value "s" labels.
      */
-    void uploadRegionFile(MultipartFile multipartFile, List<String> appTypes);
+    void uploadRegionFile(MultipartFile multipartFile, List<String> appTypes, Long countryId);
 
 }

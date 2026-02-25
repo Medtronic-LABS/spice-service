@@ -68,8 +68,10 @@ public class VillageController {
      * @return The method is returning a SuccessResponse object with a list of Village objects.
      */
     @PostMapping("/region-details/upload-file")
-    public SuccessResponse<List<Village>> uploadRegionFile(@RequestParam("file") MultipartFile multipartFile, @RequestParam(Constants.APP_TYPES) List<String> appTypes) {
-        villageService.uploadRegionFile(multipartFile, appTypes);
+    public SuccessResponse<List<Village>> uploadRegionFile(@RequestParam("file") MultipartFile multipartFile,
+            @RequestParam(Constants.APP_TYPES) List<String> appTypes,
+            @RequestParam(value = "countryId", required = false) Long countryId) {
+        villageService.uploadRegionFile(multipartFile, appTypes, countryId);
         return new SuccessResponse<>(SuccessCode.FILE_UPLOAD, HttpStatus.OK);
     }
 

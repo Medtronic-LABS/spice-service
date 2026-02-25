@@ -7,14 +7,15 @@ import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
+import java.util.ArrayList;
 import java.util.Set;
+import java.util.concurrent.ConcurrentHashMap;
 import java.util.regex.Pattern;
 
 import com.mdtlabs.coreplatform.commonservice.common.ErrorConstants;
 import com.mdtlabs.coreplatform.commonservice.common.model.dto.VillageDTO;
 import org.apache.commons.lang3.StringUtils;
 import org.apache.poi.ss.usermodel.Cell;
-import org.apache.poi.ss.usermodel.CellType;
 import org.apache.poi.ss.usermodel.DataFormatter;
 import org.apache.poi.ss.usermodel.Row;
 import org.apache.poi.ss.usermodel.Sheet;
@@ -37,8 +38,10 @@ import com.mdtlabs.coreplatform.adminservice.repository.VillageRepository;
 import com.mdtlabs.coreplatform.adminservice.repository.SubVillageRepository;
 import com.mdtlabs.coreplatform.adminservice.service.VillageService;
 import com.mdtlabs.coreplatform.adminservice.service.SubVillageService;
+import com.mdtlabs.coreplatform.adminservice.service.CountryService;
 import com.mdtlabs.coreplatform.commonservice.common.Constants;
 import com.mdtlabs.coreplatform.adminservice.constants.FieldConstants;
+import com.mdtlabs.coreplatform.commonservice.common.exception.BadRequestException;
 import com.mdtlabs.coreplatform.commonservice.common.exception.DataNotFoundException;
 import com.mdtlabs.coreplatform.commonservice.common.exception.SpiceValidation;
 import com.mdtlabs.coreplatform.commonservice.common.logger.Logger;
@@ -48,6 +51,8 @@ import com.mdtlabs.coreplatform.commonservice.common.model.entity.Chiefdom;
 import com.mdtlabs.coreplatform.commonservice.common.model.entity.Country;
 import com.mdtlabs.coreplatform.commonservice.common.model.entity.Village;
 import com.mdtlabs.coreplatform.commonservice.common.model.entity.SubVillage;
+import com.mdtlabs.coreplatform.commonservice.common.model.dto.SearchRequestDTO;
+import com.mdtlabs.coreplatform.commonservice.common.model.dto.CountryDTO;
 import com.mdtlabs.coreplatform.commonservice.common.repository.OrganizationRepository;
 import com.mdtlabs.coreplatform.commonservice.common.util.StringUtil;
 
@@ -77,9 +82,22 @@ public class VillageServiceImpl implements VillageService {
 
     private final RedisTemplate<String, Map<Long, List<Long>>> redisTemplate;
 
-    public VillageServiceImpl(ChiefdomRepository chiefdomRepository, CountryRepository countryRepository, DistrictRepository districtRepository,
-                              OrganizationRepository organizationRepository, SubVillageRepository subVillageRepository, VillageRepository villageRepository,
-                              SubVillageService subVillageService, RedisTemplate<String, Map<Long, List<Long>>> redisTemplate) {
+    private final CountryService countryService;
+
+    /** Display value map keys for community hierarchy (region, district, chiefdom, village, subVillage). */
+    private static final String[] DISPLAY_VALUE_KEYS_COMMUNITY =
+            new String[]{AdminConstants.DISPLAY_KEY_REGION, AdminConstants.DISPLAY_KEY_DISTRICT,
+                    AdminConstants.DISPLAY_KEY_CHIEFDOM, AdminConstants.DISPLAY_KEY_VILLAGE, AdminConstants.DISPLAY_KEY_SUB_VILLAGE};
+    /** Display value map keys for non-community hierarchy (region, county, subCounty, village). */
+    private static final String[] DISPLAY_VALUE_KEYS_NON_COMMUNITY =
+            new String[]{AdminConstants.DISPLAY_KEY_REGION, AdminConstants.DISPLAY_KEY_COUNTY,
+                    AdminConstants.DISPLAY_KEY_SUB_COUNTY, AdminConstants.DISPLAY_KEY_VILLAGE};
+
+    public VillageServiceImpl(ChiefdomRepository chiefdomRepository, CountryRepository countryRepository,
+            DistrictRepository districtRepository, OrganizationRepository organizationRepository,
+            SubVillageRepository subVillageRepository, VillageRepository villageRepository,
+            SubVillageService subVillageService, RedisTemplate<String, Map<Long, List<Long>>> redisTemplate,
+            CountryService countryService) {
         this.chiefdomRepository = chiefdomRepository;
         this.countryRepository = countryRepository;
         this.districtRepository = districtRepository;
@@ -88,6 +106,19 @@ public class VillageServiceImpl implements VillageService {
         this.villageRepository = villageRepository;
         this.subVillageService = subVillageService;
         this.redisTemplate = redisTemplate;
+        this.countryService = countryService;
+    }
+
+    /** Max number of country display-value entries to cache to avoid repeated getCountryDetails calls. */
+    private static final int DISPLAY_VALUES_CACHE_MAX_SIZE = 500;
+    /** Cache of countryId -> display values map for header validation (reduces service calls on frequent uploads). */
+    private static final ConcurrentHashMap<Long, Map<String, Object>> DISPLAY_VALUES_CACHE = new ConcurrentHashMap<>();
+
+    /**
+     * Clears the display-values cache. For use in tests to isolate call-count verification; avoid in production code.
+     */
+    public static void clearDisplayValuesCache() {
+        DISPLAY_VALUES_CACHE.clear();
     }
 
     /**
@@ -168,20 +199,24 @@ public class VillageServiceImpl implements VillageService {
     /**
      * {@inheritDoc}
      */
-    public void uploadRegionFile(MultipartFile file, List<String> appTypes) {
+    public void uploadRegionFile(MultipartFile file, List<String> appTypes, Long countryId) {
         // Validate file before processing
         if (Objects.isNull(file) || file.isEmpty()) {
-            Logger.logError("File is empty or null");
+            Logger.logError(AdminConstants.MSG_FILE_EMPTY_OR_NULL);
             throw new DataNotFoundException(10003);
         }
-        
+        // Validate countryId if provided
+        if (Objects.nonNull(countryId) && countryId <= 0) {
+            Logger.logError(AdminConstants.INVALID_COUNTRY_ID_MESSAGE + ": " + countryId);
+            throw new BadRequestException(1001, AdminConstants.INVALID_COUNTRY_ID_MESSAGE);
+        }
+
         String contentType = file.getContentType();
         String fileName = file.getOriginalFilename();
-        boolean isValidContentType = Objects.nonNull(contentType) && 
-            (contentType.equals("application/vnd.openxmlformats-officedocument.spreadsheetml.sheet") ||
-             contentType.equals("application/vnd.ms-excel"));
-        boolean isValidExtension = Objects.nonNull(fileName) && 
-            (fileName.endsWith(".xlsx") || fileName.endsWith(".xls"));
+        boolean isValidContentType = Objects.nonNull(contentType) &&
+            (contentType.equals(AdminConstants.CONTENT_TYPE_XLSX) || contentType.equals(AdminConstants.CONTENT_TYPE_XLS));
+        boolean isValidExtension = Objects.nonNull(fileName) &&
+            (fileName.endsWith(AdminConstants.FILE_EXT_XLSX) || fileName.endsWith(AdminConstants.FILE_EXT_XLS));
         
         if (!isValidContentType && !isValidExtension) {
             Logger.logError("Invalid file type: " + contentType + ", filename: " + fileName);
@@ -190,13 +225,13 @@ public class VillageServiceImpl implements VillageService {
         
         try (XSSFWorkbook workbook = new XSSFWorkbook(file.getInputStream())) {
             if (workbook.getNumberOfSheets() == 0) {
-                Logger.logError("Excel file has no sheets");
+                Logger.logError(AdminConstants.MSG_EXCEL_NO_SHEETS);
                 throw new DataNotFoundException(10003);
             }
             
             XSSFSheet sheet = workbook.getSheetAt(0);
             if (Objects.isNull(sheet)) {
-                Logger.logError("First sheet is null");
+                Logger.logError(AdminConstants.MSG_FIRST_SHEET_NULL);
                 throw new DataNotFoundException(10003);
             }
             
@@ -211,26 +246,22 @@ public class VillageServiceImpl implements VillageService {
 
             boolean isCommunity = appTypes.stream().allMatch(Constants.APP_TYPE_COMMUNITY::equals);
 
-            if (isCommunity) {
-                // Required headers: all except sub village code (which is optional)
-                Set<String> requiredHeaders = Set.of(
-                        AdminConstants.COUNTRY, AdminConstants.COUNTRY_CODE, AdminConstants.DISTRICT, AdminConstants.DISTRICT_CODE,
-                        AdminConstants.CHIEFDOM, AdminConstants.CHIEFDOM_CODE, AdminConstants.VILLAGE, AdminConstants.VILLAGE_CODE,
-                        AdminConstants.SUB_VILLAGE
-                );
-                // Optional headers: sub village code can be missing
-                Set<String> optionalHeaders = Set.of(AdminConstants.SUB_VILLAGE_CODE);
-                validateHeaders(sheet, requiredHeaders, optionalHeaders, AdminConstants.TEN);
-            }
+            // Validates headers and returns header labels when display values are used (so we read rows by those column names)
+            Map<String, String> headerLabels = validateSheetHeadersAndGetHeaderLabels(sheet, countryId, isCommunity, formatter);
 
             for (Row row : sheet) {
                 try {
                     if (row.getRowNum() == 0 || row.getLastCellNum() == -1) continue;
 
                     Map<String, String> rowMap = new HashMap<>();
-                    for (Cell cell : row) {
-                        String cellValue = formatter.formatCellValue(cell);
-                        rowMap.put(getHeader(cell, formatter), cellValue.strip());
+                    // Use header row length so optional columns (e.g. sub village code) are present in rowMap even when data row has fewer cells
+                    Row headerRow = sheet.getRow(AdminConstants.ZERO);
+                    int numColumns = headerRow != null ? headerRow.getLastCellNum() : 0;
+                    for (int colIndex = 0; colIndex < numColumns; colIndex++) {
+                        Cell cell = row.getCell(colIndex);
+                        String header = getHeaderFromRowAndColumn(headerRow, colIndex, formatter);
+                        String cellValue = cell != null ? formatter.formatCellValue(cell).strip() : "";
+                        rowMap.put(header, cellValue);
                     }
 
                     String countryName = null;
@@ -245,28 +276,44 @@ public class VillageServiceImpl implements VillageService {
                     String subVillageName = null;
                     String subVillageCode = null;
                     if (isCommunity) {
-                        countryName = safeStrip(rowMap.get(AdminConstants.COUNTRY));
-                        countryCode = safeStrip(rowMap.get(AdminConstants.COUNTRY_CODE));
+                        String country = headerLabels != null ? headerLabels.get("country") : AdminConstants.COUNTRY;
+                        String countryCodeKey = headerLabels != null ? headerLabels.get("countryCode") : AdminConstants.COUNTRY_CODE;
+                        String district = headerLabels != null ? headerLabels.get("district") : AdminConstants.DISTRICT;
+                        String districtCodeKey = headerLabels != null ? headerLabels.get("districtCode") : AdminConstants.DISTRICT_CODE;
+                        String chiefdom = headerLabels != null ? headerLabels.get("chiefdom") : AdminConstants.CHIEFDOM;
+                        String chiefdomCodeKey = headerLabels != null ? headerLabels.get("chiefdomCode") : AdminConstants.CHIEFDOM_CODE;
+                        String village = headerLabels != null ? headerLabels.get("village") : AdminConstants.VILLAGE;
+                        String villageCodeKey = headerLabels != null ? headerLabels.get("villageCode") : AdminConstants.VILLAGE_CODE;
+                        String subVillage = headerLabels != null ? headerLabels.get("subVillage") : AdminConstants.SUB_VILLAGE;
+                        String subVillageCodeKey = headerLabels != null ? headerLabels.get("subVillageCode") : AdminConstants.SUB_VILLAGE_CODE;
+
+                        countryName = safeStrip(rowMap.get(country));
+                        countryCode = safeStrip(rowMap.get(countryCodeKey));
                         if (StringUtils.isNotBlank(countryCode)) {
                             countryCode = countryCode.trim().toUpperCase();
                         }
-                        districtName = safeStrip(rowMap.get(AdminConstants.DISTRICT));
-                        chiefdomName = safeStrip(rowMap.get(AdminConstants.CHIEFDOM));
-                        villageName = safeStrip(rowMap.get(AdminConstants.VILLAGE));
-                        districtCode = safeStrip(rowMap.get(AdminConstants.DISTRICT_CODE));
-                        chiefdomCode = safeStrip(rowMap.get(AdminConstants.CHIEFDOM_CODE));
-                        villageCode = safeStrip(rowMap.get(AdminConstants.VILLAGE_CODE));
-                        subVillageName = safeStrip(rowMap.get(AdminConstants.SUB_VILLAGE));
-                        subVillageCode = safeStrip(rowMap.get(AdminConstants.SUB_VILLAGE_CODE));
+                        districtName = safeStrip(rowMap.get(district));
+                        chiefdomName = safeStrip(rowMap.get(chiefdom));
+                        villageName = safeStrip(rowMap.get(village));
+                        districtCode = safeStrip(rowMap.get(districtCodeKey));
+                        chiefdomCode = safeStrip(rowMap.get(chiefdomCodeKey));
+                        villageCode = safeStrip(rowMap.get(villageCodeKey));
+                        subVillageName = safeStrip(rowMap.get(subVillage));
+                        subVillageCode = safeStrip(rowMap.get(subVillageCodeKey));
                         if (!isValidCode(chiefdomCode, villageCode, districtCode)) {
                             Logger.logWarn("Invalid code(s) in row " + row.getRowNum());
                             continue;
                         }
                     } else {
-                        countryName = Objects.nonNull(rowMap.get(AdminConstants.COUNTRY)) ? rowMap.get(AdminConstants.COUNTRY).strip() : rowMap.get(AdminConstants.COUNTRY);
-                        districtName = Objects.nonNull(rowMap.get(AdminConstants.COUNTY)) ? rowMap.get(AdminConstants.COUNTY).strip() : rowMap.get(AdminConstants.VILLAGE);
-                        chiefdomName = Objects.nonNull(rowMap.get(AdminConstants.SUB_COUNTY)) ? rowMap.get(AdminConstants.SUB_COUNTY).strip() : rowMap.get(AdminConstants.VILLAGE);
-                        villageName = Objects.nonNull(rowMap.get(AdminConstants.VILLAGE)) ? rowMap.get(AdminConstants.VILLAGE).strip() : rowMap.get(AdminConstants.VILLAGE);
+                        String country = headerLabels != null ? headerLabels.get(AdminConstants.KEY_HEADER_COUNTRY) : AdminConstants.COUNTRY;
+                        String county = headerLabels != null ? headerLabels.get(AdminConstants.KEY_HEADER_COUNTY) : AdminConstants.COUNTY;
+                        String subCounty = headerLabels != null ? headerLabels.get(AdminConstants.KEY_HEADER_SUB_COUNTY) : AdminConstants.SUB_COUNTY;
+                        String village = headerLabels != null ? headerLabels.get(AdminConstants.KEY_HEADER_VILLAGE) : AdminConstants.VILLAGE;
+
+                        countryName = safeStrip(rowMap.get(country));
+                        districtName = safeStrip(rowMap.get(county));
+                        chiefdomName = safeStrip(rowMap.get(subCounty));
+                        villageName = safeStrip(rowMap.get(village));
                     }
 
                     if (!isValidName(chiefdomName, villageName, districtName)) {
@@ -281,32 +328,32 @@ public class VillageServiceImpl implements VillageService {
                         throw new DataNotFoundException(10001);
                     }
 
-                    Long countryId = countryMap.get(countryName.toLowerCase());
-                    if (Objects.isNull(countryId)) {
+                    Long resolvedCountryId = countryMap.get(countryName.toLowerCase());
+                    if (Objects.isNull(resolvedCountryId)) {
                         Logger.logError("Country '" + countryName + "' not found in row " + row.getRowNum());
                         throw new DataNotFoundException(10001);
                     }
                     // Update country region_code from upload if it's currently blank; allows populating region codes during bulk village uploads.
                     if (isCommunity) {
-                        updateCountryRegionCodeFromUpload(countryId, countryName, countryCode, row.getRowNum());
+                        updateCountryRegionCodeFromUpload(resolvedCountryId, countryName, countryCode, row.getRowNum());
                     }
 
                     Long chiefdomId = null;
                     // --------- DISTRICT CHECK ---------
-                    Long districtId = handleDistrict(countryName, districtName, districtCode, countryId, countryDistrict, isCommunity);
+                    Long districtId = handleDistrict(countryName, districtName, districtCode, resolvedCountryId, countryDistrict, isCommunity);
 
                     if (Objects.nonNull(districtId)) {
                         // --------- CHIEFDOM CHECK ---------
-                        chiefdomId = handleChiefdom(districtName, chiefdomName, chiefdomCode, districtId, districtChiefdom, isCommunity, countryId);
+                        chiefdomId = handleChiefdom(districtName, chiefdomName, chiefdomCode, districtId, districtChiefdom, isCommunity, resolvedCountryId);
                     }
 
                     if (Objects.nonNull(chiefdomId)) {
                         // --------- VILLAGE CHECK ---------
-                        Long villageId = handleVillage(districtName, chiefdomName, villageName, villageCode, countryId, districtId, chiefdomId, chiefdomVillage, isCommunity);
+                        Long villageId = handleVillage(districtName, chiefdomName, villageName, villageCode, resolvedCountryId, districtId, chiefdomId, chiefdomVillage, isCommunity);
                         
                         // --------- SUB VILLAGE CHECK ---------
                         if (Objects.nonNull(villageId) && isCommunity && !StringUtils.isEmpty(subVillageName)) {
-                            handleSubVillage(villageName, subVillageName, subVillageCode, villageId, countryId, districtId, chiefdomId);
+                            handleSubVillage(villageName, subVillageName, subVillageCode, villageId, resolvedCountryId, districtId, chiefdomId);
                         }
                     }
 
@@ -559,29 +606,24 @@ public class VillageServiceImpl implements VillageService {
             }
         }
 
-        // Validate and generate code if needed
-        String finalCode = subVillageCode;
-        if (StringUtils.isEmpty(finalCode) || !subVillageService.isValidSubVillageCode(finalCode)) {
-            // Generate code if blank or invalid
+        // Use uploaded code when provided and valid; generate when blank, invalid format, or duplicate
+        String finalCode = StringUtils.isNotBlank(subVillageCode) ? subVillageCode.trim() : null;
+        boolean invalidFormat = StringUtils.isNotBlank(finalCode) && !subVillageService.isValidSubVillageCode(finalCode);
+        boolean duplicate = StringUtils.isNotBlank(finalCode) && !invalidFormat && subVillageService.isCodeExists(finalCode, villageId);
+        boolean needGenerate = StringUtils.isEmpty(finalCode) || invalidFormat || duplicate;
+        if (needGenerate) {
             try {
                 finalCode = subVillageService.generateSubVillageCode(villageId);
-                Logger.logInfo("Generated sub village code: " + finalCode + " for sub village: " + subVillageName);
+                if (invalidFormat) {
+                    Logger.logInfo("Generated sub village code: " + finalCode + " for sub village: " + subVillageName + " (uploaded code invalid)");
+                } else if (duplicate) {
+                    Logger.logInfo("Code " + subVillageCode + " already exists, generated new code: " + finalCode + " for sub village: " + subVillageName);
+                } else {
+                    Logger.logInfo("Generated sub village code: " + finalCode + " for sub village: " + subVillageName);
+                }
             } catch (Exception e) {
                 Logger.logError("Error generating sub village code for " + subVillageName + ": " + e.getMessage());
-                // Continue with empty code - code is optional
                 finalCode = null;
-            }
-        } else {
-            // Check if code already exists
-            if (subVillageService.isCodeExists(finalCode, villageId)) {
-                // Code exists, generate a new one
-                try {
-                    finalCode = subVillageService.generateSubVillageCode(villageId);
-                    Logger.logInfo("Code " + subVillageCode + " already exists, generated new code: " + finalCode + " for sub village: " + subVillageName);
-                } catch (Exception e) {
-                    Logger.logError("Error generating sub village code for " + subVillageName + ": " + e.getMessage());
-                    finalCode = null;
-                }
             }
         }
 
@@ -821,6 +863,232 @@ public class VillageServiceImpl implements VillageService {
     }
 
     /**
+     * Validates sheet headers and returns header labels when display values are used (so callers can read rows by those column names).
+     * When countryId is provided and the country has display values, validates against those and returns a map of logical key -> sheet header (lowercase).
+     * Otherwise validates against fixed header names and returns null.
+     */
+    private Map<String, String> validateSheetHeadersAndGetHeaderLabels(XSSFSheet sheet, Long countryId, boolean isCommunity, DataFormatter formatter) {
+        Map<String, Object> displayValues = Objects.nonNull(countryId) ? getDisplayValuesForCountry(countryId) : null;
+        boolean useDisplayValues = displayValues != null && !displayValues.isEmpty()
+                && validateHeadersAgainstDisplayValuesWithMap(sheet, displayValues, isCommunity, formatter);
+
+        if (useDisplayValues) {
+            return buildHeaderLabelsFromDisplayValues(displayValues, isCommunity);
+        }
+        if (isCommunity) {
+            Set<String> requiredHeaders = Set.of(
+                    AdminConstants.COUNTRY, AdminConstants.COUNTRY_CODE, AdminConstants.DISTRICT, AdminConstants.DISTRICT_CODE,
+                    AdminConstants.CHIEFDOM, AdminConstants.CHIEFDOM_CODE, AdminConstants.VILLAGE, AdminConstants.VILLAGE_CODE,
+                    AdminConstants.SUB_VILLAGE
+            );
+            Set<String> optionalHeaders = Set.of(AdminConstants.SUB_VILLAGE_CODE);
+            validateHeaders(sheet, requiredHeaders, optionalHeaders, AdminConstants.TEN);
+        } else {
+            Set<String> requiredHeaders = Set.of(
+                    AdminConstants.COUNTRY, AdminConstants.COUNTY, AdminConstants.SUB_COUNTY, AdminConstants.VILLAGE
+            );
+            validateHeaders(sheet, requiredHeaders, Set.of(), AdminConstants.FOUR);
+        }
+        return null;
+    }
+
+    /**
+     * Validates that all required display-value "s" labels are present in the sheet headers. Throws if invalid.
+     */
+    @SuppressWarnings("unchecked")
+    private boolean validateHeadersAgainstDisplayValuesWithMap(XSSFSheet sheet, Map<String, Object> displayValues,
+            boolean isCommunity, DataFormatter formatter) {
+        String[] keys = isCommunity ? DISPLAY_VALUE_KEYS_COMMUNITY : DISPLAY_VALUE_KEYS_NON_COMMUNITY;
+        List<String> requiredLabels = new ArrayList<>();
+        for (String key : keys) {
+            Object val = displayValues.get(key);
+            if (val instanceof Map) {
+                Object s = ((Map<String, Object>) val).get(AdminConstants.DISPLAY_KEY_SINGULAR);
+                if (s != null && StringUtils.isNotBlank(s.toString())) {
+                    requiredLabels.add(s.toString().trim().toLowerCase());
+                }
+            }
+        }
+        if (requiredLabels.isEmpty()) {
+            return false;
+        }
+        XSSFRow headerRow = sheet.getRow(AdminConstants.ZERO);
+        if (headerRow == null) {
+            throw new DataNotFoundException(10003, AdminConstants.INVALID_HIERARCHY_MESSAGE);
+        }
+        Set<String> headersFound = new HashSet<>();
+        for (int i = 0; i < headerRow.getLastCellNum(); i++) {
+            XSSFCell cell = headerRow.getCell(i);
+            if (cell != null) {
+                String v = formatter.formatCellValue(cell).trim().toLowerCase();
+                if (!v.isEmpty()) {
+                    headersFound.add(v);
+                }
+            }
+        }
+        for (String label : requiredLabels) {
+            if (!headersFound.contains(label)) {
+                Logger.logError(AdminConstants.MSG_REQUIRED_COLUMN_NOT_FOUND + label);
+                throw new DataNotFoundException(10003, AdminConstants.INVALID_HIERARCHY_MESSAGE);
+            }
+        }
+        return true;
+    }
+
+    /**
+     * Builds a map of logical field keys to lowercase sheet header names from display values (for row reading).
+     * Uses AdminConstants as fallback when a display label is missing so map values are never null.
+     */
+    @SuppressWarnings("unchecked")
+    private Map<String, String> buildHeaderLabelsFromDisplayValues(Map<String, Object> displayValues, boolean isCommunity) {
+        Map<String, String> out = new HashMap<>();
+        if (isCommunity) {
+            out.put(AdminConstants.KEY_HEADER_COUNTRY, nullTo(getDisplayLabelS(displayValues, AdminConstants.DISPLAY_KEY_REGION), AdminConstants.COUNTRY));
+            out.put(AdminConstants.KEY_HEADER_COUNTRY_CODE, nullTo(getDisplayLabelCode(displayValues, AdminConstants.DISPLAY_KEY_REGION), AdminConstants.COUNTRY_CODE));
+            out.put(AdminConstants.KEY_HEADER_DISTRICT, nullTo(getDisplayLabelS(displayValues, AdminConstants.DISPLAY_KEY_DISTRICT), AdminConstants.DISTRICT));
+            out.put(AdminConstants.KEY_HEADER_DISTRICT_CODE, nullTo(getDisplayLabelCode(displayValues, AdminConstants.DISPLAY_KEY_DISTRICT), AdminConstants.DISTRICT_CODE));
+            out.put(AdminConstants.KEY_HEADER_CHIEFDOM, nullTo(getDisplayLabelS(displayValues, AdminConstants.DISPLAY_KEY_CHIEFDOM), AdminConstants.CHIEFDOM));
+            out.put(AdminConstants.KEY_HEADER_CHIEFDOM_CODE, nullTo(getDisplayLabelCode(displayValues, AdminConstants.DISPLAY_KEY_CHIEFDOM), AdminConstants.CHIEFDOM_CODE));
+            out.put(AdminConstants.KEY_HEADER_VILLAGE, nullTo(getDisplayLabelS(displayValues, AdminConstants.DISPLAY_KEY_VILLAGE), AdminConstants.VILLAGE));
+            out.put(AdminConstants.KEY_HEADER_VILLAGE_CODE, nullTo(getDisplayLabelCode(displayValues, AdminConstants.DISPLAY_KEY_VILLAGE), AdminConstants.VILLAGE_CODE));
+            out.put(AdminConstants.KEY_HEADER_SUB_VILLAGE, nullTo(getDisplayLabelS(displayValues, AdminConstants.DISPLAY_KEY_SUB_VILLAGE), AdminConstants.SUB_VILLAGE));
+            out.put(AdminConstants.KEY_HEADER_SUB_VILLAGE_CODE, nullTo(getDisplayLabelCode(displayValues, AdminConstants.DISPLAY_KEY_SUB_VILLAGE), AdminConstants.SUB_VILLAGE_CODE));
+        } else {
+            out.put(AdminConstants.KEY_HEADER_COUNTRY, nullTo(getDisplayLabelS(displayValues, AdminConstants.DISPLAY_KEY_REGION), AdminConstants.COUNTRY));
+            out.put(AdminConstants.KEY_HEADER_COUNTY, nullTo(getDisplayLabelS(displayValues, AdminConstants.DISPLAY_KEY_COUNTY), AdminConstants.COUNTY));
+            out.put(AdminConstants.KEY_HEADER_SUB_COUNTY, nullTo(getDisplayLabelS(displayValues, AdminConstants.DISPLAY_KEY_SUB_COUNTY), AdminConstants.SUB_COUNTY));
+            out.put(AdminConstants.KEY_HEADER_VILLAGE, nullTo(getDisplayLabelS(displayValues, AdminConstants.DISPLAY_KEY_VILLAGE), AdminConstants.VILLAGE));
+        }
+        return out;
+    }
+
+    private static String nullTo(String value, String fallback) {
+        return value != null ? value : fallback;
+    }
+
+    private String getDisplayLabelS(Map<String, Object> displayValues, String key) {
+        Object val = displayValues.get(key);
+        if (!(val instanceof Map)) {
+            return null;
+        }
+        Object s = ((Map<String, Object>) val).get(AdminConstants.DISPLAY_KEY_SINGULAR);
+        return s != null && StringUtils.isNotBlank(s.toString()) ? s.toString().trim().toLowerCase() : null;
+    }
+
+    private String getDisplayLabelCode(Map<String, Object> displayValues, String key) {
+        Object val = displayValues.get(key);
+        if (val instanceof Map) {
+            Object code = ((Map<String, Object>) val).get(AdminConstants.DISPLAY_KEY_CODE);
+            if (code != null && StringUtils.isNotBlank(code.toString())) {
+                return code.toString().trim().toLowerCase();
+            }
+        }
+        String s = getDisplayLabelS(displayValues, key);
+        return s != null ? s + AdminConstants.HEADER_CODE_SUFFIX : null;
+    }
+
+    /**
+     * Returns the lowercase header string for the given column index from the header row.
+     */
+    private String getHeaderFromRowAndColumn(Row headerRow, int columnIndex, DataFormatter formatter) {
+        if (headerRow == null) {
+            return "";
+        }
+        Cell cell = headerRow.getCell(columnIndex);
+        return cell != null ? formatter.formatCellValue(cell).trim().toLowerCase() : "";
+    }
+
+    /**
+     * Returns display values for the country, using a cache to avoid repeated getCountryDetails calls on frequent uploads.
+     * Cache is bounded and shared across uploads to reduce service calls.
+     */
+    private Map<String, Object> getDisplayValuesForCountry(Long countryId) {
+        Map<String, Object> cached = DISPLAY_VALUES_CACHE.get(countryId);
+        if (cached != null) {
+            return cached;
+        }
+        try {
+            SearchRequestDTO request = new SearchRequestDTO();
+            request.setId(countryId);
+            CountryDTO countryDTO = countryService.getCountryDetails(request);
+            if (countryDTO == null) {
+                return null;
+            }
+            Map<String, Object> displayValues = countryDTO.getDisplayValues();
+            if (displayValues == null || displayValues.isEmpty()) {
+                return null;
+            }
+            if (DISPLAY_VALUES_CACHE.size() >= DISPLAY_VALUES_CACHE_MAX_SIZE) {
+                DISPLAY_VALUES_CACHE.clear();
+            }
+            DISPLAY_VALUES_CACHE.put(countryId, displayValues);
+            return displayValues;
+        } catch (BadRequestException | DataNotFoundException e) {
+            Logger.logError("Country not found or invalid countryId: " + countryId + ". Falling back to fixed header validation.");
+            return null;
+        } catch (Exception e) {
+            Logger.logError("Error fetching display values for countryId: " + countryId, e);
+            return null;
+        }
+    }
+
+    /**
+     * Calls display value API for the country (with caching) and checks that all "s" field values are present in the sheet headers.
+     * E.g. displayValues may be {"region": {"p": "Countries", "s": "Country"}} — we require "Country" (case-insensitive) in headers.
+     *
+     * @return true if the country has display values and all required labels were found in sheet headers; false if country has no display values (caller should use fixed header validation).
+     */
+    @SuppressWarnings("unchecked")
+    private boolean validateHeadersAgainstDisplayValues(XSSFSheet sheet, Long countryId, boolean isCommunity, DataFormatter formatter) {
+        try {
+            Map<String, Object> displayValues = getDisplayValuesForCountry(countryId);
+            if (displayValues == null || displayValues.isEmpty()) {
+                return false;
+            }
+            String[] keys = isCommunity ? DISPLAY_VALUE_KEYS_COMMUNITY : DISPLAY_VALUE_KEYS_NON_COMMUNITY;
+            List<String> requiredLabels = new ArrayList<>();
+            for (String key : keys) {
+                Object val = displayValues.get(key);
+                if (val instanceof Map) {
+                    Object s = ((Map<String, Object>) val).get("s");
+                    if (s != null && StringUtils.isNotBlank(s.toString())) {
+                        requiredLabels.add(s.toString().trim().toLowerCase());
+                    }
+                }
+            }
+            if (requiredLabels.isEmpty()) {
+                return false;
+            }
+            XSSFRow headerRow = sheet.getRow(AdminConstants.ZERO);
+            if (headerRow == null) {
+                throw new DataNotFoundException(10003, AdminConstants.INVALID_HIERARCHY_MESSAGE);
+            }
+            Set<String> headersFound = new HashSet<>();
+            for (int i = 0; i < headerRow.getLastCellNum(); i++) {
+                XSSFCell cell = headerRow.getCell(i);
+                if (cell != null) {
+                    String v = formatter.formatCellValue(cell).trim().toLowerCase();
+                    if (!v.isEmpty()) {
+                        headersFound.add(v);
+                    }
+                }
+            }
+            for (String label : requiredLabels) {
+                if (!headersFound.contains(label)) {
+                    Logger.logError("Invalid hierarchy: required column from display values not found in file: " + label);
+                    throw new DataNotFoundException(10003, AdminConstants.INVALID_HIERARCHY_MESSAGE);
+                }
+            }
+            return true;
+        } catch (DataNotFoundException e) {
+            throw e;
+        } catch (Exception e) {
+            Logger.logError("Error validating headers against display values for countryId: " + countryId, e);
+            return false;
+        }
+    }
+
+    /**
      * <p>
      * This method is used to validate the headers in sheet and its count.
      * </p>
@@ -835,17 +1103,17 @@ public class VillageServiceImpl implements VillageService {
         XSSFRow headerRow = sheet.getRow(AdminConstants.ZERO);
         if (Objects.isNull(headerRow)) {
             Logger.logError("Header row is null or missing in Excel file");
-            throw new DataNotFoundException(10003);
+            throw new DataNotFoundException(10003, AdminConstants.INVALID_HIERARCHY_MESSAGE);
         }
         Set<String> headersFound = new HashSet<>();
         int headerCount = AdminConstants.ZERO;
+        DataFormatter formatter = new DataFormatter();
         for (int cellIndex = AdminConstants.ZERO; cellIndex < headerRow.getLastCellNum(); cellIndex++) {
             XSSFCell cell = headerRow.getCell(cellIndex);
-            // Add cell value to headersFound set
-            if (Objects.isNull(cell) || cell.getCellType() == CellType.BLANK) {
-                continue; // Skip blank cells
+            if (Objects.isNull(cell)) {
+                continue;
             }
-            String cellValue = cell.getStringCellValue().trim().toLowerCase(); // Read, trim and convert to lowercase
+            String cellValue = formatter.formatCellValue(cell).trim().toLowerCase();
             if (!cellValue.isEmpty()) {
                 headersFound.add(cellValue);
                 headerCount++;
@@ -857,16 +1125,15 @@ public class VillageServiceImpl implements VillageService {
             Set<String> missingHeaders = new HashSet<>(requiredHeaders);
             missingHeaders.removeAll(headersFound);
             Logger.logError("Invalid headers in Excel file. Missing required headers: " + missingHeaders + ", Found: " + headersFound);
-            throw new DataNotFoundException(10003);
+            throw new DataNotFoundException(10003, AdminConstants.INVALID_HIERARCHY_MESSAGE);
         }
         
         // Check header count: should be at least required headers, at most expectedHeaderCount (if optional headers are included)
-        // Allow flexibility: if optional headers are missing, count can be less than expectedHeaderCount
         int minExpectedCount = requiredHeaders.size();
         int maxExpectedCount = expectedHeaderCount;
         if (headerCount < minExpectedCount || headerCount > maxExpectedCount) {
             Logger.logError("Invalid header count in Excel file. Expected between " + minExpectedCount + " and " + maxExpectedCount + " headers, Found: " + headerCount);
-            throw new DataNotFoundException(10003);
+            throw new DataNotFoundException(10003, AdminConstants.INVALID_HIERARCHY_MESSAGE);
         }
     }
     
@@ -942,9 +1209,6 @@ public class VillageServiceImpl implements VillageService {
         headerRow.createCell(3).setCellValue(StringUtils.capitalize(AdminConstants.VILLAGE));
     }
 
-    /** Suffix for code column headers in community export (e.g. "District" -> "District code"). */
-    private static final String HEADER_CODE_SUFFIX = " code";
-
     /**
      * <p>
      * This method is set the headers based on the type that isCommunity is false.
@@ -963,13 +1227,13 @@ public class VillageServiceImpl implements VillageService {
         headerRow.createCell(0).setCellValue(AdminConstants.COUNTRY);
         headerRow.createCell(1).setCellValue(AdminConstants.COUNTRY_CODE);
         headerRow.createCell(2).setCellValue(districtLabel);
-        headerRow.createCell(3).setCellValue(districtLabel + HEADER_CODE_SUFFIX);
+        headerRow.createCell(3).setCellValue(districtLabel + AdminConstants.HEADER_CODE_SUFFIX);
         headerRow.createCell(4).setCellValue(chiefdomLabel);
-        headerRow.createCell(5).setCellValue(chiefdomLabel + HEADER_CODE_SUFFIX);
+        headerRow.createCell(5).setCellValue(chiefdomLabel + AdminConstants.HEADER_CODE_SUFFIX);
         headerRow.createCell(6).setCellValue(villageLabel);
-        headerRow.createCell(7).setCellValue(villageLabel + HEADER_CODE_SUFFIX);
+        headerRow.createCell(7).setCellValue(villageLabel + AdminConstants.HEADER_CODE_SUFFIX);
         headerRow.createCell(8).setCellValue(subVillageLabel);
-        headerRow.createCell(9).setCellValue(subVillageLabel + HEADER_CODE_SUFFIX);
+        headerRow.createCell(9).setCellValue(subVillageLabel + AdminConstants.HEADER_CODE_SUFFIX);
     }
 
     /**
@@ -1022,11 +1286,11 @@ public class VillageServiceImpl implements VillageService {
 
     private static String resolveHeaderValueFromEntry(Object value) {
         if (value instanceof Map<?, ?> displayLabelMap) {
-            Object singularLabel = displayLabelMap.get("s");
+            Object singularLabel = displayLabelMap.get(AdminConstants.DISPLAY_KEY_SINGULAR);
             if (Objects.nonNull(singularLabel) && StringUtils.isNotBlank(String.valueOf(singularLabel))) {
                 return String.valueOf(singularLabel);
             }
-            Object pluralLabel = displayLabelMap.get("p");
+            Object pluralLabel = displayLabelMap.get(AdminConstants.DISPLAY_KEY_PLURAL);
             return Objects.nonNull(pluralLabel) ? String.valueOf(pluralLabel) : null;
         }
         return Objects.nonNull(value) ? String.valueOf(value) : null;

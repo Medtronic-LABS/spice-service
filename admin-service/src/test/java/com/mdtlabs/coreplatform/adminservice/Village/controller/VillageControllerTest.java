@@ -49,7 +49,7 @@ class VillageControllerTest {
         List<String> appTypes = List.of("COMMUNITY");
 
         //then
-        SuccessResponse<List<Village>> actualResponse = villageController.uploadRegionFile(multipartFile, appTypes);
+        SuccessResponse<List<Village>> actualResponse = villageController.uploadRegionFile(multipartFile, appTypes, null);
         assertNotNull(actualResponse);
         assertEquals(HttpStatus.OK, actualResponse.getStatusCode());
     }
