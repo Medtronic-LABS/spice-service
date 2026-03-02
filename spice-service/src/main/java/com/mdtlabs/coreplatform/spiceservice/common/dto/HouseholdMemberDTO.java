@@ -85,6 +85,17 @@ public class HouseholdMemberDTO {
     /** Whether this member is the household head. Stored in FHIR RelatedPerson identifier. */
     private Boolean isHouseholdHead;
 
+    /** Disability status: "present" or "absent". Stored in FHIR RelatedPerson extension. */
+    private String disability;
+
+    /** Marital status: "married", "single", or "unmarried". Stored in FHIR RelatedPerson extension. */
+    private String maritalStatus;
+
+    /** Guardian RelatedPerson FHIR id when synced, or full reference when resolved from guardianId in same bundle. */
+    private String guardianFhirId;
+    /** Local/offline guardian id when household not yet synced; resolved to guardianFhirId in batch sync. */
+    private Long guardianId;
+
     //to add
      private String subVillageId;
 

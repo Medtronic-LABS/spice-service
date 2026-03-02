@@ -16,7 +16,7 @@ public class TBScreeningDTO {
 
     private Long id;
 
-    private Long householdNo;
+    private String householdNo;
 
     private Long patientId;
 

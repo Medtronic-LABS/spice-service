@@ -475,7 +475,7 @@ public class TestDataProvider {
      */
     public static HouseholdDTO getHouseholdData() {
         HouseholdDTO householdDTO = new HouseholdDTO();
-        householdDTO.setHouseholdNo(TestConstants.ONE);
+        householdDTO.setHouseholdNo("1");
         householdDTO.setName(TestConstants.NAME);
         householdDTO.setReferenceId(TestConstants.ONE.toString());
         householdDTO.setHouseholdMembers(List.of(getHouseHoldMember()));
@@ -494,6 +494,8 @@ public class TestDataProvider {
         householdMemberDTO.setReferenceId(TestConstants.ONE.toString());
         householdMemberDTO.setHouseholdHeadRelationship(TestConstants.NAME);
         householdMemberDTO.setPhoneNumber(TestConstants.PHONE_NUMBER);
+        householdMemberDTO.setDisability("absent");
+        householdMemberDTO.setMaritalStatus("married");
         return householdMemberDTO;
     }
 
@@ -1532,7 +1534,7 @@ public class TestDataProvider {
         patientDetails.setChwPhoneNumber("098-765-4321");
         patientDetails.setHouseHoldId("H001");
         patientDetails.setRelationship("Son");
-        patientDetails.setHouseHoldNumber(1L);
+        patientDetails.setHouseHoldNumber("1");
         patientDetails.setIsPregnant(false);
         patientDetails.setPhoneNumberCategory("Mobile");
         patientDetails.setPregnancyStatus("Not Applicable");

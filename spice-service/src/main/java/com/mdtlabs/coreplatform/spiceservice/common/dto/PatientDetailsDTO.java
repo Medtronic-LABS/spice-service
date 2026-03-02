@@ -49,7 +49,7 @@ public class PatientDetailsDTO {
 
     private String relationship;
 
-    private Long houseHoldNumber;
+    private String houseHoldNumber;
 
     private Boolean isPregnant;
 
