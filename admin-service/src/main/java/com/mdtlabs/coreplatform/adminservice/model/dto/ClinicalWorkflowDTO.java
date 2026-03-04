@@ -2,8 +2,13 @@ package com.mdtlabs.coreplatform.adminservice.model.dto;
 
 import java.util.List;
 import java.util.Map;
+import java.util.Objects;
 
 import lombok.Data;
+
+import com.fasterxml.jackson.annotation.JsonIgnore;
+import com.mdtlabs.coreplatform.commonservice.common.CommonUtil;
+import com.mdtlabs.coreplatform.commonservice.common.contexts.UserContextHolder;
 
 /**
  * This class is a Data transfer object for clinical workflow Entity.
@@ -34,5 +39,20 @@ public class ClinicalWorkflowDTO {
     private List<String> appTypes;
 
     private boolean isDefault;
+
+    @JsonIgnore
+    private Map<String, String> displayValues;
+
+    private String displayValue;
+
+    public String getDisplayValue() {
+        String name = this.name;
+        if (CommonUtil.isCultureCodeNull()) {
+            if (!Objects.isNull(this.displayValues) && this.displayValues.containsKey(UserContextHolder.getUserDto().getCulture().getCode())) {
+                name =  this.displayValues.get(UserContextHolder.getUserDto().getCulture().getCode());
+            }
+        } 
+        return name;
+    }
 
 }
