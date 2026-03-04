@@ -563,10 +563,10 @@ public class StaticDataServiceImpl implements StaticDataService {
                     break;
                 case Constants.META_SYMPTOMS:
                     response.setSymptoms(dataMap.get(Constants.META_SYMPTOMS));
-                    List<MetaDataDTO> symptoms = dataMap.get(Constants.SYMPTOM).stream()
+                    /*List<MetaDataDTO> symptoms = dataMap.get(Constants.SYMPTOM).stream()
                             .filter(metaData -> (Objects.isNull(metaData.getAppTypes())
                                     || AppTypesContextHolder.get().stream().anyMatch(metaData.getAppTypes()::contains))).toList();
-                    response.setSymptoms(symptoms);
+                    response.setSymptoms(symptoms);*/
                     break;
                 case Constants.META_MEDICAL_COMPLIANCES:
                     response.setMedicalCompliances(dataMap.get(Constants.META_MEDICAL_COMPLIANCES));
