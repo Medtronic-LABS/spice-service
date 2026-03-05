@@ -187,7 +187,7 @@ public class AssessmentServiceImpl implements AssessmentService {
         List<String> memberIds = cbsDetailsList.stream()
                 .map(cbsDetail -> assessmentDTO.getEncounter().getMemberId())
                 .distinct()
-                .collect(Collectors.toList());
+                .toList();
 
         Map<String, HouseholdMemberDTO> memberDetailsMap = fetchMemberDetails(memberIds);
 
@@ -202,7 +202,7 @@ public class AssessmentServiceImpl implements AssessmentService {
 
                 List<String> notifiableConditionsTexts = cbsDetail.getNotifiableConditions().stream()
                         .map(notification -> metaUtils.getText(notification))
-                        .collect(Collectors.toList());
+                        .toList();
 
                 cbSurveillance.put(Constants.NOTIFIABLE_CONDITIONS, notifiableConditionsTexts);
 
@@ -215,6 +215,7 @@ public class AssessmentServiceImpl implements AssessmentService {
                                     CommonUtil.getAuthToken(), CommonUtil.getClient(), assessmentDTO.getEncounter().getProvenance().getSpiceUserId()).getBody();
                     cbSurveillance.put(Constants.MEMBER_NAME, memberDetailsMap.get(assessmentDTO.getEncounter().getMemberId()).getName());
                     cbSurveillance.put(Constants.MEMBER_PHONENUMBER, memberDetailsMap.get(assessmentDTO.getEncounter().getMemberId()).getPhoneNumber());
+                    if (Objects.nonNull(chwUser)) {
                         cbSurveillance.put(Constants.CHW_NAME, StringUtil.constructString(
                                 Objects.nonNull(chwUser.getFirstName()) ? chwUser.getFirstName() : Constants.EMPTY,
                                 Objects.nonNull(chwUser.getMiddleName()) ? chwUser.getMiddleName() : Constants.EMPTY,
@@ -222,6 +223,7 @@ public class AssessmentServiceImpl implements AssessmentService {
                         ));
                         cbSurveillance.put(Constants.CHW_PHONENUMBER, chwUser.getPhoneNumber());
                         cbSurveillance.put(Constants.COUNTRY_CODE, chwUser.getCountryCode());
+                    }
                 }
 
                 cbSurveillance.put(Constants.ASSESSMENT_DATE, assessmentDTO.getEncounter().getProvenance().getModifiedDate());
@@ -236,7 +238,9 @@ public class AssessmentServiceImpl implements AssessmentService {
     private Map<String, HouseholdMemberDTO> fetchMemberDetails(List<String> memberIds) {
         List<HouseholdMemberDTO> members = fhirServiceApiInterface.getMembers(
                 CommonUtil.getAuthToken(), CommonUtil.getClient(), memberIds).getBody();
-
+        if (members == null) {
+            return new HashMap<>();
+        }
         return members.stream()
                 .collect(Collectors.toMap(HouseholdMemberDTO::getId, Function.identity()));
     }
@@ -266,7 +270,7 @@ public class AssessmentServiceImpl implements AssessmentService {
                         assessmentDTO.getAssessmentDetails().getCbs()
                 )
                 .filter(Objects::nonNull)
-                .collect(Collectors.toList());
+                .toList();
 
     }
 
@@ -484,7 +488,6 @@ public class AssessmentServiceImpl implements AssessmentService {
         boolean isRecovered = Constants.RECOVERED.equals(assessmentDTO.getPatientStatus());
         boolean hasNextVisitDate = Objects.nonNull(assessmentDTO.getSummary()) &&
                 Objects.nonNull(assessmentDTO.getSummary().getNextVisitDate());
-        //boolean isMotherDead = false;
         boolean isPncChildDead = Constants.CHILDHOOD_VISIT.equals(assessmentType) &&
                 Boolean.TRUE.equals(assessmentDTO.getAssessmentDetails().getPncChild().getDeathOfBaby());
         boolean isPncNeonatalChildDead = Constants.PNC_NEONATE.equals(assessmentType) &&
@@ -829,7 +832,7 @@ public class AssessmentServiceImpl implements AssessmentService {
         SMSTemplate smsTemplate = notificationApiInterface
                 .getSmsTemplateValues(CommonUtil.getAuthToken(), UserSelectedTenantContextHolder.get(), Constants.TEMPLATE_TYPE_RED_RISK)
                 .getBody();
-        if (Objects.nonNull(users) && !users.isEmpty()) {
+        if (Objects.nonNull(users) && !users.isEmpty() && Objects.nonNull(smsTemplate)) {
             users.stream().forEach(user -> {
                 if (Objects.equals(user.getTenantId(), UserSelectedTenantContextHolder.get())) {
                     smsDtos.add(new SmsDTO(smsTemplate.getBody(), user.getCountryCode() + user.getPhoneNumber(), user.getUsername(),

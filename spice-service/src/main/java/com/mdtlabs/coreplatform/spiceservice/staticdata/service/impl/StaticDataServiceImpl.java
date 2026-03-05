@@ -9,7 +9,6 @@ import java.util.List;
 import java.util.Map;
 import java.util.Objects;
 import java.util.Set;
-import java.util.stream.Collectors;
 
 import com.mdtlabs.coreplatform.commonservice.common.contexts.AppTypesContextHolder;
 import com.mdtlabs.coreplatform.commonservice.common.contexts.SelectedAppTypeContextHolder;
@@ -313,6 +312,9 @@ public class StaticDataServiceImpl implements StaticDataService {
                 .getUserVillages(CommonUtil.getAuthToken(), userDTO.getClient(),
                         userDTO.getId())
                 .getBody();
+        if (userResponse == null) {
+            throw new SpiceValidation(1009);
+        }
         List<Long> villageIds = resolveVillageIds(userResponse, villages);
         setVillagesAndSubVillages(response, userDTO, userResponse, villageIds);
 
@@ -324,7 +326,7 @@ public class StaticDataServiceImpl implements StaticDataService {
         List<Meta> instructionMeta = metaRepository.findByCategoryAndIsDeletedFalseAndIsActiveTrue(Constants.MEDICATION_INSTRUCTION);
         List<String> medicationInstruction = instructionMeta.isEmpty()
                 ? new ArrayList<>()
-                : instructionMeta.stream().map(Meta::getName).collect(Collectors.toList());
+                : instructionMeta.stream().map(Meta::getName).toList();
         response.setMedicationInstructions(medicationInstruction);
         userResponse.setSupervisor(userServiceApiInterface
                 .getPeerSupervisorsByUserId(CommonUtil.getAuthToken(), userDTO.getClient(),
@@ -359,9 +361,10 @@ public class StaticDataServiceImpl implements StaticDataService {
     }
 
     private List<Long> resolveVillageIds(UserResponseDTO userResponse, Set<VillageDTO> villages) {
-        return userResponse.getVillages().isEmpty()
-                ? villages.stream().map(VillageDTO::getId).toList()
-                : userResponse.getVillages().stream().map(VillageDTO::getId).toList();
+        if (userResponse == null || userResponse.getVillages() == null || userResponse.getVillages().isEmpty()) {
+            return villages.stream().map(VillageDTO::getId).toList();
+        }
+        return userResponse.getVillages().stream().map(VillageDTO::getId).toList();
     }
 
     private void setVillagesAndSubVillages(StaticUserDataResponseDTO response, UserContextDTO userDTO,
@@ -388,7 +391,7 @@ public class StaticDataServiceImpl implements StaticDataService {
                 CommonUtil.getAuthToken(), userDTO.getClient(), allVillageIds);
         List<SubVillageDTO> subVillagesList = subVillagesMap.values().stream()
                 .flatMap(List::stream)
-                .collect(Collectors.toList());
+                .toList();
         response.setSubVillages(subVillagesList);
     }
 
@@ -760,7 +763,7 @@ public class StaticDataServiceImpl implements StaticDataService {
             switch (meta) {
                 case Constants.SYMPTOMS_BY_CATEGORY:
                     List<MetaDataDTO> symptomsByCategory = metaDatas.get(Constants.SYMPTOM).stream()
-                            .filter(metaData -> type.equals(metaData.getCategory())).collect(Collectors.toList());
+                            .filter(metaData -> type.equals(metaData.getCategory())).toList();
                     staticData.setSymptoms(modelMapper.map(symptomsByCategory, new TypeToken<List<Symptom>>() {
                     }.getType()));
                     break;
@@ -777,28 +780,28 @@ public class StaticDataServiceImpl implements StaticDataService {
                                 .filter(metaData -> type.equals(metaData.getType()) || Constants.TB_SITE_OF_DISEASE.equals(metaData.getType()) || Constants.TB_ORGAN_AFFECTED.equals(metaData.getType())).toList();
                     } else {
                         diseaseCategories = metaDatas.get(Constants.DISEASE).stream()
-                                .filter(metaData -> type.equals(metaData.getType())).collect(Collectors.toList());
+                                .filter(metaData -> type.equals(metaData.getType())).toList();
                     }
                     staticData.setDiseaseCategories(diseaseCategories);
                     break;
                 case Constants.EXAMINATION:
                     List<MetaDataDTO> examinationMeta = metaDatas.get(Constants.EXAMINATION).stream()
-                            .filter(metaData -> type.equals(metaData.getType())).collect(Collectors.toList());
+                            .filter(metaData -> type.equals(metaData.getType())).toList();
                     staticData.setExaminations(examinationMeta);
                     break;
                 case Constants.OBSTETRIC_EXAMINATION:
                     List<MetaDataDTO> physicalExaminations = metaDatas.get(Constants.OBSTETRIC_EXAMINATION).stream()
-                            .filter(metaData -> type.equals(metaData.getType())).collect(Collectors.toList());
+                            .filter(metaData -> type.equals(metaData.getType())).toList();
                     staticData.setObstetricExaminations(physicalExaminations);
                     break;
                 case Constants.META_COMORBIDITIES:
                     List<MetaDataDTO> comorbidities = metaDatas.get(Constants.META_COMORBIDITIES).stream()
-                            .filter(metaData -> type.equals(metaData.getType())).collect(Collectors.toList());
+                            .filter(metaData -> type.equals(metaData.getType())).toList();
                     staticData.setComorbidities(comorbidities);
                     break;
                 case Constants.FAMILY_PLANNING:
                     List<MetaDataDTO> metas = metaDatas.get(Constants.META).stream()
-                            .filter(metaData -> type.equals(metaData.getType())).collect(Collectors.toList());
+                            .filter(metaData -> type.equals(metaData.getType())).toList();
                     staticData.setFamilyPlanning(metas);
                     break;
                 default:
@@ -819,7 +822,7 @@ public class StaticDataServiceImpl implements StaticDataService {
     private void setPresentingComplaints(StaticMetaDataResponseDTO staticData, String type,
             Map<String, List<MetaDataDTO>> metaDatas) {
         List<MetaDataDTO> presentingComplaintsByCategory = metaDatas.get(Constants.PRESENTING_COMPLAINTS).stream()
-                .filter(metaData -> type.equals(metaData.getType())).collect(Collectors.toList());
+                .filter(metaData -> type.equals(metaData.getType())).toList();
         staticData.setPresentingComplaints(presentingComplaintsByCategory);
     }
 
@@ -832,7 +835,7 @@ public class StaticDataServiceImpl implements StaticDataService {
     private void setSystemicExaminations(StaticMetaDataResponseDTO staticData, String type,
             Map<String, List<MetaDataDTO>> metaDatas) {
         List<MetaDataDTO> systemicExaminationByCategory = metaDatas.get(Constants.SYSTEMIC_EXAMINATION).stream()
-                .filter(metaData -> type.equals(metaData.getType())).collect(Collectors.toList());
+                .filter(metaData -> type.equals(metaData.getType())).toList();
         staticData.setSystemicExaminations(systemicExaminationByCategory);
     }
 
@@ -1053,10 +1056,10 @@ public class StaticDataServiceImpl implements StaticDataService {
                     .filter(question -> (countryId.equals(question.getCountryId())
                             && clinicalWorkflows.contains(question.getWorkflow())))
                     .sorted(Comparator.comparing(MetaDataDTO::getDisplayOrder))
-                    .collect(Collectors.toList());
+                    .toList();
             if (Objects.isNull(modelQuestions) || modelQuestions.isEmpty()) {
                 modelQuestions = dataMap.get(Constants.META_MODEL_QUESTIONS).stream()
-                        .filter(question -> (question.isDefault())).collect(Collectors.toList());
+                        .filter(question -> (question.isDefault())).toList();
             }
             Map<String, List<MetaDataDTO>> questions = new HashMap<>();
             for (MetaDataDTO question : modelQuestions) {
