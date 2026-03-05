@@ -1,0 +1,48 @@
+package com.mdtlabs.coreplatform.adminservice.service;
+
+import java.util.List;
+
+import com.mdtlabs.coreplatform.adminservice.model.dto.BranchResponseDTO;
+import com.mdtlabs.coreplatform.commonservice.common.model.dto.BranchDTO;
+import com.mdtlabs.coreplatform.commonservice.common.model.dto.BranchRequestDTO;
+import com.mdtlabs.coreplatform.commonservice.common.model.dto.ResponseListDTO;
+import com.mdtlabs.coreplatform.commonservice.common.model.dto.SearchRequestDTO;
+
+/**
+ * Service interface for Branch CRUD, list with search/pagination, and listByUser (branches assigned to current user).
+ * Branch form uses District and Upazila (chiefdom) only; no Division in current scope.
+ */
+public interface BranchService {
+
+    /**
+     * Create a branch. Validates branch code uniqueness (tenant-scoped).
+     */
+    BranchDTO createBranch(BranchRequestDTO request);
+
+    /**
+     * Update a branch. Validates branch code uniqueness (tenant-scoped, excluding self).
+     */
+    BranchDTO updateBranch(BranchRequestDTO request);
+
+    /**
+     * Get branch by id (tenant-scoped).
+     */
+    BranchDTO getBranchById(Long id);
+
+    /**
+     * List branches with search (name/code) and pagination, tenant-scoped.
+     * Same request pattern as health facility list ({@link SearchRequestDTO}).
+     * Returns {@link BranchResponseDTO} with nested district and chiefdom.
+     */
+    ResponseListDTO<BranchResponseDTO> getBranchList(SearchRequestDTO request);
+
+    /**
+     * List branches assigned to the current user (for AM/DM dropdowns and report filters).
+     */
+    List<BranchDTO> getBranchesByUser();
+
+    /**
+     * Soft-delete a branch by id (tenant-scoped).
+     */
+    void deleteBranch(Long id);
+}

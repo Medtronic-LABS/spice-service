@@ -101,7 +101,15 @@ public enum SuccessCode {
 
     //Designation
     GET_DESIGNATIONS(20200),
-    DESIGNATION_NOT_FOUND(20201);
+    DESIGNATION_NOT_FOUND(20201),
+
+    // Branch (UC-11 Manage Branches; AM/DM dropdowns and report filters)
+    BRANCH_SAVE(21010),
+    BRANCH_UPDATE(21011),
+    GET_BRANCH(21012),
+    GET_BRANCH_LIST(21013),
+    GET_BRANCH_LIST_BY_USER(21014),
+    BRANCH_DELETE(21015);
 
     private int key;
 

@@ -12,6 +12,7 @@ import java.util.Set;
 import static org.mockito.Mockito.mockStatic;
 import static org.mockito.ArgumentMatchers.any;
 
+import com.mdtlabs.coreplatform.adminservice.model.dto.BranchResponseDTO;
 import com.mdtlabs.coreplatform.adminservice.model.dto.ChiefdomRequestDTO;
 import com.mdtlabs.coreplatform.adminservice.model.dto.DistrictListDTO;
 import com.mdtlabs.coreplatform.adminservice.model.dto.HealthFacilityFilterDTO;
@@ -36,6 +37,7 @@ import com.mdtlabs.coreplatform.commonservice.common.Constants;
 import com.mdtlabs.coreplatform.commonservice.common.contexts.UserContextHolder;
 import com.mdtlabs.coreplatform.commonservice.common.contexts.UserSelectedTenantContextHolder;
 import com.mdtlabs.coreplatform.commonservice.common.contexts.UserTenantsContextHolder;
+import com.mdtlabs.coreplatform.commonservice.common.model.entity.Branch;
 import com.mdtlabs.coreplatform.commonservice.common.model.entity.ClinicalWorkflow;
 import com.mdtlabs.coreplatform.commonservice.common.model.entity.CommunityUnit;
 import com.mdtlabs.coreplatform.commonservice.common.model.entity.Country;
@@ -402,6 +404,73 @@ public class TestDataProvider {
     public static DistrictListDTO getDistrictListDTO(long id, String name, long tenantId) {
         DistrictListDTO districtListDTO = new DistrictListDTO(id, name, tenantId);
         return districtListDTO;
+    }
+
+    public static BranchRequestDTO getBranchRequestDTO() {
+        BranchRequestDTO dto = new BranchRequestDTO();
+        dto.setName("Test Branch");
+        dto.setCode("BR001");
+        dto.setCurrentAccountCode("ACC001");
+        dto.setDistrictId(1L);
+        dto.setChiefdomId(1L);
+        dto.setIsActive(true);
+        return dto;
+    }
+
+    public static Branch getBranch() {
+        Branch branch = new Branch();
+        branch.setId(TestConstants.ONE);
+        branch.setName("Test Branch");
+        branch.setCode("BR001");
+        branch.setCurrentAccountCode("ACC001");
+        branch.setDistrictId(1L);
+        branch.setChiefdomId(1L);
+        branch.setTenantId(TestConstants.ONE);
+        branch.setActive(true);
+        branch.setDeleted(false);
+        return branch;
+    }
+
+    public static BranchDTO getBranchDTO() {
+        BranchDTO dto = new BranchDTO();
+        dto.setId(TestConstants.ONE);
+        dto.setName("Test Branch");
+        dto.setCode("BR001");
+        dto.setCurrentAccountCode("ACC001");
+        dto.setDistrictId(1L);
+        dto.setChiefdomId(1L);
+        dto.setDistrictName("District");
+        dto.setChiefdomName("Chiefdom");
+        dto.setIsActive(true);
+        return dto;
+    }
+
+    public static BranchResponseDTO getBranchResponseDTO() {
+        BranchResponseDTO dto = new BranchResponseDTO();
+        dto.setId(TestConstants.ONE);
+        dto.setName("Dhaka Branch");
+        dto.setCode("12890");
+        dto.setCurrentAccountCode("afjkdklajk");
+        dto.setSkPositionCount(1);
+        dto.setSsPositionCount(2);
+        dto.setPoPositionCount(3);
+        dto.setFoPositionCount(4);
+        dto.setIsActive(true);
+        DistrictDTO district = new DistrictDTO();
+        district.setId(452L);
+        district.setName("Dhaka");
+        district.setCode("BD13");
+        district.setTenantId(1013L);
+        district.setCountryId(2L);
+        dto.setDistrict(district);
+        ChiefdomDTO chiefdom = new ChiefdomDTO();
+        chiefdom.setId(499L);
+        chiefdom.setName("Dohar Upazila");
+        chiefdom.setTenantId(1014L);
+        chiefdom.setCountryId(2L);
+        chiefdom.setDistrictName("Dhaka");
+        dto.setChiefdom(chiefdom);
+        return dto;
     }
 
     public static SearchRequestDTO getRequestDtoForPagination(String searchTerm, int skip, int limit) {

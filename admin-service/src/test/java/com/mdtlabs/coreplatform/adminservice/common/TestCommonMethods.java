@@ -4,6 +4,7 @@ import com.mdtlabs.coreplatform.adminservice.util.TestConstants;
 import com.mdtlabs.coreplatform.commonservice.common.Constants;
 import com.mdtlabs.coreplatform.commonservice.common.contexts.UserContextHolder;
 import com.mdtlabs.coreplatform.commonservice.common.contexts.UserSelectedTenantContextHolder;
+import com.mdtlabs.coreplatform.commonservice.common.model.dto.UserContextDTO;
 import com.mdtlabs.coreplatform.commonservice.common.model.dto.UserDTO;
 import com.mdtlabs.coreplatform.commonservice.common.CommonUtil;
 
@@ -40,6 +41,21 @@ public class TestCommonMethods {
         commonUtil.when(CommonUtil::getAuthToken).thenReturn("BearerTest");
         commonUtil.when(CommonUtil::getClient).thenReturn("TestAdmin");
         userSelectedTenantContextHolder.when(UserSelectedTenantContextHolder::get).thenReturn(1L);
+    }
+
+    /**
+     * Same as getStaticMock() but also mocks UserContextHolder.getUserDto() so that
+     * methods relying on current user (e.g. getBranchesByUser) receive a non-null user.
+     */
+    public static void getStaticMockWithUserContext() {
+        UserDTO userDTO = getUserDTO();
+        userDTO.setId(TestConstants.ONE);
+        commonUtil.when(CommonUtil::getAuthToken).thenReturn("BearerTest");
+        commonUtil.when(CommonUtil::getClient).thenReturn("TestAdmin");
+        userSelectedTenantContextHolder.when(UserSelectedTenantContextHolder::get).thenReturn(1L);
+        UserContextDTO userContextDTO = new UserContextDTO();
+        userContextDTO.setId(TestConstants.ONE);
+        userContextHolder.when(UserContextHolder::getUserDto).thenReturn(userContextDTO);
     }
     public static UserDTO getUserDTO() {
         UserDTO userDTO = modelMapper.map(TestDataProvider.getUser(), UserDTO.class);

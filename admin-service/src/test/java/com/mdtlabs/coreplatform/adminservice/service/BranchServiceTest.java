@@ -1,0 +1,280 @@
+package com.mdtlabs.coreplatform.adminservice.service;
+
+import java.util.List;
+import java.util.Optional;
+
+import org.junit.jupiter.api.AfterEach;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.extension.ExtendWith;
+import org.mockito.InjectMocks;
+import org.mockito.Mock;
+import org.mockito.Spy;
+import org.mockito.junit.jupiter.MockitoExtension;
+import org.mockito.junit.jupiter.MockitoSettings;
+import org.mockito.quality.Strictness;
+import org.modelmapper.ModelMapper;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageImpl;
+import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Pageable;
+
+import com.mdtlabs.coreplatform.adminservice.common.TestCommonMethods;
+import com.mdtlabs.coreplatform.adminservice.repository.BranchRepository;
+import com.mdtlabs.coreplatform.adminservice.repository.ChiefdomRepository;
+import com.mdtlabs.coreplatform.adminservice.repository.DistrictRepository;
+import com.mdtlabs.coreplatform.adminservice.repository.UserBranchRepository;
+import com.mdtlabs.coreplatform.adminservice.service.impl.BranchServiceImpl;
+import com.mdtlabs.coreplatform.adminservice.util.TestDataProvider;
+import com.mdtlabs.coreplatform.adminservice.util.TestConstants;
+import com.mdtlabs.coreplatform.commonservice.common.Constants;
+import com.mdtlabs.coreplatform.commonservice.common.exception.BadRequestException;
+import com.mdtlabs.coreplatform.commonservice.common.exception.DataConflictException;
+import com.mdtlabs.coreplatform.commonservice.common.exception.DataNotFoundException;
+import com.mdtlabs.coreplatform.adminservice.model.dto.BranchResponseDTO;
+import com.mdtlabs.coreplatform.commonservice.common.model.dto.BranchDTO;
+import com.mdtlabs.coreplatform.commonservice.common.model.dto.BranchRequestDTO;
+import com.mdtlabs.coreplatform.commonservice.common.model.dto.ResponseListDTO;
+import com.mdtlabs.coreplatform.commonservice.common.model.dto.SearchRequestDTO;
+import com.mdtlabs.coreplatform.commonservice.common.model.entity.Branch;
+import com.mdtlabs.coreplatform.commonservice.common.model.entity.Chiefdom;
+import com.mdtlabs.coreplatform.commonservice.common.model.entity.District;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.anyLong;
+import static org.mockito.ArgumentMatchers.anySet;
+import static org.mockito.ArgumentMatchers.anyString;
+import static org.mockito.ArgumentMatchers.eq;
+import static org.mockito.Mockito.doReturn;
+import static org.mockito.Mockito.when;
+
+@ExtendWith(MockitoExtension.class)
+@MockitoSettings(strictness = Strictness.LENIENT)
+class BranchServiceTest {
+
+    @InjectMocks
+    BranchServiceImpl branchService;
+
+    @Mock
+    BranchRepository branchRepository;
+
+    @Mock
+    UserBranchRepository userBranchRepository;
+
+    @Mock
+    DistrictRepository districtRepository;
+
+    @Mock
+    ChiefdomRepository chiefdomRepository;
+
+    @Spy
+    ModelMapper modelMapper = new ModelMapper();
+
+    @BeforeEach
+    void setUp() {
+        TestCommonMethods.init();
+    }
+
+    @AfterEach
+    void tearDown() {
+        TestCommonMethods.cleanUp();
+    }
+
+    @Test
+    void testCreateBranch() {
+        BranchRequestDTO request = TestDataProvider.getBranchRequestDTO();
+        Branch branch = TestDataProvider.getBranch();
+        BranchDTO expectedDto = TestDataProvider.getBranchDTO();
+
+        TestCommonMethods.getStaticMock();
+
+        when(branchRepository.existsByCodeIgnoreCaseAndTenantIdAndIsDeletedFalse(anyString(), anyLong())).thenReturn(false);
+        when(branchRepository.save(any(Branch.class))).thenAnswer(inv -> {
+            Branch b = inv.getArgument(0);
+            b.setId(1L);
+            return b;
+        });
+        District district = new District();
+        district.setName("District");
+        Chiefdom chiefdom = new Chiefdom();
+        chiefdom.setName("Chiefdom");
+        when(districtRepository.findById(1L)).thenReturn(Optional.of(district));
+        when(chiefdomRepository.findById(1L)).thenReturn(Optional.of(chiefdom));
+
+        BranchDTO result = branchService.createBranch(request);
+
+        assertNotNull(result);
+        assertEquals(1L, result.getId());
+        assertEquals("BR001", result.getCode());
+    }
+
+    @Test
+    void testCreateBranch_NullRequest_ThrowsBadRequestException() {
+        assertThrows(BadRequestException.class, () -> branchService.createBranch(null));
+    }
+
+    @Test
+    void testCreateBranch_MissingChiefdomId_ThrowsBadRequestException() {
+        BranchRequestDTO request = TestDataProvider.getBranchRequestDTO();
+        request.setChiefdomId(null);
+        assertThrows(BadRequestException.class, () -> branchService.createBranch(request));
+    }
+
+    @Test
+    void testCreateBranch_DuplicateCode_ThrowsDataConflictException() {
+        BranchRequestDTO request = TestDataProvider.getBranchRequestDTO();
+        TestCommonMethods.getStaticMock();
+        when(branchRepository.existsByCodeIgnoreCaseAndTenantIdAndIsDeletedFalse(anyString(), anyLong())).thenReturn(true);
+
+        assertThrows(DataConflictException.class, () -> branchService.createBranch(request));
+    }
+
+    @Test
+    void testUpdateBranch() {
+        BranchRequestDTO request = TestDataProvider.getBranchRequestDTO();
+        request.setId(1L);
+        Branch existing = TestDataProvider.getBranch();
+        BranchDTO expectedDto = TestDataProvider.getBranchDTO();
+
+        TestCommonMethods.getStaticMock();
+
+        when(branchRepository.findByIdAndTenantIdAndIsDeletedFalse(1L, 1L)).thenReturn(existing);
+        when(branchRepository.existsByCodeIgnoreCaseAndTenantIdAndIsDeletedFalseAndIdNot(anyString(), anyLong(), anyLong())).thenReturn(false);
+        when(branchRepository.save(any(Branch.class))).thenReturn(existing);
+        District district = new District();
+        district.setName("District");
+        Chiefdom chiefdom = new Chiefdom();
+        chiefdom.setName("Chiefdom");
+        when(districtRepository.findById(1L)).thenReturn(Optional.of(district));
+        when(chiefdomRepository.findById(1L)).thenReturn(Optional.of(chiefdom));
+
+        BranchDTO result = branchService.updateBranch(request);
+
+        assertNotNull(result);
+        assertEquals(1L, result.getId());
+    }
+
+    @Test
+    void testUpdateBranch_NotFound_ThrowsDataNotFoundException() {
+        BranchRequestDTO request = TestDataProvider.getBranchRequestDTO();
+        request.setId(99L);
+        TestCommonMethods.getStaticMock();
+        when(branchRepository.findByIdAndTenantIdAndIsDeletedFalse(99L, 1L)).thenReturn(null);
+
+        assertThrows(DataNotFoundException.class, () -> branchService.updateBranch(request));
+    }
+
+    @Test
+    void testGetBranchById() {
+        Branch branch = TestDataProvider.getBranch();
+        District district = new District();
+        district.setName("District");
+        Chiefdom chiefdom = new Chiefdom();
+        chiefdom.setName("Chiefdom");
+
+        TestCommonMethods.getStaticMock();
+
+        when(branchRepository.findByIdAndTenantIdAndIsDeletedFalse(1L, 1L)).thenReturn(branch);
+        doReturn(Optional.of(district)).when(districtRepository).findById(1L);
+        doReturn(Optional.of(chiefdom)).when(chiefdomRepository).findById(1L);
+
+        BranchDTO result = branchService.getBranchById(1L);
+
+        assertNotNull(result);
+        assertEquals(1L, result.getId());
+    }
+
+    @Test
+    void testGetBranchById_NotFound_ThrowsDataNotFoundException() {
+        TestCommonMethods.getStaticMock();
+        when(branchRepository.findByIdAndTenantIdAndIsDeletedFalse(1L, 1L)).thenReturn(null);
+
+        assertThrows(DataNotFoundException.class, () -> branchService.getBranchById(1L));
+    }
+
+    @Test
+    void testGetBranchList() {
+        SearchRequestDTO request = TestDataProvider.getSearchRequestDto("test", Constants.ZERO, TestConstants.TEN);
+        request.setTenantId(TestConstants.ONE);
+        List<Branch> branches = List.of(TestDataProvider.getBranch());
+        Page<Branch> page = new PageImpl<>(branches);
+
+        TestCommonMethods.getStaticMock();
+        TestCommonMethods.getStaticMockValidation("test");
+
+        when(branchRepository.findBranchList(eq("test"), eq(1L), any(Pageable.class))).thenReturn(page);
+        District district = new District();
+        district.setName("District");
+        Chiefdom chiefdom = new Chiefdom();
+        chiefdom.setName("Chiefdom");
+        when(districtRepository.findById(1L)).thenReturn(Optional.of(district));
+        when(chiefdomRepository.findById(1L)).thenReturn(Optional.of(chiefdom));
+
+        ResponseListDTO<BranchResponseDTO> result = branchService.getBranchList(request);
+
+        assertNotNull(result);
+        assertEquals(1L, result.getTotalCount());
+        assertNotNull(result.getData());
+        assertEquals(1, result.getData().size());
+    }
+
+    @Test
+    void testGetBranchesByUser_ReturnsEmptyWhenUserContextNotSet() {
+        TestCommonMethods.getStaticMock();
+        // UserContextHolder.getUserDto() not mocked -> null -> service returns empty list
+        List<BranchDTO> result = branchService.getBranchesByUser();
+        assertNotNull(result);
+        assertEquals(0, result.size());
+    }
+
+    @Test
+    void testGetBranchesByUser_ReturnsBranchesWhenUserHasAssignments() {
+        TestCommonMethods.getStaticMockWithUserContext();
+        List<Long> branchIds = List.of(1L);
+        List<Branch> branches = List.of(TestDataProvider.getBranch());
+
+        when(userBranchRepository.findBranchIdsByUserIdAndTenantId(eq(TestConstants.ONE), eq(TestConstants.ONE)))
+                .thenReturn(branchIds);
+        when(branchRepository.findByIdInAndTenantIdAndIsDeletedFalseOrderByNameAsc(anySet(), eq(TestConstants.ONE)))
+                .thenReturn(branches);
+
+        District district = new District();
+        district.setId(1L);
+        district.setName("District");
+        Chiefdom chiefdom = new Chiefdom();
+        chiefdom.setId(1L);
+        chiefdom.setName("Chiefdom");
+        when(districtRepository.findById(1L)).thenReturn(Optional.of(district));
+        when(chiefdomRepository.findById(1L)).thenReturn(Optional.of(chiefdom));
+
+        List<BranchDTO> result = branchService.getBranchesByUser();
+
+        assertNotNull(result);
+        assertEquals(1, result.size());
+        assertEquals(TestConstants.ONE, result.get(0).getId());
+        assertEquals("Test Branch", result.get(0).getName());
+        assertEquals("District", result.get(0).getDistrictName());
+        assertEquals("Chiefdom", result.get(0).getChiefdomName());
+    }
+
+    @Test
+    void testDeleteBranch() {
+        Branch branch = TestDataProvider.getBranch();
+        TestCommonMethods.getStaticMock();
+        when(branchRepository.findByIdAndTenantIdAndIsDeletedFalse(1L, 1L)).thenReturn(branch);
+        when(branchRepository.save(any(Branch.class))).thenReturn(branch);
+
+        branchService.deleteBranch(1L);
+    }
+
+    @Test
+    void testDeleteBranch_NotFound_ThrowsDataNotFoundException() {
+        TestCommonMethods.getStaticMock();
+        when(branchRepository.findByIdAndTenantIdAndIsDeletedFalse(1L, 1L)).thenReturn(null);
+
+        assertThrows(DataNotFoundException.class, () -> branchService.deleteBranch(1L));
+    }
+}
