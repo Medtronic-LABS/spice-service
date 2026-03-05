@@ -6,6 +6,7 @@ import java.util.Collections;
 import java.util.List;
 import java.util.Map;
 
+
 import com.mdtlabs.coreplatform.commonservice.common.model.dto.SmsDTO;
 import com.mdtlabs.coreplatform.commonservice.common.model.dto.UserResponseDTO;
 import com.mdtlabs.coreplatform.commonservice.common.model.dto.InAppNotificationDTO;
@@ -70,6 +71,8 @@ import static org.junit.Assert.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.anyList;
+import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.*;
 
@@ -794,9 +797,8 @@ class AssessmentServiceImplTest {
         when(fhirServiceApiInterface.getPatientVitals(CommonUtil.getAuthToken(),
                 CommonUtil.getClient(), requestDTO)).thenReturn(TestDataProvider.getPregnancyInfo());
         HouseholdMemberDTO householdMemberDTO = TestDataProvider.getHouseHoldMember();
-        householdMemberDTO.setId("122");
-        when(fhirServiceApiInterface.getMembers(
-                CommonUtil.getAuthToken(), CommonUtil.getClient(), List.of("122")))
+        householdMemberDTO.setId(TestConstants.MEMBER_ID);
+        when(fhirServiceApiInterface.getMembers(anyString(), anyString(), anyList()))
                 .thenReturn(new ResponseEntity<>(List.of(householdMemberDTO), HttpStatus.OK));
         UserResponseDTO userResponseDTO = TestDataProvider.getUserResponseDTO();
         when(userApiInterface.getUser(
