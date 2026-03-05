@@ -10,7 +10,7 @@ import java.util.List;
 @Data
 public class DangerSignsRiskIdentificationDTO {
 
-    private List<String> dangerSignsExperienced13_27;
+    private List<String> dangerSignsExperienced13To27;
     private List<String> dangerSignsExperienced12;
-    private List<String> dangerSignsExperienced28_40;
+    private List<String> dangerSignsExperienced28To40;
 }
