@@ -484,12 +484,12 @@ public class AssessmentServiceImpl implements AssessmentService {
         boolean isRecovered = Constants.RECOVERED.equals(assessmentDTO.getPatientStatus());
         boolean hasNextVisitDate = Objects.nonNull(assessmentDTO.getSummary()) &&
                 Objects.nonNull(assessmentDTO.getSummary().getNextVisitDate());
-        boolean isMotherDead = false;
+        //boolean isMotherDead = false;
         boolean isPncChildDead = Constants.CHILDHOOD_VISIT.equals(assessmentType) &&
                 Boolean.TRUE.equals(assessmentDTO.getAssessmentDetails().getPncChild().getDeathOfBaby());
         boolean isPncNeonatalChildDead = Constants.PNC_NEONATE.equals(assessmentType) &&
                 Boolean.TRUE.equals(assessmentDTO.getAssessmentDetails().getPncNeonatal().getDeathOfNewborn());
-        if (isMotherDead || isPncChildDead || isPncNeonatalChildDead) {
+        if (isPncChildDead || isPncNeonatalChildDead) {
             handlePatientDeath(assessmentDTO);
             return;
         }
