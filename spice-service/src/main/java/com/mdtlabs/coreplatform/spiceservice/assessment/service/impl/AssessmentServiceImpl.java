@@ -262,7 +262,7 @@ public class AssessmentServiceImpl implements AssessmentService {
                         assessmentDTO.getAssessmentDetails().getOtherSymptoms() != null && assessmentDTO.getAssessmentDetails().getOtherSymptoms().getFever() != null ? assessmentDTO.getAssessmentDetails().getOtherSymptoms().getFever().getCbs() : null,
                         assessmentDTO.getAssessmentDetails().getIccm() != null && assessmentDTO.getAssessmentDetails().getIccm().getDiarrhoea() != null ? assessmentDTO.getAssessmentDetails().getIccm().getDiarrhoea().getCbs() : null,
                         assessmentDTO.getAssessmentDetails().getIccm() != null && assessmentDTO.getAssessmentDetails().getIccm().getFever() != null ? assessmentDTO.getAssessmentDetails().getIccm().getFever().getCbs() : null,
-                        assessmentDTO.getAssessmentDetails().getAnc() != null ? assessmentDTO.getAssessmentDetails().getAnc().getCbs() : null,
+                        null,
                         assessmentDTO.getAssessmentDetails().getCbs()
                 )
                 .filter(Objects::nonNull)
@@ -311,8 +311,7 @@ public class AssessmentServiceImpl implements AssessmentService {
         }
         if (Constants.ANC.equals(assessmentType) || Constants.PNC_MOTHER.equals(assessmentType)) {
             checkVisitAndClosePregnancy(assessmentDTO);
-            boolean isMiscarriage = Constants.ANC.equals(assessmentType) &&
-                    Boolean.TRUE.equals(assessmentDTO.getAssessmentDetails().getAnc().getMiscarriage());
+            boolean isMiscarriage = false;
             if (isMiscarriage) {
                 closeFollowUps(assessmentDTO, List.of(assessmentDTO.getReferralTicketType()),
                         List.of(AppointmentType.HH_VISIT, AppointmentType.REFERRED, AppointmentType.MEDICAL_REVIEW),
@@ -375,9 +374,6 @@ public class AssessmentServiceImpl implements AssessmentService {
                     && Objects.nonNull(assessmentDTO.getAssessmentDetails().getPncMother().getDateOfDelivery())
                     && assessmentDTO.getEncounter().getVisitNumber() == Constants.ONE) {
                 createFamilyPlanningFollowup(assessmentDTO);
-            }
-            if (Objects.nonNull(assessmentDTO.getAssessmentDetails().getAnc()) && !Objects.isNull(assessmentDTO.getAssessmentDetails().getAnc().getCbs()) && !Objects.isNull(assessmentDTO.getAssessmentDetails().getAnc().getCbs().getFollowUp())) {
-                createCBSFollowUp(assessmentDTO, assessmentDTO.getAssessmentDetails().getAnc().getCbs().getFollowUp());
             }
             if (Objects.nonNull(assessmentDTO.getAssessmentDetails().getPncNeonatal()) && !Objects.isNull(assessmentDTO.getAssessmentDetails().getPncNeonatal().getCbs()) && !Objects.isNull(assessmentDTO.getAssessmentDetails().getPncNeonatal().getCbs().getFollowUp())) {
                 createCBSFollowUp(assessmentDTO, assessmentDTO.getAssessmentDetails().getPncNeonatal().getCbs().getFollowUp());
@@ -488,8 +484,7 @@ public class AssessmentServiceImpl implements AssessmentService {
         boolean isRecovered = Constants.RECOVERED.equals(assessmentDTO.getPatientStatus());
         boolean hasNextVisitDate = Objects.nonNull(assessmentDTO.getSummary()) &&
                 Objects.nonNull(assessmentDTO.getSummary().getNextVisitDate());
-        boolean isMotherDead = Constants.ANC.equals(assessmentType) &&
-                Boolean.TRUE.equals(assessmentDTO.getAssessmentDetails().getAnc().getDeathOfMother());
+        boolean isMotherDead = false;
         boolean isPncChildDead = Constants.CHILDHOOD_VISIT.equals(assessmentType) &&
                 Boolean.TRUE.equals(assessmentDTO.getAssessmentDetails().getPncChild().getDeathOfBaby());
         boolean isPncNeonatalChildDead = Constants.PNC_NEONATE.equals(assessmentType) &&

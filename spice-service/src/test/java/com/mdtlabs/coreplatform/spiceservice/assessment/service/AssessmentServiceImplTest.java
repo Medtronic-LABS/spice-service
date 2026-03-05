@@ -498,7 +498,6 @@ class AssessmentServiceImplTest {
 
         //Set ANC
         AncDTO anc = new AncDTO();
-        anc.setCbs(cbsAnc);
 
         //Set assessment details
         assessmentDetails.setPncNeonatal(pncNeonatal);
@@ -552,9 +551,6 @@ class AssessmentServiceImplTest {
         }
         if (assessmentDetails.getIccm() != null && assessmentDetails.getIccm().getFever() != null && assessmentDetails.getIccm().getFever().getCbs() != null) {
             assessmentDetails.getIccm().getFever().getCbs().setNotifiableConditions(null);
-        }
-        if (assessmentDetails.getAnc() != null && assessmentDetails.getAnc().getCbs() != null) {
-            assessmentDetails.getAnc().getCbs().setNotifiableConditions(null);
         }
         if (assessmentDetails.getCbs() != null) {
             assessmentDetails.getCbs().setNotifiableConditions(null);
@@ -622,9 +618,6 @@ class AssessmentServiceImplTest {
         }
         if (assessmentDetails.getIccm() != null && assessmentDetails.getIccm().getFever() != null && assessmentDetails.getIccm().getFever().getCbs() != null) {
             assessmentDetails.getIccm().getFever().getCbs().setOtherNotifiableConditions(null);
-        }
-        if (assessmentDetails.getAnc() != null && assessmentDetails.getAnc().getCbs() != null) {
-            assessmentDetails.getAnc().getCbs().setOtherNotifiableConditions(null);
         }
         if (assessmentDetails.getCbs() != null) {
             assessmentDetails.getCbs().setOtherNotifiableConditions(null);
