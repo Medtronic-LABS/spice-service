@@ -49,4 +49,22 @@ public class PncChildDTO {
 
     private CBSDTO cbs;
 
+    private String childReferralFacilityType;
+
+    private List<String> childFeedLast24Hrs;
+
+    private Boolean anyIllness;
+
+    private Integer weight;
+
+    private Boolean childReferral;
+
+    private Boolean congenitalDefect;
+
+    private Integer hrsBreastFed;
+
+    private Integer visitNo;
+
+    private List<String> childIllnessType;
+
 }
