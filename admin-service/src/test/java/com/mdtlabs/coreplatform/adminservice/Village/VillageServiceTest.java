@@ -62,6 +62,7 @@ import com.mdtlabs.coreplatform.commonservice.common.model.dto.CountryDTO;
 import com.mdtlabs.coreplatform.commonservice.common.model.dto.SearchRequestDTO;
 import com.mdtlabs.coreplatform.commonservice.common.repository.OrganizationRepository;
 import com.mdtlabs.coreplatform.commonservice.common.exception.BadRequestException;
+import com.mdtlabs.coreplatform.commonservice.common.exception.DataNotFoundException;
 
 /**
  * <p>
@@ -108,6 +109,28 @@ class VillageServiceTest {
 
     @Mock
     private CountryService countryService;
+
+    @Test
+    void uploadRegionFile_throwsDataNotFound_whenFileNullOrEmpty() {
+        List<String> appTypes = List.of("COMMUNITY");
+
+        assertThrows(DataNotFoundException.class, () -> villageService.uploadRegionFile(null, appTypes, null));
+
+        MultipartFile emptyFile = new MockMultipartFile("file", "empty.xlsx",
+                "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet", new byte[0]);
+        assertThrows(DataNotFoundException.class, () -> villageService.uploadRegionFile(emptyFile, appTypes, null));
+    }
+
+    @Test
+    void uploadRegionFile_throwsBadRequest_whenCountryIdInvalid() throws IOException {
+        MultipartFile multipartFile = new MockMultipartFile("file", "input.xlsx",
+                "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet", "test".getBytes());
+        List<String> appTypes = List.of("COMMUNITY");
+
+        assertThrows(BadRequestException.class, () -> villageService.uploadRegionFile(multipartFile, appTypes, 0L));
+        assertThrows(BadRequestException.class, () -> villageService.uploadRegionFile(multipartFile, appTypes, -1L));
+    }
+
 
     /**
      * Helper method to create test Excel file with specified sub village code.

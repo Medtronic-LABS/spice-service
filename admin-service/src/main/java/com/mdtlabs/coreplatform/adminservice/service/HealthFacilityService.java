@@ -389,4 +389,14 @@ public interface HealthFacilityService {
      * @param request The request dto containing necessary information
      */
     void activateHealthFacility(SearchRequestDTO request);
+
+    /**
+     * Checks whether the given postal code is unique among health facilities.
+     * When excludeTenantId is provided (e.g. when editing), that facility is excluded from the check.
+     *
+     * @param postalCode      The postal code to check (case-insensitive).
+     * @param excludeTenantId Optional tenant ID to exclude (e.g. current facility's tenantId when updating).
+     * @return true if the postal code is unique (or only used by the excluded tenant), false otherwise.
+     */
+    boolean isPostalCodeUnique(String postalCode, Long excludeTenantId);
 }

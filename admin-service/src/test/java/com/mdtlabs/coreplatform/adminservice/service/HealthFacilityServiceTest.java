@@ -103,6 +103,53 @@ class HealthFacilityServiceTest {
     OrganizationUtil organizationUtil;
 
     @Test
+    void isPostalCodeUnique_returnsTrue_whenPostalCodeNullOrBlank() {
+        assertTrue(healthFacilityService.isPostalCodeUnique(null, null));
+        assertTrue(healthFacilityService.isPostalCodeUnique("   ", 1L));
+        verify(healthFacilityRepository, never()).findFirstByPostalCodeIgnoreCaseAndIsDeletedFalseAndIsActiveTrue(anyString());
+    }
+
+    @Test
+    void isPostalCodeUnique_returnsTrue_whenNoExistingFacility() {
+        String postalCode = "12345";
+        when(healthFacilityRepository.findFirstByPostalCodeIgnoreCaseAndIsDeletedFalseAndIsActiveTrue(postalCode))
+                .thenReturn(null);
+
+        boolean result = healthFacilityService.isPostalCodeUnique(postalCode, null);
+
+        assertTrue(result);
+        verify(healthFacilityRepository, times(1))
+                .findFirstByPostalCodeIgnoreCaseAndIsDeletedFalseAndIsActiveTrue(postalCode);
+    }
+
+    @Test
+    void isPostalCodeUnique_returnsFalse_whenExistingDifferentTenant() {
+        String postalCode = "600019";
+        HealthFacility existing = new HealthFacility();
+        existing.setTenantId(2L);
+        when(healthFacilityRepository.findFirstByPostalCodeIgnoreCaseAndIsDeletedFalseAndIsActiveTrue(postalCode))
+                .thenReturn(existing);
+
+        boolean result = healthFacilityService.isPostalCodeUnique(postalCode, 1L);
+
+        assertFalse(result);
+    }
+
+    @Test
+    void isPostalCodeUnique_returnsTrue_whenExistingSameTenantExcluded() {
+        String postalCode = "600019";
+        HealthFacility existing = new HealthFacility();
+        existing.setTenantId(1L);
+        when(HealthFacilityServiceTest.this.healthFacilityRepository
+                .findFirstByPostalCodeIgnoreCaseAndIsDeletedFalseAndIsActiveTrue(postalCode))
+                .thenReturn(existing);
+
+        boolean result = healthFacilityService.isPostalCodeUnique(postalCode, 1L);
+
+        assertTrue(result);
+    }
+
+    @Test
     void testcreateHealthFacility() {
         TestDataProvider.init();
         try {

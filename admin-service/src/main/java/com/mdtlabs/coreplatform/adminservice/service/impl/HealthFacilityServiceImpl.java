@@ -574,4 +574,19 @@ public class HealthFacilityServiceImpl implements HealthFacilityService {
         return healthFacilityRepository.getAllHealthFacilityIds();
     }
 
+    /**
+     * {@inheritDoc}
+     */
+    @Override
+    public boolean isPostalCodeUnique(String postalCode, Long excludeTenantId) {
+        if (postalCode == null || postalCode.isBlank()) {
+            return true;
+        }
+        HealthFacility existing = healthFacilityRepository.findFirstByPostalCodeIgnoreCaseAndIsDeletedFalseAndIsActiveTrue(postalCode.trim());
+        if (existing == null) {
+            return true;
+        }
+        return excludeTenantId != null && Objects.equals(existing.getTenantId(), excludeTenantId);
+    }
+
 }

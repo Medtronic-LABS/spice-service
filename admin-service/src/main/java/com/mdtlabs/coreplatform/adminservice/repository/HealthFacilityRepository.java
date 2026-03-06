@@ -398,4 +398,12 @@ public interface HealthFacilityRepository extends JpaRepository<HealthFacility, 
      * @return A list of IDs for all health facilities.
      */
     HealthFacility findByIdAndTenantIdAndIsDeleted(Long id, Long tenantId, boolean isDeleted);
+
+    /**
+     * Finds the first health facility with the given postal code (case-insensitive), not deleted and active.
+     *
+     * @param postalCode The postal code to search for.
+     * @return The first matching HealthFacility, or null if none found.
+     */
+    HealthFacility findFirstByPostalCodeIgnoreCaseAndIsDeletedFalseAndIsActiveTrue(String postalCode);
 }

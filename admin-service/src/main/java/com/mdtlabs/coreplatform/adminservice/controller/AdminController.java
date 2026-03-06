@@ -15,6 +15,7 @@ import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
 import com.mdtlabs.coreplatform.adminservice.message.SuccessCode;
@@ -827,6 +828,20 @@ public class AdminController {
     @PostMapping("/healthfacility-by-id/{id}")
     public HealthFacility getHealthFacilityById(@PathVariable("id") Long id) {
         return healthFacilityService.getHealthFacilityById(id);
+    }
+
+    /**
+     * Checks whether the given postal code is unique among health facilities.
+     * When excludeTenantId is provided (e.g. when editing), that facility is excluded from the check.
+     *
+     * @param postalCode      The postal code to check (case-insensitive).
+     * @param excludeTenantId Optional tenant ID to exclude (e.g. current facility's tenantId when updating).
+     * @return true if the postal code is unique (or only used by the excluded tenant), false otherwise.
+     */
+    @PostMapping("/healthfacility/check-postal-code-unique")
+    public Boolean checkPostalCodeUnique(@RequestParam("postalCode") String postalCode,
+                                        @RequestParam(value = "excludeTenantId", required = false) Long excludeTenantId) {
+        return healthFacilityService.isPostalCodeUnique(postalCode, excludeTenantId);
     }
 
     /**
