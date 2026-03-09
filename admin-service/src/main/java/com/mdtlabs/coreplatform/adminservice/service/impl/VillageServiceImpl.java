@@ -442,7 +442,13 @@ public class VillageServiceImpl implements VillageService {
         }
 
         if (Objects.isNull(regionId)) {
-            Long parentTenantId = getParentTenantId(regions, parentId);
+            Long parentTenantId = getParentTenantId(regions, null);
+            if (parentTenantId == null) {
+                parentTenantId = resolveParentTenantIdForNewRegion(regionType, parentId);
+            }
+            if (parentTenantId == null) {
+                parentTenantId = parentId;
+            }
             Organization org = createTenant(regionType, parentTenantId, regionName);
             
             if (regionType.equals(AdminConstants.KEY_DISTRICT_NAME)) {
@@ -636,22 +642,54 @@ public class VillageServiceImpl implements VillageService {
     }
 
     /**
-     * Retrieves the parent tenant ID from the provided entity map or falls back to the default ID.
+     * Retrieves the parent tenant ID (organization id) from the provided region map or falls back to the default ID.
      * <p>
-     * This method checks if the entity map contains metadata for the parent tenant ID. If the metadata exists
-     * and contains a valid ID, it returns that ID. Otherwise, it returns the provided default ID.
+     * The entity map is keyed by region name; each value is a map containing id, code, and parentTenantId.
+     * This method reads parentTenantId from any existing region entry (siblings share the same parent).
      * </p>
      *
-     * @param entityMap A map containing metadata for entities, including the parent tenant ID.
-     * @param defaultId The fallback ID to return if the parent tenant ID is not found in the map.
+     * @param entityMap A map of region name to metadata (id, code, parentTenantId).
+     * @param defaultId The fallback ID to return if no parent tenant ID is found in the map.
      * @return The parent tenant ID from the map or the default ID if not found.
      */
     private Long getParentTenantId(Map<String, Map<String, Object>> entityMap, Long defaultId) {
-        Map<String, Object> meta = entityMap.get(AdminConstants.KEY_PARENT_TENANT_ID);
-        if (Objects.nonNull(meta) && meta.get(Constants.ID) instanceof Long) {
-            return (Long) meta.get(Constants.ID);
+        for (Map<String, Object> regionInfo : entityMap.values()) {
+            if (regionInfo == null) {
+                continue;
+            }
+            Object parentTenantId = regionInfo.get(AdminConstants.KEY_PARENT_TENANT_ID);
+            if (parentTenantId instanceof Long id) {
+                return id;
+            }
         }
         return defaultId;
+    }
+
+    /**
+     * Resolves the parent's organization (tenant) ID when creating a new region and the metadata map
+     * has no existing siblings (e.g. first district in country, first chiefdom in district).
+     * Uses the parent entity's tenant_id so that parent_organization_id in the organization table
+     * correctly points to the parent organization row.
+     *
+     * @param regionType The type of region being created (district or chiefdom).
+     * @param parentId   The parent entity's table id (country.id for district, district.id for chiefdom).
+     * @return The parent's tenant/organization id, or null if not found.
+     */
+    private Long resolveParentTenantIdForNewRegion(String regionType, Long parentId) {
+        if (parentId == null) {
+            return null;
+        }
+        if (AdminConstants.KEY_DISTRICT_NAME.equals(regionType)) {
+            Country country = countryRepository.findByIdAndIsDeletedFalseAndIsActiveTrue(parentId);
+            return country != null ? country.getTenantId() : null;
+        }
+        if (AdminConstants.KEY_CHIEFDOM_NAME.equals(regionType)) {
+            return districtRepository.findById(parentId)
+                    .filter(d -> !d.isDeleted())
+                    .map(District::getTenantId)
+                    .orElse(null);
+        }
+        return null;
     }
     /**
      * Safely strips leading and trailing whitespace from a string.

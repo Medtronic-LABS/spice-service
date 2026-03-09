@@ -19,6 +19,10 @@ import static org.mockito.Mockito.when;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.times;
 import static org.mockito.Mockito.never;
+import static org.mockito.Mockito.atLeast;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+
+import org.mockito.ArgumentCaptor;
 import java.util.ArrayList;
 
 import com.mdtlabs.coreplatform.adminservice.util.TestConstants;
@@ -1321,6 +1325,238 @@ class VillageServiceTest {
 
         verify(countryService, times(1)).getCountryDetails(any(SearchRequestDTO.class));
         Assertions.assertNotNull(file);
+    }
+
+    // --- Tests for parent_organization_id fix (district/chiefdom org creation) ---
+
+    @Test
+    void uploadRegionFile_whenNewDistrictCreatedAndNoExistingDistricts_usesCountryTenantIdAsParentOrganizationId() throws IOException {
+        createTestExcelFile("V001");
+        File file = new File("src/test/resources/input.xlsx");
+        FileInputStream input = new FileInputStream(file);
+        MultipartFile multipartFile = new MockMultipartFile("file",
+                file.getName(), "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet", IOUtils.toByteArray(input));
+
+        // Metadata: only country (no districts), so new district will be created and resolveParentTenantIdForNewRegion will be used
+        Map<String, Object> countryOnlyRow = new HashMap<>();
+        countryOnlyRow.put(AdminConstants.KEY_COUNTRY_ID, 1L);
+        countryOnlyRow.put(AdminConstants.KEY_COUNTRY_NAME, "Sierra Leone");
+        countryOnlyRow.put(AdminConstants.KEY_COUNTRY_TENANT_ID, 100L);
+        List<Map<String, Object>> regionDetails = List.of(countryOnlyRow);
+        List<String> appTypes = List.of("COMMUNITY");
+
+        when(villageRepository.getRegionDetails()).thenReturn(regionDetails);
+
+        Country country = new Country("Sierra Leone");
+        country.setId(1L);
+        country.setTenantId(100L);
+        when(countryRepository.findByIdAndIsDeletedFalseAndIsActiveTrue(1L)).thenReturn(country);
+
+        District savedDistrict = TestDataProvider.getDistrict();
+        savedDistrict.setId(1L);
+        savedDistrict.setCountryId(1L);
+        Chiefdom savedChiefdom = TestDataProvider.getChiefdom();
+        Village savedVillage = TestDataProvider.getVillage();
+        Organization districtOrg = new Organization(AdminConstants.KEY_DISTRICT_NAME, "Northern Region", 100L);
+        districtOrg.setId(10L);
+
+        when(organizationRepository.save(any(Organization.class))).thenReturn(districtOrg);
+        when(districtRepository.save(any(District.class))).thenReturn(savedDistrict);
+        when(chiefdomRepository.save(any(Chiefdom.class))).thenReturn(savedChiefdom);
+        when(villageRepository.save(any(Village.class))).thenReturn(savedVillage);
+
+        villageService.uploadRegionFile(multipartFile, appTypes, null);
+
+        // New district + new chiefdom each trigger createTenant + updateOrganization, so 4 saves total
+        ArgumentCaptor<Organization> orgCaptor = ArgumentCaptor.forClass(Organization.class);
+        verify(organizationRepository, atLeast(2)).save(orgCaptor.capture());
+        Organization capturedDistrictOrg = orgCaptor.getAllValues().stream()
+                .filter(o -> AdminConstants.KEY_DISTRICT_NAME.equals(o.getFormName()))
+                .findFirst()
+                .orElseThrow(() -> new AssertionError("Expected at least one district organization to be saved"));
+        assertEquals(100L, capturedDistrictOrg.getParentOrganizationId(),
+                "New district organization must have parent_organization_id = country's tenant_id when no existing districts in metadata");
+    }
+
+    @Test
+    void uploadRegionFile_whenNewDistrictCreatedAndExistingDistrictsInMetadata_usesParentTenantIdFromMetadata() throws IOException {
+        createTestExcelFile("V001");
+        File file = new File("src/test/resources/input.xlsx");
+        FileInputStream input = new FileInputStream(file);
+        MultipartFile multipartFile = new MockMultipartFile("file",
+                file.getName(), "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet", IOUtils.toByteArray(input));
+
+        // Metadata: same country with a different district (so countryTenantId is in sibling's parentTenantId)
+        Map<String, Object> existingRow = new HashMap<>();
+        existingRow.put(AdminConstants.KEY_COUNTRY_ID, 1L);
+        existingRow.put(AdminConstants.KEY_COUNTRY_NAME, "Sierra Leone");
+        existingRow.put(AdminConstants.KEY_COUNTRY_TENANT_ID, 100L); // required by setMetaData for districtInfo
+        existingRow.put(AdminConstants.KEY_DISTRICT_ID, 5L);
+        existingRow.put(AdminConstants.KEY_DISTRICT_NAME, "Other District");
+        existingRow.put(AdminConstants.KEY_DISTRICT_CODE, "OD01");
+        existingRow.put(AdminConstants.KEY_CHIEFDOM_ID, 1L);
+        existingRow.put(AdminConstants.KEY_CHIEFDOM_NAME, "Some Chiefdom");
+        existingRow.put(AdminConstants.KEY_CHIEFDOM_CODE, "SC01");
+        existingRow.put(AdminConstants.KEY_CHIEFDOM_TENANT_ID, 51L); // required by setMetaData for villageInfo
+        existingRow.put(AdminConstants.KEY_DISTRICT_TENANT_ID, 50L);
+        existingRow.put(AdminConstants.KEY_VILLAGE_ID, 1L);
+        existingRow.put(AdminConstants.KEY_VILLAGE_NAME, "Some Village");
+        existingRow.put(AdminConstants.KEY_VILLAGE_CODE, "V001");
+        List<Map<String, Object>> regionDetails = List.of(existingRow);
+        List<String> appTypes = List.of("COMMUNITY");
+
+        when(villageRepository.getRegionDetails()).thenReturn(regionDetails);
+        when(countryRepository.getRegionCodeByCountryId(anyLong())).thenReturn("SL");
+
+        District savedDistrict = TestDataProvider.getDistrict();
+        savedDistrict.setId(2L);
+        Chiefdom savedChiefdom = TestDataProvider.getChiefdom();
+        Village savedVillage = TestDataProvider.getVillage();
+        Organization districtOrg = new Organization(AdminConstants.KEY_DISTRICT_NAME, "Northern Region", 100L);
+        districtOrg.setId(10L);
+
+        when(organizationRepository.save(any(Organization.class))).thenReturn(districtOrg);
+        when(districtRepository.save(any(District.class))).thenReturn(savedDistrict);
+        when(chiefdomRepository.save(any(Chiefdom.class))).thenReturn(savedChiefdom);
+        when(villageRepository.save(any(Village.class))).thenReturn(savedVillage);
+
+        villageService.uploadRegionFile(multipartFile, appTypes, null);
+
+        ArgumentCaptor<Organization> orgCaptor = ArgumentCaptor.forClass(Organization.class);
+        verify(organizationRepository, atLeast(2)).save(orgCaptor.capture());
+        Organization districtOrganization = orgCaptor.getAllValues().stream()
+                .filter(o -> AdminConstants.KEY_DISTRICT_NAME.equals(o.getFormName()))
+                .findFirst()
+                .orElseThrow(() -> new AssertionError("Expected at least one district organization to be saved"));
+        assertEquals(100L, districtOrganization.getParentOrganizationId(),
+                "New district organization must use parent tenant id from metadata (getParentTenantId from existing sibling)");
+    }
+
+    @Test
+    void uploadRegionFile_whenNewChiefdomCreatedAndExistingChiefdomsInDistrict_usesDistrictTenantIdFromMetadata() throws IOException {
+        createTestExcelFile("V001");
+        File file = new File("src/test/resources/input.xlsx");
+        FileInputStream input = new FileInputStream(file);
+        MultipartFile multipartFile = new MockMultipartFile("file",
+                file.getName(), "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet", IOUtils.toByteArray(input));
+
+        // Metadata: same country, same district "Northern Region", different chiefdom "Other Chiefdom" with districtTenantId = 200
+        Map<String, Object> existingRow = new HashMap<>();
+        existingRow.put(AdminConstants.KEY_COUNTRY_ID, 1L);
+        existingRow.put(AdminConstants.KEY_COUNTRY_NAME, "Sierra Leone");
+        existingRow.put(AdminConstants.KEY_COUNTRY_TENANT_ID, 1L);
+        existingRow.put(AdminConstants.KEY_DISTRICT_ID, 1L);
+        existingRow.put(AdminConstants.KEY_DISTRICT_NAME, "Northern Region");
+        existingRow.put(AdminConstants.KEY_DISTRICT_CODE, "NR01");
+        existingRow.put(AdminConstants.KEY_DISTRICT_TENANT_ID, 200L);
+        existingRow.put(AdminConstants.KEY_CHIEFDOM_ID, 5L);
+        existingRow.put(AdminConstants.KEY_CHIEFDOM_NAME, "Other Chiefdom");
+        existingRow.put(AdminConstants.KEY_CHIEFDOM_CODE, "OCM");
+        existingRow.put(AdminConstants.KEY_CHIEFDOM_TENANT_ID, 300L); // required by setMetaData for villageInfo
+        existingRow.put(AdminConstants.KEY_VILLAGE_ID, 1L);
+        existingRow.put(AdminConstants.KEY_VILLAGE_NAME, "Some Village");
+        existingRow.put(AdminConstants.KEY_VILLAGE_CODE, "V001");
+        List<Map<String, Object>> regionDetails = List.of(existingRow);
+        List<String> appTypes = List.of("COMMUNITY");
+
+        when(villageRepository.getRegionDetails()).thenReturn(regionDetails);
+        when(countryRepository.getRegionCodeByCountryId(anyLong())).thenReturn("SL");
+
+        District savedDistrict = TestDataProvider.getDistrict();
+        savedDistrict.setId(1L);
+        Chiefdom savedChiefdom = TestDataProvider.getChiefdom();
+        savedChiefdom.setId(2L);
+        Village savedVillage = TestDataProvider.getVillage();
+        Organization districtOrg = new Organization(AdminConstants.KEY_DISTRICT_NAME, "Northern Region", 1L);
+        districtOrg.setId(200L);
+        Organization chiefdomOrg = new Organization(AdminConstants.KEY_CHIEFDOM_NAME, "Bombali", 200L);
+        chiefdomOrg.setId(300L);
+
+        when(organizationRepository.save(any(Organization.class))).thenReturn(districtOrg).thenReturn(chiefdomOrg);
+        when(districtRepository.save(any(District.class))).thenReturn(savedDistrict);
+        when(chiefdomRepository.save(any(Chiefdom.class))).thenReturn(savedChiefdom);
+        when(villageRepository.save(any(Village.class))).thenReturn(savedVillage);
+
+        villageService.uploadRegionFile(multipartFile, appTypes, null);
+
+        ArgumentCaptor<Organization> orgCaptor = ArgumentCaptor.forClass(Organization.class);
+        verify(organizationRepository, atLeast(2)).save(orgCaptor.capture());
+        // Second save is for the new chiefdom org (first is district which already existed, so we might have chiefdom org as second)
+        List<Organization> savedOrgs = orgCaptor.getAllValues();
+        Organization chiefdomOrganization = savedOrgs.stream()
+                .filter(o -> AdminConstants.KEY_CHIEFDOM_NAME.equals(o.getFormName()) && "Bombali".equals(o.getName()))
+                .findFirst()
+                .orElse(savedOrgs.get(savedOrgs.size() - 1));
+        assertEquals(200L, chiefdomOrganization.getParentOrganizationId(),
+                "New chiefdom organization must have parent_organization_id = district's tenant_id from metadata");
+    }
+
+    @Test
+    void uploadRegionFile_whenNewChiefdomCreatedAndNoExistingChiefdomsInDistrict_usesResolvedDistrictTenantId() throws IOException {
+        createTestExcelFile("V001");
+        File file = new File("src/test/resources/input.xlsx");
+        FileInputStream input = new FileInputStream(file);
+        MultipartFile multipartFile = new MockMultipartFile("file",
+                file.getName(), "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet", IOUtils.toByteArray(input));
+
+        // Metadata: country + district "Northern Region", but no chiefdoms (row has null chiefdom so districtChiefdom will have empty chiefdoms for that district)
+        Map<String, Object> countryRow = new HashMap<>();
+        countryRow.put(AdminConstants.KEY_COUNTRY_ID, 1L);
+        countryRow.put(AdminConstants.KEY_COUNTRY_NAME, "Sierra Leone");
+        countryRow.put(AdminConstants.KEY_COUNTRY_TENANT_ID, 100L);
+        Map<String, Object> districtRow = new HashMap<>();
+        districtRow.put(AdminConstants.KEY_COUNTRY_ID, 1L);
+        districtRow.put(AdminConstants.KEY_COUNTRY_NAME, "Sierra Leone");
+        districtRow.put(AdminConstants.KEY_COUNTRY_TENANT_ID, 100L);
+        districtRow.put(AdminConstants.KEY_DISTRICT_ID, 1L);
+        districtRow.put(AdminConstants.KEY_DISTRICT_NAME, "Northern Region");
+        districtRow.put(AdminConstants.KEY_DISTRICT_CODE, "NR01");
+        districtRow.put(AdminConstants.KEY_DISTRICT_TENANT_ID, 200L);
+        districtRow.put(AdminConstants.KEY_CHIEFDOM_ID, null);
+        districtRow.put(AdminConstants.KEY_CHIEFDOM_NAME, null);
+        districtRow.put(AdminConstants.KEY_VILLAGE_ID, null);
+        districtRow.put(AdminConstants.KEY_VILLAGE_NAME, null);
+        List<Map<String, Object>> regionDetails = List.of(countryRow, districtRow);
+        List<String> appTypes = List.of("COMMUNITY");
+
+        when(villageRepository.getRegionDetails()).thenReturn(regionDetails);
+
+        Country country = new Country("Sierra Leone");
+        country.setId(1L);
+        country.setTenantId(100L);
+        when(countryRepository.findByIdAndIsDeletedFalseAndIsActiveTrue(1L)).thenReturn(country);
+
+        District district = TestDataProvider.getDistrict();
+        district.setId(1L);
+        district.setTenantId(200L);
+        district.setDeleted(false);
+        when(districtRepository.findById(1L)).thenReturn(java.util.Optional.of(district));
+
+        District savedDistrict = TestDataProvider.getDistrict();
+        savedDistrict.setId(1L);
+        Chiefdom savedChiefdom = TestDataProvider.getChiefdom();
+        Village savedVillage = TestDataProvider.getVillage();
+        Organization districtOrg = new Organization(AdminConstants.KEY_DISTRICT_NAME, "Northern Region", 100L);
+        districtOrg.setId(200L);
+        Organization chiefdomOrg = new Organization(AdminConstants.KEY_CHIEFDOM_NAME, "Bombali", 200L);
+        chiefdomOrg.setId(300L);
+
+        when(organizationRepository.save(any(Organization.class))).thenReturn(districtOrg).thenReturn(chiefdomOrg);
+        when(districtRepository.save(any(District.class))).thenReturn(savedDistrict);
+        when(chiefdomRepository.save(any(Chiefdom.class))).thenReturn(savedChiefdom);
+        when(villageRepository.save(any(Village.class))).thenReturn(savedVillage);
+
+        villageService.uploadRegionFile(multipartFile, appTypes, null);
+
+        ArgumentCaptor<Organization> orgCaptor = ArgumentCaptor.forClass(Organization.class);
+        verify(organizationRepository, atLeast(2)).save(orgCaptor.capture());
+        List<Organization> savedOrgs = orgCaptor.getAllValues();
+        Organization chiefdomOrganization = savedOrgs.stream()
+                .filter(o -> AdminConstants.KEY_CHIEFDOM_NAME.equals(o.getFormName()) && "Bombali".equals(o.getName()))
+                .findFirst()
+                .orElse(savedOrgs.get(savedOrgs.size() - 1));
+        assertEquals(200L, chiefdomOrganization.getParentOrganizationId(),
+                "New chiefdom organization must have parent_organization_id = district tenant_id from resolveParentTenantIdForNewRegion when no existing chiefdoms");
     }
 
 }
