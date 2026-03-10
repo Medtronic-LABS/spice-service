@@ -389,6 +389,14 @@ public class TestDataProvider {
         return searchRequestDTO;
     }
 
+    public static BranchListRequestDTO getBranchListRequestDto(String searchTerm, int skip, int limit) {
+        BranchListRequestDTO dto = new BranchListRequestDTO();
+        dto.setSearchTerm(searchTerm);
+        dto.setSkip(skip);
+        dto.setLimit(limit);
+        return dto;
+    }
+
     public static List<District> getDistricts() {
         District district = getDistrict();
         district.setId(TestConstants.ONE);

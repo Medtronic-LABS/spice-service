@@ -4,9 +4,9 @@ import java.util.List;
 
 import com.mdtlabs.coreplatform.adminservice.model.dto.BranchResponseDTO;
 import com.mdtlabs.coreplatform.commonservice.common.model.dto.BranchDTO;
+import com.mdtlabs.coreplatform.commonservice.common.model.dto.BranchListRequestDTO;
 import com.mdtlabs.coreplatform.commonservice.common.model.dto.BranchRequestDTO;
 import com.mdtlabs.coreplatform.commonservice.common.model.dto.ResponseListDTO;
-import com.mdtlabs.coreplatform.commonservice.common.model.dto.SearchRequestDTO;
 
 /**
  * Service interface for Branch CRUD, list with search/pagination, and listByUser (branches assigned to current user).
@@ -30,11 +30,11 @@ public interface BranchService {
     BranchDTO getBranchById(Long id);
 
     /**
-     * List branches with search (name/code) and pagination, tenant-scoped.
-     * Same request pattern as health facility list ({@link SearchRequestDTO}).
+     * List branches with search (name/code), pagination, and optional filters by country, districts, chiefdoms.
+     * Request: {@link BranchListRequestDTO} (searchTerm, skip, limit, sort, countryId, districtIds, chiefdomIds).
      * Returns {@link BranchResponseDTO} with nested district and chiefdom.
      */
-    ResponseListDTO<BranchResponseDTO> getBranchList(SearchRequestDTO request);
+    ResponseListDTO<BranchResponseDTO> getBranchList(BranchListRequestDTO request);
 
     /**
      * List branches assigned to the current user (for AM/DM dropdowns and report filters).

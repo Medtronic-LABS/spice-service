@@ -27,15 +27,14 @@ import com.mdtlabs.coreplatform.adminservice.service.BranchService;
 import com.mdtlabs.coreplatform.commonservice.common.CommonUtil;
 import com.mdtlabs.coreplatform.commonservice.common.Constants;
 import com.mdtlabs.coreplatform.commonservice.common.contexts.UserContextHolder;
-import com.mdtlabs.coreplatform.commonservice.common.contexts.UserSelectedTenantContextHolder;
 import com.mdtlabs.coreplatform.commonservice.common.exception.BadRequestException;
 import com.mdtlabs.coreplatform.commonservice.common.exception.DataConflictException;
 import com.mdtlabs.coreplatform.commonservice.common.exception.DataNotFoundException;
 import com.mdtlabs.coreplatform.commonservice.common.logger.Logger;
 import com.mdtlabs.coreplatform.commonservice.common.model.dto.BranchDTO;
+import com.mdtlabs.coreplatform.commonservice.common.model.dto.BranchListRequestDTO;
 import com.mdtlabs.coreplatform.commonservice.common.model.dto.BranchRequestDTO;
 import com.mdtlabs.coreplatform.commonservice.common.model.dto.ResponseListDTO;
-import com.mdtlabs.coreplatform.commonservice.common.model.dto.SearchRequestDTO;
 import com.mdtlabs.coreplatform.commonservice.common.model.entity.Branch;
 import com.mdtlabs.coreplatform.commonservice.common.model.entity.Chiefdom;
 import com.mdtlabs.coreplatform.commonservice.common.model.entity.District;
@@ -43,7 +42,7 @@ import com.mdtlabs.coreplatform.commonservice.common.util.Pagination;
 
 /**
  * Implementation of Branch CRUD, list with search/pagination, and listByUser.
- * Branch form uses District and Upazila (chiefdom) only. Validates branch code uniqueness (tenant-scoped).
+ * Branch form uses District and Upazila (chiefdom) only.
  */
 @Service
 public class BranchServiceImpl implements BranchService {
@@ -76,18 +75,14 @@ public class BranchServiceImpl implements BranchService {
         }
         normalizeRequest(request);
         validateBranchRequest(request, null);
-        Long tenantId = UserSelectedTenantContextHolder.get();
-        if (Objects.isNull(tenantId)) {
-            throw new BadRequestException(1001, "Tenant context required");
-        }
-        if (branchRepository.existsByCodeIgnoreCaseAndTenantIdAndIsDeletedFalse(
-                request.getCode().trim(), tenantId)) {
-            Logger.logError("Branch code already exists for tenant " + tenantId + " code: " + request.getCode());
+
+        if (branchRepository.existsByCodeIgnoreCaseAndIsDeletedFalse(
+                request.getCode().trim())) {
+            Logger.logError("Branch code already exists for  code: " + request.getCode());
             throw new DataConflictException(ErrorCode.BRANCH_CODE_DUPLICATE.getKey(), request.getCode().trim());
         }
         modelMapper.getConfiguration().setMatchingStrategy(MatchingStrategies.STRICT);
         Branch branch = modelMapper.map(request, Branch.class);
-        branch.setTenantId(tenantId);
         branch.setDistrictId(request.getDistrictId());
         branch.setChiefdomId(request.getChiefdomId());
         branch.setActive(request.getIsActive() != null ? request.getIsActive() : true);
@@ -105,14 +100,14 @@ public class BranchServiceImpl implements BranchService {
         }
         normalizeRequest(request);
         validateBranchRequest(request, request.getId());
-        Long tenantId = UserSelectedTenantContextHolder.get();
-        Branch existing = branchRepository.findByIdAndTenantIdAndIsDeletedFalse(request.getId(), tenantId);
+
+        Branch existing = branchRepository.findByIdAndIsDeletedFalse(request.getId());
         if (Objects.isNull(existing)) {
             throw new DataNotFoundException(ErrorCode.BRANCH_NOT_FOUND.getKey(), request.getId().toString());
         }
-        if (branchRepository.existsByCodeIgnoreCaseAndTenantIdAndIsDeletedFalseAndIdNot(
-                request.getCode().trim(), tenantId, request.getId())) {
-            Logger.logError("Branch code already exists for tenant " + tenantId + " code: " + request.getCode());
+        if (branchRepository.existsByCodeIgnoreCaseAndIsDeletedFalseAndIdNot(
+                request.getCode().trim(),  request.getId())) {
+            Logger.logError("Branch code already exists for tenant " +   " code: " + request.getCode());
             throw new DataConflictException(ErrorCode.BRANCH_CODE_DUPLICATE.getKey(), request.getCode().trim());
         }
         modelMapper.getConfiguration().setPropertyCondition(context -> context.getSource() != null);
@@ -132,8 +127,8 @@ public class BranchServiceImpl implements BranchService {
         if (Objects.isNull(id)) {
             throw new BadRequestException(1003);
         }
-        Long tenantId = UserSelectedTenantContextHolder.get();
-        Branch branch = branchRepository.findByIdAndTenantIdAndIsDeletedFalse(id, tenantId);
+
+        Branch branch = branchRepository.findByIdAndIsDeletedFalse(id);
         if (Objects.isNull(branch)) {
             throw new DataNotFoundException(ErrorCode.BRANCH_NOT_FOUND.getKey(), id.toString());
         }
@@ -141,37 +136,33 @@ public class BranchServiceImpl implements BranchService {
     }
 
     @Override
-    public ResponseListDTO<BranchResponseDTO> getBranchList(SearchRequestDTO request) {
+    public ResponseListDTO<BranchResponseDTO> getBranchList(BranchListRequestDTO request) {
         ResponseListDTO<BranchResponseDTO> response = new ResponseListDTO<>();
-        //allow list without search term
+        response.setTotalCount(0L);
+        response.setData(new ArrayList<>());
         if (request == null) {
-            response.setTotalCount(0L);
-            response.setData(new ArrayList<>());
             return response;
         }
-        // validate search term only if provided
-        if (StringUtils.isNotBlank(request.getSearchTerm()) &&
-                !CommonUtil.isValidSearchData(request.getSearchTerm(), Constants.SEARCH_TERM)) {
+        if (StringUtils.isNotBlank(request.getSearchTerm())
+                && !CommonUtil.isValidSearchData(request.getSearchTerm(), Constants.SEARCH_TERM)) {
+            return response;
+        }
 
-            response.setTotalCount(0L);
-            response.setData(new ArrayList<>());
-            return response;
-        }
-        Long tenantId = request.getTenantId() != null ? request.getTenantId() : UserSelectedTenantContextHolder.get();
-        if (Objects.isNull(tenantId)) {
-            response.setTotalCount(0L);
-            response.setData(new ArrayList<>());
-            return response;
-        }
-        String searchTerm = StringUtils.isNotBlank(request.getSearchTerm()) ? request.getSearchTerm().strip() : null;
-        Pageable pageable = null;
-        if (request.getLimit() > 0) {
-            pageable = Pagination.setPagination(request.getSkip(), request.getLimit(), Constants.UPDATED_AT,
-                    Constants.BOOLEAN_FALSE);
+        String searchTerm = StringUtils.isNotBlank(request.getSearchTerm()) ? request.getSearchTerm().strip().toLowerCase() : "";
+        Pageable pageable = request.getLimit() > 0
+                ? Pagination.setPagination(request.getSkip(), request.getLimit(), Constants.UPDATED_AT, Constants.BOOLEAN_FALSE)
+                : Pageable.unpaged();
+        Long countryId = request.getCountryId();
+        List<Long> districtIds = (request.getDistrictIds() != null && !request.getDistrictIds().isEmpty())
+                ? request.getDistrictIds() : null;
+        List<Long> chiefdomIds = (request.getChiefdomIds() != null && !request.getChiefdomIds().isEmpty())
+                ? request.getChiefdomIds() : null;
+        Page<Branch> page;
+        if (countryId != null || districtIds != null || chiefdomIds != null) {
+            page = branchRepository.findBranchListWithFilters(searchTerm,  countryId, districtIds, chiefdomIds, pageable);
         } else {
-            pageable = Pageable.unpaged();
+            page = branchRepository.findBranchList(searchTerm,  pageable);
         }
-        Page<Branch> page = branchRepository.findBranchList(searchTerm, tenantId, pageable);
         if (page != null && !page.isEmpty()) {
             response.setData(page.getContent().stream().map(this::toResponseDto).collect(Collectors.toList()));
             response.setTotalCount(page.getTotalElements());
@@ -182,16 +173,13 @@ public class BranchServiceImpl implements BranchService {
     @Override
     public List<BranchDTO> getBranchesByUser() {
         Long userId = UserContextHolder.getUserDto() != null ? UserContextHolder.getUserDto().getId() : null;
-        Long tenantId = UserSelectedTenantContextHolder.get();
-        if (Objects.isNull(userId) || Objects.isNull(tenantId)) {
-            return new ArrayList<>();
-        }
-        List<Long> branchIds = userBranchRepository.findBranchIdsByUserIdAndTenantId(userId, tenantId);
+
+        List<Long> branchIds = userBranchRepository.findBranchIdsByUserId(userId);
         if (branchIds == null || branchIds.isEmpty()) {
             return new ArrayList<>();
         }
         Set<Long> set = new HashSet<>(branchIds);
-        List<Branch> branches = branchRepository.findByIdInAndTenantIdAndIsDeletedFalseOrderByNameAsc(set, tenantId);
+        List<Branch> branches = branchRepository.findByIdInAndIsDeletedFalseOrderByNameAsc(set);
         return branches.stream().map(this::toDto).collect(Collectors.toList());
     }
 
@@ -201,8 +189,8 @@ public class BranchServiceImpl implements BranchService {
         if (Objects.isNull(id)) {
             throw new BadRequestException(1003);
         }
-        Long tenantId = UserSelectedTenantContextHolder.get();
-        Branch branch = branchRepository.findByIdAndTenantIdAndIsDeletedFalse(id, tenantId);
+
+        Branch branch = branchRepository.findByIdAndIsDeletedFalse(id);
         if (Objects.isNull(branch)) {
             throw new DataNotFoundException(ErrorCode.BRANCH_NOT_FOUND.getKey(), id.toString());
         }

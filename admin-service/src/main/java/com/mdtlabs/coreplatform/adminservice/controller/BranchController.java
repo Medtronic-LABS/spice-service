@@ -17,9 +17,9 @@ import com.mdtlabs.coreplatform.adminservice.message.SuccessResponse;
 import com.mdtlabs.coreplatform.adminservice.model.dto.BranchResponseDTO;
 import com.mdtlabs.coreplatform.adminservice.service.BranchService;
 import com.mdtlabs.coreplatform.commonservice.common.model.dto.BranchDTO;
+import com.mdtlabs.coreplatform.commonservice.common.model.dto.BranchListRequestDTO;
 import com.mdtlabs.coreplatform.commonservice.common.model.dto.BranchRequestDTO;
 import com.mdtlabs.coreplatform.commonservice.common.model.dto.ResponseListDTO;
-import com.mdtlabs.coreplatform.commonservice.common.model.dto.SearchRequestDTO;
 
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
@@ -63,12 +63,12 @@ public class BranchController {
     }
 
     /**
-     * List branches with search (name/code) and pagination, tenant-scoped.
-     * Same pattern as health facility list: POST with {@link SearchRequestDTO} (searchTerm, skip, limit, tenantId, sort).
+     * List branches with search (name/code), pagination, and optional filters by country, districts, chiefdoms.
+     * Request: {@link BranchListRequestDTO} (searchTerm, skip, limit, sort, countryId, districtIds, chiefdomIds).
      * Returns branches with nested district and chiefdom objects.
      */
     @PostMapping("/list")
-    public SuccessResponse<BranchResponseDTO> getBranchList(@RequestBody SearchRequestDTO requestDto) {
+    public SuccessResponse<BranchResponseDTO> getBranchList(@RequestBody BranchListRequestDTO requestDto) {
         ResponseListDTO<BranchResponseDTO> response = branchService.getBranchList(requestDto);
         return new SuccessResponse<>(SuccessCode.GET_BRANCH_LIST, response.getData(),
                 response.getTotalCount(), HttpStatus.OK);

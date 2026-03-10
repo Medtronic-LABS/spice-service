@@ -18,7 +18,7 @@ This document describes everything related to **Branch** in the Admin Service: d
 | Create | POST | `/branch/create` | BranchRequestDTO | — |
 | Update | PUT | `/branch/update` | BranchRequestDTO (with id) | id in path |
 | Get by ID | GET | `/branch/{id}` | — | BranchDTO |
-| List (search + pagination) | POST | `/branch/list` | SearchRequestDTO | **entityList**: BranchResponseDTO (nested district, chiefdom) |
+| List (search + pagination + filters) | POST | `/branch/list` | BranchListRequestDTO (searchTerm, skip, limit, sort; optional countryId, districtIds, chiefdomIds) | **entityList**: BranchResponseDTO (nested district, chiefdom). |
 | **List by current user** | GET | `/branch/list-by-user` | — | **Use this for AM/DM scope** — returns only branches assigned to the current user. |
 | Delete | DELETE | `/branch/{id}` | — | — |
 
@@ -32,9 +32,9 @@ All require **Authorization**, **tenantId**, and **client** headers. For AM/DM (
 |-------------|----------|-------------|
 | **Entity**  | `common-service` → `common/model/entity/Branch.java` | JPA entity; table `branch`; extends `TenantBaseEntity`. |
 | **UserBranch** | `common-service` → `common/model/entity/UserBranch.java` | User–branch assignment; table `user_branch`. |
-| **DTOs**    | `common-service` → `BranchDTO.java`, `BranchRequestDTO.java`; `admin-service` → `model/dto/BranchResponseDTO.java` | BranchDTO for create/update/get-by-id/list-by-user. **BranchResponseDTO** for **list** (nested district + chiefdom). Request: `SearchRequestDTO` for list. |
-| **Repository** | `admin-service` → `repository/BranchRepository.java`, `UserBranchRepository.java` | Branch and UserBranch persistence. |
-| **Service** | `admin-service` → `service/BranchService.java`, `service/impl/BranchServiceImpl.java` | CRUD, list with search/pagination, listByUser. |
+| **DTOs**    | `common-service` → `BranchDTO.java`, `BranchRequestDTO.java`, `BranchListRequestDTO.java`; `admin-service` → `model/dto/BranchResponseDTO.java` | BranchDTO for create/update/get-by-id/list-by-user. **BranchResponseDTO** for **list**. Request: **BranchListRequestDTO** for list (searchTerm, skip, limit, sort, countryId, districtIds, chiefdomIds). |
+| **Repository** | `admin-service` → `repository/BranchRepository.java`, `UserBranchRepository.java` | Branch and UserBranch persistence. List: `findBranchList` (no filters), `findBranchListWithFilters` (countryId, districtIds, chiefdomIds). |
+| **Service** | `admin-service` → `service/BranchService.java`, `service/impl/BranchServiceImpl.java` | CRUD, list with search/pagination and optional filters (countryId, districtIds, chiefdomIds), listByUser. |
 | **Controller** | `admin-service` → `controller/BranchController.java` | REST endpoints under `/branch`. |
 | **Messages** | `admin-service` → `message/SuccessCode.java`, `message/ErrorCode.java`, `resources/success_messages.properties`, `resources/error_messages.properties` | Success 21010–21015; Branch errors 2107, 2108 in ErrorCode. |
 
@@ -124,6 +124,7 @@ All endpoints (except where noted) require:
     "isActive": true
   }
 ```
+(Optional: include `tenantId` in body; )
 
 **Response**
 
@@ -132,8 +133,8 @@ All endpoints (except where noted) require:
 
 **Validation**
 
-- `name`, `code`, `currentAccountCode` non-blank.
-- `districtId` and **`chiefdomId`** (City Corporation/Upazila) required.
+- **`name`, `code`, `currentAccountCode` non-blank, `districtId` and **`chiefdomId`** (City Corporation/Upazila) required.
+- **`tenantId`** 
 - Code must be **unique for the tenant**; otherwise error **2108** (Branch code already exists).
 
 ---
@@ -156,6 +157,7 @@ All endpoints (except where noted) require:
   "isActive": true
 }
 ```
+(Optional: include `tenantId`)
 
 **Response**
 
@@ -187,30 +189,38 @@ All endpoints (except where noted) require:
 
 ---
 
-### 4.4 List Branches (search + pagination)
+### 4.4 List Branches (search + pagination + optional filters)
 
 **Request**
 
 - **Method/URL:** `POST /branch/list`  
   **Important:** Use **POST**, not GET. If you use GET, the URL `/branch/list` is matched by `GET /branch/{id}` with `id="list"`, and you will get **400 Bad Request** ("Failed to convert 'id' with value: 'list'").
-- **Body (JSON):** `SearchRequestDTO` (same as health facility list: searchTerm, skip, limit, tenantId, sort, etc.)
+- **Body (JSON):** `BranchListRequestDTO` (extends PaginateDTO: searchTerm, skip, limit, sort; plus optional **countryId**, **districtIds**, **chiefdomIds**)
 
 ```json
 {
   "searchTerm": "Dhaka",
   "skip": 0,
   "limit": 10,
-  "tenantId": 1,
   "sort": {
     "updatedAt": "desc"
-  }
+  },
+  "countryId": 1,
+  "districtIds": [10, 20],
+  "chiefdomIds": [100, 101]
 }
+(Optional: include `tenantId` in body)
 ```
 
-- **searchTerm:** Optional; validated with `Constants.SEARCH_TERM`; searches **name** and **code** (case-insensitive).
+- **searchTerm:** Optional; validated with `Constants.SEARCH_TERM` when provided; searches **name** and **code** (case-insensitive).
 - **skip, limit:** Pagination. If `limit > 0`, results are paged; otherwise unpaged.
-- **tenantId:** Optional in body; if omitted, tenant is taken from auth context (`UserSelectedTenantContextHolder`).
+- **tenantId:** Optional in request body; if omitted, For now we are not considering tenant id.
 - **sort:** Optional; service uses `updatedAt` desc if not provided.
+- **countryId** (optional): Filter branches by country — only branches whose **district** belongs to this country (via `district.countryId`) are returned.
+- **districtIds** (optional): List of district IDs; only branches whose `districtId` is in this list are returned.
+- **chiefdomIds** (optional): List of chiefdom (upazila) IDs; only branches whose `chiefdomId` is in this list are returned.
+
+When **multiple filters** are provided, they are combined with **AND** (e.g. `countryId` + `districtIds` returns branches in that country **and** in those districts). Omit any filter to leave it unrestricted.
 
 **Response shape:** List returns **BranchResponseDTO** (nested `district` and `chiefdom` objects). Get-by-id and list-by-user return **BranchDTO** (flat `districtName`, `chiefdomName`).
 
@@ -363,7 +373,7 @@ curl -X GET "${ADMIN_BRANCH}/1" \
   -H "client: web"
 ```
 
-**4) List Branches (search + pagination)** — body is `SearchRequestDTO` (same as health facility: searchTerm, skip, limit, tenantId, sort)
+**4) List Branches (search + pagination + filters)** — body is `BranchListRequestDTO` (searchTerm, skip, limit, sort; optional countryId, districtIds, chiefdomIds).
 
 ```bash
 curl -X POST "${ADMIN_BRANCH}/list" \
@@ -376,6 +386,24 @@ curl -X POST "${ADMIN_BRANCH}/list" \
     "skip": 0,
     "limit": 10,
     "tenantId": 1
+  }'
+```
+
+**4b) List Branches with filters** (e.g. by country and districts):
+
+```bash
+curl -X POST "${ADMIN_BRANCH}/list" \
+  -H "Content-Type: application/json" \
+  -H "Authorization: Bearer ${JWT_TOKEN}" \
+  -H "tenantId: ${TENANT_ID}" \
+  -H "client: web" \
+  -d '{
+    "skip": 0,
+    "limit": 20,
+    "tenantId": 1,
+    "countryId": 1,
+    "districtIds": [10, 20],
+    "chiefdomIds": [100]
   }'
 ```
 
@@ -403,7 +431,7 @@ curl -X DELETE "${ADMIN_BRANCH}/1" \
 2. Add a request for each endpoint above; set method, URL, and body as in the cURL examples.
 3. For **Auth**, use type **Bearer Token** and value `{{jwt}}`, or add header: `Authorization: Bearer {{jwt}}`.
 4. Add headers: `tenantId: {{tenantId}}`, `client: web` (or your app client).
-5. For **list**: set method to **POST** (not GET), URL to `{{baseUrl}}/branch/list`, Body → raw → JSON with `SearchRequestDTO` fields: `searchTerm`, `skip`, `limit`, `tenantId`, `sort` as needed.
+5. For **list**: set method to **POST** (not GET), URL to `{{baseUrl}}/branch/list`, Body → raw → JSON with `BranchListRequestDTO` fields: `searchTerm`, `skip`, `limit`, `sort`. Optional filters: `countryId` (number), `districtIds` (array of numbers), `chiefdomIds` (array of numbers).
 
 ### 5.5 Unit Tests (Admin Service)
 
@@ -460,7 +488,7 @@ Success codes are in `message/SuccessCode.java`; message text is in `success_mes
 | Create | POST | `/branch/create` | BranchRequestDTO (no id)                                                         |
 | Update | PUT | `/branch/update` | BranchRequestDTO (Id)                                                            |
 | Get by ID | GET | `/branch/{id}` | —                                                                                |
-| List (search + pagination) | POST | `/branch/list` | SearchRequestDTO → **entityList**: BranchResponseDTO (nested district, chiefdom) |
+| List (search + pagination + filters) | POST | `/branch/list` | BranchListRequestDTO (optional: countryId, districtIds, chiefdomIds) → **entityList**: BranchResponseDTO (nested district, chiefdom) |
 | List by current user | GET | `/branch/list-by-user` | —                                                                                |
 | Delete | DELETE | `/branch/{id}` | —                                                                                |
 

@@ -14,9 +14,9 @@ import com.mdtlabs.coreplatform.adminservice.model.dto.BranchResponseDTO;
 import com.mdtlabs.coreplatform.adminservice.service.BranchService;
 import com.mdtlabs.coreplatform.adminservice.util.TestDataProvider;
 import com.mdtlabs.coreplatform.commonservice.common.model.dto.BranchDTO;
+import com.mdtlabs.coreplatform.commonservice.common.model.dto.BranchListRequestDTO;
 import com.mdtlabs.coreplatform.commonservice.common.model.dto.BranchRequestDTO;
 import com.mdtlabs.coreplatform.commonservice.common.model.dto.ResponseListDTO;
-import com.mdtlabs.coreplatform.commonservice.common.model.dto.SearchRequestDTO;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
@@ -72,9 +72,9 @@ class BranchControllerTest {
     @Test
     void getBranchList() {
         ResponseListDTO<BranchResponseDTO> listResponse = new ResponseListDTO<>(List.of(TestDataProvider.getBranchResponseDTO()), 1L);
-        when(branchService.getBranchList(any(SearchRequestDTO.class))).thenReturn(listResponse);
+        when(branchService.getBranchList(any(BranchListRequestDTO.class))).thenReturn(listResponse);
 
-        SuccessResponse<BranchResponseDTO> response = branchController.getBranchList(new SearchRequestDTO());
+        SuccessResponse<BranchResponseDTO> response = branchController.getBranchList(new BranchListRequestDTO());
 
         assertNotNull(response);
         assertEquals(HttpStatus.OK, response.getStatusCode());

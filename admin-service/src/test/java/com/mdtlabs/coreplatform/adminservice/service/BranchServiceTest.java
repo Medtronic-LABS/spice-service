@@ -33,9 +33,9 @@ import com.mdtlabs.coreplatform.commonservice.common.exception.DataConflictExcep
 import com.mdtlabs.coreplatform.commonservice.common.exception.DataNotFoundException;
 import com.mdtlabs.coreplatform.adminservice.model.dto.BranchResponseDTO;
 import com.mdtlabs.coreplatform.commonservice.common.model.dto.BranchDTO;
+import com.mdtlabs.coreplatform.commonservice.common.model.dto.BranchListRequestDTO;
 import com.mdtlabs.coreplatform.commonservice.common.model.dto.BranchRequestDTO;
 import com.mdtlabs.coreplatform.commonservice.common.model.dto.ResponseListDTO;
-import com.mdtlabs.coreplatform.commonservice.common.model.dto.SearchRequestDTO;
 import com.mdtlabs.coreplatform.commonservice.common.model.entity.Branch;
 import com.mdtlabs.coreplatform.commonservice.common.model.entity.Chiefdom;
 import com.mdtlabs.coreplatform.commonservice.common.model.entity.District;
@@ -49,6 +49,7 @@ import static org.mockito.ArgumentMatchers.anySet;
 import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.doReturn;
+import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
 @ExtendWith(MockitoExtension.class)
@@ -91,7 +92,7 @@ class BranchServiceTest {
 
         TestCommonMethods.getStaticMock();
 
-        when(branchRepository.existsByCodeIgnoreCaseAndTenantIdAndIsDeletedFalse(anyString(), anyLong())).thenReturn(false);
+        when(branchRepository.existsByCodeIgnoreCaseAndIsDeletedFalse(anyString())).thenReturn(false);
         when(branchRepository.save(any(Branch.class))).thenAnswer(inv -> {
             Branch b = inv.getArgument(0);
             b.setId(1L);
@@ -127,7 +128,7 @@ class BranchServiceTest {
     void testCreateBranch_DuplicateCode_ThrowsDataConflictException() {
         BranchRequestDTO request = TestDataProvider.getBranchRequestDTO();
         TestCommonMethods.getStaticMock();
-        when(branchRepository.existsByCodeIgnoreCaseAndTenantIdAndIsDeletedFalse(anyString(), anyLong())).thenReturn(true);
+        when(branchRepository.existsByCodeIgnoreCaseAndIsDeletedFalse(anyString())).thenReturn(true);
 
         assertThrows(DataConflictException.class, () -> branchService.createBranch(request));
     }
@@ -141,8 +142,8 @@ class BranchServiceTest {
 
         TestCommonMethods.getStaticMock();
 
-        when(branchRepository.findByIdAndTenantIdAndIsDeletedFalse(1L, 1L)).thenReturn(existing);
-        when(branchRepository.existsByCodeIgnoreCaseAndTenantIdAndIsDeletedFalseAndIdNot(anyString(), anyLong(), anyLong())).thenReturn(false);
+        when(branchRepository.findByIdAndIsDeletedFalse(1L)).thenReturn(existing);
+        when(branchRepository.existsByCodeIgnoreCaseAndIsDeletedFalseAndIdNot(anyString(),  anyLong())).thenReturn(false);
         when(branchRepository.save(any(Branch.class))).thenReturn(existing);
         District district = new District();
         district.setName("District");
@@ -162,7 +163,7 @@ class BranchServiceTest {
         BranchRequestDTO request = TestDataProvider.getBranchRequestDTO();
         request.setId(99L);
         TestCommonMethods.getStaticMock();
-        when(branchRepository.findByIdAndTenantIdAndIsDeletedFalse(99L, 1L)).thenReturn(null);
+        when(branchRepository.findByIdAndIsDeletedFalse(99L)).thenReturn(null);
 
         assertThrows(DataNotFoundException.class, () -> branchService.updateBranch(request));
     }
@@ -177,7 +178,7 @@ class BranchServiceTest {
 
         TestCommonMethods.getStaticMock();
 
-        when(branchRepository.findByIdAndTenantIdAndIsDeletedFalse(1L, 1L)).thenReturn(branch);
+        when(branchRepository.findByIdAndIsDeletedFalse(1L)).thenReturn(branch);
         doReturn(Optional.of(district)).when(districtRepository).findById(1L);
         doReturn(Optional.of(chiefdom)).when(chiefdomRepository).findById(1L);
 
@@ -190,22 +191,22 @@ class BranchServiceTest {
     @Test
     void testGetBranchById_NotFound_ThrowsDataNotFoundException() {
         TestCommonMethods.getStaticMock();
-        when(branchRepository.findByIdAndTenantIdAndIsDeletedFalse(1L, 1L)).thenReturn(null);
+        when(branchRepository.findByIdAndIsDeletedFalse(1L)).thenReturn(null);
 
         assertThrows(DataNotFoundException.class, () -> branchService.getBranchById(1L));
     }
 
     @Test
     void testGetBranchList() {
-        SearchRequestDTO request = TestDataProvider.getSearchRequestDto("test", Constants.ZERO, TestConstants.TEN);
-        request.setTenantId(TestConstants.ONE);
+        BranchListRequestDTO request = TestDataProvider.getBranchListRequestDto("test", Constants.ZERO, TestConstants.TEN);
+//        request.setTenantId(TestConstants.ONE);
         List<Branch> branches = List.of(TestDataProvider.getBranch());
         Page<Branch> page = new PageImpl<>(branches);
 
         TestCommonMethods.getStaticMock();
         TestCommonMethods.getStaticMockValidation("test");
 
-        when(branchRepository.findBranchList(eq("test"), eq(1L), any(Pageable.class))).thenReturn(page);
+        when(branchRepository.findBranchList(eq("test"),  any(Pageable.class))).thenReturn(page);
         District district = new District();
         district.setName("District");
         Chiefdom chiefdom = new Chiefdom();
@@ -219,6 +220,37 @@ class BranchServiceTest {
         assertEquals(1L, result.getTotalCount());
         assertNotNull(result.getData());
         assertEquals(1, result.getData().size());
+    }
+
+    @Test
+    void testGetBranchList_withFilters_callsFindBranchListWithFilters() {
+        BranchListRequestDTO request = TestDataProvider.getBranchListRequestDto("test", Constants.ZERO, TestConstants.TEN);
+//        request.setTenantId(TestConstants.ONE);
+        request.setCountryId(1L);
+        request.setDistrictIds(List.of(10L, 20L));
+        request.setChiefdomIds(List.of(100L));
+        List<Branch> branches = List.of(TestDataProvider.getBranch());
+        Page<Branch> page = new PageImpl<>(branches);
+
+        TestCommonMethods.getStaticMock();
+        TestCommonMethods.getStaticMockValidation("test");
+
+        when(branchRepository.findBranchListWithFilters(eq("test"), eq(1L), eq(List.of(10L, 20L)), eq(List.of(100L)), any(Pageable.class)))
+                .thenReturn(page);
+        District district = new District();
+        district.setName("District");
+        Chiefdom chiefdom = new Chiefdom();
+        chiefdom.setName("Chiefdom");
+        when(districtRepository.findById(1L)).thenReturn(Optional.of(district));
+        when(chiefdomRepository.findById(1L)).thenReturn(Optional.of(chiefdom));
+
+        ResponseListDTO<BranchResponseDTO> result = branchService.getBranchList(request);
+
+        assertNotNull(result);
+        assertEquals(1L, result.getTotalCount());
+        assertNotNull(result.getData());
+        assertEquals(1, result.getData().size());
+        verify(branchRepository).findBranchListWithFilters(eq("test"), eq(1L), eq(List.of(10L, 20L)), eq(List.of(100L)), any(Pageable.class));
     }
 
     @Test
@@ -236,9 +268,9 @@ class BranchServiceTest {
         List<Long> branchIds = List.of(1L);
         List<Branch> branches = List.of(TestDataProvider.getBranch());
 
-        when(userBranchRepository.findBranchIdsByUserIdAndTenantId(eq(TestConstants.ONE), eq(TestConstants.ONE)))
+        when(userBranchRepository.findBranchIdsByUserId(eq(TestConstants.ONE)))
                 .thenReturn(branchIds);
-        when(branchRepository.findByIdInAndTenantIdAndIsDeletedFalseOrderByNameAsc(anySet(), eq(TestConstants.ONE)))
+        when(branchRepository.findByIdInAndIsDeletedFalseOrderByNameAsc(anySet()))
                 .thenReturn(branches);
 
         District district = new District();
@@ -264,7 +296,7 @@ class BranchServiceTest {
     void testDeleteBranch() {
         Branch branch = TestDataProvider.getBranch();
         TestCommonMethods.getStaticMock();
-        when(branchRepository.findByIdAndTenantIdAndIsDeletedFalse(1L, 1L)).thenReturn(branch);
+        when(branchRepository.findByIdAndIsDeletedFalse(1L)).thenReturn(branch);
         when(branchRepository.save(any(Branch.class))).thenReturn(branch);
 
         branchService.deleteBranch(1L);
@@ -273,7 +305,7 @@ class BranchServiceTest {
     @Test
     void testDeleteBranch_NotFound_ThrowsDataNotFoundException() {
         TestCommonMethods.getStaticMock();
-        when(branchRepository.findByIdAndTenantIdAndIsDeletedFalse(1L, 1L)).thenReturn(null);
+        when(branchRepository.findByIdAndIsDeletedFalse(1L)).thenReturn(null);
 
         assertThrows(DataNotFoundException.class, () -> branchService.deleteBranch(1L));
     }
