@@ -791,15 +791,21 @@ public class TestDataProvider {
 
     public static PncChildDTO getPncChildDTODetails() {
         PncChildDTO pncChildDTO = new PncChildDTO();
-        pncChildDTO.setPncChildSigns(Arrays.asList("Headache"));
-        pncChildDTO.setExclusivelyBreastfeeding(Boolean.TRUE);
-        pncChildDTO.setFatherPresent(Boolean.TRUE);
-        pncChildDTO.setTakingMinimumMealsPerDay(Boolean.TRUE);
-        pncChildDTO.setFedFrom4FoodGroups(Boolean.TRUE);
-        pncChildDTO.setDeathOfBaby(Boolean.FALSE);
-        pncChildDTO.setMotherOrPartnerUsingFamilyPlanning(Boolean.TRUE);
-        pncChildDTO.setMuac("Red");
-        pncChildDTO.setCbs(getCBSDTO());
+        pncChildDTO.setVisitNo(1);
+        pncChildDTO.setCongenitalDefect(Boolean.FALSE);
+        pncChildDTO.setWeight(3);
+        pncChildDTO.setChildReferral("No");
+        pncChildDTO.setChildReferralFacilityType("Hospital");
+        pncChildDTO.setChildFeedLast24Hrs(Arrays.asList("Breast milk"));
+        pncChildDTO.setOtherChildFeed("None");
+        pncChildDTO.setHrsBreastFed(24);
+        pncChildDTO.setAnyIllness("No");
+        pncChildDTO.setChildIllnessType(Arrays.asList("None"));
+        pncChildDTO.setMonthAdditionalFeedGiven(6);
+        pncChildDTO.setChildBreastFeeding(Boolean.TRUE);
+        pncChildDTO.setAdditionalFood24Hrs(Boolean.TRUE);
+        pncChildDTO.setReceivedVaccine(Boolean.TRUE);
+        pncChildDTO.setDewormingMedicine(Boolean.TRUE);
         return pncChildDTO;
     }
 

@@ -1,70 +1,46 @@
 package com.mdtlabs.coreplatform.spiceservice.common.dto;
 
-import java.util.Date;
 import java.util.List;
 
 import lombok.Data;
 
 /**
  * This DTO class for PNC child observation.
+ * Shape aligned to assessment create API JSON (assessmentDetails.pncChild).
  *
  * @author Karthick M created on Mar 11, 2024
  */
 @Data
 public class PncChildDTO {
 
-    private Boolean exclusivelyBreastfeeding;
+    private Integer visitNo;
 
-    private Boolean fatherPresent;
+    private Boolean congenitalDefect;
 
-    private String muac;
+    private Integer weight;
 
-    private Boolean sleepsUnderBedNet;
-
-    private Boolean takingMinimumMealsPerDay;
-
-    private Boolean fedFrom4FoodGroups;
-
-    private Boolean motherOrPartnerUsingFamilyPlanning;
-
-    private Boolean deathOfBaby;
-
-    private List<String> pncChildSigns;
-
-    private String otherSigns;
-
-    private Date plannedVisitDate;
-
-    private Date actualVisitDate;
-
-    private Boolean pentaOpvGiven;
-
-    private Boolean measles1Given;
-
-    private Boolean yellowFeverVacineGiven;
-
-    private Boolean measles2Given;
-
-    private Boolean postReferralFollowUpDone;
-
-    private CBSDTO cbs;
+    private String childReferral;
 
     private String childReferralFacilityType;
 
     private List<String> childFeedLast24Hrs;
 
-    private Boolean anyIllness;
-
-    private Integer weight;
-
-    private Boolean childReferral;
-
-    private Boolean congenitalDefect;
+    private String otherChildFeed;
 
     private Integer hrsBreastFed;
 
-    private Integer visitNo;
+    private String anyIllness;
 
     private List<String> childIllnessType;
+
+    private Integer monthAdditionalFeedGiven;
+
+    private Boolean childBreastFeeding;
+
+    private Boolean additionalFood24Hrs;
+
+    private Boolean receivedVaccine;
+
+    private Boolean dewormingMedicine;
 
 }

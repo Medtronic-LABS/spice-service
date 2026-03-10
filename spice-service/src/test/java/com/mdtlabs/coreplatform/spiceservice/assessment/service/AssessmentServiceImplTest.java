@@ -450,10 +450,6 @@ class AssessmentServiceImplTest {
         cbsPncNeonatal.setNotifiableConditions(List.of("Condition1", "Condition2"));
         cbsPncNeonatal.setOtherNotifiableConditions("PncNeonatal Notes");
 
-        CBSDTO cbsPncChild = new CBSDTO();
-        cbsPncChild.setNotifiableConditions(List.of("Condition3", "Condition4"));
-        cbsPncChild.setOtherNotifiableConditions("PncChild Notes");
-
         CBSDTO cbsFever = new CBSDTO();
         cbsFever.setNotifiableConditions(List.of("Condition5", "Condition6"));
         cbsFever.setOtherNotifiableConditions("Fever Notes");
@@ -480,7 +476,6 @@ class AssessmentServiceImplTest {
 
         //Set PNC child
         PncChildDTO pncChild = new PncChildDTO();
-        pncChild.setCbs(cbsPncChild);
 
         //Set Other Symptoms Fever
         OtherSymptomsDTO otherSymptoms = new OtherSymptomsDTO();
@@ -542,9 +537,6 @@ class AssessmentServiceImplTest {
 
         if (assessmentDetails.getPncNeonatal() != null && assessmentDetails.getPncNeonatal().getCbs() != null) {
             assessmentDetails.getPncNeonatal().getCbs().setNotifiableConditions(null);
-        }
-        if (assessmentDetails.getPncChild() != null && assessmentDetails.getPncChild().getCbs() != null) {
-            assessmentDetails.getPncChild().getCbs().setNotifiableConditions(null);
         }
         if (assessmentDetails.getOtherSymptoms() != null && assessmentDetails.getOtherSymptoms().getFever() != null && assessmentDetails.getOtherSymptoms().getFever().getCbs() != null) {
             assessmentDetails.getOtherSymptoms().getFever().getCbs().setNotifiableConditions(null);
@@ -609,9 +601,6 @@ class AssessmentServiceImplTest {
 
         if (assessmentDetails.getPncNeonatal() != null && assessmentDetails.getPncNeonatal().getCbs() != null) {
             assessmentDetails.getPncNeonatal().getCbs().setOtherNotifiableConditions(null);
-        }
-        if (assessmentDetails.getPncChild() != null && assessmentDetails.getPncChild().getCbs() != null) {
-            assessmentDetails.getPncChild().getCbs().setOtherNotifiableConditions(null);
         }
         if (assessmentDetails.getOtherSymptoms() != null && assessmentDetails.getOtherSymptoms().getFever() != null && assessmentDetails.getOtherSymptoms().getFever().getCbs() != null) {
             assessmentDetails.getOtherSymptoms().getFever().getCbs().setOtherNotifiableConditions(null);
