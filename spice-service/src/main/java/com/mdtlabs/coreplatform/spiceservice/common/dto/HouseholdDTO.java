@@ -23,6 +23,10 @@ public class HouseholdDTO {
 
     private Integer disabilityPersonsCount;
 
+    private String householdHeadOccupation;
+
+    private String otherOccupation;
+
     private String name;
 
     private String village;
