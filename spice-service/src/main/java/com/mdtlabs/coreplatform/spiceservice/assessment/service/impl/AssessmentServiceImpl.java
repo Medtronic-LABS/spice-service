@@ -262,7 +262,6 @@ public class AssessmentServiceImpl implements AssessmentService {
     private List<CBSDTO> extractCBSDTOs(AssessmentDTO assessmentDTO) {
         return Stream.of(
                         assessmentDTO.getAssessmentDetails().getPncNeonatal() != null ? assessmentDTO.getAssessmentDetails().getPncNeonatal().getCbs() : null,
-                        assessmentDTO.getAssessmentDetails().getPncChild() != null ? assessmentDTO.getAssessmentDetails().getPncChild().getCbs() : null,
                         assessmentDTO.getAssessmentDetails().getOtherSymptoms() != null && assessmentDTO.getAssessmentDetails().getOtherSymptoms().getFever() != null ? assessmentDTO.getAssessmentDetails().getOtherSymptoms().getFever().getCbs() : null,
                         assessmentDTO.getAssessmentDetails().getIccm() != null && assessmentDTO.getAssessmentDetails().getIccm().getDiarrhoea() != null ? assessmentDTO.getAssessmentDetails().getIccm().getDiarrhoea().getCbs() : null,
                         assessmentDTO.getAssessmentDetails().getIccm() != null && assessmentDTO.getAssessmentDetails().getIccm().getFever() != null ? assessmentDTO.getAssessmentDetails().getIccm().getFever().getCbs() : null,
@@ -382,9 +381,6 @@ public class AssessmentServiceImpl implements AssessmentService {
             if (Objects.nonNull(assessmentDTO.getAssessmentDetails().getPncNeonatal()) && !Objects.isNull(assessmentDTO.getAssessmentDetails().getPncNeonatal().getCbs()) && !Objects.isNull(assessmentDTO.getAssessmentDetails().getPncNeonatal().getCbs().getFollowUp())) {
                 createCBSFollowUp(assessmentDTO, assessmentDTO.getAssessmentDetails().getPncNeonatal().getCbs().getFollowUp());
             }
-            if (Objects.nonNull(assessmentDTO.getAssessmentDetails().getPncChild()) && !Objects.isNull(assessmentDTO.getAssessmentDetails().getPncChild().getCbs()) && !Objects.isNull(assessmentDTO.getAssessmentDetails().getPncChild().getCbs().getFollowUp())) {
-                createCBSFollowUp(assessmentDTO, assessmentDTO.getAssessmentDetails().getPncChild().getCbs().getFollowUp());
-            }
          }
         else if (Constants.COMMON_FOLLOW_UP_WORKFLOWS.contains(referralTicketType)) {
             createFollowUp(assessmentDTO);
@@ -488,11 +484,9 @@ public class AssessmentServiceImpl implements AssessmentService {
         boolean isRecovered = Constants.RECOVERED.equals(assessmentDTO.getPatientStatus());
         boolean hasNextVisitDate = Objects.nonNull(assessmentDTO.getSummary()) &&
                 Objects.nonNull(assessmentDTO.getSummary().getNextVisitDate());
-        boolean isPncChildDead = Constants.CHILDHOOD_VISIT.equals(assessmentType) &&
-                Boolean.TRUE.equals(assessmentDTO.getAssessmentDetails().getPncChild().getDeathOfBaby());
         boolean isPncNeonatalChildDead = Constants.PNC_NEONATE.equals(assessmentType) &&
                 Boolean.TRUE.equals(assessmentDTO.getAssessmentDetails().getPncNeonatal().getDeathOfNewborn());
-        if (isPncChildDead || isPncNeonatalChildDead) {
+        if (isPncNeonatalChildDead) {
             handlePatientDeath(assessmentDTO);
             return;
         }
