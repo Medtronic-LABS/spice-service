@@ -33,4 +33,6 @@ public class AssessmentDetailsDTO {
     private NCDDTO ncd;
 
     private PwProfileDTO pwProfile;
+
+    private PregnancyOutcomeDTO pregnancyOutcome;
 }

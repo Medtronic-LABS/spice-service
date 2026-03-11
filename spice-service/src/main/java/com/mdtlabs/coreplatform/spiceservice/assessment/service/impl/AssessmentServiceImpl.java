@@ -284,7 +284,7 @@ public class AssessmentServiceImpl implements AssessmentService {
         if (Constants.ICCM.equals(assessmentType) || Constants.OTHER_SYMPTOMS.equals(assessmentType)) {
             assessmentDTO.setReferralTicketType(Constants.ICCM);
         } else if (Constants.ANC.equals(assessmentType) || Constants.PNC_MOTHER.equals(assessmentType) ||
-                Constants.PNC_NEONATE.equals(assessmentType)) {
+                Constants.PNC_NEONATE.equals(assessmentType) || Constants.PREGNANCYOUTCOME.equals(assessmentType)) {
             assessmentDTO.setReferralTicketType(Constants.RMNCH);
         } else if (Constants.PWPROFILE.equals(assessmentType)) {
             assessmentDTO.setReferralTicketType(Constants.PWPROFILE);
@@ -325,6 +325,15 @@ public class AssessmentServiceImpl implements AssessmentService {
             }
         }
         if (Constants.CBS.equals(assessmentType) && Objects.nonNull(assessmentDTO.getAssessmentDetails().getCbs().getBirth())) {
+            closeFollowUps(assessmentDTO, List.of(Constants.RMNCH),
+                    List.of(AppointmentType.HH_VISIT, AppointmentType.REFERRED, AppointmentType.MEDICAL_REVIEW), null, null);
+            patientStatusService.closePatientStatus(assessmentDTO.getEncounter().getMemberId(),
+                    assessmentDTO.getEncounter().getProvenance().getSpiceUserId(), List.of(Constants.RMNCH),
+                    List.of(Constants.REFERRED, Constants.ON_TREATMENT), null, null);
+        }
+        if (Constants.PREGNANCYOUTCOME.equals(assessmentType)
+                && Objects.nonNull(assessmentDTO.getAssessmentDetails().getPregnancyOutcome())
+                && Objects.nonNull(assessmentDTO.getAssessmentDetails().getPregnancyOutcome().getDeliveryOutcomes())) {
             closeFollowUps(assessmentDTO, List.of(Constants.RMNCH),
                     List.of(AppointmentType.HH_VISIT, AppointmentType.REFERRED, AppointmentType.MEDICAL_REVIEW), null, null);
             patientStatusService.closePatientStatus(assessmentDTO.getEncounter().getMemberId(),

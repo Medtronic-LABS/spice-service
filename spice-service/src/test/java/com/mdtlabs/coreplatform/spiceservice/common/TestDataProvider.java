@@ -692,6 +692,9 @@ public class TestDataProvider {
             case Constants.PNC_CHILD_REVIEW:
                 assessmentDetailsDTO.setPncNeonatal(getPncNeonatalDTODetails());
                 break;
+            case Constants.PREGNANCYOUTCOME:
+                assessmentDetailsDTO.setPregnancyOutcome(getPregnancyOutcomeDTODetails());
+                break;
             default:
                 break;
         }
@@ -739,6 +742,30 @@ public class TestDataProvider {
         generalMedicalReviewDTO.setSystemicExaminations(List.of(TestConstants.TYPE));
         generalMedicalReviewDTO.setPresentingComplaints(List.of(TestConstants.TYPE));
         return generalMedicalReviewDTO;
+    }
+
+    public static PregnancyOutcomeDTO getPregnancyOutcomeDTODetails() {
+        PregnancyOutcomeDTO dto = new PregnancyOutcomeDTO();
+        PregnancyOutcomeAbortionDTO abortion = new PregnancyOutcomeAbortionDTO();
+        abortion.setGestationMonthAtAbortion(1);
+        abortion.setTypeOfAbortion("spontaneous");
+        dto.setAbortion(abortion);
+        PregnancyOutcomeDeliveryDTO delivery = new PregnancyOutcomeDeliveryDTO();
+        delivery.setPlaceOfDelivery("home");
+        delivery.setModeOfDelivery("normalDelivery");
+        delivery.setDateOfDelivery(date);
+        delivery.setBirthAttendant("healthWorker");
+        delivery.setAnyComplicationsDuringDelivery("yes");
+        delivery.setComplicationsDuringDelivery(Arrays.asList("obstructedLabor", "multipleBirths"));
+        delivery.setStillbirthNumbers(0);
+        delivery.setLiveBirthNumbers(2);
+        dto.setDeliveryOutcomes(delivery);
+        PregnancyOutcomeNewbornDTO newborn = new PregnancyOutcomeNewbornDTO();
+        newborn.setIsBabyAlive("Yes");
+        newborn.setBirthWeight(3.3);
+        newborn.setSex("female");
+        dto.setNewbornDetails(Arrays.asList(newborn));
+        return dto;
     }
 
     public static PncMotherDTO getPncMotherDTODetails() {
