@@ -59,4 +59,9 @@ public class PregnancyInfo {
     private String highRiskPregnantWoman;
     private String gapsInAnc;
 
+    // Pregnancy Outcome details (from PREGNANCYOUTCOME assessment)
+    private String complicationsDuringDelivery;
+    private String typeOfAbortion;
+    private Long neonateHouseholdMemberLocalId;
+
 }
