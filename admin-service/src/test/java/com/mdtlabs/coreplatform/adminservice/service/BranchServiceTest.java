@@ -43,6 +43,7 @@ import com.mdtlabs.coreplatform.commonservice.common.model.entity.District;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyLong;
 import static org.mockito.ArgumentMatchers.anySet;
@@ -197,6 +198,12 @@ class BranchServiceTest {
     }
 
     @Test
+    void testGetBranchById_NullId_ThrowsBadRequestException() {
+        TestCommonMethods.getStaticMock();
+        assertThrows(BadRequestException.class, () -> branchService.getBranchById(null));
+    }
+
+    @Test
     void testGetBranchList() {
         BranchListRequestDTO request = TestDataProvider.getBranchListRequestDto("test", Constants.ZERO, TestConstants.TEN);
 //        request.setTenantId(TestConstants.ONE);
@@ -220,6 +227,46 @@ class BranchServiceTest {
         assertEquals(1L, result.getTotalCount());
         assertNotNull(result.getData());
         assertEquals(1, result.getData().size());
+    }
+
+    @Test
+    void testGetBranchList_NullRequest_ReturnsEmptyResponse() {
+        ResponseListDTO<BranchResponseDTO> result = branchService.getBranchList(null);
+        assertNotNull(result);
+        assertEquals(0L, result.getTotalCount());
+        assertNotNull(result.getData());
+        assertEquals(0, result.getData().size());
+    }
+
+    @Test
+    void testGetBranchList_InvalidSearchTerm_ReturnsEmptyResponse() {
+        BranchListRequestDTO request = TestDataProvider.getBranchListRequestDto("invalid<>term", Constants.ZERO, TestConstants.TEN);
+        TestCommonMethods.getStaticMock();
+        TestCommonMethods.getStaticMockValidationFalse("invalid<>term"); // invalid so returns empty
+
+        ResponseListDTO<BranchResponseDTO> result = branchService.getBranchList(request);
+
+        assertNotNull(result);
+        assertEquals(0L, result.getTotalCount());
+        assertNotNull(result.getData());
+        assertTrue(result.getData().isEmpty());
+    }
+
+    @Test
+    void testGetBranchList_EmptyPage_ReturnsZeroCount() {
+        BranchListRequestDTO request = TestDataProvider.getBranchListRequestDto("test", Constants.ZERO, TestConstants.TEN);
+        Page<Branch> emptyPage = new PageImpl<>(List.of());
+
+        TestCommonMethods.getStaticMock();
+        TestCommonMethods.getStaticMockValidation("test");
+        when(branchRepository.findBranchList(eq("test"), any(Pageable.class))).thenReturn(emptyPage);
+
+        ResponseListDTO<BranchResponseDTO> result = branchService.getBranchList(request);
+
+        assertNotNull(result);
+        assertEquals(0L, result.getTotalCount());
+        assertNotNull(result.getData());
+        assertTrue(result.getData().isEmpty());
     }
 
     @Test
@@ -260,6 +307,28 @@ class BranchServiceTest {
         List<BranchResponseDTO> result = branchService.getBranchesByUser();
         assertNotNull(result);
         assertEquals(0, result.size());
+    }
+
+    @Test
+    void testGetBranchesByUser_BranchIdsNull_ReturnsEmptyList() {
+        TestCommonMethods.getStaticMockWithUserContext();
+        when(userBranchRepository.findBranchIdsByUserId(eq(TestConstants.ONE))).thenReturn(null);
+
+        List<BranchResponseDTO> result = branchService.getBranchesByUser();
+
+        assertNotNull(result);
+        assertTrue(result.isEmpty());
+    }
+
+    @Test
+    void testGetBranchesByUser_BranchIdsEmpty_ReturnsEmptyList() {
+        TestCommonMethods.getStaticMockWithUserContext();
+        when(userBranchRepository.findBranchIdsByUserId(eq(TestConstants.ONE))).thenReturn(List.of());
+
+        List<BranchResponseDTO> result = branchService.getBranchesByUser();
+
+        assertNotNull(result);
+        assertTrue(result.isEmpty());
     }
 
     @Test
@@ -310,5 +379,19 @@ class BranchServiceTest {
         when(branchRepository.findByIdAndIsDeletedFalse(1L)).thenReturn(null);
 
         assertThrows(DataNotFoundException.class, () -> branchService.deleteBranch(1L));
+    }
+
+    @Test
+    void testDeleteBranch_NullId_ThrowsBadRequestException() {
+        TestCommonMethods.getStaticMock();
+        assertThrows(BadRequestException.class, () -> branchService.deleteBranch(null));
+    }
+
+    @Test
+    void testUpdateBranch_NullId_ThrowsBadRequestException() {
+        BranchRequestDTO request = TestDataProvider.getBranchRequestDTO();
+        request.setId(null);
+        TestCommonMethods.getStaticMock();
+        assertThrows(BadRequestException.class, () -> branchService.updateBranch(request));
     }
 }

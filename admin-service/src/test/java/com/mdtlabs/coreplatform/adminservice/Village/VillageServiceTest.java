@@ -67,6 +67,8 @@ import com.mdtlabs.coreplatform.commonservice.common.model.dto.SearchRequestDTO;
 import com.mdtlabs.coreplatform.commonservice.common.repository.OrganizationRepository;
 import com.mdtlabs.coreplatform.commonservice.common.exception.BadRequestException;
 import com.mdtlabs.coreplatform.commonservice.common.exception.DataNotFoundException;
+import com.mdtlabs.coreplatform.commonservice.common.logger.Logger;
+import org.mockito.MockedStatic;
 
 /**
  * <p>
@@ -117,12 +119,15 @@ class VillageServiceTest {
     @Test
     void uploadRegionFile_throwsDataNotFound_whenFileNullOrEmpty() {
         List<String> appTypes = List.of("COMMUNITY");
+        try (MockedStatic<Logger> loggerMock = Mockito.mockStatic(Logger.class)) {
+            loggerMock.when(() -> Logger.logError(anyString())).then(inv -> null);
 
-        assertThrows(DataNotFoundException.class, () -> villageService.uploadRegionFile(null, appTypes, null));
+            assertThrows(DataNotFoundException.class, () -> villageService.uploadRegionFile(null, appTypes, null));
 
-        MultipartFile emptyFile = new MockMultipartFile("file", "empty.xlsx",
-                "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet", new byte[0]);
-        assertThrows(DataNotFoundException.class, () -> villageService.uploadRegionFile(emptyFile, appTypes, null));
+            MultipartFile emptyFile = new MockMultipartFile("file", "empty.xlsx",
+                    "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet", new byte[0]);
+            assertThrows(DataNotFoundException.class, () -> villageService.uploadRegionFile(emptyFile, appTypes, null));
+        }
     }
 
     @Test
@@ -130,9 +135,12 @@ class VillageServiceTest {
         MultipartFile multipartFile = new MockMultipartFile("file", "input.xlsx",
                 "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet", "test".getBytes());
         List<String> appTypes = List.of("COMMUNITY");
+        try (MockedStatic<Logger> loggerMock = Mockito.mockStatic(Logger.class)) {
+            loggerMock.when(() -> Logger.logError(anyString())).then(inv -> null);
 
-        assertThrows(BadRequestException.class, () -> villageService.uploadRegionFile(multipartFile, appTypes, 0L));
-        assertThrows(BadRequestException.class, () -> villageService.uploadRegionFile(multipartFile, appTypes, -1L));
+            assertThrows(BadRequestException.class, () -> villageService.uploadRegionFile(multipartFile, appTypes, 0L));
+            assertThrows(BadRequestException.class, () -> villageService.uploadRegionFile(multipartFile, appTypes, -1L));
+        }
     }
 
 
@@ -1208,11 +1216,14 @@ class VillageServiceTest {
         MultipartFile multipartFile = new MockMultipartFile("file",
                 file.getName(), "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet", IOUtils.toByteArray(input));
         List<String> appTypes = List.of("COMMUNITY");
+        try (MockedStatic<Logger> loggerMock = Mockito.mockStatic(Logger.class)) {
+            loggerMock.when(() -> Logger.logError(anyString())).then(inv -> null);
 
-        assertThrows(BadRequestException.class, () ->
-                villageService.uploadRegionFile(multipartFile, appTypes, 0L));
-        assertThrows(BadRequestException.class, () ->
-                villageService.uploadRegionFile(multipartFile, appTypes, -1L));
+            assertThrows(BadRequestException.class, () ->
+                    villageService.uploadRegionFile(multipartFile, appTypes, 0L));
+            assertThrows(BadRequestException.class, () ->
+                    villageService.uploadRegionFile(multipartFile, appTypes, -1L));
+        }
     }
 
     @Test

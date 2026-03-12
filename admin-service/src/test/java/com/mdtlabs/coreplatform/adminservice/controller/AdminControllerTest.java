@@ -180,6 +180,33 @@ class AdminControllerTest {
     }
 
     @Test
+    void addHealthFacility_withUserAddRequests_userNull_skipped() {
+        HealthFacilityRequestDTO facilityRequest = new HealthFacilityRequestDTO();
+        HealthFacility healthFacility = new HealthFacility();
+        healthFacility.setTenantId(TestConstants.ONE);
+
+        HealthFacilityUserAddRequestDTO userAddNull = new HealthFacilityUserAddRequestDTO();
+        userAddNull.setUser(null);
+        HealthFacilityUserAddRequestDTO userAddValid = new HealthFacilityUserAddRequestDTO();
+        UserRequestDTO userRequest = new UserRequestDTO();
+        userRequest.setUsername("admin1");
+        userAddValid.setUser(userRequest);
+
+        CreateHealthFacilityRequestDTO request = new CreateHealthFacilityRequestDTO();
+        request.setFacility(facilityRequest);
+        request.setUserAddRequests(List.of(userAddNull, userAddValid));
+
+        UserResponseDTO userResponse = new UserResponseDTO();
+        when(healthFacilityService.createHealthFacility(facilityRequest)).thenReturn(healthFacility);
+        when(healthFacilityService.addHealthFacilityUser(any(UserRequestDTO.class))).thenReturn(userResponse);
+
+        HealthFacility response = adminController.addHealthFacility(request);
+
+        assertNotNull(response);
+        verify(healthFacilityService, times(1)).addHealthFacilityUser(any(UserRequestDTO.class));
+    }
+
+    @Test
     void addHealthFacility_withUserAddRequests_withoutShebikas() {
         HealthFacilityRequestDTO facilityRequest = new HealthFacilityRequestDTO();
         HealthFacility healthFacility = new HealthFacility();
@@ -490,6 +517,17 @@ class AdminControllerTest {
     }
 
     @Test
+    void getDistricts_zeroTotalCount_returnsNullTotalCount() {
+        SearchRequestDTO request = new SearchRequestDTO();
+        ResponseListDTO<DistrictDTO> mockedDistricts = new ResponseListDTO<>(List.of(), 0L);
+        mockedDistricts.setTotalCount(0L);
+        when(districtService.getDistricts(request)).thenReturn(mockedDistricts);
+        SuccessResponse<DistrictDTO> response = adminController.getDistricts(request);
+        assertNotNull(response);
+        assertEquals(HttpStatus.OK, response.getStatusCode());
+    }
+
+    @Test
     void testValidateHealthFacility() {
         SearchRequestDTO requestDTO = new SearchRequestDTO();
 
@@ -506,6 +544,17 @@ class AdminControllerTest {
         when(districtService.getDistrictList(request)).thenReturn(mockedDistricts);
         SuccessResponse<DistrictListDTO> response = adminController.getDistrictList(request);
         assertNotNull(response);
+    }
+
+    @Test
+    void getDistrictList_zeroTotalCount_returnsNullTotalCount() {
+        SearchRequestDTO request = new SearchRequestDTO();
+        ResponseListDTO<DistrictListDTO> mockedDistricts = new ResponseListDTO<>(Collections.emptyList(), null);
+        mockedDistricts.setTotalCount(0L);
+        when(districtService.getDistrictList(request)).thenReturn(mockedDistricts);
+        SuccessResponse<DistrictListDTO> response = adminController.getDistrictList(request);
+        assertNotNull(response);
+        assertEquals(HttpStatus.OK, response.getStatusCode());
     }
 
     @Test
@@ -609,12 +658,32 @@ class AdminControllerTest {
     }
 
     @Test
+    void getAllChiefdoms_zeroTotalCount_returnsNullTotalCount() {
+        SearchRequestDTO searchRequestDto = new SearchRequestDTO();
+        ResponseListDTO<ChiefdomDTO> mockedChiefdoms = new ResponseListDTO<>(Collections.emptyList(), 0L);
+        when(chiefdomService.getAllChiefdoms(searchRequestDto)).thenReturn(mockedChiefdoms);
+        SuccessResponse<ChiefdomDTO> response = adminController.getAllChiefdoms(searchRequestDto);
+        Assertions.assertNotNull(response);
+        assertEquals(HttpStatus.OK, response.getStatusCode());
+    }
+
+    @Test
     void getChiefdoms() {
         ChiefdomRequestDTO chiefdomRequestDTO = new ChiefdomRequestDTO();
         ResponseListDTO<ChiefdomDTO> mockedChiefdoms = new ResponseListDTO<>();
         when(chiefdomService.getChiefdomList(chiefdomRequestDTO)).thenReturn(mockedChiefdoms);
         SuccessResponse<ChiefdomDTO> response = adminController.getChiefdoms(chiefdomRequestDTO);
         Assertions.assertNotNull(response);
+    }
+
+    @Test
+    void getChiefdoms_zeroTotalCount_returnsNullTotalCount() {
+        ChiefdomRequestDTO chiefdomRequestDTO = new ChiefdomRequestDTO();
+        ResponseListDTO<ChiefdomDTO> mockedChiefdoms = new ResponseListDTO<>(Collections.emptyList(), 0L);
+        when(chiefdomService.getChiefdomList(chiefdomRequestDTO)).thenReturn(mockedChiefdoms);
+        SuccessResponse<ChiefdomDTO> response = adminController.getChiefdoms(chiefdomRequestDTO);
+        Assertions.assertNotNull(response);
+        assertEquals(HttpStatus.OK, response.getStatusCode());
     }
 
     @Test

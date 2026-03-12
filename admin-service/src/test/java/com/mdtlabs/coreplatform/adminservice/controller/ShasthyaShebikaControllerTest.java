@@ -8,6 +8,7 @@ import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyList;
 import static org.mockito.ArgumentMatchers.anyLong;
 import static org.mockito.Mockito.doNothing;
+import static org.mockito.Mockito.doThrow;
 import static org.mockito.Mockito.times;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
@@ -202,6 +203,17 @@ class ShasthyaShebikaControllerTest {
     }
 
     /**
+     * Test case for POST /by-shasthya-kormi-id with null list.
+     * Ensures the controller throws BadRequestException for null input.
+     */
+    @Test
+    void testGetByShasthyaKormiId_NullList_ThrowsBadRequest() {
+        assertThrows(BadRequestException.class, () ->
+                shasthyaShebikaController.getByShasthyaKormiId((List<Long>) null));
+        verify(shasthyaShebikaService, times(0)).getByShasthyaKormiIdList(anyList());
+    }
+
+    /**
      * Test case for getting Shasthya Shebikas by single SK user ID.
      * Verifies that batch retrieval works for a single user.
      */
@@ -241,6 +253,17 @@ class ShasthyaShebikaControllerTest {
         assertNotNull(response);
         assertEquals(HttpStatus.OK, response.getStatusCode());
         verify(shasthyaShebikaService, times(1)).getSubVillagesBySsId(anyLong());
+    }
+
+    /**
+     * Test case for getting sub-villages with null SS ID.
+     * Ensures the controller throws BadRequestException for null input.
+     */
+    @Test
+    void testGetSubVillagesBySsId_NullId_ThrowsBadRequest() {
+        assertThrows(BadRequestException.class, () ->
+                shasthyaShebikaController.getSubVillagesBySsId(null));
+        verify(shasthyaShebikaService, times(0)).getSubVillagesBySsId(anyLong());
     }
 
     /**
@@ -364,6 +387,17 @@ class ShasthyaShebikaControllerTest {
     }
 
     /**
+     * Test case for removing Shasthya Shebikas with null list.
+     * Ensures the controller throws BadRequestException for null input.
+     */
+    @Test
+    void testRemoveShasthyaShebika_NullList_ThrowsBadRequest() {
+        assertThrows(BadRequestException.class, () ->
+                shasthyaShebikaController.removeShasthyaShebika(null));
+        verify(shasthyaShebikaService, times(0)).removeShasthyaShebika(anyList());
+    }
+
+    /**
      * Test case for POST /shasthya-shebika/kormi-with-shebikas (create Kormi with shebikas).
      * Verifies that the controller delegates to the service and returns CREATED with the result.
      */
@@ -391,6 +425,141 @@ class ShasthyaShebikaControllerTest {
         assertEquals(HttpStatus.CREATED, response.getStatusCode());
         assertNotNull(response.getBody());
         verify(shasthyaShebikaService, times(1)).createOrUpdateKormiWithShebikas(any(ShasthyaKormiWithShebikasRequestDTO.class));
+    }
+
+    /**
+     * Test case for POST /kormi-with-shebikas when Kormi has id (update path).
+     * Verifies that the controller returns OK and USER_UPDATE success code.
+     */
+    @Test
+    void testCreateKormiWithShebikas_WhenKormiHasId_ReturnsOK() {
+        ShasthyaKormiWithShebikasRequestDTO request = new ShasthyaKormiWithShebikasRequestDTO();
+        UserRequestDTO kormi = new UserRequestDTO();
+        kormi.setId(TestConstants.ONE);
+        kormi.setUsername("kormi1");
+        request.setShasthyaKormi(kormi);
+        request.setShasthyaShebikas(List.of());
+
+        UserResponseDTO kormiResponse = new UserResponseDTO();
+        kormiResponse.setId(TestConstants.ONE);
+        ShasthyaKormiWithShebikasResponseDTO serviceResult = new ShasthyaKormiWithShebikasResponseDTO(kormiResponse, List.of());
+        when(shasthyaShebikaService.createOrUpdateKormiWithShebikas(any(ShasthyaKormiWithShebikasRequestDTO.class))).thenReturn(serviceResult);
+
+        ApiResponse<ShasthyaKormiWithShebikasResponseDTO> response = shasthyaShebikaController.createKormiWithShebikas(request);
+
+        assertNotNull(response);
+        assertEquals(HttpStatus.OK, response.getStatusCode());
+        verify(shasthyaShebikaService, times(1)).createOrUpdateKormiWithShebikas(any(ShasthyaKormiWithShebikasRequestDTO.class));
+    }
+
+    /**
+     * Test case for createShasthyaShebika when service throws.
+     * Ensures the controller propagates the exception (catch block coverage).
+     */
+    @Test
+    void testCreateShasthyaShebika_ServiceThrows_PropagatesException() {
+        when(shasthyaShebikaService.createShasthyaShebika(any(ShasthyaShebikaAssignmentDTO.class)))
+                .thenThrow(new RuntimeException("Service error"));
+
+        assertThrows(RuntimeException.class, () ->
+                shasthyaShebikaController.createShasthyaShebika(assignmentDTO));
+    }
+
+    /**
+     * Test case for updateShasthyaShebika when service throws.
+     * Ensures the controller propagates the exception (catch block coverage).
+     */
+    @Test
+    void testUpdateShasthyaShebika_ServiceThrows_PropagatesException() {
+        when(shasthyaShebikaService.updateShasthyaShebika(anyLong(), any(ShasthyaShebikaAssignmentDTO.class)))
+                .thenThrow(new RuntimeException("Service error"));
+
+        assertThrows(RuntimeException.class, () ->
+                shasthyaShebikaController.updateShasthyaShebika(TestConstants.ONE, assignmentDTO));
+    }
+
+    /**
+     * Test case for getSubVillagesBySsId when service throws.
+     * Ensures the controller propagates the exception (catch block coverage).
+     */
+    @Test
+    void testGetSubVillagesBySsId_ServiceThrows_PropagatesException() {
+        when(shasthyaShebikaService.getSubVillagesBySsId(TestConstants.ONE))
+                .thenThrow(new RuntimeException("Service error"));
+
+        assertThrows(RuntimeException.class, () ->
+                shasthyaShebikaController.getSubVillagesBySsId(TestConstants.ONE));
+    }
+
+    /**
+     * Test case for getByShasthyaKormiId (POST list) when service throws.
+     * Ensures the controller propagates the exception (catch block coverage).
+     */
+    @Test
+    void testGetByShasthyaKormiId_List_ServiceThrows_PropagatesException() {
+        when(shasthyaShebikaService.getByShasthyaKormiIdList(anyList()))
+                .thenThrow(new RuntimeException("Service error"));
+
+        assertThrows(RuntimeException.class, () ->
+                shasthyaShebikaController.getByShasthyaKormiId(List.of(TestConstants.ONE)));
+    }
+
+    /**
+     * Test case for getByShasthyaKormiId (GET single id) when service throws.
+     * Ensures the controller propagates the exception (catch block coverage).
+     */
+    @Test
+    void testGetByShasthyaKormiId_SingleId_ServiceThrows_PropagatesException() {
+        when(shasthyaShebikaService.getByShasthyaKormiId(TestConstants.ONE))
+                .thenThrow(new RuntimeException("Service error"));
+
+        assertThrows(RuntimeException.class, () ->
+                shasthyaShebikaController.getByShasthyaKormiId(TestConstants.ONE));
+    }
+
+    /**
+     * Test case for removeShasthyaShebika when service throws.
+     * Ensures the controller propagates the exception (catch block coverage).
+     */
+    @Test
+    void testRemoveShasthyaShebika_ServiceThrows_PropagatesException() {
+        doThrow(new RuntimeException("Service error"))
+                .when(shasthyaShebikaService).removeShasthyaShebika(anyList());
+
+        assertThrows(RuntimeException.class, () ->
+                shasthyaShebikaController.removeShasthyaShebika(List.of(TestConstants.ONE)));
+    }
+
+    /**
+     * Test case for createKormiWithShebikas when service throws.
+     * Ensures the controller propagates the exception (catch block coverage).
+     */
+    @Test
+    void testCreateKormiWithShebikas_ServiceThrows_PropagatesException() {
+        ShasthyaKormiWithShebikasRequestDTO request = new ShasthyaKormiWithShebikasRequestDTO();
+        request.setShasthyaKormi(new UserRequestDTO());
+        request.setShasthyaShebikas(List.of());
+        when(shasthyaShebikaService.createOrUpdateKormiWithShebikas(any(ShasthyaKormiWithShebikasRequestDTO.class)))
+                .thenThrow(new RuntimeException("Service error"));
+
+        assertThrows(RuntimeException.class, () ->
+                shasthyaShebikaController.createKormiWithShebikas(request));
+    }
+
+    /**
+     * Test case for updateKormiWithShebikas when service throws.
+     * Ensures the controller propagates the exception (catch block coverage).
+     */
+    @Test
+    void testUpdateKormiWithShebikas_ServiceThrows_PropagatesException() {
+        ShasthyaKormiWithShebikasRequestDTO request = new ShasthyaKormiWithShebikasRequestDTO();
+        request.setShasthyaKormi(new UserRequestDTO());
+        request.setShasthyaShebikas(List.of());
+        when(shasthyaShebikaService.createOrUpdateKormiWithShebikas(any(ShasthyaKormiWithShebikasRequestDTO.class)))
+                .thenThrow(new RuntimeException("Service error"));
+
+        assertThrows(RuntimeException.class, () ->
+                shasthyaShebikaController.updateKormiWithShebikas(request));
     }
 
     /**

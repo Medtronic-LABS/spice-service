@@ -92,6 +92,27 @@ class BranchControllerTest {
     }
 
     @Test
+    void getBranchesByUser_EmptyList() {
+        when(branchService.getBranchesByUser()).thenReturn(List.of());
+
+        SuccessResponse<BranchResponseDTO> response = branchController.getBranchesByUser();
+
+        assertNotNull(response);
+        assertEquals(HttpStatus.OK, response.getStatusCode());
+    }
+
+    @Test
+    void getBranchList_EmptyResult() {
+        ResponseListDTO<BranchResponseDTO> listResponse = new ResponseListDTO<>(List.of(), 0L);
+        when(branchService.getBranchList(any(BranchListRequestDTO.class))).thenReturn(listResponse);
+
+        SuccessResponse<BranchResponseDTO> response = branchController.getBranchList(new BranchListRequestDTO());
+
+        assertNotNull(response);
+        assertEquals(HttpStatus.OK, response.getStatusCode());
+    }
+
+    @Test
     void deleteBranch() {
         doNothing().when(branchService).deleteBranch(1L);
 

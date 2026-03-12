@@ -749,6 +749,45 @@ class SubVillageServiceImplTest {
     }
 
     @Test
+    void testGetSubVillagesByVillageIds_NullVillageIds_ReturnsEmptyMap() {
+        Map<Long, List<SubVillageDTO>> result = subVillageService.getSubVillagesByVillageIds(null);
+
+        assertNotNull(result);
+        assertTrue(result.isEmpty());
+    }
+
+    @Test
+    void testGetSubVillagesByVillageIds_EmptyVillageIds_ReturnsEmptyMap() {
+        Map<Long, List<SubVillageDTO>> result = subVillageService.getSubVillagesByVillageIds(Collections.emptyList());
+
+        assertNotNull(result);
+        assertTrue(result.isEmpty());
+    }
+
+    @Test
+    void testGetSubVillages_VillageIdsExceedsMax_TruncatesToMax() {
+        // MAX_VILLAGE_IDS = 1000: create 1001 ids, sanitize should truncate to 1000
+        List<Long> largeList = new ArrayList<>();
+        for (long i = 1; i <= 1001; i++) {
+            largeList.add(i);
+        }
+        DataRequestDTO request = new DataRequestDTO();
+        request.setCountryId(100L);
+        request.setVillageIds(largeList);
+
+        when(subVillageRepository.getSubVillagesByVillageIdsFilter(
+                eq(100L), any(), any(), any(), any()))
+                .thenReturn(Collections.emptyList());
+
+        List<SubVillageDTO> result = subVillageService.getSubVillages(request);
+
+        assertNotNull(result);
+        assertTrue(result.isEmpty());
+        verify(subVillageRepository).getSubVillagesByVillageIdsFilter(
+                eq(100L), any(), any(), org.mockito.ArgumentMatchers.argThat((List<Long> list) -> list != null && list.size() == 1000), any());
+    }
+
+    @Test
     void testGetSubVillagesByVillageIds_NoSSAssignment() {
         // Given
         List<Long> villageIds = Arrays.asList(1L);
