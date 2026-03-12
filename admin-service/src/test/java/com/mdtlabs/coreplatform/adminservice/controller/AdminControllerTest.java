@@ -18,22 +18,30 @@ import org.springframework.http.ResponseEntity;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static org.mockito.ArgumentMatchers.any;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.Mockito.doNothing;
+import static org.mockito.Mockito.times;
+import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
 import com.mdtlabs.coreplatform.adminservice.message.SuccessResponse;
 import com.mdtlabs.coreplatform.commonservice.common.SuccessMessage;
 import com.mdtlabs.coreplatform.adminservice.model.dto.ChiefdomDTO;
 import com.mdtlabs.coreplatform.adminservice.model.dto.ChiefdomRequestDTO;
+import com.mdtlabs.coreplatform.adminservice.model.dto.CreateHealthFacilityRequestDTO;
 import com.mdtlabs.coreplatform.adminservice.model.dto.DistrictDTO;
 import com.mdtlabs.coreplatform.adminservice.model.dto.DistrictListDTO;
 import com.mdtlabs.coreplatform.adminservice.model.dto.HealthFacilityDTO;
+import com.mdtlabs.coreplatform.adminservice.model.dto.HealthFacilityUserAddRequestDTO;
 import com.mdtlabs.coreplatform.adminservice.model.dto.HealthFacilityFilterDTO;
+import com.mdtlabs.coreplatform.adminservice.model.dto.ShasthyaKormiWithShebikasResponseDTO;
+import com.mdtlabs.coreplatform.adminservice.model.dto.ShasthyaShebikaItemDTO;
 import com.mdtlabs.coreplatform.adminservice.service.ChiefdomService;
 import com.mdtlabs.coreplatform.adminservice.service.CountryService;
 import com.mdtlabs.coreplatform.adminservice.service.DistrictService;
 import com.mdtlabs.coreplatform.adminservice.service.HealthFacilityService;
+import com.mdtlabs.coreplatform.adminservice.shasthyashebika.service.ShasthyaShebikaService;
 import com.mdtlabs.coreplatform.adminservice.util.TestConstants;
 import com.mdtlabs.coreplatform.adminservice.util.TestDataProvider;
 import com.mdtlabs.coreplatform.commonservice.common.model.dto.CountryDTO;
@@ -68,6 +76,9 @@ class AdminControllerTest {
 
     @Mock
     private ChiefdomService chiefdomService;
+
+    @Mock
+    private ShasthyaShebikaService shasthyaShebikaService;
 
     @Mock
     private ModelMapper modelMapper;
@@ -156,13 +167,77 @@ class AdminControllerTest {
 
     @Test
     void addHealthFacility() {
-        HealthFacilityRequestDTO request = new HealthFacilityRequestDTO();
+        HealthFacilityRequestDTO facilityRequest = new HealthFacilityRequestDTO();
+        CreateHealthFacilityRequestDTO request = new CreateHealthFacilityRequestDTO();
+        request.setFacility(facilityRequest);
+        request.setUserAddRequests(null);
         HealthFacility healthFacility = new HealthFacility();
 
-        when(healthFacilityService.createHealthFacility(request)).thenReturn(healthFacility);
+        when(healthFacilityService.createHealthFacility(facilityRequest)).thenReturn(healthFacility);
 
         HealthFacility response = adminController.addHealthFacility(request);
         assertNotNull(response);
+    }
+
+    @Test
+    void addHealthFacility_withUserAddRequests_withoutShebikas() {
+        HealthFacilityRequestDTO facilityRequest = new HealthFacilityRequestDTO();
+        HealthFacility healthFacility = new HealthFacility();
+        healthFacility.setTenantId(TestConstants.ONE);
+
+        UserRequestDTO userRequest = new UserRequestDTO();
+        userRequest.setUsername("admin1");
+        HealthFacilityUserAddRequestDTO userAdd = new HealthFacilityUserAddRequestDTO();
+        userAdd.setUser(userRequest);
+        userAdd.setShasthyaShebikas(null);
+
+        CreateHealthFacilityRequestDTO request = new CreateHealthFacilityRequestDTO();
+        request.setFacility(facilityRequest);
+        request.setUserAddRequests(List.of(userAdd));
+
+        UserResponseDTO userResponse = new UserResponseDTO();
+        when(healthFacilityService.createHealthFacility(facilityRequest)).thenReturn(healthFacility);
+        when(healthFacilityService.addHealthFacilityUser(any(UserRequestDTO.class))).thenReturn(userResponse);
+
+        HealthFacility response = adminController.addHealthFacility(request);
+
+        assertNotNull(response);
+        assertEquals(healthFacility, response);
+        assertEquals(TestConstants.ONE, healthFacility.getTenantId());
+        verify(healthFacilityService, times(1)).createHealthFacility(facilityRequest);
+        verify(healthFacilityService, times(1)).addHealthFacilityUser(any(UserRequestDTO.class));
+    }
+
+    @Test
+    void addHealthFacility_withUserAddRequests_withShasthyaShebikas() {
+        HealthFacilityRequestDTO facilityRequest = new HealthFacilityRequestDTO();
+        HealthFacility healthFacility = new HealthFacility();
+        healthFacility.setTenantId(TestConstants.ONE);
+
+        UserRequestDTO userRequest = new UserRequestDTO();
+        userRequest.setUsername("kormi1");
+        HealthFacilityUserAddRequestDTO userAdd = new HealthFacilityUserAddRequestDTO();
+        userAdd.setUser(userRequest);
+        userAdd.setShasthyaShebikas(List.of(new ShasthyaShebikaItemDTO()));
+
+        CreateHealthFacilityRequestDTO request = new CreateHealthFacilityRequestDTO();
+        request.setFacility(facilityRequest);
+        request.setUserAddRequests(List.of(userAdd));
+
+        UserResponseDTO kormiUserResponse = new UserResponseDTO();
+        kormiUserResponse.setId(TestConstants.ONE);
+        ShasthyaKormiWithShebikasResponseDTO kormiResult = new ShasthyaKormiWithShebikasResponseDTO(kormiUserResponse, List.of());
+        when(healthFacilityService.createHealthFacility(facilityRequest)).thenReturn(healthFacility);
+        when(shasthyaShebikaService.createOrUpdateKormiWithShebikas(any())).thenReturn(kormiResult);
+        when(healthFacilityService.addHealthFacilityUser(any(UserRequestDTO.class))).thenReturn(kormiUserResponse);
+
+        HealthFacility response = adminController.addHealthFacility(request);
+
+        assertNotNull(response);
+        assertEquals(healthFacility, response);
+        verify(healthFacilityService, times(1)).createHealthFacility(facilityRequest);
+        verify(shasthyaShebikaService, times(1)).createOrUpdateKormiWithShebikas(any());
+        verify(healthFacilityService, times(1)).addHealthFacilityUser(any(UserRequestDTO.class));
     }
 
     @Test
@@ -231,16 +306,19 @@ class AdminControllerTest {
     void addHealthFacilityUser() {
         UserRequestDTO request = new UserRequestDTO();
         UserResponseDTO userResponse = new UserResponseDTO();
+        HealthFacilityUserAddRequestDTO addRequest = new HealthFacilityUserAddRequestDTO();
+        addRequest.setUser(request);
+        addRequest.setShasthyaShebikas(null);
 
         when(healthFacilityService.addHealthFacilityUser(request)).thenReturn(userResponse);
 
-        SuccessResponse<UserResponseDTO> response = adminController.addHealthFacilityUser(request);
+        SuccessResponse<UserResponseDTO> response = adminController.addHealthFacilityUser(addRequest);
         assertNotNull(response);
         assertEquals(HttpStatus.CREATED, response.getStatusCode());
         assertNotNull(((SuccessMessage<UserResponseDTO>) response.getBody()).getEntity());
         assertEquals(userResponse, ((SuccessMessage<UserResponseDTO>) response.getBody()).getEntity());
         request.setTenantId(TestConstants.ONE);
-        response = adminController.addHealthFacilityUser(request);
+        response = adminController.addHealthFacilityUser(addRequest);
         assertNotNull(response);
         assertEquals(HttpStatus.CREATED, response.getStatusCode());
         assertNotNull(((SuccessMessage<UserResponseDTO>) response.getBody()).getEntity());
@@ -248,15 +326,62 @@ class AdminControllerTest {
     }
 
     @Test
+    void addHealthFacilityUser_withShasthyaShebikas_routesToKormiWithShebikas() {
+        UserRequestDTO request = new UserRequestDTO();
+        request.setId(1L);
+        UserResponseDTO kormiUserResponse = new UserResponseDTO();
+        kormiUserResponse.setId(1L);
+        HealthFacilityUserAddRequestDTO addRequest = new HealthFacilityUserAddRequestDTO();
+        addRequest.setUser(request);
+        addRequest.setShasthyaShebikas(List.of(new ShasthyaShebikaItemDTO()));
+
+        ShasthyaKormiWithShebikasResponseDTO kormiResult = new ShasthyaKormiWithShebikasResponseDTO(kormiUserResponse, List.of());
+        when(shasthyaShebikaService.createOrUpdateKormiWithShebikas(any())).thenReturn(kormiResult);
+
+        SuccessResponse<UserResponseDTO> response = adminController.addHealthFacilityUser(addRequest);
+
+        assertNotNull(response);
+        assertEquals(HttpStatus.OK, response.getStatusCode());
+        assertNotNull(((SuccessMessage<UserResponseDTO>) response.getBody()).getEntity());
+        assertEquals(kormiUserResponse, ((SuccessMessage<UserResponseDTO>) response.getBody()).getEntity());
+    }
+
+    @Test
     void updateHealthfacilityAdmin() {
         UserRequestDTO request = new UserRequestDTO();
         UserResponseDTO userResponse = new UserResponseDTO();
+        HealthFacilityUserAddRequestDTO updateRequest = new HealthFacilityUserAddRequestDTO();
+        updateRequest.setUser(request);
+        updateRequest.setShasthyaShebikas(null);
 
         when(healthFacilityService.updateHealthFacilityUser(request)).thenReturn(userResponse);
 
-        SuccessResponse<UserResponseDTO> response = adminController.updateHealthfacilityAdmin(request);
+        SuccessResponse<UserResponseDTO> response = adminController.updateHealthfacilityAdmin(updateRequest);
         assertNotNull(response);
         assertEquals(HttpStatus.OK, response.getStatusCode());
+        assertNotNull(((SuccessMessage<UserResponseDTO>) response.getBody()).getEntity());
+        assertEquals(userResponse, ((SuccessMessage<UserResponseDTO>) response.getBody()).getEntity());
+    }
+
+    @Test
+    void updateHealthfacilityAdmin_withShasthyaShebikas_routesToKormiWithShebikas() {
+        UserRequestDTO request = new UserRequestDTO();
+        request.setId(1L);
+        UserResponseDTO kormiUserResponse = new UserResponseDTO();
+        kormiUserResponse.setId(1L);
+        HealthFacilityUserAddRequestDTO updateRequest = new HealthFacilityUserAddRequestDTO();
+        updateRequest.setUser(request);
+        updateRequest.setShasthyaShebikas(List.of(new ShasthyaShebikaItemDTO()));
+
+        ShasthyaKormiWithShebikasResponseDTO kormiResult = new ShasthyaKormiWithShebikasResponseDTO(kormiUserResponse, List.of());
+        when(shasthyaShebikaService.createOrUpdateKormiWithShebikas(any())).thenReturn(kormiResult);
+
+        SuccessResponse<UserResponseDTO> response = adminController.updateHealthfacilityAdmin(updateRequest);
+
+        assertNotNull(response);
+        assertEquals(HttpStatus.OK, response.getStatusCode());
+        assertNotNull(((SuccessMessage<UserResponseDTO>) response.getBody()).getEntity());
+        assertEquals(kormiUserResponse, ((SuccessMessage<UserResponseDTO>) response.getBody()).getEntity());
     }
 
     @Test

@@ -32,6 +32,8 @@ import org.springframework.http.ResponseEntity;
 
 import com.mdtlabs.coreplatform.commonservice.common.SuccessMessage;
 
+import com.mdtlabs.coreplatform.adminservice.model.dto.ShasthyaKormiWithShebikasRequestDTO;
+import com.mdtlabs.coreplatform.adminservice.model.dto.ShasthyaKormiWithShebikasResponseDTO;
 import com.mdtlabs.coreplatform.adminservice.repository.ShasthyaShebikaRepository;
 import com.mdtlabs.coreplatform.adminservice.repository.SsSubVillageRepository;
 import com.mdtlabs.coreplatform.adminservice.service.SubVillageService;
@@ -46,7 +48,9 @@ import com.mdtlabs.coreplatform.commonservice.common.model.dto.ShasthyaShebikaAs
 import com.mdtlabs.coreplatform.commonservice.common.model.dto.ShasthyaShebikaDTO;
 import com.mdtlabs.coreplatform.commonservice.common.model.dto.SubVillageDTO;
 import com.mdtlabs.coreplatform.commonservice.common.model.dto.UserContextDTO;
+import com.mdtlabs.coreplatform.commonservice.common.model.dto.UserRequestDTO;
 import com.mdtlabs.coreplatform.commonservice.common.model.dto.UserResponseDTO;
+import com.mdtlabs.coreplatform.adminservice.model.dto.ShasthyaShebikaItemDTO;
 import com.mdtlabs.coreplatform.commonservice.common.model.entity.Role;
 import com.mdtlabs.coreplatform.commonservice.common.model.entity.ShasthyaShebika;
 import com.mdtlabs.coreplatform.commonservice.common.model.entity.SsSubVillage;
@@ -701,6 +705,62 @@ class ShasthyaShebikaServiceImplTest {
         // then
         assertNotNull(result);
         assertEquals(2, result.size());
+    }
+
+    @Test
+    void testCreateOrUpdateKormiWithShebikas_NullRequest_ThrowsBadRequest() {
+        assertThrows(BadRequestException.class, () ->
+                shasthyaShebikaService.createOrUpdateKormiWithShebikas(null));
+    }
+
+    @Test
+    void testCreateOrUpdateKormiWithShebikas_NullKormi_ThrowsBadRequest() {
+        ShasthyaKormiWithShebikasRequestDTO request = new ShasthyaKormiWithShebikasRequestDTO();
+        request.setShasthyaKormi(null);
+        request.setShasthyaShebikas(Collections.emptyList());
+
+        assertThrows(BadRequestException.class, () ->
+                shasthyaShebikaService.createOrUpdateKormiWithShebikas(request));
+    }
+
+    @Test
+    void testCreateOrUpdateKormiWithShebikas_CreateFlow_EmptyShebikas_Success() {
+        try (MockedStatic<UserContextHolder> userContextHolderMock = org.mockito.Mockito.mockStatic(UserContextHolder.class);
+             MockedStatic<CommonUtil> commonUtilMock = org.mockito.Mockito.mockStatic(CommonUtil.class)) {
+
+            userContextHolderMock.when(UserContextHolder::getUserDto).thenReturn(userContextDTO);
+            commonUtilMock.when(CommonUtil::getAuthToken).thenReturn(AUTH_TOKEN);
+            commonUtilMock.when(CommonUtil::getAuthCookie).thenReturn("cookie");
+            commonUtilMock.when(CommonUtil::getClient).thenReturn(CLIENT);
+
+            ShasthyaKormiWithShebikasRequestDTO request = new ShasthyaKormiWithShebikasRequestDTO();
+            UserRequestDTO kormi = new UserRequestDTO();
+            kormi.setUsername("kormi1");
+            kormi.setFirstName("Kormi");
+            request.setShasthyaKormi(kormi);
+            request.setShasthyaShebikas(Collections.emptyList());
+
+            UserResponseDTO kormiResponse = new UserResponseDTO();
+            kormiResponse.setId(1L);
+            kormiResponse.setUsername("kormi1");
+            when(userServiceApiInterface.addAdmin(any(), any(), any(), any()))
+                    .thenReturn(ResponseEntity.ok(kormiResponse));
+
+            when(shasthyaShebikaRepository.findByShasthyaKormiIdAndIsActiveTrueAndIsDeletedFalse(1L))
+                    .thenReturn(Collections.emptyList());
+            when(shasthyaShebikaRepository.findByShasthyaKormiIdInAndIsActiveTrueAndIsDeletedFalse(List.of(1L)))
+                    .thenReturn(Collections.emptyList());
+
+            ShasthyaKormiWithShebikasResponseDTO result = shasthyaShebikaService.createOrUpdateKormiWithShebikas(request);
+
+            assertNotNull(result);
+            assertNotNull(result.getShasthyaKormi());
+            assertEquals(1L, result.getShasthyaKormi().getId());
+            assertEquals("kormi1", result.getShasthyaKormi().getUsername());
+            assertNotNull(result.getShasthyaShebikas());
+            assertTrue(result.getShasthyaShebikas().isEmpty());
+            verify(userServiceApiInterface, times(1)).addAdmin(any(), any(), any(), any());
+        }
     }
 }
 

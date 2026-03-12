@@ -6,7 +6,6 @@ import java.util.Objects;
 import jakarta.validation.Valid;
 
 import org.modelmapper.ModelMapper;
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.DeleteMapping;
@@ -26,12 +25,18 @@ import com.mdtlabs.coreplatform.adminservice.model.dto.ChiefdomRequestDTO;
 import com.mdtlabs.coreplatform.adminservice.model.dto.DistrictDTO;
 import com.mdtlabs.coreplatform.adminservice.model.dto.DistrictListDTO;
 import com.mdtlabs.coreplatform.adminservice.model.dto.HealthFacilityDTO;
+import com.mdtlabs.coreplatform.adminservice.model.dto.CreateHealthFacilityRequestDTO;
 import com.mdtlabs.coreplatform.adminservice.model.dto.HealthFacilityFilterDTO;
+import com.mdtlabs.coreplatform.adminservice.model.dto.HealthFacilityUserAddRequestDTO;
 import com.mdtlabs.coreplatform.adminservice.model.dto.RequestDTO;
+import com.mdtlabs.coreplatform.adminservice.model.dto.ShasthyaKormiWithShebikasRequestDTO;
+import com.mdtlabs.coreplatform.adminservice.model.dto.ShasthyaKormiWithShebikasResponseDTO;
+import com.mdtlabs.coreplatform.adminservice.model.dto.ShasthyaShebikaItemDTO;
 import com.mdtlabs.coreplatform.adminservice.service.ChiefdomService;
 import com.mdtlabs.coreplatform.adminservice.service.CountryService;
 import com.mdtlabs.coreplatform.adminservice.service.DistrictService;
 import com.mdtlabs.coreplatform.adminservice.service.HealthFacilityService;
+import com.mdtlabs.coreplatform.adminservice.shasthyashebika.service.ShasthyaShebikaService;
 import com.mdtlabs.coreplatform.commonservice.common.annotations.UserTenantValidation;
 import com.mdtlabs.coreplatform.commonservice.common.logger.Logger;
 import com.mdtlabs.coreplatform.commonservice.common.model.dto.CommonRequestDTO;
@@ -41,6 +46,7 @@ import com.mdtlabs.coreplatform.commonservice.common.model.dto.DistrictRequestDT
 import com.mdtlabs.coreplatform.commonservice.common.model.dto.HealthFacilityRequestDTO;
 import com.mdtlabs.coreplatform.commonservice.common.model.dto.ResponseListDTO;
 import com.mdtlabs.coreplatform.commonservice.common.model.dto.SearchRequestDTO;
+import com.mdtlabs.coreplatform.commonservice.common.exception.BadRequestException;
 import com.mdtlabs.coreplatform.commonservice.common.model.dto.UserRequestDTO;
 import com.mdtlabs.coreplatform.commonservice.common.model.dto.UserResponseDTO;
 import com.mdtlabs.coreplatform.commonservice.common.model.dto.VillageDTO;
@@ -64,18 +70,30 @@ public class AdminController {
     private final CountryService countryService;
     private final DistrictService districtService;
     private final ChiefdomService chiefdomService;
+    private final ShasthyaShebikaService shasthyaShebikaService;
     private ModelMapper modelMapper = new ModelMapper();
 
 
-    @Autowired
     public AdminController(HealthFacilityService healthFacilityService, CountryService countryService,
-                           DistrictService districtService, ChiefdomService chiefdomService) {
+                           DistrictService districtService, ChiefdomService chiefdomService,
+                           ShasthyaShebikaService shasthyaShebikaService) {
         this.healthFacilityService = healthFacilityService;
         this.countryService = countryService;
         this.districtService = districtService;
         this.chiefdomService = chiefdomService;
+        this.shasthyaShebikaService = shasthyaShebikaService;
     }
 
+    /**
+     * Delegates to the same flow as POST/PUT /shasthya-shebika/kormi-with-shebikas (create/update SK user and sync shebikas).
+     */
+    private ShasthyaKormiWithShebikasResponseDTO createOrUpdateKormiWithShebikas(UserRequestDTO kormi,
+            List<ShasthyaShebikaItemDTO> shebikas) {
+        ShasthyaKormiWithShebikasRequestDTO kormiRequest = new ShasthyaKormiWithShebikasRequestDTO();
+        kormiRequest.setShasthyaKormi(kormi);
+        kormiRequest.setShasthyaShebikas(shebikas);
+        return shasthyaShebikaService.createOrUpdateKormiWithShebikas(kormiRequest);
+    }
 
     /**
      * Add a new country.
@@ -181,16 +199,45 @@ public class AdminController {
     /**
      * Adds a new health facility.
      * <p>
-     * This endpoint is responsible for creating a new health facility. It accepts health facility details encapsulated
-     * within a {@link HealthFacilityRequestDTO} object. Upon successful creation, the newly created {@link HealthFacility} entity is returned.
+     * This endpoint is responsible for creating a new health facility. It accepts health facility details at root level
+     * (same as {@link HealthFacilityRequestDTO}). Upon successful creation, the newly created {@link HealthFacility} entity is returned.
+     * </p>
+     * <p>
+     * When the request includes {@code userAddRequests} (e.g. organization/create-healthfacility flow), after creating the facility
+     * each user is added to the facility. For any user with {@code shasthyaShebikas}, the same flow as
+     * POST /shasthya-shebika/kormi-with-shebikas is used (create Shasthya Kormi + Shasthya Shebikas).
      * </p>
      *
-     * @param request The {@link HealthFacilityRequestDTO} containing the details of the health facility to be added.
+     * @param request The request: facility fields at root and optional {@code userAddRequests} for users to add (with optional shebikas per user).
      * @return The created {@link HealthFacility} entity.
      */
     @PostMapping("/healthfacility/create")
-    public HealthFacility addHealthFacility(@RequestBody HealthFacilityRequestDTO request) {
-        return healthFacilityService.createHealthFacility(request);
+    public HealthFacility addHealthFacility(@Valid @RequestBody CreateHealthFacilityRequestDTO request) {
+        if (request.getFacility() == null) {
+            throw new BadRequestException(1011, "Health facility details are required");
+        }
+        HealthFacility created = healthFacilityService.createHealthFacility(request.getFacility());
+        List<HealthFacilityUserAddRequestDTO> userAddRequests = request.getUserAddRequests();
+        if (userAddRequests != null && !userAddRequests.isEmpty()) {
+            Long tenantId = created.getTenantId();
+            for (HealthFacilityUserAddRequestDTO userAdd : userAddRequests) {
+                if (userAdd.getUser() == null) {
+                    continue;
+                }
+                UserRequestDTO user = userAdd.getUser();
+                user.setTenantId(tenantId);
+                if (userAdd.getShasthyaShebikas() != null) {
+                    ShasthyaKormiWithShebikasResponseDTO kormiResult = createOrUpdateKormiWithShebikas(user, userAdd.getShasthyaShebikas());
+                    if (kormiResult != null && kormiResult.getShasthyaKormi() != null && kormiResult.getShasthyaKormi().getId() != null) {
+                        user.setId(kormiResult.getShasthyaKormi().getId());
+                    }
+                    healthFacilityService.addHealthFacilityUser(user);
+                } else {
+                    healthFacilityService.addHealthFacilityUser(user);
+                }
+            }
+        }
+        return created;
     }
 
     /**
@@ -310,13 +357,47 @@ public class AdminController {
      * within a {@link UserRequestDTO} object. Depending on whether the tenant ID is provided, it assigns either a super admin or a health facility admin role
      * to the user. Upon successful creation, it returns a {@link SuccessResponse} object with a CREATED status, indicating that the admin user has been successfully added.
      * </p>
+     * <p>
+     * When the request includes {@code shasthyaShebikas} (Shasthya Kormi with Shebikas flow), the same logic as
+     * POST /shasthya-shebika/kormi-with-shebikas is used: the SK user is created/updated and the listed Shasthya Shebikas (SS)
+     * are created/updated. The response returns the created/updated user (Kormi).
+     * </p>
      *
-     * @param user The {@link UserRequestDTO} containing the details of the admin user to be added.
-     * @return A {@link SuccessResponse<UserResponseDTO>} indicating the successful creation of the health facility admin user.
+     * @param request The request: user fields at root (backward compatible) and optional {@code shasthyaShebikas} for SK flow.
+     * @return A {@link SuccessResponse<UserResponseDTO>} indicating the successful creation of the health facility admin user (or SK + SS).
      */
     @PostMapping("/healthfacility/user-add")
-    public SuccessResponse<UserResponseDTO> addHealthFacilityUser(@RequestBody UserRequestDTO user) {
+    public SuccessResponse<UserResponseDTO> addHealthFacilityUser(
+            @Valid @RequestBody HealthFacilityUserAddRequestDTO request) {
+        if (request.getUser() == null) {
+            Logger.logError("healthfacility/user-add: user details are null");
+            throw new BadRequestException(1011, "User details are required");
+        }
+        UserRequestDTO user = request.getUser();
+        boolean skFlow = request.getShasthyaShebikas() != null;
+        int shebikaCount = skFlow ? request.getShasthyaShebikas().size() : 0;
+        Logger.logInfo("healthfacility/user-add: flow=" + (skFlow ? "Kormi-with-Shebikas" : "plain user-add")
+                + ", username=" + user.getUsername() + ", shebikaCount=" + shebikaCount);
+
+        if (skFlow) {
+            try {
+                Logger.logInfo("healthfacility/user-add: invoking Kormi-with-Shebikas flow for username=" + user.getUsername());
+                ShasthyaKormiWithShebikasResponseDTO result = createOrUpdateKormiWithShebikas(user, request.getShasthyaShebikas());
+                UserResponseDTO kormiUser = result.getShasthyaKormi();
+                boolean isUpdate = user.getId() != null;
+                Logger.logInfo("healthfacility/user-add: Kormi-with-Shebikas success, kormiUserId=" + (kormiUser != null ? kormiUser.getId() : "null")
+                        + ", shebikasReturned=" + (result.getShasthyaShebikas() != null ? result.getShasthyaShebikas().size() : 0));
+                return new SuccessResponse<>(isUpdate ? SuccessCode.USER_UPDATE : SuccessCode.USER_SAVE,
+                        kormiUser, isUpdate ? HttpStatus.OK : HttpStatus.CREATED);
+            } catch (Exception e) {
+                Logger.logError("healthfacility/user-add: Kormi-with-Shebikas failed. User may have been created/updated but SS sync failed. username="
+                        + user.getUsername() + ", error=" + e.getMessage(), e);
+                throw e;
+            }
+        }
+        Logger.logInfo("healthfacility/user-add: plain user-add for username=" + user.getUsername());
         UserResponseDTO createdUser = healthFacilityService.addHealthFacilityUser(user);
+        Logger.logInfo("healthfacility/user-add: plain user-add success, userId=" + (createdUser != null ? createdUser.getId() : "null"));
         return new SuccessResponse<>(Objects.isNull(user.getTenantId()) ? SuccessCode.SUPER_ADMIN_SAVE : SuccessCode.HEALTH_FACILITY_ADMIN_SAVE,
                 createdUser, HttpStatus.CREATED);
     }
@@ -325,18 +406,32 @@ public class AdminController {
      * Updates an existing health facility administrator user.
      * <p>
      * This method handles the HTTP PUT request to update the details of an existing health facility administrator user.
-     * It accepts a {@link UserRequestDTO} object containing the updated user details. Upon successful update, it returns
-     * a {@link SuccessResponse} object with an OK status, indicating that the health facility administrator user's details
-     * have been successfully updated.
+     * It accepts user details at root (same as {@link UserRequestDTO}) for backward compatibility. Upon successful update,
+     * it returns a {@link SuccessResponse} with OK status.
+     * </p>
+     * <p>
+     * When the request includes {@code shasthyaShebikas} (Shasthya Kormi with Shebikas flow), the same logic as
+     * PUT /shasthya-shebika/kormi-with-shebikas is used: the SK user is updated and shebikas are synced (add/update/delete
+     * per Kormi). Items in the list with {@code id} are updated; items without {@code id} are created; existing shebikas
+     * for this Kormi not in the list are soft-deleted.
      * </p>
      *
-     * @param user The {@link UserRequestDTO} containing the updated details of the health facility administrator user.
-     * @return A {@link SuccessResponse<UserResponseDTO>} indicating the successful update of the health facility administrator user.
+     * @param request The request: user fields at root (backward compatible) and optional {@code shasthyaShebikas} for SK flow.
+     * @return A {@link SuccessResponse<UserResponseDTO>} indicating the successful update of the health facility admin user (or SK + SS).
      */
     @PutMapping("/healthfacility/user-update")
-    public SuccessResponse<UserResponseDTO> updateHealthfacilityAdmin(@RequestBody UserRequestDTO user) {
-        healthFacilityService.updateHealthFacilityUser(user);
-        return new SuccessResponse<>(SuccessCode.HEALTH_FACILITY_ADMIN_UPDATE, HttpStatus.OK);
+    public SuccessResponse<UserResponseDTO> updateHealthfacilityAdmin(
+            @Valid @RequestBody HealthFacilityUserAddRequestDTO request) {
+        if (request.getUser() == null) {
+            throw new BadRequestException(1011, "User details are required");
+        }
+        UserRequestDTO user = request.getUser();
+        if (request.getShasthyaShebikas() != null) {
+            ShasthyaKormiWithShebikasResponseDTO result = createOrUpdateKormiWithShebikas(user, request.getShasthyaShebikas());
+            return new SuccessResponse<>(SuccessCode.USER_UPDATE, result.getShasthyaKormi(), HttpStatus.OK);
+        }
+        UserResponseDTO updatedUser = healthFacilityService.updateHealthFacilityUser(user);
+        return new SuccessResponse<>(SuccessCode.HEALTH_FACILITY_ADMIN_UPDATE, updatedUser, HttpStatus.OK);
     }
 
     /**

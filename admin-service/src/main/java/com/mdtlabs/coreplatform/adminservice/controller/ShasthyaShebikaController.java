@@ -16,6 +16,8 @@ import org.springframework.web.bind.annotation.RestController;
 
 import com.mdtlabs.coreplatform.adminservice.message.ApiResponse;
 import com.mdtlabs.coreplatform.adminservice.message.SuccessCode;
+import com.mdtlabs.coreplatform.adminservice.model.dto.ShasthyaKormiWithShebikasRequestDTO;
+import com.mdtlabs.coreplatform.adminservice.model.dto.ShasthyaKormiWithShebikasResponseDTO;
 import com.mdtlabs.coreplatform.adminservice.shasthyashebika.service.ShasthyaShebikaService;
 import com.mdtlabs.coreplatform.commonservice.common.logger.Logger;
 import com.mdtlabs.coreplatform.commonservice.common.model.dto.ShasthyaShebikaAssignmentDTO;
@@ -37,6 +39,8 @@ import com.mdtlabs.coreplatform.commonservice.common.model.dto.SubVillageDTO;
  *   <li>POST /shasthya-shebika/create — SUPER_ADMIN</li>
  *   <li>PUT  /shasthya-shebika/update/{id} — SUPER_ADMIN</li>
  *   <li>PUT  /shasthya-shebika/remove — SUPER_ADMIN</li>
+ *   <li>POST /shasthya-shebika/kormi-with-shebikas — SUPER_ADMIN (create Kormi + shebikas)</li>
+ *   <li>PUT  /shasthya-shebika/kormi-with-shebikas — SUPER_ADMIN (update Kormi + add/update/delete shebikas)</li>
  *   <li>POST /shasthya-shebika/by-shasthya-kormi-id — SUPER_ADMIN, SHASTIYA_KORMI</li>
  *   <li>GET  /shasthya-shebika/{id}/sub-villages — SUPER_ADMIN, SHASTIYA_KORMI</li>
  * </ul>
@@ -89,6 +93,63 @@ public class ShasthyaShebikaController {
             return new ApiResponse<>(SuccessCode.USER_SAVE, result, HttpStatus.CREATED);
         } catch (Exception e) {
             Logger.logError("Error creating Shasthya Shebika", e);
+            throw e;
+        }
+    }
+
+    /**
+     * Creates or updates a Shasthya Kormi user and their Shasthya Shebikas in a single API call.
+     * <p>
+     * POST: When {@code shasthyaKormi.id} is null, creates a new user with role Shasthya Kormi (client must set
+     * {@code roleIds} for SHASTIYA_KORMI in the user payload), then creates each Shasthya Shebika in the list.
+     * PUT: When {@code shasthyaKormi.id} is present, updates that user and syncs shebikas: items with {@code id}
+     * are updated, items without {@code id} are created, and any existing shebika for this Kormi not in the list
+     * are soft-deleted.
+     * </p>
+     * <p>
+     * Access: SUPER_ADMIN only
+     * </p>
+     *
+     * @param request Combined payload: Shasthya Kormi user (UserRequestDTO) and list of shebika items.
+     * @return ApiResponse with saved Kormi user and list of Shasthya Shebika DTOs.
+     */
+    @PostMapping("/kormi-with-shebikas")
+    public ApiResponse<ShasthyaKormiWithShebikasResponseDTO> createKormiWithShebikas(
+            @Valid @RequestBody ShasthyaKormiWithShebikasRequestDTO request) {
+        Logger.logInfo("Creating/updating Shasthya Kormi with shebikas (POST)");
+        try {
+            ShasthyaKormiWithShebikasResponseDTO result = shasthyaShebikaService.createOrUpdateKormiWithShebikas(request);
+            boolean isUpdate = request.getShasthyaKormi().getId() != null;
+            return new ApiResponse<>(isUpdate ? SuccessCode.USER_UPDATE : SuccessCode.USER_SAVE, result,
+                    isUpdate ? HttpStatus.OK : HttpStatus.CREATED);
+        } catch (Exception e) {
+            Logger.logError("Error creating/updating Kormi with shebikas", e);
+            throw e;
+        }
+    }
+
+    /**
+     * Updates a Shasthya Kormi user and their Shasthya Shebikas (same semantics as POST when id is present).
+     * <p>
+     * When {@code shasthyaKormi.id} is present: updates the user and syncs shebikas (add/update/delete).
+     * When {@code shasthyaKormi.id} is null: creates new Kormi user and shebikas (same as POST).
+     * </p>
+     * <p>
+     * Access: SUPER_ADMIN only
+     * </p>
+     *
+     * @param request Combined payload: Shasthya Kormi user and list of shebika items.
+     * @return ApiResponse with saved Kormi user and list of Shasthya Shebika DTOs.
+     */
+    @PutMapping("/kormi-with-shebikas")
+    public ApiResponse<ShasthyaKormiWithShebikasResponseDTO> updateKormiWithShebikas(
+            @Valid @RequestBody ShasthyaKormiWithShebikasRequestDTO request) {
+        Logger.logInfo("Creating/updating Shasthya Kormi with shebikas (PUT)");
+        try {
+            ShasthyaKormiWithShebikasResponseDTO result = shasthyaShebikaService.createOrUpdateKormiWithShebikas(request);
+            return new ApiResponse<>(SuccessCode.USER_UPDATE, result, HttpStatus.OK);
+        } catch (Exception e) {
+            Logger.logError("Error creating/updating Kormi with shebikas", e);
             throw e;
         }
     }

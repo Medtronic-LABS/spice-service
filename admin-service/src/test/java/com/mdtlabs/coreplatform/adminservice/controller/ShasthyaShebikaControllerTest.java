@@ -26,12 +26,18 @@ import org.mockito.junit.jupiter.MockitoExtension;
 import org.springframework.http.HttpStatus;
 
 import com.mdtlabs.coreplatform.adminservice.message.ApiResponse;
+import com.mdtlabs.coreplatform.adminservice.model.dto.ShasthyaKormiWithShebikasRequestDTO;
+import com.mdtlabs.coreplatform.adminservice.model.dto.ShasthyaKormiWithShebikasResponseDTO;
 import com.mdtlabs.coreplatform.adminservice.shasthyashebika.service.ShasthyaShebikaService;
 import com.mdtlabs.coreplatform.adminservice.util.TestConstants;
 import com.mdtlabs.coreplatform.commonservice.common.exception.BadRequestException;
 import com.mdtlabs.coreplatform.commonservice.common.model.dto.ShasthyaShebikaAssignmentDTO;
 import com.mdtlabs.coreplatform.commonservice.common.model.dto.ShasthyaShebikaDTO;
 import com.mdtlabs.coreplatform.commonservice.common.model.dto.SubVillageDTO;
+import com.mdtlabs.coreplatform.commonservice.common.model.dto.UserRequestDTO;
+import com.mdtlabs.coreplatform.commonservice.common.model.dto.UserResponseDTO;
+
+import com.mdtlabs.coreplatform.adminservice.model.dto.ShasthyaShebikaItemDTO;
 
 /**
  * <p>
@@ -355,6 +361,65 @@ class ShasthyaShebikaControllerTest {
         
         // Verify service was never called
         verify(shasthyaShebikaService, times(0)).removeShasthyaShebika(emptyList);
+    }
+
+    /**
+     * Test case for POST /shasthya-shebika/kormi-with-shebikas (create Kormi with shebikas).
+     * Verifies that the controller delegates to the service and returns CREATED with the result.
+     */
+    @Test
+    void testCreateKormiWithShebikas_Success() {
+        // given
+        ShasthyaKormiWithShebikasRequestDTO request = new ShasthyaKormiWithShebikasRequestDTO();
+        UserRequestDTO kormi = new UserRequestDTO();
+        kormi.setUsername("kormi1");
+        kormi.setFirstName("Kormi");
+        request.setShasthyaKormi(kormi);
+        request.setShasthyaShebikas(List.of(new ShasthyaShebikaItemDTO()));
+
+        UserResponseDTO kormiResponse = new UserResponseDTO();
+        kormiResponse.setId(TestConstants.ONE);
+        kormiResponse.setUsername("kormi1");
+        ShasthyaKormiWithShebikasResponseDTO serviceResult = new ShasthyaKormiWithShebikasResponseDTO(kormiResponse, List.of(shasthyaShebikaDTO));
+        when(shasthyaShebikaService.createOrUpdateKormiWithShebikas(any(ShasthyaKormiWithShebikasRequestDTO.class))).thenReturn(serviceResult);
+
+        // when
+        ApiResponse<ShasthyaKormiWithShebikasResponseDTO> response = shasthyaShebikaController.createKormiWithShebikas(request);
+
+        // then
+        assertNotNull(response);
+        assertEquals(HttpStatus.CREATED, response.getStatusCode());
+        assertNotNull(response.getBody());
+        verify(shasthyaShebikaService, times(1)).createOrUpdateKormiWithShebikas(any(ShasthyaKormiWithShebikasRequestDTO.class));
+    }
+
+    /**
+     * Test case for PUT /shasthya-shebika/kormi-with-shebikas (update Kormi with shebikas).
+     * Verifies that the controller delegates to the service and returns OK with the result.
+     */
+    @Test
+    void testUpdateKormiWithShebikas_Success() {
+        // given
+        ShasthyaKormiWithShebikasRequestDTO request = new ShasthyaKormiWithShebikasRequestDTO();
+        UserRequestDTO kormi = new UserRequestDTO();
+        kormi.setId(TestConstants.ONE);
+        kormi.setUsername("kormi1");
+        request.setShasthyaKormi(kormi);
+        request.setShasthyaShebikas(List.of(new ShasthyaShebikaItemDTO()));
+
+        UserResponseDTO kormiResponse = new UserResponseDTO();
+        kormiResponse.setId(TestConstants.ONE);
+        ShasthyaKormiWithShebikasResponseDTO serviceResult = new ShasthyaKormiWithShebikasResponseDTO(kormiResponse, List.of(shasthyaShebikaDTO));
+        when(shasthyaShebikaService.createOrUpdateKormiWithShebikas(any(ShasthyaKormiWithShebikasRequestDTO.class))).thenReturn(serviceResult);
+
+        // when
+        ApiResponse<ShasthyaKormiWithShebikasResponseDTO> response = shasthyaShebikaController.updateKormiWithShebikas(request);
+
+        // then
+        assertNotNull(response);
+        assertEquals(HttpStatus.OK, response.getStatusCode());
+        assertNotNull(response.getBody());
+        verify(shasthyaShebikaService, times(1)).createOrUpdateKormiWithShebikas(any(ShasthyaKormiWithShebikasRequestDTO.class));
     }
 
     // ========== Helper Methods for Test Data Creation ==========

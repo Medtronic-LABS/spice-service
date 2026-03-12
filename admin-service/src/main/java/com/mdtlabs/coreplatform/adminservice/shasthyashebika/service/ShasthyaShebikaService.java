@@ -1,5 +1,7 @@
 package com.mdtlabs.coreplatform.adminservice.shasthyashebika.service;
 
+import com.mdtlabs.coreplatform.adminservice.model.dto.ShasthyaKormiWithShebikasRequestDTO;
+import com.mdtlabs.coreplatform.adminservice.model.dto.ShasthyaKormiWithShebikasResponseDTO;
 import com.mdtlabs.coreplatform.commonservice.common.model.dto.ShasthyaShebikaDTO;
 import com.mdtlabs.coreplatform.commonservice.common.model.dto.ShasthyaShebikaAssignmentDTO;
 import com.mdtlabs.coreplatform.commonservice.common.model.dto.SubVillageDTO;
@@ -89,6 +91,19 @@ public interface ShasthyaShebikaService {
      * @param ssIds List of SS IDs to remove.
      */
     void removeShasthyaShebika(List<Long> ssIds);
+
+    /**
+     * <p>
+     * Creates or updates a Shasthya Kormi user and their Shasthya Shebikas in a single call.
+     * If {@code request.shasthyaKormi.getId()} is null, creates the user (with role ShasthyaKormi) then creates
+     * each shebika. If id is present, updates the user then syncs shebikas: add new, update existing by id,
+     * and soft-delete any existing shebika for this Kormi not in the list.
+     * </p>
+     *
+     * @param request Combined request with Shasthya Kormi user details and list of shebika items.
+     * @return Response with saved Kormi user and list of Shasthya Shebika DTOs.
+     */
+    ShasthyaKormiWithShebikasResponseDTO createOrUpdateKormiWithShebikas(ShasthyaKormiWithShebikasRequestDTO request);
 
     /**
      * <p>

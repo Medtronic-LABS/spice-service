@@ -6,10 +6,12 @@ import java.util.HashMap;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
+import java.util.Objects;
 import java.util.Optional;
 import java.util.Set;
 import java.util.regex.Pattern;
 import java.util.stream.Collectors;
+import java.util.stream.Stream;
 
 import feign.FeignException;
 import org.modelmapper.ModelMapper;
@@ -18,12 +20,16 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import com.mdtlabs.coreplatform.adminservice.apiinterface.UserServiceApiInterface;
+import com.mdtlabs.coreplatform.adminservice.model.dto.ShasthyaKormiWithShebikasRequestDTO;
+import com.mdtlabs.coreplatform.adminservice.model.dto.ShasthyaKormiWithShebikasResponseDTO;
+import com.mdtlabs.coreplatform.adminservice.model.dto.ShasthyaShebikaItemDTO;
 import com.mdtlabs.coreplatform.adminservice.repository.ShasthyaShebikaRepository;
 import com.mdtlabs.coreplatform.adminservice.repository.SsSubVillageRepository;
 import com.mdtlabs.coreplatform.adminservice.service.SubVillageService;
 import com.mdtlabs.coreplatform.adminservice.shasthyashebika.service.ShasthyaShebikaService;
 import com.mdtlabs.coreplatform.commonservice.common.CommonUtil;
 import com.mdtlabs.coreplatform.commonservice.common.SuccessMessage;
+import com.mdtlabs.coreplatform.commonservice.common.logger.Logger;
 import com.mdtlabs.coreplatform.commonservice.common.contexts.UserContextHolder;
 import com.mdtlabs.coreplatform.commonservice.common.contexts.UserSelectedTenantContextHolder;
 import com.mdtlabs.coreplatform.commonservice.common.exception.BadRequestException;
@@ -358,6 +364,259 @@ public class ShasthyaShebikaServiceImpl implements ShasthyaShebikaService {
 
         // Bulk soft delete SS-sub-village assignments using query-based update
         ssSubVillageRepository.softDeleteByShasthyaShebikaIds(ssIds, userId);
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    @Transactional
+    @Override
+    public ShasthyaKormiWithShebikasResponseDTO createOrUpdateKormiWithShebikas(ShasthyaKormiWithShebikasRequestDTO request) {
+        if (request == null || request.getShasthyaKormi() == null) {
+            Logger.logError("createOrUpdateKormiWithShebikas: request or shasthyaKormi is null");
+            throw new BadRequestException(1011, "Shasthya Kormi user details are required");
+        }
+
+        boolean isKormiUpdate = request.getShasthyaKormi().getId() != null;
+        int shebikaCount = request.getShasthyaShebikas() != null ? request.getShasthyaShebikas().size() : 0;
+        Logger.logInfo("createOrUpdateKormiWithShebikas: start, isKormiUpdate=" + isKormiUpdate
+                + ", shebikaCount=" + shebikaCount + ", username=" + request.getShasthyaKormi().getUsername());
+
+        UserResponseDTO kormiUser;
+        try {
+            if (isKormiUpdate) {
+                kormiUser = userServiceApiInterface.updateAdmin(
+                        CommonUtil.getAuthToken(),
+                        CommonUtil.getAuthCookie(),
+                        UserContextHolder.getUserDto().getClient(),
+                        request.getShasthyaKormi()).getBody();
+                Logger.logInfo("createOrUpdateKormiWithShebikas: Kormi user update API returned");
+            } else {
+                kormiUser = userServiceApiInterface.addAdmin(
+                        CommonUtil.getAuthToken(),
+                        CommonUtil.getAuthCookie(),
+                        UserContextHolder.getUserDto().getClient(),
+                        request.getShasthyaKormi()).getBody();
+                Logger.logInfo("createOrUpdateKormiWithShebikas: Kormi user create API returned");
+            }
+        } catch (Exception e) {
+            Logger.logError("createOrUpdateKormiWithShebikas: failed to create/update Kormi user, username="
+                    + request.getShasthyaKormi().getUsername() + ", error=" + e.getMessage(), e);
+            throw e;
+        }
+
+        if (kormiUser == null || kormiUser.getId() == null) {
+            Logger.logError("createOrUpdateKormiWithShebikas: user service returned null or null id for username="
+                    + request.getShasthyaKormi().getUsername());
+            throw new DataNotFoundException(1010, "Failed to create or update Shasthya Kormi user");
+        }
+
+        Long kormiUserId = kormiUser.getId();
+        Logger.logInfo("createOrUpdateKormiWithShebikas: Kormi user created/updated successfully, kormiUserId=" + kormiUserId);
+
+        List<ShasthyaShebikaItemDTO> items = request.getShasthyaShebikas() != null
+                ? request.getShasthyaShebikas()
+                : Collections.emptyList();
+
+        Set<Long> payloadIds = new HashSet<>();
+        for (ShasthyaShebikaItemDTO item : items) {
+            if (item.getId() != null) {
+                payloadIds.add(item.getId());
+            }
+        }
+
+        try {
+            // Remove existing shebikas not in the payload (before adding/updating, so we don't touch new ones)
+            List<ShasthyaShebika> currentList = shasthyaShebikaRepository
+                    .findByShasthyaKormiIdAndIsActiveTrueAndIsDeletedFalse(kormiUserId);
+            List<Long> toRemove = currentList.stream()
+                    .map(ShasthyaShebika::getId)
+                    .filter(id -> !payloadIds.contains(id))
+                    .toList();
+            if (!toRemove.isEmpty()) {
+                Logger.logInfo("createOrUpdateKormiWithShebikas: removing " + toRemove.size() + " shebikas not in payload, ids=" + toRemove);
+                removeShasthyaShebika(toRemove);
+            }
+
+            List<ShasthyaShebikaAssignmentDTO> toCreate = new ArrayList<>();
+            List<ShasthyaShebikaItemDTO> toUpdate = new ArrayList<>();
+            for (ShasthyaShebikaItemDTO item : items) {
+                if (item.getId() == null) {
+                    toCreate.add(toAssignmentDTO(item, kormiUserId));
+                } else {
+                    toUpdate.add(item);
+                }
+            }
+            Logger.logInfo("createOrUpdateKormiWithShebikas: bulk create count=" + toCreate.size() + ", bulk update count=" + toUpdate.size());
+            try {
+                if (!toCreate.isEmpty()) {
+                    createShasthyaShebikasBulk(toCreate);
+                    Logger.logInfo("createOrUpdateKormiWithShebikas: bulk created " + toCreate.size() + " SS");
+                }
+                if (!toUpdate.isEmpty()) {
+                    updateShasthyaShebikasBulk(toUpdate, kormiUserId);
+                    Logger.logInfo("createOrUpdateKormiWithShebikas: bulk updated " + toUpdate.size() + " SS");
+                }
+            } catch (Exception e) {
+                Logger.logError("createOrUpdateKormiWithShebikas: Kormi user already created (kormiUserId=" + kormiUserId
+                        + ") but SS bulk sync failed. error=" + e.getMessage(), e);
+                throw e;
+            }
+
+            List<ShasthyaShebikaDTO> shebikaDtos = getByShasthyaKormiId(kormiUserId);
+            Logger.logInfo("createOrUpdateKormiWithShebikas: success, kormiUserId=" + kormiUserId + ", shebikasReturned=" + shebikaDtos.size());
+            return new ShasthyaKormiWithShebikasResponseDTO(kormiUser, shebikaDtos);
+        } catch (Exception e) {
+            Logger.logError("createOrUpdateKormiWithShebikas: Kormi user created/updated (kormiUserId=" + kormiUserId
+                    + ") but shebika sync failed. Check logs above for item index and ssId. error=" + e.getMessage(), e);
+            throw e;
+        }
+    }
+
+    private ShasthyaShebikaAssignmentDTO toAssignmentDTO(ShasthyaShebikaItemDTO item, Long shasthyaKormiId) {
+        ShasthyaShebikaAssignmentDTO dto = new ShasthyaShebikaAssignmentDTO();
+        dto.setName(item.getName());
+        dto.setSsId(item.getSsId());
+        dto.setPhoneNumber(item.getPhoneNumber());
+        dto.setSubVillageIds(item.getSubVillageIds());
+        dto.setShasthyaKormiId(shasthyaKormiId);
+        return dto;
+    }
+
+    /**
+     * Creates multiple Shasthya Shebikas in one bulk save, then assigns sub-villages per SS.
+     * Validates all assignments (SS ID format, uniqueness, sub-villages) before saving.
+     */
+    @Transactional
+    protected void createShasthyaShebikasBulk(List<ShasthyaShebikaAssignmentDTO> assignments) {
+        if (assignments == null || assignments.isEmpty()) {
+            return;
+        }
+        Long kormiUserId = assignments.get(0).getShasthyaKormiId();
+        for (ShasthyaShebikaAssignmentDTO dto : assignments) {
+            validateAssignmentDTO(dto);
+            validateSsId(dto.getSsId());
+        }
+        validateShasthyaKormiUserExists(kormiUserId);
+
+        List<String> ssIds = assignments.stream().map(ShasthyaShebikaAssignmentDTO::getSsId).toList();
+        if (new HashSet<>(ssIds).size() != ssIds.size()) {
+            throw new DataConflictException(1016, "Duplicate SS ID in batch for same Kormi");
+        }
+        for (String ssId : ssIds) {
+            if (!isSsIdAvailableForSk(ssId, kormiUserId)) {
+                throw new DataConflictException(1016, "SS ID already assigned to this SK user: " + ssId);
+            }
+        }
+
+        List<Long> allSubVillageIds = assignments.stream()
+                .flatMap(dto -> dto.getSubVillageIds() != null ? dto.getSubVillageIds().stream() : Stream.empty())
+                .toList();
+        if (allSubVillageIds.size() != new HashSet<>(allSubVillageIds).size()) {
+            throw new DataConflictException(1016, "Duplicate sub-village in batch across SS");
+        }
+        if (!allSubVillageIds.isEmpty()) {
+            validateSubVillagesExist(allSubVillageIds);
+            List<Long> unavailable = getUnavailableSubVillageIds(allSubVillageIds);
+            if (!unavailable.isEmpty()) {
+                throw new DataConflictException(1016, "Sub-villages already assigned: " + unavailable);
+            }
+        }
+
+        Long tenantId = UserSelectedTenantContextHolder.get();
+        Long userId = getUserIdFromContext();
+        List<ShasthyaShebika> entities = new ArrayList<>();
+        for (ShasthyaShebikaAssignmentDTO dto : assignments) {
+            ShasthyaShebika ss = new ShasthyaShebika();
+            ss.setName(dto.getName());
+            ss.setPhoneNumber(dto.getPhoneNumber());
+            ss.setSsId(dto.getSsId());
+            ss.setShasthyaKormiId(dto.getShasthyaKormiId());
+            ss.setActive(true);
+            ss.setDeleted(false);
+            ss.setTenantId(tenantId);
+            ss.setCreatedBy(userId);
+            ss.setUpdatedBy(userId);
+            entities.add(ss);
+        }
+        shasthyaShebikaRepository.saveAll(entities);
+
+        for (int i = 0; i < entities.size(); i++) {
+            List<Long> subVillageIds = assignments.get(i).getSubVillageIds();
+            if (subVillageIds != null && !subVillageIds.isEmpty()) {
+                assignSubVillagesToSs(entities.get(i).getId(), subVillageIds);
+            }
+        }
+    }
+
+    /**
+     * Updates multiple Shasthya Shebikas in one bulk load and one bulk save, then updates sub-village assignments per SS.
+     */
+    @Transactional
+    protected void updateShasthyaShebikasBulk(List<ShasthyaShebikaItemDTO> updateItems, Long kormiUserId) {
+        if (updateItems == null || updateItems.isEmpty()) {
+            return;
+        }
+        List<Long> ids = updateItems.stream()
+                .map(ShasthyaShebikaItemDTO::getId)
+                .filter(Objects::nonNull)
+                .toList();
+        if (ids.size() != updateItems.size()) {
+            throw new BadRequestException(1011, "All update items must have id");
+        }
+        if (new HashSet<>(ids).size() != ids.size()) {
+            throw new BadRequestException(1011, "Duplicate SS id in update list");
+        }
+
+        for (ShasthyaShebikaItemDTO item : updateItems) {
+            ShasthyaShebikaAssignmentDTO dto = toAssignmentDTO(item, kormiUserId);
+            validateAssignmentDTO(dto);
+        }
+
+        List<ShasthyaShebika> existingList = shasthyaShebikaRepository.findByIdInAndIsActiveTrueAndIsDeletedFalse(ids);
+        if (existingList.size() != ids.size()) {
+            throw new DataNotFoundException(1010, "One or more SS not found for update");
+        }
+        Map<Long, ShasthyaShebika> idToEntity = existingList.stream().collect(Collectors.toMap(ShasthyaShebika::getId, ss -> ss));
+
+        Long userId = getUserIdFromContext();
+        for (ShasthyaShebikaItemDTO item : updateItems) {
+            ShasthyaShebika existing = idToEntity.get(item.getId());
+            if (existing == null) {
+                continue;
+            }
+            if (!existing.getSsId().equals(item.getSsId()) || !existing.getShasthyaKormiId().equals(kormiUserId)) {
+                validateSsId(item.getSsId());
+                if (!isSsIdAvailableForSk(item.getSsId(), kormiUserId)) {
+                    throw new DataConflictException(1016, "SS ID already assigned to this SK user: " + item.getSsId());
+                }
+            }
+            if (item.getSubVillageIds() != null && !item.getSubVillageIds().isEmpty()) {
+                validateSubVillagesExist(item.getSubVillageIds());
+                List<Long> newSubVillageIds = item.getSubVillageIds().stream()
+                        .filter(svid -> !getSubVillageIdsForSs(item.getId()).contains(svid))
+                        .toList();
+                if (!newSubVillageIds.isEmpty()) {
+                    List<Long> unavailable = getUnavailableSubVillageIds(newSubVillageIds);
+                    if (!unavailable.isEmpty()) {
+                        throw new DataConflictException(1016, "Sub-villages already assigned: " + unavailable);
+                    }
+                }
+            }
+            existing.setName(item.getName());
+            existing.setPhoneNumber(item.getPhoneNumber());
+            existing.setSsId(item.getSsId());
+            existing.setShasthyaKormiId(kormiUserId);
+            existing.setUpdatedBy(userId);
+        }
+        shasthyaShebikaRepository.saveAll(existingList);
+
+        for (ShasthyaShebikaItemDTO item : updateItems) {
+            ShasthyaShebikaAssignmentDTO dto = toAssignmentDTO(item, kormiUserId);
+            if (dto.getSubVillageIds() != null) {
+                updateSubVillageAssignments(item.getId(), dto.getSubVillageIds());
+            }
+        }
     }
 
     /**
