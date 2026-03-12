@@ -182,7 +182,7 @@ class BranchServiceTest {
         doReturn(Optional.of(district)).when(districtRepository).findById(1L);
         doReturn(Optional.of(chiefdom)).when(chiefdomRepository).findById(1L);
 
-        BranchDTO result = branchService.getBranchById(1L);
+        BranchResponseDTO result = branchService.getBranchById(1L);
 
         assertNotNull(result);
         assertEquals(1L, result.getId());
@@ -257,7 +257,7 @@ class BranchServiceTest {
     void testGetBranchesByUser_ReturnsEmptyWhenUserContextNotSet() {
         TestCommonMethods.getStaticMock();
         // UserContextHolder.getUserDto() not mocked -> null -> service returns empty list
-        List<BranchDTO> result = branchService.getBranchesByUser();
+        List<BranchResponseDTO> result = branchService.getBranchesByUser();
         assertNotNull(result);
         assertEquals(0, result.size());
     }
@@ -282,14 +282,16 @@ class BranchServiceTest {
         when(districtRepository.findById(1L)).thenReturn(Optional.of(district));
         when(chiefdomRepository.findById(1L)).thenReturn(Optional.of(chiefdom));
 
-        List<BranchDTO> result = branchService.getBranchesByUser();
+        List<BranchResponseDTO> result = branchService.getBranchesByUser();
 
         assertNotNull(result);
         assertEquals(1, result.size());
         assertEquals(TestConstants.ONE, result.get(0).getId());
         assertEquals("Test Branch", result.get(0).getName());
-        assertEquals("District", result.get(0).getDistrictName());
-        assertEquals("Chiefdom", result.get(0).getChiefdomName());
+        assertNotNull(result.get(0).getDistrict());
+        assertEquals("District", result.get(0).getDistrict().getName());
+        assertNotNull(result.get(0).getChiefdom());
+        assertEquals("Chiefdom", result.get(0).getChiefdom().getName());
     }
 
     @Test

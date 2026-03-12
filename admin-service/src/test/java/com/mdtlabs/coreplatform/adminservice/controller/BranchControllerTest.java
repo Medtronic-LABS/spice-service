@@ -60,10 +60,10 @@ class BranchControllerTest {
 
     @Test
     void getBranchById() {
-        BranchDTO branch = TestDataProvider.getBranchDTO();
+        BranchResponseDTO branch = TestDataProvider.getBranchResponseDTO();
         when(branchService.getBranchById(1L)).thenReturn(branch);
 
-        SuccessResponse<BranchDTO> response = branchController.getBranchById(1L);
+        SuccessResponse<BranchResponseDTO> response = branchController.getBranchById(1L);
 
         assertNotNull(response);
         assertEquals(HttpStatus.OK, response.getStatusCode());
@@ -82,10 +82,10 @@ class BranchControllerTest {
 
     @Test
     void getBranchesByUser() {
-        List<BranchDTO> branches = List.of(TestDataProvider.getBranchDTO());
+        List<BranchResponseDTO> branches = List.of(TestDataProvider.getBranchResponseDTO());
         when(branchService.getBranchesByUser()).thenReturn(branches);
 
-        SuccessResponse<BranchDTO> response = branchController.getBranchesByUser();
+        SuccessResponse<BranchResponseDTO> response = branchController.getBranchesByUser();
 
         assertNotNull(response);
         assertEquals(HttpStatus.OK, response.getStatusCode());

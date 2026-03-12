@@ -27,7 +27,7 @@ public interface BranchService {
     /**
      * Get branch by id (tenant-scoped).
      */
-    BranchDTO getBranchById(Long id);
+    BranchResponseDTO  getBranchById(Long id);
 
     /**
      * List branches with search (name/code), pagination, and optional filters by country, districts, chiefdoms.
@@ -39,7 +39,7 @@ public interface BranchService {
     /**
      * List branches assigned to the current user (for AM/DM dropdowns and report filters).
      */
-    List<BranchDTO> getBranchesByUser();
+    List<BranchResponseDTO> getBranchesByUser();
 
     /**
      * Soft-delete a branch by id (tenant-scoped).

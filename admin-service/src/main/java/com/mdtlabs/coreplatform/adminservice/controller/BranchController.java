@@ -57,8 +57,8 @@ public class BranchController {
      * Get branch by id (tenant-scoped).
      */
     @GetMapping("/{id}")
-    public SuccessResponse<BranchDTO> getBranchById(@PathVariable Long id) {
-        BranchDTO branch = branchService.getBranchById(id);
+    public SuccessResponse<BranchResponseDTO> getBranchById(@PathVariable Long id) {
+        BranchResponseDTO  branch = branchService.getBranchById(id);
         return new SuccessResponse<>(SuccessCode.GET_BRANCH, branch, HttpStatus.OK);
     }
 
@@ -78,8 +78,8 @@ public class BranchController {
      * List branches assigned to the current user (for AM/DM dropdowns and report filters).
      */
     @GetMapping("/list-by-user")
-    public SuccessResponse<BranchDTO> getBranchesByUser() {
-        List<BranchDTO> branches = branchService.getBranchesByUser();
+    public SuccessResponse<BranchResponseDTO> getBranchesByUser() {
+        List<BranchResponseDTO> branches = branchService.getBranchesByUser();
         return new SuccessResponse<>(SuccessCode.GET_BRANCH_LIST_BY_USER, branches,
                 Long.valueOf(branches.size()), HttpStatus.OK);
     }

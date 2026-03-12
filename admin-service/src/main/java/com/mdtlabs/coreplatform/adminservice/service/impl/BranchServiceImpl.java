@@ -123,7 +123,7 @@ public class BranchServiceImpl implements BranchService {
     }
 
     @Override
-    public BranchDTO getBranchById(Long id) {
+    public BranchResponseDTO getBranchById(Long id) {
         if (Objects.isNull(id)) {
             throw new BadRequestException(1003);
         }
@@ -132,7 +132,7 @@ public class BranchServiceImpl implements BranchService {
         if (Objects.isNull(branch)) {
             throw new DataNotFoundException(ErrorCode.BRANCH_NOT_FOUND.getKey(), id.toString());
         }
-        return toDto(branch);
+        return toResponseDto(branch);
     }
 
     @Override
@@ -171,7 +171,7 @@ public class BranchServiceImpl implements BranchService {
     }
 
     @Override
-    public List<BranchDTO> getBranchesByUser() {
+    public List<BranchResponseDTO> getBranchesByUser() {
         Long userId = UserContextHolder.getUserDto() != null ? UserContextHolder.getUserDto().getId() : null;
 
         List<Long> branchIds = userBranchRepository.findBranchIdsByUserId(userId);
@@ -180,7 +180,7 @@ public class BranchServiceImpl implements BranchService {
         }
         Set<Long> set = new HashSet<>(branchIds);
         List<Branch> branches = branchRepository.findByIdInAndIsDeletedFalseOrderByNameAsc(set);
-        return branches.stream().map(this::toDto).collect(Collectors.toList());
+        return branches.stream().map(this::toResponseDto).collect(Collectors.toList());
     }
 
     @Override
