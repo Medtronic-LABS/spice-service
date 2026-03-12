@@ -16,6 +16,15 @@ public class PregnancyInfo {
 
     private String householdMemberId;
 
+    /** Pregnancy episode ID; groups vitals for the same pregnancy. */
+    private String pregnancyEpisodeId;
+
+    /** Date of first encounter for this pregnancy episode. */
+    private Date startAt;
+
+    /** Date of last encounter for this pregnancy episode. */
+    private Date endAt;
+
     private Integer ancVisitNo;
 
     private Date lastMenstrualPeriod;
