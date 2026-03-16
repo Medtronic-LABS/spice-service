@@ -15,12 +15,8 @@ import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.ArgumentMatchers.anyLong;
 import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.ArgumentMatchers.isNull;
-import static org.mockito.Mockito.when;
-import static org.mockito.Mockito.verify;
-import static org.mockito.Mockito.times;
-import static org.mockito.Mockito.never;
-import static org.mockito.Mockito.atLeast;
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.mockito.Mockito.*;
 
 import org.mockito.ArgumentCaptor;
 import java.util.ArrayList;
@@ -141,6 +137,61 @@ class VillageServiceTest {
             assertThrows(BadRequestException.class, () -> villageService.uploadRegionFile(multipartFile, appTypes, 0L));
             assertThrows(BadRequestException.class, () -> villageService.uploadRegionFile(multipartFile, appTypes, -1L));
         }
+    }
+
+    @Test
+    void testUploadVillageWithSpecialCharactersInNames() throws IOException {
+
+        createTestExcelFile("V001"); // uses correct headers
+
+        File file = new File("src/test/resources/input.xlsx");
+
+        // Modify the Excel row to include special characters
+        try (Workbook workbook = new XSSFWorkbook(new FileInputStream(file))) {
+
+            Sheet sheet = workbook.getSheet(AdminConstants.WORKSHEET);
+            Row row = sheet.getRow(1);
+
+            row.getCell(2).setCellValue("Northern-Region");     // district
+            row.getCell(4).setCellValue("Bombali (Urban)");     // chiefdom
+            row.getCell(6).setCellValue("St. John's Village");  // village
+
+            try (FileOutputStream fos = new FileOutputStream(file)) {
+                workbook.write(fos);
+            }
+        }
+
+        FileInputStream input = new FileInputStream(file);
+        MultipartFile multipartFile = new MockMultipartFile(
+                "file",
+                file.getName(),
+                "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+                IOUtils.toByteArray(input)
+        );
+
+        Map<String, Object> map = new HashMap<>();
+        map.put(AdminConstants.KEY_COUNTRY_ID, 1L);
+        map.put(AdminConstants.KEY_DISTRICT_ID, 1L);
+        map.put(AdminConstants.KEY_CHIEFDOM_ID, 1L);
+        map.put(AdminConstants.KEY_VILLAGE_ID, 1L);
+        map.put(AdminConstants.KEY_COUNTRY_TENANT_ID, 1L);
+        map.put(AdminConstants.KEY_CHIEFDOM_TENANT_ID, 3L);
+        map.put(AdminConstants.KEY_DISTRICT_TENANT_ID, 2L);
+        map.put(AdminConstants.KEY_COUNTRY_NAME, "Sierra Leone");
+
+        List<Map<String, Object>> regionDetails = List.of(map);
+        List<String> appTypes = List.of("COMMUNITY");
+
+        when(villageRepository.getRegionDetails()).thenReturn(regionDetails);
+
+        when(organizationRepository.save(any())).thenReturn(new Organization("district","Northern-Region",1L));
+        when(districtRepository.save(any())).thenReturn(TestDataProvider.getDistrict());
+        when(chiefdomRepository.save(any())).thenReturn(TestDataProvider.getChiefdom());
+        when(villageRepository.save(any())).thenReturn(TestDataProvider.getVillage());
+
+        villageService.uploadRegionFile(multipartFile, appTypes, null);
+
+        verify(villageRepository, atLeastOnce()).save(any(Village.class));
     }
 
 
