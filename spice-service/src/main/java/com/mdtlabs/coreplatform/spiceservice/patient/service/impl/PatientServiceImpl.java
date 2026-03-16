@@ -36,6 +36,7 @@ import com.mdtlabs.coreplatform.spiceservice.common.dto.HealthFacilityDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.PatientDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.PatientDetailsDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.PatientRequestDTO;
+import com.mdtlabs.coreplatform.spiceservice.common.dto.AssessmentHistoryItemDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.PregnancyDetailsDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.PregnancyInfo;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.ReferralDetailsDTO;
@@ -252,6 +253,22 @@ public class PatientServiceImpl implements PatientService {
      */
     public PregnancyDetailsDTO getLatestPregnancyDetails(@RequestBody RequestDTO request) {
         return fhirServiceApiInterface.getLatestPregnancyDetails(CommonUtil.getAuthToken(), CommonUtil.getClient(), request);
+    }
+
+    @Override
+    public List<AssessmentHistoryItemDTO> getMemberAssessmentHistory(RequestDTO request) {
+        Set<AssessmentHistoryItemDTO> assessmentHistoryItems = new HashSet<>();
+        List<AssessmentHistoryItemDTO> responseList;
+        int skip = Constants.OFFLINE_RESOURCE_LIST_SKIP;
+        int limit = Constants.OFFLINE_RESOURCE_LIST_LIMIT;
+        do {
+            request.setSkip(skip);
+            request.setLimit(limit);
+            responseList = fhirServiceApiInterface.getMemberAssessmentHistory(CommonUtil.getAuthToken(), CommonUtil.getClient(), request);
+            assessmentHistoryItems.addAll(responseList);
+            skip += limit;
+        } while (!responseList.isEmpty());
+        return assessmentHistoryItems.stream().toList();
     }
 
     /**

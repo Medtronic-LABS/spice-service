@@ -23,6 +23,7 @@ import com.mdtlabs.coreplatform.spiceservice.common.dto.PatientRequestDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.DiagnosisDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.DiagnosisDTO.DiseaseDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.PatientDTO;
+import com.mdtlabs.coreplatform.spiceservice.common.dto.AssessmentHistoryItemDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.PregnancyDetailsDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.PregnancyInfo;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.ReferralDetailsDTO;
@@ -268,6 +269,17 @@ public class PatientController {
     @PostMapping("/pregnancy/info")
     public List<PregnancyInfo> getPregnancyInfoByVillages(@RequestBody RequestDTO request) {
         return patientService.getPregnancyInfoByVillages(request);
+    }
+
+    /**
+     * Gets member assessment history for all members in the given villages.
+     *
+     * @param request request with villageIds, optional skip, limit, lastSyncTime, currentSyncTime
+     * @return flat list of assessment history items tagged with householdMemberId
+     */
+    @PostMapping("/member-assessment-history")
+    public List<AssessmentHistoryItemDTO> getMemberAssessmentHistory(@RequestBody RequestDTO request) {
+        return patientService.getMemberAssessmentHistory(request);
     }
 
     /**

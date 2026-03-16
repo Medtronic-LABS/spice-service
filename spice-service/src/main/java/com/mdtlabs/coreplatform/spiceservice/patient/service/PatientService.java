@@ -12,6 +12,7 @@ import com.mdtlabs.coreplatform.spiceservice.common.dto.PatientDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.PatientDetailsDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.PatientRequestDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.PregnancyDetailsDTO;
+import com.mdtlabs.coreplatform.spiceservice.common.dto.AssessmentHistoryItemDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.PregnancyInfo;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.ReferralDetailsDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.ReferralTicketDTO;
@@ -141,6 +142,14 @@ public interface PatientService {
      * @return PregnancyInfo list
      */
     public List<PregnancyInfo> getPregnancyInfoByVillages(RequestDTO request);
+
+    /**
+     * Gets member assessment history for all members in the given villages.
+     *
+     * @param request request with villageIds, optional skip, limit, lastSyncTime, currentSyncTime
+     * @return flat list of assessment history items tagged with householdMemberId
+     */
+    List<AssessmentHistoryItemDTO> getMemberAssessmentHistory(RequestDTO request);
 
     /**
      * Retrieves the latest pregnancy details of a patient.

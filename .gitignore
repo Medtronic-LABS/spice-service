@@ -49,3 +49,11 @@ Thumbs.db
 *.wmv
 
 /.metadata/
+
+
+admin-service/src/test/resources/
+spice-service/test.txt
+
+
+
+

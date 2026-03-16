@@ -473,4 +473,21 @@ class PatientServiceTest {
         TestDataProvider.cleanUp();
     }
 
+    @Test
+    void getMemberAssessmentHistory() {
+        //given
+        TestDataProvider.init();
+        RequestDTO requestDTO = new RequestDTO();
+        requestDTO.setSkip(0);
+        requestDTO.setLimit(10);
+
+        //when
+        TestDataProvider.getStaticMock();
+
+        //then
+        List<AssessmentHistoryItemDTO> response = patientService.getMemberAssessmentHistory(requestDTO);
+        TestDataProvider.cleanUp();
+        Assertions.assertNotNull(response);
+    }
+
 }

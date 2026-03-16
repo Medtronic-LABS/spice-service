@@ -75,6 +75,7 @@ import com.mdtlabs.coreplatform.spiceservice.common.dto.PatientVisitDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.PerformanceReport;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.PncMedicalReviewDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.PregnancyDetailsDTO;
+import com.mdtlabs.coreplatform.spiceservice.common.dto.AssessmentHistoryItemDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.PregnancyInfo;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.PrescriptionDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.PrescriptionHistoryDTO;
@@ -862,6 +863,18 @@ public interface FhirServiceApiInterface {
      */
     @PostMapping("/patient/pregnancy/info")
     public List<PregnancyInfo> getPregnancyInfoByVillages(@RequestHeader("Authorization") String token, @RequestHeader("client") String client, @RequestBody RequestDTO requestDTO) throws FeignException;
+
+    /**
+     * Gets member assessment history for all members in the given villages.
+     *
+     * @param token     auth token
+     * @param client    auth client
+     * @param requestDTO request with villageIds, optional skip, limit, lastSyncTime, currentSyncTime
+     * @return flat list of assessment history items tagged with householdMemberId
+     * @throws FeignException
+     */
+    @PostMapping("/patient/member-assessment-history")
+    List<AssessmentHistoryItemDTO> getMemberAssessmentHistory(@RequestHeader("Authorization") String token, @RequestHeader("client") String client, @RequestBody RequestDTO requestDTO) throws FeignException;
 
     /**
      * Retrieves the latest pregnancy details for a specific patient.

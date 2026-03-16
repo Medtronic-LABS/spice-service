@@ -265,4 +265,20 @@ class PatientControllerTest {
         List<PatientDetailsDTO> response = patientController.listPatientDetails(request);
         Assertions.assertNotNull(response);
     }
+
+    @Test
+    void getMemberAssessmentHistory() {
+        //given
+        RequestDTO requestDTO = new RequestDTO();
+        AssessmentHistoryItemDTO item = new AssessmentHistoryItemDTO();
+        item.setHouseholdMemberId("123");
+
+        //when
+        when(patientService.getMemberAssessmentHistory(requestDTO)).thenReturn(List.of(item));
+
+        //then
+        List<AssessmentHistoryItemDTO> response = patientController.getMemberAssessmentHistory(requestDTO);
+        Assertions.assertNotNull(response);
+        Assertions.assertFalse(response.isEmpty());
+    }
 }
