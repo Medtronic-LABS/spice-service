@@ -109,7 +109,8 @@ public enum SuccessCode {
     GET_BRANCH(21012),
     GET_BRANCH_LIST(21013),
     GET_BRANCH_LIST_BY_USER(21014),
-    BRANCH_DELETE(21015);
+    BRANCH_DELETE(21015),
+    GET_BRANCH_LIST_BY_UNIONS(21016);
 
     private int key;
 

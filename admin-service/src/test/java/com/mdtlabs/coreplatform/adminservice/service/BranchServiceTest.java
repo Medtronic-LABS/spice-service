@@ -20,10 +20,12 @@ import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
 
 import com.mdtlabs.coreplatform.adminservice.common.TestCommonMethods;
+import com.mdtlabs.coreplatform.adminservice.model.dto.BranchByUnionRequest;
 import com.mdtlabs.coreplatform.adminservice.repository.BranchRepository;
 import com.mdtlabs.coreplatform.adminservice.repository.ChiefdomRepository;
 import com.mdtlabs.coreplatform.adminservice.repository.DistrictRepository;
 import com.mdtlabs.coreplatform.adminservice.repository.UserBranchRepository;
+import com.mdtlabs.coreplatform.adminservice.repository.VillageRepository;
 import com.mdtlabs.coreplatform.adminservice.service.impl.BranchServiceImpl;
 import com.mdtlabs.coreplatform.adminservice.util.TestDataProvider;
 import com.mdtlabs.coreplatform.adminservice.util.TestConstants;
@@ -39,6 +41,7 @@ import com.mdtlabs.coreplatform.commonservice.common.model.dto.ResponseListDTO;
 import com.mdtlabs.coreplatform.commonservice.common.model.entity.Branch;
 import com.mdtlabs.coreplatform.commonservice.common.model.entity.Chiefdom;
 import com.mdtlabs.coreplatform.commonservice.common.model.entity.District;
+import com.mdtlabs.coreplatform.commonservice.common.model.entity.Village;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
@@ -71,6 +74,9 @@ class BranchServiceTest {
 
     @Mock
     ChiefdomRepository chiefdomRepository;
+
+    @Mock
+    VillageRepository villageRepository;
 
     @Spy
     ModelMapper modelMapper = new ModelMapper();
@@ -393,5 +399,137 @@ class BranchServiceTest {
         request.setId(null);
         TestCommonMethods.getStaticMock();
         assertThrows(BadRequestException.class, () -> branchService.updateBranch(request));
+    }
+
+    @Test
+    void testGetBranchesByUnionIds_NullRequest_ReturnsEmptyList() {
+        List<BranchResponseDTO> result = branchService.getBranchesByUnionIds(null);
+        assertNotNull(result);
+        assertTrue(result.isEmpty());
+    }
+
+    @Test
+    void testGetBranchesByUnionIds_NullUnionIds_ReturnsEmptyList() {
+        BranchByUnionRequest request = new BranchByUnionRequest();
+        request.setUnionIds(null);
+
+        List<BranchResponseDTO> result = branchService.getBranchesByUnionIds(request);
+
+        assertNotNull(result);
+        assertTrue(result.isEmpty());
+    }
+
+    @Test
+    void testGetBranchesByUnionIds_EmptyUnionIds_ReturnsEmptyList() {
+        BranchByUnionRequest request = new BranchByUnionRequest();
+        request.setUnionIds(List.of());
+
+        List<BranchResponseDTO> result = branchService.getBranchesByUnionIds(request);
+
+        assertNotNull(result);
+        assertTrue(result.isEmpty());
+    }
+
+    @Test
+    void testGetBranchesByUnionIds_NoVillagesFound_ReturnsEmptyList() {
+        BranchByUnionRequest request = new BranchByUnionRequest();
+        request.setUnionIds(List.of(1L, 2L));
+
+        when(villageRepository.findByIdInAndIsDeletedAndIsActive(List.of(1L, 2L), false, true))
+                .thenReturn(List.of());
+
+        List<BranchResponseDTO> result = branchService.getBranchesByUnionIds(request);
+
+        assertNotNull(result);
+        assertTrue(result.isEmpty());
+    }
+
+    @Test
+    void testGetBranchesByUnionIds_VillagesWithoutChiefdoms_ReturnEmptyList() {
+        BranchByUnionRequest request = new BranchByUnionRequest();
+        request.setUnionIds(List.of(1L));
+
+        Village village = new Village();
+        village.setId(1L);
+        village.setChiefdomId(null);
+
+        when(villageRepository.findByIdInAndIsDeletedAndIsActive(List.of(1L), false, true))
+                .thenReturn(List.of(village));
+
+        List<BranchResponseDTO> result = branchService.getBranchesByUnionIds(request);
+
+        assertNotNull(result);
+        assertTrue(result.isEmpty());
+    }
+
+    @Test
+    void testGetBranchesByUnionIds_NoBranchesForChiefdoms_ReturnEmptyList() {
+        BranchByUnionRequest request = new BranchByUnionRequest();
+        request.setUnionIds(List.of(1L));
+
+        Village village = new Village();
+        village.setId(1L);
+        village.setChiefdomId(10L);
+
+        when(villageRepository.findByIdInAndIsDeletedAndIsActive(List.of(1L), false, true))
+                .thenReturn(List.of(village));
+
+        Page<Branch> emptyPage = new PageImpl<>(List.of());
+        when(branchRepository.findBranchListWithFilters(
+                eq(""),
+                eq(null),
+                eq(null),
+                eq(List.of(10L)),
+                any(Pageable.class))
+        ).thenReturn(emptyPage);
+
+        List<BranchResponseDTO> result = branchService.getBranchesByUnionIds(request);
+
+        assertNotNull(result);
+        assertTrue(result.isEmpty());
+    }
+
+    @Test
+    void testGetBranchesByUnionIds_ReturnsBranchesForChiefdoms() {
+        BranchByUnionRequest request = new BranchByUnionRequest();
+        request.setUnionIds(List.of(1L, 2L));
+
+        Village village1 = new Village();
+        village1.setId(1L);
+        village1.setChiefdomId(10L);
+        Village village2 = new Village();
+        village2.setId(2L);
+        village2.setChiefdomId(11L);
+
+        when(villageRepository.findByIdInAndIsDeletedAndIsActive(List.of(1L, 2L), false, true))
+                .thenReturn(List.of(village1, village2));
+
+        List<Branch> branches = List.of(TestDataProvider.getBranch());
+        Page<Branch> page = new PageImpl<>(branches);
+
+        TestCommonMethods.getStaticMock();
+
+        when(branchRepository.findBranchListWithFilters(
+                eq(""),
+                eq(null),
+                eq(null),
+                eq(List.of(10L, 11L)),
+                any(Pageable.class))
+        ).thenReturn(page);
+
+        District district = new District();
+        district.setId(1L);
+        district.setName("District");
+        Chiefdom chiefdom = new Chiefdom();
+        chiefdom.setId(1L);
+        chiefdom.setName("Chiefdom");
+        when(districtRepository.findById(1L)).thenReturn(Optional.of(district));
+        when(chiefdomRepository.findById(1L)).thenReturn(Optional.of(chiefdom));
+
+        List<BranchResponseDTO> result = branchService.getBranchesByUnionIds(request);
+
+        assertNotNull(result);
+        assertEquals(1, result.size());
+        assertEquals(TestConstants.ONE, result.get(0).getId());
     }
 }

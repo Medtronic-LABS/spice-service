@@ -2,6 +2,7 @@ package com.mdtlabs.coreplatform.adminservice.controller;
 
 import java.util.List;
 
+import com.mdtlabs.coreplatform.adminservice.model.dto.BranchByUnionRequest;
 import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -81,6 +82,18 @@ public class BranchController {
     public SuccessResponse<BranchResponseDTO> getBranchesByUser() {
         List<BranchResponseDTO> branches = branchService.getBranchesByUser();
         return new SuccessResponse<>(SuccessCode.GET_BRANCH_LIST_BY_USER, branches,
+                Long.valueOf(branches.size()), HttpStatus.OK);
+    }
+
+    /**
+     * List branches linked to the chiefdoms of the selected unions (villages).
+     * Request body: {@link BranchByUnionRequest} containing union (village) IDs. Branches are linked to Chiefdom;
+     * unions are resolved to their chiefdoms and branches for those chiefdoms are returned.
+     */
+    @PostMapping("/list-by-unions")
+    public SuccessResponse<BranchResponseDTO> getBranchesByUnions(@Valid @RequestBody BranchByUnionRequest unionIds) {
+        List<BranchResponseDTO> branches = branchService.getBranchesByUnionIds(unionIds);
+        return new SuccessResponse<>(SuccessCode.GET_BRANCH_LIST_BY_UNIONS, branches,
                 Long.valueOf(branches.size()), HttpStatus.OK);
     }
 

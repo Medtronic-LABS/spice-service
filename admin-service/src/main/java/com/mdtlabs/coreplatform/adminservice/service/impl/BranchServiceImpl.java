@@ -7,6 +7,7 @@ import java.util.Objects;
 import java.util.Set;
 import java.util.stream.Collectors;
 
+import com.mdtlabs.coreplatform.adminservice.model.dto.BranchByUnionRequest;
 import org.apache.commons.lang3.StringUtils;
 import org.modelmapper.ModelMapper;
 import org.modelmapper.convention.MatchingStrategies;
@@ -23,6 +24,7 @@ import com.mdtlabs.coreplatform.adminservice.repository.BranchRepository;
 import com.mdtlabs.coreplatform.adminservice.repository.ChiefdomRepository;
 import com.mdtlabs.coreplatform.adminservice.repository.DistrictRepository;
 import com.mdtlabs.coreplatform.adminservice.repository.UserBranchRepository;
+import com.mdtlabs.coreplatform.adminservice.repository.VillageRepository;
 import com.mdtlabs.coreplatform.adminservice.service.BranchService;
 import com.mdtlabs.coreplatform.commonservice.common.CommonUtil;
 import com.mdtlabs.coreplatform.commonservice.common.Constants;
@@ -38,6 +40,7 @@ import com.mdtlabs.coreplatform.commonservice.common.model.dto.ResponseListDTO;
 import com.mdtlabs.coreplatform.commonservice.common.model.entity.Branch;
 import com.mdtlabs.coreplatform.commonservice.common.model.entity.Chiefdom;
 import com.mdtlabs.coreplatform.commonservice.common.model.entity.District;
+import com.mdtlabs.coreplatform.commonservice.common.model.entity.Village;
 import com.mdtlabs.coreplatform.commonservice.common.util.Pagination;
 
 /**
@@ -51,17 +54,20 @@ public class BranchServiceImpl implements BranchService {
     private final UserBranchRepository userBranchRepository;
     private final DistrictRepository districtRepository;
     private final ChiefdomRepository chiefdomRepository;
+    private final VillageRepository villageRepository;
     private final ModelMapper modelMapper;
 
     public BranchServiceImpl(BranchRepository branchRepository,
                              UserBranchRepository userBranchRepository,
                              DistrictRepository districtRepository,
                              ChiefdomRepository chiefdomRepository,
+                             VillageRepository villageRepository,
                              ModelMapper modelMapper) {
         this.branchRepository = branchRepository;
         this.userBranchRepository = userBranchRepository;
         this.districtRepository = districtRepository;
         this.chiefdomRepository = chiefdomRepository;
+        this.villageRepository = villageRepository;
         this.modelMapper = modelMapper;
 
         this.modelMapper.getConfiguration().setMatchingStrategy(MatchingStrategies.STRICT);
@@ -181,6 +187,41 @@ public class BranchServiceImpl implements BranchService {
         Set<Long> set = new HashSet<>(branchIds);
         List<Branch> branches = branchRepository.findByIdInAndIsDeletedFalseOrderByNameAsc(set);
         return branches.stream().map(this::toResponseDto).collect(Collectors.toList());
+    }
+
+    @Override
+    public List<BranchResponseDTO> getBranchesByUnionIds(BranchByUnionRequest unionIds) {
+        if (unionIds == null || unionIds.getUnionIds() == null || unionIds.getUnionIds().isEmpty()) {
+            return new ArrayList<>();
+        }
+        List<Long> listunionIds = unionIds.getUnionIds();
+        List<Village> unions = villageRepository
+                .findByIdInAndIsDeletedAndIsActive(listunionIds, false, true);
+        if (unions == null || unions.isEmpty()) {
+            return new ArrayList<>();
+        }
+        Set<Long> chiefdomIds = unions.stream()
+                .map(Village::getChiefdomId)
+                .filter(Objects::nonNull)
+                .collect(Collectors.toSet());
+        if (chiefdomIds.isEmpty()) {
+            return new ArrayList<>();
+        }
+        List<Long> chiefdomIdList = new ArrayList<>(chiefdomIds);
+        Page<Branch> page = branchRepository.findBranchListWithFilters(
+                "",
+                null,
+                null,
+                chiefdomIdList,
+                Pageable.unpaged()
+        );
+        if (page == null || page.isEmpty()) {
+            return new ArrayList<>();
+        }
+        return page.getContent()
+                .stream()
+                .map(this::toResponseDto)
+                .toList();
     }
 
     @Override
