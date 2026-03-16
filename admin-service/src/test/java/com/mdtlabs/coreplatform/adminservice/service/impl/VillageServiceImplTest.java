@@ -7,6 +7,8 @@ import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
+import static org.mockito.Mockito.times;
+import static org.mockito.ArgumentMatchers.argThat;
 
 import java.lang.reflect.Method;
 import java.util.HashMap;
@@ -269,7 +271,25 @@ class VillageServiceImplTest {
     }
 
     @Test
-    void handleSubVillage_duplicateCode_returnsWithoutSaving() throws Exception {
+    void handleSubVillage_duplicateCodeSameName_returnsWithoutSaving() throws Exception {
+        Method method = VillageServiceImpl.class.getDeclaredMethod("handleSubVillage",
+                String.class, String.class, String.class, Long.class, Long.class, Long.class, Long.class);
+        method.setAccessible(true);
+
+        Long villageId = 100L;
+        SubVillage existing = new SubVillage();
+        existing.setName("NewSub");
+        existing.setCode("V001");
+        when(subVillageRepository.getSubVillagesByVillageId(eq(villageId), eq(null)))
+                .thenReturn(List.of(existing));
+
+        method.invoke(villageService, "Village1", "NewSub", "V001", villageId, 1L, 10L, 50L);
+
+        verify(subVillageRepository, never()).save(any(SubVillage.class));
+    }
+
+    @Test
+    void handleSubVillage_duplicateCodeDifferentName_assignsSuffixAndSaves() throws Exception {
         Method method = VillageServiceImpl.class.getDeclaredMethod("handleSubVillage",
                 String.class, String.class, String.class, Long.class, Long.class, Long.class, Long.class);
         method.setAccessible(true);
@@ -280,10 +300,39 @@ class VillageServiceImplTest {
         existing.setCode("V001");
         when(subVillageRepository.getSubVillagesByVillageId(eq(villageId), eq(null)))
                 .thenReturn(List.of(existing));
+        when(subVillageService.isValidSubVillageCode("V001-01")).thenReturn(true);
+        when(subVillageRepository.save(any(SubVillage.class))).thenAnswer(i -> i.getArgument(0));
 
         method.invoke(villageService, "Village1", "NewSub", "V001", villageId, 1L, 10L, 50L);
 
-        verify(subVillageRepository, never()).save(any(SubVillage.class));
+        verify(subVillageRepository, times(1)).save(any(SubVillage.class));
+        // Resolved code should be V001-01 when same code exists with different name
+        verify(subVillageRepository).save(argThat(sv ->
+                "NewSub".equals(sv.getName()) && "V001-01".equals(sv.getCode())));
+    }
+
+    @Test
+    void handleSubVillage_resolvedSuffixIncrementsWhenMultipleExist() throws Exception {
+        Method method = VillageServiceImpl.class.getDeclaredMethod("handleSubVillage",
+                String.class, String.class, String.class, Long.class, Long.class, Long.class, Long.class);
+        method.setAccessible(true);
+
+        Long villageId = 100L;
+        SubVillage existing1 = new SubVillage();
+        existing1.setName("Other1");
+        existing1.setCode("V001");
+        SubVillage existing2 = new SubVillage();
+        existing2.setName("Other2");
+        existing2.setCode("V001-01");
+        when(subVillageRepository.getSubVillagesByVillageId(eq(villageId), eq(null)))
+                .thenReturn(List.of(existing1, existing2));
+        when(subVillageService.isValidSubVillageCode("V001-02")).thenReturn(true);
+        when(subVillageRepository.save(any(SubVillage.class))).thenAnswer(i -> i.getArgument(0));
+
+        method.invoke(villageService, "Village1", "NewSub", "V001", villageId, 1L, 10L, 50L);
+
+        verify(subVillageRepository).save(argThat(sv ->
+                "V001-02".equals(sv.getCode())));
     }
 
     @Test
@@ -296,12 +345,11 @@ class VillageServiceImplTest {
         when(subVillageRepository.getSubVillagesByVillageId(eq(villageId), eq(null)))
                 .thenReturn(List.of());
         when(subVillageService.isValidSubVillageCode("V001")).thenReturn(true);
-        when(subVillageService.isCodeExists("V001", villageId)).thenReturn(false);
         when(subVillageRepository.save(any(SubVillage.class))).thenAnswer(i -> i.getArgument(0));
 
         method.invoke(villageService, "Village1", "NewSub", "V001", villageId, 1L, 10L, 50L);
 
-        verify(subVillageRepository).save(any(SubVillage.class));
+        verify(subVillageRepository).save(argThat(sv -> "V001".equals(sv.getCode()) && "NewSub".equals(sv.getName())));
     }
 
     @Test

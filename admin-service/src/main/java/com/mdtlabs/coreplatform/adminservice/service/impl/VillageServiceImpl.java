@@ -577,9 +577,14 @@ public class VillageServiceImpl implements VillageService {
      * Handles the processing of a sub village entity by validating and saving it to the repository.
      * <p>
      * This method ensures that the sub village data is unique within the specified village.
-     * It checks for duplicates based on the sub village name and code, and if no duplicates are found,
-     * it saves the sub village entity to the repository. If the code is blank or invalid, it generates
-     * a new code automatically.
+     * It checks for duplicates based on the sub village name and code, and applies the following rules:
+     * <ul>
+     *     <li>If a record with the same sub-village name already exists, the row is ignored.</li>
+     *     <li>If the incoming sub-village code already exists with the same sub-village name, the row is ignored.</li>
+     *     <li>If the incoming sub-village code already exists but with a different sub-village name,
+     *     a numeric suffix is appended to the base code in the format "-01", "-02", etc., based on existing records.</li>
+     *     <li>If the code is blank, invalid, or still conflicts, a new code is generated automatically.</li>
+     * </ul>
      * </p>
      *
      * @param villageName    The name of the parent village (for logging purposes).
@@ -597,40 +602,66 @@ public class VillageServiceImpl implements VillageService {
             return;
         }
 
-        // Check for duplicate sub village by name and code
+        // Check existing sub villages for this village
         List<SubVillage> existingSubVillages = subVillageRepository.getSubVillagesByVillageId(villageId, null);
         for (SubVillage existing : existingSubVillages) {
             if (existing.getName().equalsIgnoreCase(subVillageName)) {
-                Logger.logInfo("Skipping row due to duplicate sub village: " + villageName + " | " + subVillageName);
-                return;
-            }
-            // Check for duplicate code if code is provided
-            if (!StringUtils.isEmpty(subVillageCode) && !StringUtils.isEmpty(existing.getCode()) 
-                    && existing.getCode().equals(subVillageCode)) {
-                Logger.logInfo("Skipping row due to duplicate sub village code: " + subVillageName + " | " + subVillageCode);
+                Logger.logInfo("Skipping row due to duplicate sub village name: " + villageName + " | " + subVillageName);
                 return;
             }
         }
 
-        // Use uploaded code when provided and valid; generate when blank, invalid format, or duplicate
-        String finalCode = StringUtils.isNotBlank(subVillageCode) ? subVillageCode.trim() : null;
-        boolean invalidFormat = StringUtils.isNotBlank(finalCode) && !subVillageService.isValidSubVillageCode(finalCode);
-        boolean duplicate = StringUtils.isNotBlank(finalCode) && !invalidFormat && subVillageService.isCodeExists(finalCode, villageId);
-        boolean needGenerate = StringUtils.isEmpty(finalCode) || invalidFormat || duplicate;
-        if (needGenerate) {
-            try {
-                finalCode = subVillageService.generateSubVillageCode(villageId);
-                if (invalidFormat) {
-                    Logger.logInfo("Generated sub village code: " + finalCode + " for sub village: " + subVillageName + " (uploaded code invalid)");
-                } else if (duplicate) {
-                    Logger.logInfo("Code " + subVillageCode + " already exists, generated new code: " + finalCode + " for sub village: " + subVillageName);
-                } else {
-                    Logger.logInfo("Generated sub village code: " + finalCode + " for sub village: " + subVillageName);
-                }
-            } catch (Exception e) {
-                Logger.logError("Error generating sub village code for " + subVillageName + ": " + e.getMessage());
+        String finalCode = null;
+        String trimmedRequestedCode = StringUtils.isNotBlank(subVillageCode) ? subVillageCode.trim() : null;
+
+        if (StringUtils.isNotBlank(trimmedRequestedCode)) {
+            // Determine how to handle the requested code against existing records
+            String resolvedCode = resolveSubVillageCodeWithSuffix(trimmedRequestedCode, subVillageName, existingSubVillages);
+            if (resolvedCode == null) {
+                // Duplicate with same name & code; ignore row
+                Logger.logInfo("Skipping row due to duplicate sub village code and name: " + subVillageName + " | " + trimmedRequestedCode);
+                return;
+            }
+            finalCode = resolvedCode;
+            // If resolved code has invalid format, clear so generator runs below
+            if (StringUtils.isNotBlank(finalCode) && !subVillageService.isValidSubVillageCode(finalCode)) {
                 finalCode = null;
             }
+        }
+
+        // When no valid/unique uploaded code is present, fall back to existing generator logic
+        if (StringUtils.isBlank(finalCode)) {
+            // Use uploaded code when provided and valid; generate when blank, invalid format, or duplicate
+            finalCode = StringUtils.isNotBlank(subVillageCode) ? subVillageCode.trim() : null;
+            boolean invalidFormat = StringUtils.isNotBlank(finalCode) && !subVillageService.isValidSubVillageCode(finalCode);
+            boolean duplicate = StringUtils.isNotBlank(finalCode) && !invalidFormat && subVillageService.isCodeExists(finalCode, villageId);
+            boolean needGenerate = StringUtils.isEmpty(finalCode) || invalidFormat || duplicate;
+            if (needGenerate) {
+                try {
+                    finalCode = subVillageService.generateSubVillageCode(villageId);
+                    if (invalidFormat) {
+                        Logger.logInfo("Generated sub village code: " + finalCode + " for sub village: " + subVillageName + " (uploaded code invalid)");
+                    } else if (duplicate) {
+                        Logger.logInfo("Code " + subVillageCode + " already exists, generated new code: " + finalCode + " for sub village: " + subVillageName);
+                    } else {
+                        Logger.logInfo("Generated sub village code: " + finalCode + " for sub village: " + subVillageName);
+                    }
+                } catch (Exception e) {
+                    Logger.logError("Error generating sub village code for " + subVillageName + ": " + e.getMessage());
+                    finalCode = null;
+                }
+            }
+        }
+
+        if (StringUtils.isBlank(finalCode)) {
+            Logger.logWarn("Skipping sub village creation: could not resolve or generate code for " + subVillageName);
+            return;
+        }
+
+        // Guard against concurrent creation of the same code (e.g. parallel uploads)
+        if (subVillageService.isCodeExists(finalCode, villageId)) {
+            Logger.logInfo("Skipping sub village: code already exists (concurrent or duplicate): " + subVillageName + " | " + finalCode);
+            return;
         }
 
         // Create and save sub village
@@ -639,6 +670,88 @@ public class VillageServiceImpl implements VillageService {
         subVillage.setDeleted(false);
         subVillageRepository.save(subVillage);
         Logger.logInfo("Created sub village: " + subVillageName + " with code: " + finalCode + " for village: " + villageName);
+    }
+
+    /**
+     * Resolves a sub-village code against existing records, applying suffix rules when needed.
+     * <p>
+     * Suffix convention: generated suffixes are numeric, zero-padded for 1–9 (e.g. "-01", "-02", … "-09"),
+     * then "-10", "-11", etc. Existing codes that follow a different style (e.g. "-1" without zero-pad)
+     * are still considered when scanning for the max suffix (the part after the hyphen is parsed as an integer).
+     * Non-numeric suffix parts (e.g. "-1a") are ignored when computing the next suffix.
+     * </p>
+     * <p>
+     * Behaviour:
+     * <ul>
+     *     <li>If the same code already exists with the same sub-village name, returns {@code null} (caller should skip row).</li>
+     *     <li>If the same code exists but with a different sub-village name, returns a new code by appending a numeric
+     *     suffix in the format "-01", "-02", etc., based on existing codes sharing the same base.</li>
+     *     <li>If the code does not exist, returns the original code.</li>
+     * </ul>
+     * </p>
+     *
+     * @param requestedCode       The code from the upload (already trimmed, non-blank).
+     * @param subVillageName      The sub-village name from the upload.
+     * @param existingSubVillages Existing sub-villages for the given village.
+     * @return A resolved code string, or {@code null} when the row should be skipped.
+     */
+    private String resolveSubVillageCodeWithSuffix(String requestedCode, String subVillageName,
+                                                   List<SubVillage> existingSubVillages) {
+        String normalizedName = subVillageName.strip();
+        boolean codeExists = false;
+
+        for (SubVillage existing : existingSubVillages) {
+            String existingCode = existing.getCode();
+            if (StringUtils.isBlank(existingCode)) {
+                continue;
+            }
+            if (existingCode.equals(requestedCode)) {
+                codeExists = true;
+                if (existing.getName().equalsIgnoreCase(normalizedName)) {
+                    // Exact same name + code already present -> skip
+                    return null;
+                }
+            }
+        }
+
+        if (!codeExists) {
+            // Code is unique as-is
+            return requestedCode;
+        }
+
+        // Code exists with different name -> append numeric suffix based on existing records
+        String baseCode = requestedCode;
+        int hyphenIndex = baseCode.lastIndexOf('-');
+        if (hyphenIndex > -1) {
+            baseCode = baseCode.substring(0, hyphenIndex);
+        }
+
+        int maxSuffix = 0;
+        for (SubVillage existing : existingSubVillages) {
+            String existingCode = existing.getCode();
+            if (StringUtils.isBlank(existingCode)) {
+                continue;
+            }
+            if (existingCode.equals(baseCode)) {
+                // Base code without suffix already taken; treat as suffix 0
+                continue;
+            }
+            if (existingCode.startsWith(baseCode + "-") && existingCode.length() > baseCode.length() + 1) {
+                String suffixPart = existingCode.substring(baseCode.length() + 1);
+                try {
+                    int suffix = Integer.parseInt(suffixPart);
+                    if (suffix > maxSuffix) {
+                        maxSuffix = suffix;
+                    }
+                } catch (NumberFormatException e) {
+                    // Ignore codes that don't follow the "-NN" numeric suffix pattern
+                    Logger.logInfo("Sub-village code suffix not numeric, skipping: " + suffixPart);
+                }
+            }
+        }
+        int nextSuffix = maxSuffix + 1;
+        String formattedSuffix = nextSuffix < 10 ? "0" + nextSuffix : String.valueOf(nextSuffix);
+        return baseCode + "-" + formattedSuffix;
     }
 
     /**
@@ -750,8 +863,8 @@ public class VillageServiceImpl implements VillageService {
     * @param districtCode The code representing the district.
      */
     private boolean isValidCode(String chiefdomCode, String villageCode, String districtCode) {
-        return isValidLength(villageCode, AdminConstants.FOUR)
-                && isValidLength(chiefdomCode, AdminConstants.THREE)
+        return isValidLength(chiefdomCode, AdminConstants.THREE)
+                && villageCode != null && isValidLength(villageCode, AdminConstants.TEN)
                 && isValidLength(districtCode, AdminConstants.FOUR)
                 && isValidFormat(villageCode)
                 && isValidFormat(chiefdomCode)
