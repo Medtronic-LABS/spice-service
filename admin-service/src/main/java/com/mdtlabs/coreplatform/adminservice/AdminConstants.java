@@ -13,6 +13,7 @@ import lombok.NoArgsConstructor;
 public class AdminConstants {
 
     public static final String COUNTRY = "country";
+    public static final String DIVISION = "division";
     public static final String DISTRICT = "district";
     public static final String COUNTY = "county";
     public static final String SUB_COUNTY = "sub county";
@@ -21,6 +22,7 @@ public class AdminConstants {
     public static final String VILLAGE = "village";
 
     public static final String COUNTRY_CODE = "country code";
+    public static final String DIVISION_CODE = "division code";
     public static final String CHIEFDOM_CODE = "chiefdom code";
     public static final String DISTRICT_CODE = "district code";
     public static final String COUNTY_CODE = "county code";
@@ -48,11 +50,14 @@ public class AdminConstants {
     public static final String KEY_VILLAGE_CODE = "villageCode";
 
     public static final String KEY_COUNTRY_ID = "countryId";
+    public static final String KEY_DIVISION_ID = "divisionId";
     public static final String KEY_DISTRICT_ID = "districtId";
     public static final String KEY_CHIEFDOM_ID = "chiefdomId";
     public static final String KEY_VILLAGE_ID = "villageId";
 
     public static final String KEY_COUNTRY_NAME = "countryName";
+    public static final String KEY_DIVISION_NAME = "divisionName";
+    public static final String KEY_DIVISION_CODE = "divisionCode";
     public static final String KEY_DISTRICT_NAME = "districtName";
     public static final String KEY_CHIEFDOM_NAME = "chiefdomName";
     public static final String KEY_VILLAGE_NAME = "villageName";
@@ -60,6 +65,7 @@ public class AdminConstants {
     public static final String KEY_SUB_VILLAGE_NAME = "subVillageName";
     public static final String KEY_SUB_VILLAGE_CODE = "subVillageCode";
     public static final String KEY_COUNTRY_TENANT_ID = "countryTenantId";
+    public static final String KEY_DIVISION_TENANT_ID = "divisionTenantId";
     public static final String KEY_DISTRICT_TENANT_ID = "districtTenantId";
     public static final String KEY_CHIEFDOM_TENANT_ID = "chiefdomTenantId";
     public static final String KEY_PARENT_TENANT_ID = "parentTenantId";
@@ -93,6 +99,8 @@ public class AdminConstants {
     /** Logical keys for header label map (camelCase). */
     public static final String KEY_HEADER_COUNTRY = "country";
     public static final String KEY_HEADER_COUNTRY_CODE = "countryCode";
+    public static final String KEY_HEADER_DIVISION = "division";
+    public static final String KEY_HEADER_DIVISION_CODE = "divisionCode";
     public static final String KEY_HEADER_DISTRICT = "district";
     public static final String KEY_HEADER_DISTRICT_CODE = "districtCode";
     public static final String KEY_HEADER_CHIEFDOM = "chiefdom";
@@ -106,6 +114,7 @@ public class AdminConstants {
 
     /** Display value map keys for region hierarchy (used in country displayValues JSON). */
     public static final String DISPLAY_KEY_REGION = "region";
+    public static final String DISPLAY_KEY_DIVISION = "division";
     public static final String DISPLAY_KEY_DISTRICT = "district";
     public static final String DISPLAY_KEY_CHIEFDOM = "chiefdom";
     public static final String DISPLAY_KEY_VILLAGE = "village";
@@ -118,6 +127,9 @@ public class AdminConstants {
     public static final String DISPLAY_KEY_CODE = "code";
     /** Key for plural label in display value entry (e.g. "p": "Countries"). */
     public static final String DISPLAY_KEY_PLURAL = "p";
+
+    /** Form name for Division organization (matches common-service Constants.FORM_NAME_DIVISION). */
+    public static final String FORM_NAME_DIVISION = "division";
 
     /** Suffix for code column headers in export (e.g. "District" -> "District code"). */
     public static final String HEADER_CODE_SUFFIX = " code";

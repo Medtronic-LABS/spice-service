@@ -36,15 +36,17 @@ public interface VillageRepository extends JpaRepository<Village, Long> {
     String GET_VILLAGES_BY_COUNTRY = "FROM Village as village WHERE (:countryId is null OR village.countryId=:countryId)"
             + " AND village.isDeleted=false AND village.isActive=true";
 
-    String SELECTION_PARAMS = "SELECT country.id AS countryId, country.name AS countryName, " 
+    String SELECTION_PARAMS = "SELECT country.id AS countryId, country.name AS countryName, "
+    + "division.id AS divisionId, division.name AS divisionName, division.code AS divisionCode, "
     + "chiefdom.id AS chiefdomId, chiefdom.name AS chiefdomName, "
     + "district.id AS districtId, district.name AS districtName, "
     + "village.id AS villageId, village.name AS villageName, "
     + "sub_village.id AS subVillageId, sub_village.name AS subVillageName, sub_village.code AS subVillageCode, "
     + "country.region_code as countryCode, district.code AS districtCode, chiefdom.code AS chiefdomCode , village.code AS villageCode, "
-    + "country.tenant_id AS countryTenantId, district.tenant_id AS districtTenantId, chiefdom.tenant_id AS chiefdomTenantId";
+    + "country.tenant_id AS countryTenantId, division.tenant_id AS divisionTenantId, district.tenant_id AS districtTenantId, chiefdom.tenant_id AS chiefdomTenantId";
 
-    String SELECTION_PARAMS_FOR_VILLAGE = "SELECT country.id AS countryId, country.name AS countryName, " 
+    String SELECTION_PARAMS_FOR_VILLAGE = "SELECT country.id AS countryId, country.name AS countryName, "
+    + "division.id AS divisionId, division.name AS divisionName, division.code AS divisionCode, "
     + "chiefdom.id AS chiefdomId, chiefdom.name AS chiefdomName, "
     + "district.id AS districtId, district.name AS districtName, "
     + "village.id AS id, village.name AS name, "
@@ -53,12 +55,14 @@ public interface VillageRepository extends JpaRepository<Village, Long> {
 
     String GET_REGION_DETAILS_QUERY_LEFT_JOIN = " FROM country AS country "
             + " LEFT JOIN district AS district ON country.id = district.country_id AND district.is_deleted = false AND district.is_active = true "
+            + " LEFT JOIN division AS division ON district.division_id = division.id AND division.is_deleted = false AND division.is_active = true "
             + " LEFT JOIN chiefdom AS chiefdom ON district.id = chiefdom.district_id AND chiefdom.is_deleted = false AND chiefdom.is_active = true "
             + " LEFT JOIN village AS village ON chiefdom.id = village.chiefdom_id AND village.is_deleted = false AND village.is_active = true "
             + " LEFT JOIN sub_village AS sub_village ON village.id = sub_village.village_id AND sub_village.is_deleted = false AND sub_village.is_active = true ";
 
     String GET_REGION_DETAILS_QUERY_JOIN = " FROM country AS country "
             + " JOIN district AS district ON country.id = district.country_id AND district.is_deleted = false AND district.is_active = true "
+            + " LEFT JOIN division AS division ON district.division_id = division.id AND division.is_deleted = false AND division.is_active = true "
             + " JOIN chiefdom AS chiefdom ON district.id = chiefdom.district_id AND chiefdom.is_deleted = false AND chiefdom.is_active = true "
             + " JOIN village AS village ON chiefdom.id = village.chiefdom_id AND village.is_deleted = false AND village.is_active = true "
             + " LEFT JOIN sub_village AS sub_village ON village.id = sub_village.village_id AND sub_village.is_deleted = false AND sub_village.is_active = true ";
@@ -76,6 +80,7 @@ public interface VillageRepository extends JpaRepository<Village, Long> {
 
     String GET_REGION_DETAILS_BY_SEARCH = SELECTION_PARAMS + GET_REGION_DETAILS_QUERY_JOIN + "WHERE country.id=:countryId"
             + " AND (:searchTerm is null OR (lower(country.name) LIKE CONCAT('%',lower(:searchTerm),'%') OR "
+            + " lower(division.name) LIKE CONCAT('%',lower(:searchTerm),'%') OR lower(division.code) LIKE CONCAT('%',lower(:searchTerm),'%') OR "
             + " lower(chiefdom.name) LIKE CONCAT('%',lower(:searchTerm),'%') OR "
             + "lower(district.name) LIKE CONCAT('%',lower(:searchTerm),'%') OR "
             + "lower(village.name) LIKE CONCAT('%',lower(:searchTerm),'%') OR "

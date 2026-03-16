@@ -46,6 +46,7 @@ import com.mdtlabs.coreplatform.adminservice.common.TestDataProvider;
 import com.mdtlabs.coreplatform.adminservice.repository.ChiefdomRepository;
 import com.mdtlabs.coreplatform.adminservice.repository.CountryRepository;
 import com.mdtlabs.coreplatform.adminservice.repository.DistrictRepository;
+import com.mdtlabs.coreplatform.adminservice.repository.DivisionRepository;
 import com.mdtlabs.coreplatform.adminservice.repository.VillageRepository;
 import com.mdtlabs.coreplatform.adminservice.repository.SubVillageRepository;
 import com.mdtlabs.coreplatform.adminservice.service.CountryService;
@@ -93,6 +94,9 @@ class VillageServiceTest {
 
     @Mock
     private DistrictRepository districtRepository;
+
+    @Mock
+    private DivisionRepository divisionRepository;
 
     @Mock
     private OrganizationRepository organizationRepository;
@@ -262,6 +266,47 @@ class VillageServiceTest {
                 dataRow.createCell(9).setCellValue(subVillageCode != null ? subVillageCode : "");
             }
 
+            workbook.write(fileOut);
+        }
+    }
+
+    /**
+     * Creates a test Excel file with Division and Division code columns (Phase 3 community header order).
+     * Columns: 0=Country, 1=Country code, 2=Division, 3=Division code, 4=District, 5=District code, 6=Chiefdom, 7=Chiefdom code, 8=Village, 9=Village code, 10=SubVillage, 11=SubVillage code.
+     */
+    private void createTestExcelFileWithDivision(String divisionName, String divisionCode, String subVillageCode) throws IOException {
+        String filePath = "src/test/resources/input.xlsx";
+        File file = new File(filePath);
+        file.getParentFile().mkdirs();
+        try (Workbook workbook = new XSSFWorkbook();
+             FileOutputStream fileOut = new FileOutputStream(file)) {
+            Sheet sheet = workbook.createSheet(AdminConstants.WORKSHEET);
+            Row headerRow = sheet.createRow(0);
+            headerRow.createCell(0).setCellValue(AdminConstants.COUNTRY);
+            headerRow.createCell(1).setCellValue(AdminConstants.COUNTRY_CODE);
+            headerRow.createCell(2).setCellValue(AdminConstants.DIVISION);
+            headerRow.createCell(3).setCellValue(AdminConstants.DIVISION_CODE);
+            headerRow.createCell(4).setCellValue(AdminConstants.DISTRICT);
+            headerRow.createCell(5).setCellValue(AdminConstants.DISTRICT_CODE);
+            headerRow.createCell(6).setCellValue(AdminConstants.CHIEFDOM);
+            headerRow.createCell(7).setCellValue(AdminConstants.CHIEFDOM_CODE);
+            headerRow.createCell(8).setCellValue(AdminConstants.VILLAGE);
+            headerRow.createCell(9).setCellValue(AdminConstants.VILLAGE_CODE);
+            headerRow.createCell(10).setCellValue(AdminConstants.SUB_VILLAGE);
+            headerRow.createCell(11).setCellValue(AdminConstants.SUB_VILLAGE_CODE);
+            Row dataRow = sheet.createRow(1);
+            dataRow.createCell(0).setCellValue("Sierra Leone");
+            dataRow.createCell(1).setCellValue("SL");
+            dataRow.createCell(2).setCellValue(divisionName != null ? divisionName : "");
+            dataRow.createCell(3).setCellValue(divisionCode != null ? divisionCode : "");
+            dataRow.createCell(4).setCellValue("Northern Region");
+            dataRow.createCell(5).setCellValue("NR01");
+            dataRow.createCell(6).setCellValue("Bombali");
+            dataRow.createCell(7).setCellValue("BOM");
+            dataRow.createCell(8).setCellValue("Bolgatanga Regional Hospital");
+            dataRow.createCell(9).setCellValue("V001");
+            dataRow.createCell(10).setCellValue("Sub Village 1");
+            dataRow.createCell(11).setCellValue(subVillageCode != null ? subVillageCode : "");
             workbook.write(fileOut);
         }
     }
@@ -1208,6 +1253,7 @@ class VillageServiceTest {
 
         Country country = TestDataProvider.getCountry();
         Map<String, Object> displayValues = new HashMap<>();
+        displayValues.put("division", "Division");
         displayValues.put("district", "Region");
         displayValues.put("chiefdom", "Chiefdom");
         displayValues.put("village", "Village");
@@ -1223,8 +1269,11 @@ class VillageServiceTest {
         try (org.apache.poi.ss.usermodel.Workbook wb = new XSSFWorkbook(new java.io.ByteArrayInputStream(actualFile))) {
             org.apache.poi.ss.usermodel.Sheet sheet = wb.getSheetAt(0);
             org.apache.poi.ss.usermodel.Row headerRow = sheet.getRow(0);
-            Assertions.assertEquals("Region", headerRow.getCell(2).getStringCellValue());
-            Assertions.assertEquals("Region code", headerRow.getCell(3).getStringCellValue());
+            // Community header order: Country, Country code, Division, Division code, District, District code, ...
+            Assertions.assertEquals("Division", headerRow.getCell(2).getStringCellValue());
+            Assertions.assertEquals("Division code", headerRow.getCell(3).getStringCellValue());
+            Assertions.assertEquals("Region", headerRow.getCell(4).getStringCellValue());
+            Assertions.assertEquals("Region code", headerRow.getCell(5).getStringCellValue());
         }
     }
 
@@ -1252,8 +1301,9 @@ class VillageServiceTest {
         try (org.apache.poi.ss.usermodel.Workbook wb = new XSSFWorkbook(new java.io.ByteArrayInputStream(actualFile))) {
             org.apache.poi.ss.usermodel.Sheet sheet = wb.getSheetAt(0);
             org.apache.poi.ss.usermodel.Row headerRow = sheet.getRow(0);
-            Assertions.assertEquals(AdminConstants.DISTRICT, headerRow.getCell(2).getStringCellValue());
-            Assertions.assertEquals(AdminConstants.DISTRICT + " code", headerRow.getCell(3).getStringCellValue());
+            // Community header order: Country, Country code, Division, Division code, District, District code, ...
+            Assertions.assertEquals(AdminConstants.DIVISION, headerRow.getCell(2).getStringCellValue());
+            Assertions.assertEquals(AdminConstants.DIVISION_CODE, headerRow.getCell(3).getStringCellValue());
         }
     }
 
@@ -1619,6 +1669,188 @@ class VillageServiceTest {
                 .orElse(savedOrgs.get(savedOrgs.size() - 1));
         assertEquals(200L, chiefdomOrganization.getParentOrganizationId(),
                 "New chiefdom organization must have parent_organization_id = district tenant_id from resolveParentTenantIdForNewRegion when no existing chiefdoms");
+    }
+
+    // --- Phase 3 unit tests: Division in upload/download ---
+
+    @Test
+    void downloadRegionFile_whenRegionDetailsHaveNullDivisionId_showsBlankDivisionCells() throws Exception {
+        Long countryId = 1L;
+        Map<String, Object> regionDetailsRow = new HashMap<>();
+        regionDetailsRow.put(AdminConstants.KEY_COUNTRY_ID, 1L);
+        regionDetailsRow.put(AdminConstants.KEY_DISTRICT_ID, 1L);
+        regionDetailsRow.put(AdminConstants.KEY_CHIEFDOM_ID, 1L);
+        regionDetailsRow.put(AdminConstants.KEY_VILLAGE_ID, 1L);
+        regionDetailsRow.put(AdminConstants.KEY_COUNTRY_NAME, "Sierra Leone");
+        regionDetailsRow.put(AdminConstants.KEY_DISTRICT_NAME, "Northern Region");
+        regionDetailsRow.put(AdminConstants.KEY_CHIEFDOM_NAME, "Bombali");
+        regionDetailsRow.put(AdminConstants.KEY_VILLAGE_NAME, "Bolgatanga Regional Hospital");
+        // No KEY_DIVISION_NAME, KEY_DIVISION_CODE, KEY_DIVISION_ID - legacy row with null division_id
+        List<Map<String, Object>> regionDetails = List.of(regionDetailsRow);
+        List<String> appTypes = List.of("COMMUNITY");
+
+        when(villageRepository.getRegionDetails(countryId)).thenReturn(regionDetails);
+        when(countryRepository.findByIdAndIsDeletedFalseAndIsActiveTrue(countryId)).thenReturn(null);
+
+        byte[] actualFile = villageService.downloadRegionFile(countryId, appTypes);
+
+        assertNotNull(actualFile);
+        try (Workbook wb = new XSSFWorkbook(new java.io.ByteArrayInputStream(actualFile))) {
+            Sheet sheet = wb.getSheetAt(0);
+            Row dataRow = sheet.getRow(1);
+            Assertions.assertNotNull(dataRow, "Download should have at least one data row");
+            String cell2 = dataRow.getCell(2) != null ? dataRow.getCell(2).toString().trim() : "";
+            String cell3 = dataRow.getCell(3) != null ? dataRow.getCell(3).toString().trim() : "";
+            Assertions.assertTrue(cell2.isEmpty(), "Division name cell (2) should be blank when division_id is null");
+            Assertions.assertTrue(cell3.isEmpty(), "Division code cell (3) should be blank when division_id is null");
+        }
+    }
+
+    @Test
+    void uploadRegionFile_withDivisionColumns_createsDivisionAndDistrictWithDivisionId() throws IOException {
+        VillageServiceImpl.clearDisplayValuesCache();
+        createTestExcelFileWithDivision("North", "N01", "V001");
+        File file = new File("src/test/resources/input.xlsx");
+        FileInputStream input = new FileInputStream(file);
+        MultipartFile multipartFile = new MockMultipartFile("file",
+                file.getName(), "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet", IOUtils.toByteArray(input));
+
+        List<String> appTypes = List.of("COMMUNITY");
+
+        Map<String, Object> displayValues = new HashMap<>();
+        displayValues.put("region", Map.of("s", "Country"));
+        displayValues.put("division", Map.of("s", "Division"));
+        displayValues.put("district", Map.of("s", "District"));
+        displayValues.put("chiefdom", Map.of("s", "Chiefdom"));
+        displayValues.put("village", Map.of("s", "Village"));
+        displayValues.put("subvillage", Map.of("s", "Sub Village"));
+        CountryDTO countryDTO = new CountryDTO();
+        countryDTO.setDisplayValues(displayValues);
+        when(countryService.getCountryDetails(any(SearchRequestDTO.class))).thenReturn(countryDTO);
+
+        // Minimal region details so setMetaData populates countryMap (Sierra Leone -> 1L); otherwise upload fails before handleDivision
+        Map<String, Object> countryOnlyRow = new HashMap<>();
+        countryOnlyRow.put(AdminConstants.KEY_COUNTRY_ID, 1L);
+        countryOnlyRow.put(AdminConstants.KEY_COUNTRY_NAME, "Sierra Leone");
+        when(villageRepository.getRegionDetails()).thenReturn(List.of(countryOnlyRow));
+        when(countryRepository.findByIdAndIsDeletedFalseAndIsActiveTrue(1L)).thenReturn(TestDataProvider.getCountry());
+        when(countryRepository.getRegionCodeByCountryId(anyLong())).thenReturn("SL");
+        when(divisionRepository.findByCountryIdAndNameIgnoreCaseAndIsDeletedFalseAndIsActiveTrue(1L, "North")).thenReturn(null);
+
+        com.mdtlabs.coreplatform.commonservice.common.model.entity.Division savedDivision =
+                new com.mdtlabs.coreplatform.commonservice.common.model.entity.Division("North", "N01", 1L, 100L);
+        savedDivision.setId(10L);
+        District savedDistrict = TestDataProvider.getDistrict();
+        savedDistrict.setId(1L);
+        savedDistrict.setDivisionId(10L);
+        Organization divisionOrg = new Organization(AdminConstants.FORM_NAME_DIVISION, "North", 1L);
+        divisionOrg.setId(100L);
+        Organization districtOrg = new Organization(AdminConstants.KEY_DISTRICT_NAME, "Northern Region", 100L);
+        districtOrg.setId(101L);
+
+        when(organizationRepository.save(any(Organization.class))).thenReturn(divisionOrg, districtOrg);
+        when(divisionRepository.save(any(com.mdtlabs.coreplatform.commonservice.common.model.entity.Division.class))).thenReturn(savedDivision);
+        when(districtRepository.save(any(District.class))).thenReturn(savedDistrict);
+        when(chiefdomRepository.save(any(Chiefdom.class))).thenReturn(TestDataProvider.getChiefdom());
+        when(villageRepository.save(any(Village.class))).thenReturn(TestDataProvider.getVillage());
+
+        try (MockedStatic<Logger> loggerMock = Mockito.mockStatic(Logger.class)) {
+            loggerMock.when(() -> Logger.logError(anyString())).then(inv -> null);
+            loggerMock.when(() -> Logger.logInfo(anyString())).then(inv -> null);
+            villageService.uploadRegionFile(multipartFile, appTypes, 1L);
+        }
+
+        ArgumentCaptor<com.mdtlabs.coreplatform.commonservice.common.model.entity.Division> divisionCaptor =
+                ArgumentCaptor.forClass(com.mdtlabs.coreplatform.commonservice.common.model.entity.Division.class);
+        verify(divisionRepository).save(divisionCaptor.capture());
+        assertEquals("North", divisionCaptor.getValue().getName());
+        assertEquals("N01", divisionCaptor.getValue().getCode());
+        assertEquals(1L, divisionCaptor.getValue().getCountryId());
+
+        ArgumentCaptor<District> districtCaptor = ArgumentCaptor.forClass(District.class);
+        verify(districtRepository, atLeast(1)).save(districtCaptor.capture());
+        District saved = districtCaptor.getValue();
+        Assertions.assertNotNull(saved.getDivisionId(), "District should be saved with divisionId when upload row has Division");
+        assertEquals(10L, saved.getDivisionId());
+    }
+
+    @Test
+    void uploadRegionFile_reUploadWithDivision_updatesExistingDistrictWithNullDivisionId() throws IOException {
+        VillageServiceImpl.clearDisplayValuesCache();
+        createTestExcelFileWithDivision("North", "N01", "V001");
+        File file = new File("src/test/resources/input.xlsx");
+        FileInputStream input = new FileInputStream(file);
+        MultipartFile multipartFile = new MockMultipartFile("file",
+                file.getName(), "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet", IOUtils.toByteArray(input));
+
+        Map<String, Object> displayValues = new HashMap<>();
+        displayValues.put("region", Map.of("s", "Country"));
+        displayValues.put("division", Map.of("s", "Division"));
+        displayValues.put("district", Map.of("s", "District"));
+        displayValues.put("chiefdom", Map.of("s", "Chiefdom"));
+        displayValues.put("village", Map.of("s", "Village"));
+        displayValues.put("subvillage", Map.of("s", "Sub Village"));
+        CountryDTO countryDTO = new CountryDTO();
+        countryDTO.setDisplayValues(displayValues);
+        when(countryService.getCountryDetails(any(SearchRequestDTO.class))).thenReturn(countryDTO);
+
+        Map<String, Object> legacyRow = new HashMap<>();
+        legacyRow.put(AdminConstants.KEY_COUNTRY_ID, 1L);
+        legacyRow.put(AdminConstants.KEY_COUNTRY_NAME, "Sierra Leone");
+        legacyRow.put(AdminConstants.KEY_COUNTRY_TENANT_ID, 100L);
+        legacyRow.put(AdminConstants.KEY_DISTRICT_ID, 5L);
+        legacyRow.put(AdminConstants.KEY_DISTRICT_NAME, "Northern Region");
+        legacyRow.put(AdminConstants.KEY_DISTRICT_CODE, "NR01");
+        legacyRow.put(AdminConstants.KEY_DISTRICT_TENANT_ID, 50L);
+        legacyRow.put(AdminConstants.KEY_CHIEFDOM_ID, 1L);
+        legacyRow.put(AdminConstants.KEY_CHIEFDOM_NAME, "Bombali");
+        legacyRow.put(AdminConstants.KEY_CHIEFDOM_TENANT_ID, 3L);
+        legacyRow.put(AdminConstants.KEY_VILLAGE_ID, 1L);
+        legacyRow.put(AdminConstants.KEY_VILLAGE_NAME, "Bolgatanga Regional Hospital");
+        legacyRow.put(AdminConstants.KEY_VILLAGE_CODE, "V001");
+        // No KEY_DIVISION_ID / KEY_DIVISION_NAME - legacy district with null division_id
+        List<Map<String, Object>> regionDetails = List.of(legacyRow);
+        List<String> appTypes = List.of("COMMUNITY");
+
+        when(villageRepository.getRegionDetails()).thenReturn(regionDetails);
+        when(countryRepository.findByIdAndIsDeletedFalseAndIsActiveTrue(1L)).thenReturn(TestDataProvider.getCountry());
+        when(countryRepository.getRegionCodeByCountryId(anyLong())).thenReturn("SL");
+        when(divisionRepository.findByCountryIdAndNameIgnoreCaseAndIsDeletedFalseAndIsActiveTrue(1L, "North")).thenReturn(null);
+
+        com.mdtlabs.coreplatform.commonservice.common.model.entity.Division savedDivision =
+                new com.mdtlabs.coreplatform.commonservice.common.model.entity.Division("North", "N01", 1L, 100L);
+        savedDivision.setId(10L);
+        District existingDistrict = TestDataProvider.getDistrict();
+        existingDistrict.setId(5L);
+        existingDistrict.setDivisionId(null);
+        existingDistrict.setName("Northern Region");
+        existingDistrict.setCode("NR01");
+
+        Organization divisionOrg = new Organization(AdminConstants.FORM_NAME_DIVISION, "North", 1L);
+        divisionOrg.setId(100L);
+        when(organizationRepository.save(any(Organization.class))).thenReturn(divisionOrg);
+        when(divisionRepository.save(any(com.mdtlabs.coreplatform.commonservice.common.model.entity.Division.class))).thenReturn(savedDivision);
+        when(districtRepository.findById(5L)).thenReturn(java.util.Optional.of(existingDistrict));
+        when(districtRepository.save(any(District.class))).thenAnswer(inv -> {
+            District d = inv.getArgument(0);
+            d.setId(5L);
+            return d;
+        });
+        when(chiefdomRepository.save(any(Chiefdom.class))).thenReturn(TestDataProvider.getChiefdom());
+        when(villageRepository.save(any(Village.class))).thenReturn(TestDataProvider.getVillage());
+
+        try (MockedStatic<Logger> loggerMock = Mockito.mockStatic(Logger.class)) {
+            loggerMock.when(() -> Logger.logError(anyString())).then(inv -> null);
+            loggerMock.when(() -> Logger.logInfo(anyString())).then(inv -> null);
+            villageService.uploadRegionFile(multipartFile, appTypes, 1L);
+        }
+
+        ArgumentCaptor<District> districtCaptor = ArgumentCaptor.forClass(District.class);
+        verify(districtRepository).save(districtCaptor.capture());
+        District updated = districtCaptor.getValue();
+        Assertions.assertNotNull(updated.getDivisionId(), "Re-upload with Division should set division_id on existing district");
+        assertEquals(10L, updated.getDivisionId());
+        assertEquals(5L, updated.getId());
     }
 
 }

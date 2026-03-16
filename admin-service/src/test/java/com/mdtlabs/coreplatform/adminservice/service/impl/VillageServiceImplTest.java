@@ -27,6 +27,7 @@ import org.mockito.junit.jupiter.MockitoExtension;
 import com.mdtlabs.coreplatform.adminservice.repository.ChiefdomRepository;
 import com.mdtlabs.coreplatform.adminservice.repository.CountryRepository;
 import com.mdtlabs.coreplatform.adminservice.repository.DistrictRepository;
+import com.mdtlabs.coreplatform.adminservice.repository.DivisionRepository;
 import com.mdtlabs.coreplatform.adminservice.repository.SubVillageRepository;
 import com.mdtlabs.coreplatform.adminservice.repository.VillageRepository;
 import com.mdtlabs.coreplatform.adminservice.service.SubVillageService;
@@ -48,6 +49,8 @@ class VillageServiceImplTest {
     private CountryRepository countryRepository;
     @Mock
     private DistrictRepository districtRepository;
+    @Mock
+    private DivisionRepository divisionRepository;
     @Mock
     private OrganizationRepository organizationRepository;
     @Mock
