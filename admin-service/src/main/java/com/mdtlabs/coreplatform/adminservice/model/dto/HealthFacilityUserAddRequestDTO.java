@@ -2,6 +2,7 @@ package com.mdtlabs.coreplatform.adminservice.model.dto;
 
 import java.util.List;
 
+import com.fasterxml.jackson.annotation.JsonAlias;
 import com.fasterxml.jackson.annotation.JsonUnwrapped;
 import jakarta.validation.Valid;
 import lombok.Data;
@@ -40,4 +41,19 @@ public class HealthFacilityUserAddRequestDTO {
      * Can be an empty list (SK with no shebikas).
      */
     private List<@Valid ShasthyaShebikaItemDTO> shasthyaShebikas;
+
+    /**
+     * Branch IDs to assign to the user (user_branch table). When sent at request root,
+     * the controller merges this into the user before calling the user service.
+     * <p>
+     * Semantics for update flows:
+     * <ul>
+     *     <li>{@code null} &rarr; do not change existing branch assignment</li>
+     *     <li>empty list ({@code []}) &rarr; assign no branches / clear existing branch assignment</li>
+     * </ul>
+     * Validation of branch IDs (existence and tenant ownership) is handled by downstream
+     * user/branch services.
+     */
+    @JsonAlias({"branch_ids", "branches"})
+    private List<Long> branchIds;
 }

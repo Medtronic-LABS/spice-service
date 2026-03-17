@@ -96,6 +96,23 @@ public class AdminController {
     }
 
     /**
+     * Merges optional root-level {@code branchIds} from {@link HealthFacilityUserAddRequestDTO}
+     * into the given {@link UserRequestDTO} before delegating to the user service.
+     * <p>
+     * Semantics: {@code null} means "do not change branch assignment", an empty list
+     * ({@code []}) means "assign no branches / clear existing branch assignment".
+     * </p>
+     *
+     * @param request source request that may contain {@code branchIds} at root level
+     * @param user    target user DTO whose {@code branchIds} will be updated when non-null
+     */
+    private void mergeBranchIdsFromRequest(HealthFacilityUserAddRequestDTO request, UserRequestDTO user) {
+        if (request.getBranchIds() != null) {
+            user.setBranchIds(request.getBranchIds());
+        }
+    }
+
+    /**
      * Add a new country.
      * <p>
      * This endpoint handles the creation of a new country entity based on the provided country details.
@@ -207,6 +224,11 @@ public class AdminController {
      * each user is added to the facility. For any user with {@code shasthyaShebikas}, the same flow as
      * POST /shasthya-shebika/kormi-with-shebikas is used (create Shasthya Kormi + Shasthya Shebikas).
      * </p>
+     * <p>
+     * When a {@link HealthFacilityUserAddRequestDTO} contains {@code branchIds} at root level,
+     * those IDs are merged into the nested {@link UserRequestDTO} before calling the user service
+     * (same null/empty semantics as other user-add/update entry points).
+     * </p>
      *
      * @param request The request: facility fields at root and optional {@code userAddRequests} for users to add (with optional shebikas per user).
      * @return The created {@link HealthFacility} entity.
@@ -226,6 +248,7 @@ public class AdminController {
                 }
                 UserRequestDTO user = userAdd.getUser();
                 user.setTenantId(tenantId);
+                mergeBranchIdsFromRequest(userAdd, user);
                 if (userAdd.getShasthyaShebikas() != null) {
                     ShasthyaKormiWithShebikasResponseDTO kormiResult = createOrUpdateKormiWithShebikas(user, userAdd.getShasthyaShebikas());
                     if (kormiResult != null && kormiResult.getShasthyaKormi() != null && kormiResult.getShasthyaKormi().getId() != null) {
@@ -361,6 +384,10 @@ public class AdminController {
      * When the request includes {@code shasthyaShebikas} (Shasthya Kormi with Shebikas flow), the same logic as
      * POST /shasthya-shebika/kormi-with-shebikas is used: the SK user is created/updated and the listed Shasthya Shebikas (SS)
      * are created/updated. The response returns the created/updated user (Kormi).
+     * Optional root-level {@code branchIds} (or {@code branch_ids} / {@code branches}) are
+     * merged into the nested {@link UserRequestDTO} before calling the user service. Semantics:
+     * {@code null} means "do not change branch assignment"; an empty list means "assign no
+     * branches / clear existing branch assignment".
      * </p>
      *
      * @param request The request: user fields at root (backward compatible) and optional {@code shasthyaShebikas} for SK flow.
@@ -374,6 +401,7 @@ public class AdminController {
             throw new BadRequestException(1011, "User details are required");
         }
         UserRequestDTO user = request.getUser();
+        mergeBranchIdsFromRequest(request, user);
         boolean skFlow = request.getShasthyaShebikas() != null;
         int shebikaCount = skFlow ? request.getShasthyaShebikas().size() : 0;
         Logger.logInfo("healthfacility/user-add: flow=" + (skFlow ? "Kormi-with-Shebikas" : "plain user-add")
@@ -414,6 +442,10 @@ public class AdminController {
      * PUT /shasthya-shebika/kormi-with-shebikas is used: the SK user is updated and shebikas are synced (add/update/delete
      * per Kormi). Items in the list with {@code id} are updated; items without {@code id} are created; existing shebikas
      * for this Kormi not in the list are soft-deleted.
+     * Optional root-level {@code branchIds} (or {@code branch_ids} / {@code branches}) are
+     * merged into the nested {@link UserRequestDTO} before calling the user service. Semantics:
+     * {@code null} means "do not change branch assignment"; an empty list means "assign no
+     * branches / clear existing branch assignment".
      * </p>
      *
      * @param request The request: user fields at root (backward compatible) and optional {@code shasthyaShebikas} for SK flow.
@@ -426,6 +458,7 @@ public class AdminController {
             throw new BadRequestException(1011, "User details are required");
         }
         UserRequestDTO user = request.getUser();
+        mergeBranchIdsFromRequest(request, user);
         if (request.getShasthyaShebikas() != null) {
             ShasthyaKormiWithShebikasResponseDTO result = createOrUpdateKormiWithShebikas(user, request.getShasthyaShebikas());
             return new SuccessResponse<>(SuccessCode.USER_UPDATE, result.getShasthyaKormi(), HttpStatus.OK);

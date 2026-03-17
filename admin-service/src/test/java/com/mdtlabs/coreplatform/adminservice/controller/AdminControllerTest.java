@@ -12,6 +12,7 @@ import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
+import org.mockito.ArgumentCaptor;
 import org.modelmapper.ModelMapper;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
@@ -207,7 +208,7 @@ class AdminControllerTest {
     }
 
     @Test
-    void addHealthFacility_withUserAddRequests_withoutShebikas() {
+    void addHealthFacility_withUserAddRequests_withoutShebikas_mergesTenantAndBranchIds() {
         HealthFacilityRequestDTO facilityRequest = new HealthFacilityRequestDTO();
         HealthFacility healthFacility = new HealthFacility();
         healthFacility.setTenantId(TestConstants.ONE);
@@ -217,6 +218,8 @@ class AdminControllerTest {
         HealthFacilityUserAddRequestDTO userAdd = new HealthFacilityUserAddRequestDTO();
         userAdd.setUser(userRequest);
         userAdd.setShasthyaShebikas(null);
+        List<Long> branchIds = List.of(2L, 3L);
+        userAdd.setBranchIds(branchIds);
 
         CreateHealthFacilityRequestDTO request = new CreateHealthFacilityRequestDTO();
         request.setFacility(facilityRequest);
@@ -232,7 +235,12 @@ class AdminControllerTest {
         assertEquals(healthFacility, response);
         assertEquals(TestConstants.ONE, healthFacility.getTenantId());
         verify(healthFacilityService, times(1)).createHealthFacility(facilityRequest);
-        verify(healthFacilityService, times(1)).addHealthFacilityUser(any(UserRequestDTO.class));
+
+        ArgumentCaptor<UserRequestDTO> userCaptor = ArgumentCaptor.forClass(UserRequestDTO.class);
+        verify(healthFacilityService, times(1)).addHealthFacilityUser(userCaptor.capture());
+        UserRequestDTO capturedUser = userCaptor.getValue();
+        assertEquals(TestConstants.ONE, capturedUser.getTenantId());
+        assertEquals(branchIds, capturedUser.getBranchIds());
     }
 
     @Test
@@ -337,19 +345,43 @@ class AdminControllerTest {
         addRequest.setUser(request);
         addRequest.setShasthyaShebikas(null);
 
-        when(healthFacilityService.addHealthFacilityUser(request)).thenReturn(userResponse);
+        when(healthFacilityService.addHealthFacilityUser(any(UserRequestDTO.class))).thenReturn(userResponse);
 
         SuccessResponse<UserResponseDTO> response = adminController.addHealthFacilityUser(addRequest);
         assertNotNull(response);
         assertEquals(HttpStatus.CREATED, response.getStatusCode());
         assertNotNull(((SuccessMessage<UserResponseDTO>) response.getBody()).getEntity());
         assertEquals(userResponse, ((SuccessMessage<UserResponseDTO>) response.getBody()).getEntity());
+
         request.setTenantId(TestConstants.ONE);
         response = adminController.addHealthFacilityUser(addRequest);
         assertNotNull(response);
         assertEquals(HttpStatus.CREATED, response.getStatusCode());
         assertNotNull(((SuccessMessage<UserResponseDTO>) response.getBody()).getEntity());
         assertEquals(userResponse, ((SuccessMessage<UserResponseDTO>) response.getBody()).getEntity());
+    }
+
+    @Test
+    void addHealthFacilityUser_withBranchIds_mergesIntoUser() {
+        UserRequestDTO request = new UserRequestDTO();
+        UserResponseDTO userResponse = new UserResponseDTO();
+        HealthFacilityUserAddRequestDTO addRequest = new HealthFacilityUserAddRequestDTO();
+        addRequest.setUser(request);
+        addRequest.setShasthyaShebikas(null);
+        List<Long> branchIds = List.of(1L, 2L);
+        addRequest.setBranchIds(branchIds);
+
+        when(healthFacilityService.addHealthFacilityUser(any(UserRequestDTO.class))).thenReturn(userResponse);
+
+        SuccessResponse<UserResponseDTO> response = adminController.addHealthFacilityUser(addRequest);
+
+        assertNotNull(response);
+        assertEquals(HttpStatus.CREATED, response.getStatusCode());
+
+        ArgumentCaptor<UserRequestDTO> captor = ArgumentCaptor.forClass(UserRequestDTO.class);
+        verify(healthFacilityService, times(1)).addHealthFacilityUser(captor.capture());
+        UserRequestDTO captured = captor.getValue();
+        assertEquals(branchIds, captured.getBranchIds());
     }
 
     @Test
@@ -381,13 +413,35 @@ class AdminControllerTest {
         updateRequest.setUser(request);
         updateRequest.setShasthyaShebikas(null);
 
-        when(healthFacilityService.updateHealthFacilityUser(request)).thenReturn(userResponse);
+        when(healthFacilityService.updateHealthFacilityUser(any(UserRequestDTO.class))).thenReturn(userResponse);
 
         SuccessResponse<UserResponseDTO> response = adminController.updateHealthfacilityAdmin(updateRequest);
         assertNotNull(response);
         assertEquals(HttpStatus.OK, response.getStatusCode());
         assertNotNull(((SuccessMessage<UserResponseDTO>) response.getBody()).getEntity());
         assertEquals(userResponse, ((SuccessMessage<UserResponseDTO>) response.getBody()).getEntity());
+    }
+
+    @Test
+    void updateHealthfacilityAdmin_withBranchIds_mergesIntoUser() {
+        UserRequestDTO request = new UserRequestDTO();
+        UserResponseDTO userResponse = new UserResponseDTO();
+        HealthFacilityUserAddRequestDTO updateRequest = new HealthFacilityUserAddRequestDTO();
+        updateRequest.setUser(request);
+        updateRequest.setShasthyaShebikas(null);
+        List<Long> branchIds = List.of(5L, 6L);
+        updateRequest.setBranchIds(branchIds);
+
+        when(healthFacilityService.updateHealthFacilityUser(any(UserRequestDTO.class))).thenReturn(userResponse);
+
+        SuccessResponse<UserResponseDTO> response = adminController.updateHealthfacilityAdmin(updateRequest);
+        assertNotNull(response);
+        assertEquals(HttpStatus.OK, response.getStatusCode());
+
+        ArgumentCaptor<UserRequestDTO> captor = ArgumentCaptor.forClass(UserRequestDTO.class);
+        verify(healthFacilityService, times(1)).updateHealthFacilityUser(captor.capture());
+        UserRequestDTO captured = captor.getValue();
+        assertEquals(branchIds, captured.getBranchIds());
     }
 
     @Test
