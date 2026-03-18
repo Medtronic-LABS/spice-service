@@ -522,8 +522,10 @@ public class VillageServiceImpl implements VillageService {
             }
             
             updateOrganization(org, regionId);
-            updateMap(regions, regionName.toLowerCase(), regionId, regionCode, org.getId());
-            createMap(regionMap, parentName.toLowerCase(), regionName.toLowerCase(), regionId, regionCode, org.getId());
+            // Store the *parent's* tenant id in metadata maps so sibling creation resolves correct parent org.
+            // (org.getId() is this region's tenant id and must NOT be used as "parentTenantId".)
+            updateMap(regions, regionName.toLowerCase(), regionId, regionCode, parentTenantId);
+            createMap(regionMap, parentName.toLowerCase(), regionName.toLowerCase(), regionId, regionCode, parentTenantId);
         }
 
         return regionId;
@@ -601,7 +603,8 @@ public class VillageServiceImpl implements VillageService {
         district = districtRepository.save(district);
         updateOrganization(org, district.getId());
         Map<String, Map<String, Object>> inner = countryDistrict.computeIfAbsent(countryKey, k -> new HashMap<>());
-        updateMap(inner, districtKey, district.getId(), districtCode != null ? districtCode : Constants.EMPTY, org.getId());
+        // Store country tenant id as the parent tenant id for district entries.
+        updateMap(inner, districtKey, district.getId(), districtCode != null ? districtCode : Constants.EMPTY, parentTenantId);
         if (inner.get(districtKey) != null) {
             inner.get(districtKey).put(AdminConstants.KEY_DIVISION_ID, divisionId);
         }
