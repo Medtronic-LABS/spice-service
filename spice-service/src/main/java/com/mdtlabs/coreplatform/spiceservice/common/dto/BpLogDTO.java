@@ -58,4 +58,10 @@ public class BpLogDTO {
     private BioDataDTO bioData;
 
     private BioMetricsDTO bioMetrics;
+
+    private Double weight;  
+
+    private Double height;
+
+    private Double bmi;
 }

@@ -13,5 +13,19 @@ import lombok.Data;
 public class NCDDTO {
 
     private NCDDetails ncdDetails;
+    
     private SignsAndSymptomsDTO signsAndSymptoms;
+    
+    private String bmiCategory;
+    
+    private BpLogDTO bpLog;
+    
+    private GlucoseLogDTO glucoseLog;
+    
+    private SymptomsLogDTO symptomsLog;
+
+    private String cvdRiskLevel;
+
+    private Integer cvdRiskScore;
 }
+  

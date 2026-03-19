@@ -46,6 +46,7 @@ public class Constants {
     public static final String STILL_BIRTH = "Still Birth";
     public static final String OTHER_SYMPTOMS = "OTHER_SYMPTOMS";
     public static final String FAMILY_PLANNING = "FAMILY_PLANNING";
+    public static final String EYE_CARE = "EYE_CARE";
     public static final String HIV = "HIV";
     public static final String HTS = "HTS";
     public static final String TOTAL_COUNT = "totalCount";
@@ -219,6 +220,7 @@ public class Constants {
     public static final String META_RISK_ALGORITHM = "RiskAlgorithm";
     public static final String META_CODE_DETAILS_REDIS_KEY = "metaCodeDetails";
     public static final String STATUS = "status";
+    public static final String META_GLUCOSE_TYPES = "GlucoseTypes";
 
 
 

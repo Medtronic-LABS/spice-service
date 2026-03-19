@@ -612,10 +612,7 @@ public class StaticDataServiceImpl implements StaticDataService {
                     response.setDosageFrequencies(dataMap.get(Constants.META_DOSAGE_FREQUENCY));
                     break;
                 case Constants.META_RISK_ALGORITHM:
-                    response.setCvdRiskAlgorithms(dataMap.get(Constants.META_RISK_ALGORITHM).stream()
-                            .filter(risk -> Objects.equals(risk.getCountryId(),
-                                    UserContextHolder.getUserDto().getCountry().getId()))
-                            .findFirst().get().getCvdRiskAlgorithm());
+                    response.setCvdRiskAlgorithms(getCvdRiskAlgorithms(dataMap.get(Constants.META_RISK_ALGORITHM)));
                     break;
 
                 default:
@@ -623,6 +620,48 @@ public class StaticDataServiceImpl implements StaticDataService {
             }
         }
         return response;
+    }
+
+    /**
+     * Get CVD Risk Algorithms
+     *
+     * @param riskAlgorithms List of MetaDataDTO
+     * @return Map<String, Object>
+     */
+    private Map<String, Object> getCvdRiskAlgorithms(List<MetaDataDTO> riskAlgorithms) {
+        if (riskAlgorithms == null || riskAlgorithms.isEmpty()) {
+            return new HashMap<>();
+        }
+
+        MetaDataDTO selectedMeta = null;
+
+        if (UserContextHolder.getUserDto() != null
+                && UserContextHolder.getUserDto().getCountry() != null
+                && UserContextHolder.getUserDto().getCountry().getId() != null) {
+            final Long countryId = UserContextHolder.getUserDto().getCountry().getId();
+            selectedMeta = riskAlgorithms.stream()
+                    .filter(risk -> Objects.equals(risk.getCountryId(), countryId))
+                    .findFirst()
+                    .orElse(null);
+        }
+
+        if (selectedMeta == null) {
+            selectedMeta = riskAlgorithms.stream().findFirst().orElse(null);
+        }
+
+        Map<String, Object> cvdRiskAlgorithms =
+                selectedMeta != null ? selectedMeta.getCvdRiskAlgorithm() : null;
+
+        if (cvdRiskAlgorithms == null || cvdRiskAlgorithms.isEmpty()) {
+            for (MetaDataDTO meta : riskAlgorithms) {
+                if (meta.getCvdRiskAlgorithm() != null && !meta.getCvdRiskAlgorithm().isEmpty()) {
+                    cvdRiskAlgorithms = meta.getCvdRiskAlgorithm();
+                    break;
+                }
+            }
+        }
+
+        return cvdRiskAlgorithms == null ? new HashMap<>() : cvdRiskAlgorithms;
     }
 
     /**

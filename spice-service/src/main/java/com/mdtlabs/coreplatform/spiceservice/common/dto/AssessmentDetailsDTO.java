@@ -32,6 +32,8 @@ public class AssessmentDetailsDTO {
 
     private NCDDTO ncd;
 
+    private EyeCareDTO eyeCare;
+
     private PwProfileDTO pwProfile;
 
     private PregnancyOutcomeDTO pregnancyOutcome;
