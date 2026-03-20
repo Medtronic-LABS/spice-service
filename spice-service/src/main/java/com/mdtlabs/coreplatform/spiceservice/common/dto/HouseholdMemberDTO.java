@@ -96,6 +96,10 @@ public class HouseholdMemberDTO {
     /** Local/offline guardian id when household not yet synced; resolved to guardianFhirId in batch sync. */
     private Long guardianId;
 
+    private Long createdAt;
+
+    private Long updatedAt;
+
     //to add
      private String subVillageId;
 

@@ -62,4 +62,8 @@ public class HouseholdDTO {
     //to add
     private Long shasthyaShebikaId;
 
+    private Long createdAt;
+
+    private Long updatedAt;
+
 }
