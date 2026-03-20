@@ -1050,5 +1050,315 @@ class StaticDataServiceTest {
         Assertions.assertEquals(3, response.get(2).getDisplayOrder());
     }
 
+    // -----------------------------------------------------------------------
+    // distinctNonNullVillageIds
+    // -----------------------------------------------------------------------
+
+    @Test
+    void distinctNonNullVillageIds_nullCollection_returnsEmpty() {
+        List<Long> result = ReflectionTestUtils.invokeMethod(staticDataService,
+                "distinctNonNullVillageIds", (Object) null);
+        Assertions.assertNotNull(result);
+        Assertions.assertTrue(result.isEmpty());
+    }
+
+    @Test
+    void distinctNonNullVillageIds_emptyCollection_returnsEmpty() {
+        List<Long> result = ReflectionTestUtils.invokeMethod(staticDataService,
+                "distinctNonNullVillageIds", new ArrayList<>());
+        Assertions.assertNotNull(result);
+        Assertions.assertTrue(result.isEmpty());
+    }
+
+    @Test
+    void distinctNonNullVillageIds_filtersNullIdsAndDeduplicates() {
+        com.mdtlabs.coreplatform.commonservice.common.model.dto.VillageDTO v1 =
+                new com.mdtlabs.coreplatform.commonservice.common.model.dto.VillageDTO();
+        v1.setId(1L);
+        com.mdtlabs.coreplatform.commonservice.common.model.dto.VillageDTO v2 =
+                new com.mdtlabs.coreplatform.commonservice.common.model.dto.VillageDTO();
+        v2.setId(2L);
+        com.mdtlabs.coreplatform.commonservice.common.model.dto.VillageDTO vDup =
+                new com.mdtlabs.coreplatform.commonservice.common.model.dto.VillageDTO();
+        vDup.setId(1L); // duplicate of v1
+        com.mdtlabs.coreplatform.commonservice.common.model.dto.VillageDTO vNull =
+                new com.mdtlabs.coreplatform.commonservice.common.model.dto.VillageDTO();
+        vNull.setId(null);
+
+        List<Long> result = ReflectionTestUtils.invokeMethod(staticDataService,
+                "distinctNonNullVillageIds", List.of(v1, v2, vDup, vNull));
+
+        Assertions.assertNotNull(result);
+        Assertions.assertEquals(2, result.size());
+        Assertions.assertTrue(result.containsAll(List.of(1L, 2L)));
+    }
+
+    // -----------------------------------------------------------------------
+    // deduplicateVillagesById
+    // -----------------------------------------------------------------------
+
+    @Test
+    void deduplicateVillagesById_nullInput_returnsEmpty() {
+        List<com.mdtlabs.coreplatform.commonservice.common.model.dto.VillageDTO> result =
+                ReflectionTestUtils.invokeMethod(staticDataService,
+                        "deduplicateVillagesById", (Object) null, (Object) null);
+        Assertions.assertNotNull(result);
+        Assertions.assertTrue(result.isEmpty());
+    }
+
+    @Test
+    void deduplicateVillagesById_emptyInput_returnsEmpty() {
+        List<com.mdtlabs.coreplatform.commonservice.common.model.dto.VillageDTO> result =
+                ReflectionTestUtils.invokeMethod(staticDataService,
+                        "deduplicateVillagesById", new ArrayList<>(), (Object) null);
+        Assertions.assertNotNull(result);
+        Assertions.assertTrue(result.isEmpty());
+    }
+
+    @Test
+    void deduplicateVillagesById_withVillageIds_preservesOrderAndDeduplicates() {
+        com.mdtlabs.coreplatform.commonservice.common.model.dto.VillageDTO v1 =
+                new com.mdtlabs.coreplatform.commonservice.common.model.dto.VillageDTO();
+        v1.setId(1L);
+        com.mdtlabs.coreplatform.commonservice.common.model.dto.VillageDTO v2 =
+                new com.mdtlabs.coreplatform.commonservice.common.model.dto.VillageDTO();
+        v2.setId(2L);
+        com.mdtlabs.coreplatform.commonservice.common.model.dto.VillageDTO v1Dup =
+                new com.mdtlabs.coreplatform.commonservice.common.model.dto.VillageDTO();
+        v1Dup.setId(1L); // duplicate
+
+        List<Long> orderedIds = List.of(2L, 1L); // desired order: v2 first
+        List<com.mdtlabs.coreplatform.commonservice.common.model.dto.VillageDTO> result =
+                ReflectionTestUtils.invokeMethod(staticDataService,
+                        "deduplicateVillagesById", List.of(v1, v2, v1Dup), orderedIds);
+
+        Assertions.assertNotNull(result);
+        Assertions.assertEquals(2, result.size());
+        Assertions.assertEquals(2L, result.get(0).getId()); // v2 comes first per orderedIds
+        Assertions.assertEquals(1L, result.get(1).getId());
+    }
+
+    @Test
+    void deduplicateVillagesById_noVillageIds_returnsFallbackWithoutOrder() {
+        com.mdtlabs.coreplatform.commonservice.common.model.dto.VillageDTO v1 =
+                new com.mdtlabs.coreplatform.commonservice.common.model.dto.VillageDTO();
+        v1.setId(10L);
+        com.mdtlabs.coreplatform.commonservice.common.model.dto.VillageDTO v2 =
+                new com.mdtlabs.coreplatform.commonservice.common.model.dto.VillageDTO();
+        v2.setId(20L);
+        com.mdtlabs.coreplatform.commonservice.common.model.dto.VillageDTO v1Dup =
+                new com.mdtlabs.coreplatform.commonservice.common.model.dto.VillageDTO();
+        v1Dup.setId(10L); // duplicate
+
+        List<com.mdtlabs.coreplatform.commonservice.common.model.dto.VillageDTO> result =
+                ReflectionTestUtils.invokeMethod(staticDataService,
+                        "deduplicateVillagesById", List.of(v1, v2, v1Dup), (Object) null);
+
+        Assertions.assertNotNull(result);
+        Assertions.assertEquals(2, result.size());
+        Assertions.assertTrue(result.stream().anyMatch(v -> v.getId().equals(10L)));
+        Assertions.assertTrue(result.stream().anyMatch(v -> v.getId().equals(20L)));
+    }
+
+    @Test
+    void deduplicateVillagesById_skipsVillagesWithNullId() {
+        com.mdtlabs.coreplatform.commonservice.common.model.dto.VillageDTO vNull =
+                new com.mdtlabs.coreplatform.commonservice.common.model.dto.VillageDTO();
+        vNull.setId(null);
+        com.mdtlabs.coreplatform.commonservice.common.model.dto.VillageDTO v1 =
+                new com.mdtlabs.coreplatform.commonservice.common.model.dto.VillageDTO();
+        v1.setId(5L);
+
+        List<com.mdtlabs.coreplatform.commonservice.common.model.dto.VillageDTO> result =
+                ReflectionTestUtils.invokeMethod(staticDataService,
+                        "deduplicateVillagesById", List.of(vNull, v1), (Object) null);
+
+        Assertions.assertEquals(1, result.size());
+        Assertions.assertEquals(5L, result.get(0).getId());
+    }
+
+    // -----------------------------------------------------------------------
+    // resolveVillageIds(UserResponseDTO, Set<VillageDTO>)
+    // ReflectionTestUtils cannot locate this method when a HashSet is passed
+    // because it resolves by runtime type (HashSet != Set). Use getDeclaredMethods
+    // to find it explicitly by name and parameter count, then invoke directly.
+    // -----------------------------------------------------------------------
+
+    @SuppressWarnings("unchecked")
+    private List<Long> invokeResolveVillageIds(
+            UserResponseDTO userResponse,
+            Set<com.mdtlabs.coreplatform.commonservice.common.model.dto.VillageDTO> villages) {
+        try {
+            java.lang.reflect.Method m = Arrays.stream(
+                    com.mdtlabs.coreplatform.spiceservice.staticdata.service.impl.StaticDataServiceImpl.class
+                            .getDeclaredMethods())
+                    .filter(method -> "resolveVillageIds".equals(method.getName())
+                            && method.getParameterCount() == 2)
+                    .findFirst()
+                    .orElseThrow(() -> new IllegalStateException("resolveVillageIds not found"));
+            m.setAccessible(true);
+            return (List<Long>) m.invoke(staticDataService, userResponse, villages);
+        } catch (java.lang.reflect.InvocationTargetException e) {
+            throw new RuntimeException(e.getCause());
+        } catch (Exception e) {
+            throw new RuntimeException(e);
+        }
+    }
+
+    @Test
+    void resolveVillageIds_nullUserResponse_returnsEmpty() {
+        List<Long> result = invokeResolveVillageIds(null, new HashSet<>());
+        Assertions.assertNotNull(result);
+        Assertions.assertTrue(result.isEmpty());
+    }
+
+    @Test
+    void resolveVillageIds_userResponseWithNoVillages_returnsEmpty() {
+        UserResponseDTO dto = new UserResponseDTO();
+        dto.setVillages(null);
+        List<Long> result = invokeResolveVillageIds(dto, new HashSet<>());
+        Assertions.assertNotNull(result);
+        Assertions.assertTrue(result.isEmpty());
+    }
+
+    @Test
+    void resolveVillageIds_userResponseWithVillages_returnsDistinctIds() {
+        com.mdtlabs.coreplatform.commonservice.common.model.dto.VillageDTO v1 =
+                new com.mdtlabs.coreplatform.commonservice.common.model.dto.VillageDTO();
+        v1.setId(3L);
+        com.mdtlabs.coreplatform.commonservice.common.model.dto.VillageDTO v2 =
+                new com.mdtlabs.coreplatform.commonservice.common.model.dto.VillageDTO();
+        v2.setId(4L);
+        com.mdtlabs.coreplatform.commonservice.common.model.dto.VillageDTO vDup =
+                new com.mdtlabs.coreplatform.commonservice.common.model.dto.VillageDTO();
+        vDup.setId(3L);
+        UserResponseDTO dto = new UserResponseDTO();
+        dto.setVillages(List.of(v1, v2, vDup));
+
+        List<Long> result = invokeResolveVillageIds(dto, new HashSet<>());
+
+        Assertions.assertEquals(2, result.size());
+        Assertions.assertTrue(result.containsAll(List.of(3L, 4L)));
+    }
+
+    // -----------------------------------------------------------------------
+    // setVillagesAndSubVillages – COMMUNITY branch
+    // -----------------------------------------------------------------------
+
+    @Test
+    void setVillagesAndSubVillages_communityApp_fetchesByIdsAndPopulatesSubVillages() {
+        com.mdtlabs.coreplatform.commonservice.common.contexts.SelectedAppTypeContextHolder
+                .set(com.mdtlabs.coreplatform.spiceservice.common.Constants.COMMUNITY);
+        try {
+            TestDataProvider.getStaticMock();
+
+            com.mdtlabs.coreplatform.commonservice.common.model.dto.VillageDTO v1 =
+                    new com.mdtlabs.coreplatform.commonservice.common.model.dto.VillageDTO();
+            v1.setId(7L);
+            List<Long> villageIds = List.of(7L);
+
+            UserResponseDTO userResponse = new UserResponseDTO();
+            // No villages yet — the method should back-fill them from API result
+            userResponse.setVillages(null);
+
+            StaticUserDataResponseDTO response = new StaticUserDataResponseDTO();
+
+            com.mdtlabs.coreplatform.commonservice.common.model.dto.UserContextDTO userDTO =
+                    UserContextHolder.getUserDto();
+
+            when(adminServiceApiInterface.getVillageByIds(any(), any(), eq(villageIds)))
+                    .thenReturn(List.of(v1));
+            when(adminServiceApiInterface.getSubVillagesByVillageIds(any(), any(), any()))
+                    .thenReturn(Map.of(7L, List.of()));
+
+            ReflectionTestUtils.invokeMethod(staticDataService, "setVillagesAndSubVillages",
+                    response, userDTO, userResponse, villageIds);
+
+            Assertions.assertNotNull(response.getVillages());
+            Assertions.assertEquals(1, response.getVillages().size());
+            Assertions.assertEquals(7L, response.getVillages().get(0).getId());
+            // userResponse.villages should have been back-filled
+            Assertions.assertNotNull(userResponse.getVillages());
+        } finally {
+            com.mdtlabs.coreplatform.commonservice.common.contexts.SelectedAppTypeContextHolder.clear();
+        }
+    }
+
+    @Test
+    void setVillagesAndSubVillages_communityApp_userResponseAlreadyHasVillages_notOverwritten() {
+        com.mdtlabs.coreplatform.commonservice.common.contexts.SelectedAppTypeContextHolder
+                .set(com.mdtlabs.coreplatform.spiceservice.common.Constants.COMMUNITY);
+        try {
+            TestDataProvider.getStaticMock();
+
+            com.mdtlabs.coreplatform.commonservice.common.model.dto.VillageDTO existing =
+                    new com.mdtlabs.coreplatform.commonservice.common.model.dto.VillageDTO();
+            existing.setId(99L);
+            com.mdtlabs.coreplatform.commonservice.common.model.dto.VillageDTO apiVillage =
+                    new com.mdtlabs.coreplatform.commonservice.common.model.dto.VillageDTO();
+            apiVillage.setId(77L);
+
+            UserResponseDTO userResponse = new UserResponseDTO();
+            userResponse.setVillages(List.of(existing)); // already has villages
+
+            StaticUserDataResponseDTO response = new StaticUserDataResponseDTO();
+            com.mdtlabs.coreplatform.commonservice.common.model.dto.UserContextDTO userDTO =
+                    UserContextHolder.getUserDto();
+
+            when(adminServiceApiInterface.getVillageByIds(any(), any(), any()))
+                    .thenReturn(List.of(apiVillage));
+            when(adminServiceApiInterface.getSubVillagesByVillageIds(any(), any(), any()))
+                    .thenReturn(Map.of());
+
+            ReflectionTestUtils.invokeMethod(staticDataService, "setVillagesAndSubVillages",
+                    response, userDTO, userResponse, List.of(77L));
+
+            // response.villages is set from API
+            Assertions.assertEquals(1, response.getVillages().size());
+            Assertions.assertEquals(77L, response.getVillages().get(0).getId());
+            // userResponse.villages must NOT have been overwritten
+            Assertions.assertEquals(1, userResponse.getVillages().size());
+            Assertions.assertEquals(99L, userResponse.getVillages().get(0).getId());
+        } finally {
+            com.mdtlabs.coreplatform.commonservice.common.contexts.SelectedAppTypeContextHolder.clear();
+        }
+    }
+
+    // -----------------------------------------------------------------------
+    // setVillagesAndSubVillages – non-COMMUNITY branch
+    // -----------------------------------------------------------------------
+
+    @Test
+    void setVillagesAndSubVillages_nonCommunityApp_fetchesByCountryAndDeduplicates() {
+        com.mdtlabs.coreplatform.commonservice.common.contexts.SelectedAppTypeContextHolder
+                .set("NON_COMMUNITY");
+        try {
+            TestDataProvider.getStaticMock();
+
+            com.mdtlabs.coreplatform.commonservice.common.model.dto.VillageDTO v1 =
+                    new com.mdtlabs.coreplatform.commonservice.common.model.dto.VillageDTO();
+            v1.setId(11L);
+            com.mdtlabs.coreplatform.commonservice.common.model.dto.VillageDTO vDup =
+                    new com.mdtlabs.coreplatform.commonservice.common.model.dto.VillageDTO();
+            vDup.setId(11L);
+
+            UserResponseDTO userResponse = new UserResponseDTO();
+            StaticUserDataResponseDTO response = new StaticUserDataResponseDTO();
+            com.mdtlabs.coreplatform.commonservice.common.model.dto.UserContextDTO userDTO =
+                    UserContextHolder.getUserDto();
+
+            when(adminServiceApiInterface.getVillagesByCountryId(any(), any(), any()))
+                    .thenReturn(List.of(v1, vDup));
+
+            ReflectionTestUtils.invokeMethod(staticDataService, "setVillagesAndSubVillages",
+                    response, userDTO, userResponse, List.of());
+
+            Assertions.assertNotNull(response.getVillages());
+            Assertions.assertEquals(1, response.getVillages().size());
+            Assertions.assertEquals(11L, response.getVillages().get(0).getId());
+        } finally {
+            com.mdtlabs.coreplatform.commonservice.common.contexts.SelectedAppTypeContextHolder.clear();
+        }
+    }
 
 }

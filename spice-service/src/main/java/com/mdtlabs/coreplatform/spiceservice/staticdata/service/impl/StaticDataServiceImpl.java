@@ -1,14 +1,6 @@
 package com.mdtlabs.coreplatform.spiceservice.staticdata.service.impl;
 
-import java.util.ArrayList;
-import java.util.Collections;
-import java.util.Comparator;
-import java.util.HashMap;
-import java.util.HashSet;
-import java.util.List;
-import java.util.Map;
-import java.util.Objects;
-import java.util.Set;
+import java.util.*;
 
 import com.mdtlabs.coreplatform.commonservice.common.contexts.AppTypesContextHolder;
 import com.mdtlabs.coreplatform.commonservice.common.contexts.SelectedAppTypeContextHolder;
@@ -360,25 +352,79 @@ public class StaticDataServiceImpl implements StaticDataService {
         }
     }
 
-    private List<Long> resolveVillageIds(UserResponseDTO userResponse, Set<VillageDTO> villages) {
-        if (userResponse == null || userResponse.getVillages() == null || userResponse.getVillages().isEmpty()) {
-            return villages.stream().map(VillageDTO::getId).toList();
+    private List<Long> distinctNonNullVillageIds(Collection<VillageDTO> villages) {
+        if (villages == null || villages.isEmpty()) {
+            return Collections.emptyList();
         }
-        return userResponse.getVillages().stream().map(VillageDTO::getId).toList();
+        return villages.stream()
+                .map(VillageDTO::getId)
+                .filter(Objects::nonNull)
+                .distinct()
+                .toList();
     }
 
+    private List<VillageDTO> deduplicateVillagesById(List<VillageDTO> villagesFromApi, List<Long> villageIds) {
+        if (villagesFromApi == null || villagesFromApi.isEmpty()) {
+            return Collections.emptyList();
+        }
+        Map<Long, VillageDTO> uniqueVillageMap = new HashMap<>();
+        for (VillageDTO village : villagesFromApi) {
+            if (village == null || village.getId() == null) {
+                continue;
+            }
+            uniqueVillageMap.put(village.getId(), village);
+        }
+        // Preserve order based on villageIds
+        if (villageIds != null && !villageIds.isEmpty()) {
+            return villageIds.stream()
+                    .map(uniqueVillageMap::get)
+                    .filter(Objects::nonNull)
+                    .toList();
+        }
+        // Fallback if no ordering available
+        return new ArrayList<>(uniqueVillageMap.values());
+    }
+
+    private List<Long> resolveVillageIds(UserResponseDTO userResponse, Set<VillageDTO> villages) {
+        if (userResponse == null || userResponse.getVillages() == null || userResponse.getVillages().isEmpty()) {
+            return distinctNonNullVillageIds(villages);
+        }
+
+        return distinctNonNullVillageIds(userResponse.getVillages());
+    }
+
+
     private void setVillagesAndSubVillages(StaticUserDataResponseDTO response, UserContextDTO userDTO,
-            UserResponseDTO userResponse, List<Long> villageIds) {
+                                           UserResponseDTO userResponse, List<Long> villageIds) {
+
         if (Constants.COMMUNITY.equals(SelectedAppTypeContextHolder.get())) {
-            response.setVillages(adminServiceApiInterface.getVillageByIds(CommonUtil.getAuthToken(),
-                    userDTO.getClient(), villageIds));
-            if (userResponse.getVillages().isEmpty()) {
-                userResponse.setVillages(response.getVillages());
+
+            // Fetch villages by IDs
+            List<VillageDTO> villagesFromApi = adminServiceApiInterface.getVillageByIds(
+                    CommonUtil.getAuthToken(),
+                    userDTO.getClient(),
+                    villageIds
+            );
+            // Deduplicate and preserve order
+            List<VillageDTO> uniqueVillages = deduplicateVillagesById(villagesFromApi, villageIds);
+            response.setVillages(uniqueVillages);
+            // Ensure userResponse has villages
+            if (userResponse.getVillages() == null || userResponse.getVillages().isEmpty()) {
+                userResponse.setVillages(uniqueVillages);
             }
             populateSubVillages(response, userDTO);
+
         } else {
-            response.setVillages(adminServiceApiInterface.getVillagesByCountryId(CommonUtil.getAuthToken(),
-                    userDTO.getClient(), userDTO.getCountry().getId()));
+
+            // Fetch all villages by country
+            List<VillageDTO> villagesFromApi = adminServiceApiInterface.getVillagesByCountryId(
+                    CommonUtil.getAuthToken(),
+                    userDTO.getClient(),
+                    userDTO.getCountry().getId()
+            );
+            // Deduplicate (no ordering requirement here)
+            List<VillageDTO> uniqueVillages = deduplicateVillagesById(villagesFromApi, null);
+            response.setVillages(uniqueVillages);
         }
     }
 
