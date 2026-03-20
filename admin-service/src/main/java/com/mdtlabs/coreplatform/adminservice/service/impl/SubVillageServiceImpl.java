@@ -37,7 +37,7 @@ public class SubVillageServiceImpl implements SubVillageService {
     private static final String CODE_PREFIX = "V";
     private static final int CODE_LENGTH = 4;
     private static final int MAX_SEQUENCE = 999;
-    private static final Pattern VALID_CODE_PATTERN = Pattern.compile("^[A-Za-z0-9]{4}$");
+    private static final Pattern VALID_CODE_PATTERN = Pattern.compile("^[A-Za-z0-9 -]+$");
     private static final int MAX_VILLAGE_IDS = 1000;
 
     private final SubVillageRepository subVillageRepository;
@@ -133,8 +133,7 @@ public class SubVillageServiceImpl implements SubVillageService {
         if (code == null || code.isEmpty()) {
             return false;
         }
-        // Code must be exactly 4 characters and alphanumeric
-        return code.length() == CODE_LENGTH && VALID_CODE_PATTERN.matcher(code).matches();
+        return VALID_CODE_PATTERN.matcher(code).matches();
     }
 
     /**

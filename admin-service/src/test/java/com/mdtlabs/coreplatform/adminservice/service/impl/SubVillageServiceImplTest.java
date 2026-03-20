@@ -181,6 +181,12 @@ class SubVillageServiceImplTest {
         assertTrue(subVillageService.isValidSubVillageCode("V999"));
         assertTrue(subVillageService.isValidSubVillageCode("A123"));
         assertTrue(subVillageService.isValidSubVillageCode("1234"));
+        assertTrue(subVillageService.isValidSubVillageCode("V00"));       // shorter than generated format is valid
+        assertTrue(subVillageService.isValidSubVillageCode("V0001"));     // longer than generated format is valid
+        assertTrue(subVillageService.isValidSubVillageCode("555202101")); // numeric codes from Excel are valid
+        assertTrue(subVillageService.isValidSubVillageCode("V-01"));      // hyphen allowed
+        assertTrue(subVillageService.isValidSubVillageCode("V 01"));      // space allowed
+        assertTrue(subVillageService.isValidSubVillageCode("AB-12 CD"));  // mixed hyphen and space allowed
     }
 
     @Test
@@ -188,10 +194,9 @@ class SubVillageServiceImplTest {
         // When/Then
         assertFalse(subVillageService.isValidSubVillageCode(null));
         assertFalse(subVillageService.isValidSubVillageCode(""));
-        assertFalse(subVillageService.isValidSubVillageCode("V00")); // Too short
-        assertFalse(subVillageService.isValidSubVillageCode("V0001")); // Too long
-        assertFalse(subVillageService.isValidSubVillageCode("V-01")); // Invalid character
-        assertFalse(subVillageService.isValidSubVillageCode("V 01")); // Space not allowed
+        assertFalse(subVillageService.isValidSubVillageCode("V@01"));  // @ not allowed
+        assertFalse(subVillageService.isValidSubVillageCode("V#01"));  // # not allowed
+        assertFalse(subVillageService.isValidSubVillageCode("V/01"));  // slash not allowed
     }
 
     @Test
