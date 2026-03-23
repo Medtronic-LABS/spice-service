@@ -276,6 +276,33 @@ class AdminControllerTest {
     }
 
     @Test
+    void addHealthFacility_withEmptyShasthyaShebikas_routesToPlainFlow() {
+        HealthFacilityRequestDTO facilityRequest = new HealthFacilityRequestDTO();
+        HealthFacility healthFacility = new HealthFacility();
+        healthFacility.setTenantId(TestConstants.ONE);
+
+        UserRequestDTO userRequest = new UserRequestDTO();
+        userRequest.setUsername("admin1");
+        HealthFacilityUserAddRequestDTO userAdd = new HealthFacilityUserAddRequestDTO();
+        userAdd.setUser(userRequest);
+        userAdd.setShasthyaShebikas(List.of()); // empty list — not null, but empty
+
+        CreateHealthFacilityRequestDTO request = new CreateHealthFacilityRequestDTO();
+        request.setFacility(facilityRequest);
+        request.setUserAddRequests(List.of(userAdd));
+
+        UserResponseDTO userResponse = new UserResponseDTO();
+        when(healthFacilityService.createHealthFacility(facilityRequest)).thenReturn(healthFacility);
+        when(healthFacilityService.addHealthFacilityUser(any(UserRequestDTO.class))).thenReturn(userResponse);
+
+        HealthFacility response = adminController.addHealthFacility(request);
+
+        assertNotNull(response);
+        verify(healthFacilityService, times(1)).addHealthFacilityUser(any(UserRequestDTO.class));
+        verify(shasthyaShebikaService, times(0)).createOrUpdateKormiWithShebikas(any());
+    }
+
+    @Test
     void updateHealthFacility() {
         HealthFacilityRequestDTO request = new HealthFacilityRequestDTO();
         HealthFacility healthFacility = new HealthFacility();
@@ -406,6 +433,25 @@ class AdminControllerTest {
     }
 
     @Test
+    void addHealthFacilityUser_withEmptyShasthyaShebikas_routesToPlainFlow() {
+        UserRequestDTO request = new UserRequestDTO();
+        request.setTenantId(TestConstants.ONE);
+        UserResponseDTO userResponse = new UserResponseDTO();
+        HealthFacilityUserAddRequestDTO addRequest = new HealthFacilityUserAddRequestDTO();
+        addRequest.setUser(request);
+        addRequest.setShasthyaShebikas(List.of()); // empty list — not null, but empty
+
+        when(healthFacilityService.addHealthFacilityUser(any(UserRequestDTO.class))).thenReturn(userResponse);
+
+        SuccessResponse<UserResponseDTO> response = adminController.addHealthFacilityUser(addRequest);
+
+        assertNotNull(response);
+        assertEquals(HttpStatus.CREATED, response.getStatusCode());
+        verify(healthFacilityService, times(1)).addHealthFacilityUser(any(UserRequestDTO.class));
+        verify(shasthyaShebikaService, times(0)).createOrUpdateKormiWithShebikas(any());
+    }
+
+    @Test
     void updateHealthfacilityAdmin() {
         UserRequestDTO request = new UserRequestDTO();
         UserResponseDTO userResponse = new UserResponseDTO();
@@ -463,6 +509,25 @@ class AdminControllerTest {
         assertEquals(HttpStatus.OK, response.getStatusCode());
         assertNotNull(((SuccessMessage<UserResponseDTO>) response.getBody()).getEntity());
         assertEquals(kormiUserResponse, ((SuccessMessage<UserResponseDTO>) response.getBody()).getEntity());
+    }
+
+    @Test
+    void updateHealthfacilityAdmin_withEmptyShasthyaShebikas_routesToPlainFlow() {
+        UserRequestDTO request = new UserRequestDTO();
+        request.setId(1L);
+        UserResponseDTO userResponse = new UserResponseDTO();
+        HealthFacilityUserAddRequestDTO updateRequest = new HealthFacilityUserAddRequestDTO();
+        updateRequest.setUser(request);
+        updateRequest.setShasthyaShebikas(List.of()); // empty list — not null, but empty
+
+        when(healthFacilityService.updateHealthFacilityUser(any(UserRequestDTO.class))).thenReturn(userResponse);
+
+        SuccessResponse<UserResponseDTO> response = adminController.updateHealthfacilityAdmin(updateRequest);
+
+        assertNotNull(response);
+        assertEquals(HttpStatus.OK, response.getStatusCode());
+        verify(healthFacilityService, times(1)).updateHealthFacilityUser(any(UserRequestDTO.class));
+        verify(shasthyaShebikaService, times(0)).createOrUpdateKormiWithShebikas(any());
     }
 
     @Test

@@ -249,7 +249,7 @@ public class AdminController {
                 UserRequestDTO user = userAdd.getUser();
                 user.setTenantId(tenantId);
                 mergeBranchIdsFromRequest(userAdd, user);
-                if (userAdd.getShasthyaShebikas() != null) {
+                if (userAdd.getShasthyaShebikas() != null && !userAdd.getShasthyaShebikas().isEmpty()) {
                     ShasthyaKormiWithShebikasResponseDTO kormiResult = createOrUpdateKormiWithShebikas(user, userAdd.getShasthyaShebikas());
                     if (kormiResult != null && kormiResult.getShasthyaKormi() != null && kormiResult.getShasthyaKormi().getId() != null) {
                         user.setId(kormiResult.getShasthyaKormi().getId());
@@ -402,7 +402,7 @@ public class AdminController {
         }
         UserRequestDTO user = request.getUser();
         mergeBranchIdsFromRequest(request, user);
-        boolean skFlow = request.getShasthyaShebikas() != null;
+        boolean skFlow = request.getShasthyaShebikas() != null && !request.getShasthyaShebikas().isEmpty();
         int shebikaCount = skFlow ? request.getShasthyaShebikas().size() : 0;
         Logger.logInfo("healthfacility/user-add: flow=" + (skFlow ? "Kormi-with-Shebikas" : "plain user-add")
                 + ", username=" + user.getUsername() + ", shebikaCount=" + shebikaCount);
@@ -459,7 +459,7 @@ public class AdminController {
         }
         UserRequestDTO user = request.getUser();
         mergeBranchIdsFromRequest(request, user);
-        if (request.getShasthyaShebikas() != null) {
+        if (request.getShasthyaShebikas() != null && !request.getShasthyaShebikas().isEmpty()) {
             ShasthyaKormiWithShebikasResponseDTO result = createOrUpdateKormiWithShebikas(user, request.getShasthyaShebikas());
             return new SuccessResponse<>(SuccessCode.USER_UPDATE, result.getShasthyaKormi(), HttpStatus.OK);
         }
