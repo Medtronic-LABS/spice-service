@@ -1,7 +1,8 @@
 package com.mdtlabs.coreplatform.spiceservice.common.dto;
 
+import java.io.Serializable;
 import java.util.Date;
-import java.util.Map;
+import java.util.List;
 
 import lombok.Data;
 
@@ -10,7 +11,9 @@ import lombok.Data;
  * Flat structure tagged with householdMemberId, consistent with PregnancyInfo pattern.
  */
 @Data
-public class AssessmentHistoryItemDTO {
+public class AssessmentHistoryItemDTO implements Serializable {
+
+    private static final long serialVersionUID = 1L;
 
     private String householdMemberId;
     private Date visitDate;
@@ -20,5 +23,5 @@ public class AssessmentHistoryItemDTO {
     private String encounterId;
     private Date nextFollowUpDate;
     private boolean isLatestVisit;
-    private Map<String, Object> currentStatus;
+    private List<String> customStatus;
 }
