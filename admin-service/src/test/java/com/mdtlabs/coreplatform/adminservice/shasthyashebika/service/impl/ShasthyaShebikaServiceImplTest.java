@@ -9,6 +9,7 @@ import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyList;
 import static org.mockito.ArgumentMatchers.anyLong;
 import static org.mockito.ArgumentMatchers.eq;
+import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.times;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
@@ -914,6 +915,44 @@ class ShasthyaShebikaServiceImplTest {
             assertNotNull(result.getShasthyaShebikas());
             assertEquals(1, result.getShasthyaShebikas().size());
             verify(shasthyaShebikaRepository).saveAll(anyList());
+        }
+    }
+
+    // --------- clearSubVillageAssignmentsByTenantId ---------
+
+    @Test
+    void testClearSubVillageAssignmentsByTenantId_NullTenantId_DoesNothing() {
+        shasthyaShebikaService.clearSubVillageAssignmentsByTenantId(null);
+
+        verify(ssSubVillageRepository, never())
+                .softDeleteByHealthFacilityOrganizationId(anyLong(), anyLong());
+    }
+
+    @Test
+    void testClearSubVillageAssignmentsByTenantId_ValidTenantId_SoftDeletesCalled() {
+        try (MockedStatic<UserContextHolder> userContextHolderMock =
+                     org.mockito.Mockito.mockStatic(UserContextHolder.class)) {
+
+            userContextHolderMock.when(UserContextHolder::getUserDto).thenReturn(userContextDTO);
+            when(ssSubVillageRepository.softDeleteByHealthFacilityOrganizationId(1L, 1L)).thenReturn(3);
+
+            shasthyaShebikaService.clearSubVillageAssignmentsByTenantId(1L);
+
+            verify(ssSubVillageRepository).softDeleteByHealthFacilityOrganizationId(1L, 1L);
+        }
+    }
+
+    @Test
+    void testClearSubVillageAssignmentsByTenantId_NoMatchingRecords_ReturnsZero() {
+        try (MockedStatic<UserContextHolder> userContextHolderMock =
+                     org.mockito.Mockito.mockStatic(UserContextHolder.class)) {
+
+            userContextHolderMock.when(UserContextHolder::getUserDto).thenReturn(userContextDTO);
+            when(ssSubVillageRepository.softDeleteByHealthFacilityOrganizationId(99L, 1L)).thenReturn(0);
+
+            shasthyaShebikaService.clearSubVillageAssignmentsByTenantId(99L);
+
+            verify(ssSubVillageRepository).softDeleteByHealthFacilityOrganizationId(99L, 1L);
         }
     }
 }

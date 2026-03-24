@@ -48,6 +48,7 @@ import com.mdtlabs.coreplatform.adminservice.model.dto.RequestDTO;
 import com.mdtlabs.coreplatform.adminservice.repository.HealthFacilityRepository;
 import com.mdtlabs.coreplatform.adminservice.repository.VillageRepository;
 import com.mdtlabs.coreplatform.adminservice.service.impl.HealthFacilityServiceImpl;
+import com.mdtlabs.coreplatform.adminservice.shasthyashebika.service.ShasthyaShebikaService;
 import com.mdtlabs.coreplatform.adminservice.util.TestConstants;
 import com.mdtlabs.coreplatform.adminservice.util.TestDataProvider;
 import com.mdtlabs.coreplatform.commonservice.common.CommonUtil;
@@ -101,6 +102,9 @@ class HealthFacilityServiceTest {
 
     @Mock
     OrganizationUtil organizationUtil;
+
+    @Mock
+    ShasthyaShebikaService shasthyaShebikaService;
 
     @Test
     void isPostalCodeUnique_returnsTrue_whenPostalCodeNullOrBlank() {
@@ -988,6 +992,8 @@ class HealthFacilityServiceTest {
 
             when(healthFacilityRepository.save(any(HealthFacility.class)))
                 .thenReturn(healthFacility);
+            doNothing().when(shasthyaShebikaService)
+                .clearSubVillageAssignmentsByTenantId(healthFacility.getTenantId());
 
             // When
             healthFacilityService.deactivateHealthFacility(request);
@@ -1005,6 +1011,7 @@ class HealthFacilityServiceTest {
                 false,
                 true
             );
+            verify(shasthyaShebikaService).clearSubVillageAssignmentsByTenantId(healthFacility.getTenantId());
             verify(organizationRepository).findByIdAndIsDeletedFalse(healthFacility.getTenantId());
             verify(healthFacilityRepository).save(argThat(facility -> {
                 return !facility.isActive() && 

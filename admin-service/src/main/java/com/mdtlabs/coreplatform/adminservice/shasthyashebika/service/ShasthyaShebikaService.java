@@ -138,5 +138,17 @@ public interface ShasthyaShebikaService {
      * @return true if the sub-village is available, false if already assigned to another SS.
      */
     boolean isSubVillageAvailable(Long subVillageId);
+
+    /**
+     * <p>
+     * Soft-deletes all active ss_sub_village assignments for every Shasthya Shebika
+     * that belongs to the given health facility tenant. Called when a health facility
+     * is deactivated so that its sub-villages become available for assignment in a
+     * new health facility.
+     * </p>
+     *
+     * @param tenantId The tenant ID of the health facility being deactivated.
+     */
+    void clearSubVillageAssignmentsByTenantId(Long tenantId);
 }
 

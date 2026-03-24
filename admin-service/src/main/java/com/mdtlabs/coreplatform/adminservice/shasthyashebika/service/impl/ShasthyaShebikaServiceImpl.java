@@ -371,6 +371,19 @@ public class ShasthyaShebikaServiceImpl implements ShasthyaShebikaService {
      */
     @Transactional
     @Override
+    public void clearSubVillageAssignmentsByTenantId(Long tenantId) {
+        if (tenantId == null) {
+            return;
+        }
+        Long userId = getUserIdFromContext();
+        ssSubVillageRepository.softDeleteByHealthFacilityOrganizationId(tenantId, userId);
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    @Transactional
+    @Override
     public ShasthyaKormiWithShebikasResponseDTO createOrUpdateKormiWithShebikas(ShasthyaKormiWithShebikasRequestDTO request) {
         if (request == null || request.getShasthyaKormi() == null) {
             Logger.logError("createOrUpdateKormiWithShebikas: request or shasthyaKormi is null");

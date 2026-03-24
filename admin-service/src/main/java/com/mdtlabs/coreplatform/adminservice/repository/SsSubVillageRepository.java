@@ -113,6 +113,40 @@ public interface SsSubVillageRepository extends JpaRepository<SsSubVillage, Long
     int softDeleteByShasthyaShebikaIds(@Param("ssIds") List<Long> ssIds, @Param("userId") Long userId);
 
     /**
+     * Soft-deletes all active {@code ss_sub_village} assignments whose parent Shasthya Shebika
+     * is linked — via their SK (Shasthya Kormi) user — to the given health facility organization.
+     * <p>
+     * The join chain used is:
+     * {@code ss_sub_village.shasthya_shebika_id → shasthya_shebika.shasthya_kormi_id → user_organization.user_id}
+     * filtered by {@code user_organization.organization_id = :organizationId}
+     * (which equals {@code health_facility.tenant_id}).
+     * </p>
+     * <p>
+     * Called when a health facility is deactivated so that sub-villages previously assigned
+     * to SS users under that facility become available for assignment in a new health facility.
+     * </p>
+     *
+     * @param organizationId The organization ID of the health facility being deactivated
+     *                       (i.e. {@code health_facility.tenant_id}).
+     * @param userId         The ID of the user performing the update.
+     * @return Number of records soft-deleted.
+     */
+    @Modifying
+    @Query(value = "UPDATE ss_sub_village " +
+                   "SET is_active = false, is_deleted = true, updated_by = :userId, updated_at = CURRENT_TIMESTAMP " +
+                   "WHERE id IN (" +
+                   "    SELECT ssv.id FROM ss_sub_village ssv " +
+                   "    INNER JOIN shasthya_shebika ss ON ssv.shasthya_shebika_id = ss.id " +
+                   "    INNER JOIN user_organization uo ON ss.shasthya_kormi_id = uo.user_id " +
+                   "    WHERE uo.organization_id = :organizationId " +
+                   "    AND ssv.is_active = true AND ssv.is_deleted = false " +
+                   "    AND ss.is_active = true AND ss.is_deleted = false" +
+                   ")",
+           nativeQuery = true)
+    int softDeleteByHealthFacilityOrganizationId(@Param("organizationId") Long organizationId,
+                                                 @Param("userId") Long userId);
+
+    /**
      * Get SS information for multiple sub-village IDs (batch query).
      * <p>
      * Returns map of sub_village_id -> ShasthyaShebika entity (or null if not assigned).

@@ -29,6 +29,7 @@ import com.mdtlabs.coreplatform.adminservice.repository.HealthFacilityRepository
 import com.mdtlabs.coreplatform.adminservice.repository.VillageRepository;
 import com.mdtlabs.coreplatform.adminservice.service.ClinicalWorkflowService;
 import com.mdtlabs.coreplatform.adminservice.service.HealthFacilityService;
+import com.mdtlabs.coreplatform.adminservice.shasthyashebika.service.ShasthyaShebikaService;
 import com.mdtlabs.coreplatform.commonservice.common.contexts.UserSelectedTenantContextHolder;
 import com.mdtlabs.coreplatform.commonservice.common.CommonUtil;
 import com.mdtlabs.coreplatform.commonservice.common.Constants;
@@ -64,12 +65,14 @@ public class HealthFacilityServiceImpl implements HealthFacilityService {
     private final OrganizationUtil organizationUtil;
     public final OrganizationRepository organizationRepository;
     private final ModelMapper modelMapper;
+    private final ShasthyaShebikaService shasthyaShebikaService;
 
     @Autowired
     public HealthFacilityServiceImpl(VillageRepository villageRepository, HealthFacilityRepository healthFacilityRepository,
                                      UserServiceApiInterface userServiceApiInterface, ClinicalWorkflowService clinicalWorkflowService,
                                      FhirServiceApiInterface fhirServiceApiInterface, OrganizationUtil organizationUtil,
-                                     ModelMapper modelMapper, OrganizationRepository organizationRepository) {
+                                     ModelMapper modelMapper, OrganizationRepository organizationRepository,
+                                     ShasthyaShebikaService shasthyaShebikaService) {
         this.villageRepository = villageRepository;
         this.healthFacilityRepository = healthFacilityRepository;
         this.userServiceApiInterface = userServiceApiInterface;
@@ -78,6 +81,7 @@ public class HealthFacilityServiceImpl implements HealthFacilityService {
         this.organizationUtil = organizationUtil;
         this.organizationRepository = organizationRepository;
         this.modelMapper = modelMapper;
+        this.shasthyaShebikaService = shasthyaShebikaService;
     }
 
     /**
@@ -371,6 +375,7 @@ public class HealthFacilityServiceImpl implements HealthFacilityService {
         userServiceApiInterface.deactivateHealthFacilityUser(CommonUtil.getAuthToken(), CommonUtil.getAuthCookie(),
                 UserContextHolder.getUserDto().getClient(), request);
         HealthFacility healthFacility = healthFacilityRepository.findByIdAndTenantIdAndIsDeletedAndIsActive(request.getId(), request.getTenantId(), false, true);
+        shasthyaShebikaService.clearSubVillageAssignmentsByTenantId(healthFacility.getTenantId());
         healthFacility.setActive(Boolean.FALSE);
         healthFacility.getLinkedVillages().clear();
         Organization organization = organizationRepository.findByIdAndIsDeletedFalse(healthFacility.getTenantId());
