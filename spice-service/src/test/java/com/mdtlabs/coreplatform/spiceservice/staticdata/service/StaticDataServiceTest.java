@@ -1246,7 +1246,7 @@ class StaticDataServiceTest {
     // -----------------------------------------------------------------------
 
     @Test
-    void setVillagesAndSubVillages_communityApp_fetchesByIdsAndPopulatesSubVillages() {
+    void setVillagesAndSubVillages_communityApp_fetchesByIdsAndDoesNotPopulateSubVillages() {
         com.mdtlabs.coreplatform.commonservice.common.contexts.SelectedAppTypeContextHolder
                 .set(com.mdtlabs.coreplatform.spiceservice.common.Constants.COMMUNITY);
         try {
@@ -1268,8 +1268,6 @@ class StaticDataServiceTest {
 
             when(adminServiceApiInterface.getVillageByIds(any(), any(), eq(villageIds)))
                     .thenReturn(List.of(v1));
-            when(adminServiceApiInterface.getSubVillagesByVillageIds(any(), any(), any()))
-                    .thenReturn(Map.of(7L, List.of()));
 
             ReflectionTestUtils.invokeMethod(staticDataService, "setVillagesAndSubVillages",
                     response, userDTO, userResponse, villageIds);
@@ -1279,6 +1277,41 @@ class StaticDataServiceTest {
             Assertions.assertEquals(7L, response.getVillages().get(0).getId());
             // userResponse.villages should have been back-filled
             Assertions.assertNotNull(userResponse.getVillages());
+        } finally {
+            com.mdtlabs.coreplatform.commonservice.common.contexts.SelectedAppTypeContextHolder.clear();
+        }
+    }
+
+    @Test
+    void setVillagesAndSubVillages_communityApp_subVillagesNeverFetched() {
+        com.mdtlabs.coreplatform.commonservice.common.contexts.SelectedAppTypeContextHolder
+                .set(com.mdtlabs.coreplatform.spiceservice.common.Constants.COMMUNITY);
+        try {
+            TestDataProvider.getStaticMock();
+
+            com.mdtlabs.coreplatform.commonservice.common.model.dto.VillageDTO v1 =
+                    new com.mdtlabs.coreplatform.commonservice.common.model.dto.VillageDTO();
+            v1.setId(10L);
+            com.mdtlabs.coreplatform.commonservice.common.model.dto.VillageDTO v2 =
+                    new com.mdtlabs.coreplatform.commonservice.common.model.dto.VillageDTO();
+            v2.setId(20L);
+
+            UserResponseDTO userResponse = new UserResponseDTO();
+            StaticUserDataResponseDTO response = new StaticUserDataResponseDTO();
+            com.mdtlabs.coreplatform.commonservice.common.model.dto.UserContextDTO userDTO =
+                    UserContextHolder.getUserDto();
+
+            when(adminServiceApiInterface.getVillageByIds(any(), any(), any()))
+                    .thenReturn(List.of(v1, v2));
+
+            ReflectionTestUtils.invokeMethod(staticDataService, "setVillagesAndSubVillages",
+                    response, userDTO, userResponse, List.of(10L, 20L));
+
+            // Villages are set
+            Assertions.assertEquals(2, response.getVillages().size());
+            // getSubVillagesByVillageIds must never have been called
+            org.mockito.Mockito.verify(adminServiceApiInterface, org.mockito.Mockito.never())
+                    .getSubVillagesByVillageIds(any(), any(), any());
         } finally {
             com.mdtlabs.coreplatform.commonservice.common.contexts.SelectedAppTypeContextHolder.clear();
         }
@@ -1307,8 +1340,6 @@ class StaticDataServiceTest {
 
             when(adminServiceApiInterface.getVillageByIds(any(), any(), any()))
                     .thenReturn(List.of(apiVillage));
-            when(adminServiceApiInterface.getSubVillagesByVillageIds(any(), any(), any()))
-                    .thenReturn(Map.of());
 
             ReflectionTestUtils.invokeMethod(staticDataService, "setVillagesAndSubVillages",
                     response, userDTO, userResponse, List.of(77L));

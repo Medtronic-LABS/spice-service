@@ -33,7 +33,6 @@ import com.mdtlabs.coreplatform.commonservice.common.model.dto.UserContextDTO;
 import com.mdtlabs.coreplatform.commonservice.common.model.dto.SearchRequestDTO;
 import com.mdtlabs.coreplatform.commonservice.common.model.dto.UserResponseDTO;
 import com.mdtlabs.coreplatform.commonservice.common.model.dto.VillageDTO;
-import com.mdtlabs.coreplatform.commonservice.common.model.dto.SubVillageDTO;
 import com.mdtlabs.coreplatform.commonservice.common.model.dto.ShasthyaShebikaDTO;
 import com.mdtlabs.coreplatform.commonservice.common.model.entity.BaseEntity;
 import com.mdtlabs.coreplatform.commonservice.common.model.entity.ClinicalWorkflow;
@@ -412,7 +411,6 @@ public class StaticDataServiceImpl implements StaticDataService {
             if (userResponse.getVillages() == null || userResponse.getVillages().isEmpty()) {
                 userResponse.setVillages(uniqueVillages);
             }
-            populateSubVillages(response, userDTO);
 
         } else {
 
@@ -428,18 +426,6 @@ public class StaticDataServiceImpl implements StaticDataService {
         }
     }
 
-    private void populateSubVillages(StaticUserDataResponseDTO response, UserContextDTO userDTO) {
-        if (response.getVillages().isEmpty()) {
-            return;
-        }
-        List<Long> allVillageIds = response.getVillages().stream().map(VillageDTO::getId).toList();
-        Map<Long, List<SubVillageDTO>> subVillagesMap = adminServiceApiInterface.getSubVillagesByVillageIds(
-                CommonUtil.getAuthToken(), userDTO.getClient(), allVillageIds);
-        List<SubVillageDTO> subVillagesList = subVillagesMap.values().stream()
-                .flatMap(List::stream)
-                .toList();
-        response.setSubVillages(subVillagesList);
-    }
 
     private void populateShasthyaShebikasIfSkUser(StaticUserDataResponseDTO response, UserContextDTO userDTO, Long tenantId) {
         if (userDTO.getRoles() == null) {
