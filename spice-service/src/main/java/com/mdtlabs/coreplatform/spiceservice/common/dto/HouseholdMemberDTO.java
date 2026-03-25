@@ -100,9 +100,11 @@ public class HouseholdMemberDTO {
 
     private Long updatedAt;
 
-    //to add
-     private String subVillageId;
+    private Long subVillageId;
 
-     //to add
     private String subVillage;
+
+    private String householdReferenceId;
+
+    private Long shasthyaShebikaId;
 }

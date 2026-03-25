@@ -2,6 +2,10 @@ package com.mdtlabs.coreplatform.spiceservice.common.dto;
 
 import java.util.List;
 
+import com.fasterxml.jackson.databind.annotation.JsonDeserialize;
+import com.fasterxml.jackson.databind.annotation.JsonSerialize;
+import com.mdtlabs.coreplatform.spiceservice.common.YesNoBooleanDeserializer;
+import com.mdtlabs.coreplatform.spiceservice.common.YesNoBooleanSerializer;
 import lombok.Data;
 
 /**
@@ -15,6 +19,8 @@ public class PncChildDTO {
 
     private Integer visitNo;
 
+    @JsonDeserialize(using = YesNoBooleanDeserializer.class)
+    @JsonSerialize(using = YesNoBooleanSerializer.class)
     private Boolean congenitalDefect;
 
     private Integer weight;
@@ -35,12 +41,20 @@ public class PncChildDTO {
 
     private Integer monthAdditionalFeedGiven;
 
+    @JsonDeserialize(using = YesNoBooleanDeserializer.class)
+    @JsonSerialize(using = YesNoBooleanSerializer.class)
     private Boolean childBreastFeeding;
 
+    @JsonDeserialize(using = YesNoBooleanDeserializer.class)
+    @JsonSerialize(using = YesNoBooleanSerializer.class)
     private Boolean additionalFood24Hrs;
 
+    @JsonDeserialize(using = YesNoBooleanDeserializer.class)
+    @JsonSerialize(using = YesNoBooleanSerializer.class)
     private Boolean receivedVaccine;
 
+    @JsonDeserialize(using = YesNoBooleanDeserializer.class)
+    @JsonSerialize(using = YesNoBooleanSerializer.class)
     private Boolean dewormingMedicine;
 
 }
