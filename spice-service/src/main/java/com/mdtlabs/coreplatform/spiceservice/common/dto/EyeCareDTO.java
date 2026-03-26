@@ -9,5 +9,15 @@ import lombok.Data;
 public class EyeCareDTO {
 
     private String eyeTestOutcome;
+
+    private String typeOfFrame;
+
+    private String haveTheGlassesBeenSold;
+
+    private String firstTimeUser;
+    
+    private String glassPower;
+    
+    private String typeOfGlass;
 }
 
