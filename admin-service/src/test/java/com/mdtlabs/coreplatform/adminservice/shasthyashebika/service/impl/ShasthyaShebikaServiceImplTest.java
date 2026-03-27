@@ -8,6 +8,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyList;
 import static org.mockito.ArgumentMatchers.anyLong;
+import static org.mockito.ArgumentMatchers.anyBoolean;
 import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.times;
@@ -118,6 +119,7 @@ class ShasthyaShebikaServiceImplTest {
         ssEntity.setShasthyaKormiId(1L);
         ssEntity.setActive(true);
         ssEntity.setDeleted(false);
+        ssEntity.setTenantId(1L);
 
         subVillageDTO = new SubVillageDTO();
         subVillageDTO.setId(101L);
@@ -265,7 +267,7 @@ class ShasthyaShebikaServiceImplTest {
     @Test
     void testGetByShasthyaKormiId_Success() {
         List<Long> shasthyaKormiIds = List.of(1L, 2L);
-        when(shasthyaShebikaRepository.findByShasthyaKormiIdInAndIsActiveTrueAndIsDeletedFalse(shasthyaKormiIds))
+        when(shasthyaShebikaRepository.findByShasthyaKormiIdInAndIsDeletedFalse(shasthyaKormiIds))
                 .thenReturn(List.of(ssEntity));
         when(ssSubVillageRepository.findSubVillageIdsByShasthyaShebikaId(1L))
                 .thenReturn(Collections.emptyList());
@@ -324,6 +326,88 @@ class ShasthyaShebikaServiceImplTest {
 
             verify(shasthyaShebikaRepository, times(1)).softDeleteByIds(ssIds, 1L);
             verify(ssSubVillageRepository, times(1)).softDeleteByShasthyaShebikaIds(ssIds, 1L);
+        }
+    }
+
+    @Test
+    void testActivateOrDeactivateShasthyaShebika_Deactivate_CallsRepositories() {
+        try (MockedStatic<UserContextHolder> userContextHolderMock = org.mockito.Mockito.mockStatic(UserContextHolder.class);
+             MockedStatic<UserSelectedTenantContextHolder> tenantContextHolderMock =
+                     org.mockito.Mockito.mockStatic(UserSelectedTenantContextHolder.class)) {
+
+            userContextHolderMock.when(UserContextHolder::getUserDto).thenReturn(userContextDTO);
+            tenantContextHolderMock.when(UserSelectedTenantContextHolder::get).thenReturn(1L);
+
+            List<Long> ids = List.of(1L, 2L);
+            ShasthyaShebika ss2 = new ShasthyaShebika();
+            ss2.setId(2L);
+            ss2.setTenantId(1L);
+            ss2.setDeleted(false);
+            when(shasthyaShebikaRepository.findByIdInAndIsDeletedFalse(ids))
+                    .thenReturn(List.of(ssEntity, ss2));
+            when(shasthyaShebikaRepository.activateOrDeactivateByIds(ids, false, 1L)).thenReturn(2);
+            when(ssSubVillageRepository.activateOrDeactivateByShasthyaShebikaIds(ids, false, 1L)).thenReturn(0);
+
+            shasthyaShebikaService.activateOrDeactivateShasthyaShebika(ids, false);
+
+            verify(shasthyaShebikaRepository).activateOrDeactivateByIds(ids, false, 1L);
+            verify(ssSubVillageRepository).activateOrDeactivateByShasthyaShebikaIds(ids, false, 1L);
+        }
+    }
+
+    @Test
+    void testActivateOrDeactivateShasthyaShebika_IdNotFound_ThrowsDataNotFoundException() {
+        try (MockedStatic<UserContextHolder> userContextHolderMock = org.mockito.Mockito.mockStatic(UserContextHolder.class);
+             MockedStatic<UserSelectedTenantContextHolder> tenantContextHolderMock =
+                     org.mockito.Mockito.mockStatic(UserSelectedTenantContextHolder.class)) {
+
+            userContextHolderMock.when(UserContextHolder::getUserDto).thenReturn(userContextDTO);
+            tenantContextHolderMock.when(UserSelectedTenantContextHolder::get).thenReturn(1L);
+
+            List<Long> ids = List.of(1L, 99L);
+            when(shasthyaShebikaRepository.findByIdInAndIsDeletedFalse(ids)).thenReturn(List.of(ssEntity));
+
+            assertThrows(DataNotFoundException.class,
+                    () -> shasthyaShebikaService.activateOrDeactivateShasthyaShebika(ids, true));
+            verify(shasthyaShebikaRepository, never()).activateOrDeactivateByIds(anyList(), anyBoolean(), anyLong());
+        }
+    }
+
+    @Test
+    void testActivateOrDeactivateShasthyaShebika_TenantMismatch_ThrowsDataNotFoundException() {
+        try (MockedStatic<UserContextHolder> userContextHolderMock = org.mockito.Mockito.mockStatic(UserContextHolder.class);
+             MockedStatic<UserSelectedTenantContextHolder> tenantContextHolderMock =
+                     org.mockito.Mockito.mockStatic(UserSelectedTenantContextHolder.class)) {
+
+            userContextHolderMock.when(UserContextHolder::getUserDto).thenReturn(userContextDTO);
+            tenantContextHolderMock.when(UserSelectedTenantContextHolder::get).thenReturn(2L);
+
+            List<Long> ids = List.of(1L);
+            when(shasthyaShebikaRepository.findByIdInAndIsDeletedFalse(ids)).thenReturn(List.of(ssEntity));
+
+            assertThrows(DataNotFoundException.class,
+                    () -> shasthyaShebikaService.activateOrDeactivateShasthyaShebika(ids, false));
+            verify(shasthyaShebikaRepository, never()).activateOrDeactivateByIds(anyList(), anyBoolean(), anyLong());
+        }
+    }
+
+    @Test
+    void testActivateOrDeactivateShasthyaShebika_NullTenantContext_SkipsTenantCheck() {
+        try (MockedStatic<UserContextHolder> userContextHolderMock = org.mockito.Mockito.mockStatic(UserContextHolder.class);
+             MockedStatic<UserSelectedTenantContextHolder> tenantContextHolderMock =
+                     org.mockito.Mockito.mockStatic(UserSelectedTenantContextHolder.class)) {
+
+            userContextHolderMock.when(UserContextHolder::getUserDto).thenReturn(userContextDTO);
+            tenantContextHolderMock.when(UserSelectedTenantContextHolder::get).thenReturn(null);
+
+            List<Long> ids = List.of(1L);
+            when(shasthyaShebikaRepository.findByIdInAndIsDeletedFalse(ids)).thenReturn(List.of(ssEntity));
+            when(shasthyaShebikaRepository.activateOrDeactivateByIds(ids, true, 1L)).thenReturn(1);
+            when(ssSubVillageRepository.activateOrDeactivateByShasthyaShebikaIds(ids, true, 1L)).thenReturn(0);
+
+            shasthyaShebikaService.activateOrDeactivateShasthyaShebika(ids, true);
+
+            verify(shasthyaShebikaRepository).activateOrDeactivateByIds(ids, true, 1L);
         }
     }
 
@@ -623,10 +707,11 @@ class ShasthyaShebikaServiceImplTest {
         ShasthyaShebikaDTO ssDTO = new ShasthyaShebikaDTO();
         ssDTO.setId(1L);
         ssDTO.setName("Test SS");
+        ssDTO.setIsActive(true);
         Map<Long, List<ShasthyaShebikaDTO>> batchResult = new java.util.HashMap<>();
         batchResult.put(shasthyaKormiId, List.of(ssDTO));
 
-        when(shasthyaShebikaRepository.findByShasthyaKormiIdInAndIsActiveTrueAndIsDeletedFalse(shasthyaKormiIds))
+        when(shasthyaShebikaRepository.findByShasthyaKormiIdInAndIsDeletedFalse(shasthyaKormiIds))
                 .thenReturn(List.of(ssEntity));
         when(ssSubVillageRepository.findByShasthyaShebikaIdInAndIsActiveTrueAndIsDeletedFalse(anyList()))
                 .thenReturn(Collections.emptyList());
@@ -648,7 +733,7 @@ class ShasthyaShebikaServiceImplTest {
         Long shasthyaKormiId = 1L;
         List<Long> shasthyaKormiIds = List.of(shasthyaKormiId);
 
-        when(shasthyaShebikaRepository.findByShasthyaKormiIdInAndIsActiveTrueAndIsDeletedFalse(shasthyaKormiIds))
+        when(shasthyaShebikaRepository.findByShasthyaKormiIdInAndIsDeletedFalse(shasthyaKormiIds))
                 .thenReturn(Collections.emptyList());
 
         // when
@@ -688,12 +773,14 @@ class ShasthyaShebikaServiceImplTest {
         ShasthyaShebikaDTO ssDTO1 = new ShasthyaShebikaDTO();
         ssDTO1.setId(1L);
         ssDTO1.setName("SS 1");
+        ssDTO1.setIsActive(true);
         
         ShasthyaShebikaDTO ssDTO2 = new ShasthyaShebikaDTO();
         ssDTO2.setId(2L);
         ssDTO2.setName("SS 2");
+        ssDTO2.setIsActive(true);
 
-        when(shasthyaShebikaRepository.findByShasthyaKormiIdInAndIsActiveTrueAndIsDeletedFalse(shasthyaKormiIds))
+        when(shasthyaShebikaRepository.findByShasthyaKormiIdInAndIsDeletedFalse(shasthyaKormiIds))
                 .thenReturn(List.of(ss1, ss2));
         when(ssSubVillageRepository.findByShasthyaShebikaIdInAndIsActiveTrueAndIsDeletedFalse(anyList()))
                 .thenReturn(Collections.emptyList());
@@ -750,7 +837,7 @@ class ShasthyaShebikaServiceImplTest {
 
             when(shasthyaShebikaRepository.findByShasthyaKormiIdAndIsActiveTrueAndIsDeletedFalse(1L))
                     .thenReturn(Collections.emptyList());
-            when(shasthyaShebikaRepository.findByShasthyaKormiIdInAndIsActiveTrueAndIsDeletedFalse(List.of(1L)))
+            when(shasthyaShebikaRepository.findByShasthyaKormiIdInAndIsDeletedFalse(List.of(1L)))
                     .thenReturn(Collections.emptyList());
 
             ShasthyaKormiWithShebikasResponseDTO result = shasthyaShebikaService.createOrUpdateKormiWithShebikas(request);
@@ -894,16 +981,14 @@ class ShasthyaShebikaServiceImplTest {
             when(userServiceApiInterface.addAdmin(any(), any(), any(), any()))
                     .thenReturn(ResponseEntity.ok(kormiResponse));
 
-            when(shasthyaShebikaRepository.findByShasthyaKormiIdAndIsActiveTrueAndIsDeletedFalse(1L))
-                    .thenReturn(Collections.emptyList());
             ShasthyaShebika savedSs = new ShasthyaShebika();
             savedSs.setId(100L);
             savedSs.setName("Shebika One");
             savedSs.setSsId("SS01");
             savedSs.setShasthyaKormiId(1L);
             when(shasthyaShebikaRepository.saveAll(anyList())).thenAnswer(inv -> inv.getArgument(0));
-            when(shasthyaShebikaRepository.findByShasthyaKormiIdInAndIsActiveTrueAndIsDeletedFalse(List.of(1L)))
-                    .thenReturn(List.of(savedSs));
+            when(shasthyaShebikaRepository.findByShasthyaKormiIdInAndIsDeletedFalse(List.of(1L)))
+                    .thenReturn(Collections.emptyList(), List.of(savedSs));
             when(subVillageService.getSubVillagesByIds(anyList())).thenReturn(Collections.emptyList());
             when(modelMapper.map(any(ShasthyaShebika.class), any(Class.class))).thenReturn(new ShasthyaShebikaDTO());
 
@@ -915,6 +1000,83 @@ class ShasthyaShebikaServiceImplTest {
             assertNotNull(result.getShasthyaShebikas());
             assertEquals(1, result.getShasthyaShebikas().size());
             verify(shasthyaShebikaRepository).saveAll(anyList());
+        }
+    }
+
+    @Test
+    void testCreateOrUpdateKormiWithShebikas_Update_DeactivatesShebikasNotInPayload() {
+        try (MockedStatic<UserContextHolder> userContextHolderMock = org.mockito.Mockito.mockStatic(UserContextHolder.class);
+             MockedStatic<UserSelectedTenantContextHolder> tenantContextHolderMock =
+                     org.mockito.Mockito.mockStatic(UserSelectedTenantContextHolder.class);
+             MockedStatic<CommonUtil> commonUtilMock = org.mockito.Mockito.mockStatic(CommonUtil.class)) {
+
+            userContextHolderMock.when(UserContextHolder::getUserDto).thenReturn(userContextDTO);
+            tenantContextHolderMock.when(UserSelectedTenantContextHolder::get).thenReturn(1L);
+            commonUtilMock.when(CommonUtil::getAuthToken).thenReturn(AUTH_TOKEN);
+            commonUtilMock.when(CommonUtil::getAuthCookie).thenReturn("cookie");
+            commonUtilMock.when(CommonUtil::getClient).thenReturn(CLIENT);
+
+            ShasthyaKormiWithShebikasRequestDTO request = new ShasthyaKormiWithShebikasRequestDTO();
+            UserRequestDTO kormi = new UserRequestDTO();
+            kormi.setId(1L);
+            kormi.setUsername("kormi1");
+            request.setShasthyaKormi(kormi);
+
+            ShasthyaShebikaItemDTO itemKeep = new ShasthyaShebikaItemDTO();
+            itemKeep.setId(10L);
+            itemKeep.setName("Keep");
+            itemKeep.setSsId("SS01");
+            itemKeep.setPhoneNumber("+8801711111111");
+            itemKeep.setSubVillageIds(null);
+            request.setShasthyaShebikas(List.of(itemKeep));
+
+            UserResponseDTO kormiResponse = new UserResponseDTO();
+            kormiResponse.setId(1L);
+            kormiResponse.setUsername("kormi1");
+            when(userServiceApiInterface.updateAdmin(any(), any(), any(), any()))
+                    .thenReturn(ResponseEntity.ok(kormiResponse));
+
+            ShasthyaShebika existingActive = new ShasthyaShebika();
+            existingActive.setId(10L);
+            existingActive.setShasthyaKormiId(1L);
+            existingActive.setSsId("SS01");
+            existingActive.setName("Keep");
+            existingActive.setActive(true);
+            existingActive.setDeleted(false);
+            existingActive.setTenantId(1L);
+
+            ShasthyaShebika toDrop = new ShasthyaShebika();
+            toDrop.setId(20L);
+            toDrop.setShasthyaKormiId(1L);
+            toDrop.setSsId("SS02");
+            toDrop.setName("Drop");
+            toDrop.setActive(true);
+            toDrop.setDeleted(false);
+            toDrop.setTenantId(1L);
+
+            when(shasthyaShebikaRepository.findByShasthyaKormiIdAndIsActiveTrueAndIsDeletedFalse(1L))
+                    .thenReturn(List.of(existingActive, toDrop));
+            when(shasthyaShebikaRepository.findByIdInAndIsDeletedFalse(List.of(20L)))
+                    .thenReturn(List.of(toDrop));
+            when(shasthyaShebikaRepository.activateOrDeactivateByIds(List.of(20L), false, 1L)).thenReturn(1);
+            when(ssSubVillageRepository.activateOrDeactivateByShasthyaShebikaIds(List.of(20L), false, 1L)).thenReturn(0);
+
+            when(shasthyaShebikaRepository.findByIdInAndIsDeletedFalse(List.of(10L)))
+                    .thenReturn(List.of(existingActive));
+            when(shasthyaShebikaRepository.saveAll(anyList())).thenAnswer(inv -> inv.getArgument(0));
+            when(ssSubVillageRepository.findSubVillageIdsByShasthyaShebikaId(10L)).thenReturn(Collections.emptyList());
+            when(shasthyaShebikaRepository.findByShasthyaKormiIdInAndIsDeletedFalse(List.of(1L)))
+                    .thenReturn(List.of(existingActive, toDrop));
+            when(ssSubVillageRepository.findByShasthyaShebikaIdInAndIsActiveTrueAndIsDeletedFalse(anyList()))
+                    .thenReturn(Collections.emptyList());
+            when(subVillageService.getSubVillagesByIds(anyList())).thenReturn(Collections.emptyList());
+            when(modelMapper.map(any(ShasthyaShebika.class), any(Class.class))).thenReturn(new ShasthyaShebikaDTO());
+
+            ShasthyaKormiWithShebikasResponseDTO result = shasthyaShebikaService.createOrUpdateKormiWithShebikas(request);
+
+            assertNotNull(result);
+            verify(shasthyaShebikaRepository).activateOrDeactivateByIds(List.of(20L), false, 1L);
+            verify(ssSubVillageRepository).activateOrDeactivateByShasthyaShebikaIds(List.of(20L), false, 1L);
         }
     }
 

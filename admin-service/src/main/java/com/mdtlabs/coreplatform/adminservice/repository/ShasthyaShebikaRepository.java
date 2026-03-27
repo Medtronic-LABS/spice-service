@@ -1,5 +1,6 @@
 package com.mdtlabs.coreplatform.adminservice.repository;
 
+import java.util.Collection;
 import java.util.List;
 import java.util.Optional;
 
@@ -55,6 +56,15 @@ public interface ShasthyaShebikaRepository extends JpaRepository<ShasthyaShebika
     List<ShasthyaShebika> findByShasthyaKormiIdInAndIsActiveTrueAndIsDeletedFalse(List<Long> shasthyaKormiIds);
 
     /**
+     * Finds all non-deleted Shasthya Shebika records assigned to multiple Shastiya Kormi users
+     * regardless of active state.
+     *
+     * @param shasthyaKormiIds List of SK user IDs.
+     * @return A list of SS entities (active and inactive) for the SK users.
+     */
+    List<ShasthyaShebika> findByShasthyaKormiIdInAndIsDeletedFalse(List<Long> shasthyaKormiIds);
+
+    /**
      * Checks if a specific SS ID is already assigned to a specific SK user.
      * <p>
      * This method is used for validation to ensure that the same SS ID is not assigned
@@ -68,6 +78,14 @@ public interface ShasthyaShebikaRepository extends JpaRepository<ShasthyaShebika
      */
     Optional<ShasthyaShebika> findBySsIdAndShasthyaKormiIdAndIsActiveTrueAndIsDeletedFalse(
             String ssId, Long shasthyaKormiId);
+
+    /**
+     * Active SS rows for this SK and ss_id, excluding given entity ids (e.g. rows being deactivated in the same request).
+     */
+    @Query("SELECT ss FROM ShasthyaShebika ss WHERE ss.ssId = :ssId AND ss.shasthyaKormiId = :kormiId "
+            + "AND ss.isActive = true AND ss.isDeleted = false AND ss.id NOT IN :excludeIds")
+    List<ShasthyaShebika> findActiveBySsIdAndKormiExcludingIds(@Param("ssId") String ssId,
+            @Param("kormiId") Long kormiId, @Param("excludeIds") Collection<Long> excludeIds);
 
     /**
      * Finds a Shasthya Shebika record by its ID, ensuring it is active and not deleted.
@@ -92,6 +110,17 @@ public interface ShasthyaShebikaRepository extends JpaRepository<ShasthyaShebika
     List<ShasthyaShebika> findByIdInAndIsActiveTrueAndIsDeletedFalse(List<Long> ids);
 
     /**
+     * Finds Shasthya Shebika records by IDs that are not soft-deleted (any active state).
+     * <p>
+     * Used when updating SS from the Kormi-with-Shebikas flow, including activation/deactivation.
+     * </p>
+     *
+     * @param ids Entity IDs.
+     * @return Matching SS rows (not deleted).
+     */
+    List<ShasthyaShebika> findByIdInAndIsDeletedFalse(List<Long> ids);
+
+    /**
      * Bulk soft delete Shasthya Shebika records by IDs.
      * <p>
      * This method performs a bulk update to soft delete all active SS records
@@ -109,7 +138,30 @@ public interface ShasthyaShebikaRepository extends JpaRepository<ShasthyaShebika
            "ss.updatedBy = :userId, " +
            "ss.updatedAt = CURRENT_TIMESTAMP " +
            "WHERE ss.id IN :ids " +
-           "AND ss.isActive = true AND ss.isDeleted = false")
+           "AND ss.isDeleted = false")
     int softDeleteByIds(@Param("ids") List<Long> ids, @Param("userId") Long userId);
+
+    /**
+     * Bulk activate or deactivate Shasthya Shebika records by IDs.
+     * <p>
+     * This method performs a bulk update to set the active status of SS records.
+     * Unlike soft delete, this preserves the records for potential reactivation.
+     * Only operates on non-deleted records.
+     * </p>
+     *
+     * @param ids List of Shasthya Shebika IDs.
+     * @param isActive The active status to set (true to activate, false to deactivate).
+     * @param userId The ID of the user performing the update.
+     * @return Number of records updated.
+     */
+    @Modifying
+    @Query("UPDATE ShasthyaShebika ss SET " +
+           "ss.isActive = :isActive, " +
+           "ss.updatedBy = :userId, " +
+           "ss.updatedAt = CURRENT_TIMESTAMP " +
+           "WHERE ss.id IN :ids " +
+           "AND ss.isDeleted = false")
+    int activateOrDeactivateByIds(@Param("ids") List<Long> ids, @Param("isActive") boolean isActive,
+            @Param("userId") Long userId);
 }
 

@@ -439,9 +439,12 @@ public class AdminController {
      * </p>
      * <p>
      * When the request includes {@code shasthyaShebikas} (Shasthya Kormi with Shebikas flow), the same logic as
-     * PUT /shasthya-shebika/kormi-with-shebikas is used: the SK user is updated and shebikas are synced (add/update/delete
+     * PUT /shasthya-shebika/kormi-with-shebikas is used: the SK user is updated and shebikas are synced (add/update/deactivate
      * per Kormi). Items in the list with {@code id} are updated; items without {@code id} are created; existing shebikas
-     * for this Kormi not in the list are soft-deleted.
+     * for this Kormi not in the list are deactivated (not deleted).
+     * Each shebika may include {@code active} ({@code true} / {@code false}) to activate or deactivate that SS; omit
+     * {@code active} to leave status unchanged. Updates run before creates so an SS can be deactivated and a new row can
+     * reuse the same {@code ssId} (for example SS01) in one request.
      * Optional root-level {@code branchIds} (or {@code branch_ids} / {@code branches}) are
      * merged into the nested {@link UserRequestDTO} before calling the user service. Semantics:
      * {@code null} means "do not change branch assignment"; an empty list means "assign no
@@ -459,7 +462,7 @@ public class AdminController {
         }
         UserRequestDTO user = request.getUser();
         mergeBranchIdsFromRequest(request, user);
-        if (request.getShasthyaShebikas() != null && !request.getShasthyaShebikas().isEmpty()) {
+        if (request.getShasthyaShebikas() != null) {
             ShasthyaKormiWithShebikasResponseDTO result = createOrUpdateKormiWithShebikas(user, request.getShasthyaShebikas());
             return new SuccessResponse<>(SuccessCode.USER_UPDATE, result.getShasthyaKormi(), HttpStatus.OK);
         }

@@ -92,6 +92,21 @@ public interface SsSubVillageRepository extends JpaRepository<SsSubVillage, Long
     List<Long> findSubVillageIdsByShasthyaShebikaId(@Param("ssId") Long ssId);
 
     /**
+     * Gets sub-village IDs ever assigned to a specific SS that are not soft-deleted,
+     * regardless of active state.
+     * <p>
+     * Used for display/history when SS itself is inactive.
+     * </p>
+     *
+     * @param ssId The ID of the Shasthya Shebika.
+     * @return List of sub-village IDs for the SS (active or inactive assignments).
+     */
+    @Query("SELECT ssv.subVillageId FROM SsSubVillage ssv " +
+           "WHERE ssv.shasthyaShebikaId = :ssId " +
+           "AND ssv.isDeleted = false")
+    List<Long> findSubVillageIdsByShasthyaShebikaIdIncludingInactive(@Param("ssId") Long ssId);
+
+    /**
      * Bulk soft delete SS-sub-village assignments by SS IDs.
      * <p>
      * This method performs a bulk update to soft delete all active assignments
@@ -109,8 +124,32 @@ public interface SsSubVillageRepository extends JpaRepository<SsSubVillage, Long
            "ssv.updatedBy = :userId, " +
            "ssv.updatedAt = CURRENT_TIMESTAMP " +
            "WHERE ssv.shasthyaShebikaId IN :ssIds " +
-           "AND ssv.isActive = true AND ssv.isDeleted = false")
+           "AND ssv.isDeleted = false")
     int softDeleteByShasthyaShebikaIds(@Param("ssIds") List<Long> ssIds, @Param("userId") Long userId);
+
+    /**
+     * Bulk activate or deactivate SS-sub-village assignments by SS IDs.
+     * <p>
+     * Used when an SS is activated or deactivated to cascade the status change
+     * to its sub-village assignments. This ensures sub-villages are freed up
+     * when an SS is deactivated and re-locked when an SS is reactivated.
+     * Only operates on non-deleted records.
+     * </p>
+     *
+     * @param ssIds List of Shasthya Shebika IDs.
+     * @param isActive The active status to set (true to activate, false to deactivate).
+     * @param userId The ID of the user performing the update.
+     * @return Number of records updated.
+     */
+    @Modifying
+    @Query("UPDATE SsSubVillage ssv SET " +
+           "ssv.isActive = :isActive, " +
+           "ssv.updatedBy = :userId, " +
+           "ssv.updatedAt = CURRENT_TIMESTAMP " +
+           "WHERE ssv.shasthyaShebikaId IN :ssIds " +
+           "AND ssv.isDeleted = false")
+    int activateOrDeactivateByShasthyaShebikaIds(@Param("ssIds") List<Long> ssIds, @Param("isActive") boolean isActive,
+            @Param("userId") Long userId);
 
     /**
      * Soft-deletes all active {@code ss_sub_village} assignments whose parent Shasthya Shebika

@@ -2,6 +2,7 @@ package com.mdtlabs.coreplatform.adminservice.shasthyashebika.service;
 
 import com.mdtlabs.coreplatform.adminservice.model.dto.ShasthyaKormiWithShebikasRequestDTO;
 import com.mdtlabs.coreplatform.adminservice.model.dto.ShasthyaKormiWithShebikasResponseDTO;
+import com.mdtlabs.coreplatform.commonservice.common.exception.DataNotFoundException;
 import com.mdtlabs.coreplatform.commonservice.common.model.dto.ShasthyaShebikaDTO;
 import com.mdtlabs.coreplatform.commonservice.common.model.dto.ShasthyaShebikaAssignmentDTO;
 import com.mdtlabs.coreplatform.commonservice.common.model.dto.SubVillageDTO;
@@ -94,10 +95,30 @@ public interface ShasthyaShebikaService {
 
     /**
      * <p>
+     * Activates or deactivates one or more Shasthya Shebikas (SS).
+     * When deactivated, the SS and its sub-village assignments are set inactive,
+     * freeing the sub-villages for reassignment. When activated, the SS and its
+     * sub-village assignments are restored to active status.
+     * </p>
+     *
+     * @param ids      List of SS IDs to activate or deactivate.
+     * @param isActive {@code true} to activate, {@code false} to deactivate.
+     * @throws DataNotFoundException if any id is not found, deleted, or not in the selected tenant when tenant context is present.
+     */
+    void activateOrDeactivateShasthyaShebika(List<Long> ids, boolean isActive);
+
+    /**
+     * <p>
      * Creates or updates a Shasthya Kormi user and their Shasthya Shebikas in a single call.
      * If {@code request.shasthyaKormi.getId()} is null, creates the user (with role ShasthyaKormi) then creates
-     * each shebika. If id is present, updates the user then syncs shebikas: add new, update existing by id,
-     * and soft-delete any existing shebika for this Kormi not in the list.
+     * each shebika. If id is present, updates the user then syncs shebikas: add new rows, update existing by id,
+     * and {@code deactivate} (not soft-delete) any existing shebika for this Kormi not in the payload.
+     * </p>
+     * <p>
+     * Each shebika item may include {@code isActive} ({@code true} / {@code false}) to activate or deactivate;
+     * when omitted on update, the activation flag is unchanged; on create, new rows default to active unless
+     * {@code false} is sent. Updates are applied before creates so a deactivated {@code ssId} can be reused
+     * in the same request.
      * </p>
      *
      * @param request Combined request with Shasthya Kormi user details and list of shebika items.

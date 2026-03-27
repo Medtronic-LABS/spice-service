@@ -512,22 +512,26 @@ class AdminControllerTest {
     }
 
     @Test
-    void updateHealthfacilityAdmin_withEmptyShasthyaShebikas_routesToPlainFlow() {
+    void updateHealthfacilityAdmin_withEmptyShasthyaShebikas_routesToKormiWithShebikasFlow() {
         UserRequestDTO request = new UserRequestDTO();
         request.setId(1L);
-        UserResponseDTO userResponse = new UserResponseDTO();
+        UserResponseDTO kormiUserResponse = new UserResponseDTO();
+        kormiUserResponse.setId(1L);
         HealthFacilityUserAddRequestDTO updateRequest = new HealthFacilityUserAddRequestDTO();
         updateRequest.setUser(request);
         updateRequest.setShasthyaShebikas(List.of()); // empty list — not null, but empty
 
-        when(healthFacilityService.updateHealthFacilityUser(any(UserRequestDTO.class))).thenReturn(userResponse);
+        ShasthyaKormiWithShebikasResponseDTO kormiResult = new ShasthyaKormiWithShebikasResponseDTO(kormiUserResponse, List.of());
+        when(shasthyaShebikaService.createOrUpdateKormiWithShebikas(any())).thenReturn(kormiResult);
 
         SuccessResponse<UserResponseDTO> response = adminController.updateHealthfacilityAdmin(updateRequest);
 
         assertNotNull(response);
         assertEquals(HttpStatus.OK, response.getStatusCode());
-        verify(healthFacilityService, times(1)).updateHealthFacilityUser(any(UserRequestDTO.class));
-        verify(shasthyaShebikaService, times(0)).createOrUpdateKormiWithShebikas(any());
+        assertNotNull(((SuccessMessage<UserResponseDTO>) response.getBody()).getEntity());
+        assertEquals(kormiUserResponse, ((SuccessMessage<UserResponseDTO>) response.getBody()).getEntity());
+        verify(shasthyaShebikaService, times(1)).createOrUpdateKormiWithShebikas(any());
+        verify(healthFacilityService, times(0)).updateHealthFacilityUser(any(UserRequestDTO.class));
     }
 
     @Test

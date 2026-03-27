@@ -103,6 +103,9 @@ public enum SuccessCode {
     GET_DESIGNATIONS(20200),
     DESIGNATION_NOT_FOUND(20201),
 
+    //Shasthya Shebika
+    SS_ACTIVATE(28001),
+    SS_DEACTIVATE(28002),
     // Branch (UC-11 Manage Branches; AM/DM dropdowns and report filters)
     BRANCH_SAVE(21010),
     BRANCH_UPDATE(21011),

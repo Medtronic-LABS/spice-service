@@ -2,6 +2,7 @@ package com.mdtlabs.coreplatform.adminservice.shasthyashebika.service.impl;
 
 import java.util.ArrayList;
 import java.util.Collections;
+import java.util.Comparator;
 import java.util.HashMap;
 import java.util.HashSet;
 import java.util.List;
@@ -153,7 +154,7 @@ public class ShasthyaShebikaServiceImpl implements ShasthyaShebikaService {
 
         // 2. Validate SS ID is unique for this SK user
         if (!isSsIdAvailableForSk(assignmentDTO.getSsId(), assignmentDTO.getShasthyaKormiId())) {
-            throw new DataConflictException(1016, "SS ID already assigned to this SK user");
+            throw new DataConflictException(10220, assignmentDTO.getSsId());
         }
 
         // 3. Validate SK user exists
@@ -166,7 +167,7 @@ public class ShasthyaShebikaServiceImpl implements ShasthyaShebikaService {
             validateSubVillagesExist(assignmentDTO.getSubVillageIds());
             List<Long> unavailableSubVillages = getUnavailableSubVillageIds(assignmentDTO.getSubVillageIds());
             if (!unavailableSubVillages.isEmpty()) {
-                throw new DataConflictException(1016, "Sub-villages already assigned: " + unavailableSubVillages);
+                throw new DataConflictException(10221, unavailableSubVillages.toString());
             }
         }
 
@@ -222,7 +223,7 @@ public class ShasthyaShebikaServiceImpl implements ShasthyaShebikaService {
             validateSsId(assignmentDTO.getSsId());
             // Check if new SS ID is available for this SK user
             if (!isSsIdAvailableForSk(assignmentDTO.getSsId(), assignmentDTO.getShasthyaKormiId())) {
-                throw new DataConflictException(1016, "SS ID already assigned to this SK user");
+                throw new DataConflictException(10220, assignmentDTO.getSsId());
             }
         }
 
@@ -243,7 +244,7 @@ public class ShasthyaShebikaServiceImpl implements ShasthyaShebikaService {
             if (!newSubVillageIds.isEmpty()) {
                 List<Long> unavailableSubVillages = getUnavailableSubVillageIds(newSubVillageIds);
                 if (!unavailableSubVillages.isEmpty()) {
-                    throw new DataConflictException(1016, "Sub-villages already assigned: " + unavailableSubVillages);
+                    throw new DataConflictException(10221, unavailableSubVillages.toString());
                 }
             }
         }
@@ -253,6 +254,9 @@ public class ShasthyaShebikaServiceImpl implements ShasthyaShebikaService {
         existingSs.setPhoneNumber(assignmentDTO.getPhoneNumber());
         existingSs.setSsId(assignmentDTO.getSsId());
         existingSs.setShasthyaKormiId(assignmentDTO.getShasthyaKormiId());
+        if (assignmentDTO.getIsActive() != null) {
+            existingSs.setActive(assignmentDTO.getIsActive());
+        }
         existingSs.setUpdatedBy(getUserIdFromContext());
 
         existingSs = shasthyaShebikaRepository.save(existingSs);
@@ -277,7 +281,7 @@ public class ShasthyaShebikaServiceImpl implements ShasthyaShebikaService {
 
         // Fetch all SS for the given SK user IDs
         List<ShasthyaShebika> ssList = shasthyaShebikaRepository
-                .findByShasthyaKormiIdInAndIsActiveTrueAndIsDeletedFalse(shasthyaKormiIds);
+                .findByShasthyaKormiIdInAndIsDeletedFalse(shasthyaKormiIds);
 
         // Initialize result map with empty lists for all requested SK user IDs
         Map<Long, List<ShasthyaShebikaDTO>> result = new HashMap<>();
@@ -371,6 +375,36 @@ public class ShasthyaShebikaServiceImpl implements ShasthyaShebikaService {
      */
     @Transactional
     @Override
+    public void activateOrDeactivateShasthyaShebika(List<Long> ids, boolean isActive) {
+        if (ids == null || ids.isEmpty()) {
+            return;
+        }
+        List<Long> distinctIds = ids.stream().distinct().toList();
+        List<ShasthyaShebika> found = shasthyaShebikaRepository.findByIdInAndIsDeletedFalse(distinctIds);
+        if (found.size() != distinctIds.size()) {
+            throw new DataNotFoundException(1010, "One or more Shasthya Shebika not found");
+        }
+        Long tenantFilter = UserSelectedTenantContextHolder.get();
+        if (tenantFilter != null) {
+            for (ShasthyaShebika ss : found) {
+                if (!tenantFilter.equals(ss.getTenantId())) {
+                    throw new DataNotFoundException(1010, "One or more Shasthya Shebika not found");
+                }
+            }
+        }
+        Long userId = getUserIdFromContext();
+        int ssUpdated = shasthyaShebikaRepository.activateOrDeactivateByIds(distinctIds, isActive, userId);
+        if (ssUpdated != distinctIds.size()) {
+            throw new DataNotFoundException(1010, "One or more Shasthya Shebika could not be updated");
+        }
+        ssSubVillageRepository.activateOrDeactivateByShasthyaShebikaIds(distinctIds, isActive, userId);
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    @Transactional
+    @Override
     public void clearSubVillageAssignmentsByTenantId(Long tenantId) {
         if (tenantId == null) {
             return;
@@ -379,9 +413,7 @@ public class ShasthyaShebikaServiceImpl implements ShasthyaShebikaService {
         ssSubVillageRepository.softDeleteByHealthFacilityOrganizationId(tenantId, userId);
     }
 
-    /**
-     * {@inheritDoc}
-     */
+
     @Transactional
     @Override
     public ShasthyaKormiWithShebikasResponseDTO createOrUpdateKormiWithShebikas(ShasthyaKormiWithShebikasRequestDTO request) {
@@ -439,16 +471,27 @@ public class ShasthyaShebikaServiceImpl implements ShasthyaShebikaService {
         }
 
         try {
-            // Remove existing shebikas not in the payload (before adding/updating, so we don't touch new ones)
             List<ShasthyaShebika> currentList = shasthyaShebikaRepository
-                    .findByShasthyaKormiIdAndIsActiveTrueAndIsDeletedFalse(kormiUserId);
-            List<Long> toRemove = currentList.stream()
+                    .findByShasthyaKormiIdInAndIsDeletedFalse(List.of(kormiUserId));
+            List<Long> toDeactivate = currentList.stream()
+                    .filter(ShasthyaShebika::isActive)
                     .map(ShasthyaShebika::getId)
                     .filter(id -> !payloadIds.contains(id))
                     .toList();
-            if (!toRemove.isEmpty()) {
-                Logger.logInfo("createOrUpdateKormiWithShebikas: removing " + toRemove.size() + " shebikas not in payload, ids=" + toRemove);
-                removeShasthyaShebika(toRemove);
+            if (!toDeactivate.isEmpty()) {
+                Logger.logInfo("createOrUpdateKormiWithShebikas: deactivating " + toDeactivate.size()
+                        + " active shebikas not in payload, ids=" + toDeactivate);
+                activateOrDeactivateShasthyaShebika(toDeactivate, false);
+            }
+            List<Long> toSoftDelete = currentList.stream()
+                    .filter(ss -> !ss.isActive())
+                    .map(ShasthyaShebika::getId)
+                    .filter(id -> !payloadIds.contains(id))
+                    .toList();
+            if (!toSoftDelete.isEmpty()) {
+                Logger.logInfo("createOrUpdateKormiWithShebikas: soft-deleting " + toSoftDelete.size()
+                        + " inactive shebikas not in payload, ids=" + toSoftDelete);
+                removeShasthyaShebika(toSoftDelete);
             }
 
             List<ShasthyaShebikaAssignmentDTO> toCreate = new ArrayList<>();
@@ -462,13 +505,20 @@ public class ShasthyaShebikaServiceImpl implements ShasthyaShebikaService {
             }
             Logger.logInfo("createOrUpdateKormiWithShebikas: bulk create count=" + toCreate.size() + ", bulk update count=" + toUpdate.size());
             try {
-                if (!toCreate.isEmpty()) {
-                    createShasthyaShebikasBulk(toCreate);
-                    Logger.logInfo("createOrUpdateKormiWithShebikas: bulk created " + toCreate.size() + " SS");
-                }
+                // Apply updates before creates so deactivation frees an ss_id (e.g. SS01) before a new SS reuses it.
                 if (!toUpdate.isEmpty()) {
+                    toUpdate.sort(Comparator.comparing(item -> Boolean.FALSE.equals(item.getIsActive()) ? 0 : 1));
                     updateShasthyaShebikasBulk(toUpdate, kormiUserId);
                     Logger.logInfo("createOrUpdateKormiWithShebikas: bulk updated " + toUpdate.size() + " SS");
+                }
+                if (!toCreate.isEmpty()) {
+                    Set<Long> deactivatedEntityIds = toUpdate.stream()
+                            .filter(i -> Boolean.FALSE.equals(i.getIsActive()))
+                            .map(ShasthyaShebikaItemDTO::getId)
+                            .filter(Objects::nonNull)
+                            .collect(Collectors.toCollection(HashSet::new));
+                    createShasthyaShebikasBulk(toCreate, deactivatedEntityIds);
+                    Logger.logInfo("createOrUpdateKormiWithShebikas: bulk created " + toCreate.size() + " SS");
                 }
             } catch (Exception e) {
                 Logger.logError("createOrUpdateKormiWithShebikas: Kormi user already created (kormiUserId=" + kormiUserId
@@ -493,6 +543,7 @@ public class ShasthyaShebikaServiceImpl implements ShasthyaShebikaService {
         dto.setPhoneNumber(item.getPhoneNumber());
         dto.setSubVillageIds(item.getSubVillageIds());
         dto.setShasthyaKormiId(shasthyaKormiId);
+        dto.setIsActive(item.getIsActive());
         return dto;
     }
 
@@ -501,10 +552,12 @@ public class ShasthyaShebikaServiceImpl implements ShasthyaShebikaService {
      * Validates all assignments (SS ID format, uniqueness, sub-villages) before saving.
      */
     @Transactional
-    protected void createShasthyaShebikasBulk(List<ShasthyaShebikaAssignmentDTO> assignments) {
+    protected void createShasthyaShebikasBulk(List<ShasthyaShebikaAssignmentDTO> assignments,
+            Set<Long> ignoreEntityIdsForSsIdCheck) {
         if (assignments == null || assignments.isEmpty()) {
             return;
         }
+        Set<Long> ignoreIds = ignoreEntityIdsForSsIdCheck != null ? ignoreEntityIdsForSsIdCheck : Collections.emptySet();
         Long kormiUserId = assignments.get(0).getShasthyaKormiId();
         for (ShasthyaShebikaAssignmentDTO dto : assignments) {
             validateAssignmentDTO(dto);
@@ -514,11 +567,11 @@ public class ShasthyaShebikaServiceImpl implements ShasthyaShebikaService {
 
         List<String> ssIds = assignments.stream().map(ShasthyaShebikaAssignmentDTO::getSsId).toList();
         if (new HashSet<>(ssIds).size() != ssIds.size()) {
-            throw new DataConflictException(1016, "Duplicate SS ID in batch for same Kormi");
+            throw new DataConflictException(10222, "");
         }
         for (String ssId : ssIds) {
-            if (!isSsIdAvailableForSk(ssId, kormiUserId)) {
-                throw new DataConflictException(1016, "SS ID already assigned to this SK user: " + ssId);
+            if (!isSsIdAvailableForSkIgnoringEntities(ssId, kormiUserId, ignoreIds)) {
+                throw new DataConflictException(10220, ssId);
             }
         }
 
@@ -526,13 +579,13 @@ public class ShasthyaShebikaServiceImpl implements ShasthyaShebikaService {
                 .flatMap(dto -> dto.getSubVillageIds() != null ? dto.getSubVillageIds().stream() : Stream.empty())
                 .toList();
         if (allSubVillageIds.size() != new HashSet<>(allSubVillageIds).size()) {
-            throw new DataConflictException(1016, "Duplicate sub-village in batch across SS");
+            throw new DataConflictException(10223, "");
         }
         if (!allSubVillageIds.isEmpty()) {
             validateSubVillagesExist(allSubVillageIds);
             List<Long> unavailable = getUnavailableSubVillageIds(allSubVillageIds);
             if (!unavailable.isEmpty()) {
-                throw new DataConflictException(1016, "Sub-villages already assigned: " + unavailable);
+                throw new DataConflictException(10221, unavailable.toString());
             }
         }
 
@@ -545,7 +598,7 @@ public class ShasthyaShebikaServiceImpl implements ShasthyaShebikaService {
             ss.setPhoneNumber(dto.getPhoneNumber());
             ss.setSsId(dto.getSsId());
             ss.setShasthyaKormiId(dto.getShasthyaKormiId());
-            ss.setActive(true);
+            ss.setActive(!Boolean.FALSE.equals(dto.getIsActive()));
             ss.setDeleted(false);
             ss.setTenantId(tenantId);
             ss.setCreatedBy(userId);
@@ -586,11 +639,13 @@ public class ShasthyaShebikaServiceImpl implements ShasthyaShebikaService {
             validateAssignmentDTO(dto);
         }
 
-        List<ShasthyaShebika> existingList = shasthyaShebikaRepository.findByIdInAndIsActiveTrueAndIsDeletedFalse(ids);
+        List<ShasthyaShebika> existingList = shasthyaShebikaRepository.findByIdInAndIsDeletedFalse(ids);
         if (existingList.size() != ids.size()) {
             throw new DataNotFoundException(1010, "One or more SS not found for update");
         }
         Map<Long, ShasthyaShebika> idToEntity = existingList.stream().collect(Collectors.toMap(ShasthyaShebika::getId, ss -> ss));
+        Map<Long, Boolean> oldActive = existingList.stream()
+                .collect(Collectors.toMap(ShasthyaShebika::getId, ShasthyaShebika::isActive));
 
         Long userId = getUserIdFromContext();
         for (ShasthyaShebikaItemDTO item : updateItems) {
@@ -598,13 +653,14 @@ public class ShasthyaShebikaServiceImpl implements ShasthyaShebikaService {
             if (existing == null) {
                 continue;
             }
+            boolean newActive = item.getIsActive() != null ? item.getIsActive() : existing.isActive();
             if (!existing.getSsId().equals(item.getSsId()) || !existing.getShasthyaKormiId().equals(kormiUserId)) {
                 validateSsId(item.getSsId());
-                if (!isSsIdAvailableForSk(item.getSsId(), kormiUserId)) {
-                    throw new DataConflictException(1016, "SS ID already assigned to this SK user: " + item.getSsId());
+                if (!isSsIdAvailableForSkIgnoringEntities(item.getSsId(), kormiUserId, Set.of(item.getId()))) {
+                    throw new DataConflictException(10220, item.getSsId());
                 }
             }
-            if (item.getSubVillageIds() != null && !item.getSubVillageIds().isEmpty()) {
+            if (newActive && item.getSubVillageIds() != null && !item.getSubVillageIds().isEmpty()) {
                 validateSubVillagesExist(item.getSubVillageIds());
                 List<Long> newSubVillageIds = item.getSubVillageIds().stream()
                         .filter(svid -> !getSubVillageIdsForSs(item.getId()).contains(svid))
@@ -612,7 +668,7 @@ public class ShasthyaShebikaServiceImpl implements ShasthyaShebikaService {
                 if (!newSubVillageIds.isEmpty()) {
                     List<Long> unavailable = getUnavailableSubVillageIds(newSubVillageIds);
                     if (!unavailable.isEmpty()) {
-                        throw new DataConflictException(1016, "Sub-villages already assigned: " + unavailable);
+                        throw new DataConflictException(10221, unavailable.toString());
                     }
                 }
             }
@@ -620,16 +676,61 @@ public class ShasthyaShebikaServiceImpl implements ShasthyaShebikaService {
             existing.setPhoneNumber(item.getPhoneNumber());
             existing.setSsId(item.getSsId());
             existing.setShasthyaKormiId(kormiUserId);
+            existing.setActive(newActive);
             existing.setUpdatedBy(userId);
         }
         shasthyaShebikaRepository.saveAll(existingList);
 
+        List<Long> idsToDeactivate = new ArrayList<>();
+        List<Long> idsToActivate = new ArrayList<>();
         for (ShasthyaShebikaItemDTO item : updateItems) {
-            ShasthyaShebikaAssignmentDTO dto = toAssignmentDTO(item, kormiUserId);
-            if (dto.getSubVillageIds() != null) {
-                updateSubVillageAssignments(item.getId(), dto.getSubVillageIds());
+            boolean oldA = Boolean.TRUE.equals(oldActive.get(item.getId()));
+            boolean newA = item.getIsActive() != null ? item.getIsActive() : oldA;
+            if (oldA != newA) {
+                if (newA) {
+                    idsToActivate.add(item.getId());
+                } else {
+                    idsToDeactivate.add(item.getId());
+                }
             }
         }
+        Long userIdForActivation = getUserIdFromContext();
+        if (!idsToDeactivate.isEmpty()) {
+            // Deactivation must cascade to sub-villages to free them for other SS
+            activateOrDeactivateShasthyaShebika(idsToDeactivate, false);
+        }
+
+        if (!idsToActivate.isEmpty()) {
+            // If the client is activating an SS and also provides a new sub-village list,
+            // we must NOT cascade-activate sub-villages first (would violate unique(active) constraint).
+            // Instead: activate SS row only, keep its existing sub-villages inactive,
+            // then updateSubVillageAssignments will create/activate exactly the requested sub-villages.
+            List<Long> shallowActivateIds = idsToActivate.stream()
+                    .filter(id -> updateItems.stream()
+                            .anyMatch(i -> Objects.equals(i.getId(), id)
+                                    && Boolean.TRUE.equals(i.getIsActive())
+                                    && i.getSubVillageIds() != null))
+                    .toList();
+            List<Long> fullActivateIds = idsToActivate.stream()
+                    .filter(id -> !shallowActivateIds.contains(id))
+                    .toList();
+
+            if (!fullActivateIds.isEmpty()) {
+                activateOrDeactivateShasthyaShebika(fullActivateIds, true);
+            }
+            if (!shallowActivateIds.isEmpty()) {
+                shasthyaShebikaRepository.activateOrDeactivateByIds(shallowActivateIds, true, userIdForActivation);
+                ssSubVillageRepository.activateOrDeactivateByShasthyaShebikaIds(shallowActivateIds, false, userIdForActivation);
+            }
+        }
+
+        for (ShasthyaShebikaItemDTO item : updateItems) {
+            boolean newA = item.getIsActive() != null ? item.getIsActive() : Boolean.TRUE.equals(oldActive.get(item.getId()));
+            if (newA && item.getSubVillageIds() != null) {
+                updateSubVillageAssignments(item.getId(), item.getSubVillageIds());
+            }
+        }
+        shasthyaShebikaRepository.flush();
     }
 
     /**
@@ -637,14 +738,25 @@ public class ShasthyaShebikaServiceImpl implements ShasthyaShebikaService {
      */
     @Override
     public boolean isSsIdAvailableForSk(String ssId, Long shasthyaKormiId) {
+        return isSsIdAvailableForSkIgnoringEntities(ssId, shasthyaKormiId, Collections.emptySet());
+    }
+
+    /**
+     * Same as {@link #isSsIdAvailableForSk(String, Long)} but ignores SS entity rows (e.g. being deactivated in the same
+     * request, or the row being updated) so availability checks do not false-positive before flush.
+     */
+    private boolean isSsIdAvailableForSkIgnoringEntities(String ssId, Long shasthyaKormiId, Set<Long> ignoreEntityIds) {
         if (ssId == null || shasthyaKormiId == null) {
             return false;
         }
-
-        Optional<ShasthyaShebika> existing = shasthyaShebikaRepository
-                .findBySsIdAndShasthyaKormiIdAndIsActiveTrueAndIsDeletedFalse(ssId, shasthyaKormiId);
-
-        return existing.isEmpty();
+        if (ignoreEntityIds == null || ignoreEntityIds.isEmpty()) {
+            return shasthyaShebikaRepository
+                    .findBySsIdAndShasthyaKormiIdAndIsActiveTrueAndIsDeletedFalse(ssId, shasthyaKormiId)
+                    .isEmpty();
+        }
+        List<ShasthyaShebika> conflicts = shasthyaShebikaRepository.findActiveBySsIdAndKormiExcludingIds(ssId,
+                shasthyaKormiId, new ArrayList<>(ignoreEntityIds));
+        return conflicts.isEmpty();
     }
 
     /**
@@ -748,8 +860,7 @@ public class ShasthyaShebikaServiceImpl implements ShasthyaShebikaService {
         for (Long subVillageId : subVillageIds) {
             // Double-check availability before assignment (defense in depth)
             if (!isSubVillageAvailable(subVillageId)) {
-                throw new DataConflictException(1016,
-                        "Sub-village " + subVillageId + " is already assigned to another SS");
+                throw new DataConflictException(10224, String.valueOf(subVillageId));
             }
 
             SsSubVillage assignment = new SsSubVillage();
@@ -842,12 +953,16 @@ public class ShasthyaShebikaServiceImpl implements ShasthyaShebikaService {
      */
     private ShasthyaShebikaDTO buildShasthyaShebikaDTO(ShasthyaShebika ss, List<Long> subVillageIds) {
         ShasthyaShebikaDTO dto = modelMapper.map(ss, ShasthyaShebikaDTO.class);
+        // Ensure the DTO includes the correct activation flag even if ModelMapper naming differs.
+        dto.setIsActive(ss.isActive());
 
         // Fetch sub-villages if IDs provided, otherwise fetch from database
         if (subVillageIds != null && !subVillageIds.isEmpty()) {
             dto.setSubVillages(subVillageService.getSubVillagesByIds(subVillageIds));
         } else {
-            List<Long> ids = getSubVillageIdsForSs(ss.getId());
+            List<Long> ids = ss.isActive()
+                    ? getSubVillageIdsForSs(ss.getId())
+                    : ssSubVillageRepository.findSubVillageIdsByShasthyaShebikaIdIncludingInactive(ss.getId());
             if (!ids.isEmpty()) {
                 dto.setSubVillages(subVillageService.getSubVillagesByIds(ids));
             }

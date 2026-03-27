@@ -19,6 +19,7 @@ import com.mdtlabs.coreplatform.adminservice.message.SuccessCode;
 import com.mdtlabs.coreplatform.adminservice.model.dto.ShasthyaKormiWithShebikasRequestDTO;
 import com.mdtlabs.coreplatform.adminservice.model.dto.ShasthyaKormiWithShebikasResponseDTO;
 import com.mdtlabs.coreplatform.adminservice.shasthyashebika.service.ShasthyaShebikaService;
+import com.mdtlabs.coreplatform.commonservice.common.exception.BadRequestException;
 import com.mdtlabs.coreplatform.commonservice.common.logger.Logger;
 import com.mdtlabs.coreplatform.commonservice.common.model.dto.ShasthyaShebikaAssignmentDTO;
 import com.mdtlabs.coreplatform.commonservice.common.model.dto.ShasthyaShebikaDTO;
@@ -27,7 +28,9 @@ import com.mdtlabs.coreplatform.commonservice.common.model.dto.SubVillageDTO;
 /**
  * <p>
  * The ShasthyaShebikaController class handles all REST API requests related to Shasthya Shebika (SS)
- * management, including creation, updates, retrieval, and soft deletion of SS records.
+ * management, including creation, updates, retrieval, activation/deactivation, and soft removal of SS records.
+ * {@code PUT /remove} soft-deletes SS rows (deleted + inactive flags); {@code PUT /deactivate}
+ * sets {@code isActive} false and frees sub-villages for reuse, and {@code PUT /activate} restores an SS and its assignments.
  * It also manages sub-village assignments for each SS.
  * </p>
  * <p>
@@ -38,9 +41,11 @@ import com.mdtlabs.coreplatform.commonservice.common.model.dto.SubVillageDTO;
  * <ul>
  *   <li>POST /shasthya-shebika/create — SUPER_ADMIN</li>
  *   <li>PUT  /shasthya-shebika/update/{id} — SUPER_ADMIN</li>
- *   <li>PUT  /shasthya-shebika/remove — SUPER_ADMIN</li>
+ *   <li>PUT  /shasthya-shebika/remove — SUPER_ADMIN (soft delete)</li>
+ *   <li>PUT  /shasthya-shebika/deactivate — SUPER_ADMIN</li>
+ *   <li>PUT  /shasthya-shebika/activate — SUPER_ADMIN</li>
  *   <li>POST /shasthya-shebika/kormi-with-shebikas — SUPER_ADMIN (create Kormi + shebikas)</li>
- *   <li>PUT  /shasthya-shebika/kormi-with-shebikas — SUPER_ADMIN (update Kormi + add/update/delete shebikas)</li>
+ *   <li>PUT  /shasthya-shebika/kormi-with-shebikas — SUPER_ADMIN (update Kormi + sync shebikas; omitted SS are deactivated)</li>
  *   <li>POST /shasthya-shebika/by-shasthya-kormi-id — SUPER_ADMIN, SHASTIYA_KORMI</li>
  *   <li>GET  /shasthya-shebika/{id}/sub-villages — SUPER_ADMIN, SHASTIYA_KORMI</li>
  * </ul>
@@ -131,8 +136,10 @@ public class ShasthyaShebikaController {
     /**
      * Updates a Shasthya Kormi user and their Shasthya Shebikas (same semantics as POST when id is present).
      * <p>
-     * When {@code shasthyaKormi.id} is present: updates the user and syncs shebikas (add/update/delete).
+     * When {@code shasthyaKormi.id} is present: updates the user and syncs shebikas (add/update/deactivate).
      * When {@code shasthyaKormi.id} is null: creates new Kormi user and shebikas (same as POST).
+     * Each shebika may include {@code active} to activate or deactivate; updates run before creates so an {@code ssId}
+     * can be reused after deactivation in the same request.
      * </p>
      * <p>
      * Access: SUPER_ADMIN only
@@ -327,7 +334,7 @@ public class ShasthyaShebikaController {
     @PutMapping("/remove")
     public ApiResponse<Void> removeShasthyaShebika(@RequestBody List<Long> ssIds) {
         if (ssIds == null || ssIds.isEmpty()) {
-            throw new com.mdtlabs.coreplatform.commonservice.common.exception.BadRequestException(1011, 
+            throw new BadRequestException(1011,
                     "Shasthya Shebika IDs list cannot be null or empty");
         }
         Logger.logInfo("Removing Shasthya Shebikas with IDs: " + ssIds);
@@ -337,6 +344,68 @@ public class ShasthyaShebikaController {
             return new ApiResponse<>(SuccessCode.USER_DELETE, HttpStatus.OK);
         } catch (Exception e) {
             Logger.logError("Error removing Shasthya Shebikas", e);
+            throw e;
+        }
+    }
+
+    /**
+     * Deactivates one or more Shasthya Shebika (SS) users.
+     * <p>
+     * This endpoint sets the {@code isActive} flag to {@code false} for each specified SS
+     * and cascades the deactivation to their sub-village assignments, freeing those
+     * sub-villages for reassignment. Unlike removal, deactivated records can be reactivated.
+     * </p>
+     * <p>
+     * Access: SUPER_ADMIN only
+     * </p>
+     *
+     * @param ssIds List of SS IDs to deactivate.
+     * @return An {@link ApiResponse} with HTTP status OK indicating successful deactivation.
+     */
+    @PutMapping("/deactivate")
+    public ApiResponse<Void> deactivateShasthyaShebika(@RequestBody List<Long> ssIds) {
+        if (ssIds == null || ssIds.isEmpty()) {
+            throw new BadRequestException(1011,
+                    "Shasthya Shebika IDs list cannot be null or empty");
+        }
+        Logger.logInfo("Deactivating Shasthya Shebikas with IDs: " + ssIds);
+        try {
+            shasthyaShebikaService.activateOrDeactivateShasthyaShebika(ssIds, false);
+            Logger.logInfo("Successfully deactivated " + ssIds.size() + " Shasthya Shebikas");
+            return new ApiResponse<>(SuccessCode.SS_DEACTIVATE, HttpStatus.OK);
+        } catch (Exception e) {
+            Logger.logError("Error deactivating Shasthya Shebikas", e);
+            throw e;
+        }
+    }
+
+    /**
+     * Activates one or more Shasthya Shebika (SS) users.
+     * <p>
+     * This endpoint sets the {@code isActive} flag to {@code true} for each specified SS
+     * and cascades the activation to their sub-village assignments, re-locking those
+     * sub-villages so they are no longer available for reassignment to other SS.
+     * </p>
+     * <p>
+     * Access: SUPER_ADMIN only
+     * </p>
+     *
+     * @param ssIds List of SS IDs to activate.
+     * @return An {@link ApiResponse} with HTTP status OK indicating successful activation.
+     */
+    @PutMapping("/activate")
+    public ApiResponse<Void> activateShasthyaShebika(@RequestBody List<Long> ssIds) {
+        if (ssIds == null || ssIds.isEmpty()) {
+            throw new BadRequestException(1011,
+                    "Shasthya Shebika IDs list cannot be null or empty");
+        }
+        Logger.logInfo("Activating Shasthya Shebikas with IDs: " + ssIds);
+        try {
+            shasthyaShebikaService.activateOrDeactivateShasthyaShebika(ssIds, true);
+            Logger.logInfo("Successfully activated " + ssIds.size() + " Shasthya Shebikas");
+            return new ApiResponse<>(SuccessCode.SS_ACTIVATE, HttpStatus.OK);
+        } catch (Exception e) {
+            Logger.logError("Error activating Shasthya Shebikas", e);
             throw e;
         }
     }
