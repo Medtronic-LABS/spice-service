@@ -3,6 +3,7 @@ package com.mdtlabs.coreplatform.spiceservice.common.dto;
 import lombok.Data;
 
 import java.util.List;
+import java.util.Map;
 
 /**
  * DTO for ANC summary (highRiskPregnantWoman, gapsInAnc) used for next-visit summary on mobile.
@@ -10,6 +11,6 @@ import java.util.List;
 @Data
 public class AncSummaryDTO {
 
-    private List<String> highRiskPregnantWoman;
+    private Map<String, List<String>> highRiskPregnantWoman;
     private List<String> gapsInAnc;
 }
