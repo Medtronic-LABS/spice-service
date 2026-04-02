@@ -254,8 +254,8 @@ public class StaticDataServiceImpl implements StaticDataService {
     @Value("${app.smart-anc}")
     private Boolean isSmartAnc;
 
-    @Value("${app.app-version}")
-    private String appVersion;
+    @Value("${app.version-code}")
+    private int appVersionCode;
 
     @Value("${app.retry-call-attempts:5}")
     private Integer retryAttempts;
@@ -1228,10 +1228,10 @@ public class StaticDataServiceImpl implements StaticDataService {
     /**
      * {@inheritDoc}
      */
-    public boolean checkAppVersion(String appVersionReq) {
+    public boolean checkAppVersion(int versionCodeReq) {
         return (!Objects.isNull(versionCheckExemptUsers) &&
                 versionCheckExemptUsers.contains(UserContextHolder.getUserDto().getUsername())) ? Boolean.TRUE :
-                (appVersion.equals(appVersionReq));
+                (versionCodeReq >= appVersionCode);
     }
 
     /**

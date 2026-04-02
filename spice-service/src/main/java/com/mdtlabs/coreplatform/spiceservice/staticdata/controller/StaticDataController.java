@@ -38,6 +38,9 @@ public class StaticDataController {
 
     private final StaticDataService staticDataService;
 
+    @Value("${app.version-code}")
+    private int appVersionCode;
+
     @Value("${app.app-version}")
     private String appVersion;
 
@@ -218,12 +221,14 @@ public class StaticDataController {
      * Validate app version for mobile API
      * </p>
      *
-     * @param appVersionReq - app version from mobile
+     * @param versionCodeReq - version code from mobile
+     * @param appVersionReq  - app version name from mobile
      * @return User - response of the updated user
      */
     @PostMapping("/app-version")
-    public SuccessResponse<Object> checkAppVersion(@RequestHeader("App-Version") String appVersionReq) {
-        boolean response = staticDataService.checkAppVersion(appVersionReq);
+    public SuccessResponse<Object> checkAppVersion(@RequestHeader("App-Version-Code") int versionCodeReq,
+                                                   @RequestHeader("App-Version") String appVersionReq) {
+        boolean response = staticDataService.checkAppVersion(versionCodeReq);
         if (response) {
             return new SuccessResponse<>(SuccessCode.APP_VERSION_UPTODATE, response, HttpStatus.OK);
         }

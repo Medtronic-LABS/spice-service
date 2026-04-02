@@ -15,6 +15,7 @@ import org.mockito.junit.jupiter.MockitoSettings;
 import org.mockito.quality.Strictness;
 
 import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.anyInt;
 import static org.mockito.Mockito.when;
 
 import com.mdtlabs.coreplatform.commonservice.common.model.dto.SearchRequestDTO;
@@ -205,9 +206,9 @@ class StaticDataControllerTest {
     @Test
     void checkAppVersion() {
         //when
-        when(staticDataService.checkAppVersion(any())).thenReturn(Boolean.TRUE);
+        when(staticDataService.checkAppVersion(anyInt())).thenReturn(Boolean.TRUE);
         //then
-        SuccessResponse<Object> response = staticDataController.checkAppVersion(TestConstants.STRING_ONE);
+        SuccessResponse<Object> response = staticDataController.checkAppVersion(TestConstants.INT_ONE, TestConstants.STRING_ONE);
         Assertions.assertNotNull(response);
     }
 
@@ -215,9 +216,9 @@ class StaticDataControllerTest {
     void checkAppVersion_ifCase() {
 
         //when
-        when(staticDataService.checkAppVersion(any())).thenReturn(Boolean.FALSE);
+        when(staticDataService.checkAppVersion(anyInt())).thenReturn(Boolean.FALSE);
         //then
-        SuccessResponse<Object> response = staticDataController.checkAppVersion(TestConstants.STRING_ONE);
+        SuccessResponse<Object> response = staticDataController.checkAppVersion(TestConstants.INT_ONE, TestConstants.STRING_ONE);
         Assertions.assertNotNull(response);
     }
 

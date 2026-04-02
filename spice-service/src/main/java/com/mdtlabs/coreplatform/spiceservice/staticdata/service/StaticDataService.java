@@ -99,12 +99,12 @@ public interface StaticDataService {
     StaticMetaDataResponseDTO getNonNCDMetaData(List<String> metaNames, String type);
 
     /**
-     * Validate app version for mobile API
+     * Validate app version code for mobile API
      *
-     * @param appVersion - app version from mobile
+     * @param versionCodeReq - version code from mobile
      * @return Boolean
      */
-    boolean checkAppVersion(String appVersionReq);
+    boolean checkAppVersion(int versionCodeReq);
 
     /**
      * <p>
