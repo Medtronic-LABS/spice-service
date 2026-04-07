@@ -66,6 +66,8 @@ public class GlucoseLogDTO {
 
     private Double glucose;
 
+    private String medicationFrequencyBg;
+
     public GlucoseLogDTO(GlucoseLogDTO source) {
         this.createdBy = source.createdBy;
         this.updatedBy = source.updatedBy;

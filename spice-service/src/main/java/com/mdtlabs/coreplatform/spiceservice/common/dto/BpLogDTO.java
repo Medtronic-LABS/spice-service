@@ -64,4 +64,7 @@ public class BpLogDTO {
     private Double height;
 
     private Double bmi;
+
+    private String medicationFrequencyBp;
+
 }

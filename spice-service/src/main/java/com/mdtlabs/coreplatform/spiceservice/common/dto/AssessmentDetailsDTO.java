@@ -34,6 +34,8 @@ public class AssessmentDetailsDTO {
 
     private EyeCareDTO eyeCare;
 
+    private CataractDTO cataract;
+
     private PwProfileDTO pwProfile;
 
     private PregnancyOutcomeDTO pregnancyOutcome;

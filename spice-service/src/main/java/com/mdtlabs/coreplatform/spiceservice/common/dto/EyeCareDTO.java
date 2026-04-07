@@ -1,5 +1,7 @@
 package com.mdtlabs.coreplatform.spiceservice.common.dto;
 
+import java.util.List;
+
 import lombok.Data;
 
 /**
@@ -8,7 +10,7 @@ import lombok.Data;
 @Data
 public class EyeCareDTO {
 
-    private String eyeTestOutcome;
+    private List<String> eyeTestOutcomes;
 
     private String typeOfFrame;
 
@@ -19,5 +21,7 @@ public class EyeCareDTO {
     private String glassPower;
     
     private String typeOfGlass;
+
+    private String referPlace;
 }
 
