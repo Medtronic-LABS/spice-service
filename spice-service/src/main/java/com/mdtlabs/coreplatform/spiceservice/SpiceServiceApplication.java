@@ -1,5 +1,7 @@
 package com.mdtlabs.coreplatform.spiceservice;
 
+import java.util.logging.Logger;
+
 import org.modelmapper.ModelMapper;
 
 import org.springframework.boot.SpringApplication;
@@ -16,6 +18,7 @@ import com.mdtlabs.coreplatform.commonservice.common.Constants;
 public class SpiceServiceApplication {
 
     public static void main(String[] args) {
+        Logger.getLogger("SpiceServiceApplication starting...");
         SpringApplication.run(SpiceServiceApplication.class, args);
     }
 
