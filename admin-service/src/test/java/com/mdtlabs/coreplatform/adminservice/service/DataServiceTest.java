@@ -112,24 +112,31 @@ class DataServiceTest {
     void getVillages() {
         DataRequestDTO request = new DataRequestDTO();
         List<Village> villages = null;
+        List<Long> chiefdomIds = List.of(1L);
 
         request.setChiefdomId(1l);
         request.setCountryId(1l);
         request.setDistrictId(1l);
 
-        when(villageRepository.getVillages(request.getCountryId(), request.getDistrictId(), request.getChiefdomId(), request.getSearchTerm())).thenReturn(villages);
+        when(villageRepository.getVillagesByChiefdomIds(request.getCountryId(), request.getDistrictId(), chiefdomIds, request.getSearchTerm())).thenReturn(villages);
         List<VillageDTO> response = dataService.getVillages(request);
         assertNotNull(response);
         assertEquals(response, new ArrayList<>());
 
         villages = new ArrayList<>();
-        when(villageRepository.getVillages(request.getCountryId(), request.getDistrictId(), request.getChiefdomId(), request.getSearchTerm())).thenReturn(villages);
+        when(villageRepository.getVillagesByChiefdomIds(request.getCountryId(), request.getDistrictId(), chiefdomIds, request.getSearchTerm())).thenReturn(villages);
         response = dataService.getVillages(request);
         assertNotNull(response);
         assertEquals(response, new ArrayList<>());
 
         villages = List.of(TestDataProvider.getVillage());
-        when(villageRepository.getVillages(request.getCountryId(), request.getDistrictId(), request.getChiefdomId(), request.getSearchTerm())).thenReturn(villages);
+        when(villageRepository.getVillagesByChiefdomIds(request.getCountryId(), request.getDistrictId(), chiefdomIds, request.getSearchTerm())).thenReturn(villages);
+        response = dataService.getVillages(request);
+        assertNotNull(response);
+
+        request.setChiefdomId(null);
+        request.setChiefdomIds(chiefdomIds);
+        when(villageRepository.getVillagesByChiefdomIds(request.getCountryId(), request.getDistrictId(), request.getChiefdomIds(), request.getSearchTerm())).thenReturn(villages);
         response = dataService.getVillages(request);
         assertNotNull(response);
     }

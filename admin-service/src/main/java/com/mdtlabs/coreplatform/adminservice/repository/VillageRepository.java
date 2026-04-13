@@ -30,8 +30,14 @@ public interface VillageRepository extends JpaRepository<Village, Long> {
 
     String GET_VILLAGES = "FROM Village as village WHERE (:countryId is null OR village.countryId=:countryId)"
     + " AND (:districtId is null OR village.districtId=:districtId) AND (:chiefdomId is null OR village.chiefdomId=:chiefdomId)"
+    + " AND (COALESCE(:chiefdomIds, NULL) IS NULL OR village.chiefdomId IN (:chiefdomIds))"
     + " AND village.isDeleted=false AND village.isActive=true"
     + " AND (COALESCE(:searchTerm) IS NULL OR (LOWER(village.name) LIKE CONCAT('%', LOWER(CAST(:searchTerm AS text)), '%'))) " ;
+
+    String GET_VILLAGES_BY_CHIEFDOM_IDS = "FROM Village as village WHERE (:countryId is null OR village.countryId=:countryId)"
+            + " AND (:districtId is null OR village.districtId=:districtId) AND village.chiefdomId IN (:chiefdomIds)"
+            + " AND village.isDeleted=false AND village.isActive=true"
+            + " AND (COALESCE(:searchTerm) IS NULL OR (LOWER(village.name) LIKE CONCAT('%', LOWER(CAST(:searchTerm AS text)), '%'))) ";
 
     String GET_VILLAGES_BY_COUNTRY = "FROM Village as village WHERE (:countryId is null OR village.countryId=:countryId)"
             + " AND village.isDeleted=false AND village.isActive=true";
@@ -136,7 +142,22 @@ public interface VillageRepository extends JpaRepository<Village, Long> {
      * @return A list of {@link Village} entities matching the specified criteria.
      */
     @Query(value = GET_VILLAGES)
-    List<Village> getVillages(@Param("countryId") Long countryId, @Param("districtId") Long districtId, @Param("chiefdomId") Long chiefdomId, @Param("searchTerm") String searchTerm);
+    List<Village> getVillages(@Param("countryId") Long countryId, @Param("districtId") Long districtId,
+                              @Param("chiefdomId") Long chiefdomId, @Param("chiefdomIds") List<Long> chiefdomIds,
+                              @Param("searchTerm") String searchTerm);
+
+    /**
+     * Retrieves villages based on country, district and a list of chiefdom IDs.
+     *
+     * @param countryId The ID of the country to which the villages must belong.
+     * @param districtId The ID of the district to which the villages must belong.
+     * @param chiefdomIds The list of chiefdom IDs to which the villages must belong.
+     * @param searchTerm An optional search term for filtering the villages by name.
+     * @return A list of {@link Village} entities matching the specified criteria.
+     */
+    @Query(value = GET_VILLAGES_BY_CHIEFDOM_IDS)
+    List<Village> getVillagesByChiefdomIds(@Param("countryId") Long countryId, @Param("districtId") Long districtId,
+                                           @Param("chiefdomIds") List<Long> chiefdomIds, @Param("searchTerm") String searchTerm);
 
     /**
      * Retrieves village that are active and not marked as deleted.

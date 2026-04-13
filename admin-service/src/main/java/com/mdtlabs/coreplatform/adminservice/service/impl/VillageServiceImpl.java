@@ -1484,7 +1484,8 @@ public class VillageServiceImpl implements VillageService {
      * {@inheritDoc}
      */
     public void addVillagesToChiefdom(Chiefdom chiefdom, List<Village> villages) {
-        List<Village> existingVillages = villageRepository.getVillages(chiefdom.getCountryId(), chiefdom.getDistrictId(), chiefdom.getId(), null);
+        List<Village> existingVillages = villageRepository.getVillages(chiefdom.getCountryId(),
+                chiefdom.getDistrictId(), chiefdom.getId(), null, null);
         Map<String, Village> metaVillages = new HashMap<>();
 
         if (Objects.nonNull(existingVillages)) {

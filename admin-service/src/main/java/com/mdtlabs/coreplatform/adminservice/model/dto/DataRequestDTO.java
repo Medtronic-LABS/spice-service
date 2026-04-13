@@ -20,6 +20,8 @@ public class DataRequestDTO {
 
     private Long chiefdomId;
 
+    private List<Long> chiefdomIds;
+
     private Long villageId;
 
     private List<Long> villageIds;

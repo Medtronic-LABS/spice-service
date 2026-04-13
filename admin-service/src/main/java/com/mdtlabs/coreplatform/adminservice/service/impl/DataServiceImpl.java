@@ -130,7 +130,13 @@ public class DataServiceImpl implements DataService {
      * {@inheritDoc}
      */
     public List<VillageDTO> getVillages(DataRequestDTO request) {
-        List<Village> villages = villageRepository.getVillages(request.getCountryId(), request.getDistrictId(), request.getChiefdomId(), request.getSearchTerm());
+        List<Long> chiefdomIds = !Objects.isNull(request.getChiefdomId()) ? List.of(request.getChiefdomId())
+                : request.getChiefdomIds();
+        List<Village> villages = !Objects.isNull(chiefdomIds) && !chiefdomIds.isEmpty()
+                ? villageRepository.getVillagesByChiefdomIds(request.getCountryId(), request.getDistrictId(),
+                chiefdomIds, request.getSearchTerm())
+                : villageRepository.getVillages(request.getCountryId(), request.getDistrictId(),
+                null, null, request.getSearchTerm());
         List<VillageDTO> villageResponse = new ArrayList<>();
         if (!Objects.isNull(villages) && !villages.isEmpty()) {
             villageResponse = mapper.map(villages, new TypeToken<List<VillageDTO>>() {

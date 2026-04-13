@@ -484,11 +484,13 @@ class VillageServiceTest {
         metaVillages.put(village.getName(), village);
 
         //when
-        when(villageRepository.getVillages(chiefdom.getCountryId(), chiefdom.getDistrictId(), chiefdom.getId(), null)).thenReturn(existingVillages);
+        when(villageRepository.getVillages(chiefdom.getCountryId(), chiefdom.getDistrictId(), chiefdom.getId(),
+                null, null)).thenReturn(existingVillages);
 
         //then
         villageService.addVillagesToChiefdom(chiefdom,existingVillages);
-        Mockito.verify(villageRepository).getVillages(chiefdom.getCountryId(), chiefdom.getDistrictId(), chiefdom.getId(), null);
+        Mockito.verify(villageRepository).getVillages(chiefdom.getCountryId(), chiefdom.getDistrictId(),
+                chiefdom.getId(), null, null);
         Assertions.assertNotNull(existingVillages);
     }
 
