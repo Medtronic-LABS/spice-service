@@ -2,7 +2,7 @@ package com.mdtlabs.coreplatform.adminservice.service;
 
 import java.util.List;
 
-import com.mdtlabs.coreplatform.adminservice.model.dto.BranchByUnionRequest;
+import com.mdtlabs.coreplatform.adminservice.model.dto.BranchByRegionRequest;
 import com.mdtlabs.coreplatform.adminservice.model.dto.BranchResponseDTO;
 import com.mdtlabs.coreplatform.commonservice.common.model.dto.BranchDTO;
 import com.mdtlabs.coreplatform.commonservice.common.model.dto.BranchListRequestDTO;
@@ -43,14 +43,10 @@ public interface BranchService {
     List<BranchResponseDTO> getBranchesByUser();
 
     /**
-     * List branches linked to the chiefdoms of the given unions (villages).
-     * Branches are linked to Chiefdom; selected union IDs (village IDs) are resolved to chiefdom IDs,
-     * and branches belonging to those chiefdoms are returned.
-     *
-     * @param unionIds List of union (village) IDs.
-     * @return Branches whose chiefdom is one of the chiefdoms of the given unions.
+     * List branches by district/chiefdom/union filters.
+     * Union IDs are resolved to chiefdom IDs before filtering.
      */
-    List<BranchResponseDTO> getBranchesByUnionIds(BranchByUnionRequest unionIds);
+    List<BranchResponseDTO> getBranchesByRegionFilters(BranchByRegionRequest request);
 
     /**
      * Soft-delete a branch by id (tenant-scoped).

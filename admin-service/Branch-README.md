@@ -20,7 +20,8 @@ This document describes everything related to **Branch** in the Admin Service: d
 | Get by ID | GET | `/branch/{id}` | — | BranchDTO |
 | List (search + pagination + filters) | POST | `/branch/list` | BranchListRequestDTO (searchTerm, skip, limit, sort; optional countryId, districtIds, chiefdomIds) | **entityList**: BranchResponseDTO (nested district, chiefdom). |
 | **List by current user** | GET | `/branch/list-by-user` | — | **Use this for AM/DM scope** — returns only branches assigned to the current user. |
-| **List by unions** | POST | `/branch/list-by-unions` | BranchByUnionRequest (unionIds) | Returns branches linked to chiefdoms of the given union (village) IDs. |
+| **List by region filters** | POST | `/branch/list-by-region-filters` | BranchByRegionRequest (districtIds, chiefdomIds, unionIds) | Returns branches by district/chiefdom/union filters. |
+| **List by unions (deprecated alias)** | POST | `/branch/list-by-unions` | BranchByRegionRequest (unionIds supported) | Backward-compatible alias to `/branch/list-by-region-filters`. |
 | Delete | DELETE | `/branch/{id}` | — | — |
 
 All require **Authorization**, **tenantId**, and **client** headers. For AM/DM (AREA_MANAGER, DIVISIONAL_MANAGER), use **list-by-user** to get branches assigned to the logged-in user; the full **list** returns all tenant branches (typically for SUPER_ADMIN).
@@ -33,9 +34,9 @@ All require **Authorization**, **tenantId**, and **client** headers. For AM/DM (
 |-------------|----------|-------------|
 | **Entity**  | `common-service` → `common/model/entity/Branch.java` | JPA entity; table `branch`; extends `TenantBaseEntity`. |
 | **UserBranch** | `common-service` → `common/model/entity/UserBranch.java` | User–branch assignment; table `user_branch`. |
-| **DTOs**    | `common-service` → `BranchDTO.java`, `BranchRequestDTO.java`, `BranchListRequestDTO.java`; `admin-service` → `model/dto/BranchResponseDTO.java`, `BranchByUnionRequest.java` | BranchDTO for create/update/get-by-id/list-by-user. **BranchResponseDTO** for **list** and **list-by-unions**. Request: **BranchListRequestDTO** for list; **BranchByUnionRequest** (unionIds) for list-by-unions. |
+| **DTOs**    | `common-service` → `BranchDTO.java`, `BranchRequestDTO.java`, `BranchListRequestDTO.java`; `admin-service` → `model/dto/BranchResponseDTO.java`, `BranchByRegionRequest.java` | BranchDTO for create/update/get-by-id/list-by-user. **BranchResponseDTO** for **list** and **region-filter list**. Request: **BranchListRequestDTO** for list; **BranchByRegionRequest** (districtIds/chiefdomIds/unionIds) for region-filter list. |
 | **Repository** | `admin-service` → `repository/BranchRepository.java`, `UserBranchRepository.java` | Branch and UserBranch persistence. List: `findBranchList` (no filters), `findBranchListWithFilters` (countryId, districtIds, chiefdomIds). |
-| **Service** | `admin-service` → `service/BranchService.java`, `service/impl/BranchServiceImpl.java` | CRUD, list with search/pagination and optional filters (countryId, districtIds, chiefdomIds), listByUser, getBranchesByUnionIds. |
+| **Service** | `admin-service` → `service/BranchService.java`, `service/impl/BranchServiceImpl.java` | CRUD, list with search/pagination and optional filters (countryId, districtIds, chiefdomIds), listByUser, getBranchesByRegionFilters. |
 | **Controller** | `admin-service` → `controller/BranchController.java` | REST endpoints under `/branch`. |
 | **Messages** | `admin-service` → `message/SuccessCode.java`, `message/ErrorCode.java`, `resources/success_messages.properties`, `resources/error_messages.properties` | Success 21010–21015; Branch errors 2107, 2108 in ErrorCode. |
 
@@ -288,29 +289,37 @@ When **multiple filters** are provided, they are combined with **AND** (e.g. `co
 
 ---
 
-### 4.6 List Branches by Unions
+### 4.6 List Branches by Region Filters
 
 **Request**
 
-- **Method/URL:** `POST /branch/list-by-unions`
-- **Body (JSON):** `BranchByUnionRequest` with **unionIds** (array of union/village IDs).
+- **Method/URL:** `POST /branch/list-by-region-filters`
+- **Body (JSON):** `BranchByRegionRequest` with one or more of `districtIds`, `chiefdomIds`, `unionIds`.
 
 ```json
 {
-  "unionIds": [1, 2, 3]
+  "districtIds": [1],
+  "chiefdomIds": [1],
+  "unionIds": [2, 3]
 }
 ```
 
-- **Validation:** `unionIds` must not be null; an empty list is treated as “no unions selected” and returns an empty branch list. Very large lists are rejected (max 500 IDs).
+- **Validation:** At least one of `districtIds`, `chiefdomIds`, or `unionIds` must be provided. Each list supports up to 500 IDs.
 
 **Response**
 
 - **Status:** `200 OK`
-- **Body:** `SuccessResponse` with message key `21016`, **entityList** = list of **`BranchResponseDTO`** for branches linked to the chiefdoms of the given unions, **totalCount** = size of list.
+- **Body:** `SuccessResponse` with message key `21016`, **entityList** = list of **`BranchResponseDTO`**, **totalCount** = size of list.
 
 **Behaviour**
 
-- Branches are linked to **Chiefdom** (Upazila). Unions (villages) are resolved to their chiefdoms; the API returns all branches for those chiefdoms. Use this when the UI has selected unions and you need the corresponding branches (e.g. for filters or dropdowns).
+- If `unionIds` are present, unions (villages) are resolved to chiefdoms and those chiefdoms are used for filtering.
+- If only `districtIds` and/or `chiefdomIds` are present, those are used directly.
+- If all three are present (`districtIds`, `chiefdomIds`, `unionIds`), **unionIds take precedence**; district/chiefdom lists are ignored and filtering uses union-resolved chiefdoms.
+
+**Deprecated backward-compatible alias**
+
+- `POST /branch/list-by-unions` is kept as an alias and delegates to `/branch/list-by-region-filters`.
 
 ---
 
@@ -443,15 +452,15 @@ curl -X GET "${ADMIN_BRANCH}/list-by-user" \
   -H "client: web"
 ```
 
-**5b) List Branches by Unions** (body: union IDs)
+**5b) List Branches by Region Filters**
 
 ```bash
-curl -X POST "${ADMIN_BRANCH}/list-by-unions" \
+curl -X POST "${ADMIN_BRANCH}/list-by-region-filters" \
   -H "Content-Type: application/json" \
   -H "Authorization: Bearer ${JWT_TOKEN}" \
   -H "tenantId: ${TENANT_ID}" \
   -H "client: web" \
-  -d '{"unionIds": [1, 2, 3]}'
+  -d '{"districtIds": [1], "chiefdomIds": [1], "unionIds": [2, 3]}'
 ```
 
 **6) Delete Branch**
@@ -516,7 +525,7 @@ Success codes are in `message/SuccessCode.java`; message text is in `success_mes
 | 21013 | GET_BRANCH_LIST | Branch list fetched successfully. |
 | 21014 | GET_BRANCH_LIST_BY_USER | Branches assigned to user fetched successfully. |
 | 21015 | BRANCH_DELETE | Branch deleted successfully. |
-| 21016 | GET_BRANCH_LIST_BY_UNIONS | Branches fetched for selected unions successfully. |
+| 21016 | GET_BRANCH_LIST_BY_REGIONS | Branches fetched for selected regions successfully. |
 
 ---
 
@@ -529,7 +538,8 @@ Success codes are in `message/SuccessCode.java`; message text is in `success_mes
 | Get by ID | GET | `/branch/{id}` | —                                                                                |
 | List (search + pagination + filters) | POST | `/branch/list` | BranchListRequestDTO (optional: countryId, districtIds, chiefdomIds) → **entityList**: BranchResponseDTO (nested district, chiefdom) |
 | List by current user | GET | `/branch/list-by-user` | —                                                                                |
-| List by unions | POST | `/branch/list-by-unions` | BranchByUnionRequest (unionIds) → **entityList**: BranchResponseDTO              |
+| List by region filters | POST | `/branch/list-by-region-filters` | BranchByRegionRequest (districtIds/chiefdomIds/unionIds) → **entityList**: BranchResponseDTO |
+| List by unions (deprecated alias) | POST | `/branch/list-by-unions` | BranchByRegionRequest (unionIds supported) → **entityList**: BranchResponseDTO |
 | Delete | DELETE | `/branch/{id}` | —                                                                                |
 
 All require **Authorization**, **tenantId**, and **client** headers. For list, tenant can be in the request body (`tenantId`) or from auth context.

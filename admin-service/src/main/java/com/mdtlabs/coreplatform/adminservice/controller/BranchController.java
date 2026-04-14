@@ -2,7 +2,7 @@ package com.mdtlabs.coreplatform.adminservice.controller;
 
 import java.util.List;
 
-import com.mdtlabs.coreplatform.adminservice.model.dto.BranchByUnionRequest;
+import com.mdtlabs.coreplatform.adminservice.model.dto.BranchByRegionRequest;
 import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -86,15 +86,26 @@ public class BranchController {
     }
 
     /**
-     * List branches linked to the chiefdoms of the selected unions (villages).
-     * Request body: {@link BranchByUnionRequest} containing union (village) IDs. Branches are linked to Chiefdom;
-     * unions are resolved to their chiefdoms and branches for those chiefdoms are returned.
+     * List branches by district/chiefdom/union filters.
+     * Request body supports one or more of: districtIds, chiefdomIds, unionIds.
+     * When all three lists are provided and non-empty, unionIds take precedence.
+     * The API resolves unionIds to chiefdomIds and ignores districtIds/chiefdomIds in that case.
      */
-    @PostMapping("/list-by-unions")
-    public SuccessResponse<BranchResponseDTO> getBranchesByUnions(@Valid @RequestBody BranchByUnionRequest unionIds) {
-        List<BranchResponseDTO> branches = branchService.getBranchesByUnionIds(unionIds);
-        return new SuccessResponse<>(SuccessCode.GET_BRANCH_LIST_BY_UNIONS, branches,
+    @PostMapping("/list-by-region-filters")
+    public SuccessResponse<BranchResponseDTO> getBranchesByRegionFilters(@Valid @RequestBody BranchByRegionRequest request) {
+        List<BranchResponseDTO> branches = branchService.getBranchesByRegionFilters(request);
+        return new SuccessResponse<>(SuccessCode.GET_BRANCH_LIST_BY_REGIONS, branches,
                 Long.valueOf(branches.size()), HttpStatus.OK);
+    }
+
+    /**
+     * Deprecated alias for backward compatibility.
+     * Use /list-by-region-filters with BranchByRegionRequest.
+     */
+    @Deprecated
+    @PostMapping("/list-by-unions")
+    public SuccessResponse<BranchResponseDTO> getBranchesByUnions(@Valid @RequestBody BranchByRegionRequest request) {
+        return getBranchesByRegionFilters(request);
     }
 
     /**

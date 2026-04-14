@@ -7,7 +7,7 @@ import java.util.Objects;
 import java.util.Set;
 import java.util.stream.Collectors;
 
-import com.mdtlabs.coreplatform.adminservice.model.dto.BranchByUnionRequest;
+import com.mdtlabs.coreplatform.adminservice.model.dto.BranchByRegionRequest;
 import org.apache.commons.lang3.StringUtils;
 import org.modelmapper.ModelMapper;
 import org.modelmapper.convention.MatchingStrategies;
@@ -190,28 +190,44 @@ public class BranchServiceImpl implements BranchService {
     }
 
     @Override
-    public List<BranchResponseDTO> getBranchesByUnionIds(BranchByUnionRequest unionIds) {
-        if (unionIds == null || unionIds.getUnionIds() == null || unionIds.getUnionIds().isEmpty()) {
+    public List<BranchResponseDTO> getBranchesByRegionFilters(BranchByRegionRequest  request) {
+        if (request == null) {
             return new ArrayList<>();
         }
-        List<Long> listunionIds = unionIds.getUnionIds();
-        List<Village> unions = villageRepository
-                .findByIdInAndIsDeletedAndIsActive(listunionIds, false, true);
-        if (unions == null || unions.isEmpty()) {
+
+        boolean hasDistrictIds = request.getDistrictIds() != null && !request.getDistrictIds().isEmpty();
+        boolean hasChiefdomIds = request.getChiefdomIds() != null && !request.getChiefdomIds().isEmpty();
+        boolean hasUnionIds = request.getUnionIds() != null && !request.getUnionIds().isEmpty();
+        // Product rule: if all three filter types are present, prioritize union-based resolution.
+        boolean prioritizeUnionResolutionWhenAllFilterTypesPresent = hasDistrictIds && hasChiefdomIds && hasUnionIds;
+
+        List<Long> districtIds = prioritizeUnionResolutionWhenAllFilterTypesPresent ? null : (hasDistrictIds ? request.getDistrictIds() : null);
+
+        Set<Long> combinedChiefdomIds = new HashSet<>();
+        if (!prioritizeUnionResolutionWhenAllFilterTypesPresent && hasChiefdomIds) {
+            combinedChiefdomIds.addAll(request.getChiefdomIds());
+        }
+
+        if (hasUnionIds) {
+            List<Village> unions = villageRepository
+                    .findByIdInAndIsDeletedAndIsActive(request.getUnionIds(), false, true);
+            if (unions != null && !unions.isEmpty()) {
+                combinedChiefdomIds.addAll(unions.stream()
+                        .map(Village::getChiefdomId)
+                        .filter(Objects::nonNull)
+                        .collect(Collectors.toSet()));
+            }
+        }
+
+        List<Long> chiefdomIdList = combinedChiefdomIds.isEmpty() ? null : new ArrayList<>(combinedChiefdomIds);
+        if (districtIds == null && chiefdomIdList == null) {
             return new ArrayList<>();
         }
-        Set<Long> chiefdomIds = unions.stream()
-                .map(Village::getChiefdomId)
-                .filter(Objects::nonNull)
-                .collect(Collectors.toSet());
-        if (chiefdomIds.isEmpty()) {
-            return new ArrayList<>();
-        }
-        List<Long> chiefdomIdList = new ArrayList<>(chiefdomIds);
+
         Page<Branch> page = branchRepository.findBranchListWithFilters(
                 "",
                 null,
-                null,
+                districtIds,
                 chiefdomIdList,
                 Pageable.unpaged()
         );

@@ -20,7 +20,7 @@ import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
 
 import com.mdtlabs.coreplatform.adminservice.common.TestCommonMethods;
-import com.mdtlabs.coreplatform.adminservice.model.dto.BranchByUnionRequest;
+import com.mdtlabs.coreplatform.adminservice.model.dto.BranchByRegionRequest;
 import com.mdtlabs.coreplatform.adminservice.repository.BranchRepository;
 import com.mdtlabs.coreplatform.adminservice.repository.ChiefdomRepository;
 import com.mdtlabs.coreplatform.adminservice.repository.DistrictRepository;
@@ -51,6 +51,7 @@ import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyLong;
 import static org.mockito.ArgumentMatchers.anySet;
 import static org.mockito.ArgumentMatchers.anyString;
+import static org.mockito.ArgumentMatchers.argThat;
 import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.doReturn;
 import static org.mockito.Mockito.verify;
@@ -402,51 +403,76 @@ class BranchServiceTest {
     }
 
     @Test
-    void testGetBranchesByUnionIds_NullRequest_ReturnsEmptyList() {
-        List<BranchResponseDTO> result = branchService.getBranchesByUnionIds(null);
+    void testGetBranchesByRegionFilters_NullRequest_ReturnsEmptyList() {
+        List<BranchResponseDTO> result = branchService.getBranchesByRegionFilters(null);
         assertNotNull(result);
         assertTrue(result.isEmpty());
     }
 
     @Test
-    void testGetBranchesByUnionIds_NullUnionIds_ReturnsEmptyList() {
-        BranchByUnionRequest request = new BranchByUnionRequest();
+    void testGetBranchesByRegionFilters_NoFilters_ReturnsEmptyList() {
+        BranchByRegionRequest request = new BranchByRegionRequest();
         request.setUnionIds(null);
+        request.setDistrictIds(null);
+        request.setChiefdomIds(null);
 
-        List<BranchResponseDTO> result = branchService.getBranchesByUnionIds(request);
+        List<BranchResponseDTO> result = branchService.getBranchesByRegionFilters(request);
 
         assertNotNull(result);
         assertTrue(result.isEmpty());
     }
 
     @Test
-    void testGetBranchesByUnionIds_EmptyUnionIds_ReturnsEmptyList() {
-        BranchByUnionRequest request = new BranchByUnionRequest();
+    void testGetBranchesByRegionFilters_OnlyDistrictIds_ReturnsBranches() {
+        BranchByRegionRequest request = new BranchByRegionRequest();
         request.setUnionIds(List.of());
+        request.setDistrictIds(List.of(20L));
+        request.setChiefdomIds(List.of());
 
-        List<BranchResponseDTO> result = branchService.getBranchesByUnionIds(request);
+        List<Branch> branches = List.of(TestDataProvider.getBranch());
+        Page<Branch> page = new PageImpl<>(branches);
+        TestCommonMethods.getStaticMock();
+
+        when(branchRepository.findBranchListWithFilters(
+                eq(""),
+                eq(null),
+                eq(List.of(20L)),
+                eq(null),
+                any(Pageable.class))
+        ).thenReturn(page);
+
+        District district = new District();
+        district.setId(1L);
+        district.setName("District");
+        Chiefdom chiefdom = new Chiefdom();
+        chiefdom.setId(1L);
+        chiefdom.setName("Chiefdom");
+        when(districtRepository.findById(1L)).thenReturn(Optional.of(district));
+        when(chiefdomRepository.findById(1L)).thenReturn(Optional.of(chiefdom));
+
+        List<BranchResponseDTO> result = branchService.getBranchesByRegionFilters(request);
 
         assertNotNull(result);
-        assertTrue(result.isEmpty());
+        assertEquals(1, result.size());
     }
 
     @Test
-    void testGetBranchesByUnionIds_NoVillagesFound_ReturnsEmptyList() {
-        BranchByUnionRequest request = new BranchByUnionRequest();
+    void testGetBranchesByRegionFilters_NoVillagesFound_ReturnsEmptyList() {
+        BranchByRegionRequest request = new BranchByRegionRequest();
         request.setUnionIds(List.of(1L, 2L));
 
         when(villageRepository.findByIdInAndIsDeletedAndIsActive(List.of(1L, 2L), false, true))
                 .thenReturn(List.of());
 
-        List<BranchResponseDTO> result = branchService.getBranchesByUnionIds(request);
+        List<BranchResponseDTO> result = branchService.getBranchesByRegionFilters(request);
 
         assertNotNull(result);
         assertTrue(result.isEmpty());
     }
 
     @Test
-    void testGetBranchesByUnionIds_VillagesWithoutChiefdoms_ReturnEmptyList() {
-        BranchByUnionRequest request = new BranchByUnionRequest();
+    void testGetBranchesByRegionFilters_VillagesWithoutChiefdoms_ReturnEmptyList() {
+        BranchByRegionRequest request = new BranchByRegionRequest();
         request.setUnionIds(List.of(1L));
 
         Village village = new Village();
@@ -456,15 +482,15 @@ class BranchServiceTest {
         when(villageRepository.findByIdInAndIsDeletedAndIsActive(List.of(1L), false, true))
                 .thenReturn(List.of(village));
 
-        List<BranchResponseDTO> result = branchService.getBranchesByUnionIds(request);
+        List<BranchResponseDTO> result = branchService.getBranchesByRegionFilters(request);
 
         assertNotNull(result);
         assertTrue(result.isEmpty());
     }
 
     @Test
-    void testGetBranchesByUnionIds_NoBranchesForChiefdoms_ReturnEmptyList() {
-        BranchByUnionRequest request = new BranchByUnionRequest();
+    void testGetBranchesByRegionFilters_NoBranchesForChiefdoms_ReturnEmptyList() {
+        BranchByRegionRequest request = new BranchByRegionRequest();
         request.setUnionIds(List.of(1L));
 
         Village village = new Village();
@@ -483,15 +509,15 @@ class BranchServiceTest {
                 any(Pageable.class))
         ).thenReturn(emptyPage);
 
-        List<BranchResponseDTO> result = branchService.getBranchesByUnionIds(request);
+        List<BranchResponseDTO> result = branchService.getBranchesByRegionFilters(request);
 
         assertNotNull(result);
         assertTrue(result.isEmpty());
     }
 
     @Test
-    void testGetBranchesByUnionIds_ReturnsBranchesForChiefdoms() {
-        BranchByUnionRequest request = new BranchByUnionRequest();
+    void testGetBranchesByRegionFilters_ReturnsBranchesForChiefdoms() {
+        BranchByRegionRequest request = new BranchByRegionRequest();
         request.setUnionIds(List.of(1L, 2L));
 
         Village village1 = new Village();
@@ -513,7 +539,7 @@ class BranchServiceTest {
                 eq(""),
                 eq(null),
                 eq(null),
-                eq(List.of(10L, 11L)),
+                argThat(list -> list != null && list.size() == 2 && list.containsAll(List.of(10L, 11L))),
                 any(Pageable.class))
         ).thenReturn(page);
 
@@ -526,10 +552,50 @@ class BranchServiceTest {
         when(districtRepository.findById(1L)).thenReturn(Optional.of(district));
         when(chiefdomRepository.findById(1L)).thenReturn(Optional.of(chiefdom));
 
-        List<BranchResponseDTO> result = branchService.getBranchesByUnionIds(request);
+        List<BranchResponseDTO> result = branchService.getBranchesByRegionFilters(request);
 
         assertNotNull(result);
         assertEquals(1, result.size());
         assertEquals(TestConstants.ONE, result.get(0).getId());
+    }
+
+    @Test
+    void testGetBranchesByRegionFilters_PrioritizesUnionIdsWhenAllFiltersProvided() {
+        BranchByRegionRequest request = new BranchByRegionRequest();
+        request.setUnionIds(List.of(1L));
+        request.setChiefdomIds(List.of(12L));
+        request.setDistrictIds(List.of(20L));
+
+        Village village = new Village();
+        village.setId(1L);
+        village.setChiefdomId(10L);
+        when(villageRepository.findByIdInAndIsDeletedAndIsActive(List.of(1L), false, true))
+                .thenReturn(List.of(village));
+
+        List<Branch> branches = List.of(TestDataProvider.getBranch());
+        Page<Branch> page = new PageImpl<>(branches);
+        TestCommonMethods.getStaticMock();
+
+        when(branchRepository.findBranchListWithFilters(
+                eq(""),
+                eq(null),
+                eq(null),
+                eq(List.of(10L)),
+                any(Pageable.class))
+        ).thenReturn(page);
+
+        District district = new District();
+        district.setId(1L);
+        district.setName("District");
+        Chiefdom chiefdom = new Chiefdom();
+        chiefdom.setId(1L);
+        chiefdom.setName("Chiefdom");
+        when(districtRepository.findById(1L)).thenReturn(Optional.of(district));
+        when(chiefdomRepository.findById(1L)).thenReturn(Optional.of(chiefdom));
+
+        List<BranchResponseDTO> result = branchService.getBranchesByRegionFilters(request);
+
+        assertNotNull(result);
+        assertEquals(1, result.size());
     }
 }

@@ -10,7 +10,7 @@ import org.mockito.junit.jupiter.MockitoExtension;
 import org.springframework.http.HttpStatus;
 
 import com.mdtlabs.coreplatform.adminservice.message.SuccessResponse;
-import com.mdtlabs.coreplatform.adminservice.model.dto.BranchByUnionRequest;
+import com.mdtlabs.coreplatform.adminservice.model.dto.BranchByRegionRequest;
 import com.mdtlabs.coreplatform.adminservice.model.dto.BranchResponseDTO;
 import com.mdtlabs.coreplatform.adminservice.service.BranchService;
 import com.mdtlabs.coreplatform.adminservice.util.TestDataProvider;
@@ -103,23 +103,39 @@ class BranchControllerTest {
     }
 
     @Test
-    void getBranchesByUnions() {
-        BranchByUnionRequest request = new BranchByUnionRequest();
+    void getBranchesByRegionFilters() {
+        BranchByRegionRequest request = new BranchByRegionRequest();
         request.setUnionIds(List.of(1L, 2L));
+        request.setDistrictIds(List.of(10L));
+        request.setChiefdomIds(List.of(100L));
         List<BranchResponseDTO> branches = List.of(TestDataProvider.getBranchResponseDTO());
-        when(branchService.getBranchesByUnionIds(request)).thenReturn(branches);
+        when(branchService.getBranchesByRegionFilters(request)).thenReturn(branches);
 
-        SuccessResponse<BranchResponseDTO> response = branchController.getBranchesByUnions(request);
+        SuccessResponse<BranchResponseDTO> response = branchController.getBranchesByRegionFilters(request);
 
         assertNotNull(response);
         assertEquals(HttpStatus.OK, response.getStatusCode());
     }
 
     @Test
-    void getBranchesByUnions_EmptyList() {
-        BranchByUnionRequest request = new BranchByUnionRequest();
+    void getBranchesByRegionFilters_EmptyList() {
+        BranchByRegionRequest request = new BranchByRegionRequest();
         request.setUnionIds(List.of());
-        when(branchService.getBranchesByUnionIds(request)).thenReturn(List.of());
+        request.setDistrictIds(List.of(10L));
+        when(branchService.getBranchesByRegionFilters(request)).thenReturn(List.of());
+
+        SuccessResponse<BranchResponseDTO> response = branchController.getBranchesByRegionFilters(request);
+
+        assertNotNull(response);
+        assertEquals(HttpStatus.OK, response.getStatusCode());
+    }
+
+    @Test
+    void getBranchesByUnions_DeprecatedAlias() {
+        BranchByRegionRequest request = new BranchByRegionRequest();
+        request.setUnionIds(List.of(1L, 2L));
+        List<BranchResponseDTO> branches = List.of(TestDataProvider.getBranchResponseDTO());
+        when(branchService.getBranchesByRegionFilters(request)).thenReturn(branches);
 
         SuccessResponse<BranchResponseDTO> response = branchController.getBranchesByUnions(request);
 
