@@ -420,7 +420,11 @@ public class FollowUpServiceImpl implements FollowUpService {
      */
     public List<FollowUpDTO> getFollowUpList(RequestDTO request) {
         ModelMapper mapper = new ModelMapper();
+       
         List<FollowUpDTO> followUpList = new ArrayList<>();
+        if (Objects.isNull(request.getVillageIds()) || request.getVillageIds().isEmpty()) {
+            return followUpList;
+        }
         Date householdVisitDate = DateUtil.addDaysToCurrentDate(Constants.SEVEN);
         Date referralDate = DateUtil.addDaysToCurrentDate(Constants.TWO);
         Date medicalReviewDate = DateUtil.addDaysToCurrentDate(Constants.SEVEN);

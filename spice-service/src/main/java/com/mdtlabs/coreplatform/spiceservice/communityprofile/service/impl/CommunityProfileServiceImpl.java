@@ -71,6 +71,9 @@ public class CommunityProfileServiceImpl implements CommunityProfileService {
     @Override
     public List<CommunityProfileDTO> getCommunityProfiles(RequestDTO request) {
         List<CommunityProfileDTO> communityProfileDTOS = new ArrayList<>();
+        if (request.getVillageIds() == null || request.getVillageIds().isEmpty()) {
+            return communityProfileDTOS;
+        }
         List<CommunityProfile> communityProfiles = communityProfileRepository.findByVillageIds(request.getVillageIds(),
                 request.getLastSyncTime(), request.getCurrentSyncTime());
         modelMapper.getConfiguration().setMatchingStrategy(MatchingStrategies.STRICT);

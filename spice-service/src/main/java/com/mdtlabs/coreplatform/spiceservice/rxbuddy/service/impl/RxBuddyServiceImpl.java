@@ -25,6 +25,7 @@ import com.mdtlabs.coreplatform.spiceservice.rxbuddy.mapper.RxBuddyMapper;
 import com.mdtlabs.coreplatform.spiceservice.rxbuddy.repository.RxBuddyFollowUpRepository;
 import com.mdtlabs.coreplatform.spiceservice.rxbuddy.repository.RxBuddyRepository;
 import com.mdtlabs.coreplatform.spiceservice.rxbuddy.service.RxBuddyService;
+import java.util.Collections;
 
 /**
  * Service implementation for managing RxBuddy operations.
@@ -86,6 +87,10 @@ public class RxBuddyServiceImpl implements RxBuddyService {
      */
     @Override
     public List<RxBuddyDTO> getRxBuddies(RequestDTO request) {
+
+        if (request.getVillageIds() == null || request.getVillageIds().isEmpty()) {
+            return Collections.emptyList();
+        }
         return rxBuddyRepository.findByVillageIds(
                         request.getVillageIds(), request.getLastSyncTime(), request.getCurrentSyncTime()
                 ,Objects.isNull(request.getLastSyncTime()) ? Boolean.TRUE : null)
