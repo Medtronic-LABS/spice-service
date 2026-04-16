@@ -3,8 +3,11 @@ package com.mdtlabs.coreplatform.spiceservice.household.service;
 import java.util.ArrayList;
 import java.util.List;
 
+import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.doNothing;
 import static org.mockito.Mockito.when;
+
+import org.mockito.ArgumentCaptor;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
 import org.junit.jupiter.api.Assertions;
@@ -22,6 +25,7 @@ import com.mdtlabs.coreplatform.spiceservice.common.TestConstants;
 import com.mdtlabs.coreplatform.spiceservice.common.TestDataProvider;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.HouseholdDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.HouseholdMemberDTO;
+import com.mdtlabs.coreplatform.spiceservice.common.dto.ProvenanceDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.RequestDTO;
 import com.mdtlabs.coreplatform.spiceservice.household.service.impl.HouseholdServiceImpl;
 import com.mdtlabs.coreplatform.spiceservice.householdmemberlink.service.HouseholdMemberLinkService;
@@ -97,13 +101,23 @@ class HouseholdServiceTest {
         //given
         TestDataProvider.init();
         HouseholdMemberDTO householdMemberDTO = TestDataProvider.getHouseHoldMember();
+        ProvenanceDTO provenance = new ProvenanceDTO();
+        provenance.setSpiceUserId(TestConstants.TWO);
+        provenance.setSpiceRole(com.mdtlabs.coreplatform.commonservice.common.Constants.ROLE_PROGRAM_ORGANIZER);
+        householdMemberDTO.setProvenance(provenance);
         //when
         TestDataProvider.getStaticMock();
-        when(fhirServiceApiInterface.createHouseHoldMember("BearerTest", "mob", householdMemberDTO)).thenReturn(householdMemberDTO);
+        ArgumentCaptor<HouseholdMemberDTO> memberCaptor = ArgumentCaptor.forClass(HouseholdMemberDTO.class);
+        when(fhirServiceApiInterface.createHouseHoldMember(eq("BearerTest"), eq("mob"), memberCaptor.capture()))
+                .thenAnswer(invocation -> invocation.getArgument(2));
         doNothing().when(householdMemberLinkService).createHouseholdMemberLink(householdMemberDTO);
         //then
         HouseholdMemberDTO response = householdService.createHouseholdMember(householdMemberDTO);
         Assertions.assertNotNull(response);
+        HouseholdMemberDTO sentToFhir = memberCaptor.getValue();
+        Assertions.assertEquals(TestConstants.TWO, sentToFhir.getCreatedBySpiceUserId());
+        Assertions.assertEquals(com.mdtlabs.coreplatform.commonservice.common.Constants.ROLE_PROGRAM_ORGANIZER,
+                sentToFhir.getCreatedByRoleName());
         TestDataProvider.cleanUp();
     }
 
