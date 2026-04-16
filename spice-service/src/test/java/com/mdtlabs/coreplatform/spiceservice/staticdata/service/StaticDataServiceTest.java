@@ -26,6 +26,7 @@ import org.springframework.http.ResponseEntity;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.anyList;
 import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.when;
@@ -33,8 +34,11 @@ import static org.mockito.Mockito.when;
 import com.mdtlabs.coreplatform.commonservice.common.CommonUtil;
 import com.mdtlabs.coreplatform.commonservice.common.contexts.UserContextHolder;
 import com.mdtlabs.coreplatform.commonservice.common.contexts.UserSelectedTenantContextHolder;
+import com.mdtlabs.coreplatform.commonservice.common.model.dto.AdminServiceApiResponse;
 import com.mdtlabs.coreplatform.commonservice.common.model.dto.MetaDataDTO;
 import com.mdtlabs.coreplatform.commonservice.common.model.dto.SearchRequestDTO;
+import com.mdtlabs.coreplatform.commonservice.common.model.dto.ShasthyaKormiUserSummaryDTO;
+import com.mdtlabs.coreplatform.commonservice.common.model.dto.ShasthyaShebikaDTO;
 import com.mdtlabs.coreplatform.commonservice.common.model.dto.UserResponseDTO;
 import com.mdtlabs.coreplatform.commonservice.common.model.entity.BaseEntity;
 import com.mdtlabs.coreplatform.commonservice.common.model.entity.CountryCustomization;
@@ -389,7 +393,20 @@ class StaticDataServiceTest {
         when(adminServiceApiInterface.getHealthFacilitiesByTenants(
                 CommonUtil.getAuthToken(), "mob",
                 UserContextHolder.getUserDto().getOrganizationIds().stream().toList())).thenReturn(healthFacilityDTOs);
-        when(adminServiceApiInterface.getHealthFacilitiesByChiefdom(CommonUtil.getAuthToken(), UserContextHolder.getUserDto().getClient(), mockResponse.getDefaultHealthFacility().getChiefdom().getId())).thenReturn(healthFacilityDTOs);
+        when(adminServiceApiInterface.getHealthFacilitiesByTenants(
+                CommonUtil.getAuthToken(), "mob",
+                List.of(UserSelectedTenantContextHolder.get()))).thenReturn(healthFacilityDTOs);
+        when(adminServiceApiInterface.getVillageByIds(any(), any(), anyList()))
+                .thenReturn(List.of(TestDataProvider.getVillage()));
+        when(adminServiceApiInterface.getDistrictsByIds(any(), any(), any(), anyList()))
+                .thenReturn(new ArrayList<>());
+        when(adminServiceApiInterface.getChiefdomsByIds(any(), any(), any(), anyList()))
+                .thenReturn(new ArrayList<>());
+        when(adminServiceApiInterface.getVillagesByCountryId(any(), any(), any()))
+                .thenReturn(List.of(TestDataProvider.getVillage()));
+        when(adminServiceApiInterface.getHealthFacilitiesByChiefdomIds(
+                CommonUtil.getAuthToken(), UserContextHolder.getUserDto().getClient(), List.of(TestConstants.ONE)))
+                .thenReturn(healthFacilityDTOs);
         when(cultureRepository.findByIsDeletedFalseAndIsActiveTrue()).thenReturn(cultures);
         when(userServiceApiInterface.getUserVillages(CommonUtil.getAuthToken(), UserContextHolder.getUserDto().getClient(), UserContextHolder.getUserDto().getId())).thenReturn(userResponse);
         when(adminServiceApiInterface.getPrograms(CommonUtil.getAuthToken(), CommonUtil.getClient(), healthFacilityDTOs.stream().map(HealthFacilityDTO::getId).toList())).thenReturn(programs);
@@ -399,6 +416,72 @@ class StaticDataServiceTest {
         when(menuRepository.findByRoleNameAndIsActiveTrueAndIsDeletedFalse(UserContextHolder.getUserDto().getRoles().get(0).getName())).thenReturn(menu);
         StaticUserDataResponseDTO actualResponse = staticDataService.getUserStaticData();
         Assertions.assertNotNull(actualResponse);
+    }
+
+    @Test
+    void getUserStaticData_populatesShasthyaKormiUsersForProgramOrganizer() {
+        TestDataProvider.getStaticMock("PO");
+        HealthFacilityDTO healthFacilityDTO = TestDataProvider.getHealthFacilityDTO();
+        healthFacilityDTO.setLinkedVillages(List.of(TestDataProvider.getVillage()));
+        healthFacilityDTO.setCustomizedWorkflows(TestDataProvider.getCustomizedWorkflows());
+        healthFacilityDTO.setClinicalWorkflows(List.of(TestDataProvider.getClinicalWorkflow()));
+        healthFacilityDTO.setTenantId(TestConstants.ONE);
+        List<HealthFacilityDTO> healthFacilityDTOs = List.of(healthFacilityDTO);
+        UserResponseDTO userResponseDTO = TestDataProvider.getUserResponseDTO();
+        userResponseDTO.setVillages(List.of(TestDataProvider.getVillage()));
+        ResponseEntity<UserResponseDTO> userResponse = new ResponseEntity<>(userResponseDTO, HttpStatus.OK);
+        Culture culture = new Culture();
+        culture.setAppTypes(List.of(""));
+        List<Culture> cultures = List.of(culture);
+        List<Program> programs = List.of(new Program());
+        RegionCustomizationDTO regionCustomizationDTO = new RegionCustomizationDTO();
+        regionCustomizationDTO.setCategory(Constants.CONSENT_FORM);
+        regionCustomizationDTO.setType("");
+        regionCustomizationDTO.setFormInput("");
+        Menu menu1 = new Menu();
+        menu1.setMenus(new ArrayList<>(Arrays.asList(new HashMap<>(), new HashMap<>())));
+        when(menuRepository.findByRoleNameInAndIsActiveTrueAndIsDeletedFalse(any())).thenReturn(List.of(menu1));
+        when(adminServiceApiInterface.getHealthFacilitiesByTenants(
+                CommonUtil.getAuthToken(), "mob",
+                UserContextHolder.getUserDto().getOrganizationIds().stream().toList())).thenReturn(healthFacilityDTOs);
+        when(adminServiceApiInterface.getHealthFacilitiesByTenants(
+                CommonUtil.getAuthToken(), "mob",
+                List.of(UserSelectedTenantContextHolder.get()))).thenReturn(healthFacilityDTOs);
+        when(adminServiceApiInterface.getVillageByIds(any(), any(), anyList()))
+                .thenReturn(List.of(TestDataProvider.getVillage()));
+        when(adminServiceApiInterface.getDistrictsByIds(any(), any(), any(), anyList())).thenReturn(new ArrayList<>());
+        when(adminServiceApiInterface.getChiefdomsByIds(any(), any(), any(), anyList())).thenReturn(new ArrayList<>());
+        when(adminServiceApiInterface.getVillagesByCountryId(any(), any(), any()))
+                .thenReturn(List.of(TestDataProvider.getVillage()));
+        when(adminServiceApiInterface.getHealthFacilitiesByChiefdomIds(
+                CommonUtil.getAuthToken(), UserContextHolder.getUserDto().getClient(), List.of(TestConstants.ONE)))
+                .thenReturn(healthFacilityDTOs);
+        when(cultureRepository.findByIsDeletedFalseAndIsActiveTrue()).thenReturn(cultures);
+        when(userServiceApiInterface.getUserVillages(CommonUtil.getAuthToken(), UserContextHolder.getUserDto().getClient(),
+                UserContextHolder.getUserDto().getId())).thenReturn(userResponse);
+        ShasthyaKormiUserSummaryDTO kormi = new ShasthyaKormiUserSummaryDTO();
+        kormi.setId(99L);
+        when(userServiceApiInterface.getShasthyaKormiUsersByVillageIds(
+                eq(CommonUtil.getAuthToken()), eq(1L), anyList()))
+                .thenReturn(ResponseEntity.ok(List.of(kormi)));
+        AdminServiceApiResponse<Map<Long, List<ShasthyaShebikaDTO>>> ssBatch = new AdminServiceApiResponse<>();
+        ssBatch.setData(new HashMap<>());
+        when(adminServiceApiInterface.getShasthyaShebikasByShasthyaKormiIds(any(), any(), anyList())).thenReturn(ssBatch);
+        when(adminServiceApiInterface.getPrograms(CommonUtil.getAuthToken(), CommonUtil.getClient(),
+                healthFacilityDTOs.stream().map(HealthFacilityDTO::getId).toList())).thenReturn(programs);
+        when(adminServiceApiInterface.getRegionCustomizationsByCategory(CommonUtil.getAuthToken(),
+                UserContextHolder.getUserDto().getClient(), Constants.CONSENT_FORM))
+                .thenReturn(new ArrayList<>(List.of(regionCustomizationDTO)));
+        Menu menu = TestDataProvider.getMenu();
+        when(menuRepository.findByRoleNameAndIsActiveTrueAndIsDeletedFalse(any())).thenReturn(menu);
+        when(userServiceApiInterface.getPeerSupervisorsByUserId(CommonUtil.getAuthToken(), UserContextHolder.getUserDto().getClient(),
+                UserContextHolder.getUserDto().getId())).thenReturn(new UserResponseDTO());
+
+        StaticUserDataResponseDTO actualResponse = staticDataService.getUserStaticData();
+
+        Assertions.assertNotNull(actualResponse.getShasthyaKormis());
+        Assertions.assertEquals(1, actualResponse.getShasthyaKormis().size());
+        Assertions.assertEquals(99L, actualResponse.getShasthyaKormis().get(0).getId());
     }
 
     @Test

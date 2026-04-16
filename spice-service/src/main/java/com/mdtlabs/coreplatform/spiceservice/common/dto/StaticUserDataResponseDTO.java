@@ -5,6 +5,7 @@ import java.util.Map;
 import java.util.Set;
 
 import com.fasterxml.jackson.annotation.JsonInclude;
+import com.mdtlabs.coreplatform.commonservice.common.model.dto.ShasthyaKormiUserSummaryDTO;
 import com.mdtlabs.coreplatform.commonservice.common.model.dto.UserResponseDTO;
 import com.mdtlabs.coreplatform.commonservice.common.model.dto.VillageDTO;
 import com.mdtlabs.coreplatform.commonservice.common.model.dto.ShasthyaShebikaDTO;
@@ -29,6 +30,11 @@ public class StaticUserDataResponseDTO {
     private List<VillageDTO> villages;
 
     private List<ShasthyaShebikaDTO> shasthyaShebikas;
+
+    /**
+     * For program/field organizers: Shasthya Kormis sharing allocated villages (user–village only), slim payload.
+     */
+    private List<ShasthyaKormiUserSummaryDTO> shasthyaKormis;
 
     private HealthFacilityDTO defaultHealthFacility;
 

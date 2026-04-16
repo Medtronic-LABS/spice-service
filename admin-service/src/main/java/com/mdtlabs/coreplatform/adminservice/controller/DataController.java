@@ -3,7 +3,6 @@ package com.mdtlabs.coreplatform.adminservice.controller;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
-import java.util.HashMap;
 
 import com.mdtlabs.coreplatform.adminservice.AdminConstants;
 import com.mdtlabs.coreplatform.adminservice.model.dto.HealthFacilityTypesDTO;
@@ -365,6 +364,32 @@ public class DataController {
         DataRequestDTO request = new DataRequestDTO();
         request.setCountryId(countryId);
         return dataService.getDistricts(request);
+    }
+
+    /**
+     * Districts for the given IDs, restricted to the country (e.g. derived from user's assigned villages).
+     *
+     * @param countryId   country scope
+     * @param districtIds district primary keys
+     * @return active, non-deleted districts in that country matching the IDs
+     */
+    @PostMapping("/data/districts-by-ids/{countryId}")
+    public List<DistrictDTO> getDistrictsByIds(@PathVariable("countryId") Long countryId,
+                                               @RequestBody List<Long> districtIds) {
+        return dataService.getDistrictsByIds(countryId, districtIds);
+    }
+
+    /**
+     * Chiefdoms for the given IDs, restricted to the country (e.g. derived from user's assigned villages).
+     *
+     * @param countryId   country scope
+     * @param chiefdomIds chiefdom primary keys
+     * @return active, non-deleted chiefdoms in that country matching the IDs
+     */
+    @PostMapping("/data/chiefdoms-by-ids/{countryId}")
+    public List<ChiefdomDTO> getChiefdomsByIds(@PathVariable("countryId") Long countryId,
+                                               @RequestBody List<Long> chiefdomIds) {
+        return dataService.getChiefdomsByIds(countryId, chiefdomIds);
     }
 
     /**

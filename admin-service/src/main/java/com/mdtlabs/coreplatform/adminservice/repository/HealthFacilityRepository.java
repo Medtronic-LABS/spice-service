@@ -199,6 +199,11 @@ public interface HealthFacilityRepository extends JpaRepository<HealthFacility, 
     List<HealthFacility> findByChiefdomIdAndIsDeletedAndIsActive(Long chiefdomId, boolean isDeleted, boolean isActive);
 
     /**
+     * Active, non-deleted health facilities whose chiefdom id is in the given list.
+     */
+    List<HealthFacility> findByChiefdomIdInAndIsDeletedAndIsActive(List<Long> chiefdomIds, boolean isDeleted, boolean isActive);
+
+    /**
      * Retrieves all HealthFacility entities that are active and not marked as deleted.
      * <p>
      * This method is used to fetch all HealthFacility entities that are currently active (isActive = true)

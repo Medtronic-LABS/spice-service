@@ -90,6 +90,13 @@ public class TestDataProvider {
     }
 
     public static void getStaticMock() {
+        getStaticMock(TestConstants.NAME);
+    }
+
+    /**
+     * @param primaryRoleName first role's {@link com.mdtlabs.coreplatform.commonservice.common.model.entity.Role#getName()} for the mocked user context
+     */
+    public static void getStaticMock(String primaryRoleName) {
         UserDTO userDTO = TestDataProvider.getUserDTO();
         userDTO.setId(TestConstants.ONE);
         userDTO.setIsSuperUser(Boolean.FALSE);
@@ -112,8 +119,9 @@ public class TestDataProvider {
         userContextDTO.setTimezone(TestDataProvider.getTimezone());
         Long organizationId = TestConstants.TWO;
         userContextDTO.setOrganizationIds(Set.of(organizationId));
-        userContextDTO.setRoles(List.of(TestDataProvider.getRole()));
-        userContextDTO.getRoles().get(0).setName(TestConstants.NAME);
+        Role role = TestDataProvider.getRole();
+        role.setName(primaryRoleName);
+        userContextDTO.setRoles(List.of(role));
         commonUtil.when(CommonUtil::getAuthToken).thenReturn("BearerTest");
         commonUtil.when(CommonUtil::getClient).thenReturn("mob");
         userSelectedTenantContextHolder.when(UserSelectedTenantContextHolder::get).thenReturn(1L);
@@ -261,6 +269,7 @@ public class TestDataProvider {
         healthFacility.setName("ABC");
         healthFacility.setTenantId(TestConstants.ONE);
         ChiefdomDTO chiefdomDTO = new ChiefdomDTO();
+        chiefdomDTO.setId(TestConstants.ONE);
         healthFacility.setChiefdom(chiefdomDTO);
         ClinicalWorkflow workflow = new ClinicalWorkflow();
         workflow.setWorkflowName("iccm");

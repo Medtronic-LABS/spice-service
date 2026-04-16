@@ -185,6 +185,14 @@ public interface HealthFacilityService {
     List<HealthFacilityDTO> getHealthFacilitiesByChiefdomId(Long chiefdomId);
 
     /**
+     * Active, non-deleted health facilities in any of the given chiefdoms.
+     *
+     * @param chiefdomIds chiefdom primary keys (empty or null returns empty list)
+     * @return facilities for those chiefdoms, deduplicated at persistence layer per row
+     */
+    List<HealthFacilityDTO> getHealthFacilitiesByChiefdomIds(List<Long> chiefdomIds);
+
+    /**
      * Retrieves a list of villages associated with a specific health facility.
      * <p>
      * Given a list of tenant IDs, this method fetches the villages associated with the health facilities

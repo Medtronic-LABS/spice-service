@@ -3,6 +3,7 @@ package com.mdtlabs.coreplatform.spiceservice.apiinterface;
 import java.util.List;
 
 import com.mdtlabs.coreplatform.commonservice.common.model.entity.Organization;
+
 import org.springframework.cloud.openfeign.FeignClient;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.PathVariable;
@@ -12,6 +13,7 @@ import org.springframework.web.bind.annotation.RequestHeader;
 
 import com.mdtlabs.coreplatform.commonservice.common.Constants;
 import com.mdtlabs.coreplatform.commonservice.common.model.dto.SearchRequestDTO;
+import com.mdtlabs.coreplatform.commonservice.common.model.dto.ShasthyaKormiUserSummaryDTO;
 import com.mdtlabs.coreplatform.commonservice.common.model.dto.UserResponseDTO;
 import com.mdtlabs.coreplatform.commonservice.common.model.dto.UserVillageDTO;
 
@@ -111,6 +113,15 @@ public interface UserServiceApiInterface {
     @PostMapping("/user/get-by-rolename")
     public ResponseEntity<List<UserResponseDTO>> getUsersByRoleName(@RequestHeader("Authorization") String authToken,
                                                                     @RequestHeader(Constants.HEADER_TENANT_ID) Long tenantId, @RequestBody String roleName);
+
+    /**
+     * Shasthya Kormi users for the given village ids (user–village mapping), tenant-scoped.
+     */
+    @PostMapping("/user/shasthya-kormi-by-village-ids")
+    ResponseEntity<List<ShasthyaKormiUserSummaryDTO>> getShasthyaKormiUsersByVillageIds(
+            @RequestHeader(Constants.AUTHORIZATION) String authorization,
+            @RequestHeader(Constants.HEADER_TENANT_ID) Long tenantId,
+            @RequestBody List<Long> villageIds);
 
     /**
      * Retrieves user associated with a given id.

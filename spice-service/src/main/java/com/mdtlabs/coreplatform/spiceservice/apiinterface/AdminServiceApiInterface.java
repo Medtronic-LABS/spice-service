@@ -16,6 +16,7 @@ import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestHeader;
 
 import com.mdtlabs.coreplatform.commonservice.common.Constants;
+import com.mdtlabs.coreplatform.commonservice.common.model.dto.AdminServiceApiResponse;
 import com.mdtlabs.coreplatform.commonservice.common.model.dto.ShasthyaShebikaAssignmentDTO;
 import com.mdtlabs.coreplatform.commonservice.common.model.dto.ShasthyaShebikaDTO;
 import com.mdtlabs.coreplatform.commonservice.common.model.dto.SubVillageDTO;
@@ -70,6 +71,14 @@ public interface AdminServiceApiInterface {
      */
     @PostMapping("/healthfacility/chiefdom-list/{chiefdomId}")
     List<HealthFacilityDTO> getHealthFacilitiesByChiefdom(@RequestHeader("Authorization") String token, @RequestHeader("client") String client, @PathVariable("chiefdomId") Long chiefdomId);
+
+    /**
+     * Health facilities across multiple chiefdoms (active, not deleted).
+     */
+    @PostMapping("/healthfacility/chiefdom-list-by-ids")
+    List<HealthFacilityDTO> getHealthFacilitiesByChiefdomIds(@RequestHeader("Authorization") String token,
+                                                             @RequestHeader("client") String client,
+                                                             @RequestBody List<Long> chiefdomIds);
 
     /**
      * Fetches a list of health facilities by tenant IDs.
@@ -218,6 +227,24 @@ public interface AdminServiceApiInterface {
     @PostMapping("/data/districts/{countryId}")
     List<DistrictDTO> getDistrictsByCountryId(@RequestHeader(Constants.AUTHORIZATION) String authorization, @RequestHeader("TenantId") Long tenantId, @PathVariable("countryId") Long countryId);
 
+    /**
+     * Districts for the given IDs, scoped to country (for static data / user village footprint).
+     */
+    @PostMapping("/data/districts-by-ids/{countryId}")
+    List<DistrictDTO> getDistrictsByIds(@RequestHeader(Constants.AUTHORIZATION) String authorization,
+                                        @RequestHeader("TenantId") Long tenantId,
+                                        @PathVariable("countryId") Long countryId,
+                                        @RequestBody List<Long> districtIds);
+
+    /**
+     * Chiefdoms for the given IDs, scoped to country (for static data / user village footprint).
+     */
+    @PostMapping("/data/chiefdoms-by-ids/{countryId}")
+    List<ChiefdomDTO> getChiefdomsByIds(@RequestHeader(Constants.AUTHORIZATION) String authorization,
+                                        @RequestHeader("TenantId") Long tenantId,
+                                        @PathVariable("countryId") Long countryId,
+                                        @RequestBody List<Long> chiefdomIds);
+
 
     /**
      * <p>
@@ -343,6 +370,15 @@ public interface AdminServiceApiInterface {
             @RequestHeader(Constants.AUTHORIZATION) String authorization,
             @RequestHeader(Constants.HEADER_TENANT_ID) Long tenantId,
             @PathVariable("shasthyaKormiId") Long shasthyaKormiId);
+
+    /**
+     * Batch: Shasthya Shebikas per Shasthya Kormi user id (admin {@code ApiResponse} body maps kormi id → SS list).
+     */
+    @PostMapping("/shasthya-shebika/by-shasthya-kormi-id")
+    AdminServiceApiResponse<Map<Long, List<ShasthyaShebikaDTO>>> getShasthyaShebikasByShasthyaKormiIds(
+            @RequestHeader(Constants.AUTHORIZATION) String authorization,
+            @RequestHeader(Constants.HEADER_TENANT_ID) Long tenantId,
+            @RequestBody List<Long> shasthyaKormiIds);
 
     /**
      * Retrieves all sub-villages assigned to a specific Shasthya Shebika (SS).

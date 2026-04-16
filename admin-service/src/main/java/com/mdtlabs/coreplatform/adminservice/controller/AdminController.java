@@ -555,6 +555,17 @@ public class AdminController {
     }
 
     /**
+     * Retrieves health facilities for multiple chiefdoms in one request (active, not deleted).
+     *
+     * @param chiefdomIds list of chiefdom primary keys
+     * @return combined list of {@link HealthFacilityDTO}; empty body or empty list yields empty result
+     */
+    @PostMapping("/healthfacility/chiefdom-list-by-ids")
+    public List<HealthFacilityDTO> getHealthFacilitiesByChiefdomIds(@RequestBody List<Long> chiefdomIds) {
+        return healthFacilityService.getHealthFacilitiesByChiefdomIds(chiefdomIds);
+    }
+
+    /**
      * Retrieves a list of health facilities based on the provided tenant IDs.
      * <p>
      * This endpoint handles a POST request to fetch a list of health facilities associated with the given tenant IDs.

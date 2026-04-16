@@ -2,6 +2,7 @@ package com.mdtlabs.coreplatform.adminservice.service.impl;
 
 import java.util.ArrayList;
 import java.util.HashMap;
+import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
@@ -11,7 +12,6 @@ import com.mdtlabs.coreplatform.adminservice.model.dto.CountryListDTO;
 import com.mdtlabs.coreplatform.adminservice.model.dto.DistrictDTO;
 import com.mdtlabs.coreplatform.adminservice.model.dto.ChiefdomDTO;
 import com.mdtlabs.coreplatform.adminservice.model.dto.HealthFacilityTypesDTO;
-import com.mdtlabs.coreplatform.adminservice.model.dto.RequestDTO;
 import com.mdtlabs.coreplatform.adminservice.repository.DistrictRepository;
 import com.mdtlabs.coreplatform.adminservice.service.DistrictService;
 import com.mdtlabs.coreplatform.adminservice.service.HealthFacilityService;
@@ -170,6 +170,57 @@ public class DataServiceImpl implements DataService {
             }.getType());
         }
         return districtResponse;
+    }
+
+    /**
+     * Distinct non-null IDs, or empty list if none (for region-by-id lookups).
+     */
+    private static List<Long> distinctNonNullIds(List<Long> ids) {
+        if (Objects.isNull(ids) || ids.isEmpty()) {
+            return List.of();
+        }
+        List<Long> distinct = ids.stream().filter(Objects::nonNull).distinct().toList();
+        return distinct.isEmpty() ? List.of() : distinct;
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    @Override
+    public List<DistrictDTO> getDistrictsByIds(Long countryId, List<Long> districtIds) {
+        List<Long> distinctIds = distinctNonNullIds(districtIds);
+        if (Objects.isNull(countryId) || distinctIds.isEmpty()) {
+            return new ArrayList<>();
+        }
+        List<District> found = districtRepository.findAllById(new LinkedHashSet<>(distinctIds));
+        List<District> filtered = found.stream()
+                .filter(d -> !d.isDeleted() && d.isActive() && Objects.equals(countryId, d.getCountryId()))
+                .toList();
+        if (filtered.isEmpty()) {
+            return new ArrayList<>();
+        }
+        return mapper.map(filtered, new TypeToken<List<DistrictDTO>>() {
+        }.getType());
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    @Override
+    public List<ChiefdomDTO> getChiefdomsByIds(Long countryId, List<Long> chiefdomIds) {
+        List<Long> distinctIds = distinctNonNullIds(chiefdomIds);
+        if (Objects.isNull(countryId) || distinctIds.isEmpty()) {
+            return new ArrayList<>();
+        }
+        List<Chiefdom> found = chiefdomRepository.findAllById(new LinkedHashSet<>(distinctIds));
+        List<Chiefdom> filtered = found.stream()
+                .filter(c -> !c.isDeleted() && c.isActive() && Objects.equals(countryId, c.getCountryId()))
+                .toList();
+        if (filtered.isEmpty()) {
+            return new ArrayList<>();
+        }
+        return mapper.map(filtered, new TypeToken<List<ChiefdomDTO>>() {
+        }.getType());
     }
 
     /**

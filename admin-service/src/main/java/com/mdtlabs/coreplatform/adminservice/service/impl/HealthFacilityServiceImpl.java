@@ -289,6 +289,23 @@ public class HealthFacilityServiceImpl implements HealthFacilityService {
     /**
      * {@inheritDoc}
      */
+    public List<HealthFacilityDTO> getHealthFacilitiesByChiefdomIds(List<Long> chiefdomIds) {
+        if (Objects.isNull(chiefdomIds) || chiefdomIds.isEmpty()) {
+            return new ArrayList<>();
+        }
+        List<Long> distinctIds = chiefdomIds.stream().filter(Objects::nonNull).distinct().toList();
+        if (distinctIds.isEmpty()) {
+            return new ArrayList<>();
+        }
+        List<HealthFacility> healthFacilities = healthFacilityRepository.findByChiefdomIdInAndIsDeletedAndIsActive(
+                distinctIds, false, true);
+        return new ModelMapper().map(healthFacilities, new TypeToken<List<HealthFacilityDTO>>() {
+        }.getType());
+    }
+
+    /**
+     * {@inheritDoc}
+     */
     public List<VillageDTO> getVillagesByFacility(List<Long> tenantIds) {
         List<HealthFacility> healthFacilities = healthFacilityRepository.findByTenantIdInAndIsDeleted(tenantIds, false);
         Set<Village> villages = new HashSet<>();

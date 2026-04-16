@@ -569,6 +569,17 @@ class AdminControllerTest {
     }
 
     @Test
+    void getHealthFacilitiesByChiefdomIds() {
+        List<Long> ids = List.of(1L, 2L);
+        List<HealthFacilityDTO> healthFacilityDTOs = new ArrayList<>();
+
+        when(healthFacilityService.getHealthFacilitiesByChiefdomIds(ids)).thenReturn(healthFacilityDTOs);
+
+        List<HealthFacilityDTO> response = adminController.getHealthFacilitiesByChiefdomIds(ids);
+        assertNotNull(response);
+    }
+
+    @Test
     void getHealthFacilitiesByTenants() {
         List<Long> ids = List.of(1l);
         List<HealthFacilityDTO> healthFacilityDTOs = new ArrayList<>();

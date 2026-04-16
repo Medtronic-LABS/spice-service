@@ -30,8 +30,11 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertNull;
+import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.when;
 
+import com.mdtlabs.coreplatform.commonservice.common.model.entity.Chiefdom;
+import com.mdtlabs.coreplatform.commonservice.common.model.entity.District;
 import com.mdtlabs.coreplatform.adminservice.model.dto.CommonResponseDTO;
 import com.mdtlabs.coreplatform.adminservice.model.dto.CountryListDTO;
 import com.mdtlabs.coreplatform.adminservice.model.dto.DistrictDTO;
@@ -191,6 +194,41 @@ class DataServiceTest {
         when(districtRepository.findByCountryIdAndIsDeletedFalseAndIsActiveTrue(request.getCountryId())).thenReturn(districts);
         response = dataService.getDistricts(request);
         assertNotNull(response);
+    }
+
+    @Test
+    void getDistrictsByIds() {
+        District district = TestDataProvider.getDistrict();
+        district.setCountryId(1L);
+        when(districtRepository.findAllById(any())).thenReturn(List.of(district));
+        List<DistrictDTO> result = dataService.getDistrictsByIds(1L, List.of(1L));
+        assertNotNull(result);
+        assertEquals(1, result.size());
+    }
+
+    @Test
+    void getDistrictsByIdsReturnsEmptyWhenNoInput() {
+        Assertions.assertTrue(dataService.getDistrictsByIds(null, List.of(1L)).isEmpty());
+        Assertions.assertTrue(dataService.getDistrictsByIds(1L, null).isEmpty());
+        Assertions.assertTrue(dataService.getDistrictsByIds(1L, List.of()).isEmpty());
+    }
+
+    @Test
+    void getChiefdomsByIds() {
+        Chiefdom chiefdom = TestDataProvider.getChiefdom();
+        chiefdom.setCountryId(1L);
+        chiefdom.setDistrictId(1L);
+        when(chiefdomRepository.findAllById(any())).thenReturn(List.of(chiefdom));
+        List<ChiefdomDTO> result = dataService.getChiefdomsByIds(1L, List.of(1L));
+        assertNotNull(result);
+        assertEquals(1, result.size());
+    }
+
+    @Test
+    void getChiefdomsByIdsReturnsEmptyWhenNoInput() {
+        Assertions.assertTrue(dataService.getChiefdomsByIds(null, List.of(1L)).isEmpty());
+        Assertions.assertTrue(dataService.getChiefdomsByIds(1L, null).isEmpty());
+        Assertions.assertTrue(dataService.getChiefdomsByIds(1L, List.of()).isEmpty());
     }
 
     @Test

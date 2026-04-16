@@ -2,6 +2,10 @@ package com.mdtlabs.coreplatform.spiceservice.staticdata.service.impl;
 
 import java.util.*;
 
+import static com.mdtlabs.coreplatform.commonservice.common.Constants.ROLE_FIELD_ORGANIZER;
+import static com.mdtlabs.coreplatform.commonservice.common.Constants.ROLE_PROGRAM_ORGANIZER;
+import static com.mdtlabs.coreplatform.commonservice.common.Constants.ROLE_SHASTIYA_KORMI;
+
 import com.mdtlabs.coreplatform.commonservice.common.contexts.AppTypesContextHolder;
 import com.mdtlabs.coreplatform.commonservice.common.contexts.SelectedAppTypeContextHolder;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.RegionCustomizationDTO;
@@ -17,6 +21,7 @@ import org.modelmapper.convention.MatchingStrategies;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.data.redis.core.RedisTemplate;
+import org.springframework.http.ResponseEntity;
 import org.springframework.stereotype.Service;
 
 import com.fasterxml.jackson.core.JsonProcessingException;
@@ -28,9 +33,11 @@ import com.mdtlabs.coreplatform.commonservice.common.exception.SpiceValidation;
 import com.mdtlabs.coreplatform.commonservice.common.model.dto.RoleDTO;
 import com.mdtlabs.coreplatform.commonservice.common.exception.Validation;
 import com.mdtlabs.coreplatform.commonservice.common.logger.Logger;
+import com.mdtlabs.coreplatform.commonservice.common.model.dto.AdminServiceApiResponse;
 import com.mdtlabs.coreplatform.commonservice.common.model.dto.MetaDataDTO;
 import com.mdtlabs.coreplatform.commonservice.common.model.dto.UserContextDTO;
 import com.mdtlabs.coreplatform.commonservice.common.model.dto.SearchRequestDTO;
+import com.mdtlabs.coreplatform.commonservice.common.model.dto.ShasthyaKormiUserSummaryDTO;
 import com.mdtlabs.coreplatform.commonservice.common.model.dto.UserResponseDTO;
 import com.mdtlabs.coreplatform.commonservice.common.model.dto.VillageDTO;
 import com.mdtlabs.coreplatform.commonservice.common.model.dto.ShasthyaShebikaDTO;
@@ -273,7 +280,7 @@ public class StaticDataServiceImpl implements StaticDataService {
 
         List<HealthFacilityDTO> tenantHealthFacilities = adminServiceApiInterface.getHealthFacilitiesByTenants(
                 CommonUtil.getAuthToken(), userDTO.getClient(),
-                UserContextHolder.getUserDto().getOrganizationIds().stream().toList());
+                userDTO.getOrganizationIds().stream().toList());
 
         List<HealthFacilityDTO> workflowHealthFacilities = adminServiceApiInterface.getHealthFacilitiesByTenants(
                 CommonUtil.getAuthToken(), userDTO.getClient(),
@@ -284,32 +291,42 @@ public class StaticDataServiceImpl implements StaticDataService {
         List<Culture> cultures = cultureRepository.findByIsDeletedFalseAndIsActiveTrue();
         response.setCultures(cultures.stream().filter(culture -> AppTypesContextHolder.get().stream().anyMatch(culture.getAppTypes()::contains)).toList());
         response.setIdentityTypes(Constants.CLIENT_IDENTITY_TYPES);
-        populateDefaultHealthFacilityAndVillages(tenantHealthFacilities, tenantId, response, villages);
+        populateDefaultHealthFacilityAndVillages(tenantHealthFacilities, tenantId, response, villages, userDTO);
         if (Objects.isNull(response.getDefaultHealthFacility())) {
             throw new SpiceValidation(1009);
         }
         response.setConsentForm(getConsentForm());
-        response.setDistricts(adminServiceApiInterface.getDistrictsByCountryId(CommonUtil.getAuthToken(), tenantId, userDTO.getCountry().getId()));
-        response.setChiefdoms(adminServiceApiInterface.getChiefdomsByCountryId(CommonUtil.getAuthToken(), tenantId, userDTO.getCountry().getId()));
-        response.setPrograms(adminServiceApiInterface.getPrograms(CommonUtil.getAuthToken(), CommonUtil.getClient(),
-                tenantHealthFacilities.stream().map(HealthFacilityDTO::getId).toList()));
-        response.setWorkflowIds(workflowIds);
-        response.setUserHealthFacilities(tenantHealthFacilities);
-        List<HealthFacilityDTO> healthFacilities = adminServiceApiInterface.getHealthFacilitiesByChiefdom(
-                CommonUtil.getAuthToken(), userDTO.getClient(),
-                response.getDefaultHealthFacility().getChiefdom().getId());
-        response.setNearestHealthFacilities(healthFacilities);
         UserResponseDTO userResponse = userServiceApiInterface
-                .getUserVillages(CommonUtil.getAuthToken(), userDTO.getClient(),
-                        userDTO.getId())
+                .getUserVillages(CommonUtil.getAuthToken(), userDTO.getClient(), userDTO.getId())
                 .getBody();
         if (userResponse == null) {
             throw new SpiceValidation(1009);
         }
         List<Long> villageIds = resolveVillageIds(userResponse, villages);
+        Long countryId = userDTO.getCountry().getId();
+        if (villageIds.isEmpty()) {
+            response.setDistricts(List.of());
+            response.setChiefdoms(List.of());
+        } else {
+            List<VillageDTO> geoVillages = adminServiceApiInterface.getVillageByIds(
+                    CommonUtil.getAuthToken(), userDTO.getClient(), villageIds);
+            populateDistrictsAndChiefdomsFromGeoVillages(response, tenantId, countryId,
+                    geoVillages == null ? List.of() : geoVillages);
+        }
+        response.setPrograms(adminServiceApiInterface.getPrograms(CommonUtil.getAuthToken(), CommonUtil.getClient(),
+                tenantHealthFacilities.stream().map(HealthFacilityDTO::getId).toList()));
+        response.setWorkflowIds(workflowIds);
+        response.setUserHealthFacilities(tenantHealthFacilities);
+        List<Long> chiefdomIdsForNearest = resolveChiefdomIdsForNearestFacilities(response);
+        List<HealthFacilityDTO> healthFacilities = chiefdomIdsForNearest.isEmpty()
+                ? List.of()
+                : adminServiceApiInterface.getHealthFacilitiesByChiefdomIds(
+                        CommonUtil.getAuthToken(), userDTO.getClient(), chiefdomIdsForNearest);
+        response.setNearestHealthFacilities(healthFacilities);
         setVillagesAndSubVillages(response, userDTO, userResponse, villageIds);
 
-        populateShasthyaShebikasIfSkUser(response, userDTO, tenantId);
+        populateShasthyaKormisIfProgramOrFieldOrganizer(response, userDTO, tenantId);
+        populateShasthyaShebikas(response, userDTO, tenantId);
 
         modelMapper.getConfiguration().setMatchingStrategy(MatchingStrategies.STRICT);
         response.setFrequency(modelMapper.map(metaRepository.findByCategoryAndIsDeletedFalseAndIsActiveTrue(Constants.MEDICATION_FREQUENCY), new TypeToken<List<FrequencyDTO>>() {
@@ -342,12 +359,14 @@ public class StaticDataServiceImpl implements StaticDataService {
     }
 
     private void populateDefaultHealthFacilityAndVillages(List<HealthFacilityDTO> tenantHealthFacilities,
-            Long tenantId, StaticUserDataResponseDTO response, Set<VillageDTO> villages) {
+            Long tenantId, StaticUserDataResponseDTO response, Set<VillageDTO> villages, UserContextDTO userDTO) {
         for (HealthFacilityDTO healthFacility : tenantHealthFacilities) {
             if (tenantId.equals(healthFacility.getTenantId())) {
                 response.setDefaultHealthFacility(healthFacility);
             }
-            villages.addAll(healthFacility.getLinkedVillages());
+            if (isShasthyaKormi(userDTO)) {
+                villages.addAll(healthFacility.getLinkedVillages());
+            }
         }
     }
 
@@ -392,6 +411,47 @@ public class StaticDataServiceImpl implements StaticDataService {
         return distinctNonNullVillageIds(userResponse.getVillages());
     }
 
+    /**
+     * Loads districts and chiefdoms for static data from admin, limited to IDs present on the user's villages.
+     */
+    /**
+     * Chiefdom ids for nearest-facility lookup: from user-scoped {@code response.getChiefdoms()}, else default HF chiefdom.
+     */
+    private List<Long> resolveChiefdomIdsForNearestFacilities(StaticUserDataResponseDTO response) {
+        if (response.getChiefdoms() != null && !response.getChiefdoms().isEmpty()) {
+            return response.getChiefdoms().stream()
+                    .map(HealthFacilityDTO.ChiefdomDTO::getId)
+                    .filter(Objects::nonNull)
+                    .distinct()
+                    .toList();
+        }
+        HealthFacilityDTO defaultHf = response.getDefaultHealthFacility();
+        if (defaultHf != null && defaultHf.getChiefdom() != null && defaultHf.getChiefdom().getId() != null) {
+            return List.of(defaultHf.getChiefdom().getId());
+        }
+        return List.of();
+    }
+
+    private void populateDistrictsAndChiefdomsFromGeoVillages(StaticUserDataResponseDTO response, Long tenantId,
+            Long countryId, List<VillageDTO> geoVillages) {
+        Set<Long> districtIds = new LinkedHashSet<>();
+        Set<Long> chiefdomIds = new LinkedHashSet<>();
+        for (VillageDTO v : geoVillages) {
+            if (v == null) {
+                continue;
+            }
+            if (v.getDistrictId() != null) {
+                districtIds.add(v.getDistrictId());
+            }
+            if (v.getChiefdomId() != null) {
+                chiefdomIds.add(v.getChiefdomId());
+            }
+        }
+        response.setDistricts(adminServiceApiInterface.getDistrictsByIds(
+                CommonUtil.getAuthToken(), tenantId, countryId, new ArrayList<>(districtIds)));
+        response.setChiefdoms(adminServiceApiInterface.getChiefdomsByIds(
+                CommonUtil.getAuthToken(), tenantId, countryId, new ArrayList<>(chiefdomIds)));
+    }
 
     private void setVillagesAndSubVillages(StaticUserDataResponseDTO response, UserContextDTO userDTO,
                                            UserResponseDTO userResponse, List<Long> villageIds) {
@@ -427,23 +487,108 @@ public class StaticDataServiceImpl implements StaticDataService {
     }
 
 
-    private void populateShasthyaShebikasIfSkUser(StaticUserDataResponseDTO response, UserContextDTO userDTO, Long tenantId) {
+    private void populateShasthyaShebikas(StaticUserDataResponseDTO response, UserContextDTO userDTO, Long tenantId) {
         if (userDTO.getRoles() == null) {
             return;
         }
-        boolean isSkRole = userDTO.getRoles().stream()
-                .anyMatch(role -> com.mdtlabs.coreplatform.commonservice.common.Constants.ROLE_SHASTIYA_KORMI.equals(role.getName()));
-        if (!isSkRole) {
+        try {
+            if (isShasthyaKormi(userDTO)) {
+                List<ShasthyaShebikaDTO> ssList =
+                        adminServiceApiInterface.getShasthyaShebikasByShasthyaKormiId(
+                                CommonUtil.getAuthToken(), tenantId, userDTO.getId());
+                response.setShasthyaShebikas(ssList != null ? ssList : Collections.emptyList());
+                return;
+            }
+            if (isProgramOrFieldOrganizer(userDTO)) {
+                response.setShasthyaShebikas(fetchShebikasForLinkedKormis(response, tenantId));
+                return;
+            }
+        } catch (Exception e) {
+            Logger.logError("Error fetching Shasthya Shebikas for user: " + userDTO.getId(), e);
+            response.setShasthyaShebikas(Collections.emptyList());
+        }
+    }
+
+    /**
+     * For PO/FO: load SS for each Shasthya Kormi already listed on {@code response#getShasthyaKormis()}, deduped by SS id.
+     */
+    private List<ShasthyaShebikaDTO> fetchShebikasForLinkedKormis(StaticUserDataResponseDTO response, Long tenantId) {
+        List<ShasthyaKormiUserSummaryDTO> kormis = response.getShasthyaKormis();
+        if (kormis == null || kormis.isEmpty()) {
+            return Collections.emptyList();
+        }
+        List<Long> kormiIds = kormis.stream()
+                .map(ShasthyaKormiUserSummaryDTO::getId)
+                .filter(Objects::nonNull)
+                .distinct()
+                .toList();
+        if (kormiIds.isEmpty()) {
+            return Collections.emptyList();
+        }
+        AdminServiceApiResponse<Map<Long, List<ShasthyaShebikaDTO>>> apiResponse =
+                adminServiceApiInterface.getShasthyaShebikasByShasthyaKormiIds(
+                        CommonUtil.getAuthToken(), tenantId, kormiIds);
+        if (apiResponse == null || apiResponse.getData() == null || apiResponse.getData().isEmpty()) {
+            return Collections.emptyList();
+        }
+        Map<Long, ShasthyaShebikaDTO> bySsId = new LinkedHashMap<>();
+        for (List<ShasthyaShebikaDTO> list : apiResponse.getData().values()) {
+            if (list == null) {
+                continue;
+            }
+            for (ShasthyaShebikaDTO ss : list) {
+                if (ss != null && ss.getId() != null) {
+                    bySsId.putIfAbsent(ss.getId(), ss);
+                }
+            }
+        }
+        return new ArrayList<>(bySsId.values());
+    }
+
+    private boolean userMatchesAnyRoleName(UserContextDTO userDTO, List<String> roleNames) {
+        if (userDTO.getRoles() == null || roleNames == null || roleNames.isEmpty()) {
+            return false;
+        }
+        return userDTO.getRoles().stream()
+                .map(RoleDTO::getName)
+                .filter(Objects::nonNull)
+                .anyMatch(roleNames::contains);
+    }
+
+    private boolean isProgramOrFieldOrganizer(UserContextDTO userDTO) {
+        return userMatchesAnyRoleName(userDTO, List.of(ROLE_PROGRAM_ORGANIZER, ROLE_FIELD_ORGANIZER));
+    }
+
+    private boolean isShasthyaKormi(UserContextDTO userDTO) {
+        return userMatchesAnyRoleName(userDTO, List.of(ROLE_SHASTIYA_KORMI));
+    }
+
+    private void populateShasthyaKormisIfProgramOrFieldOrganizer(StaticUserDataResponseDTO response,
+            UserContextDTO userDTO, Long tenantId) {
+        if (!isProgramOrFieldOrganizer(userDTO)) {
+            return;
+        }
+        if (response.getVillages() == null || response.getVillages().isEmpty()) {
+            response.setShasthyaKormis(Collections.emptyList());
+            return;
+        }
+        List<Long> villageIdsForQuery = response.getVillages().stream()
+                .map(VillageDTO::getId)
+                .filter(Objects::nonNull)
+                .distinct()
+                .toList();
+        if (villageIdsForQuery.isEmpty()) {
+            response.setShasthyaKormis(Collections.emptyList());
             return;
         }
         try {
-            List<ShasthyaShebikaDTO> ssList =
-                    adminServiceApiInterface.getShasthyaShebikasByShasthyaKormiId(
-                            CommonUtil.getAuthToken(), tenantId, userDTO.getId());
-            response.setShasthyaShebikas(ssList != null ? ssList : Collections.emptyList());
+            ResponseEntity<List<ShasthyaKormiUserSummaryDTO>> entity = userServiceApiInterface.getShasthyaKormiUsersByVillageIds(
+                    CommonUtil.getAuthToken(), tenantId, villageIdsForQuery);
+            List<ShasthyaKormiUserSummaryDTO> body = entity != null ? entity.getBody() : null;
+            response.setShasthyaKormis(body != null ? body : Collections.emptyList());
         } catch (Exception e) {
-            Logger.logError("Error fetching Shasthya Shebikas for SK user: " + userDTO.getId(), e);
-            response.setShasthyaShebikas(Collections.emptyList());
+            Logger.logError("Error fetching Shasthya Kormi users for organizer: " + userDTO.getId(), e);
+            response.setShasthyaKormis(Collections.emptyList());
         }
     }
 
