@@ -54,6 +54,9 @@ public class HouseholdMemberLinkServiceImpl implements HouseholdMemberLinkServic
     public List<HouseholdMemberLinkDTO> getHouseholdMemberLinkList(RequestDTO requestDTO) {
         ModelMapper mapper = new ModelMapper();
         List<String> villageIds = requestDTO.getVillageIds();
+        if (Objects.isNull(villageIds) || villageIds.isEmpty()) {
+            return new ArrayList<>();
+        }
         List<HouseholdMemberLink> householdMemberLinks = householdMemberLinkRepository.findByVillageIds(villageIds, Constants.UNASSIGNED, requestDTO.getLastSyncTime(),
                 requestDTO.getCurrentSyncTime());
         return householdMemberLinks != null ? householdMemberLinks.stream().map(householdMemberLink -> mapper.map(householdMemberLink, HouseholdMemberLinkDTO.class)).toList()

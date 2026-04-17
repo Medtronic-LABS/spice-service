@@ -107,4 +107,10 @@ public class HouseholdMemberDTO {
     private String householdReferenceId;
 
     private Long shasthyaShebikaId;
+
+    /** Spice user id who created this member; set from request context before FHIR persist. */
+    private Long createdBySpiceUserId;
+
+    /** Role name at member creation; set from request context before FHIR persist. */
+    private String createdByRoleName;
 }

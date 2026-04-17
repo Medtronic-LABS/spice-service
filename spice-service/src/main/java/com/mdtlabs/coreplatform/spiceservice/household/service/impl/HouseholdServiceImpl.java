@@ -1,12 +1,16 @@
 package com.mdtlabs.coreplatform.spiceservice.household.service.impl;
 
 import com.mdtlabs.coreplatform.commonservice.common.CommonUtil;
+import com.mdtlabs.coreplatform.commonservice.common.contexts.UserContextHolder;
+import com.mdtlabs.coreplatform.commonservice.common.model.dto.RoleDTO;
+import com.mdtlabs.coreplatform.commonservice.common.model.dto.UserContextDTO;
 import com.mdtlabs.coreplatform.spiceservice.apiinterface.FhirServiceApiInterface;
 import com.mdtlabs.coreplatform.spiceservice.common.Constants;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.FollowUpDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.GeneralMedicalReviewSummaryDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.HouseholdDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.HouseholdMemberDTO;
+import com.mdtlabs.coreplatform.spiceservice.common.dto.ProvenanceDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.RequestDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.enumeration.AppointmentType;
 import com.mdtlabs.coreplatform.spiceservice.common.model.CallRegister;
@@ -21,6 +25,7 @@ import java.util.ArrayList;
 import java.util.Date;
 import java.util.List;
 import java.util.Objects;
+import java.util.Optional;
 
 /**
  * <p>
@@ -77,12 +82,66 @@ public class HouseholdServiceImpl implements HouseholdService {
      */
     @Override
     public HouseholdMemberDTO createHouseholdMember(HouseholdMemberDTO householdMemberDTO) {
+        enrichHouseholdMemberCreatorFromContext(householdMemberDTO);
         HouseholdMemberDTO householdMemberDTOResponse = fhirServiceApiInterface.createHouseHoldMember(CommonUtil.getAuthToken(), CommonUtil.getClient(), householdMemberDTO);
         if (Objects.isNull(householdMemberDTO.getHouseholdId())) {
             householdMemberLinkService.createHouseholdMemberLink(householdMemberDTOResponse);
         }
         createContactTracingFollowUp(householdMemberDTOResponse);
         return householdMemberDTOResponse;
+    }
+
+    private void enrichHouseholdMemberCreatorFromContext(HouseholdMemberDTO dto) {
+        ProvenanceDTO provenance = dto.getProvenance();
+        if (provenance != null) {
+            if (dto.getCreatedBySpiceUserId() == null && provenance.getSpiceUserId() != null) {
+                dto.setCreatedBySpiceUserId(provenance.getSpiceUserId());
+            }
+            if ((dto.getCreatedByRoleName() == null || dto.getCreatedByRoleName().isBlank())
+                    && provenance.getSpiceRole() != null && !provenance.getSpiceRole().isBlank()) {
+                dto.setCreatedByRoleName(provenance.getSpiceRole());
+            }
+        }
+        if (dto.getCreatedBySpiceUserId() != null
+                && dto.getCreatedByRoleName() != null && !dto.getCreatedByRoleName().isBlank()) {
+            return;
+        }
+        UserContextDTO ctx = UserContextHolder.getUserDto();
+        if (ctx == null || Boolean.TRUE.equals(ctx.getIsJobUser())) {
+            return;
+        }
+        if (dto.getCreatedBySpiceUserId() == null) {
+            dto.setCreatedBySpiceUserId(ctx.getId());
+        }
+        if (dto.getCreatedByRoleName() == null || dto.getCreatedByRoleName().isBlank()) {
+            resolveCreatorRoleNameForMember(ctx).ifPresent(dto::setCreatedByRoleName);
+        }
+    }
+
+    /**
+     * Picks one role name to persist: first match among SK, PO, FO; otherwise first role in context.
+     */
+    private Optional<String> resolveCreatorRoleNameForMember(UserContextDTO ctx) {
+        if (ctx.getRoles() == null || ctx.getRoles().isEmpty()) {
+            return Optional.empty();
+        }
+        List<String> names = ctx.getRoles().stream()
+                .map(RoleDTO::getName)
+                .filter(Objects::nonNull)
+                .toList();
+        if (names.isEmpty()) {
+            return Optional.empty();
+        }
+        List<String> priority = List.of(
+                com.mdtlabs.coreplatform.commonservice.common.Constants.ROLE_SHASTIYA_KORMI,
+                com.mdtlabs.coreplatform.commonservice.common.Constants.ROLE_PROGRAM_ORGANIZER,
+                com.mdtlabs.coreplatform.commonservice.common.Constants.ROLE_FIELD_ORGANIZER);
+        for (String role : priority) {
+            if (names.contains(role)) {
+                return Optional.of(role);
+            }
+        }
+        return Optional.of(names.get(0));
     }
 
     /**
