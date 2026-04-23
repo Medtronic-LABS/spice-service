@@ -19,6 +19,8 @@ public class HouseholdDTO {
 
     private String referenceId;
 
+    private String baseEntityId;
+
     private String householdNo;
 
     private Integer disabilityPersonsCount;

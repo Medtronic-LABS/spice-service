@@ -81,4 +81,9 @@ public class PregnancyInfo {
     private String typeOfAbortion;
     private Long neonateHouseholdMemberLocalId;
 
+    // PNC mother details (same JSON shape as request)
+    private String pncIllness;
+    private String highRiskMother;
+    private String gapsInPnc;
+
 }

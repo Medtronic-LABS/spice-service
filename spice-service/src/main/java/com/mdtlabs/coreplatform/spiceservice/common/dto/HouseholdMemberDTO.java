@@ -19,6 +19,8 @@ public class HouseholdMemberDTO {
 
     private String referenceId;
 
+    private String baseEntityId;
+
     private String name;
 
     private String householdId;
@@ -107,6 +109,11 @@ public class HouseholdMemberDTO {
     private String householdReferenceId;
 
     private Long shasthyaShebikaId;
+
+    /**
+     * Assessments linked to this member for offline sync (e.g. PNC mother with pncIllness / highRiskMother / gapsInPnc).
+     */
+    private List<AssessmentDTO> assessments;
 
     /** Spice user id who created this member; set from request context before FHIR persist. */
     private Long createdBySpiceUserId;
