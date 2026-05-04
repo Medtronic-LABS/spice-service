@@ -4,6 +4,7 @@ import java.util.ArrayList;
 import java.util.Date;
 import java.util.HashMap;
 import java.util.HashSet;
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
@@ -242,9 +243,17 @@ public class PatientServiceImpl implements PatientService {
             request.setSkip(skip);
             request.setLimit(limit);
             pregnancyInfoResponseList = fhirServiceApiInterface.getPregnancyInfoByVillages(CommonUtil.getAuthToken(), CommonUtil.getClient(), request);
+            if (pregnancyInfoResponseList == null || pregnancyInfoResponseList.isEmpty()) {
+                break;
+            }
             pregnancyInfoList.addAll(pregnancyInfoResponseList);
+            // NOTE: do NOT break on size<limit here. fhir-mapper paginates by member
+            // (getHouseholdMemberByVillagesWithPatientVitals uses skip/limit on members)
+            // but returns 0..N PregnancyInfo rows per member, so response size is rarely
+            // equal to limit even when more member pages remain. Only the empty-page
+            // check above is a correct termination signal.
             skip += limit;
-        } while (!pregnancyInfoResponseList.isEmpty());
+        } while (true);
         return pregnancyInfoList.stream().toList();
     }
 
@@ -257,7 +266,12 @@ public class PatientServiceImpl implements PatientService {
 
     @Override
     public List<AssessmentHistoryItemDTO> getMemberAssessmentHistory(RequestDTO request) {
-        Set<AssessmentHistoryItemDTO> assessmentHistoryItems = new HashSet<>();
+        // Dedup by encounterId, not by full DTO equality. Previously a Set<AssessmentHistoryItemDTO>
+        // with Lombok @Data equals/hashCode was used, but the isLatestVisit flag is computed
+        // page-local inside fhir-mapper, so the same encounter fetched across different pages
+        // could produce two "different" DTOs and slip through the Set. Keying on encounterId
+        // also preserves insertion order (relevant for latest-visit semantics on the client).
+        Map<String, AssessmentHistoryItemDTO> itemsByEncounterId = new LinkedHashMap<>();
         List<AssessmentHistoryItemDTO> responseList;
         int skip = Constants.OFFLINE_RESOURCE_LIST_SKIP;
         int limit = Constants.OFFLINE_RESOURCE_LIST_LIMIT;
@@ -265,10 +279,28 @@ public class PatientServiceImpl implements PatientService {
             request.setSkip(skip);
             request.setLimit(limit);
             responseList = fhirServiceApiInterface.getMemberAssessmentHistory(CommonUtil.getAuthToken(), CommonUtil.getClient(), request);
-            assessmentHistoryItems.addAll(responseList);
+            if (responseList == null || responseList.isEmpty()) {
+                break;
+            }
+            for (AssessmentHistoryItemDTO item : responseList) {
+                if (item == null) {
+                    continue;
+                }
+                String key = item.getEncounterId();
+                if (key == null || key.isBlank()) {
+                    // Rare: malformed entry with no encounterId. Fall back to identity so we
+                    // don't drop it, but avoid collisions with real ids.
+                    key = "__no_id__" + System.identityHashCode(item);
+                }
+                itemsByEncounterId.putIfAbsent(key, item);
+            }
+            // NOTE: do NOT break on size<limit. FHIR _count is a hint and HAPI can return
+            // fewer matches than _count on non-last pages, and fhir-mapper may also filter
+            // or deduplicate entries before returning. Only the empty-page check above is
+            // a correct termination signal.
             skip += limit;
-        } while (!responseList.isEmpty());
-        return assessmentHistoryItems.stream().toList();
+        } while (true);
+        return new ArrayList<>(itemsByEncounterId.values());
     }
 
     /**
@@ -661,9 +693,15 @@ public class PatientServiceImpl implements PatientService {
             request.setLimit(limit);
             tempPatientDetails = fhirServiceApiInterface.listPatientDetails(CommonUtil.getAuthToken(),
                     CommonUtil.getClient(), request);
+            if (tempPatientDetails == null || tempPatientDetails.isEmpty()) {
+                break;
+            }
             patientDetails.addAll(tempPatientDetails);
+            // NOTE: do NOT break on size<limit. FHIR _count is a hint and fhir-mapper
+            // may filter entries before returning, so a partial page mid-stream is legal.
+            // Only the empty-page check above is a correct termination signal.
             skip += limit;
-        } while (!tempPatientDetails.isEmpty());
+        } while (true);
         return patientDetails;
     }
 
@@ -691,9 +729,16 @@ public class PatientServiceImpl implements PatientService {
             request.setSkip(skip);
             request.setLimit(limit);
             treatmentDetailsResponse = fhirServiceApiInterface.getTreatmentDetails(CommonUtil.getAuthToken(), CommonUtil.getClient(), request);
+            if (treatmentDetailsResponse == null || treatmentDetailsResponse.isEmpty()) {
+                break;
+            }
             treatmentDetails.addAll(treatmentDetailsResponse);
+            // NOTE: do NOT break on size<limit. FHIR _count is a hint and fhir-mapper
+            // may filter entries (e.g., TB confirmation gating) before returning, so a
+            // partial page mid-stream is legal. Only the empty-page check above is a
+            // correct termination signal.
             skip += limit;
-        } while (!treatmentDetailsResponse.isEmpty());
+        } while (true);
         return treatmentDetails;
     }
 

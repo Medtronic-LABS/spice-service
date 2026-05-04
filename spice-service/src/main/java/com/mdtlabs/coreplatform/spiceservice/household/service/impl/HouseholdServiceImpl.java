@@ -167,9 +167,15 @@ public class HouseholdServiceImpl implements HouseholdService {
             request.setSkip(skip);
             request.setLimit(limit);
             householdResponseList = fhirServiceApiInterface.getHouseholdList(CommonUtil.getAuthToken(), CommonUtil.getClient(), request);
+            if (householdResponseList == null || householdResponseList.isEmpty()) {
+                break;
+            }
             householdList.addAll(householdResponseList);
+            // NOTE: do NOT break on size<limit. FHIR _count is a hint and HAPI can return
+            // fewer matches than _count on non-last pages. Only the empty-page check above
+            // is a correct termination signal.
             skip += limit;
-        } while (!householdResponseList.isEmpty());
+        } while (true);
         return householdList;
     }
 
@@ -185,9 +191,15 @@ public class HouseholdServiceImpl implements HouseholdService {
             request.setSkip(skip);
             request.setLimit(limit);
             householdMemberResponseList = fhirServiceApiInterface.getHouseholdMemberList(CommonUtil.getAuthToken(), CommonUtil.getClient(), request);
+            if (householdMemberResponseList == null || householdMemberResponseList.isEmpty()) {
+                break;
+            }
             householdMemberList.addAll(householdMemberResponseList);
+            // NOTE: do NOT break on size<limit. FHIR _count is a hint and HAPI can return
+            // fewer matches than _count on non-last pages. Only the empty-page check above
+            // is a correct termination signal.
             skip += limit;
-        } while (!householdMemberResponseList.isEmpty());
+        } while (true);
         return householdMemberList;
     }
 

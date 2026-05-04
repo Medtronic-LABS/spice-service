@@ -3,6 +3,8 @@ package com.mdtlabs.coreplatform.spiceservice.household.service;
 import java.util.ArrayList;
 import java.util.List;
 
+import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.doNothing;
 import static org.mockito.Mockito.when;
@@ -172,5 +174,41 @@ class HouseholdServiceTest {
         List<HouseholdMemberDTO> response = householdService.getHouseholdMemberList(requestDTO);
         Assertions.assertNotNull(response);
         TestDataProvider.cleanUp();
+    }
+
+    @Test
+    void getHouseholdList_withNullResponse() {
+        //given
+        TestDataProvider.init();
+        RequestDTO requestDTO = new RequestDTO();
+
+        //when
+        TestDataProvider.getStaticMock();
+        when(fhirServiceApiInterface.getHouseholdList(anyString(), anyString(), any(RequestDTO.class)))
+                .thenReturn(null);
+
+        //then
+        List<HouseholdDTO> response = householdService.getHouseholdList(requestDTO);
+        TestDataProvider.cleanUp();
+        Assertions.assertNotNull(response);
+        Assertions.assertTrue(response.isEmpty());
+    }
+
+    @Test
+    void getHouseholdMemberList_withNullResponse() {
+        //given
+        TestDataProvider.init();
+        RequestDTO requestDTO = new RequestDTO();
+
+        //when
+        TestDataProvider.getStaticMock();
+        when(fhirServiceApiInterface.getHouseholdMemberList(anyString(), anyString(), any(RequestDTO.class)))
+                .thenReturn(null);
+
+        //then
+        List<HouseholdMemberDTO> response = householdService.getHouseholdMemberList(requestDTO);
+        TestDataProvider.cleanUp();
+        Assertions.assertNotNull(response);
+        Assertions.assertTrue(response.isEmpty());
     }
 }

@@ -1,5 +1,6 @@
 package com.mdtlabs.coreplatform.spiceservice.patient.service;
 
+import java.util.ArrayList;
 import java.util.Collections;
 import java.util.HashMap;
 import java.util.List;
@@ -488,6 +489,125 @@ class PatientServiceTest {
         List<AssessmentHistoryItemDTO> response = patientService.getMemberAssessmentHistory(requestDTO);
         TestDataProvider.cleanUp();
         Assertions.assertNotNull(response);
+    }
+
+    @Test
+    void getPregnancyInfoByVillages_withData() {
+        //given
+        TestDataProvider.init();
+        RequestDTO request = new RequestDTO();
+        PregnancyInfo pregnancyInfo = new PregnancyInfo();
+        pregnancyInfo.setPncVisitNo(1);
+
+        //when
+        TestDataProvider.getStaticMock();
+        when(fhirServiceApiInterface.getPregnancyInfoByVillages(anyString(), anyString(), any(RequestDTO.class)))
+                .thenReturn(List.of(pregnancyInfo))
+                .thenReturn(null);
+
+        //then
+        List<PregnancyInfo> response = patientService.getPregnancyInfoByVillages(request);
+        TestDataProvider.cleanUp();
+        Assertions.assertFalse(response.isEmpty());
+    }
+
+    @Test
+    void getMemberAssessmentHistory_withValidItems() {
+        //given
+        TestDataProvider.init();
+        RequestDTO requestDTO = new RequestDTO();
+        AssessmentHistoryItemDTO item = new AssessmentHistoryItemDTO();
+        item.setEncounterId("encounter-1");
+
+        //when
+        TestDataProvider.getStaticMock();
+        when(fhirServiceApiInterface.getMemberAssessmentHistory(anyString(), anyString(), any(RequestDTO.class)))
+                .thenReturn(List.of(item))
+                .thenReturn(Collections.emptyList());
+
+        //then
+        List<AssessmentHistoryItemDTO> response = patientService.getMemberAssessmentHistory(requestDTO);
+        TestDataProvider.cleanUp();
+        Assertions.assertEquals(1, response.size());
+        Assertions.assertEquals("encounter-1", response.get(0).getEncounterId());
+    }
+
+    @Test
+    void getMemberAssessmentHistory_withNullAndBlankItems() {
+        //given
+        TestDataProvider.init();
+        RequestDTO requestDTO = new RequestDTO();
+        AssessmentHistoryItemDTO itemWithBlankId = new AssessmentHistoryItemDTO();
+        itemWithBlankId.setEncounterId("  ");
+        List<AssessmentHistoryItemDTO> items = new ArrayList<>();
+        items.add(null);
+        items.add(itemWithBlankId);
+
+        //when
+        TestDataProvider.getStaticMock();
+        when(fhirServiceApiInterface.getMemberAssessmentHistory(anyString(), anyString(), any(RequestDTO.class)))
+                .thenReturn(items)
+                .thenReturn(Collections.emptyList());
+
+        //then
+        List<AssessmentHistoryItemDTO> response = patientService.getMemberAssessmentHistory(requestDTO);
+        TestDataProvider.cleanUp();
+        Assertions.assertEquals(1, response.size());
+    }
+
+    @Test
+    void getTreatmentDetails_emptyResponse() {
+        //given
+        TestDataProvider.init();
+        RequestDTO request = new RequestDTO();
+
+        //when
+        TestDataProvider.getStaticMock();
+
+        //then
+        List<TreatmentDetailsDTO> response = patientService.getTreatmentDetails(request);
+        TestDataProvider.cleanUp();
+        Assertions.assertNotNull(response);
+        Assertions.assertTrue(response.isEmpty());
+    }
+
+    @Test
+    void getTreatmentDetails_withData() {
+        //given
+        TestDataProvider.init();
+        RequestDTO request = new RequestDTO();
+        TreatmentDetailsDTO treatmentDetailsDTO = new TreatmentDetailsDTO();
+
+        //when
+        TestDataProvider.getStaticMock();
+        when(fhirServiceApiInterface.getTreatmentDetails(anyString(), anyString(), any(RequestDTO.class)))
+                .thenReturn(List.of(treatmentDetailsDTO))
+                .thenReturn(Collections.emptyList());
+
+        //then
+        List<TreatmentDetailsDTO> response = patientService.getTreatmentDetails(request);
+        TestDataProvider.cleanUp();
+        Assertions.assertFalse(response.isEmpty());
+    }
+
+    @Test
+    void getPatientDetailsByVillageIds_withData() {
+        //given
+        TestDataProvider.init();
+        RequestDTO request = new RequestDTO();
+        request.setVillageIds(List.of(TestConstants.STRING_ONE));
+        PatientDetailsDTO patientDetailsDTO = new PatientDetailsDTO();
+
+        //when
+        TestDataProvider.getStaticMock();
+        when(fhirServiceApiInterface.listPatientDetails(anyString(), anyString(), any(RequestDTO.class)))
+                .thenReturn(List.of(patientDetailsDTO))
+                .thenReturn(Collections.emptyList());
+
+        //then
+        List<PatientDetailsDTO> response = patientService.getPatientDetailsByVillageIds(request);
+        TestDataProvider.cleanUp();
+        Assertions.assertFalse(response.isEmpty());
     }
 
 }
