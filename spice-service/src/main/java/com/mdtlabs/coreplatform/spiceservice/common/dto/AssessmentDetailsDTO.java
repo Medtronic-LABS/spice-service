@@ -12,6 +12,8 @@ import lombok.Data;
 @Data
 public class AssessmentDetailsDTO {
 
+    private String generalInformation;
+
     private ICCMDTO iccm;
 
     private OtherSymptomsDTO otherSymptoms;

@@ -24,4 +24,5 @@ public class AssessmentHistoryItemDTO implements Serializable {
     private Date nextFollowUpDate;
     private boolean isLatestVisit;
     private List<String> customStatus;
+    private String generalInformation;
 }
