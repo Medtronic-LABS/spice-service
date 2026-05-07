@@ -117,9 +117,9 @@ class DistrictServiceTest {
 
         when(userApiInterface.getOrganizationById(TestConstants.TEST_TOKEN, TestConstants.ONE, TestConstants.ONE, TestConstants.CLIENT))
                 .thenReturn(expectedOrganization);
-        when(districtRepository.findDistrictList(Constants.EMPTY, TestConstants.ONE, pageable))
+        when(districtRepository.findDistrictList(Constants.EMPTY, TestConstants.ONE, null, pageable))
                 .thenReturn(pages);
-        when(districtRepository.findDistrictList(formattedSearchTerm, TestConstants.ONE, pageable))
+        when(districtRepository.findDistrictList(formattedSearchTerm, TestConstants.ONE, null, pageable))
                 .thenReturn(pages);
         when(modelMapper.map(pages.stream().toList(), new TypeToken<List<DistrictDTO>>() {
         }.getType()))
@@ -166,8 +166,8 @@ class DistrictServiceTest {
         TestCommonMethods.getStaticMock();
         when(userApiInterface.getOrganizationById(TestConstants.TEST_TOKEN, TestConstants.ONE, TestConstants.ONE, TestConstants.CLIENT))
                 .thenReturn(expectedOrganization);
-        when(districtRepository.findDistrictList(searchTerm, TestConstants.ONE, pageable)).thenReturn(districts);
-        when(districtRepository.findDistrictList(Constants.EMPTY, TestConstants.ONE, pageable)).thenReturn(districts);
+        when(districtRepository.findDistrictList(searchTerm, TestConstants.ONE, null, pageable)).thenReturn(districts);
+        when(districtRepository.findDistrictList(Constants.EMPTY, TestConstants.ONE, null, pageable)).thenReturn(districts);
         responseListDTO.setTotalCount(districts.getTotalElements());
         when(healthFacilityService.getCountByDistrictIds(districtIds)).thenReturn(healthFacilityCount);
         when(chiefdomService.getChiefdomCountByDistrictIds(districtIds, Constants.BOOLEAN_TRUE))

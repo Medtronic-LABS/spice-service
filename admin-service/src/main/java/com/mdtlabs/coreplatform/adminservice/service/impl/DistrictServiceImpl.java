@@ -78,8 +78,8 @@ public class DistrictServiceImpl implements DistrictService {
     public ResponseListDTO<DistrictDTO> getDistricts(SearchRequestDTO searchRequestDto) {
         if (CommonUtil.isCommunityApp(searchRequestDto.getAppTypes())) {
             Logger.logInfo(("Get district list by Country ID - ").concat(searchRequestDto.getCountryId().toString()));
-            List<District> districts = districtRepository.findByCountryIdAndIsDeletedFalseAndIsActiveTrue(
-                    searchRequestDto.getCountryId());
+            List<District> districts = districtRepository.findActiveDistrictsByCountryAndDivision(
+                    searchRequestDto.getCountryId(), searchRequestDto.getDivisionId());
             List<DistrictDTO> districtResponse = new ArrayList<>();
             if (!Objects.isNull(districts) && !districts.isEmpty()) {
                 districtResponse = modelMapper.map(districts, new TypeToken<List<DistrictDTO>>() {
@@ -104,7 +104,7 @@ public class DistrictServiceImpl implements DistrictService {
                 UserSelectedTenantContextHolder.get(), searchRequestDto.getTenantId(), CommonUtil.getClient()).getBody();
         if (!Objects.isNull(organization)) {
             Page<District> districts = districtRepository.findDistrictList(searchTerm, organization.getFormDataId(),
-                    pageable);
+                    searchRequestDto.getDivisionId(), pageable);
             response.setTotalCount(districts.getTotalElements());
             if (!districts.stream().toList().isEmpty()) {
                 response.setData(modelMapper.map(districts.stream().toList(), new TypeToken<List<DistrictDTO>>() {
@@ -128,7 +128,7 @@ public class DistrictServiceImpl implements DistrictService {
         ResponseListDTO<DistrictListDTO> response = new ResponseListDTO<>();
         if (!Objects.isNull(organization)) {
             Page<District> pagedDistricts = districtRepository.findDistrictList(searchTerm, organization.getFormDataId(),
-                    pageable);
+                    searchRequestDTO.getDivisionId(), pageable);
             List<District> districts = pagedDistricts.stream().toList();
 
             response.setTotalCount(pagedDistricts.getTotalElements());

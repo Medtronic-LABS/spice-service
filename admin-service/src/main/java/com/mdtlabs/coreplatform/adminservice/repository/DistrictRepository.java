@@ -26,9 +26,12 @@ import com.mdtlabs.coreplatform.commonservice.common.model.entity.District;
 @Repository
 public interface DistrictRepository extends JpaRepository<District, Long> {
 
+    String ACTIVE_DISTRICT_BY_COUNTRY_AND_OPTIONAL_DIVISION_WHERE = " WHERE district.countryId=:countryId "
+            + " AND (:divisionId is null OR district.divisionId=:divisionId) "
+            + " AND district.isDeleted=false and district.isActive=true ";
+
     public static final String GET_DISTRICT_LIST = "SELECT district FROM District as district"
-            + " WHERE district.countryId=:countryId "
-            + " AND district.isDeleted=false and district.isActive=true "
+            + ACTIVE_DISTRICT_BY_COUNTRY_AND_OPTIONAL_DIVISION_WHERE
             + " AND (:searchTerm is null or lower(district.name) LIKE CONCAT('%',lower(:searchTerm),'%'))";
 
     public static final String GET_DEACTIVATED_DISTRICTS = "SELECT district FROM District AS district WHERE "
@@ -64,7 +67,19 @@ public interface DistrictRepository extends JpaRepository<District, Long> {
      */
     @Query(value = GET_DISTRICT_LIST)
     public Page<District> findDistrictList(@Param(Constants.SEARCH_TERM_FIELD) String searchTerm,
-                                       @Param(Constants.COUNTRY_ID) Long countryId, Pageable pageable);
+                                       @Param(Constants.COUNTRY_ID) Long countryId,
+                                       @Param("divisionId") Long divisionId, Pageable pageable);
+
+    /**
+     * Finds active districts by country and optional division.
+     *
+     * @param countryId  country id
+     * @param divisionId division id (optional)
+     * @return list of active districts
+     */
+    @Query("SELECT district FROM District as district" + ACTIVE_DISTRICT_BY_COUNTRY_AND_OPTIONAL_DIVISION_WHERE)
+    List<District> findActiveDistrictsByCountryAndDivision(@Param(Constants.COUNTRY_ID) Long countryId,
+                                                           @Param("divisionId") Long divisionId);
 
     /**
      * Finds districts by country ID, excluding those marked as deleted.

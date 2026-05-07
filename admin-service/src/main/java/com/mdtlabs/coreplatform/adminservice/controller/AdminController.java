@@ -9,7 +9,6 @@ import org.modelmapper.ModelMapper;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.DeleteMapping;
-import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.PutMapping;
@@ -26,6 +25,7 @@ import com.mdtlabs.coreplatform.adminservice.model.dto.DistrictDTO;
 import com.mdtlabs.coreplatform.adminservice.model.dto.DistrictListDTO;
 import com.mdtlabs.coreplatform.adminservice.model.dto.HealthFacilityDTO;
 import com.mdtlabs.coreplatform.adminservice.model.dto.CreateHealthFacilityRequestDTO;
+import com.mdtlabs.coreplatform.adminservice.model.dto.DivisionDTO;
 import com.mdtlabs.coreplatform.adminservice.model.dto.HealthFacilityFilterDTO;
 import com.mdtlabs.coreplatform.adminservice.model.dto.HealthFacilityUserAddRequestDTO;
 import com.mdtlabs.coreplatform.adminservice.model.dto.RequestDTO;
@@ -34,6 +34,7 @@ import com.mdtlabs.coreplatform.adminservice.model.dto.ShasthyaKormiWithShebikas
 import com.mdtlabs.coreplatform.adminservice.model.dto.ShasthyaShebikaItemDTO;
 import com.mdtlabs.coreplatform.adminservice.service.ChiefdomService;
 import com.mdtlabs.coreplatform.adminservice.service.CountryService;
+import com.mdtlabs.coreplatform.adminservice.service.DivisionService;
 import com.mdtlabs.coreplatform.adminservice.service.DistrictService;
 import com.mdtlabs.coreplatform.adminservice.service.HealthFacilityService;
 import com.mdtlabs.coreplatform.adminservice.shasthyashebika.service.ShasthyaShebikaService;
@@ -68,6 +69,7 @@ public class AdminController {
 
     private final HealthFacilityService healthFacilityService;
     private final CountryService countryService;
+    private final DivisionService divisionService;
     private final DistrictService districtService;
     private final ChiefdomService chiefdomService;
     private final ShasthyaShebikaService shasthyaShebikaService;
@@ -75,10 +77,11 @@ public class AdminController {
 
 
     public AdminController(HealthFacilityService healthFacilityService, CountryService countryService,
-                           DistrictService districtService, ChiefdomService chiefdomService,
+                           DivisionService divisionService, DistrictService districtService, ChiefdomService chiefdomService,
                            ShasthyaShebikaService shasthyaShebikaService) {
         this.healthFacilityService = healthFacilityService;
         this.countryService = countryService;
+        this.divisionService = divisionService;
         this.districtService = districtService;
         this.chiefdomService = chiefdomService;
         this.shasthyaShebikaService = shasthyaShebikaService;
@@ -666,6 +669,18 @@ public class AdminController {
      * @return {@link SuccessResponse} Returns a success message and status with the retrieved
      * list of districts and total count
      */
+    @UserTenantValidation
+    @PostMapping("division/division-list")
+    public SuccessResponse<DivisionDTO> getDivisions(@RequestBody SearchRequestDTO searchRequestDto) {
+        Logger.logInfo("In admin controller, getting division list");
+        ResponseListDTO<DivisionDTO> response = divisionService.getDivisions(searchRequestDto);
+        if (Objects.isNull(response.getTotalCount()) || 0L == response.getTotalCount()) {
+            return new SuccessResponse<>(SuccessCode.GET_DIVISION_LIST, response.getData(), null, HttpStatus.OK);
+        }
+        return new SuccessResponse<>(SuccessCode.GET_DIVISION_LIST, response.getData(),
+                response.getTotalCount(), HttpStatus.OK);
+    }
+
     @UserTenantValidation
     @PostMapping("district/district-list")
     public SuccessResponse<DistrictDTO> getDistricts(@RequestBody SearchRequestDTO searchRequestDto) {

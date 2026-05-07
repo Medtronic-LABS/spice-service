@@ -25,6 +25,13 @@ public interface DivisionRepository extends JpaRepository<Division, Long> {
     List<Division> findByCountryIdAndIsDeletedFalseAndIsActiveTrue(Long countryId);
 
     /**
+     * Finds all active divisions that are not deleted.
+     *
+     * @return list of active divisions
+     */
+    List<Division> findByIsDeletedFalseAndIsActiveTrue();
+
+    /**
      * Finds a division by country ID and name (case-insensitive), active and not deleted.
      * Used for duplicate check during region upload.
      *
