@@ -1,5 +1,7 @@
 package com.mdtlabs.coreplatform.spiceservice.common.dto;
 
+import java.util.Map;
+
 import lombok.Data;
 
 /**
@@ -12,7 +14,7 @@ import lombok.Data;
 @Data
 public class AssessmentDetailsDTO {
 
-    private String generalInformation;
+    private Map<String, Object> generalInformation;
 
     private ICCMDTO iccm;
 

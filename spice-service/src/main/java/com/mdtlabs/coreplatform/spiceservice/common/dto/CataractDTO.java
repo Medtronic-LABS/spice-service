@@ -1,5 +1,7 @@
 package com.mdtlabs.coreplatform.spiceservice.common.dto;
 
+import java.util.Map;
+
 import lombok.Data;
 
 /**
@@ -13,5 +15,7 @@ public class CataractDTO {
     private ReferralInformationDTO referralInformation;
 
     private NCDDTO ncd;
+
+    private Map<String, Object> generalInformation;
 }
 

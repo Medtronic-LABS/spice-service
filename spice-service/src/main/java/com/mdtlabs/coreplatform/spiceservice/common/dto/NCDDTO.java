@@ -1,5 +1,7 @@
 package com.mdtlabs.coreplatform.spiceservice.common.dto;
 
+import java.util.Map;
+
 import lombok.Data;
 
 /**
@@ -27,5 +29,7 @@ public class NCDDTO {
     private String cvdRiskLevel;
 
     private Integer cvdRiskScore;
+
+    private Map<String, Object> generalInformation;
 }
   
