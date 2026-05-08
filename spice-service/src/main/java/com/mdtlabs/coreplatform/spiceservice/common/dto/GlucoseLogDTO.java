@@ -1,5 +1,9 @@
 package com.mdtlabs.coreplatform.spiceservice.common.dto;
 
+import com.fasterxml.jackson.databind.annotation.JsonDeserialize;
+import com.fasterxml.jackson.databind.annotation.JsonSerialize;
+import com.mdtlabs.coreplatform.spiceservice.common.YesNoBooleanDeserializer;
+import com.mdtlabs.coreplatform.spiceservice.common.YesNoBooleanSerializer;
 import lombok.Data;
 import lombok.NoArgsConstructor;
 
@@ -32,6 +36,8 @@ public class GlucoseLogDTO {
 
     private Double glucoseValue;
 
+    @JsonDeserialize(using = YesNoBooleanDeserializer.class)
+    @JsonSerialize(using = YesNoBooleanSerializer.class)
     private Boolean isBeforeDiabetesDiagnosis;
 
     private Date lastMealTime;
