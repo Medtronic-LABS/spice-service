@@ -110,6 +110,8 @@ public class HouseholdMemberDTO {
 
     private Long shasthyaShebikaId;
 
+    private Long shasthyaKormiId;
+
     /**
      * Assessments linked to this member for offline sync (e.g. PNC mother with pncIllness / highRiskMother / gapsInPnc).
      */
