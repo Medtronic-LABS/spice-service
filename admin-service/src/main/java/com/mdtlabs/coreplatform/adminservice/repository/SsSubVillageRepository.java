@@ -66,6 +66,18 @@ public interface SsSubVillageRepository extends JpaRepository<SsSubVillage, Long
     List<SsSubVillage> findByShasthyaShebikaIdAndIsActiveTrueAndIsDeletedFalse(Long shasthyaShebikaId);
 
     /**
+     * Get all non-deleted assignments for a specific SS (active and inactive).
+     * <p>
+     * Full entities are intentionally returned (instead of a projection) because
+     * assignment rows are mutated in-place and persisted via {@code saveAll}.
+     * </p>
+     *
+     * @param shasthyaShebikaId The ID of the Shasthya Shebika.
+     * @return List of non-deleted assignments.
+     */
+    List<SsSubVillage> findByShasthyaShebikaIdAndIsDeletedFalse(Long shasthyaShebikaId);
+
+    /**
      * Find all active SS-sub-village assignments for multiple SS IDs.
      * <p>
      * This method is useful for bulk retrieval of assignments for multiple SS records.

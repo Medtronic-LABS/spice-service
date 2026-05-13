@@ -231,9 +231,9 @@ public class ShasthyaShebikaServiceImpl implements ShasthyaShebikaService {
         if (assignmentDTO.getSubVillageIds() != null && !assignmentDTO.getSubVillageIds().isEmpty()) {
             validateSubVillagesExist(assignmentDTO.getSubVillageIds());
             
-            // Get currently assigned sub-village IDs using projection query (performance optimization)
+            // Get current non-deleted assignments (active + inactive) to align with reconciliation logic.
             List<Long> currentSubVillageIds = ssSubVillageRepository
-                    .findSubVillageIdsByShasthyaShebikaId(id);
+                    .findSubVillageIdsByShasthyaShebikaIdIncludingInactive(id);
 
             // Find sub-villages that are being newly assigned
             List<Long> newSubVillageIds = assignmentDTO.getSubVillageIds().stream()
@@ -878,52 +878,52 @@ public class ShasthyaShebikaServiceImpl implements ShasthyaShebikaService {
     }
 
     /**
-     * Updates sub-village assignments for an SS.
-     * Removes old assignments and creates new ones.
-     * Optimized with HashSet for O(1) lookups.
+     * Reconciles sub-village assignments for an SS against the requested list.
+     * <ul>
+     *   <li>Requested villages with an existing non-deleted row are kept active
+     *   (or reactivated if currently inactive).</li>
+     *   <li>Existing non-deleted rows missing from the request are soft-deleted
+     *   ({@code isActive=false, isDeleted=true}).</li>
+     *   <li>Requested villages with no existing non-deleted row are inserted as
+     *   new assignments.</li>
+     * </ul>
      *
      * @param ssId          The SS ID.
-     * @param subVillageIds List of new sub-village IDs to assign.
+     * @param subVillageIds Ordered list of desired sub-village IDs from the request payload.
      */
     private void updateSubVillageAssignments(Long ssId, List<Long> subVillageIds) {
-        // Get current sub-village IDs using projection query (performance optimization)
-        List<Long> currentSubVillageIds = ssSubVillageRepository
-                .findSubVillageIdsByShasthyaShebikaId(ssId);
+        Set<Long> requestedSubVillageIds = new HashSet<>(subVillageIds);
+        List<SsSubVillage> existingAssignments = ssSubVillageRepository
+                .findByShasthyaShebikaIdAndIsDeletedFalse(ssId);
+        Long userId = getUserIdFromContext();
 
-        // Convert to Set for O(1) lookups
-        Set<Long> subVillageIdsSet = new HashSet<>(subVillageIds);
-        Set<Long> currentSubVillageIdsSet = new HashSet<>(currentSubVillageIds);
-
-        // Find sub-villages to remove (in current but not in new)
-        List<Long> toRemove = currentSubVillageIds.stream()
-                .filter(id -> !subVillageIdsSet.contains(id))
-                .toList();
-
-        // Find sub-villages to add (in new but not in current)
-        List<Long> toAdd = subVillageIds.stream()
-                .filter(id -> !currentSubVillageIdsSet.contains(id))
-                .toList();
-
-        // Soft delete removed assignments
-        // Note: We need to load entities here to update them, but only for removals
-        if (!toRemove.isEmpty()) {
-            Long userId = UserContextHolder.getUserDto().getId();
-            // Load only the assignments we need to remove
-            List<SsSubVillage> assignmentsToRemove = ssSubVillageRepository
-                    .findByShasthyaShebikaIdAndIsActiveTrueAndIsDeletedFalse(ssId)
-                    .stream()
-                    .filter(assignment -> toRemove.contains(assignment.getSubVillageId()))
-                    .toList();
-
-            for (SsSubVillage assignment : assignmentsToRemove) {
+        // Reactivate assignments still in the request; soft-delete those removed from the payload.
+        List<SsSubVillage> assignmentsToUpdate = new ArrayList<>();
+        Set<Long> reconciledSubVillageIds = new HashSet<>();
+        for (SsSubVillage assignment : existingAssignments) {
+            Long subVillageId = assignment.getSubVillageId();
+            if (requestedSubVillageIds.contains(subVillageId)) {
+                reconciledSubVillageIds.add(subVillageId);
+                if (!assignment.isActive()) {
+                    assignment.setActive(true);
+                    assignment.setUpdatedBy(userId);
+                    assignmentsToUpdate.add(assignment);
+                }
+            } else {
                 assignment.setActive(false);
                 assignment.setDeleted(true);
                 assignment.setUpdatedBy(userId);
+                assignmentsToUpdate.add(assignment);
             }
-            ssSubVillageRepository.saveAll(assignmentsToRemove);
         }
 
-        // Add new assignments
+        if (!assignmentsToUpdate.isEmpty()) {
+            ssSubVillageRepository.saveAll(assignmentsToUpdate);
+        }
+
+        List<Long> toAdd = subVillageIds.stream()
+                .filter(id -> !reconciledSubVillageIds.contains(id))
+                .toList();
         if (!toAdd.isEmpty()) {
             assignSubVillagesToSs(ssId, toAdd);
         }

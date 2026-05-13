@@ -238,7 +238,7 @@ class ShasthyaShebikaServiceImplTest {
             tenantContextHolderMock.when(UserSelectedTenantContextHolder::get).thenReturn(1L);
 
             when(shasthyaShebikaRepository.findByIdAndIsActiveTrueAndIsDeletedFalse(1L)).thenReturn(ssEntity);
-            when(ssSubVillageRepository.findSubVillageIdsByShasthyaShebikaId(1L))
+            when(ssSubVillageRepository.findSubVillageIdsByShasthyaShebikaIdIncludingInactive(1L))
                     .thenReturn(Collections.emptyList());
             // Mock validation - getSubVillagesByIds is called for validation
             SubVillageDTO subVillageDTO2 = new SubVillageDTO();
@@ -573,7 +573,7 @@ class ShasthyaShebikaServiceImplTest {
 
             // Current assignments: [101L]
             when(shasthyaShebikaRepository.findByIdAndIsActiveTrueAndIsDeletedFalse(1L)).thenReturn(ssEntity);
-            when(ssSubVillageRepository.findSubVillageIdsByShasthyaShebikaId(1L))
+            when(ssSubVillageRepository.findSubVillageIdsByShasthyaShebikaIdIncludingInactive(1L))
                     .thenReturn(List.of(101L));
 
             // New assignments: [102L] (removing 101L, adding 102L)
@@ -584,6 +584,8 @@ class ShasthyaShebikaServiceImplTest {
                     .thenReturn(List.of(subVillageDTO102));
             when(ssSubVillageRepository.findBySubVillageIdInAndIsActiveTrueAndIsDeletedFalse(List.of(102L)))
                     .thenReturn(Collections.emptyList());
+            when(ssSubVillageRepository.findByShasthyaShebikaIdAndIsDeletedFalse(1L))
+                    .thenReturn(Collections.emptyList());
             when(shasthyaShebikaRepository.save(any(ShasthyaShebika.class))).thenReturn(ssEntity);
             when(ssSubVillageRepository.saveAll(anyList())).thenReturn(Collections.emptyList());
             when(modelMapper.map(any(ShasthyaShebika.class), any(Class.class))).thenReturn(new ShasthyaShebikaDTO());
@@ -592,7 +594,124 @@ class ShasthyaShebikaServiceImplTest {
 
             assertNotNull(result);
             verify(shasthyaShebikaRepository, times(1)).save(any(ShasthyaShebika.class));
-            verify(ssSubVillageRepository, times(2)).saveAll(anyList()); // Once for remove, once for add
+            verify(ssSubVillageRepository, times(1)).saveAll(anyList());
+            verify(ssSubVillageRepository, times(1)).findByShasthyaShebikaIdAndIsDeletedFalse(1L);
+        }
+    }
+
+    @Test
+    void testUpdateShasthyaShebika_RemovedVillageIsSoftDeleted() {
+        try (MockedStatic<UserContextHolder> userContextHolderMock = org.mockito.Mockito.mockStatic(UserContextHolder.class);
+             MockedStatic<UserSelectedTenantContextHolder> tenantContextHolderMock = org.mockito.Mockito.mockStatic(UserSelectedTenantContextHolder.class)) {
+
+            userContextHolderMock.when(UserContextHolder::getUserDto).thenReturn(userContextDTO);
+            tenantContextHolderMock.when(UserSelectedTenantContextHolder::get).thenReturn(1L);
+
+            when(shasthyaShebikaRepository.findByIdAndIsActiveTrueAndIsDeletedFalse(1L)).thenReturn(ssEntity);
+            when(ssSubVillageRepository.findSubVillageIdsByShasthyaShebikaIdIncludingInactive(1L))
+                    .thenReturn(List.of(101L, 102L));
+
+            assignmentDTO.setSubVillageIds(List.of(101L)); // 102 removed
+            when(subVillageService.getSubVillagesByIds(List.of(101L))).thenReturn(List.of(subVillageDTO));
+            when(shasthyaShebikaRepository.save(any(ShasthyaShebika.class))).thenReturn(ssEntity);
+            when(modelMapper.map(any(ShasthyaShebika.class), any(Class.class))).thenReturn(new ShasthyaShebikaDTO());
+
+            SsSubVillage kept = new SsSubVillage();
+            kept.setShasthyaShebikaId(1L);
+            kept.setSubVillageId(101L);
+            kept.setActive(true);
+            kept.setDeleted(false);
+
+            SsSubVillage removed = new SsSubVillage();
+            removed.setShasthyaShebikaId(1L);
+            removed.setSubVillageId(102L);
+            removed.setActive(true);
+            removed.setDeleted(false);
+
+            when(ssSubVillageRepository.findByShasthyaShebikaIdAndIsDeletedFalse(1L))
+                    .thenReturn(List.of(kept, removed));
+
+            shasthyaShebikaService.updateShasthyaShebika(1L, assignmentDTO);
+
+            assertTrue(removed.isDeleted());
+            assertFalse(removed.isActive());
+            assertFalse(kept.isDeleted());
+            assertTrue(kept.isActive());
+            verify(ssSubVillageRepository, times(1)).saveAll(anyList());
+        }
+    }
+
+    @Test
+    void testUpdateShasthyaShebika_ReactivationReusesInactiveVillageAssignment() {
+        try (MockedStatic<UserContextHolder> userContextHolderMock = org.mockito.Mockito.mockStatic(UserContextHolder.class);
+             MockedStatic<UserSelectedTenantContextHolder> tenantContextHolderMock = org.mockito.Mockito.mockStatic(UserSelectedTenantContextHolder.class)) {
+
+            userContextHolderMock.when(UserContextHolder::getUserDto).thenReturn(userContextDTO);
+            tenantContextHolderMock.when(UserSelectedTenantContextHolder::get).thenReturn(1L);
+
+            ssEntity.setActive(true);
+            assignmentDTO.setIsActive(true);
+            assignmentDTO.setSubVillageIds(List.of(101L));
+
+            when(shasthyaShebikaRepository.findByIdAndIsActiveTrueAndIsDeletedFalse(1L)).thenReturn(ssEntity);
+            when(ssSubVillageRepository.findSubVillageIdsByShasthyaShebikaIdIncludingInactive(1L))
+                    .thenReturn(List.of(101L));
+            when(subVillageService.getSubVillagesByIds(List.of(101L))).thenReturn(List.of(subVillageDTO));
+            when(shasthyaShebikaRepository.save(any(ShasthyaShebika.class))).thenReturn(ssEntity);
+            when(modelMapper.map(any(ShasthyaShebika.class), any(Class.class))).thenReturn(new ShasthyaShebikaDTO());
+
+            SsSubVillage inactiveExisting = new SsSubVillage();
+            inactiveExisting.setShasthyaShebikaId(1L);
+            inactiveExisting.setSubVillageId(101L);
+            inactiveExisting.setActive(false);
+            inactiveExisting.setDeleted(false);
+            when(ssSubVillageRepository.findByShasthyaShebikaIdAndIsDeletedFalse(1L))
+                    .thenReturn(List.of(inactiveExisting));
+
+            shasthyaShebikaService.updateShasthyaShebika(1L, assignmentDTO);
+
+            assertTrue(inactiveExisting.isActive());
+            assertFalse(inactiveExisting.isDeleted());
+            verify(ssSubVillageRepository, times(1)).saveAll(anyList());
+            verify(ssSubVillageRepository, never()).findBySubVillageIdAndIsActiveTrueAndIsDeletedFalse(101L);
+        }
+    }
+
+    @Test
+    void testUpdateShasthyaShebika_EmptySubVillageList_DeletesAllExistingAssignments() {
+        try (MockedStatic<UserContextHolder> userContextHolderMock = org.mockito.Mockito.mockStatic(UserContextHolder.class);
+             MockedStatic<UserSelectedTenantContextHolder> tenantContextHolderMock = org.mockito.Mockito.mockStatic(UserSelectedTenantContextHolder.class)) {
+
+            userContextHolderMock.when(UserContextHolder::getUserDto).thenReturn(userContextDTO);
+            tenantContextHolderMock.when(UserSelectedTenantContextHolder::get).thenReturn(1L);
+
+            assignmentDTO.setSubVillageIds(Collections.emptyList());
+            when(shasthyaShebikaRepository.findByIdAndIsActiveTrueAndIsDeletedFalse(1L)).thenReturn(ssEntity);
+            when(shasthyaShebikaRepository.save(any(ShasthyaShebika.class))).thenReturn(ssEntity);
+            when(modelMapper.map(any(ShasthyaShebika.class), any(Class.class))).thenReturn(new ShasthyaShebikaDTO());
+
+            SsSubVillage first = new SsSubVillage();
+            first.setShasthyaShebikaId(1L);
+            first.setSubVillageId(101L);
+            first.setActive(true);
+            first.setDeleted(false);
+
+            SsSubVillage second = new SsSubVillage();
+            second.setShasthyaShebikaId(1L);
+            second.setSubVillageId(102L);
+            second.setActive(true);
+            second.setDeleted(false);
+
+            when(ssSubVillageRepository.findByShasthyaShebikaIdAndIsDeletedFalse(1L))
+                    .thenReturn(List.of(first, second));
+
+            shasthyaShebikaService.updateShasthyaShebika(1L, assignmentDTO);
+
+            assertTrue(first.isDeleted());
+            assertTrue(second.isDeleted());
+            assertFalse(first.isActive());
+            assertFalse(second.isActive());
+            verify(ssSubVillageRepository, times(1)).saveAll(anyList());
         }
     }
 
@@ -605,7 +724,7 @@ class ShasthyaShebikaServiceImplTest {
             tenantContextHolderMock.when(UserSelectedTenantContextHolder::get).thenReturn(1L);
 
             when(shasthyaShebikaRepository.findByIdAndIsActiveTrueAndIsDeletedFalse(1L)).thenReturn(ssEntity);
-            when(ssSubVillageRepository.findSubVillageIdsByShasthyaShebikaId(1L))
+            when(ssSubVillageRepository.findSubVillageIdsByShasthyaShebikaIdIncludingInactive(1L))
                     .thenReturn(Collections.emptyList());
             // Mock sub-village validation
             SubVillageDTO subVillageDTO2 = new SubVillageDTO();
@@ -920,7 +1039,7 @@ class ShasthyaShebikaServiceImplTest {
             assignmentDTO.setShasthyaKormiId(2L); // different Kormi
 
             when(shasthyaShebikaRepository.findByIdAndIsActiveTrueAndIsDeletedFalse(1L)).thenReturn(ssEntity);
-            when(ssSubVillageRepository.findSubVillageIdsByShasthyaShebikaId(1L))
+            when(ssSubVillageRepository.findSubVillageIdsByShasthyaShebikaIdIncludingInactive(1L))
                     .thenReturn(Collections.emptyList());
             SubVillageDTO subVillageDTO2 = new SubVillageDTO();
             subVillageDTO2.setId(102L);
