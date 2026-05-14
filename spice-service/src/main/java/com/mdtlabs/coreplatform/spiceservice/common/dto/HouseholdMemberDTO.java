@@ -110,12 +110,12 @@ public class HouseholdMemberDTO {
 
     private Long shasthyaShebikaId;
 
-    private Long shasthyaKormiId;
-
     /**
      * Assessments linked to this member for offline sync (e.g. PNC mother with pncIllness / highRiskMother / gapsInPnc).
      */
     private List<AssessmentDTO> assessments;
+
+    private Long shasthyaKormiId;
 
     /** Spice user id who created this member; set from request context before FHIR persist. */
     private Long createdBySpiceUserId;
