@@ -8,6 +8,7 @@ import java.util.Map;
 
 import com.mdtlabs.coreplatform.commonservice.common.exception.DataNotAcceptableException;
 import com.mdtlabs.coreplatform.commonservice.common.exception.DataNotFoundException;
+import com.mdtlabs.coreplatform.commonservice.common.model.entity.HealthFacility;
 import com.mdtlabs.coreplatform.commonservice.common.model.entity.PatientTransfer;
 import com.mdtlabs.coreplatform.commonservice.common.model.entity.WgsData;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.*;
@@ -121,11 +122,16 @@ class PatientServiceTest {
         //given
         TestDataProvider.init();
         PatientRequestDTO patientRequestDTO = new PatientRequestDTO();
+        patientRequestDTO.setTenantId(TestConstants.ONE);
+        HealthFacility healthFacility = TestDataProvider.getHealthFacility();
+        healthFacility.getChiefdom().setId(TestConstants.ONE);
+        Long chiefdomId = healthFacility.getChiefdom().getId();
         TestDataProvider.getStaticMock();
 
         //when
-        when(adminServiceApiInterface.getFacilityVillagesByTenantId(CommonUtil.getAuthToken(),
-                CommonUtil.getClient(), TestConstants.ONE)).thenReturn(List.of(TestConstants.ONE));
+        when(adminServiceApiInterface.getHealthFacilitiy(CommonUtil.getAuthToken(), CommonUtil.getTenantId(), TestConstants.ONE)).thenReturn(healthFacility);
+        when(adminServiceApiInterface.getVillageByDistrict(CommonUtil.getAuthToken(), CommonUtil.getClient(),
+                Map.of(Constants.CHIEFDOM_ID, chiefdomId))).thenReturn(List.of(TestDataProvider.getVillage()));
         when(fhirServiceApiInterface.getPatientDetails(CommonUtil.getAuthToken(), CommonUtil.getClient(), new PatientDTO())).thenReturn(new PatientDetailsDTO());
 
         //then
@@ -489,6 +495,37 @@ class PatientServiceTest {
         List<AssessmentHistoryItemDTO> response = patientService.getMemberAssessmentHistory(requestDTO);
         TestDataProvider.cleanUp();
         Assertions.assertNotNull(response);
+    }
+
+    @Test
+    void validateDuplicateNudge_whenDuplicateExists_returnsTrue() {
+        TestDataProvider.init();
+        TestDataProvider.getStaticMock();
+        PatientDetailsDTO patientDetailsDTO = new PatientDetailsDTO();
+        when(fhirServiceApiInterface.validateDuplicateNudge(anyString(), anyString(), any(RequestDTO.class))).thenReturn(patientDetailsDTO);
+        BioDataDTO bioDataDTO = new BioDataDTO();
+        bioDataDTO.setFirstName("Tetrra");
+        bioDataDTO.setLastName("Rao");
+        bioDataDTO.setPhoneNumber("01349434694");
+        bioDataDTO.setNationalId("0231512034931");
+
+        PatientDetailsDTO result = patientService.validateDuplicateNudge(bioDataDTO);
+
+        Assertions.assertNotNull(result);
+        verify(fhirServiceApiInterface, atLeastOnce()).validateDuplicateNudge(anyString(), anyString(), any(RequestDTO.class));
+        TestDataProvider.cleanUp();
+    }
+
+    @Test
+    void validateDuplicateNudge_whenBioDataNull_returnsFalse() {
+        TestDataProvider.init();
+        TestDataProvider.getStaticMock();
+
+        PatientDetailsDTO result = patientService.validateDuplicateNudge(null);
+
+        Assertions.assertNull(result);
+        verify(fhirServiceApiInterface, never()).validateDuplicateNudge(anyString(), anyString(), any(RequestDTO.class));
+        TestDataProvider.cleanUp();
     }
 
     @Test

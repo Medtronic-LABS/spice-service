@@ -1,13 +1,16 @@
 package com.mdtlabs.coreplatform.spiceservice.staticdata.service.impl;
 
 import java.util.*;
+import java.util.stream.Collectors;
 
 import static com.mdtlabs.coreplatform.commonservice.common.Constants.ROLE_FIELD_ORGANIZER;
+import static com.mdtlabs.coreplatform.commonservice.common.Constants.ROLE_NURSE;
 import static com.mdtlabs.coreplatform.commonservice.common.Constants.ROLE_PROGRAM_ORGANIZER;
 import static com.mdtlabs.coreplatform.commonservice.common.Constants.ROLE_SHASTIYA_KORMI;
 
 import com.mdtlabs.coreplatform.commonservice.common.contexts.AppTypesContextHolder;
 import com.mdtlabs.coreplatform.commonservice.common.contexts.SelectedAppTypeContextHolder;
+import com.mdtlabs.coreplatform.commonservice.common.model.dto.*;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.RegionCustomizationDTO;
 import com.mdtlabs.coreplatform.commonservice.common.model.entity.Culture;
 import com.mdtlabs.coreplatform.spiceservice.common.model.CultureValues;
@@ -30,17 +33,8 @@ import com.mdtlabs.coreplatform.commonservice.common.CommonUtil;
 import com.mdtlabs.coreplatform.commonservice.common.contexts.UserContextHolder;
 import com.mdtlabs.coreplatform.commonservice.common.contexts.UserSelectedTenantContextHolder;
 import com.mdtlabs.coreplatform.commonservice.common.exception.SpiceValidation;
-import com.mdtlabs.coreplatform.commonservice.common.model.dto.RoleDTO;
 import com.mdtlabs.coreplatform.commonservice.common.exception.Validation;
 import com.mdtlabs.coreplatform.commonservice.common.logger.Logger;
-import com.mdtlabs.coreplatform.commonservice.common.model.dto.AdminServiceApiResponse;
-import com.mdtlabs.coreplatform.commonservice.common.model.dto.MetaDataDTO;
-import com.mdtlabs.coreplatform.commonservice.common.model.dto.UserContextDTO;
-import com.mdtlabs.coreplatform.commonservice.common.model.dto.SearchRequestDTO;
-import com.mdtlabs.coreplatform.commonservice.common.model.dto.ShasthyaKormiUserSummaryDTO;
-import com.mdtlabs.coreplatform.commonservice.common.model.dto.UserResponseDTO;
-import com.mdtlabs.coreplatform.commonservice.common.model.dto.VillageDTO;
-import com.mdtlabs.coreplatform.commonservice.common.model.dto.ShasthyaShebikaDTO;
 import com.mdtlabs.coreplatform.commonservice.common.model.entity.BaseEntity;
 import com.mdtlabs.coreplatform.commonservice.common.model.entity.ClinicalWorkflow;
 import com.mdtlabs.coreplatform.commonservice.common.model.entity.CountryCustomization;
@@ -364,7 +358,7 @@ public class StaticDataServiceImpl implements StaticDataService {
             if (tenantId.equals(healthFacility.getTenantId())) {
                 response.setDefaultHealthFacility(healthFacility);
             }
-            if (isShasthyaKormi(userDTO)) {
+            if (isShasthyaKormi(userDTO) || isNurse(userDTO)) {
                 villages.addAll(healthFacility.getLinkedVillages());
             }
         }
@@ -483,6 +477,17 @@ public class StaticDataServiceImpl implements StaticDataService {
             // Deduplicate (no ordering requirement here)
             List<VillageDTO> uniqueVillages = deduplicateVillagesById(villagesFromApi, null);
             response.setVillages(uniqueVillages);
+
+            villageIds = uniqueVillages.stream().map(VillageDTO::getId).filter(Objects::nonNull).distinct().toList();
+        }
+
+        // Fetch sub villages by village IDs
+        Map<Long, List<SubVillageDTO>> subVillagesFromApi = adminServiceApiInterface.getSubVillagesByVillageIds(
+                CommonUtil.getAuthToken(),
+                userDTO.getClient(),
+                villageIds);
+        if (Objects.nonNull(subVillagesFromApi) && !subVillagesFromApi.isEmpty()) {
+            response.setSubVillages(subVillagesFromApi.values().stream().flatMap(List::stream).distinct().toList());
         }
     }
 
@@ -561,6 +566,10 @@ public class StaticDataServiceImpl implements StaticDataService {
 
     private boolean isShasthyaKormi(UserContextDTO userDTO) {
         return userMatchesAnyRoleName(userDTO, List.of(ROLE_SHASTIYA_KORMI));
+    }
+
+    private boolean isNurse(UserContextDTO userDTO) {
+        return userMatchesAnyRoleName(userDTO, List.of(ROLE_NURSE));
     }
 
     private void populateShasthyaKormisIfProgramOrFieldOrganizer(StaticUserDataResponseDTO response,

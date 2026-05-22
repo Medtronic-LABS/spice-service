@@ -50,18 +50,9 @@ public class RegistrationController {
      * @return EnrollmentResponseDTO is returned
      */
     @PostMapping("/register")
-    public SuccessResponse<EnrollmentResponseDTO> registerPatientAndMember(@RequestParam(Constants.REGISTRATION_REQUEST) String registrationRequest,
-                                                                           @RequestParam(required = false, name = Constants.SIGNATURE_FILE) MultipartFile signatureFile) {
-        try {
-            ObjectMapper objectMapper = new ObjectMapper();
-            EnrollmentRequestDTO patient = objectMapper.readValue(registrationRequest,
-                    EnrollmentRequestDTO.class);
-            Logger.logInfo("In Patient controller, creating a new patient");
-        return new SuccessResponse<>(SuccessCode.REGISTER_PATIENT, registrationService.registerPatientAndMember(patient, signatureFile), HttpStatus.CREATED);
-        } catch (JsonProcessingException processingException) {
-            Logger.logError(processingException);
-            throw new SpiceValidation(1510, processingException.getMessage());
-        }
+    public SuccessResponse<EnrollmentResponseDTO> registerPatientAndMember(@RequestBody EnrollmentRequestDTO registrationRequest) {
+        Logger.logInfo("In Patient controller, creating a new patient");
+        return new SuccessResponse<>(SuccessCode.REGISTER_PATIENT, registrationService.registerPatientAndMember(registrationRequest, null), HttpStatus.CREATED);
     }
 
     /**

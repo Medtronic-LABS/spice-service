@@ -73,6 +73,18 @@ public class RegistrationServiceImpl implements RegistrationService {
      * {@inheritDoc}
      */
     public EnrollmentResponseDTO registerPatientAndMember(EnrollmentRequestDTO request, MultipartFile file) {
+        if (Objects.nonNull(request.getBioData())) {
+            request.getBioData().setFirstName(request.getBioData().getFullName());
+            request.getBioData().setInitial(request.getInitial());
+        }
+        request.setQrCode(Objects.nonNull(request.getQrCard()) && Objects.nonNull(request.getQrCard().get("qrCode"))
+                ? request.getQrCard().get("qrCode").toString() : null);
+        if (Objects.nonNull(request.getBioMetrics())) {
+            request.getBioMetrics().setBmiCategory(request.getBmiCategory());
+        }
+        if (Objects.isNull(request.getTenantId())) {
+            request.setTenantId(CommonUtil.getTenantId());
+        }
         EnrollmentResponseDTO response = fhirServiceApiInterface.registerPatientAndMember(CommonUtil.getAuthToken(), CommonUtil.getClient(), request);
         HealthFacility healthFacility = adminServiceApiInterface.getHealthFacilitiy(CommonUtil.getAuthToken(), UserSelectedTenantContextHolder.get(), request.getTenantId());
         response.setFacilityName(healthFacility.getName());

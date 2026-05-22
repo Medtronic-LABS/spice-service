@@ -137,6 +137,7 @@ class RegistrationServiceImplTest {
 
         TestDataProvider.getStaticMock();
         EnrollmentRequestDTO request = TestDataProvider.getEnrollmentRequestDto();
+        request.getBioData().setFullName(request.getBioData().getFirstName());
 
         EnrollmentResponseDTO response = new EnrollmentResponseDTO();
         response.setMemberId("member123");
@@ -250,6 +251,7 @@ class RegistrationServiceImplTest {
     void testRegisterPatientAndMemberSignatureNotUpdate() throws Exception {
         TestDataProvider.getStaticMock();
         EnrollmentRequestDTO request = TestDataProvider.getEnrollmentRequestDto();
+        request.getBioData().setFullName(request.getBioData().getFirstName());
 
         EnrollmentResponseDTO response = new EnrollmentResponseDTO();
         response.setMemberId("member123");

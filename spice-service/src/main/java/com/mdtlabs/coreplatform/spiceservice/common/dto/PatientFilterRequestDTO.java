@@ -1,0 +1,24 @@
+package com.mdtlabs.coreplatform.spiceservice.common.dto;
+
+import java.util.Date;
+import java.util.Map;
+
+import lombok.Data;
+
+@Data
+public class PatientFilterRequestDTO {
+
+    private boolean isDefaultPcFilter;
+
+    private String patientStatus;
+
+    private Long subVillageId;
+
+    private Long villageId;
+
+    private String healthCondition;
+
+    private Map<String, Date> customRegistrationDate;
+
+    private String registrationDate;
+}

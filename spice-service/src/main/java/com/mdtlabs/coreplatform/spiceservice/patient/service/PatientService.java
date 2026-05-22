@@ -13,6 +13,7 @@ import com.mdtlabs.coreplatform.spiceservice.common.dto.PatientDetailsDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.PatientRequestDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.PregnancyDetailsDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.AssessmentHistoryItemDTO;
+import com.mdtlabs.coreplatform.spiceservice.common.dto.BioDataDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.PregnancyInfo;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.ReferralDetailsDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.ReferralTicketDTO;
@@ -275,4 +276,20 @@ public interface PatientService {
      * @param householdMemberDTO
      */
     void createContactTracingFollowUpForChild(HouseholdMemberDTO householdMemberDTO);
+
+    /**
+     * Validate QR code existence.
+     *
+     * @param qrCode QR code value
+     * @return true if exists, otherwise false
+     */
+    Boolean validateQRCode(String qrCode);
+
+    /**
+     * Validate duplicate patient by bio data.
+     *
+     * @param bioData details used for duplicate check
+     * @return {@link PatientDetailsDTO} if duplicate exists, otherwise null
+     */
+    PatientDetailsDTO validateDuplicateNudge(BioDataDTO bioData);
 }

@@ -15,13 +15,13 @@ import java.util.stream.Collectors;
 import com.mdtlabs.coreplatform.commonservice.common.CommonUtil;
 import com.mdtlabs.coreplatform.commonservice.common.annotations.ConfigureAppType;
 import com.mdtlabs.coreplatform.commonservice.common.contexts.SelectedAppTypeContextHolder;
-import com.mdtlabs.coreplatform.commonservice.common.contexts.UserSelectedTenantContextHolder;
 import com.mdtlabs.coreplatform.commonservice.common.exception.BadRequestException;
 import com.mdtlabs.coreplatform.commonservice.common.exception.DataNotAcceptableException;
 import com.mdtlabs.coreplatform.commonservice.common.exception.DataNotFoundException;
 import com.mdtlabs.coreplatform.commonservice.common.exception.SpiceValidation;
 import com.mdtlabs.coreplatform.commonservice.common.logger.Logger;
 import com.mdtlabs.coreplatform.commonservice.common.model.dto.VillageDTO;
+import com.mdtlabs.coreplatform.commonservice.common.model.entity.HealthFacility;
 import com.mdtlabs.coreplatform.commonservice.common.model.entity.PatientTransfer;
 import com.mdtlabs.coreplatform.commonservice.common.model.entity.WgsData;
 import com.mdtlabs.coreplatform.spiceservice.apiinterface.AdminServiceApiInterface;
@@ -38,6 +38,7 @@ import com.mdtlabs.coreplatform.spiceservice.common.dto.PatientDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.PatientDetailsDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.PatientRequestDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.AssessmentHistoryItemDTO;
+import com.mdtlabs.coreplatform.spiceservice.common.dto.BioDataDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.PregnancyDetailsDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.PregnancyInfo;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.ReferralDetailsDTO;
@@ -110,6 +111,12 @@ public class PatientServiceImpl implements PatientService {
      */
     @Override
     public Map<String, Object> searchPatient(PatientRequestDTO patientRequestDTO) {
+        if (Objects.nonNull(patientRequestDTO.getTenantId())) {
+            HealthFacility healthFacility = adminServiceApiInterface.getHealthFacilitiy(CommonUtil.getAuthToken(), CommonUtil.getTenantId(), patientRequestDTO.getTenantId());
+            if (Objects.nonNull(healthFacility)) {
+                patientRequestDTO.setDistrictId(healthFacility.getDistrict().getId());
+            }
+        }
         if (Objects.isNull(patientRequestDTO.getDistrictId())) {
             throw new SpiceValidation(1007);
         }
@@ -142,9 +149,16 @@ public class PatientServiceImpl implements PatientService {
         if (Constants.NON_COMMUNITY.equalsIgnoreCase(SelectedAppTypeContextHolder.get())) {
             return fhirServiceApiInterface.getPatientNcdList(CommonUtil.getAuthToken(), CommonUtil.getClient(), patientRequestDTO);
         }
-        List<Long> villageIds = adminServiceApiInterface.getFacilityVillagesByTenantId(
-                CommonUtil.getAuthToken(), CommonUtil.getClient(), UserSelectedTenantContextHolder.get());
-        patientRequestDTO.setVillageIds(villageIds);
+        Long chiefdomId = null;
+        if (Objects.nonNull(patientRequestDTO.getTenantId())) {
+            HealthFacility healthFacility = adminServiceApiInterface.getHealthFacilitiy(CommonUtil.getAuthToken(), CommonUtil.getTenantId(), patientRequestDTO.getTenantId());
+            if (Objects.nonNull(healthFacility)) {
+                chiefdomId = healthFacility.getChiefdom().getId();
+            }
+        }
+        List<VillageDTO> villages = adminServiceApiInterface.getVillageByDistrict(CommonUtil.getAuthToken(), CommonUtil.getClient(),
+                Map.of(Constants.CHIEFDOM_ID, chiefdomId));
+        patientRequestDTO.setVillageIds(villages.stream().map(VillageDTO::getId).toList());
         return fhirServiceApiInterface.getPatientList(CommonUtil.getAuthToken(), CommonUtil.getClient(), patientRequestDTO);
     }
 
@@ -480,6 +494,35 @@ public class PatientServiceImpl implements PatientService {
         }
         return fhirServiceApiInterface.searchPatients(CommonUtil.getAuthToken(),
                 CommonUtil.getClient(), requestDTO);
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    @Override
+    public Boolean validateQRCode(String qrCode) {
+        if (Objects.isNull(qrCode) || qrCode.trim().isEmpty()) {
+            throw new DataNotAcceptableException(2006);
+        }
+        RequestDTO requestDTO = new RequestDTO();
+        requestDTO.setIdentityType(Constants.PATIENT_QR_CODE_SYSTEM_URL);
+        requestDTO.setIdentityValue(qrCode);
+        return Boolean.TRUE.equals(fhirServiceApiInterface.validateIdentifier(
+                CommonUtil.getAuthToken(), CommonUtil.getClient(), requestDTO));
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    @Override
+    public PatientDetailsDTO validateDuplicateNudge(BioDataDTO bioData) {
+        if (Objects.isNull(bioData)) {
+            return null;
+        }
+        RequestDTO requestDTO = new RequestDTO();
+        requestDTO.setBioData(bioData);
+        return fhirServiceApiInterface.validateDuplicateNudge(
+                CommonUtil.getAuthToken(), CommonUtil.getClient(), requestDTO);
     }
 
     /**

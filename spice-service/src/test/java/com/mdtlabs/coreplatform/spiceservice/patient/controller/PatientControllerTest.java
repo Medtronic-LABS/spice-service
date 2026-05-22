@@ -50,7 +50,7 @@ class PatientControllerTest {
         when(patientService.getPatientList(requestDTO)).thenReturn(new HashMap<String, Object>());
 
         //then
-        SuccessResponse<Map<String, Object>> response = patientController.getPatient(requestDTO);
+        SuccessResponse<PatientDTO> response = patientController.getPatient(requestDTO);
         Assertions.assertNotNull(response);
     }
 
@@ -64,7 +64,7 @@ class PatientControllerTest {
         when(patientService.searchPatient(requestDTO)).thenReturn(new HashMap<String, Object>());
 
         //then
-        SuccessResponse<Map<String, Object>> response = patientController.searchPatient(requestDTO);
+        SuccessResponse<PatientDTO> response = patientController.searchPatient(requestDTO);
         Assertions.assertNotNull(response);
     }
 
@@ -92,6 +92,27 @@ class PatientControllerTest {
 
         //then
         SuccessResponse<Boolean> response = patientController.updatePatientStatus(requestDTO);
+        Assertions.assertNotNull(response);
+    }
+
+    @Test
+    void validateDuplicateNudge() {
+        //given
+        RequestDTO requestDTO = new RequestDTO();
+        BioDataDTO bioDataDTO = new BioDataDTO();
+        bioDataDTO.setFirstName("Tetrra");
+        bioDataDTO.setLastName("Rao");
+        bioDataDTO.setPhoneNumber("01349434694");
+        requestDTO.setBioData(bioDataDTO);
+
+        PatientDetailsDTO  patientDetailsDTO = new PatientDetailsDTO();
+
+        //when
+        when(patientService.validateDuplicateNudge(requestDTO.getBioData()))
+                .thenReturn(patientDetailsDTO);
+
+        //then
+        SuccessResponse<PatientDetailsDTO> response = patientController.validateDuplicateNudge(requestDTO);
         Assertions.assertNotNull(response);
     }
 

@@ -36,6 +36,8 @@ import com.mdtlabs.coreplatform.commonservice.common.model.dto.SearchRequestDTO;
 import com.mdtlabs.coreplatform.commonservice.common.model.dto.VillageDTO;
 import com.mdtlabs.coreplatform.commonservice.common.model.dto.SubVillageDTO;
 import com.mdtlabs.coreplatform.commonservice.common.model.entity.ApiRolePermission;
+import com.mdtlabs.coreplatform.commonservice.common.model.entity.Country;
+import com.mdtlabs.coreplatform.commonservice.common.model.entity.Division;
 import com.mdtlabs.coreplatform.adminservice.service.SubVillageService;
 
 @ExtendWith(MockitoExtension.class)
@@ -123,6 +125,16 @@ class DataControllerTest {
 
         List<VillageDTO> response = dataController.getVillagesByDistrict(request);
         assertNotNull(response);    
+    }
+
+    @Test
+    void getSubVillagesByDistrict() {
+        DataRequestDTO request = new DataRequestDTO();
+        List<SubVillageDTO> villages = List.of(new SubVillageDTO());
+        when(subVillageService.getSubVillages(request)).thenReturn(villages);
+
+        List<SubVillageDTO> response = dataController.getSubVillagesByDistrict(request);
+        assertNotNull(response);
     }
 
     @Test
@@ -419,5 +431,35 @@ class DataControllerTest {
         Map<Long, List<SubVillageDTO>> response = dataController.getSubVillagesByVillageIds(villageIds);
         assertNotNull(response);
         assertEquals(2, response.size());
+    }
+
+    @Test
+    void getCountryById() {
+        //given
+        Long countryId = 1L;
+        Country country = new Country();
+        when(dataService.getCountryById(countryId)).thenReturn(country);
+
+        //when
+        Country response = dataController.getCountryById(countryId);
+
+        //then
+        assertNotNull(response);
+        assertEquals(country, response);
+    }
+
+    @Test
+    void getDivisionsByCountryId() {
+        //given
+        Long countryId = 1L;
+        List<Division> divisions = List.of(new Division());
+        when(dataService.getDivisionsByCountryId(countryId)).thenReturn(divisions);
+
+        //when
+        List<Division> response = dataController.getDivisionsByCountryId(countryId);
+
+        //then
+        assertNotNull(response);
+        assertEquals(divisions, response);
     }
 }

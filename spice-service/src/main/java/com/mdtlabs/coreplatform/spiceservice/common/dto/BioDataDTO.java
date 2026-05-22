@@ -16,6 +16,8 @@ public class BioDataDTO {
 
     private String nationalId;
 
+    private String fullName;
+
     private String firstName;
 
     private String middleName;
@@ -51,6 +53,8 @@ public class BioDataDTO {
     private String otherInsurance;
 
     private DataDTO village;
+
+    private DataDTO subVillage;
 
     private Boolean isFromPatientUpdate;
 

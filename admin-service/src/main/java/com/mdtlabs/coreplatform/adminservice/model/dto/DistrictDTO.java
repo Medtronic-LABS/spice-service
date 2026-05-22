@@ -31,4 +31,5 @@ public class DistrictDTO {
 
     private Long countryId;
 
+    private Long divisionId;
 }

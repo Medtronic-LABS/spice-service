@@ -1036,6 +1036,27 @@ public interface FhirServiceApiInterface {
     @PostMapping("/patient/validate")
     public PatientValidationResponseDTO validatePatient(@RequestHeader("Authorization") String token, @RequestHeader("client") String client, @RequestBody BioDataDTO request);
 
+
+    /**
+     * Validate patient by generic identifier key and value.
+     *
+     * @param request request with identityType and identityValue
+     * @return true if exists
+     */
+    @PostMapping("/patient/validate-identifier")
+    Boolean validateIdentifier(@RequestHeader("Authorization") String token, @RequestHeader("client") String client,
+                               @RequestBody RequestDTO request);
+
+    /**
+     * Validate duplicate patient nudge by biodata.
+     *
+     * @param request request with bioData for duplicate check
+     * @return {@link PatientDetailsDTO} if duplicate exists
+     */
+    @PostMapping("/patient/validate-duplicate-nudge")
+    PatientDetailsDTO validateDuplicateNudge(@RequestHeader("Authorization") String token, @RequestHeader("client") String client,
+                                   @RequestBody RequestDTO request);
+
     /**
      * Registers patient and member.
      * 

@@ -73,5 +73,9 @@ public class PatientRequestDTO {
     private Date lastSyncTime;
 
     private boolean isReferredReasonsRequired;
+
+    private PatientFilterRequestDTO patientFilter;
+
+    private PatientSortRequestDTO patientSort;
 }
 

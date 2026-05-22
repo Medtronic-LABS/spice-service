@@ -3,6 +3,8 @@ package com.mdtlabs.coreplatform.spiceservice.apiinterface;
 import java.util.List;
 import java.util.Map;
 
+import com.mdtlabs.coreplatform.commonservice.common.model.entity.Country;
+import com.mdtlabs.coreplatform.commonservice.common.model.entity.Division;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.LabTestCustomizationDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.MedicationDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.RegionCustomizationDTO;
@@ -125,6 +127,21 @@ public interface AdminServiceApiInterface {
      */
     @PostMapping("/district/villages-list")
     List<VillageDTO> getVillageByDistrict(@RequestHeader("Authorization") String token, @RequestHeader("client") String client, @RequestBody Map<String, Long> request);
+
+    /**
+     * Retrieves a list of sub villages by district.
+     * <p>
+     * This endpoint communicates with the admin-service to retrieve sub villages located within a specified district.
+     * The district is identified by its unique ID provided in the request body.
+     * </p>
+     *
+     * @param token   The authorization token provided in the "Authorization" header.
+     * @param client  The client information provided in the "client" header.
+     * @param request A map containing the district ID with the key as "districtId".
+     * @return A list of {@link SubVillageDTO} representing the sub villages in the specified district.
+     */
+    @PostMapping("/district/sub-villages-list")
+    List<SubVillageDTO> getSubVillageByDistrict(@RequestHeader("Authorization") String token, @RequestHeader("client") String client, @RequestBody Map<String, Long> request);
 
     /**
      * Retrieves a list of villages by their IDs.
@@ -410,4 +427,35 @@ public interface AdminServiceApiInterface {
     Map<Long, List<SubVillageDTO>> getSubVillagesByVillageIds(@RequestHeader(Constants.AUTHORIZATION) String authorization,
                                                               @RequestHeader(Constants.CLIENT) String client,
                                                               @RequestBody List<Long> villageIds);
+
+    /**
+     * Retrieves a country by its unique identifier.
+     * <p>
+     * This method communicates with the admin-service to fetch country details for the given ID.
+     * </p>
+     *
+     * @param token    The authorization token provided in the "Authorization" header.
+     * @param tenantId The tenant ID provided in the "TenantId" header.
+     * @param id       The unique identifier of the country.
+     * @return A {@link Country} representing the requested country.
+     */
+    @GetMapping("/data/get-country/{id}")
+    Country getCountryById(@RequestHeader("Authorization") String token,
+                           @RequestHeader("TenantId") Long tenantId, @PathVariable(value = "id") long id);
+
+    /**
+     * Retrieves all divisions for a country by country ID.
+     * <p>
+     * This method communicates with the admin-service to fetch divisions belonging to the specified country.
+     * </p>
+     *
+     * @param token    The authorization token provided in the "Authorization" header.
+     * @param tenantId The tenant ID provided in the "TenantId" header.
+     * @param id       The unique identifier of the country whose divisions are requested.
+     * @return A {@link List} of {@link Division} for the specified country.
+     */
+    @GetMapping(value = "/data/division-list/{id}")
+    List<Division> getDivisionByCountryId(@RequestHeader("Authorization") String token,
+                                          @RequestHeader("TenantId") Long tenantId, @PathVariable(value = "id") long id);
+
 }

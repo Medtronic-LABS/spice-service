@@ -6,6 +6,8 @@ import java.util.Objects;
 
 import com.mdtlabs.coreplatform.adminservice.AdminConstants;
 import com.mdtlabs.coreplatform.adminservice.model.dto.HealthFacilityTypesDTO;
+import com.mdtlabs.coreplatform.commonservice.common.model.entity.Country;
+import com.mdtlabs.coreplatform.commonservice.common.model.entity.Division;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -205,6 +207,23 @@ public class DataController {
     public List<VillageDTO> getVillagesByDistrict(@RequestBody DataRequestDTO request) {
         Logger.logInfo("In Data Controller, getting villages list by country");
         return dataService.getVillages(request);
+    }
+
+    /**
+     * Retrieves a list of sub villages within a specific district.
+     * <p>
+     * This method processes a POST request to fetch sub villages based on the district criteria specified in the {@link DataRequestDTO}.
+     * The request body must contain the district criteria. The method logs the action and retrieves the list of sub villages
+     * matching the criteria using the {@link SubVillageService#getSubVillages(DataRequestDTO)} method.
+     * </p>
+     *
+     * @param request The {@link DataRequestDTO} containing the search criteria for the district.
+     * @return A {@link List<VillageDTO>} containing the villages within the specified district.
+     */
+    @PostMapping("/district/sub-villages-list")
+    public List<SubVillageDTO> getSubVillagesByDistrict(@RequestBody DataRequestDTO request) {
+        Logger.logInfo("In Data Controller, getting sub villages list by country");
+        return subVillageService.getSubVillages(request);
     }
 
 
@@ -521,5 +540,34 @@ public class DataController {
     public Map<Long, List<SubVillageDTO>> getSubVillagesByVillageIds(@RequestBody List<Long> villageIds) {
         Logger.logInfo("In Data Controller, getting sub villages by village IDs");
         return subVillageService.getSubVillagesByVillageIds(villageIds);
+    }
+
+    /**
+     * Handles the request to retrieve a country by its unique identifier.
+     * <p>
+     * This endpoint processes GET requests to fetch country details. The country ID is provided as a path variable.
+     * </p>
+     *
+     * @param countryId The unique identifier of the country.
+     * @return A {@link Country} representing the requested country.
+     */
+    @GetMapping("/data/get-country/{id}")
+    public Country getCountryById(@PathVariable("id") Long countryId) {
+        return dataService.getCountryById(countryId);
+    }
+
+    /**
+     * Handles the request to retrieve all divisions for a country by country ID.
+     * <p>
+     * This endpoint processes GET requests to fetch divisions belonging to the specified country.
+     * The country ID is provided as a path variable.
+     * </p>
+     *
+     * @param countryId The unique identifier of the country whose divisions are requested.
+     * @return A {@link List} of {@link Division} for the specified country.
+     */
+    @GetMapping("/data/division-list/{id}")
+    public List<Division> getDivisionsByCountryId(@PathVariable("id") Long countryId) {
+        return dataService.getDivisionsByCountryId(countryId);
     }
 }

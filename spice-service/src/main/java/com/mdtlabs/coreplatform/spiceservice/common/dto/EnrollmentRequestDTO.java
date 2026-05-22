@@ -21,9 +21,15 @@ public class EnrollmentRequestDTO {
 
     private String healthFacilityFhirId;
 
+    private String initial;
+
     private Long tenantId;
-    
+
+    private Map<String, Object> qrCard;
+
     private String qrCode;
+
+    private String bmiCategory;
 
     private String memberId;
 
@@ -40,4 +46,8 @@ public class EnrollmentRequestDTO {
     private String patientId;
 
     private List<Map<String, Object>> customizedWorkflows;
+
+    private NcdPatientStatus patientDiagnosisStatus;
+
+    private PatientHealthHistoryDTO patientHealthHistory;
 }

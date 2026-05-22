@@ -30,6 +30,7 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertNull;
+import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.when;
 
@@ -43,6 +44,7 @@ import com.mdtlabs.coreplatform.adminservice.model.dto.ChiefdomDTO;
 import com.mdtlabs.coreplatform.adminservice.model.entity.HealthFacilityTypes;
 import com.mdtlabs.coreplatform.adminservice.repository.ChiefdomRepository;
 import com.mdtlabs.coreplatform.adminservice.repository.CountryRepository;
+import com.mdtlabs.coreplatform.adminservice.repository.DivisionRepository;
 import com.mdtlabs.coreplatform.adminservice.repository.CultureRespository;
 import com.mdtlabs.coreplatform.adminservice.repository.DistrictRepository;
 import com.mdtlabs.coreplatform.adminservice.repository.CommunityUnitRepository;
@@ -59,9 +61,11 @@ import com.mdtlabs.coreplatform.commonservice.common.model.entity.ApiRolePermiss
 import com.mdtlabs.coreplatform.commonservice.common.model.entity.Chiefdom;
 import com.mdtlabs.coreplatform.commonservice.common.model.entity.Country;
 import com.mdtlabs.coreplatform.commonservice.common.model.entity.District;
+import com.mdtlabs.coreplatform.commonservice.common.model.entity.Division;
 import com.mdtlabs.coreplatform.commonservice.common.model.entity.BaseEntity;
 import com.mdtlabs.coreplatform.commonservice.common.model.entity.CommunityUnit;
 import com.mdtlabs.coreplatform.commonservice.common.model.entity.Village;
+import com.mdtlabs.coreplatform.commonservice.common.exception.BadRequestException;
 import com.mdtlabs.coreplatform.commonservice.common.repository.ApiRolePermissionRepository;
 import com.mdtlabs.coreplatform.commonservice.common.util.Pagination;
 
@@ -92,6 +96,9 @@ class DataServiceTest {
 
     @Mock
     private CountryRepository countryRepository;
+
+    @Mock
+    private DivisionRepository divisionRepository;
 
     @Mock
     private ChiefdomService chiefdomService;
@@ -554,5 +561,43 @@ class DataServiceTest {
         assertEquals(1, response.size());
         assertEquals("Community Clinic", response.getFirst().getName());
         assertEquals(4L, response.getFirst().getId());
+    }
+
+    @Test
+    void getCountryByIdThrowsWhenCountryIdNull() {
+        assertThrows(BadRequestException.class, () -> dataService.getCountryById(null));
+    }
+
+    @Test
+    void getCountryByIdReturnsCountry() {
+        //given
+        Country country = TestDataProvider.getCountry();
+        when(countryRepository.findByIdAndIsDeletedFalseAndIsActiveTrue(TestConstants.ONE)).thenReturn(country);
+
+        //when
+        Country response = dataService.getCountryById(TestConstants.ONE);
+
+        //then
+        assertNotNull(response);
+        assertEquals(country, response);
+    }
+
+    @Test
+    void getDivisionsByCountryIdThrowsWhenCountryIdNull() {
+        assertThrows(BadRequestException.class, () -> dataService.getDivisionsByCountryId(null));
+    }
+
+    @Test
+    void getDivisionsByCountryIdReturnsList() {
+        //given
+        List<Division> divisions = List.of(new Division());
+        when(divisionRepository.findByCountryIdAndIsDeletedFalseAndIsActiveTrue(TestConstants.ONE)).thenReturn(divisions);
+
+        //when
+        List<Division> response = dataService.getDivisionsByCountryId(TestConstants.ONE);
+
+        //then
+        assertNotNull(response);
+        assertEquals(divisions, response);
     }
 }

@@ -29,6 +29,7 @@ import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyList;
 import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
 import com.mdtlabs.coreplatform.commonservice.common.CommonUtil;
@@ -39,8 +40,11 @@ import com.mdtlabs.coreplatform.commonservice.common.model.dto.MetaDataDTO;
 import com.mdtlabs.coreplatform.commonservice.common.model.dto.SearchRequestDTO;
 import com.mdtlabs.coreplatform.commonservice.common.model.dto.ShasthyaKormiUserSummaryDTO;
 import com.mdtlabs.coreplatform.commonservice.common.model.dto.ShasthyaShebikaDTO;
+import com.mdtlabs.coreplatform.commonservice.common.model.dto.SubVillageDTO;
 import com.mdtlabs.coreplatform.commonservice.common.model.dto.UserResponseDTO;
 import com.mdtlabs.coreplatform.commonservice.common.model.entity.BaseEntity;
+import com.mdtlabs.coreplatform.commonservice.common.model.entity.Country;
+import com.mdtlabs.coreplatform.commonservice.common.model.entity.Division;
 import com.mdtlabs.coreplatform.commonservice.common.model.entity.CountryCustomization;
 import com.mdtlabs.coreplatform.commonservice.common.model.entity.Culture;
 import com.mdtlabs.coreplatform.spiceservice.common.model.DosageFrequency;
@@ -64,6 +68,7 @@ import com.mdtlabs.coreplatform.spiceservice.common.dto.ObstetricExaminationDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.PresentingComplaintsDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.StaticMetaDataResponseDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.StaticUserDataResponseDTO;
+import com.mdtlabs.coreplatform.spiceservice.common.dto.HealthFacilityDTO.DistrictDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.SystemicExaminationDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.model.Comorbidity;
 import com.mdtlabs.coreplatform.spiceservice.common.model.Complaints;
@@ -384,6 +389,9 @@ class StaticDataServiceTest {
         regionCustomizationDTO.setCategory(Constants.CONSENT_FORM);
         regionCustomizationDTO.setType("");
         regionCustomizationDTO.setFormInput("");
+        Country staticCountry = TestDataProvider.getCountry();
+        Division staticDivision = new Division();
+        DistrictDTO staticDistrict = new DistrictDTO();
 
 
         Menu menu1 = new Menu();
@@ -412,6 +420,22 @@ class StaticDataServiceTest {
         when(adminServiceApiInterface.getPrograms(CommonUtil.getAuthToken(), CommonUtil.getClient(), healthFacilityDTOs.stream().map(HealthFacilityDTO::getId).toList())).thenReturn(programs);
         when(adminServiceApiInterface.getRegionCustomizationsByCategory(CommonUtil.getAuthToken(),
                 UserContextHolder.getUserDto().getClient(), Constants.CONSENT_FORM)).thenReturn(new ArrayList<>(Arrays.asList(regionCustomizationDTO)));
+        when(adminServiceApiInterface.getHealthFacilitiesByCountry(
+                CommonUtil.getAuthToken(), UserContextHolder.getUserDto().getClient(), TestConstants.ONE))
+                .thenReturn(healthFacilityDTOs);
+        when(adminServiceApiInterface.getCountryById(
+                CommonUtil.getAuthToken(), UserSelectedTenantContextHolder.get(), TestConstants.ONE))
+                .thenReturn(staticCountry);
+        when(adminServiceApiInterface.getDivisionByCountryId(
+                CommonUtil.getAuthToken(), UserSelectedTenantContextHolder.get(), TestConstants.ONE))
+                .thenReturn(List.of(staticDivision));
+        when(adminServiceApiInterface.getDistrictsByCountryId(
+                CommonUtil.getAuthToken(), UserSelectedTenantContextHolder.get(), TestConstants.ONE))
+                .thenReturn(List.of(staticDistrict));
+        when(adminServiceApiInterface.getSubVillagesByVillageIds(any(), any(), anyList()))
+                .thenReturn(Collections.emptyMap());
+        when(userServiceApiInterface.getPeerSupervisorsByUserId(CommonUtil.getAuthToken(), UserContextHolder.getUserDto().getClient(),
+                UserContextHolder.getUserDto().getId())).thenReturn(new UserResponseDTO());
 
         when(menuRepository.findByRoleNameAndIsActiveTrueAndIsDeletedFalse(UserContextHolder.getUserDto().getRoles().get(0).getName())).thenReturn(menu);
         StaticUserDataResponseDTO actualResponse = staticDataService.getUserStaticData();
@@ -440,6 +464,10 @@ class StaticDataServiceTest {
         regionCustomizationDTO.setFormInput("");
         Menu menu1 = new Menu();
         menu1.setMenus(new ArrayList<>(Arrays.asList(new HashMap<>(), new HashMap<>())));
+        Country staticCountry = TestDataProvider.getCountry();
+        Division staticDivision = new Division();
+        DistrictDTO staticDistrict = new DistrictDTO();
+
         when(menuRepository.findByRoleNameInAndIsActiveTrueAndIsDeletedFalse(any())).thenReturn(List.of(menu1));
         when(adminServiceApiInterface.getHealthFacilitiesByTenants(
                 CommonUtil.getAuthToken(), "mob",
@@ -474,6 +502,20 @@ class StaticDataServiceTest {
                 .thenReturn(new ArrayList<>(List.of(regionCustomizationDTO)));
         Menu menu = TestDataProvider.getMenu();
         when(menuRepository.findByRoleNameAndIsActiveTrueAndIsDeletedFalse(any())).thenReturn(menu);
+        when(adminServiceApiInterface.getHealthFacilitiesByCountry(
+                CommonUtil.getAuthToken(), UserContextHolder.getUserDto().getClient(), TestConstants.ONE))
+                .thenReturn(healthFacilityDTOs);
+        when(adminServiceApiInterface.getCountryById(
+                CommonUtil.getAuthToken(), UserSelectedTenantContextHolder.get(), TestConstants.ONE))
+                .thenReturn(staticCountry);
+        when(adminServiceApiInterface.getDivisionByCountryId(
+                CommonUtil.getAuthToken(), UserSelectedTenantContextHolder.get(), TestConstants.ONE))
+                .thenReturn(List.of(staticDivision));
+        when(adminServiceApiInterface.getDistrictsByCountryId(
+                CommonUtil.getAuthToken(), UserSelectedTenantContextHolder.get(), TestConstants.ONE))
+                .thenReturn(List.of(staticDistrict));
+        when(adminServiceApiInterface.getSubVillagesByVillageIds(any(), any(), anyList()))
+                .thenReturn(Collections.emptyMap());
         when(userServiceApiInterface.getPeerSupervisorsByUserId(CommonUtil.getAuthToken(), UserContextHolder.getUserDto().getClient(),
                 UserContextHolder.getUserDto().getId())).thenReturn(new UserResponseDTO());
 
@@ -1366,7 +1408,7 @@ class StaticDataServiceTest {
     }
 
     @Test
-    void setVillagesAndSubVillages_communityApp_subVillagesNeverFetched() {
+    void setVillagesAndSubVillages_communityApp_fetchesSubVillagesByVillageIds() {
         com.mdtlabs.coreplatform.commonservice.common.contexts.SelectedAppTypeContextHolder
                 .set(com.mdtlabs.coreplatform.spiceservice.common.Constants.COMMUNITY);
         try {
@@ -1378,6 +1420,7 @@ class StaticDataServiceTest {
             com.mdtlabs.coreplatform.commonservice.common.model.dto.VillageDTO v2 =
                     new com.mdtlabs.coreplatform.commonservice.common.model.dto.VillageDTO();
             v2.setId(20L);
+            List<Long> villageIds = List.of(10L, 20L);
 
             UserResponseDTO userResponse = new UserResponseDTO();
             StaticUserDataResponseDTO response = new StaticUserDataResponseDTO();
@@ -1386,15 +1429,19 @@ class StaticDataServiceTest {
 
             when(adminServiceApiInterface.getVillageByIds(any(), any(), any()))
                     .thenReturn(List.of(v1, v2));
+            SubVillageDTO sub1 = new SubVillageDTO();
+            sub1.setId(100L);
+            when(adminServiceApiInterface.getSubVillagesByVillageIds(any(), any(), eq(villageIds)))
+                    .thenReturn(Map.of(10L, List.of(sub1), 20L, List.of()));
 
             ReflectionTestUtils.invokeMethod(staticDataService, "setVillagesAndSubVillages",
-                    response, userDTO, userResponse, List.of(10L, 20L));
+                    response, userDTO, userResponse, villageIds);
 
-            // Villages are set
             Assertions.assertEquals(2, response.getVillages().size());
-            // getSubVillagesByVillageIds must never have been called
-            org.mockito.Mockito.verify(adminServiceApiInterface, org.mockito.Mockito.never())
-                    .getSubVillagesByVillageIds(any(), any(), any());
+            Assertions.assertNotNull(response.getSubVillages());
+            Assertions.assertEquals(1, response.getSubVillages().size());
+            Assertions.assertEquals(100L, response.getSubVillages().get(0).getId());
+            verify(adminServiceApiInterface).getSubVillagesByVillageIds(any(), any(), eq(villageIds));
         } finally {
             com.mdtlabs.coreplatform.commonservice.common.contexts.SelectedAppTypeContextHolder.clear();
         }
@@ -1463,6 +1510,10 @@ class StaticDataServiceTest {
 
             when(adminServiceApiInterface.getVillagesByCountryId(any(), any(), any()))
                     .thenReturn(List.of(v1, vDup));
+            SubVillageDTO sub = new SubVillageDTO();
+            sub.setId(200L);
+            when(adminServiceApiInterface.getSubVillagesByVillageIds(any(), any(), eq(List.of(11L))))
+                    .thenReturn(Map.of(11L, List.of(sub)));
 
             ReflectionTestUtils.invokeMethod(staticDataService, "setVillagesAndSubVillages",
                     response, userDTO, userResponse, List.of());
@@ -1470,6 +1521,10 @@ class StaticDataServiceTest {
             Assertions.assertNotNull(response.getVillages());
             Assertions.assertEquals(1, response.getVillages().size());
             Assertions.assertEquals(11L, response.getVillages().get(0).getId());
+            Assertions.assertNotNull(response.getSubVillages());
+            Assertions.assertEquals(1, response.getSubVillages().size());
+            Assertions.assertEquals(200L, response.getSubVillages().get(0).getId());
+            verify(adminServiceApiInterface).getSubVillagesByVillageIds(any(), any(), eq(List.of(11L)));
         } finally {
             com.mdtlabs.coreplatform.commonservice.common.contexts.SelectedAppTypeContextHolder.clear();
         }

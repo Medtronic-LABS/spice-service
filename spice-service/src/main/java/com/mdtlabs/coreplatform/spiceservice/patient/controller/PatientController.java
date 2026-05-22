@@ -1,7 +1,10 @@
 package com.mdtlabs.coreplatform.spiceservice.patient.controller;
 
+import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Objects;
+import java.util.Optional;
 
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
@@ -12,6 +15,7 @@ import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
+import com.mdtlabs.coreplatform.commonservice.common.CommonUtil;
 import com.mdtlabs.coreplatform.commonservice.common.annotations.ConfigureAppType;
 import com.mdtlabs.coreplatform.commonservice.common.contexts.SelectedAppTypeContextHolder;
 import com.mdtlabs.coreplatform.commonservice.common.annotations.TenantValidation;
@@ -101,9 +105,15 @@ public class PatientController {
      * @return A {@link SuccessResponse} containing a list of patients matching the criteria.
      */
     @PostMapping("/list")
-    public SuccessResponse<Map<String, Object>> getPatient(@RequestBody PatientRequestDTO patientRequestDTO)  {
-        return new SuccessResponse<>(SuccessCode.GET_PATIENT_LIST,
-                patientService.getPatientList(patientRequestDTO), HttpStatus.OK);
+    public SuccessResponse<PatientDTO> getPatient(@RequestBody PatientRequestDTO patientRequestDTO) {
+        Map<String, Object> responseMap = patientService.getPatientList(patientRequestDTO);
+        List<PatientDTO> patientList =
+                Objects.nonNull(responseMap.get(Constants.PATIENT_LIST)) ? (List<PatientDTO>) responseMap.get(
+                        Constants.PATIENT_LIST) : null;
+        Long totalCount = Optional.ofNullable(responseMap.get(Constants.TOTAL_COUNT))
+                .map(value -> ((Number) value).longValue())
+                .orElse(null);
+        return new SuccessResponse<>(SuccessCode.GET_PATIENT_LIST, patientList, totalCount, HttpStatus.OK);
     }
 
     /**
@@ -117,12 +127,41 @@ public class PatientController {
      */
     @PostMapping("/search")
     @ConfigureAppType
-    public SuccessResponse<Map<String, Object>> searchPatient(@RequestBody PatientRequestDTO patientRequestDTO) {
-        if (Constants.NON_COMMUNITY.equalsIgnoreCase(SelectedAppTypeContextHolder.get())){
-            return new SuccessResponse<>(SuccessCode.PATIENT_SEARCH,
-                    patientService.searchPatients(patientRequestDTO), HttpStatus.OK);
-        }
-        return new SuccessResponse<>(SuccessCode.PATIENT_SEARCH, patientService.searchPatient(patientRequestDTO), HttpStatus.OK);
+    public SuccessResponse<PatientDTO> searchPatient(@RequestBody PatientRequestDTO patientRequestDTO) {
+        Map<String, Object> responseMap = patientService.searchPatient(patientRequestDTO);
+        List<PatientDTO> patientList =
+                Objects.nonNull(responseMap.get(Constants.PATIENT_LIST)) ? (List<PatientDTO>) responseMap.get(
+                        Constants.PATIENT_LIST) : null;
+        Long totalCount = Optional.ofNullable(responseMap.get(Constants.TOTAL_COUNT))
+                .map(value -> ((Number) value).longValue())
+                .orElse(null);
+
+        return new SuccessResponse<>(SuccessCode.PATIENT_SEARCH, patientList, totalCount, HttpStatus.OK);
+    }
+
+    /**
+     * Validates whether a given identifier exists using key(system) and value.
+     *
+     * @param requestDTO request containing identityType and identityValue
+     * @return SuccessResponse with true when identifier exists
+     */
+    @PostMapping("/validate-qr-code")
+    public SuccessResponse<Boolean> validateQRCode(@RequestBody RequestDTO requestDTO) {
+        return new SuccessResponse<>(SuccessCode.PATIENT_VALIDATED_SUCCESSFULLY,
+                patientService.validateQRCode(requestDTO.getQrCode()), HttpStatus.OK);
+    }
+
+    /**
+     * Validates whether duplicate patient exists using bioData.
+     *
+     * @param requestDTO request containing bioData
+     * @return SuccessResponse with true when duplicate exists
+     */
+    @PostMapping("/validate-duplicate-nudge")
+    public SuccessResponse<PatientDetailsDTO> validateDuplicateNudge(@RequestBody RequestDTO requestDTO) {
+        PatientDetailsDTO patientDetailsDTO = patientService.validateDuplicateNudge(requestDTO.getBioData());
+        return new SuccessResponse<>(SuccessCode.PATIENT_VALIDATED_SUCCESSFULLY, patientDetailsDTO,
+                Objects.isNull(patientDetailsDTO) ? HttpStatus.OK : HttpStatus.CONFLICT);
     }
 
     /**
@@ -130,6 +169,7 @@ public class PatientController {
      * <p>
      * This endpoint accepts a {@link PatientDTO} identifying the patient and returns detailed information about the patient.
      * </p>
+     * 
      *
      * @param patientDTO The identifier for the patient.
      * @return A {@link SuccessResponse} containing detailed patient information.
@@ -419,7 +459,7 @@ public class PatientController {
      * @return PatientDTO contains patient related data.
      */
     @PostMapping("/get-by-id")
-    public PatientDTO getPatientById(@RequestBody RequestDTO request) {
-        return patientService.getPatientById(request);
+    public SuccessResponse<PatientDTO> getPatientById(@RequestBody RequestDTO request) {
+        return new SuccessResponse<>(SuccessCode.CREATE_PATIENT_DETAILS, patientService.getPatientById(request), HttpStatus.OK);
     }
 }

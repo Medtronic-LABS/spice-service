@@ -71,5 +71,10 @@ public class HealthFacilityDTO {
 
         private Long countryId;
 
+        private Long countyId;
+
+        public void setDivisionId(Long divisionId) {
+            this.countyId = divisionId;
+        }
     }
 }

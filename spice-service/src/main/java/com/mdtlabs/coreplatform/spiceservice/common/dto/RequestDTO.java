@@ -133,6 +133,10 @@ public class RequestDTO {
 
     private List<String> types;
 
+    private String qrCode;
+
+    private BioDataDTO bioData;
+
     public RequestDTO(ProvenanceDTO provenance, String memberId, String signatureUrl) {
         this.provenance = provenance;
         this.memberId = memberId;

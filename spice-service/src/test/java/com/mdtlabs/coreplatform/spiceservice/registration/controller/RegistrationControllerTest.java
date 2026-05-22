@@ -41,18 +41,10 @@ class RegistrationControllerTest {
     void testRegisterPatientAndMember() throws JsonProcessingException {
         EnrollmentRequestDTO enrollmentRequestDTO = new EnrollmentRequestDTO();
         ObjectMapper objectMapper = new ObjectMapper();
-        String requestJson = objectMapper.writeValueAsString(enrollmentRequestDTO);
         MockMultipartFile signatureFile = new MockMultipartFile("signatureFile", "signature.jpg", MediaType.IMAGE_JPEG_VALUE, "signature content".getBytes());
 
-        registrationController.registerPatientAndMember(requestJson, signatureFile);
-        verify(registrationService, times(1)).registerPatientAndMember(enrollmentRequestDTO, signatureFile);
-    }
-
-    @Test
-    void testRegisterPatientAndMemberInvalidJson() throws JsonProcessingException {
-        String requestJson = "{\"invalidJson\": \"missing closing bracket\"}";
-        MockMultipartFile signatureFile = new MockMultipartFile("signatureFile", "signature.jpg", MediaType.IMAGE_JPEG_VALUE, "signature content".getBytes());
-        assertThrows(SpiceValidation.class, () ->registrationController.registerPatientAndMember(requestJson, signatureFile));
+        registrationController.registerPatientAndMember(enrollmentRequestDTO);
+        verify(registrationService, times(1)).registerPatientAndMember(enrollmentRequestDTO, null);
     }
 
     @Test

@@ -9,11 +9,13 @@ import com.mdtlabs.coreplatform.adminservice.model.dto.DistrictDTO;
 import com.mdtlabs.coreplatform.adminservice.model.dto.DataRequestDTO;
 import com.mdtlabs.coreplatform.adminservice.model.dto.ChiefdomDTO;
 import com.mdtlabs.coreplatform.adminservice.model.dto.HealthFacilityTypesDTO;
+import com.mdtlabs.coreplatform.commonservice.common.model.entity.Country;
 import com.mdtlabs.coreplatform.commonservice.common.model.entity.Culture;
 import com.mdtlabs.coreplatform.commonservice.common.model.dto.ResponseListDTO;
 import com.mdtlabs.coreplatform.commonservice.common.model.dto.SearchRequestDTO;
 import com.mdtlabs.coreplatform.commonservice.common.model.entity.ApiRolePermission;
 import com.mdtlabs.coreplatform.commonservice.common.model.dto.VillageDTO;
+import com.mdtlabs.coreplatform.commonservice.common.model.entity.Division;
 
 /**
  * <p>
@@ -231,4 +233,30 @@ public interface DataService {
      * @return List(Map) - List of cities
      */
     List<Map<String, String>> getCitiesList(SearchRequestDTO requestDto);
+
+    /**
+     * Retrieves a country by its unique identifier.
+     * <p>
+     * This method fetches the {@link Country} entity for the given country ID, typically for static data
+     * or administration flows that need country details.
+     * </p>
+     *
+     * @param countryId The unique identifier of the country.
+     * @return A {@link Country} representing the requested country.
+     */
+    Country getCountryById(Long countryId);
+
+    /**
+     * Retrieves all divisions for a country by country ID.
+     * <p>
+     * This method fetches division records associated with the specified country, such as for geographical
+     * hierarchy or health facility scoping.
+     * </p>
+     *
+     * @param countryId The unique identifier of the country whose divisions are requested.
+     * @return A list of {@link Division} for the specified country.
+     */
+    List<Division> getDivisionsByCountryId(Long countryId);
+
+
 }

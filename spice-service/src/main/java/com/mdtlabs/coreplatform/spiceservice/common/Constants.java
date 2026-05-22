@@ -144,6 +144,7 @@ public class Constants {
     public static final String ASSESSMENT_DATE = "assessmentDate";
     public static final String CHILDHOOD_VISIT = "CHILDHOOD_VISIT";
     public static final String DISTRICT_ID = "districtId";
+    public static final String CHIEFDOM_ID = "chiefdomId";
     public static final String DELIVERY_TYPE = "delivery_type";
     public static final String DELIVERY_BY = "delivery_by";
     public static final String DELIVERY_AT = "delivery_at";
@@ -479,6 +480,7 @@ public class Constants {
     public static final String KEY_CHILD_PATIENT_ID = "CHILD_PATIENT_ID";
     public static final String KEY_CHILD_MEMBER_ID = "CHILD_MEMBER_ID";
     public static final String NA = "NA";
+    public static final String PATIENT_QR_CODE_SYSTEM_URL = "patient-qr-code";
 
     private transient Map<String, Object> results;
 

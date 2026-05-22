@@ -13,6 +13,7 @@ import com.mdtlabs.coreplatform.adminservice.model.dto.DistrictDTO;
 import com.mdtlabs.coreplatform.adminservice.model.dto.ChiefdomDTO;
 import com.mdtlabs.coreplatform.adminservice.model.dto.HealthFacilityTypesDTO;
 import com.mdtlabs.coreplatform.adminservice.repository.DistrictRepository;
+import com.mdtlabs.coreplatform.adminservice.repository.DivisionRepository;
 import com.mdtlabs.coreplatform.adminservice.service.DistrictService;
 import com.mdtlabs.coreplatform.adminservice.service.HealthFacilityService;
 import com.mdtlabs.coreplatform.adminservice.service.ChiefdomService;
@@ -25,6 +26,7 @@ import com.mdtlabs.coreplatform.commonservice.common.model.entity.CommunityUnit;
 import com.mdtlabs.coreplatform.commonservice.common.model.entity.District;
 import com.mdtlabs.coreplatform.commonservice.common.model.entity.Culture;
 import com.mdtlabs.coreplatform.commonservice.common.model.entity.Chiefdom;
+import com.mdtlabs.coreplatform.commonservice.common.model.entity.Division;
 import com.mdtlabs.coreplatform.commonservice.common.repository.ApiRolePermissionRepository;
 
 import org.apache.commons.lang3.StringUtils;
@@ -88,6 +90,7 @@ public class DataServiceImpl implements DataService {
     private final ChiefdomService chiefdomService;
     private final DistrictService districtService;
     private final CommunityUnitRepository communityUnitRepository;
+    private final DivisionRepository divisionRepository;
 
     private final RestTemplate restTemplate;
 
@@ -109,7 +112,7 @@ public class DataServiceImpl implements DataService {
                            DistrictService districtService, DistrictRepository districtRepository, VillageRepository villageRepository,
                            ApiRolePermissionRepository apiRolePermissionRepository, HealthFacilityTypeRepository healthFacilityTypeRepository,
                            CountryRepository countryRepository, CultureRespository cultureRespository, ChiefdomRepository chiefdomRepository,
-                           CommunityUnitRepository communityUnitRepository, RestTemplate restTemplate, SsmClient ssmClient) {
+                           CommunityUnitRepository communityUnitRepository, DivisionRepository divisionRepository, RestTemplate restTemplate, SsmClient ssmClient) {
         this.districtService = districtService;
         this.chiefdomService = chiefdomService;
         this.countryService = countryService;
@@ -122,6 +125,7 @@ public class DataServiceImpl implements DataService {
         this.villageRepository = villageRepository;
         this.apiRolePermissionRepository = apiRolePermissionRepository;
         this.communityUnitRepository = communityUnitRepository;
+        this.divisionRepository = divisionRepository;
         this.restTemplate = restTemplate;
         this.ssmClient = ssmClient;
     }
@@ -482,5 +486,27 @@ public class DataServiceImpl implements DataService {
             throw new BadRequestException(1006);
         }
         return apiKey;
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    @Override
+    public Country getCountryById(Long countryId) {
+        if (Objects.isNull(countryId)) {
+            throw new BadRequestException(1001);
+        }
+        return countryRepository.findByIdAndIsDeletedFalseAndIsActiveTrue(countryId);
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    @Override
+    public List<Division> getDivisionsByCountryId(Long countryId) {
+        if (Objects.isNull(countryId)) {
+            throw new BadRequestException(1001);
+        }
+        return divisionRepository.findByCountryIdAndIsDeletedFalseAndIsActiveTrue(countryId);
     }
 }
