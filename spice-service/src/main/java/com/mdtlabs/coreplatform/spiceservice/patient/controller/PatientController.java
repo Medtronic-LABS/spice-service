@@ -1,6 +1,5 @@
 package com.mdtlabs.coreplatform.spiceservice.patient.controller;
 
-import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
@@ -15,7 +14,6 @@ import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
-import com.mdtlabs.coreplatform.commonservice.common.CommonUtil;
 import com.mdtlabs.coreplatform.commonservice.common.annotations.ConfigureAppType;
 import com.mdtlabs.coreplatform.commonservice.common.contexts.SelectedAppTypeContextHolder;
 import com.mdtlabs.coreplatform.commonservice.common.annotations.TenantValidation;

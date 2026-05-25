@@ -1,9 +1,6 @@
 package com.mdtlabs.coreplatform.spiceservice.registration.controller;
 
 
-import com.fasterxml.jackson.core.JsonProcessingException;
-import com.fasterxml.jackson.databind.ObjectMapper;
-import com.mdtlabs.coreplatform.commonservice.common.exception.SpiceValidation;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.PatientValidationResponseDTO;
 import com.mdtlabs.coreplatform.spiceservice.message.SuccessResponse;
 import org.junit.jupiter.api.Assertions;
@@ -12,10 +9,7 @@ import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
-import org.springframework.http.MediaType;
-import org.springframework.mock.web.MockMultipartFile;
 
-import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.times;
 import static org.mockito.Mockito.verify;
@@ -38,10 +32,8 @@ class RegistrationControllerTest {
     RegistrationService registrationService;
 
     @Test
-    void testRegisterPatientAndMember() throws JsonProcessingException {
+    void testRegisterPatientAndMember() {
         EnrollmentRequestDTO enrollmentRequestDTO = new EnrollmentRequestDTO();
-        ObjectMapper objectMapper = new ObjectMapper();
-        MockMultipartFile signatureFile = new MockMultipartFile("signatureFile", "signature.jpg", MediaType.IMAGE_JPEG_VALUE, "signature content".getBytes());
 
         registrationController.registerPatientAndMember(enrollmentRequestDTO);
         verify(registrationService, times(1)).registerPatientAndMember(enrollmentRequestDTO, null);

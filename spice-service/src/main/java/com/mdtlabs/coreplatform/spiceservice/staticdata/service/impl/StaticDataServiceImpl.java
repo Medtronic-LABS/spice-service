@@ -1,7 +1,6 @@
 package com.mdtlabs.coreplatform.spiceservice.staticdata.service.impl;
 
 import java.util.*;
-import java.util.stream.Collectors;
 
 import static com.mdtlabs.coreplatform.commonservice.common.Constants.ROLE_FIELD_ORGANIZER;
 import static com.mdtlabs.coreplatform.commonservice.common.Constants.ROLE_NURSE;
@@ -506,7 +505,6 @@ public class StaticDataServiceImpl implements StaticDataService {
             }
             if (isProgramOrFieldOrganizer(userDTO)) {
                 response.setShasthyaShebikas(fetchShebikasForLinkedKormis(response, tenantId));
-                return;
             }
         } catch (Exception e) {
             Logger.logError("Error fetching Shasthya Shebikas for user: " + userDTO.getId(), e);

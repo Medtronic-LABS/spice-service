@@ -3,7 +3,6 @@ package com.mdtlabs.coreplatform.spiceservice.rxbuddy.service.impl;
 import java.util.Date;
 import java.util.List;
 import java.util.Objects;
-import java.util.stream.Collectors;
 
 import org.springframework.stereotype.Service;
 
@@ -96,7 +95,7 @@ public class RxBuddyServiceImpl implements RxBuddyService {
                 ,Objects.isNull(request.getLastSyncTime()) ? Boolean.TRUE : null)
                 .stream()
                 .map(rxBuddyMapper::toDto)
-                .collect(Collectors.toList());
+                .toList();
     }
 
     /**
