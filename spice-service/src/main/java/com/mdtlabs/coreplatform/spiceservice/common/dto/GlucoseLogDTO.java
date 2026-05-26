@@ -74,6 +74,10 @@ public class GlucoseLogDTO {
 
     private String medicationFrequencyBg;
 
+    private String diagnosedGlucose;
+
+    private String diagnosedGlucoseMedication;
+
     public GlucoseLogDTO(GlucoseLogDTO source) {
         this.createdBy = source.createdBy;
         this.updatedBy = source.updatedBy;
@@ -100,6 +104,9 @@ public class GlucoseLogDTO {
         this.bioMetrics = source.bioMetrics;
         this.bioData = source.bioData;
         this.glucose = source.glucose;
+        this.medicationFrequencyBg = source.medicationFrequencyBg;
+        this.diagnosedGlucose = source.diagnosedGlucose;
+        this.diagnosedGlucoseMedication = source.diagnosedGlucoseMedication;
     }
 
 }

@@ -31,5 +31,11 @@ public class NCDDTO {
     private Integer cvdRiskScore;
 
     private Map<String, Object> generalInformation;
+
+    private String referralFacilityType;
+
+    private BiometricDTO biometric;
+
+    private EyeCareDTO eyeCare;
 }
   

@@ -19,4 +19,6 @@ public class SymptomsLogDTO {
     private String hasSymptoms;
 
     private String compliance;
-}  
+
+    private String ncdSymptomsMedication;
+}

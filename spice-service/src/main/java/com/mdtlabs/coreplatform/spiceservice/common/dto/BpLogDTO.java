@@ -39,6 +39,8 @@ public class BpLogDTO {
 
     private String cvdRiskScoreDisplay;
 
+    @JsonDeserialize(using = YesNoBooleanDeserializer.class)
+    @JsonSerialize(using = YesNoBooleanSerializer.class)
     private Boolean isRegularSmoker;
 
     private String type;
@@ -65,12 +67,20 @@ public class BpLogDTO {
 
     private BioMetricsDTO bioMetrics;
 
-    private Double weight;  
+    private Double weight;
 
     private Double height;
 
     private Double bmi;
 
+    private String bmiCategory;
+
+    private String isBeforeDiabetesDiagnosis;
+
     private String medicationFrequencyBp;
+
+    private String diagnosedBP;
+
+    private String diagnosedBPMedication;
 
 }
