@@ -5,9 +5,11 @@ import java.util.Map;
 
 import lombok.Data;
 
+import com.mdtlabs.coreplatform.commonservice.common.model.entity.HealthFacility;
+
 /**
  * EnrollmentRequestDTO to handle request for Enrollment.
- * 
+ *
  * @author Karthick M created on Aug 05, 2024
  */
 @Data
@@ -50,4 +52,6 @@ public class EnrollmentRequestDTO {
     private NcdPatientStatus patientDiagnosisStatus;
 
     private PatientHealthHistoryDTO patientHealthHistory;
+
+    private HealthFacility healthFacility;
 }

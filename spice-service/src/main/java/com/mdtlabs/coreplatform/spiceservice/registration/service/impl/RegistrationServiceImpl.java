@@ -85,8 +85,9 @@ public class RegistrationServiceImpl implements RegistrationService {
         if (Objects.isNull(request.getTenantId())) {
             request.setTenantId(CommonUtil.getTenantId());
         }
-        EnrollmentResponseDTO response = fhirServiceApiInterface.registerPatientAndMember(CommonUtil.getAuthToken(), CommonUtil.getClient(), request);
         HealthFacility healthFacility = adminServiceApiInterface.getHealthFacilitiy(CommonUtil.getAuthToken(), UserSelectedTenantContextHolder.get(), request.getTenantId());
+        request.setHealthFacility(healthFacility);
+        EnrollmentResponseDTO response = fhirServiceApiInterface.registerPatientAndMember(CommonUtil.getAuthToken(), CommonUtil.getClient(), request);
         response.setFacilityName(healthFacility.getName());
         createCustomizedModules(request, response);
         if (Objects.nonNull(file) && Objects.nonNull(response.getMemberId())) {
