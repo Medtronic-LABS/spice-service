@@ -129,4 +129,6 @@ public class HouseholdMemberDTO {
 
     /** Role name at member creation; set from request context before FHIR persist. */
     private String createdByRoleName;
+
+    private String qrCode;
 }
