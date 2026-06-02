@@ -412,6 +412,30 @@ public class DataController {
     }
 
     /**
+     * Villages within the given chiefdoms, scoped to country.
+     * <p>
+     * Used by the static-data flow for users whose allocation is at the chiefdom level
+     * rather than via {@code user_village} or via a health facility (e.g. HE role).
+     * Returns an empty list when {@code chiefdomIds} is null/empty.
+     * </p>
+     *
+     * @param countryId   country scope
+     * @param chiefdomIds chiefdom primary keys to filter by
+     * @return matching villages (active, non-deleted)
+     */
+    @PostMapping("/data/villages-by-chiefdom-ids/{countryId}")
+    public List<VillageDTO> getVillagesByChiefdomIds(@PathVariable("countryId") Long countryId,
+                                                     @RequestBody List<Long> chiefdomIds) {
+        if (Objects.isNull(chiefdomIds) || chiefdomIds.isEmpty()) {
+            return List.of();
+        }
+        DataRequestDTO request = new DataRequestDTO();
+        request.setCountryId(countryId);
+        request.setChiefdomIds(chiefdomIds);
+        return dataService.getVillages(request);
+    }
+
+    /**
      * Get Villages by country id
      *
      * @param countryId id of country

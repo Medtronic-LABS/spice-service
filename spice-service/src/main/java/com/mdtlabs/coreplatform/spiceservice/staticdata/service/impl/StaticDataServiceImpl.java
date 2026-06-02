@@ -6,6 +6,7 @@ import static com.mdtlabs.coreplatform.commonservice.common.Constants.ROLE_FIELD
 import static com.mdtlabs.coreplatform.commonservice.common.Constants.ROLE_NURSE;
 import static com.mdtlabs.coreplatform.commonservice.common.Constants.ROLE_PROGRAM_ORGANIZER;
 import static com.mdtlabs.coreplatform.commonservice.common.Constants.ROLE_SHASTIYA_KORMI;
+import static com.mdtlabs.coreplatform.commonservice.common.Constants.ROLE_HE;
 
 import com.mdtlabs.coreplatform.commonservice.common.contexts.AppTypesContextHolder;
 import com.mdtlabs.coreplatform.commonservice.common.contexts.SelectedAppTypeContextHolder;
@@ -285,7 +286,7 @@ public class StaticDataServiceImpl implements StaticDataService {
         response.setCultures(cultures.stream().filter(culture -> AppTypesContextHolder.get().stream().anyMatch(culture.getAppTypes()::contains)).toList());
         response.setIdentityTypes(Constants.CLIENT_IDENTITY_TYPES);
         populateDefaultHealthFacilityAndVillages(tenantHealthFacilities, tenantId, response, villages, userDTO);
-        if (Objects.isNull(response.getDefaultHealthFacility())) {
+        if (Objects.isNull(response.getDefaultHealthFacility()) && !isHe(userDTO)) {
             throw new SpiceValidation(1009);
         }
         response.setConsentForm(getConsentForm());
@@ -295,6 +296,13 @@ public class StaticDataServiceImpl implements StaticDataService {
         if (userResponse == null) {
             throw new SpiceValidation(1009);
         }
+        // Chiefdom-scoped fallback: only kicks in when the user has no direct village
+        // allocation (user_village) and no HF-linked villages (SS/Nurse via
+        // populateDefaultHealthFacilityAndVillages). For such users (e.g. HE) the
+        // allocation lives in user_chiefdom and is surfaced by user-service on
+        // userResponse.getChiefdoms(). All existing roles that already have villages
+        // here are unaffected because this method is a no-op when villages are present.
+        boolean chiefdomScopedFallback = populateChiefdomScopedVillagesIfNeeded(userDTO, userResponse, villages);
         List<Long> villageIds = resolveVillageIds(userResponse, villages);
         Long countryId = userDTO.getCountry().getId();
         if (villageIds.isEmpty()) {
@@ -310,13 +318,28 @@ public class StaticDataServiceImpl implements StaticDataService {
                 tenantHealthFacilities.stream().map(HealthFacilityDTO::getId).toList()));
         response.setWorkflowIds(workflowIds);
         response.setUserHealthFacilities(tenantHealthFacilities);
-        List<Long> chiefdomIdsForNearest = resolveChiefdomIdsForNearestFacilities(response);
-        List<HealthFacilityDTO> healthFacilities = chiefdomIdsForNearest.isEmpty()
-                ? List.of()
-                : adminServiceApiInterface.getHealthFacilitiesByChiefdomIds(
-                        CommonUtil.getAuthToken(), userDTO.getClient(), chiefdomIdsForNearest);
+        // HE users are not linked to any health facility and should not see the
+        // chiefdom-wide HF list under "nearestHealthFacilities".
+        List<HealthFacilityDTO> healthFacilities;
+        if (isHe(userDTO)) {
+            healthFacilities = List.of();
+        } else {
+            List<Long> chiefdomIdsForNearest = resolveChiefdomIdsForNearestFacilities(response);
+            healthFacilities = chiefdomIdsForNearest.isEmpty()
+                    ? List.of()
+                    : adminServiceApiInterface.getHealthFacilitiesByChiefdomIds(
+                            CommonUtil.getAuthToken(), userDTO.getClient(), chiefdomIdsForNearest);
+        }
         response.setNearestHealthFacilities(healthFacilities);
-        setVillagesAndSubVillages(response, userDTO, userResponse, villageIds);
+        if (chiefdomScopedFallback) {
+            // Chiefdom-fallback users (e.g. HE) already have their scoped villages
+            // collected in {@code villages}. Bypass the legacy non-COMMUNITY branch in
+            // setVillagesAndSubVillages which would otherwise overwrite this scope with
+            // every village in the country.
+            setChiefdomScopedVillagesAndSubVillages(response, userDTO, userResponse, villages, villageIds);
+        } else {
+            setVillagesAndSubVillages(response, userDTO, userResponse, villageIds);
+        }
 
         populateShasthyaKormisIfProgramOrFieldOrganizer(response, userDTO, tenantId);
         populateShasthyaShebikas(response, userDTO, tenantId);
@@ -490,6 +513,85 @@ public class StaticDataServiceImpl implements StaticDataService {
         }
     }
 
+    /**
+     * Populates {@code villages} from the user's chiefdom-level assignments when the
+     * user has no other source of villages (no direct {@code user_village} rows and
+     * no HF-linked villages from {@link #populateDefaultHealthFacilityAndVillages}).
+     * <p>
+     * Returns {@code true} only when this fallback actually fired and added villages,
+     * so the caller can use a chiefdom-scoped path for villages/sub-villages instead
+     * of the default country-wide fallback. For every other role (SS/Nurse,
+     * users with direct user_village rows, web admins with no scope at all) this
+     * method is a no-op and returns {@code false}, leaving behavior unchanged.
+     */
+    private boolean populateChiefdomScopedVillagesIfNeeded(UserContextDTO userDTO, UserResponseDTO userResponse,
+                                                           Set<VillageDTO> villages) {
+        if (!villages.isEmpty()) {
+            return false;
+        }
+        if (userResponse != null && userResponse.getVillages() != null
+                && !userResponse.getVillages().isEmpty()) {
+            return false;
+        }
+        List<ChiefdomSummaryDTO> chiefdomAssignments = userResponse == null ? null : userResponse.getChiefdoms();
+        if (chiefdomAssignments == null || chiefdomAssignments.isEmpty()) {
+            return false;
+        }
+        List<Long> chiefdomIds = chiefdomAssignments.stream()
+                .filter(Objects::nonNull)
+                .map(ChiefdomSummaryDTO::getId)
+                .filter(Objects::nonNull)
+                .distinct()
+                .toList();
+        if (chiefdomIds.isEmpty()) {
+            return false;
+        }
+        Long countryId = userDTO.getCountry() == null ? null : userDTO.getCountry().getId();
+        if (countryId == null) {
+            return false;
+        }
+        List<VillageDTO> chiefdomVillages = adminServiceApiInterface.getVillagesByChiefdomIds(
+                CommonUtil.getAuthToken(),
+                UserSelectedTenantContextHolder.get(),
+                countryId,
+                chiefdomIds);
+        if (chiefdomVillages == null || chiefdomVillages.isEmpty()) {
+            return false;
+        }
+        villages.addAll(chiefdomVillages);
+        return true;
+    }
+
+    /**
+     * Variant of {@link #setVillagesAndSubVillages} for the chiefdom-scoped fallback.
+     * <p>
+     * Uses the chiefdom-derived {@code villages} working set as the authoritative
+     * scope (instead of the legacy country-wide fetch used in the non-COMMUNITY
+     * branch of {@code setVillagesAndSubVillages}). Sub-villages are loaded for
+     * exactly those villages.
+     */
+    private void setChiefdomScopedVillagesAndSubVillages(StaticUserDataResponseDTO response,
+                                                         UserContextDTO userDTO,
+                                                         UserResponseDTO userResponse,
+                                                         Set<VillageDTO> villages,
+                                                         List<Long> villageIds) {
+        List<VillageDTO> uniqueVillages = deduplicateVillagesById(new ArrayList<>(villages), villageIds);
+        response.setVillages(uniqueVillages);
+        if (userResponse.getVillages() == null || userResponse.getVillages().isEmpty()) {
+            userResponse.setVillages(uniqueVillages);
+        }
+        if (villageIds != null && !villageIds.isEmpty()) {
+            Map<Long, List<SubVillageDTO>> subVillagesFromApi = adminServiceApiInterface.getSubVillagesByVillageIds(
+                    CommonUtil.getAuthToken(),
+                    userDTO.getClient(),
+                    villageIds);
+            if (Objects.nonNull(subVillagesFromApi) && !subVillagesFromApi.isEmpty()) {
+                response.setSubVillages(subVillagesFromApi.values().stream()
+                        .flatMap(List::stream).distinct().toList());
+            }
+        }
+    }
+
 
     private void populateShasthyaShebikas(StaticUserDataResponseDTO response, UserContextDTO userDTO, Long tenantId) {
         if (userDTO.getRoles() == null) {
@@ -568,6 +670,10 @@ public class StaticDataServiceImpl implements StaticDataService {
 
     private boolean isNurse(UserContextDTO userDTO) {
         return userMatchesAnyRoleName(userDTO, List.of(ROLE_NURSE));
+    }
+
+    private boolean isHe(UserContextDTO userDTO) {
+        return userMatchesAnyRoleName(userDTO, List.of(ROLE_HE));
     }
 
     private void populateShasthyaKormisIfProgramOrFieldOrganizer(StaticUserDataResponseDTO response,
