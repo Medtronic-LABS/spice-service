@@ -426,6 +426,7 @@ public class DataController {
     @PostMapping("/data/villages-by-chiefdom-ids/{countryId}")
     public List<VillageDTO> getVillagesByChiefdomIds(@PathVariable("countryId") Long countryId,
                                                      @RequestBody List<Long> chiefdomIds) {
+        Logger.logInfo("In Data Controller, getting villages by chiefdom ids for country: " + countryId);
         if (Objects.isNull(chiefdomIds) || chiefdomIds.isEmpty()) {
             return List.of();
         }

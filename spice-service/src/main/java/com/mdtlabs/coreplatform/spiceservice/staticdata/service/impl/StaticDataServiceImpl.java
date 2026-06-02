@@ -299,11 +299,12 @@ public class StaticDataServiceImpl implements StaticDataService {
         }
         // Scoped fallbacks for roles with no direct village allocation and no HF-linked
         // villages from populateDefaultHealthFacilityAndVillages (SK/Nurse path):
-        //   - chiefdom-scoped: HE-style users whose scope is user_chiefdom rows.
-        //   - facility-scoped: CHCP-style users whose scope is their tenant HFs'
-        //     linkedVillages.
+        //   - chiefdom-scoped: HE users whose scope is user_chiefdom rows.
+        //   - facility-scoped: CHCP users whose scope is their tenant HFs' linkedVillages.
         // Both helpers short-circuit when villages have already been populated, so
-        // every existing role's behavior is unchanged.
+        // every other role's behavior is unchanged. When a scoped path applies but resolves
+        // zero villages, the scoped setter still runs so non-COMMUNITY apps do not fall
+        // back to country-wide village lists.
         boolean scopedFallback = populateChiefdomScopedVillagesIfNeeded(userDTO, userResponse, villages)
                 || populateHealthFacilityScopedVillagesIfNeeded(userDTO, userResponse, villages, tenantHealthFacilities);
         List<Long> villageIds = resolveVillageIds(userResponse, villages);
@@ -335,11 +336,11 @@ public class StaticDataServiceImpl implements StaticDataService {
         }
         response.setNearestHealthFacilities(healthFacilities);
         if (scopedFallback) {
-            // Scoped-fallback users (HE via chiefdom, CHCP via health facility) already
-            // have their scoped villages collected in {@code villages}. Bypass the
-            // legacy non-COMMUNITY branch in setVillagesAndSubVillages which would
-            // otherwise overwrite this scope with every village in the country.
-            setChiefdomScopedVillagesAndSubVillages(response, userDTO, userResponse, villages, villageIds);
+            // Scoped-fallback users (HE via chiefdom, CHCP via health facility) use the
+            // working set in {@code villages} (possibly empty). Bypass the legacy
+            // non-COMMUNITY branch in setVillagesAndSubVillages which would otherwise
+            // load every village in the country.
+            setScopedVillagesAndSubVillages(response, userDTO, userResponse, villages, villageIds);
         } else {
             setVillagesAndSubVillages(response, userDTO, userResponse, villageIds);
         }
@@ -531,19 +532,21 @@ public class StaticDataServiceImpl implements StaticDataService {
     }
 
     /**
-     * Populates {@code villages} from the user's chiefdom-level assignments when the
+     * Populates {@code villages} from the HE user's chiefdom-level assignments when the
      * user has no other source of villages (no direct {@code user_village} rows and
      * no HF-linked villages from {@link #populateDefaultHealthFacilityAndVillages}).
      * <p>
-     * Returns {@code true} only when this fallback actually fired and added villages,
-     * so the caller can use a chiefdom-scoped path for villages/sub-villages instead
-     * of the default country-wide fallback. For every other role (SS/Nurse,
-     * users with direct user_village rows, web admins with no scope at all) this
-     * method is a no-op and returns {@code false}, leaving behavior unchanged.
+     * Returns {@code true} when this HE scoped path applies (chiefdom ids present),
+     * including when the admin API returns no villages, so the caller uses
+     * {@link #setScopedVillagesAndSubVillages} instead of the country-wide fallback.
+     * Non-HE roles with {@code user_chiefdom} rows are not handled here.
      */
     private boolean populateChiefdomScopedVillagesIfNeeded(UserContextDTO userDTO, UserResponseDTO userResponse,
                                                            Set<VillageDTO> villages) {
         if (!userHasNoVillagesYet(userResponse, villages)) {
+            return false;
+        }
+        if (!isHe(userDTO)) {
             return false;
         }
         List<ChiefdomSummaryDTO> chiefdomAssignments = userResponse == null ? null : userResponse.getChiefdoms();
@@ -568,10 +571,9 @@ public class StaticDataServiceImpl implements StaticDataService {
                 UserSelectedTenantContextHolder.get(),
                 countryId,
                 chiefdomIds);
-        if (chiefdomVillages == null || chiefdomVillages.isEmpty()) {
-            return false;
+        if (chiefdomVillages != null && !chiefdomVillages.isEmpty()) {
+            villages.addAll(chiefdomVillages);
         }
-        villages.addAll(chiefdomVillages);
         return true;
     }
 
@@ -581,10 +583,9 @@ public class StaticDataServiceImpl implements StaticDataService {
      * CHCP that have no {@code user_village} and no {@code user_chiefdom} rows but
      * are linked to a health facility whose {@code linkedVillages} define the scope.
      * <p>
-     * Returns {@code true} only when this fallback actually fired and added villages,
-     * so the caller can use a scoped path for villages/sub-villages instead of the
-     * country-wide fallback in the non-COMMUNITY branch of
-     * {@link #setVillagesAndSubVillages}.
+     * Returns {@code true} when this CHCP scoped path applies (tenant HFs present),
+     * including when no linked villages were added, so the caller uses
+     * {@link #setScopedVillagesAndSubVillages} instead of the country-wide fallback.
      * <p>
      * Strict guards keep this a no-op for every other path:
      * <ul>
@@ -611,16 +612,13 @@ public class StaticDataServiceImpl implements StaticDataService {
         if (tenantHealthFacilities == null || tenantHealthFacilities.isEmpty()) {
             return false;
         }
-        boolean added = false;
         for (HealthFacilityDTO healthFacility : tenantHealthFacilities) {
             if (healthFacility == null || healthFacility.getLinkedVillages() == null) {
                 continue;
             }
-            if (villages.addAll(healthFacility.getLinkedVillages())) {
-                added = true;
-            }
+            villages.addAll(healthFacility.getLinkedVillages());
         }
-        return added;
+        return true;
     }
 
     /**
@@ -630,9 +628,9 @@ public class StaticDataServiceImpl implements StaticDataService {
      * Uses the pre-populated {@code villages} working set as the authoritative scope
      * (instead of the legacy country-wide fetch used in the non-COMMUNITY branch of
      * {@code setVillagesAndSubVillages}). Sub-villages are loaded for exactly those
-     * villages.
+     * villages when {@code villageIds} is non-empty.
      */
-    private void setChiefdomScopedVillagesAndSubVillages(StaticUserDataResponseDTO response,
+    private void setScopedVillagesAndSubVillages(StaticUserDataResponseDTO response,
                                                          UserContextDTO userDTO,
                                                          UserResponseDTO userResponse,
                                                          Set<VillageDTO> villages,
