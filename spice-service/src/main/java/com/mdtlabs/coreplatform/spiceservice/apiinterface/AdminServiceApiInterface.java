@@ -262,6 +262,19 @@ public interface AdminServiceApiInterface {
                                         @PathVariable("countryId") Long countryId,
                                         @RequestBody List<Long> chiefdomIds);
 
+    /**
+     * Villages within the given chiefdoms, scoped to country.
+     * <p>
+     * Used by the static-data flow for users whose allocation is at the chiefdom level
+     * rather than via {@code user_village} or via a health facility (e.g. HE role).
+     * </p>
+     */
+    @PostMapping("/data/villages-by-chiefdom-ids/{countryId}")
+    List<VillageDTO> getVillagesByChiefdomIds(@RequestHeader(Constants.AUTHORIZATION) String authorization,
+                                              @RequestHeader("TenantId") Long tenantId,
+                                              @PathVariable("countryId") Long countryId,
+                                              @RequestBody List<Long> chiefdomIds);
+
 
     /**
      * <p>

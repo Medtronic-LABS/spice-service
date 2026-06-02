@@ -29,6 +29,7 @@ import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyList;
 import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
@@ -440,6 +441,180 @@ class StaticDataServiceTest {
         when(menuRepository.findByRoleNameAndIsActiveTrueAndIsDeletedFalse(UserContextHolder.getUserDto().getRoles().get(0).getName())).thenReturn(menu);
         StaticUserDataResponseDTO actualResponse = staticDataService.getUserStaticData();
         Assertions.assertNotNull(actualResponse);
+    }
+
+    private void stubGetUserStaticDataSharedMocks(List<HealthFacilityDTO> tenantHealthFacilities,
+                                                  UserResponseDTO userResponseDTO) {
+        Culture culture = new Culture();
+        culture.setAppTypes(List.of(""));
+        List<Culture> cultures = List.of(culture);
+        List<Program> programs = List.of(new Program());
+        RegionCustomizationDTO regionCustomizationDTO = new RegionCustomizationDTO();
+        regionCustomizationDTO.setCategory(Constants.CONSENT_FORM);
+        regionCustomizationDTO.setType("");
+        regionCustomizationDTO.setFormInput("");
+        Country staticCountry = TestDataProvider.getCountry();
+        Division staticDivision = new Division();
+        DistrictDTO staticDistrict = new DistrictDTO();
+        Menu menu1 = new Menu();
+        menu1.setMenus(new ArrayList<>(Arrays.asList(new HashMap<>(), new HashMap<>())));
+        Menu menu = TestDataProvider.getMenu();
+        ResponseEntity<UserResponseDTO> userResponse =
+                new ResponseEntity<>(userResponseDTO, HttpStatus.OK);
+
+        when(menuRepository.findByRoleNameInAndIsActiveTrueAndIsDeletedFalse(any())).thenReturn(List.of(menu1));
+        when(adminServiceApiInterface.getHealthFacilitiesByTenants(
+                CommonUtil.getAuthToken(), "mob",
+                UserContextHolder.getUserDto().getOrganizationIds().stream().toList()))
+                .thenReturn(tenantHealthFacilities);
+        when(adminServiceApiInterface.getHealthFacilitiesByTenants(
+                CommonUtil.getAuthToken(), "mob",
+                List.of(UserSelectedTenantContextHolder.get()))).thenReturn(tenantHealthFacilities);
+        when(cultureRepository.findByIsDeletedFalseAndIsActiveTrue()).thenReturn(cultures);
+        when(userServiceApiInterface.getUserVillages(
+                CommonUtil.getAuthToken(), UserContextHolder.getUserDto().getClient(),
+                UserContextHolder.getUserDto().getId())).thenReturn(userResponse);
+        when(adminServiceApiInterface.getPrograms(any(), any(), any())).thenReturn(programs);
+        when(adminServiceApiInterface.getRegionCustomizationsByCategory(
+                CommonUtil.getAuthToken(), UserContextHolder.getUserDto().getClient(), Constants.CONSENT_FORM))
+                .thenReturn(new ArrayList<>(List.of(regionCustomizationDTO)));
+        when(adminServiceApiInterface.getHealthFacilitiesByCountry(
+                CommonUtil.getAuthToken(), UserContextHolder.getUserDto().getClient(), TestConstants.ONE))
+                .thenReturn(tenantHealthFacilities);
+        when(adminServiceApiInterface.getCountryById(
+                CommonUtil.getAuthToken(), UserSelectedTenantContextHolder.get(), TestConstants.ONE))
+                .thenReturn(staticCountry);
+        when(adminServiceApiInterface.getDivisionByCountryId(
+                CommonUtil.getAuthToken(), UserSelectedTenantContextHolder.get(), TestConstants.ONE))
+                .thenReturn(List.of(staticDivision));
+        when(adminServiceApiInterface.getDistrictsByCountryId(
+                CommonUtil.getAuthToken(), UserSelectedTenantContextHolder.get(), TestConstants.ONE))
+                .thenReturn(List.of(staticDistrict));
+        when(adminServiceApiInterface.getSubVillagesByVillageIds(any(), any(), anyList()))
+                .thenReturn(Collections.emptyMap());
+        when(userServiceApiInterface.getPeerSupervisorsByUserId(any(), any(), any()))
+                .thenReturn(new UserResponseDTO());
+        when(menuRepository.findByRoleNameAndIsActiveTrueAndIsDeletedFalse(any())).thenReturn(menu);
+        when(metaRepository.findByCategoryAndIsDeletedFalseAndIsActiveTrue(any())).thenReturn(new ArrayList<>());
+    }
+
+    @Test
+    void getUserStaticData_heUser_usesChiefdomScopedVillages_notCountryWide() {
+        com.mdtlabs.coreplatform.commonservice.common.contexts.SelectedAppTypeContextHolder.set("NON_COMMUNITY");
+        try {
+            TestDataProvider.getStaticMock(com.mdtlabs.coreplatform.commonservice.common.Constants.ROLE_HE);
+
+            com.mdtlabs.coreplatform.commonservice.common.model.dto.ChiefdomSummaryDTO chiefdom =
+                    new com.mdtlabs.coreplatform.commonservice.common.model.dto.ChiefdomSummaryDTO();
+            chiefdom.setId(7L);
+            chiefdom.setName("Assigned Chiefdom");
+            UserResponseDTO userResponseDTO = new UserResponseDTO();
+            userResponseDTO.setVillages(null);
+            userResponseDTO.setChiefdoms(List.of(chiefdom));
+
+            com.mdtlabs.coreplatform.commonservice.common.model.dto.VillageDTO scopedVillage =
+                    new com.mdtlabs.coreplatform.commonservice.common.model.dto.VillageDTO();
+            scopedVillage.setId(42L);
+            scopedVillage.setChiefdomId(7L);
+            scopedVillage.setDistrictId(3L);
+            scopedVillage.setCountryId(TestConstants.ONE);
+
+            stubGetUserStaticDataSharedMocks(Collections.emptyList(), userResponseDTO);
+            when(adminServiceApiInterface.getVillagesByChiefdomIds(
+                    any(), any(), eq(TestConstants.ONE), eq(List.of(7L))))
+                    .thenReturn(List.of(scopedVillage));
+            when(adminServiceApiInterface.getVillageByIds(any(), any(), eq(List.of(42L))))
+                    .thenReturn(List.of(scopedVillage));
+            when(adminServiceApiInterface.getDistrictsByIds(any(), any(), any(), anyList()))
+                    .thenReturn(new ArrayList<>());
+            when(adminServiceApiInterface.getChiefdomsByIds(any(), any(), any(), anyList()))
+                    .thenReturn(new ArrayList<>());
+
+            StaticUserDataResponseDTO response = staticDataService.getUserStaticData();
+
+            Assertions.assertNotNull(response);
+            Assertions.assertNotNull(response.getVillages());
+            Assertions.assertEquals(1, response.getVillages().size());
+            Assertions.assertEquals(42L, response.getVillages().get(0).getId());
+            Assertions.assertNotNull(response.getNearestHealthFacilities());
+            Assertions.assertTrue(response.getNearestHealthFacilities().isEmpty());
+            verify(adminServiceApiInterface).getVillagesByChiefdomIds(
+                    any(), any(), eq(TestConstants.ONE), eq(List.of(7L)));
+            verify(adminServiceApiInterface, never()).getVillagesByCountryId(any(), any(), any());
+        } finally {
+            com.mdtlabs.coreplatform.commonservice.common.contexts.SelectedAppTypeContextHolder.clear();
+        }
+    }
+
+    @Test
+    void getUserStaticData_heUserWithoutDefaultHealthFacility_doesNotThrow() {
+        com.mdtlabs.coreplatform.commonservice.common.contexts.SelectedAppTypeContextHolder.set("NON_COMMUNITY");
+        try {
+            TestDataProvider.getStaticMock(com.mdtlabs.coreplatform.commonservice.common.Constants.ROLE_HE);
+            com.mdtlabs.coreplatform.commonservice.common.model.dto.ChiefdomSummaryDTO chiefdom =
+                    new com.mdtlabs.coreplatform.commonservice.common.model.dto.ChiefdomSummaryDTO();
+            chiefdom.setId(7L);
+            UserResponseDTO userResponseDTO = new UserResponseDTO();
+            userResponseDTO.setVillages(null);
+            userResponseDTO.setChiefdoms(List.of(chiefdom));
+
+            stubGetUserStaticDataSharedMocks(Collections.emptyList(), userResponseDTO);
+            when(adminServiceApiInterface.getVillagesByChiefdomIds(
+                    any(), any(), eq(TestConstants.ONE), eq(List.of(7L))))
+                    .thenReturn(List.of());
+
+            StaticUserDataResponseDTO response = staticDataService.getUserStaticData();
+
+            Assertions.assertNotNull(response);
+            Assertions.assertTrue(response.getVillages() == null || response.getVillages().isEmpty());
+            verify(adminServiceApiInterface, never()).getVillagesByCountryId(any(), any(), any());
+        } finally {
+            com.mdtlabs.coreplatform.commonservice.common.contexts.SelectedAppTypeContextHolder.clear();
+        }
+    }
+
+    @Test
+    void getUserStaticData_chcpUser_usesHealthFacilityLinkedVillages_notCountryWide() {
+        com.mdtlabs.coreplatform.commonservice.common.contexts.SelectedAppTypeContextHolder.set("NON_COMMUNITY");
+        try {
+            TestDataProvider.getStaticMock(com.mdtlabs.coreplatform.commonservice.common.Constants.ROLE_CHCP);
+
+            com.mdtlabs.coreplatform.commonservice.common.model.dto.VillageDTO linkedVillage =
+                    new com.mdtlabs.coreplatform.commonservice.common.model.dto.VillageDTO();
+            linkedVillage.setId(55L);
+            linkedVillage.setChiefdomId(TestConstants.ONE);
+            linkedVillage.setDistrictId(TestConstants.ONE);
+            linkedVillage.setCountryId(TestConstants.ONE);
+            HealthFacilityDTO healthFacilityDTO = TestDataProvider.getHealthFacilityDTO();
+            healthFacilityDTO.setTenantId(TestConstants.ONE);
+            healthFacilityDTO.setLinkedVillages(List.of(linkedVillage));
+            List<HealthFacilityDTO> healthFacilityDTOs = List.of(healthFacilityDTO);
+
+            UserResponseDTO userResponseDTO = new UserResponseDTO();
+            userResponseDTO.setVillages(null);
+            userResponseDTO.setChiefdoms(null);
+
+            stubGetUserStaticDataSharedMocks(healthFacilityDTOs, userResponseDTO);
+            when(adminServiceApiInterface.getVillageByIds(any(), any(), eq(List.of(55L))))
+                    .thenReturn(List.of(linkedVillage));
+            when(adminServiceApiInterface.getDistrictsByIds(any(), any(), any(), anyList()))
+                    .thenReturn(new ArrayList<>());
+            when(adminServiceApiInterface.getChiefdomsByIds(any(), any(), any(), anyList()))
+                    .thenReturn(new ArrayList<>());
+            when(adminServiceApiInterface.getHealthFacilitiesByChiefdomIds(any(), any(), anyList()))
+                    .thenReturn(Collections.emptyList());
+
+            StaticUserDataResponseDTO response = staticDataService.getUserStaticData();
+
+            Assertions.assertNotNull(response);
+            Assertions.assertNotNull(response.getVillages());
+            Assertions.assertEquals(1, response.getVillages().size());
+            Assertions.assertEquals(55L, response.getVillages().get(0).getId());
+            verify(adminServiceApiInterface, never()).getVillagesByCountryId(any(), any(), any());
+            verify(adminServiceApiInterface, never()).getVillagesByChiefdomIds(any(), any(), any(), anyList());
+        } finally {
+            com.mdtlabs.coreplatform.commonservice.common.contexts.SelectedAppTypeContextHolder.clear();
+        }
     }
 
     @Test
@@ -1528,6 +1703,518 @@ class StaticDataServiceTest {
         } finally {
             com.mdtlabs.coreplatform.commonservice.common.contexts.SelectedAppTypeContextHolder.clear();
         }
+    }
+
+    // -----------------------------------------------------------------------
+    // Helper to invoke private methods with Set parameters. ReflectionTestUtils
+    // resolves overloads by runtime type, so we look the method up by name and
+    // parameter count.
+    // -----------------------------------------------------------------------
+    @SuppressWarnings("unchecked")
+    private <T> T invokePrivate(String name, int paramCount, Object... args) {
+        try {
+            java.lang.reflect.Method m = Arrays.stream(
+                    com.mdtlabs.coreplatform.spiceservice.staticdata.service.impl.StaticDataServiceImpl.class
+                            .getDeclaredMethods())
+                    .filter(method -> name.equals(method.getName())
+                            && method.getParameterCount() == paramCount)
+                    .findFirst()
+                    .orElseThrow(() -> new IllegalStateException(name + " not found"));
+            m.setAccessible(true);
+            return (T) m.invoke(staticDataService, args);
+        } catch (java.lang.reflect.InvocationTargetException e) {
+            throw new RuntimeException(e.getCause());
+        } catch (Exception e) {
+            throw new RuntimeException(e);
+        }
+    }
+
+    // -----------------------------------------------------------------------
+    // userHasNoVillagesYet(UserResponseDTO, Set<VillageDTO>)
+    // -----------------------------------------------------------------------
+
+    @Test
+    void userHasNoVillagesYet_villagesAlreadyPopulated_returnsFalse() {
+        com.mdtlabs.coreplatform.commonservice.common.model.dto.VillageDTO v =
+                new com.mdtlabs.coreplatform.commonservice.common.model.dto.VillageDTO();
+        v.setId(1L);
+        Set<com.mdtlabs.coreplatform.commonservice.common.model.dto.VillageDTO> villages = new HashSet<>();
+        villages.add(v);
+
+        boolean result = invokePrivate("userHasNoVillagesYet", 2, new UserResponseDTO(), villages);
+
+        Assertions.assertFalse(result);
+    }
+
+    @Test
+    void userHasNoVillagesYet_nullUserResponse_returnsTrue() {
+        boolean result = invokePrivate("userHasNoVillagesYet", 2, null,
+                new HashSet<com.mdtlabs.coreplatform.commonservice.common.model.dto.VillageDTO>());
+        Assertions.assertTrue(result);
+    }
+
+    @Test
+    void userHasNoVillagesYet_userResponseWithNullVillages_returnsTrue() {
+        UserResponseDTO userResponse = new UserResponseDTO();
+        userResponse.setVillages(null);
+        boolean result = invokePrivate("userHasNoVillagesYet", 2, userResponse,
+                new HashSet<com.mdtlabs.coreplatform.commonservice.common.model.dto.VillageDTO>());
+        Assertions.assertTrue(result);
+    }
+
+    @Test
+    void userHasNoVillagesYet_userResponseWithEmptyVillages_returnsTrue() {
+        UserResponseDTO userResponse = new UserResponseDTO();
+        userResponse.setVillages(new ArrayList<>());
+        boolean result = invokePrivate("userHasNoVillagesYet", 2, userResponse,
+                new HashSet<com.mdtlabs.coreplatform.commonservice.common.model.dto.VillageDTO>());
+        Assertions.assertTrue(result);
+    }
+
+    @Test
+    void userHasNoVillagesYet_userResponseWithVillages_returnsFalse() {
+        com.mdtlabs.coreplatform.commonservice.common.model.dto.VillageDTO v =
+                new com.mdtlabs.coreplatform.commonservice.common.model.dto.VillageDTO();
+        v.setId(1L);
+        UserResponseDTO userResponse = new UserResponseDTO();
+        userResponse.setVillages(List.of(v));
+        boolean result = invokePrivate("userHasNoVillagesYet", 2, userResponse,
+                new HashSet<com.mdtlabs.coreplatform.commonservice.common.model.dto.VillageDTO>());
+        Assertions.assertFalse(result);
+    }
+
+    // -----------------------------------------------------------------------
+    // populateChiefdomScopedVillagesIfNeeded(UserContextDTO, UserResponseDTO, Set<VillageDTO>)
+    // -----------------------------------------------------------------------
+
+    private com.mdtlabs.coreplatform.commonservice.common.model.dto.UserContextDTO buildUserContext(String roleName) {
+        com.mdtlabs.coreplatform.commonservice.common.model.dto.UserContextDTO ctx =
+                new com.mdtlabs.coreplatform.commonservice.common.model.dto.UserContextDTO();
+        Country country = new Country();
+        country.setId(1L);
+        ctx.setCountry(country);
+        ctx.setClient("mob");
+        com.mdtlabs.coreplatform.commonservice.common.model.entity.Role role =
+                new com.mdtlabs.coreplatform.commonservice.common.model.entity.Role();
+        role.setName(roleName);
+        ctx.setRoles(List.of(role));
+        return ctx;
+    }
+
+    @Test
+    void populateChiefdomScopedVillagesIfNeeded_villagesAlreadyPopulated_returnsFalse() {
+        com.mdtlabs.coreplatform.commonservice.common.model.dto.UserContextDTO ctx =
+                buildUserContext(com.mdtlabs.coreplatform.commonservice.common.Constants.ROLE_HE);
+        UserResponseDTO userResponse = new UserResponseDTO();
+        com.mdtlabs.coreplatform.commonservice.common.model.dto.VillageDTO existing =
+                new com.mdtlabs.coreplatform.commonservice.common.model.dto.VillageDTO();
+        existing.setId(1L);
+        Set<com.mdtlabs.coreplatform.commonservice.common.model.dto.VillageDTO> villages = new HashSet<>();
+        villages.add(existing);
+
+        boolean result = invokePrivate("populateChiefdomScopedVillagesIfNeeded", 3,
+                ctx, userResponse, villages);
+
+        Assertions.assertFalse(result);
+    }
+
+    @Test
+    void populateChiefdomScopedVillagesIfNeeded_nullUserResponse_returnsFalse() {
+        com.mdtlabs.coreplatform.commonservice.common.model.dto.UserContextDTO ctx =
+                buildUserContext(com.mdtlabs.coreplatform.commonservice.common.Constants.ROLE_HE);
+
+        boolean result = invokePrivate("populateChiefdomScopedVillagesIfNeeded", 3,
+                ctx, null,
+                new HashSet<com.mdtlabs.coreplatform.commonservice.common.model.dto.VillageDTO>());
+
+        Assertions.assertFalse(result);
+    }
+
+    @Test
+    void populateChiefdomScopedVillagesIfNeeded_noChiefdomAssignments_returnsFalse() {
+        com.mdtlabs.coreplatform.commonservice.common.model.dto.UserContextDTO ctx =
+                buildUserContext(com.mdtlabs.coreplatform.commonservice.common.Constants.ROLE_HE);
+        UserResponseDTO userResponse = new UserResponseDTO();
+        userResponse.setChiefdoms(null);
+
+        boolean result = invokePrivate("populateChiefdomScopedVillagesIfNeeded", 3,
+                ctx, userResponse,
+                new HashSet<com.mdtlabs.coreplatform.commonservice.common.model.dto.VillageDTO>());
+
+        Assertions.assertFalse(result);
+    }
+
+    @Test
+    void populateChiefdomScopedVillagesIfNeeded_chiefdomsWithoutIds_returnsFalse() {
+        com.mdtlabs.coreplatform.commonservice.common.model.dto.UserContextDTO ctx =
+                buildUserContext(com.mdtlabs.coreplatform.commonservice.common.Constants.ROLE_HE);
+        UserResponseDTO userResponse = new UserResponseDTO();
+        com.mdtlabs.coreplatform.commonservice.common.model.dto.ChiefdomSummaryDTO blank =
+                new com.mdtlabs.coreplatform.commonservice.common.model.dto.ChiefdomSummaryDTO();
+        blank.setId(null);
+        userResponse.setChiefdoms(List.of(blank));
+
+        boolean result = invokePrivate("populateChiefdomScopedVillagesIfNeeded", 3,
+                ctx, userResponse,
+                new HashSet<com.mdtlabs.coreplatform.commonservice.common.model.dto.VillageDTO>());
+
+        Assertions.assertFalse(result);
+    }
+
+    @Test
+    void populateChiefdomScopedVillagesIfNeeded_nullCountry_returnsFalse() {
+        com.mdtlabs.coreplatform.commonservice.common.model.dto.UserContextDTO ctx =
+                buildUserContext(com.mdtlabs.coreplatform.commonservice.common.Constants.ROLE_HE);
+        ctx.setCountry(null);
+        UserResponseDTO userResponse = new UserResponseDTO();
+        com.mdtlabs.coreplatform.commonservice.common.model.dto.ChiefdomSummaryDTO c =
+                new com.mdtlabs.coreplatform.commonservice.common.model.dto.ChiefdomSummaryDTO();
+        c.setId(7L);
+        userResponse.setChiefdoms(List.of(c));
+
+        boolean result = invokePrivate("populateChiefdomScopedVillagesIfNeeded", 3,
+                ctx, userResponse,
+                new HashSet<com.mdtlabs.coreplatform.commonservice.common.model.dto.VillageDTO>());
+
+        Assertions.assertFalse(result);
+    }
+
+    @Test
+    void populateChiefdomScopedVillagesIfNeeded_nonHeWithChiefdoms_returnsFalse() {
+        com.mdtlabs.coreplatform.commonservice.common.model.dto.UserContextDTO ctx =
+                buildUserContext("OTHER");
+        UserResponseDTO userResponse = new UserResponseDTO();
+        com.mdtlabs.coreplatform.commonservice.common.model.dto.ChiefdomSummaryDTO c =
+                new com.mdtlabs.coreplatform.commonservice.common.model.dto.ChiefdomSummaryDTO();
+        c.setId(7L);
+        userResponse.setChiefdoms(List.of(c));
+
+        boolean result = invokePrivate("populateChiefdomScopedVillagesIfNeeded", 3,
+                ctx, userResponse,
+                new HashSet<com.mdtlabs.coreplatform.commonservice.common.model.dto.VillageDTO>());
+
+        Assertions.assertFalse(result);
+    }
+
+    @Test
+    void populateChiefdomScopedVillagesIfNeeded_heWithEmptyApiResponse_usesScopedPath() {
+        TestDataProvider.getStaticMock(com.mdtlabs.coreplatform.commonservice.common.Constants.ROLE_HE);
+        com.mdtlabs.coreplatform.commonservice.common.model.dto.UserContextDTO ctx =
+                UserContextHolder.getUserDto();
+        UserResponseDTO userResponse = new UserResponseDTO();
+        com.mdtlabs.coreplatform.commonservice.common.model.dto.ChiefdomSummaryDTO c =
+                new com.mdtlabs.coreplatform.commonservice.common.model.dto.ChiefdomSummaryDTO();
+        c.setId(7L);
+        userResponse.setChiefdoms(List.of(c));
+
+        when(adminServiceApiInterface.getVillagesByChiefdomIds(any(), any(), eq(1L), eq(List.of(7L))))
+                .thenReturn(List.of());
+
+        Set<com.mdtlabs.coreplatform.commonservice.common.model.dto.VillageDTO> villages =
+                new HashSet<>();
+        boolean result = invokePrivate("populateChiefdomScopedVillagesIfNeeded", 3,
+                ctx, userResponse, villages);
+
+        Assertions.assertTrue(result);
+        Assertions.assertTrue(villages.isEmpty());
+    }
+
+    @Test
+    void populateChiefdomScopedVillagesIfNeeded_apiReturnsVillages_populatesAndReturnsTrue() {
+        TestDataProvider.getStaticMock(com.mdtlabs.coreplatform.commonservice.common.Constants.ROLE_HE);
+        com.mdtlabs.coreplatform.commonservice.common.model.dto.UserContextDTO ctx =
+                UserContextHolder.getUserDto();
+        UserResponseDTO userResponse = new UserResponseDTO();
+        com.mdtlabs.coreplatform.commonservice.common.model.dto.ChiefdomSummaryDTO c =
+                new com.mdtlabs.coreplatform.commonservice.common.model.dto.ChiefdomSummaryDTO();
+        c.setId(7L);
+        userResponse.setChiefdoms(List.of(c));
+
+        com.mdtlabs.coreplatform.commonservice.common.model.dto.VillageDTO v =
+                new com.mdtlabs.coreplatform.commonservice.common.model.dto.VillageDTO();
+        v.setId(42L);
+        when(adminServiceApiInterface.getVillagesByChiefdomIds(any(), any(), eq(1L), eq(List.of(7L))))
+                .thenReturn(List.of(v));
+
+        Set<com.mdtlabs.coreplatform.commonservice.common.model.dto.VillageDTO> villages = new HashSet<>();
+        boolean result = invokePrivate("populateChiefdomScopedVillagesIfNeeded", 3,
+                ctx, userResponse, villages);
+
+        Assertions.assertTrue(result);
+        Assertions.assertEquals(1, villages.size());
+        Assertions.assertEquals(42L, villages.iterator().next().getId());
+    }
+
+    // -----------------------------------------------------------------------
+    // populateHealthFacilityScopedVillagesIfNeeded
+    // (UserContextDTO, UserResponseDTO, Set<VillageDTO>, List<HealthFacilityDTO>)
+    // -----------------------------------------------------------------------
+
+    @Test
+    void populateHealthFacilityScopedVillagesIfNeeded_villagesAlreadyPopulated_returnsFalse() {
+        com.mdtlabs.coreplatform.commonservice.common.model.dto.UserContextDTO ctx =
+                buildUserContext(com.mdtlabs.coreplatform.commonservice.common.Constants.ROLE_CHCP);
+        Set<com.mdtlabs.coreplatform.commonservice.common.model.dto.VillageDTO> villages = new HashSet<>();
+        com.mdtlabs.coreplatform.commonservice.common.model.dto.VillageDTO existing =
+                new com.mdtlabs.coreplatform.commonservice.common.model.dto.VillageDTO();
+        existing.setId(1L);
+        villages.add(existing);
+
+        boolean result = invokePrivate("populateHealthFacilityScopedVillagesIfNeeded", 4,
+                ctx, new UserResponseDTO(), villages, List.of());
+
+        Assertions.assertFalse(result);
+    }
+
+    @Test
+    void populateHealthFacilityScopedVillagesIfNeeded_userHasChiefdoms_returnsFalse() {
+        com.mdtlabs.coreplatform.commonservice.common.model.dto.UserContextDTO ctx =
+                buildUserContext(com.mdtlabs.coreplatform.commonservice.common.Constants.ROLE_CHCP);
+        UserResponseDTO userResponse = new UserResponseDTO();
+        com.mdtlabs.coreplatform.commonservice.common.model.dto.ChiefdomSummaryDTO c =
+                new com.mdtlabs.coreplatform.commonservice.common.model.dto.ChiefdomSummaryDTO();
+        c.setId(7L);
+        userResponse.setChiefdoms(List.of(c));
+
+        boolean result = invokePrivate("populateHealthFacilityScopedVillagesIfNeeded", 4,
+                ctx, userResponse,
+                new HashSet<com.mdtlabs.coreplatform.commonservice.common.model.dto.VillageDTO>(),
+                List.of());
+
+        Assertions.assertFalse(result);
+    }
+
+    @Test
+    void populateHealthFacilityScopedVillagesIfNeeded_notChcp_returnsFalse() {
+        com.mdtlabs.coreplatform.commonservice.common.model.dto.UserContextDTO ctx =
+                buildUserContext(com.mdtlabs.coreplatform.commonservice.common.Constants.ROLE_HE);
+
+        boolean result = invokePrivate("populateHealthFacilityScopedVillagesIfNeeded", 4,
+                ctx, new UserResponseDTO(),
+                new HashSet<com.mdtlabs.coreplatform.commonservice.common.model.dto.VillageDTO>(),
+                List.of());
+
+        Assertions.assertFalse(result);
+    }
+
+    @Test
+    void populateHealthFacilityScopedVillagesIfNeeded_emptyTenantHealthFacilities_returnsFalse() {
+        com.mdtlabs.coreplatform.commonservice.common.model.dto.UserContextDTO ctx =
+                buildUserContext(com.mdtlabs.coreplatform.commonservice.common.Constants.ROLE_CHCP);
+
+        boolean result = invokePrivate("populateHealthFacilityScopedVillagesIfNeeded", 4,
+                ctx, new UserResponseDTO(),
+                new HashSet<com.mdtlabs.coreplatform.commonservice.common.model.dto.VillageDTO>(),
+                new ArrayList<HealthFacilityDTO>());
+
+        Assertions.assertFalse(result);
+    }
+
+    @Test
+    void populateHealthFacilityScopedVillagesIfNeeded_nullTenantHealthFacilities_returnsFalse() {
+        com.mdtlabs.coreplatform.commonservice.common.model.dto.UserContextDTO ctx =
+                buildUserContext(com.mdtlabs.coreplatform.commonservice.common.Constants.ROLE_CHCP);
+
+        boolean result = invokePrivate("populateHealthFacilityScopedVillagesIfNeeded", 4,
+                ctx, new UserResponseDTO(),
+                new HashSet<com.mdtlabs.coreplatform.commonservice.common.model.dto.VillageDTO>(),
+                null);
+
+        Assertions.assertFalse(result);
+    }
+
+    @Test
+    void populateHealthFacilityScopedVillagesIfNeeded_healthFacilityWithNullLinkedVillages_usesScopedPath() {
+        com.mdtlabs.coreplatform.commonservice.common.model.dto.UserContextDTO ctx =
+                buildUserContext(com.mdtlabs.coreplatform.commonservice.common.Constants.ROLE_CHCP);
+        HealthFacilityDTO hf = new HealthFacilityDTO();
+        hf.setLinkedVillages(null);
+
+        boolean result = invokePrivate("populateHealthFacilityScopedVillagesIfNeeded", 4,
+                ctx, new UserResponseDTO(),
+                new HashSet<com.mdtlabs.coreplatform.commonservice.common.model.dto.VillageDTO>(),
+                List.of(hf));
+
+        Assertions.assertTrue(result);
+    }
+
+    @Test
+    void populateHealthFacilityScopedVillagesIfNeeded_healthFacilityWithLinkedVillages_populates() {
+        com.mdtlabs.coreplatform.commonservice.common.model.dto.UserContextDTO ctx =
+                buildUserContext(com.mdtlabs.coreplatform.commonservice.common.Constants.ROLE_CHCP);
+        com.mdtlabs.coreplatform.commonservice.common.model.dto.VillageDTO v =
+                new com.mdtlabs.coreplatform.commonservice.common.model.dto.VillageDTO();
+        v.setId(11L);
+        HealthFacilityDTO hf = new HealthFacilityDTO();
+        hf.setLinkedVillages(List.of(v));
+
+        Set<com.mdtlabs.coreplatform.commonservice.common.model.dto.VillageDTO> villages = new HashSet<>();
+        boolean result = invokePrivate("populateHealthFacilityScopedVillagesIfNeeded", 4,
+                ctx, new UserResponseDTO(), villages, List.of(hf));
+
+        Assertions.assertTrue(result);
+        Assertions.assertEquals(1, villages.size());
+        Assertions.assertEquals(11L, villages.iterator().next().getId());
+    }
+
+    // -----------------------------------------------------------------------
+    // setScopedVillagesAndSubVillages
+    // -----------------------------------------------------------------------
+
+    @Test
+    void setScopedVillagesAndSubVillages_emptyVillageIds_doesNotFetchSubVillages() {
+        TestDataProvider.getStaticMock();
+        com.mdtlabs.coreplatform.commonservice.common.model.dto.UserContextDTO ctx =
+                UserContextHolder.getUserDto();
+        com.mdtlabs.coreplatform.commonservice.common.model.dto.VillageDTO v =
+                new com.mdtlabs.coreplatform.commonservice.common.model.dto.VillageDTO();
+        v.setId(1L);
+        Set<com.mdtlabs.coreplatform.commonservice.common.model.dto.VillageDTO> villages = new HashSet<>();
+        villages.add(v);
+
+        UserResponseDTO userResponse = new UserResponseDTO();
+        userResponse.setVillages(null);
+        StaticUserDataResponseDTO response = new StaticUserDataResponseDTO();
+
+        invokePrivate("setScopedVillagesAndSubVillages", 5,
+                response, ctx, userResponse, villages, List.of());
+
+        Assertions.assertNotNull(response.getVillages());
+        Assertions.assertEquals(1, response.getVillages().size());
+        Assertions.assertEquals(1L, response.getVillages().get(0).getId());
+        assertNull(response.getSubVillages());
+        org.mockito.Mockito.verify(adminServiceApiInterface,
+                        org.mockito.Mockito.never())
+                .getSubVillagesByVillageIds(any(), any(), any());
+        Assertions.assertNotNull(userResponse.getVillages());
+    }
+
+    @Test
+    void setScopedVillagesAndSubVillages_withVillageIds_fetchesSubVillages() {
+        TestDataProvider.getStaticMock();
+        com.mdtlabs.coreplatform.commonservice.common.model.dto.UserContextDTO ctx =
+                UserContextHolder.getUserDto();
+        com.mdtlabs.coreplatform.commonservice.common.model.dto.VillageDTO v1 =
+                new com.mdtlabs.coreplatform.commonservice.common.model.dto.VillageDTO();
+        v1.setId(10L);
+        com.mdtlabs.coreplatform.commonservice.common.model.dto.VillageDTO v2 =
+                new com.mdtlabs.coreplatform.commonservice.common.model.dto.VillageDTO();
+        v2.setId(20L);
+        Set<com.mdtlabs.coreplatform.commonservice.common.model.dto.VillageDTO> villages = new HashSet<>();
+        villages.add(v1);
+        villages.add(v2);
+
+        UserResponseDTO userResponse = new UserResponseDTO();
+        StaticUserDataResponseDTO response = new StaticUserDataResponseDTO();
+
+        SubVillageDTO sub = new SubVillageDTO();
+        sub.setId(101L);
+        when(adminServiceApiInterface.getSubVillagesByVillageIds(any(), any(), anyList()))
+                .thenReturn(Map.of(10L, List.of(sub), 20L, List.of()));
+
+        invokePrivate("setScopedVillagesAndSubVillages", 5,
+                response, ctx, userResponse, villages, List.of(10L, 20L));
+
+        Assertions.assertNotNull(response.getVillages());
+        Assertions.assertEquals(2, response.getVillages().size());
+        Assertions.assertNotNull(response.getSubVillages());
+        Assertions.assertEquals(1, response.getSubVillages().size());
+        Assertions.assertEquals(101L, response.getSubVillages().get(0).getId());
+    }
+
+    @Test
+    void setScopedVillagesAndSubVillages_userResponseAlreadyHasVillages_notOverwritten() {
+        TestDataProvider.getStaticMock();
+        com.mdtlabs.coreplatform.commonservice.common.model.dto.UserContextDTO ctx =
+                UserContextHolder.getUserDto();
+        com.mdtlabs.coreplatform.commonservice.common.model.dto.VillageDTO existing =
+                new com.mdtlabs.coreplatform.commonservice.common.model.dto.VillageDTO();
+        existing.setId(99L);
+        UserResponseDTO userResponse = new UserResponseDTO();
+        userResponse.setVillages(List.of(existing));
+
+        com.mdtlabs.coreplatform.commonservice.common.model.dto.VillageDTO scoped =
+                new com.mdtlabs.coreplatform.commonservice.common.model.dto.VillageDTO();
+        scoped.setId(33L);
+        Set<com.mdtlabs.coreplatform.commonservice.common.model.dto.VillageDTO> villages = new HashSet<>();
+        villages.add(scoped);
+        StaticUserDataResponseDTO response = new StaticUserDataResponseDTO();
+
+        invokePrivate("setScopedVillagesAndSubVillages", 5,
+                response, ctx, userResponse, villages, List.of());
+
+        Assertions.assertEquals(1, response.getVillages().size());
+        Assertions.assertEquals(33L, response.getVillages().get(0).getId());
+        Assertions.assertEquals(1, userResponse.getVillages().size());
+        Assertions.assertEquals(99L, userResponse.getVillages().get(0).getId());
+    }
+
+    @Test
+    void setScopedVillagesAndSubVillages_subVillagesApiReturnsEmptyMap_responseUntouched() {
+        TestDataProvider.getStaticMock();
+        com.mdtlabs.coreplatform.commonservice.common.model.dto.UserContextDTO ctx =
+                UserContextHolder.getUserDto();
+        com.mdtlabs.coreplatform.commonservice.common.model.dto.VillageDTO v =
+                new com.mdtlabs.coreplatform.commonservice.common.model.dto.VillageDTO();
+        v.setId(1L);
+        Set<com.mdtlabs.coreplatform.commonservice.common.model.dto.VillageDTO> villages = new HashSet<>();
+        villages.add(v);
+        UserResponseDTO userResponse = new UserResponseDTO();
+        StaticUserDataResponseDTO response = new StaticUserDataResponseDTO();
+
+        when(adminServiceApiInterface.getSubVillagesByVillageIds(any(), any(), eq(List.of(1L))))
+                .thenReturn(Map.of());
+
+        invokePrivate("setScopedVillagesAndSubVillages", 5,
+                response, ctx, userResponse, villages, List.of(1L));
+
+        Assertions.assertNotNull(response.getVillages());
+        assertNull(response.getSubVillages());
+    }
+
+    // -----------------------------------------------------------------------
+    // isHe / isChcp role helpers
+    // -----------------------------------------------------------------------
+
+    @Test
+    void isHe_userWithHeRole_returnsTrue() {
+        com.mdtlabs.coreplatform.commonservice.common.model.dto.UserContextDTO ctx =
+                buildUserContext(com.mdtlabs.coreplatform.commonservice.common.Constants.ROLE_HE);
+        boolean result = invokePrivate("isHe", 1, ctx);
+        Assertions.assertTrue(result);
+    }
+
+    @Test
+    void isHe_userWithOtherRole_returnsFalse() {
+        com.mdtlabs.coreplatform.commonservice.common.model.dto.UserContextDTO ctx =
+                buildUserContext("OTHER");
+        boolean result = invokePrivate("isHe", 1, ctx);
+        Assertions.assertFalse(result);
+    }
+
+    @Test
+    void isChcp_userWithChcpRole_returnsTrue() {
+        com.mdtlabs.coreplatform.commonservice.common.model.dto.UserContextDTO ctx =
+                buildUserContext(com.mdtlabs.coreplatform.commonservice.common.Constants.ROLE_CHCP);
+        boolean result = invokePrivate("isChcp", 1, ctx);
+        Assertions.assertTrue(result);
+    }
+
+    @Test
+    void isChcp_userWithOtherRole_returnsFalse() {
+        com.mdtlabs.coreplatform.commonservice.common.model.dto.UserContextDTO ctx =
+                buildUserContext("OTHER");
+        boolean result = invokePrivate("isChcp", 1, ctx);
+        Assertions.assertFalse(result);
+    }
+
+    @Test
+    void isHe_userWithNullRoles_returnsFalse() {
+        com.mdtlabs.coreplatform.commonservice.common.model.dto.UserContextDTO ctx =
+                new com.mdtlabs.coreplatform.commonservice.common.model.dto.UserContextDTO();
+        ctx.setRoles(null);
+        boolean result = invokePrivate("isHe", 1, ctx);
+        Assertions.assertFalse(result);
     }
 
 }

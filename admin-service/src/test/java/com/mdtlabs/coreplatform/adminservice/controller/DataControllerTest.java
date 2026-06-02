@@ -462,4 +462,65 @@ class DataControllerTest {
         assertNotNull(response);
         assertEquals(divisions, response);
     }
+
+    @Test
+    void getDistrictsByIds_delegatesToService() {
+        Long countryId = 1L;
+        List<Long> districtIds = List.of(10L, 20L);
+        List<DistrictDTO> districts = List.of(new DistrictDTO());
+        when(dataService.getDistrictsByIds(countryId, districtIds)).thenReturn(districts);
+
+        List<DistrictDTO> response = dataController.getDistrictsByIds(countryId, districtIds);
+
+        assertNotNull(response);
+        assertEquals(districts, response);
+    }
+
+    @Test
+    void getChiefdomsByIds_delegatesToService() {
+        Long countryId = 1L;
+        List<Long> chiefdomIds = List.of(10L, 20L);
+        List<ChiefdomDTO> chiefdoms = List.of(new ChiefdomDTO());
+        when(dataService.getChiefdomsByIds(countryId, chiefdomIds)).thenReturn(chiefdoms);
+
+        List<ChiefdomDTO> response = dataController.getChiefdomsByIds(countryId, chiefdomIds);
+
+        assertNotNull(response);
+        assertEquals(chiefdoms, response);
+    }
+
+    @Test
+    void getVillagesByChiefdomIds_nullList_returnsEmpty() {
+        List<VillageDTO> response = dataController.getVillagesByChiefdomIds(1L, null);
+
+        assertNotNull(response);
+        Assertions.assertTrue(response.isEmpty());
+    }
+
+    @Test
+    void getVillagesByChiefdomIds_emptyList_returnsEmpty() {
+        List<VillageDTO> response = dataController.getVillagesByChiefdomIds(1L, Collections.emptyList());
+
+        assertNotNull(response);
+        Assertions.assertTrue(response.isEmpty());
+    }
+
+    @Test
+    void getVillagesByChiefdomIds_delegatesToDataService() {
+        Long countryId = 1L;
+        List<Long> chiefdomIds = List.of(5L, 6L);
+        List<VillageDTO> villages = List.of(new VillageDTO());
+        when(dataService.getVillages(org.mockito.ArgumentMatchers.any(DataRequestDTO.class)))
+                .thenReturn(villages);
+
+        List<VillageDTO> response = dataController.getVillagesByChiefdomIds(countryId, chiefdomIds);
+
+        assertNotNull(response);
+        assertEquals(villages, response);
+        org.mockito.ArgumentCaptor<DataRequestDTO> captor =
+                org.mockito.ArgumentCaptor.forClass(DataRequestDTO.class);
+        org.mockito.Mockito.verify(dataService).getVillages(captor.capture());
+        assertEquals(countryId, captor.getValue().getCountryId());
+        assertEquals(chiefdomIds, captor.getValue().getChiefdomIds());
+    }
 }
