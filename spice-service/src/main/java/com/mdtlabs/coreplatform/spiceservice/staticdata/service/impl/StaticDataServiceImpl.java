@@ -7,6 +7,7 @@ import static com.mdtlabs.coreplatform.commonservice.common.Constants.ROLE_NURSE
 import static com.mdtlabs.coreplatform.commonservice.common.Constants.ROLE_PROGRAM_ORGANIZER;
 import static com.mdtlabs.coreplatform.commonservice.common.Constants.ROLE_SHASTIYA_KORMI;
 import static com.mdtlabs.coreplatform.commonservice.common.Constants.ROLE_HE;
+import static com.mdtlabs.coreplatform.commonservice.common.Constants.ROLE_CHCP;
 
 import com.mdtlabs.coreplatform.commonservice.common.contexts.AppTypesContextHolder;
 import com.mdtlabs.coreplatform.commonservice.common.contexts.SelectedAppTypeContextHolder;
@@ -303,6 +304,13 @@ public class StaticDataServiceImpl implements StaticDataService {
         // userResponse.getChiefdoms(). All existing roles that already have villages
         // here are unaffected because this method is a no-op when villages are present.
         boolean chiefdomScopedFallback = populateChiefdomScopedVillagesIfNeeded(userDTO, userResponse, villages);
+        // Health-facility-scoped fallback: for facility-bound roles (e.g. CHCP) that
+        // have no user_village and no user_chiefdom rows, derive the village footprint
+        // from the linked villages of the user's tenant health facilities. Strictly
+        // role-gated so other roles preserve their legacy behavior.
+        boolean facilityScopedFallback = !chiefdomScopedFallback
+                && populateHealthFacilityScopedVillagesIfNeeded(userDTO, userResponse, villages, tenantHealthFacilities);
+        boolean scopedFallback = chiefdomScopedFallback || facilityScopedFallback;
         List<Long> villageIds = resolveVillageIds(userResponse, villages);
         Long countryId = userDTO.getCountry().getId();
         if (villageIds.isEmpty()) {
@@ -331,11 +339,11 @@ public class StaticDataServiceImpl implements StaticDataService {
                             CommonUtil.getAuthToken(), userDTO.getClient(), chiefdomIdsForNearest);
         }
         response.setNearestHealthFacilities(healthFacilities);
-        if (chiefdomScopedFallback) {
-            // Chiefdom-fallback users (e.g. HE) already have their scoped villages
-            // collected in {@code villages}. Bypass the legacy non-COMMUNITY branch in
-            // setVillagesAndSubVillages which would otherwise overwrite this scope with
-            // every village in the country.
+        if (scopedFallback) {
+            // Scoped-fallback users (HE via chiefdom, CHCP via health facility) already
+            // have their scoped villages collected in {@code villages}. Bypass the
+            // legacy non-COMMUNITY branch in setVillagesAndSubVillages which would
+            // otherwise overwrite this scope with every village in the country.
             setChiefdomScopedVillagesAndSubVillages(response, userDTO, userResponse, villages, villageIds);
         } else {
             setVillagesAndSubVillages(response, userDTO, userResponse, villageIds);
@@ -563,6 +571,58 @@ public class StaticDataServiceImpl implements StaticDataService {
     }
 
     /**
+     * Populates {@code villages} from the user's tenant health-facility links when the
+     * user has no other source of villages. Used for facility-bound roles such as
+     * CHCP that have no {@code user_village} and no {@code user_chiefdom} rows but
+     * are linked to a health facility whose {@code linkedVillages} define the scope.
+     * <p>
+     * Returns {@code true} only when this fallback actually fired and added villages,
+     * so the caller can use a scoped path for villages/sub-villages instead of the
+     * country-wide fallback in the non-COMMUNITY branch of
+     * {@link #setVillagesAndSubVillages}.
+     * <p>
+     * Strict guards keep this a no-op for every other path:
+     * <ul>
+     *   <li>{@code villages} already populated (SK/Nurse via HF linked villages).</li>
+     *   <li>User has direct {@code user_village} rows.</li>
+     *   <li>User has {@code user_chiefdom} rows (covered by the chiefdom fallback).</li>
+     *   <li>User isn't CHCP (other roles preserve their legacy behavior).</li>
+     *   <li>No tenant health facilities.</li>
+     * </ul>
+     */
+    private boolean populateHealthFacilityScopedVillagesIfNeeded(UserContextDTO userDTO, UserResponseDTO userResponse,
+                                                                  Set<VillageDTO> villages,
+                                                                  List<HealthFacilityDTO> tenantHealthFacilities) {
+        if (!villages.isEmpty()) {
+            return false;
+        }
+        if (userResponse != null && userResponse.getVillages() != null
+                && !userResponse.getVillages().isEmpty()) {
+            return false;
+        }
+        if (userResponse != null && userResponse.getChiefdoms() != null
+                && !userResponse.getChiefdoms().isEmpty()) {
+            return false;
+        }
+        if (!isChcp(userDTO)) {
+            return false;
+        }
+        if (tenantHealthFacilities == null || tenantHealthFacilities.isEmpty()) {
+            return false;
+        }
+        boolean added = false;
+        for (HealthFacilityDTO healthFacility : tenantHealthFacilities) {
+            if (healthFacility == null || healthFacility.getLinkedVillages() == null) {
+                continue;
+            }
+            if (villages.addAll(healthFacility.getLinkedVillages())) {
+                added = true;
+            }
+        }
+        return added;
+    }
+
+    /**
      * Variant of {@link #setVillagesAndSubVillages} for the chiefdom-scoped fallback.
      * <p>
      * Uses the chiefdom-derived {@code villages} working set as the authoritative
@@ -674,6 +734,10 @@ public class StaticDataServiceImpl implements StaticDataService {
 
     private boolean isHe(UserContextDTO userDTO) {
         return userMatchesAnyRoleName(userDTO, List.of(ROLE_HE));
+    }
+
+    private boolean isChcp(UserContextDTO userDTO) {
+        return userMatchesAnyRoleName(userDTO, List.of(ROLE_CHCP));
     }
 
     private void populateShasthyaKormisIfProgramOrFieldOrganizer(StaticUserDataResponseDTO response,
