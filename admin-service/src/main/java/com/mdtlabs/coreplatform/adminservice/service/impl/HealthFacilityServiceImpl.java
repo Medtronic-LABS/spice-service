@@ -27,6 +27,7 @@ import com.mdtlabs.coreplatform.adminservice.model.dto.RequestDTO;
 import com.mdtlabs.coreplatform.adminservice.model.dto.HealthFacilityFilterDTO;
 import com.mdtlabs.coreplatform.adminservice.repository.HealthFacilityRepository;
 import com.mdtlabs.coreplatform.adminservice.repository.VillageRepository;
+import com.mdtlabs.coreplatform.adminservice.util.SuperUserGuard;
 import com.mdtlabs.coreplatform.adminservice.service.ClinicalWorkflowService;
 import com.mdtlabs.coreplatform.adminservice.service.HealthFacilityService;
 import com.mdtlabs.coreplatform.adminservice.shasthyashebika.service.ShasthyaShebikaService;
@@ -66,13 +67,14 @@ public class HealthFacilityServiceImpl implements HealthFacilityService {
     public final OrganizationRepository organizationRepository;
     private final ModelMapper modelMapper;
     private final ShasthyaShebikaService shasthyaShebikaService;
+    private final SuperUserGuard superUserGuard;
 
     @Autowired
     public HealthFacilityServiceImpl(VillageRepository villageRepository, HealthFacilityRepository healthFacilityRepository,
                                      UserServiceApiInterface userServiceApiInterface, ClinicalWorkflowService clinicalWorkflowService,
                                      FhirServiceApiInterface fhirServiceApiInterface, OrganizationUtil organizationUtil,
                                      ModelMapper modelMapper, OrganizationRepository organizationRepository,
-                                     ShasthyaShebikaService shasthyaShebikaService) {
+                                     ShasthyaShebikaService shasthyaShebikaService, SuperUserGuard superUserGuard) {
         this.villageRepository = villageRepository;
         this.healthFacilityRepository = healthFacilityRepository;
         this.userServiceApiInterface = userServiceApiInterface;
@@ -82,6 +84,7 @@ public class HealthFacilityServiceImpl implements HealthFacilityService {
         this.organizationRepository = organizationRepository;
         this.modelMapper = modelMapper;
         this.shasthyaShebikaService = shasthyaShebikaService;
+        this.superUserGuard = superUserGuard;
     }
 
     /**
@@ -228,6 +231,7 @@ public class HealthFacilityServiceImpl implements HealthFacilityService {
      * {@inheritDoc}
      */
     public UserResponseDTO deleteHealthFacilityAdmin(SearchRequestDTO request) {
+        superUserGuard.assertNotSuperUserTarget(request.getId());
         List<HealthFacility> healthFacilities = null;
         if (!Objects.isNull(request.getTenantIds()) && !request.getTenantIds().isEmpty()) {
             healthFacilities = healthFacilityRepository.findByTenantIdInAndIsDeleted(
@@ -243,6 +247,7 @@ public class HealthFacilityServiceImpl implements HealthFacilityService {
      * {@inheritDoc}
      */
     public UserResponseDTO deactivateHealthFacilityAdmin(SearchRequestDTO request) {
+        superUserGuard.assertNotSuperUserTarget(request.getId());
         return userServiceApiInterface.deactivateAdmin(CommonUtil.getAuthToken(), CommonUtil.getAuthCookie(),
                 UserContextHolder.getUserDto().getClient(), request).getBody();
     }

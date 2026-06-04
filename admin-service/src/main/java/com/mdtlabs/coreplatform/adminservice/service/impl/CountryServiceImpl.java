@@ -13,6 +13,7 @@ import org.springframework.stereotype.Service;
 import com.mdtlabs.coreplatform.adminservice.apiinterface.UserServiceApiInterface;
 import com.mdtlabs.coreplatform.adminservice.repository.CountryRepository;
 import com.mdtlabs.coreplatform.adminservice.service.CountryService;
+import com.mdtlabs.coreplatform.adminservice.util.SuperUserGuard;
 import com.mdtlabs.coreplatform.commonservice.common.CommonUtil;
 import com.mdtlabs.coreplatform.commonservice.common.contexts.UserContextHolder;
 import com.mdtlabs.coreplatform.commonservice.common.exception.BadRequestException;
@@ -39,11 +40,14 @@ public class CountryServiceImpl implements CountryService {
 
     private final CountryRepository countryRepository;
     private final UserServiceApiInterface userServiceApiInterface;
+    private final SuperUserGuard superUserGuard;
 
     @Autowired
-    public CountryServiceImpl(CountryRepository countryRepository, UserServiceApiInterface userServiceApiInterface) {
+    public CountryServiceImpl(CountryRepository countryRepository, UserServiceApiInterface userServiceApiInterface,
+            SuperUserGuard superUserGuard) {
         this.countryRepository = countryRepository;
         this.userServiceApiInterface = userServiceApiInterface;
+        this.superUserGuard = superUserGuard;
     }
 
     /**
@@ -80,6 +84,7 @@ public class CountryServiceImpl implements CountryService {
      * {@inheritDoc}
      */
     public UserResponseDTO removeAdmin(SearchRequestDTO request) {
+        superUserGuard.assertNotSuperUserTarget(request.getId());
         return userServiceApiInterface.removeAdmin(CommonUtil.getAuthToken(), CommonUtil.getAuthCookie(), UserContextHolder.getUserDto().getClient(), request).getBody();
     }
 

@@ -3,7 +3,12 @@ package com.mdtlabs.coreplatform.adminservice.service;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.Mockito.doNothing;
+import static org.mockito.Mockito.doThrow;
 import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.never;
+import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
 import java.util.ArrayList;
@@ -25,12 +30,14 @@ import org.springframework.http.ResponseEntity;
 import com.mdtlabs.coreplatform.adminservice.apiinterface.UserServiceApiInterface;
 import com.mdtlabs.coreplatform.adminservice.repository.CountryRepository;
 import com.mdtlabs.coreplatform.adminservice.service.impl.CountryServiceImpl;
+import com.mdtlabs.coreplatform.adminservice.util.SuperUserGuard;
 import com.mdtlabs.coreplatform.adminservice.util.TestDataProvider;
 import com.mdtlabs.coreplatform.commonservice.common.CommonUtil;
 import com.mdtlabs.coreplatform.commonservice.common.Constants;
 import com.mdtlabs.coreplatform.commonservice.common.contexts.UserContextHolder;
 import com.mdtlabs.coreplatform.commonservice.common.exception.BadRequestException;
 import com.mdtlabs.coreplatform.commonservice.common.exception.DataConflictException;
+import com.mdtlabs.coreplatform.commonservice.common.exception.DataNotAcceptableException;
 import com.mdtlabs.coreplatform.commonservice.common.exception.DataNotFoundException;
 import com.mdtlabs.coreplatform.commonservice.common.model.dto.CountryDTO;
 import com.mdtlabs.coreplatform.commonservice.common.model.dto.CountryRequestDTO;
@@ -51,6 +58,9 @@ class CountryServiceTest {
 
     @Mock
     UserServiceApiInterface userServiceApiInterface;
+
+    @Mock
+    SuperUserGuard superUserGuard;
 
     @Test
     void createCountry() {
@@ -104,12 +114,23 @@ class CountryServiceTest {
         TestDataProvider.init();
         TestDataProvider.getStaticMock();
 
+        doNothing().when(superUserGuard).assertNotSuperUserTarget(requestDTO.getId());
         when(userServiceApiInterface.removeAdmin(CommonUtil.getAuthToken(), CommonUtil.getAuthCookie(), UserContextHolder.getUserDto().getClient(),
                 requestDTO)).thenReturn(responseEntity);
 
         UserResponseDTO responseDTO =countryService.removeAdmin(requestDTO);
         assertNotNull(responseDTO);
         TestDataProvider.cleanUp();
+    }
+
+    @Test
+    void testRemoveAdmin_SuperUser_ThrowsException() {
+        SearchRequestDTO requestDTO = TestDataProvider.getSearchRequestDTO();
+        doThrow(new DataNotAcceptableException(2036))
+                .when(superUserGuard).assertNotSuperUserTarget(requestDTO.getId());
+
+        assertThrows(DataNotAcceptableException.class, () -> countryService.removeAdmin(requestDTO));
+        verify(userServiceApiInterface, never()).removeAdmin(any(), any(), any(), any());
     }
 
     @Test

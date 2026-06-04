@@ -46,6 +46,7 @@ import com.mdtlabs.coreplatform.adminservice.model.dto.HealthFacilityDTO;
 import com.mdtlabs.coreplatform.adminservice.model.dto.HealthFacilityFilterDTO;
 import com.mdtlabs.coreplatform.adminservice.model.dto.RequestDTO;
 import com.mdtlabs.coreplatform.adminservice.repository.HealthFacilityRepository;
+import com.mdtlabs.coreplatform.adminservice.util.SuperUserGuard;
 import com.mdtlabs.coreplatform.adminservice.repository.VillageRepository;
 import com.mdtlabs.coreplatform.adminservice.service.impl.HealthFacilityServiceImpl;
 import com.mdtlabs.coreplatform.adminservice.shasthyashebika.service.ShasthyaShebikaService;
@@ -70,6 +71,7 @@ import com.mdtlabs.coreplatform.commonservice.common.model.entity.Village;
 import com.mdtlabs.coreplatform.commonservice.common.repository.OrganizationRepository;
 import com.mdtlabs.coreplatform.commonservice.common.model.dto.CommonRequestDTO;
 import com.mdtlabs.coreplatform.commonservice.common.exception.DataConflictException;
+import com.mdtlabs.coreplatform.commonservice.common.exception.DataNotAcceptableException;
 import com.mdtlabs.coreplatform.commonservice.common.model.entity.Country;
 
 @ExtendWith(MockitoExtension.class)
@@ -105,6 +107,9 @@ class HealthFacilityServiceTest {
 
     @Mock
     ShasthyaShebikaService shasthyaShebikaService;
+
+    @Mock
+    SuperUserGuard superUserGuard;
 
     @Test
     void isPostalCodeUnique_returnsTrue_whenPostalCodeNullOrBlank() {
@@ -381,6 +386,7 @@ class HealthFacilityServiceTest {
         TestDataProvider.init();
         TestDataProvider.getStaticMock();
 
+        doNothing().when(superUserGuard).assertNotSuperUserTarget(requestDTO.getId());
         when(userServiceApiInterface.removeAdmin(CommonUtil.getAuthToken(), CommonUtil.getAuthCookie(), UserContextHolder.getUserDto().getClient(), requestDTO)).thenReturn(responseEntity);
 
         UserResponseDTO responseDTO =healthFacilityService.deleteHealthFacilityAdmin(requestDTO);
@@ -393,6 +399,28 @@ class HealthFacilityServiceTest {
         responseDTO =healthFacilityService.deleteHealthFacilityAdmin(requestDTO);
         assertNotNull(responseDTO);
         TestDataProvider.cleanUp();
+    }
+
+    @Test
+    void testDeleteAdmin_SuperUser_ThrowsException() {
+        SearchRequestDTO requestDTO = TestDataProvider.getSearchRequestDTO();
+        doThrow(new DataNotAcceptableException(2036))
+                .when(superUserGuard).assertNotSuperUserTarget(requestDTO.getId());
+
+        assertThrows(DataNotAcceptableException.class,
+                () -> healthFacilityService.deleteHealthFacilityAdmin(requestDTO));
+        verify(userServiceApiInterface, never()).removeAdmin(any(), any(), any(), any());
+    }
+
+    @Test
+    void testDeactivateAdmin_SuperUser_ThrowsException() {
+        SearchRequestDTO requestDTO = TestDataProvider.getSearchRequestDTO();
+        doThrow(new DataNotAcceptableException(2036))
+                .when(superUserGuard).assertNotSuperUserTarget(requestDTO.getId());
+
+        assertThrows(DataNotAcceptableException.class,
+                () -> healthFacilityService.deactivateHealthFacilityAdmin(requestDTO));
+        verify(userServiceApiInterface, never()).deactivateAdmin(any(), any(), any(), any());
     }
 
     @Test
@@ -1203,6 +1231,8 @@ class HealthFacilityServiceTest {
 
             // Setup static mocks
             TestDataProvider.getStaticMock();
+
+            doNothing().when(superUserGuard).assertNotSuperUserTarget(request.getId());
 
             // When
             when(userServiceApiInterface.deactivateAdmin(
