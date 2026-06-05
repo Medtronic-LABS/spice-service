@@ -83,6 +83,14 @@ public interface FollowUpService {
     List<FollowUpDTO> getFollowUpList(RequestDTO request);
 
     /**
+     * Retrieves all call-register follow-ups for a single household member.
+     *
+     * @param memberId RelatedPerson FHIR id
+     * @return follow-up records for the member
+     */
+    List<FollowUpDTO> getFollowUpsByMemberId(String memberId);
+
+    /**
      * Retrieves the follow-up criteria based on the provided request.
      * <p>
      * This method fetches the follow-up criteria based on the details specified in the {@link RequestDTO} object.

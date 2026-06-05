@@ -38,6 +38,7 @@ import com.mdtlabs.coreplatform.spiceservice.common.dto.PatientDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.PatientDetailsDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.PatientRequestDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.AssessmentHistoryItemDTO;
+import com.mdtlabs.coreplatform.spiceservice.common.dto.MemberDetailsResponseDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.BioDataDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.PregnancyDetailsDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.PregnancyInfo;
@@ -315,6 +316,46 @@ public class PatientServiceImpl implements PatientService {
             skip += limit;
         } while (true);
         return new ArrayList<>(itemsByEncounterId.values());
+    }
+
+    @Override
+    public MemberDetailsResponseDTO getMemberDetails(RequestDTO request) {
+        String memberId = requireMemberId(request);
+        HouseholdMemberDTO member = fetchMemberById(memberId);
+        MemberDetailsResponseDTO response = new MemberDetailsResponseDTO();
+        response.setMember(member);
+        response.setFollowUps(followUpService.getFollowUpsByMemberId(memberId));
+        response.setPregnancyInfos(fetchPregnancyInfosByMember(memberId));
+        RequestDTO historyRequest = new RequestDTO();
+        historyRequest.setMemberId(memberId);
+        response.setAssessmentHistory(getMemberAssessmentHistory(historyRequest));
+        return response;
+    }
+
+    private String requireMemberId(RequestDTO request) {
+        if (Objects.isNull(request) || Objects.isNull(request.getMemberId()) || request.getMemberId().isBlank()) {
+            throw new BadRequestException(3000);
+        }
+        return request.getMemberId();
+    }
+
+    private HouseholdMemberDTO fetchMemberById(String memberId) {
+        RequestDTO memberRequest = new RequestDTO();
+        memberRequest.setMemberId(memberId);
+        HouseholdMemberDTO member = fhirServiceApiInterface.getHouseholdMemberById(
+                CommonUtil.getAuthToken(), CommonUtil.getClient(), memberRequest);
+        if (Objects.isNull(member)) {
+            throw new DataNotFoundException(1007);
+        }
+        return member;
+    }
+
+    private List<PregnancyInfo> fetchPregnancyInfosByMember(String memberId) {
+        RequestDTO pregnancyRequest = new RequestDTO();
+        pregnancyRequest.setMemberId(memberId);
+        List<PregnancyInfo> pregnancyInfos = fhirServiceApiInterface.getPregnancyInfoByMember(
+                CommonUtil.getAuthToken(), CommonUtil.getClient(), pregnancyRequest);
+        return Objects.nonNull(pregnancyInfos) ? pregnancyInfos : List.of();
     }
 
     /**

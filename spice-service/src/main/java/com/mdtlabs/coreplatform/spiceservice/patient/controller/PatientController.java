@@ -26,6 +26,7 @@ import com.mdtlabs.coreplatform.spiceservice.common.dto.DiagnosisDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.DiagnosisDTO.DiseaseDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.PatientDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.AssessmentHistoryItemDTO;
+import com.mdtlabs.coreplatform.spiceservice.common.dto.MemberDetailsResponseDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.PregnancyDetailsDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.PregnancyInfo;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.ReferralDetailsDTO;
@@ -318,6 +319,17 @@ public class PatientController {
     @PostMapping("/member-assessment-history")
     public List<AssessmentHistoryItemDTO> getMemberAssessmentHistory(@RequestBody RequestDTO request) {
         return patientService.getMemberAssessmentHistory(request);
+    }
+
+    /**
+     * Fetches member profile, follow-ups, pregnancy info, and assessment history for one household member.
+     *
+     * @param request request with memberId (RelatedPerson FHIR id)
+     * @return aggregated member details
+     */
+    @PostMapping("/member-details")
+    public MemberDetailsResponseDTO getMemberDetails(@RequestBody RequestDTO request) {
+        return patientService.getMemberDetails(request);
     }
 
     /**
