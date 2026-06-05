@@ -302,4 +302,20 @@ class PatientControllerTest {
         Assertions.assertNotNull(response);
         Assertions.assertFalse(response.isEmpty());
     }
+
+    @Test
+    void getMemberDetails() {
+        RequestDTO requestDTO = new RequestDTO();
+        requestDTO.setMemberId("member-1");
+        MemberDetailsResponseDTO details = new MemberDetailsResponseDTO();
+        HouseholdMemberDTO member = new HouseholdMemberDTO();
+        member.setId("member-1");
+        details.setMember(member);
+
+        when(patientService.getMemberDetails(requestDTO)).thenReturn(details);
+
+        MemberDetailsResponseDTO response = patientController.getMemberDetails(requestDTO);
+        Assertions.assertNotNull(response.getMember());
+        Assertions.assertEquals("member-1", response.getMember().getId());
+    }
 }

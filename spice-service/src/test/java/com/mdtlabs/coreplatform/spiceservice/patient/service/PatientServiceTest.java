@@ -6,6 +6,7 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
+import com.mdtlabs.coreplatform.commonservice.common.exception.BadRequestException;
 import com.mdtlabs.coreplatform.commonservice.common.exception.DataNotAcceptableException;
 import com.mdtlabs.coreplatform.commonservice.common.exception.DataNotFoundException;
 import com.mdtlabs.coreplatform.commonservice.common.model.entity.HealthFacility;
@@ -567,6 +568,58 @@ class PatientServiceTest {
         TestDataProvider.cleanUp();
         Assertions.assertEquals(1, response.size());
         Assertions.assertEquals("encounter-1", response.get(0).getEncounterId());
+    }
+
+    @Test
+    void getMemberDetails() {
+        TestDataProvider.init();
+        RequestDTO requestDTO = new RequestDTO();
+        requestDTO.setMemberId("member-1");
+        HouseholdMemberDTO member = new HouseholdMemberDTO();
+        member.setId("member-1");
+        FollowUpDTO followUp = new FollowUpDTO();
+        PregnancyInfo pregnancyInfo = new PregnancyInfo();
+        pregnancyInfo.setHouseholdMemberId("member-1");
+        AssessmentHistoryItemDTO historyItem = new AssessmentHistoryItemDTO();
+        historyItem.setEncounterId("enc-1");
+
+        TestDataProvider.getStaticMock();
+        when(fhirServiceApiInterface.getHouseholdMemberById(anyString(), anyString(), any(RequestDTO.class)))
+                .thenReturn(member);
+        when(followUpService.getFollowUpsByMemberId("member-1")).thenReturn(List.of(followUp));
+        when(fhirServiceApiInterface.getPregnancyInfoByMember(anyString(), anyString(), any(RequestDTO.class)))
+                .thenReturn(List.of(pregnancyInfo));
+        when(fhirServiceApiInterface.getMemberAssessmentHistory(anyString(), anyString(), any(RequestDTO.class)))
+                .thenReturn(List.of(historyItem))
+                .thenReturn(Collections.emptyList());
+
+        MemberDetailsResponseDTO response = patientService.getMemberDetails(requestDTO);
+
+        TestDataProvider.cleanUp();
+        Assertions.assertNotNull(response.getMember());
+        Assertions.assertEquals(1, response.getFollowUps().size());
+        Assertions.assertEquals(1, response.getPregnancyInfos().size());
+        Assertions.assertEquals(1, response.getAssessmentHistory().size());
+    }
+
+    @Test
+    void getMemberDetails_blankMemberId_throwsBadRequest() {
+        RequestDTO requestDTO = new RequestDTO();
+        requestDTO.setMemberId(" ");
+        Assertions.assertThrows(BadRequestException.class, () -> patientService.getMemberDetails(requestDTO));
+    }
+
+    @Test
+    void getMemberDetails_memberNotFound_throwsDataNotFound() {
+        TestDataProvider.init();
+        RequestDTO requestDTO = new RequestDTO();
+        requestDTO.setMemberId("missing");
+        TestDataProvider.getStaticMock();
+        when(fhirServiceApiInterface.getHouseholdMemberById(anyString(), anyString(), any(RequestDTO.class)))
+                .thenReturn(null);
+
+        Assertions.assertThrows(DataNotFoundException.class, () -> patientService.getMemberDetails(requestDTO));
+        TestDataProvider.cleanUp();
     }
 
     @Test

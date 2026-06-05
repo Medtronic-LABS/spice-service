@@ -13,6 +13,7 @@ import com.mdtlabs.coreplatform.spiceservice.common.dto.PatientDetailsDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.PatientRequestDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.PregnancyDetailsDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.AssessmentHistoryItemDTO;
+import com.mdtlabs.coreplatform.spiceservice.common.dto.MemberDetailsResponseDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.BioDataDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.PregnancyInfo;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.ReferralDetailsDTO;
@@ -151,6 +152,14 @@ public interface PatientService {
      * @return flat list of assessment history items tagged with householdMemberId
      */
     List<AssessmentHistoryItemDTO> getMemberAssessmentHistory(RequestDTO request);
+
+    /**
+     * Fetches member profile, follow-ups, pregnancy info, and assessment history for one household member.
+     *
+     * @param request request with memberId (RelatedPerson FHIR id)
+     * @return aggregated member details
+     */
+    MemberDetailsResponseDTO getMemberDetails(RequestDTO request);
 
     /**
      * Retrieves the latest pregnancy details of a patient.

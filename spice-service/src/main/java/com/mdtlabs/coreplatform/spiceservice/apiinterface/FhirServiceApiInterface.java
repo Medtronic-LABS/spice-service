@@ -865,6 +865,19 @@ public interface FhirServiceApiInterface {
     public List<PregnancyInfo> getPregnancyInfoByVillages(@RequestHeader("Authorization") String token, @RequestHeader("client") String client, @RequestBody RequestDTO requestDTO) throws FeignException;
 
     /**
+     * Gets pregnancy information for a single household member (all episodes).
+     *
+     * @param token      auth token
+     * @param client     auth client
+     * @param requestDTO request with memberId
+     * @return pregnancy info list for the member
+     * @throws FeignException on remote error
+     */
+    @PostMapping("/patient/pregnancy/info-by-member")
+    List<PregnancyInfo> getPregnancyInfoByMember(@RequestHeader("Authorization") String token,
+            @RequestHeader("client") String client, @RequestBody RequestDTO requestDTO) throws FeignException;
+
+    /**
      * Gets member assessment history for all members in the given villages.
      *
      * @param token     auth token

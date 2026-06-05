@@ -216,6 +216,22 @@ class FollowUpServiceTest {
     }
 
     @Test
+    void getFollowUpsByMemberId() {
+        List<CallRegister> callRegisters = List.of(TestDataProvider.getCallRegister());
+        when(callRegisterRepository.findByMemberIdAndIsDeletedFalse(TestConstants.STRING_ONE)).thenReturn(callRegisters);
+        when(mapper.map(any(), any())).thenReturn(new FollowUpDTO());
+
+        List<FollowUpDTO> response = followUpService.getFollowUpsByMemberId(TestConstants.STRING_ONE);
+
+        Assertions.assertEquals(1, response.size());
+    }
+
+    @Test
+    void getFollowUpsByMemberId_blankMemberId_returnsEmpty() {
+        Assertions.assertTrue(followUpService.getFollowUpsByMemberId("").isEmpty());
+    }
+
+    @Test
     void getFollowUpCriteria() {
         //given
         RequestDTO requestDTO = TestDataProvider.getRequestDTO();

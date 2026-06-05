@@ -419,11 +419,8 @@ public class FollowUpServiceImpl implements FollowUpService {
      * {@inheritDoc}
      */
     public List<FollowUpDTO> getFollowUpList(RequestDTO request) {
-        ModelMapper mapper = new ModelMapper();
-       
-        List<FollowUpDTO> followUpList = new ArrayList<>();
         if (Objects.isNull(request.getVillageIds()) || request.getVillageIds().isEmpty()) {
-            return followUpList;
+            return new ArrayList<>();
         }
         Date householdVisitDate = DateUtil.addDaysToCurrentDate(Constants.SEVEN);
         Date referralDate = DateUtil.addDaysToCurrentDate(Constants.TWO);
@@ -431,12 +428,31 @@ public class FollowUpServiceImpl implements FollowUpService {
         List<CallRegister> callRegisters = callRegisterRepository.findByVillageIds(request.getVillageIds(),
                 householdVisitDate, referralDate, medicalReviewDate, request.getLastSyncTime(),
                 request.getCurrentSyncTime(), Objects.isNull(request.getLastSyncTime()) ? Boolean.FALSE : null);
+        return mapCallRegistersToFollowUps(callRegisters);
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    @Override
+    public List<FollowUpDTO> getFollowUpsByMemberId(String memberId) {
+        if (Objects.isNull(memberId) || memberId.isBlank()) {
+            return new ArrayList<>();
+        }
+        return mapCallRegistersToFollowUps(callRegisterRepository.findByMemberIdAndIsDeletedFalse(memberId));
+    }
+
+    private List<FollowUpDTO> mapCallRegistersToFollowUps(List<CallRegister> callRegisters) {
+        ModelMapper mapper = new ModelMapper();
+        List<FollowUpDTO> followUpList = new ArrayList<>();
         callRegisters.forEach(callRegister -> {
             FollowUpDTO followUp = mapper.map(callRegister, FollowUpDTO.class);
-            followUp.setSuccessfulAttempts(callRegister.getCallRegisterDetail().stream()
-                    .filter(callRegisterDetail -> callRegisterDetail.getStatus().equals(CallStatus.SUCCESSFUL)).count());
-            followUp.setUnsuccessfulAttempts(callRegister.getCallRegisterDetail().stream()
-                    .filter(callRegisterDetail -> callRegisterDetail.getStatus().equals(CallStatus.UNSUCCESSFUL)).count());
+            if (Objects.nonNull(callRegister.getCallRegisterDetail())) {
+                followUp.setSuccessfulAttempts(callRegister.getCallRegisterDetail().stream()
+                        .filter(detail -> CallStatus.SUCCESSFUL.equals(detail.getStatus())).count());
+                followUp.setUnsuccessfulAttempts(callRegister.getCallRegisterDetail().stream()
+                        .filter(detail -> CallStatus.UNSUCCESSFUL.equals(detail.getStatus())).count());
+            }
             followUpList.add(followUp);
         });
         return followUpList;
