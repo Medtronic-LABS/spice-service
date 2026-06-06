@@ -102,6 +102,9 @@ public class RequestDTO {
     private String comments;
 
     private String roleName;
+
+    /** Optional FHIR Practitioner id (Encounter participant) for assessment-history filtering. */
+    private String practitionerId;
     
     private String patientVisitId;
 

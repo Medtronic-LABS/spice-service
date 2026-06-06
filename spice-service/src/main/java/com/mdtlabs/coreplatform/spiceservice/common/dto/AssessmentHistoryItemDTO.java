@@ -16,6 +16,7 @@ public class AssessmentHistoryItemDTO implements Serializable {
     private static final long serialVersionUID = 1L;
 
     private String householdMemberId;
+    private String practitionerId;
     private Date visitDate;
     private String serviceProvided;
     private String referralStatus;
