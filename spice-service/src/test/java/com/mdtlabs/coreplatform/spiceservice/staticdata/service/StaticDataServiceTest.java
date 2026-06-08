@@ -1145,7 +1145,7 @@ class StaticDataServiceTest {
 
         //when
         TestDataProvider.getStaticMock();
-        when(modelMapper.map(eq(menu), eq(MenuDTO.class))).thenReturn(expectedMenuDTO);
+        when(modelMapper.map(menu, MenuDTO.class)).thenReturn(expectedMenuDTO);
 
         //then
         MenuDTO actualMenuDTO = staticDataService.getMenu(searchRequestDTO);

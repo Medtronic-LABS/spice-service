@@ -9,6 +9,8 @@ import java.util.Map;
 import com.mdtlabs.coreplatform.commonservice.common.exception.BadRequestException;
 import com.mdtlabs.coreplatform.commonservice.common.exception.DataNotAcceptableException;
 import com.mdtlabs.coreplatform.commonservice.common.exception.DataNotFoundException;
+import com.mdtlabs.coreplatform.commonservice.common.model.dto.UserResponseDTO;
+import com.mdtlabs.coreplatform.commonservice.common.model.dto.VillageDTO;
 import com.mdtlabs.coreplatform.commonservice.common.model.entity.HealthFacility;
 import com.mdtlabs.coreplatform.commonservice.common.model.entity.PatientTransfer;
 import com.mdtlabs.coreplatform.commonservice.common.model.entity.WgsData;
@@ -27,6 +29,7 @@ import org.mockito.Mockito;
 import org.mockito.junit.jupiter.MockitoExtension;
 import org.mockito.junit.jupiter.MockitoSettings;
 import org.mockito.quality.Strictness;
+import org.springframework.http.ResponseEntity;
 
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyDouble;
@@ -38,6 +41,7 @@ import com.mdtlabs.coreplatform.commonservice.common.CommonUtil;
 import com.mdtlabs.coreplatform.commonservice.common.exception.SpiceValidation;
 import com.mdtlabs.coreplatform.spiceservice.apiinterface.AdminServiceApiInterface;
 import com.mdtlabs.coreplatform.spiceservice.apiinterface.FhirServiceApiInterface;
+import com.mdtlabs.coreplatform.spiceservice.apiinterface.UserServiceApiInterface;
 import com.mdtlabs.coreplatform.spiceservice.common.Constants;
 import com.mdtlabs.coreplatform.spiceservice.common.TestConstants;
 import com.mdtlabs.coreplatform.spiceservice.common.TestDataProvider;
@@ -81,11 +85,15 @@ class PatientServiceTest {
     @Mock
     private PatientStatusService patientStatusService;
 
+    @Mock
+    private UserServiceApiInterface userServiceApiInterface;
+
     @Test
     void searchPatient() {
         //given
         TestDataProvider.init();
         PatientRequestDTO patientRequestDTO = new PatientRequestDTO();
+        patientRequestDTO.setAppType(Constants.NON_COMMUNITY);
         patientRequestDTO.setDistrictId(TestConstants.ONE);
 
         //when
@@ -99,6 +107,31 @@ class PatientServiceTest {
         Assertions.assertNotNull(response);
         patientRequestDTO.setDistrictId(null);
         Assertions.assertThrows(SpiceValidation.class, () -> patientService.searchPatient(patientRequestDTO));
+        TestDataProvider.cleanUp();
+    }
+
+    @Test
+    void searchPatientForCommunityUsesUserVillages() {
+        //given
+        TestDataProvider.init();
+        PatientRequestDTO patientRequestDTO = new PatientRequestDTO();
+        patientRequestDTO.setAppType(Constants.COMMUNITY);
+        VillageDTO village = TestDataProvider.getVillage();
+        UserResponseDTO userResponse = new UserResponseDTO();
+        userResponse.setVillages(List.of(village));
+
+        //when
+        TestDataProvider.getStaticMock();
+        when(userServiceApiInterface.getUserVillages(CommonUtil.getAuthToken(), CommonUtil.getClient(), TestConstants.ONE))
+                .thenReturn(ResponseEntity.ok(userResponse));
+        when(fhirServiceApiInterface.searchPatient(CommonUtil.getAuthToken(), CommonUtil.getClient(), patientRequestDTO))
+                .thenReturn(new HashMap<String, Object>());
+
+        //then
+        Map<String, Object> response = patientService.searchPatient(patientRequestDTO);
+        Assertions.assertNotNull(response);
+        Assertions.assertEquals(List.of(village.getId()), patientRequestDTO.getVillageIds());
+        verify(adminServiceApiInterface, never()).getVillageByDistrict(anyString(), anyString(), any());
         TestDataProvider.cleanUp();
     }
 

@@ -12,20 +12,27 @@ import java.util.Optional;
 import java.util.Set;
 import java.util.stream.Collectors;
 
+import static com.mdtlabs.coreplatform.commonservice.common.Constants.NON_COMMUNITY_ROLES;
+
 import com.mdtlabs.coreplatform.commonservice.common.CommonUtil;
 import com.mdtlabs.coreplatform.commonservice.common.annotations.ConfigureAppType;
+import com.mdtlabs.coreplatform.commonservice.common.contexts.UserContextHolder;
 import com.mdtlabs.coreplatform.commonservice.common.contexts.SelectedAppTypeContextHolder;
 import com.mdtlabs.coreplatform.commonservice.common.exception.BadRequestException;
 import com.mdtlabs.coreplatform.commonservice.common.exception.DataNotAcceptableException;
 import com.mdtlabs.coreplatform.commonservice.common.exception.DataNotFoundException;
 import com.mdtlabs.coreplatform.commonservice.common.exception.SpiceValidation;
 import com.mdtlabs.coreplatform.commonservice.common.logger.Logger;
+import com.mdtlabs.coreplatform.commonservice.common.model.dto.RoleDTO;
+import com.mdtlabs.coreplatform.commonservice.common.model.dto.UserContextDTO;
+import com.mdtlabs.coreplatform.commonservice.common.model.dto.UserResponseDTO;
 import com.mdtlabs.coreplatform.commonservice.common.model.dto.VillageDTO;
 import com.mdtlabs.coreplatform.commonservice.common.model.entity.HealthFacility;
 import com.mdtlabs.coreplatform.commonservice.common.model.entity.PatientTransfer;
 import com.mdtlabs.coreplatform.commonservice.common.model.entity.WgsData;
 import com.mdtlabs.coreplatform.spiceservice.apiinterface.AdminServiceApiInterface;
 import com.mdtlabs.coreplatform.spiceservice.apiinterface.FhirServiceApiInterface;
+import com.mdtlabs.coreplatform.spiceservice.apiinterface.UserServiceApiInterface;
 import com.mdtlabs.coreplatform.spiceservice.common.Constants;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.ConfirmDiagnosisDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.DiagnosisDTO;
@@ -91,9 +98,11 @@ public class PatientServiceImpl implements PatientService {
 
     private final RxBuddyServiceImpl rxBuddyService;
 
+    private final UserServiceApiInterface userServiceApiInterface;
+
     public PatientServiceImpl(FhirServiceApiInterface fhirServiceApiInterface, AdminServiceApiInterface adminServiceApiInterface, FollowUpService followUpService, CallRegisterRepository callRegisterRepository, WgsDataRepository wgsDataRepository,
                               PatientTransferRepository patientTransferRepository, PatientStatusService patientStatusService,
-                              RxBuddyServiceImpl rxBuddyService) {
+                              RxBuddyServiceImpl rxBuddyService, UserServiceApiInterface userServiceApiInterface) {
         this.fhirServiceApiInterface = fhirServiceApiInterface;
         this.adminServiceApiInterface = adminServiceApiInterface;
         this.followUpService = followUpService;
@@ -102,6 +111,7 @@ public class PatientServiceImpl implements PatientService {
         this.patientTransferRepository = patientTransferRepository;
         this.rxBuddyService = rxBuddyService;
         this.patientStatusService = patientStatusService;
+        this.userServiceApiInterface = userServiceApiInterface;
     }
 
     /**
@@ -112,6 +122,38 @@ public class PatientServiceImpl implements PatientService {
      */
     @Override
     public Map<String, Object> searchPatient(PatientRequestDTO patientRequestDTO) {
+        if (isAppTypeBlank(patientRequestDTO.getAppType())) {
+            patientRequestDTO.setAppType(isNonCommunityRole() ? Constants.NON_COMMUNITY : Constants.COMMUNITY);
+        }
+        if (Constants.NON_COMMUNITY.equalsIgnoreCase(patientRequestDTO.getAppType())) {
+            setNonCommunityVillageIds(patientRequestDTO);
+        } else {
+            // Community users are not district-scoped; restrict the search to the villages
+            // directly allocated to the logged-in user.
+            patientRequestDTO.setVillageIds(getCommunityUserVillageIds());
+        }
+        return fhirServiceApiInterface.searchPatient(CommonUtil.getAuthToken(), CommonUtil.getClient(), patientRequestDTO);
+    }
+
+    /**
+     * Determines whether the logged-in user belongs to a non-community (facility) role.
+     * Used to decide the QR search target (Patient vs RelatedPerson) independently of the
+     * app type sent from mobile, which is unreliable for misconfigured users.
+     *
+     * @return true if the user has a non-community/facility role (e.g. NURSE)
+     */
+    private boolean isAppTypeBlank(String appType) {
+        return Objects.isNull(appType) || appType.isBlank();
+    }
+
+    /**
+     * Resolves the district (from the request tenant's health facility when present) and scopes
+     * the search to every village in that district for facility (non-community) users.
+     *
+     * @param patientRequestDTO the search request to populate with district-scoped village ids
+     * @throws SpiceValidation when the district cannot be determined
+     */
+    private void setNonCommunityVillageIds(PatientRequestDTO patientRequestDTO) {
         if (Objects.nonNull(patientRequestDTO.getTenantId())) {
             HealthFacility healthFacility = adminServiceApiInterface.getHealthFacilitiy(CommonUtil.getAuthToken(), CommonUtil.getTenantId(), patientRequestDTO.getTenantId());
             if (Objects.nonNull(healthFacility)) {
@@ -124,7 +166,41 @@ public class PatientServiceImpl implements PatientService {
         List<VillageDTO> villages = adminServiceApiInterface.getVillageByDistrict(CommonUtil.getAuthToken(), CommonUtil.getClient(),
                 Map.of(Constants.DISTRICT_ID, patientRequestDTO.getDistrictId()));
         patientRequestDTO.setVillageIds(villages.stream().map(VillageDTO::getId).toList());
-        return fhirServiceApiInterface.searchPatient(CommonUtil.getAuthToken(), CommonUtil.getClient(), patientRequestDTO);
+    }
+
+    /**
+     * Resolves the village ids directly allocated to the logged-in community user so the
+     * search is scoped to their villages instead of an entire district.
+     *
+     * @return the user's allocated village ids, or an empty list when none are assigned
+     */
+    private List<Long> getCommunityUserVillageIds() {
+        UserContextDTO user = UserContextHolder.getUserDto();
+        if (Objects.isNull(user) || Objects.isNull(user.getId())) {
+            return List.of();
+        }
+        UserResponseDTO userResponse = userServiceApiInterface
+                .getUserVillages(CommonUtil.getAuthToken(), CommonUtil.getClient(), user.getId())
+                .getBody();
+        if (Objects.isNull(userResponse) || Objects.isNull(userResponse.getVillages())) {
+            return List.of();
+        }
+        return userResponse.getVillages().stream()
+                .map(VillageDTO::getId)
+                .filter(Objects::nonNull)
+                .distinct()
+                .toList();
+    }
+
+    private boolean isNonCommunityRole() {
+        UserContextDTO user = UserContextHolder.getUserDto();
+        if (Objects.isNull(user) || Objects.isNull(user.getRoles())) {
+            return false;
+        }
+        return user.getRoles().stream()
+                .map(RoleDTO::getName)
+                .filter(Objects::nonNull)
+                .anyMatch(NON_COMMUNITY_ROLES::contains);
     }
 
     /**
