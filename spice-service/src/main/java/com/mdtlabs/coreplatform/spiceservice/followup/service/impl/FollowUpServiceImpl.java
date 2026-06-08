@@ -36,7 +36,9 @@ import com.mdtlabs.coreplatform.commonservice.common.exception.DataNotFoundExcep
 import com.mdtlabs.coreplatform.commonservice.common.model.dto.ResponseListDTO;
 import com.mdtlabs.coreplatform.commonservice.common.util.DateUtil;
 import com.mdtlabs.coreplatform.commonservice.common.util.Pagination;
+import com.mdtlabs.coreplatform.commonservice.common.logger.Logger;
 import com.mdtlabs.coreplatform.commonservice.common.util.StringUtil;
+import org.apache.commons.lang3.StringUtils;
 import com.mdtlabs.coreplatform.spiceservice.apiinterface.FhirServiceApiInterface;
 import com.mdtlabs.coreplatform.spiceservice.common.Constants;
 import com.mdtlabs.coreplatform.spiceservice.common.FieldConstants;
@@ -455,7 +457,38 @@ public class FollowUpServiceImpl implements FollowUpService {
             }
             followUpList.add(followUp);
         });
+        enrichReferralFacilityTypes(followUpList);
         return followUpList;
+    }
+
+    private void enrichReferralFacilityTypes(List<FollowUpDTO> followUpList) {
+        List<String> encounterIds = followUpList.stream()
+                .map(FollowUpDTO::getEncounterId)
+                .filter(StringUtils::isNotBlank)
+                .distinct()
+                .toList();
+        if (encounterIds.isEmpty()) {
+            return;
+        }
+        try {
+            Map<String, String> referralFacilityTypesByEncounter = fhirServiceApiInterface
+                    .getReferralFacilityTypesByEncounterIds(CommonUtil.getAuthToken(), CommonUtil.getClient(),
+                            encounterIds);
+            if (referralFacilityTypesByEncounter == null || referralFacilityTypesByEncounter.isEmpty()) {
+                return;
+            }
+            followUpList.forEach(followUp -> {
+                if (StringUtils.isNotBlank(followUp.getEncounterId())) {
+                    String referralFacilityType = referralFacilityTypesByEncounter.get(followUp.getEncounterId());
+                    if (StringUtils.isNotBlank(referralFacilityType)) {
+                        followUp.setReferralFacilityType(referralFacilityType);
+                    }
+                }
+            });
+        } catch (Exception exception) {
+            Logger.logError(StringUtil.concatString("Failed to enrich referral facility types for follow-ups: ",
+                    exception.getMessage()));
+        }
     }
 
     /**

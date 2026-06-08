@@ -199,20 +199,137 @@ class FollowUpServiceTest {
 
     @Test
     void getFollowUpList() {
-        //given
-        RequestDTO requestDTO = new RequestDTO();
-        Calendar calendar = Calendar.getInstance();
+        RequestDTO requestDTO = buildFollowUpListRequest();
+        CallRegister callRegister = TestDataProvider.getCallRegister();
+        when(callRegisterRepository.findByVillageIds(any(), any(), any(), any(), any(), any(), any()))
+                .thenReturn(List.of(callRegister));
+        when(fhirServiceApiInterface.getReferralFacilityTypesByEncounterIds(anyString(), anyString(), any()))
+                .thenReturn(Collections.emptyMap());
 
-        requestDTO.setVillageIds(List.of(new String[]{"123", "234"}));
-        requestDTO.setCurrentSyncTime(calendar.getTime());
-        List<CallRegister> callRegisters = List.of(TestDataProvider.getCallRegister());
-        //when
-        when(callRegisterRepository.findByVillageIds(any(), any(), any(), any(), any(), any(), any())).thenReturn(callRegisters);
-        when(mapper.map(any(), any())).thenReturn(new FollowUpDTO());
-
-        //then
         List<FollowUpDTO> response = followUpService.getFollowUpList(requestDTO);
+
         Assertions.assertNotNull(response);
+        Assertions.assertFalse(response.isEmpty());
+    }
+
+    @Test
+    void getFollowUpList_enrichesReferralFacilityTypeFromFhir() {
+        RequestDTO requestDTO = buildFollowUpListRequest();
+        CallRegister callRegister = TestDataProvider.getCallRegister();
+        callRegister.setEncounterId("499013");
+        when(callRegisterRepository.findByVillageIds(any(), any(), any(), any(), any(), any(), any()))
+                .thenReturn(List.of(callRegister));
+        when(fhirServiceApiInterface.getReferralFacilityTypesByEncounterIds(eq("BearerTest"), eq("mob"),
+                eq(List.of("499013"))))
+                .thenReturn(Map.of("499013", "Upazila Health Complex"));
+
+        List<FollowUpDTO> response = followUpService.getFollowUpList(requestDTO);
+
+        Assertions.assertEquals(1, response.size());
+        Assertions.assertEquals("Upazila Health Complex", response.get(0).getReferralFacilityType());
+        Assertions.assertEquals("499013", response.get(0).getEncounterId());
+    }
+
+    @Test
+    void getFollowUpList_doesNotCallFhir_whenVillageIdsEmpty() {
+        RequestDTO requestDTO = new RequestDTO();
+        requestDTO.setVillageIds(Collections.emptyList());
+
+        List<FollowUpDTO> response = followUpService.getFollowUpList(requestDTO);
+
+        Assertions.assertTrue(response.isEmpty());
+        verify(fhirServiceApiInterface, never()).getReferralFacilityTypesByEncounterIds(anyString(), anyString(), any());
+        verify(callRegisterRepository, never()).findByVillageIds(any(), any(), any(), any(), any(), any(), any());
+    }
+
+    @Test
+    void getFollowUpList_doesNotCallFhir_whenVillageIdsNull() {
+        RequestDTO requestDTO = new RequestDTO();
+        requestDTO.setVillageIds(null);
+
+        List<FollowUpDTO> response = followUpService.getFollowUpList(requestDTO);
+
+        Assertions.assertTrue(response.isEmpty());
+        verify(fhirServiceApiInterface, never()).getReferralFacilityTypesByEncounterIds(anyString(), anyString(), any());
+    }
+
+    @Test
+    void getFollowUpList_skipsEnrichment_whenFhirReturnsEmptyMap() {
+        RequestDTO requestDTO = buildFollowUpListRequest();
+        CallRegister callRegister = TestDataProvider.getCallRegister();
+        when(callRegisterRepository.findByVillageIds(any(), any(), any(), any(), any(), any(), any()))
+                .thenReturn(List.of(callRegister));
+        when(fhirServiceApiInterface.getReferralFacilityTypesByEncounterIds(anyString(), anyString(), any()))
+                .thenReturn(Collections.emptyMap());
+
+        List<FollowUpDTO> response = followUpService.getFollowUpList(requestDTO);
+
+        Assertions.assertEquals(1, response.size());
+        Assertions.assertNull(response.get(0).getReferralFacilityType());
+    }
+
+    @Test
+    void getFollowUpList_returnsFollowUps_whenFhirThrowsException() {
+        RequestDTO requestDTO = buildFollowUpListRequest();
+        CallRegister callRegister = TestDataProvider.getCallRegister();
+        when(callRegisterRepository.findByVillageIds(any(), any(), any(), any(), any(), any(), any()))
+                .thenReturn(List.of(callRegister));
+        doThrow(new RuntimeException("FHIR unavailable"))
+                .when(fhirServiceApiInterface)
+                .getReferralFacilityTypesByEncounterIds(anyString(), anyString(), any());
+
+        List<FollowUpDTO> response = followUpService.getFollowUpList(requestDTO);
+
+        Assertions.assertEquals(1, response.size());
+        Assertions.assertNull(response.get(0).getReferralFacilityType());
+        Assertions.assertEquals(TestConstants.STRING_ONE, response.get(0).getEncounterId());
+    }
+
+    @Test
+    void getFollowUpList_doesNotCallFhir_whenEncounterIdsBlank() {
+        RequestDTO requestDTO = buildFollowUpListRequest();
+        CallRegister callRegister = TestDataProvider.getCallRegister();
+        callRegister.setEncounterId("   ");
+        when(callRegisterRepository.findByVillageIds(any(), any(), any(), any(), any(), any(), any()))
+                .thenReturn(List.of(callRegister));
+
+        List<FollowUpDTO> response = followUpService.getFollowUpList(requestDTO);
+
+        Assertions.assertEquals(1, response.size());
+        Assertions.assertNull(response.get(0).getReferralFacilityType());
+        verify(fhirServiceApiInterface, never()).getReferralFacilityTypesByEncounterIds(anyString(), anyString(), any());
+    }
+
+    @Test
+    void getFollowUpList_enrichesMultipleFollowUps() {
+        RequestDTO requestDTO = buildFollowUpListRequest();
+        CallRegister first = TestDataProvider.getCallRegister();
+        first.setEncounterId("enc-1");
+        CallRegister second = TestDataProvider.getCallRegister();
+        second.setId(2L);
+        second.setEncounterId("enc-2");
+        when(callRegisterRepository.findByVillageIds(any(), any(), any(), any(), any(), any(), any()))
+                .thenReturn(List.of(first, second));
+        when(fhirServiceApiInterface.getReferralFacilityTypesByEncounterIds(eq("BearerTest"), eq("mob"),
+                argThat(ids -> ids.size() == 2 && ids.containsAll(List.of("enc-1", "enc-2")))))
+                .thenReturn(Map.of("enc-1", "Facility A", "enc-2", "Facility B"));
+
+        List<FollowUpDTO> response = followUpService.getFollowUpList(requestDTO);
+
+        Assertions.assertEquals(2, response.size());
+        Assertions.assertEquals("Facility A",
+                response.stream().filter(f -> "enc-1".equals(f.getEncounterId())).findFirst().orElseThrow()
+                        .getReferralFacilityType());
+        Assertions.assertEquals("Facility B",
+                response.stream().filter(f -> "enc-2".equals(f.getEncounterId())).findFirst().orElseThrow()
+                        .getReferralFacilityType());
+    }
+
+    private static RequestDTO buildFollowUpListRequest() {
+        RequestDTO requestDTO = new RequestDTO();
+        requestDTO.setVillageIds(List.of("123", "234"));
+        requestDTO.setCurrentSyncTime(Calendar.getInstance().getTime());
+        return requestDTO;
     }
 
     @Test

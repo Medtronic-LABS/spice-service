@@ -1711,6 +1711,19 @@ public interface FhirServiceApiInterface {
                                         @RequestHeader("client") String client, AssessmentDTO assessmentDTO);
 
     /**
+     * Batch-reads referral facility type from FHIR for the given encounter ids.
+     *
+     * @param token         authorization token
+     * @param client        client header
+     * @param encounterIds  encounter id list
+     * @return map of encounter id to referral facility type
+     */
+    @PostMapping("/assessment/referral-facility-types")
+    Map<String, String> getReferralFacilityTypesByEncounterIds(@RequestHeader("Authorization") String token,
+                                                               @RequestHeader("client") String client,
+                                                               @RequestBody List<String> encounterIds);
+
+    /**
      * <p>
      * Saves a Patient's mental health related questions and its related answers.
      * </p>
