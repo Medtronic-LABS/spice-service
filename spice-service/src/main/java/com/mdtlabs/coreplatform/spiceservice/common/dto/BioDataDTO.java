@@ -86,6 +86,8 @@ public class BioDataDTO {
 
     private String encounterReference;
 
+    private String houseNumber;
+
     @Data
     public static class DataDTO {
 

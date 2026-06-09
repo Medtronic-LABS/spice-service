@@ -79,4 +79,11 @@ public class PatientDTO {
     private String healthFacilityId;
 
     private String chiefdomId;
+
+    private Double height;
+
+    private Double weight;
+
+    private Double bmi;
+
 }

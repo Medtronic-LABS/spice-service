@@ -59,6 +59,8 @@ public class HealthFacilityDTO {
 
         private Long districtId;
 
+        private Boolean isDistrictChiefdom;
+
     }
 
     @Data
