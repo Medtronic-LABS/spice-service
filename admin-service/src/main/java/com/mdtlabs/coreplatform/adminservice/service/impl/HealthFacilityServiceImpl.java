@@ -180,45 +180,73 @@ public class HealthFacilityServiceImpl implements HealthFacilityService {
     public HealthFacility updateHealthFacility(HealthFacilityRequestDTO request) {
         ModelMapper mapper = new ModelMapper();
         mapper.getConfiguration().setPropertyCondition(Conditions.isNotNull());
-        HealthFacility healthFacility = healthFacilityRepository.findByIdAndTenantIdAndIsDeletedAndIsActive(request.getId(), request.getTenantId(), false, true);
+        HealthFacility healthFacility = healthFacilityRepository.findByIdAndTenantIdAndIsDeletedAndIsActive(
+                request.getId(), request.getTenantId(), false, true);
         if (Objects.isNull(healthFacility)) {
             throw new DataNotFoundException(27007);
         }
         geoScopeService.assertHealthFacilityAccessible(healthFacility);
         mapper.map(request, healthFacility);
-        if (request.getDistrict() != null || request.getChiefdom() != null) {
-            Long districtId = request.getDistrict() != null ? request.getDistrict().getId()
-                    : (healthFacility.getDistrict() != null ? healthFacility.getDistrict().getId() : null);
-            Long chiefdomId = request.getChiefdom() != null ? request.getChiefdom().getId()
-                    : (healthFacility.getChiefdom() != null ? healthFacility.getChiefdom().getId() : null);
-            geoScopeService.assertDistrictAndChiefdomAccessible(districtId, chiefdomId);
-        }
-        if (!Objects.isNull(request.getLinkedVillageIds()) && !request.getLinkedVillageIds().isEmpty()) {
-            List<Village> villages = villageRepository.findByIdInAndIsDeletedAndIsActive(request.getLinkedVillageIds(), false, true);
-            healthFacility.setLinkedVillages(villages);
-        }
-        if (!Objects.isNull(request.getClinicalWorkflowIds()) && !request.getClinicalWorkflowIds().isEmpty()) {
-            List<Long> workflowIds = new ArrayList<>();
-            workflowIds.addAll(request.getClinicalWorkflowIds());
-            if (!Objects.isNull(request.getCustomizedWorkflowIds()) && !request.getCustomizedWorkflowIds().isEmpty()) {
-                workflowIds.addAll(request.getCustomizedWorkflowIds());
-            }
-            List<ClinicalWorkflow> clinicalWorkflows = clinicalWorkflowService.getWorkflowsByIds(workflowIds);
-            List<ClinicalWorkflow> healthFacilityclinicalWorkflows = clinicalWorkflows.stream().filter(workflow ->
-                    workflow.getModuleType().equals(Constants.CLINICAL)).collect(Collectors.toList());
-            List<ClinicalWorkflow> healthFacilitycustomizedWorkflows = clinicalWorkflows.stream().filter(workflow ->
-                    workflow.getModuleType().equals(Constants.CUSTOMIZED)).collect(Collectors.toList());
-            healthFacility.setClinicalWorkflows(healthFacilityclinicalWorkflows);
-            if (!healthFacilitycustomizedWorkflows.isEmpty()) {
-                healthFacility.setCustomizedWorkflows(healthFacilitycustomizedWorkflows);
-            }
-        }
-        userServiceApiInterface.updateHealthFacilityOrganization(CommonUtil.getAuthToken(), CommonUtil.getAuthCookie(), CommonUtil.getClient(), request);
+        assertUpdatedDistrictAndChiefdomAccessible(request, healthFacility);
+        applyLinkedVillagesToHealthFacility(request, healthFacility);
+        applyWorkflowsToHealthFacility(request, healthFacility);
+        userServiceApiInterface.updateHealthFacilityOrganization(CommonUtil.getAuthToken(), CommonUtil.getAuthCookie(),
+                CommonUtil.getClient(), request);
         request.setFhirId(healthFacility.getFhirId());
         fhirServiceApiInterface.updateOrganization(CommonUtil.getAuthToken(), CommonUtil.getAuthCookie(),
                 UserContextHolder.getUserDto().getClient(), request);
 
         return healthFacilityRepository.save(healthFacility);
+    }
+
+    private void assertUpdatedDistrictAndChiefdomAccessible(HealthFacilityRequestDTO request, HealthFacility healthFacility) {
+        if (request.getDistrict() == null && request.getChiefdom() == null) {
+            return;
+        }
+        geoScopeService.assertDistrictAndChiefdomAccessible(
+                resolveDistrictIdForUpdate(request, healthFacility),
+                resolveChiefdomIdForUpdate(request, healthFacility));
+    }
+
+    private Long resolveDistrictIdForUpdate(HealthFacilityRequestDTO request, HealthFacility healthFacility) {
+        if (request.getDistrict() != null) {
+            return request.getDistrict().getId();
+        }
+        return healthFacility.getDistrict() != null ? healthFacility.getDistrict().getId() : null;
+    }
+
+    private Long resolveChiefdomIdForUpdate(HealthFacilityRequestDTO request, HealthFacility healthFacility) {
+        if (request.getChiefdom() != null) {
+            return request.getChiefdom().getId();
+        }
+        return healthFacility.getChiefdom() != null ? healthFacility.getChiefdom().getId() : null;
+    }
+
+    private void applyLinkedVillagesToHealthFacility(HealthFacilityRequestDTO request, HealthFacility healthFacility) {
+        if (Objects.isNull(request.getLinkedVillageIds()) || request.getLinkedVillageIds().isEmpty()) {
+            return;
+        }
+        List<Village> villages = villageRepository.findByIdInAndIsDeletedAndIsActive(
+                request.getLinkedVillageIds(), false, true);
+        healthFacility.setLinkedVillages(villages);
+    }
+
+    private void applyWorkflowsToHealthFacility(HealthFacilityRequestDTO request, HealthFacility healthFacility) {
+        if (Objects.isNull(request.getClinicalWorkflowIds()) || request.getClinicalWorkflowIds().isEmpty()) {
+            return;
+        }
+        List<Long> workflowIds = new ArrayList<>(request.getClinicalWorkflowIds());
+        if (!Objects.isNull(request.getCustomizedWorkflowIds()) && !request.getCustomizedWorkflowIds().isEmpty()) {
+            workflowIds.addAll(request.getCustomizedWorkflowIds());
+        }
+        List<ClinicalWorkflow> clinicalWorkflows = clinicalWorkflowService.getWorkflowsByIds(workflowIds);
+        healthFacility.setClinicalWorkflows(clinicalWorkflows.stream()
+                .filter(workflow -> Constants.CLINICAL.equals(workflow.getModuleType())).toList());
+        List<ClinicalWorkflow> customizedWorkflows = clinicalWorkflows.stream()
+                .filter(workflow -> Constants.CUSTOMIZED.equals(workflow.getModuleType())).toList();
+        if (!customizedWorkflows.isEmpty()) {
+            healthFacility.setCustomizedWorkflows(customizedWorkflows);
+        }
     }
 
     /**
@@ -256,8 +284,9 @@ public class HealthFacilityServiceImpl implements HealthFacilityService {
         if (!Objects.isNull(request.getTenantIds()) && !request.getTenantIds().isEmpty()) {
             healthFacilities = healthFacilityRepository.findByTenantIdInAndIsDeleted(
                 request.getTenantIds(), Boolean.FALSE);
-                request.setHealthFacilityLinkedVillages(healthFacilities.stream().flatMap( facility -> facility.getLinkedVillages().stream().map(BaseEntity::getId)).collect(
-                        Collectors.toList()));
+                request.setHealthFacilityLinkedVillages(healthFacilities.stream()
+                        .flatMap(facility -> facility.getLinkedVillages().stream().map(BaseEntity::getId))
+                        .toList());
         }
         return userServiceApiInterface.removeAdmin(CommonUtil.getAuthToken(), CommonUtil.getAuthCookie(),
             UserContextHolder.getUserDto().getClient(), request).getBody();

@@ -115,6 +115,32 @@ public class AdminController {
         }
     }
 
+    private void addHealthFacilityUsersForTenant(Long tenantId, List<HealthFacilityUserAddRequestDTO> userAddRequests) {
+        if (userAddRequests == null || userAddRequests.isEmpty()) {
+            return;
+        }
+        for (HealthFacilityUserAddRequestDTO userAdd : userAddRequests) {
+            if (userAdd.getUser() == null) {
+                continue;
+            }
+            UserRequestDTO user = userAdd.getUser();
+            user.setTenantId(tenantId);
+            mergeBranchIdsFromRequest(userAdd, user);
+            applyKormiIdIfPresent(user, userAdd.getShasthyaShebikas());
+            healthFacilityService.addHealthFacilityUser(user);
+        }
+    }
+
+    private void applyKormiIdIfPresent(UserRequestDTO user, List<ShasthyaShebikaItemDTO> shebikas) {
+        if (shebikas == null || shebikas.isEmpty()) {
+            return;
+        }
+        ShasthyaKormiWithShebikasResponseDTO kormiResult = createOrUpdateKormiWithShebikas(user, shebikas);
+        if (kormiResult != null && kormiResult.getShasthyaKormi() != null && kormiResult.getShasthyaKormi().getId() != null) {
+            user.setId(kormiResult.getShasthyaKormi().getId());
+        }
+    }
+
     /**
      * Add a new country.
      * <p>
@@ -242,27 +268,7 @@ public class AdminController {
             throw new BadRequestException(1011, "Health facility details are required");
         }
         HealthFacility created = healthFacilityService.createHealthFacility(request.getFacility());
-        List<HealthFacilityUserAddRequestDTO> userAddRequests = request.getUserAddRequests();
-        if (userAddRequests != null && !userAddRequests.isEmpty()) {
-            Long tenantId = created.getTenantId();
-            for (HealthFacilityUserAddRequestDTO userAdd : userAddRequests) {
-                if (userAdd.getUser() == null) {
-                    continue;
-                }
-                UserRequestDTO user = userAdd.getUser();
-                user.setTenantId(tenantId);
-                mergeBranchIdsFromRequest(userAdd, user);
-                if (userAdd.getShasthyaShebikas() != null && !userAdd.getShasthyaShebikas().isEmpty()) {
-                    ShasthyaKormiWithShebikasResponseDTO kormiResult = createOrUpdateKormiWithShebikas(user, userAdd.getShasthyaShebikas());
-                    if (kormiResult != null && kormiResult.getShasthyaKormi() != null && kormiResult.getShasthyaKormi().getId() != null) {
-                        user.setId(kormiResult.getShasthyaKormi().getId());
-                    }
-                    healthFacilityService.addHealthFacilityUser(user);
-                } else {
-                    healthFacilityService.addHealthFacilityUser(user);
-                }
-            }
-        }
+        addHealthFacilityUsersForTenant(created.getTenantId(), request.getUserAddRequests());
         return created;
     }
 
@@ -405,27 +411,38 @@ public class AdminController {
         }
         UserRequestDTO user = request.getUser();
         mergeBranchIdsFromRequest(request, user);
-        boolean skFlow = request.getShasthyaShebikas() != null && !request.getShasthyaShebikas().isEmpty();
-        int shebikaCount = skFlow ? request.getShasthyaShebikas().size() : 0;
-        Logger.logInfo("healthfacility/user-add: flow=" + (skFlow ? "Kormi-with-Shebikas" : "plain user-add")
-                + ", username=" + user.getUsername() + ", shebikaCount=" + shebikaCount);
-
-        if (skFlow) {
-            try {
-                Logger.logInfo("healthfacility/user-add: invoking Kormi-with-Shebikas flow for username=" + user.getUsername());
-                ShasthyaKormiWithShebikasResponseDTO result = createOrUpdateKormiWithShebikas(user, request.getShasthyaShebikas());
-                UserResponseDTO kormiUser = result.getShasthyaKormi();
-                boolean isUpdate = user.getId() != null;
-                Logger.logInfo("healthfacility/user-add: Kormi-with-Shebikas success, kormiUserId=" + (kormiUser != null ? kormiUser.getId() : "null")
-                        + ", shebikasReturned=" + (result.getShasthyaShebikas() != null ? result.getShasthyaShebikas().size() : 0));
-                return new SuccessResponse<>(isUpdate ? SuccessCode.USER_UPDATE : SuccessCode.USER_SAVE,
-                        kormiUser, isUpdate ? HttpStatus.OK : HttpStatus.CREATED);
-            } catch (Exception e) {
-                Logger.logError("healthfacility/user-add: Kormi-with-Shebikas failed. User may have been created/updated but SS sync failed. username="
-                        + user.getUsername() + ", error=" + e.getMessage(), e);
-                throw e;
-            }
+        if (hasShebikaFlow(request)) {
+            return addHealthFacilityUserWithShebikas(user, request.getShasthyaShebikas());
         }
+        return addPlainHealthFacilityUser(user);
+    }
+
+    private boolean hasShebikaFlow(HealthFacilityUserAddRequestDTO request) {
+        return request.getShasthyaShebikas() != null && !request.getShasthyaShebikas().isEmpty();
+    }
+
+    private SuccessResponse<UserResponseDTO> addHealthFacilityUserWithShebikas(
+            UserRequestDTO user, List<ShasthyaShebikaItemDTO> shebikas) {
+        Logger.logInfo("healthfacility/user-add: flow=Kormi-with-Shebikas, username=" + user.getUsername()
+                + ", shebikaCount=" + shebikas.size());
+        try {
+            Logger.logInfo("healthfacility/user-add: invoking Kormi-with-Shebikas flow for username=" + user.getUsername());
+            ShasthyaKormiWithShebikasResponseDTO result = createOrUpdateKormiWithShebikas(user, shebikas);
+            UserResponseDTO kormiUser = result.getShasthyaKormi();
+            boolean isUpdate = user.getId() != null;
+            Logger.logInfo("healthfacility/user-add: Kormi-with-Shebikas success, kormiUserId="
+                    + (kormiUser != null ? kormiUser.getId() : "null")
+                    + ", shebikasReturned=" + (result.getShasthyaShebikas() != null ? result.getShasthyaShebikas().size() : 0));
+            return new SuccessResponse<>(isUpdate ? SuccessCode.USER_UPDATE : SuccessCode.USER_SAVE,
+                    kormiUser, isUpdate ? HttpStatus.OK : HttpStatus.CREATED);
+        } catch (Exception e) {
+            Logger.logError("healthfacility/user-add: Kormi-with-Shebikas failed. User may have been created/updated but SS sync failed. username="
+                    + user.getUsername() + ", error=" + e.getMessage(), e);
+            throw e;
+        }
+    }
+
+    private SuccessResponse<UserResponseDTO> addPlainHealthFacilityUser(UserRequestDTO user) {
         Logger.logInfo("healthfacility/user-add: plain user-add for username=" + user.getUsername());
         UserResponseDTO createdUser = healthFacilityService.addHealthFacilityUser(user);
         Logger.logInfo("healthfacility/user-add: plain user-add success, userId=" + (createdUser != null ? createdUser.getId() : "null"));

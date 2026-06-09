@@ -34,8 +34,6 @@ import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.when;
 
-import com.mdtlabs.coreplatform.commonservice.common.model.entity.Chiefdom;
-import com.mdtlabs.coreplatform.commonservice.common.model.entity.District;
 import com.mdtlabs.coreplatform.adminservice.model.dto.CommonResponseDTO;
 import com.mdtlabs.coreplatform.adminservice.model.dto.CountryListDTO;
 import com.mdtlabs.coreplatform.adminservice.model.dto.DistrictDTO;

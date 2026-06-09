@@ -16,7 +16,6 @@ import org.mockito.quality.Strictness;
 import org.modelmapper.ModelMapper;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageImpl;
-import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
 
 import com.mdtlabs.coreplatform.adminservice.common.TestCommonMethods;
@@ -56,6 +55,7 @@ import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.doReturn;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
+import static org.mockito.Mockito.times;
 
 @ExtendWith(MockitoExtension.class)
 @MockitoSettings(strictness = Strictness.LENIENT)
@@ -95,8 +95,6 @@ class BranchServiceTest {
     @Test
     void testCreateBranch() {
         BranchRequestDTO request = TestDataProvider.getBranchRequestDTO();
-        Branch branch = TestDataProvider.getBranch();
-        BranchDTO expectedDto = TestDataProvider.getBranchDTO();
 
         TestCommonMethods.getStaticMock();
 
@@ -146,7 +144,6 @@ class BranchServiceTest {
         BranchRequestDTO request = TestDataProvider.getBranchRequestDTO();
         request.setId(1L);
         Branch existing = TestDataProvider.getBranch();
-        BranchDTO expectedDto = TestDataProvider.getBranchDTO();
 
         TestCommonMethods.getStaticMock();
 
@@ -213,14 +210,13 @@ class BranchServiceTest {
     @Test
     void testGetBranchList() {
         BranchListRequestDTO request = TestDataProvider.getBranchListRequestDto("test", Constants.ZERO, TestConstants.TEN);
-//        request.setTenantId(TestConstants.ONE);
         List<Branch> branches = List.of(TestDataProvider.getBranch());
         Page<Branch> page = new PageImpl<>(branches);
 
         TestCommonMethods.getStaticMock();
         TestCommonMethods.getStaticMockValidation("test");
 
-        when(branchRepository.findBranchList(eq("test"),  any(Pageable.class))).thenReturn(page);
+        when(branchRepository.findBranchList(argThat("test"::equals), any(Pageable.class))).thenReturn(page);
         District district = new District();
         district.setName("District");
         Chiefdom chiefdom = new Chiefdom();
@@ -266,7 +262,7 @@ class BranchServiceTest {
 
         TestCommonMethods.getStaticMock();
         TestCommonMethods.getStaticMockValidation("test");
-        when(branchRepository.findBranchList(eq("test"), any(Pageable.class))).thenReturn(emptyPage);
+        when(branchRepository.findBranchList(argThat("test"::equals), any(Pageable.class))).thenReturn(emptyPage);
 
         ResponseListDTO<BranchResponseDTO> result = branchService.getBranchList(request);
 
@@ -279,7 +275,6 @@ class BranchServiceTest {
     @Test
     void testGetBranchList_withFilters_callsFindBranchListWithFilters() {
         BranchListRequestDTO request = TestDataProvider.getBranchListRequestDto("test", Constants.ZERO, TestConstants.TEN);
-//        request.setTenantId(TestConstants.ONE);
         request.setCountryId(1L);
         request.setDistrictIds(List.of(10L, 20L));
         request.setChiefdomIds(List.of(100L));
@@ -319,7 +314,7 @@ class BranchServiceTest {
     @Test
     void testGetBranchesByUser_BranchIdsNull_ReturnsEmptyList() {
         TestCommonMethods.getStaticMockWithUserContext();
-        when(userBranchRepository.findBranchIdsByUserId(eq(TestConstants.ONE))).thenReturn(null);
+        when(userBranchRepository.findBranchIdsByUserId(TestConstants.ONE)).thenReturn(null);
 
         List<BranchResponseDTO> result = branchService.getBranchesByUser();
 
@@ -330,7 +325,7 @@ class BranchServiceTest {
     @Test
     void testGetBranchesByUser_BranchIdsEmpty_ReturnsEmptyList() {
         TestCommonMethods.getStaticMockWithUserContext();
-        when(userBranchRepository.findBranchIdsByUserId(eq(TestConstants.ONE))).thenReturn(List.of());
+        when(userBranchRepository.findBranchIdsByUserId(TestConstants.ONE)).thenReturn(List.of());
 
         List<BranchResponseDTO> result = branchService.getBranchesByUser();
 
@@ -344,7 +339,7 @@ class BranchServiceTest {
         List<Long> branchIds = List.of(1L);
         List<Branch> branches = List.of(TestDataProvider.getBranch());
 
-        when(userBranchRepository.findBranchIdsByUserId(eq(TestConstants.ONE)))
+        when(userBranchRepository.findBranchIdsByUserId(TestConstants.ONE))
                 .thenReturn(branchIds);
         when(branchRepository.findByIdInAndIsDeletedFalseOrderByNameAsc(anySet()))
                 .thenReturn(branches);
@@ -378,6 +373,8 @@ class BranchServiceTest {
         when(branchRepository.save(any(Branch.class))).thenReturn(branch);
 
         branchService.deleteBranch(1L);
+
+        verify(branchRepository, times(1)).save(any(Branch.class));
     }
 
     @Test

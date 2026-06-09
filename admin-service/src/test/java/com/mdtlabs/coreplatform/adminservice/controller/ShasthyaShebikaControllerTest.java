@@ -500,8 +500,9 @@ class ShasthyaShebikaControllerTest {
         when(shasthyaShebikaService.getByShasthyaKormiIdList(anyList()))
                 .thenThrow(new RuntimeException("Service error"));
 
+        List<Long> kormiIds = List.of(TestConstants.ONE);
         assertThrows(RuntimeException.class, () ->
-                shasthyaShebikaController.getByShasthyaKormiId(List.of(TestConstants.ONE)));
+                shasthyaShebikaController.getByShasthyaKormiId(kormiIds));
     }
 
     /**
@@ -526,8 +527,9 @@ class ShasthyaShebikaControllerTest {
         doThrow(new RuntimeException("Service error"))
                 .when(shasthyaShebikaService).removeShasthyaShebika(anyList());
 
+        List<Long> ssIds = List.of(TestConstants.ONE);
         assertThrows(RuntimeException.class, () ->
-                shasthyaShebikaController.removeShasthyaShebika(List.of(TestConstants.ONE)));
+                shasthyaShebikaController.removeShasthyaShebika(ssIds));
     }
 
     /**
@@ -624,10 +626,10 @@ class ShasthyaShebikaControllerTest {
      * Creates a list of test SubVillageDTOs.
      */
     private List<SubVillageDTO> createTestSubVillages() {
-        List<SubVillageDTO> subVillages = new ArrayList<>();
-        subVillages.add(createSubVillageDTO(TestConstants.ONE, "SubVillage 1"));
-        subVillages.add(createSubVillageDTO(TestConstants.TWO, "SubVillage 2"));
-        return subVillages;
+        List<SubVillageDTO> testSubVillages = new ArrayList<>();
+        testSubVillages.add(createSubVillageDTO(TestConstants.ONE, "SubVillage 1"));
+        testSubVillages.add(createSubVillageDTO(TestConstants.TWO, "SubVillage 2"));
+        return testSubVillages;
     }
 
     /**

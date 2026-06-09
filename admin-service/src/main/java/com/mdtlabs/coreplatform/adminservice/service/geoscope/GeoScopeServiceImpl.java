@@ -5,7 +5,6 @@ import java.util.HashSet;
 import java.util.List;
 import java.util.Objects;
 import java.util.Set;
-import java.util.stream.Collectors;
 
 import org.springframework.stereotype.Service;
 
@@ -149,7 +148,7 @@ public class GeoScopeServiceImpl implements GeoScopeService {
         if (!allowedSet.containsAll(requestedSet)) {
             throw new ForbiddenException(FORBIDDEN_ERROR_CODE);
         }
-        return requested.stream().filter(allowedSet::contains).distinct().collect(Collectors.toList());
+        return requested.stream().filter(allowedSet::contains).distinct().toList();
     }
 
     private List<Long> deriveDistrictIdsFromChiefdoms(List<Long> chiefdomIds) {
@@ -160,7 +159,7 @@ public class GeoScopeServiceImpl implements GeoScopeService {
                 .map(Chiefdom::getDistrictId)
                 .filter(Objects::nonNull)
                 .distinct()
-                .collect(Collectors.toList());
+                .toList();
     }
 
     private List<Long> findChiefdomIdsInDistricts(List<Long> districtIds, Long countryId) {
@@ -171,14 +170,14 @@ public class GeoScopeServiceImpl implements GeoScopeService {
                         countryId, districtIds).stream()
                 .map(Chiefdom::getId)
                 .distinct()
-                .collect(Collectors.toList());
+                .toList();
     }
 
     private List<Long> distinctIds(List<Long> ids) {
         if (ids == null || ids.isEmpty()) {
             return List.of();
         }
-        return ids.stream().filter(Objects::nonNull).distinct().collect(Collectors.toList());
+        return ids.stream().filter(Objects::nonNull).distinct().toList();
     }
 
     private boolean hasRole(UserContextDTO user, String roleName) {

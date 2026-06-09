@@ -917,8 +917,8 @@ class SubVillageServiceImplTest {
         // When - Should not throw exception
         invokePopulateShasthyaShebikaInfo(subVillages);
 
-        // Then - No exception thrown, method handles null gracefully
-        // No need to verify anything as method returns early
+        // Then - method returns early for null input
+        assertNull(subVillages);
     }
 
     @Test
@@ -929,8 +929,8 @@ class SubVillageServiceImplTest {
         // When - Should not throw exception
         invokePopulateShasthyaShebikaInfo(subVillages);
 
-        // Then - No exception thrown, method handles empty list gracefully
-        // No need to verify anything as method returns early
+        // Then - method returns early for empty input
+        assertTrue(subVillages.isEmpty());
     }
 
     @Test

@@ -32,6 +32,7 @@ import org.mockito.junit.jupiter.MockitoSettings;
 import org.mockito.quality.Strictness;
 import org.modelmapper.ModelMapper;
 import org.springframework.http.ResponseEntity;
+import org.springframework.test.util.ReflectionTestUtils;
 
 import com.mdtlabs.coreplatform.commonservice.common.SuccessMessage;
 
@@ -143,6 +144,7 @@ class ShasthyaShebikaServiceImplTest {
 
         when(userServiceApiInterface.getUserById(any(), any(), anyLong())).thenReturn(response);
         when(modelMapper.map(any(), any())).thenReturn(mockUser);
+        ReflectionTestUtils.setField(shasthyaShebikaService, "self", shasthyaShebikaService);
     }
 
     @Test

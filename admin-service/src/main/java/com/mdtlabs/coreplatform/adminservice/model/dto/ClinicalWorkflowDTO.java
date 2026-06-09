@@ -46,13 +46,13 @@ public class ClinicalWorkflowDTO {
     private String displayValue;
 
     public String getDisplayValue() {
-        String name = this.name;
-        if (CommonUtil.isCultureCodeNull()) {
-            if (!Objects.isNull(this.displayValues) && this.displayValues.containsKey(UserContextHolder.getUserDto().getCulture().getCode())) {
-                name =  this.displayValues.get(UserContextHolder.getUserDto().getCulture().getCode());
-            }
-        } 
-        return name;
+        String displayName = this.name;
+        if (CommonUtil.isCultureCodeNull()
+                && !Objects.isNull(this.displayValues)
+                && this.displayValues.containsKey(UserContextHolder.getUserDto().getCulture().getCode())) {
+            displayName = this.displayValues.get(UserContextHolder.getUserDto().getCulture().getCode());
+        }
+        return displayName;
     }
 
 }

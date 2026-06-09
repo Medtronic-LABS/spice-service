@@ -19,7 +19,6 @@ import com.mdtlabs.coreplatform.adminservice.service.SubVillageService;
 import com.mdtlabs.coreplatform.commonservice.common.logger.Logger;
 import com.mdtlabs.coreplatform.commonservice.common.model.dto.SubVillageDTO;
 import com.mdtlabs.coreplatform.commonservice.common.model.entity.ShasthyaShebika;
-import com.mdtlabs.coreplatform.commonservice.common.model.entity.SsSubVillage;
 import com.mdtlabs.coreplatform.commonservice.common.model.entity.SubVillage;
 
 /**
@@ -347,7 +346,7 @@ public class SubVillageServiceImpl implements SubVillageService {
         List<Long> sanitized = villageIds.stream()
                 .filter(id -> id != null && id > 0)
                 .distinct()
-                .collect(Collectors.toList());
+                .toList();
 
         if (sanitized.size() > MAX_VILLAGE_IDS) {
             Logger.logWarn("Village ID list size (" + sanitized.size()

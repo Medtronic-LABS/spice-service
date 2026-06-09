@@ -10,7 +10,6 @@ import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestHeader;
-import com.mdtlabs.coreplatform.adminservice.model.dto.SuccessResponse;
 import com.mdtlabs.coreplatform.commonservice.common.SuccessMessage;
 
 import com.mdtlabs.coreplatform.commonservice.common.Constants;

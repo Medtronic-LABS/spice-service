@@ -10,6 +10,7 @@ import static org.mockito.Mockito.when;
 import static org.mockito.Mockito.times;
 import static org.mockito.ArgumentMatchers.argThat;
 
+import java.lang.reflect.Constructor;
 import java.lang.reflect.Method;
 import java.util.HashMap;
 import java.util.List;
@@ -140,12 +141,38 @@ class VillageServiceImplTest {
 
     // --------- handleVillage (private) ---------
 
+    private Object newHandleVillageRequest(String districtName, String chiefdomName, String villageName,
+            String villageCode, Long countryId, Long districtId, Long chiefdomId,
+            Map<String, Map<String, Map<String, Object>>> chiefdomVillage, boolean isCommunity) throws Exception {
+        Class<?> requestClass = null;
+        for (Class<?> declaredClass : VillageServiceImpl.class.getDeclaredClasses()) {
+            if ("HandleVillageRequest".equals(declaredClass.getSimpleName())) {
+                requestClass = declaredClass;
+                break;
+            }
+        }
+        Constructor<?> constructor = requestClass.getDeclaredConstructor(
+                String.class, String.class, String.class, String.class,
+                Long.class, Long.class, Long.class, Map.class, boolean.class);
+        constructor.setAccessible(true);
+        return constructor.newInstance(districtName, chiefdomName, villageName, villageCode,
+                countryId, districtId, chiefdomId, chiefdomVillage, isCommunity);
+    }
+
+    private Method handleVillageMethod() throws NoSuchMethodException {
+        for (Class<?> declaredClass : VillageServiceImpl.class.getDeclaredClasses()) {
+            if ("HandleVillageRequest".equals(declaredClass.getSimpleName())) {
+                Method method = VillageServiceImpl.class.getDeclaredMethod("handleVillage", declaredClass);
+                method.setAccessible(true);
+                return method;
+            }
+        }
+        throw new NoSuchMethodException("handleVillage(HandleVillageRequest)");
+    }
+
     @Test
     void handleVillage_existingVillageInMap_community_returnsExistingId() throws Exception {
-        Method method = VillageServiceImpl.class.getDeclaredMethod("handleVillage",
-                String.class, String.class, String.class, String.class, Long.class, Long.class, Long.class,
-                Map.class, boolean.class);
-        method.setAccessible(true);
+        Method method = handleVillageMethod();
 
         String districtName = "District1";
         String chiefdomName = "Chiefdom1";
@@ -163,9 +190,9 @@ class VillageServiceImplTest {
         villages.put(villageName.toLowerCase(), villageInfo);
         chiefdomVillage.put(key, villages);
 
-        Long result = (Long) method.invoke(villageService,
-                districtName, chiefdomName, villageName, villageCode, countryId, districtId, chiefdomId,
-                chiefdomVillage, true);
+        Object request = newHandleVillageRequest(districtName, chiefdomName, villageName, villageCode,
+                countryId, districtId, chiefdomId, chiefdomVillage, true);
+        Long result = (Long) method.invoke(villageService, request);
 
         assertEquals(500L, result);
         verify(villageRepository, never()).save(any(Village.class));
@@ -173,10 +200,7 @@ class VillageServiceImplTest {
 
     @Test
     void handleVillage_newVillage_community_savesAndReturnsId() throws Exception {
-        Method method = VillageServiceImpl.class.getDeclaredMethod("handleVillage",
-                String.class, String.class, String.class, String.class, Long.class, Long.class, Long.class,
-                Map.class, boolean.class);
-        method.setAccessible(true);
+        Method method = handleVillageMethod();
 
         String districtName = "District1";
         String chiefdomName = "Chiefdom1";
@@ -193,9 +217,9 @@ class VillageServiceImplTest {
         savedVillage.setId(600L);
         when(villageRepository.save(any(Village.class))).thenReturn(savedVillage);
 
-        Long result = (Long) method.invoke(villageService,
-                districtName, chiefdomName, villageName, villageCode, countryId, districtId, chiefdomId,
-                chiefdomVillage, true);
+        Object request = newHandleVillageRequest(districtName, chiefdomName, villageName, villageCode,
+                countryId, districtId, chiefdomId, chiefdomVillage, true);
+        Long result = (Long) method.invoke(villageService, request);
 
         assertNotNull(result);
         assertEquals(600L, result);
@@ -204,10 +228,7 @@ class VillageServiceImplTest {
 
     @Test
     void handleVillage_newVillage_nonCommunity_savesAndReturnsId() throws Exception {
-        Method method = VillageServiceImpl.class.getDeclaredMethod("handleVillage",
-                String.class, String.class, String.class, String.class, Long.class, Long.class, Long.class,
-                Map.class, boolean.class);
-        method.setAccessible(true);
+        Method method = handleVillageMethod();
 
         String districtName = "District1";
         String chiefdomName = "Chiefdom1";
@@ -224,9 +245,9 @@ class VillageServiceImplTest {
         savedVillage.setId(700L);
         when(villageRepository.save(any(Village.class))).thenReturn(savedVillage);
 
-        Long result = (Long) method.invoke(villageService,
-                districtName, chiefdomName, villageName, villageCode, countryId, districtId, chiefdomId,
-                chiefdomVillage, false);
+        Object request = newHandleVillageRequest(districtName, chiefdomName, villageName, villageCode,
+                countryId, districtId, chiefdomId, chiefdomVillage, false);
+        Long result = (Long) method.invoke(villageService, request);
 
         assertEquals(700L, result);
         verify(villageRepository).save(any(Village.class));
@@ -265,7 +286,7 @@ class VillageServiceImplTest {
         Long villageId = 100L;
         SubVillage existing = new SubVillage();
         existing.setName("ExistingSub");
-        when(subVillageRepository.getSubVillagesByVillageId(eq(villageId), eq(null)))
+        when(subVillageRepository.getSubVillagesByVillageId(villageId, null))
                 .thenReturn(List.of(existing));
 
         method.invoke(villageService, "Village1", "ExistingSub", "V001", villageId, 1L, 10L, 50L);
@@ -283,7 +304,7 @@ class VillageServiceImplTest {
         SubVillage existing = new SubVillage();
         existing.setName("NewSub");
         existing.setCode("V001");
-        when(subVillageRepository.getSubVillagesByVillageId(eq(villageId), eq(null)))
+        when(subVillageRepository.getSubVillagesByVillageId(villageId, null))
                 .thenReturn(List.of(existing));
 
         method.invoke(villageService, "Village1", "NewSub", "V001", villageId, 1L, 10L, 50L);
@@ -301,7 +322,7 @@ class VillageServiceImplTest {
         SubVillage existing = new SubVillage();
         existing.setName("Other");
         existing.setCode("V001");
-        when(subVillageRepository.getSubVillagesByVillageId(eq(villageId), eq(null)))
+        when(subVillageRepository.getSubVillagesByVillageId(villageId, null))
                 .thenReturn(List.of(existing));
         when(subVillageService.isValidSubVillageCode("V001-01")).thenReturn(true);
         when(subVillageRepository.save(any(SubVillage.class))).thenAnswer(i -> i.getArgument(0));
@@ -327,7 +348,7 @@ class VillageServiceImplTest {
         SubVillage existing2 = new SubVillage();
         existing2.setName("Other2");
         existing2.setCode("V001-01");
-        when(subVillageRepository.getSubVillagesByVillageId(eq(villageId), eq(null)))
+        when(subVillageRepository.getSubVillagesByVillageId(villageId, null))
                 .thenReturn(List.of(existing1, existing2));
         when(subVillageService.isValidSubVillageCode("V001-02")).thenReturn(true);
         when(subVillageRepository.save(any(SubVillage.class))).thenAnswer(i -> i.getArgument(0));
@@ -345,7 +366,7 @@ class VillageServiceImplTest {
         method.setAccessible(true);
 
         Long villageId = 100L;
-        when(subVillageRepository.getSubVillagesByVillageId(eq(villageId), eq(null)))
+        when(subVillageRepository.getSubVillagesByVillageId(villageId, null))
                 .thenReturn(List.of());
         when(subVillageService.isValidSubVillageCode("V001")).thenReturn(true);
         when(subVillageRepository.save(any(SubVillage.class))).thenAnswer(i -> i.getArgument(0));
@@ -362,7 +383,7 @@ class VillageServiceImplTest {
         method.setAccessible(true);
 
         Long villageId = 100L;
-        when(subVillageRepository.getSubVillagesByVillageId(eq(villageId), eq(null)))
+        when(subVillageRepository.getSubVillagesByVillageId(villageId, null))
                 .thenReturn(List.of());
         when(subVillageService.generateSubVillageCode(villageId)).thenReturn("V001");
         when(subVillageRepository.save(any(SubVillage.class))).thenAnswer(i -> i.getArgument(0));

@@ -80,7 +80,7 @@ public class BranchServiceImpl implements BranchService {
             throw new BadRequestException(1003);
         }
         normalizeRequest(request);
-        validateBranchRequest(request, null);
+        validateBranchRequest(request);
 
         if (branchRepository.existsByCodeIgnoreCaseAndIsDeletedFalse(
                 request.getCode().trim())) {
@@ -91,7 +91,7 @@ public class BranchServiceImpl implements BranchService {
         Branch branch = modelMapper.map(request, Branch.class);
         branch.setDistrictId(request.getDistrictId());
         branch.setChiefdomId(request.getChiefdomId());
-        branch.setActive(request.getIsActive() != null ? request.getIsActive() : true);
+        branch.setActive(java.util.Objects.requireNonNullElse(request.getIsActive(), Boolean.TRUE));
         branch.setDeleted(false);
         setPositionCounts(branch, request);
         branch = branchRepository.save(branch);
@@ -105,7 +105,7 @@ public class BranchServiceImpl implements BranchService {
             throw new BadRequestException(1003);
         }
         normalizeRequest(request);
-        validateBranchRequest(request, request.getId());
+        validateBranchRequest(request);
 
         Branch existing = branchRepository.findByIdAndIsDeletedFalse(request.getId());
         if (Objects.isNull(existing)) {
@@ -170,7 +170,7 @@ public class BranchServiceImpl implements BranchService {
             page = branchRepository.findBranchList(searchTerm,  pageable);
         }
         if (page != null && !page.isEmpty()) {
-            response.setData(page.getContent().stream().map(this::toResponseDto).collect(Collectors.toList()));
+            response.setData(page.getContent().stream().map(this::toResponseDto).toList());
             response.setTotalCount(page.getTotalElements());
         }
         return response;
@@ -186,58 +186,64 @@ public class BranchServiceImpl implements BranchService {
         }
         Set<Long> set = new HashSet<>(branchIds);
         List<Branch> branches = branchRepository.findByIdInAndIsDeletedFalseOrderByNameAsc(set);
-        return branches.stream().map(this::toResponseDto).collect(Collectors.toList());
+        return branches.stream().map(this::toResponseDto).toList();
     }
 
     @Override
-    public List<BranchResponseDTO> getBranchesByRegionFilters(BranchByRegionRequest  request) {
+    public List<BranchResponseDTO> getBranchesByRegionFilters(BranchByRegionRequest request) {
         if (request == null) {
             return new ArrayList<>();
         }
 
-        boolean hasDistrictIds = request.getDistrictIds() != null && !request.getDistrictIds().isEmpty();
-        boolean hasChiefdomIds = request.getChiefdomIds() != null && !request.getChiefdomIds().isEmpty();
-        boolean hasUnionIds = request.getUnionIds() != null && !request.getUnionIds().isEmpty();
-        // Product rule: if all three filter types are present, prioritize union-based resolution.
-        boolean prioritizeUnionResolutionWhenAllFilterTypesPresent = hasDistrictIds && hasChiefdomIds && hasUnionIds;
-
-        List<Long> districtIds = prioritizeUnionResolutionWhenAllFilterTypesPresent ? null : (hasDistrictIds ? request.getDistrictIds() : null);
-
-        Set<Long> combinedChiefdomIds = new HashSet<>();
-        if (!prioritizeUnionResolutionWhenAllFilterTypesPresent && hasChiefdomIds) {
-            combinedChiefdomIds.addAll(request.getChiefdomIds());
-        }
-
-        if (hasUnionIds) {
-            List<Village> unions = villageRepository
-                    .findByIdInAndIsDeletedAndIsActive(request.getUnionIds(), false, true);
-            if (unions != null && !unions.isEmpty()) {
-                combinedChiefdomIds.addAll(unions.stream()
-                        .map(Village::getChiefdomId)
-                        .filter(Objects::nonNull)
-                        .collect(Collectors.toSet()));
-            }
-        }
-
-        List<Long> chiefdomIdList = combinedChiefdomIds.isEmpty() ? null : new ArrayList<>(combinedChiefdomIds);
+        List<Long> districtIds = resolveDistrictIdsForRegionFilter(request);
+        List<Long> chiefdomIdList = resolveChiefdomIdsForRegionFilter(request);
         if (districtIds == null && chiefdomIdList == null) {
             return new ArrayList<>();
         }
 
         Page<Branch> page = branchRepository.findBranchListWithFilters(
-                "",
-                null,
-                districtIds,
-                chiefdomIdList,
-                Pageable.unpaged()
-        );
+                "", null, districtIds, chiefdomIdList, Pageable.unpaged());
         if (page == null || page.isEmpty()) {
             return new ArrayList<>();
         }
-        return page.getContent()
-                .stream()
-                .map(this::toResponseDto)
-                .toList();
+        return page.getContent().stream().map(this::toResponseDto).toList();
+    }
+
+    private List<Long> resolveDistrictIdsForRegionFilter(BranchByRegionRequest request) {
+        boolean hasDistrictIds = request.getDistrictIds() != null && !request.getDistrictIds().isEmpty();
+        boolean hasChiefdomIds = request.getChiefdomIds() != null && !request.getChiefdomIds().isEmpty();
+        boolean hasUnionIds = request.getUnionIds() != null && !request.getUnionIds().isEmpty();
+        if (hasDistrictIds && hasChiefdomIds && hasUnionIds) {
+            return null;
+        }
+        return hasDistrictIds ? request.getDistrictIds() : null;
+    }
+
+    private List<Long> resolveChiefdomIdsForRegionFilter(BranchByRegionRequest request) {
+        boolean hasDistrictIds = request.getDistrictIds() != null && !request.getDistrictIds().isEmpty();
+        boolean hasChiefdomIds = request.getChiefdomIds() != null && !request.getChiefdomIds().isEmpty();
+        boolean hasUnionIds = request.getUnionIds() != null && !request.getUnionIds().isEmpty();
+        boolean prioritizeUnions = hasDistrictIds && hasChiefdomIds && hasUnionIds;
+
+        Set<Long> combinedChiefdomIds = new HashSet<>();
+        if (!prioritizeUnions && hasChiefdomIds) {
+            combinedChiefdomIds.addAll(request.getChiefdomIds());
+        }
+        if (hasUnionIds) {
+            combinedChiefdomIds.addAll(resolveChiefdomIdsFromUnions(request.getUnionIds()));
+        }
+        return combinedChiefdomIds.isEmpty() ? null : new ArrayList<>(combinedChiefdomIds);
+    }
+
+    private Set<Long> resolveChiefdomIdsFromUnions(List<Long> unionIds) {
+        List<Village> unions = villageRepository.findByIdInAndIsDeletedAndIsActive(unionIds, false, true);
+        if (unions == null || unions.isEmpty()) {
+            return Set.of();
+        }
+        return unions.stream()
+                .map(Village::getChiefdomId)
+                .filter(Objects::nonNull)
+                .collect(Collectors.toSet());
     }
 
     @Override
@@ -256,7 +262,7 @@ public class BranchServiceImpl implements BranchService {
         branchRepository.save(branch);
     }
 
-    private void validateBranchRequest(BranchRequestDTO request, Long excludeId) {
+    private void validateBranchRequest(BranchRequestDTO request) {
         if (StringUtils.isBlank(request.getName())) {
             throw new BadRequestException(1003, "Branch name is required");
         }

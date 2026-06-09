@@ -57,6 +57,8 @@ import com.mdtlabs.coreplatform.commonservice.common.model.dto.SubVillageDTO;
 @RequestMapping("/shasthya-shebika")
 public class ShasthyaShebikaController {
 
+    private static final String SHASTHYA_SHEBIKAS_LABEL = " Shasthya Shebikas";
+
     private final ShasthyaShebikaService shasthyaShebikaService;
 
     public ShasthyaShebikaController(ShasthyaShebikaService shasthyaShebikaService) {
@@ -340,7 +342,7 @@ public class ShasthyaShebikaController {
         Logger.logInfo("Removing Shasthya Shebikas with IDs: " + ssIds);
         try {
             shasthyaShebikaService.removeShasthyaShebika(ssIds);
-            Logger.logInfo("Successfully removed " + ssIds.size() + " Shasthya Shebikas");
+            Logger.logInfo("Successfully removed " + ssIds.size() + SHASTHYA_SHEBIKAS_LABEL);
             return new ApiResponse<>(SuccessCode.USER_DELETE, HttpStatus.OK);
         } catch (Exception e) {
             Logger.logError("Error removing Shasthya Shebikas", e);
@@ -371,7 +373,7 @@ public class ShasthyaShebikaController {
         Logger.logInfo("Deactivating Shasthya Shebikas with IDs: " + ssIds);
         try {
             shasthyaShebikaService.activateOrDeactivateShasthyaShebika(ssIds, false);
-            Logger.logInfo("Successfully deactivated " + ssIds.size() + " Shasthya Shebikas");
+            Logger.logInfo("Successfully deactivated " + ssIds.size() + SHASTHYA_SHEBIKAS_LABEL);
             return new ApiResponse<>(SuccessCode.SS_DEACTIVATE, HttpStatus.OK);
         } catch (Exception e) {
             Logger.logError("Error deactivating Shasthya Shebikas", e);
@@ -402,7 +404,7 @@ public class ShasthyaShebikaController {
         Logger.logInfo("Activating Shasthya Shebikas with IDs: " + ssIds);
         try {
             shasthyaShebikaService.activateOrDeactivateShasthyaShebika(ssIds, true);
-            Logger.logInfo("Successfully activated " + ssIds.size() + " Shasthya Shebikas");
+            Logger.logInfo("Successfully activated " + ssIds.size() + SHASTHYA_SHEBIKAS_LABEL);
             return new ApiResponse<>(SuccessCode.SS_ACTIVATE, HttpStatus.OK);
         } catch (Exception e) {
             Logger.logError("Error activating Shasthya Shebikas", e);
