@@ -9,6 +9,7 @@ import java.util.Set;
 
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.DisplayName;
+import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.InjectMocks;
@@ -49,6 +50,7 @@ import com.mdtlabs.coreplatform.adminservice.repository.HealthFacilityRepository
 import com.mdtlabs.coreplatform.adminservice.util.SuperUserGuard;
 import com.mdtlabs.coreplatform.adminservice.repository.VillageRepository;
 import com.mdtlabs.coreplatform.adminservice.service.impl.HealthFacilityServiceImpl;
+import com.mdtlabs.coreplatform.adminservice.service.geoscope.GeoScopeService;
 import com.mdtlabs.coreplatform.adminservice.shasthyashebika.service.ShasthyaShebikaService;
 import com.mdtlabs.coreplatform.adminservice.util.TestConstants;
 import com.mdtlabs.coreplatform.adminservice.util.TestDataProvider;
@@ -110,6 +112,17 @@ class HealthFacilityServiceTest {
 
     @Mock
     SuperUserGuard superUserGuard;
+
+    @Mock
+    GeoScopeService geoScopeService;
+
+    @BeforeEach
+    void setUpGeoScope() {
+        org.mockito.Mockito.lenient().when(geoScopeService.isGeoScopedWithNoAccess()).thenReturn(false);
+        org.mockito.Mockito.lenient().doNothing().when(geoScopeService).applyHealthFacilityListScope(any());
+        org.mockito.Mockito.lenient().doNothing().when(geoScopeService).assertHealthFacilityAccessible(any());
+        org.mockito.Mockito.lenient().doNothing().when(geoScopeService).assertDistrictAndChiefdomAccessible(any(), any());
+    }
 
     @Test
     void isPostalCodeUnique_returnsTrue_whenPostalCodeNullOrBlank() {

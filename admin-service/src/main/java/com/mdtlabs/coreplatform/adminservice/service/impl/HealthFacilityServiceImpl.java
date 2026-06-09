@@ -30,6 +30,7 @@ import com.mdtlabs.coreplatform.adminservice.repository.VillageRepository;
 import com.mdtlabs.coreplatform.adminservice.util.SuperUserGuard;
 import com.mdtlabs.coreplatform.adminservice.service.ClinicalWorkflowService;
 import com.mdtlabs.coreplatform.adminservice.service.HealthFacilityService;
+import com.mdtlabs.coreplatform.adminservice.service.geoscope.GeoScopeService;
 import com.mdtlabs.coreplatform.adminservice.shasthyashebika.service.ShasthyaShebikaService;
 import com.mdtlabs.coreplatform.commonservice.common.contexts.UserSelectedTenantContextHolder;
 import com.mdtlabs.coreplatform.commonservice.common.CommonUtil;
@@ -68,13 +69,14 @@ public class HealthFacilityServiceImpl implements HealthFacilityService {
     private final ModelMapper modelMapper;
     private final ShasthyaShebikaService shasthyaShebikaService;
     private final SuperUserGuard superUserGuard;
+    private final GeoScopeService geoScopeService;
 
     @Autowired
     public HealthFacilityServiceImpl(VillageRepository villageRepository, HealthFacilityRepository healthFacilityRepository,
                                      UserServiceApiInterface userServiceApiInterface, ClinicalWorkflowService clinicalWorkflowService,
                                      FhirServiceApiInterface fhirServiceApiInterface, OrganizationUtil organizationUtil,
                                      ModelMapper modelMapper, OrganizationRepository organizationRepository,
-                                     ShasthyaShebikaService shasthyaShebikaService, SuperUserGuard superUserGuard) {
+                                     ShasthyaShebikaService shasthyaShebikaService, SuperUserGuard superUserGuard,GeoScopeService geoScopeService) {
         this.villageRepository = villageRepository;
         this.healthFacilityRepository = healthFacilityRepository;
         this.userServiceApiInterface = userServiceApiInterface;
@@ -85,6 +87,7 @@ public class HealthFacilityServiceImpl implements HealthFacilityService {
         this.modelMapper = modelMapper;
         this.shasthyaShebikaService = shasthyaShebikaService;
         this.superUserGuard = superUserGuard;
+        this.geoScopeService = geoScopeService;
     }
 
     /**
@@ -93,6 +96,9 @@ public class HealthFacilityServiceImpl implements HealthFacilityService {
     public HealthFacility createHealthFacility(HealthFacilityRequestDTO request) {
         ModelMapper mapper = new ModelMapper();
         HealthFacility healthFacility = mapper.map(request, HealthFacility.class);
+        Long districtId = request.getDistrict() != null ? request.getDistrict().getId() : null;
+        Long chiefdomId = request.getChiefdom() != null ? request.getChiefdom().getId() : null;
+        geoScopeService.assertDistrictAndChiefdomAccessible(districtId, chiefdomId);
         List<Village> villages = villageRepository.findByIdInAndIsDeletedAndIsActive(request.getLinkedVillageIds(), false, true);
         List<Long> workflowIds = new ArrayList<>();
         workflowIds.addAll(request.getClinicalWorkflowIds());
@@ -157,6 +163,7 @@ public class HealthFacilityServiceImpl implements HealthFacilityService {
         if (Objects.isNull(healthFacility)) {
             throw new DataNotFoundException(27007);
         }
+        geoScopeService.assertHealthFacilityAccessible(healthFacility);
         SearchRequestDTO requestDTO = new SearchRequestDTO();
         requestDTO.setAppTypes(request.getAppTypes());
         requestDTO.setTenantIds(List.of(request.getTenantId()));
@@ -177,7 +184,15 @@ public class HealthFacilityServiceImpl implements HealthFacilityService {
         if (Objects.isNull(healthFacility)) {
             throw new DataNotFoundException(27007);
         }
+        geoScopeService.assertHealthFacilityAccessible(healthFacility);
         mapper.map(request, healthFacility);
+        if (request.getDistrict() != null || request.getChiefdom() != null) {
+            Long districtId = request.getDistrict() != null ? request.getDistrict().getId()
+                    : (healthFacility.getDistrict() != null ? healthFacility.getDistrict().getId() : null);
+            Long chiefdomId = request.getChiefdom() != null ? request.getChiefdom().getId()
+                    : (healthFacility.getChiefdom() != null ? healthFacility.getChiefdom().getId() : null);
+            geoScopeService.assertDistrictAndChiefdomAccessible(districtId, chiefdomId);
+        }
         if (!Objects.isNull(request.getLinkedVillageIds()) && !request.getLinkedVillageIds().isEmpty()) {
             List<Village> villages = villageRepository.findByIdInAndIsDeletedAndIsActive(request.getLinkedVillageIds(), false, true);
             healthFacility.setLinkedVillages(villages);
@@ -215,6 +230,11 @@ public class HealthFacilityServiceImpl implements HealthFacilityService {
             response.setTotalCount(0L);
             return response;
         }
+        if (geoScopeService.isGeoScopedWithNoAccess()) {
+            response.setTotalCount(0L);
+            return response;
+        }
+        geoScopeService.applyHealthFacilityListScope(request);
         ModelMapper modelMapper = new ModelMapper();
         modelMapper.getConfiguration().setMatchingStrategy(MatchingStrategies.STRICT);
         Page<HealthFacility> healthFacilities = getHealthFacilitiesPage(request);
@@ -383,6 +403,7 @@ public class HealthFacilityServiceImpl implements HealthFacilityService {
     @Override
     public String deleteHealthFacility(SearchRequestDTO request) {
         HealthFacility healthFacility = healthFacilityRepository.findByIdAndTenantIdAndIsDeletedAndIsActive(request.getId(), request.getTenantId(), false, true);
+        geoScopeService.assertHealthFacilityAccessible(healthFacility);
         healthFacility.setActive(false);
         healthFacility.setDeleted(true);
         healthFacilityRepository.save(healthFacility);
@@ -397,6 +418,7 @@ public class HealthFacilityServiceImpl implements HealthFacilityService {
         userServiceApiInterface.deactivateHealthFacilityUser(CommonUtil.getAuthToken(), CommonUtil.getAuthCookie(),
                 UserContextHolder.getUserDto().getClient(), request);
         HealthFacility healthFacility = healthFacilityRepository.findByIdAndTenantIdAndIsDeletedAndIsActive(request.getId(), request.getTenantId(), false, true);
+        geoScopeService.assertHealthFacilityAccessible(healthFacility);
         shasthyaShebikaService.clearSubVillageAssignmentsByTenantId(healthFacility.getTenantId());
         healthFacility.setActive(Boolean.FALSE);
         healthFacility.getLinkedVillages().clear();
@@ -414,6 +436,7 @@ public class HealthFacilityServiceImpl implements HealthFacilityService {
         if (Objects.isNull(healthFacility)) {
             throw new DataNotFoundException(27007);
         }
+        geoScopeService.assertHealthFacilityAccessible(healthFacility);
         List<Long> deletedVillages = new ArrayList<>(
                 healthFacility.getLinkedVillages().stream().map(BaseEntity::getId).toList());
         deletedVillages.removeAll(request.getLinkedVillageIds());
@@ -473,6 +496,7 @@ public class HealthFacilityServiceImpl implements HealthFacilityService {
         userServiceApiInterface.activateHealthFacilityUser(CommonUtil.getAuthToken(), CommonUtil.getAuthCookie(),
                 UserContextHolder.getUserDto().getClient(), request);
         HealthFacility healthFacility = healthFacilityRepository.findByIdAndTenantIdAndIsDeletedAndIsActive(request.getId(), request.getTenantId(), false, false);
+        geoScopeService.assertHealthFacilityAccessible(healthFacility);
 
         if (!request.getLinkedVillageIds().isEmpty()) {
             List<Village> villages = villageRepository.findAllById(request.getLinkedVillageIds());
@@ -494,6 +518,11 @@ public class HealthFacilityServiceImpl implements HealthFacilityService {
             response.setTotalCount(0L);
             return response;
         }
+        if (geoScopeService.isGeoScopedWithNoAccess()) {
+            response.setTotalCount(0L);
+            return response;
+        }
+        geoScopeService.applyHealthFacilityListScope(request);
         Page<HealthFacility> healthFacilities = getHealthFacilitiesPage(request);
 
         if (!Objects.isNull(healthFacilities) && !healthFacilities.isEmpty()) {
