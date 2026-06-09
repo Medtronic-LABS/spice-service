@@ -14,6 +14,7 @@ import org.springframework.web.bind.annotation.RequestHeader;
 import com.mdtlabs.coreplatform.commonservice.common.Constants;
 import com.mdtlabs.coreplatform.commonservice.common.model.dto.SearchRequestDTO;
 import com.mdtlabs.coreplatform.commonservice.common.model.dto.ShasthyaKormiUserSummaryDTO;
+import com.mdtlabs.coreplatform.commonservice.common.model.dto.UserFhirSummaryDTO;
 import com.mdtlabs.coreplatform.commonservice.common.model.dto.UserResponseDTO;
 import com.mdtlabs.coreplatform.commonservice.common.model.dto.UserVillageDTO;
 
@@ -138,5 +139,14 @@ public interface UserServiceApiInterface {
     @PostMapping("/user/{id}")
     public ResponseEntity<UserResponseDTO> getUser(@RequestHeader(Constants.AUTHORIZATION) String authorization,
                                                            @RequestHeader(Constants.HEADER_CLIENT) String client, @PathVariable("id") Long userId);
+
+    /**
+     * Resolves active users by FHIR Practitioner id for assessment-history enrichment.
+     */
+    @PostMapping("/user/by-fhir-ids")
+    ResponseEntity<List<UserFhirSummaryDTO>> getUsersByFhirIds(
+            @RequestHeader(Constants.AUTHORIZATION) String authorization,
+            @RequestHeader(Constants.HEADER_CLIENT) String client,
+            @RequestBody List<String> fhirIds);
 
 }

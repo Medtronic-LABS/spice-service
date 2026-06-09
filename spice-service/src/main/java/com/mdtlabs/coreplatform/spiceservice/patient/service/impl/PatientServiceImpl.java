@@ -11,6 +11,7 @@ import java.util.Objects;
 import java.util.Optional;
 import java.util.Set;
 import java.util.stream.Collectors;
+import java.util.stream.Stream;
 
 import static com.mdtlabs.coreplatform.commonservice.common.Constants.NON_COMMUNITY_ROLES;
 
@@ -25,6 +26,7 @@ import com.mdtlabs.coreplatform.commonservice.common.exception.SpiceValidation;
 import com.mdtlabs.coreplatform.commonservice.common.logger.Logger;
 import com.mdtlabs.coreplatform.commonservice.common.model.dto.RoleDTO;
 import com.mdtlabs.coreplatform.commonservice.common.model.dto.UserContextDTO;
+import com.mdtlabs.coreplatform.commonservice.common.model.dto.UserFhirSummaryDTO;
 import com.mdtlabs.coreplatform.commonservice.common.model.dto.UserResponseDTO;
 import com.mdtlabs.coreplatform.commonservice.common.model.dto.VillageDTO;
 import com.mdtlabs.coreplatform.commonservice.common.model.entity.HealthFacility;
@@ -65,6 +67,8 @@ import com.mdtlabs.coreplatform.spiceservice.followup.service.FollowUpService;
 import com.mdtlabs.coreplatform.spiceservice.patient.repository.WgsDataRepository;
 import com.mdtlabs.coreplatform.spiceservice.patient.service.PatientService;
 import com.mdtlabs.coreplatform.spiceservice.patient.service.PatientStatusService;
+
+import org.springframework.http.ResponseEntity;
 import com.mdtlabs.coreplatform.spiceservice.patienttransfer.repository.PatientTransferRepository;
 import com.mdtlabs.coreplatform.spiceservice.rxbuddy.service.impl.RxBuddyServiceImpl;
 
@@ -391,7 +395,45 @@ public class PatientServiceImpl implements PatientService {
             // a correct termination signal.
             skip += limit;
         } while (true);
-        return new ArrayList<>(itemsByEncounterId.values());
+        List<AssessmentHistoryItemDTO> items = new ArrayList<>(itemsByEncounterId.values());
+        enrichServiceProviderDetails(items);
+        return items;
+    }
+
+    private void enrichServiceProviderDetails(List<AssessmentHistoryItemDTO> items) {
+        List<String> practitionerIds = items.stream()
+                .map(AssessmentHistoryItemDTO::getPractitionerId)
+                .filter(id -> Objects.nonNull(id) && !id.isBlank())
+                .distinct()
+                .toList();
+        if (practitionerIds.isEmpty()) {
+            return;
+        }
+        ResponseEntity<List<UserFhirSummaryDTO>> response = userServiceApiInterface.getUsersByFhirIds(
+                CommonUtil.getAuthToken(), CommonUtil.getClient(), practitionerIds);
+        if (Objects.isNull(response)) {
+            return;
+        }
+        List<UserFhirSummaryDTO> users = response.getBody();
+        if (Objects.isNull(users) || users.isEmpty()) {
+            return;
+        }
+        Map<String, UserFhirSummaryDTO> usersByFhirId = users.stream()
+                .filter(user -> Objects.nonNull(user.getFhirId()))
+                .collect(Collectors.toMap(UserFhirSummaryDTO::getFhirId, user -> user, (left, right) -> left));
+        for (AssessmentHistoryItemDTO item : items) {
+            UserFhirSummaryDTO user = usersByFhirId.get(item.getPractitionerId());
+            if (Objects.nonNull(user)) {
+                item.setServiceProvidedByName(buildServiceProviderName(user));
+                item.setServiceProvidedByRole(user.getRoleName());
+            }
+        }
+    }
+
+    private String buildServiceProviderName(UserFhirSummaryDTO user) {
+        return Stream.of(user.getFirstName(), user.getLastName())
+                .filter(name -> Objects.nonNull(name) && !name.isBlank())
+                .collect(Collectors.joining(" "));
     }
 
     @Override

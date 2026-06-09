@@ -311,8 +311,8 @@ class FollowUpServiceTest {
         when(callRegisterRepository.findByVillageIds(any(), any(), any(), any(), any(), any(), any()))
                 .thenReturn(List.of(first, second));
         when(fhirServiceApiInterface.getReferralFacilityTypesByEncounterIds(
-                argThat(token -> "BearerTest".equals(token)),
-                argThat(client -> "mob".equals(client)),
+                argThat("BearerTest"::equals),
+                argThat("mob"::equals),
                 argThat(ids -> ids.size() == 2 && ids.containsAll(List.of("enc-1", "enc-2")))))
                 .thenReturn(Map.of("enc-1", "Facility A", "enc-2", "Facility B"));
 

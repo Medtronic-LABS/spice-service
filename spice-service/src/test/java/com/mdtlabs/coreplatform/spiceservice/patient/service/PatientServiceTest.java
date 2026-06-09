@@ -9,6 +9,7 @@ import java.util.Map;
 import com.mdtlabs.coreplatform.commonservice.common.exception.BadRequestException;
 import com.mdtlabs.coreplatform.commonservice.common.exception.DataNotAcceptableException;
 import com.mdtlabs.coreplatform.commonservice.common.exception.DataNotFoundException;
+import com.mdtlabs.coreplatform.commonservice.common.model.dto.UserFhirSummaryDTO;
 import com.mdtlabs.coreplatform.commonservice.common.model.dto.UserResponseDTO;
 import com.mdtlabs.coreplatform.commonservice.common.model.dto.VillageDTO;
 import com.mdtlabs.coreplatform.commonservice.common.model.entity.HealthFacility;
@@ -601,6 +602,35 @@ class PatientServiceTest {
         TestDataProvider.cleanUp();
         Assertions.assertEquals(1, response.size());
         Assertions.assertEquals("encounter-1", response.get(0).getEncounterId());
+    }
+
+    @Test
+    void getMemberAssessmentHistory_enrichesServiceProviderNameAndRole() {
+        TestDataProvider.init();
+        RequestDTO requestDTO = new RequestDTO();
+        AssessmentHistoryItemDTO item = new AssessmentHistoryItemDTO();
+        item.setEncounterId("encounter-1");
+        item.setPractitionerId("496426");
+
+        UserFhirSummaryDTO userSummary = new UserFhirSummaryDTO();
+        userSummary.setFhirId("496426");
+        userSummary.setFirstName("John");
+        userSummary.setLastName("Doe");
+        userSummary.setRoleName("Shasthya Kormi");
+
+        TestDataProvider.getStaticMock();
+        when(fhirServiceApiInterface.getMemberAssessmentHistory(anyString(), anyString(), any(RequestDTO.class)))
+                .thenReturn(List.of(item))
+                .thenReturn(Collections.emptyList());
+        when(userServiceApiInterface.getUsersByFhirIds(anyString(), anyString(), any()))
+                .thenReturn(ResponseEntity.ok(List.of(userSummary)));
+
+        List<AssessmentHistoryItemDTO> response = patientService.getMemberAssessmentHistory(requestDTO);
+
+        TestDataProvider.cleanUp();
+        Assertions.assertEquals(1, response.size());
+        Assertions.assertEquals("John Doe", response.get(0).getServiceProvidedByName());
+        Assertions.assertEquals("Shasthya Kormi", response.get(0).getServiceProvidedByRole());
     }
 
     @Test
