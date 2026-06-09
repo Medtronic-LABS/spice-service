@@ -219,8 +219,8 @@ class FollowUpServiceTest {
         callRegister.setEncounterId("499013");
         when(callRegisterRepository.findByVillageIds(any(), any(), any(), any(), any(), any(), any()))
                 .thenReturn(List.of(callRegister));
-        when(fhirServiceApiInterface.getReferralFacilityTypesByEncounterIds(eq("BearerTest"), eq("mob"),
-                eq(List.of("499013"))))
+        when(fhirServiceApiInterface.getReferralFacilityTypesByEncounterIds("BearerTest", "mob",
+                List.of("499013")))
                 .thenReturn(Map.of("499013", "Upazila Health Complex"));
 
         List<FollowUpDTO> response = followUpService.getFollowUpList(requestDTO);
@@ -310,7 +310,9 @@ class FollowUpServiceTest {
         second.setEncounterId("enc-2");
         when(callRegisterRepository.findByVillageIds(any(), any(), any(), any(), any(), any(), any()))
                 .thenReturn(List.of(first, second));
-        when(fhirServiceApiInterface.getReferralFacilityTypesByEncounterIds(eq("BearerTest"), eq("mob"),
+        when(fhirServiceApiInterface.getReferralFacilityTypesByEncounterIds(
+                argThat(token -> "BearerTest".equals(token)),
+                argThat(client -> "mob".equals(client)),
                 argThat(ids -> ids.size() == 2 && ids.containsAll(List.of("enc-1", "enc-2")))))
                 .thenReturn(Map.of("enc-1", "Facility A", "enc-2", "Facility B"));
 

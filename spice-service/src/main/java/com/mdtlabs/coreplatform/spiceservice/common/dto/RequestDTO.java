@@ -23,6 +23,8 @@ public class RequestDTO {
 
     private List<String> villageIds;
 
+    private List<String> nationalIds;
+
     private String villageId;
 
     private String gender;

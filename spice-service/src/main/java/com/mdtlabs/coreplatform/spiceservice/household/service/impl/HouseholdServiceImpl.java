@@ -10,6 +10,7 @@ import com.mdtlabs.coreplatform.spiceservice.common.dto.FollowUpDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.GeneralMedicalReviewSummaryDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.HouseholdDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.HouseholdMemberDTO;
+import com.mdtlabs.coreplatform.spiceservice.common.dto.MemberFhirLookupDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.ProvenanceDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.RequestDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.enumeration.AppointmentType;
@@ -24,6 +25,7 @@ import com.mdtlabs.coreplatform.spiceservice.household.service.HouseholdService;
 import java.util.ArrayList;
 import java.util.Date;
 import java.util.List;
+import java.util.Map;
 import java.util.Objects;
 import java.util.Optional;
 
@@ -209,6 +211,15 @@ public class HouseholdServiceImpl implements HouseholdService {
     public HouseholdMemberDTO updateSignature(RequestDTO request) {
         return fhirServiceApiInterface.updateSignature(CommonUtil.getAuthToken(),
                 CommonUtil.getClient(), request);
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    @Override
+    public Map<String, MemberFhirLookupDTO> getMemberFhirIdsByNationalIds(RequestDTO request) {
+        return fhirServiceApiInterface.getMemberFhirIdsByNationalIds(
+                CommonUtil.getAuthToken(), CommonUtil.getClient(), request);
     }
 
     /**

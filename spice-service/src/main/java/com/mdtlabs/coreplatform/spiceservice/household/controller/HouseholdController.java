@@ -1,6 +1,7 @@
 package com.mdtlabs.coreplatform.spiceservice.household.controller;
 
 import java.util.List;
+import java.util.Map;
 
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
@@ -14,6 +15,7 @@ import org.springframework.web.bind.annotation.RestController;
 
 import com.mdtlabs.coreplatform.spiceservice.common.dto.HouseholdDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.HouseholdMemberDTO;
+import com.mdtlabs.coreplatform.spiceservice.common.dto.MemberFhirLookupDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.RequestDTO;
 import com.mdtlabs.coreplatform.spiceservice.household.service.HouseholdService;
 import com.mdtlabs.coreplatform.spiceservice.message.SuccessCode;
@@ -148,5 +150,16 @@ public class HouseholdController {
     @PostMapping("/member/update-signature")
     public HouseholdMemberDTO updateSignature(@RequestBody RequestDTO request) {
         return householdService.updateSignature(request);
+    }
+
+    /**
+     * Resolves member and patient FHIR ids for the given national ids.
+     *
+     * @param request request containing nationalIds
+     * @return map of nationalId to memberId/patientId
+     */
+    @PostMapping("/member/fhir-ids-by-national-ids")
+    public Map<String, MemberFhirLookupDTO> getMemberFhirIdsByNationalIds(@RequestBody RequestDTO request) {
+        return householdService.getMemberFhirIdsByNationalIds(request);
     }
 }

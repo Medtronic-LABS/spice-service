@@ -3,8 +3,11 @@ package com.mdtlabs.coreplatform.spiceservice.household.service;
 
 import java.util.List;
 
+import java.util.Map;
+
 import com.mdtlabs.coreplatform.spiceservice.common.dto.HouseholdDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.HouseholdMemberDTO;
+import com.mdtlabs.coreplatform.spiceservice.common.dto.MemberFhirLookupDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.RequestDTO;
 
 /**
@@ -109,5 +112,13 @@ public interface HouseholdService {
      * @return HouseholdMemberDTO
      */
     HouseholdMemberDTO updateSignature(RequestDTO request);
+
+    /**
+     * Resolves member and patient FHIR ids for the given national ids.
+     *
+     * @param request request containing nationalIds
+     * @return map of nationalId to memberId/patientId
+     */
+    Map<String, MemberFhirLookupDTO> getMemberFhirIdsByNationalIds(RequestDTO request);
 
 }

@@ -399,27 +399,31 @@ public class StaticDataServiceImpl implements StaticDataService {
                     adminServiceApiInterface.getVillageByDistrict(CommonUtil.getAuthToken(), CommonUtil.getClient(),
                             Map.of(Constants.DISTRICT_ID, districtId));
             List<Long> villageIds = response.getVillages().stream().map(VillageDTO::getId).toList();
-            response.setVillages(villages.stream()
-                    .peek(villageDTO -> villageDTO.setIsDistrictVillage(!villageIds.contains(villageDTO.getId())))
-                    .distinct().toList());
+            villages.forEach(villageDTO ->
+                    villageDTO.setIsDistrictVillage(!villageIds.contains(villageDTO.getId())));
+            response.setVillages(villages.stream().distinct().toList());
 
             List<SubVillageDTO> subVillages =
                     adminServiceApiInterface.getSubVillageByDistrict(CommonUtil.getAuthToken(), CommonUtil.getClient(),
                             Map.of(Constants.DISTRICT_ID, districtId));
             List<Long> subVillageIds = response.getSubVillages().stream().map(SubVillageDTO::getId).toList();
-            response.setSubVillages(subVillages.stream()
-                    .peek(villageDTO -> villageDTO.setIsDistrictSubVillage(!subVillageIds.contains(villageDTO.getId())))
-                    .distinct().toList());
+            subVillages.forEach(subVillageDTO ->
+                    subVillageDTO.setIsDistrictSubVillage(!subVillageIds.contains(subVillageDTO.getId())));
+            response.setSubVillages(subVillages.stream().distinct().toList());
 
             List<HealthFacilityDTO.ChiefdomDTO> chiefdoms =
                     adminServiceApiInterface.getChiefdomsByCountryId(CommonUtil.getAuthToken(),
                             CommonUtil.getTenantId(), userDTO.getCountry().getId());
             List<Long> chiefdomIds =
                     response.getChiefdoms().stream().map(HealthFacilityDTO.ChiefdomDTO::getId).toList();
-            response.setChiefdoms(chiefdoms.stream().filter(chiefdomDTO -> (Objects.nonNull(chiefdomDTO)
-                            && districtId.equals(chiefdomDTO.getDistrictId())))
-                    .peek(chiefdomDTO -> chiefdomDTO.setIsDistrictChiefdom(!chiefdomIds.contains(chiefdomDTO.getId())))
-                    .distinct().toList());
+            List<HealthFacilityDTO.ChiefdomDTO> districtChiefdoms = chiefdoms.stream()
+                    .filter(chiefdomDTO -> Objects.nonNull(chiefdomDTO)
+                            && districtId.equals(chiefdomDTO.getDistrictId()))
+                    .distinct()
+                    .toList();
+            districtChiefdoms.forEach(chiefdomDTO ->
+                    chiefdomDTO.setIsDistrictChiefdom(!chiefdomIds.contains(chiefdomDTO.getId())));
+            response.setChiefdoms(districtChiefdoms);
         }
     }
 

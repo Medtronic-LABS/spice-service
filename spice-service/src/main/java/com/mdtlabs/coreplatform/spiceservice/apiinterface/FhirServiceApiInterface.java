@@ -42,6 +42,7 @@ import com.mdtlabs.coreplatform.spiceservice.common.dto.HIVScreeningDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.HIVScreeningSummaryDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.HouseholdDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.HouseholdMemberDTO;
+import com.mdtlabs.coreplatform.spiceservice.common.dto.MemberFhirLookupDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.IccmResponseDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.ImmunisationDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.ImmunisationRequestDTO;
@@ -161,6 +162,20 @@ public interface FhirServiceApiInterface {
     @PostMapping("/household/member/ids")
     public List<HouseholdMemberDTO> getHouseholdMemberByIds(@RequestHeader("Authorization") String token, @RequestHeader("client") String client, @RequestBody List<String> memberIds) throws FeignException;
 
+    /**
+     * Resolve member and patient FHIR ids by national ids.
+     *
+     * @param token   auth token
+     * @param client  auth client
+     * @param request request containing nationalIds
+     * @return map of nationalId to memberId/patientId
+     * @throws FeignException
+     */
+    @PostMapping("/household/member/fhir-ids-by-national-ids")
+    Map<String, MemberFhirLookupDTO> getMemberFhirIdsByNationalIds(
+            @RequestHeader("Authorization") String token,
+            @RequestHeader("client") String client,
+            @RequestBody RequestDTO request) throws FeignException;
 
     /**
      * Get Household Member by patient id
