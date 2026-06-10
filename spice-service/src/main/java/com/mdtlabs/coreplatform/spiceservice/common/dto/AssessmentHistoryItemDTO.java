@@ -3,6 +3,7 @@ package com.mdtlabs.coreplatform.spiceservice.common.dto;
 import java.io.Serializable;
 import java.util.Date;
 import java.util.List;
+import java.util.Map;
 
 import lombok.Data;
 
@@ -16,6 +17,7 @@ public class AssessmentHistoryItemDTO implements Serializable {
     private static final long serialVersionUID = 1L;
 
     private String householdMemberId;
+    private Map<String, String> observations;
     private String practitionerId;
     private String serviceProvidedByName;
     private String serviceProvidedByRole;
