@@ -47,6 +47,9 @@ public class EnrollmentRequestDTO {
 
     private String patientId;
 
+    /** Stable offline/mobile entity id; stored on RelatedPerson as base-entity-id. */
+    private String baseEntityId;
+
     private List<Map<String, Object>> customizedWorkflows;
 
     private NcdPatientStatus patientDiagnosisStatus;

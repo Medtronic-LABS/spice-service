@@ -25,6 +25,8 @@ public class RequestDTO {
 
     private List<String> nationalIds;
 
+    private List<String> baseEntityIds;
+
     private String villageId;
 
     private String gender;

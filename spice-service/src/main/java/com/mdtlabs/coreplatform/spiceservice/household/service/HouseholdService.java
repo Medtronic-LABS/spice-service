@@ -116,8 +116,8 @@ public interface HouseholdService {
     /**
      * Resolves member and patient FHIR ids for the given national ids.
      *
-     * @param request request containing nationalIds
-     * @return map of nationalId to memberId/patientId
+     * @param request request containing nationalIds and/or baseEntityIds
+     * @return map of lookup key to memberId/patientId
      */
     Map<String, MemberFhirLookupDTO> getMemberFhirIdsByNationalIds(RequestDTO request);
 

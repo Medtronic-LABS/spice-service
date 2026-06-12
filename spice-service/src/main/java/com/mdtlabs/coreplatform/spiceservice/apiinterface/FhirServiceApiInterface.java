@@ -163,12 +163,12 @@ public interface FhirServiceApiInterface {
     public List<HouseholdMemberDTO> getHouseholdMemberByIds(@RequestHeader("Authorization") String token, @RequestHeader("client") String client, @RequestBody List<String> memberIds) throws FeignException;
 
     /**
-     * Resolve member and patient FHIR ids by national ids.
+     * Resolve member and patient FHIR ids by national ids and/or base entity ids.
      *
      * @param token   auth token
      * @param client  auth client
-     * @param request request containing nationalIds
-     * @return map of nationalId to memberId/patientId
+     * @param request request containing nationalIds and/or baseEntityIds
+     * @return map of lookup key to memberId/patientId
      * @throws FeignException
      */
     @PostMapping("/household/member/fhir-ids-by-national-ids")
