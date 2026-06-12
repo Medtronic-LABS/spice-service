@@ -92,6 +92,12 @@ public interface VillageRepository extends JpaRepository<Village, Long> {
             + "lower(village.name) LIKE CONCAT('%',lower(:searchTerm),'%') OR "
             + "lower(sub_village.name) LIKE CONCAT('%',lower(:searchTerm),'%')))";
 
+    String GET_REGION_DETAILS_BY_SEARCH_AND_DISTRICTS = GET_REGION_DETAILS_BY_SEARCH
+            + " AND district.id IN (:districtIds)";
+
+    String GET_REGION_DETAILS_BY_SEARCH_AND_CHIEFDOMS = GET_REGION_DETAILS_BY_SEARCH
+            + " AND chiefdom.id IN (:chiefdomIds)";
+
     String GET_UNLINKED_VILLAGES = "SELECT * FROM village AS v LEFT JOIN health_facility_village hfv ON v.id ="
             + " hfv.village_id WHERE (:countryId IS NULL OR v.country_id=:countryId) AND "
             + " (:districtId IS NULL OR v.district_id=:districtId) AND (:chiefdomId IS NULL OR v.chiefdom_id=:chiefdomId)"
@@ -213,6 +219,14 @@ public interface VillageRepository extends JpaRepository<Village, Long> {
      */
     @Query(value = GET_REGION_DETAILS_BY_SEARCH, nativeQuery = true)
     Page<Map<String, Object>> getRegionDetailsByCountry(@Param("countryId") Long countryId, @Param("searchTerm") String searchTerm, Pageable pageable);
+
+    @Query(value = GET_REGION_DETAILS_BY_SEARCH_AND_DISTRICTS, nativeQuery = true)
+    Page<Map<String, Object>> getRegionDetailsByCountryAndDistrictIds(@Param("countryId") Long countryId,
+            @Param("searchTerm") String searchTerm, @Param("districtIds") List<Long> districtIds, Pageable pageable);
+
+    @Query(value = GET_REGION_DETAILS_BY_SEARCH_AND_CHIEFDOMS, nativeQuery = true)
+    Page<Map<String, Object>> getRegionDetailsByCountryAndChiefdomIds(@Param("countryId") Long countryId,
+            @Param("searchTerm") String searchTerm, @Param("chiefdomIds") List<Long> chiefdomIds, Pageable pageable);
 
     /**
      * Retrieves detailed information about all regions.

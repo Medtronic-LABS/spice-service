@@ -59,4 +59,18 @@ class VillageRepositoryRegionDetailsTest {
         assertTrue(searchQuery.contains("division.code") && searchQuery.contains(":searchTerm"),
                 "GET_REGION_DETAILS_BY_SEARCH should filter by division code when searchTerm is present");
     }
+
+    @Test
+    void getRegionDetailsBySearchAndDistrictsIncludesDistrictFilter() throws Exception {
+        String query = getQueryConstant("GET_REGION_DETAILS_BY_SEARCH_AND_DISTRICTS");
+        assertTrue(query.contains("district.id IN (:districtIds)"),
+                "GET_REGION_DETAILS_BY_SEARCH_AND_DISTRICTS should filter by assigned district IDs");
+    }
+
+    @Test
+    void getRegionDetailsBySearchAndChiefdomsIncludesChiefdomFilter() throws Exception {
+        String query = getQueryConstant("GET_REGION_DETAILS_BY_SEARCH_AND_CHIEFDOMS");
+        assertTrue(query.contains("chiefdom.id IN (:chiefdomIds)"),
+                "GET_REGION_DETAILS_BY_SEARCH_AND_CHIEFDOMS should filter by assigned chiefdom IDs");
+    }
 }

@@ -59,6 +59,8 @@ import com.mdtlabs.coreplatform.adminservice.repository.CultureRespository;
 import com.mdtlabs.coreplatform.adminservice.repository.HealthFacilityTypeRepository;
 import com.mdtlabs.coreplatform.adminservice.repository.VillageRepository;
 import com.mdtlabs.coreplatform.adminservice.service.DataService;
+import com.mdtlabs.coreplatform.adminservice.service.geoscope.GeoScope;
+import com.mdtlabs.coreplatform.adminservice.service.geoscope.GeoScopeService;
 import com.mdtlabs.coreplatform.commonservice.common.CommonUtil;
 import com.mdtlabs.coreplatform.commonservice.common.Constants;
 import com.mdtlabs.coreplatform.commonservice.common.model.dto.ResponseListDTO;
@@ -91,6 +93,7 @@ public class DataServiceImpl implements DataService {
     private final DistrictService districtService;
     private final CommunityUnitRepository communityUnitRepository;
     private final DivisionRepository divisionRepository;
+    private final GeoScopeService geoScopeService;
 
     private final RestTemplate restTemplate;
 
@@ -112,7 +115,8 @@ public class DataServiceImpl implements DataService {
                            DistrictService districtService, DistrictRepository districtRepository, VillageRepository villageRepository,
                            ApiRolePermissionRepository apiRolePermissionRepository, HealthFacilityTypeRepository healthFacilityTypeRepository,
                            CountryRepository countryRepository, CultureRespository cultureRespository, ChiefdomRepository chiefdomRepository,
-                           CommunityUnitRepository communityUnitRepository, DivisionRepository divisionRepository, RestTemplate restTemplate, SsmClient ssmClient) {
+                           CommunityUnitRepository communityUnitRepository, DivisionRepository divisionRepository,
+                           GeoScopeService geoScopeService, RestTemplate restTemplate, SsmClient ssmClient) {
         this.districtService = districtService;
         this.chiefdomService = chiefdomService;
         this.countryService = countryService;
@@ -126,6 +130,7 @@ public class DataServiceImpl implements DataService {
         this.apiRolePermissionRepository = apiRolePermissionRepository;
         this.communityUnitRepository = communityUnitRepository;
         this.divisionRepository = divisionRepository;
+        this.geoScopeService = geoScopeService;
         this.restTemplate = restTemplate;
         this.ssmClient = ssmClient;
     }
@@ -247,15 +252,33 @@ public class DataServiceImpl implements DataService {
             response.setTotalCount(0L);
             return response;
         }
+        GeoScope geoScope = geoScopeService.resolveForCurrentUser();
+        if (geoScope.isGeoScoped() && geoScope.hasNoAccess()) {
+            response.setTotalCount(0L);
+            return response;
+        }
         if (0 < request.getLimit()) {
             List<Order> orders = List.of(Order.by("districtName"), Order.by("chiefdomName"), Order.by("villageName"));
             pageable = Pagination.setPagination(request.getSkip(), request.getLimit(), orders);
         }
-        Page<Map<String, Object>> villages = villageRepository.getRegionDetailsByCountry(request.getCountryId(), searchTerm, pageable);
+        Page<Map<String, Object>> villages = getRegionDetailsPage(request.getCountryId(), searchTerm, pageable, geoScope);
 
         response.setData((!StringUtils.isEmpty(searchTerm) && villages.isEmpty()) ? null : villages.toList());
         response.setTotalCount(villages.getTotalElements());
         return response;
+    }
+
+    private Page<Map<String, Object>> getRegionDetailsPage(Long countryId, String searchTerm, Pageable pageable,
+            GeoScope geoScope) {
+        if (!geoScope.isGeoScoped()) {
+            return villageRepository.getRegionDetailsByCountry(countryId, searchTerm, pageable);
+        }
+        if (geoScope.getScopeType() == GeoScope.ScopeType.AREA_MANAGER) {
+            return villageRepository.getRegionDetailsByCountryAndChiefdomIds(
+                    countryId, searchTerm, geoScope.getChiefdomIds(), pageable);
+        }
+        return villageRepository.getRegionDetailsByCountryAndDistrictIds(
+                countryId, searchTerm, geoScope.getDistrictIds(), pageable);
     }
 
     /**
