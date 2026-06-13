@@ -107,11 +107,13 @@ public class HealthFacilityServiceImpl implements HealthFacilityService {
         }
 
         List<ClinicalWorkflow> clinicalWorkflows = clinicalWorkflowService.getWorkflowsByIds(workflowIds);
-        List<ClinicalWorkflow> healthFacilityclinicalWorkflows = clinicalWorkflows.stream().filter(workflow ->
-            workflow.getModuleType().equals(Constants.CLINICAL)).toList();
+        List<ClinicalWorkflow> healthFacilityclinicalWorkflows = clinicalWorkflows.stream()
+                .filter(workflow -> workflow.getModuleType().equals(Constants.CLINICAL))
+                .collect(Collectors.toCollection(ArrayList::new));
         if (!Objects.isNull(request.getCustomizedWorkflowIds()) && !request.getCustomizedWorkflowIds().isEmpty()) {
-            List<ClinicalWorkflow> healthFacilitycustomizedWorkflows = clinicalWorkflows.stream().filter(workflow ->
-                    workflow.getModuleType().equals(Constants.CUSTOMIZED)).toList();
+            List<ClinicalWorkflow> healthFacilitycustomizedWorkflows = clinicalWorkflows.stream()
+                    .filter(workflow -> workflow.getModuleType().equals(Constants.CUSTOMIZED))
+                    .collect(Collectors.toCollection(ArrayList::new));
             healthFacility.setCustomizedWorkflows(healthFacilitycustomizedWorkflows);
         }
         healthFacility.setClinicalWorkflows(healthFacilityclinicalWorkflows);
@@ -241,9 +243,11 @@ public class HealthFacilityServiceImpl implements HealthFacilityService {
         }
         List<ClinicalWorkflow> clinicalWorkflows = clinicalWorkflowService.getWorkflowsByIds(workflowIds);
         healthFacility.setClinicalWorkflows(clinicalWorkflows.stream()
-                .filter(workflow -> Constants.CLINICAL.equals(workflow.getModuleType())).toList());
+                .filter(workflow -> Constants.CLINICAL.equals(workflow.getModuleType()))
+                .collect(Collectors.toCollection(ArrayList::new)));
         List<ClinicalWorkflow> customizedWorkflows = clinicalWorkflows.stream()
-                .filter(workflow -> Constants.CUSTOMIZED.equals(workflow.getModuleType())).toList();
+                .filter(workflow -> Constants.CUSTOMIZED.equals(workflow.getModuleType()))
+                .collect(Collectors.toCollection(ArrayList::new));
         if (!customizedWorkflows.isEmpty()) {
             healthFacility.setCustomizedWorkflows(customizedWorkflows);
         }
