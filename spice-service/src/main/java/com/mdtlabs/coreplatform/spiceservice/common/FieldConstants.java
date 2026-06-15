@@ -75,6 +75,11 @@ public class FieldConstants {
     public static final String LONGITUDE = "longitude";
     public static final String REASON = "reason";
     public static final String OTHER_REASON = "other_reason";
+    public static final String CALL_TYPE = "call_type";
+    public static final String FOLLOW_UP_ID = "follow_up_id";
+    public static final String IS_SYNCED = "is_synced";
+    public static final String IS_WILLING_TO_VISIT_UHC = "is_willing_to_visit_uhc";
+    public static final String REFERENCE_ID = "reference_id";
     public static final String FIRST_INTERACTION_MODE = "first_interaction_mode";
     public static final String LAST_INTERACTION_MODE = "last_interaction_mode";
     public static final String DESCRIPTION = "description";

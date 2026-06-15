@@ -27,6 +27,7 @@ import org.springframework.data.domain.Pageable;
 import org.springframework.data.domain.Sort;
 import org.springframework.stereotype.Service;
 
+import com.mdtlabs.coreplatform.spiceservice.common.dto.CallRegisterDetailDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.CallRegisterDto;
 import com.mdtlabs.coreplatform.commonservice.common.CommonUtil;
 import com.mdtlabs.coreplatform.commonservice.common.contexts.UserContextHolder;
@@ -430,6 +431,86 @@ public class FollowUpServiceImpl implements FollowUpService {
         followUpDTO.setIsInitiated(followUp.getIsInitiated());
         followUpDTO.setPhoneNumber(followUp.getPhoneNumber());
         return followUpDTO;
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    @Override
+    public CallRegisterDetailDTO updateCallRegister(CallRegisterDetailDTO callRegisterDetailDTO) {
+        if (Objects.isNull(callRegisterDetailDTO.getCallRegisterId())) {
+            throw new BadRequestException(23101);
+        }
+        String status = callRegisterDetailDTO.getStatus();
+        if (!(status.equals(Constants.SUCCESSFUL) || status.equals(Constants.UN_SUCCESSFUL) ||
+                status.equals(Constants.UN_ANSWERED) || status.equals(Constants.WRONG_NUMBER))) {
+            throw new BadRequestException(23107);
+        }
+        CallRegister callRegister =
+                callRegisterRepository.findByIdAndIsDeletedFalse(callRegisterDetailDTO.getCallRegisterId());
+        if (Objects.isNull(callRegister)) {
+            throw new DataNotFoundException(23102);
+        }
+        if (!Constants.BOOLEAN_TRUE.equals(callRegister.getIsInitiated())
+                && Objects.isNull(callRegisterDetailDTO.getReferenceId())) {
+            throw new DataNotAcceptableException(23104);
+        }
+        Long currentAttempts = callRegister.getAttempts() == 0
+                ? Constants.LONG_ONE : (long) callRegister.getAttempts() + Constants.ONE;
+        callRegister.setAttempts(currentAttempts.intValue());
+        Long attempts = resolveMaxRetryAttempts(callRegister);
+        if (Objects.equals(attempts, currentAttempts)) {
+            callRegister.setIsCompleted(Constants.BOOLEAN_TRUE);
+        }
+        callRegister.setIsInitiated(Constants.BOOLEAN_FALSE);
+        if (callRegisterDetailDTO.isWrongNumber()) {
+            callRegister.setIsCompleted(Constants.BOOLEAN_TRUE);
+        }
+        callRegister.setCalledAt(System.currentTimeMillis());
+        modelMapper.getConfiguration().setMatchingStrategy(MatchingStrategies.STRICT);
+        CallRegisterDetail callRegisterDetail = modelMapper.map(callRegisterDetailDTO, CallRegisterDetail.class);
+        callRegisterDetail.setAttempts(currentAttempts.intValue());
+        callRegisterDetail.setStatus(mapCallStatus(status));
+        callRegisterDetail.setIsWrongNumber(callRegisterDetailDTO.isWrongNumber()
+                || Constants.WRONG_NUMBER.equals(status));
+        applyCallRegisterDetailAuditFields(callRegisterDetail, callRegisterDetailDTO.getSpiceUserId());
+        callRegister = callRegisterRepository.save(callRegister);
+        callRegisterDetail.setCallRegisterId(callRegister.getId());
+        callRegisterDetail = callRegisterDetailRepository.save(callRegisterDetail);
+        callRegisterDetailDTO = modelMapper.map(callRegisterDetail, CallRegisterDetailDTO.class);
+        callRegisterDetailDTO.setCallRegisterId(callRegister.getId());
+        return callRegisterDetailDTO;
+    }
+
+    private CallStatus mapCallStatus(String status) {
+        if (Constants.SUCCESSFUL.equals(status)) {
+            return CallStatus.SUCCESSFUL;
+        }
+        return CallStatus.UNSUCCESSFUL;
+    }
+
+    private void applyCallRegisterDetailAuditFields(CallRegisterDetail callRegisterDetail, Long spiceUserId) {
+        if (Objects.isNull(spiceUserId)) {
+            return;
+        }
+        if (Objects.isNull(callRegisterDetail.getId())) {
+            callRegisterDetail.setCreatedBy(spiceUserId);
+        }
+        callRegisterDetail.setUpdatedBy(spiceUserId);
+    }
+
+    private Long resolveMaxRetryAttempts(CallRegister callRegister) {
+        if (Objects.isNull(callRegister.getType())) {
+            return (long) followUpCallAttempts;
+        }
+        return switch (callRegister.getType()) {
+            case SCREENED -> (long) screeningRetryAttempts;
+            case ASSESSMENT -> (long) overdueRetryAttempts;
+            case LOST_TO_FOLLOW_UP -> (long) lostToRetryAttempts;
+            case NON_COMMUNITY_MEDICAL_REVIEW -> (long) redRiskRetryAttempts;
+            case MEDICAL_REVIEW -> (long) missedVisitRetryAttempts;
+            default -> (long) followUpCallAttempts;
+        };
     }
 
     /**

@@ -11,6 +11,7 @@ import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
+import org.mockito.ArgumentCaptor;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.Mockito;
@@ -18,6 +19,7 @@ import org.mockito.junit.jupiter.MockitoExtension;
 import org.mockito.junit.jupiter.MockitoSettings;
 import org.mockito.quality.Strictness;
 import org.modelmapper.ModelMapper;
+import org.modelmapper.config.Configuration;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.test.util.ReflectionTestUtils;
@@ -26,6 +28,7 @@ import static org.mockito.ArgumentMatchers.*;
 import static org.mockito.Mockito.*;
 
 import com.mdtlabs.coreplatform.commonservice.common.CommonUtil;
+import com.mdtlabs.coreplatform.commonservice.common.exception.BadRequestException;
 import com.mdtlabs.coreplatform.commonservice.common.exception.DataNotAcceptableException;
 import com.mdtlabs.coreplatform.commonservice.common.exception.DataNotFoundException;
 import com.mdtlabs.coreplatform.spiceservice.apiinterface.FhirServiceApiInterface;
@@ -33,6 +36,7 @@ import com.mdtlabs.coreplatform.spiceservice.common.Constants;
 import com.mdtlabs.coreplatform.spiceservice.common.TestConstants;
 import com.mdtlabs.coreplatform.spiceservice.common.TestDataProvider;
 import com.mdtlabs.coreplatform.spiceservice.common.enumeration.AppointmentType;
+import com.mdtlabs.coreplatform.spiceservice.common.enumeration.CallStatus;
 import com.mdtlabs.coreplatform.spiceservice.common.model.CallRegister;
 import com.mdtlabs.coreplatform.spiceservice.common.model.CallRegisterDetail;
 import com.mdtlabs.coreplatform.spiceservice.followup.repository.CallRegisterDetailRepository;
@@ -846,11 +850,236 @@ class FollowUpServiceTest {
 
     }
 
+    @Test
+    void updateCallRegister_savesUnsuccessfulDetailForWrongNumberOfflinePayload() {
+        prepareRetryAttempts(3);
+        setupModelMapperForCallRegister();
+        CallRegister callRegister = prepareCallRegisterForUpdate(0, false);
+        CallRegisterDetailDTO request = buildCallRegisterDetailRequest(Constants.UN_SUCCESSFUL, true);
+
+        when(callRegisterRepository.findByIdAndIsDeletedFalse(38L)).thenReturn(callRegister);
+        when(callRegisterRepository.save(any(CallRegister.class))).thenAnswer(invocation -> invocation.getArgument(0));
+        when(callRegisterDetailRepository.save(any(CallRegisterDetail.class))).thenAnswer(invocation -> invocation.getArgument(0));
+
+        CallRegisterDetailDTO response = followUpService.updateCallRegister(request);
+
+        ArgumentCaptor<CallRegisterDetail> detailCaptor = ArgumentCaptor.forClass(CallRegisterDetail.class);
+        verify(callRegisterDetailRepository).save(detailCaptor.capture());
+        CallRegisterDetail savedDetail = detailCaptor.getValue();
+        Assertions.assertEquals(CallStatus.UNSUCCESSFUL, savedDetail.getStatus());
+        Assertions.assertTrue(savedDetail.getIsWrongNumber());
+        Assertions.assertEquals(Constants.WRONG_NUMBER, savedDetail.getReason());
+        Assertions.assertEquals("Testing", savedDetail.getOtherReason());
+        Assertions.assertEquals(1, savedDetail.getAttempts());
+        Assertions.assertEquals(1342L, savedDetail.getCreatedBy());
+        Assertions.assertEquals(1342L, savedDetail.getUpdatedBy());
+        Assertions.assertEquals(1L, savedDetail.getReferenceId());
+
+        ArgumentCaptor<CallRegister> registerCaptor = ArgumentCaptor.forClass(CallRegister.class);
+        verify(callRegisterRepository).save(registerCaptor.capture());
+        CallRegister savedRegister = registerCaptor.getValue();
+        Assertions.assertEquals(1, savedRegister.getAttempts());
+        Assertions.assertEquals(Constants.BOOLEAN_FALSE, savedRegister.getIsInitiated());
+        Assertions.assertEquals(Constants.BOOLEAN_TRUE, savedRegister.getIsCompleted());
+        Assertions.assertNotNull(savedRegister.getCalledAt());
+
+        Assertions.assertEquals(Constants.UN_SUCCESSFUL, response.getStatus());
+        Assertions.assertEquals(38L, response.getCallRegisterId());
+    }
+
+    @Test
+    void updateCallRegister_savesSuccessfulDetail() {
+        prepareRetryAttempts(3);
+        setupModelMapperForCallRegister();
+        CallRegister callRegister = prepareCallRegisterForUpdate(1, true);
+        CallRegisterDetailDTO request = buildCallRegisterDetailRequest(Constants.SUCCESSFUL, false);
+        request.setSpiceUserId(null);
+
+        when(callRegisterRepository.findByIdAndIsDeletedFalse(38L)).thenReturn(callRegister);
+        when(callRegisterRepository.save(any(CallRegister.class))).thenAnswer(invocation -> invocation.getArgument(0));
+        when(callRegisterDetailRepository.save(any(CallRegisterDetail.class))).thenAnswer(invocation -> invocation.getArgument(0));
+
+        followUpService.updateCallRegister(request);
+
+        ArgumentCaptor<CallRegisterDetail> detailCaptor = ArgumentCaptor.forClass(CallRegisterDetail.class);
+        verify(callRegisterDetailRepository).save(detailCaptor.capture());
+        CallRegisterDetail savedDetail = detailCaptor.getValue();
+        Assertions.assertEquals(CallStatus.SUCCESSFUL, savedDetail.getStatus());
+        Assertions.assertFalse(savedDetail.getIsWrongNumber());
+        Assertions.assertEquals(2, savedDetail.getAttempts());
+        Assertions.assertNull(savedDetail.getUpdatedBy());
+        Assertions.assertNotEquals(1342L, savedDetail.getCreatedBy());
+    }
+
+    @Test
+    void updateCallRegister_mapsWrongNumberStatusToUnsuccessful() {
+        prepareRetryAttempts(3);
+        setupModelMapperForCallRegister();
+        CallRegister callRegister = prepareCallRegisterForUpdate(0, true);
+        CallRegisterDetailDTO request = buildCallRegisterDetailRequest(Constants.WRONG_NUMBER, false);
+
+        when(callRegisterRepository.findByIdAndIsDeletedFalse(38L)).thenReturn(callRegister);
+        when(callRegisterRepository.save(any(CallRegister.class))).thenAnswer(invocation -> invocation.getArgument(0));
+        when(callRegisterDetailRepository.save(any(CallRegisterDetail.class))).thenAnswer(invocation -> invocation.getArgument(0));
+
+        followUpService.updateCallRegister(request);
+
+        ArgumentCaptor<CallRegisterDetail> detailCaptor = ArgumentCaptor.forClass(CallRegisterDetail.class);
+        verify(callRegisterDetailRepository).save(detailCaptor.capture());
+        CallRegisterDetail savedDetail = detailCaptor.getValue();
+        Assertions.assertEquals(CallStatus.UNSUCCESSFUL, savedDetail.getStatus());
+        Assertions.assertTrue(savedDetail.getIsWrongNumber());
+    }
+
+    @Test
+    void updateCallRegister_mapsUnAnsweredStatusToUnsuccessful() {
+        prepareRetryAttempts(3);
+        setupModelMapperForCallRegister();
+        CallRegister callRegister = prepareCallRegisterForUpdate(0, true);
+        CallRegisterDetailDTO request = buildCallRegisterDetailRequest(Constants.UN_ANSWERED, false);
+
+        when(callRegisterRepository.findByIdAndIsDeletedFalse(38L)).thenReturn(callRegister);
+        when(callRegisterRepository.save(any(CallRegister.class))).thenAnswer(invocation -> invocation.getArgument(0));
+        when(callRegisterDetailRepository.save(any(CallRegisterDetail.class))).thenAnswer(invocation -> invocation.getArgument(0));
+
+        followUpService.updateCallRegister(request);
+
+        ArgumentCaptor<CallRegisterDetail> detailCaptor = ArgumentCaptor.forClass(CallRegisterDetail.class);
+        verify(callRegisterDetailRepository).save(detailCaptor.capture());
+        Assertions.assertEquals(CallStatus.UNSUCCESSFUL, detailCaptor.getValue().getStatus());
+    }
+
+    @Test
+    void updateCallRegister_marksCompletedWhenMaxRetryAttemptsReached() {
+        prepareRetryAttempts(2);
+        setupModelMapperForCallRegister();
+        CallRegister callRegister = prepareCallRegisterForUpdate(1, true);
+        CallRegisterDetailDTO request = buildCallRegisterDetailRequest(Constants.UN_SUCCESSFUL, false);
+
+        when(callRegisterRepository.findByIdAndIsDeletedFalse(38L)).thenReturn(callRegister);
+        when(callRegisterRepository.save(any(CallRegister.class))).thenAnswer(invocation -> invocation.getArgument(0));
+        when(callRegisterDetailRepository.save(any(CallRegisterDetail.class))).thenAnswer(invocation -> invocation.getArgument(0));
+
+        followUpService.updateCallRegister(request);
+
+        ArgumentCaptor<CallRegister> registerCaptor = ArgumentCaptor.forClass(CallRegister.class);
+        verify(callRegisterRepository).save(registerCaptor.capture());
+        Assertions.assertEquals(Constants.BOOLEAN_TRUE, registerCaptor.getValue().getIsCompleted());
+    }
+
+    @Test
+    void updateCallRegister_allowsOfflineSyncWhenNotInitiatedWithReferenceId() {
+        prepareRetryAttempts(3);
+        setupModelMapperForCallRegister();
+        CallRegister callRegister = prepareCallRegisterForUpdate(0, false);
+        CallRegisterDetailDTO request = buildCallRegisterDetailRequest(Constants.UN_SUCCESSFUL, true);
+
+        when(callRegisterRepository.findByIdAndIsDeletedFalse(38L)).thenReturn(callRegister);
+        when(callRegisterRepository.save(any(CallRegister.class))).thenAnswer(invocation -> invocation.getArgument(0));
+        when(callRegisterDetailRepository.save(any(CallRegisterDetail.class))).thenAnswer(invocation -> invocation.getArgument(0));
+
+        Assertions.assertDoesNotThrow(() -> followUpService.updateCallRegister(request));
+    }
+
+    @Test
+    void updateCallRegister_throwsBadRequestWhenCallRegisterIdMissing() {
+        CallRegisterDetailDTO request = new CallRegisterDetailDTO();
+        request.setStatus(Constants.UN_SUCCESSFUL);
+
+        Assertions.assertThrows(BadRequestException.class, () -> followUpService.updateCallRegister(request));
+    }
+
+    @Test
+    void updateCallRegister_throwsBadRequestWhenStatusInvalid() {
+        CallRegisterDetailDTO request = new CallRegisterDetailDTO();
+        request.setCallRegisterId(38L);
+        request.setStatus("INVALID");
+
+        Assertions.assertThrows(BadRequestException.class, () -> followUpService.updateCallRegister(request));
+    }
+
+    @Test
+    void updateCallRegister_throwsNotFoundWhenCallRegisterMissing() {
+        CallRegisterDetailDTO request = buildCallRegisterDetailRequest(Constants.UN_SUCCESSFUL, false);
+
+        when(callRegisterRepository.findByIdAndIsDeletedFalse(38L)).thenReturn(null);
+
+        Assertions.assertThrows(DataNotFoundException.class, () -> followUpService.updateCallRegister(request));
+    }
+
+    @Test
+    void updateCallRegister_throwsNotAcceptableWhenNotInitiatedWithoutReferenceId() {
+        CallRegister callRegister = prepareCallRegisterForUpdate(0, false);
+        CallRegisterDetailDTO request = buildCallRegisterDetailRequest(Constants.UN_SUCCESSFUL, false);
+        request.setReferenceId(null);
+
+        when(callRegisterRepository.findByIdAndIsDeletedFalse(38L)).thenReturn(callRegister);
+
+        Assertions.assertThrows(DataNotAcceptableException.class, () -> followUpService.updateCallRegister(request));
+    }
+
     private void prepareRetryAttempts(int screeningRetryAttempts) {
+        ReflectionTestUtils.setField(followUpService, "followUpCallAttempts", 5);
         ReflectionTestUtils.setField(followUpService, "screeningRetryAttempts", screeningRetryAttempts);
         ReflectionTestUtils.setField(followUpService, "overdueRetryAttempts", 3);
         ReflectionTestUtils.setField(followUpService, "lostToRetryAttempts", 5);
         ReflectionTestUtils.setField(followUpService, "redRiskRetryAttempts", 5);
         ReflectionTestUtils.setField(followUpService, "missedVisitRetryAttempts", 5);
+    }
+
+    private void setupModelMapperForCallRegister() {
+        Configuration configuration = mock(Configuration.class);
+        when(mapper.getConfiguration()).thenReturn(configuration);
+        when(configuration.setMatchingStrategy(any())).thenReturn(configuration);
+        when(mapper.map(any(CallRegisterDetailDTO.class), eq(CallRegisterDetail.class))).thenAnswer(invocation -> {
+            CallRegisterDetailDTO dto = invocation.getArgument(0);
+            CallRegisterDetail detail = new CallRegisterDetail();
+            detail.setReason(dto.getReason());
+            detail.setOtherReason(dto.getOtherReason());
+            detail.setReferenceId(dto.getReferenceId());
+            detail.setCallType(dto.getCallType());
+            detail.setFollowUpId(dto.getFollowUpId());
+            detail.setDuration(dto.getDuration());
+            detail.setCallDate(dto.getCallDate());
+            return detail;
+        });
+        when(mapper.map(any(CallRegisterDetail.class), eq(CallRegisterDetailDTO.class))).thenAnswer(invocation -> {
+            CallRegisterDetail detail = invocation.getArgument(0);
+            CallRegisterDetailDTO dto = new CallRegisterDetailDTO();
+            if (detail.getStatus() != null) {
+                dto.setStatus(detail.getStatus().name());
+            }
+            dto.setCallRegisterId(detail.getCallRegisterId());
+            dto.setReason(detail.getReason());
+            dto.setOtherReason(detail.getOtherReason());
+            dto.setWrongNumber(Boolean.TRUE.equals(detail.getIsWrongNumber()));
+            dto.setReferenceId(detail.getReferenceId());
+            return dto;
+        });
+    }
+
+    private CallRegister prepareCallRegisterForUpdate(int attempts, boolean isInitiated) {
+        CallRegister callRegister = TestDataProvider.getCallRegister();
+        callRegister.setId(38L);
+        callRegister.setAttempts(attempts);
+        callRegister.setIsInitiated(isInitiated);
+        callRegister.setIsCompleted(Boolean.FALSE);
+        callRegister.setType(AppointmentType.SCREENED);
+        return callRegister;
+    }
+
+    private CallRegisterDetailDTO buildCallRegisterDetailRequest(String status, boolean wrongNumber) {
+        CallRegisterDetailDTO dto = new CallRegisterDetailDTO();
+        dto.setCallRegisterId(38L);
+        dto.setStatus(status);
+        dto.setCallDate(new Date());
+        dto.setDuration(0.04);
+        dto.setReason(Constants.WRONG_NUMBER);
+        dto.setOtherReason("Testing");
+        dto.setWrongNumber(wrongNumber);
+        dto.setReferenceId(1L);
+        dto.setSpiceUserId(1342L);
+        dto.setFollowUpId(38L);
+        return dto;
     }
 }

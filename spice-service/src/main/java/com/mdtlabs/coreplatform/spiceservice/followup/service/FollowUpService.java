@@ -1,6 +1,7 @@
 package com.mdtlabs.coreplatform.spiceservice.followup.service;
 
 import com.mdtlabs.coreplatform.commonservice.common.model.dto.ResponseListDTO;
+import com.mdtlabs.coreplatform.spiceservice.common.dto.CallRegisterDetailDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.CallRegisterDto;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.FollowUpCriteria;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.PatientRequestDTO;
@@ -69,6 +70,14 @@ public interface FollowUpService {
      * @return The updated {@link FollowUpDTO} object.
      */
     FollowUpDTO updateNcdFollowUp(FollowUpDTO followUp);
+
+    /**
+     * Updates call register with a single call detail (Spice v1.0 PUT /call-register).
+     *
+     * @param callRegisterDetailDTO call register detail payload
+     * @return updated call register detail
+     */
+    CallRegisterDetailDTO updateCallRegister(CallRegisterDetailDTO callRegisterDetailDTO);
 
     /**
      * Retrieves a list of follow-up records based on the provided criteria.

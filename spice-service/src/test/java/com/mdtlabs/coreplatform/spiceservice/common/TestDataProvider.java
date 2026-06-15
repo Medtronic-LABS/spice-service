@@ -449,7 +449,7 @@ public class TestDataProvider {
         callRegisterDetail.setCallRegisterId(TestConstants.ONE);
         callRegisterDetail.setStatus(CallStatus.SUCCESSFUL);
         callRegisterDetail.setCallDate(date);
-        callRegisterDetail.setDuration(TestConstants.INT_ONE);
+        callRegisterDetail.setDuration(Double.valueOf(TestConstants.INT_ONE));
         callRegisterDetail.setAttempts(TestConstants.INT_ZERO);
         callRegisterDetail.setReason(Constants.WRONG_NUMBER);
         return callRegisterDetail;

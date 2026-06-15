@@ -89,7 +89,7 @@ class HouseHoldMemberLinkServiceTest {
         callRegister.setAttempts(TestDataProvider.getCallRegister().getAttempts());
         int existingAttempt = callRegister.getAttempts();
         callRegisterDetailDTO.setCallDate(new Date());
-        callRegisterDetailDTO.setDuration(TestConstants.INT_ONE);
+        callRegisterDetailDTO.setDuration(Double.valueOf(TestConstants.INT_ONE));
         callRegister.setAttempts(existingAttempt + householdMemberLinkDTO.getCallRegisterDetail().size());
         callRegister.setCreatedBy(householdMemberLinkDTO.getProvenance().getSpiceUserId());
         callRegister.setUpdatedBy(householdMemberLinkDTO.getProvenance().getSpiceUserId());

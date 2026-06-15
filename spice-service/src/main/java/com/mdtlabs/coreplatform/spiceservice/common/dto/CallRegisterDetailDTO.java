@@ -5,15 +5,46 @@ import lombok.Data;
 import java.util.Date;
 
 /**
- * This DTO class for HouseholdMemberlnk.
- *
- * @author Denisha J created on Oct 22, 2024
+ * DTO for call register detail updates (Spice v1.0 PUT /call-register).
  */
 @Data
 public class CallRegisterDetailDTO {
 
+    private Long callRegisterId;
+
+    private String status;
+
     private Date callDate;
 
-    private int duration;
+    private Double duration;
 
+    private String reason;
+
+    private String otherReason;
+
+    private String patientStatus;
+
+    private String latitude;
+
+    private String longitude;
+
+    private String visitedFacilityId;
+
+    private String otherVisitedFacilityName;
+
+    private boolean wrongNumber;
+
+    private String notes;
+
+    private String callType;
+
+    private Long followUpId;
+
+    private Boolean isSynced;
+
+    private Boolean isWillingToVisitUHC;
+
+    private Long referenceId;
+
+    private Long spiceUserId;
 }

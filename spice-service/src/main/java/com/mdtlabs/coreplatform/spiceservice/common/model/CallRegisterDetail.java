@@ -30,7 +30,7 @@ public class CallRegisterDetail extends BaseEntity {
     private Date callDate;
 
     @Column(name = FieldConstants.DURATION)
-    private Integer duration;
+    private Double duration;
 
     @Enumerated(EnumType.STRING)
     @Column(name = FieldConstants.STATUS)
@@ -62,5 +62,23 @@ public class CallRegisterDetail extends BaseEntity {
 
     @Column(name = FieldConstants.OTHER_VISITED_FACILITY_NAME)
     private String otherVisitedFacilityName;
+
+    @Column(name = FieldConstants.CALL_TYPE)
+    private String callType;
+
+    @Column(name = FieldConstants.FOLLOW_UP_ID)
+    private Long followUpId;
+
+    @Column(name = FieldConstants.IS_SYNCED)
+    private Boolean isSynced;
+
+    @Column(name = FieldConstants.IS_WILLING_TO_VISIT_UHC)
+    private Boolean isWillingToVisitUHC;
+
+    @Column(name = FieldConstants.IS_WRONG_NUMBER)
+    private Boolean isWrongNumber;
+
+    @Column(name = FieldConstants.REFERENCE_ID)
+    private Long referenceId;
 
 }
