@@ -43,6 +43,8 @@ public class HouseholdMemberDTO {
 
     private String villageId;
 
+    private String otherVillage;
+
     private String householdHeadRelationship;
 
     private Date dateOfBirth;
