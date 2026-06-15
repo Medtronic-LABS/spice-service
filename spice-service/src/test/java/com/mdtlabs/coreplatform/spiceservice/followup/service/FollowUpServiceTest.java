@@ -365,10 +365,16 @@ class FollowUpServiceTest {
         ReflectionTestUtils.setField(followUpService, TestConstants.ESCALATION_CRITERIA, TestConstants.INT_ONE);
         ReflectionTestUtils.setField(followUpService, TestConstants.REFERRAL_CRITERIA, TestConstants.INT_ONE);
         ReflectionTestUtils.setField(followUpService, TestConstants.CHILD_VISIT_CRITERIA, TestConstants.INT_ONE);
+        prepareRetryAttempts(5);
 
         //then
         FollowUpCriteria response = followUpService.getFollowUpCriteria(requestDTO);
         Assertions.assertNotNull(response);
+        Assertions.assertEquals(5, response.getScreeningRetryAttempts());
+        Assertions.assertEquals(5, response.getMissedVisitRetryAttempts());
+        Assertions.assertEquals(3, response.getOverdueRetryAttempts());
+        Assertions.assertEquals(5, response.getLostToRetryAttempts());
+        Assertions.assertEquals(5, response.getRedRiskRetryAttempts());
     }
 
     @Test
@@ -377,6 +383,7 @@ class FollowUpServiceTest {
         request.setAppType(Constants.NON_COMMUNITY);
         FollowUpCriteria response = followUpService.getFollowUpCriteria(request);
         Assertions.assertNotNull(response);
+        Assertions.assertEquals(0, response.getScreeningRetryAttempts());
     }
 
     @Test
@@ -837,5 +844,13 @@ class FollowUpServiceTest {
         FollowUpDTO response = followUpService.updateNcdFollowUp(followUp);
         Assertions.assertNotNull(response);
 
+    }
+
+    private void prepareRetryAttempts(int screeningRetryAttempts) {
+        ReflectionTestUtils.setField(followUpService, "screeningRetryAttempts", screeningRetryAttempts);
+        ReflectionTestUtils.setField(followUpService, "overdueRetryAttempts", 3);
+        ReflectionTestUtils.setField(followUpService, "lostToRetryAttempts", 5);
+        ReflectionTestUtils.setField(followUpService, "redRiskRetryAttempts", 5);
+        ReflectionTestUtils.setField(followUpService, "missedVisitRetryAttempts", 5);
     }
 }

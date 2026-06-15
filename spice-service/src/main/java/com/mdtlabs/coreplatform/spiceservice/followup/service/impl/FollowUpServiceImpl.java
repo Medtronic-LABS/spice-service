@@ -139,6 +139,21 @@ public class FollowUpServiceImpl implements FollowUpService {
     @Value("${app.followup-immunisation-in-days}")
     private int immunisationCriteria;
 
+    @Value("${app.followup.retry-attempts.screening:5}")
+    private int screeningRetryAttempts;
+
+    @Value("${app.followup.retry-attempts.missed-visit:5}")
+    private int missedVisitRetryAttempts;
+
+    @Value("${app.followup.retry-attempts.overdue:3}")
+    private int overdueRetryAttempts;
+
+    @Value("${app.followup.retry-attempts.lost-to:5}")
+    private int lostToRetryAttempts;
+
+    @Value("${app.followup.retry-attempts.red-risk:5}")
+    private int redRiskRetryAttempts;
+
     public FollowUpServiceImpl(FhirServiceApiInterface fhirServiceApiInterface,
                                CallRegisterRepository callRegisterRepository,
                                CallRegisterDetailRepository callRegisterDetailRepository,
@@ -745,6 +760,11 @@ public class FollowUpServiceImpl implements FollowUpService {
             followUpCriteria.setInformedCallAttempts(informedCallAttempts);
             followUpCriteria.setNotInformedCallAttempts(notInformedCallAttempts);
             followUpCriteria.setImmunisation(immunisationCriteria);
+            followUpCriteria.setScreeningRetryAttempts(screeningRetryAttempts);
+            followUpCriteria.setMissedVisitRetryAttempts(missedVisitRetryAttempts);
+            followUpCriteria.setOverdueRetryAttempts(overdueRetryAttempts);
+            followUpCriteria.setLostToRetryAttempts(lostToRetryAttempts);
+            followUpCriteria.setRedRiskRetryAttempts(redRiskRetryAttempts);
         }
         return followUpCriteria;
     }
