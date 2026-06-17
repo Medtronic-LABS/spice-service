@@ -40,7 +40,9 @@ import com.mdtlabs.coreplatform.commonservice.common.util.Pagination;
 import com.mdtlabs.coreplatform.commonservice.common.logger.Logger;
 import com.mdtlabs.coreplatform.commonservice.common.util.StringUtil;
 import org.apache.commons.lang3.StringUtils;
+import com.mdtlabs.coreplatform.commonservice.common.model.dto.UserResponseDTO;
 import com.mdtlabs.coreplatform.spiceservice.apiinterface.FhirServiceApiInterface;
+import com.mdtlabs.coreplatform.spiceservice.apiinterface.UserServiceApiInterface;
 import com.mdtlabs.coreplatform.spiceservice.common.Constants;
 import com.mdtlabs.coreplatform.spiceservice.common.FieldConstants;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.FollowUpCriteria;
@@ -72,6 +74,8 @@ import com.mdtlabs.coreplatform.spiceservice.followup.service.FollowUpService;
 public class FollowUpServiceImpl implements FollowUpService {
 
     private final FhirServiceApiInterface fhirServiceApiInterface;
+
+    private final UserServiceApiInterface userServiceApiInterface;
 
     private final CallRegisterRepository callRegisterRepository;
 
@@ -156,10 +160,12 @@ public class FollowUpServiceImpl implements FollowUpService {
     private int redRiskRetryAttempts;
 
     public FollowUpServiceImpl(FhirServiceApiInterface fhirServiceApiInterface,
+                               UserServiceApiInterface userServiceApiInterface,
                                CallRegisterRepository callRegisterRepository,
                                CallRegisterDetailRepository callRegisterDetailRepository,
                                PatientStatusService patientStatusService, ModelMapper modelMapper,@Lazy RxBuddyService rxBuddyService) {
         this.fhirServiceApiInterface = fhirServiceApiInterface;
+        this.userServiceApiInterface = userServiceApiInterface;
         this.callRegisterRepository = callRegisterRepository;
         this.callRegisterDetailRepository = callRegisterDetailRepository;
         this.modelMapper = modelMapper;
@@ -541,20 +547,113 @@ public class FollowUpServiceImpl implements FollowUpService {
     }
 
     private List<FollowUpDTO> mapCallRegistersToFollowUps(List<CallRegister> callRegisters) {
-        ModelMapper mapper = new ModelMapper();
+        if (callRegisters.isEmpty()) {
+            return new ArrayList<>();
+        }
+        List<Long> callRegisterIds = callRegisters.stream()
+                .map(CallRegister::getId)
+                .filter(Objects::nonNull)
+                .toList();
+        Map<Long, List<CallRegisterDetail>> detailsByCallRegisterId = callRegisterDetailRepository
+                .findByCallRegisterIdInAndIsDeletedFalse(callRegisterIds).stream()
+                .collect(Collectors.groupingBy(CallRegisterDetail::getCallRegisterId));
+        Map<Long, UserResponseDTO> usersById = resolveUsersForCallRegisterDetails(detailsByCallRegisterId);
+
         List<FollowUpDTO> followUpList = new ArrayList<>();
-        callRegisters.forEach(callRegister -> {
-            FollowUpDTO followUp = mapper.map(callRegister, FollowUpDTO.class);
-            if (Objects.nonNull(callRegister.getCallRegisterDetail())) {
-                followUp.setSuccessfulAttempts(callRegister.getCallRegisterDetail().stream()
+        for (CallRegister callRegister : callRegisters) {
+            FollowUpDTO followUp = modelMapper.map(callRegister, FollowUpDTO.class);
+            List<CallRegisterDetail> details = detailsByCallRegisterId.getOrDefault(
+                    callRegister.getId(), Collections.emptyList());
+            if (!details.isEmpty()) {
+                followUp.setSuccessfulAttempts(details.stream()
                         .filter(detail -> CallStatus.SUCCESSFUL.equals(detail.getStatus())).count());
-                followUp.setUnsuccessfulAttempts(callRegister.getCallRegisterDetail().stream()
+                followUp.setUnsuccessfulAttempts(details.stream()
                         .filter(detail -> CallStatus.UNSUCCESSFUL.equals(detail.getStatus())).count());
+                followUp.setFollowUpDetails(details.stream()
+                        .sorted(Comparator.comparingInt(CallRegisterDetail::getAttempts))
+                        .map(detail -> toFollowUpDetailDTO(detail, usersById))
+                        .toList());
             }
             followUpList.add(followUp);
-        });
+        }
         enrichReferralFacilityTypes(followUpList);
         return followUpList;
+    }
+
+    private FollowUpDetailDTO toFollowUpDetailDTO(CallRegisterDetail detail, Map<Long, UserResponseDTO> usersById) {
+        FollowUpDetailDTO followUpDetailDTO = modelMapper.map(detail, FollowUpDetailDTO.class);
+        if (Objects.nonNull(detail.getCreatedBy())) {
+            followUpDetailDTO.setCalledByUserId(String.valueOf(detail.getCreatedBy()));
+        }
+        enrichCalledByUser(followUpDetailDTO, usersById.get(detail.getCreatedBy()));
+        return followUpDetailDTO;
+    }
+
+    private Map<Long, UserResponseDTO> resolveUsersForCallRegisterDetails(
+            Map<Long, List<CallRegisterDetail>> detailsByCallRegisterId) {
+        List<Long> userIds = detailsByCallRegisterId.values().stream()
+                .flatMap(List::stream)
+                .map(CallRegisterDetail::getCreatedBy)
+                .filter(Objects::nonNull)
+                .distinct()
+                .toList();
+        if (userIds.isEmpty()) {
+            return Collections.emptyMap();
+        }
+        Map<Long, UserResponseDTO> usersById = new HashMap<>();
+        for (Long userId : userIds) {
+            try {
+                UserResponseDTO user = userServiceApiInterface.getUser(
+                        CommonUtil.getAuthToken(), CommonUtil.getClient(), userId).getBody();
+                if (Objects.nonNull(user)) {
+                    usersById.put(userId, user);
+                }
+            } catch (Exception exception) {
+                Logger.logError(StringUtil.concatString("Failed to resolve user for call register detail: ",
+                        String.valueOf(userId), " - ", exception.getMessage()));
+            }
+        }
+        return usersById;
+    }
+
+    private void enrichCalledByUser(FollowUpDetailDTO followUpDetailDTO, UserResponseDTO user) {
+        if (Objects.isNull(user)) {
+            return;
+        }
+        followUpDetailDTO.setCalledByUserFullName(resolveCalledByUserFullName(user));
+        followUpDetailDTO.setCalledByUserRole(resolveCalledByUserRole(user));
+    }
+
+    private String resolveCalledByUserRole(UserResponseDTO user) {
+        String roleName = user.getDefaultRoleName();
+        if (StringUtils.isNotBlank(roleName)) {
+            return roleName;
+        }
+        List<String> roleNames = extractRoleNames(user);
+        if (roleNames.isEmpty()) {
+            return null;
+        }
+        return roleNames.stream()
+                .filter(com.mdtlabs.coreplatform.commonservice.common.Constants.MOBILE_APP_ROLES::contains)
+                .findFirst()
+                .orElse(roleNames.getFirst());
+    }
+
+    private List<String> extractRoleNames(UserResponseDTO user) {
+        if (Objects.isNull(user.getRoles()) || user.getRoles().isEmpty()) {
+            return List.of();
+        }
+        return user.getRoles().stream()
+                .map(role -> role.getName())
+                .filter(StringUtils::isNotBlank)
+                .toList();
+    }
+
+    private String resolveCalledByUserFullName(UserResponseDTO user) {
+        String fullName = java.util.stream.Stream.of(user.getFirstName(), user.getLastName())
+                .filter(StringUtils::isNotBlank)
+                .collect(Collectors.joining(" "));
+        return StringUtils.isNotBlank(fullName) ? fullName : null;
     }
 
     private void enrichReferralFacilityTypes(List<FollowUpDTO> followUpList) {

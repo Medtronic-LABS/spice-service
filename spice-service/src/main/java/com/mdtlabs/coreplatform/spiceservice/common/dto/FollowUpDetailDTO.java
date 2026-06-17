@@ -1,5 +1,6 @@
 package com.mdtlabs.coreplatform.spiceservice.common.dto;
 
+import com.fasterxml.jackson.annotation.JsonProperty;
 import com.mdtlabs.coreplatform.spiceservice.common.enumeration.CallStatus;
 import lombok.Data;
 
@@ -15,9 +16,13 @@ import java.util.Date;
 @Data
 public class FollowUpDetailDTO {
 
+    private Long id;
+
+    private Long callRegisterId;
+
     private Date callDate;
 
-    private Integer duration;
+    private Double duration;
 
     private CallStatus status;
 
@@ -33,12 +38,43 @@ public class FollowUpDetailDTO {
 
     private String longitude;
 
-    private boolean isWrongNumber;
-
     private String visitedFacilityId;
 
     private String otherVisitedFacilityName;
 
     private boolean isInitiated;
+
+    @JsonProperty("isWrongNumber")
+    private Boolean isWrongNumber;
+
+    private String callType;
+
+    private Long followUpId;
+
+    private Boolean isSynced;
+
+    private Boolean isWillingToVisitUHC;
+
+    private Long referenceId;
+
+    private Long createdBy;
+
+    private Long updatedBy;
+
+    private Date createdAt;
+
+    private Date updatedAt;
+
+    @JsonProperty("isActive")
+    private boolean isActive;
+
+    @JsonProperty("isDeleted")
+    private boolean isDeleted;
+
+    private String calledByUserId;
+
+    private String calledByUserFullName;
+
+    private String calledByUserRole;
 
 }
