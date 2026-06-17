@@ -32,9 +32,12 @@ import com.mdtlabs.coreplatform.commonservice.common.exception.BadRequestExcepti
 import com.mdtlabs.coreplatform.commonservice.common.exception.DataNotAcceptableException;
 import com.mdtlabs.coreplatform.commonservice.common.exception.DataNotFoundException;
 import com.mdtlabs.coreplatform.spiceservice.apiinterface.FhirServiceApiInterface;
+import com.mdtlabs.coreplatform.spiceservice.apiinterface.UserServiceApiInterface;
 import com.mdtlabs.coreplatform.spiceservice.common.Constants;
 import com.mdtlabs.coreplatform.spiceservice.common.TestConstants;
 import com.mdtlabs.coreplatform.spiceservice.common.TestDataProvider;
+import com.mdtlabs.coreplatform.commonservice.common.model.dto.UserResponseDTO;
+import com.mdtlabs.coreplatform.commonservice.common.model.entity.Role;
 import com.mdtlabs.coreplatform.spiceservice.common.enumeration.AppointmentType;
 import com.mdtlabs.coreplatform.spiceservice.common.enumeration.CallStatus;
 import com.mdtlabs.coreplatform.spiceservice.common.model.CallRegister;
@@ -63,6 +66,9 @@ class FollowUpServiceTest {
     private FhirServiceApiInterface fhirServiceApiInterface;
 
     @Mock
+    private UserServiceApiInterface userServiceApiInterface;
+
+    @Mock
     private CallRegisterRepository callRegisterRepository;
 
     @Mock
@@ -74,10 +80,18 @@ class FollowUpServiceTest {
     @Mock
     ModelMapper mapper;
 
+    private final ModelMapper delegateModelMapper = new ModelMapper();
+
     @BeforeEach
     void init() {
         TestDataProvider.init();
         TestDataProvider.getStaticMock();
+        lenient().when(callRegisterDetailRepository.findByCallRegisterIdInAndIsDeletedFalse(any()))
+                .thenReturn(Collections.emptyList());
+        lenient().when(mapper.map(any(CallRegister.class), eq(FollowUpDTO.class)))
+                .thenAnswer(invocation -> delegateModelMapper.map(invocation.getArgument(0), FollowUpDTO.class));
+        lenient().when(mapper.map(any(CallRegisterDetail.class), eq(FollowUpDetailDTO.class)))
+                .thenAnswer(invocation -> delegateModelMapper.map(invocation.getArgument(0), FollowUpDetailDTO.class));
     }
 
     @AfterEach
@@ -205,8 +219,13 @@ class FollowUpServiceTest {
     void getFollowUpList() {
         RequestDTO requestDTO = buildFollowUpListRequest();
         CallRegister callRegister = TestDataProvider.getCallRegister();
+        CallRegisterDetail callRegisterDetail = TestDataProvider.getCallRegisterDetail();
+        callRegisterDetail.setCallRegisterId(callRegister.getId());
+        callRegisterDetail.setCreatedBy(75L);
         when(callRegisterRepository.findByVillageIds(any(), any(), any(), any(), any(), any(), any()))
                 .thenReturn(List.of(callRegister));
+        when(callRegisterDetailRepository.findByCallRegisterIdInAndIsDeletedFalse(any()))
+                .thenReturn(List.of(callRegisterDetail));
         when(fhirServiceApiInterface.getReferralFacilityTypesByEncounterIds(anyString(), anyString(), any()))
                 .thenReturn(Collections.emptyMap());
 
@@ -214,6 +233,43 @@ class FollowUpServiceTest {
 
         Assertions.assertNotNull(response);
         Assertions.assertFalse(response.isEmpty());
+        Assertions.assertNotNull(response.getFirst().getFollowUpDetails());
+        Assertions.assertEquals(1, response.getFirst().getFollowUpDetails().size());
+        Assertions.assertEquals(callRegisterDetail.getId(), response.getFirst().getFollowUpDetails().getFirst().getId());
+        Assertions.assertEquals("75", response.getFirst().getFollowUpDetails().getFirst().getCalledByUserId());
+    }
+
+    @Test
+    void getFollowUpList_enrichesCalledByUserRoleForShastiyaKormi() {
+        RequestDTO requestDTO = buildFollowUpListRequest();
+        CallRegister callRegister = TestDataProvider.getCallRegister();
+        CallRegisterDetail callRegisterDetail = TestDataProvider.getCallRegisterDetail();
+        callRegisterDetail.setCallRegisterId(callRegister.getId());
+        callRegisterDetail.setCreatedBy(75L);
+        when(callRegisterRepository.findByVillageIds(any(), any(), any(), any(), any(), any(), any()))
+                .thenReturn(List.of(callRegister));
+        when(callRegisterDetailRepository.findByCallRegisterIdInAndIsDeletedFalse(any()))
+                .thenReturn(List.of(callRegisterDetail));
+        when(fhirServiceApiInterface.getReferralFacilityTypesByEncounterIds(anyString(), anyString(), any()))
+                .thenReturn(Collections.emptyMap());
+
+        UserResponseDTO user = new UserResponseDTO();
+        user.setFirstName("Kakina");
+        user.setLastName("SK");
+        Role shastiyaKormiRole = new Role();
+        shastiyaKormiRole.setName(com.mdtlabs.coreplatform.commonservice.common.Constants.ROLE_SHASTIYA_KORMI);
+        user.setRoles(Set.of(shastiyaKormiRole));
+        when(userServiceApiInterface.getUser(anyString(), anyString(), eq(75L)))
+                .thenReturn(org.springframework.http.ResponseEntity.ok(user));
+
+        List<FollowUpDTO> response = followUpService.getFollowUpList(requestDTO);
+
+        Assertions.assertEquals(com.mdtlabs.coreplatform.commonservice.common.Constants.ROLE_SHASTIYA_KORMI,
+                response.getFirst().getFollowUpDetails().getFirst().getCalledByUserRole());
+        Assertions.assertEquals("Kakina SK",
+                response.getFirst().getFollowUpDetails().getFirst().getCalledByUserFullName());
+        Assertions.assertEquals("75",
+                response.getFirst().getFollowUpDetails().getFirst().getCalledByUserId());
     }
 
     @Test
@@ -331,6 +387,231 @@ class FollowUpServiceTest {
                         .getReferralFacilityType());
     }
 
+    @Test
+    void getFollowUpList_returnsEmpty_whenNoCallRegistersFound() {
+        RequestDTO requestDTO = buildFollowUpListRequest();
+        when(callRegisterRepository.findByVillageIds(any(), any(), any(), any(), any(), any(), any()))
+                .thenReturn(Collections.emptyList());
+
+        List<FollowUpDTO> response = followUpService.getFollowUpList(requestDTO);
+
+        Assertions.assertTrue(response.isEmpty());
+        verify(callRegisterDetailRepository, never()).findByCallRegisterIdInAndIsDeletedFalse(any());
+        verify(fhirServiceApiInterface, never()).getReferralFacilityTypesByEncounterIds(anyString(), anyString(), any());
+    }
+
+    @Test
+    void getFollowUpList_usesDefaultRoleNameWhenPresent() {
+        RequestDTO requestDTO = buildFollowUpListRequest();
+        CallRegister callRegister = TestDataProvider.getCallRegister();
+        CallRegisterDetail callRegisterDetail = TestDataProvider.getCallRegisterDetail();
+        callRegisterDetail.setCallRegisterId(callRegister.getId());
+        callRegisterDetail.setCreatedBy(75L);
+        when(callRegisterRepository.findByVillageIds(any(), any(), any(), any(), any(), any(), any()))
+                .thenReturn(List.of(callRegister));
+        when(callRegisterDetailRepository.findByCallRegisterIdInAndIsDeletedFalse(any()))
+                .thenReturn(List.of(callRegisterDetail));
+        when(fhirServiceApiInterface.getReferralFacilityTypesByEncounterIds(anyString(), anyString(), any()))
+                .thenReturn(Collections.emptyMap());
+
+        UserResponseDTO user = new UserResponseDTO();
+        user.setFirstName("Nurse");
+        user.setLastName("User");
+        Role nurseRole = new Role();
+        nurseRole.setName(com.mdtlabs.coreplatform.commonservice.common.Constants.ROLE_NURSE);
+        user.setRoles(Set.of(nurseRole));
+        when(userServiceApiInterface.getUser(anyString(), anyString(), eq(75L)))
+                .thenReturn(org.springframework.http.ResponseEntity.ok(user));
+
+        List<FollowUpDTO> response = followUpService.getFollowUpList(requestDTO);
+
+        Assertions.assertEquals(com.mdtlabs.coreplatform.commonservice.common.Constants.ROLE_NURSE,
+                response.getFirst().getFollowUpDetails().getFirst().getCalledByUserRole());
+        Assertions.assertEquals("Nurse User",
+                response.getFirst().getFollowUpDetails().getFirst().getCalledByUserFullName());
+    }
+
+    @Test
+    void getFollowUpList_doesNotSetRoleWhenUserHasNoRoles() {
+        RequestDTO requestDTO = buildFollowUpListRequest();
+        CallRegister callRegister = TestDataProvider.getCallRegister();
+        CallRegisterDetail callRegisterDetail = TestDataProvider.getCallRegisterDetail();
+        callRegisterDetail.setCallRegisterId(callRegister.getId());
+        callRegisterDetail.setCreatedBy(75L);
+        when(callRegisterRepository.findByVillageIds(any(), any(), any(), any(), any(), any(), any()))
+                .thenReturn(List.of(callRegister));
+        when(callRegisterDetailRepository.findByCallRegisterIdInAndIsDeletedFalse(any()))
+                .thenReturn(List.of(callRegisterDetail));
+        when(fhirServiceApiInterface.getReferralFacilityTypesByEncounterIds(anyString(), anyString(), any()))
+                .thenReturn(Collections.emptyMap());
+
+        UserResponseDTO user = new UserResponseDTO();
+        user.setFirstName("NoRole");
+        user.setLastName("User");
+        user.setRoles(Collections.emptySet());
+        when(userServiceApiInterface.getUser(anyString(), anyString(), eq(75L)))
+                .thenReturn(org.springframework.http.ResponseEntity.ok(user));
+
+        List<FollowUpDTO> response = followUpService.getFollowUpList(requestDTO);
+
+        Assertions.assertNull(response.getFirst().getFollowUpDetails().getFirst().getCalledByUserRole());
+        Assertions.assertEquals("NoRole User",
+                response.getFirst().getFollowUpDetails().getFirst().getCalledByUserFullName());
+    }
+
+    @Test
+    void getFollowUpList_doesNotSetFullNameWhenFirstNameAndLastNameBlank() {
+        RequestDTO requestDTO = buildFollowUpListRequest();
+        CallRegister callRegister = TestDataProvider.getCallRegister();
+        CallRegisterDetail callRegisterDetail = TestDataProvider.getCallRegisterDetail();
+        callRegisterDetail.setCallRegisterId(callRegister.getId());
+        callRegisterDetail.setCreatedBy(75L);
+        when(callRegisterRepository.findByVillageIds(any(), any(), any(), any(), any(), any(), any()))
+                .thenReturn(List.of(callRegister));
+        when(callRegisterDetailRepository.findByCallRegisterIdInAndIsDeletedFalse(any()))
+                .thenReturn(List.of(callRegisterDetail));
+        when(fhirServiceApiInterface.getReferralFacilityTypesByEncounterIds(anyString(), anyString(), any()))
+                .thenReturn(Collections.emptyMap());
+
+        UserResponseDTO user = new UserResponseDTO();
+        user.setFirstName("   ");
+        user.setLastName("   ");
+        Role nurseRole = new Role();
+        nurseRole.setName(com.mdtlabs.coreplatform.commonservice.common.Constants.ROLE_NURSE);
+        user.setRoles(Set.of(nurseRole));
+        when(userServiceApiInterface.getUser(anyString(), anyString(), eq(75L)))
+                .thenReturn(org.springframework.http.ResponseEntity.ok(user));
+
+        List<FollowUpDTO> response = followUpService.getFollowUpList(requestDTO);
+
+        Assertions.assertNull(response.getFirst().getFollowUpDetails().getFirst().getCalledByUserFullName());
+        Assertions.assertEquals(com.mdtlabs.coreplatform.commonservice.common.Constants.ROLE_NURSE,
+                response.getFirst().getFollowUpDetails().getFirst().getCalledByUserRole());
+    }
+
+    @Test
+    void getFollowUpList_fallsBackToFirstRoleWhenNotInMobileAppRoles() {
+        RequestDTO requestDTO = buildFollowUpListRequest();
+        CallRegister callRegister = TestDataProvider.getCallRegister();
+        CallRegisterDetail callRegisterDetail = TestDataProvider.getCallRegisterDetail();
+        callRegisterDetail.setCallRegisterId(callRegister.getId());
+        callRegisterDetail.setCreatedBy(75L);
+        when(callRegisterRepository.findByVillageIds(any(), any(), any(), any(), any(), any(), any()))
+                .thenReturn(List.of(callRegister));
+        when(callRegisterDetailRepository.findByCallRegisterIdInAndIsDeletedFalse(any()))
+                .thenReturn(List.of(callRegisterDetail));
+        when(fhirServiceApiInterface.getReferralFacilityTypesByEncounterIds(anyString(), anyString(), any()))
+                .thenReturn(Collections.emptyMap());
+
+        UserResponseDTO user = new UserResponseDTO();
+        user.setFirstName("Admin");
+        user.setLastName("User");
+        Role adminRole = new Role();
+        adminRole.setName(com.mdtlabs.coreplatform.commonservice.common.Constants.ROLE_DISTRICT_ADMIN);
+        user.setRoles(Set.of(adminRole));
+        when(userServiceApiInterface.getUser(anyString(), anyString(), eq(75L)))
+                .thenReturn(org.springframework.http.ResponseEntity.ok(user));
+
+        List<FollowUpDTO> response = followUpService.getFollowUpList(requestDTO);
+
+        Assertions.assertEquals(com.mdtlabs.coreplatform.commonservice.common.Constants.ROLE_DISTRICT_ADMIN,
+                response.getFirst().getFollowUpDetails().getFirst().getCalledByUserRole());
+    }
+
+    @Test
+    void getFollowUpList_continuesWhenUserLookupFails() {
+        RequestDTO requestDTO = buildFollowUpListRequest();
+        CallRegister callRegister = TestDataProvider.getCallRegister();
+        CallRegisterDetail callRegisterDetail = TestDataProvider.getCallRegisterDetail();
+        callRegisterDetail.setCallRegisterId(callRegister.getId());
+        callRegisterDetail.setCreatedBy(75L);
+        when(callRegisterRepository.findByVillageIds(any(), any(), any(), any(), any(), any(), any()))
+                .thenReturn(List.of(callRegister));
+        when(callRegisterDetailRepository.findByCallRegisterIdInAndIsDeletedFalse(any()))
+                .thenReturn(List.of(callRegisterDetail));
+        when(fhirServiceApiInterface.getReferralFacilityTypesByEncounterIds(anyString(), anyString(), any()))
+                .thenReturn(Collections.emptyMap());
+        when(userServiceApiInterface.getUser(anyString(), anyString(), eq(75L)))
+                .thenThrow(new RuntimeException("user-service unavailable"));
+
+        List<FollowUpDTO> response = followUpService.getFollowUpList(requestDTO);
+
+        Assertions.assertEquals(1, response.size());
+        FollowUpDetailDTO detail = response.getFirst().getFollowUpDetails().getFirst();
+        Assertions.assertEquals("75", detail.getCalledByUserId());
+        Assertions.assertNull(detail.getCalledByUserFullName());
+        Assertions.assertNull(detail.getCalledByUserRole());
+    }
+
+    @Test
+    void getFollowUpList_computesAttemptCountsAndSortsDetailsByAttempts() {
+        RequestDTO requestDTO = buildFollowUpListRequest();
+        CallRegister callRegister = TestDataProvider.getCallRegister();
+        CallRegisterDetail firstAttempt = TestDataProvider.getCallRegisterDetail();
+        firstAttempt.setId(10L);
+        firstAttempt.setCallRegisterId(callRegister.getId());
+        firstAttempt.setStatus(CallStatus.UNSUCCESSFUL);
+        firstAttempt.setAttempts(1);
+        CallRegisterDetail secondAttempt = TestDataProvider.getCallRegisterDetail();
+        secondAttempt.setId(11L);
+        secondAttempt.setCallRegisterId(callRegister.getId());
+        secondAttempt.setStatus(CallStatus.SUCCESSFUL);
+        secondAttempt.setAttempts(2);
+        when(callRegisterRepository.findByVillageIds(any(), any(), any(), any(), any(), any(), any()))
+                .thenReturn(List.of(callRegister));
+        when(callRegisterDetailRepository.findByCallRegisterIdInAndIsDeletedFalse(any()))
+                .thenReturn(List.of(secondAttempt, firstAttempt));
+        when(fhirServiceApiInterface.getReferralFacilityTypesByEncounterIds(anyString(), anyString(), any()))
+                .thenReturn(Collections.emptyMap());
+
+        List<FollowUpDTO> response = followUpService.getFollowUpList(requestDTO);
+
+        FollowUpDTO followUp = response.getFirst();
+        Assertions.assertEquals(1L, followUp.getSuccessfulAttempts());
+        Assertions.assertEquals(1L, followUp.getUnsuccessfulAttempts());
+        Assertions.assertEquals(10L, followUp.getFollowUpDetails().get(0).getId());
+        Assertions.assertEquals(11L, followUp.getFollowUpDetails().get(1).getId());
+    }
+
+    @Test
+    void getFollowUpList_skipsEnrichment_whenFhirReturnsNull() {
+        RequestDTO requestDTO = buildFollowUpListRequest();
+        CallRegister callRegister = TestDataProvider.getCallRegister();
+        when(callRegisterRepository.findByVillageIds(any(), any(), any(), any(), any(), any(), any()))
+                .thenReturn(List.of(callRegister));
+        when(fhirServiceApiInterface.getReferralFacilityTypesByEncounterIds(anyString(), anyString(), any()))
+                .thenReturn(null);
+
+        List<FollowUpDTO> response = followUpService.getFollowUpList(requestDTO);
+
+        Assertions.assertEquals(1, response.size());
+        Assertions.assertNull(response.get(0).getReferralFacilityType());
+    }
+
+    @Test
+    void getFollowUpsByMemberId_mapsCallHistory() {
+        CallRegister callRegister = TestDataProvider.getCallRegister();
+        CallRegisterDetail callRegisterDetail = TestDataProvider.getCallRegisterDetail();
+        callRegisterDetail.setCallRegisterId(callRegister.getId());
+        when(callRegisterRepository.findByMemberIdAndIsDeletedFalse(TestConstants.STRING_ONE))
+                .thenReturn(List.of(callRegister));
+        when(callRegisterDetailRepository.findByCallRegisterIdInAndIsDeletedFalse(any()))
+                .thenReturn(List.of(callRegisterDetail));
+        when(fhirServiceApiInterface.getReferralFacilityTypesByEncounterIds(anyString(), anyString(), any()))
+                .thenReturn(Collections.emptyMap());
+
+        List<FollowUpDTO> response = followUpService.getFollowUpsByMemberId(TestConstants.STRING_ONE);
+
+        Assertions.assertEquals(1, response.size());
+        Assertions.assertNotNull(response.getFirst().getFollowUpDetails());
+        Assertions.assertEquals(1, response.getFirst().getFollowUpDetails().size());
+    }
+
+    @Test
+    void getFollowUpsByMemberId_nullMemberId_returnsEmpty() {
+        Assertions.assertTrue(followUpService.getFollowUpsByMemberId(null).isEmpty());
+    }
+
     private static RequestDTO buildFollowUpListRequest() {
         RequestDTO requestDTO = new RequestDTO();
         requestDTO.setVillageIds(List.of("123", "234"));
@@ -342,11 +623,13 @@ class FollowUpServiceTest {
     void getFollowUpsByMemberId() {
         List<CallRegister> callRegisters = List.of(TestDataProvider.getCallRegister());
         when(callRegisterRepository.findByMemberIdAndIsDeletedFalse(TestConstants.STRING_ONE)).thenReturn(callRegisters);
-        when(mapper.map(any(), any())).thenReturn(new FollowUpDTO());
+        when(fhirServiceApiInterface.getReferralFacilityTypesByEncounterIds(anyString(), anyString(), any()))
+                .thenReturn(Collections.emptyMap());
 
         List<FollowUpDTO> response = followUpService.getFollowUpsByMemberId(TestConstants.STRING_ONE);
 
         Assertions.assertEquals(1, response.size());
+        Assertions.assertEquals(TestConstants.STRING_ONE, response.getFirst().getEncounterId());
     }
 
     @Test
