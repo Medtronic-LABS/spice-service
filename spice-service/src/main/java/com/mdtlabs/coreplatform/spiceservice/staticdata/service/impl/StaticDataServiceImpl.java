@@ -1,6 +1,7 @@
 package com.mdtlabs.coreplatform.spiceservice.staticdata.service.impl;
 
 import java.util.*;
+import java.util.concurrent.CompletableFuture;
 
 import static com.mdtlabs.coreplatform.commonservice.common.Constants.ROLE_FIELD_ORGANIZER;
 import static com.mdtlabs.coreplatform.commonservice.common.Constants.ROLE_NURSE;
@@ -48,6 +49,7 @@ import com.mdtlabs.coreplatform.spiceservice.common.dto.DiseaseCategoryDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.FormMetaDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.FrequencyDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.HealthFacilityDTO;
+import com.mdtlabs.coreplatform.spiceservice.common.dto.NearestHealthFacilityDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.MedicalReviewStaticDataDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.MetaDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.MetaFormDTO;
@@ -273,30 +275,63 @@ public class StaticDataServiceImpl implements StaticDataService {
         UserContextDTO userDTO = UserContextHolder.getUserDto();
         Long tenantId = UserSelectedTenantContextHolder.get();
 
-        List<HealthFacilityDTO> tenantHealthFacilities = adminServiceApiInterface.getHealthFacilitiesByTenants(
-                CommonUtil.getAuthToken(), userDTO.getClient(),
-                userDTO.getOrganizationIds().stream().toList());
+        // Capture ThreadLocal-based values on the calling thread before spawning async tasks.
+        String authToken = CommonUtil.getAuthToken();
+        String client = userDTO.getClient();
+        String commonClient = CommonUtil.getClient();
+        Long userId = userDTO.getId();
+        Long countryId = userDTO.getCountry().getId();
+        List<Long> orgIds = userDTO.getOrganizationIds().stream().toList();
 
-        List<HealthFacilityDTO> workflowHealthFacilities = adminServiceApiInterface.getHealthFacilitiesByTenants(
-                CommonUtil.getAuthToken(), userDTO.getClient(),
-                List.of(UserSelectedTenantContextHolder.get()));
-        Set<Long> workflowIds = collectWorkflowIds(workflowHealthFacilities);
+        // Wave 1: fire all independent Feign calls in parallel.
+        // ① tenant health facilities, ③ user villages, ⑦ peer supervisor — no dependencies on each other.
+        CompletableFuture<List<HealthFacilityDTO>> tenantHfFuture = CompletableFuture.supplyAsync(
+                () -> adminServiceApiInterface.getHealthFacilitiesByTenants(authToken, client, orgIds));
+        CompletableFuture<UserResponseDTO> userVillagesFuture = CompletableFuture.supplyAsync(
+                () -> {
+                    ResponseEntity<UserResponseDTO> resp = userServiceApiInterface.getUserVillages(authToken, client, userId);
+                    return resp == null ? null : resp.getBody();
+                });
+        CompletableFuture<UserResponseDTO> supervisorFuture = CompletableFuture.supplyAsync(
+                () -> userServiceApiInterface.getPeerSupervisorsByUserId(authToken, client, userId));
+
+        // Local DB work while Wave 1 Feign calls are in flight.
+        List<Culture> cultures = cultureRepository.findByIsDeletedFalseAndIsActiveTrue();
+        response.setIdentityTypes(Constants.CLIENT_IDENTITY_TYPES);
+        response.setConsentForm(getConsentForm());
+        modelMapper.getConfiguration().setMatchingStrategy(MatchingStrategies.STRICT);
+        response.setFrequency(modelMapper.map(
+                metaRepository.findByCategoryAndIsDeletedFalseAndIsActiveTrue(Constants.MEDICATION_FREQUENCY),
+                new TypeToken<List<FrequencyDTO>>() {}.getType()));
+        List<Meta> instructionMeta = metaRepository.findByCategoryAndIsDeletedFalseAndIsActiveTrue(Constants.MEDICATION_INSTRUCTION);
+        response.setMedicationInstructions(instructionMeta.isEmpty()
+                ? new ArrayList<>()
+                : instructionMeta.stream().map(Meta::getName).toList());
+        response.setMenu(getUserMenus(userDTO.getRoles().stream().toList()));
+
+        // Join Wave 1.
+        List<HealthFacilityDTO> tenantHealthFacilities = tenantHfFuture.join();
+        UserResponseDTO userResponse = userVillagesFuture.join();
+        if (userResponse == null) {
+            throw new SpiceValidation(1009);
+        }
+
+        // Set cultures here — needs AppTypesContextHolder which is ThreadLocal (main thread only).
+        response.setCultures(cultures.stream()
+                .filter(culture -> AppTypesContextHolder.get().stream().anyMatch(culture.getAppTypes()::contains))
+                .toList());
+
+        // Optimization: derive workflow facilities by filtering tenantHealthFacilities by tenantId,
+        // eliminating the duplicate getHealthFacilitiesByTenants(selectedTenant) call.
+        Set<Long> workflowIds = collectWorkflowIds(
+                tenantHealthFacilities.stream().filter(hf -> tenantId.equals(hf.getTenantId())).toList());
 
         Set<VillageDTO> villages = new HashSet<>();
-        List<Culture> cultures = cultureRepository.findByIsDeletedFalseAndIsActiveTrue();
-        response.setCultures(cultures.stream().filter(culture -> AppTypesContextHolder.get().stream().anyMatch(culture.getAppTypes()::contains)).toList());
-        response.setIdentityTypes(Constants.CLIENT_IDENTITY_TYPES);
         populateDefaultHealthFacilityAndVillages(tenantHealthFacilities, tenantId, response, villages, userDTO);
         if (Objects.isNull(response.getDefaultHealthFacility()) && !isHe(userDTO)) {
             throw new SpiceValidation(1009);
         }
-        response.setConsentForm(getConsentForm());
-        UserResponseDTO userResponse = userServiceApiInterface
-                .getUserVillages(CommonUtil.getAuthToken(), userDTO.getClient(), userDTO.getId())
-                .getBody();
-        if (userResponse == null) {
-            throw new SpiceValidation(1009);
-        }
+
         // Scoped fallbacks for roles with no direct village allocation and no HF-linked
         // villages from populateDefaultHealthFacilityAndVillages (SK/Nurse path):
         //   - chiefdom-scoped: HE users whose scope is user_chiefdom rows.
@@ -308,22 +343,30 @@ public class StaticDataServiceImpl implements StaticDataService {
         boolean scopedFallback = populateChiefdomScopedVillagesIfNeeded(userDTO, userResponse, villages)
                 || populateHealthFacilityScopedVillagesIfNeeded(userDTO, userResponse, villages, tenantHealthFacilities);
         List<Long> villageIds = resolveVillageIds(userResponse, villages);
-        Long countryId = userDTO.getCountry().getId();
-        if (villageIds.isEmpty()) {
+        List<Long> facilityIds = tenantHealthFacilities.stream().map(HealthFacilityDTO::getId).toList();
+
+        // Wave 2: getVillageByIds and getPrograms in parallel — both inputs are ready, neither depends on the other.
+        CompletableFuture<List<VillageDTO>> geoVillagesFuture = villageIds.isEmpty()
+                ? CompletableFuture.completedFuture(List.of())
+                : CompletableFuture.supplyAsync(() -> adminServiceApiInterface.getVillageByIds(authToken, client, villageIds));
+        var programsFuture = CompletableFuture.supplyAsync(
+                () -> adminServiceApiInterface.getPrograms(authToken, commonClient, facilityIds));
+
+        // Join Wave 2.
+        List<VillageDTO> geoVillages = geoVillagesFuture.join();
+        if (geoVillages == null || geoVillages.isEmpty()) {
             response.setDistricts(List.of());
             response.setChiefdoms(List.of());
         } else {
-            List<VillageDTO> geoVillages = adminServiceApiInterface.getVillageByIds(
-                    CommonUtil.getAuthToken(), userDTO.getClient(), villageIds);
-            populateDistrictsAndChiefdomsFromGeoVillages(response, tenantId, countryId,
-                    geoVillages == null ? List.of() : geoVillages);
+            populateDistrictsAndChiefdomsFromGeoVillages(response, tenantId, countryId, geoVillages);
         }
-        response.setPrograms(adminServiceApiInterface.getPrograms(CommonUtil.getAuthToken(), CommonUtil.getClient(),
-                tenantHealthFacilities.stream().map(HealthFacilityDTO::getId).toList()));
+        response.setPrograms(programsFuture.join());
         response.setWorkflowIds(workflowIds);
         response.setUserHealthFacilities(tenantHealthFacilities);
+
         // HE users are not linked to any health facility and should not see the
         // chiefdom-wide HF list under "nearestHealthFacilities".
+        // Depends on response.getChiefdoms() set above — must stay sequential.
         List<HealthFacilityDTO> healthFacilities;
         if (isHe(userDTO)) {
             healthFacilities = List.of();
@@ -331,10 +374,10 @@ public class StaticDataServiceImpl implements StaticDataService {
             List<Long> chiefdomIdsForNearest = resolveChiefdomIdsForNearestFacilities(response);
             healthFacilities = chiefdomIdsForNearest.isEmpty()
                     ? List.of()
-                    : adminServiceApiInterface.getHealthFacilitiesByChiefdomIds(
-                            CommonUtil.getAuthToken(), userDTO.getClient(), chiefdomIdsForNearest);
+                    : adminServiceApiInterface.getHealthFacilitiesByChiefdomIds(authToken, client, chiefdomIdsForNearest);
         }
-        response.setNearestHealthFacilities(healthFacilities);
+        response.setNearestHealthFacilities(toNearestHealthFacilityDTOs(healthFacilities));
+
         if (scopedFallback) {
             // Scoped-fallback users (HE via chiefdom, CHCP via health facility) use the
             // working set in {@code villages} (possibly empty). Bypass the legacy
@@ -349,18 +392,8 @@ public class StaticDataServiceImpl implements StaticDataService {
         populateShasthyaShebikas(response, userDTO, tenantId);
         populateDistrictVillagesAndSubVillages(response, userDTO);
 
-        modelMapper.getConfiguration().setMatchingStrategy(MatchingStrategies.STRICT);
-        response.setFrequency(modelMapper.map(metaRepository.findByCategoryAndIsDeletedFalseAndIsActiveTrue(Constants.MEDICATION_FREQUENCY), new TypeToken<List<FrequencyDTO>>() {
-        }.getType()));
-        List<Meta> instructionMeta = metaRepository.findByCategoryAndIsDeletedFalseAndIsActiveTrue(Constants.MEDICATION_INSTRUCTION);
-        List<String> medicationInstruction = instructionMeta.isEmpty()
-                ? new ArrayList<>()
-                : instructionMeta.stream().map(Meta::getName).toList();
-        response.setMedicationInstructions(medicationInstruction);
-        userResponse.setSupervisor(userServiceApiInterface
-                .getPeerSupervisorsByUserId(CommonUtil.getAuthToken(), userDTO.getClient(),
-                        userDTO.getId()));
-        response.setMenu(getUserMenus(userDTO.getRoles().stream().toList()));
+        // supervisorFuture was fired in Wave 1 — by this point it is already complete.
+        userResponse.setSupervisor(supervisorFuture.join());
         response.setUserProfile(userResponse);
         response.setSmartAncEnabled(isSmartAnc);
         response.setAppTypes(AppTypesContextHolder.get());
@@ -1736,6 +1769,41 @@ public class StaticDataServiceImpl implements StaticDataService {
         }
         Logger.logInfo("Retrieved " + (result != null ? result.size() : 0) + " Shasthya Shebika prefix entries");
         return result != null ? result : new ArrayList<>();
+    }
+
+    private List<NearestHealthFacilityDTO> toNearestHealthFacilityDTOs(List<HealthFacilityDTO> facilities) {
+        if (facilities == null || facilities.isEmpty()) {
+            return List.of();
+        }
+        return facilities.stream().map(this::toNearestHealthFacilityDTO).toList();
+    }
+
+    private NearestHealthFacilityDTO toNearestHealthFacilityDTO(HealthFacilityDTO hf) {
+        NearestHealthFacilityDTO dto = new NearestHealthFacilityDTO();
+        dto.setId(hf.getId());
+        dto.setName(hf.getName());
+        dto.setTenantId(hf.getTenantId());
+        dto.setFhirId(hf.getFhirId());
+        dto.setPhuFocalPersonNumber(hf.getPhuFocalPersonNumber());
+        if (hf.getLinkedVillages() != null) {
+            dto.setLinkedVillages(hf.getLinkedVillages().stream().map(v -> {
+                NearestHealthFacilityDTO.LinkedVillageDTO lv = new NearestHealthFacilityDTO.LinkedVillageDTO();
+                lv.setId(v.getId());
+                return lv;
+            }).toList());
+        }
+        if (hf.getDistrict() != null) {
+            NearestHealthFacilityDTO.DistrictDTO district = new NearestHealthFacilityDTO.DistrictDTO();
+            district.setId(hf.getDistrict().getId());
+            dto.setDistrict(district);
+        }
+        if (hf.getChiefdom() != null) {
+            NearestHealthFacilityDTO.ChiefdomDTO chiefdom = new NearestHealthFacilityDTO.ChiefdomDTO();
+            chiefdom.setId(hf.getChiefdom().getId());
+            dto.setChiefdom(chiefdom);
+            dto.setChiefdomId(hf.getChiefdom().getId());
+        }
+        return dto;
     }
 
 }

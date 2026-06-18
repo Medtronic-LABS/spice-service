@@ -56,6 +56,7 @@ import com.mdtlabs.coreplatform.commonservice.common.model.entity.Village;
 import com.mdtlabs.coreplatform.commonservice.common.model.entity.WorkflowCustomization;
 import com.mdtlabs.coreplatform.commonservice.common.model.enumeration.PatientTransferStatus;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.HealthFacilityDTO.ChiefdomDTO;
+import com.mdtlabs.coreplatform.spiceservice.common.dto.NearestHealthFacilityDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.enumeration.AppointmentType;
 import com.mdtlabs.coreplatform.spiceservice.common.enumeration.CallStatus;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.MedicationDTO;
@@ -241,7 +242,7 @@ public class TestDataProvider {
     public static StaticUserDataResponseDTO getStaticUserDataResponseDTO() {
         StaticUserDataResponseDTO response = new StaticUserDataResponseDTO();
         response.setDefaultHealthFacility(getHealthFacilityDTO());
-        response.setNearestHealthFacilities(List.of(getHealthFacilityDTO()));
+        response.setNearestHealthFacilities(List.of(new NearestHealthFacilityDTO()));
         response.setMenu(new Menu());
         response.setUserProfile(getUserResponseDTO());
         response.setVillages(List.of(getVillage()));
