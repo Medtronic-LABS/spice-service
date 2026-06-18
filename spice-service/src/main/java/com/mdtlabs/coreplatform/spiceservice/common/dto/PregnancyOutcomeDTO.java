@@ -14,4 +14,5 @@ public class PregnancyOutcomeDTO {
     private PregnancyOutcomeDeliveryDTO deliveryOutcomes;
     private PregnancyOutcomeMaternalDeathDTO maternalDeath;
     private List<PregnancyOutcomeNewbornDTO> newbornDetails;
+    private AncServicesBirthPreparednessDTO ancServicesBirthPreparedness;
 }
