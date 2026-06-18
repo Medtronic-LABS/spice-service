@@ -105,6 +105,19 @@ class GeoScopeServiceTest {
     }
 
     @Test
+    void resolveForCurrentUser_returnsHeadOfficeScopeFromUserDistrict() {
+        UserContextDTO user = userWithRole(Constants.ROLE_HO);
+        userContextHolderMock.when(UserContextHolder::getUserDto).thenReturn(user);
+        when(userDistrictRepository.findDistrictIdsByUserId(1L)).thenReturn(List.of(100L, 200L));
+
+        GeoScope scope = geoScopeService.resolveForCurrentUser();
+
+        assertTrue(scope.isGeoScoped());
+        assertEquals(GeoScope.ScopeType.HEAD_OFFICE, scope.getScopeType());
+        assertEquals(List.of(100L, 200L), scope.getDistrictIds());
+    }
+
+    @Test
     void applyHealthFacilityListScope_setsAllowedChiefdomsForAreaManager() {
         UserContextDTO user = userWithRole(Constants.ROLE_AREA_MANAGER);
         userContextHolderMock.when(UserContextHolder::getUserDto).thenReturn(user);
@@ -137,6 +150,18 @@ class GeoScopeServiceTest {
     @Test
     void applyHealthFacilityListScope_setsAllowedDistrictsForDivisionalManager() {
         UserContextDTO user = userWithRole(Constants.ROLE_DIVISIONAL_MANAGER);
+        userContextHolderMock.when(UserContextHolder::getUserDto).thenReturn(user);
+        when(userDistrictRepository.findDistrictIdsByUserId(1L)).thenReturn(List.of(100L));
+
+        SearchRequestDTO request = new SearchRequestDTO();
+        geoScopeService.applyHealthFacilityListScope(request);
+
+        assertEquals(List.of(100L), request.getDistrictIds());
+    }
+
+    @Test
+    void applyHealthFacilityListScope_setsAllowedDistrictsForHeadOffice() {
+        UserContextDTO user = userWithRole(Constants.ROLE_HO);
         userContextHolderMock.when(UserContextHolder::getUserDto).thenReturn(user);
         when(userDistrictRepository.findDistrictIdsByUserId(1L)).thenReturn(List.of(100L));
 
@@ -466,6 +491,18 @@ class GeoScopeServiceTest {
     @Test
     void assertHealthFacilityAccessible_allowsInScopeDivisionalManagerFacility() {
         UserContextDTO user = userWithRole(Constants.ROLE_DIVISIONAL_MANAGER);
+        userContextHolderMock.when(UserContextHolder::getUserDto).thenReturn(user);
+        when(userDistrictRepository.findDistrictIdsByUserId(1L)).thenReturn(List.of(100L));
+
+        HealthFacility healthFacility = new HealthFacility();
+        healthFacility.setDistrict(buildDistrict(100L));
+
+        geoScopeService.assertHealthFacilityAccessible(healthFacility);
+    }
+
+    @Test
+    void assertHealthFacilityAccessible_allowsInScopeHeadOfficeFacility() {
+        UserContextDTO user = userWithRole(Constants.ROLE_HO);
         userContextHolderMock.when(UserContextHolder::getUserDto).thenReturn(user);
         when(userDistrictRepository.findDistrictIdsByUserId(1L)).thenReturn(List.of(100L));
 

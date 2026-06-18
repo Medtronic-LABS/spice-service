@@ -21,7 +21,7 @@ import com.mdtlabs.coreplatform.commonservice.common.model.entity.Chiefdom;
 import com.mdtlabs.coreplatform.commonservice.common.model.entity.HealthFacility;
 
 /**
- * Resolves allowed district/chiefdom IDs for AM/DM from {@code user_chiefdom} and {@code user_district}.
+ * Resolves allowed district/chiefdom IDs for AM/DM/HO from {@code user_chiefdom} and {@code user_district}.
  */
 @Service
 public class GeoScopeServiceImpl implements GeoScopeService {
@@ -54,6 +54,10 @@ public class GeoScopeServiceImpl implements GeoScopeService {
         if (hasRole(user, Constants.ROLE_DIVISIONAL_MANAGER)) {
             List<Long> districtIds = distinctIds(userDistrictRepository.findDistrictIdsByUserId(user.getId()));
             return GeoScope.divisionalManager(districtIds);
+        }
+        if (hasRole(user, Constants.ROLE_HO)) {
+            List<Long> districtIds = distinctIds(userDistrictRepository.findDistrictIdsByUserId(user.getId()));
+            return GeoScope.headOffice(districtIds);
         }
         return GeoScope.unrestricted();
     }
