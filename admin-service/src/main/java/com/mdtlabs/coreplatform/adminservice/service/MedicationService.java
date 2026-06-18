@@ -217,4 +217,14 @@ public interface MedicationService {
      * @return {@link Map} Map of List of medication id and medication details is returned.
      */
     Map<Long, MedicationDTO> getMedicationDetailsByIds(List<Long> ids);
+
+    /**
+     * <p>
+     * This method is used to get recommended medication based on country ID.
+     * </p>
+     *
+     * @param requestObject {@link SearchRequestDTO} - request object with country ID
+     * @return A {@link List} of Medication Entities.
+     */
+    ResponseListDTO<MedicationDTO> getRecommendedMedications(SearchRequestDTO requestObject);
 }

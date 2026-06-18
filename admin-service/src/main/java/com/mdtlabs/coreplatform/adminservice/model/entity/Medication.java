@@ -79,6 +79,8 @@ public class Medication extends BaseEntity {
             @JoinColumn(name = FieldConstants.GROUP_ID) })
     private Set<Group> groups = new HashSet<>();
 
+    @Column(name = FieldConstants.IS_RECOMMENDED)
+    private boolean isRecommended;
 
     @Data
     public static class Code implements Serializable {

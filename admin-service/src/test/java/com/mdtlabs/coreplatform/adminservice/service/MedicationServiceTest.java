@@ -6,6 +6,8 @@ import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.Mockito.verify;
+import static org.mockito.Mockito.verifyNoInteractions;
 import static org.mockito.Mockito.when;
 
 import java.util.List;
@@ -41,6 +43,7 @@ import com.mdtlabs.coreplatform.adminservice.service.impl.MedicationServiceImpl;
 import com.mdtlabs.coreplatform.adminservice.util.TestConstants;
 import com.mdtlabs.coreplatform.adminservice.util.TestDataProvider;
 import com.mdtlabs.coreplatform.commonservice.common.Constants;
+import com.mdtlabs.coreplatform.commonservice.common.exception.BadRequestException;
 import com.mdtlabs.coreplatform.commonservice.common.exception.DataConflictException;
 import com.mdtlabs.coreplatform.commonservice.common.exception.DataNotAcceptableException;
 import com.mdtlabs.coreplatform.commonservice.common.exception.DataNotFoundException;
@@ -321,5 +324,36 @@ class MedicationServiceTest {
         ResponseListDTO<MedicationDTO> response = medicationService.searchMedicationByName(request);
         assertNotNull(response);
         TestDataProvider.cleanUp();
+    }
+
+    @Test
+    void testGetRecommendedMedication_Success() {
+        // given
+        SearchRequestDTO request = new SearchRequestDTO();
+        request.setCountryId(1L);
+        List<Medication> medications = TestDataProvider.getMedications();
+        List<MedicationDTO> medicationDTOs = TestDataProvider.getMedicationDTOs();
+
+        // when
+        when(medicationRepository.findByCountryIdAndIsRecommendedTrueAndIsDeletedFalseAndIsActiveTrue(1L)).thenReturn(
+                medications);
+        // then
+        ResponseListDTO<MedicationDTO> response = medicationService.getRecommendedMedications(request);
+        Assertions.assertNotNull(response);
+        Assertions.assertEquals(1L, response.getTotalCount());
+        Assertions.assertEquals(1, response.getData().size());
+        verify(medicationRepository).findByCountryIdAndIsRecommendedTrueAndIsDeletedFalseAndIsActiveTrue(1L);
+    }
+
+    @Test
+    void testGetRecommendedMedications_WhenCountryIdNull_ThrowsBadRequestException() {
+        // given
+        SearchRequestDTO request = new SearchRequestDTO();
+
+        // then
+        BadRequestException exception =
+                assertThrows(BadRequestException.class, () -> medicationService.getRecommendedMedications(request));
+        Assertions.assertEquals(1001, exception.getCode());
+        verifyNoInteractions(medicationRepository);
     }
 }

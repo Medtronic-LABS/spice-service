@@ -68,4 +68,14 @@ public interface LabTestCustomizationService {
      * @return boolean
      */
     Boolean validateLabTestCustomization(SearchRequestDTO requestDTO);
+
+    /**
+     * <p>
+     * Gets a list of LabTestCustomization Entities for recommendations.
+     * </p>
+     *
+     * @param requestObject {@link SearchRequestDTO} - Request with country ID to get LabTestCustomizations.
+     * @return a List of LabTestCustomization Entities
+     */
+    ResponseListDTO<LabTestCustomizationDTO> getRecommendedLabTestCustomization(SearchRequestDTO requestObject);
 }

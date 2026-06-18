@@ -63,5 +63,5 @@ public final class FieldConstants {
 
     public static final String GROUP_NAME = "group_name";
     public static final String MEDICATION_ID = "medication_id";
-
+    public static final String IS_RECOMMENDED = "is_recommended";
 }

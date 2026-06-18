@@ -44,6 +44,9 @@ public class LabTestCustomization extends TenantBaseEntity {
     @Column(name = FieldConstants.CODES, columnDefinition = "jsonb")
     private Code codes;
 
+    @Column(name = FieldConstants.IS_RECOMMENDED)
+    private boolean isRecommended;
+
     @Data
     public static class Code implements Serializable {
 

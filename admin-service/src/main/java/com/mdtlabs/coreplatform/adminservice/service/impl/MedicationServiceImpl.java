@@ -38,6 +38,7 @@ import com.mdtlabs.coreplatform.adminservice.service.MedicationService;
 import com.mdtlabs.coreplatform.commonservice.common.CommonUtil;
 import com.mdtlabs.coreplatform.commonservice.common.Constants;
 import com.mdtlabs.coreplatform.commonservice.common.contexts.UserContextHolder;
+import com.mdtlabs.coreplatform.commonservice.common.exception.BadRequestException;
 import com.mdtlabs.coreplatform.commonservice.common.exception.DataConflictException;
 import com.mdtlabs.coreplatform.commonservice.common.exception.DataNotAcceptableException;
 import com.mdtlabs.coreplatform.commonservice.common.exception.DataNotFoundException;
@@ -343,6 +344,7 @@ public class MedicationServiceImpl implements MedicationService {
         medication.setBrandName(medicationDTO.getBrandName());
         medication.setClassificationName(medicationDTO.getClassificationName());
         medication.setCodes(setCodes(medicationDTO.getCodeDetails(), medicationDTO.getName()));
+        medication.setRecommended(medicationDTO.isRecommended());
         if(Objects.nonNull(medicationDTO.getGroups())) {
             Set<Long> groupIds = medicationDTO.getGroups().stream().map(GroupDTO::getId).collect(Collectors.toSet());
             medication.setGroups(groupRepository.findByIdInAndIsActiveTrueAndIsDeletedFalse(groupIds));
@@ -408,6 +410,7 @@ public class MedicationServiceImpl implements MedicationService {
             medicationDTO.setDosageFormName(medication.getDosageFormName());
             medicationDTO.setBrandName(medication.getBrandName());
             medicationDTO.setClassificationName(medication.getClassificationName());
+            medicationDTO.setRecommended(medication.isRecommended());
             medicationDTO.setCodeDetails((Objects.nonNull(medication.getCodes()) && !medication.getCodes().isEmpty())
                     ? setMedicationCodeDetails(medication.getCodes()) : null);
             if (Objects.nonNull(medication.getGroups())) {
@@ -477,5 +480,23 @@ public class MedicationServiceImpl implements MedicationService {
                 medicationNames.put(medication.getId(), mapper.map(medication, MedicationDTO.class))
         );
         return medicationNames;
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    public ResponseListDTO<MedicationDTO> getRecommendedMedications(SearchRequestDTO requestObject) {
+        if (Objects.isNull(requestObject.getCountryId())) {
+            throw new BadRequestException(1001);
+        }
+        List<Medication> medications =
+                medicationRepository.findByCountryIdAndIsRecommendedTrueAndIsDeletedFalseAndIsActiveTrue(
+                        requestObject.getCountryId());
+        List<MedicationDTO> medicationList = new ArrayList<>();
+        if (!medications.isEmpty()) {
+            medicationList = mapper.map(medications, new TypeToken<List<MedicationDTO>>() {
+            }.getType());
+        }
+        return new ResponseListDTO<>(medicationList, (long) medicationList.size());
     }
 }

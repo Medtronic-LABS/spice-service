@@ -1,10 +1,13 @@
 package com.mdtlabs.coreplatform.adminservice.controller;
 
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 
 import com.mdtlabs.coreplatform.adminservice.model.dto.ClassificationDTO;
 import com.mdtlabs.coreplatform.adminservice.model.dto.DosageFormDTO;
+
+import org.modelmapper.TypeToken;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.PostMapping;
@@ -289,5 +292,20 @@ public class MedicationController {
     @PostMapping("/details-by-ids")
     public Map<Long, MedicationDTO> getMedicationDetailsByIds(@RequestBody List<Long> ids) {
         return medicationService.getMedicationDetailsByIds(ids);
+    }
+
+    /**
+     * <p>
+     * To get the all recommended medication.
+     * </p>
+     *
+     * @param requestObject - Request DTO.
+     * @return List of Medication entity
+     */
+    @PostMapping("/recommendation")
+    public SuccessResponse<MedicationDTO> getRecommendedMedications(@RequestBody SearchRequestDTO requestObject) {
+        ResponseListDTO<MedicationDTO> medications = medicationService.getRecommendedMedications(requestObject);
+            return new SuccessResponse<>(SuccessCode.GET_MEDICATIONS, medications.getData(), medications.getTotalCount(),
+                    HttpStatus.OK);
     }
 }

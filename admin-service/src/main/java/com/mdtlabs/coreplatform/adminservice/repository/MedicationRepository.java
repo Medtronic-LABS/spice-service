@@ -220,4 +220,14 @@ public interface MedicationRepository extends JpaRepository<Medication, Long> {
      */
     @Query(value = GET_ALL_MEDICATIONS_BY_IDS)
     List<Medication> getAllMedicationsByIds(@Param("ids") List<Long> ids);
+
+    /**
+     * <p>
+     * This method is used to get all recommended medications details.
+     * </p>
+     *
+     * @param countryId - country id
+     * @return List of Medication Entities
+     */
+    List<Medication> findByCountryIdAndIsRecommendedTrueAndIsDeletedFalseAndIsActiveTrue(Long countryId);
 }

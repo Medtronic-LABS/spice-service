@@ -1,5 +1,7 @@
 package com.mdtlabs.coreplatform.adminservice.repository;
 
+import java.util.List;
+
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.repository.JpaRepository;
@@ -87,4 +89,15 @@ public interface LabTestCustomizationRepository extends JpaRepository<LabTestCus
      * @return labTestCustomization details
      */
     LabTestCustomization findByTestNameIgnoreCaseAndIdNotAndCountryIdAndIsDeletedFalseAndIsActiveTrue(String testName, Long id, Long countryId);
+
+    /**
+     * <p>
+     * Gets all LabTestCustomizations in a country except the mentioned labTestCustomization name.
+     * </p>
+     *
+     * @param name {@link String} - LabTestCustomization Name to be excluded
+     * @param countryId {@link Long} - Country ID
+     * @return  list of labTestCustomization entities
+     */
+    List<LabTestCustomization> findByTestNameNotAndCountryIdAndIsRecommendedTrueAndIsActiveTrueAndIsDeletedFalse(String name, Long countryId);
 }

@@ -2,7 +2,9 @@ package com.mdtlabs.coreplatform.adminservice.service;
 
 import java.util.List;
 
+import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.mockito.Mockito.verify;
+import static org.mockito.Mockito.verifyNoInteractions;
 import static org.mockito.Mockito.when;
 import static org.mockito.Mockito.any;
 import static org.mockito.Mockito.anyString;
@@ -32,6 +34,7 @@ import com.mdtlabs.coreplatform.adminservice.service.impl.LabTestCustomizationSe
 import com.mdtlabs.coreplatform.adminservice.util.TestConstants;
 import com.mdtlabs.coreplatform.adminservice.util.TestDataProvider;
 import com.mdtlabs.coreplatform.commonservice.common.Constants;
+import com.mdtlabs.coreplatform.commonservice.common.exception.BadRequestException;
 import com.mdtlabs.coreplatform.commonservice.common.exception.DataNotAcceptableException;
 import com.mdtlabs.coreplatform.commonservice.common.exception.DataNotFoundException;
 import com.mdtlabs.coreplatform.commonservice.common.exception.SpiceValidation;
@@ -295,5 +298,37 @@ class LabTestCustomizationServiceTest {
         Boolean response = labTestCustomizationService.validateLabTestCustomization(request);
         Assertions.assertTrue(response);
         Assertions.assertEquals(Boolean.TRUE, response);
+    }
+
+    @Test
+    void testGetRecommendedLabTest_Success() {
+        // given
+        SearchRequestDTO request = new SearchRequestDTO();
+        request.setCountryId(1L);
+        List<LabTestCustomization> labTests = List.of(TestDataProvider.getLabTestCustomization());
+        List<LabTestCustomizationDTO> labTestDTOs = List.of(TestDataProvider.getLabTestCustomizationDTO());
+
+        // when
+        when(labTestCustomizationRepository.findByTestNameNotAndCountryIdAndIsRecommendedTrueAndIsActiveTrueAndIsDeletedFalse(
+                Constants.OTHER, 1L)).thenReturn(labTests);
+        // then
+        ResponseListDTO<LabTestCustomizationDTO> response = labTestCustomizationService.getRecommendedLabTestCustomization(request);
+        Assertions.assertNotNull(response);
+        Assertions.assertEquals(1L, response.getTotalCount());
+        Assertions.assertEquals(1, response.getData().size());
+        verify(labTestCustomizationRepository).findByTestNameNotAndCountryIdAndIsRecommendedTrueAndIsActiveTrueAndIsDeletedFalse(
+                Constants.OTHER, 1L);
+    }
+
+    @Test
+    void testGetRecommendedLabTest_WhenCountryIdNull_ThrowsBadRequestException() {
+        // given
+        SearchRequestDTO request = new SearchRequestDTO();
+
+        // then
+        BadRequestException exception =
+                assertThrows(BadRequestException.class, () -> labTestCustomizationService.getRecommendedLabTestCustomization(request));
+        Assertions.assertEquals(1001, exception.getCode());
+        verifyNoInteractions(labTestCustomizationRepository);
     }
 }

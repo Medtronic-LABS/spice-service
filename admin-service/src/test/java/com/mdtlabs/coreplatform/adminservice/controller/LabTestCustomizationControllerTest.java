@@ -149,4 +149,19 @@ class LabTestCustomizationControllerTest {
         Assertions.assertEquals(response, actualResponse);
         Assertions.assertEquals(HttpStatus.OK, actualResponse.getStatusCode());
     }
+
+    @Test
+    void testGetRecommendedLabTestCustomization() {
+        //given
+        SearchRequestDTO requestDTO = new SearchRequestDTO();
+        List<LabTestCustomizationDTO> labTestCustomizationDTOS = List.of(TestDataProvider.getLabTestCustomizationDTO());
+        SuccessResponse<LabTestCustomizationDTO> response = new SuccessResponse<>(SuccessCode.GET_LABTESTS, labTestCustomizationDTOS, (long) labTestCustomizationDTOS.size(), HttpStatus.OK);
+        //when
+        when(labTestCustomizationService.getRecommendedLabTestCustomization(requestDTO)).thenReturn(new ResponseListDTO<>(labTestCustomizationDTOS, 1L));
+        //then
+        SuccessResponse<LabTestCustomizationDTO> actualResponse = labTestCustomizationController.getRecommendedLabTestCustomization(requestDTO);
+        Assertions.assertNotNull(actualResponse);
+        Assertions.assertEquals(response, actualResponse);
+        Assertions.assertEquals(HttpStatus.OK, actualResponse.getStatusCode());
+    }
 }
