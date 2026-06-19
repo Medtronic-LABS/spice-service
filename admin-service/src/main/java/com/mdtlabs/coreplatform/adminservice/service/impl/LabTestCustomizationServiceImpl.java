@@ -6,6 +6,7 @@ import java.util.Objects;
 
 import org.modelmapper.Conditions;
 import org.modelmapper.ModelMapper;
+import org.modelmapper.TypeToken;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
@@ -18,6 +19,7 @@ import com.mdtlabs.coreplatform.adminservice.repository.LabTestCustomizationRepo
 import com.mdtlabs.coreplatform.adminservice.service.LabTestCustomizationService;
 import com.mdtlabs.coreplatform.commonservice.common.Constants;
 import com.mdtlabs.coreplatform.commonservice.common.contexts.UserContextHolder;
+import com.mdtlabs.coreplatform.commonservice.common.exception.BadRequestException;
 import com.mdtlabs.coreplatform.commonservice.common.exception.DataConflictException;
 import com.mdtlabs.coreplatform.commonservice.common.exception.DataNotAcceptableException;
 import com.mdtlabs.coreplatform.commonservice.common.exception.DataNotFoundException;
@@ -236,4 +238,21 @@ public class LabTestCustomizationServiceImpl implements LabTestCustomizationServ
         return Boolean.TRUE;
     }
 
+    /**
+     * {@inheritDoc}
+     */
+    public ResponseListDTO<LabTestCustomizationDTO> getRecommendedLabTestCustomization(SearchRequestDTO requestObject) {
+        if (Objects.isNull(requestObject.getCountryId())) {
+            throw new BadRequestException(1001);
+        }
+        List<LabTestCustomization> labTests =
+                labTestCustomizationRepository.findByTestNameNotAndCountryIdAndIsRecommendedTrueAndIsActiveTrueAndIsDeletedFalse(
+                        Constants.OTHER, requestObject.getCountryId());
+        List<LabTestCustomizationDTO> labTestDTOs = new ArrayList<>();
+        if (!labTests.isEmpty()) {
+            labTestDTOs = mapper.map(labTests, new TypeToken<List<LabTestCustomizationDTO>>() {
+            }.getType());
+        }
+        return new ResponseListDTO<>(labTestDTOs, (long) labTestDTOs.size());
+    }
 }

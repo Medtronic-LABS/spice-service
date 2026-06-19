@@ -47,4 +47,6 @@ public class MedicationDTO {
     private String groupUniqueId;
 
     private Boolean isGroup;
+
+    private boolean isRecommended;
 }

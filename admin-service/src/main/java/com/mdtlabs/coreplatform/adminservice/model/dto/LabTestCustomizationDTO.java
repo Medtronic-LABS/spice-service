@@ -30,4 +30,6 @@ public class LabTestCustomizationDTO {
     private Code codeDetails;
 
     private Date updatedAt;
+
+    private boolean isRecommended;
 }

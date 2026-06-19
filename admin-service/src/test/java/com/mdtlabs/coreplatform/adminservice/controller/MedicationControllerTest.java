@@ -7,6 +7,7 @@ import static org.mockito.Mockito.when;
 import java.util.ArrayList;
 import java.util.List;
 
+import com.mdtlabs.coreplatform.adminservice.message.SuccessCode;
 import com.mdtlabs.coreplatform.adminservice.model.dto.ClassificationDTO;
 import com.mdtlabs.coreplatform.adminservice.model.dto.DosageFormDTO;
 import org.junit.jupiter.api.Assertions;
@@ -176,5 +177,20 @@ class MedicationControllerTest {
         //then
         SuccessResponse<MedicationDTO> response = medicationController.searchMedicationByName(requestDTO);
         Assertions.assertNotNull(response);
+    }
+
+    @Test
+    void testGetRecommendedMedications() {
+        //given
+        SearchRequestDTO requestDTO = new SearchRequestDTO();
+        List<MedicationDTO> medicationDTOs = TestDataProvider.getMedicationDTOs();
+        SuccessResponse<MedicationDTO> response = new SuccessResponse<>(SuccessCode.GET_MEDICATIONS, medicationDTOs, (long) medicationDTOs.size(), HttpStatus.OK);
+        //when
+        when(medicationService.getRecommendedMedications(requestDTO)).thenReturn(new ResponseListDTO<>(medicationDTOs, 1L));
+        //then
+        SuccessResponse<MedicationDTO> actualResponse = medicationController.getRecommendedMedications(requestDTO);
+        Assertions.assertNotNull(actualResponse);
+        Assertions.assertEquals(response, actualResponse);
+        Assertions.assertEquals(HttpStatus.OK, actualResponse.getStatusCode());
     }
 }

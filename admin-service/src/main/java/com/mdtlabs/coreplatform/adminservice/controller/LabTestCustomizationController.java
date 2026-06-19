@@ -10,6 +10,7 @@ import com.mdtlabs.coreplatform.adminservice.message.SuccessCode;
 import com.mdtlabs.coreplatform.adminservice.message.SuccessResponse;
 import com.mdtlabs.coreplatform.adminservice.model.dto.LabTestCustomizationDTO;
 import com.mdtlabs.coreplatform.adminservice.service.LabTestCustomizationService;
+import com.mdtlabs.coreplatform.commonservice.common.logger.Logger;
 import com.mdtlabs.coreplatform.commonservice.common.model.dto.ResponseListDTO;
 import com.mdtlabs.coreplatform.commonservice.common.model.dto.SearchRequestDTO;
 
@@ -115,6 +116,22 @@ public class LabTestCustomizationController {
     public SuccessResponse<Boolean> validateLabTestCustomization(@RequestBody SearchRequestDTO requestDTO) {
         return new SuccessResponse<>(SuccessCode.LABTEST_VALIDATE,
                 labTestCustomizationService.validateLabTestCustomization(requestDTO),
+                HttpStatus.OK);
+    }
+
+    /**
+     * <p>
+     * Gets a list of LabTestCustomization Entities for recommendations.
+     * </p>
+     *
+     * @param requestObject {@link SearchRequestDTO} - Request with country ID to get LabTestCustomizations.
+     * @return a List of LabTestCustomization Entities
+     */
+    @PostMapping("/recommendation")
+    public SuccessResponse<LabTestCustomizationDTO> getRecommendedLabTestCustomization(@RequestBody SearchRequestDTO requestObject) {
+        Logger.logInfo("In LabTestCustomization Controller, getting recommended LabTestCustomization list");
+        ResponseListDTO<LabTestCustomizationDTO> response = labTestCustomizationService.getRecommendedLabTestCustomization(requestObject);
+        return new SuccessResponse<>(SuccessCode.GET_LABTESTS, response.getData(), response.getTotalCount(),
                 HttpStatus.OK);
     }
 }
