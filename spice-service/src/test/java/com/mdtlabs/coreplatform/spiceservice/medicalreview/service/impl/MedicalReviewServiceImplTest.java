@@ -1,0 +1,309 @@
+package com.mdtlabs.coreplatform.spiceservice.medicalreview.service.impl;
+
+import com.mdtlabs.coreplatform.spiceservice.apiinterface.FhirServiceApiInterface;
+import com.mdtlabs.coreplatform.spiceservice.bplog.service.BpLogService;
+import com.mdtlabs.coreplatform.spiceservice.common.Constants;
+import com.mdtlabs.coreplatform.spiceservice.common.TestDataProvider;
+import com.mdtlabs.coreplatform.spiceservice.common.dto.BpLogDTO;
+import com.mdtlabs.coreplatform.spiceservice.common.dto.ConfirmDiagnosisDTO;
+import com.mdtlabs.coreplatform.spiceservice.common.dto.GlucoseLogDTO;
+import com.mdtlabs.coreplatform.spiceservice.common.dto.LabTestRequestDTO;
+import com.mdtlabs.coreplatform.spiceservice.common.dto.MedicalReviewCreateDTO;
+import com.mdtlabs.coreplatform.spiceservice.common.dto.MedicalReviewGlucoseLogDTO;
+import com.mdtlabs.coreplatform.spiceservice.common.dto.MedicalReviewLabTestDTO;
+import com.mdtlabs.coreplatform.spiceservice.common.dto.MedicalReviewPrescriptionDTO;
+import com.mdtlabs.coreplatform.spiceservice.common.dto.PrescriptionDTO;
+import com.mdtlabs.coreplatform.spiceservice.common.dto.PrescriptionRequestDTO;
+import com.mdtlabs.coreplatform.spiceservice.common.dto.ProvenanceDTO;
+import com.mdtlabs.coreplatform.spiceservice.followup.service.FollowUpService;
+import com.mdtlabs.coreplatform.spiceservice.glucoselog.service.GlucoseLogService;
+import com.mdtlabs.coreplatform.spiceservice.labtest.service.InvestigationService;
+import org.junit.jupiter.api.AfterEach;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.extension.ExtendWith;
+import org.mockito.ArgumentCaptor;
+import org.mockito.InjectMocks;
+import org.mockito.Mock;
+import org.mockito.junit.jupiter.MockitoExtension;
+import org.mockito.junit.jupiter.MockitoSettings;
+import org.mockito.quality.Strictness;
+
+import java.util.ArrayList;
+import java.util.Date;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static org.junit.jupiter.api.Assertions.assertNull;
+import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.anyBoolean;
+import static org.mockito.ArgumentMatchers.anyString;
+import static org.mockito.Mockito.never;
+import static org.mockito.Mockito.times;
+import static org.mockito.Mockito.verify;
+import static org.mockito.Mockito.when;
+
+@ExtendWith(MockitoExtension.class)
+@MockitoSettings(strictness = Strictness.LENIENT)
+class MedicalReviewServiceImplTest {
+
+    @Mock
+    private FhirServiceApiInterface fhirServiceApiInterface;
+
+    @Mock
+    private FollowUpService followUpService;
+
+    @Mock
+    private BpLogService bpLogService;
+
+    @Mock
+    private GlucoseLogService glucoseLogService;
+
+    @Mock
+    private InvestigationService investigationService;
+
+    @InjectMocks
+    private MedicalReviewServiceImpl medicalReviewService;
+
+    @BeforeEach
+    void setup() {
+        TestDataProvider.init();
+    }
+
+    @AfterEach
+    void wrap() {
+        TestDataProvider.cleanUp();
+    }
+
+    private void stubDownstream() {
+        when(fhirServiceApiInterface.createNcdMedicalReview(anyString(), anyString(), any()))
+                .thenReturn(new HashMap<>());
+        when(investigationService.createOrUpdateInvestigation(any(LabTestRequestDTO.class)))
+                .thenReturn(Map.of("id", "labId"));
+        when(fhirServiceApiInterface.updateNcdPrescriptionRequest(anyString(), anyString(),
+                any(PrescriptionRequestDTO.class))).thenReturn(Map.of("id", "prescriptionId"));
+    }
+
+    private MedicalReviewCreateDTO baseRequest() {
+        MedicalReviewCreateDTO request = new MedicalReviewCreateDTO();
+        request.setMemberReference("538383");
+        request.setPatientReference("538385");
+        request.setEncounterReference("538409");
+        request.setAssessmentOrganizationId("502565");
+        request.setVillageId("village1");
+        request.setIsPregnant(Boolean.FALSE);
+        return request;
+    }
+
+    private BpLogDTO bpLog() {
+        BpLogDTO bpLog = new BpLogDTO();
+        bpLog.setAvgSystolic(130.0);
+        bpLog.setAvgDiastolic(88.0);
+        return bpLog;
+    }
+
+    private MedicalReviewGlucoseLogDTO glucoseLog(String type, Double value, Date date) {
+        MedicalReviewGlucoseLogDTO glucoseLog = new MedicalReviewGlucoseLogDTO();
+        glucoseLog.setGlucoseType(type);
+        glucoseLog.setGlucoseValue(value);
+        glucoseLog.setGlucoseUnit("mmol/L");
+        glucoseLog.setHba1c(22.0);
+        glucoseLog.setGlucoseDate(date);
+        return glucoseLog;
+    }
+
+    private MedicalReviewLabTestDTO labTest(Long id, String name) {
+        MedicalReviewLabTestDTO labTest = new MedicalReviewLabTestDTO();
+        labTest.setLabTestId(id);
+        labTest.setLabTestName(name);
+        labTest.setReferredBy(163L);
+        labTest.setIsReviewed(Boolean.FALSE);
+        labTest.setPatientLabTestResults(new ArrayList<>());
+        return labTest;
+    }
+
+    private MedicalReviewPrescriptionDTO prescription() {
+        PrescriptionDTO prescription = new PrescriptionDTO();
+        prescription.setMedicationId("1");
+        prescription.setMedicationName("Paracetamol 500mg");
+        prescription.setPrescribedDays(2L);
+        MedicalReviewPrescriptionDTO wrapper = new MedicalReviewPrescriptionDTO();
+        wrapper.setPrescriptionList(List.of(prescription));
+        return wrapper;
+    }
+
+    @Test
+    void testCreateMedicalReview_FullPayload_WithProvenance() {
+        TestDataProvider.getStaticMock();
+        stubDownstream();
+
+        ProvenanceDTO provenance = new ProvenanceDTO();
+        provenance.setUserId("502571");
+        provenance.setSpiceUserId(163L);
+        provenance.setOrganizationId("502565");
+
+        Date glucoseDate = new Date();
+        MedicalReviewCreateDTO request = baseRequest();
+        request.setProvenance(provenance);
+        request.setBpLog(bpLog());
+        request.setGlucoseLog(List.of(glucoseLog("FBS", 22.0, glucoseDate),
+                glucoseLog("RBS", 21.0, glucoseDate)));
+        request.setLabTest(List.of(labTest(5L, "Fasting Plasma Glucose"),
+                labTest(2L, "Blood Glucose")));
+        request.setPrescription(prescription());
+        request.setConfirmDiagnosis(List.of(new ConfirmDiagnosisDTO()));
+        request.setNextMedicalReviewDate(new Date());
+
+        Map<String, Object> response = medicalReviewService.createMedicalReview(request);
+
+        assertNotNull(response);
+
+        ArgumentCaptor<BpLogDTO> bpCaptor = ArgumentCaptor.forClass(BpLogDTO.class);
+        verify(bpLogService, times(1)).addBpLog(bpCaptor.capture());
+        BpLogDTO capturedBp = bpCaptor.getValue();
+        assertEquals("538383", capturedBp.getRelatedPersonFhirId());
+        assertEquals("538385", capturedBp.getPatientId());
+        assertEquals("538409", capturedBp.getEncounterId());
+        assertEquals(Constants.MEDICAL_REVIEW, capturedBp.getType());
+        assertNotNull(capturedBp.getBpTakenOn());
+        assertNotNull(capturedBp.getProvenance());
+
+        ArgumentCaptor<GlucoseLogDTO> glucoseCaptor = ArgumentCaptor.forClass(GlucoseLogDTO.class);
+        verify(glucoseLogService, times(2)).addGlucoseLog(glucoseCaptor.capture());
+        GlucoseLogDTO firstGlucose = glucoseCaptor.getAllValues().get(0);
+        assertEquals("fbs", firstGlucose.getGlucoseType());
+        assertEquals(22.0, firstGlucose.getGlucoseValue());
+        assertEquals(22.0, firstGlucose.getHba1c());
+        assertEquals(glucoseDate, firstGlucose.getGlucoseDateTime());
+        assertEquals(glucoseDate, firstGlucose.getBgTakenOn());
+        assertEquals(Constants.MEDICAL_REVIEW, firstGlucose.getType());
+        assertEquals("rbs", glucoseCaptor.getAllValues().get(1).getGlucoseType());
+
+        ArgumentCaptor<LabTestRequestDTO> labCaptor = ArgumentCaptor.forClass(LabTestRequestDTO.class);
+        verify(investigationService, times(1)).createOrUpdateInvestigation(labCaptor.capture());
+        LabTestRequestDTO labRequest = labCaptor.getValue();
+        assertEquals(2, labRequest.getLabTests().size());
+        assertEquals("Fasting Plasma Glucose", labRequest.getLabTests().get(0).getTestName());
+        assertEquals("5", labRequest.getLabTests().get(0).getLabTestId());
+        assertEquals("502571", labRequest.getLabTests().get(0).getRecommendedBy());
+        assertEquals(Constants.MEDICAL_REVIEW, labRequest.getType());
+        assertNotNull(labRequest.getEncounter());
+
+        ArgumentCaptor<PrescriptionRequestDTO> prescriptionCaptor =
+                ArgumentCaptor.forClass(PrescriptionRequestDTO.class);
+        verify(fhirServiceApiInterface, times(1))
+                .updateNcdPrescriptionRequest(anyString(), anyString(), prescriptionCaptor.capture());
+        PrescriptionRequestDTO prescriptionRequest = prescriptionCaptor.getValue();
+        assertEquals(1, prescriptionRequest.getPrescriptions().size());
+        assertNull(prescriptionRequest.getSignatureFile());
+        assertNotNull(prescriptionRequest.getEncounter());
+
+        verify(fhirServiceApiInterface, times(1)).updateConfirmDiagnosis(anyString(), anyString(),
+                any(ConfirmDiagnosisDTO.class));
+        verify(fhirServiceApiInterface, times(1)).createNcdMedicalReview(anyString(), anyString(), any());
+        verify(fhirServiceApiInterface, times(1)).updateNCDAppointment(anyString(), anyString(), any());
+        verify(followUpService, times(1)).addCallRegister(any(), anyBoolean());
+    }
+
+    @Test
+    void testCreateMedicalReview_DerivesProvenance_WhenAbsent() {
+        TestDataProvider.getStaticMock();
+        stubDownstream();
+
+        MedicalReviewCreateDTO request = baseRequest();
+        request.setLabTest(List.of(labTest(5L, "Fasting Plasma Glucose")));
+
+        medicalReviewService.createMedicalReview(request);
+
+        assertNotNull(request.getProvenance());
+        assertEquals("502565", request.getProvenance().getOrganizationId());
+        assertEquals(1L, request.getProvenance().getSpiceUserId());
+        assertNotNull(request.getProvenance().getModifiedDate());
+    }
+
+    @Test
+    void testCreateMedicalReview_MinimalPayload_OnlyNcdReview() {
+        TestDataProvider.getStaticMock();
+        when(fhirServiceApiInterface.createNcdMedicalReview(anyString(), anyString(), any()))
+                .thenReturn(new HashMap<>());
+
+        MedicalReviewCreateDTO request = baseRequest();
+        request.setGlucoseLog(new ArrayList<>());
+
+        Map<String, Object> response = medicalReviewService.createMedicalReview(request);
+
+        assertNotNull(response);
+        verify(bpLogService, never()).addBpLog(any());
+        verify(glucoseLogService, never()).addGlucoseLog(any());
+        verify(investigationService, never()).createOrUpdateInvestigation(any());
+        verify(fhirServiceApiInterface, never())
+                .updateNcdPrescriptionRequest(anyString(), anyString(), any());
+        verify(fhirServiceApiInterface, times(1)).createNcdMedicalReview(anyString(), anyString(), any());
+        verify(fhirServiceApiInterface, never()).updateNCDAppointment(anyString(), anyString(), any());
+    }
+
+    @Test
+    void testCreateMedicalReview_GlucoseTypeNull_Handled() {
+        TestDataProvider.getStaticMock();
+        when(fhirServiceApiInterface.createNcdMedicalReview(anyString(), anyString(), any()))
+                .thenReturn(new HashMap<>());
+
+        MedicalReviewCreateDTO request = baseRequest();
+        request.setGlucoseLog(List.of(glucoseLog(null, 22.0, null)));
+
+        medicalReviewService.createMedicalReview(request);
+
+        ArgumentCaptor<GlucoseLogDTO> glucoseCaptor = ArgumentCaptor.forClass(GlucoseLogDTO.class);
+        verify(glucoseLogService, times(1)).addGlucoseLog(glucoseCaptor.capture());
+        assertNull(glucoseCaptor.getValue().getGlucoseType());
+        assertNotNull(glucoseCaptor.getValue().getBgTakenOn());
+    }
+
+    @Test
+    void testCreateMedicalReview_PrescriptionEmptyList_Skipped() {
+        TestDataProvider.getStaticMock();
+        when(fhirServiceApiInterface.createNcdMedicalReview(anyString(), anyString(), any()))
+                .thenReturn(new HashMap<>());
+
+        MedicalReviewCreateDTO request = baseRequest();
+        MedicalReviewPrescriptionDTO emptyPrescription = new MedicalReviewPrescriptionDTO();
+        emptyPrescription.setPrescriptionList(new ArrayList<>());
+        request.setPrescription(emptyPrescription);
+
+        medicalReviewService.createMedicalReview(request);
+
+        verify(fhirServiceApiInterface, never())
+                .updateNcdPrescriptionRequest(anyString(), anyString(), any());
+    }
+
+    @Test
+    void testCreateMedicalReview_ConfirmDiagnosisReferencesPreserved() {
+        TestDataProvider.getStaticMock();
+        when(fhirServiceApiInterface.createNcdMedicalReview(anyString(), anyString(), any()))
+                .thenReturn(new HashMap<>());
+
+        ProvenanceDTO diagnosisProvenance = new ProvenanceDTO();
+        diagnosisProvenance.setUserId("existing");
+        ConfirmDiagnosisDTO diagnosis = new ConfirmDiagnosisDTO();
+        diagnosis.setPatientReference("existingPatient");
+        diagnosis.setMemberReference("existingMember");
+        diagnosis.setProvenanceDTO(diagnosisProvenance);
+
+        MedicalReviewCreateDTO request = baseRequest();
+        request.setConfirmDiagnosis(List.of(diagnosis));
+
+        medicalReviewService.createMedicalReview(request);
+
+        ArgumentCaptor<ConfirmDiagnosisDTO> diagnosisCaptor =
+                ArgumentCaptor.forClass(ConfirmDiagnosisDTO.class);
+        verify(fhirServiceApiInterface, times(1))
+                .updateConfirmDiagnosis(anyString(), anyString(), diagnosisCaptor.capture());
+        ConfirmDiagnosisDTO captured = diagnosisCaptor.getValue();
+        assertEquals("existingPatient", captured.getPatientReference());
+        assertEquals("existingMember", captured.getMemberReference());
+        assertEquals("existing", captured.getProvenanceDTO().getUserId());
+    }
+}

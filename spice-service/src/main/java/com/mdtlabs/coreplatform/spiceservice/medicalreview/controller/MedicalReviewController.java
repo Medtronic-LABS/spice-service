@@ -29,6 +29,7 @@ import com.mdtlabs.coreplatform.spiceservice.common.dto.GeneralMedicalReviewSumm
 import com.mdtlabs.coreplatform.spiceservice.common.dto.HouseholdMemberDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.IccmResponseDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.LifestyleResponseDTO;
+import com.mdtlabs.coreplatform.spiceservice.common.dto.MedicalReviewCreateDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.MedicalReviewHistoryDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.MedicalReviewPregnancyDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.MedicalReviewPregnancySummaryDetailsDTO;
@@ -62,6 +63,23 @@ public class MedicalReviewController {
 
     public MedicalReviewController(MedicalReviewService medicalReviewService) {
         this.medicalReviewService = medicalReviewService;
+    }
+
+    /**
+     * Creates a combined NCD medical review in a single call.
+     * <p>
+     * Persists blood pressure, blood glucose, investigations, prescription and
+     * confirm-diagnosis details, finalizes the medical review and schedules the
+     * next review date when provided.
+     * </p>
+     *
+     * @param request the combined {@link MedicalReviewCreateDTO} payload.
+     * @return the created references and per-section results.
+     */
+    @PostMapping("/create")
+    public SuccessResponse<Map<String, Object>> createMedicalReview(@RequestBody MedicalReviewCreateDTO request) {
+        return new SuccessResponse<>(SuccessCode.MEDICAL_REVIEW_CREATED,
+                medicalReviewService.createMedicalReview(request), HttpStatus.CREATED);
     }
 
     /**

@@ -7,10 +7,14 @@ import java.util.Map;
 import java.util.Objects;
 
 import com.mdtlabs.coreplatform.commonservice.common.MessageValidator;
+import com.mdtlabs.coreplatform.commonservice.common.contexts.UserContextHolder;
+import com.mdtlabs.coreplatform.commonservice.common.model.dto.UserContextDTO;
 import com.mdtlabs.coreplatform.commonservice.common.util.DateUtil;
 import com.mdtlabs.coreplatform.commonservice.common.util.StringUtil;
 import com.mdtlabs.coreplatform.spiceservice.apiinterface.AdminServiceApiInterface;
+import com.mdtlabs.coreplatform.spiceservice.bplog.service.BpLogService;
 import com.mdtlabs.coreplatform.spiceservice.common.Constants;
+import com.mdtlabs.coreplatform.spiceservice.common.dto.BpLogDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.ConfirmDiagnosisDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.FamilyPlanningContraceptiveDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.FollowUpDTO;
@@ -41,6 +45,16 @@ import com.mdtlabs.coreplatform.spiceservice.common.dto.PregnancyInfo;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.RequestDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.UnderFiveIccmDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.EncounterDetailsDTO;
+import com.mdtlabs.coreplatform.spiceservice.common.dto.GlucoseLogDTO;
+import com.mdtlabs.coreplatform.spiceservice.common.dto.LabTestDTO;
+import com.mdtlabs.coreplatform.spiceservice.common.dto.LabTestRequestDTO;
+import com.mdtlabs.coreplatform.spiceservice.common.dto.MedicalReviewCreateDTO;
+import com.mdtlabs.coreplatform.spiceservice.common.dto.MedicalReviewGlucoseLogDTO;
+import com.mdtlabs.coreplatform.spiceservice.common.dto.MedicalReviewLabTestDTO;
+import com.mdtlabs.coreplatform.spiceservice.common.dto.ProvenanceDTO;
+import com.mdtlabs.coreplatform.spiceservice.common.dto.PrescriptionRequestDTO;
+import com.mdtlabs.coreplatform.spiceservice.glucoselog.service.GlucoseLogService;
+import com.mdtlabs.coreplatform.spiceservice.labtest.service.InvestigationService;
 
 import com.mdtlabs.coreplatform.spiceservice.common.enumeration.AppointmentType;
 import com.mdtlabs.coreplatform.spiceservice.common.enumeration.InteractionMode;
@@ -91,10 +105,22 @@ public class MedicalReviewServiceImpl implements MedicalReviewService {
 
     private final AdminServiceApiInterface adminServiceApiInterface;
 
+    private final BpLogService bpLogService;
+
+    private final GlucoseLogService glucoseLogService;
+
+    private final InvestigationService investigationService;
+
+    private static final String LAB_TEST_KEY = "labTest";
+
+    private static final String PRESCRIPTION_KEY = "prescription";
+
     public MedicalReviewServiceImpl(FhirServiceApiInterface fhirServiceApiInterface, FollowUpService followUpService,
                                     CallRegisterRepository callRegisterRepository, CustomizedModulesService customizedModulesService,
                                     StaticDataService staticDataService, RxBuddyServiceImpl rxBuddyService, PatientStatusService patientStatusService,
-                                    PatientService patientService, AdminServiceApiInterface adminServiceApiInterface) {
+                                    PatientService patientService, AdminServiceApiInterface adminServiceApiInterface,
+                                    BpLogService bpLogService, GlucoseLogService glucoseLogService,
+                                    InvestigationService investigationService) {
         this.fhirServiceApiInterface = fhirServiceApiInterface;
         this.followUpService = followUpService;
         this.callRegisterRepository = callRegisterRepository;
@@ -104,6 +130,9 @@ public class MedicalReviewServiceImpl implements MedicalReviewService {
         this.patientStatusService = patientStatusService;
         this.patientService = patientService;
         this.adminServiceApiInterface = adminServiceApiInterface;
+        this.bpLogService = bpLogService;
+        this.glucoseLogService = glucoseLogService;
+        this.investigationService = investigationService;
     }
 
     /**
@@ -811,6 +840,231 @@ public class MedicalReviewServiceImpl implements MedicalReviewService {
     public Map<String, String> createNcdMedicalReview(NCDMedicalReviewDTO request) {
         return fhirServiceApiInterface.createNcdMedicalReview(CommonUtil.getAuthToken(), CommonUtil.getClient(), request);
 
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    @Override
+    public Map<String, Object> createMedicalReview(MedicalReviewCreateDTO request) {
+        Map<String, Object> response = new HashMap<>();
+        request.setProvenance(resolveProvenance(request));
+        if (Objects.nonNull(request.getBpLog())) {
+            createBpLog(request);
+        }
+        if (Objects.nonNull(request.getGlucoseLog()) && !request.getGlucoseLog().isEmpty()) {
+            request.getGlucoseLog().forEach(glucoseLog -> createGlucoseLog(request, glucoseLog));
+        }
+        if (Objects.nonNull(request.getLabTest()) && !request.getLabTest().isEmpty()) {
+            response.put(LAB_TEST_KEY, createInvestigation(request));
+        }
+        if (Objects.nonNull(request.getPrescription())
+                && Objects.nonNull(request.getPrescription().getPrescriptionList())
+                && !request.getPrescription().getPrescriptionList().isEmpty()) {
+            response.put(PRESCRIPTION_KEY, createPrescription(request));
+        }
+        if (Objects.nonNull(request.getConfirmDiagnosis())) {
+            request.getConfirmDiagnosis().forEach(diagnosis -> {
+                applyDiagnosisReferences(diagnosis, request);
+                updateConfirmDiagnosis(diagnosis);
+            });
+        }
+        NCDMedicalReviewDTO ncdMedicalReviewDTO = buildNcdMedicalReviewDTO(request);
+        response.putAll(createNcdMedicalReview(ncdMedicalReviewDTO));
+        if (Objects.nonNull(request.getNextMedicalReviewDate())) {
+            updateNCDAppointment(ncdMedicalReviewDTO);
+        }
+        return response;
+    }
+
+    /**
+     * Propagates the medical review FHIR references into the blood pressure log and creates it.
+     *
+     * @param request the combined medical review payload.
+     */
+    private void createBpLog(MedicalReviewCreateDTO request) {
+        BpLogDTO bpLog = request.getBpLog();
+        bpLog.setRelatedPersonFhirId(request.getMemberReference());
+        bpLog.setPatientId(request.getPatientReference());
+        bpLog.setEncounterId(request.getEncounterReference());
+        bpLog.setAssessmentOrganizationId(request.getAssessmentOrganizationId());
+        bpLog.setProvenance(request.getProvenance());
+        if (Objects.isNull(bpLog.getType())) {
+            bpLog.setType(Constants.MEDICAL_REVIEW);
+        }
+        if (Objects.isNull(bpLog.getBpTakenOn())) {
+            bpLog.setBpTakenOn(new Date());
+        }
+        bpLogService.addBpLog(bpLog);
+    }
+
+    /**
+     * Maps a mobile-shaped glucose entry onto the internal {@link GlucoseLogDTO},
+     * propagates the medical review FHIR references, and creates it.
+     *
+     * @param request    the combined medical review payload.
+     * @param mobileLog a single mobile glucose log entry to create.
+     */
+    private void createGlucoseLog(MedicalReviewCreateDTO request, MedicalReviewGlucoseLogDTO mobileLog) {
+        GlucoseLogDTO glucoseLog = new GlucoseLogDTO();
+        glucoseLog.setGlucoseDateTime(mobileLog.getGlucoseDate());
+        glucoseLog.setGlucoseType(normalizeGlucoseType(mobileLog.getGlucoseType()));
+        glucoseLog.setGlucoseValue(mobileLog.getGlucoseValue());
+        glucoseLog.setGlucoseUnit(mobileLog.getGlucoseUnit());
+        glucoseLog.setHba1c(mobileLog.getHba1c());
+        glucoseLog.setRelatedPersonFhirId(request.getMemberReference());
+        glucoseLog.setPatientId(request.getPatientReference());
+        glucoseLog.setEncounterId(request.getEncounterReference());
+        glucoseLog.setAssessmentOrganizationId(request.getAssessmentOrganizationId());
+        glucoseLog.setProvenance(request.getProvenance());
+        glucoseLog.setType(Constants.MEDICAL_REVIEW);
+        glucoseLog.setBgTakenOn(Objects.nonNull(mobileLog.getGlucoseDate())
+                ? mobileLog.getGlucoseDate() : new Date());
+        glucoseLogService.addGlucoseLog(glucoseLog);
+    }
+
+    /**
+     * Creates the investigations (lab tests) recorded during the medical review.
+     * The mobile lab tests are mapped onto the internal {@link LabTestDTO}; the
+     * FHIR practitioner reference ({@code recommendedBy}) is taken from the
+     * authenticated user context rather than the mobile {@code referredBy}
+     * (which carries the Spice user id, not a FHIR Practitioner id).
+     *
+     * @param request the combined medical review payload.
+     * @return the investigation creation result.
+     */
+    private Map<String, String> createInvestigation(MedicalReviewCreateDTO request) {
+        List<LabTestDTO> labTests = request.getLabTest().stream()
+                .map(mobileLab -> mapLabTest(mobileLab, request))
+                .toList();
+        LabTestRequestDTO labTestRequest = new LabTestRequestDTO();
+        labTestRequest.setLabTests(labTests);
+        labTestRequest.setEncounter(buildEncounterDetails(request));
+        labTestRequest.setType(Constants.MEDICAL_REVIEW);
+        return investigationService.createOrUpdateInvestigation(labTestRequest);
+    }
+
+    /**
+     * Maps a mobile-shaped lab test onto the internal {@link LabTestDTO}.
+     *
+     * @param mobileLab the mobile lab test entry.
+     * @param request   the combined medical review payload.
+     * @return the populated {@link LabTestDTO}.
+     */
+    private LabTestDTO mapLabTest(MedicalReviewLabTestDTO mobileLab, MedicalReviewCreateDTO request) {
+        LabTestDTO labTest = new LabTestDTO();
+        labTest.setTestName(mobileLab.getLabTestName());
+        if (Objects.nonNull(mobileLab.getLabTestId())) {
+            labTest.setLabTestId(String.valueOf(mobileLab.getLabTestId()));
+        }
+        labTest.setRecommendedBy(request.getProvenance().getUserId());
+        labTest.setIsReview(mobileLab.getIsReviewed());
+        labTest.setLabTestResults(mobileLab.getPatientLabTestResults());
+        return labTest;
+    }
+
+    /**
+     * Creates the prescription recorded during the medical review using the NCD prescription flow.
+     *
+     * @param request the combined medical review payload.
+     * @return the prescription creation result.
+     */
+    private Map<String, String> createPrescription(MedicalReviewCreateDTO request) {
+        PrescriptionRequestDTO prescription = new PrescriptionRequestDTO();
+        prescription.setPrescriptions(request.getPrescription().getPrescriptionList());
+        prescription.setEncounter(buildEncounterDetails(request));
+        prescription.setProvenance(request.getProvenance());
+        prescription.setSignatureFile(null);
+        return fhirServiceApiInterface.updateNcdPrescriptionRequest(CommonUtil.getAuthToken(),
+                CommonUtil.getClient(), prescription);
+    }
+
+    /**
+     * Resolves the provenance for the medical review. When the mobile app does
+     * not supply provenance, it is derived from the authenticated user context
+     * and the {@code assessmentOrganizationId} carried in the request.
+     *
+     * @param request the combined medical review payload.
+     * @return the resolved {@link ProvenanceDTO}.
+     */
+    private ProvenanceDTO resolveProvenance(MedicalReviewCreateDTO request) {
+        if (Objects.nonNull(request.getProvenance())) {
+            return request.getProvenance();
+        }
+        UserContextDTO user = UserContextHolder.getUserDto();
+        ProvenanceDTO provenance = new ProvenanceDTO();
+        if (Objects.nonNull(user)) {
+            provenance.setUserId(user.getFhirId());
+            provenance.setSpiceUserId(user.getId());
+        }
+        provenance.setOrganizationId(request.getAssessmentOrganizationId());
+        provenance.setModifiedDate(new Date());
+        return provenance;
+    }
+
+    /**
+     * Normalizes the glucose type to the lowercase form the platform stores and
+     * queries against (see {@code fbs}/{@code rbs} constants).
+     *
+     * @param glucoseType the raw glucose type sent by mobile (e.g. {@code FBS}).
+     * @return the lowercased glucose type, or {@code null} when absent.
+     */
+    private String normalizeGlucoseType(String glucoseType) {
+        return Objects.nonNull(glucoseType) ? glucoseType.toLowerCase() : null;
+    }
+
+    /**
+     * Builds the encounter details shared by the investigation and prescription sub-requests.
+     *
+     * @param request the combined medical review payload.
+     * @return the populated {@link EncounterDetailsDTO}.
+     */
+    private EncounterDetailsDTO buildEncounterDetails(MedicalReviewCreateDTO request) {
+        EncounterDetailsDTO encounter = new EncounterDetailsDTO();
+        encounter.setVisitId(request.getEncounterReference());
+        encounter.setPatientVisitId(request.getEncounterReference());
+        encounter.setPatientReference(request.getPatientReference());
+        encounter.setPatientId(request.getPatientReference());
+        encounter.setMemberId(request.getMemberReference());
+        encounter.setProvenance(request.getProvenance());
+        encounter.setVillageId(request.getVillageId());
+        return encounter;
+    }
+
+    /**
+     * Builds the NCD medical review DTO used to finalize the review and schedule the next visit.
+     *
+     * @param request the combined medical review payload.
+     * @return the populated {@link NCDMedicalReviewDTO}.
+     */
+    private NCDMedicalReviewDTO buildNcdMedicalReviewDTO(MedicalReviewCreateDTO request) {
+        NCDMedicalReviewDTO ncdMedicalReviewDTO = new NCDMedicalReviewDTO();
+        ncdMedicalReviewDTO.setMemberReference(request.getMemberReference());
+        ncdMedicalReviewDTO.setPatientReference(request.getPatientReference());
+        ncdMedicalReviewDTO.setEncounterReference(request.getEncounterReference());
+        ncdMedicalReviewDTO.setProvenance(request.getProvenance());
+        ncdMedicalReviewDTO.setVillageId(request.getVillageId());
+        ncdMedicalReviewDTO.setIsPregnant(request.getIsPregnant());
+        ncdMedicalReviewDTO.setNextMedicalReviewDate(request.getNextMedicalReviewDate());
+        return ncdMedicalReviewDTO;
+    }
+
+    /**
+     * Propagates the medical review FHIR references into a confirm-diagnosis entry when absent.
+     *
+     * @param diagnosis the confirm-diagnosis entry to enrich.
+     * @param request   the combined medical review payload.
+     */
+    private void applyDiagnosisReferences(ConfirmDiagnosisDTO diagnosis, MedicalReviewCreateDTO request) {
+        if (Objects.isNull(diagnosis.getPatientReference())) {
+            diagnosis.setPatientReference(request.getPatientReference());
+        }
+        if (Objects.isNull(diagnosis.getMemberReference())) {
+            diagnosis.setMemberReference(request.getMemberReference());
+        }
+        if (Objects.isNull(diagnosis.getProvenanceDTO())) {
+            diagnosis.setProvenanceDTO(request.getProvenance());
+        }
     }
 
     /**

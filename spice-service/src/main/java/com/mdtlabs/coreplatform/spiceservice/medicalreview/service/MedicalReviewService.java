@@ -15,6 +15,7 @@ import com.mdtlabs.coreplatform.spiceservice.common.dto.TBSummaryDetailsDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.HouseholdMemberDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.IccmResponseDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.LifestyleResponseDTO;
+import com.mdtlabs.coreplatform.spiceservice.common.dto.MedicalReviewCreateDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.MedicalReviewHistoryDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.MedicalReviewRequestDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.MotherNeonateDTO;
@@ -48,6 +49,19 @@ public interface MedicalReviewService {
      * @return GeneralMedicalReviewDTO
      */
     Map<String, String> createGeneralMedicalReview(GeneralMedicalReviewDTO generalMedicalReviewDTO);
+
+    /**
+     * <p>
+     * Creates a combined NCD medical review in a single call. It persists the
+     * blood pressure, blood glucose, investigations, prescription and
+     * confirm-diagnosis details, finalizes the medical review and schedules the
+     * next review date when provided.
+     * </p>
+     *
+     * @param request {@link MedicalReviewCreateDTO} the combined medical review payload.
+     * @return a map containing the created references (encounter/patient) and per-section results.
+     */
+    Map<String, Object> createMedicalReview(MedicalReviewCreateDTO request);
 
     /**
      * Get Medical Review Summary
