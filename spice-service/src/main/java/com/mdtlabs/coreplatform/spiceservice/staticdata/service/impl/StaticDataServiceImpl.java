@@ -297,17 +297,7 @@ public class StaticDataServiceImpl implements StaticDataService {
 
         // Local DB work while Wave 1 Feign calls are in flight.
         List<Culture> cultures = cultureRepository.findByIsDeletedFalseAndIsActiveTrue();
-        response.setIdentityTypes(Constants.CLIENT_IDENTITY_TYPES);
-        response.setConsentForm(getConsentForm());
-        modelMapper.getConfiguration().setMatchingStrategy(MatchingStrategies.STRICT);
-        response.setFrequency(modelMapper.map(
-                metaRepository.findByCategoryAndIsDeletedFalseAndIsActiveTrue(Constants.MEDICATION_FREQUENCY),
-                new TypeToken<List<FrequencyDTO>>() {}.getType()));
-        List<Meta> instructionMeta = metaRepository.findByCategoryAndIsDeletedFalseAndIsActiveTrue(Constants.MEDICATION_INSTRUCTION);
-        response.setMedicationInstructions(instructionMeta.isEmpty()
-                ? new ArrayList<>()
-                : instructionMeta.stream().map(Meta::getName).toList());
-        response.setMenu(getUserMenus(userDTO.getRoles().stream().toList()));
+        populateLocalStaticMetadata(response, userDTO);
 
         // Join Wave 1.
         List<HealthFacilityDTO> tenantHealthFacilities = tenantHfFuture.join();
@@ -345,48 +335,10 @@ public class StaticDataServiceImpl implements StaticDataService {
         List<Long> villageIds = resolveVillageIds(userResponse, villages);
         List<Long> facilityIds = tenantHealthFacilities.stream().map(HealthFacilityDTO::getId).toList();
 
-        // Wave 2: getVillageByIds and getPrograms in parallel — both inputs are ready, neither depends on the other.
-        CompletableFuture<List<VillageDTO>> geoVillagesFuture = villageIds.isEmpty()
-                ? CompletableFuture.completedFuture(List.of())
-                : CompletableFuture.supplyAsync(() -> adminServiceApiInterface.getVillageByIds(authToken, client, villageIds));
-        var programsFuture = CompletableFuture.supplyAsync(
-                () -> adminServiceApiInterface.getPrograms(authToken, commonClient, facilityIds));
-
-        // Join Wave 2.
-        List<VillageDTO> geoVillages = geoVillagesFuture.join();
-        if (geoVillages == null || geoVillages.isEmpty()) {
-            response.setDistricts(List.of());
-            response.setChiefdoms(List.of());
-        } else {
-            populateDistrictsAndChiefdomsFromGeoVillages(response, tenantId, countryId, geoVillages);
-        }
-        response.setPrograms(programsFuture.join());
-        response.setWorkflowIds(workflowIds);
-        response.setUserHealthFacilities(tenantHealthFacilities);
-
-        // HE users are not linked to any health facility and should not see the
-        // chiefdom-wide HF list under "nearestHealthFacilities".
-        // Depends on response.getChiefdoms() set above — must stay sequential.
-        List<HealthFacilityDTO> healthFacilities;
-        if (isHe(userDTO)) {
-            healthFacilities = List.of();
-        } else {
-            List<Long> chiefdomIdsForNearest = resolveChiefdomIdsForNearestFacilities(response);
-            healthFacilities = chiefdomIdsForNearest.isEmpty()
-                    ? List.of()
-                    : adminServiceApiInterface.getHealthFacilitiesByChiefdomIds(authToken, client, chiefdomIdsForNearest);
-        }
-        response.setNearestHealthFacilities(toNearestHealthFacilityDTOs(healthFacilities));
-
-        if (scopedFallback) {
-            // Scoped-fallback users (HE via chiefdom, CHCP via health facility) use the
-            // working set in {@code villages} (possibly empty). Bypass the legacy
-            // non-COMMUNITY branch in setVillagesAndSubVillages which would otherwise
-            // load every village in the country.
-            setScopedVillagesAndSubVillages(response, userDTO, userResponse, villages, villageIds);
-        } else {
-            setVillagesAndSubVillages(response, userDTO, userResponse, villageIds);
-        }
+        populateWave2GeoAndPrograms(response, authToken, client, commonClient, tenantId, countryId,
+                villageIds, facilityIds, workflowIds, tenantHealthFacilities);
+        setNearestHealthFacilitiesForUser(response, userDTO, authToken, client);
+        applyVillagesForUserScope(response, userDTO, userResponse, scopedFallback, villages, villageIds);
 
         populateShasthyaKormisIfProgramOrFieldOrganizer(response, userDTO, tenantId);
         populateShasthyaShebikas(response, userDTO, tenantId);
@@ -399,6 +351,67 @@ public class StaticDataServiceImpl implements StaticDataService {
         response.setAppTypes(AppTypesContextHolder.get());
         response.setRemainingAttemptsCount(retryAttempts);
         return response;
+    }
+
+    private void populateLocalStaticMetadata(StaticUserDataResponseDTO response, UserContextDTO userDTO) {
+        response.setIdentityTypes(Constants.CLIENT_IDENTITY_TYPES);
+        response.setConsentForm(getConsentForm());
+        modelMapper.getConfiguration().setMatchingStrategy(MatchingStrategies.STRICT);
+        response.setFrequency(modelMapper.map(
+                metaRepository.findByCategoryAndIsDeletedFalseAndIsActiveTrue(Constants.MEDICATION_FREQUENCY),
+                new TypeToken<List<FrequencyDTO>>() {}.getType()));
+        List<Meta> instructionMeta = metaRepository.findByCategoryAndIsDeletedFalseAndIsActiveTrue(
+                Constants.MEDICATION_INSTRUCTION);
+        response.setMedicationInstructions(instructionMeta.isEmpty()
+                ? new ArrayList<>()
+                : instructionMeta.stream().map(Meta::getName).toList());
+        response.setMenu(getUserMenus(userDTO.getRoles().stream().toList()));
+    }
+
+    private void populateWave2GeoAndPrograms(StaticUserDataResponseDTO response, String authToken, String client,
+            String commonClient, Long tenantId, Long countryId, List<Long> villageIds, List<Long> facilityIds,
+            Set<Long> workflowIds, List<HealthFacilityDTO> tenantHealthFacilities) {
+        CompletableFuture<List<VillageDTO>> geoVillagesFuture = villageIds.isEmpty()
+                ? CompletableFuture.completedFuture(List.of())
+                : CompletableFuture.supplyAsync(
+                        () -> adminServiceApiInterface.getVillageByIds(authToken, client, villageIds));
+        var programsFuture = CompletableFuture.supplyAsync(
+                () -> adminServiceApiInterface.getPrograms(authToken, commonClient, facilityIds));
+
+        List<VillageDTO> geoVillages = geoVillagesFuture.join();
+        if (geoVillages == null || geoVillages.isEmpty()) {
+            response.setDistricts(List.of());
+            response.setChiefdoms(List.of());
+        } else {
+            populateDistrictsAndChiefdomsFromGeoVillages(response, tenantId, countryId, geoVillages);
+        }
+        response.setPrograms(programsFuture.join());
+        response.setWorkflowIds(workflowIds);
+        response.setUserHealthFacilities(tenantHealthFacilities);
+    }
+
+    private void setNearestHealthFacilitiesForUser(StaticUserDataResponseDTO response, UserContextDTO userDTO,
+            String authToken, String client) {
+        List<HealthFacilityDTO> healthFacilities;
+        if (isHe(userDTO)) {
+            healthFacilities = List.of();
+        } else {
+            List<Long> chiefdomIdsForNearest = resolveChiefdomIdsForNearestFacilities(response);
+            healthFacilities = chiefdomIdsForNearest.isEmpty()
+                    ? List.of()
+                    : adminServiceApiInterface.getHealthFacilitiesByChiefdomIds(
+                            authToken, client, chiefdomIdsForNearest);
+        }
+        response.setNearestHealthFacilities(toNearestHealthFacilityDTOs(healthFacilities));
+    }
+
+    private void applyVillagesForUserScope(StaticUserDataResponseDTO response, UserContextDTO userDTO,
+            UserResponseDTO userResponse, boolean scopedFallback, Set<VillageDTO> villages, List<Long> villageIds) {
+        if (scopedFallback) {
+            setScopedVillagesAndSubVillages(response, userDTO, userResponse, villages, villageIds);
+        } else {
+            setVillagesAndSubVillages(response, userDTO, userResponse, villageIds);
+        }
     }
 
     /**

@@ -11,7 +11,6 @@ import com.mdtlabs.coreplatform.commonservice.common.model.entity.Culture;
 import com.mdtlabs.coreplatform.commonservice.common.model.entity.Program;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.HealthFacilityDTO.DistrictDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.HealthFacilityDTO.ChiefdomDTO;
-import com.mdtlabs.coreplatform.spiceservice.common.dto.NearestHealthFacilityDTO;
 
 import com.mdtlabs.coreplatform.spiceservice.common.model.Menu;
 import lombok.Data;

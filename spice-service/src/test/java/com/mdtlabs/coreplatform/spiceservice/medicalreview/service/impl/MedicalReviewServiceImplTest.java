@@ -135,6 +135,62 @@ class MedicalReviewServiceImplTest {
         return wrapper;
     }
 
+    private void assertFullPayloadBpLogCaptured() {
+        ArgumentCaptor<BpLogDTO> bpCaptor = ArgumentCaptor.forClass(BpLogDTO.class);
+        verify(bpLogService, times(1)).addBpLog(bpCaptor.capture());
+        BpLogDTO capturedBp = bpCaptor.getValue();
+        assertEquals("538383", capturedBp.getRelatedPersonFhirId());
+        assertEquals("538385", capturedBp.getPatientId());
+        assertEquals("538409", capturedBp.getEncounterId());
+        assertEquals(Constants.MEDICAL_REVIEW, capturedBp.getType());
+        assertNotNull(capturedBp.getBpTakenOn());
+        assertNotNull(capturedBp.getProvenance());
+    }
+
+    private void assertFullPayloadGlucoseLogsCaptured(Date glucoseDate) {
+        ArgumentCaptor<GlucoseLogDTO> glucoseCaptor = ArgumentCaptor.forClass(GlucoseLogDTO.class);
+        verify(glucoseLogService, times(2)).addGlucoseLog(glucoseCaptor.capture());
+        GlucoseLogDTO firstGlucose = glucoseCaptor.getAllValues().get(0);
+        assertEquals("fbs", firstGlucose.getGlucoseType());
+        assertEquals(22.0, firstGlucose.getGlucoseValue());
+        assertEquals(22.0, firstGlucose.getHba1c());
+        assertEquals(glucoseDate, firstGlucose.getGlucoseDateTime());
+        assertEquals(glucoseDate, firstGlucose.getBgTakenOn());
+        assertEquals(Constants.MEDICAL_REVIEW, firstGlucose.getType());
+        assertEquals("rbs", glucoseCaptor.getAllValues().get(1).getGlucoseType());
+    }
+
+    private void assertFullPayloadLabTestCaptured() {
+        ArgumentCaptor<LabTestRequestDTO> labCaptor = ArgumentCaptor.forClass(LabTestRequestDTO.class);
+        verify(investigationService, times(1)).createOrUpdateInvestigation(labCaptor.capture());
+        LabTestRequestDTO labRequest = labCaptor.getValue();
+        assertEquals(2, labRequest.getLabTests().size());
+        assertEquals("Fasting Plasma Glucose", labRequest.getLabTests().get(0).getTestName());
+        assertEquals("5", labRequest.getLabTests().get(0).getLabTestId());
+        assertEquals("502571", labRequest.getLabTests().get(0).getRecommendedBy());
+        assertEquals(Constants.MEDICAL_REVIEW, labRequest.getType());
+        assertNotNull(labRequest.getEncounter());
+    }
+
+    private void assertFullPayloadPrescriptionCaptured() {
+        ArgumentCaptor<PrescriptionRequestDTO> prescriptionCaptor =
+                ArgumentCaptor.forClass(PrescriptionRequestDTO.class);
+        verify(fhirServiceApiInterface, times(1))
+                .updateNcdPrescriptionRequest(anyString(), anyString(), prescriptionCaptor.capture());
+        PrescriptionRequestDTO prescriptionRequest = prescriptionCaptor.getValue();
+        assertEquals(1, prescriptionRequest.getPrescriptions().size());
+        assertNull(prescriptionRequest.getSignatureFile());
+        assertNotNull(prescriptionRequest.getEncounter());
+    }
+
+    private void assertFullPayloadFhirAndFollowUpCalls() {
+        verify(fhirServiceApiInterface, times(1)).updateConfirmDiagnosis(anyString(), anyString(),
+                any(ConfirmDiagnosisDTO.class));
+        verify(fhirServiceApiInterface, times(1)).createNcdMedicalReview(anyString(), anyString(), any());
+        verify(fhirServiceApiInterface, times(1)).updateNCDAppointment(anyString(), anyString(), any());
+        verify(followUpService, times(1)).addCallRegister(any(), anyBoolean());
+    }
+
     @Test
     void testCreateMedicalReview_FullPayload_WithProvenance() {
         TestDataProvider.getStaticMock();
@@ -160,52 +216,11 @@ class MedicalReviewServiceImplTest {
         Map<String, Object> response = medicalReviewService.createMedicalReview(request);
 
         assertNotNull(response);
-
-        ArgumentCaptor<BpLogDTO> bpCaptor = ArgumentCaptor.forClass(BpLogDTO.class);
-        verify(bpLogService, times(1)).addBpLog(bpCaptor.capture());
-        BpLogDTO capturedBp = bpCaptor.getValue();
-        assertEquals("538383", capturedBp.getRelatedPersonFhirId());
-        assertEquals("538385", capturedBp.getPatientId());
-        assertEquals("538409", capturedBp.getEncounterId());
-        assertEquals(Constants.MEDICAL_REVIEW, capturedBp.getType());
-        assertNotNull(capturedBp.getBpTakenOn());
-        assertNotNull(capturedBp.getProvenance());
-
-        ArgumentCaptor<GlucoseLogDTO> glucoseCaptor = ArgumentCaptor.forClass(GlucoseLogDTO.class);
-        verify(glucoseLogService, times(2)).addGlucoseLog(glucoseCaptor.capture());
-        GlucoseLogDTO firstGlucose = glucoseCaptor.getAllValues().get(0);
-        assertEquals("fbs", firstGlucose.getGlucoseType());
-        assertEquals(22.0, firstGlucose.getGlucoseValue());
-        assertEquals(22.0, firstGlucose.getHba1c());
-        assertEquals(glucoseDate, firstGlucose.getGlucoseDateTime());
-        assertEquals(glucoseDate, firstGlucose.getBgTakenOn());
-        assertEquals(Constants.MEDICAL_REVIEW, firstGlucose.getType());
-        assertEquals("rbs", glucoseCaptor.getAllValues().get(1).getGlucoseType());
-
-        ArgumentCaptor<LabTestRequestDTO> labCaptor = ArgumentCaptor.forClass(LabTestRequestDTO.class);
-        verify(investigationService, times(1)).createOrUpdateInvestigation(labCaptor.capture());
-        LabTestRequestDTO labRequest = labCaptor.getValue();
-        assertEquals(2, labRequest.getLabTests().size());
-        assertEquals("Fasting Plasma Glucose", labRequest.getLabTests().get(0).getTestName());
-        assertEquals("5", labRequest.getLabTests().get(0).getLabTestId());
-        assertEquals("502571", labRequest.getLabTests().get(0).getRecommendedBy());
-        assertEquals(Constants.MEDICAL_REVIEW, labRequest.getType());
-        assertNotNull(labRequest.getEncounter());
-
-        ArgumentCaptor<PrescriptionRequestDTO> prescriptionCaptor =
-                ArgumentCaptor.forClass(PrescriptionRequestDTO.class);
-        verify(fhirServiceApiInterface, times(1))
-                .updateNcdPrescriptionRequest(anyString(), anyString(), prescriptionCaptor.capture());
-        PrescriptionRequestDTO prescriptionRequest = prescriptionCaptor.getValue();
-        assertEquals(1, prescriptionRequest.getPrescriptions().size());
-        assertNull(prescriptionRequest.getSignatureFile());
-        assertNotNull(prescriptionRequest.getEncounter());
-
-        verify(fhirServiceApiInterface, times(1)).updateConfirmDiagnosis(anyString(), anyString(),
-                any(ConfirmDiagnosisDTO.class));
-        verify(fhirServiceApiInterface, times(1)).createNcdMedicalReview(anyString(), anyString(), any());
-        verify(fhirServiceApiInterface, times(1)).updateNCDAppointment(anyString(), anyString(), any());
-        verify(followUpService, times(1)).addCallRegister(any(), anyBoolean());
+        assertFullPayloadBpLogCaptured();
+        assertFullPayloadGlucoseLogsCaptured(glucoseDate);
+        assertFullPayloadLabTestCaptured();
+        assertFullPayloadPrescriptionCaptured();
+        assertFullPayloadFhirAndFollowUpCalls();
     }
 
     @Test
