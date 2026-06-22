@@ -83,4 +83,11 @@ public class BpLogDTO {
 
     private String diagnosedBPMedication;
 
+    /**
+     * NCD symptoms (with their meta {@code value} code and {@code type}) recorded
+     * during a medical review. Forwarded onto the assessment so the symptom
+     * observation converter persists them. Null for the standalone bp-log flow.
+     */
+    private List<SymptomDTO> ncdSymptoms;
+
 }

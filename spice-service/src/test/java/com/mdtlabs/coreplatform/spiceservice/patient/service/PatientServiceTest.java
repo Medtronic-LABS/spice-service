@@ -9,6 +9,7 @@ import java.util.Map;
 import com.mdtlabs.coreplatform.commonservice.common.exception.BadRequestException;
 import com.mdtlabs.coreplatform.commonservice.common.exception.DataNotAcceptableException;
 import com.mdtlabs.coreplatform.commonservice.common.exception.DataNotFoundException;
+import com.mdtlabs.coreplatform.commonservice.common.model.dto.MetaDataDTO;
 import com.mdtlabs.coreplatform.commonservice.common.model.dto.UserFhirSummaryDTO;
 import com.mdtlabs.coreplatform.commonservice.common.model.dto.UserResponseDTO;
 import com.mdtlabs.coreplatform.commonservice.common.model.dto.VillageDTO;
@@ -88,6 +89,9 @@ class PatientServiceTest {
 
     @Mock
     private UserServiceApiInterface userServiceApiInterface;
+
+    @Mock
+    private com.mdtlabs.coreplatform.spiceservice.staticdata.service.StaticDataService staticDataService;
 
     @Test
     void searchPatient() {
@@ -403,6 +407,44 @@ class PatientServiceTest {
         PatientDetailsDTO result = patientService.searchPatientDetails(patientDTO);
         TestDataProvider.cleanUp();
         Assertions.assertNotNull(result);
+        List<UnselectedDiagnosisDTO> unselected = result.getUnselectedDiagnosis();
+        Assertions.assertNotNull(unselected);
+        Assertions.assertEquals(3, unselected.size());
+        Assertions.assertEquals(Constants.NONE, unselected.get(0).getName());
+        Assertions.assertEquals(Constants.HYPERTENSION, unselected.get(1).getName());
+        Assertions.assertEquals(Constants.DIABETES, unselected.get(2).getName());
+        Assertions.assertEquals(Constants.NONE, unselected.get(0).getCultureValue());
+    }
+
+    @Test
+    void testSearchPatientDetailsExcludesConfirmedDiagnosisWithCultureValue() {
+        TestDataProvider.init();
+        PatientDTO patientDTO = new PatientDTO();
+        TestDataProvider.getStaticMock();
+
+        PatientDetailsDTO patientDetails = new PatientDetailsDTO();
+        patientDetails.setPatientConfirmDiagnosis(new ArrayList<>(List.of(Constants.HYPERTENSION)));
+        ConfirmDiagnosisDTO confirmDiagnosisDTO = new ConfirmDiagnosisDTO();
+        confirmDiagnosisDTO.setDiagnosis(List.of(
+                Map.of(Constants.NAME, "Diabetes: Well-controlled", Constants.VALUE, Constants.DIABETES)));
+        patientDetails.setConfirmDiagnosis(confirmDiagnosisDTO);
+        when(fhirServiceApiInterface.searchPatientDetails(TestConstants.BEARER_TEST,
+                TestConstants.CLIENT, patientDTO)).thenReturn(patientDetails);
+
+        MetaDataDTO noneMeta = new MetaDataDTO();
+        noneMeta.setName(Constants.NONE);
+        StaticMetaDataResponseDTO metaResponse = new StaticMetaDataResponseDTO();
+        metaResponse.setDiagnosis(List.of(noneMeta));
+        when(staticDataService.getMetadata(List.of(Constants.META_DIAGNOSIS))).thenReturn(metaResponse);
+
+        PatientDetailsDTO result = patientService.searchPatientDetails(patientDTO);
+        TestDataProvider.cleanUp();
+
+        List<UnselectedDiagnosisDTO> unselected = result.getUnselectedDiagnosis();
+        Assertions.assertNotNull(unselected);
+        Assertions.assertEquals(1, unselected.size());
+        Assertions.assertEquals(Constants.NONE, unselected.get(0).getName());
+        Assertions.assertEquals(Constants.NONE, unselected.get(0).getCultureValue());
     }
 
     @Test

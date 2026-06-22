@@ -24,6 +24,7 @@ import com.mdtlabs.coreplatform.commonservice.common.exception.DataNotAcceptable
 import com.mdtlabs.coreplatform.commonservice.common.exception.DataNotFoundException;
 import com.mdtlabs.coreplatform.commonservice.common.exception.SpiceValidation;
 import com.mdtlabs.coreplatform.commonservice.common.logger.Logger;
+import com.mdtlabs.coreplatform.commonservice.common.model.dto.MetaDataDTO;
 import com.mdtlabs.coreplatform.commonservice.common.model.dto.RoleDTO;
 import com.mdtlabs.coreplatform.commonservice.common.model.dto.UserContextDTO;
 import com.mdtlabs.coreplatform.commonservice.common.model.dto.UserFhirSummaryDTO;
@@ -57,7 +58,9 @@ import com.mdtlabs.coreplatform.spiceservice.common.dto.RequestDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.EnrollmentRequestDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.EnrollmentResponseDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.ScreeningLogRequestDTO;
+import com.mdtlabs.coreplatform.spiceservice.common.dto.StaticMetaDataResponseDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.TreatmentDetailsDTO;
+import com.mdtlabs.coreplatform.spiceservice.common.dto.UnselectedDiagnosisDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.WgsDataDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.enumeration.AppointmentType;
 import com.mdtlabs.coreplatform.spiceservice.common.enumeration.InteractionMode;
@@ -67,6 +70,7 @@ import com.mdtlabs.coreplatform.spiceservice.followup.service.FollowUpService;
 import com.mdtlabs.coreplatform.spiceservice.patient.repository.WgsDataRepository;
 import com.mdtlabs.coreplatform.spiceservice.patient.service.PatientService;
 import com.mdtlabs.coreplatform.spiceservice.patient.service.PatientStatusService;
+import com.mdtlabs.coreplatform.spiceservice.staticdata.service.StaticDataService;
 
 import org.springframework.http.ResponseEntity;
 import com.mdtlabs.coreplatform.spiceservice.patienttransfer.repository.PatientTransferRepository;
@@ -104,9 +108,12 @@ public class PatientServiceImpl implements PatientService {
 
     private final UserServiceApiInterface userServiceApiInterface;
 
+    private final StaticDataService staticDataService;
+
     public PatientServiceImpl(FhirServiceApiInterface fhirServiceApiInterface, AdminServiceApiInterface adminServiceApiInterface, FollowUpService followUpService, CallRegisterRepository callRegisterRepository, WgsDataRepository wgsDataRepository,
                               PatientTransferRepository patientTransferRepository, PatientStatusService patientStatusService,
-                              RxBuddyServiceImpl rxBuddyService, UserServiceApiInterface userServiceApiInterface) {
+                              RxBuddyServiceImpl rxBuddyService, UserServiceApiInterface userServiceApiInterface,
+                              StaticDataService staticDataService) {
         this.fhirServiceApiInterface = fhirServiceApiInterface;
         this.adminServiceApiInterface = adminServiceApiInterface;
         this.followUpService = followUpService;
@@ -116,6 +123,7 @@ public class PatientServiceImpl implements PatientService {
         this.rxBuddyService = rxBuddyService;
         this.patientStatusService = patientStatusService;
         this.userServiceApiInterface = userServiceApiInterface;
+        this.staticDataService = staticDataService;
     }
 
     /**
@@ -215,7 +223,12 @@ public class PatientServiceImpl implements PatientService {
      */
     @Override
     public PatientDetailsDTO getPatientDetails(PatientDTO patientDTO) {
-        return fhirServiceApiInterface.getPatientDetails(CommonUtil.getAuthToken(), CommonUtil.getClient(), patientDTO);
+        PatientDetailsDTO patientDetailsDTO = fhirServiceApiInterface.getPatientDetails(CommonUtil.getAuthToken(),
+                CommonUtil.getClient(), patientDTO);
+        if (Objects.nonNull(patientDetailsDTO)) {
+            patientDetailsDTO.setUnselectedDiagnosis(buildUnselectedDiagnosis(patientDetailsDTO));
+        }
+        return patientDetailsDTO;
     }
 
     /**
@@ -688,8 +701,110 @@ public class PatientServiceImpl implements PatientService {
      * {@inheritDoc}
      */
     public PatientDetailsDTO searchPatientDetails(PatientDTO patientDTO) {
-        return fhirServiceApiInterface.searchPatientDetails(CommonUtil.getAuthToken(),
+        PatientDetailsDTO patientDetailsDTO = fhirServiceApiInterface.searchPatientDetails(CommonUtil.getAuthToken(),
                 CommonUtil.getClient(), patientDTO);
+        if (Objects.nonNull(patientDetailsDTO)) {
+            patientDetailsDTO.setUnselectedDiagnosis(buildUnselectedDiagnosis(patientDetailsDTO));
+        }
+        return patientDetailsDTO;
+    }
+
+    /**
+     * <p>
+     * Builds the {@code unselectedDiagnosis} list = master NCD diagnoses
+     * ({@code Hypertension}, {@code Diabetes}) minus the patient's confirmed
+     * diagnoses, with {@code None} always offered first. The diagnosis master and
+     * its culture values live in spice-service (the FHIR layer has neither), so the
+     * enrichment is done here after the fhir-mapper call returns the base details.
+     * </p>
+     *
+     * @param patientDetailsDTO patient details returned by the FHIR layer
+     * @return list of selectable (not-yet-confirmed) diagnoses for the dropdown
+     */
+    private List<UnselectedDiagnosisDTO> buildUnselectedDiagnosis(PatientDetailsDTO patientDetailsDTO) {
+        Set<String> confirmed = collectConfirmedDiagnosisNames(patientDetailsDTO);
+        Map<String, String> cultureByName = getDiagnosisCultureValues();
+        List<UnselectedDiagnosisDTO> unselectedDiagnosis = new ArrayList<>();
+        unselectedDiagnosis.add(toUnselectedDiagnosis(Constants.NONE, cultureByName));
+        for (String diagnosis : List.of(Constants.HYPERTENSION, Constants.DIABETES)) {
+            if (!isDiagnosisConfirmed(diagnosis, confirmed)) {
+                unselectedDiagnosis.add(toUnselectedDiagnosis(diagnosis, cultureByName));
+            }
+        }
+        return unselectedDiagnosis;
+    }
+
+    /**
+     * Collects the patient's confirmed diagnosis labels from both representations
+     * the FHIR layer may populate: the flat {@code patientConfirmDiagnosis} list and
+     * the structured {@code confirmDiagnosis.diagnosis} maps.
+     *
+     * @param patientDetailsDTO patient details
+     * @return distinct confirmed diagnosis labels
+     */
+    private Set<String> collectConfirmedDiagnosisNames(PatientDetailsDTO patientDetailsDTO) {
+        Set<String> confirmed = new HashSet<>();
+        if (Objects.nonNull(patientDetailsDTO.getPatientConfirmDiagnosis())) {
+            patientDetailsDTO.getPatientConfirmDiagnosis().stream()
+                    .filter(Objects::nonNull)
+                    .forEach(confirmed::add);
+        }
+        ConfirmDiagnosisDTO confirmDiagnosis = patientDetailsDTO.getConfirmDiagnosis();
+        if (Objects.nonNull(confirmDiagnosis) && Objects.nonNull(confirmDiagnosis.getDiagnosis())) {
+            confirmDiagnosis.getDiagnosis().forEach(diagnosis -> {
+                addIfPresent(confirmed, diagnosis.get(Constants.NAME));
+                addIfPresent(confirmed, diagnosis.get(Constants.VALUE));
+            });
+        }
+        return confirmed;
+    }
+
+    private void addIfPresent(Set<String> values, String value) {
+        if (Objects.nonNull(value)) {
+            values.add(value);
+        }
+    }
+
+    /**
+     * A master NCD diagnosis is considered confirmed when any confirmed label
+     * matches it exactly or starts with it (e.g. the diabetes confirmed label may
+     * carry a severity suffix such as {@code "Diabetes: Well-controlled"}).
+     *
+     * @param diagnosis master diagnosis name
+     * @param confirmed confirmed diagnosis labels
+     * @return {@code true} when the diagnosis is already confirmed
+     */
+    private boolean isDiagnosisConfirmed(String diagnosis, Set<String> confirmed) {
+        return confirmed.stream().anyMatch(value -> value.equalsIgnoreCase(diagnosis)
+                || value.toLowerCase().startsWith(diagnosis.toLowerCase()));
+    }
+
+    /**
+     * Resolves localized labels for the diagnosis master keyed by English name from
+     * the cached diagnosis metadata (uses the caller's culture, falling back to the
+     * English name when no translation exists).
+     *
+     * @return map of diagnosis name to its culture value
+     */
+    private Map<String, String> getDiagnosisCultureValues() {
+        Map<String, String> cultureByName = new HashMap<>();
+        StaticMetaDataResponseDTO metaData = staticDataService.getMetadata(List.of(Constants.META_DIAGNOSIS));
+        if (Objects.nonNull(metaData) && Objects.nonNull(metaData.getDiagnosis())) {
+            for (MetaDataDTO diagnosis : metaData.getDiagnosis()) {
+                if (Objects.nonNull(diagnosis.getName())) {
+                    cultureByName.put(diagnosis.getName(), diagnosis.getDisplayValue());
+                }
+            }
+        }
+        return cultureByName;
+    }
+
+    private UnselectedDiagnosisDTO toUnselectedDiagnosis(String name, Map<String, String> cultureByName) {
+        UnselectedDiagnosisDTO unselectedDiagnosis = new UnselectedDiagnosisDTO();
+        unselectedDiagnosis.setName(name);
+        String cultureValue = cultureByName.get(name);
+        unselectedDiagnosis.setCultureValue(Objects.nonNull(cultureValue) ? cultureValue : name);
+        return unselectedDiagnosis;
     }
 
     /**

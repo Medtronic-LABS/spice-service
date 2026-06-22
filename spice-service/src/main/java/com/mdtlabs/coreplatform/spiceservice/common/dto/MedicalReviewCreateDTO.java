@@ -54,6 +54,8 @@ public class MedicalReviewCreateDTO {
 
     private MedicalReviewPrescriptionDTO prescription;
 
+    private MedicalReviewSymptomsLogDTO symptomsLog;
+
     private List<ConfirmDiagnosisDTO> confirmDiagnosis;
 
     private Date nextMedicalReviewDate;

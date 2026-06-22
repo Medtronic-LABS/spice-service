@@ -182,6 +182,8 @@ public class PatientDetailsDTO {
 
     private Date nextMedicalReviewDate;
 
+    private Date lastReviewDate;
+
     private ConfirmDiagnosisDTO confirmDiagnosis;
 
     private Boolean isReferred;
@@ -237,6 +239,8 @@ public class PatientDetailsDTO {
     private PatientHealthHistoryDTO patientHealthHistory;
 
     private List<String> patientConfirmDiagnosis;
+
+    private List<UnselectedDiagnosisDTO> unselectedDiagnosis;
 
     public int getAge() {
         if (Objects.isNull(this.age) && Objects.nonNull(this.dateOfBirth)) {
