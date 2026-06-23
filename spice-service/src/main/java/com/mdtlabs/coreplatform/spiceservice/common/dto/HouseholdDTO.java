@@ -62,6 +62,9 @@ public class HouseholdDTO {
     private Double monthlyIncome;
 
     //to add
+    private String monthlyIncomeRange;
+
+    //to add
     private Long shasthyaShebikaId;
 
     private Long createdAt;
