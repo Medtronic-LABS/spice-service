@@ -60,6 +60,8 @@ public class EnrollmentResponseDTO {
 
     private String patientId;
 
+    private String patientUniqueId;
+
     private AssessmentTreatmentPlanDTO treatmentPlanResponse;
 
     private NcdPatientStatus patientDiagnosisStatus;
