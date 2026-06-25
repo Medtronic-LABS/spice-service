@@ -22,7 +22,6 @@ import org.springframework.web.cors.UrlBasedCorsConfigurationSource;
 
 import com.mdtlabs.coreplatform.commonservice.AuthenticationFilter;
 import com.mdtlabs.coreplatform.commonservice.common.Constants;
-import com.mdtlabs.coreplatform.commonservice.common.util.StringUtil;
 
 /**
  * <p>
@@ -56,7 +55,7 @@ public class SecurityConfiguration {
         config.addAllowedMethod(HttpMethod.DELETE);
         config.addAllowedMethod(HttpMethod.PATCH);
         config.addAllowedMethod(HttpMethod.OPTIONS);
-        source.registerCorsConfiguration(StringUtil.concatString("*", "/", "*"), config);
+        source.registerCorsConfiguration("/**", config);
         return source;
     }
 
