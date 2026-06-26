@@ -336,8 +336,8 @@ public class StaticDataServiceImpl implements StaticDataService {
         List<Long> villageIds = resolveVillageIds(userResponse, villages);
         List<Long> facilityIds = tenantHealthFacilities.stream().map(HealthFacilityDTO::getId).toList();
 
-        populateWave2GeoAndPrograms(response, authToken, client, commonClient, tenantId, countryId,
-                villageIds, facilityIds, workflowIds, tenantHealthFacilities);
+        populateWave2GeoAndPrograms(response, new Wave2GeoContext(authToken, client, commonClient, tenantId,
+                countryId, villageIds, facilityIds, workflowIds, tenantHealthFacilities));
         setNearestHealthFacilitiesForUser(response, userDTO, authToken, client);
         applyVillagesForUserScope(response, userDTO, userResponse, scopedFallback, villages, villageIds);
 
@@ -370,26 +370,32 @@ public class StaticDataServiceImpl implements StaticDataService {
         response.setMenu(getUserMenus(userDTO.getRoles().stream().toList()));
     }
 
-    private void populateWave2GeoAndPrograms(StaticUserDataResponseDTO response, String authToken, String client,
-            String commonClient, Long tenantId, Long countryId, List<Long> villageIds, List<Long> facilityIds,
-            Set<Long> workflowIds, List<HealthFacilityDTO> tenantHealthFacilities) {
-        CompletableFuture<List<VillageDTO>> geoVillagesFuture = villageIds.isEmpty()
+    private record Wave2GeoContext(String authToken, String client, String commonClient, Long tenantId,
+            Long countryId, List<Long> villageIds, List<Long> facilityIds, Set<Long> workflowIds,
+            List<HealthFacilityDTO> tenantHealthFacilities) {
+    }
+
+    private void populateWave2GeoAndPrograms(StaticUserDataResponseDTO response, Wave2GeoContext context) {
+        CompletableFuture<List<VillageDTO>> geoVillagesFuture = context.villageIds().isEmpty()
                 ? CompletableFuture.completedFuture(List.of())
                 : CompletableFuture.supplyAsync(
-                        () -> adminServiceApiInterface.getVillageByIds(authToken, client, villageIds));
+                        () -> adminServiceApiInterface.getVillageByIds(
+                                context.authToken(), context.client(), context.villageIds()));
         var programsFuture = CompletableFuture.supplyAsync(
-                () -> adminServiceApiInterface.getPrograms(authToken, commonClient, facilityIds));
+                () -> adminServiceApiInterface.getPrograms(
+                        context.authToken(), context.commonClient(), context.facilityIds()));
 
         List<VillageDTO> geoVillages = geoVillagesFuture.join();
         if (geoVillages == null || geoVillages.isEmpty()) {
             response.setDistricts(List.of());
             response.setChiefdoms(List.of());
         } else {
-            populateDistrictsAndChiefdomsFromGeoVillages(response, tenantId, countryId, geoVillages);
+            populateDistrictsAndChiefdomsFromGeoVillages(
+                    response, context.tenantId(), context.countryId(), geoVillages);
         }
         response.setPrograms(programsFuture.join());
-        response.setWorkflowIds(workflowIds);
-        response.setUserHealthFacilities(tenantHealthFacilities);
+        response.setWorkflowIds(context.workflowIds());
+        response.setUserHealthFacilities(context.tenantHealthFacilities());
     }
 
     private void setNearestHealthFacilitiesForUser(StaticUserDataResponseDTO response, UserContextDTO userDTO,
@@ -908,16 +914,14 @@ public class StaticDataServiceImpl implements StaticDataService {
         }
         List<ShasthyaShebikaDTO> filtered = new ArrayList<>();
         for (ShasthyaShebikaDTO shebika : shebikas) {
-            if (shebika == null) {
-                continue;
+            if (shebika != null) {
+                List<SubVillageDTO> scopedSubVillages = filterSubVillagesByOrganizerScope(
+                        shebika.getSubVillages(), scope);
+                if (!scopedSubVillages.isEmpty()) {
+                    shebika.setSubVillages(scopedSubVillages);
+                    filtered.add(shebika);
+                }
             }
-            List<SubVillageDTO> scopedSubVillages = filterSubVillagesByOrganizerScope(
-                    shebika.getSubVillages(), scope);
-            if (scopedSubVillages.isEmpty()) {
-                continue;
-            }
-            shebika.setSubVillages(scopedSubVillages);
-            filtered.add(shebika);
         }
         return filtered;
     }
