@@ -29,7 +29,6 @@ import com.mdtlabs.coreplatform.commonservice.common.model.dto.RoleDTO;
 import com.mdtlabs.coreplatform.commonservice.common.model.dto.ResponseListDTO;
 import com.mdtlabs.coreplatform.commonservice.common.model.dto.UserContextDTO;
 import com.mdtlabs.coreplatform.commonservice.common.model.dto.UserFhirSummaryDTO;
-import com.mdtlabs.coreplatform.commonservice.common.model.dto.UserResponseDTO;
 import com.mdtlabs.coreplatform.commonservice.common.model.dto.VillageDTO;
 import com.mdtlabs.coreplatform.commonservice.common.model.entity.HealthFacility;
 import com.mdtlabs.coreplatform.commonservice.common.model.entity.PatientTransfer;
@@ -146,9 +145,8 @@ public class PatientServiceImpl implements PatientService {
         if (Constants.NON_COMMUNITY.equalsIgnoreCase(patientRequestDTO.getAppType())) {
             setNonCommunityVillageIds(patientRequestDTO);
         } else {
-            // Community users are not district-scoped; restrict the search to the villages
-            // directly allocated to the logged-in user.
-            patientRequestDTO.setVillageIds(getCommunityUserVillageIds());
+            // Community users are scoped to the villages linked to their health facility.
+            patientRequestDTO.setVillageIds(getCommunityUserVillageIds(patientRequestDTO.getTenantId()));
         }
         return fhirServiceApiInterface.searchPatient(CommonUtil.getAuthToken(), CommonUtil.getClient(), patientRequestDTO);
     }
@@ -187,27 +185,19 @@ public class PatientServiceImpl implements PatientService {
     }
 
     /**
-     * Resolves the village ids directly allocated to the logged-in community user so the
-     * search is scoped to their villages instead of an entire district.
+     * Resolves the village ids linked to the community user's health facility so the
+     * search is scoped to the facility's directly-associated villages (health_facility_village).
      *
-     * @return the user's allocated village ids, or an empty list when none are assigned
+     * @param tenantId the health facility tenant id from the search request
+     * @return the facility's linked village ids, or an empty list when tenantId is absent
      */
-    private List<Long> getCommunityUserVillageIds() {
-        UserContextDTO user = UserContextHolder.getUserDto();
-        if (Objects.isNull(user) || Objects.isNull(user.getId())) {
+    private List<Long> getCommunityUserVillageIds(Long tenantId) {
+        if (Objects.isNull(tenantId)) {
             return List.of();
         }
-        UserResponseDTO userResponse = userServiceApiInterface
-                .getUserVillages(CommonUtil.getAuthToken(), CommonUtil.getClient(), user.getId())
-                .getBody();
-        if (Objects.isNull(userResponse) || Objects.isNull(userResponse.getVillages())) {
-            return List.of();
-        }
-        return userResponse.getVillages().stream()
-                .map(VillageDTO::getId)
-                .filter(Objects::nonNull)
-                .distinct()
-                .toList();
+        List<Long> villageIds = adminServiceApiInterface
+                .getFacilityVillagesByTenantId(CommonUtil.getAuthToken(), CommonUtil.getClient(), tenantId);
+        return Objects.isNull(villageIds) ? List.of() : villageIds;
     }
 
     private boolean isNonCommunityRole() {

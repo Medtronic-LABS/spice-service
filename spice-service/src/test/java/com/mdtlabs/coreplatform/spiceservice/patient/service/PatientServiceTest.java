@@ -11,8 +11,6 @@ import com.mdtlabs.coreplatform.commonservice.common.exception.DataNotAcceptable
 import com.mdtlabs.coreplatform.commonservice.common.exception.DataNotFoundException;
 import com.mdtlabs.coreplatform.commonservice.common.model.dto.MetaDataDTO;
 import com.mdtlabs.coreplatform.commonservice.common.model.dto.UserFhirSummaryDTO;
-import com.mdtlabs.coreplatform.commonservice.common.model.dto.UserResponseDTO;
-import com.mdtlabs.coreplatform.commonservice.common.model.dto.VillageDTO;
 import com.mdtlabs.coreplatform.commonservice.common.model.entity.HealthFacility;
 import com.mdtlabs.coreplatform.commonservice.common.model.entity.PatientTransfer;
 import com.mdtlabs.coreplatform.commonservice.common.model.entity.WgsData;
@@ -120,26 +118,25 @@ class PatientServiceTest {
     }
 
     @Test
-    void searchPatientForCommunityUsesUserVillages() {
-        //given
+    void searchPatientForCommunityUsesFacilityVillages() {
         TestDataProvider.init();
         PatientRequestDTO patientRequestDTO = new PatientRequestDTO();
         patientRequestDTO.setAppType(Constants.COMMUNITY);
-        VillageDTO village = TestDataProvider.getVillage();
-        UserResponseDTO userResponse = new UserResponseDTO();
-        userResponse.setVillages(List.of(village));
-
-        //when
+        patientRequestDTO.setTenantId(TestConstants.ONE);  // required now
+    
         TestDataProvider.getStaticMock();
-        when(userServiceApiInterface.getUserVillages(CommonUtil.getAuthToken(), CommonUtil.getClient(), TestConstants.ONE))
-                .thenReturn(ResponseEntity.ok(userResponse));
-        when(fhirServiceApiInterface.searchPatient(CommonUtil.getAuthToken(), CommonUtil.getClient(), patientRequestDTO))
-                .thenReturn(new HashMap<String, Object>());
-
-        //then
+        when(adminServiceApiInterface.getFacilityVillagesByTenantId(
+                CommonUtil.getAuthToken(), CommonUtil.getClient(), TestConstants.ONE))
+                .thenReturn(List.of(TestDataProvider.getVillage().getId()));
+        when(fhirServiceApiInterface.searchPatient(
+                CommonUtil.getAuthToken(), CommonUtil.getClient(), patientRequestDTO))
+                .thenReturn(new HashMap<>());
+    
         Map<String, Object> response = patientService.searchPatient(patientRequestDTO);
+    
         Assertions.assertNotNull(response);
-        Assertions.assertEquals(List.of(village.getId()), patientRequestDTO.getVillageIds());
+        Assertions.assertEquals(List.of(TestDataProvider.getVillage().getId()), patientRequestDTO.getVillageIds());
+        verify(userServiceApiInterface, never()).getUserVillages(anyString(), anyString(), any());
         verify(adminServiceApiInterface, never()).getVillageByDistrict(anyString(), anyString(), any());
         TestDataProvider.cleanUp();
     }
