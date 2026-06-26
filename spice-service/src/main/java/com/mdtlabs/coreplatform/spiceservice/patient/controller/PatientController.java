@@ -34,6 +34,7 @@ import com.mdtlabs.coreplatform.spiceservice.common.dto.ReferralTicketDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.RequestDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.EnrollmentResponseDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.EnrollmentRequestDTO;
+import com.mdtlabs.coreplatform.spiceservice.common.dto.FollowUpListDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.HouseholdMemberDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.ScreeningLogRequestDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.TreatmentDetailsDTO;
@@ -41,6 +42,8 @@ import com.mdtlabs.coreplatform.spiceservice.common.dto.WgsDataDTO;
 import com.mdtlabs.coreplatform.spiceservice.message.SuccessCode;
 import com.mdtlabs.coreplatform.spiceservice.message.SuccessResponse;
 import com.mdtlabs.coreplatform.spiceservice.patient.service.PatientService;
+
+import com.mdtlabs.coreplatform.commonservice.common.model.dto.ResponseListDTO;
 
 /**
  * Controller for managing patient-related operations.
@@ -113,6 +116,20 @@ public class PatientController {
                 .map(value -> ((Number) value).longValue())
                 .orElse(null);
         return new SuccessResponse<>(SuccessCode.GET_PATIENT_LIST, patientList, totalCount, HttpStatus.OK);
+    }
+
+    /**
+     * Retrieves RelatedPerson resources for the given union ids.
+     *
+     * @param patientRequestDTO request containing unionId list, skip, and limit
+     * @return paginated household members mapped from RelatedPerson
+     */
+    @PostMapping("/followup-list")
+    public SuccessResponse<FollowUpListDTO> getFollowUpListByUnionIds(
+            @RequestBody PatientRequestDTO patientRequestDTO) {
+        ResponseListDTO<FollowUpListDTO> response = patientService.getFollowUpListByUnionIds(patientRequestDTO);
+        return new SuccessResponse<>(SuccessCode.GET_PATIENT_LIST, response.getData(), response.getTotalCount(),
+                HttpStatus.OK);
     }
 
     /**

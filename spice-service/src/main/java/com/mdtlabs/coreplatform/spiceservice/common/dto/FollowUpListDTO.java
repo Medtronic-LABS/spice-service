@@ -1,0 +1,54 @@
+package com.mdtlabs.coreplatform.spiceservice.common.dto;
+
+import java.util.Date;
+import java.util.List;
+
+import com.fasterxml.jackson.annotation.JsonInclude;
+import lombok.Data;
+
+/**
+ * Follow-up list item for mobile, enriched from RelatedPerson, Patient, and ServiceRequest.
+ */
+@Data
+@JsonInclude(JsonInclude.Include.NON_NULL)
+public class FollowUpListDTO {
+
+    private Long id;
+    private String firstName;
+    private String lastName;
+    private String gender;
+    private Integer age;
+    private Boolean referAssessment;
+    private Date screeningDateTime;
+    private Boolean callCompleted;
+    private Boolean callInitiated;
+    private Long screeningLogId;
+    private List<String> referredReasons;
+    private String referredSite;
+    private Long referredDateSince;
+    private Date createdAt;
+    private String phoneNumber;
+    private Integer retryAttempts;
+    private Date assessmentDate;
+    private Date nextMedicalReviewDate;
+    private String nationalId;
+    private String address;
+    private List<String> comorbidities;
+    private List<String> otherComorbidities;
+    private String cvdRiskLevel;
+    private Date enrollmentAt;
+    private Date lastCallDate;
+    private Date lastReviewDate;
+    private Boolean isWillingToVisitUHC;
+    private String callStatus;
+    private Long villageId;
+    private Long unionId;
+    private Long callRegisterId;
+    private String visitRejectReason;
+    private String otherVisitRejectReason;
+    private String unSuccessfulCallReason;
+    private String memberId;
+    private String patientId;
+    private String serviceRequestId;
+    private String encounterId;
+}

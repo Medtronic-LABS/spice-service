@@ -671,6 +671,23 @@ public interface CallRegisterRepository extends JpaRepository<CallRegister, Long
     List<CallRegister> findByPatientIdAndIsDeletedFalse(String patientId);
 
     /**
+     * Find call registers by village ids.
+     *
+     * @param villageIds village and sub-village ids from FHIR member data
+     * @return matching call register rows
+     */
+    List<CallRegister> findByVillageIdInAndIsDeletedFalse(List<String> villageIds);
+
+    /**
+     * Find call registers by encounter ids and appointment type.
+     *
+     * @param encounterIds encounter ids from FHIR follow-up list
+     * @param type         appointment type such as REFERRED
+     * @return matching call register rows
+     */
+    List<CallRegister> findByEncounterIdInAndTypeAndIsDeletedFalse(List<String> encounterIds, AppointmentType type);
+
+    /**
      * Find call register by household id and encounter type and type
      * 
      * @param houserHoldId

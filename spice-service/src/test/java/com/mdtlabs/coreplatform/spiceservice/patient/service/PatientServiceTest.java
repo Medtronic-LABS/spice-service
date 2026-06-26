@@ -33,6 +33,10 @@ import org.mockito.junit.jupiter.MockitoSettings;
 import org.mockito.quality.Strictness;
 import org.springframework.http.ResponseEntity;
 
+import com.mdtlabs.coreplatform.commonservice.common.model.dto.ResponseListDTO;
+import com.mdtlabs.coreplatform.spiceservice.common.enumeration.AppointmentType;
+import org.springframework.test.util.ReflectionTestUtils;
+
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyDouble;
 import static org.mockito.ArgumentMatchers.anyInt;
@@ -803,6 +807,120 @@ class PatientServiceTest {
         List<PatientDetailsDTO> response = patientService.getPatientDetailsByVillageIds(request);
         TestDataProvider.cleanUp();
         Assertions.assertFalse(response.isEmpty());
+    }
+
+    @Test
+    void getFollowUpListByUnionIds_enrichesCallRegisterByEncounterId() {
+        TestDataProvider.init();
+        TestDataProvider.getStaticMock();
+        ReflectionTestUtils.setField(patientService, "followUpCallAttempts", 5);
+
+        PatientRequestDTO request = new PatientRequestDTO();
+        request.setUnionId(List.of(41L));
+        request.setFollowUpType(Constants.REFERRED);
+
+        FollowUpListDTO followUp = new FollowUpListDTO();
+        followUp.setEncounterId("498779");
+        followUp.setMemberId("498764");
+        ResponseListDTO<FollowUpListDTO> fhirResponse = new ResponseListDTO<>(List.of(followUp), 1L);
+
+        CallRegister callRegister = new CallRegister();
+        callRegister.setId(200L);
+        callRegister.setEncounterId("498779");
+        callRegister.setAttempts(2);
+        callRegister.setIsCompleted(false);
+        callRegister.setIsInitiated(null);
+
+        when(fhirServiceApiInterface.getFollowUpListByUnionIds(CommonUtil.getAuthToken(), CommonUtil.getClient(),
+                request)).thenReturn(fhirResponse);
+        when(callRegisterRepository.findByEncounterIdInAndTypeAndIsDeletedFalse(List.of("498779"),
+                AppointmentType.REFERRED)).thenReturn(List.of(callRegister));
+
+        ResponseListDTO<FollowUpListDTO> response = patientService.getFollowUpListByUnionIds(request);
+
+        FollowUpListDTO enriched = response.getData().get(0);
+        Assertions.assertEquals(200L, enriched.getCallRegisterId());
+        Assertions.assertFalse(enriched.getCallInitiated());
+        Assertions.assertFalse(enriched.getCallCompleted());
+        Assertions.assertEquals(3, enriched.getRetryAttempts());
+        verify(callRegisterRepository).findByEncounterIdInAndTypeAndIsDeletedFalse(List.of("498779"),
+                AppointmentType.REFERRED);
+        TestDataProvider.cleanUp();
+    }
+
+    @Test
+    void getFollowUpListByUnionIds_setsEncounterIdFromScreeningLogIdWhenMissing() {
+        TestDataProvider.init();
+        TestDataProvider.getStaticMock();
+        ReflectionTestUtils.setField(patientService, "followUpCallAttempts", 5);
+
+        PatientRequestDTO request = new PatientRequestDTO();
+        request.setUnionId(List.of(41L));
+
+        FollowUpListDTO followUp = new FollowUpListDTO();
+        followUp.setScreeningLogId(498891L);
+        ResponseListDTO<FollowUpListDTO> fhirResponse = new ResponseListDTO<>(List.of(followUp), 1L);
+
+        CallRegister callRegister = new CallRegister();
+        callRegister.setId(201L);
+        callRegister.setEncounterId("498891");
+        callRegister.setAttempts(0);
+        callRegister.setIsCompleted(false);
+        callRegister.setIsInitiated(true);
+
+        when(fhirServiceApiInterface.getFollowUpListByUnionIds(CommonUtil.getAuthToken(), CommonUtil.getClient(),
+                request)).thenReturn(fhirResponse);
+        when(callRegisterRepository.findByEncounterIdInAndTypeAndIsDeletedFalse(List.of("498891"),
+                AppointmentType.REFERRED)).thenReturn(List.of(callRegister));
+
+        ResponseListDTO<FollowUpListDTO> response = patientService.getFollowUpListByUnionIds(request);
+
+        FollowUpListDTO enriched = response.getData().get(0);
+        Assertions.assertEquals("498891", enriched.getEncounterId());
+        Assertions.assertTrue(enriched.getCallInitiated());
+        Assertions.assertEquals(5, enriched.getRetryAttempts());
+        TestDataProvider.cleanUp();
+    }
+
+    @Test
+    void getFollowUpListByUnionIds_skipsCallRegisterLookupWhenEncounterIdMissing() {
+        TestDataProvider.init();
+        TestDataProvider.getStaticMock();
+
+        PatientRequestDTO request = new PatientRequestDTO();
+        request.setUnionId(List.of(41L));
+
+        FollowUpListDTO followUp = new FollowUpListDTO();
+        followUp.setMemberId("498764");
+        ResponseListDTO<FollowUpListDTO> fhirResponse = new ResponseListDTO<>(List.of(followUp), 1L);
+
+        when(fhirServiceApiInterface.getFollowUpListByUnionIds(CommonUtil.getAuthToken(), CommonUtil.getClient(),
+                request)).thenReturn(fhirResponse);
+
+        ResponseListDTO<FollowUpListDTO> response = patientService.getFollowUpListByUnionIds(request);
+
+        Assertions.assertNull(response.getData().get(0).getCallRegisterId());
+        verify(callRegisterRepository, never()).findByEncounterIdInAndTypeAndIsDeletedFalse(any(), any());
+        TestDataProvider.cleanUp();
+    }
+
+    @Test
+    void getFollowUpListByUnionIds_returnsFhirResponseWhenDataIsEmpty() {
+        TestDataProvider.init();
+        TestDataProvider.getStaticMock();
+
+        PatientRequestDTO request = new PatientRequestDTO();
+        request.setUnionId(List.of(41L));
+        ResponseListDTO<FollowUpListDTO> fhirResponse = new ResponseListDTO<>(Collections.emptyList(), 0L);
+
+        when(fhirServiceApiInterface.getFollowUpListByUnionIds(CommonUtil.getAuthToken(), CommonUtil.getClient(),
+                request)).thenReturn(fhirResponse);
+
+        ResponseListDTO<FollowUpListDTO> response = patientService.getFollowUpListByUnionIds(request);
+
+        Assertions.assertTrue(response.getData().isEmpty());
+        verify(callRegisterRepository, never()).findByEncounterIdInAndTypeAndIsDeletedFalse(any(), any());
+        TestDataProvider.cleanUp();
     }
 
 }

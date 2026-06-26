@@ -13,6 +13,7 @@ import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestHeader;
 
 import com.mdtlabs.coreplatform.commonservice.common.Constants;
+import com.mdtlabs.coreplatform.commonservice.common.model.dto.ResponseListDTO;
 import com.mdtlabs.coreplatform.commonservice.common.model.dto.UserResponseDTO;
 import com.mdtlabs.coreplatform.spiceservice.FeignConfig;
 import com.mdtlabs.coreplatform.spiceservice.common.ViralLoadDTO;
@@ -33,6 +34,7 @@ import com.mdtlabs.coreplatform.spiceservice.common.dto.DiagnosisDTO.DiseaseDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.EnrollmentRequestDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.EnrollmentResponseDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.FilterRequestDTO;
+import com.mdtlabs.coreplatform.spiceservice.common.dto.FollowUpListDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.FollowUpDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.GeneralMedicalReviewDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.GeneralMedicalReviewSummaryDTO;
@@ -342,6 +344,20 @@ public interface FhirServiceApiInterface {
      */
     @PostMapping("/patient/list")
     public Map<String, Object> getPatientList(@RequestHeader("Authorization") String token, @RequestHeader("client") String client, @RequestBody PatientRequestDTO patientRequestDTO) throws FeignException;
+
+    /**
+     * Fetches RelatedPerson resources from FHIR for the given union ids.
+     *
+     * @param token             auth token
+     * @param client            auth client
+     * @param patientRequestDTO request containing unionId list, skip, and limit
+     * @return paginated household members mapped from RelatedPerson
+     * @throws FeignException
+     */
+    @PostMapping("/patient/followup-list")
+    ResponseListDTO<FollowUpListDTO> getFollowUpListByUnionIds(@RequestHeader("Authorization") String token,
+            @RequestHeader("client") String client, @RequestBody PatientRequestDTO patientRequestDTO)
+            throws FeignException;
 
     /**
      * To Get list of patients

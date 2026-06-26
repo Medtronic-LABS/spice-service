@@ -26,6 +26,7 @@ import com.mdtlabs.coreplatform.commonservice.common.exception.SpiceValidation;
 import com.mdtlabs.coreplatform.commonservice.common.logger.Logger;
 import com.mdtlabs.coreplatform.commonservice.common.model.dto.MetaDataDTO;
 import com.mdtlabs.coreplatform.commonservice.common.model.dto.RoleDTO;
+import com.mdtlabs.coreplatform.commonservice.common.model.dto.ResponseListDTO;
 import com.mdtlabs.coreplatform.commonservice.common.model.dto.UserContextDTO;
 import com.mdtlabs.coreplatform.commonservice.common.model.dto.UserFhirSummaryDTO;
 import com.mdtlabs.coreplatform.commonservice.common.model.dto.UserResponseDTO;
@@ -42,6 +43,7 @@ import com.mdtlabs.coreplatform.spiceservice.common.dto.DiagnosisDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.HouseholdMemberDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.DiagnosisDTO.DiseaseDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.FollowUpDTO;
+import com.mdtlabs.coreplatform.spiceservice.common.dto.FollowUpListDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.GeneralMedicalReviewSummaryDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.HealthFacilityDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.PatientDTO;
@@ -72,6 +74,7 @@ import com.mdtlabs.coreplatform.spiceservice.patient.service.PatientService;
 import com.mdtlabs.coreplatform.spiceservice.patient.service.PatientStatusService;
 import com.mdtlabs.coreplatform.spiceservice.staticdata.service.StaticDataService;
 
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.ResponseEntity;
 import com.mdtlabs.coreplatform.spiceservice.patienttransfer.repository.PatientTransferRepository;
 import com.mdtlabs.coreplatform.spiceservice.rxbuddy.service.impl.RxBuddyServiceImpl;
@@ -109,6 +112,9 @@ public class PatientServiceImpl implements PatientService {
     private final UserServiceApiInterface userServiceApiInterface;
 
     private final StaticDataService staticDataService;
+
+    @Value("${app.followup-call-attempts:5}")
+    private int followUpCallAttempts;
 
     public PatientServiceImpl(FhirServiceApiInterface fhirServiceApiInterface, AdminServiceApiInterface adminServiceApiInterface, FollowUpService followUpService, CallRegisterRepository callRegisterRepository, WgsDataRepository wgsDataRepository,
                               PatientTransferRepository patientTransferRepository, PatientStatusService patientStatusService,
@@ -254,6 +260,85 @@ public class PatientServiceImpl implements PatientService {
                 Map.of(Constants.CHIEFDOM_ID, chiefdomId));
         patientRequestDTO.setVillageIds(villages.stream().map(VillageDTO::getId).toList());
         return fhirServiceApiInterface.getPatientList(CommonUtil.getAuthToken(), CommonUtil.getClient(), patientRequestDTO);
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    @Override
+    public ResponseListDTO<FollowUpListDTO> getFollowUpListByUnionIds(PatientRequestDTO patientRequestDTO) {
+        ResponseListDTO<FollowUpListDTO> response = fhirServiceApiInterface.getFollowUpListByUnionIds(
+                CommonUtil.getAuthToken(), CommonUtil.getClient(), patientRequestDTO);
+        if (Objects.nonNull(response) && Objects.nonNull(response.getData()) && !response.getData().isEmpty()) {
+            response.getData().forEach(this::ensureEncounterIdOnFollowUp);
+            enrichFollowUpListWithCallRegister(response.getData());
+        }
+        return response;
+    }
+
+    private void ensureEncounterIdOnFollowUp(FollowUpListDTO followUp) {
+        if (Objects.nonNull(followUp.getEncounterId()) && !followUp.getEncounterId().isBlank()) {
+            return;
+        }
+        if (Objects.nonNull(followUp.getScreeningLogId())) {
+            followUp.setEncounterId(String.valueOf(followUp.getScreeningLogId()));
+        }
+    }
+
+    private void enrichFollowUpListWithCallRegister(List<FollowUpListDTO> followUpList) {
+        List<String> encounterIds = followUpList.stream()
+                .map(FollowUpListDTO::getEncounterId)
+                .filter(Objects::nonNull)
+                .map(String::trim)
+                .filter(encounterId -> !encounterId.isEmpty())
+                .distinct()
+                .toList();
+
+        if (encounterIds.isEmpty()) {
+            return;
+        }
+
+        List<CallRegister> callRegisters = callRegisterRepository
+                .findByEncounterIdInAndTypeAndIsDeletedFalse(encounterIds, AppointmentType.REFERRED);
+        if (callRegisters.isEmpty()) {
+            return;
+        }
+
+        Map<String, CallRegister> callRegisterByEncounterId = new HashMap<>();
+        callRegisters.forEach(callRegister -> {
+            if (Objects.isNull(callRegister.getEncounterId()) || callRegister.getEncounterId().isBlank()) {
+                return;
+            }
+            CallRegister existing = callRegisterByEncounterId.get(callRegister.getEncounterId());
+            if (Objects.isNull(existing) || isNewerCallRegister(callRegister, existing)) {
+                callRegisterByEncounterId.put(callRegister.getEncounterId(), callRegister);
+            }
+        });
+
+        followUpList.forEach(followUp -> {
+            if (Objects.isNull(followUp.getEncounterId()) || followUp.getEncounterId().isBlank()) {
+                return;
+            }
+            CallRegister callRegister = callRegisterByEncounterId.get(followUp.getEncounterId());
+            if (Objects.nonNull(callRegister)) {
+                applyCallRegisterToFollowUp(followUp, callRegister);
+            }
+        });
+    }
+
+    private boolean isNewerCallRegister(CallRegister candidate, CallRegister existing) {
+        if (Objects.nonNull(candidate.getUpdatedAt()) && Objects.nonNull(existing.getUpdatedAt())) {
+            return candidate.getUpdatedAt().after(existing.getUpdatedAt());
+        }
+        return Objects.nonNull(candidate.getId()) && Objects.nonNull(existing.getId())
+                && candidate.getId() > existing.getId();
+    }
+
+    private void applyCallRegisterToFollowUp(FollowUpListDTO followUp, CallRegister callRegister) {
+        followUp.setCallRegisterId(callRegister.getId());
+        followUp.setCallInitiated(Boolean.TRUE.equals(callRegister.getIsInitiated()));
+        followUp.setCallCompleted(Boolean.TRUE.equals(callRegister.getIsCompleted()));
+        followUp.setRetryAttempts(followUpCallAttempts - callRegister.getAttempts());
     }
 
     /**
