@@ -911,12 +911,12 @@ public class MedicalReviewServiceImpl implements MedicalReviewService {
      * assessment symptom observation converter can persist them.
      *
      * @param symptomsLog the mobile symptoms-log section, may be {@code null}.
-     * @return the coded symptoms, or {@code null} when none are supplied.
+     * @return the coded symptoms, or an empty list when none are supplied.
      */
     private List<SymptomDTO> resolveSymptoms(MedicalReviewSymptomsLogDTO symptomsLog) {
         if (Objects.isNull(symptomsLog) || Objects.isNull(symptomsLog.getSymptoms())
                 || symptomsLog.getSymptoms().isEmpty()) {
-            return null;
+            return List.of();
         }
         Map<Long, Symptom> symptomsById = staticDataService.getSymptoms().stream()
                 .filter(symptom -> Objects.nonNull(symptom.getId()))

@@ -667,8 +667,15 @@ class StaticDataServiceTest {
         when(userServiceApiInterface.getShasthyaKormiUsersByVillageIds(
                 eq(CommonUtil.getAuthToken()), eq(1L), anyList()))
                 .thenReturn(ResponseEntity.ok(List.of(kormi)));
+        ShasthyaShebikaDTO scopedShebika = new ShasthyaShebikaDTO();
+        scopedShebika.setId(501L);
+        scopedShebika.setShasthyaKormiId(99L);
+        SubVillageDTO scopedSubVillage = new SubVillageDTO();
+        scopedSubVillage.setId(9001L);
+        scopedSubVillage.setVillageId(TestDataProvider.getVillage().getId());
+        scopedShebika.setSubVillages(List.of(scopedSubVillage));
         AdminServiceApiResponse<Map<Long, List<ShasthyaShebikaDTO>>> ssBatch = new AdminServiceApiResponse<>();
-        ssBatch.setData(new HashMap<>());
+        ssBatch.setData(Map.of(99L, List.of(scopedShebika)));
         when(adminServiceApiInterface.getShasthyaShebikasByShasthyaKormiIds(any(), any(), anyList())).thenReturn(ssBatch);
         when(adminServiceApiInterface.getPrograms(CommonUtil.getAuthToken(), CommonUtil.getClient(),
                 healthFacilityDTOs.stream().map(HealthFacilityDTO::getId).toList())).thenReturn(programs);
@@ -699,6 +706,81 @@ class StaticDataServiceTest {
         Assertions.assertNotNull(actualResponse.getShasthyaKormis());
         Assertions.assertEquals(1, actualResponse.getShasthyaKormis().size());
         Assertions.assertEquals(99L, actualResponse.getShasthyaKormis().get(0).getId());
+    }
+
+    @Test
+    void filterOrganizerShasthyaHierarchyByAllowedVillages_scopesShebikasAndKormisToPoUnions() {
+        TestDataProvider.getStaticMock("PO");
+
+        StaticUserDataResponseDTO response = new StaticUserDataResponseDTO();
+        List<com.mdtlabs.coreplatform.commonservice.common.model.dto.VillageDTO> poUnions = List.of(
+                villageWithId(1L), villageWithId(2L));
+        response.setVillages(new ArrayList<>(List.of(
+                villageWithId(1L), villageWithId(2L), villageWithId(3L))));
+
+        UserResponseDTO userResponse = new UserResponseDTO();
+        userResponse.setVillages(poUnions);
+
+        SubVillageDTO scopedSubVillageUnion1 = new SubVillageDTO();
+        scopedSubVillageUnion1.setId(301L);
+        scopedSubVillageUnion1.setVillageId(1L);
+        SubVillageDTO scopedSubVillageUnion3 = new SubVillageDTO();
+        scopedSubVillageUnion3.setId(801L);
+        scopedSubVillageUnion3.setVillageId(3L);
+        response.setSubVillages(new ArrayList<>(List.of(scopedSubVillageUnion1, scopedSubVillageUnion3)));
+
+        ShasthyaKormiUserSummaryDTO sk3 = new ShasthyaKormiUserSummaryDTO();
+        sk3.setId(3L);
+        sk3.setVillages(List.of(villageWithId(1L), villageWithId(3L)));
+        response.setShasthyaKormis(List.of(sk3));
+
+        ShasthyaShebikaDTO ss4 = shebikaWithSubVillages(4L, 3L, subVillage(401L, 3L));
+        ShasthyaShebikaDTO ss5 = shebikaWithSubVillages(5L, 3L, subVillage(501L, 3L));
+        ShasthyaShebikaDTO ss6 = shebikaWithSubVillages(6L, 3L, subVillage(301L, 1L), subVillage(801L, 3L));
+        response.setShasthyaShebikas(new ArrayList<>(List.of(ss4, ss5, ss6)));
+
+        invokePrivate("filterOrganizerShasthyaHierarchyByAllowedVillages", 3,
+                response, UserContextHolder.getUserDto(), userResponse);
+
+        Assertions.assertEquals(2, response.getVillages().size());
+        Assertions.assertTrue(response.getVillages().stream().noneMatch(v -> Long.valueOf(3L).equals(v.getId())));
+
+        Assertions.assertEquals(1, response.getSubVillages().size());
+        Assertions.assertEquals(301L, response.getSubVillages().get(0).getId());
+        Assertions.assertEquals(1L, response.getSubVillages().get(0).getVillageId());
+
+        Assertions.assertEquals(1, response.getShasthyaKormis().size());
+        Assertions.assertEquals(3L, response.getShasthyaKormis().get(0).getId());
+        Assertions.assertEquals(1, response.getShasthyaKormis().get(0).getVillages().size());
+        Assertions.assertEquals(1L, response.getShasthyaKormis().get(0).getVillages().get(0).getId());
+
+        Assertions.assertEquals(1, response.getShasthyaShebikas().size());
+        ShasthyaShebikaDTO scopedSs6 = response.getShasthyaShebikas().get(0);
+        Assertions.assertEquals(6L, scopedSs6.getId());
+        Assertions.assertEquals(1, scopedSs6.getSubVillages().size());
+        Assertions.assertEquals(301L, scopedSs6.getSubVillages().get(0).getId());
+    }
+
+    private static SubVillageDTO subVillage(Long id, Long villageId) {
+        SubVillageDTO subVillage = new SubVillageDTO();
+        subVillage.setId(id);
+        subVillage.setVillageId(villageId);
+        return subVillage;
+    }
+
+    private static com.mdtlabs.coreplatform.commonservice.common.model.dto.VillageDTO villageWithId(Long id) {
+        com.mdtlabs.coreplatform.commonservice.common.model.dto.VillageDTO village =
+                new com.mdtlabs.coreplatform.commonservice.common.model.dto.VillageDTO();
+        village.setId(id);
+        return village;
+    }
+
+    private static ShasthyaShebikaDTO shebikaWithSubVillages(Long ssId, Long kormiId, SubVillageDTO... subVillages) {
+        ShasthyaShebikaDTO shebika = new ShasthyaShebikaDTO();
+        shebika.setId(ssId);
+        shebika.setShasthyaKormiId(kormiId);
+        shebika.setSubVillages(List.of(subVillages));
+        return shebika;
     }
 
     @Test

@@ -393,7 +393,7 @@ class MedicalReviewServiceImplTest {
 
         ArgumentCaptor<BpLogDTO> bpCaptor = ArgumentCaptor.forClass(BpLogDTO.class);
         verify(bpLogService, times(1)).addBpLog(bpCaptor.capture());
-        assertNull(bpCaptor.getValue().getNcdSymptoms());
+        assertEquals(List.of(), bpCaptor.getValue().getNcdSymptoms());
         verify(staticDataService, never()).getSymptoms();
     }
 }
