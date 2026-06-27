@@ -115,6 +115,22 @@ public interface VillageRepository extends JpaRepository<Village, Long> {
     String GET_USER_LINKED_VILLAGES = "SELECT * FROM village v JOIN user_village uv ON uv.village_id = v.id WHERE v.id "
             + "in (:tenantIds) AND v.is_active=true AND v.is_deleted=false";
 
+    String EXISTS_USER_LINKED_VILLAGES_IN_TENANT = "SELECT EXISTS (SELECT 1 FROM user_village uv "
+            + "JOIN \"user\" u ON u.id = uv.user_id AND u.is_active = true AND u.is_deleted = false "
+            + "JOIN village v ON v.id = uv.village_id AND v.is_active = true AND v.is_deleted = false "
+            + "WHERE uv.village_id IN (:villageIds) "
+            + "AND (EXISTS (SELECT 1 FROM user_organization uo WHERE uo.user_id = u.id AND uo.organization_id = :tenantId) "
+            + "OR EXISTS (SELECT 1 FROM insight_user_organization iuo WHERE iuo.user_id = u.id AND iuo.organization_id = :tenantId) "
+            + "OR EXISTS (SELECT 1 FROM report_user_organization ruo WHERE ruo.user_id = u.id AND ruo.organization_id = :tenantId) "
+            + "OR u.tenant_id = :tenantId))";
+
+    String EXISTS_SS_SUB_VILLAGE_ASSIGNMENTS_FOR_VILLAGES_IN_TENANT = "SELECT EXISTS (SELECT 1 FROM ss_sub_village ssv "
+            + "INNER JOIN sub_village sv ON sv.id = ssv.sub_village_id AND sv.is_active = true AND sv.is_deleted = false "
+            + "INNER JOIN shasthya_shebika ss ON ssv.shasthya_shebika_id = ss.id AND ss.is_active = true AND ss.is_deleted = false "
+            + "INNER JOIN user_organization uo ON ss.shasthya_kormi_id = uo.user_id AND uo.organization_id = :tenantId "
+            + "WHERE sv.village_id IN (:villageIds) "
+            + "AND ssv.is_active = true AND ssv.is_deleted = false)";
+
     String GET_OTHER_VILLAGE = "select village from Village as village where village.name = :name";
     
     /**
@@ -309,6 +325,29 @@ public interface VillageRepository extends JpaRepository<Village, Long> {
      */
     @Query(value = GET_USER_LINKED_VILLAGES, nativeQuery = true)
     List<Village> getUserLinkedVillage(@Param(Constants.TENANT_IDS) List<Long> villageIds);
+
+    /**
+     * Returns true when any of the given villages are tagged to an active user belonging to the health facility tenant.
+     *
+     * @param villageIds village IDs being removed from the health facility
+     * @param tenantId   health facility organization / tenant ID
+     * @return true if at least one village is in use by a user in this tenant
+     */
+    @Query(value = EXISTS_USER_LINKED_VILLAGES_IN_TENANT, nativeQuery = true)
+    boolean existsUserLinkedVillagesInTenant(@Param("villageIds") List<Long> villageIds,
+            @Param(Constants.TENANT_IDS_CLAIM) Long tenantId);
+
+    /**
+     * Returns true when any sub-village under the given villages has an active SS assignment
+     * for a Shasthya Kormi linked to the health facility tenant.
+     *
+     * @param villageIds village IDs being removed from the health facility
+     * @param tenantId   health facility organization / tenant ID
+     * @return true if at least one village has active SS sub-village assignments in this tenant
+     */
+    @Query(value = EXISTS_SS_SUB_VILLAGE_ASSIGNMENTS_FOR_VILLAGES_IN_TENANT, nativeQuery = true)
+    boolean existsSsSubVillageAssignmentsForVillagesInTenant(@Param("villageIds") List<Long> villageIds,
+            @Param(Constants.TENANT_IDS_CLAIM) Long tenantId);
 
     /**
      * <p>

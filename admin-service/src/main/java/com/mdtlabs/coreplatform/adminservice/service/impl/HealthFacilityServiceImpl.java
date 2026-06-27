@@ -190,6 +190,7 @@ public class HealthFacilityServiceImpl implements HealthFacilityService {
         geoScopeService.assertHealthFacilityAccessible(healthFacility);
         mapper.map(request, healthFacility);
         assertUpdatedDistrictAndChiefdomAccessible(request, healthFacility);
+        validateRemovedLinkedVillages(healthFacility, request.getLinkedVillageIds(), request.getTenantId());
         applyLinkedVillagesToHealthFacility(request, healthFacility);
         applyWorkflowsToHealthFacility(request, healthFacility);
         userServiceApiInterface.updateHealthFacilityOrganization(CommonUtil.getAuthToken(), CommonUtil.getAuthCookie(),
@@ -231,6 +232,31 @@ public class HealthFacilityServiceImpl implements HealthFacilityService {
         List<Village> villages = villageRepository.findByIdInAndIsDeletedAndIsActive(
                 request.getLinkedVillageIds(), false, true);
         healthFacility.setLinkedVillages(villages);
+    }
+
+    private void validateRemovedLinkedVillages(HealthFacility healthFacility, List<Long> proposedLinkedVillageIds,
+            Long tenantId) {
+        if (Objects.isNull(proposedLinkedVillageIds)
+                || Objects.isNull(healthFacility.getLinkedVillages())
+                || healthFacility.getLinkedVillages().isEmpty()) {
+            return;
+        }
+        Set<Long> proposedIds = new HashSet<>(proposedLinkedVillageIds);
+        List<Long> removedVillageIds = healthFacility.getLinkedVillages().stream()
+                .map(BaseEntity::getId)
+                .filter(id -> !proposedIds.contains(id))
+                .toList();
+        assertLinkedUnionsNotInUse(removedVillageIds, tenantId);
+    }
+
+    private void assertLinkedUnionsNotInUse(List<Long> removedVillageIds, Long tenantId) {
+        if (removedVillageIds.isEmpty()) {
+            return;
+        }
+        if (villageRepository.existsUserLinkedVillagesInTenant(removedVillageIds, tenantId)
+                || villageRepository.existsSsSubVillageAssignmentsForVillagesInTenant(removedVillageIds, tenantId)) {
+            throw new BadRequestException(27014);
+        }
     }
 
     private void applyWorkflowsToHealthFacility(HealthFacilityRequestDTO request, HealthFacility healthFacility) {
@@ -470,13 +496,10 @@ public class HealthFacilityServiceImpl implements HealthFacilityService {
             throw new DataNotFoundException(27007);
         }
         geoScopeService.assertHealthFacilityAccessible(healthFacility);
-        List<Long> deletedVillages = new ArrayList<>(
+        List<Long> removedVillageIds = new ArrayList<>(
                 healthFacility.getLinkedVillages().stream().map(BaseEntity::getId).toList());
-        deletedVillages.removeAll(request.getLinkedVillageIds());
-        List<Village> villages = villageRepository.getUserLinkedVillage(deletedVillages);
-        if (!Objects.isNull(villages) && !villages.isEmpty()) {
-            throw new BadRequestException(27012);
-        }
+        removedVillageIds.removeAll(request.getLinkedVillageIds());
+        assertLinkedUnionsNotInUse(removedVillageIds, request.getTenantId());
         userServiceApiInterface.validatePeerSupervisors(CommonUtil.getAuthToken(), CommonUtil.getAuthCookie(), CommonUtil.getClient(),request);
     }
 

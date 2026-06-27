@@ -9,9 +9,8 @@ import java.util.Map;
 import com.mdtlabs.coreplatform.commonservice.common.exception.BadRequestException;
 import com.mdtlabs.coreplatform.commonservice.common.exception.DataNotAcceptableException;
 import com.mdtlabs.coreplatform.commonservice.common.exception.DataNotFoundException;
+import com.mdtlabs.coreplatform.commonservice.common.model.dto.MetaDataDTO;
 import com.mdtlabs.coreplatform.commonservice.common.model.dto.UserFhirSummaryDTO;
-import com.mdtlabs.coreplatform.commonservice.common.model.dto.UserResponseDTO;
-import com.mdtlabs.coreplatform.commonservice.common.model.dto.VillageDTO;
 import com.mdtlabs.coreplatform.commonservice.common.model.entity.HealthFacility;
 import com.mdtlabs.coreplatform.commonservice.common.model.entity.PatientTransfer;
 import com.mdtlabs.coreplatform.commonservice.common.model.entity.WgsData;
@@ -31,6 +30,10 @@ import org.mockito.junit.jupiter.MockitoExtension;
 import org.mockito.junit.jupiter.MockitoSettings;
 import org.mockito.quality.Strictness;
 import org.springframework.http.ResponseEntity;
+
+import com.mdtlabs.coreplatform.commonservice.common.model.dto.ResponseListDTO;
+import com.mdtlabs.coreplatform.spiceservice.common.enumeration.AppointmentType;
+import org.springframework.test.util.ReflectionTestUtils;
 
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyDouble;
@@ -89,6 +92,9 @@ class PatientServiceTest {
     @Mock
     private UserServiceApiInterface userServiceApiInterface;
 
+    @Mock
+    private com.mdtlabs.coreplatform.spiceservice.staticdata.service.StaticDataService staticDataService;
+
     @Test
     void searchPatient() {
         //given
@@ -112,26 +118,25 @@ class PatientServiceTest {
     }
 
     @Test
-    void searchPatientForCommunityUsesUserVillages() {
-        //given
+    void searchPatientForCommunityUsesFacilityVillages() {
         TestDataProvider.init();
         PatientRequestDTO patientRequestDTO = new PatientRequestDTO();
         patientRequestDTO.setAppType(Constants.COMMUNITY);
-        VillageDTO village = TestDataProvider.getVillage();
-        UserResponseDTO userResponse = new UserResponseDTO();
-        userResponse.setVillages(List.of(village));
-
-        //when
+        patientRequestDTO.setTenantId(TestConstants.ONE);  // required now
+    
         TestDataProvider.getStaticMock();
-        when(userServiceApiInterface.getUserVillages(CommonUtil.getAuthToken(), CommonUtil.getClient(), TestConstants.ONE))
-                .thenReturn(ResponseEntity.ok(userResponse));
-        when(fhirServiceApiInterface.searchPatient(CommonUtil.getAuthToken(), CommonUtil.getClient(), patientRequestDTO))
-                .thenReturn(new HashMap<String, Object>());
-
-        //then
+        when(adminServiceApiInterface.getFacilityVillagesByTenantId(
+                CommonUtil.getAuthToken(), CommonUtil.getClient(), TestConstants.ONE))
+                .thenReturn(List.of(TestDataProvider.getVillage().getId()));
+        when(fhirServiceApiInterface.searchPatient(
+                CommonUtil.getAuthToken(), CommonUtil.getClient(), patientRequestDTO))
+                .thenReturn(new HashMap<>());
+    
         Map<String, Object> response = patientService.searchPatient(patientRequestDTO);
+    
         Assertions.assertNotNull(response);
-        Assertions.assertEquals(List.of(village.getId()), patientRequestDTO.getVillageIds());
+        Assertions.assertEquals(List.of(TestDataProvider.getVillage().getId()), patientRequestDTO.getVillageIds());
+        verify(userServiceApiInterface, never()).getUserVillages(anyString(), anyString(), any());
         verify(adminServiceApiInterface, never()).getVillageByDistrict(anyString(), anyString(), any());
         TestDataProvider.cleanUp();
     }
@@ -403,6 +408,44 @@ class PatientServiceTest {
         PatientDetailsDTO result = patientService.searchPatientDetails(patientDTO);
         TestDataProvider.cleanUp();
         Assertions.assertNotNull(result);
+        List<UnselectedDiagnosisDTO> unselected = result.getUnselectedDiagnosis();
+        Assertions.assertNotNull(unselected);
+        Assertions.assertEquals(3, unselected.size());
+        Assertions.assertEquals(Constants.NONE, unselected.get(0).getName());
+        Assertions.assertEquals(Constants.HYPERTENSION, unselected.get(1).getName());
+        Assertions.assertEquals(Constants.DIABETES, unselected.get(2).getName());
+        Assertions.assertEquals(Constants.NONE, unselected.get(0).getCultureValue());
+    }
+
+    @Test
+    void testSearchPatientDetailsExcludesConfirmedDiagnosisWithCultureValue() {
+        TestDataProvider.init();
+        PatientDTO patientDTO = new PatientDTO();
+        TestDataProvider.getStaticMock();
+
+        PatientDetailsDTO patientDetails = new PatientDetailsDTO();
+        patientDetails.setPatientConfirmDiagnosis(new ArrayList<>(List.of(Constants.HYPERTENSION)));
+        ConfirmDiagnosisDTO confirmDiagnosisDTO = new ConfirmDiagnosisDTO();
+        confirmDiagnosisDTO.setDiagnosis(List.of(
+                Map.of(Constants.NAME, "Diabetes: Well-controlled", Constants.VALUE, Constants.DIABETES)));
+        patientDetails.setConfirmDiagnosis(confirmDiagnosisDTO);
+        when(fhirServiceApiInterface.searchPatientDetails(TestConstants.BEARER_TEST,
+                TestConstants.CLIENT, patientDTO)).thenReturn(patientDetails);
+
+        MetaDataDTO noneMeta = new MetaDataDTO();
+        noneMeta.setName(Constants.NONE);
+        StaticMetaDataResponseDTO metaResponse = new StaticMetaDataResponseDTO();
+        metaResponse.setDiagnosis(List.of(noneMeta));
+        when(staticDataService.getMetadata(List.of(Constants.META_DIAGNOSIS))).thenReturn(metaResponse);
+
+        PatientDetailsDTO result = patientService.searchPatientDetails(patientDTO);
+        TestDataProvider.cleanUp();
+
+        List<UnselectedDiagnosisDTO> unselected = result.getUnselectedDiagnosis();
+        Assertions.assertNotNull(unselected);
+        Assertions.assertEquals(1, unselected.size());
+        Assertions.assertEquals(Constants.NONE, unselected.get(0).getName());
+        Assertions.assertEquals(Constants.NONE, unselected.get(0).getCultureValue());
     }
 
     @Test
@@ -761,6 +804,120 @@ class PatientServiceTest {
         List<PatientDetailsDTO> response = patientService.getPatientDetailsByVillageIds(request);
         TestDataProvider.cleanUp();
         Assertions.assertFalse(response.isEmpty());
+    }
+
+    @Test
+    void getFollowUpListByUnionIds_enrichesCallRegisterByEncounterId() {
+        TestDataProvider.init();
+        TestDataProvider.getStaticMock();
+        ReflectionTestUtils.setField(patientService, "followUpCallAttempts", 5);
+
+        PatientRequestDTO request = new PatientRequestDTO();
+        request.setUnionId(List.of(41L));
+        request.setFollowUpType(Constants.REFERRED);
+
+        FollowUpListDTO followUp = new FollowUpListDTO();
+        followUp.setEncounterId("498779");
+        followUp.setMemberId("498764");
+        ResponseListDTO<FollowUpListDTO> fhirResponse = new ResponseListDTO<>(List.of(followUp), 1L);
+
+        CallRegister callRegister = new CallRegister();
+        callRegister.setId(200L);
+        callRegister.setEncounterId("498779");
+        callRegister.setAttempts(2);
+        callRegister.setIsCompleted(false);
+        callRegister.setIsInitiated(null);
+
+        when(fhirServiceApiInterface.getFollowUpListByUnionIds(CommonUtil.getAuthToken(), CommonUtil.getClient(),
+                request)).thenReturn(fhirResponse);
+        when(callRegisterRepository.findByEncounterIdInAndTypeAndIsDeletedFalse(List.of("498779"),
+                AppointmentType.REFERRED)).thenReturn(List.of(callRegister));
+
+        ResponseListDTO<FollowUpListDTO> response = patientService.getFollowUpListByUnionIds(request);
+
+        FollowUpListDTO enriched = response.getData().get(0);
+        Assertions.assertEquals(200L, enriched.getCallRegisterId());
+        Assertions.assertFalse(enriched.getCallInitiated());
+        Assertions.assertFalse(enriched.getCallCompleted());
+        Assertions.assertEquals(3, enriched.getRetryAttempts());
+        verify(callRegisterRepository).findByEncounterIdInAndTypeAndIsDeletedFalse(List.of("498779"),
+                AppointmentType.REFERRED);
+        TestDataProvider.cleanUp();
+    }
+
+    @Test
+    void getFollowUpListByUnionIds_setsEncounterIdFromScreeningLogIdWhenMissing() {
+        TestDataProvider.init();
+        TestDataProvider.getStaticMock();
+        ReflectionTestUtils.setField(patientService, "followUpCallAttempts", 5);
+
+        PatientRequestDTO request = new PatientRequestDTO();
+        request.setUnionId(List.of(41L));
+
+        FollowUpListDTO followUp = new FollowUpListDTO();
+        followUp.setScreeningLogId(498891L);
+        ResponseListDTO<FollowUpListDTO> fhirResponse = new ResponseListDTO<>(List.of(followUp), 1L);
+
+        CallRegister callRegister = new CallRegister();
+        callRegister.setId(201L);
+        callRegister.setEncounterId("498891");
+        callRegister.setAttempts(0);
+        callRegister.setIsCompleted(false);
+        callRegister.setIsInitiated(true);
+
+        when(fhirServiceApiInterface.getFollowUpListByUnionIds(CommonUtil.getAuthToken(), CommonUtil.getClient(),
+                request)).thenReturn(fhirResponse);
+        when(callRegisterRepository.findByEncounterIdInAndTypeAndIsDeletedFalse(List.of("498891"),
+                AppointmentType.REFERRED)).thenReturn(List.of(callRegister));
+
+        ResponseListDTO<FollowUpListDTO> response = patientService.getFollowUpListByUnionIds(request);
+
+        FollowUpListDTO enriched = response.getData().get(0);
+        Assertions.assertEquals("498891", enriched.getEncounterId());
+        Assertions.assertTrue(enriched.getCallInitiated());
+        Assertions.assertEquals(5, enriched.getRetryAttempts());
+        TestDataProvider.cleanUp();
+    }
+
+    @Test
+    void getFollowUpListByUnionIds_skipsCallRegisterLookupWhenEncounterIdMissing() {
+        TestDataProvider.init();
+        TestDataProvider.getStaticMock();
+
+        PatientRequestDTO request = new PatientRequestDTO();
+        request.setUnionId(List.of(41L));
+
+        FollowUpListDTO followUp = new FollowUpListDTO();
+        followUp.setMemberId("498764");
+        ResponseListDTO<FollowUpListDTO> fhirResponse = new ResponseListDTO<>(List.of(followUp), 1L);
+
+        when(fhirServiceApiInterface.getFollowUpListByUnionIds(CommonUtil.getAuthToken(), CommonUtil.getClient(),
+                request)).thenReturn(fhirResponse);
+
+        ResponseListDTO<FollowUpListDTO> response = patientService.getFollowUpListByUnionIds(request);
+
+        Assertions.assertNull(response.getData().get(0).getCallRegisterId());
+        verify(callRegisterRepository, never()).findByEncounterIdInAndTypeAndIsDeletedFalse(any(), any());
+        TestDataProvider.cleanUp();
+    }
+
+    @Test
+    void getFollowUpListByUnionIds_returnsFhirResponseWhenDataIsEmpty() {
+        TestDataProvider.init();
+        TestDataProvider.getStaticMock();
+
+        PatientRequestDTO request = new PatientRequestDTO();
+        request.setUnionId(List.of(41L));
+        ResponseListDTO<FollowUpListDTO> fhirResponse = new ResponseListDTO<>(Collections.emptyList(), 0L);
+
+        when(fhirServiceApiInterface.getFollowUpListByUnionIds(CommonUtil.getAuthToken(), CommonUtil.getClient(),
+                request)).thenReturn(fhirResponse);
+
+        ResponseListDTO<FollowUpListDTO> response = patientService.getFollowUpListByUnionIds(request);
+
+        Assertions.assertTrue(response.getData().isEmpty());
+        verify(callRegisterRepository, never()).findByEncounterIdInAndTypeAndIsDeletedFalse(any(), any());
+        TestDataProvider.cleanUp();
     }
 
 }

@@ -96,6 +96,7 @@ public class BpLogServiceImpl implements BpLogService {
 		assessmentDTO.setAssessmentType(Constants.NON_COMMUNITY);
 		assessmentDTO.setTemperature(bpLogDTO.getTemperature());
 		assessmentDTO.setBioData(bpLogDTO.getBioData());
+		assessmentDTO.setNcdSymptoms(bpLogDTO.getNcdSymptoms());
 		return assessmentDTO;
 	}
 

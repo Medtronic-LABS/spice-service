@@ -349,6 +349,7 @@ public class Constants {
     public static final String RED_RISK = "RED_RISK";
     public static final String LOWER_MODERATE = "Lower Moderate";
     public static final String DIABETES = "Diabetes";
+    public static final String NONE = "None";
     public static final List<String> RED_RISK_ORDER = new ArrayList<>();
     static {
         RED_RISK_ORDER.add(LOW);

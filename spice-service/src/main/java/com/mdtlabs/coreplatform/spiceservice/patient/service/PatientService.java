@@ -23,9 +23,12 @@ import com.mdtlabs.coreplatform.spiceservice.common.dto.EnrollmentRequestDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.EnrollmentResponseDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.GeneralMedicalReviewSummaryDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.ScreeningLogRequestDTO;
+import com.mdtlabs.coreplatform.spiceservice.common.dto.FollowUpListDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.HouseholdMemberDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.TreatmentDetailsDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.WgsDataDTO;
+
+import com.mdtlabs.coreplatform.commonservice.common.model.dto.ResponseListDTO;
 
 /**
  * <p>
@@ -301,4 +304,12 @@ public interface PatientService {
      * @return {@link PatientDetailsDTO} if duplicate exists, otherwise null
      */
     PatientDetailsDTO validateDuplicateNudge(BioDataDTO bioData);
+
+    /**
+     * Fetches RelatedPerson resources from FHIR for the given union ids.
+     *
+     * @param patientRequestDTO request containing unionId list, skip, and limit
+     * @return paginated household members mapped from RelatedPerson
+     */
+    ResponseListDTO<FollowUpListDTO> getFollowUpListByUnionIds(PatientRequestDTO patientRequestDTO);
 }

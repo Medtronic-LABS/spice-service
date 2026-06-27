@@ -5,6 +5,7 @@ import java.util.List;
 import java.util.Map;
 
 import com.mdtlabs.coreplatform.commonservice.common.contexts.SelectedAppTypeContextHolder;
+import com.mdtlabs.coreplatform.commonservice.common.model.dto.ResponseListDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.Constants;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.*;
 import org.junit.jupiter.api.Assertions;
@@ -15,6 +16,7 @@ import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 import org.mockito.junit.jupiter.MockitoSettings;
 import org.mockito.quality.Strictness;
+import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 
 import static org.mockito.Mockito.doNothing;
@@ -317,5 +319,21 @@ class PatientControllerTest {
         MemberDetailsResponseDTO response = patientController.getMemberDetails(requestDTO);
         Assertions.assertNotNull(response.getMember());
         Assertions.assertEquals("member-1", response.getMember().getId());
+    }
+
+    @Test
+    void getFollowUpListByUnionIds() {
+        PatientRequestDTO request = new PatientRequestDTO();
+        request.setUnionId(List.of(41L));
+        FollowUpListDTO followUp = new FollowUpListDTO();
+        followUp.setMemberId("498764");
+        ResponseListDTO<FollowUpListDTO> serviceResponse = new ResponseListDTO<>(List.of(followUp), 1L);
+
+        when(patientService.getFollowUpListByUnionIds(request)).thenReturn(serviceResponse);
+
+        SuccessResponse<FollowUpListDTO> response = patientController.getFollowUpListByUnionIds(request);
+
+        Assertions.assertNotNull(response);
+        Assertions.assertEquals(HttpStatus.OK, response.getStatusCode());
     }
 }

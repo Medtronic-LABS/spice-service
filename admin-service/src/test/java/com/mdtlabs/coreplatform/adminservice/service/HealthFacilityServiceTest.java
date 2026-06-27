@@ -577,6 +577,8 @@ class HealthFacilityServiceTest {
                 anyString(),
                 any(SearchRequestDTO.class)
             )).thenReturn(new ResponseEntity<>(Boolean.TRUE, HttpStatus.OK));
+            when(villageRepository.existsUserLinkedVillagesInTenant(anyList(), anyLong())).thenReturn(false);
+            when(villageRepository.existsSsSubVillageAssignmentsForVillagesInTenant(anyList(), anyLong())).thenReturn(false);
 
             healthFacilityService.validateHealthFacility(requestDTO);
 
@@ -586,6 +588,86 @@ class HealthFacilityServiceTest {
                 anyString(),
                 any(SearchRequestDTO.class)
             );
+        } finally {
+            TestDataProvider.cleanUp();
+        }
+    }
+
+    @Test
+    void validateHealthFacilityThrowsWhenRemovedUnionIsInUse() {
+        TestDataProvider.init();
+        try {
+            SearchRequestDTO requestDTO = TestDataProvider.getSearchRequestDTO();
+            requestDTO.setHealthFacilityId(1L);
+            requestDTO.setTenantId(1L);
+            requestDTO.setLinkedVillageIds(List.of());
+
+            HealthFacility healthFacility = TestDataProvider.getHealthFacility();
+            when(healthFacilityRepository.findByIdAndTenantIdAndIsDeletedAndIsActive(
+                    requestDTO.getHealthFacilityId(),
+                    requestDTO.getTenantId(),
+                    false,
+                    true
+            )).thenReturn(healthFacility);
+
+            TestDataProvider.getHealthFacilityStaticMock();
+            when(villageRepository.existsUserLinkedVillagesInTenant(List.of(1L), requestDTO.getTenantId()))
+                    .thenReturn(true);
+
+            assertThrows(BadRequestException.class, () -> healthFacilityService.validateHealthFacility(requestDTO));
+        } finally {
+            TestDataProvider.cleanUp();
+        }
+    }
+
+    @Test
+    void updateHealthFacilityThrowsWhenRemovedUnionIsInUse() {
+        TestDataProvider.init();
+        TestDataProvider.getStaticMock();
+        try {
+            HealthFacilityRequestDTO requestDTO = TestDataProvider.getHealthFacilityRequestDTO();
+            requestDTO.setId(1L);
+            requestDTO.setLinkedVillageIds(List.of());
+
+            HealthFacility healthFacility = TestDataProvider.getHealthFacility();
+            when(healthFacilityRepository.findByIdAndTenantIdAndIsDeletedAndIsActive(
+                    requestDTO.getId(), requestDTO.getTenantId(), false, true)).thenReturn(healthFacility);
+            when(villageRepository.existsUserLinkedVillagesInTenant(List.of(1L), requestDTO.getTenantId()))
+                    .thenReturn(true);
+
+            assertThrows(BadRequestException.class, () -> healthFacilityService.updateHealthFacility(requestDTO));
+        } finally {
+            TestDataProvider.cleanUp();
+        }
+    }
+
+    @Test
+    void updateHealthFacilityAllowsRemovalWhenUnionIsNotInUse() {
+        ResponseEntity<Boolean> responseEntity = new ResponseEntity<>(Boolean.TRUE, HttpStatus.CREATED);
+        TestDataProvider.init();
+        TestDataProvider.getStaticMock();
+        try {
+            HealthFacilityRequestDTO requestDTO = TestDataProvider.getHealthFacilityRequestDTO();
+            requestDTO.setId(1L);
+            requestDTO.setLinkedVillageIds(List.of());
+
+            HealthFacility healthFacility = TestDataProvider.getHealthFacility();
+            when(healthFacilityRepository.findByIdAndTenantIdAndIsDeletedAndIsActive(
+                    requestDTO.getId(), requestDTO.getTenantId(), false, true)).thenReturn(healthFacility);
+            when(healthFacilityRepository.save(healthFacility)).thenReturn(healthFacility);
+            when(villageRepository.existsUserLinkedVillagesInTenant(List.of(1L), requestDTO.getTenantId()))
+                    .thenReturn(false);
+            when(villageRepository.existsSsSubVillageAssignmentsForVillagesInTenant(List.of(1L), requestDTO.getTenantId()))
+                    .thenReturn(false);
+            when(userServiceApiInterface.updateHealthFacilityOrganization(
+                    CommonUtil.getAuthToken(), CommonUtil.getAuthCookie(), CommonUtil.getClient(), requestDTO))
+                    .thenReturn(responseEntity);
+            when(fhirServiceApiInterface.updateOrganization(
+                    CommonUtil.getAuthToken(), CommonUtil.getAuthCookie(),
+                    UserContextHolder.getUserDto().getClient(), requestDTO)).thenReturn(requestDTO);
+
+            HealthFacility response = healthFacilityService.updateHealthFacility(requestDTO);
+            assertNotNull(response);
         } finally {
             TestDataProvider.cleanUp();
         }

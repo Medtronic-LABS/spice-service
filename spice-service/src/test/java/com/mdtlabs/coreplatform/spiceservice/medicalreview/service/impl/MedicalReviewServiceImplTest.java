@@ -12,12 +12,16 @@ import com.mdtlabs.coreplatform.spiceservice.common.dto.MedicalReviewCreateDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.MedicalReviewGlucoseLogDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.MedicalReviewLabTestDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.MedicalReviewPrescriptionDTO;
+import com.mdtlabs.coreplatform.spiceservice.common.dto.MedicalReviewSymptomsLogDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.PrescriptionDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.PrescriptionRequestDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.ProvenanceDTO;
+import com.mdtlabs.coreplatform.spiceservice.common.dto.SymptomDTO;
+import com.mdtlabs.coreplatform.spiceservice.common.model.Symptom;
 import com.mdtlabs.coreplatform.spiceservice.followup.service.FollowUpService;
 import com.mdtlabs.coreplatform.spiceservice.glucoselog.service.GlucoseLogService;
 import com.mdtlabs.coreplatform.spiceservice.labtest.service.InvestigationService;
+import com.mdtlabs.coreplatform.spiceservice.staticdata.service.StaticDataService;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -38,6 +42,7 @@ import java.util.Map;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertNull;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyBoolean;
 import static org.mockito.ArgumentMatchers.anyString;
@@ -64,6 +69,9 @@ class MedicalReviewServiceImplTest {
 
     @Mock
     private InvestigationService investigationService;
+
+    @Mock
+    private StaticDataService staticDataService;
 
     @InjectMocks
     private MedicalReviewServiceImpl medicalReviewService;
@@ -168,6 +176,7 @@ class MedicalReviewServiceImplTest {
         assertEquals("Fasting Plasma Glucose", labRequest.getLabTests().get(0).getTestName());
         assertEquals("5", labRequest.getLabTests().get(0).getLabTestId());
         assertEquals("502571", labRequest.getLabTests().get(0).getRecommendedBy());
+        assertNotNull(labRequest.getLabTests().get(0).getRecommendedOn());
         assertEquals(Constants.MEDICAL_REVIEW, labRequest.getType());
         assertNotNull(labRequest.getEncounter());
     }
@@ -320,5 +329,73 @@ class MedicalReviewServiceImplTest {
         assertEquals("existingPatient", captured.getPatientReference());
         assertEquals("existingMember", captured.getMemberReference());
         assertEquals("existing", captured.getProvenanceDTO().getUserId());
+    }
+
+    private Symptom symptomMaster(Long id, String name, String type, String value) {
+        Symptom symptom = new Symptom();
+        symptom.setId(id);
+        symptom.setName(name);
+        symptom.setType(type);
+        symptom.setValue(value);
+        return symptom;
+    }
+
+    private SymptomDTO mobileSymptom(Long id, String name, String type) {
+        SymptomDTO symptom = new SymptomDTO();
+        symptom.setId(id);
+        symptom.setName(name);
+        symptom.setType(type);
+        return symptom;
+    }
+
+    @Test
+    void testCreateMedicalReview_SymptomsLog_ResolvesCodesIntoBpLog() {
+        List<Symptom> symptomMasters = List.of(
+                symptomMaster(149L, "Numbness on side of body/limb", "Hypertension", "numbnessOnSideOfBody/Limb"),
+                symptomMaster(146L, "Dizziness upon standing up", "Hypertension", "dizzinessUponStandingUp"));
+        TestDataProvider.getStaticMock();
+        when(fhirServiceApiInterface.createNcdMedicalReview(anyString(), anyString(), any()))
+                .thenReturn(new HashMap<>());
+        when(staticDataService.getSymptoms()).thenReturn(symptomMasters);
+
+        MedicalReviewSymptomsLogDTO symptomsLog = new MedicalReviewSymptomsLogDTO();
+        symptomsLog.setCompliance("Yes");
+        symptomsLog.setHasSymptoms(Boolean.TRUE);
+        symptomsLog.setSymptoms(List.of(
+                mobileSymptom(149L, "Numbness on side of body/limb", "Hypertension"),
+                mobileSymptom(146L, "Dizziness upon standing up", "Hypertension")));
+
+        MedicalReviewCreateDTO request = baseRequest();
+        request.setBpLog(bpLog());
+        request.setSymptomsLog(symptomsLog);
+
+        medicalReviewService.createMedicalReview(request);
+
+        ArgumentCaptor<BpLogDTO> bpCaptor = ArgumentCaptor.forClass(BpLogDTO.class);
+        verify(bpLogService, times(1)).addBpLog(bpCaptor.capture());
+        List<SymptomDTO> ncdSymptoms = bpCaptor.getValue().getNcdSymptoms();
+        assertNotNull(ncdSymptoms);
+        assertEquals(2, ncdSymptoms.size());
+        assertEquals("numbnessOnSideOfBody/Limb", ncdSymptoms.get(0).getValue());
+        assertEquals("Hypertension", ncdSymptoms.get(0).getType());
+        assertEquals("dizzinessUponStandingUp", ncdSymptoms.get(1).getValue());
+    }
+
+    @Test
+    void testCreateMedicalReview_SymptomsLogAbsent_NoSymptomsOnBpLog() {
+        TestDataProvider.getStaticMock();
+        when(fhirServiceApiInterface.createNcdMedicalReview(anyString(), anyString(), any()))
+                .thenReturn(new HashMap<>());
+
+        MedicalReviewCreateDTO request = baseRequest();
+        request.setBpLog(bpLog());
+
+        medicalReviewService.createMedicalReview(request);
+
+        ArgumentCaptor<BpLogDTO> bpCaptor = ArgumentCaptor.forClass(BpLogDTO.class);
+        verify(bpLogService, times(1)).addBpLog(bpCaptor.capture());
+        assertNotNull(bpCaptor.getValue().getNcdSymptoms());
+        assertTrue(bpCaptor.getValue().getNcdSymptoms().isEmpty());
+        verify(staticDataService, never()).getSymptoms();
     }
 }

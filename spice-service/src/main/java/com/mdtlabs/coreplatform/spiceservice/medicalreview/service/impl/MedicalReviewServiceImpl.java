@@ -1,10 +1,13 @@
 package com.mdtlabs.coreplatform.spiceservice.medicalreview.service.impl;
 
+import java.util.Collections;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Date;
 import java.util.Map;
 import java.util.Objects;
+import java.util.function.Function;
+import java.util.stream.Collectors;
 
 import com.mdtlabs.coreplatform.commonservice.common.MessageValidator;
 import com.mdtlabs.coreplatform.commonservice.common.contexts.UserContextHolder;
@@ -51,7 +54,9 @@ import com.mdtlabs.coreplatform.spiceservice.common.dto.LabTestRequestDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.MedicalReviewCreateDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.MedicalReviewGlucoseLogDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.MedicalReviewLabTestDTO;
+import com.mdtlabs.coreplatform.spiceservice.common.dto.MedicalReviewSymptomsLogDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.ProvenanceDTO;
+import com.mdtlabs.coreplatform.spiceservice.common.dto.SymptomDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.PrescriptionRequestDTO;
 import com.mdtlabs.coreplatform.spiceservice.glucoselog.service.GlucoseLogService;
 import com.mdtlabs.coreplatform.spiceservice.labtest.service.InvestigationService;
@@ -59,6 +64,7 @@ import com.mdtlabs.coreplatform.spiceservice.labtest.service.InvestigationServic
 import com.mdtlabs.coreplatform.spiceservice.common.enumeration.AppointmentType;
 import com.mdtlabs.coreplatform.spiceservice.common.enumeration.InteractionMode;
 import com.mdtlabs.coreplatform.spiceservice.common.model.CallRegister;
+import com.mdtlabs.coreplatform.spiceservice.common.model.Symptom;
 import com.mdtlabs.coreplatform.spiceservice.customizedmodules.service.CustomizedModulesService;
 import com.mdtlabs.coreplatform.spiceservice.followup.repository.CallRegisterRepository;
 import com.mdtlabs.coreplatform.spiceservice.followup.service.FollowUpService;
@@ -889,6 +895,7 @@ public class MedicalReviewServiceImpl implements MedicalReviewService {
         bpLog.setEncounterId(request.getEncounterReference());
         bpLog.setAssessmentOrganizationId(request.getAssessmentOrganizationId());
         bpLog.setProvenance(request.getProvenance());
+        bpLog.setNcdSymptoms(resolveSymptoms(request.getSymptomsLog()));
         if (Objects.isNull(bpLog.getType())) {
             bpLog.setType(Constants.MEDICAL_REVIEW);
         }
@@ -896,6 +903,50 @@ public class MedicalReviewServiceImpl implements MedicalReviewService {
             bpLog.setBpTakenOn(new Date());
         }
         bpLogService.addBpLog(bpLog);
+    }
+
+    /**
+     * Resolves the mobile symptoms (which carry only {@code id}/{@code name}/
+     * {@code type}) into fully-coded {@link SymptomDTO}s by looking up each
+     * symptom's meta {@code value} code from the symptom master data, so the
+     * assessment symptom observation converter can persist them.
+     *
+     * @param symptomsLog the mobile symptoms-log section, may be {@code null}.
+     * @return the coded symptoms, or {@code null} when none are supplied.
+     */
+    private List<SymptomDTO> resolveSymptoms(MedicalReviewSymptomsLogDTO symptomsLog) {
+        if (Objects.isNull(symptomsLog) || Objects.isNull(symptomsLog.getSymptoms())
+                || symptomsLog.getSymptoms().isEmpty()) {
+            return Collections.emptyList();
+        }
+        Map<Long, Symptom> symptomsById = staticDataService.getSymptoms().stream()
+                .filter(symptom -> Objects.nonNull(symptom.getId()))
+                .collect(Collectors.toMap(Symptom::getId, Function.identity(), (first, second) -> first));
+        return symptomsLog.getSymptoms().stream()
+                .map(symptom -> toCodedSymptom(symptom, symptomsById.get(symptom.getId())))
+                .toList();
+    }
+
+    /**
+     * Builds a coded {@link SymptomDTO} from the incoming mobile symptom and its
+     * matching master-data entry.
+     *
+     * @param incoming the mobile symptom (id/name/type).
+     * @param master   the matching symptom master entry, may be {@code null}.
+     * @return the coded {@link SymptomDTO}.
+     */
+    private SymptomDTO toCodedSymptom(SymptomDTO incoming, Symptom master) {
+        SymptomDTO resolved = new SymptomDTO();
+        resolved.setId(incoming.getId());
+        resolved.setName(incoming.getName());
+        resolved.setType(incoming.getType());
+        if (Objects.nonNull(master)) {
+            resolved.setValue(master.getValue());
+            if (Objects.isNull(resolved.getType())) {
+                resolved.setType(master.getType());
+            }
+        }
+        return resolved;
     }
 
     /**
@@ -958,9 +1009,26 @@ public class MedicalReviewServiceImpl implements MedicalReviewService {
             labTest.setLabTestId(String.valueOf(mobileLab.getLabTestId()));
         }
         labTest.setRecommendedBy(request.getProvenance().getUserId());
+        labTest.setRecommendedOn(resolveRecommendedOn(request));
         labTest.setIsReview(mobileLab.getIsReviewed());
         labTest.setLabTestResults(mobileLab.getPatientLabTestResults());
         return labTest;
+    }
+
+    /**
+     * Resolves the date an investigation was recommended. The mobile payload does
+     * not carry one, so the server-derived provenance timestamp is used (falling
+     * back to the current time), persisted onto the FHIR {@code DiagnosticReport.issued}.
+     *
+     * @param request the combined medical review payload.
+     * @return the recommended-on date.
+     */
+    private Date resolveRecommendedOn(MedicalReviewCreateDTO request) {
+        ProvenanceDTO provenance = request.getProvenance();
+        if (Objects.nonNull(provenance) && Objects.nonNull(provenance.getModifiedDate())) {
+            return provenance.getModifiedDate();
+        }
+        return new Date();
     }
 
     /**
