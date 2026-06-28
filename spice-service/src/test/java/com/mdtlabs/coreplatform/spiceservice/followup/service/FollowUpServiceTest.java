@@ -254,13 +254,14 @@ class FollowUpServiceTest {
                 .thenReturn(Collections.emptyMap());
 
         UserResponseDTO user = new UserResponseDTO();
+        user.setId(75L);
         user.setFirstName("Kakina");
         user.setLastName("SK");
         Role shastiyaKormiRole = new Role();
         shastiyaKormiRole.setName(com.mdtlabs.coreplatform.commonservice.common.Constants.ROLE_SHASTIYA_KORMI);
         user.setRoles(Set.of(shastiyaKormiRole));
-        when(userServiceApiInterface.getUser(anyString(), anyString(), eq(75L)))
-                .thenReturn(org.springframework.http.ResponseEntity.ok(user));
+        when(userServiceApiInterface.getUsersByIds(anyString(), anyString(), eq(List.of(75L))))
+                .thenReturn(org.springframework.http.ResponseEntity.ok(List.of(user)));
 
         List<FollowUpDTO> response = followUpService.getFollowUpList(requestDTO);
 
@@ -270,6 +271,39 @@ class FollowUpServiceTest {
                 response.getFirst().getFollowUpDetails().getFirst().getCalledByUserFullName());
         Assertions.assertEquals("75",
                 response.getFirst().getFollowUpDetails().getFirst().getCalledByUserId());
+    }
+
+    @Test
+    void getFollowUpList_resolvesCallTakersInSingleBatchCall_noPerIdFanout() {
+        RequestDTO requestDTO = buildFollowUpListRequest();
+        CallRegister callRegister = TestDataProvider.getCallRegister();
+
+        CallRegisterDetail detailByUser75 = TestDataProvider.getCallRegisterDetail();
+        detailByUser75.setCallRegisterId(callRegister.getId());
+        detailByUser75.setCreatedBy(75L);
+        CallRegisterDetail detailByUser76 = TestDataProvider.getCallRegisterDetail();
+        detailByUser76.setCallRegisterId(callRegister.getId());
+        detailByUser76.setCreatedBy(76L);
+
+        when(callRegisterRepository.findByVillageIds(any(), any(), any(), any(), any(), any(), any()))
+                .thenReturn(List.of(callRegister));
+        when(callRegisterDetailRepository.findByCallRegisterIdInAndIsDeletedFalse(any()))
+                .thenReturn(List.of(detailByUser75, detailByUser76));
+        when(fhirServiceApiInterface.getReferralFacilityTypesByEncounterIds(anyString(), anyString(), any()))
+                .thenReturn(Collections.emptyMap());
+
+        UserResponseDTO user75 = new UserResponseDTO();
+        user75.setId(75L);
+        UserResponseDTO user76 = new UserResponseDTO();
+        user76.setId(76L);
+        when(userServiceApiInterface.getUsersByIds(anyString(), anyString(), any()))
+                .thenReturn(org.springframework.http.ResponseEntity.ok(List.of(user75, user76)));
+
+        followUpService.getFollowUpList(requestDTO);
+
+        // Both distinct call-takers must be resolved in exactly one batch request, never one request per id.
+        verify(userServiceApiInterface, times(1)).getUsersByIds(anyString(), anyString(), any());
+        verify(userServiceApiInterface, never()).getUser(anyString(), anyString(), any());
     }
 
     @Test
@@ -420,8 +454,9 @@ class FollowUpServiceTest {
         Role nurseRole = new Role();
         nurseRole.setName(com.mdtlabs.coreplatform.commonservice.common.Constants.ROLE_NURSE);
         user.setRoles(Set.of(nurseRole));
-        when(userServiceApiInterface.getUser(anyString(), anyString(), eq(75L)))
-                .thenReturn(org.springframework.http.ResponseEntity.ok(user));
+        user.setId(75L);
+        when(userServiceApiInterface.getUsersByIds(anyString(), anyString(), eq(List.of(75L))))
+                .thenReturn(org.springframework.http.ResponseEntity.ok(List.of(user)));
 
         List<FollowUpDTO> response = followUpService.getFollowUpList(requestDTO);
 
@@ -449,8 +484,9 @@ class FollowUpServiceTest {
         user.setFirstName("NoRole");
         user.setLastName("User");
         user.setRoles(Collections.emptySet());
-        when(userServiceApiInterface.getUser(anyString(), anyString(), eq(75L)))
-                .thenReturn(org.springframework.http.ResponseEntity.ok(user));
+        user.setId(75L);
+        when(userServiceApiInterface.getUsersByIds(anyString(), anyString(), eq(List.of(75L))))
+                .thenReturn(org.springframework.http.ResponseEntity.ok(List.of(user)));
 
         List<FollowUpDTO> response = followUpService.getFollowUpList(requestDTO);
 
@@ -479,8 +515,9 @@ class FollowUpServiceTest {
         Role nurseRole = new Role();
         nurseRole.setName(com.mdtlabs.coreplatform.commonservice.common.Constants.ROLE_NURSE);
         user.setRoles(Set.of(nurseRole));
-        when(userServiceApiInterface.getUser(anyString(), anyString(), eq(75L)))
-                .thenReturn(org.springframework.http.ResponseEntity.ok(user));
+        user.setId(75L);
+        when(userServiceApiInterface.getUsersByIds(anyString(), anyString(), eq(List.of(75L))))
+                .thenReturn(org.springframework.http.ResponseEntity.ok(List.of(user)));
 
         List<FollowUpDTO> response = followUpService.getFollowUpList(requestDTO);
 
@@ -509,8 +546,9 @@ class FollowUpServiceTest {
         Role adminRole = new Role();
         adminRole.setName(com.mdtlabs.coreplatform.commonservice.common.Constants.ROLE_DISTRICT_ADMIN);
         user.setRoles(Set.of(adminRole));
-        when(userServiceApiInterface.getUser(anyString(), anyString(), eq(75L)))
-                .thenReturn(org.springframework.http.ResponseEntity.ok(user));
+        user.setId(75L);
+        when(userServiceApiInterface.getUsersByIds(anyString(), anyString(), eq(List.of(75L))))
+                .thenReturn(org.springframework.http.ResponseEntity.ok(List.of(user)));
 
         List<FollowUpDTO> response = followUpService.getFollowUpList(requestDTO);
 

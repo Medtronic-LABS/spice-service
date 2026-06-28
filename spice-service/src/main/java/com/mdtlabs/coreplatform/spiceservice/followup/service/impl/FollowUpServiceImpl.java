@@ -601,17 +601,19 @@ public class FollowUpServiceImpl implements FollowUpService {
             return Collections.emptyMap();
         }
         Map<Long, UserResponseDTO> usersById = new HashMap<>();
-        for (Long userId : userIds) {
-            try {
-                UserResponseDTO user = userServiceApiInterface.getUser(
-                        CommonUtil.getAuthToken(), CommonUtil.getClient(), userId).getBody();
-                if (Objects.nonNull(user)) {
-                    usersById.put(userId, user);
+        try {
+            List<UserResponseDTO> users = userServiceApiInterface.getUsersByIds(
+                    CommonUtil.getAuthToken(), CommonUtil.getClient(), userIds).getBody();
+            if (Objects.nonNull(users)) {
+                for (UserResponseDTO user : users) {
+                    if (Objects.nonNull(user) && Objects.nonNull(user.getId())) {
+                        usersById.put(user.getId(), user);
+                    }
                 }
-            } catch (Exception exception) {
-                Logger.logError(StringUtil.concatString("Failed to resolve user for call register detail: ",
-                        String.valueOf(userId), " - ", exception.getMessage()));
             }
+        } catch (Exception exception) {
+            Logger.logError(StringUtil.concatString("Failed to resolve users for call register details: ",
+                    exception.getMessage()));
         }
         return usersById;
     }
