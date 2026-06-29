@@ -149,4 +149,17 @@ public interface UserServiceApiInterface {
             @RequestHeader(Constants.HEADER_CLIENT) String client,
             @RequestBody List<String> fhirIds);
 
+    /**
+     * Resolves active, non-deleted users for a batch of user ids in a single call.
+     * <p>
+     * Replaces per-id {@link #getUser} lookups when enriching multiple records (e.g. call-register details during
+     * offline sync), avoiding an N+1 fan-out of cross-service requests.
+     * </p>
+     */
+    @PostMapping("/user/by-ids")
+    ResponseEntity<List<UserResponseDTO>> getUsersByIds(
+            @RequestHeader(Constants.AUTHORIZATION) String authorization,
+            @RequestHeader(Constants.HEADER_CLIENT) String client,
+            @RequestBody List<Long> userIds);
+
 }
