@@ -2,6 +2,8 @@ package com.mdtlabs.coreplatform.spiceservice.common.dto;
 
 import java.util.Map;
 
+import com.fasterxml.jackson.annotation.JsonProperty;
+
 import lombok.Data;
 
 /**
@@ -37,6 +39,9 @@ public class AssessmentDetailsDTO {
     private NCDDTO ncd;
 
     private EyeCareDTO eyeCare;
+
+    @JsonProperty("eye_care")
+    private EyeCareSectionDTO eyeCareSection;
 
     private CataractDTO cataract;
 
