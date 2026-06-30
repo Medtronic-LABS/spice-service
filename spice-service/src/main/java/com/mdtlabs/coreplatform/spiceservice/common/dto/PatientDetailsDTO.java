@@ -242,6 +242,8 @@ public class PatientDetailsDTO {
 
     private List<UnselectedDiagnosisDTO> unselectedDiagnosis;
 
+    private String patientReference;
+
     public int getAge() {
         if (Objects.isNull(this.age) && Objects.nonNull(this.dateOfBirth)) {
             Calendar birthCalendar = Calendar.getInstance();

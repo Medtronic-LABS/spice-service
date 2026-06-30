@@ -57,4 +57,6 @@ public class EnrollmentRequestDTO {
     private PatientHealthHistoryDTO patientHealthHistory;
 
     private HealthFacility healthFacility;
+
+    private Boolean isDuplicateNudge;
 }
