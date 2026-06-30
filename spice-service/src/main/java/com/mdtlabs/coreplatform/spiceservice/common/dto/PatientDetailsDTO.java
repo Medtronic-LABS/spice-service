@@ -240,9 +240,9 @@ public class PatientDetailsDTO {
 
     private List<String> patientConfirmDiagnosis;
 
-    private List<UnselectedDiagnosisDTO> unselectedDiagnosis;
-
     private String patientReference;
+
+    private List<UnselectedDiagnosisDTO> unselectedDiagnosis;
 
     public int getAge() {
         if (Objects.isNull(this.age) && Objects.nonNull(this.dateOfBirth)) {
