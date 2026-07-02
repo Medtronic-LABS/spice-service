@@ -163,24 +163,25 @@ public class PatientServiceImpl implements PatientService {
     }
 
     /**
-     * Resolves the district (from the request tenant's health facility when present) and scopes
-     * the search to every village in that district for facility (non-community) users.
+     * Resolves the chiefdom (from the request tenant's health facility when present) and scopes
+     * the search to every village in that chiefdom for facility (non-community) users.
      *
-     * @param patientRequestDTO the search request to populate with district-scoped village ids
-     * @throws SpiceValidation when the district cannot be determined
+     * @param patientRequestDTO the search request to populate with chiefdom-scoped village ids
+     * @throws SpiceValidation when the chiefdom cannot be determined
      */
     private void setNonCommunityVillageIds(PatientRequestDTO patientRequestDTO) {
+        Long chiefdomId = null;
         if (Objects.nonNull(patientRequestDTO.getTenantId())) {
             HealthFacility healthFacility = adminServiceApiInterface.getHealthFacilitiy(CommonUtil.getAuthToken(), CommonUtil.getTenantId(), patientRequestDTO.getTenantId());
-            if (Objects.nonNull(healthFacility)) {
-                patientRequestDTO.setDistrictId(healthFacility.getDistrict().getId());
+            if (Objects.nonNull(healthFacility) && Objects.nonNull(healthFacility.getChiefdom())) {
+                chiefdomId = healthFacility.getChiefdom().getId();
             }
         }
-        if (Objects.isNull(patientRequestDTO.getDistrictId())) {
+        if (Objects.isNull(chiefdomId)) {
             throw new SpiceValidation(1007);
         }
         List<VillageDTO> villages = adminServiceApiInterface.getVillageByDistrict(CommonUtil.getAuthToken(), CommonUtil.getClient(),
-                Map.of(Constants.DISTRICT_ID, patientRequestDTO.getDistrictId()));
+                Map.of(Constants.CHIEFDOM_ID, chiefdomId));
         patientRequestDTO.setVillageIds(villages.stream().map(VillageDTO::getId).toList());
     }
 

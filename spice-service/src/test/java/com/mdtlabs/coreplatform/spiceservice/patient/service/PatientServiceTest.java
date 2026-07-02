@@ -101,18 +101,22 @@ class PatientServiceTest {
         TestDataProvider.init();
         PatientRequestDTO patientRequestDTO = new PatientRequestDTO();
         patientRequestDTO.setAppType(Constants.NON_COMMUNITY);
-        patientRequestDTO.setDistrictId(TestConstants.ONE);
+        patientRequestDTO.setTenantId(TestConstants.ONE);
+        HealthFacility healthFacility = TestDataProvider.getHealthFacility();
+        healthFacility.getChiefdom().setId(TestConstants.ONE);
+        Long chiefdomId = healthFacility.getChiefdom().getId();
 
         //when
         TestDataProvider.getStaticMock();
+        when(adminServiceApiInterface.getHealthFacilitiy(CommonUtil.getAuthToken(), CommonUtil.getTenantId(), TestConstants.ONE)).thenReturn(healthFacility);
         when(adminServiceApiInterface.getVillageByDistrict(CommonUtil.getAuthToken(), CommonUtil.getClient(),
-                Map.of(Constants.DISTRICT_ID, patientRequestDTO.getDistrictId()))).thenReturn(List.of(TestDataProvider.getVillage()));
+                Map.of(Constants.CHIEFDOM_ID, chiefdomId))).thenReturn(List.of(TestDataProvider.getVillage()));
         when(fhirServiceApiInterface.searchPatient(CommonUtil.getAuthToken(), CommonUtil.getClient(), patientRequestDTO)).thenReturn(new HashMap<String, Object>());
 
         //then
         Map<String, Object> response = patientService.searchPatient(patientRequestDTO);
         Assertions.assertNotNull(response);
-        patientRequestDTO.setDistrictId(null);
+        when(adminServiceApiInterface.getHealthFacilitiy(CommonUtil.getAuthToken(), CommonUtil.getTenantId(), TestConstants.ONE)).thenReturn(null);
         Assertions.assertThrows(SpiceValidation.class, () -> patientService.searchPatient(patientRequestDTO));
         TestDataProvider.cleanUp();
     }

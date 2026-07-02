@@ -344,7 +344,7 @@ public class StaticDataServiceImpl implements StaticDataService {
         populateShasthyaKormisIfProgramOrFieldOrganizer(response, userDTO, userResponse, tenantId);
         populateShasthyaShebikas(response, userDTO, userResponse, tenantId);
         filterOrganizerShasthyaHierarchyByAllowedVillages(response, userDTO, userResponse);
-        populateDistrictVillagesAndSubVillages(response, userDTO);
+        populateFacilityChiefdomGeoDataForNurse(response, userDTO);
 
         // supervisorFuture was fired in Wave 1 — by this point it is already complete.
         userResponse.setSupervisor(supervisorFuture.join());
@@ -423,61 +423,22 @@ public class StaticDataServiceImpl implements StaticDataService {
     }
 
     /**
-     * Populates district-level villages and sub-villages and chiefdoms for nurse users.
-     *
-     * <p>If the logged-in user is a nurse, this method retrieves all villages and
-     * sub-villages associated with the user's district and updates the response
-     * object accordingly.</p>
-     *
-     * <p>Each village and sub-village is marked with a flag indicating whether it
-     * belongs exclusively to the district-level configuration or is already assigned
-     * to the user:</p>
-     * <ul>
-     *   <li>{@code isDistrictVillage = true} when the village is available in the district
-     *       but not present in the user's assigned villages.</li>
-     *   <li>{@code isDistrictSubVillage = true} when the sub-village is available in the
-     *       district but not present in the user's assigned sub-villages.</li>
-     *   <li>{@code isDistrictChiefdom = true} when the chiefdom is available in the
-     *       district but not present in the user's assigned chiefdom.</li>
-     * </ul>
-     *
-     * @param response response object containing district, village, and sub-village data
-     *                 to be enriched with district-level mappings
-     * @param userDTO  logged-in user context used to determine whether district-level
-     *                 data should be loaded
+     * For nurse users, scopes villages, sub-villages, and chiefdoms to the single
+     * chiefdom their default health facility is directly linked to, instead of the
+     * broader district or the facility's manually linked villages.
      */
-    private void populateDistrictVillagesAndSubVillages(StaticUserDataResponseDTO response, UserContextDTO userDTO) {
+    private void populateFacilityChiefdomGeoDataForNurse(StaticUserDataResponseDTO response, UserContextDTO userDTO) {
         if (isNurse(userDTO)) {
-            Long districtId = response.getDistricts().getFirst().getId();
-            List<VillageDTO> villages =
-                    adminServiceApiInterface.getVillageByDistrict(CommonUtil.getAuthToken(), CommonUtil.getClient(),
-                            Map.of(Constants.DISTRICT_ID, districtId));
-            List<Long> villageIds = response.getVillages().stream().map(VillageDTO::getId).toList();
-            villages.forEach(villageDTO ->
-                    villageDTO.setIsDistrictVillage(!villageIds.contains(villageDTO.getId())));
-            response.setVillages(villages.stream().distinct().toList());
+            HealthFacilityDTO.ChiefdomDTO chiefdom = response.getDefaultHealthFacility().getChiefdom();
+            if (Objects.nonNull(chiefdom)) {
+                response.setChiefdoms(List.of(chiefdom));
 
-            List<SubVillageDTO> subVillages =
-                    adminServiceApiInterface.getSubVillageByDistrict(CommonUtil.getAuthToken(), CommonUtil.getClient(),
-                            Map.of(Constants.DISTRICT_ID, districtId));
-            List<Long> subVillageIds = response.getSubVillages().stream().map(SubVillageDTO::getId).toList();
-            subVillages.forEach(subVillageDTO ->
-                    subVillageDTO.setIsDistrictSubVillage(!subVillageIds.contains(subVillageDTO.getId())));
-            response.setSubVillages(subVillages.stream().distinct().toList());
-
-            List<HealthFacilityDTO.ChiefdomDTO> chiefdoms =
-                    adminServiceApiInterface.getChiefdomsByCountryId(CommonUtil.getAuthToken(),
-                            CommonUtil.getTenantId(), userDTO.getCountry().getId());
-            List<Long> chiefdomIds =
-                    response.getChiefdoms().stream().map(HealthFacilityDTO.ChiefdomDTO::getId).toList();
-            List<HealthFacilityDTO.ChiefdomDTO> districtChiefdoms = chiefdoms.stream()
-                    .filter(chiefdomDTO -> Objects.nonNull(chiefdomDTO)
-                            && districtId.equals(chiefdomDTO.getDistrictId()))
-                    .distinct()
-                    .toList();
-            districtChiefdoms.forEach(chiefdomDTO ->
-                    chiefdomDTO.setIsDistrictChiefdom(!chiefdomIds.contains(chiefdomDTO.getId())));
-            response.setChiefdoms(districtChiefdoms);
+                Map<String, Long> chiefdomFilter = Map.of(Constants.CHIEFDOM_ID, chiefdom.getId());
+                response.setVillages(adminServiceApiInterface.getVillageByDistrict(
+                        CommonUtil.getAuthToken(), CommonUtil.getClient(), chiefdomFilter));
+                response.setSubVillages(adminServiceApiInterface.getSubVillageByDistrict(
+                        CommonUtil.getAuthToken(), CommonUtil.getClient(), chiefdomFilter));
+            }
         }
     }
 
