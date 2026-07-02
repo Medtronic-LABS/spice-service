@@ -23,10 +23,12 @@ public class CataractDetailsDTO {
     private String haveTheGlassesBeenSold;
 
     private String firstTimeUser;
-    
+
     private String glassPower;
-    
+
     private String typeOfGlass;
+
+    private String referPlace;
 
     private List<String> historyOfOtherDiseases;
 
