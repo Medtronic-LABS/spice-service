@@ -304,6 +304,32 @@ class MedicalReviewServiceImplTest {
     }
 
     @Test
+    void testCreateMedicalReview_PrescriptionUsesProvenanceDateWhenPrescribedSinceAbsent() {
+        TestDataProvider.getStaticMock();
+        stubDownstream();
+
+        Date visitDate = new Date(174_000_000_000L);
+        ProvenanceDTO provenance = new ProvenanceDTO();
+        provenance.setUserId("502571");
+        provenance.setSpiceUserId(163L);
+        provenance.setOrganizationId("502565");
+        provenance.setModifiedDate(visitDate);
+
+        MedicalReviewCreateDTO request = baseRequest();
+        request.setProvenance(provenance);
+        request.setPrescription(prescription());
+
+        medicalReviewService.createMedicalReview(request);
+
+        ArgumentCaptor<PrescriptionRequestDTO> prescriptionCaptor =
+                ArgumentCaptor.forClass(PrescriptionRequestDTO.class);
+        verify(fhirServiceApiInterface, times(1))
+                .updateNcdPrescriptionRequest(anyString(), anyString(), prescriptionCaptor.capture());
+        assertEquals(visitDate,
+                prescriptionCaptor.getValue().getPrescriptions().getFirst().getPrescribedSince());
+    }
+
+    @Test
     void testCreateMedicalReview_ConfirmDiagnosisReferencesPreserved() {
         TestDataProvider.getStaticMock();
         when(fhirServiceApiInterface.createNcdMedicalReview(anyString(), anyString(), any()))
