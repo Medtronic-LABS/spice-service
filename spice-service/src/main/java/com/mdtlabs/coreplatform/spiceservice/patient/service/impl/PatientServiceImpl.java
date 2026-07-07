@@ -163,24 +163,25 @@ public class PatientServiceImpl implements PatientService {
     }
 
     /**
-     * Resolves the district (from the request tenant's health facility when present) and scopes
-     * the search to every village in that district for facility (non-community) users.
+     * Resolves the chiefdom (from the request tenant's health facility when present) and scopes
+     * the search to every village in that chiefdom for facility (non-community) users.
      *
-     * @param patientRequestDTO the search request to populate with district-scoped village ids
-     * @throws SpiceValidation when the district cannot be determined
+     * @param patientRequestDTO the search request to populate with chiefdom-scoped village ids
+     * @throws SpiceValidation when the chiefdom cannot be determined
      */
     private void setNonCommunityVillageIds(PatientRequestDTO patientRequestDTO) {
+        Long chiefdomId = null;
         if (Objects.nonNull(patientRequestDTO.getTenantId())) {
             HealthFacility healthFacility = adminServiceApiInterface.getHealthFacilitiy(CommonUtil.getAuthToken(), CommonUtil.getTenantId(), patientRequestDTO.getTenantId());
-            if (Objects.nonNull(healthFacility)) {
-                patientRequestDTO.setDistrictId(healthFacility.getDistrict().getId());
+            if (Objects.nonNull(healthFacility) && Objects.nonNull(healthFacility.getChiefdom())) {
+                chiefdomId = healthFacility.getChiefdom().getId();
             }
         }
-        if (Objects.isNull(patientRequestDTO.getDistrictId())) {
+        if (Objects.isNull(chiefdomId)) {
             throw new SpiceValidation(1007);
         }
         List<VillageDTO> villages = adminServiceApiInterface.getVillageByDistrict(CommonUtil.getAuthToken(), CommonUtil.getClient(),
-                Map.of(Constants.DISTRICT_ID, patientRequestDTO.getDistrictId()));
+                Map.of(Constants.CHIEFDOM_ID, chiefdomId));
         patientRequestDTO.setVillageIds(villages.stream().map(VillageDTO::getId).toList());
     }
 
@@ -223,6 +224,7 @@ public class PatientServiceImpl implements PatientService {
                 CommonUtil.getClient(), patientDTO);
         if (Objects.nonNull(patientDetailsDTO)) {
             patientDetailsDTO.setUnselectedDiagnosis(buildUnselectedDiagnosis(patientDetailsDTO));
+            patientDetailsDTO.setConfirmDiagnosis(null);
         }
         return patientDetailsDTO;
     }
@@ -780,16 +782,20 @@ public class PatientServiceImpl implements PatientService {
                 CommonUtil.getClient(), patientDTO);
         if (Objects.nonNull(patientDetailsDTO)) {
             patientDetailsDTO.setUnselectedDiagnosis(buildUnselectedDiagnosis(patientDetailsDTO));
+            patientDetailsDTO.setConfirmDiagnosis(null);
         }
         return patientDetailsDTO;
     }
 
     /**
      * <p>
-     * Builds the {@code unselectedDiagnosis} list = master NCD diagnoses
-     * ({@code Hypertension}, {@code Diabetes}) minus the patient's confirmed
-     * diagnoses, with {@code None} always offered first. The diagnosis master and
-     * its culture values live in spice-service (the FHIR layer has neither), so the
+     * Builds the {@code unselectedDiagnosis} list per product spec: Hypertension
+     * ({@code Pre-Hypertension}, {@code Hypertension}) and Diabetes ({@code Diabetes
+     * Mellitus Type 1/2}, {@code Gestational Diabetes(GDM)}) are each treated as one
+     * mutually-exclusive group. Confirming any diagnosis in a group excludes every
+     * option in that group from the list; unconfirmed groups contribute all their
+     * options. {@code None} is always offered last. The diagnosis master and its
+     * culture values live in spice-service (the FHIR layer has neither), so the
      * enrichment is done here after the fhir-mapper call returns the base details.
      * </p>
      *
@@ -798,15 +804,58 @@ public class PatientServiceImpl implements PatientService {
      */
     private List<UnselectedDiagnosisDTO> buildUnselectedDiagnosis(PatientDetailsDTO patientDetailsDTO) {
         Set<String> confirmed = collectConfirmedDiagnosisNames(patientDetailsDTO);
-        Map<String, String> cultureByName = getDiagnosisCultureValues();
-        List<UnselectedDiagnosisDTO> unselectedDiagnosis = new ArrayList<>();
-        unselectedDiagnosis.add(toUnselectedDiagnosis(Constants.NONE, cultureByName));
-        for (String diagnosis : List.of(Constants.HYPERTENSION, Constants.DIABETES)) {
-            if (!isDiagnosisConfirmed(diagnosis, confirmed)) {
-                unselectedDiagnosis.add(toUnselectedDiagnosis(diagnosis, cultureByName));
+        List<MetaDataDTO> diagnosisMaster = getDiagnosisMasterList();
+        Map<String, String> cultureByName = new HashMap<>();
+        for (MetaDataDTO diagnosis : diagnosisMaster) {
+            if (Objects.nonNull(diagnosis.getName())) {
+                cultureByName.put(diagnosis.getName(), diagnosis.getDisplayValue());
             }
         }
+
+        List<UnselectedDiagnosisDTO> unselectedDiagnosis = new ArrayList<>();
+        for (String type : List.of(Constants.HYPERTENSION, Constants.DIABETES)) {
+            List<MetaDataDTO> group = diagnosisMaster.stream()
+                    .filter(diagnosis -> type.equalsIgnoreCase(diagnosis.getType()))
+                    .toList();
+            if (!isDiagnosisGroupConfirmed(type, group, confirmed)) {
+                group.forEach(diagnosis -> unselectedDiagnosis.add(toUnselectedDiagnosis(diagnosis.getName(), cultureByName)));
+            }
+        }
+        unselectedDiagnosis.add(toUnselectedDiagnosis(Constants.NONE, cultureByName));
         return unselectedDiagnosis;
+    }
+
+    /**
+     * Fetches the full diagnosis master list (name/type/value per option) cached
+     * behind {@link Constants#META_DIAGNOSIS}.
+     *
+     * @return diagnosis master entries, or an empty list if unavailable
+     */
+    private List<MetaDataDTO> getDiagnosisMasterList() {
+        StaticMetaDataResponseDTO metaData = staticDataService.getMetadata(List.of(Constants.META_DIAGNOSIS));
+        return (Objects.nonNull(metaData) && Objects.nonNull(metaData.getDiagnosis()))
+                ? metaData.getDiagnosis() : List.of();
+    }
+
+    /**
+     * A diagnosis group ({@code Hypertension}/{@code Diabetes}) is confirmed when
+     * either the legacy coarse group label itself was confirmed (self-reported
+     * patient-status flow), or any individual option in the group matches a
+     * confirmed diagnosis by name or by its master {@code value} (e.g. "dmType2",
+     * "prehypertension" - the raw category values written by confirm-diagnosis/update).
+     *
+     * @param type      group label ({@code Constants.HYPERTENSION} or {@code Constants.DIABETES})
+     * @param group     diagnosis master entries belonging to this group
+     * @param confirmed confirmed diagnosis labels/values
+     * @return {@code true} when the group is already confirmed
+     */
+    private boolean isDiagnosisGroupConfirmed(String type, List<MetaDataDTO> group, Set<String> confirmed) {
+        if (confirmed.stream().anyMatch(type::equalsIgnoreCase)) {
+            return true;
+        }
+        return group.stream().anyMatch(diagnosis -> confirmed.stream().anyMatch(value ->
+                value.equalsIgnoreCase(diagnosis.getName())
+                        || (Objects.nonNull(diagnosis.getValue()) && value.equalsIgnoreCase(String.valueOf(diagnosis.getValue())))));
     }
 
     /**
@@ -838,40 +887,6 @@ public class PatientServiceImpl implements PatientService {
         if (Objects.nonNull(value)) {
             values.add(value);
         }
-    }
-
-    /**
-     * A master NCD diagnosis is considered confirmed when any confirmed label
-     * matches it exactly or starts with it (e.g. the diabetes confirmed label may
-     * carry a severity suffix such as {@code "Diabetes: Well-controlled"}).
-     *
-     * @param diagnosis master diagnosis name
-     * @param confirmed confirmed diagnosis labels
-     * @return {@code true} when the diagnosis is already confirmed
-     */
-    private boolean isDiagnosisConfirmed(String diagnosis, Set<String> confirmed) {
-        return confirmed.stream().anyMatch(value -> value.equalsIgnoreCase(diagnosis)
-                || value.toLowerCase().startsWith(diagnosis.toLowerCase()));
-    }
-
-    /**
-     * Resolves localized labels for the diagnosis master keyed by English name from
-     * the cached diagnosis metadata (uses the caller's culture, falling back to the
-     * English name when no translation exists).
-     *
-     * @return map of diagnosis name to its culture value
-     */
-    private Map<String, String> getDiagnosisCultureValues() {
-        Map<String, String> cultureByName = new HashMap<>();
-        StaticMetaDataResponseDTO metaData = staticDataService.getMetadata(List.of(Constants.META_DIAGNOSIS));
-        if (Objects.nonNull(metaData) && Objects.nonNull(metaData.getDiagnosis())) {
-            for (MetaDataDTO diagnosis : metaData.getDiagnosis()) {
-                if (Objects.nonNull(diagnosis.getName())) {
-                    cultureByName.put(diagnosis.getName(), diagnosis.getDisplayValue());
-                }
-            }
-        }
-        return cultureByName;
     }
 
     private UnselectedDiagnosisDTO toUnselectedDiagnosis(String name, Map<String, String> cultureByName) {

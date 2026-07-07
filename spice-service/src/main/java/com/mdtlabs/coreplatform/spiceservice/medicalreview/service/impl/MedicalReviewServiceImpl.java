@@ -1039,12 +1039,30 @@ public class MedicalReviewServiceImpl implements MedicalReviewService {
      */
     private Map<String, String> createPrescription(MedicalReviewCreateDTO request) {
         PrescriptionRequestDTO prescription = new PrescriptionRequestDTO();
-        prescription.setPrescriptions(request.getPrescription().getPrescriptionList());
+        List<PrescriptionDTO> prescriptionList = request.getPrescription().getPrescriptionList();
+        resolvePrescriptionDates(request, prescriptionList);
+        prescription.setPrescriptions(prescriptionList);
         prescription.setEncounter(buildEncounterDetails(request));
         prescription.setProvenance(request.getProvenance());
         prescription.setSignatureFile(null);
         return fhirServiceApiInterface.updateNcdPrescriptionRequest(CommonUtil.getAuthToken(),
                 CommonUtil.getClient(), prescription);
+    }
+
+    /**
+     * Ensures each prescription carries the visit date when {@code prescribedSince}
+     * was not supplied (e.g. historical follow-up migration replays).
+     */
+    private void resolvePrescriptionDates(MedicalReviewCreateDTO request, List<PrescriptionDTO> prescriptions) {
+        if (Objects.isNull(prescriptions) || prescriptions.isEmpty()) {
+            return;
+        }
+        Date fallbackDate = resolveRecommendedOn(request);
+        prescriptions.forEach(prescription -> {
+            if (Objects.isNull(prescription.getPrescribedSince())) {
+                prescription.setPrescribedSince(fallbackDate);
+            }
+        });
     }
 
     /**

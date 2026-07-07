@@ -1,19 +1,15 @@
 package com.mdtlabs.coreplatform.spiceservice.glucoselog.service.impl;
 
 
-import java.util.ArrayList;
-import java.util.List;
+
 import java.util.Objects;
 
-import com.mdtlabs.coreplatform.spiceservice.common.dto.BioDataDTO;
-import com.mdtlabs.coreplatform.spiceservice.common.dto.BpLogDTO;
-import com.mdtlabs.coreplatform.spiceservice.common.model.Symptom;
+
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import com.mdtlabs.coreplatform.commonservice.common.CommonUtil;
-import com.mdtlabs.coreplatform.commonservice.common.exception.BadRequestException;
 import com.mdtlabs.coreplatform.commonservice.common.exception.DataNotFoundException;
 import com.mdtlabs.coreplatform.commonservice.common.logger.Logger;
 import com.mdtlabs.coreplatform.spiceservice.apiinterface.FhirServiceApiInterface;
@@ -27,8 +23,6 @@ import com.mdtlabs.coreplatform.spiceservice.common.enumeration.AppointmentType;
 import com.mdtlabs.coreplatform.spiceservice.common.model.CallRegister;
 import com.mdtlabs.coreplatform.spiceservice.followup.service.FollowUpService;
 import com.mdtlabs.coreplatform.spiceservice.glucoselog.service.GlucoseLogService;
-import com.mdtlabs.coreplatform.spiceservice.patienttreatmentplan.service.PatientTreatmentPlanService;
-import com.mdtlabs.coreplatform.spiceservice.staticdata.repository.SymptomRepository;
 
 /**
  * This class implements the GlucoseLogService interface and contains actual
@@ -97,22 +91,12 @@ public class GlucoseLogServiceImpl implements GlucoseLogService {
     private EncounterDetailsDTO constructEncounterDetailDTO(GlucoseLogDTO glucoseLogDTO) {
         EncounterDetailsDTO encounterDetailsDTO = new EncounterDetailsDTO();
         encounterDetailsDTO.setProvenance(glucoseLogDTO.getProvenance());
+        encounterDetailsDTO.setVisitId(glucoseLogDTO.getEncounterId());
+        encounterDetailsDTO.setPatientVisitId(glucoseLogDTO.getEncounterId());
         return encounterDetailsDTO;
     }
 
-    /**
-     * {@inheritDoc}
-     */
-    private void validateGlucoseLog(GlucoseLogDTO glucoseLogDTO) {
-        if (Objects.isNull(glucoseLogDTO)) {
-            throw new BadRequestException(1000);
-        }
-        if (Objects.isNull(glucoseLogDTO.getGlucoseValue()) || Objects.isNull(glucoseLogDTO.getGlucoseType())
-                || Objects.isNull(glucoseLogDTO.getGlucoseDateTime()) || Objects.isNull(glucoseLogDTO.getGlucoseUnit())
-                || Objects.isNull(glucoseLogDTO.getLastMealTime())) {
-            throw new BadRequestException(7005);
-        }
-    }
+  
 
     /**
      * {@inheritDoc}

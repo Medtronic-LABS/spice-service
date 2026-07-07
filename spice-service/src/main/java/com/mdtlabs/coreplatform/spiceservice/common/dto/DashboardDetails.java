@@ -27,4 +27,6 @@ public class DashboardDetails {
     private long nutritionistLifestyleCount;
 
     private long psychologicalNotesCount;
+
+    private long medicalReview;
 }

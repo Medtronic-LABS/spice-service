@@ -240,6 +240,8 @@ public class PatientDetailsDTO {
 
     private List<String> patientConfirmDiagnosis;
 
+    private String patientReference;
+
     private List<UnselectedDiagnosisDTO> unselectedDiagnosis;
 
     public int getAge() {

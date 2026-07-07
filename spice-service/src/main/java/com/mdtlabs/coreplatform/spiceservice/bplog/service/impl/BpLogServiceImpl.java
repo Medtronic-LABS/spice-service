@@ -109,6 +109,8 @@ public class BpLogServiceImpl implements BpLogService {
 	private EncounterDetailsDTO constructEncounterDetailDTO(BpLogDTO bpLogDTO) {
 		EncounterDetailsDTO encounterDetailsDTO = new EncounterDetailsDTO();
 		encounterDetailsDTO.setProvenance(bpLogDTO.getProvenance());
+		encounterDetailsDTO.setVisitId(bpLogDTO.getEncounterId());
+		encounterDetailsDTO.setPatientVisitId(bpLogDTO.getEncounterId());
 		return encounterDetailsDTO;
 	}
 

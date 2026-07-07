@@ -101,18 +101,22 @@ class PatientServiceTest {
         TestDataProvider.init();
         PatientRequestDTO patientRequestDTO = new PatientRequestDTO();
         patientRequestDTO.setAppType(Constants.NON_COMMUNITY);
-        patientRequestDTO.setDistrictId(TestConstants.ONE);
+        patientRequestDTO.setTenantId(TestConstants.ONE);
+        HealthFacility healthFacility = TestDataProvider.getHealthFacility();
+        healthFacility.getChiefdom().setId(TestConstants.ONE);
+        Long chiefdomId = healthFacility.getChiefdom().getId();
 
         //when
         TestDataProvider.getStaticMock();
+        when(adminServiceApiInterface.getHealthFacilitiy(CommonUtil.getAuthToken(), CommonUtil.getTenantId(), TestConstants.ONE)).thenReturn(healthFacility);
         when(adminServiceApiInterface.getVillageByDistrict(CommonUtil.getAuthToken(), CommonUtil.getClient(),
-                Map.of(Constants.DISTRICT_ID, patientRequestDTO.getDistrictId()))).thenReturn(List.of(TestDataProvider.getVillage()));
+                Map.of(Constants.CHIEFDOM_ID, chiefdomId))).thenReturn(List.of(TestDataProvider.getVillage()));
         when(fhirServiceApiInterface.searchPatient(CommonUtil.getAuthToken(), CommonUtil.getClient(), patientRequestDTO)).thenReturn(new HashMap<String, Object>());
 
         //then
         Map<String, Object> response = patientService.searchPatient(patientRequestDTO);
         Assertions.assertNotNull(response);
-        patientRequestDTO.setDistrictId(null);
+        when(adminServiceApiInterface.getHealthFacilitiy(CommonUtil.getAuthToken(), CommonUtil.getTenantId(), TestConstants.ONE)).thenReturn(null);
         Assertions.assertThrows(SpiceValidation.class, () -> patientService.searchPatient(patientRequestDTO));
         TestDataProvider.cleanUp();
     }
@@ -404,17 +408,49 @@ class PatientServiceTest {
         TestDataProvider.getStaticMock();
         when(fhirServiceApiInterface.searchPatientDetails(TestConstants.BEARER_TEST,
                 TestConstants.CLIENT, patientDTO)).thenReturn(new PatientDetailsDTO());
+        when(staticDataService.getMetadata(List.of(Constants.META_DIAGNOSIS)))
+                .thenReturn(buildDiagnosisMasterMetaData());
 
         PatientDetailsDTO result = patientService.searchPatientDetails(patientDTO);
         TestDataProvider.cleanUp();
         Assertions.assertNotNull(result);
+        Assertions.assertNull(result.getConfirmDiagnosis());
         List<UnselectedDiagnosisDTO> unselected = result.getUnselectedDiagnosis();
         Assertions.assertNotNull(unselected);
-        Assertions.assertEquals(3, unselected.size());
-        Assertions.assertEquals(Constants.NONE, unselected.get(0).getName());
+        // Nothing confirmed yet -> every option from both mutually-exclusive
+        // groups (Hypertension, Diabetes) is offered, with None last.
+        Assertions.assertEquals(6, unselected.size());
+        Assertions.assertEquals("Pre-Hypertension", unselected.get(0).getName());
         Assertions.assertEquals(Constants.HYPERTENSION, unselected.get(1).getName());
-        Assertions.assertEquals(Constants.DIABETES, unselected.get(2).getName());
-        Assertions.assertEquals(Constants.NONE, unselected.get(0).getCultureValue());
+        Assertions.assertEquals("Diabetes Mellitus Type 1", unselected.get(2).getName());
+        Assertions.assertEquals("Diabetes Mellitus Type 2", unselected.get(3).getName());
+        Assertions.assertEquals("Gestational Diabetes(GDM)", unselected.get(4).getName());
+        Assertions.assertEquals(Constants.NONE, unselected.get(5).getName());
+        Assertions.assertEquals(Constants.NONE, unselected.get(5).getCultureValue());
+    }
+
+    /**
+     * A representative diagnosis master list matching the production seed data
+     * (Hypertension: Pre-Hypertension, Hypertension; Diabetes: Type 1, Type 2, GDM; None).
+     */
+    private StaticMetaDataResponseDTO buildDiagnosisMasterMetaData() {
+        List<MetaDataDTO> diagnosis = new ArrayList<>();
+        diagnosis.add(diagnosisMeta("Pre-Hypertension", Constants.HYPERTENSION));
+        diagnosis.add(diagnosisMeta(Constants.HYPERTENSION, Constants.HYPERTENSION));
+        diagnosis.add(diagnosisMeta("Diabetes Mellitus Type 1", Constants.DIABETES));
+        diagnosis.add(diagnosisMeta("Diabetes Mellitus Type 2", Constants.DIABETES));
+        diagnosis.add(diagnosisMeta("Gestational Diabetes(GDM)", Constants.DIABETES));
+        diagnosis.add(diagnosisMeta(Constants.NONE, null));
+        StaticMetaDataResponseDTO metaResponse = new StaticMetaDataResponseDTO();
+        metaResponse.setDiagnosis(diagnosis);
+        return metaResponse;
+    }
+
+    private MetaDataDTO diagnosisMeta(String name, String type) {
+        MetaDataDTO meta = new MetaDataDTO();
+        meta.setName(name);
+        meta.setType(type);
+        return meta;
     }
 
     @Test

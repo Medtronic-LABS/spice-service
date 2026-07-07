@@ -32,6 +32,9 @@ public class PrescriptionDTO {
 
     private String prescriptionId;
 
+    /** Source SPICE {@code prescription.id} for migration cross-reference. */
+    private String spicePrescriptionId;
+
     private String discontinuedReason;
 
     private Date discontinuedDate;
