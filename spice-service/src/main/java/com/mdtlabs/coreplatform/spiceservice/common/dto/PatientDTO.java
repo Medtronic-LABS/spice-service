@@ -40,6 +40,8 @@ public class PatientDTO {
 
     private String memberId;
 
+    private String patientReference;
+
     private String fhirUrl;
 
     private String chw;
