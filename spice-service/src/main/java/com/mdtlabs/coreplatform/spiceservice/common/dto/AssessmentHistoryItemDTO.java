@@ -21,6 +21,7 @@ public class AssessmentHistoryItemDTO implements Serializable {
     private String practitionerId;
     private String serviceProvidedByName;
     private String serviceProvidedByRole;
+    private String facilityName;
     private Date visitDate;
     private String serviceProvided;
     private String referralStatus;
