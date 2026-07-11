@@ -240,5 +240,50 @@ public interface SsSubVillageRepository extends JpaRepository<SsSubVillage, Long
                 row -> ((ShasthyaShebika) row[1])  // ShasthyaShebika entity
             ));
     }
+
+    /**
+     * Gets assignment active-status for multiple sub-village IDs (batch query).
+     * <p>
+     * Returns a map of sub-village ID to whether it has at least one active SS assignment.
+     * A sub-village is considered to have an active assignment when both the
+     * {@code ss_sub_village} row and the linked {@code shasthya_shebika} row are active
+     * and not soft-deleted. Sub-villages with no non-deleted assignments are omitted from the map.
+     * </p>
+     *
+     * @param subVillageIds List of sub-village IDs
+     * @return Map where key is sub-village ID and value is {@code true} if at least one active
+     *         assignment exists, or {@code false} if assignments exist but all are inactive
+     */
+    @Query("SELECT ssv.subVillageId, ssv.isActive, ss.isActive FROM SsSubVillage ssv " +
+           "INNER JOIN ShasthyaShebika ss ON ssv.shasthyaShebikaId = ss.id " +
+           "WHERE ssv.subVillageId IN :subVillageIds " +
+           "AND ssv.isDeleted = false AND ss.isDeleted = false")
+    List<Object[]> findAssignmentStatusesBySubVillageIdsRaw(
+        @Param("subVillageIds") List<Long> subVillageIds
+    );
+
+    /**
+     * Helper method to convert raw assignment-status query results to a Map.
+     *
+     * @param subVillageIds List of sub-village IDs
+     * @return Map where key is sub-village ID and value indicates whether at least one active
+     *         assignment exists; sub-villages with no assignments are omitted
+     */
+    default Map<Long, Boolean> findHasActiveAssignmentBySubVillageIds(List<Long> subVillageIds) {
+        if (subVillageIds == null || subVillageIds.isEmpty()) {
+            return Map.of();
+        }
+
+        List<Object[]> results = findAssignmentStatusesBySubVillageIdsRaw(subVillageIds);
+        Map<Long, Boolean> activeStatusBySubVillageId = new java.util.HashMap<>();
+        for (Object[] row : results) {
+            Long subVillageId = (Long) row[0];
+            boolean assignmentActive = Boolean.TRUE.equals(row[1]);
+            boolean ssActive = Boolean.TRUE.equals(row[2]);
+            boolean isFullyActive = assignmentActive && ssActive;
+            activeStatusBySubVillageId.merge(subVillageId, isFullyActive, (existing, current) -> existing || current);
+        }
+        return activeStatusBySubVillageId;
+    }
 }
 

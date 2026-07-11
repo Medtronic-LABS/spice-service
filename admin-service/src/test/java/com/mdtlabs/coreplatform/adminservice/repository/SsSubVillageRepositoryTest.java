@@ -11,6 +11,7 @@ import static org.mockito.Mockito.when;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Collections;
+import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
@@ -448,6 +449,72 @@ class SsSubVillageRepositoryTest {
         assertTrue(result.containsKey(10L));
         assertTrue(result.containsKey(20L));
         assertFalse(result.containsKey(30L));  // Sub-village 30 has no SS assignment
+    }
+
+    @Test
+    void testFindHasActiveAssignmentBySubVillageIds_WithActiveAndInactiveAssignments() {
+        List<Long> subVillageIds = Arrays.asList(10L, 20L, 30L);
+        List<Object[]> rawResults = Arrays.asList(
+            new Object[]{10L, true, true},
+            new Object[]{10L, false, true},
+            new Object[]{20L, false, false},
+            new Object[]{20L, true, false}
+        );
+
+        when(ssSubVillageRepository.findAssignmentStatusesBySubVillageIdsRaw(subVillageIds))
+            .thenReturn(rawResults);
+
+        doAnswer(invocation -> {
+            List<Long> ids = invocation.getArgument(0);
+            if (ids == null || ids.isEmpty()) {
+                return Map.of();
+            }
+            List<Object[]> results = ssSubVillageRepository.findAssignmentStatusesBySubVillageIdsRaw(ids);
+            Map<Long, Boolean> activeStatusBySubVillageId = new HashMap<>();
+            for (Object[] row : results) {
+                Long subVillageId = (Long) row[0];
+                boolean assignmentActive = Boolean.TRUE.equals(row[1]);
+                boolean ssActive = Boolean.TRUE.equals(row[2]);
+                boolean isFullyActive = assignmentActive && ssActive;
+                activeStatusBySubVillageId.merge(subVillageId, isFullyActive, (existing, current) -> existing || current);
+            }
+            return activeStatusBySubVillageId;
+        }).when(ssSubVillageRepository).findHasActiveAssignmentBySubVillageIds(any());
+
+        Map<Long, Boolean> result = ssSubVillageRepository.findHasActiveAssignmentBySubVillageIds(subVillageIds);
+
+        assertEquals(2, result.size());
+        assertTrue(result.get(10L));
+        assertFalse(result.get(20L));
+        assertFalse(result.containsKey(30L));
+    }
+
+    @Test
+    void testFindHasActiveAssignmentBySubVillageIds_WithNoAssignments() {
+        List<Long> subVillageIds = Arrays.asList(999L);
+        when(ssSubVillageRepository.findAssignmentStatusesBySubVillageIdsRaw(subVillageIds))
+            .thenReturn(Collections.emptyList());
+
+        doAnswer(invocation -> {
+            List<Long> ids = invocation.getArgument(0);
+            if (ids == null || ids.isEmpty()) {
+                return Map.of();
+            }
+            List<Object[]> results = ssSubVillageRepository.findAssignmentStatusesBySubVillageIdsRaw(ids);
+            Map<Long, Boolean> activeStatusBySubVillageId = new HashMap<>();
+            for (Object[] row : results) {
+                Long subVillageId = (Long) row[0];
+                boolean assignmentActive = Boolean.TRUE.equals(row[1]);
+                boolean ssActive = Boolean.TRUE.equals(row[2]);
+                boolean isFullyActive = assignmentActive && ssActive;
+                activeStatusBySubVillageId.merge(subVillageId, isFullyActive, (existing, current) -> existing || current);
+            }
+            return activeStatusBySubVillageId;
+        }).when(ssSubVillageRepository).findHasActiveAssignmentBySubVillageIds(any());
+
+        Map<Long, Boolean> result = ssSubVillageRepository.findHasActiveAssignmentBySubVillageIds(subVillageIds);
+
+        assertTrue(result.isEmpty());
     }
 }
 

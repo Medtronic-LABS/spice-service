@@ -291,11 +291,13 @@ public class SubVillageServiceImpl implements SubVillageService {
      * <p>
      * Uses batch query for performance optimization. This method fetches SS assignments
      * for all sub-villages in a single database query and populates the SS information
-     * fields (assignedShasthyaShebikaId, assignedShasthyaShebikaName, assignedShasthyaShebikaSsId)
-     * in each SubVillageDTO.
+     * fields (assignedShasthyaShebikaId, assignedShasthyaShebikaName, assignedShasthyaShebikaSsId,
+     * assignedShasthyaShebikaIsActive) in each SubVillageDTO.
      * For each sub-village, this method checks if it has an active Shasthya Shebika linked
      * via the ss_sub_village junction table. If linked, the SS ID is set on the DTO;
-     * otherwise, it remains null.
+     * otherwise, it remains null. The active-status field is {@code true} when at least one
+     * active assignment exists, {@code false} when only inactive assignments exist, and
+     * {@code null} when no assignments exist.
      * </p>
      *
      * @param subVillages List of SubVillageDTO to populate with SS information
@@ -315,9 +317,11 @@ public class SubVillageServiceImpl implements SubVillageService {
             return;
         }
 
-        // Batch fetch SS information for all sub-villages
+        // Batch fetch SS information and assignment active-status for all sub-villages
         Map<Long, ShasthyaShebika> ssMap = ssSubVillageRepository
             .findShasthyaShebikaBySubVillageIds(subVillageIds);
+        Map<Long, Boolean> activeAssignmentMap = ssSubVillageRepository
+            .findHasActiveAssignmentBySubVillageIds(subVillageIds);
 
         // Populate SS info in each SubVillageDTO
         subVillages.forEach(subVillage -> {
@@ -327,7 +331,8 @@ public class SubVillageServiceImpl implements SubVillageService {
                 subVillage.setAssignedShasthyaShebikaName(ss.getName());
                 subVillage.setAssignedShasthyaShebikaSsId(ss.getSsId());
             }
-            // If SS is null, fields remain null (no assignment)
+            Boolean hasActiveAssignment = activeAssignmentMap.get(subVillage.getId());
+            subVillage.setAssignedShasthyaShebikaIsActive(hasActiveAssignment);
         });
     }
 
