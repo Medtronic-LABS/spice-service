@@ -1037,7 +1037,7 @@ public class MedicalReviewServiceImpl implements MedicalReviewService {
      * @param request the combined medical review payload.
      * @return the prescription creation result.
      */
-    private Map<String, String> createPrescription(MedicalReviewCreateDTO request) {
+    private Map<String, Object> createPrescription(MedicalReviewCreateDTO request) {
         PrescriptionRequestDTO prescription = new PrescriptionRequestDTO();
         List<PrescriptionDTO> prescriptionList = request.getPrescription().getPrescriptionList();
         resolvePrescriptionDates(request, prescriptionList);

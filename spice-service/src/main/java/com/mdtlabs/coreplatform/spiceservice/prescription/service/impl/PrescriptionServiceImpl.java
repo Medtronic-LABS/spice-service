@@ -7,6 +7,7 @@ import java.nio.file.Files;
 import java.time.Instant;
 import java.time.ZoneId;
 import java.time.format.DateTimeFormatter;
+import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
@@ -42,6 +43,8 @@ import com.mdtlabs.coreplatform.spiceservice.prescription.service.PrescriptionSe
  */
 @Service
 public class PrescriptionServiceImpl implements PrescriptionService {
+
+    private static final String PATIENT_REFERENCE_KEY = "patientReference";
 
     private final FhirServiceApiInterface fhirServiceApiInterface;
 
@@ -79,7 +82,12 @@ public class PrescriptionServiceImpl implements PrescriptionService {
         prescriptionRequestDTO.setSignatureFile(null);
         setMedicationName(prescriptionRequestDTO);
         if (Constants.NON_COMMUNITY.equals(SelectedAppTypeContextHolder.get())) {
-            return fhirServiceApiInterface.updateNcdPrescriptionRequest(CommonUtil.getAuthToken(), CommonUtil.getClient(), prescriptionRequestDTO);
+            Map<String, Object> ncdResponse = fhirServiceApiInterface.updateNcdPrescriptionRequest(
+                    CommonUtil.getAuthToken(), CommonUtil.getClient(), prescriptionRequestDTO);
+            Map<String, String> response = new HashMap<>();
+            response.put(Constants.ENCOUNTER_ID, (String) ncdResponse.get(Constants.ENCOUNTER_ID));
+            response.put(PATIENT_REFERENCE_KEY, (String) ncdResponse.get(PATIENT_REFERENCE_KEY));
+            return response;
         } else {
             return fhirServiceApiInterface.updatePrescriptionRequest(CommonUtil.getAuthToken(), CommonUtil.getClient(), prescriptionRequestDTO);
         }
