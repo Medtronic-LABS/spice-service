@@ -14,6 +14,8 @@ import java.util.stream.Collectors;
 import java.util.stream.Stream;
 
 import static com.mdtlabs.coreplatform.commonservice.common.Constants.NON_COMMUNITY_ROLES;
+import static com.mdtlabs.coreplatform.commonservice.common.Constants.ROLE_PROGRAM_ORGANIZER;
+import static com.mdtlabs.coreplatform.commonservice.common.Constants.ROLE_FIELD_ORGANIZER;
 
 import com.mdtlabs.coreplatform.commonservice.common.CommonUtil;
 import com.mdtlabs.coreplatform.commonservice.common.annotations.ConfigureAppType;
@@ -29,6 +31,7 @@ import com.mdtlabs.coreplatform.commonservice.common.model.dto.RoleDTO;
 import com.mdtlabs.coreplatform.commonservice.common.model.dto.ResponseListDTO;
 import com.mdtlabs.coreplatform.commonservice.common.model.dto.UserContextDTO;
 import com.mdtlabs.coreplatform.commonservice.common.model.dto.UserFhirSummaryDTO;
+import com.mdtlabs.coreplatform.commonservice.common.model.dto.UserResponseDTO;
 import com.mdtlabs.coreplatform.commonservice.common.model.dto.VillageDTO;
 import com.mdtlabs.coreplatform.commonservice.common.model.entity.HealthFacility;
 import com.mdtlabs.coreplatform.commonservice.common.model.entity.PatientTransfer;
@@ -92,6 +95,8 @@ import org.springframework.web.bind.annotation.RequestBody;
 @Service
 public class PatientServiceImpl implements PatientService {
 
+    private static final List<String> USER_LINKED_VILLAGE_ROLES = List.of(ROLE_PROGRAM_ORGANIZER, ROLE_FIELD_ORGANIZER);
+
     private final FhirServiceApiInterface fhirServiceApiInterface;
 
     private final AdminServiceApiInterface adminServiceApiInterface;
@@ -144,8 +149,11 @@ public class PatientServiceImpl implements PatientService {
         }
         if (Constants.NON_COMMUNITY.equalsIgnoreCase(patientRequestDTO.getAppType())) {
             setNonCommunityVillageIds(patientRequestDTO);
+        } else if (isUserLinkedVillageRole()) {
+            // PO/FO are scoped to the villages they themselves are individually linked to (user_village).
+            patientRequestDTO.setVillageIds(getUserLinkedVillageIds());
         } else {
-            // Community users are scoped to the villages linked to their health facility.
+            // Other community roles (e.g. CHCP) are scoped to the villages linked to their health facility.
             patientRequestDTO.setVillageIds(getCommunityUserVillageIds(patientRequestDTO.getTenantId()));
         }
         return fhirServiceApiInterface.searchPatient(CommonUtil.getAuthToken(), CommonUtil.getClient(), patientRequestDTO);
@@ -210,6 +218,43 @@ public class PatientServiceImpl implements PatientService {
                 .map(RoleDTO::getName)
                 .filter(Objects::nonNull)
                 .anyMatch(NON_COMMUNITY_ROLES::contains);
+    }
+
+    /**
+     * PO/FO are scoped to the villages they are individually linked to (user_village),
+     * not their facility's villages — unlike other community roles (e.g. CHCP).
+     *
+     * @return true if the logged-in user holds the PO or FO role
+     */
+    private boolean isUserLinkedVillageRole() {
+        UserContextDTO user = UserContextHolder.getUserDto();
+        if (Objects.isNull(user) || Objects.isNull(user.getRoles())) {
+            return false;
+        }
+        return user.getRoles().stream()
+                .map(RoleDTO::getName)
+                .filter(Objects::nonNull)
+                .anyMatch(USER_LINKED_VILLAGE_ROLES::contains);
+    }
+
+    /**
+     * Resolves the village ids linked directly to the logged-in user (user_village),
+     * for PO/FO search scoping.
+     *
+     * @return the logged-in user's linked village ids, or an empty list when unavailable
+     */
+    private List<Long> getUserLinkedVillageIds() {
+        UserContextDTO user = UserContextHolder.getUserDto();
+        if (Objects.isNull(user) || Objects.isNull(user.getId())) {
+            return List.of();
+        }
+        ResponseEntity<UserResponseDTO> response = userServiceApiInterface
+                .getUserVillages(CommonUtil.getAuthToken(), CommonUtil.getClient(), user.getId());
+        UserResponseDTO userResponseDTO = Objects.nonNull(response) ? response.getBody() : null;
+        if (Objects.isNull(userResponseDTO) || Objects.isNull(userResponseDTO.getVillages())) {
+            return List.of();
+        }
+        return userResponseDTO.getVillages().stream().map(VillageDTO::getId).toList();
     }
 
     /**
