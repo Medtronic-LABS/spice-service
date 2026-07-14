@@ -60,4 +60,6 @@ public class MedicalReviewCreateDTO {
 
     private Date nextMedicalReviewDate;
 
+    private String patientStatus;
+
 }

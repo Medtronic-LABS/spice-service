@@ -1132,6 +1132,11 @@ public class MedicalReviewServiceImpl implements MedicalReviewService {
         ncdMedicalReviewDTO.setVillageId(request.getVillageId());
         ncdMedicalReviewDTO.setIsPregnant(request.getIsPregnant());
         ncdMedicalReviewDTO.setNextMedicalReviewDate(request.getNextMedicalReviewDate());
+        ncdMedicalReviewDTO.setPatientStatus(request.getPatientStatus());
+        if (Objects.nonNull(request.getSymptomsLog())) {
+            ncdMedicalReviewDTO.setCompliance(request.getSymptomsLog().getCompliance());
+            ncdMedicalReviewDTO.setHasSymptoms(request.getSymptomsLog().getHasSymptoms());
+        }
         return ncdMedicalReviewDTO;
     }
 

@@ -184,6 +184,10 @@ public class PatientDetailsDTO {
 
     private Date lastReviewDate;
 
+    private String compliance;
+
+    private Boolean hasSymptoms;
+
     private ConfirmDiagnosisDTO confirmDiagnosis;
 
     private Boolean isReferred;

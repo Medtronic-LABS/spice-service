@@ -29,6 +29,10 @@ public class NCDMedicalReviewDTO  {
 
 	private String patientStatus;
 
+	private String compliance;
+
+	private Boolean hasSymptoms;
+
 	private ProvenanceDTO provenance;
 
 	private String memberReference;
