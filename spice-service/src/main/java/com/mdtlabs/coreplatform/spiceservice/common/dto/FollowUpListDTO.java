@@ -32,6 +32,8 @@ public class FollowUpListDTO {
     private Date assessmentDate;
     private Date nextMedicalReviewDate;
     private String nationalId;
+    private String identityType;
+    private String identityValue;
     private String address;
     private List<String> comorbidities;
     private List<String> otherComorbidities;
