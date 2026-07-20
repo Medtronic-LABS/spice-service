@@ -408,6 +408,9 @@ public class Constants {
     public static final String DATE_FORMAT = "yyyy-MM-dd HH:mm:ss";
     public static final String MEDICAL_REVIEW_DATE_FORMAT = "yyyy-MM-dd'T'HH:mm:ss";
     public static final String LOST_TO_FOLLOW_UP = "LOST_TO_FOLLOW_UP";
+    public static final String OVERDUE = "OVERDUE";
+    public static final String MISSED_VISIT = "MISSED_VISIT";
+    public static final String LTF = "LTF";
     public static final String ASSESSMENT_COMPLETED = "ASSESSMENT_COMPLETED";
     public static final String MINIMAL = "Minimal";
     public static final String MILD = "Mild";

@@ -308,7 +308,7 @@ public class PatientServiceImpl implements PatientService {
                 CommonUtil.getAuthToken(), CommonUtil.getClient(), patientRequestDTO);
         if (Objects.nonNull(response) && Objects.nonNull(response.getData()) && !response.getData().isEmpty()) {
             response.getData().forEach(this::ensureEncounterIdOnFollowUp);
-            enrichFollowUpListWithCallRegister(response.getData());
+            enrichFollowUpListWithCallRegister(response.getData(), patientRequestDTO.getFollowUpType());
         }
         return response;
     }
@@ -322,7 +322,76 @@ public class PatientServiceImpl implements PatientService {
         }
     }
 
-    private void enrichFollowUpListWithCallRegister(List<FollowUpListDTO> followUpList) {
+    private void enrichFollowUpListWithCallRegister(List<FollowUpListDTO> followUpList, String followUpType) {
+        AppointmentType appointmentType = resolveCallRegisterAppointmentType(followUpType);
+        if (isMemberBasedCallRegisterFollowUp(followUpType)) {
+            enrichFollowUpListWithMemberCallRegister(followUpList, appointmentType);
+            return;
+        }
+        enrichFollowUpListWithEncounterCallRegister(followUpList, appointmentType);
+    }
+
+    private boolean isMemberBasedCallRegisterFollowUp(String followUpType) {
+        return Constants.OVERDUE.equalsIgnoreCase(followUpType)
+                || Constants.MISSED_VISIT.equalsIgnoreCase(followUpType)
+                || Constants.LTF.equalsIgnoreCase(followUpType);
+    }
+
+    private AppointmentType resolveCallRegisterAppointmentType(String followUpType) {
+        if (Constants.OVERDUE.equalsIgnoreCase(followUpType)
+                || Constants.MISSED_VISIT.equalsIgnoreCase(followUpType)) {
+            return AppointmentType.NON_COMMUNITY_MEDICAL_REVIEW;
+        }
+        if (Constants.LTF.equalsIgnoreCase(followUpType)) {
+            return AppointmentType.LOST_TO_FOLLOW_UP;
+        }
+        return AppointmentType.REFERRED;
+    }
+
+    private void enrichFollowUpListWithMemberCallRegister(List<FollowUpListDTO> followUpList,
+            AppointmentType appointmentType) {
+        List<String> memberIds = followUpList.stream()
+                .map(FollowUpListDTO::getMemberId)
+                .filter(Objects::nonNull)
+                .map(String::trim)
+                .filter(memberId -> !memberId.isEmpty())
+                .distinct()
+                .toList();
+
+        if (memberIds.isEmpty()) {
+            return;
+        }
+
+        List<CallRegister> callRegisters = callRegisterRepository
+                .findByMemberIdInAndTypeAndIsDeletedFalseAndIsCompletedFalse(memberIds, appointmentType);
+        if (callRegisters.isEmpty()) {
+            return;
+        }
+
+        Map<String, CallRegister> callRegisterByMemberId = new HashMap<>();
+        callRegisters.forEach(callRegister -> {
+            if (Objects.isNull(callRegister.getMemberId()) || callRegister.getMemberId().isBlank()) {
+                return;
+            }
+            CallRegister existing = callRegisterByMemberId.get(callRegister.getMemberId());
+            if (Objects.isNull(existing) || isNewerCallRegister(callRegister, existing)) {
+                callRegisterByMemberId.put(callRegister.getMemberId(), callRegister);
+            }
+        });
+
+        followUpList.forEach(followUp -> {
+            if (Objects.isNull(followUp.getMemberId()) || followUp.getMemberId().isBlank()) {
+                return;
+            }
+            CallRegister callRegister = callRegisterByMemberId.get(followUp.getMemberId());
+            if (Objects.nonNull(callRegister)) {
+                applyCallRegisterToFollowUp(followUp, callRegister);
+            }
+        });
+    }
+
+    private void enrichFollowUpListWithEncounterCallRegister(List<FollowUpListDTO> followUpList,
+            AppointmentType appointmentType) {
         List<String> encounterIds = followUpList.stream()
                 .map(FollowUpListDTO::getEncounterId)
                 .filter(Objects::nonNull)
@@ -336,7 +405,7 @@ public class PatientServiceImpl implements PatientService {
         }
 
         List<CallRegister> callRegisters = callRegisterRepository
-                .findByEncounterIdInAndTypeAndIsDeletedFalse(encounterIds, AppointmentType.REFERRED);
+                .findByEncounterIdInAndTypeAndIsDeletedFalse(encounterIds, appointmentType);
         if (callRegisters.isEmpty()) {
             return;
         }

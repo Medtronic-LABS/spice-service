@@ -31,6 +31,8 @@ public class FollowUpListDTO {
     private Integer retryAttempts;
     private Date assessmentDate;
     private Date nextMedicalReviewDate;
+    private Date nextBpAssessmentDate;
+    private Date nextBgAssessmentDate;
     private String nationalId;
     private String identityType;
     private String identityValue;

@@ -882,6 +882,44 @@ class PatientServiceTest {
     }
 
     @Test
+    void getFollowUpListByUnionIds_overdueFollowUpType_enrichesCallRegisterByMemberId() {
+        TestDataProvider.init();
+        TestDataProvider.getStaticMock();
+        ReflectionTestUtils.setField(patientService, "followUpCallAttempts", 5);
+
+        PatientRequestDTO request = new PatientRequestDTO();
+        request.setUnionId(List.of(41L));
+        request.setFollowUpType(Constants.OVERDUE);
+
+        FollowUpListDTO followUp = new FollowUpListDTO();
+        followUp.setMemberId("498764");
+        ResponseListDTO<FollowUpListDTO> fhirResponse = new ResponseListDTO<>(List.of(followUp), 1L);
+
+        CallRegister callRegister = new CallRegister();
+        callRegister.setId(300L);
+        callRegister.setMemberId("498764");
+        callRegister.setAttempts(1);
+        callRegister.setIsCompleted(false);
+        callRegister.setIsInitiated(true);
+
+        when(fhirServiceApiInterface.getFollowUpListByUnionIds(CommonUtil.getAuthToken(), CommonUtil.getClient(),
+                request)).thenReturn(fhirResponse);
+        when(callRegisterRepository.findByMemberIdInAndTypeAndIsDeletedFalseAndIsCompletedFalse(List.of("498764"),
+                AppointmentType.NON_COMMUNITY_MEDICAL_REVIEW)).thenReturn(List.of(callRegister));
+
+        ResponseListDTO<FollowUpListDTO> response = patientService.getFollowUpListByUnionIds(request);
+
+        FollowUpListDTO enriched = response.getData().get(0);
+        Assertions.assertEquals(300L, enriched.getCallRegisterId());
+        Assertions.assertTrue(enriched.getCallInitiated());
+        Assertions.assertEquals(4, enriched.getRetryAttempts());
+        verify(callRegisterRepository).findByMemberIdInAndTypeAndIsDeletedFalseAndIsCompletedFalse(List.of("498764"),
+                AppointmentType.NON_COMMUNITY_MEDICAL_REVIEW);
+        verify(callRegisterRepository, never()).findByEncounterIdInAndTypeAndIsDeletedFalse(any(), any());
+        TestDataProvider.cleanUp();
+    }
+
+    @Test
     void getFollowUpListByUnionIds_setsEncounterIdFromScreeningLogIdWhenMissing() {
         TestDataProvider.init();
         TestDataProvider.getStaticMock();
