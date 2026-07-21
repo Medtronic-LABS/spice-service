@@ -188,6 +188,8 @@ public class PatientDetailsDTO {
 
     private Boolean hasSymptoms;
 
+    private List<String> symptoms;
+
     private ConfirmDiagnosisDTO confirmDiagnosis;
 
     private Boolean isReferred;
