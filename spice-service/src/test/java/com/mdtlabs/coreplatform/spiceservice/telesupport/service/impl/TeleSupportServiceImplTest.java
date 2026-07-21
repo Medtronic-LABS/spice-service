@@ -1,0 +1,152 @@
+package com.mdtlabs.coreplatform.spiceservice.telesupport.service.impl;
+
+import java.util.Date;
+import java.util.List;
+import java.util.Map;
+
+import org.junit.jupiter.api.Assertions;
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.extension.ExtendWith;
+import org.mockito.ArgumentCaptor;
+import org.mockito.InjectMocks;
+import org.mockito.Mock;
+import org.mockito.junit.jupiter.MockitoExtension;
+
+import com.mdtlabs.coreplatform.commonservice.common.exception.BadRequestException;
+import com.mdtlabs.coreplatform.commonservice.common.model.entity.HealthFacility;
+import com.mdtlabs.coreplatform.spiceservice.apiinterface.AdminServiceApiInterface;
+import com.mdtlabs.coreplatform.spiceservice.apiinterface.FhirServiceApiInterface;
+import com.mdtlabs.coreplatform.spiceservice.apiinterface.UserServiceApiInterface;
+import com.mdtlabs.coreplatform.spiceservice.common.Constants;
+import com.mdtlabs.coreplatform.spiceservice.common.dto.AssessmentHistoryItemDTO;
+import com.mdtlabs.coreplatform.spiceservice.common.dto.FollowUpDTO;
+import com.mdtlabs.coreplatform.spiceservice.common.dto.FollowUpDetailDTO;
+import com.mdtlabs.coreplatform.spiceservice.common.dto.HouseholdMemberDTO;
+import com.mdtlabs.coreplatform.spiceservice.common.dto.PatientDetailsDTO;
+import com.mdtlabs.coreplatform.spiceservice.common.dto.PatientDTO;
+import com.mdtlabs.coreplatform.spiceservice.common.dto.PrescriptionDTO;
+import com.mdtlabs.coreplatform.spiceservice.common.dto.TeleSupportPatientRecordDTO;
+import com.mdtlabs.coreplatform.spiceservice.common.enumeration.AppointmentType;
+import com.mdtlabs.coreplatform.spiceservice.common.enumeration.CallStatus;
+import com.mdtlabs.coreplatform.spiceservice.common.TestDataProvider;
+import com.mdtlabs.coreplatform.spiceservice.followup.service.FollowUpService;
+import com.mdtlabs.coreplatform.spiceservice.prescription.service.PrescriptionService;
+
+import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.anyString;
+import static org.mockito.Mockito.verify;
+import static org.mockito.Mockito.when;
+
+@ExtendWith(MockitoExtension.class)
+class TeleSupportServiceImplTest {
+
+    private static final Long PATIENT_TRACK_ID = 1285L;
+
+    @Mock
+    private FhirServiceApiInterface fhirServiceApiInterface;
+
+    @Mock
+    private AdminServiceApiInterface adminServiceApiInterface;
+
+    @Mock
+    private UserServiceApiInterface userServiceApiInterface;
+
+    @Mock
+    private FollowUpService followUpService;
+
+    @Mock
+    private PrescriptionService prescriptionService;
+
+    @InjectMocks
+    private TeleSupportServiceImpl teleSupportService;
+
+    @Test
+    void getPatientRecord_nullPatientTrackId_throwsBadRequest() {
+        Assertions.assertThrows(BadRequestException.class, () -> teleSupportService.getPatientRecord(null));
+    }
+
+    @Test
+    void getPatientRecord_aggregatesBioClinicalAndCallData() {
+        TestDataProvider.init();
+        TestDataProvider.getStaticMock();
+        try {
+            HouseholdMemberDTO member = new HouseholdMemberDTO();
+            member.setId("1285");
+            member.setName("AFRUZA AKHTER");
+            member.setPhoneNumber("1916959328");
+            member.setGender("female");
+            member.setPatientReference("Patient/abc");
+
+            PatientDetailsDTO patientDetails = new PatientDetailsDTO();
+            patientDetails.setFirstName("AFRUZA");
+            patientDetails.setLastName("AKHTER");
+            patientDetails.setBmi(25.57);
+            patientDetails.setReferredReasons(List.of("BG"));
+            patientDetails.setPatientReference("Patient/abc");
+
+            AssessmentHistoryItemDTO screening = new AssessmentHistoryItemDTO();
+            screening.setServiceProvided("SCREENED");
+            screening.setVisitDate(new Date());
+            screening.setServiceProvidedByName("CHCP CC");
+            screening.setServiceProvidedByRole("COMMUNITY_HEALTH_CARE_PROVIDER");
+            screening.setObservations(Map.of("bp", "90/70", "bg", "8.0 mmol/L", "bgType", "rbs"));
+
+            AssessmentHistoryItemDTO medicalReview = new AssessmentHistoryItemDTO();
+            medicalReview.setServiceProvided("ncdmedicalreview");
+            medicalReview.setVisitDate(new Date());
+            medicalReview.setServiceProvidedByName("CHCP CC");
+            medicalReview.setServiceProvidedByRole("COMMUNITY_HEALTH_CARE_PROVIDER");
+            medicalReview.setObservations(Map.of("bp", "120/80", "bg", "6.0 mmol/L"));
+            medicalReview.setEncounterId("encounter-1");
+
+            PrescriptionDTO prescription = new PrescriptionDTO();
+            prescription.setEncounterId("encounter-1");
+            prescription.setMedicationName("Metformin");
+
+            FollowUpDetailDTO callDetail = new FollowUpDetailDTO();
+            callDetail.setCallDate(new Date());
+            callDetail.setStatus(CallStatus.SUCCESSFUL);
+            callDetail.setCalledByUserFullName("Nurse Rahman");
+            callDetail.setCalledByUserRole("NURSE");
+            callDetail.setDuration(3.5);
+            callDetail.setIsWillingToVisitUHC(true);
+
+            FollowUpDTO followUp = new FollowUpDTO();
+            followUp.setType(AppointmentType.NON_COMMUNITY_MEDICAL_REVIEW);
+            followUp.setFollowUpDetails(List.of(callDetail));
+
+            HealthFacility healthFacility = new HealthFacility();
+            healthFacility.setName("Aditmari UHC");
+
+            when(fhirServiceApiInterface.getHouseholdMemberById(anyString(), anyString(), any()))
+                    .thenReturn(member);
+            when(fhirServiceApiInterface.searchPatientDetails(anyString(), anyString(), any()))
+                    .thenReturn(patientDetails);
+            when(fhirServiceApiInterface.getMemberAssessmentHistory(anyString(), anyString(), any()))
+                    .thenReturn(List.of(screening, medicalReview));
+            when(followUpService.getFollowUpsByMemberId("1285")).thenReturn(List.of(followUp));
+            when(prescriptionService.getPrescriptions(any())).thenReturn(List.of(prescription));
+            when(adminServiceApiInterface.getHealthFacilitiy(anyString(), any(), any())).thenReturn(healthFacility);
+
+            TeleSupportPatientRecordDTO patientRecord = teleSupportService.getPatientRecord(PATIENT_TRACK_ID);
+
+            ArgumentCaptor<PatientDTO> patientCaptor = ArgumentCaptor.forClass(PatientDTO.class);
+            verify(fhirServiceApiInterface).searchPatientDetails(anyString(), anyString(), patientCaptor.capture());
+            Assertions.assertEquals("1285", patientCaptor.getValue().getId());
+            Assertions.assertEquals(Constants.ASSESSMENT, patientCaptor.getValue().getType());
+
+            Assertions.assertNotNull(patientRecord.getBioData());
+            Assertions.assertEquals("AFRUZA", patientRecord.getBioData().getFirstName());
+            Assertions.assertEquals("BG", patientRecord.getBioData().getReferredReason());
+            Assertions.assertEquals("Aditmari UHC", patientRecord.getBioData().getUpazilaName());
+            Assertions.assertEquals(Integer.valueOf(90), patientRecord.getBioData().getLatestScreeningAvgSystolic());
+            Assertions.assertEquals(1, patientRecord.getLastTenClinicalInformation().size());
+            Assertions.assertEquals("120/80 mmHg", patientRecord.getLastTenClinicalInformation().get(0).getBloodPressure());
+            Assertions.assertEquals(List.of("Metformin"), patientRecord.getLastTenClinicalInformation().get(0).getMedications());
+            Assertions.assertEquals(1, patientRecord.getLastTenCallInformation().size());
+            Assertions.assertEquals("Nurse Rahman", patientRecord.getLastTenCallInformation().get(0).getCalledBy());
+        } finally {
+            TestDataProvider.cleanUp();
+        }
+    }
+}

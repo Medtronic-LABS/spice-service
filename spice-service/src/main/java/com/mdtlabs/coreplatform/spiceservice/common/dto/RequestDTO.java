@@ -147,6 +147,9 @@ public class RequestDTO {
 
     private BioDataDTO bioData;
 
+    /** Tele Support follow-up list id (RelatedPerson FHIR id). */
+    private Long patientTrackId;
+
     public RequestDTO(ProvenanceDTO provenance, String memberId, String signatureUrl) {
         this.provenance = provenance;
         this.memberId = memberId;

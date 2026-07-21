@@ -1,0 +1,707 @@
+package com.mdtlabs.coreplatform.spiceservice.telesupport.service.impl;
+
+import java.util.ArrayList;
+import java.util.Calendar;
+import java.util.Comparator;
+import java.util.Date;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
+import java.util.Objects;
+import java.util.concurrent.CompletableFuture;
+import java.util.stream.Collectors;
+import java.util.stream.Stream;
+
+import org.springframework.http.ResponseEntity;
+import org.springframework.stereotype.Service;
+
+import com.mdtlabs.coreplatform.commonservice.common.CommonUtil;
+import com.mdtlabs.coreplatform.commonservice.common.exception.BadRequestException;
+import com.mdtlabs.coreplatform.commonservice.common.exception.DataNotFoundException;
+import com.mdtlabs.coreplatform.commonservice.common.logger.Logger;
+import com.mdtlabs.coreplatform.commonservice.common.model.dto.UserFhirSummaryDTO;
+import com.mdtlabs.coreplatform.commonservice.common.model.dto.VillageDTO;
+import com.mdtlabs.coreplatform.commonservice.common.model.entity.HealthFacility;
+import com.mdtlabs.coreplatform.commonservice.common.util.DateUtil;
+import com.mdtlabs.coreplatform.spiceservice.apiinterface.AdminServiceApiInterface;
+import com.mdtlabs.coreplatform.spiceservice.apiinterface.FhirServiceApiInterface;
+import com.mdtlabs.coreplatform.spiceservice.apiinterface.UserServiceApiInterface;
+import com.mdtlabs.coreplatform.spiceservice.common.Constants;
+import com.mdtlabs.coreplatform.spiceservice.common.dto.AssessmentHistoryItemDTO;
+import com.mdtlabs.coreplatform.spiceservice.common.dto.FollowUpDTO;
+import com.mdtlabs.coreplatform.spiceservice.common.dto.FollowUpDetailDTO;
+import com.mdtlabs.coreplatform.spiceservice.common.dto.HouseholdMemberDTO;
+import com.mdtlabs.coreplatform.spiceservice.common.dto.PatientDTO;
+import com.mdtlabs.coreplatform.spiceservice.common.dto.PatientDetailsDTO;
+import com.mdtlabs.coreplatform.spiceservice.common.dto.PrescriptionDTO;
+import com.mdtlabs.coreplatform.spiceservice.common.dto.RequestDTO;
+import com.mdtlabs.coreplatform.spiceservice.common.dto.TeleSupportBioDataDTO;
+import com.mdtlabs.coreplatform.spiceservice.common.dto.TeleSupportCallInfoDTO;
+import com.mdtlabs.coreplatform.spiceservice.common.dto.TeleSupportClinicalInfoDTO;
+import com.mdtlabs.coreplatform.spiceservice.common.dto.TeleSupportPatientRecordDTO;
+import com.mdtlabs.coreplatform.spiceservice.common.dto.HealthFacilityDTO.ChiefdomDTO;
+import com.mdtlabs.coreplatform.spiceservice.common.enumeration.AppointmentType;
+import com.mdtlabs.coreplatform.spiceservice.common.enumeration.CallStatus;
+import com.mdtlabs.coreplatform.spiceservice.followup.service.FollowUpService;
+import com.mdtlabs.coreplatform.spiceservice.prescription.service.PrescriptionService;
+import com.mdtlabs.coreplatform.spiceservice.telesupport.service.TeleSupportService;
+
+/**
+ * Aggregates Tele Support patient record data from FHIR and spice-service call register tables.
+ */
+@Service
+public class TeleSupportServiceImpl implements TeleSupportService {
+
+    private static final int CLINICAL_HISTORY_LIMIT = 10;
+
+    private static final int CALL_HISTORY_LIMIT = 10;
+
+    /** Single FHIR page — enough to pick 10 clinical rows plus latest screening. */
+    private static final int ASSESSMENT_HISTORY_FETCH_LIMIT = 20;
+
+    private static final String BP_OBSERVATION_KEY = "bp";
+
+    private static final String BG_OBSERVATION_KEY = "bg";
+
+    private static final String NCD_MEDICAL_REVIEW_ENCOUNTER_TYPE = "ncdmedicalreview";
+
+    private static final String MEDICAL_REVIEW_VISIT_ENCOUNTER_TYPE = "medicalreviewvisit";
+
+    /** Only recent prescriptions are needed for the last 10 clinical visits. */
+    private static final int PRESCRIPTION_FETCH_LIMIT = 50;
+
+    private final FhirServiceApiInterface fhirServiceApiInterface;
+
+    private final AdminServiceApiInterface adminServiceApiInterface;
+
+    private final UserServiceApiInterface userServiceApiInterface;
+
+    private final FollowUpService followUpService;
+
+    private final PrescriptionService prescriptionService;
+
+    public TeleSupportServiceImpl(FhirServiceApiInterface fhirServiceApiInterface,
+            AdminServiceApiInterface adminServiceApiInterface,
+            UserServiceApiInterface userServiceApiInterface,
+            FollowUpService followUpService,
+            PrescriptionService prescriptionService) {
+        this.fhirServiceApiInterface = fhirServiceApiInterface;
+        this.adminServiceApiInterface = adminServiceApiInterface;
+        this.userServiceApiInterface = userServiceApiInterface;
+        this.followUpService = followUpService;
+        this.prescriptionService = prescriptionService;
+    }
+
+    @Override
+    public TeleSupportPatientRecordDTO getPatientRecord(Long patientTrackId) {
+        if (Objects.isNull(patientTrackId)) {
+            throw new BadRequestException(3000);
+        }
+        String memberId = String.valueOf(patientTrackId);
+        String authToken = CommonUtil.getAuthToken();
+        String client = CommonUtil.getClient();
+
+        HouseholdMemberDTO member = fetchMemberById(memberId, authToken, client);
+
+        CompletableFuture<PatientDetailsDTO> patientDetailsFuture = CompletableFuture.supplyAsync(
+                () -> fetchPatientDetails(memberId, authToken, client));
+        CompletableFuture<List<AssessmentHistoryItemDTO>> assessmentHistoryFuture = CompletableFuture.supplyAsync(
+                () -> fetchAssessmentHistory(memberId, authToken, client));
+        CompletableFuture<List<TeleSupportCallInfoDTO>> callsFuture = CompletableFuture.supplyAsync(
+                () -> buildLastTenCalls(memberId));
+
+        PatientDetailsDTO patientDetails = patientDetailsFuture.join();
+        List<AssessmentHistoryItemDTO> assessmentHistory = assessmentHistoryFuture.join();
+        List<TeleSupportCallInfoDTO> calls = callsFuture.join();
+        Map<String, List<String>> medicationsByEncounter = buildMedicationsByEncounter(member, patientDetails);
+
+        TeleSupportPatientRecordDTO patientRecord = new TeleSupportPatientRecordDTO();
+        patientRecord.setBioData(buildBioData(member, patientDetails, assessmentHistory, authToken, client));
+        patientRecord.setLastTenClinicalInformation(buildLastTenClinical(assessmentHistory, medicationsByEncounter));
+        patientRecord.setLastTenCallInformation(calls);
+        return patientRecord;
+    }
+
+    private HouseholdMemberDTO fetchMemberById(String memberId, String authToken, String client) {
+        RequestDTO memberRequest = new RequestDTO();
+        memberRequest.setMemberId(memberId);
+        HouseholdMemberDTO member = fhirServiceApiInterface.getHouseholdMemberById(authToken, client, memberRequest);
+        if (Objects.isNull(member)) {
+            throw new DataNotFoundException(1007);
+        }
+        return member;
+    }
+
+    private PatientDetailsDTO fetchPatientDetails(String memberId, String authToken, String client) {
+        PatientDTO patientDTO = new PatientDTO();
+        patientDTO.setId(memberId);
+        patientDTO.setType(Constants.ASSESSMENT);
+        return fhirServiceApiInterface.searchPatientDetails(authToken, client, patientDTO);
+    }
+
+    /**
+     * Fetches a single page of assessment history directly from fhir-mapper.
+     * Avoids {@code PatientService.getMemberAssessmentHistory}, which paginates through the
+     * member's entire encounter history.
+     */
+    private List<AssessmentHistoryItemDTO> fetchAssessmentHistory(String memberId, String authToken, String client) {
+        RequestDTO historyRequest = new RequestDTO();
+        historyRequest.setMemberId(memberId);
+        historyRequest.setSkip(Constants.ZERO);
+        historyRequest.setLimit(ASSESSMENT_HISTORY_FETCH_LIMIT);
+        List<AssessmentHistoryItemDTO> history = fhirServiceApiInterface.getMemberAssessmentHistory(
+                authToken, client, historyRequest);
+        if (Objects.isNull(history) || history.isEmpty()) {
+            return List.of();
+        }
+        enrichServiceProviderDetails(history, authToken, client);
+        return history;
+    }
+
+    private void enrichServiceProviderDetails(List<AssessmentHistoryItemDTO> items, String authToken, String client) {
+        List<String> practitionerIds = items.stream()
+                .map(AssessmentHistoryItemDTO::getPractitionerId)
+                .filter(id -> Objects.nonNull(id) && !id.isBlank())
+                .distinct()
+                .toList();
+        if (practitionerIds.isEmpty()) {
+            return;
+        }
+        ResponseEntity<List<UserFhirSummaryDTO>> response = userServiceApiInterface.getUsersByFhirIds(
+                authToken, client, practitionerIds);
+        if (Objects.isNull(response)) {
+            return;
+        }
+        List<UserFhirSummaryDTO> users = response.getBody();
+        if (Objects.isNull(users) || users.isEmpty()) {
+            return;
+        }
+        Map<String, UserFhirSummaryDTO> usersByFhirId = users.stream()
+                .filter(user -> Objects.nonNull(user.getFhirId()))
+                .collect(Collectors.toMap(UserFhirSummaryDTO::getFhirId, user -> user, (left, right) -> left));
+        for (AssessmentHistoryItemDTO item : items) {
+            UserFhirSummaryDTO user = usersByFhirId.get(item.getPractitionerId());
+            if (Objects.nonNull(user)) {
+                item.setServiceProvidedByName(buildServiceProviderName(user));
+                item.setServiceProvidedByRole(user.getRoleName());
+            }
+        }
+    }
+
+    private String buildServiceProviderName(UserFhirSummaryDTO user) {
+        return Stream.of(user.getFirstName(), user.getLastName())
+                .filter(name -> Objects.nonNull(name) && !name.isBlank())
+                .collect(Collectors.joining(" "));
+    }
+
+    private Map<String, List<String>> buildMedicationsByEncounter(HouseholdMemberDTO member,
+            PatientDetailsDTO patientDetails) {
+        String patientReference = resolvePatientReference(member, patientDetails);
+        if (Objects.isNull(patientReference) || patientReference.isBlank()) {
+            return Map.of();
+        }
+        RequestDTO prescriptionRequest = new RequestDTO();
+        prescriptionRequest.setPatientReference(patientReference);
+        prescriptionRequest.setIsActive(Boolean.TRUE);
+        prescriptionRequest.setLimit(PRESCRIPTION_FETCH_LIMIT);
+        List<PrescriptionDTO> prescriptions = prescriptionService.getPrescriptions(prescriptionRequest);
+        if (Objects.isNull(prescriptions) || prescriptions.isEmpty()) {
+            return Map.of();
+        }
+        Map<String, List<String>> medicationsByEncounter = new HashMap<>();
+        for (PrescriptionDTO prescription : prescriptions) {
+            if (Objects.isNull(prescription.getEncounterId())
+                    || Objects.isNull(prescription.getMedicationName())
+                    || prescription.getMedicationName().isBlank()) {
+                continue;
+            }
+            medicationsByEncounter
+                    .computeIfAbsent(prescription.getEncounterId(), key -> new ArrayList<>())
+                    .add(prescription.getMedicationName());
+        }
+        return medicationsByEncounter;
+    }
+
+    private String resolvePatientReference(HouseholdMemberDTO member, PatientDetailsDTO patientDetails) {
+        if (Objects.nonNull(patientDetails) && Objects.nonNull(patientDetails.getPatientReference())
+                && !patientDetails.getPatientReference().isBlank()) {
+            return patientDetails.getPatientReference();
+        }
+        if (Objects.nonNull(member.getPatientReference()) && !member.getPatientReference().isBlank()) {
+            return member.getPatientReference();
+        }
+        return member.getPatientId();
+    }
+
+    private TeleSupportBioDataDTO buildBioData(HouseholdMemberDTO member, PatientDetailsDTO patientDetails,
+            List<AssessmentHistoryItemDTO> assessmentHistory, String authToken, String client) {
+        TeleSupportBioDataDTO bioData = new TeleSupportBioDataDTO();
+        applyDemographics(bioData, member, patientDetails);
+        applyLocation(bioData, member, patientDetails, authToken, client);
+        applyClinicalSummary(bioData, patientDetails);
+        applyLatestScreening(bioData, patientDetails, assessmentHistory);
+        return bioData;
+    }
+
+    private void applyDemographics(TeleSupportBioDataDTO bioData, HouseholdMemberDTO member,
+            PatientDetailsDTO patientDetails) {
+        if (Objects.nonNull(patientDetails)) {
+            bioData.setFirstName(patientDetails.getFirstName());
+            bioData.setLastName(patientDetails.getLastName());
+            bioData.setGender(formatGender(patientDetails.getGender()));
+            bioData.setDateOfBirth(patientDetails.getDateOfBirth());
+            if (Objects.nonNull(patientDetails.getDateOfBirth())) {
+                bioData.setAge(patientDetails.getAge());
+            }
+            bioData.setMobileNumber(patientDetails.getPhoneNumber());
+            bioData.setAddress(patientDetails.getLandmark());
+        } else {
+            applyNameFromFullName(bioData, member.getName());
+            bioData.setGender(formatGender(member.getGender()));
+            bioData.setDateOfBirth(member.getDateOfBirth());
+            bioData.setMobileNumber(member.getPhoneNumber());
+        }
+        if (Objects.isNull(bioData.getFirstName())) {
+            applyNameFromFullName(bioData, member.getName());
+        }
+        if (Objects.isNull(bioData.getMobileNumber())) {
+            bioData.setMobileNumber(member.getPhoneNumber());
+        }
+        if (Objects.isNull(bioData.getDateOfBirth())) {
+            bioData.setDateOfBirth(member.getDateOfBirth());
+        }
+        if (Objects.isNull(bioData.getGender())) {
+            bioData.setGender(formatGender(member.getGender()));
+        }
+        if (Objects.isNull(bioData.getAge()) && Objects.nonNull(bioData.getDateOfBirth())) {
+            bioData.setAge(computeAge(bioData.getDateOfBirth()));
+        }
+    }
+
+    private void applyLocation(TeleSupportBioDataDTO bioData, HouseholdMemberDTO member,
+            PatientDetailsDTO patientDetails, String authToken, String client) {
+        String villageName = Objects.nonNull(patientDetails) && Objects.nonNull(patientDetails.getVillage())
+                ? patientDetails.getVillage()
+                : member.getVillage();
+        if (Objects.nonNull(member.getOtherVillage()) && !member.getOtherVillage().isBlank()) {
+            villageName = Objects.nonNull(villageName) && !villageName.isBlank()
+                    ? villageName + " - " + member.getOtherVillage()
+                    : member.getOtherVillage();
+        }
+        bioData.setVillageName(villageName);
+        resolveUnionAndUpazila(bioData, member, patientDetails, authToken, client);
+    }
+
+    private void resolveUnionAndUpazila(TeleSupportBioDataDTO bioData, HouseholdMemberDTO member,
+            PatientDetailsDTO patientDetails, String authToken, String client) {
+        try {
+            Long tenantId = CommonUtil.getTenantId();
+            CompletableFuture<String> upazilaFuture = CompletableFuture.supplyAsync(
+                    () -> fetchUpazilaName(authToken, tenantId));
+            CompletableFuture<String> unionFuture = CompletableFuture.supplyAsync(
+                    () -> fetchUnionName(authToken, client, member, patientDetails));
+            String upazilaName = upazilaFuture.join();
+            String unionName = unionFuture.join();
+            if (Objects.nonNull(upazilaName)) {
+                bioData.setUpazilaName(upazilaName);
+            }
+            if (Objects.nonNull(unionName)) {
+                bioData.setUnionName(unionName);
+            }
+        } catch (Exception exception) {
+            // Location enrichment is best-effort; core patient data must still return.
+            Logger.logError("Failed to resolve union/upazila for tele support patient record", exception);
+        }
+    }
+
+    private String fetchUpazilaName(String authToken, Long tenantId) {
+        if (Objects.isNull(tenantId)) {
+            return null;
+        }
+        HealthFacility healthFacility = adminServiceApiInterface.getHealthFacilitiy(authToken, tenantId, tenantId);
+        return Objects.nonNull(healthFacility) ? healthFacility.getName() : null;
+    }
+
+    private String fetchUnionName(String authToken, String client, HouseholdMemberDTO member,
+            PatientDetailsDTO patientDetails) {
+        Long villageId = parseLong(member.getVillageId());
+        if (Objects.isNull(villageId) && Objects.nonNull(patientDetails)
+                && Objects.nonNull(patientDetails.getVillageId())) {
+            villageId = parseLong(patientDetails.getVillageId());
+        }
+        if (Objects.isNull(villageId)) {
+            return null;
+        }
+        List<VillageDTO> villages = adminServiceApiInterface.getVillageByIds(authToken, client, List.of(villageId));
+        if (Objects.isNull(villages) || villages.isEmpty()) {
+            return null;
+        }
+        VillageDTO village = villages.get(Constants.ZERO);
+        if (Objects.isNull(village.getChiefdomId()) || Objects.isNull(village.getCountryId())) {
+            return null;
+        }
+        List<ChiefdomDTO> chiefdoms = adminServiceApiInterface.getChiefdomsByIds(
+                authToken, CommonUtil.getTenantId(), village.getCountryId(), List.of(village.getChiefdomId()));
+        if (Objects.isNull(chiefdoms) || chiefdoms.isEmpty()) {
+            return null;
+        }
+        return chiefdoms.get(Constants.ZERO).getName();
+    }
+
+    private void applyClinicalSummary(TeleSupportBioDataDTO bioData, PatientDetailsDTO patientDetails) {
+        if (Objects.isNull(patientDetails)) {
+            return;
+        }
+        bioData.setHeight(patientDetails.getHeight());
+        bioData.setWeight(patientDetails.getWeight());
+        bioData.setBmi(patientDetails.getBmi());
+        bioData.setLastVisitDate(patientDetails.getLastReviewDate());
+        bioData.setNextVisitDate(patientDetails.getNextMedicalReviewDate());
+        bioData.setDiagnosis(formatDiagnosis(patientDetails.getPatientConfirmDiagnosis()));
+        bioData.setCvdRisk(formatCvdRisk(patientDetails));
+        bioData.setReferredReason(formatReferredReason(patientDetails.getReferredReasons()));
+        bioData.setEnrolledDate(parseEnrollmentDate(patientDetails.getEnrollmentAt()));
+    }
+
+    private void applyLatestScreening(TeleSupportBioDataDTO bioData, PatientDetailsDTO patientDetails,
+            List<AssessmentHistoryItemDTO> assessmentHistory) {
+        AssessmentHistoryItemDTO latestScreening = findLatestScreeningEncounter(assessmentHistory);
+        if (Objects.nonNull(latestScreening)) {
+            bioData.setLatestScreeningDate(latestScreening.getVisitDate());
+            bioData.setLatestScreenedByName(latestScreening.getServiceProvidedByName());
+            bioData.setLatestScreenedByRole(latestScreening.getServiceProvidedByRole());
+            applyScreeningVitalsFromObservations(bioData, latestScreening.getObservations());
+        }
+        applyScreeningFallbacksFromPatientDetails(bioData, patientDetails);
+    }
+
+    private void applyScreeningFallbacksFromPatientDetails(TeleSupportBioDataDTO bioData,
+            PatientDetailsDTO patientDetails) {
+        if (Objects.isNull(patientDetails)) {
+            return;
+        }
+        if (Objects.isNull(bioData.getLatestScreeningDate())) {
+            bioData.setLatestScreeningDate(patientDetails.getGlucoseDateTime());
+        }
+        if (Objects.isNull(bioData.getLatestScreeningAvgSystolic())
+                && Objects.nonNull(patientDetails.getAvgSystolic())) {
+            bioData.setLatestScreeningAvgSystolic(patientDetails.getAvgSystolic().intValue());
+        }
+        if (Objects.isNull(bioData.getLatestScreeningAvgDiastolic())
+                && Objects.nonNull(patientDetails.getAvgDiastolic())) {
+            bioData.setLatestScreeningAvgDiastolic(patientDetails.getAvgDiastolic().intValue());
+        }
+        if (Objects.isNull(bioData.getLatestScreeningAvgPulse())
+                && Objects.nonNull(patientDetails.getAvgPulse())) {
+            bioData.setLatestScreeningAvgPulse(patientDetails.getAvgPulse().intValue());
+        }
+        if (Objects.isNull(bioData.getLatestScreeningGlucoseValue())) {
+            bioData.setLatestScreeningGlucoseValue(patientDetails.getGlucoseValue());
+        }
+        if (Objects.isNull(bioData.getLatestScreeningGlucoseType())) {
+            bioData.setLatestScreeningGlucoseType(patientDetails.getGlucoseType());
+        }
+        if (Objects.isNull(bioData.getLatestScreeningGlucoseUnit())) {
+            bioData.setLatestScreeningGlucoseUnit(patientDetails.getGlucoseUnit());
+        }
+    }
+
+    private List<TeleSupportClinicalInfoDTO> buildLastTenClinical(List<AssessmentHistoryItemDTO> assessmentHistory,
+            Map<String, List<String>> medicationsByEncounter) {
+        return selectClinicalHistory(assessmentHistory).stream()
+                .map(item -> toClinicalInfo(item, medicationsByEncounter))
+                .toList();
+    }
+
+    private List<AssessmentHistoryItemDTO> selectClinicalHistory(List<AssessmentHistoryItemDTO> assessmentHistory) {
+        List<AssessmentHistoryItemDTO> sortedHistory = assessmentHistory.stream()
+                .sorted(Comparator.comparing(AssessmentHistoryItemDTO::getVisitDate,
+                        Comparator.nullsLast(Comparator.reverseOrder())))
+                .toList();
+
+        List<AssessmentHistoryItemDTO> medicalReviews = sortedHistory.stream()
+                .filter(item -> isClinicalReviewEncounter(item.getServiceProvided()))
+                .limit(CLINICAL_HISTORY_LIMIT)
+                .toList();
+        if (!medicalReviews.isEmpty()) {
+            return medicalReviews;
+        }
+
+        List<AssessmentHistoryItemDTO> encountersWithObservations = sortedHistory.stream()
+                .filter(item -> Objects.nonNull(item.getObservations()) && !item.getObservations().isEmpty())
+                .limit(CLINICAL_HISTORY_LIMIT)
+                .toList();
+        if (!encountersWithObservations.isEmpty()) {
+            return encountersWithObservations;
+        }
+
+        return sortedHistory.stream()
+                .limit(CLINICAL_HISTORY_LIMIT)
+                .toList();
+    }
+
+    private TeleSupportClinicalInfoDTO toClinicalInfo(AssessmentHistoryItemDTO item,
+            Map<String, List<String>> medicationsByEncounter) {
+        TeleSupportClinicalInfoDTO clinicalInfo = new TeleSupportClinicalInfoDTO();
+        clinicalInfo.setVisitDate(item.getVisitDate());
+        clinicalInfo.setVisitPlace(item.getFacilityName());
+        clinicalInfo.setPerformedBy(item.getServiceProvidedByName());
+        clinicalInfo.setPerformedByRole(item.getServiceProvidedByRole());
+        clinicalInfo.setBloodPressure(formatBloodPressure(item.getObservations()));
+        clinicalInfo.setBgFbs(formatBloodGlucose(item.getObservations()));
+        clinicalInfo.setSymptoms(extractSymptoms(item.getObservations()));
+        clinicalInfo.setMedications(lookupMedications(item.getEncounterId(), medicationsByEncounter));
+        clinicalInfo.setReferredToCc(formatReferralStatus(item));
+        return clinicalInfo;
+    }
+
+    private List<String> lookupMedications(String encounterId, Map<String, List<String>> medicationsByEncounter) {
+        if (Objects.isNull(encounterId) || medicationsByEncounter.isEmpty()) {
+            return List.of();
+        }
+        List<String> medications = medicationsByEncounter.get(encounterId);
+        return Objects.nonNull(medications) && !medications.isEmpty() ? medications : List.of();
+    }
+
+    private List<TeleSupportCallInfoDTO> buildLastTenCalls(String memberId) {
+        List<FollowUpDTO> followUps = followUpService.getFollowUpsByMemberId(memberId);
+        if (followUps.isEmpty()) {
+            return List.of();
+        }
+        return followUps.stream()
+                .flatMap(followUp -> {
+                    if (Objects.isNull(followUp.getFollowUpDetails()) || followUp.getFollowUpDetails().isEmpty()) {
+                        return Stream.empty();
+                    }
+                    return followUp.getFollowUpDetails().stream()
+                            .map(detail -> toCallInfo(detail, followUp));
+                })
+                .sorted(Comparator.comparing(TeleSupportCallInfoDTO::getCallDate,
+                        Comparator.nullsLast(Comparator.reverseOrder())))
+                .limit(CALL_HISTORY_LIMIT)
+                .toList();
+    }
+
+    private TeleSupportCallInfoDTO toCallInfo(FollowUpDetailDTO detail, FollowUpDTO followUp) {
+        TeleSupportCallInfoDTO callInfo = new TeleSupportCallInfoDTO();
+        callInfo.setCallDate(Objects.nonNull(detail.getCallDate()) ? detail.getCallDate() : detail.getCreatedAt());
+        callInfo.setCalledBy(detail.getCalledByUserFullName());
+        callInfo.setCalledByRole(detail.getCalledByUserRole());
+        callInfo.setCallCategory(resolveCallCategory(followUp, detail));
+        callInfo.setCallStatus(formatCallStatus(detail.getStatus()));
+        callInfo.setAgreedToVisit(detail.getIsWillingToVisitUHC());
+        callInfo.setReason(combineReason(detail.getReason(), detail.getOtherReason()));
+        callInfo.setCallDuration(detail.getDuration());
+        return callInfo;
+    }
+
+    private AssessmentHistoryItemDTO findLatestScreeningEncounter(List<AssessmentHistoryItemDTO> assessmentHistory) {
+        return assessmentHistory.stream()
+                .filter(item -> isScreeningEncounter(item.getServiceProvided()))
+                .max(Comparator.comparing(AssessmentHistoryItemDTO::getVisitDate,
+                        Comparator.nullsLast(Comparator.naturalOrder())))
+                .orElse(null);
+    }
+
+    private boolean isClinicalReviewEncounter(String serviceProvided) {
+        if (Objects.isNull(serviceProvided) || serviceProvided.isBlank()) {
+            return false;
+        }
+        return NCD_MEDICAL_REVIEW_ENCOUNTER_TYPE.equals(serviceProvided)
+                || MEDICAL_REVIEW_VISIT_ENCOUNTER_TYPE.equals(serviceProvided)
+                || serviceProvided.toLowerCase().contains(Constants.MEDICAL_REVIEW.toLowerCase());
+    }
+
+    private boolean isScreeningEncounter(String serviceProvided) {
+        if (Objects.isNull(serviceProvided) || serviceProvided.isBlank()) {
+            return false;
+        }
+        String normalized = serviceProvided.toLowerCase();
+        return normalized.contains(Constants.SCREENED.toLowerCase())
+                || normalized.contains("screen");
+    }
+
+    private void applyScreeningVitalsFromObservations(TeleSupportBioDataDTO bioData, Map<String, String> observations) {
+        if (Objects.isNull(observations) || observations.isEmpty()) {
+            return;
+        }
+        String bloodPressure = observations.get(BP_OBSERVATION_KEY);
+        if (Objects.nonNull(bloodPressure) && bloodPressure.contains("/")) {
+            String[] parts = bloodPressure.split("/");
+            if (parts.length >= Constants.TWO) {
+                bioData.setLatestScreeningAvgSystolic(parseInteger(parts[Constants.ZERO].trim()));
+                bioData.setLatestScreeningAvgDiastolic(parseInteger(parts[Constants.ONE].trim()));
+            }
+        }
+        String glucose = observations.get(BG_OBSERVATION_KEY);
+        if (Objects.nonNull(glucose) && !glucose.isBlank()) {
+            String[] glucoseParts = glucose.trim().split("\\s+", Constants.TWO);
+            bioData.setLatestScreeningGlucoseValue(parseDouble(glucoseParts[Constants.ZERO]));
+            if (glucoseParts.length > Constants.ONE) {
+                bioData.setLatestScreeningGlucoseUnit(glucoseParts[Constants.ONE]);
+            }
+        }
+        String glucoseType = observations.get("bgType");
+        if (Objects.nonNull(glucoseType) && !glucoseType.isBlank()) {
+            bioData.setLatestScreeningGlucoseType(glucoseType);
+        }
+    }
+
+    private String formatBloodPressure(Map<String, String> observations) {
+        if (Objects.isNull(observations)) {
+            return null;
+        }
+        String bloodPressure = observations.get(BP_OBSERVATION_KEY);
+        if (Objects.isNull(bloodPressure) || bloodPressure.isBlank()) {
+            return null;
+        }
+        return bloodPressure.contains("mmHg") ? bloodPressure : bloodPressure + " mmHg";
+    }
+
+    private String formatBloodGlucose(Map<String, String> observations) {
+        if (Objects.isNull(observations)) {
+            return null;
+        }
+        String glucose = observations.get(BG_OBSERVATION_KEY);
+        if (Objects.isNull(glucose) || glucose.isBlank()) {
+            return null;
+        }
+        return glucose;
+    }
+
+    private List<String> extractSymptoms(Map<String, String> observations) {
+        if (Objects.isNull(observations) || observations.isEmpty()) {
+            return List.of();
+        }
+        String symptoms = observations.get("symptoms");
+        if (Objects.isNull(symptoms) || symptoms.isBlank()) {
+            return List.of();
+        }
+        return List.of(symptoms);
+    }
+
+    private Boolean formatReferralStatus(AssessmentHistoryItemDTO item) {
+        if (Objects.isNull(item.getReferralStatus()) || item.getReferralStatus().isBlank()) {
+            return Boolean.FALSE;
+        }
+        return Boolean.TRUE;
+    }
+
+    private String resolveCallCategory(FollowUpDTO followUp, FollowUpDetailDTO detail) {
+        if (Objects.nonNull(detail.getCallType()) && !detail.getCallType().isBlank()) {
+            return detail.getCallType();
+        }
+        AppointmentType type = followUp.getType();
+        return Objects.nonNull(type) ? type.name() : null;
+    }
+
+    private String formatCallStatus(CallStatus status) {
+        return Objects.nonNull(status) ? status.name() : null;
+    }
+
+    private String combineReason(String reason, String otherReason) {
+        if (Objects.nonNull(otherReason) && !otherReason.isBlank()) {
+            if (Objects.isNull(reason) || reason.isBlank()) {
+                return otherReason;
+            }
+            return reason + ", " + otherReason;
+        }
+        return reason;
+    }
+
+    private void applyNameFromFullName(TeleSupportBioDataDTO bioData, String fullName) {
+        if (Objects.isNull(fullName) || fullName.isBlank()) {
+            return;
+        }
+        String[] nameParts = fullName.trim().split(Constants.EMPTY_SPACE, Constants.TWO);
+        bioData.setFirstName(nameParts[Constants.ZERO]);
+        if (nameParts.length > Constants.ONE) {
+            bioData.setLastName(nameParts[Constants.ONE]);
+        }
+    }
+
+    private String formatGender(String gender) {
+        if (Objects.isNull(gender) || gender.isBlank()) {
+            return null;
+        }
+        if (gender.length() == Constants.ONE) {
+            return gender.toUpperCase();
+        }
+        return gender.substring(Constants.ZERO, Constants.ONE).toUpperCase() + gender.substring(Constants.ONE).toLowerCase();
+    }
+
+    private String formatDiagnosis(List<String> diagnoses) {
+        if (Objects.isNull(diagnoses) || diagnoses.isEmpty()) {
+            return null;
+        }
+        return String.join(", ", diagnoses);
+    }
+
+    private String formatCvdRisk(PatientDetailsDTO patientDetails) {
+        if (Objects.nonNull(patientDetails.getCvdRiskScore()) && !patientDetails.getCvdRiskScore().isBlank()) {
+            return patientDetails.getCvdRiskScore().endsWith("%")
+                    ? patientDetails.getCvdRiskScore()
+                    : patientDetails.getCvdRiskScore() + "%";
+        }
+        return patientDetails.getCvdRiskLevel();
+    }
+
+    private String formatReferredReason(List<String> referredReasons) {
+        if (Objects.isNull(referredReasons) || referredReasons.isEmpty()) {
+            return null;
+        }
+        if (referredReasons.size() == Constants.ONE) {
+            return referredReasons.get(Constants.ZERO);
+        }
+        return String.join(", ", referredReasons);
+    }
+
+    private Date parseEnrollmentDate(String enrollmentAt) {
+        if (Objects.isNull(enrollmentAt) || enrollmentAt.isBlank()) {
+            return null;
+        }
+        try {
+            return DateUtil.formatDate(enrollmentAt);
+        } catch (Exception exception) {
+            Logger.logError("Failed to parse enrollment date: " + enrollmentAt, exception);
+            return null;
+        }
+    }
+
+    private Integer computeAge(Date dateOfBirth) {
+        Calendar birthCalendar = Calendar.getInstance();
+        Calendar currentCalendar = Calendar.getInstance();
+        birthCalendar.setTime(dateOfBirth);
+        return currentCalendar.get(Calendar.YEAR) - birthCalendar.get(Calendar.YEAR);
+    }
+
+    private Long parseLong(String value) {
+        if (Objects.isNull(value) || value.isBlank()) {
+            return null;
+        }
+        try {
+            return Long.valueOf(value.trim());
+        } catch (NumberFormatException exception) {
+            Logger.logError("Failed to parse long value: " + value, exception);
+            return null;
+        }
+    }
+
+    private Integer parseInteger(String value) {
+        try {
+            return Integer.valueOf(value.replaceAll("[^0-9-]", ""));
+        } catch (NumberFormatException exception) {
+            Logger.logError("Failed to parse integer value: " + value, exception);
+            return null;
+        }
+    }
+
+    private Double parseDouble(String value) {
+        try {
+            return Double.valueOf(value.replaceAll("[^0-9.-]", ""));
+        } catch (NumberFormatException exception) {
+            Logger.logError("Failed to parse double value: " + value, exception);
+            return null;
+        }
+    }
+}
