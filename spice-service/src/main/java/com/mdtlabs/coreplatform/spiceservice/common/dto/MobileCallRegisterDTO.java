@@ -8,7 +8,7 @@ import lombok.Data;
  * {@code patientTrackId} is the RelatedPerson FHIR id ({@code memberId}).
  */
 @Data
-public class CallRegisterDTO {
+public class MobileCallRegisterDTO {
 
     private Long id;
 

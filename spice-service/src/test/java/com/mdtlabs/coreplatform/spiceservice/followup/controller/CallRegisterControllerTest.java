@@ -2,7 +2,7 @@ package com.mdtlabs.coreplatform.spiceservice.followup.controller;
 
 import com.mdtlabs.coreplatform.commonservice.common.SuccessMessage;
 import com.mdtlabs.coreplatform.spiceservice.common.Constants;
-import com.mdtlabs.coreplatform.spiceservice.common.dto.CallRegisterDTO;
+import com.mdtlabs.coreplatform.spiceservice.common.dto.MobileCallRegisterDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.CallRegisterDetailDTO;
 import com.mdtlabs.coreplatform.spiceservice.followup.service.FollowUpService;
 import com.mdtlabs.coreplatform.spiceservice.message.SuccessResponse;
@@ -37,19 +37,19 @@ class CallRegisterControllerTest {
 
     @Test
     void initiateCallRegister_returnsCreatedResponse() {
-        CallRegisterDTO request = buildCallRegisterRequest();
-        CallRegisterDTO responseDto = buildCallRegisterResponse();
+        MobileCallRegisterDTO request = buildCallRegisterRequest();
+        MobileCallRegisterDTO responseDto = buildCallRegisterResponse();
 
         when(followUpService.initiateCallRegister(request)).thenReturn(responseDto);
 
-        SuccessResponse<CallRegisterDTO> response = callRegisterController.initiateCallRegister(request);
+        SuccessResponse<MobileCallRegisterDTO> response = callRegisterController.initiateCallRegister(request);
 
         Assertions.assertNotNull(response);
         Assertions.assertEquals(HttpStatus.CREATED, response.getStatusCode());
         Assertions.assertNotNull(response.getBody());
-        SuccessMessage<CallRegisterDTO> body = (SuccessMessage<CallRegisterDTO>) response.getBody();
+        SuccessMessage<MobileCallRegisterDTO> body = (SuccessMessage<MobileCallRegisterDTO>) response.getBody();
         Assertions.assertTrue(body.isStatus());
-        CallRegisterDTO entity = (CallRegisterDTO) body.getEntity();
+        MobileCallRegisterDTO entity = (MobileCallRegisterDTO) body.getEntity();
         Assertions.assertEquals(50958L, entity.getId());
         Assertions.assertEquals("SCREENED", entity.getCallType());
         Assertions.assertEquals(1285L, entity.getPatientTrackId());
@@ -57,12 +57,12 @@ class CallRegisterControllerTest {
 
     @Test
     void initiateCallRegister_delegatesToFollowUpService() {
-        CallRegisterDTO request = buildCallRegisterRequest();
+        MobileCallRegisterDTO request = buildCallRegisterRequest();
         when(followUpService.initiateCallRegister(request)).thenReturn(buildCallRegisterResponse());
 
         callRegisterController.initiateCallRegister(request);
 
-        ArgumentCaptor<CallRegisterDTO> captor = ArgumentCaptor.forClass(CallRegisterDTO.class);
+        ArgumentCaptor<MobileCallRegisterDTO> captor = ArgumentCaptor.forClass(MobileCallRegisterDTO.class);
         verify(followUpService).initiateCallRegister(captor.capture());
         Assertions.assertEquals(1285L, captor.getValue().getPatientTrackId());
         Assertions.assertEquals("SCREENED", captor.getValue().getCallType());
@@ -70,16 +70,16 @@ class CallRegisterControllerTest {
 
     @Test
     void getActiveCallRegister_returnsOkResponse() {
-        CallRegisterDTO responseDto = buildCallRegisterResponse();
+        MobileCallRegisterDTO responseDto = buildCallRegisterResponse();
         when(followUpService.getActiveCallRegister()).thenReturn(responseDto);
 
-        SuccessResponse<CallRegisterDTO> response = callRegisterController.getActiveCallRegister();
+        SuccessResponse<MobileCallRegisterDTO> response = callRegisterController.getActiveCallRegister();
 
         Assertions.assertNotNull(response);
         Assertions.assertEquals(HttpStatus.OK, response.getStatusCode());
-        SuccessMessage<CallRegisterDTO> body = (SuccessMessage<CallRegisterDTO>) response.getBody();
+        SuccessMessage<MobileCallRegisterDTO> body = (SuccessMessage<MobileCallRegisterDTO>) response.getBody();
         Assertions.assertTrue(body.isStatus());
-        CallRegisterDTO entity = (CallRegisterDTO) body.getEntity();
+        MobileCallRegisterDTO entity = (MobileCallRegisterDTO) body.getEntity();
         Assertions.assertEquals("AFRUZA", entity.getFirstName());
         Assertions.assertEquals("AKHTER", entity.getLastName());
     }
@@ -88,10 +88,10 @@ class CallRegisterControllerTest {
     void getActiveCallRegister_returnsNullEntityWhenNoActiveCall() {
         when(followUpService.getActiveCallRegister()).thenReturn(null);
 
-        SuccessResponse<CallRegisterDTO> response = callRegisterController.getActiveCallRegister();
+        SuccessResponse<MobileCallRegisterDTO> response = callRegisterController.getActiveCallRegister();
 
         Assertions.assertEquals(HttpStatus.OK, response.getStatusCode());
-        SuccessMessage<CallRegisterDTO> body = (SuccessMessage<CallRegisterDTO>) response.getBody();
+        SuccessMessage<MobileCallRegisterDTO> body = (SuccessMessage<MobileCallRegisterDTO>) response.getBody();
         Assertions.assertNull(body.getEntity());
     }
 
@@ -134,15 +134,15 @@ class CallRegisterControllerTest {
         Assertions.assertEquals(request.getReferenceId(), captured.getReferenceId());
     }
 
-    private static CallRegisterDTO buildCallRegisterRequest() {
-        CallRegisterDTO dto = new CallRegisterDTO();
+    private static MobileCallRegisterDTO buildCallRegisterRequest() {
+        MobileCallRegisterDTO dto = new MobileCallRegisterDTO();
         dto.setPatientTrackId(1285L);
         dto.setCallType("SCREENED");
         return dto;
     }
 
-    private static CallRegisterDTO buildCallRegisterResponse() {
-        CallRegisterDTO dto = new CallRegisterDTO();
+    private static MobileCallRegisterDTO buildCallRegisterResponse() {
+        MobileCallRegisterDTO dto = new MobileCallRegisterDTO();
         dto.setId(50958L);
         dto.setFirstName("AFRUZA");
         dto.setLastName("AKHTER");

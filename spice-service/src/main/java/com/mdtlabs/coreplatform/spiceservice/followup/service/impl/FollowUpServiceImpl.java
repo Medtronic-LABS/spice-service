@@ -27,7 +27,7 @@ import org.springframework.data.domain.Pageable;
 import org.springframework.data.domain.Sort;
 import org.springframework.stereotype.Service;
 
-import com.mdtlabs.coreplatform.spiceservice.common.dto.CallRegisterDTO;
+import com.mdtlabs.coreplatform.spiceservice.common.dto.MobileCallRegisterDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.CallRegisterDetailDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.CallRegisterDto;
 import com.mdtlabs.coreplatform.commonservice.common.CommonUtil;
@@ -502,7 +502,7 @@ public class FollowUpServiceImpl implements FollowUpService {
      * {@inheritDoc}
      */
     @Override
-    public CallRegisterDTO initiateCallRegister(CallRegisterDTO callRegisterDTO) {
+    public MobileCallRegisterDTO initiateCallRegister(MobileCallRegisterDTO callRegisterDTO) {
         if (Objects.isNull(callRegisterDTO.getPatientTrackId()) || StringUtils.isBlank(callRegisterDTO.getCallType())) {
             throw new BadRequestException(3000);
         }
@@ -536,7 +536,7 @@ public class FollowUpServiceImpl implements FollowUpService {
      * {@inheritDoc}
      */
     @Override
-    public CallRegisterDTO getActiveCallRegister() {
+    public MobileCallRegisterDTO getActiveCallRegister() {
         Long userId = UserContextHolder.getUserDto().getId();
         List<CallRegister> callRegisters =
                 callRegisterRepository.findByUserIdAndIsInitiatedTrueAndIsDeletedFalse(userId);
@@ -564,8 +564,8 @@ public class FollowUpServiceImpl implements FollowUpService {
         return callRegister;
     }
 
-    private CallRegisterDTO toMobileCallRegisterDTO(CallRegister callRegister, String callType) {
-        CallRegisterDTO dto = new CallRegisterDTO();
+    private MobileCallRegisterDTO toMobileCallRegisterDTO(CallRegister callRegister, String callType) {
+        MobileCallRegisterDTO dto = new MobileCallRegisterDTO();
         dto.setId(callRegister.getId());
         dto.setCallType(callType);
         if (StringUtils.isNotBlank(callRegister.getMemberId())) {
@@ -595,7 +595,7 @@ public class FollowUpServiceImpl implements FollowUpService {
         return dto;
     }
 
-    private void applyPatientNameAndPhone(CallRegisterDTO dto, PatientDetailsDTO patientDetails,
+    private void applyPatientNameAndPhone(MobileCallRegisterDTO dto, PatientDetailsDTO patientDetails,
             HouseholdMemberDTO member) {
         if (Objects.nonNull(patientDetails)) {
             dto.setFirstName(patientDetails.getFirstName());
@@ -615,7 +615,7 @@ public class FollowUpServiceImpl implements FollowUpService {
         }
     }
 
-    private void applyNameFromFullName(CallRegisterDTO dto, String fullName) {
+    private void applyNameFromFullName(MobileCallRegisterDTO dto, String fullName) {
         if (StringUtils.isBlank(fullName)) {
             return;
         }

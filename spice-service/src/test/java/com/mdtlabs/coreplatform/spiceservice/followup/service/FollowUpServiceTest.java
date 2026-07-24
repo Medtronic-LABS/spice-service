@@ -1351,7 +1351,7 @@ class FollowUpServiceTest {
         CallRegister existing = prepareCallRegisterForUpdate(0, false);
         existing.setMemberId("1285");
         existing.setVillageId("10");
-        CallRegisterDTO request = new CallRegisterDTO();
+        MobileCallRegisterDTO request = new MobileCallRegisterDTO();
         request.setPatientTrackId(1285L);
         request.setCallType(Constants.SCREENED);
 
@@ -1376,7 +1376,7 @@ class FollowUpServiceTest {
         when(adminServiceApiInterface.getVillageByIds(anyString(), anyString(), anyList()))
                 .thenReturn(List.of(villageDTO));
 
-        CallRegisterDTO response = followUpService.initiateCallRegister(request);
+        MobileCallRegisterDTO response = followUpService.initiateCallRegister(request);
 
         ArgumentCaptor<CallRegister> captor = ArgumentCaptor.forClass(CallRegister.class);
         verify(callRegisterRepository).save(captor.capture());
@@ -1394,7 +1394,7 @@ class FollowUpServiceTest {
     @Test
     void initiateCallRegister_createsRegisterWhenMissing() {
         prepareRetryAttempts(5);
-        CallRegisterDTO request = new CallRegisterDTO();
+        MobileCallRegisterDTO request = new MobileCallRegisterDTO();
         request.setPatientTrackId(1285L);
         request.setCallType(Constants.SCREENED);
 
@@ -1416,7 +1416,7 @@ class FollowUpServiceTest {
         when(fhirServiceApiInterface.searchPatientDetails(anyString(), anyString(), any(PatientDTO.class)))
                 .thenReturn(null);
 
-        CallRegisterDTO response = followUpService.initiateCallRegister(request);
+        MobileCallRegisterDTO response = followUpService.initiateCallRegister(request);
 
         ArgumentCaptor<CallRegister> captor = ArgumentCaptor.forClass(CallRegister.class);
         verify(callRegisterRepository).save(captor.capture());
@@ -1434,7 +1434,7 @@ class FollowUpServiceTest {
         prepareRetryAttempts(5);
         CallRegister existing = prepareCallRegisterForUpdate(0, true);
         existing.setMemberId("1285");
-        CallRegisterDTO request = new CallRegisterDTO();
+        MobileCallRegisterDTO request = new MobileCallRegisterDTO();
         request.setPatientTrackId(1285L);
         request.setCallType(Constants.SCREENED);
 
@@ -1449,7 +1449,7 @@ class FollowUpServiceTest {
         prepareRetryAttempts(3);
         CallRegister existing = prepareCallRegisterForUpdate(3, false);
         existing.setMemberId("1285");
-        CallRegisterDTO request = new CallRegisterDTO();
+        MobileCallRegisterDTO request = new MobileCallRegisterDTO();
         request.setPatientTrackId(1285L);
         request.setCallType(Constants.SCREENED);
 
@@ -1461,7 +1461,7 @@ class FollowUpServiceTest {
 
     @Test
     void initiateCallRegister_throwsBadRequestForInvalidCallType() {
-        CallRegisterDTO request = new CallRegisterDTO();
+        MobileCallRegisterDTO request = new MobileCallRegisterDTO();
         request.setPatientTrackId(1285L);
         request.setCallType("INVALID_TYPE");
 
@@ -1474,7 +1474,7 @@ class FollowUpServiceTest {
         CallRegister existing = prepareCallRegisterForUpdate(0, false);
         existing.setMemberId("1285");
         existing.setType(AppointmentType.NON_COMMUNITY_MEDICAL_REVIEW);
-        CallRegisterDTO request = new CallRegisterDTO();
+        MobileCallRegisterDTO request = new MobileCallRegisterDTO();
         request.setPatientTrackId(1285L);
         request.setCallType(Constants.OVERDUE);
 
@@ -1484,7 +1484,7 @@ class FollowUpServiceTest {
         when(fhirServiceApiInterface.searchPatientDetails(anyString(), anyString(), any(PatientDTO.class)))
                 .thenReturn(new PatientDetailsDTO());
 
-        CallRegisterDTO response = followUpService.initiateCallRegister(request);
+        MobileCallRegisterDTO response = followUpService.initiateCallRegister(request);
 
         Assertions.assertEquals(Constants.OVERDUE, response.getCallType());
         verify(callRegisterRepository).findByMemberIdAndTypeAndIsDeletedFalseAndIsCompletedFalse(
@@ -1513,7 +1513,7 @@ class FollowUpServiceTest {
         when(adminServiceApiInterface.getVillageByIds(anyString(), anyString(), anyList()))
                 .thenReturn(List.of(villageDTO));
 
-        CallRegisterDTO response = followUpService.getActiveCallRegister();
+        MobileCallRegisterDTO response = followUpService.getActiveCallRegister();
 
         Assertions.assertNotNull(response);
         Assertions.assertEquals(50958L, response.getId());

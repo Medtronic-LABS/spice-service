@@ -1,6 +1,6 @@
 package com.mdtlabs.coreplatform.spiceservice.followup.controller;
 
-import com.mdtlabs.coreplatform.spiceservice.common.dto.CallRegisterDTO;
+import com.mdtlabs.coreplatform.spiceservice.common.dto.MobileCallRegisterDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.CallRegisterDetailDTO;
 import com.mdtlabs.coreplatform.spiceservice.followup.service.FollowUpService;
 import com.mdtlabs.coreplatform.spiceservice.message.SuccessCode;
@@ -34,8 +34,8 @@ public class CallRegisterController {
      * @return initiated call register
      */
     @PostMapping
-    public SuccessResponse<CallRegisterDTO> initiateCallRegister(
-            @RequestBody @Valid CallRegisterDTO callRegisterDTO) {
+    public SuccessResponse<MobileCallRegisterDTO> initiateCallRegister(
+            @RequestBody @Valid MobileCallRegisterDTO callRegisterDTO) {
         return new SuccessResponse<>(SuccessCode.CREATE_CALL_REGISTER,
                 followUpService.initiateCallRegister(callRegisterDTO),
                 HttpStatus.CREATED);
@@ -47,7 +47,7 @@ public class CallRegisterController {
      * @return active call register
      */
     @GetMapping
-    public SuccessResponse<CallRegisterDTO> getActiveCallRegister() {
+    public SuccessResponse<MobileCallRegisterDTO> getActiveCallRegister() {
         return new SuccessResponse<>(SuccessCode.GET_CALL_REGISTER,
                 followUpService.getActiveCallRegister(),
                 HttpStatus.OK);

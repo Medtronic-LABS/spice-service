@@ -1,7 +1,7 @@
 package com.mdtlabs.coreplatform.spiceservice.followup.service;
 
 import com.mdtlabs.coreplatform.commonservice.common.model.dto.ResponseListDTO;
-import com.mdtlabs.coreplatform.spiceservice.common.dto.CallRegisterDTO;
+import com.mdtlabs.coreplatform.spiceservice.common.dto.MobileCallRegisterDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.CallRegisterDetailDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.CallRegisterDto;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.FollowUpCriteria;
@@ -87,7 +87,7 @@ public interface FollowUpService {
      * @param callRegisterDTO call type and patient track id
      * @return initiated call register for mobile
      */
-    CallRegisterDTO initiateCallRegister(CallRegisterDTO callRegisterDTO);
+    MobileCallRegisterDTO initiateCallRegister(MobileCallRegisterDTO callRegisterDTO);
 
     /**
      * Returns the logged-in user's active (initiated) call register, if any
@@ -95,7 +95,7 @@ public interface FollowUpService {
      *
      * @return active call register or {@code null}
      */
-    CallRegisterDTO getActiveCallRegister();
+    MobileCallRegisterDTO getActiveCallRegister();
 
     /**
      * Retrieves a list of follow-up records based on the provided criteria.
