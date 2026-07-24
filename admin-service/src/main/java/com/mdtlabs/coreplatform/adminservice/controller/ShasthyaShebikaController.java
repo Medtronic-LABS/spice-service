@@ -12,6 +12,7 @@ import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
 import com.mdtlabs.coreplatform.adminservice.message.ApiResponse;
@@ -228,14 +229,17 @@ public class ShasthyaShebikaController {
      */
     @PostMapping("/by-shasthya-kormi-id")
     public ApiResponse<Map<Long, List<ShasthyaShebikaDTO>>> getByShasthyaKormiId(
-            @RequestBody List<Long> shasthyaKormiIds) {
+            @RequestBody List<Long> shasthyaKormiIds,
+            @RequestParam(value = "includeDeleted", required = false, defaultValue = "false") boolean includeDeleted) {
         if (shasthyaKormiIds == null || shasthyaKormiIds.isEmpty()) {
-            throw new com.mdtlabs.coreplatform.commonservice.common.exception.BadRequestException(1011, 
+            throw new com.mdtlabs.coreplatform.commonservice.common.exception.BadRequestException(1011,
                     "Shasthya Kormi IDs list cannot be null or empty");
         }
-        Logger.logInfo("Getting Shasthya Shebikas for Shasthya Kormi IDs: " + shasthyaKormiIds);
+        Logger.logInfo("Getting Shasthya Shebikas for Shasthya Kormi IDs: " + shasthyaKormiIds
+                + ", includeDeleted: " + includeDeleted);
         try {
-            Map<Long, List<ShasthyaShebikaDTO>> result = shasthyaShebikaService.getByShasthyaKormiIdList(shasthyaKormiIds);
+            Map<Long, List<ShasthyaShebikaDTO>> result =
+                    shasthyaShebikaService.getByShasthyaKormiIdList(shasthyaKormiIds, includeDeleted);
             Logger.logInfo("Successfully retrieved Shasthya Shebikas for " + shasthyaKormiIds.size() + " Kormi IDs");
             return new ApiResponse<>(SuccessCode.GET_USERS, result, HttpStatus.OK);
         } catch (Exception e) {

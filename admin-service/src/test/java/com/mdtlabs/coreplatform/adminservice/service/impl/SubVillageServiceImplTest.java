@@ -31,9 +31,11 @@ import org.mockito.junit.jupiter.MockitoExtension;
 import com.mdtlabs.coreplatform.adminservice.model.dto.DataRequestDTO;
 import com.mdtlabs.coreplatform.adminservice.repository.SsSubVillageRepository;
 import com.mdtlabs.coreplatform.adminservice.repository.SubVillageRepository;
+import com.mdtlabs.coreplatform.adminservice.repository.UserRepository;
 import com.mdtlabs.coreplatform.commonservice.common.model.dto.SubVillageDTO;
 import com.mdtlabs.coreplatform.commonservice.common.model.entity.ShasthyaShebika;
 import com.mdtlabs.coreplatform.commonservice.common.model.entity.SubVillage;
+import com.mdtlabs.coreplatform.commonservice.common.model.entity.User;
 
 /**
  * <p>
@@ -55,6 +57,9 @@ class SubVillageServiceImplTest {
 
     @Mock
     private SsSubVillageRepository ssSubVillageRepository;
+
+    @Mock
+    private UserRepository userRepository;
 
     private SubVillage testSubVillage;
     private Long testVillageId;
@@ -347,6 +352,130 @@ class SubVillageServiceImplTest {
     }
 
     @Test
+    void testGetSubVillages_UnassignedVillage_PopulatesPreviousAssignment() {
+        // Given: a currently-unassigned sub-village that was previously assigned to a now-inactive SS
+        DataRequestDTO request = new DataRequestDTO();
+        request.setVillageId(testVillageId);
+
+        when(subVillageRepository.getSubVillages(null, null, null, testVillageId, null))
+                .thenReturn(Arrays.asList(testSubVillage));
+        // No current active assignment
+        when(ssSubVillageRepository.findShasthyaShebikaBySubVillageIds(Arrays.asList(testSubVillageId)))
+                .thenReturn(Collections.emptyMap());
+
+        ShasthyaShebika previousSs = new ShasthyaShebika();
+        previousSs.setId(200L);
+        previousSs.setName("Former SS");
+        previousSs.setSsId("SS07");
+        previousSs.setActive(false);
+        previousSs.setDeleted(false);
+        previousSs.setShasthyaKormiId(77L);
+        java.util.Date olderRow = new java.util.Date(1_600_000_000_000L);
+        java.util.Date newerRow = new java.util.Date(1_700_000_000_000L);
+        when(ssSubVillageRepository.findPreviousAssignmentsBySubVillageIdsRaw(Arrays.asList(testSubVillageId)))
+                .thenReturn(List.of(
+                        new Object[] { testSubVillageId, previousSs, olderRow },
+                        new Object[] { testSubVillageId, previousSs, newerRow }));
+
+        User previousKormi = new User();
+        previousKormi.setId(77L);
+        previousKormi.setFirstName("Former");
+        previousKormi.setLastName("Kormi");
+        previousKormi.setActive(true);
+        previousKormi.setDeleted(false);
+        when(userRepository.findAllById(java.util.Set.of(77L))).thenReturn(List.of(previousKormi));
+
+        // When
+        List<SubVillageDTO> result = subVillageService.getSubVillages(request);
+
+        // Then: previous-assignment fields populated from the most recent historical row
+        SubVillageDTO dto = result.get(0);
+        assertNull(dto.getAssignedShasthyaShebikaId());
+        assertEquals(200L, dto.getPreviousShasthyaShebikaId());
+        assertEquals("SS07", dto.getPreviousShasthyaShebikaSsId());
+        assertEquals("Former SS", dto.getPreviousShasthyaShebikaName());
+        assertEquals(Boolean.FALSE, dto.getPreviousShasthyaShebikaIsActive());
+        assertEquals(Boolean.FALSE, dto.getPreviousShasthyaShebikaIsDeleted());
+        assertEquals(newerRow, dto.getPreviousAssignmentUnassignedAt());
+        // Previous SK context populated (may differ from the current SK)
+        assertEquals(77L, dto.getPreviousShasthyaKormiId());
+        assertEquals("Former Kormi", dto.getPreviousShasthyaKormiName());
+        assertEquals(Boolean.TRUE, dto.getPreviousShasthyaKormiIsActive());
+        assertEquals(Boolean.FALSE, dto.getPreviousShasthyaKormiIsDeleted());
+    }
+
+    @Test
+    void testGetSubVillages_AssignedVillage_DoesNotPopulatePreviousAssignment() {
+        // Given: a currently-assigned village should never get previous-assignment fields
+        DataRequestDTO request = new DataRequestDTO();
+        request.setVillageId(testVillageId);
+        when(subVillageRepository.getSubVillages(null, null, null, testVillageId, null))
+                .thenReturn(Arrays.asList(testSubVillage));
+
+        ShasthyaShebika ss = new ShasthyaShebika();
+        ss.setId(100L);
+        ss.setName("Active SS");
+        ss.setSsId("SS01");
+        Map<Long, ShasthyaShebika> ssMap = new HashMap<>();
+        ssMap.put(testSubVillageId, ss);
+        when(ssSubVillageRepository.findShasthyaShebikaBySubVillageIds(Arrays.asList(testSubVillageId)))
+                .thenReturn(ssMap);
+
+        // When
+        List<SubVillageDTO> result = subVillageService.getSubVillages(request);
+
+        // Then
+        assertNull(result.get(0).getPreviousShasthyaShebikaId());
+        // Previous-assignment query is skipped entirely when nothing is unassigned
+        verify(ssSubVillageRepository, never()).findPreviousAssignmentsBySubVillageIdsRaw(any());
+    }
+
+    @Test
+    void testGetSubVillages_PopulatesSkInfoAndStatuses() {
+        // Given
+        DataRequestDTO request = new DataRequestDTO();
+        request.setVillageId(testVillageId);
+
+        List<SubVillage> subVillages = Arrays.asList(testSubVillage);
+        when(subVillageRepository.getSubVillages(null, null, null, testVillageId, null))
+                .thenReturn(subVillages);
+
+        ShasthyaShebika ss = new ShasthyaShebika();
+        ss.setId(100L);
+        ss.setName("Rashida Begum");
+        ss.setSsId("SS01");
+        ss.setShasthyaKormiId(42L);
+        ss.setActive(true);
+        ss.setDeleted(false);
+        Map<Long, ShasthyaShebika> ssMap = new HashMap<>();
+        ssMap.put(testSubVillageId, ss);
+        when(ssSubVillageRepository.findShasthyaShebikaBySubVillageIds(Arrays.asList(testSubVillageId)))
+                .thenReturn(ssMap);
+        when(ssSubVillageRepository.findHasActiveAssignmentBySubVillageIds(Arrays.asList(testSubVillageId)))
+                .thenReturn(Map.of(testSubVillageId, true));
+
+        User kormiUser = new User();
+        kormiUser.setId(42L);
+        kormiUser.setFirstName("Jahanara");
+        kormiUser.setLastName("Begum");
+        kormiUser.setActive(false);
+        kormiUser.setDeleted(true);
+        when(userRepository.findAllById(List.of(42L))).thenReturn(List.of(kormiUser));
+
+        // When
+        List<SubVillageDTO> result = subVillageService.getSubVillages(request);
+
+        // Then
+        SubVillageDTO dto = result.get(0);
+        assertEquals(Boolean.TRUE, dto.getAssignedShasthyaShebikaIsActive());
+        assertEquals(Boolean.FALSE, dto.getAssignedShasthyaShebikaIsDeleted());
+        assertEquals(42L, dto.getAssignedShasthyaKormiId());
+        assertEquals("Jahanara Begum", dto.getAssignedShasthyaKormiName());
+        assertEquals(Boolean.FALSE, dto.getAssignedShasthyaKormiIsActive());
+        assertEquals(Boolean.TRUE, dto.getAssignedShasthyaKormiIsDeleted());
+    }
+
+    @Test
     void testGetSubVillages_EmptyResult() {
         // Given
         DataRequestDTO request = new DataRequestDTO();
@@ -568,6 +697,24 @@ class SubVillageServiceImplTest {
         // Then
         assertNotNull(result);
         assertTrue(result.isEmpty());
+    }
+
+    @Test
+    void testGetSubVillageBasicsByIds_DoesNotPopulateAssignmentInfo() {
+        List<Long> ids = Arrays.asList(testSubVillageId);
+        Object[] row = new Object[] {
+                testSubVillageId, "Village A", "V001", "type", 10L, 1L, 2L, 3L, "C01", "D01"
+        };
+        when(subVillageRepository.getSubVillagesByIds(ids)).thenReturn(Collections.singletonList(row));
+
+        List<SubVillageDTO> result = subVillageService.getSubVillageBasicsByIds(ids);
+
+        assertEquals(1, result.size());
+        assertEquals(testSubVillageId, result.get(0).getId());
+        assertNull(result.get(0).getAssignedShasthyaShebikaId());
+        assertNull(result.get(0).getPreviousShasthyaShebikaId());
+        verify(ssSubVillageRepository, never()).findShasthyaShebikaBySubVillageIds(any());
+        verify(ssSubVillageRepository, never()).findPreviousAssignmentsBySubVillageIdsRaw(any());
     }
 
     @Test

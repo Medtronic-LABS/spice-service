@@ -65,6 +65,18 @@ public interface ShasthyaShebikaRepository extends JpaRepository<ShasthyaShebika
     List<ShasthyaShebika> findByShasthyaKormiIdInAndIsDeletedFalse(List<Long> shasthyaKormiIds);
 
     /**
+     * Finds all soft-deleted Shasthya Shebika records assigned to multiple Shastiya Kormi users.
+     * <p>
+     * Used to show removed SS (with their assignments at deletion time) when deleted
+     * records are explicitly requested via {@code includeDeleted=true}.
+     * </p>
+     *
+     * @param shasthyaKormiIds List of SK user IDs.
+     * @return A list of soft-deleted SS entities for the SK users.
+     */
+    List<ShasthyaShebika> findByShasthyaKormiIdInAndIsDeletedTrue(List<Long> shasthyaKormiIds);
+
+    /**
      * Checks if a specific SS ID is already assigned to a specific SK user.
      * <p>
      * This method is used for validation to ensure that the same SS ID is not assigned
@@ -129,6 +141,8 @@ public interface ShasthyaShebikaRepository extends JpaRepository<ShasthyaShebika
      *
      * @param ids List of Shasthya Shebika IDs.
      * @param userId The ID of the user performing the update.
+     * @param deletedAt Shared deletion timestamp stamped onto SS and assignment rows
+     *                  so history can be reconstructed by exact {@code updatedAt} match.
      * @return Number of records updated.
      */
     @Modifying
@@ -136,10 +150,11 @@ public interface ShasthyaShebikaRepository extends JpaRepository<ShasthyaShebika
            "ss.isActive = false, " +
            "ss.isDeleted = true, " +
            "ss.updatedBy = :userId, " +
-           "ss.updatedAt = CURRENT_TIMESTAMP " +
+           "ss.updatedAt = :deletedAt " +
            "WHERE ss.id IN :ids " +
            "AND ss.isDeleted = false")
-    int softDeleteByIds(@Param("ids") List<Long> ids, @Param("userId") Long userId);
+    int softDeleteByIds(@Param("ids") List<Long> ids, @Param("userId") Long userId,
+            @Param("deletedAt") java.util.Date deletedAt);
 
     /**
      * Bulk activate or deactivate Shasthya Shebika records by IDs.

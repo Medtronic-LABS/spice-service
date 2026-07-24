@@ -151,7 +151,12 @@ public class PatientServiceImpl implements PatientService {
             setNonCommunityVillageIds(patientRequestDTO);
         } else if (isUserLinkedVillageRole()) {
             // PO/FO are scoped to the villages they themselves are individually linked to (user_village).
-            patientRequestDTO.setVillageIds(getUserLinkedVillageIds());
+            // Fail closed: an empty scope must not reach FHIR (empty villageIds drops the filter).
+            List<Long> userLinkedVillageIds = getUserLinkedVillageIds();
+            if (userLinkedVillageIds.isEmpty()) {
+                throw new SpiceValidation(1007);
+            }
+            patientRequestDTO.setVillageIds(userLinkedVillageIds);
         } else {
             // Other community roles (e.g. CHCP) are scoped to the villages linked to their health facility.
             patientRequestDTO.setVillageIds(getCommunityUserVillageIds(patientRequestDTO.getTenantId()));

@@ -120,6 +120,21 @@ public interface SubVillageService {
 
     /**
      * <p>
+     * Retrieves sub villages by IDs without populating current or previous SS assignment fields.
+     * </p>
+     * <p>
+     * Use this when embedding sub-villages under a specific SS context (active, deactivated,
+     * or soft-deleted), so nested DTOs do not overwrite that context with whoever currently
+     * holds the village.
+     * </p>
+     *
+     * @param ids List of sub village IDs.
+     * @return Sub-village basics only (id, name, codes, geography); assignment fields remain null.
+     */
+    List<SubVillageDTO> getSubVillageBasicsByIds(List<Long> ids);
+
+    /**
+     * <p>
      * Retrieves sub villages that are not linked to health facilities.
      * </p>
      *

@@ -65,6 +65,23 @@ public interface ShasthyaShebikaService {
 
     /**
      * <p>
+     * Gets all Shasthya Shebikas (SS) assigned to the given Shastiya Kormi (SK) user IDs,
+     * grouped by SK user ID, optionally including soft-deleted SS records.
+     * </p>
+     * <p>
+     * When {@code includeDeleted} is {@code true}, soft-deleted SS are appended after the
+     * non-deleted ones with {@code isDeleted}, {@code deletedAt} and {@code deletedByName}
+     * populated, and their sub-villages reflect the assignments held at deletion time.
+     * </p>
+     *
+     * @param shasthyaKormiIds List of Shastiya Kormi user IDs (must be valid user.id values).
+     * @param includeDeleted   Whether to include soft-deleted SS records.
+     * @return Map where key is SK user ID and value is list of SS DTOs assigned to that SK.
+     */
+    Map<Long, List<ShasthyaShebikaDTO>> getByShasthyaKormiIdList(List<Long> shasthyaKormiIds, boolean includeDeleted);
+
+    /**
+     * <p>
      * Gets all Shasthya Shebikas (SS) assigned to a single Shastiya Kormi (SK) user.
      * </p>
      *

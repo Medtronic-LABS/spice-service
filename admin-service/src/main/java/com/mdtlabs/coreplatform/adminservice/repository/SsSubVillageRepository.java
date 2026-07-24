@@ -89,6 +89,32 @@ public interface SsSubVillageRepository extends JpaRepository<SsSubVillage, Long
     List<SsSubVillage> findByShasthyaShebikaIdInAndIsActiveTrueAndIsDeletedFalse(List<Long> shasthyaShebikaIds);
 
     /**
+     * Find all non-deleted SS-sub-village assignments for multiple SS IDs (active and inactive).
+     * <p>
+     * Used to build SS responses where deactivated SS should still display the
+     * (inactive) assignments they held, together with their assignment timestamps.
+     * </p>
+     *
+     * @param shasthyaShebikaIds List of Shasthya Shebika IDs.
+     * @return List of non-deleted SS-sub-village assignments for the given SS IDs.
+     */
+    List<SsSubVillage> findByShasthyaShebikaIdInAndIsDeletedFalse(List<Long> shasthyaShebikaIds);
+
+    /**
+     * Find all soft-deleted SS-sub-village assignments for multiple SS IDs.
+     * <p>
+     * Used to reconstruct the assignments a soft-deleted SS had at deletion time:
+     * deleting an SS soft-deletes its assignment rows in the same transaction, so
+     * rows whose {@code updatedAt} matches the SS deletion timestamp represent the
+     * assignments held at deletion.
+     * </p>
+     *
+     * @param shasthyaShebikaIds List of Shasthya Shebika IDs.
+     * @return List of soft-deleted SS-sub-village assignments for the given SS IDs.
+     */
+    List<SsSubVillage> findByShasthyaShebikaIdInAndIsDeletedTrue(List<Long> shasthyaShebikaIds);
+
+    /**
      * Gets only the sub-village IDs assigned to a specific SS (projection query).
      * <p>
      * This is a performance optimization that retrieves only IDs instead of full entities.
@@ -127,6 +153,8 @@ public interface SsSubVillageRepository extends JpaRepository<SsSubVillage, Long
      *
      * @param ssIds List of Shasthya Shebika IDs.
      * @param userId The ID of the user performing the update.
+     * @param deletedAt Shared deletion timestamp stamped onto assignment rows
+     *                  together with the SS soft-delete.
      * @return Number of records updated.
      */
     @Modifying
@@ -134,10 +162,11 @@ public interface SsSubVillageRepository extends JpaRepository<SsSubVillage, Long
            "ssv.isActive = false, " +
            "ssv.isDeleted = true, " +
            "ssv.updatedBy = :userId, " +
-           "ssv.updatedAt = CURRENT_TIMESTAMP " +
+           "ssv.updatedAt = :deletedAt " +
            "WHERE ssv.shasthyaShebikaId IN :ssIds " +
            "AND ssv.isDeleted = false")
-    int softDeleteByShasthyaShebikaIds(@Param("ssIds") List<Long> ssIds, @Param("userId") Long userId);
+    int softDeleteByShasthyaShebikaIds(@Param("ssIds") List<Long> ssIds, @Param("userId") Long userId,
+            @Param("deletedAt") java.util.Date deletedAt);
 
     /**
      * Bulk activate or deactivate SS-sub-village assignments by SS IDs.
@@ -217,6 +246,23 @@ public interface SsSubVillageRepository extends JpaRepository<SsSubVillage, Long
     List<Object[]> findShasthyaShebikaBySubVillageIdsRaw(
         @Param("subVillageIds") List<Long> subVillageIds
     );
+
+    /**
+     * Get historical (non-current) SS assignments for multiple sub-village IDs.
+     * <p>
+     * Returns rows that are either inactive or soft-deleted, joined to their SS, so callers
+     * can surface which SS a currently-unassigned sub-village was previously assigned to.
+     * Each element is {@code [subVillageId (Long), ShasthyaShebika, updatedAt (Date)]}.
+     * </p>
+     *
+     * @param subVillageIds List of sub-village IDs.
+     * @return Raw rows of historical assignments for the given sub-villages.
+     */
+    @Query("SELECT ssv.subVillageId, ss, ssv.updatedAt FROM SsSubVillage ssv " +
+           "INNER JOIN ShasthyaShebika ss ON ssv.shasthyaShebikaId = ss.id " +
+           "WHERE ssv.subVillageId IN :subVillageIds " +
+           "AND (ssv.isActive = false OR ssv.isDeleted = true)")
+    List<Object[]> findPreviousAssignmentsBySubVillageIdsRaw(@Param("subVillageIds") List<Long> subVillageIds);
 
     /**
      * Helper method to convert raw query results to Map.

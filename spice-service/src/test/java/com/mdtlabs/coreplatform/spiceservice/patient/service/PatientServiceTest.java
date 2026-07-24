@@ -146,6 +146,69 @@ class PatientServiceTest {
     }
 
     @Test
+    void searchPatientForProgramOrganizerUsesLinkedVillages() {
+        TestDataProvider.init();
+        PatientRequestDTO patientRequestDTO = new PatientRequestDTO();
+        patientRequestDTO.setAppType(Constants.COMMUNITY);
+        patientRequestDTO.setTenantId(TestConstants.ONE);
+
+        TestDataProvider.getStaticMock(com.mdtlabs.coreplatform.commonservice.common.Constants.ROLE_PROGRAM_ORGANIZER);
+        com.mdtlabs.coreplatform.commonservice.common.model.dto.UserResponseDTO userResponse =
+                new com.mdtlabs.coreplatform.commonservice.common.model.dto.UserResponseDTO();
+        userResponse.setVillages(List.of(TestDataProvider.getVillage()));
+        when(userServiceApiInterface.getUserVillages(
+                CommonUtil.getAuthToken(), CommonUtil.getClient(), TestConstants.ONE))
+                .thenReturn(ResponseEntity.ok(userResponse));
+        when(fhirServiceApiInterface.searchPatient(
+                CommonUtil.getAuthToken(), CommonUtil.getClient(), patientRequestDTO))
+                .thenReturn(new HashMap<>());
+
+        Map<String, Object> response = patientService.searchPatient(patientRequestDTO);
+
+        Assertions.assertNotNull(response);
+        Assertions.assertEquals(List.of(TestDataProvider.getVillage().getId()), patientRequestDTO.getVillageIds());
+        verify(adminServiceApiInterface, never()).getFacilityVillagesByTenantId(anyString(), anyString(), any());
+        TestDataProvider.cleanUp();
+    }
+
+    @Test
+    void searchPatientForProgramOrganizerWithNoLinkedVillagesFailsClosed() {
+        TestDataProvider.init();
+        PatientRequestDTO patientRequestDTO = new PatientRequestDTO();
+        patientRequestDTO.setAppType(Constants.COMMUNITY);
+        patientRequestDTO.setTenantId(TestConstants.ONE);
+
+        TestDataProvider.getStaticMock(com.mdtlabs.coreplatform.commonservice.common.Constants.ROLE_PROGRAM_ORGANIZER);
+        com.mdtlabs.coreplatform.commonservice.common.model.dto.UserResponseDTO userResponse =
+                new com.mdtlabs.coreplatform.commonservice.common.model.dto.UserResponseDTO();
+        userResponse.setVillages(Collections.emptyList());
+        when(userServiceApiInterface.getUserVillages(
+                CommonUtil.getAuthToken(), CommonUtil.getClient(), TestConstants.ONE))
+                .thenReturn(ResponseEntity.ok(userResponse));
+
+        Assertions.assertThrows(SpiceValidation.class, () -> patientService.searchPatient(patientRequestDTO));
+        verify(fhirServiceApiInterface, never()).searchPatient(anyString(), anyString(), any());
+        TestDataProvider.cleanUp();
+    }
+
+    @Test
+    void searchPatientForFieldOrganizerWithNullVillagesFailsClosed() {
+        TestDataProvider.init();
+        PatientRequestDTO patientRequestDTO = new PatientRequestDTO();
+        patientRequestDTO.setAppType(Constants.COMMUNITY);
+        patientRequestDTO.setTenantId(TestConstants.ONE);
+
+        TestDataProvider.getStaticMock(com.mdtlabs.coreplatform.commonservice.common.Constants.ROLE_FIELD_ORGANIZER);
+        when(userServiceApiInterface.getUserVillages(
+                CommonUtil.getAuthToken(), CommonUtil.getClient(), TestConstants.ONE))
+                .thenReturn(ResponseEntity.ok(null));
+
+        Assertions.assertThrows(SpiceValidation.class, () -> patientService.searchPatient(patientRequestDTO));
+        verify(fhirServiceApiInterface, never()).searchPatient(anyString(), anyString(), any());
+        TestDataProvider.cleanUp();
+    }
+
+    @Test
     void getPatientDetails() {
         //given
         PatientDTO patientDTO = new PatientDTO();

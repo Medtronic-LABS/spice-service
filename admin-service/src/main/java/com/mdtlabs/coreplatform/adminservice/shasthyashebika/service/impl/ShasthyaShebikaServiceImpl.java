@@ -28,9 +28,11 @@ import com.mdtlabs.coreplatform.adminservice.model.dto.ShasthyaKormiWithShebikas
 import com.mdtlabs.coreplatform.adminservice.model.dto.ShasthyaShebikaItemDTO;
 import com.mdtlabs.coreplatform.adminservice.repository.ShasthyaShebikaRepository;
 import com.mdtlabs.coreplatform.adminservice.repository.SsSubVillageRepository;
+import com.mdtlabs.coreplatform.adminservice.repository.UserRepository;
 import com.mdtlabs.coreplatform.adminservice.service.SubVillageService;
 import com.mdtlabs.coreplatform.adminservice.shasthyashebika.service.ShasthyaShebikaService;
 import com.mdtlabs.coreplatform.commonservice.common.CommonUtil;
+import com.mdtlabs.coreplatform.commonservice.common.Constants;
 import com.mdtlabs.coreplatform.commonservice.common.SuccessMessage;
 import com.mdtlabs.coreplatform.commonservice.common.logger.Logger;
 import com.mdtlabs.coreplatform.commonservice.common.contexts.UserContextHolder;
@@ -45,6 +47,7 @@ import com.mdtlabs.coreplatform.commonservice.common.model.dto.UserContextDTO;
 import com.mdtlabs.coreplatform.commonservice.common.model.dto.UserResponseDTO;
 import com.mdtlabs.coreplatform.commonservice.common.model.entity.ShasthyaShebika;
 import com.mdtlabs.coreplatform.commonservice.common.model.entity.SsSubVillage;
+import com.mdtlabs.coreplatform.commonservice.common.model.entity.User;
 
 /**
  * <p>
@@ -66,6 +69,7 @@ public class ShasthyaShebikaServiceImpl implements ShasthyaShebikaService {
     private final SubVillageService subVillageService;
     private final ModelMapper modelMapper;
     private final UserServiceApiInterface userServiceApiInterface;
+    private final UserRepository userRepository;
 
     @Lazy
     @Autowired
@@ -75,12 +79,14 @@ public class ShasthyaShebikaServiceImpl implements ShasthyaShebikaService {
                                       SsSubVillageRepository ssSubVillageRepository,
                                       SubVillageService subVillageService,
                                       ModelMapper modelMapper,
-                                      UserServiceApiInterface userServiceApiInterface) {
+                                      UserServiceApiInterface userServiceApiInterface,
+                                      UserRepository userRepository) {
         this.shasthyaShebikaRepository = shasthyaShebikaRepository;
         this.ssSubVillageRepository = ssSubVillageRepository;
         this.subVillageService = subVillageService;
         this.modelMapper = modelMapper;
         this.userServiceApiInterface = userServiceApiInterface;
+        this.userRepository = userRepository;
     }
 
     /**
@@ -283,6 +289,15 @@ public class ShasthyaShebikaServiceImpl implements ShasthyaShebikaService {
      */
     @Override
     public Map<Long, List<ShasthyaShebikaDTO>> getByShasthyaKormiIdList(List<Long> shasthyaKormiIds) {
+        return getByShasthyaKormiIdList(shasthyaKormiIds, false);
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    @Override
+    public Map<Long, List<ShasthyaShebikaDTO>> getByShasthyaKormiIdList(List<Long> shasthyaKormiIds,
+            boolean includeDeleted) {
         if (shasthyaKormiIds == null || shasthyaKormiIds.isEmpty()) {
             return Collections.emptyMap();
         }
@@ -297,32 +312,154 @@ public class ShasthyaShebikaServiceImpl implements ShasthyaShebikaService {
             result.put(shasthyaKormiId, new ArrayList<>());
         }
 
-        if (ssList.isEmpty()) {
-            return result;
+        if (!ssList.isEmpty()) {
+            // Batch fetch all non-deleted sub-village assignments for all SS (Fix N+1 query problem).
+            // Inactive assignments are included so deactivated SS still display the
+            // (inactive) assignments they held, with their assignment timestamps.
+            List<Long> ssIds = ssList.stream()
+                    .map(ShasthyaShebika::getId)
+                    .toList();
+            List<SsSubVillage> allAssignments = ssSubVillageRepository
+                    .findByShasthyaShebikaIdInAndIsDeletedFalse(ssIds);
+
+            // Group assignments by SS ID
+            Map<Long, List<SsSubVillage>> ssToAssignmentsMap = allAssignments.stream()
+                    .collect(Collectors.groupingBy(SsSubVillage::getShasthyaShebikaId));
+
+            // Build DTOs with sub-villages: active SS show their active assignments,
+            // deactivated SS show all non-deleted assignments they held
+            for (ShasthyaShebika ss : ssList) {
+                List<SsSubVillage> assignments = ssToAssignmentsMap.getOrDefault(ss.getId(),
+                        Collections.emptyList());
+                if (ss.isActive()) {
+                    assignments = assignments.stream().filter(SsSubVillage::isActive).toList();
+                }
+                List<Long> subVillageIds = assignments.stream().map(SsSubVillage::getSubVillageId).toList();
+                ShasthyaShebikaDTO dto = buildShasthyaShebikaDTO(ss, subVillageIds);
+                applyAssignedAt(dto, assignments);
+                result.get(ss.getShasthyaKormiId()).add(dto);
+            }
         }
 
-        // Batch fetch all sub-village assignments for all SS (Fix N+1 query problem)
-        List<Long> ssIds = ssList.stream()
-                .map(ShasthyaShebika::getId)
-                .toList();
-        List<SsSubVillage> allAssignments = ssSubVillageRepository
-                .findByShasthyaShebikaIdInAndIsActiveTrueAndIsDeletedFalse(ssIds);
-
-        // Group assignments by SS ID
-        Map<Long, List<Long>> ssToSubVillageMap = allAssignments.stream()
-                .collect(Collectors.groupingBy(
-                        SsSubVillage::getShasthyaShebikaId,
-                        Collectors.mapping(SsSubVillage::getSubVillageId, Collectors.toList())
-                    ));
-
-        // Build DTOs with sub-villages
-        for (ShasthyaShebika ss : ssList) {
-            List<Long> subVillageIds = ssToSubVillageMap.getOrDefault(ss.getId(), Collections.emptyList());
-            ShasthyaShebikaDTO dto = buildShasthyaShebikaDTO(ss, subVillageIds);
-            result.get(ss.getShasthyaKormiId()).add(dto);
+        if (includeDeleted) {
+            appendDeletedShasthyaShebikas(shasthyaKormiIds, result);
         }
 
         return result;
+    }
+
+    /**
+     * Sets {@code assignedAt} on each sub-village of the DTO from the matching
+     * assignment row's creation timestamp.
+     *
+     * @param dto         The SS DTO whose sub-villages should be enriched.
+     * @param assignments The assignment rows backing the DTO's sub-villages.
+     */
+    private void applyAssignedAt(ShasthyaShebikaDTO dto, List<SsSubVillage> assignments) {
+        if (dto.getSubVillages() == null || dto.getSubVillages().isEmpty()
+                || assignments == null || assignments.isEmpty()) {
+            return;
+        }
+        Map<Long, java.util.Date> assignedAtBySubVillageId = assignments.stream()
+                .collect(Collectors.toMap(SsSubVillage::getSubVillageId, SsSubVillage::getCreatedAt,
+                        (first, second) -> first));
+        dto.getSubVillages().forEach(subVillage ->
+                subVillage.setAssignedAt(assignedAtBySubVillageId.get(subVillage.getId())));
+    }
+
+    /**
+     * Appends soft-deleted SS records (with the sub-village assignments they held at
+     * deletion time) to the result map.
+     * <p>
+     * Soft-delete of an SS stamps the same {@code deletedAt} on the SS row and on every
+     * assignment soft-deleted in that operation, so assignment history is reconstructed by
+     * matching {@code updatedAt} to the SS deletion timestamp (not by a clock heuristic).
+     * Rows soft-deleted earlier (e.g. villages removed through edits) carry a different
+     * {@code updatedAt} and are excluded.
+     * </p>
+     *
+     * @param shasthyaKormiIds The SK user IDs being queried.
+     * @param result           The result map to append deleted SS DTOs to.
+     */
+    private void appendDeletedShasthyaShebikas(List<Long> shasthyaKormiIds,
+            Map<Long, List<ShasthyaShebikaDTO>> result) {
+        List<ShasthyaShebika> deletedSsList = shasthyaShebikaRepository
+                .findByShasthyaKormiIdInAndIsDeletedTrue(shasthyaKormiIds);
+        if (deletedSsList.isEmpty()) {
+            return;
+        }
+
+        List<Long> deletedSsIds = deletedSsList.stream().map(ShasthyaShebika::getId).toList();
+        Map<Long, List<SsSubVillage>> deletedAssignmentsBySsId = ssSubVillageRepository
+                .findByShasthyaShebikaIdInAndIsDeletedTrue(deletedSsIds).stream()
+                .collect(Collectors.groupingBy(SsSubVillage::getShasthyaShebikaId));
+
+        // Batch resolve the names of the users who performed the deletions
+        Set<Long> deletedByIds = deletedSsList.stream()
+                .map(ShasthyaShebika::getUpdatedBy)
+                .filter(Objects::nonNull)
+                .collect(Collectors.toSet());
+        Map<Long, String> deletedByNames = deletedByIds.isEmpty() ? Collections.emptyMap()
+                : userRepository.findAllById(deletedByIds).stream()
+                        .collect(Collectors.toMap(User::getId, this::formatUserDisplayName));
+
+        for (ShasthyaShebika ss : deletedSsList) {
+            List<SsSubVillage> assignmentsAtDeletion = filterAssignmentsAtDeletion(
+                    deletedAssignmentsBySsId.getOrDefault(ss.getId(), Collections.emptyList()), ss.getUpdatedAt());
+            List<Long> subVillageIds = assignmentsAtDeletion.stream()
+                    .map(SsSubVillage::getSubVillageId)
+                    .toList();
+
+            ShasthyaShebikaDTO dto = modelMapper.map(ss, ShasthyaShebikaDTO.class);
+            dto.setIsActive(ss.isActive());
+            if (!subVillageIds.isEmpty()) {
+                // Bare basics only — nested DTOs must not show a later assignee as "current".
+                dto.setSubVillages(subVillageService.getSubVillageBasicsByIds(subVillageIds));
+                applyAssignedAt(dto, assignmentsAtDeletion);
+            }
+            dto.setIsDeleted(Boolean.TRUE);
+            dto.setDeletedAt(ss.getUpdatedAt());
+            dto.setDeletedByName(deletedByNames.get(ss.getUpdatedBy()));
+
+            List<ShasthyaShebikaDTO> skResult = result.get(ss.getShasthyaKormiId());
+            if (skResult != null) {
+                skResult.add(dto);
+            }
+        }
+    }
+
+    /**
+     * Filters soft-deleted assignment rows down to those stamped with the SS deletion time
+     * (i.e. soft-deleted together with the SS via the shared {@code deletedAt}).
+     *
+     * @param deletedAssignments All soft-deleted assignment rows of the SS.
+     * @param ssDeletedAt        The SS deletion timestamp.
+     * @return Assignment rows soft-deleted at the same moment as the SS.
+     */
+    private List<SsSubVillage> filterAssignmentsAtDeletion(List<SsSubVillage> deletedAssignments,
+            java.util.Date ssDeletedAt) {
+        if (deletedAssignments.isEmpty() || ssDeletedAt == null) {
+            return Collections.emptyList();
+        }
+        long deletionTime = ssDeletedAt.getTime();
+        return deletedAssignments.stream()
+                .filter(assignment -> assignment.getUpdatedAt() != null
+                        && assignment.getUpdatedAt().getTime() == deletionTime)
+                .toList();
+    }
+
+    /**
+     * Builds a display name from a user's first and last name.
+     *
+     * @param user The user entity.
+     * @return The display name, or {@code null} when both names are missing.
+     */
+    private String formatUserDisplayName(User user) {
+        String displayName = Stream.of(user.getFirstName(), user.getLastName())
+                .filter(Objects::nonNull)
+                .collect(Collectors.joining(Constants.SPACE))
+                .trim();
+        return displayName.isEmpty() ? null : displayName;
     }
 
     /**
@@ -355,8 +492,8 @@ public class ShasthyaShebikaServiceImpl implements ShasthyaShebikaService {
             return Collections.emptyList();
         }
 
-        // Fetch sub-village details
-        return subVillageService.getSubVillagesByIds(subVillageIds);
+        // Fetch sub-village details (basics only — do not overlay current assignment from another SS)
+        return subVillageService.getSubVillageBasicsByIds(subVillageIds);
     }
 
     /**
@@ -370,12 +507,14 @@ public class ShasthyaShebikaServiceImpl implements ShasthyaShebikaService {
         }
 
         Long userId = getUserIdFromContext();
+        // Shared stamp so assignment history can be reconstructed by exact updatedAt match.
+        java.util.Date deletedAt = new java.util.Date();
 
         // Bulk soft delete SS records using query-based update
-        shasthyaShebikaRepository.softDeleteByIds(ssIds, userId);
+        shasthyaShebikaRepository.softDeleteByIds(ssIds, userId, deletedAt);
 
         // Bulk soft delete SS-sub-village assignments using query-based update
-        ssSubVillageRepository.softDeleteByShasthyaShebikaIds(ssIds, userId);
+        ssSubVillageRepository.softDeleteByShasthyaShebikaIds(ssIds, userId, deletedAt);
     }
 
     /**
@@ -896,8 +1035,8 @@ public class ShasthyaShebikaServiceImpl implements ShasthyaShebikaService {
             return;
         }
 
-        // Batch fetch all sub-villages at once
-        List<SubVillageDTO> subVillages = subVillageService.getSubVillagesByIds(subVillageIds);
+        // Batch fetch sub-village basics (existence only; assignment enrichment is unnecessary here)
+        List<SubVillageDTO> subVillages = subVillageService.getSubVillageBasicsByIds(subVillageIds);
         
         if (subVillages == null || subVillages.size() != subVillageIds.size()) {
             // Find which IDs are missing
@@ -1028,15 +1167,16 @@ public class ShasthyaShebikaServiceImpl implements ShasthyaShebikaService {
         // Ensure the DTO includes the correct activation flag even if ModelMapper naming differs.
         dto.setIsActive(ss.isActive());
 
-        // Fetch sub-villages if IDs provided, otherwise fetch from database
+        // Fetch sub-village basics only so nested DTOs do not show a different current assignee
+        // when a village was later reassigned (View SK / deactivated / deleted context).
         if (subVillageIds != null && !subVillageIds.isEmpty()) {
-            dto.setSubVillages(subVillageService.getSubVillagesByIds(subVillageIds));
+            dto.setSubVillages(subVillageService.getSubVillageBasicsByIds(subVillageIds));
         } else {
             List<Long> ids = ss.isActive()
                     ? getSubVillageIdsForSs(ss.getId())
                     : ssSubVillageRepository.findSubVillageIdsByShasthyaShebikaIdIncludingInactive(ss.getId());
             if (!ids.isEmpty()) {
-                dto.setSubVillages(subVillageService.getSubVillagesByIds(ids));
+                dto.setSubVillages(subVillageService.getSubVillageBasicsByIds(ids));
             }
         }
 

@@ -5,8 +5,10 @@ import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.anyBoolean;
 import static org.mockito.ArgumentMatchers.anyList;
 import static org.mockito.ArgumentMatchers.anyLong;
+import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.doNothing;
 import static org.mockito.Mockito.doThrow;
 import static org.mockito.Mockito.times;
@@ -172,16 +174,35 @@ class ShasthyaShebikaControllerTest {
         expectedMap.put(TestConstants.ONE, List.of(shasthyaShebikaDTO));
         expectedMap.put(TestConstants.TWO, new ArrayList<>());
 
-        when(shasthyaShebikaService.getByShasthyaKormiIdList(anyList())).thenReturn(expectedMap);
+        when(shasthyaShebikaService.getByShasthyaKormiIdList(anyList(), anyBoolean())).thenReturn(expectedMap);
 
         // when
         ApiResponse<Map<Long, List<ShasthyaShebikaDTO>>> response = shasthyaShebikaController
-                .getByShasthyaKormiId(shasthyaKormiIds);
+                .getByShasthyaKormiId(shasthyaKormiIds, false);
 
         // then
         assertNotNull(response);
         assertEquals(HttpStatus.OK, response.getStatusCode());
-        verify(shasthyaShebikaService, times(1)).getByShasthyaKormiIdList(anyList());
+        verify(shasthyaShebikaService, times(1)).getByShasthyaKormiIdList(anyList(), eq(false));
+    }
+
+    /**
+     * Test case for POST /by-shasthya-kormi-id with includeDeleted=true.
+     * Ensures the flag is passed through to the service.
+     */
+    @Test
+    void testGetByShasthyaKormiId_IncludeDeleted_PassedThrough() {
+        List<Long> shasthyaKormiIds = List.of(TestConstants.ONE);
+        Map<Long, List<ShasthyaShebikaDTO>> expectedMap = new HashMap<>();
+        expectedMap.put(TestConstants.ONE, List.of(shasthyaShebikaDTO));
+        when(shasthyaShebikaService.getByShasthyaKormiIdList(anyList(), anyBoolean())).thenReturn(expectedMap);
+
+        ApiResponse<Map<Long, List<ShasthyaShebikaDTO>>> response = shasthyaShebikaController
+                .getByShasthyaKormiId(shasthyaKormiIds, true);
+
+        assertNotNull(response);
+        assertEquals(HttpStatus.OK, response.getStatusCode());
+        verify(shasthyaShebikaService, times(1)).getByShasthyaKormiIdList(shasthyaKormiIds, true);
     }
 
     /**
@@ -195,11 +216,11 @@ class ShasthyaShebikaControllerTest {
 
         // when & then
         assertThrows(BadRequestException.class, () -> {
-            shasthyaShebikaController.getByShasthyaKormiId(shasthyaKormiIds);
+            shasthyaShebikaController.getByShasthyaKormiId(shasthyaKormiIds, false);
         });
-        
+
         // Verify service was never called
-        verify(shasthyaShebikaService, times(0)).getByShasthyaKormiIdList(shasthyaKormiIds);
+        verify(shasthyaShebikaService, times(0)).getByShasthyaKormiIdList(anyList(), anyBoolean());
     }
 
     /**
@@ -209,8 +230,8 @@ class ShasthyaShebikaControllerTest {
     @Test
     void testGetByShasthyaKormiId_NullList_ThrowsBadRequest() {
         assertThrows(BadRequestException.class, () ->
-                shasthyaShebikaController.getByShasthyaKormiId((List<Long>) null));
-        verify(shasthyaShebikaService, times(0)).getByShasthyaKormiIdList(anyList());
+                shasthyaShebikaController.getByShasthyaKormiId((List<Long>) null, false));
+        verify(shasthyaShebikaService, times(0)).getByShasthyaKormiIdList(anyList(), anyBoolean());
     }
 
     /**
@@ -224,16 +245,16 @@ class ShasthyaShebikaControllerTest {
         Map<Long, List<ShasthyaShebikaDTO>> resultMap = new HashMap<>();
         resultMap.put(TestConstants.ONE, List.of(shasthyaShebikaDTO));
 
-        when(shasthyaShebikaService.getByShasthyaKormiIdList(shasthyaKormiIds)).thenReturn(resultMap);
+        when(shasthyaShebikaService.getByShasthyaKormiIdList(shasthyaKormiIds, false)).thenReturn(resultMap);
 
         // when
         ApiResponse<Map<Long, List<ShasthyaShebikaDTO>>> response = shasthyaShebikaController
-                .getByShasthyaKormiId(shasthyaKormiIds);
+                .getByShasthyaKormiId(shasthyaKormiIds, false);
 
         // then
         assertNotNull(response);
         assertEquals(HttpStatus.OK, response.getStatusCode());
-        verify(shasthyaShebikaService, times(1)).getByShasthyaKormiIdList(shasthyaKormiIds);
+        verify(shasthyaShebikaService, times(1)).getByShasthyaKormiIdList(shasthyaKormiIds, false);
     }
 
     /**
@@ -497,12 +518,12 @@ class ShasthyaShebikaControllerTest {
      */
     @Test
     void testGetByShasthyaKormiId_List_ServiceThrows_PropagatesException() {
-        when(shasthyaShebikaService.getByShasthyaKormiIdList(anyList()))
+        when(shasthyaShebikaService.getByShasthyaKormiIdList(anyList(), anyBoolean()))
                 .thenThrow(new RuntimeException("Service error"));
 
         List<Long> kormiIds = List.of(TestConstants.ONE);
         assertThrows(RuntimeException.class, () ->
-                shasthyaShebikaController.getByShasthyaKormiId(kormiIds));
+                shasthyaShebikaController.getByShasthyaKormiId(kormiIds, false));
     }
 
     /**

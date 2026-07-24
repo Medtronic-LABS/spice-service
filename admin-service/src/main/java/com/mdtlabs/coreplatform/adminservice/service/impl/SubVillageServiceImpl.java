@@ -5,6 +5,7 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
+import java.util.Set;
 import java.util.regex.Pattern;
 import java.util.stream.Collectors;
 
@@ -15,11 +16,13 @@ import org.springframework.stereotype.Service;
 import com.mdtlabs.coreplatform.adminservice.model.dto.DataRequestDTO;
 import com.mdtlabs.coreplatform.adminservice.repository.SsSubVillageRepository;
 import com.mdtlabs.coreplatform.adminservice.repository.SubVillageRepository;
+import com.mdtlabs.coreplatform.adminservice.repository.UserRepository;
 import com.mdtlabs.coreplatform.adminservice.service.SubVillageService;
 import com.mdtlabs.coreplatform.commonservice.common.logger.Logger;
 import com.mdtlabs.coreplatform.commonservice.common.model.dto.SubVillageDTO;
 import com.mdtlabs.coreplatform.commonservice.common.model.entity.ShasthyaShebika;
 import com.mdtlabs.coreplatform.commonservice.common.model.entity.SubVillage;
+import com.mdtlabs.coreplatform.commonservice.common.model.entity.User;
 
 /**
  * <p>
@@ -41,11 +44,14 @@ public class SubVillageServiceImpl implements SubVillageService {
 
     private final SubVillageRepository subVillageRepository;
     private final SsSubVillageRepository ssSubVillageRepository;
+    private final UserRepository userRepository;
 
     public SubVillageServiceImpl(SubVillageRepository subVillageRepository,
-                                 SsSubVillageRepository ssSubVillageRepository) {
+                                 SsSubVillageRepository ssSubVillageRepository,
+                                 UserRepository userRepository) {
         this.subVillageRepository = subVillageRepository;
         this.ssSubVillageRepository = ssSubVillageRepository;
+        this.userRepository = userRepository;
     }
 
     /**
@@ -203,6 +209,16 @@ public class SubVillageServiceImpl implements SubVillageService {
      */
     @Override
     public List<SubVillageDTO> getSubVillagesByIds(List<Long> ids) {
+        List<SubVillageDTO> subVillageResponse = getSubVillageBasicsByIds(ids);
+        populateShasthyaShebikaInfo(subVillageResponse);
+        return subVillageResponse;
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    @Override
+    public List<SubVillageDTO> getSubVillageBasicsByIds(List<Long> ids) {
         if (ids == null || ids.isEmpty()) {
             return new ArrayList<>();
         }
@@ -224,8 +240,6 @@ public class SubVillageServiceImpl implements SubVillageService {
                 subVillageResponse.add(dto);
             }
         }
-        // Populate SS information in sub-village responses
-        populateShasthyaShebikaInfo(subVillageResponse);
         return subVillageResponse;
     }
 
@@ -323,16 +337,122 @@ public class SubVillageServiceImpl implements SubVillageService {
         Map<Long, Boolean> activeAssignmentMap = ssSubVillageRepository
             .findHasActiveAssignmentBySubVillageIds(subVillageIds);
 
-        // Populate SS info in each SubVillageDTO
+        // Batch fetch the SK users the assigned SS belong to (including inactive/deleted users,
+        // so consumers can surface anomalies such as villages held by a removed SK's SS)
+        List<Long> kormiIds = ssMap.values().stream()
+            .map(ShasthyaShebika::getShasthyaKormiId)
+            .filter(Objects::nonNull)
+            .distinct()
+            .toList();
+        Map<Long, User> kormiUserMap = kormiIds.isEmpty() ? Map.of()
+            : userRepository.findAllById(kormiIds).stream()
+                .collect(Collectors.toMap(User::getId, user -> user));
+
+        // Populate SS and SK info in each SubVillageDTO
         subVillages.forEach(subVillage -> {
             ShasthyaShebika ss = ssMap.get(subVillage.getId());
+            Boolean hasActiveAssignment = activeAssignmentMap.get(subVillage.getId());
             if (ss != null) {
                 subVillage.setAssignedShasthyaShebikaId(ss.getId());
                 subVillage.setAssignedShasthyaShebikaName(ss.getName());
                 subVillage.setAssignedShasthyaShebikaSsId(ss.getSsId());
+                subVillage.setAssignedShasthyaShebikaIsActive(hasActiveAssignment);
+                subVillage.setAssignedShasthyaShebikaIsDeleted(ss.isDeleted());
+                User kormiUser = ss.getShasthyaKormiId() == null ? null : kormiUserMap.get(ss.getShasthyaKormiId());
+                if (kormiUser != null) {
+                    subVillage.setAssignedShasthyaKormiId(kormiUser.getId());
+                    subVillage.setAssignedShasthyaKormiName(formatUserDisplayName(kormiUser));
+                    subVillage.setAssignedShasthyaKormiIsActive(kormiUser.isActive());
+                    subVillage.setAssignedShasthyaKormiIsDeleted(kormiUser.isDeleted());
+                }
+            } else if (hasActiveAssignment != null) {
+                subVillage.setAssignedShasthyaShebikaIsActive(hasActiveAssignment);
             }
-            Boolean hasActiveAssignment = activeAssignmentMap.get(subVillage.getId());
-            subVillage.setAssignedShasthyaShebikaIsActive(hasActiveAssignment);
+        });
+
+        populatePreviousAssignmentInfo(subVillages, subVillageIds);
+    }
+
+    /**
+     * Builds a display name from a user's first and last name.
+     *
+     * @param user The user entity.
+     * @return The trimmed "first last" display name (empty string when both names are missing).
+     */
+    private String formatUserDisplayName(User user) {
+        return java.util.stream.Stream.of(user.getFirstName(), user.getLastName())
+                .filter(Objects::nonNull)
+                .collect(Collectors.joining(" "))
+                .trim();
+    }
+
+    /**
+     * Populates previous-assignment history for sub-villages that currently have no active SS
+     * assignment. For each such sub-village that was previously assigned, the most recent
+     * historical {@code ss_sub_village} row (by {@code updated_at}) determines the previous SS,
+     * its active/deleted status and the unassignment time.
+     *
+     * @param subVillages   The sub-village DTOs to enrich (already populated with current assignment info).
+     * @param subVillageIds The corresponding sub-village IDs.
+     */
+    private void populatePreviousAssignmentInfo(List<SubVillageDTO> subVillages, List<Long> subVillageIds) {
+        // Only sub-villages with no current active assignment can have a "previous" assignment
+        boolean anyUnassigned = subVillages.stream().anyMatch(sv -> sv.getAssignedShasthyaShebikaId() == null);
+        if (!anyUnassigned) {
+            return;
+        }
+
+        List<Object[]> rows = ssSubVillageRepository.findPreviousAssignmentsBySubVillageIdsRaw(subVillageIds);
+        if (rows == null || rows.isEmpty()) {
+            return;
+        }
+
+        // Keep the most recent historical assignment per sub-village (by updatedAt)
+        Map<Long, Object[]> latestBySubVillageId = new HashMap<>();
+        for (Object[] row : rows) {
+            Long subVillageId = (Long) row[0];
+            java.util.Date updatedAt = (java.util.Date) row[2];
+            Object[] existing = latestBySubVillageId.get(subVillageId);
+            java.util.Date existingUpdatedAt = existing == null ? null : (java.util.Date) existing[2];
+            if (existing == null || (updatedAt != null
+                    && (existingUpdatedAt == null || updatedAt.after(existingUpdatedAt)))) {
+                latestBySubVillageId.put(subVillageId, row);
+            }
+        }
+
+        // Batch fetch the SK users the previous SS belong to (may differ from the current SK,
+        // e.g. after a migration reshuffle) so the previous SK can be shown for context
+        Set<Long> previousKormiIds = latestBySubVillageId.values().stream()
+                .map(row -> ((ShasthyaShebika) row[1]).getShasthyaKormiId())
+                .filter(Objects::nonNull)
+                .collect(Collectors.toSet());
+        Map<Long, User> previousKormiUserMap = previousKormiIds.isEmpty() ? Map.of()
+                : userRepository.findAllById(previousKormiIds).stream()
+                        .collect(Collectors.toMap(User::getId, user -> user));
+
+        subVillages.forEach(subVillage -> {
+            if (subVillage.getAssignedShasthyaShebikaId() != null) {
+                return;
+            }
+            Object[] row = latestBySubVillageId.get(subVillage.getId());
+            if (row == null) {
+                return;
+            }
+            ShasthyaShebika ss = (ShasthyaShebika) row[1];
+            subVillage.setPreviousShasthyaShebikaId(ss.getId());
+            subVillage.setPreviousShasthyaShebikaSsId(ss.getSsId());
+            subVillage.setPreviousShasthyaShebikaName(ss.getName());
+            subVillage.setPreviousShasthyaShebikaIsActive(ss.isActive());
+            subVillage.setPreviousShasthyaShebikaIsDeleted(ss.isDeleted());
+            subVillage.setPreviousAssignmentUnassignedAt((java.util.Date) row[2]);
+            User previousKormi = ss.getShasthyaKormiId() == null ? null
+                    : previousKormiUserMap.get(ss.getShasthyaKormiId());
+            if (previousKormi != null) {
+                subVillage.setPreviousShasthyaKormiId(previousKormi.getId());
+                subVillage.setPreviousShasthyaKormiName(formatUserDisplayName(previousKormi));
+                subVillage.setPreviousShasthyaKormiIsActive(previousKormi.isActive());
+                subVillage.setPreviousShasthyaKormiIsDeleted(previousKormi.isDeleted());
+            }
         });
     }
 
