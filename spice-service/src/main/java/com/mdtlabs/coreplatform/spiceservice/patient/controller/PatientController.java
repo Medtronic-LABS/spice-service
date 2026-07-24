@@ -119,9 +119,11 @@ public class PatientController {
     }
 
     /**
-     * Retrieves RelatedPerson resources for the given union ids.
+     * Retrieves RelatedPerson resources for nurse follow-up lists.
+     * SCREENED / REFERRED require {@code unionId}; OVERDUE / MISSED_VISIT / LTF are
+     * scoped to the logged-in user's health facility (no unionId needed).
      *
-     * @param patientRequestDTO request containing unionId list, skip, and limit
+     * @param patientRequestDTO request containing followUpType, optional unionId, skip, and limit
      * @return paginated household members mapped from RelatedPerson
      */
     @PostMapping("/followup-list")

@@ -5,6 +5,7 @@ import java.util.Collections;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Objects;
 
 import com.mdtlabs.coreplatform.commonservice.common.exception.BadRequestException;
 import com.mdtlabs.coreplatform.commonservice.common.exception.DataNotAcceptableException;
@@ -39,6 +40,8 @@ import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyDouble;
 import static org.mockito.ArgumentMatchers.anyInt;
 import static org.mockito.ArgumentMatchers.anyString;
+import static org.mockito.ArgumentMatchers.argThat;
+import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.*;
 
 import com.mdtlabs.coreplatform.commonservice.common.CommonUtil;
@@ -965,8 +968,15 @@ class PatientServiceTest {
         callRegister.setIsCompleted(false);
         callRegister.setIsInitiated(true);
 
-        when(fhirServiceApiInterface.getFollowUpListByUnionIds(CommonUtil.getAuthToken(), CommonUtil.getClient(),
-                request)).thenReturn(fhirResponse);
+        HealthFacilityDTO healthFacility = new HealthFacilityDTO();
+        healthFacility.setFhirId("14");
+        when(adminServiceApiInterface.getAllHealthFacilitiesByTenantId(anyString(), anyString(), eq(TestConstants.ONE)))
+                .thenReturn(List.of(healthFacility));
+        when(fhirServiceApiInterface.getFollowUpListByUnionIds(anyString(), anyString(),
+                argThat(req -> "14".equals(req.getSiteId())
+                        && Objects.isNull(req.getUnionId())
+                        && Constants.OVERDUE.equals(req.getFollowUpType()))))
+                .thenReturn(fhirResponse);
         when(callRegisterRepository.findByMemberIdInAndTypeAndIsDeletedFalseAndIsCompletedFalse(List.of("498764"),
                 AppointmentType.NON_COMMUNITY_MEDICAL_REVIEW)).thenReturn(List.of(callRegister));
 
@@ -976,9 +986,27 @@ class PatientServiceTest {
         Assertions.assertEquals(300L, enriched.getCallRegisterId());
         Assertions.assertTrue(enriched.getCallInitiated());
         Assertions.assertEquals(4, enriched.getRetryAttempts());
+        Assertions.assertEquals("14", request.getSiteId());
+        Assertions.assertNull(request.getUnionId());
         verify(callRegisterRepository).findByMemberIdInAndTypeAndIsDeletedFalseAndIsCompletedFalse(List.of("498764"),
                 AppointmentType.NON_COMMUNITY_MEDICAL_REVIEW);
         verify(callRegisterRepository, never()).findByEncounterIdInAndTypeAndIsDeletedFalse(any(), any());
+        TestDataProvider.cleanUp();
+    }
+
+    @Test
+    void getFollowUpListByUnionIds_teleSupport_throwsWhenFacilityMissing() {
+        TestDataProvider.init();
+        TestDataProvider.getStaticMock();
+
+        PatientRequestDTO request = new PatientRequestDTO();
+        request.setFollowUpType(Constants.MISSED_VISIT);
+        when(adminServiceApiInterface.getAllHealthFacilitiesByTenantId(anyString(), anyString(), eq(TestConstants.ONE)))
+                .thenReturn(List.of());
+
+        Assertions.assertThrows(BadRequestException.class,
+                () -> patientService.getFollowUpListByUnionIds(request));
+        verify(fhirServiceApiInterface, never()).getFollowUpListByUnionIds(anyString(), anyString(), any());
         TestDataProvider.cleanUp();
     }
 

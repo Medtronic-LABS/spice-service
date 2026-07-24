@@ -20,6 +20,7 @@ import static com.mdtlabs.coreplatform.commonservice.common.Constants.ROLE_FIELD
 import com.mdtlabs.coreplatform.commonservice.common.CommonUtil;
 import com.mdtlabs.coreplatform.commonservice.common.annotations.ConfigureAppType;
 import com.mdtlabs.coreplatform.commonservice.common.contexts.UserContextHolder;
+import com.mdtlabs.coreplatform.commonservice.common.contexts.UserSelectedTenantContextHolder;
 import com.mdtlabs.coreplatform.commonservice.common.contexts.SelectedAppTypeContextHolder;
 import com.mdtlabs.coreplatform.commonservice.common.exception.BadRequestException;
 import com.mdtlabs.coreplatform.commonservice.common.exception.DataNotAcceptableException;
@@ -309,6 +310,9 @@ public class PatientServiceImpl implements PatientService {
      */
     @Override
     public ResponseListDTO<FollowUpListDTO> getFollowUpListByUnionIds(PatientRequestDTO patientRequestDTO) {
+        if (isMemberBasedCallRegisterFollowUp(patientRequestDTO.getFollowUpType())) {
+            applyLoggedInFacilityScopeForTeleSupport(patientRequestDTO);
+        }
         ResponseListDTO<FollowUpListDTO> response = fhirServiceApiInterface.getFollowUpListByUnionIds(
                 CommonUtil.getAuthToken(), CommonUtil.getClient(), patientRequestDTO);
         if (Objects.nonNull(response) && Objects.nonNull(response.getData()) && !response.getData().isEmpty()) {
@@ -316,6 +320,39 @@ public class PatientServiceImpl implements PatientService {
             enrichFollowUpListWithCallRegister(response.getData(), patientRequestDTO.getFollowUpType());
         }
         return response;
+    }
+
+    /**
+     * Scopes OVERDUE / MISSED_VISIT / LTF lists to the logged-in user's health facility
+     * (FHIR organization id), clearing client-supplied union ids.
+     */
+    private void applyLoggedInFacilityScopeForTeleSupport(PatientRequestDTO patientRequestDTO) {
+        Long tenantId = UserSelectedTenantContextHolder.get();
+        if (Objects.isNull(tenantId)) {
+            UserContextDTO user = UserContextHolder.getUserDto();
+            if (Objects.nonNull(user)) {
+                tenantId = user.getTenantId();
+            }
+        }
+        if (Objects.isNull(tenantId)) {
+            throw new BadRequestException(1010);
+        }
+        List<HealthFacilityDTO> healthFacilities = adminServiceApiInterface.getAllHealthFacilitiesByTenantId(
+                CommonUtil.getAuthToken(), CommonUtil.getClient(), tenantId);
+        if (Objects.isNull(healthFacilities) || healthFacilities.isEmpty()) {
+            throw new BadRequestException(1010);
+        }
+        String siteIds = healthFacilities.stream()
+                .map(HealthFacilityDTO::getFhirId)
+                .filter(Objects::nonNull)
+                .map(String::trim)
+                .filter(fhirId -> !fhirId.isEmpty())
+                .collect(Collectors.joining(Constants.COMMA));
+        if (siteIds.isEmpty()) {
+            throw new BadRequestException(1010);
+        }
+        patientRequestDTO.setSiteId(siteIds);
+        patientRequestDTO.setUnionId(null);
     }
 
     private void ensureEncounterIdOnFollowUp(FollowUpListDTO followUp) {
