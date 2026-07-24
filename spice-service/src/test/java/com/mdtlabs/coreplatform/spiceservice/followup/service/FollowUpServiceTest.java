@@ -29,8 +29,11 @@ import static org.mockito.Mockito.*;
 
 import com.mdtlabs.coreplatform.commonservice.common.CommonUtil;
 import com.mdtlabs.coreplatform.commonservice.common.exception.BadRequestException;
+import com.mdtlabs.coreplatform.commonservice.common.exception.DataConflictException;
 import com.mdtlabs.coreplatform.commonservice.common.exception.DataNotAcceptableException;
 import com.mdtlabs.coreplatform.commonservice.common.exception.DataNotFoundException;
+import com.mdtlabs.coreplatform.commonservice.common.model.dto.VillageDTO;
+import com.mdtlabs.coreplatform.spiceservice.apiinterface.AdminServiceApiInterface;
 import com.mdtlabs.coreplatform.spiceservice.apiinterface.FhirServiceApiInterface;
 import com.mdtlabs.coreplatform.spiceservice.apiinterface.UserServiceApiInterface;
 import com.mdtlabs.coreplatform.spiceservice.common.Constants;
@@ -67,6 +70,9 @@ class FollowUpServiceTest {
 
     @Mock
     private UserServiceApiInterface userServiceApiInterface;
+
+    @Mock
+    private AdminServiceApiInterface adminServiceApiInterface;
 
     @Mock
     private CallRegisterRepository callRegisterRepository;
@@ -1337,6 +1343,192 @@ class FollowUpServiceTest {
         when(callRegisterRepository.findByIdAndIsDeletedFalse(38L)).thenReturn(callRegister);
 
         Assertions.assertThrows(DataNotAcceptableException.class, () -> followUpService.updateCallRegister(request));
+    }
+
+    @Test
+    void initiateCallRegister_marksExistingRegisterInitiated() {
+        prepareRetryAttempts(5);
+        CallRegister existing = prepareCallRegisterForUpdate(0, false);
+        existing.setMemberId("1285");
+        existing.setVillageId("10");
+        CallRegisterDTO request = new CallRegisterDTO();
+        request.setPatientTrackId(1285L);
+        request.setCallType(Constants.SCREENED);
+
+        PatientDetailsDTO patientDetails = new PatientDetailsDTO();
+        patientDetails.setFirstName("AFRUZA");
+        patientDetails.setLastName("AKHTER");
+        patientDetails.setPhoneNumber("1916959328");
+
+        VillageDTO villageDTO = new VillageDTO();
+        villageDTO.setId(10L);
+        villageDTO.setChiefdomId(44L);
+
+        when(callRegisterRepository.findByMemberIdAndTypeAndIsDeletedFalseAndIsCompletedFalse(
+                "1285", AppointmentType.SCREENED)).thenReturn(List.of(existing));
+        when(callRegisterRepository.save(any(CallRegister.class))).thenAnswer(invocation -> {
+            CallRegister saved = invocation.getArgument(0);
+            saved.setId(50958L);
+            return saved;
+        });
+        when(fhirServiceApiInterface.searchPatientDetails(anyString(), anyString(), any(PatientDTO.class)))
+                .thenReturn(patientDetails);
+        when(adminServiceApiInterface.getVillageByIds(anyString(), anyString(), anyList()))
+                .thenReturn(List.of(villageDTO));
+
+        CallRegisterDTO response = followUpService.initiateCallRegister(request);
+
+        ArgumentCaptor<CallRegister> captor = ArgumentCaptor.forClass(CallRegister.class);
+        verify(callRegisterRepository).save(captor.capture());
+        Assertions.assertEquals(Constants.BOOLEAN_TRUE, captor.getValue().getIsInitiated());
+        Assertions.assertEquals(TestConstants.ONE, captor.getValue().getUserId());
+        Assertions.assertEquals(50958L, response.getId());
+        Assertions.assertEquals("AFRUZA", response.getFirstName());
+        Assertions.assertEquals("AKHTER", response.getLastName());
+        Assertions.assertEquals("1916959328", response.getPhoneNumber());
+        Assertions.assertEquals(1285L, response.getPatientTrackId());
+        Assertions.assertEquals(44L, response.getUnionId());
+        Assertions.assertEquals(Constants.SCREENED, response.getCallType());
+    }
+
+    @Test
+    void initiateCallRegister_createsRegisterWhenMissing() {
+        prepareRetryAttempts(5);
+        CallRegisterDTO request = new CallRegisterDTO();
+        request.setPatientTrackId(1285L);
+        request.setCallType(Constants.SCREENED);
+
+        HouseholdMemberDTO member = new HouseholdMemberDTO();
+        member.setPatientId("999");
+        member.setVillageId("10");
+        member.setName("AFRUZA AKHTER");
+        member.setPhoneNumber("1916959328");
+
+        when(callRegisterRepository.findByMemberIdAndTypeAndIsDeletedFalseAndIsCompletedFalse(
+                "1285", AppointmentType.SCREENED)).thenReturn(Collections.emptyList());
+        when(fhirServiceApiInterface.getHouseholdMemberById(anyString(), anyString(), any(RequestDTO.class)))
+                .thenReturn(member);
+        when(callRegisterRepository.save(any(CallRegister.class))).thenAnswer(invocation -> {
+            CallRegister saved = invocation.getArgument(0);
+            saved.setId(50958L);
+            return saved;
+        });
+        when(fhirServiceApiInterface.searchPatientDetails(anyString(), anyString(), any(PatientDTO.class)))
+                .thenReturn(null);
+
+        CallRegisterDTO response = followUpService.initiateCallRegister(request);
+
+        ArgumentCaptor<CallRegister> captor = ArgumentCaptor.forClass(CallRegister.class);
+        verify(callRegisterRepository).save(captor.capture());
+        CallRegister saved = captor.getValue();
+        Assertions.assertEquals("1285", saved.getMemberId());
+        Assertions.assertEquals("999", saved.getPatientId());
+        Assertions.assertEquals(AppointmentType.SCREENED, saved.getType());
+        Assertions.assertEquals(Constants.BOOLEAN_TRUE, saved.getIsInitiated());
+        Assertions.assertEquals("AFRUZA", response.getFirstName());
+        Assertions.assertEquals("AKHTER", response.getLastName());
+    }
+
+    @Test
+    void initiateCallRegister_throwsConflictWhenAlreadyInitiated() {
+        prepareRetryAttempts(5);
+        CallRegister existing = prepareCallRegisterForUpdate(0, true);
+        existing.setMemberId("1285");
+        CallRegisterDTO request = new CallRegisterDTO();
+        request.setPatientTrackId(1285L);
+        request.setCallType(Constants.SCREENED);
+
+        when(callRegisterRepository.findByMemberIdAndTypeAndIsDeletedFalseAndIsCompletedFalse(
+                "1285", AppointmentType.SCREENED)).thenReturn(List.of(existing));
+
+        Assertions.assertThrows(DataConflictException.class, () -> followUpService.initiateCallRegister(request));
+    }
+
+    @Test
+    void initiateCallRegister_throwsWhenRetryAttemptsExceeded() {
+        prepareRetryAttempts(3);
+        CallRegister existing = prepareCallRegisterForUpdate(3, false);
+        existing.setMemberId("1285");
+        CallRegisterDTO request = new CallRegisterDTO();
+        request.setPatientTrackId(1285L);
+        request.setCallType(Constants.SCREENED);
+
+        when(callRegisterRepository.findByMemberIdAndTypeAndIsDeletedFalseAndIsCompletedFalse(
+                "1285", AppointmentType.SCREENED)).thenReturn(List.of(existing));
+
+        Assertions.assertThrows(DataNotAcceptableException.class, () -> followUpService.initiateCallRegister(request));
+    }
+
+    @Test
+    void initiateCallRegister_throwsBadRequestForInvalidCallType() {
+        CallRegisterDTO request = new CallRegisterDTO();
+        request.setPatientTrackId(1285L);
+        request.setCallType("INVALID_TYPE");
+
+        Assertions.assertThrows(BadRequestException.class, () -> followUpService.initiateCallRegister(request));
+    }
+
+    @Test
+    void initiateCallRegister_mapsOverdueToNonCommunityMedicalReview() {
+        prepareRetryAttempts(5);
+        CallRegister existing = prepareCallRegisterForUpdate(0, false);
+        existing.setMemberId("1285");
+        existing.setType(AppointmentType.NON_COMMUNITY_MEDICAL_REVIEW);
+        CallRegisterDTO request = new CallRegisterDTO();
+        request.setPatientTrackId(1285L);
+        request.setCallType(Constants.OVERDUE);
+
+        when(callRegisterRepository.findByMemberIdAndTypeAndIsDeletedFalseAndIsCompletedFalse(
+                "1285", AppointmentType.NON_COMMUNITY_MEDICAL_REVIEW)).thenReturn(List.of(existing));
+        when(callRegisterRepository.save(any(CallRegister.class))).thenAnswer(invocation -> invocation.getArgument(0));
+        when(fhirServiceApiInterface.searchPatientDetails(anyString(), anyString(), any(PatientDTO.class)))
+                .thenReturn(new PatientDetailsDTO());
+
+        CallRegisterDTO response = followUpService.initiateCallRegister(request);
+
+        Assertions.assertEquals(Constants.OVERDUE, response.getCallType());
+        verify(callRegisterRepository).findByMemberIdAndTypeAndIsDeletedFalseAndIsCompletedFalse(
+                "1285", AppointmentType.NON_COMMUNITY_MEDICAL_REVIEW);
+    }
+
+    @Test
+    void getActiveCallRegister_returnsEnrichedDto() {
+        CallRegister active = prepareCallRegisterForUpdate(1, true);
+        active.setId(50958L);
+        active.setMemberId("1285");
+        active.setVillageId("10");
+        active.setUserId(TestConstants.ONE);
+
+        PatientDetailsDTO patientDetails = new PatientDetailsDTO();
+        patientDetails.setFirstName("AFRUZA");
+        patientDetails.setLastName("AKHTER");
+        patientDetails.setPhoneNumber("1916959328");
+        VillageDTO villageDTO = new VillageDTO();
+        villageDTO.setChiefdomId(44L);
+
+        when(callRegisterRepository.findByUserIdAndIsInitiatedTrueAndIsDeletedFalse(TestConstants.ONE))
+                .thenReturn(List.of(active));
+        when(fhirServiceApiInterface.searchPatientDetails(anyString(), anyString(), any(PatientDTO.class)))
+                .thenReturn(patientDetails);
+        when(adminServiceApiInterface.getVillageByIds(anyString(), anyString(), anyList()))
+                .thenReturn(List.of(villageDTO));
+
+        CallRegisterDTO response = followUpService.getActiveCallRegister();
+
+        Assertions.assertNotNull(response);
+        Assertions.assertEquals(50958L, response.getId());
+        Assertions.assertEquals(1285L, response.getPatientTrackId());
+        Assertions.assertEquals(AppointmentType.SCREENED.name(), response.getCallType());
+        Assertions.assertEquals("AFRUZA", response.getFirstName());
+        Assertions.assertEquals(44L, response.getUnionId());
+    }
+
+    @Test
+    void getActiveCallRegister_returnsNullWhenNone() {
+        when(callRegisterRepository.findByUserIdAndIsInitiatedTrueAndIsDeletedFalse(TestConstants.ONE))
+                .thenReturn(Collections.emptyList());
+
+        Assertions.assertNull(followUpService.getActiveCallRegister());
     }
 
     private void prepareRetryAttempts(int screeningRetryAttempts) {

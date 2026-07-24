@@ -2,6 +2,7 @@ package com.mdtlabs.coreplatform.spiceservice.followup.controller;
 
 import com.mdtlabs.coreplatform.commonservice.common.SuccessMessage;
 import com.mdtlabs.coreplatform.spiceservice.common.Constants;
+import com.mdtlabs.coreplatform.spiceservice.common.dto.CallRegisterDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.CallRegisterDetailDTO;
 import com.mdtlabs.coreplatform.spiceservice.followup.service.FollowUpService;
 import com.mdtlabs.coreplatform.spiceservice.message.SuccessResponse;
@@ -33,6 +34,66 @@ class CallRegisterControllerTest {
 
     @Mock
     private FollowUpService followUpService;
+
+    @Test
+    void initiateCallRegister_returnsCreatedResponse() {
+        CallRegisterDTO request = buildCallRegisterRequest();
+        CallRegisterDTO responseDto = buildCallRegisterResponse();
+
+        when(followUpService.initiateCallRegister(request)).thenReturn(responseDto);
+
+        SuccessResponse<CallRegisterDTO> response = callRegisterController.initiateCallRegister(request);
+
+        Assertions.assertNotNull(response);
+        Assertions.assertEquals(HttpStatus.CREATED, response.getStatusCode());
+        Assertions.assertNotNull(response.getBody());
+        SuccessMessage<CallRegisterDTO> body = (SuccessMessage<CallRegisterDTO>) response.getBody();
+        Assertions.assertTrue(body.isStatus());
+        CallRegisterDTO entity = (CallRegisterDTO) body.getEntity();
+        Assertions.assertEquals(50958L, entity.getId());
+        Assertions.assertEquals("SCREENED", entity.getCallType());
+        Assertions.assertEquals(1285L, entity.getPatientTrackId());
+    }
+
+    @Test
+    void initiateCallRegister_delegatesToFollowUpService() {
+        CallRegisterDTO request = buildCallRegisterRequest();
+        when(followUpService.initiateCallRegister(request)).thenReturn(buildCallRegisterResponse());
+
+        callRegisterController.initiateCallRegister(request);
+
+        ArgumentCaptor<CallRegisterDTO> captor = ArgumentCaptor.forClass(CallRegisterDTO.class);
+        verify(followUpService).initiateCallRegister(captor.capture());
+        Assertions.assertEquals(1285L, captor.getValue().getPatientTrackId());
+        Assertions.assertEquals("SCREENED", captor.getValue().getCallType());
+    }
+
+    @Test
+    void getActiveCallRegister_returnsOkResponse() {
+        CallRegisterDTO responseDto = buildCallRegisterResponse();
+        when(followUpService.getActiveCallRegister()).thenReturn(responseDto);
+
+        SuccessResponse<CallRegisterDTO> response = callRegisterController.getActiveCallRegister();
+
+        Assertions.assertNotNull(response);
+        Assertions.assertEquals(HttpStatus.OK, response.getStatusCode());
+        SuccessMessage<CallRegisterDTO> body = (SuccessMessage<CallRegisterDTO>) response.getBody();
+        Assertions.assertTrue(body.isStatus());
+        CallRegisterDTO entity = (CallRegisterDTO) body.getEntity();
+        Assertions.assertEquals("AFRUZA", entity.getFirstName());
+        Assertions.assertEquals("AKHTER", entity.getLastName());
+    }
+
+    @Test
+    void getActiveCallRegister_returnsNullEntityWhenNoActiveCall() {
+        when(followUpService.getActiveCallRegister()).thenReturn(null);
+
+        SuccessResponse<CallRegisterDTO> response = callRegisterController.getActiveCallRegister();
+
+        Assertions.assertEquals(HttpStatus.OK, response.getStatusCode());
+        SuccessMessage<CallRegisterDTO> body = (SuccessMessage<CallRegisterDTO>) response.getBody();
+        Assertions.assertNull(body.getEntity());
+    }
 
     @Test
     void updateCallRegister_returnsSuccessResponseWithUpdatedDetail() {
@@ -71,6 +132,25 @@ class CallRegisterControllerTest {
         Assertions.assertEquals(request.getCallRegisterId(), captured.getCallRegisterId());
         Assertions.assertEquals(request.getStatus(), captured.getStatus());
         Assertions.assertEquals(request.getReferenceId(), captured.getReferenceId());
+    }
+
+    private static CallRegisterDTO buildCallRegisterRequest() {
+        CallRegisterDTO dto = new CallRegisterDTO();
+        dto.setPatientTrackId(1285L);
+        dto.setCallType("SCREENED");
+        return dto;
+    }
+
+    private static CallRegisterDTO buildCallRegisterResponse() {
+        CallRegisterDTO dto = new CallRegisterDTO();
+        dto.setId(50958L);
+        dto.setFirstName("AFRUZA");
+        dto.setLastName("AKHTER");
+        dto.setPhoneNumber("1916959328");
+        dto.setPatientTrackId(1285L);
+        dto.setUnionId(44L);
+        dto.setCallType("SCREENED");
+        return dto;
     }
 
     private static CallRegisterDetailDTO buildCallRegisterDetailRequest() {

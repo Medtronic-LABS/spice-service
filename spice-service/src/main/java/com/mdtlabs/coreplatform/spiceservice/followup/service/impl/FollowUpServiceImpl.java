@@ -27,6 +27,7 @@ import org.springframework.data.domain.Pageable;
 import org.springframework.data.domain.Sort;
 import org.springframework.stereotype.Service;
 
+import com.mdtlabs.coreplatform.spiceservice.common.dto.CallRegisterDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.CallRegisterDetailDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.CallRegisterDto;
 import com.mdtlabs.coreplatform.commonservice.common.CommonUtil;
@@ -35,18 +36,22 @@ import com.mdtlabs.coreplatform.commonservice.common.exception.DataConflictExcep
 import com.mdtlabs.coreplatform.commonservice.common.exception.DataNotAcceptableException;
 import com.mdtlabs.coreplatform.commonservice.common.exception.DataNotFoundException;
 import com.mdtlabs.coreplatform.commonservice.common.model.dto.ResponseListDTO;
+import com.mdtlabs.coreplatform.commonservice.common.model.dto.VillageDTO;
 import com.mdtlabs.coreplatform.commonservice.common.util.DateUtil;
 import com.mdtlabs.coreplatform.commonservice.common.util.Pagination;
 import com.mdtlabs.coreplatform.commonservice.common.logger.Logger;
 import com.mdtlabs.coreplatform.commonservice.common.util.StringUtil;
 import org.apache.commons.lang3.StringUtils;
 import com.mdtlabs.coreplatform.commonservice.common.model.dto.UserResponseDTO;
+import com.mdtlabs.coreplatform.spiceservice.apiinterface.AdminServiceApiInterface;
 import com.mdtlabs.coreplatform.spiceservice.apiinterface.FhirServiceApiInterface;
 import com.mdtlabs.coreplatform.spiceservice.apiinterface.UserServiceApiInterface;
 import com.mdtlabs.coreplatform.spiceservice.common.Constants;
 import com.mdtlabs.coreplatform.spiceservice.common.FieldConstants;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.FollowUpCriteria;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.FollowUpDTO;
+import com.mdtlabs.coreplatform.spiceservice.common.dto.HouseholdMemberDTO;
+import com.mdtlabs.coreplatform.spiceservice.common.dto.PatientDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.PatientDetailsDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.PatientRequestDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.ReferralDetailsDTO;
@@ -76,6 +81,8 @@ public class FollowUpServiceImpl implements FollowUpService {
     private final FhirServiceApiInterface fhirServiceApiInterface;
 
     private final UserServiceApiInterface userServiceApiInterface;
+
+    private final AdminServiceApiInterface adminServiceApiInterface;
 
     private final CallRegisterRepository callRegisterRepository;
 
@@ -161,11 +168,14 @@ public class FollowUpServiceImpl implements FollowUpService {
 
     public FollowUpServiceImpl(FhirServiceApiInterface fhirServiceApiInterface,
                                UserServiceApiInterface userServiceApiInterface,
+                               AdminServiceApiInterface adminServiceApiInterface,
                                CallRegisterRepository callRegisterRepository,
                                CallRegisterDetailRepository callRegisterDetailRepository,
-                               PatientStatusService patientStatusService, ModelMapper modelMapper,@Lazy RxBuddyService rxBuddyService) {
+                               PatientStatusService patientStatusService, ModelMapper modelMapper,
+                               @Lazy RxBuddyService rxBuddyService) {
         this.fhirServiceApiInterface = fhirServiceApiInterface;
         this.userServiceApiInterface = userServiceApiInterface;
+        this.adminServiceApiInterface = adminServiceApiInterface;
         this.callRegisterRepository = callRegisterRepository;
         this.callRegisterDetailRepository = callRegisterDetailRepository;
         this.modelMapper = modelMapper;
@@ -486,6 +496,235 @@ public class FollowUpServiceImpl implements FollowUpService {
         callRegisterDetailDTO = modelMapper.map(callRegisterDetail, CallRegisterDetailDTO.class);
         callRegisterDetailDTO.setCallRegisterId(callRegister.getId());
         return callRegisterDetailDTO;
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    @Override
+    public CallRegisterDTO initiateCallRegister(CallRegisterDTO callRegisterDTO) {
+        if (Objects.isNull(callRegisterDTO.getPatientTrackId()) || StringUtils.isBlank(callRegisterDTO.getCallType())) {
+            throw new BadRequestException(3000);
+        }
+        AppointmentType appointmentType = resolveMobileCallType(callRegisterDTO.getCallType());
+        String memberId = String.valueOf(callRegisterDTO.getPatientTrackId());
+
+        List<CallRegister> existingRegisters = callRegisterRepository
+                .findByMemberIdAndTypeAndIsDeletedFalseAndIsCompletedFalse(memberId, appointmentType);
+
+        CallRegister callRegister;
+        if (existingRegisters.isEmpty()) {
+            callRegister = createCallRegisterForInitiate(memberId, appointmentType);
+        } else {
+            callRegister = existingRegisters.getFirst();
+            Long maxAttempts = resolveMaxRetryAttempts(callRegister);
+            if (Objects.equals(maxAttempts, (long) callRegister.getAttempts())) {
+                throw new DataNotAcceptableException(23105);
+            }
+            if (Constants.BOOLEAN_TRUE.equals(callRegister.getIsInitiated())) {
+                throw new DataConflictException(23103);
+            }
+        }
+
+        callRegister.setUserId(UserContextHolder.getUserDto().getId());
+        callRegister.setIsInitiated(Constants.BOOLEAN_TRUE);
+        callRegister = callRegisterRepository.save(callRegister);
+        return toMobileCallRegisterDTO(callRegister, callRegisterDTO.getCallType());
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    @Override
+    public CallRegisterDTO getActiveCallRegister() {
+        Long userId = UserContextHolder.getUserDto().getId();
+        List<CallRegister> callRegisters =
+                callRegisterRepository.findByUserIdAndIsInitiatedTrueAndIsDeletedFalse(userId);
+        if (callRegisters.isEmpty()) {
+            return null;
+        }
+        CallRegister active = callRegisters.getFirst();
+        String callType = Objects.nonNull(active.getType()) ? active.getType().name() : null;
+        return toMobileCallRegisterDTO(active, callType);
+    }
+
+    private CallRegister createCallRegisterForInitiate(String memberId, AppointmentType appointmentType) {
+        HouseholdMemberDTO member = fetchHouseholdMember(memberId);
+        CallRegister callRegister = new CallRegister();
+        callRegister.setMemberId(memberId);
+        callRegister.setPatientId(resolvePatientId(member));
+        callRegister.setType(appointmentType);
+        callRegister.setIsCompleted(Constants.BOOLEAN_FALSE);
+        callRegister.setIsWrongNumber(Constants.BOOLEAN_FALSE);
+        callRegister.setIsInitiated(Constants.BOOLEAN_FALSE);
+        callRegister.setAttempts(Constants.ZERO);
+        if (Objects.nonNull(member.getVillageId()) && !member.getVillageId().isBlank()) {
+            callRegister.setVillageId(member.getVillageId());
+        }
+        return callRegister;
+    }
+
+    private CallRegisterDTO toMobileCallRegisterDTO(CallRegister callRegister, String callType) {
+        CallRegisterDTO dto = new CallRegisterDTO();
+        dto.setId(callRegister.getId());
+        dto.setCallType(callType);
+        if (StringUtils.isNotBlank(callRegister.getMemberId())) {
+            try {
+                dto.setPatientTrackId(Long.valueOf(callRegister.getMemberId()));
+            } catch (NumberFormatException exception) {
+                Logger.logError(StringUtil.concatString(
+                        "Unable to map memberId to patientTrackId: ", callRegister.getMemberId()));
+            }
+        }
+
+        String authToken = CommonUtil.getAuthToken();
+        String client = CommonUtil.getClient();
+        PatientDetailsDTO patientDetails = fetchPatientDetailsForCallRegister(callRegister.getMemberId(), authToken,
+                client);
+        HouseholdMemberDTO member = null;
+        if (Objects.isNull(patientDetails) || StringUtils.isBlank(patientDetails.getFirstName())) {
+            try {
+                member = fetchHouseholdMember(callRegister.getMemberId());
+            } catch (DataNotFoundException exception) {
+                Logger.logError(StringUtil.concatString(
+                        "Household member not found while enriching call register: ", callRegister.getMemberId()));
+            }
+        }
+        applyPatientNameAndPhone(dto, patientDetails, member);
+        dto.setUnionId(resolveUnionId(callRegister, member, patientDetails, authToken, client));
+        return dto;
+    }
+
+    private void applyPatientNameAndPhone(CallRegisterDTO dto, PatientDetailsDTO patientDetails,
+            HouseholdMemberDTO member) {
+        if (Objects.nonNull(patientDetails)) {
+            dto.setFirstName(patientDetails.getFirstName());
+            dto.setLastName(patientDetails.getLastName());
+            dto.setPhoneNumber(patientDetails.getPhoneNumber());
+            if (StringUtils.isBlank(dto.getFirstName()) && StringUtils.isNotBlank(patientDetails.getName())) {
+                applyNameFromFullName(dto, patientDetails.getName());
+            }
+        }
+        if (Objects.nonNull(member)) {
+            if (StringUtils.isBlank(dto.getFirstName()) && StringUtils.isNotBlank(member.getName())) {
+                applyNameFromFullName(dto, member.getName());
+            }
+            if (StringUtils.isBlank(dto.getPhoneNumber())) {
+                dto.setPhoneNumber(member.getPhoneNumber());
+            }
+        }
+    }
+
+    private void applyNameFromFullName(CallRegisterDTO dto, String fullName) {
+        if (StringUtils.isBlank(fullName)) {
+            return;
+        }
+        String trimmed = fullName.trim();
+        int spaceIndex = trimmed.indexOf(' ');
+        if (spaceIndex < 0) {
+            dto.setFirstName(trimmed);
+            return;
+        }
+        dto.setFirstName(trimmed.substring(Constants.ZERO, spaceIndex));
+        dto.setLastName(trimmed.substring(spaceIndex + 1).trim());
+    }
+
+    private Long resolveUnionId(CallRegister callRegister, HouseholdMemberDTO member,
+            PatientDetailsDTO patientDetails, String authToken, String client) {
+        Long villageId = parseLongSafely(callRegister.getVillageId());
+        if (Objects.isNull(villageId) && Objects.nonNull(member)) {
+            villageId = parseLongSafely(member.getVillageId());
+        }
+        if (Objects.isNull(villageId) && Objects.nonNull(patientDetails)) {
+            villageId = parseLongSafely(patientDetails.getVillageId());
+        }
+        if (Objects.isNull(villageId)) {
+            return null;
+        }
+        try {
+            List<VillageDTO> villages = adminServiceApiInterface.getVillageByIds(authToken, client, List.of(villageId));
+            if (Objects.isNull(villages) || villages.isEmpty()) {
+                return null;
+            }
+            // In UHIS BD geography, chiefdom maps to union.
+            return villages.get(Constants.ZERO).getChiefdomId();
+        } catch (Exception exception) {
+            Logger.logError(StringUtil.concatString(
+                    "Failed to resolve unionId for call register villageId=", String.valueOf(villageId),
+                    ": ", exception.getMessage()));
+            return null;
+        }
+    }
+
+    private PatientDetailsDTO fetchPatientDetailsForCallRegister(String memberId, String authToken, String client) {
+        if (StringUtils.isBlank(memberId)) {
+            return null;
+        }
+        try {
+            PatientDTO patientDTO = new PatientDTO();
+            patientDTO.setId(memberId);
+            patientDTO.setType(Constants.ASSESSMENT);
+            return fhirServiceApiInterface.searchPatientDetails(authToken, client, patientDTO);
+        } catch (Exception exception) {
+            Logger.logError(StringUtil.concatString(
+                    "Failed to fetch patient details for call register memberId=", memberId,
+                    ": ", exception.getMessage()));
+            return null;
+        }
+    }
+
+    private HouseholdMemberDTO fetchHouseholdMember(String memberId) {
+        if (StringUtils.isBlank(memberId)) {
+            throw new DataNotFoundException(1007);
+        }
+        RequestDTO memberRequest = new RequestDTO();
+        memberRequest.setMemberId(memberId);
+        HouseholdMemberDTO member = fhirServiceApiInterface.getHouseholdMemberById(
+                CommonUtil.getAuthToken(), CommonUtil.getClient(), memberRequest);
+        if (Objects.isNull(member)) {
+            throw new DataNotFoundException(1007);
+        }
+        return member;
+    }
+
+    private String resolvePatientId(HouseholdMemberDTO member) {
+        if (StringUtils.isNotBlank(member.getPatientId())) {
+            return member.getPatientId();
+        }
+        return member.getPatientReference();
+    }
+
+    private AppointmentType resolveMobileCallType(String callType) {
+        if (Constants.OVERDUE.equalsIgnoreCase(callType)
+                || Constants.MISSED_VISIT.equalsIgnoreCase(callType)) {
+            return AppointmentType.NON_COMMUNITY_MEDICAL_REVIEW;
+        }
+        if (Constants.LTF.equalsIgnoreCase(callType)) {
+            return AppointmentType.LOST_TO_FOLLOW_UP;
+        }
+        if (Constants.SCREENED.equalsIgnoreCase(callType)) {
+            return AppointmentType.SCREENED;
+        }
+        if (Constants.REFERRED.equalsIgnoreCase(callType)
+                || AppointmentType.REFERRED.name().equalsIgnoreCase(callType)) {
+            return AppointmentType.REFERRED;
+        }
+        try {
+            return AppointmentType.valueOf(callType);
+        } catch (IllegalArgumentException exception) {
+            throw new BadRequestException(23106);
+        }
+    }
+
+    private Long parseLongSafely(String value) {
+        if (StringUtils.isBlank(value)) {
+            return null;
+        }
+        try {
+            return Long.valueOf(value.trim());
+        } catch (NumberFormatException exception) {
+            return null;
+        }
     }
 
     private CallStatus mapCallStatus(String status) {

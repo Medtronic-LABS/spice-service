@@ -1,10 +1,14 @@
 package com.mdtlabs.coreplatform.spiceservice.followup.controller;
 
+import com.mdtlabs.coreplatform.spiceservice.common.dto.CallRegisterDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.CallRegisterDetailDTO;
 import com.mdtlabs.coreplatform.spiceservice.followup.service.FollowUpService;
 import com.mdtlabs.coreplatform.spiceservice.message.SuccessCode;
 import com.mdtlabs.coreplatform.spiceservice.message.SuccessResponse;
+import jakarta.validation.Valid;
 import org.springframework.http.HttpStatus;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
@@ -21,6 +25,32 @@ public class CallRegisterController {
 
     public CallRegisterController(FollowUpService followUpService) {
         this.followUpService = followUpService;
+    }
+
+    /**
+     * Initiates a call for a patient (Spice v1.0 POST /call-register).
+     *
+     * @param callRegisterDTO call type and patient track id (RelatedPerson FHIR id)
+     * @return initiated call register
+     */
+    @PostMapping
+    public SuccessResponse<CallRegisterDTO> initiateCallRegister(
+            @RequestBody @Valid CallRegisterDTO callRegisterDTO) {
+        return new SuccessResponse<>(SuccessCode.CREATE_CALL_REGISTER,
+                followUpService.initiateCallRegister(callRegisterDTO),
+                HttpStatus.CREATED);
+    }
+
+    /**
+     * Returns the logged-in user's active (initiated) call register, if any.
+     *
+     * @return active call register
+     */
+    @GetMapping
+    public SuccessResponse<CallRegisterDTO> getActiveCallRegister() {
+        return new SuccessResponse<>(SuccessCode.GET_CALL_REGISTER,
+                followUpService.getActiveCallRegister(),
+                HttpStatus.OK);
     }
 
     /**
