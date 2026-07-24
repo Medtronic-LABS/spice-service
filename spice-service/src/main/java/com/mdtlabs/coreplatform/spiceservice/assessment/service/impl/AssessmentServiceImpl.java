@@ -471,6 +471,9 @@ public class AssessmentServiceImpl implements AssessmentService {
     private void createFollowUp(AssessmentDTO assessmentDTO) {
         boolean isReferred = assessmentDTO.getEncounter().isReferred();
         if (isReferred) {
+            // Keep a single open REFERRED CallRegister per member+workflow (e.g. NCD).
+            closeFollowUps(assessmentDTO, List.of(assessmentDTO.getReferralTicketType()),
+                    List.of(AppointmentType.REFERRED), null, null);
             createFollowUp(assessmentDTO,
                     AppointmentType.REFERRED, assessmentDTO.getReferredReasons());
             patientStatusService.savePatientStatus(assessmentDTO);

@@ -101,7 +101,9 @@ public class RegistrationServiceImpl implements RegistrationService {
             }
         }
 
+        // Permanently remove from SK Screening / Referred lists after facility enrollment.
         followUpService.deleteNcdCallRegister(new FollowUpDTO(response.getMemberId(), AppointmentType.SCREENED));
+        followUpService.deleteNcdCallRegister(new FollowUpDTO(response.getMemberId(), AppointmentType.REFERRED));
         followUpService.transferCallRegisters(response.getPatientId(), request.getHealthFacilityFhirId());
         return response;
         

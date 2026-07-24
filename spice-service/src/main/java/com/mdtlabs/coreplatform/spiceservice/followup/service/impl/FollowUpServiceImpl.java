@@ -765,13 +765,61 @@ public class FollowUpServiceImpl implements FollowUpService {
         if (Objects.isNull(request.getVillageIds()) || request.getVillageIds().isEmpty()) {
             return new ArrayList<>();
         }
-        Date householdVisitDate = DateUtil.addDaysToCurrentDate(Constants.SEVEN);
+        // HH_VISIT: show from 2 days before nextVisitDate (nextVisitDate < today+2).
+        // REFERRED: show based on encounterDate (encounterDate < today+2).
+        Date householdVisitDate = DateUtil.addDaysToCurrentDate(Constants.TWO);
         Date referralDate = DateUtil.addDaysToCurrentDate(Constants.TWO);
         Date medicalReviewDate = DateUtil.addDaysToCurrentDate(Constants.SEVEN);
+        List<String> encounterTypes = resolveEncounterTypesForFollowUpList(request);
         List<CallRegister> callRegisters = callRegisterRepository.findByVillageIds(request.getVillageIds(),
                 householdVisitDate, referralDate, medicalReviewDate, request.getLastSyncTime(),
-                request.getCurrentSyncTime(), Objects.isNull(request.getLastSyncTime()) ? Boolean.FALSE : null);
-        return mapCallRegistersToFollowUps(callRegisters);
+                request.getCurrentSyncTime(), Objects.isNull(request.getLastSyncTime()) ? Boolean.FALSE : null,
+                encounterTypes);
+        List<CallRegister> eligibleCallRegisters = callRegisters.stream()
+                .filter(this::isEligibleOfflineFollowUp)
+                .toList();
+        return mapCallRegistersToFollowUps(eligibleCallRegisters);
+    }
+
+    /**
+     * Optional explicit encounterType filter from the request.
+     * Role-based filtering is not applied — HH_VISIT (ANC/PNC) and REFERRED (NCD) are selected
+     * via {@link #isEligibleOfflineFollowUp(CallRegister)}.
+     */
+    private List<String> resolveEncounterTypesForFollowUpList(RequestDTO request) {
+        if (StringUtils.isNotBlank(request.getEncounterType())) {
+            return List.of(request.getEncounterType());
+        }
+        return null;
+    }
+
+    /**
+     * Offline My Patient / sync follow-ups:
+     * - HH_VISIT with ANC or PNC encounter names
+     * - REFERRED with NCD encounter name/type
+     */
+    private boolean isEligibleOfflineFollowUp(CallRegister callRegister) {
+        if (Objects.isNull(callRegister) || Objects.isNull(callRegister.getType())) {
+            return false;
+        }
+        if (AppointmentType.HH_VISIT.equals(callRegister.getType())) {
+            return isAncOrPncEncounterName(callRegister.getEncounterName());
+        }
+        if (AppointmentType.REFERRED.equals(callRegister.getType())) {
+            return Constants.NCD.equalsIgnoreCase(callRegister.getEncounterName())
+                    || Constants.NCD.equalsIgnoreCase(callRegister.getEncounterType());
+        }
+        return false;
+    }
+
+    private boolean isAncOrPncEncounterName(String encounterName) {
+        if (StringUtils.isBlank(encounterName)) {
+            return false;
+        }
+        return Constants.ANC.equalsIgnoreCase(encounterName)
+                || Constants.PNC.equalsIgnoreCase(encounterName)
+                || Constants.PNC_MOTHER.equalsIgnoreCase(encounterName)
+                || Constants.PNC_NEONATE.equalsIgnoreCase(encounterName);
     }
 
     /**

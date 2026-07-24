@@ -128,7 +128,7 @@ class RegistrationServiceImplTest {
         assertNotNull(result);
         verify(fhirServiceApiInterface).registerPatientAndMember(anyString(), anyString(), eq(request));
         verify(adminServiceApiInterface).getHealthFacilitiy(anyString(), any(), eq(1L));
-        verify(followUpService).deleteNcdCallRegister(any());
+        verify(followUpService, times(2)).deleteNcdCallRegister(any());
         verify(mockS3Client, never()).putObject(any(PutObjectRequest.class));  // Ensure that S3 upload is not called when no file is passed
     }
 
