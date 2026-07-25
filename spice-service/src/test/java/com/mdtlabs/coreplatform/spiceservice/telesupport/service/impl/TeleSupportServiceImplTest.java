@@ -149,4 +149,39 @@ class TeleSupportServiceImplTest {
             TestDataProvider.cleanUp();
         }
     }
+
+    @Test
+    void getPatientRecord_searchPatientDetailsFails_fallsBackToMemberBio() {
+        TestDataProvider.init();
+        TestDataProvider.getStaticMock();
+        try {
+            HouseholdMemberDTO member = new HouseholdMemberDTO();
+            member.setId("145");
+            member.setName("Screened Patient");
+            member.setPhoneNumber("01942418926");
+            member.setGender("female");
+            member.setVillage("DURGAPUR");
+
+            when(fhirServiceApiInterface.getHouseholdMemberById(anyString(), anyString(), any()))
+                    .thenReturn(member);
+            when(fhirServiceApiInterface.searchPatientDetails(anyString(), anyString(), any()))
+                    .thenThrow(new RuntimeException("ncd-patientDetails failed"));
+            when(fhirServiceApiInterface.getMemberAssessmentHistory(anyString(), anyString(), any()))
+                    .thenReturn(List.of());
+            when(followUpService.getFollowUpsByMemberId("145")).thenReturn(List.of());
+
+            TeleSupportPatientRecordDTO patientRecord = teleSupportService.getPatientRecord(145L);
+
+            Assertions.assertNotNull(patientRecord.getBioData());
+            Assertions.assertEquals("Screened", patientRecord.getBioData().getFirstName());
+            Assertions.assertEquals("Patient", patientRecord.getBioData().getLastName());
+            Assertions.assertEquals("Female", patientRecord.getBioData().getGender());
+            Assertions.assertEquals("01942418926", patientRecord.getBioData().getMobileNumber());
+            Assertions.assertEquals("DURGAPUR", patientRecord.getBioData().getVillageName());
+            Assertions.assertTrue(patientRecord.getLastTenClinicalInformation().isEmpty());
+            Assertions.assertTrue(patientRecord.getLastTenCallInformation().isEmpty());
+        } finally {
+            TestDataProvider.cleanUp();
+        }
+    }
 }

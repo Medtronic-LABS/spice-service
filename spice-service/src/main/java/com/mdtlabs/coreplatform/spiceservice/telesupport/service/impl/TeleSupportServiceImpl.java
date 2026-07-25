@@ -133,10 +133,16 @@ public class TeleSupportServiceImpl implements TeleSupportService {
     }
 
     private PatientDetailsDTO fetchPatientDetails(String memberId, String authToken, String client) {
-        PatientDTO patientDTO = new PatientDTO();
-        patientDTO.setId(memberId);
-        patientDTO.setType(Constants.ASSESSMENT);
-        return fhirServiceApiInterface.searchPatientDetails(authToken, client, patientDTO);
+        try {
+            PatientDTO patientDTO = new PatientDTO();
+            patientDTO.setId(memberId);
+            patientDTO.setType(Constants.ASSESSMENT);
+            return fhirServiceApiInterface.searchPatientDetails(authToken, client, patientDTO);
+        } catch (Exception exception) {
+            // Screened / incomplete FHIR records can fail ncd-patientDetails; bio falls back to member.
+            Logger.logError("Failed to fetch patient details for tele support memberId=" + memberId, exception);
+            return null;
+        }
     }
 
     /**
@@ -145,17 +151,22 @@ public class TeleSupportServiceImpl implements TeleSupportService {
      * member's entire encounter history.
      */
     private List<AssessmentHistoryItemDTO> fetchAssessmentHistory(String memberId, String authToken, String client) {
-        RequestDTO historyRequest = new RequestDTO();
-        historyRequest.setMemberId(memberId);
-        historyRequest.setSkip(Constants.ZERO);
-        historyRequest.setLimit(ASSESSMENT_HISTORY_FETCH_LIMIT);
-        List<AssessmentHistoryItemDTO> history = fhirServiceApiInterface.getMemberAssessmentHistory(
-                authToken, client, historyRequest);
-        if (Objects.isNull(history) || history.isEmpty()) {
+        try {
+            RequestDTO historyRequest = new RequestDTO();
+            historyRequest.setMemberId(memberId);
+            historyRequest.setSkip(Constants.ZERO);
+            historyRequest.setLimit(ASSESSMENT_HISTORY_FETCH_LIMIT);
+            List<AssessmentHistoryItemDTO> history = fhirServiceApiInterface.getMemberAssessmentHistory(
+                    authToken, client, historyRequest);
+            if (Objects.isNull(history) || history.isEmpty()) {
+                return List.of();
+            }
+            enrichServiceProviderDetails(history, authToken, client);
+            return history;
+        } catch (Exception exception) {
+            Logger.logError("Failed to fetch assessment history for tele support memberId=" + memberId, exception);
             return List.of();
         }
-        enrichServiceProviderDetails(history, authToken, client);
-        return history;
     }
 
     private void enrichServiceProviderDetails(List<AssessmentHistoryItemDTO> items, String authToken, String client) {
