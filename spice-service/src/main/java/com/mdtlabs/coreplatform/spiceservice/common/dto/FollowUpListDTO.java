@@ -44,6 +44,15 @@ public class FollowUpListDTO {
     private String riskStatus;
     /** Normalized controlled / uncontrolled from latest ncdmedicalreview Encounter. */
     private String patientType;
+    /**
+     * FHIR Patient resource id (Condition.subject), resolved during patient enrichment.
+     * Distinct from {@link #patientId} which is the business patient-id identifier.
+     */
+    private String patientReference;
+    /** Active confirm-diagnosis Diabetes Condition (patient-diagnosis-status). */
+    private Boolean hasDiabetes;
+    /** Active confirm-diagnosis Hypertension Condition (patient-diagnosis-status). */
+    private Boolean hasHypertension;
     private Date enrollmentAt;
     private Date lastCallDate;
     private Date lastReviewDate;
