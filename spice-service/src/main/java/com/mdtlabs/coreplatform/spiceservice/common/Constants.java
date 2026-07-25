@@ -88,7 +88,10 @@ public class Constants {
     public static final int ZERO = 0;
     public static final int ONE = 1;
     public static final int TWO = 2;
+    public static final int FIVE = 5;
     public static final int SEVEN = 7;
+    /** Complete calendar days after NCD referral encounter before it appears in offline follow-up list (>= 5). */
+    public static final int REFERRED_FOLLOWUP_MIN_DAYS = FIVE;
     public static final String EMPTY_SPACE = " ";
     public static final int OFFLINE_RESOURCE_LIST_SKIP = 0;
     public static final int OFFLINE_RESOURCE_LIST_LIMIT = 1000;

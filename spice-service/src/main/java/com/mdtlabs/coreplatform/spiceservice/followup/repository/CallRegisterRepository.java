@@ -30,7 +30,7 @@ public interface CallRegisterRepository extends JpaRepository<CallRegister, Long
     String GET_CALL_REGISTER_BY_VILLAGE_IDS = "FROM CallRegister as callRegister where" +
             " (COALESCE(:villageIds) is null OR (callRegister.villageId in (:villageIds)))" +
             " and ((callRegister.type = 'HH_VISIT' and callRegister.nextVisitDate < :householdVisitDate)" +
-            " or (callRegister.type = 'REFERRED' and callRegister.encounterDate < :referralDate)" +
+            " or (callRegister.type = 'REFERRED' and callRegister.encounterDate <= :referralDate)" +
             " or (callRegister.type = 'MEDICAL_REVIEW' and callRegister.nextVisitDate < :medicalReviewDate))" +
             " and (cast(:lastSyncTime as Date) is null OR (callRegister.updatedAt > :lastSyncTime))" +
             " and (cast(:currentSyncTime as Date) is null OR (callRegister.updatedAt <= :currentSyncTime))" +

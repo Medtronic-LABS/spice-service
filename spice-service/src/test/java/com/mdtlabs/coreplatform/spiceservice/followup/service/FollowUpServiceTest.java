@@ -276,7 +276,7 @@ class FollowUpServiceTest {
     }
 
     @Test
-    void getFollowUpList_usesTwoDayWindowForHouseholdVisitEligibility() {
+    void getFollowUpList_usesTwoDayHhVisitAndFiveDayReferredWindows() {
         RequestDTO requestDTO = buildFollowUpListRequest();
         when(callRegisterRepository.findByVillageIds(any(), any(), any(), any(), any(), any(), any(), any()))
                 .thenReturn(Collections.emptyList());
@@ -288,17 +288,38 @@ class FollowUpServiceTest {
         verify(callRegisterRepository).findByVillageIds(any(), householdVisitDateCaptor.capture(),
                 referralDateCaptor.capture(), any(), any(), any(), any(), isNull());
 
-        Calendar expected = Calendar.getInstance();
-        expected.add(Calendar.DAY_OF_MONTH, Constants.TWO);
+        Calendar expectedHhVisit = Calendar.getInstance();
+        expectedHhVisit.add(Calendar.DAY_OF_MONTH, Constants.TWO);
         Calendar householdVisit = Calendar.getInstance();
         householdVisit.setTime(householdVisitDateCaptor.getValue());
+
+        Calendar expectedReferral = Calendar.getInstance();
+        expectedReferral.add(Calendar.DAY_OF_MONTH, -Constants.REFERRED_FOLLOWUP_MIN_DAYS);
         Calendar referral = Calendar.getInstance();
         referral.setTime(referralDateCaptor.getValue());
 
-        Assertions.assertEquals(expected.get(Calendar.YEAR), householdVisit.get(Calendar.YEAR));
-        Assertions.assertEquals(expected.get(Calendar.DAY_OF_YEAR), householdVisit.get(Calendar.DAY_OF_YEAR));
-        Assertions.assertEquals(expected.get(Calendar.YEAR), referral.get(Calendar.YEAR));
-        Assertions.assertEquals(expected.get(Calendar.DAY_OF_YEAR), referral.get(Calendar.DAY_OF_YEAR));
+        Assertions.assertEquals(expectedHhVisit.get(Calendar.YEAR), householdVisit.get(Calendar.YEAR));
+        Assertions.assertEquals(expectedHhVisit.get(Calendar.DAY_OF_YEAR), householdVisit.get(Calendar.DAY_OF_YEAR));
+        Assertions.assertEquals(expectedReferral.get(Calendar.YEAR), referral.get(Calendar.YEAR));
+        Assertions.assertEquals(expectedReferral.get(Calendar.DAY_OF_YEAR), referral.get(Calendar.DAY_OF_YEAR));
+    }
+
+    @Test
+    void getFollowUpList_excludesNcdReferredWithinFiveDaysOfEncounter() {
+        RequestDTO requestDTO = buildFollowUpListRequest();
+        CallRegister recentNcd = buildEligibleNcdReferredCallRegister();
+        Calendar recent = Calendar.getInstance();
+        recent.add(Calendar.DAY_OF_MONTH, -2);
+        recentNcd.setEncounterDate(recent.getTime());
+
+        when(callRegisterRepository.findByVillageIds(any(), any(), any(), any(), any(), any(), any(), any()))
+                .thenReturn(List.of(recentNcd));
+        when(callRegisterDetailRepository.findByCallRegisterIdInAndIsDeletedFalse(any()))
+                .thenReturn(Collections.emptyList());
+
+        List<FollowUpDTO> response = followUpService.getFollowUpList(requestDTO);
+
+        Assertions.assertTrue(response.isEmpty());
     }
 
     @Test
@@ -734,6 +755,13 @@ class FollowUpServiceTest {
         callRegister.setEncounterType(Constants.NCD);
         callRegister.setEncounterName(Constants.NCD);
         callRegister.setPatientStatus(Constants.REFERRED);
+        Calendar encounterDate = Calendar.getInstance();
+        encounterDate.add(Calendar.DAY_OF_MONTH, -(Constants.REFERRED_FOLLOWUP_MIN_DAYS + Constants.ONE));
+        encounterDate.set(Calendar.HOUR_OF_DAY, 0);
+        encounterDate.set(Calendar.MINUTE, 0);
+        encounterDate.set(Calendar.SECOND, 0);
+        encounterDate.set(Calendar.MILLISECOND, 0);
+        callRegister.setEncounterDate(encounterDate.getTime());
         return callRegister;
     }
 
