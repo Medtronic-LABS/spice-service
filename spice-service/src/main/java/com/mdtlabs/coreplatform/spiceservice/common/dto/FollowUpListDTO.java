@@ -40,6 +40,8 @@ public class FollowUpListDTO {
     private List<String> comorbidities;
     private List<String> otherComorbidities;
     private String cvdRiskLevel;
+    private String cvdRiskScore;
+    private String riskStatus;
     private Date enrollmentAt;
     private Date lastCallDate;
     private Date lastReviewDate;

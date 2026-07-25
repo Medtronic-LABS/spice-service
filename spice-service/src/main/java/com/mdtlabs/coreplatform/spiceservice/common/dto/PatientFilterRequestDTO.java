@@ -21,4 +21,10 @@ public class PatientFilterRequestDTO {
     private Map<String, Date> customRegistrationDate;
 
     private String registrationDate;
+
+    private String cvdRisk;
+
+    private String diagnosisType;
+
+    private String riskStatus;
 }

@@ -1,5 +1,6 @@
 package com.mdtlabs.coreplatform.spiceservice.followup.repository;
 
+import java.util.Collection;
 import java.util.Date;
 import java.util.List;
 import java.util.Map;
@@ -699,6 +700,18 @@ public interface CallRegisterRepository extends JpaRepository<CallRegister, Long
      * @return matching call register rows
      */
     List<CallRegister> findByEncounterIdInAndTypeAndIsDeletedFalse(List<String> encounterIds, AppointmentType type);
+
+    /**
+     * Find call registers by encounter ids and any of the given appointment types.
+     */
+    List<CallRegister> findByEncounterIdInAndTypeInAndIsDeletedFalse(List<String> encounterIds,
+            Collection<AppointmentType> types);
+
+    /**
+     * Find call registers by member ids and any of the given appointment types.
+     */
+    List<CallRegister> findByMemberIdInAndTypeInAndIsDeletedFalse(List<String> memberIds,
+            Collection<AppointmentType> types);
 
     /**
      * Find call register by household id and encounter type and type
