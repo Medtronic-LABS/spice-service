@@ -27,4 +27,7 @@ public class PatientFilterRequestDTO {
     private String diagnosisType;
 
     private String riskStatus;
+
+    /** Filter by controlled / uncontrolled from latest NCD medical review. */
+    private String patientType;
 }

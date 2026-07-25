@@ -42,6 +42,8 @@ public class FollowUpListDTO {
     private String cvdRiskLevel;
     private String cvdRiskScore;
     private String riskStatus;
+    /** Normalized controlled / uncontrolled from latest ncdmedicalreview Encounter. */
+    private String patientType;
     private Date enrollmentAt;
     private Date lastCallDate;
     private Date lastReviewDate;
