@@ -12,6 +12,7 @@ import com.mdtlabs.coreplatform.commonservice.common.exception.DataNotAcceptable
 import com.mdtlabs.coreplatform.commonservice.common.exception.DataNotFoundException;
 import com.mdtlabs.coreplatform.commonservice.common.model.dto.MetaDataDTO;
 import com.mdtlabs.coreplatform.commonservice.common.model.dto.UserFhirSummaryDTO;
+import com.mdtlabs.coreplatform.commonservice.common.model.dto.VillageDTO;
 import com.mdtlabs.coreplatform.commonservice.common.model.entity.HealthFacility;
 import com.mdtlabs.coreplatform.commonservice.common.model.entity.PatientTransfer;
 import com.mdtlabs.coreplatform.commonservice.common.model.entity.WgsData;
@@ -1008,6 +1009,111 @@ class PatientServiceTest {
         PatientRequestDTO request = new PatientRequestDTO();
         request.setFollowUpType(Constants.MISSED_VISIT);
         when(adminServiceApiInterface.getAllHealthFacilitiesByTenantId(anyString(), anyString(), eq(TestConstants.ONE)))
+                .thenReturn(List.of());
+
+        Assertions.assertThrows(BadRequestException.class,
+                () -> patientService.getFollowUpListByUnionIds(request));
+        verify(fhirServiceApiInterface, never()).getFollowUpListByUnionIds(anyString(), anyString(), any());
+        TestDataProvider.cleanUp();
+    }
+
+    @Test
+    void getFollowUpListByUnionIds_screened_resolvesUpazilaIdsToUnionIds() {
+        TestDataProvider.init();
+        TestDataProvider.getStaticMock();
+
+        PatientRequestDTO request = new PatientRequestDTO();
+        request.setFollowUpType(Constants.SCREENED);
+        request.setUnionId(List.of());
+        PatientFilterRequestDTO patientFilter = new PatientFilterRequestDTO();
+        patientFilter.setUpazilaIds(List.of(2L));
+        request.setPatientFilter(patientFilter);
+
+        VillageDTO village = new VillageDTO();
+        village.setId(41L);
+        VillageDTO villageTwo = new VillageDTO();
+        villageTwo.setId(42L);
+        when(adminServiceApiInterface.getVillagesByChiefdomIds(anyString(), eq(TestConstants.ONE), eq(1L),
+                eq(List.of(2L)))).thenReturn(List.of(village, villageTwo));
+        when(fhirServiceApiInterface.getFollowUpListByUnionIds(anyString(), anyString(),
+                argThat(req -> Objects.nonNull(req.getUnionId())
+                        && req.getUnionId().containsAll(List.of(41L, 42L))
+                        && Constants.SCREENED.equals(req.getFollowUpType()))))
+                .thenReturn(new ResponseListDTO<>(List.of(), 0L));
+
+        ResponseListDTO<FollowUpListDTO> response = patientService.getFollowUpListByUnionIds(request);
+
+        Assertions.assertNotNull(response);
+        Assertions.assertEquals(List.of(41L, 42L), request.getUnionId());
+        verify(adminServiceApiInterface).getVillagesByChiefdomIds(anyString(), eq(TestConstants.ONE), eq(1L),
+                eq(List.of(2L)));
+        verify(adminServiceApiInterface, never()).getHealthFacilitiesByChiefdomIds(anyString(), anyString(), any());
+        TestDataProvider.cleanUp();
+    }
+
+    @Test
+    void getFollowUpListByUnionIds_screened_throwsWhenUpazilaHasNoVillages() {
+        TestDataProvider.init();
+        TestDataProvider.getStaticMock();
+
+        PatientRequestDTO request = new PatientRequestDTO();
+        request.setFollowUpType(Constants.SCREENED);
+        PatientFilterRequestDTO patientFilter = new PatientFilterRequestDTO();
+        patientFilter.setUpazilaIds(List.of(2L));
+        request.setPatientFilter(patientFilter);
+        when(adminServiceApiInterface.getVillagesByChiefdomIds(anyString(), eq(TestConstants.ONE), eq(1L),
+                eq(List.of(2L)))).thenReturn(List.of());
+
+        Assertions.assertThrows(BadRequestException.class,
+                () -> patientService.getFollowUpListByUnionIds(request));
+        verify(fhirServiceApiInterface, never()).getFollowUpListByUnionIds(anyString(), anyString(), any());
+        TestDataProvider.cleanUp();
+    }
+
+    @Test
+    void getFollowUpListByUnionIds_overdue_resolvesUpazilaIdsToSiteIds() {
+        TestDataProvider.init();
+        TestDataProvider.getStaticMock();
+
+        PatientRequestDTO request = new PatientRequestDTO();
+        request.setFollowUpType(Constants.OVERDUE);
+        PatientFilterRequestDTO patientFilter = new PatientFilterRequestDTO();
+        patientFilter.setUpazilaIds(List.of(2L));
+        request.setPatientFilter(patientFilter);
+
+        HealthFacilityDTO facilityOne = new HealthFacilityDTO();
+        facilityOne.setFhirId("14");
+        HealthFacilityDTO facilityTwo = new HealthFacilityDTO();
+        facilityTwo.setFhirId("15");
+        when(adminServiceApiInterface.getHealthFacilitiesByChiefdomIds(anyString(), anyString(), eq(List.of(2L))))
+                .thenReturn(List.of(facilityOne, facilityTwo));
+        when(fhirServiceApiInterface.getFollowUpListByUnionIds(anyString(), anyString(),
+                argThat(req -> "14,15".equals(req.getSiteId())
+                        && Objects.isNull(req.getUnionId())
+                        && Constants.OVERDUE.equals(req.getFollowUpType()))))
+                .thenReturn(new ResponseListDTO<>(List.of(), 0L));
+
+        ResponseListDTO<FollowUpListDTO> response = patientService.getFollowUpListByUnionIds(request);
+
+        Assertions.assertNotNull(response);
+        Assertions.assertEquals("14,15", request.getSiteId());
+        Assertions.assertNull(request.getUnionId());
+        verify(adminServiceApiInterface).getHealthFacilitiesByChiefdomIds(anyString(), anyString(), eq(List.of(2L)));
+        verify(adminServiceApiInterface, never()).getAllHealthFacilitiesByTenantId(anyString(), anyString(), any());
+        TestDataProvider.cleanUp();
+    }
+
+    @Test
+    void getFollowUpListByUnionIds_ltf_throwsWhenUpazilaHasNoFacilities() {
+        TestDataProvider.init();
+        TestDataProvider.getStaticMock();
+
+        PatientRequestDTO request = new PatientRequestDTO();
+        request.setFollowUpType(Constants.LTF);
+        PatientFilterRequestDTO patientFilter = new PatientFilterRequestDTO();
+        patientFilter.setUpazilaIds(List.of(2L));
+        request.setPatientFilter(patientFilter);
+        when(adminServiceApiInterface.getHealthFacilitiesByChiefdomIds(anyString(), anyString(), eq(List.of(2L))))
                 .thenReturn(List.of());
 
         Assertions.assertThrows(BadRequestException.class,

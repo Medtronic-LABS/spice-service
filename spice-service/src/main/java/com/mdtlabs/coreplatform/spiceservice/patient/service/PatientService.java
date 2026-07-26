@@ -306,11 +306,12 @@ public interface PatientService {
     PatientDetailsDTO validateDuplicateNudge(BioDataDTO bioData);
 
     /**
-     * Fetches nurse follow-up list members from FHIR.
-     * SCREENED / REFERRED require union ids; tele-support types (OVERDUE, MISSED_VISIT, LTF)
-     * require siteId (facility FHIR organization id).
+     * Fetches nurse / HE follow-up list members from FHIR.
+     * SCREENED / REFERRED use union ids (directly or resolved from upazilaIds);
+     * tele-support types (OVERDUE, MISSED_VISIT, LTF) use siteId from upazila facilities
+     * or the logged-in tenant facility.
      *
-     * @param patientRequestDTO request containing followUpType, optional unionId or siteId, skip, and limit
+     * @param patientRequestDTO request containing followUpType, optional unionId / upazilaIds / siteId, skip, and limit
      * @return paginated household members mapped from RelatedPerson
      */
     ResponseListDTO<FollowUpListDTO> getFollowUpListByUnionIds(PatientRequestDTO patientRequestDTO);

@@ -1,6 +1,7 @@
 package com.mdtlabs.coreplatform.spiceservice.common.dto;
 
 import java.util.Date;
+import java.util.List;
 import java.util.Map;
 
 import lombok.Data;
@@ -15,6 +16,9 @@ public class PatientFilterRequestDTO {
     private Long subVillageId;
 
     private Long villageId;
+
+    /** Upazila (chiefdom) ids used by HE to scope follow-up lists. */
+    private List<Long> upazilaIds;
 
     private String healthCondition;
 

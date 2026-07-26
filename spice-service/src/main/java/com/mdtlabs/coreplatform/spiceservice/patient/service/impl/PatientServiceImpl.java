@@ -316,9 +316,7 @@ public class PatientServiceImpl implements PatientService {
      */
     @Override
     public ResponseListDTO<FollowUpListDTO> getFollowUpListByUnionIds(PatientRequestDTO patientRequestDTO) {
-        if (isMemberBasedCallRegisterFollowUp(patientRequestDTO.getFollowUpType())) {
-            applyLoggedInFacilityScopeForTeleSupport(patientRequestDTO);
-        }
+        applyFollowUpGeographicScope(patientRequestDTO);
         ResponseListDTO<FollowUpListDTO> response = fhirServiceApiInterface.getFollowUpListByUnionIds(
                 CommonUtil.getAuthToken(), CommonUtil.getClient(), patientRequestDTO);
         if (Objects.nonNull(response) && Objects.nonNull(response.getData()) && !response.getData().isEmpty()) {
@@ -330,22 +328,95 @@ public class PatientServiceImpl implements PatientService {
     }
 
     /**
+     * Resolves HE upazila (chiefdom) filters into FHIR geography before the mapper call.
+     * <ul>
+     *   <li>SCREENED / REFERRED → villages (union ids) under the upazilas</li>
+     *   <li>OVERDUE / MISSED_VISIT / LTF → health-facility FHIR org ids under the upazilas;
+     *       when no upazila filter is sent, falls back to the logged-in tenant facility</li>
+     * </ul>
+     */
+    private void applyFollowUpGeographicScope(PatientRequestDTO patientRequestDTO) {
+        List<Long> upazilaIds = extractUpazilaIds(patientRequestDTO);
+        if (isMemberBasedCallRegisterFollowUp(patientRequestDTO.getFollowUpType())) {
+            if (!upazilaIds.isEmpty()) {
+                applyUpazilaFacilityScopeForTeleSupport(patientRequestDTO, upazilaIds);
+            } else {
+                applyLoggedInFacilityScopeForTeleSupport(patientRequestDTO);
+            }
+            return;
+        }
+        if (!upazilaIds.isEmpty() && isUnionBasedFollowUp(patientRequestDTO.getFollowUpType())) {
+            applyUpazilaUnionScope(patientRequestDTO, upazilaIds);
+        }
+    }
+
+    private boolean isUnionBasedFollowUp(String followUpType) {
+        return Constants.SCREENED.equalsIgnoreCase(followUpType)
+                || Constants.REFERRED.equalsIgnoreCase(followUpType);
+    }
+
+    private List<Long> extractUpazilaIds(PatientRequestDTO patientRequestDTO) {
+        if (Objects.isNull(patientRequestDTO.getPatientFilter())
+                || Objects.isNull(patientRequestDTO.getPatientFilter().getUpazilaIds())) {
+            return List.of();
+        }
+        return patientRequestDTO.getPatientFilter().getUpazilaIds().stream()
+                .filter(Objects::nonNull)
+                .distinct()
+                .toList();
+    }
+
+    /**
+     * Resolves upazila (chiefdom) ids to village/union ids for SCREENED / REFERRED lists.
+     */
+    private void applyUpazilaUnionScope(PatientRequestDTO patientRequestDTO, List<Long> upazilaIds) {
+        Long countryId = resolveCountryId();
+        Long tenantId = resolveTenantId();
+        if (Objects.isNull(countryId) || Objects.isNull(tenantId)) {
+            throw new BadRequestException(1010);
+        }
+        List<VillageDTO> villages = adminServiceApiInterface.getVillagesByChiefdomIds(
+                CommonUtil.getAuthToken(), tenantId, countryId, upazilaIds);
+        if (Objects.isNull(villages) || villages.isEmpty()) {
+            throw new BadRequestException(1010);
+        }
+        List<Long> unionIds = villages.stream()
+                .map(VillageDTO::getId)
+                .filter(Objects::nonNull)
+                .distinct()
+                .toList();
+        if (unionIds.isEmpty()) {
+            throw new BadRequestException(1010);
+        }
+        patientRequestDTO.setUnionId(unionIds);
+    }
+
+    /**
+     * Scopes OVERDUE / MISSED_VISIT / LTF lists to health facilities in the given upazilas.
+     */
+    private void applyUpazilaFacilityScopeForTeleSupport(PatientRequestDTO patientRequestDTO,
+            List<Long> upazilaIds) {
+        List<HealthFacilityDTO> healthFacilities = adminServiceApiInterface.getHealthFacilitiesByChiefdomIds(
+                CommonUtil.getAuthToken(), CommonUtil.getClient(), upazilaIds);
+        applySiteIdsFromFacilities(patientRequestDTO, healthFacilities);
+    }
+
+    /**
      * Scopes OVERDUE / MISSED_VISIT / LTF lists to the logged-in user's health facility
      * (FHIR organization id), clearing client-supplied union ids.
      */
     private void applyLoggedInFacilityScopeForTeleSupport(PatientRequestDTO patientRequestDTO) {
-        Long tenantId = UserSelectedTenantContextHolder.get();
-        if (Objects.isNull(tenantId)) {
-            UserContextDTO user = UserContextHolder.getUserDto();
-            if (Objects.nonNull(user)) {
-                tenantId = user.getTenantId();
-            }
-        }
+        Long tenantId = resolveTenantId();
         if (Objects.isNull(tenantId)) {
             throw new BadRequestException(1010);
         }
         List<HealthFacilityDTO> healthFacilities = adminServiceApiInterface.getAllHealthFacilitiesByTenantId(
                 CommonUtil.getAuthToken(), CommonUtil.getClient(), tenantId);
+        applySiteIdsFromFacilities(patientRequestDTO, healthFacilities);
+    }
+
+    private void applySiteIdsFromFacilities(PatientRequestDTO patientRequestDTO,
+            List<HealthFacilityDTO> healthFacilities) {
         if (Objects.isNull(healthFacilities) || healthFacilities.isEmpty()) {
             throw new BadRequestException(1010);
         }
@@ -360,6 +431,25 @@ public class PatientServiceImpl implements PatientService {
         }
         patientRequestDTO.setSiteId(siteIds);
         patientRequestDTO.setUnionId(null);
+    }
+
+    private Long resolveTenantId() {
+        Long tenantId = UserSelectedTenantContextHolder.get();
+        if (Objects.isNull(tenantId)) {
+            UserContextDTO user = UserContextHolder.getUserDto();
+            if (Objects.nonNull(user)) {
+                tenantId = user.getTenantId();
+            }
+        }
+        return tenantId;
+    }
+
+    private Long resolveCountryId() {
+        UserContextDTO user = UserContextHolder.getUserDto();
+        if (Objects.isNull(user) || Objects.isNull(user.getCountry())) {
+            return null;
+        }
+        return user.getCountry().getId();
     }
 
     private void ensureEncounterIdOnFollowUp(FollowUpListDTO followUp) {
