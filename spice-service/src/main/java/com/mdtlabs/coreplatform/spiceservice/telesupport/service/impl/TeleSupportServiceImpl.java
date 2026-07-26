@@ -522,7 +522,9 @@ public class TeleSupportServiceImpl implements TeleSupportService {
     }
 
     private List<AssessmentHistoryItemDTO> selectClinicalHistory(List<AssessmentHistoryItemDTO> assessmentHistory) {
+        // Exclude medicalreviewvisit shells from patientvisit/create — they have no clinical payload.
         List<AssessmentHistoryItemDTO> sortedHistory = assessmentHistory.stream()
+                .filter(item -> !isVisitShellEncounter(item.getServiceProvided()))
                 .sorted(Comparator.comparing(AssessmentHistoryItemDTO::getVisitDate,
                         Comparator.nullsLast(Comparator.reverseOrder())))
                 .toList();
@@ -611,12 +613,19 @@ public class TeleSupportServiceImpl implements TeleSupportService {
                 .orElse(null);
     }
 
+    /**
+     * Visit shell created by {@code /patientvisit/create}. Not a clinical encounter —
+     * vitals and review data live on related encounters such as {@code ncdmedicalreview}.
+     */
+    private boolean isVisitShellEncounter(String serviceProvided) {
+        return MEDICAL_REVIEW_VISIT_ENCOUNTER_TYPE.equals(serviceProvided);
+    }
+
     private boolean isClinicalReviewEncounter(String serviceProvided) {
-        if (Objects.isNull(serviceProvided) || serviceProvided.isBlank()) {
+        if (Objects.isNull(serviceProvided) || serviceProvided.isBlank() || isVisitShellEncounter(serviceProvided)) {
             return false;
         }
         return NCD_MEDICAL_REVIEW_ENCOUNTER_TYPE.equals(serviceProvided)
-                || MEDICAL_REVIEW_VISIT_ENCOUNTER_TYPE.equals(serviceProvided)
                 || serviceProvided.toLowerCase().contains(Constants.MEDICAL_REVIEW.toLowerCase());
     }
 

@@ -264,4 +264,87 @@ class TeleSupportServiceImplTest {
             TestDataProvider.cleanUp();
         }
     }
+
+    @Test
+    void getPatientRecord_excludesMedicalReviewVisitShellFromClinicalHistory() {
+        TestDataProvider.init();
+        TestDataProvider.getStaticMock();
+        try {
+            HouseholdMemberDTO member = new HouseholdMemberDTO();
+            member.setId("104");
+            member.setName("Suhani");
+            member.setGender("female");
+
+            PatientDetailsDTO patientDetails = new PatientDetailsDTO();
+            patientDetails.setFirstName("Suhani");
+
+            AssessmentHistoryItemDTO visitShell = new AssessmentHistoryItemDTO();
+            visitShell.setServiceProvided("medicalreviewvisit");
+            visitShell.setVisitDate(new Date(System.currentTimeMillis() - 86_400_000L));
+            visitShell.setServiceProvidedByName("Sonia Sk");
+            visitShell.setServiceProvidedByRole("Shastiya Kormi");
+            visitShell.setEncounterId("visit-shell-1");
+
+            AssessmentHistoryItemDTO medicalReview = new AssessmentHistoryItemDTO();
+            medicalReview.setServiceProvided("ncdmedicalreview");
+            medicalReview.setVisitDate(new Date());
+            medicalReview.setFacilityName("Test HF");
+            medicalReview.setServiceProvidedByName("Sonia Nurse");
+            medicalReview.setServiceProvidedByRole("Nurse");
+            medicalReview.setObservations(Map.of("bp", "190/95", "bg", "25"));
+            medicalReview.setEncounterId("ncd-review-1");
+
+            when(fhirServiceApiInterface.getHouseholdMemberById(anyString(), anyString(), any()))
+                    .thenReturn(member);
+            when(fhirServiceApiInterface.searchPatientDetails(anyString(), anyString(), any()))
+                    .thenReturn(patientDetails);
+            when(fhirServiceApiInterface.getMemberAssessmentHistory(anyString(), anyString(), any()))
+                    .thenReturn(List.of(visitShell, medicalReview));
+            when(followUpService.getFollowUpsByMemberId("104")).thenReturn(List.of());
+
+            TeleSupportPatientRecordDTO patientRecord = teleSupportService.getPatientRecord(104L);
+
+            Assertions.assertEquals(1, patientRecord.getLastTenClinicalInformation().size());
+            Assertions.assertEquals("Sonia Nurse",
+                    patientRecord.getLastTenClinicalInformation().get(0).getPerformedBy());
+            Assertions.assertEquals("190/95 mmHg",
+                    patientRecord.getLastTenClinicalInformation().get(0).getBloodPressure());
+            Assertions.assertEquals("Test HF",
+                    patientRecord.getLastTenClinicalInformation().get(0).getVisitPlace());
+        } finally {
+            TestDataProvider.cleanUp();
+        }
+    }
+
+    @Test
+    void getPatientRecord_visitShellOnly_returnsEmptyClinicalHistory() {
+        TestDataProvider.init();
+        TestDataProvider.getStaticMock();
+        try {
+            HouseholdMemberDTO member = new HouseholdMemberDTO();
+            member.setId("105");
+            member.setName("Shell Only");
+            member.setGender("female");
+
+            AssessmentHistoryItemDTO visitShell = new AssessmentHistoryItemDTO();
+            visitShell.setServiceProvided("medicalreviewvisit");
+            visitShell.setVisitDate(new Date());
+            visitShell.setServiceProvidedByName("Sonia Sk");
+            visitShell.setServiceProvidedByRole("Shastiya Kormi");
+
+            when(fhirServiceApiInterface.getHouseholdMemberById(anyString(), anyString(), any()))
+                    .thenReturn(member);
+            when(fhirServiceApiInterface.searchPatientDetails(anyString(), anyString(), any()))
+                    .thenReturn(null);
+            when(fhirServiceApiInterface.getMemberAssessmentHistory(anyString(), anyString(), any()))
+                    .thenReturn(List.of(visitShell));
+            when(followUpService.getFollowUpsByMemberId("105")).thenReturn(List.of());
+
+            TeleSupportPatientRecordDTO patientRecord = teleSupportService.getPatientRecord(105L);
+
+            Assertions.assertTrue(patientRecord.getLastTenClinicalInformation().isEmpty());
+        } finally {
+            TestDataProvider.cleanUp();
+        }
+    }
 }
