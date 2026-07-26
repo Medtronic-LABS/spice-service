@@ -184,4 +184,84 @@ class TeleSupportServiceImplTest {
             TestDataProvider.cleanUp();
         }
     }
+
+    @Test
+    void getPatientRecord_enrichesBmiAndCvdRiskFromAssessmentHistoryWhenPatientDetailsOmitThem() {
+        TestDataProvider.init();
+        TestDataProvider.getStaticMock();
+        try {
+            HouseholdMemberDTO member = new HouseholdMemberDTO();
+            member.setId("102");
+            member.setName("Suhani");
+            member.setPhoneNumber("01942718926");
+            member.setGender("female");
+            member.setVillage("DURGAPUR");
+
+            PatientDetailsDTO patientDetails = new PatientDetailsDTO();
+            patientDetails.setFirstName("Suhani");
+            patientDetails.setGender("female");
+            patientDetails.setPhoneNumber("01942718926");
+            // ncd-patientDetails often omits community standalone BMI / CVD vitals.
+
+            AssessmentHistoryItemDTO communityVisit = new AssessmentHistoryItemDTO();
+            communityVisit.setServiceProvided("ncdmedicalreview");
+            communityVisit.setVisitDate(new Date());
+            communityVisit.setObservations(Map.of(
+                    "bp", "190/95",
+                    "bg", "25",
+                    "bmi", "24.22",
+                    "height", "155",
+                    "weight", "58",
+                    "cvdRiskScore", "22",
+                    "cvdRiskLevel", "High risk"));
+
+            when(fhirServiceApiInterface.getHouseholdMemberById(anyString(), anyString(), any()))
+                    .thenReturn(member);
+            when(fhirServiceApiInterface.searchPatientDetails(anyString(), anyString(), any()))
+                    .thenReturn(patientDetails);
+            when(fhirServiceApiInterface.getMemberAssessmentHistory(anyString(), anyString(), any()))
+                    .thenReturn(List.of(communityVisit));
+            when(followUpService.getFollowUpsByMemberId("102")).thenReturn(List.of());
+
+            TeleSupportPatientRecordDTO patientRecord = teleSupportService.getPatientRecord(102L);
+
+            Assertions.assertEquals(24.22, patientRecord.getBioData().getBmi());
+            Assertions.assertEquals(155.0, patientRecord.getBioData().getHeight());
+            Assertions.assertEquals(58.0, patientRecord.getBioData().getWeight());
+            Assertions.assertEquals("22%", patientRecord.getBioData().getCvdRisk());
+        } finally {
+            TestDataProvider.cleanUp();
+        }
+    }
+
+    @Test
+    void getPatientRecord_computesBmiFromHeightAndWeightWhenBmiMissing() {
+        TestDataProvider.init();
+        TestDataProvider.getStaticMock();
+        try {
+            HouseholdMemberDTO member = new HouseholdMemberDTO();
+            member.setId("103");
+            member.setName("Compute BMI");
+            member.setGender("female");
+
+            PatientDetailsDTO patientDetails = new PatientDetailsDTO();
+            patientDetails.setFirstName("Compute");
+            patientDetails.setHeight(160.0);
+            patientDetails.setWeight(64.0);
+
+            when(fhirServiceApiInterface.getHouseholdMemberById(anyString(), anyString(), any()))
+                    .thenReturn(member);
+            when(fhirServiceApiInterface.searchPatientDetails(anyString(), anyString(), any()))
+                    .thenReturn(patientDetails);
+            when(fhirServiceApiInterface.getMemberAssessmentHistory(anyString(), anyString(), any()))
+                    .thenReturn(List.of());
+            when(followUpService.getFollowUpsByMemberId("103")).thenReturn(List.of());
+
+            TeleSupportPatientRecordDTO patientRecord = teleSupportService.getPatientRecord(103L);
+
+            Assertions.assertEquals(25.0, patientRecord.getBioData().getBmi());
+        } finally {
+            TestDataProvider.cleanUp();
+        }
+    }
 }

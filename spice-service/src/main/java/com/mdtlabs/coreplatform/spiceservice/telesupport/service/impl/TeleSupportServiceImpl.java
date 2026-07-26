@@ -63,6 +63,16 @@ public class TeleSupportServiceImpl implements TeleSupportService {
 
     private static final String BG_OBSERVATION_KEY = "bg";
 
+    private static final String BMI_OBSERVATION_KEY = "bmi";
+
+    private static final String HEIGHT_OBSERVATION_KEY = "height";
+
+    private static final String WEIGHT_OBSERVATION_KEY = "weight";
+
+    private static final String CVD_RISK_SCORE_KEY = "cvdRiskScore";
+
+    private static final String CVD_RISK_LEVEL_KEY = "cvdRiskLevel";
+
     private static final String NCD_MEDICAL_REVIEW_ENCOUNTER_TYPE = "ncdmedicalreview";
 
     private static final String MEDICAL_REVIEW_VISIT_ENCOUNTER_TYPE = "medicalreviewvisit";
@@ -251,6 +261,8 @@ public class TeleSupportServiceImpl implements TeleSupportService {
         applyLocation(bioData, member, patientDetails, authToken, client);
         applyClinicalSummary(bioData, patientDetails);
         applyLatestScreening(bioData, patientDetails, assessmentHistory);
+        enrichBioMetricsFromAssessmentHistory(bioData, assessmentHistory);
+        ensureBmiFromHeightAndWeight(bioData);
         return bioData;
     }
 
@@ -369,9 +381,94 @@ public class TeleSupportServiceImpl implements TeleSupportService {
         bioData.setLastVisitDate(patientDetails.getLastReviewDate());
         bioData.setNextVisitDate(patientDetails.getNextMedicalReviewDate());
         bioData.setDiagnosis(formatDiagnosis(patientDetails.getPatientConfirmDiagnosis()));
-        bioData.setCvdRisk(formatCvdRisk(patientDetails));
+        bioData.setCvdRisk(formatCvdRisk(patientDetails.getCvdRiskScore(), patientDetails.getCvdRiskLevel()));
         bioData.setReferredReason(formatReferredReason(patientDetails.getReferredReasons()));
         bioData.setEnrolledDate(parseEnrollmentDate(patientDetails.getEnrollmentAt()));
+    }
+
+    /**
+     * Community NCD stores BMI / CVD as standalone vitals-type Observations that
+     * {@code ncd-patientDetails} often omits. Assessment history already surfaces those
+     * keys, so fill any bioData gaps from the newest matching encounter observations.
+     */
+    private void enrichBioMetricsFromAssessmentHistory(TeleSupportBioDataDTO bioData,
+            List<AssessmentHistoryItemDTO> assessmentHistory) {
+        if (Objects.isNull(assessmentHistory) || assessmentHistory.isEmpty() || !hasMissingBioMetrics(bioData)) {
+            return;
+        }
+        List<AssessmentHistoryItemDTO> newestFirst = assessmentHistory.stream()
+                .sorted(Comparator.comparing(AssessmentHistoryItemDTO::getVisitDate,
+                        Comparator.nullsLast(Comparator.reverseOrder())))
+                .toList();
+        fillMissingBioMetricsFromHistory(bioData, newestFirst);
+    }
+
+    private boolean hasMissingBioMetrics(TeleSupportBioDataDTO bioData) {
+        return Objects.isNull(bioData.getHeight())
+                || Objects.isNull(bioData.getWeight())
+                || Objects.isNull(bioData.getBmi())
+                || Objects.isNull(bioData.getCvdRisk())
+                || bioData.getCvdRisk().isBlank();
+    }
+
+    private void fillMissingBioMetricsFromHistory(TeleSupportBioDataDTO bioData,
+            List<AssessmentHistoryItemDTO> newestFirst) {
+        String[] cvdParts = new String[2];
+        for (AssessmentHistoryItemDTO item : newestFirst) {
+            Map<String, String> observations = item.getObservations();
+            if (Objects.nonNull(observations) && !observations.isEmpty()) {
+                applyObservationToMissingBioMetrics(bioData, observations, cvdParts);
+            }
+            if (!hasMissingBioMetrics(bioData)) {
+                break;
+            }
+        }
+    }
+
+    private void applyObservationToMissingBioMetrics(TeleSupportBioDataDTO bioData,
+            Map<String, String> observations, String[] cvdParts) {
+        bioData.setHeight(coalesceParsedDouble(bioData.getHeight(), observations.get(HEIGHT_OBSERVATION_KEY)));
+        bioData.setWeight(coalesceParsedDouble(bioData.getWeight(), observations.get(WEIGHT_OBSERVATION_KEY)));
+        bioData.setBmi(coalesceParsedDouble(bioData.getBmi(), observations.get(BMI_OBSERVATION_KEY)));
+        applyCvdRiskIfMissing(bioData, observations, cvdParts);
+    }
+
+    private Double coalesceParsedDouble(Double current, String rawValue) {
+        return Objects.nonNull(current) ? current : parseDouble(rawValue);
+    }
+
+    private void applyCvdRiskIfMissing(TeleSupportBioDataDTO bioData, Map<String, String> observations,
+            String[] cvdParts) {
+        if (Objects.nonNull(bioData.getCvdRisk()) && !bioData.getCvdRisk().isBlank()) {
+            return;
+        }
+        if (Objects.isNull(cvdParts[0])) {
+            cvdParts[0] = blankToNull(observations.get(CVD_RISK_SCORE_KEY));
+        }
+        if (Objects.isNull(cvdParts[1])) {
+            cvdParts[1] = blankToNull(observations.get(CVD_RISK_LEVEL_KEY));
+        }
+        String formatted = formatCvdRisk(cvdParts[0], cvdParts[1]);
+        if (Objects.nonNull(formatted)) {
+            bioData.setCvdRisk(formatted);
+        }
+    }
+
+    private void ensureBmiFromHeightAndWeight(TeleSupportBioDataDTO bioData) {
+        if (Objects.nonNull(bioData.getBmi())
+                || Objects.isNull(bioData.getHeight())
+                || Objects.isNull(bioData.getWeight())
+                || bioData.getHeight() <= 0
+                || bioData.getWeight() <= 0) {
+            return;
+        }
+        double heightInMeters = bioData.getHeight() / 100.0d;
+        double bmi = Math.round((bioData.getWeight() / (heightInMeters * heightInMeters)) * 100.0d) / 100.0d;
+        bioData.setBmi(bmi);
+    }
+
+    private String blankToNull(String value) {
+        return Objects.nonNull(value) && !value.isBlank() ? value : null;
     }
 
     private void applyLatestScreening(TeleSupportBioDataDTO bioData, PatientDetailsDTO patientDetails,
@@ -648,13 +745,14 @@ public class TeleSupportServiceImpl implements TeleSupportService {
         return String.join(", ", diagnoses);
     }
 
-    private String formatCvdRisk(PatientDetailsDTO patientDetails) {
-        if (Objects.nonNull(patientDetails.getCvdRiskScore()) && !patientDetails.getCvdRiskScore().isBlank()) {
-            return patientDetails.getCvdRiskScore().endsWith("%")
-                    ? patientDetails.getCvdRiskScore()
-                    : patientDetails.getCvdRiskScore() + "%";
+    private String formatCvdRisk(String cvdRiskScore, String cvdRiskLevel) {
+        if (Objects.nonNull(cvdRiskScore) && !cvdRiskScore.isBlank()) {
+            return cvdRiskScore.endsWith("%") ? cvdRiskScore : cvdRiskScore + "%";
         }
-        return patientDetails.getCvdRiskLevel();
+        if (Objects.nonNull(cvdRiskLevel) && !cvdRiskLevel.isBlank()) {
+            return cvdRiskLevel;
+        }
+        return null;
     }
 
     private String formatReferredReason(List<String> referredReasons) {
@@ -699,6 +797,9 @@ public class TeleSupportServiceImpl implements TeleSupportService {
     }
 
     private Integer parseInteger(String value) {
+        if (Objects.isNull(value) || value.isBlank()) {
+            return null;
+        }
         try {
             return Integer.valueOf(value.replaceAll("[^0-9-]", ""));
         } catch (NumberFormatException exception) {
@@ -708,6 +809,9 @@ public class TeleSupportServiceImpl implements TeleSupportService {
     }
 
     private Double parseDouble(String value) {
+        if (Objects.isNull(value) || value.isBlank()) {
+            return null;
+        }
         try {
             return Double.valueOf(value.replaceAll("[^0-9.-]", ""));
         } catch (NumberFormatException exception) {
