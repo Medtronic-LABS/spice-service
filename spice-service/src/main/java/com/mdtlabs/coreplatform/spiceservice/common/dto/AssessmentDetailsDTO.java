@@ -48,4 +48,6 @@ public class AssessmentDetailsDTO {
     private PwProfileDTO pwProfile;
 
     private PregnancyOutcomeDTO pregnancyOutcome;
+
+    private ChildImmunizationDTO childImmunization;
 }

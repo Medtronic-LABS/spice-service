@@ -31,4 +31,10 @@ public class AssessmentHistoryItemDTO implements Serializable {
     private Date nextFollowUpDate;
     private boolean isLatestVisit;
     private List<String> customStatus;
+    /**
+     * Populated only when serviceProvided = CHILD_IMMUNIZATION: one entry per vaccine dose recorded
+     * on this encounter (name, given/missed status, date given, missed reason) — kept separate from
+     * the generic {@link #observations} map.
+     */
+    private List<ChildVaccinationDTO> immunization;
 }
