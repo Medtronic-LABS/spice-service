@@ -1341,6 +1341,83 @@ class FollowUpServiceTest {
     }
 
     @Test
+    void updateCallRegister_mapsVisitRejectReasonAliasToReason() {
+        prepareRetryAttempts(3);
+        setupModelMapperForCallRegister();
+        CallRegister callRegister = prepareCallRegisterForUpdate(0, true);
+        CallRegisterDetailDTO request = new CallRegisterDetailDTO();
+        request.setCallRegisterId(38L);
+        request.setStatus(Constants.SUCCESSFUL);
+        request.setDuration(0.2843);
+        request.setVisitRejectReason("Long Distance");
+        request.setOtherVisitRejectReason("Too far from home");
+        request.setWrongNumber(false);
+        request.setIsWillingToVisitUHC(false);
+
+        when(callRegisterRepository.findByIdAndIsDeletedFalse(38L)).thenReturn(callRegister);
+        when(callRegisterRepository.save(any(CallRegister.class))).thenAnswer(invocation -> invocation.getArgument(0));
+        when(callRegisterDetailRepository.save(any(CallRegisterDetail.class))).thenAnswer(invocation -> invocation.getArgument(0));
+
+        CallRegisterDetailDTO response = followUpService.updateCallRegister(request);
+
+        ArgumentCaptor<CallRegisterDetail> detailCaptor = ArgumentCaptor.forClass(CallRegisterDetail.class);
+        verify(callRegisterDetailRepository).save(detailCaptor.capture());
+        Assertions.assertEquals("Long Distance", detailCaptor.getValue().getReason());
+        Assertions.assertEquals("Too far from home", detailCaptor.getValue().getOtherReason());
+        Assertions.assertEquals("Long Distance", response.getReason());
+        Assertions.assertEquals("Too far from home", response.getOtherReason());
+    }
+
+    @Test
+    void updateCallRegister_mapsUnSuccessfulCallReasonAliasToReason() {
+        prepareRetryAttempts(3);
+        setupModelMapperForCallRegister();
+        CallRegister callRegister = prepareCallRegisterForUpdate(0, true);
+        CallRegisterDetailDTO request = new CallRegisterDetailDTO();
+        request.setCallRegisterId(38L);
+        request.setStatus(Constants.UN_SUCCESSFUL);
+        request.setDuration(10.64);
+        request.setUnSuccessfulCallReason("Unreachable");
+        request.setWrongNumber(false);
+        request.setSpiceUserId(6L);
+
+        when(callRegisterRepository.findByIdAndIsDeletedFalse(38L)).thenReturn(callRegister);
+        when(callRegisterRepository.save(any(CallRegister.class))).thenAnswer(invocation -> invocation.getArgument(0));
+        when(callRegisterDetailRepository.save(any(CallRegisterDetail.class))).thenAnswer(invocation -> invocation.getArgument(0));
+
+        CallRegisterDetailDTO response = followUpService.updateCallRegister(request);
+
+        ArgumentCaptor<CallRegisterDetail> detailCaptor = ArgumentCaptor.forClass(CallRegisterDetail.class);
+        verify(callRegisterDetailRepository).save(detailCaptor.capture());
+        Assertions.assertEquals("Unreachable", detailCaptor.getValue().getReason());
+        Assertions.assertEquals("Unreachable", response.getReason());
+    }
+
+    @Test
+    void updateCallRegister_prefersExplicitReasonOverAliases() {
+        prepareRetryAttempts(3);
+        setupModelMapperForCallRegister();
+        CallRegister callRegister = prepareCallRegisterForUpdate(0, true);
+        CallRegisterDetailDTO request = new CallRegisterDetailDTO();
+        request.setCallRegisterId(38L);
+        request.setStatus(Constants.SUCCESSFUL);
+        request.setReason("Explicit Reason");
+        request.setVisitRejectReason("Long Distance");
+        request.setUnSuccessfulCallReason("Unreachable");
+        request.setWrongNumber(false);
+
+        when(callRegisterRepository.findByIdAndIsDeletedFalse(38L)).thenReturn(callRegister);
+        when(callRegisterRepository.save(any(CallRegister.class))).thenAnswer(invocation -> invocation.getArgument(0));
+        when(callRegisterDetailRepository.save(any(CallRegisterDetail.class))).thenAnswer(invocation -> invocation.getArgument(0));
+
+        followUpService.updateCallRegister(request);
+
+        ArgumentCaptor<CallRegisterDetail> detailCaptor = ArgumentCaptor.forClass(CallRegisterDetail.class);
+        verify(callRegisterDetailRepository).save(detailCaptor.capture());
+        Assertions.assertEquals("Explicit Reason", detailCaptor.getValue().getReason());
+    }
+
+    @Test
     void updateCallRegister_mapsWrongNumberStatusToUnsuccessful() {
         prepareRetryAttempts(3);
         setupModelMapperForCallRegister();
@@ -1588,6 +1665,9 @@ class FollowUpServiceTest {
 
         MobileCallRegisterDTO response = followUpService.initiateCallRegister(request);
 
+        ArgumentCaptor<CallRegister> captor = ArgumentCaptor.forClass(CallRegister.class);
+        verify(callRegisterRepository).save(captor.capture());
+        Assertions.assertEquals(Constants.OVERDUE, captor.getValue().getCallType());
         Assertions.assertEquals(Constants.OVERDUE, response.getCallType());
         verify(callRegisterRepository).findByMemberIdAndTypeAndIsDeletedFalseAndIsCompletedFalse(
                 "1285", AppointmentType.NON_COMMUNITY_MEDICAL_REVIEW);
@@ -1600,6 +1680,7 @@ class FollowUpServiceTest {
         active.setMemberId("1285");
         active.setVillageId("10");
         active.setUserId(TestConstants.ONE);
+        active.setCallType(Constants.SCREENED);
 
         PatientDetailsDTO patientDetails = new PatientDetailsDTO();
         patientDetails.setFirstName("AFRUZA");
@@ -1620,9 +1701,49 @@ class FollowUpServiceTest {
         Assertions.assertNotNull(response);
         Assertions.assertEquals(50958L, response.getId());
         Assertions.assertEquals(1285L, response.getPatientTrackId());
-        Assertions.assertEquals(AppointmentType.SCREENED.name(), response.getCallType());
+        Assertions.assertEquals(Constants.SCREENED, response.getCallType());
         Assertions.assertEquals("AFRUZA", response.getFirstName());
         Assertions.assertEquals(44L, response.getUnionId());
+    }
+
+    @Test
+    void getActiveCallRegister_returnsStoredOverdueCallType() {
+        CallRegister active = prepareCallRegisterForUpdate(1, true);
+        active.setId(17L);
+        active.setMemberId("517");
+        active.setUserId(TestConstants.ONE);
+        active.setType(AppointmentType.NON_COMMUNITY_MEDICAL_REVIEW);
+        active.setCallType(Constants.OVERDUE);
+
+        when(callRegisterRepository.findByUserIdAndIsInitiatedTrueAndIsDeletedFalse(TestConstants.ONE))
+                .thenReturn(List.of(active));
+        when(fhirServiceApiInterface.searchPatientDetails(anyString(), anyString(), any(PatientDTO.class)))
+                .thenReturn(new PatientDetailsDTO());
+
+        MobileCallRegisterDTO response = followUpService.getActiveCallRegister();
+
+        Assertions.assertNotNull(response);
+        Assertions.assertEquals(Constants.OVERDUE, response.getCallType());
+        Assertions.assertNotEquals(AppointmentType.NON_COMMUNITY_MEDICAL_REVIEW.name(), response.getCallType());
+    }
+
+    @Test
+    void getActiveCallRegister_fallsBackWhenCallTypeMissing() {
+        CallRegister active = prepareCallRegisterForUpdate(1, true);
+        active.setId(17L);
+        active.setMemberId("517");
+        active.setUserId(TestConstants.ONE);
+        active.setType(AppointmentType.NON_COMMUNITY_MEDICAL_REVIEW);
+        active.setCallType(null);
+
+        when(callRegisterRepository.findByUserIdAndIsInitiatedTrueAndIsDeletedFalse(TestConstants.ONE))
+                .thenReturn(List.of(active));
+        when(fhirServiceApiInterface.searchPatientDetails(anyString(), anyString(), any(PatientDTO.class)))
+                .thenReturn(new PatientDetailsDTO());
+
+        MobileCallRegisterDTO response = followUpService.getActiveCallRegister();
+
+        Assertions.assertEquals(Constants.OVERDUE, response.getCallType());
     }
 
     @Test

@@ -462,6 +462,7 @@ public class FollowUpServiceImpl implements FollowUpService {
                 status.equals(Constants.UN_ANSWERED) || status.equals(Constants.WRONG_NUMBER))) {
             throw new BadRequestException(23107);
         }
+        applyMobileReasonAliases(callRegisterDetailDTO);
         CallRegister callRegister =
                 callRegisterRepository.findByIdAndIsDeletedFalse(callRegisterDetailDTO.getCallRegisterId());
         if (Objects.isNull(callRegister)) {
@@ -528,8 +529,9 @@ public class FollowUpServiceImpl implements FollowUpService {
 
         callRegister.setUserId(UserContextHolder.getUserDto().getId());
         callRegister.setIsInitiated(Constants.BOOLEAN_TRUE);
+        callRegister.setCallType(normalizeMobileCallType(callRegisterDTO.getCallType()));
         callRegister = callRegisterRepository.save(callRegister);
-        return toMobileCallRegisterDTO(callRegister, callRegisterDTO.getCallType());
+        return toMobileCallRegisterDTO(callRegister, resolveResponseCallType(callRegister));
     }
 
     /**
@@ -544,8 +546,7 @@ public class FollowUpServiceImpl implements FollowUpService {
             return null;
         }
         CallRegister active = callRegisters.getFirst();
-        String callType = Objects.nonNull(active.getType()) ? active.getType().name() : null;
-        return toMobileCallRegisterDTO(active, callType);
+        return toMobileCallRegisterDTO(active, resolveResponseCallType(active));
     }
 
     private CallRegister createCallRegisterForInitiate(String memberId, AppointmentType appointmentType) {
@@ -716,6 +717,50 @@ public class FollowUpServiceImpl implements FollowUpService {
         }
     }
 
+    /**
+     * Canonical mobile callType for responses. Prefers the value stored at initiate time so
+     * OVERDUE / MISSED_VISIT are not collapsed to AppointmentType.NON_COMMUNITY_MEDICAL_REVIEW.
+     */
+    private String resolveResponseCallType(CallRegister callRegister) {
+        if (StringUtils.isNotBlank(callRegister.getCallType())) {
+            return callRegister.getCallType();
+        }
+        return mapAppointmentTypeToMobileCallType(callRegister.getType());
+    }
+
+    private String normalizeMobileCallType(String callType) {
+        if (Constants.OVERDUE.equalsIgnoreCase(callType)) {
+            return Constants.OVERDUE;
+        }
+        if (Constants.MISSED_VISIT.equalsIgnoreCase(callType)) {
+            return Constants.MISSED_VISIT;
+        }
+        if (Constants.LTF.equalsIgnoreCase(callType)) {
+            return Constants.LTF;
+        }
+        if (Constants.SCREENED.equalsIgnoreCase(callType)) {
+            return Constants.SCREENED;
+        }
+        if (Constants.REFERRED.equalsIgnoreCase(callType)
+                || AppointmentType.REFERRED.name().equalsIgnoreCase(callType)) {
+            return AppointmentType.REFERRED.name();
+        }
+        return callType;
+    }
+
+    private String mapAppointmentTypeToMobileCallType(AppointmentType type) {
+        if (Objects.isNull(type)) {
+            return null;
+        }
+        return switch (type) {
+            case NON_COMMUNITY_MEDICAL_REVIEW -> Constants.OVERDUE;
+            case LOST_TO_FOLLOW_UP -> Constants.LTF;
+            case SCREENED -> Constants.SCREENED;
+            case REFERRED -> AppointmentType.REFERRED.name();
+            default -> type.name();
+        };
+    }
+
     private Long parseLongSafely(String value) {
         if (StringUtils.isBlank(value)) {
             return null;
@@ -732,6 +777,24 @@ public class FollowUpServiceImpl implements FollowUpService {
             return CallStatus.SUCCESSFUL;
         }
         return CallStatus.UNSUCCESSFUL;
+    }
+
+    /**
+     * Maps mobile list-field aliases into the persisted {@code reason}/{@code otherReason} fields.
+     * Prefer an explicit {@code reason} when both are present.
+     */
+    private void applyMobileReasonAliases(CallRegisterDetailDTO callRegisterDetailDTO) {
+        if (StringUtils.isBlank(callRegisterDetailDTO.getReason())) {
+            if (StringUtils.isNotBlank(callRegisterDetailDTO.getVisitRejectReason())) {
+                callRegisterDetailDTO.setReason(callRegisterDetailDTO.getVisitRejectReason());
+            } else if (StringUtils.isNotBlank(callRegisterDetailDTO.getUnSuccessfulCallReason())) {
+                callRegisterDetailDTO.setReason(callRegisterDetailDTO.getUnSuccessfulCallReason());
+            }
+        }
+        if (StringUtils.isBlank(callRegisterDetailDTO.getOtherReason())
+                && StringUtils.isNotBlank(callRegisterDetailDTO.getOtherVisitRejectReason())) {
+            callRegisterDetailDTO.setOtherReason(callRegisterDetailDTO.getOtherVisitRejectReason());
+        }
     }
 
     private void applyCallRegisterDetailAuditFields(CallRegisterDetail callRegisterDetail, Long spiceUserId) {

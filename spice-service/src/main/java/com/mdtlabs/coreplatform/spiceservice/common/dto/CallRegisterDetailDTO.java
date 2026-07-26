@@ -22,6 +22,24 @@ public class CallRegisterDetailDTO {
 
     private String otherReason;
 
+    /**
+     * Mobile alias for {@link #reason} on successful call outcomes (refused visit).
+     * Mapped into {@code reason} when {@code reason} is blank.
+     */
+    private String visitRejectReason;
+
+    /**
+     * Mobile alias for {@link #otherReason}.
+     * Mapped into {@code otherReason} when {@code otherReason} is blank.
+     */
+    private String otherVisitRejectReason;
+
+    /**
+     * Mobile alias for {@link #reason} on unsuccessful call outcomes.
+     * Mapped into {@code reason} when {@code reason} is blank.
+     */
+    private String unSuccessfulCallReason;
+
     private String patientStatus;
 
     private String latitude;

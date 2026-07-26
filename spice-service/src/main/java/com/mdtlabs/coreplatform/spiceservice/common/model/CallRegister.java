@@ -52,6 +52,13 @@ public class CallRegister extends BaseEntity {
     @Column(name = FieldConstants.TYPE)
     private AppointmentType type;
 
+    /**
+     * Mobile list category used to initiate the call (e.g. OVERDUE, MISSED_VISIT, LTF).
+     * Distinct from {@link #type}, which stores the persisted {@link AppointmentType}.
+     */
+    @Column(name = FieldConstants.CALL_TYPE)
+    private String callType;
+
     @Column(name = FieldConstants.REFERRED_SITE_ID)
     private String referredSiteId;
 
