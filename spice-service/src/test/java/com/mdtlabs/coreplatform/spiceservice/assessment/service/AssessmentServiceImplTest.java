@@ -754,9 +754,9 @@ class AssessmentServiceImplTest {
             Assertions.assertNotNull(response);
 
             // Verify interactions
-            // Each assessment creates a follow-up and potentially CBS follow-ups
-            verify(followUpService, atLeast(3)).createFollowUp(any(FollowUpDTO.class)); // At least one for each assessment
-            verify(followUpService, atMost(6)).createFollowUp(any(FollowUpDTO.class)); // Maximum two per assessment (regular + CBS)
+            // RMNCH no longer creates REFERRED CallRegisters; HH_VISIT / CBS follow-ups only when applicable
+            verify(followUpService, atLeast(2)).createFollowUp(any(FollowUpDTO.class));
+            verify(followUpService, atMost(6)).createFollowUp(any(FollowUpDTO.class));
             verify(fhirServiceApiInterface, times(3)).assessmentCreate(anyString(), anyString(), any());
 
         } finally {

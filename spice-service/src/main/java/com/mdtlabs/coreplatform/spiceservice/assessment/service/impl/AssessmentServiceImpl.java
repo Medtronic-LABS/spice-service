@@ -457,12 +457,11 @@ public class AssessmentServiceImpl implements AssessmentService {
     }
 
     /**
-     * Creates follow-up actions specific to TB assessments.
+     * Creates follow-up actions for common workflows (NCD, TB, Family Planning).
      * <p>
-     * This method handles the creation of follow-up actions for TB.
-     * It checks if the patient is referred, has a next visit date, or if there's an existing follow-up
-     * that matches the referral ticket type. Based on these conditions, it either closes existing follow-ups
-     * or creates new follow-up actions.
+     * When the patient is referred, creates a REFERRED CallRegister only if no open
+     * REFERRED entry already exists for the same member and referral ticket type.
+     * Subsequent referred assessments reuse the existing open entry.
      * </p>
      *
      * @param assessmentDTO The assessment DTO containing details about the patient, encounter, and assessment
@@ -470,14 +469,20 @@ public class AssessmentServiceImpl implements AssessmentService {
      */
     private void createFollowUp(AssessmentDTO assessmentDTO) {
         boolean isReferred = assessmentDTO.getEncounter().isReferred();
-        if (isReferred) {
-            // Keep a single open REFERRED CallRegister per member+workflow (e.g. NCD).
-            closeFollowUps(assessmentDTO, List.of(assessmentDTO.getReferralTicketType()),
-                    List.of(AppointmentType.REFERRED), null, null);
-            createFollowUp(assessmentDTO,
-                    AppointmentType.REFERRED, assessmentDTO.getReferredReasons());
-            patientStatusService.savePatientStatus(assessmentDTO);
+        if (!isReferred) {
+            return;
         }
+        // Do not complete/recreate if an open REFERRED CallRegister already exists for this member+workflow.
+        List<CallRegister> existingReferred = callRegisterRepository
+                .findByMemberIdAndEncounterTypeInAndTypeInAndIsCompletedAndIsDeletedFalse(
+                        assessmentDTO.getEncounter().getMemberId(),
+                        List.of(assessmentDTO.getReferralTicketType()),
+                        List.of(AppointmentType.REFERRED),
+                        Boolean.FALSE);
+        if (existingReferred.isEmpty()) {
+            createFollowUp(assessmentDTO, AppointmentType.REFERRED, assessmentDTO.getReferredReasons());
+        }
+        patientStatusService.savePatientStatus(assessmentDTO);
     }
 
     /**
@@ -486,6 +491,7 @@ public class AssessmentServiceImpl implements AssessmentService {
      * This method orchestrates the creation of follow-up actions for assessments categorized under RMNCH (Reproductive, Maternal, Neonatal, and Child Health).
      * It evaluates various conditions such as whether the patient is referred, has a next visit date, experienced a miscarriage, or is at their first visit for ANC/PNC.
      * Based on these conditions, it appropriately closes existing follow-ups and creates new follow-up actions as needed.
+     * Referred ANC/PNC assessments update patient status but do not create a REFERRED CallRegister (HH_VISIT is used when a next visit date exists).
      * </p>
      *
      * @param assessmentDTO The assessment DTO containing details about the patient, encounter, and assessment outcomes that dictate the follow-up actions.
@@ -513,7 +519,7 @@ public class AssessmentServiceImpl implements AssessmentService {
 
         }
         if (isReferred) {
-            createFollowUp(assessmentDTO, AppointmentType.REFERRED, assessmentDTO.getReferredReasons());
+            // ANC/PNC: do not create REFERRED CallRegister; HH_VISIT covers next-visit follow-up.
             patientStatusService.savePatientStatus(assessmentDTO);
         }
         if (hasNextVisitDate) {
