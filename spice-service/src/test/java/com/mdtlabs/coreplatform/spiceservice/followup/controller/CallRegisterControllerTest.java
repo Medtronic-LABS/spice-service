@@ -66,6 +66,7 @@ class CallRegisterControllerTest {
         verify(followUpService).initiateCallRegister(captor.capture());
         Assertions.assertEquals(1285L, captor.getValue().getPatientTrackId());
         Assertions.assertEquals("SCREENED", captor.getValue().getCallType());
+        Assertions.assertEquals("498779", captor.getValue().getEncounterId());
     }
 
     @Test
@@ -138,6 +139,7 @@ class CallRegisterControllerTest {
         MobileCallRegisterDTO dto = new MobileCallRegisterDTO();
         dto.setPatientTrackId(1285L);
         dto.setCallType("SCREENED");
+        dto.setEncounterId("498779");
         return dto;
     }
 
@@ -150,6 +152,7 @@ class CallRegisterControllerTest {
         dto.setPatientTrackId(1285L);
         dto.setUnionId(44L);
         dto.setCallType("SCREENED");
+        dto.setEncounterId("498779");
         return dto;
     }
 

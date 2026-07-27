@@ -815,6 +815,7 @@ class AssessmentServiceImplTest {
         assessmentDTO.setAssessmentDetails(new AssessmentDetailsDTO());
         assessmentDTO.getEncounter().setReferred(Boolean.TRUE);
         assessmentDTO.getSummary().setNextVisitDate(null);
+        assessmentDTO.getEncounter().setId("382");
         assessmentDTO.setId("enc-ncd-1");
 
         when(fhirServiceApiInterface.assessmentCreate(anyString(), anyString(), eq(assessmentDTO)))
@@ -838,6 +839,7 @@ class AssessmentServiceImplTest {
         Assertions.assertEquals(AppointmentType.REFERRED, created.getType());
         Assertions.assertEquals(com.mdtlabs.coreplatform.spiceservice.common.Constants.SCREENED, created.getCallType());
         Assertions.assertEquals(com.mdtlabs.coreplatform.spiceservice.common.Constants.REFERRED, created.getPatientStatus());
+        Assertions.assertEquals("382", created.getEncounterId());
         verify(patientStatusService).savePatientStatus(assessmentDTO);
         TestDataProvider.cleanUp();
     }

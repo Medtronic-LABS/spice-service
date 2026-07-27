@@ -30,7 +30,7 @@ public class CallRegisterController {
     /**
      * Initiates a call for a patient (Spice v1.0 POST /call-register).
      *
-     * @param callRegisterDTO call type and patient track id (RelatedPerson FHIR id)
+     * @param callRegisterDTO call type, patient track id (RelatedPerson FHIR id), and optional encounter id
      * @return initiated call register
      */
     @PostMapping

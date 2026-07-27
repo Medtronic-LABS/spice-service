@@ -454,6 +454,12 @@ public interface CallRegisterRepository extends JpaRepository<CallRegister, Long
     List<CallRegister> findByMemberIdAndTypeAndIsDeletedFalseAndIsCompletedFalse(String memberId, AppointmentType type);
 
     /**
+     * Fetch open call registers for a member matching any of the given appointment types.
+     */
+    List<CallRegister> findByMemberIdAndTypeInAndIsDeletedFalseAndIsCompletedFalse(String memberId,
+            Collection<AppointmentType> types);
+
+    /**
      * Fetch list of call registers based on member ids and type.
      *
      * @param memberIds member ids for call register

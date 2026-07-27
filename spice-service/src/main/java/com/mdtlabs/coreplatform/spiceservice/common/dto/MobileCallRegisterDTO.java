@@ -25,4 +25,7 @@ public class MobileCallRegisterDTO {
 
     @NotNull
     private String callType;
+
+    /** FHIR encounter id from the follow-up list; links initiate to assessment-created rows. */
+    private String encounterId;
 }

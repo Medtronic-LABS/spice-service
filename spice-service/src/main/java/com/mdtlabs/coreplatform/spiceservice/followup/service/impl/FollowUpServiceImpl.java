@@ -78,6 +78,9 @@ import com.mdtlabs.coreplatform.spiceservice.followup.service.FollowUpService;
 @Service
 public class FollowUpServiceImpl implements FollowUpService {
 
+    private static final List<AppointmentType> SCREENED_REFERRED_CALL_TYPES =
+            List.of(AppointmentType.REFERRED, AppointmentType.SCREENED);
+
     private final FhirServiceApiInterface fhirServiceApiInterface;
 
     private final UserServiceApiInterface userServiceApiInterface;
@@ -509,15 +512,12 @@ public class FollowUpServiceImpl implements FollowUpService {
         }
         AppointmentType appointmentType = resolveMobileCallType(callRegisterDTO.getCallType());
         String memberId = String.valueOf(callRegisterDTO.getPatientTrackId());
+        String encounterId = StringUtils.trimToNull(callRegisterDTO.getEncounterId());
 
-        List<CallRegister> existingRegisters = callRegisterRepository
-                .findByMemberIdAndTypeAndIsDeletedFalseAndIsCompletedFalse(memberId, appointmentType);
-
-        CallRegister callRegister;
-        if (existingRegisters.isEmpty()) {
+        CallRegister callRegister = findExistingRegisterForInitiate(memberId, appointmentType, encounterId);
+        if (Objects.isNull(callRegister)) {
             callRegister = createCallRegisterForInitiate(memberId, appointmentType);
         } else {
-            callRegister = existingRegisters.getFirst();
             Long maxAttempts = resolveMaxRetryAttempts(callRegister);
             if (Objects.equals(maxAttempts, (long) callRegister.getAttempts())) {
                 throw new DataNotAcceptableException(23105);
@@ -530,6 +530,9 @@ public class FollowUpServiceImpl implements FollowUpService {
         callRegister.setUserId(UserContextHolder.getUserDto().getId());
         callRegister.setIsInitiated(Constants.BOOLEAN_TRUE);
         callRegister.setCallType(normalizeMobileCallType(callRegisterDTO.getCallType()));
+        if (Objects.nonNull(encounterId)) {
+            callRegister.setEncounterId(encounterId);
+        }
         callRegister = callRegisterRepository.save(callRegister);
         return toMobileCallRegisterDTO(callRegister, resolveResponseCallType(callRegister));
     }
@@ -547,6 +550,41 @@ public class FollowUpServiceImpl implements FollowUpService {
         }
         CallRegister active = callRegisters.getFirst();
         return toMobileCallRegisterDTO(active, resolveResponseCallType(active));
+    }
+
+    private CallRegister findExistingRegisterForInitiate(String memberId, AppointmentType appointmentType,
+            String encounterId) {
+        if (Objects.nonNull(encounterId)) {
+            List<AppointmentType> lookupTypes = resolveEncounterLookupTypes(appointmentType);
+            List<CallRegister> byEncounter = callRegisterRepository
+                    .findByEncounterIdInAndTypeInAndIsDeletedFalse(List.of(encounterId), lookupTypes);
+            CallRegister openByEncounter = byEncounter.stream()
+                    .filter(register -> !Boolean.TRUE.equals(register.getIsCompleted()))
+                    .findFirst()
+                    .orElse(null);
+            if (Objects.nonNull(openByEncounter)) {
+                return openByEncounter;
+            }
+        }
+        List<CallRegister> byMember = findOpenRegistersByMemberForInitiate(memberId, appointmentType);
+        return byMember.isEmpty() ? null : byMember.getFirst();
+    }
+
+    private List<CallRegister> findOpenRegistersByMemberForInitiate(String memberId,
+            AppointmentType appointmentType) {
+        if (AppointmentType.SCREENED.equals(appointmentType) || AppointmentType.REFERRED.equals(appointmentType)) {
+            return callRegisterRepository.findByMemberIdAndTypeInAndIsDeletedFalseAndIsCompletedFalse(
+                    memberId, SCREENED_REFERRED_CALL_TYPES);
+        }
+        return callRegisterRepository.findByMemberIdAndTypeAndIsDeletedFalseAndIsCompletedFalse(
+                memberId, appointmentType);
+    }
+
+    private List<AppointmentType> resolveEncounterLookupTypes(AppointmentType appointmentType) {
+        if (AppointmentType.SCREENED.equals(appointmentType) || AppointmentType.REFERRED.equals(appointmentType)) {
+            return SCREENED_REFERRED_CALL_TYPES;
+        }
+        return List.of(appointmentType);
     }
 
     private CallRegister createCallRegisterForInitiate(String memberId, AppointmentType appointmentType) {
@@ -593,6 +631,7 @@ public class FollowUpServiceImpl implements FollowUpService {
         }
         applyPatientNameAndPhone(dto, patientDetails, member);
         dto.setUnionId(resolveUnionId(callRegister, member, patientDetails, authToken, client));
+        dto.setEncounterId(callRegister.getEncounterId());
         return dto;
     }
 

@@ -474,7 +474,7 @@ public class AssessmentServiceImpl implements AssessmentService {
         if (!isReferred) {
             return;
         }
-        AppointmentType appointmentType = resolveReferredAssessmentAppointmentType(assessmentDTO);
+        AppointmentType appointmentType = resolveReferredAssessmentAppointmentType();
         // Do not complete/recreate if an open REFERRED or SCREENED CallRegister already exists.
         List<CallRegister> existingReferred = callRegisterRepository
                 .findByMemberIdAndEncounterTypeInAndTypeInAndIsCompletedAndIsDeletedFalse(
@@ -491,7 +491,7 @@ public class AssessmentServiceImpl implements AssessmentService {
     /**
      * Community referred NCD assessments use SCREENED as the mobile callType.
      */
-    private AppointmentType resolveReferredAssessmentAppointmentType(AssessmentDTO assessmentDTO) {
+    private AppointmentType resolveReferredAssessmentAppointmentType() {
         return AppointmentType.REFERRED;
     }
 
@@ -672,11 +672,19 @@ public class AssessmentServiceImpl implements AssessmentService {
         followUpDTO.setEncounterDate(assessmentDTO.getEncounter().getProvenance().getModifiedDate());
         followUpDTO.setMemberId(assessmentDTO.getEncounter().getMemberId());
         followUpDTO.setType(appointmentType);
-        followUpDTO.setEncounterId(assessmentDTO.getId());
+        followUpDTO.setEncounterId(resolveAssessmentEncounterId(assessmentDTO));
         followUpDTO.setVillageId(assessmentDTO.getVillageId());
         followUpDTO.setFirstInteractionMode(InteractionMode.ASSESSMENT);
         followUpDTO.setProvenance(assessmentDTO.getEncounter().getProvenance());
         return followUpDTO;
+    }
+
+    private String resolveAssessmentEncounterId(AssessmentDTO assessmentDTO) {
+        if (Objects.nonNull(assessmentDTO.getEncounter())
+                && StringUtil.isNotBlank(assessmentDTO.getEncounter().getId())) {
+            return assessmentDTO.getEncounter().getId();
+        }
+        return assessmentDTO.getId();
     }
 
     /**
@@ -692,7 +700,7 @@ public class AssessmentServiceImpl implements AssessmentService {
             followUpDTO.setPatientStatus(Constants.REFERRED);
             followUpDTO.setHouseholdId(assessmentDTO.getEncounter().getHouseholdId());
             followUpDTO.setMemberId(assessmentDTO.getEncounter().getMemberId());
-            followUpDTO.setEncounterId(assessmentDTO.getId());
+            followUpDTO.setEncounterId(resolveAssessmentEncounterId(assessmentDTO));
             followUpDTO.setReferredSiteId(assessmentDTO.getEncounter().getProvenance().getOrganizationId());
             followUpDTO.setEncounterDate(assessmentDTO.getEncounter().getProvenance().getModifiedDate());
             followUpDTO.setType(AppointmentType.REFERRED);
