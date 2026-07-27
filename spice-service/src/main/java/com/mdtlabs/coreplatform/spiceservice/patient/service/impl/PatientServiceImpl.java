@@ -623,6 +623,10 @@ public class PatientServiceImpl implements PatientService {
         followUp.setCallInitiated(Boolean.TRUE.equals(callRegister.getIsInitiated()));
         followUp.setCallCompleted(Boolean.TRUE.equals(callRegister.getIsCompleted()));
         followUp.setRetryAttempts(followUpCallAttempts - callRegister.getAttempts());
+        if ((Objects.isNull(followUp.getEncounterId()) || followUp.getEncounterId().isBlank())
+                && Objects.nonNull(callRegister.getEncounterId()) && !callRegister.getEncounterId().isBlank()) {
+            followUp.setEncounterId(callRegister.getEncounterId());
+        }
     }
 
     private void applyCallRegisterFilters(ResponseListDTO<FollowUpListDTO> response,

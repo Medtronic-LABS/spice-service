@@ -971,6 +971,7 @@ class PatientServiceTest {
         CallRegister callRegister = new CallRegister();
         callRegister.setId(300L);
         callRegister.setMemberId("498764");
+        callRegister.setEncounterId("ncd-enc-42");
         callRegister.setAttempts(1);
         callRegister.setIsCompleted(false);
         callRegister.setIsInitiated(true);
@@ -993,6 +994,7 @@ class PatientServiceTest {
         Assertions.assertEquals(300L, enriched.getCallRegisterId());
         Assertions.assertTrue(enriched.getCallInitiated());
         Assertions.assertEquals(4, enriched.getRetryAttempts());
+        Assertions.assertEquals("ncd-enc-42", enriched.getEncounterId());
         Assertions.assertEquals("14", request.getSiteId());
         Assertions.assertNull(request.getUnionId());
         verify(callRegisterRepository).findByMemberIdInAndTypeAndIsDeletedFalseAndIsCompletedFalse(List.of("498764"),
