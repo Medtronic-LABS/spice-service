@@ -8,7 +8,7 @@ import lombok.Data;
 /**
  * Slim projection of HealthFacilityDTO for the nearestHealthFacilities field in
  * the mobile user-data response. Contains only fields consumed by the Android client;
- * omits clinicalWorkflows, customizedWorkflows, type, coordinates, and locale fields.
+ * omits clinicalWorkflows, customizedWorkflows, coordinates, and locale fields.
  */
 @Data
 @JsonInclude(JsonInclude.Include.NON_NULL)
@@ -17,6 +17,8 @@ public class NearestHealthFacilityDTO {
     private Long id;
 
     private String name;
+
+    private String type;
 
     private Long tenantId;
 

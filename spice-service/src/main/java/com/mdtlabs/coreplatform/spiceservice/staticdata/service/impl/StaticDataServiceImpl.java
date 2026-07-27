@@ -1935,6 +1935,7 @@ public class StaticDataServiceImpl implements StaticDataService {
         NearestHealthFacilityDTO dto = new NearestHealthFacilityDTO();
         dto.setId(hf.getId());
         dto.setName(hf.getName());
+        dto.setType(hf.getType());
         dto.setTenantId(hf.getTenantId());
         dto.setFhirId(hf.getFhirId());
         dto.setPhuFocalPersonNumber(hf.getPhuFocalPersonNumber());
