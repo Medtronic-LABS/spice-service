@@ -104,6 +104,9 @@ public class PatientDetailsDTO {
 
     private String patientStatus;
 
+    // NCD controlled/uncontrolled status (CONTROLLED/UN_CONTROLLED); distinct from patientStatus above.
+    private String ncdStatus;
+
     private String createdAt;
 
     private String updatedAt;
