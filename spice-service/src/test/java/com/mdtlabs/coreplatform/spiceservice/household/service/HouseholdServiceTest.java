@@ -1,12 +1,15 @@
 package com.mdtlabs.coreplatform.spiceservice.household.service;
 
 import java.util.ArrayList;
+import java.util.Collections;
 import java.util.List;
 
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.doNothing;
+import static org.mockito.Mockito.never;
+import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
 import org.mockito.ArgumentCaptor;
@@ -25,10 +28,13 @@ import com.mdtlabs.coreplatform.commonservice.common.CommonUtil;
 import com.mdtlabs.coreplatform.spiceservice.apiinterface.FhirServiceApiInterface;
 import com.mdtlabs.coreplatform.spiceservice.common.TestConstants;
 import com.mdtlabs.coreplatform.spiceservice.common.TestDataProvider;
+import com.mdtlabs.coreplatform.spiceservice.common.dto.FollowUpDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.HouseholdDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.HouseholdMemberDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.ProvenanceDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.RequestDTO;
+import com.mdtlabs.coreplatform.spiceservice.followup.repository.CallRegisterRepository;
+import com.mdtlabs.coreplatform.spiceservice.followup.service.FollowUpService;
 import com.mdtlabs.coreplatform.spiceservice.household.service.impl.HouseholdServiceImpl;
 import com.mdtlabs.coreplatform.spiceservice.householdmemberlink.service.HouseholdMemberLinkService;
 
@@ -54,6 +60,12 @@ class HouseholdServiceTest {
 
     @Mock
     private HouseholdMemberLinkService householdMemberLinkService;
+
+    @Mock
+    private FollowUpService followUpService;
+
+    @Mock
+    private CallRegisterRepository callRegisterRepository;
 
     @Test
     void createHousehold() {
@@ -173,6 +185,70 @@ class HouseholdServiceTest {
         //then
         List<HouseholdMemberDTO> response = householdService.getHouseholdMemberList(requestDTO);
         Assertions.assertNotNull(response);
+        verify(followUpService, never()).getFollowUpList(any());
+        TestDataProvider.cleanUp();
+    }
+
+    @Test
+    void getHouseholdMemberList_chcpRole_mergesMembersFromFollowUps() {
+        TestDataProvider.init();
+        HouseholdMemberDTO createdMember = TestDataProvider.getHouseHoldMember();
+        createdMember.setId("created-1");
+        HouseholdMemberDTO followUpMember = TestDataProvider.getHouseHoldMember();
+        followUpMember.setId("follow-up-2");
+
+        RequestDTO requestDTO = new RequestDTO();
+        requestDTO.setRoleName(com.mdtlabs.coreplatform.commonservice.common.Constants.ROLE_CHCP);
+        requestDTO.setUserId(99L);
+        requestDTO.setSkip(TestConstants.INT_ZERO);
+        requestDTO.setLimit(TestConstants.INT_ONE);
+
+        FollowUpDTO followUp = new FollowUpDTO();
+        followUp.setMemberId("follow-up-2");
+
+        TestDataProvider.getStaticMock();
+        when(fhirServiceApiInterface.getHouseholdMemberList(anyString(), anyString(), any()))
+                .thenReturn(List.of(createdMember))
+                .thenReturn(Collections.emptyList());
+        when(followUpService.getFollowUpList(requestDTO)).thenReturn(List.of(followUp));
+        when(fhirServiceApiInterface.getHouseholdMemberByIds(anyString(), anyString(), eq(List.of("follow-up-2"))))
+                .thenReturn(List.of(followUpMember));
+
+        List<HouseholdMemberDTO> response = householdService.getHouseholdMemberList(requestDTO);
+
+        Assertions.assertEquals(2, response.size());
+        Assertions.assertTrue(response.stream().anyMatch(member -> "created-1".equals(member.getId())));
+        Assertions.assertTrue(response.stream().anyMatch(member -> "follow-up-2".equals(member.getId())));
+        verify(followUpService).getFollowUpList(requestDTO);
+        verify(fhirServiceApiInterface).getHouseholdMemberByIds(anyString(), anyString(), eq(List.of("follow-up-2")));
+        TestDataProvider.cleanUp();
+    }
+
+    @Test
+    void getHouseholdMemberList_chcpRole_skipsMemberFetchWhenAlreadyPresent() {
+        TestDataProvider.init();
+        HouseholdMemberDTO createdMember = TestDataProvider.getHouseHoldMember();
+        createdMember.setId("shared-1");
+
+        RequestDTO requestDTO = new RequestDTO();
+        requestDTO.setRoleName(com.mdtlabs.coreplatform.commonservice.common.Constants.ROLE_CHCP);
+        requestDTO.setUserId(99L);
+        requestDTO.setSkip(TestConstants.INT_ZERO);
+        requestDTO.setLimit(TestConstants.INT_ONE);
+
+        FollowUpDTO followUp = new FollowUpDTO();
+        followUp.setMemberId("shared-1");
+
+        TestDataProvider.getStaticMock();
+        when(fhirServiceApiInterface.getHouseholdMemberList(anyString(), anyString(), any()))
+                .thenReturn(List.of(createdMember))
+                .thenReturn(Collections.emptyList());
+        when(followUpService.getFollowUpList(requestDTO)).thenReturn(List.of(followUp));
+
+        List<HouseholdMemberDTO> response = householdService.getHouseholdMemberList(requestDTO);
+
+        Assertions.assertEquals(1, response.size());
+        verify(fhirServiceApiInterface, never()).getHouseholdMemberByIds(anyString(), anyString(), any());
         TestDataProvider.cleanUp();
     }
 

@@ -825,7 +825,7 @@ public class FollowUpServiceImpl implements FollowUpService {
      * {@inheritDoc}
      */
     public List<FollowUpDTO> getFollowUpList(RequestDTO request) {
-        if (Objects.isNull(request.getVillageIds()) || request.getVillageIds().isEmpty()) {
+        if (Objects.isNull(request)) {
             return new ArrayList<>();
         }
         // HH_VISIT: show from 2 days before nextVisitDate (nextVisitDate < today+2).
@@ -834,14 +834,39 @@ public class FollowUpServiceImpl implements FollowUpService {
         Date referralDate = DateUtil.addDaysToCurrentDate(-Constants.REFERRED_FOLLOWUP_MIN_DAYS);
         Date medicalReviewDate = DateUtil.addDaysToCurrentDate(Constants.SEVEN);
         List<String> encounterTypes = resolveEncounterTypesForFollowUpList(request);
-        List<CallRegister> callRegisters = callRegisterRepository.findByVillageIds(request.getVillageIds(),
-                householdVisitDate, referralDate, medicalReviewDate, request.getLastSyncTime(),
-                request.getCurrentSyncTime(), Objects.isNull(request.getLastSyncTime()) ? Boolean.FALSE : null,
-                encounterTypes);
+        Boolean isCompleted = Objects.isNull(request.getLastSyncTime()) ? Boolean.FALSE : null;
+        List<CallRegister> callRegisters = resolveOfflineCallRegisters(request, householdVisitDate, referralDate,
+                medicalReviewDate, isCompleted);
+        if (callRegisters.isEmpty()) {
+            return new ArrayList<>();
+        }
         List<CallRegister> eligibleCallRegisters = callRegisters.stream()
+                .filter(callRegister -> matchesEncounterTypeFilter(callRegister, encounterTypes))
                 .filter(this::isEligibleOfflineFollowUp)
                 .toList();
         return mapCallRegistersToFollowUps(eligibleCallRegisters);
+    }
+
+    /**
+     * CHCP offline sync is scoped to call registers created by the logged-in user.
+     * Other roles continue to use village-scoped follow-ups (SK My Patient / community sync).
+     */
+    private List<CallRegister> resolveOfflineCallRegisters(RequestDTO request, Date householdVisitDate,
+            Date referralDate, Date medicalReviewDate, Boolean isCompleted) {
+        if (isChcpUserScopedFollowUpRequest(request)) {
+            return callRegisterRepository.findByCreatedBy(request.getUserId(), householdVisitDate, referralDate,
+                    medicalReviewDate, request.getLastSyncTime(), request.getCurrentSyncTime(), isCompleted);
+        }
+        if (Objects.isNull(request.getVillageIds()) || request.getVillageIds().isEmpty()) {
+            return Collections.emptyList();
+        }
+        return callRegisterRepository.findByVillageIds(request.getVillageIds(), householdVisitDate, referralDate,
+                medicalReviewDate, request.getLastSyncTime(), request.getCurrentSyncTime(), isCompleted);
+    }
+
+    private boolean isChcpUserScopedFollowUpRequest(RequestDTO request) {
+        return Objects.nonNull(request.getUserId())
+                && com.mdtlabs.coreplatform.commonservice.common.Constants.ROLE_CHCP.equals(request.getRoleName());
     }
 
     /**
@@ -853,7 +878,11 @@ public class FollowUpServiceImpl implements FollowUpService {
         if (StringUtils.isNotBlank(request.getEncounterType())) {
             return List.of(request.getEncounterType());
         }
-        return null;
+        return Collections.emptyList();
+    }
+
+    private boolean matchesEncounterTypeFilter(CallRegister callRegister, List<String> encounterTypes) {
+        return encounterTypes.isEmpty() || encounterTypes.contains(callRegister.getEncounterType());
     }
 
     /**

@@ -173,6 +173,7 @@ public class Constants {
     public static final String PATIENT_MEMBER_ID = "patientMemberId";
     public static final String IS_ACTIVE = "isActive";
     public static final String USER_IDS = "userIds";
+    public static final String CREATED_BY = "createdBy";
     public static final String IS_COMPLETED = "isCompleted";
     public static final String HOUSEHOLD_VISIT_DATE = "householdVisitDate";
     public static final String REFERRAL_DATE = "referralDate";

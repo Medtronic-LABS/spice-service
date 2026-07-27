@@ -35,7 +35,16 @@ public interface CallRegisterRepository extends JpaRepository<CallRegister, Long
             " and (cast(:lastSyncTime as Date) is null OR (callRegister.updatedAt > :lastSyncTime))" +
             " and (cast(:currentSyncTime as Date) is null OR (callRegister.updatedAt <= :currentSyncTime))" +
             " and (cast(:isCompleted as Boolean) is null OR (callRegister.isCompleted = :isCompleted))" +
-            " and (COALESCE(:encounterTypes) is null OR (callRegister.encounterType in (:encounterTypes)))" +
+            " and callRegister.isDeleted=false";
+
+    String GET_CALL_REGISTER_BY_CREATED_BY = "FROM CallRegister as callRegister where" +
+            " callRegister.createdBy = :createdBy" +
+            " and ((callRegister.type = 'HH_VISIT' and callRegister.nextVisitDate < :householdVisitDate)" +
+            " or (callRegister.type = 'REFERRED' and callRegister.encounterDate <= :referralDate)" +
+            " or (callRegister.type = 'MEDICAL_REVIEW' and callRegister.nextVisitDate < :medicalReviewDate))" +
+            " and (cast(:lastSyncTime as Date) is null OR (callRegister.updatedAt > :lastSyncTime))" +
+            " and (cast(:currentSyncTime as Date) is null OR (callRegister.updatedAt <= :currentSyncTime))" +
+            " and (cast(:isCompleted as Boolean) is null OR (callRegister.isCompleted = :isCompleted))" +
             " and callRegister.isDeleted=false";
 
     String GET_CALL_REGISTER_BY_VILLAGE_ID = "select cr.patient_id as patientId, cr.patient_status as patientStatus, " +
@@ -351,7 +360,6 @@ public interface CallRegisterRepository extends JpaRepository<CallRegister, Long
      * @param referralDate       - Referral Date
      * @param medicalReviewDate  - Medical Review Date
      * @param isCompleted        - Is completed
-     * @param encounterTypes     - Optional encounter types filter (e.g. NCD for SK); null returns all
      * @return List<CallRegister>
      */
     @Query(value = GET_CALL_REGISTER_BY_VILLAGE_IDS)
@@ -361,8 +369,29 @@ public interface CallRegisterRepository extends JpaRepository<CallRegister, Long
                                         @Param(Constants.MEDICAL_REVIEW_DATE) Date medicalReviewDate,
                                         @Param(Constants.LAST_SYNC_TIME) Date lastSyncTime,
                                         @Param(Constants.CURRENT_SYNC_TIME) Date currentSyncTime,
-                                        @Param(Constants.IS_COMPLETED) Boolean isCompleted,
-                                        @Param(Constants.ENCOUNTER_TYPES) List<String> encounterTypes);
+                                        @Param(Constants.IS_COMPLETED) Boolean isCompleted);
+
+    /**
+     * Find call registers created by a specific user (e.g. CHCP offline sync),
+     * using the same date windows and sync filters as village-scoped offline follow-ups.
+     *
+     * @param createdBy          spice user id that created the call register
+     * @param householdVisitDate HH_VISIT cutoff (nextVisitDate must be before this)
+     * @param referralDate       REFERRED cutoff (encounterDate on or before this)
+     * @param medicalReviewDate  MEDICAL_REVIEW cutoff
+     * @param lastSyncTime       optional incremental sync lower bound
+     * @param currentSyncTime    optional incremental sync upper bound
+     * @param isCompleted        optional completed filter; null skips the filter
+     * @return matching call registers
+     */
+    @Query(value = GET_CALL_REGISTER_BY_CREATED_BY)
+    List<CallRegister> findByCreatedBy(@Param(Constants.CREATED_BY) Long createdBy,
+                                       @Param(Constants.HOUSEHOLD_VISIT_DATE) Date householdVisitDate,
+                                       @Param(Constants.REFERRAL_DATE) Date referralDate,
+                                       @Param(Constants.MEDICAL_REVIEW_DATE) Date medicalReviewDate,
+                                       @Param(Constants.LAST_SYNC_TIME) Date lastSyncTime,
+                                       @Param(Constants.CURRENT_SYNC_TIME) Date currentSyncTime,
+                                       @Param(Constants.IS_COMPLETED) Boolean isCompleted);
 
     /**
      * Find a list of CallRegister by village IDs and user IDs.

@@ -24,10 +24,13 @@ import com.mdtlabs.coreplatform.spiceservice.household.service.HouseholdService;
 
 import java.util.ArrayList;
 import java.util.Date;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
 import java.util.Optional;
+import java.util.Set;
+import java.util.stream.Collectors;
 
 /**
  * <p>
@@ -202,7 +205,44 @@ public class HouseholdServiceImpl implements HouseholdService {
             // is a correct termination signal.
             skip += limit;
         } while (true);
+        if (isChcpRole(request.getRoleName())) {
+            mergeFollowUpMembersForChcp(householdMemberList, request);
+        }
         return householdMemberList;
+    }
+
+    /**
+     * For CHCP offline sync, also include members referenced by follow-ups the user created
+     * (they may not have been created by the CHCP themselves).
+     */
+    private void mergeFollowUpMembersForChcp(List<HouseholdMemberDTO> householdMemberList, RequestDTO request) {
+        List<FollowUpDTO> followUps = followUpService.getFollowUpList(request);
+        if (Objects.isNull(followUps) || followUps.isEmpty()) {
+            return;
+        }
+        Set<String> existingMemberIds = householdMemberList.stream()
+                .map(HouseholdMemberDTO::getId)
+                .filter(Objects::nonNull)
+                .collect(Collectors.toCollection(HashSet::new));
+        List<String> missingMemberIds = followUps.stream()
+                .map(FollowUpDTO::getMemberId)
+                .filter(Objects::nonNull)
+                .map(String::trim)
+                .filter(memberId -> !memberId.isEmpty() && !existingMemberIds.contains(memberId))
+                .distinct()
+                .toList();
+        if (missingMemberIds.isEmpty()) {
+            return;
+        }
+        List<HouseholdMemberDTO> followUpMembers = fhirServiceApiInterface.getHouseholdMemberByIds(
+                CommonUtil.getAuthToken(), CommonUtil.getClient(), missingMemberIds);
+        if (Objects.nonNull(followUpMembers) && !followUpMembers.isEmpty()) {
+            householdMemberList.addAll(followUpMembers);
+        }
+    }
+
+    private boolean isChcpRole(String roleName) {
+        return com.mdtlabs.coreplatform.commonservice.common.Constants.ROLE_CHCP.equals(roleName);
     }
 
     /**

@@ -228,7 +228,7 @@ class FollowUpServiceTest {
         CallRegisterDetail callRegisterDetail = TestDataProvider.getCallRegisterDetail();
         callRegisterDetail.setCallRegisterId(callRegister.getId());
         callRegisterDetail.setCreatedBy(75L);
-        when(callRegisterRepository.findByVillageIds(any(), any(), any(), any(), any(), any(), any(), any()))
+        when(callRegisterRepository.findByVillageIds(any(), any(), any(), any(), any(), any(), any()))
                 .thenReturn(List.of(callRegister));
         when(callRegisterDetailRepository.findByCallRegisterIdInAndIsDeletedFalse(any()))
                 .thenReturn(List.of(callRegisterDetail));
@@ -243,7 +243,7 @@ class FollowUpServiceTest {
         Assertions.assertEquals(1, response.getFirst().getFollowUpDetails().size());
         Assertions.assertEquals(callRegisterDetail.getId(), response.getFirst().getFollowUpDetails().getFirst().getId());
         Assertions.assertEquals("75", response.getFirst().getFollowUpDetails().getFirst().getCalledByUserId());
-        verify(callRegisterRepository).findByVillageIds(any(), any(), any(), any(), any(), any(), any(), isNull());
+        verify(callRegisterRepository).findByVillageIds(any(), any(), any(), any(), any(), any(), any());
     }
 
     @Test
@@ -255,7 +255,7 @@ class FollowUpServiceTest {
         iccmVisit.setId(99L);
         iccmVisit.setEncounterName(Constants.ICCM);
 
-        when(callRegisterRepository.findByVillageIds(any(), any(), any(), any(), any(), any(), any(), any()))
+        when(callRegisterRepository.findByVillageIds(any(), any(), any(), any(), any(), any(), any()))
                 .thenReturn(List.of(ancVisit, ncdReferred, iccmVisit));
         when(callRegisterDetailRepository.findByCallRegisterIdInAndIsDeletedFalse(any()))
                 .thenReturn(Collections.emptyList());
@@ -276,9 +276,44 @@ class FollowUpServiceTest {
     }
 
     @Test
+    void getFollowUpList_chcpRole_usesCreatedByInsteadOfVillageIds() {
+        RequestDTO requestDTO = buildFollowUpListRequest();
+        requestDTO.setRoleName(com.mdtlabs.coreplatform.commonservice.common.Constants.ROLE_CHCP);
+        requestDTO.setUserId(42L);
+        CallRegister callRegister = buildEligibleAncHhVisitCallRegister();
+        when(callRegisterRepository.findByCreatedBy(eq(42L), any(), any(), any(), any(), any(), any()))
+                .thenReturn(List.of(callRegister));
+        when(callRegisterDetailRepository.findByCallRegisterIdInAndIsDeletedFalse(any()))
+                .thenReturn(Collections.emptyList());
+        when(fhirServiceApiInterface.getReferralFacilityTypesByEncounterIds(anyString(), anyString(), any()))
+                .thenReturn(Collections.emptyMap());
+
+        List<FollowUpDTO> response = followUpService.getFollowUpList(requestDTO);
+
+        Assertions.assertEquals(1, response.size());
+        verify(callRegisterRepository).findByCreatedBy(eq(42L), any(), any(), any(), any(), any(), any());
+        verify(callRegisterRepository, never()).findByVillageIds(any(), any(), any(), any(), any(), any(), any());
+    }
+
+    @Test
+    void getFollowUpList_chcpRoleWithoutUserId_fallsBackToVillageScope() {
+        RequestDTO requestDTO = buildFollowUpListRequest();
+        requestDTO.setRoleName(com.mdtlabs.coreplatform.commonservice.common.Constants.ROLE_CHCP);
+        requestDTO.setUserId(null);
+        when(callRegisterRepository.findByVillageIds(any(), any(), any(), any(), any(), any(), any()))
+                .thenReturn(Collections.emptyList());
+
+        List<FollowUpDTO> response = followUpService.getFollowUpList(requestDTO);
+
+        Assertions.assertTrue(response.isEmpty());
+        verify(callRegisterRepository, never()).findByCreatedBy(any(), any(), any(), any(), any(), any(), any());
+        verify(callRegisterRepository).findByVillageIds(any(), any(), any(), any(), any(), any(), any());
+    }
+
+    @Test
     void getFollowUpList_usesTwoDayHhVisitAndFiveDayReferredWindows() {
         RequestDTO requestDTO = buildFollowUpListRequest();
-        when(callRegisterRepository.findByVillageIds(any(), any(), any(), any(), any(), any(), any(), any()))
+        when(callRegisterRepository.findByVillageIds(any(), any(), any(), any(), any(), any(), any()))
                 .thenReturn(Collections.emptyList());
 
         followUpService.getFollowUpList(requestDTO);
@@ -286,7 +321,7 @@ class FollowUpServiceTest {
         ArgumentCaptor<Date> householdVisitDateCaptor = ArgumentCaptor.forClass(Date.class);
         ArgumentCaptor<Date> referralDateCaptor = ArgumentCaptor.forClass(Date.class);
         verify(callRegisterRepository).findByVillageIds(any(), householdVisitDateCaptor.capture(),
-                referralDateCaptor.capture(), any(), any(), any(), any(), isNull());
+                referralDateCaptor.capture(), any(), any(), any(), any());
 
         Calendar expectedHhVisit = Calendar.getInstance();
         expectedHhVisit.add(Calendar.DAY_OF_MONTH, Constants.TWO);
@@ -312,7 +347,7 @@ class FollowUpServiceTest {
         recent.add(Calendar.DAY_OF_MONTH, -2);
         recentNcd.setEncounterDate(recent.getTime());
 
-        when(callRegisterRepository.findByVillageIds(any(), any(), any(), any(), any(), any(), any(), any()))
+        when(callRegisterRepository.findByVillageIds(any(), any(), any(), any(), any(), any(), any()))
                 .thenReturn(List.of(recentNcd));
         when(callRegisterDetailRepository.findByCallRegisterIdInAndIsDeletedFalse(any()))
                 .thenReturn(Collections.emptyList());
@@ -329,7 +364,7 @@ class FollowUpServiceTest {
         CallRegisterDetail callRegisterDetail = TestDataProvider.getCallRegisterDetail();
         callRegisterDetail.setCallRegisterId(callRegister.getId());
         callRegisterDetail.setCreatedBy(75L);
-        when(callRegisterRepository.findByVillageIds(any(), any(), any(), any(), any(), any(), any(), any()))
+        when(callRegisterRepository.findByVillageIds(any(), any(), any(), any(), any(), any(), any()))
                 .thenReturn(List.of(callRegister));
         when(callRegisterDetailRepository.findByCallRegisterIdInAndIsDeletedFalse(any()))
                 .thenReturn(List.of(callRegisterDetail));
@@ -368,7 +403,7 @@ class FollowUpServiceTest {
         detailByUser76.setCallRegisterId(callRegister.getId());
         detailByUser76.setCreatedBy(76L);
 
-        when(callRegisterRepository.findByVillageIds(any(), any(), any(), any(), any(), any(), any(), any()))
+        when(callRegisterRepository.findByVillageIds(any(), any(), any(), any(), any(), any(), any()))
                 .thenReturn(List.of(callRegister));
         when(callRegisterDetailRepository.findByCallRegisterIdInAndIsDeletedFalse(any()))
                 .thenReturn(List.of(detailByUser75, detailByUser76));
@@ -394,7 +429,7 @@ class FollowUpServiceTest {
         RequestDTO requestDTO = buildFollowUpListRequest();
         CallRegister callRegister = buildEligibleAncHhVisitCallRegister();
         callRegister.setEncounterId("499013");
-        when(callRegisterRepository.findByVillageIds(any(), any(), any(), any(), any(), any(), any(), any()))
+        when(callRegisterRepository.findByVillageIds(any(), any(), any(), any(), any(), any(), any()))
                 .thenReturn(List.of(callRegister));
         when(fhirServiceApiInterface.getReferralFacilityTypesByEncounterIds("BearerTest", "mob",
                 List.of("499013")))
@@ -416,7 +451,7 @@ class FollowUpServiceTest {
 
         Assertions.assertTrue(response.isEmpty());
         verify(fhirServiceApiInterface, never()).getReferralFacilityTypesByEncounterIds(anyString(), anyString(), any());
-        verify(callRegisterRepository, never()).findByVillageIds(any(), any(), any(), any(), any(), any(), any(), any());
+        verify(callRegisterRepository, never()).findByVillageIds(any(), any(), any(), any(), any(), any(), any());
     }
 
     @Test
@@ -434,7 +469,7 @@ class FollowUpServiceTest {
     void getFollowUpList_skipsEnrichment_whenFhirReturnsEmptyMap() {
         RequestDTO requestDTO = buildFollowUpListRequest();
         CallRegister callRegister = buildEligibleAncHhVisitCallRegister();
-        when(callRegisterRepository.findByVillageIds(any(), any(), any(), any(), any(), any(), any(), any()))
+        when(callRegisterRepository.findByVillageIds(any(), any(), any(), any(), any(), any(), any()))
                 .thenReturn(List.of(callRegister));
         when(fhirServiceApiInterface.getReferralFacilityTypesByEncounterIds(anyString(), anyString(), any()))
                 .thenReturn(Collections.emptyMap());
@@ -449,7 +484,7 @@ class FollowUpServiceTest {
     void getFollowUpList_returnsFollowUps_whenFhirThrowsException() {
         RequestDTO requestDTO = buildFollowUpListRequest();
         CallRegister callRegister = buildEligibleAncHhVisitCallRegister();
-        when(callRegisterRepository.findByVillageIds(any(), any(), any(), any(), any(), any(), any(), any()))
+        when(callRegisterRepository.findByVillageIds(any(), any(), any(), any(), any(), any(), any()))
                 .thenReturn(List.of(callRegister));
         doThrow(new RuntimeException("FHIR unavailable"))
                 .when(fhirServiceApiInterface)
@@ -467,7 +502,7 @@ class FollowUpServiceTest {
         RequestDTO requestDTO = buildFollowUpListRequest();
         CallRegister callRegister = buildEligibleAncHhVisitCallRegister();
         callRegister.setEncounterId("   ");
-        when(callRegisterRepository.findByVillageIds(any(), any(), any(), any(), any(), any(), any(), any()))
+        when(callRegisterRepository.findByVillageIds(any(), any(), any(), any(), any(), any(), any()))
                 .thenReturn(List.of(callRegister));
 
         List<FollowUpDTO> response = followUpService.getFollowUpList(requestDTO);
@@ -485,7 +520,7 @@ class FollowUpServiceTest {
         CallRegister second = buildEligibleAncHhVisitCallRegister();
         second.setId(2L);
         second.setEncounterId("enc-2");
-        when(callRegisterRepository.findByVillageIds(any(), any(), any(), any(), any(), any(), any(), any()))
+        when(callRegisterRepository.findByVillageIds(any(), any(), any(), any(), any(), any(), any()))
                 .thenReturn(List.of(first, second));
         when(fhirServiceApiInterface.getReferralFacilityTypesByEncounterIds(
                 argThat("BearerTest"::equals),
@@ -507,7 +542,7 @@ class FollowUpServiceTest {
     @Test
     void getFollowUpList_returnsEmpty_whenNoCallRegistersFound() {
         RequestDTO requestDTO = buildFollowUpListRequest();
-        when(callRegisterRepository.findByVillageIds(any(), any(), any(), any(), any(), any(), any(), any()))
+        when(callRegisterRepository.findByVillageIds(any(), any(), any(), any(), any(), any(), any()))
                 .thenReturn(Collections.emptyList());
 
         List<FollowUpDTO> response = followUpService.getFollowUpList(requestDTO);
@@ -524,7 +559,7 @@ class FollowUpServiceTest {
         CallRegisterDetail callRegisterDetail = TestDataProvider.getCallRegisterDetail();
         callRegisterDetail.setCallRegisterId(callRegister.getId());
         callRegisterDetail.setCreatedBy(75L);
-        when(callRegisterRepository.findByVillageIds(any(), any(), any(), any(), any(), any(), any(), any()))
+        when(callRegisterRepository.findByVillageIds(any(), any(), any(), any(), any(), any(), any()))
                 .thenReturn(List.of(callRegister));
         when(callRegisterDetailRepository.findByCallRegisterIdInAndIsDeletedFalse(any()))
                 .thenReturn(List.of(callRegisterDetail));
@@ -556,7 +591,7 @@ class FollowUpServiceTest {
         CallRegisterDetail callRegisterDetail = TestDataProvider.getCallRegisterDetail();
         callRegisterDetail.setCallRegisterId(callRegister.getId());
         callRegisterDetail.setCreatedBy(75L);
-        when(callRegisterRepository.findByVillageIds(any(), any(), any(), any(), any(), any(), any(), any()))
+        when(callRegisterRepository.findByVillageIds(any(), any(), any(), any(), any(), any(), any()))
                 .thenReturn(List.of(callRegister));
         when(callRegisterDetailRepository.findByCallRegisterIdInAndIsDeletedFalse(any()))
                 .thenReturn(List.of(callRegisterDetail));
@@ -585,7 +620,7 @@ class FollowUpServiceTest {
         CallRegisterDetail callRegisterDetail = TestDataProvider.getCallRegisterDetail();
         callRegisterDetail.setCallRegisterId(callRegister.getId());
         callRegisterDetail.setCreatedBy(75L);
-        when(callRegisterRepository.findByVillageIds(any(), any(), any(), any(), any(), any(), any(), any()))
+        when(callRegisterRepository.findByVillageIds(any(), any(), any(), any(), any(), any(), any()))
                 .thenReturn(List.of(callRegister));
         when(callRegisterDetailRepository.findByCallRegisterIdInAndIsDeletedFalse(any()))
                 .thenReturn(List.of(callRegisterDetail));
@@ -616,7 +651,7 @@ class FollowUpServiceTest {
         CallRegisterDetail callRegisterDetail = TestDataProvider.getCallRegisterDetail();
         callRegisterDetail.setCallRegisterId(callRegister.getId());
         callRegisterDetail.setCreatedBy(75L);
-        when(callRegisterRepository.findByVillageIds(any(), any(), any(), any(), any(), any(), any(), any()))
+        when(callRegisterRepository.findByVillageIds(any(), any(), any(), any(), any(), any(), any()))
                 .thenReturn(List.of(callRegister));
         when(callRegisterDetailRepository.findByCallRegisterIdInAndIsDeletedFalse(any()))
                 .thenReturn(List.of(callRegisterDetail));
@@ -646,7 +681,7 @@ class FollowUpServiceTest {
         CallRegisterDetail callRegisterDetail = TestDataProvider.getCallRegisterDetail();
         callRegisterDetail.setCallRegisterId(callRegister.getId());
         callRegisterDetail.setCreatedBy(75L);
-        when(callRegisterRepository.findByVillageIds(any(), any(), any(), any(), any(), any(), any(), any()))
+        when(callRegisterRepository.findByVillageIds(any(), any(), any(), any(), any(), any(), any()))
                 .thenReturn(List.of(callRegister));
         when(callRegisterDetailRepository.findByCallRegisterIdInAndIsDeletedFalse(any()))
                 .thenReturn(List.of(callRegisterDetail));
@@ -678,7 +713,7 @@ class FollowUpServiceTest {
         secondAttempt.setCallRegisterId(callRegister.getId());
         secondAttempt.setStatus(CallStatus.SUCCESSFUL);
         secondAttempt.setAttempts(2);
-        when(callRegisterRepository.findByVillageIds(any(), any(), any(), any(), any(), any(), any(), any()))
+        when(callRegisterRepository.findByVillageIds(any(), any(), any(), any(), any(), any(), any()))
                 .thenReturn(List.of(callRegister));
         when(callRegisterDetailRepository.findByCallRegisterIdInAndIsDeletedFalse(any()))
                 .thenReturn(List.of(secondAttempt, firstAttempt));
@@ -698,7 +733,7 @@ class FollowUpServiceTest {
     void getFollowUpList_skipsEnrichment_whenFhirReturnsNull() {
         RequestDTO requestDTO = buildFollowUpListRequest();
         CallRegister callRegister = buildEligibleAncHhVisitCallRegister();
-        when(callRegisterRepository.findByVillageIds(any(), any(), any(), any(), any(), any(), any(), any()))
+        when(callRegisterRepository.findByVillageIds(any(), any(), any(), any(), any(), any(), any()))
                 .thenReturn(List.of(callRegister));
         when(fhirServiceApiInterface.getReferralFacilityTypesByEncounterIds(anyString(), anyString(), any()))
                 .thenReturn(null);
