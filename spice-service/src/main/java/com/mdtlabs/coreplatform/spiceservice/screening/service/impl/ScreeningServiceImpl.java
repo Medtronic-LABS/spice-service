@@ -127,6 +127,7 @@ public class ScreeningServiceImpl implements ScreeningService {
             callRegister.setPatientId(response.getPatientReference());
             callRegister.setIsInitiated(Boolean.FALSE);
             callRegister.setType(AppointmentType.SCREENED);
+            callRegister.setCallType(Constants.SCREENED);
             callRegister.setIsWrongNumber(Boolean.FALSE);
             callRegister.setReferredSiteId(String.valueOf(request.getSiteId()));
             if (Objects.nonNull(request.getBioData()) && Objects.nonNull(request.getBioData().getVillage())) {

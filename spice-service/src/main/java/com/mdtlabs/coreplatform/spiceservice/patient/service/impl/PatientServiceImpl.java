@@ -470,7 +470,6 @@ public class PatientServiceImpl implements PatientService {
             enrichFollowUpListWithMemberCallRegister(followUpList, appointmentType);
             return;
         }
-        // Assessment creates REFERRED + encounterId; nurse initiate/update often uses SCREENED + memberId only.
         enrichScreenedOrReferredCallRegister(followUpList);
     }
 
@@ -535,7 +534,8 @@ public class PatientServiceImpl implements PatientService {
 
     /**
      * Links community SCREENED/REFERRED follow-ups to CallRegister rows created either at assessment
-     * (type REFERRED, encounterId) or by nurse call initiate (type SCREENED, memberId only).
+     * (type SCREENED for community referred NCD, or REFERRED for other workflows, with encounterId)
+     * or by nurse call initiate (type SCREENED, memberId only).
      */
     private void enrichScreenedOrReferredCallRegister(List<FollowUpListDTO> followUpList) {
         List<String> encounterIds = followUpList.stream()

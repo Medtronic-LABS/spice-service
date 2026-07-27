@@ -459,8 +459,10 @@ public class AssessmentServiceImpl implements AssessmentService {
     /**
      * Creates follow-up actions for common workflows (NCD, TB, Family Planning).
      * <p>
-     * When the patient is referred, creates a REFERRED CallRegister only if no open
-     * REFERRED entry already exists for the same member and referral ticket type.
+     * When the patient is referred, creates a CallRegister only if no open
+     * REFERRED/SCREENED entry already exists for the same member and referral ticket type.
+     * Community referred NCD assessments keep type REFERRED but default callType to SCREENED;
+     * other workflows keep REFERRED with no callType override.
      * Subsequent referred assessments reuse the existing open entry.
      * </p>
      *
@@ -472,17 +474,33 @@ public class AssessmentServiceImpl implements AssessmentService {
         if (!isReferred) {
             return;
         }
-        // Do not complete/recreate if an open REFERRED CallRegister already exists for this member+workflow.
+        AppointmentType appointmentType = resolveReferredAssessmentAppointmentType(assessmentDTO);
+        // Do not complete/recreate if an open REFERRED or SCREENED CallRegister already exists.
         List<CallRegister> existingReferred = callRegisterRepository
                 .findByMemberIdAndEncounterTypeInAndTypeInAndIsCompletedAndIsDeletedFalse(
                         assessmentDTO.getEncounter().getMemberId(),
                         List.of(assessmentDTO.getReferralTicketType()),
-                        List.of(AppointmentType.REFERRED),
+                        List.of(AppointmentType.REFERRED, AppointmentType.SCREENED),
                         Boolean.FALSE);
         if (existingReferred.isEmpty()) {
-            createFollowUp(assessmentDTO, AppointmentType.REFERRED, assessmentDTO.getReferredReasons());
+            createFollowUp(assessmentDTO, appointmentType, assessmentDTO.getReferredReasons());
         }
         patientStatusService.savePatientStatus(assessmentDTO);
+    }
+
+    /**
+     * Community referred NCD assessments use SCREENED as the mobile callType.
+     */
+    private AppointmentType resolveReferredAssessmentAppointmentType(AssessmentDTO assessmentDTO) {
+        return AppointmentType.REFERRED;
+    }
+
+    private boolean isCommunityReferredNcdAssessment(AssessmentDTO assessmentDTO) {
+        if (Constants.NON_COMMUNITY.equalsIgnoreCase(assessmentDTO.getAssessmentType())) {
+            return false;
+        }
+        return Constants.NCD.equalsIgnoreCase(assessmentDTO.getAssessmentType())
+                || Constants.NCD.equalsIgnoreCase(assessmentDTO.getReferralTicketType());
     }
 
     /**
@@ -579,6 +597,15 @@ public class AssessmentServiceImpl implements AssessmentService {
     private void createFollowUp(AssessmentDTO assessmentDTO,
                                 AppointmentType appointmentType, String reason) {
         FollowUpDTO followUpDTO = constructAssessmentFollowUpDetails(assessmentDTO, appointmentType, reason);
+        if (AppointmentType.REFERRED.equals(appointmentType) && isCommunityReferredNcdAssessment(assessmentDTO)) {
+            followUpDTO.setCallType(Constants.SCREENED);
+            // Preserve referred clinical status when the encounter was a referral.
+            if ((Objects.nonNull(assessmentDTO.getEncounter())
+                    && Boolean.TRUE.equals(assessmentDTO.getEncounter().isReferred()))
+                    || Constants.REFERRED.equalsIgnoreCase(assessmentDTO.getPatientStatus())) {
+                followUpDTO.setPatientStatus(Constants.REFERRED);
+            }
+        }
         followUpService.createFollowUp(followUpDTO);
     }
 

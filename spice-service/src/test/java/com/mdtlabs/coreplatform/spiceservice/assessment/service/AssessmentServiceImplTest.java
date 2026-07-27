@@ -76,6 +76,8 @@ import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.*;
 
+import org.mockito.ArgumentCaptor;
+
 import com.mdtlabs.coreplatform.commonservice.common.CommonUtil;
 import com.mdtlabs.coreplatform.commonservice.common.Constants;
 import com.mdtlabs.coreplatform.commonservice.common.contexts.UserSelectedTenantContextHolder;
@@ -798,6 +800,82 @@ class AssessmentServiceImplTest {
         assessmentDTO.setAssessmentDetails(TestDataProvider.getAssessmentDetailsDTO("ANC"));
         AssessmentDTO response = assessmentService.createAssessment(assessmentDTO);
         Assertions.assertNotNull(response);
+        TestDataProvider.cleanUp();
+    }
+
+    @Test
+    void createAssessment_CommunityReferredNcd_createsScreenedCallRegister() {
+        TestDataProvider.init();
+        TestDataProvider.getStaticMock(TestConstants.ROLE_PROVIDER);
+
+        AssessmentDTO assessmentDTO = TestDataProvider.getAssessmentData();
+        assessmentDTO.setAssessmentType(com.mdtlabs.coreplatform.spiceservice.common.Constants.NCD);
+        assessmentDTO.setReferralTicketType(com.mdtlabs.coreplatform.spiceservice.common.Constants.NCD);
+        assessmentDTO.setPatientStatus(com.mdtlabs.coreplatform.spiceservice.common.Constants.REFERRED);
+        assessmentDTO.setAssessmentDetails(new AssessmentDetailsDTO());
+        assessmentDTO.getEncounter().setReferred(Boolean.TRUE);
+        assessmentDTO.getSummary().setNextVisitDate(null);
+        assessmentDTO.setId("enc-ncd-1");
+
+        when(fhirServiceApiInterface.assessmentCreate(anyString(), anyString(), eq(assessmentDTO)))
+                .thenReturn(assessmentDTO);
+        when(callRegisterRepository.findByMemberIdAndEncounterTypeInAndTypeInAndIsCompletedAndIsDeletedFalse(
+                assessmentDTO.getEncounter().getMemberId(),
+                List.of(com.mdtlabs.coreplatform.spiceservice.common.Constants.NCD),
+                List.of(AppointmentType.REFERRED, AppointmentType.SCREENED),
+                Boolean.FALSE))
+                .thenReturn(Collections.emptyList());
+        when(followUpService.createFollowUp(any(FollowUpDTO.class))).thenReturn(new FollowUpDTO());
+        when(fhirServiceApiInterface.getMembers(anyString(), anyString(), anyList()))
+                .thenReturn(new ResponseEntity<>(Collections.emptyList(), HttpStatus.OK));
+
+        AssessmentDTO response = assessmentService.createAssessment(assessmentDTO);
+
+        Assertions.assertNotNull(response);
+        ArgumentCaptor<FollowUpDTO> followUpCaptor = ArgumentCaptor.forClass(FollowUpDTO.class);
+        verify(followUpService).createFollowUp(followUpCaptor.capture());
+        FollowUpDTO created = followUpCaptor.getValue();
+        Assertions.assertEquals(AppointmentType.REFERRED, created.getType());
+        Assertions.assertEquals(com.mdtlabs.coreplatform.spiceservice.common.Constants.SCREENED, created.getCallType());
+        Assertions.assertEquals(com.mdtlabs.coreplatform.spiceservice.common.Constants.REFERRED, created.getPatientStatus());
+        verify(patientStatusService).savePatientStatus(assessmentDTO);
+        TestDataProvider.cleanUp();
+    }
+
+    @Test
+    void createAssessment_CommunityReferredTb_createsReferredCallRegister() {
+        TestDataProvider.init();
+        TestDataProvider.getStaticMock(TestConstants.ROLE_PROVIDER);
+
+        AssessmentDTO assessmentDTO = TestDataProvider.getAssessmentData();
+        assessmentDTO.setAssessmentType(com.mdtlabs.coreplatform.spiceservice.common.Constants.TB);
+        assessmentDTO.setReferralTicketType(com.mdtlabs.coreplatform.spiceservice.common.Constants.TB);
+        assessmentDTO.setPatientStatus(com.mdtlabs.coreplatform.spiceservice.common.Constants.REFERRED);
+        assessmentDTO.setAssessmentDetails(new AssessmentDetailsDTO());
+        assessmentDTO.getEncounter().setReferred(Boolean.TRUE);
+        assessmentDTO.getSummary().setNextVisitDate(null);
+        assessmentDTO.setId("enc-tb-1");
+
+        when(fhirServiceApiInterface.assessmentCreate(anyString(), anyString(), eq(assessmentDTO)))
+                .thenReturn(assessmentDTO);
+        when(callRegisterRepository.findByMemberIdAndEncounterTypeInAndTypeInAndIsCompletedAndIsDeletedFalse(
+                assessmentDTO.getEncounter().getMemberId(),
+                List.of(com.mdtlabs.coreplatform.spiceservice.common.Constants.TB),
+                List.of(AppointmentType.REFERRED, AppointmentType.SCREENED),
+                Boolean.FALSE))
+                .thenReturn(Collections.emptyList());
+        when(followUpService.createFollowUp(any(FollowUpDTO.class))).thenReturn(new FollowUpDTO());
+        when(fhirServiceApiInterface.getMembers(anyString(), anyString(), anyList()))
+                .thenReturn(new ResponseEntity<>(Collections.emptyList(), HttpStatus.OK));
+
+        AssessmentDTO response = assessmentService.createAssessment(assessmentDTO);
+
+        Assertions.assertNotNull(response);
+        ArgumentCaptor<FollowUpDTO> followUpCaptor = ArgumentCaptor.forClass(FollowUpDTO.class);
+        verify(followUpService).createFollowUp(followUpCaptor.capture());
+        FollowUpDTO created = followUpCaptor.getValue();
+        Assertions.assertEquals(AppointmentType.REFERRED, created.getType());
+        Assertions.assertNull(created.getCallType());
         TestDataProvider.cleanUp();
     }
 

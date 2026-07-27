@@ -56,6 +56,11 @@ public class FollowUpDTO implements Serializable {
 
     private AppointmentType type;
 
+    /**
+     * Mobile call category (e.g. SCREENED). Distinct from {@link #type}.
+     */
+    private String callType;
+
     private Boolean isWrongNumber;
 
     private Date nextVisitDate;
