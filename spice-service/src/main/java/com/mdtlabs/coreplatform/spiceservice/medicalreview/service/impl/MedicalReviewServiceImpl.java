@@ -877,10 +877,37 @@ public class MedicalReviewServiceImpl implements MedicalReviewService {
         }
         NCDMedicalReviewDTO ncdMedicalReviewDTO = buildNcdMedicalReviewDTO(request);
         response.putAll(createNcdMedicalReview(ncdMedicalReviewDTO));
+        completeOpenNcdCallRegisters(request);
         if (Objects.nonNull(request.getNextMedicalReviewDate())) {
             updateNCDAppointment(ncdMedicalReviewDTO);
         }
         return response;
+    }
+
+    /**
+     * Marks open medical-review call registers for the patient as completed after
+     * a medical review is created with the latest encounter.
+     *
+     * @param request the combined medical review payload.
+     */
+    private void completeOpenNcdCallRegisters(MedicalReviewCreateDTO request) {
+        if (Objects.isNull(request.getMemberReference())) {
+            return;
+        }
+        List<CallRegister> openRegisters = callRegisterRepository
+                .findByMemberIdAndTypeAndIsDeletedFalseAndIsCompletedFalse(
+                        request.getMemberReference(), AppointmentType.MEDICAL_REVIEW);
+        if (openRegisters.isEmpty()) {
+            return;
+        }
+        openRegisters.forEach(callRegister -> {
+            callRegister.setIsCompleted(Boolean.TRUE);
+            callRegister.setLastInteractionMode(InteractionMode.MEDICAL_REVIEW);
+            if (Objects.nonNull(request.getEncounterReference())) {
+                callRegister.setEncounterId(request.getEncounterReference());
+            }
+        });
+        callRegisterRepository.saveAll(openRegisters);
     }
 
     /**
@@ -1163,9 +1190,6 @@ public class MedicalReviewServiceImpl implements MedicalReviewService {
      */
     public void createSummary(NCDMedicalReviewDTO request) {
         fhirServiceApiInterface.createSummary(CommonUtil.getAuthToken(), CommonUtil.getClient(), request);
-        if (Objects.nonNull(request.getNextMedicalReviewDate()) && Objects.nonNull(request.getPatientReference())) {
-            createMedicalReviewCallRegister(request);
-        }
     }
 
     /**
@@ -1250,7 +1274,6 @@ public class MedicalReviewServiceImpl implements MedicalReviewService {
      */
     @Override
     public void updateNCDAppointment(NCDMedicalReviewDTO request) {
-        createMedicalReviewCallRegister(request);
         fhirServiceApiInterface.updateNCDAppointment(CommonUtil.getAuthToken(), CommonUtil.getClient(), request);
     }
 
@@ -1261,26 +1284,6 @@ public class MedicalReviewServiceImpl implements MedicalReviewService {
     public Map<String, Object> getVitalObservation(RequestDTO requestDTO) {
         return fhirServiceApiInterface.getVitalObservation(CommonUtil.getAuthToken(), CommonUtil.getClient(),
                 requestDTO);
-    }
-
-    /**
-     * <p>
-     * This function Creates and updates patients registers for the patient
-     * </p>
-     *
-     * @param requestDTO {@link NCDMedicalReviewDTO} request that contains the patient related details
-     */
-    private void createMedicalReviewCallRegister(NCDMedicalReviewDTO requestDTO) {
-        CallRegister callRegister = new CallRegister();
-        callRegister.setMemberId(requestDTO.getMemberReference());
-        callRegister.setPatientId(requestDTO.getPatientReference());
-        callRegister.setIsInitiated(Boolean.FALSE);
-        callRegister.setType(AppointmentType.NON_COMMUNITY_MEDICAL_REVIEW);
-        callRegister.setIsWrongNumber(Boolean.FALSE);
-        callRegister.setVillageId(requestDTO.getVillageId());
-        callRegister.setNextMedicalReviewDate(requestDTO.getNextMedicalReviewDate());
-        callRegister.setReferredSiteId(requestDTO.getProvenance().getOrganizationId());
-        followUpService.addCallRegister(callRegister, Boolean.TRUE);
     }
 
     /**

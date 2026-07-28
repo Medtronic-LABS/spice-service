@@ -597,8 +597,9 @@ public class FollowUpServiceImpl implements FollowUpService {
         callRegister.setIsWrongNumber(Constants.BOOLEAN_FALSE);
         callRegister.setIsInitiated(Constants.BOOLEAN_FALSE);
         callRegister.setAttempts(Constants.ZERO);
-        if (Objects.nonNull(member.getVillageId()) && !member.getVillageId().isBlank()) {
-            callRegister.setVillageId(member.getVillageId());
+        // call_register.village_id stores sub-village; member.villageId is the parent union.
+        if (Objects.nonNull(member.getSubVillageId())) {
+            callRegister.setVillageId(String.valueOf(member.getSubVillageId()));
         }
         return callRegister;
     }
@@ -736,11 +737,9 @@ public class FollowUpServiceImpl implements FollowUpService {
 
     private AppointmentType resolveMobileCallType(String callType) {
         if (Constants.OVERDUE.equalsIgnoreCase(callType)
-                || Constants.MISSED_VISIT.equalsIgnoreCase(callType)) {
-            return AppointmentType.NON_COMMUNITY_MEDICAL_REVIEW;
-        }
-        if (Constants.LTF.equalsIgnoreCase(callType)) {
-            return AppointmentType.LOST_TO_FOLLOW_UP;
+                || Constants.MISSED_VISIT.equalsIgnoreCase(callType)
+                || Constants.LTF.equalsIgnoreCase(callType)) {
+            return AppointmentType.MEDICAL_REVIEW;
         }
         if (Constants.SCREENED.equalsIgnoreCase(callType)) {
             return AppointmentType.SCREENED;
@@ -758,7 +757,7 @@ public class FollowUpServiceImpl implements FollowUpService {
 
     /**
      * Canonical mobile callType for responses. Prefers the value stored at initiate time so
-     * OVERDUE / MISSED_VISIT are not collapsed to AppointmentType.NON_COMMUNITY_MEDICAL_REVIEW.
+     * OVERDUE / MISSED_VISIT / LTF are not collapsed to AppointmentType.MEDICAL_REVIEW.
      */
     private String resolveResponseCallType(CallRegister callRegister) {
         if (StringUtils.isNotBlank(callRegister.getCallType())) {
@@ -792,7 +791,7 @@ public class FollowUpServiceImpl implements FollowUpService {
             return null;
         }
         return switch (type) {
-            case NON_COMMUNITY_MEDICAL_REVIEW -> Constants.OVERDUE;
+            case MEDICAL_REVIEW, NON_COMMUNITY_MEDICAL_REVIEW -> Constants.OVERDUE;
             case LOST_TO_FOLLOW_UP -> Constants.LTF;
             case SCREENED -> Constants.SCREENED;
             case REFERRED -> AppointmentType.REFERRED.name();

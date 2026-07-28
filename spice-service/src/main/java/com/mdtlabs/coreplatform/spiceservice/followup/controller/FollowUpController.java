@@ -237,7 +237,7 @@ public class FollowUpController {
         do {
             patientRequestDTO.setSkip(skip);
             patientRequestDTO.setLimit(limit);
-            patientRequestDTO.setType(AppointmentType.NON_COMMUNITY_MEDICAL_REVIEW.name());
+            patientRequestDTO.setType(AppointmentType.MEDICAL_REVIEW.name());
             patientRequestDTO.setCurrentSyncTime(patientRequestDTO.getCurrentSyncTime());
             patientRequestDTO.setLastSyncTime(patientRequestDTO.getLastSyncTime());
             medicalReviewFollowUpList = followUpService.getAllCallRegistersByVillages(patientRequestDTO,

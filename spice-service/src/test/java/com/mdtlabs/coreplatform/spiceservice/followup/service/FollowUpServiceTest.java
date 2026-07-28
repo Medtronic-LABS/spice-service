@@ -1701,6 +1701,7 @@ class FollowUpServiceTest {
         HouseholdMemberDTO member = new HouseholdMemberDTO();
         member.setPatientId("999");
         member.setVillageId("10");
+        member.setSubVillageId(61L);
         member.setName("AFRUZA AKHTER");
         member.setPhoneNumber("1916959328");
 
@@ -1725,6 +1726,7 @@ class FollowUpServiceTest {
         ArgumentCaptor<CallRegister> captor = ArgumentCaptor.forClass(CallRegister.class);
         verify(callRegisterRepository).save(captor.capture());
         Assertions.assertEquals("498779", captor.getValue().getEncounterId());
+        Assertions.assertEquals("61", captor.getValue().getVillageId());
         Assertions.assertEquals("498779", response.getEncounterId());
     }
 
@@ -1738,6 +1740,7 @@ class FollowUpServiceTest {
         HouseholdMemberDTO member = new HouseholdMemberDTO();
         member.setPatientId("999");
         member.setVillageId("10");
+        member.setSubVillageId(61L);
         member.setName("AFRUZA AKHTER");
         member.setPhoneNumber("1916959328");
 
@@ -1761,6 +1764,7 @@ class FollowUpServiceTest {
         CallRegister saved = captor.getValue();
         Assertions.assertEquals("1285", saved.getMemberId());
         Assertions.assertEquals("999", saved.getPatientId());
+        Assertions.assertEquals("61", saved.getVillageId());
         Assertions.assertEquals(AppointmentType.SCREENED, saved.getType());
         Assertions.assertEquals(Constants.BOOLEAN_TRUE, saved.getIsInitiated());
         Assertions.assertEquals("AFRUZA", response.getFirstName());
@@ -1809,17 +1813,17 @@ class FollowUpServiceTest {
     }
 
     @Test
-    void initiateCallRegister_mapsOverdueToNonCommunityMedicalReview() {
+    void initiateCallRegister_mapsOverdueToMedicalReview() {
         prepareRetryAttempts(5);
         CallRegister existing = prepareCallRegisterForUpdate(0, false);
         existing.setMemberId("1285");
-        existing.setType(AppointmentType.NON_COMMUNITY_MEDICAL_REVIEW);
+        existing.setType(AppointmentType.MEDICAL_REVIEW);
         MobileCallRegisterDTO request = new MobileCallRegisterDTO();
         request.setPatientTrackId(1285L);
         request.setCallType(Constants.OVERDUE);
 
         when(callRegisterRepository.findByMemberIdAndTypeAndIsDeletedFalseAndIsCompletedFalse(
-                "1285", AppointmentType.NON_COMMUNITY_MEDICAL_REVIEW)).thenReturn(List.of(existing));
+                "1285", AppointmentType.MEDICAL_REVIEW)).thenReturn(List.of(existing));
         when(callRegisterRepository.save(any(CallRegister.class))).thenAnswer(invocation -> invocation.getArgument(0));
         when(fhirServiceApiInterface.searchPatientDetails(anyString(), anyString(), any(PatientDTO.class)))
                 .thenReturn(new PatientDetailsDTO());
@@ -1830,8 +1834,47 @@ class FollowUpServiceTest {
         verify(callRegisterRepository).save(captor.capture());
         Assertions.assertEquals(Constants.OVERDUE, captor.getValue().getCallType());
         Assertions.assertEquals(Constants.OVERDUE, response.getCallType());
+        Assertions.assertEquals(AppointmentType.MEDICAL_REVIEW, captor.getValue().getType());
         verify(callRegisterRepository).findByMemberIdAndTypeAndIsDeletedFalseAndIsCompletedFalse(
-                "1285", AppointmentType.NON_COMMUNITY_MEDICAL_REVIEW);
+                "1285", AppointmentType.MEDICAL_REVIEW);
+    }
+
+    @Test
+    void initiateCallRegister_mapsMissedVisitAndLtfToMedicalReview() {
+        prepareRetryAttempts(5);
+        when(callRegisterRepository.findByMemberIdAndTypeAndIsDeletedFalseAndIsCompletedFalse(
+                "1285", AppointmentType.MEDICAL_REVIEW)).thenReturn(List.of());
+        HouseholdMemberDTO member = new HouseholdMemberDTO();
+        member.setPatientId("999");
+        member.setVillageId("10");
+        member.setSubVillageId(61L);
+        when(fhirServiceApiInterface.getHouseholdMemberById(anyString(), anyString(), any(RequestDTO.class)))
+                .thenReturn(member);
+        when(callRegisterRepository.save(any(CallRegister.class))).thenAnswer(invocation -> {
+            CallRegister saved = invocation.getArgument(0);
+            saved.setId(99L);
+            return saved;
+        });
+        when(fhirServiceApiInterface.searchPatientDetails(anyString(), anyString(), any(PatientDTO.class)))
+                .thenReturn(new PatientDetailsDTO());
+
+        MobileCallRegisterDTO missedVisitRequest = new MobileCallRegisterDTO();
+        missedVisitRequest.setPatientTrackId(1285L);
+        missedVisitRequest.setCallType(Constants.MISSED_VISIT);
+        followUpService.initiateCallRegister(missedVisitRequest);
+
+        MobileCallRegisterDTO ltfRequest = new MobileCallRegisterDTO();
+        ltfRequest.setPatientTrackId(1285L);
+        ltfRequest.setCallType(Constants.LTF);
+        followUpService.initiateCallRegister(ltfRequest);
+
+        ArgumentCaptor<CallRegister> captor = ArgumentCaptor.forClass(CallRegister.class);
+        verify(callRegisterRepository, times(2)).save(captor.capture());
+        Assertions.assertTrue(captor.getAllValues().stream()
+                .allMatch(register -> AppointmentType.MEDICAL_REVIEW.equals(register.getType())
+                        && "61".equals(register.getVillageId())));
+        Assertions.assertEquals(Constants.MISSED_VISIT, captor.getAllValues().get(0).getCallType());
+        Assertions.assertEquals(Constants.LTF, captor.getAllValues().get(1).getCallType());
     }
 
     @Test

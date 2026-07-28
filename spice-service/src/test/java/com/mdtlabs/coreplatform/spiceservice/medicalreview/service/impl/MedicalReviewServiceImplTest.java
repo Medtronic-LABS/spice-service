@@ -17,7 +17,11 @@ import com.mdtlabs.coreplatform.spiceservice.common.dto.PrescriptionDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.PrescriptionRequestDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.ProvenanceDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.SymptomDTO;
+import com.mdtlabs.coreplatform.spiceservice.common.enumeration.AppointmentType;
+import com.mdtlabs.coreplatform.spiceservice.common.enumeration.InteractionMode;
+import com.mdtlabs.coreplatform.spiceservice.common.model.CallRegister;
 import com.mdtlabs.coreplatform.spiceservice.common.model.Symptom;
+import com.mdtlabs.coreplatform.spiceservice.followup.repository.CallRegisterRepository;
 import com.mdtlabs.coreplatform.spiceservice.followup.service.FollowUpService;
 import com.mdtlabs.coreplatform.spiceservice.glucoselog.service.GlucoseLogService;
 import com.mdtlabs.coreplatform.spiceservice.labtest.service.InvestigationService;
@@ -34,6 +38,7 @@ import org.mockito.junit.jupiter.MockitoSettings;
 import org.mockito.quality.Strictness;
 
 import java.util.ArrayList;
+import java.util.Collections;
 import java.util.Date;
 import java.util.HashMap;
 import java.util.List;
@@ -45,7 +50,9 @@ import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyBoolean;
+import static org.mockito.ArgumentMatchers.anyList;
 import static org.mockito.ArgumentMatchers.anyString;
+import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.times;
 import static org.mockito.Mockito.verify;
@@ -60,6 +67,9 @@ class MedicalReviewServiceImplTest {
 
     @Mock
     private FollowUpService followUpService;
+
+    @Mock
+    private CallRegisterRepository callRegisterRepository;
 
     @Mock
     private BpLogService bpLogService;
@@ -93,6 +103,9 @@ class MedicalReviewServiceImplTest {
                 .thenReturn(Map.of("id", "labId"));
         when(fhirServiceApiInterface.updateNcdPrescriptionRequest(anyString(), anyString(),
                 any(PrescriptionRequestDTO.class))).thenReturn(Map.of("id", "prescriptionId"));
+        when(callRegisterRepository.findByMemberIdAndTypeAndIsDeletedFalseAndIsCompletedFalse(
+                anyString(), eq(AppointmentType.MEDICAL_REVIEW)))
+                .thenReturn(Collections.emptyList());
     }
 
     private MedicalReviewCreateDTO baseRequest() {
@@ -197,7 +210,11 @@ class MedicalReviewServiceImplTest {
                 any(ConfirmDiagnosisDTO.class));
         verify(fhirServiceApiInterface, times(1)).createNcdMedicalReview(anyString(), anyString(), any());
         verify(fhirServiceApiInterface, times(1)).updateNCDAppointment(anyString(), anyString(), any());
-        verify(followUpService, times(1)).addCallRegister(any(), anyBoolean());
+        verify(followUpService, never()).addCallRegister(any(), anyBoolean());
+        verify(callRegisterRepository, times(1))
+                .findByMemberIdAndTypeAndIsDeletedFalseAndIsCompletedFalse(
+                        "538383", AppointmentType.MEDICAL_REVIEW);
+        verify(callRegisterRepository, never()).saveAll(anyList());
     }
 
     @Test
@@ -253,6 +270,9 @@ class MedicalReviewServiceImplTest {
         TestDataProvider.getStaticMock();
         when(fhirServiceApiInterface.createNcdMedicalReview(anyString(), anyString(), any()))
                 .thenReturn(new HashMap<>());
+        when(callRegisterRepository.findByMemberIdAndTypeAndIsDeletedFalseAndIsCompletedFalse(
+                anyString(), eq(AppointmentType.MEDICAL_REVIEW)))
+                .thenReturn(Collections.emptyList());
 
         MedicalReviewCreateDTO request = baseRequest();
         request.setGlucoseLog(new ArrayList<>());
@@ -267,6 +287,31 @@ class MedicalReviewServiceImplTest {
                 .updateNcdPrescriptionRequest(anyString(), anyString(), any());
         verify(fhirServiceApiInterface, times(1)).createNcdMedicalReview(anyString(), anyString(), any());
         verify(fhirServiceApiInterface, never()).updateNCDAppointment(anyString(), anyString(), any());
+    }
+
+    @Test
+    void testCreateMedicalReview_CompletesOpenNcdCallRegisters() {
+        TestDataProvider.getStaticMock();
+        when(fhirServiceApiInterface.createNcdMedicalReview(anyString(), anyString(), any()))
+                .thenReturn(new HashMap<>());
+
+        CallRegister openRegister = new CallRegister();
+        openRegister.setId(10L);
+        openRegister.setMemberId("538383");
+        openRegister.setType(AppointmentType.MEDICAL_REVIEW);
+        openRegister.setIsCompleted(Boolean.FALSE);
+        when(callRegisterRepository.findByMemberIdAndTypeAndIsDeletedFalseAndIsCompletedFalse(
+                "538383", AppointmentType.MEDICAL_REVIEW))
+                .thenReturn(List.of(openRegister));
+
+        MedicalReviewCreateDTO request = baseRequest();
+
+        medicalReviewService.createMedicalReview(request);
+
+        verify(callRegisterRepository, times(1)).saveAll(List.of(openRegister));
+        assertEquals(Boolean.TRUE, openRegister.getIsCompleted());
+        assertEquals(InteractionMode.MEDICAL_REVIEW, openRegister.getLastInteractionMode());
+        assertEquals("538409", openRegister.getEncounterId());
     }
 
     @Test
