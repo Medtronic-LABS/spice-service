@@ -977,10 +977,10 @@ class PatientServiceTest {
         callRegister.setIsCompleted(false);
         callRegister.setIsInitiated(true);
 
-        HealthFacilityDTO healthFacility = new HealthFacilityDTO();
+        HealthFacility healthFacility = new HealthFacility();
         healthFacility.setFhirId("14");
-        when(adminServiceApiInterface.getAllHealthFacilitiesByTenantId(anyString(), anyString(), eq(TestConstants.ONE)))
-                .thenReturn(List.of(healthFacility));
+        when(adminServiceApiInterface.getHealthFacilitiy(anyString(), eq(TestConstants.ONE), eq(TestConstants.ONE)))
+                .thenReturn(healthFacility);
         when(fhirServiceApiInterface.getFollowUpListByUnionIds(anyString(), anyString(),
                 argThat(req -> "14".equals(req.getSiteId())
                         && Objects.isNull(req.getUnionId())
@@ -1013,8 +1013,8 @@ class PatientServiceTest {
 
         PatientRequestDTO request = new PatientRequestDTO();
         request.setFollowUpType(Constants.MISSED_VISIT);
-        when(adminServiceApiInterface.getAllHealthFacilitiesByTenantId(anyString(), anyString(), eq(TestConstants.ONE)))
-                .thenReturn(List.of());
+        when(adminServiceApiInterface.getHealthFacilitiy(anyString(), eq(TestConstants.ONE), eq(TestConstants.ONE)))
+                .thenReturn(null);
 
         Assertions.assertThrows(BadRequestException.class,
                 () -> patientService.getFollowUpListByUnionIds(request));
@@ -1104,7 +1104,7 @@ class PatientServiceTest {
         Assertions.assertEquals("14,15", request.getSiteId());
         Assertions.assertNull(request.getUnionId());
         verify(adminServiceApiInterface).getHealthFacilitiesByChiefdomIds(anyString(), anyString(), eq(List.of(2L)));
-        verify(adminServiceApiInterface, never()).getAllHealthFacilitiesByTenantId(anyString(), anyString(), any());
+        verify(adminServiceApiInterface, never()).getHealthFacilitiy(anyString(), any(), any());
         TestDataProvider.cleanUp();
     }
 
@@ -1374,10 +1374,10 @@ class PatientServiceTest {
         completedRegister.setAttempts(3);
         completedRegister.setIsCompleted(true);
 
-        HealthFacilityDTO healthFacility = new HealthFacilityDTO();
+        HealthFacility healthFacility = new HealthFacility();
         healthFacility.setFhirId("14");
-        when(adminServiceApiInterface.getAllHealthFacilitiesByTenantId(anyString(), anyString(), eq(TestConstants.ONE)))
-                .thenReturn(List.of(healthFacility));
+        when(adminServiceApiInterface.getHealthFacilitiy(anyString(), eq(TestConstants.ONE), eq(TestConstants.ONE)))
+                .thenReturn(healthFacility);
         when(fhirServiceApiInterface.getFollowUpListByUnionIds(anyString(), anyString(), any()))
                 .thenReturn(fhirResponse);
         when(callRegisterRepository.findByEncounterIdInAndTypeAndIsDeletedFalse(
