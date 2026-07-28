@@ -120,6 +120,7 @@ class RegistrationServiceImplTest {
         when(mockS3Client.putObject(any(PutObjectRequest.class))).thenReturn(null);  // Simulate successful upload
 
         doNothing().when(followUpService).deleteNcdCallRegister(any());
+        doNothing().when(followUpService).completeReferredCallRegisters(any());
 
         // When
         EnrollmentResponseDTO result = registrationService.registerPatientAndMember(request, null);  // Pass null for no file
@@ -130,6 +131,33 @@ class RegistrationServiceImplTest {
         verify(adminServiceApiInterface).getHealthFacilitiy(anyString(), any(), eq(1L));
         verify(followUpService, times(2)).deleteNcdCallRegister(any());
         verify(mockS3Client, never()).putObject(any(PutObjectRequest.class));  // Ensure that S3 upload is not called when no file is passed
+    }
+
+    @Test
+    void testRegisterPatientAndMember_closesReferredCallRegisterWhenOfflineMemberIdPresent() {
+        EnrollmentRequestDTO request = new EnrollmentRequestDTO();
+        request.setTenantId(1L);
+        request.setId("239869");
+        request.setBioData(new BioDataDTO());
+
+        EnrollmentResponseDTO response = new EnrollmentResponseDTO();
+        response.setMemberId("239869");
+        response.setPatientId("patient123");
+
+        HealthFacility healthFacility = TestDataProvider.getHealthFacility();
+
+        TestDataProvider.getStaticMock();
+        when(fhirServiceApiInterface.registerPatientAndMember(anyString(), anyString(), eq(request)))
+                .thenReturn(response);
+        when(adminServiceApiInterface.getHealthFacilitiy(anyString(), any(), any()))
+                .thenReturn(healthFacility);
+        doNothing().when(followUpService).deleteNcdCallRegister(any());
+        doNothing().when(followUpService).completeReferredCallRegisters(any());
+
+        EnrollmentResponseDTO result = registrationService.registerPatientAndMember(request, null);
+
+        assertNotNull(result);
+        verify(followUpService).completeReferredCallRegisters("239869");
     }
 
     @Test
@@ -169,6 +197,7 @@ class RegistrationServiceImplTest {
                 .thenReturn(true);
 
         doNothing().when(followUpService).deleteNcdCallRegister(any());
+        doNothing().when(followUpService).completeReferredCallRegisters(any());
 
         EnrollmentResponseDTO result = registrationService.registerPatientAndMember(request, mockFile);
 
@@ -212,6 +241,7 @@ class RegistrationServiceImplTest {
                 .thenReturn(true);
 
         doNothing().when(followUpService).deleteNcdCallRegister(any());
+        doNothing().when(followUpService).completeReferredCallRegisters(any());
 
         assertThrows(DataNotFoundException.class, () -> {
             registrationService.registerPatientAndMember(request, mockFile);
@@ -274,6 +304,7 @@ class RegistrationServiceImplTest {
         when(fhirServiceApiInterface.updateMemberSignature(anyString(), anyString(), any(RequestDTO.class)))
                 .thenReturn(false);
         doNothing().when(followUpService).deleteNcdCallRegister(any());
+        doNothing().when(followUpService).completeReferredCallRegisters(any());
         EnrollmentResponseDTO result = registrationService.registerPatientAndMember(request, mockFile);
         assertNotNull(result);
         verify(fhirServiceApiInterface).updateMemberSignature(anyString(), anyString(), any(RequestDTO.class));

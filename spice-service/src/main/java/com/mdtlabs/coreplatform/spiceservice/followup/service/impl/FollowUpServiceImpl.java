@@ -2104,13 +2104,29 @@ public class FollowUpServiceImpl implements FollowUpService {
                     = callRegisterRepository.findByMemberIdAndTypeAndIsDeletedFalseAndIsCompletedFalse(
                             followUpDTO.getMemberId(), followUpDTO.getType());
             if (!callRegisters.isEmpty()) {
-                callRegisters.forEach(callRegister -> {
-                    callRegister.setIsCompleted(Boolean.TRUE);
-                    callRegister.setDeleted(Boolean.TRUE);
-                });
+                // Mark completed only (not deleted) so incremental fetch-synced-data sync still
+                // returns the record with isCompleted=true instead of hiding it entirely.
+                callRegisters.forEach(callRegister -> callRegister.setIsCompleted(Boolean.TRUE));
                 callRegisterRepository.saveAll(callRegisters);
             }
         }
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    @Override
+    public void completeReferredCallRegisters(String memberId) {
+        if (Objects.isNull(memberId) || memberId.isBlank()) {
+            return;
+        }
+        List<CallRegister> callRegisters = callRegisterRepository
+                .findByMemberIdAndTypeAndIsDeletedFalseAndIsCompletedFalse(memberId, AppointmentType.REFERRED);
+        if (callRegisters.isEmpty()) {
+            return;
+        }
+        callRegisters.forEach(callRegister -> callRegister.setIsCompleted(Boolean.TRUE));
+        callRegisterRepository.saveAll(callRegisters);
     }
 
     /**

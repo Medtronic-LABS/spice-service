@@ -100,10 +100,13 @@ public class RegistrationServiceImpl implements RegistrationService {
                 Logger.logInfo("Signature file url is not updated");
             }
         }
-
-        // Permanently remove from SK Screening / Referred lists after facility enrollment.
+        // Close SK Screening / Referred follow-ups after facility enrollment (marked completed, not
+        // deleted, so fetch-synced-data still returns them to mobile as completed).
         followUpService.deleteNcdCallRegister(new FollowUpDTO(response.getMemberId(), AppointmentType.SCREENED));
         followUpService.deleteNcdCallRegister(new FollowUpDTO(response.getMemberId(), AppointmentType.REFERRED));
+        if (Objects.nonNull(request.getId()) && Objects.nonNull(response.getMemberId())) {
+            followUpService.completeReferredCallRegisters(response.getMemberId());
+        }
         followUpService.transferCallRegisters(response.getPatientId(), request.getHealthFacilityFhirId());
         return response;
         

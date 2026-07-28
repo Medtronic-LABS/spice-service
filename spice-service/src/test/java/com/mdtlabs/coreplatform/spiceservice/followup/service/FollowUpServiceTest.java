@@ -1228,7 +1228,10 @@ class FollowUpServiceTest {
     void deleteNcdCallRegister() {
         FollowUpDTO followUpDTO = TestDataProvider.getFollowUpDTO();
         followUpDTO.setMemberId(TestConstants.MEMBER_ID);
-        List<CallRegister> callRegisters = List.of(TestDataProvider.getCallRegister());
+        CallRegister callRegister = TestDataProvider.getCallRegister();
+        callRegister.setIsCompleted(Boolean.FALSE);
+        callRegister.setDeleted(Boolean.FALSE);
+        List<CallRegister> callRegisters = List.of(callRegister);
         //when
         when(callRegisterRepository.findByMemberIdAndTypeAndIsDeletedFalseAndIsCompletedFalse(
                 followUpDTO.getMemberId(), followUpDTO.getType())).thenReturn(callRegisters);
@@ -1236,6 +1239,23 @@ class FollowUpServiceTest {
         followUpService.deleteNcdCallRegister(followUpDTO);
         Mockito.verify(callRegisterRepository).findByMemberIdAndTypeAndIsDeletedFalseAndIsCompletedFalse(
                 followUpDTO.getMemberId(), followUpDTO.getType());
+        Mockito.verify(callRegisterRepository).saveAll(callRegisters);
+        // Should be marked completed only - must remain non-deleted so fetch-synced-data still returns it.
+        Assertions.assertTrue(callRegister.getIsCompleted());
+        Assertions.assertFalse(callRegister.isDeleted());
+    }
+
+    @Test
+    void completeReferredCallRegisters() {
+        List<CallRegister> callRegisters = List.of(TestDataProvider.getCallRegister());
+        when(callRegisterRepository.findByMemberIdAndTypeAndIsDeletedFalseAndIsCompletedFalse(
+                TestConstants.MEMBER_ID, AppointmentType.REFERRED)).thenReturn(callRegisters);
+
+        followUpService.completeReferredCallRegisters(TestConstants.MEMBER_ID);
+
+        Mockito.verify(callRegisterRepository).findByMemberIdAndTypeAndIsDeletedFalseAndIsCompletedFalse(
+                TestConstants.MEMBER_ID, AppointmentType.REFERRED);
+        Mockito.verify(callRegisterRepository).saveAll(callRegisters);
     }
 
     @Test

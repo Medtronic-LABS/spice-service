@@ -200,6 +200,15 @@ public interface FollowUpService {
     void deleteNcdCallRegister(FollowUpDTO followUpDTO);
 
     /**
+     * Marks incomplete referred call registers as completed for the given member.
+     * Used when an offline-referred member is registered at the facility so they
+     * no longer appear in SK My Patients Referred sync data.
+     *
+     * @param memberId RelatedPerson FHIR id
+     */
+    void completeReferredCallRegisters(String memberId);
+
+    /**
      * <p> This method is responsible for retrieving pending call register based on logged in user </p>
      *
      * @return call register details.
