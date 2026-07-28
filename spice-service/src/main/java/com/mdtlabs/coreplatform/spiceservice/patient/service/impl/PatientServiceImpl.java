@@ -405,15 +405,21 @@ public class PatientServiceImpl implements PatientService {
     /**
      * Scopes OVERDUE / MISSED_VISIT / LTF lists to the logged-in user's health facility
      * (FHIR organization id), clearing client-supplied union ids.
+     * Uses the tenant's own facility only — not all facilities in the district.
      */
     private void applyLoggedInFacilityScopeForTeleSupport(PatientRequestDTO patientRequestDTO) {
         Long tenantId = resolveTenantId();
         if (Objects.isNull(tenantId)) {
             throw new BadRequestException(1010);
         }
-        List<HealthFacilityDTO> healthFacilities = adminServiceApiInterface.getAllHealthFacilitiesByTenantId(
-                CommonUtil.getAuthToken(), CommonUtil.getClient(), tenantId);
-        applySiteIdsFromFacilities(patientRequestDTO, healthFacilities);
+        HealthFacility healthFacility = adminServiceApiInterface.getHealthFacilitiy(
+                CommonUtil.getAuthToken(), tenantId, tenantId);
+        if (Objects.isNull(healthFacility) || Objects.isNull(healthFacility.getFhirId())
+                || healthFacility.getFhirId().isBlank()) {
+            throw new BadRequestException(1010);
+        }
+        patientRequestDTO.setSiteId(healthFacility.getFhirId().trim());
+        patientRequestDTO.setUnionId(null);
     }
 
     private void applySiteIdsFromFacilities(PatientRequestDTO patientRequestDTO,
