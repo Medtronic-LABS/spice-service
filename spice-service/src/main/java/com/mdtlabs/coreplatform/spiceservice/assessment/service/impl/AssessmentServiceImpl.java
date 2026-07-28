@@ -51,6 +51,7 @@ import com.mdtlabs.coreplatform.spiceservice.common.dto.FollowUpDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.GlucoseLogDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.HouseholdMemberDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.MentalHealthDTO;
+import com.mdtlabs.coreplatform.spiceservice.common.dto.PatientDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.PregnancyDetailsDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.PregnancyInfo;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.RequestDTO;
@@ -464,6 +465,9 @@ public class AssessmentServiceImpl implements AssessmentService {
      * Community referred NCD assessments keep type REFERRED but default callType to SCREENED;
      * other workflows keep REFERRED with no callType override.
      * Subsequent referred assessments reuse the existing open entry.
+     * Once a member has already been enrolled by a nurse, referred assessments must not
+     * recreate a REFERRED CallRegister or reset the patient status back to "Referred",
+     * otherwise the patient would incorrectly reappear on the Referred tab.
      * </p>
      *
      * @param assessmentDTO The assessment DTO containing details about the patient, encounter, and assessment
@@ -472,6 +476,9 @@ public class AssessmentServiceImpl implements AssessmentService {
     private void createFollowUp(AssessmentDTO assessmentDTO) {
         boolean isReferred = assessmentDTO.getEncounter().isReferred();
         if (!isReferred) {
+            return;
+        }
+        if (isMemberEnrolled(assessmentDTO.getEncounter().getMemberId())) {
             return;
         }
         AppointmentType appointmentType = resolveReferredAssessmentAppointmentType();
@@ -486,6 +493,28 @@ public class AssessmentServiceImpl implements AssessmentService {
             createFollowUp(assessmentDTO, appointmentType, assessmentDTO.getReferredReasons());
         }
         patientStatusService.savePatientStatus(assessmentDTO);
+    }
+
+    /**
+     * Checks whether a member has already been enrolled (registered at a facility by a nurse).
+     * <p>
+     * Enrollment sets the "patient-registered" identifier to "true" on the member's FHIR
+     * Patient/RelatedPerson resource (see RegistrationServiceImpl#registerPatientAndMember).
+     * This is checked so that subsequent referred assessments for an already-enrolled member
+     * do not recreate an open REFERRED CallRegister and cause the member to reappear on the
+     * Referred tab.
+     * </p>
+     *
+     * @param memberId The member id to check enrollment status for.
+     * @return true if the member is already enrolled, false otherwise.
+     */
+    private boolean isMemberEnrolled(String memberId) {
+        if (StringUtil.isBlank(memberId)) {
+            return false;
+        }
+        PatientDTO patient = fhirServiceApiInterface.getPatientById(CommonUtil.getAuthToken(),
+                CommonUtil.getClient(), new RequestDTO(memberId));
+        return Objects.nonNull(patient) && Boolean.TRUE.equals(patient.getIsConfirmDiagnosis());
     }
 
     /**

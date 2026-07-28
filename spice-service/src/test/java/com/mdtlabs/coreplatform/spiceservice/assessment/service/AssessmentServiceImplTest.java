@@ -845,6 +845,42 @@ class AssessmentServiceImplTest {
     }
 
     @Test
+    void createAssessment_CommunityReferredNcd_alreadyEnrolled_doesNotRecreateReferral() {
+        TestDataProvider.init();
+        TestDataProvider.getStaticMock(TestConstants.ROLE_PROVIDER);
+
+        AssessmentDTO assessmentDTO = TestDataProvider.getAssessmentData();
+        assessmentDTO.setAssessmentType(com.mdtlabs.coreplatform.spiceservice.common.Constants.NCD);
+        assessmentDTO.setReferralTicketType(com.mdtlabs.coreplatform.spiceservice.common.Constants.NCD);
+        assessmentDTO.setPatientStatus(com.mdtlabs.coreplatform.spiceservice.common.Constants.REFERRED);
+        assessmentDTO.setAssessmentDetails(new AssessmentDetailsDTO());
+        assessmentDTO.getEncounter().setReferred(Boolean.TRUE);
+        assessmentDTO.getSummary().setNextVisitDate(null);
+        assessmentDTO.getEncounter().setId("383");
+        assessmentDTO.setId("enc-ncd-2");
+
+        com.mdtlabs.coreplatform.spiceservice.common.dto.PatientDTO patientDTO =
+                new com.mdtlabs.coreplatform.spiceservice.common.dto.PatientDTO();
+        patientDTO.setIsConfirmDiagnosis(Boolean.TRUE);
+
+        when(fhirServiceApiInterface.assessmentCreate(anyString(), anyString(), eq(assessmentDTO)))
+                .thenReturn(assessmentDTO);
+        when(fhirServiceApiInterface.getPatientById(anyString(), anyString(), any(RequestDTO.class)))
+                .thenReturn(patientDTO);
+        when(fhirServiceApiInterface.getMembers(anyString(), anyString(), anyList()))
+                .thenReturn(new ResponseEntity<>(Collections.emptyList(), HttpStatus.OK));
+
+        AssessmentDTO response = assessmentService.createAssessment(assessmentDTO);
+
+        Assertions.assertNotNull(response);
+        verify(followUpService, never()).createFollowUp(any(FollowUpDTO.class));
+        verify(patientStatusService, never()).savePatientStatus(any(AssessmentDTO.class));
+        verify(callRegisterRepository, never()).findByMemberIdAndEncounterTypeInAndTypeInAndIsCompletedAndIsDeletedFalse(
+                anyString(), anyList(), anyList(), any());
+        TestDataProvider.cleanUp();
+    }
+
+    @Test
     void createAssessment_CommunityReferredTb_createsReferredCallRegister() {
         TestDataProvider.init();
         TestDataProvider.getStaticMock(TestConstants.ROLE_PROVIDER);
