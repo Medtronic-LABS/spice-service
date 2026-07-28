@@ -61,12 +61,13 @@ class TeleSupportControllerTest {
     void getPatientRecord_returnsSuccessResponse() {
         RequestDTO request = new RequestDTO();
         request.setPatientTrackId(PATIENT_TRACK_ID);
-        when(teleSupportService.getPatientRecord(PATIENT_TRACK_ID)).thenReturn(patientRecord);
+        request.setType("OVERDUE");
+        when(teleSupportService.getPatientRecord(PATIENT_TRACK_ID, "OVERDUE")).thenReturn(patientRecord);
 
         SuccessResponse<TeleSupportPatientRecordDTO> response = teleSupportController.getPatientRecord(request);
 
         Assertions.assertNotNull(response);
         Assertions.assertEquals(HttpStatus.OK, response.getStatusCode());
-        verify(teleSupportService).getPatientRecord(PATIENT_TRACK_ID);
+        verify(teleSupportService).getPatientRecord(PATIENT_TRACK_ID, "OVERDUE");
     }
 }

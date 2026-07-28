@@ -25,7 +25,7 @@ public class FollowUpListDTO {
     private Long screeningLogId;
     private List<String> referredReasons;
     private String referredSite;
-    private Long referredDateSince;
+    private String referredDateSince;
     private Date createdAt;
     private String phoneNumber;
     private Integer retryAttempts;

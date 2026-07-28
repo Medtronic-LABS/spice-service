@@ -2,6 +2,7 @@ package com.mdtlabs.coreplatform.spiceservice.patient.service;
 
 import java.util.ArrayList;
 import java.util.Collections;
+import java.util.Date;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -48,6 +49,7 @@ import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.*;
 
 import com.mdtlabs.coreplatform.commonservice.common.CommonUtil;
+import com.mdtlabs.coreplatform.commonservice.common.util.DateUtil;
 import com.mdtlabs.coreplatform.commonservice.common.exception.SpiceValidation;
 import com.mdtlabs.coreplatform.spiceservice.apiinterface.AdminServiceApiInterface;
 import com.mdtlabs.coreplatform.spiceservice.apiinterface.FhirServiceApiInterface;
@@ -955,10 +957,111 @@ class PatientServiceTest {
     }
 
     @Test
+    void getFollowUpListByUnionIds_screenedFollowUpType_setsDefaultRetryAttemptsWhenNoCallRegister() {
+        TestDataProvider.init();
+        TestDataProvider.getStaticMock();
+        ReflectionTestUtils.setField(patientService, "screeningRetryAttempts", 3);
+        ReflectionTestUtils.setField(patientService, "followUpCallAttempts", 5);
+
+        PatientRequestDTO request = new PatientRequestDTO();
+        request.setUnionId(List.of(41L));
+        request.setFollowUpType(Constants.SCREENED);
+
+        FollowUpListDTO followUp = new FollowUpListDTO();
+        followUp.setMemberId("498764");
+        followUp.setEncounterId("enc-1");
+        ResponseListDTO<FollowUpListDTO> fhirResponse = new ResponseListDTO<>(List.of(followUp), 1L);
+
+        when(fhirServiceApiInterface.getFollowUpListByUnionIds(CommonUtil.getAuthToken(), CommonUtil.getClient(),
+                request)).thenReturn(fhirResponse);
+        when(callRegisterRepository.findByEncounterIdInAndTypeInAndIsDeletedFalse(any(), any()))
+                .thenReturn(Collections.emptyList());
+        when(callRegisterRepository.findByMemberIdInAndTypeInAndIsDeletedFalse(any(), any()))
+                .thenReturn(Collections.emptyList());
+
+        ResponseListDTO<FollowUpListDTO> response = patientService.getFollowUpListByUnionIds(request);
+
+        FollowUpListDTO enriched = response.getData().get(0);
+        Assertions.assertNull(enriched.getCallRegisterId());
+        Assertions.assertEquals(3, enriched.getRetryAttempts());
+        TestDataProvider.cleanUp();
+    }
+
+    @Test
+    void getFollowUpListByUnionIds_referredFollowUpType_setsDefaultRetryAttemptsWhenNoCallRegister() {
+        TestDataProvider.init();
+        TestDataProvider.getStaticMock();
+        ReflectionTestUtils.setField(patientService, "followUpCallAttempts", 5);
+
+        PatientRequestDTO request = new PatientRequestDTO();
+        request.setUnionId(List.of(41L));
+        request.setFollowUpType(Constants.REFERRED);
+
+        FollowUpListDTO followUp = new FollowUpListDTO();
+        followUp.setMemberId("498764");
+        followUp.setEncounterId("enc-1");
+        ResponseListDTO<FollowUpListDTO> fhirResponse = new ResponseListDTO<>(List.of(followUp), 1L);
+
+        when(fhirServiceApiInterface.getFollowUpListByUnionIds(CommonUtil.getAuthToken(), CommonUtil.getClient(),
+                request)).thenReturn(fhirResponse);
+        when(callRegisterRepository.findByEncounterIdInAndTypeInAndIsDeletedFalse(any(), any()))
+                .thenReturn(Collections.emptyList());
+        when(callRegisterRepository.findByMemberIdInAndTypeInAndIsDeletedFalse(any(), any()))
+                .thenReturn(Collections.emptyList());
+
+        ResponseListDTO<FollowUpListDTO> response = patientService.getFollowUpListByUnionIds(request);
+
+        FollowUpListDTO enriched = response.getData().get(0);
+        Assertions.assertNull(enriched.getCallRegisterId());
+        Assertions.assertEquals(5, enriched.getRetryAttempts());
+        TestDataProvider.cleanUp();
+    }
+
+    @Test
+    void getFollowUpListByUnionIds_screenedFollowUpType_usesScreeningRetryAttemptsWhenRegisterExists() {
+        TestDataProvider.init();
+        TestDataProvider.getStaticMock();
+        ReflectionTestUtils.setField(patientService, "screeningRetryAttempts", 3);
+        ReflectionTestUtils.setField(patientService, "followUpCallAttempts", 5);
+
+        PatientRequestDTO request = new PatientRequestDTO();
+        request.setUnionId(List.of(41L));
+        request.setFollowUpType(Constants.SCREENED);
+
+        FollowUpListDTO followUp = new FollowUpListDTO();
+        followUp.setEncounterId("enc-1");
+        followUp.setMemberId("143");
+        ResponseListDTO<FollowUpListDTO> fhirResponse = new ResponseListDTO<>(List.of(followUp), 1L);
+
+        CallRegister nurseRegister = new CallRegister();
+        nurseRegister.setId(99L);
+        nurseRegister.setMemberId("143");
+        nurseRegister.setType(AppointmentType.SCREENED);
+        nurseRegister.setAttempts(2);
+        nurseRegister.setIsInitiated(true);
+        nurseRegister.setIsCompleted(false);
+
+        when(fhirServiceApiInterface.getFollowUpListByUnionIds(CommonUtil.getAuthToken(), CommonUtil.getClient(),
+                request)).thenReturn(fhirResponse);
+        when(callRegisterRepository.findByEncounterIdInAndTypeInAndIsDeletedFalse(eq(List.of("enc-1")), any()))
+                .thenReturn(Collections.emptyList());
+        when(callRegisterRepository.findByMemberIdInAndTypeInAndIsDeletedFalse(eq(List.of("143")), any()))
+                .thenReturn(List.of(nurseRegister));
+
+        ResponseListDTO<FollowUpListDTO> response = patientService.getFollowUpListByUnionIds(request);
+
+        FollowUpListDTO enriched = response.getData().get(0);
+        Assertions.assertEquals(99L, enriched.getCallRegisterId());
+        Assertions.assertEquals(1, enriched.getRetryAttempts());
+        TestDataProvider.cleanUp();
+    }
+
+    @Test
     void getFollowUpListByUnionIds_overdueFollowUpType_enrichesCallRegisterByEncounterId() {
         TestDataProvider.init();
         TestDataProvider.getStaticMock();
         ReflectionTestUtils.setField(patientService, "followUpCallAttempts", 5);
+        ReflectionTestUtils.setField(patientService, "overdueRetryAttempts", 5);
 
         PatientRequestDTO request = new PatientRequestDTO();
         request.setUnionId(List.of(41L));
@@ -1003,6 +1106,133 @@ class PatientServiceTest {
         verify(callRegisterRepository).findByEncounterIdInAndTypeAndIsDeletedFalse(List.of("ncd-enc-42"),
                 AppointmentType.MEDICAL_REVIEW);
         verify(callRegisterRepository, never()).findByMemberIdInAndTypeAndIsDeletedFalseAndIsCompletedTrue(any(), any());
+        TestDataProvider.cleanUp();
+    }
+
+    @Test
+    void getFollowUpListByUnionIds_overdueFollowUpType_setsDefaultRetryAttemptsWhenNoCallRegister() {
+        TestDataProvider.init();
+        TestDataProvider.getStaticMock();
+        ReflectionTestUtils.setField(patientService, "overdueRetryAttempts", 3);
+        ReflectionTestUtils.setField(patientService, "missedVisitRetryAttempts", 4);
+        ReflectionTestUtils.setField(patientService, "lostToRetryAttempts", 5);
+
+        PatientRequestDTO request = new PatientRequestDTO();
+        request.setFollowUpType(Constants.OVERDUE);
+
+        FollowUpListDTO followUp = new FollowUpListDTO();
+        followUp.setMemberId("498764");
+        followUp.setEncounterId("ncd-enc-42");
+        ResponseListDTO<FollowUpListDTO> fhirResponse = new ResponseListDTO<>(List.of(followUp), 1L);
+
+        HealthFacility healthFacility = new HealthFacility();
+        healthFacility.setFhirId("14");
+        when(adminServiceApiInterface.getHealthFacilitiy(anyString(), eq(TestConstants.ONE), eq(TestConstants.ONE)))
+                .thenReturn(healthFacility);
+        when(fhirServiceApiInterface.getFollowUpListByUnionIds(anyString(), anyString(), any()))
+                .thenReturn(fhirResponse);
+        when(callRegisterRepository.findByEncounterIdInAndTypeAndIsDeletedFalse(any(), any()))
+                .thenReturn(Collections.emptyList());
+        when(callRegisterRepository.findByMemberIdInAndTypeAndIsDeletedFalseAndIsCompletedFalse(any(), any()))
+                .thenReturn(Collections.emptyList());
+
+        ResponseListDTO<FollowUpListDTO> response = patientService.getFollowUpListByUnionIds(request);
+
+        FollowUpListDTO enriched = response.getData().get(0);
+        Assertions.assertNull(enriched.getCallRegisterId());
+        Assertions.assertEquals(3, enriched.getRetryAttempts());
+        TestDataProvider.cleanUp();
+    }
+
+    @Test
+    void getFollowUpListByUnionIds_teleSupportFollowUpTypes_useTypeSpecificDefaultRetryAttempts() {
+        TestDataProvider.init();
+        TestDataProvider.getStaticMock();
+        ReflectionTestUtils.setField(patientService, "overdueRetryAttempts", 3);
+        ReflectionTestUtils.setField(patientService, "missedVisitRetryAttempts", 4);
+        ReflectionTestUtils.setField(patientService, "lostToRetryAttempts", 5);
+
+        HealthFacility healthFacility = new HealthFacility();
+        healthFacility.setFhirId("14");
+        when(adminServiceApiInterface.getHealthFacilitiy(anyString(), eq(TestConstants.ONE), eq(TestConstants.ONE)))
+                .thenReturn(healthFacility);
+        when(callRegisterRepository.findByEncounterIdInAndTypeAndIsDeletedFalse(any(), any()))
+                .thenReturn(Collections.emptyList());
+        when(callRegisterRepository.findByMemberIdInAndTypeAndIsDeletedFalseAndIsCompletedFalse(any(), any()))
+                .thenReturn(Collections.emptyList());
+
+        FollowUpListDTO overdueFollowUp = new FollowUpListDTO();
+        overdueFollowUp.setMemberId("member-1");
+        overdueFollowUp.setEncounterId("enc-1");
+
+        PatientRequestDTO overdueRequest = new PatientRequestDTO();
+        overdueRequest.setFollowUpType(Constants.OVERDUE);
+        when(fhirServiceApiInterface.getFollowUpListByUnionIds(anyString(), anyString(), eq(overdueRequest)))
+                .thenReturn(new ResponseListDTO<>(List.of(overdueFollowUp), 1L));
+        Assertions.assertEquals(3,
+                patientService.getFollowUpListByUnionIds(overdueRequest).getData().get(0).getRetryAttempts());
+
+        FollowUpListDTO missedVisitFollowUp = new FollowUpListDTO();
+        missedVisitFollowUp.setMemberId("member-2");
+        missedVisitFollowUp.setEncounterId("enc-2");
+        PatientRequestDTO missedVisitRequest = new PatientRequestDTO();
+        missedVisitRequest.setFollowUpType(Constants.MISSED_VISIT);
+        when(fhirServiceApiInterface.getFollowUpListByUnionIds(anyString(), anyString(), eq(missedVisitRequest)))
+                .thenReturn(new ResponseListDTO<>(List.of(missedVisitFollowUp), 1L));
+        Assertions.assertEquals(4,
+                patientService.getFollowUpListByUnionIds(missedVisitRequest).getData().get(0).getRetryAttempts());
+
+        FollowUpListDTO ltfFollowUp = new FollowUpListDTO();
+        ltfFollowUp.setMemberId("member-3");
+        ltfFollowUp.setEncounterId("enc-3");
+        PatientRequestDTO ltfRequest = new PatientRequestDTO();
+        ltfRequest.setFollowUpType(Constants.LTF);
+        when(fhirServiceApiInterface.getFollowUpListByUnionIds(anyString(), anyString(), eq(ltfRequest)))
+                .thenReturn(new ResponseListDTO<>(List.of(ltfFollowUp), 1L));
+        Assertions.assertEquals(5,
+                patientService.getFollowUpListByUnionIds(ltfRequest).getData().get(0).getRetryAttempts());
+
+        TestDataProvider.cleanUp();
+    }
+
+    @Test
+    void getFollowUpListByUnionIds_teleSupportFollowUpType_usesCallTypeWhenEnrichingExistingRegister() {
+        TestDataProvider.init();
+        TestDataProvider.getStaticMock();
+        ReflectionTestUtils.setField(patientService, "overdueRetryAttempts", 3);
+        ReflectionTestUtils.setField(patientService, "missedVisitRetryAttempts", 4);
+
+        PatientRequestDTO request = new PatientRequestDTO();
+        request.setFollowUpType(Constants.OVERDUE);
+
+        FollowUpListDTO followUp = new FollowUpListDTO();
+        followUp.setMemberId("498764");
+        followUp.setEncounterId("ncd-enc-42");
+        ResponseListDTO<FollowUpListDTO> fhirResponse = new ResponseListDTO<>(List.of(followUp), 1L);
+
+        CallRegister callRegister = new CallRegister();
+        callRegister.setId(300L);
+        callRegister.setMemberId("498764");
+        callRegister.setEncounterId("ncd-enc-42");
+        callRegister.setCallType(Constants.MISSED_VISIT);
+        callRegister.setAttempts(1);
+        callRegister.setIsCompleted(false);
+        callRegister.setIsInitiated(true);
+
+        HealthFacility healthFacility = new HealthFacility();
+        healthFacility.setFhirId("14");
+        when(adminServiceApiInterface.getHealthFacilitiy(anyString(), eq(TestConstants.ONE), eq(TestConstants.ONE)))
+                .thenReturn(healthFacility);
+        when(fhirServiceApiInterface.getFollowUpListByUnionIds(anyString(), anyString(), any()))
+                .thenReturn(fhirResponse);
+        when(callRegisterRepository.findByEncounterIdInAndTypeAndIsDeletedFalse(List.of("ncd-enc-42"),
+                AppointmentType.MEDICAL_REVIEW)).thenReturn(List.of(callRegister));
+        when(callRegisterRepository.findByMemberIdInAndTypeAndIsDeletedFalseAndIsCompletedFalse(List.of("498764"),
+                AppointmentType.MEDICAL_REVIEW)).thenReturn(Collections.emptyList());
+
+        ResponseListDTO<FollowUpListDTO> response = patientService.getFollowUpListByUnionIds(request);
+
+        Assertions.assertEquals(3, response.getData().get(0).getRetryAttempts());
         TestDataProvider.cleanUp();
     }
 
@@ -1456,6 +1686,78 @@ class PatientServiceTest {
                 .anyMatch(followUp -> "enc-new".equals(followUp.getEncounterId())));
         Assertions.assertTrue(response.getData().stream()
                 .noneMatch(followUp -> "enc-done".equals(followUp.getEncounterId())));
+        TestDataProvider.cleanUp();
+    }
+
+    @Test
+    void getFollowUpListByUnionIds_screenedFollowUpType_setsReferredDateSinceFromScreeningDateTime() {
+        TestDataProvider.init();
+        TestDataProvider.getStaticMock();
+        ReflectionTestUtils.setField(patientService, "screeningRetryAttempts", 3);
+        ReflectionTestUtils.setField(patientService, "followupReferralInDays", 2);
+
+        PatientRequestDTO request = new PatientRequestDTO();
+        request.setUnionId(List.of(41L));
+        request.setFollowUpType(Constants.SCREENED);
+
+        Date screeningDateTime = DateUtil.formatDate("2026-01-15T10:00:00", Constants.MEDICAL_REVIEW_DATE_FORMAT);
+        FollowUpListDTO followUp = new FollowUpListDTO();
+        followUp.setMemberId("498764");
+        followUp.setEncounterId("enc-1");
+        followUp.setScreeningDateTime(screeningDateTime);
+        ResponseListDTO<FollowUpListDTO> fhirResponse = new ResponseListDTO<>(List.of(followUp), 1L);
+
+        when(fhirServiceApiInterface.getFollowUpListByUnionIds(CommonUtil.getAuthToken(), CommonUtil.getClient(),
+                request)).thenReturn(fhirResponse);
+        when(callRegisterRepository.findByEncounterIdInAndTypeInAndIsDeletedFalse(any(), any()))
+                .thenReturn(Collections.emptyList());
+        when(callRegisterRepository.findByMemberIdInAndTypeInAndIsDeletedFalse(any(), any()))
+                .thenReturn(Collections.emptyList());
+
+        ResponseListDTO<FollowUpListDTO> response = patientService.getFollowUpListByUnionIds(request);
+
+        Assertions.assertEquals(DateUtil.ConvertDateToString(screeningDateTime),
+                response.getData().get(0).getReferredDateSince());
+        TestDataProvider.cleanUp();
+    }
+
+    @Test
+    void getFollowUpListByUnionIds_overdueFollowUpType_setsReferredDateSinceFromNextMedicalReviewDatePlusReferralDays() {
+        TestDataProvider.init();
+        TestDataProvider.getStaticMock();
+        ReflectionTestUtils.setField(patientService, "overdueRetryAttempts", 3);
+        ReflectionTestUtils.setField(patientService, "followupReferralInDays", 2);
+
+        PatientRequestDTO request = new PatientRequestDTO();
+        request.setUnionId(List.of(41L));
+        request.setFollowUpType(Constants.OVERDUE);
+
+        Date nextMedicalReviewDate = DateUtil.formatDate("2026-01-10T10:00:00", Constants.MEDICAL_REVIEW_DATE_FORMAT);
+        FollowUpListDTO followUp = new FollowUpListDTO();
+        followUp.setMemberId("498764");
+        followUp.setEncounterId("enc-1");
+        followUp.setNextMedicalReviewDate(nextMedicalReviewDate);
+        ResponseListDTO<FollowUpListDTO> fhirResponse = new ResponseListDTO<>(List.of(followUp), 1L);
+
+        HealthFacility healthFacility = new HealthFacility();
+        healthFacility.setFhirId("14");
+        when(adminServiceApiInterface.getHealthFacilitiy(anyString(), eq(TestConstants.ONE), eq(TestConstants.ONE)))
+                .thenReturn(healthFacility);
+        when(fhirServiceApiInterface.getFollowUpListByUnionIds(anyString(), anyString(),
+                argThat(req -> "14".equals(req.getSiteId())
+                        && Objects.isNull(req.getUnionId())
+                        && Constants.OVERDUE.equals(req.getFollowUpType()))))
+                .thenReturn(fhirResponse);
+        when(callRegisterRepository.findByEncounterIdInAndTypeAndIsDeletedFalse(any(), any()))
+                .thenReturn(Collections.emptyList());
+        when(callRegisterRepository.findByMemberIdInAndTypeAndIsDeletedFalseAndIsCompletedFalse(any(), any()))
+                .thenReturn(Collections.emptyList());
+
+        ResponseListDTO<FollowUpListDTO> response = patientService.getFollowUpListByUnionIds(request);
+
+        Date expectedReferralDate = DateUtil.addDate(nextMedicalReviewDate, 2);
+        Assertions.assertEquals(DateUtil.ConvertDateToString(expectedReferralDate),
+                response.getData().get(0).getReferredDateSince());
         TestDataProvider.cleanUp();
     }
 

@@ -99,11 +99,11 @@ app:
    followup-immunisation-in-days: ${FOLLOWUP_IMMUNISATION_IN_DAYS:3}
    followup:
       retry-attempts:
-         screening: ${SCREENING_RETRY_ATTEMPTS:5}
-         missed-visit: ${MISSED_VISIT_RETRY_ATTEMPTS:5}
+         screening: ${SCREENING_RETRY_ATTEMPTS:3}
+         missed-visit: ${MISSED_VISIT_RETRY_ATTEMPTS:3}
          overdue: ${OVERDUE_RETRY_ATTEMPTS:3}
-         lost-to: ${LOST_TO_RETRY_ATTEMPTS:5}
-         red-risk: ${RED_RISK_RETRY_ATTEMPTS:5}
+         lost-to: ${LOST_TO_RETRY_ATTEMPTS:3}
+         red-risk: ${RED_RISK_RETRY_ATTEMPTS:3}
 
 cloud:
   aws:

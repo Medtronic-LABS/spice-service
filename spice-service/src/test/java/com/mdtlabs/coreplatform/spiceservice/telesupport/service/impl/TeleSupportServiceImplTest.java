@@ -13,12 +13,16 @@ import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 
 import com.mdtlabs.coreplatform.commonservice.common.exception.BadRequestException;
+import com.mdtlabs.coreplatform.commonservice.common.model.dto.SubVillageDTO;
+import com.mdtlabs.coreplatform.commonservice.common.model.dto.VillageDTO;
+import com.mdtlabs.coreplatform.commonservice.common.model.entity.Chiefdom;
 import com.mdtlabs.coreplatform.commonservice.common.model.entity.HealthFacility;
 import com.mdtlabs.coreplatform.spiceservice.apiinterface.AdminServiceApiInterface;
 import com.mdtlabs.coreplatform.spiceservice.apiinterface.FhirServiceApiInterface;
 import com.mdtlabs.coreplatform.spiceservice.apiinterface.UserServiceApiInterface;
 import com.mdtlabs.coreplatform.spiceservice.common.Constants;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.AssessmentHistoryItemDTO;
+import com.mdtlabs.coreplatform.spiceservice.common.dto.ConfirmDiagnosisDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.FollowUpDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.FollowUpDetailDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.HouseholdMemberDTO;
@@ -26,6 +30,7 @@ import com.mdtlabs.coreplatform.spiceservice.common.dto.PatientDetailsDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.PatientDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.PrescriptionDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.TeleSupportPatientRecordDTO;
+import com.mdtlabs.coreplatform.spiceservice.common.dto.HealthFacilityDTO.ChiefdomDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.enumeration.AppointmentType;
 import com.mdtlabs.coreplatform.spiceservice.common.enumeration.CallStatus;
 import com.mdtlabs.coreplatform.spiceservice.common.TestDataProvider;
@@ -62,7 +67,7 @@ class TeleSupportServiceImplTest {
 
     @Test
     void getPatientRecord_nullPatientTrackId_throwsBadRequest() {
-        Assertions.assertThrows(BadRequestException.class, () -> teleSupportService.getPatientRecord(null));
+        Assertions.assertThrows(BadRequestException.class, () -> teleSupportService.getPatientRecord(null, null));
     }
 
     @Test
@@ -117,6 +122,9 @@ class TeleSupportServiceImplTest {
 
             HealthFacility healthFacility = new HealthFacility();
             healthFacility.setName("Aditmari UHC");
+            Chiefdom chiefdom = new Chiefdom();
+            chiefdom.setName("ADITMARI");
+            healthFacility.setChiefdom(chiefdom);
 
             when(fhirServiceApiInterface.getHouseholdMemberById(anyString(), anyString(), any()))
                     .thenReturn(member);
@@ -128,7 +136,7 @@ class TeleSupportServiceImplTest {
             when(prescriptionService.getPrescriptions(any())).thenReturn(List.of(prescription));
             when(adminServiceApiInterface.getHealthFacilitiy(anyString(), any(), any())).thenReturn(healthFacility);
 
-            TeleSupportPatientRecordDTO patientRecord = teleSupportService.getPatientRecord(PATIENT_TRACK_ID);
+            TeleSupportPatientRecordDTO patientRecord = teleSupportService.getPatientRecord(PATIENT_TRACK_ID, Constants.OVERDUE);
 
             ArgumentCaptor<PatientDTO> patientCaptor = ArgumentCaptor.forClass(PatientDTO.class);
             verify(fhirServiceApiInterface).searchPatientDetails(anyString(), anyString(), patientCaptor.capture());
@@ -138,7 +146,7 @@ class TeleSupportServiceImplTest {
             Assertions.assertNotNull(patientRecord.getBioData());
             Assertions.assertEquals("AFRUZA", patientRecord.getBioData().getFirstName());
             Assertions.assertEquals("BG", patientRecord.getBioData().getReferredReason());
-            Assertions.assertEquals("Aditmari UHC", patientRecord.getBioData().getUpazilaName());
+            Assertions.assertEquals("ADITMARI", patientRecord.getBioData().getUpazilaName());
             Assertions.assertEquals(Integer.valueOf(90), patientRecord.getBioData().getLatestScreeningAvgSystolic());
             Assertions.assertEquals(1, patientRecord.getLastTenClinicalInformation().size());
             Assertions.assertEquals("120/80 mmHg", patientRecord.getLastTenClinicalInformation().get(0).getBloodPressure());
@@ -160,7 +168,7 @@ class TeleSupportServiceImplTest {
             member.setName("Screened Patient");
             member.setPhoneNumber("01942418926");
             member.setGender("female");
-            member.setVillage("DURGAPUR");
+            member.setSubVillage("DURGAPUR");
 
             when(fhirServiceApiInterface.getHouseholdMemberById(anyString(), anyString(), any()))
                     .thenReturn(member);
@@ -170,7 +178,7 @@ class TeleSupportServiceImplTest {
                     .thenReturn(List.of());
             when(followUpService.getFollowUpsByMemberId("145")).thenReturn(List.of());
 
-            TeleSupportPatientRecordDTO patientRecord = teleSupportService.getPatientRecord(145L);
+            TeleSupportPatientRecordDTO patientRecord = teleSupportService.getPatientRecord(145L, Constants.SCREENED);
 
             Assertions.assertNotNull(patientRecord.getBioData());
             Assertions.assertEquals("Screened", patientRecord.getBioData().getFirstName());
@@ -178,6 +186,7 @@ class TeleSupportServiceImplTest {
             Assertions.assertEquals("Female", patientRecord.getBioData().getGender());
             Assertions.assertEquals("01942418926", patientRecord.getBioData().getMobileNumber());
             Assertions.assertEquals("DURGAPUR", patientRecord.getBioData().getVillageName());
+            Assertions.assertNull(patientRecord.getBioData().getLastVisitDate());
             Assertions.assertTrue(patientRecord.getLastTenClinicalInformation().isEmpty());
             Assertions.assertTrue(patientRecord.getLastTenCallInformation().isEmpty());
         } finally {
@@ -223,7 +232,7 @@ class TeleSupportServiceImplTest {
                     .thenReturn(List.of(communityVisit));
             when(followUpService.getFollowUpsByMemberId("102")).thenReturn(List.of());
 
-            TeleSupportPatientRecordDTO patientRecord = teleSupportService.getPatientRecord(102L);
+            TeleSupportPatientRecordDTO patientRecord = teleSupportService.getPatientRecord(102L, Constants.OVERDUE);
 
             Assertions.assertEquals(24.22, patientRecord.getBioData().getBmi());
             Assertions.assertEquals(155.0, patientRecord.getBioData().getHeight());
@@ -257,7 +266,7 @@ class TeleSupportServiceImplTest {
                     .thenReturn(List.of());
             when(followUpService.getFollowUpsByMemberId("103")).thenReturn(List.of());
 
-            TeleSupportPatientRecordDTO patientRecord = teleSupportService.getPatientRecord(103L);
+            TeleSupportPatientRecordDTO patientRecord = teleSupportService.getPatientRecord(103L, Constants.OVERDUE);
 
             Assertions.assertEquals(25.0, patientRecord.getBioData().getBmi());
         } finally {
@@ -302,7 +311,7 @@ class TeleSupportServiceImplTest {
                     .thenReturn(List.of(visitShell, medicalReview));
             when(followUpService.getFollowUpsByMemberId("104")).thenReturn(List.of());
 
-            TeleSupportPatientRecordDTO patientRecord = teleSupportService.getPatientRecord(104L);
+            TeleSupportPatientRecordDTO patientRecord = teleSupportService.getPatientRecord(104L, Constants.OVERDUE);
 
             Assertions.assertEquals(1, patientRecord.getLastTenClinicalInformation().size());
             Assertions.assertEquals("Sonia Nurse",
@@ -311,6 +320,286 @@ class TeleSupportServiceImplTest {
                     patientRecord.getLastTenClinicalInformation().get(0).getBloodPressure());
             Assertions.assertEquals("Test HF",
                     patientRecord.getLastTenClinicalInformation().get(0).getVisitPlace());
+            Assertions.assertEquals(medicalReview.getVisitDate(),
+                    patientRecord.getBioData().getLastVisitDate());
+        } finally {
+            TestDataProvider.cleanUp();
+        }
+    }
+
+    @Test
+    void getPatientRecord_enrichesDiagnosisLastVisitAndUnionWhenSearchDetailsOmitThem() {
+        TestDataProvider.init();
+        TestDataProvider.getStaticMock();
+        try {
+            HouseholdMemberDTO member = new HouseholdMemberDTO();
+            member.setId("106");
+            member.setName("Aftab");
+            member.setGender("female");
+            member.setSubVillageId(99L);
+            member.setVillageId("42");
+
+            PatientDetailsDTO patientDetails = new PatientDetailsDTO();
+            patientDetails.setFirstName("Aftab");
+            patientDetails.setGender("female");
+            patientDetails.setPatientReference("Patient/xyz");
+            ConfirmDiagnosisDTO confirmDiagnosis = new ConfirmDiagnosisDTO();
+            confirmDiagnosis.setDiagnosis(List.of(Map.of(Constants.NAME, "Hypertension", Constants.VALUE, "htn")));
+            patientDetails.setConfirmDiagnosis(confirmDiagnosis);
+
+            Date lastVisit = new Date();
+            AssessmentHistoryItemDTO medicalReview = new AssessmentHistoryItemDTO();
+            medicalReview.setServiceProvided("ncdmedicalreview");
+            medicalReview.setVisitDate(lastVisit);
+            medicalReview.setObservations(Map.of("bp", "190/95", "bg", "25"));
+
+            VillageDTO village = new VillageDTO();
+            village.setId(42L);
+            village.setName("DURGAPUR");
+            village.setChiefdomId(7L);
+            village.setCountryId(1L);
+
+            ChiefdomDTO upazila = new ChiefdomDTO();
+            upazila.setName("ADITMARI");
+
+            SubVillageDTO subVillage = new SubVillageDTO();
+            subVillage.setId(99L);
+            subVillage.setName("DAKADUKA-00");
+
+            when(fhirServiceApiInterface.getHouseholdMemberById(anyString(), anyString(), any()))
+                    .thenReturn(member);
+            when(fhirServiceApiInterface.searchPatientDetails(anyString(), anyString(), any()))
+                    .thenReturn(patientDetails);
+            when(fhirServiceApiInterface.getMemberAssessmentHistory(anyString(), anyString(), any()))
+                    .thenReturn(List.of(medicalReview));
+            when(followUpService.getFollowUpsByMemberId("106")).thenReturn(List.of());
+            when(adminServiceApiInterface.getVillageByIds(anyString(), anyString(), any()))
+                    .thenReturn(List.of(village));
+            when(adminServiceApiInterface.getChiefdomsByIds(anyString(), any(), any(), any()))
+                    .thenReturn(List.of(upazila));
+            when(adminServiceApiInterface.getSubVillagesByVillageIds(anyString(), anyString(), any()))
+                    .thenReturn(Map.of(42L, List.of(subVillage)));
+
+            TeleSupportPatientRecordDTO patientRecord = teleSupportService.getPatientRecord(106L, Constants.OVERDUE);
+
+            Assertions.assertEquals("Hypertension", patientRecord.getBioData().getDiagnosis());
+            Assertions.assertEquals(List.of("Hypertension"),
+                    patientRecord.getBioData().getPatientConfirmDiagnosis());
+            Assertions.assertEquals(lastVisit, patientRecord.getBioData().getLastVisitDate());
+            Assertions.assertEquals("DAKADUKA-00", patientRecord.getBioData().getVillageName());
+            Assertions.assertEquals("DURGAPUR", patientRecord.getBioData().getUnionName());
+            Assertions.assertEquals("ADITMARI", patientRecord.getBioData().getUpazilaName());
+        } finally {
+            TestDataProvider.cleanUp();
+        }
+    }
+
+    @Test
+    void getPatientRecord_mapsFlatPatientConfirmDiagnosisList() {
+        TestDataProvider.init();
+        TestDataProvider.getStaticMock();
+        try {
+            HouseholdMemberDTO member = new HouseholdMemberDTO();
+            member.setId("107");
+            member.setName("Hasan Zalil");
+
+            PatientDetailsDTO patientDetails = new PatientDetailsDTO();
+            patientDetails.setFirstName("Hasan Zalil");
+            patientDetails.setPatientReference("833858");
+            patientDetails.setPatientConfirmDiagnosis(List.of("dmType2", "Hypertension"));
+
+            when(fhirServiceApiInterface.getHouseholdMemberById(anyString(), anyString(), any()))
+                    .thenReturn(member);
+            when(fhirServiceApiInterface.searchPatientDetails(anyString(), anyString(), any()))
+                    .thenReturn(patientDetails);
+            when(fhirServiceApiInterface.getMemberAssessmentHistory(anyString(), anyString(), any()))
+                    .thenReturn(List.of());
+            when(followUpService.getFollowUpsByMemberId("107")).thenReturn(List.of());
+
+            TeleSupportPatientRecordDTO patientRecord = teleSupportService.getPatientRecord(107L, Constants.OVERDUE);
+
+            Assertions.assertEquals("dmType2, Hypertension", patientRecord.getBioData().getDiagnosis());
+            Assertions.assertEquals(List.of("dmType2", "Hypertension"),
+                    patientRecord.getBioData().getPatientConfirmDiagnosis());
+        } finally {
+            TestDataProvider.cleanUp();
+        }
+    }
+
+    @Test
+    void getPatientRecord_mergesConfirmDiagnosisAndVitalsFromGetPatientDetails() {
+        TestDataProvider.init();
+        TestDataProvider.getStaticMock();
+        try {
+            HouseholdMemberDTO member = new HouseholdMemberDTO();
+            member.setId("830");
+            member.setName("Aftab");
+            member.setGender("female");
+            member.setPatientId("832");
+            member.setPhoneNumber("01982338023");
+            member.setVillageId("5");
+            member.setSubVillageId(14L);
+
+            // searchPatientDetails omits status-condition diagnosis and bio metrics.
+            PatientDetailsDTO searchDetails = new PatientDetailsDTO();
+            searchDetails.setFirstName("Aftab");
+            searchDetails.setGender("female");
+            searchDetails.setPhoneNumber("01982338023");
+            searchDetails.setEnrollmentAt("2026-07-19T22:53:54");
+            searchDetails.setPatientReference("832");
+
+            PatientDetailsDTO enrolledDetails = new PatientDetailsDTO();
+            enrolledDetails.setId("832");
+            enrolledDetails.setPatientReference("832");
+            enrolledDetails.setPatientConfirmDiagnosis(List.of("Hypertension"));
+            enrolledDetails.setHeight(155.0);
+            enrolledDetails.setWeight(55.0);
+            enrolledDetails.setBmi(22.22);
+
+            VillageDTO village = new VillageDTO();
+            village.setId(5L);
+            village.setName("DURGAPUR");
+            village.setChiefdomId(7L);
+            village.setCountryId(1L);
+            ChiefdomDTO upazila = new ChiefdomDTO();
+            upazila.setName("ADITMARI");
+            SubVillageDTO subVillage = new SubVillageDTO();
+            subVillage.setId(14L);
+            subVillage.setName("DAKADUKA-00");
+
+            when(fhirServiceApiInterface.getHouseholdMemberById(anyString(), anyString(), any()))
+                    .thenReturn(member);
+            when(fhirServiceApiInterface.searchPatientDetails(anyString(), anyString(), any()))
+                    .thenReturn(searchDetails);
+            when(fhirServiceApiInterface.getPatientDetails(anyString(), anyString(), any()))
+                    .thenReturn(enrolledDetails);
+            when(fhirServiceApiInterface.getMemberAssessmentHistory(anyString(), anyString(), any()))
+                    .thenReturn(List.of());
+            when(followUpService.getFollowUpsByMemberId("830")).thenReturn(List.of());
+            when(adminServiceApiInterface.getVillageByIds(anyString(), anyString(), any()))
+                    .thenReturn(List.of(village));
+            when(adminServiceApiInterface.getChiefdomsByIds(anyString(), any(), any(), any()))
+                    .thenReturn(List.of(upazila));
+            when(adminServiceApiInterface.getSubVillagesByVillageIds(anyString(), anyString(), any()))
+                    .thenReturn(Map.of(5L, List.of(subVillage)));
+
+            TeleSupportPatientRecordDTO patientRecord = teleSupportService.getPatientRecord(830L, Constants.OVERDUE);
+
+            Assertions.assertEquals("Hypertension", patientRecord.getBioData().getDiagnosis());
+            Assertions.assertEquals(List.of("Hypertension"),
+                    patientRecord.getBioData().getPatientConfirmDiagnosis());
+            Assertions.assertEquals(155.0, patientRecord.getBioData().getHeight());
+            Assertions.assertEquals(55.0, patientRecord.getBioData().getWeight());
+            Assertions.assertEquals(22.22, patientRecord.getBioData().getBmi());
+
+            ArgumentCaptor<PatientDTO> patientCaptor = ArgumentCaptor.forClass(PatientDTO.class);
+            verify(fhirServiceApiInterface).getPatientDetails(anyString(), anyString(), patientCaptor.capture());
+            Assertions.assertEquals("832", patientCaptor.getValue().getPatientId());
+        } finally {
+            TestDataProvider.cleanUp();
+        }
+    }
+
+    @Test
+    void getPatientRecord_prefersSubVillageIdOverCorruptAddressCity() {
+        TestDataProvider.init();
+        TestDataProvider.getStaticMock();
+        try {
+            HouseholdMemberDTO member = new HouseholdMemberDTO();
+            member.setId("830");
+            member.setName("Aftab");
+            member.setGender("female");
+            // Address.city wrongly stores upazila for some enrolled members.
+            member.setSubVillage("ADITMARI");
+            member.setSubVillageId(99L);
+            member.setVillageId("42");
+
+            PatientDetailsDTO patientDetails = new PatientDetailsDTO();
+            patientDetails.setFirstName("Aftab");
+            patientDetails.setPatientReference("Patient/xyz");
+
+            VillageDTO village = new VillageDTO();
+            village.setId(42L);
+            village.setName("DURGAPUR");
+            village.setChiefdomId(7L);
+            village.setCountryId(1L);
+            ChiefdomDTO upazila = new ChiefdomDTO();
+            upazila.setName("ADITMARI");
+            SubVillageDTO subVillage = new SubVillageDTO();
+            subVillage.setId(99L);
+            subVillage.setName("DAKADUKA-00");
+
+            when(fhirServiceApiInterface.getHouseholdMemberById(anyString(), anyString(), any()))
+                    .thenReturn(member);
+            when(fhirServiceApiInterface.searchPatientDetails(anyString(), anyString(), any()))
+                    .thenReturn(patientDetails);
+            when(fhirServiceApiInterface.getMemberAssessmentHistory(anyString(), anyString(), any()))
+                    .thenReturn(List.of());
+            when(followUpService.getFollowUpsByMemberId("830")).thenReturn(List.of());
+            when(adminServiceApiInterface.getVillageByIds(anyString(), anyString(), any()))
+                    .thenReturn(List.of(village));
+            when(adminServiceApiInterface.getChiefdomsByIds(anyString(), any(), any(), any()))
+                    .thenReturn(List.of(upazila));
+            when(adminServiceApiInterface.getSubVillagesByVillageIds(anyString(), anyString(), any()))
+                    .thenReturn(Map.of(42L, List.of(subVillage)));
+
+            TeleSupportPatientRecordDTO patientRecord = teleSupportService.getPatientRecord(830L, Constants.OVERDUE);
+
+            Assertions.assertEquals("DAKADUKA-00", patientRecord.getBioData().getVillageName());
+            Assertions.assertEquals("DURGAPUR", patientRecord.getBioData().getUnionName());
+            Assertions.assertEquals("ADITMARI", patientRecord.getBioData().getUpazilaName());
+        } finally {
+            TestDataProvider.cleanUp();
+        }
+    }
+
+    @Test
+    void getPatientRecord_screenedType_omitsLastVisitDateEvenWhenHistoryExists() {
+        TestDataProvider.init();
+        TestDataProvider.getStaticMock();
+        try {
+            HouseholdMemberDTO member = new HouseholdMemberDTO();
+            member.setId("378");
+            member.setName("Gagan Khan");
+            member.setGender("male");
+            member.setSubVillage("DAKADUKA-00");
+            member.setVillageId("42");
+
+            PatientDetailsDTO patientDetails = new PatientDetailsDTO();
+            patientDetails.setFirstName("Gagan");
+            patientDetails.setLastName("Khan");
+
+            AssessmentHistoryItemDTO screening = new AssessmentHistoryItemDTO();
+            screening.setServiceProvided("SCREENED");
+            screening.setVisitDate(new Date());
+            screening.setObservations(Map.of("bp", "221/88", "bg", "25"));
+
+            VillageDTO village = new VillageDTO();
+            village.setId(42L);
+            village.setName("DURGAPUR");
+            village.setChiefdomId(7L);
+            village.setCountryId(1L);
+            ChiefdomDTO upazila = new ChiefdomDTO();
+            upazila.setName("ADITMARI");
+
+            when(fhirServiceApiInterface.getHouseholdMemberById(anyString(), anyString(), any()))
+                    .thenReturn(member);
+            when(fhirServiceApiInterface.searchPatientDetails(anyString(), anyString(), any()))
+                    .thenReturn(patientDetails);
+            when(fhirServiceApiInterface.getMemberAssessmentHistory(anyString(), anyString(), any()))
+                    .thenReturn(List.of(screening));
+            when(followUpService.getFollowUpsByMemberId("378")).thenReturn(List.of());
+            when(adminServiceApiInterface.getVillageByIds(anyString(), anyString(), any()))
+                    .thenReturn(List.of(village));
+            when(adminServiceApiInterface.getChiefdomsByIds(anyString(), any(), any(), any()))
+                    .thenReturn(List.of(upazila));
+
+            TeleSupportPatientRecordDTO patientRecord = teleSupportService.getPatientRecord(378L, Constants.SCREENED);
+
+            Assertions.assertNull(patientRecord.getBioData().getLastVisitDate());
+            Assertions.assertEquals("DAKADUKA-00", patientRecord.getBioData().getVillageName());
+            Assertions.assertEquals("DURGAPUR", patientRecord.getBioData().getUnionName());
+            Assertions.assertEquals("ADITMARI", patientRecord.getBioData().getUpazilaName());
         } finally {
             TestDataProvider.cleanUp();
         }
@@ -340,7 +629,7 @@ class TeleSupportServiceImplTest {
                     .thenReturn(List.of(visitShell));
             when(followUpService.getFollowUpsByMemberId("105")).thenReturn(List.of());
 
-            TeleSupportPatientRecordDTO patientRecord = teleSupportService.getPatientRecord(105L);
+            TeleSupportPatientRecordDTO patientRecord = teleSupportService.getPatientRecord(105L, Constants.SCREENED);
 
             Assertions.assertTrue(patientRecord.getLastTenClinicalInformation().isEmpty());
         } finally {

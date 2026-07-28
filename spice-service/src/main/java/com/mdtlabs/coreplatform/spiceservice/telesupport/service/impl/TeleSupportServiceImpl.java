@@ -19,6 +19,7 @@ import com.mdtlabs.coreplatform.commonservice.common.CommonUtil;
 import com.mdtlabs.coreplatform.commonservice.common.exception.BadRequestException;
 import com.mdtlabs.coreplatform.commonservice.common.exception.DataNotFoundException;
 import com.mdtlabs.coreplatform.commonservice.common.logger.Logger;
+import com.mdtlabs.coreplatform.commonservice.common.model.dto.SubVillageDTO;
 import com.mdtlabs.coreplatform.commonservice.common.model.dto.UserFhirSummaryDTO;
 import com.mdtlabs.coreplatform.commonservice.common.model.dto.VillageDTO;
 import com.mdtlabs.coreplatform.commonservice.common.model.entity.HealthFacility;
@@ -28,6 +29,8 @@ import com.mdtlabs.coreplatform.spiceservice.apiinterface.FhirServiceApiInterfac
 import com.mdtlabs.coreplatform.spiceservice.apiinterface.UserServiceApiInterface;
 import com.mdtlabs.coreplatform.spiceservice.common.Constants;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.AssessmentHistoryItemDTO;
+import com.mdtlabs.coreplatform.spiceservice.common.dto.ConfirmDiagnosisDTO;
+import com.mdtlabs.coreplatform.spiceservice.common.dto.DiagnosisDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.FollowUpDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.FollowUpDetailDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.HouseholdMemberDTO;
@@ -103,7 +106,7 @@ public class TeleSupportServiceImpl implements TeleSupportService {
     }
 
     @Override
-    public TeleSupportPatientRecordDTO getPatientRecord(Long patientTrackId) {
+    public TeleSupportPatientRecordDTO getPatientRecord(Long patientTrackId, String followUpType) {
         if (Objects.isNull(patientTrackId)) {
             throw new BadRequestException(3000);
         }
@@ -115,18 +118,30 @@ public class TeleSupportServiceImpl implements TeleSupportService {
 
         CompletableFuture<PatientDetailsDTO> patientDetailsFuture = CompletableFuture.supplyAsync(
                 () -> fetchPatientDetails(memberId, authToken, client));
+        // Same source as /patient/patientDetails — includes patient-status confirm diagnosis + vitals.
+        CompletableFuture<PatientDetailsDTO> enrolledDetailsFuture = CompletableFuture.supplyAsync(
+                () -> fetchEnrolledPatientDetails(member, null, authToken, client));
         CompletableFuture<List<AssessmentHistoryItemDTO>> assessmentHistoryFuture = CompletableFuture.supplyAsync(
                 () -> fetchAssessmentHistory(memberId, authToken, client));
         CompletableFuture<List<TeleSupportCallInfoDTO>> callsFuture = CompletableFuture.supplyAsync(
                 () -> buildLastTenCalls(memberId));
 
-        PatientDetailsDTO patientDetails = patientDetailsFuture.join();
+        PatientDetailsDTO searchDetails = patientDetailsFuture.join();
+        PatientDetailsDTO enrolledDetails = enrolledDetailsFuture.join();
+        if (Objects.isNull(enrolledDetails)
+                && Objects.isNull(resolvePatientIdForDetails(member, null))
+                && Objects.nonNull(resolvePatientIdForDetails(member, searchDetails))) {
+            // Member omitted patientId; search returned patientReference — fetch enrolled details once.
+            enrolledDetails = fetchEnrolledPatientDetails(member, searchDetails, authToken, client);
+        }
+        PatientDetailsDTO patientDetails = mergePatientDetails(searchDetails, enrolledDetails);
         List<AssessmentHistoryItemDTO> assessmentHistory = assessmentHistoryFuture.join();
         List<TeleSupportCallInfoDTO> calls = callsFuture.join();
+        enrichConfirmDiagnosis(patientDetails, member, authToken, client);
         Map<String, List<String>> medicationsByEncounter = buildMedicationsByEncounter(member, patientDetails);
 
         TeleSupportPatientRecordDTO patientRecord = new TeleSupportPatientRecordDTO();
-        patientRecord.setBioData(buildBioData(member, patientDetails, assessmentHistory, authToken, client));
+        patientRecord.setBioData(buildBioData(member, patientDetails, assessmentHistory, followUpType, authToken, client));
         patientRecord.setLastTenClinicalInformation(buildLastTenClinical(assessmentHistory, medicationsByEncounter));
         patientRecord.setLastTenCallInformation(calls);
         return patientRecord;
@@ -153,6 +168,114 @@ public class TeleSupportServiceImpl implements TeleSupportService {
             Logger.logError("Failed to fetch patient details for tele support memberId=" + memberId, exception);
             return null;
         }
+    }
+
+    /**
+     * Loads enrolled patient details via the same FHIR {@code /patient/patientDetails} path used by
+     * the mobile patientDetails API. That path reads patient-status Conditions (e.g. Hypertension)
+     * that {@code searchPatientDetails} / confirm-diagnosis enrichment do not.
+     */
+    private PatientDetailsDTO fetchEnrolledPatientDetails(HouseholdMemberDTO member,
+            PatientDetailsDTO searchDetails, String authToken, String client) {
+        String patientId = resolvePatientIdForDetails(member, searchDetails);
+        if (Objects.isNull(patientId) || patientId.isBlank()) {
+            return null;
+        }
+        try {
+            PatientDTO patientDTO = new PatientDTO();
+            patientDTO.setPatientId(patientId);
+            return fhirServiceApiInterface.getPatientDetails(authToken, client, patientDTO);
+        } catch (Exception exception) {
+            Logger.logError("Failed to fetch enrolled patient details for tele support patientId=" + patientId,
+                    exception);
+            return null;
+        }
+    }
+
+    /**
+     * Prefer search-based NCD details for screening/assessment fields; fill gaps (especially
+     * {@code patientConfirmDiagnosis} and bio metrics) from enrolled {@code getPatientDetails}.
+     */
+    private PatientDetailsDTO mergePatientDetails(PatientDetailsDTO searchDetails,
+            PatientDetailsDTO enrolledDetails) {
+        if (Objects.isNull(enrolledDetails)) {
+            return searchDetails;
+        }
+        if (Objects.isNull(searchDetails)) {
+            return enrolledDetails;
+        }
+        mergeMissingClinicalFields(searchDetails, enrolledDetails);
+        return searchDetails;
+    }
+
+    private void mergeMissingClinicalFields(PatientDetailsDTO target, PatientDetailsDTO source) {
+        mergeMissingDiagnosisFields(target, source);
+        mergeMissingVitalFields(target, source);
+        mergeMissingReferenceFields(target, source);
+        if (Objects.isNull(target.getPatientHealthHistory())
+                && Objects.nonNull(source.getPatientHealthHistory())) {
+            target.setPatientHealthHistory(source.getPatientHealthHistory());
+        }
+    }
+
+    private void mergeMissingDiagnosisFields(PatientDetailsDTO target, PatientDetailsDTO source) {
+        if (isBlankDiagnosisList(target.getPatientConfirmDiagnosis())
+                && !isBlankDiagnosisList(source.getPatientConfirmDiagnosis())) {
+            target.setPatientConfirmDiagnosis(source.getPatientConfirmDiagnosis());
+        }
+        if (Objects.isNull(target.getConfirmDiagnosis()) && Objects.nonNull(source.getConfirmDiagnosis())) {
+            target.setConfirmDiagnosis(source.getConfirmDiagnosis());
+        }
+    }
+
+    private void mergeMissingVitalFields(PatientDetailsDTO target, PatientDetailsDTO source) {
+        if (Objects.isNull(target.getHeight())) {
+            target.setHeight(source.getHeight());
+        }
+        if (Objects.isNull(target.getWeight())) {
+            target.setWeight(source.getWeight());
+        }
+        if (Objects.isNull(target.getBmi())) {
+            target.setBmi(source.getBmi());
+        }
+        if (Objects.isNull(target.getLastReviewDate())) {
+            target.setLastReviewDate(source.getLastReviewDate());
+        }
+        if (Objects.isNull(target.getNextMedicalReviewDate())) {
+            target.setNextMedicalReviewDate(source.getNextMedicalReviewDate());
+        }
+    }
+
+    private void mergeMissingReferenceFields(PatientDetailsDTO target, PatientDetailsDTO source) {
+        if (Objects.isNull(target.getEnrollmentAt()) || target.getEnrollmentAt().isBlank()) {
+            target.setEnrollmentAt(source.getEnrollmentAt());
+        }
+        if (Objects.isNull(target.getPatientReference()) || target.getPatientReference().isBlank()) {
+            target.setPatientReference(firstNonBlank(source.getPatientReference(), source.getId()));
+        }
+    }
+
+    private boolean isBlankDiagnosisList(List<String> diagnoses) {
+        return Objects.isNull(diagnoses) || diagnoses.isEmpty();
+    }
+
+    private String resolvePatientIdForDetails(HouseholdMemberDTO member, PatientDetailsDTO patientDetails) {
+        if (Objects.nonNull(member)) {
+            String memberPatientId = firstNonBlankStripped(member.getPatientId(), member.getPatientReference());
+            if (Objects.nonNull(memberPatientId)) {
+                return memberPatientId;
+            }
+        }
+        if (Objects.nonNull(patientDetails)) {
+            return firstNonBlankStripped(patientDetails.getPatientReference(), patientDetails.getId(),
+                    patientDetails.getPatientId());
+        }
+        return null;
+    }
+
+    private String firstNonBlankStripped(String... values) {
+        String value = firstNonBlank(values);
+        return Objects.nonNull(value) ? stripResourcePrefix(value) : null;
     }
 
     /**
@@ -255,11 +378,12 @@ public class TeleSupportServiceImpl implements TeleSupportService {
     }
 
     private TeleSupportBioDataDTO buildBioData(HouseholdMemberDTO member, PatientDetailsDTO patientDetails,
-            List<AssessmentHistoryItemDTO> assessmentHistory, String authToken, String client) {
+            List<AssessmentHistoryItemDTO> assessmentHistory, String followUpType, String authToken, String client) {
         TeleSupportBioDataDTO bioData = new TeleSupportBioDataDTO();
         applyDemographics(bioData, member, patientDetails);
         applyLocation(bioData, member, patientDetails, authToken, client);
-        applyClinicalSummary(bioData, patientDetails);
+        applyClinicalSummary(bioData, patientDetails, followUpType);
+        enrichLastVisitDateFromAssessmentHistory(bioData, assessmentHistory, followUpType);
         applyLatestScreening(bioData, patientDetails, assessmentHistory);
         enrichBioMetricsFromAssessmentHistory(bioData, assessmentHistory);
         ensureBmiFromHeightAndWeight(bioData);
@@ -301,89 +425,331 @@ public class TeleSupportServiceImpl implements TeleSupportService {
         }
     }
 
+    /**
+     * BD display labels: entity sub-village → {@code villageName}, entity village → {@code unionName},
+     * entity chiefdom → {@code upazilaName}.
+     * Member {@code villageId} is the parent village (FHIR union-id); {@code subVillage} is the UI village.
+     */
     private void applyLocation(TeleSupportBioDataDTO bioData, HouseholdMemberDTO member,
-            PatientDetailsDTO patientDetails, String authToken, String client) {
-        String villageName = Objects.nonNull(patientDetails) && Objects.nonNull(patientDetails.getVillage())
-                ? patientDetails.getVillage()
-                : member.getVillage();
-        if (Objects.nonNull(member.getOtherVillage()) && !member.getOtherVillage().isBlank()) {
-            villageName = Objects.nonNull(villageName) && !villageName.isBlank()
-                    ? villageName + " - " + member.getOtherVillage()
-                    : member.getOtherVillage();
-        }
-        bioData.setVillageName(villageName);
-        resolveUnionAndUpazila(bioData, member, patientDetails, authToken, client);
-    }
-
-    private void resolveUnionAndUpazila(TeleSupportBioDataDTO bioData, HouseholdMemberDTO member,
             PatientDetailsDTO patientDetails, String authToken, String client) {
         try {
             Long tenantId = CommonUtil.getTenantId();
-            CompletableFuture<String> upazilaFuture = CompletableFuture.supplyAsync(
-                    () -> fetchUpazilaName(authToken, tenantId));
-            CompletableFuture<String> unionFuture = CompletableFuture.supplyAsync(
-                    () -> fetchUnionName(authToken, client, member, patientDetails));
-            String upazilaName = upazilaFuture.join();
-            String unionName = unionFuture.join();
-            if (Objects.nonNull(upazilaName)) {
-                bioData.setUpazilaName(upazilaName);
+            GeoLocation geoLocation = fetchGeoLocation(authToken, client, tenantId, member, patientDetails);
+            if (Objects.nonNull(geoLocation.villageName()) && !geoLocation.villageName().isBlank()) {
+                bioData.setVillageName(geoLocation.villageName());
             }
-            if (Objects.nonNull(unionName)) {
-                bioData.setUnionName(unionName);
+            if (Objects.nonNull(geoLocation.unionName()) && !geoLocation.unionName().isBlank()) {
+                bioData.setUnionName(geoLocation.unionName());
+            }
+            if (Objects.nonNull(geoLocation.upazilaName()) && !geoLocation.upazilaName().isBlank()) {
+                bioData.setUpazilaName(geoLocation.upazilaName());
             }
         } catch (Exception exception) {
-            // Location enrichment is best-effort; core patient data must still return.
-            Logger.logError("Failed to resolve union/upazila for tele support patient record", exception);
+            Logger.logError("Failed to resolve location for tele support patient record", exception);
         }
     }
 
-    private String fetchUpazilaName(String authToken, Long tenantId) {
+    private GeoLocation fetchGeoLocation(String authToken, String client, Long tenantId,
+            HouseholdMemberDTO member, PatientDetailsDTO patientDetails) {
+        Long villageId = resolveVillageId(member, patientDetails);
+        Long subVillageId = resolveSubVillageId(member, patientDetails);
+
+        String unionName = null;
+        String upazilaName = null;
+        if (Objects.nonNull(villageId)) {
+            List<VillageDTO> villages = adminServiceApiInterface.getVillageByIds(authToken, client, List.of(villageId));
+            if (Objects.nonNull(villages) && !villages.isEmpty()) {
+                VillageDTO village = villages.get(Constants.ZERO);
+                unionName = village.getName();
+                upazilaName = fetchChiefdomName(authToken, tenantId, village.getCountryId(), village.getChiefdomId());
+            }
+        }
+        if (Objects.isNull(upazilaName) || upazilaName.isBlank()) {
+            upazilaName = fetchUpazilaNameFromHealthFacility(authToken, tenantId);
+        }
+
+        String villageName = resolveVillageDisplayName(authToken, client, member, villageId, subVillageId,
+                unionName, upazilaName);
+        return new GeoLocation(villageName, unionName, upazilaName);
+    }
+
+    private Long resolveVillageId(HouseholdMemberDTO member, PatientDetailsDTO patientDetails) {
+        Long villageId = parseLong(member.getVillageId());
+        if (Objects.isNull(villageId) && Objects.nonNull(patientDetails)
+                && Objects.nonNull(patientDetails.getVillageId())) {
+            return parseLong(patientDetails.getVillageId());
+        }
+        return villageId;
+    }
+
+    private Long resolveSubVillageId(HouseholdMemberDTO member, PatientDetailsDTO patientDetails) {
+        Long subVillageId = member.getSubVillageId();
+        if (Objects.isNull(subVillageId) && Objects.nonNull(patientDetails)) {
+            return parseLong(patientDetails.getSubVillageId());
+        }
+        return subVillageId;
+    }
+
+    private String resolveVillageDisplayName(String authToken, String client, HouseholdMemberDTO member,
+            Long villageId, Long subVillageId, String unionName, String upazilaName) {
+        String villageName = null;
+        if (Objects.nonNull(subVillageId) && Objects.nonNull(villageId)) {
+            villageName = fetchSubVillageName(authToken, client, villageId, subVillageId);
+        }
+        if (Objects.isNull(villageName) || villageName.isBlank()) {
+            villageName = firstNonBlank(member.getSubVillage());
+        }
+        villageName = sanitizeVillageName(villageName, unionName, upazilaName);
+        return appendOtherVillage(villageName, member.getOtherVillage());
+    }
+
+    private String appendOtherVillage(String villageName, String otherVillage) {
+        if (Objects.isNull(otherVillage) || otherVillage.isBlank()) {
+            return villageName;
+        }
+        if (Objects.nonNull(villageName) && !villageName.isBlank()) {
+            return villageName + " - " + otherVillage;
+        }
+        return otherVillage;
+    }
+
+    /**
+     * Drops address.city fallbacks that merely repeat union/upazila labels.
+     */
+    private String sanitizeVillageName(String villageName, String unionName, String upazilaName) {
+        if (Objects.isNull(villageName) || villageName.isBlank()) {
+            return null;
+        }
+        if (equalsIgnoreCaseTrimmed(villageName, upazilaName) || equalsIgnoreCaseTrimmed(villageName, unionName)) {
+            return null;
+        }
+        return villageName;
+    }
+
+    private boolean equalsIgnoreCaseTrimmed(String left, String right) {
+        if (Objects.isNull(left) || Objects.isNull(right)) {
+            return false;
+        }
+        return left.trim().equalsIgnoreCase(right.trim());
+    }
+
+    private String fetchSubVillageName(String authToken, String client, Long villageId, Long subVillageId) {
+        try {
+            Map<Long, List<SubVillageDTO>> subVillagesByVillage = adminServiceApiInterface.getSubVillagesByVillageIds(
+                    authToken, client, List.of(villageId));
+            if (Objects.isNull(subVillagesByVillage) || subVillagesByVillage.isEmpty()) {
+                return null;
+            }
+            List<SubVillageDTO> subVillages = subVillagesByVillage.get(villageId);
+            if (Objects.isNull(subVillages) || subVillages.isEmpty()) {
+                return null;
+            }
+            return subVillages.stream()
+                    .filter(subVillage -> Objects.equals(subVillageId, subVillage.getId()))
+                    .map(SubVillageDTO::getName)
+                    .filter(name -> Objects.nonNull(name) && !name.isBlank())
+                    .findFirst()
+                    .orElse(null);
+        } catch (Exception exception) {
+            Logger.logError("Failed to resolve sub-village name for villageId=" + villageId, exception);
+            return null;
+        }
+    }
+
+    private String fetchChiefdomName(String authToken, Long tenantId, Long countryId, Long chiefdomId) {
+        if (Objects.isNull(tenantId) || Objects.isNull(countryId) || Objects.isNull(chiefdomId)) {
+            return null;
+        }
+        try {
+            List<ChiefdomDTO> chiefdoms = adminServiceApiInterface.getChiefdomsByIds(
+                    authToken, tenantId, countryId, List.of(chiefdomId));
+            if (Objects.isNull(chiefdoms) || chiefdoms.isEmpty()) {
+                return null;
+            }
+            return chiefdoms.get(Constants.ZERO).getName();
+        } catch (Exception exception) {
+            Logger.logError("Failed to resolve chiefdom/upazila name for chiefdomId=" + chiefdomId, exception);
+            return null;
+        }
+    }
+
+    /**
+     * Fallback when patient village→chiefdom cannot be resolved: use the logged-in facility's chiefdom
+     * (BD upazila), never the facility display name.
+     */
+    private String fetchUpazilaNameFromHealthFacility(String authToken, Long tenantId) {
         if (Objects.isNull(tenantId)) {
             return null;
         }
         HealthFacility healthFacility = adminServiceApiInterface.getHealthFacilitiy(authToken, tenantId, tenantId);
-        return Objects.nonNull(healthFacility) ? healthFacility.getName() : null;
+        if (Objects.isNull(healthFacility) || Objects.isNull(healthFacility.getChiefdom())) {
+            return null;
+        }
+        return healthFacility.getChiefdom().getName();
     }
 
-    private String fetchUnionName(String authToken, String client, HouseholdMemberDTO member,
-            PatientDetailsDTO patientDetails) {
-        Long villageId = parseLong(member.getVillageId());
-        if (Objects.isNull(villageId) && Objects.nonNull(patientDetails)
-                && Objects.nonNull(patientDetails.getVillageId())) {
-            villageId = parseLong(patientDetails.getVillageId());
-        }
-        if (Objects.isNull(villageId)) {
+    private String firstNonBlank(String... values) {
+        if (Objects.isNull(values)) {
             return null;
         }
-        List<VillageDTO> villages = adminServiceApiInterface.getVillageByIds(authToken, client, List.of(villageId));
-        if (Objects.isNull(villages) || villages.isEmpty()) {
-            return null;
+        for (String value : values) {
+            if (Objects.nonNull(value) && !value.isBlank()) {
+                return value;
+            }
         }
-        VillageDTO village = villages.get(Constants.ZERO);
-        if (Objects.isNull(village.getChiefdomId()) || Objects.isNull(village.getCountryId())) {
-            return null;
-        }
-        List<ChiefdomDTO> chiefdoms = adminServiceApiInterface.getChiefdomsByIds(
-                authToken, CommonUtil.getTenantId(), village.getCountryId(), List.of(village.getChiefdomId()));
-        if (Objects.isNull(chiefdoms) || chiefdoms.isEmpty()) {
-            return null;
-        }
-        return chiefdoms.get(Constants.ZERO).getName();
+        return null;
     }
 
-    private void applyClinicalSummary(TeleSupportBioDataDTO bioData, PatientDetailsDTO patientDetails) {
+    private void applyClinicalSummary(TeleSupportBioDataDTO bioData, PatientDetailsDTO patientDetails,
+            String followUpType) {
         if (Objects.isNull(patientDetails)) {
             return;
         }
         bioData.setHeight(patientDetails.getHeight());
         bioData.setWeight(patientDetails.getWeight());
         bioData.setBmi(patientDetails.getBmi());
-        bioData.setLastVisitDate(patientDetails.getLastReviewDate());
+        if (shouldIncludeLastVisitDate(followUpType)) {
+            bioData.setLastVisitDate(patientDetails.getLastReviewDate());
+        }
         bioData.setNextVisitDate(patientDetails.getNextMedicalReviewDate());
-        bioData.setDiagnosis(formatDiagnosis(patientDetails.getPatientConfirmDiagnosis()));
+        bioData.setDiagnosis(resolveDiagnosis(patientDetails));
+        bioData.setPatientConfirmDiagnosis(resolveConfirmDiagnosisList(patientDetails));
         bioData.setCvdRisk(formatCvdRisk(patientDetails.getCvdRiskScore(), patientDetails.getCvdRiskLevel()));
         bioData.setReferredReason(formatReferredReason(patientDetails.getReferredReasons()));
         bioData.setEnrolledDate(parseEnrollmentDate(patientDetails.getEnrollmentAt()));
+    }
+
+    /**
+     * SCREENED / REFERRED cards must not show last visit date. For enrolled tele-support types,
+     * fall back to the newest medical-review encounter when {@code lastReviewDate} is absent.
+     */
+    private void enrichLastVisitDateFromAssessmentHistory(TeleSupportBioDataDTO bioData,
+            List<AssessmentHistoryItemDTO> assessmentHistory, String followUpType) {
+        if (!shouldIncludeLastVisitDate(followUpType)) {
+            bioData.setLastVisitDate(null);
+            return;
+        }
+        if (Objects.nonNull(bioData.getLastVisitDate()) || Objects.isNull(assessmentHistory)
+                || assessmentHistory.isEmpty()) {
+            return;
+        }
+        assessmentHistory.stream()
+                .filter(item -> isClinicalReviewEncounter(item.getServiceProvided()))
+                .max(Comparator.comparing(AssessmentHistoryItemDTO::getVisitDate,
+                        Comparator.nullsLast(Comparator.naturalOrder())))
+                .map(AssessmentHistoryItemDTO::getVisitDate)
+                .ifPresent(bioData::setLastVisitDate);
+    }
+
+    private boolean shouldIncludeLastVisitDate(String followUpType) {
+        if (Objects.isNull(followUpType) || followUpType.isBlank()) {
+            return true;
+        }
+        return !(Constants.SCREENED.equalsIgnoreCase(followUpType)
+                || Constants.REFERRED.equalsIgnoreCase(followUpType)
+                || "REFERRED".equalsIgnoreCase(followUpType));
+    }
+
+    /**
+     * Prefer the flat {@code patientConfirmDiagnosis} list; otherwise use display names from
+     * {@code confirmDiagnosis.diagnosis} maps that {@code searchPatientDetails} already returns.
+     */
+    private String resolveDiagnosis(PatientDetailsDTO patientDetails) {
+        return formatDiagnosis(resolveConfirmDiagnosisList(patientDetails));
+    }
+
+    /**
+     * Same preference order as {@link #resolveDiagnosis}: flat list first, then confirm-diagnosis maps.
+     */
+    private List<String> resolveConfirmDiagnosisList(PatientDetailsDTO patientDetails) {
+        if (Objects.nonNull(patientDetails.getPatientConfirmDiagnosis())
+                && !patientDetails.getPatientConfirmDiagnosis().isEmpty()) {
+            return patientDetails.getPatientConfirmDiagnosis();
+        }
+        ConfirmDiagnosisDTO confirmDiagnosis = patientDetails.getConfirmDiagnosis();
+        if (Objects.isNull(confirmDiagnosis) || Objects.isNull(confirmDiagnosis.getDiagnosis())
+                || confirmDiagnosis.getDiagnosis().isEmpty()) {
+            return List.of();
+        }
+        List<String> diagnosisNames = confirmDiagnosis.getDiagnosis().stream()
+                .map(this::diagnosisDisplayName)
+                .filter(name -> Objects.nonNull(name) && !name.isBlank())
+                .distinct()
+                .toList();
+        return diagnosisNames.isEmpty() ? List.of() : diagnosisNames;
+    }
+
+    private String diagnosisDisplayName(Map<String, String> diagnosis) {
+        if (Objects.isNull(diagnosis) || diagnosis.isEmpty()) {
+            return null;
+        }
+        String name = diagnosis.get(Constants.NAME);
+        if (Objects.nonNull(name) && !name.isBlank()) {
+            return name;
+        }
+        return diagnosis.get("displayValue");
+    }
+
+    /**
+     * When ncd-patientDetails omitted flat diagnosis names, re-fetch confirm diagnosis by patient reference.
+     */
+    private void enrichConfirmDiagnosis(PatientDetailsDTO patientDetails, HouseholdMemberDTO member,
+            String authToken, String client) {
+        if (Objects.isNull(patientDetails) || Objects.nonNull(resolveDiagnosis(patientDetails))) {
+            return;
+        }
+        String patientReference = resolvePatientReference(member, patientDetails);
+        if (Objects.isNull(patientReference) || patientReference.isBlank()) {
+            return;
+        }
+        String patientId = stripResourcePrefix(patientReference);
+        try {
+            RequestDTO diagnosisRequest = new RequestDTO();
+            diagnosisRequest.setPatientReference(patientId);
+            diagnosisRequest.setPatientId(patientId);
+            ConfirmDiagnosisDTO confirmDiagnosis = fhirServiceApiInterface.getPatientDiagnosisDetails(
+                    authToken, client, diagnosisRequest);
+            if (Objects.nonNull(confirmDiagnosis)) {
+                patientDetails.setConfirmDiagnosis(confirmDiagnosis);
+                if (Objects.nonNull(confirmDiagnosis.getDiagnosis()) && !confirmDiagnosis.getDiagnosis().isEmpty()) {
+                    List<String> names = confirmDiagnosis.getDiagnosis().stream()
+                            .map(this::diagnosisDisplayName)
+                            .filter(name -> Objects.nonNull(name) && !name.isBlank())
+                            .distinct()
+                            .toList();
+                    patientDetails.setPatientConfirmDiagnosis(names);
+                }
+            }
+            if (Objects.nonNull(resolveDiagnosis(patientDetails))) {
+                return;
+            }
+            // Fallback: disease-category diagnosis list used by medical-review summary.
+            List<DiagnosisDTO.DiseaseDTO> diseases = fhirServiceApiInterface.getPatientDiagnosis(
+                    authToken, client, diagnosisRequest);
+            if (Objects.isNull(diseases) || diseases.isEmpty()) {
+                return;
+            }
+            List<String> diseaseNames = diseases.stream()
+                    .map(DiagnosisDTO.DiseaseDTO::getDiseaseCategory)
+                    .filter(name -> Objects.nonNull(name) && !name.isBlank())
+                    .distinct()
+                    .toList();
+            if (!diseaseNames.isEmpty()) {
+                patientDetails.setPatientConfirmDiagnosis(diseaseNames);
+            }
+        } catch (Exception exception) {
+            Logger.logError("Failed to enrich diagnosis for tele support patient", exception);
+        }
+    }
+
+    private String stripResourcePrefix(String reference) {
+        if (Objects.isNull(reference) || !reference.contains("/")) {
+            return reference;
+        }
+        return reference.substring(reference.lastIndexOf('/') + 1);
+    }
+
+    private record GeoLocation(String villageName, String unionName, String upazilaName) {
     }
 
     /**

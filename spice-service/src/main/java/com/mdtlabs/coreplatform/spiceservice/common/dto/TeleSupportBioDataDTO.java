@@ -1,6 +1,7 @@
 package com.mdtlabs.coreplatform.spiceservice.common.dto;
 
 import java.util.Date;
+import java.util.List;
 
 import com.fasterxml.jackson.annotation.JsonInclude;
 import lombok.Data;
@@ -33,6 +34,9 @@ public class TeleSupportBioDataDTO {
     private String address;
 
     private String diagnosis;
+
+    /** Confirmed diagnosis labels, same shape as {@code PatientDetailsDTO.patientConfirmDiagnosis}. */
+    private List<String> patientConfirmDiagnosis;
 
     private Date enrolledDate;
 

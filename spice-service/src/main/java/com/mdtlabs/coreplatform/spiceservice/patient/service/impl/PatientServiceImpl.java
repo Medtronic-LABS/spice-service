@@ -19,6 +19,7 @@ import static com.mdtlabs.coreplatform.commonservice.common.Constants.ROLE_PROGR
 import static com.mdtlabs.coreplatform.commonservice.common.Constants.ROLE_FIELD_ORGANIZER;
 
 import com.mdtlabs.coreplatform.commonservice.common.CommonUtil;
+import com.mdtlabs.coreplatform.commonservice.common.util.DateUtil;
 import com.mdtlabs.coreplatform.commonservice.common.annotations.ConfigureAppType;
 import com.mdtlabs.coreplatform.commonservice.common.contexts.UserContextHolder;
 import com.mdtlabs.coreplatform.commonservice.common.contexts.UserSelectedTenantContextHolder;
@@ -126,6 +127,21 @@ public class PatientServiceImpl implements PatientService {
 
     @Value("${app.followup-call-attempts:5}")
     private int followUpCallAttempts;
+
+    @Value("${app.followup.retry-attempts.overdue:3}")
+    private int overdueRetryAttempts;
+
+    @Value("${app.followup.retry-attempts.missed-visit:3}")
+    private int missedVisitRetryAttempts;
+
+    @Value("${app.followup.retry-attempts.lost-to:3}")
+    private int lostToRetryAttempts;
+
+    @Value("${app.followup.retry-attempts.screening:3}")
+    private int screeningRetryAttempts;
+
+    @Value("${app.followup-referral-in-days:2}")
+    private int followupReferralInDays;
 
     public PatientServiceImpl(FhirServiceApiInterface fhirServiceApiInterface, AdminServiceApiInterface adminServiceApiInterface, FollowUpService followUpService, CallRegisterRepository callRegisterRepository, CallRegisterDetailRepository callRegisterDetailRepository, WgsDataRepository wgsDataRepository,
                               PatientTransferRepository patientTransferRepository, PatientStatusService patientStatusService,
@@ -324,8 +340,32 @@ public class PatientServiceImpl implements PatientService {
             response.getData().forEach(this::ensureEncounterIdOnFollowUp);
             enrichFollowUpListWithCallRegister(response, patientRequestDTO.getFollowUpType());
             applyCallRegisterFilters(response, patientRequestDTO);
+            applyReferredDateSince(response.getData(), patientRequestDTO.getFollowUpType());
         }
         return response;
+    }
+
+    /**
+     * Sets {@code referredDateSince} for follow-up list rows:
+     * <ul>
+     *   <li>SCREENED → {@code screeningDateTime}</li>
+     *   <li>OVERDUE / MISSED_VISIT / LTF → {@code nextMedicalReviewDate + followupReferralInDays}</li>
+     * </ul>
+     */
+    private void applyReferredDateSince(List<FollowUpListDTO> followUpList, String followUpType) {
+        if (Constants.SCREENED.equalsIgnoreCase(followUpType)) {
+            followUpList.stream()
+                    .filter(followUp -> Objects.nonNull(followUp.getScreeningDateTime()))
+                    .forEach(followUp -> followUp.setReferredDateSince(
+                            DateUtil.ConvertDateToString(followUp.getScreeningDateTime())));
+            return;
+        }
+        if (isMemberBasedCallRegisterFollowUp(followUpType)) {
+            followUpList.stream()
+                    .filter(followUp -> Objects.nonNull(followUp.getNextMedicalReviewDate()))
+                    .forEach(followUp -> followUp.setReferredDateSince(DateUtil.ConvertDateToString(
+                            DateUtil.addDate(followUp.getNextMedicalReviewDate(), followupReferralInDays))));
+        }
     }
 
     /**
@@ -475,10 +515,10 @@ public class PatientServiceImpl implements PatientService {
             String followUpType) {
         AppointmentType appointmentType = resolveCallRegisterAppointmentType(followUpType);
         if (isMemberBasedCallRegisterFollowUp(followUpType)) {
-            enrichAndExcludeTeleSupportCallRegister(response, appointmentType);
+            enrichAndExcludeTeleSupportCallRegister(response, followUpType, appointmentType);
             return;
         }
-        enrichAndExcludeScreenedOrReferredCallRegister(response);
+        enrichAndExcludeScreenedOrReferredCallRegister(response, followUpType);
     }
 
     private boolean isMemberBasedCallRegisterFollowUp(String followUpType) {
@@ -503,7 +543,7 @@ public class PatientServiceImpl implements PatientService {
      * reappear on the list.
      */
     private void enrichAndExcludeTeleSupportCallRegister(ResponseListDTO<FollowUpListDTO> response,
-            AppointmentType appointmentType) {
+            String followUpType, AppointmentType appointmentType) {
         List<FollowUpListDTO> followUpList = response.getData();
         List<String> encounterIds = followUpList.stream()
                 .map(FollowUpListDTO::getEncounterId)
@@ -529,50 +569,50 @@ public class PatientServiceImpl implements PatientService {
             candidates.addAll(callRegisterRepository
                     .findByMemberIdInAndTypeAndIsDeletedFalseAndIsCompletedFalse(memberIds, appointmentType));
         }
-        if (candidates.isEmpty()) {
-            return;
+        if (!candidates.isEmpty()) {
+            Map<Long, CallRegister> uniqueById = new LinkedHashMap<>();
+            candidates.forEach(callRegister -> {
+                if (Objects.nonNull(callRegister.getId())) {
+                    uniqueById.putIfAbsent(callRegister.getId(), callRegister);
+                }
+            });
+            List<CallRegister> uniqueCandidates = new ArrayList<>(uniqueById.values());
+            List<CallRegister> incompleteCandidates = uniqueCandidates.stream()
+                    .filter(callRegister -> !Boolean.TRUE.equals(callRegister.getIsCompleted()))
+                    .toList();
+            List<CallRegister> completedCandidates = uniqueCandidates.stream()
+                    .filter(callRegister -> Boolean.TRUE.equals(callRegister.getIsCompleted()))
+                    .toList();
+
+            followUpList.forEach(followUp -> {
+                CallRegister callRegister = pickBestTeleSupportCallRegister(followUp, incompleteCandidates);
+                if (Objects.nonNull(callRegister)) {
+                    applyCallRegisterToFollowUp(followUp, callRegister, followUpType);
+                }
+            });
+
+            if (!completedCandidates.isEmpty()) {
+                applyFollowUpExclusion(response, followUp -> {
+                    boolean hasIncomplete = incompleteCandidates.stream()
+                            .anyMatch(callRegister -> matchesTeleSupportCallRegister(followUp, callRegister));
+                    if (hasIncomplete) {
+                        return true;
+                    }
+                    return completedCandidates.stream()
+                            .noneMatch(callRegister -> matchesTeleSupportEncounter(followUp, callRegister));
+                });
+            }
         }
 
-        Map<Long, CallRegister> uniqueById = new LinkedHashMap<>();
-        candidates.forEach(callRegister -> {
-            if (Objects.nonNull(callRegister.getId())) {
-                uniqueById.putIfAbsent(callRegister.getId(), callRegister);
-            }
-        });
-        List<CallRegister> uniqueCandidates = new ArrayList<>(uniqueById.values());
-        List<CallRegister> incompleteCandidates = uniqueCandidates.stream()
-                .filter(callRegister -> !Boolean.TRUE.equals(callRegister.getIsCompleted()))
-                .toList();
-        List<CallRegister> completedCandidates = uniqueCandidates.stream()
-                .filter(callRegister -> Boolean.TRUE.equals(callRegister.getIsCompleted()))
-                .toList();
-
-        followUpList.forEach(followUp -> {
-            CallRegister callRegister = pickBestTeleSupportCallRegister(followUp, incompleteCandidates);
-            if (Objects.nonNull(callRegister)) {
-                applyCallRegisterToFollowUp(followUp, callRegister);
-            }
-        });
-
-        if (completedCandidates.isEmpty()) {
-            return;
-        }
-        applyFollowUpExclusion(response, followUp -> {
-            boolean hasIncomplete = incompleteCandidates.stream()
-                    .anyMatch(callRegister -> matchesTeleSupportCallRegister(followUp, callRegister));
-            if (hasIncomplete) {
-                return true;
-            }
-            return completedCandidates.stream()
-                    .noneMatch(callRegister -> matchesTeleSupportEncounter(followUp, callRegister));
-        });
+        applyDefaultRetryAttempts(followUpList, followUpType);
     }
 
     /**
      * Links community SCREENED/REFERRED follow-ups to open CallRegister rows, and drops rows
      * whose only matching register is already completed.
      */
-    private void enrichAndExcludeScreenedOrReferredCallRegister(ResponseListDTO<FollowUpListDTO> response) {
+    private void enrichAndExcludeScreenedOrReferredCallRegister(ResponseListDTO<FollowUpListDTO> response,
+            String followUpType) {
         List<FollowUpListDTO> followUpList = response.getData();
         List<String> encounterIds = followUpList.stream()
                 .map(FollowUpListDTO::getEncounterId)
@@ -598,43 +638,42 @@ public class PatientServiceImpl implements PatientService {
             candidates.addAll(callRegisterRepository
                     .findByMemberIdInAndTypeInAndIsDeletedFalse(memberIds, SCREENED_REFERRED_CALL_TYPES));
         }
-        if (candidates.isEmpty()) {
-            return;
+        if (!candidates.isEmpty()) {
+            Map<Long, CallRegister> uniqueById = new LinkedHashMap<>();
+            candidates.forEach(callRegister -> {
+                if (Objects.nonNull(callRegister.getId())) {
+                    uniqueById.putIfAbsent(callRegister.getId(), callRegister);
+                }
+            });
+            List<CallRegister> uniqueCandidates = new ArrayList<>(uniqueById.values());
+            List<CallRegister> incompleteCandidates = uniqueCandidates.stream()
+                    .filter(callRegister -> !Boolean.TRUE.equals(callRegister.getIsCompleted()))
+                    .toList();
+            List<CallRegister> completedCandidates = uniqueCandidates.stream()
+                    .filter(callRegister -> Boolean.TRUE.equals(callRegister.getIsCompleted()))
+                    .toList();
+
+            followUpList.forEach(followUp -> {
+                CallRegister callRegister = pickBestCallRegister(followUp, incompleteCandidates);
+                if (Objects.nonNull(callRegister)) {
+                    applyCallRegisterToFollowUp(followUp, callRegister, followUpType);
+                }
+            });
+
+            if (!completedCandidates.isEmpty()) {
+                applyFollowUpExclusion(response, followUp -> {
+                    boolean hasIncomplete = incompleteCandidates.stream()
+                            .anyMatch(callRegister -> matchesFollowUpMemberOrEncounter(followUp, callRegister));
+                    if (hasIncomplete) {
+                        return true;
+                    }
+                    return completedCandidates.stream()
+                            .noneMatch(callRegister -> matchesFollowUpMemberOrEncounter(followUp, callRegister));
+                });
+            }
         }
 
-        Map<Long, CallRegister> uniqueById = new LinkedHashMap<>();
-        candidates.forEach(callRegister -> {
-            if (Objects.nonNull(callRegister.getId())) {
-                uniqueById.putIfAbsent(callRegister.getId(), callRegister);
-            }
-        });
-        List<CallRegister> uniqueCandidates = new ArrayList<>(uniqueById.values());
-        List<CallRegister> incompleteCandidates = uniqueCandidates.stream()
-                .filter(callRegister -> !Boolean.TRUE.equals(callRegister.getIsCompleted()))
-                .toList();
-        List<CallRegister> completedCandidates = uniqueCandidates.stream()
-                .filter(callRegister -> Boolean.TRUE.equals(callRegister.getIsCompleted()))
-                .toList();
-
-        followUpList.forEach(followUp -> {
-            CallRegister callRegister = pickBestCallRegister(followUp, incompleteCandidates);
-            if (Objects.nonNull(callRegister)) {
-                applyCallRegisterToFollowUp(followUp, callRegister);
-            }
-        });
-
-        if (completedCandidates.isEmpty()) {
-            return;
-        }
-        applyFollowUpExclusion(response, followUp -> {
-            boolean hasIncomplete = incompleteCandidates.stream()
-                    .anyMatch(callRegister -> matchesFollowUpMemberOrEncounter(followUp, callRegister));
-            if (hasIncomplete) {
-                return true;
-            }
-            return completedCandidates.stream()
-                    .noneMatch(callRegister -> matchesFollowUpMemberOrEncounter(followUp, callRegister));
-        });
+        applyDefaultRetryAttempts(followUpList, followUpType);
     }
 
     private CallRegister pickBestTeleSupportCallRegister(FollowUpListDTO followUp,
@@ -716,15 +755,61 @@ public class PatientServiceImpl implements PatientService {
                 && candidate.getId() > existing.getId();
     }
 
-    private void applyCallRegisterToFollowUp(FollowUpListDTO followUp, CallRegister callRegister) {
+    private void applyCallRegisterToFollowUp(FollowUpListDTO followUp, CallRegister callRegister,
+            String followUpType) {
         followUp.setCallRegisterId(callRegister.getId());
         followUp.setCallInitiated(Boolean.TRUE.equals(callRegister.getIsInitiated()));
         followUp.setCallCompleted(Boolean.TRUE.equals(callRegister.getIsCompleted()));
-        followUp.setRetryAttempts(followUpCallAttempts - callRegister.getAttempts());
+        int maxAttempts = resolveMaxRetryAttemptsForCallRegister(callRegister, followUpType);
+        followUp.setRetryAttempts(maxAttempts - callRegister.getAttempts());
         if ((Objects.isNull(followUp.getEncounterId()) || followUp.getEncounterId().isBlank())
                 && Objects.nonNull(callRegister.getEncounterId()) && !callRegister.getEncounterId().isBlank()) {
             followUp.setEncounterId(callRegister.getEncounterId());
         }
+    }
+
+    private void applyDefaultRetryAttempts(List<FollowUpListDTO> followUpList, String followUpType) {
+        followUpList.stream()
+                .filter(followUp -> Objects.isNull(followUp.getRetryAttempts()))
+                .forEach(followUp -> followUp.setRetryAttempts(resolveMaxRetryAttemptsForFollowUpType(followUpType)));
+    }
+
+    private int resolveMaxRetryAttemptsForCallRegister(CallRegister callRegister, String followUpType) {
+        if (Objects.nonNull(callRegister.getCallType()) && !callRegister.getCallType().isBlank()) {
+            return resolveMaxRetryAttemptsForFollowUpType(callRegister.getCallType());
+        }
+        if (Objects.nonNull(callRegister.getType())) {
+            return switch (callRegister.getType()) {
+                case SCREENED -> screeningRetryAttempts;
+                case ASSESSMENT -> overdueRetryAttempts;
+                case LOST_TO_FOLLOW_UP -> lostToRetryAttempts;
+                case MEDICAL_REVIEW -> missedVisitRetryAttempts;
+                default -> followUpCallAttempts;
+            };
+        }
+        return resolveMaxRetryAttemptsForFollowUpType(followUpType);
+    }
+
+    private int resolveMaxRetryAttemptsForFollowUpType(String followUpType) {
+        if (Objects.isNull(followUpType) || followUpType.isBlank()) {
+            return followUpCallAttempts;
+        }
+        if (Constants.OVERDUE.equalsIgnoreCase(followUpType)) {
+            return overdueRetryAttempts;
+        }
+        if (Constants.MISSED_VISIT.equalsIgnoreCase(followUpType)) {
+            return missedVisitRetryAttempts;
+        }
+        if (Constants.LTF.equalsIgnoreCase(followUpType)) {
+            return lostToRetryAttempts;
+        }
+        if (Constants.SCREENED.equalsIgnoreCase(followUpType)) {
+            return screeningRetryAttempts;
+        }
+        if (Constants.REFERRED.equalsIgnoreCase(followUpType)) {
+            return followUpCallAttempts;
+        }
+        return followUpCallAttempts;
     }
 
     private void applyCallRegisterFilters(ResponseListDTO<FollowUpListDTO> response,

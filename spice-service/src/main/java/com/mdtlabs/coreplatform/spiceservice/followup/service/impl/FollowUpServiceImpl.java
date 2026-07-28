@@ -154,19 +154,19 @@ public class FollowUpServiceImpl implements FollowUpService {
     @Value("${app.followup-immunisation-in-days}")
     private int immunisationCriteria;
 
-    @Value("${app.followup.retry-attempts.screening:5}")
+    @Value("${app.followup.retry-attempts.screening:3}")
     private int screeningRetryAttempts;
 
-    @Value("${app.followup.retry-attempts.missed-visit:5}")
+    @Value("${app.followup.retry-attempts.missed-visit:3}")
     private int missedVisitRetryAttempts;
 
     @Value("${app.followup.retry-attempts.overdue:3}")
     private int overdueRetryAttempts;
 
-    @Value("${app.followup.retry-attempts.lost-to:5}")
+    @Value("${app.followup.retry-attempts.lost-to:3}")
     private int lostToRetryAttempts;
 
-    @Value("${app.followup.retry-attempts.red-risk:5}")
+    @Value("${app.followup.retry-attempts.red-risk:3}")
     private int redRiskRetryAttempts;
 
     public FollowUpServiceImpl(FhirServiceApiInterface fhirServiceApiInterface,
