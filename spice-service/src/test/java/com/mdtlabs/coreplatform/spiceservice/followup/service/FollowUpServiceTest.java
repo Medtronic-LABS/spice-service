@@ -1,5 +1,7 @@
 package com.mdtlabs.coreplatform.spiceservice.followup.service;
 
+import java.time.Instant;
+import java.time.temporal.ChronoUnit;
 import java.util.*;
 
 import com.mdtlabs.coreplatform.commonservice.common.model.dto.ResponseListDTO;
@@ -311,7 +313,7 @@ class FollowUpServiceTest {
     }
 
     @Test
-    void getFollowUpList_usesTwoDayHhVisitAndFiveDayReferredWindows() {
+    void getFollowUpList_usesTwoDayHhVisitAndSixDayReferredWindows() {
         RequestDTO requestDTO = buildFollowUpListRequest();
         when(callRegisterRepository.findByVillageIds(any(), any(), any(), any(), any(), any(), any()))
                 .thenReturn(Collections.emptyList());
@@ -329,7 +331,7 @@ class FollowUpServiceTest {
         householdVisit.setTime(householdVisitDateCaptor.getValue());
 
         Calendar expectedReferral = Calendar.getInstance();
-        expectedReferral.add(Calendar.DAY_OF_MONTH, -Constants.REFERRED_FOLLOWUP_MIN_DAYS);
+        expectedReferral.add(Calendar.DAY_OF_MONTH, -(Constants.REFERRED_FOLLOWUP_MIN_DAYS + Constants.ONE));
         Calendar referral = Calendar.getInstance();
         referral.setTime(referralDateCaptor.getValue());
 
@@ -355,6 +357,42 @@ class FollowUpServiceTest {
         List<FollowUpDTO> response = followUpService.getFollowUpList(requestDTO);
 
         Assertions.assertTrue(response.isEmpty());
+    }
+
+    @Test
+    void getFollowUpList_excludesNcdReferredOnDayFive() {
+        RequestDTO requestDTO = buildFollowUpListRequest();
+        CallRegister referredNcd = buildNcdReferredCallRegisterDaysAgo(Constants.REFERRED_FOLLOWUP_MIN_DAYS);
+        referredNcd.setCallType(AppointmentType.REFERRED.name());
+
+        when(callRegisterRepository.findByVillageIds(any(), any(), any(), any(), any(), any(), any()))
+                .thenReturn(List.of(referredNcd));
+        when(callRegisterDetailRepository.findByCallRegisterIdInAndIsDeletedFalse(any()))
+                .thenReturn(Collections.emptyList());
+
+        List<FollowUpDTO> response = followUpService.getFollowUpList(requestDTO);
+
+        Assertions.assertTrue(response.isEmpty());
+    }
+
+    @Test
+    void getFollowUpList_includesNcdReferredAfterDayFive() {
+        RequestDTO requestDTO = buildFollowUpListRequest();
+        CallRegister referredNcd = buildNcdReferredCallRegisterDaysAgo(
+                Constants.REFERRED_FOLLOWUP_MIN_DAYS + Constants.ONE);
+        referredNcd.setCallType(AppointmentType.REFERRED.name());
+
+        when(callRegisterRepository.findByVillageIds(any(), any(), any(), any(), any(), any(), any()))
+                .thenReturn(List.of(referredNcd));
+        when(callRegisterDetailRepository.findByCallRegisterIdInAndIsDeletedFalse(any()))
+                .thenReturn(Collections.emptyList());
+        when(fhirServiceApiInterface.getReferralFacilityTypesByEncounterIds(anyString(), anyString(), any()))
+                .thenReturn(Collections.emptyMap());
+
+        List<FollowUpDTO> response = followUpService.getFollowUpList(requestDTO);
+
+        Assertions.assertEquals(1, response.size());
+        Assertions.assertEquals(AppointmentType.REFERRED.name(), response.getFirst().getCallType());
     }
 
     @Test
@@ -784,19 +822,17 @@ class FollowUpServiceTest {
     }
 
     private static CallRegister buildEligibleNcdReferredCallRegister() {
+        return buildNcdReferredCallRegisterDaysAgo(Constants.REFERRED_FOLLOWUP_MIN_DAYS + Constants.ONE);
+    }
+
+    private static CallRegister buildNcdReferredCallRegisterDaysAgo(int daysSinceEncounter) {
         CallRegister callRegister = TestDataProvider.getCallRegister();
         callRegister.setId(2L);
         callRegister.setType(AppointmentType.REFERRED);
         callRegister.setEncounterType(Constants.NCD);
         callRegister.setEncounterName(Constants.NCD);
         callRegister.setPatientStatus(Constants.REFERRED);
-        Calendar encounterDate = Calendar.getInstance();
-        encounterDate.add(Calendar.DAY_OF_MONTH, -(Constants.REFERRED_FOLLOWUP_MIN_DAYS + Constants.ONE));
-        encounterDate.set(Calendar.HOUR_OF_DAY, 0);
-        encounterDate.set(Calendar.MINUTE, 0);
-        encounterDate.set(Calendar.SECOND, 0);
-        encounterDate.set(Calendar.MILLISECOND, 0);
-        callRegister.setEncounterDate(encounterDate.getTime());
+        callRegister.setEncounterDate(Date.from(Instant.now().minus(daysSinceEncounter, ChronoUnit.DAYS)));
         return callRegister;
     }
 

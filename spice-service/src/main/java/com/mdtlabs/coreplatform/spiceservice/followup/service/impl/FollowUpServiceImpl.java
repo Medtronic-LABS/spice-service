@@ -867,9 +867,9 @@ public class FollowUpServiceImpl implements FollowUpService {
             return new ArrayList<>();
         }
         // HH_VISIT: show from 2 days before nextVisitDate (nextVisitDate < today+2).
-        // REFERRED: show when encounterDate is at least 5 days ago (encounterDate <= today-5).
+        // REFERRED: show when encounterDate is more than 5 complete days ago (encounterDate <= today-6).
         Date householdVisitDate = DateUtil.addDaysToCurrentDate(Constants.TWO);
-        Date referralDate = DateUtil.addDaysToCurrentDate(-Constants.REFERRED_FOLLOWUP_MIN_DAYS);
+        Date referralDate = DateUtil.addDaysToCurrentDate(-(Constants.REFERRED_FOLLOWUP_MIN_DAYS + Constants.ONE));
         Date medicalReviewDate = DateUtil.addDaysToCurrentDate(Constants.SEVEN);
         List<String> encounterTypes = resolveEncounterTypesForFollowUpList(request);
         Boolean isCompleted = Objects.isNull(request.getLastSyncTime()) ? Boolean.FALSE : null;
@@ -926,7 +926,7 @@ public class FollowUpServiceImpl implements FollowUpService {
     /**
      * Offline My Patient / sync follow-ups:
      * - HH_VISIT with ANC or PNC encounter names
-     * - REFERRED with NCD encounter name/type and encounterDate at least 5 days ago
+     * - REFERRED with NCD encounter name/type and encounterDate more than 5 complete days ago
      */
     private boolean isEligibleOfflineFollowUp(CallRegister callRegister) {
         if (Objects.isNull(callRegister) || Objects.isNull(callRegister.getType())) {
@@ -944,10 +944,13 @@ public class FollowUpServiceImpl implements FollowUpService {
     private boolean isEligibleNcdReferredFollowUp(CallRegister callRegister) {
         boolean isNcd = Constants.NCD.equalsIgnoreCase(callRegister.getEncounterName())
                 || Constants.NCD.equalsIgnoreCase(callRegister.getEncounterType());
-        if (!isNcd || Objects.isNull(callRegister.getEncounterDate())) {
+        if (!isNcd) {
             return false;
         }
-        return DateUtil.daysSincePast(callRegister.getEncounterDate()) >= Constants.REFERRED_FOLLOWUP_MIN_DAYS;
+        if (Objects.isNull(callRegister.getEncounterDate())) {
+            return false;
+        }
+        return DateUtil.daysSincePast(callRegister.getEncounterDate()) > Constants.REFERRED_FOLLOWUP_MIN_DAYS;
     }
 
     private boolean isAncOrPncEncounterName(String encounterName) {

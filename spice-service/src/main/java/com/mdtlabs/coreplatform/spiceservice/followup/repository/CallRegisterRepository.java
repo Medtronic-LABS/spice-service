@@ -377,7 +377,7 @@ public interface CallRegisterRepository extends JpaRepository<CallRegister, Long
      *
      * @param createdBy          spice user id that created the call register
      * @param householdVisitDate HH_VISIT cutoff (nextVisitDate must be before this)
-     * @param referralDate       REFERRED cutoff (encounterDate on or before this)
+     * @param referralDate       REFERRED cutoff (encounterDate on or before this day-6 threshold)
      * @param medicalReviewDate  MEDICAL_REVIEW cutoff
      * @param lastSyncTime       optional incremental sync lower bound
      * @param currentSyncTime    optional incremental sync upper bound
