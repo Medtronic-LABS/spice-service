@@ -13,7 +13,7 @@ import com.mdtlabs.coreplatform.commonservice.common.model.entity.UserChiefdom;
 /**
  * Repository for user–chiefdom (upazila) assignment used by Area Manager geo scoping.
  */
-@Repository
+@Repository(value = "adminUserChiefdomRepository")
 public interface UserChiefdomRepository extends JpaRepository<UserChiefdom, Long> {
 
     @Query("SELECT uc.chiefdomId FROM UserChiefdom uc WHERE uc.userId = :userId "
