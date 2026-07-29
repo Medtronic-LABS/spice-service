@@ -10,6 +10,8 @@ import static com.mdtlabs.coreplatform.commonservice.common.Constants.ROLE_PROGR
 import static com.mdtlabs.coreplatform.commonservice.common.Constants.ROLE_SHASTIYA_KORMI;
 import static com.mdtlabs.coreplatform.commonservice.common.Constants.ROLE_HE;
 import static com.mdtlabs.coreplatform.commonservice.common.Constants.ROLE_CHCP;
+import static com.mdtlabs.coreplatform.commonservice.common.Constants.UPAZILA_HEALTH_COMPLEX;
+import static com.mdtlabs.coreplatform.commonservice.common.Constants.CHIEFDOM_SCOPED_ROLES;
 
 import com.mdtlabs.coreplatform.commonservice.common.contexts.AppTypesContextHolder;
 import com.mdtlabs.coreplatform.commonservice.common.contexts.SelectedAppTypeContextHolder;
@@ -319,8 +321,13 @@ public class StaticDataServiceImpl implements StaticDataService {
 
         Set<VillageDTO> villages = new HashSet<>();
         populateDefaultHealthFacilityAndVillages(tenantHealthFacilities, tenantId, response, villages, userDTO);
-        if (Objects.isNull(response.getDefaultHealthFacility()) && !isHe(userDTO)) {
-            throw new SpiceValidation(1009);
+        if (Objects.isNull(response.getDefaultHealthFacility())) {
+            if (isChiefdomScopedRole(userDTO)) {
+                response.setDefaultHealthFacility(
+                        resolveDefaultHealthFacilityForChiefdomScopedRole(userResponse, authToken, client));
+            } else {
+                throw new SpiceValidation(1009);
+            }
         }
 
         // Scoped fallbacks for roles with no direct village allocation and no HF-linked
@@ -987,6 +994,39 @@ public class StaticDataServiceImpl implements StaticDataService {
 
     private boolean isHe(UserContextDTO userDTO) {
         return userMatchesAnyRoleName(userDTO, List.of(ROLE_HE));
+    }
+
+    /**
+     * True for roles in {@link com.mdtlabs.coreplatform.commonservice.common.Constants#CHIEFDOM_SCOPED_ROLES}
+     * (e.g. HE) — allocated to a chiefdom (upazila) rather than linked to a tenant health facility directly.
+     */
+    private boolean isChiefdomScopedRole(UserContextDTO userDTO) {
+        return userMatchesAnyRoleName(userDTO, CHIEFDOM_SCOPED_ROLES);
+    }
+
+    /**
+     * Chiefdom-scoped roles (see {@link #isChiefdomScopedRole}) are allocated to a chiefdom
+     * (upazila) rather than linked to a tenant health facility directly — resolve the Upazila
+     * Health Complex linked to their allocated chiefdom(s) and use it as their effective health
+     * facility.
+     */
+    private HealthFacilityDTO resolveDefaultHealthFacilityForChiefdomScopedRole(UserResponseDTO userResponse,
+            String authToken, String client) {
+        List<Long> chiefdomIds = userResponse == null || userResponse.getChiefdoms() == null
+                ? List.of()
+                : userResponse.getChiefdoms().stream()
+                        .filter(Objects::nonNull)
+                        .map(ChiefdomSummaryDTO::getId)
+                        .filter(Objects::nonNull)
+                        .distinct()
+                        .toList();
+        if (chiefdomIds.isEmpty()) {
+            return null;
+        }
+        return adminServiceApiInterface.getHealthFacilitiesByChiefdomIds(authToken, client, chiefdomIds).stream()
+                .filter(facility -> UPAZILA_HEALTH_COMPLEX.equalsIgnoreCase(facility.getType()))
+                .findFirst()
+                .orElse(null);
     }
 
     private boolean isChcp(UserContextDTO userDTO) {

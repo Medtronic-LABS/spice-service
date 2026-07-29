@@ -828,10 +828,10 @@ class SubVillageServiceImplTest {
     }
 
     @Test
-    void testGetSubVillagesByVillageIds_WithSSAssignment() {
+    void testGetSubVillagesByVillageIds_DoesNotEnrichSsAssignmentInfo() {
         // Given
         List<Long> villageIds = Arrays.asList(1L, 2L);
-        
+
         SubVillage subVillage1 = new SubVillage();
         subVillage1.setId(10L);
         subVillage1.setName("Sub Village 1");
@@ -857,45 +857,6 @@ class SubVillageServiceImplTest {
         when(subVillageRepository.getSubVillagesByVillageIds(villageIds))
                 .thenReturn(allSubVillages);
 
-        ShasthyaShebika ss1 = new ShasthyaShebika();
-        ss1.setId(100L);
-        ss1.setName("Rashida Begum");
-        ss1.setSsId("SS01");
-
-        ShasthyaShebika ss2 = new ShasthyaShebika();
-        ss2.setId(101L);
-        ss2.setName("Fatima Khatun");
-        ss2.setSsId("SS02");
-
-        // Sub-village 10 and 30 have SS assigned, 20 does not
-        // Note: populateShasthyaShebikaInfo is called separately for each list in the map via forEach
-        // The order of processing is not guaranteed, so we stub for both possible calls
-        
-        // Combined map for all SS assignments
-        Map<Long, ShasthyaShebika> allSsMap = new HashMap<>();
-        allSsMap.put(10L, ss1);
-        allSsMap.put(30L, ss2);
-        
-        // Stub for village 1 sub-villages [10, 20] - only 10 has SS
-        Map<Long, ShasthyaShebika> ssMap1 = new HashMap<>();
-        ssMap1.put(10L, ss1);
-        when(ssSubVillageRepository.findShasthyaShebikaBySubVillageIds(Arrays.asList(10L, 20L)))
-                .thenReturn(ssMap1);
-        Map<Long, Boolean> activeMap1 = new HashMap<>();
-        activeMap1.put(10L, true);
-        when(ssSubVillageRepository.findHasActiveAssignmentBySubVillageIds(Arrays.asList(10L, 20L)))
-                .thenReturn(activeMap1);
-        
-        // Stub for village 2 sub-villages [30] - 30 has SS
-        Map<Long, ShasthyaShebika> ssMap2 = new HashMap<>();
-        ssMap2.put(30L, ss2);
-        when(ssSubVillageRepository.findShasthyaShebikaBySubVillageIds(Arrays.asList(30L)))
-                .thenReturn(ssMap2);
-        Map<Long, Boolean> activeMap2 = new HashMap<>();
-        activeMap2.put(30L, true);
-        when(ssSubVillageRepository.findHasActiveAssignmentBySubVillageIds(Arrays.asList(30L)))
-                .thenReturn(activeMap2);
-
         // When
         Map<Long, List<SubVillageDTO>> result = subVillageService.getSubVillagesByVillageIds(villageIds);
 
@@ -904,36 +865,23 @@ class SubVillageServiceImplTest {
         assertEquals(2, result.size());
         assertTrue(result.containsKey(1L));
         assertTrue(result.containsKey(2L));
-        
+
         List<SubVillageDTO> village1SubVillages = result.get(1L);
         assertEquals(2, village1SubVillages.size());
-        // Verify SS info for sub-village 10
-        SubVillageDTO sv10 = village1SubVillages.stream()
-            .filter(sv -> sv.getId().equals(10L))
-            .findFirst()
-            .orElse(null);
-        assertNotNull(sv10);
-        assertEquals(100L, sv10.getAssignedShasthyaShebikaId());
-        assertEquals("Rashida Begum", sv10.getAssignedShasthyaShebikaName());
-        assertEquals("SS01", sv10.getAssignedShasthyaShebikaSsId());
-        assertTrue(sv10.getAssignedShasthyaShebikaIsActive());
-        
-        // Verify SS info is null for sub-village 20
-        SubVillageDTO sv20 = village1SubVillages.stream()
-            .filter(sv -> sv.getId().equals(20L))
-            .findFirst()
-            .orElse(null);
-        assertNotNull(sv20);
-        assertNull(sv20.getAssignedShasthyaShebikaId());
-        assertNull(sv20.getAssignedShasthyaShebikaIsActive());
-        
         List<SubVillageDTO> village2SubVillages = result.get(2L);
         assertEquals(1, village2SubVillages.size());
-        // Verify SS info for sub-village 30
-        assertEquals(101L, village2SubVillages.get(0).getAssignedShasthyaShebikaId());
-        assertEquals("Fatima Khatun", village2SubVillages.get(0).getAssignedShasthyaShebikaName());
-        assertEquals("SS02", village2SubVillages.get(0).getAssignedShasthyaShebikaSsId());
-        assertTrue(village2SubVillages.get(0).getAssignedShasthyaShebikaIsActive());
+
+        // This bulk lookup backs static-data/telesupport, which only read id/name/code/
+        // villageId/isDistrictSubVillage - SS-assignment fields must stay unpopulated, and the
+        // enrichment repository must not be queried at all, avoiding the extra DB round-trips.
+        for (SubVillageDTO dto : village1SubVillages) {
+            assertNull(dto.getAssignedShasthyaShebikaId());
+        }
+        for (SubVillageDTO dto : village2SubVillages) {
+            assertNull(dto.getAssignedShasthyaShebikaId());
+        }
+        verify(ssSubVillageRepository, never()).findShasthyaShebikaBySubVillageIds(any());
+        verify(ssSubVillageRepository, never()).findHasActiveAssignmentBySubVillageIds(any());
     }
 
     @Test
@@ -979,7 +927,7 @@ class SubVillageServiceImplTest {
     void testGetSubVillagesByVillageIds_NoSSAssignment() {
         // Given
         List<Long> villageIds = Arrays.asList(1L);
-        
+
         SubVillage subVillage1 = new SubVillage();
         subVillage1.setId(10L);
         subVillage1.setName("Sub Village 1");
@@ -990,9 +938,6 @@ class SubVillageServiceImplTest {
         List<SubVillage> allSubVillages = Arrays.asList(subVillage1);
         when(subVillageRepository.getSubVillagesByVillageIds(villageIds))
                 .thenReturn(allSubVillages);
-        // Mock SS repository - no SS assigned
-        when(ssSubVillageRepository.findShasthyaShebikaBySubVillageIds(Arrays.asList(10L)))
-                .thenReturn(Collections.emptyMap());
 
         // When
         Map<Long, List<SubVillageDTO>> result = subVillageService.getSubVillagesByVillageIds(villageIds);
@@ -1002,7 +947,7 @@ class SubVillageServiceImplTest {
         assertEquals(1, result.size());
         List<SubVillageDTO> subVillages = result.get(1L);
         assertEquals(1, subVillages.size());
-        // Verify SS info is null (no SS assigned)
+        // Verify SS info is null (enrichment is never invoked by this bulk lookup)
         assertNull(subVillages.get(0).getAssignedShasthyaShebikaId());
         assertNull(subVillages.get(0).getAssignedShasthyaShebikaIsActive());
     }

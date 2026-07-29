@@ -293,10 +293,7 @@ public class SubVillageServiceImpl implements SubVillageService {
                 }
             }
         }
-        
-        // Populate SS information for all sub-villages in the map
-        resultMap.values().forEach(this::populateShasthyaShebikaInfo);
-        
+
         return resultMap;
     }
 
