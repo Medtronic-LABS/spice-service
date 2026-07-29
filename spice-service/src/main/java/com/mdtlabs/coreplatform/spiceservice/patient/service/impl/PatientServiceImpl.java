@@ -348,23 +348,23 @@ public class PatientServiceImpl implements PatientService {
     /**
      * Sets {@code referredDateSince} for follow-up list rows:
      * <ul>
-     *   <li>SCREENED → {@code screeningDateTime}</li>
-     *   <li>OVERDUE / MISSED_VISIT / LTF → {@code nextMedicalReviewDate + followupReferralInDays}</li>
+     *   <li>SCREENED → {@code screeningDateTime + followupReferralInDays}</li>
+     *   <li>OVERDUE / MISSED_VISIT / LTF → {@code nextMedicalReviewDate}</li>
      * </ul>
      */
     private void applyReferredDateSince(List<FollowUpListDTO> followUpList, String followUpType) {
         if (Constants.SCREENED.equalsIgnoreCase(followUpType)) {
             followUpList.stream()
                     .filter(followUp -> Objects.nonNull(followUp.getScreeningDateTime()))
-                    .forEach(followUp -> followUp.setReferredDateSince(
-                            DateUtil.ConvertDateToString(followUp.getScreeningDateTime())));
+                    .forEach(followUp -> followUp.setReferredDateSince(DateUtil.ConvertDateToString(
+                            DateUtil.addDate(followUp.getScreeningDateTime(), followupReferralInDays))));
             return;
         }
         if (isMemberBasedCallRegisterFollowUp(followUpType)) {
             followUpList.stream()
                     .filter(followUp -> Objects.nonNull(followUp.getNextMedicalReviewDate()))
-                    .forEach(followUp -> followUp.setReferredDateSince(DateUtil.ConvertDateToString(
-                            DateUtil.addDate(followUp.getNextMedicalReviewDate(), followupReferralInDays))));
+                    .forEach(followUp -> followUp.setReferredDateSince(
+                            DateUtil.ConvertDateToString(followUp.getNextMedicalReviewDate())));
         }
     }
 

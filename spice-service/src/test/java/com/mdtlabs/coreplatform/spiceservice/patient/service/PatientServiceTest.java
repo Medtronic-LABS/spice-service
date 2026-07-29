@@ -1690,7 +1690,7 @@ class PatientServiceTest {
     }
 
     @Test
-    void getFollowUpListByUnionIds_screenedFollowUpType_setsReferredDateSinceFromScreeningDateTime() {
+    void getFollowUpListByUnionIds_screenedFollowUpType_setsReferredDateSinceFromScreeningDateTimePlusReferralDays() {
         TestDataProvider.init();
         TestDataProvider.getStaticMock();
         ReflectionTestUtils.setField(patientService, "screeningRetryAttempts", 3);
@@ -1716,13 +1716,14 @@ class PatientServiceTest {
 
         ResponseListDTO<FollowUpListDTO> response = patientService.getFollowUpListByUnionIds(request);
 
-        Assertions.assertEquals(DateUtil.ConvertDateToString(screeningDateTime),
+        Date expectedReferralDate = DateUtil.addDate(screeningDateTime, 2);
+        Assertions.assertEquals(DateUtil.ConvertDateToString(expectedReferralDate),
                 response.getData().get(0).getReferredDateSince());
         TestDataProvider.cleanUp();
     }
 
     @Test
-    void getFollowUpListByUnionIds_overdueFollowUpType_setsReferredDateSinceFromNextMedicalReviewDatePlusReferralDays() {
+    void getFollowUpListByUnionIds_overdueFollowUpType_setsReferredDateSinceFromNextMedicalReviewDate() {
         TestDataProvider.init();
         TestDataProvider.getStaticMock();
         ReflectionTestUtils.setField(patientService, "overdueRetryAttempts", 3);
@@ -1755,8 +1756,7 @@ class PatientServiceTest {
 
         ResponseListDTO<FollowUpListDTO> response = patientService.getFollowUpListByUnionIds(request);
 
-        Date expectedReferralDate = DateUtil.addDate(nextMedicalReviewDate, 2);
-        Assertions.assertEquals(DateUtil.ConvertDateToString(expectedReferralDate),
+        Assertions.assertEquals(DateUtil.ConvertDateToString(nextMedicalReviewDate),
                 response.getData().get(0).getReferredDateSince());
         TestDataProvider.cleanUp();
     }
