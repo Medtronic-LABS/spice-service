@@ -583,6 +583,20 @@ public class MedicalReviewController {
     }
 
     /**
+     * <p>
+     * Records a prescribed-facility update transaction for a member.
+     * </p>
+     *
+     * @param requestDTO the {@link RequestDTO} request object contains the member id and health facility id.
+     * @return A {@link Boolean} object indicating whether the transaction was recorded.
+     */
+    @PutMapping("/update-prescribed-facility")
+    public SuccessResponse<Boolean> updatePrescribedFacility(@RequestBody RequestDTO requestDTO) {
+        return new SuccessResponse<>(SuccessCode.PRESCRIBED_FACILITY_UPDATE,
+                medicalReviewService.updatePrescribedFacility(requestDTO), HttpStatus.OK);
+    }
+
+    /**
      * Gets patient lifestyle details
      *
      * @param request The {@link PsychologyDTO} - Contains the patient details.

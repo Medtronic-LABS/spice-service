@@ -11,6 +11,7 @@ import java.util.stream.Collectors;
 
 import com.mdtlabs.coreplatform.commonservice.common.MessageValidator;
 import com.mdtlabs.coreplatform.commonservice.common.contexts.UserContextHolder;
+import com.mdtlabs.coreplatform.commonservice.common.exception.DataNotAcceptableException;
 import com.mdtlabs.coreplatform.commonservice.common.model.dto.UserContextDTO;
 import com.mdtlabs.coreplatform.commonservice.common.util.DateUtil;
 import com.mdtlabs.coreplatform.commonservice.common.util.StringUtil;
@@ -1238,6 +1239,30 @@ public class MedicalReviewServiceImpl implements MedicalReviewService {
         return fhirServiceApiInterface.updateViewCount(CommonUtil.getAuthToken(), CommonUtil.getClient(),
                 request);
     }
+
+    /**
+     * {@inheritDoc}
+     */
+    @Override
+    public boolean updatePrescribedFacility(RequestDTO requestDTO) {
+        if (Objects.isNull(requestDTO.getMemberId())) {
+            throw new DataNotAcceptableException(16009);
+        }
+        if (Objects.isNull(requestDTO.getHealthFacilityId())) {
+            throw new DataNotAcceptableException(16008);
+        }
+        ProvenanceDTO provenance = new ProvenanceDTO();
+        UserContextDTO user = UserContextHolder.getUserDto();
+        if (Objects.nonNull(user)) {
+            provenance.setUserId(user.getFhirId());
+            provenance.setSpiceUserId(user.getId());
+        }
+        provenance.setOrganizationId(String.valueOf(requestDTO.getHealthFacilityId()));
+        provenance.setModifiedDate(new Date());
+        requestDTO.setProvenance(provenance);
+        return fhirServiceApiInterface.updatePrescribedFacility(CommonUtil.getAuthToken(), CommonUtil.getClient(), requestDTO);
+    }
+
     /**
      * {@inheritDoc}
      */

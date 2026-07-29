@@ -397,6 +397,21 @@ class MedicalReviewControllerTest {
     }
 
     @Test
+    void testUpdatePrescribedFacility() {
+        //given
+        RequestDTO request = TestDataProvider.getRequestDTO();
+        request.setHealthFacilityId(1L);
+
+        //when
+        when(medicalReviewService.updatePrescribedFacility(request)).thenReturn(Boolean.TRUE);
+
+        //then
+        SuccessResponse<Boolean> actualResponse = medicalReviewController.updatePrescribedFacility(request);
+        assertNotNull(actualResponse);
+        assertEquals(HttpStatus.OK, actualResponse.getStatusCode());
+    }
+
+    @Test
     void getPatientLifestyleDetails() {
         RequestDTO request = new RequestDTO();
         when(medicalReviewService.getPatientLifestyleDetails(request)).thenReturn(List.of());

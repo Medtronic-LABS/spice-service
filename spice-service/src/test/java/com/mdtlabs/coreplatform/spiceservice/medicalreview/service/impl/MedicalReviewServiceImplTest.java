@@ -16,11 +16,13 @@ import com.mdtlabs.coreplatform.spiceservice.common.dto.MedicalReviewSymptomsLog
 import com.mdtlabs.coreplatform.spiceservice.common.dto.PrescriptionDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.PrescriptionRequestDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.ProvenanceDTO;
+import com.mdtlabs.coreplatform.spiceservice.common.dto.RequestDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.SymptomDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.enumeration.AppointmentType;
 import com.mdtlabs.coreplatform.spiceservice.common.enumeration.InteractionMode;
 import com.mdtlabs.coreplatform.spiceservice.common.model.CallRegister;
 import com.mdtlabs.coreplatform.spiceservice.common.model.Symptom;
+import com.mdtlabs.coreplatform.commonservice.common.exception.DataNotAcceptableException;
 import com.mdtlabs.coreplatform.spiceservice.followup.repository.CallRegisterRepository;
 import com.mdtlabs.coreplatform.spiceservice.followup.service.FollowUpService;
 import com.mdtlabs.coreplatform.spiceservice.glucoselog.service.GlucoseLogService;
@@ -47,6 +49,7 @@ import java.util.Map;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertNull;
+import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyBoolean;
@@ -468,5 +471,38 @@ class MedicalReviewServiceImplTest {
         assertNotNull(bpCaptor.getValue().getNcdSymptoms());
         assertTrue(bpCaptor.getValue().getNcdSymptoms().isEmpty());
         verify(staticDataService, never()).getSymptoms();
+    }
+
+    @Test
+    void testUpdatePrescribedFacility_Success() {
+        RequestDTO requestDTO = new RequestDTO();
+        requestDTO.setMemberId("383597");
+        requestDTO.setHealthFacilityId(1297L);
+
+        when(fhirServiceApiInterface.updatePrescribedFacility(any(), any(), any(RequestDTO.class)))
+                .thenReturn(Boolean.TRUE);
+
+        boolean result = medicalReviewService.updatePrescribedFacility(requestDTO);
+
+        assertTrue(result);
+        ArgumentCaptor<RequestDTO> requestCaptor = ArgumentCaptor.forClass(RequestDTO.class);
+        verify(fhirServiceApiInterface).updatePrescribedFacility(any(), any(), requestCaptor.capture());
+        assertEquals("1297", requestCaptor.getValue().getProvenance().getOrganizationId());
+    }
+
+    @Test
+    void testUpdatePrescribedFacility_NullMemberId_ThrowsException() {
+        RequestDTO requestDTO = new RequestDTO();
+        requestDTO.setHealthFacilityId(1297L);
+
+        assertThrows(DataNotAcceptableException.class, () -> medicalReviewService.updatePrescribedFacility(requestDTO));
+    }
+
+    @Test
+    void testUpdatePrescribedFacility_NullHealthFacilityId_ThrowsException() {
+        RequestDTO requestDTO = new RequestDTO();
+        requestDTO.setMemberId("383597");
+
+        assertThrows(DataNotAcceptableException.class, () -> medicalReviewService.updatePrescribedFacility(requestDTO));
     }
 }

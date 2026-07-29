@@ -410,6 +410,16 @@ public interface MedicalReviewService {
     boolean updateViewCount(RequestDTO request);
 
     /**
+     * <p>
+     * Records a prescribed-facility update transaction for a member.
+     * </p>
+     *
+     * @param requestDTO the {@link RequestDTO} request object contains the member id and health facility id.
+     * @return {@code true} once the transaction has been recorded.
+     */
+    boolean updatePrescribedFacility(RequestDTO requestDTO);
+
+    /**
      * Gets patient lifetyle details.
      * 
      * @param request

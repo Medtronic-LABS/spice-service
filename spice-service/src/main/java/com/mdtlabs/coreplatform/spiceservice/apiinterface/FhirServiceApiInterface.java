@@ -884,6 +884,19 @@ public interface FhirServiceApiInterface {
     Map<String, Object> updateNcdPrescriptionRequest(@RequestHeader("Authorization") String token, @RequestHeader("client") String client, @RequestBody PrescriptionRequestDTO prescriptionRequestDTO) throws FeignException;
 
     /**
+     * Records a prescribed-facility update transaction for a member.
+     *
+     * @param token      auth token
+     * @param client     auth client
+     * @param requestDTO the {@link RequestDTO} containing the member id and health facility id.
+     * @return {@link Boolean} indicating whether the transaction was recorded.
+     * @throws FeignException
+     */
+    @PostMapping("/prescription-request/update-prescribed-facility")
+    Boolean updatePrescribedFacility(@RequestHeader("Authorization") String token, @RequestHeader("client") String client,
+            @RequestBody RequestDTO requestDTO) throws FeignException;
+
+    /**
      * Get patient pregnancy information by villages
      *
      * @param token      auth token
