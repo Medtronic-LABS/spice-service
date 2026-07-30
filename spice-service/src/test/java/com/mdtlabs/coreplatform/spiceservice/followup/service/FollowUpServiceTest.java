@@ -1526,6 +1526,10 @@ class FollowUpServiceTest {
         CallRegisterDetail savedDetail = detailCaptor.getValue();
         Assertions.assertEquals(CallStatus.UNSUCCESSFUL, savedDetail.getStatus());
         Assertions.assertTrue(savedDetail.getIsWrongNumber());
+
+        ArgumentCaptor<CallRegister> registerCaptor = ArgumentCaptor.forClass(CallRegister.class);
+        verify(callRegisterRepository).save(registerCaptor.capture());
+        Assertions.assertEquals(Constants.BOOLEAN_TRUE, registerCaptor.getValue().getIsCompleted());
     }
 
     @Test

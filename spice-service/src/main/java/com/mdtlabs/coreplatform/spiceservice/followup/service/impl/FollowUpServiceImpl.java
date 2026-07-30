@@ -483,7 +483,9 @@ public class FollowUpServiceImpl implements FollowUpService {
             callRegister.setIsCompleted(Constants.BOOLEAN_TRUE);
         }
         callRegister.setIsInitiated(Constants.BOOLEAN_FALSE);
-        if (callRegisterDetailDTO.isWrongNumber()) {
+        boolean isWrongNumber = callRegisterDetailDTO.isWrongNumber()
+                || Constants.WRONG_NUMBER.equals(status);
+        if (isWrongNumber) {
             callRegister.setIsCompleted(Constants.BOOLEAN_TRUE);
         }
         callRegister.setCalledAt(System.currentTimeMillis());
@@ -491,8 +493,7 @@ public class FollowUpServiceImpl implements FollowUpService {
         CallRegisterDetail callRegisterDetail = modelMapper.map(callRegisterDetailDTO, CallRegisterDetail.class);
         callRegisterDetail.setAttempts(currentAttempts.intValue());
         callRegisterDetail.setStatus(mapCallStatus(status));
-        callRegisterDetail.setIsWrongNumber(callRegisterDetailDTO.isWrongNumber()
-                || Constants.WRONG_NUMBER.equals(status));
+        callRegisterDetail.setIsWrongNumber(isWrongNumber);
         applyCallRegisterDetailAuditFields(callRegisterDetail, callRegisterDetailDTO.getSpiceUserId());
         callRegister = callRegisterRepository.save(callRegister);
         callRegisterDetail.setCallRegisterId(callRegister.getId());

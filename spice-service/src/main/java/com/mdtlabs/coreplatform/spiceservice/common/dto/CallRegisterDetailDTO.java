@@ -1,5 +1,7 @@
 package com.mdtlabs.coreplatform.spiceservice.common.dto;
 
+import com.fasterxml.jackson.annotation.JsonAlias;
+import com.fasterxml.jackson.annotation.JsonProperty;
 import lombok.Data;
 
 import java.util.Date;
@@ -50,6 +52,12 @@ public class CallRegisterDetailDTO {
 
     private String otherVisitedFacilityName;
 
+    /**
+     * Lombok generates {@code isWrongNumber()} for this boolean, which can make Jackson
+     * bind the JSON key {@code isWrongNumber} instead of {@code wrongNumber}. Force both.
+     */
+    @JsonProperty("wrongNumber")
+    @JsonAlias("isWrongNumber")
     private boolean wrongNumber;
 
     private String notes;
