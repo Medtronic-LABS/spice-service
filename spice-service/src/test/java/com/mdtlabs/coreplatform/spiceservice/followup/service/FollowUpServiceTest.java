@@ -1565,6 +1565,48 @@ class FollowUpServiceTest {
     }
 
     @Test
+    void updateCallRegister_prefersCallTypeScreenedOverReferredTypeForMaxAttempts() {
+        prepareRetryAttempts(3);
+        setupModelMapperForCallRegister();
+        CallRegister callRegister = prepareCallRegisterForUpdate(2, true);
+        callRegister.setType(AppointmentType.REFERRED);
+        callRegister.setCallType(Constants.SCREENED);
+        CallRegisterDetailDTO request = buildCallRegisterDetailRequest(Constants.UN_SUCCESSFUL, false);
+
+        when(callRegisterRepository.findByIdAndIsDeletedFalse(38L)).thenReturn(callRegister);
+        when(callRegisterRepository.save(any(CallRegister.class))).thenAnswer(invocation -> invocation.getArgument(0));
+        when(callRegisterDetailRepository.save(any(CallRegisterDetail.class))).thenAnswer(invocation -> invocation.getArgument(0));
+
+        followUpService.updateCallRegister(request);
+
+        ArgumentCaptor<CallRegister> registerCaptor = ArgumentCaptor.forClass(CallRegister.class);
+        verify(callRegisterRepository).save(registerCaptor.capture());
+        Assertions.assertEquals(3, registerCaptor.getValue().getAttempts());
+        Assertions.assertEquals(Constants.BOOLEAN_TRUE, registerCaptor.getValue().getIsCompleted());
+    }
+
+    @Test
+    void updateCallRegister_usesFollowUpAttemptsWhenCallTypeBlankAndTypeReferred() {
+        prepareRetryAttempts(3);
+        setupModelMapperForCallRegister();
+        CallRegister callRegister = prepareCallRegisterForUpdate(2, true);
+        callRegister.setType(AppointmentType.REFERRED);
+        callRegister.setCallType(null);
+        CallRegisterDetailDTO request = buildCallRegisterDetailRequest(Constants.UN_SUCCESSFUL, false);
+
+        when(callRegisterRepository.findByIdAndIsDeletedFalse(38L)).thenReturn(callRegister);
+        when(callRegisterRepository.save(any(CallRegister.class))).thenAnswer(invocation -> invocation.getArgument(0));
+        when(callRegisterDetailRepository.save(any(CallRegisterDetail.class))).thenAnswer(invocation -> invocation.getArgument(0));
+
+        followUpService.updateCallRegister(request);
+
+        ArgumentCaptor<CallRegister> registerCaptor = ArgumentCaptor.forClass(CallRegister.class);
+        verify(callRegisterRepository).save(registerCaptor.capture());
+        Assertions.assertEquals(3, registerCaptor.getValue().getAttempts());
+        Assertions.assertNotEquals(Constants.BOOLEAN_TRUE, registerCaptor.getValue().getIsCompleted());
+    }
+
+    @Test
     void updateCallRegister_allowsOfflineSyncWhenNotInitiatedWithReferenceId() {
         prepareRetryAttempts(3);
         setupModelMapperForCallRegister();

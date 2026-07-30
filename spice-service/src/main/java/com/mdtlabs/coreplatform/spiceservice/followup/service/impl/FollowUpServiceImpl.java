@@ -845,7 +845,16 @@ public class FollowUpServiceImpl implements FollowUpService {
         callRegisterDetail.setUpdatedBy(spiceUserId);
     }
 
+    /**
+     * Resolves max call retries. Prefers {@code call_type} (mobile classification such as
+     * SCREENED / OVERDUE / MISSED_VISIT / LTF) so completion matches list/mobile remaining-attempt
+     * logic when {@code type} is REFERRED but {@code call_type} is SCREENED. Falls back to
+     * {@code type} when {@code call_type} is blank (legacy rows).
+     */
     private Long resolveMaxRetryAttempts(CallRegister callRegister) {
+        if (StringUtils.isNotBlank(callRegister.getCallType())) {
+            return (long) resolveMaxRetryAttemptsForCallType(callRegister.getCallType());
+        }
         if (Objects.isNull(callRegister.getType())) {
             return (long) followUpCallAttempts;
         }
@@ -857,6 +866,22 @@ public class FollowUpServiceImpl implements FollowUpService {
             case MEDICAL_REVIEW -> (long) missedVisitRetryAttempts;
             default -> (long) followUpCallAttempts;
         };
+    }
+
+    private int resolveMaxRetryAttemptsForCallType(String callType) {
+        if (Constants.SCREENED.equalsIgnoreCase(callType)) {
+            return screeningRetryAttempts;
+        }
+        if (Constants.OVERDUE.equalsIgnoreCase(callType)) {
+            return overdueRetryAttempts;
+        }
+        if (Constants.MISSED_VISIT.equalsIgnoreCase(callType)) {
+            return missedVisitRetryAttempts;
+        }
+        if (Constants.LTF.equalsIgnoreCase(callType)) {
+            return lostToRetryAttempts;
+        }
+        return followUpCallAttempts;
     }
 
     /**
