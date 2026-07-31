@@ -1698,6 +1698,15 @@ public class PatientServiceImpl implements PatientService {
         fhirServiceApiInterface.updatePatientDeceased(CommonUtil.getAuthToken(), CommonUtil.getClient(), householdMemberDTO);
         ReferralDetailsDTO referralDetailsDTO = new ReferralDetailsDTO();
         referralDetailsDTO.setMemberId(householdMemberDTO.getId());
+        // Close every open call register for the member (Tele Support MEDICAL_REVIEW rows often have
+        // null encounterType and would be missed by the encounter-type filter below).
+        List<CallRegister> openCallRegisters = callRegisterRepository
+                .findByMemberIdAndIsCompletedAndIsDeletedFalse(householdMemberDTO.getId(), Boolean.FALSE);
+        openCallRegisters.forEach(callRegister -> {
+            callRegister.setIsCompleted(Boolean.TRUE);
+            callRegister.setLastInteractionMode(InteractionMode.MEMBER_DECEASED);
+            callRegisterRepository.save(callRegister);
+        });
         closeFollowUps(referralDetailsDTO, List.of(Constants.RMNCH, Constants.ICCM, Constants.CHILDHOOD_VISIT, Constants.TB),
                 List.of(AppointmentType.HH_VISIT, AppointmentType.REFERRED, AppointmentType.MEDICAL_REVIEW), InteractionMode.MEMBER_DECEASED);
         patientStatusService.closePatientStatus(referralDetailsDTO.getMemberId(), null,

@@ -32,6 +32,10 @@ import com.mdtlabs.coreplatform.spiceservice.common.dto.CallRegisterDetailDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.CallRegisterDto;
 import com.mdtlabs.coreplatform.commonservice.common.CommonUtil;
 import com.mdtlabs.coreplatform.commonservice.common.contexts.UserContextHolder;
+import com.mdtlabs.coreplatform.commonservice.common.contexts.UserSelectedTenantContextHolder;
+import com.mdtlabs.coreplatform.commonservice.common.model.dto.UserContextDTO;
+import com.mdtlabs.coreplatform.commonservice.common.model.dto.UserResponseDTO;
+import com.mdtlabs.coreplatform.commonservice.common.model.entity.HealthFacility;
 import com.mdtlabs.coreplatform.commonservice.common.exception.DataConflictException;
 import com.mdtlabs.coreplatform.commonservice.common.exception.DataNotAcceptableException;
 import com.mdtlabs.coreplatform.commonservice.common.exception.DataNotFoundException;
@@ -42,7 +46,6 @@ import com.mdtlabs.coreplatform.commonservice.common.util.Pagination;
 import com.mdtlabs.coreplatform.commonservice.common.logger.Logger;
 import com.mdtlabs.coreplatform.commonservice.common.util.StringUtil;
 import org.apache.commons.lang3.StringUtils;
-import com.mdtlabs.coreplatform.commonservice.common.model.dto.UserResponseDTO;
 import com.mdtlabs.coreplatform.spiceservice.apiinterface.AdminServiceApiInterface;
 import com.mdtlabs.coreplatform.spiceservice.apiinterface.FhirServiceApiInterface;
 import com.mdtlabs.coreplatform.spiceservice.apiinterface.UserServiceApiInterface;
@@ -54,6 +57,7 @@ import com.mdtlabs.coreplatform.spiceservice.common.dto.HouseholdMemberDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.PatientDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.PatientDetailsDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.PatientRequestDTO;
+import com.mdtlabs.coreplatform.spiceservice.common.dto.ProvenanceDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.ReferralDetailsDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.RequestDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.enumeration.AppointmentType;
@@ -466,6 +470,7 @@ public class FollowUpServiceImpl implements FollowUpService {
             throw new BadRequestException(23107);
         }
         applyMobileReasonAliases(callRegisterDetailDTO);
+        boolean isDiedReason = isDiedCallReason(callRegisterDetailDTO.getReason());
         CallRegister callRegister =
                 callRegisterRepository.findByIdAndIsDeletedFalse(callRegisterDetailDTO.getCallRegisterId());
         if (Objects.isNull(callRegister)) {
@@ -485,8 +490,11 @@ public class FollowUpServiceImpl implements FollowUpService {
         callRegister.setIsInitiated(Constants.BOOLEAN_FALSE);
         boolean isWrongNumber = callRegisterDetailDTO.isWrongNumber()
                 || Constants.WRONG_NUMBER.equals(status);
-        if (isWrongNumber) {
+        if (isWrongNumber || isDiedReason) {
             callRegister.setIsCompleted(Constants.BOOLEAN_TRUE);
+        }
+        if (isDiedReason) {
+            callRegister.setLastInteractionMode(InteractionMode.MEMBER_DECEASED);
         }
         callRegister.setCalledAt(System.currentTimeMillis());
         modelMapper.getConfiguration().setMatchingStrategy(MatchingStrategies.STRICT);
@@ -498,9 +506,105 @@ public class FollowUpServiceImpl implements FollowUpService {
         callRegister = callRegisterRepository.save(callRegister);
         callRegisterDetail.setCallRegisterId(callRegister.getId());
         callRegisterDetail = callRegisterDetailRepository.save(callRegisterDetail);
+        if (isDiedReason) {
+            handleDiedCallResult(callRegister, callRegisterDetailDTO);
+        }
         callRegisterDetailDTO = modelMapper.map(callRegisterDetail, CallRegisterDetailDTO.class);
         callRegisterDetailDTO.setCallRegisterId(callRegister.getId());
         return callRegisterDetailDTO;
+    }
+
+    /**
+     * True when call result reason indicates the patient died (Tele Support visit-reject path).
+     */
+    private boolean isDiedCallReason(String reason) {
+        return Constants.DIED.equalsIgnoreCase(StringUtils.trimToEmpty(reason));
+    }
+
+    /**
+     * Completes remaining open call registers for the member, marks the patient deceased in FHIR,
+     * and closes open patient-status rows so they leave Tele Support Overdue/Missed/LTF lists.
+     */
+    private void handleDiedCallResult(CallRegister callRegister, CallRegisterDetailDTO callRegisterDetailDTO) {
+        if (StringUtils.isBlank(callRegister.getMemberId())) {
+            return;
+        }
+        closeOpenCallRegistersForDeceasedMember(callRegister.getMemberId(), callRegister.getId());
+
+        HouseholdMemberDTO householdMemberDTO = new HouseholdMemberDTO();
+        householdMemberDTO.setId(callRegister.getMemberId());
+        householdMemberDTO.setPatientId(callRegister.getPatientId());
+        householdMemberDTO.setDeceasedReason(Constants.DIED);
+        householdMemberDTO.setProvenance(buildProvenanceForCallResult(callRegisterDetailDTO));
+        fhirServiceApiInterface.updatePatientDeceased(
+                CommonUtil.getAuthToken(), CommonUtil.getClient(), householdMemberDTO);
+
+        patientStatusService.closePatientStatus(callRegister.getMemberId(),
+                callRegisterDetailDTO.getSpiceUserId(),
+                List.of(Constants.ICCM, Constants.RMNCH, Constants.CHILDHOOD_VISIT, Constants.TB,
+                        Constants.FAMILY_PLANNING, Constants.NCD, Constants.HIV, Constants.CBS),
+                List.of(Constants.REFERRED, Constants.ON_TREATMENT), null, null);
+    }
+
+    private void closeOpenCallRegistersForDeceasedMember(String memberId, Long currentRegisterId) {
+        List<CallRegister> openRegisters = callRegisterRepository
+                .findByMemberIdAndIsCompletedAndIsDeletedFalse(memberId, Boolean.FALSE);
+        List<CallRegister> registersToClose = openRegisters.stream()
+                .filter(register -> !Objects.equals(register.getId(), currentRegisterId))
+                .toList();
+        if (registersToClose.isEmpty()) {
+            return;
+        }
+        registersToClose.forEach(register -> {
+            register.setIsCompleted(Boolean.TRUE);
+            register.setLastInteractionMode(InteractionMode.MEMBER_DECEASED);
+        });
+        callRegisterRepository.saveAll(registersToClose);
+    }
+
+    /**
+     * Builds FHIR Provenance for deceased updates.
+     * {@code userId} must be the Practitioner FHIR id; {@code organizationId} must be the
+     * HealthFacility FHIR Organization id (not spice tenant id).
+     */
+    private ProvenanceDTO buildProvenanceForCallResult(CallRegisterDetailDTO callRegisterDetailDTO) {
+        ProvenanceDTO provenance = new ProvenanceDTO();
+        provenance.setModifiedDate(new Date());
+        UserContextDTO user = UserContextHolder.getUserDto();
+        if (Objects.nonNull(user)) {
+            provenance.setUserId(user.getFhirId());
+            provenance.setSpiceUserId(user.getId());
+        }
+        if (Objects.nonNull(callRegisterDetailDTO.getSpiceUserId())) {
+            provenance.setSpiceUserId(callRegisterDetailDTO.getSpiceUserId());
+        }
+        provenance.setOrganizationId(resolveOrganizationFhirId(user));
+        return provenance;
+    }
+
+    /**
+     * Resolves the logged-in facility's FHIR Organization id for Provenance.onBehalfOf.
+     */
+    private String resolveOrganizationFhirId(UserContextDTO user) {
+        Long tenantId = UserSelectedTenantContextHolder.get();
+        if (Objects.isNull(tenantId) && Objects.nonNull(user) && user.getTenantId() > 0) {
+            tenantId = user.getTenantId();
+        }
+        if (Objects.isNull(tenantId)) {
+            return null;
+        }
+        try {
+            HealthFacility healthFacility = adminServiceApiInterface.getHealthFacilitiy(
+                    CommonUtil.getAuthToken(), tenantId, tenantId);
+            if (Objects.nonNull(healthFacility) && StringUtils.isNotBlank(healthFacility.getFhirId())) {
+                return healthFacility.getFhirId().trim();
+            }
+        } catch (Exception exception) {
+            Logger.logError(StringUtil.concatString(
+                    "Failed to resolve facility FHIR id for provenance tenantId=", String.valueOf(tenantId),
+                    ": ", exception.getMessage()));
+        }
+        return null;
     }
 
     /**

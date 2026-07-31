@@ -153,6 +153,7 @@ class TeleSupportServiceImplTest {
             Assertions.assertEquals(List.of("Metformin"), patientRecord.getLastTenClinicalInformation().get(0).getMedications());
             Assertions.assertEquals(1, patientRecord.getLastTenCallInformation().size());
             Assertions.assertEquals("Nurse Rahman", patientRecord.getLastTenCallInformation().get(0).getCalledBy());
+            Assertions.assertEquals("NURSE", patientRecord.getLastTenCallInformation().get(0).getCalledByRole());
         } finally {
             TestDataProvider.cleanUp();
         }

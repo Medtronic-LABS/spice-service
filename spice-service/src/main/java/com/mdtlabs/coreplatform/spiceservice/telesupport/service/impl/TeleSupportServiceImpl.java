@@ -16,10 +16,12 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.stereotype.Service;
 
 import com.mdtlabs.coreplatform.commonservice.common.CommonUtil;
+import com.mdtlabs.coreplatform.commonservice.common.contexts.UserContextHolder;
 import com.mdtlabs.coreplatform.commonservice.common.exception.BadRequestException;
 import com.mdtlabs.coreplatform.commonservice.common.exception.DataNotFoundException;
 import com.mdtlabs.coreplatform.commonservice.common.logger.Logger;
 import com.mdtlabs.coreplatform.commonservice.common.model.dto.SubVillageDTO;
+import com.mdtlabs.coreplatform.commonservice.common.model.dto.UserContextDTO;
 import com.mdtlabs.coreplatform.commonservice.common.model.dto.UserFhirSummaryDTO;
 import com.mdtlabs.coreplatform.commonservice.common.model.dto.VillageDTO;
 import com.mdtlabs.coreplatform.commonservice.common.model.entity.HealthFacility;
@@ -123,8 +125,24 @@ public class TeleSupportServiceImpl implements TeleSupportService {
                 () -> fetchEnrolledPatientDetails(member, null, authToken, client));
         CompletableFuture<List<AssessmentHistoryItemDTO>> assessmentHistoryFuture = CompletableFuture.supplyAsync(
                 () -> fetchAssessmentHistory(memberId, authToken, client));
-        CompletableFuture<List<TeleSupportCallInfoDTO>> callsFuture = CompletableFuture.supplyAsync(
-                () -> buildLastTenCalls(memberId));
+        // buildLastTenCalls → FollowUpService resolves callers via CommonUtil (ThreadLocal).
+        // Propagate UserContextHolder onto the worker thread so calledBy / calledByRole enrich.
+        UserContextDTO userContext = UserContextHolder.getUserDto();
+        CompletableFuture<List<TeleSupportCallInfoDTO>> callsFuture = CompletableFuture.supplyAsync(() -> {
+            UserContextDTO previous = UserContextHolder.getUserDto();
+            try {
+                if (Objects.nonNull(userContext)) {
+                    UserContextHolder.setUserDto(userContext);
+                }
+                return buildLastTenCalls(memberId);
+            } finally {
+                if (Objects.isNull(previous)) {
+                    UserContextHolder.clear();
+                } else {
+                    UserContextHolder.setUserDto(previous);
+                }
+            }
+        });
 
         PatientDetailsDTO searchDetails = patientDetailsFuture.join();
         PatientDetailsDTO enrolledDetails = enrolledDetailsFuture.join();

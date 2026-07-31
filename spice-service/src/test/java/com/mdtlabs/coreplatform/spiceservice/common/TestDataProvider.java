@@ -118,6 +118,7 @@ public class TestDataProvider {
         userContextDTO.setCulture(culture);
         userContextDTO.setCultureId(TestConstants.ONE);
         userContextDTO.setTimezone(TestDataProvider.getTimezone());
+        userContextDTO.setFhirId(TestConstants.STRING_ONE);
         Long organizationId = TestConstants.TWO;
         userContextDTO.setOrganizationIds(Set.of(organizationId));
         Role role = TestDataProvider.getRole();
