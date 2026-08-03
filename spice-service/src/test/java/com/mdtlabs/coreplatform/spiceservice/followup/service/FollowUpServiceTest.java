@@ -1434,6 +1434,45 @@ class FollowUpServiceTest {
     }
 
     @Test
+    void updateCallRegister_defaultsCallDateToCurrentDateWhenMissing() {
+        prepareRetryAttempts(3);
+        setupModelMapperForCallRegister();
+        CallRegister callRegister = prepareCallRegisterForUpdate(0, true);
+        CallRegisterDetailDTO request = buildCallRegisterDetailRequest(Constants.SUCCESSFUL, false);
+        request.setCallDate(null);
+
+        when(callRegisterRepository.findByIdAndIsDeletedFalse(38L)).thenReturn(callRegister);
+        when(callRegisterRepository.save(any(CallRegister.class))).thenAnswer(invocation -> invocation.getArgument(0));
+        when(callRegisterDetailRepository.save(any(CallRegisterDetail.class))).thenAnswer(invocation -> invocation.getArgument(0));
+
+        followUpService.updateCallRegister(request);
+
+        ArgumentCaptor<CallRegisterDetail> detailCaptor = ArgumentCaptor.forClass(CallRegisterDetail.class);
+        verify(callRegisterDetailRepository).save(detailCaptor.capture());
+        Assertions.assertNotNull(detailCaptor.getValue().getCallDate());
+    }
+
+    @Test
+    void updateCallRegister_preservesExplicitCallDate() {
+        prepareRetryAttempts(3);
+        setupModelMapperForCallRegister();
+        CallRegister callRegister = prepareCallRegisterForUpdate(0, true);
+        CallRegisterDetailDTO request = buildCallRegisterDetailRequest(Constants.SUCCESSFUL, false);
+        Date explicitCallDate = new Date(0L);
+        request.setCallDate(explicitCallDate);
+
+        when(callRegisterRepository.findByIdAndIsDeletedFalse(38L)).thenReturn(callRegister);
+        when(callRegisterRepository.save(any(CallRegister.class))).thenAnswer(invocation -> invocation.getArgument(0));
+        when(callRegisterDetailRepository.save(any(CallRegisterDetail.class))).thenAnswer(invocation -> invocation.getArgument(0));
+
+        followUpService.updateCallRegister(request);
+
+        ArgumentCaptor<CallRegisterDetail> detailCaptor = ArgumentCaptor.forClass(CallRegisterDetail.class);
+        verify(callRegisterDetailRepository).save(detailCaptor.capture());
+        Assertions.assertEquals(explicitCallDate, detailCaptor.getValue().getCallDate());
+    }
+
+    @Test
     void updateCallRegister_mapsVisitRejectReasonAliasToReason() {
         prepareRetryAttempts(3);
         setupModelMapperForCallRegister();

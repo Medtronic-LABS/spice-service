@@ -499,6 +499,9 @@ public class FollowUpServiceImpl implements FollowUpService {
         callRegister.setCalledAt(System.currentTimeMillis());
         modelMapper.getConfiguration().setMatchingStrategy(MatchingStrategies.STRICT);
         CallRegisterDetail callRegisterDetail = modelMapper.map(callRegisterDetailDTO, CallRegisterDetail.class);
+        if (Objects.isNull(callRegisterDetail.getCallDate())) {
+            callRegisterDetail.setCallDate(DateUtil.getCurrentDay());
+        }
         callRegisterDetail.setAttempts(currentAttempts.intValue());
         callRegisterDetail.setStatus(mapCallStatus(status));
         callRegisterDetail.setIsWrongNumber(isWrongNumber);
