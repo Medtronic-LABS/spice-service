@@ -12,6 +12,7 @@ import static com.mdtlabs.coreplatform.commonservice.common.Constants.ROLE_HE;
 import static com.mdtlabs.coreplatform.commonservice.common.Constants.ROLE_CHCP;
 import static com.mdtlabs.coreplatform.commonservice.common.Constants.UPAZILA_HEALTH_COMPLEX;
 import static com.mdtlabs.coreplatform.commonservice.common.Constants.CHIEFDOM_SCOPED_ROLES;
+import static com.mdtlabs.coreplatform.commonservice.common.Constants.TELECOUNSELOR_ROLES;
 
 import com.mdtlabs.coreplatform.commonservice.common.contexts.AppTypesContextHolder;
 import com.mdtlabs.coreplatform.commonservice.common.contexts.SelectedAppTypeContextHolder;
@@ -314,6 +315,18 @@ public class StaticDataServiceImpl implements StaticDataService {
                 .filter(culture -> AppTypesContextHolder.get().stream().anyMatch(culture.getAppTypes()::contains))
                 .toList());
 
+        // Telecounselor roles have no health-facility/village allocation — they're scoped to
+        // assigned districts/divisions instead, so the HF/village pipeline below doesn't apply.
+        if (isTelecounselor(userDTO)) {
+            populateGeoDataForTelecounselor(response, userResponse, authToken, tenantId, countryId);
+            userResponse.setSupervisor(supervisorFuture.join());
+            response.setUserProfile(userResponse);
+            response.setSmartAncEnabled(isSmartAnc);
+            response.setAppTypes(AppTypesContextHolder.get());
+            response.setRemainingAttemptsCount(retryAttempts);
+            return response;
+        }
+
         // Optimization: derive workflow facilities by filtering tenantHealthFacilities by tenantId,
         // eliminating the duplicate getHealthFacilitiesByTenants(selectedTenant) call.
         Set<Long> workflowIds = collectWorkflowIds(
@@ -553,6 +566,31 @@ public class StaticDataServiceImpl implements StaticDataService {
                 CommonUtil.getAuthToken(), tenantId, countryId, new ArrayList<>(districtIds)));
         response.setChiefdoms(adminServiceApiInterface.getChiefdomsByIds(
                 CommonUtil.getAuthToken(), tenantId, countryId, new ArrayList<>(chiefdomIds)));
+    }
+
+    /**
+     * Telecounselor roles are scoped to assigned districts and divisions rather than a health
+     * facility or village allocation — sets exactly the districts/divisions assigned to the user
+     * plus all chiefdoms under those districts.
+     */
+    private void populateGeoDataForTelecounselor(StaticUserDataResponseDTO response, UserResponseDTO userResponse,
+            String authToken, Long tenantId, Long countryId) {
+        List<Long> districtIds = userResponse.getDistricts() == null
+                ? List.of()
+                : userResponse.getDistricts().stream()
+                        .filter(Objects::nonNull)
+                        .map(DistrictSummaryDTO::getId)
+                        .filter(Objects::nonNull)
+                        .distinct()
+                        .toList();
+
+        response.setDistricts(districtIds.isEmpty()
+                ? List.of()
+                : adminServiceApiInterface.getDistrictsByIds(authToken, tenantId, countryId, districtIds));
+        response.setChiefdoms(districtIds.isEmpty()
+                ? List.of()
+                : adminServiceApiInterface.getChiefdomsByDistrictIds(authToken, tenantId, countryId, districtIds));
+        response.setDivisions(userResponse.getDivisions() == null ? List.of() : userResponse.getDivisions());
     }
 
     private void setVillagesAndSubVillages(StaticUserDataResponseDTO response, UserContextDTO userDTO,
@@ -1002,6 +1040,14 @@ public class StaticDataServiceImpl implements StaticDataService {
      */
     private boolean isChiefdomScopedRole(UserContextDTO userDTO) {
         return userMatchesAnyRoleName(userDTO, CHIEFDOM_SCOPED_ROLES);
+    }
+
+    /**
+     * True for Technical/Non-Technical Telecounselor roles — scoped to assigned districts and
+     * divisions rather than a tenant health facility or village allocation.
+     */
+    private boolean isTelecounselor(UserContextDTO userDTO) {
+        return userMatchesAnyRoleName(userDTO, TELECOUNSELOR_ROLES);
     }
 
     /**

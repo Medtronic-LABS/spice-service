@@ -618,6 +618,78 @@ class StaticDataServiceTest {
     }
 
     @Test
+    void getUserStaticData_telecounselorUser_populatesDistrictsDivisionsChiefdoms_withoutHealthFacility() {
+        TestDataProvider.getStaticMock(
+                com.mdtlabs.coreplatform.commonservice.common.Constants.ROLE_NON_TECHNICAL_TELECOUNSELOR);
+
+        com.mdtlabs.coreplatform.commonservice.common.model.dto.DistrictSummaryDTO assignedDistrict =
+                new com.mdtlabs.coreplatform.commonservice.common.model.dto.DistrictSummaryDTO();
+        assignedDistrict.setId(9L);
+        com.mdtlabs.coreplatform.commonservice.common.model.dto.DivisionSummaryDTO assignedDivision =
+                new com.mdtlabs.coreplatform.commonservice.common.model.dto.DivisionSummaryDTO();
+        assignedDivision.setId(4L);
+
+        UserResponseDTO userResponseDTO = new UserResponseDTO();
+        userResponseDTO.setVillages(null);
+        userResponseDTO.setChiefdoms(null);
+        userResponseDTO.setDistricts(List.of(assignedDistrict));
+        userResponseDTO.setDivisions(List.of(assignedDivision));
+
+        stubGetUserStaticDataSharedMocks(Collections.emptyList(), userResponseDTO);
+
+        DistrictDTO districtDTO = new DistrictDTO();
+        districtDTO.setId(9L);
+        HealthFacilityDTO.ChiefdomDTO chiefdomDTO = new HealthFacilityDTO.ChiefdomDTO();
+        chiefdomDTO.setId(21L);
+        chiefdomDTO.setDistrictId(9L);
+
+        when(adminServiceApiInterface.getDistrictsByIds(any(), any(), any(), eq(List.of(9L))))
+                .thenReturn(List.of(districtDTO));
+        when(adminServiceApiInterface.getChiefdomsByDistrictIds(any(), any(), any(), eq(List.of(9L))))
+                .thenReturn(List.of(chiefdomDTO));
+
+        StaticUserDataResponseDTO response = staticDataService.getUserStaticData();
+
+        Assertions.assertNotNull(response);
+        Assertions.assertNull(response.getDefaultHealthFacility());
+        Assertions.assertEquals(1, response.getDistricts().size());
+        Assertions.assertEquals(9L, response.getDistricts().get(0).getId());
+        Assertions.assertEquals(1, response.getChiefdoms().size());
+        Assertions.assertEquals(21L, response.getChiefdoms().get(0).getId());
+        Assertions.assertEquals(1, response.getDivisions().size());
+        Assertions.assertEquals(4L, response.getDivisions().get(0).getId());
+        Assertions.assertNotNull(response.getUserProfile());
+        verify(adminServiceApiInterface, never()).getVillageByIds(any(), any(), anyList());
+        verify(adminServiceApiInterface, never()).getVillagesByCountryId(any(), any(), any());
+        verify(adminServiceApiInterface, never()).getVillagesByChiefdomIds(any(), any(), any(), anyList());
+        verify(adminServiceApiInterface, never()).getPrograms(any(), any(), any());
+        verify(adminServiceApiInterface, never()).getHealthFacilitiesByChiefdomIds(any(), any(), anyList());
+    }
+
+    @Test
+    void getUserStaticData_telecounselorUserWithNoDistrictAssignments_returnsEmptyGeoLists() {
+        TestDataProvider.getStaticMock(
+                com.mdtlabs.coreplatform.commonservice.common.Constants.ROLE_TECHNICAL_TELECOUNSELOR);
+
+        UserResponseDTO userResponseDTO = new UserResponseDTO();
+        userResponseDTO.setVillages(null);
+        userResponseDTO.setChiefdoms(null);
+        userResponseDTO.setDistricts(null);
+        userResponseDTO.setDivisions(null);
+
+        stubGetUserStaticDataSharedMocks(Collections.emptyList(), userResponseDTO);
+
+        StaticUserDataResponseDTO response = staticDataService.getUserStaticData();
+
+        Assertions.assertNotNull(response);
+        Assertions.assertTrue(response.getDistricts().isEmpty());
+        Assertions.assertTrue(response.getChiefdoms().isEmpty());
+        Assertions.assertTrue(response.getDivisions().isEmpty());
+        verify(adminServiceApiInterface, never()).getDistrictsByIds(any(), any(), any(), anyList());
+        verify(adminServiceApiInterface, never()).getChiefdomsByDistrictIds(any(), any(), any(), anyList());
+    }
+
+    @Test
     void getUserStaticData_populatesShasthyaKormiUsersForProgramOrganizer() {
         TestDataProvider.getStaticMock("PO");
         HealthFacilityDTO healthFacilityDTO = TestDataProvider.getHealthFacilityDTO();
@@ -2296,6 +2368,43 @@ class StaticDataServiceTest {
                 new com.mdtlabs.coreplatform.commonservice.common.model.dto.UserContextDTO();
         ctx.setRoles(null);
         boolean result = invokePrivate("isHe", 1, ctx);
+        Assertions.assertFalse(result);
+    }
+
+    // -----------------------------------------------------------------------
+    // isTelecounselor role helper
+    // -----------------------------------------------------------------------
+
+    @Test
+    void isTelecounselor_userWithTechnicalTelecounselorRole_returnsTrue() {
+        com.mdtlabs.coreplatform.commonservice.common.model.dto.UserContextDTO ctx =
+                buildUserContext(com.mdtlabs.coreplatform.commonservice.common.Constants.ROLE_TECHNICAL_TELECOUNSELOR);
+        boolean result = invokePrivate("isTelecounselor", 1, ctx);
+        Assertions.assertTrue(result);
+    }
+
+    @Test
+    void isTelecounselor_userWithNonTechnicalTelecounselorRole_returnsTrue() {
+        com.mdtlabs.coreplatform.commonservice.common.model.dto.UserContextDTO ctx =
+                buildUserContext(com.mdtlabs.coreplatform.commonservice.common.Constants.ROLE_NON_TECHNICAL_TELECOUNSELOR);
+        boolean result = invokePrivate("isTelecounselor", 1, ctx);
+        Assertions.assertTrue(result);
+    }
+
+    @Test
+    void isTelecounselor_userWithOtherRole_returnsFalse() {
+        com.mdtlabs.coreplatform.commonservice.common.model.dto.UserContextDTO ctx =
+                buildUserContext(com.mdtlabs.coreplatform.commonservice.common.Constants.ROLE_HE);
+        boolean result = invokePrivate("isTelecounselor", 1, ctx);
+        Assertions.assertFalse(result);
+    }
+
+    @Test
+    void isTelecounselor_userWithNullRoles_returnsFalse() {
+        com.mdtlabs.coreplatform.commonservice.common.model.dto.UserContextDTO ctx =
+                new com.mdtlabs.coreplatform.commonservice.common.model.dto.UserContextDTO();
+        ctx.setRoles(null);
+        boolean result = invokePrivate("isTelecounselor", 1, ctx);
         Assertions.assertFalse(result);
     }
 

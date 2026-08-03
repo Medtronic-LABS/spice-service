@@ -235,6 +235,24 @@ public class DataServiceImpl implements DataService {
     /**
      * {@inheritDoc}
      */
+    @Override
+    public List<ChiefdomDTO> getChiefdomsByDistrictIds(Long countryId, List<Long> districtIds) {
+        List<Long> distinctIds = distinctNonNullIds(districtIds);
+        if (Objects.isNull(countryId) || distinctIds.isEmpty()) {
+            return new ArrayList<>();
+        }
+        List<Chiefdom> chiefdoms = chiefdomRepository
+                .findByCountryIdAndDistrictIdInAndIsDeletedFalseAndIsActiveTrue(countryId, distinctIds);
+        if (chiefdoms.isEmpty()) {
+            return new ArrayList<>();
+        }
+        return mapper.map(chiefdoms, new TypeToken<List<ChiefdomDTO>>() {
+        }.getType());
+    }
+
+    /**
+     * {@inheritDoc}
+     */
     public List<HealthFacilityTypesDTO> getHealthFacilityTypesByCountryId(Long countryId) {
         List<HealthFacilityTypes> healthFacilityTypes = healthFacilityTypeRepository.findByCountryIdAndIsActiveTrueAndIsDeletedFalse(countryId);
         return new ModelMapper().map(healthFacilityTypes, new TypeToken<List<HealthFacilityTypesDTO>>() {

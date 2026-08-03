@@ -242,6 +242,32 @@ class DataServiceTest {
     }
 
     @Test
+    void getChiefdomsByDistrictIds() {
+        Chiefdom chiefdom = TestDataProvider.getChiefdom();
+        chiefdom.setCountryId(1L);
+        chiefdom.setDistrictId(1L);
+        when(chiefdomRepository.findByCountryIdAndDistrictIdInAndIsDeletedFalseAndIsActiveTrue(1L, List.of(1L)))
+                .thenReturn(List.of(chiefdom));
+        List<ChiefdomDTO> result = dataService.getChiefdomsByDistrictIds(1L, List.of(1L));
+        assertNotNull(result);
+        assertEquals(1, result.size());
+    }
+
+    @Test
+    void getChiefdomsByDistrictIdsReturnsEmptyWhenNoInput() {
+        Assertions.assertTrue(dataService.getChiefdomsByDistrictIds(null, List.of(1L)).isEmpty());
+        Assertions.assertTrue(dataService.getChiefdomsByDistrictIds(1L, null).isEmpty());
+        Assertions.assertTrue(dataService.getChiefdomsByDistrictIds(1L, List.of()).isEmpty());
+    }
+
+    @Test
+    void getChiefdomsByDistrictIdsReturnsEmptyWhenRepositoryReturnsEmpty() {
+        when(chiefdomRepository.findByCountryIdAndDistrictIdInAndIsDeletedFalseAndIsActiveTrue(1L, List.of(1L)))
+                .thenReturn(new ArrayList<>());
+        Assertions.assertTrue(dataService.getChiefdomsByDistrictIds(1L, List.of(1L)).isEmpty());
+    }
+
+    @Test
     void getRegionDetails() {
         SearchRequestDTO requestDTO = TestDataProvider.getSearchRequestDTO();
         requestDTO.setSearchTerm("abc");

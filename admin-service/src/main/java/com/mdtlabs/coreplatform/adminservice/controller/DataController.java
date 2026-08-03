@@ -412,6 +412,20 @@ public class DataController {
     }
 
     /**
+     * All chiefdoms belonging to the given districts, restricted to the country.
+     * Used for roles (e.g. Telecounselor) scoped to districts rather than a health facility.
+     *
+     * @param countryId   country scope
+     * @param districtIds district primary keys whose chiefdoms should be returned
+     * @return active, non-deleted chiefdoms belonging to those districts
+     */
+    @PostMapping("/data/chiefdoms-by-district-ids/{countryId}")
+    public List<ChiefdomDTO> getChiefdomsByDistrictIds(@PathVariable("countryId") Long countryId,
+                                                       @RequestBody List<Long> districtIds) {
+        return dataService.getChiefdomsByDistrictIds(countryId, districtIds);
+    }
+
+    /**
      * Villages within the given chiefdoms, scoped to country.
      * <p>
      * Used by the static-data flow for users whose allocation is at the chiefdom level

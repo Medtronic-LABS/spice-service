@@ -490,6 +490,19 @@ class DataControllerTest {
     }
 
     @Test
+    void getChiefdomsByDistrictIds_delegatesToService() {
+        Long countryId = 1L;
+        List<Long> districtIds = List.of(10L, 20L);
+        List<ChiefdomDTO> chiefdoms = List.of(new ChiefdomDTO());
+        when(dataService.getChiefdomsByDistrictIds(countryId, districtIds)).thenReturn(chiefdoms);
+
+        List<ChiefdomDTO> response = dataController.getChiefdomsByDistrictIds(countryId, districtIds);
+
+        assertNotNull(response);
+        assertEquals(chiefdoms, response);
+    }
+
+    @Test
     void getVillagesByChiefdomIds_nullList_returnsEmpty() {
         List<VillageDTO> response = dataController.getVillagesByChiefdomIds(1L, null);
 

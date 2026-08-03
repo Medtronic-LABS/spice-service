@@ -3,6 +3,7 @@ package com.mdtlabs.coreplatform.spiceservice.common.dto;
 import java.util.List;
 
 import com.fasterxml.jackson.annotation.JsonInclude;
+import com.fasterxml.jackson.annotation.JsonProperty;
 import lombok.Data;
 
 import com.mdtlabs.coreplatform.commonservice.common.model.dto.VillageDTO;
@@ -77,6 +78,11 @@ public class HealthFacilityDTO {
 
         public void setDivisionId(Long divisionId) {
             this.countyId = divisionId;
+        }
+
+        @JsonProperty("divisionId")
+        public Long getDivisionId() {
+            return countyId;
         }
     }
 }

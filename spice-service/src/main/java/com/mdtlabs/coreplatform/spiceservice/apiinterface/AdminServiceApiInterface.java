@@ -263,6 +263,16 @@ public interface AdminServiceApiInterface {
                                         @RequestBody List<Long> chiefdomIds);
 
     /**
+     * All chiefdoms belonging to the given districts, scoped to country (for telecounselor
+     * roles whose static data is scoped to assigned districts rather than a health facility).
+     */
+    @PostMapping("/data/chiefdoms-by-district-ids/{countryId}")
+    List<ChiefdomDTO> getChiefdomsByDistrictIds(@RequestHeader(Constants.AUTHORIZATION) String authorization,
+                                                @RequestHeader("TenantId") Long tenantId,
+                                                @PathVariable("countryId") Long countryId,
+                                                @RequestBody List<Long> districtIds);
+
+    /**
      * Villages within the given chiefdoms, scoped to country.
      * <p>
      * Used by the static-data flow for users whose allocation is at the chiefdom level

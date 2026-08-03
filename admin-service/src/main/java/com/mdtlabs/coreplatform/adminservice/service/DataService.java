@@ -215,6 +215,15 @@ public interface DataService {
     List<ChiefdomDTO> getChiefdomsByIds(Long countryId, List<Long> chiefdomIds);
 
     /**
+     * Chiefdoms belonging to the given districts, scoped to {@code countryId} (active, not deleted).
+     *
+     * @param countryId   country the caller is allowed to see
+     * @param districtIds district primary keys whose chiefdoms should be returned
+     * @return all matching chiefdoms, may be empty
+     */
+    List<ChiefdomDTO> getChiefdomsByDistrictIds(Long countryId, List<Long> districtIds);
+
+    /**
      * <p>
      * Get the villages by country id
      * </p>

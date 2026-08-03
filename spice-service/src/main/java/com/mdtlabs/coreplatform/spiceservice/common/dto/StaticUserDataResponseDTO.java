@@ -59,6 +59,8 @@ public class StaticUserDataResponseDTO {
 
     private List<ChiefdomDTO> chiefdoms;
 
+    private List<DivisionSummaryDTO> divisions;
+
     private List<Map<String, String>> identityTypes;
 
     private List<Program> programs;
