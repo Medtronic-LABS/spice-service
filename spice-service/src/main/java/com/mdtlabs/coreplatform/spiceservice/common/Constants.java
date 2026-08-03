@@ -95,6 +95,15 @@ public class Constants {
     public static final String EMPTY_SPACE = " ";
     public static final int OFFLINE_RESOURCE_LIST_SKIP = 0;
     public static final int OFFLINE_RESOURCE_LIST_LIMIT = 1000;
+    /**
+     * Page size for getMemberAssessmentHistory's Encounter query, kept well below
+     * OFFLINE_RESOURCE_LIST_LIMIT because that query revincludes every Observation tied to
+     * each Encounter in the same page. At _count=1000, a member with a long history can push
+     * a single page's combined Encounter+Observation count past HAPI's default _revinclude
+     * result cap, which silently drops the excess Observations from the response instead of
+     * erroring - manifesting as "observations": null for real, existing FHIR data.
+     */
+    public static final int MEMBER_ASSESSMENT_HISTORY_PAGE_LIMIT = 500;
     public static final String COMMA = ",";
     public static final String EMPTY_STRING = "";
     public static final String HYPHEN = "-";
