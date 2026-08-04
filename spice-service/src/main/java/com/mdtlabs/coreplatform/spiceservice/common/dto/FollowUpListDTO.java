@@ -44,6 +44,17 @@ public class FollowUpListDTO {
     private String riskStatus;
     /** Normalized controlled / uncontrolled from latest ncdmedicalreview Encounter. */
     private String patientType;
+    /** Latest ncdmedicalreview {@code hasSymptoms} extension (true/false). */
+    private Boolean hasSymptoms;
+    /**
+     * True when last encounter reading meets Red Risk crisis thresholds
+     * (SBP ≥ 160 OR DBP ≥ 110 OR RBS/FBS ≥ 15).
+     */
+    private Boolean crisisLastReading;
+    /** Count of {@code ncdmedicalreview} Encounters for this member. */
+    private Integer ncdMedicalReviewCount;
+    /** Earliest {@code ncdmedicalreview} period.start (tenure / “in the system”). */
+    private Date firstMedicalReviewDate;
     /**
      * FHIR Patient resource id (Condition.subject), resolved during patient enrichment.
      * Distinct from {@link #patientId} which is the business patient-id identifier.
