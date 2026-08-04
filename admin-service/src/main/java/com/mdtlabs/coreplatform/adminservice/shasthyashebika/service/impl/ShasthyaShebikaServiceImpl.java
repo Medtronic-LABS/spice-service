@@ -16,6 +16,7 @@ import java.util.stream.Stream;
 
 import feign.FeignException;
 import org.modelmapper.ModelMapper;
+import org.springframework.beans.BeanUtils;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.annotation.Lazy;
 import org.springframework.http.ResponseEntity;
@@ -326,16 +327,31 @@ public class ShasthyaShebikaServiceImpl implements ShasthyaShebikaService {
             Map<Long, List<SsSubVillage>> ssToAssignmentsMap = allAssignments.stream()
                     .collect(Collectors.groupingBy(SsSubVillage::getShasthyaShebikaId));
 
-            // Build DTOs with sub-villages: active SS show their active assignments,
-            // deactivated SS show all non-deleted assignments they held
+            // Resolve each SS's relevant (post-filter) assignments up front so the union of
+            // sub-village IDs across all SS can be batch-fetched once (fixes N+1 on
+            // subVillageService.getSubVillageBasicsByIds, previously called once per SS below).
+            Map<Long, List<SsSubVillage>> relevantAssignmentsBySsId = new HashMap<>();
+            Set<Long> allSubVillageIds = new HashSet<>();
             for (ShasthyaShebika ss : ssList) {
                 List<SsSubVillage> assignments = ssToAssignmentsMap.getOrDefault(ss.getId(),
                         Collections.emptyList());
                 if (ss.isActive()) {
                     assignments = assignments.stream().filter(SsSubVillage::isActive).toList();
                 }
+                relevantAssignmentsBySsId.put(ss.getId(), assignments);
+                assignments.forEach(assignment -> allSubVillageIds.add(assignment.getSubVillageId()));
+            }
+            Map<Long, SubVillageDTO> subVillageBasicsById = subVillageService
+                    .getSubVillageBasicsByIds(new ArrayList<>(allSubVillageIds)).stream()
+                    .collect(Collectors.toMap(SubVillageDTO::getId, dto -> dto, (first, second) -> first));
+
+            // Build DTOs with sub-villages: active SS show their active assignments,
+            // deactivated SS show all non-deleted assignments they held
+            for (ShasthyaShebika ss : ssList) {
+                List<SsSubVillage> assignments = relevantAssignmentsBySsId.getOrDefault(ss.getId(),
+                        Collections.emptyList());
                 List<Long> subVillageIds = assignments.stream().map(SsSubVillage::getSubVillageId).toList();
-                ShasthyaShebikaDTO dto = buildShasthyaShebikaDTO(ss, subVillageIds);
+                ShasthyaShebikaDTO dto = buildShasthyaShebikaDTO(ss, subVillageIds, subVillageBasicsById);
                 applyAssignedAt(dto, assignments);
                 result.get(ss.getShasthyaKormiId()).add(dto);
             }
@@ -1185,6 +1201,47 @@ public class ShasthyaShebikaServiceImpl implements ShasthyaShebikaService {
         // if needed for display purposes
 
         return dto;
+    }
+
+    /**
+     * Same as {@link #buildShasthyaShebikaDTO(ShasthyaShebika, List)} but resolves sub-village
+     * basics from a pre-fetched, batch-loaded map instead of issuing one
+     * {@code subVillageService.getSubVillageBasicsByIds} call per SS. Used by
+     * {@link #getByShasthyaKormiIdList(List, boolean)} to fix the N+1 there.
+     * <p>
+     * Each SS gets its own copy of the shared template DTO (rather than the same instance)
+     * so that per-SS mutation (e.g. {@link #applyAssignedAt}) doesn't leak across SS whose
+     * assignments happen to reference the same sub-village.
+     * </p>
+     *
+     * @param ss                    The ShasthyaShebika entity.
+     * @param subVillageIds         This SS's sub-village IDs (never null; empty means none).
+     * @param subVillageBasicsById  Pre-fetched sub-village basics, keyed by sub-village ID.
+     * @return ShasthyaShebikaDTO with sub-villages populated.
+     */
+    private ShasthyaShebikaDTO buildShasthyaShebikaDTO(ShasthyaShebika ss, List<Long> subVillageIds,
+            Map<Long, SubVillageDTO> subVillageBasicsById) {
+        ShasthyaShebikaDTO dto = modelMapper.map(ss, ShasthyaShebikaDTO.class);
+        dto.setIsActive(ss.isActive());
+        if (subVillageIds != null && !subVillageIds.isEmpty()) {
+            List<SubVillageDTO> subVillages = subVillageIds.stream()
+                    .map(subVillageBasicsById::get)
+                    .filter(Objects::nonNull)
+                    .map(this::copySubVillageDTO)
+                    .toList();
+            dto.setSubVillages(subVillages);
+        }
+        return dto;
+    }
+
+    /**
+     * Shallow-copies a {@link SubVillageDTO} so a shared, batch-fetched template can be safely
+     * mutated per-SS (e.g. by {@link #applyAssignedAt}) without leaking between SS.
+     */
+    private SubVillageDTO copySubVillageDTO(SubVillageDTO source) {
+        SubVillageDTO copy = new SubVillageDTO();
+        BeanUtils.copyProperties(source, copy);
+        return copy;
     }
 
     /**

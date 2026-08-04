@@ -3,6 +3,7 @@ package com.mdtlabs.coreplatform.adminservice.shasthyashebika.service.impl;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static org.junit.jupiter.api.Assertions.assertNotSame;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.ArgumentMatchers.any;
@@ -366,6 +367,69 @@ class ShasthyaShebikaServiceImplTest {
         assertNotNull(subVillages);
         assertEquals(1, subVillages.size());
         assertEquals(assignmentDate, subVillages.get(0).getAssignedAt());
+    }
+
+    @Test
+    void testGetByShasthyaKormiIdList_MultipleSs_BatchesSubVillageLookupInOneCall() {
+        List<Long> shasthyaKormiIds = List.of(1L, 2L);
+
+        ShasthyaShebika secondSs = new ShasthyaShebika();
+        secondSs.setId(2L);
+        secondSs.setName("Second SS");
+        secondSs.setSsId("SS02");
+        secondSs.setShasthyaKormiId(2L);
+        secondSs.setActive(true);
+        secondSs.setDeleted(false);
+
+        java.util.Date firstAssignedAt = new java.util.Date(1_700_000_000_000L);
+        java.util.Date secondAssignedAt = new java.util.Date(1_710_000_000_000L);
+
+        SsSubVillage firstAssignment = new SsSubVillage();
+        firstAssignment.setShasthyaShebikaId(1L);
+        firstAssignment.setSubVillageId(101L);
+        firstAssignment.setCreatedAt(firstAssignedAt);
+        firstAssignment.setActive(true);
+
+        SsSubVillage secondAssignment = new SsSubVillage();
+        secondAssignment.setShasthyaShebikaId(2L);
+        secondAssignment.setSubVillageId(102L);
+        secondAssignment.setCreatedAt(secondAssignedAt);
+        secondAssignment.setActive(true);
+
+        SubVillageDTO subVillage101 = new SubVillageDTO();
+        subVillage101.setId(101L);
+        subVillage101.setName(SUB_VILLAGE_1);
+
+        SubVillageDTO subVillage102 = new SubVillageDTO();
+        subVillage102.setId(102L);
+        subVillage102.setName("Sub Village 2");
+
+        when(shasthyaShebikaRepository.findByShasthyaKormiIdInAndIsDeletedFalse(shasthyaKormiIds))
+                .thenReturn(List.of(ssEntity, secondSs));
+        when(ssSubVillageRepository.findByShasthyaShebikaIdInAndIsDeletedFalse(List.of(1L, 2L)))
+                .thenReturn(List.of(firstAssignment, secondAssignment));
+        when(subVillageService.getSubVillageBasicsByIds(anyList()))
+                .thenReturn(List.of(subVillage101, subVillage102));
+        when(modelMapper.map(any(ShasthyaShebika.class), any(Class.class)))
+                .thenAnswer(invocation -> new ShasthyaShebikaDTO());
+
+        Map<Long, List<ShasthyaShebikaDTO>> result = shasthyaShebikaService.getByShasthyaKormiIdList(shasthyaKormiIds);
+
+        // Exactly one batched call across both SS, not one per SS (fixes N+1).
+        verify(subVillageService, times(1)).getSubVillageBasicsByIds(anyList());
+
+        List<SubVillageDTO> firstSsSubVillages = result.get(1L).get(0).getSubVillages();
+        assertEquals(1, firstSsSubVillages.size());
+        assertEquals(101L, firstSsSubVillages.get(0).getId());
+        assertEquals(firstAssignedAt, firstSsSubVillages.get(0).getAssignedAt());
+
+        List<SubVillageDTO> secondSsSubVillages = result.get(2L).get(0).getSubVillages();
+        assertEquals(1, secondSsSubVillages.size());
+        assertEquals(102L, secondSsSubVillages.get(0).getId());
+        assertEquals(secondAssignedAt, secondSsSubVillages.get(0).getAssignedAt());
+
+        // The per-SS DTOs must be independent copies, not the same shared template instance.
+        assertNotSame(subVillage101, firstSsSubVillages.get(0));
     }
 
     @Test
