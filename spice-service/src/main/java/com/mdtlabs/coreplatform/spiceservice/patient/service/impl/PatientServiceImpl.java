@@ -1040,7 +1040,7 @@ public class PatientServiceImpl implements PatientService {
         Map<String, AssessmentHistoryItemDTO> itemsByEncounterId = new LinkedHashMap<>();
         List<AssessmentHistoryItemDTO> responseList;
         int skip = Constants.OFFLINE_RESOURCE_LIST_SKIP;
-        int limit = Constants.OFFLINE_RESOURCE_LIST_LIMIT;
+        int limit = Constants.MEMBER_ASSESSMENT_HISTORY_PAGE_LIMIT;
         do {
             request.setSkip(skip);
             request.setLimit(limit);
