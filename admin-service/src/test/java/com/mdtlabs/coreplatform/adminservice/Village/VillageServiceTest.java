@@ -4,6 +4,7 @@ import java.io.File;
 import java.io.FileInputStream;
 import java.io.FileOutputStream;
 import java.io.IOException;
+import java.time.Duration;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -15,9 +16,11 @@ import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.ArgumentMatchers.anyLong;
 import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.ArgumentMatchers.isNull;
+import static org.mockito.ArgumentMatchers.startsWith;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.mockito.Mockito.*;
 
+import org.junit.jupiter.api.BeforeEach;
 import org.mockito.ArgumentCaptor;
 import java.util.ArrayList;
 
@@ -38,6 +41,8 @@ import org.mockito.junit.jupiter.MockitoSettings;
 import org.mockito.quality.Strictness;
 import org.modelmapper.ModelMapper;
 import org.springframework.data.redis.core.RedisTemplate;
+import org.springframework.data.redis.core.StringRedisTemplate;
+import org.springframework.data.redis.core.ValueOperations;
 import org.springframework.mock.web.MockMultipartFile;
 import org.springframework.web.multipart.MultipartFile;
 
@@ -115,6 +120,22 @@ class VillageServiceTest {
 
     @Mock
     private CountryService countryService;
+
+    @Mock
+    private StringRedisTemplate stringRedisTemplate;
+
+    @Mock
+    private ValueOperations<String, String> valueOperations;
+
+    @BeforeEach
+    void setUpRedisLockMock() {
+        // Default: lock acquisition succeeds so existing tests proceed as before
+        lenient().when(stringRedisTemplate.opsForValue()).thenReturn(valueOperations);
+        lenient().when(valueOperations.setIfAbsent(anyString(), anyString(), any(Duration.class)))
+                .thenReturn(true);
+        lenient().when(stringRedisTemplate.delete(anyString())).thenReturn(true);
+        lenient().when(stringRedisTemplate.expire(anyString(), any(Duration.class))).thenReturn(true);
+    }
 
     @Test
     void uploadRegionFile_throwsDataNotFound_whenFileNullOrEmpty() {
@@ -1853,6 +1874,69 @@ class VillageServiceTest {
         Assertions.assertNotNull(updated.getDivisionId(), "Re-upload with Division should set division_id on existing district");
         assertEquals(10L, updated.getDivisionId());
         assertEquals(5L, updated.getId());
+    }
+
+    @Test
+    void uploadRegionFile_throwsBadRequest_whenDuplicateUploadInFlight() throws IOException {
+        createTestExcelFile("V001");
+        File file = new File("src/test/resources/input.xlsx");
+        FileInputStream input = new FileInputStream(file);
+        MultipartFile multipartFile = new MockMultipartFile("file",
+                file.getName(), "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet", IOUtils.toByteArray(input));
+        List<String> appTypes = List.of("COMMUNITY");
+
+        // Simulate lock already held (a concurrent/duplicate upload is in progress)
+        when(valueOperations.setIfAbsent(anyString(), anyString(), any(Duration.class)))
+                .thenReturn(false);
+
+        BadRequestException exception = assertThrows(BadRequestException.class,
+                () -> villageService.uploadRegionFile(multipartFile, appTypes, null));
+        assertEquals(10005, exception.getCode());
+        assertEquals("This file is already being processed. Please wait for it to complete.", exception.getMessage());
+
+        // Processing must not have been attempted
+        verify(villageRepository, never()).save(any(Village.class));
+        verify(villageRepository, never()).getRegionDetails();
+    }
+
+    @Test
+    void uploadRegionFile_releasesLock_afterSuccessfulProcessing() throws IOException {
+        createTestExcelFile("V001");
+        File file = new File("src/test/resources/input.xlsx");
+        FileInputStream input = new FileInputStream(file);
+        MultipartFile multipartFile = new MockMultipartFile("file",
+                file.getName(), "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet", IOUtils.toByteArray(input));
+
+        Map<String, Object> map = new HashMap<>();
+        map.put(AdminConstants.KEY_COUNTRY_ID, 1L);
+        map.put(AdminConstants.KEY_COUNTRY_NAME, "Sierra Leone");
+        map.put(AdminConstants.KEY_COUNTRY_TENANT_ID, 1L);
+        List<Map<String, Object>> regionDetails = List.of(map);
+        List<String> appTypes = List.of("COMMUNITY");
+
+        when(villageRepository.getRegionDetails()).thenReturn(regionDetails);
+        when(organizationRepository.save(any(Organization.class))).thenReturn(new Organization("district", "Northern Region", 1L));
+        when(districtRepository.save(any(District.class))).thenReturn(TestDataProvider.getDistrict());
+        when(chiefdomRepository.save(any(Chiefdom.class))).thenReturn(TestDataProvider.getChiefdom());
+        when(villageRepository.save(any(Village.class))).thenReturn(TestDataProvider.getVillage());
+
+        villageService.uploadRegionFile(multipartFile, appTypes, null);
+
+        // Lock must be released after processing completes (distinct from org-cache delete)
+        verify(stringRedisTemplate, times(1)).delete(startsWith("upload:lock:"));
+    }
+
+    @Test
+    void uploadRegionFile_releasesLock_evenWhenProcessingThrows() {
+        // A malformed/corrupt file will fail inside the try block after the lock is acquired
+        MultipartFile corruptFile = new MockMultipartFile("file", "input.xlsx",
+                "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet", "not a real xlsx".getBytes());
+        List<String> appTypes = List.of("COMMUNITY");
+
+        assertThrows(DataNotFoundException.class,
+                () -> villageService.uploadRegionFile(corruptFile, appTypes, null));
+
+        verify(stringRedisTemplate, times(1)).delete(startsWith("upload:lock:"));
     }
 
 }

@@ -2,14 +2,25 @@ package com.mdtlabs.coreplatform.adminservice.service.impl;
 
 import java.io.ByteArrayOutputStream;
 import java.io.IOException;
+import java.io.InputStream;
+import java.nio.charset.StandardCharsets;
+import java.security.MessageDigest;
+import java.time.Duration;
+import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.HashSet;
+import java.util.HexFormat;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
-import java.util.ArrayList;
 import java.util.Set;
 import java.util.concurrent.ConcurrentHashMap;
+import java.util.concurrent.ExecutionException;
+import java.util.concurrent.ExecutorService;
+import java.util.concurrent.Executors;
+import java.util.concurrent.Future;
+import java.util.concurrent.ScheduledExecutorService;
+import java.util.concurrent.TimeUnit;
 import java.util.regex.Pattern;
 
 import com.mdtlabs.coreplatform.commonservice.common.ErrorConstants;
@@ -27,6 +38,7 @@ import org.apache.poi.xssf.usermodel.XSSFWorkbook;
 import org.modelmapper.ModelMapper;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.data.redis.core.RedisTemplate;
+import org.springframework.data.redis.core.StringRedisTemplate;
 import org.springframework.stereotype.Service;
 import org.springframework.web.multipart.MultipartFile;
 
@@ -88,6 +100,8 @@ public class VillageServiceImpl implements VillageService {
 
     private final CountryService countryService;
 
+    private final StringRedisTemplate stringRedisTemplate;
+
     /** Display value map keys for community hierarchy (region, division, district, chiefdom, village, subVillage). */
     private static final String[] DISPLAY_VALUE_KEYS_COMMUNITY =
             new String[]{AdminConstants.DISPLAY_KEY_REGION, AdminConstants.DISPLAY_KEY_DIVISION, AdminConstants.DISPLAY_KEY_DISTRICT,
@@ -116,13 +130,14 @@ public class VillageServiceImpl implements VillageService {
             Map<String, Map<String, Map<String, Object>>> countryDistrict,
             Map<String, Map<String, Map<String, Object>>> countryDivision,
             Map<String, Map<String, Map<String, Object>>> districtChiefdom,
-            Map<String, Map<String, Map<String, Object>>> chiefdomVillage) {}
+            Map<String, Map<String, Map<String, Object>>> chiefdomVillage,
+            Map<Long, Object> subVillageLocks) {}
 
     public VillageServiceImpl(ChiefdomRepository chiefdomRepository, CountryRepository countryRepository,
             DistrictRepository districtRepository, DivisionRepository divisionRepository,
             OrganizationRepository organizationRepository, SubVillageRepository subVillageRepository,
             VillageRepository villageRepository, SubVillageService subVillageService,
-            RedisTemplate<String, Map<Long, List<Long>>> redisTemplate, CountryService countryService) {
+            RedisTemplate<String, Map<Long, List<Long>>> redisTemplate, CountryService countryService, StringRedisTemplate stringRedisTemplate) {
         this.chiefdomRepository = chiefdomRepository;
         this.countryRepository = countryRepository;
         this.districtRepository = districtRepository;
@@ -133,12 +148,50 @@ public class VillageServiceImpl implements VillageService {
         this.subVillageService = subVillageService;
         this.redisTemplate = redisTemplate;
         this.countryService = countryService;
+        this.stringRedisTemplate = stringRedisTemplate;
     }
 
     /** Max number of country display-value entries to cache to avoid repeated getCountryDetails calls. */
     private static final int DISPLAY_VALUES_CACHE_MAX_SIZE = 500;
     /** Cache of countryId -> display values map for header validation (reduces service calls on frequent uploads). */
     private static final ConcurrentHashMap<Long, Map<String, Object>> DISPLAY_VALUES_CACHE = new ConcurrentHashMap<>();
+
+    /**
+     * Redis upload-lock TTL. Refreshed by a heartbeat while processing so large uploads
+     * can run longer than this window without losing duplicate protection.
+     * Override via {@code region.upload.lock-ttl-minutes} (default 10).
+     */
+    @Value("${region.upload.lock-ttl-minutes:10}")
+    private long uploadLockTtlMinutes = 10;
+
+    /**
+     * How often to refresh the Redis upload lock while processing.
+     * Must stay below the lock TTL. Override via {@code region.upload.lock-heartbeat-minutes} (default 3).
+     */
+    @Value("${region.upload.lock-heartbeat-minutes:3}")
+    private long uploadLockHeartbeatMinutes = 3;
+
+    /**
+     * Max wait for the upload executor to terminate after shutdown (unrelated to Redis lock TTL).
+     * Override via {@code region.upload.executor-await-minutes} (default 120).
+     */
+    @Value("${region.upload.executor-await-minutes:120}")
+    private long uploadExecutorAwaitMinutes = 120;
+
+    /**
+     * Fixed pool size for parallel region upload.
+     * Override via {@code region.upload.thread-pool-size} (default 10).
+     * Field default keeps unit tests (no Spring @Value) behaving like production defaults.
+     */
+    @Value("${region.upload.thread-pool-size:10}")
+    private int uploadThreadPoolSize = 10;
+
+    /**
+     * Approximate number of parsed upload rows per parallel chunk.
+     * Override via {@code region.upload.chunk-size} (default 1000).
+     */
+    @Value("${region.upload.chunk-size:1000}")
+    private int uploadChunkSize = 1000;
 
     /**
      * Clears the display-values cache. For use in tests to isolate call-count verification; avoid in production code.
@@ -186,12 +239,12 @@ public class VillageServiceImpl implements VillageService {
                         ? String.valueOf(divisionNameObj).toLowerCase() : null;
 
                 // Handle Country
-                countryDistrict.computeIfAbsent(countryName, k -> new HashMap<>());
+                countryDistrict.computeIfAbsent(countryName, k -> new ConcurrentHashMap<>());
                 country.computeIfAbsent(countryName, k -> Long.valueOf(String.valueOf(details.get(AdminConstants.KEY_COUNTRY_ID))));
 
                 // Handle Division (for upload metadata and re-upload; districts with null division_id still in countryDistrict)
                 if (divisionName != null && Objects.nonNull(details.get(AdminConstants.KEY_DIVISION_ID))) {
-                    countryDivision.computeIfAbsent(countryName, k -> new HashMap<>()).computeIfAbsent(divisionName, k -> {
+                    countryDivision.computeIfAbsent(countryName, k -> new ConcurrentHashMap<>()).computeIfAbsent(divisionName, k -> {
                         Map<String, Object> divisionInfo = new HashMap<>();
                         divisionInfo.put(FieldConstants.ID, Long.valueOf(String.valueOf(details.get(AdminConstants.KEY_DIVISION_ID))));
                         divisionInfo.put(FieldConstants.CODE, Objects.nonNull(details.get(AdminConstants.KEY_DIVISION_CODE)) ? details.get(AdminConstants.KEY_DIVISION_CODE) : Constants.EMPTY);
@@ -222,7 +275,7 @@ public class VillageServiceImpl implements VillageService {
                         }
                     }
                     if (divisionName != null) {
-                        divisionDistrict.computeIfAbsent(divisionName, k -> new HashMap<>()).computeIfAbsent(districtName, k -> {
+                        divisionDistrict.computeIfAbsent(divisionName, k -> new ConcurrentHashMap<>()).computeIfAbsent(districtName, k -> {
                             Map<String, Object> districtInfo = new HashMap<>();
                             districtInfo.put(FieldConstants.ID, Long.valueOf(String.valueOf(details.get(AdminConstants.KEY_DISTRICT_ID))));
                             districtInfo.put(FieldConstants.CODE, Objects.nonNull(details.get(AdminConstants.KEY_DISTRICT_CODE)) ? details.get(AdminConstants.KEY_DISTRICT_CODE) : Constants.EMPTY);
@@ -235,7 +288,7 @@ public class VillageServiceImpl implements VillageService {
 
                 // Handle Chiefdom
                 if (Objects.nonNull(details.get(AdminConstants.KEY_CHIEFDOM_NAME))) {
-                    districtChiefdom.computeIfAbsent(districtName, k -> new HashMap<>())
+                    districtChiefdom.computeIfAbsent(districtName, k -> new ConcurrentHashMap<>())
                             .computeIfAbsent(chiefdomName, k -> {
                                 Map<String, Object> chiefdomInfo = new HashMap<>();
                                 chiefdomInfo.put(FieldConstants.ID, Long.valueOf(String.valueOf(details.get(AdminConstants.KEY_CHIEFDOM_ID))));
@@ -247,7 +300,7 @@ public class VillageServiceImpl implements VillageService {
 
                 // Handle Village
                 if (Objects.nonNull(details.get(AdminConstants.KEY_VILLAGE_NAME))) {
-                    chiefdomVillage.computeIfAbsent(districtName.toLowerCase() + "|" + chiefdomName.toLowerCase(), k -> new HashMap<>())
+                    chiefdomVillage.computeIfAbsent(districtName.toLowerCase() + "|" + chiefdomName.toLowerCase(), k -> new ConcurrentHashMap<>())
                             .computeIfAbsent(villageName, k -> {
                                 Map<String, Object> villageInfo = new HashMap<>();
                                 villageInfo.put(FieldConstants.ID, Long.valueOf(String.valueOf(details.get(AdminConstants.KEY_VILLAGE_ID))));
@@ -295,41 +348,108 @@ public class VillageServiceImpl implements VillageService {
     }
 
     private UploadContext buildUploadContext(List<String> appTypes, XSSFSheet sheet, Long countryId, DataFormatter formatter) {
-        Map<String, Long> countryMap = new HashMap<>();
-        Map<String, Map<String, Map<String, Object>>> countryDistrict = new HashMap<>();
-        Map<String, Map<String, Map<String, Object>>> countryDivision = new HashMap<>();
-        Map<String, Map<String, Map<String, Object>>> divisionDistrict = new HashMap<>();
-        Map<String, Map<String, Map<String, Object>>> districtChiefdom = new HashMap<>();
-        Map<String, Map<String, Map<String, Object>>> chiefdomVillage = new HashMap<>();
+        Map<String, Long> countryMap = new ConcurrentHashMap<>();
+        Map<String, Map<String, Map<String, Object>>> countryDistrict = new ConcurrentHashMap<>();
+        Map<String, Map<String, Map<String, Object>>> countryDivision = new ConcurrentHashMap<>();
+        Map<String, Map<String, Map<String, Object>>> divisionDistrict = new ConcurrentHashMap<>();
+        Map<String, Map<String, Map<String, Object>>> districtChiefdom = new ConcurrentHashMap<>();
+        Map<String, Map<String, Map<String, Object>>> chiefdomVillage = new ConcurrentHashMap<>();
         setMetaData(countryMap, countryDistrict, countryDivision, divisionDistrict, districtChiefdom, chiefdomVillage);
         boolean isCommunity = appTypes.stream().allMatch(Constants.APP_TYPE_COMMUNITY::equals);
         Map<String, String> headerLabels = validateSheetHeadersAndGetHeaderLabels(sheet, countryId, isCommunity, formatter);
+        // Per-upload map so concurrent uploads never clear each other's per-village locks.
+        Map<Long, Object> subVillageLocks = new ConcurrentHashMap<>();
         return new UploadContext(isCommunity, headerLabels, countryMap, countryDistrict, countryDivision,
-                districtChiefdom, chiefdomVillage);
+                districtChiefdom, chiefdomVillage, subVillageLocks);
     }
 
+    private record UploadRowData(int rowNum, Map<String, String> rowMap) {}
+
+    /**
+     * Performance: parse the sheet on one thread (Apache POI XSSF is not thread-safe), then process
+     * row chunks in parallel on a fixed thread pool so large uploads (~138k rows) finish faster
+     * without changing validation or persistence rules.
+     */
     private void processUploadRows(XSSFSheet sheet, DataFormatter formatter, UploadContext context) {
-        for (Row row : sheet) {
-            processUploadRow(row, sheet, formatter, context);
+        List<UploadRowData> rows = collectUploadRows(sheet, formatter);
+        if (rows.isEmpty()) {
+            return;
         }
-    }
 
-    private void processUploadRow(Row row, XSSFSheet sheet, DataFormatter formatter, UploadContext context) {
+        int poolSize = Math.max(1, uploadThreadPoolSize);
+        int chunkSize = Math.max(1, uploadChunkSize);
+        int chunkCount = (int) Math.ceil((double) rows.size() / chunkSize);
+        Logger.logInfo("Processing " + rows.size() + " upload rows in " + chunkCount
+                + " chunk(s) of ~" + chunkSize + " using fixed pool of " + poolSize + " thread(s)");
+
+        // Fixed pool caps DB/connection pressure vs creating one thread per chunk.
+        ExecutorService executor = Executors.newFixedThreadPool(poolSize);
         try {
-            if (row.getRowNum() == 0 || row.getLastCellNum() == -1) {
-                return;
+            List<Future<?>> futures = new ArrayList<>(chunkCount);
+            for (int i = 0; i < rows.size(); i += chunkSize) {
+                int end = Math.min(i + chunkSize, rows.size());
+                // Copy the subList so workers do not share a live view of the backing list.
+                List<UploadRowData> batch = new ArrayList<>(rows.subList(i, end));
+                futures.add(executor.submit(() -> processUploadRowBatch(batch, context)));
             }
-            Map<String, String> rowMap = buildRowMap(row, sheet, formatter);
-            processParsedUploadRow(row, rowMap, context);
-        } catch (Exception e) {
-            Logger.logError("Invalid data at row " + row.getRowNum() + ": " + e.getMessage());
+            // Wait for every chunk; log failures so one bad chunk does not abort the upload.
+            for (Future<?> future : futures) {
+                try {
+                    future.get();
+                } catch (ExecutionException e) {
+                    Throwable cause = e.getCause();
+                    Logger.logError("Upload chunk failed (continuing remaining chunks): "
+                            + (cause != null ? cause.getMessage() : e.getMessage()));
+                }
+            }
+        } catch (InterruptedException e) {
+            Thread.currentThread().interrupt();
+            Logger.logError("Upload processing interrupted: " + e.getMessage());
+            throw new DataNotFoundException(10003);
+        } finally {
+            executor.shutdown();
+            try {
+                if (!executor.awaitTermination(Math.max(1, uploadExecutorAwaitMinutes), TimeUnit.MINUTES)) {
+                    executor.shutdownNow();
+                }
+            } catch (InterruptedException ie) {
+                executor.shutdownNow();
+                Thread.currentThread().interrupt();
+            }
         }
     }
 
-    private Map<String, String> buildRowMap(Row row, XSSFSheet sheet, DataFormatter formatter) {
-        Map<String, String> rowMap = new HashMap<>();
+    /**
+     * Single-threaded POI read: materialize cell values into plain maps before parallel work.
+     */
+    private List<UploadRowData> collectUploadRows(XSSFSheet sheet, DataFormatter formatter) {
+        List<UploadRowData> rows = new ArrayList<>();
         Row headerRow = sheet.getRow(AdminConstants.ZERO);
         int numColumns = headerRow != null ? headerRow.getLastCellNum() : 0;
+        for (Row row : sheet) {
+            if (row.getRowNum() == 0 || row.getLastCellNum() == -1) {
+                continue;
+            }
+            rows.add(new UploadRowData(row.getRowNum(), buildRowMap(row, headerRow, numColumns, formatter)));
+        }
+        return rows;
+    }
+
+    /**
+     * Processes one chunk; per-row errors are logged so a single bad row does not fail the chunk.
+     */
+    private void processUploadRowBatch(List<UploadRowData> batch, UploadContext context) {
+        for (UploadRowData rowData : batch) {
+            try {
+                processParsedUploadRow(rowData.rowNum(), rowData.rowMap(), context);
+            } catch (Exception e) {
+                Logger.logError("Invalid data at row " + rowData.rowNum() + ": " + e.getMessage());
+            }
+        }
+    }
+
+    private Map<String, String> buildRowMap(Row row, Row headerRow, int numColumns, DataFormatter formatter) {
+        Map<String, String> rowMap = new HashMap<>();
         for (int colIndex = 0; colIndex < numColumns; colIndex++) {
             Cell cell = row.getCell(colIndex);
             String header = getHeaderFromRowAndColumn(headerRow, colIndex, formatter);
@@ -339,33 +459,33 @@ public class VillageServiceImpl implements VillageService {
         return rowMap;
     }
 
-    private void processParsedUploadRow(Row row, Map<String, String> rowMap, UploadContext context) {
+    private void processParsedUploadRow(int rowNum, Map<String, String> rowMap, UploadContext context) {
         ParsedUploadRow parsed = parseUploadRow(rowMap, context);
         if (!parsed.validCodes()) {
-            Logger.logWarn("Invalid code(s) in row " + row.getRowNum());
+            Logger.logWarn("Invalid code(s) in row " + rowNum);
             return;
         }
         if (!isValidName(parsed.chiefdomName(), parsed.villageName(), parsed.districtName())) {
-            Logger.logWarn("Invalid name(s) in row " + row.getRowNum());
+            Logger.logWarn("Invalid name(s) in row " + rowNum);
             return;
         }
         if (StringUtils.isEmpty(parsed.countryName()) || StringUtils.isEmpty(parsed.districtName())
                 || StringUtils.isEmpty(parsed.chiefdomName()) || StringUtils.isEmpty(parsed.villageName())) {
-            Logger.logError("Required field(s) missing in row " + row.getRowNum());
+            Logger.logError("Required field(s) missing in row " + rowNum);
             throw new DataNotFoundException(10001);
         }
         Long resolvedCountryId = context.countryMap().get(parsed.countryName().toLowerCase());
         if (Objects.isNull(resolvedCountryId)) {
-            Logger.logError("Country '" + parsed.countryName() + "' not found in row " + row.getRowNum());
+            Logger.logError("Country '" + parsed.countryName() + "' not found in row " + rowNum);
             throw new DataNotFoundException(10001);
         }
         if (context.isCommunity()) {
-            updateCountryRegionCodeFromUpload(resolvedCountryId, parsed.countryName(), parsed.countryCode(), row.getRowNum());
+            updateCountryRegionCodeFromUpload(resolvedCountryId, parsed.countryName(), parsed.countryCode(), rowNum);
         }
-        persistHierarchyFromUploadRow(row, parsed, context, resolvedCountryId);
+        persistHierarchyFromUploadRow(parsed, context, resolvedCountryId);
     }
 
-    private void persistHierarchyFromUploadRow(Row row, ParsedUploadRow parsed, UploadContext context, Long resolvedCountryId) {
+    private void persistHierarchyFromUploadRow(ParsedUploadRow parsed, UploadContext context, Long resolvedCountryId) {
         Long divisionId = null;
         if (context.isCommunity() && (StringUtils.isNotBlank(parsed.divisionName()) || StringUtils.isNotBlank(parsed.divisionCode()))) {
             divisionId = handleDivision(parsed.countryName(), parsed.divisionName(), parsed.divisionCode(),
@@ -389,7 +509,7 @@ public class VillageServiceImpl implements VillageService {
         Long villageId = handleVillage(villageRequest);
         if (Objects.nonNull(villageId) && context.isCommunity() && !StringUtils.isEmpty(parsed.subVillageName())) {
             handleSubVillage(parsed.villageName(), parsed.subVillageName(), parsed.subVillageCode(),
-                    villageId, resolvedCountryId, districtId, chiefdomId);
+                    villageId, resolvedCountryId, districtId, chiefdomId, context.subVillageLocks());
         }
     }
 
@@ -453,13 +573,25 @@ public class VillageServiceImpl implements VillageService {
     public void uploadRegionFile(MultipartFile file, List<String> appTypes, Long countryId) {
         validateUploadFile(file, countryId);
 
+        String fingerprint = computeUploadFingerprint(file, countryId);
+        String lockKey = "upload:lock:" + fingerprint;
+        Duration lockTtl = uploadLockTtl();
+
+        Boolean acquired = stringRedisTemplate.opsForValue()
+                .setIfAbsent(lockKey, "PROCESSING", lockTtl);
+
+        if (Boolean.FALSE.equals(acquired)) {
+            Logger.logWarn("Duplicate upload request detected and ignored for fingerprint: " + fingerprint);
+            throw new BadRequestException(10005, "This file is already being processed. Please wait for it to complete.");
+        }
+
+        ScheduledExecutorService lockHeartbeat = startUploadLockHeartbeat(lockKey, lockTtl);
         try (XSSFWorkbook workbook = new XSSFWorkbook(file.getInputStream())) {
             XSSFSheet sheet = openFirstSheet(workbook);
             DataFormatter formatter = new DataFormatter();
             UploadContext context = buildUploadContext(appTypes, sheet, countryId, formatter);
             processUploadRows(sheet, formatter, context);
             redisTemplate.delete(Constants.ORGANIZATION_REDIS_KEY);
-
         } catch (DataNotFoundException e) {
             // Re-throw DataNotFoundException as-is (e.g., from validateHeaders or row validation)
             throw e;
@@ -471,6 +603,77 @@ public class VillageServiceImpl implements VillageService {
             Logger.logError("Unexpected error processing file: " + e.getMessage());
             Logger.logError(StringUtil.constructString(ErrorConstants.INVALID_FILE));
             throw new DataNotFoundException(10003);
+        } finally {
+            stopUploadLockHeartbeat(lockHeartbeat);
+            stringRedisTemplate.delete(lockKey);
+        }
+    }
+
+    private Duration uploadLockTtl() {
+        return Duration.ofMinutes(Math.max(1, uploadLockTtlMinutes));
+    }
+
+    /**
+     * Heartbeat interval kept strictly below the lock TTL so expire() runs before Redis drops the key.
+     */
+    private Duration uploadLockHeartbeatInterval(Duration lockTtl) {
+        Duration configured = Duration.ofMinutes(Math.max(1, uploadLockHeartbeatMinutes));
+        Duration maxSafe = lockTtl.dividedBy(2);
+        if (maxSafe.isZero() || maxSafe.isNegative()) {
+            return Duration.ofSeconds(30);
+        }
+        return configured.compareTo(maxSafe) <= 0 ? configured : maxSafe;
+    }
+
+    private ScheduledExecutorService startUploadLockHeartbeat(String lockKey, Duration lockTtl) {
+        Duration interval = uploadLockHeartbeatInterval(lockTtl);
+        ScheduledExecutorService heartbeat = Executors.newSingleThreadScheduledExecutor(r -> {
+            Thread thread = new Thread(r, "upload-lock-heartbeat");
+            thread.setDaemon(true);
+            return thread;
+        });
+        heartbeat.scheduleAtFixedRate(() -> {
+            try {
+                Boolean renewed = stringRedisTemplate.expire(lockKey, lockTtl);
+                if (Boolean.FALSE.equals(renewed)) {
+                    Logger.logWarn("Upload lock heartbeat could not renew missing key: " + lockKey);
+                }
+            } catch (Exception e) {
+                Logger.logWarn("Upload lock heartbeat failed for key " + lockKey + ": " + e.getMessage());
+            }
+        }, interval.toMillis(), interval.toMillis(), TimeUnit.MILLISECONDS);
+        return heartbeat;
+    }
+
+    private void stopUploadLockHeartbeat(ScheduledExecutorService heartbeat) {
+        if (heartbeat == null) {
+            return;
+        }
+        heartbeat.shutdownNow();
+        try {
+            if (!heartbeat.awaitTermination(5, TimeUnit.SECONDS)) {
+                Logger.logWarn("Upload lock heartbeat did not stop within timeout");
+            }
+        } catch (InterruptedException e) {
+            Thread.currentThread().interrupt();
+        }
+    }
+
+    private String computeUploadFingerprint(MultipartFile file, Long countryId) {
+        try {
+            MessageDigest digest = MessageDigest.getInstance("SHA-256");
+            digest.update(String.valueOf(countryId).getBytes(StandardCharsets.UTF_8));
+            byte[] buffer = new byte[8192];
+            try (InputStream inputStream = file.getInputStream()) {
+                int bytesRead;
+                while ((bytesRead = inputStream.read(buffer)) != -1) {
+                    digest.update(buffer, 0, bytesRead);
+                }
+            }
+            return HexFormat.of().formatHex(digest.digest());
+        } catch (Exception e) {
+            Logger.logError("Failed to compute upload fingerprint: " + e.getMessage());
+            throw new BadRequestException(10006, "Unable to process file.");
         }
     }
 
@@ -503,70 +706,75 @@ public class VillageServiceImpl implements VillageService {
     private Long handleRegion(String regionType, String parentName, String regionName, String regionCode,
                              Long parentId, Map<String, Map<String, Map<String, Object>>> regionMap,
                              boolean isCommunity, Long countryId) {
-        Map<String, Map<String, Object>> regions = regionMap.computeIfAbsent(parentName.toLowerCase(), k -> new HashMap<>());
-        Long regionId = null;
+        Map<String, Map<String, Object>> regions = regionMap.computeIfAbsent(parentName.toLowerCase(),
+                k -> new ConcurrentHashMap<>());
+        // Fine-grained lock on this parent's region map only: duplicate rules scan all siblings
+        // (name/code mismatch), which ConcurrentHashMap.compute(key) alone cannot protect.
+        synchronized (regions) {
+            Long regionId = null;
 
-        for (Map.Entry<String, Map<String, Object>> entry : regions.entrySet()) {
-            String existingRegionName = entry.getKey();
-            Map<String, Object> regionInfo = entry.getValue();
-            String existingRegionCode = Objects.isNull(regionInfo) ? "" : String.valueOf(regionInfo.get(FieldConstants.CODE));
+            for (Map.Entry<String, Map<String, Object>> entry : regions.entrySet()) {
+                String existingRegionName = entry.getKey();
+                Map<String, Object> regionInfo = entry.getValue();
+                String existingRegionCode = Objects.isNull(regionInfo) ? "" : String.valueOf(regionInfo.get(FieldConstants.CODE));
 
-            if (isCommunity) {
-                if (existingRegionCode.equals(regionCode) && !existingRegionName.equalsIgnoreCase(regionName)) {
-                    Logger.logInfo("Skipping row due to " + regionType + " code/name mismatch: " + regionName + " | " + regionCode);
-                    return null;
+                if (isCommunity) {
+                    if (existingRegionCode.equals(regionCode) && !existingRegionName.equalsIgnoreCase(regionName)) {
+                        Logger.logInfo("Skipping row due to " + regionType + " code/name mismatch: " + regionName + " | " + regionCode);
+                        return null;
+                    }
+
+                    if (!existingRegionCode.equals(regionCode) && existingRegionName.equalsIgnoreCase(regionName)) {
+                        Logger.logInfo("Skipping row due to " + regionType + " code/name mismatch: " + regionName + " | " + regionCode);
+                        return null;
+                    }
+
+                    if (existingRegionName.equalsIgnoreCase(regionName) && existingRegionCode.equals(regionCode)) {
+                        regionId = (Long) regionInfo.get(Constants.ID);
+                        return regionId;
+                    }
+                } else {
+                    if (existingRegionName.equalsIgnoreCase(regionName)) {
+                        regionId = (Long) regionInfo.get(Constants.ID);
+                        return regionId;
+                    }
                 }
 
-                if (!existingRegionCode.equals(regionCode) && existingRegionName.equalsIgnoreCase(regionName)) {
-                    Logger.logInfo("Skipping row due to " + regionType + " code/name mismatch: " + regionName + " | " + regionCode);
-                    return null;
-                }
-
-                if (existingRegionName.equalsIgnoreCase(regionName) && existingRegionCode.equals(regionCode)) {
-                    regionId = (Long) regionInfo.get(Constants.ID);
-                    return regionId;
-                }
-            } else {
-                if (existingRegionName.equalsIgnoreCase(regionName)) {
-                    regionId = (Long) regionInfo.get(Constants.ID);
-                    return regionId;
-                }
             }
 
+            if (Objects.isNull(regionId)) {
+                Long parentTenantId = getParentTenantId(regions, null);
+                if (parentTenantId == null) {
+                    parentTenantId = resolveParentTenantIdForNewRegion(regionType, parentId);
+                }
+                if (parentTenantId == null) {
+                    parentTenantId = parentId;
+                }
+                Organization org = createTenant(regionType, parentTenantId, regionName);
+
+                if (regionType.equals(AdminConstants.KEY_DISTRICT_NAME)) {
+                    regionId = districtRepository.save(
+                            isCommunity
+                                    ? new District(regionName, regionCode, countryId, org.getId())
+                                    : new District(regionName, countryId, org.getId())
+                    ).getId();
+                } else {
+                    regionId = chiefdomRepository.save(
+                            isCommunity
+                                    ? new Chiefdom(regionName, regionCode, countryId, parentId, org.getId())
+                                    : new Chiefdom(regionName, countryId, parentId, org.getId())
+                    ).getId();
+                }
+
+                updateOrganization(org, regionId);
+                // Store the *parent's* tenant id in metadata maps so sibling creation resolves correct parent org.
+                // (org.getId() is this region's tenant id and must NOT be used as "parentTenantId".)
+                updateMap(regions, regionName.toLowerCase(), regionId, regionCode, parentTenantId);
+                createMap(regionMap, parentName.toLowerCase(), regionName.toLowerCase(), regionId, regionCode, parentTenantId);
+            }
+
+            return regionId;
         }
-
-        if (Objects.isNull(regionId)) {
-            Long parentTenantId = getParentTenantId(regions, null);
-            if (parentTenantId == null) {
-                parentTenantId = resolveParentTenantIdForNewRegion(regionType, parentId);
-            }
-            if (parentTenantId == null) {
-                parentTenantId = parentId;
-            }
-            Organization org = createTenant(regionType, parentTenantId, regionName);
-            
-            if (regionType.equals(AdminConstants.KEY_DISTRICT_NAME)) {
-                regionId = districtRepository.save(
-                        isCommunity
-                                ? new District(regionName, regionCode, countryId, org.getId())
-                                : new District(regionName, countryId, org.getId())
-                ).getId();
-            } else {
-                regionId = chiefdomRepository.save(
-                        isCommunity
-                                ? new Chiefdom(regionName, regionCode, countryId, parentId, org.getId())
-                                : new Chiefdom(regionName, countryId, parentId, org.getId())
-                ).getId();
-            }
-            
-            updateOrganization(org, regionId);
-            // Store the *parent's* tenant id in metadata maps so sibling creation resolves correct parent org.
-            // (org.getId() is this region's tenant id and must NOT be used as "parentTenantId".)
-            updateMap(regions, regionName.toLowerCase(), regionId, regionCode, parentTenantId);
-            createMap(regionMap, parentName.toLowerCase(), regionName.toLowerCase(), regionId, regionCode, parentTenantId);
-        }
-
-        return regionId;
     }
 
     /**
@@ -590,11 +798,17 @@ public class VillageServiceImpl implements VillageService {
                     request.districtCode(), request.countryId(), request.countryDistrict(),
                     request.isCommunity(), request.countryId());
         }
-        Long existingDistrictId = findExistingDistrictWithDivision(request);
-        if (existingDistrictId != null) {
-            return existingDistrictId;
+        String countryKey = request.countryName().toLowerCase();
+        Map<String, Map<String, Object>> districts = request.countryDistrict()
+                .computeIfAbsent(countryKey, k -> new ConcurrentHashMap<>());
+        // Serialize find-or-create for districts under the same country (re-upload + division link).
+        synchronized (districts) {
+            Long existingDistrictId = findExistingDistrictWithDivision(request);
+            if (existingDistrictId != null) {
+                return existingDistrictId;
+            }
+            return createDistrictWithDivision(request);
         }
-        return createDistrictWithDivision(request);
     }
 
     private Long findExistingDistrictWithDivision(HandleDistrictRequest request) {
@@ -642,7 +856,7 @@ public class VillageServiceImpl implements VillageService {
                 : new District(request.districtName(), request.countryId(), request.divisionId(), org.getId());
         district = districtRepository.save(district);
         updateOrganization(org, district.getId());
-        Map<String, Map<String, Object>> inner = request.countryDistrict().computeIfAbsent(countryKey, k -> new HashMap<>());
+        Map<String, Map<String, Object>> inner = request.countryDistrict().computeIfAbsent(countryKey, k -> new ConcurrentHashMap<>());
         updateMap(inner, districtKey, district.getId(), normalizeRegionCode(request.districtCode()), parentTenantId);
         Map<String, Object> districtInfo = inner.get(districtKey);
         if (districtInfo != null) {
@@ -709,15 +923,19 @@ public class VillageServiceImpl implements VillageService {
         }
         String countryKey = countryName.toLowerCase();
         String divisionKey = divisionName.toLowerCase();
-        Long existingId = findExistingDivisionInMap(countryKey, divisionKey, divisionCode, countryDivision, isCommunity);
-        if (existingId != null) {
-            return existingId;
+        Map<String, Map<String, Object>> divisions = countryDivision.computeIfAbsent(countryKey, k -> new ConcurrentHashMap<>());
+        // Serialize division resolve/create per country to preserve existing uniqueness rules.
+        synchronized (divisions) {
+            Long existingId = findExistingDivisionInMap(countryKey, divisionKey, divisionCode, countryDivision, isCommunity);
+            if (existingId != null) {
+                return existingId;
+            }
+            Division existing = divisionRepository.findByCountryIdAndNameIgnoreCaseAndIsDeletedFalseAndIsActiveTrue(countryId, divisionName);
+            if (existing != null) {
+                return registerExistingDivisionFromDb(existing, countryKey, divisionKey, divisionCode, countryId, countryDivision);
+            }
+            return createAndRegisterDivision(countryKey, divisionKey, divisionName, divisionCode, countryId, countryDivision, isCommunity);
         }
-        Division existing = divisionRepository.findByCountryIdAndNameIgnoreCaseAndIsDeletedFalseAndIsActiveTrue(countryId, divisionName);
-        if (existing != null) {
-            return registerExistingDivisionFromDb(existing, countryKey, divisionKey, divisionCode, countryId, countryDivision);
-        }
-        return createAndRegisterDivision(countryKey, divisionKey, divisionName, divisionCode, countryId, countryDivision, isCommunity);
     }
 
     private Long findExistingDivisionInMap(String countryKey, String divisionKey, String divisionCode,
@@ -754,7 +972,7 @@ public class VillageServiceImpl implements VillageService {
         if (existing.getTenantId() != null) {
             divisionInfo.put(AdminConstants.KEY_DIVISION_TENANT_ID, existing.getTenantId());
         }
-        countryDivision.computeIfAbsent(countryKey, k -> new HashMap<>()).put(divisionKey, divisionInfo);
+        countryDivision.computeIfAbsent(countryKey, k -> new ConcurrentHashMap<>()).put(divisionKey, divisionInfo);
         return divId;
     }
 
@@ -776,7 +994,7 @@ public class VillageServiceImpl implements VillageService {
         divisionInfo.put(FieldConstants.CODE, normalizeRegionCode(divisionCode));
         divisionInfo.put(AdminConstants.KEY_PARENT_TENANT_ID, countryTenantId);
         divisionInfo.put(AdminConstants.KEY_DIVISION_TENANT_ID, org.getId());
-        countryDivision.computeIfAbsent(countryKey, k -> new HashMap<>()).put(divisionKey, divisionInfo);
+        countryDivision.computeIfAbsent(countryKey, k -> new ConcurrentHashMap<>()).put(divisionKey, divisionInfo);
         return division.getId();
     }
 
@@ -802,19 +1020,22 @@ public class VillageServiceImpl implements VillageService {
     private Long handleVillage(HandleVillageRequest request) {
         Map<String, Map<String, Object>> villages = request.chiefdomVillage()
                 .computeIfAbsent(request.districtName().toLowerCase() + "|" + request.chiefdomName().toLowerCase(),
-                        k -> new HashMap<>());
-        Long existingVillageId = findDuplicateVillage(villages, request);
-        if (existingVillageId != null) {
-            return existingVillageId;
+                        k -> new ConcurrentHashMap<>());
+        // Community duplicate check matches by name OR code across the chiefdom map — needs a map-level lock.
+        synchronized (villages) {
+            Long existingVillageId = findDuplicateVillage(villages, request);
+            if (existingVillageId != null) {
+                return existingVillageId;
+            }
+            Long villageId = villageRepository.save(
+                    request.isCommunity()
+                            ? new Village(request.villageName(), request.villageCode(), null, request.countryId(),
+                                    request.districtId(), request.chiefdomId())
+                            : new Village(request.villageName(), request.countryId(), request.districtId(), request.chiefdomId())
+            ).getId();
+            updateMap(villages, request.villageName().toLowerCase(), villageId, request.villageCode(), request.chiefdomId());
+            return villageId;
         }
-        Long villageId = villageRepository.save(
-                request.isCommunity()
-                        ? new Village(request.villageName(), request.villageCode(), null, request.countryId(),
-                                request.districtId(), request.chiefdomId())
-                        : new Village(request.villageName(), request.countryId(), request.districtId(), request.chiefdomId())
-        ).getId();
-        updateMap(villages, request.villageName().toLowerCase(), villageId, request.villageCode(), request.chiefdomId());
-        return villageId;
     }
 
     private Long findDuplicateVillage(Map<String, Map<String, Object>> villages, HandleVillageRequest request) {
@@ -857,40 +1078,46 @@ public class VillageServiceImpl implements VillageService {
      * @param countryId      The ID of the country to which the sub village belongs.
      * @param districtId     The ID of the district to which the sub village belongs.
      * @param chiefdomId     The ID of the chiefdom to which the sub village belongs.
+     * @param subVillageLocks Per-upload villageId → mutex map (must not be shared across concurrent uploads).
      */
     private void handleSubVillage(String villageName, String subVillageName, String subVillageCode, Long villageId,
-                                  Long countryId, Long districtId, Long chiefdomId) {
+                                  Long countryId, Long districtId, Long chiefdomId,
+                                  Map<Long, Object> subVillageLocks) {
         if (StringUtils.isEmpty(subVillageName) || Objects.isNull(villageId)) {
             Logger.logWarn("Skipping sub village creation: subVillageName or villageId is empty/null");
             return;
         }
 
-        List<SubVillage> existingSubVillages = subVillageRepository.getSubVillagesByVillageId(villageId, null);
-        if (hasDuplicateSubVillageName(existingSubVillages, subVillageName, villageName)) {
-            return;
-        }
-        String trimmedRequestedCode = StringUtils.isNotBlank(subVillageCode) ? subVillageCode.trim() : null;
-        if (StringUtils.isNotBlank(trimmedRequestedCode)
-                && isExactSubVillageDuplicate(trimmedRequestedCode, subVillageName.strip(), existingSubVillages)) {
-            Logger.logInfo("Skipping row due to duplicate sub village code and name: " + subVillageName + " | " + trimmedRequestedCode);
-            return;
-        }
+        Object lock = subVillageLocks.computeIfAbsent(villageId, id -> new Object());
+        // Per-village lock only — allows different villages to create sub-villages concurrently.
+        synchronized (lock) {
+            List<SubVillage> existingSubVillages = subVillageRepository.getSubVillagesByVillageId(villageId, null);
+            if (hasDuplicateSubVillageName(existingSubVillages, subVillageName, villageName)) {
+                return;
+            }
+            String trimmedRequestedCode = StringUtils.isNotBlank(subVillageCode) ? subVillageCode.trim() : null;
+            if (StringUtils.isNotBlank(trimmedRequestedCode)
+                    && isExactSubVillageDuplicate(trimmedRequestedCode, subVillageName.strip(), existingSubVillages)) {
+                Logger.logInfo("Skipping row due to duplicate sub village code and name: " + subVillageName + " | " + trimmedRequestedCode);
+                return;
+            }
 
-        String finalCode = resolveSubVillageFinalCode(subVillageName, subVillageCode, villageId, existingSubVillages);
-        if (StringUtils.isBlank(finalCode)) {
-            Logger.logWarn("Skipping sub village creation: could not resolve or generate code for " + subVillageName);
-            return;
-        }
-        if (subVillageService.isCodeExists(finalCode, villageId)) {
-            Logger.logInfo("Skipping sub village: code already exists (concurrent or duplicate): " + subVillageName + " | " + finalCode);
-            return;
-        }
+            String finalCode = resolveSubVillageFinalCode(subVillageName, subVillageCode, villageId, existingSubVillages);
+            if (StringUtils.isBlank(finalCode)) {
+                Logger.logWarn("Skipping sub village creation: could not resolve or generate code for " + subVillageName);
+                return;
+            }
+            if (subVillageService.isCodeExists(finalCode, villageId)) {
+                Logger.logInfo("Skipping sub village: code already exists (concurrent or duplicate): " + subVillageName + " | " + finalCode);
+                return;
+            }
 
-        SubVillage subVillage = new SubVillage(subVillageName, finalCode, null, villageId, countryId, districtId, chiefdomId);
-        subVillage.setActive(true);
-        subVillage.setDeleted(false);
-        subVillageRepository.save(subVillage);
-        Logger.logInfo("Created sub village: " + subVillageName + " with code: " + finalCode + " for village: " + villageName);
+            SubVillage subVillage = new SubVillage(subVillageName, finalCode, null, villageId, countryId, districtId, chiefdomId);
+            subVillage.setActive(true);
+            subVillage.setDeleted(false);
+            subVillageRepository.save(subVillage);
+            Logger.logInfo("Created sub village: " + subVillageName + " with code: " + finalCode + " for village: " + villageName);
+        }
     }
 
     private boolean hasDuplicateSubVillageName(List<SubVillage> existingSubVillages, String subVillageName, String villageName) {
@@ -1282,7 +1509,7 @@ public class VillageServiceImpl implements VillageService {
      */
     private void createMap(Map<String, Map<String, Map<String, Object>>> dataMap,
                            String parentName, String childName, Long id, String code, Long parentTenantId) {
-        dataMap.computeIfAbsent(parentName, k -> new HashMap<>());
+        dataMap.computeIfAbsent(parentName, k -> new ConcurrentHashMap<>());
         updateMap(dataMap.get(parentName), childName, id, code, parentTenantId);
     }
 
@@ -1547,7 +1774,7 @@ public class VillageServiceImpl implements VillageService {
                 headerCount++;
             }
         }
-        
+
         // Check that all required headers are present
         if (!headersFound.containsAll(requiredHeaders)) {
             Set<String> missingHeaders = new HashSet<>(requiredHeaders);
@@ -1555,7 +1782,7 @@ public class VillageServiceImpl implements VillageService {
             Logger.logError("Invalid headers in Excel file. Missing required headers: " + missingHeaders + ", Found: " + headersFound);
             throw new DataNotFoundException(10003, AdminConstants.INVALID_HIERARCHY_MESSAGE);
         }
-        
+
         // Check header count: should be at least required headers, at most expectedHeaderCount (if optional headers are included)
         int minExpectedCount = requiredHeaders.size();
         int maxExpectedCount = expectedHeaderCount;
@@ -1564,7 +1791,7 @@ public class VillageServiceImpl implements VillageService {
             throw new DataNotFoundException(10003, AdminConstants.INVALID_HIERARCHY_MESSAGE);
         }
     }
-    
+
     /**
      * {@inheritDoc}
      */

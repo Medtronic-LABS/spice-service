@@ -255,51 +255,48 @@ class VillageServiceImplTest {
 
     // --------- handleSubVillage (private) ---------
 
+    private Method handleSubVillageMethod() throws Exception {
+        Method method = VillageServiceImpl.class.getDeclaredMethod("handleSubVillage",
+                String.class, String.class, String.class, Long.class, Long.class, Long.class, Long.class, Map.class);
+        method.setAccessible(true);
+        return method;
+    }
+
+    private void invokeHandleSubVillage(String villageName, String subVillageName, String subVillageCode,
+            Long villageId, Long countryId, Long districtId, Long chiefdomId) throws Exception {
+        handleSubVillageMethod().invoke(villageService, villageName, subVillageName, subVillageCode,
+                villageId, countryId, districtId, chiefdomId, new HashMap<Long, Object>());
+    }
+
     @Test
     void handleSubVillage_emptySubVillageName_returnsWithoutSaving() throws Exception {
-        Method method = VillageServiceImpl.class.getDeclaredMethod("handleSubVillage",
-                String.class, String.class, String.class, Long.class, Long.class, Long.class, Long.class);
-        method.setAccessible(true);
-
-        method.invoke(villageService, "Village1", "", "V001", 100L, 1L, 10L, 50L);
+        invokeHandleSubVillage("Village1", "", "V001", 100L, 1L, 10L, 50L);
 
         verify(subVillageRepository, never()).save(any(SubVillage.class));
     }
 
     @Test
     void handleSubVillage_nullVillageId_returnsWithoutSaving() throws Exception {
-        Method method = VillageServiceImpl.class.getDeclaredMethod("handleSubVillage",
-                String.class, String.class, String.class, Long.class, Long.class, Long.class, Long.class);
-        method.setAccessible(true);
-
-        method.invoke(villageService, "Village1", "SubVillage1", "V001", null, 1L, 10L, 50L);
+        invokeHandleSubVillage("Village1", "SubVillage1", "V001", null, 1L, 10L, 50L);
 
         verify(subVillageRepository, never()).save(any(SubVillage.class));
     }
 
     @Test
     void handleSubVillage_duplicateName_returnsWithoutSaving() throws Exception {
-        Method method = VillageServiceImpl.class.getDeclaredMethod("handleSubVillage",
-                String.class, String.class, String.class, Long.class, Long.class, Long.class, Long.class);
-        method.setAccessible(true);
-
         Long villageId = 100L;
         SubVillage existing = new SubVillage();
         existing.setName("ExistingSub");
         when(subVillageRepository.getSubVillagesByVillageId(villageId, null))
                 .thenReturn(List.of(existing));
 
-        method.invoke(villageService, "Village1", "ExistingSub", "V001", villageId, 1L, 10L, 50L);
+        invokeHandleSubVillage("Village1", "ExistingSub", "V001", villageId, 1L, 10L, 50L);
 
         verify(subVillageRepository, never()).save(any(SubVillage.class));
     }
 
     @Test
     void handleSubVillage_duplicateCodeSameName_returnsWithoutSaving() throws Exception {
-        Method method = VillageServiceImpl.class.getDeclaredMethod("handleSubVillage",
-                String.class, String.class, String.class, Long.class, Long.class, Long.class, Long.class);
-        method.setAccessible(true);
-
         Long villageId = 100L;
         SubVillage existing = new SubVillage();
         existing.setName("NewSub");
@@ -307,17 +304,13 @@ class VillageServiceImplTest {
         when(subVillageRepository.getSubVillagesByVillageId(villageId, null))
                 .thenReturn(List.of(existing));
 
-        method.invoke(villageService, "Village1", "NewSub", "V001", villageId, 1L, 10L, 50L);
+        invokeHandleSubVillage("Village1", "NewSub", "V001", villageId, 1L, 10L, 50L);
 
         verify(subVillageRepository, never()).save(any(SubVillage.class));
     }
 
     @Test
     void handleSubVillage_duplicateCodeDifferentName_assignsSuffixAndSaves() throws Exception {
-        Method method = VillageServiceImpl.class.getDeclaredMethod("handleSubVillage",
-                String.class, String.class, String.class, Long.class, Long.class, Long.class, Long.class);
-        method.setAccessible(true);
-
         Long villageId = 100L;
         SubVillage existing = new SubVillage();
         existing.setName("Other");
@@ -325,9 +318,10 @@ class VillageServiceImplTest {
         when(subVillageRepository.getSubVillagesByVillageId(villageId, null))
                 .thenReturn(List.of(existing));
         when(subVillageService.isValidSubVillageCode("V001-01")).thenReturn(true);
+        when(subVillageService.isCodeExists("V001-01", villageId)).thenReturn(false);
         when(subVillageRepository.save(any(SubVillage.class))).thenAnswer(i -> i.getArgument(0));
 
-        method.invoke(villageService, "Village1", "NewSub", "V001", villageId, 1L, 10L, 50L);
+        invokeHandleSubVillage("Village1", "NewSub", "V001", villageId, 1L, 10L, 50L);
 
         verify(subVillageRepository, times(1)).save(any(SubVillage.class));
         // Resolved code should be V001-01 when same code exists with different name
@@ -337,10 +331,6 @@ class VillageServiceImplTest {
 
     @Test
     void handleSubVillage_resolvedSuffixIncrementsWhenMultipleExist() throws Exception {
-        Method method = VillageServiceImpl.class.getDeclaredMethod("handleSubVillage",
-                String.class, String.class, String.class, Long.class, Long.class, Long.class, Long.class);
-        method.setAccessible(true);
-
         Long villageId = 100L;
         SubVillage existing1 = new SubVillage();
         existing1.setName("Other1");
@@ -351,9 +341,10 @@ class VillageServiceImplTest {
         when(subVillageRepository.getSubVillagesByVillageId(villageId, null))
                 .thenReturn(List.of(existing1, existing2));
         when(subVillageService.isValidSubVillageCode("V001-02")).thenReturn(true);
+        when(subVillageService.isCodeExists("V001-02", villageId)).thenReturn(false);
         when(subVillageRepository.save(any(SubVillage.class))).thenAnswer(i -> i.getArgument(0));
 
-        method.invoke(villageService, "Village1", "NewSub", "V001", villageId, 1L, 10L, 50L);
+        invokeHandleSubVillage("Village1", "NewSub", "V001", villageId, 1L, 10L, 50L);
 
         verify(subVillageRepository).save(argThat(sv ->
                 "V001-02".equals(sv.getCode())));
@@ -361,34 +352,28 @@ class VillageServiceImplTest {
 
     @Test
     void handleSubVillage_validInput_generatesCodeAndSaves() throws Exception {
-        Method method = VillageServiceImpl.class.getDeclaredMethod("handleSubVillage",
-                String.class, String.class, String.class, Long.class, Long.class, Long.class, Long.class);
-        method.setAccessible(true);
-
         Long villageId = 100L;
         when(subVillageRepository.getSubVillagesByVillageId(villageId, null))
                 .thenReturn(List.of());
         when(subVillageService.isValidSubVillageCode("V001")).thenReturn(true);
+        when(subVillageService.isCodeExists("V001", villageId)).thenReturn(false);
         when(subVillageRepository.save(any(SubVillage.class))).thenAnswer(i -> i.getArgument(0));
 
-        method.invoke(villageService, "Village1", "NewSub", "V001", villageId, 1L, 10L, 50L);
+        invokeHandleSubVillage("Village1", "NewSub", "V001", villageId, 1L, 10L, 50L);
 
         verify(subVillageRepository).save(argThat(sv -> "V001".equals(sv.getCode()) && "NewSub".equals(sv.getName())));
     }
 
     @Test
     void handleSubVillage_blankCode_generatesCodeAndSaves() throws Exception {
-        Method method = VillageServiceImpl.class.getDeclaredMethod("handleSubVillage",
-                String.class, String.class, String.class, Long.class, Long.class, Long.class, Long.class);
-        method.setAccessible(true);
-
         Long villageId = 100L;
         when(subVillageRepository.getSubVillagesByVillageId(villageId, null))
                 .thenReturn(List.of());
         when(subVillageService.generateSubVillageCode(villageId)).thenReturn("V001");
+        when(subVillageService.isCodeExists("V001", villageId)).thenReturn(false);
         when(subVillageRepository.save(any(SubVillage.class))).thenAnswer(i -> i.getArgument(0));
 
-        method.invoke(villageService, "Village1", "NewSub", "", villageId, 1L, 10L, 50L);
+        invokeHandleSubVillage("Village1", "NewSub", "", villageId, 1L, 10L, 50L);
 
         verify(subVillageService).generateSubVillageCode(villageId);
         verify(subVillageRepository).save(any(SubVillage.class));

@@ -24,6 +24,7 @@ import com.mdtlabs.coreplatform.adminservice.service.CountryService;
 import com.mdtlabs.coreplatform.adminservice.service.SubVillageService;
 import com.mdtlabs.coreplatform.commonservice.common.repository.OrganizationRepository;
 import org.springframework.data.redis.core.RedisTemplate;
+import org.springframework.data.redis.core.StringRedisTemplate;
 
 /**
  * Phase 3 unit tests: Division in upload header labels and download row structure.
@@ -51,12 +52,14 @@ class VillageServiceImplDivisionTest {
     private RedisTemplate<String, Map<Long, java.util.List<Long>>> redisTemplate;
     @Mock
     private CountryService countryService;
+    @Mock
+    private StringRedisTemplate stringRedisTemplate;
 
     @Test
     void buildHeaderLabelsFromDisplayValues_includesDivisionKeysForCommunity() throws Exception {
         VillageServiceImpl service = new VillageServiceImpl(chiefdomRepository, countryRepository, districtRepository,
                 divisionRepository, organizationRepository, subVillageRepository, villageRepository, subVillageService,
-                redisTemplate, countryService);
+                redisTemplate, countryService, stringRedisTemplate);
         Method method = VillageServiceImpl.class.getDeclaredMethod("buildHeaderLabelsFromDisplayValues", Map.class, boolean.class);
         method.setAccessible(true);
 
