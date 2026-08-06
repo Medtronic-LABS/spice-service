@@ -412,7 +412,7 @@ public class TeleSupportServiceImpl implements TeleSupportService {
             PatientDetailsDTO patientDetails) {
         if (Objects.nonNull(patientDetails)) {
             bioData.setFirstName(patientDetails.getFirstName());
-            bioData.setLastName(patientDetails.getLastName());
+            bioData.setLastName(Objects.requireNonNullElse(patientDetails.getLastName(), Constants.EMPTY));
             bioData.setGender(formatGender(patientDetails.getGender()));
             bioData.setDateOfBirth(patientDetails.getDateOfBirth());
             if (Objects.nonNull(patientDetails.getDateOfBirth())) {
@@ -428,6 +428,9 @@ public class TeleSupportServiceImpl implements TeleSupportService {
         }
         if (Objects.isNull(bioData.getFirstName())) {
             applyNameFromFullName(bioData, member.getName());
+        }
+        if (Objects.isNull(bioData.getLastName())) {
+            bioData.setLastName(Constants.EMPTY);
         }
         if (Objects.isNull(bioData.getMobileNumber())) {
             bioData.setMobileNumber(member.getPhoneNumber());
@@ -639,7 +642,8 @@ public class TeleSupportServiceImpl implements TeleSupportService {
 
     /**
      * SCREENED / REFERRED cards must not show last visit date. For enrolled tele-support types,
-     * fall back to the newest medical-review encounter when {@code lastReviewDate} is absent.
+     * prefer the newest medical-review encounter date from assessment history when it is later
+     * than (or fills in for) {@code lastReviewDate} from patient details.
      */
     private void enrichLastVisitDateFromAssessmentHistory(TeleSupportBioDataDTO bioData,
             List<AssessmentHistoryItemDTO> assessmentHistory, String followUpType) {
@@ -647,16 +651,20 @@ public class TeleSupportServiceImpl implements TeleSupportService {
             bioData.setLastVisitDate(null);
             return;
         }
-        if (Objects.nonNull(bioData.getLastVisitDate()) || Objects.isNull(assessmentHistory)
-                || assessmentHistory.isEmpty()) {
+        if (Objects.isNull(assessmentHistory) || assessmentHistory.isEmpty()) {
             return;
         }
         assessmentHistory.stream()
                 .filter(item -> isClinicalReviewEncounter(item.getServiceProvided()))
-                .max(Comparator.comparing(AssessmentHistoryItemDTO::getVisitDate,
-                        Comparator.nullsLast(Comparator.naturalOrder())))
                 .map(AssessmentHistoryItemDTO::getVisitDate)
-                .ifPresent(bioData::setLastVisitDate);
+                .filter(Objects::nonNull)
+                .max(Comparator.naturalOrder())
+                .ifPresent(latestFromHistory -> {
+                    if (Objects.isNull(bioData.getLastVisitDate())
+                            || latestFromHistory.after(bioData.getLastVisitDate())) {
+                        bioData.setLastVisitDate(latestFromHistory);
+                    }
+                });
     }
 
     private boolean shouldIncludeLastVisitDate(String followUpType) {
@@ -1116,9 +1124,7 @@ public class TeleSupportServiceImpl implements TeleSupportService {
         }
         String[] nameParts = fullName.trim().split(Constants.EMPTY_SPACE, Constants.TWO);
         bioData.setFirstName(nameParts[Constants.ZERO]);
-        if (nameParts.length > Constants.ONE) {
-            bioData.setLastName(nameParts[Constants.ONE]);
-        }
+        bioData.setLastName(nameParts.length > Constants.ONE ? nameParts[Constants.ONE] : Constants.EMPTY);
     }
 
     private String formatGender(String gender) {
