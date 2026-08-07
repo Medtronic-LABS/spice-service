@@ -40,6 +40,7 @@ class TeleSupportControllerTest {
     @BeforeEach
     void setUp() {
         TeleSupportBioDataDTO bioData = new TeleSupportBioDataDTO();
+        bioData.setFullName("AFRUZA AKHTER");
         bioData.setFirstName("AFRUZA");
         bioData.setLastName("AKHTER");
 

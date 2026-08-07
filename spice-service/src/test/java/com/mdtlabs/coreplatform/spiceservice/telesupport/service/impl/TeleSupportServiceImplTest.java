@@ -148,6 +148,8 @@ class TeleSupportServiceImplTest {
 
             Assertions.assertNotNull(patientRecord.getBioData());
             Assertions.assertEquals("AFRUZA", patientRecord.getBioData().getFirstName());
+            Assertions.assertEquals("AKHTER", patientRecord.getBioData().getLastName());
+            Assertions.assertEquals("AFRUZA AKHTER", patientRecord.getBioData().getFullName());
             Assertions.assertEquals("BG", patientRecord.getBioData().getReferredReason());
             Assertions.assertEquals("ADITMARI", patientRecord.getBioData().getUpazilaName());
             Assertions.assertEquals(Integer.valueOf(90), patientRecord.getBioData().getLatestScreeningAvgSystolic());
@@ -188,6 +190,7 @@ class TeleSupportServiceImplTest {
             Assertions.assertNotNull(patientRecord.getBioData());
             Assertions.assertEquals("Screened", patientRecord.getBioData().getFirstName());
             Assertions.assertEquals("Patient", patientRecord.getBioData().getLastName());
+            Assertions.assertEquals("Screened Patient", patientRecord.getBioData().getFullName());
             Assertions.assertEquals("Female", patientRecord.getBioData().getGender());
             Assertions.assertEquals("01942418926", patientRecord.getBioData().getMobileNumber());
             Assertions.assertEquals("DURGAPUR", patientRecord.getBioData().getVillageName());
@@ -472,6 +475,9 @@ class TeleSupportServiceImplTest {
 
             TeleSupportPatientRecordDTO patientRecord = teleSupportService.getPatientRecord(107L, Constants.OVERDUE);
 
+            Assertions.assertEquals("Hasan", patientRecord.getBioData().getFirstName());
+            Assertions.assertEquals("Zalil", patientRecord.getBioData().getLastName());
+            Assertions.assertEquals("Hasan Zalil", patientRecord.getBioData().getFullName());
             Assertions.assertEquals("dmType2, Hypertension", patientRecord.getBioData().getDiagnosis());
             Assertions.assertEquals(List.of("dmType2", "Hypertension"),
                     patientRecord.getBioData().getPatientConfirmDiagnosis());
@@ -717,6 +723,7 @@ class TeleSupportServiceImplTest {
 
             Assertions.assertEquals("AFRUZA", patientRecord.getBioData().getFirstName());
             Assertions.assertEquals(Constants.EMPTY, patientRecord.getBioData().getLastName());
+            Assertions.assertEquals("AFRUZA", patientRecord.getBioData().getFullName());
         } finally {
             TestDataProvider.cleanUp();
         }

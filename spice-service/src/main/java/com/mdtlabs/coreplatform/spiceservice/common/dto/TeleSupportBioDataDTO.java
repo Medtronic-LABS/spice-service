@@ -13,6 +13,8 @@ import lombok.Data;
 @JsonInclude(JsonInclude.Include.NON_NULL)
 public class TeleSupportBioDataDTO {
 
+    private String fullName;
+
     private String firstName;
 
     private String lastName;

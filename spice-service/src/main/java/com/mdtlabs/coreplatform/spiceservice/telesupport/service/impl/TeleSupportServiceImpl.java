@@ -418,8 +418,7 @@ public class TeleSupportServiceImpl implements TeleSupportService {
     private void applyDemographics(TeleSupportBioDataDTO bioData, HouseholdMemberDTO member,
             PatientDetailsDTO patientDetails) {
         if (Objects.nonNull(patientDetails)) {
-            bioData.setFirstName(patientDetails.getFirstName());
-            bioData.setLastName(Objects.requireNonNullElse(patientDetails.getLastName(), Constants.EMPTY));
+            applyNames(bioData, patientDetails.getName(), patientDetails.getFirstName(), patientDetails.getLastName());
             bioData.setGender(formatGender(patientDetails.getGender()));
             bioData.setDateOfBirth(patientDetails.getDateOfBirth());
             if (Objects.nonNull(patientDetails.getDateOfBirth())) {
@@ -428,17 +427,15 @@ public class TeleSupportServiceImpl implements TeleSupportService {
             bioData.setMobileNumber(patientDetails.getPhoneNumber());
             bioData.setAddress(patientDetails.getLandmark());
         } else {
-            applyNameFromFullName(bioData, member.getName());
+            applyNames(bioData, member.getName(), null, null);
             bioData.setGender(formatGender(member.getGender()));
             bioData.setDateOfBirth(member.getDateOfBirth());
             bioData.setMobileNumber(member.getPhoneNumber());
         }
-        if (Objects.isNull(bioData.getFirstName())) {
-            applyNameFromFullName(bioData, member.getName());
+        if (isBlank(bioData.getFullName()) && isBlank(bioData.getFirstName()) && isBlank(bioData.getLastName())) {
+            applyNames(bioData, member.getName(), null, null);
         }
-        if (Objects.isNull(bioData.getLastName())) {
-            bioData.setLastName(Constants.EMPTY);
-        }
+        ensureNameFieldsNotNull(bioData);
         if (Objects.isNull(bioData.getMobileNumber())) {
             bioData.setMobileNumber(member.getPhoneNumber());
         }
@@ -451,6 +448,56 @@ public class TeleSupportServiceImpl implements TeleSupportService {
         if (Objects.isNull(bioData.getAge()) && Objects.nonNull(bioData.getDateOfBirth())) {
             bioData.setAge(computeAge(bioData.getDateOfBirth()));
         }
+    }
+
+    /**
+     * Sets {@code fullName}, {@code firstName}, and {@code lastName}. When {@code firstName} holds a
+     * compound name and {@code lastName} is blank, splits on the first space (same pattern as follow-up mapping).
+     */
+    private void applyNames(TeleSupportBioDataDTO bioData, String preferredFullName, String firstName,
+            String lastName) {
+        String first = blankToNull(Objects.nonNull(firstName) ? firstName.trim() : null);
+        String last = blankToNull(Objects.nonNull(lastName) ? lastName.trim() : null);
+        String preferredFull = blankToNull(Objects.nonNull(preferredFullName) ? preferredFullName.trim() : null);
+
+        if (Objects.nonNull(first) && first.contains(Constants.EMPTY_SPACE) && Objects.isNull(last)) {
+            applyNameFromFullName(bioData, first);
+            bioData.setFullName(Objects.requireNonNullElse(preferredFull, first.trim()));
+            return;
+        }
+
+        if (Objects.nonNull(first) || Objects.nonNull(last)) {
+            bioData.setFirstName(Objects.requireNonNullElse(first, Constants.EMPTY));
+            bioData.setLastName(Objects.requireNonNullElse(last, Constants.EMPTY));
+            bioData.setFullName(Objects.requireNonNullElse(preferredFull,
+                    joinNameParts(bioData.getFirstName(), bioData.getLastName())));
+            return;
+        }
+
+        if (Objects.nonNull(preferredFull)) {
+            applyNameFromFullName(bioData, preferredFull);
+            bioData.setFullName(preferredFull.trim());
+        }
+    }
+
+    private void ensureNameFieldsNotNull(TeleSupportBioDataDTO bioData) {
+        bioData.setFullName(Objects.requireNonNullElse(bioData.getFullName(), Constants.EMPTY));
+        bioData.setFirstName(Objects.requireNonNullElse(bioData.getFirstName(), Constants.EMPTY));
+        bioData.setLastName(Objects.requireNonNullElse(bioData.getLastName(), Constants.EMPTY));
+    }
+
+    private boolean isBlank(String value) {
+        return Objects.isNull(value) || value.isBlank();
+    }
+
+    private String joinNameParts(String firstName, String lastName) {
+        if (isBlank(firstName)) {
+            return Objects.requireNonNullElse(lastName, Constants.EMPTY).trim();
+        }
+        if (isBlank(lastName)) {
+            return firstName.trim();
+        }
+        return firstName.trim() + Constants.EMPTY_SPACE + lastName.trim();
     }
 
     /**
