@@ -11,6 +11,7 @@ import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 import org.springframework.stereotype.Repository;
 
+import com.mdtlabs.coreplatform.adminservice.model.dto.HealthFacilityListDTO;
 import com.mdtlabs.coreplatform.commonservice.common.Constants;
 import com.mdtlabs.coreplatform.commonservice.common.model.entity.HealthFacility;
 
@@ -39,6 +40,39 @@ public interface HealthFacilityRepository extends JpaRepository<HealthFacility, 
             "AND (:includesDisabled = true OR hf.isActive = true)";
 
     String GET_HEALTH_FACILITIES_WITH_OUT_TENANTS = "SELECT hf FROM HealthFacility hf " +
+            "WHERE hf.country.id = :countryId " +
+            "AND (COALESCE(:searchTerm) IS NULL OR (LOWER(hf.name) LIKE CONCAT('%', LOWER(CAST(:searchTerm AS text)), '%'))) " +
+            "AND (COALESCE(:healthFacilityTypes, NULL) IS NULL OR hf.type IN (:healthFacilityTypes)) " +
+            "AND (COALESCE(:districtIds, NULL) IS NULL OR hf.district.id IN (:districtIds)) " +
+            "AND (COALESCE(:chiefdomIds, NULL) IS NULL OR hf.chiefdom.id IN (:chiefdomIds)) " +
+            "AND hf.isDeleted = false " +
+            "AND (:includesDisabled = true OR hf.isActive = true)";
+
+    String GET_HEALTH_FACILITIES_LIST_VIEW = "SELECT new com.mdtlabs.coreplatform.adminservice.model.dto.HealthFacilityListDTO(" +
+            "hf.id, hf.name, hf.type, " +
+            "new com.mdtlabs.coreplatform.adminservice.model.dto.DistrictDTO(d.id, d.name), " +
+            "new com.mdtlabs.coreplatform.adminservice.model.dto.ChiefdomDTO(c.id, c.name), " +
+            "hf.tenantId, hf.isActive) " +
+            "FROM HealthFacility hf " +
+            "LEFT JOIN hf.district d " +
+            "LEFT JOIN hf.chiefdom c " +
+            "WHERE hf.country.id = :countryId " +
+            "AND (:tenantIds is null OR hf.tenantId IN :tenantIds) " +
+            "AND (COALESCE(:searchTerm) IS NULL OR (LOWER(hf.name) LIKE CONCAT('%', LOWER(CAST(:searchTerm AS text)), '%'))) " +
+            "AND (COALESCE(:healthFacilityTypes, NULL) IS NULL OR hf.type IN (:healthFacilityTypes)) " +
+            "AND (COALESCE(:districtIds, NULL) IS NULL OR hf.district.id IN (:districtIds)) " +
+            "AND (COALESCE(:chiefdomIds, NULL) IS NULL OR hf.chiefdom.id IN (:chiefdomIds)) " +
+            "AND hf.isDeleted = false " +
+            "AND (:includesDisabled = true OR hf.isActive = true)";
+
+    String GET_HEALTH_FACILITIES_LIST_VIEW_WITHOUT_TENANTS = "SELECT new com.mdtlabs.coreplatform.adminservice.model.dto.HealthFacilityListDTO(" +
+            "hf.id, hf.name, hf.type, " +
+            "new com.mdtlabs.coreplatform.adminservice.model.dto.DistrictDTO(d.id, d.name), " +
+            "new com.mdtlabs.coreplatform.adminservice.model.dto.ChiefdomDTO(c.id, c.name), " +
+            "hf.tenantId, hf.isActive) " +
+            "FROM HealthFacility hf " +
+            "LEFT JOIN hf.district d " +
+            "LEFT JOIN hf.chiefdom c " +
             "WHERE hf.country.id = :countryId " +
             "AND (COALESCE(:searchTerm) IS NULL OR (LOWER(hf.name) LIKE CONCAT('%', LOWER(CAST(:searchTerm AS text)), '%'))) " +
             "AND (COALESCE(:healthFacilityTypes, NULL) IS NULL OR hf.type IN (:healthFacilityTypes)) " +
@@ -138,6 +172,29 @@ public interface HealthFacilityRepository extends JpaRepository<HealthFacility, 
      */
     @Query(value = GET_HEALTH_FACILITIES_WITH_OUT_TENANTS)
     Page<HealthFacility> getHealthFacilitiesWithOutTenants(@Param(Constants.SEARCH_TERM_FIELD) String searchTerm, @Param(Constants.COUNTRY_ID) Long countryId,
+                                                           Pageable pageable,
+                                             @Param(Constants.HEALTH_FACILITY_TYPES) List<String> healthFacilityTypes,
+                                             @Param(Constants.DISTRICT_IDS) List<Long> districtIds,
+                                             @Param(Constants.CHIEFDOM_IDS) List<Long> chiefdomIds, @Param(Constants.INCLUDES_DISABLED) Boolean includesDisabled);
+
+    /**
+     * Slim grid projection of {@link #getHealthFacilities}: same filters, but selects only the
+     * fields the health facility list grid displays (name, type, district/chiefdom id+name,
+     * tenantId, isActive) via a JPQL constructor expression, avoiding entity hydration of
+     * linkedVillages/clinicalWorkflows/customizedWorkflows.
+     */
+    @Query(value = GET_HEALTH_FACILITIES_LIST_VIEW)
+    Page<HealthFacilityListDTO> getHealthFacilityListView(@Param(Constants.SEARCH_TERM_FIELD) String searchTerm, @Param(Constants.COUNTRY_ID) Long countryId,
+                @Param(Constants.TENANT_IDS) Set<Long> tenantIds, Pageable pageable,
+                @Param(Constants.HEALTH_FACILITY_TYPES) List<String> healthFacilityTypes,
+                @Param(Constants.DISTRICT_IDS) List<Long> districtIds,
+                @Param(Constants.CHIEFDOM_IDS) List<Long> chiefdomIds, @Param(Constants.INCLUDES_DISABLED) Boolean includesDisabled);
+
+    /**
+     * Slim grid projection of {@link #getHealthFacilitiesWithOutTenants}. See {@link #getHealthFacilityListView}.
+     */
+    @Query(value = GET_HEALTH_FACILITIES_LIST_VIEW_WITHOUT_TENANTS)
+    Page<HealthFacilityListDTO> getHealthFacilityListViewWithoutTenants(@Param(Constants.SEARCH_TERM_FIELD) String searchTerm, @Param(Constants.COUNTRY_ID) Long countryId,
                                                            Pageable pageable,
                                              @Param(Constants.HEALTH_FACILITY_TYPES) List<String> healthFacilityTypes,
                                              @Param(Constants.DISTRICT_IDS) List<Long> districtIds,

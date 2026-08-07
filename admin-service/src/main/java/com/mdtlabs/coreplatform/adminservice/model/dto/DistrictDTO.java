@@ -32,4 +32,12 @@ public class DistrictDTO {
     private Long countryId;
 
     private Long divisionId;
+
+    public DistrictDTO() {
+    }
+
+    public DistrictDTO(Long id, String name) {
+        this.id = id;
+        this.name = name;
+    }
 }

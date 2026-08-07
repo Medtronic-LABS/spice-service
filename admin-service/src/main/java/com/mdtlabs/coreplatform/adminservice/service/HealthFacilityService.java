@@ -5,6 +5,7 @@ import java.util.Map;
 import java.util.Set;
 
 import com.mdtlabs.coreplatform.adminservice.model.dto.HealthFacilityDTO;
+import com.mdtlabs.coreplatform.adminservice.model.dto.HealthFacilityListDTO;
 import com.mdtlabs.coreplatform.adminservice.model.dto.RequestDTO;
 import com.mdtlabs.coreplatform.adminservice.model.dto.HealthFacilityFilterDTO;
 import com.mdtlabs.coreplatform.commonservice.common.model.dto.CommonRequestDTO;
@@ -99,6 +100,19 @@ public interface HealthFacilityService {
      * @return A {@link ResponseListDTO} of {@link HealthFacilityDTO} objects representing the health facilities that match the criteria.
      */
     ResponseListDTO<HealthFacilityDTO> getHealthFacilities(SearchRequestDTO request);
+
+    /**
+     * Retrieves a slim list of health facilities for the health facility grid.
+     * <p>
+     * Same filtering/geo-scope behavior as {@link #getHealthFacilities(SearchRequestDTO)}, but only
+     * returns the fields the grid displays (name, type, district/chiefdom id+name, tenantId, isActive)
+     * instead of the full {@link HealthFacilityDTO}.
+     * </p>
+     *
+     * @param request The {@link SearchRequestDTO} containing the filtering criteria for retrieving a list of health facilities.
+     * @return A {@link ResponseListDTO} of {@link HealthFacilityListDTO} objects representing the health facilities that match the criteria.
+     */
+    ResponseListDTO<HealthFacilityListDTO> getHealthFacilityListView(SearchRequestDTO request);
 
     /**
      * Updates the information of an existing health facility.

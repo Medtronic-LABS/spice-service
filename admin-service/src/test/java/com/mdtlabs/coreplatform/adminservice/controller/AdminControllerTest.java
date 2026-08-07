@@ -34,6 +34,7 @@ import com.mdtlabs.coreplatform.adminservice.model.dto.CreateHealthFacilityReque
 import com.mdtlabs.coreplatform.adminservice.model.dto.DistrictDTO;
 import com.mdtlabs.coreplatform.adminservice.model.dto.DistrictListDTO;
 import com.mdtlabs.coreplatform.adminservice.model.dto.HealthFacilityDTO;
+import com.mdtlabs.coreplatform.adminservice.model.dto.HealthFacilityListDTO;
 import com.mdtlabs.coreplatform.adminservice.model.dto.HealthFacilityUserAddRequestDTO;
 import com.mdtlabs.coreplatform.adminservice.model.dto.HealthFacilityFilterDTO;
 import com.mdtlabs.coreplatform.adminservice.model.dto.ShasthyaKormiWithShebikasResponseDTO;
@@ -317,11 +318,11 @@ class AdminControllerTest {
     @Test
     void getHealthFacilityList() {
         SearchRequestDTO request = new SearchRequestDTO();
-        ResponseListDTO<HealthFacilityDTO> healthFacility = new ResponseListDTO<>();
+        ResponseListDTO<HealthFacilityListDTO> healthFacility = new ResponseListDTO<>();
 
-        when(healthFacilityService.getHealthFacilities(request)).thenReturn(healthFacility);
+        when(healthFacilityService.getHealthFacilityListView(request)).thenReturn(healthFacility);
 
-        SuccessResponse<HealthFacilityDTO> response = adminController.getHealthFacilityList(request);
+        SuccessResponse<HealthFacilityListDTO> response = adminController.getHealthFacilityList(request);
         assertNotNull(response);
         assertEquals(HttpStatus.OK, response.getStatusCode());
     }

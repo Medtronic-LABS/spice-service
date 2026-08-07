@@ -43,8 +43,11 @@ import static org.junit.jupiter.api.Assertions.assertFalse;
 
 import com.mdtlabs.coreplatform.adminservice.apiinterface.FhirServiceApiInterface;
 import com.mdtlabs.coreplatform.adminservice.apiinterface.UserServiceApiInterface;
+import com.mdtlabs.coreplatform.adminservice.model.dto.ChiefdomDTO;
+import com.mdtlabs.coreplatform.adminservice.model.dto.DistrictDTO;
 import com.mdtlabs.coreplatform.adminservice.model.dto.HealthFacilityDTO;
 import com.mdtlabs.coreplatform.adminservice.model.dto.HealthFacilityFilterDTO;
+import com.mdtlabs.coreplatform.adminservice.model.dto.HealthFacilityListDTO;
 import com.mdtlabs.coreplatform.adminservice.model.dto.RequestDTO;
 import com.mdtlabs.coreplatform.adminservice.repository.HealthFacilityRepository;
 import com.mdtlabs.coreplatform.adminservice.util.SuperUserGuard;
@@ -355,6 +358,64 @@ class HealthFacilityServiceTest {
                     .thenReturn(emptyPage);
 
             response = healthFacilityService.getHealthFacilities(requestDTO);
+            assertNotNull(response);
+
+        } finally {
+            TestDataProvider.cleanUp();
+        }
+    }
+
+    @Test
+    void testGetHealthFacilityListView() {
+        SearchRequestDTO requestDTO = TestDataProvider.getSearchRequestDTO();
+        requestDTO.setSearchTerm("abc");
+        requestDTO.setLimit(10);
+        requestDTO.setUserBased(true);
+        requestDTO.setTenantId(TestConstants.ONE);
+        Pageable pageable = PageRequest.of(Constants.ZERO, TestConstants.TEN,
+                Sort.by("updatedAt").descending());
+        TestDataProvider.init();
+        try {
+            TestDataProvider.getStaticMock();
+
+            List<Long> tenantIdsList = new ArrayList<>(Arrays.asList(TestConstants.ONE));
+            Set<Long> tenantIds = Set.of(1L);
+
+            // Test Case 1: Valid search with results, including a facility with no district/chiefdom
+            HealthFacilityListDTO withLocation = new HealthFacilityListDTO(TestConstants.ONE, "abc", "PHU",
+                    new DistrictDTO(TestConstants.ONE, "District 1"), new ChiefdomDTO(TestConstants.ONE, "Chiefdom 1"),
+                    TestConstants.ONE, true);
+            HealthFacilityListDTO withoutLocation = new HealthFacilityListDTO(TestConstants.TWO, "abcd", "CHP",
+                    null, null, TestConstants.ONE, true);
+            List<HealthFacilityListDTO> listViewDtos = List.of(withLocation, withoutLocation);
+            Page<HealthFacilityListDTO> listViewPage = new PageImpl<>(listViewDtos, pageable, 2L);
+
+            when(CommonUtil.isValidSearchData(requestDTO.getSearchTerm(), Constants.SEARCH_TERM)).thenReturn(true);
+            when(organizationUtil.getParentChildTenantMap()).thenReturn(Map.of(TestConstants.ONE, tenantIdsList));
+            when(healthFacilityRepository.getHealthFacilityListView(requestDTO.getSearchTerm(), requestDTO.getCountryId(), tenantIds,
+                    pageable, requestDTO.getHealthFacilityTypes(), requestDTO.getDistrictIds(), requestDTO.getChiefdomIds(), requestDTO.isIncludesDisabled()))
+                    .thenReturn(listViewPage);
+
+            ResponseListDTO<HealthFacilityListDTO> response = healthFacilityService.getHealthFacilityListView(requestDTO);
+            assertNotNull(response);
+            assertEquals(2L, response.getTotalCount());
+            assertEquals(listViewDtos, response.getData());
+
+            // Test Case 2: Invalid search term
+            when(CommonUtil.isValidSearchData(requestDTO.getSearchTerm(), Constants.SEARCH_TERM)).thenReturn(false);
+
+            response = healthFacilityService.getHealthFacilityListView(requestDTO);
+            assertNotNull(response);
+            assertEquals(0L, response.getTotalCount());
+
+            // Test Case 3: Empty page result
+            when(CommonUtil.isValidSearchData(requestDTO.getSearchTerm(), Constants.SEARCH_TERM)).thenReturn(true);
+            Page<HealthFacilityListDTO> emptyPage = new PageImpl<>(new ArrayList<>(), pageable, 0);
+            when(healthFacilityRepository.getHealthFacilityListView(requestDTO.getSearchTerm(), requestDTO.getCountryId(), tenantIds,
+                    pageable, requestDTO.getHealthFacilityTypes(), requestDTO.getDistrictIds(), requestDTO.getChiefdomIds(), requestDTO.isIncludesDisabled()))
+                    .thenReturn(emptyPage);
+
+            response = healthFacilityService.getHealthFacilityListView(requestDTO);
             assertNotNull(response);
 
         } finally {

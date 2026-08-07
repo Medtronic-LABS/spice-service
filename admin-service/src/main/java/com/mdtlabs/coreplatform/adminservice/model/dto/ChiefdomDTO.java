@@ -41,4 +41,10 @@ public class ChiefdomDTO {
         this.name = name;
         this.tenantId = tenantId;
     }
+
+    public ChiefdomDTO(Long id, String name) {
+        super();
+        this.id = id;
+        this.name = name;
+    }
 }

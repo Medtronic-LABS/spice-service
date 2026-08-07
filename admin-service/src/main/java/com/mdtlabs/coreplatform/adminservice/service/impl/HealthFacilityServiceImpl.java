@@ -23,6 +23,7 @@ import org.springframework.stereotype.Service;
 import com.mdtlabs.coreplatform.adminservice.apiinterface.FhirServiceApiInterface;
 import com.mdtlabs.coreplatform.adminservice.apiinterface.UserServiceApiInterface;
 import com.mdtlabs.coreplatform.adminservice.model.dto.HealthFacilityDTO;
+import com.mdtlabs.coreplatform.adminservice.model.dto.HealthFacilityListDTO;
 import com.mdtlabs.coreplatform.adminservice.model.dto.RequestDTO;
 import com.mdtlabs.coreplatform.adminservice.model.dto.HealthFacilityFilterDTO;
 import com.mdtlabs.coreplatform.adminservice.repository.HealthFacilityRepository;
@@ -300,6 +301,29 @@ public class HealthFacilityServiceImpl implements HealthFacilityService {
         if (!Objects.isNull(healthFacilities) && !healthFacilities.isEmpty()) {
             response.setData(modelMapper.map(healthFacilities.toList(), new TypeToken<List<HealthFacilityDTO>>() {
             }.getType()));
+            response.setTotalCount(healthFacilities.getTotalElements());
+        }
+        return response;
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    public ResponseListDTO<HealthFacilityListDTO> getHealthFacilityListView(SearchRequestDTO request) {
+        ResponseListDTO<HealthFacilityListDTO> response = new ResponseListDTO<>();
+        if (!CommonUtil.isValidSearchData(request.getSearchTerm(), Constants.SEARCH_TERM)) {
+            response.setTotalCount(0L);
+            return response;
+        }
+        if (geoScopeService.isGeoScopedWithNoAccess()) {
+            response.setTotalCount(0L);
+            return response;
+        }
+        geoScopeService.applyHealthFacilityListScope(request);
+        Page<HealthFacilityListDTO> healthFacilities = getHealthFacilityListViewPage(request);
+
+        if (!Objects.isNull(healthFacilities) && !healthFacilities.isEmpty()) {
+            response.setData(healthFacilities.toList());
             response.setTotalCount(healthFacilities.getTotalElements());
         }
         return response;
@@ -590,11 +614,37 @@ public class HealthFacilityServiceImpl implements HealthFacilityService {
     }
 
     private Page<HealthFacility> getHealthFacilitiesPage(SearchRequestDTO request) {
-        Pageable pageable = null;
-        if (0 < request.getLimit()) {
-            pageable = Pagination.setPagination(request.getSkip(), request.getLimit(), Constants.UPDATED_AT,
-                    Constants.BOOLEAN_FALSE);
-        }
+        Pageable pageable = resolvePageable(request);
+        Set<Long> tenantIds = resolveTenantIds(request);
+
+        return tenantIds.isEmpty() ? healthFacilityRepository.getHealthFacilitiesWithOutTenants(request.getSearchTerm(), request.getCountryId(),
+                pageable, getListOrNull(request.getHealthFacilityTypes()),
+                getListOrNull(request.getDistrictIds()), getListOrNull(request.getChiefdomIds()), request.isIncludesDisabled()) : healthFacilityRepository.getHealthFacilities(request.getSearchTerm(), request.getCountryId(),
+                tenantIds, pageable, getListOrNull(request.getHealthFacilityTypes()),
+                getListOrNull(request.getDistrictIds()), getListOrNull(request.getChiefdomIds()), request.isIncludesDisabled());
+    }
+
+    /**
+     * Slim grid projection of {@link #getHealthFacilitiesPage}, selecting only the fields the
+     * health facility list grid displays via {@link HealthFacilityRepository#getHealthFacilityListView}.
+     */
+    private Page<HealthFacilityListDTO> getHealthFacilityListViewPage(SearchRequestDTO request) {
+        Pageable pageable = resolvePageable(request);
+        Set<Long> tenantIds = resolveTenantIds(request);
+
+        return tenantIds.isEmpty() ? healthFacilityRepository.getHealthFacilityListViewWithoutTenants(request.getSearchTerm(), request.getCountryId(),
+                pageable, getListOrNull(request.getHealthFacilityTypes()),
+                getListOrNull(request.getDistrictIds()), getListOrNull(request.getChiefdomIds()), request.isIncludesDisabled()) : healthFacilityRepository.getHealthFacilityListView(request.getSearchTerm(), request.getCountryId(),
+                tenantIds, pageable, getListOrNull(request.getHealthFacilityTypes()),
+                getListOrNull(request.getDistrictIds()), getListOrNull(request.getChiefdomIds()), request.isIncludesDisabled());
+    }
+
+    private Pageable resolvePageable(SearchRequestDTO request) {
+        return 0 < request.getLimit() ? Pagination.setPagination(request.getSkip(), request.getLimit(), Constants.UPDATED_AT,
+                Constants.BOOLEAN_FALSE) : null;
+    }
+
+    private Set<Long> resolveTenantIds(SearchRequestDTO request) {
         Set<Long> tenantIds = new HashSet<>();
 
         if (Objects.nonNull(request.getTenantId())) {
@@ -607,12 +657,7 @@ public class HealthFacilityServiceImpl implements HealthFacilityService {
                 }
             }
         }
-
-        return tenantIds.isEmpty() ? healthFacilityRepository.getHealthFacilitiesWithOutTenants(request.getSearchTerm(), request.getCountryId(),
-                pageable, getListOrNull(request.getHealthFacilityTypes()),
-                getListOrNull(request.getDistrictIds()), getListOrNull(request.getChiefdomIds()), request.isIncludesDisabled()) : healthFacilityRepository.getHealthFacilities(request.getSearchTerm(), request.getCountryId(),
-                tenantIds, pageable, getListOrNull(request.getHealthFacilityTypes()),
-                getListOrNull(request.getDistrictIds()), getListOrNull(request.getChiefdomIds()), request.isIncludesDisabled());
+        return tenantIds;
     }
 
     /**

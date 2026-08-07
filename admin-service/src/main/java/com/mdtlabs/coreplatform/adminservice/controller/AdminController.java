@@ -24,6 +24,7 @@ import com.mdtlabs.coreplatform.adminservice.model.dto.ChiefdomRequestDTO;
 import com.mdtlabs.coreplatform.adminservice.model.dto.DistrictDTO;
 import com.mdtlabs.coreplatform.adminservice.model.dto.DistrictListDTO;
 import com.mdtlabs.coreplatform.adminservice.model.dto.HealthFacilityDTO;
+import com.mdtlabs.coreplatform.adminservice.model.dto.HealthFacilityListDTO;
 import com.mdtlabs.coreplatform.adminservice.model.dto.CreateHealthFacilityRequestDTO;
 import com.mdtlabs.coreplatform.adminservice.model.dto.DivisionDTO;
 import com.mdtlabs.coreplatform.adminservice.model.dto.HealthFacilityFilterDTO;
@@ -304,19 +305,19 @@ public class AdminController {
     }
 
     /**
-     * Retrieves a list of health facilities based on the provided search criteria.
+     * Retrieves a list of health facilities based on the provided search criteria, for the health facility grid.
      * <p>
      * This method handles a POST request to fetch a list of health facilities. The search criteria, encapsulated within a {@link SearchRequestDTO}.
-     * The response includes a list of {@link HealthFacilityDTO} objects along with
-     * the total count of matching health facilities, encapsulated within a {@link SuccessResponse}.
+     * The response includes a list of {@link HealthFacilityListDTO} objects, containing only the fields the grid
+     * displays, along with the total count of matching health facilities, encapsulated within a {@link SuccessResponse}.
      * </p>
      *
      * @param requestDto The search criteria for fetching health facilities.
-     * @return A {@link SuccessResponse<HealthFacilityDTO>} containing the list of health facilities and the total count.
+     * @return A {@link SuccessResponse<HealthFacilityListDTO>} containing the list of health facilities and the total count.
      */
     @PostMapping("/healthfacility/list")
-    public SuccessResponse<HealthFacilityDTO> getHealthFacilityList(@RequestBody SearchRequestDTO requestDto) {
-        ResponseListDTO<HealthFacilityDTO> response = healthFacilityService.getHealthFacilities(requestDto);
+    public SuccessResponse<HealthFacilityListDTO> getHealthFacilityList(@RequestBody SearchRequestDTO requestDto) {
+        ResponseListDTO<HealthFacilityListDTO> response = healthFacilityService.getHealthFacilityListView(requestDto);
         return new SuccessResponse<>(SuccessCode.GET_HEALTH_FACILITY, response.getData(), response.getTotalCount(), HttpStatus.OK);
     }
 
