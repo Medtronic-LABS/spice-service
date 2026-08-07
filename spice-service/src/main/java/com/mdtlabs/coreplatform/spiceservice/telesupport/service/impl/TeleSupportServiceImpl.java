@@ -345,7 +345,7 @@ public class TeleSupportServiceImpl implements TeleSupportService {
             UserFhirSummaryDTO user = usersByFhirId.get(item.getPractitionerId());
             if (Objects.nonNull(user)) {
                 item.setServiceProvidedByName(buildServiceProviderName(user));
-                item.setServiceProvidedByRole(user.getRoleName());
+                item.setServiceProvidedByRole(resolveServiceProviderRoleCode(user));
             }
         }
     }
@@ -354,6 +354,13 @@ public class TeleSupportServiceImpl implements TeleSupportService {
         return Stream.of(user.getFirstName(), user.getLastName())
                 .filter(name -> Objects.nonNull(name) && !name.isBlank())
                 .collect(Collectors.joining(" "));
+    }
+
+    private String resolveServiceProviderRoleCode(UserFhirSummaryDTO user) {
+        if (Objects.nonNull(user.getRoleCode()) && !user.getRoleCode().isBlank()) {
+            return user.getRoleCode();
+        }
+        return user.getRoleName();
     }
 
     private Map<String, List<String>> buildMedicationsByEncounter(HouseholdMemberDTO member,
@@ -915,31 +922,22 @@ public class TeleSupportServiceImpl implements TeleSupportService {
 
     private List<AssessmentHistoryItemDTO> selectClinicalHistory(List<AssessmentHistoryItemDTO> assessmentHistory) {
         // Exclude medicalreviewvisit shells from patientvisit/create — they have no clinical payload.
-        List<AssessmentHistoryItemDTO> sortedHistory = assessmentHistory.stream()
+        // Include medical reviews and assessments (enrollment, NCD, screening, etc.) in one timeline.
+        return assessmentHistory.stream()
                 .filter(item -> !isVisitShellEncounter(item.getServiceProvided()))
+                .filter(this::isClinicalHistoryEncounter)
                 .sorted(Comparator.comparing(AssessmentHistoryItemDTO::getVisitDate,
                         Comparator.nullsLast(Comparator.reverseOrder())))
-                .toList();
-
-        List<AssessmentHistoryItemDTO> medicalReviews = sortedHistory.stream()
-                .filter(item -> isClinicalReviewEncounter(item.getServiceProvided()))
                 .limit(CLINICAL_HISTORY_LIMIT)
                 .toList();
-        if (!medicalReviews.isEmpty()) {
-            return medicalReviews;
+    }
+
+    private boolean isClinicalHistoryEncounter(AssessmentHistoryItemDTO item) {
+        if (isClinicalReviewEncounter(item.getServiceProvided())) {
+            return true;
         }
-
-        List<AssessmentHistoryItemDTO> encountersWithObservations = sortedHistory.stream()
-                .filter(item -> Objects.nonNull(item.getObservations()) && !item.getObservations().isEmpty())
-                .limit(CLINICAL_HISTORY_LIMIT)
-                .toList();
-        if (!encountersWithObservations.isEmpty()) {
-            return encountersWithObservations;
-        }
-
-        return sortedHistory.stream()
-                .limit(CLINICAL_HISTORY_LIMIT)
-                .toList();
+        Map<String, String> observations = item.getObservations();
+        return Objects.nonNull(observations) && !observations.isEmpty();
     }
 
     private TeleSupportClinicalInfoDTO toClinicalInfo(AssessmentHistoryItemDTO item,
@@ -1086,14 +1084,19 @@ public class TeleSupportServiceImpl implements TeleSupportService {
         if (Objects.isNull(symptoms) || symptoms.isBlank()) {
             return List.of();
         }
-        return List.of(symptoms);
+        return Stream.of(symptoms.split(","))
+                .map(String::trim)
+                .filter(symptom -> !symptom.isEmpty())
+                .toList();
     }
 
     private Boolean formatReferralStatus(AssessmentHistoryItemDTO item) {
-        if (Objects.isNull(item.getReferralStatus()) || item.getReferralStatus().isBlank()) {
+        String referralFacilityType = item.getReferralFacilityType();
+        if (Objects.isNull(referralFacilityType) || referralFacilityType.isBlank()) {
             return Boolean.FALSE;
         }
-        return Boolean.TRUE;
+        return com.mdtlabs.coreplatform.commonservice.common.Constants.COMMUNITY_CLINIC
+                .equalsIgnoreCase(referralFacilityType.trim());
     }
 
     private String resolveCallCategory(FollowUpDTO followUp, FollowUpDetailDTO detail) {

@@ -21,6 +21,7 @@ import com.mdtlabs.coreplatform.commonservice.common.model.entity.Chiefdom;
 import com.mdtlabs.coreplatform.commonservice.common.model.entity.HealthFacility;
 import com.mdtlabs.coreplatform.spiceservice.apiinterface.AdminServiceApiInterface;
 import com.mdtlabs.coreplatform.spiceservice.apiinterface.FhirServiceApiInterface;
+import com.mdtlabs.coreplatform.commonservice.common.model.dto.UserFhirSummaryDTO;
 import com.mdtlabs.coreplatform.spiceservice.apiinterface.UserServiceApiInterface;
 import com.mdtlabs.coreplatform.spiceservice.common.Constants;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.AssessmentHistoryItemDTO;
@@ -93,7 +94,7 @@ class TeleSupportServiceImplTest {
 
             AssessmentHistoryItemDTO screening = new AssessmentHistoryItemDTO();
             screening.setServiceProvided("SCREENED");
-            screening.setVisitDate(new Date());
+            screening.setVisitDate(new Date(System.currentTimeMillis() - 86_400_000L));
             screening.setServiceProvidedByName("CHCP CC");
             screening.setServiceProvidedByRole("COMMUNITY_HEALTH_CARE_PROVIDER");
             screening.setObservations(Map.of("bp", "90/70", "bg", "8.0 mmol/L", "bgType", "rbs"));
@@ -150,9 +151,10 @@ class TeleSupportServiceImplTest {
             Assertions.assertEquals("BG", patientRecord.getBioData().getReferredReason());
             Assertions.assertEquals("ADITMARI", patientRecord.getBioData().getUpazilaName());
             Assertions.assertEquals(Integer.valueOf(90), patientRecord.getBioData().getLatestScreeningAvgSystolic());
-            Assertions.assertEquals(1, patientRecord.getLastTenClinicalInformation().size());
+            Assertions.assertEquals(2, patientRecord.getLastTenClinicalInformation().size());
             Assertions.assertEquals("120/80 mmHg", patientRecord.getLastTenClinicalInformation().get(0).getBloodPressure());
             Assertions.assertEquals(List.of("Metformin"), patientRecord.getLastTenClinicalInformation().get(0).getMedications());
+            Assertions.assertEquals("90/70 mmHg", patientRecord.getLastTenClinicalInformation().get(1).getBloodPressure());
             Assertions.assertEquals(1, patientRecord.getLastTenCallInformation().size());
             Assertions.assertEquals("Nurse Rahman", patientRecord.getLastTenCallInformation().get(0).getCalledBy());
             Assertions.assertEquals("NURSE", patientRecord.getLastTenCallInformation().get(0).getCalledByRole());
@@ -718,5 +720,128 @@ class TeleSupportServiceImplTest {
         } finally {
             TestDataProvider.cleanUp();
         }
+    }
+
+    @Test
+    void getPatientRecord_mapsSymptomsReferralAndRoleCodeInClinicalHistory() {
+        TestDataProvider.init();
+        TestDataProvider.getStaticMock();
+        try {
+            HouseholdMemberDTO member = new HouseholdMemberDTO();
+            member.setId("200");
+            member.setName("Salman Khan");
+            member.setGender("male");
+
+            AssessmentHistoryItemDTO uhcReferral = new AssessmentHistoryItemDTO();
+            uhcReferral.setServiceProvided("NCD");
+            uhcReferral.setVisitDate(new Date());
+            uhcReferral.setPractitionerId("496426");
+            uhcReferral.setObservations(Map.of("bp", "221/88", "bg", "25", "symptoms", "Headache, Dizziness"));
+            uhcReferral.setReferralStatus("Referred");
+            uhcReferral.setReferralFacilityType("Upazila Health Complex");
+
+            AssessmentHistoryItemDTO ccReferral = new AssessmentHistoryItemDTO();
+            ccReferral.setServiceProvided("NCD");
+            ccReferral.setVisitDate(new Date(System.currentTimeMillis() - 86_400_000L));
+            ccReferral.setPractitionerId("496426");
+            ccReferral.setObservations(Map.of("bp", "142/87", "bg", "25"));
+            ccReferral.setReferralStatus("Referred");
+            ccReferral.setReferralFacilityType("Community Clinic");
+
+            UserFhirSummaryDTO userSummary = new UserFhirSummaryDTO();
+            userSummary.setFhirId("496426");
+            userSummary.setFirstName("Mst. Halima");
+            userSummary.setLastName("Khatun");
+            userSummary.setRoleName("Shastiya Kormi");
+            userSummary.setRoleCode("SHASTIYA_KORMI");
+
+            when(fhirServiceApiInterface.getHouseholdMemberById(anyString(), anyString(), any()))
+                    .thenReturn(member);
+            when(fhirServiceApiInterface.searchPatientDetails(anyString(), anyString(), any()))
+                    .thenReturn(null);
+            when(fhirServiceApiInterface.getMemberAssessmentHistory(anyString(), anyString(), any()))
+                    .thenReturn(List.of(uhcReferral, ccReferral));
+            when(userServiceApiInterface.getUsersByFhirIds(anyString(), anyString(), any()))
+                    .thenReturn(org.springframework.http.ResponseEntity.ok(List.of(userSummary)));
+            when(followUpService.getFollowUpsByMemberId("200")).thenReturn(List.of());
+
+            TeleSupportPatientRecordDTO patientRecord = teleSupportService.getPatientRecord(200L, Constants.SCREENED);
+
+            Assertions.assertEquals(2, patientRecord.getLastTenClinicalInformation().size());
+            Assertions.assertEquals(List.of("Headache", "Dizziness"),
+                    patientRecord.getLastTenClinicalInformation().get(0).getSymptoms());
+            Assertions.assertEquals(Boolean.FALSE,
+                    patientRecord.getLastTenClinicalInformation().get(0).getReferredToCc());
+            Assertions.assertEquals("SHASTIYA_KORMI",
+                    patientRecord.getLastTenClinicalInformation().get(0).getPerformedByRole());
+            Assertions.assertEquals(Boolean.TRUE,
+                    patientRecord.getLastTenClinicalInformation().get(1).getReferredToCc());
+        } finally {
+            TestDataProvider.cleanUp();
+        }
+    }
+
+    @Test
+    void getPatientRecord_includesMedicalReviewsAndAssessmentsExcludingVisitShell() {
+        TestDataProvider.init();
+        TestDataProvider.getStaticMock();
+        try {
+            HouseholdMemberDTO member = new HouseholdMemberDTO();
+            member.setId("843502");
+            member.setName("Salman Khan");
+            member.setGender("male");
+
+            PatientDetailsDTO patientDetails = new PatientDetailsDTO();
+            patientDetails.setFirstName("Salman");
+            patientDetails.setLastName("Khan");
+
+            AssessmentHistoryItemDTO medicalReview = historyItem("ncdmedicalreview", "843764",
+                    new Date(1_754_118_640_000L), Map.of("bp", "130/95"), "Hatibandha UHC");
+            AssessmentHistoryItemDTO enrollment = historyItem("enrollment", "843744",
+                    new Date(1_754_118_388_000L), Map.of("confirmDiagnosis", "dmType2, Hypertension"),
+                    "Hatibandha UHC");
+            AssessmentHistoryItemDTO visitShell = historyItem("medicalreviewvisit", "843754",
+                    new Date(1_754_114_634_000L), null, null);
+            AssessmentHistoryItemDTO ncdRecent = historyItem("NCD", "843675",
+                    new Date(1_754_108_734_000L), Map.of("bp", "142/87", "bg", "25"), null);
+            AssessmentHistoryItemDTO ncdOlder = historyItem("NCD", "843642",
+                    new Date(1_753_676_734_000L), Map.of("bp", "221/88", "bg", "25",
+                            "symptoms", "palpitations, unableToSpeakSlurredSpeech"), null);
+
+            when(fhirServiceApiInterface.getHouseholdMemberById(anyString(), anyString(), any()))
+                    .thenReturn(member);
+            when(fhirServiceApiInterface.searchPatientDetails(anyString(), anyString(), any()))
+                    .thenReturn(patientDetails);
+            when(fhirServiceApiInterface.getMemberAssessmentHistory(anyString(), anyString(), any()))
+                    .thenReturn(List.of(medicalReview, enrollment, visitShell, ncdRecent, ncdOlder));
+            when(followUpService.getFollowUpsByMemberId("843502")).thenReturn(List.of());
+
+            TeleSupportPatientRecordDTO patientRecord = teleSupportService.getPatientRecord(843502L, Constants.OVERDUE);
+
+            Assertions.assertEquals(4, patientRecord.getLastTenClinicalInformation().size());
+            Assertions.assertEquals("130/95 mmHg",
+                    patientRecord.getLastTenClinicalInformation().get(0).getBloodPressure());
+            Assertions.assertEquals("Hatibandha UHC",
+                    patientRecord.getLastTenClinicalInformation().get(0).getVisitPlace());
+            Assertions.assertEquals("142/87 mmHg",
+                    patientRecord.getLastTenClinicalInformation().get(2).getBloodPressure());
+            Assertions.assertEquals(List.of("palpitations", "unableToSpeakSlurredSpeech"),
+                    patientRecord.getLastTenClinicalInformation().get(3).getSymptoms());
+        } finally {
+            TestDataProvider.cleanUp();
+        }
+    }
+
+    private AssessmentHistoryItemDTO historyItem(String serviceProvided, String encounterId, Date visitDate,
+            Map<String, String> observations, String facilityName) {
+        AssessmentHistoryItemDTO item = new AssessmentHistoryItemDTO();
+        item.setServiceProvided(serviceProvided);
+        item.setEncounterId(encounterId);
+        item.setVisitDate(visitDate);
+        item.setObservations(observations);
+        item.setFacilityName(facilityName);
+        item.setServiceProvidedByName("Mst. Halima Khatun");
+        item.setServiceProvidedByRole("SHASTIYA_KORMI");
+        return item;
     }
 }
