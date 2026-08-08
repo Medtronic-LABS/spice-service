@@ -789,7 +789,7 @@ class TeleSupportServiceImplTest {
     }
 
     @Test
-    void getPatientRecord_includesMedicalReviewsAndAssessmentsExcludingVisitShell() {
+    void getPatientRecord_includesMedicalReviewsAndAssessmentsExcludingVisitShellAndEnrollment() {
         TestDataProvider.init();
         TestDataProvider.getStaticMock();
         try {
@@ -825,15 +825,16 @@ class TeleSupportServiceImplTest {
 
             TeleSupportPatientRecordDTO patientRecord = teleSupportService.getPatientRecord(843502L, Constants.OVERDUE);
 
-            Assertions.assertEquals(4, patientRecord.getLastTenClinicalInformation().size());
+            // enrollment (confirm-diagnosis from /patient/register) and visit shells are excluded
+            Assertions.assertEquals(3, patientRecord.getLastTenClinicalInformation().size());
             Assertions.assertEquals("130/95 mmHg",
                     patientRecord.getLastTenClinicalInformation().get(0).getBloodPressure());
             Assertions.assertEquals("Hatibandha UHC",
                     patientRecord.getLastTenClinicalInformation().get(0).getVisitPlace());
             Assertions.assertEquals("142/87 mmHg",
-                    patientRecord.getLastTenClinicalInformation().get(2).getBloodPressure());
+                    patientRecord.getLastTenClinicalInformation().get(1).getBloodPressure());
             Assertions.assertEquals(List.of("palpitations", "unableToSpeakSlurredSpeech"),
-                    patientRecord.getLastTenClinicalInformation().get(3).getSymptoms());
+                    patientRecord.getLastTenClinicalInformation().get(2).getSymptoms());
         } finally {
             TestDataProvider.cleanUp();
         }

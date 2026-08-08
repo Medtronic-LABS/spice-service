@@ -969,9 +969,12 @@ public class TeleSupportServiceImpl implements TeleSupportService {
 
     private List<AssessmentHistoryItemDTO> selectClinicalHistory(List<AssessmentHistoryItemDTO> assessmentHistory) {
         // Exclude medicalreviewvisit shells from patientvisit/create — they have no clinical payload.
-        // Include medical reviews and assessments (enrollment, NCD, screening, etc.) in one timeline.
+        // Exclude enrollment (patient/register) — those only carry confirm-diagnosis / health-history
+        // Conditions, which already surface on bioData. Include medical reviews and assessments
+        // (NCD, screening, etc.) in one timeline.
         return assessmentHistory.stream()
                 .filter(item -> !isVisitShellEncounter(item.getServiceProvided()))
+                .filter(item -> !isEnrollmentEncounter(item.getServiceProvided()))
                 .filter(this::isClinicalHistoryEncounter)
                 .sorted(Comparator.comparing(AssessmentHistoryItemDTO::getVisitDate,
                         Comparator.nullsLast(Comparator.reverseOrder())))
@@ -985,6 +988,14 @@ public class TeleSupportServiceImpl implements TeleSupportService {
         }
         Map<String, String> observations = item.getObservations();
         return Objects.nonNull(observations) && !observations.isEmpty();
+    }
+
+    /**
+     * Encounter stamped by {@code /patient/register}. Assessment history enriches these with
+     * confirm-diagnosis Conditions, not visit vitals/symptoms — keep them off clinical timeline.
+     */
+    private boolean isEnrollmentEncounter(String serviceProvided) {
+        return Constants.ENROLLMENT.equalsIgnoreCase(serviceProvided);
     }
 
     private TeleSupportClinicalInfoDTO toClinicalInfo(AssessmentHistoryItemDTO item,
