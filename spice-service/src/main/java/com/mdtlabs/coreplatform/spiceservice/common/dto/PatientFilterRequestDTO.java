@@ -34,4 +34,7 @@ public class PatientFilterRequestDTO {
 
     /** Filter by controlled / uncontrolled from latest NCD medical review. */
     private String patientType;
+
+    /** Filter Tele Support follow-up list by days since last call, e.g. "EQ_10", "GT_10", "LT_10". */
+    private String daysSinceLastCall;
 }

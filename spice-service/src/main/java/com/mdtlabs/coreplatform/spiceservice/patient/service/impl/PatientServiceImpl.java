@@ -818,16 +818,20 @@ public class PatientServiceImpl implements PatientService {
             return;
         }
         enrichFollowUpListWithLatestCallStatus(response.getData());
+        String daysSinceLastCall = Objects.nonNull(patientRequestDTO.getPatientFilter())
+                ? patientRequestDTO.getPatientFilter().getDaysSinceLastCall() : null;
         boolean filterByCallStatus = Objects.nonNull(patientRequestDTO.getCallStatus())
                 && !patientRequestDTO.getCallStatus().isBlank();
         boolean filterByRemainingAttempts = Objects.nonNull(patientRequestDTO.getRemainingAttempts())
                 && !patientRequestDTO.getRemainingAttempts().isEmpty();
-        if (!filterByCallStatus && !filterByRemainingAttempts) {
+        boolean filterByDaysSinceLastCall = Objects.nonNull(daysSinceLastCall) && !daysSinceLastCall.isBlank();
+        if (!filterByCallStatus && !filterByRemainingAttempts && !filterByDaysSinceLastCall) {
             return;
         }
         List<FollowUpListDTO> filtered = response.getData().stream()
                 .filter(followUp -> matchesCallStatusFilter(followUp, patientRequestDTO.getCallStatus()))
                 .filter(followUp -> matchesRemainingAttemptsFilter(followUp, patientRequestDTO.getRemainingAttempts()))
+                .filter(followUp -> matchesDaysSinceLastCallFilter(followUp, daysSinceLastCall))
                 .toList();
         response.setData(filtered);
         response.setTotalCount((long) filtered.size());
@@ -859,8 +863,14 @@ public class PatientServiceImpl implements PatientService {
                 return;
             }
             CallRegisterDetail detail = latestDetailByRegisterId.get(followUp.getCallRegisterId());
-            if (Objects.nonNull(detail) && Objects.nonNull(detail.getStatus())) {
+            if (Objects.isNull(detail)) {
+                return;
+            }
+            if (Objects.nonNull(detail.getStatus())) {
                 followUp.setCallStatus(detail.getStatus().name());
+            }
+            if (Objects.nonNull(detail.getCallDate())) {
+                followUp.setLastCallDate(detail.getCallDate());
             }
         });
     }
@@ -912,6 +922,37 @@ public class PatientServiceImpl implements PatientService {
             return false;
         }
         return remainingAttempts.contains(followUp.getRetryAttempts());
+    }
+
+    /**
+     * Matches the Tele Support "Days Since Last Call" filter, e.g. "EQ_10", "GT_10", "LT_10" -
+     * operator prefix (EQ/GT/LT) plus the day threshold, compared against days since
+     * {@link FollowUpListDTO#getLastCallDate()}.
+     */
+    private boolean matchesDaysSinceLastCallFilter(FollowUpListDTO followUp, String daysSinceLastCall) {
+        if (Objects.isNull(daysSinceLastCall) || daysSinceLastCall.isBlank()) {
+            return true;
+        }
+        if (Objects.isNull(followUp.getLastCallDate())) {
+            return false;
+        }
+        String[] parts = daysSinceLastCall.trim().toUpperCase().split("_", 2);
+        if (parts.length != 2) {
+            return true;
+        }
+        int threshold;
+        try {
+            threshold = Integer.parseInt(parts[1]);
+        } catch (NumberFormatException e) {
+            return true;
+        }
+        long daysSince = DateUtil.daysSincePast(followUp.getLastCallDate());
+        return switch (parts[0]) {
+            case Constants.DAYS_SINCE_LAST_CALL_EQ -> daysSince == threshold;
+            case Constants.DAYS_SINCE_LAST_CALL_GT -> daysSince > threshold;
+            case Constants.DAYS_SINCE_LAST_CALL_LT -> daysSince < threshold;
+            default -> true;
+        };
     }
 
     /**

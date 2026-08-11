@@ -1,6 +1,7 @@
 package com.mdtlabs.coreplatform.spiceservice.patient.service;
 
 import java.util.ArrayList;
+import java.util.Calendar;
 import java.util.Collections;
 import java.util.Date;
 import java.util.HashMap;
@@ -1507,6 +1508,72 @@ class PatientServiceTest {
         Assertions.assertEquals(1L, response.getData().get(0).getCallRegisterId());
         Assertions.assertEquals(Constants.UN_SUCCESSFUL, response.getData().get(0).getCallStatus());
         Assertions.assertEquals(3, response.getData().get(0).getRetryAttempts());
+        TestDataProvider.cleanUp();
+    }
+
+    @Test
+    void getFollowUpListByUnionIds_filtersByDaysSinceLastCall() {
+        TestDataProvider.init();
+        TestDataProvider.getStaticMock();
+        ReflectionTestUtils.setField(patientService, "followUpCallAttempts", 5);
+
+        PatientRequestDTO request = new PatientRequestDTO();
+        request.setUnionId(List.of(41L));
+        request.setFollowUpType(Constants.REFERRED);
+        PatientFilterRequestDTO patientFilter = new PatientFilterRequestDTO();
+        patientFilter.setDaysSinceLastCall("GT_10");
+        request.setPatientFilter(patientFilter);
+
+        FollowUpListDTO recentCall = new FollowUpListDTO();
+        recentCall.setEncounterId("100");
+        recentCall.setMemberId("m1");
+        FollowUpListDTO oldCall = new FollowUpListDTO();
+        oldCall.setEncounterId("200");
+        oldCall.setMemberId("m2");
+        ResponseListDTO<FollowUpListDTO> fhirResponse =
+                new ResponseListDTO<>(List.of(recentCall, oldCall), 2L);
+
+        CallRegister recentRegister = new CallRegister();
+        recentRegister.setId(1L);
+        recentRegister.setEncounterId("100");
+        recentRegister.setMemberId("m1");
+        recentRegister.setAttempts(1);
+        CallRegister oldRegister = new CallRegister();
+        oldRegister.setId(2L);
+        oldRegister.setEncounterId("200");
+        oldRegister.setMemberId("m2");
+        oldRegister.setAttempts(1);
+
+        Calendar fiveDaysAgo = Calendar.getInstance();
+        fiveDaysAgo.add(Calendar.DAY_OF_MONTH, -5);
+        Calendar fifteenDaysAgo = Calendar.getInstance();
+        fifteenDaysAgo.add(Calendar.DAY_OF_MONTH, -15);
+
+        CallRegisterDetail recentDetail = new CallRegisterDetail();
+        recentDetail.setCallRegisterId(1L);
+        recentDetail.setAttempts(1);
+        recentDetail.setCallDate(fiveDaysAgo.getTime());
+        CallRegisterDetail oldDetail = new CallRegisterDetail();
+        oldDetail.setCallRegisterId(2L);
+        oldDetail.setAttempts(1);
+        oldDetail.setCallDate(fifteenDaysAgo.getTime());
+
+        when(fhirServiceApiInterface.getFollowUpListByUnionIds(CommonUtil.getAuthToken(), CommonUtil.getClient(),
+                request)).thenReturn(fhirResponse);
+        when(callRegisterRepository.findByEncounterIdInAndTypeInAndIsDeletedFalse(
+                eq(List.of("100", "200")), any()))
+                .thenReturn(List.of(recentRegister, oldRegister));
+        when(callRegisterRepository.findByMemberIdInAndTypeInAndIsDeletedFalse(
+                eq(List.of("m1", "m2")), any()))
+                .thenReturn(Collections.emptyList());
+        when(callRegisterDetailRepository.findByCallRegisterIdInAndIsDeletedFalse(any()))
+                .thenReturn(List.of(recentDetail, oldDetail));
+
+        ResponseListDTO<FollowUpListDTO> response = patientService.getFollowUpListByUnionIds(request);
+
+        Assertions.assertEquals(1, response.getData().size());
+        Assertions.assertEquals(1L, response.getTotalCount());
+        Assertions.assertEquals(2L, response.getData().get(0).getCallRegisterId());
         TestDataProvider.cleanUp();
     }
 
