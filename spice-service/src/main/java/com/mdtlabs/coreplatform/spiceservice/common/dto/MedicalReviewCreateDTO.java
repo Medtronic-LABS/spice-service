@@ -62,4 +62,25 @@ public class MedicalReviewCreateDTO {
 
     private String patientStatus;
 
+    /**
+     * Optional CVD risk level from the medical-review form (e.g. "Low risk").
+     * Persisted as a standalone vital Observation on the NCD medical-review encounter
+     * (not as part of {@code bpLog}).
+     */
+    private String cvdRiskLevel;
+
+    /**
+     * Optional CVD risk score percentage from the medical-review form.
+     * Persisted as a standalone vital Observation on the NCD medical-review encounter
+     * (not as part of {@code bpLog}).
+     */
+    private Double cvdRiskScore;
+
+    /**
+     * Optional display string for CVD risk (e.g. "6% - Low risk").
+     * Persisted as a standalone vital Observation on the NCD medical-review encounter
+     * (not as part of {@code bpLog}).
+     */
+    private String cvdRiskScoreDisplay;
+
 }

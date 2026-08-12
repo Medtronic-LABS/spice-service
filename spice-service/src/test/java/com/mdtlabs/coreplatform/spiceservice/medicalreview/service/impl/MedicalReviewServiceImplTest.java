@@ -13,6 +13,7 @@ import com.mdtlabs.coreplatform.spiceservice.common.dto.MedicalReviewGlucoseLogD
 import com.mdtlabs.coreplatform.spiceservice.common.dto.MedicalReviewLabTestDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.MedicalReviewPrescriptionDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.MedicalReviewSymptomsLogDTO;
+import com.mdtlabs.coreplatform.spiceservice.common.dto.NCDMedicalReviewDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.PrescriptionDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.PrescriptionRequestDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.ProvenanceDTO;
@@ -471,6 +472,68 @@ class MedicalReviewServiceImplTest {
         assertNotNull(bpCaptor.getValue().getNcdSymptoms());
         assertTrue(bpCaptor.getValue().getNcdSymptoms().isEmpty());
         verify(staticDataService, never()).getSymptoms();
+    }
+
+    @Test
+    void testCreateMedicalReview_TopLevelCvdRisk_ForwardedToNcdMedicalReviewNotBpLog() {
+        TestDataProvider.getStaticMock();
+        stubDownstream();
+
+        MedicalReviewCreateDTO request = baseRequest();
+        BpLogDTO nestedBpLog = bpLog();
+        // Legacy clients may still nest CVD under bpLog; must not dual-write with top-level
+        nestedBpLog.setCvdRiskLevel("High risk");
+        nestedBpLog.setCvdRiskScore(20.0);
+        nestedBpLog.setCvdRiskScoreDisplay("20% - High risk");
+        request.setBpLog(nestedBpLog);
+        request.setCvdRiskLevel("Low risk");
+        request.setCvdRiskScore(6.0);
+        request.setCvdRiskScoreDisplay("6% - Low risk");
+
+        medicalReviewService.createMedicalReview(request);
+
+        ArgumentCaptor<BpLogDTO> bpCaptor = ArgumentCaptor.forClass(BpLogDTO.class);
+        verify(bpLogService, times(1)).addBpLog(bpCaptor.capture());
+        assertNull(bpCaptor.getValue().getCvdRiskLevel());
+        assertNull(bpCaptor.getValue().getCvdRiskScore());
+        assertNull(bpCaptor.getValue().getCvdRiskScoreDisplay());
+
+        ArgumentCaptor<NCDMedicalReviewDTO> ncdCaptor =
+                ArgumentCaptor.forClass(NCDMedicalReviewDTO.class);
+        verify(fhirServiceApiInterface, times(1))
+                .createNcdMedicalReview(anyString(), anyString(), ncdCaptor.capture());
+        assertEquals("Low risk", ncdCaptor.getValue().getCvdRiskLevel());
+        assertEquals(6, ncdCaptor.getValue().getCvdRiskScore());
+        assertEquals("6% - Low risk", ncdCaptor.getValue().getCvdRiskScoreDisplay());
+    }
+
+    @Test
+    void testCreateMedicalReview_NestedBpLogCvdRisk_ClearedAndNotForwardedToNcd() {
+        TestDataProvider.getStaticMock();
+        stubDownstream();
+
+        MedicalReviewCreateDTO request = baseRequest();
+        BpLogDTO nestedBpLog = bpLog();
+        nestedBpLog.setCvdRiskLevel("High risk");
+        nestedBpLog.setCvdRiskScore(20.0);
+        nestedBpLog.setCvdRiskScoreDisplay("20% - High risk");
+        request.setBpLog(nestedBpLog);
+
+        medicalReviewService.createMedicalReview(request);
+
+        ArgumentCaptor<BpLogDTO> bpCaptor = ArgumentCaptor.forClass(BpLogDTO.class);
+        verify(bpLogService, times(1)).addBpLog(bpCaptor.capture());
+        assertNull(bpCaptor.getValue().getCvdRiskLevel());
+        assertNull(bpCaptor.getValue().getCvdRiskScore());
+        assertNull(bpCaptor.getValue().getCvdRiskScoreDisplay());
+
+        ArgumentCaptor<NCDMedicalReviewDTO> ncdCaptor =
+                ArgumentCaptor.forClass(NCDMedicalReviewDTO.class);
+        verify(fhirServiceApiInterface, times(1))
+                .createNcdMedicalReview(anyString(), anyString(), ncdCaptor.capture());
+        assertNull(ncdCaptor.getValue().getCvdRiskLevel());
+        assertNull(ncdCaptor.getValue().getCvdRiskScore());
+        assertNull(ncdCaptor.getValue().getCvdRiskScoreDisplay());
     }
 
     @Test

@@ -39,4 +39,21 @@ public class NCDMedicalReviewDTO  {
 
 	private String villageId;
 
+	/**
+	 * Optional CVD risk level (e.g. "Low risk"). Stored as a vital Observation
+	 * on the ncdmedicalreview Encounter, not on the BP log.
+	 */
+	private String cvdRiskLevel;
+
+	/**
+	 * Optional CVD risk score percentage. Stored as a vital Observation
+	 * on the ncdmedicalreview Encounter, not on the BP log.
+	 */
+	private Integer cvdRiskScore;
+
+	/**
+	 * Optional CVD risk display string (e.g. "6% - Low risk").
+	 */
+	private String cvdRiskScoreDisplay;
+
 }

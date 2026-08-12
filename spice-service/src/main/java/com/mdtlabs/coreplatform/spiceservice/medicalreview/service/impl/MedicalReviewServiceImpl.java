@@ -930,6 +930,10 @@ public class MedicalReviewServiceImpl implements MedicalReviewService {
         if (Objects.isNull(bpLog.getBpTakenOn())) {
             bpLog.setBpTakenOn(new Date());
         }
+        // CVD for create-medical-review is top-level only (NCD vitals), not BP assessment
+        bpLog.setCvdRiskLevel(null);
+        bpLog.setCvdRiskScore(null);
+        bpLog.setCvdRiskScoreDisplay(null);
         bpLogService.addBpLog(bpLog);
     }
 
@@ -1161,6 +1165,11 @@ public class MedicalReviewServiceImpl implements MedicalReviewService {
         ncdMedicalReviewDTO.setIsPregnant(request.getIsPregnant());
         ncdMedicalReviewDTO.setNextMedicalReviewDate(request.getNextMedicalReviewDate());
         ncdMedicalReviewDTO.setPatientStatus(request.getPatientStatus());
+        ncdMedicalReviewDTO.setCvdRiskLevel(request.getCvdRiskLevel());
+        ncdMedicalReviewDTO.setCvdRiskScoreDisplay(request.getCvdRiskScoreDisplay());
+        if (Objects.nonNull(request.getCvdRiskScore())) {
+            ncdMedicalReviewDTO.setCvdRiskScore(request.getCvdRiskScore().intValue());
+        }
         if (Objects.nonNull(request.getSymptomsLog())) {
             ncdMedicalReviewDTO.setCompliance(request.getSymptomsLog().getCompliance());
             ncdMedicalReviewDTO.setHasSymptoms(request.getSymptomsLog().getHasSymptoms());
