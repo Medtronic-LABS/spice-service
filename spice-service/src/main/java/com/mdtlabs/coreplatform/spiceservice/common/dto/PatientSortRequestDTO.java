@@ -6,4 +6,10 @@ import lombok.Data;
 public class PatientSortRequestDTO {
     
     private boolean isCVDRisk;
+
+    private Boolean isScreeningDueDate;
+
+    private Boolean isLastReviewDate;
+
+    private Boolean isNextReviewDate;
 }
