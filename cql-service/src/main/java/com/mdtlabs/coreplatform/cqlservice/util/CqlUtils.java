@@ -46,6 +46,9 @@ public class CqlUtils {
 
     private static FhirContext fhirContext = null;
 
+    /** Default HAPI client pool size; matches fhir-mapper's FHIR_CLIENT_MAX_CONCURRENT_REQUESTS default. */
+    private static final int DEFAULT_FHIR_CLIENT_POOL_SIZE = 80;
+
     private CqlUtils() {
     }
 
@@ -59,8 +62,26 @@ public class CqlUtils {
     public static FhirContext getFhirContext() {
         if (Objects.isNull(fhirContext)) {
             fhirContext = FhirContext.forCached(FhirVersionEnum.R4);
+            // Align HAPI's Apache HttpClient 4.x pool with the platform default
+            // (and FHIR_CLIENT_MAX_CONCURRENT_REQUESTS when set). HAPI's built-in
+            // defaults (~20) are too small for concurrent FHIR traffic.
+            int poolSize = resolveFhirClientPoolSize();
+            fhirContext.getRestfulClientFactory().setPoolMaxTotal(poolSize);
+            fhirContext.getRestfulClientFactory().setPoolMaxPerRoute(poolSize);
         }
         return fhirContext;
+    }
+
+    private static int resolveFhirClientPoolSize() {
+        String configured = System.getenv("FHIR_CLIENT_MAX_CONCURRENT_REQUESTS");
+        if (configured == null || configured.isBlank()) {
+            return DEFAULT_FHIR_CLIENT_POOL_SIZE;
+        }
+        try {
+            return Integer.parseInt(configured.trim());
+        } catch (NumberFormatException ex) {
+            return DEFAULT_FHIR_CLIENT_POOL_SIZE;
+        }
     }
 
     /**
