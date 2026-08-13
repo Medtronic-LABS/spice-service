@@ -138,6 +138,44 @@ public interface DistrictRepository extends JpaRepository<District, Long> {
 
     /**
      * <p>
+     * District code feeds the FHIR partition_id (UHIS-1882: cast to int). Uniqueness is on the
+     * numeric value, not the string, so {@code 033} and {@code 33} collide. Scoped globally
+     * (not by country/tenant) for the geo-hierarchy upload path (UHIS-1872 follow-up).
+     * </p>
+     * <p>
+     * Does <strong>not</strong> trim {@code code}. Callers must pass an already-stripped,
+     * format-validated value ({@code ^[1-9][0-9]*$}, length 1–4). On the geo-upload path,
+     * {@code safeStrip} + {@code isValidDistrictCode} / {@code isValidCode} reject
+     * blank/whitespace/non-numeric codes before this check is invoked.
+     * </p>
+     *
+     * @param code {@link String} The district code to check (stripped + format-validated)
+     * @return True if an active (non-deleted) district already uses this numeric code
+     */
+    @Query(value = "SELECT CASE WHEN COUNT(*) > 0 THEN TRUE ELSE FALSE END FROM district "
+            + "WHERE is_deleted = false AND CAST(code AS bigint) = CAST(:code AS bigint)",
+            nativeQuery = true)
+    boolean existsByNumericCodeAndIsDeletedFalse(@Param("code") String code);
+
+    /**
+     * <p>
+     * Same numeric uniqueness as {@link #existsByNumericCodeAndIsDeletedFalse(String)}, excluding
+     * the district being updated so a district may keep (or re-save) its own code.
+     * Does not trim — same caller contract as
+     * {@link #existsByNumericCodeAndIsDeletedFalse(String)}.
+     * </p>
+     *
+     * @param code {@link String} The district code to check (stripped + format-validated)
+     * @param id   {@link Long} The district id to exclude
+     * @return True if another active district already uses this numeric code
+     */
+    @Query(value = "SELECT CASE WHEN COUNT(*) > 0 THEN TRUE ELSE FALSE END FROM district "
+            + "WHERE is_deleted = false AND id <> :id AND CAST(code AS bigint) = CAST(:code AS bigint)",
+            nativeQuery = true)
+    boolean existsByNumericCodeAndIsDeletedFalseAndIdNot(@Param("code") String code, @Param("id") Long id);
+
+    /**
+     * <p>
      * This method is used to get list of district for the provided tenant ID and active status.
      * </p>
      *

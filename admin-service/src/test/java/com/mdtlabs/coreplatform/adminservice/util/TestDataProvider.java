@@ -376,6 +376,7 @@ public class TestDataProvider {
     public static DistrictRequestDTO getDistrictRequestDTO() {
         DistrictRequestDTO districtRequestDTO = new DistrictRequestDTO();
         districtRequestDTO.setName("test");
+        districtRequestDTO.setCode("52");
         districtRequestDTO.setTenantId(1L);
         districtRequestDTO.setCountryId(1L);
         return districtRequestDTO;

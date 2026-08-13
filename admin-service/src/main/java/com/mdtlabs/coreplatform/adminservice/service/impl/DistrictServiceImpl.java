@@ -12,18 +12,21 @@ import org.modelmapper.Conditions;
 import org.modelmapper.ModelMapper;
 import org.modelmapper.TypeToken;
 import org.modelmapper.convention.MatchingStrategies;
+import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.redis.core.RedisTemplate;
 import org.springframework.stereotype.Service;
 
 import com.mdtlabs.coreplatform.adminservice.apiinterface.UserServiceApiInterface;
+import com.mdtlabs.coreplatform.adminservice.message.ErrorCode;
 import com.mdtlabs.coreplatform.adminservice.model.dto.DistrictDTO;
 import com.mdtlabs.coreplatform.adminservice.model.dto.DistrictListDTO;
 import com.mdtlabs.coreplatform.adminservice.repository.DistrictRepository;
 import com.mdtlabs.coreplatform.adminservice.service.DistrictService;
 import com.mdtlabs.coreplatform.adminservice.service.HealthFacilityService;
 import com.mdtlabs.coreplatform.adminservice.service.ChiefdomService;
+import com.mdtlabs.coreplatform.adminservice.AdminConstants;
 import com.mdtlabs.coreplatform.commonservice.common.CommonUtil;
 import com.mdtlabs.coreplatform.commonservice.common.Constants;
 import com.mdtlabs.coreplatform.commonservice.common.contexts.UserSelectedTenantContextHolder;
@@ -204,10 +207,21 @@ public class DistrictServiceImpl implements DistrictService {
             Logger.logError("Request should not be empty.");
             throw new BadRequestException(1003);
         }
+        String code = normalizeDistrictCode(districtRequestDTO.getCode());
+        validateDistrictCodeFormat(code);
+        assertDistrictCodeUnique(code, null);
+        districtRequestDTO.setCode(code);
         modelMapper.getConfiguration().setMatchingStrategy(MatchingStrategies.STRICT);
         District district = modelMapper.map(districtRequestDTO, District.class);
         district.setCountryId(districtRequestDTO.getCountryId());
-        return districtRepository.save(district);
+        district.setCode(code);
+        try {
+            return districtRepository.save(district);
+        } catch (DataIntegrityViolationException ex) {
+            // Race: exists check passed but district_code_active_uidx rejected the insert (DB is source of truth).
+            rethrowAsDistrictCodeConflictIfUniqueViolation(ex, code);
+            throw ex;
+        }
     }
 
     /**
@@ -220,6 +234,12 @@ public class DistrictServiceImpl implements DistrictService {
             throw new BadRequestException(1003);
         }
         District existingDistrict = validateDistrict(districtRequestDTO);
+        String code = StringUtils.isNotBlank(districtRequestDTO.getCode())
+                ? normalizeDistrictCode(districtRequestDTO.getCode())
+                : existingDistrict.getCode();
+        validateDistrictCodeFormat(code);
+        assertDistrictCodeUnique(code, districtRequestDTO.getId());
+        districtRequestDTO.setCode(code);
         modelMapper.getConfiguration().setPropertyCondition(Conditions.isNotNull());
         modelMapper.map(districtRequestDTO, existingDistrict);
         Organization organization = new Organization();
@@ -229,7 +249,13 @@ public class DistrictServiceImpl implements DistrictService {
                 modelMapper.map(organization, OrganizationDTO.class), CommonUtil.getClient());
 
         existingDistrict.setName(districtRequestDTO.getName());
-        return districtRepository.save(existingDistrict);
+        existingDistrict.setCode(code);
+        try {
+            return districtRepository.save(existingDistrict);
+        } catch (DataIntegrityViolationException ex) {
+            rethrowAsDistrictCodeConflictIfUniqueViolation(ex, code);
+            throw ex;
+        }
     }
 
     /**
@@ -253,6 +279,57 @@ public class DistrictServiceImpl implements DistrictService {
             throw new DataConflictException(2101, districtRequestDTO.getName().strip());
         }
         return existingDistrict;
+    }
+
+    /**
+     * Same format rules as geo-upload / user-service CHECK: {@code ^[1-9][0-9]*$} and
+     * {@code char_length BETWEEN 1 AND 4} (max length 4 / safe int partition_id).
+     * <p>
+     * Paired release: deploy user-service {@code V2026_08_07_001__ADD_DISTRICT_CODE_CONSTRAINTS}
+     * (feature/uhis-1892) with or before this app change — app validation alone is not enough
+     * for paths that bypass create/update/upload.
+     * </p>
+     */
+    private void validateDistrictCodeFormat(String code) {
+        if (StringUtils.isBlank(code)
+                || code.length() > AdminConstants.FOUR
+                || !code.matches("^[1-9][0-9]*$")) {
+            Logger.logError("Invalid district code: " + code);
+            throw new BadRequestException(ErrorCode.DISTRICT_CODE_INVALID.getKey());
+        }
+    }
+
+    /**
+     * Numeric uniqueness (CAST to bigint) so padded variants like 033 / 33 cannot both be active.
+     *
+     * @param code      validated district code
+     * @param excludeId district id to exclude on update; null on create
+     */
+    private void assertDistrictCodeUnique(String code, Long excludeId) {
+        boolean duplicate = Objects.isNull(excludeId)
+                ? districtRepository.existsByNumericCodeAndIsDeletedFalse(code)
+                : districtRepository.existsByNumericCodeAndIsDeletedFalseAndIdNot(code, excludeId);
+        if (duplicate) {
+            Logger.logError("District code already exists: " + code);
+            throw new DataConflictException(ErrorCode.DISTRICT_CODE_DUPLICATE.getKey(), code);
+        }
+    }
+
+    /**
+     * Converts a race on {@code district_code_active_uidx} (user-service migration) into a clear
+     * conflict. Other integrity errors are left for the caller to rethrow.
+     */
+    private void rethrowAsDistrictCodeConflictIfUniqueViolation(DataIntegrityViolationException ex, String code) {
+        Throwable cause = ex.getMostSpecificCause();
+        String message = cause != null ? String.valueOf(cause.getMessage()) : String.valueOf(ex.getMessage());
+        if (message != null && message.contains("district_code_active_uidx")) {
+            Logger.logError("District code unique index conflict under concurrency: " + code);
+            throw new DataConflictException(ErrorCode.DISTRICT_CODE_DUPLICATE.getKey(), code);
+        }
+    }
+
+    private static String normalizeDistrictCode(String code) {
+        return code != null ? code.strip() : null;
     }
 
     /**

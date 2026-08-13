@@ -37,6 +37,7 @@ import org.apache.poi.xssf.usermodel.XSSFSheet;
 import org.apache.poi.xssf.usermodel.XSSFWorkbook;
 import org.modelmapper.ModelMapper;
 import org.springframework.beans.factory.annotation.Value;
+import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.data.redis.core.RedisTemplate;
 import org.springframework.data.redis.core.StringRedisTemplate;
 import org.springframework.stereotype.Service;
@@ -569,6 +570,11 @@ public class VillageServiceImpl implements VillageService {
 
     /**
      * {@inheritDoc}
+     * <p>
+     * Intentionally does not aggregate or return per-row skip reasons. Duplicate district code
+     * (and other row skips) are emitted via {@code Logger.logWarn}/{@code logInfo} only; the HTTP
+     * response remains a generic file-upload success. Operators must watch logs for large uploads.
+     * </p>
      */
     public void uploadRegionFile(MultipartFile file, List<String> appTypes, Long countryId) {
         validateUploadFile(file, countryId);
@@ -717,19 +723,22 @@ public class VillageServiceImpl implements VillageService {
                 String existingRegionName = entry.getKey();
                 Map<String, Object> regionInfo = entry.getValue();
                 String existingRegionCode = Objects.isNull(regionInfo) ? "" : String.valueOf(regionInfo.get(FieldConstants.CODE));
+                boolean codesMatch = regionType.equals(AdminConstants.KEY_DISTRICT_NAME)
+                        ? sameDistrictCode(existingRegionCode, regionCode)
+                        : existingRegionCode.equals(regionCode);
 
                 if (isCommunity) {
-                    if (existingRegionCode.equals(regionCode) && !existingRegionName.equalsIgnoreCase(regionName)) {
+                    if (codesMatch && !existingRegionName.equalsIgnoreCase(regionName)) {
                         Logger.logInfo("Skipping row due to " + regionType + " code/name mismatch: " + regionName + " | " + regionCode);
                         return null;
                     }
 
-                    if (!existingRegionCode.equals(regionCode) && existingRegionName.equalsIgnoreCase(regionName)) {
+                    if (!codesMatch && existingRegionName.equalsIgnoreCase(regionName)) {
                         Logger.logInfo("Skipping row due to " + regionType + " code/name mismatch: " + regionName + " | " + regionCode);
                         return null;
                     }
 
-                    if (existingRegionName.equalsIgnoreCase(regionName) && existingRegionCode.equals(regionCode)) {
+                    if (existingRegionName.equalsIgnoreCase(regionName) && codesMatch) {
                         regionId = (Long) regionInfo.get(Constants.ID);
                         return regionId;
                     }
@@ -750,14 +759,26 @@ public class VillageServiceImpl implements VillageService {
                 if (parentTenantId == null) {
                     parentTenantId = parentId;
                 }
+                if (regionType.equals(AdminConstants.KEY_DISTRICT_NAME) && isCommunity
+                        && districtRepository.existsByNumericCodeAndIsDeletedFalse(regionCode)) {
+                    // No upload skip-report API — duplicate district code is log-only (operators must watch logs).
+                    Logger.logWarn("Skipping district creation: code '" + regionCode
+                            + "' is already in use by another active district (" + regionName + ")");
+                    return null;
+                }
+
                 Organization org = createTenant(regionType, parentTenantId, regionName);
 
                 if (regionType.equals(AdminConstants.KEY_DISTRICT_NAME)) {
-                    regionId = districtRepository.save(
+                    District savedDistrict = saveNewDistrictCatchingCodeConflict(
                             isCommunity
                                     ? new District(regionName, regionCode, countryId, org.getId())
-                                    : new District(regionName, countryId, org.getId())
-                    ).getId();
+                                    : new District(regionName, countryId, org.getId()),
+                            regionCode, regionName);
+                    if (savedDistrict == null) {
+                        return null;
+                    }
+                    regionId = savedDistrict.getId();
                 } else {
                     regionId = chiefdomRepository.save(
                             isCommunity
@@ -826,7 +847,8 @@ public class VillageServiceImpl implements VillageService {
             }
             String existingCode = String.valueOf(info.get(FieldConstants.CODE));
             boolean match = request.isCommunity()
-                    ? existingName.equalsIgnoreCase(districtKey) && existingCode.equals(normalizeRegionCode(request.districtCode()))
+                    ? existingName.equalsIgnoreCase(districtKey)
+                        && sameDistrictCode(existingCode, request.districtCode())
                     : existingName.equalsIgnoreCase(districtKey);
             if (!match) {
                 continue;
@@ -846,6 +868,12 @@ public class VillageServiceImpl implements VillageService {
     }
 
     private Long createDistrictWithDivision(HandleDistrictRequest request) {
+        if (request.isCommunity() && districtRepository.existsByNumericCodeAndIsDeletedFalse(request.districtCode())) {
+            // No upload skip-report API — duplicate district code is log-only (operators must watch logs).
+            Logger.logWarn("Skipping district creation: code '" + request.districtCode()
+                    + "' is already in use by another active district (" + request.districtName() + ")");
+            return null;
+        }
         String countryKey = request.countryName().toLowerCase();
         String districtKey = request.districtName().toLowerCase();
         Long parentTenantId = resolveDistrictParentTenantId(request, countryKey);
@@ -854,7 +882,10 @@ public class VillageServiceImpl implements VillageService {
                 ? new District(request.districtName(), request.districtCode(), request.countryId(),
                         request.divisionId(), org.getId())
                 : new District(request.districtName(), request.countryId(), request.divisionId(), org.getId());
-        district = districtRepository.save(district);
+        district = saveNewDistrictCatchingCodeConflict(district, request.districtCode(), request.districtName());
+        if (district == null) {
+            return null;
+        }
         updateOrganization(org, district.getId());
         Map<String, Map<String, Object>> inner = request.countryDistrict().computeIfAbsent(countryKey, k -> new ConcurrentHashMap<>());
         updateMap(inner, districtKey, district.getId(), normalizeRegionCode(request.districtCode()), parentTenantId);
@@ -863,6 +894,31 @@ public class VillageServiceImpl implements VillageService {
             districtInfo.put(AdminConstants.KEY_DIVISION_ID, request.divisionId());
         }
         return district.getId();
+    }
+
+    /**
+     * Inserts a district; on concurrent duplicate of {@code district_code_active_uidx} (user-service
+     * migration), skips the row. Pre-check {@code existsByNumericCode…} is best-effort only — the DB
+     * unique index is the source of truth when the migration is live.
+     */
+    private District saveNewDistrictCatchingCodeConflict(District district, String code, String name) {
+        try {
+            return districtRepository.save(district);
+        } catch (DataIntegrityViolationException ex) {
+            if (isDistrictCodeUniqueIndexViolation(ex)) {
+                // No upload skip-report API — race on unique index is log-only (operators must watch logs).
+                Logger.logWarn("Skipping district creation: code '" + code
+                        + "' conflicted under concurrency / unique index (" + name + ")");
+                return null;
+            }
+            throw ex;
+        }
+    }
+
+    private static boolean isDistrictCodeUniqueIndexViolation(DataIntegrityViolationException ex) {
+        Throwable cause = ex.getMostSpecificCause();
+        String message = cause != null ? String.valueOf(cause.getMessage()) : String.valueOf(ex.getMessage());
+        return message != null && message.contains("district_code_active_uidx");
     }
 
     private Long resolveDistrictParentTenantId(HandleDistrictRequest request, String countryKey) {
@@ -1372,13 +1428,23 @@ public class VillageServiceImpl implements VillageService {
     }
 
     /**
+     * Validates community upload codes for chiefdom, village, and district.
      * <p>
-     * This method is used to validate the code.
+     * District code rules must stay together (do not drop either when editing):
+     * <ul>
+     *   <li><strong>Length</strong> — {@code isValidLength(districtCode, FOUR)} (≤ 4 chars), so the
+     *       value fits a safe {@code int} partition_id range; codes longer than 4 digits fail here
+     *       before the numeric check matters.</li>
+     *   <li><strong>Numeric form</strong> — {@link #isValidDistrictCode(String)}:
+     *       {@code ^[1-9][0-9]*$} (no leading zeros). Zero-pad BBS-style codes that still fit in
+     *       4 digits after dropping leading zeros are accepted only in canonical form (e.g.
+     *       {@code 52}, not {@code 033}).</li>
+     * </ul>
      * </p>
      *
-    * @param chiefdomCode The code representing the chiefdom.
-    * @param villageCode The code representing the village.
-    * @param districtCode The code representing the district.
+     * @param chiefdomCode The code representing the chiefdom.
+     * @param villageCode The code representing the village.
+     * @param districtCode The code representing the district.
      */
     private boolean isValidCode(String chiefdomCode, String villageCode, String districtCode) {
         return isValidLength(chiefdomCode, AdminConstants.THREE)
@@ -1386,7 +1452,48 @@ public class VillageServiceImpl implements VillageService {
                 && isValidLength(districtCode, AdminConstants.FOUR)
                 && isValidFormat(villageCode)
                 && isValidFormat(chiefdomCode)
-                && isValidFormat(districtCode);
+                && isValidDistrictCode(districtCode);
+    }
+
+    /**
+     * District code numeric/format rule only ({@code ^[1-9][0-9]*$}). Callers must also enforce
+     * {@code isValidLength(districtCode, FOUR)} — see {@link #isValidCode}; both length and
+     * numeric checks are required for FHIR partition_id safety (UHIS-1882).
+     * <p>
+     * Cast to int derives partition_id; leading zeros (e.g. {@code 033} vs {@code 33}) would
+     * collide on the same id. Keep in sync with user-service {@code district_code_numeric_chk}
+     * ({@code ^[1-9][0-9]*$} and {@code char_length BETWEEN 1 AND 4} on
+     * {@code V2026_08_07_001__ADD_DISTRICT_CODE_CONSTRAINTS} / feature/uhis-1892).
+     * Deploy that migration with or before this spice-service change (paired release);
+     * app-only merge leaves bypass paths under-protected.
+     * </p>
+     *
+     * @param districtCode The code representing the district.
+     */
+    private boolean isValidDistrictCode(String districtCode) {
+        return StringUtils.isNotBlank(districtCode) && districtCode.matches("^[1-9][0-9]*$");
+    }
+
+    /**
+     * True when two district codes denote the same FHIR partition_id (numeric equality),
+     * so legacy padded values like {@code 033} match canonical {@code 33}.
+     */
+    private static boolean sameDistrictCode(String left, String right) {
+        String a = normalizeRegionCode(left);
+        String b = normalizeRegionCode(right);
+        if (a.equals(b)) {
+            return true;
+        }
+        if (a.isEmpty() || b.isEmpty()) {
+            return false;
+        }
+        try {
+            return a.chars().allMatch(Character::isDigit)
+                    && b.chars().allMatch(Character::isDigit)
+                    && Long.parseLong(a) == Long.parseLong(b);
+        } catch (NumberFormatException ex) {
+            return false;
+        }
     }
 
     /**

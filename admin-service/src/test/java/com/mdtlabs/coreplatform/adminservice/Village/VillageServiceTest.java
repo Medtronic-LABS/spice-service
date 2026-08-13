@@ -219,6 +219,132 @@ class VillageServiceTest {
         verify(villageRepository, atLeastOnce()).save(any(Village.class));
     }
 
+    @Test
+    void testUploadRegionFileRejectsDistrictCodeWithLeadingZeros() throws IOException {
+        createTestExcelFile("V001");
+        File file = new File("src/test/resources/input.xlsx");
+        try (Workbook workbook = new XSSFWorkbook(new FileInputStream(file))) {
+            Sheet sheet = workbook.getSheet(AdminConstants.WORKSHEET);
+            sheet.getRow(1).getCell(3).setCellValue("033"); // leading zero: same partition_id as 33
+            try (FileOutputStream fos = new FileOutputStream(file)) {
+                workbook.write(fos);
+            }
+        }
+
+        FileInputStream input = new FileInputStream(file);
+        MultipartFile multipartFile = new MockMultipartFile(
+                "file", file.getName(),
+                "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+                IOUtils.toByteArray(input));
+
+        Map<String, Object> map = new HashMap<>();
+        map.put(AdminConstants.KEY_COUNTRY_ID, 1L);
+        map.put(AdminConstants.KEY_COUNTRY_TENANT_ID, 1L);
+        map.put(AdminConstants.KEY_COUNTRY_NAME, "Sierra Leone");
+        when(villageRepository.getRegionDetails()).thenReturn(List.of(map));
+
+        villageService.uploadRegionFile(multipartFile, List.of("COMMUNITY"), null);
+
+        verify(districtRepository, never()).save(any(District.class));
+        verify(districtRepository, never()).existsByNumericCodeAndIsDeletedFalse(anyString());
+    }
+
+    @Test
+    void testUploadRegionFileRejectsNonNumericDistrictCode() throws IOException {
+        createTestExcelFile("V001");
+        File file = new File("src/test/resources/input.xlsx");
+        try (Workbook workbook = new XSSFWorkbook(new FileInputStream(file))) {
+            Sheet sheet = workbook.getSheet(AdminConstants.WORKSHEET);
+            sheet.getRow(1).getCell(3).setCellValue("NR01"); // fails isValidDistrictCode / isValidCode
+            try (FileOutputStream fos = new FileOutputStream(file)) {
+                workbook.write(fos);
+            }
+        }
+
+        FileInputStream input = new FileInputStream(file);
+        MultipartFile multipartFile = new MockMultipartFile(
+                "file", file.getName(),
+                "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+                IOUtils.toByteArray(input));
+
+        Map<String, Object> map = new HashMap<>();
+        map.put(AdminConstants.KEY_COUNTRY_ID, 1L);
+        map.put(AdminConstants.KEY_COUNTRY_TENANT_ID, 1L);
+        map.put(AdminConstants.KEY_COUNTRY_NAME, "Sierra Leone");
+        when(villageRepository.getRegionDetails()).thenReturn(List.of(map));
+
+        villageService.uploadRegionFile(multipartFile, List.of("COMMUNITY"), null);
+
+        verify(districtRepository, never()).save(any(District.class));
+        verify(districtRepository, never()).existsByNumericCodeAndIsDeletedFalse(anyString());
+        verify(organizationRepository, never()).save(any(Organization.class));
+        verify(villageRepository, never()).save(any(Village.class));
+    }
+
+    @Test
+    void testUploadRegionFileSkipsDistrictWhenNumericCodeAlreadyExists() throws IOException {
+        createTestExcelFile("V001"); // district code 5201
+        File file = new File("src/test/resources/input.xlsx");
+        FileInputStream input = new FileInputStream(file);
+        MultipartFile multipartFile = new MockMultipartFile(
+                "file", file.getName(),
+                "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+                IOUtils.toByteArray(input));
+
+        // Country only — forces create path so existsByNumericCode… is consulted
+        Map<String, Object> countryOnly = new HashMap<>();
+        countryOnly.put(AdminConstants.KEY_COUNTRY_ID, 1L);
+        countryOnly.put(AdminConstants.KEY_COUNTRY_NAME, "Sierra Leone");
+        countryOnly.put(AdminConstants.KEY_COUNTRY_TENANT_ID, 100L);
+        when(villageRepository.getRegionDetails()).thenReturn(List.of(countryOnly));
+
+        Country country = new Country("Sierra Leone");
+        country.setId(1L);
+        country.setTenantId(100L);
+        when(countryRepository.findByIdAndIsDeletedFalseAndIsActiveTrue(1L)).thenReturn(country);
+        when(districtRepository.existsByNumericCodeAndIsDeletedFalse("5201")).thenReturn(true);
+
+        villageService.uploadRegionFile(multipartFile, List.of("COMMUNITY"), null);
+
+        verify(districtRepository).existsByNumericCodeAndIsDeletedFalse("5201");
+        verify(districtRepository, never()).save(any(District.class));
+        verify(chiefdomRepository, never()).save(any(Chiefdom.class));
+        verify(villageRepository, never()).save(any(Village.class));
+    }
+
+    @Test
+    void testUploadRegionFileSkipsDistrictWhenUniqueIndexConflictsUnderConcurrency() throws IOException {
+        createTestExcelFile("V001"); // district code 5201
+        File file = new File("src/test/resources/input.xlsx");
+        FileInputStream input = new FileInputStream(file);
+        MultipartFile multipartFile = new MockMultipartFile(
+                "file", file.getName(),
+                "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+                IOUtils.toByteArray(input));
+
+        Map<String, Object> countryOnly = new HashMap<>();
+        countryOnly.put(AdminConstants.KEY_COUNTRY_ID, 1L);
+        countryOnly.put(AdminConstants.KEY_COUNTRY_NAME, "Sierra Leone");
+        countryOnly.put(AdminConstants.KEY_COUNTRY_TENANT_ID, 100L);
+        when(villageRepository.getRegionDetails()).thenReturn(List.of(countryOnly));
+
+        Country country = new Country("Sierra Leone");
+        country.setId(1L);
+        country.setTenantId(100L);
+        when(countryRepository.findByIdAndIsDeletedFalseAndIsActiveTrue(1L)).thenReturn(country);
+        when(districtRepository.existsByNumericCodeAndIsDeletedFalse("5201")).thenReturn(false);
+        when(organizationRepository.save(any(Organization.class)))
+                .thenReturn(new Organization(AdminConstants.KEY_DISTRICT_NAME, "Northern Region", 100L));
+        when(districtRepository.save(any(District.class))).thenThrow(
+                new org.springframework.dao.DataIntegrityViolationException(
+                        "duplicate key value violates unique constraint \"district_code_active_uidx\""));
+
+        villageService.uploadRegionFile(multipartFile, List.of("COMMUNITY"), null);
+
+        verify(districtRepository).save(any(District.class));
+        verify(chiefdomRepository, never()).save(any(Chiefdom.class));
+        verify(villageRepository, never()).save(any(Village.class));
+    }
 
     /**
      * Helper method to create test Excel file with specified sub village code.
@@ -276,7 +402,7 @@ class VillageServiceTest {
             dataRow.createCell(0).setCellValue("Sierra Leone");
             dataRow.createCell(1).setCellValue(countryCode != null ? countryCode : "");
             dataRow.createCell(2).setCellValue("Northern Region");
-            dataRow.createCell(3).setCellValue("NR01");
+            dataRow.createCell(3).setCellValue("5201");
             dataRow.createCell(4).setCellValue("Bombali");
             dataRow.createCell(5).setCellValue("BOM");
             dataRow.createCell(6).setCellValue("Bolgatanga Regional Hospital");
@@ -321,7 +447,7 @@ class VillageServiceTest {
             dataRow.createCell(2).setCellValue(divisionName != null ? divisionName : "");
             dataRow.createCell(3).setCellValue(divisionCode != null ? divisionCode : "");
             dataRow.createCell(4).setCellValue("Northern Region");
-            dataRow.createCell(5).setCellValue("NR01");
+            dataRow.createCell(5).setCellValue("5201");
             dataRow.createCell(6).setCellValue("Bombali");
             dataRow.createCell(7).setCellValue("BOM");
             dataRow.createCell(8).setCellValue("Bolgatanga Regional Hospital");
@@ -677,7 +803,7 @@ class VillageServiceTest {
         map.put(AdminConstants.KEY_DISTRICT_TENANT_ID, 2L);
         map.put(AdminConstants.KEY_COUNTRY_NAME, "Sierra Leone");
         map.put(AdminConstants.KEY_DISTRICT_NAME, "Northern Region");
-        map.put(AdminConstants.KEY_DISTRICT_CODE, "NR01");
+        map.put(AdminConstants.KEY_DISTRICT_CODE, "5201");
         map.put(AdminConstants.KEY_CHIEFDOM_NAME, "Bombali");
         map.put(AdminConstants.KEY_CHIEFDOM_CODE, "BOM");
         // Don't include village in metadata - only country/district/chiefdom so they're found
@@ -697,7 +823,7 @@ class VillageServiceTest {
         savedDistrict.setCountryId(country.getId());
         savedDistrict.setId(1L);
         savedDistrict.setName("Northern Region"); // Match Excel
-        savedDistrict.setCode("NR01"); // Match Excel
+        savedDistrict.setCode("5201"); // Match Excel
         Chiefdom savedChiefdom = TestDataProvider.getChiefdom();
         savedChiefdom.setCountryId(country.getId());
         savedChiefdom.setDistrictId(savedDistrict.getId());
@@ -761,7 +887,7 @@ class VillageServiceTest {
         map.put(AdminConstants.KEY_DISTRICT_TENANT_ID, 2L);
         map.put(AdminConstants.KEY_COUNTRY_NAME, "Sierra Leone");
         map.put(AdminConstants.KEY_DISTRICT_NAME, "Northern Region");
-        map.put(AdminConstants.KEY_DISTRICT_CODE, "NR01");
+        map.put(AdminConstants.KEY_DISTRICT_CODE, "5201");
         map.put(AdminConstants.KEY_CHIEFDOM_NAME, "Bombali");
         map.put(AdminConstants.KEY_CHIEFDOM_CODE, "BOM");
         // Don't include village in metadata - only country/district/chiefdom so they're found
@@ -781,7 +907,7 @@ class VillageServiceTest {
         savedDistrict.setCountryId(country.getId());
         savedDistrict.setId(1L);
         savedDistrict.setName("Northern Region"); // Match Excel
-        savedDistrict.setCode("NR01"); // Match Excel
+        savedDistrict.setCode("5201"); // Match Excel
         Chiefdom savedChiefdom = TestDataProvider.getChiefdom();
         savedChiefdom.setCountryId(country.getId());
         savedChiefdom.setDistrictId(savedDistrict.getId());
@@ -912,7 +1038,7 @@ class VillageServiceTest {
         map.put(AdminConstants.KEY_DISTRICT_TENANT_ID, 2L);
         map.put(AdminConstants.KEY_COUNTRY_NAME, "Sierra Leone");
         map.put(AdminConstants.KEY_DISTRICT_NAME, "Northern Region");
-        map.put(AdminConstants.KEY_DISTRICT_CODE, "NR01");
+        map.put(AdminConstants.KEY_DISTRICT_CODE, "5201");
         map.put(AdminConstants.KEY_CHIEFDOM_NAME, "Bombali");
         map.put(AdminConstants.KEY_CHIEFDOM_CODE, "BOM");
         // Don't include village in metadata - only country/district/chiefdom so they're found
@@ -932,7 +1058,7 @@ class VillageServiceTest {
         savedDistrict.setCountryId(country.getId());
         savedDistrict.setId(1L);
         savedDistrict.setName("Northern Region"); // Match Excel
-        savedDistrict.setCode("NR01"); // Match Excel
+        savedDistrict.setCode("5201"); // Match Excel
         Chiefdom savedChiefdom = TestDataProvider.getChiefdom();
         savedChiefdom.setCountryId(country.getId());
         savedChiefdom.setDistrictId(savedDistrict.getId());
@@ -995,7 +1121,7 @@ class VillageServiceTest {
         map.put(AdminConstants.KEY_DISTRICT_TENANT_ID, 2L);
         map.put(AdminConstants.KEY_COUNTRY_NAME, "Sierra Leone");
         map.put(AdminConstants.KEY_DISTRICT_NAME, "Northern Region");
-        map.put(AdminConstants.KEY_DISTRICT_CODE, "NR01");
+        map.put(AdminConstants.KEY_DISTRICT_CODE, "5201");
         map.put(AdminConstants.KEY_CHIEFDOM_NAME, "Bombali");
         map.put(AdminConstants.KEY_CHIEFDOM_CODE, "BOM");
         // Don't include village in metadata - only country/district/chiefdom so they're found
@@ -1014,7 +1140,7 @@ class VillageServiceTest {
         District savedDistrict = TestDataProvider.getDistrict();
         savedDistrict.setId(1L);
         savedDistrict.setName("Northern Region");
-        savedDistrict.setCode("NR01");
+        savedDistrict.setCode("5201");
         savedDistrict.setCountryId(country.getId());
         Chiefdom savedChiefdom = TestDataProvider.getChiefdom();
         savedChiefdom.setId(1L);
@@ -1528,7 +1654,7 @@ class VillageServiceTest {
         existingRow.put(AdminConstants.KEY_COUNTRY_TENANT_ID, 100L); // required by setMetaData for districtInfo
         existingRow.put(AdminConstants.KEY_DISTRICT_ID, 5L);
         existingRow.put(AdminConstants.KEY_DISTRICT_NAME, "Other District");
-        existingRow.put(AdminConstants.KEY_DISTRICT_CODE, "OD01");
+        existingRow.put(AdminConstants.KEY_DISTRICT_CODE, "5301");
         existingRow.put(AdminConstants.KEY_CHIEFDOM_ID, 1L);
         existingRow.put(AdminConstants.KEY_CHIEFDOM_NAME, "Some Chiefdom");
         existingRow.put(AdminConstants.KEY_CHIEFDOM_CODE, "SC01");
@@ -1582,7 +1708,7 @@ class VillageServiceTest {
         existingRow.put(AdminConstants.KEY_COUNTRY_TENANT_ID, 1L);
         existingRow.put(AdminConstants.KEY_DISTRICT_ID, 1L);
         existingRow.put(AdminConstants.KEY_DISTRICT_NAME, "Northern Region");
-        existingRow.put(AdminConstants.KEY_DISTRICT_CODE, "NR01");
+        existingRow.put(AdminConstants.KEY_DISTRICT_CODE, "5201");
         existingRow.put(AdminConstants.KEY_DISTRICT_TENANT_ID, 200L);
         existingRow.put(AdminConstants.KEY_CHIEFDOM_ID, 5L);
         existingRow.put(AdminConstants.KEY_CHIEFDOM_NAME, "Other Chiefdom");
@@ -1645,7 +1771,7 @@ class VillageServiceTest {
         districtRow.put(AdminConstants.KEY_COUNTRY_TENANT_ID, 100L);
         districtRow.put(AdminConstants.KEY_DISTRICT_ID, 1L);
         districtRow.put(AdminConstants.KEY_DISTRICT_NAME, "Northern Region");
-        districtRow.put(AdminConstants.KEY_DISTRICT_CODE, "NR01");
+        districtRow.put(AdminConstants.KEY_DISTRICT_CODE, "5201");
         districtRow.put(AdminConstants.KEY_DISTRICT_TENANT_ID, 200L);
         districtRow.put(AdminConstants.KEY_CHIEFDOM_ID, null);
         districtRow.put(AdminConstants.KEY_CHIEFDOM_NAME, null);
@@ -1823,7 +1949,7 @@ class VillageServiceTest {
         legacyRow.put(AdminConstants.KEY_COUNTRY_TENANT_ID, 100L);
         legacyRow.put(AdminConstants.KEY_DISTRICT_ID, 5L);
         legacyRow.put(AdminConstants.KEY_DISTRICT_NAME, "Northern Region");
-        legacyRow.put(AdminConstants.KEY_DISTRICT_CODE, "NR01");
+        legacyRow.put(AdminConstants.KEY_DISTRICT_CODE, "5201");
         legacyRow.put(AdminConstants.KEY_DISTRICT_TENANT_ID, 50L);
         legacyRow.put(AdminConstants.KEY_CHIEFDOM_ID, 1L);
         legacyRow.put(AdminConstants.KEY_CHIEFDOM_NAME, "Bombali");
@@ -1847,7 +1973,7 @@ class VillageServiceTest {
         existingDistrict.setId(5L);
         existingDistrict.setDivisionId(null);
         existingDistrict.setName("Northern Region");
-        existingDistrict.setCode("NR01");
+        existingDistrict.setCode("5201");
 
         Organization divisionOrg = new Organization(AdminConstants.FORM_NAME_DIVISION, "North", 1L);
         divisionOrg.setId(100L);

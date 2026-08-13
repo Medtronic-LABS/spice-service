@@ -80,6 +80,13 @@ public interface VillageService {
      * The function `uploadFile` reads an Excel file, extracts data from it, and saves the data into a
      * database.
      * </p>
+     * <p>
+     * Row-level skips (invalid codes, duplicate district code / partition_id, name–code mismatch, etc.)
+     * are <strong>not</strong> returned to the API client — there is no structured skip report.
+     * {@code uploadRegionFile} completes with a generic success even when rows were dropped.
+     * Operators must watch server logs (e.g. {@code Skipping district creation: code '…' is already
+     * in use}) for large Excel uploads that may silently omit rows.
+     * </p>
      *
      * @param multipartFile The "multipartFile" parameter is of type MultipartFile, which is a Spring framework class used
      *                      for handling file uploads. It represents a file that has been uploaded by a user through a form

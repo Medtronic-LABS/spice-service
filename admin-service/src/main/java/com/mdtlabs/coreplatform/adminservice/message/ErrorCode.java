@@ -11,7 +11,13 @@ public enum ErrorCode {
     BRANCH_NOT_FOUND(2107),
 
     /** Branch code already exists for tenant (message: Branch code already exists: {0}) */
-    BRANCH_CODE_DUPLICATE(2108);
+    BRANCH_CODE_DUPLICATE(2108),
+
+    /** District code missing, non-numeric, or has leading zeros (UHIS-1882) */
+    DISTRICT_CODE_INVALID(2103),
+
+    /** District code already used by another active district (numeric / partition_id uniqueness) */
+    DISTRICT_CODE_DUPLICATE(2104);
 
     private final int key;
 

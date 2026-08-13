@@ -11,6 +11,8 @@ import com.mdtlabs.coreplatform.adminservice.service.impl.ChiefdomServiceImpl;
 import com.mdtlabs.coreplatform.adminservice.util.TestDataProvider;
 import com.mdtlabs.coreplatform.commonservice.common.Constants;
 import com.mdtlabs.coreplatform.adminservice.util.TestConstants;
+import com.mdtlabs.coreplatform.commonservice.common.exception.BadRequestException;
+import com.mdtlabs.coreplatform.commonservice.common.exception.DataConflictException;
 import com.mdtlabs.coreplatform.commonservice.common.exception.DataNotAcceptableException;
 import com.mdtlabs.coreplatform.commonservice.common.exception.DataNotFoundException;
 import com.mdtlabs.coreplatform.commonservice.common.model.dto.DistrictRequestDTO;
@@ -49,7 +51,11 @@ import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.Mockito.doNothing;
+import static org.mockito.Mockito.never;
+import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
 
@@ -82,16 +88,56 @@ class DistrictServiceTest {
         DistrictRequestDTO districtRequestDTO = TestDataProvider.getDistrictRequestDTO();
         District district = new District();
         district.setName("test");
+        district.setCode("52");
 
         //when
         when(modelMapper.getConfiguration()).thenReturn(new InheritingConfiguration());
         when(modelMapper.map(districtRequestDTO, District.class)).thenReturn(district);
+        when(districtRepository.existsByNumericCodeAndIsDeletedFalse("52")).thenReturn(false);
         when(districtRepository.save(district)).thenReturn(district);
 
         //then
         District actualDistrict = districtService.createDistrict(districtRequestDTO);
         assertNotNull(actualDistrict);
         assertEquals(districtRequestDTO.getName(), actualDistrict.getName());
+        assertEquals("52", actualDistrict.getCode());
+        verify(districtRepository).existsByNumericCodeAndIsDeletedFalse("52");
+    }
+
+    @Test
+    void testCreateDistrictRejectsInvalidCode() {
+        DistrictRequestDTO districtRequestDTO = TestDataProvider.getDistrictRequestDTO();
+        districtRequestDTO.setCode("033");
+
+        assertThrows(BadRequestException.class, () -> districtService.createDistrict(districtRequestDTO));
+        verify(districtRepository, never()).save(any(District.class));
+        verify(districtRepository, never()).existsByNumericCodeAndIsDeletedFalse(anyString());
+    }
+
+    @Test
+    void testCreateDistrictRejectsDuplicateCode() {
+        DistrictRequestDTO districtRequestDTO = TestDataProvider.getDistrictRequestDTO();
+        when(districtRepository.existsByNumericCodeAndIsDeletedFalse("52")).thenReturn(true);
+
+        assertThrows(DataConflictException.class, () -> districtService.createDistrict(districtRequestDTO));
+        verify(districtRepository, never()).save(any(District.class));
+    }
+
+    @Test
+    void testCreateDistrictConvertsUniqueIndexRaceToConflict() {
+        DistrictRequestDTO districtRequestDTO = TestDataProvider.getDistrictRequestDTO();
+        District district = new District();
+        district.setName("test");
+        district.setCode("52");
+
+        when(modelMapper.getConfiguration()).thenReturn(new InheritingConfiguration());
+        when(modelMapper.map(districtRequestDTO, District.class)).thenReturn(district);
+        when(districtRepository.existsByNumericCodeAndIsDeletedFalse("52")).thenReturn(false);
+        when(districtRepository.save(district)).thenThrow(
+                new org.springframework.dao.DataIntegrityViolationException(
+                        "duplicate key value violates unique constraint \"district_code_active_uidx\""));
+
+        assertThrows(DataConflictException.class, () -> districtService.createDistrict(districtRequestDTO));
     }
 
     @Test
@@ -229,7 +275,9 @@ class DistrictServiceTest {
         DistrictRequestDTO districtRequestDTO = TestDataProvider.getDistrictRequestDTO();
         districtRequestDTO.setId(1L);
         District district = new District();
+        district.setId(1L);
         district.setName("test");
+        district.setCode("52");
         Organization organization = TestDataProvider.getOrganization();
         organization.setId(districtRequestDTO.getTenantId());
         organization.setName(districtRequestDTO.getName());
@@ -244,12 +292,32 @@ class DistrictServiceTest {
         when(districtRepository.findByIdAndIsDeleted(districtRequestDTO.getId(), false)).thenReturn(district);
         when(districtRepository.existsByNameIgnoreCaseAndIsDeletedFalseAndIdNot(districtRequestDTO.getName(),
                 districtRequestDTO.getId())).thenReturn(false);
+        when(districtRepository.existsByNumericCodeAndIsDeletedFalseAndIdNot("52", 1L)).thenReturn(false);
         when(districtRepository.save(district)).thenReturn(district);
 
         //then
         District actualDistrict = districtService.updateDistrict(districtRequestDTO);
         TestCommonMethods.cleanUp();
         assertEquals(district.getId(), actualDistrict.getId());
+        verify(districtRepository).existsByNumericCodeAndIsDeletedFalseAndIdNot("52", 1L);
+    }
+
+    @Test
+    void testUpdateDistrictRejectsDuplicateCode() {
+        DistrictRequestDTO districtRequestDTO = TestDataProvider.getDistrictRequestDTO();
+        districtRequestDTO.setId(1L);
+        districtRequestDTO.setCode("99");
+        District district = new District();
+        district.setId(1L);
+        district.setName("test");
+        district.setCode("52");
+
+        when(districtRepository.findByIdAndIsDeleted(1L, false)).thenReturn(district);
+        when(districtRepository.existsByNameIgnoreCaseAndIsDeletedFalseAndIdNot("test", 1L)).thenReturn(false);
+        when(districtRepository.existsByNumericCodeAndIsDeletedFalseAndIdNot("99", 1L)).thenReturn(true);
+
+        assertThrows(DataConflictException.class, () -> districtService.updateDistrict(districtRequestDTO));
+        verify(districtRepository, never()).save(any(District.class));
     }
 
     @Test

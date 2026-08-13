@@ -66,6 +66,8 @@ public class VillageController {
      *                      parameter and should be obtained from the request's multipart form data.
      * @param appTypes The appTypes is the List of String that represent Community or Non-Community.
      * @return The method is returning a SuccessResponse object with a list of Village objects.
+     *         Row skips (including duplicate district code) are log-only — see
+     *         {@link VillageService#uploadRegionFile}; operators must watch server logs.
      */
     @PostMapping("/region-details/upload-file")
     public SuccessResponse<List<Village>> uploadRegionFile(@RequestParam("file") MultipartFile multipartFile,
