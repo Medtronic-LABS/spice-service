@@ -106,7 +106,9 @@ public interface HealthFacilityService {
      * <p>
      * Same filtering/geo-scope behavior as {@link #getHealthFacilities(SearchRequestDTO)}, but only
      * returns the fields the grid displays (name, type, district/chiefdom id+name, tenantId, isActive)
-     * instead of the full {@link HealthFacilityDTO}.
+     * instead of the full {@link HealthFacilityDTO}. Use {@link #getHealthFacilities(SearchRequestDTO)}
+     * (exposed as {@code POST /healthfacility/list-full}) when {@code fhirId} or {@code linkedVillages}
+     * are required.
      * </p>
      *
      * @param request The {@link SearchRequestDTO} containing the filtering criteria for retrieving a list of health facilities.

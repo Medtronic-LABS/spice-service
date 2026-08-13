@@ -328,6 +328,18 @@ class AdminControllerTest {
     }
 
     @Test
+    void getHealthFacilityListFull() {
+        SearchRequestDTO request = new SearchRequestDTO();
+        ResponseListDTO<HealthFacilityDTO> healthFacility = new ResponseListDTO<>();
+
+        when(healthFacilityService.getHealthFacilities(request)).thenReturn(healthFacility);
+
+        SuccessResponse<HealthFacilityDTO> response = adminController.getHealthFacilityListFull(request);
+        assertNotNull(response);
+        assertEquals(HttpStatus.OK, response.getStatusCode());
+    }
+
+    @Test
     void getHealthFacilityListForCfrUser() {
         SearchRequestDTO request = new SearchRequestDTO();
         ResponseListDTO<HealthFacilityDTO> healthFacility = new ResponseListDTO<>();

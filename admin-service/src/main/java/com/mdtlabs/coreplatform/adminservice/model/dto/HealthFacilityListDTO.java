@@ -6,6 +6,10 @@ import lombok.Data;
  * Slim projection of a health facility used by the health facility grid,
  * populated directly via a JPQL constructor expression so no entity hydration
  * or DTO mapping of villages/workflows/culture happens for rows the grid never displays.
+ * <p>
+ * For the full facility record (including {@code fhirId} and {@code linkedVillages}), use
+ * {@code POST /healthfacility/list-full}.
+ * </p>
  *
  * @author Karthick M Created on 30 Jun 2024
  */

@@ -310,6 +310,8 @@ public class AdminController {
      * This method handles a POST request to fetch a list of health facilities. The search criteria, encapsulated within a {@link SearchRequestDTO}.
      * The response includes a list of {@link HealthFacilityListDTO} objects, containing only the fields the grid
      * displays, along with the total count of matching health facilities, encapsulated within a {@link SuccessResponse}.
+     * Consumers that need {@code fhirId} / {@code linkedVillages} (for example data migration) should use
+     * {@link #getHealthFacilityListFull(SearchRequestDTO)} instead.
      * </p>
      *
      * @param requestDto The search criteria for fetching health facilities.
@@ -318,6 +320,23 @@ public class AdminController {
     @PostMapping("/healthfacility/list")
     public SuccessResponse<HealthFacilityListDTO> getHealthFacilityList(@RequestBody SearchRequestDTO requestDto) {
         ResponseListDTO<HealthFacilityListDTO> response = healthFacilityService.getHealthFacilityListView(requestDto);
+        return new SuccessResponse<>(SuccessCode.GET_HEALTH_FACILITY, response.getData(), response.getTotalCount(), HttpStatus.OK);
+    }
+
+    /**
+     * Retrieves the full health facility list for consumers that need fields omitted from the grid projection.
+     * <p>
+     * Same filters and pagination as {@link #getHealthFacilityList(SearchRequestDTO)}, but returns
+     * {@link HealthFacilityDTO} including {@code fhirId} and {@code linkedVillages} — the pre-UHIS-1890
+     * {@code /healthfacility/list} contract used by data migration and similar integrations.
+     * </p>
+     *
+     * @param requestDto The search criteria for fetching health facilities.
+     * @return A {@link SuccessResponse<HealthFacilityDTO>} containing the full facility records and total count.
+     */
+    @PostMapping("/healthfacility/list-full")
+    public SuccessResponse<HealthFacilityDTO> getHealthFacilityListFull(@RequestBody SearchRequestDTO requestDto) {
+        ResponseListDTO<HealthFacilityDTO> response = healthFacilityService.getHealthFacilities(requestDto);
         return new SuccessResponse<>(SuccessCode.GET_HEALTH_FACILITY, response.getData(), response.getTotalCount(), HttpStatus.OK);
     }
 
