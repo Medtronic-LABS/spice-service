@@ -15,6 +15,8 @@ public class NcdPatientStatus {
 
     private String hypertensionYearOfDiagnosis;
 
+    private String hypertensionDiagnosis;
+
     private String diabetesControlledType;
 
 	private String diabetesDiagnosis;
