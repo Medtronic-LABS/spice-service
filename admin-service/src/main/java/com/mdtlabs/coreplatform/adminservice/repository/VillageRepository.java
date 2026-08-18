@@ -73,14 +73,22 @@ public interface VillageRepository extends JpaRepository<Village, Long> {
             + " JOIN village AS village ON chiefdom.id = village.chiefdom_id AND village.is_deleted = false AND village.is_active = true "
             + " LEFT JOIN sub_village AS sub_village ON village.id = sub_village.village_id AND sub_village.is_deleted = false AND sub_village.is_active = true ";
 
-    String GET_HEALTH_FACILITY_DETAILS_QUERY_JOIN = " JOIN health_facility_village As healthfacilityvillage on village.id = healthfacilityvillage.village_id "
-            + " JOIN health_facility as healthfaciltiy on healthfaciltiy.id=healthfacilityvillage.health_facility_id  and healthfaciltiy.is_active=true ";
+    // LEFT JOIN deliberately: an INNER JOIN here previously dropped a village with no
+    // health_facility_village row (e.g. a freshly onboarded district's village) from the result
+    // entirely instead of just leaving healthFacilityId null - see UHIS-1885. A village linked to
+    // multiple facilities already fanned out into one row per facility before this change (e.g.
+    // village 8 has 40 links) - the LEFT JOIN doesn't add that risk, it only stops dropping the
+    // zero-link case, so this endpoint's public /admin-service/villages-by-ids callers still get
+    // healthFacilityId for every existing linked village.
+    String GET_HEALTH_FACILITY_DETAILS_QUERY_LEFT_JOIN = " LEFT JOIN health_facility_village As healthfacilityvillage on village.id = healthfacilityvillage.village_id "
+            + " LEFT JOIN health_facility as healthfaciltiy on healthfaciltiy.id=healthfacilityvillage.health_facility_id  and healthfaciltiy.is_active=true ";
 
     String GET_REGION_DETAILS = SELECTION_PARAMS + GET_REGION_DETAILS_QUERY_LEFT_JOIN;
 
     String GET_REGION_DETAILS_BY_COUNTRY = SELECTION_PARAMS + GET_REGION_DETAILS_QUERY_JOIN + "WHERE country.id=:countryId";
 
-    String GET_VILLAGES_BY_IDS = SELECTION_PARAMS_FOR_VILLAGE + " ,healthfacilityvillage.health_facility_id AS healthFacilityId "+ GET_REGION_DETAILS_QUERY_JOIN + GET_HEALTH_FACILITY_DETAILS_QUERY_JOIN +"WHERE village.id in (:ids)";
+    String GET_VILLAGES_BY_IDS = SELECTION_PARAMS_FOR_VILLAGE + " ,healthfacilityvillage.health_facility_id AS healthFacilityId "
+            + GET_REGION_DETAILS_QUERY_JOIN + GET_HEALTH_FACILITY_DETAILS_QUERY_LEFT_JOIN + "WHERE village.id in (:ids)";
 
     String GET_VILLAGES_BY_COUNTRY_ID = SELECTION_PARAMS_FOR_VILLAGE + GET_REGION_DETAILS_QUERY_JOIN + "WHERE country.id=:countryId";
 

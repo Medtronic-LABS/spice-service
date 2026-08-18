@@ -403,6 +403,52 @@ class DataServiceTest {
         assertNotNull(response);
     }
 
+    @Test
+    void getVillagesByIds_villageWithNoHealthFacilityLink_stillReturned() {
+        // Regression for UHIS-1885: GET_VILLAGES_BY_IDS used to INNER JOIN health_facility_village,
+        // which silently dropped a village with no facility link (e.g. a freshly onboarded
+        // district) from the result entirely. A row lacking a healthFacilityId key must still
+        // come back as a VillageDTO with its district/chiefdom populated.
+        List<Long> ids = List.of(765L);
+        Map<String, Object> unlinkedVillageRow = new HashMap<>();
+        unlinkedVillageRow.put("id", 765L);
+        unlinkedVillageRow.put("name", "DIOR");
+        unlinkedVillageRow.put("districtId", 8L);
+        unlinkedVillageRow.put("chiefdomId", 49L);
+        List<Map<String, Object>> villages = List.of(unlinkedVillageRow);
+
+        when(villageRepository.getVillagesByIds(ids)).thenReturn(villages);
+        List<VillageDTO> response = dataService.getVillagesByIds(ids);
+
+        assertNotNull(response);
+        assertEquals(1, response.size());
+        assertEquals(765L, response.get(0).getId());
+        assertNull(response.get(0).getHealthFacilityId());
+    }
+
+    @Test
+    void getVillagesByIds_villageWithHealthFacilityLink_healthFacilityIdStillPopulated() {
+        // The LEFT JOIN fix must not regress the existing case: a village that IS linked to a
+        // health facility still needs healthFacilityId populated for /admin-service/villages-by-ids
+        // callers outside this codebase (the endpoint is reachable directly via nginx, not just
+        // through the internal Feign client).
+        List<Long> ids = List.of(26L);
+        Map<String, Object> linkedVillageRow = new HashMap<>();
+        linkedVillageRow.put("id", 26L);
+        linkedVillageRow.put("name", "BARABARI");
+        linkedVillageRow.put("districtId", 1L);
+        linkedVillageRow.put("chiefdomId", 1L);
+        linkedVillageRow.put("healthFacilityId", 13L);
+        List<Map<String, Object>> villages = List.of(linkedVillageRow);
+
+        when(villageRepository.getVillagesByIds(ids)).thenReturn(villages);
+        List<VillageDTO> response = dataService.getVillagesByIds(ids);
+
+        assertNotNull(response);
+        assertEquals(1, response.size());
+        assertEquals(13L, response.get(0).getHealthFacilityId());
+    }
+
 
     @Test
     void getCountriesPhoneCodes() {
