@@ -191,14 +191,32 @@ class CqlServiceTest {
     }
 
     @Test
-    void evaluateByEncounter() {
+    void evaluateByEncounter_partitionModeDisabled_ignoresDistrictCode() {
+        assertEvaluateByEncounter(false, "52", StringUtil.concatString(TestConstants.URL,
+                CqlConstants.ENCOUNTER_SLASH, TestConstants.ONE, CqlConstants.EVERYTHING_URL));
+    }
+
+    @Test
+    void evaluateByEncounter_partitionModeEnabled_withDistrictCode_usesDistrictTenant() {
+        assertEvaluateByEncounter(true, "52", StringUtil.concatString(TestConstants.URL, Constants.FORWARD_SLASH,
+                "52", Constants.FORWARD_SLASH, CqlConstants.ENCOUNTER_SLASH, TestConstants.ONE,
+                CqlConstants.EVERYTHING_URL));
+    }
+
+    @Test
+    void evaluateByEncounter_partitionModeEnabled_withoutDistrictCode_fallsBackToAllPartitions() {
+        assertEvaluateByEncounter(true, null, StringUtil.concatString(TestConstants.URL, Constants.FORWARD_SLASH,
+                CqlConstants.ALL_PARTITIONS_TENANT_NAME, Constants.FORWARD_SLASH, CqlConstants.ENCOUNTER_SLASH,
+                TestConstants.ONE, CqlConstants.EVERYTHING_URL));
+    }
+
+    private void assertEvaluateByEncounter(boolean partitionModeEnabled, String districtCode, String expectedSearchUrl) {
         // given
         String encounterId = TestConstants.ONE;
         Map<String, Object> expectedResponse = new HashMap<>();
         ReflectionTestUtils.setField(cqlService, "fhirServerUrl", TestConstants.URL);
+        ReflectionTestUtils.setField(cqlService, "partitionModeEnabled", partitionModeEnabled);
         IGenericClient iGenericClient = Mockito.mock(IGenericClient.class);
-        String searchUrl = StringUtil.concatString(TestConstants.URL, CqlConstants.ENCOUNTER_SLASH, encounterId,
-                CqlConstants.EVERYTHING_URL);
         Bundle bundle = TestDataProvider.getBundle();
         FhirContext fhirContext = Mockito.mock(FhirContext.class);
         IUntypedQuery untypedQuery = Mockito.mock(IUntypedQuery.class);
@@ -214,7 +232,7 @@ class CqlServiceTest {
         cqlUtilsMockedStatic.when(() -> CqlUtils.getFhirClient(TestConstants.URL, TestConstants.CLIENT_VALUE,
                 TestConstants.TOKEN)).thenReturn(iGenericClient);
         when(iGenericClient.search()).thenReturn(untypedQuery);
-        when(untypedQuery.byUrl(searchUrl)).thenReturn(iQuery);
+        when(untypedQuery.byUrl(expectedSearchUrl)).thenReturn(iQuery);
         when(iQuery.returnBundle(Bundle.class)).thenReturn(iQuery);
         when(iQuery.execute()).thenReturn(bundle);
         when(fhirContext.newJsonParser()).thenReturn(iParser);
@@ -222,7 +240,7 @@ class CqlServiceTest {
         doReturn(expectedResponse).when(cqlService).evaluatePatientByLibrary(requestDTO);
 
         // then
-        Map<String, Object> actualResponse = cqlService.evaluateByEncounter(encounterId);
+        Map<String, Object> actualResponse = cqlService.evaluateByEncounter(encounterId, districtCode);
         assertEquals(expectedResponse, actualResponse);
         TestDataProvider.cleanUp();
         cqlUtilsMockedStatic.close();

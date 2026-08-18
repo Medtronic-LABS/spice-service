@@ -13,6 +13,7 @@ import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
 import com.mdtlabs.coreplatform.commonservice.common.Constants;
+import com.mdtlabs.coreplatform.cqlservice.constants.CqlConstants;
 import com.mdtlabs.coreplatform.cqlservice.cql.service.CqlService;
 import com.mdtlabs.coreplatform.cqlservice.model.dto.AncResultDTO;
 import com.mdtlabs.coreplatform.cqlservice.model.dto.CqlRequestDTO;
@@ -80,13 +81,17 @@ public class CqlController {
      * This method is used to evaluate the cql for the patient by the specified encounter id.
      * </p>
      *
-     * @param encounterId the id of the encounter.
+     * @param encounterId  the id of the encounter.
+     * @param districtCode the HAPI FHIR district partition the encounter's bundle was written
+     *                     to (UHIS-1882/UHIS-1885); optional, falls back to cross-partition
+     *                     search when absent.
      * @return the evaluated result for the patient.
      */
     @PostMapping("/evaluate-encounter")
     public ResponseEntity<Map<String, Object>> evaluateByEncounterId(
-            @RequestParam(name = Constants.ID) String encounterId) {
-        return new ResponseEntity<>(cqlService.evaluateByEncounter(encounterId), HttpStatus.OK);
+            @RequestParam(name = Constants.ID) String encounterId,
+            @RequestParam(name = CqlConstants.DISTRICT_CODE_PARAM, required = false) String districtCode) {
+        return new ResponseEntity<>(cqlService.evaluateByEncounter(encounterId, districtCode), HttpStatus.OK);
     }
 
     /**

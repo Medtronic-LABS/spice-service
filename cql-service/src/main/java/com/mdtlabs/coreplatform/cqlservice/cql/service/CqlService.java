@@ -81,10 +81,14 @@ public interface CqlService {
      * This method is used to evaluate the patient details by given encounterId.
      * </p>
      *
-     * @param encounterId the encounter id of the patient.
+     * @param encounterId  the encounter id of the patient.
+     * @param districtCode the HAPI FHIR district partition the encounter's bundle was written
+     *                     to (UHIS-1882/UHIS-1885), so the {@code $everything} read can target
+     *                     that partition instead of scanning cross-partition. Null/blank falls
+     *                     back to cross-partition search.
      * @return the evaluated results.
      */
-    Map<String, Object> evaluateByEncounter(String encounterId);
+    Map<String, Object> evaluateByEncounter(String encounterId, String districtCode);
 
     /**
      * <p>

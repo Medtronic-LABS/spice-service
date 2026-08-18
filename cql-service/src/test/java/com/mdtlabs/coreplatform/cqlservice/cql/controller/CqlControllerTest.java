@@ -91,11 +91,11 @@ class CqlControllerTest {
         Map<String, Object> result = Map.of(CqlConstants.PATIENT, Constants.EMPTY);
 
         //when
-        when(cqlService.evaluateByEncounter(TestConstants.ONE)).thenReturn(result);
+        when(cqlService.evaluateByEncounter(TestConstants.ONE, null)).thenReturn(result);
 
         //then
         ResponseEntity<Map<String, Object>> actual =
-                cqlController.evaluateByEncounterId(TestConstants.ONE);
+                cqlController.evaluateByEncounterId(TestConstants.ONE, null);
         assertEquals(actual.getBody(), result);
         assertNotNull(actual.getBody());
         assertFalse(actual.getBody().isEmpty());

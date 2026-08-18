@@ -42,6 +42,10 @@ springdoc:
 
 app:
   fhir-server-url: ${HAPI_SERVER_URL}
+  # UHIS-1882/UHIS-1885: append a HAPI DB Partition Mode tenant segment to FHIR reads once
+  # fhir-server's partitioning is live in this environment. Off by default so this build is
+  # safe to deploy anywhere - flip on only where fhir-server has also cut over.
+  fhir-partition-mode-enabled: ${FHIR_PARTITION_MODE_ENABLED:false}
   cql-path: ${CQL_PATH}
   valueset-path: ${VALUESET_PATH}
   auth-token-time-limit-in-minutes: ${AUTH_TOKEN_TIME_LIMIT_IN_MINUTES:240}

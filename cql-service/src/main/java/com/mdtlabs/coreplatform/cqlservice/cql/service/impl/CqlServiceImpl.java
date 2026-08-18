@@ -76,6 +76,9 @@ public class CqlServiceImpl implements CqlService {
     @Value("${app.fhir-server-url}")
     private String fhirServerUrl;
 
+    @Value("${app.fhir-partition-mode-enabled:false}")
+    private boolean partitionModeEnabled;
+
     @Value("${app.cql-path}")
     private String cqlPath;
 
@@ -162,11 +165,11 @@ public class CqlServiceImpl implements CqlService {
      * {@inheritDoc}
      */
     @Override
-    public Map<String, Object> evaluateByEncounter(String encounterId) {
+    public Map<String, Object> evaluateByEncounter(String encounterId, String districtCode) {
         Logger.logInfo(StringUtil.concatString("Evaluating anc result for the Encounter id: ", encounterId));
         IGenericClient client =
                 CqlUtils.getFhirClient(fhirServerUrl, CommonUtil.getClient(), CommonUtil.getAuthToken());
-        String searchUrl = StringUtil.concatString(fhirServerUrl, CqlConstants.ENCOUNTER_SLASH, encounterId,
+        String searchUrl = StringUtil.concatString(readBaseUrl(districtCode), CqlConstants.ENCOUNTER_SLASH, encounterId,
                 CqlConstants.EVERYTHING_URL);
         Bundle bundle = client.search().byUrl(searchUrl).returnBundle(Bundle.class).execute();
         CqlRequestDTO cqlRequestDTO = new CqlRequestDTO();
@@ -174,6 +177,26 @@ public class CqlServiceImpl implements CqlService {
         cqlRequestDTO.setLibraries(Set.of(CqlConstants.ANC_DT_01, CqlConstants.ANC_S_01));
         Map<String, Object> results = evaluatePatientByLibrary(cqlRequestDTO);
         return mapAncContactResults(results);
+    }
+
+    /**
+     * <p>
+     * Base URL for the {@code $everything} read. Under HAPI's URL-path tenant mode, every
+     * request - including reads - requires a tenant path segment or the first real path segment
+     * (here, {@code Encounter}) gets silently consumed as an unregistered tenant name (mirrors
+     * fhir-mapper's {@code RestApiUtil.getReadBaseUrl()}, UHIS-1884). Uses {@code districtCode}
+     * when the caller already resolved one (UHIS-1885 - the write that preceded this read knows
+     * its district), falling back to HAPI's {@code _ALL} cross-partition literal otherwise.
+     * </p>
+     */
+    private String readBaseUrl(String districtCode) {
+        if (!partitionModeEnabled) {
+            return fhirServerUrl;
+        }
+        String base = fhirServerUrl.endsWith(Constants.FORWARD_SLASH) ? fhirServerUrl
+                : StringUtil.concatString(fhirServerUrl, Constants.FORWARD_SLASH);
+        String tenant = StringUtil.isBlank(districtCode) ? CqlConstants.ALL_PARTITIONS_TENANT_NAME : districtCode;
+        return StringUtil.concatString(base, tenant, Constants.FORWARD_SLASH);
     }
 
     /**

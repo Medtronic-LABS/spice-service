@@ -95,6 +95,11 @@ public class CqlConstants {
 
     public static final String EVERYTHING_URL = "/$everything";
 
+    /** HAPI's literal tenant name for cross-partition search (RequestTenantPartitionInterceptor). */
+    public static final String ALL_PARTITIONS_TENANT_NAME = "_ALL";
+
+    public static final String DISTRICT_CODE_PARAM = "districtCode";
+
     public static final Set<String> ANC_CONTACT_DATA = new HashSet<>(Set.of(PATIENT, ANC_CONTACT, ANC_REFERRAL,
             ANC_FIRST_CONTACT_DATE, ANC_SECOND_CONTACT_DATE, ANC_THIRD_CONTACT_DATE, ANC_FOURTH_CONTACT_DATE,
             ANC_FIFTH_CONTACT_DATE, ANC_SIXTH_CONTACT_DATE, ANC_SEVENTH_CONTACT_DATE, ANC_EIGHTH_CONTACT_DATE,
