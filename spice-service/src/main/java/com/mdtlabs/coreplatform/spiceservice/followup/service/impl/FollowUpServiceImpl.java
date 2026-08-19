@@ -253,13 +253,15 @@ public class FollowUpServiceImpl implements FollowUpService {
             callRegister = callRegisterRepository.save(callRegister);
             if (Objects.nonNull(followUp.getFollowUpDetails())) {
                 CallRegister finalCallRegister = callRegister;
-                followUp.getFollowUpDetails().forEach(followUpDetail -> {
-                    CallRegisterDetail callRegisterDetail = mapper.map(followUpDetail, CallRegisterDetail.class);
-                    callRegisterDetail.setCallRegisterId(finalCallRegister.getId());
-                    callRegisterDetail.setCreatedBy(followUp.getProvenance().getSpiceUserId());
-                    callRegisterDetail.setUpdatedBy(followUp.getProvenance().getSpiceUserId());
-                    callRegisterDetailRepository.save(callRegisterDetail);
-                });
+                List<CallRegisterDetail> callRegisterDetails = followUp.getFollowUpDetails().stream()
+                        .map(followUpDetail -> {
+                            CallRegisterDetail callRegisterDetail = mapper.map(followUpDetail, CallRegisterDetail.class);
+                            callRegisterDetail.setCallRegisterId(finalCallRegister.getId());
+                            callRegisterDetail.setCreatedBy(followUp.getProvenance().getSpiceUserId());
+                            callRegisterDetail.setUpdatedBy(followUp.getProvenance().getSpiceUserId());
+                            return callRegisterDetail;
+                        }).toList();
+                callRegisterDetailRepository.saveAll(callRegisterDetails);
             }
             return mapper.map(callRegister, FollowUpDTO.class);
         }
@@ -316,15 +318,17 @@ public class FollowUpServiceImpl implements FollowUpService {
             callRegister = callRegisterRepository.save(callRegister);
             if (Objects.nonNull(followUp.getFollowUpDetails())) {
                 CallRegister finalCallRegister = callRegister;
-                followUp.getFollowUpDetails().forEach(followUpDetail -> {
-                    CallRegisterDetail callRegisterDetail = mapper.map(followUpDetail, CallRegisterDetail.class);
-                    callRegisterDetail.setCallRegisterId(finalCallRegister.getId());
-                    if (Objects.isNull(callRegisterDetail.getId())) {
-                        callRegisterDetail.setCreatedBy(followUp.getProvenance().getSpiceUserId());
-                    }
-                    callRegisterDetail.setUpdatedBy(followUp.getProvenance().getSpiceUserId());
-                    callRegisterDetailRepository.save(callRegisterDetail);
-                });
+                List<CallRegisterDetail> callRegisterDetails = followUp.getFollowUpDetails().stream()
+                        .map(followUpDetail -> {
+                            CallRegisterDetail callRegisterDetail = mapper.map(followUpDetail, CallRegisterDetail.class);
+                            callRegisterDetail.setCallRegisterId(finalCallRegister.getId());
+                            if (Objects.isNull(callRegisterDetail.getId())) {
+                                callRegisterDetail.setCreatedBy(followUp.getProvenance().getSpiceUserId());
+                            }
+                            callRegisterDetail.setUpdatedBy(followUp.getProvenance().getSpiceUserId());
+                            return callRegisterDetail;
+                        }).toList();
+                callRegisterDetailRepository.saveAll(callRegisterDetails);
             }
             return mapper.map(callRegister, FollowUpDTO.class);
         }
@@ -349,6 +353,7 @@ public class FollowUpServiceImpl implements FollowUpService {
         }
         if (Objects.nonNull(followUp.getFollowUpDetails()) && !followUp.getFollowUpDetails().isEmpty()) {
             followUp.getFollowUpDetails().sort(Comparator.comparing(FollowUpDetailDTO::getAttempts));
+            List<CallRegisterDetail> callRegisterDetails = new ArrayList<>();
             for (FollowUpDetailDTO followUpDetail : followUp.getFollowUpDetails()) {
                 // call register
                 String status = followUpDetail.getStatus().name();
@@ -372,7 +377,6 @@ public class FollowUpServiceImpl implements FollowUpService {
                 oldCallRegister.setUpdatedBy(UserContextHolder.getUserDto().getId());
                 modelMapper.getConfiguration().setMatchingStrategy(MatchingStrategies.STRICT);
                 oldCallRegister.setAttempts(currentAttempts);
-                oldCallRegister = callRegisterRepository.save(oldCallRegister);
 
                 // call register detail
                 CallRegisterDetail callRegisterDetail = modelMapper.map(followUpDetail, CallRegisterDetail.class);
@@ -380,8 +384,10 @@ public class FollowUpServiceImpl implements FollowUpService {
                 callRegisterDetail.setUpdatedBy(UserContextHolder.getUserDto().getId());
                 callRegisterDetail.setAttempts(currentAttempts);
                 callRegisterDetail.setCallRegisterId(oldCallRegister.getId());
-                callRegisterDetailRepository.save(callRegisterDetail);
+                callRegisterDetails.add(callRegisterDetail);
             }
+            oldCallRegister = callRegisterRepository.save(oldCallRegister);
+            callRegisterDetailRepository.saveAll(callRegisterDetails);
         }
         return modelMapper.map(oldCallRegister, FollowUpDTO.class);
     }
@@ -407,6 +413,7 @@ public class FollowUpServiceImpl implements FollowUpService {
         oldCallRegister = callRegisterRepository.save(oldCallRegister);
         List<FollowUpDetailDTO> followUpDetailsDTO = new ArrayList<>();
         if (Objects.nonNull(followUp.getFollowUpDetails()) && !followUp.getFollowUpDetails().isEmpty()) {
+            List<CallRegisterDetail> callRegisterDetails = new ArrayList<>();
             for (FollowUpDetailDTO followUpDetail : followUp.getFollowUpDetails()) {
                 String status = followUpDetail.getStatus().name();
                 if (!(status.equals(Constants.SUCCESSFUL) || status.equals(Constants.UN_SUCCESSFUL) ||
@@ -440,14 +447,18 @@ public class FollowUpServiceImpl implements FollowUpService {
                 }
                 callRegisterDetail.setAttempts(currentAttempts);
                 callRegisterDetail.setUpdatedBy(followUp.getProvenance().getSpiceUserId());
-                oldCallRegister = callRegisterRepository.save(oldCallRegister);
                 callRegisterDetail.setCallRegisterId(oldCallRegister.getId());
-                if (Boolean.FALSE.equals(followUp.getIsInitiated())) {
-                    callRegisterDetail = callRegisterDetailRepository.save(callRegisterDetail);
-                }
-                FollowUpDetailDTO followUpDetailDTO = modelMapper.map(callRegisterDetail, FollowUpDetailDTO.class);
-                followUpDetailsDTO.add(followUpDetailDTO);
+                callRegisterDetails.add(callRegisterDetail);
             }
+            oldCallRegister = callRegisterRepository.save(oldCallRegister);
+            if (Boolean.FALSE.equals(followUp.getIsInitiated())) {
+                // Map from the persisted entities, not the inputs - for details that already carry an id
+                // saveAll() merges and returns a different managed instance, so the generated/audit
+                // columns only exist on the returned copy.
+                callRegisterDetails = callRegisterDetailRepository.saveAll(callRegisterDetails);
+            }
+            callRegisterDetails.forEach(callRegisterDetail ->
+                    followUpDetailsDTO.add(modelMapper.map(callRegisterDetail, FollowUpDetailDTO.class)));
         }
         FollowUpDTO followUpDTO = modelMapper.map(oldCallRegister, FollowUpDTO.class);
         followUpDTO.setFollowUpDetails(followUpDetailsDTO);
@@ -1535,8 +1546,8 @@ public class FollowUpServiceImpl implements FollowUpService {
             callRegister.setIsCompleted(Boolean.TRUE);
             callRegister.setUpdatedBy(callRegisterEntity.getUpdatedBy());
             callRegister.setLastInteractionMode(InteractionMode.FOLLOW_UP);
-            callRegisterRepository.save(callRegister);
         });
+        callRegisterRepository.saveAll(callRegisters);
     }
 
     /**
@@ -1561,8 +1572,8 @@ public class FollowUpServiceImpl implements FollowUpService {
             callRegister.setCalledAt(callRegisterEntity.getCalledAt());
             callRegister.setUpdatedBy(callRegisterEntity.getUpdatedBy());
             callRegister.setLastInteractionMode(InteractionMode.FOLLOW_UP);
-            callRegisterRepository.save(callRegister);
         });
+        callRegisterRepository.saveAll(callRegisters);
     }
 
     /**
@@ -1580,8 +1591,8 @@ public class FollowUpServiceImpl implements FollowUpService {
             callRegister.setIsWrongNumber(Boolean.TRUE);
             callRegister.setUpdatedBy(callRegisterEntity.getUpdatedBy());
             callRegister.setLastInteractionMode(InteractionMode.FOLLOW_UP);
-            callRegisterRepository.save(callRegister);
         });
+        callRegisterRepository.saveAll(callRegisters);
     }
 
     /**

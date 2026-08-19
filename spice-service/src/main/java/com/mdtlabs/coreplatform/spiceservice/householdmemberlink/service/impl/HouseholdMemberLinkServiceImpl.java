@@ -78,6 +78,7 @@ public class HouseholdMemberLinkServiceImpl implements HouseholdMemberLinkServic
             callRegister.setUpdatedBy(householdMemberLinkDTO.getProvenance().getSpiceUserId());
             callRegister.setType(AppointmentType.HH_MAPPING);
             callRegister = callRegisterRepository.save(callRegister);
+            List<CallRegisterDetail> callRegisterDetails = new ArrayList<>();
             for (CallRegisterDetailDTO householdMemberLinkDetail : householdMemberLinkDTO.getCallRegisterDetail()) {
                 CallRegisterDetail callRegisterDetail = new CallRegisterDetail();
                 callRegisterDetail.setCallRegisterId(callRegister.getId());
@@ -86,8 +87,9 @@ public class HouseholdMemberLinkServiceImpl implements HouseholdMemberLinkServic
                 callRegisterDetail.setCreatedBy(householdMemberLinkDTO.getProvenance().getSpiceUserId());
                 callRegisterDetail.setUpdatedBy(householdMemberLinkDTO.getProvenance().getSpiceUserId());
                 callRegisterDetail.setDuration(householdMemberLinkDetail.getDuration());
-                callRegisterDetailRepository.save(callRegisterDetail);
+                callRegisterDetails.add(callRegisterDetail);
             }
+            callRegisterDetailRepository.saveAll(callRegisterDetails);
         }
     }
 

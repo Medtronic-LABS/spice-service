@@ -41,6 +41,15 @@ spring:
        hibernate:
          order_by:
            default_null_ordering: last
+         # Lets the saveAll() calls introduced for UHIS-1938 send their statements as JDBC batches
+         # instead of one round trip each. Note this only affects UPDATEs: every entity here extends
+         # BaseEntity, which is @GeneratedValue(IDENTITY), and Hibernate must run each INSERT on its own
+         # to read the generated key back - so inserts are never batched regardless of this setting.
+         jdbc:
+           batch_size: ${HIBERNATE_JDBC_BATCH_SIZE:25}
+         order_inserts: ${HIBERNATE_ORDER_INSERTS:true}
+         order_updates: ${HIBERNATE_ORDER_UPDATES:true}
+         generate_statistics: ${HIBERNATE_GENERATE_STATISTICS:false}
       
 springdoc:
   packagesToScan: com.mdtlabs.coreplatform.spiceservice

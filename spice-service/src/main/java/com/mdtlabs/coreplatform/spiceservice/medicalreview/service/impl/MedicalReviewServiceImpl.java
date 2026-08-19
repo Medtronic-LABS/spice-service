@@ -692,8 +692,8 @@ public class MedicalReviewServiceImpl implements MedicalReviewService {
         callRegisters.forEach(callRegister -> {
             callRegister.setIsCompleted(Boolean.TRUE);
             callRegister.setLastInteractionMode(InteractionMode.MEDICAL_REVIEW);
-            callRegisterRepository.save(callRegister);
         });
+        callRegisterRepository.saveAll(callRegisters);
     }
 
     /**

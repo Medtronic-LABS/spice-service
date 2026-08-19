@@ -1287,8 +1287,8 @@ public class PatientServiceImpl implements PatientService {
         callRegisters.forEach(callRegister -> {
             callRegister.setIsCompleted(Boolean.TRUE);
             callRegister.setLastInteractionMode(InteractionMode.MEDICAL_REVIEW);
-            callRegisterRepository.save(callRegister);
         });
+        callRegisterRepository.saveAll(callRegisters);
     }
 
     /**
@@ -1306,8 +1306,8 @@ public class PatientServiceImpl implements PatientService {
         callRegisters.forEach(callRegister -> {
             callRegister.setIsCompleted(Boolean.TRUE);
             callRegister.setLastInteractionMode(interactionMode);
-            callRegisterRepository.save(callRegister);
         });
+        callRegisterRepository.saveAll(callRegisters);
     }
 
     /**
@@ -1746,8 +1746,8 @@ public class PatientServiceImpl implements PatientService {
         openCallRegisters.forEach(callRegister -> {
             callRegister.setIsCompleted(Boolean.TRUE);
             callRegister.setLastInteractionMode(InteractionMode.MEMBER_DECEASED);
-            callRegisterRepository.save(callRegister);
         });
+        callRegisterRepository.saveAll(openCallRegisters);
         closeFollowUps(referralDetailsDTO, List.of(Constants.RMNCH, Constants.ICCM, Constants.CHILDHOOD_VISIT, Constants.TB),
                 List.of(AppointmentType.HH_VISIT, AppointmentType.REFERRED, AppointmentType.MEDICAL_REVIEW), InteractionMode.MEMBER_DECEASED);
         patientStatusService.closePatientStatus(referralDetailsDTO.getMemberId(), null,

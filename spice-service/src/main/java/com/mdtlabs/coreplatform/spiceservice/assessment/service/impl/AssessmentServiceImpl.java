@@ -607,8 +607,8 @@ public class AssessmentServiceImpl implements AssessmentService {
             callRegister.setIsCompleted(Boolean.TRUE);
             callRegister.setLastInteractionMode(InteractionMode.ASSESSMENT);
             callRegister.setUpdatedBy(assessmentDTO.getEncounter().getProvenance().getSpiceUserId());
-            callRegisterRepository.save(callRegister);
         });
+        callRegisterRepository.saveAll(callRegisters);
     }
 
     /**

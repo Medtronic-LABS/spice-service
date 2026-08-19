@@ -106,8 +106,8 @@ public class PatientStatusServiceImpl implements PatientStatusService {
             if (Objects.nonNull(userId)) {
                 patientStatus.setUpdatedBy(userId);
             }
-            patientStatusRepository.save(patientStatus);
         });
+        patientStatusRepository.saveAll(patientStatusList);
     }
 
     private List<PatientStatus> filterPatientStatusByReason(List<PatientStatus> patientStatusList, String reason) {

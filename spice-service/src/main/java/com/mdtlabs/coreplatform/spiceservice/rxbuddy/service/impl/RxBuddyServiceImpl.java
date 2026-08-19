@@ -1,10 +1,12 @@
 package com.mdtlabs.coreplatform.spiceservice.rxbuddy.service.impl;
 
+import java.util.ArrayList;
 import java.util.Date;
 import java.util.List;
 import java.util.Objects;
 
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 import com.mdtlabs.coreplatform.spiceservice.common.Constants;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.FollowUpDTO;
@@ -66,6 +68,7 @@ public class RxBuddyServiceImpl implements RxBuddyService {
      * {@inheritDoc}
      */
     @Override
+    @Transactional
     public RxBuddyDTO createRxBuddy(RxBuddyDTO rxBuddyDTO) {
         closeRxBuddy(rxBuddyDTO.getPatientMemberId());
         RxBuddy rxBuddy = rxBuddyMapper.toEntity(rxBuddyDTO);
@@ -102,14 +105,21 @@ public class RxBuddyServiceImpl implements RxBuddyService {
      * {@inheritDoc}
      */
     @Override
+    @Transactional
     public RxBuddyDTO updateRxBuddyFollowUp(RxBuddyDTO rxBuddyDTO) {
         if (Objects.nonNull(rxBuddyDTO.getFollowUps()) && !rxBuddyDTO.getFollowUps().isEmpty()) {
+            List<RxBuddyFollowUp> rxBuddyFollowUps = new ArrayList<>();
             for (RxBuddyDTO.FollowUpDTO followUpDTO : rxBuddyDTO.getFollowUps()) {
                 if (Objects.nonNull(followUpDTO)) {
                     RxBuddyFollowUp rxBuddyFollowUp = mapRxBuddyFollowUp(followUpDTO, rxBuddyDTO.getId());
                     rxBuddyFollowUp.setCreatedBy(followUpDTO.getProvenance().getSpiceUserId());
                     rxBuddyFollowUp.setUpdatedBy(followUpDTO.getProvenance().getSpiceUserId());
-                    rxBuddyFollowUpRepository.save(rxBuddyFollowUp);
+                    rxBuddyFollowUps.add(rxBuddyFollowUp);
+                }
+            }
+            rxBuddyFollowUpRepository.saveAll(rxBuddyFollowUps);
+            for (RxBuddyDTO.FollowUpDTO followUpDTO : rxBuddyDTO.getFollowUps()) {
+                if (Objects.nonNull(followUpDTO)) {
                     createFollowUp(rxBuddyDTO, followUpDTO.getProvenance(), followUpDTO.getNextVisitDate());
                 }
             }
@@ -151,8 +161,8 @@ public class RxBuddyServiceImpl implements RxBuddyService {
                 callRegister.setIsCompleted(Boolean.TRUE);
                 callRegister.setLastInteractionMode(InteractionMode.ASSESSMENT);
                 callRegister.setUpdatedBy(provenance.getSpiceUserId());
-                callRegisterRepository.save(callRegister);
             });
+            callRegisterRepository.saveAll(callRegisters);
 
             // creates new follow up for the patient, rx buddy taking care of.
             FollowUpDTO followUpDTO = getFollowUpDTO(rxBuddyDTO, provenance, nextVisitDate);
