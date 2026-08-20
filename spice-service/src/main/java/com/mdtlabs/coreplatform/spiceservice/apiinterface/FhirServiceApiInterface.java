@@ -33,7 +33,6 @@ import com.mdtlabs.coreplatform.spiceservice.common.dto.DiagnosisDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.DiagnosisDTO.DiseaseDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.EnrollmentRequestDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.EnrollmentResponseDTO;
-import com.mdtlabs.coreplatform.spiceservice.common.dto.FilterRequestDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.FollowUpListDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.FollowUpDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.GeneralMedicalReviewDTO;
@@ -75,7 +74,6 @@ import com.mdtlabs.coreplatform.spiceservice.common.dto.PatientRequestDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.PatientStatusDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.PatientValidationResponseDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.PatientVisitDTO;
-import com.mdtlabs.coreplatform.spiceservice.common.dto.PerformanceReport;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.PncMedicalReviewDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.PregnancyDetailsDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.AssessmentHistoryItemDTO;
@@ -1032,19 +1030,6 @@ public interface FhirServiceApiInterface {
     @PostMapping("investigation/remove")
     Map<String,String> removeInvestigation(@RequestHeader("Authorization") String token,
                              @RequestHeader("client") String client, @RequestBody RequestDTO requestDTO);
-                             
-    /* 
-     * Gets performance monitoring report data for the given request.
-     *
-     * @param token   - Token required for communication.
-     * @param client  - Client type in the header.
-     * @param request - Filter request that contains the actual request for fetching the user response.
-     * @return Map      - Performance monitoring report data for the given filter.
-     */
-    @PostMapping("/report/chw-performance")
-    Map<String, Map<String, PerformanceReport>> getPerformanceMonitoringReport(
-            @RequestHeader("Authorization") String token, @RequestHeader("client") String client,
-            @RequestBody FilterRequestDTO request);
 
     /**
      * <p>

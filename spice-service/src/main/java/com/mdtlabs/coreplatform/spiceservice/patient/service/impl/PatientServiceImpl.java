@@ -1083,8 +1083,8 @@ public class PatientServiceImpl implements PatientService {
                 break;
             }
             pregnancyInfoList.addAll(pregnancyInfoResponseList);
-            // NOTE: do NOT break on size<limit here. fhir-mapper paginates by member
-            // (getHouseholdMemberByVillagesWithPatientVitals uses skip/limit on members)
+            // NOTE: do NOT break on size<limit here. fhir-mapper paginates by unique member
+            // (getHouseholdMemberByVillagesWithPatientVitals applies skip/limit to member ids)
             // but returns 0..N PregnancyInfo rows per member, so response size is rarely
             // equal to limit even when more member pages remain. Only the empty-page
             // check above is a correct termination signal.

@@ -16,9 +16,7 @@ import com.mdtlabs.coreplatform.spiceservice.common.model.Symptom;
 @Setter
 public class Constants {
 
-    public static final String FOLLOW_UP_DUE_VISIT = "FollowUpDueVisit";
-    public static final String FOLLOW_UP_DUE_CALL = "FollowUpDueCall";
-    public static final String FOLLOW_UP_COND_CALL = "FollowUpCondCall";
+    public static final String SPACE = " ";
     public static final String START_DATE = "startDate";
     public static final String END_DATE = "endDate";
     public static final Integer FOUR = 4;

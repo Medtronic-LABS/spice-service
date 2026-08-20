@@ -13,10 +13,8 @@ import org.mockito.quality.Strictness;
 import org.modelmapper.ModelMapper;
 import org.modelmapper.internal.InheritingConfiguration;
 
-import static org.mockito.Mockito.doNothing;
 import static org.mockito.Mockito.when;
 
-import com.mdtlabs.coreplatform.commonservice.common.exception.DataNotFoundException;
 import com.mdtlabs.coreplatform.spiceservice.common.TestDataProvider;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.CommunityProfileDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.RequestDTO;
@@ -44,46 +42,6 @@ class CommunityProfileServiceImplTest {
 
     @Mock
     private ModelMapper modelMapper;
-
-    @Test
-    void createCommunityProfile() {
-        //given
-        CommunityProfile communityProfile = TestDataProvider.getCommunityProfile();
-        CommunityProfileDTO communityProfileDTO = TestDataProvider.getCommunityProfileDTO();
-
-        //when
-        when(modelMapper.getConfiguration()).thenReturn(new InheritingConfiguration());
-        when(communityProfileRepository.save(communityProfile)).thenReturn(communityProfile);
-        when(modelMapper.map(communityProfile, CommunityProfileDTO.class)).thenReturn(communityProfileDTO);
-
-        //then
-        CommunityProfileDTO response = communityProfileService.createCommunityProfile(communityProfile);
-        Assertions.assertNotNull(response);
-    }
-
-    @Test
-    void updateCommunityProfile() {
-        //given
-        CommunityProfile communityProfile = TestDataProvider.getCommunityProfile();
-        CommunityProfileDTO communityProfileDTO = TestDataProvider.getCommunityProfileDTO();
-
-        //when
-        when(modelMapper.getConfiguration()).thenReturn(new InheritingConfiguration());
-        when(communityProfileRepository.findByIdAndIsDeletedFalse(communityProfile.getId())).thenReturn(null);
-
-        //then
-        Assertions.assertThrows(DataNotFoundException.class, ()-> communityProfileService.updateCommunityProfile(communityProfile));
-
-        //when
-        when(communityProfileRepository.findByIdAndIsDeletedFalse(communityProfile.getId())).thenReturn(communityProfile);
-        doNothing().when(modelMapper).map(communityProfile, communityProfile);
-        when(communityProfileRepository.save(communityProfile)).thenReturn(communityProfile);
-        when(modelMapper.map(communityProfile, CommunityProfileDTO.class)).thenReturn(communityProfileDTO);
-
-        //then
-        CommunityProfileDTO response = communityProfileService.createCommunityProfile(communityProfile);
-        Assertions.assertNotNull(response);
-    }
 
     @Test
     void getCommunityProfiles() {

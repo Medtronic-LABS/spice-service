@@ -7,7 +7,6 @@ import org.modelmapper.ModelMapper;
 import org.modelmapper.convention.MatchingStrategies;
 import org.springframework.stereotype.Service;
 
-import com.mdtlabs.coreplatform.commonservice.common.exception.DataNotFoundException;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.CommunityProfileDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.RequestDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.model.CommunityProfile;
@@ -31,38 +30,6 @@ public class CommunityProfileServiceImpl implements CommunityProfileService {
     public CommunityProfileServiceImpl(ModelMapper modelMapper, CommunityProfileRepository communityProfileRepository) {
         this.modelMapper = modelMapper;
         this.communityProfileRepository = communityProfileRepository;
-    }
-
-    /**
-     * {@inheritDoc}
-     */
-    @Override
-    public CommunityProfileDTO createCommunityProfile(CommunityProfile communityProfile) {
-        modelMapper.getConfiguration().setMatchingStrategy(MatchingStrategies.STRICT);
-        return modelMapper.map(communityProfileRepository.save(communityProfile), CommunityProfileDTO.class);
-    }
-
-    /**
-     * {@inheritDoc}
-     */
-    @Override
-    public CommunityProfileDTO updateCommunityProfile(CommunityProfile communityProfile) {
-        CommunityProfile existingCommunityProfile = getCommunityProfile(communityProfile.getId());
-        modelMapper.getConfiguration().setMatchingStrategy(MatchingStrategies.STRICT);
-        modelMapper.map(communityProfile, existingCommunityProfile);
-        return modelMapper.map(communityProfileRepository.save(existingCommunityProfile), CommunityProfileDTO.class);
-    }
-
-    /**
-     * Retrieves community profile record based on community profile id.
-     *
-     * @param id community profile Id
-     * @return CommunityProfile
-     */
-    private CommunityProfile getCommunityProfile(Long id) {
-        CommunityProfile communityProfile = communityProfileRepository.findByIdAndIsDeletedFalse(id);
-        if (communityProfile == null) throw new DataNotFoundException(3003);
-        return communityProfile;
     }
 
     /**

@@ -12,11 +12,9 @@ import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestHeader;
 
 import com.mdtlabs.coreplatform.commonservice.common.Constants;
-import com.mdtlabs.coreplatform.commonservice.common.model.dto.SearchRequestDTO;
 import com.mdtlabs.coreplatform.commonservice.common.model.dto.ShasthyaKormiUserSummaryDTO;
 import com.mdtlabs.coreplatform.commonservice.common.model.dto.UserFhirSummaryDTO;
 import com.mdtlabs.coreplatform.commonservice.common.model.dto.UserResponseDTO;
-import com.mdtlabs.coreplatform.commonservice.common.model.dto.UserVillageDTO;
 
 
 /**
@@ -71,24 +69,6 @@ public interface UserServiceApiInterface {
     @PostMapping("/user/peer-supervisor/{userId}")
     UserResponseDTO getPeerSupervisorsByUserId(@RequestHeader(Constants.AUTHORIZATION) String authorization,
                                                     @RequestHeader(Constants.HEADER_CLIENT) String client, @PathVariable("userId") Long userId);
-
-    /**
-     * Retrieves all mobile users.
-     * <p>
-     * This method sends a POST request to the user-service to fetch all users marked as mobile users.
-     * The authorization token and client information are passed in the request headers.
-     * </p>
-     *
-     * @param authorization The authorization token to be included in the request header.
-     * @param cookie        The cookie to be included in the request header
-     * @param client        The client information to be included in the request header.
-     * @return A list of {@link UserResponseDTO} objects, each representing a mobile user.
-     */
-    @PostMapping("/user/peer-supervisor/chw-list")
-    List<UserVillageDTO> getUsersByPeerSupervisorId(@RequestHeader(Constants.AUTHORIZATION) String authorization,
-                                                    @RequestHeader(value = Constants.COOKIE_HEADER, required = false) String cookie,
-                                                    @RequestHeader(Constants.CLIENT) String client, @RequestBody
-                                                            SearchRequestDTO request);
 
     /**
      * <p>

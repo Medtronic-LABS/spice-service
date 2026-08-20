@@ -28,15 +28,6 @@ public interface CommunityProfileRepository extends JpaRepository<CommunityProfi
             " AND communityProfile.isActive = true" +
             " AND communityProfile.isDeleted = false";
 
-
-    /**
-     * Find a Community Profile by id
-     *
-     * @param id - community profile Id
-     * @return CommunityProfile
-     */
-    CommunityProfile findByIdAndIsDeletedFalse(Long id);
-
     /**
      * Find a List of Community Profile by Village ids and cut off date
      *

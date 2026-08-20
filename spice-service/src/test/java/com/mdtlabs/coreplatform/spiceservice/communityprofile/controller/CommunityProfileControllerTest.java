@@ -10,14 +10,12 @@ import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 import org.mockito.junit.jupiter.MockitoSettings;
 import org.mockito.quality.Strictness;
-import org.modelmapper.ModelMapper;
 
 import static org.mockito.Mockito.when;
 
 import com.mdtlabs.coreplatform.spiceservice.common.TestDataProvider;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.CommunityProfileDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.RequestDTO;
-import com.mdtlabs.coreplatform.spiceservice.common.model.CommunityProfile;
 import com.mdtlabs.coreplatform.spiceservice.communityprofile.service.CommunityProfileService;
 
 /**
@@ -38,24 +36,6 @@ class CommunityProfileControllerTest {
     @Mock
     private CommunityProfileService communityProfileService;
 
-    @Mock
-    private ModelMapper modelMapper;
-
-    @Test
-    void createCommunityProfile() {
-        //given
-        CommunityProfile communityProfile = TestDataProvider.getCommunityProfile();
-        CommunityProfileDTO communityProfileDTO = TestDataProvider.getCommunityProfileDTO();
-
-        //when
-        when(modelMapper.map(communityProfileDTO, CommunityProfile.class)).thenReturn(communityProfile);
-        when(communityProfileService.createCommunityProfile(communityProfile)).thenReturn(communityProfileDTO);
-
-        //then
-        CommunityProfileDTO response = communityProfileController.createCommunityProfile(communityProfileDTO);
-        Assertions.assertNotNull(response);
-    }
-
     @Test
     void getCommunityProfiles() {
         //given
@@ -67,21 +47,6 @@ class CommunityProfileControllerTest {
 
         //then
         List<CommunityProfileDTO> response = communityProfileController.getCommunityProfiles(request);
-        Assertions.assertNotNull(response);
-    }
-
-    @Test
-    void updateCommunityProfile() {
-        //given
-        CommunityProfile communityProfile = TestDataProvider.getCommunityProfile();
-        CommunityProfileDTO communityProfileDTO = TestDataProvider.getCommunityProfileDTO();
-
-        //when
-        when(modelMapper.map(communityProfileDTO, CommunityProfile.class)).thenReturn(communityProfile);
-        when(communityProfileService.updateCommunityProfile(communityProfile)).thenReturn(communityProfileDTO);
-
-        //then
-        CommunityProfileDTO response = communityProfileController.updateCommunityProfile(communityProfileDTO);
         Assertions.assertNotNull(response);
     }
 }
