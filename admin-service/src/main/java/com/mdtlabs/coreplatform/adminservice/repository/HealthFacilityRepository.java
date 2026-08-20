@@ -6,6 +6,7 @@ import java.util.Set;
 
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
+import org.springframework.data.jpa.repository.EntityGraph;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
@@ -32,7 +33,7 @@ public interface HealthFacilityRepository extends JpaRepository<HealthFacility, 
     String GET_HEALTH_FACILITIES = "SELECT hf FROM HealthFacility hf " +
             "WHERE hf.country.id = :countryId " +
             "AND (:tenantIds is null OR hf.tenantId IN :tenantIds) " +
-            "AND (COALESCE(:searchTerm) IS NULL OR (LOWER(hf.name) LIKE CONCAT('%', LOWER(CAST(:searchTerm AS text)), '%'))) " +
+            "AND (COALESCE(:searchTerm) IS NULL OR (LOWER(hf.name) LIKE LOWER(CONCAT('%', :searchTerm, '%')))) " +
             "AND (COALESCE(:healthFacilityTypes, NULL) IS NULL OR hf.type IN (:healthFacilityTypes)) " +
             "AND (COALESCE(:districtIds, NULL) IS NULL OR hf.district.id IN (:districtIds)) " +
             "AND (COALESCE(:chiefdomIds, NULL) IS NULL OR hf.chiefdom.id IN (:chiefdomIds)) " +
@@ -41,7 +42,7 @@ public interface HealthFacilityRepository extends JpaRepository<HealthFacility, 
 
     String GET_HEALTH_FACILITIES_WITH_OUT_TENANTS = "SELECT hf FROM HealthFacility hf " +
             "WHERE hf.country.id = :countryId " +
-            "AND (COALESCE(:searchTerm) IS NULL OR (LOWER(hf.name) LIKE CONCAT('%', LOWER(CAST(:searchTerm AS text)), '%'))) " +
+            "AND (COALESCE(:searchTerm) IS NULL OR (LOWER(hf.name) LIKE LOWER(CONCAT('%', :searchTerm, '%')))) " +
             "AND (COALESCE(:healthFacilityTypes, NULL) IS NULL OR hf.type IN (:healthFacilityTypes)) " +
             "AND (COALESCE(:districtIds, NULL) IS NULL OR hf.district.id IN (:districtIds)) " +
             "AND (COALESCE(:chiefdomIds, NULL) IS NULL OR hf.chiefdom.id IN (:chiefdomIds)) " +
@@ -58,7 +59,7 @@ public interface HealthFacilityRepository extends JpaRepository<HealthFacility, 
             "LEFT JOIN hf.chiefdom c " +
             "WHERE hf.country.id = :countryId " +
             "AND (:tenantIds is null OR hf.tenantId IN :tenantIds) " +
-            "AND (COALESCE(:searchTerm) IS NULL OR (LOWER(hf.name) LIKE CONCAT('%', LOWER(CAST(:searchTerm AS text)), '%'))) " +
+            "AND (COALESCE(:searchTerm) IS NULL OR (LOWER(hf.name) LIKE LOWER(CONCAT('%', :searchTerm, '%')))) " +
             "AND (COALESCE(:healthFacilityTypes, NULL) IS NULL OR hf.type IN (:healthFacilityTypes)) " +
             "AND (COALESCE(:districtIds, NULL) IS NULL OR hf.district.id IN (:districtIds)) " +
             "AND (COALESCE(:chiefdomIds, NULL) IS NULL OR hf.chiefdom.id IN (:chiefdomIds)) " +
@@ -74,7 +75,7 @@ public interface HealthFacilityRepository extends JpaRepository<HealthFacility, 
             "LEFT JOIN hf.district d " +
             "LEFT JOIN hf.chiefdom c " +
             "WHERE hf.country.id = :countryId " +
-            "AND (COALESCE(:searchTerm) IS NULL OR (LOWER(hf.name) LIKE CONCAT('%', LOWER(CAST(:searchTerm AS text)), '%'))) " +
+            "AND (COALESCE(:searchTerm) IS NULL OR (LOWER(hf.name) LIKE LOWER(CONCAT('%', :searchTerm, '%')))) " +
             "AND (COALESCE(:healthFacilityTypes, NULL) IS NULL OR hf.type IN (:healthFacilityTypes)) " +
             "AND (COALESCE(:districtIds, NULL) IS NULL OR hf.district.id IN (:districtIds)) " +
             "AND (COALESCE(:chiefdomIds, NULL) IS NULL OR hf.chiefdom.id IN (:chiefdomIds)) " +
@@ -239,6 +240,7 @@ public interface HealthFacilityRepository extends JpaRepository<HealthFacility, 
      * @param isDeleted The deletion status to filter the HealthFacility entities by (true for deleted).
      * @return A list of HealthFacility entities that match the specified tenant IDs and deletion status.
      */
+    @EntityGraph(attributePaths = {"clinicalWorkflows"})
     List<HealthFacility> findByTenantIdInAndIsDeleted(List<Long> tenantIds, boolean isDeleted);
 
     /**
@@ -310,6 +312,7 @@ public interface HealthFacilityRepository extends JpaRepository<HealthFacility, 
      * @param tenantId {@link Long} The unique identifier of the HealthFacility entity to retrieve.
      * @return {@link HealthFacility} The HealthFacility entity if found and not deleted, null otherwise.
      */
+    @EntityGraph(attributePaths = {"clinicalWorkflows"})
     HealthFacility findByTenantIdAndIsDeletedFalse(Long tenantId);
 
     /**
@@ -385,10 +388,12 @@ public interface HealthFacilityRepository extends JpaRepository<HealthFacility, 
     Set<HealthFacility> findByIdInAndIsDeletedAndIsActive(Set<Long> ids, boolean isDeleted, boolean isActive);
 
     /**
-     * Finds health facility by tenantId and isDeleted false and isActive true
+     * Finds health facility by tenantId and isDeleted false and isActive true.
+     * EntityGraph loads workflow associations (now LAZY) for API/serialization callers.
      * @param tenantId
      * @return HealthFacility
      */
+    @EntityGraph(attributePaths = {"clinicalWorkflows"})
     HealthFacility findByTenantIdAndIsDeletedFalseAndIsActiveTrue(Long tenantId);
 
     /**

@@ -1,5 +1,7 @@
 package com.mdtlabs.coreplatform.spiceservice.ncdfollowup.controller;
 
+import java.util.Objects;
+
 import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
@@ -8,17 +10,23 @@ import org.springframework.web.bind.annotation.RestController;
 
 import com.mdtlabs.coreplatform.spiceservice.common.dto.NcdFollowUpRequestDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.NcdFollowUpResponseDTO;
+import com.mdtlabs.coreplatform.spiceservice.common.dto.NcdFollowUpReviewResultDTO;
 import com.mdtlabs.coreplatform.spiceservice.message.SuccessCode;
 import com.mdtlabs.coreplatform.spiceservice.message.SuccessResponse;
 import com.mdtlabs.coreplatform.spiceservice.ncdfollowup.service.NcdFollowUpService;
 
 /**
  * <p>
- * This class is a controller class to perform the combined NCD follow-up
- * operation: register/enroll a patient and record one or more follow-up
- * visits in a single call. It orchestrates the existing register,
+ * Combined NCD follow-up API: register/enroll a patient and record one or more
+ * follow-up visits in a single call. It orchestrates the existing register,
  * visit-create and medical-review-create services; those endpoints are
  * unchanged and remain available for existing callers.
+ * </p>
+ * <p>
+ * This orchestration is not atomic. The patient is committed by the register
+ * step before any {@code medicalReviews[]} entry is processed, so a later
+ * visit/review failure does not roll back the patient or earlier successful
+ * entries. Remaining entries are still attempted.
  * </p>
  */
 @RestController
@@ -34,14 +42,50 @@ public class NcdFollowUpController {
     /**
      * Registers/enrolls the patient and records each {@code medicalReviews[]}
      * entry as a visit + medical review against that patient.
+     * <p>
+     * HTTP contract:
+     * </p>
+     * <ul>
+     * <li>{@code 400} — validation failed before register (for example empty
+     * or oversized {@code medicalReviews}). No patient is created; the body
+     * has no {@code id}/{@code patientId}.</li>
+     * <li>{@code 201} — the register/enroll step succeeded. The body always
+     * includes {@code id} (member fhirId) and {@code patientId} (Patient
+     * fhirId). HTTP 201 is also returned when one or more reviews fail;
+     * those entries appear in {@code medicalReviews[]} in request order with
+     * {@code error} set (and {@code visitEncounterId} if the visit shell was
+     * created). Retry a failed entry with {@code POST /patientvisit/create}
+     * and {@code POST /medical-review/create} using the returned
+     * {@code id}/{@code patientId}. Full success uses message code 19000;
+     * partial review failure uses 19001.</li>
+     * <li>{@code 4xx}/{@code 5xx} — the register/enroll step itself failed.
+     * No {@code id}/{@code patientId} are returned; the whole call may be
+     * retried.</li>
+     * </ul>
      *
      * @param request the combined patient + follow-up visit payload.
-     * @return the resolved patient ids, status and per-entry visit/review references.
+     * @return 201 with the resolved patient ids, status and per-entry results
+     *         when register/enroll succeeded.
      */
     @PostMapping("/ncd-follow-up")
     public SuccessResponse<NcdFollowUpResponseDTO> createNcdFollowUp(@RequestBody NcdFollowUpRequestDTO request) {
-        return new SuccessResponse<>(SuccessCode.NCD_FOLLOW_UP_CREATED,
-                ncdFollowUpService.createNcdFollowUp(request), HttpStatus.CREATED);
+        NcdFollowUpResponseDTO response = ncdFollowUpService.createNcdFollowUp(request);
+        SuccessCode successCode = hasReviewFailures(response)
+                ? SuccessCode.NCD_FOLLOW_UP_PARTIAL
+                : SuccessCode.NCD_FOLLOW_UP_CREATED;
+        return new SuccessResponse<>(successCode, response, HttpStatus.CREATED);
+    }
+
+    private static boolean hasReviewFailures(NcdFollowUpResponseDTO response) {
+        if (Objects.isNull(response) || Objects.isNull(response.getMedicalReviews())) {
+            return false;
+        }
+        return response.getMedicalReviews().stream()
+                .anyMatch(NcdFollowUpController::isFailedReview);
+    }
+
+    private static boolean isFailedReview(NcdFollowUpReviewResultDTO review) {
+        return Objects.nonNull(review) && Objects.nonNull(review.getError()) && !review.getError().isBlank();
     }
 
 }

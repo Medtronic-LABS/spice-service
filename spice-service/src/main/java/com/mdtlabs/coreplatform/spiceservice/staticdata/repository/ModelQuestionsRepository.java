@@ -3,6 +3,7 @@ package com.mdtlabs.coreplatform.spiceservice.staticdata.repository;
 import java.util.List;
 import java.util.Set;
 
+import org.springframework.data.jpa.repository.EntityGraph;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
@@ -18,9 +19,10 @@ import com.mdtlabs.coreplatform.spiceservice.common.model.ModelQuestions;
  */
 public interface ModelQuestionsRepository extends JpaRepository<ModelQuestions, Long> {
 
-	public static final String GET_MODEL_QUESTIONS_BY_WORKFLOW = "SELECT modelQuestion from ModelQuestions as modelQuestion where "
-	+ "modelQuestion.countryId = :countryId AND ((:workflow) IS null OR modelQuestion.workflow in (:workflow))"
-	+ "AND modelQuestion.isDeleted=false AND modelQuestion.isActive=true order by displayOrder asc" ;
+	public static final String GET_MODEL_QUESTIONS_BY_WORKFLOW = "SELECT DISTINCT modelQuestion from ModelQuestions as modelQuestion "
+			+ "left join fetch modelQuestion.modelAnswers "
+			+ "where modelQuestion.countryId = :countryId AND ((:workflow) IS null OR modelQuestion.workflow in (:workflow))"
+			+ "AND modelQuestion.isDeleted=false AND modelQuestion.isActive=true order by modelQuestion.displayOrder asc" ;
 	
 	/**
 	 * <p>
@@ -31,6 +33,7 @@ public interface ModelQuestionsRepository extends JpaRepository<ModelQuestions, 
 	 * @param isDeleted isDeleted value
 	 * @return List of ModelQuestions entities
 	 */
+	@EntityGraph(attributePaths = {"modelAnswers"})
 	public List<ModelQuestions> findByCountryIdAndIsDeleted(Long countryId, boolean isDeleted);
 
 	/**
@@ -42,6 +45,7 @@ public interface ModelQuestionsRepository extends JpaRepository<ModelQuestions, 
 	 * @param isDeleted isDeleted value
 	 * @return List of ModelQuestions entities
 	 */
+	@EntityGraph(attributePaths = {"modelAnswers"})
 	public List<ModelQuestions> findByIsDefaultAndIsDeleted(boolean isDefault, boolean isDeleted);
 	
 	/**
@@ -51,6 +55,7 @@ public interface ModelQuestionsRepository extends JpaRepository<ModelQuestions, 
 	 * 
 	 * @return List of ModelQuestions entities
 	 */
+	@EntityGraph(attributePaths = {"modelAnswers"})
     public List<ModelQuestions> findByIsDeletedFalseAndIsActiveTrue();
     
     /**

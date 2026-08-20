@@ -8,6 +8,7 @@ import java.util.Objects;
 import org.springframework.stereotype.Service;
 
 import com.mdtlabs.coreplatform.commonservice.common.exception.Validation;
+import com.mdtlabs.coreplatform.commonservice.common.logger.Logger;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.EnrollmentRequestDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.EnrollmentResponseDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.MedicalReviewCreateDTO;
@@ -29,10 +30,11 @@ import com.mdtlabs.coreplatform.spiceservice.registration.service.RegistrationSe
  * </p>
  * <p>
  * This is not atomic: the patient is committed by the register step before any
- * {@code medicalReviews[]} entry is processed, so a failure partway through the
- * array leaves the patient (and any prior entries) already created. Callers can
- * retry a failed entry with the existing {@code /patientvisit/create} +
- * {@code /medical-review/create} endpoints using the returned {@code id}/{@code patientId}.
+ * {@code medicalReviews[]} entry is processed. A visit/review failure does not
+ * roll back the patient or earlier successful entries; remaining entries are
+ * still attempted. The returned body always includes {@code id}/{@code patientId}
+ * after a successful register, with {@code error} on any failed entry so callers
+ * can retry via {@code /patientvisit/create} + {@code /medical-review/create}.
  * </p>
  */
 @Service
@@ -67,6 +69,7 @@ public class NcdFollowUpServiceImpl implements NcdFollowUpService {
         }
 
         EnrollmentRequestDTO patientRequest = request.getPatient();
+        copyMemberIdOntoEnrollKey(patientRequest);
         boolean isEnroll = Objects.nonNull(patientRequest.getId());
         EnrollmentResponseDTO patientResponse = registrationService.registerPatientAndMember(patientRequest, null);
 
@@ -76,49 +79,77 @@ public class NcdFollowUpServiceImpl implements NcdFollowUpService {
         response.setStatus(isEnroll ? STATUS_ENROLLED : STATUS_CREATED);
 
         List<NcdFollowUpReviewResultDTO> results = new ArrayList<>();
-        for (MedicalReviewCreateDTO medicalReview : medicalReviews) {
-            results.add(createFollowUpVisit(patientRequest, patientResponse, medicalReview));
+        for (int index = 0; index < medicalReviews.size(); index++) {
+            results.add(createFollowUpVisit(patientRequest, patientResponse, medicalReviews.get(index), index));
         }
         response.setMedicalReviews(results);
         return response;
     }
 
     /**
+     * {@code registerPatientAndMember} looks up an existing RelatedPerson via
+     * {@code EnrollmentRequestDTO.id} (fhir-mapper {@code createMember}), not
+     * {@code memberId}. {@code memberId} is the same RelatedPerson fhirId and is
+     * written during that flow; copy it onto {@code id} when callers set only
+     * {@code memberId} so status {@code enrolled} matches the enroll path.
+     */
+    private static void copyMemberIdOntoEnrollKey(EnrollmentRequestDTO patientRequest) {
+        if (Objects.isNull(patientRequest.getId()) && Objects.nonNull(patientRequest.getMemberId())) {
+            patientRequest.setId(patientRequest.getMemberId());
+        }
+    }
+
+    /**
      * Creates the visit shell for one {@code medicalReviews[]} entry, then the
      * medical review against it, resolving the patient/member/visit identity
-     * internally instead of requiring it as input.
+     * internally instead of requiring it as input. Visit/review failures are
+     * captured on the result so later entries can still be attempted.
      *
      * @param patientRequest  the request's {@code patient} object, for fields (e.g. pregnancy) not on the response.
      * @param patientResponse the resolved registration/enrollment response.
      * @param medicalReview   one {@code medicalReviews[]} entry.
-     * @return the created visit/review references and per-section results.
+     * @param index           zero-based index of this entry in the request array.
+     * @return the created visit/review references and per-section results, or an {@code error} on failure.
      */
     private NcdFollowUpReviewResultDTO createFollowUpVisit(EnrollmentRequestDTO patientRequest,
-            EnrollmentResponseDTO patientResponse, MedicalReviewCreateDTO medicalReview) {
-        PatientVisitDTO patientVisit = new PatientVisitDTO();
-        patientVisit.setMemberReference(patientResponse.getMemberId());
-        patientVisit.setPatientReference(patientResponse.getId());
-        patientVisit.setProvenance(medicalReview.getProvenance());
-        Map<String, Object> visitResponse = patientVisitService.createPatientVisit(patientVisit);
-
-        medicalReview.setMemberReference(patientResponse.getMemberId());
-        medicalReview.setPatientReference(patientResponse.getId());
-        medicalReview.setEncounterReference((String) visitResponse.get(KEY_ENCOUNTER_REFERENCE));
-        // NCD diagnosis subtypes are set once via patient.patientDiagnosisStatus at registration;
-        // this endpoint does not re-run the standalone confirm-diagnosis update.
-        medicalReview.setConfirmDiagnosis(null);
-        if (Objects.nonNull(patientRequest.getBioMetrics())) {
-            medicalReview.setIsPregnant(patientRequest.getBioMetrics().getIsPregnant());
-        }
-
-        Map<String, Object> reviewResponse = medicalReviewService.createMedicalReview(medicalReview);
-
+            EnrollmentResponseDTO patientResponse, MedicalReviewCreateDTO medicalReview, int index) {
         NcdFollowUpReviewResultDTO result = new NcdFollowUpReviewResultDTO();
-        result.setVisitEncounterId((String) visitResponse.get(KEY_ENCOUNTER_REFERENCE));
-        result.setMedicalReviewEncounterId((String) reviewResponse.get(KEY_ENCOUNTER_REFERENCE));
-        result.setLabTest(reviewResponse.get(KEY_LAB_TEST));
-        result.setPrescription(reviewResponse.get(KEY_PRESCRIPTION));
+        try {
+            PatientVisitDTO patientVisit = new PatientVisitDTO();
+            patientVisit.setMemberReference(patientResponse.getMemberId());
+            patientVisit.setPatientReference(patientResponse.getId());
+            patientVisit.setProvenance(medicalReview.getProvenance());
+            Map<String, Object> visitResponse = patientVisitService.createPatientVisit(patientVisit);
+            result.setVisitEncounterId((String) visitResponse.get(KEY_ENCOUNTER_REFERENCE));
+
+            medicalReview.setMemberReference(patientResponse.getMemberId());
+            medicalReview.setPatientReference(patientResponse.getId());
+            medicalReview.setEncounterReference((String) visitResponse.get(KEY_ENCOUNTER_REFERENCE));
+            // NCD diagnosis subtypes are set once via patient.patientDiagnosisStatus at registration;
+            // this endpoint does not re-run the standalone confirm-diagnosis update.
+            medicalReview.setConfirmDiagnosis(null);
+            if (Objects.nonNull(patientRequest.getBioMetrics())) {
+                medicalReview.setIsPregnant(patientRequest.getBioMetrics().getIsPregnant());
+            }
+
+            Map<String, Object> reviewResponse = medicalReviewService.createMedicalReview(medicalReview);
+            result.setMedicalReviewEncounterId((String) reviewResponse.get(KEY_ENCOUNTER_REFERENCE));
+            result.setLabTest(reviewResponse.get(KEY_LAB_TEST));
+            result.setPrescription(reviewResponse.get(KEY_PRESCRIPTION));
+        } catch (Exception exception) {
+            Logger.logError("NCD follow-up medicalReviews[" + index + "] failed after patient "
+                    + patientResponse.getId() + "; remaining entries will still be attempted", exception);
+            result.setError(reviewErrorMessage(exception));
+        }
         return result;
+    }
+
+    private static String reviewErrorMessage(Exception exception) {
+        String message = exception.getMessage();
+        if (Objects.isNull(message) || message.isBlank()) {
+            return exception.getClass().getSimpleName();
+        }
+        return message;
     }
 
 }

@@ -33,6 +33,10 @@ public class EnrollmentRequestDTO {
 
     private String bmiCategory;
 
+    /**
+     * RelatedPerson fhirId. When set, {@code registerPatientAndMember} enrolls
+     * this existing member instead of creating a new one.
+     */
     private String memberId;
 
     private Long virtualId;
@@ -43,8 +47,13 @@ public class EnrollmentRequestDTO {
 
     private String memberReference;
 
+    /**
+     * RelatedPerson fhirId of an existing member to enroll. Same meaning as
+     * {@code memberId} for inbound calls; that field is also written during register.
+     */
     private String id;
 
+    /** Patient fhirId. Not the enroll key used by {@code registerPatientAndMember}. */
     private String patientId;
 
     /** Stable offline/mobile entity id; stored on RelatedPerson as base-entity-id. */

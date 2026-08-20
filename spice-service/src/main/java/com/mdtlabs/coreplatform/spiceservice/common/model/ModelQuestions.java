@@ -50,8 +50,9 @@ public class ModelQuestions extends MetaBaseEntity {
     @Column(name = FieldConstants.IS_MANDATORY)
     private boolean isMandatory;
     
-    @OneToMany(cascade = CascadeType.ALL, fetch = FetchType.EAGER)
+    @OneToMany(cascade = CascadeType.ALL, fetch = FetchType.LAZY)
 	    @JoinColumn(name = FieldConstants.QUESTION_ID)
+    @org.hibernate.annotations.BatchSize(size = 50)
     private List<ModelAnswers> modelAnswers;
 
 }

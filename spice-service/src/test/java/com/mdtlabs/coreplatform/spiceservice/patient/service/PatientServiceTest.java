@@ -1577,6 +1577,35 @@ class PatientServiceTest {
         TestDataProvider.cleanUp();
     }
 
+    @ParameterizedTest
+    @CsvSource({
+            "NOPE_10",
+            "EQ",
+            "EQ_",
+            "_10",
+            "EQ_x",
+            "EQ_-1",
+            "EQ_10.5",
+            "GTE_10"
+    })
+    void getFollowUpListByUnionIds_invalidDaysSinceLastCall_throwsBadRequest(String daysSinceLastCall) {
+        TestDataProvider.init();
+        TestDataProvider.getStaticMock();
+
+        PatientRequestDTO request = new PatientRequestDTO();
+        request.setUnionId(List.of(41L));
+        request.setFollowUpType(Constants.REFERRED);
+        PatientFilterRequestDTO patientFilter = new PatientFilterRequestDTO();
+        patientFilter.setDaysSinceLastCall(daysSinceLastCall);
+        request.setPatientFilter(patientFilter);
+
+        BadRequestException exception = Assertions.assertThrows(BadRequestException.class,
+                () -> patientService.getFollowUpListByUnionIds(request));
+        Assertions.assertEquals(1015, exception.getCode());
+        verify(fhirServiceApiInterface, never()).getFollowUpListByUnionIds(any(), any(), any());
+        TestDataProvider.cleanUp();
+    }
+
     @Test
     void getFollowUpListByUnionIds_screenedCallUsesMemberScreenedRegisterAndFiltersLatestCallStatusOnly() {
         TestDataProvider.init();

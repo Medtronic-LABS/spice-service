@@ -35,6 +35,16 @@ public class PatientFilterRequestDTO {
     /** Filter by controlled / uncontrolled from latest NCD medical review. */
     private String patientType;
 
-    /** Filter Tele Support follow-up list by days since last call, e.g. "EQ_10", "GT_10", "LT_10". */
+    /**
+     * Filter Tele Support follow-up list by complete calendar days since
+     * {@code lastCallDate}.
+     * <p>
+     * Format: {@code OPERATOR_DAYS} where {@code OPERATOR} is one of
+     * {@code EQ}, {@code GT}, {@code LT} (case-insensitive) and {@code DAYS} is a
+     * non-negative integer. Examples: {@code EQ_10}, {@code GT_10}, {@code LT_10}.
+     * Blank/null means no filter. Any other operator, a missing {@code _DAYS}
+     * suffix, or a non-integer/{@code DAYS < 0} value is rejected with HTTP 400.
+     * </p>
+     */
     private String daysSinceLastCall;
 }

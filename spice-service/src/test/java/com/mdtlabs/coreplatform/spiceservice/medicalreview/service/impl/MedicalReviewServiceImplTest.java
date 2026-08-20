@@ -508,6 +508,23 @@ class MedicalReviewServiceImplTest {
     }
 
     @Test
+    void testCreateMedicalReview_CvdRiskScoreIsRoundedNotTruncated() {
+        TestDataProvider.getStaticMock();
+        stubDownstream();
+
+        MedicalReviewCreateDTO request = baseRequest();
+        request.setCvdRiskScore(6.7);
+
+        medicalReviewService.createMedicalReview(request);
+
+        ArgumentCaptor<NCDMedicalReviewDTO> ncdCaptor =
+                ArgumentCaptor.forClass(NCDMedicalReviewDTO.class);
+        verify(fhirServiceApiInterface, times(1))
+                .createNcdMedicalReview(anyString(), anyString(), ncdCaptor.capture());
+        assertEquals(7, ncdCaptor.getValue().getCvdRiskScore());
+    }
+
+    @Test
     void testCreateMedicalReview_NestedBpLogCvdRisk_ClearedAndNotForwardedToNcd() {
         TestDataProvider.getStaticMock();
         stubDownstream();

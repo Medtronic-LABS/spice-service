@@ -32,12 +32,12 @@ public interface VillageRepository extends JpaRepository<Village, Long> {
     + " AND (:districtId is null OR village.districtId=:districtId) AND (:chiefdomId is null OR village.chiefdomId=:chiefdomId)"
     + " AND (COALESCE(:chiefdomIds, NULL) IS NULL OR village.chiefdomId IN (:chiefdomIds))"
     + " AND village.isDeleted=false AND village.isActive=true"
-    + " AND (COALESCE(:searchTerm) IS NULL OR (LOWER(village.name) LIKE CONCAT('%', LOWER(CAST(:searchTerm AS text)), '%'))) " ;
+    + " AND (COALESCE(:searchTerm) IS NULL OR (LOWER(village.name) LIKE LOWER(CONCAT('%', :searchTerm, '%')))) " ;
 
     String GET_VILLAGES_BY_CHIEFDOM_IDS = "FROM Village as village WHERE (:countryId is null OR village.countryId=:countryId)"
             + " AND (:districtId is null OR village.districtId=:districtId) AND village.chiefdomId IN (:chiefdomIds)"
             + " AND village.isDeleted=false AND village.isActive=true"
-            + " AND (COALESCE(:searchTerm) IS NULL OR (LOWER(village.name) LIKE CONCAT('%', LOWER(CAST(:searchTerm AS text)), '%'))) ";
+            + " AND (COALESCE(:searchTerm) IS NULL OR (LOWER(village.name) LIKE LOWER(CONCAT('%', :searchTerm, '%')))) ";
 
     String GET_VILLAGES_BY_COUNTRY = "FROM Village as village WHERE (:countryId is null OR village.countryId=:countryId)"
             + " AND village.isDeleted=false AND village.isActive=true";
@@ -111,7 +111,7 @@ public interface VillageRepository extends JpaRepository<Village, Long> {
             + " (:districtId IS NULL OR v.district_id=:districtId) AND (:chiefdomId IS NULL OR v.chiefdom_id=:chiefdomId)"
             + " AND (hfv.health_facility_id IS NULL OR hfv.health_facility_id = :healthFacilityId)"
             + " AND v.is_deleted=false AND v.is_active=true AND (COALESCE(:searchTerm) IS NULL OR (LOWER(v.name) "
-            + " LIKE CONCAT('%', LOWER(CAST(:searchTerm AS text)), '%')))";
+            + " LIKE LOWER(CONCAT('%', :searchTerm, '%'))))";
 
     String FIND_UNLINKED_VILLAGES_WITHOUT_USERS = "SELECT DISTINCT v.id AS id , v.name AS name, v.code AS villagecode,"
             + " v.country_id AS countryId, v.district_id AS districtId,v.chiefdom_id AS chiefdomId, hfv.health_facility_id as healthFacilityId "

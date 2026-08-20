@@ -82,10 +82,6 @@ public class Constants {
     public static final String UN_ANSWERED = "UN_ANSWERED";
     public static final String WRONG_NUMBER = "WRONG_NUMBER";
 
-    public static final String DAYS_SINCE_LAST_CALL_EQ = "EQ";
-    public static final String DAYS_SINCE_LAST_CALL_GT = "GT";
-    public static final String DAYS_SINCE_LAST_CALL_LT = "LT";
-
     public static final Boolean BOOLEAN_TRUE = Boolean.TRUE;
     public static final Boolean BOOLEAN_FALSE = Boolean.FALSE;
 

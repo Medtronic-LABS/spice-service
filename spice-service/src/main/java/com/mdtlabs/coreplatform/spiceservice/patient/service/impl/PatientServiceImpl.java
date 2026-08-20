@@ -71,6 +71,7 @@ import com.mdtlabs.coreplatform.spiceservice.common.dto.UnselectedDiagnosisDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.WgsDataDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.enumeration.AppointmentType;
 import com.mdtlabs.coreplatform.spiceservice.common.enumeration.CallStatus;
+import com.mdtlabs.coreplatform.spiceservice.common.enumeration.DaysSinceLastCallOperator;
 import com.mdtlabs.coreplatform.spiceservice.common.enumeration.InteractionMode;
 import com.mdtlabs.coreplatform.spiceservice.common.model.CallRegister;
 import com.mdtlabs.coreplatform.spiceservice.common.model.CallRegisterDetail;
@@ -334,6 +335,7 @@ public class PatientServiceImpl implements PatientService {
     @Override
     public ResponseListDTO<FollowUpListDTO> getFollowUpListByUnionIds(PatientRequestDTO patientRequestDTO) {
         applyFollowUpGeographicScope(patientRequestDTO);
+        parseDaysSinceLastCallFilter(daysSinceLastCallFrom(patientRequestDTO));
         ResponseListDTO<FollowUpListDTO> response = fhirServiceApiInterface.getFollowUpListByUnionIds(
                 CommonUtil.getAuthToken(), CommonUtil.getClient(), patientRequestDTO);
         if (Objects.nonNull(response) && Objects.nonNull(response.getData()) && !response.getData().isEmpty()) {
@@ -818,20 +820,20 @@ public class PatientServiceImpl implements PatientService {
             return;
         }
         enrichFollowUpListWithLatestCallStatus(response.getData());
-        String daysSinceLastCall = Objects.nonNull(patientRequestDTO.getPatientFilter())
-                ? patientRequestDTO.getPatientFilter().getDaysSinceLastCall() : null;
+        DaysSinceLastCallFilter daysSinceLastCallFilter = parseDaysSinceLastCallFilter(
+                daysSinceLastCallFrom(patientRequestDTO));
         boolean filterByCallStatus = Objects.nonNull(patientRequestDTO.getCallStatus())
                 && !patientRequestDTO.getCallStatus().isBlank();
         boolean filterByRemainingAttempts = Objects.nonNull(patientRequestDTO.getRemainingAttempts())
                 && !patientRequestDTO.getRemainingAttempts().isEmpty();
-        boolean filterByDaysSinceLastCall = Objects.nonNull(daysSinceLastCall) && !daysSinceLastCall.isBlank();
+        boolean filterByDaysSinceLastCall = Objects.nonNull(daysSinceLastCallFilter);
         if (!filterByCallStatus && !filterByRemainingAttempts && !filterByDaysSinceLastCall) {
             return;
         }
         List<FollowUpListDTO> filtered = response.getData().stream()
                 .filter(followUp -> matchesCallStatusFilter(followUp, patientRequestDTO.getCallStatus()))
                 .filter(followUp -> matchesRemainingAttemptsFilter(followUp, patientRequestDTO.getRemainingAttempts()))
-                .filter(followUp -> matchesDaysSinceLastCallFilter(followUp, daysSinceLastCall))
+                .filter(followUp -> matchesDaysSinceLastCallFilter(followUp, daysSinceLastCallFilter))
                 .toList();
         response.setData(filtered);
         response.setTotalCount((long) filtered.size());
@@ -925,34 +927,61 @@ public class PatientServiceImpl implements PatientService {
     }
 
     /**
-     * Matches the Tele Support "Days Since Last Call" filter, e.g. "EQ_10", "GT_10", "LT_10" -
-     * operator prefix (EQ/GT/LT) plus the day threshold, compared against days since
-     * {@link FollowUpListDTO#getLastCallDate()}.
+     * Matches the Tele Support "Days Since Last Call" filter against days since
+     * {@link FollowUpListDTO#getLastCallDate()}. A null filter (field absent/blank)
+     * does not restrict rows. Members with no last-call date never match.
      */
-    private boolean matchesDaysSinceLastCallFilter(FollowUpListDTO followUp, String daysSinceLastCall) {
-        if (Objects.isNull(daysSinceLastCall) || daysSinceLastCall.isBlank()) {
+    private boolean matchesDaysSinceLastCallFilter(FollowUpListDTO followUp,
+            DaysSinceLastCallFilter daysSinceLastCallFilter) {
+        if (Objects.isNull(daysSinceLastCallFilter)) {
             return true;
         }
         if (Objects.isNull(followUp.getLastCallDate())) {
             return false;
         }
+        return daysSinceLastCallFilter.operator()
+                .matches(DateUtil.daysSincePast(followUp.getLastCallDate()), daysSinceLastCallFilter.days());
+    }
+
+    private static String daysSinceLastCallFrom(PatientRequestDTO patientRequestDTO) {
+        if (Objects.isNull(patientRequestDTO) || Objects.isNull(patientRequestDTO.getPatientFilter())) {
+            return null;
+        }
+        return patientRequestDTO.getPatientFilter().getDaysSinceLastCall();
+    }
+
+    /**
+     * Parses {@code OPERATOR_DAYS} (e.g. {@code EQ_10}). Returns {@code null} when the
+     * field is absent or blank. Rejects unknown operators, a missing days suffix,
+     * non-integers, and negative days.
+     */
+    private static DaysSinceLastCallFilter parseDaysSinceLastCallFilter(String daysSinceLastCall) {
+        if (Objects.isNull(daysSinceLastCall) || daysSinceLastCall.isBlank()) {
+            return null;
+        }
         String[] parts = daysSinceLastCall.trim().toUpperCase().split("_", 2);
-        if (parts.length != 2) {
-            return true;
+        if (parts.length != 2 || parts[0].isBlank() || parts[1].isBlank()) {
+            throw new BadRequestException(1015);
         }
-        int threshold;
+        DaysSinceLastCallOperator operator;
         try {
-            threshold = Integer.parseInt(parts[1]);
-        } catch (NumberFormatException e) {
-            return true;
+            operator = DaysSinceLastCallOperator.valueOf(parts[0]);
+        } catch (IllegalArgumentException exception) {
+            throw new BadRequestException(1015);
         }
-        long daysSince = DateUtil.daysSincePast(followUp.getLastCallDate());
-        return switch (parts[0]) {
-            case Constants.DAYS_SINCE_LAST_CALL_EQ -> daysSince == threshold;
-            case Constants.DAYS_SINCE_LAST_CALL_GT -> daysSince > threshold;
-            case Constants.DAYS_SINCE_LAST_CALL_LT -> daysSince < threshold;
-            default -> true;
-        };
+        int days;
+        try {
+            days = Integer.parseInt(parts[1]);
+        } catch (NumberFormatException exception) {
+            throw new BadRequestException(1015);
+        }
+        if (days < 0) {
+            throw new BadRequestException(1015);
+        }
+        return new DaysSinceLastCallFilter(operator, days);
+    }
+
+    private record DaysSinceLastCallFilter(DaysSinceLastCallOperator operator, int days) {
     }
 
     /**

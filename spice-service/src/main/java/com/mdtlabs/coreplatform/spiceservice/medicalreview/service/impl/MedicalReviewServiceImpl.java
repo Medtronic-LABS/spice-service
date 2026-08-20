@@ -1168,7 +1168,7 @@ public class MedicalReviewServiceImpl implements MedicalReviewService {
         ncdMedicalReviewDTO.setCvdRiskLevel(request.getCvdRiskLevel());
         ncdMedicalReviewDTO.setCvdRiskScoreDisplay(request.getCvdRiskScoreDisplay());
         if (Objects.nonNull(request.getCvdRiskScore())) {
-            ncdMedicalReviewDTO.setCvdRiskScore(request.getCvdRiskScore().intValue());
+            ncdMedicalReviewDTO.setCvdRiskScore((int) Math.round(request.getCvdRiskScore()));
         }
         if (Objects.nonNull(request.getSymptomsLog())) {
             ncdMedicalReviewDTO.setCompliance(request.getSymptomsLog().getCompliance());
