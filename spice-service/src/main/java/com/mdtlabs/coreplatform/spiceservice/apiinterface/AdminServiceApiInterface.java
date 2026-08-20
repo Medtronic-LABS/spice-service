@@ -83,6 +83,14 @@ public interface AdminServiceApiInterface {
                                                              @RequestBody List<Long> chiefdomIds);
 
     /**
+     * Health facilities across multiple districts (active, not deleted).
+     */
+    @PostMapping("/healthfacility/district-list-by-ids")
+    List<HealthFacilityDTO> getHealthFacilitiesByDistrictIds(@RequestHeader("Authorization") String token,
+                                                             @RequestHeader("client") String client,
+                                                             @RequestBody List<Long> districtIds);
+
+    /**
      * Fetches a list of health facilities by tenant IDs.
      * <p>
      * This method communicates with the admin-service to retrieve health facilities

@@ -606,6 +606,17 @@ public class AdminController {
     }
 
     /**
+     * Returns active, non-deleted health facilities for a list of district IDs.
+     *
+     * @param districtIds list of district primary keys
+     * @return combined list of {@link HealthFacilityDTO}; empty body or empty list yields empty result
+     */
+    @PostMapping("/healthfacility/district-list-by-ids")
+    public List<HealthFacilityDTO> getHealthFacilitiesByDistrictIds(@RequestBody List<Long> districtIds) {
+        return healthFacilityService.getHealthFacilitiesByDistrictIds(districtIds);
+    }
+
+    /**
      * Retrieves a list of health facilities based on the provided tenant IDs.
      * <p>
      * This endpoint handles a POST request to fetch a list of health facilities associated with the given tenant IDs.

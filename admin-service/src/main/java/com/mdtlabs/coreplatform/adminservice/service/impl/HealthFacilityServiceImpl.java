@@ -6,6 +6,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Objects;
 import java.util.Set;
+import java.util.function.Function;
 import java.util.stream.Collectors;
 
 import com.mdtlabs.coreplatform.commonservice.common.exception.DataConflictException;
@@ -398,17 +399,16 @@ public class HealthFacilityServiceImpl implements HealthFacilityService {
      * {@inheritDoc}
      */
     public List<HealthFacilityDTO> getHealthFacilitiesByChiefdomIds(List<Long> chiefdomIds) {
-        if (Objects.isNull(chiefdomIds) || chiefdomIds.isEmpty()) {
-            return new ArrayList<>();
-        }
-        List<Long> distinctIds = chiefdomIds.stream().filter(Objects::nonNull).distinct().toList();
-        if (distinctIds.isEmpty()) {
-            return new ArrayList<>();
-        }
-        List<HealthFacility> healthFacilities = healthFacilityRepository.findByChiefdomIdInAndIsDeletedAndIsActive(
-                distinctIds, false, true);
-        return new ModelMapper().map(healthFacilities, new TypeToken<List<HealthFacilityDTO>>() {
-        }.getType());
+        return getHealthFacilitiesByIds(chiefdomIds,
+                ids -> healthFacilityRepository.findByChiefdomIdInAndIsDeletedAndIsActive(ids, false, true));
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    public List<HealthFacilityDTO> getHealthFacilitiesByDistrictIds(List<Long> districtIds) {
+        return getHealthFacilitiesByIds(districtIds,
+                ids -> healthFacilityRepository.findByDistrictIdInAndIsDeletedAndIsActive(ids, false, true));
     }
 
     /**
@@ -478,6 +478,23 @@ public class HealthFacilityServiceImpl implements HealthFacilityService {
             healthFacilityDTOS.add(healthFacilityDTO);
         }
         return healthFacilityDTOS;
+    }
+
+    private List<HealthFacilityDTO> getHealthFacilitiesByIds(List<Long> ids,
+            Function<List<Long>, List<HealthFacility>> facilityFetcher) {
+        List<Long> distinctIds = getDistinctIds(ids);
+        if (distinctIds.isEmpty()) {
+            return new ArrayList<>();
+        }
+        return new ModelMapper().map(facilityFetcher.apply(distinctIds), new TypeToken<List<HealthFacilityDTO>>() {
+        }.getType());
+    }
+
+    private List<Long> getDistinctIds(List<Long> ids) {
+        if (Objects.isNull(ids) || ids.isEmpty()) {
+            return List.of();
+        }
+        return ids.stream().filter(Objects::nonNull).distinct().toList();
     }
 
     /**

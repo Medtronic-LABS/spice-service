@@ -548,6 +548,25 @@ class HealthFacilityServiceTest {
     }
 
     @Test
+    void getHealthFacilitiesByDistrictIds_returnsEmptyWhenNullOrEmpty() {
+        assertTrue(healthFacilityService.getHealthFacilitiesByDistrictIds(null).isEmpty());
+        assertTrue(healthFacilityService.getHealthFacilitiesByDistrictIds(List.of()).isEmpty());
+        verify(healthFacilityRepository, never()).findByDistrictIdInAndIsDeletedAndIsActive(anyList(), anyBoolean(), anyBoolean());
+    }
+
+    @Test
+    void getHealthFacilitiesByDistrictIds_callsRepositoryWithDistinctNonNullIds() {
+        List<Long> ids = Arrays.asList(1L, null, 1L, 2L);
+        List<HealthFacility> healthFacilities = List.of(TestDataProvider.getHealthFacility());
+
+        when(healthFacilityRepository.findByDistrictIdInAndIsDeletedAndIsActive(List.of(1L, 2L), false, true)).thenReturn(healthFacilities);
+
+        List<HealthFacilityDTO> response = healthFacilityService.getHealthFacilitiesByDistrictIds(ids);
+        assertNotNull(response);
+        verify(healthFacilityRepository).findByDistrictIdInAndIsDeletedAndIsActive(List.of(1L, 2L), false, true);
+    }
+
+    @Test
     void getVillagesByFacility() {
         List<Long> tenantIds = List.of(4l);
         List<HealthFacility> healthFacilities = List.of(TestDataProvider.getHealthFacility());

@@ -318,7 +318,7 @@ public class StaticDataServiceImpl implements StaticDataService {
         // Telecounselor roles have no health-facility/village allocation — they're scoped to
         // assigned districts/divisions instead, so the HF/village pipeline below doesn't apply.
         if (isTelecounselor(userDTO)) {
-            populateGeoDataForTelecounselor(response, userResponse, authToken, tenantId, countryId);
+            populateGeoDataForTelecounselor(response, userResponse, authToken, client, tenantId, countryId);
             userResponse.setSupervisor(supervisorFuture.join());
             response.setUserProfile(userResponse);
             response.setSmartAncEnabled(isSmartAnc);
@@ -571,10 +571,11 @@ public class StaticDataServiceImpl implements StaticDataService {
     /**
      * Telecounselor roles are scoped to assigned districts and divisions rather than a health
      * facility or village allocation — sets exactly the districts/divisions assigned to the user
-     * plus all chiefdoms under those districts.
+     * plus all chiefdoms under those districts, and resolves the default health facility as the
+     * first District Hospital in the assigned districts.
      */
     private void populateGeoDataForTelecounselor(StaticUserDataResponseDTO response, UserResponseDTO userResponse,
-            String authToken, Long tenantId, Long countryId) {
+            String authToken, String client, Long tenantId, Long countryId) {
         List<Long> districtIds = userResponse.getDistricts() == null
                 ? List.of()
                 : userResponse.getDistricts().stream()
@@ -591,6 +592,24 @@ public class StaticDataServiceImpl implements StaticDataService {
                 ? List.of()
                 : adminServiceApiInterface.getChiefdomsByDistrictIds(authToken, tenantId, countryId, districtIds));
         response.setDivisions(userResponse.getDivisions() == null ? List.of() : userResponse.getDivisions());
+        response.setDefaultHealthFacility(
+                resolveDefaultHealthFacilityForTelecounselor(authToken, client, districtIds));
+    }
+
+    /**
+     * Resolves the default health facility for a Telecounselor user: picks the first District
+     * Hospital found among the facilities in the user's assigned districts. Returns {@code null}
+     * if no districts are assigned or none of the facilities matches.
+     */
+    private HealthFacilityDTO resolveDefaultHealthFacilityForTelecounselor(String authToken, String client,
+            List<Long> districtIds) {
+        if (districtIds.isEmpty()) {
+            return null;
+        }
+        return adminServiceApiInterface.getHealthFacilitiesByDistrictIds(authToken, client, districtIds).stream()
+                .filter(facility -> UPAZILA_HEALTH_COMPLEX.equalsIgnoreCase(facility.getType()))
+                .findFirst()
+                .orElse(null);
     }
 
     private void setVillagesAndSubVillages(StaticUserDataResponseDTO response, UserContextDTO userDTO,
